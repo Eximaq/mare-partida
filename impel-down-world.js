@@ -44,5 +44,5 @@
   }
   ctx.closePath();ctx.clip();const drawn=paint(ctx,p.x,p.y,p.w,p.h);ctx.restore();return drawn;
  }
- const api={map,terrain,terrainWalkable,rows,tileSize,sourceOrigin,floor,source,enemySpawn,prepare,get image(){return image;},ground,props,drawProp};root.MareImpel=api;if(typeof module!=='undefined')module.exports=api;
+ const api={map,terrain,terrainWalkable,rows,tileSize,sourceOrigin,floor,source,enemySpawn,prepare,get image(){return prepare();},ground,props,drawProp};root.MareImpel=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
