@@ -280,6 +280,97 @@
     potion_insufficient: 'Você não possui poções.',
     invalid_server_state: "Não foi possível validar os dados do personagem.",
   };
+  const betaRechargeUrl = ''; // Página de recarga do BETA, quando for definida.
+  function mountBetaAnnouncement(profile, neighbors, releaseKeys) {
+    const trigger = document.createElement('button');
+    trigger.id = 'betaAnnouncementToggle';
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label', 'BETA — benefícios para doadores');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', 'betaAnnouncementDialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<img src="/online/art/beta-button.png" alt="" width="2172" height="724" decoding="async" draggable="false">';
+    profile.after(trigger);
+
+    const dialog = document.createElement('dialog');
+    dialog.id = 'betaAnnouncementDialog';
+    dialog.setAttribute('aria-label', 'Benefícios para doadores do BETA');
+    dialog.innerHTML = `<button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button>
+      <div class="beta-art">
+        <img width="1254" height="1254" decoding="async" draggable="false" alt="Seja um doador do beta de Kaizoku Idle. Recompensas: skin exclusiva do Luffy, 10 boosters de XP e 10 boosters de drop de uma hora cada, título exclusivo do beta e VIP por um mês.">
+        <button type="button" class="beta-donate" aria-label="Doar agora"></button>
+      </div>
+      <p class="beta-status" role="status"></p>`;
+    document.body.append(dialog);
+    const poster = dialog.querySelector('.beta-art img');
+    const status = dialog.querySelector('.beta-status');
+
+    const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    function position() {
+      const anchor = profile.getBoundingClientRect(), size = trigger.getBoundingClientRect();
+      const obstacles = neighbors.filter(el => el?.getClientRects().length && getComputedStyle(el).visibility === 'visible')
+        .map(el => el.getBoundingClientRect()).sort((a, b) => a.top - b.top);
+      const gutter = 4;
+      const edge = document.documentElement.clientWidth - gutter;
+      const floor = document.documentElement.clientHeight - gutter;
+      const rect = (left, top) => ({left, top, right: left + size.width, bottom: top + size.height});
+      function belowObstacles(left, top) {
+        let candidate = rect(left, top);
+        for (const other of obstacles) {
+          if (intersects(candidate, other)) candidate = rect(left, other.bottom + gutter);
+        }
+        return candidate;
+      }
+
+      const side = belowObstacles(anchor.right + 8, anchor.top);
+      const below = anchor.bottom + gutter;
+      const lanes = [anchor.left, Math.min(anchor.right, edge) - size.width, gutter, edge - size.width];
+      const options = lanes.filter(left => left >= gutter && left < anchor.right)
+        .map(left => belowObstacles(left, below)).sort((a, b) => a.top - b.top);
+      if (side.bottom <= anchor.bottom) options.unshift(side);
+      const fit = options.find(p => p.left >= gutter && p.top >= gutter && p.right <= edge && p.bottom <= floor);
+      trigger.classList.toggle('beta-unplaced', !fit);
+      if (fit) {
+        trigger.style.left = fit.left+'px';
+        trigger.style.top = fit.top+'px';
+      }
+    }
+    const observer = new ResizeObserver(position);
+    for (const el of [profile,trigger,...neighbors]) if (el) observer.observe(el);
+    window.addEventListener('resize', position, {passive:true});
+    position();
+
+    trigger.addEventListener('click', () => {
+      if (dialog.open) return;
+      status.textContent = '';
+      if (!poster.hasAttribute('src')) poster.src = '/online/art/beta-rewards.png';
+      releaseKeys?.();
+      dialog.showModal();
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    // The native dialog isolates pointer input and handles Escape. Keep the
+    // gameplay shortcuts from receiving keys pressed inside the dialog.
+    dialog.addEventListener('keydown', event => event.stopPropagation());
+    dialog.querySelector('.beta-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus({preventScroll:true});
+    });
+    dialog.querySelector('.beta-donate').addEventListener('click', () => {
+      if (betaRechargeUrl) {
+        try {
+          const destination = new URL(betaRechargeUrl, root.location.origin);
+          if (destination.protocol==='https:' || (destination.protocol==='http:' && destination.origin===root.location.origin)) {
+            root.location.assign(destination.href);
+            return;
+          }
+        } catch {
+          // An invalid configuration is treated the same as an empty one.
+        }
+      }
+      status.textContent = 'A página de recarga será disponibilizada em breve.';
+    });
+  }
   function mount(client, hooks) {
     const $ = (id) => document.getElementById(id);
     const frameMeter=createFrameMeter(),meter=document.createElement('div');
@@ -287,6 +378,8 @@
     const ping=document.createElement('strong'),stats=document.createElement('span'),updates=document.createElement('span');
     updates.className='online-updates';
     ping.textContent='Conexão · —';meter.append(ping,stats,updates);(document.getElementById('app')||document.body).append(meter);
+    const profile = document.querySelector('.topbar.nautical-profile');
+    if (profile) mountBetaAnnouncement(profile, [$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')], hooks.releaseKeys);
     function renderPerformance(){
       const n=client.network||{},f=frameMeter.sample(),ms=v=>Number.isFinite(v)?Math.round(v)+' ms':'—';
       ping.textContent=client.available?ms(n.rttMs):'Sem conexão';

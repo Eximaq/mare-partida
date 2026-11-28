@@ -40,3 +40,90 @@ body.online-game #devLauncher { display:none!important; }
   #onlinePerformance { top: auto; bottom: max(5px, env(safe-area-inset-bottom)); right: 8px; left: auto; transform: none; }
   #onlinePerformance span { display: none; }
 }
+
+/* BETA is an independent companion to the profile, outside its layout. */
+#betaAnnouncementToggle {
+  position: fixed;
+  display: grid;
+  align-items: center;
+  z-index: 29;
+  width: 138px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#betaAnnouncementToggle.beta-unplaced { visibility: hidden; }
+#betaAnnouncementToggle img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: auto;
+  pointer-events: none;
+}
+#betaAnnouncementToggle:focus-visible,
+#betaAnnouncementDialog .beta-close:focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
+@media (max-width: 760px) {
+  #betaAnnouncementToggle { width: 96px; height: 32px; }
+}
+@media (max-width: 350px) {
+  #betaAnnouncementToggle { width: 72px; }
+}
+#betaAnnouncementDialog {
+  --beta-art-size: min(860px, calc(100dvw - 24px), calc(100dvh - 90px));
+  box-sizing: content-box;
+  width: var(--beta-art-size);
+  max-width: none;
+  padding: 4px 6px 6px;
+  border: 1px solid #ba984e64;
+  border-radius: 11px;
+  background: #15171bee;
+  color: #f7edd8;
+  overflow: visible;
+}
+#betaAnnouncementDialog::backdrop { background: #05070bc9; }
+#betaAnnouncementDialog .beta-close {
+  display: block;
+  width: 40px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  margin: 0 0 4px auto;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 25px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+#betaAnnouncementDialog .beta-art { position: relative; width: 100%; aspect-ratio: 1; }
+#betaAnnouncementDialog .beta-art img { display: block; width: 100%; height: auto; image-rendering: auto; }
+#betaAnnouncementDialog .beta-donate {
+  /* The supplied poster is 1254×1254. The octagonal call to action is around x=246..1010, y=1040..1211. */
+  position: absolute;
+  inset: 82.94% 19.46% 3.43% 19.62%;
+  clip-path: polygon(8% 0, 92% 0, 100% 27%, 100% 73%, 92% 100%, 8% 100%, 0 73%, 0 27%);
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#betaAnnouncementDialog .beta-donate:focus-visible { background: #fff0b92d; outline: 2px solid #fff0b9; outline-offset: -4px; }
+#betaAnnouncementDialog .beta-status {
+  min-height: 16px;
+  margin: 6px 0 0;
+  color: #e9dabc;
+  text-align: center;
+  font: 13px/1.2 system-ui, sans-serif;
+}

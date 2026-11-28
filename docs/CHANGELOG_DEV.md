@@ -1,3 +1,9 @@
+## 28/11/2026 — Divulgação de recompensas do BETA
+
+Base `60115c2f`, branch `feature/beta-recompensas`. O jogo autenticado em `/game` exibe o botão BETA junto ao painel do personagem. O modal usa os PNGs originais fornecidos pelo proprietário. O clique em **Doar agora** usa a configuração `betaRechargeUrl` em `apps/account-client/game-ui.js`. Enquanto o endereço estiver vazio, o modal permanece aberto e informa que a recarga será disponibilizada em breve.
+
+Verificação reproduzível com Chromium e APIs simuladas: `python tests/run_honors_hd_browser.py tests/beta-announcement-browser.cjs --offline`. O ambiente online serve os recursos de `apps/account-client/`. A demonstração estática não carrega o anúncio.
+
 ## 28/11/2026 — Compêndio de Espadas
 
 Base `36185051`, branch `feature/mapa-conchas-previa` (PR #402). A galeria usa a referência de vidro preto do proprietário, com ranks selecionáveis, progresso de fragmentos por espada e botões para cada estado. As chances de drop saíram da HUD. As 40 imagens existentes continuam na galeria.
