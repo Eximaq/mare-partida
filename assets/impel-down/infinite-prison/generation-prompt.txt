@@ -1,0 +1,17 @@
+Use case: stylized-concept
+Asset type: production background for a compact 2D top-down action RPG game level, a complete playable prison interior, high-definition master image.
+
+Primary request: Create a wholly NEW original Impel Down prison chamber inspired by the architectural identity of the One Piece underwater prison: imposing blue-gray stone masonry, massive black iron cell bars and chains, barred arched doorways, oppressive but clearly readable. This is new game background artwork, not a screenshot or a replica of an existing game map.
+
+Output: high-definition landscape image at 2176 x 1344 pixels (aspect ratio 34:21) if supported, with crisp fine stone and iron details, sharp full-resolution linework throughout. Rich hand-painted anime game environment, clean premium illustration, NOT pixel art. All surfaces in focus, no blur, no depth of field.
+
+Camera/composition: true ORTHOGRAPHIC near top-down view, looking down at approximately 70 degrees, north at the top, room walls aligned horizontally and vertically, no horizon and no vanishing point. Entire compact rectangular room visible as a cutaway dollhouse game level, generous central floor and upper wall faces visible. A single horizontal battle chamber, not a sprawling dungeon and not a circular arena.
+
+Spatial plan in image percentages: the unobstructed rectangular main floor spans about x=17% to 84% and y=34% to 83%. This entire region must be walkable open stone floor, including a clear continuous horizontal line at y=55% from x=22% to x=80%. No pillars, furniture, debris, holes or barriers inside this main rectangle. Keep plenty of maneuvering room. Old-world worn stone paving, subtle non-raised geometric seams and small cracks only, no floor grid guides.
+Along the north edge, from y=10% to 33%, a long row of six recessed empty prison cells with massive iron bars, thick squared masonry partitions, a large closed fortified portcullis centered in the back wall. The cell wall ends at the upper edge of the main floor. Two heavy hanging iron chains attached to the wall at either end; the chains stay within the wall band.
+Along the outside left and right edges of the main floor, thick stone buttresses and shallow side galleries, a few small amber wall lamps, guard-room recesses. All tall obstacles and props kept OUTSIDE the main rectangle. At the south edge, y=84% to 94%, a low cutaway parapet and a small inset metal access door centered in the front wall, keeping the floor clear. Outside the walls, deep desaturated blue-black foundation stone suggests the underwater fortress, not an outdoor sky or an ocean island.
+The player and single enemy will be drawn dynamically at x=22%,y=55% and x=80%,y=55%; leave those spots clear, don't draw them.
+
+Materials/light: huge weathered blue-slate blocks with readable joints, cold iron bars, rusty bronze hinges, subtle damp reflections, restrained warm amber wall lamps against cool blue light. Dark dramatic prison atmosphere but midtone floor stays readable on a phone. Very detailed environment without visual clutter.
+
+Constraints: NO people, prisoners, monsters, silhouettes, corpses, skeletons, characters, treasure chests, loot, weapons on floor, lava, poison pools, ice, foliage, numbers, letters, labels, logos, text, game UI, minimap, borders, watermarks, or glowing portal effects. No fake painted gameplay elements. No direct reproduction of a reference stage. This is one coherent floor of a prison. Do not paint outside the described uncluttered floor with visual content that looks walkable.
