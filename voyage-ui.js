@@ -7,7 +7,11 @@
  const regionalIllustrations=new Set(['enies-lobby','thriller-bark','sabaody','marineford']);
  const regionalArt=id=>regionalIllustrations.has(id)?'assets/ui/voyage-hd/'+id+'-hd.webp':null;
  const locationArt=i=>regionalArt(i.region)||i.thumbnail||art(i.id);
- const dropIcon=n=>n===0?'<span class="berry-coin" aria-hidden="true"></span>':'<img src="'+(n===1?'assets/ui/inventory-final/icons/bag.png':'assets/ui/items-hd/potion.png')+'" alt="">';
+ const archipelago=root.MareArchipelago||(typeof module!=='undefined'?require('./archipelago.js'):null);
+ const behavior=root.MareMonsterBehavior||(typeof module!=='undefined'?require('./monster-behavior.js'):null);
+ const monsters=root.MareMonsterCatalog||(typeof module!=='undefined'?require('./monster-catalog.js'):null);
+ const hunts=root.MareHunt||(typeof module!=='undefined'?require('./hunt-system.js'):null);
+ const fragmentRules=(root.MareForge||(typeof module!=='undefined'?require('./forge-system.js'):null))?.mapFragmentRules;
  const icon=(id,cls='')=>`<img class="expedition-icon ${cls}" src="assets/ui/inventory-final/icons/${id}.png" alt="">`;
  const range=r=>r[0]===r[1]?String(r[0]):r.join('–');
  const coords={
@@ -27,50 +31,61 @@
   return `<img class="voyage-location ${cls}" src="${E(locationArt(i))}" alt="Paisagem de ${E(i.name)}" data-location-art>`;
  }
  const backToIslands='<button type="button" class="dungeon-back" data-voyage-back>← Voltar às ilhas</button>';
- function conchasDetails(island,region,canTravel,xp){
-  const enemy=island.monster;
+ function adversaries(area){
+  const route=hunts.get(area),roster=new Map();
+  for(const {type} of behavior.slots(area)){
+   const enemy=type==='boss'?Object.values(monsters).find(entry=>entry.area===area&&entry.name===route?.boss):monsters[type];
+   if(!enemy)continue;
+   const level=type==='boss'?route.bossLevel:enemy.level;
+   roster.set(enemy.id+':'+level,{id:enemy.id,name:enemy.name,level});
+  }
+  return [...roster.values()];
+ }
+ function enemyBanner(enemy){
+  const file=enemy.id==='helmeppo'?'helmeppo-faixa.webp':'banners/'+enemy.id+'.webp';
+  return `<li class="voyage-adversary voyage-enemy-banner" data-monster-id="${E(enemy.id)}">
+   <img src="assets/ui/voyage-hd/${E(file)}" alt="" width="720" height="144" data-voyage-portrait>
+   <div class="voyage-enemy-caption"><strong>${E(enemy.name)}</strong><span class="voyage-enemy-level">Nv. ${enemy.level}</span></div>
+   <span class="voyage-portrait-error" hidden>Retrato indisponível</span>
+  </li>`;
+ }
+ function destinationDetails(island,region,canTravel,xp){
+  const enemies=adversaries(island.area);
   const help=xp<1
    ?'Seu nível já liberou uma caçada mais avançada. Nesta ilha anterior, você recebe metade da experiência base dos abates.'
    :'Esta ilha rende a experiência base completa. Quando seu nível liberar uma caçada mais avançada, os mapas anteriores passam a render metade.';
-  const items=entries=>entries.map(([src,label])=>`<li><img src="assets/ui/${src}" width="24" height="24" alt=""><span>${label}</span></li>`).join('');
-  const rewards=items([['boss-dungeons/berry-reward.png','Berry'],['contracts-hd/xp.png','Experiência']]);
-  const drops=items([['inventory-final/icons/equipment.png','Equipamentos da classe'],['items-hd/potion.png','Poções']]);
-  return `<header class="voyage-pilot-header">
-   <div><span class="voyage-pilot-region">${E(region.name)}</span>${backToIslands}</div>
-   <div><h3 id="dungeonName" tabindex="-1">${E(island.name)}</h3><span class="voyage-pilot-access" data-available="${canTravel}">${canTravel?'Disponível':'Bloqueado'}</span></div></header>
+  const items=entries=>entries.map(([src,label,meta])=>`<li><img src="assets/${src}" width="24" height="24" alt=""><span>${label}${meta?'<small>'+meta+'</small>':''}</span></li>`).join('');
+  const rewards=items([['ui/boss-dungeons/berry-reward.png','Berry'],['ui/contracts-hd/xp.png','Experiência']]);
+  const drops=[['ui/inventory-final/icons/equipment.png','Equipamentos da classe'],['ui/items-hd/potion.png','Poções']];
+  if(fragmentRules&&enemies.some(e=>e.level>=fragmentRules.dMinLevel)){
+   const ranks=enemies.some(e=>e.level>=fragmentRules.cMinLevel)?'Ranks D e C':'Rank D';
+   drops.push(['quest-dungeons/akuma-fragment.png','Fragmentos de Akuma',ranks]);
+  }
+  return `<header class="voyage-destination-header">
+   <div><span class="voyage-destination-region">${E(region.name)}</span>${backToIslands}</div>
+   <div><h3 id="dungeonName" tabindex="-1">${E(island.name)}</h3><span class="voyage-destination-access" data-available="${!!canTravel}">${canTravel?'Disponível':island.area?'Bloqueado':'Em breve'}</span></div></header>
    ${location(island,'voyage-detail-location')}
-   <dl class="voyage-pilot-levels"><div><dt>Nível recomendado</dt><dd>${range(island.recommended)}</dd></div><div><dt>Entrada</dt><dd>Nv. ${island.minLevel}+</dd></div></dl>
-   <div class="voyage-adversary voyage-pilot-adversary">
-    <img src="assets/ui/voyage-hd/helmeppo-faixa.webp" alt="" width="720" height="144" data-voyage-portrait>
-    <div class="voyage-enemy-caption"><strong>${E(enemy.name)}</strong><span class="voyage-enemy-level">Nv. ${enemy.level}</span></div>
-    <span class="voyage-portrait-error" hidden>Retrato indisponível</span>
-   </div>
-   ${canTravel&&xp!==null?`<div class="voyage-pilot-xp" data-reduced="${xp<1}"><span>XP da caçada</span><button type="button" class="voyage-xp-help" data-voyage-xp-help data-help-text="${E(help)}" aria-label="Entenda a XP da caçada"><span aria-hidden="true">i</span></button><strong>${Math.round(xp*100)}%</strong></div>`:''}
-   <div class="voyage-pilot-loot"><section aria-label="Recompensas"><h4>Recompensas</h4><ul>${rewards}</ul></section><section aria-label="Drops possíveis"><h4>Drops possíveis</h4><ul>${drops}</ul></section></div>
-   <details class="voyage-pilot-about"><summary>Sobre esta ilha</summary><p>${E(island.description)}</p></details>`;
+   <dl class="voyage-destination-levels"><div><dt>Nível recomendado</dt><dd>${range(island.recommended)}</dd></div><div><dt>Entrada</dt><dd>${island.area?'Nv. '+island.minLevel+'+':'Em breve'}</dd></div></dl>
+   <ul class="voyage-enemy-roster" aria-label="Monstros do mapa">${enemies.length?enemies.map(enemyBanner).join(''):'<li>Adversário indisponível</li>'}</ul>
+   ${canTravel&&xp!==null?`<div class="voyage-destination-xp" data-reduced="${xp<1}"><span>XP da caçada</span><button type="button" class="voyage-xp-help" data-voyage-xp-help data-help-text="${E(help)}" aria-label="Entenda a XP da caçada"><span aria-hidden="true">i</span></button><strong>${Math.round(xp*100)}%</strong></div>`:''}
+   ${island.area?`<div class="voyage-destination-loot"><section aria-label="Recompensas"><h4>Recompensas</h4><ul>${rewards}</ul></section><section aria-label="Drops possíveis"><h4>Drops possíveis</h4><ul>${items(drops)}</ul></section></div>`:''}
+   <details class="voyage-destination-about"><summary>Sobre esta ilha</summary><p>${E(island.description)}</p></details>`;
  }
  function voyage({region,regions,islands,selected,game,canTravel,scene,travelReady=true,huntXpMultiplier=null}){
   const backdrop=regionalArt(region.id);
-  const points=coords[region.id]||[],type=selected?.monster?.src?.match(/sprites-combat-v2\/([^/]+)\//)?.[1]||(selected?.id==='dawn'?'cesar':null);
+  const points=coords[region.id]||[];
   const tabs=`<nav id="voyageRegionTabs" class="voyage-region-tabs" role="tablist" aria-label="Regiões do arquipélago">${regions.map(r=>{
-   const emblem=r.id==='east-blue'?'<img class="voyage-east-blue-art" src="assets/ui/voyage-hd/east-blue-botao.webp" alt="" width="32" height="32">':`<span class="voyage-region-icon" data-icon="${r.id}" aria-hidden="true"></span>`;
-   return `<button type="button" role="tab" id="voyage-tab-${r.id}" data-voyage-region="${r.id}" data-status="${r.locked?'locked':'available'}" aria-selected="${r.id===region.id}" aria-controls="voyageRegionContent" ${r.locked?'disabled':''}>${emblem}${E(r.name)}${r.locked?'<small>Bloqueado</small>':''}</button>`;
+   const destinations=archipelago.list(r.id).filter(i=>i.area);
+   const available=destinations.some(i=>archipelago.canTravel(i.id,game.level));
+   const description=available?'Viagem disponível':r.locked?'Região bloqueada':destinations.length?'Viagem a partir do nível '+Math.min(...destinations.map(i=>i.minLevel)):'Ainda sem destinos';
+   return `<button type="button" role="tab" id="voyage-tab-${r.id}" data-voyage-region="${r.id}" data-available="${available}" aria-selected="${r.id===region.id}" aria-controls="voyageRegionContent" aria-description="${E(description)}" title="${E(description)}" ${r.locked?'disabled':''}><img class="voyage-region-emblem" src="assets/ui/voyage-hd/${r.id}-botao.webp" alt="" width="32" height="32"><span>${E(r.name)}</span><i aria-hidden="true"></i></button>`;
   }).join('')}</nav>`;
   const routes=points.length?`<svg class="voyage-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points.map(p=>p.join(',')).join(' ')}" class="route-shadow"/><polyline points="${points.map(p=>p.join(',')).join(' ')}"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".8"/>`).join('')}</svg>`:'';
   const cards=islands.map((i,n)=>{
    const [x,y]=points[n]||[50,50];
    return `<button type="button" class="archipelago-island" style="--map-x:${x}%;--map-y:${y}%" data-island="${E(i.id)}" data-current="${scene==='hunt'&&game.area===i.area}" aria-pressed="${i.id===selected?.id}"><b class="voyage-order" aria-hidden="true">${n+1}</b>${location(i)}<span class="archipelago-island-copy"><strong>${E(i.name)}</strong><span class="voyage-level">Nv. ${range(i.recommended)}</span></span>${!i.area?'<small class="voyage-card-state">Em desenvolvimento</small>':scene==='hunt'&&game.area===i.area?'<small class="voyage-card-state">Você está aqui</small>':''}</button>`;
   }).join('');
-  const pilot=selected?.id==='conchas';
-  const info=selected&&(pilot?conchasDetails(selected,region,canTravel,huntXpMultiplier):`
-   <small class="dungeon-region-name">${E(region.name)} · ${selected.area?'Mapa disponível':'Em desenvolvimento'}</small>
-   <h3 id="dungeonName" tabindex="-1">${E(selected.name)}</h3>${location(selected,'voyage-detail-location')}
-   <div class="dungeon-range">Nível recomendado <strong>${range(selected.recommended)}</strong></div>
-   <div class="voyage-adversary">${type?monster(type,selected.monster.name):'<p>Adversário indisponível</p>'}<div><small>${E(selected.monster?.role||'')}</small><strong>${E(selected.monster?.name||'Não configurado')}</strong></div></div>
-   <p class="dungeon-description">${E(selected.description)}</p>
-   <dl class="dungeon-facts"><div><dt>Entrada</dt><dd>${selected.area?'Personagem Nv. '+selected.minLevel+'+':'Área em desenvolvimento'}</dd></div>${canTravel&&huntXpMultiplier!==null?`<div><dt>XP da caçada</dt><dd>${huntXpMultiplier===.5?'50% · Mapa anterior':'100%'}</dd></div>`:''}</dl>
-   <h4>Drops possíveis</h4><ul class="dungeon-drops">${(selected.drops||[]).map((d,n)=>`<li>${dropIcon(n)}${E(d==='Ferro Salgado e poções'?'Poções':d)}</li>`).join('')}</ul>`);
-  const details=selected?`<section class="dungeon-details expedition-panel${pilot?' voyage-pilot':''}" aria-labelledby="dungeonName"><div class="voyage-detail-scroll">${pilot?'':backToIslands}${info}</div><button type="button" class="dungeon-travel expedition-primary" data-travel-island="${selected.id}" ${selected.area?`data-travel-area="${selected.area}" data-area="${selected.area}"`:''} ${canTravel&&travelReady?'':'disabled'}>${icon('anchor')}${!selected.area?'Área em desenvolvimento':!canTravel?'Requer personagem Nv. '+selected.minLevel:!travelReady?'Aguardando conexão para viajar':pilot?'Viajar para '+E(selected.name):'Viajar para esta ilha'}</button></section>`:`<aside class="dungeon-placeholder expedition-panel"><img src="assets/ui/contracts-hd/monthly.png" alt=""><h3>${islands.length?'Escolha sua próxima ilha':'Skypiea'}</h3><p>${islands.length?'Selecione um destino no mapa para conhecer o local, seus adversários e os preparativos da viagem.':'Novas ilhas em breve. Esta região ainda não possui destinos disponíveis.'}</p><small>${islands.length?islands.length+' destinos · '+E(region.name):'Nenhum destino cadastrado'}</small></aside>`;
+  const details=selected?`<section class="dungeon-details expedition-panel voyage-destination-panel" aria-labelledby="dungeonName"><div class="voyage-detail-scroll">${destinationDetails(selected,region,canTravel,huntXpMultiplier)}</div><button type="button" class="dungeon-travel expedition-primary" data-travel-island="${selected.id}" ${selected.area?`data-travel-area="${selected.area}" data-area="${selected.area}"`:''} ${canTravel&&travelReady?'':'disabled'}>${icon('anchor')}${!selected.area?'Área em desenvolvimento':!canTravel?'Requer personagem Nv. '+selected.minLevel:!travelReady?'Aguardando conexão para viajar':'Viajar para '+E(selected.name)}</button></section>`:`<aside class="dungeon-placeholder expedition-panel"><img src="assets/ui/contracts-hd/monthly.png" alt=""><h3>${islands.length?'Escolha sua próxima ilha':E(region.name)}</h3><p>${islands.length?'Selecione um destino no mapa para conhecer o local, seus adversários e os preparativos da viagem.':'Novas ilhas em breve. Esta região ainda não possui destinos disponíveis.'}</p><small>${islands.length?islands.length+' destinos · '+E(region.name):'Nenhum destino cadastrado'}</small></aside>`;
   return {tabs,body:`<section id="voyageRegionContent" role="tabpanel" aria-labelledby="voyage-tab-${region.id}" class="voyage-window archipelago-window ${selected?'has-selection':''}" data-region="${region.id}"><div class="voyage-overview voyage-map"${backdrop?` style="--voyage-regional-art:url('${backdrop}')"` :''}><header class="voyage-region-plaque"><small>Mapa do Arquipélago</small><h3>${E(region.name)}</h3><p>${names[region.id]||''}</p></header>${routes}<div class="archipelago-islands">${cards||'<div class="voyage-empty"><span aria-hidden="true">✦</span><h3>Além das nuvens</h3><p>Novas rotas em breve.</p></div>'}</div><small class="voyage-map-legend">${islands.length?'Selecione uma ilha · Confirme a viagem nos detalhes':'Região futura · Sem viagens disponíveis'}</small></div>${details}</section>`};
  }
  function prison({system:P,game,floor,enemy,activeFloor=null,pending=false,preparationFailed=false,active=false}){

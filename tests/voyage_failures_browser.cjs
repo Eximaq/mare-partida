@@ -11,7 +11,9 @@ assert((await page.locator('.voyage-detail-scroll').textContent()).includes('Ilu
 assert((await page.locator('.voyage-adversary').textContent()).includes('Retrato indisponível'));
 assert((await page.locator('.voyage-adversary').textContent()).includes('Helmeppo'));
 assert.deepEqual(legacy,[],'no legacy fallback on current sprite failure');
-await page.locator('[data-island=syrup]').click();await page.waitForFunction(()=>document.querySelector('.voyage-adversary .expedition-monster')?.dataset.state==='available');
+await page.locator('[data-island=syrup]').click();
+const bannersReady=()=>[...document.querySelectorAll('[data-voyage-portrait]')].filter(img=>img.naturalWidth>0).length===2;
+await page.waitForFunction(bannersReady);
 assert.equal(await page.locator('#dungeonName').textContent(),'Vila Syrup');
 await page.locator('[data-voyage-region=east-blue]').focus();const hero=await page.evaluate(()=>({x:__impelQA.world.hero.x,y:__impelQA.world.hero.y}));
 await page.keyboard.press('ArrowRight');assert.equal(await page.locator('[aria-selected=true][data-voyage-region]').getAttribute('data-voyage-region'),'alabasta');
@@ -19,7 +21,7 @@ await page.keyboard.press('End');assert.equal(await page.locator('[aria-selected
 await page.keyboard.press('Home');assert.equal(await page.locator('[aria-selected=true][data-voyage-region]').getAttribute('data-voyage-region'),'east-blue');
 assert.deepEqual(await page.evaluate(()=>({x:__impelQA.world.hero.x,y:__impelQA.world.hero.y})),hero);
 await page.locator('[data-island=conchas]').click();await page.locator('[data-island=orange-town]').click();await page.locator('[data-island=baratie]').click();
-await page.waitForFunction(()=>document.querySelector('.voyage-adversary .expedition-monster')?.dataset.state==='available');
+await page.waitForFunction(bannersReady);
 assert.equal(await page.locator('#dungeonName').textContent(),'Baratie');
 await page.locator('#closePanel').click();await page.waitForTimeout(200);
 assert.deepEqual(errors,[]);

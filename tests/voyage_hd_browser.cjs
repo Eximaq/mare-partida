@@ -12,13 +12,16 @@ for(const region of catalog.regions){
  assert.equal(await page.locator('[data-island]').count(),list.length);
  for(const i of list){
   await page.locator('[data-island="'+i.id+'"]').click();
-  await page.waitForFunction(()=>document.querySelector('[data-voyage-portrait]')?.naturalWidth>0||
-   document.querySelector('.voyage-adversary .expedition-monster')?.dataset.state==='available');
+  await page.waitForFunction(()=>{
+   const items=[...document.querySelectorAll('[data-voyage-portrait]')];
+   return items.length&&items.every(img=>img.naturalWidth>0);
+  });
   if(i.id==='conchas')assert.equal(await page.evaluate(()=>MarePixelMapRenderer.stats().conchas.loaded),false,'inspection must not load the full combat map');
   assert.equal(await page.locator('#dungeonName').textContent(),i.name);
-  const recommended=i.id==='conchas'?'.voyage-pilot-levels div:first-child dd':'.dungeon-range strong';
+  const recommended='.voyage-destination-levels div:first-child dd';
   assert.equal(await page.locator(recommended).textContent(),i.recommended[0]===i.recommended[1]?String(i.recommended[0]):i.recommended.join('–'));
-  assert((await page.locator('.voyage-adversary').textContent()).includes(i.monster.name));
+  const expected=await page.evaluate(area=>[...new Set(MareMonsterBehavior.slots(area).map(s=>s.type==='boss'?'cesar':s.type))],i.area);
+  assert.deepEqual(await page.locator('[data-monster-id]').evaluateAll(rows=>rows.map(row=>row.dataset.monsterId)),expected,i.id);
   assert.equal(await page.evaluate(()=>__impelQA.game.area),'beach','inspection never travels');
   assert.equal(await page.locator('.dungeon-details .voyage-location').getAttribute('src'),(['enies-lobby','thriller-bark','sabaody','marineford'].includes(region.id)?'assets/ui/voyage-hd/'+region.id+'-hd.webp':(i.thumbnail??'assets/ui/voyage-hd/'+i.id+'.png')));
  }

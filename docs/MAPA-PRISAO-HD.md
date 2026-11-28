@@ -2,6 +2,14 @@
 
 Sprint de 01/11/2026. Referências de composição: East Blue, Alabasta e Impel Down fornecidas pelo proprietário. A arte organiza a apresentação; `archipelago.js`, `prison-system.js` e o controlador de combate continuam determinando os dados.
 
+## Vidro preto no arquipélago
+
+O [PR #402](https://github.com/Eximaq/mare-partida/pull/402) aplica a composição aprovada da Cidade das Conchas aos 37 destinos. As faixas mostram nome e nível dos 41 adversários distintos dos pontos de surgimento fixos. O César de Ilha Dawn e seu encontro de chefe compartilham identidade e arte. Em mapas com mais de um inimigo, cada um tem sua própria faixa.
+
+Os sete botões regionais ficam verdes quando o nível do jogador permite viajar a pelo menos um destino da região. Os botões vermelhos permitem consultar as ilhas quando a região está aberta para inspeção e informam o nível de desbloqueio. A disponibilidade da viagem continua sob as regras de `archipelago.js`.
+
+Os retratos foram gerados em grupos de referência a partir dos sprites de repouso do projeto e compostos sobre as paisagens do mapa. As faixas finais têm 720 × 144 px e usam WebP. A origem por monstro e a assinatura dos arquivos estão no [manifesto das faixas](../assets/ui/voyage-hd/banners/manifest.json). O painel usa `MareHunt.mapXpMultiplier` para exibir a XP da caçada e os níveis definidos pela Forja para informar a disponibilidade de fragmentos.
+
 ## Interfaces entregues
 
 - Cabeçalho náutico, madeira e metal escuro, molduras e botões HD aprovados; textos reais com Alegreya SC e Alegreya Sans.
