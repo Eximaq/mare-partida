@@ -42,6 +42,7 @@ console.log('paper-doll-96-lobby: exclusive current96 player, equipment ownershi
    assert.equal(options.direction,'south');
    return ++paints===2;
   },player});
+ vm.runInContext(source.slice(source.indexOf('    const isLuffyVisual='),source.indexOf('    function draw(ctx,player,')),c);
  vm.runInContext(source.match(/    function draw\(ctx,player,[\s\S]*?\n    }/)[0],c);
  assert.equal(vm.runInContext("draw({},player,{direction:'front',consumer:'shared-lobby'})",c),false);
  assert.equal(vm.runInContext("draw({},player,{direction:'front',consumer:'shared-lobby'})",c),true);

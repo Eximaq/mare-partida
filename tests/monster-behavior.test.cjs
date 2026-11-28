@@ -7,3 +7,27 @@ test('respawn timestamps survive migration, kill recording and reload without ch
 test('all fixed slots stay on navigable ground and cover the correct sectors',()=>{const B=behavior(),H=require('../hunt-system.js'),catalog=require('../world-catalog.cjs').load();for(const area of Object.keys(H.regions)){const nav=catalog.navigation(catalog.mapId(area)),map=nav.map;for(const slot of B.slots(area)){assert(nav.walkable(slot.x,slot.y),slot.id);assert(nav.path(map.spawn,slot).length,slot.id);assert.equal(H.sectorAt(area,slot).id,slot.sector);}}});
 
 test('only Impel Down enemies proactively engage beyond the ordinary leash',()=>{const B=behavior(),m={x:1744,y:736,anchorX:1744,anchorY:736},hero={x:480,y:736};assert.equal(B.intent({...m},hero,true),'idle');assert.equal(B.intent(m,hero,true,true),'fight');assert.equal(m.engaged,true);assert.equal(B.intent(m,hero,false,true),'idle');});
+
+test('idle monsters explore beyond their spawn, respect obstacles and stop roaming on a hit',()=>{
+ const B=behavior();
+ const m={source:'world',alive:true,engaged:false,x:50,y:50,anchorX:50,anchorY:50,patrolClock:0};
+ const clear=(a,b)=>b.x>=10&&b.x<=610&&b.y>=10&&b.y<=90;
+ const nav={clear,move(m,dx,dy){const p={x:m.x+dx,y:m.y+dy};if(clear(m,p))Object.assign(m,p);}};
+ const directions=new Set();let resting=false;
+ for(let i=0;i<200;i++){
+  B.stepPatrol(m,nav,100,.1,()=>0);
+  if(m.moving)directions.add(m.emberFacing);else resting=true;
+  assert(clear(m,m));
+ }
+ assert(directions.has('east')&&directions.has('west')&&resting);
+ assert(m.x>400,'the spawn is a respawn point, not a tether');
+ B.hurt(m);const x=m.x;
+ assert.equal(m.patrolTarget,null);
+ B.stepPatrol(m,nav,100,.1,()=>0);
+ assert.equal(m.x,x);
+ for(const source of ['impel-down','boss-dungeon','weekly-boss']){
+  const scripted={...m,source,engaged:false,patrolClock:0};
+  B.stepPatrol(scripted,nav,100,.1,()=>0);
+  assert.equal(scripted.x,x);
+ }
+});

@@ -8,7 +8,7 @@
   const boxes=Object.freeze([1,2,3].map(level=>Object.freeze({
     name:`Caixa de Pérolas Nível ${level}`,kind:'pearl-box',boxLevel:level,
     slot:'consumable',boxQuantity:1,rarity:['common','uncommon','rare'][level-1],
-    attack:0,defense:0,hp:0,symbol:'▣'
+    attack:0,defense:0,hp:0,symbol:'▣',icon_path:`assets/ui/items-hd/impel-pearl-box-${level}.webp`
   })));
   function multiplier(floor){if(!validFloor(floor))throw Error('Andar inválido');return Math.pow(characters.monsterBalance.prisonFloorGrowth,floor-1);}
   const characters=root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null);

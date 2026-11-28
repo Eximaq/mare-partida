@@ -226,6 +226,8 @@ function upgradeBalance(b){
  const previous=b.rulesHash;
  // Weekly-only additions do not change positions, equipment or progression for this exact predecessor.
  if(['66b265a4555b30e71c6b6974e6e2de3475ead6403b1bb4f960b3f9a38bf3d47e','c2e241f755ef52e3a9329e6ca4e13b6c6bf30acf0d752f6bf556d2e11f3defaf'].includes(previous)){b.rulesHash=rulesHash;return;}
+ // The HUD and roaming revisions share geometry and persisted combat state.
+ if(['a31777150699ae84ce1df0543b2fae5494c705e55b48fa7cb7af4bf21b280c2e','eb6ffa130c71fa8bd20dc6e7251b65f27ffeb00466074b291315c1362bd33daa','e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0','c42dab71e7bf6f7b99c8ef2ec83e55542c05a6ff75afd4df112b9fd95bfd1679','0e92a02be9e30a5ce884f8c5d50679cdd726f8f6a5fdcfe560a826aac6de08ef'].includes(previous)){b.rulesHash=rulesHash;return;}
  // The map branch already has every HD arena. Apply only the progression
  // branch's hunt profiles; active attacks and positions remain valid.
  if(previous===previousHdMapsHash){upgradeHuntProfiles(b);addHuntLedgers(b);b.rulesHash=rulesHash;return;}
@@ -335,7 +337,7 @@ function populate(b,now,rng,hero){
  const slots=behavior.ready(b.area,b.mobs,ledger.respawns,now);
  if(hero&&hunt.bossReady(b,b.area,hero,now))slots.push(...behavior.ready(b.area,b.mobs,ledger.respawns,now,true));
  for(const s of slots){const p=hunt.profile(b.area,s.sector,s.type,.5);b.mobs=b.mobs.filter(m=>m.spawnId!==s.id||!m.alive&&!m.fruitConsumed&&m.corpseUntil>now);
-  b.mobs.push({...p,source:'world',balanceVersion,huntVersion:hunt.profileVersion,id:randomUUID(),spawnId:s.id,area:b.area,district:s.sector,type:s.type,x:s.x,y:s.y,anchorX:s.x,anchorY:s.y,hp:p.maxHP,alive:true,engaged:false,returning:false,attackClock:1,attackCount:0,bob:rng()*Math.PI*2,patrolClock:0,telegraph:null,moving:0,attackAnim:0,emberElapsed:0,emberFacing:'south',slow:0});}
+  b.mobs.push({...p,source:'world',balanceVersion,huntVersion:hunt.profileVersion,id:randomUUID(),spawnId:s.id,area:b.area,district:s.sector,type:s.type,x:s.x,y:s.y,anchorX:s.x,anchorY:s.y,hp:p.maxHP,alive:true,engaged:false,returning:false,attackClock:1,attackCount:0,bob:rng()*Math.PI*2,telegraph:null,moving:0,attackAnim:0,emberElapsed:0,emberFacing:'south',slow:0});}
 }
 function create(area,stats,now,rng=Math.random){
  const b={version:1,rulesHash,area,hp:stats.maxHP,energy:stats.maxEnergy,auto:false,autoSkills:true,targetId:null,pending:null,projectiles:[],attackClock:0,cooldowns:[0,0],guard:0,blessing:0,respawn:0,mobs:[],hunts:hunt.migrate({}).hunts,talents:null,talentCooldowns:{},events:[],seq:0};
@@ -569,13 +571,18 @@ function step(b,c){
   b.projectiles=b.projectiles.filter(p=>p.phase!=='done');if(b.projectiles.length>1024)throw Error('battle_projectile_limit');
   for(const enemy of b.mobs.filter(m=>m.alive)){
    if(b.weeklyBossInstanceId&&enemy.source==='weekly-boss')continue;
-    if(c.shared&&!c.shared.owns(enemy))continue;
+   if(c.shared&&!c.shared.owns(enemy)&&!c.shared.patrol?.(enemy))continue;
    const focus=b.fruit?.effects.genie||hero;
    enemy.hakiDebuff=Math.max(0,(enemy.hakiDebuff||0)-dt);enemy.slow=Math.max(0,enemy.slow-dt);enemy.emberElapsed+=dt;enemy.attackAnim=Math.max(0,enemy.attackAnim-dt);enemy.moving=0;
    const rooted=enemy.doruRootUntil>now/1000||enemy.betaRootUntil>now/1000;
    const intent=behavior.intent(enemy,focus,b.hp>0,!!(b.prison||b.dungeon)),speed=(rooted?0:enemy.speed)*fruits.R.slowFactor(enemy,now/1000)*(enemy.zoanSlowUntil>now/1000?.7:1)*(enemy.slow>0?.55:1)*(enemy.talentSlow?.remaining>0?1-enemy.talentSlow.percent:1);
    if(enemy.bisonStunUntil>now/1000||enemy.ryuStunUntil>now/1000||globalThis.MareRankB.stunned(enemy,now/1000)||fruits.R.stunned(enemy,now/1000)||fruits.R.attackBlocked(enemy,now/1000)||fruits.R.dragged(enemy,now/1000)||enemy.empRemaining>0||enemy.talentControl?.remaining>0||(enemy.source==='boss-dungeon'&&(b.hp<=0||rt.ultimate.hidden))){enemy.telegraph=null;if(enemy.dungeonAttack)dungeonCombat.cancel(enemy);continue;}
-   if(intent==='idle'||rt.ultimate.hidden){enemy.telegraph=null;continue;}
+   if(intent==='idle'){
+    enemy.telegraph=null;
+    behavior.stepPatrol(enemy,nav,speed,dt);
+    continue;
+   }
+   if(rt.ultimate.hidden){enemy.telegraph=null;continue;}
    if(enemy.source==='boss-dungeon'){
     enemy.attackClock-=dt*(enemy.rankSIceHeavyAttackUntil>now/1000?.5:enemy.rankSIceAttackUntil>now/1000?.6:1);
     if(enemy.dungeonAttack){dungeonCombat.step(enemy,dt,{valid:t=>t==='hero'&&b.hp>0&&distance(enemy,focus)<=enemy.reach+10&&clear(enemy,focus),hit:()=>damage(enemy)});continue;}

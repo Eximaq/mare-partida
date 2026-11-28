@@ -12,11 +12,16 @@ for(const region of catalog.regions){
  assert.equal(await page.locator('[data-island]').count(),list.length);
  for(const i of list){
   await page.locator('[data-island="'+i.id+'"]').click();
-  await page.waitForFunction(()=>document.querySelector('.voyage-adversary .expedition-monster')?.dataset.state==='available');
+  await page.waitForFunction(()=>{
+   const items=[...document.querySelectorAll('[data-voyage-portrait]')];
+   return items.length&&items.every(img=>img.naturalWidth>0);
+  });
   if(i.id==='conchas')assert.equal(await page.evaluate(()=>MarePixelMapRenderer.stats().conchas.loaded),false,'inspection must not load the full combat map');
   assert.equal(await page.locator('#dungeonName').textContent(),i.name);
-  assert.equal(await page.locator('.dungeon-range strong').textContent(),i.recommended[0]===i.recommended[1]?String(i.recommended[0]):i.recommended.join('–'));
-  assert((await page.locator('.voyage-adversary').textContent()).includes(i.monster.name));
+  const recommended='.voyage-destination-levels div:first-child dd';
+  assert.equal(await page.locator(recommended).textContent(),i.recommended[0]===i.recommended[1]?String(i.recommended[0]):i.recommended.join('–'));
+  const expected=await page.evaluate(area=>[...new Set(MareMonsterBehavior.slots(area).map(s=>s.type==='boss'?'cesar':s.type))],i.area);
+  assert.deepEqual(await page.locator('[data-monster-id]').evaluateAll(rows=>rows.map(row=>row.dataset.monsterId)),expected,i.id);
   assert.equal(await page.evaluate(()=>__impelQA.game.area),'beach','inspection never travels');
   assert.equal(await page.locator('.dungeon-details .voyage-location').getAttribute('src'),(['enies-lobby','thriller-bark','sabaody','marineford'].includes(region.id)?'assets/ui/voyage-hd/'+region.id+'-hd.webp':(i.thumbnail??'assets/ui/voyage-hd/'+i.id+'.png')));
  }
@@ -95,7 +100,7 @@ await page.screenshot({path:process.env.MARE_QA_DIR+'/prison-completed.png'});
 await page.locator('[data-prison-floor="5"]').click();
 for(const [width,height]of [[1920,1080],[1672,990],[1366,768],[1280,720],[393,851]]){
  await page.setViewportSize({width,height});await page.waitForTimeout(100);
- assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'prison overflow at '+width);if(width>1050){const b=await page.locator('[data-prison-enter]').boundingBox();const p=await page.locator('.prison-information').boundingBox();assert(b.y+b.height<=p.y+p.height+1,'entry stays inside details at '+width);}
+ assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'prison overflow at '+width);if(width>1050){const b=await page.locator('[data-prison-enter]').boundingBox();const p=await page.locator('.prison-stage-panel').boundingBox();assert(b.y+b.height<=p.y+p.height+1,'entry stays inside the encounter panel at '+width);}
  await page.screenshot({path:process.env.MARE_QA_DIR+'/prison-'+width+'.png'});
 }
 // Failed preparation preserves resources and the same unsaved roll; retry is atomic.
