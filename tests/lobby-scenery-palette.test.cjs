@@ -68,7 +68,7 @@ test('peer appearance is captured once per network snapshot and refreshed after 
   assert.deepEqual(snapshots,[18,19]);
 });
 
-test('only walking neighbours prepare the reverse walk after the original poses', () => {
+test('walking neighbours can stop and resume in the return direction without another bake', () => {
   const source=fs.readFileSync(path.join(__dirname,'../paper-doll-96-lobby.js'),'utf8');
   const prepare=source.match(/    function prepareEntryPeers\([^]*?\n    }/)[0];
   const calls=[];
@@ -79,5 +79,5 @@ test('only walking neighbours prepare the reverse walk after the original poses'
   assert.equal(vm.runInContext('prepareEntryPeers(peers)',c),true);
   assert.deepEqual(calls.splice(0),[['walker','idle','east'],['walker','walk','east'],['still','idle','north'],['still','walk','north']]);
   assert.equal(vm.runInContext('prepareEntryPeers(peers,true)',c),true);
-  assert.deepEqual(calls,[['walker','walk','west']]);
+  assert.deepEqual(calls,[['walker','walk','west'],['walker','idle','west']]);
 });

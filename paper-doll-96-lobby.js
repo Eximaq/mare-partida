@@ -434,15 +434,15 @@
       return peer;
     }
     let preparingPeer=false;
-    function prepareEntryPeers(peers,reverseWalk=false){
+    function prepareEntryPeers(peers,returnDirection=false){
       if(!nativeHD?.prepareConfiguration||!weaponCatalog)return true;
       for(const peer of peers){
         if(peer.zoanTransformed||root.MareVisualCompletoRenderer?.equipped(peer))continue;
-        if(reverseWalk&&!peer.moving)continue;
+        if(returnDirection&&!peer.moving)continue;
         const facing=directionOf(peer.direction||'south');
-        const direction=reverseWalk?{north:'south',south:'north',east:'west',west:'east'}[facing]:facing;
+        const direction=returnDirection?{north:'south',south:'north',east:'west',west:'east'}[facing]:facing;
         if(!direction)continue;
-        for(const action of reverseWalk?['walk']:['idle','walk']){
+        for(const action of returnDirection?['walk','idle']:['idle','walk']){
           const pose={action,direction,weaponless:false};
           if(!drawPeerSurface(null,peer,pose,true))return false;
         }
