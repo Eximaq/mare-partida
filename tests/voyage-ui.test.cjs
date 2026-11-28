@@ -21,7 +21,10 @@ test('selected details contain a current sprite key and guarded travel action',(
    assert(ui.body.includes('data-voyage-portrait'));
    assert(!ui.body.includes('data-expedition-monster='));
    assert(ui.body.includes('Nv. 8'));
-   assert(fs.existsSync(path.join(root,'assets/ui/voyage-hd/helmeppo-retrato.webp')));
+   assert.doesNotMatch(ui.body,/>Patrulha</);
+   assert(fs.existsSync(path.join(root,'assets/ui/voyage-hd/helmeppo-faixa.webp')));
+   assert.match(ui.tabs,/voyage-east-blue-art[^>]*east-blue-botao\.webp/);
+   assert(fs.existsSync(path.join(root,'assets/ui/voyage-hd/east-blue-botao.webp')));
   }else assert(ui.body.includes('data-expedition-monster='));
   assert(!ui.body.includes('src="assets/monsters/'));
   assert(ui.body.includes('Drops possíveis'));

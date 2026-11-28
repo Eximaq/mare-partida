@@ -2970,6 +2970,16 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
     }
     & .archipelago-island[data-island="conchas"] .archipelago-island-copy { background: linear-gradient(#9f78352e,#141619); }
   }
+  & #voyageRegionTabs button[data-voyage-region="east-blue"] {
+    min-height: 40px; padding: 3px 12px 3px 7px; gap: 7px; border-color: #d9b86c60; border-radius: 7px;
+    background: linear-gradient(105deg,#262628,#17191c); color: #f1e7d0; font-weight: 750;
+  }
+  & #voyageRegionTabs button[data-voyage-region="east-blue"][aria-selected=true] {
+    border-color: #e6c37c; background: radial-gradient(ellipse at 14% 90%,#28404788,transparent 58%),linear-gradient(#333025,#161719);
+    color: #ffe4a6; box-shadow: inset 0 1px #ffeac72b,inset 0 -2px #e9bd657d,0 2px 8px #0005;
+  }
+  & #voyageRegionTabs button[data-voyage-region="east-blue"]:hover { border-color: #ffe0a0; }
+  & .voyage-east-blue-art { flex: none; width: 32px; height: 32px; object-fit: contain; image-rendering: auto; }
   & .voyage-pilot { gap: 10px; padding: 12px; background: linear-gradient(150deg,#ffffff08,#0b0c0e66); }
   & .voyage-pilot .voyage-detail-scroll { gap: 7px; padding-right: 3px; }
   & #dialogBody .voyage-pilot .dungeon-back { padding-inline: 9px; border-color: var(--glass-line); background: #ffffff06; }
@@ -2987,15 +2997,16 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .voyage-pilot-levels dt { font-size: 11px; color: var(--glass-muted); }
   & .voyage-pilot-levels dd { color: var(--map-gold); font-size: 13px; font-weight: 750; white-space: nowrap; }
   & .voyage-pilot-adversary {
-    position: relative; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 9px;
-    min-height: 64px; padding: 0 9px 0 2px; border: 1px solid #dbb5e742; border-radius: 8px;
-    background: radial-gradient(ellipse at 18% 130%,#6c426d74,transparent 60%),linear-gradient(110deg,#201b25,#161518 80%);
+    position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    min-height: 68px; overflow: hidden; padding: 8px 12px; border: 1px solid #d8b9e54f; border-radius: 8px;
+    background: linear-gradient(110deg,#231a27,#131317);
   }
-  & .voyage-pilot-adversary img { width: 66px; height: 66px; object-fit: contain; align-self: end; }
-  & .voyage-pilot-adversary > div { display: grid; gap: 1px; }
-  & .voyage-pilot-adversary strong { font-size: 16px; }
-  & .voyage-enemy-level { padding: 3px 7px; border: 1px solid #e4ce9655; border-radius: 4px; color: var(--map-gold); font-size: 11px; font-weight: 700; white-space: nowrap; }
-  & .voyage-portrait-error { grid-column: 1/-1; padding: 0 6px 4px; color: var(--glass-muted); font-size: 11px; }
+  & .voyage-pilot-adversary img:not([hidden]) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+  & .voyage-pilot-adversary::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#100f14e8 0%,#161019b8 40%,#17121b22 70%,transparent); }
+  & .voyage-enemy-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; max-width: 64%; }
+  & .voyage-pilot-adversary strong { color: #fffbf3; font-size: 17px; text-shadow: 0 1px 3px #000; }
+  & .voyage-enemy-level { padding: 2px 6px; border: 1px solid #f1d69570; border-radius: 4px; background: #140f16b0; color: #ffdfa1; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  & .voyage-portrait-error { flex-basis: 100%; color: var(--glass-muted); font-size: 11px; }
   & .voyage-pilot-xp { display: flex; align-items: center; gap: 5px; min-height: 35px; padding: 2px 7px; border-block: 1px solid #ffffff14; color: #efedf0; font-size: 12px; }
   & .voyage-pilot-xp strong { margin-inline-start: auto; color: #a2e7b9; font: 750 15px/1 var(--glass-type); font-variant-numeric: tabular-nums; }
   & .voyage-pilot-xp[data-reduced=true] strong { color: #ffcc85; }

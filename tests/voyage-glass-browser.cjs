@@ -52,8 +52,11 @@ const out=process.env.MARE_QA_DIR||'tmp/voyage-glass';
   for(const [width,height,suffix] of [[1366,768,'desktop'],[390,844,'celular']]){
    await page.setViewportSize({width,height});await open('map');
    await page.locator('[data-island=conchas]').click();
-   await page.waitForFunction(()=>document.querySelector('[data-voyage-portrait]')?.naturalWidth>0);
+   await page.waitForFunction(()=>document.querySelector('[data-voyage-portrait]')?.naturalWidth>0&&
+    document.querySelector('.voyage-east-blue-art')?.naturalWidth>0);
    assert.match(await page.locator('.voyage-pilot-adversary').innerText(),/Helmeppo[\s\S]*Nv\. 8/);
+   assert.doesNotMatch(await page.locator('.voyage-pilot-adversary').innerText(),/Patrulha/);
+   assert(await page.locator('[data-voyage-portrait]').evaluate(img=>img.width>=img.parentElement.clientWidth-1));
    const info=page.getByRole('button',{name:'Entenda a XP da caçada'});
    const tooltip=page.locator('#gameTooltip');
    assert.equal(await page.locator('.voyage-pilot-xp strong').innerText(),'50%');

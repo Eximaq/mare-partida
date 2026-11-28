@@ -28,7 +28,7 @@
  }
  const backToIslands='<button type="button" class="dungeon-back" data-voyage-back>← Voltar às ilhas</button>';
  function conchasDetails(island,region,canTravel,xp){
-  const enemy=island.monster,portrait='assets/ui/voyage-hd/helmeppo-retrato.webp';
+  const enemy=island.monster;
   const help=xp<1
    ?'Seu nível já liberou uma caçada mais avançada. Nesta ilha anterior, você recebe metade da experiência base dos abates.'
    :'Esta ilha rende a experiência base completa. Quando seu nível liberar uma caçada mais avançada, os mapas anteriores passam a render metade.';
@@ -40,7 +40,11 @@
    <div><h3 id="dungeonName" tabindex="-1">${E(island.name)}</h3><span class="voyage-pilot-access" data-available="${canTravel}">${canTravel?'Disponível':'Bloqueado'}</span></div></header>
    ${location(island,'voyage-detail-location')}
    <dl class="voyage-pilot-levels"><div><dt>Nível recomendado</dt><dd>${range(island.recommended)}</dd></div><div><dt>Entrada</dt><dd>Nv. ${island.minLevel}+</dd></div></dl>
-   <div class="voyage-adversary voyage-pilot-adversary"><img src="${portrait}" alt="" width="66" height="66" data-voyage-portrait><div><strong>${E(enemy.name)}</strong><small>${E(enemy.role)}</small></div><span class="voyage-enemy-level">Nv. ${enemy.level}</span><span class="voyage-portrait-error" hidden>Retrato indisponível</span></div>
+   <div class="voyage-adversary voyage-pilot-adversary">
+    <img src="assets/ui/voyage-hd/helmeppo-faixa.webp" alt="" width="720" height="144" data-voyage-portrait>
+    <div class="voyage-enemy-caption"><strong>${E(enemy.name)}</strong><span class="voyage-enemy-level">Nv. ${enemy.level}</span></div>
+    <span class="voyage-portrait-error" hidden>Retrato indisponível</span>
+   </div>
    ${canTravel&&xp!==null?`<div class="voyage-pilot-xp" data-reduced="${xp<1}"><span>XP da caçada</span><button type="button" class="voyage-xp-help" data-voyage-xp-help data-help-text="${E(help)}" aria-label="Entenda a XP da caçada"><span aria-hidden="true">i</span></button><strong>${Math.round(xp*100)}%</strong></div>`:''}
    <div class="voyage-pilot-loot"><section aria-label="Recompensas"><h4>Recompensas</h4><ul>${rewards}</ul></section><section aria-label="Drops possíveis"><h4>Drops possíveis</h4><ul>${drops}</ul></section></div>
    <details class="voyage-pilot-about"><summary>Sobre esta ilha</summary><p>${E(island.description)}</p></details>`;
@@ -48,7 +52,10 @@
  function voyage({region,regions,islands,selected,game,canTravel,scene,travelReady=true,huntXpMultiplier=null}){
   const backdrop=regionalArt(region.id);
   const points=coords[region.id]||[],type=selected?.monster?.src?.match(/sprites-combat-v2\/([^/]+)\//)?.[1]||(selected?.id==='dawn'?'cesar':null);
-  const tabs=`<nav id="voyageRegionTabs" class="voyage-region-tabs" role="tablist" aria-label="Regiões do arquipélago">${regions.map(r=>`<button type="button" role="tab" id="voyage-tab-${r.id}" data-voyage-region="${r.id}" data-status="${r.locked?'locked':'available'}" aria-selected="${r.id===region.id}" aria-controls="voyageRegionContent" ${r.locked?'disabled':''}><span class="voyage-region-icon" data-icon="${r.id}" aria-hidden="true"></span>${E(r.name)}${r.locked?'<small>Bloqueado</small>':''}</button>`).join('')}</nav>`;
+  const tabs=`<nav id="voyageRegionTabs" class="voyage-region-tabs" role="tablist" aria-label="Regiões do arquipélago">${regions.map(r=>{
+   const emblem=r.id==='east-blue'?'<img class="voyage-east-blue-art" src="assets/ui/voyage-hd/east-blue-botao.webp" alt="" width="32" height="32">':`<span class="voyage-region-icon" data-icon="${r.id}" aria-hidden="true"></span>`;
+   return `<button type="button" role="tab" id="voyage-tab-${r.id}" data-voyage-region="${r.id}" data-status="${r.locked?'locked':'available'}" aria-selected="${r.id===region.id}" aria-controls="voyageRegionContent" ${r.locked?'disabled':''}>${emblem}${E(r.name)}${r.locked?'<small>Bloqueado</small>':''}</button>`;
+  }).join('')}</nav>`;
   const routes=points.length?`<svg class="voyage-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points.map(p=>p.join(',')).join(' ')}" class="route-shadow"/><polyline points="${points.map(p=>p.join(',')).join(' ')}"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".8"/>`).join('')}</svg>`:'';
   const cards=islands.map((i,n)=>{
    const [x,y]=points[n]||[50,50];
