@@ -67,3 +67,17 @@ test('peer appearance is captured once per network snapshot and refreshed after 
   assert.equal(vm.runInContext('sharedLobbyPlayers()[0].equipment.weapon',env),19);
   assert.deepEqual(snapshots,[18,19]);
 });
+
+test('only walking neighbours prepare the reverse walk after the original poses', () => {
+  const source=fs.readFileSync(path.join(__dirname,'../paper-doll-96-lobby.js'),'utf8');
+  const prepare=source.match(/    function prepareEntryPeers\([^]*?\n    }/)[0];
+  const calls=[];
+  const peers=[{id:'walker',moving:true,direction:'east'},{id:'still',moving:false,direction:'north'}];
+  const c=vm.createContext({peers,root:{},nativeHD:{prepareConfiguration(){}},weaponCatalog:{},directionOf:d=>d,
+    drawPeerSurface(ctx,peer,pose){calls.push([peer.id,pose.action,pose.direction]);return true;}});
+  vm.runInContext(prepare,c);
+  assert.equal(vm.runInContext('prepareEntryPeers(peers)',c),true);
+  assert.deepEqual(calls.splice(0),[['walker','idle','east'],['walker','walk','east'],['still','idle','north'],['still','walk','north']]);
+  assert.equal(vm.runInContext('prepareEntryPeers(peers,true)',c),true);
+  assert.deepEqual(calls,[['walker','walk','west']]);
+});

@@ -4416,7 +4416,7 @@
     const plan = lobby96.worldVisual()?.preparation;
     return !portEntry || !plan || plan.essentialReady;
   }
-  let waitingForPeersAt = null, entryPeers, nextLoadingPaint = 0;
+  let waitingForPeersAt = null, returnWalkUntil = null, entryPeers, nextLoadingPaint = 0;
   function prepareFirstFrame(t) {
     if (!game || loading.failed || (loading.prepared && !loading.pending)) return;
     if (loading.prepared && onlineEntryReady) {
@@ -4441,7 +4441,9 @@
               peer.x >= camera.x-96 && peer.x <= camera.x+W+96 && peer.y >= camera.y-96 && peer.y <= camera.y+H+96
             ).sort((a,b)=>Math.hypot(a.x-world.hero.x,a.y-world.hero.y)-Math.hypot(b.x-world.hero.x,b.y-world.hero.y))
               .slice(0,4).map(peer=>lobby96.registerPeerSnapshot({...peer}));
-            if (!lobby96.prepareEntryPeers(entryPeers)) {
+            const firstPosesReady=lobby96.prepareEntryPeers(entryPeers);
+            if(firstPosesReady) returnWalkUntil ??= t+6000;
+            if (!firstPosesReady || (t<returnWalkUntil && !lobby96.prepareEntryPeers(entryPeers,true))) {
               loading.status('Preparando os personagens próximos');
               loadingFrame = requestAnimationFrame(prepareFirstFrame);
               return;
