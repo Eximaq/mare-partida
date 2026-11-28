@@ -7,6 +7,15 @@
   const defaults=Object.freeze({body:'masculino',hair:'original',face:'original',skin:'original',hairColor:'brown',kit:'equipped'});
   const slots=Object.freeze({coat:'torso',legs:'pants',boots:'boots',gloves:'gloves',cloak:'cloak',head:'head'});
   const actions=['idle','walk','attack-sword','attack-unarmed','attack-firearm','attack-daggers','attack-focus','attack-tech'];
+  function portraitPlayer(player){
+    // The authored Zoro frames have the swords fused into the body.
+    const fusedWeapon=root.MareVisualCompletoRenderer?.skinId?.(player)==='visual_completo_zoro';
+    if(player?.equipment?.weapon==null&&!fusedWeapon)return player;
+    const equipment={...player.equipment};
+    delete equipment.weapon;
+    if(fusedWeapon)delete equipment.visual_completo;
+    return {...player,equipment};
+  }
   // The map can ask for generic 'attack' and 'skill'; both historically use
   // the same category animation when no more specific route is registered. Authored registrations
   // are also indexed by the concrete animation. Keep the first full result;
@@ -790,6 +799,7 @@
         consumer:'world-silhouette',auxiliary:true});
     }
     function drawWorldPortrait(ctx,player,{consumer,x=ctx.canvas.width/2,y=ctx.canvas.height-12,scale=null,zoom=null,fit=false,worldPose=false,time=0}={}){
+      player=portraitPlayer(player);
       const options={action:'idle',direction:'south',time,progress:worldPose?null:0,x,y,scale,consumer};
       if(fit||zoom!==null)Object.assign(options,{inventoryPresentation:true,avatarZoom:fit?null:zoom,avatarConsumer:consumer,avatarWorldPose:worldPose&&!fit});
       const drawn=drawWorldVisual(ctx,options,player,{publish:false});
@@ -811,6 +821,6 @@
     }
     return {ready,snapshot,draw,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
   }
-  root.MarePaperDoll96Lobby={create,enabled,defaults,slots,outfit,appearanceLook,assetReferences,validateRelease,frameAt,directionOf,actions:Object.freeze(actions),restAliases,worldAction,selectWorldHD,selectWorldHDOnly};
+  root.MarePaperDoll96Lobby={create,enabled,defaults,slots,outfit,appearanceLook,assetReferences,validateRelease,frameAt,directionOf,actions:Object.freeze(actions),restAliases,worldAction,selectWorldHD,selectWorldHDOnly,portraitPlayer};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.MarePaperDoll96Lobby;
 })(typeof globalThis!=='undefined'?globalThis:window);

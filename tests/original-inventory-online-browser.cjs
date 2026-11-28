@@ -256,6 +256,32 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   wire.kairosekiShop.dropBoostUntil=wire.kairosekiShop.serverNow-1;
   wire.state.version++;await p.evaluate(()=>MareGameSession.read());
   await p.locator('#hudActiveBoosts').waitFor({state:'hidden'});
+  // A weapon change reaches the equipped slot without affecting the portrait pixels.
+  const portraitPixels=selector=>p.locator(selector).evaluate(canvas=>canvas.toDataURL());
+  const expectPortrait=selector=>p.waitForFunction(selector=>{
+    const canvas=document.querySelector(selector);
+    return canvas?.dataset.avatarRenderer==='native-hd'&&canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0);
+  },selector,{timeout:90000});
+  await p.keyboard.press('i');
+  await expectPortrait('#inventorySprite');
+  const inventoryPixels=await portraitPixels('#inventorySprite');
+  await p.locator('.op-avatar-stage').screenshot({path:path.join(out,'previa-equipamento-sem-arma.png')});
+  await p.keyboard.press('Escape');
+  await p.locator('#attributePointsHud').click();
+  await expectPortrait('#characterSprite');
+  const statusPixels=await portraitPixels('#characterSprite');
+  await p.locator('#characterSprite').screenshot({path:path.join(out,'previa-atributos-sem-arma.png')});
+  wire.originalInventory.equipment.weapon=make(1,'other-weapon');
+  wire.state.version++;
+  refreshFighter();
+  await p.evaluate(()=>MareGameSession.read());
+  await expectPortrait('#characterSprite');
+  assert.equal(await portraitPixels('#characterSprite'),statusPixels);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('i');
+  await expectPortrait('#inventorySprite');
+  assert.match(await p.locator('[data-inv-slot="weapon"]').getAttribute('aria-label'),/Sabre de Coral/);
+  assert.equal(await portraitPixels('#inventorySprite'),inventoryPixels);
   assert.deepEqual(errors,[]);
   console.log('Original online HUD contract: inventory, forge, Kairoseki purchases, boost activation, countdown, expiry and reload passed. Provider is a UI fixture; PostgreSQL is tested separately.');
   await context.close();

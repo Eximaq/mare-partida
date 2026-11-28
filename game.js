@@ -104,7 +104,8 @@
           crewController?.refreshPortraits();
         });
       }});
-      return socialPortraitRenderer.draw(ctx,{...person,appearance96:MareCharacterAppearance.read(person)},{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,weaponless:true,consumer:'social-portrait'});
+      const preview=MarePaperDoll96Lobby.portraitPlayer({...person,appearance96:MareCharacterAppearance.read(person)});
+      return socialPortraitRenderer.draw(ctx,preview,{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
     });
     drawPortrait(canvas,player);
   }
@@ -204,7 +205,7 @@
   function drawPartyPortraits(){
     const members=ONLINE_GAME?.data?.online.party?.group?.members;if(!members?.length)return;
     partyPortraitRenderer??=MarePaperDoll96Lobby.create({search:location.search,sharedLobby:true});
-    for(const canvas of document.querySelectorAll('canvas[data-party-portrait]')){const m=members.find(m=>m.id===canvas.dataset.partyPortrait);if(!m)continue;const c=canvas.getContext('2d');c.clearRect(0,0,80,96);partyPortraitRenderer.draw(c,m,{scene:'lobby',action:'idle',direction:'south',time:world.time,x:40,y:93,scale:1.65,consumer:'party-portrait'});}
+    for(const canvas of document.querySelectorAll('canvas[data-party-portrait]')){const m=members.find(m=>m.id===canvas.dataset.partyPortrait);if(!m)continue;const c=canvas.getContext('2d');c.clearRect(0,0,80,96);partyPortraitRenderer.draw(c,MarePaperDoll96Lobby.portraitPlayer(m),{scene:'lobby',action:'idle',direction:'south',time:world.time,x:40,y:93,scale:1.65,consumer:'party-portrait'});}
   }
   function updatePartyUI(){
     const data=ONLINE_GAME?.available?ONLINE_GAME.data?.online.party:null,g=data?.group,node=$('partyCompact');if(!node)return;
@@ -2763,7 +2764,7 @@
   }
   function drawEquippedPortrait(canvas,consumer){
     const c=canvas.getContext('2d');
-    const player=game.zoanTransformed?{...game,zoanTransformed:false}:game;
+    const player=MarePaperDoll96Lobby.portraitPlayer(game.zoanTransformed?{...game,zoanTransformed:false}:game);
     c.clearRect(0,0,canvas.width,canvas.height);
     const fullSkin=MareVisualCompletoRenderer.equipped(player);
     const drawn=lobby96.drawWorldPortrait(c,player,{
