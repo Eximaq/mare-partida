@@ -4532,7 +4532,7 @@ function applySceneHudLayout(){
     const xpUntil=ONLINE_GAME?contract?.xpBoostUntil:game.xpBoostUntil;
     const xpPercent=contract?.xpBoostPercent??100;
     const effects=[
-      ['hudBoostXp',xpUntil,xpPercent===100?'XP 2×':'XP +'+xpPercent+'%'],
+      ['hudBoostXp',xpUntil,xpPercent===100?'2×':'+'+xpPercent+'%'],
       ['hudBoostDrop',premium?.dropBoostUntil,'Drop 2×'],
     ];
     let active=false;

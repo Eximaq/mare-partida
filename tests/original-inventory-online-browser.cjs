@@ -223,7 +223,8 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   await p.keyboard.press('Escape');
   const xp=p.locator('#hudBoostXp'),drop=p.locator('#hudBoostDrop');
   await xp.waitFor();await drop.waitFor();
-  assert.equal(await xp.locator('b').innerText(),'XP +50%');assert.equal(await drop.locator('b').innerText(),'Drop 2×');
+  assert(await xp.getByRole('img',{name:'XP',exact:true}).isVisible());
+  assert.equal(await xp.locator('b').innerText(),'+50%');assert.equal(await drop.locator('b').innerText(),'Drop 2×');
   const initial=await xp.locator('time').textContent();
   await p.waitForFunction(value=>document.querySelector('#hudBoostXp time')?.textContent!==value,initial);
   await p.setViewportSize({width:390,height:844});
