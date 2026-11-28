@@ -13,3 +13,15 @@ test('regional boss stays on its original respawn clock after a shared kill',()=
  assert.equal(P.step(room,a,{nav,now:2050,dt:.05,rng:()=>.5,populate:false}).flatMap(r=>r.kills).length,1);
  P.reconcile(room,a,{nav,now:2100,rng:()=>.5});assert.equal(room.mobs.filter(m=>m.type==='boss'&&m.alive).length,0);assert(room.hunts.areas.beach.respawns[boss.spawnId]>2100);
 });
+
+test('a neutral monster moves once on shared terrain for four party members',()=>{
+ const a=actors(4),m=a[0].b.mobs[0],nav=maps.navigation('dawn'),start={x:m.x,y:m.y};
+ m.patrolTarget=[[40,0],[-40,0],[0,40],[0,-40]].map(([x,y])=>({x:m.x+x,y:m.y+y})).find(p=>nav.clear(m,p));
+ assert(m.patrolTarget);
+ const room={id:'room',area:'beach',kind:'hunt',mobs:[m],hunts:a[0].b.hunts};
+ P.step(room,a,{nav,now:1100,dt:.1,rng:()=>.5,populate:false});
+ assert(Math.abs(Math.hypot(m.x-start.x,m.y-start.y)-m.speed*.42*.1)<.01);
+ assert.equal(m.moving,1);
+ assert.equal(m.engaged,false);
+ assert.equal(m.attackCount,0);
+});

@@ -18,3 +18,13 @@ test('Epic reward chest and equipped Visual Completo reuse their native inventor
   assert(fs.existsSync(path.join(__dirname,'..',def.icon_path)));
  }
 });
+
+test('all three prison pearl boxes use their own inventory WebP icons',()=>{
+ const {boxes}=require('../prison-system.js');
+ assert.equal(boxes.length,3);
+ for(const box of boxes){
+  const icon=art.path(null,box);
+  assert.equal(icon,`assets/ui/items-hd/impel-pearl-box-${box.boxLevel}.webp`);
+  assert.equal(fs.readFileSync(path.join(__dirname,'..',icon)).subarray(8,12).toString(),'WEBP');
+ }
+});

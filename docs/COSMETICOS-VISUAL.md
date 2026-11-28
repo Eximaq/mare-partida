@@ -1,6 +1,6 @@
 # Cosméticos na aba Visual
 
-Abra **Inventário → Visual** e use **Resgatar visuais iniciais** na coleção. Selecione cada peça para usar ou retirar seu visual. Os slots de Luva e Arma já estão disponíveis para futuras peças. O Visual Completo conserva a prioridade enquanto estiver em uso. Ao retirá-lo, os cosméticos individuais voltam a aparecer.
+Abra **Inventário → Visual** para ver a coleção. Selecione uma peça que você possui para usá-la ou retirá-la. Os slots de Luva e Arma já estão disponíveis para futuras peças. O Visual Completo conserva a prioridade enquanto estiver em uso. Ao retirá-lo, os cosméticos individuais voltam a aparecer.
 
 ## Primeiro conjunto
 

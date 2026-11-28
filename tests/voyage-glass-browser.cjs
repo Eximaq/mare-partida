@@ -48,6 +48,55 @@ const out=process.env.MARE_QA_DIR||'tmp/voyage-glass';
    await page.locator('[data-island=dawn]').click();
    await page.screenshot({path:path.join(out,'details-'+width+'.png')});
   }
+  await page.evaluate(()=>{__voyageGlassQA.game.level=16;});
+  for(const [width,height,suffix] of [[1366,768,'desktop'],[390,844,'celular']]){
+   await page.setViewportSize({width,height});await open('map');
+   await page.waitForFunction(()=>[...document.querySelectorAll('.voyage-region-emblem')].filter(img=>img.naturalWidth>0).length===7);
+   assert.deepEqual(await page.locator('[data-voyage-region][data-available=true]').evaluateAll(tabs=>tabs.map(tab=>tab.dataset.voyageRegion)),['east-blue']);
+   await page.locator('[data-island=conchas]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-voyage-portrait]')?.naturalWidth>0&&
+    document.querySelector('.voyage-region-emblem')?.naturalWidth>0);
+   assert.match(await page.locator('.voyage-enemy-banner').innerText(),/Helmeppo[\s\S]*Nv\. 8/);
+   assert.doesNotMatch(await page.locator('.voyage-enemy-banner').innerText(),/Patrulha/);
+   assert(await page.locator('[data-voyage-portrait]').evaluate(img=>img.width>=img.parentElement.clientWidth-1));
+   const info=page.getByRole('button',{name:'Entenda a XP da caçada'});
+   const tooltip=page.locator('#gameTooltip');
+   assert.equal(await page.locator('.voyage-destination-xp strong').innerText(),'50%');
+   assert.equal(await page.locator('.voyage-destination-loot li').count(),4);
+   assert.match(await page.locator('[data-travel-island=conchas]').evaluate(e=>getComputedStyle(e).backgroundImage),/^linear-gradient/);
+   assert(await page.locator('.voyage-destination-about summary').evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('.voyage-detail-scroll').getBoundingClientRect().bottom));
+   await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'conchas-piloto-'+suffix+'.png')});
+   if(suffix==='desktop')await info.hover();else await info.click();
+   await tooltip.waitFor({state:'visible'});
+   assert.match(await tooltip.innerText(),/nível já liberou uma caçada mais avançada.*metade/);
+   if(suffix==='desktop')await page.screenshot({path:path.join(out,'conchas-piloto-info-xp.png')});
+   await page.keyboard.press('Escape');
+   assert(await tooltip.isHidden());
+   await page.getByText('Sobre esta ilha',{exact:true}).click();
+   assert(await page.locator('.voyage-destination-about p').isVisible());
+   assert(await page.locator('[data-travel-island=conchas]').isEnabled());
+   assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   await page.locator('[data-voyage-back]').click();
+   assert(await page.locator('[data-island=conchas]').isVisible());
+  }
+  await page.setViewportSize({width:1366,height:768});
+  await page.locator('[data-island=orange-town]').click();
+  await page.waitForFunction(()=>[...document.querySelectorAll('[data-voyage-portrait]')].filter(img=>img.naturalWidth>0).length===2);
+  assert.deepEqual(await page.locator('.voyage-enemy-caption strong').allTextContents(),['Mr. 3','Cabaji']);
+  await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'orange-town-dois-monstros.png')});
+  await page.locator('[data-voyage-region=marineford]').click();
+  await page.locator('[data-island=marineford-06]').click();
+  assert(await page.locator('[data-travel-island=marineford-06]').isDisabled());
+  await page.evaluate(()=>{__voyageGlassQA.game.level=180;});
+  await open('map');
+  assert.equal(await page.locator('[data-voyage-region][data-available=true]').count(),7);
+  await page.locator('[data-voyage-region=marineford]').click();
+  await page.locator('[data-island=marineford-06]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-voyage-portrait]')?.naturalWidth>0);
+  assert(await page.locator('[data-travel-island=marineford-06]').isEnabled());
+  const [gear,,fragment]=await page.locator('[aria-label="Drops possíveis"] li').evaluateAll(items=>items.map(item=>item.getBoundingClientRect().toJSON()));
+  assert(fragment.y>=gear.bottom&&fragment.width>gear.width,'the fragment has a full row without overlapping equipment');
+  await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'marineford-disponivel.png')});
   assert.deepEqual(errors,[]);
   console.log('PASS map glass: inventory dimensions, three regions, selection/back, visible travel and no outer scroll in eight viewports.');
  } finally {await browser.close();}

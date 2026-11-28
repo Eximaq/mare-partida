@@ -2903,14 +2903,14 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
 #app #panelOverlay.hud-density.voyage-hd-mode[data-ui-panel="map"] {
   --exp-title: var(--glass-type);
   --exp-body: var(--glass-type);
-  --map-surface: #0e1823;
+  --map-surface: var(--glass-surface);
   --map-line: #b79b615c;
   --map-gold: #e8c585;
   padding: max(8px, var(--rpg-safe-top)) 8px max(8px, var(--rpg-safe-bottom));
   background: #080b104d;
   backdrop-filter: blur(2px);
   & > .dialog { width: min(var(--glass-window-width),100%); height: calc(var(--glass-window-limit) - 18px); max-height: calc(var(--glass-window-limit) - 18px); padding: 0; border: 1px solid var(--map-line); border-image: none; border-radius: 12px; background: var(--map-surface); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: var(--glass-shadow); color: #f5f6f8; }
-  & .dialog-header { display: grid; grid-template-columns: minmax(0,1fr) auto 44px; align-items: center; gap: 4px 8px; min-height: 0; padding: 6px 10px 8px; border-bottom: 1px solid var(--map-line); background: linear-gradient(108deg,#111b2b,#193754 49%,#101c2d); }
+  & .dialog-header { display: grid; grid-template-columns: minmax(0,1fr) auto 44px; align-items: center; gap: 4px 8px; min-height: 0; padding: 6px 10px 8px; border-bottom: 1px solid var(--map-line); background: #151619f0; }
   & .dialog-header > div:first-child { display: contents; }
   & .dialog-header > div:first-child > small { display: none; }
   & #dialogTitle { grid-column: 1; grid-row: 1; max-width: none; margin: 0; font: 700 19px/1.3 Georgia,serif; text-transform: none; letter-spacing: 0; color: var(--map-gold); }
@@ -2918,12 +2918,20 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & #closePanel { grid-column: 3; grid-row: 1; width: 44px; height: 44px; padding: 0; border: 0; border-image: none; border-radius: 8px; background: transparent; font: 26px/1 var(--glass-type); color: var(--glass-muted); }
   & #expeditionBack { position: static; grid-column: 2; grid-row: 1; margin: 0; }
   & .voyage-region-tabs { position: static; grid-row: 2; grid-column: 1/-1; width: 100%; min-width: 0; max-width: 100%; gap: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scroll-padding-inline: 4px; }
-  & :is(.voyage-region-tabs button,#expeditionBack,.dungeon-back,.dungeon-travel) { min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--map-line); border-image: none; border-radius: 6px; background: #142331; box-shadow: none; color: #f2e8cd; font: 600 12px/1.3 var(--glass-type); text-transform: none; text-shadow: none; transition: background-color .15s,border-color .15s; }
-  & .voyage-region-tabs button { flex: 0 0 auto; min-width: max-content; gap: 6px; }
-  & .voyage-region-tabs button[aria-selected=true] { background: #d4af371a; border-color: var(--map-gold); color: var(--map-gold); }
-  & .voyage-region-icon { width: 26px; height: 26px; background-size: 78px 26px; }
-  & .voyage-region-icon[data-icon=alabasta] { background-position: -26px 0; }
-  & .voyage-region-icon[data-icon=skypiea] { background-position: -52px 0; }
+  & :is(.voyage-region-tabs button,#expeditionBack,.dungeon-back,.dungeon-travel) { min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--map-line); border-image: none; border-radius: 6px; background: #ffffff08; box-shadow: none; color: #f2e8cd; font: 600 12px/1.3 var(--glass-type); text-transform: none; text-shadow: none; transition: background-color .15s,border-color .15s; }
+  & #voyageRegionTabs button[data-voyage-region] {
+    --region-line: #c7777a; --region-ink: #ffd6d4; --region-light: #5a3036; --region-shadow: #24171b;
+    flex: 0 0 auto; min-width: max-content; min-height: 42px; padding: 4px 9px 4px 7px; gap: 7px;
+    border-color: var(--region-line); border-radius: 7px; background: linear-gradient(var(--region-light),var(--region-shadow));
+    color: var(--region-ink); font: 750 13px/1.15 var(--glass-type); white-space: nowrap;
+  }
+  & #voyageRegionTabs button[data-available=true] {
+    --region-line: #72ba88; --region-ink: #e3ffe8; --region-light: #34694b; --region-shadow: #142b21;
+  }
+  & #voyageRegionTabs button[aria-selected=true] { box-shadow: inset 0 0 0 1px var(--region-line),inset 0 2px #ffffff28,0 3px 8px #0008; }
+  & #voyageRegionTabs button[data-voyage-region]:hover:not(:disabled) { border-color: var(--region-ink); }
+  & #voyageRegionTabs button[data-voyage-region] i { width: 5px; height: 5px; border-radius: 50%; background: var(--region-line); flex: none; }
+  & .voyage-region-emblem { flex: none; width: 32px; height: 32px; object-fit: contain; image-rendering: auto; }
   & .dialog-body { padding: 8px; overflow: hidden; font: 400 13px/1.4 var(--glass-type); }
   & .voyage-window { display: grid; grid-template-columns: minmax(0,1.9fr) minmax(280px,1fr); gap: 8px; min-height: 0; overflow: hidden; }
   & .voyage-map { height: 100%; min-height: 0; border: 1px solid #ffffff20; border-image: none; border-radius: 8px; }
@@ -2937,7 +2945,8 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .archipelago-island-copy strong { font: 650 12px/1.25 var(--glass-type); color: #f5f6f8; }
   & .voyage-level { font: 500 11px/1.3 var(--glass-type); color: var(--glass-muted); }
   & .voyage-order { width: 22px; height: 22px; top: -8px; left: -8px; border: 1px solid #d4af3780; background: #141619; box-shadow: 0 2px 4px #0005; font: 650 11px/20px var(--glass-type); color: var(--glass-gold); }
-  & .archipelago-island[aria-pressed=true] { border-color: #e4ce96; box-shadow: 0 0 0 2px #e4ce9650,0 3px 10px #0006; }
+  & .archipelago-island[aria-pressed=true] { border-color: #f5d995; box-shadow: 0 0 0 2px #e6c37855,0 5px 16px #0009; }
+  & .archipelago-island[aria-pressed=true] .archipelago-island-copy { background: linear-gradient(#9f78352e,#141619); }
   & .voyage-card-state { bottom: -10px; border-radius: 4px; font: 500 10px/1.3 var(--glass-type); background: #141619; color: #a5efd5; border-color: #65e99560; }
   & .voyage-map-legend { bottom: 6px; left: 8px; right: 8px; border: 1px solid #ffffff20; border-radius: 6px; background: #141619e6; font: 400 11px/1.3 var(--glass-type); color: #e0e3e8; }
   & .expedition-panel { padding: 10px; border: 1px solid #ffffff18; border-image: none; border-radius: 8px; background: #ffffff03; box-shadow: none; }
@@ -2960,6 +2969,59 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .dungeon-drops img, & .expedition-icon { width: 20px; height: 20px; }
   & .dungeon-travel { flex: none; min-height: 44px; margin: 0; }
   & .dungeon-travel:not(:disabled) { border-color: var(--map-gold); background: linear-gradient(#eacc8f,#b48b49); color: #211708; }
+  & .voyage-destination-panel { gap: 10px; padding: 12px; background: linear-gradient(150deg,#ffffff08,#0b0c0e66); }
+  & .voyage-destination-panel .voyage-detail-scroll { gap: 7px; padding-right: 3px; }
+  & #dialogBody .voyage-destination-panel .dungeon-back { padding-inline: 9px; border-color: var(--glass-line); background: #ffffff06; }
+  & .voyage-destination-header { display: grid; gap: 4px; }
+  & .voyage-destination-header > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  & .voyage-destination-region { padding: 2px 8px; border: 1px solid #e4ce9655; border-radius: 5px; background: #d4af3716; color: var(--map-gold); font-size: 11px; font-weight: 700; }
+  & .voyage-destination-access { display: flex; align-items: center; gap: 5px; color: #ffb3a8; font-size: 11px; white-space: nowrap; }
+  & .voyage-destination-access[data-available=true] { color: #9ee8bd; }
+  & .voyage-destination-access::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+  & .voyage-destination-panel #dungeonName { margin: 0; color: #f5f3ef; font: 750 clamp(19px,2vw,25px)/1.2 var(--glass-type); letter-spacing: -.025em; }
+  & .voyage-destination-panel .voyage-detail-location { max-height: 104px; aspect-ratio: 3 / 1; object-position: center 48%; }
+  & .voyage-destination-levels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; padding: 6px 0; border-block: 1px solid #ffffff14; }
+  & .voyage-destination-levels div { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 7px; }
+  & .voyage-destination-levels div + div { border-left: 1px solid #ffffff1a; }
+  & .voyage-destination-levels dt { font-size: 11px; color: var(--glass-muted); }
+  & .voyage-destination-levels dd { color: var(--map-gold); font-size: 13px; font-weight: 750; white-space: nowrap; }
+  & .voyage-enemy-roster { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
+  & .voyage-enemy-banner {
+    position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    min-height: 68px; overflow: hidden; padding: 8px 12px; border: 1px solid #d8b9e54f; border-radius: 8px;
+    background: linear-gradient(110deg,#231a27,#131317);
+  }
+  & .voyage-enemy-banner img:not([hidden]) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+  & .voyage-enemy-banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#100f14e8 0%,#161019b8 40%,#17121b22 70%,transparent); }
+  & .voyage-enemy-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; max-width: 64%; }
+  & .voyage-enemy-banner strong { color: #fffbf3; font-size: 17px; text-shadow: 0 1px 3px #000; }
+  & .voyage-enemy-roster:has(> :nth-child(2)) .voyage-enemy-banner { min-height: 59px; }
+  & .voyage-enemy-level { padding: 2px 6px; border: 1px solid #f1d69570; border-radius: 4px; background: #140f16b0; color: #ffdfa1; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  & .voyage-portrait-error { flex-basis: 100%; color: var(--glass-muted); font-size: 11px; }
+  & .voyage-destination-xp { display: flex; align-items: center; gap: 5px; min-height: 35px; padding: 2px 7px; border-block: 1px solid #ffffff14; color: #efedf0; font-size: 12px; }
+  & .voyage-destination-xp strong { margin-inline-start: auto; color: #a2e7b9; font: 750 15px/1 var(--glass-type); font-variant-numeric: tabular-nums; }
+  & .voyage-destination-xp[data-reduced=true] strong { color: #ffcc85; }
+  & .voyage-xp-help { display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 5px; border-image: none; background: transparent; box-shadow: none; color: var(--map-gold); }
+  & .voyage-xp-help span { display: grid; place-items: center; width: 15px; height: 15px; border: 1px solid #e4ce967a; border-radius: 50%; font: 750 11px/1 var(--glass-type); }
+  & .voyage-destination-loot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  & .voyage-destination-loot > section { min-width: 0; padding: 6px; border: 1px solid #ffffff14; border-radius: 7px; background: #08090b50; }
+  & .voyage-destination-loot h4 { margin: 0 0 4px; padding: 0 2px; }
+  & .voyage-destination-loot ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+  & .voyage-destination-loot li { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 2px 0; text-align: center; font: 500 11px/1.25 var(--glass-type); }
+  & .voyage-destination-loot img { display: block; width: 30px; height: 30px; object-fit: contain; image-rendering: auto; }
+  & .voyage-destination-loot li small { display: block; margin-top: 1px; color: var(--map-gold); font-size: 10px; }
+  & .voyage-destination-loot li:has(small) { grid-column: 1/-1; display: flex; align-items: center; gap: 5px; border-top: 1px solid #ffffff14; padding: 3px 0 0; text-align: left; }
+  & .voyage-destination-loot li:has(small) img { width: 23px; height: 23px; flex: none; }
+  & .voyage-destination-about { border-block: 1px solid #ffffff14; }
+  & .voyage-destination-about summary { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 36px; padding: 4px 7px; cursor: pointer; list-style: none; color: #f5f3ef; font-weight: 650; }
+  & .voyage-destination-about summary::-webkit-details-marker { display: none; }
+  & .voyage-destination-about summary::after { content: '›'; color: var(--map-gold); font-size: 20px; line-height: 1; }
+  & .voyage-destination-about[open] summary::after { transform: rotate(90deg); }
+  & .voyage-destination-about summary:focus-visible { outline: 2px solid var(--glass-gold); outline-offset: -2px; }
+  & .voyage-destination-about p { margin: 0; padding: 0 7px 8px; color: var(--glass-muted); font-size: 12px; }
+  & #dialogBody .voyage-destination-panel .dungeon-travel { min-height: 46px; font-size: 13px; font-weight: 750; }
+  & #dialogBody .voyage-destination-panel .dungeon-travel:not(:disabled) { border-color: #f1d692; background: linear-gradient(#f4dba4,#c79850); color: #211708; box-shadow: inset 0 1px #fff0ba,inset 0 -2px #7a502a55; }
+  & #dialogBody .voyage-destination-panel .dungeon-travel:hover:not(:disabled) { background: linear-gradient(#ffe8b4,#d6ac60); }
   & .dungeon-placeholder { min-height: 0; gap: 12px; }
   & .dungeon-placeholder > img { width: 64px; height: 64px; }
   & .dungeon-placeholder h3 { font: 650 18px/1.3 var(--glass-type); color: var(--glass-gold); }
@@ -2979,7 +3041,7 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
     & .dialog-header { padding: 4px 6px 6px; gap: 4px; }
     & #dialogTitle { font-size: 16px; }
     & #expeditionBack { font-size: 10px; padding: 6px; }
-    & .voyage-region-tabs button { min-height: 44px; padding: 5px; font-size: 11px; }
+    & #voyageRegionTabs button[data-voyage-region] { min-height: 44px; padding: 4px 7px; font-size: 12px; }
     & .voyage-window { grid-template-columns: minmax(0,1fr); }
     & .voyage-window.has-selection .voyage-map, & .dungeon-placeholder { display: none; }
     & .voyage-map { display: block; width: 100%; min-height: 0; height: 100%; }
@@ -3126,131 +3188,108 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   @media (prefers-reduced-motion:reduce) { & button { transition: none; } }
 }
 
-/* Impel Down: glass framing only; floor, encounter and reward actions stay canonical. */
+/* The reward rail and the floor history scroll independently of the active encounter. */
 #app #panelOverlay.hud-density.voyage-hd-mode[data-ui-panel="prison"] {
   --exp-title: var(--glass-type);
   --exp-body: var(--glass-type);
   padding: max(8px, var(--rpg-safe-top)) 8px max(8px, var(--rpg-safe-bottom));
   background: #080b104d;
   backdrop-filter: blur(2px);
-  & > .dialog { width: min(var(--glass-window-width),100%); height: calc(var(--glass-window-limit) - 18px); max-height: calc(var(--glass-window-limit) - 18px); padding: 0; border: 1px solid var(--glass-line); border-image: none; border-radius: 12px; background: var(--glass-surface); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: var(--glass-shadow); color: #f5f6f8; }
-  & .dialog-header { display: grid; grid-template-columns: minmax(0,1fr) auto 44px; align-items: center; gap: 2px 8px; min-height: 78px; padding: 4px 10px 8px; background: #ffffff03; border-bottom: 1px solid #ffffff18; }
+  & > .dialog { width: min(1090px,var(--glass-window-width),100%); height: min(620px,calc(var(--glass-window-limit) - 18px)); max-height: calc(var(--glass-window-limit) - 18px); padding: 0; border: 1px solid var(--glass-line); border-image: none; border-radius: 12px; background: var(--glass-surface); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: var(--glass-shadow); color: #f5f6f8; }
+  & .dialog-header { display: grid; grid-template-columns: minmax(0,1fr) auto 44px; align-items: center; gap: 8px; min-height: 50px; padding: 3px 8px 3px 12px; background: #ffffff03; border-bottom: 1px solid #ffffff18; }
   & .dialog-header > div:first-child { display: contents; }
   & .dialog-header > div:first-child > small { display: none; }
   & #dialogTitle { grid-column: 1; grid-row: 1; max-width: none; margin: 0; color: var(--glass-gold); font: 700 18px/1.3 var(--glass-type); text-transform: none; letter-spacing: 0; }
   & #dialogTitle::before { width: 22px; height: 22px; }
-  & #expeditionSubtitle { grid-column: 1/-1; grid-row: 2; max-width: none; margin: 0; font: 400 12px/1.4 var(--glass-type); color: var(--glass-muted); }
   & #closePanel { grid-column: 3; grid-row: 1; width: 44px; height: 44px; padding: 0; border: 0; border-image: none; border-radius: 8px; background: transparent; color: var(--glass-muted); font: 26px/1 var(--glass-type); }
   & #expeditionBack { position: static; grid-column: 2; grid-row: 1; margin: 0; }
   & .dialog-body { padding: 8px; overflow: hidden; font: 400 13px/1.4 var(--glass-type); }
-  & .prison-window { display: grid; grid-template-columns: 124px minmax(0,1.35fr) minmax(270px,1fr); grid-template-rows: minmax(0,1.55fr) minmax(0,1fr); gap: 8px; min-height: 0; height: 100%; overflow: hidden; align-items: stretch; }
-  & .expedition-panel { padding: 10px; border: 1px solid #ffffff18; border-image: none; border-radius: 8px; background: #ffffff03; box-shadow: none; }
+  & .prison-window { grid-template-columns: 108px minmax(0,1.18fr) minmax(245px,1fr); grid-template-rows: minmax(0,1fr); grid-template-areas: "floors encounter progression"; gap: 8px; min-height: 0; height: 100%; }
+  & .prison-window:has(.prison-pending) { grid-template-rows: auto minmax(0,1fr); grid-template-areas: "pending pending pending" "floors encounter progression"; }
+  & .expedition-panel { padding: 8px; min-width: 0; border: 1px solid #ffffff18; border-image: none; border-radius: 8px; background: #ffffff03; box-shadow: none; }
   & :is(h3,h4) { color: var(--glass-gold); text-shadow: none; }
-  & :is(.expedition-panel h3,.prison-bottom-panels h3) { margin: 0 0 8px; padding: 0 0 6px; border-bottom: 1px solid #ffffff14; font: 650 13px/1.4 var(--glass-type); }
-  & .prison-floor-list { grid-column: 1; grid-row: 1; padding: 8px; gap: 4px; }
-  & .prison-floor-list h3 { margin: 0; padding: 0; border: 0; }
+  & .expedition-panel h3 { margin: 0; font: 680 13px/1.3 var(--glass-type); }
+  & .prison-floor-list { grid-area: floors; padding: 8px 6px; gap: 4px; }
   & .prison-floor-list > small { font: 400 10px/1.4 var(--glass-type); color: var(--glass-muted); }
-  & .prison-floor-scroll { gap: 5px; scrollbar-width: thin; scrollbar-color: #d8c18a70 transparent; }
-  & :is(#expeditionBack,.prison-floor-scroll button,.prison-floor-selector button,.expedition-primary,.dungeon-back,.prison-milestones article button) { border: 1px solid var(--glass-line); border-image: none; border-radius: 8px; background: #ffffff05; box-shadow: none; color: #f5f6f8; font: 600 12px/1.3 var(--glass-type); text-shadow: none; text-transform: none; transition: border-color .15s,background-color .15s; }
+  & :is(.prison-floor-scroll,.prison-pending-list,.prison-milestones,.prison-rules ul) { scrollbar-width: thin; scrollbar-color: #d8c18a70 transparent; }
+  & :is(#expeditionBack,.prison-floor-scroll button,.prison-floor-selector button,.expedition-primary,.dungeon-back,.prison-pending button) { border: 1px solid var(--glass-line); border-image: none; border-radius: 8px; background: #ffffff05; box-shadow: none; color: #f5f6f8; font: 600 12px/1.3 var(--glass-type); text-shadow: none; text-transform: none; transition: border-color .15s,background-color .15s; }
   & #expeditionBack, & .dungeon-back { min-height: 36px; padding: 6px 10px; }
-  & .prison-floor-scroll button { min-height: 44px; padding: 6px; gap: 3px; }
+  & .prison-floor-scroll button { min-height: 37px; padding: 4px; gap: 2px; }
   & .prison-floor-scroll button small { font: 400 10px/1.2 var(--glass-type); color: var(--glass-muted); }
   & .prison-floor-scroll button[data-status=completed] { color: #a5efd5; border-color: #65e99535; }
   & .prison-floor-scroll button[data-boss=true] { border-color: #e4ce9655; }
   & .prison-floor-scroll button[aria-pressed=true] { color: var(--glass-gold); border-color: #e4ce96; background: #d4af371a; box-shadow: inset 0 0 0 1px #d4af3720; }
   & .prison-floor-scroll .expedition-icon { width: 12px; height: 12px; }
-  & .prison-stage-panel { grid-column: 2; grid-row: 1; margin: 0; border: 1px solid #ffffff20; border-radius: 8px; background: linear-gradient(#080c1226,#080c1233),url('assets/ui/voyage-hd/prison.png') center/cover; }
-  & .prison-floor-selector { gap: 12px; padding: 6px; background: #141619d9; border-bottom: 1px solid #ffffff18; }
-  & .prison-floor-selector h3 { margin: 0; font: 700 20px/1.2 var(--glass-type); }
+  & .prison-stage-panel { grid-area: encounter; margin: 0; border: 1px solid #ffffff20; border-radius: 8px; background: #111315; }
+  & .prison-floor-selector { gap: 12px; padding: 4px; background: #ffffff04; border-bottom: 1px solid #ffffff18; }
+  & .prison-floor-selector h3 { margin: 0; font: 700 18px/1.2 var(--glass-type); }
   & .prison-floor-selector small { font: 400 11px/1.4 var(--glass-type); color: var(--glass-muted); }
-  & .prison-floor-selector button { width: 36px; min-height: 36px; }
-  & .prison-enemy-caption { width: calc(100% - 16px); min-height: 40px; margin: 0 8px 8px; padding: 6px; border: 1px solid var(--glass-line); border-radius: 8px; background: #141619ed; }
-  & .prison-enemy-caption strong { font: 650 15px/1.3 var(--glass-type); color: #f5f6f8; }
+  & .prison-floor-selector button { width: 36px; min-height: 34px; }
+  & .prison-cell { background: linear-gradient(#080c1220,#080c1238),url('assets/ui/voyage-hd/prison.png') center/cover; }
+  & .prison-hero-monster { bottom: 34px; }
+  & .prison-enemy-caption { flex-direction: row; gap: 8px; flex-wrap: wrap; width: calc(100% - 12px); min-height: 29px; margin: 0 6px 4px; padding: 3px 6px; border: 1px solid var(--glass-line); border-radius: 6px; background: #141619ed; }
+  & .prison-enemy-caption strong { font: 670 14px/1.3 var(--glass-type); color: #f5f6f8; }
   & .prison-enemy-caption small { font: 400 11px/1.3 var(--glass-type); color: var(--glass-muted); }
-  & .prison-information { grid-column: 3; grid-row: 1; min-height: 0; overflow: hidden; gap: 6px; }
-  & .prison-info-scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #d8c18a70 transparent; }
-  & .prison-information dl { margin: 0 0 8px; font: 400 12px/1.4 var(--glass-type); }
-  & .prison-information dl > div { padding: 5px 0; gap: 10px; border-color: #ffffff14; }
-  & .prison-information dt { color: var(--glass-muted); }
-  & .prison-information dd { margin: 0; text-align: right; color: #f5f6f8; font-weight: 600; }
-  & .prison-information p { margin: 0; color: var(--glass-muted); font: 400 12px/1.5 var(--glass-type); }
-  & .prison-entry { flex: none; gap: 4px; margin: 0; }
-  & .expedition-primary { min-height: 44px; padding: 7px 10px; gap: 6px; background: #d4af371a; color: var(--glass-gold); }
-  & .expedition-primary .expedition-icon { width: 20px; height: 20px; }
-  & .prison-entry small { font: 400 10px/1.3 var(--glass-type); color: var(--glass-muted); }
-  & .prison-information > .dungeon-back { flex: none; width: 100%; margin: 0; }
-  & .prison-unknown { padding: 8px; }
-  & .prison-unknown strong { font: 700 48px/1 var(--glass-type); }
-  & .prison-unknown p { margin: 4px 0; font: 400 12px/1.4 var(--glass-type); }
-  & .prison-bottom-panels { grid-row: 2; grid-column: 1/-1; grid-template-columns: minmax(0,.85fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.6fr); gap: 8px; overflow: hidden; }
-  & .prison-bottom-panels > section { min-height: 0; max-height: none; height: 100%; padding: 10px; scrollbar-width: thin; scrollbar-color: #d8c18a70 transparent; }
-  & .prison-bottom-panels strong { font: 650 13px/1.4 var(--glass-type); color: var(--glass-gold); }
-  & .prison-bottom-panels p { margin: 6px 0 0; font: 400 12px/1.5 var(--glass-type); color: var(--glass-muted); }
-  & .prison-small-monster { height: 80px; margin-bottom: 6px; border: 1px solid #ffffff14; border-radius: 6px; }
-  & .prison-first-clear > img { width: 56px; height: 56px; margin-bottom: 6px; }
-  & .prison-rules ul { padding-left: 16px; gap: 6px; font: 400 12px/1.5 var(--glass-type); color: #d4d8df; }
-  & .prison-rules details { margin-top: 8px; font: 500 12px/1.5 var(--glass-type); color: var(--glass-gold); }
-  & .prison-rules summary { padding: 5px 0; cursor: pointer; }
-  & .prison-milestones > div { gap: 6px; }
-  & .prison-milestones article { grid-template-columns: 54px 28px minmax(0,1fr); gap: 6px; padding: 6px; border: 1px solid #ffffff14; border-radius: 6px; background: #ffffff03; font: 400 11px/1.4 var(--glass-type); }
-  & .prison-milestones article b { font: 650 11px/1.3 var(--glass-type); color: #f5f6f8; }
-  & .prison-milestones article img { width: 28px; height: 28px; }
-  & .prison-milestones article small { font: 400 10px/1.3 var(--glass-type); color: var(--glass-muted); }
+  & .prison-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px; border-top: 1px solid #ffffff18; }
+  & .prison-entry :is(button,small) { margin: 0; }
+  & .prison-entry .expedition-primary { flex: 1 1 100px; width: auto; min-height: 38px; padding: 4px 8px; gap: 6px; background: #d4af371a; color: var(--glass-gold); }
+  & .prison-entry .dungeon-back { flex: 1 1 auto; width: auto; }
+  & .prison-entry small { flex-basis: 100%; color: var(--glass-muted); font-size: 11px; }
+  & .expedition-primary .expedition-icon { width: 18px; height: 18px; }
+  & .prison-unknown { padding: 6px; }
+  & .prison-unknown strong { font: 700 28px/1 var(--glass-type); }
+  & .prison-unknown p { margin: 0; font: 400 11px/1.3 var(--glass-type); }
+  & .prison-pending { grid-area: pending; padding: 6px 8px; border-color: #cfa65c55; background: #d4af3709; }
+  & .prison-pending h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  & .prison-pending h3 span { padding: 0 5px; border-radius: 4px; background: #d4af3726; font-size: 11px; }
+  & .prison-pending-list { display: flex; gap: 6px; overflow: auto; }
+  & :is(.prison-pending-list,.prison-milestones) article { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid #ffffff14; border-radius: 6px; background: #ffffff03; min-width: 0; }
+  & .prison-pending-list article { flex: 0 0 min(100%,295px); border-color: #cfa65c45; }
+  & :is(.prison-pending-list,.prison-milestones) article img { width: 36px; height: 36px; object-fit: contain; }
+  & :is(.prison-pending-list,.prison-milestones) article b { display: block; font: 670 12px/1.2 var(--glass-type); color: #f5f6f8; }
+  & :is(.prison-pending-list,.prison-milestones) article small { display: block; color: var(--glass-muted); font: 400 11px/1.25 var(--glass-type); }
+  & .prison-pending button { min-height: 34px; padding: 3px 8px; background: #d4af3726; color: var(--glass-gold); }
+  & .prison-progression { grid-area: progression; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+  & .prison-milestones { margin: 0; padding: 0; border: 0; background: none; flex: 1; min-height: 0; display: grid; align-content: start; gap: 4px; overflow: auto; }
+  & .prison-milestone-state { color: var(--glass-muted); font: 550 10px/1.3 var(--glass-type); }
   & .prison-milestones article[data-status=claimed] { border-color: #65e99530; }
-  & .prison-milestones article[data-status=claimed] small { color: #a5efd5; }
+  & .prison-milestones article[data-status=claimed] .prison-milestone-state { color: #a5efd5; }
   & .prison-milestones article[data-status=pending] { background: #d4af370a; border-color: #d4af3760; }
-  & .prison-milestones article[data-status=pending] small { color: var(--glass-gold); }
-  & .prison-milestones article button { min-height: 36px; background: #d4af371a; color: var(--glass-gold); }
-  & .prison-question { font: 700 48px/1.2 var(--glass-type); }
+  & .prison-milestones article[data-status=pending] .prison-milestone-state { color: var(--glass-gold); }
+  & .prison-rules { margin: 0; padding: 0; border: 0; background: none; border-top: 1px solid #ffffff18; color: var(--glass-gold); font: 600 12px/1.3 var(--glass-type); }
+  & .prison-rules summary { padding: 6px 2px 3px; cursor: pointer; }
+  & .prison-rules ul { max-height: min(127px,20dvh); overflow: auto; margin: 3px 0 0; padding-left: 17px; color: var(--glass-muted); font: 400 11px/1.45 var(--glass-type); }
+  & .prison-rules li + li { margin-top: 4px; }
   & button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-  & :is(button,summary):focus-visible { outline: 2px solid var(--glass-gold); outline-offset: 2px; }
+  & :is(button,summary,.prison-milestones):focus-visible { outline: 2px solid var(--glass-gold); outline-offset: -2px; }
   @media (hover:hover) { & button:hover:not(:disabled) { background-color: #ffffff14; border-color: var(--glass-gold); filter: none; } }
-  @media (max-width:1100px) and (min-width:761px) {
-    & .prison-window { grid-template-columns: 112px minmax(0,1fr) minmax(250px,.9fr); }
-    & .prison-bottom-panels { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: max-content; align-content: start; overflow: auto; scrollbar-width: thin; }
-    & .prison-bottom-panels > section { height: auto; min-height: 180px; overflow: visible; }
-    & .prison-bottom-panels > .prison-milestones { max-height: 240px; overflow: auto; }
+  @media (min-width:761px) {
+    & .prison-pending { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 10px; }
+    & .prison-pending h3 { margin: 0; }
+  }
+  @media (min-width:761px) and (max-height:510px) {
+    & .prison-floor-selector small { display: none; }
   }
   @media (max-width:760px) {
-    & .dialog-header { padding: 4px 8px 6px; }
-    & #dialogTitle { font-size: 17px; }
+    & > .dialog { height: calc(var(--glass-window-limit) - 18px); }
+    & .dialog-header { gap: 4px; padding-left: 8px; }
+    & #dialogTitle { font-size: 16px; }
     & #expeditionBack { font-size: 11px; padding: 6px 8px; }
-    & #expeditionSubtitle { font-size: 11px; }
     & .dialog-body { padding: 6px; }
-    & .prison-window { grid-template-columns: 86px minmax(0,1fr); grid-template-rows: 160px minmax(0,1.2fr) minmax(0,1fr); gap: 6px; }
-    & .prison-floor-list { grid-row: 1/3; padding: 6px 4px; }
-    & .prison-floor-scroll button { font-size: 11px; padding: 5px 3px; }
+    & .prison-window { grid-template-columns: 86px minmax(0,1fr); grid-template-rows: minmax(0,1.2fr) minmax(0,1fr); grid-template-areas: "floors encounter" "progression progression"; gap: 6px; }
+    & .prison-window:has(.prison-pending) { grid-template-rows: auto minmax(0,1.2fr) minmax(0,1fr); grid-template-areas: "pending pending" "floors encounter" "progression progression"; }
+    & .prison-floor-list { padding: 5px 3px; }
+    & .prison-floor-scroll button { font-size: 11px; min-height: 43px; }
     & .prison-floor-list > small { font-size: 9px; }
-    & .prison-stage-panel { grid-column: 2; grid-row: 1; }
-    & .prison-floor-selector { padding: 4px; gap: 6px; }
-    & .prison-floor-selector h3 { font-size: 17px; }
-    & .prison-floor-selector button { width: 36px; min-height: 44px; }
-    & .prison-enemy-caption { min-height: 30px; padding: 3px; margin-bottom: 4px; }
-    & .prison-enemy-caption strong { font-size: 12px; }
-    & .prison-enemy-caption small { font-size: 10px; }
-    & .prison-hero-monster { bottom: 36px; }
-    & .prison-information { grid-column: 2; grid-row: 2; padding: 8px; }
-    & .prison-information dl { font-size: 11px; }
-    & .prison-bottom-panels { grid-row: 3; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: max-content; align-content: start; overflow: auto; scrollbar-width: thin; }
-    & .prison-bottom-panels > section { min-height: 180px; height: auto; padding: 8px; overflow: visible; }
-    & .prison-bottom-panels > .prison-milestones { grid-column: auto; max-height: 260px; overflow: auto; }
-    & .prison-milestones article { grid-template-columns: 24px minmax(0,1fr); }
-    & .prison-milestones article b { grid-column: 1/-1; }
-    & .prison-milestones article img { width: 24px; height: 24px; }
-    & .prison-milestones article button { grid-column: 1/-1; min-height: 44px; }
-    & .prison-rules summary { min-height: 44px; }
-  }
-  @media (max-height:600px) and (min-width:761px) {
-    & .dialog-header { min-height: 64px; }
-    & .prison-window { grid-template-rows: minmax(0,1.65fr) minmax(0,1fr); }
-    & .prison-floor-selector { padding: 2px; }
+    & .prison-floor-selector { gap: 6px; }
     & .prison-floor-selector h3 { font-size: 16px; }
-    & .prison-enemy-caption { min-height: 24px; margin-bottom: 3px; padding: 2px; }
+    & :is(.prison-floor-selector button,.prison-pending button,.prison-entry button) { min-height: 44px; }
     & .prison-enemy-caption strong { font-size: 12px; }
-    & .prison-enemy-caption small { font-size: 10px; }
-    & .prison-hero-monster { bottom: 28px; }
   }
-  @media (prefers-reduced-motion:reduce) { & button { transition: none; } }
+  @media (max-width:760px) and (max-height:510px) {
+    & .prison-window { overflow: auto; grid-template-rows: 190px 180px; }
+    & .prison-window:has(.prison-pending) { grid-template-rows: auto 190px 180px; }
+  }
 }
 
 /* Port merchant: compact consumables shop, using the existing purchase forms. */

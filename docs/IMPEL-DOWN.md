@@ -35,7 +35,7 @@ Executar: node tools/audit_maps.cjs --full --map impel-down. A opção --map per
 
 A conclusão sequencial é persistida antes da troca do estado em memória e antes de avançar. Falha no armazenamento pausa o modo; **Ver andares → Salvar conclusão** tenta novamente, sem duplicar abates ou recompensas. Voltar ao porto também exige resolver a gravação pendente. Recarregar após uma falha definitiva mantém apenas o último andar efetivamente salvo.
 
-Marcos **5,10…50** concedem uma Caixa de Pérolas Nível1 por primeira conclusão: dez caixas no total. Mochila cheia mantém vitória e prêmio pendente; **Marcos → Resgatar** entrega uma única vez quando houver espaço. Acima de50, recompensas continuam indefinidas. Caixas Nível2/3 existentes não ganharam novas fontes.
+A primeira vitória de cada andar concede uma Caixa de Pérolas. Os andares 1 a 14 concedem nível 1, os andares 15 a 29 concedem nível 2 e os demais concedem nível 3. Quando a mochila está cheia, a vitória é registrada e a caixa fica em **Recompensas pendentes** no topo da janela. **Resgatar** entrega a caixa uma única vez quando há espaço.
 
 Abrir caixa continua sendo uma troca de um item por uma pérola do mesmo nível, com20% para cada atributo. Funciona em mochila cheia; cancelamento, item bloqueado e falha de storage não consomem itens. Caixas não são equipamentos nem materiais de forja. IDs de itens e estoque de pérolas anteriores permanecem estáveis.
 
@@ -56,7 +56,7 @@ A execução atual de testes e o build estão registrados no changelog. Capturas
 
 ## Limites e reversão
 
-Jogo estático/offline: não existe servidor remoto autoritativo para esta progressão. Chefes específicos e recompensas após50 aguardam definição. O crescimento composto até100 é intencional e pode tornar andares altos muito difíceis.
+Jogo estático/offline: não existe servidor remoto autoritativo para esta progressão. O registro de chefes depende da configuração de encontros da revisão. O crescimento composto até100 é intencional e pode tornar andares altos muito difíceis.
 
 Para reverter, retornar ao commit anterior da branch e manter backup do save; não apagar impelDown nem renumerar o catálogo. A versão anterior reconhece o mesmo progresso e ledger, mas volta a mostrar a prévia indisponível.
 
@@ -64,3 +64,7 @@ Para reverter, retornar ao commit anterior da branch e manter backup do save; n�
 ## Prévia persistente e HUD HD — 01/11/2026
 
 A prévia agora prepara e salva somente o próximo encontro liberado, usando o mesmo resolvedor do combate. Identidade reaproveitada na entrada e após recarregar, sem reroll ao reabrir. Último encontro concluído preservado; inspeções antigas sem registro mostram desconhecimento. Falha de armazenamento bloqueia o início do encontro até salvar. Regras, combate e recompensas permanecem iguais. Detalhes, arte e validação em [Mapa e prisão HD](MAPA-PRISAO-HD.md).
+
+## Janela da prisão
+
+Os marcos por andar ficam ao lado do encontro no desktop e abaixo dele no celular. O painel **Regras da prisão** pode ser expandido junto aos marcos. O inventário e o Impel Down usam os mesmos três ícones de caixas, gerados para esta interface e otimizados como WebP com transparência em `assets/ui/items-hd/impel-pearl-box-{1,2,3}.webp`.

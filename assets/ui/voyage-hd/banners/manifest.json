@@ -1,0 +1,367 @@
+{
+  "source": "OpenAI image generation from in-game reference sprites and existing landscape art",
+  "composition": "720x144 WebP. Each opponent has its own portrait; UI adds name and level.",
+  "approvedReference": "assets/ui/voyage-hd/helmeppo-faixa.webp",
+  "assets": {
+    "absalom": {
+      "name": "Absalom",
+      "island": "thriller-bark-01",
+      "reference": "assets/sprites-combat-v2/absalom/idle-south.png",
+      "atlas": "thriller-bark",
+      "file": "absalom.webp",
+      "bytes": 13754,
+      "sha256": "351796156e48a6a7c9b08349968930b6f6b76eac5d0ac2dc02782e34f8065f68"
+    },
+    "bananawani": {
+      "name": "Bananawani",
+      "island": "alabasta-desert",
+      "reference": "assets/sprites-combat-v2/bananawani/idle-south.png",
+      "atlas": "alabasta",
+      "file": "bananawani.webp",
+      "bytes": 11110,
+      "sha256": "4ea5826abf13ff007c116edea52079749c7a2e541bf409211bfd4c53c6706711"
+    },
+    "blueno": {
+      "name": "Blueno",
+      "island": "enies-lobby-04",
+      "reference": "assets/sprites-combat-v2/blueno/idle-south.png",
+      "atlas": "enies-lobby",
+      "file": "blueno.webp",
+      "bytes": 15090,
+      "sha256": "2bfd0a09cc48124f4af15487f8765dfc1b8dbbd0f664ebc2eea92c597ea24d92"
+    },
+    "buchi": {
+      "name": "Buchi",
+      "island": "syrup",
+      "reference": "assets/sprites-combat-v2/buchi/idle-south.png",
+      "atlas": "east-a",
+      "file": "buchi.webp",
+      "bytes": 10896,
+      "sha256": "cdc353ab9cedaa49693280dd19b03061030eff11597738d5fdd158539935d714"
+    },
+    "cabaji": {
+      "name": "Cabaji",
+      "island": "orange-town",
+      "reference": "assets/sprites-combat-v2/cabaji/idle-south.png",
+      "atlas": "east-a",
+      "file": "cabaji.webp",
+      "bytes": 15232,
+      "sha256": "f975dcf30805ebf52b7655a0a4a896c1a67dc6e9f199b7cc77aec8b584a25c8f"
+    },
+    "cesar": {
+      "name": "César",
+      "island": "dawn",
+      "reference": "assets/monsters/cesar-idle.png",
+      "atlas": "east-a",
+      "file": "cesar.webp",
+      "bytes": 12690,
+      "sha256": "0309c7bba233bda20a74327d675fa4b1b0dee3ec48247e54f707158e4a7cab7b"
+    },
+    "chew": {
+      "name": "Chew",
+      "island": "arlong",
+      "reference": "assets/sprites-combat-v2/chew/idle-south.png",
+      "atlas": "east-b",
+      "file": "chew.webp",
+      "bytes": 15106,
+      "sha256": "04ecc99f19d5c8832511c5177cfe2de397177bbf67f5864455df975cb635dc50"
+    },
+    "cocox": {
+      "name": "Cocox",
+      "island": "animais-raros",
+      "reference": "assets/sprites-combat-v2/cocox/idle-south.png",
+      "atlas": "east-a",
+      "file": "cocox.webp",
+      "bytes": 12834,
+      "sha256": "b766543b286dad4094d78b2006ec366430ccf74af79db79c121314987fdd4d4f"
+    },
+    "doublefinger": {
+      "name": "Miss Double Finger",
+      "island": "alubarna-04",
+      "reference": "assets/sprites-combat-v2/doublefinger/idle-south.png",
+      "atlas": "alabasta",
+      "file": "doublefinger.webp",
+      "bytes": 11636,
+      "sha256": "c95e75f76d22506b611e7e7d731d82343b1e140475e2a9b945e3a8cf1e8e5633"
+    },
+    "fukurou": {
+      "name": "Fukurou",
+      "island": "enies-lobby-01",
+      "reference": "assets/sprites-combat-v2/fukurou/idle-south.png",
+      "atlas": "enies-lobby",
+      "file": "fukurou.webp",
+      "bytes": 14704,
+      "sha256": "47b9d74c2da9c769a8a3a2e0502ff13d348a93ee55582816e09c3738e4063033"
+    },
+    "gendatsu": {
+      "name": "Gendatsu",
+      "island": "skypiea-03",
+      "reference": "assets/sprites-combat-v2/gendatsu/idle-south.png",
+      "atlas": "skypiea",
+      "file": "gendatsu.webp",
+      "bytes": 12322,
+      "sha256": "6103e2d1a690951da0cb853b2cfef13443e0b4536fadfda09e532731646875b6"
+    },
+    "gin": {
+      "name": "Gin",
+      "island": "baratie",
+      "reference": "assets/sprites-combat-v2/gin/idle-south.png",
+      "atlas": "east-b",
+      "file": "gin.webp",
+      "bytes": 15344,
+      "sha256": "10bbc9793e01c3250939ba4e45176834ce304ea3910ca6d729a20c3c868f7436"
+    },
+    "hawkins": {
+      "name": "Basil Hawkins",
+      "island": "sabaody-03",
+      "reference": "assets/sprites-combat-v2/hawkins/idle-south.png",
+      "atlas": "sabaody",
+      "file": "hawkins.webp",
+      "bytes": 19492,
+      "sha256": "7c8f7fdf3c24355e9eee4613e2c310622647c1218fc96ad5328eeb277513c0ef"
+    },
+    "izo": {
+      "name": "Izo",
+      "island": "marineford-04",
+      "reference": "assets/sprites-combat-v2/izo/idle-south.png",
+      "atlas": "marineford",
+      "file": "izo.webp",
+      "bytes": 15506,
+      "sha256": "5818061b4db5b97c96c2ea169364b4e4a7e00bdb92ff9513727b271415910046"
+    },
+    "jabra": {
+      "name": "Jabra",
+      "island": "enies-lobby-03",
+      "reference": "assets/sprites-combat-v2/jabra/idle-south.png",
+      "atlas": "enies-lobby",
+      "file": "jabra.webp",
+      "bytes": 15612,
+      "sha256": "05fe6fe86c01874e3b2f3e9f2e0791f5f5889013f2b1421e1751b632f5f33f74"
+    },
+    "jozu": {
+      "name": "Jozu",
+      "island": "marineford-06",
+      "reference": "assets/sprites-combat-v2/jozu/idle-south.png",
+      "atlas": "marineford",
+      "file": "jozu.webp",
+      "bytes": 14642,
+      "sha256": "c405e47769acacb4629dd115a2f539bc1d6769e0c08429cc88bc119641759ff7"
+    },
+    "kaku": {
+      "name": "Kaku",
+      "island": "enies-lobby-05",
+      "reference": "assets/sprites-combat-v2/kaku/idle-south.png",
+      "atlas": "enies-lobby",
+      "file": "kaku.webp",
+      "bytes": 13932,
+      "sha256": "e00a60e80c92fb014b9ead9662df596315371a8cc9a85c4ebd576b3ba9cbcee4"
+    },
+    "kalifa": {
+      "name": "Kalifa",
+      "island": "enies-lobby-02",
+      "reference": "assets/sprites-combat-v2/kalifa/idle-south.png",
+      "atlas": "enies-lobby",
+      "file": "kalifa.webp",
+      "bytes": 16336,
+      "sha256": "ba0f435f7fc05ecceb22739dd8e2b84caaac8062110fb073dfb2aaed69e68967"
+    },
+    "kuroobi": {
+      "name": "Kuroobi",
+      "island": "arlong",
+      "reference": "assets/sprites-combat-v2/kuroobi/idle-south.png",
+      "atlas": "east-b",
+      "file": "kuroobi.webp",
+      "bytes": 12766,
+      "sha256": "87c342a3bc23dac65217eaeda192579c11b2be8083d2d6ad930dad2c27557c59"
+    },
+    "little-oars-jr": {
+      "name": "Little Oars Jr.",
+      "island": "marineford-03",
+      "reference": "assets/sprites-combat-v2/little-oars-jr/idle-south.png",
+      "atlas": "marineford",
+      "file": "little-oars-jr.webp",
+      "bytes": 14640,
+      "sha256": "c3665b627ba4fe6b406fc6d8ecb77e076047b6faf78b9420867355daa38efde3"
+    },
+    "marinheiro": {
+      "name": "Marinheiro",
+      "island": "loguetown",
+      "reference": "assets/sprites-combat-v2/marinheiro/idle-south.png",
+      "atlas": "east-b",
+      "file": "marinheiro.webp",
+      "bytes": 12512,
+      "sha256": "45cdde378a5ca6fb2ddf76d22c46264c00f658e5fb431d4b480b8615c100300c"
+    },
+    "merry": {
+      "name": "Miss Merry Christmas",
+      "island": "alubarna-03",
+      "reference": "assets/sprites-combat-v2/merry/idle-south.png",
+      "atlas": "alabasta",
+      "file": "merry.webp",
+      "bytes": 12422,
+      "sha256": "bea5896a74b437d74d9ed5c3d1c60b7237f32af5b1ab9f756ce412565c4ac49a"
+    },
+    "mr1": {
+      "name": "Mr.1",
+      "island": "alubarna-05",
+      "reference": "assets/sprites-combat-v2/mr1/idle-south.png",
+      "atlas": "alabasta",
+      "file": "mr1.webp",
+      "bytes": 11212,
+      "sha256": "cb00f287f4c5feb89bd123744c4e7a0a6f9e92c9e663bc5af1c76cc064aabbe4"
+    },
+    "mr3": {
+      "name": "Mr. 3",
+      "island": "orange-town",
+      "reference": "assets/sprites-combat-v2/mr3/idle-south.png",
+      "atlas": "east-a",
+      "file": "mr3.webp",
+      "bytes": 15526,
+      "sha256": "37eb874cc4c8102d40ada053668466ac95d2f17e3ae6b0bdd8da5e906e7140df"
+    },
+    "oars": {
+      "name": "Oars",
+      "island": "thriller-bark-04",
+      "reference": "assets/sprites-combat-v2/oars/idle-south.png",
+      "atlas": "thriller-bark",
+      "file": "oars.webp",
+      "bytes": 15570,
+      "sha256": "e7d6b9f0ced5ba2249ee2f2738b6ea3330584e35d6895d0135d2520d96e8a2f4"
+    },
+    "ohm": {
+      "name": "Ohm",
+      "island": "skypiea-04",
+      "reference": "assets/sprites-combat-v2/ohm/idle-south.png",
+      "atlas": "skypiea",
+      "file": "ohm.webp",
+      "bytes": 13032,
+      "sha256": "7ccbcb5c9950d21da1e75b36c25eee5b1aee96ba3ad1e93522e10daf263ddf76"
+    },
+    "onigumo": {
+      "name": "Onigumo",
+      "island": "marineford-02",
+      "reference": "assets/sprites-combat-v2/onigumo/idle-south.png",
+      "atlas": "marineford",
+      "file": "onigumo.webp",
+      "bytes": 16248,
+      "sha256": "c278d0dee6452226b16ef25f76095788b8b90459391bb9b2a520d2e7bd15028a"
+    },
+    "pacifista": {
+      "name": "Pacifista",
+      "island": "sabaody-01",
+      "reference": "assets/sprites-combat-v2/pacifista/idle-south.png",
+      "atlas": "sabaody",
+      "file": "pacifista.webp",
+      "bytes": 15866,
+      "sha256": "89bab9e0de9ed06ee67d5104072aefc1debeec1d976a54bede531e3e736cf7ae"
+    },
+    "pearl": {
+      "name": "Pearl",
+      "island": "baratie",
+      "reference": "assets/sprites-combat-v2/pearl/idle-south.png",
+      "atlas": "east-b",
+      "file": "pearl.webp",
+      "bytes": 16224,
+      "sha256": "f87cc25e2be740f1aa05e4f45fd37fcfbb12a0f670b911a6a827c81f72395245"
+    },
+    "perona": {
+      "name": "Perona",
+      "island": "thriller-bark-02",
+      "reference": "assets/sprites-combat-v2/perona/idle-south.png",
+      "atlas": "thriller-bark",
+      "file": "perona.webp",
+      "bytes": 14550,
+      "sha256": "90bd37085a1f504116876867378720f0703f14b555fa9e6334544cabbfa67abd"
+    },
+    "puppu": {
+      "name": "Puppu",
+      "island": "alubarna-01",
+      "reference": "assets/sprites-combat-v2/puppu/idle-south.png",
+      "atlas": "alabasta",
+      "file": "puppu.webp",
+      "bytes": 14034,
+      "sha256": "65ee04ebd2d63e1769026f2d3f84da323df46830c442b7862e92ac5b57f2edbd"
+    },
+    "ryuma": {
+      "name": "Ryuma",
+      "island": "thriller-bark-03",
+      "reference": "assets/sprites-combat-v2/ryuma/idle-south.png",
+      "atlas": "thriller-bark",
+      "file": "ryuma.webp",
+      "bytes": 13356,
+      "sha256": "8c47cae439b6b1cc428d6d63d11d7ad85bcbcbd9405bbd33c0d6140cd5a77823"
+    },
+    "satori": {
+      "name": "Satori",
+      "island": "skypiea-01",
+      "reference": "assets/sprites-combat-v2/satori/idle-south.png",
+      "atlas": "skypiea",
+      "file": "satori.webp",
+      "bytes": 17910,
+      "sha256": "01cea6259cf33248039200e789df6849c9d65c9a660af041aee61f178394923b"
+    },
+    "sham": {
+      "name": "Sham",
+      "island": "syrup",
+      "reference": "assets/sprites-combat-v2/sham/idle-south.png",
+      "atlas": "east-a",
+      "file": "sham.webp",
+      "bytes": 11592,
+      "sha256": "6a6ebecc69092b51fe29671019074e384e6d7fcc9a87e7cf46a03f84f969a1d1"
+    },
+    "shura": {
+      "name": "Shura",
+      "island": "skypiea-02",
+      "reference": "assets/sprites-combat-v2/shura/idle-south.png",
+      "atlas": "skypiea",
+      "file": "shura.webp",
+      "bytes": 13986,
+      "sha256": "332acc59b621ab402114ca2b10d7e37714db2fcbb62ffb545f79e12c76c4a0c4"
+    },
+    "squard": {
+      "name": "Squard",
+      "island": "marineford-01",
+      "reference": "assets/sprites-combat-v2/squard/idle-south.png",
+      "atlas": "marineford",
+      "file": "squard.webp",
+      "bytes": 16426,
+      "sha256": "b5ae0ea9d42ded3ac8506f1b0d4a650619e3016158407a74af2558b7a03cb5ae"
+    },
+    "urouge": {
+      "name": "Urouge",
+      "island": "sabaody-02",
+      "reference": "assets/sprites-combat-v2/urouge/idle-south.png",
+      "atlas": "sabaody",
+      "file": "urouge.webp",
+      "bytes": 18194,
+      "sha256": "ed93ed87c51e8b54248a954b7416666f7937d14cec668f8f1903adbcfaf053df"
+    },
+    "valentine": {
+      "name": "Miss Valentine",
+      "island": "alubarna-02",
+      "reference": "assets/sprites-combat-v2/valentine/idle-south.png",
+      "atlas": "alabasta",
+      "file": "valentine.webp",
+      "bytes": 14024,
+      "sha256": "e4972d44f3da004480b92f56d0481cc34c2cad8aceb9870f77a2ea2bb34e428a"
+    },
+    "vista": {
+      "name": "Vista",
+      "island": "marineford-05",
+      "reference": "assets/sprites-combat-v2/vista/idle-south.png",
+      "atlas": "marineford",
+      "file": "vista.webp",
+      "bytes": 15466,
+      "sha256": "b458df75813529895c195d4ec73fcb1884fad6c7005d4b3fd87eaadebd9d7f53"
+    },
+    "x-drake": {
+      "name": "X Drake",
+      "island": "sabaody-04",
+      "reference": "assets/sprites-combat-v2/x-drake/idle-south.png",
+      "atlas": "sabaody",
+      "file": "x-drake.webp",
+      "bytes": 19084,
+      "sha256": "2cebc883bfd1d8dd6bb6ed75568872a6e3ab93067dad19903ab2cdc56c1bf0c1"
+    }
+  }
+}
