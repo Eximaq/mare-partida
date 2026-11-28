@@ -9,7 +9,6 @@
 #app #panelOverlay.voyage-hd-mode #dialogTitle{margin:3px 0 10px;font:700 clamp(27px,2.8vw,46px)/1.05 var(--exp-title);text-transform:uppercase;color:#ffe4a6;text-shadow:0 2px 2px #000}
 #app #panelOverlay.voyage-hd-mode #closePanel{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:8px solid transparent;border-image:var(--rpg-hd-secondary) 25 30 fill / 8px / 0 stretch;background:none;box-shadow:none;font:30px/1 Georgia;color:#ffe1a4;z-index:2}
 #app #panelOverlay.voyage-hd-mode #expeditionBack{position:absolute;right:74px;top:14px;min-height:34px;padding:6px 13px;border:1px solid #b58b47;background:linear-gradient(#090a0bbc,#090a0bbc),var(--rpg-workshop-surface) center/512px;color:#f5dfac;font:700 14px/1.2 var(--exp-title);box-shadow:0 2px 5px #0008}
-#app #panelOverlay.voyage-hd-mode #expeditionSubtitle{margin:6px 0;font:18px/1.3 var(--exp-body);color:#eedec2}
 #app #panelOverlay.voyage-hd-mode .voyage-region-tabs{display:flex;gap:8px;margin:0;border:0;background:none;box-shadow:none;padding:0;width:auto}
 #app #panelOverlay.voyage-hd-mode .voyage-region-tabs button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:150px;min-height:45px;margin:0;padding:6px 20px;border:8px solid transparent;border-image:var(--rpg-hd-secondary) 25 30 fill / 8px / 0 stretch;background:none;color:#e8d7b3;font:700 20px/1 var(--exp-title);box-shadow:none}
 #app #panelOverlay.voyage-hd-mode .voyage-region-tabs button[aria-selected=true]{border-image-source:var(--rpg-hd-button);color:#281607;text-shadow:0 1px #ffefb6}
@@ -61,8 +60,8 @@
 #app #panelOverlay.voyage-hd-mode .expedition-monster:not([data-state=available]) canvas{visibility:hidden}
 #app #panelOverlay.voyage-hd-mode .voyage-adversary .expedition-monster{width:100px;height:85px;flex:none}
 #app #panelOverlay.voyage-hd-mode .dungeon-description{font:16px/1.3 var(--exp-body);margin:0;color:#e8dcc7}
-#app #panelOverlay.voyage-hd-mode :is(.dungeon-facts,.prison-information dl){display:block;margin:4px 0;font:16px/1.2 var(--exp-body)}
-#app #panelOverlay.voyage-hd-mode :is(.dungeon-facts,.prison-information dl)>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #a3875140}
+#app #panelOverlay.voyage-hd-mode .dungeon-facts{display:block;margin:4px 0;font:16px/1.2 var(--exp-body)}
+#app #panelOverlay.voyage-hd-mode .dungeon-facts>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #a3875140}
 #app #panelOverlay.voyage-hd-mode dt{color:#d5c7ab}
 #app #panelOverlay.voyage-hd-mode dd{color:#ffe9b5;text-align:right;margin:0}
 #app #panelOverlay.voyage-hd-mode .dungeon-details h4{font-size:18px;margin:5px 0 0}
@@ -100,33 +99,8 @@
 #app #panelOverlay.voyage-hd-mode .prison-enemy-caption{z-index:1;flex:none;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;width:90%;min-height:42px;padding:5px;margin:0 auto 8px;background:#08090bda;border:1px solid #bd924d;color:#ffdfa1;text-align:center}
 #app #panelOverlay.voyage-hd-mode .prison-enemy-caption strong{font:700 clamp(17px,1.6vw,24px)/1 var(--exp-title)}
 #app #panelOverlay.voyage-hd-mode .prison-enemy-caption small{font:14px/1.1 var(--exp-body)}
-#app #panelOverlay.voyage-hd-mode .prison-information{display:flex;flex-direction:column;gap:8px;overflow:auto}
-#app #panelOverlay.voyage-hd-mode .prison-information h3{font-size:clamp(20px,1.7vw,28px)}
-#app #panelOverlay.voyage-hd-mode .prison-information p{font:17px/1.3 var(--exp-body);margin:0;color:#e5d7bd}
-#app #panelOverlay.voyage-hd-mode .prison-entry{display:flex;flex-direction:column;gap:8px;margin-top:auto}
-#app #panelOverlay.voyage-hd-mode .prison-entry small{font:14px/1.2 var(--exp-body);text-align:center;color:#d1c2a5}
 #app #panelOverlay.voyage-hd-mode .prison-unknown{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#ffe2a4;text-align:center;padding:12px}
 #app #panelOverlay.voyage-hd-mode .prison-unknown strong{font:100px/1 var(--exp-title)}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.2fr 1.6fr;gap:10px;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels>section{overflow:auto;min-height:0;padding:10px}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels h3{font:700 clamp(17px,1.4vw,23px)/1.1 var(--exp-title);border-bottom:1px solid #ae8b4840;padding-bottom:7px}
-#app #panelOverlay.voyage-hd-mode .prison-enemy-summary{text-align:center}
-#app #panelOverlay.voyage-hd-mode .prison-small-monster{height:90px;margin:0 auto 5px;background:url('assets/ui/voyage-hd/prison.png') center/cover;border:1px solid #806136}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels strong{display:block;font:700 18px/1.2 var(--exp-title);color:#ffe2a8}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels p{font:16px/1.25 var(--exp-body);color:#e3d6be;margin:7px 0}
-#app #panelOverlay.voyage-hd-mode .prison-first-clear>img{display:block;width:80px;height:75px;object-fit:contain;margin:0 auto 6px}
-#app #panelOverlay.voyage-hd-mode .prison-first-clear{text-align:center}
-#app #panelOverlay.voyage-hd-mode .prison-rules ul{padding-left:19px;margin:0;display:grid;gap:7px;font:16px/1.3 var(--exp-body);color:#e4d8c0}
-#app #panelOverlay.voyage-hd-mode .prison-rules details{margin-top:9px;color:#d6b477;font:15px/1.2 var(--exp-body)}
-#app #panelOverlay.voyage-hd-mode .prison-milestones>div{display:grid;gap:5px}
-#app #panelOverlay.voyage-hd-mode .prison-milestones article{display:grid;grid-template-columns:62px 34px 1fr;gap:7px;align-items:center;min-height:45px;padding:5px;border:1px solid #8e71454f;background:linear-gradient(#4a372229,#4a372229);font:14px/1.15 var(--exp-body)}
-#app #panelOverlay.voyage-hd-mode .prison-milestones article b{font:700 16px/1.1 var(--exp-title);color:#f0d5a4}
-#app #panelOverlay.voyage-hd-mode .prison-milestones article img{width:34px;height:34px;object-fit:contain}
-#app #panelOverlay.voyage-hd-mode .prison-milestones article small{display:block;color:#c1baa6;font:12px/1.15 var(--exp-body);margin-top:2px}
-#app #panelOverlay.voyage-hd-mode .prison-milestones article[data-status=claimed] small{color:#9fce90}
-#app #panelOverlay.voyage-hd-mode .prison-milestones article[data-status=pending] small{color:#ffd37b}
-#app #panelOverlay.voyage-hd-mode .prison-milestones article button{grid-column:2/-1;background:#4e351b;border:1px solid #cfaa63;color:#ffe8b2;min-height:30px;font:700 14px var(--exp-title)}
-#app #panelOverlay.voyage-hd-mode .prison-question{display:block;font:70px/1 var(--exp-title);color:#d8bb81}
 @media(max-height:850px) and (min-width:1051px){
  #app #panelOverlay.voyage-hd-mode .dialog-header{min-height:110px;padding-top:8px}
  #app #panelOverlay.voyage-hd-mode #dialogTitle{font-size:32px;margin-bottom:5px}
@@ -141,8 +115,6 @@
  #app #panelOverlay.voyage-hd-mode .voyage-adversary{min-height:65px}
  #app #panelOverlay.voyage-hd-mode .voyage-adversary .expedition-monster{height:65px;width:85px}
  #app #panelOverlay.voyage-hd-mode .prison-window{grid-template-rows:minmax(270px,1.7fr) minmax(165px,1fr)}
- #app #panelOverlay.voyage-hd-mode .prison-information{padding:9px}
- #app #panelOverlay.voyage-hd-mode .prison-information dl>div{padding:5px 0}
 }
 @media(max-width:1050px){
  #app #panelOverlay.voyage-hd-mode>.dialog{border-width:12px}
@@ -156,9 +128,6 @@
  #app #panelOverlay.voyage-hd-mode .voyage-region-plaque h3{font-size:27px}
  #app #panelOverlay.voyage-hd-mode .voyage-region-plaque p{font-size:14px}
  #app #panelOverlay.voyage-hd-mode .prison-window{min-height:850px;grid-template-columns:140px minmax(0,1fr);grid-template-rows:400px auto;overflow:visible}
- #app #panelOverlay.voyage-hd-mode .prison-information{grid-column:1/-1;grid-row:2}
- #app #panelOverlay.voyage-hd-mode .prison-bottom-panels{grid-row:3;grid-template-columns:1fr 1fr;overflow:visible}
- #app #panelOverlay.voyage-hd-mode .prison-bottom-panels>section{max-height:300px}
 }
 @media(max-width:700px){
  #app #panelOverlay.voyage-hd-mode{padding:3px}
@@ -183,7 +152,6 @@
  #app #panelOverlay.voyage-hd-mode .dungeon-placeholder{min-height:300px}
  #app #panelOverlay.voyage-hd-mode .voyage-detail-location{aspect-ratio:2}
  #app #panelOverlay.voyage-hd-mode[data-ui-panel=prison] .dialog-header{min-height:130px}
- #app #panelOverlay.voyage-hd-mode #expeditionSubtitle{font-size:15px;max-width:260px}
  #app #panelOverlay.voyage-hd-mode .prison-window{display:grid;grid-template-columns:95px minmax(0,1fr);grid-template-rows:310px auto auto;min-height:1050px;gap:7px}
  #app #panelOverlay.voyage-hd-mode .prison-floor-list{padding:6px 3px;border-width:5px}
  #app #panelOverlay.voyage-hd-mode .prison-floor-list h3{font-size:17px}
@@ -195,10 +163,6 @@
  #app #panelOverlay.voyage-hd-mode .prison-floor-selector button{width:28px;min-height:32px}
  #app #panelOverlay.voyage-hd-mode .prison-enemy-caption strong{font-size:15px}
  #app #panelOverlay.voyage-hd-mode .prison-enemy-caption small{font-size:12px}
- #app #panelOverlay.voyage-hd-mode .prison-bottom-panels{gap:7px}
- #app #panelOverlay.voyage-hd-mode .prison-bottom-panels h3{font-size:17px}
- #app #panelOverlay.voyage-hd-mode .prison-bottom-panels p,#app #panelOverlay.voyage-hd-mode .prison-rules ul{font-size:15px}
- #app #panelOverlay.voyage-hd-mode .prison-milestones{grid-column:1/-1}
 }
 
 #app #panelOverlay.voyage-hd-mode .archipelago-island{width:27%;max-width:265px}
@@ -206,8 +170,6 @@
 #app #panelOverlay.voyage-hd-mode .archipelago-island-copy{width:100%;text-align:center;box-sizing:border-box;align-items:center}
 #app #panelOverlay.voyage-hd-mode .archipelago-island-copy strong{width:100%;text-align:center}
 #app #panelOverlay.voyage-hd-mode .voyage-level{align-self:center;border:0;border-radius:0;background:none;padding:0;margin:0;line-height:1.1;width:auto;position:static}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels{align-items:stretch}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels>section{height:100%;margin:0;box-sizing:border-box}
 @media(max-height:850px) and (min-width:1051px){
 #app #panelOverlay.voyage-hd-mode .archipelago-island{width:26%;max-width:220px}
 #app #panelOverlay.voyage-hd-mode .archipelago-island .voyage-location{aspect-ratio:3}
@@ -247,14 +209,9 @@
 
 #app #panelOverlay.voyage-hd-mode #toastContainer{background:none;border:0}
 #app #panelOverlay.voyage-hd-mode #toastContainer .toast{background:linear-gradient(#08090bd9,#08090bd9),var(--rpg-workshop-surface) center/512px;color:#ffe2a8;border:1px solid #ad8243;border-image:none;font:15px/1.25 var(--exp-body)}
-#app #panelOverlay.voyage-hd-mode .prison-bottom-panels strong{white-space:normal;overflow-wrap:anywhere}
-@media(max-width:700px){#app #panelOverlay.voyage-hd-mode .dialog-header{min-height:185px}#app #panelOverlay.voyage-hd-mode #expeditionBack{top:85px}#app #panelOverlay.voyage-hd-mode .voyage-region-tabs{bottom:5px}#app #panelOverlay.voyage-hd-mode #expeditionSubtitle{max-width:190px}#app #panelOverlay.voyage-hd-mode[data-ui-panel=prison] #expeditionBack{top:auto;bottom:10px}}
+@media(max-width:700px){#app #panelOverlay.voyage-hd-mode .dialog-header{min-height:185px}#app #panelOverlay.voyage-hd-mode #expeditionBack{top:85px}#app #panelOverlay.voyage-hd-mode .voyage-region-tabs{bottom:5px}#app #panelOverlay.voyage-hd-mode[data-ui-panel=prison] #expeditionBack{top:auto;bottom:10px}}
 
-#app #panelOverlay.voyage-hd-mode .prison-information{overflow:hidden}
-#app #panelOverlay.voyage-hd-mode .prison-info-scroll{overflow:auto;min-height:0;flex:1;padding-right:2px}
-#app #panelOverlay.voyage-hd-mode .prison-entry{flex:none}
 #app #panelOverlay.voyage-hd-mode .prison-floor-scroll .expedition-icon{width:14px;height:14px}
-@media(max-width:700px){#app #panelOverlay.voyage-hd-mode .prison-info-scroll{flex:none;overflow:visible}}
 
 #app #panelOverlay.voyage-hd-mode .voyage-detail-scroll{gap:4px}
 #app #panelOverlay.voyage-hd-mode .dungeon-details .dungeon-back{min-height:28px;margin-bottom:3px}

@@ -73,7 +73,10 @@ test('prison art and identity belong to the supplied confirmed encounter',()=>{
  assert(html.includes('data-prison-milestone="50"'));
  assert(!html.includes('Bananawani'));
  assert(html.includes('data-prison-milestone="100"'));
- assert(html.includes('Uma única vez'));
+ assert.equal((html.match(/data-expedition-monster=/g)||[]).length,1);
+ assert.doesNotMatch(html,/Inimigo do andar|Primeira conquista|Adversário preparado/);
+ assert.match(html,/<details class="prison-rules"><summary>Regras da prisão/);
+ assert(html.indexOf('Recompensas pendentes')<html.indexOf('Marcos de progressão'));
 });
 test('old cleared floors are inspection only; unknown encounters never pretend to be confirmed',()=>{
  const game={impelDown:{cleared:7,claimed:[5]}};
@@ -84,7 +87,11 @@ test('old cleared floors are inspection only; unknown encounters never pretend t
  const milestone=U.prison({system:P,game,floor:5,enemy:null});
  assert(milestone.includes('Recebida'));assert(!milestone.includes('data-prison-claim="5"'));
  game.impelDown.claimed=[];
- assert(U.prison({system:P,game,floor:5,enemy:null}).includes('data-prison-claim="5"'));
+ const pending=U.prison({system:P,game,floor:5,enemy:null});
+ assert.match(pending,/<section class="prison-pending[\s\S]*?data-prison-claim="5"[\s\S]*?<\/section>/);
+ assert.equal((pending.match(/data-prison-claim="5"/g)||[]).length,1);
+ game.impelDown.claimed=[1,2,3,4,5,6,7];
+ assert.doesNotMatch(U.prison({system:P,game,floor:5,enemy:null}),/id="prisonPending"/);
 });
 test('new runtime entrypoints are packaged and versioned in the static build',()=>{
  for(const file of ['voyage-ui.js','voyage-hd.css']){

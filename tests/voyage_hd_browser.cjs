@@ -100,7 +100,7 @@ await page.screenshot({path:process.env.MARE_QA_DIR+'/prison-completed.png'});
 await page.locator('[data-prison-floor="5"]').click();
 for(const [width,height]of [[1920,1080],[1672,990],[1366,768],[1280,720],[393,851]]){
  await page.setViewportSize({width,height});await page.waitForTimeout(100);
- assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'prison overflow at '+width);if(width>1050){const b=await page.locator('[data-prison-enter]').boundingBox();const p=await page.locator('.prison-information').boundingBox();assert(b.y+b.height<=p.y+p.height+1,'entry stays inside details at '+width);}
+ assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'prison overflow at '+width);if(width>1050){const b=await page.locator('[data-prison-enter]').boundingBox();const p=await page.locator('.prison-stage-panel').boundingBox();assert(b.y+b.height<=p.y+p.height+1,'entry stays inside the encounter panel at '+width);}
  await page.screenshot({path:process.env.MARE_QA_DIR+'/prison-'+width+'.png'});
 }
 // Failed preparation preserves resources and the same unsaved roll; retry is atomic.
