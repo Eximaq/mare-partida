@@ -1,3 +1,9 @@
+## 28/11/2026 — Compêndio de Espadas
+
+Base `36185051`, branch `feature/mapa-conchas-previa` (PR #402). A galeria usa a referência de vidro preto do proprietário, com ranks selecionáveis, progresso de fragmentos por espada e botões para cada estado. As chances de drop saíram da HUD. As 40 imagens existentes continuam na galeria.
+
+Bônus por espada ativa nos cinco atributos: E +0,5%, D +0,75%, C +1%, B +1,5%, A +2% e S +3%. O cliente e o servidor derivam o bônus a partir das ativações salvas. O carregamento reconhece a revisão anterior de combate. [Tabela e verificação](DESAFIO-SETE-LAMINAS.md).
+
 ## 28/11/2026 — Caminhada dos monstros e aba Visual
 
 Base `571e46d6`, branch `feature/mapa-conchas-previa` (PR #402). A patrulha neutra volta ao navegador, à caçada online e à Party, com destinos alcançáveis, pausas e retomada após a perseguição. Os pontos de renascimento continuam registrados no mesmo slot. A aba Visual exibe a coleção sem o botão de resgate inicial.

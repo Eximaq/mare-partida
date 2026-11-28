@@ -101,10 +101,11 @@ test('deployed battle rules migrate once without moving wounded monsters or rese
  }
 });
 
-test('prior to roaming, both deployed battle revisions upgrade without changing existing fights',()=>{
+test('recent compatible battle revisions preserve existing fights',()=>{
  for(const rulesHash of [
   'e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0',
   'c42dab71e7bf6f7b99c8ef2ec83e55542c05a6ff75afd4df112b9fd95bfd1679',
+  '0e92a02be9e30a5ce884f8c5d50679cdd726f8f6a5fdcfe560a826aac6de08ef',
  ]){
   const {engine,b,m}=fixture();
   Object.assign(m,{x:m.anchorX+12,hp:m.maxHP-1,engaged:true});

@@ -92,6 +92,9 @@ test('claiming fragments fills the sword counter with a full bag and activation 
  assert.deepEqual(await a.send(cmd),await a.send(cmd));
  const activated=await a.read();
  assert.deepEqual(activated.state.swords.bamboo,{active:true,fragments:0});assert.equal(bag(activated).length,120);
+ for(const attribute of ['strength','dexterity','vitality','intelligence','spirit']){
+  assert(Math.abs(activated.combatPreview.total[attribute]-before.combatPreview.total[attribute]*1.005)<1e-9,attribute);
+ }
  const pending=(await f.pool.query("SELECT id,attachments FROM mare_game.social_mail WHERE character_id=$1 AND source_id='sword-activation:bamboo'",[id])).rows;
  assert.equal(pending.length,1);assert.equal(pending[0].attachments[0].qty,3);
  await a.act('mail.claim',{mailId:pending[0].id});

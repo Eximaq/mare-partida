@@ -226,8 +226,8 @@ function upgradeBalance(b){
  const previous=b.rulesHash;
  // Weekly-only additions do not change positions, equipment or progression for this exact predecessor.
  if(['66b265a4555b30e71c6b6974e6e2de3475ead6403b1bb4f960b3f9a38bf3d47e','c2e241f755ef52e3a9329e6ca4e13b6c6bf30acf0d752f6bf556d2e11f3defaf'].includes(previous)){b.rulesHash=rulesHash;return;}
- // The previous HUD and roaming revisions share geometry and combat state.
- if(['e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0','c42dab71e7bf6f7b99c8ef2ec83e55542c05a6ff75afd4df112b9fd95bfd1679'].includes(previous)){b.rulesHash=rulesHash;return;}
+ // The HUD and roaming revisions share geometry and persisted combat state.
+ if(['e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0','c42dab71e7bf6f7b99c8ef2ec83e55542c05a6ff75afd4df112b9fd95bfd1679','0e92a02be9e30a5ce884f8c5d50679cdd726f8f6a5fdcfe560a826aac6de08ef'].includes(previous)){b.rulesHash=rulesHash;return;}
  // The map branch already has every HD arena. Apply only the progression
  // branch's hunt profiles; active attacks and positions remain valid.
  if(previous===previousHdMapsHash){upgradeHuntProfiles(b);addHuntLedgers(b);b.rulesHash=rulesHash;return;}

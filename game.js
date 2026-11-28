@@ -3321,7 +3321,7 @@
     }
     if(characterTab==='swords'){
       const complete=new Set(game.inventory.filter(i=>!i.locked&&itemBase(i).kind==='sword-collection').map(i=>itemBase(i).swordId));
-      body.innerHTML=MareSwordCompendiumUI.render(game.swords||{},swordRank,{complete,available:!!ONLINE_GAME?.available,
+      body.innerHTML=MareSwordCompendiumUI.render(game.swords||{},swordRank,{complete,online:!!ONLINE_GAME,
         ready:ONLINE_GAME?!!ONLINE_GAME.available&&ONLINE_GAME.controlled&&!ONLINE_GAME.pending&&!ONLINE_GAME.busy:saveWriter.exclusive});
       return;
     }

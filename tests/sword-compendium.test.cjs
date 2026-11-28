@@ -2,10 +2,11 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const S=require('../sword-compendium.js');
 const take=(number)=>({ 'bamboo':number });
-test('40 supplied blades and the catalogue yield exactly 5.425% to every attribute',()=>{
+test('40 supplied blades and the catalogue yield exactly 56.25% to every attribute',()=>{
  assert.equal(S.catalog.length,40);
+ assert.deepEqual(Object.fromEntries(Object.entries(S.ranks).map(([rank,data])=>[rank,data.bonus])),{E:500,D:750,C:1000,B:1500,A:2000,S:3000});
  assert.deepEqual(Object.fromEntries(Object.entries(S.byRank).map(([k,v])=>[k,v.length])),{E:5,D:7,C:8,B:7,A:9,S:4});
- assert.equal(S.bonusUnits(Object.fromEntries(S.catalog.map(s=>[s.id,{active:true,fragments:0}]))),5425);
+ assert.equal(S.bonusUnits(Object.fromEntries(S.catalog.map(s=>[s.id,{active:true,fragments:0}]))),56250);
 });
 test('fragments route per sword, only activation yields bonus, and surplus stays recoverable',()=>{
  const grant=S.receive({bamboo:{fragments:18,active:false}},take(5));
@@ -15,12 +16,12 @@ test('fragments route per sword, only activation yields bonus, and surplus stays
  assert.equal(S.activate(grant.collection,'nakiri'),null);
  const active=S.activate(grant.collection,'bamboo');
  assert.deepEqual(active.excess,take(3));
- assert.equal(S.bonusUnits(active.collection),50);
+ assert.equal(S.bonusUnits(active.collection),500);
  assert.equal(S.activate(active.collection,'bamboo'),null);
  const next=S.receive(active.collection,{bamboo:4,nakiri:5});
  assert.deepEqual(next.excess,take(4));
  assert.deepEqual(next.collection.nakiri,{active:false,fragments:5});
- assert.equal(S.bonusUnits(JSON.parse(JSON.stringify(next.collection))),50);
+ assert.equal(S.bonusUnits(JSON.parse(JSON.stringify(next.collection))),500);
 });
 test('the server can use one weekly rotation with independent rank rolls and exclusive closing time',()=>{
  assert.deepEqual(S.day(new Date('2026-11-23T22:59:59Z')),{key:'2026-11-23',boss:'daily-mihawk',status:'waiting'});
