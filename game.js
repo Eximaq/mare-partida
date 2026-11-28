@@ -2687,7 +2687,7 @@
     return {key,name:skill.name,cooldown:MareAttributeRules.cooldown(MareAkumaPassives.cooldown(skill.cd,fruit?.id),skill,getDerived())*(game.factionId==='government'?.92:1),cost:skill.cost,resource:'Energia',description:skill.desc,damageType:game.classId==='strategist'?'magic':skill.type==='strike'||skill.type==='area'?'physical':''};
   }
   const gameTooltip=MareTooltips.attach(element=>{
-    if(element.hasAttribute('data-kairoseki-help'))return {kind:'help',compact:true,description:element.dataset.helpText};
+    if(element.matches('[data-kairoseki-help],[data-voyage-xp-help]'))return {kind:'help',compact:true,description:element.dataset.helpText};
     if(element.hasAttribute('data-studio-help'))return {kind:'help',title:element.dataset.helpTitle,description:element.dataset.helpText};
     if(!game)return null;
     if(element.hasAttribute('data-compendium-fruit'))return {kind:'compendium',fruit:MareCompendium.tooltip(game,element.dataset.compendiumFruit)};

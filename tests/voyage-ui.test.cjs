@@ -17,13 +17,26 @@ test('selected details contain a current sprite key and guarded travel action',(
   const region=A.regions.find(r=>r.id===i.region);
   const ui=U.voyage({region,regions:A.regions,islands:A.list(i.region),selected:i,game:{area:'beach'},canTravel:false});
   assert(ui.body.includes('data-travel-island="'+i.id+'" disabled')||/data-travel-island="[^"]+"[^>]* disabled/.test(ui.body));
-  assert(ui.body.includes('data-expedition-monster='));
+  if(i.id==='conchas'){
+   assert(ui.body.includes('data-voyage-portrait'));
+   assert(!ui.body.includes('data-expedition-monster='));
+   assert(ui.body.includes('Nv. 8'));
+   assert(fs.existsSync(path.join(root,'assets/ui/voyage-hd/helmeppo-retrato.webp')));
+  }else assert(ui.body.includes('data-expedition-monster='));
   assert(!ui.body.includes('src="assets/monsters/'));
   assert(ui.body.includes('Drops possíveis'));
   assert(ui.body.includes('<dt>Entrada</dt>'));
   assert(!ui.body.includes('Não estimada'));
   assert(ui.body.includes('voyage-detail-scroll'));
  }
+});
+test('Conchas reports the supplied XP rate with contextual help and keeps the travel gate',()=>{
+ const region=A.regions[0],islands=A.list(region.id),selected=islands.find(i=>i.id==='conchas');
+ const props={region,regions:A.regions,islands,selected,game:{area:'beach'},canTravel:true};
+ const reduced=U.voyage({...props,huntXpMultiplier:.5}).body;
+ assert.match(reduced,/data-reduced="true"[^>]*>.*data-voyage-xp-help[^>]*metade.*<strong>50%<\/strong>/);
+ assert.match(U.voyage({...props,huntXpMultiplier:1}).body,/data-reduced="false"[^>]*>.*<strong>100%<\/strong>/);
+ assert.doesNotMatch(U.voyage({...props,canTravel:false,huntXpMultiplier:1}).body,/data-voyage-xp-help/);
 });
 test('prison art and identity belong to the supplied confirmed encounter',()=>{
  const game={impelDown:{cleared:4,claimed:[]}};
