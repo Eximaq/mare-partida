@@ -6,7 +6,7 @@ const fs = require('node:fs');
   try {
     const p = await browser.newPage({viewport:{width:390,height:800}});
     const base=process.env.MARE_TEST_URL || 'http://beta.test';
-    await p.route(base + '/__mail_test', route => route.fulfill({contentType:'text/html',body:
+    await p.route(base + '/__mail_test', route => route.fulfill({contentType:'text/html; charset=utf-8',body:
       '<!doctype html><html data-server-updates><meta name="viewport" content="width=device-width,initial-scale=1"><main></main><section id="chat"><div class="chat-tabs"></div><div id="gameLog"></div><input id="chatInput"></section></html>'}));
     await p.goto(base+'/__mail_test');
     if(process.env.MARE_TEST_URL) await p.addScriptTag({url:base+'/social-ui.js'});
