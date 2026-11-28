@@ -148,9 +148,6 @@ body > #gameTooltip.game-tooltip,
 .hud-boost[data-boost="drop"] { border-color: #858bf061; color: #c4ccff; }
 .hud-boost img { object-fit: contain; }
 .hud-boost time { padding-left: 4px; border-left: 1px solid #ffffff24; color: #f1f3f6; font-variant-numeric: tabular-nums; }
-@media (min-width: 761px) {
-  #app .topbar .hud-active-boosts { position: absolute; inset: auto auto 0 calc(100% + 6px); width: max-content; flex-direction: column; }
-}
 #kairosekiShopMenu[hidden] { display: none; }
 #app.hud-nautical .nautical-profile .hud-meta { min-height: 20px; gap: 12px; }
 #app.hud-nautical .nautical-profile .profile-power > span { font: 500 13px/1.3 var(--glass-type); color: #e5e7eb; }

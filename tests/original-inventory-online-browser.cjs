@@ -54,7 +54,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
      assert.deepEqual(input.payload,{itemId});assert(wire.originalInventory.inventory.some(item=>item.id===itemId));
      wire.originalInventory.inventory=wire.originalInventory.inventory.filter(item=>item.id!==itemId);
      wire.kairosekiShop.serverNow=Date.now();
-     const until=wire.kairosekiShop.serverNow+90_000;
+     const until=wire.kairosekiShop.serverNow+3_600_000;
      if(xp)wire.contracts={rulesetId:'original-contracts-v1',progress:{},claimed:[],xpBoostUntil:until,xpBoostPercent:50};
      else wire.kairosekiShop.dropBoostUntil=until;
     }else if(input.action==='items.equip'){
@@ -203,7 +203,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   assert(wire.originalInventory.inventory.every(i=>!scraps.some(s=>s.id===i.id)));
 
   await p.keyboard.press('Escape');
-  wire.kairoseki='10';wire.state.version++;await p.evaluate(()=>MareGameSession.read());
+  wire.kairoseki='40';wire.state.version++;await p.evaluate(()=>MareGameSession.read());
   await p.locator('#hudVip').click();
   for(const product of ['xp-1h','drop-1h']){
     await p.locator('[data-kairoseki-buy="'+product+'"]').click();
@@ -227,10 +227,28 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   assert.equal(await xp.locator('b').innerText(),'+50%');assert.equal(await drop.locator('b').innerText(),'Drop 2×');
   const initial=await xp.locator('time').textContent();
   await p.waitForFunction(value=>document.querySelector('#hudBoostXp time')?.textContent!==value,initial);
-  await p.setViewportSize({width:390,height:844});
-  await p.locator('.nautical-profile').screenshot({path:path.join(out,'boosts-mobile.png')});
-  await p.setViewportSize({width:1366,height:768});
-  await p.locator('#hudActiveBoosts').screenshot({path:path.join(out,'boosts-desktop.png')});
+  const haki=require('../haki-system.js');
+  const ranks=Object.fromEntries(haki.progression.nodes.map(node=>[node.id,node.max]));
+  wire.haki={state:haki.migrate({haki:{unlocked:true,current:78,mastery:{version:1,ranks}}}).haki,runtime:haki.start()};
+  wire.state.level=55;
+  wire.progression={xpIntoLevel:'3150',xpForNextLevel:'43080'};
+  wire.state.version++;
+  refreshFighter();
+  await p.evaluate(()=>MareGameSession.read());
+  const willpower=p.getByRole('meter',{name:'Força de Vontade'});
+  await willpower.waitFor();
+  assert.equal(await willpower.getAttribute('aria-valuenow'),'78');
+  for(const [name,width,height] of [['mobile',390,844],['desktop',1366,768]]){
+    await p.setViewportSize({width,height});
+    const [xpBox,dropBox,willBox,berryBox,walletBox]=await Promise.all([
+      xp.boundingBox(),drop.boundingBox(),willpower.boundingBox(),
+      p.locator('.profile-berry').boundingBox(),p.locator('#hudKairoseki').boundingBox(),
+    ]);
+    assert(Math.abs(xpBox.y-dropBox.y)<1&&xpBox.x+xpBox.width<=dropBox.x,'boosts share a row');
+    assert(berryBox.y+berryBox.height<=willBox.y&&walletBox.y+walletBox.height<=willBox.y,'Vontade below the currencies');
+    assert(willBox.y+willBox.height<=xpBox.y&&dropBox.x+dropBox.width<=width,'boosts below Vontade, within the viewport');
+    await p.locator('.nautical-profile').screenshot({path:path.join(out,'hud-boosts-vontade-'+name+'.png')});
+  }
   await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});
   await xp.waitFor();await drop.waitFor();
   wire.kairosekiShop.serverNow=Date.now();
