@@ -3981,7 +3981,7 @@ ${avatarExtra}
       const previous=new Map(sharedLobbyFrame?.players.map(p=>[p.id,p.presentation])||[]),received=performance.now();
       sharedLobbyFrame={snapshot,received,players:(snapshot.players||(snapshot.peers||snapshot.members).filter(p=>p.id!==ONLINE_GAME.data.character.id&&p.connected&&p.instanceId===instance&&p.world?.mapId===mapKey())).slice(0,16).map(p=>{
         const presentation=previous.get(p.id)||MareOnlineGameUI.createWorldPresentation({walk:true,route:(from,to)=>navigator().path(from,to)});presentation.update(p.world,received);
-        return {...p,presentation};
+        return lobby96.registerPeerSnapshot({...p,presentation});
       })};
     }
     const elapsed=performance.now()-sharedLobbyFrame.received;
@@ -4002,13 +4002,18 @@ ${avatarExtra}
     ctx.restore();
   }
   function drawEntityLayer(){
-    const actors=[world.hero,...sharedLobbyPlayers(),...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
+    const peers=sharedLobbyPlayers(), mapId=activeMap().id;
+    const scenery=mapId==='lobby'?MareWorldDepth.visibleLobbyRegions(camera.x,camera.y,W,H):MareWorldDepth.regions(mapId);
+    const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(actor=>{
+      const size=actor.visualHeight&&actor.visualWidth?0:actor===world.hero?combatVisualHeight(actor):combatActorHeight(actor);
+      return {x:actor.x,y:actor.y,visualHeight:actor.visualHeight||size,visualWidth:actor.visualWidth||Math.max(48,size)};
+    });
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
-      ...sharedLobbyPlayers().map(p=>({kind:'online-peer',y:p.y,obj:p})),
+      ...peers.map(p=>({kind:'online-peer',y:p.y,obj:p})),
       ...(hoyaActive()?[{kind:'hoya',y:session.genie.y,obj:session.genie}]:[]),
       ...(dungeonRun&&!MareMapExports.get(activeMap().id)?MareQuestDungeonWorld.props.map(p=>({kind:'quest-prop',y:p.foot.y+p.foot.h,obj:p})):[]),
-      ...MareWorldDepth.regions(activeMap().id).map(p=>({kind:'scenery',y:p.base,obj:p})),
+      ...scenery.map(p=>({kind:'scenery',y:p.base,obj:p})),
       ...world.mobs.filter(m=>scene==='hunt'&&(m.alive||m.source==='weekly-boss'&&m.defeatedAt&&globalThis.KaizokuAkainuArt?.now()<m.defeatedAt+1200)).map(m=>({kind:'mob',y:m.y,obj:m})),
       ...(scene==='lobby'?npcs.map(n=>({kind:'npc',y:n.y,obj:n})):[]),
       ...((scene==='lobby'&&factionShowcase&&globalThis.MareFactionSprites)?Object.keys(MareFactionSprites.assets).filter(id=>!MareFactionSprites.assets[id].meta.class_id).map((id,index)=>({kind:'faction',y:800,obj:{id,x:1240+index*80,y:800}})):[])
@@ -4159,7 +4164,7 @@ ${avatarExtra}
             entryPeers ??= sharedLobbyPlayers().filter(peer =>
               peer.x >= camera.x-96 && peer.x <= camera.x+W+96 && peer.y >= camera.y-96 && peer.y <= camera.y+H+96
             ).sort((a,b)=>Math.hypot(a.x-world.hero.x,a.y-world.hero.y)-Math.hypot(b.x-world.hero.x,b.y-world.hero.y))
-              .slice(0,4).map(peer=>({...peer}));
+              .slice(0,4).map(peer=>lobby96.registerPeerSnapshot({...peer}));
             if (!lobby96.prepareEntryPeers(entryPeers)) {
               loading.status('Preparando os personagens próximos');
               loadingFrame = requestAnimationFrame(prepareFirstFrame);

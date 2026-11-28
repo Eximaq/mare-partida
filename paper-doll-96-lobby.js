@@ -395,6 +395,12 @@
     // plan prepared for an older avatar/draft.
 
     const peerPoses=new Map(),peerDisplayed=new Map();
+    // Only presentation coordinates change during the lifetime of these server snapshots.
+    const peerAppearanceKeys=new WeakMap();
+    function registerPeerSnapshot(peer){
+      peerAppearanceKeys.set(peer,visualIdentity(peer));
+      return peer;
+    }
     let preparingPeer=false;
     function prepareEntryPeers(peers){
       if(!nativeHD?.prepareConfiguration||!weaponCatalog)return true;
@@ -409,7 +415,7 @@
     }
     function drawPeerSurface(ctx,player,options,warmOnly=false){
       if(!player||player.zoanTransformed||!weaponCatalog||!nativeHD?.prepareConfiguration)return false;
-      const identity=visualIdentity(player);
+      const identity=peerAppearanceKeys.get(player)??visualIdentity(player);
       const poseOptions={action:options.action,direction:options.direction,weaponless:options.weaponless};
       const key=JSON.stringify([identity,poseOptions]);
       let entry=peerPoses.get(key);
@@ -830,7 +836,7 @@
       }
       return nativeHD?.height(player)||96;
     }
-    return {ready,prepareEntryPeers,snapshot,draw,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
+    return {ready,registerPeerSnapshot,prepareEntryPeers,snapshot,draw,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
   }
   root.MarePaperDoll96Lobby={create,enabled,defaults,slots,outfit,appearanceLook,assetReferences,validateRelease,frameAt,directionOf,actions:Object.freeze(actions),restAliases,worldAction,selectWorldHD,selectWorldHDOnly};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.MarePaperDoll96Lobby;

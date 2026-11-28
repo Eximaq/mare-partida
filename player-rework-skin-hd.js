@@ -31,14 +31,25 @@ function ownership(layers){
 }
 function mask(data,width,kind,zones){
  const result=new Uint8Array(data.length/4);
- for(let p=0;p<result.length;p++){
-  const i=p*4,r=data[i],g=data[i+1],b=data[i+2];
-  if(!data[i+3] || (kind!=='anatomy'&&!isWarmSkin(r,g,b)))continue;
-  if(zones){
-   const x=p%width,y=Math.floor(p/width);
-   if(!zones.some(([x0,y0,x1,y1])=>x>=x0&&x<=x1&&y>=y0&&y<=y1))continue;
+ const anatomyOnly=kind==='anatomy';
+ function paint(start,end){
+  for(let p=start;p<end;p++){
+   const i=p*4;
+   if(!data[i+3])continue;
+   const r=data[i],g=data[i+1],b=data[i+2];
+   if(anatomyOnly||isWarmSkin(r,g,b))result[p]=tone(r,g,b);
   }
-  result[p]=tone(r,g,b);
+ }
+ if(!zones){
+  paint(0,result.length);
+ }else{
+  const height=Math.ceil(result.length/width);
+  for(const [left,top,right,bottom] of zones){
+   const x0=Math.max(0,Math.ceil(left)),endX=Math.min(width,Math.floor(right)+1);
+   const endY=Math.min(height,Math.floor(bottom)+1);
+   for(let y=Math.max(0,Math.ceil(top));y<endY;y++)
+    paint(y*width+x0,Math.min(result.length,y*width+endX));
+  }
  }
  return result;
 }

@@ -18,26 +18,16 @@
   }
   function materialMask(source, type, protectedPixels=[]) {
     const mask = new Uint8Array(source.length / 4);
-    const protectedSet=new Set(protectedPixels);
-    const tones=[];
-    if(type==='hair')for(let i=0;i<source.length;i+=4){
-      if(source[i+3]<128)continue;
-      const light=.2126*source[i]+.7152*source[i+1]+.0722*source[i+2];
-      if(light>=20)tones.push(light);
-    }
-    tones.sort((a,b)=>a-b);
-    // Fixed luminance bands keep tiny shade variations from becoming salt-and-pepper contrast.
-    const cuts=[30,60,95,145];
+    const protectedSet=protectedPixels.length===0?null:new Set(protectedPixels);
     for (let p = 0; p < mask.length; p++) {
       const i = p * 4, r = source[i], g = source[i + 1], b = source[i + 2];
-      if (!source[i + 3]||protectedSet.has(p)) continue;
+      if (!source[i + 3]||protectedSet?.has(p)) continue;
       if (type === 'skin' && !isSkin(r, g, b)) continue;
       if (type === 'headSkin' && !(r > 30 && r > g * 1.06 && r > b * 1.13)) continue;
       const light = .2126 * r + .7152 * g + .0722 * b;
       if (type === 'skin' || type === 'headSkin') mask[p] = light < 70 ? 1 : light < 112 ? 2 : light < 157 ? 3 : light < 202 ? 4 : 5;
-      // Keep the native ink. Quantiles preserve shading in dark hairstyles;
-      // fixed 52-point bins collapsed their entire range into one colour.
-      else if(light>=20)mask[p]=1+cuts.filter(c=>light>c).length;
+      // Fixed luminance bands retain the original ink below the first shade.
+      else if(light>=20)mask[p]=light>145?5:light>95?4:light>60?3:light>30?2:1;
     }
     return mask;
   }
