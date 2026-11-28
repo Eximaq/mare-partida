@@ -182,7 +182,7 @@
   const key=viewSource(requested.data,requested.direction).key;
   let visual=readyPose(requested,full);
   if(!visual||full&&!images.has(key))void loadSource(key,{full});
-  const plan=active?.owner===ownerOf(player)&&options.consumer!=='shared-lobby'?active:null;
+  const plan=map&&active?.owner===ownerOf(player)&&options.consumer!=='shared-lobby'?active:null;
   const input=inputFor(player,options);
   const unarmed=input.freeHandPower||!input.weaponEquipped,kind=unarmed?'bare':'armed';
   if(plan&&!plan.started){
