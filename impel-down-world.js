@@ -19,7 +19,8 @@
   visualCoverage:{x:0,y:0,width:2176,height:1344,version:2},
   navigationGoals:[enemySpawn,{id:'west-aisle',x:304,y:736},{id:'east-aisle',x:1872,y:736},{id:'north-cells',x:1088,y:496},{id:'south-parapet',x:1088,y:1088}],interactions:[],safeZones:[],spawnZones:[]};
  const source={url:'assets/impel-down/infinite-prison/scene-hd.png',width:1595,height:986};
- const image=typeof Image==='function'?new Image():null;if(image)image.src=source.url;
+ let image=null;
+ function prepare(){if(!image&&typeof Image==='function'){image=new Image();image.src=source.url;}return image;}
  // Only the stone silhouette is redrawn above actors; no floor is overlaid.
  const polygon=[[32,832],[242,832],[248,812],[304,812],[308,832],[483,832],[489,811],[544,811],[549,832],[711,832],[719,820],[772,820],[787,833],[838,833],[843,820],[892,820],[898,832],[1028,832],[1034,811],[1091,811],[1097,832],[1280,832],[1285,812],[1342,812],[1347,832],[1517,832],[1517,955],[32,955]].map(([x,y])=>({x:x*map.width/source.width,y:y*map.height/source.height}));
  const props=[{id:'impel-front-wall',x:32*map.width/source.width,y:811*map.height/source.height,w:1485*map.width/source.width,h:144*map.height/source.height,base:955*map.height/source.height,tall:true,polygon}];
@@ -30,6 +31,7 @@
   ctx.drawImage(image,x*sx,y*sy,w*sx,h*sy,x,y,w,h);ctx.restore();return true;
  }
  function ground(ctx,camera,width,height){
+  prepare();
   ctx.save();ctx.fillStyle='#101a25';ctx.fillRect(camera.x,camera.y,width,height);
   const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y));
   const w=Math.min(map.width,Math.ceil(camera.x+width+2))-x,h=Math.min(map.height,Math.ceil(camera.y+height+2))-y;
@@ -42,5 +44,5 @@
   }
   ctx.closePath();ctx.clip();const drawn=paint(ctx,p.x,p.y,p.w,p.h);ctx.restore();return drawn;
  }
- const api={map,terrain,terrainWalkable,rows,tileSize,sourceOrigin,floor,source,enemySpawn,image,ground,props,drawProp};root.MareImpel=api;if(typeof module!=='undefined')module.exports=api;
+ const api={map,terrain,terrainWalkable,rows,tileSize,sourceOrigin,floor,source,enemySpawn,prepare,get image(){return prepare();},ground,props,drawProp};root.MareImpel=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

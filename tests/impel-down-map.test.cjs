@@ -20,6 +20,13 @@ test('imported terrain contains no ghost cells and preserves the native map pixe
  assert.equal(require('node:crypto').createHash('sha256').update(png).digest('hex'),meta.sha256);
 });
 
+test('a port visit fetches no prison image and repeated prison entry reuses it',()=>{
+ const urls=[],sandbox={Image:class {set src(url){urls.push(url);}}};
+ require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'../impel-down-world.js'),'utf8'),sandbox);
+ assert.deepEqual(urls,[]);
+ sandbox.MareImpel.prepare();sandbox.MareImpel.prepare();
+ assert.deepEqual(urls,['assets/impel-down/infinite-prison/scene-hd.png']);
+});
 test('the painted chamber has no invisible lava obstacles and keeps previous save positions usable',()=>{
  const I=require('../impel-down-world.js');require('../world-system.js');
  const nav=new MareWorld.Navigation(I.map,32);

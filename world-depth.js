@@ -21,16 +21,34 @@
   else if(root.MareNewIslands?.[id]){const world=root.MareNewIslands[id],source=root.MareNewIslandObjects[id];items=source.placements.map(([assetIndex,x,y,w,h],i)=>{const pt=world.sourceCell(x,y),tree=source.assets[assetIndex]==='21d6c94c-29cb-440d-87d7-f2e6e54fb923';return {id:id+'-'+i,x:pt.x-w*32,y:pt.y+32-h*64,w:w*64,h:h*64,base:pt.y+32,tall:h>1.5,tree,type:'island',mapId:id,assetId:source.assets[assetIndex]};});}
   const seen=new Set();items=items.filter(p=>{if(![p.x,p.y,p.w,p.h,p.base].every(Number.isFinite)||p.w<=0||p.h<=0)return false;const key=[p.type,p.x,p.y,p.w,p.h,p.base].join(':');if(seen.has(key))return false;seen.add(key);return true;});cache.set(id,items);prepare(items);return items;
  }
+ // Lobby overlays paint exactly their region bounds. Retain the visible set while the camera is still.
+ let lastLobbyView;
+ function visibleLobbyRegions(x,y,width,height){
+  if(lastLobbyView && lastLobbyView.x===x && lastLobbyView.y===y && lastLobbyView.width===width && lastLobbyView.height===height)
+   return lastLobbyView.items;
+  const items=regions('lobby').filter(p=>p.x+p.w>=x && p.y+p.h>=y && p.x<=x+width && p.y<=y+height);
+  lastLobbyView={x,y,width,height,items};
+  return items;
+ }
+ const overlayOccluders=new WeakMap();
+ function coversActor(p,actors){
+  let region=overlayOccluders.get(p);
+  if(!region){
+   region=[p.tall===true?p:{...p,tall:true}];
+   overlayOccluders.set(p,region);
+  }
+  return actors.some(a=>root.MareWorld.occluded(a,region,a.visualHeight||120,a.visualWidth||64));
+ }
  function draw(ctx,p,actors){
   if(p.type==='impel-down'){
    if(!actors.some(a=>root.MareWorld.occluded(a,[p],a.visualHeight||120,a.visualWidth||64)))return false;
    return root.MareImpel.drawProp(ctx,p);
   }
   if(p.type==='marineford'||p.type==='boss-arena'||p.type==='alubarna-city'||p.type==='alabasta-desert'||p.type==='orange-town'||p.type==='conchas-marine'||p.type==='dawn-village'||p.type==='loguetown'||p.type==='arlong'||p.type==='baratie'||p.type==='syrup'||p.type==='rare'){
-   if(!actors.some(a=>root.MareWorld.occluded(a,[{...p,tall:true}],a.visualHeight||120,a.visualWidth||64)))return false;
+   if(!coversActor(p,actors))return false;
    return (p.type==='marineford'?root.MareMarineford:p.type==='boss-arena'?root.MareBossArena:p.type==='alubarna-city'?root.MareAlubarnaCity:p.type==='alabasta-desert'?root.MareAlabastaDesert:p.type==='orange-town'?root.MareOrangeTown:p.type==='conchas-marine'?root.MareConchasMarine:p.type==='dawn-village'?root.MareDawnVillage:p.type==='rare'?root.MareRareAnimals:p.type==='syrup'?root.MareSyrup:p.type==='baratie'?root.MareBaratie:p.type==='arlong'?root.MareArlong:root.MareLoguetown).drawProp(ctx,p);
   }
-  if(p.type==='sky'){if(actors.some(a=>root.MareWorld.occluded(a,[{...p,tall:true}],a.visualHeight||120,a.visualWidth||64)))root.MareSkypiea.drawProp(ctx,p);return true;}if(!actors.some(a=>root.MareWorld.occluded(a,[{...p,tall:true}],a.visualHeight||120,a.visualWidth||64)))return false;
+  if(p.type==='sky'){if(coversActor(p,actors))root.MareSkypiea.drawProp(ctx,p);return true;}if(!coversActor(p,actors))return false;
   if(p.type==='dawn'){root.MareDawnRenderer.prop(ctx,p.prop,actors);return true;}
   if(p.type==='ember'){root.MareEmberRenderer.prop(ctx,p.prop);return true;}
   const image=p.type==='export'?root.MareMapExports.prepare(p.mapId):p.type==='alubarna'?root.MareAlubarna.image:p.type==='alabasta'?root.MareAlabasta.image:p.type==='lobby'?root.MareLobby.image:p.type==='pixel'?root.MarePixelWorldMaps.imageCache[p.mapId==='conchas'?'conchasForeground':p.mapId]:root.MareNewIslands.images[p.mapId];
@@ -44,7 +62,7 @@
  function silhouette(ctx,actor,paint,{height=120,width=160,alpha=.48,occluders=null}={}){
   if(typeof document==='undefined')return false;mask ||= document.createElement('canvas');const w=Math.ceil(width),h=Math.ceil(height+32);if(mask.width!==w||mask.height!==h){mask.width=w;mask.height=h;}
   const c=mask.getContext('2d'),left=Math.floor(actor.x-w/2),top=Math.floor(actor.y-height);c.clearRect(0,0,w,h);c.save();c.imageSmoothingEnabled=false;c.translate(-left,-top);paint(c,actor.x,actor.y);c.restore();c.save();c.globalCompositeOperation='source-in';c.fillStyle='#edfff6';c.fillRect(0,0,w,h);c.restore();
-  if(occluders){cover ||= document.createElement('canvas');if(cover.width!==w||cover.height!==h){cover.width=w;cover.height=h;}const o=cover.getContext('2d');o.clearRect(0,0,w,h);o.save();o.translate(-left,-top);for(const p of occluders)draw(o,p,[{...actor,visualHeight:height,visualWidth:width}]);o.restore();c.save();c.globalCompositeOperation='destination-in';c.drawImage(cover,0,0);c.restore();}
+  if(occluders){cover ||= document.createElement('canvas');if(cover.width!==w||cover.height!==h){cover.width=w;cover.height=h;}const o=cover.getContext('2d');o.clearRect(0,0,w,h);o.save();o.translate(-left,-top);const figure=[{...actor,visualHeight:height,visualWidth:width}];for(const p of occluders)draw(o,p,figure);o.restore();c.save();c.globalCompositeOperation='destination-in';c.drawImage(cover,0,0);c.restore();}
   ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(mask,left,top);ctx.restore();return true;
  }
  function state(id){
@@ -55,5 +73,5 @@
   loadStates.set(id,result==='loading'?assets:result);
   return result;
  }
- root.MareWorldDepth={regions,draw,silhouette,ready,state};if(typeof module!=='undefined')module.exports=root.MareWorldDepth;
+ root.MareWorldDepth={regions,visibleLobbyRegions,draw,silhouette,ready,state};if(typeof module!=='undefined')module.exports=root.MareWorldDepth;
 })(globalThis);
