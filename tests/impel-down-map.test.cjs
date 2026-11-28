@@ -19,3 +19,26 @@ test('imported terrain contains no ghost cells and preserves the native map pixe
  assert.equal(png.readUInt32BE(16),2176);assert.equal(png.readUInt32BE(20),1344);
  assert.equal(require('node:crypto').createHash('sha256').update(png).digest('hex'),meta.sha256);
 });
+
+test('the painted chamber has no invisible lava obstacles and keeps previous save positions usable',()=>{
+ const I=require('../impel-down-world.js');require('../world-system.js');
+ const nav=new MareWorld.Navigation(I.map,32);
+ // Hand-checked old lava cells: the new painting shows continuous stone here.
+ for(const [x,y]of [[800,544],[864,544],[1120,736],[1184,800],[1376,800],[1440,800],[1632,800],[608,864],[864,864],[928,864],[1376,864],[1632,864],[544,928],[608,928]]){
+  assert.equal(nav.walkable(x,y),true,`open painted floor at ${x},${y}`);
+  assert.ok(nav.path(I.map.spawn,{x,y}).length,`reachable floor at ${x},${y}`);
+ }
+ // Every old traversable point is inside this rectangle; these samples also
+ // include the removed lava, so the new scene cannot strand old saves/paths.
+ for(let y=480;y<=1008;y+=8)for(let x=480;x<=1760;x+=8){
+  assert.equal(nav.walkable(x,y),true,`previous room position ${x},${y}`);
+ }
+ for(const point of [{x:304,y:736},{x:1872,y:736},{x:1088,y:1088}]){
+  assert.equal(nav.walkable(point.x,point.y),true,'painted edge floor is usable');
+  assert.ok(nav.path(I.map.spawn,point).length,'painted edge is connected');
+ }
+ assert.equal(nav.walkable(220,736),false,'west masonry is solid');
+ assert.equal(nav.walkable(1952,736),false,'east masonry is solid');
+ assert.equal(nav.walkable(1088,1180),false,'front parapet is solid');
+ assert.equal(nav.projectileClear({x:1088,y:700},{x:1088,y:300}),false,'cell wall stops shots');
+});

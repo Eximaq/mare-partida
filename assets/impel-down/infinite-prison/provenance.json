@@ -1,0 +1,64 @@
+{
+  "asset": "scene-hd.png",
+  "kind": "AI-generated original Impel Down prison chamber painting",
+  "method": "OpenAI built-in image_gen",
+  "requested_by": "Repository owner: inspect the current Impel Down map, research references, create a new HD map while keeping its compact proportions",
+  "generated_at_utc": "2026-11-28",
+  "native_width": 1595,
+  "native_height": 986,
+  "world_width": 2176,
+  "world_height": 1344,
+  "bytes": 2984069,
+  "sha256": "a4052b7eaee62b7eb2026117f22fd08ca19a88d43071841796188ec3b2c1cb93",
+  "requested_generation_size": [
+    2176,
+    1344
+  ],
+  "returned_generation_size": [
+    1595,
+    986
+  ],
+  "modifications": "None. Generated PNG copied byte for byte, including provenance metadata. No resize or recompression. World dimensions are coordinates, not additional source pixels.",
+  "prompt": "generation-prompt.txt",
+  "references": [
+    {
+      "url": "https://opbr-en.bn-ent.net/stage/detail/0021.html",
+      "role": "Official Impel Down Level 6 stage: blue-gray stone, heavy iron bars, arched cells, portcullis and chains; visual identity only."
+    },
+    {
+      "url": "https://www.viz.com/blog/posts/six-sj-schools-you-d-rather-go-back-to-1024",
+      "role": "Official manga publisher's Impel Down interior panel and underwater prison description."
+    }
+  ],
+  "visual_reference_notes": "New compact playable arrangement generated from text. Reference screenshots were inspected but were neither used as source pixels nor included in the game.",
+  "gameplay_contract": {
+    "mapId": "impel-down",
+    "spawn": {
+      "x": 480,
+      "y": 736
+    },
+    "enemySpawn": {
+      "x": 1744,
+      "y": 736
+    },
+    "floors": 100,
+    "enemies_per_floor": 1,
+    "geometry": "Continuous stone floor x256..1920, y460..1132; solid surrounding masonry. The former walkable region is a subset of the new floor.",
+    "exit": "Existing prison exit action; no new teleport or reward painted into the room."
+  },
+  "rendering": {
+    "source": "Full original PNG, cropped directly by camera with separate native/world X and Y scales.",
+    "sampling": "High-quality smoothing restricted to the painted scene; saved/restored canvas state preserves sprite sampling.",
+    "depth": "Front stone wall silhouette clipped from the same full-resolution PNG; floor is never redrawn above actors."
+  },
+  "original_assets_preserved": [
+    {
+      "file": "assets/impel-down/map.png",
+      "sha256": "132655de14a544a2df56c8e9bf8b20bc60179a243a9a974abfa62e7dae438602"
+    },
+    {
+      "file": "assets/impel-down/provenance.json"
+    }
+  ],
+  "rights_note": "User-requested original fan-game artwork. One Piece reference material remains associated with its rights holders. No third-party screenshots are distributed."
+}

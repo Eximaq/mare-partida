@@ -1,0 +1,119 @@
+name: Impel Down — pintura HD e saves
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'impel-down-*.js'
+      - 'prison-system.js'
+      - 'world-system.js'
+      - 'world-depth.js'
+      - 'world-catalog.cjs'
+      - 'world-battle.cjs'
+      - 'game.js'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'assets/impel-down/**'
+      - 'apps/game-server/migrations/*impel*'
+      - 'apps/game-server/src/characters/prison.ts'
+      - 'tests/impel*'
+      - 'tests/integration/server-impel-hd-scene.test.mts'
+      - 'tests/integration/server-prison.test.mts'
+      - 'tests/run_honors_hd_browser.py'
+      - 'tools/build_pages.py'
+      - 'tools/install_ci_chromium.sh'
+      - '.github/workflows/impel-down.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'impel-down-*.js'
+      - 'prison-system.js'
+      - 'world-system.js'
+      - 'world-depth.js'
+      - 'world-catalog.cjs'
+      - 'world-battle.cjs'
+      - 'game.js'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'assets/impel-down/**'
+      - 'apps/game-server/migrations/*impel*'
+      - 'apps/game-server/src/characters/prison.ts'
+      - 'tests/impel*'
+      - 'tests/integration/server-impel-hd-scene.test.mts'
+      - 'tests/integration/server-prison.test.mts'
+      - 'tests/run_honors_hd_browser.py'
+      - 'tools/build_pages.py'
+      - 'tools/install_ci_chromium.sh'
+      - '.github/workflows/impel-down.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  map-browser:
+    name: Navegação, fonte HD e progressão
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MARE_QA_DIR: /tmp/mare-impel-hd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - name: Conferir colisões, renderização e regras preservadas
+        run: node --test tests/impel-down-map.test.cjs tests/impel-down-renderer.test.cjs tests/impel-down-live.test.cjs tests/world-depth.test.cjs
+      - name: Preparar Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/impel-browser" playwright@1.56.1 --no-save --package-lock=false
+          bash tools/install_ci_chromium.sh "$RUNNER_TEMP/impel-browser/node_modules/.bin/playwright"
+      - run: python3 tools/build_pages.py --static-demo
+      - name: Conferir HD em computador e celular
+        env:
+          NODE_PATH: ${{ runner.temp }}/impel-browser/node_modules
+        run: python3 tests/run_honors_hd_browser.py tests/impel_down_hd_browser.cjs --offline --dist
+      - name: Jogar andares, persistir vitória e retornar
+        env:
+          NODE_PATH: ${{ runner.temp }}/impel-browser/node_modules
+        run: python3 tests/run_honors_hd_browser.py tests/impel_down_browser.cjs --offline --dist
+      - uses: actions/upload-artifact@v4
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        with:
+          name: impel-down-hd
+          path: /tmp/mare-impel-hd/
+          if-no-files-found: warn
+          retention-days: 3
+
+  persistence:
+    name: Compatibilidade de saves da prisão
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - name: Preservar posições, encontros e recibos
+        run: |
+          node --import tsx --test --test-concurrency=1 tests/integration/server-impel-hd-scene.test.mts tests/foundation/enies-lobby-migration.test.mts tests/foundation/parallel-migration-history.test.mts
+          node --import tsx --test --test-concurrency=1 --test-name-pattern='prison preparation and entry|worker victory credits a floor' tests/integration/server-prison.test.mts

@@ -18,7 +18,7 @@ const mapNames = [
   '0076_alubarna_city_hd_map.sql', '0077_boss_arena_hd_map.sql', '0078_marineford_hd_map.sql',
 ];
 const mainWorld = '7a6056d9a7974974d6d1dc4bc811b4bf9a582901cf6f42d3378ad6fe5f973262';
-const hdWorld = 'a24fd0cc9dd735b8be11a4103dc358877599de95a45c8c0036b841c254e5f6c8';
+const shippedWorld = '3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f';
 const immutableTables = ['character_level_ledger', 'character_commands', 'game_inventory', 'game_inventory_events', 'dungeon_victories', 'dungeon_claims'];
 
 async function migrationHistory(pool: pg.Pool) {
@@ -81,7 +81,7 @@ for (const release of ['main', 'maps'] as const) {
         assert.equal(await isDatabaseReady(pool), false);
 
         const executions = await Promise.all([applyMigrations(pool), applyMigrations(pool)]);
-        assert.deepEqual(executions.flat().sort(), [...(release === 'main' ? mapNames : progressionNames), '0079_character_cosmetics.sql']);
+        assert.deepEqual(executions.flat().sort(), [...(release === 'main' ? mapNames : progressionNames), '0079_character_cosmetics.sql', '0080_account_kairoseki.sql', '0081_kairoseki_shop.sql', '0082_impel_down_hd_map.sql']);
         assert.equal(executions.filter(names => names.length).length, 1);
         const after = await characterState(pool, character.id);
         assert.deepEqual(after, {
@@ -89,7 +89,7 @@ for (const release of ['main', 'maps'] as const) {
           dungeons: { version: 1, seq: 1, records: { wapol: { ...pending, reward: {
             xp: 0, berry: 0, items: [{ materialId: 'akuma_fragment_c', quantity: 10, boundToCharacter: character.id }],
           } } } },
-          rules_hash: hdWorld, map_id: 'marineford-01', x: 1536, y: 1824, path: [], speed: 0,
+          rules_hash: shippedWorld, map_id: 'marineford-01', x: 1536, y: 1824, path: [], speed: 0,
         });
         assert.deepEqual(await receipts(pool), originalReceipts);
         const completeHistory = await migrationHistory(pool);
@@ -99,7 +99,7 @@ for (const release of ['main', 'maps'] as const) {
           name, checksum: createHash('sha256').update((await readFile(new URL(name, source), 'utf8')).replaceAll('\r\n', '\n')).digest('hex'),
         })));
         assert.deepEqual(completeHistory.map(({ name, checksum }) => ({ name, checksum })), expectedHistory);
-        assert.equal(completeHistory.length, 82);
+        assert.equal(completeHistory.length, 85);
         assert.equal(await isDatabaseReady(pool), true);
         assert.deepEqual(await applyMigrations(pool), []);
         assert.deepEqual(await characterState(pool, character.id), after);

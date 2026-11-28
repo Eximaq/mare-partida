@@ -103,6 +103,8 @@ test('deployed battle rules migrate once without moving wounded monsters or rese
 
 test('recent compatible battle revisions preserve existing fights',()=>{
  for(const rulesHash of [
+  'a31777150699ae84ce1df0543b2fae5494c705e55b48fa7cb7af4bf21b280c2e',
+  'eb6ffa130c71fa8bd20dc6e7251b65f27ffeb00466074b291315c1362bd33daa',
   'e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0',
   'c42dab71e7bf6f7b99c8ef2ec83e55542c05a6ff75afd4df112b9fd95bfd1679',
   '0e92a02be9e30a5ce884f8c5d50679cdd726f8f6a5fdcfe560a826aac6de08ef',
@@ -114,5 +116,8 @@ test('recent compatible battle revisions preserve existing fights',()=>{
   b.rulesHash=rulesHash;
   engine.upgradeBalance(b);
   assert.deepEqual(b,expected);
+  engine.upgradeBalance(b);assert.deepEqual(b,expected,'replaying a known promotion must preserve the fight');
+  b.rulesHash='unknown';const unknown=structuredClone(b);
+  engine.upgradeBalance(b);assert.deepEqual(b,unknown,'unrecognized battle signatures must remain blocked');
  }
 });
