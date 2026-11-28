@@ -21,7 +21,40 @@
  for(const list of Object.values(plans)){list.forEach(Object.freeze);Object.freeze(list);}Object.freeze(plans);
  const slots=area=>plans[area]||[];
  const ready=(area,mobs,deadlines,now,boss=false)=>slots(area).filter(s=>!!s.boss===boss&&!mobs.some(m=>m.alive&&m.spawnId===s.id)&&now>=(deadlines?.[s.id]||0));
- function hurt(m){m.engaged=true;m.returning=false;return true;}
+ function hurt(m){
+  m.engaged=true;m.returning=false;m.patrolTarget=null;m.patrolClock=null;
+  return true;
+ }
+ // Short, collision-checked legs keep turns local, with no radius around the spawn.
+ function patrolTarget(m,nav,random){
+  const heading=random()*Math.PI*2,length=70+random()*105;
+  for(const distance of [length,26])for(let i=0;i<8;i++){
+   const angle=heading+i*Math.PI*.75;
+   const point={x:m.x+Math.cos(angle)*distance,y:m.y+Math.sin(angle)*distance};
+   if(nav.clear(m,point))return point;
+  }
+  return null;
+ }
+ function stepPatrol(m,nav,speed,dt,random=Math.random){
+  m.moving=0;
+  if(m.source!=='world'||!m.alive||m.engaged||!(speed>0))return;
+  if(!m.patrolTarget){
+   m.patrolClock=(m.patrolClock??(.25+random()*1.5))-dt;
+   if(m.patrolClock>0)return;
+   m.patrolTarget=patrolTarget(m,nav,random);
+   m.patrolClock=.65+random()*1.85;
+   if(!m.patrolTarget)return;
+  }
+  const {x,y}=m,goal=m.patrolTarget;
+  const dx=goal.x-x,dy=goal.y-y,d=Math.hypot(dx,dy),step=Math.min(d,speed*.42*dt);
+  if(d<.1){m.patrolTarget=null;return;}
+  nav.move(m,dx/d*step,dy/d*step);
+  const movedX=m.x-x,movedY=m.y-y,moved=Math.hypot(movedX,movedY);
+  if(moved<step*.8||Math.hypot(goal.x-m.x,goal.y-m.y)<.1)m.patrolTarget=null;
+  if(moved<=.01)return;
+  m.moving=1;
+  m.emberFacing=Math.abs(movedX)>Math.abs(movedY)?(movedX<0?'west':'east'):(movedY<0?'north':'south');
+ }
  function disengage(m){m.engaged=false;m.returning=false;m.telegraph=null;m.attackAnim=0;m.taunt=null;m.moving=0;m.partyTargetId=null;delete m.partyTaunt;delete m.cp9Transformed;delete m.sabaodyTransformed;}
  function intent(m,target,alive=true,aggressive=false){
   m.returning=false;
@@ -29,5 +62,5 @@
   if(aggressive)m.engaged=true;
   return m.engaged?'fight':'idle';
  }
- root.MareMonsterBehavior={plans,RESPAWN_MS,slots,ready,hurt,intent,disengage};if(typeof module!=='undefined')module.exports=root.MareMonsterBehavior;
+ root.MareMonsterBehavior={plans,RESPAWN_MS,slots,ready,hurt,intent,disengage,stepPatrol};if(typeof module!=='undefined')module.exports=root.MareMonsterBehavior;
 })(globalThis);

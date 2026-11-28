@@ -9,6 +9,16 @@ test('battle is opt-in, preserves prior progress, starts once and isolates other
  const start=await a.input('battle.start'),receipt=await a.send(start);assert.deepEqual(await a.send(start),receipt);
  await a.send(await a.input('world.travel',{islandId:'dawn'}));const o=await a.read();
  assert.equal(o.battle.area,'beach');assert.equal(o.battle.mobs.length,14);assert.equal(o.state.gold,before.state.gold);assert.deepEqual(o.originalInventory,before.originalInventory);
+ const idle=JSON.stringify(o.battle.mobs.map((m:any)=>[m.id,m.x,m.y,m.hp]));
+ const prev='e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0';
+ await pool.query(`UPDATE mare_game.character_battles SET
+  simulation=jsonb_set(jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)),'{mobs,0,patrolClock}','0'),
+  tick_at=clock_timestamp()-interval '250 milliseconds' WHERE character_id=$1`,[a.c.id,prev]);
+ await battle.tickWorldBattles(pool);
+ const walking=await a.read();assert.equal(walking.battle.auto,false);
+ assert.notEqual(JSON.stringify(walking.battle.mobs.map((m:any)=>[m.id,m.x,m.y,m.hp])),idle);
+ assert(walking.battle.mobs.every((m:any,i:number)=>m.hp===o.battle.mobs[i].hp&&!m.engaged));
+ assert.equal(walking.battle.hp,o.battle.hp);
  await assert.rejects(service.command(b.login.token,a.c.id,await a.input('battle.auto',{enabled:true}) as any),{code:'character_not_found'});
  await assert.rejects(a.send(await a.input('battle.target',{targetId:randomUUID()})),{code:'battle_target_missing'});
  const old=await a.input('battle.auto',{enabled:true});await a.send(old);a.setLease(await service.acquireControl(a.login.token,a.c.id,old.control.epoch));

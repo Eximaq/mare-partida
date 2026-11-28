@@ -1,3 +1,9 @@
+## 28/11/2026 — Caminhada dos monstros e aba Visual
+
+Base `571e46d6`, branch `feature/mapa-conchas-previa` (PR #402). A patrulha neutra volta ao navegador, à caçada online e à Party, com destinos alcançáveis, pausas e retomada após a perseguição. Os pontos de renascimento continuam registrados no mesmo slot. A aba Visual exibe a coleção sem o botão de resgate inicial.
+
+A versão anterior dos combates é reconhecida sem alterar HP, posições ou ataques pendentes. Validação no Chrome registrou deslocamento dos 270 monstros comuns em 37 mapas, mantendo neutralidade, perseguição e respawn. O mesmo ensaio abriu a coleção Visual. [Regras da patrulha](REBALANCEAMENTO-MONSTROS.md) e [coleção visual](COSMETICOS-VISUAL.md).
+
 ## 28/11/2026 — Validação do Visual Completo do Luffy (PR 398)
 
 Base `663ce1cf`. O seletor reaproveita as variantes por classe e empunhadura, com um clipe base da classe para armas sem registro. O manifesto native96 foi atualizado e as verificações de catálogo, Conchas, viagem e continuidade visual foram alinhadas ao comportamento atual. Os índices de itens, saves, sprites e regras de combate são compatíveis com a versão anterior. [Detalhes](VISUAL-COMPLETO-LUFFY.md)

@@ -1500,7 +1500,7 @@
     const slots=MareMonsterBehavior.ready(game.area,world.mobs,game.hunts.areas[game.area]?.respawns,Date.now(),forceBoss);
     for(const slot of slots){
       const sector=region.sectors.find(s=>s.id===slot.sector),type=slot.type,profile=MareHunt.profile(game.area,slot.sector,type,.5),skin=activeMap().id==='dawn'?MareEmber.skins.cesar:activeMap().id==='embers'?MareEmber.skins[type]:null;
-      world.mobs.push({id:world.nextID++,spawnId:slot.id,area:game.area,source:'world',type,name:forceBoss?region.boss:skin?.name||monsterTypes[type]?.name,skin:skin?.id,district:sector.id,x:slot.x,y:slot.y,anchorX:slot.x,anchorY:slot.y,...profile,hp:profile.maxHP,engaged:false,returning:false,attackClock:1,attackCount:0,bob:rand(0,6.28),alive:true,hit:0,slow:0,telegraph:null,emberFacing:'south',emberElapsed:0,attackAnim:0,moving:0,patrolClock:0});
+      world.mobs.push({id:world.nextID++,spawnId:slot.id,area:game.area,source:'world',type,name:forceBoss?region.boss:skin?.name||monsterTypes[type]?.name,skin:skin?.id,district:sector.id,x:slot.x,y:slot.y,anchorX:slot.x,anchorY:slot.y,...profile,hp:profile.maxHP,engaged:false,returning:false,attackClock:1,attackCount:0,bob:rand(0,6.28),alive:true,hit:0,slow:0,telegraph:null,emberFacing:'south',emberElapsed:0,attackAnim:0,moving:0});
       if(forceBoss){
         session.bossNotice=3.3;
         const banner=$('bossBanner');
@@ -2250,6 +2250,8 @@
       if(behavior!=='fight'){
         mob.moving=0;
         if(mob.dungeonAttack)MareBossDungeonCombat.cancel(mob);
+        const immobilized=mob.talentControl?.remaining>0||mob.empRemaining>0||mob.bisonStunUntil>world.time||MareRyu.stunned(mob,world.time)||MareRankB.stunned(mob,world.time)||MareRankA.stunned(mob,world.time)||MareRankA.dragged(mob,world.time)||MareDoru.isRooted(mob,world.time)||MareRankB.rooted(mob,world.time);
+        if(!immobilized)MareMonsterBehavior.stepPatrol(mob,navigator(),mob.speed,dt);
         continue;
       }
       if(mob.telegraph){const resolved=MareHunt.stepWarning(mob,dt,enemyTarget,{blocked:mob.empRemaining>0||mob.talentControl?.remaining>0||MareRyu.stunned(mob,world.time)||MareRankB.stunned(mob,world.time)||MareRankA.stunned(mob,world.time)||MareRankA.dragged(mob,world.time)||(enemyTarget===world.hero&&session.talents.ultimate.hidden),clear:combatLine(mob,enemyTarget)});if(resolved){if(resolved.hit&&!(resolved.warning?.groundTrap&&game.zoanTransformed&&equippedZoan()?.id==='akuma_tori_albatroz'&&Date.now()<(game.zoanAltitudeUntil||0)))receiveEnemyAttack(enemyTarget,mob.attack*resolved.multiplier,mob,mob.type!=='spirit',false,false,resolved.warning?.damageType);else spawnVisual(enemyTarget.x,enemyTarget.y-55,'FORA DE ALCANCE','#b8e1ca',10);mob.attackClock=mob.attackSec||monsterTypes[mob.type].attackSec;}continue;}
@@ -2860,11 +2862,10 @@
   function visualInventoryModel(){
     const state=MareCosmetics.normalize(game.cosmetics);
     const appearance=MareCharacterAppearance.read(game);
-    const demoSupported=MareCosmetics.supportsDemo(appearance);
     const cosmetics=state.owned.map(id=>MareCosmetics.get(id)).filter(def=>MareCosmetics.available(def,appearance));
     const equipped=Object.fromEntries(cosmetics.filter(def=>state.equipped[def.slot]===def.id).map(def=>[def.slot,def]));
     const complete=game.inventory.filter(item=>MareVisualCompleto.isVisual(item,itemDefs));
-    return {state,appearance,demoSupported,cosmetics,equipped,complete,full:game.equipment.visual_completo,
+    return {appearance,cosmetics,equipped,complete,full:game.equipment.visual_completo,
       available:!ONLINE_GAME||!!ONLINE_GAME.data?.online.cosmetics};
   }
 
@@ -2923,7 +2924,6 @@
         ${full?itemIcon(item.def,def.name):cosmeticIcon(def)}<span><strong>${escapeHTML(def.name)}</strong><small>${label}${equipped?(model.full?' · Encoberto':' · Em uso'):''}</small></span></button>`;
     }).join('');
     const equipped=Object.keys(model.equipped).length;
-    const claim=model.available&&model.demoSupported&&!model.state.demoClaimed?`<button type="button" class="op-action primary" data-inv-cosmetic-action="claim-demo" ${cosmeticActionAvailable(model)?'':'disabled'}>Resgatar visuais iniciais</button>`:'';
     const count=visibleStock.length+(model.full?1:0);
     body.innerHTML=`<div class="op-inventory-shell ui-hd" data-inv-view="visual">
       ${inventoryTopbar(true)}
@@ -2940,8 +2940,6 @@
         <section id="inventory-bag" tabindex="-1" class="hd-frame op-panel op-bag-panel">
           <div class="op-panel-head"><div class="op-head-left">${inventoryIcon('shirt')}<h3>COLEÇÃO VISUAL</h3></div>
             <span class="op-cosmetic-count" role="status">${count} ${count===1?'visual':'visuais'}</span></div>
-          ${claim}
-          ${model.available&&!model.demoSupported?'<p class="op-cosmetic-scope">Kit de teste disponível apenas no corpo masculino.</p>':''}
           <div class="op-cosmetic-grid">${buttons||'<p>Nenhum visual disponível na coleção.</p>'}</div>
         </section>
         <section id="inventory-detail" tabindex="-1" class="hd-frame op-panel op-detail-panel">
@@ -2969,7 +2967,6 @@
   async function changeCosmetic(action,payload){
     const model=visualInventoryModel();
     if(!cosmeticActionAvailable(model))return;
-    if(action==='claim-demo'&&!model.demoSupported)return;
     if(action==='equip'&&!model.cosmetics.some(def=>def.id===payload.cosmeticId))return;
     if(action==='unequip'&&!model.equipped[payload.slot])return;
     if(ONLINE_GAME)return onlineItemCommand('cosmetics.'+action,payload);
@@ -3548,7 +3545,7 @@
     for(const r of [100,150,200]){for(let a=0;a<Math.PI*2;a+=Math.PI/8){const p={x:world.hero.x+Math.cos(a)*r,y:world.hero.y+Math.sin(a)*r};if(nav.walkable(p.x,p.y)&&nav.clear(world.hero,p)&&!livingMobs().some(m=>distance(m,p)<55)){point=p;break;}}if(point)break;}
     if(!point){toast('Não há espaço livre próximo. Mova o personagem.');return;}
     const sector=MareHunt.sectorAt(game.area,point,huntAnchors()),profile=MareHunt.profile(game.area,sector.id,type,Math.random()),skin=activeMap().id==='dawn'?MareEmber.skins.cesar:activeMap().id==='embers'?MareEmber.skins[type]:null;
-    world.mobs.push({id:world.nextID++,level:profile.level,area:game.area,source:'world',type,name:type==='boss'?MareHunt.get(game.area).boss:skin?.name,skin:skin?.id,district:sector.id,...point,anchorX:point.x,anchorY:point.y,...profile,hp:profile.maxHP,attackClock:2,attackCount:2,bob:0,alive:true,hit:0,slow:0,telegraph:null,emberFacing:'south',emberElapsed:0,attackAnim:0,moving:0,patrolClock:0});
+    world.mobs.push({id:world.nextID++,level:profile.level,area:game.area,source:'world',type,name:type==='boss'?MareHunt.get(game.area).boss:skin?.name,skin:skin?.id,district:sector.id,...point,anchorX:point.x,anchorY:point.y,...profile,hp:profile.maxHP,attackClock:2,attackCount:2,bob:0,alive:true,hit:0,slow:0,telegraph:null,emberFacing:'south',emberElapsed:0,attackAnim:0,moving:0});
     toast('Inimigo de teste criado. Feche o laboratório para combater.');
   }
   document.addEventListener('click',e=>{
@@ -4769,7 +4766,6 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-inv-cosmetic-action]');if(b&&currentPanel==='inventory'&&inventoryUI.tab==='visual'){
       const action=b.dataset.invCosmeticAction;
       if(!b.disabled){
-        if(action==='claim-demo')void changeCosmetic(action,{});
         if(action==='equip')void changeCosmetic(action,{cosmeticId:b.dataset.cosmeticId});
         if(action==='unequip')void changeCosmetic(action,{slot:b.dataset.cosmeticSlot});
       }
