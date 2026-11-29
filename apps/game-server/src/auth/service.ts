@@ -2,6 +2,7 @@ import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
 import {readWeeklyBoss} from '../characters/weekly-boss.js';
 import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocialContactBadge,readSocialProfile} from '../characters/social-contacts.js';
 import {readSocialMail,readSocialMailCount} from '../characters/mail.js';
+import {readJournalUpdates} from '../characters/journal.js';
 import {marketAvailable,readMarket,readMarketBadge,sweepMarket,type MarketRead} from '../characters/market.js';
 import {reapExpiredTrades,readTrade,readSocialTradeCount} from '../characters/trade.js';
 
@@ -50,7 +51,7 @@ import { readCombat } from "../characters/combat.js";
 async function hasSocial(client:PoolClient){
   return (await client.query(`SELECT to_regclass('mare_game.social_friend_requests') IS NOT NULL AND to_regclass('mare_game.social_mail') IS NOT NULL AND to_regclass('mare_game.social_trades') IS NOT NULL AS enabled`)).rows[0]?.enabled===true;
 }
-type SocialRead={view:'badge'|'contacts'|'messages'|'mail'|'trade'|'profile';search?:string|undefined;targetId?:string|undefined;before?:string|undefined;after?:string|undefined;tab?:'pending'|'claimed'|undefined;history?:{at:string;id:string}|undefined};
+type SocialRead={view:'badge'|'contacts'|'messages'|'mail'|'trade'|'profile'|'journal';search?:string|undefined;targetId?:string|undefined;before?:string|undefined;after?:string|undefined;tab?:'pending'|'claimed'|undefined;history?:{at:string;id:string}|undefined};
 
 type SessionRow = {
   id: string;
@@ -328,6 +329,7 @@ export class AuthService {
   async socialState(token:string,id:string,query:SocialRead){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
+      if(query.view==='journal')return readJournalUpdates(client,id,query.before);
       if(!await hasSocial(client))throw new AuthFault(503,'social_unavailable');
       if(query.view==='badge'){
         await heartbeatSocialPresence(client,id,row.id);

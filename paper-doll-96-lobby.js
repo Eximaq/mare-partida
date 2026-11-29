@@ -405,6 +405,8 @@
     // The current request and the pose that was actually painted may differ
     // while its replacement is prepared.
     const worldPoses=new Map();
+    const peerPoses=new Map(),peerStates=new Map(),peerQueue=new Map();
+    let peerLoading=null,peerDraws=0;
     let worldRequest=null,worldDrawn=null,worldWarm=null,worldPrime=null,waitingPrime=null;
     const worldDirections=['north','east','south','west'];
     const locomotion=action=>action==='idle'||action==='walk';
@@ -482,10 +484,11 @@
       entry.controller.abort();
       entry.settle?.();
       entry.settle=null;
-      worldPrime?.queue.delete(entry.key);
+      if(entry.peer)peerQueue.delete(entry.key);
+      else worldPrime?.queue.delete(entry.key);
       entry.bundle?.release();
       entry.bundle=null;
-      worldPoses.delete(entry.key);
+      (entry.peer?peerPoses:worldPoses).delete(entry.key);
       if(worldWarm===entry)worldWarm=null;
     }
     function clearWorldVisual(){
@@ -499,8 +502,7 @@
       displayed:compatibleWorldPose(worldDrawn?.entry,worldRequest)?{key:worldDrawn.entry.key,action:worldDrawn.entry.options.action,direction:worldDrawn.entry.options.direction,
         weaponless:worldDrawn.entry.options.weaponless,source:worldDrawn.entry.bundle?.coverage?.[0]?.source,exact:worldDrawn.entry===worldRequest}:null}:null;
     const worldReady=player=>!!player&&worldRequest?.state==='ready'&&
-      sameWorldIdentity(worldRequest,{identity:visualIdentity(player),revision:positionRevision(approved)})&&
-      firstWorldPresentationReady(worldRequest);
+      sameWorldIdentity(worldRequest,{identity:visualIdentity(player),revision:positionRevision(approved)});
     async function prepareWorldPose(entry){
       const {player,options,positions,controller:{signal}}=entry;
       if(!entry.bundle)entry.state='loading';
@@ -512,7 +514,7 @@
           const pose={player,options};
           const source=selectWorldHDOnly(nativeHD,weaponCatalog,player,options);
           if(!source)throw Object.assign(Error('Sem fonte HD: '+options.action+' / '+options.direction),{code:'no-hd-pose'});
-          const plan=sameWorldIdentity(entry,worldPrime)?worldPrime:null;
+          const plan=!entry.peer&&sameWorldIdentity(entry,worldPrime)?worldPrime:null;
           const physical=plan&&nativeHD.sourceKeyFor&&JSON.stringify([
             nativeHD.sourceKeyFor(source,player),source.resolvedAction??source.action,options.direction,!!options.weaponless
           ]);
@@ -520,7 +522,7 @@
           if(cached)bundle=retainWorldBundle(cached,options);
           else{
             bundle=await nativeHD.prepareConfiguration([pose],{signal,positions,bakePositions:true,
-              ...(plan?{compactFrames:true}:{}),resolve:()=>({...pose,source})});
+              compactFrames:!!(plan||entry.peer),resolve:()=>({...pose,source})});
             signal.throwIfAborted();
             if(physical&&!hasFailedSlot(bundle)&&!bundle.coverage?.some(row=>row.omitted?.length||row.unsupported?.length)){
               const shared={bundle,options,users:0,drop:()=>plan.physical.delete(physical)};
@@ -551,11 +553,12 @@
           diagnose(error,{consumer:'world',asset:options.action+'/'+options.direction});
         }finally{bundle?.release();}
     }
-    function requestWorldVisual(player,options,{publish=true}={}){
+    function requestWorldVisual(player,options,{publish=true,peer=false}={}){
       player=nativeFallbackPlayer(player);
       const identity=visualIdentity(player),positions=approved,revision=positionRevision(positions);
       const key=worldPoseKey(player,options,identity,revision),scope={identity,revision};
-      let entry=worldPoses.get(key);
+      const cache=peer?peerPoses:worldPoses;
+      let entry=cache.get(key);
       if(publish&&worldRequest?.key!==key){
         if(!sameWorldIdentity(worldRequest,scope)){
           if(!sameWorldIdentity(worldPrime,scope)||worldPrime.handoff!==worldDrawn?.entry)worldDrawn=null;
@@ -566,20 +569,25 @@
         if(worldWarm?.promise&&worldWarm.key!==key&&!entry?.bundle)releaseWorldPose(worldWarm,'foreground-pose');
       }
       if(entry){
-        worldPoses.delete(key);worldPoses.set(key,entry);
+        cache.delete(key);cache.set(key,entry);
         if(publish)worldRequest=entry;
         if(entry.retryAt!==null&&!entry.promise&&performance.now()>=entry.retryAt){
           entry.retries++;
-          enqueueWorldPose(entry);
+          (peer?enqueuePeerPose:enqueueWorldPose)(entry);
         }
         return entry;
       }
       const controller=new AbortController();
       const snapshot={...player,appearance96:player.appearance96&&{...player.appearance96},preferences:{...player.preferences},
         equipment:Object.fromEntries(Object.entries(player.equipment||{}).map(([slot,item])=>[slot,item&&typeof item==='object'?{...item}:item]))};
-      entry={key,...scope,positions,player:snapshot,options:{...options},hidesWeapon:hidesWeapon(player,options),
+      entry={key,...scope,peer,positions,player:snapshot,options:{...options},hidesWeapon:hidesWeapon(player,options),
         state:'loading',controller,retries:0,retryAt:null};
-      worldPoses.set(key,entry);if(publish)worldRequest=entry;
+      cache.set(key,entry);
+      if(peer){
+        enqueuePeerPose(entry);
+        return entry;
+      }
+      if(publish)worldRequest=entry;
       const limit=worldPrime?Math.max(12,worldPrime.planned.size+4):12;
       while(worldPoses.size>limit){
         const oldest=[...worldPoses.values()].find(pose=>pose!==worldRequest&&pose!==worldDrawn?.entry&&!worldPrime?.planned.has(pose.key));
@@ -620,7 +628,8 @@
     }
     function drainWorldPrime(plan){
       if(plan!==worldPrime||plan.running||!plan.queue.size)return;
-      const next=plan.queue.get(worldRequest?.key)||plan.queue.values().next().value;
+      const next=plan.queue.get(worldRequest?.key)||
+        [...plan.queue.values()].find(entry=>entry.options.direction===plan.facing)||plan.queue.values().next().value;
       plan.queue.delete(next.key);
       plan.running=next;
       void prepareWorldPose(next).finally(()=>{
@@ -637,9 +646,6 @@
       }
       return true;
     }
-    function firstWorldPresentationReady(entry){
-      return !sameWorldIdentity(entry,worldPrime)||!!worldPrime.handoff||sameWorldIdentity(worldDrawn?.entry,worldPrime)||essentialPosesSettled(worldPrime);
-    }
     function worldPreparation(){
       const plan=worldPrime;
       if(!plan)return null;
@@ -651,7 +657,7 @@
         if(entry?.bundle){
           prepared++;
           if(pose.action==='walk')readyWalks.push(pose.direction);
-          if(pose.action==='idle')readyIdles.push(pose.direction);
+          if(pose.action==='idle'&&!pose.weaponless)readyIdles.push(pose.direction);
         }
         const reason=entry?.reason||(hasFailedSlot(entry?.bundle)?'slot-load-failed':null);
         if(reason)failed.push({action:pose.action,direction:pose.direction,reason});
@@ -680,14 +686,17 @@
         previous?.queue.clear();
       }
       const plan=worldPrime;
+      plan.facing=directionOf(direction);
       if(plan.actions!==actions){
         plan.actions=actions;
-        const facing=directionOf(direction),directions=[facing,...worldDirections.filter(value=>value!==facing)].filter(value=>worldDirections.includes(value));
-        const variants=[{action:'idle',required:true},{action:'walk',required:true},...actions.map(spec=>{
+        const directions=[plan.facing,...worldDirections.filter(value=>value!==plan.facing)].filter(value=>worldDirections.includes(value));
+        const needsFreeHands=hidesWeapon(player,{weaponless:true})&&actions.some(spec=>spec?.weaponless);
+        const variants=[{action:'idle',required:true},
+          ...(needsFreeHands?[{action:'idle',weaponless:true}]:[]),{action:'walk',required:true},...actions.map(spec=>{
           const item=typeof spec==='string'?{action:spec}:spec;
           return {action:worldAction(item.action),weaponless:!!item.weaponless,required:!!item.essential};
         })];
-        for(const variant of variants)for(const direction of directions){
+        for(const direction of directions)for(const variant of variants){
           const options={action:variant.action,direction,weaponless:!!variant.weaponless,consumer:'world'};
           const key=worldPoseKey(player,options,identity,revision);
           plan.planned.set(key,{...options,key,required:variant.required||!!plan.planned.get(key)?.required});
@@ -726,9 +735,9 @@
       return !!candidate?.bundle&&sameWorldIdentity(candidate,requested)&&candidate.hidesWeapon===requested.hidesWeapon;
     }
     function continuityPose(requested){
-      const previous=worldDrawn?.entry,strictDirection=sameWorldIdentity(requested,worldPrime);
-      const keepPrevious=compatibleWorldPose(previous,requested)&&(!strictDirection||previous.options.direction===requested.options.direction);
-      if(keepPrevious&&locomotion(previous.options.action))return previous;
+      const previous=worldDrawn?.entry;
+      const keepPrevious=compatibleWorldPose(previous,requested);
+      if(keepPrevious&&locomotion(previous.options.action)&&previous.options.direction===requested.options.direction)return previous;
       // A finished attack may have a ready idle or walk to return to even
       // while its exact next direction is pending.
       let otherDirection=null;
@@ -737,7 +746,7 @@
         if(candidate.options.direction===requested.options.direction)return candidate;
         otherDirection=candidate;
       }
-      return (!strictDirection&&otherDirection)||(keepPrevious?previous:null);
+      return keepPrevious?previous:otherDirection;
     }
     function drawWorldVisual(ctx,options,player=worldRequest?.player,{publish=true}={}){
       if(!player)return false;
@@ -754,12 +763,11 @@
       if(waitingPrime&&!approvedLoaded)return false;
       const action=worldAction(options.action),weaponless=action!=='idle'&&!!options.weaponless;
       const requested=requestWorldVisual(player,{action,direction:drawOptions.direction,weaponless,consumer:'world'},{publish});
-      if(publish&&!firstWorldPresentationReady(requested))return false;
       const exact={...drawOptions,action,weaponless};
       const now=publish?performance.now():null;
       let painted=requested,paintOptions=exact;
       if(!requested.bundle?.draw(ctx,player,exact)){
-        if(!publish||!worldDrawn&&!luffyFallback)return false;
+        if(!publish)return false;
         const held=sameWorldIdentity(worldPrime,requested)?worldPrime.handoff:null;
         if(held?.bundle&&held.hidesWeapon===requested.hidesWeapon&&
             held.options.action===action&&held.options.direction===exact.direction&&
@@ -819,7 +827,88 @@
       }
       return nativeHD?.height(player)||96;
     }
-    return {ready,snapshot,draw,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
+    function enqueuePeerPose(entry){
+      entry.promise=new Promise(resolve=>{entry.settle=resolve;});
+      peerQueue.set(entry.key,entry);
+      drainPeerPoses();
+    }
+    function drainPeerPoses(){
+      if(peerLoading||!peerQueue.size)return;
+      const entry=[...peerQueue.values()].find(pose=>[...peerStates.values()].some(peer=>peer.requested===pose))||peerQueue.values().next().value;
+      peerQueue.delete(entry.key);
+      peerLoading=entry;
+      void prepareWorldPose(entry).finally(()=>{
+        entry.settle?.();entry.settle=null;entry.promise=null;peerLoading=null;
+        drainPeerPoses();
+      });
+    }
+    function trimPeerPoses(){
+      const live=[...peerStates.values()];
+      for(const entry of peerPoses.values()){
+        if(!live.some(peer=>sameWorldIdentity(peer.requested,entry)||peer.displayed?.entry===entry))releaseWorldPose(entry,'peer-appearance-changed');
+      }
+      while(peerPoses.size>48){
+        const oldest=[...peerPoses.values()].find(entry=>!live.some(peer=>peer.requested===entry||peer.displayed?.entry===entry));
+        if(!oldest)break;
+        releaseWorldPose(oldest,'peer-pose-evicted');
+      }
+    }
+    function retainPeers(ids){
+      let removed=false;
+      for(const id of peerStates.keys())if(!ids.has(id)){peerStates.delete(id);removed=true;}
+      if(removed)trimPeerPoses();
+    }
+    function drawPeer(ctx,player,options){
+      if(!player?.id)return false;
+      const direction=directionOf(options.direction),appearance={...options,direction,consumer:'world',auxiliary:true};
+      if(root.MareVisualCompletoRenderer?.equipped(player)){
+        // The full-skin class plan belongs to the local player. A peer may
+        // reuse its loaded sources without switching the plan's owner.
+        const drawn=root.MareVisualCompletoRenderer.draw(ctx,player,{...appearance,consumer:'shared-lobby'});
+        if(drawn||!isLuffyVisual(player)||player.zoanTransformed){
+          if(peerStates.delete(player.id))trimPeerPoses();
+          if(drawn)peerDraws++;
+          return drawn;
+        }
+        player=nativeFallbackPlayer(player);
+      }
+      if(!approvedLoaded)return false;
+      let peer=peerStates.get(player.id);
+      if(!peer){peer={requested:null,displayed:null};peerStates.set(player.id,peer);}
+      const action=worldAction(options.action),weaponless=action!=='idle'&&!!options.weaponless;
+      const exact={...appearance,action,weaponless};
+      const requested=requestWorldVisual(player,{action,direction,weaponless,consumer:'world'},{publish:false,peer:true});
+      if(peer.requested!==requested){
+        if(!sameWorldIdentity(peer.requested,requested))peer.warmed=new Set();
+        peer.requested=requested;trimPeerPoses();
+      }
+      let entry=requested,drawOptions=exact;
+      if(!entry.bundle){
+        const ready=[...peerPoses.values()].find(pose=>compatibleWorldPose(pose,requested)&&pose.options.direction===direction&&locomotion(pose.options.action));
+        const shown=peer.displayed;
+        const holding=shown?.entry?.bundle&&shown.entry.revision===requested.revision&&shown.entry.hidesWeapon===requested.hidesWeapon&&
+          Headgear.hidden(shown.entry.player)===Headgear.hidden(player);
+        entry=ready||(holding?shown.entry:null);
+        if(!entry&&action!=='idle'){
+          requestWorldVisual(player,{action:'idle',direction,weaponless,consumer:'world'},{publish:false,peer:true});
+          return false;
+        }
+        if(!entry)return false;
+        drawOptions={...exact,...entry.options,progress:locomotion(entry.options.action)?null:shown.progress};
+      }
+      if(!entry.bundle.draw(ctx,entry.player,drawOptions))return false;
+      peer.displayed={entry,progress:drawOptions.progress};
+      if(entry===requested&&!weaponless&&locomotion(action)&&!peer.warmed.has(requested.key)){
+        peer.warmed.add(requested.key);
+        requestWorldVisual(player,{action:action==='idle'?'walk':'idle',direction,weaponless:false,consumer:'world'},{publish:false,peer:true});
+        if(options.scene==='hunt')requestWorldVisual(player,{action:'attack',direction,weaponless:false,consumer:'world'},{publish:false,peer:true});
+        trimPeerPoses();
+      }
+      peerDraws++;
+      return true;
+    }
+    const peerVisual=()=>({draws:peerDraws,poses:peerPoses.size,displayed:[...peerStates].map(([id,{requested,displayed}])=>({id,requested:requested?.options,state:requested?.state,positionRevision:displayed?.entry.revision,exact:displayed?.entry===requested,coverage:displayed?.entry.bundle?.coverage??[]}))});
+    return {ready,snapshot,draw,drawPeer,retainPeers,peerVisual,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
   }
   root.MarePaperDoll96Lobby={create,enabled,defaults,slots,outfit,appearanceLook,assetReferences,validateRelease,frameAt,directionOf,actions:Object.freeze(actions),restAliases,worldAction,selectWorldHD,selectWorldHDOnly,portraitPlayer};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.MarePaperDoll96Lobby;

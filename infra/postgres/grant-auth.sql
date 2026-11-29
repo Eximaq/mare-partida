@@ -139,6 +139,11 @@ GRANT INSERT (character_id,week_start,objective,amount) ON mare_game.profession_
 -- Official letters retain immutable reward identity and attachment contents.
 GRANT SELECT ON mare_game.social_mail TO mare_runtime;
 GRANT INSERT (character_id,source,source_id,reward_id,title,message,attachments), UPDATE (read_at,claimed_at,claimed_request_id,archived_at) ON mare_game.social_mail TO mare_runtime;
+DO $$ BEGIN
+ IF to_regclass('mare_game.journal_updates') IS NOT NULL THEN
+  GRANT SELECT ON mare_game.journal_updates TO mare_runtime;
+ END IF;
+END $$;
 
 -- Social projections read public character data and persist actions through the authenticated server.
 GRANT SELECT ON mare_game.social_friend_requests,mare_game.social_contact_blocks,mare_game.social_presence,

@@ -1,3 +1,9 @@
+## 29/11/2026 — Combate HD, jogadores remotos e Jornal do Morgan
+
+Base `60115c2f`, branch `fix/combate-visual-e-jornal`. As adagas #12 e #13 no Sul agora montam roupas e estilos de cabelo e olhos para pele Clara. O mapa usa o mesmo compositor e o manifesto aprovado da bancada para o personagem local e para os demais jogadores. A preparação exibe a primeira pose HD pronta e mantém uma pose compatível durante as transições. Os pacotes HD já verificados são compartilhados com descarte limitado por memória.
+
+O Jornal do Morgan passa a receber publicações gerais do servidor. Lotes antigos podem ser importados pela identificação de origem e recompensa, preservando anexos e recibos no Correio. [Carregamento e medidas](CARREGAMENTO-E-RENDERIZACAO-HD.md) · [Publicações e migração do Correio](CENTRAL-NAVEGANTE-HD.md).
+
 ## 28/11/2026 — Compêndio de Espadas
 
 Base `36185051`, branch `feature/mapa-conchas-previa` (PR #402). A galeria usa a referência de vidro preto do proprietário, com ranks selecionáveis, progresso de fragmentos por espada e botões para cada estado. As chances de drop saíram da HUD. As 40 imagens existentes continuam na galeria.

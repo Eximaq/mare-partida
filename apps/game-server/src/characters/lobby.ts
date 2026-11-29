@@ -1,11 +1,11 @@
 import type {PoolClient} from 'pg';
 import type {WorldSnapshot} from '@mare/shared';
 import {readWorld} from './world.js';
-import {equippedCosmetics,type CosmeticEquipment} from './cosmetics.js';
+import {publicOutfit} from './peer-appearance.js';
 const limit=16;
 /** Public visual projection only. No client position, private inventory or account/session identifier. */
 export async function readLobby(client:PoolClient,id:string,world:WorldSnapshot|null){
- const players:Array<{id:string;name:string;classId:string;factionId:string;hierarchyTier:number|null;appearance96:unknown;hideHeadgear:boolean;crew?:{tag:string;flag:string};equipment:Record<string,{def:number}>;cosmetics?:CosmeticEquipment;world:WorldSnapshot}>=[];
+ const players:Array<{id:string;name:string;classId:string;factionId:string;hierarchyTier:number|null;crew?:{tag:string;flag:string};world:WorldSnapshot}&ReturnType<typeof publicOutfit>>=[];
  if(world?.mapId!=='lobby')return {players,limit,truncated:false};
  const capabilities=(await client.query("SELECT to_regclass('mare_game.character_profile') present,to_regclass('mare_game.crews') IS NOT NULL crews,to_regclass('mare_game.character_hierarchy') IS NOT NULL hierarchy")).rows[0];
  if(!capabilities.present)return {players,limit,truncated:false};
@@ -27,11 +27,7 @@ export async function readLobby(client:PoolClient,id:string,world:WorldSnapshot|
   const motion=await readWorld(client,row.id);
   // A travel committed between the roster query and the position query must not leak a hunt.
   if(motion?.mapId!=='lobby')continue;
-  const equipment:Record<string,{def:number}>={};
-  if(!row.preferences.hideItems)for(const slot of ['weapon','head','coat','cloak','gloves','legs','boots','visual_completo']){
-   const item=row.equipment[slot];if(item&&Number.isInteger(item.def))equipment[slot]={def:item.def};
-  }
-  players.push({id:row.id,name:row.name,classId:row.class_id,factionId:row.faction_id,hierarchyTier:row.hierarchy_tier,appearance96:row.appearance,hideHeadgear:!!row.preferences.hideHeadgear,equipment,...(row.cosmetics!=null?{cosmetics:equippedCosmetics(row.cosmetics,!!row.preferences.hideItems)}:{}),...(row.crew_tag?{crew:{tag:row.crew_tag,flag:row.crew_flag}}:{}),world:motion});
+  players.push({id:row.id,name:row.name,classId:row.class_id,factionId:row.faction_id,hierarchyTier:row.hierarchy_tier,...publicOutfit(row.appearance,row.preferences,row.equipment,row.cosmetics),...(row.crew_tag?{crew:{tag:row.crew_tag,flag:row.crew_flag}}:{}),world:motion});
  }
  return {players,limit,truncated:rows.length>limit};
 }

@@ -14,7 +14,9 @@ O cliente acompanha o caminho aprovado, sem devolver coordenadas calculadas ao s
 
 Retomar uma aba suspensa renova a presença imediatamente. Se sua concessão venceu, o cliente solicita uma concessão livre, sem `expectedEpoch`: não assume um controlador ativo de outra aba/dispositivo. Renovação concorrente é agrupada numa única tentativa; falha transitória preserva o identificador local para tentar renovar depois. Esse caminho corrige a visibilidade unilateral observada no teste remoto: a conta continuava autenticada, mas seu controle havia expirado e ela deixava de aparecer para o colega. O prazo do servidor e a exclusividade permanecem intactos.
 
-A ordenação por profundidade e a oclusão usam o mapa original. O cache público é separado do personagem local, limitado a 16 aparências e compõe somente repouso/caminhada. Jogadores remotos não alteram colisões, NPCs, combate ou recompensas. Acima do limite, a lista é truncada; este incremento não representa um teste de capacidade de MMO.
+A ordenação por profundidade continua usando o mapa original. O personagem local e os demais personagens usam o mesmo seletor HD, o mesmo compositor e o arquivo `hd-position-approved.json`. Os pacotes de arte verificados ficam no cache compartilhado do cliente. As poses compiladas de outros jogadores têm limite próprio e a última pose exibida fica associada ao ID de seu dono durante a preparação de outra.
+
+As projeções públicas do Porto, da Party e dos chefes semanais compartilham os slots visíveis, a aparência salva e a preferência de cabeça de cada personagem. Party e chefe semanal também projetam o relógio da ação atual quando disponível, inclusive o período de uso das mãos livres. O jogador remoto é uma apresentação dos dados autorizados de seu personagem. Acima de 16 jogadores, a lista é truncada.
 
 Não há migração nova nem alteração das migrações aplicadas. Bancos anteriores à migração de perfil retornam lista vazia durante os testes de atualização. Saves, assets PNG e dados dos personagens existentes permanecem preservados.
 
@@ -53,3 +55,9 @@ Referências: [Serve privado](https://tailscale.com/docs/features/tailscale-serv
 Validação concluída localmente: 182/182 testes de fundação, 213/213 PostgreSQL, 147 arquivos Node cobertos (o teste de cache foi atualizado para o limite separado e reexecutado), três testes Python do build e o cenário HTTPS de dois perfis. A comparação visual cobre 82 estados e 14 superfícies em nove resoluções; sua fixture agora espera os recursos e congela apenas a simulação de teste para comparar conteúdo idêntico. Não há congelamento no jogo publicado. O executor Linux do navegador fica fixado em Ubuntu 24.04, compatível com a versão de Playwright usada.
 
 O ensaio prolongado de dois jogadores caminhando pelo mesmo gateway identificou 21 respostas 429 com o limite único anterior. Autenticação mantém 300 requisições/IP/minuto e os limites mais estritos de login/e-mail existentes. As rotas de jogo passam a usar um orçamento separado e limitado de 600/IP/minuto, para que polling e movimento não esgotem o orçamento de autenticação. O teste HTTPS inclui 66 segundos de caminhada simultânea e exige zero respostas 429 nesse cenário. Não é uma autorização de capacidade para 16 jogadores simultâneos por endereço IP.
+
+## Verificação visual de 29/11/2026
+
+Duas contas isoladas no Chromium, com o gateway e PostgreSQL locais, usaram o mesmo manifesto aprovado (revisão 30889). As poses equivalentes de A e B com a Espada de Ferro Salgado (#0) e o Casaco de Marinheiro (#6) foram comparadas por pixels entre dono e observador. A remoção e a reposição do casaco foram refletidas para o observador. A caminhada Leste também teve o desenho correspondente comparado.
+
+A espada segue os passes de arte da própria pose. O renderizador aplica a oclusão e os ajustes publicados no mesmo ciclo em cada cliente. A comparação de ordem entre arma, mão e roupa usa a Espada #0 como caso reproduzível do catálogo. As capturas citadas no pedido de paridade não vieram no anexo de texto, portanto a variante específica dessas capturas ficou sem identificação.

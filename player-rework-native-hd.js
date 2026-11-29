@@ -1304,7 +1304,11 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    const firearm=selectBase(player,o,true,true);
    if(firearm?.pistolColors?.eyes===color&&firearm.pistolColors.hair===raw.hairColor)return firearm;
   }
-  if(!player.__reworkSubset&&['attack-daggers','attack-sword'].includes(o.action)){const ordered=selectBase(player,o,true,true);if(ordered?.approvedDagger13South||ordered?.orderedAttack&&ordered.strictSourceIdentity)return ordered;}
+  if(!player.__reworkSubset&&['attack-daggers','attack-sword'].includes(o.action)){
+   const ordered=selectBase(player,o,true,true);
+   if(ordered?.approvedDagger13South||(o.southDaggerAttachments&&ordered?.ownedDaggersSouth)||
+      (ordered?.orderedAttack&&ordered.strictSourceIdentity))return ordered;
+  }
   if(!player.__reworkSubset&&['idle','attack','attack-unarmed','attack-focus'].includes(o.action)){const exact=selectBase(player,o,true,true);if(exact)return exact;}
   if(style==='original'&&customColor&&['idle','walk'].includes(o.action)){
    const carry=selectBase(player,o,true,false,true);
@@ -1409,6 +1413,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const allowReviewedBareOrb=o.consumer==='world'&&!o.weaponless&&['variant','variantId','appearanceVariant'].every(k=>
    player.equipment?.weapon?.[k]==null||player.equipment.weapon[k]==='original');
   const independent=!player.__reworkSubset&&weaponRegistry?.resolveSeparable?.({item:o.weaponless?undefined:(player.equipment?.weapon?.def??player.equipment?.weapon),body:canonical(a.body),sourceBody:a.body,classId:player.classId,weaponVariant:player.equipment?.weapon?.variant??player.equipment?.weapon?.variantId??player.equipment?.weapon?.appearanceVariant,action:o.action,direction:o.direction,appearance:a,equipment:independentEquipment,
+   southDaggerAttachments:o.southDaggerAttachments,
    allowOwnCyborgTechSides:allowReviewedBareOrb&&occupiedEquipmentKeys.length===1&&['variant','variantId','appearanceVariant'].every(k=>o[k]==null||o[k]==='original'),
    allowOwnW114Sides:allowReviewedBareOrb&&occupiedEquipmentKeys.length===1&&['variant','variantId','appearanceVariant'].every(k=>o[k]==null||o[k]==='original'),
    allowOwnStaff124North:allowReviewedBareOrb&&['variant','variantId','appearanceVariant'].every(k=>o[k]==null||o[k]==='original')&&occupiedEquipmentKeys.length===1,
@@ -8074,7 +8079,10 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const named=namedFirearmWorld(player,o,visible,selectPose)||namedPunchWorld(player,o,visible,selectPose);if(named)return named;
   const {weapon,...request}=visible;
   if(!Object.keys(request).length)return null;
-  const selected=selectPose({...player,equipment:weapon?{[weapon.key]:weapon.value}:{}},o);
+  // The original light-skin clip is preserved when nothing needs an attachment.
+  // Clothes in the South dagger pose must use its signed, separate body layers.
+  const bodyOptions=o.action==='attack-daggers'&&o.direction==='south'?{...o,southDaggerAttachments:true}:o;
+  const selected=selectPose({...player,equipment:weapon?{[weapon.key]:weapon.value}:{}},bodyOptions);
   const body=selected?.savedFocusBody||selected;
   const grip=weapon&&punchGripReceiver(body,player,o,selectPose);
   const receiver=registeredOriginalSword(grip?.body||wardrobeGaitReceiver(weapon?body:unarmedWardrobeReceiver(body)));
@@ -8453,7 +8461,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   // The original hair/eye SHAPES are the signed neutral receiver. The style
   // pass below must exist before returning it. Keep all three saved palettes.
   const neutral={...a,hairStyle:'original',hair:'original',eyeStyle:'original',face:'original'};
-  const base=selectVisual({...player,appearance96:neutral},o,false);
+  const bodyOptions=o.action==='attack-daggers'?{...o,southDaggerAttachments:true}:o;
+  const base=selectVisual({...player,appearance96:neutral},bodyOptions,false);
   if(!base||(eq.weapon&&base.item!==eq.weapon.item)||base.action!==o.action||base.direction!=='south'||base.omitted?.length||base.visualDegraded||base.appearanceAdapted)return null;
   const styled={...base,southBladeLook:{hair,face,hairColor:a.hairColor,eyeColor:a.eyeColor}};
   const tag=':saved-head:'+JSON.stringify([hair,face,a.hairColor,a.eyeColor]);
