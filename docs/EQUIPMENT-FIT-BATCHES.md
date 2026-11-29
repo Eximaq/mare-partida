@@ -102,6 +102,32 @@ Sintaxe e diff conferidos. As 84 comparações antes/depois de repouso/caminhada
 mantêm todos os pixels em y >= 200; as mudanças ficam na cabeça. Entrega em
 prancha frente/costas dos dois personagens e GIF com 16 quadros.
 
+## Lote 4 — caminhada lateral e auditoria ampliada
+
+### Botas 8/9 concluídas
+
+- EAST/WEST: os dois pés das botas 8 e 9 receberam ajustes por quadro para
+  reduzir o calcanhar e a ponta que escapavam durante a passada. A arte do
+  corpo e dos equipamentos permanece original.
+- `hd-position-approved.json`, revisão 30891: oito registros modificados,
+  mantendo os 1.404 registros, identidades, fontes, testemunhos e receptores.
+  Os demais registros e os ajustes NORTH/SOUTH do lote 1 foram preservados.
+- Conferência dos ciclos completos de 16 quadros, nos dois personagens:
+  128 pares antes/depois, zero erros de posicionamento e paridade exata da
+  região inferior masculino/feminino. A região acima das botas não mudou.
+- O controle adicional de 20 contextos, sem arma e com armas 4/13/17/121,
+  confirmou que os mesmos ajustes chegam às rotas compartilhadas. Foram
+  conferidos os quadros 2/7; não se trata de uma mudança presa à arma que
+  aparece como testemunho no registro.
+- `tests/rework-lateral-boot-fit.test.cjs` falhou na base e passou com os
+  ajustes. Verifica a cobertura do pé e a preservação do corpo acima do cano.
+- As dez botas foram examinadas na caminhada. As demais peças com escapes
+  laterais precisam do seu próprio ajuste; não receberam os números de 8/9
+  por aproximação. Aberturas intencionais não foram fechadas automaticamente.
+
+As frentes de calças e mangas deste lote continuam em implementação. A
+auditoria distingue a seleção correta de uma peça do seu encaixe visual.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -114,8 +140,8 @@ que piorou uma peça de outra direção.
 
 ## Pendências distintas preservadas
 
-- Bota 9 EAST: o pé ainda pode escapar. Neutralizar os ajustes dessa direção
-  piora o encaixe; seus valores foram mantidos. Requer outra correção de vínculo.
+- Botas laterais: o lote 4 corrige 8/9 sem neutralizar seus ajustes. Os escapes
+  restantes das outras peças da categoria continuam sob revisão própria.
 - Casaco 158 WEST, quadros 0/15: pele residual após corrigir a ordem da manga;
   exige tratar sua causa própria, sem considerar o encaixe totalmente resolvido.
 - Casaco 172 no soco: experimento de recuperação das camadas foi rejeitado
