@@ -73,7 +73,7 @@ foco não substitui a revisão visual completa dessas famílias.
 | Itens | Diagnóstico |
 | --- | --- |
 | 21, 22 | Seguem melhor a passada lateral atual; não pertencem à correção do doador 133. |
-| 133, 140, 147, 154, 161, 168, 175, 182 | Compartilham o doador lateral `clothed018`/v18. A passada do tecido tem fase e amplitude diferentes da anatomia atual: abre demais no quadro 8 e deixa o joelho/coxa escapar no quadro 12. Registro por perna e por quadro em implementação nesta rodada. |
+| 133, 140, 147, 154, 161, 168, 175, 182 | Compartilham o doador lateral `clothed018`/v18. A passada do tecido tinha fase e amplitude diferentes da anatomia atual: abria demais no quadro 8 e deixava o joelho/coxa escapar no quadro 12. Registro por perna e por quadro aplicado no lote 4, nos dois personagens e laterais, preservando cintura, painéis independentes e as identidades dos ajustes. |
 
 A calça 133 é curta e dobrada. A parte de canela entre sua barra e a bota 134
 é intencional; o problema confirmado é o desencontro do tecido com a perna.
@@ -132,13 +132,12 @@ foi aplicada para esconder o defeito.
 
 ## Próximas prioridades após as entregas desta rodada
 
-1. Concluir o registro lateral das oito calças da família 133.
-2. Fechar os resíduos laterais de 134/148/162/176/183, com ajuste medido para
+1. Fechar os resíduos laterais de 134/148/162/176/183, com ajuste medido para
    cada modelo e conferência da combinação com a calça corrigida.
-3. Registrar mangas e mãos do soco, incluindo NORTH do 172 e a manga 158 WEST.
-4. Corrigir o remapeamento das dez luvas no foco, preservando perspectiva e
+2. Registrar mangas e mãos do soco, incluindo NORTH do 172 e a manga 158 WEST.
+3. Corrigir o remapeamento das dez luvas no foco, preservando perspectiva e
    recortes próprios de cada modelo.
-5. Revisar as demais famílias de ataque em imagem e resolver as questões de
+4. Revisar as demais famílias de ataque em imagem e resolver as questões de
    cabeça separadas da duplicação de cabelo.
 
 Cada entrega deve mostrar o antes/depois real, salvar a alteração e distinguir

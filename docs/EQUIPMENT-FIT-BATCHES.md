@@ -102,7 +102,7 @@ Sintaxe e diff conferidos. As 84 comparações antes/depois de repouso/caminhada
 mantêm todos os pixels em y >= 200; as mudanças ficam na cabeça. Entrega em
 prancha frente/costas dos dois personagens e GIF com 16 quadros.
 
-## Lote 4 — caminhada lateral e auditoria ampliada
+## Lote 4 concluído — caminhada lateral e auditoria ampliada
 
 ### Botas 8/9 concluídas
 
@@ -143,7 +143,38 @@ prancha frente/costas dos dois personagens e GIF com 16 quadros.
 - A pequena fresta no cotovelo do quadro 2 e a montagem NORTH ainda são
   pendências. Os ensaios que pioravam esses pontos ou o casaco 158 não entraram.
 
-A frente de calças deste lote continua em implementação. O inventário,
+### Oito calças na caminhada lateral concluídas
+
+- Itens 133, 140, 147, 154, 161, 168, 175 e 182: o tecido passa a acompanhar
+  cada perna nos 16 quadros EAST/WEST. O doador anterior tinha a mesma duração,
+  mas desenhava outra passada; o joelho/coxa atravessava a roupa no quadro 12.
+- Um registro de coordenadas usa os pixels originais de cada peça, preserva
+  a cintura do quadro corrente e os painéis pendentes independentes. A barra
+  curta permanece curta; não foi alongada para encobrir a canela intencional.
+- O 168 recebe margem própria no tecido da perna distante, com transição
+  abaixo da cintura e antes da barra. Isso retira da coxa os recortes laterais
+  do material original; o painel azul, a perna próxima e as outras sete peças
+  são preservados. A fresta foi localizada por propriedade de camada, sem
+  confundi-la com mão, cor de pele ou abertura intencional.
+- O contrato exige o corpo, fontes, densidade e relógio conhecidos. Mantém as
+  identidades de calibração e o JSON aprovado. As peças 21/22, repouso,
+  NORTH/SOUTH e ataques ficam fora da mudança. O bitmap é calculado uma vez
+  por peça/fase e reutilizado no desenho.
+- 32 configurações finais: as oito calças nos dois lados e personagens,
+  quadros 8/12; ciclos completos adicionais de 133/168. São 176 pares
+  antes/depois, zero erros de posição e paridade inferior nos 88 pares
+  masculino/feminino de cada estado. A região acima da cintura não mudou.
+- Revisão independente dos ciclos 133/168 e das oito peças nos quadros 8/12
+  EAST/WEST: sem regressão visual impeditiva; costuras e painéis preservados.
+- `tests/rework-walk-trousers-registration.test.cjs` verifica a cobertura da
+  coxa levantada, cintura original, canelas intencionais, painel próprio do
+  168 e controles não afetados. Falhou na base, com 458 pixels de coxa expostos
+  na janela observada, e passou no resultado final em 11 configurações.
+  O gerador reproduz o registro com
+  `python tools/register_walk_trousers.py --verify`.
+
+O lote entrega mudanças em 11 itens, distribuídos entre botas, calças e casaco,
+com imagens antes/depois e animações. O inventário,
 critérios, cobertura e pendências por categoria estão em
 [EQUIPMENT-FIT-AUDIT.md](EQUIPMENT-FIT-AUDIT.md).
 
@@ -172,8 +203,9 @@ que piorou uma peça de outra direção.
 - Diadema 157 no feminino NORTH: pequeno contorno da cabeça visível acima
   do penteado branco. A região da cabeça nos quadros 0/8/15 é idêntica à
   proposta aprovada; o lote 3 não altera esse encaixe nem presume sua causa.
-- Chapéus 143/150 e cobertura lateral calça133/bota134: suspeitas documentadas,
-  sem transformar automaticamente abertura intencional em defeito.
+- Chapéus 143/150: suspeitas documentadas. A calça 133 recebeu o registro da
+  caminhada no lote 4; a canela intencional e a boca autoral da bota 134 foram
+  preservadas. Resíduos próprios dessa bota continuam separados.
 
 Este registro descreve o lote aplicado e o trabalho restante; não declara
 todos os equipamentos perfeitos em todas as combinações de animação.
