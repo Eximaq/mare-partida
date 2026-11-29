@@ -1089,6 +1089,10 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
      const tile=makeCanvas(p.frame.width*4,p.frame.height*4),paint=()=>V.render(tile.getContext('2d'),pack,map,settings);
      // The outer canvas reflects this tile after its equipment has been painted.
      if(root.MareHDPosition?.active)root.MareHDPosition.bodyPlane(p,4,0,!!reflectedLayer,paint);else paint();
+     root.MareReworkBaseHD?.trimBootBacking?.({tile,target,record:r,pack:p,layer:original,frame,images:map,makeCanvas,paintShell:(sc,peers)=>{
+      const peerPack={...p,directions:{[r.direction]:{...d,layers:peers}}},paintShell=()=>V.render(sc,peerPack,map,settings);
+      if(root.MareHDPosition?.active)root.MareHDPosition.bodyPlane(p,4,0,!!reflectedLayer,paintShell);else paintShell();
+     }});
      target.drawImage(tile,0,0);
     }else V.render(target,pack,map,settings);
     target.restore();continue;

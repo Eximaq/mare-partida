@@ -61,6 +61,11 @@ canônicos da arma 118 falham: eles usam `attack-unarmed` nos contextos acima.
   seleções. O diadema 157 recebeu a correção de cabelo incorporado à própria arte.
 - Espada/adagas SOUTH no lote 1: dez botas e dez calças tiveram as placas
   revistas para remover a amostragem duplicada da outra perna.
+- Lote 6: 32 imagens antes/depois do soco NORTH do casaco 172 e 28 controles;
+  132 quadros por estado para o preenchimento das botas laterais em 38 contextos;
+  diadema 157 com 128 quadros por estado no plano 512 e 58 no plano 768.
+  Na cabeça, a categoria teve 128 seleções e 32 fontes conferidas; os ciclos
+  completos de todos os itens não foram implicitamente certificados por isso.
 
 Não foi feita uma certificação visual de cada combinação de todos os itens,
 armas e quadros. Em particular, a cobertura estrutural de arma de fogo e de
@@ -91,8 +96,8 @@ Trocar FPS ou deslocar o ciclo inteiro não resolve a diferença de amplitude.
 | 155 | Nenhuma nova falha de bota suficientemente isolada nesta amostra. |
 | 162 | Registro EAST/WEST aplicado no lote 5; WEST F11 conserva o encaixe anterior para não abrir outra fresta na boca da bota. |
 | 169 | Sandália: aberturas e aro pertencem ao desenho. |
-| 176 | Registro EAST/WEST aplicado no lote 5; WEST F2/F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Resíduos externos do preenchimento da sola continuam pendentes. |
-| 183 | Registro EAST/WEST aplicado no lote 5; WEST F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Resíduos externos do preenchimento da sola continuam pendentes. |
+| 176 | Registro EAST/WEST aplicado no lote 5; WEST F2/F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Excesso externo do preenchimento da sola corrigido no lote 6, preservando a calibração anterior. |
+| 183 | Registro EAST/WEST aplicado no lote 5; WEST F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Excesso externo do preenchimento da sola corrigido no lote 6, preservando a calibração anterior. |
 
 As juntas laterais de joelho/tornozelo ficam constantes nos 16 quadros, embora
 o raster anatômico se mova. Igualdade de juntas e FPS, portanto, não comprova
@@ -103,9 +108,19 @@ No lote 5, foram isolados fragmentos da camada `local-backing` que ficam fora
 do contorno da bota, especialmente em 176/183 WEST F11/F13. Essa camada existe
 em 8/9/134/148/162/176/183 e já recebe o grupo e a transformação do pé. O corte
 simples pelo contorno frontal expõe o tornozelo que o preenchimento também
-cobre; os protótipos foram descartados. Os quatro casos de 176/183 mantêm a
-fase anterior para não destacar os fragmentos. A correção futura precisa
-preservar o apoio sobre a anatomia real e o pivô dos ajustes aprovados.
+cobre; os protótipos foram descartados. No lote 6, o recorte passou a considerar
+também a anatomia já composta, as duas faces autorais, seus vazios internos
+e uma borda de um pixel. O preenchimento útil e os pivôs foram preservados.
+
+O caminho compartilhado cobre as sete botas na caminhada EAST/WEST, com e
+sem arma. Nos checkpoints examinados, 9/148 ficaram idênticos e a limpeza de
+8 foi de apenas 2/3 pixels; 134/162/176/183 tinham resíduos mais visíveis.
+Os 132 quadros por estado não apresentam nova pele exposta, pixels opacos novos,
+alteração superior ou divergência de alvos/relógios; os 60 pares inferiores
+masculino/feminino coincidem. Controles 141/155/169 e ocultação de slots ficam
+idênticos. Os ciclos WEST completos de 176/183 foram revistos visualmente.
+As fases de calibração conservadas no lote 5 continuam conservadas: limpar
+o preenchimento não significa que essas posições receberam novo encaixe.
 
 ### Peitorais e mangas
 
@@ -147,23 +162,23 @@ animado; mudar apenas a ordem de desenho não resolve a ausência do material.
 | Itens | Resultado e pendência |
 | --- | --- |
 | 129, 136, 164, 171, 178 | Sem a causa de cabelo duplicado do 157; políticas de cabelo preservadas. |
-| 143, 150 | Suspeitas de encaixe registradas anteriormente, sem correção geométrica aprovada nesta rodada. |
-| 157 | Cabelo base ocultado sob o penteado incorporado no lote 3. Continuidade de escala idle/walk e pequeno contorno feminino NORTH permanecem como questões distintas. |
+| 143, 150 | Confirmadas pontas do cabelo original atravessando a copa. A rota parcial depende do alpha do chapéu, enquanto penteados nomeados têm máscara de copa. Corrigir essa máscara preservando franja, nuca e rosto; nenhuma ampliação genérica foi aplicada. |
+| 157 | Cabelo base ocultado sob o penteado incorporado no lote 3. No lote 6, continuidade idle/walk e contorno feminino NORTH corrigidos com 12 registros próprios dos planos 512/768, usando a geometria já aprovada. A margem de composição da espada 0 alterava a assinatura e fazia o tamanho perder o ajuste. |
 | 18, 19 | Excluídos por instrução do proprietário; não reativados nem alterados. |
 
 ## Próximas prioridades após as entregas desta rodada
 
-1. Separar o preenchimento útil da sola dos resíduos externos nas sete botas
-   com `local-backing`, preservando a anatomia e os pivôs aprovados; revisar
-   as fases conservadas de 134/162/176/183. Os cinco registros laterais do
-   lote 5 já foram aplicados junto das calças corrigidas.
+1. Revisar as fases conservadas de 134/162/176/183. A limpeza do preenchimento
+   externo das sete botas foi concluída no lote 6; a calibração das fases
+   conservadas permanece anterior, junto das calças registradas no lote 4.
 2. Registrar os percursos restantes das mangas do soco, incluindo 6/7 e a
    pequena fresta lateral F2 do 172. NORTH do 172 foi concluído no lote 6;
    a manga 158 WEST da caminhada sem arma foi concluída no lote 5.
 3. Corrigir o remapeamento das dez luvas no foco SOUTH e restaurar o material
    direito ausente no soco NORTH, preservando a anatomia de cada gesto.
-4. Revisar as demais famílias de ataque em imagem e resolver as questões de
-   cabeça separadas da duplicação de cabelo.
+4. Corrigir a máscara de cabelo sob a copa dos chapéus 143/150 e revisar as
+   demais famílias de ataque em imagem. O diadema 157 está concluído para
+   repouso/caminhada nas duas famílias verificadas; ataques não foram incluídos.
 
 Cada entrega deve mostrar o antes/depois real, salvar a alteração e distinguir
 correção aplicada, defeito confirmado pendente e suspeita ainda não isolada.

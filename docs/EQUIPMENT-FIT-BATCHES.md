@@ -238,7 +238,7 @@ permanece separada, sem agravar as fases identificadas neste lote.
 
 Os seis itens do lote estão acompanhados de pranchas e animações antes/depois.
 
-## Lote 6 — continuidade dos encaixes e ataques
+## Lote 6 concluído — continuidade dos encaixes e ataques
 
 ### Casaco 172 no soco NORTH concluído
 
@@ -260,6 +260,60 @@ Os seis itens do lote estão acompanhados de pranchas e animações antes/depois
 - A arte de luva direita ausente em parte deste ataque é uma causa distinta,
   confirmada nas dez fontes NORTH. Não foi substituída por tecido da manga.
 
+### Preenchimento das botas na caminhada EAST/WEST
+
+- A mesma causa foi examinada nas sete botas com `local-backing`: 8, 9, 134,
+  148, 162, 176 e 183. O excesso da camada de apoio criava resíduos externos
+  à sola, mesmo recebendo corretamente a transformação do pé.
+- O preenchimento agora fica apoiado no contorno frontal/traseiro da própria
+  bota ou na anatomia já desenhada. Preserva o tornozelo, os vazios internos,
+  uma borda de um pixel, a arte frontal/traseira e todos os ajustes aprovados.
+  A rotina é compartilhada pela composição com e sem arma; fora do contrato
+  registrado de caminhada lateral, mantém-se o caminho anterior.
+- Foram comparados 38 contextos, 132 quadros em cada estado: checkpoints
+  11/13 da categoria, ciclos WEST completos de 176/183 nos dois personagens
+  e controles. Não houve nova pele exposta, pixels opacos novos, mudança
+  acima dos pés, alteração de alvos ou de relógios. Os 60 pares inferiores
+  masculino/feminino coincidem. As botas 141/155/169 ficaram idênticas.
+- Em 9/148 não houve mudança nos checkpoints examinados; em 8, a limpeza
+  removeu apenas 2/3 pixels. Os resíduos mais visíveis eram de 134/162/176/183.
+  As pranchas distinguem a categoria conferida das alterações visíveis.
+- Os controles de cabelo 157/143 e de slots de bota ocultos permanecem
+  preservados. `tests/rework-lateral-boot-backing.test.cjs` falhou na base,
+  passou no candidato e passou na integração final em cerca de 13 segundos,
+  protegendo resíduo, tornozelo, sola, identidade e paridade dos corpos.
+- A calibração das botas e as fases conservadas do lote 5 não foram
+  modificadas. A limpeza da sola não certifica um novo encaixe dessas fases.
+
+### Diadema 157 — repouso e caminhada
+
+- O tamanho já aprovado para o repouso não alcançava a caminhada. Com a
+  espada 0, a margem adicional de composição também mudava a assinatura
+  do receptor e deixava o tamanho aprovado fora do ajuste de repouso.
+  A geometria física da cabeça continuava sendo a mesma.
+- Foram adicionados 12 registros do item 157: quatro de caminhada no plano
+  512 e oito de repouso/caminhada no plano 768, nas quatro direções.
+  Aplicam o tamanho e a posição já aprovados: NORTH 120%, demais vistas 110%.
+  O contorno feminino acima do cabelo e a abertura de nuca foram corrigidos.
+- `hd-position-approved.json` passa à revisão 30893, com 1.416 registros.
+  Os 1.404 registros anteriores estão integralmente preservados. A validação
+  do manifesto passou; os registros usam alvos reais e a base compartilhada.
+- Comparação real: 128 quadros antes/depois no plano 512, ciclo completo nas
+  quatro direções e nos dois corpos; 58 em cada estado no plano 768, incluindo
+  repouso, ciclo NORTH completo e checkpoints 0/8/15 nas outras direções.
+  Sem erros de posicionamento ou mudanças abaixo da cabeça. Os 58 resultados
+  de 768 reproduzem exatamente a geometria aprovada de 512 após normalizar
+  a margem. As seleções sem arma e com 0/4/13/17/121 delimitaram as duas famílias;
+  essa conferência não foi extrapolada para ataques ou outros receptores.
+- Um protótipo apenas de deslocamento abria a nuca e foi descartado antes
+  da integração. Os antes/depois entregues usam somente o resultado final.
+- A categoria teve 128 seleções de oito itens e 32 fontes conferidas. Em
+  143/150, confirmou-se cabelo atravessando a copa: é uma pendência de máscara,
+  que deve preservar franja e nuca. Não foi aplicada ampliação genérica do chapéu.
+
+As três frentes do lote têm imagens reais antes/depois e animações das botas,
+do casaco e do diadema. As cabeças 18/19 continuam excluídas.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -272,9 +326,10 @@ que piorou uma peça de outra direção.
 
 ## Pendências distintas preservadas
 
-- Botas laterais: lotes 4/5 ajustaram 8/9/134/148/162/176/183. Permanecem os
-  resíduos da camada de preenchimento e as fases conservadas descritas no
-  lote 5; o encaixe não foi declarado perfeito em todos os quadros.
+- Botas laterais: lotes 4/5 ajustaram 8/9/134/148/162/176/183 e o lote 6
+  corrigiu o excesso de preenchimento externo. As fases conservadas descritas
+  no lote 5 ainda precisam de nova calibração; o encaixe não foi declarado
+  perfeito em todos os quadros.
 - Casaco 172 no soco: a restauração lateral foi integrada no lote 4 com sua
   reflexão própria; NORTH foi concluído no lote 6. A pequena fresta lateral
   do quadro 2 permanece separada.
@@ -283,14 +338,10 @@ que piorou uma peça de outra direção.
 - As dez luvas no soco NORTH: a metade direita das fontes está vazia nos
   quadros 1–6, embora a mão permaneça visível na anatomia. O material existe
   nos quadros 0/7; não se trata de pele desenhada por cima de uma luva montada.
-- Diadema 157: continuidade de escala entre repouso e caminhada, distinta
-  da duplicação de cabelo aprovada.
-- Diadema 157 no feminino NORTH: pequeno contorno da cabeça visível acima
-  do penteado branco. A região da cabeça nos quadros 0/8/15 é idêntica à
-  proposta aprovada; o lote 3 não altera esse encaixe nem presume sua causa.
-- Chapéus 143/150: suspeitas documentadas. A calça 133 recebeu o registro da
-  caminhada no lote 4; a canela intencional e a boca autoral da bota 134 foram
-  preservadas. Resíduos próprios dessa bota continuam separados.
+- Chapéus 143/150: pontas do cabelo atravessam a copa. Corrigir a máscara
+  parcial da rota de cabelo original, preservando franja, nuca e rosto.
+- Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
+  do diadema 157 no lote 6 cobre repouso/caminhada nas famílias verificadas.
 
 Este registro descreve o lote aplicado e o trabalho restante; não declara
 todos os equipamentos perfeitos em todas as combinações de animação.
