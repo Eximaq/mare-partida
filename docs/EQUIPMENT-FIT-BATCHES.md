@@ -178,6 +178,33 @@ com imagens antes/depois e animações. O inventário,
 critérios, cobertura e pendências por categoria estão em
 [EQUIPMENT-FIT-AUDIT.md](EQUIPMENT-FIT-AUDIT.md).
 
+## Lote 5 — encaixes restantes da caminhada
+
+### Casaco 158 WEST concluído
+
+- A manga congelada seguia outra posição do braço e deixava uma faixa de
+  antebraço descoberta. Os painéis originais do quadro 8 agora acompanham
+  as juntas do braço durante os 16 quadros da caminhada sem arma.
+- A fonte da manga também contém parte do cinto/tronco. Esse tecido próprio
+  permanece como apoio, limitado à superfície original do tronco, enquanto
+  a manga acompanha o braço. O núcleo opaco, o cinto, a barra e a capa são
+  preservados; a união superior não fica atrás do antebraço.
+- A correção compartilhada atende masculino e feminino e mantém os IDs e
+  fontes usados pela calibração. O bitmap de cada fase é reutilizado, inclusive
+  quando o registro das calças do lote 4 está ativo na mesma configuração.
+- Foram exportados os 16 quadros antes/depois dos dois personagens: 64 PNGs.
+  As máscaras de alteração são iguais entre os corpos e ficam na manga/tronco.
+  Os 28 controles de outras peças, direções, repouso, armas e soco do 172
+  permanecem idênticos.
+- `tests/rework-walk-coat158-registration.test.cjs` reproduziu 234 pixels
+  expostos dos 326 amostrados no antebraço do quadro 0 anterior e passou
+  após a correção nas 16 fases dos dois corpos. Conferiu também a preservação
+  dos painéis e a combinação com a calça 133. A regressão das sete mangas
+  longas continuou verde; não houve suíte geral ou build.
+
+As botas 134/148/162/176/183 continuam na conferência final deste lote,
+incluindo os resíduos de sola que ficam separados dos pés.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -192,8 +219,8 @@ que piorou uma peça de outra direção.
 
 - Botas laterais: o lote 4 corrige 8/9 sem neutralizar seus ajustes. Os escapes
   restantes das outras peças da categoria continuam sob revisão própria.
-- Casaco 158 WEST, quadros 0/15: pele residual após corrigir a ordem da manga;
-  exige tratar sua causa própria, sem considerar o encaixe totalmente resolvido.
+- Casaco 158 WEST na caminhada sem arma: a pendência residual de manga dos
+  quadros 0/15 foi tratada no lote 5; outras ações mantêm sua avaliação própria.
 - Casaco 172 no soco: a restauração lateral foi integrada no lote 4 com sua
   reflexão própria. Persistem NORTH e a pequena fresta lateral do quadro 2.
 - As dez luvas no ataque de foco SOUTH: deformação interna de punho/palma/dedos

@@ -5980,10 +5980,54 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    // A frozen lower sleeve already follows the forearm. On the unarmed rig,
    // keep it above that skin and below the glove (+.05); held grips keep their order.
    const frozenForearm=!held&&base.direction==='west'&&l.binding?.kind==='fixed'&&/-(?:right|left|near|far)-lower$/i.test(l.id);
-   const depth=sleeve&&hand?hand.depth+(frozenForearm ? .02 : -.15):Math.min(...forearms.map(a=>a.depth))-.3;
+   const joined158=!held&&v.item===158&&base.action==='walk'&&base.direction==='west'&&l.id==='coat158-upper-RIGHT-upper';
+   const depth=sleeve&&hand?hand.depth+(frozenForearm ? .02 : joined158 ? .01 : -.15):Math.min(...forearms.map(a=>a.depth))-.3;
    return {...l,depth:depth+l.depth/100000};
   });
   return {...group,layers,source:own.sourceRecord,repair:fitted.skinRepairLayers,mirrored:fitted.preMirroredLayers};
+ }
+ function walkingCoat158Pass(r,frame){
+  if(r.femaleSharedBase||r.body!=='male'||r.hdKind||r.action!=='walk'||r.direction!=='west'||!r.mirrorX)return null;
+  const p=r.pack,d=p?.directions?.west,record=outfitById?.get('male-torso158-west-frozen-walk-native'),original=record?.pack.directions.west;
+  if(!d||!original||p.density!==4||p.frame.width!==128||p.frame.height!==128||p.pivot.x!==64||p.pivot.y!==112||
+     d.clip.frames!==16||d.clip.fps!==16||!d.clip.loop||d.poses.length!==16||!Number.isInteger(frame)||frame<0||frame>=16)return null;
+  const parts=Object.fromEntries(['core','RIGHT-upper','RIGHT-lower'].map(suffix=>[suffix,d.layers.find(l=>l.id==='coat158-upper-'+suffix)]));
+  if(Object.values(parts).some(l=>{
+   const own=original.layers.find(o=>o.id===l?.id);
+   return !l||l.binding?.kind!=='fixed'||l.frames?.length!==16||own?.frames?.length!==16||!own.frames.every((h,i)=>h===l.frames[i]);
+  }))return null;
+  const torso=d.layers.find(l=>l.id==='torso'),baseTorso=original.layers.find(l=>l.id==='base:torso');
+  if(!torso||!baseTorso||torso.source!==baseTorso.source||JSON.stringify(torso.binding)!==JSON.stringify(baseTorso.binding)||
+     ['NECK','HIP','RIGHT SHOULDER','RIGHT ELBOW','RIGHT ARM'].some(k=>
+      JSON.stringify(d.rest[k])!==JSON.stringify(original.rest[k])||
+      d.poses.some((pose,i)=>JSON.stringify(pose[k])!==JSON.stringify(original.poses[i][k]))))return null;
+  return {parts,torso,poses:d.poses,frame,donors:[parts['RIGHT-upper'].frames[8],parts['RIGHT-lower'].frames[8]]};
+ }
+ function walkingCoat158Entry(pass,entry){
+  const cache=entry.walkingCoat158Tiles;
+  let tiles=cache.get(pass.frame);
+  if(!tiles){
+   const get=h=>entry.images.get(ownOutfitPaths+h+'.png')||entry.images.get(bodyPaths+h+'.png')||entry.images.get(h);
+   const upper=get(pass.donors[0]),lower=get(pass.donors[1]),core=get(pass.parts.core.frames[pass.frame]),torso=get(pass.torso.source);
+   if([upper,lower,core,torso].some(im=>im?.width!==512||im.height!==512))throw Error('Missing registered coat158 walk panels');
+   const point=(p,k)=>({x:512-p[k].x*4,y:p[k].y*4}),from=pass.poses[8],to=pass.poses[pass.frame],bone=root.ReworkAccessoryVendor.compositor.bone;
+   tiles={};
+   for(const [name,image,a,b] of [['RIGHT-upper',upper,'RIGHT SHOULDER','RIGHT ELBOW'],['RIGHT-lower',lower,'RIGHT ELBOW','RIGHT ARM']]){
+    const tile=makeCanvas(512,512),ctx=tile.getContext('2d');ctx.imageSmoothingEnabled=false;
+    ctx.setTransform(...bone(point(from,a),point(from,b),point(to,a),point(to,b)));ctx.drawImage(image,0,0);tiles[name]=tile;
+   }
+   // The original cut sheet put part of the belt/torso in the sleeve panel.
+   // Keep that original cloth behind the moving arm, clipped to the torso's
+   // own surface; never move the torso cutout or paint a generic skin cover.
+   const tile=makeCanvas(512,512),ctx=tile.getContext('2d');ctx.drawImage(lower,0,0);ctx.drawImage(upper,0,0);
+   ctx.globalCompositeOperation='destination-in';ctx.save();ctx.translate(512,0);ctx.scale(-1,1);ctx.drawImage(torso,0,0);ctx.restore();
+   ctx.globalCompositeOperation='source-over';ctx.drawImage(core,0,0);tiles.core=tile;cache.set(pass.frame,tiles);
+  }
+  const images=new Map(entry.images);
+  for(const [name,layer] of Object.entries(pass.parts)){
+   const source=layer.frames[pass.frame];for(const key of [source,ownOutfitPaths+source+'.png',bodyPaths+source+'.png'])images.set(key,tiles[name]);
+  }
+  return {...entry,images,walkingCoat158Frame:pass.frame};
  }
  function independentNativePass({player,o,base,weapon,slot,v,selectPose}){
   const carry=simpleCarry(base);
@@ -9981,8 +10025,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    width:p.frame.width*p.density,height:p.frame.height*p.density};
  }
  function filesFor(r,frame){
-  const pass=walkingTrouserPass(r,frame),files=filesForNative(r,frame);
-  return pass?[...new Set([...files,ownOutfitPaths+pass.donor+'.png'])]:files;
+  const pass=walkingTrouserPass(r,frame),coat=walkingCoat158Pass(r,frame),files=filesForNative(r,frame);
+  return pass||coat?[...new Set([...files,...(pass?[ownOutfitPaths+pass.donor+'.png']:[]),...(coat?coat.donors.map(h=>ownOutfitPaths+h+'.png'):[])])]:files;
  }
  function filesForNative(r,frame){
   if(r.cosmeticLayers){
@@ -10574,9 +10618,12 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   return {...result,info:{...result.info,source:r.id}};
  }
  function composeFrame(r,frame,entry,trackBounds=false){
+  const coat=walkingCoat158Pass(r,frame);
+  if(coat)entry.walkingCoat158Tiles??=new Map();
   entry.walkingTrouserTiles??=new Map();
   const pass=walkingTrouserPass(r,frame);
   if(pass&&entry.walkingTrouserKey!==pass.key)entry=walkingTrouserEntry(pass,entry);
+  if(coat&&entry.walkingCoat158Frame!==frame)entry=walkingCoat158Entry(coat,entry);
   const result=composeFrameNative(r,frame,entry,trackBounds);
   return entry.femaleAfterMaterial?entry.femaleAfterMaterial(r,frame,result):result;
  }

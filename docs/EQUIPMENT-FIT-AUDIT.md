@@ -106,7 +106,7 @@ numericamente para calçados de outra forma.
 | 6, 7 | Revisados; soco lateral ainda exige tratar o percurso da manga em relação ao braço. |
 | 130, 137, 144, 165, 179 | Ordem da manga WEST idle/walk corrigida no lote 2; os protótipos de vínculo genérico no soco abriram recortes do tronco e não foram integrados. |
 | 151 | Revisado; o protótipo genérico de soco eliminava tecido legítimo e foi descartado. |
-| 158 | Ordem da manga corrigida no lote 2, mas permanece pele residual WEST 0/15. Trocar apenas o quadro congelado não resolveu o encaixe sem outro efeito. |
+| 158 | Ordem da manga corrigida no lote 2. No lote 5, a manga WEST da caminhada sem arma foi registrada sobre o braço nos 16 quadros; o tecido original do tronco/cinto foi preservado para não abrir o recorte que existia na fonte. Resultado compartilhado nos dois personagens e controles fora do escopo idênticos. |
 | 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. NORTH e resíduos pontuais de mão/cotovelo continuam separados. |
 
 ### Luvas
@@ -121,6 +121,12 @@ silhuetas de mão. Deslocar ou reduzir a luva inteira não corrige isso. Requer
 registro próprio de punho, palma e dedos; nenhuma cobertura genérica de pele
 foi aplicada para esconder o defeito.
 
+Na continuação do lote 5, foi conferida também a fonte histórica de foco do
+item 26 SOUTH, quadro 4, no arquivo editável assinado de 18/11/2026. Essa arte
+usa dedos curvados em outra pose, diferente da palma aberta atual. Trocar
+diretamente pelo raster histórico também exigiria novo registro anatômico;
+não é uma correção pronta que estava apenas fora do caminho de composição.
+
 ### Cabeças
 
 | Itens | Resultado e pendência |
@@ -134,7 +140,8 @@ foi aplicada para esconder o defeito.
 
 1. Fechar os resíduos laterais de 134/148/162/176/183, com ajuste medido para
    cada modelo e conferência da combinação com a calça corrigida.
-2. Registrar mangas e mãos do soco, incluindo NORTH do 172 e a manga 158 WEST.
+2. Registrar mangas e mãos do soco, incluindo NORTH do 172. A manga 158 WEST
+   da caminhada sem arma foi concluída no lote 5.
 3. Corrigir o remapeamento das dez luvas no foco, preservando perspectiva e
    recortes próprios de cada modelo.
 4. Revisar as demais famílias de ataque em imagem e resolver as questões de
