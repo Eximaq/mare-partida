@@ -1304,7 +1304,11 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    const firearm=selectBase(player,o,true,true);
    if(firearm?.pistolColors?.eyes===color&&firearm.pistolColors.hair===raw.hairColor)return firearm;
   }
-  if(!player.__reworkSubset&&['attack-daggers','attack-sword'].includes(o.action)){const ordered=selectBase(player,o,true,true);if(ordered?.approvedDagger13South||ordered?.orderedAttack&&ordered.strictSourceIdentity)return ordered;}
+  if(!player.__reworkSubset&&['attack-daggers','attack-sword'].includes(o.action)){
+   const ordered=selectBase(player,o,true,true);
+   if(ordered?.approvedDagger13South||(o.southDaggerAttachments&&ordered?.ownedDaggersSouth)||
+      (ordered?.orderedAttack&&ordered.strictSourceIdentity))return ordered;
+  }
   if(!player.__reworkSubset&&['idle','attack','attack-unarmed','attack-focus'].includes(o.action)){const exact=selectBase(player,o,true,true);if(exact)return exact;}
   if(style==='original'&&customColor&&['idle','walk'].includes(o.action)){
    const carry=selectBase(player,o,true,false,true);
@@ -1409,6 +1413,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const allowReviewedBareOrb=o.consumer==='world'&&!o.weaponless&&['variant','variantId','appearanceVariant'].every(k=>
    player.equipment?.weapon?.[k]==null||player.equipment.weapon[k]==='original');
   const independent=!player.__reworkSubset&&weaponRegistry?.resolveSeparable?.({item:o.weaponless?undefined:(player.equipment?.weapon?.def??player.equipment?.weapon),body:canonical(a.body),sourceBody:a.body,classId:player.classId,weaponVariant:player.equipment?.weapon?.variant??player.equipment?.weapon?.variantId??player.equipment?.weapon?.appearanceVariant,action:o.action,direction:o.direction,appearance:a,equipment:independentEquipment,
+   southDaggerAttachments:o.southDaggerAttachments,
    allowOwnCyborgTechSides:allowReviewedBareOrb&&occupiedEquipmentKeys.length===1&&['variant','variantId','appearanceVariant'].every(k=>o[k]==null||o[k]==='original'),
    allowOwnW114Sides:allowReviewedBareOrb&&occupiedEquipmentKeys.length===1&&['variant','variantId','appearanceVariant'].every(k=>o[k]==null||o[k]==='original'),
    allowOwnStaff124North:allowReviewedBareOrb&&['variant','variantId','appearanceVariant'].every(k=>o[k]==null||o[k]==='original')&&occupiedEquipmentKeys.length===1,
@@ -8074,7 +8079,10 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const named=namedFirearmWorld(player,o,visible,selectPose)||namedPunchWorld(player,o,visible,selectPose);if(named)return named;
   const {weapon,...request}=visible;
   if(!Object.keys(request).length)return null;
-  const selected=selectPose({...player,equipment:weapon?{[weapon.key]:weapon.value}:{}},o);
+  // The original light-skin clip is preserved when nothing needs an attachment.
+  // Clothes in the South dagger pose must use its signed, separate body layers.
+  const bodyOptions=o.action==='attack-daggers'&&o.direction==='south'?{...o,southDaggerAttachments:true}:o;
+  const selected=selectPose({...player,equipment:weapon?{[weapon.key]:weapon.value}:{}},bodyOptions);
   const body=selected?.savedFocusBody||selected;
   const grip=weapon&&punchGripReceiver(body,player,o,selectPose);
   const receiver=registeredOriginalSword(grip?.body||wardrobeGaitReceiver(weapon?body:unarmedWardrobeReceiver(body)));
@@ -8453,7 +8461,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   // The original hair/eye SHAPES are the signed neutral receiver. The style
   // pass below must exist before returning it. Keep all three saved palettes.
   const neutral={...a,hairStyle:'original',hair:'original',eyeStyle:'original',face:'original'};
-  const base=selectVisual({...player,appearance96:neutral},o,false);
+  const bodyOptions=o.action==='attack-daggers'?{...o,southDaggerAttachments:true}:o;
+  const base=selectVisual({...player,appearance96:neutral},bodyOptions,false);
   if(!base||(eq.weapon&&base.item!==eq.weapon.item)||base.action!==o.action||base.direction!=='south'||base.omitted?.length||base.visualDegraded||base.appearanceAdapted)return null;
   const styled={...base,southBladeLook:{hair,face,hairColor:a.hairColor,eyeColor:a.eyeColor}};
   const tag=':saved-head:'+JSON.stringify([hair,face,a.hairColor,a.eyeColor]);
@@ -11248,6 +11257,18 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const clock=r.hdKind==='weapon'?[r.timeline,r.fps,r.orderedAttack,r.visualSampling]:r.pack.directions[r.direction].clip;
   return JSON.stringify([r.id,r.hdKind,r.resolvedAction??r.action,r.direction,clock,r.colorAppearance||player.appearance96||{},r.cosmeticLayers]);
  }
+ // Draw work for the local player and nearby peers runs on the same thread.
+ // Share their budget so two independent queues cannot spend a frame each.
+ let worldBakeDeadline=0,worldBakePause=null;
+ async function worldBakeTurn(){
+  if(worldBakePause)await worldBakePause;
+  if(performance.now()<worldBakeDeadline)return;
+  if(!worldBakePause)worldBakePause=new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
+   worldBakeDeadline=performance.now()+5;
+   worldBakePause=null;
+  });
+  await worldBakePause;
+ }
  // A committed bundle owns rendered frame surfaces, outside the opportunistic
  // preview cache. Share decoded sources across all poses of one preparation.
  async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,positions=null,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
@@ -11258,9 +11279,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const clearSources=()=>{const canvases=new Set();for(const frames of sources.values())for(const {canvas} of frames.values())canvases.add(canvas);for(const canvas of canvases){canvas.width=0;canvas.height=0;}sources.clear();};
   const clearEditors=()=>{for(const editor of editors.values())editor.drop?.();editors.clear();};
   const bake=bakePositions&&!inspectPositions;
-  let batchStarted=bake?performance.now():0;
   const yieldFrame=()=>new Promise(resolve=>setTimeout(resolve,0));
-  const yieldWorld=()=>performance.now()-batchStarted>=8?yieldFrame().then(()=>{batchStarted=performance.now();}):null;
+  const yieldWorld=()=>worldBakePause||performance.now()>=worldBakeDeadline?worldBakeTurn():null;
   const decode=path=>{
    if(!decoded.has(path))decoded.set(path,Promise.resolve().then(()=>loadShared(path)).catch(e=>{throw Object.assign(Error(path+': '+e.message,{cause:e}),{asset:path});}));
    return decoded.get(path);
@@ -11306,9 +11326,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
         if(holds&&!Number.isSafeInteger(phase))throw Error('Fase autoral inválida: '+r.id+' / '+frame);
         if(holds&&compositions.has(phase)){frames.set(frame,compositions.get(phase));continue;}
         const loaded=Promise.all(framePaths(frame).map(async path=>{entry.images.set(path,await decode(path));}));
-        // Put only the next distinct walking frame behind the current one in
-        // the shared image queue so I/O can overlap without flooding it.
-        if(bake&&pose.options.action==='walk'){
+        // Decode the next distinct frame as the current frame is composed.
+        // A single frame of lookahead keeps the shared image queue bounded.
+        if(bake){
          for(let next=i+1;next<frameCount;next++){
           const ahead=frameAtTick(next),aheadPhase=holds?.[ahead];
           if(ahead===frame||frames.has(ahead)||holds&&(aheadPhase===phase||compositions.has(aheadPhase)))continue;
@@ -11317,6 +11337,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
          }
         }
         await loaded;
+        const turn=bake?yieldWorld():null;
+        if(turn)await turn;
         signal?.throwIfAborted();
         if(r.femaleNamedHairRecord)femaleNamedHairRegistry.compose(r,r.femaleNamedHairRecord,entry.images);
         validateFrameHead(r,frame,entry);

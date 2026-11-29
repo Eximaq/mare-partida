@@ -35,3 +35,41 @@ O service worker carrega as unidades referenciadas sob demanda, com até três t
 No jogo completo, o inventário e a caminhada funcionaram com o ZIP da pose pendente. Ao liberar o arquivo, o compositor HD recuperou o personagem. Depois de recarregar a página, o save isolado preservou as peças e a personalização. No ensaio real de troca rápida, a resposta antiga foi descartada e 12 desenhos da nova pose reutilizaram os recursos já carregados.
 
 Os testes focados verificam troca rápida de equipamentos, chegada tardia de um resultado anterior, tentativa após falha de camada, máscara e posição da bancada, fonte correta do Cocox, faixa de bytes offline e isolamento de versões entre duas abas. A comparação de quadros mede o trabalho do compositor no cenário exercitado. Não foi medida uma taxa geral de quadros ou de consumo de memória de jogadores em produção.
+
+## 29/11/2026 — Primeiro ataque e pacotes compartilhados
+
+A revisão `60115c2f` ainda esperava todos os repousos, caminhadas e ataques essenciais para exibir o primeiro quadro. Durante uma mudança de direção, a continuidade também descartava a última pose HD em outra direção. A nova fila atende primeiro a pose atualmente pedida e prioriza as demais da direção atual. A primeira pose compatível já pode aparecer, o restante continua em segundo plano, e a versão exata substitui a pose transitória assim que estiver pronta. Um poder que use as mãos livres recebe também um repouso preparado sem arma. O plano continua ligado à identidade visual e à revisão aprovada.
+
+O cache anterior mantinha oito pacotes por índice. A preparação voltava a solicitar ZIPs já verificados quando passava entre as direções. Agora o cliente compartilha as solicitações e os ZIPs entre os carregadores, com identidade por URL, tamanho e SHA-256. A retenção contabiliza os pacotes compactados e os PNGs extraídos que ficam em cache e tem limite de 96 MiB e 96 pacotes. A verificação de integridade continua ativa.
+
+**Comparativo local** com Chromium e conteúdo servido em loopback. Ciborgue com arma #118 e as cinco peças do conjunto de teste do Santuário. Um contexto de navegador novo por revisão e quatro ataques repetidos com o conjunto pronto.
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Primeiro desenho HD desde a inicialização do cenário | 6,93 s | 0,97 s |
+| Plano de poses concluído | 6,93 s | 4,40 s |
+| Solicitações de pacotes HD, 56 ZIPs distintos | 232 | 56 |
+| Tempo acumulado de seleção de poses | 61 ms | 45 ms |
+| Tempo acumulado de preparação após a seleção | 6,87 s | 4,40 s |
+| Primeiro ataque, disparado com o primeiro repouso pronto | 33 de 33 quadros sem corpo | 0 de 39 quadros sem corpo |
+| Quatro ataques com cache quente | 164 quadros exatos | 164 quadros exatos |
+| Novos pedidos de ZIP ou recomposições nos quatro ataques repetidos | 0 | 0 |
+
+O primeiro ataque antecipado usou a pose HD de continuidade enquanto o clipe exato era preparado. O tempo de preparação inclui leitura, verificação de integridade, decodificação e composição. As medições comparam esse cenário local e o cache de recursos do renderizador. A primeira pose de um conjunto frio ainda precisa terminar de carregar.
+
+## Preparação do ataque antes da execução
+
+A fila do personagem prepara os ataques direcionais a partir do equipamento atual. O mapa, a caminhada e as janelas continuam disponíveis. O ataque local só inicia o relógio depois que o clipe da direção está pronto. Habilidades verificam a pose antes de consumir recursos. O cliente online aguarda o preparo antes de enviar comandos que iniciam combate, inclusive entradas em instâncias e a confirmação de prontidão do grupo. Uma caçada que já estava em execução no servidor ao reconectar continua seguindo a simulação do servidor. O navegador apresenta os próximos ataques quando as artes estiverem disponíveis.
+
+A fila removeu uma variação genérica de habilidade que já reutilizava o ataque da classe. A decodificação antecipa o próximo quadro distinto. As composições do jogador e dos vizinhos compartilham um orçamento de 5 ms entre operações e cedem tempo ao navegador. Uma operação individual ainda pode exceder esse orçamento.
+
+Validação no Chromium desktop com o mapa e os conjuntos HD, cache vazio a cada comparação e base `0ffdb373`. A tentativa de ataque ocorreu logo depois de aparecer o primeiro repouso, mirando Leste.
+
+| Cenário | Primeiro golpe com clipe exato | Preparo do conjunto | Maior tarefa longa durante o preparo |
+| --- | ---: | ---: | ---: |
+| Adaga #12, anterior → atualizado | 0 de 32 → 40 de 40 quadros | 5,96 s → 4,58 s | 411 ms → 68 ms |
+| Ciborgue #118, anterior → atualizado | 0 de 41 → 40 de 40 quadros | 4,71 s → 3,33 s | 278 ms → 72 ms |
+
+Na tentativa antecipada, o clipe ficou pronto cerca de 139 ms e 247 ms depois da intenção, respectivamente, antes de o golpe começar. Com o conjunto preparado, os ataques nas quatro direções reutilizaram as composições sem baixar ZIPs nem recompor clipes. O percentil 95 do intervalo entre quadros neste ensaio passou de aproximadamente 33 ms para 17 ms. O resultado mede os casos ensaiados no navegador local.
+
+Foram cobertas em regressões focadas a resposta obsoleta após trocar equipamento, a mudança de direção durante o ataque, o retorno ao repouso e a continuidade durante a conjuração sem reapresentar a arma. O teste da adaga masculina cobre 54 quadros e 68 consultas de estilos alternativos. As armas #12 e #13 também foram conferidas no mapa Sul com as Vestes do Santuário, luvas, calça, botas e tiara.

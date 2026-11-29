@@ -28,7 +28,9 @@ const stock=Array.from({length:49},(_,index)=>({...([extra,weapon,armor][index%3
 const equipment=Object.fromEntries([...itemCatalog.inventorySlotsLeft,...itemCatalog.inventorySlotsRight].map(key=>[key,null]));
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const stats=classes.derive({classId:'sword',level:45,attributes:allocated},catalog.classes.sword,catalog.factions.pirate,forge.aggregate(equipment,itemCatalog.items));
+const journalOnly=process.env.MARE_BROWSER_JOURNAL_ONLY==='1';
 const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.maxHP},socialAvailable:true,state:{characterId:player.id,version:1,level:45,experience:'5000',gold:'40000'},inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],
+  profile:{rulesetId:'original-profile-v1',appearance:A.defaults,preferences:{},identity:{name:player.name,classId:player.classId,factionId:player.factionId},createdAt:now},
   originalInventory:{catalogId:'original-game-v1',inventory:[weapon],equipment,potions:4,materials:3,forgeVersion:4,forgeSeq:0,forgeHistory:[]},
   attributes:{allocated:{strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0},available:0},progression:{xpIntoLevel:'0',xpForNextLevel:'500'},
   journey:{started:false},hunt:{status:'locked'},combat:{status:'locked'}};
@@ -46,6 +48,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
   const joao=contact(1,'João da Maré'),rui=contact(2,'Rui do Porto'),ana=contact(3,'Ana das Velas'),ivo=contact(4,'Ivo das Ilhas');
   const friendRequest=(index,character)=>({id:'77777777-7777-4777-8777-'+String(index).padStart(12,'0'),character,createdAt:now});
   const contacts={friends:[peer],incoming:[],outgoing:[],blocked:[]};
+  const news={id:'notas-do-cais',type:'update',title:'Notas do cais no Jornal',summary:'As atualizações do servidor agora saem no Jornal do Morgan.\nConsulte as edições anteriores na aba Atualizações.',version:'2.0',publishedAt:'2026-11-28T01:12:00Z',readAt:now,isNew:false};
   let mailLetters=[{id:letterId,source:'dungeon',title:'Baú de Morgan',message:'Recompensa por vencer Morgan.',createdAt:now,readAt:null,claimedAt:null,attachments:[armor]}];
   let messages=[{id:'1',senderId:peer.id,body:'<b>Olá!</b> Tudo pronto para zarpar?',sentAt:now}];
   const last=()=>messages.at(-1);
@@ -55,6 +58,10 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
     page.on('response',r=>{if(r.status()>=400&&/social-ui/.test(r.url()))faults.push(r.url());});
     await page.route('https://**/*',r=>r.abort());
+    await page.route('**/journal-feed.json',r=>r.fulfill({json:[
+      {id:news.id,type:'update',title:'Edição anterior da mesma nota',summary:'Versão estática.'},
+      {id:'aviso-cais',type:'notice',title:'Aviso do cais',summary:'Um aviso do feed estático.'},
+    ]}));
     await page.route(url,async r=>{
       const response=await r.fetch(),html=await response.text();
       const scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
@@ -70,6 +77,9 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       if(p.endsWith('/social')){
         const view=q.get('view');
         if(view==='badge')return reply({friendRequests:0,unreadMessages:unread,pending:claimed?0:1,tradeInvites:accepted?0:1});
+        if(view==='journal')return reply(q.has('before')?{
+          updates:[{...news,id:'nota-anterior',title:'Nota anterior',summary:'Exemplo de texto literal: <b>Conteúdo oficial</b>.',version:'1.9',publishedAt:'2026-11-21T01:12:00Z',readAt:null}],nextCursor:null,
+        }:{updates:[news],nextCursor:news.id});
         if(view==='contacts')return reply({...contacts,matches:q.get('q')?[{...joao,friendState:contacts.friends.some(p=>p.id===joao.id)?'accepted':contacts.outgoing.some(r=>r.character.id===joao.id)?'outgoing':'none'}]:[],onlineCount:contacts.friends.filter(p=>p.online).length,conversations:[{character:peer,lastMessage:last(),unread}]});
         if(view==='profile'){
           assert.equal(q.get('target'),peer.id);
@@ -132,9 +142,41 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       await page.locator('#socialQuickMenu [data-social-open="'+id+'"]').click();
       assert.equal(await page.locator('#dialogBody [data-social-open]').count(),0,'Independent Social panel; shortcuts belong only to the main Social menu');
     };
+    await page.locator('#captainMenuTrigger').click();
+    await page.locator('[data-captain-section=journal]').click();
+    await page.locator('[data-journal-tab=update]').click();
+    const publication=page.locator('.captain-news-item').filter({hasText:news.title});
+    await publication.getByText('Versão 2.0',{exact:true}).waitFor();
+    await publication.getByText('Lida',{exact:true}).waitFor();
+    assert.equal(await publication.locator('time').textContent(),'27/11/2026');
+    assert.equal(await publication.locator('p br').count(),1);
+    assert.equal(await page.getByText('Edição anterior da mesma nota',{exact:true}).count(),0);
+    await page.getByRole('button',{name:'Carregar mais atualizações',exact:true}).click();
+    const previous=page.locator('.captain-news-item').filter({hasText:'Nota anterior'});
+    await previous.getByRole('heading',{name:'Nota anterior',exact:true}).waitFor();
+    assert.match(await previous.locator('p').textContent(),/<b>Conteúdo oficial<\/b>/);
+    assert.equal(await previous.locator('p b').count(),0);
+    assert.equal(await page.locator('.captain-news-item').count(),2);
+    await screenshot('00-jornal-atualizacoes.png');
+    await page.locator('#closePanel').click();
+
+    if(journalOnly){
+      await open('mail');
+      await page.getByText('Baú de Morgan',{exact:true}).waitFor();
+      assert.equal(await page.getByText(news.title,{exact:true}).count(),0);
+      await screenshot('01-correio-recompensa.png');
+      await page.getByRole('button',{name:'Resgatar',exact:true}).click();
+      await page.getByText('Nenhuma recompensa pendente.',{exact:true}).waitFor();
+      assert.equal(commands.find(c=>c.action==='mail.claim').payload.mailId,letterId);
+      assert.deepEqual(errors,[]);
+      console.log('Jornal: publicação paginada e sem duplicata. Correio: recompensa legítima resgatada.');
+      return;
+    }
     await page.locator('#socialMenuTrigger').click();
     await page.locator('#chatCornerToggle[data-private-unread="1"]').waitFor({state:'attached'});
-    assert.equal(await page.locator('#socialQuickMenu [role=menuitem]').count(),6);
+    assert.deepEqual(await page.locator('#socialQuickMenu [role=menuitem]').evaluateAll(buttons=>
+      buttons.map(button=>button.dataset.socialOpen||Object.keys(button.dataset).find(key=>key.endsWith('Open')))
+    ),['partyOpen','crewOpen','friends','mail','trade','marketOpen','kairosekiOpen']);
     await screenshot('01-social.png');
     await page.locator('#socialQuickMenu [data-social-open="friends"]').click();
     await page.getByText('1 de 1 online',{exact:false}).waitFor();
@@ -242,6 +284,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     assert.equal(await page.locator('.social-thread').isVisible(),false);
     await page.locator('#floatingChat [data-close-window]').click();
     await open('mail');await page.getByText('Baú de Morgan',{exact:true}).waitFor();
+    assert.equal(await page.getByText(news.title,{exact:true}).count(),0);
     const mailGlass=await page.locator('.social-mode .dialog').evaluate(el=>{
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter};
@@ -354,6 +397,6 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await page.getByRole('button',{name:'Cancelar troca',exact:true}).click();
     await page.locator('.trade-outcome[data-trade-tone="closed"]').getByText('Negociação encerrada').waitFor();
     assert.deepEqual(errors,[]);assert.deepEqual(faults,[]);
-    console.log('Social no Chromium: seis acessos, retrato real, chat e leitura, resgate, oferta/versão, duas etapas de confirmação.');
+    console.log('Social no Chromium: sete acessos, retrato real, chat e leitura, resgate, oferta/versão, duas etapas de confirmação.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

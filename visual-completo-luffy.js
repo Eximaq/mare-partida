@@ -133,17 +133,23 @@
    return;
   }
   const owner=ownerOf(player),armed=weaponIdOf(player)!==null;
-  if(active?.owner===owner&&active.classId===player.classId&&active.armed===armed)return;
+  if(active?.owner===owner&&active.classId===player.classId&&active.armed===armed){
+   if(requests.size<warmParallel&&active.queue.length===0){
+    const retry=[...active.keys].find(key=>retryAt.has(key)&&Date.now()>=retryAt.get(key));
+    if(retry)void loadSource(retry,{background:true});
+   }
+   return;
+  }
   const idle=animation.pose(atlas,inputFor(player,{direction}));
   if(!idle)return;
   const walk=atlas.clips['walk_'+idle.loadout],bare=atlas.clips.cast_palm_shared;
   const ordered=new Set();
   const add=(clip,d)=>{if(clip)ordered.add(viewSource(clip,d).key);};
   add(idle.data,idle.direction);add(bare,idle.direction);add(walk,idle.direction);
-  for(const d of directions){add(idle.data,d);add(walk,d);}
   const clips=Object.values(atlas.clips);
-  for(const clip of clips.filter(c=>c.loadout===idle.loadout||c.classId==='all'))for(const d of directions)add(clip,d);
   for(const clip of clips.filter(c=>c.classId===player.classId))for(const d of directions)add(clip,d);
+  for(const d of directions){add(idle.data,d);add(walk,d);}
+  for(const clip of clips.filter(c=>c.loadout===idle.loadout||c.classId==='all'))for(const d of directions)add(clip,d);
   if(!armed&&player.classId==='cyborg')for(const d of directions)add(atlas.clips.guard_brawler_bare,d);
   const previous=active;
   active={owner,classId:player.classId,armed,keys:ordered,queue:[...ordered],started:previous?.owner===owner&&previous.started,
@@ -218,7 +224,15 @@
   return true;
  }
  const worldReady=player=>equipped(player)&&active?.owner===ownerOf(player)&&active.started===true;
- const api={itemDef,equipped,pose,draw,prepare,warmClass,worldReady,worldHeight,snapshot:()=>({ready:!!atlas,error,last,
+ function combatReady(player,options){
+  if(!atlas||active?.owner!==ownerOf(player))return false;
+  if(options)return !!readyPose(pose(atlas,player,options));
+  return directions.every(direction=>[
+   {action:'attack',direction},{action:'skill',skillIndex:0,direction},
+   {action:'skill',skillIndex:1,direction},{action:'attack-unarmed',weaponless:true,freeHandPower:true,direction}
+  ].every(options=>!!readyPose(pose(atlas,player,options))));
+ }
+ const api={itemDef,equipped,pose,draw,prepare,warmClass,worldReady,combatReady,worldHeight,snapshot:()=>({ready:!!atlas,error,last,
   cachedSources:images.size,maxCachedSources:maxImages,pendingSources:requests.size,
   warm:active?{classId:active.classId,total:active.keys.size,ready:active.images.size}:null})};
  root.MareLuffyVisual=api;if(typeof module!=='undefined')module.exports=api;

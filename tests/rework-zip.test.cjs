@@ -21,3 +21,25 @@ test('rejects oversized entry before decompression',async()=>{const {bytes,centr
 test('rejects CRC damage',async()=>{const {bytes,central:c}=zip(undefined,Buffer.from('abc'),0);bytes[30+12]^=1;const a=await loadArchive(bytes);await assert.rejects(a.read('frames/0.png'),/CRC/);});
 test('rejects invalid local metadata and truncated archives',async()=>{const {bytes}=zip();bytes.writeUInt16LE(0,8);await assert.rejects(loadArchive(bytes),/local/);await assert.rejects(loadArchive(zip().bytes.subarray(0,20)),/ZIP/);});
 test('bounds decompressed length even with forged metadata',async()=>{const {bytes,central:c}=zip(undefined,Buffer.alloc(1024,65));bytes.writeUInt32LE(2,c+24);bytes.writeUInt32LE(2,22);const a=await loadArchive(bytes);await assert.rejects(a.read('frames/0.png'),/size|limit/);});
+test('HD renderers share one pending archive and isolate revisions of a reused URL',async t=>{
+ const {create}=require('../player-rework-hd-assets.js');
+ const data=Buffer.from('PNG fixture'),id=sha(data),name=id+'.png';
+ const original=zip(name,data,0).bytes,updated=zip(name,data,8).bytes;
+ const index=bytes=>({schema:'hd-source-archives-v1',sources:{[id]:{archive:'wardrobe.zip',path:name,bytes:data.length}},
+  archives:[{file:'wardrobe.zip',sha256:sha(bytes),bytes:bytes.length}]});
+ let requests=0,response=original;
+ const oldFetch=globalThis.fetch;
+ t.after(()=>{globalThis.fetch=oldFetch;});
+ globalThis.fetch=async()=>{requests++;return {ok:true,arrayBuffer:async()=>response};};
+ const options={baseURL:'https://render-test.invalid/',decode:bytes=>Buffer.from(bytes)};
+ const first=create(index(original),options),second=create(index(original),options);
+ const key='assets/'+name;
+ assert.deepEqual(await Promise.all([first.load(key),second.load(key)]),[data,data]);
+ assert.equal(requests,1);
+ assert.equal(first.snapshot().residentBytes,original.length+data.length);
+ response=updated;
+ assert.deepEqual(await create(index(updated),options).load(key),data);
+ assert.equal(requests,2);
+ assert.deepEqual(await first.load(key),data);
+ assert.equal(requests,2);
+});

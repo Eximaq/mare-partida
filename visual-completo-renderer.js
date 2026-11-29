@@ -73,11 +73,11 @@
   if(!await loadAtlas())return false;
   return (await Promise.all(Object.keys(atlas.sources).filter(key=>key!=='icon').map(loadSource))).every(Boolean);
  }
- let warmedZoro=false;
+ let zoroWarm=null,zoroWarmed=false,zoroRetryAt=0;
  function warmClass(player,direction){
   luffy?.warmClass(player,direction);
-  if(!zoroEquipped(player)){warmedZoro=false;return;}
-  if(!warmedZoro){warmedZoro=true;void prepare(player);}
+  if(!zoroEquipped(player)||zoroWarm||zoroWarmed||Date.now()<zoroRetryAt)return;
+  zoroWarm=prepare(player).then(ready=>{zoroWarmed=ready;zoroRetryAt=Date.now()+3000;}).finally(()=>{zoroWarm=null;});
  }
  const previewFrames=new WeakMap();
  function paintFrame(ctx,im,frame,x,y,scale){
@@ -136,6 +136,12 @@
   last={action:p.action,direction:p.direction,frame:p.index,scale,consumer:options.consumer||'world',
    ...(anchored?{footAnchor:{x,y},multiplier:scale/p.scale}:{})};return true;
  }
- const api={equipped,skinId,pose,draw,prepare,warmClass,snapshot:()=>last?.skinId==='visual_completo_luffy'?luffy.snapshot():({ready:!!atlas,error:failure,last})};
+ function combatReady(player,options){
+  if(luffy?.equipped(player))return luffy.combatReady(player,options);
+  if(!atlas)return false;
+  if(options)return images.has(pose(atlas,player,options)?.source);
+  return Object.keys(atlas.sources).filter(key=>key!=='icon').every(key=>images.has(key));
+ }
+ const api={equipped,skinId,pose,draw,prepare,warmClass,combatReady,snapshot:()=>last?.skinId==='visual_completo_luffy'?luffy.snapshot():({ready:!!atlas,error:failure,last})};
  root.MareVisualCompletoRenderer=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

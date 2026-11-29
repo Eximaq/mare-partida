@@ -35,6 +35,29 @@ async function activity(a:any,all:any[],kind='hunt',destination='dawn'){
  for(const w of all){const full=await w.read(),frame=await (w as any).frame();assert.equal(frame.version,full.state.version);assert.deepEqual(frame.battle.mobs,full.battle.mobs);assert.deepEqual(frame.partyMotion.group.activity,full.party.group.activity);}
 
 }
+
+test('party frames publish fresh map appearance and keep the visual swing beyond the hit',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f);
+ await a.doit('party.create');await join(a,b);await activity(a,[a,b]);
+ const getPeer=async()=>((await a.frame()).partyMotion as any).group.members.find((m:any)=>m.id===b.c.id);
+ const before=await getPeer();assert.equal(before.equipment.weapon.def,0);
+ await b.doit('battle.auto',{enabled:false});
+ const appearance={...(await b.read()).profile.appearance,hairColor:'green'};
+ await b.doit('profile.appearance',{appearance});
+ await b.doit('profile.preferences',{hideHeadgear:true});
+ await b.doit('items.unequip',{slot:'coat'});
+ const after=await getPeer();
+ assert.deepEqual(after.appearance96,appearance);assert.equal(after.hideHeadgear,true);
+ assert.equal(after.equipment.coat,undefined);assert.equal(after.equipment.weapon.def,0);
+ assert.deepEqual(Object.keys(after.equipment.weapon),['def']);
+ assert(!Object.hasOwn(after,'inventory'));assert(!Object.hasOwn(after,'accountId'));
+ const battle=(await b.read()).battle,duration=4;
+ battle.pending=null;battle.skillJob=null;battle.events=[{type:'attack',seq:battle.seq,id:battle.mobs[0].id,duration}];
+ await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set($2::jsonb,'{actionLockUntil}',to_jsonb((extract(epoch FROM clock_timestamp())*1000)::bigint+1500),true) WHERE character_id=$1",[b.c.id,JSON.stringify(battle)]);
+ const swing=await getPeer();
+ assert.equal(swing.action,'attack');assert.equal(swing.attackPose.duration,duration);
+ assert.equal(swing.attackPose.direction,swing.world.direction);assert.equal(swing.attackPose.weaponless,false);
+}));
 async function sharedKill(f:any,all:any[]){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);
  Object.assign(m,{hp:1,defense:0,attackClock:999,engaged:false});

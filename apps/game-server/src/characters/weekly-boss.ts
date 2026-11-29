@@ -9,6 +9,7 @@ import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,readWorlds,storeWorld} from './world.js';
 import {readCombatInputs} from './combat-inputs.js';
 import {readHierarchyTiers} from './hierarchy.js';
+import {publicAttackPose,publicOutfit} from './peer-appearance.js';
 import {lockPeer} from './party.js';
 import {weeklyBossAvailable,weeklyOperator,weeklyRoom,weeklyRoster,weeklyAudit,authorizeWeeklyBoss} from './weekly-boss-store.js';
 const require=createRequire(import.meta.url),A=require('../../../../akainu-combat.js'),D=require('../../../../weekly-admirals.js'),R=require('../../../../weekly-boss-rules.cjs'),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
@@ -153,9 +154,9 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
   const roster=(await weeklyRoster(c,current.id)).filter(m=>m.connected),ids=roster.map(m=>m.character_id),inputs=await weeklyInputs(c,ids,true),worlds=await readWorlds(c,ids,at),battles=await readBattleRows(c,ids);
   const names=new Map((await c.query('SELECT id,name,class_id,faction_id FROM mare_game.characters WHERE id=ANY($1::uuid[])',[ids])).rows.map(r=>[r.id,r]));
   const tiers=await readHierarchyTiers(c,ids);
-  for(const m of roster){const input=inputs.get(m.character_id),b=battles.get(m.character_id)?.simulation,w=worlds.get(m.character_id);if(!input||!b||!w||b.weeklyBossInstanceId!==current.id)continue;const f=input.fighter(b),n=names.get(m.character_id),equipment:any={};
-   if(!input.preferences.hideItems)for(const slot of ['weapon','head','coat','cloak','gloves','legs','boots']){const item=input.inventory?.equipment[slot];if(item)equipment[slot]={def:item.def};}
-   peers.push({id:m.character_id,name:n.name,classId:n.class_id,factionId:n.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:input.state.level,hp:Math.max(0,b.hp),maxHp:f.maxHp,connected:true,world:w,instanceId:current.id,appearance96:input.appearance,hideHeadgear:!!input.preferences.hideHeadgear,equipment,...(input.cosmetics?{cosmetics:input.cosmetics}:{}),action:b.pending||b.skillJob?'attack':'idle',fruitId:f.fruitId,zoanTransformed:b.fruit?.transformed===true,haki:b.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
+  for(const m of roster){const input=inputs.get(m.character_id),b=battles.get(m.character_id)?.simulation,w=worlds.get(m.character_id);if(!input||!b||!w||b.weeklyBossInstanceId!==current.id)continue;const f=input.fighter(b),n=names.get(m.character_id);
+   const attackPose=publicAttackPose(b,w,n.class_id);
+   peers.push({id:m.character_id,name:n.name,classId:n.class_id,factionId:n.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:input.state.level,hp:Math.max(0,b.hp),maxHp:f.maxHp,connected:true,world:w,instanceId:current.id,...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,action:attackPose?'attack':'idle',fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b.fruit?.transformed===true,haki:b.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
   }
  }
  return {canManage,...publicInfo,events:rows.map(view),current:current?view(current):null,peers,serverNow:at.toISOString(),rewardPendingCycle:rights?.cycle??null,...(settings?{revision:settings.revision,config:profiles?.akainu??null,profiles,defaults,balance:D.balance,marinefordReady:!!maps().maps.marineford}: {})};

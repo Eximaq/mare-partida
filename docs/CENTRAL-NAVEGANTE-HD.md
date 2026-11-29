@@ -17,6 +17,54 @@ A sprint altera apresentação e corrige a privacidade do perfil. Não modifica 
 
 A renomeação visível de Jornal do Porto para Jornal do Morgan preserva rotas, IDs e persistência.
 
+## Publicações do servidor no Jornal do Morgan
+
+O Jornal mantém o feed estático em `journal-feed.json` e consulta as atualizações
+do servidor ao ser aberto no jogo online. A aba **Atualizações** reúne ambas as
+fontes por ID da publicação. Cada nota pode informar sua versão, data e estado.
+Publicações novas recebem o marcador **Nova** por sete dias. Notas recuperadas
+do Correio usam a data de entrega original, com **Lida** para quem havia lido
+a mensagem. Notas anteriores podem ser consultadas em **Carregar mais atualizações**.
+
+Após aplicar a migração `0083_journal_updates.sql`, publique notas gerais em
+`mare_game.journal_updates` pela operação autorizada do banco. Use um ID estável
+por publicação. Reexecutar o mesmo comando preserva a nota original e não
+cria entregas individuais. Exemplo com texto ilustrativo:
+
+```sql
+INSERT INTO mare_game.journal_updates (id, title, summary, version)
+VALUES ('versao-1-2-3', 'Atualização 1.2.3', 'Conteúdo da atualização.', '1.2.3')
+ON CONFLICT (id) DO NOTHING;
+```
+
+Para trazer notas já entregues, identifique no histórico do emissor os
+valores técnicos exatos de `source_id` e `reward_id` da publicação geral.
+O repositório contém produtores de recompensas do Correio, mas não contém
+o cadastro dos comunicados antigos enviados fora desse fluxo. Confirme
+os lotes existentes na instalação antes de classificá-los, inclusive
+quando a mensagem tem recompensas junto ao texto.
+
+```sql
+SELECT mare_game.import_journal_update(
+  'source-id-verificado', 'reward-id-verificado', 'mesmo-id-publico', '1.2.3'
+);
+```
+
+Passe `NULL` para omitir versão. A função publica uma nota por ID e vincula
+somente o lote oficial de `source='system'` com aqueles identificadores.
+Lotes com conteúdo divergente ou IDs que já apontam para outra publicação
+exigem revisão. A importação é transacional e pode ser repetida. Mensagens
+com anexos continuam no Correio como entregas resgatáveis, com o recibo
+original, estado de leitura, resgate e arquivamento. Recibos vinculados sem
+anexos ficam fora da lista e dos contadores. O papel de execução do jogo
+pode consultar o Jornal. A publicação e a importação exigem o papel de operação.
+
+Com `TEST_DATABASE_URL` apontando para a instância descartável de testes,
+use `node --import tsx --test tests/integration/server-journal-updates.test.mts`
+para verificar a migração, os contadores e o resgate. Para conferir o Jornal
+e o resgate na interface, defina `MARE_BROWSER_JOURNAL_ONLY=1` no ambiente e
+execute `python tests/run_honors_hd_browser.py tests/social-online-browser.cjs --offline`.
+
 ## Perfil e privacidade
 
 - Título canônico de MareHierarchy.title(factionId, hierarchyTier), sem título fixo de exemplo.

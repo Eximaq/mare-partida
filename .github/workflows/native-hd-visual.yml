@@ -11,6 +11,7 @@ on:
       - 'tests/rework-independent-world-browser.cjs'
       - 'tests/rework-wardrobe-async-browser.cjs'
       - 'tests/rework-male-dagger-coat-cycles.cjs'
+      - 'tests/rework-light-south-daggers.cjs'
       - 'tests/rework-registered-weapon-coats.cjs'
       - 'tests/rework-male-p114-signed-slots-saved.cjs'
       - 'tests/rework-articulated-weapon-heads.cjs'
@@ -290,6 +291,7 @@ jobs:
           HD_DIRECTIONS=east HD_ACTIONS=walk node --expose-gc tests/hd-position-helmet.cjs
           node --expose-gc tests/hd-position-helmet.cjs --hair
           node tests/rework-male-dagger-coat-cycles.cjs
+          node --expose-gc tests/rework-light-south-daggers.cjs
       - name: Peitorais nas duas manoplas e no braço tecnológico
         env:
           HD_PUBLISHED_ROOT: ${{ github.workspace }}/dist

@@ -13,7 +13,7 @@ function declaration(name){
  const rest=source.slice(start+3),next=rest.search(/\n  (?:async )?function /);
  return next<0?source.slice(start):source.slice(start,start+3+next);
 }
-const consumers=['faceCombatTarget','captureWear','basicAttackIdentity','basicAttackPose','cancelBasicAttack','retimeAttack','syncBasicAttackVisual','stepBasicAttack','beginBasicAttack','restoreHero','useSkill','presentClassSkill','drawPaperDoll','drawPlayerSpriteBase','syncOnlineBattle','fruitPunchPose','actionLocked','classSkillReason','classSkillEffect','visualItemDetail'];
+const consumers=['combatDirection','combatArtReady','classSkillArt','presentOnlineSwing','faceCombatTarget','captureWear','basicAttackIdentity','basicAttackPose','cancelBasicAttack','retimeAttack','syncBasicAttackVisual','stepBasicAttack','beginBasicAttack','restoreHero','useSkill','presentClassSkill','drawPaperDoll','drawPlayerSpriteBase','syncOnlineBattle','fruitPunchPose','actionLocked','classSkillReason','classSkillEffect','visualItemDetail'];
 function harness(classId='sword',{controller=true,skin='visual_completo_luffy',target=true}={}){
  const impacts=[],effects=[],draws=[],clock=Animation.create({attack:{frames:4,fps:8,impact_frame:2,loop:false},hurt:{frames:4,fps:8,impact_frame:1,loop:false}});
  const presentation={update(){},sample(){return {x:20,y:0};}};
@@ -33,7 +33,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   MareVisualCompletoRenderer:{skinId:player=>player.zoanTransformed?null:skin,equipped:player=>!player.zoanTransformed&&!!skin},
   MareSpriteCombatV2:{hurtProgress:()=>box.reaction??null,hurt(){}},
   MareOnlineGameUI:{createWorldPresentation:()=>presentation,fruitTimeline:m=>m},
-  lobby96:{walkPose:hero=>({moving:hero.walking>0,time:box.world.time}),draw(_ctx,_player,options){draws.push(options);return options;}},
+  lobby96:{combatVisualState:()=>box.artReady===false?'loading':'ready',walkPose:hero=>({moving:hero.walking>0,time:box.world.time}),draw(_ctx,_player,options){draws.push(options);return options;}},
   heroAttack(...args){impacts.push({target:args[0].id,multiplier:args[1],skill:args[2]?.name,commit:args[4]});return true;},
   livingMobs:()=>box.world.mobs.filter(m=>m.alive),chooseTarget:()=>target?one:null,combatLine:()=>true,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
   emitCombatVfx(kind,actor){effects.push({kind,actor:actor.id||'hero'});},spawnVisual(){},playOrangeSfx(){},orangeBasicSfx:()=> 'basic',applyUltimateActions(){},
@@ -111,6 +111,18 @@ test('Luffy lightning follows the target without changing the underlying south-f
  assert.equal(b.world.hero.direction,'right');assert.equal(b.render().direction,'right');
 });
 
+test('the class skill spends nothing and starts no pose until combat art is ready',()=>{
+ const {box:b,clock,impacts}=harness('sword');
+ b.artReady=false;
+ assert.equal(b.useSkill(0),false);
+ assert.equal(b.game.energy,100);
+ assert.equal(b.session.cooldowns[0],0);
+ assert.equal(clock.locked(),false);
+ assert.equal(impacts.length,0);
+ b.artReady=true;
+ assert.equal(b.useSkill(0),true);
+ assert.equal(b.render().skillIndex,0);
+});
 test('rejected skills cannot change the current presentation or spend resources',()=>{
  const {box:b,clock}=harness('sword');b.game.energy=0;assert.equal(b.useSkill(0),false);assert.equal(clock.visualSkillIndex,undefined);assert.equal(b.session.classSkillPose,undefined);
  b.game.energy=100;b.classCombat.basicAction=()=> 'missing';assert.equal(b.useSkill(1),false);assert.equal(clock.visualSkillIndex,undefined);assert.equal(b.game.energy,100);assert.equal(b.session.cooldowns[1],0);

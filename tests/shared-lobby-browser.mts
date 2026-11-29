@@ -3,6 +3,7 @@ import {once} from 'node:events';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createRequire} from 'node:module';
+import {createHash,X509Certificate} from 'node:crypto';
 import {authDatabase} from './integration/auth-support.mjs';
 import {createHttpServer} from '../apps/game-server/src/http.js';
 import {createAuthHandler} from '../apps/game-server/src/auth/routes.js';
@@ -10,18 +11,22 @@ import {createDevGateway} from '../tools/dev-gateway.mjs';
 declare global {var MareGameSession:any;var __mareDiagnostics:any;}
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const {movementSteps}=require('./helpers/movement-samples.cjs');
+const {installPeerPixelProbe,armPeerComparison,comparePeerFrames}=require('./helpers/peer-visual-pixels.cjs');
 const out=process.env.MARE_QA_DIR||'tmp/shared-lobby-browser';await mkdir(out,{recursive:true});
 await authDatabase(async f=>{
  const handler=createAuthHandler({service:f.service,vault:f.vault,origin:'https://localhost:9445',cookieSeconds:3600});
  const api=createHttpServer({isReady:async()=>true,handle:handler});api.listen(0,'127.0.0.1');await once(api,'listening');
- const gateway=createDevGateway({key:await readFile('infra/local/localhost.key','utf8'),cert:await readFile('infra/local/localhost.crt','utf8'),staticRoot:resolve(process.env.MARE_QA_STATIC_ROOT||'dist'),onlineRoot:resolve('apps/account-client'),upstream:new URL(`http://127.0.0.1:${(api.address() as any).port}`)});
+ const cert=await readFile('infra/local/localhost.crt','utf8');
+ const gateway=createDevGateway({key:await readFile('infra/local/localhost.key','utf8'),cert,staticRoot:resolve(process.env.MARE_QA_STATIC_ROOT||'dist'),onlineRoot:resolve('apps/account-client'),upstream:new URL(`http://127.0.0.1:${(api.address() as any).port}`)});
  let browser:any,context:any;const errors:string[]=[];
  try{
-  gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});context=await browser.newContext({viewport:{width:1366,height:900}});const p=await context.newPage();p.on('dialog',async(d:any)=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/Este personagem está sob controle/);await d.accept();});p.on('pageerror',(e:any)=>errors.push(e.stack||e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-final-acceptance'));
+  // Local Windows runs can pin only the generated loopback fixture certificate.
+  const pin=process.env.MARE_QA_PIN_LOOPBACK_TLS?createHash('sha256').update(new X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64'):null;
+  gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:pin?[`--ignore-certificate-errors-spki-list=${pin}`]:[]});context=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(context);const p=await context.newPage();p.on('dialog',async(d:any)=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/Este personagem está sob controle/);await d.accept();});p.on('pageerror',(e:any)=>errors.push(e.stack||e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-final-acceptance'));
   await p.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());
   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill('acceptance@example.invalid');await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#classStep [data-class=sword]').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   await p.waitForFunction(()=>globalThis.MareGameSession?.data?.online?.battle&&globalThis.__mareDiagnostics?.().map.navigation.ready);await p.waitForFunction(()=>globalThis.__mareDiagnostics().lobby96.visualState==='ready',null,{timeout:90000});
-  const other=await browser.newContext({viewport:{width:1366,height:900}}),q=await other.newPage();
+  const other=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(other);const q=await other.newPage();
   await q.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());q.on('pageerror',(e:any)=>errors.push(e.stack||e.message));
   await q.goto('https://localhost:9445/online/');await q.locator('#email').fill('companion@example.invalid');await q.locator('#password').fill('Fixture password only 123');await q.locator('#login-submit').click();
   await q.locator('#characterName').fill('Companheiro');await q.locator('#nextToClass').click();await q.locator('#classStep [data-class=sword]').click();await q.locator('#nextToAppearance').click();await q.locator('#createCharacter').click();await q.locator('[data-confirm-accept]').click();
@@ -29,6 +34,24 @@ await authDatabase(async f=>{
   for(const page of [p,q])await page.locator('#gameLoading').waitFor({state:'hidden',timeout:90000});
   for(const page of [p,q])await page.waitForFunction(()=>globalThis.__mareDiagnostics?.().sharedLobby?.players.length===1,null,{timeout:15000});
   for(const page of [p,q])await page.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.draws>0,null,{timeout:90000});
+  await q.evaluate(()=>globalThis.MareGameSession.command('profile.appearance',{appearance:{...globalThis.MareGameSession.data.online.profile.appearance,hairColor:'green'}}));
+  await p.waitForFunction(()=>globalThis.MareGameSession.data.online.lobby.players[0]?.appearance96.hairColor==='green');
+  const southA={key:'a-idle',name:'Navegante',action:'idle',direction:'south',coat:6},southB={...southA,key:'b-idle',name:'Companheiro'};
+  await Promise.all([armPeerComparison(p,q,southA),armPeerComparison(q,p,southB)]);
+  const [aIdle,aRemote]=await comparePeerFrames(p,q,southA.key),[bIdle,bRemote]=await comparePeerFrames(q,p,southB.key);
+  const manifest=JSON.parse(await readFile('hd-position-approved.json','utf8'));
+  assert.equal(aRemote.revision,manifest.revision);assert.equal(bRemote.revision,manifest.revision);
+  assert.equal(aIdle.weapon,0);assert.equal(bIdle.weapon,0);assert.notEqual(aIdle.pixels,bIdle.pixels,'viewers must show each player’s own appearance');
+  for(const page of [p,q])await page.waitForFunction(()=>['Navegante','Companheiro'].every(name=>(globalThis as any).appliedPeerPositions.some((a:any)=>a.name===name&&a.action==='idle'&&a.direction==='south')),null,{timeout:30000});
+  const coatId=await p.evaluate(()=>globalThis.MareGameSession.data.online.originalInventory.equipment.coat.id);
+  await armPeerComparison(p,q,{...southA,key:'a-coat-removed',coat:null});
+  await p.evaluate(()=>globalThis.MareGameSession.command('items.unequip',{slot:'coat'}));
+  const [withoutCoat]=await comparePeerFrames(p,q,'a-coat-removed');assert.notEqual(withoutCoat.pixels,aIdle.pixels);
+  await armPeerComparison(p,q,{...southA,key:'a-coat-restored'});
+  await p.evaluate(itemId=>globalThis.MareGameSession.command('items.equip',{itemId}),coatId);
+  const [restored]=await comparePeerFrames(p,q,'a-coat-restored');assert.equal(restored.pixels,aIdle.pixels);
+  for(const [key,capture] of [['a-idle',aIdle],['a-observed',aRemote],['b-idle',bIdle],['b-observed',bRemote],['a-coat-removed',withoutCoat]])await writeFile(resolve(out,key+'.png'),Buffer.from(capture.pixels.split(',')[1],'base64'));
+  console.log('Two isolated sessions: locally and remotely painted pixels match, shared approved offsets were applied and an equipment change was reflected in both views.');
   // Hidden load/status labels must not churn DOM on every animation frame.
   await p.waitForFunction(()=>document.querySelector('#worldLoading')?.getAttribute('data-state')==='ready');
   await p.evaluate(`(() => {
@@ -41,6 +64,7 @@ await authDatabase(async f=>{
   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.characters')).rows[0].n,2);
   const before=await p.evaluate(()=>globalThis.__mareDiagnostics().sharedLobby.players[0]);
   assert.equal(before.name,'Companheiro');
+  await armPeerComparison(q,p,{...southB,key:'b-walking-east',action:'walk',direction:'east'});
   await q.keyboard.down('ArrowRight');
   try{
    // The world loop consumes held input when the previous server command settles.
@@ -49,8 +73,20 @@ await authDatabase(async f=>{
     const peer=globalThis.__mareDiagnostics().sharedLobby.players[0];
     return peer?.name===name&&Math.abs(peer.x-x)>20;
    },before,{timeout:30000});
+   const [walking,observed]=await comparePeerFrames(q,p,'b-walking-east');
+   assert.equal(observed.revision,manifest.revision);await writeFile(resolve(out,'b-walking-east.png'),Buffer.from(walking.pixels.split(',')[1],'base64'));
   }finally{await q.keyboard.up('ArrowRight');}
   await p.screenshot({path:resolve(out,'two-players-original-port.png')});console.log('two isolated accounts visible; authoritative movement rendered');
+  await q.screenshot({path:resolve(out,'companion-view.png')});
+  await p.route('**/online-state',(r:any)=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'fixture_unavailable'})}));
+  await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===0);
+  await armPeerComparison(q,p,{...southB,key:'b-after-resume',direction:'east'});
+  await p.unroute('**/online-state');
+  const [afterResume]=await comparePeerFrames(q,p,'b-after-resume');
+  assert.equal(afterResume.appearance.hairColor,'green');
+  await writeFile(resolve(out,'b-after-resume.png'),Buffer.from(afterResume.pixels.split(',')[1],'base64'));
+  console.log('The observer recovered after a failed snapshot and drew the same actor after the connection resumed.');
+  if(process.env.MARE_QA_VISUAL_ONLY){assert.deepEqual(errors,[]);return;}
   // Reproduce the original stutter with real requests delayed by 100 ms.
   // Frame-normalized checks distinguish a position jump from a busy CI renderer.
   await q.waitForTimeout(1000);
@@ -101,9 +137,6 @@ await authDatabase(async f=>{
   await q.waitForFunction(()=>globalThis.MareGameSession.available&&!globalThis.MareGameSession.busy&&!globalThis.MareGameSession.pending);
   await q.evaluate(()=>globalThis.MareGameSession.command('profile.appearance',{appearance:{...globalThis.MareGameSession.data.online.profile.appearance,hairColor:'green'}}));
   await p.waitForFunction(()=>globalThis.MareGameSession.data.online.lobby.players[0]?.appearance96.hairColor==='green');
-  await p.route('**/online-state',(r:any)=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'fixture_unavailable'})}));
-  await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===0);
-  await p.unroute('**/online-state');await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===1);
   await q.waitForFunction(()=>globalThis.MareGameSession.available&&!globalThis.MareGameSession.busy&&!globalThis.MareGameSession.pending);
   let limited=0;for(const page of [p,q])page.on('response',(r:any)=>{if(r.status()===429)limited++;});
   for(let turn=0;turn<22;turn++){const key=turn%2?'ArrowLeft':'ArrowRight',old=turn%2?'ArrowRight':'ArrowLeft';for(const page of [p,q]){await page.keyboard.up(old);await page.keyboard.down(key);}await p.waitForTimeout(3000);}

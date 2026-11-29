@@ -202,7 +202,7 @@ test('anticipation is bounded and a weaponless pose cannot borrow a visible weap
  core.clearWorldVisual();
 });
 
-test('the first actor waits for eight directional cycles while requests stay asynchronous and share the exact routes',async()=>{
+test('the first ready frame appears while the remaining directional poses warm in the background',async()=>{
  const {core,player,jobs,draw,ctx}=fixture();
  const directions=['north','east','south','west'];
  const actions=[{action:'attack',essential:true}];
@@ -221,7 +221,13 @@ test('the first actor waits for eight directional cycles while requests stay asy
   assert.equal(job.options.compactFrames,true);
   job.resolve(visual(o.action+'/'+o.direction));
   await settle();
-  if(index<11)assert.equal(draw(east),false);
+  assert.equal(draw(east),true);
+  assert.equal(core.worldVisual().displayed.exact,index!==0);
+  if(index===0){
+   assert.equal(core.worldVisual().displayed.direction,'south');
+   assert.equal(core.worldVisual().preparation.essentialReady,false);
+   assert.equal(core.worldVisual().preparation.prepared,1);
+  }
  }
  assert.deepEqual(Array.from(core.worldVisual().preparation.readyWalks),directions);
  assert.deepEqual(Array.from(core.worldVisual().preparation.readyIdles),directions);
@@ -242,6 +248,61 @@ test('the first actor waits for eight directional cycles while requests stay asy
  core.primeWorldVisual(player,{direction:'west',actions});
  await settle();
  assert.equal(jobs.length,13);
+ core.clearWorldVisual();
+});
+
+test('cold attacks during a turn use ready HD while their exact pose is queued',async()=>{
+ const {core,player,jobs,draw,ctx}=fixture();
+ const actions=[{action:'attack',essential:true}];
+ core.primeWorldVisual(player,{direction:'south',actions});
+ assert.equal(draw(),false);
+ await settle();
+ jobs[0].resolve(visual('south idle'));
+ await settle();
+ assert.equal(draw(),true);
+ const attack={action:'attack',direction:'north',progress:.4};
+ assert.equal(draw(attack),true);
+ assert.equal(core.worldVisual().displayed.exact,false);
+ assert.equal(ctx.frames.at(-1),'south idle');
+ assert.equal(jobs[1].requested.options.direction,'south');
+ jobs[1].resolve(visual('south walk'));
+ await settle();
+ assert.equal(jobs[2].requested.options.action,'attack');
+ assert.equal(jobs[2].requested.options.direction,'north');
+ jobs[2].resolve(visual('north attack'));
+ await settle();
+ assert.equal(draw(attack),true);
+ assert.equal(core.worldVisual().displayed.exact,true);
+ assert.equal(ctx.frames.at(-1),'north attack');
+ assert.equal(draw({action:'idle',direction:'east'}),true);
+ assert.equal(core.worldVisual().displayed.exact,false);
+ assert.equal(ctx.frames.at(-1),'north attack');
+ core.clearWorldVisual();
+});
+
+test('a weaponless cast is ready only after its exact clip has been prepared',async()=>{
+ const {core,player,jobs,draw,ctx}=fixture();
+ player.equipment.weapon={def:0};
+ core.primeWorldVisual(player,{actions:[{action:'attack-unarmed',weaponless:true,essential:true}]});
+ await settle();
+ jobs[0].resolve(visual('armed idle'));
+ await settle();
+ assert.equal(draw(),true);
+ const attack={action:'attack-unarmed',direction:'south',weaponless:true,progress:.4};
+ assert.equal(core.combatVisualState(player,attack),'loading');
+ assert.equal(jobs[1].requested.options.action,'attack-unarmed');
+ jobs[1].resolve(visual('weaponless attack'));
+ await settle();
+ assert.equal(core.combatVisualState(player,attack),'ready');
+ assert.equal(core.combatVisualState(player),'loading');
+ const count=jobs.length;
+ assert.equal(draw(attack),true);
+ assert.equal(ctx.frames.at(-1),'weaponless attack');
+ assert.equal(core.worldVisual().displayed.exact,true);
+ assert.equal(core.worldVisual().displayed.weaponless,true);
+ assert.equal(jobs.length,count);
+ assert.equal(draw(),true);
+ assert.equal(ctx.frames.at(-1),'armed idle');
  core.clearWorldVisual();
 });
 
