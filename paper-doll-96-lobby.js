@@ -503,6 +503,30 @@
         weaponless:worldDrawn.entry.options.weaponless,source:worldDrawn.entry.bundle?.coverage?.[0]?.source,exact:worldDrawn.entry===worldRequest}:null}:null;
     const worldReady=player=>!!player&&worldRequest?.state==='ready'&&
       sameWorldIdentity(worldRequest,{identity:visualIdentity(player),revision:positionRevision(approved)});
+    function combatVisualState(player,options){
+      if(player.zoanTransformed)return 'ready';
+      if(root.MareVisualCompletoRenderer?.equipped(player))
+        return root.MareVisualCompletoRenderer.combatReady(player,options)?'ready':'loading';
+      const plan=worldPrime;
+      if(!sameWorldIdentity(plan,{identity:visualIdentity(player),revision:positionRevision(approved)}))return 'loading';
+      const check=pose=>{
+        const entry=worldPoses.get(pose.key);
+        if(entry?.bundle)return 'ready';
+        return entry?.state==='failed'&&entry.retryAt===null?'failed':'loading';
+      };
+      if(options){
+        const key=worldPoseKey(player,{...options,action:worldAction(options.action),direction:directionOf(options.direction)},plan.identity,plan.revision);
+        return check({key});
+      }
+      let state='ready',found=false;
+      for(const pose of plan.planned.values())if(pose.combat){
+        found=true;
+        const value=check(pose);
+        if(value==='failed')return value;
+        if(value==='loading')state=value;
+      }
+      return found?state:'loading';
+    }
     async function prepareWorldPose(entry){
       const {player,options,positions,controller:{signal}}=entry;
       if(!entry.bundle)entry.state='loading';
@@ -629,7 +653,8 @@
     function drainWorldPrime(plan){
       if(plan!==worldPrime||plan.running||!plan.queue.size)return;
       const next=plan.queue.get(worldRequest?.key)||
-        [...plan.queue.values()].find(entry=>entry.options.direction===plan.facing)||plan.queue.values().next().value;
+        [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat&&entry.options.direction===plan.facing)||
+        [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat)||plan.queue.values().next().value;
       plan.queue.delete(next.key);
       plan.running=next;
       void prepareWorldPose(next).finally(()=>{
@@ -699,8 +724,10 @@
         for(const direction of directions)for(const variant of variants){
           const options={action:variant.action,direction,weaponless:!!variant.weaponless,consumer:'world'};
           const key=worldPoseKey(player,options,identity,revision);
-          plan.planned.set(key,{...options,key,required:variant.required||!!plan.planned.get(key)?.required});
+          plan.planned.set(key,{...options,key,required:variant.required||!!plan.planned.get(key)?.required,combat:!locomotion(variant.action)});
         }
+        // Start with the visible idle, then warm the attacks in all directions.
+        // The draw loop can still promote the walk the user is actually making.
         for(const pose of plan.planned.values())if(!worldPoses.has(pose.key))requestWorldVisual(player,pose,{publish:false});
       }
       if(plan.retryAt<=performance.now()&&!plan.running){
@@ -908,7 +935,7 @@
       return true;
     }
     const peerVisual=()=>({draws:peerDraws,poses:peerPoses.size,displayed:[...peerStates].map(([id,{requested,displayed}])=>({id,requested:requested?.options,state:requested?.state,positionRevision:displayed?.entry.revision,exact:displayed?.entry===requested,coverage:displayed?.entry.bundle?.coverage??[]}))});
-    return {ready,snapshot,draw,drawPeer,retainPeers,peerVisual,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
+    return {ready,snapshot,draw,drawPeer,retainPeers,peerVisual,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,combatVisualState,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
   }
   root.MarePaperDoll96Lobby={create,enabled,defaults,slots,outfit,appearanceLook,assetReferences,validateRelease,frameAt,directionOf,actions:Object.freeze(actions),restAliases,worldAction,selectWorldHD,selectWorldHDOnly,portraitPlayer};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.MarePaperDoll96Lobby;

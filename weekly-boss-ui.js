@@ -367,6 +367,7 @@
    weekly_boss_map_unavailable:'Marineford indisponível.',weekly_boss_balance_required:'Revise o balanceamento antes da abertura.',
    weekly_boss_config_required:'Salve a configuração do almirante selecionado.',weekly_boss_config_invalid:'Confira a configuração.',weekly_boss_spawn_blocked:'Local ou alcance inválido.',
    weekly_boss_revision_conflict:'A configuração mudou. Atualize o painel.',
+   combat_visual_unavailable:'A animação de combate ainda não está disponível.',
    control_required:'Retome o controle do personagem.',pending_command:'Aguarde a confirmação da operação.',weekly_boss_busy:'O evento está ocupado. Tente novamente.'};
   function publicEntry(dialog,payload) {
    if(payload.op==='leave')return true;

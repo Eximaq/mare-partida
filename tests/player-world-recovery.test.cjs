@@ -280,7 +280,7 @@ test('cold attacks during a turn use ready HD while their exact pose is queued',
  core.clearWorldVisual();
 });
 
-test('a weaponless cast uses a primed unarmed idle while its clip is loading',async()=>{
+test('a weaponless cast is ready only after its exact clip has been prepared',async()=>{
  const {core,player,jobs,draw,ctx}=fixture();
  player.equipment.weapon={def:0};
  core.primeWorldVisual(player,{actions:[{action:'attack-unarmed',weaponless:true,essential:true}]});
@@ -288,15 +288,19 @@ test('a weaponless cast uses a primed unarmed idle while its clip is loading',as
  jobs[0].resolve(visual('armed idle'));
  await settle();
  assert.equal(draw(),true);
- const standby=jobs[1].requested.options;
- assert.equal(standby.action,'idle');
- assert.equal(standby.weaponless,true);
- jobs[1].resolve(visual('weaponless idle'));
+ const attack={action:'attack-unarmed',direction:'south',weaponless:true,progress:.4};
+ assert.equal(core.combatVisualState(player,attack),'loading');
+ assert.equal(jobs[1].requested.options.action,'attack-unarmed');
+ jobs[1].resolve(visual('weaponless attack'));
  await settle();
- const attack={action:'attack-unarmed',weaponless:true,progress:.4};
+ assert.equal(core.combatVisualState(player,attack),'ready');
+ assert.equal(core.combatVisualState(player),'loading');
+ const count=jobs.length;
  assert.equal(draw(attack),true);
- assert.equal(ctx.frames.at(-1),'weaponless idle');
+ assert.equal(ctx.frames.at(-1),'weaponless attack');
+ assert.equal(core.worldVisual().displayed.exact,true);
  assert.equal(core.worldVisual().displayed.weaponless,true);
+ assert.equal(jobs.length,count);
  assert.equal(draw(),true);
  assert.equal(ctx.frames.at(-1),'armed idle');
  core.clearWorldVisual();

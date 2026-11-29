@@ -11257,6 +11257,18 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const clock=r.hdKind==='weapon'?[r.timeline,r.fps,r.orderedAttack,r.visualSampling]:r.pack.directions[r.direction].clip;
   return JSON.stringify([r.id,r.hdKind,r.resolvedAction??r.action,r.direction,clock,r.colorAppearance||player.appearance96||{},r.cosmeticLayers]);
  }
+ // Draw work for the local player and nearby peers runs on the same thread.
+ // Share their budget so two independent queues cannot spend a frame each.
+ let worldBakeDeadline=0,worldBakePause=null;
+ async function worldBakeTurn(){
+  if(worldBakePause)await worldBakePause;
+  if(performance.now()<worldBakeDeadline)return;
+  if(!worldBakePause)worldBakePause=new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
+   worldBakeDeadline=performance.now()+5;
+   worldBakePause=null;
+  });
+  await worldBakePause;
+ }
  // A committed bundle owns rendered frame surfaces, outside the opportunistic
  // preview cache. Share decoded sources across all poses of one preparation.
  async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,positions=null,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
@@ -11267,9 +11279,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const clearSources=()=>{const canvases=new Set();for(const frames of sources.values())for(const {canvas} of frames.values())canvases.add(canvas);for(const canvas of canvases){canvas.width=0;canvas.height=0;}sources.clear();};
   const clearEditors=()=>{for(const editor of editors.values())editor.drop?.();editors.clear();};
   const bake=bakePositions&&!inspectPositions;
-  let batchStarted=bake?performance.now():0;
   const yieldFrame=()=>new Promise(resolve=>setTimeout(resolve,0));
-  const yieldWorld=()=>performance.now()-batchStarted>=8?yieldFrame().then(()=>{batchStarted=performance.now();}):null;
+  const yieldWorld=()=>worldBakePause||performance.now()>=worldBakeDeadline?worldBakeTurn():null;
   const decode=path=>{
    if(!decoded.has(path))decoded.set(path,Promise.resolve().then(()=>loadShared(path)).catch(e=>{throw Object.assign(Error(path+': '+e.message,{cause:e}),{asset:path});}));
    return decoded.get(path);
@@ -11315,9 +11326,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
         if(holds&&!Number.isSafeInteger(phase))throw Error('Fase autoral inválida: '+r.id+' / '+frame);
         if(holds&&compositions.has(phase)){frames.set(frame,compositions.get(phase));continue;}
         const loaded=Promise.all(framePaths(frame).map(async path=>{entry.images.set(path,await decode(path));}));
-        // Put only the next distinct walking frame behind the current one in
-        // the shared image queue so I/O can overlap without flooding it.
-        if(bake&&pose.options.action==='walk'){
+        // Decode the next distinct frame as the current frame is composed.
+        // A single frame of lookahead keeps the shared image queue bounded.
+        if(bake){
          for(let next=i+1;next<frameCount;next++){
           const ahead=frameAtTick(next),aheadPhase=holds?.[ahead];
           if(ahead===frame||frames.has(ahead)||holds&&(aheadPhase===phase||compositions.has(aheadPhase)))continue;
@@ -11326,6 +11337,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
          }
         }
         await loaded;
+        const turn=bake?yieldWorld():null;
+        if(turn)await turn;
         signal?.throwIfAborted();
         if(r.femaleNamedHairRecord)femaleNamedHairRegistry.compose(r,r.femaleNamedHairRecord,entry.images);
         validateFrameHead(r,frame,entry);

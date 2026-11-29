@@ -1,5 +1,13 @@
 ## 29/11/2026 — Combate HD, jogadores remotos e Jornal do Morgan
 
+## 29/11/2026 — Ataques HD prontos antes do golpe
+
+- Os clipes da direção e da arma atuais são preparados em segundo plano. O relógio da ação só começa com a animação disponível.
+- O cliente online prepara o combate antes de confirmar viagem, habilidade, caçada, grupo ou arena. A simulação autoritativa e as regras de dano foram preservadas.
+- A preparação reduz trabalho repetido e divide o orçamento de composição entre o personagem e os vizinhos.
+- Cache vazio no Chromium: adaga #12 e Ciborgue #118 desenharam o clipe correto desde o primeiro quadro. Ataques repetidos nas quatro direções fizeram zero novas solicitações de ZIP e zero recomposições.
+
+
 Base `60115c2f`, branch `fix/combate-visual-e-jornal`. As adagas #12 e #13 no Sul agora montam roupas e estilos de cabelo e olhos para pele Clara. O mapa usa o mesmo compositor e o manifesto aprovado da bancada para o personagem local e para os demais jogadores. A preparação exibe a primeira pose HD pronta e mantém uma pose compatível durante as transições. Os pacotes HD já verificados são compartilhados com descarte limitado por memória.
 
 O Jornal do Morgan passa a receber publicações gerais do servidor. Lotes antigos podem ser importados pela identificação de origem e recompensa, preservando anexos e recibos no Correio. [Carregamento e medidas](CARREGAMENTO-E-RENDERIZACAO-HD.md) · [Publicações e migração do Correio](CENTRAL-NAVEGANTE-HD.md).

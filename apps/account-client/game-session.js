@@ -244,7 +244,7 @@
       available = false,
       renewing = null,
       readVersion = 0;
-    let networkSample=null;
+    let networkSample=null, prepareCombat=null;
     let csrfCache=null,csrfFlight=null,csrfGeneration=0;
     const clearCsrf=()=>{csrfGeneration++;csrfCache=null;csrfFlight=null;};
     function csrfToken(){
@@ -474,13 +474,21 @@
       readFrame,
       async createCharacter(payload){await api("/v1/characters",payload);await read();},
       acquire,
+      setCombatPreparation(callback){prepareCombat=callback;},
       async command(action, payload = {}) {
         if (!validIntent(action, payload)) throw fault("invalid_intent");
         if (pending) throw fault("pending_command");
         if (!available || !control || !data?.character)
           throw fault("control_required");
+        const characterId=data.character.id, lease=control;
+        const preparation=prepareCombat?.(action,payload);
+        if(preparation){
+          if(!await preparation)throw fault('combat_visual_unavailable');
+          if(pending)throw fault('pending_command');
+          if(!available||control!==lease||data?.character?.id!==characterId)throw fault('control_required');
+        }
         const intent = {
-          characterId: data.character.id,
+          characterId,
           requestId: uuid(),
           expectedVersion: data.online.state.version,
           action,

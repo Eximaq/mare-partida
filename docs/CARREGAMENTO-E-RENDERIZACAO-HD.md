@@ -57,4 +57,19 @@ O cache anterior mantinha oito pacotes por índice. A preparação voltava a sol
 
 O primeiro ataque antecipado usou a pose HD de continuidade enquanto o clipe exato era preparado. O tempo de preparação inclui leitura, verificação de integridade, decodificação e composição. As medições comparam esse cenário local e o cache de recursos do renderizador. A primeira pose de um conjunto frio ainda precisa terminar de carregar.
 
+## Preparação do ataque antes da execução
+
+A fila do personagem prepara os ataques direcionais a partir do equipamento atual. O mapa, a caminhada e as janelas continuam disponíveis. O ataque local só inicia o relógio depois que o clipe da direção está pronto. Habilidades verificam a pose antes de consumir recursos. O cliente online aguarda o preparo antes de enviar comandos que iniciam combate, inclusive entradas em instâncias e a confirmação de prontidão do grupo. Uma caçada que já estava em execução no servidor ao reconectar continua seguindo a simulação do servidor. O navegador apresenta os próximos ataques quando as artes estiverem disponíveis.
+
+A fila removeu uma variação genérica de habilidade que já reutilizava o ataque da classe. A decodificação antecipa o próximo quadro distinto. As composições do jogador e dos vizinhos compartilham um orçamento de 5 ms entre operações e cedem tempo ao navegador. Uma operação individual ainda pode exceder esse orçamento.
+
+Validação no Chromium desktop com o mapa e os conjuntos HD, cache vazio a cada comparação e base `0ffdb373`. A tentativa de ataque ocorreu logo depois de aparecer o primeiro repouso, mirando Leste.
+
+| Cenário | Primeiro golpe com clipe exato | Preparo do conjunto | Maior tarefa longa durante o preparo |
+| --- | ---: | ---: | ---: |
+| Adaga #12, anterior → atualizado | 0 de 32 → 40 de 40 quadros | 5,96 s → 4,58 s | 411 ms → 68 ms |
+| Ciborgue #118, anterior → atualizado | 0 de 41 → 40 de 40 quadros | 4,71 s → 3,33 s | 278 ms → 72 ms |
+
+Na tentativa antecipada, o clipe ficou pronto cerca de 139 ms e 247 ms depois da intenção, respectivamente, antes de o golpe começar. Com o conjunto preparado, os ataques nas quatro direções reutilizaram as composições sem baixar ZIPs nem recompor clipes. O percentil 95 do intervalo entre quadros neste ensaio passou de aproximadamente 33 ms para 17 ms. O resultado mede os casos ensaiados no navegador local.
+
 Foram cobertas em regressões focadas a resposta obsoleta após trocar equipamento, a mudança de direção durante o ataque, o retorno ao repouso e a continuidade durante a conjuração sem reapresentar a arma. O teste da adaga masculina cobre 54 quadros e 68 consultas de estilos alternativos. As armas #12 e #13 também foram conferidas no mapa Sul com as Vestes do Santuário, luvas, calça, botas e tiara.
