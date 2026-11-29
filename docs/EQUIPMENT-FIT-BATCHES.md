@@ -77,10 +77,36 @@ a proposta aprovada, com paridade masculino/feminino. Controles com armas
 108 capturas dos outros nove peitorais e 62 capturas sem luvas; esses grupos
 se sobrepõem. Não foi repetida a auditoria ampla.
 
-## Próximo lote já autorizado
+## Lote 3 concluído — cabelo do diadema 157 (proposta 05)
 
-Proposta 05: remover o cabelo base duplicado sob o diadema 157 e verificar
-a mesma causa nos demais itens de cabeça. Itens 18/19 continuam excluídos.
+- `headgear-visibility.js` passa o item 157 de `none` para `full`. A arte do
+  diadema já contém o penteado branco; o cabelo base deixa de aparecer por
+  baixo dele. A política compartilhada atende masculino e feminino.
+- O penteado e a cor salvos não são alterados. Ocultar ou retirar o diadema
+  restaura o cabelo escolhido, inclusive após usar o mesmo renderizador.
+- Categoria conferida: 129, 136, 143, 150, 157, 164, 171 e 178, nas quatro
+  direções. Os 32 PNGs isolados e 64 seleções de metadados mostram que apenas
+  157 tem essa causa. Nos outros itens, penas/tecido não são cabelo incorporado,
+  e as tiaras abertas precisam do cabelo base. Políticas restantes preservadas.
+- JSON, posições, escala, sprites e regras de 18/19 não foram modificados.
+
+Verificação focada: `tests/rework-diadema157-hair-ownership.cjs` falhou antes
+e passou depois, com 43 quadros reais nos dois personagens, retorno exato ao
+ocultar/retirar, cabelo feminino bob/rosa e aparência salva imutável. A
+comparação de cabelo em SOUTH preserva as amostras de íris do rosto, que têm
+comportamento de paleta preexistente independente desta correção.
+
+`tests/headgear-visibility.test.cjs` também passou; seu fixture histórico
+ausente no checkout foi recuperado do blob local de HEAD, sem alterá-lo.
+Sintaxe e diff conferidos. As 84 comparações antes/depois de repouso/caminhada
+mantêm todos os pixels em y >= 200; as mudanças ficam na cabeça. Entrega em
+prancha frente/costas dos dois personagens e GIF com 16 quadros.
+
+## Continuidade autorizada
+
+As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
+distintas abaixo continuam abertas; cada novo lote deve mostrar seu resultado
+antes/depois e estender a correção somente aos itens com a mesma causa.
 
 Não solicitar nova aprovação para essas cinco propostas ou sua extensão aos
 itens com a mesma causa. A aprovação não justifica aplicar uma transformação
@@ -97,6 +123,9 @@ que piorou uma peça de outra direção.
 - Luvas 26/25/145 no ataque de foco: deformação interna de punho/palma/dedos.
 - Diadema 157: continuidade de escala entre repouso e caminhada, distinta
   da duplicação de cabelo aprovada.
+- Diadema 157 no feminino NORTH: pequeno contorno da cabeça visível acima
+  do penteado branco. A região da cabeça nos quadros 0/8/15 é idêntica à
+  proposta aprovada; o lote 3 não altera esse encaixe nem presume sua causa.
 - Chapéus 143/150 e cobertura lateral calça133/bota134: suspeitas documentadas,
   sem transformar automaticamente abertura intencional em defeito.
 
