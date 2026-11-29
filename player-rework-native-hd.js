@@ -5876,13 +5876,13 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   }else if(slot==='torso'){
    row=outfitById.get('male-torso'+item+'-'+dir+'-frozen-attack-native-candidate')||
     outfitById.get(family+'-coat'+item+'-native');
-   if(item===172&&['east','west'].includes(dir)&&!registeredEquipment(player,o)?.weapon){
-    const fitted=selectOwnC172LateralPunch({...naked,__reworkSubset:false},o,null);
-    if(fitted?.nativeCoat172LateralContact)row=fitted;
+   if(item===172&&['east','west','north'].includes(dir)&&!registeredEquipment(player,o)?.weapon){
+    const fitted=dir==='north'?selectOwnC172NorthContact({...naked,__reworkSubset:false},o,null):selectOwnC172LateralPunch({...naked,__reworkSubset:false},o,null);
+    if(fitted?.nativeCoat172LateralContact||fitted?.nativeCoat172NorthContact)row=fitted;
    }
    // C172's fitted sleeve/core panels have their own names. The coat prefix
    // alone retains only its tail and loses the torso and authored punch joints.
-   own=l=>l.id.startsWith('coat'+item+'-')||row?.nativeCoat172LateralContact&&
+   own=l=>l.id.startsWith('coat'+item+'-')||(row?.nativeCoat172LateralContact||row?.nativeCoat172NorthContact)&&
     !l.id.startsWith('base:')&&['top','underArms'].includes(l.slot);
   }else if(slot==='boots'){
    row=outfitById.get(family+'-boots'+item+'-isolated-candidate');
@@ -5909,7 +5909,13 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
     donor.poses.forEach((p,i)=>{anchors.poses[i][joint]=p[joint];});
    }
   }
-  const layers=raw.map(l=>({...l,source:l.frames?.[0]||l.source}));
+  const north172=slot==='torso'&&item===172&&dir==='north'&&row.nativeCoat172NorthContact;
+  const layers=raw.map(l=>({...l,source:l.frames?.[0]||l.source,
+   // The measured North punch shortens its projected arm. Keep each sleeve
+   // attached to both joints instead of retaining its standing length.
+   ...(north172&&l.binding?.kind==='rigid'&&/^cloth:(?:LEFT|RIGHT) (?:SHOULDER|ELBOW)$/.test(l.binding.a)?
+    {binding:{...l.binding,kind:'bone'}}:{}),
+   ...(north172&&l.id==='coat-front-LEFT-upper'?{depth:99.9}:{})}));
   const phaseFits=[];
   if(slot==='boots'&&dir==='south'&&row.bodyOcclusion?.layerId==='skin-arms-phase'){
    for(const side of ['left','right']){
@@ -5985,6 +5991,23 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    return {...l,depth:depth+l.depth/100000};
   });
   return {...group,layers,source:own.sourceRecord,repair:fitted.skinRepairLayers,mirrored:fitted.preMirroredLayers};
+ }
+ function northPunchCoat172Entry(r,entry){
+  if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||r.direction!=='north')return entry;
+  const d=r.pack.directions.north,upper='176ed16e16d1f1b105ef27c03e894120ff729648c80d1aa0ffc1a7cccada965c',
+   lower='7a525db281321c3c34e15dfbb9889fc1d6028caf176f4387ef67313dfedcb36d';
+  if(d.clip.frames!==8||d.clip.fps!==12||!d.layers.some(l=>l.id==='coat-front-LEFT-upper'&&l.source===upper&&l.binding?.kind==='bone')||
+     !d.layers.some(l=>l.id==='coat-front-LEFT-lower'&&l.source===lower&&l.binding?.kind==='bone'))return entry;
+  if(!entry.northCoat172Upper){
+   const a=entry.images.get(ownOutfitPaths+upper+'.png'),b=entry.images.get(ownOutfitPaths+lower+'.png');
+   if([a,b].some(im=>im?.width!==512||im.height!==512))throw Error('Missing original coat172 North sleeve panels');
+   const tile=makeCanvas(512,512),ctx=tile.getContext('2d');ctx.imageSmoothingEnabled=false;
+   // The inner edge opens under the fur as the upper arm rotates. A narrow
+   // underlap from this same sleeve supplies its own fabric and shading.
+   ctx.drawImage(b,197,232,15,18,203,213,15,18);ctx.drawImage(a,0,0);entry.northCoat172Upper=tile;
+  }
+  const images=new Map(entry.images);images.set(ownOutfitPaths+upper+'.png',entry.northCoat172Upper);
+  return {...entry,images};
  }
  function walkingCoat158Pass(r,frame){
   if(r.femaleSharedBase||r.body!=='male'||r.hdKind||r.action!=='walk'||r.direction!=='west'||!r.mirrorX)return null;
@@ -10618,6 +10641,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   return {...result,info:{...result.info,source:r.id}};
  }
  function composeFrame(r,frame,entry,trackBounds=false){
+  entry=northPunchCoat172Entry(r,entry);
   const coat=walkingCoat158Pass(r,frame);
   if(coat)entry.walkingCoat158Tiles??=new Map();
   entry.walkingTrouserTiles??=new Map();

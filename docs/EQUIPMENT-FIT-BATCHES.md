@@ -238,6 +238,28 @@ permanece separada, sem agravar as fases identificadas neste lote.
 
 Os seis itens do lote estão acompanhados de pranchas e animações antes/depois.
 
+## Lote 6 — continuidade dos encaixes e ataques
+
+### Casaco 172 no soco NORTH concluído
+
+- O filtro da montagem independente descartava os painéis `coat-front-*` e
+  deixava apenas um fragmento da cauda. O passe agora seleciona o conjunto
+  próprio completo do 172, preservando a anatomia atual e a arte da peça.
+- As quatro partes de manga acompanham ambas as juntas da trilha medida
+  `cloth:*`. A manga acompanha o encurtamento do antebraço pela perspectiva
+  durante o soco, em vez de manter o comprimento do repouso.
+- A junção interna esquerda usa uma pequena sobreposição de tecido da
+  própria manga, sob o painel e a gola. O tronco, a capa e seus ornamentos
+  permanecem originais. O bitmap auxiliar é calculado uma vez por entrada.
+- Foram comparados os oito quadros nos dois corpos: 32 PNGs antes/depois,
+  sem erros de posicionamento. Os 28 controles de outros peitorais NORTH,
+  direções do 172 e caminhada do 158 mantêm seus planos exatamente iguais.
+- `tests/rework-punch-coat172-north.test.cjs` falhou na base pela ausência
+  do núcleo da roupa e passou no candidato e na integração. Confere cobertura
+  do tronco/junção, alcance das mangas e paridade corporal nas oito fases.
+- A arte de luva direita ausente em parte deste ataque é uma causa distinta,
+  confirmada nas dez fontes NORTH. Não foi substituída por tecido da manga.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -254,9 +276,13 @@ que piorou uma peça de outra direção.
   resíduos da camada de preenchimento e as fases conservadas descritas no
   lote 5; o encaixe não foi declarado perfeito em todos os quadros.
 - Casaco 172 no soco: a restauração lateral foi integrada no lote 4 com sua
-  reflexão própria. Persistem NORTH e a pequena fresta lateral do quadro 2.
+  reflexão própria; NORTH foi concluído no lote 6. A pequena fresta lateral
+  do quadro 2 permanece separada.
 - As dez luvas no ataque de foco SOUTH: deformação interna de punho/palma/dedos
   confirmada na categoria inteira, ampliando o diagnóstico inicial de 26/25/145.
+- As dez luvas no soco NORTH: a metade direita das fontes está vazia nos
+  quadros 1–6, embora a mão permaneça visível na anatomia. O material existe
+  nos quadros 0/7; não se trata de pele desenhada por cima de uma luva montada.
 - Diadema 157: continuidade de escala entre repouso e caminhada, distinta
   da duplicação de cabelo aprovada.
 - Diadema 157 no feminino NORTH: pequeno contorno da cabeça visível acima

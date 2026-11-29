@@ -115,7 +115,7 @@ preservar o apoio sobre a anatomia real e o pivô dos ajustes aprovados.
 | 130, 137, 144, 165, 179 | Ordem da manga WEST idle/walk corrigida no lote 2; os protótipos de vínculo genérico no soco abriram recortes do tronco e não foram integrados. |
 | 151 | Revisado; o protótipo genérico de soco eliminava tecido legítimo e foi descartado. |
 | 158 | Ordem da manga corrigida no lote 2. No lote 5, a manga WEST da caminhada sem arma foi registrada sobre o braço nos 16 quadros; o tecido original do tronco/cinto foi preservado para não abrir o recorte que existia na fonte. Resultado compartilhado nos dois personagens e controles fora do escopo idênticos. |
-| 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. NORTH e resíduos pontuais de mão/cotovelo continuam separados. |
+| 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. No lote 6, NORTH recupera os painéis próprios e o comprimento das mangas acompanha a trilha medida do braço. A pequena fresta lateral F2 permanece separada. |
 
 ### Luvas
 
@@ -135,6 +135,13 @@ usa dedos curvados em outra pose, diferente da palma aberta atual. Trocar
 diretamente pelo raster histórico também exigiria novo registro anatômico;
 não é uma correção pronta que estava apenas fora do caminho de composição.
 
+No soco NORTH, foi confirmada outra falha na categoria inteira: a metade
+direita das dez fontes de luva não contém nenhum pixel nos quadros 1–6.
+Os quadros 0/7 contêm o material, e a mão anatômica permanece visível durante
+o golpe. Foram examinados os 80 PNGs de fonte e comparados os itens 173/25
+com o controle sem luva. A correção exige registrar a luva sobre o punho
+animado; mudar apenas a ordem de desenho não resolve a ausência do material.
+
 ### Cabeças
 
 | Itens | Resultado e pendência |
@@ -150,10 +157,11 @@ não é uma correção pronta que estava apenas fora do caminho de composição.
    com `local-backing`, preservando a anatomia e os pivôs aprovados; revisar
    as fases conservadas de 134/162/176/183. Os cinco registros laterais do
    lote 5 já foram aplicados junto das calças corrigidas.
-2. Registrar mangas e mãos do soco, incluindo NORTH do 172. A manga 158 WEST
-   da caminhada sem arma foi concluída no lote 5.
-3. Corrigir o remapeamento das dez luvas no foco, preservando perspectiva e
-   recortes próprios de cada modelo.
+2. Registrar os percursos restantes das mangas do soco, incluindo 6/7 e a
+   pequena fresta lateral F2 do 172. NORTH do 172 foi concluído no lote 6;
+   a manga 158 WEST da caminhada sem arma foi concluída no lote 5.
+3. Corrigir o remapeamento das dez luvas no foco SOUTH e restaurar o material
+   direito ausente no soco NORTH, preservando a anatomia de cada gesto.
 4. Revisar as demais famílias de ataque em imagem e resolver as questões de
    cabeça separadas da duplicação de cabelo.
 
