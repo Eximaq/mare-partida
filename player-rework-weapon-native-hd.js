@@ -2648,7 +2648,8 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   function draw(p,owner,part){
    if(!p)return;const [key,x,y]=p,url='tools/rework-combat-wardrobe/assets/'+key+'.png',im=images.get(url);
    if(!im)throw Object.assign(Error('Missing registered firearm garment'),{asset:url});
-   ownedImage(ctx,owner,part,key,im,[x,y]);
+   // A pixel-only repair can retain the original placement identity and crop.
+   ownedImage(ctx,owner,part,p[3]||key,im,[x,y]);
   }
   ctx.save();ctx.beginPath();ctx.rect(0,0,640,640);
   spans(phases[0].guard,(x,y,w,h)=>ctx.rect(x,y,w,h));ctx.clip('evenodd');
