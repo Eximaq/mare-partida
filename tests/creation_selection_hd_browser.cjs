@@ -45,7 +45,7 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  await p.locator('#classStep [data-class="sword"]').click();await p.locator('#nextToAppearance').click();
  assert(await p.locator('#creationAppearanceStudio').isVisible());
  const controls=await p.locator('#creationAppearanceStudio').evaluate(e=>e.innerHTML);
- assert(controls.includes('data-appearance'),'shared appearance component');assert(await p.locator('#creation-gender option[value=feminino]').isDisabled());const hair=await p.locator('#creationAppearanceStudio [data-appearance=hairStyle] option').nth(2).getAttribute('value');await p.locator('#creationAppearanceStudio [data-appearance=hairStyle]').selectOption(hair);
+ assert(controls.includes('data-appearance'),'shared appearance component');assert(await p.locator('#creation-gender option[value=feminino]').isEnabled(),'Female creation is available');const hair=await p.locator('#creationAppearanceStudio [data-appearance=hairStyle] option').nth(2).getAttribute('value');await p.locator('#creationAppearanceStudio [data-appearance=hairStyle]').selectOption(hair);
  await p.locator('#backToClass').click();await p.locator('#nextToAppearance').click();assert.equal(await p.locator('#creationAppearanceStudio [data-appearance=gender]').inputValue(),'masculino');assert.equal(await p.locator('#creationAppearanceStudio [data-appearance=hairStyle]').inputValue(),hair);await p.locator('#backToClass').click();assert.equal(await p.locator('[data-selected-class]').getAttribute('data-selected-class'),'sword');
  await p.locator('#backToFaction').click();assert.equal(await p.locator('#characterName').inputValue(),'Navegante');assert.equal(await p.locator('[data-faction="pirate"]').getAttribute('aria-pressed'),'true');
  for(const [width,height]of [[1920,1080],[1366,768],[1280,720],[1024,768],[760,900],[393,852],[320,568],[844,390]]){
@@ -73,5 +73,11 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  const original=await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1'));
  await p.evaluate(()=>__creationQA.create(true));await p.locator('[data-faction="marine"]').click();await p.locator('#nextToClass').click();await p.locator('[data-class="healer"]').click();
  assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),original);
- assert.deepEqual(errors,[]);console.log('Creation browser: 7 classes, 42 specials, 4 factions, 9 viewports, draft navigation, confirmation and reload passed.');
+ await p.locator('#nextToAppearance').click();
+ await p.locator('#creation-gender').selectOption('feminino');
+ assert.equal(await p.locator('#creation-gender').inputValue(),'feminino','Female draft uses the enabled appearance control');
+ await p.locator('#backToClass').click();await p.locator('#nextToAppearance').click();
+ assert.equal(await p.locator('#creation-gender').inputValue(),'feminino','Draft navigation preserves the female selection');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),original,'Female draft does not replace the confirmed male save');
+ assert.deepEqual(errors,[]);console.log('Creation browser: 7 classes, 42 specials, 4 factions, 9 viewports, male confirmation/reload and female draft navigation passed.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

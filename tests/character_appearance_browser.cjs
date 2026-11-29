@@ -18,7 +18,7 @@ async function settledPreview(p,direction){
 }
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{const p=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route(/\/game\.js(?:\?|$)/,async route=>{const response=await route.fetch();let s=await response.text();s=s.replace('  requestAnimationFrame(frame);','  window.__appearanceQA={get player(){return game},get draft(){return creationAppearanceDraft},renderer:lobby96,openCreation,openPanel,closePanel,getDerived,enterHunt,get scene(){return scene},get saveKey(){return STORAGE_KEY}};\n  requestAnimationFrame(frame);');await route.fulfill({response,body:s});});
 await p.goto(origin);await p.waitForFunction(()=>window.__appearanceQA);await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click({timeout:3000});assert(await p.locator('#appearanceStep').isVisible());assert.equal(await p.evaluate(()=>__appearanceQA.player),null);
-assert(await p.locator('#creation-gender option[value=feminino]').isDisabled());
+assert(await p.locator('#creation-gender option[value=feminino]').isEnabled());
 if(process.argv.includes('--equipment-preview')){
  const probe=async consumer=>p.evaluate(consumer=>{
   const q=__appearanceQA,player=q.player??{classId:'sword'};
@@ -49,13 +49,10 @@ if(process.argv.includes('--equipment-preview')){
  return;
 }
 if(process.argv.includes('--availability')){
- // This browser owns a disposable save. Exercise final validation as well as disabled controls.
- await p.evaluate(()=>{__appearanceQA.draft.gender='feminino';});
+ // This browser owns a disposable save. Exercise real creation, reopening and editing.
+ await p.locator('#creation-gender').selectOption('feminino');
  await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
- assert.equal(await p.evaluate(()=>__appearanceQA.player),null);
- await p.evaluate(()=>{__appearanceQA.draft.gender='masculino';});
- await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
- await p.waitForFunction(()=>__appearanceQA.player?.appearance96?.gender==='masculino');
+ await p.waitForFunction(()=>__appearanceQA.player?.appearance96?.gender==='feminino');
  const [key,legacy]=await p.evaluate(()=>[__appearanceQA.saveKey,JSON.parse(localStorage.getItem(__appearanceQA.saveKey))]);
  legacy.appearance96={...legacy.appearance96,gender:'feminino',eyeColor:'green',hairColor:'pink'};
  const preserved=[legacy.appearance96,legacy.equipment];
@@ -63,19 +60,21 @@ if(process.argv.includes('--availability')){
  await p.addInitScript(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,legacy]);
  await p.reload();await p.waitForFunction(()=>window.__appearanceQA?.player?.appearance96.gender==='feminino');
  await p.evaluate(()=>__appearanceQA.openPanel('character','appearance'));
- assert(await p.locator('#profile-eyeColor').isDisabled());assert(await p.locator('[data-appearance-apply]').isDisabled());
- await p.locator('#profile-eyeColor').evaluate(el=>{el.value='brown';el.dispatchEvent(new Event('change',{bubbles:true}));});
- await p.locator('[data-appearance-apply]').evaluate(el=>{el.disabled=false;el.click();});
- assert.deepEqual(await p.evaluate(()=>[__appearanceQA.player.appearance96,__appearanceQA.player.equipment]),preserved);
+ assert(await p.locator('#profile-eyeColor').isEnabled());assert(await p.locator('[data-appearance-apply]').isEnabled());
+ await p.locator('#profile-eyeColor').selectOption('brown');
+ assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),preserved[0],'editing remains a draft until saved');
+ await p.locator('[data-appearance-apply]').click();
+ const edited={...preserved[0],eyeColor:'brown'};
+ assert.deepEqual(await p.evaluate(()=>[__appearanceQA.player.appearance96,__appearanceQA.player.equipment]),[edited,preserved[1]]);
  await p.evaluate(()=>{__appearanceQA.closePanel();__appearanceQA.enterHunt();});await p.waitForFunction(()=>__appearanceQA.scene==='hunt');
- assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),preserved[0]);assert.deepEqual(errors,[]);
- console.log('Criação feminina recusada, masculino criado, save feminino reaberto e caçada iniciada com aparência e equipamento preservados.');return;
+ assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),edited);assert.deepEqual(errors,[]);
+ console.log('Criação e edição feminina liberadas; save feminino reaberto e caçada iniciada com aparência e equipamento preservados.');return;
 }
 const values={gender:'masculino',hairStyle:'hair-topknot',hairColor:'violet',eyeStyle:'face-almond',eyeColor:'green',skinColor:'ebony'};
 for(const [key,value]of Object.entries(values))await p.locator('#creation-'+key).selectOption(value);
 await p.waitForFunction(()=>document.querySelector('#creationLookState').textContent.includes('Prévia atualizada'));
-await p.locator('#creation-gender').evaluate(el=>{el.value='feminino';el.dispatchEvent(new Event('change',{bubbles:true}));});
-assert.equal(await p.locator('#creation-gender').inputValue(),'masculino');assert.equal(await p.evaluate(()=>__appearanceQA.draft.gender),'masculino');assert(await p.locator('[data-appearance-cycle="gender"][data-step="1"]').isDisabled());for(const color of ['blue','pink','green','blonde','violet'])await p.locator('[data-appearance-color="hairColor"][data-value="'+color+'"]').click();assert.equal(await p.locator('#creation-hairColor').inputValue(),'violet');await p.waitForFunction(()=>document.querySelector('#creationLookState').textContent.includes('Prévia atualizada'));
+await p.locator('#creation-gender').selectOption('feminino');
+assert.equal(await p.locator('#creation-gender').inputValue(),'feminino');assert.equal(await p.evaluate(()=>__appearanceQA.draft.gender),'feminino');assert(await p.locator('[data-appearance-cycle="gender"][data-step="1"]').isEnabled());await p.locator('[data-appearance-cycle="gender"][data-step="1"]').click();assert.equal(await p.locator('#creation-gender').inputValue(),'masculino');for(const color of ['blue','pink','green','blonde','violet'])await p.locator('[data-appearance-color="hairColor"][data-value="'+color+'"]').click();assert.equal(await p.locator('#creation-hairColor').inputValue(),'violet');await p.waitForFunction(()=>document.querySelector('#creationLookState').textContent.includes('Prévia atualizada'));
 await settledPreview(p,'south');
 const front=await p.locator('#creationLookCanvas').evaluate(c=>c.toDataURL());for(const dir of ['north','east','west','south']){await p.locator('[data-appearance-direction="'+dir+'"]').click();await p.waitForFunction(()=>document.querySelector('#creationLookState').textContent.includes('Prévia atualizada'));await settledPreview(p,dir);}assert(await p.locator('#creationLookCanvas').evaluate(c=>c.toDataURL())===front,'same direction must restore the same preview');
 await p.locator('#backToClass').click();await p.locator('#backToFaction').click();await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();assert.equal(await p.locator('#creation-gender').inputValue(),'masculino');assert.equal(await p.locator('#creation-hairStyle').inputValue(),'hair-topknot');

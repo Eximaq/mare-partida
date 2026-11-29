@@ -63,9 +63,9 @@ function ownedImage(ctx,slot,part,source,image,args,sign=1,ownerPart=part){
  ctx.drawImage(image,...args);
 }
 function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async path=>{const r=await fetch(new URL(path,baseURL));if(!r.ok)throw Error('HD index HTTP '+r.status);return r.json();},loadImage=null,makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})}={}){
- let combatWardrobe,swordWardrobe,daggerWardrobe,daggerP22,daggerP22Store,swordCheckpoint,northRig,profileStore,profileRig,baseIndex,outfitIndex,outfitById,swordSouth,registry,femaleNamedHairRegistry,femaleRegistry,weaponRegistry,headRegistry,headCompat,originalHairGearRegistry,assetStore,outfitRegistry,outfitStore,carryRegistry,combinedCarryRegistry,weaponStore,state='loading',last=null,error=null;const cache=new Map(),pending=new Map(),failures=new Map(),lastRendered=new Map();
- const imageLoader=loadImage||(async path=>{if(path.startsWith('tools/rework-female-dagger-p22/assets/'))return daggerP22Store.load(path);if(path.startsWith('tools/rework-female-profile-rig/assets/'))return profileStore.load(path);if(path.startsWith('tools/rework-base-hd/assets/'))return assetStore.load(path);if(path.startsWith('tools/rework-modular-outfits-hd/assets/'))return outfitStore.load(path);if(path.startsWith('tools/rework-weapon-layers-hd/assets/'))return weaponStore.load(path);const im=new Image();im.src=new URL(path,baseURL);await im.decode();return im;});
- const imageRequests=new Map(),decodedImages=new Map(),imageQueue=[];
+ let combatWardrobe,swordWardrobe,daggerWardrobe,daggerP22,daggerP22Store,swordCheckpoint,northRig,profileStore,profileRig,baseIndex,outfitIndex,outfitById,swordSouth,registry,femaleNamedHairRegistry,femaleSharedRegistry,femaleSharedStore,femaleRegistry,weaponRegistry,headRegistry,headCompat,originalHairGearRegistry,assetStore,outfitRegistry,outfitStore,carryRegistry,combinedCarryRegistry,weaponStore,state='loading',last=null,error=null;const cache=new Map(),pending=new Map(),failures=new Map(),lastRendered=new Map();
+ const imageLoader=loadImage||(async path=>{if(path.startsWith('tools/rework-female-shared-base/assets/'))return femaleSharedStore.load(path);if(path.startsWith('tools/rework-female-dagger-p22/assets/'))return daggerP22Store.load(path);if(path.startsWith('tools/rework-female-profile-rig/assets/'))return profileStore.load(path);if(path.startsWith('tools/rework-base-hd/assets/'))return assetStore.load(path);if(path.startsWith('tools/rework-modular-outfits-hd/assets/'))return outfitStore.load(path);if(path.startsWith('tools/rework-weapon-layers-hd/assets/'))return weaponStore.load(path);const im=new Image();im.src=new URL(path,baseURL);await im.decode();return im;});
+ const imageRequests=new Map(),decodedImages=new Map(),imageQueue=[],extensionErrors={};
  const imageLimit=48*1024*1024,loadLimit=6;
  let decodedBytes=0,activeLoads=0;
  function startImageLoads(){
@@ -103,7 +103,13 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  const swordCatalog=root.MareSword0Checkpoint
   ?Promise.resolve().then(()=>fetchJSON('tools/rework-sword0-checkpoint/sword-catalog.json')).catch(()=>null)
   :Promise.resolve(null);
- const indexesReady=Promise.all([fetchJSON('tools/rework-base-hd/index.json'),fetchJSON('tools/rework-weapon-layers-hd/index.json'),fetchJSON('tools/rework-accessories/head-layer-index.json'),fetchJSON('tools/rework-base-hd/archives/archive-index.json'),fetchJSON('tools/rework-modular-outfits-hd/index.json'),fetchJSON('tools/rework-modular-outfits-hd/archives/archive-index.json'),fetchJSON('tools/rework-weapon-layers-hd/carry-binding-plan.json'),fetchJSON('tools/rework-weapon-layers-hd/archives/archive-index.json'),fetchJSON('tools/rework-accessories/female-original-face-ownership.json'),fetchJSON('tools/rework-female-profile-rig/index.json').catch(e=>({loadError:e.message})),fetchJSON('tools/rework-female-north-rig/index.json').catch(e=>({loadError:e.message}))]).then(([index,weapons,heads,archives,outfits,outfitArchives,carry,weaponArchives,femaleOwnership,profile,north])=>{registerFirearmWardrobe(weaponArchives);northRig=north;profileRig=profile;if(profile.archiveIndex)profileStore=root.MareReworkHDAssets?.create(profile.archiveIndex,{baseURL,prefix:'tools/rework-female-profile-rig/archives/'});baseIndex=index;outfitIndex=outfits;outfitById=new Map(outfits.records.map(r=>[r.id,r]));swordSouth=weapons.modularSwordSouth;registry=root.MareReworkBaseHD.create(index);femaleNamedHairRegistry=root.MareFemaleNamedHairHD?.create(heads,femaleOwnership,{baseRegistry:registry,makeCanvas});femaleRegistry=root.MareReworkFemaleEquipmentHD?.create({schema:'female-native-equipment-registration-v1',records:weapons.femaleRegistrations||[]},{outfits,appearanceRegistry:femaleNamedHairRegistry});assetStore=root.MareReworkHDAssets?.create(archives,{baseURL});weaponRegistry=root.MareReworkWeaponNativeHD?.create(weapons,{makeCanvas});headRegistry=root.MareReworkHead?.create(heads,{appearanceAPI:{recolor:(...a)=>root.MareAppearance96.recolor(...a),materialMask:(...a)=>root.MareAppearance96.materialMask(...a)},makeCanvas});headCompat=root.MareNativeHeadCompat?.create({makeCanvas});originalHairGearRegistry=root.MareOriginalHairHelmetsHD?.create(heads,{compat:headCompat,makeCanvas});outfitRegistry=root.MareReworkModularOutfitsHD?.create(outfits,{allowCandidates:true});carryRegistry=root.MareReworkWeaponCarryHD?.create(index,carry,{makeCanvas});combinedCarryRegistry=root.MareReworkOutfitCarryOverlayHD?.create(carryRegistry,outfits);weaponStore=root.MareReworkHDAssets?.create(weaponArchives,{baseURL,prefix:'tools/rework-weapon-layers-hd/archives/'});outfitStore=root.MareReworkHDAssets?.create(outfitArchives,{baseURL,prefix:'tools/rework-modular-outfits-hd/archives/'});});
+ const indexesReady=Promise.all([fetchJSON('tools/rework-base-hd/index.json'),fetchJSON('tools/rework-weapon-layers-hd/index.json'),fetchJSON('tools/rework-accessories/head-layer-index.json'),fetchJSON('tools/rework-base-hd/archives/archive-index.json'),fetchJSON('tools/rework-modular-outfits-hd/index.json'),fetchJSON('tools/rework-modular-outfits-hd/archives/archive-index.json'),fetchJSON('tools/rework-weapon-layers-hd/carry-binding-plan.json'),fetchJSON('tools/rework-weapon-layers-hd/archives/archive-index.json'),fetchJSON('tools/rework-accessories/female-original-face-ownership.json'),fetchJSON('tools/rework-female-profile-rig/index.json').catch(e=>({loadError:e.message})),fetchJSON('tools/rework-female-north-rig/index.json').catch(e=>({loadError:e.message}))]).then(([index,weapons,heads,archives,outfits,outfitArchives,carry,weaponArchives,femaleOwnership,profile,north])=>{registerFirearmWardrobe(weaponArchives);northRig=north;profileRig=profile;if(profile.archiveIndex)profileStore=root.MareReworkHDAssets?.create(profile.archiveIndex,{baseURL,prefix:'tools/rework-female-profile-rig/archives/'});baseIndex=index;outfitIndex=outfits;outfitById=new Map(outfits.records.map(r=>[r.id,r]));swordSouth=weapons.modularSwordSouth;registry=root.MareReworkBaseHD.create(index);femaleNamedHairRegistry=root.MareFemaleNamedHairHD?.create(heads,femaleOwnership,{baseRegistry:registry,makeCanvas});femaleRegistry=root.MareReworkFemaleEquipmentHD?.create({schema:'female-native-equipment-registration-v1',records:weapons.femaleRegistrations||[]},{outfits,appearanceRegistry:femaleNamedHairRegistry});assetStore=root.MareReworkHDAssets?.create(archives,{baseURL});weaponRegistry=root.MareReworkWeaponNativeHD?.create(weapons,{makeCanvas});headRegistry=root.MareReworkHead?.create(heads,{appearanceAPI:{recolor:(...a)=>root.MareAppearance96.recolor(...a),materialMask:(...a)=>root.MareAppearance96.materialMask(...a)},makeCanvas});headCompat=root.MareNativeHeadCompat?.create({makeCanvas});originalHairGearRegistry=root.MareOriginalHairHelmetsHD?.create(heads,{compat:headCompat,makeCanvas});outfitRegistry=root.MareReworkModularOutfitsHD?.create(outfits,{allowCandidates:true});carryRegistry=root.MareReworkWeaponCarryHD?.create(index,carry,{makeCanvas});combinedCarryRegistry=root.MareReworkOutfitCarryOverlayHD?.create(carryRegistry,outfits);weaponStore=root.MareReworkHDAssets?.create(weaponArchives,{baseURL,prefix:'tools/rework-weapon-layers-hd/archives/'});outfitStore=root.MareReworkHDAssets?.create(outfitArchives,{baseURL,prefix:'tools/rework-modular-outfits-hd/archives/'});return {heads,femaleOwnership};});
+ const femaleSharedReady=root.MareFemaleSharedBaseHD?Promise.all([indexesReady,fetchJSON('tools/rework-female-shared-base/index.json'),fetchJSON('tools/rework-female-shared-base/hair-parts-index.json'),fetchJSON('tools/rework-female-shared-base/archives/archive-index.json')]).then(([{heads,femaleOwnership},index,partsIndex,archives])=>{
+  femaleSharedStore=root.MareReworkHDAssets.create(archives,{baseURL,prefix:'tools/rework-female-shared-base/archives/'});
+  const appearance=root.MareFemaleSharedAppearance?.create({baseIndex,heads,ownership:femaleOwnership,partsIndex,makeCanvas});
+  const garment=index.garment&&root.MareFemaleBaseGarmentHD?.create({makeCanvas,vendor:root.ReworkAccessoryVendor,index:index.garment,baseIndex});
+  femaleSharedRegistry=root.MareFemaleSharedBaseHD.create({index,baseIndex,appearance,garment,makeCanvas});
+ }):Promise.resolve();
  let swordRegistration;
  function warmSwordCheckpoint(){
   if(!registry||!root.MareSword0Checkpoint||!root.MareAppearance96||!root.MareCharacterAppearance)return Promise.resolve(false);
@@ -140,14 +146,14 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   if(c?.schema!=='editable-combat-wardrobe-v1'||!c.rigs||!Array.isArray(c.records))return;
   const index=root.MareReworkModularOutfitsHD?.createOwnLayerIndex(c.records.map(({layers,...r})=>({...r,body:'female',source:layers})));
   if(index)combatWardrobe={rigs:c.rigs,index,handFits:c.handFits,maleDaggerCoats:c.maleDaggerCoats,maleSwordCoats:c.maleSwordCoats,articulatedBoots:c.articulatedBoots,rifleProfileGloves:c.rifleProfileGloves,rifleProfileSleeves:c.rifleProfileSleeves,rifleProfilePants:c.rifleProfilePants,bladeTrousers:c.bladeTrousers,daggerBoots:c.daggerBoots,maleStaffCoats:c.maleStaffCoats,northBoots:c.northBoots,sideFocusTrousers:c.sideFocusTrousers,northFocusTrousers:c.northFocusTrousers,northBladeCoats:c.northBladeCoats,northBladeGloves:c.northBladeGloves,southBladeGloves:c.southBladeGloves,southBladeCoats:c.southBladeCoats,northFocusGloves:c.northFocusGloves,northFocusSleeves:c.northFocusSleeves,northStaffWardrobe:c.northStaffWardrobe,northWeaponCoats:c.northWeaponCoats,northFocusCoats:c.northFocusCoats,maleNorthPistolCoats:c.maleNorthPistolCoats,southBladeLegs:c.southBladeLegs,pistolLegs:c.pistolLegs,southFirearmLegs:c.southFirearmLegs,southRifleArms:c.southRifleArms,firearmHeads:c.firearmHeads,pistolRecoilClothes:c.pistolRecoilClothes,southFusedClothes:c.southFusedClothes,northRifleClothes:c.northRifleClothes,northRiflePants:c.northRiflePants,southFocusPants:c.southFocusPants,southFocusBoots:c.southFocusBoots,southStaffClothes:c.southStaffClothes,southStaffGrips:c.southStaffGrips,staffGloves:c.staffGloves,scepterGloves:c.scepterGloves,swordGloves:c.swordGloves,orbGloves:c.orbGloves,southPunchGloves:c.southPunchGloves,southPunchCoats:c.southPunchCoats,southPunchWaist:c.southPunchWaist,daggerGloves:c.daggerGloves};
- }).catch(()=>{});
+ }).catch(e=>{extensionErrors.combatWardrobe=e.message;});
  const daggerWardrobeReady=Promise.resolve().then(()=>fetchJSON('tools/rework-female-dagger-wardrobe/index.json')).then(c=>{
   if(c?.schema!=='female-dagger-owned-wardrobe-v1'||!c.targets||!Array.isArray(c.records))return;
   const rows=c.records.map(({slot,item,direction,layers})=>({
    slot,item,direction,body:'female',action:'attack-daggers',source:layers
   }));
   daggerWardrobe={targets:c.targets,index:root.MareReworkModularOutfitsHD?.createOwnLayerIndex(rows)};
- }).catch(()=>{});
+ }).catch(e=>{extensionErrors.daggerWardrobe=e.message;});
  // Index projected visible-weapon support separately from the glove's own
  // support. A hand pose/clothing raster is never authorized by the weapon ID.
  // Opaque anatomical foreground occlusion is already baked into each support
@@ -232,7 +238,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   }
   profileOwnBoots=root.MareReworkModularOutfitsHD?.createOwnLayerIndex(records);
  }).catch(()=>{});
- const ready=Promise.all([indexesReady.then(warmSwordCheckpoint),daggerP22Ready,daggerWardrobeReady,combatWardrobeReady,northGloveSupportReady,southGloveSupportReady,profileOwnBootReady]).then(()=>{state='ready';onChange();}).catch(e=>{state='failed';error=e.message;onChange();});
+ const ready=Promise.all([indexesReady.then(warmSwordCheckpoint),femaleSharedReady,daggerP22Ready,daggerWardrobeReady,combatWardrobeReady,northGloveSupportReady,southGloveSupportReady,profileOwnBootReady]).then(()=>{state='ready';onChange();}).catch(e=>{state='failed';error=e.message;onChange();});
  function resolveProfileLayers(player,o,a,equipment){
   const s=profileRig,dir=o.direction;
   if(player.__reworkSubset||canonical(a.body)!=='female'||o.action!=='walk'||!['east','west'].includes(dir)||s?.schema!=='female-profile-separated-rig-candidate-v1')return null;
@@ -8074,6 +8080,16 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }
  function selectIndependentWorld(player,o,selectPose){
   if(state!=='ready'||!player||player.zoanTransformed||slotEntry(player.equipment?.visual_completo))return null;
+  if(root.MareFemaleSharedBaseHD?.isFemale(player)){
+   if(!femaleSharedRegistry)return null;
+   // Mount the native pieces while their receiver still has the male source
+   // identity. Changing that identity before assembly prevents signed passes
+   // from recognizing their compatible body and can leave a coat unresolved.
+   const source=selectIndependentWorld(femaleSharedRegistry.actorFor(player),o,selectPose);
+   if(source)return femaleSharedRegistry.resolve(player,o,source);
+   const original=selectIndependentWorld(femaleSharedRegistry.materialActorFor(player),o,selectPose);
+   return femaleSharedRegistry.resolve(player,o,original,{adaptBody:true});
+  }
   const visible=registeredEquipment(player,o);
   if(!visible)return null;
   const named=namedFirearmWorld(player,o,visible,selectPose)||namedPunchWorld(player,o,visible,selectPose);if(named)return named;
@@ -8568,6 +8584,18 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }
  function selectVisualBase(player,o,allowOmission){
   if(root.MareHeadgear?.alwaysHidden(player))player=visibleWorldActor(player);
+  if(root.MareFemaleSharedBaseHD?.isFemale(player)&&!player.zoanTransformed){
+   if(!femaleSharedRegistry)return null;
+   const receiver=femaleSharedRegistry.actorFor(player),choose=(actor,pose)=>selectVisualBase(actor,pose,allowOmission);
+   const mounted=selectIndependentWorld(receiver,o,choose),complete=mounted&&femaleSharedRegistry.resolve(player,o,mounted);
+   if(complete)return complete;
+   const source=choose(receiver,o);
+   if(source)return femaleSharedRegistry.resolve(player,o,source);
+   // Some complete native outfits expose only their original material state.
+   // The female adapter accepts these only with source-pinned body ownership.
+   const original=selectVisualBase(femaleSharedRegistry.materialActorFor(player),o,allowOmission);
+   return femaleSharedRegistry.resolve(player,o,original,{adaptBody:true});
+  }
   const focus=savedFocusReceiver(player,o,allowOmission);if(focus)return focus;
   const bladeHead=selectSavedBladeHead(player,o);if(bladeHead)return bladeHead;
   const styledBlade=signedSouthBladeLook(player,o);if(styledBlade)return styledBlade;
@@ -9894,6 +9922,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    return [...new Set([...filesFor(base,frame),...(cosmeticTorsoSources(r,frame)?.files||[]),
     ...(file?[file]:[]),...(hairless?filesFor(hairless,frame):[])])];
   }
+  if(r.femaleSharedBase)return [...new Set([...filesFor(r.femaleSharedBase.source,frame),...femaleSharedRegistry.requiredFiles(r,frame)])];
   if(r.namedFirearmHead){const {h,base}=r.namedFirearmHead,coat=h.north&&base.rifleLower?.rifleCoat?.[frame];
    return [...filesFor(base,frame),...namedFirearmFiles(h),...(coat?[combatPlatePath(coat.frontBare)]:[])];}
   if(r.staffHelmetOuter){const {base,gear,portrait,headPath,track}=r.staffHelmetOuter;return [...filesFor(base,frame),...(portrait?portraitFiles(portrait):originalHairGearRegistry.requiredFiles(gear)),headPath,...(portrait||gear.hideHair?[combatPlatePath(track.frames[frame].head.mask)]:[])];}
@@ -10023,6 +10052,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   }finally{tile.width=1;}
  }
  function validateFrameHead(record,frame,entry){
+  if(record.femaleSharedBase)return validateFrameHead(record.femaleSharedBase.source,frame,entry);
   const staff=record.southStaffMounted||record.signedWeaponGarments?.base?.southStaffMounted;
   const host=staff?.dressed||record.wardrobeWeapon?.body||record;
   if(!host.headRecord&&!host.gearOnlyRecord&&!host.gaitHat)return;
@@ -10475,6 +10505,10 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   return {...result,info:{...result.info,source:r.id}};
  }
  function composeFrame(r,frame,entry,trackBounds=false){
+  const result=composeFrameNative(r,frame,entry,trackBounds);
+  return entry.femaleAfterMaterial?entry.femaleAfterMaterial(r,frame,result):result;
+ }
+ function composeFrameNative(r,frame,entry,trackBounds=false){
   if(r.cosmeticLayers){
    const {cosmeticLayers,hatV3Hairless,...base}=r,art=root.MareCosmeticArt;
    const file=art.hatFile(r),hairless=art.hatHairless(r);
@@ -10503,6 +10537,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    try{return art.compose(result,r,frame,makeCanvas,anatomy,hatReady?{image,hairless:underHat}:null);}
    finally{if(underHat)underHat.canvas.width=underHat.canvas.height=0;}
   }
+  if(r.femaleSharedBase)return femaleSharedRegistry.compose(r,frame,entry.images,(source,sourceFrame,images,femaleAfterMaterial)=>
+   composeFrame(source,sourceFrame,{...entry,images,...(femaleAfterMaterial?{femaleAfterMaterial}:{})},trackBounds));
   if(r.namedFirearmHead)return composeNamedFirearm(r,frame,entry);
   if(entry.firearmHeadPack&&r.basePack===entry.firearmHeadPack){
    const rig=r.basePack,p=rig.pack,d=p.directions[r.direction];
@@ -11384,6 +11420,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
       }
       break;
      }catch(e){
+      // A failed female equipment pass must not be rebuilt into an unwrapped
+      // masculine source or silently lose the requested garment.
+      if(r.femaleSharedBase)throw e;
       const plan=r.independentPlan;
       const hash=e.asset?.split('/').pop().replace(/\.png$/,'');
       const failed=hash&&[...(plan?.passes||[])].find(([slot,pass])=>!unavailable.has(slot)&&(pass?.ownedFiles?.includes(e.asset)||pass?.refs?.includes(hash)));
@@ -11509,7 +11548,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }
  const familyStates=new Map();
  async function prepareFamily(player){await ready;const raw=player.appearance96||{};if(!root.MareAppearance96&&[raw.skinColor,raw.skin,raw.hairColor].some(v=>v&&v!=='original'))return false;const key=identityKey(player);if(familyStates.has(key))return familyStates.get(key).promise;const record={state:'checking',reason:null};familyStates.set(key,record);while(familyStates.size>8)familyStates.delete(familyStates.keys().next().value);
-  record.promise=(async()=>{try{const attack=['attack-unarmed','attack-firearm','attack-focus','attack-sword','attack-daggers','attack-tech'].find(action=>['south','north','east','west'].every(direction=>!!select(player,{action,direction})));if(!attack)throw Error('Incomplete native family: no compatible four-direction attack');for(const action of ['idle','walk',attack])for(const direction of ['south','north','east','west']){const r=select(player,{action,direction});if(!r)throw Error('Incomplete native family: '+action+'/'+direction);if(r.femaleNamedHairRecord){const images=new Map();await Promise.all(femaleNamedHairRegistry.requiredFiles(r.femaleNamedHairRecord).map(async p=>images.set(p,await loadShared(p))));femaleNamedHairRegistry.compose(r,r.femaleNamedHairRecord,images);}if(r.headRecord||r.gearOnlyRecord){const images=new Map(),d=r.pack.directions[r.direction],refs=new Set(r.headRecord?headRegistry.requiredFiles(r.headRecord):originalHairGearRegistry.requiredFiles(r.gearOnlyRecord));for(const layer of d.layers.filter(l=>l.slot==='headBase'))for(const sha of layer.frames||[layer.source])refs.add((r.hdKind==='outfit'?'tools/rework-modular-outfits-hd/assets/':'tools/rework-base-hd/assets/')+sha+'.png');await Promise.all([...refs].map(async p=>images.set(p,await loadShared(p))));for(let frame=0;frame<d.clip.frames;frame++){const proof=headCompat.validate({basePack:r.pack,baseMirrorX:mirrorsHeadPixels(r),baseBody:r.body,baseDirection:direction,baseFrame:frame,baseImages:new Map([...images].flatMap(([path,image])=>[[path,image],[path.split('/').pop().replace('.png',''),image]])),headRecord:r.headRecord||r.gearOnlyRecord.sourceRecord,headImages:images,replaceFace:false});if(!proof.compatible)throw Error(action+'/'+direction+': '+proof.reason);}}}record.state='ready';onChange();return true;}catch(e){record.state='uncovered';record.reason=e.message;onChange();return false;}})();return record.promise;
+  record.promise=(async()=>{try{const choose=root.MareFemaleSharedBaseHD?.isFemale(player)?(actor,o)=>selectVisual(actor,{...o,consumer:'world'}):select;const attack=['attack-unarmed','attack-firearm','attack-focus','attack-sword','attack-daggers','attack-tech'].find(action=>['south','north','east','west'].every(direction=>!!choose(player,{action,direction})));if(!attack)throw Error('Incomplete native family: no compatible four-direction attack');for(const action of ['idle','walk',attack])for(const direction of ['south','north','east','west']){const r=choose(player,{action,direction});if(!r)throw Error('Incomplete native family: '+action+'/'+direction);if(r.femaleSharedBase){if(!await prepareClip(player,{action,direction,consumer:'world'}))throw Error('Incomplete female shared family: '+action+'/'+direction);continue;}if(r.femaleNamedHairRecord){const images=new Map();await Promise.all(femaleNamedHairRegistry.requiredFiles(r.femaleNamedHairRecord).map(async p=>images.set(p,await loadShared(p))));femaleNamedHairRegistry.compose(r,r.femaleNamedHairRecord,images);}if(r.headRecord||r.gearOnlyRecord){const images=new Map(),d=r.pack.directions[r.direction],refs=new Set(r.headRecord?headRegistry.requiredFiles(r.headRecord):originalHairGearRegistry.requiredFiles(r.gearOnlyRecord));for(const layer of d.layers.filter(l=>l.slot==='headBase'))for(const sha of layer.frames||[layer.source])refs.add((r.hdKind==='outfit'?'tools/rework-modular-outfits-hd/assets/':'tools/rework-base-hd/assets/')+sha+'.png');await Promise.all([...refs].map(async p=>images.set(p,await loadShared(p))));for(let frame=0;frame<d.clip.frames;frame++){const proof=headCompat.validate({basePack:r.pack,baseMirrorX:mirrorsHeadPixels(r),baseBody:r.body,baseDirection:direction,baseFrame:frame,baseImages:new Map([...images].flatMap(([path,image])=>[[path,image],[path.split('/').pop().replace('.png',''),image]])),headRecord:r.headRecord||r.gearOnlyRecord.sourceRecord,headImages:images,replaceFace:false});if(!proof.compatible)throw Error(action+'/'+direction+': '+proof.reason);}}}record.state='ready';onChange();return true;}catch(e){record.state='uncovered';record.reason=e.message;onChange();return false;}})();return record.promise;
  }
  const preparedDirections=new Map();
  async function prepareForPlayer(player,o={}){if(!o.consumer||o.consumer==='world'){const key=identityKey(player)+'|'+!!root.MareAppearance96+'|'+!!root.MareCharacterAppearance;if(!preparedDirections.has(key)){const task=(async()=>{for(const direction of ['south','east','west','north'])await prepareStablePose(player,{action:'idle',direction,consumer:'world'});})();preparedDirections.set(key,task);while(preparedDirections.size>8)preparedDirections.delete(preparedDirections.keys().next().value);}await preparedDirections.get(key);}return prepare(player,o);}
@@ -11519,7 +11558,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  function drawStable(ctx,player,o={}){const key=identityKey(player);if(!selectVisual(player,o)){last={state:'uncovered',action:o.action,direction:o.direction,reason:'No compatible source for this pose'};return false;}if(draw(ctx,player,o))return true;if(failureFor(player,o))return false;const consumerKey=key+'|'+(o.consumer||'world'),held=lastRendered.get(consumerKey+'|'+o.direction);if(!held&&o.action!=='idle'){const loading=last;if(draw(ctx,player,{...o,action:'idle',time:0,progress:0})){last={...last,state:'holding-native-while-loading',requestedAction:o.action,requestedDirection:o.direction};return true;}last=loading;}if(held?.key===key){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(held.canvas,(o.x||0)-held.info.pivot.x*WORLD_SCALE,(o.y||0)-held.info.pivot.y*WORLD_SCALE,held.info.width*WORLD_SCALE,held.info.height*WORLD_SCALE);ctx.restore();last={...held.pose,state:'holding-native-while-loading',requestedAction:o.action,requestedDirection:o.direction,physicalScale:WORLD_SCALE,sourceScale:1};return true;}return false;}
  const height=player=>{const held=lastRendered.get(identityKey(player)+'|world');return held?.key===identityKey(player)?held.info.visualHeight*WORLD_SCALE:null;};
  function failureFor(player,o={}){const r=selectVisual(player,o);return r?failures.get(cacheKeyFor(r,player)+':'+frameFor(r,o)):null;}
- return {ready,warmSwordCheckpoint,attackActionFor:item=>weaponRegistry?.attackAction(item),prepare:prepareForPlayer,prepareClip,prepareConfiguration,sourceKeyFor,prepareStablePose,prepareFamily,draw,drawFittedAvatar,drawStable,canDrawStable,height,select,selectLayered,selectVisual,selectIndependentWorld,resolveMaleGaitTorsoSource,resolveMaleGaitHeadSource,failureFor,snapshot:()=>({state,error,last,northRigStatus:northRig?.loadError?{state:'unavailable',error:northRig.loadError}:{state:northRig?.schema==='female-north-author-layered-rig-v1'?'ready':'unavailable'},cachedSources:cache.size,families:[...familyStates.values()].map(({state,reason})=>({state,reason})),failures:[...failures]})};
+ return {ready,warmSwordCheckpoint,attackActionFor:item=>weaponRegistry?.attackAction(item),prepare:prepareForPlayer,prepareClip,prepareConfiguration,sourceKeyFor,prepareStablePose,prepareFamily,draw,drawFittedAvatar,drawStable,canDrawStable,height,select,selectLayered,selectVisual,selectIndependentWorld,resolveMaleGaitTorsoSource,resolveMaleGaitHeadSource,failureFor,snapshot:()=>({state,error,last,extensions:{combatWardrobe:!!combatWardrobe,daggerWardrobe:!!daggerWardrobe,swordCheckpoint:!!swordCheckpoint,femaleShared:!!femaleSharedRegistry,errors:{...extensionErrors}},northRigStatus:northRig?.loadError?{state:'unavailable',error:northRig.loadError}:{state:northRig?.schema==='female-north-author-layered-rig-v1'?'ready':'unavailable'},cachedSources:cache.size,families:[...familyStates.values()].map(({state,reason})=>({state,reason})),failures:[...failures]})};
 }
 const api={create,fitInventoryAvatar};root.MareReworkNativeHD=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
