@@ -101,6 +101,38 @@ test('real female frames compose through the actual appearance and base garment 
  assert.equal(global.ReworkAccessoryVendor.compositor.render,render,'shared compositing must not leak into male or other renderers');
 });
 
+test('female walking head and hair keep their direction when a mirrored carry is equipped',{skip:!hasPublishedWardrobe},async()=>{
+ const world=require(path.join(ROOT,'paper-doll-96-lobby.js')),weapons=json('tools/paper-doll-96-v3/weapons.json');
+ for(const direction of ['east','west']){
+  const options={action:'walk',direction,consumer:'world'},player=female({coat:{def:137},gloves:{def:25}});
+  Object.assign(player.appearance96,{hairStyle:'original',hairColor:'black',eyeColor:'blue',skinColor:'light'});
+  const armed={...player,equipment:{...player.equipment,weapon:{def:2}}},pictures=[];
+  for(const actor of [player,armed]){
+   const source=world.selectWorldHDOnly(api,weapons,actor,options);
+   assert.ok(source?.femaleSharedBase,direction+' must retain the female identity');
+   for(const [slot,item]of [['coat',137],['gloves',25],...(actor===armed?[['weapon',2]]:[])]){
+    assert.equal(source.slotRoutes[slot].item,item);
+    assert.equal(source.slotRoutes[slot].quality,'hd',direction+' must retain '+slot);
+   }
+   const bundle=await api.prepareConfiguration([{player:actor,options}],{resolve:()=>({player:actor,options,source})});
+   try{
+    const c=canvas.createCanvas(512,512),info=bundle.drawNative(c.getContext('2d'),{...options,progress:.015});
+    assert.deepEqual([info.width,info.height,info.pivot],[512,512,{x:256,y:448}]);
+    pictures.push(c.getContext('2d').getImageData(0,0,512,512).data);c.width=1;
+   }finally{bundle.release();}
+  }
+  const [bare,held]=pictures;let headChanges=0,lowerChanges=0,headPixels=0;
+  for(let i=0;i<bare.length;i+=4){
+   const y=Math.floor(i/(512*4)),changed=!bare.subarray(i,i+4).every((v,k)=>v===held[i+k]);
+   if(y<192){if(bare[i+3])headPixels++;if(changed)headChanges++;}
+   if(y>=352&&changed)lowerChanges++;
+  }
+  assert.ok(headPixels>1000,'the comparison must include the actual female face and hair');
+  assert.equal(headChanges,0,direction+' equipment cannot reflect the face or either hair layer away from the body');
+  assert.equal(lowerChanges,0,direction+' equipment must keep the authored leg and foot direction');
+ }
+});
+
 test('atomic North weapons keep their real combat clock and render the dressed female after native materials',async()=>{
  const entries=[['gunner',4,'attack-firearm'],['healer',128,'attack-focus']].map(([classId,weapon,action])=>({
   player:{...female({weapon:{def:weapon}}),classId},options:{action,direction:'north',consumer:'world'}

@@ -94,9 +94,9 @@
    return result;
   }
   function requiredFiles(resolved){return hair.requiredFiles(resolved);}
-  function composeParts(resolved,images){
+  function composeParts(resolved,images,{nativeHeadgear}={}){
    const parts=hair.composeParts(resolved,images);
-   if(resolved.recipe?.gearRecord){
+   if(resolved.recipe?.gearRecord&&nativeHeadgear!==resolved.recipe.gearRecord.item){
     const helmet=composeHelmet(resolved,images),combined=makeCanvas(512,512),cx=combined.getContext('2d');
     for(const layer of [parts.hairRear,parts.faceNeck,parts.hairFront,helmet])cx.drawImage(layer,0,0);
     const silhouette=helmet.getContext('2d').getImageData(0,0,512,512).data,head=cx.getImageData(0,0,512,512).data;

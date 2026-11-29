@@ -11338,7 +11338,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
        const positionsAPI=root.MareHDPosition;
        const body=['female','feminino'].includes(player.appearance96?.gender)?'female':'male';
        const adjustedSlots=new Set(positions?.records?.filter(a=>a.direction===r.direction&&a.action===(r.resolvedAction||r.action)&&
-        a.body===body&&(player.equipment?.[a.slot]?.def??player.equipment?.[a.slot])===a.item).map(a=>a.slot));
+        (a.body===body||a.body===positionsAPI?.sharedEquipmentBody?.(r,body,a.slot))&&
+        (player.equipment?.[a.slot]?.def??player.equipment?.[a.slot])===a.item).map(a=>a.slot));
        const editor=positionsAPI&&(inspectPositions||adjustedSlots.size)?
         positionsAPI.session(r,player,options,makeCanvas,bake?adjustedSlots:null):null;
        const clock=[],adjusted=new Map();

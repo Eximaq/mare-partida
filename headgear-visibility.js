@@ -6,7 +6,7 @@
   const equippedHead=player=>root.MareCosmeticArt?.selection(player)?.head??player?.equipment?.head;
   function alwaysHidden(player){
     const head=equippedHead(player),id=head?.def??head,look=player?.appearance96;
-    return !['female','feminino'].includes(look?.gender??look?.body)&&(id===18||id===19);
+    return player?.__femaleSharedReceiver!==true&&!['female','feminino'].includes(look?.gender??look?.body)&&(id===18||id===19);
   }
   const hidden=player=>alwaysHidden(player)||(player?.preferences?.hideHeadgear??player?.hideHeadgear)===true;
   function resolve(item,{hidden=false,model=null}={}){

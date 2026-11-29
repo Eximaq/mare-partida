@@ -9,6 +9,26 @@ A seleção monta primeiro o plano completo de peças masculinas, incluindo os
 passes independentes de roupa e arma; só então aplica a identidade feminina.
 Mundo, retrato, inventário e preparação de família usam essa mesma montagem.
 
+Os encaixes de equipamento usam `hd-position-approved.json` do receptor
+masculino. Na montagem compartilhada, um ajuste masculino compatível tem
+prioridade; ajustes femininos só completam peças sem equivalente compatível.
+Fonte, receptor, direção, fases e limites de recorte continuam sendo validados.
+Os alvos de edição conservam a identidade feminina, sem duplicar os registros
+do JSON e sem aplicar offsets de roupa ao rosto ou ao cabelo.
+
+Nas montagens com arma em repouso ou caminhada, o espelho final pode pertencer
+ao corpo dentro do receptor `carry`/`outfit-carry`. A substituição da cabeça
+considera esse espelho antes de posicionar rosto e partes do cabelo.
+
+O capacete permanece como peça do receptor masculino, com sua assinatura e
+ajuste no canvas final. A receita feminina mantém a política do cabelo, sem
+desenhar outro capacete no recorte da cabeça. Quando há cabelo frontal visível,
+a silhueta do capacete já ajustado é preservada durante a composição desse
+cabelo. A preferência de ocultar capacete continua pertencendo ao personagem.
+Registros históricos de capacete que já embutiam a margem do receptor são
+convertidos para a origem atual por identidade exata durante a herança. Essa
+compatibilidade não modifica o JSON aprovado nem os ajustes novos.
+
 ## Composição
 
 - `player-rework-female-shared-base-hd.js` coordena o receptor equipado e a
