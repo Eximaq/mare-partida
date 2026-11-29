@@ -178,7 +178,7 @@ com imagens antes/depois e animações. O inventário,
 critérios, cobertura e pendências por categoria estão em
 [EQUIPMENT-FIT-AUDIT.md](EQUIPMENT-FIT-AUDIT.md).
 
-## Lote 5 — encaixes restantes da caminhada
+## Lote 5 concluído — cinco botas e manga 158 na caminhada
 
 ### Casaco 158 WEST concluído
 
@@ -202,8 +202,41 @@ critérios, cobertura e pendências por categoria estão em
   dos painéis e a combinação com a calça 133. A regressão das sete mangas
   longas continuou verde; não houve suíte geral ou build.
 
-As botas 134/148/162/176/183 continuam na conferência final deste lote,
-incluindo os resíduos de sola que ficam separados dos pés.
+### Botas 134/148/162/176/183 EAST/WEST
+
+- Os dois pés de cada modelo receberam calibração própria durante a passada,
+  combinada com as calças já registradas no lote 4. A correção reduz o
+  calcanhar e a ponta que saíam da bota; as canelas intencionais permanecem.
+- `hd-position-approved.json`, revisão 30892: 20 registros existentes alterados,
+  preservando os 1.404 registros, identidades, fontes, testemunhos e receptores.
+  Os outros 1.384 registros permanecem iguais, incluindo NORTH/SOUTH.
+- 20 contextos, com 16 quadros antes/depois: 320 imagens em cada estado.
+  Os 160 pares masculino/feminino de cada estado coincidem abaixo da cintura,
+  e o corpo acima das botas permanece igual. Não houve erro de calibração.
+- Na janela do pé do quadro 7, a pele exposta EAST/WEST caiu de 66/58 para
+  0/0 pixels na 134; 163/270 para 2/2 na 148; 53/69 para 0/0 na 162;
+  69/125 para 0/1 na 176; e 54/73 para 0/0 na 183. Essa janela exclui a
+  canela intencional e não representa certificação de todos os quadros.
+- A regressão `tests/rework-lateral-boot-fit.test.cjs` inclui os cinco modelos
+  nas duas direções, os controles anteriores de 8/9 e um controle feminino
+  adicional. Falhou na base e passou no candidato conservador, mantendo a
+  mesma janela e tolerância. Não foi repetida a suíte geral.
+
+Algumas fases mantêm integralmente o encaixe anterior: 134/162 WEST F11,
+176 WEST F2/F11/F13 e 183 WEST F11/F13. Os ensaios abriam outra fresta ou
+destacavam fragmentos de sola; os valores anteriores foram conservados nos
+dois pés, nos dois personagens. As comparações desses quadros mostram o
+resultado original, sem apresentar o ensaio descartado como correção.
+
+Foi isolada uma causa adicional: a camada de preenchimento da sola contém
+pixels fora do contorno frontal/traseiro em algumas fases. Essa família existe
+nas botas 8, 9, 134, 148, 162, 176 e 183. Ela acompanha o mesmo grupo do pé;
+o defeito não é uma camada que deixou de receber o deslocamento. Cortar esse
+apoio apenas pela arte frontal abre o tornozelo, portanto nenhum dos protótipos
+de recorte entrou. A limpeza do preenchimento útil e dos resíduos externos
+permanece separada, sem agravar as fases identificadas neste lote.
+
+Os seis itens do lote estão acompanhados de pranchas e animações antes/depois.
 
 ## Continuidade autorizada
 
@@ -217,10 +250,9 @@ que piorou uma peça de outra direção.
 
 ## Pendências distintas preservadas
 
-- Botas laterais: o lote 4 corrige 8/9 sem neutralizar seus ajustes. Os escapes
-  restantes das outras peças da categoria continuam sob revisão própria.
-- Casaco 158 WEST na caminhada sem arma: a pendência residual de manga dos
-  quadros 0/15 foi tratada no lote 5; outras ações mantêm sua avaliação própria.
+- Botas laterais: lotes 4/5 ajustaram 8/9/134/148/162/176/183. Permanecem os
+  resíduos da camada de preenchimento e as fases conservadas descritas no
+  lote 5; o encaixe não foi declarado perfeito em todos os quadros.
 - Casaco 172 no soco: a restauração lateral foi integrada no lote 4 com sua
   reflexão própria. Persistem NORTH e a pequena fresta lateral do quadro 2.
 - As dez luvas no ataque de foco SOUTH: deformação interna de punho/palma/dedos

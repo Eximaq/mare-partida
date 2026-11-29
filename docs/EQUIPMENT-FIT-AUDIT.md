@@ -85,19 +85,27 @@ Trocar FPS ou deslocar o ciclo inteiro não resolve a diferença de amplitude.
 | --- | --- |
 | 8 | Caminhada EAST/WEST corrigida no lote 4, por pé e quadro. |
 | 9 | Caminhada EAST/WEST corrigida no lote 4; neutralizar os ajustes antigos piorava o encaixe. |
-| 134 | Pequenos resíduos laterais exigem registro próprio; canela da calça curta e boca oval SOUTH foram preservadas. |
+| 134 | Registro EAST/WEST aplicado no lote 5; WEST F11 conserva o encaixe anterior. Canela da calça curta e boca oval SOUTH preservadas. |
 | 141 | Calçado aberto: não aplicar o critério de cobertura de uma bota fechada. |
-| 148 | NORTH/SOUTH conservam o lote 1; resíduos laterais exigem ajuste próprio. |
+| 148 | Registro EAST/WEST aplicado no lote 5, reduzindo calcanhar/ponta expostos. NORTH/SOUTH conservam o lote 1. |
 | 155 | Nenhuma nova falha de bota suficientemente isolada nesta amostra. |
-| 162 | Resíduos laterais de borda exigem registro próprio. |
+| 162 | Registro EAST/WEST aplicado no lote 5; WEST F11 conserva o encaixe anterior para não abrir outra fresta na boca da bota. |
 | 169 | Sandália: aberturas e aro pertencem ao desenho. |
-| 176 | NORTH/SOUTH conservam o lote 1; resíduos laterais exigem ajuste próprio. |
-| 183 | NORTH/SOUTH conservam o lote 1; resíduos laterais exigem ajuste próprio. |
+| 176 | Registro EAST/WEST aplicado no lote 5; WEST F2/F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Resíduos externos do preenchimento da sola continuam pendentes. |
+| 183 | Registro EAST/WEST aplicado no lote 5; WEST F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Resíduos externos do preenchimento da sola continuam pendentes. |
 
 As juntas laterais de joelho/tornozelo ficam constantes nos 16 quadros, embora
 o raster anatômico se mova. Igualdade de juntas e FPS, portanto, não comprova
 que a bota segue o pé desenhado. Os valores de 8/9 não devem ser copiados
 numericamente para calçados de outra forma.
+
+No lote 5, foram isolados fragmentos da camada `local-backing` que ficam fora
+do contorno da bota, especialmente em 176/183 WEST F11/F13. Essa camada existe
+em 8/9/134/148/162/176/183 e já recebe o grupo e a transformação do pé. O corte
+simples pelo contorno frontal expõe o tornozelo que o preenchimento também
+cobre; os protótipos foram descartados. Os quatro casos de 176/183 mantêm a
+fase anterior para não destacar os fragmentos. A correção futura precisa
+preservar o apoio sobre a anatomia real e o pivô dos ajustes aprovados.
 
 ### Peitorais e mangas
 
@@ -138,8 +146,10 @@ não é uma correção pronta que estava apenas fora do caminho de composição.
 
 ## Próximas prioridades após as entregas desta rodada
 
-1. Fechar os resíduos laterais de 134/148/162/176/183, com ajuste medido para
-   cada modelo e conferência da combinação com a calça corrigida.
+1. Separar o preenchimento útil da sola dos resíduos externos nas sete botas
+   com `local-backing`, preservando a anatomia e os pivôs aprovados; revisar
+   as fases conservadas de 134/162/176/183. Os cinco registros laterais do
+   lote 5 já foram aplicados junto das calças corrigidas.
 2. Registrar mangas e mãos do soco, incluindo NORTH do 172. A manga 158 WEST
    da caminhada sem arma foi concluída no lote 5.
 3. Corrigir o remapeamento das dez luvas no foco, preservando perspectiva e
