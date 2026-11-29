@@ -5831,7 +5831,14 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   }else if(slot==='torso'){
    row=outfitById.get('male-torso'+item+'-'+dir+'-frozen-attack-native-candidate')||
     outfitById.get(family+'-coat'+item+'-native');
-   own=l=>l.id.startsWith('coat'+item+'-');
+   if(item===172&&['east','west'].includes(dir)&&!registeredEquipment(player,o)?.weapon){
+    const fitted=selectOwnC172LateralPunch({...naked,__reworkSubset:false},o,null);
+    if(fitted?.nativeCoat172LateralContact)row=fitted;
+   }
+   // C172's fitted sleeve/core panels have their own names. The coat prefix
+   // alone retains only its tail and loses the torso and authored punch joints.
+   own=l=>l.id.startsWith('coat'+item+'-')||row?.nativeCoat172LateralContact&&
+    !l.id.startsWith('base:')&&['top','underArms'].includes(l.slot);
   }else if(slot==='boots'){
    row=outfitById.get(family+'-boots'+item+'-isolated-candidate');
    own=l=>l.id.startsWith('boot'+item+'-');
@@ -5868,7 +5875,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    }
    if(phaseFits.length!==layers.length)return null;
   }
-  return {source:row.id,layers,removed:[],refs,padding,phaseFits,anchors:slot==='torso'?anchors:null};
+  return {source:row.id,layers,removed:[],refs,padding,phaseFits,anchors:slot==='torso'?anchors:null,
+   ...(row.nativeCoat172LateralContact&&row.mirrorLayerIDs?.length?
+    {punchLayerMirrors:row.mirrorLayerIDs.filter(id=>raw.some(l=>l.id===id))}:{})};
  }
  // In a carry, the equipped weapon keeps its original hand, depth and palette.
  // A fitted hat supplies just the hair clipped by its crown and the hat raster.
@@ -8204,6 +8213,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   if(!base.hdKind&&accepted.length){
    mounted.skinRepairLayers=accepted.flatMap(p=>p.repair||[]);
    mounted.preMirroredLayers=accepted.flatMap(p=>p.mirrored||[]);
+   const punchMirrors=accepted.flatMap(p=>p.punchLayerMirrors||[]);
+   if(punchMirrors.length)mounted.nativePunchLayerMirrors=punchMirrors;
   }
   if(simpleCarry(base)&&accepted.length){
    mounted.base={...base.base,pack,sourceRefs:[...base.base.sourceRefs,...refs]};
@@ -8901,7 +8912,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   // The old garment pose drove the sleeve above its own hand in F2/F3/F4/F7
   // and left the forward forearm exposed in F6.
   const anchor={1:[[309,246],[297,293],[331,265]],2:[[309,246],[279,291],[318,305]],
-    3:[[309,246],[310,283],[380,278]],5:[[307,245],[304,275],[363,273]],
+    3:[[309,246],[310,283],[380,278]],5:[[307,245],[296,288],[363,283]],
     6:[[309,246],[298,295],[331,269]]};
   const poses=c.poses.map((f,k)=>{
    const n=anchor[k];if(!n)return f;

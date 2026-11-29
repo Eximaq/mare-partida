@@ -165,7 +165,21 @@ function create(index,{vendor=root.ReworkAccessoryVendor,prefix='tools/rework-ba
   const p=r.pack,d=p.directions[r.direction];
   // compositor consumes original density4 PNGs, with no intermediate 1x canvas.
   const pack=hiddenSlots.length?{...p,directions:{[r.direction]:{...d,layers:d.layers.filter(l=>!hiddenSlots.includes(l.slot))}}}:p;
-  if(r.mirrorX){const native=makeCanvas(p.frame.width*p.density,p.frame.height*p.density);const nativeCtx=native.getContext('2d'),options={direction:r.direction,frame,density:p.density};
+  if(!r.mirrorX&&r.nativePunchLayerMirrors?.length){
+   // The drawn West punch already owns West anatomy. Only the registered
+   // East-source coat panels need reflection after their local joint transform.
+   const ids=new Set(r.nativePunchLayerMirrors),local=pack.directions[r.direction];
+   if(r.body!=='male'||r.action!=='attack-unarmed'||r.direction!=='west'||
+      [...ids].some(id=>!d.layers.some(l=>l.id===id)))throw Error('Invalid native punch reflection');
+   ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+   for(const op of vendor.compositor.plan(pack,r.direction,frame)){
+    const layer=local.layers.find(l=>l.id===op.id);ctx.save();
+    if(ids.has(op.id)){ctx.translate(p.pivot.x*8,0);ctx.scale(-1,1);}
+    try{vendor.compositor.render(ctx,{...pack,directions:{[r.direction]:{...local,layers:[layer]}}},map,
+     {direction:r.direction,frame,density:p.density,clear:false});}
+    finally{ctx.restore();}
+   }
+  }else if(r.mirrorX){const native=makeCanvas(p.frame.width*p.density,p.frame.height*p.density);const nativeCtx=native.getContext('2d'),options={direction:r.direction,frame,density:p.density};
    if(r.preMirroredLayers?.length){
     const local=pack.directions[r.direction],parts=new Map(local.layers.map(l=>[l.id,l]));
     for(const op of vendor.compositor.plan(pack,r.direction,frame)){

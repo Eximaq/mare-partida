@@ -125,8 +125,27 @@ prancha frente/costas dos dois personagens e GIF com 16 quadros.
   laterais precisam do seu próprio ajuste; não receberam os números de 8/9
   por aproximação. Aberturas intencionais não foram fechadas automaticamente.
 
-As frentes de calças e mangas deste lote continuam em implementação. A
-auditoria distingue a seleção correta de uma peça do seu encaixe visual.
+### Casaco 172 no soco lateral concluído
+
+- EAST/WEST, ataque sem arma: o montador recupera os painéis próprios de
+  tronco/manga do 172, antes descartados pelo filtro de nomes. No WEST,
+  somente os painéis registrados da roupa são refletidos; a anatomia já
+  voltada a WEST mantém sua orientação.
+- O cotovelo e o punho do quadro 5 acompanham a posição desenhada do braço,
+  reduzindo a faixa de pele sob a manga. Fontes, materiais e PNGs preservados.
+- Ciclo completo de oito quadros, EAST/WEST e dois personagens: 64 capturas
+  antes/depois, zero erros de posicionamento. Paridade corporal abaixo da gola
+  nos 16 pares masculino/feminino; cabeça/cabelo mantêm sua sobreposição.
+- 170 comparações de planos: mudaram apenas os quatro contextos esperados
+  do 172 lateral. A caminhada dos dez peitorais, os demais itens, NORTH/SOUTH
+  e os controles armados mantiveram seus planos.
+- `tests/rework-punch-coat172-sleeves.test.cjs` falhou antes e passou depois.
+- A pequena fresta no cotovelo do quadro 2 e a montagem NORTH ainda são
+  pendências. Os ensaios que pioravam esses pontos ou o casaco 158 não entraram.
+
+A frente de calças deste lote continua em implementação. O inventário,
+critérios, cobertura e pendências por categoria estão em
+[EQUIPMENT-FIT-AUDIT.md](EQUIPMENT-FIT-AUDIT.md).
 
 ## Continuidade autorizada
 
@@ -144,9 +163,10 @@ que piorou uma peça de outra direção.
   restantes das outras peças da categoria continuam sob revisão própria.
 - Casaco 158 WEST, quadros 0/15: pele residual após corrigir a ordem da manga;
   exige tratar sua causa própria, sem considerar o encaixe totalmente resolvido.
-- Casaco 172 no soco: experimento de recuperação das camadas foi rejeitado
-  internamente por desencaixar mangas. Não integrar aquele protótipo.
-- Luvas 26/25/145 no ataque de foco: deformação interna de punho/palma/dedos.
+- Casaco 172 no soco: a restauração lateral foi integrada no lote 4 com sua
+  reflexão própria. Persistem NORTH e a pequena fresta lateral do quadro 2.
+- As dez luvas no ataque de foco SOUTH: deformação interna de punho/palma/dedos
+  confirmada na categoria inteira, ampliando o diagnóstico inicial de 26/25/145.
 - Diadema 157: continuidade de escala entre repouso e caminhada, distinta
   da duplicação de cabelo aprovada.
 - Diadema 157 no feminino NORTH: pequeno contorno da cabeça visível acima
