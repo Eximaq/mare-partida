@@ -6,7 +6,8 @@ Em 29/11/2026, o proprietário aprovou as cinco propostas visuais da auditoria
 baseada no commit `0c0bec1ac719498ceb2063bb7d484697642a28db` e pediu que cada
 defeito fosse verificado em toda a categoria, corrigindo juntos os itens com a
 mesma causa. Cada lote deve ser salvo e entregue assim que estiver pronto,
-sem repetir a auditoria ampla nem testes desnecessários.
+sem repetir a auditoria ampla nem testes desnecessários. Cada entrega deve
+mostrar o antes/depois, conforme pedido do proprietário.
 
 Equipamentos e animações pertencem ao corpo compartilhado masculino/feminino;
 rostos e cabelos continuam separados. Cabeças 18/19 ficam fora das correções.
@@ -60,14 +61,26 @@ Verificações focadas concluídas:
 O lote não executou suíte geral, build completo ou novo playtest no navegador.
 A exportação dirigida e as comparações usaram o compositor real.
 
-## Próximos lotes já autorizados
+## Lote 2 concluído — mangas e luvas (propostas 01/02)
 
-1. Proposta 01: ordem da manga do casaco 130 na caminhada WEST; verificar a
-   mesma causa em todos os peitorais antes de generalizar.
-2. Proposta 02: reparos de mão nua da túnica 137 sobre as luvas em NORTH;
-   corrigir a categoria mantendo a mão restaurada quando não há luva.
-3. Proposta 05: cabelo base duplicado sob o diadema 157; revisar demais itens
-   de cabeça pela mesma causa, excluindo 18/19.
+- WEST, idle/walk sem arma: a manga dos peitorais 130, 137, 144, 158, 165,
+  172 e 179 fica acima do antebraço e abaixo da luva. A ordem também foi
+  corrigida no 158; a pele residual nos quadros 0/15 é uma pendência distinta.
+- NORTH, peitoral 137 em idle/walk: o reparo de mão nua deixa de cobrir as
+  dez luvas. O filtro só atua quando a luva foi aceita e realmente montada;
+  mãos sem luva e casos de falha de montagem preservam sua restauração.
+- JSON aprovado e assets foram preservados; a correção é de composição.
+
+Verificação focada: testes verdes; 32 quadros do peitoral 130 coincidem com
+a proposta aprovada, com paridade masculino/feminino. Controles com armas
+0/121/117 em EAST/WEST permanecem idênticos. Também permanecem idênticas
+108 capturas dos outros nove peitorais e 62 capturas sem luvas; esses grupos
+se sobrepõem. Não foi repetida a auditoria ampla.
+
+## Próximo lote já autorizado
+
+Proposta 05: remover o cabelo base duplicado sob o diadema 157 e verificar
+a mesma causa nos demais itens de cabeça. Itens 18/19 continuam excluídos.
 
 Não solicitar nova aprovação para essas cinco propostas ou sua extensão aos
 itens com a mesma causa. A aprovação não justifica aplicar uma transformação
@@ -77,6 +90,8 @@ que piorou uma peça de outra direção.
 
 - Bota 9 EAST: o pé ainda pode escapar. Neutralizar os ajustes dessa direção
   piora o encaixe; seus valores foram mantidos. Requer outra correção de vínculo.
+- Casaco 158 WEST, quadros 0/15: pele residual após corrigir a ordem da manga;
+  exige tratar sua causa própria, sem considerar o encaixe totalmente resolvido.
 - Casaco 172 no soco: experimento de recuperação das camadas foi rejeitado
   internamente por desencaixar mangas. Não integrar aquele protótipo.
 - Luvas 26/25/145 no ataque de foco: deformação interna de punho/palma/dedos.

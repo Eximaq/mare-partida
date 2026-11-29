@@ -5923,7 +5923,10 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    const side=l.id.match(/(?:^|-)(right|left)(?:-|$)/i)?.[1]?.toUpperCase();
    const hand=arm||forearms.find(a=>a.binding.a.startsWith(side+' '))||(forearms.length===1?forearms[0]:null);
    const sleeve=/upper|lower|sleeve|cuff/i.test(l.id)&&!/torso|core|hem|tail/i.test(l.id);
-   const depth=sleeve&&hand?hand.depth-.15:Math.min(...forearms.map(a=>a.depth))-.3;
+   // A frozen lower sleeve already follows the forearm. On the unarmed rig,
+   // keep it above that skin and below the glove (+.05); held grips keep their order.
+   const frozenForearm=!held&&base.direction==='west'&&l.binding?.kind==='fixed'&&/-(?:right|left|near|far)-lower$/i.test(l.id);
+   const depth=sleeve&&hand?hand.depth+(frozenForearm ? .02 : -.15):Math.min(...forearms.map(a=>a.depth))-.3;
    return {...l,depth:depth+l.depth/100000};
   });
   return {...group,layers,source:own.sourceRecord,repair:fitted.skinRepairLayers,mirrored:fitted.preMirroredLayers};
@@ -8167,8 +8170,14 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const coat=accepted.find(p=>p.swordCoat)?.swordCoat;
   // Fixed rifle passes can share their numeric depth at the sleeve seam.
   // Keep the original pack's tie order independently of slot enumeration.
-  const layers=base.action==='attack-firearm'&&accepted.some(p=>p.combatWardrobe)
+  let layers=base.action==='attack-firearm'&&accepted.some(p=>p.combatWardrobe)
    ? [...planned.layers].sort((a,b)=>(a.sourceStackIndex??-1)-(b.sourceStackIndex??-1)) : planned?.layers;
+  // North cuff repairs restore bare hands above the coat. A successfully
+  // mounted glove owns that same hand; do not repaint skin over its pixels.
+  const gloves=accepted.find(p=>p.slot==='gloves');
+  if(direction==='north'&&['idle','walk'].includes(base.action)&&gloves?.layers?.length)
+   layers=layers.filter(l=>!/^cuff-emergence-hand(?:Right-RIGHT|Left-LEFT)-skin$/.test(l.id)||
+    !gloves.layers.some(g=>g.binding?.kind===l.binding?.kind&&g.binding?.a===l.binding?.a&&g.binding?.b===l.binding?.b&&g.depth<l.depth));
   const extra=accepted.find(p=>p.anchors)?.anchors;
   let pack=accepted.length?{...base.pack,directions:{...base.pack.directions,[direction]:{...d,
    ...(extra?{rest:{...d.rest,...extra.rest},poses:d.poses.map((p,i)=>({...p,...extra.poses[i]}))}:{}),
