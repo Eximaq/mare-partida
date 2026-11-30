@@ -137,25 +137,20 @@ o preenchimento não significa que essas posições receberam novo encaixe.
 Todos os dez itens — 25, 26, 131, 138, 145, 152, 159, 166, 173 e 180 —
 receberam no lote 2 a correção de sobreposição da mão nua no peitoral 137 NORTH.
 
-Na rodada atual, os dez também apresentam deformação do material no ataque de
-foco SOUTH: faixas do punho são esticadas pela palma e os vazios entre dedos
-caem em posições inadequadas. A causa está no remapeamento do material entre
-silhuetas de mão. Deslocar ou reduzir a luva inteira não corrige isso. Requer
-registro próprio de punho, palma e dedos; nenhuma cobertura genérica de pele
-foi aplicada para esconder o defeito.
+No lote 7, foram concluídos os dois registros de mão da categoria. No foco
+SOUTH, punho/palma/dedos recebem regiões próprias da luva original; a faixa
+não atravessa mais a palma e o vazio da mão curvada não abre os dedos.
+No soco NORTH, o material próprio volta aos quadros 2–6 da mão visível.
+A inspeção anatômica corrigiu a interpretação anterior do quadro 1: o ponto
+redondo exposto é o cotovelo e a mão fica oculta; esse quadro foi preservado.
+Os quadros 0/7 e a mão oposta também permanecem iguais.
 
-Na continuação do lote 5, foi conferida também a fonte histórica de foco do
-item 26 SOUTH, quadro 4, no arquivo editável assinado de 18/11/2026. Essa arte
-usa dedos curvados em outra pose, diferente da palma aberta atual. Trocar
-diretamente pelo raster histórico também exigiria novo registro anatômico;
-não é uma correção pronta que estava apenas fora do caminho de composição.
-
-No soco NORTH, foi confirmada outra falha na categoria inteira: a metade
-direita das dez fontes de luva não contém nenhum pixel nos quadros 1–6.
-Os quadros 0/7 contêm o material, e a mão anatômica permanece visível durante
-o golpe. Foram examinados os 80 PNGs de fonte e comparados os itens 173/25
-com o controle sem luva. A correção exige registrar a luva sobre o punho
-animado; mudar apenas a ordem de desenho não resolve a ausência do material.
+A conferência usa 40 contextos, 320 quadros por estado, dois corpos e todos
+os dez itens. Área de alteração igual, silhuetas preservadas, material opaco
+idêntico. Há 18 pixels translúcidos de contorno no foco F4 que se misturam
+com os rostos diferentes. Mais 16 contextos/68 quadros por estado cobrem
+empunhaduras de foco 16/17/121 e controles de outros gestos/direções.
+Regressão específica reproduziu a falha de cobertura e passou na correção.
 
 ### Cabeças
 
@@ -174,8 +169,7 @@ animado; mudar apenas a ordem de desenho não resolve a ausência do material.
 2. Registrar os percursos restantes das mangas do soco, incluindo 6/7 e a
    pequena fresta lateral F2 do 172. NORTH do 172 foi concluído no lote 6;
    a manga 158 WEST da caminhada sem arma foi concluída no lote 5.
-3. Corrigir o remapeamento das dez luvas no foco SOUTH e restaurar o material
-   direito ausente no soco NORTH, preservando a anatomia de cada gesto.
+3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
 4. Corrigir a máscara de cabelo sob a copa dos chapéus 143/150 e revisar as
    demais famílias de ataque em imagem. O diadema 157 está concluído para
    repouso/caminhada nas duas famílias verificadas; ataques não foram incluídos.

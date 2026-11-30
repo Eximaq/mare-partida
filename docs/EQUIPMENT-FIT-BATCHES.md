@@ -314,6 +314,37 @@ Os seis itens do lote estão acompanhados de pranchas e animações antes/depois
 As três frentes do lote têm imagens reais antes/depois e animações das botas,
 do casaco e do diadema. As cabeças 18/19 continuam excluídas.
 
+## Lote 7 — conclusão das pendências autorizadas
+
+### Dez luvas — soco NORTH e foco SOUTH concluídos
+
+- Itens 25/26/131/138/145/152/159/166/173/180: no soco NORTH,
+  a metade direita do material estava vazia quando o punho aparecia nos
+  quadros 2–6. O material próprio do quadro 0 agora acompanha o contorno
+  anatômico do punho. O quadro 1 foi revisto em detalhe: a mão fica atrás
+  do tronco e a ponta redonda aparente é o cotovelo; não recebe uma luva.
+- No foco SOUTH, o registro único esticava a faixa do punho sobre a palma
+  e transferia o vazio da mão curvada para os dedos abertos. O remapeamento
+  separa punho, palma, polegar e quatro dedos, reaproveitando exclusivamente
+  pixels da luva equipada. A transição dos quadros 1–6 acompanha o gesto.
+- A rota física compartilhada aplica o resultado aos dois personagens.
+  Os quadros 0/7, a mão oposta e a arte das armas permanecem preservados.
+  Fontes, IDs de ajuste e relógios não mudaram; os limites calculados do
+  próprio material acompanham a cobertura corrigida.
+- Prova real: 40 contextos, 320 quadros antes e 320 depois. Nenhum pixel
+  aparece fora da silhueta já composta, nem desaparece da silhueta anterior.
+  A área corrigida é igual nos dois corpos; no foco F4, 18 pixels de borda
+  translúcida por modelo misturam com o rosto original de cada personagem.
+  O material opaco da luva permanece idêntico.
+- Controles: 16 contextos e 68 quadros por estado. Foco SOUTH com armas
+  16/17/121 preserva a mão de empunhadura; 20 imagens das outras vistas,
+  caminhada e repouso continuam idênticas. Não houve erro de calibração.
+- `tests/rework-attack-glove-fit.test.cjs` falhou na base por falta de cobertura
+  e passou no candidato e na integração. A regressão do casaco 172 NORTH
+  também passou; dois testes em cerca de dez segundos. Protege os dedos/punho reais, os dois corpos e o
+  cotovelo que deve continuar visível no início do soco. As capturas são
+  do compositor do jogo, acompanhadas de duas pranchas e dois GIFs.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -333,11 +364,6 @@ que piorou uma peça de outra direção.
 - Casaco 172 no soco: a restauração lateral foi integrada no lote 4 com sua
   reflexão própria; NORTH foi concluído no lote 6. A pequena fresta lateral
   do quadro 2 permanece separada.
-- As dez luvas no ataque de foco SOUTH: deformação interna de punho/palma/dedos
-  confirmada na categoria inteira, ampliando o diagnóstico inicial de 26/25/145.
-- As dez luvas no soco NORTH: a metade direita das fontes está vazia nos
-  quadros 1–6, embora a mão permaneça visível na anatomia. O material existe
-  nos quadros 0/7; não se trata de pele desenhada por cima de uma luva montada.
 - Chapéus 143/150: pontas do cabelo atravessam a copa. Corrigir a máscara
   parcial da rota de cabelo original, preservando franja, nuca e rosto.
 - Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
