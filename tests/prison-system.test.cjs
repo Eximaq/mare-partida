@@ -7,10 +7,11 @@ const snap=v=>JSON.stringify(v);
 let tests=0;
 function test(name,run){run();tests++;console.log(name+': passed');}
 test('All 100 floors, compounded power scaling',()=>{
- for(let f=1;f<=100;f++)assert.equal(P.multiplier(f),1.075**(f-1));
+ assert.equal(P.multiplier(1),1);
+ for(let f=2;f<=100;f++)assert(Math.abs(P.multiplier(f)/P.multiplier(f-1)-(f<=50?1.026:f<=75?1.016:1.075))<1e-12);
  for(const f of [0,101,1.5,NaN,'1',undefined])assert.throws(()=>P.multiplier(f));
  const base={hp:100,atk:20,def:10,speed:5,xp:12};const first=P.scaleMonster(base,1);assert.deepEqual([first.hp,first.atk,first.def,first.speed,first.xp],[150,26,16,10,12]);
- const last=P.scaleMonster(base,100);assert(last.hp>100*1.075**99);assert.equal(last.attributePoints,1485);assert.equal(last.speed,10);assert.equal(base.hp,100);
+ const last=P.scaleMonster(base,100);assert.equal(last.hp,7899);assert.equal(last.attributePoints,1485);assert.equal(last.speed,10);assert.equal(base.hp,100);
  assert.throws(()=>P.scaleMonster({hp:-1,atk:2,def:3},1));
 });
 test('Explicitly disabled system rejects entrance, victories and reward claims',()=>{
@@ -19,7 +20,7 @@ test('Explicitly disabled system rejects entrance, victories and reward claims',
  assert.equal(P.claimMilestone(g,5,defs).ok,false);assert.equal(snap(g),before);
 });
 test('Sequential victory only, one reward per first clear through floor 100',()=>{
- const active=P.createSystem({available:true});let g=seed();
+ const active=P.createSystem({available:true});let g={...seed(),level:200};
  for(let f=1;f<=100;f++){
   const before=snap(g);assert.equal(active.completeFloor(g,f+1,true,defs).ok,false);assert.equal(active.completeFloor(g,f,false,defs).ok,false);
   const result=active.completeFloor(g,f,true,defs);assert(result.ok);assert.equal(snap(g),before);g=result.state;

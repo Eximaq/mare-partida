@@ -1,3 +1,10 @@
+## 30/11/2026 — Cadência, ameaça da caçada, Impel Down e aparência VIP
+
+- Ajusta as escalas de atributos, limita o básico a 2/s e calibra a ameaça da caçada separadamente da prisão.
+- Impel Down aumenta a pressão a partir do andar 76. O andar 100 exige nível 200.
+- Exige VIP ativo e Lobby para editar a aparência. Uma barra verde junto às habilidades acompanha a preparação.
+- [Fórmulas, ensaios e projeção](BALANCEAMENTO-COMBATE-E-APARENCIA.md).
+
 ## 29/11/2026 — Combate HD, jogadores remotos e Jornal do Morgan
 
 ## 29/11/2026 — Ataques HD prontos antes do golpe

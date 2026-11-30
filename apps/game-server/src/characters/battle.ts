@@ -164,7 +164,7 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
    }else if(b.prison){
     if(result.kills.length>1)throw new AuthFault(503,'prison_victory_invalid');
     await recordDailyProgress(client,id,result.kills.map((k:any)=>({...k,berry:0})));
-    const grant=result.kills.length?await completePrisonFloor(client,id,requestId,b,result.kills[0],now):undefined;
+    const grant=result.kills.length?await completePrisonFloor(client,id,requestId,b,result.kills[0],now,state.level):undefined;
     await awardWorldLoot(client,id,requestId,state,[],undefined,result.potionsUsed,{build:inputs.talents.build,steals:result.talentSteals,grant,action:'prison.reward'});
    }else{
     const benefits=inputs.crewBenefits;

@@ -2,7 +2,7 @@
 // Server-only simulation. The original catalogues remain the source of balance.
 const {randomUUID,createHash}=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
 const cp9=require('./cp9-monsters.js'),sabaody=require('./sabaody-monsters.js'),late=require('./late-archipelago-world.js');
-const hunt=require('./hunt-system.js'),behavior=require('./monster-behavior.js'),characters=require('./character-system.js');
+const hunt=require('./hunt-system.js'),behavior=require('./monster-behavior.js'),characters=require('./character-system.js'),attributes=require('./attribute-rules.js');
 const dungeons=require('./boss-dungeon-system.js'),dungeonCombat=require('./boss-dungeon-combat.js'),dungeonTiming=require('./dungeon-timing.cjs');
 const mapExports=require('./world-map-exports.js'),dungeonMap=mapExports.get('quest-dungeons');
 const prison=require('./prison-system.js'),prisonMap=require('./impel-down-world.js');
@@ -17,6 +17,7 @@ const {potionRules,potionRecovery}=require('./item-catalog.js');
 const sources=['sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','forge-system.js','item-catalog.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
 const rulesHash=createHash('sha256').update(sources.map(f=>f+fs.readFileSync(path.join(__dirname,f),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
 const balanceVersion=characters.monsterBalance.version;
+const previousCombatBalanceHash='79757120bb8b9c5c757f42e41634892bc295a9f141924d6617135aded0a13f53';
 const previousBalanceHash='c6129a2128183184726fcaa7375746ba192117780add77a91867d78a0fc15a1b';
 const priorBalanceHashes=new Set([previousBalanceHash,'3c3abd53210f73539fe46107f4d91449212ffa6a9ec47f077aba96823e1c1743','8a7832817164137faed714a2ead01559c6c5801e6989c2a1a3aed55d3f2b383a','c9880d32ec0c0e161200b4f17a08b6a2b762360ae35ebdc40c414ce36c43d240','af7565fe0be56f7430216ed4d617953ccc25eea962245cb09f93dd21796c8b34','6ec1642796a685e114cdc27e528bc2f9ff82cc18123f6dce68e639ee6bc890a8','79cf407896a79045951d84214601438b80b1b121dea598f6a66619f76935a82f','c2892b86769d34771992370021a9a7edc76a89fb18e62d3f44d02900308b5f46','33f5c37bd55b0dc9a052d31c9e7d68f760bb31122337fb1da73058050083fa6a','063ad6d7e40b3146f8542e122e64cff8078b7eb61c49b0722d7e32044be2b461']);
 // A new terrain projection invalidates old coordinates, not combat rewards,
@@ -217,13 +218,29 @@ function upgradeHuntProfiles(b){
   if(!sector||!sector.roles.includes(m.type))continue;
   const profile=hunt.profile(area,sector.id,m.type),oldAttackSec=m.attackSec;
   const hp=m.alive?Math.min(profile.maxHP,Math.ceil(profile.maxHP*m.hp/Math.max(1,m.maxHP))):0;
-  Object.assign(m,profile,{hp,huntVersion:hunt.profileVersion});
+  Object.assign(m,profile,{hp,huntVersion:hunt.profileVersion,balanceVersion});
   if(!m.telegraph&&oldAttackSec>0&&m.attackClock>0)m.attackClock*=m.attackSec/oldAttackSec;
  }
 }
 function upgradeBalance(b){
  if(!b)return;
  const previous=b.rulesHash;
+ if(previous===previousCombatBalanceHash){
+  upgradeHuntProfiles(b);
+  if(b.prison){
+   const spec=prison.resolveEncounter(b.prison.spec,prisonCatalog);
+   if(spec){
+    b.prison.spec=spec;
+    for(const m of b.mobs.filter(m=>m.source==='impel-down')){
+     const hp=m.alive?Math.min(spec.hp,Math.ceil(spec.hp*m.hp/Math.max(1,m.maxHP))):0;
+     const attackClock=m.attackClock>0&&m.attackSec>0?m.attackClock*spec.attackSec/m.attackSec:m.attackClock;
+     Object.assign(m,{hp,maxHP:spec.hp,attack:spec.atk,defense:spec.def,magicDefense:spec.magicDefense,
+      attackSec:spec.attackSec,attackClock,balanceVersion});
+    }
+   }
+  }
+  b.rulesHash=rulesHash;return;
+ }
  // Weekly-only additions do not change positions, equipment or progression for this exact predecessor.
  if(['66b265a4555b30e71c6b6974e6e2de3475ead6403b1bb4f960b3f9a38bf3d47e','c2e241f755ef52e3a9329e6ca4e13b6c6bf30acf0d752f6bf556d2e11f3defaf'].includes(previous)){b.rulesHash=rulesHash;return;}
  // The HUD and roaming revisions share geometry and persisted combat state.
@@ -472,7 +489,7 @@ function step(b,c){
  function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null){
   if(!live(m)||b.hp<=0||distance(hero,m)>stats.range+(area?125:1)||!clear(hero,m))return;
   H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);if(b.hakiRuntime.active==='observation')b.hakiRuntime.eyeFX=.25;
-  if(damageType==='physical'&&!globalThis.MareRankC.marked(m,now)&&rng()>stats.accuracy){event(b,'miss',{id:m.id});return;}
+  if(damageType==='physical'&&!globalThis.MareRankC.marked(m,now)&&rng()>=characters.hitChance(stats.accuracy,m.evasion)){event(b,'miss',{id:m.id});return;}
   const magic=damageType==='elemental',prepared=TC.beforeHit(g,rt,{target:m,hero,stats,basic,magic,area:area||(basic&&U.selected(g)==='titan'),critical:rng()<stats.crit});
   const normalArmor=(magic?(m.magicDefense??m.defense):m.defense)*(m.hakiDebuff>0?.85:1);if(normalArmor>0)prepared.armor*=fruits.armor(m,magic,now/1000)/normalArmor;const basicMultiplier=basic?fruits.basicMultiplier(b):1;
   const amount=prepared.trueAmount==null?characters.damage(prepared.critMultiplier?{...stats,critMultiplier:prepared.critMultiplier}:stats,prepared.armor,{type:damageType,multiplier:multiplier*prepared.multiplier*basicMultiplier,variance:.9+rng()*.22,critical:prepared.critical}):prepared.trueAmount*basicMultiplier;
@@ -489,6 +506,7 @@ function step(b,c){
   const attack=relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier;
   if(relative&&!(attack>0))return;
   const genie=b.fruit?.effects.genie;if(genie){fruits.genieDamage(genie,now/1000,attack,physical);if(genie.hp<=0)delete b.fruit.effects.genie;return;}H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);
+  if(!warning&&['world','impel-down'].includes(m.source)&&rng()>=characters.hitChance(m.accuracy,stats.evasion)){event(b,'dodge',{id:m.id});return;}
   const raw=characters.incoming(physical?stats:{...stats,defense:stats.magicDefense??stats.defense},attack*(m.kobuDebuffUntil>now?.8:1)*(m.hakiDebuff>0?.85:1)*(physical?1-(stats.impactResistancePercent||0):1),b.guard>0,.85+rng()*.25,{monster:m});
   const fruitReaction=fruits.incoming(b,{...c,stats,now},m,raw,attack,physical);if(!fruitReaction.damage)return;
   const r=TC.receive(g,rt,{stats,amount:fruitReaction.damage,physical,melee:m.reach<=60,source:m,random:rng,now});
@@ -540,8 +558,8 @@ function step(b,c){
     else{b.autoRoute=null;b.unreachableUntil??={};for(const id of Object.keys(b.unreachableUntil))if(b.unreachableUntil[id]<=now)delete b.unreachableUntil[id];b.unreachableUntil[m.id]=now+5000;b.targetId=null;m=null;}
    }
    else if(m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<stats.range*.45){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
-   if(m&&!actionLocked&&b.attackClock<=0&&distance(hero,m)<=stats.range&&clear(hero,m)){
-    const duration=Math.max(.15,1/stats.speed);face(hero,m);const clip=b.fruit?.transformed?zoan.attackTiming(b.fruit.id,hero.direction):null,ratio=clip?(clip.hitFrameRatio??(clip.impact_frame??Math.floor(clip.frames*.45))/clip.frames):.5;b.pending={targetId:m.id,remaining:duration*ratio,wear:startWear(c)};b.actionLockUntil=now+duration*1000;hero.moving=0;b.attackClock=duration;event(b,'attack',{id:m.id,duration});
+   if(m&&!actionLocked&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){
+    const duration=attributes.basicAttackInterval(stats.speed);b.nextBasicAt=now+1000/attributes.maxBasicAttacks;face(hero,m);const clip=b.fruit?.transformed?zoan.attackTiming(b.fruit.id,hero.direction):null,ratio=clip?(clip.hitFrameRatio??(clip.impact_frame??Math.floor(clip.frames*.45))/clip.frames):.5;b.pending={targetId:m.id,remaining:duration*ratio,wear:startWear(c)};b.actionLockUntil=now+duration*1000;hero.moving=0;b.attackClock=duration;event(b,'attack',{id:m.id,duration,startedAt:now});
    }
   }
   if(b.pending){b.pending.remaining-=dt;if(b.pending.remaining<=0){const p=b.pending;b.pending=null;const t=b.mobs.find(m=>m.id===p.targetId);

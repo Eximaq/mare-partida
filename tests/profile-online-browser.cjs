@@ -18,14 +18,15 @@ refreshFighter();
 const maps=require('../world-catalog.cjs').load();
 function arrive(mapId,area){wire.world={rulesetId:'original-world-v1',rulesHash:maps.rulesHash,mapId,area,position:{...maps.maps[mapId].spawn},path:[],speed:162.2,direction:'front',serverNow:new Date().toISOString(),motionUntil:new Date().toISOString()};}
 arrive('lobby',null);
+const now=Date.now();wire.kairoseki='0';wire.kairosekiShop={vipUntil:now+600_000,dropBoostUntil:0,serverNow:now,crewCreationCost:10,prices:{'xp-1h':5,'drop-1h':5,'vip-7d':10,'vip-30d':20}};
 const engine=require('../world-battle.cjs');wire.battle=engine.create(null,wire.combatPreview.stats,Date.now(),()=>.5);arrive('lobby',null);
 const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents-v1',revision:0,earned:2,spent:0,available:2,build:T.empty()};
 const A=require('../character-appearance.js');wire.profile={rulesetId:'original-profile-v1',appearance:A.defaults,preferences:{hideItems:false,hideHeadgear:false,healThreshold:.7},createdAt:'2026-01-01T00:00:00Z',identity:{name:character.name,classId:character.classId,factionId:character.factionId}};
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/profile-online';fs.mkdirSync(out,{recursive:true});
- const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[];let created=false;
+ const context=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'}),p=await context.newPage(),errors=[],sent=[];let created=false;
  try{
- p.on('pageerror',e=>errors.push(e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-profile'));
+ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&m.text().includes('bootstrap_failed'))errors.push(m.text());});await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-profile'));
  await p.route('https://**/*',r=>r.abort());
  await p.route('**/v1/**',async route=>{
   const url=new URL(route.request().url());let body={};
@@ -42,14 +43,14 @@ const A=require('../character-appearance.js');wire.profile={rulesetId:'original-
   }else throw Error('Unexpected route '+url.pathname);
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
  });
- await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+ await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(' data-runtime="static-demo"','').replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
  await p.goto(process.env.MARE_TEST_URL);await p.locator('#factionStep').waitFor({state:'visible'});await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#classStep [data-class=sword]').click();await p.locator('#nextToAppearance').click();await p.locator('#appearanceStep select[data-appearance=hairColor]').selectOption('blue');await p.screenshot({path:path.join(out,'creation-original.png')});await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
  await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);assert.equal(wire.profile.appearance.hairColor,'blue');assert(await p.locator('#startOverlay').evaluate(e=>e.classList.contains('hidden')));
  await p.locator('#characterMenuTrigger').click();await p.locator('[data-character-section=status]').click();await p.getByRole('button',{name:'Personalizar aparência',exact:true}).click();await p.locator('#dialogBody select[data-appearance=hairColor]').selectOption('green');await p.locator('[data-appearance-apply]').click();await p.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.profile.appearance.hairColor==='green');
  await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled);assert.equal(await p.evaluate(()=>MareGameSession.data.online.profile.appearance.hairColor),'green');
  await p.keyboard.press('i');await p.locator('#invHideProfile').check();await p.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.profile.preferences.hideItems);
  await p.keyboard.press('Escape');await p.locator('#captainMenuTrigger').click();await p.locator('[data-captain-section=myprofile]').click();assert.match(await p.locator('#dialogBody').textContent(),/Personagem salvo no servidor/);await p.screenshot({path:path.join(out,'profile-server.png')});
- await p.locator('[data-profile-tab=custom]').click();await p.locator('[data-profile-identity]').click();await p.locator('#characterName').fill('Novo Nome');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await Promise.all([p.waitForNavigation(),p.locator('[data-confirm-accept]').click()]);await p.waitForFunction(()=>window.MareGameSession?.controlled&&MareGameSession.data.character.name==='Novo Nome');
+ await p.locator('[data-profile-tab=custom]').click();await p.locator('[data-profile-identity]').click();await p.locator('#characterName').fill('Novo Nome');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>window.MareGameSession?.controlled&&MareGameSession.data.character.name==='Novo Nome');
  assert.equal(sent.filter(v=>v.action==='profile.identity').length,1);assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-profile');assert.deepEqual(errors,[]);
  console.log('Original online creation, appearance persistence, preferences, profile and identity edit passed. Isolated BFF fixture; PostgreSQL tests cover persistence and authority.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}

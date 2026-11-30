@@ -4,7 +4,7 @@
   const R=globalThis.MareAttributeRules||(typeof require==='function'?require('./attribute-rules.js'):null);
   const attributes={
     strength:{name:'Força',short:'FOR',description:'Dano físico, principalmente em golpes corpo a corpo.'},
-    dexterity:{name:'Destreza',short:'DES',description:'Velocidade de ataque, esquiva, crítico e redução de recarga de habilidades de dano.'},
+    dexterity:{name:'Destreza',short:'DES',description:'Velocidade de ataque, precisão, esquiva, crítico e redução de recarga de habilidades de dano.'},
     vitality:{name:'Vitalidade',short:'VIT',description:'Vida máxima e defesa; maior eficiência no Ciborgue.'},
     intelligence:{name:'Inteligência',short:'INT',description:'Dano elemental e Energia máxima.'},
     spirit:{name:'Espírito',short:'ESP',description:'Energia, regeneração, cura e proteção.'}
@@ -70,14 +70,17 @@
     const b=R.bonuses(a,g.classId);
     const physical=(c.attack+lvl*c.attackStep+gear.attack)*f.attack*(1+b.physical);
     const elemental=(c.attack+lvl*c.attackStep+gear.attack*.8)*f.attack*(1+b.elemental);
-    const defense=(c.defense+lvl*c.defenseStep+gear.defense+b.strengthDefense)*(1+b.defense)*f.defense*(1+(gear.physicalDefensePercent||0));
+    const baseDefense=c.defense*f.defense;
+    const defense=R.scaledCombatGrowth(baseDefense,(c.defense+lvl*c.defenseStep+gear.defense+b.strengthDefense)*(1+b.defense)*f.defense*(1+(gear.physicalDefensePercent||0)));
     const maxHP=((c.baseHP+lvl*c.hpStep)*compendiumBonus+gear.hp)*(1+b.hp)*f.hp*(1+(gear.maxHpPercent||0));
     const maxEnergy=(c.energy+lvl*c.energyStep+(gear.energy||0))*(1+b.energy)*f.energy;
-    const speed=Math.min(3,(c.speed+Math.min(.5,lvl*.009))*f.speed*(1+b.speed)*(1+(gear.attackSpeedPercent||0)));
-    const crit=cap(c.crit+f.crit+lvl*.001+b.crit+(gear.crit||0),0,.65),evasion=cap((g.classId==='rogue'?.12:0)+b.evasion+(gear.evasionPercent||0),0,.45);
+    const baseSpeed=c.speed*f.speed,baseCrit=c.crit+f.crit,baseEvasion=g.classId==='rogue'?.12:0;
+    const speed=R.scaledCombatGrowth(baseSpeed,(c.speed+Math.min(.5,lvl*.009))*f.speed*(1+b.speed)*(1+(gear.attackSpeedPercent||0)));
+    const crit=cap(baseCrit+R.combatGrowth*(lvl*.001+b.crit+(gear.crit||0)),0,.65);
+    const evasion=cap(baseEvasion+R.combatGrowth*(b.evasion+(gear.evasionPercent||0)),0,.45);
     const healing=(12+lvl*.8)*(1+b.healing),attack=r.magic?elemental:physical;
     return R.finalize({critMultiplier:1.65+(gear.critDamage||0),attributes:a,preAttributes,pearlPercent:gear.pearlPercent||{},physical,elemental,attack,defense,maxHP,maxEnergy,speed,crit,evasion,range:c.range,
-      accuracy:Math.min(.99,.90+D*.0015),healing,healingReceivedPercent:gear.healingReceivedPercent||0,impactResistancePercent:gear.impactResistancePercent||0,energyRegen:2.2*(1+b.energyRegen),spiritRegenBonus:b.energyRegen,spiritHealingBonus:b.healing,
+      accuracy:Math.min(.99,.90+D*.0015*R.combatGrowth),healing,healingReceivedPercent:gear.healingReceivedPercent||0,impactResistancePercent:gear.impactResistancePercent||0,energyRegen:2.2*(1+b.energyRegen),spiritRegenBonus:b.energyRegen,spiritHealingBonus:b.healing,
       healthRegen:.9,vitalityRegenRate:b.vitalityRegen,damageCooldownReduction:b.damageCooldown,protection:cap((g.classId==='cyborg'?.38:.30)+b.protection,0,R.rules.protectionCap),
       mitigation:g.classId==='cyborg'?.12:0,regenBuff:1.5*(1+b.healing),
       moveSpeed:((g.classId==='rogue'?180:158)+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0)),huntSpeed:(r.huntSpeed+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0))});
@@ -87,7 +90,8 @@
     const raw=(type==='elemental'?stats.elemental:stats.physical)*multiplier*variance-armor*(type==='elemental'?.15:.30);
     return Math.max(1,Math.floor(Math.max(1,raw)*(critical?(stats.critMultiplier||1.65):1)));
   }
-  const dexterityCadence=Object.freeze({rogue:.70,gunner:.40});
+  const dexterityCadence=R?.dexterityCadence;
+  const hitChance=(accuracy=1,evasion=0)=>cap(accuracy-evasion,.05,1);
   const pveDefenseEfficiency=1;
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
     const defenseScale=monster?.source==='world'&&monster.level>=45?2:3;
@@ -101,7 +105,7 @@
       return {id:recipient.id,amount:recipient.hp-before};
     });
   }
-  const monsterBalance=Object.freeze({version:3,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.2,worldXpGrowth:1.15,prisonFloorGrowth:1.075,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.12,respawnSpeed:1.5});
+  const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.2,worldXpGrowth:1.15,prisonFloorGrowth:1.026,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.12,respawnSpeed:1.5});
   function monsterProfile(base,{role='balanced',bossMultiplier=1,bossStats={},legacy=false}={}){
     const points=earned(base.level)*monsterBalance.attributeBudget;
     const weights={balanced:[.35,.30],tank:[.50,.20],offense:[.25,.50]}[role];
@@ -118,7 +122,7 @@
   const monsterAttackVisualDuration=type=>(type==='bananawani'?.9:.58)/(monsterBalance.attackSpeed/1.5);
   const monsterXP=xp=>Math.max(0,Math.round(xp*monsterBalance.xp));
   const monsterDamage=amount=>Math.max(1,Math.floor(amount*monsterBalance.playerDamage));
-  const api={monsterBalance,dexterityCadence,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
+  const api={monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
   globalThis.MareCharacters=api;
   if(typeof module!=='undefined')module.exports=api;
 })();

@@ -16,7 +16,7 @@ async function settledPreview(p,direction){
   return rendered&&sourceReady&&canvas.width===320&&canvas.height===256&&canvas.style.width===''&&canvas.style.height===''&&[...ctx.getImageData(0,0,canvas.width,canvas.height).data].some((v,i)=>i%4===3&&v);
  },direction,{timeout:120000});
 }
-(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{const p=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route(/\/game\.js(?:\?|$)/,async route=>{const response=await route.fetch();let s=await response.text();s=s.replace('  requestAnimationFrame(frame);','  window.__appearanceQA={get player(){return game},get draft(){return creationAppearanceDraft},renderer:lobby96,openCreation,openPanel,closePanel,getDerived,enterHunt,get scene(){return scene},get saveKey(){return STORAGE_KEY}};\n  requestAnimationFrame(frame);');await route.fulfill({response,body:s});});
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{const p=await browser.newPage({viewport:{width:1366,height:900},serviceWorkers:'block'}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route(/\/game\.js(?:\?|$)/,async route=>{const response=await route.fetch();let s=await response.text();s=s.replace('  requestAnimationFrame(frame);','  window.__appearanceQA={get player(){return game},get draft(){return creationAppearanceDraft},renderer:lobby96,openCreation,openPanel,closePanel,getDerived,enterHunt,get scene(){return scene},get saveKey(){return STORAGE_KEY}};\n  requestAnimationFrame(frame);');await route.fulfill({response,body:s});});
 await p.goto(origin);await p.waitForFunction(()=>window.__appearanceQA);await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click({timeout:3000});assert(await p.locator('#appearanceStep').isVisible());assert.equal(await p.evaluate(()=>__appearanceQA.player),null);
 assert(await p.locator('#creation-gender option[value=feminino]').isEnabled());
 if(process.argv.includes('--equipment-preview')){
@@ -60,15 +60,13 @@ if(process.argv.includes('--availability')){
  await p.addInitScript(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,legacy]);
  await p.reload();await p.waitForFunction(()=>window.__appearanceQA?.player?.appearance96.gender==='feminino');
  await p.evaluate(()=>__appearanceQA.openPanel('character','appearance'));
- assert(await p.locator('#profile-eyeColor').isEnabled());assert(await p.locator('[data-appearance-apply]').isEnabled());
- await p.locator('#profile-eyeColor').selectOption('brown');
- assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),preserved[0],'editing remains a draft until saved');
- await p.locator('[data-appearance-apply]').click();
- const edited={...preserved[0],eyeColor:'brown'};
- assert.deepEqual(await p.evaluate(()=>[__appearanceQA.player.appearance96,__appearanceQA.player.equipment]),[edited,preserved[1]]);
+ await p.locator('#profileAppearanceBlocked').waitFor();
+ assert.match(await p.locator('#profileAppearanceBlocked').innerText(),/VIP ativo/);
+ assert.equal(await p.locator('#profile-eyeColor').count(),0);
+ assert.deepEqual(await p.evaluate(()=>[__appearanceQA.player.appearance96,__appearanceQA.player.equipment]),preserved);
  await p.evaluate(()=>{__appearanceQA.closePanel();__appearanceQA.enterHunt();});await p.waitForFunction(()=>__appearanceQA.scene==='hunt');
- assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),edited);assert.deepEqual(errors,[]);
- console.log('Criação e edição feminina liberadas; save feminino reaberto e caçada iniciada com aparência e equipamento preservados.');return;
+ assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),preserved[0]);assert.deepEqual(errors,[]);
+ console.log('Criação feminina disponível; save e equipamento preservados após recarga e caçada, com edição protegida por VIP.');return;
 }
 const values={gender:'masculino',hairStyle:'hair-topknot',hairColor:'violet',eyeStyle:'face-almond',eyeColor:'green',skinColor:'ebony'};
 for(const [key,value]of Object.entries(values))await p.locator('#creation-'+key).selectOption(value);
@@ -81,6 +79,20 @@ await p.locator('#backToClass').click();await p.locator('#backToFaction').click(
 await p.locator('#createCharacter').click();assert(await p.locator('.confirmation-overlay').isVisible());assert.equal(await p.evaluate(()=>__appearanceQA.player),null);await p.locator('[data-confirm-cancel]').click();assert(await p.locator('#appearanceStep').isVisible());
 if(out){await fs.mkdir(out,{recursive:true});await p.screenshot({path:path.join(out,'appearance-desktop.png')});}
 await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>__appearanceQA.player?.appearance96);const saved=await p.evaluate(()=>({look:__appearanceQA.player.appearance96,stats:__appearanceQA.getDerived(),classId:__appearanceQA.player.classId}));for(const [key,value]of Object.entries(values))assert.equal(saved.look[key],value);assert.equal(saved.classId,'sword');await p.reload();await p.waitForFunction(()=>window.__appearanceQA?.player);assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),saved.look);await p.evaluate(async()=>{await __appearanceQA.renderer.ready;await __appearanceQA.renderer.ensure(__appearanceQA.player);});assert.equal(await p.evaluate(()=>__appearanceQA.renderer.resolve(__appearanceQA.player).body),'masculino');const legacy=await p.evaluate(()=>{const old={...__appearanceQA.player};delete old.appearance96;const r=__appearanceQA.renderer.resolve(old);return {skin:r.look.skin,eye:r.look.eyeColor||'original',body:r.body};});assert.deepEqual(legacy,{skin:'original',eye:'original',body:'masculino'});
-await p.evaluate(()=>__appearanceQA.openPanel('character','appearance'));await p.locator('#profile-hairColor').selectOption('silver');assert.equal(await p.evaluate(()=>__appearanceQA.player.appearance96.hairColor),'violet');await p.locator('[data-appearance-cancel]').click();assert.equal(await p.locator('#profile-hairColor').inputValue(),'violet');await p.locator('#profile-hairColor').selectOption('silver');await p.locator('[data-appearance-apply]').click();assert.equal(await p.evaluate(()=>__appearanceQA.player.appearance96.hairColor),'silver');assert.deepEqual(await p.evaluate(()=>__appearanceQA.getDerived()),saved.stats);await p.evaluate(()=>__appearanceQA.closePanel());await p.evaluate(()=>__appearanceQA.openCreation(true));await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#creation-eyeColor').selectOption('amber');assert.equal(await p.evaluate(()=>__appearanceQA.player.appearance96.eyeColor),'green');await p.locator('#createCharacter').click();await p.evaluate(()=>{window.__originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('simulated full')};});await p.locator('[data-confirm-accept]').click();assert(await p.locator('#appearanceStep').isVisible());assert.equal(await p.evaluate(()=>__appearanceQA.player.appearance96.eyeColor),'green');await p.evaluate(()=>{Storage.prototype.setItem=window.__originalSetItem;});
+await p.evaluate(()=>__appearanceQA.openPanel('character','appearance'));
+await p.locator('#profileAppearanceBlocked').waitFor();
+assert.match(await p.locator('#profileAppearanceBlocked').innerText(),/VIP ativo/);
+assert.equal(await p.locator('#profile-hairColor').count(),0);
+assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),saved.look);
+assert.deepEqual(await p.evaluate(()=>__appearanceQA.getDerived()),saved.stats);
+await p.evaluate(()=>__appearanceQA.closePanel());await p.evaluate(()=>__appearanceQA.openCreation(true));
+await p.locator('#characterName').fill('Nauta Novo');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();
+assert.equal(await p.locator('#creation-eyeColor').count(),0);
+await p.locator('#createCharacter').click();
+await p.evaluate(()=>{window.__originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('simulated full')};});
+await p.locator('[data-confirm-accept]').click();
+assert(await p.locator('#appearanceStep').isVisible());
+assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),saved.look);
+await p.evaluate(()=>{Storage.prototype.setItem=window.__originalSetItem;});
 for(const [width,height]of [[1920,1080],[1366,768],[1280,720],[393,852],[320,568],[852,393]]){await p.setViewportSize({width,height});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width);await p.locator('#createCharacter').scrollIntoViewIfNeeded();assert(await p.locator('#createCharacter').isVisible());if(out&&width===393)await p.screenshot({path:path.join(out,'appearance-mobile.png'),fullPage:true});}
 assert.deepEqual(errors,[]);console.log('appearance creation, directions, draft navigation, confirmation, persistence, rollback and six viewports passed');}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

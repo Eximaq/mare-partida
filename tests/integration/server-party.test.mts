@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {authDatabase} from './auth-support.mjs';
+import {authDatabase,setFixtureVip} from './auth-support.mjs';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Party '+randomUUID().slice(0,8),c=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id);
  const read=()=>f.service.onlineState(login.token,c.id),input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}}),send=(v:any)=>f.service.command(login.token,c.id,v),doit=async(a:string,p:any={})=>send(await input(a,p));
@@ -38,12 +38,14 @@ async function activity(a:any,all:any[],kind='hunt',destination='dawn'){
 
 test('party frames publish fresh map appearance and keep the visual swing beyond the hit',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f);
+ await setFixtureVip(f.pool,b.c.id);
+ const appearance={...(await b.read()).profile.appearance,hairColor:'green'};
+ await b.doit('profile.appearance',{appearance});
  await a.doit('party.create');await join(a,b);await activity(a,[a,b]);
  const getPeer=async()=>((await a.frame()).partyMotion as any).group.members.find((m:any)=>m.id===b.c.id);
  const before=await getPeer();assert.equal(before.equipment.weapon.def,0);
  await b.doit('battle.auto',{enabled:false});
- const appearance={...(await b.read()).profile.appearance,hairColor:'green'};
- await b.doit('profile.appearance',{appearance});
+ await assert.rejects(b.doit('profile.appearance',{appearance}),{code:'profile_port_only'});
  await b.doit('profile.preferences',{hideHeadgear:true});
  await b.doit('items.unequip',{slot:'coat'});
  const after=await getPeer();

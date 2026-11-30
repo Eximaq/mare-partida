@@ -50,25 +50,28 @@ export async function mutatePrison(client:PoolClient,id:string,input:CharacterCo
  }else{
   p=prepare(p,floor);
   if(input.action==='prison.enter'){
+   if(!P.canEnterAtLevel(floor,state.level))throw new AuthFault(409,'prison_level_required');
    if(b.prison)throw new AuthFault(409,'prison_already_active');
    await begin(client,id,state,p,b,w,now);await client.query('UPDATE mare_game.character_battles SET tick_at=$2,control_epoch=$3 WHERE character_id=$1',[id,now,input.control.epoch]);
   }else await save(client,id,p);
  }
  await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
 }
-export async function completePrisonFloor(client:PoolClient,id:string,requestId:string,b:any,kill:any,now:Date){
+export async function completePrisonFloor(client:PoolClient,id:string,requestId:string,b:any,kill:any,now:Date,level:number){
  const p=await readPrison(client,id),stock=await readOriginalInventory(client,id);
  if(!p||!stock||!p.encounter||p.encounter.spawnId!==kill.id||p.encounter.token!==kill.prisonToken||kill.prisonFloor!==p.cleared+1||b.prison.floor!==kill.prisonFloor)throw new AuthFault(503,'prison_victory_invalid');
- const result=P.completeFloor({...stock,impelDown:p},kill.prisonFloor,true,getGameCatalog().items);if(!result.ok)throw new AuthFault(503,'prison_victory_invalid');
+ const result=P.completeFloor({...stock,impelDown:p,level},kill.prisonFloor,true,getGameCatalog().items);if(!result.ok)throw new AuthFault(503,'prison_victory_invalid');
  await client.query('INSERT INTO mare_game.prison_floors(character_id,floor,spawn_id,request_id,monster,rules_hash) VALUES($1,$2,$3,$4,$5,$6)',[id,kill.prisonFloor,kill.id,requestId,kill.monster.type,E.rulesHash]);
  await creditProfessionPrison(client,id,kill.id,kill.prisonFloor,now);
  const grant=grantItem(result.state,kill.prisonFloor,now.getTime());if(grant)await milestone(client,id,requestId,kill.prisonFloor);
  await save(client,id,result.state.impelDown);b.prison.transitionAt=now.getTime()+850;return grant;
 }
 export async function advancePrison(client:PoolClient,id:string,state:CharacterState,b:any,w:WorldSnapshot,now:Date){
- if(!b.prison?.transitionAt||now.getTime()<b.prison.transitionAt)return false;
+ if(!b.prison)return false;
+ const activeFloorBlocked=!P.canEnterAtLevel(b.prison.floor,state.level);
+ if(!activeFloorBlocked&&(!b.prison.transitionAt||now.getTime()<b.prison.transitionAt))return false;
  const p=await readPrison(client,id);if(!p)throw new AuthFault(503,'prison_unavailable');
- if(p.cleared===100){E.changeArea(b,null,now.getTime(),rng);Object.assign(w,{mapId:'lobby',area:null,position:{...maps().maps.lobby.spawn},path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});await storeWorld(client,id,w);await storeBattle(client,id,b);}
+ if(activeFloorBlocked||p.cleared===P.FLOOR_COUNT||!P.canEnterAtLevel(p.cleared+1,state.level)){E.changeArea(b,null,now.getTime(),rng);Object.assign(w,{mapId:'lobby',area:null,position:{...maps().maps.lobby.spawn},path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});await storeWorld(client,id,w);await storeBattle(client,id,b);}
  else await begin(client,id,state,prepare(p,p.cleared+1),b,w,now);
  return true;
 }

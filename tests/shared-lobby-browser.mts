@@ -4,7 +4,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {createHash,X509Certificate} from 'node:crypto';
-import {authDatabase} from './integration/auth-support.mjs';
+import {authDatabase,setFixtureVip} from './integration/auth-support.mjs';
 import {createHttpServer} from '../apps/game-server/src/http.js';
 import {createAuthHandler} from '../apps/game-server/src/auth/routes.js';
 import {createDevGateway} from '../tools/dev-gateway.mjs';
@@ -34,6 +34,7 @@ await authDatabase(async f=>{
   for(const page of [p,q])await page.locator('#gameLoading').waitFor({state:'hidden',timeout:90000});
   for(const page of [p,q])await page.waitForFunction(()=>globalThis.__mareDiagnostics?.().sharedLobby?.players.length===1,null,{timeout:15000});
   for(const page of [p,q])await page.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.draws>0,null,{timeout:90000});
+  await setFixtureVip(f.pool,await q.evaluate(()=>globalThis.MareGameSession.data.character.id));
   await q.evaluate(()=>globalThis.MareGameSession.command('profile.appearance',{appearance:{...globalThis.MareGameSession.data.online.profile.appearance,hairColor:'green'}}));
   await p.waitForFunction(()=>globalThis.MareGameSession.data.online.lobby.players[0]?.appearance96.hairColor==='green');
   const southA={key:'a-idle',name:'Navegante',action:'idle',direction:'south',coat:6},southB={...southA,key:'b-idle',name:'Companheiro'};

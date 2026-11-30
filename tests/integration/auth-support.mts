@@ -133,3 +133,7 @@ export async function seedPreLevelHuntReward(pool:pg.Pool,characterId:string) {
   await pool.query("UPDATE mare_game.character_progression SET experience=20,gold=8 WHERE character_id=$1",[characterId]);
   await pool.query("UPDATE mare_game.characters SET state_version=3 WHERE id=$1",[characterId]);
 }
+
+export async function setFixtureVip(pool:pg.Pool,characterId:string,seconds=600){
+ await pool.query("INSERT INTO mare_game.account_kairoseki(account_id,balance,vip_until) SELECT account_id,0,clock_timestamp()+$2*interval '1 second' FROM mare_game.characters WHERE id=$1 ON CONFLICT(account_id) DO UPDATE SET vip_until=EXCLUDED.vip_until",[characterId,seconds]);
+}

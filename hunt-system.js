@@ -1,7 +1,7 @@
 'use strict';
 /* World encounter/economy data. Enemy strength never reads the character level. */
 ((root)=>{
-  const VERSION=1,profileVersion=4,clone=x=>JSON.parse(JSON.stringify(x)),int=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+  const VERSION=1,profileVersion=5,clone=x=>JSON.parse(JSON.stringify(x)),int=n=>Number.isSafeInteger(n)&&n>=0?n:0;
   const newIslands=root.MareNewIslands||(typeof module!=='undefined'?(require('./new-islands-data.js'),require('./new-islands.js')):null);
   const monsterCatalog=root.MareMonsterCatalog||(typeof module!=='undefined'?require('./monster-catalog.js'):null);
   const pixelMaps=root.MarePixelWorldMaps||(typeof module!=='undefined'?(require('./pixellab-world-maps-data.js'),require('./pixellab-world-maps.js')):null);
@@ -50,7 +50,25 @@
   const get=area=>regions[area]||null;
   function sectors(area,anchors=[]){return get(area)?.sectors.map(s=>({...s,...(anchors.find(a=>a.id===s.id)?{x:anchors.find(a=>a.id===s.id).x,y:anchors.find(a=>a.id===s.id).y}:{})}))||[];}
   function sectorAt(area,point,anchors=[]){return sectors(area,anchors).reduce((best,s)=>!best||Math.hypot(s.x-point.x,s.y-point.y)<Math.hypot(best.x-point.x,best.y-point.y)?s:best,null);}
-  function profile(area,sectorId,type,roll=.5,{legacy=false}={}){
+  // Additional attack budget is interpolated by the enemy's authored level.
+  // Defense and the usual rolls determine the actual damage received.
+  const threatByLevel=[[1,0,1],[5,6,1.45],[8,18,1.7],[13,110,1.95],[18,420,2.5],
+    [21,2300,3.4],[30,3300,3],[45,4800,2.5],[75,20000,2.45],[100,40000,2.4],
+    [145,78000,2.35],[185,134000,2.3]];
+  function worldThreat(level){
+    const index=threatByLevel.findIndex(([at])=>at>=level);
+    const [a,b]=index>0?[threatByLevel[index-1],threatByLevel[index]]:
+      index===0?[threatByLevel[0],threatByLevel[1]]:threatByLevel.slice(-2);
+    const t=Math.max(0,(level-a[0])/(b[0]-a[0]));
+    return {attack:Math.round(a[1]+(b[1]-a[1])*t),interval:a[2]+(b[2]-a[2])*Math.min(1,t)};
+  }
+  function profile(area,sectorId,type,roll=.5,options={}){
+    const stats=unadjustedProfile(area,sectorId,type,roll,options);
+    if(options.legacy||type==='boss'||monsterCatalog[type]?.boss)return stats;
+    const threat=worldThreat(stats.level);
+    return {...stats,attack:stats.attack+threat.attack,attackSec:Math.max(stats.attackSec,threat.interval)};
+  }
+  function unadjustedProfile(area,sectorId,type,roll,{legacy=false}={}){
     const role=['pearl','bananawani','buchi','kuroobi'].includes(type)?'tank':['gin','chew','cabaji','mr1'].includes(type)?'offense':'balanced';
     const current=balance.monsterProfile(rawProfile(area,sectorId,type,roll),{role,legacy,bossStats:type==='boss'?archetypes.boss:undefined});
     if(legacy||!monsterCatalog[type]||monsterCatalog[type].boss)return current;
@@ -98,5 +116,5 @@
   }
   function danger(w,p,padding=10){if(!w)return false;if(w.shape==='circle')return Math.hypot(p.x-w.x,p.y-w.y)<=w.radius+padding;const dx=w.to.x-w.x,dy=w.to.y-w.y,t=Math.max(0,Math.min(1,((p.x-w.x)*dx+(p.y-w.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-w.x-t*dx,p.y-w.y-t*dy)<=w.width/2+padding;}
   function stepWarning(m,dt,hero,{blocked=false,clear=true}={}){const w=m.telegraph;if(!w)return null;if(blocked){m.telegraph=null;return null;}w.remaining=Math.max(0,w.remaining-dt);if(w.remaining>0)return null;m.telegraph=null;return {hit:clear&&danger(w,hero),multiplier:w.multiplier,warning:w};}
-  const api={VERSION,profileVersion,regions,archetypes,get,sectors,sectorAt,profile,migrate,recordKill,bossReady,rewards,referenceXp,mapXpMultiplier,xpByMap,materialDropChance,rarity,claimFirst,beginWarning,danger,stepWarning};root.MareHunt=api;if(typeof module!=='undefined')module.exports=api;
+  const api={VERSION,profileVersion,regions,archetypes,get,sectors,sectorAt,profile,worldThreat,migrate,recordKill,bossReady,rewards,referenceXp,mapXpMultiplier,xpByMap,materialDropChance,rarity,claimFirst,beginWarning,danger,stepWarning};root.MareHunt=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

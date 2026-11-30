@@ -306,6 +306,27 @@ test('a weaponless cast is ready only after its exact clip has been prepared',as
  core.clearWorldVisual();
 });
 
+test('an appearance refresh keeps the armed attack and direction available until the new cycles are ready',async()=>{
+ const {core,player,jobs,draw,ctx}=fixture();
+ const actions=[{action:'attack',essential:true}];
+ await core.ready;
+ core.primeWorldVisual(player,{actions});
+ for(let i=0;i<12;i++){await settle();jobs[i].resolve(visual('original '+jobs[i].requested.options.action));}
+ await settle();
+ assert.equal(draw(),true);
+ player.appearance96={...player.appearance96,hairColor:'green'};
+ core.primeWorldVisual(player,{actions});
+ const attack={action:'attack',direction:'east',progress:.4};
+ assert.equal(core.preparationFor(player).state,'loading');
+ assert.equal(core.combatVisualState(player,attack),'ready');
+ assert.equal(draw(attack),true);
+ assert.equal(ctx.frames.at(-1),'original attack');
+ for(let i=12;i<24;i++){await settle();jobs[i].resolve(visual('green '+jobs[i].requested.options.action));}
+ await settle();
+ assert.equal(core.preparationFor(player).state,'ready');
+ assert.equal(draw(attack),true);
+ assert.equal(ctx.frames.at(-1),'green attack');
+});
 test('verified aliases share a composed bundle but keep the requested action metadata',async()=>{
  const {core,player,jobs,draw,ctx}=fixture({aliases:true});
  const actions=[{action:'attack',essential:true},{action:'skill',essential:true}];
