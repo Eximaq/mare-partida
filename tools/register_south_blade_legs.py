@@ -42,16 +42,26 @@ def generate():
         return [[int(a), int(b-a)] for a,b in edges]
 
     files = {}
-    def emit(bitmap):
-        box = bitmap.getbbox()
+    # These are existing approved attachment identities, not freshly encoded
+    # PNG hashes: Pillow/zlib versions may encode identical pixels differently.
+    with zipfile.ZipFile(OUTPUT) as approved_archive:
+        approved = json.loads(approved_archive.read('register.json'))['rigs']
+
+    def emit(bitmap, original, calibration):
+        # Preserve the approved attachment's bounds and calibration identity
+        # when removing duplicated pixels from an otherwise unchanged plate.
+        box = original.getbbox()
         if not box:
             return None
+        if not calibration or list(box[:2]) != calibration[1:3]:
+            raise ValueError('Changed approved South leg attachment bounds')
         stream = io.BytesIO()
         bitmap.crop(box).save(stream, format='PNG')
         raw = stream.getvalue()
         key = hashlib.sha256(raw).hexdigest()
         files[key+'.png'] = raw
-        return [key, *box[:2]]
+        identity = calibration[3] if len(calibration)>3 else calibration[0]
+        return [key, *box[:2], identity]
 
     records = {r['id']: r for r in index(BASE)['records']}
     pants = json.loads((DIR/'south-focus-trousers.json').read_bytes())
@@ -109,7 +119,9 @@ def generate():
             u,v=origin[:,li,None],origin[:,ri,None]
             return np.where(x<l,x+u-l,np.where(x>r,x+v-r,u+(x-l)*(v-u)/(r-l)))
         ix=np.rint(np.where(x<midpoint[:,None],leg(0),leg(1))).astype(int).clip(0,639)
-        return iy,ix
+        source_midpoint=np.mean(origin[:,1:3],axis=1)
+        other_foot=(x<midpoint[:,None]) != (ix<source_midpoint[:,None])
+        return iy,ix,other_foot
 
     bank={}
     y,x=np.indices((640,640))
@@ -122,9 +134,15 @@ def generate():
             src=anatomy(donor,f)
             target=anatomy(r,f)
             skin,stock,waist=target
-            iy,ix=coords(src,target)
+            iy,ix,other_foot=coords(src,target)
             def fit(pic):
                 return Image.fromarray(np.asarray(pic)[iy[:,None],ix])
+            def owned_leg(pic,min_y=0):
+                # Extrapolating a leg must never sample its opposite foot.
+                # Keep the trouser waist joined; separate ownership below it.
+                pixels=np.array(pic)
+                pixels[other_foot&(y>=min_y),3]=0
+                return Image.fromarray(pixels)
             # Skin outboard of the center at the belt is the original distal arm.
             # Below the top edge, sections inside the stock belong to the clothing.
             # Source forearms overlaid separately by the blade are handled per weapon.
@@ -134,7 +152,8 @@ def generate():
                 fitted=fit(image(p['sha']))
                 alpha=np.asarray(fitted)[:,:,3]
                 row=items.setdefault('pants'+item,dict(sources=[p['sha']],origin=p['source'],phases=[]))
-                row['phases'].append(dict(front=emit(fitted),cut=runs(stock&(alpha>0)&p['replace'])))
+                calibration=approved[fam]['items']['pants'+item]['phases'][f]
+                row['phases'].append(dict(front=emit(owned_leg(fitted,385),fitted,calibration['front']),cut=runs(stock&(alpha>0)&p['replace'])))
             for item,b in boots['items'].items():
                 rear,front=[Image.new('RGBA',(640,640)) for _ in range(2)]
                 for layer in b['layers']:
@@ -153,7 +172,8 @@ def generate():
                             foot[span[0]:span[-1]+1]=False
                             trim[yy,left:left+320]=foot
                 row=items.setdefault('boots'+item,dict(sources=[l['plate'] for l in b['layers']],origin='+'.join(l['record']+'/'+l['id'] for l in b['layers']),phases=[]))
-                row['phases'].append(dict(front=emit(front),rear=emit(rear),cut=runs(trim)))
+                calibration=approved[fam]['items']['boots'+item]['phases'][f]
+                row['phases'].append(dict(front=emit(owned_leg(front),front,calibration['front']),rear=emit(owned_leg(rear),rear,calibration['rear']),cut=runs(trim)))
             track.append(dict(stock=stock,arm=arm))
         bank[fam]=dict(items=items,pins=[l['frames'] for l in d['layers'][:2]],frames=track)
 

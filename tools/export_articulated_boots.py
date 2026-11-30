@@ -55,6 +55,14 @@ def calibrate(daggers=False, verify=False):
     import math
     import numpy as np
     from PIL import Image, ImageDraw
+    target = DAGGER_ATLAS if daggers else DEST
+    approved, approved_art = {}, {}
+    if target.exists():
+        with zipfile.ZipFile(target) as archive:
+            approved = json.loads(archive.read('registration.json'))
+            approved_art = {row['art']: archive.read(row['art']+'.png')
+                            for items in approved['tracks'].values()
+                            for track in items.values() for row in track}
     banks = (OUTFITS, BANK, ROOT/'tools/rework-base-hd') if daggers else (OUTFITS, BANK)
     stores = [json.loads((b / 'archives/archive-index.json').read_bytes())['sources'] for b in banks]
 
@@ -116,7 +124,14 @@ def calibrate(daggers=False, verify=False):
                 raise ValueError('Boot includes a different limb ' + name)
             source[item][side] = np.asarray(side_img)
     assets = {}
-    def png(im):
+    def png(im, preserve=None):
+        # Re-encoding unchanged artwork with another Pillow/zlib version must
+        # not orphan the player's saved calibration identity.
+        if preserve in approved_art:
+            old = Image.open(io.BytesIO(approved_art[preserve])).convert('RGBA')
+            if old.size == im.size and old.tobytes() == im.convert('RGBA').tobytes():
+                assets[preserve + '.png'] = approved_art[preserve]
+                return preserve
         buf = io.BytesIO()
         im.save(buf, format='PNG', compress_level=9, **({'transparency':0} if im.mode=='1' else {}))
         data = buf.getvalue()
@@ -246,7 +261,7 @@ def calibrate(daggers=False, verify=False):
                     if packed:
                         continue
                     bx, by, ex, ey = shoe.getbbox()
-                    outside = Image.fromarray((pixels[by-1:ey+1,bx-1:ex+1,3] != 0).astype(np.uint8))
+                    outside = Image.fromarray((pixels[by-1:ey+1,bx-1:ex+1,3] != 0).astype(np.uint8)).copy()
                     ImageDraw.floodfill(outside, (0, 0), 2)
                     limb = lateral & (y>=seal) & (alpha>0)
                     limb[by-1:ey+1,bx-1:ex+1] &= np.asarray(outside)!=0
@@ -261,7 +276,7 @@ def calibrate(daggers=False, verify=False):
                     if seal is None:
                         raise ValueError(f'No closed overlapping cuff: {family}/{item}/{i}')
                     bx,by,ex,ey = color.getbbox()
-                    outside = Image.fromarray((pixels[by-1:ey+1,bx-1:ex+1,3] != 0).astype(np.uint8))
+                    outside = Image.fromarray((pixels[by-1:ey+1,bx-1:ex+1,3] != 0).astype(np.uint8)).copy()
                     ImageDraw.floodfill(outside,(0,0),2)
                     cut = (y>=seal) & (alpha>0)
                     cut[by-1:ey+1,bx-1:ex+1] &= np.asarray(outside)!=0
@@ -307,8 +322,16 @@ def calibrate(daggers=False, verify=False):
                         bodies={r['states'][i][1] for r in manifest['ordered'].values() if r['direction']==side}
                         if len(bodies)!=1 or not np.array_equal(np.asarray(original(next(iter(bodies))))[domain],expected[domain]):
                             raise ValueError(f'Dagger boot crosses unregistered anatomy: {side}/{item}/{i}')
-                tracks[item].append(dict(x=box[0], y=box[1], width=box[2]-box[0], height=box[3]-box[1],
-                                         art=png(color.crop(box)), mask=png(mask.crop(box).convert('1'))))
+                # Keep the original art crop and therefore its HDPosition
+                # identity. A skin cut may extend a pixel past that crop.
+                prior = approved.get('tracks', {}).get(family, {}).get(item, [])
+                saved = prior[i] if i < len(prior) else None
+                art_box = (saved['x'], saved['y'], saved['x']+saved['width'], saved['y']+saved['height']) if saved else bbox
+                row = dict(x=art_box[0], y=art_box[1], width=art_box[2]-art_box[0], height=art_box[3]-art_box[1],
+                           art=png(color.crop(art_box), saved['art'] if saved else None), mask=png(mask.crop(box).convert('1')))
+                if box != art_box:
+                    row['maskRect'] = [box[0], box[1], box[2]-box[0], box[3]-box[1]]
+                tracks[item].append(row)
     assets['registration.json'] = json.dumps(manifest, separators=(',', ':')).encode()
     target = DAGGER_ATLAS if daggers else DEST
     if verify:
@@ -351,7 +374,8 @@ def materialize(bank, daggers=False):
                     for role in ('mask','art'):
                         key = row[role]
                         data = z.read(key + '.png')
-                        if hashlib.sha256(data).hexdigest() != key or struct.unpack('>II', data[16:24]) != (row['width'],row['height']):
+                        size = tuple(row['maskRect'][2:]) if role == 'mask' and row.get('maskRect') else (row['width'],row['height'])
+                        if hashlib.sha256(data).hexdigest() != key or struct.unpack('>II', data[16:24]) != size:
                             raise ValueError('Invalid boot texture')
                         (bank / (key + '.png')).write_bytes(data)
     return manifest

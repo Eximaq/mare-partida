@@ -39,18 +39,12 @@
   function commit(player,value,persist){const next=apply(player,value);return persist(next)===false?null:next;}
   function toLook(player){const a=read(player);return {body:a.gender,hair:a.hairStyle,face:a.eyeStyle,hairColor:a.hairColor,eyeColor:a.eyeColor,skin:a.skinColor,kit:'equipped'};}
   function recolorEyes(source,indices=[],color){const ramp=eyes[color]?.ramp;if(!ramp)return source;const out=new Uint8ClampedArray(source);for(const [p,tone]of indices){const i=p*4;if(!Number.isInteger(p)||i<0||i+3>=out.length||!out[i+3])continue;const rgb=ramp[Math.max(0,Math.min(4,tone-1))].match(/[a-f0-9]{2}/gi).map(n=>parseInt(n,16));out.set(rgb,i);}return out;}
-  // Keep both rigs available to save loading and rendering. Restrict only player choices.
-  const unavailableGender='feminino',unavailableMessage='Temporariamente indisponível';
-  const lockedGender=gender=>gender===unavailableGender;
-  function genderAvailable(next,saved){
-    if(lockedGender(saved))return next===saved;
-    return Object.hasOwn(choices.gender,next)&&!lockedGender(next);
-  }
-  function canSaveAppearance(next,saved){
-    const value=normalize(next),before=normalize(saved);
-    return genderAvailable(value.gender,before.gender)&&(!lockedGender(before.gender)||
-      Object.keys(choices).every(key=>value[key]===before[key]));
-  }
+  // The approved female remake uses the shared equipped body and a permanent
+  // base garment. Keep the availability API used by creation and the server.
+  const unavailableMessage='Aparência indisponível';
+  const lockedGender=()=>false;
+  function genderAvailable(next){return Object.hasOwn(choices.gender,next);}
+  function canSaveAppearance(next){return genderAvailable(normalize(next).gender);}
   const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function fields(value,prefix='appearance',savedGender){const a=normalize(value),locked=lockedGender(savedGender);return (locked?'<p role="status">Personalização · '+unavailableMessage+'</p>':'')+Object.entries(choices).map(([key,options])=>{const allowed=id=>key!=='gender'||genderAvailable(id,savedGender),fixed=locked||Object.keys(options).filter(allowed).length<2;const palette=({hairColor:hairs,eyeColor:eyes,skinColor:skins})[key];return '<div class="appearance-field" data-appearance-field="'+key+'"><img class="studio-control-icon" src="assets/ui/character-studio/controls/'+key+'.png?v=alpha-native-v1" alt=""><label for="'+prefix+'-'+key+'">'+names[key]+'</label><div class="appearance-selector"><button type="button" data-appearance-cycle="'+key+'" data-step="-1" '+(fixed?'disabled':'')+' aria-label="'+names[key]+': opção anterior">‹</button><select id="'+prefix+'-'+key+'" data-appearance="'+key+'" '+(locked?'disabled':'')+'>'+Object.entries(options).map(([id,name])=>'<option value="'+E(id)+'" '+(a[key]===id?'selected ':'')+(allowed(id)?'':'disabled')+'>'+E(name)+(allowed(id)?'':' · '+unavailableMessage)+'</option>').join('')+'</select><button type="button" data-appearance-cycle="'+key+'" data-step="1" '+(fixed?'disabled':'')+' aria-label="'+names[key]+': próxima opção">›</button></div>'+(palette?'<div class="appearance-swatches" role="group" aria-label="'+names[key]+'">'+Object.entries(palette).map(([id,p])=>'<button type="button" class="appearance-swatch" '+(locked?'disabled':'')+' style="--swatch:'+p.ramp[3]+'" data-appearance-color="'+key+'" data-value="'+id+'" aria-label="'+p.name+'" title="'+p.name+'" aria-pressed="'+(a[key]===id)+'"></button>').join('')+'</div>':'')+'</div>';}).join('');}
   root.MareCharacterAppearance={skins,hairs,eyes,choices,names,defaults,normalize,genderAvailable,lockedGender,canSaveAppearance,unavailableMessage,legacyLook,read,apply,commit,toLook,recolorEyes,fields};

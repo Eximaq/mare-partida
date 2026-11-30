@@ -124,10 +124,28 @@ test('prison migration preserves prior data and only upgrades the known engine h
  const dir=await mkdtemp(join(tmpdir(),'mare-prison-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
  try{
   for(const name of (await readdir(source)).filter(n=>n<'0024'))await copyFile(new URL(name,source),join(dir,name));
-  await authDatabase(async(f)=>{
-   const a=await actor(f.service);await a.doit('world.travel',{islandId:'dawn'});const before=await a.read();
-   const previous='c6f28ee5b9d8ce36d1df33e560675ddab0038e6186a5691483238bb25c9c91bf';await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)) WHERE character_id=$1",[a.c.id,previous]);
-   assert.deepEqual(await applyMigrations(f.pool),['0024_original_prison.sql','0025_original_dungeons.sql','0026_original_haki.sql','0027_original_hierarchy.sql','0028_original_fruits.sql','0029_original_profile.sql','0030_navigation_broadphase.sql','0031_navigation_terminal_edges.sql','0032_parties.sql','0033_navigation_memo.sql','0034_navigation_open_mask.sql','0035_skypiea_catalog.sql','0036_skypiea_map_refresh.sql','0037_achievement_only_talent_points.sql','0038_combat_action_compatibility.sql','0039_equipment_potential_compatibility.sql','0040_daily_contracts.sql', '0041_progression_hud_balance.sql', '0042_crews.sql', '0043_crew_professions.sql', '0044_social_contacts.sql', '0045_social_mail.sql', '0046_social_trade.sql', '0047_market.sql', '0048_merchant_potions.sql', '0049_market_wallet_grants.sql', '0050_character_xp_curve.sql', '0051_bounty_victories.sql', '0052_world_map_exports.sql', '0053_syrup_boundary.sql', '0054_akainu_weekly_boss.sql', '0055_prison_floor_rewards.sql', '0056_weekly_contracts.sql', '0057_crew_contribution_coins.sql', '0058_weekly_boss_loot.sql', '0059_boss_dungeon_rewards.sql','0060_attribute_builds.sql','0061_skypiea_multi_maps.sql','0062_enies_lobby.sql']);assert.deepEqual(await applyMigrations(f.pool),[]);const after=await a.read();assert.deepEqual(after.state,before.state);assert.deepEqual(after.originalInventory,{...before.originalInventory,manaPotions:0});assert.deepEqual(after.battle,before.battle);assert.deepEqual({...after.world,serverNow:null},{...before.world,serverNow:null});assert.deepEqual(after.talents,before.talents);assert.equal(after.prison.cleared,0);assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.prison_floors')).rows[0].n,0);assert.equal(after.achievements.bonus,before.achievements.bonus);
+  await authDatabase(async({pool})=>{
+   const previous='c6f28ee5b9d8ce36d1df33e560675ddab0038e6186a5691483238bb25c9c91bf';
+   const upgraded='5f9f3b94bacc9b9da99edfeee01f0ce1bbec02dc4d9897c1247fc06e5ace4dd6';
+   const unknown='0'.repeat(64),simulation={version:1,hp:71,energy:22,mobs:[{hp:13}],potionReadyAt:4000};
+   const ids=[randomUUID(),randomUUID()];
+   for(const [i,id] of ids.entries()){
+    await pool.query("INSERT INTO mare_game.accounts(id,provider,subject) VALUES($1::uuid,'fixture',$1::uuid::text)",[id]);
+    await pool.query("INSERT INTO mare_game.characters(id,account_id,name,class_id,faction_id) VALUES($1,$1,'Nauta','sword','pirate')",[id]);
+    await pool.query('INSERT INTO mare_game.character_battles(character_id,simulation,control_epoch) VALUES($1,$2,1)',
+     [id,JSON.stringify({...simulation,rulesHash:i===0?previous:unknown})]);
+   }
+   const battles=async()=> (await pool.query('SELECT character_id,simulation,control_epoch,tick_at FROM mare_game.character_battles ORDER BY character_id')).rows;
+   const before=await battles();
+   const migration='0024_original_prison.sql';
+   await copyFile(new URL(migration,source),join(dir,migration));
+   assert.deepEqual(await applyMigrations(pool,dir),[migration]);
+   const after=await battles();
+   assert.deepEqual(after,before.map(row=>row.character_id===ids[0]?{...row,simulation:{...row.simulation,rulesHash:upgraded}}:row));
+   assert.deepEqual(await applyMigrations(pool,dir),[]);
+   assert.deepEqual(await battles(),after);
+   for(const table of ['character_prison','prison_floors','prison_milestones'])
+    assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.'+table)).rows[0].n,0);
   },dir);
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-prison-migrations-')));await rm(dir,{recursive:true,force:true});}
 });

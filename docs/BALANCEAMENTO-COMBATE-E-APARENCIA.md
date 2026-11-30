@@ -73,7 +73,7 @@ Reponderação por faixas da rota eficiente de 650 h do [estudo de progressão](
 
 ## Aparência
 
-O servidor confere a carteira VIP e a localização no momento de confirmar. A edição de identidade só exige VIP quando também altera a aparência. A criação e cosméticos seguem seus contratos. O preparo começa em seguida no compositor existente. Uma barra verde junto às habilidades preenche conforme as poses terminam. O indicador informa a conclusão e oferece nova tentativa se uma fonte falhar. A troca conserva as poses HD compatíveis da aparência anterior enquanto a nova fica pronta e descarta trabalhos obsoletos.
+O servidor confere a carteira VIP e a localização no momento de confirmar. A edição de identidade só exige VIP quando também altera a aparência. A criação, inclusive feminina, está disponível sem VIP. A edição posterior da aparência exige VIP ativo no Lobby. O preparo começa em seguida no compositor existente. Uma barra verde junto às habilidades preenche conforme as poses terminam. O indicador informa a conclusão e oferece nova tentativa se uma fonte falhar. A troca conserva as poses HD compatíveis da aparência anterior enquanto a nova fica pronta e descarta trabalhos obsoletos.
 
 ## Verificações
 
@@ -82,4 +82,4 @@ O servidor confere a carteira VIP e a localização no momento de confirmar. A e
 - Integração com PostgreSQL local confirmou que o nível 199 salva o andar 99 e volta ao Lobby. O nível 200 libera o chefe e a caixa correspondente. A suíte de perfil verificou o VIP e o mapa na confirmação.
 - Em Chromium, o Espadachim com cabelo azul concluiu 12 de 12 poses. Em 443 chamadas de desenho monitoradas durante a troca, houve zero quadros vazios. O personagem percorreu cerca de 87 unidades do mapa enquanto o preparo estava ativo.
 - Em Chromium, uma rota do Ciborgue com arma 14 recusou a composição de caminhada e repouso Sul por divergência na validação da máscara. As demais 10 poses foram preparadas. A aparência HD anterior continuou desenhando, com zero quadros vazios nas 364 chamadas monitoradas. O indicador ofereceu nova tentativa.
-- A fixture histórica da migração de Impel Down falhou antes de entrar na prisão. Ela monta o esquema anterior à migração 0024 e o fluxo atual do personagem já consulta a tabela `mare_game.sword_collections`.
+- O teste histórico aplica a migração 0024 sobre o esquema 0023. Verifica que apenas o hash reconhecido muda, a reaplicação é idempotente e não são criados progresso nem recompensas.

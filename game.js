@@ -4752,7 +4752,7 @@ function applySceneHudLayout(){
     for(const [i,id]of ['factionStep','classStep','appearanceStep'].entries())$(id).classList.toggle('hidden',step!==i+1);
     for(const [i,id]of ['stepFaction','stepClass','stepAppearance'].entries()){const active=step===i+1;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');}
     $('creationError').textContent='';
-    if(step===3)$('creationAppearanceStudio').innerHTML=editingCharacter&&appearanceAccess()?MareUI.notice({text:appearanceAccess(),tone:'info'}):MareCharacterStudio.appearance({value:creationAppearanceDraft,savedGender:editingCharacter?MareCharacterAppearance.read(game).gender:undefined,prefix:'creation',direction:creationDirection,factionId:selectedFaction,factionName:factions[selectedFaction].name});
+    if(step===3)$('creationAppearanceStudio').innerHTML=editingCharacter&&appearanceAccess()?'<h2>Personalizar aparência</h2>'+MareUI.notice({text:appearanceAccess(),tone:'info'}):MareCharacterStudio.appearance({value:creationAppearanceDraft,savedGender:editingCharacter?MareCharacterAppearance.read(game).gender:undefined,prefix:'creation',direction:creationDirection,factionId:selectedFaction,factionName:factions[selectedFaction].name});
     const heading=$(['factionStep','classStep','appearanceStep'][step-1]).querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});
     $('startOverlay').querySelector('.creation-dialog').scrollTop=0;
   }

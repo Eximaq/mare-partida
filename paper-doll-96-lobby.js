@@ -63,7 +63,7 @@
   }
   function selectWorldHDSource(nativeHD,weaponCatalog,player,options){
     if(!nativeHD?.selectVisual||!player||player.zoanTransformed)return null;
-    if(['attack','skill'].includes(options.action)){
+    if(['attack','skill'].includes(options.action)||options.action==='attack-tech'&&weaponCatalog?.classes?.[player.classId]==='tech'){
       const raw=player.equipment?.weapon,item=raw?.def??raw,category=weaponCatalog?.classes?.[player.classId];
       const model=item==null||options.weaponless?null:weaponCatalog?.items?.find(w=>w.itemId===item&&w.category===category);
       if(category&&(item==null||options.weaponless||model)){

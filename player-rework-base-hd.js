@@ -26,6 +26,44 @@ function applyPunchProfileIris(r,d,images,map,prefix,appearance,makeCanvas){
    ctx.putImageData(frame,0,0);map.set(src,tile);
   }
 }
+// A backing may fill the original foot, but must not float outside both
+// the authored boot shell and the anatomy already drawn underneath it.
+function bootBackingPeers(r,p,layer,frame,images){
+ const match=/^boot(8|9|134|148|162|176|183)-(near|far)-(?:brown(?:-leather)?|navy)-local-backing$/.exec(layer.id),base=r.base||r;
+ const expected=r.direction==='west'?'v7-male-walk-drawn-east-east-mirror-west-candidate':'v7-male-walk-drawn-east-east';
+ const d=p.directions[r.direction];
+ if(!match||r.body!=='male'||r.action!=='walk'||!['east','west'].includes(r.direction)||
+    String(base.id).split(':')[0]!==expected||!!base.mirrorX!==(r.direction==='west')||
+    p.frame.width!==128||p.frame.height!==128||p.density!==4||p.pivot.x!==64||p.pivot.y!==112||
+    d.clip.frames!==16||d.clip.fps!==16||layer.binding?.kind!=='fixed')return null;
+ const peers=['front','rear'].map(part=>d.layers.find(l=>l.id==='boot'+match[1]+'-'+match[2]+'-'+part+'-pilot'));
+ if(peers.some(l=>!l||l.binding?.kind!=='fixed'||l.frames?.length!==16||
+    images.get(l.frames[frame])?.width!==512||images.get(l.frames[frame])?.height!==512))return null;
+ return peers;
+}
+function trimBootBacking({tile,target,record:r,pack:p,layer,frame,images,makeCanvas,paintShell,targetPlane=false}){
+ const peers=bootBackingPeers(r,p,layer,frame,images);
+ if(!peers||tile.width!==512||tile.height!==512)return;
+ const shell=makeCanvas(512,512),sc=shell.getContext('2d'),tc=tile.getContext('2d');
+ paintShell(sc,peers);
+ const shellPixels=sc.getImageData(0,0,512,512).data,back=tc.getImageData(0,0,512,512);
+ let left=512,top=512,right=0,bottom=0;
+ for(let i=0;i<512*512;i++)if(shellPixels[i*4+3]||back.data[i*4+3]){const x=i%512,y=(i-x)/512;left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}
+ if(!right){shell.width=shell.height=1;return;}
+ left=Math.max(0,left-1);top=Math.max(0,top-1);right=Math.min(512,right+1);bottom=Math.min(512,bottom+1);
+ const w=right-left,h=bottom-top,n=w*h,outside=new Uint8Array(n),queue=new Int32Array(n);let begin=0,end=0;
+ const occupied=i=>shellPixels[((top+Math.floor(i/w))*512+left+i%w)*4+3];
+ const enqueue=i=>{if(!occupied(i)&&!outside[i]){outside[i]=1;queue[end++]=i;}};
+ for(let x=0;x<w;x++){enqueue(x);enqueue((h-1)*w+x);}
+ for(let y=1;y<h-1;y++){enqueue(y*w);enqueue(y*w+w-1);}
+ while(begin<end){const i=queue[begin++],x=i%w,y=(i-x)/w;if(x)enqueue(i-1);if(x<w-1)enqueue(i+1);if(y)enqueue(i-w);if(y<h-1)enqueue(i+w);}
+ const edge=new Uint8Array(n);for(let i=0;i<n;i++)if(!outside[i]){edge[i]=1;const x=i%w,y=(i-x)/w;if(x)edge[i-1]=1;if(x<w-1)edge[i+1]=1;if(y)edge[i-w]=1;if(y<h-1)edge[i+w]=1;}
+ const anatomy=makeCanvas(w,h),ac=anatomy.getContext('2d'),m=target.getTransform(),det=m.a*m.d-m.b*m.c;
+ ac.translate(-left,-top);if(!targetPlane)ac.transform(m.d/det,-m.b/det,-m.c/det,m.a/det,(m.c*m.f-m.d*m.e)/det,(m.b*m.e-m.a*m.f)/det);
+ ac.imageSmoothingEnabled=false;ac.drawImage(target.canvas,0,0);const body=ac.getImageData(0,0,w,h).data;
+ for(let i=0;i<n;i++)if(!edge[i]&&!body[i*4+3]){const j=((top+Math.floor(i/w))*512+left+i%w)*4;if(back.data[j+3])back.data.fill(0,j,j+4);}
+ tc.save();tc.setTransform(1,0,0,1,0,0);tc.putImageData(back,0,0);tc.restore();shell.width=shell.height=anatomy.width=anatomy.height=1;
+}
 function create(index,{vendor=root.ReworkAccessoryVendor,prefix='tools/rework-base-hd/assets/'}={}){
  if(index?.schema!=='rework-full-hd-v1'||!vendor?.compositor)throw Error('Missing HD base dependencies');
  const body=b=>({masculino:'male',feminino:'female'})[b]||b;
@@ -165,13 +203,41 @@ function create(index,{vendor=root.ReworkAccessoryVendor,prefix='tools/rework-ba
   const p=r.pack,d=p.directions[r.direction];
   // compositor consumes original density4 PNGs, with no intermediate 1x canvas.
   const pack=hiddenSlots.length?{...p,directions:{[r.direction]:{...d,layers:d.layers.filter(l=>!hiddenSlots.includes(l.slot))}}}:p;
-  if(r.mirrorX){const native=makeCanvas(p.frame.width*p.density,p.frame.height*p.density);const nativeCtx=native.getContext('2d'),options={direction:r.direction,frame,density:p.density};
+  const hasBootBacking=pack.directions[r.direction].layers.some(l=>bootBackingPeers(r,pack,l,frame,map));
+  const paintOwned=(target,layer,settings)=>{
+   const local={...pack,directions:{[r.direction]:{...d,layers:[layer]}}};
+   if(!hasBootBacking||!/-local-backing$/.test(layer.id))return vendor.compositor.render(target,local,map,settings);
+   const tile=makeCanvas(target.canvas.width,target.canvas.height),tc=tile.getContext('2d'),m=target.getTransform();tc.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);
+   vendor.compositor.render(tc,local,map,settings);
+   trimBootBacking({tile,target,record:r,pack,layer,frame,images:map,makeCanvas,targetPlane:true,paintShell:(sc,peers)=>{
+    sc.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);vendor.compositor.render(sc,{...pack,directions:{[r.direction]:{...d,layers:peers}}},map,settings);
+   }});
+   target.save();target.setTransform(1,0,0,1,0,0);target.drawImage(tile,0,0);target.restore();tile.width=tile.height=1;
+  };
+  if(!r.mirrorX&&hasBootBacking){
+   ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+   for(const op of vendor.compositor.plan(pack,r.direction,frame))paintOwned(ctx,d.layers.find(l=>l.id===op.id),{direction:r.direction,frame,density:p.density,clear:false});
+  }else if(!r.mirrorX&&r.nativePunchLayerMirrors?.length){
+   // The drawn West punch already owns West anatomy. Only the registered
+   // East-source coat panels need reflection after their local joint transform.
+   const ids=new Set(r.nativePunchLayerMirrors),local=pack.directions[r.direction];
+   if(r.body!=='male'||r.action!=='attack-unarmed'||r.direction!=='west'||
+      [...ids].some(id=>!d.layers.some(l=>l.id===id)))throw Error('Invalid native punch reflection');
+   ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+   for(const op of vendor.compositor.plan(pack,r.direction,frame)){
+    const layer=local.layers.find(l=>l.id===op.id);ctx.save();
+    if(ids.has(op.id)){ctx.translate(p.pivot.x*8,0);ctx.scale(-1,1);}
+    try{vendor.compositor.render(ctx,{...pack,directions:{[r.direction]:{...local,layers:[layer]}}},map,
+     {direction:r.direction,frame,density:p.density,clear:false});}
+    finally{ctx.restore();}
+   }
+  }else if(r.mirrorX){const native=makeCanvas(p.frame.width*p.density,p.frame.height*p.density);const nativeCtx=native.getContext('2d'),options={direction:r.direction,frame,density:p.density};
    if(r.preMirroredLayers?.length){
     const local=pack.directions[r.direction],parts=new Map(local.layers.map(l=>[l.id,l]));
     for(const op of vendor.compositor.plan(pack,r.direction,frame)){
      const layer=parts.get(op.id);nativeCtx.save();
      if(r.preMirroredLayers.includes(op.id)){nativeCtx.translate(native.width,0);nativeCtx.scale(-1,1);}
-     try{vendor.compositor.render(nativeCtx,{...pack,directions:{[r.direction]:{...local,layers:[layer]}}},map,{...options,clear:false});}
+     try{paintOwned(nativeCtx,layer,{...options,clear:false});}
      finally{nativeCtx.restore();}
     }
    }else vendor.compositor.render(nativeCtx,pack,map,options);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(native.width,0);ctx.scale(-1,1);ctx.drawImage(native,0,0);ctx.restore();}else vendor.compositor.render(ctx,pack,map,{direction:r.direction,frame,density:p.density});
@@ -179,5 +245,5 @@ function create(index,{vendor=root.ReworkAccessoryVendor,prefix='tools/rework-ba
  }
  return {resolve,requiredFiles,materialSources,render};
 }
-const api={create};root.MareReworkBaseHD=api;if(typeof module!=='undefined')module.exports=api;
+const api={create,trimBootBacking};root.MareReworkBaseHD=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

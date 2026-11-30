@@ -218,7 +218,7 @@ function upgradeHuntProfiles(b){
   if(!sector||!sector.roles.includes(m.type))continue;
   const profile=hunt.profile(area,sector.id,m.type),oldAttackSec=m.attackSec;
   const hp=m.alive?Math.min(profile.maxHP,Math.ceil(profile.maxHP*m.hp/Math.max(1,m.maxHP))):0;
-  Object.assign(m,profile,{hp,huntVersion:hunt.profileVersion});
+  Object.assign(m,profile,{hp,huntVersion:hunt.profileVersion,balanceVersion});
   if(!m.telegraph&&oldAttackSec>0&&m.attackClock>0)m.attackClock*=m.attackSec/oldAttackSec;
  }
 }

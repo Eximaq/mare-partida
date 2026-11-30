@@ -22,7 +22,8 @@ test('authored common monsters have deterministic stats and a single older-map X
   const profile=E.hunt.profile(area,slot.sector,slot.type,0),base=raw[slot.type];
   assert.deepEqual(profile,E.hunt.profile(area,slot.sector,slot.type,.999));
   assert.equal(profile.attributePoints,3*C.earned(base.level));
-  assert.equal(profile.attackSec,slot.type==='helmeppo'?.9:base.attack_seconds/2.25);
+  const baseInterval=slot.type==='helmeppo'?.9:base.attack_seconds/2.25;
+  assert.equal(profile.attackSec,Math.max(baseInterval,E.hunt.worldThreat(base.level).interval));
   assert.equal(profile.speed,base.move_speed*2);
   assert.equal(profile.accuracy,1);
   const late=base.level>=45,scale=base.level/45;

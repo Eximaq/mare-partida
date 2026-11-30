@@ -57,12 +57,17 @@ class CatalogTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for path in ['assets/ui/slot.png', 'tools/rework-base-hd/base.zip',
+                         'tools/rework-female-shared-base/index.json',
+                         'tools/rework-female-shared-base/archives/shared-base-000.zip',
                          'portal/test.png', 'docs/review.png']:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(path.encode())
             first = build_catalog(root)
-            self.assertEqual(set(first['files']), {'assets/ui/slot.png', 'tools/rework-base-hd/base.zip'})
+            self.assertEqual(set(first['files']), {
+                'assets/ui/slot.png', 'tools/rework-base-hd/base.zip',
+                'tools/rework-female-shared-base/index.json',
+                'tools/rework-female-shared-base/archives/shared-base-000.zip'})
             for path, (unit, offset, size, _) in first['files'].items():
                 data = (root / first['units'][unit][0]).read_bytes()
                 self.assertEqual(data[offset:offset + size], (root / path).read_bytes())

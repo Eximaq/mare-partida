@@ -6,6 +6,13 @@ function create({native}={}){
  let last=null;const plans=new Map();
  function plan(p,o,rejected,availableOnly=false){
   if(!p||p.zoanTransformed)return null;
+  // The shared female body is one complete equipped visual. A failed route or
+  // pending frame must never expose a stripped male base through subset search.
+  if(root.MareFemaleSharedBaseHD?.isFemale(p)){
+   if(native.snapshot().state==='loading'||rejected?.has(JSON.stringify([p.appearance96,p.equipment]))||
+      native.failureFor?.(p,o)||!native.selectVisual?.(p,o)||availableOnly&&!native.canDrawStable?.(p,o))return null;
+   return {candidate:p,options:o,omitted:[],adapted:false,unsupported:[]};
+  }
   const key=JSON.stringify([p.appearance96,p.equipment,!!root.MareHeadgear?.hidden(p),!!root.MareAppearance96,!!root.MareCharacterAppearance,o.action,o.direction,!!o.weaponless]);
   if(!rejected&&!availableOnly&&plans.has(key)){const previous=plans.get(key);if(!native.failureFor?.(previous.candidate,{...o,action:previous.options.action}))return previous;plans.delete(key);}
   // Do not cache a miss before the shared indexes/palette API have loaded.

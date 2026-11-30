@@ -90,7 +90,7 @@
     const raw=(type==='elemental'?stats.elemental:stats.physical)*multiplier*variance-armor*(type==='elemental'?.15:.30);
     return Math.max(1,Math.floor(Math.max(1,raw)*(critical?(stats.critMultiplier||1.65):1)));
   }
-  const dexterityCadence=R.dexterityCadence;
+  const dexterityCadence=R?.dexterityCadence;
   const hitChance=(accuracy=1,evasion=0)=>cap(accuracy-evasion,.05,1);
   const pveDefenseEfficiency=1;
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
