@@ -650,3 +650,23 @@ que piorou uma peça de outra direção.
 
 Este registro descreve o lote aplicado e o trabalho restante; não declara
 todos os equipamentos perfeitos em todas as combinações de animação.
+
+
+## Recuperação da continuação — 30/11/2026
+
+A cópia local dos 13 commits não publicados ficou indisponível. A reconstrução
+parte de `51b91a4995d3bb1f70dd2181a341cc43eb554489`, preservando os lotes já
+publicados. O proprietário autorizou procurar, reconstruir o que faltasse e
+enviar ao PR #407, sem merge.
+
+Primeiro lote recuperado: o pedido explícito `attack-tech` resolve o ataque
+nativo da arma tecnológica equipada. As 48 seleções de seis armas, quatro
+direções e dois corpos mantêm a identidade e o relógio da seleção canônica.
+Classe incompatível e ID desconhecido continuam recusados.
+
+O compositor de posições aceita pintura de material sob a transformação
+aprovada, mantendo a imagem e o recorte originais como identidade. Isso
+permite restaurar tecido sem invalidar as calibrações. Duas regressões
+reproduziram a falha antes da implementação. As 13 verificações focadas
+passaram, incluindo herança masculina no feminino e aplicação fora do modo
+de inspeção. Os demais lotes da reconstrução ainda estão em andamento.

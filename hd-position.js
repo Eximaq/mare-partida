@@ -377,8 +377,10 @@ const intersect=(a,b)=>a?[Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],
 function inspectingPart(slot,part){
  return !!active&&active.items.has(slot)&&(active.capture?(!active.captureSlots||active.captureSlots.has(slot)):active.offsets.has(JSON.stringify([slot,part,active.phase])));
 }
-function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,ownerPart=part,sourceArgs=args){
- if(!active||!active.items.has(slot))return ctx.drawImage(img,...args);
+function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,ownerPart=part,sourceArgs=args,paint=null){
+ // Material repair keeps the authored source geometry and calibration key.
+ // Only its paint operation changes, under the same visibility and matrix.
+ if(!active||!active.items.has(slot))return paint?paint():ctx.drawImage(img,...args);
  const {capture,phase,descriptors,make,offsets}=active;
  if(capture&&(!active.captureSlots||active.captureSlots.has(slot))){
   let parts=descriptors.get(slot);if(!parts)descriptors.set(slot,parts=new Map());
@@ -413,11 +415,11 @@ function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,o
   if(d&&active.hidden?.has(d.layer)){if(underlay)ctx.drawImage(underlay,...args);return;}
   if(d&&(d[0]||d[1]||oriented(d.whole)||oriented(d.foot)||oriented(d.local))){
    if(underlay)ctx.drawImage(underlay,...args);
-   ctx.save();try{setMatrix(ctx,d,sign);ctx.imageSmoothingEnabled=false;ctx.drawImage(img,...args);}finally{ctx.restore();}
+   ctx.save();try{setMatrix(ctx,d,sign);ctx.imageSmoothingEnabled=false;if(paint)paint();else ctx.drawImage(img,...args);}finally{ctx.restore();}
    return;
   }
  }
- if(typeof original==='function')original();else ctx.drawImage(original||img,...args);
+ if(paint)paint();else if(typeof original==='function')original();else ctx.drawImage(original||img,...args);
 }
 // Material labels are encoded in the red channel of the signed skin map.
 function material(ctx,slot,part,source,original,mask,args,sign=1){

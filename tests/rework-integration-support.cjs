@@ -1,8 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const cv=require('@napi-rs/canvas');
 const root=path.resolve(process.env.HD_PUBLISHED_ROOT||path.join(__dirname,'..'));
+const assetRoot=path.resolve(process.env.HD_ASSET_ROOT||root);
 const runtime=file=>require(path.join(root,file));
-vm.runInThisContext(fs.readFileSync(path.join(root,'tools/rework-accessories/vendor.js'),'utf8'));
+vm.runInThisContext(fs.readFileSync(path.join(assetRoot,'tools/rework-accessories/vendor.js'),'utf8'));
 global.MareReworkBaseHD=runtime('player-rework-base-hd.js');
 global.MareFemaleNamedHairHD=runtime('player-rework-female-named-hair-hd.js');
 global.MareReworkWeaponNativeHD=runtime('player-rework-weapon-native-hd.js');
@@ -15,8 +16,8 @@ global.MareReworkOutfitOverlayHD=runtime('player-rework-outfit-overlay-hd.js');
 global.MareReworkOutfitCarryOverlayHD=runtime('player-rework-outfit-carry-overlay-hd.js');
 const {create}=runtime('player-rework-native-hd.js');
 global.MareReworkZip=runtime('player-rework-zip.js');global.MareReworkHDAssets=runtime('player-rework-hd-assets.js');
-const make=(options={})=>{return create({fetchJSON:async p=>{const file=path.join(root,p);return JSON.parse(fs.existsSync(file)?fs.readFileSync(file):require('node:zlib').gunzipSync(fs.readFileSync(file+'.gz')));},loadImage:require('../tools/rework-hd-test-loader.cjs').create(root),makeCanvas:cv.createCanvas,...options});};
+const make=(options={})=>{return create({fetchJSON:async p=>{const file=path.join(assetRoot,p);return JSON.parse(fs.existsSync(file)?fs.readFileSync(file):require('node:zlib').gunzipSync(fs.readFileSync(file+'.gz')));},loadImage:require(path.join(assetRoot,'tools/rework-hd-test-loader.cjs')).create(assetRoot),makeCanvas:cv.createCanvas,...options});};
 
 global.MareCharacterAppearance=runtime('character-appearance.js');
 global.MareReworkEyeStylesHD=runtime('player-rework-eye-styles-hd.js');
-global.MareHeadgear=runtime('headgear-visibility.js');global.MareAppearance96=runtime('tools/paper-doll-96-v3/appearance.js');global.MareOriginalHairHelmetsHD=runtime('player-rework-original-hair-helmets-hd.js');module.exports={make,cv};
+global.MareHeadgear=runtime('headgear-visibility.js');global.MareAppearance96=require(path.join(assetRoot,'tools/paper-doll-96-v3/appearance.js'));global.MareOriginalHairHelmetsHD=runtime('player-rework-original-hair-helmets-hd.js');module.exports={make,cv};
