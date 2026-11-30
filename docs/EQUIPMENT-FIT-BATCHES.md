@@ -560,6 +560,9 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
 - Os dois testes diretos passaram na integração em22,8s: movimento das
   mangas longas e fechamento do cotovelo, com pixels da mão preservados.
   Sintaxe, configuração de posição e diff conferidos.
+- Evidência final:192 quadros antes/depois,48 pares M/F iguais abaixo do
+  pescoço, sete controles preservados e ciclo completo do casaco158
+  conferido. O checkpoint130 confirma o passe interno com armas2/118.
 
 ### Retomada: mangas SOUTH no soco compartilhado
 
@@ -579,27 +582,48 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
   alterar a aparência salva. A configuração aprovada não cria avisos.
 - Não foi necessário mudar mais registros de posição: o receptor novo
   da130 não herda os ajustes antigos da117. Revisão30899 preservada.
-  A falha distinta das dez luvas no punho frontal está em correção.
+  A falha distinta das dez luvas no punho frontal foi concluída no sublote
+  abaixo, preservando estas mangas.
+
+### Retomada: dez luvas no punho frontal SOUTH
+
+- Nos quadros F3–5, a pose aberta estreita da luva deixava parte do punho
+  frontal nativo descoberta. A projeção própria de cada item já existia
+  no atlas SOUTH, mas não era usada por este receptor de oito poses.
+- As dez luvas 25/26/131/138/145/152/159/166/173/180 agora usam seu próprio
+  material sobre a mão fechada assinada. O espaço entre dedos da pose
+  aberta é preenchido dentro da silhueta da mão receptora. Sombras e
+  linhas do punho modulam somente luminosidade, sem copiar RGB da pele.
+- A correção preserva a mão em guarda e os quadros fora de F3–5. Não
+  altera JSON, ZIPs ou fontes de arte. O registro30899 permanece intacto.
+- O RED reproduziu exposição de pele em20 quadros equipados, cerca de
+  35–57% das amostras. A mesma regressão passou no runtime integrado em
+  13,8s: todos os dez modelos no impacto, ciclos de contato25/166 em M/F
+  e controles fora da mão. Usa as posições aprovadas.
+- Quatro comparações com mangas integradas mantêm a outra mão e o resto
+  do personagem idênticos, sem expansão de alpha. O runtime aplicado
+  corresponde byte a byte ao candidato que passou a regressão final.
+  A revisão visual confirmou encaixe, silhueta e leitura das falanges.
 
 ## Continuidade autorizada
 
-As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
-distintas abaixo continuam abertas; cada novo lote deve mostrar seu resultado
-antes/depois e estender a correção somente aos itens com a mesma causa.
+As cinco propostas iniciais estão integradas nos lotes 1–3. Os defeitos
+confirmados nesta retomada foram corrigidos nos sublotes acima. Cada novo
+defeito isolado deve ter resultado antes/depois e extensão somente aos
+itens com a mesma causa.
 
 Não solicitar nova aprovação para essas cinco propostas ou sua extensão aos
 itens com a mesma causa. A aprovação não justifica aplicar uma transformação
 que piorou uma peça de outra direção.
 
-## Pendências distintas preservadas
+## Cobertura restante
 
 - A família lateral de oito mangas está concluída sem arma/arma2, e a
   extensão118 foi concluída nos receptores correspondentes. A revisão
   cardinal NORTH foi concluída nas seis peças assinadas, e SOUTH nas sete
-  mangas longas. A cobertura das luvas no punho frontal permanece em
-  correção. Casaco172,
-  luvas e fases conservadas
-  das botas já estão concluídos conforme as seções acima.
+  mangas longas. A cobertura das dez luvas no punho frontal também foi
+  concluída. Casaco172, demais luvas e fases conservadas das botas estão
+  concluídos conforme as seções acima.
 - Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
   do diadema 157 no lote 6 cobre repouso/caminhada nas famílias verificadas.
 

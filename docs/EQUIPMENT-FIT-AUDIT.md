@@ -178,8 +178,13 @@ com mistura de pele somente nas bordas translúcidas.
 
 A retomada isolou outra causa no soco SOUTH F3–5: a luva conservava a
 mão aberta estreita sobre o punho frontal ampliado. Os dez modelos
-compartilham a causa; a ligação ao material próprio de punho do atlas
-e o preenchimento do vão da pose aberta estão em correção.
+compartilham a causa e foram corrigidos com a projeção própria de punho
+do atlas existente. O vão da pose aberta é preenchido somente dentro da
+silhueta da mão fechada; suas linhas modulam a luminosidade do material.
+A mão em guarda e as demais partes ficam iguais. A regressão passou no
+runtime com as mangas integradas: vinte quadros equipados, dez modelos
+no impacto e dois modelos representativos nos corpos M/F. Nenhum arquivo
+de arte ou registro de posição foi alterado por esse sublote.
 
 ### Cabeças
 
@@ -190,7 +195,7 @@ e o preenchimento do vão da pose aberta estão em correção.
 | 157 | Cabelo base ocultado sob o penteado incorporado no lote 3. No lote 6, continuidade idle/walk e contorno feminino NORTH corrigidos com 12 registros próprios dos planos 512/768, usando a geometria já aprovada. A margem de composição da espada 0 alterava a assinatura e fazia o tamanho perder o ajuste. |
 | 18, 19 | Excluídos por instrução do proprietário; não reativados nem alterados. |
 
-## Próximas prioridades após as entregas desta rodada
+## Estado após as entregas desta rodada
 
 1. Botas: as sete fases conservadas de 134/162/176/183 foram concluídas no
    lote 7, preservando o registro das calças e as aberturas intencionais.
@@ -201,7 +206,7 @@ e o preenchimento do vão da pose aberta estão em correção.
    foi concluída nas sete mangas longas com a mesma causa.
 3. Luvas: as pendências do lote7 foram concluídas nos dois corpos e nos
    dez modelos. O punho frontal do soco SOUTH, isolado na retomada,
-   está em correção.
+   também foi concluído nos dez modelos com material próprio.
 4. Chapéus 143/150 concluídos no lote 7. A retomada concluiu as 320 máscaras
    laterais de pés em espada/adagas/disparo/foco, preservando os pixels e
    recortes das botas. A bota148 NORTH também foi concluída em adagas,

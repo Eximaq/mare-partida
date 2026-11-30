@@ -6160,6 +6160,53 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const images=new Map(entry.images);images.set(ownOutfitPaths+pass.destination+'.png',tile);return {...entry,images};
  }
 
+ // The same item's registered South glove already has a frontal projection.
+ // Only the three native contact fists use it; the guarding hand stays intact.
+ const southPunchGloveBody=["0b7ee1b711b485637652f65c64610a73741c2fb1c0cf8213759ff7488f929f3e","f9411a6cc7f6b38375a571819d9f906e40f0ddecb5595e21d3e1403ec28ce119","ed433ce8c8efe6df749ad243903413da36630b14760cf22c87d75ed29734761a","1977d7c970d15d220632ec803c78eb419e83997272d4bcb3ea6ca87aaea42803","9efc6da402d1166151294ad571c6925478149afd453cca6efdb702d573603838","f2e724da3ef7bf1023285f5328df78b2c5ec6aea1aedbc0a3ad8bbef211e7204","42a3dc85b1a8da61351dc72593255b1f6877a1440eeb9a22e4cec6248bb240fd","42d082fb974367ca44df08fe374512e388a1259120238c4944748ed29b41ba65"];
+ const southPunchGloveFists={
+  3:[[252,259],[263,254],[278,251],[290,254],[299,262],[301,274],[297,286],[282,291],[267,289],[253,284],[243,275],[245,265]],
+  4:[[257,246],[268,239],[285,233],[304,234],[315,242],[320,256],[313,269],[301,278],[285,280],[269,275],[257,269],[247,260],[249,252]],
+  5:[[263,256],[276,249],[292,247],[305,247],[313,256],[318,269],[307,283],[293,287],[277,284],[264,281],[254,272],[256,263]]
+ };
+ function southPunchGlovePass(r,frame){
+  if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||r.direction!=='south'||!southPunchGloveFists[frame])return null;
+  const item=r.slotRoutes?.gloves?.item,p=r.pack,d=p?.directions.south,bank=combatWardrobe?.southPunchGloves,
+   row=outfitById.get('frozen-male-glove'+item+'-south-attack-unarmed-native-layers'),own=row?.pack.directions.south.layers.find(l=>l.id==='registered-frozen-glove-native-attack'),
+   layer=d?.layers.find(l=>l.id===own?.id),skin=d?.layers.find(l=>l.id==='skin-arms-phase'),fitted=bank?.items[item]?.right[frame];
+  if(!own||!layer||!skin||!fitted||bank.articulatedBody!=='ae9f25a9f6982fe6ee02c08f1c323c228955d97c176c28958aca639fa6af0964'||
+     p.density!==4||p.frame.width!==160||p.frame.height!==160||p.pivot.x!==80||p.pivot.y!==128||d.clip.frames!==8||d.clip.fps!==12||
+     layer.binding?.kind!=='fixed'||skin.binding?.kind!=='fixed'||own.frames?.length!==8||!own.frames.every((h,i)=>layer.frames?.[i]===h)||
+     fitted.source!==own.frames[0]||!southPunchGloveBody.every((h,i)=>skin.frames?.[i]===h))return null;
+  return {source:own.frames[0],destination:layer.frames[frame],skin:skin.frames[frame],art:fitted.art};
+ }
+ function southPunchGloveEntry(r,frame,entry){
+  const pass=southPunchGlovePass(r,frame);if(!pass)return entry;
+  const cache=entry.southPunchGloveTiles??=new Map(),key=pass.art+'/'+pass.destination;let tile=cache.get(key);
+  if(!tile){
+   const material=entry.images.get(combatPlatePath(pass.art)),skin=entry.images.get(bodyPaths+pass.skin+'.png'),previous=entry.images.get(ownOutfitPaths+pass.destination+'.png');
+   if([material,skin,previous].some(im=>im?.width!==640||im.height!==640))throw Error('Missing signed South punch glove material');
+   const mask=makeCanvas(640,640),mc=mask.getContext('2d');mc.beginPath();southPunchGloveFists[frame].forEach(([x,y],i)=>mc[i?'lineTo':'moveTo'](x,y));mc.closePath();mc.fill();mc.globalCompositeOperation='destination-in';mc.drawImage(skin,0,0);
+   const matte=mc.getImageData(0,0,640,640).data,hand=makeCanvas(640,640),hc=hand.getContext('2d');hc.drawImage(skin,0,0);
+   const anatomy=hc.getImageData(0,0,640,640).data;hc.clearRect(0,0,640,640);hc.drawImage(material,0,0);
+   const ink=hc.getImageData(0,0,640,640).data,out=hc.createImageData(640,640),solid=[];
+   for(let y=225;y<305;y++)for(let x=235;x<330;x++){const i=(y*640+x)*4;if(ink[i+3]>=250)solid.push([x,y,i]);}
+   if(solid.length<250)throw Error('South punch glove lacks its own opaque material');
+   for(let y=225;y<305;y++)for(let x=235;x<330;x++){
+    const i=(y*640+x)*4;if(!matte[i+3])continue;let src=i;
+    // The target supplies the fingers and their true gaps. Empty space between
+    // the open donor's fingers is covered fabric when those fingers close.
+    if(ink[src+3]<250){let distance=Infinity;for(const [sx,sy,k]of solid){const d=(sx-x)**2+(sy-y)**2;if(d<distance){distance=d;src=k;}}}
+    // Keep the signed knuckle creases readable through the glove. Only the
+    // receiving hand's luminance shades its own material; no skin RGB moves.
+    const shade=Math.min(1,(anatomy[i]*.2126+anatomy[i+1]*.7152+anatomy[i+2]*.0722)/145);
+    out.data[i]=Math.round(ink[src]*shade);out.data[i+1]=Math.round(ink[src+1]*shade);out.data[i+2]=Math.round(ink[src+2]*shade);out.data[i+3]=matte[i+3];
+   }
+   hc.putImageData(out,0,0);tile=makeCanvas(640,640);const ctx=tile.getContext('2d');ctx.drawImage(previous,0,0);ctx.clearRect(0,0,334,640);ctx.drawImage(hand,0,0);
+   mask.width=mask.height=hand.width=hand.height=1;cache.set(key,tile);
+  }
+  const images=new Map(entry.images);images.set(ownOutfitPaths+pass.destination+'.png',tile);return {...entry,images};
+ }
+
  function lateralPunchCoat172Entry(r,frame,entry){
   if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||!['east','west'].includes(r.direction)||frame!==2)return entry;
   const upper='6ecedc60f1f72f11f8e5ff179d3e72f0146ae56d37656e639356f0f460be472c',lower='f4781622d7c71205eb137d475061d2524466c27d048d232816a8da36daecc50e',d=r.pack.directions[r.direction],
@@ -10376,7 +10423,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    return [...new Set([...dressed.map(url=>grip.coatPlate&&url===bodyPaths+grip.coatPlate.cloth[frame]+'.png'?combatPlatePath(grip.coatPlate.cloth[frame]):coat&&url===bodyPaths+coat.sha256+'.png'?'tools/rework-weapon-layers-hd/'+coat.url:url),
     ...(coat?['tools/rework-weapon-layers-hd/'+coat.url]:[]),...(grip.coatPlate?[combatPlatePath(grip.coatPlate.cloth[frame])]:[]),...ops.flatMap(p=>[p.asset,...(p.extraMetal||[]),...(p.mask?[p.mask]:[])]),
     ...(grip.registeredPigments||ops.some(p=>p.signedEdge)?[...filesFor(grip.weapon,frame),...filesFor(grip.body,frame)]:[])])];
-  }if(r.gaitOriginal){const s=sampleWardrobeGait(r,frame);return filesFor(s.source,s.phase);}if(r.nativeSlotPack){const {mounted,refs}=r.nativeSlotPack,glove=northPunchGlovePass(r,frame)||lateralPunchGlovePass(r,frame),files=filesFor(mounted,frame).map(file=>file.startsWith(bodyPaths)&&refs.includes(file.slice(bodyPaths.length,-4))?ownOutfitPaths+file.slice(bodyPaths.length):file);return glove?[...files,ownOutfitPaths+glove.source+'.png']:files;}if(r.w114NorthRuntime){const d=w114NorthIndependent.frames[frame];
+  }if(r.gaitOriginal){const s=sampleWardrobeGait(r,frame);return filesFor(s.source,s.phase);}if(r.nativeSlotPack){const {mounted,refs}=r.nativeSlotPack,glove=northPunchGlovePass(r,frame)||lateralPunchGlovePass(r,frame)||southPunchGlovePass(r,frame),files=filesFor(mounted,frame).map(file=>file.startsWith(bodyPaths)&&refs.includes(file.slice(bodyPaths.length,-4))?ownOutfitPaths+file.slice(bodyPaths.length):file);return glove?[...files,glove.art?combatPlatePath(glove.art):ownOutfitPaths+glove.source+'.png']:files;}if(r.w114NorthRuntime){const d=w114NorthIndependent.frames[frame];
    return [d.body,d.ranks,...(r.w114NorthRuntime.omit?[]:[...d.metal,d.compatibilityRanks,d.correctionMask,r.states[frame].layers[0].sha256])].map(w114NorthAsset).concat(r.northHairColor&&r.northHairColor!=='black'?[root.MareHairAnatomyHD.rearHairPath]:[]);}if(r.ownW119SideNative){const p='tools/rework-weapon-layers-hd/assets/';return [...filesFor(r.ownW119SideNative.base,frame),p+w119SideHead[r.direction].ranks[frame]+'.png',...(r.ownW119SideNative.omit===true?[]:[p+w119SideMetal[frame]+'.png'])];}if(r.ownW2WestWalk40){const q=r.ownW2WestWalk40;return [...filesFor(q.host,frame),q.parts[Math.floor(frame/5)],...(q.bootLayers||[]).map(l=>ownOutfitPaths+(l.frames?.[frame]||l.source)+'.png')];}if(r.ownCetroWalk40Parity){const q=r.ownCetroWalk40Parity;return [...filesFor(q.host,frame),q.parts[Math.floor(frame/5)].url];}if(r.ownW120LateralMetal)return [...filesFor(r.ownW120LateralMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w120LateralOwnMetal[frame]+'.png'];if(r.ownW119NorthMetal)return [...filesFor(r.ownW119NorthMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w119NorthOwnMetal[frame]+'.png'];if(r.ownW118NorthMetal)return [...filesFor(r.ownW118NorthMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w118NorthOwnMetal[frame]+'.png'];if(r.ownW120NorthMetal)return [...filesFor(r.ownW120NorthMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w120NorthOwnMetal[frame]+'.png'];if(r.ownW121NativeGear)return [...filesFor(r.ownW121NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w121SouthNativeGear[frame]+'.png'];if(r.ownW16NativeGear)return [...filesFor(r.ownW16NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w16SouthNativeGear[frame]+'.png'];if(r.ownW32NativeGear)return [...filesFor(r.ownW32NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w32SouthNativeGear[frame]+'.png'];if(r.ownW17NativeGear)return [...filesFor(r.ownW17NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w17SouthNativeGear[frame]+'.png'];if(frame===4&&r.preserveC165NorthF05)return filesFor(r.preserveC165NorthF05,frame);if(r.ownW14LateralV7)return [...filesFor(r.ownW14LateralV7.base,frame),...(r.ownW14LateralV7.omit?[]:[w14V7PlateURL(frame)])];if(r.ownW122NativeGear)return [...filesFor(r.ownW122NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w122SouthNativeGear[frame]+'.png'];if(r.ownW31NativePalm){const [gear,mask]=w31SouthNativePalm[frame],p='tools/rework-weapon-layers-hd/assets/';return [...filesFor(r.ownW31NativePalm.base,frame),p+gear+'.png',p+mask+'.png'];}if(r.ownSideWalkGlove180){const q=r.ownSideWalkGlove180,p='tools/rework-modular-outfits-hd/assets/';return [...filesFor(q.base,frame),...(q.bare?filesFor(q.bare,frame):[]),p+q.authority.sha+'.png',p+q.authority.arms[r.direction][frame]+'.png'];}if(r.ownSideIdleGlove180){const q=r.ownSideIdleGlove180;return [...filesFor(q.base,frame),...(q.bare?filesFor(q.bare,0):[]),'tools/rework-modular-outfits-hd/assets/'+q.glove+'.png'];}if(r.ownSouthPantsWrist){const q=r.ownSouthPantsWrist;return [...filesFor(q.base,frame),...[q.glove,q.mask].map(h=>'tools/rework-modular-outfits-hd/assets/'+h+'.png')];}if(frame===4&&r.preserveC158NorthF05)return filesFor(r.preserveC158NorthF05,frame);if(r.ownGauntletHead)return [...filesFor({...r,ownGauntletHead:null},frame),...focusScalpFiles(r,frame),...(r.ownGauntletHead.gear?originalHairGearRegistry.requiredFiles(r.ownGauntletHead.gear):[]),...(r.ownGauntletHead.style?.named?headRegistry.requiredFiles(r.ownGauntletHead.style.named):[]),...(r.ownGauntletHead.portrait?portraitFiles(r.ownGauntletHead.portrait):[]),r.ownGauntletHead.headPath];if(r.barePunchOwnCoat){const {base,cloth}=r.barePunchOwnCoat;return [...filesFor(base,frame),'tools/rework-modular-outfits-hd/assets/'+cloth.frames[frame]+'.png',...(r.gearOnlyRecord?originalHairGearRegistry.requiredFiles(r.gearOnlyRecord):[])];}if(r.ownBarePunchGlove){const q=r.ownBarePunchGlove;return [...filesFor(q.base,frame),'tools/rework-modular-outfits-hd/assets/'+q.frames[frame]+'.png'];}if(r.independentCarryGlove){const g=r.independentCarryGlove;return [...new Set([...filesFor(g.base,frame),...g.hashes.map(h=>'tools/rework-modular-outfits-hd/assets/'+h+'.png')])];}if(r.signedWeaponGarments){const q=r.signedWeaponGarments,f=q.phases[frame];return [...new Set([...filesFor(q.base,frame),...[...f.rear,...f.front,...(f.rgb||[])].map(h=>signedPhaseAsset(q,h))])];}if(r.authoredSouthIdleGlove||r.authoredBareGloveLocomotion){const q=r.authoredSouthIdleGlove||r.authoredBareGloveLocomotion;return [...filesFor(q.base,frame),...q.hashes.map(h=>'tools/rework-modular-outfits-hd/assets/'+h+'.png')];}if(r.authoredPunchPants||r.authoredSideIdlePants){const q=r.authoredPunchPants||r.authoredSideIdlePants;return [...filesFor(q.base,frame),q.sourcePath||'tools/rework-modular-outfits-hd/assets/'+q.cloth.frames[frame]+'.png'];}if(r.authoredNorthIdlePants){const q=r.authoredNorthIdlePants,p='tools/rework-modular-outfits-hd/assets/';return [...new Set([...filesFor(q.base,frame),p+q.cloth+'.png',p+q.ownerAlpha+'.png'])];}if(r.authoredIdleCoatPants){const q=r.authoredIdleCoatPants;return [...new Set([...filesFor(q.record,frame),...['cloth','ownerAlpha','restoreOwner'].filter(k=>q[k]).map(k=>'tools/rework-modular-outfits-hd/assets/'+q[k]+'.png')])];}if(r.fixedIdleBoots)return [...filesFor(r.fixedIdleBoots.base,frame),...r.fixedIdleBoots.layers.map(l=>'tools/rework-modular-outfits-hd/assets/'+l.frames[0]+'.png')];if(r.partitionedMalePunch)return filesForPartitionedMalePunch(r,frame);if(r.northLayers)return northFiles(r,frame);if(r.profileLayers)return profileFiles(r,frame);if(r.authoredPantsLayer)return southFiles(r,frame);return [...new Set([...(usesFemaleWardrobe(r)?femaleRegistry:r.hdKind==='weapon'?weaponRegistry:r.hdKind==='outfit'?outfitRegistry:r.hdKind==='carry'?carryRegistry:r.hdKind==='outfit-carry'?combinedCarryRegistry:registry).requiredFiles(r,{frame}),...(r.gaitHat?headRegistry.requiredFiles(r.gaitHat.record):[]),...(r.headRecord?headRegistry.requiredFiles(r.headRecord):[]),...(r.gearOnlyRecord?originalHairGearRegistry.requiredFiles(r.gearOnlyRecord):[]),...(r.femaleNamedHairRecord?femaleNamedHairRegistry.requiredFiles(r.femaleNamedHairRecord):[])])];}
  function drawGaitHat(ctx,r,frame,entry){
   const {record,hair,hairColor}=r.gaitHat,{width,height}=r.pack.frame;
@@ -11003,6 +11050,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }
  function composeFrame(r,frame,entry,trackBounds=false){
   entry.lateralPunchGloveTiles??=new Map();
+  entry.southPunchGloveTiles??=new Map();
   entry.lateralPunchSleeveTiles??=new Map();
   entry.northPunchSleeveTiles??=new Map();
   entry.southPunchSleeveTiles??=new Map();
@@ -11010,6 +11058,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   entry=lateralPunchCoat172Entry(r,frame,entry);
   entry=lateralPunchGloveEntry(r,frame,entry);
   entry=northPunchGloveEntry(r,frame,entry);
+  entry=southPunchGloveEntry(r,frame,entry);
   entry=lateralPunchSleeveEntry(r,frame,entry);
   entry=northPunchCoat172Entry(r,entry);
   entry=northPunchSleeveEntry(r,frame,entry);
