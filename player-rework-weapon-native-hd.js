@@ -2523,7 +2523,28 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   const part=layers=>({...pack,directions:{[r.direction]:{...d,layers}}});
   const mask=makeCanvas(640,640),scalp=makeCanvas(640,640),mx=mask.getContext('2d'),sx=scalp.getContext('2d');
   try{
-   vendor.compositor.render(mx,part(d.layers.filter(l=>l.slot==='hair')),maps,{direction:r.direction,frame,density:4});
+   if(r.ownGauntletHead?.sharedFemaleHead){
+    // This signed orb source stores its complete head in the body raster.
+    // Remove that owned head on the real target, then let the shared identity
+    // compositor place the female face/hair at the same declared anchors.
+    const heads=d.layers.filter(l=>['headBase','face','hair'].includes(l.slot));
+    vendor.compositor.render(mx,part(heads),maps,{direction:r.direction,frame,density:4,nativeOriginalHeadMask:true});
+    const owned=mx.getImageData(0,0,640,640).data,out=ctx.getImageData(0,0,640,640);
+    for(let i=0;i<owned.length;i+=4)if(owned[i+3])out.data.fill(0,i,i+4);
+    ctx.putImageData(out,0,0);
+    vendor.compositor.render(ctx,part(heads),maps,{direction:r.direction,frame,density:4,clear:false});
+    return;
+   }
+   const crown=root.MareOriginalHairHelmetsHD,item=r.ownGauntletHead?.crownHair,inset=crown?.crownInset(item,r.direction);
+   const hairMaps=new Map(maps);
+   if(inset!=null&&!r.ownGauntletHead?.sharedFemaleHead){
+    const anatomy=d.layers.filter(l=>['headBase','face'].includes(l.slot)).map(l=>maps.get(l.frames?.[frame]||l.source));
+    for(const layer of d.layers.filter(l=>l.slot==='hair')){const key=layer.frames?.[frame]||layer.source;
+     const removal=crown.removedCrown(maps.get(key),anatomy,d.rest.NECK.y*4+inset,makeCanvas,item+':'+r.direction);
+     if(removal)hairMaps.set(key,removal);
+    }
+   }
+   vendor.compositor.render(mx,part(d.layers.filter(l=>l.slot==='hair')),hairMaps,{direction:r.direction,frame,density:4});
    const anatomy=root.MareReworkBaseHD.create({schema:'rework-full-hd-v1',records:[]},{vendor,prefix:''});
    anatomy.render(sx,{id:r.id,body:'male',pack:part(d.layers.filter(l=>l.slot!=='hair')),direction:r.direction,sourceRefs:keys},maps,
     {frame,makeCanvas,appearance:{skin:r.focusScalpSkin||r.ownOrbSideTone||'light',face:'original'}});
@@ -2789,7 +2810,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   const canvas=makeCanvas(size,size),ctx=canvas.getContext('2d'),core=makeCanvas(640,640),cx=core.getContext('2d');
   const panel=key=>images.get('tools/rework-combat-wardrobe/assets/'+key+'.png');
   ctx.drawImage(source,0,0);cx.drawImage(source,-pad,-pad);
-  if(r.ownGauntletHead?.hideHair)restoreFocusScalp(cx,r,s,images,resource);
+  if(r.ownGauntletHead?.hideHair||r.ownGauntletHead?.crownHair||r.ownGauntletHead?.sharedFemaleHead)restoreFocusScalp(cx,r,s,images,resource);
   if(r.bootTrack){
    const boot=bootStamp(r,s,images);cx.save();cx.globalCompositeOperation='destination-out';boot.draw(cx,boot.mask);
    cx.globalCompositeOperation='source-over';boot.draw(cx,boot.art);cx.restore();
@@ -3228,7 +3249,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    if(r.w5IndependentSouth&&omitWeaponLayer&&l.component==='equipment')continue;
    if(l.inFrontOfHead&&headOverlay){ctx.drawImage(headOverlay,...(r.headOverlayOffset??[0,0]));headOverlay=null;}
    if(r.orderedAnatomy&&r.ownGauntletHead?.hideHair&&l.id==='hair')continue;
-   if(l.role==='ordered-orb-coat'){paintOwnedHead();if(r.ownGauntletHead?.hideHair)restoreFocusScalp(ctx,r,s,images,resource);}
+   if(l.role==='ordered-orb-coat'){paintOwnedHead();if(r.ownGauntletHead?.hideHair||r.ownGauntletHead?.crownHair||r.ownGauntletHead?.sharedFemaleHead)restoreFocusScalp(ctx,r,s,images,resource);}
    if(l.operation==='source-over'){ctx.save();if(l.mirrorX){ctx.translate(w,0);ctx.scale(-1,1);}let tile=paletteImage(l);
     if(r.southBladeHead?.kind==='body'&&l===s.layers[0])tile=r.southBladeHead.dressBody(tile,images,Number(s.state));
     if(l.role==='authored-anatomy-and-equipment-under-head'&&r.ownW0SouthIndependent){
@@ -3288,7 +3309,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
     ctx.restore();
     if(r.fusedFocusAnatomy&&l.id==='body'){
      // The scepter validates and recolors its signed head after the metal pass.
-     if(!r.w121IndependentSide&&r.ownGauntletHead?.hideHair)restoreFocusScalp(ctx,r,s,images,resource);
+     if(!r.w121IndependentSide&&(r.ownGauntletHead?.hideHair||r.ownGauntletHead?.crownHair||r.ownGauntletHead?.sharedFemaleHead))restoreFocusScalp(ctx,r,s,images,resource);
      if(r.bootTrack){
       const shoe=bootStamp(r,s,images),phase=Number(s.state),key=r.focusShorts[phase];
       const shorts=images.get(resource('assets/'+key+'.png'));
@@ -3508,7 +3529,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    ctx.putImageData(px,0,0);
   }
   if(!r.ownedGauntletCoatHead&&!s.layers.some(l=>l.role==='ordered-orb-coat')){
-   paintOwnedHead();if((r.compassAnatomy||r.orbAnatomy||r.daggerHeadRig||r.w121IndependentSide)&&r.ownGauntletHead?.hideHair)restoreFocusScalp(ctx,r,s,images,resource);
+   paintOwnedHead();if((r.compassAnatomy||r.orbAnatomy||r.daggerHeadRig||r.w121IndependentSide)&&(r.ownGauntletHead?.hideHair||r.ownGauntletHead?.crownHair||r.ownGauntletHead?.sharedFemaleHead))restoreFocusScalp(ctx,r,s,images,resource);
   }
   if(dressedOrb)dressedOrb.width=1;
   // User-approved exact restoration: native V7 shorts swatch on 489 emitted

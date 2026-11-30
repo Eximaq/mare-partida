@@ -187,7 +187,7 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   const A=root.MareHDPosition;
   if(!A?.session)return {result:paint(),foreground:null};
   const probe=makeCanvas(1,1),proto=Object.getPrototypeOf(probe.getContext('2d')),draw=proto.drawImage,clear=proto.clearRect,
-   blit=A.blit,layer=A.layer,masks=new Map();let helmet=0;
+   blit=A.blit,layer=A.layer,masks=new Map();let helmet=0,lastHelmet;
   const context=(from,to)=>{const m=from.getTransform();to.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);
    to.imageSmoothingEnabled=from.imageSmoothingEnabled;to.globalAlpha=from.globalAlpha;to.globalCompositeOperation=from.globalCompositeOperation;};
   const target=ctx=>{let c=masks.get(ctx.canvas);if(!c){c=makeCanvas(ctx.canvas.width,ctx.canvas.height);masks.set(ctx.canvas,c);}return c.getContext('2d');};
@@ -195,7 +195,7 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   // This keeps the native receiving plane, including padding and reflection.
   proto.drawImage=function(image,...args){
    const value=draw.call(this,image,...args),source=helmet?image:masks.get(image);
-   if(source){const ctx=target(this);context(this,ctx);draw.call(ctx,source,...args);}return value;
+   if(source){const ctx=target(this);context(this,ctx);draw.call(ctx,source,...args);if(helmet)lastHelmet=ctx.canvas;}return value;
   };
   proto.clearRect=function(...args){const value=clear.apply(this,args),c=masks.get(this.canvas);
    if(c){const ctx=c.getContext('2d');context(this,ctx);clear.apply(ctx,args);}return value;};
@@ -203,7 +203,9 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   A.layer=function(ctx,l,...args){const head=l.positionOwner==='head';if(head)helmet++;try{return layer.call(this,ctx,l,...args);}finally{if(head)helmet--;}};
   try{
    const r=record.femaleSharedBase,session=!A.active?A.session(record,{appearance96:{gender:'feminino'},equipment:{head:{def:r.nativeHeadgear}}},{},makeCanvas):null;
-   const result=session?session.visit(frame,false,paint):paint(),mask=masks.get(result.canvas);
+   const snapshot=canvas=>{const mask=masks.get(canvas)||lastHelmet;
+    return mask&&mask.width===canvas.width&&mask.height===canvas.height?mask:null;};
+   const result=session?session.visit(frame,false,()=>paint(snapshot)):paint(snapshot),mask=masks.get(result.canvas);
    return {result,foreground:mask?{width:mask.width,height:mask.height,pixels:mask.getContext('2d').getImageData(0,0,mask.width,mask.height).data}:null};
   }finally{
    A.blit=blit;A.layer=layer;proto.drawImage=draw;proto.clearRect=clear;probe.width=1;
@@ -247,9 +249,11 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   if(r.nativeHeadgear!=null&&!frontHairVisibility.has(parts.hairFront))frontHairVisibility.set(parts.hairFront,
    parts.hairFront.getContext('2d').getImageData(0,0,512,512).data.some((v,i)=>i%4===3&&v>0));
   let helmetForeground;
+  let nativeHelmetSnapshot;
+  const preserveAtomicHelmet=r.atomic&&r.source.southBladeHead?.kind==='daggers'&&r.nativeHeadgear!=null;
   const renderNative=(...args)=>{
-   if(r.nativeHeadgear==null||!frontHairVisibility.get(parts.hairFront))return renderSource(...args);
-   const captured=nativeHelmetForeground(record,frame,()=>renderSource(...args));helmetForeground=captured.foreground;return captured.result;
+   if(r.nativeHeadgear==null||!frontHairVisibility.get(parts.hairFront)&&!preserveAtomicHelmet)return renderSource(...args);
+   const captured=nativeHelmetForeground(record,frame,snapshot=>{nativeHelmetSnapshot=snapshot;return renderSource(...args);});helmetForeground=captured.foreground;return captured.result;
   };
   const original=vendor.compositor.render;
   const sourceHead=r.femaleHead.pack.directions[record.direction],femaleNeck=sourceHead.rest.NECK;
@@ -264,6 +268,7 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
    const afterMaterial=(source,phase,result)=>{
     if(result.info.femaleAtomicRegistration||completed.has(result.canvas)||r.atomic.provider.resolve(source)!==r.atomic.registration)return result;
     const canvas=r.atomic.provider.compose(r.atomic.registration,result.canvas,baseParts,sourceImages,{frame:phase,look:r.look,garment,
+     nativeHelmet:preserveAtomicHelmet?nativeHelmetSnapshot?.(result.canvas):null,
      anatomy:r.anatomy,referenceRest:sourceHead.rest,needsBaseGarment:r.requested.torso==null});
     if(!canvas||canvas.width!==result.canvas.width||canvas.height!==result.canvas.height||!canvas.femaleAtomicRegistration)
      throw Error('Female atomic body changed native registration');
@@ -326,6 +331,7 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   // compositor call preserves the existing signed source/material validations.
   // The original callback is restored even when a source contract rejects.
   const intercept=function(ctx,pack,materials,options={}){
+   if(options.nativeOriginalHeadMask)return original(ctx,pack,materials,options);
    const direction=options.direction||record.direction,d=pack.directions?.[direction],tick=options.frame??0;
    if(!d)return original(ctx,pack,materials,options);
    const head=d.layers.find(l=>l.slot==='headBase'),hasHead=d.layers.some(l=>HEAD.has(l.slot));

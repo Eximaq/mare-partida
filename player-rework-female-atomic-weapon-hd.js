@@ -18,7 +18,7 @@ function create({makeCanvas,index,baseIndex}={}){
   if(!reg)return [];const rows=frame===undefined?reg.frames:[reg.frames[frame]];if(rows.some(r=>!r))throw Error('Unregistered female atomic weapon frame');
   return [...new Set(rows.flatMap(r=>[r.headMask,r.garment,r.foregroundMask,...Object.values(r.foreground||{})]).filter(Boolean))].map(path);
  }
- function compose(reg,canvas,parts,images,{frame=0,look={},needsBaseGarment=true}={}){
+ function compose(reg,canvas,parts,images,{frame=0,look={},needsBaseGarment=true,nativeHelmet=null}={}){
   const row=reg?.frames?.[frame];if(!row||canvas?.width!==reg.nativeCanvas[0]||canvas.height!==reg.nativeCanvas[1])throw Error('Female atomic weapon geometry differs from its signed source');
   if(!['faceNeck','hairFront','hairRear'].every(k=>parts?.[k]?.width===512&&parts[k].height===512))throw Error('Female atomic weapons require original 512px identity tiles');
   const W=canvas.width,H=canvas.height,output=makeCanvas(W,H),ctx=output.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,0,0);
@@ -27,6 +27,12 @@ function create({makeCanvas,index,baseIndex}={}){
   const mask=read(row.headMask),cloth=needsBaseGarment?read(row.garment):null;let foreground;
   if(row.foreground){const sha=row.foreground[look.skin];if(!sha)throw Error('Missing atomic foreground palette '+look.skin);foreground=read(sha);}
   else {const own=read(row.foregroundMask);foreground=new Uint8ClampedArray(p.data.length);for(let i=0;i<own.length;i+=4)if(own[i+3])foreground.set(p.data.subarray(i,i+4),i);}
+  if(nativeHelmet){
+   if(nativeHelmet.width!==W||nativeHelmet.height!==H)throw Error('Native helmet changed atomic receiving plane');
+   sx.clearRect(0,0,W,H);sx.drawImage(nativeHelmet,0,0);
+   const upper=makeCanvas(W,H),uc=upper.getContext('2d'),ink=uc.createImageData(W,H);ink.data.set(foreground);uc.putImageData(ink,0,0);
+   sx.drawImage(upper,0,0);foreground=sx.getImageData(0,0,W,H).data;upper.width=1;
+  }
   let removed=0,dressed=0;
   for(let i=0;i<p.data.length;i+=4){
    if(mask[i+3]){p.data.set(foreground.subarray(i,i+4),i);removed++;}

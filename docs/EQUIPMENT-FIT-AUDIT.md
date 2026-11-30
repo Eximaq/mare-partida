@@ -161,7 +161,7 @@ Regressão específica reproduziu a falha de cobertura e passou na correção.
 | Itens | Resultado e pendência |
 | --- | --- |
 | 129, 136, 164, 171, 178 | Sem a causa de cabelo duplicado do 157; políticas de cabelo preservadas. |
-| 143, 150 | Confirmadas pontas do cabelo original atravessando a copa. A rota parcial depende do alpha do chapéu, enquanto penteados nomeados têm máscara de copa. Corrigir essa máscara preservando franja, nuca e rosto; nenhuma ampliação genérica foi aplicada. |
+| 143, 150 | Copa corrigida no lote 7, com franja, nuca, rosto e cor próprios preservados. Quatro direções, M/F e receptores de ataque conferidos; nenhuma ampliação do chapéu. A identidade feminina do foco lateral17 e a sobreposição do chapéu nas adagas SOUTH também foram corrigidas. |
 | 157 | Cabelo base ocultado sob o penteado incorporado no lote 3. No lote 6, continuidade idle/walk e contorno feminino NORTH corrigidos com 12 registros próprios dos planos 512/768, usando a geometria já aprovada. A margem de composição da espada 0 alterava a assinatura e fazia o tamanho perder o ajuste. |
 | 18, 19 | Excluídos por instrução do proprietário; não reativados nem alterados. |
 
@@ -173,9 +173,10 @@ Regressão específica reproduziu a falha de cobertura e passou na correção.
    peças. A fresta lateral F2 do 172 foi concluída no lote 7; NORTH do 172
    no lote 6, e a manga 158 WEST da caminhada sem arma no lote 5.
 3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
-4. Corrigir a máscara de cabelo sob a copa dos chapéus 143/150 e revisar as
-   demais famílias de ataque em imagem. O diadema 157 está concluído para
-   repouso/caminhada nas duas famílias verificadas; ataques não foram incluídos.
+4. Chapéus 143/150 concluídos no lote 7. A revisão visual das demais famílias
+   de ataque está em execução, com falhas confirmadas nas máscaras dos pés,
+   em mangas e na montagem do peitoral172 em118. O diadema157 tem ainda
+   os controles de foco lateral17, além de repouso/caminhada do lote6.
 
 Cada entrega deve mostrar o antes/depois real, salvar a alteração e distinguir
 correção aplicada, defeito confirmado pendente e suspeita ainda não isolada.

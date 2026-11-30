@@ -375,6 +375,34 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
   falhou com 171 pixels de cotovelo expostos e passou nos quatro contextos
   na integração, em cerca de oito segundos. Prancha e GIF documentam o resultado.
 
+### Chapéus 143/150 — copa e identidade nos ataques concluídas
+
+- O cabelo original deixa de atravessar a copa fechada nas quatro direções,
+  com o mesmo recorte anatômico nos dois corpos. Franja, têmporas, nuca,
+  cores salvas e rosto permanecem próprios; a arte e o tamanho do chapéu
+  não mudam. Retirar ou ocultar o chapéu restaura o penteado inteiro.
+- As rotas fundidas de adagas SOUTH e arma de fogo NORTH recebem o mesmo
+  recorte depois de validar suas fontes. Nas adagas femininas, a substituição
+  do rosto preserva agora o chapéu nativo e a arma/mão que passam à frente.
+- O foco lateral com a arma 17 não entregava a cabeça feminina ao quadro
+  final: seis chapéus parciais falhavam e os completos 136/157 mantinham
+  resíduos masculinos. A reconstrução usa a cabeça feminina real, no plano
+  e nas âncoras já declarados. Os oito itens da categoria foram conferidos.
+  Cabeças 18/19 continuam excluídas.
+- Prova: 80 contextos; 264 imagens antes e 296 depois. Quatro contextos
+  femininos do foco lateral falhavam antes, portanto não há imagem anterior
+  inventada para eles. A revisão inclui 240 quadros finais de ciclos completos
+  de caminhada SOUTH/NORTH, foco EAST/WEST, adagas SOUTH e arma de fogo NORTH,
+  além de 56 pontos das demais rotas. Sem erros de posicionamento.
+- `tests/rework-original-crown-occlusion.test.cjs`: 98 quadros reais, falha
+  reproduzida na base e verificação aprovada na integração. Confere copa,
+  cor da franja/nuca, restauração ao retirar/ocultar, penteados nomeados,
+  identidade feminina e preservação do corpo/arma abaixo da cabeça.
+  A tolerância de cinco níveis RGB cobre a transparência própria da copa;
+  as antigas pontas externas diferiam por dezenas de níveis.
+- Entrega visual: duas pranchas antes/depois e GIF de 16 fases da caminhada,
+  com os dois chapéus, frente/costas e os dois personagens.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -390,8 +418,6 @@ que piorou uma peça de outra direção.
 - Mangas laterais do soco: a família 6/7/130/137/144/158/165/179 ainda está
   em ajuste no lote 7. O casaco 172 e as sete fases conservadas das botas
   já foram concluídos conforme as seções acima.
-- Chapéus 143/150: pontas do cabelo atravessam a copa. Corrigir a máscara
-  parcial da rota de cabelo original, preservando franja, nuca e rosto.
 - Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
   do diadema 157 no lote 6 cobre repouso/caminhada nas famílias verificadas.
 
