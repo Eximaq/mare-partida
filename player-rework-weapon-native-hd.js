@@ -2617,7 +2617,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   const art=images.get(prefix+row.art+'.png'),mask=row.mask&&images.get(prefix+row.mask+'.png'),rear=row.rear&&images.get(prefix+row.rear+'.png');
   const maskRect=row.maskRect||[row.x,row.y,row.width,row.height];
   if([art,...(row.rear?[rear]:[])].some(im=>im?.width!==row.width||im.height!==row.height)||
-     !track.splitDepth&&(mask?.width!==maskRect[2]||mask?.height!==maskRect[3]))throw Error('Invalid fitted boot plate');
+     (!track.splitDepth||row.mask)&&(mask?.width!==maskRect[2]||mask?.height!==maskRect[3]))throw Error('Invalid fitted boot plate');
   function draw(ctx,image){
    ctx.save();if(track.mirror){ctx.translate(640,0);ctx.scale(-1,1);}
    if(image===mask)ctx.drawImage(image,maskRect[0],maskRect[1]);
@@ -2818,6 +2818,12 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
  function mountedBootLayers(r,s,d,map,images){
   const phase=Number(s.state),{row,art,mask,rear,draw:stamp}=bootStamp(r,s,images);
   if(r.bootTrack.splitDepth){
+   if(mask)for(const l of d.layers.filter(l=>l.id==='legs'||l.id==='underbody')){
+    const key=l.frames[phase],original=map.get(key);
+    if(original?.width!==640||original.height!==640)throw Error('Unexpected North boot anatomy');
+    const tile=makeCanvas(640,640),cx=tile.getContext('2d');
+    cx.drawImage(original,0,0);cx.globalCompositeOperation='destination-out';stamp(cx,mask);map.set(key,tile);
+   }
    const layers=[...d.layers];
    for(const [texture,key,depth] of [[rear,row.rear,-1],[art,row.art,2.5]]){
     if(!texture)continue;

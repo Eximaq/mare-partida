@@ -25,6 +25,13 @@ def index(pool):
 def recover():
     import numpy as np
     from PIL import Image
+    approved, approved_art = {}, {}
+    if ATLAS.exists():
+        with zipfile.ZipFile(ATLAS) as archive:
+            approved = json.loads(archive.read("registration.json"))
+            approved_art = {key: archive.read(key+".png") for rig in approved["rigs"].values()
+                            for track in rig["tracks"].values() for row in track
+                            for key in (row["art"], row.get("rear")) if key}
     pools = [(p,json.loads((p/'archives/archive-index.json').read_bytes())['sources']) for p in POOLS]
 
     @lru_cache(maxsize=36)
@@ -84,7 +91,13 @@ def recover():
             raise ValueError('North lower limbs cannot be separated at row '+str(row))
         return wide
 
-    def emit(pixels):
+    def emit(pixels, preserve=None):
+        if preserve in approved_art:
+            old = Image.open(io.BytesIO(approved_art[preserve])).convert("RGBA")
+            now = Image.fromarray(pixels).convert("RGBA")
+            if old.size == now.size and old.tobytes() == now.tobytes():
+                assets[preserve+".png"] = approved_art[preserve]
+                return preserve
         stream=io.BytesIO()
         Image.fromarray(pixels).save(stream,format='PNG',compress_level=9)
         content=stream.getvalue()
@@ -132,8 +145,23 @@ def recover():
                     sx[j,rows]=np.floor(mapped[rows]).astype(int)
             for item,parts in groups.items():
                 rear,front=(image[donor_y[:,None],sx] for image in parts)
-                label=dict(x=x0,y=y0,width=x1-x0,height=y1-y0,art=emit(front))
-                if np.any(rear[:,:,3]):label['rear']=emit(rear)
+                saved = approved.get('rigs', {}).get(anatomy[1]['frames'][0], {}).get('tracks', {}).get(item, [])
+                prior = saved[phase] if phase < len(saved) else {}
+                label=dict(x=x0,y=y0,width=x1-x0,height=y1-y0,art=emit(front, prior.get('art')))
+                if np.any(rear[:,:,3]):label['rear']=emit(rear, prior.get('rear'))
+                if item == '148':
+                    # This closed boot has a slimmer original silhouette than
+                    # the recipient's calf/heel. Keep both authored depth planes
+                    # and remove only their registered underlying anatomy.
+                    surface = Image.alpha_composite(Image.fromarray(rear), Image.fromarray(front))
+                    coverage = np.asarray(surface)[:,:,3] > 0
+                    cut = np.zeros(coverage.shape, dtype=bool)
+                    for left, right in ((0, 320-x0), (320-x0, x1-x0)):
+                        top = int(np.where(coverage[:,left:right])[0].min())
+                        cut[top:,left:right] = alpha[y0+top:y1,x0+left:x0+right] > 0
+                    mask = np.zeros_like(front)
+                    mask[cut] = [255,255,255,255]
+                    label['mask'] = emit(mask)
                 if np.count_nonzero(front[:,:,3])<100:
                     raise ValueError('No front boot pixels')
                 tracks[item].append(label)
@@ -152,7 +180,7 @@ def materialize(bank):
             for track in rig['tracks'].values():
                 if len(track)!=8:raise ValueError('Incomplete gait')
                 for row in track:
-                    for key in (row['art'],row.get('rear')):
+                    for key in (row['art'],row.get('rear'),row.get('mask')):
                         if key:
                             value=archive.read(key+'.png')
                             if sha(value)!=key:raise ValueError('Changed north shoe')
@@ -173,8 +201,8 @@ if __name__=='__main__':
                 if any(previous[k]!=rig[k] for k in ('source','poses','anatomy')) or previous['tracks'].keys()!=rig['tracks'].keys():raise ValueError('Changed rig')
                 for item,track in rig['tracks'].items():
                     for a,b in zip(track,previous['tracks'][item],strict=True):
-                        if {k:v for k,v in a.items() if k not in ('art','rear')}!={k:v for k,v in b.items() if k not in ('art','rear')} or a.keys()!=b.keys():raise ValueError('Changed fit')
-                        for part in ('art','rear'):
+                        if {k:v for k,v in a.items() if k not in ('art','rear','mask')}!={k:v for k,v in b.items() if k not in ('art','rear','mask')} or a.keys()!=b.keys():raise ValueError('Changed fit')
+                        for part in ('art','rear','mask'):
                             if part in a:
                                 lhs=Image.open(io.BytesIO(assets[a[part]+'.png']));rhs=Image.open(io.BytesIO(archive.read(b[part]+'.png')))
                                 if lhs.tobytes()!=rhs.tobytes():raise ValueError('Changed registered pixels')

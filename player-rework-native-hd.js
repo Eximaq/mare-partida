@@ -7518,7 +7518,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   if(!fit||fit.anatomy.some(l=>l.frames.some(k=>base.sourceRasterPadding?.[k]!=null)))return null;
   const phases=fit.tracks[item];
   return {source:bank.sources[item].join('+')+'@'+fit.source,
-   refs:[...new Set(phases.flatMap(p=>p.rear?[p.art,p.rear]:[p.art]))],bootTrack:{phases,splitDepth:true}};
+   refs:[...new Set(phases.flatMap(p=>[p.art,p.rear,p.mask].filter(Boolean)))],bootTrack:{phases,splitDepth:true}};
  }
  function orderedDaggerRegistration(base){
   if(base.hdKind!=='weapon'||base.body!=='male'||base.action!=='attack-daggers'||

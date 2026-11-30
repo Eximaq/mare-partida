@@ -181,8 +181,9 @@ com mistura de pele somente nas bordas translúcidas.
 3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
 4. Chapéus 143/150 concluídos no lote 7. A retomada concluiu as 320 máscaras
    laterais de pés em espada/adagas/disparo/foco, preservando os pixels e
-   recortes das botas. A bota148 nas adagas NORTH segue como causa própria
-   de calibração/composição. Mangas cardinais continuam em ajuste;
+   recortes das botas. A bota148 NORTH também foi concluída em adagas,
+   espada e foco, com duas calibrações antigas normalizadas e máscaras
+   próprias; os outros nove modelos foram preservados. Mangas cardinais continuam em ajuste;
    a montagem172/118 já foi recuperada. O diadema157 tem ainda
    os controles de foco lateral17, além de repouso/caminhada do lote6.
 5. Focos17/122 femininos sem chapéu ou com chapéu oculto: passagem real de

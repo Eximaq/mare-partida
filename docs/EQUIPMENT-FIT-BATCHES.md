@@ -526,6 +526,22 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
 - A configuração foi validada pelo `hd-position.js`. Nenhuma arte ou
   orientação da espada foi substituída.
 
+### Retomada: bota148 NORTH em adagas, espada e foco
+
+- A montagem frente/trás ignorava a máscara anatômica e deixava panturrilha
+  e calcanhar fora da bota. Recuperada a máscara somente na148 para os
+  três receptores NORTH; as duas faces originais são mantidas.
+- As240 artes, identidades e retângulos do atlas permanecem idênticos;
+ 24 máscaras novas cobrem apenas148. As216 linhas dos outros nove modelos
+  não mudam. O pacote é reproduzível e mantém os pixels de todas as botas.
+- Dois registros históricos de adagas148, identificados exatamente, tiveram
+  deslocamento/escala normalizados. Revisão30898,1.432 registros; os1.430
+  restantes continuam iguais, incluindo as adições da tecnologia118.
+- Comparação preservada:57 quadros por estado,48 alterações restritas à
+  região inferior, nove controles idênticos e24 pares M/F iguais. O cano,
+  a canela visível e as demais peças permanecem preservados. O aviso
+  anterior da espada0 já foi corrigido no sublote de calibração acima.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
