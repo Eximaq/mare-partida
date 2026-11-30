@@ -6063,6 +6063,28 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const images=new Map(entry.images);images.set(ownOutfitPaths+pass.destination+'.png',tile);return {...entry,images};
  }
 
+ function lateralPunchCoat172Entry(r,frame,entry){
+  if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||!['east','west'].includes(r.direction)||frame!==2)return entry;
+  const upper='6ecedc60f1f72f11f8e5ff179d3e72f0146ae56d37656e639356f0f460be472c',lower='f4781622d7c71205eb137d475061d2524466c27d048d232816a8da36daecc50e',d=r.pack.directions[r.direction],
+   sleeve=d.layers.find(l=>l.id==='corrected-sleeve-near-upper'&&l.source===upper),skin=d.layers.find(l=>l.id==='skin-arms-phase');
+  if(!sleeve||d.clip.frames!==8||d.clip.fps!==12||!d.layers.some(l=>l.id==='corrected-sleeve-near-lower'&&l.source===lower)||skin?.frames?.length!==8)return entry;
+  entry.lateralCoat172Elbows??=new Map();let tile=entry.lateralCoat172Elbows.get(r.direction);
+  if(!tile){
+   const a=entry.images.get(ownOutfitPaths+upper+'.png'),b=entry.images.get(ownOutfitPaths+lower+'.png'),body=entry.images.get(bodyPaths+skin.frames[frame]+'.png');
+   if([a,b].some(im=>im?.width!==512||im.height!==512)||body?.width!==640||body.height!==640)throw Error('Missing original coat172 elbow material');
+   tile=makeCanvas(512,512);const ctx=tile.getContext('2d');ctx.imageSmoothingEnabled=false;
+   // Continue this sleeve's own cloth across the flexed elbow. The native
+   // anatomical silhouette clips the underlap before the original panel wins.
+   ctx.drawImage(b,228,232,25,26,222,226,25,26);
+   const mask=makeCanvas(512,512),mx=mask.getContext('2d'),op=root.ReworkAccessoryVendor.compositor.plan(r.pack,r.direction,frame).find(l=>l.id===sleeve.id),[u,v,w,z,x,y]=op.matrix,det=u*z-v*w;
+   mx.imageSmoothingEnabled=false;mx.setTransform(z/det,-v/det,-w/det,u/det,(w*y-z*x)*4/det-64,(v*x-u*y)*4/det-64);
+   if(r.direction==='west'){mx.translate(640,0);mx.scale(-1,1);}
+   for(const [dx,dy]of [[0,0],[-2,0],[2,0],[0,-2],[0,2]])mx.drawImage(body,dx,dy);
+   ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);ctx.globalCompositeOperation='source-over';ctx.drawImage(a,0,0);mask.width=mask.height=1;
+   entry.lateralCoat172Elbows.set(r.direction,tile);
+  }
+  const images=new Map(entry.images);images.set(ownOutfitPaths+upper+'.png',tile);return {...entry,images};
+ }
  function northPunchCoat172Entry(r,entry){
   if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||r.direction!=='north')return entry;
   const d=r.pack.directions.north,upper='176ed16e16d1f1b105ef27c03e894120ff729648c80d1aa0ffc1a7cccada965c',
@@ -10712,6 +10734,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   return {...result,info:{...result.info,source:r.id}};
  }
  function composeFrame(r,frame,entry,trackBounds=false){
+  entry=lateralPunchCoat172Entry(r,frame,entry);
   entry=northPunchGloveEntry(r,frame,entry);
   entry=northPunchCoat172Entry(r,entry);
   const coat=walkingCoat158Pass(r,frame);

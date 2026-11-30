@@ -345,6 +345,36 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
   cotovelo que deve continuar visível no início do soco. As capturas são
   do compositor do jogo, acompanhadas de duas pranchas e dois GIFs.
 
+### Botas — sete fases conservadas concluídas
+
+- Os sete quadros que ainda conservavam a calibração anterior receberam
+  encaixe por pé: 134/162 WEST F11, 176 WEST F2/F11/F13 e 183 WEST F11/F13.
+  As calças mantêm o registro de passada já aplicado no lote 4.
+- `hd-position-approved.json`, revisão 30894: sete registros existentes
+  alterados; os outros 1.409 e o total de 1.416 foram preservados.
+  IDs, fontes, testemunhos e receptores continuam os mesmos.
+- 128 quadros por estado, oito contextos e 64 pares masculino/feminino.
+  Os 114 quadros fora das sete fases são idênticos; sem pele nova exposta,
+  alteração acima das botas, divergência dos corpos ou erro de calibração.
+- A abertura natural do cano e a canela da calça curta foram preservadas.
+  Nos calcanhares F11 de 134/162/176/183 restam respectivamente 0/1/0/0
+  pixels do contorno original. O único pixel opaco da 162, nativo (289,441),
+  está explicitado na prova e no teste; não foi chamado de antialias.
+- A regressão lateral agora verifica essas sete fases, a ponta da 176 F2
+  e as identidades compartilhadas. Reproduziu a falha na base e passou na
+  integração: dois testes, cerca de 46 segundos. Prancha e GIF mostram
+  o encaixe e os quatro ciclos completos antes/depois.
+
+### Casaco 172 — pequena fresta lateral F2 concluída
+
+- A junção externa do cotovelo do quadro 2 recebe sobreposição da própria
+  manga inferior, recortada pela anatomia. A mão interna visível permanece
+  preservada; a mesma correção atende EAST/WEST e masculino/feminino.
+- Foram conferidos 32 quadros por estado. As 28 imagens fora de F2 são
+  idênticas; nenhum erro de calibração. `tests/rework-punch-coat172-elbow.test.cjs`
+  falhou com 171 pixels de cotovelo expostos e passou nos quatro contextos
+  na integração, em cerca de oito segundos. Prancha e GIF documentam o resultado.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -357,13 +387,9 @@ que piorou uma peça de outra direção.
 
 ## Pendências distintas preservadas
 
-- Botas laterais: lotes 4/5 ajustaram 8/9/134/148/162/176/183 e o lote 6
-  corrigiu o excesso de preenchimento externo. As fases conservadas descritas
-  no lote 5 ainda precisam de nova calibração; o encaixe não foi declarado
-  perfeito em todos os quadros.
-- Casaco 172 no soco: a restauração lateral foi integrada no lote 4 com sua
-  reflexão própria; NORTH foi concluído no lote 6. A pequena fresta lateral
-  do quadro 2 permanece separada.
+- Mangas laterais do soco: a família 6/7/130/137/144/158/165/179 ainda está
+  em ajuste no lote 7. O casaco 172 e as sete fases conservadas das botas
+  já foram concluídos conforme as seções acima.
 - Chapéus 143/150: pontas do cabelo atravessam a copa. Corrigir a máscara
   parcial da rota de cabelo original, preservando franja, nuca e rosto.
 - Outras famílias de ataque ainda exigem revisão visual própria. O ajuste

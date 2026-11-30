@@ -90,14 +90,14 @@ Trocar FPS ou deslocar o ciclo inteiro não resolve a diferença de amplitude.
 | --- | --- |
 | 8 | Caminhada EAST/WEST corrigida no lote 4, por pé e quadro. |
 | 9 | Caminhada EAST/WEST corrigida no lote 4; neutralizar os ajustes antigos piorava o encaixe. |
-| 134 | Registro EAST/WEST aplicado no lote 5; WEST F11 conserva o encaixe anterior. Canela da calça curta e boca oval SOUTH preservadas. |
+| 134 | Registro EAST/WEST aplicado no lote 5; WEST F11 concluído no lote 7. Canela da calça curta e boca oval SOUTH preservadas. |
 | 141 | Calçado aberto: não aplicar o critério de cobertura de uma bota fechada. |
 | 148 | Registro EAST/WEST aplicado no lote 5, reduzindo calcanhar/ponta expostos. NORTH/SOUTH conservam o lote 1. |
 | 155 | Nenhuma nova falha de bota suficientemente isolada nesta amostra. |
-| 162 | Registro EAST/WEST aplicado no lote 5; WEST F11 conserva o encaixe anterior para não abrir outra fresta na boca da bota. |
+| 162 | Registro EAST/WEST aplicado no lote 5; WEST F11 concluído no lote 7, preservando a boca da bota. |
 | 169 | Sandália: aberturas e aro pertencem ao desenho. |
-| 176 | Registro EAST/WEST aplicado no lote 5; WEST F2/F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Excesso externo do preenchimento da sola corrigido no lote 6, preservando a calibração anterior. |
-| 183 | Registro EAST/WEST aplicado no lote 5; WEST F11/F13 conservados. NORTH/SOUTH conservam o lote 1. Excesso externo do preenchimento da sola corrigido no lote 6, preservando a calibração anterior. |
+| 176 | Registro EAST/WEST aplicado no lote 5; WEST F2/F11/F13 concluídos no lote 7. NORTH/SOUTH conservam o lote 1. Excesso externo do preenchimento da sola corrigido no lote 6, preservando a calibração anterior. |
+| 183 | Registro EAST/WEST aplicado no lote 5; WEST F11/F13 concluídos no lote 7. NORTH/SOUTH conservam o lote 1. Excesso externo do preenchimento da sola corrigido no lote 6, preservando a calibração anterior. |
 
 As juntas laterais de joelho/tornozelo ficam constantes nos 16 quadros, embora
 o raster anatômico se mova. Igualdade de juntas e FPS, portanto, não comprova
@@ -119,8 +119,12 @@ Os 132 quadros por estado não apresentam nova pele exposta, pixels opacos novos
 alteração superior ou divergência de alvos/relógios; os 60 pares inferiores
 masculino/feminino coincidem. Controles 141/155/169 e ocultação de slots ficam
 idênticos. Os ciclos WEST completos de 176/183 foram revistos visualmente.
-As fases de calibração conservadas no lote 5 continuam conservadas: limpar
-o preenchimento não significa que essas posições receberam novo encaixe.
+No lote 7, as sete fases conservadas de 134/162/176/183 receberam novo
+encaixe por pé, junto das calças já registradas. 128 quadros por estado,
+64 pares dos corpos iguais, 114 imagens fora das fases idênticas e nenhuma
+pele nova. Canela e boca intencionais preservadas; um pixel opaco de contorno
+externo da 162 F11 permanece explicitamente documentado. Revisão 30894,
+sete registros alterados, 1.409 preservados. Regressão focada passou.
 
 ### Peitorais e mangas
 
@@ -130,7 +134,7 @@ o preenchimento não significa que essas posições receberam novo encaixe.
 | 130, 137, 144, 165, 179 | Ordem da manga WEST idle/walk corrigida no lote 2; os protótipos de vínculo genérico no soco abriram recortes do tronco e não foram integrados. |
 | 151 | Revisado; o protótipo genérico de soco eliminava tecido legítimo e foi descartado. |
 | 158 | Ordem da manga corrigida no lote 2. No lote 5, a manga WEST da caminhada sem arma foi registrada sobre o braço nos 16 quadros; o tecido original do tronco/cinto foi preservado para não abrir o recorte que existia na fonte. Resultado compartilhado nos dois personagens e controles fora do escopo idênticos. |
-| 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. No lote 6, NORTH recupera os painéis próprios e o comprimento das mangas acompanha a trilha medida do braço. A pequena fresta lateral F2 permanece separada. |
+| 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. No lote 6, NORTH recupera os painéis próprios e o comprimento das mangas acompanha a trilha medida do braço. A fresta lateral F2 foi fechada no lote 7 com tecido da própria manga. |
 
 ### Luvas
 
@@ -163,12 +167,11 @@ Regressão específica reproduziu a falha de cobertura e passou na correção.
 
 ## Próximas prioridades após as entregas desta rodada
 
-1. Revisar as fases conservadas de 134/162/176/183. A limpeza do preenchimento
-   externo das sete botas foi concluída no lote 6; a calibração das fases
-   conservadas permanece anterior, junto das calças registradas no lote 4.
-2. Registrar os percursos restantes das mangas do soco, incluindo 6/7 e a
-   pequena fresta lateral F2 do 172. NORTH do 172 foi concluído no lote 6;
-   a manga 158 WEST da caminhada sem arma foi concluída no lote 5.
+1. Botas: as sete fases conservadas de 134/162/176/183 foram concluídas no
+   lote 7, preservando o registro das calças e as aberturas intencionais.
+2. Registrar os percursos restantes das mangas do soco na família de oito
+   peças. A fresta lateral F2 do 172 foi concluída no lote 7; NORTH do 172
+   no lote 6, e a manga 158 WEST da caminhada sem arma no lote 5.
 3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
 4. Corrigir a máscara de cabelo sob a copa dos chapéus 143/150 e revisar as
    demais famílias de ataque em imagem. O diadema 157 está concluído para
