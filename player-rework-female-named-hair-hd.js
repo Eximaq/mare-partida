@@ -104,7 +104,7 @@ function create(index,ownership,{baseRegistry,makeCanvas}={}){
   if(gearRecord.headgearPolicy?.mode!==ownHelmet.source.policy||raw?.source!==ownHelmet.source.source||
      gearRaster(gearRecord,raw)!==raw.source)return null;
  }
- return {...(ownHelmet?{ownHelmetSource:ownHelmet}:{}),id:base.id+':female-original-face:'+style+':'+(head??'none')+(hairColor?':hair-palette:'+hairColor:'')+(eyeColor?':eye-palette:'+eyeColor:'')+(eyeStyle?':'+eyeStyle:'')+(customSkin?':skin-palette:'+skinColor:''),style,hairColor,eyeColor,eyeStyle,skinColor:customSkin?skinColor:null,source:exact||source,gearRecord,gearPolicy:exact?'approved-same-hairstyle-policy':'source-alpha-only',ownership:o,fused,status:'semantic-fringe-ownership-candidate',faceProtectedExact:!eyeColor&&!eyeStyle&&!customSkin,faceProtectedExceptIris:!!eyeColor&&!eyeStyle&&!customSkin,sourceScale:1};}
+ return {...(ownHelmet?{ownHelmetSource:ownHelmet}:{}),...(style==='original'&&[143,150].includes(item)?{originalHairCrown:item}:{}),id:base.id+':female-original-face:'+style+':'+(head??'none')+(hairColor?':hair-palette:'+hairColor:'')+(eyeColor?':eye-palette:'+eyeColor:'')+(eyeStyle?':'+eyeStyle:'')+(customSkin?':skin-palette:'+skinColor:''),style,hairColor,eyeColor,eyeStyle,skinColor:customSkin?skinColor:null,source:exact||source,gearRecord,gearPolicy:exact?'approved-same-hairstyle-policy':'source-alpha-only',ownership:o,fused,status:'semantic-fringe-ownership-candidate',faceProtectedExact:!eyeColor&&!eyeStyle&&!customSkin,faceProtectedExceptIris:!!eyeColor&&!eyeStyle&&!customSkin,sourceScale:1};}
  function requiredFiles(r){return [...new Set([...(r.fused&&r.skinColor&&r.ownership.walkHead===SOUTH_WALK_HEAD_SOURCE?[BP+SOUTH_NECK_SOURCE+'.png']:[]),...r.ownership.attackLayers.map(l=>BP+l.source+'.png'),BP+r.ownership.walkHead+'.png',BP+r.ownership.cleanHead+'.png',...(r.source?.layers||[]).filter(l=>l.slot==='hair').map(l=>HP+l.source+'.png'),...(r.gearRecord?r.gearRecord.layers.filter(l=>l.id===r.gearRecord.headgearPolicy?.gearId).map(l=>HP+renderGearRaster(r,l)+'.png'):[])])];}
  const get=(images,p)=>{const im=images.get(p);if(!im)throw Error('Missing female face dependency '+p);return im;};
  function southNeckMaterial(base,r,images){const o=r.ownership;const neckLayer=base.pack.directions[base.direction].layers.find(l=>l.id==='chest-neck-rigid'&&l.source===SOUTH_NECK_SOURCE&&!l.frames&&l.binding?.kind==='rigid'&&l.binding.a==='NECK'&&l.binding.b==='NOSE');if(r.skinColor&&base.body==='female'&&base.direction==='south'&&o.walkHead===SOUTH_WALK_HEAD_SOURCE&&neckLayer&&base.pack.density===4&&base.pack.frame.width===128&&base.pack.frame.height===128&&base.pack.directions.south.layers.some(l=>l.slot==='headBase'&&l.source===o.walkHead&&l.binding?.kind==='rigid'&&l.binding.a==='NECK'&&l.binding.b==='NOSE')){const nc=makeCanvas(512,512);nc.getContext('2d').drawImage(get(images,BP+neckLayer.source+'.png'),0,0);const neckPixels=nc.getContext('2d').getImageData(0,0,512,512).data;nc.width=1;const neckColored=root.MareAppearance96.recolor(neckPixels,skinMaterials.mask(neckPixels,512,'anatomy'),root.MareAppearance96.skins[r.skinColor].ramp);return {neckPixels,neckColored};}return {};}
@@ -162,9 +162,14 @@ tc.putImageData(pixels,0,0);image=tile;}if(r.skinColor && (l.slot==='headBase'||
   image=tile;
  }cx.drawImage(image,0,0);}}
  if(r.eyeStyle)root.MareReworkEyeStylesHD.reshape(cx,r.eyeStyle,base.direction,root.MareReworkEyeStylesHD.femaleBoxes[base.direction]);
+ const paintOriginalHair=image=>{
+  const api=root.MareOriginalHairHelmetsHD,inset=api?.crownInset(r.originalHairCrown,base.direction);
+  const line=base.pack.directions[base.direction].rest.NECK.y*4+(inset??0)+(r.fused?64:0);
+  cx.drawImage(inset==null?image:api.clipCrown(image,[composite],line,makeCanvas,r.id),0,0);
+ };
  if(r.style==='original')for(const layer of o.attackLayers.filter(l=>l.slot==='hair')){
   const image=get(images,BP+layer.source+'.png');
-  if(!r.hairColor&&!r.skinColor){cx.drawImage(image,0,0);continue;}
+  if(!r.hairColor&&!r.skinColor){paintOriginalHair(image);continue;}
   const tile=makeCanvas(image.width,image.height),tc=tile.getContext('2d'),api=root.MareAppearance96;
   tc.drawImage(image,0,0);
   const pixels=tc.getImageData(0,0,tile.width,tile.height);
@@ -176,7 +181,7 @@ tc.putImageData(pixels,0,0);image=tile;}if(r.skinColor && (l.slot==='headBase'||
   }
   if(r.skinColor)pixels.data.set(api.recolor(pixels.data,skin,api.skins[r.skinColor].ramp));
   tc.putImageData(pixels,0,0);
-  cx.drawImage(tile,0,0);
+  paintOriginalHair(tile);
  }
  const data=cx.getImageData(0,0,640,640),back=cl.getImageData(0,0,640,640);if(r.skinColor){const api=root.MareAppearance96;back.data.set(api.recolor(back.data,skinMaterials.mask(back.data,640,'anatomy'),api.skins[r.skinColor].ramp));}for(const[y,x0,x1]of (r.style==='original'?[]:o.fringeSpans))for(let x=x0;x<=x1;x++){const i=(y*640+x)*4;if(back.data[i+3]!==255)throw Error('Fringe has no original opaque backing');data.data.set(back.data.subarray(i,i+4),i);}cx.putImageData(data,0,0);
  const w=base.pack.frame.width*4,h=base.pack.frame.height*4,tile=makeCanvas(w,h),tc=tile.getContext('2d'),padding=r.fused?-64:0;tc.drawImage(composite,padding,padding);

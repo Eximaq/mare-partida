@@ -1,6 +1,33 @@
 /* Gear-only candidate registration. Original hairstyle is never mapped to a named style. */
 (function(root){'use strict';
 const ITEMS=[129,136,143,150,157,164,171,178],prefix='tools/rework-accessories/assets/';
+// Measured inner brim, relative to the native neck at density four. These
+// closed crowns clip only hair outside the bare skull; fringe and temple
+// pixels over the face remain owned by the original hairstyle.
+const crownInsets={129:{south:-40.07655502392345,north:-36,east:-42,west:-42},
+ 171:{south:-40.07655502392345,north:-37,east:-34,west:-34},
+ 143:{south:-71.07655502392345,north:-33,east:-49,west:-48},
+ 150:{south:-60.07655502392345,north:-39,east:-61,west:-64}};
+const crownTiles=new WeakMap();
+function crownInset(item,direction){return crownInsets[item]?.[direction];}
+function clipCrown(image,anatomy,line,makeCanvas,key=''){
+ if(!image||!anatomy.length||!Number.isFinite(line))return image;
+ let cached=crownTiles.get(image);if(!cached){cached=new Map();crownTiles.set(image,cached);}
+ const cacheKey=line+':'+key;if(cached.has(cacheKey))return cached.get(cacheKey);
+ const w=image.width,h=image.height,tile=makeCanvas(w,h),ctx=tile.getContext('2d'),bare=makeCanvas(w,h),bc=bare.getContext('2d');
+ for(const part of anatomy){if(part.width!==w||part.height!==h){tile.width=bare.width=1;return image;}bc.drawImage(part,0,0);}
+ ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,w,h),owned=bc.getImageData(0,0,w,h).data;
+ for(let y=0;y<Math.min(h,Math.floor(line));y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!owned[i+3])pixels.data.fill(0,i,i+4);}
+ ctx.putImageData(pixels,0,0);bare.width=1;cached.set(cacheKey,tile);return tile;
+}
+function removedCrown(image,anatomy,line,makeCanvas,key=''){
+ const kept=clipCrown(image,anatomy,line,makeCanvas,key);
+ if(kept===image)return null;if(kept.removedCrown)return kept.removedCrown;
+ const tile=makeCanvas(image.width,image.height),ctx=tile.getContext('2d');ctx.drawImage(image,0,0);
+ const raw=ctx.getImageData(0,0,tile.width,tile.height),alpha=kept.getContext('2d').getImageData(0,0,tile.width,tile.height).data;
+ for(let i=0;i<raw.data.length;i+=4)if(alpha[i+3])raw.data.fill(0,i,i+4);
+ ctx.putImageData(raw,0,0);kept.removedCrown=tile;return tile;
+}
 function create(index,{compat=root.MareNativeHeadCompat?.create(),makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})}={}){
  if(index?.schema!=='rework-head-layer-index-v1'||!compat)throw Error('Missing exact-head compatibility dependency');
  function resolve({body,direction,item,look={},allowNamedHair=false}={}){if(!['male','masculino'].includes(body)||![...ITEMS,18,19].includes(Number(item))||!allowNamedHair&&[look.hair,look.hairStyle].some(x=>x&&x!=='original'))return null;
@@ -33,5 +60,5 @@ function create(index,{compat=root.MareNativeHeadCompat?.create(),makeCanvas=(w,
  }
  return {resolve,requiredFiles,validate,draw};
 }
-const api={create,items:ITEMS};root.MareOriginalHairHelmetsHD=api;if(typeof module!=='undefined')module.exports=api;
+const api={create,items:ITEMS,crownInset,clipCrown,removedCrown};root.MareOriginalHairHelmetsHD=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

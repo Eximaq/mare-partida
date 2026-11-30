@@ -1,0 +1,611 @@
+[
+  {
+    "coat": 130,
+    "id": "cyborg120-south-native-original-source:owned-south-material:light:independent-slots:{\"weapon\":{\"item\":120,\"quality\":\"hd\",\"source\":\"cyborg120-south-native-original-source:owned-south-material:light\"},\"coat\":{\"item\":130,\"quality\":\"hd\",\"source\":\"male-torso130-south-frozen-attack-native-candidate/twelve-state-front\"}}",
+    "clock": [
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 7,
+        "phase": 7
+      },
+      {
+        "frame": 8,
+        "phase": 8
+      },
+      {
+        "frame": 9,
+        "phase": 9
+      },
+      {
+        "frame": 10,
+        "phase": 10
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      }
+    ],
+    "targets": "53f83593f573d45ce3e4cea5496af4251ea0bed6b5bf2b90de8848c5f81bca51"
+  },
+  {
+    "coat": 137,
+    "id": "cyborg120-south-native-original-source:owned-south-material:light:independent-slots:{\"weapon\":{\"item\":120,\"quality\":\"hd\",\"source\":\"cyborg120-south-native-original-source:owned-south-material:light\"},\"coat\":{\"item\":137,\"quality\":\"hd\",\"source\":\"male-torso137-south-frozen-attack-native-candidate/twelve-state-front\"}}",
+    "clock": [
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 7,
+        "phase": 7
+      },
+      {
+        "frame": 8,
+        "phase": 8
+      },
+      {
+        "frame": 9,
+        "phase": 9
+      },
+      {
+        "frame": 10,
+        "phase": 10
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      }
+    ],
+    "targets": "5880f7fd972df9f03994fa33827b1d4877048f90eb11b7c929544c3838d2ec64"
+  },
+  {
+    "coat": 144,
+    "id": "cyborg120-south-native-original-source:owned-south-material:light:independent-slots:{\"weapon\":{\"item\":120,\"quality\":\"hd\",\"source\":\"cyborg120-south-native-original-source:owned-south-material:light\"},\"coat\":{\"item\":144,\"quality\":\"hd\",\"source\":\"male-torso144-south-frozen-attack-native-candidate/twelve-state-front\"}}",
+    "clock": [
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 7,
+        "phase": 7
+      },
+      {
+        "frame": 8,
+        "phase": 8
+      },
+      {
+        "frame": 9,
+        "phase": 9
+      },
+      {
+        "frame": 10,
+        "phase": 10
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      }
+    ],
+    "targets": "538419cc1cff21927c81ea64304eedf23ee9de8aa3457905c7ba27e65e31c211"
+  },
+  {
+    "coat": 158,
+    "id": "cyborg120-south-native-original-source:owned-south-material:light:independent-slots:{\"weapon\":{\"item\":120,\"quality\":\"hd\",\"source\":\"cyborg120-south-native-original-source:owned-south-material:light\"},\"coat\":{\"item\":158,\"quality\":\"hd\",\"source\":\"male-torso158-south-frozen-attack-native-candidate/twelve-state-front\"}}",
+    "clock": [
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 7,
+        "phase": 7
+      },
+      {
+        "frame": 8,
+        "phase": 8
+      },
+      {
+        "frame": 9,
+        "phase": 9
+      },
+      {
+        "frame": 10,
+        "phase": 10
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      }
+    ],
+    "targets": "12d895b58ecdc6fc0300f8808da59711556dc77c15d8cdedb24feb5af643d02f"
+  },
+  {
+    "coat": 165,
+    "id": "cyborg120-south-native-original-source:owned-south-material:light:independent-slots:{\"weapon\":{\"item\":120,\"quality\":\"hd\",\"source\":\"cyborg120-south-native-original-source:owned-south-material:light\"},\"coat\":{\"item\":165,\"quality\":\"hd\",\"source\":\"male-torso165-south-frozen-attack-native-candidate/twelve-state-front\"}}",
+    "clock": [
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 7,
+        "phase": 7
+      },
+      {
+        "frame": 8,
+        "phase": 8
+      },
+      {
+        "frame": 9,
+        "phase": 9
+      },
+      {
+        "frame": 10,
+        "phase": 10
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      }
+    ],
+    "targets": "d0e6fa38163cf4c80a48db36a7685e0b3b5bc3777b7c56c701e2d5d24c30f07a"
+  },
+  {
+    "coat": 172,
+    "id": "cyborg120-south-native-original-source:owned-south-material:light:independent-slots:{\"weapon\":{\"item\":120,\"quality\":\"hd\",\"source\":\"cyborg120-south-native-original-source:owned-south-material:light\"},\"coat\":{\"item\":172,\"quality\":\"hd\",\"source\":\"male-torso172-south-frozen-attack-native-candidate/twelve-state-front\"}}",
+    "clock": [
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 7,
+        "phase": 7
+      },
+      {
+        "frame": 8,
+        "phase": 8
+      },
+      {
+        "frame": 9,
+        "phase": 9
+      },
+      {
+        "frame": 10,
+        "phase": 10
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      }
+    ],
+    "targets": "cb84e6420c21609f82000bde2dc0af669168713a8013783cdc3fc8d22b5c30a1"
+  },
+  {
+    "coat": 179,
+    "id": "cyborg120-south-native-original-source:owned-south-material:light:independent-slots:{\"weapon\":{\"item\":120,\"quality\":\"hd\",\"source\":\"cyborg120-south-native-original-source:owned-south-material:light\"},\"coat\":{\"item\":179,\"quality\":\"hd\",\"source\":\"male-torso179-south-frozen-attack-native-candidate/twelve-state-front\"}}",
+    "clock": [
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 0,
+        "phase": 0
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 1,
+        "phase": 1
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 2,
+        "phase": 2
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 3,
+        "phase": 3
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 4,
+        "phase": 4
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 5,
+        "phase": 5
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 6,
+        "phase": 6
+      },
+      {
+        "frame": 7,
+        "phase": 7
+      },
+      {
+        "frame": 8,
+        "phase": 8
+      },
+      {
+        "frame": 9,
+        "phase": 9
+      },
+      {
+        "frame": 10,
+        "phase": 10
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      },
+      {
+        "frame": 11,
+        "phase": 11
+      }
+    ],
+    "targets": "94ed2909a1e07f55209d91e5f49ef2534fc7da84753daa912b31733feb26025c"
+  }
+]

@@ -1,0 +1,659 @@
+{
+  "before": "51b91a4995d3bb1f70dd2181a341cc43eb554489",
+  "metadataIdentical": 47,
+  "frames": [
+    {
+      "name": "south-130-masculino-0",
+      "changed": 0,
+      "handPixels": 567,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 478,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": null
+    },
+    {
+      "name": "south-130-masculino-1",
+      "changed": 345,
+      "handPixels": 405,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 570,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        249,
+        269,
+        399,
+        341
+      ]
+    },
+    {
+      "name": "south-130-masculino-2",
+      "changed": 393,
+      "handPixels": 416,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 583,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        260,
+        269,
+        399,
+        322
+      ]
+    },
+    {
+      "name": "south-130-masculino-3",
+      "changed": 288,
+      "handPixels": 438,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 496,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        230,
+        269,
+        425,
+        319
+      ]
+    },
+    {
+      "name": "south-130-masculino-4",
+      "changed": 324,
+      "handPixels": 464,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 487,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        236,
+        269,
+        416,
+        317
+      ]
+    },
+    {
+      "name": "south-130-masculino-5",
+      "changed": 207,
+      "handPixels": 497,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 360,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        275,
+        338,
+        369,
+        408
+      ]
+    },
+    {
+      "name": "south-130-masculino-6",
+      "changed": 1827,
+      "handPixels": 615,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 535,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        275,
+        338,
+        369,
+        408
+      ]
+    },
+    {
+      "name": "south-130-masculino-7",
+      "changed": 1898,
+      "handPixels": 603,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 522,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        275,
+        338,
+        369,
+        409
+      ]
+    },
+    {
+      "name": "south-137-masculino-1",
+      "changed": 424,
+      "handPixels": 405,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2094,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        262,
+        269,
+        378,
+        336
+      ]
+    },
+    {
+      "name": "south-137-masculino-2",
+      "changed": 516,
+      "handPixels": 416,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2131,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        260,
+        269,
+        399,
+        322
+      ]
+    },
+    {
+      "name": "south-137-masculino-3",
+      "changed": 367,
+      "handPixels": 438,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2044,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        230,
+        269,
+        402,
+        319
+      ]
+    },
+    {
+      "name": "south-137-masculino-4",
+      "changed": 307,
+      "handPixels": 464,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2022,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        236,
+        269,
+        416,
+        317
+      ]
+    },
+    {
+      "name": "south-172-masculino-2",
+      "changed": 712,
+      "handPixels": 416,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 565,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        260,
+        278,
+        399,
+        322
+      ]
+    },
+    {
+      "name": "north-130-masculino-0",
+      "changed": 1677,
+      "handPixels": 614,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 91,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        239,
+        257,
+        402,
+        343
+      ]
+    },
+    {
+      "name": "north-130-masculino-1",
+      "changed": 1852,
+      "handPixels": 641,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 3215,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        234,
+        253,
+        405,
+        342
+      ]
+    },
+    {
+      "name": "north-130-masculino-2",
+      "changed": 1259,
+      "handPixels": 401,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 3137,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        242,
+        253,
+        392,
+        327
+      ]
+    },
+    {
+      "name": "north-130-masculino-3",
+      "changed": 808,
+      "handPixels": 453,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 1749,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        243,
+        253,
+        394,
+        327
+      ]
+    },
+    {
+      "name": "north-130-masculino-4",
+      "changed": 829,
+      "handPixels": 477,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 1321,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        238,
+        253,
+        401,
+        305
+      ]
+    },
+    {
+      "name": "north-130-masculino-5",
+      "changed": 1192,
+      "handPixels": 326,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 702,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        257,
+        253,
+        382,
+        304
+      ]
+    },
+    {
+      "name": "north-130-masculino-6",
+      "changed": 698,
+      "handPixels": 401,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 99,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        262,
+        250,
+        391,
+        286
+      ]
+    },
+    {
+      "name": "north-130-masculino-7",
+      "changed": 784,
+      "handPixels": 425,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 99,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        261,
+        248,
+        391,
+        286
+      ]
+    },
+    {
+      "name": "north-172-masculino-6",
+      "changed": 273,
+      "handPixels": 401,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 276,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        249,
+        249,
+        391,
+        279
+      ]
+    },
+    {
+      "name": "east-144-masculino-0",
+      "changed": 431,
+      "handPixels": 975,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 3029,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        282,
+        264,
+        360,
+        334
+      ]
+    },
+    {
+      "name": "east-144-masculino-1",
+      "changed": 472,
+      "handPixels": 834,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 4461,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        282,
+        257,
+        357,
+        336
+      ]
+    },
+    {
+      "name": "east-144-masculino-2",
+      "changed": 761,
+      "handPixels": 694,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 5061,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        279,
+        262,
+        350,
+        335
+      ]
+    },
+    {
+      "name": "east-144-masculino-3",
+      "changed": 607,
+      "handPixels": 879,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 5504,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        281,
+        256,
+        336,
+        319
+      ]
+    },
+    {
+      "name": "east-144-masculino-4",
+      "changed": 510,
+      "handPixels": 760,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 5286,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        284,
+        255,
+        382,
+        313
+      ]
+    },
+    {
+      "name": "east-144-masculino-5",
+      "changed": 1029,
+      "handPixels": 839,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 6064,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        304,
+        264,
+        413,
+        319
+      ]
+    },
+    {
+      "name": "east-144-masculino-6",
+      "changed": 886,
+      "handPixels": 711,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2826,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        308,
+        238,
+        417,
+        289
+      ]
+    },
+    {
+      "name": "east-144-masculino-7",
+      "changed": 825,
+      "handPixels": 683,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2782,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        308,
+        236,
+        416,
+        287
+      ]
+    },
+    {
+      "name": "west-144-masculino-0",
+      "changed": 431,
+      "handPixels": 975,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 3029,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        280,
+        264,
+        358,
+        334
+      ]
+    },
+    {
+      "name": "west-144-masculino-1",
+      "changed": 472,
+      "handPixels": 834,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 4461,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        283,
+        257,
+        358,
+        336
+      ]
+    },
+    {
+      "name": "west-144-masculino-2",
+      "changed": 761,
+      "handPixels": 694,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 5061,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        290,
+        262,
+        361,
+        335
+      ]
+    },
+    {
+      "name": "west-144-masculino-3",
+      "changed": 607,
+      "handPixels": 879,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 5504,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        304,
+        256,
+        359,
+        319
+      ]
+    },
+    {
+      "name": "west-144-masculino-4",
+      "changed": 510,
+      "handPixels": 760,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 5286,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        258,
+        255,
+        356,
+        313
+      ]
+    },
+    {
+      "name": "west-144-masculino-5",
+      "changed": 1029,
+      "handPixels": 839,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 6064,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        227,
+        264,
+        336,
+        319
+      ]
+    },
+    {
+      "name": "west-144-masculino-6",
+      "changed": 886,
+      "handPixels": 711,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2826,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        223,
+        238,
+        332,
+        289
+      ]
+    },
+    {
+      "name": "west-144-masculino-7",
+      "changed": 825,
+      "handPixels": 683,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2782,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        224,
+        236,
+        332,
+        287
+      ]
+    },
+    {
+      "name": "south-137-feminino-2",
+      "changed": 516,
+      "handPixels": 416,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 1839,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        260,
+        269,
+        399,
+        322
+      ]
+    },
+    {
+      "name": "north-130-feminino-2",
+      "changed": 1259,
+      "handPixels": 401,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 3056,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        242,
+        253,
+        392,
+        327
+      ]
+    },
+    {
+      "name": "east-144-feminino-6",
+      "changed": 886,
+      "handPixels": 711,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2744,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        308,
+        238,
+        417,
+        289
+      ]
+    },
+    {
+      "name": "west-144-feminino-6",
+      "changed": 886,
+      "handPixels": 711,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2744,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": [
+        223,
+        238,
+        332,
+        289
+      ]
+    },
+    {
+      "name": "south-144-masculino-2",
+      "changed": 0,
+      "handPixels": 416,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 2184,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": null
+    },
+    {
+      "name": "east-151-masculino-6",
+      "changed": 0,
+      "handPixels": 711,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 1748,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": null
+    },
+    {
+      "name": "west-165-masculino-6",
+      "changed": 0,
+      "handPixels": 711,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 879,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": null
+    },
+    {
+      "name": "north-6-masculino-2",
+      "changed": 0,
+      "handPixels": 401,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 10047,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": null
+    },
+    {
+      "name": "south-6-masculino-2",
+      "changed": 0,
+      "handPixels": 416,
+      "changedHandPixels": 0,
+      "protectedNativeNonSkinPixels": 4921,
+      "changedNativeNonSkinPixels": 0,
+      "bounds": null
+    }
+  ],
+  "controlsUnchanged": [
+    "south-144-masculino-2",
+    "east-151-masculino-6",
+    "west-165-masculino-6",
+    "north-6-masculino-2",
+    "south-6-masculino-2"
+  ],
+  "sharedFemale": [
+    {
+      "name": "south-137-feminino-2",
+      "sharedPixels": 516
+    },
+    {
+      "name": "north-130-feminino-2",
+      "sharedPixels": 1259
+    },
+    {
+      "name": "east-144-feminino-6",
+      "sharedPixels": 886
+    },
+    {
+      "name": "west-144-feminino-6",
+      "sharedPixels": 886
+    }
+  ]
+}

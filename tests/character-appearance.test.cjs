@@ -11,15 +11,22 @@ test('AI brown hair separates warm forehead matte before palette recoloring',()=
 
 test('short AI hair never owns canonical ear or neck skin, including dark shadows',()=>{const {separateGeneratedHairSkin}=require('../tools/paper_doll_96_head_materials.cjs');const p=new Uint8ClampedArray(128*128*4),head=new Uint8ClampedArray(p.length);for(const [x,y]of [[57,36],[59,43]]){const i=(y*128+x)*4;p.set([95,55,30,255],i);head.set([220,140,80,255],i);}p.set([95,55,30,255],(28*128+56)*4);const out=separateGeneratedHairSkin(p,head,'east');assert.equal(out[(36*128+57)*4+3],0);assert.equal(out[(43*128+59)*4+3],0);assert.equal(out[(28*128+56)*4+3],255);});
 
-test('a escolha temporária de gênero preserva o gênero já salvo',()=>{
- assert.equal(A.genderAvailable('feminino'),false);
- assert.equal(A.genderAvailable('feminino','masculino'),false);
+test('a base feminina aprovada pode ser criada e personalizada sem alterar equipamentos ou o save anterior',()=>{
+ assert.equal(A.genderAvailable('feminino'),true);
+ assert.equal(A.genderAvailable('feminino','masculino'),true);
  assert.equal(A.genderAvailable('feminino','feminino'),true);
- assert.equal(A.genderAvailable('masculino','feminino'),false);
+ assert.equal(A.genderAvailable('masculino','feminino'),true);
+ assert.equal(A.genderAvailable('inexistente'),false);
  const female={...A.defaults,gender:'feminino'};assert(A.canSaveAppearance(female,female));
- assert(!A.canSaveAppearance({...female,eyeColor:'amber'},female));
- assert(!A.canSaveAppearance(female));
- assert.match(A.fields(A.defaults),/<option value="feminino"[^>]*disabled[^>]*>Feminino · Temporariamente indisponível/);
+ assert(A.canSaveAppearance({...female,eyeColor:'amber'},female));
+ assert(A.canSaveAppearance(female));
+ assert.equal(A.lockedGender('feminino'),false);
+ assert.doesNotMatch(A.fields(A.defaults),/<option value="feminino"[^>]*disabled/);
+ assert.doesNotMatch(A.fields(female,'profile','feminino'),/<select\b[^>]*\bdisabled\b/);
+ const saved={appearance96:female,equipment:{coat:{def:6},weapon:{def:1}},level:42};
+ const before=JSON.stringify(saved),next=A.commit(saved,{...female,hairStyle:'hair-long',eyeColor:'amber'},()=>true);
+ assert.equal(next.appearance96.hairStyle,'hair-long');assert.equal(next.appearance96.eyeColor,'amber');
+ assert.deepEqual(next.equipment,saved.equipment);assert.equal(next.level,42);assert.equal(JSON.stringify(saved),before);
  assert.equal(A.read({appearance96:{gender:'feminino'}}).gender,'feminino');
  assert.equal(A.read({appearance96:{gender:'female',hairColor:'pink'}}).gender,'feminino');
 });

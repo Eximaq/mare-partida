@@ -33,6 +33,8 @@ web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css
 web_files += ['world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','loguetown-world.js','arlong-world.js','baratie-world.js','syrup-world.js', 'rare-animals-map-data.js', 'rare-animals-world.js','dawn-village-map-data.js','dawn-village-world.js','conchas-marine-map-data.js','conchas-marine-world.js','orange-town-map-data.js','orange-town-world.js','alabasta-desert-map-data.js','alabasta-desert-world.js','alubarna-city-map-data.js','alubarna-city-world.js','boss-arena-map-data.js','boss-arena-world.js','marineford-map-data.js','marineford-world.js','world-map-exports.js','quest-dungeons-data.js','quest-dungeons-world.js','boss-dungeon-system.js','boss-dungeon-combat.js','dungeon-boss-art-data.js','boss-dungeon-ui.js','save-writer.js','boss-dungeons.css']
 web_files += ['rank-a-data.js', 'rank-a-expansion.js', 'rank-a-system.js', 'character-appearance.js', 'character-studio.js', 'character-studio.css', 'headgear-visibility.js', 'player-rework-runtime.js', 'player-rework-hair-anatomy-hd.js', 'player-rework-skin-hd.js', 'player-rework-base-hd.js', 'player-rework-hd-assets.js', 'player-rework-weapon-native-hd.js', 'player-rework-female-equipment-hd.js', 'player-rework-eye-styles-hd.js', 'player-rework-female-named-hair-hd.js', 'player-rework-native-hd.js', 'player-rework-default-hd.js', 'player-rework-outfit-carry-overlay-hd.js', 'player-rework-outfit-overlay-hd.js', 'player-rework-weapon-carry-hd.js', 'player-rework-modular-outfits-hd.js', 'player-rework-head-family.js', 'native-head-compat.js', 'player-rework-original-hair-helmets-hd.js', 'player-rework-test.js', 'player-rework-zip.js', 'player-rework-weapons.js', 'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js', 'paper-doll-96-lobby.js', 'paper-doll-look-data.js', 'paper-doll-look.js', 'paper-doll-coverage.js', 'paper-doll-look.css', 'sprite-combat-v2-data.js', 'sprite-combat-v2.js', 'cp9-monsters.js', 'cp9-sprites.js', 'ui-navigator.css', 'character-hud.js', 'rank-s-data.js', 'rank-s-system.js', 'rank-s-rework-data.js', 'rank-s-rework.js', 'paramecia-rework-data.js', 'paramecia-rework-manifest.js', 'jiki-assembly-art.js']
 web_files += ['sword-compendium.js','sword-compendium-ui.js','sword-compendium-ui.css','daily-sword-arena-data.js','sword-event-art.js']
+web_files += ['player-rework-female-head-palette-data.js', 'player-rework-female-head-materials.js', 'player-rework-female-hair-parts-hd.js', 'player-rework-female-shared-appearance-hd.js', 'player-rework-female-base-garment-hd.js', 'player-rework-female-body-skin-hd.js', 'player-rework-female-atomic-north-hd.js', 'player-rework-female-atomic-weapon-hd.js', 'player-rework-female-shared-base-hd.js']
+web_files += ['player-rework-female-signed-garment-hd.js']
 web_files += ['weekly-boss-ui.js','weekly-boss-ui.css','akainu-art-data.js','akainu-art.js','weekly-admirals.js','weekly-admiral-art.js']
 web_files += ['thriller-monsters.js','thriller-sprites.js']
 web_files += ['enies-lobby-map-data.js','enies-lobby-world.js','enies-dungeon-art.js']
@@ -259,11 +261,11 @@ for folder in cycle_paths:
     shutil.copytree(ROOT/folder, OUT/folder, dirs_exist_ok=True)
 
 # Native-density source modules: deploy original PNG bytes, never review-only workspaces.
-for folder in ['tools/rework-base-hd','tools/rework-weapon-layers-hd','tools/rework-modular-outfits-hd','tools/rework-female-north-rig','tools/rework-female-profile-rig','tools/rework-female-dagger-p22']:
+for folder in ['tools/rework-base-hd','tools/rework-weapon-layers-hd','tools/rework-modular-outfits-hd','tools/rework-female-north-rig','tools/rework-female-profile-rig','tools/rework-female-dagger-p22','tools/rework-female-shared-base']:
     source=ROOT/folder
     if source.is_dir():
         for p in source.rglob('*'):
-            if p.is_file() and p.suffix in ['.json','.png','.zip'] and not (folder in ['tools/rework-base-hd','tools/rework-modular-outfits-hd','tools/rework-weapon-layers-hd'] and 'assets' in p.relative_to(source).parts):
+            if p.is_file() and p.suffix in ['.json','.png','.zip'] and not (folder in ['tools/rework-base-hd','tools/rework-modular-outfits-hd','tools/rework-weapon-layers-hd','tools/rework-female-shared-base'] and 'assets' in p.relative_to(source).parts):
                 target=OUT/folder/p.relative_to(source)
                 target.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(p,target)

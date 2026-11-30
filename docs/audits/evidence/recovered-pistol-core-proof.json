@@ -1,0 +1,45 @@
+{
+  "source_clock_targets_player_equal": true,
+  "changes": [
+    {
+      "case": "130-masculino-6",
+      "pixels": 1827,
+      "bounds": [
+        275,
+        338,
+        369,
+        408
+      ]
+    },
+    {
+      "case": "130-feminino-6",
+      "pixels": 1827,
+      "bounds": [
+        275,
+        338,
+        369,
+        408
+      ]
+    },
+    {
+      "case": "6-masculino-6",
+      "pixels": 287,
+      "bounds": [
+        283,
+        338,
+        361,
+        356
+      ]
+    },
+    {
+      "case": "137-masculino-5",
+      "pixels": 96,
+      "bounds": [
+        274,
+        355,
+        371,
+        390
+      ]
+    }
+  ]
+}

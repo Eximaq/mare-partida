@@ -1,5 +1,4 @@
 'use strict';
-const resumeFemaleSave=require('./existing-female-save.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {chromium}=require('playwright');
 const out=process.env.MARE_EVIDENCE_DIR;
@@ -56,7 +55,7 @@ const url=process.env.MARE_TEST_URL;
       return result;
      };
      window.__preparationQA={
-      read:()=>({visual:lobby96.worldVisual(),diagnostics:lobby96.snapshot().errors,draws:[...draws],hero:{x:world.hero.x,y:world.hero.y,time:world.time},targetHP:world.mobs[0]?.hp,equipment:Object.fromEntries(Object.entries(game?.equipment||{}).map(([k,v])=>[k,v?.def??null]))}),
+      read:()=>({gender:game?.appearance96?.gender,visual:lobby96.worldVisual(),diagnostics:lobby96.snapshot().errors,draws:[...draws],hero:{x:world.hero.x,y:world.hero.y,time:world.time},targetHP:world.mobs[0]?.hp,equipment:Object.fromEntries(Object.entries(game?.equipment||{}).map(([k,v])=>[k,v?.def??null]))}),
       async lane(){
        enterHunt();autoPlay=false;autoSkills=false;keys.clear();world.spawnClock=1e9;world.mobs=[];
        while(mapArtState()!=='ready')await new Promise(resolve=>setTimeout(resolve,25));
@@ -84,11 +83,14 @@ const url=process.env.MARE_TEST_URL;
    if(!await page.locator('#nextToAppearance').isVisible())await page.locator('#nextToClass').click();
    await page.locator('#classStep [data-class=sword]').click();
    await page.locator('#nextToAppearance').click();
-   assert(await page.locator('#creation-gender option[value=feminino]').isDisabled());
+   assert(await page.locator('#creation-gender option[value=feminino]').isEnabled(),'Female creation is available');
+   await page.locator('#creation-gender').selectOption(gender);
+   assert.equal(await page.locator('#creation-gender').inputValue(),gender);
    await page.locator('#createCharacter').click();
-   await page.locator('[data-confirm-accept]').click();if(gender==='feminino')await resumeFemaleSave(page);
+   await page.locator('[data-confirm-accept]').click();
    const read=()=>page.evaluate(()=>__preparationQA.read());
    await page.locator('#gameLoading').waitFor({state:'hidden',timeout:90000});
+   assert.equal((await read()).gender,gender,'The requested body was created through the appearance controls');
    await page.evaluate(()=>__preparationQA.lane());
    await page.waitForFunction(()=>__poseLoad.held&&document.querySelector('#worldLoading').classList.contains('hidden'),null,{timeout:60000}).catch(async error=>{
     const status=await page.evaluate(()=>{

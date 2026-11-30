@@ -12,6 +12,70 @@ function bootGroup(item,name){
  return 'foot:'+match[2];
 }
 const alias={torso:'coat',pants:'legs'};
+function sharedEquipmentBody(record,body,slot){
+ const shared=record.femaleSharedBase;
+ // The registered female face/hair are independent. A helmet joins this
+ // receiver only when its native equipment route explicitly owns the item.
+ return body==='female'&&shared?.equipmentRig==='male'&&shared.source?.body==='male'&&slots.includes(slot)&&
+  (slot!=='head'||Number.isSafeInteger(shared.nativeHeadgear)&&shared.nativeHeadgear===shared.requested?.head)?'male':null;
+}
+// These exact r30889 witnesses included the old carry origin in their XY.
+// The native helmet now supplies that inset. Keep its authored residual only
+// on the shared female receiver; edited/new records retain normal delta semantics.
+const historicalHeadOrigins=new Map([
+ [19,"idle","north",1,"direction","be668a0e73dd3640605d156f71bfbd780f7f27a49569415c916d4bf35d34838e",[260,249],[6,133,148,null,19,1],256],
+ [19,"idle","north",0,"outfit","bbb111947648d72eaa8e8bad7c106d06754bde3b10eee3fd6b1768e6c2e180ce",[131,123],[6,133,9,null,19,0],128],
+ [19,"idle","south",0,"outfit","4920fda2fcd766e06bb06af008052ead53d15dbb4f9826799db49d52c2743c0d",[126,131],[6,133,9,null,19,0],128],
+ [19,"idle","east",0,"outfit","e398fce452b50a0ea2587096d5f590910fed9807639f55ea02f8e5e28be55ada",[131,125],[6,133,9,null,19,0],128],
+ [19,"idle","west",0,"outfit","cbafae6d4f5d3eda1fc1009582059ff364166567e10f00f29c1809dd6cca3289",[127,122],[6,133,9,null,19,0],128],
+ [19,"walk","south",0,"outfit","445dff11db0148cea8de5d2f89d8f8fa55bfb6a293690b08183e56975ef38b58",[127,131],[6,133,9,null,19,0],128],
+ [19,"walk","east",0,"outfit","57785cc54b314e439675512e130fa81b3eaffb13b3e67c6f2af0b5ff2ded282e",[130,123],[6,133,9,null,19,0],128],
+ [19,"walk","west",0,"outfit","25b0fef32d2c8294203428afea975d986107200841ddcaf35f8a6446d9176702",[128,122],[6,133,9,null,19,0],128],
+ [19,"walk","north",0,"outfit","dd0018afeb2a179bf92f9f05d0234caff4c6b5f9ca331f10cf5342b9c98c58b9",[131,123],[6,133,9,null,19,0],128],
+ [19,"idle","south",1,"direction","c0652e945e3ac0f66332a6ab4bfd5e20b618772518b0d07a977f8cf2ace652c5",[256,256],[6,133,9,null,19,1],256],
+ [19,"idle","south",1,"outfit","c0652e945e3ac0f66332a6ab4bfd5e20b618772518b0d07a977f8cf2ace652c5",[256,256],[6,133,9,null,19,1],256],
+ [19,"idle","east",1,"direction","4d2951359eef8a2e34b9aea7ca8c27ee498db55a808612da782eb1f69ef60a30",[256,248],[6,133,9,null,19,1],256],
+ [19,"walk","north",1,"outfit","b0ffa241a4460009593dbbb07879150b8fe8393de76ee0fdc2c38c74045f32c1",[260,248],[6,133,9,null,19,1],256],
+ [19,"walk","south",1,"direction","8d6230cac7722e106b5f6225a4211320130e35ad8f2d7db9ae9aa5bdb470a171",[257,261],[6,133,9,null,19,1],256],
+ [19,"walk","south",1,"outfit","8d6230cac7722e106b5f6225a4211320130e35ad8f2d7db9ae9aa5bdb470a171",[257,261],[6,133,9,null,19,1],256],
+ [129,"idle","east",1,"outfit","45a5a1eefee9d872749ee9da18cb66a4a76b4f1d34202eada0e1ac5d7f97ed0f",[254,231],[6,133,8,null,129,1],256],
+ [129,"idle","south",1,"outfit","1485e36213b82402eb53d2fc0b196624643754f704710b4735bfa744d43a8d88",[255,243],[6,133,8,null,129,1],256],
+ [129,"idle","north",1,"outfit","3b80eace45d6cdd20e9eac7288f50bbbdc1b239a826549ac51cf5efec1156b65",[248,243],[6,133,8,null,129,1],256],
+ [129,"idle","west",1,"outfit","c5ca2348804974b46ae48eaaa6602f02a1bfccf9861eb85674e57c72b4b0a38d",[252,234],[6,133,8,null,129,1],256],
+ [129,"walk","south",1,"outfit","2989a21650a54ddf15db18f3d30449c0ab7c794af14c458e6be9c2e029e82853",[258,241],[6,133,8,null,129,1],256],
+ [129,"walk","north",1,"outfit","43953470f7ca9ee588ebb6237203477b63159c3e3a9e9f39e3ed9fcf353345db",[249,238],[6,133,8,null,129,1],256],
+ [129,"walk","east",1,"outfit","7ca7245b3c2352908f9b0232fc0cac628d9d3b19a77718f5cf634d2fe7fdba1e",[258,232],[6,133,8,null,129,1],256],
+ [129,"walk","west",1,"outfit","765f5804fd39f379ab43cd8803894dc035953f459c1b251cf4327c6dcd3312b7",[261,231],[6,133,8,null,129,1],256],
+ [129,"idle","west",0,"outfit","2d70f5e566aee5b4cc770a1190c2682bd5081cfaeffd306ef25d34878858777b",[123,105],[6,133,8,null,129,0],128],
+ [129,"idle","south",0,"outfit","f23c832f3486b540f55d95dfead17fd17b432fa29baa44a193ab0084002b793b",[127,112],[6,133,8,null,129,0],128],
+ [129,"idle","north",0,"outfit","365e342b900618c7f647cda44656ccc7f81744e07c5d9853650732ac5bf52cd9",[118,103],[6,133,8,null,129,0],128],
+ [129,"walk","west",0,"outfit","440a5a92540d65d17653ac832d724dddbfd3524d27d4f61dc941298f4bcd7f9c",[126,102],[6,133,8,null,129,0],128],
+ [129,"walk","south",0,"outfit","e1e583a877e60b5ad4397e7fe6f57fa5d699717e526dff540daa4cbae4fd76ca",[129,108],[6,133,8,null,129,0],128],
+ [129,"walk","north",0,"outfit","c09892ddf44f837da335bfde82c228e6ebd1e02f8f8fccb4462599a860e64952",[120,95],[6,133,8,null,129,0],128],
+ [129,"walk","east",0,"outfit","8b23c9ae1e9095a9bcbebeb5c196d5fa03a2e97bbb9196737bb0c0fbb0f781fe",[125,101],[6,133,8,null,129,0],128],
+ [129,"idle","east",0,"outfit","487b33ef034149a8c1d88b4d8a40d68a99fc9cb1cf075229044f82464d8e9b33",[125,97],[6,133,8,null,129,0],128],
+ [129,"idle","west",1,"outfit","c5ca2348804974b46ae48eaaa6602f02a1bfccf9861eb85674e57c72b4b0a38d",[259,232],[null,null,null,null,129,1],256],
+ [129,"idle","south",1,"outfit","1485e36213b82402eb53d2fc0b196624643754f704710b4735bfa744d43a8d88",[255,238],[null,null,null,null,129,1],256],
+ [129,"idle","north",1,"outfit","3b80eace45d6cdd20e9eac7288f50bbbdc1b239a826549ac51cf5efec1156b65",[249,234],[null,null,null,null,129,1],256],
+ [129,"idle","west",1,"outfit","c5ca2348804974b46ae48eaaa6602f02a1bfccf9861eb85674e57c72b4b0a38d",[256,230],[137,null,8,26,129,1],256],
+ [129,"idle","west",0,"outfit","2d70f5e566aee5b4cc770a1190c2682bd5081cfaeffd306ef25d34878858777b",[130,109],[137,null,8,26,129,0],128]
+].map(([item,action,direction,weapon,range,source,cycle,gear,inset])=>{
+ const size=512+2*inset,receiver=size+'x'+size+'@'+(256+inset)+','+(448+inset)+'@'+source.slice(0,16);
+ return [JSON.stringify([item,action,direction,weapon,receiver,source,range,cycle,gear]),inset];
+}));
+const historicalHeadLook={gender:'masculino',hairStyle:'original',hairColor:'black',eyeStyle:'original',eyeColor:'blue',skinStyle:'natural',skinColor:'light'};
+function sharedHeadPosition(record,body,manifest,row){
+ const witness=row?.witness;
+ if(sharedEquipmentBody(record,body,'head')!=='male'||record.femaleSharedBase.nativeHeadgear!==row?.item||
+  manifest.schema!==3||manifest.reference!==reference||row.body!=='male'||row.slot!=='head'||row.part!=='*'||
+  row.style!==undefined||!object(row.phases)||Object.keys(row.phases).length||!object(witness)||Object.keys(witness).length!==4||
+  witness.role!=='sword'||witness.hide!==false||!object(witness.gear)||Object.keys(witness.gear).some(s=>!slots.includes(s))||
+  !object(witness.look)||Object.keys(witness.look).length!==Object.keys(historicalHeadLook).length||
+  Object.entries(historicalHeadLook).some(([k,v])=>witness.look[k]!==v))return row;
+ const identity=JSON.stringify([row.item,row.action,row.direction,row.weapon,row.receiver,row.source,row.range,row.cycle,slots.map(s=>witness.gear[s]??null)]);
+ const inset=historicalHeadOrigins.get(identity);
+ return inset===undefined?row:{...row,cycle:row.cycle.map(v=>v-inset)};
+}
 const empty=()=>({schema:1,reference,space:'native-screen-px',revision:0,records:[]});
 const fields=['body','weapon','receiver','action','direction','slot','item','part'];
 // For clothing, weapon is an import witness. Equivalent rigs share the offset.
@@ -313,15 +377,23 @@ const intersect=(a,b)=>a?[Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],
 function inspectingPart(slot,part){
  return !!active&&active.items.has(slot)&&(active.capture?(!active.captureSlots||active.captureSlots.has(slot)):active.offsets.has(JSON.stringify([slot,part,active.phase])));
 }
-function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,ownerPart=part,sourceArgs=args){
- if(!active||!active.items.has(slot))return ctx.drawImage(img,...args);
+const materialOriginals=new WeakMap();
+function registerMaterialImage(painted,original){
+ if(!painted||!original||painted.width!==original.width||painted.height!==original.height)throw Error('Repaired material dimensions differ from the original');
+ materialOriginals.set(painted,materialOriginals.get(original)||original);return painted;
+}
+function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,ownerPart=part,sourceArgs=args,paint=null){
+ // Material repair keeps the authored source geometry and calibration key.
+ // Only its paint operation changes, under the same visibility and matrix.
+ if(!active||!active.items.has(slot))return paint?paint():ctx.drawImage(img,...args);
  const {capture,phase,descriptors,make,offsets}=active;
  if(capture&&(!active.captureSlots||active.captureSlots.has(slot))){
   let parts=descriptors.get(slot);if(!parts)descriptors.set(slot,parts=new Map());
   let p=parts.get(part);if(!p)parts.set(part,p={phases:new Map(),sources:new Map()});
   const group=slot==='boots'?bootGroup(active.items.get(slot),ownerPart):null;
   if(p.group===undefined)p.group=group;else if(p.group!==group)p.group=null;
-  const box=extent(ctx,img,args,make);
+  const sourceImage=materialOriginals.get(img)||img;
+  const box=extent(ctx,sourceImage,args,make);
   if(box){
    const w=ctx.canvas.width,h=ctx.canvas.height,lim=limits(box,w,h,sign);
    p.phases.set(phase,intersect(p.phases.get(phase),lim));
@@ -330,7 +402,7 @@ function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,o
   }
   if(!p.sources.has(phase))p.sources.set(phase,new Set());
   const {a,b,c,d,e,f}=ctx.getTransform();
-  const signature=[source,img.width,img.height,sourceArgs,active.signatureSign??sign];
+  const signature=[source,sourceImage.width,sourceImage.height,sourceArgs,active.signatureSign??sign];
   p.sources.get(phase).add(JSON.stringify([...signature,[a,b,c,d,e,f]]));
   if(slot==='boots'){
    // Describe the same operation as a direct draw in the body's unpadded plane.
@@ -349,11 +421,11 @@ function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,o
   if(d&&active.hidden?.has(d.layer)){if(underlay)ctx.drawImage(underlay,...args);return;}
   if(d&&(d[0]||d[1]||oriented(d.whole)||oriented(d.foot)||oriented(d.local))){
    if(underlay)ctx.drawImage(underlay,...args);
-   ctx.save();try{setMatrix(ctx,d,sign);ctx.imageSmoothingEnabled=false;ctx.drawImage(img,...args);}finally{ctx.restore();}
+   ctx.save();try{setMatrix(ctx,d,sign);ctx.imageSmoothingEnabled=false;if(paint)paint();else ctx.drawImage(img,...args);}finally{ctx.restore();}
    return;
   }
  }
- if(typeof original==='function')original();else ctx.drawImage(original||img,...args);
+ if(paint)paint();else if(typeof original==='function')original();else ctx.drawImage(original||img,...args);
 }
 // Material labels are encoded in the red channel of the signed skin map.
 function material(ctx,slot,part,source,original,mask,args,sign=1){
@@ -431,9 +503,13 @@ function bodyPlane(pack,density,inset,reflected,paint){
  return scoped({...active,tile:{receiver,reflected,width,inset},signatureSign:active.sign,sign:reflected?-active.sign:active.sign},paint);
 }
 function layer(ctx,l,img,args){
- if(l.positionOwner&&l.positionSource)return blit(ctx,l.positionOwner,l.positionPart||l.id,l.positionSource,img,args,active.sign);
+ const sourceImage=l.positionImage||img,paint=l.positionImage?()=>ctx.drawImage(img,...args):null;
+ if(l.positionOwner&&l.positionSource){
+  const part=l.positionPart||l.id;
+  return blit(ctx,l.positionOwner,part,l.positionSource,sourceImage,args,active.sign,null,null,part,args,paint);
+ }
  const owner=active?.layers.get(l.id);
- if(owner&&owner.sources.has(l.source))return blit(ctx,owner.slot,l.id,l.source,img,args,active.sign);
+ if(owner&&owner.sources.has(l.source))return blit(ctx,owner.slot,l.id,l.source,sourceImage,args,active.sign,null,null,l.id,args,paint);
  anatomy(ctx,member(l),img,args);
 }
 async function digest(value){
@@ -455,7 +531,7 @@ function session(r,player,options,make,captureSlots=null){
  }
  const meta={body,action:r.resolvedAction||r.action,direction:r.direction,weapon:items.get('weapon')??null};
  const gear=gearOf(player,options.weaponless),geometry=new Map(),members=new Map(),depthByPhase=new Map();
- let targets=[],lookup=new Map();
+ let targets=[],lookup=new Map();const inheritedTargets=new Map();
  function visit(phase,capture,fn){
   const context={phase,capture,captureSlots,make,items,layers,descriptors,offsets,geometry,members,sign:plan?.base?.base?.mirrorX||plan?.base?.mirrorX?-1:1};
   const paint=(hidden,mark)=>scoped({...context,hidden,mark,materialCache:new Map()},fn);
@@ -503,7 +579,15 @@ function session(r,player,options,make,captureSlots=null){
    }
   }
   lookup=new Map();
-  for(const t of targets){lookup.set(key(t),t);if(t.legacyTarget)lookup.set(key(t.legacyTarget),t);}
+  inheritedTargets.clear();
+  for(const t of targets){
+   lookup.set(key(t),t);if(t.legacyTarget)lookup.set(key(t.legacyTarget),t);
+   const sourceBody=sharedEquipmentBody(r,body,t.slot);if(!sourceBody)continue;
+   const inherited={...t,body:sourceBody};
+   if(t.legacyTarget)Object.defineProperty(inherited,'legacyTarget',{value:{...t.legacyTarget,body:sourceBody}});
+   inheritedTargets.set(t,inherited);lookup.set(key(inherited),t);
+   if(inherited.legacyTarget)lookup.set(key(inherited.legacyTarget),t);
+  }
  }
  function originalOutfit(a){
   const w=a.witness;
@@ -511,19 +595,27 @@ function session(r,player,options,make,captureSlots=null){
   if(Object.entries(w.look).some(([k,v])=>player.appearance96?.[k]!==v))return false;
   return sameGear(w.gear,gear);
  }
- function configure(manifest,strict=false){
-  const selected=manifest.records.filter(a=>a.body===body&&a.action===meta.action&&a.direction===r.direction&&items.get(a.slot)===a.item&&
-   (lookup.has(key(a))||originalOutfit(a)||manifest.schema<3&&a.weapon===meta.weapon));
-  const accepted=new Map(),errors=[],invalid=new Set();
+ function configure(manifest,strict=false,skipInherited=new Set()){
+  const rows=manifest.records.filter(a=>a.action===meta.action&&a.direction===r.direction&&items.get(a.slot)===a.item);
+  const compatible=(t,a)=>!!t&&matches(t,a)&&[...Object.keys(a.phases),...Object.keys(a.style?.phases||{})].every(f=>Object.hasOwn(t.limits,f));
+  const local=rows.filter(a=>a.body===body),inherited=rows.filter(a=>!skipInherited.has(a.slot)&&a.body===sharedEquipmentBody(r,body,a.slot)&&
+   (a.range||compatible(inheritedTargets.get(lookup.get(key(a))),a)));
+  const selected=[...inherited,...local].filter(a=>lookup.has(key(a))||a.body===body&&(originalOutfit(a)||manifest.schema<3&&a.weapon===meta.weapon));
+  const preferredPositions=new Map();
+  for(const t of targets){const source=inheritedTargets.get(t),p=source&&positionFor(source,inherited,gear);if(p)preferredPositions.set(t,t.slot==='head'?sharedHeadPosition(r,body,manifest,p):p);}
+  const accepted=new Map(),errors=[],invalid=new Set(),inheritedOwners=new Set([...preferredPositions.keys()].map(t=>t.slot));
   for(const a of selected){
-   const t=lookup.get(key(a));
-   if(!t||!matches(t,a)||[...Object.keys(a.phases),...Object.keys(a.style?.phases||{})].some(f=>!Object.hasOwn(t.limits,f))){invalid.add(a.slot);errors.push('Fonte, receptor ou fase incompatível • '+a.slot+' #'+a.item);continue;}
-   if(!a.range&&(!accepted.has(key(t))||sameTarget(t,a)))accepted.set(key(t),a);
+   const t=lookup.get(key(a)),signed=a.body===body?t:inheritedTargets.get(t),prior=t&&accepted.get(key(t));
+   if(prior&&prior.body!==body&&a.body===body)continue;
+   if(!compatible(signed,a)){
+    if(a.body!==body||inheritedOwners.has(a.slot))continue;
+    invalid.add(a.slot);errors.push('Fonte, receptor ou fase incompatível • '+a.slot+' #'+a.item);continue;
+   }
+   if(!a.range&&(!prior||sameTarget(signed,a))){accepted.set(key(t),a);if(a.body!==body)inheritedOwners.add(t.slot);}
   }
-  const positions=manifest.records.filter(a=>a.body===body&&a.action===meta.action&&items.get(a.slot)===a.item&&a.direction===meta.direction);
   for(const t of targets){
-   const p=positionFor(t,positions,gear);
-   if(p){const k=key(t);accepted.set(k,{phases:{},...accepted.get(k),cycle:p.cycle});}
+   const p=preferredPositions.get(t)||positionFor(t,local,gear);
+   if(p){const k=key(t);accepted.set(k,{phases:{},...accepted.get(k),cycle:p.cycle});if(p.body!==body)inheritedOwners.add(t.slot);}
   }
   const next=new Map();
   for(const t of targets.filter(v=>v.part!=='*'&&!Object.hasOwn(footLabels,v.part))){
@@ -545,6 +637,10 @@ function session(r,player,options,make,captureSlots=null){
     next.set(JSON.stringify([t.slot,t.part,+f]),v);
    }
   }
+  // An inherited combination must fit this receiver too. A rejected male
+  // owner leaves the existing female adjustments available as its fallback.
+  const fallback=[...invalid].filter(slot=>inheritedOwners.has(slot)&&!skipInherited.has(slot));
+  if(fallback.length)return configure(manifest,strict,new Set([...skipInherited,...fallback]));
   if(errors.length&&strict)throw Error(errors.join('\n'));
   offsets.clear();depthByPhase.clear();
   // A stale source affects only its owner. Strict edits above are atomic.
@@ -566,6 +662,6 @@ function session(r,player,options,make,captureSlots=null){
  return {visit,finish,configure,availableLayers,footFor,get targets(){return targets;},get moved(){return [...offsets.values()].some(v=>v[0]||v[1]||oriented(v.whole)||oriented(v.foot)||oriented(v.local)||v.layer!=='native');}};
 }
 function offset(slot,part){return active&&!active.capture?active.offsets.get(JSON.stringify([slot,part,active.phase]))||[0,0]:[0,0];}
-const api={empty,validate,slots,key,matches,targetKeyMatches,localRecord,gearOf,positionKey,positionFor,samePart,withPosition,legacyPositions,shareVerified,layerNames,footLabels,unavailableCopyRecord,copyItemDirection,mirrorRecord,styleAt,session,inspectingPart,blit,material,layer,bodyPlane,offset,localClip,original:paint=>scoped(null,paint),get materialCache(){return active?.materialCache;},get active(){return !!active;}};
+const api={empty,validate,slots,key,matches,targetKeyMatches,localRecord,gearOf,positionKey,positionFor,samePart,withPosition,legacyPositions,shareVerified,layerNames,footLabels,unavailableCopyRecord,copyItemDirection,mirrorRecord,styleAt,sharedEquipmentBody,sharedHeadPosition,session,inspectingPart,registerMaterialImage,blit,material,layer,bodyPlane,offset,localClip,original:paint=>scoped(null,paint),get materialCache(){return active?.materialCache;},get active(){return !!active;}};
 root.MareHDPosition=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -942,9 +942,67 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
      r.direction==='west'&&r.base.id==='v7-male-walk-drawn-east-east-mirror-west-candidate'&&r.base.mirrorX))return 'w'+r.item+'-side';
   return null;
  }
+ const frontIdleItems=new Set([4,31,67,68,69,70,113,115,116]);
+ function frontIdlePart(r){
+  const q=r.plan.parts[0];
+  return r.action==='idle'&&frontIdleItems.has(Number(r.item))&&r.plan.parts.length===1&&
+   !q.hideHandBeyondWrist&&!q.replaceBoundLayer&&!q.skinMaterial&&!q.source.sourceClip&&!r.plan.interfaceSkinLocked&&
+   !q.joinedFringe&&!q.joined118Sources&&!q.joined117Sources&&!q.joined15Sources;
+ }
+ function visibleGrip(r,layer){
+  if(!layer)return false;
+  if(layer.positionOwner==='gloves'||layer.slot==='gloves'||/glove/i.test(layer.id))return true;
+  const b=layer.binding,hand=['bone','rigid'].includes(b?.kind)&&/ ELBOW$/.test(b.a)&&/ ARM$/.test(b.b);
+  return hand&&(layer.slot==='body'||r.skinRepairLayers?.includes(layer.id));
+ }
+ function idleForeground(target,width,height){
+  const grip=makeCanvas(width,height),hardware=makeCanvas(width,height),gc=grip.getContext('2d'),hc=hardware.getContext('2d'),
+   contexts=[gc,hc],methods=new Map(),stateMethods=new Set(['save','restore','resetTransform','setTransform','transform','translate','scale','rotate',
+    'beginPath','closePath','moveTo','lineTo','rect','roundRect','bezierCurveTo','quadraticCurveTo','arc','arcTo','ellipse','clip','setLineDash']),
+   properties=new Set(['globalAlpha','imageSmoothingEnabled','imageSmoothingQuality','fillStyle','strokeStyle','lineWidth','lineCap','lineJoin',
+    'miterLimit','lineDashOffset','shadowBlur','shadowColor','shadowOffsetX','shadowOffsetY','filter']);
+  let mode='cover',painted=false;
+  // The carry has already saved its context and applied native padding.
+  for(const c of contexts){c.save();c.setTransform(target.getTransform());c.imageSmoothingEnabled=target.imageSmoothingEnabled;}
+  const proxy=new Proxy(target,{
+   get(object,key){
+    const value=Reflect.get(object,key,object);if(typeof value!=='function')return value;
+    if(!methods.has(key))methods.set(key,(...args)=>{
+     const result=value.apply(object,args);
+     if(stateMethods.has(key))for(const c of contexts)c[key](...args);
+     else if(key==='clearRect')for(const c of contexts)c.clearRect(...args);
+     else if(['drawImage','fillRect','fill','strokeRect','stroke'].includes(key)){
+      const c=mode==='hardware'?hc:gc;c.save();
+      c.globalAlpha=object.globalAlpha;
+      c.globalCompositeOperation=mode==='cover'?'destination-out':'source-over';
+      c[key](...args);c.restore();if(mode==='hardware')painted=true;
+     }
+     return result;
+    });
+    return methods.get(key);
+   },
+   set(object,key,value){Reflect.set(object,key,value,object);if(properties.has(key))for(const c of contexts)c[key]=value;return true;}
+  });
+  return {context:proxy,operation:kind=>{mode=kind;},finish(){
+   if(!painted)return;
+   const image=target.getImageData(0,0,width,height),out=image.data,
+    hand=gc.getImageData(0,0,width,height).data,gear=hc.getImageData(0,0,width,height).data;
+   // Each later raster removed its alpha from the hand's contribution. Put
+   // only that still-visible contribution over the newly foreground hardware.
+   // Premultiplied correction preserves translucent cuffs without exposing skin
+   // hidden by an opaque sleeve; alpha itself is unchanged by this ordering.
+   for(let i=0;i<out.length;i+=4)if(hand[i+3]&&gear[i+3]&&out[i+3]){
+    if(hand[i+3]===255){out[i]=hand[i];out[i+1]=hand[i+1];out[i+2]=hand[i+2];continue;}
+    const weight=hand[i+3]*gear[i+3]/(255*out[i+3]);
+    for(let k=0;k<3;k++)out[i+k]=Math.round(Math.max(0,Math.min(255,out[i+k]+weight*(hand[i+k]-gear[i+k]))));
+   }
+   target.putImageData(image,0,0);
+  },release(){grip.width=grip.height=hardware.width=hardware.height=1;}};
+ }
  function render(ctx,r,images,{frame=0,hiddenSlots=[],drawGaitHat,appearance=r?.colorAppearance||{},appearanceAPI=root.MareAppearance96}={}){
   if(!r)throw Error('Unsupported carry identity');const source=r.base.pack,original=source.directions[r.direction],d=r.hairLayers?{...original,layers:original.layers.filter(l=>l.slot!=='hair').concat(r.hairLayers)}:original,p=r.hairLayers?{...source,directions:{...source.directions,[r.direction]:d}}:source,pose=d.poses[frame];if(!pose)throw Error('No authored frame');const padding=r.plan.paddingPhysical??0;if(!Number.isInteger(padding)||padding<0)throw Error('Carry padding must be a nonnegative integer');const w=p.frame.width*4+2*padding,h=p.frame.height*4+2*padding;ctx.canvas.width=w;ctx.canvas.height=h;
-  const canvas=r.base.mirrorX?makeCanvas(w,h):ctx.canvas,target=r.base.mirrorX?canvas.getContext('2d'):ctx;target.clearRect(0,0,w,h);target.imageSmoothingEnabled=false;target.save();target.translate(padding,padding);try{
+  const canvas=r.base.mirrorX?makeCanvas(w,h):ctx.canvas;let target=r.base.mirrorX?canvas.getContext('2d'):ctx,foreground;
+  target.clearRect(0,0,w,h);target.imageSmoothingEnabled=false;target.save();target.translate(padding,padding);try{
   const map=new Map([...r.base.sourceRefs,...(r.hairLayers||[]).map(l=>l.source)].map(s=>[s,images.get(basePrefix+s+'.png')||images.get(s)]));const skin=appearance.skin||appearance.skinColor,hair=appearance.hairColor;
   if(skin&&skin!=='original'||hair&&hair!=='original'){
    if(!appearanceAPI)throw Error('Carry palette API unavailable');
@@ -998,7 +1056,13 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
    }else operations.push({depth:hand.depth+(part.depthOffset??.1),part});}
   // Fixed WEST garment rasters are already facing WEST. Compensate for the
   // base canvas reflection only when drawing those registered layers.
-  for(const op of operations.sort((a,b)=>a.depth-b.depth)){
+  let ordered=operations.sort((a,b)=>a.depth-b.depth);
+  if(frontIdlePart(r)){
+   foreground=idleForeground(target,w,h);target=foreground.context;
+   ordered=[...ordered.filter(op=>!op.part),...ordered.filter(op=>op.part)];
+  }
+  for(const op of ordered){
+   if(foreground)foreground.operation(op.part?'hardware':visibleGrip(r,op.layer)?'grip':'cover');
    if(op.drawGaitHat){
     target.save();try{
      if(r.base.mirrorX){target.translate(p.frame.width*4,0);target.scale(-1,1);}
@@ -1025,6 +1089,10 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
      const tile=makeCanvas(p.frame.width*4,p.frame.height*4),paint=()=>V.render(tile.getContext('2d'),pack,map,settings);
      // The outer canvas reflects this tile after its equipment has been painted.
      if(root.MareHDPosition?.active)root.MareHDPosition.bodyPlane(p,4,0,!!reflectedLayer,paint);else paint();
+     root.MareReworkBaseHD?.trimBootBacking?.({tile,target,record:r,pack:p,layer:original,frame,images:map,makeCanvas,paintShell:(sc,peers)=>{
+      const peerPack={...p,directions:{[r.direction]:{...d,layers:peers}}},paintShell=()=>V.render(sc,peerPack,map,settings);
+      if(root.MareHDPosition?.active)root.MareHDPosition.bodyPlane(p,4,0,!!reflectedLayer,paintShell);else paintShell();
+     }});
      target.drawImage(tile,0,0);
     }else V.render(target,pack,map,settings);
     target.restore();continue;
@@ -1151,7 +1219,8 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
    else ownedImage(target,'weapon',q.side+'-'+q.binding.a+'-'+q.binding.b,q.source.sha256,clean,[0,0],r.base.mirrorX?-1:1);
    target.restore();if(clean!==partImage)clean.width=1;
   }
-  }finally{target.restore();}if(r.base.mirrorX){ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(canvas,0,0);ctx.restore();}
+  if(foreground)foreground.finish();
+  }finally{try{target.restore();}finally{foreground?.release();}}if(r.base.mirrorX){ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(canvas,0,0);ctx.restore();}
   return {width:w,height:h,density:4,pivot:{x:p.pivot.x*4+padding,y:p.pivot.y*4+padding},frames:d.clip.frames,fps:d.clip.fps,frame,status:r.status,physicalScale:1,source:r.id,calibrationRequired:true};
  }
  // Adapt only a preselected exact carry; do not resolve/rebind weapon, pose, or hand.

@@ -1,0 +1,10 @@
+✔ North original sleeves retain all position targets, clocks, shared female routes and untouched garment rasters (20360.99492ms)
+✔ North staff sleeves reach the signed hand contours without reusing the clipped focus sleeve (6854.925069ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22021.045611
