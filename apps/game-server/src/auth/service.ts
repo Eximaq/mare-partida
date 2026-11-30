@@ -1,3 +1,4 @@
+import {chatEntry,chatSince,chatText,chatWindow,rememberChat} from '../characters/live-chat.js';
 import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
 import {readWeeklyBoss} from '../characters/weekly-boss.js';
 import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocialContactBadge,readSocialProfile} from '../characters/social-contacts.js';
@@ -54,6 +55,8 @@ async function hasSocial(client:PoolClient){
 type SocialRead={view:'badge'|'contacts'|'messages'|'mail'|'trade'|'profile'|'journal';search?:string|undefined;targetId?:string|undefined;before?:string|undefined;after?:string|undefined;tab?:'pending'|'claimed'|undefined;history?:{at:string;id:string}|undefined};
 
 type SessionRow = {
+  chat_login_at:string;
+  chat_now:string;
   id: string;
   account_id: string;
   account_epoch: string;
@@ -168,7 +171,7 @@ export class AuthService {
     const outcome = await this.tx<{ ok: true; value: T } | { ok: false; error: unknown }>(async (client) => {
       const row = (
         await client.query<SessionRow>(
-          `SELECT s.*,clock_timestamp() AS now FROM mare_game.app_sessions s
+          `SELECT s.*,s.created_at::text AS chat_login_at,clock_timestamp()::text AS chat_now,clock_timestamp() AS now FROM mare_game.app_sessions s
         JOIN mare_game.accounts a ON a.id=s.account_id AND a.auth_epoch=s.account_epoch
         WHERE s.token_hash=$1 FOR UPDATE OF s`,
           [digest(token)],
@@ -276,7 +279,8 @@ export class AuthService {
   }
   async me(token: string) {
     return this.withSession(token, "play", async (client, row) => ({
-      account: { id: row.account_id },
+      chatEntry: chatEntry(row.id,row.chat_now),
+        account: { id: row.account_id },
       character:
         (
           await client.query<Character>(
@@ -324,6 +328,38 @@ export class AuthService {
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
       return readMarket(client,id,query);
+    });
+  }
+  async portChat(token:string,id:string,ticket?:string){
+    return this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id);
+      const window=chatWindow(chatSince(row.id,row.chat_login_at,ticket));
+      const {rows}=await client.query<{id:string;name:string;senderId:string;body:string;sentAt:Date}>(`
+        SELECT m.id,c.name,m.sender_id AS "senderId",m.body,m.sent_at AS "sentAt"
+        FROM mare_game.port_chat_messages m JOIN mare_game.characters c ON c.id=m.sender_id
+        WHERE m.body=ANY($2::text[]) AND m.sent_at >= $3::timestamptz AND NOT EXISTS (SELECT 1 FROM mare_game.social_contact_blocks b
+          WHERE (b.blocker_id=$1 AND b.target_id=m.sender_id) OR (b.target_id=$1 AND b.blocker_id=m.sender_id))
+        ORDER BY m.id DESC LIMIT 45`,[id,window.refs,window.since]);
+      return {messages:rows.reverse().flatMap(m=>{
+        const body=window.texts.get(m.body);
+        return body===undefined?[]:[{...m,body}];
+      })};
+    });
+  }
+  async sendPortChat(token:string,id:string,input:{requestId:string;body:string}){
+    return this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id,true);
+      const control=await client.query('SELECT 1 FROM mare_game.character_control WHERE character_id=$1 AND session_id=$2 AND expires_at>clock_timestamp()',[id,row.id]);
+      if(!control.rowCount)throw new AuthFault(409,'control_required');
+      const previous=await client.query<{body:string}>('SELECT body FROM mare_game.port_chat_messages WHERE sender_id=$1 AND request_id=$2',[id,input.requestId]);
+      if(previous.rowCount){
+        const original=chatText(previous.rows[0]!.body);
+        if(original!==undefined&&original!==input.body)throw new AuthFault(409,'request_conflict');
+        return;
+      }
+      const recent=await client.query<{count:number}>("SELECT count(*)::int AS count FROM mare_game.port_chat_messages WHERE sender_id=$1 AND sent_at>clock_timestamp()-interval '1 minute'",[id]);
+      if(recent.rows[0]!.count>=20)throw new AuthFault(429,'message_rate_limited');
+      await client.query('INSERT INTO mare_game.port_chat_messages(sender_id,request_id,body) VALUES($1,$2,$3)',[id,input.requestId,rememberChat(input.body)]);
     });
   }
   async socialState(token:string,id:string,query:SocialRead){

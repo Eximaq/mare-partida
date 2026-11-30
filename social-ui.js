@@ -470,7 +470,7 @@
         let b=[...bar.querySelectorAll('[data-private-tab]')].find(el=>el.dataset.privateTab===id);
         if(!b){b=document.createElement('button');b.type='button';b.dataset.privateTab=id;bar.append(b);}
         const title='Privado · '+character.name+(unread?' ('+unread+')':'');
-        if(b.textContent!==title)b.textContent=title;
+        if(b.textContent!==title){b.textContent=title;b.title=title;}
         b.setAttribute('aria-pressed',String(privateOn&&id===target?.id));
       }
     }
@@ -530,7 +530,9 @@
       if(!privateOn||target?.id!==p.id){input.value='';target=p;thread=null;readThrough=null;threadEpoch++;oldestAvailable=false;}
       dismissedTabs.delete(p.id);privateOn=true;log.hidden=true;threadNode.hidden=false;input.maxLength=500;
       for(const b of bar.querySelectorAll('[data-chat-channel]'))b.setAttribute('aria-pressed','false');
-      chatPaint();void refreshThread({initial:!thread});input.focus();
+      chatPaint();
+      bar.querySelector('[data-private-tab][aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      void refreshThread({initial:!thread});input.focus({preventScroll:true});
     }
     function localChannel(){
       if(!privateOn)return;

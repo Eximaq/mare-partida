@@ -284,18 +284,45 @@
     const $ = (id) => document.getElementById(id);
     const frameMeter=createFrameMeter(),meter=document.createElement('div');
     meter.id='onlinePerformance';meter.setAttribute('aria-label','Conexão e desempenho');
-    const ping=document.createElement('strong'),stats=document.createElement('span'),updates=document.createElement('span');
-    updates.className='online-updates';
-    ping.textContent='Conexão · —';meter.append(ping,stats,updates);(document.getElementById('app')||document.body).append(meter);
-    function renderPerformance(){
-      const n=client.network||{},f=frameMeter.sample(),ms=v=>Number.isFinite(v)?Math.round(v)+' ms':'—';
-      ping.textContent=client.available?ms(n.rttMs):'Sem conexão';
-      stats.textContent=(document.hidden?'—':f.fps??'—')+' FPS';
-      updates.textContent='Atualizações: '+ms(n.intervalMs);
-      meter.setAttribute('aria-label','Ping HTTP: '+ping.textContent+' · '+stats.textContent+' · '+updates.textContent+' · Estado: '+ms(n.ageMs));
-      meter.title='Ping HTTP inclui rede e processamento do servidor. Última leitura válida há '+ms(n.ageMs)+'. Intervalo entre leituras: '+ms(n.intervalMs)+'. Maior intervalo entre frames: '+ms(f.maxFrameMs)+'. FPS baixo indica lentidão de renderização.';
-      meter.dataset.stale=String(!client.available||n.ageMs>5000);
+    const ping=document.createElement('strong'),stats=document.createElement('span');
+    meter.append(ping,stats);(document.getElementById('app')||document.body).append(meter);
+    let channelLabel;
+    function renderChannel(){
+      const channel=client.available && (!hooks.inLobby || hooks.inLobby()) && client.data?.online?.lobby?.channel;
+      if(!channel){
+        if(channelLabel && !channelLabel.hidden)channelLabel.hidden=true;
+        return;
+      }
+      if(!channelLabel){
+        channelLabel=document.createElement(hooks.openLobbyChannels?'button':'span');
+        channelLabel.id='lobbyChannel';
+        if(hooks.openLobbyChannels){
+          channelLabel.type='button';
+          channelLabel.onclick=hooks.openLobbyChannels;
+          channelLabel.setAttribute('aria-haspopup','dialog');
+        }
+        meter.append(channelLabel);
+      }
+      const label='Canal '+channel.id;
+      if(channelLabel.textContent!==label)channelLabel.textContent=label;
+      const hint=label+' · '+channel.occupancy+'/'+channel.capacity+(hooks.openLobbyChannels?' · Escolher canal':'');
+      if(channelLabel.title!==hint){
+        channelLabel.title=hint;
+        channelLabel.setAttribute('aria-label',hint);
+      }
+      if(channelLabel.hidden)channelLabel.hidden=false;
     }
+    function renderPerformance(){
+      renderChannel();
+      const socket=client.realtime;
+      const sample=(socket?.connected?socket:client.network)||{};
+      const rtt=client.available&&Number.isFinite(sample.rttMs)?Math.round(sample.rttMs):'—';
+      ping.textContent=rtt+' ms';
+      stats.textContent=(document.hidden?'—':frameMeter.sample().fps??'—')+' FPS';
+      meter.setAttribute('aria-label',ping.textContent+' · '+stats.textContent);
+      meter.dataset.stale=String(!client.available||sample.ageMs>5000);
+    }
+    renderPerformance();
     const performanceTimer=setInterval(renderPerformance,1000);
     const resetPerformance=()=>{frameMeter.reset();renderPerformance();};
     document.addEventListener('visibilitychange',resetPerformance);
@@ -524,6 +551,7 @@
     );
     client.subscribe(() => {
       hooks.sync();
+      renderChannel();
       if (!client.data) redirectToLogin();
       render();
     });

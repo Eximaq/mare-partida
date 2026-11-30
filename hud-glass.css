@@ -382,8 +382,9 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   transform: none;
   width: max-content;
   max-width: calc(100vw - 2 * var(--hud-edge));
-  min-height: 30px;
-  padding: 6px 9px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 4px 8px;
   gap: 6px;
   border-radius: 10px;
   font: 500 11px/1.4 var(--glass-type);
@@ -392,7 +393,6 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 }
 #app.hud-nautical #onlinePerformance::before { width: 5px; height: 5px; flex: none; }
 #app.hud-nautical #onlinePerformance strong { color: #e6ebf1; font-weight: 500; }
-#app.hud-nautical #onlinePerformance strong::before { content: 'Ping HTTP: '; color: #aeb6c2; }
 #app.hud-nautical #onlinePerformance span { display: inline; padding-inline-start: 6px; border-color: #d6dce22e; }
 #app.hud-nautical #onlinePerformance[data-stale=true] strong { color: #ffb6a9; }
 
@@ -4017,4 +4017,46 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 [data-mare-motion=reduced] #app.hud-nautical #bossBanner:not(.hidden) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   #app #worldLoading > div::before, #app.hud-nautical #bossBanner:not(.hidden) { animation: none; }
+}
+
+/* One compact HUD row for latency, frame rate and the current lobby channel. */
+#app.hud-nautical #onlinePerformance #lobbyChannel {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  margin-block: -4px;
+  padding-inline: 6px 2px;
+  border-inline-start: 1px solid var(--glass-line);
+  color: var(--glass-gold);
+  font: inherit;
+  white-space: nowrap;
+}
+#app.hud-nautical #onlinePerformance button#lobbyChannel { pointer-events: auto; cursor: pointer; }
+#app.hud-nautical #onlinePerformance button#lobbyChannel:hover { text-decoration: underline; }
+#app.hud-nautical #onlinePerformance #lobbyChannel[hidden] { display: none; }
+#app.hud-nautical #onlinePerformance button#lobbyChannel:focus-visible,
+#app.hud-nautical #floatingChat .chat-tabs button:focus-visible {
+  outline: 2px solid var(--glass-gold);
+  outline-offset: -2px;
+}
+#app.hud-nautical #floatingChat { max-width: calc(100vw - 2 * var(--hud-edge, 8px)); }
+#app.hud-nautical #floatingChat .chat-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  scroll-padding-inline: 6px;
+}
+#app.hud-nautical #floatingChat .chat-tabs button { flex: 1 0 auto; }
+#app.hud-nautical #floatingChat .chat-tabs [data-private-tab] {
+  flex: 0 0 auto;
+  max-width: min(11rem, 55%);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

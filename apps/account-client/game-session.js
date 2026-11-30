@@ -266,9 +266,11 @@
       storage.removeItem(key);
     };
     const fault = (code) => Object.assign(new Error(code), { code });
+    let chatEntry=null;
     async function api(path, payload) {
       const headers = {},
-        options = { cache: "no-store", signal: AbortSignal.timeout(10000) };
+        options = { cache: "no-store", signal: AbortSignal.timeout(10000), headers };
+      if(chatEntry&&/\/port-chat(\?|$)/.test(path))headers["x-mare-chat-entry"]=chatEntry;
       if (payload !== undefined) {
         const csrf = await csrfToken();
         headers["content-type"] = "application/json";
@@ -286,6 +288,7 @@
       if (!response.ok) {
         if(response.status===401||result.error==='csrf_rejected')clearCsrf();
         if (response.status === 401) {
+          chatEntry=null;
           networkSample = null;
           available = false;
           data = null;
@@ -298,6 +301,8 @@
           status: response.status,
         });
       }
+      if(path==="/v1/me"&&result.chatEntry&&!chatEntry)chatEntry=result.chatEntry;
+      if(path==="/v1/auth/logout")chatEntry=null;
       return result;
     }
     function validate(me, online) {
@@ -449,6 +454,7 @@
       get network() {
         return networkSample?{rttMs:networkSample.rttMs,ageMs:Math.max(0,monotonic()-networkSample.at),intervalMs:networkSample.intervalMs}:{rttMs:null,ageMs:null,intervalMs:null};
       },
+      get portChatAvailable() { return Boolean(chatEntry); },
       get available() {
         return available;
       },

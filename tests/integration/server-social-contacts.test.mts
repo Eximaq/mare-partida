@@ -79,6 +79,14 @@ test('amizade cruzada exige aceite, mensagens são privadas e bloqueio protege c
   assert.deepEqual(await sender.send(command),first);
   assert.equal((await sender.state()).version,command.expectedVersion);
   assert.equal((await target.badge()).unreadMessages,1);
+  const nextLogin=await service.login(target.email,'fixture');
+  const history=await service.socialState(nextLogin.token,target.id,{view:'messages',targetId:sender.id}) as Awaited<ReturnType<typeof target.thread>>;
+  assert.deepEqual(history.messages.map(m=>m.body),[body]);
+  const contacts=await service.socialState(nextLogin.token,target.id,{view:'contacts'}) as Awaited<ReturnType<typeof target.contacts>>;
+  assert.equal(contacts.conversations[0]?.lastMessage.body,body);
+  assert.equal((await service.socialState(nextLogin.token,target.id,{view:'badge'}) as {unreadMessages:number}).unreadMessages,1);
+  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.social_private_messages WHERE body=$1',[body])).rows[0].n,1);
+
   const thread=await target.thread(sender.id);
   assert.deepEqual(thread.messages.map(message=>message.body),[body]);
   assert.equal((await target.badge()).unreadMessages,1);

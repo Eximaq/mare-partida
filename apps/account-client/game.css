@@ -38,5 +38,4 @@ body.online-game #devLauncher { display:none!important; }
 #onlinePerformance[data-stale=true]::before { background: #ffb6a9; }
 @media (max-width: 760px) {
   #onlinePerformance { top: auto; bottom: max(5px, env(safe-area-inset-bottom)); right: 8px; left: auto; transform: none; }
-  #onlinePerformance span { display: none; }
 }

@@ -29,7 +29,7 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
       const ui=MareOnlineGameUI.mount(__telemetryClient,{sync(){},message(){}});
       function frame(t){ui.frame(t);requestAnimationFrame(frame);}requestAnimationFrame(frame);
     });
-    await page.waitForFunction(()=>document.querySelector('#onlinePerformance .online-updates')?.textContent==='Atualizações: 756 ms');
+    await page.waitForFunction(()=>document.querySelector('#onlinePerformance strong')?.textContent==='93 ms');
     assert.equal(await page.locator('#miniGold').innerText(),'31.492');
     assert.match(await page.locator('#crewHudIdentity').innerText(),/\[OM\]\s+Os Mamonas/);
     const layouts=[];
@@ -42,7 +42,7 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
       assert(!intersects(telemetry,dock),`telemetry and dock do not overlap at ${width}`);
       assert(Math.abs(telemetry.x-profile.x)<1&&telemetry.y>=profile.y+profile.height+7,`telemetry follows status at ${width}`);
       assert(await page.locator('#onlinePerformance').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'telemetry text fits');
-      assert(await page.locator('#onlinePerformance .online-updates').isVisible(),'update interval remains visible on phones');
+      assert(await page.locator('#onlinePerformance span').isVisible(),'FPS remains visible on phones');
       // Emblem and the separate + action must remain independently clickable.
       await page.locator('#characterPosterToggle').click();assert(await page.locator('#characterPoster').isVisible());await page.keyboard.press('Escape');
       if(width===1366 || width===390){
@@ -87,7 +87,7 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
     assert(await page.locator('#miniWillpower').isVisible(),'optional Willpower retained');
     await page.evaluate(()=>{__telemetryClient.available=false;});
     await page.waitForFunction(()=>document.querySelector('#onlinePerformance').dataset.stale==='true');
-    assert.equal(await page.locator('#onlinePerformance strong').innerText(),'Sem conexão');
+    assert.equal(await page.locator('#onlinePerformance strong').innerText(),'— ms');
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.locator('#characterMenuTrigger').focus();await page.keyboard.press('Enter');
     await page.keyboard.press('ArrowDown');await page.keyboard.press('Escape');
