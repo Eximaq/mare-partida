@@ -49,3 +49,12 @@ test('the world, peer and portrait paths use the body renderer without a second 
  assert.ok(s.includes('projectFruitPortraitAura'));
  assert.ok(s.includes('X.drawLegs(ctx,m,elapsed)'), 'Beta skill target root effect is retained');
 });
+
+test('both static page entry points load the renderer first, and export it',()=>{
+ for(const path of ['../index.html','../ui-preview.html']){
+  const s=fs.readFileSync(require.resolve(path),'utf8');
+  const a=s.indexOf('src="fruit-body-aura.js"'),b=s.indexOf('src="game.js"');
+  assert.ok(a>=0&&b>a,path);
+ }
+ assert.match(fs.readFileSync(require.resolve('../tools/build_pages.py'),'utf8'),/'fruit-body-aura\.js'/);
+});
