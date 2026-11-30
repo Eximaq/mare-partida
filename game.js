@@ -196,7 +196,6 @@
     });
     crewController.open();
   }
-  const partyAuraLoaded=new Set();
   const partyDestination={view:'members',kind:'hunt',huntId:'dawn',dungeonId:'alvida',region:'east-blue'};
   function partyContext(){return {selfId:ONLINE_GAME?.data?.character?.id,available:!!ONLINE_GAME?.available&&!!ONLINE_GAME?.data?.online.party,busy:!ONLINE_GAME?.controlled||ONLINE_GAME?.busy||!!ONLINE_GAME?.pending,islands:MareArchipelago.islands||[],dungeons:MareBossDungeons.catalog,selection:partyDestination};}
   function renderPartyPanel(){
@@ -2525,28 +2524,37 @@
     if(currentPanel==='myprofile')MarePlayerHub.refresh(game,derived,playerBounty());
     updateMiniHud();
   }
-  function renderPortrait(){if(!game)return;portrait.clearRect(0,0,72,72);portrait.fillStyle='#1b2632';portrait.fillRect(0,0,72,72);for(let i=0;i<18;i++){portrait.fillStyle=i%2?'#29394c':'#202f3f';portrait.fillRect((i*31)%72,(i*23)%72,4,4);}if(world.hero.visible!==false)vfx_aura.draw(portrait,36,70,world.time,64/48);if(world.hero.visible===false)drawBeriSeparation(portrait,36,70,1-session.fruitBurst/1.5,64/48);else if(game.zoanTransformed&&equippedZoan())MareZoanArt.draw(portrait,equippedZoan().id,36,70,{fit:64,time:world.time,scale:equippedZoan().id===MareRyu.rules.id?64/MareRyu.rules.worldSize:equippedZoan().id==='akuma_tori_albatroz'?90/64:['akuma_neko_leopard',MareUshi.rules.id,MareWolf.rules.id,MareRankCExpansion.rules.bison.id,MareRyu.rules.id].includes(equippedZoan().id)?1:64/48});else{
-      portrait.save();
-      try{
-        portrait.translate(36,70);portrait.scale(.6,.6);
-        lobby96.drawWorldPortrait(portrait,game,{x:0,y:0,consumer:'compact-portrait'});
-      }finally{portrait.restore();}
-    }vfx_aura.draw(portrait,36,70,world.time,64/48,undefined,'front');window.MareCharacterHUD?.portrait(c=>{
+  function projectFruitPortraitAura(c,x,y,scale,drawSubject){
+    const fruit=MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs);
+    return MareFruitBodyAura.draw(c,fruit?.id,x,y,world.time,scale,drawSubject,{reduced:reducedFX});
+  }
+  function renderPortrait(){
+    if(!game)return;
+    portrait.clearRect(0,0,72,72);portrait.fillStyle='#1b2632';portrait.fillRect(0,0,72,72);
+    for(let i=0;i<18;i++){portrait.fillStyle=i%2?'#29394c':'#202f3f';portrait.fillRect((i*31)%72,(i*23)%72,4,4);}
+    if(world.hero.visible===false)drawBeriSeparation(portrait,36,70,1-session.fruitBurst/1.5,64/48);
+    else{
+      const zoan=game.zoanTransformed?equippedZoan():null;
+      const drawSubject=(c,x,y)=>{
+        if(zoan)return MareZoanArt.draw(c,zoan.id,x,y,{fit:64,time:world.time,scale:zoan.id===MareRyu.rules.id?64/MareRyu.rules.worldSize:zoan.id==='akuma_tori_albatroz'?90/64:['akuma_neko_leopard',MareUshi.rules.id,MareWolf.rules.id,MareRankCExpansion.rules.bison.id,MareRyu.rules.id].includes(zoan.id)?1:64/48});
+        c.save();try{c.translate(x,y);c.scale(.6,.6);return lobby96.drawWorldPortrait(c,game,{x:0,y:0,consumer:'compact-portrait'});}finally{c.restore();}
+      };
+      if(drawSubject(portrait,36,70)!==false)projectFruitPortraitAura(portrait,36,70,.67,drawSubject);
+    }
+    window.MareCharacterHUD?.portrait(c=>{
       const player=game.zoanTransformed?{...game,zoanTransformed:false}:game;
       lobby96.drawWorldPortrait(c,player,{consumer:'wantedPortrait',scale:192/46});
-    });}
+    });
+  }
   function drawProfilePortrait(canvas,hideItems){
     const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;
     const player=hideItems?{...game,equipment:{},cosmetics:null,zoanTransformed:false}:game,x=canvas.width/2,y=canvas.height-24,scale=160/48;
-    const auraReady=hideItems||vfx_aura.draw(c,x,y,world.time,scale);
-    let ready;
-    if(!hideItems&&game.zoanTransformed&&equippedZoan()){
-      ready=MareZoanArt.draw(c,equippedZoan().id,x,y,{fit:200,time:world.time,scale:160/64});
-    }else if(hideItems){
-      ready=lobby96.preview(c,player,{action:'idle',direction:'south',time:0,appearance:MareCharacterAppearance.read(player),consumer:'profile-portrait'});
-    }else ready=lobby96.drawWorldPortrait(c,player,{x,y,scale,consumer:'profile-portrait'});
-    const frontReady=hideItems||vfx_aura.draw(c,x,y,world.time,scale,undefined,'front');
-    return !!ready&&auraReady!==false&&frontReady!==false;
+    if(hideItems)return !!lobby96.preview(c,player,{action:'idle',direction:'south',time:0,appearance:MareCharacterAppearance.read(player),consumer:'profile-portrait'});
+    const zoan=game.zoanTransformed?equippedZoan():null;
+    const drawSubject=(c,x,y)=>zoan?MareZoanArt.draw(c,zoan.id,x,y,{fit:200,time:world.time,scale:160/64}):lobby96.drawWorldPortrait(c,player,{x,y,scale,consumer:'profile-portrait'});
+    const ready=drawSubject(c,x,y);
+    if(ready!==false)projectFruitPortraitAura(c,x,y,1.75,drawSubject);
+    return !!ready;
   }
   // Prepare only the selected destination, before sailing or a direct transition.
   function prepareRegion(area){
@@ -4305,7 +4313,6 @@
     if(supaShieldActive())MareSupaArt.draw(ctx,fruitEffectImage(MareSupaArt.animations.shield.image),'shield',x,y-32,Date.now()-session.supaShieldStartedAt,{loop:true,scale:120/MareSupaArt.animations.shield.frames[0].w});
     const u=MareUltimates.selected(game),rt=session.talents.ultimate;
     if(u==='shadowClone'){ctx.save();ctx.globalAlpha=.3;drawPlayerSprite(ctx,x-38,y+16);ctx.restore();}
-    if(world.hero.visible!==false)vfx_aura.draw(ctx,x,y,world.time,u==='titan'?1.35:1,visualFruit,'back',visualPlayer?.zoanTransformed);
     drawHoruHealFx(false);
     drawBisonShell(false,x,y);
     const tide=(session.combatHits||[]).some(f=>f.kind==='mareRestauradora'&&f.actor===world.hero)?healingTideState():null;
@@ -4313,15 +4320,24 @@
     const haki=presentHaki(),hakiScale=hakiVisualScale(),hakiHero={x,y,direction:world.hero.direction};
     if(world.hero.visible!==false)MareHakiArt.drawBack(ctx,haki,hakiHero,reducedFX,hakiScale,(c,x,y)=>{c.save();c.translate(x,y);if(u==='titan')c.scale(1.35,1.35);drawPlayerSprite(c,0,0,true);c.restore();});
     drawHealingTide(ctx,tide,0,x,y,tideHeight);
-    ctx.save();if(rt.hidden)ctx.globalAlpha=.2;if(world.hero.visible===false){drawBeriSeparation(ctx,x,y,1-session.fruitBurst/1.5);}else if(u==='titan'){ctx.translate(x,y);ctx.scale(1.35,1.35);drawPlayerSprite(ctx,0,0);}else drawPlayerSprite(ctx,x,y);ctx.restore();
+    const drawSubject=(c,x,y,silhouette=false)=>{
+      if(u!=='titan')return drawPlayerSprite(c,x,y,silhouette);
+      c.save();try{c.translate(x,y);c.scale(1.35,1.35);return drawPlayerSprite(c,0,0,silhouette);}finally{c.restore();}
+    };
+    ctx.save();
+    if(rt.hidden)ctx.globalAlpha*=.2;
+    if(world.hero.visible===false)drawBeriSeparation(ctx,x,y,1-session.fruitBurst/1.5);
+    else if(drawSubject(ctx,x,y)!==false){
+      // The committed body frame is now available to the shared HD silhouette route.
+      MareFruitBodyAura.draw(ctx,visualFruit?.id,x,y,world.time,hakiScale,(c,x,y)=>drawSubject(c,x,y,true),{reduced:reducedFX});
+    }
+    ctx.restore();
     drawHealingTide(ctx,tide,1,x,y,tideHeight);
     if(horuBuffActive()){const aura=MareRankC.rules.horu.mutationVfx;MareRankC.draw(ctx,'mutation',x,y+aura.offsetY,Date.now()-session.horuBuffStarted,{width:aura.width,height:aura.height});}
-    vfx_aura.draw(ctx,x,y,world.time,u==='titan'?1.35:1,visualFruit,'front',visualPlayer?.zoanTransformed);
     drawBisonShell(true,x,y);
     drawHoruHealFx(true);
     if(ushiBuffActive())MareZoanArt.drawRework(ctx,'giraffe-front',x,y,(Date.now()-session.ushiBuffStartedAt)/1000);
     if(world.hero.visible!==false)MareHakiArt.draw(ctx,haki,hakiHero,world.time,reducedFX,null,hakiScale);
-    if(betaEquipped(visualPlayer))MareRankB.drawLegs(ctx,{x,y},world.time*1000);
     if(u==='armamentSkin'&&rt.vigor>0){px(ctx,x-30,y-94,60,6,'#10222a');px(ctx,x-29,y-93,58*rt.vigor/rt.vigorMax,4,'#e4c77b');}
   }
   function playerMapHudBox(){
@@ -4380,10 +4396,11 @@
     const skillIndex=attacking?clock?.skillIndex:null;
     const skillClip=skillIndex==null?null:luffy?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
     const body=(c,x,y)=>entry?MareSpriteCombatV2.draw(c,key,x,y,{action:attacking?'attack':action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null}):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,x,y});
-    const aura=layer=>{if(!fruit)return;if(MareRankS.has(fruit.id)){if(!partyAuraLoaded.has(fruit.id)){partyAuraLoaded.add(fruit.id);MareRankS.preload(fruit.id);}MareRankS.drawAura(ctx,fruit.id,peer.x,peer.y,world.time,fruit.id===MareRankS.rules.phoenix.id&&!peer.zoanTransformed?.7:1,layer);}else vfx_aura.draw(ctx,peer.x,peer.y,world.time,1,fruit,layer);};
     const hakiScale=entry?Math.max(.65,Math.min(2.5,(entry.world_header_height||entry.worldHeight*(entry.world_scale||1)||96)/96)):1;
     const haki=MareHakiArt.presentation(peer.haki,peer.hakiVisualAge);
-    aura('back');MareHakiArt.drawBack(ctx,haki,peer,reducedFX,hakiScale,body);body(ctx,peer.x,peer.y);aura('front');MareHakiArt.draw(ctx,haki,peer,world.time,reducedFX,null,hakiScale);
+    MareHakiArt.drawBack(ctx,haki,peer,reducedFX,hakiScale,body);
+    if(body(ctx,peer.x,peer.y)!==false)MareFruitBodyAura.draw(ctx,fruit?.id,peer.x,peer.y,world.time,hakiScale,body,{reduced:reducedFX});
+    MareHakiArt.draw(ctx,haki,peer,world.time,reducedFX,null,hakiScale);
     if(scene==='hunt'&&peer.frozenUntil)globalThis.MareWeeklyAdmiralArt?.frozen(ctx,peer,96,peer.frozenUntil);
     MareMapPlayerHud.draw(ctx,peer.x,peer.y-102,peer.name,null,mapPlayerIdentity(peer,peer.crew||peer.crewIdentity));
     ctx.restore();
