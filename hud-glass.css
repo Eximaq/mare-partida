@@ -4018,3 +4018,39 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 @media (prefers-reduced-motion: reduce) {
   #app #worldLoading > div::before, #app.hud-nautical #bossBanner:not(.hidden) { animation: none; }
 }
+
+/* Keep the port selector on the same material as the map and HUD controls. */
+#app.hud-nautical #lobbyChannel {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  color: var(--glass-gold);
+  font: 650 13px/1.25 var(--glass-type);
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 #ffffff0d;
+}
+#app.hud-nautical #lobbyChannel:focus-visible,
+#app.hud-nautical #floatingChat .chat-tabs button:focus-visible {
+  outline: 2px solid var(--glass-gold);
+  outline-offset: -2px;
+}
+#app.hud-nautical #floatingChat { max-width: calc(100vw - 2 * var(--hud-edge, 8px)); }
+#app.hud-nautical #floatingChat .chat-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  scroll-padding-inline: 6px;
+}
+#app.hud-nautical #floatingChat .chat-tabs button { flex: 1 0 auto; }
+#app.hud-nautical #floatingChat .chat-tabs [data-private-tab] {
+  flex: 0 0 auto;
+  max-width: min(11rem, 55%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

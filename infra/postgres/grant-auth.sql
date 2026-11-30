@@ -203,3 +203,9 @@ DO $$ BEGIN
 END $$;
 
 GRANT SELECT, INSERT, UPDATE ON mare_game.character_attribute_builds TO mare_runtime;
+
+DO $$ BEGIN
+  IF to_regclass('mare_game.port_chat_messages') IS NOT NULL THEN
+    GRANT SELECT,INSERT(sender_id,request_id,body) ON mare_game.port_chat_messages TO mare_runtime;
+  END IF;
+END $$;
