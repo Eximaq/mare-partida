@@ -38,4 +38,4 @@ teste `tests/social-online-browser.cjs` exercita o cliente real em Chromium
 contra respostas de teste; as verificações de persistência e autorização ficam
 nos testes Node com PostgreSQL.
 
-O chat Geral e as conversas privadas começam na entrada em cada aba do jogo. O processo da API mantém o texto em memória por até uma hora, com limite global de 8.192 mensagens. O PostgreSQL guarda as referências técnicas de entrega, limites de envio e leitura. O correio tem histórico próprio.
+O Geral começa vazio a cada entrada, com texto em memória por até uma hora e limite de 8.192 mensagens. As conversas privadas ficam no PostgreSQL. Os dois participantes podem retomá-las depois de sair, trocar de dispositivo ou reiniciar o servidor. O correio mantém seu histórico próprio.

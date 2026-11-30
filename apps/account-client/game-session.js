@@ -270,7 +270,7 @@
     async function api(path, payload) {
       const headers = {},
         options = { cache: "no-store", signal: AbortSignal.timeout(10000), headers };
-      if(chatEntry&&/\/(port-chat|social)(\?|$)/.test(path))headers["x-mare-chat-entry"]=chatEntry;
+      if(chatEntry&&/\/port-chat(\?|$)/.test(path))headers["x-mare-chat-entry"]=chatEntry;
       if (payload !== undefined) {
         const csrf = await csrfToken();
         headers["content-type"] = "application/json";

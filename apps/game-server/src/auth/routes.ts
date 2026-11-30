@@ -250,7 +250,7 @@ export function createAuthHandler(options: {
             before:before===undefined?undefined:parse(view==='mail'?z.uuid():view==='journal'?z.string().regex(/^[a-z0-9][a-z0-9-]{0,95}$/):messageIdSchema,before),
             after:after===undefined?undefined:parse(messageIdSchema,after),tab:tab===undefined?undefined:parse(z.enum(['pending','claimed']),tab),
             history:beforeAt&&beforeId?{at:parse(z.iso.datetime(),beforeAt),id:parse(z.uuid(),beforeId)}:undefined};
-          reply(200,await service.socialState(session,parse(z.uuid(),stateMatch[1]),query,String(request.headers["x-mare-chat-entry"]??"")));return;
+          reply(200,await service.socialState(session,parse(z.uuid(),stateMatch[1]),query));return;
         }
         if (stateMatch) {
           if (url.search || request.headers["transfer-encoding"] || Number(request.headers["content-length"] ?? 0) !== 0)

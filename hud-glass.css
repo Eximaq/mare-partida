@@ -392,7 +392,6 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 }
 #app.hud-nautical #onlinePerformance::before { width: 5px; height: 5px; flex: none; }
 #app.hud-nautical #onlinePerformance strong { color: #e6ebf1; font-weight: 500; }
-#app.hud-nautical #onlinePerformance strong::before { content: 'Ping HTTP: '; color: #aeb6c2; }
 #app.hud-nautical #onlinePerformance span { display: inline; padding-inline-start: 6px; border-color: #d6dce22e; }
 #app.hud-nautical #onlinePerformance[data-stale=true] strong { color: #ffb6a9; }
 

@@ -1,4 +1,3 @@
-import {rememberChat,chatWindow} from './live-chat.js';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import type {PoolClient} from 'pg';
@@ -134,8 +133,6 @@ async function blockContact(client:PoolClient,id:string,target:string,blocked:bo
     WHERE character_low=$1 AND character_high=$2 AND status='pending'`,pair(id,target));
 }
 
-type ChatWindow=ReturnType<typeof chatWindow>;
-const liveWindow=(id:string):ChatWindow=>chatWindow(id,'-infinity');
 async function sendMessage(client:PoolClient,id:string,target:string,requestId:string,rawBody:string) {
   const body=rawBody.trim();
   if(!body||[...body].length>limits.messageChars||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(body))
@@ -155,7 +152,7 @@ async function sendMessage(client:PoolClient,id:string,target:string,requestId:s
     await client.query('INSERT INTO mare_game.social_conversations(character_low,character_high) VALUES($1,$2)',keys);
   }
   await client.query(`INSERT INTO mare_game.social_private_messages(character_low,character_high,sender_id,request_id,body)
-    VALUES($1,$2,$3,$4,$5)`,[...keys,id,requestId,rememberChat(body,keys)]);
+    VALUES($1,$2,$3,$4,$5)`,[...keys,id,requestId,body]);
 }
 
 function validCursor(value:string) {
@@ -347,35 +344,35 @@ export async function readCrewMemberContacts(client:PoolClient,id:string,memberI
     .map(row=>[row.id,projectPerson(row,actor,canMessage.has(row.id))]));
 }
 
-function projectMessage(row:MessageRow,window:ChatWindow) {
-  return {id:row.id,senderId:row.sender_id,body:window.texts.get(row.body)!,sentAt:row.sent_at.toISOString()};
+function projectMessage(row:MessageRow) {
+  return {id:row.id,senderId:row.sender_id,body:row.body,sentAt:row.sent_at.toISOString()};
 }
 
 const participant = '(c.character_low=$1 OR c.character_high=$1)';
 const readThrough = 'CASE WHEN c.character_low=$1 THEN c.low_read_through ELSE c.high_read_through END';
 const messagePair = 'm.character_low=c.character_low AND m.character_high=c.character_high';
 
-export async function readSocialContactBadge(client:PoolClient,id:string,window=liveWindow(id)) {
+export async function readSocialContactBadge(client:PoolClient,id:string) {
   if(!await socialAvailable(client))return {friendRequests:0,unreadMessages:0};
   const {rows:[row]}=await client.query<{requests:number;unread:number}>(`
     SELECT (SELECT count(*)::int FROM mare_game.social_friend_requests
       WHERE target_id=$1 AND status='pending') requests,
       (SELECT count(*)::int FROM mare_game.social_conversations c
-        JOIN mare_game.social_private_messages m ON ${messagePair} AND m.body=ANY($2::text[]) AND m.sent_at >= $3::timestamptz
-        WHERE ${participant} AND m.sender_id<>$1 AND m.id>(${readThrough})) unread`,[id,window.refs,window.since]);
+        JOIN mare_game.social_private_messages m ON ${messagePair}
+        WHERE ${participant} AND m.sender_id<>$1 AND m.id>(${readThrough})) unread`,[id]);
   return {friendRequests:row!.requests,unreadMessages:row!.unread};
 }
 
-async function listConversations(client:PoolClient,id:string,window:ChatWindow) {
+async function listConversations(client:PoolClient,id:string) {
   return (await client.query<ConversationRow>(`
     SELECT c.character_low,c.character_high,latest.*,(
       SELECT count(*)::int FROM mare_game.social_private_messages m
-      WHERE ${messagePair} AND m.body=ANY($2::text[]) AND m.sent_at >= $3::timestamptz AND m.sender_id<>$1 AND m.id>(${readThrough})
+      WHERE ${messagePair} AND m.sender_id<>$1 AND m.id>(${readThrough})
     ) unread
     FROM mare_game.social_conversations c
     CROSS JOIN LATERAL (SELECT m.id,m.sender_id,m.body,m.sent_at FROM mare_game.social_private_messages m
-      WHERE ${messagePair} AND m.body=ANY($2::text[]) AND m.sent_at >= $3::timestamptz ORDER BY m.id DESC LIMIT 1) latest
-    WHERE ${participant} ORDER BY latest.id DESC`,[id,window.refs,window.since])).rows;
+      WHERE ${messagePair} ORDER BY m.id DESC LIMIT 1) latest
+    WHERE ${participant} ORDER BY latest.id DESC`,[id])).rows;
 }
 
 async function searchCharacters(client:PoolClient,id:string,search:string) {
@@ -389,7 +386,7 @@ async function searchCharacters(client:PoolClient,id:string,search:string) {
     [id,term,limits.searchSize])).rows.map(row=>row.id);
 }
 
-export async function readSocialContacts(client:PoolClient,id:string,{search=''}:{search?:string}={},window=liveWindow(id)) {
+export async function readSocialContacts(client:PoolClient,id:string,{search=''}:{search?:string}={}) {
   await requireSocial(client);
   id=id.toLowerCase();
   const requests=(await client.query<RequestRow>(`
@@ -398,7 +395,7 @@ export async function readSocialContacts(client:PoolClient,id:string,{search=''}
   const ownBlocks=(await client.query<{target_id:string}>(`
     SELECT target_id FROM mare_game.social_contact_blocks WHERE blocker_id=$1 ORDER BY target_id`,[id])).rows.map(row=>row.target_id);
   const matches=await searchCharacters(client,id,search);
-  const conversations=await listConversations(client,id,window);
+  const conversations=await listConversations(client,id);
   const inviteActor=await readActorInvites(client,id);
   const peers=new Set(requests.map(r=>other(id,r.sender_id,r.target_id)));
   const canMessage=new Set(requests.filter(r=>r.status==='accepted').map(r=>other(id,r.sender_id,r.target_id)));
@@ -420,7 +417,7 @@ export async function readSocialContacts(client:PoolClient,id:string,{search=''}
     matches:matches.map(target=>({...people.get(target)!,friendState:friends.some(f=>f.id===target)?'accepted':
       incoming.some(r=>r.character.id===target)?'incoming':outgoing.some(r=>r.character.id===target)?'outgoing':'none'})),
     conversations:conversations.map(row=>({character:people.get(other(id,row.character_low,row.character_high))!,
-      lastMessage:projectMessage(row,window),unread:row.unread})),
+      lastMessage:projectMessage(row),unread:row.unread})),
   };
 }
 
@@ -453,7 +450,7 @@ export async function readSocialProfile(client:PoolClient,id:string,targetId:str
 }
 
 export async function readPrivateMessages(client:PoolClient,id:string,targetId:string,
-  {before,after}:{before?:string;after?:string}={},window=liveWindow(id)) {
+  {before,after}:{before?:string;after?:string}={}) {
   await requireSocial(client);
   id=id.toLowerCase();
   const target=targetId.toLowerCase();
@@ -464,16 +461,16 @@ export async function readPrivateMessages(client:PoolClient,id:string,targetId:s
     UNION ALL SELECT 1 FROM mare_game.social_friend_requests WHERE character_low=$1 AND character_high=$2 AND status='accepted'`,keys);
   if(!exists.rowCount)throw new AuthFault(404,'message_missing');
   const cursor=before??after;
-  const args:Array<string|number|string[]>=[...keys,limits.pageSize+1,window.refs,window.since];
+  const args:Array<string|number>=[...keys,limits.pageSize+1];
   if(cursor)args.push(validCursor(cursor));
   const {rows}=await client.query<MessageRow>(`
     SELECT id,sender_id,body,sent_at FROM mare_game.social_private_messages
-    WHERE character_low=$1 AND character_high=$2 AND body=ANY($4::text[]) AND sent_at >= $5::timestamptz ${cursor?(after?'AND id>$6':'AND id<$6'):''}
+    WHERE character_low=$1 AND character_high=$2 ${cursor?(after?'AND id>$4':'AND id<$4'):''}
     ORDER BY id ${after?'ASC':'DESC'} LIMIT $3`,args);
   const inviteActor=await readActorInvites(client,id);
   const [person]=await readPeople(client,id,[target],inviteActor);
   if(!person)throw new AuthFault(404,'contact_missing');
-  const messages=rows.slice(0,limits.pageSize).map(row=>projectMessage(row,window));
+  const messages=rows.slice(0,limits.pageSize).map(projectMessage);
   if(!after)messages.reverse();
   return {character:projectPerson(person,inviteActor,true),messages,hasMore:rows.length>limits.pageSize};
 }

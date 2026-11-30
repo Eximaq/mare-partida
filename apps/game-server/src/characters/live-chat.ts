@@ -1,7 +1,7 @@
 import {randomUUID,createHmac} from 'node:crypto';
 
-// Only opaque delivery references enter SQL. Text belongs to this API process.
-const messages=new Map<string,{body:string; peers:readonly string[]; expires:number}>();
+// General chat keeps text in memory and writes only delivery references to SQL.
+const messages=new Map<string,{body:string; expires:number}>();
 const lifetime=60*60_000;
 function prune(){
  const now=Date.now();
@@ -11,11 +11,11 @@ function prune(){
  }
 }
 setInterval(prune,60_000).unref();
-export function rememberChat(body:string,peers:readonly string[]=[]){
+export function rememberChat(body:string){
  prune();
  if(messages.size>=8192)messages.delete(messages.keys().next().value!);
  const key=randomUUID();
- messages.set(key,{body,peers,expires:Date.now()+lifetime});
+ messages.set(key,{body,expires:Date.now()+lifetime});
  return key;
 }
 export function chatText(key:string){return messages.get(key)?.body;}
@@ -30,11 +30,11 @@ export function chatSince(session:string,login:string,ticket?:string){
  if(ticket.length>150||ticket!==chatEntry(session,clock))return 'infinity';
  return clock;
 }
-export function chatWindow(actor:string,since:string){
+export function chatWindow(since:string){
  prune();
  const texts=new Map<string,string>();
  for(const [key,m] of messages){
-  if(actor?m.peers.includes(actor):m.peers.length===0)texts.set(key,m.body);
+  texts.set(key,m.body);
  }
  return {refs:[...texts.keys()],texts,since};
 }

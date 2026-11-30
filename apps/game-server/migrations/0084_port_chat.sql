@@ -13,6 +13,3 @@ DO $$ BEGIN
     GRANT SELECT,INSERT(sender_id,request_id,body) ON mare_game.port_chat_messages TO mare_runtime;
   END IF;
 END $$;
-
--- Retain delivery and read receipts while clearing legacy private chat text.
-UPDATE mare_game.social_private_messages SET body=gen_random_uuid()::text;

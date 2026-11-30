@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 
-test('telemetry displays the measured update interval and preserves connection, FPS and stale status',()=>{
+test('HUD shows only game round-trip latency and FPS, including when the measurement is unavailable',()=>{
   const timers=[],elements=new Map();
   const element=()=>({children:[],attrs:{},dataset:{},textContent:'',append(...nodes){this.children.push(...nodes);for(const n of nodes)if(n.id)elements.set(n.id,n);},setAttribute(k,v){this.attrs[k]=v;}});
   const app=element();
@@ -16,15 +16,12 @@ test('telemetry displays the measured update interval and preserves connection, 
   const meter=elements.get('onlinePerformance');
   assert.equal(meter.children[0].textContent,'93 ms');
   assert.match(meter.children[1].textContent,/FPS$/);
-  assert.equal(meter.children[2]?.textContent,'Atualizações: 756 ms');
-  assert.match(meter.attrs['aria-label'],/Atualizações: 756 ms/);
-  assert.equal(meter.dataset.stale,'false');
-  client.network.intervalMs=undefined;client.available=false;tick();
-  assert.equal(meter.children[0].textContent,'Sem conexão');
-  assert.equal(meter.children[2].textContent,'Atualizações: —');
-  assert.equal(meter.dataset.stale,'true');
-  client.available=true;client.network={rttMs:47.2,ageMs:6000,intervalMs:1000};tick();
-  assert.equal(meter.children[0].textContent,'47 ms');
-  assert.equal(meter.children[2].textContent,'Atualizações: 1000 ms');
+  assert.equal(meter.children.length,2);
+  assert.equal(meter.attrs['aria-label'], '93 ms · — FPS');
+  client.realtime={connected:true,rttMs:36.8,ageMs:80,intervalMs:756};
+  tick();assert.equal(meter.children[0].textContent,'37 ms');
+  client.realtime.rttMs=null; tick();assert.equal(meter.children[0].textContent,'— ms');
+  client.realtime.connected=false;tick();assert.equal(meter.children[0].textContent,'93 ms');
+  client.available=false;tick();assert.equal(meter.children[0].textContent,'— ms');
   assert.equal(meter.dataset.stale,'true');
 });

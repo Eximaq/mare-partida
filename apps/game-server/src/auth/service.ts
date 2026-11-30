@@ -333,7 +333,7 @@ export class AuthService {
   async portChat(token:string,id:string,ticket?:string){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
-      const window=chatWindow("",chatSince(row.id,row.chat_login_at,ticket));
+      const window=chatWindow(chatSince(row.id,row.chat_login_at,ticket));
       const {rows}=await client.query<{id:string;name:string;senderId:string;body:string;sentAt:Date}>(`
         SELECT m.id,c.name,m.sender_id AS "senderId",m.body,m.sent_at AS "sentAt"
         FROM mare_game.port_chat_messages m JOIN mare_game.characters c ON c.id=m.sender_id
@@ -362,19 +362,18 @@ export class AuthService {
       await client.query('INSERT INTO mare_game.port_chat_messages(sender_id,request_id,body) VALUES($1,$2,$3)',[id,input.requestId,rememberChat(input.body)]);
     });
   }
-  async socialState(token:string,id:string,query:SocialRead,ticket?:string){
+  async socialState(token:string,id:string,query:SocialRead){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
       if(query.view==='journal')return readJournalUpdates(client,id,query.before);
       if(!await hasSocial(client))throw new AuthFault(503,'social_unavailable');
-      const window=()=>chatWindow(id,chatSince(row.id,row.chat_login_at,ticket));
       if(query.view==='badge'){
         await heartbeatSocialPresence(client,id,row.id);
-        return {...await readSocialContactBadge(client,id,window()),...await readSocialMailCount(client,id),tradeInvites:await readSocialTradeCount(client,id),marketPending:await marketAvailable(client)?(await readMarketBadge(client,id)).pending:0};
+        return {...await readSocialContactBadge(client,id),...await readSocialMailCount(client,id),tradeInvites:await readSocialTradeCount(client,id),marketPending:await marketAvailable(client)?(await readMarketBadge(client,id)).pending:0};
       }
-      if(query.view==='contacts')return readSocialContacts(client,id,{search:query.search??''},window());
+      if(query.view==='contacts')return readSocialContacts(client,id,{search:query.search??''});
       if(query.view==='profile')return readSocialProfile(client,id,query.targetId!);
-      if(query.view==='messages')return readPrivateMessages(client,id,query.targetId!,{...(query.before?{before:query.before}:{}),...(query.after?{after:query.after}:{})},window());
+      if(query.view==='messages')return readPrivateMessages(client,id,query.targetId!,{...(query.before?{before:query.before}:{}),...(query.after?{after:query.after}:{})});
       if(query.view==='mail')return readSocialMail(client,id,query.tab,query.before);
       return readTrade(client,id,query.history);
     });

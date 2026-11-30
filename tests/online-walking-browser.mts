@@ -29,7 +29,7 @@ await authDatabase(async f=>{
   await p.evaluate(()=>MareGameSession.command('world.travel',{islandId:'dawn'}));
   await p.waitForFunction(()=>__mareDiagnostics().map.id==='dawn'&&__mareDiagnostics().map.navigation.ready);
   await p.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.state==='ready'&&Number.isFinite(__mareDiagnostics().onlineSampledAt),null,{timeout:90000});
-  await p.waitForFunction(()=>/^\d+ ms$/.test(document.querySelector('#onlinePerformance strong')?.textContent||'')&&/^\d+ FPS$/.test(document.querySelector('#onlinePerformance span:not(.online-updates)')?.textContent||''));
+  await p.waitForFunction(()=>/^\d+ ms$/.test(document.querySelector('#onlinePerformance strong')?.textContent||'')&&/^\d+ FPS$/.test(document.querySelector('#onlinePerformance span')?.textContent||''));
   await p.evaluate(()=>{
    const probe=globalThis.monsterProbe={frames:0,moves:0,sliding:0,rewinds:0,actors:new Map()};
    for(const renderer of [globalThis.MareNewIslandArt,globalThis.MareEmberRenderer]){
@@ -78,8 +78,8 @@ await authDatabase(async f=>{
    const meter=await p.evaluate(()=>MareGameSession.network);
    assert.ok(meter.rttMs>=240,'HTTP ping includes injected 250ms network delay');
    assert.match(await p.locator('#onlinePerformance strong').innerText(),/^\d+ ms$/);
-   assert.match(await p.locator('#onlinePerformance span:not(.online-updates)').innerText(),/^\d+ FPS$/);
-   assert.match(await p.locator('#onlinePerformance .online-updates').innerText(),/^Atualizações: \d+ ms$/);
+   assert.match(await p.locator('#onlinePerformance span').innerText(),/^\d+ FPS$/);
+   assert.equal(await p.locator('#onlinePerformance > *').count(),2);
    captures.push({kind:'click',mapId,target,frames:await p.evaluate('window.captureMotion=false;window.motion')});
    await p.unroute('**/v1/**');
   }
@@ -150,7 +150,7 @@ await authDatabase(async f=>{
   assert.equal(stats.sliding,0,'moving monsters animate their steps');
   assert.equal(stats.phaseRewinds,0,'walk animation clock never rewinds on snapshots');
   const disconnected=/\/(?:online-state|frame)$/;await p.route(disconnected,(r:any)=>r.abort());await p.evaluate(()=>MareGameSession.read(true).catch(()=>{}));
-  await p.waitForFunction(()=>/Sem conexão/.test(document.querySelector('#onlinePerformance')?.textContent||''),null,{timeout:5000});
+  await p.waitForFunction(()=>document.querySelector('#onlinePerformance strong')?.textContent==='— ms',null,{timeout:5000});
   await p.unroute(disconnected);await p.evaluate(()=>MareGameSession.read(true));
   // Polling and the one-second meter have independent clocks. Assert recovery
   // itself with a bound, rather than assuming both complete in a fixed 1100ms.
