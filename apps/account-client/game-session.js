@@ -454,6 +454,7 @@
       get network() {
         return networkSample?{rttMs:networkSample.rttMs,ageMs:Math.max(0,monotonic()-networkSample.at),intervalMs:networkSample.intervalMs}:{rttMs:null,ageMs:null,intervalMs:null};
       },
+      get portChatAvailable() { return Boolean(chatEntry); },
       get available() {
         return available;
       },

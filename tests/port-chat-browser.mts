@@ -24,7 +24,7 @@ await authDatabase(async({service,vault})=>{
       res.end(readFileSync(req.url==='/ui.js'?'ui-system.js':'apps/account-client/game-session.js'));return;
     }
     res.setHeader('Content-Type','text/html; charset=utf-8');
-    res.end('<body><section class="hud-open"><nav><button aria-pressed="true" data-chat-channel="all">Geral</button></nav><div id="gameLog"></div><form id="chatForm"><input/><button>Enviar</button></form></section><script src="/session.js"></script><script src="/ui.js"></script><script>const api=MareGameSession.api;api("/v1/me").then(data=>MareUI.mountPortChat(document.querySelector("section"),document.querySelector("nav"),gameLog,{api,data,available:true,controlled:true}));</script>');
+    res.end('<body><section class="hud-open"><nav><button aria-pressed="true" data-chat-channel="all">Geral</button></nav><div id="gameLog"></div><form id="chatForm"><input/><button>Enviar</button></form></section><script src="/session.js"></script><script src="/ui.js"></script><script>const api=MareGameSession.api;api("/v1/me").then(data=>MareUI.mountPortChat(document.querySelector("section"),document.querySelector("nav"),gameLog,{api,data,available:true,controlled:true,portChatAvailable:MareGameSession.portChatAvailable}));</script>');
   });
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
   try{

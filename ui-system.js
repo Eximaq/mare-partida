@@ -114,7 +114,7 @@
     status.hidden=true;
     form.before(status);
     const general=()=>bar.querySelector('[data-chat-channel="all"]').getAttribute('aria-pressed')==='true'&&!log.hidden;
-    const actor=()=>session.available&&session.data?.character?.id;
+    const actor=()=>session.available&&session.portChatAvailable&&session.data?.character?.id;
     const route=id=>'/v1/characters/'+encodeURIComponent(id)+'/port-chat';
     let seen=new Set(),owner=null,reading=false,sending=false,retry=null;
     function notice(message){
@@ -161,7 +161,7 @@
       }finally{reading=false;}
     }
     form.addEventListener('submit',async e=>{
-      if(!general())return;
+      if(!general()||!session.portChatAvailable)return;
       e.preventDefault();e.stopImmediatePropagation();
       const id=actor(),body=input.value.trim();
       if(!body||sending)return;
