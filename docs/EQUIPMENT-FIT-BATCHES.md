@@ -403,6 +403,62 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
 - Entrega visual: duas pranchas antes/depois e GIF de 16 fases da caminhada,
   com os dois chapéus, frente/costas e os dois personagens.
 
+### Oito mangas laterais e dez luvas — percurso do soco concluído
+
+- Peitorais 6/7/130/137/144/158/165/179, EAST/WEST, sem arma e com arma 2:
+  a trajetória segue o braço de cada quadro. As mangas longas deixam de
+  retornar à pose parada na extensãoF 4. As curtas 6/7 preservam o antebraço
+  exposto quando ele cruza a camisa, sem criar uma nova camada de pele.
+- Os painéis próprios são separados entre manga e forro do tronco. Cinto,
+  botões e a faixa da capa 144 permanecem na roupa fixa. O antebraço estreito
+  da 158 e o encontro do ombro/cotovelo 130 usam seu próprio tecido.
+- Revisão 30895: dez registros de pose neutralizam somente os deslocamentos
+  legados que alcançavam os novos receptores. Os 1.416 registros anteriores,
+  incluindo as sete fases de botas recém-aprovadas, são preservados; total 1.426.
+- Fonte visual:48 contextos e768 PNGs antes/depois,192 pares M/F iguais
+  abaixo da cabeça e68 seleções de controle preservadas. A integração com
+  as luvas abaixo foi recapturada em 64 quadros reais das quatro peças
+  exibidas nas pranchas/GIFs, sem erros de posicionamento.
+- As dez luvas também não tinham material sobre a mão próxima nos quadros
+  laterais 0/1/2/6/7. O material do mesmo item agora acompanha o punho real,
+  conservando a luva oposta e as fases 3/4/5.40 contextos e320 quadros por
+  estado; silhueta/alpha preservados. O material opaco é idêntico em M/F.
+  As 4.580 diferenças de cor entre corpos ficam exclusivamente em bordas
+  translúcidas sobre a pele; seis pixels de comparação antes/depois diferem
+  por arredondamento nessas bordas. Nenhuma divergência de material opaco.
+- Testes focados: quatro de mangas, um de luvas e um de foco passaram
+  juntos na integração em 58 segundos. A base reproduzia os braços descobertos,
+  o antebraço oculto e a mão sem material. Sem build ou suíte geral.
+
+### Foco NORTH — cotovelos de 130/137/172 concluídos
+
+- A separação original da manga supunha um cotovelo esticado e escondia
+  tecido quando o antebraço dobrava. A parte superior acompanha o cotovelo
+  medido emF 2/F3/F5/F6; o punho inferior conserva seu registro original.
+  A junção usa o tecido do próprio núcleo/manga, limitado à anatomia.
+- O recorte da mão e a empunhadura são preservados. A guarda exige os
+  mesmos rasters assinados de braço/antebraço; outras anatomias não herdam
+  esse ajuste. Conferidos focos 16/17/121 e os dois personagens.
+- 16 contextos e68 quadros por estado:48 de ciclos completos das três peças
+  em M/F e20 controles/checkpoints. Fases 0/1/4/7, peças 6/7/144 e vistas
+  SOUTH/EAST/WEST de controle permanecem idênticas. Sem erros de posição.
+- Regressão reproduziu 24 amostras de cotovelo descoberto na base e passou
+  após a correção. A guarda final também passou isoladamente. Prancha e
+  GIF mostram a composição real, incluindo o movimento do objeto na mão.
+
+### Peitoral 172 no ataque de tecnologia 118 — montagem concluída
+
+- Uma guarda ligada à presença da arma impedia selecionar os painéis
+  próprios 172. O fallback descartava o núcleo e as mangas de nomes
+  especiais, deixando o tronco nu em EAST/WEST/NORTH; o feminino lateral
+  ainda podia falhar antes de renderizar. O seletor agora reutiliza o
+  mesmo casaco aprovado quando o corpo assinado é compatível.
+- A conferência usa 32 imagens anteriores e48 posteriores; nas duas
+  situações femininas que falhavam não existe imagem anterior inventada.
+  Os 24 pares finais preservam o corpo compartilhado.12 checkpoints de
+  tronco M/F nas três direções passaram na integração; o relógio 118 de
+ 20 ticks/oito poses e a arte de armamento são preservados.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -415,9 +471,10 @@ que piorou uma peça de outra direção.
 
 ## Pendências distintas preservadas
 
-- Mangas laterais do soco: a família 6/7/130/137/144/158/165/179 ainda está
-  em ajuste no lote 7. O casaco 172 e as sete fases conservadas das botas
-  já foram concluídos conforme as seções acima.
+- A família lateral de oito mangas está concluída sem arma/arma 2. A revisão
+  cardinal confirmou outras trilhas NORTH/SOUTH e a extensão 137/118,
+  que seguem em correção própria. Casaco172, luvas e fases conservadas
+  das botas já estão concluídos conforme as seções acima.
 - Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
   do diadema 157 no lote 6 cobre repouso/caminhada nas famílias verificadas.
 

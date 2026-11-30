@@ -5843,6 +5843,22 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  // alpha silhouette of the signed eight-phase South punch. Companion parts
  // share the plate's motion, including backing and the rear cuff.
  const southPunchSoleTrack={"14066ad91cd43e3a9d1f52177dc989a0d5df1e190f42302a2f718b084fcab843":[[-18,0],[-19,0],[-18,0],[-18,0],[-18,-1],[-18,-1],[-18,-1],[-18,-1]],"f9050f554556f64a964b1ea746935707f389e98d5b9d8009e984af17df61799b":[[30,27],[29,27],[30,27],[30,27],[30,26],[29,26],[30,26],[30,26]],"116e8408d5cdde57031f5961700fac32a4174caf5a4859ccf61b4e4a289e01a7":[[-18,0],[-18,0],[-18,0],[-18,0],[-17,-1],[-18,-1],[-18,-1],[-17,-1]],"29fc6143a7fa334236c7ca780c66bd511f6bdec32d2522ba466da62d1d61ced9":[[28,28],[27,28],[28,28],[28,28],[28,27],[26,27],[28,27],[28,27]]};
+ // These source-owned panels share the same eight-phase lateral punch body.
+ // The guide follows that body's raster: the nominal stock joints do not move.
+ const lateralPunchSleevePanels=[{"coat":6,"layers":[{"id":"coat6-upper-sleeve-collar-core","source":"1226385af7087382ec44cecc2a65eb0eff60d10a79c1cd4433ed4e11185a2fe7"},{"id":"coat6-upper-sleeve-collar-RIGHT-upper","source":"7f1eec4a846a1276ca5191f942461b28b78438a2032062c7e59c66719c8eac44"},{"id":"coat6-lower-torso-core","source":"76867f07260768207b39a9acbf531c33ddb428af468d82f41a19f44c35b4a7f0"},{"id":"coat6-lower-torso-hem","source":"bcdf6d0e05871f4ec4be801ee4ba7cbd9fc6e70045812220f3477e5f7a0dc92b"}]},{"coat":7,"layers":[{"id":"coat7-upper-core","source":"c5978c40f59c2b87fcf7eb37029862e545d9514bfe3f54cfef18480810fe872e"},{"id":"coat7-upper-RIGHT-upper","source":"2182056ef73688a1cfe4f374ad80a33cb9e8b6a9e5d46351ef0de75a7ad5e82a"},{"id":"coat7-lower-core","source":"c5d278c3c1c2cbb3419509f0da7adec09398f295a709cfddf722bc03594b7b1c"},{"id":"coat7-lower-hem","source":"9028d130e96250eb0cd0891ed901b54cc4265c798168b7a361e3dcd8cc296d8d"}]},{"coat":130,"layers":[{"id":"coat130-upper-sleeve-core","source":"80e3270d7316a639628cdd39cc505ac0cfb8a0882012f34377771cebc52cc5d0"},{"id":"coat130-upper-sleeve-RIGHT-upper","source":"6b5d0c812dbe5115c372c62b475ee423c8f24cf2505d3b3eb8e6f04da00c5ac3"},{"id":"coat130-upper-sleeve-RIGHT-lower","source":"5b6c8a3afedbd483b5f24136ae80e7c4fd3ef32c3bb60848127397c7a8b8bca4"},{"id":"coat130-upper-sleeve-hem","source":"6f837f9aa4ba62f548dca40808e8cfe400a1cbe846a174d87102317a241b7813"},{"id":"coat130-lower-skirt-hem","source":"d2e75aea1f0ef82e4c296c55e2ad5c4ea7057d75083e1c71b7b1547cea392223"}]},{"coat":137,"layers":[{"id":"coat137-upper-core","source":"46edc931081dbacb6a76ddc51926d77338ebedccb666b038382565d11ddd5fea"},{"id":"coat137-upper-RIGHT-upper","source":"2b453a4225b3c7a05eb715a979a5e837fa1d8c92a256dffb892917b5358fd83c"},{"id":"coat137-upper-RIGHT-lower","source":"54c05787cae5751074f1ec38a8f1e41a317485868c2eb27af01732f1a5a1c89b"},{"id":"coat137-upper-hem","source":"0abdb1839e13713846432ad3039b05d20045d4faa8e57de80bdae94e53b8abed"},{"id":"coat137-lower-hem","source":"50114ab6aab0763ba26ecc6752ec3ed13e4d5688fef38560d2830aacef13e922"}]},{"coat":144,"layers":[{"id":"coat144-upper-core","source":"03298ed90600cebef5ad63f3b56e8f883d794763eda1699b4326eb4cab07c208"},{"id":"coat144-upper-RIGHT-upper","source":"8994fd6e5afa05d99b1d3ba19c75c2dbf6fd96b72e0375c519b86b1c8ab03a5d"},{"id":"coat144-upper-RIGHT-lower","source":"0751d481af4c394d2d2aae73cdd210244985598ac3ff9fb0e31bf46a39d67e33"},{"id":"coat144-upper-hem","source":"bfe09b434b268e30ec8f251f9645e267653c279c877357b9689d793d578c2322"},{"id":"coat144-lower-hem","source":"5b070b40739cc324f84593e460da749e21268ac834ce3583998e8cfc465490f9"}]},{"coat":158,"layers":[{"id":"coat158-upper-core","source":"a6845fbfc20cbe84650dd426e4d5b4c38beb86739a34e3a0533e44429417ecbc"},{"id":"coat158-upper-RIGHT-upper","source":"a59e7faa0929a0a8cc9eb52e8f2bf4b97d282dde7cc9e80c1c69e1ec8446dc05"},{"id":"coat158-upper-RIGHT-lower","source":"2b1391b9e99d57837c3a0f89c4e7d9d1e4e2b0b4ba237bf5236e519f01a7918e"},{"id":"coat158-upper-hem","source":"ac9a57578e5a87a1b065b7fc265cecdc32803e6bf4f175e6d05066da8ed8a603"},{"id":"coat158-lower-tail","source":"c9ff17b361bd59e0691e5d7d0b41a08c817df576586145f1ae7eb0104dec7d6c"}]},{"coat":165,"layers":[{"id":"coat165-upper-core","source":"335992eb415f19246f2f987b887cd7c8290be16bfdb87a0bf550e1b9fbe8294d"},{"id":"coat165-upper-RIGHT-upper","source":"3609879ac3eea11585db2aa075120b9cda0cd2c485adaa458767dd3f1c9652ab"},{"id":"coat165-upper-RIGHT-lower","source":"aaae919e034c86d1a46ae4adc48316f833b4afa4e20002a8628600077243b183"},{"id":"coat165-upper-hem","source":"ad91e53e590c48ba69a09a264a7578e652226f70a0a43d4939f5f217ebfa1b8f"},{"id":"coat165-lower-tail","source":"e039eee74d087f1bfa1e6d409f2e5ea74e0ab9481698a7c8f0a8cf83aa1b567c"}]},{"coat":179,"layers":[{"id":"coat179-upper-core","source":"abe98e91a270e73e0e3e327e0add5dcd78199ee8a015017c5c3e1490817ec8df"},{"id":"coat179-upper-RIGHT-upper","source":"18ed1ea0a48c303e4be4f7f2382620103bfadaa87f96e77019e4132a48d7c919"},{"id":"coat179-upper-RIGHT-lower","source":"bf0e22c2a523ef3e8bb006ff542172b01e29cdafde6ebc7f8ef11f2f77ebb403"},{"id":"coat179-upper-hem","source":"7b601e12e15a1bc5fe63e936109760c933197deba53645465e52242f609f4e4e"},{"id":"coat179-lower-tail","source":"583f9ba5179653a9f9816a01efb64a55eb947897b9d6742ea1206a24d12cf3f2"}]}];
+ const lateralPunchSleeveBody={"east":["b0979f9817371731bb761db0dfed65de422a64c6fdd053232e50dc8966a21b6a","f87d911ae4e4725905f0dee7b460ad3b068a2785939a777017b4f9d4bcad846b","d18e401a7a747f262286f4512e352717f13e46c440475808e680db24e3416830","738338534b0e8e45915f7422a15d25f346748a58c0822ecb6fcfe1c508a004f8","475e09d0d85d793686d4a288059d439f055dc54410d3378b3b99a5ec8a8ebcd2","f1f4470a9b70da3738a4719c57282820515cd2d00d9aa1c879ee007ec090b5a2","49dae24527acfe4ba2cdf49cfe55a62f052edfc7e46db29a64433778529d9deb","d8bfee7bdae9094e25dba9c9d2076ab1d7069dd0afd689edf9b1bf22d8c95c35"],"west":["4e70d3b6005b1e75c6365c35ed75f0677dbb011d20c0c6d9b45e1eaa62a5f7ed","49669cfe45413f0c6ddd5a24e65c7943d2e96db52a2d689f6cb97932207bc6bc","66cb7411df889fcf8cbb254c0aff57ba4164abe9109c456e31287f00fc47c81c","45c4f65d5039a8164b0dd1120679ae8f88fa72da0b831d36a2465f201588f334","46bb35b150ad7ad09bd5e3eac6e0dde3218cca340def68bf5e8c1d9585b06d1a","f2acc2b2f534cf3002d7ef1b9abb40ea2b88974e954b6e89b61924e63517c4b3","38d5c1eb946e167aab27e077706cb502bf10716d0682dcbef9697ea4e8be7f73","4342e94db6081451436f2e0b6f2e5ea9ea9f6f8babed1591528d1b904023065c"]};
+ const lateralPunchSleeveGuide={"1":[[309,246],[297,293],[331,265]],"2":[[309,246],[279,291],[318,305]],"3":[[309,246],[310,283],[380,278]],"4":[[309,246],[369,272],[426,274]],"5":[[307,245],[296,288],[363,283]],"6":[[309,246],[298,295],[331,269]]};
+ const lateralPunchArmOutline={"1":[[305,236],[315,239],[320,247],[318,256],[313,265],[306,272],[314,271],[322,265],[324,252],[329,246],[336,245],[342,249],[347,258],[345,266],[337,275],[323,287],[308,298],[299,302],[291,298],[287,291],[285,280],[287,267],[290,253],[291,245],[296,240]],"2":[[308,238],[316,242],[320,251],[316,260],[309,267],[298,279],[305,285],[312,288],[321,288],[329,295],[329,306],[324,311],[313,314],[303,310],[290,307],[274,300],[265,293],[262,286],[271,274],[282,264],[289,253],[296,243]],"3":[[309,235],[321,240],[326,249],[325,260],[329,268],[345,270],[365,268],[375,264],[385,265],[394,274],[395,285],[388,294],[376,296],[368,291],[349,296],[326,301],[312,300],[300,291],[291,277],[286,259],[285,246],[290,239]],"4":[[306,234],[319,237],[327,245],[341,247],[350,250],[360,249],[376,250],[391,255],[404,256],[413,253],[423,253],[429,259],[432,266],[430,275],[420,279],[409,275],[394,274],[382,279],[368,280],[353,273],[335,273],[319,269],[306,266],[295,259],[289,251],[292,241]],"5":[[304,235],[315,239],[321,248],[321,260],[324,270],[344,270],[360,267],[373,269],[381,275],[382,285],[375,294],[361,294],[347,295],[330,298],[311,301],[296,297],[287,290],[284,280],[285,264],[283,251],[286,243],[293,239]],"6":[[309,237],[320,244],[324,251],[322,261],[316,269],[321,268],[327,262],[332,252],[340,249],[347,254],[352,262],[351,270],[343,280],[331,289],[317,300],[302,307],[293,303],[287,294],[285,281],[287,265],[290,252],[295,243]]};
+ const lateralPunchTorsoRows=[null,[308,335],[308,335],[306,335],[306,335],[305,336],[304,336],[303,338],[302,338],[302,339],[301,340],[301,341],[300,341],[300,342],[300,342],[299,343],[299,343],[298,344],[298,345],[298,346],[298,347],[298,350],[298,350],[298,351],[298,351],[298,351],[298,352],[297,353],[296,353],[296,353],[296,353],[296,353],[296,353],[296,353],[296,352],[296,351],[296,351],[295,350],[295,350],[295,350],[296,350],[296,350],[296,350],[296,348],[296,348],[296,348],[296,348],[296,348],[295,347],[295,347],[295,347],[296,347],[297,347],[297,346],[298,346],[299,346],[299,346],[300,346],[300,346],[301,346],[301,346],[302,346],[302,346],[303,346],[304,346],[305,346],[305,346],[306,346],[306,346],[307,346],[307,346],[308,346],[308,346],[308,347],[308,347],[308,348],[308,348],[308,348],[308,348],[308,348],[308,348],[311,348],[333,349],[335,348],[342,348],[344,348],null,null,null,null,null];
+ let lateralPunchTorsoMask;
+ function lateralPunchSleevePass(base,row,item,player,o){
+  const weapon=registeredEquipment(player,o)?.weapon?.item,dir=base.direction,d=base.pack.directions[dir];
+  const owned=lateralPunchSleevePanels.find(p=>p.coat===item);
+  if(!owned||!['east','west'].includes(dir)||weapon!=null&&weapon!==2||d.clip.frames!==8||d.clip.fps!==12)return false;
+  const skin=d.layers.find(l=>l.id==='skin-arms-phase'),source=row.pack.directions[dir];
+  return JSON.stringify(skin?.frames)===JSON.stringify(lateralPunchSleeveBody[dir])&&owned.layers.every(p=>
+   source.layers.some(l=>l.id===p.id&&l.source===p.source&&!l.frames&&l.binding?.kind==='rigid'));
+ }
  function malePunchWardrobe(base,slot,v,player,o){
   if(base.hdKind||base.body!=='male'||base.action!=='attack-unarmed'||base.mirrorX||base.bodyOcclusion)return null;
   const dir=base.direction,item=v.item,d=base.pack.directions[dir];
@@ -5876,7 +5892,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   }else if(slot==='torso'){
    row=outfitById.get('male-torso'+item+'-'+dir+'-frozen-attack-native-candidate')||
     outfitById.get(family+'-coat'+item+'-native');
-   if(item===172&&['east','west','north'].includes(dir)&&!registeredEquipment(player,o)?.weapon){
+   if(item===172&&['east','west','north'].includes(dir)){
     const fitted=dir==='north'?selectOwnC172NorthContact({...naked,__reworkSubset:false},o,null):selectOwnC172LateralPunch({...naked,__reworkSubset:false},o,null);
     if(fitted?.nativeCoat172LateralContact||fitted?.nativeCoat172NorthContact)row=fitted;
    }
@@ -5909,11 +5925,16 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
     donor.poses.forEach((p,i)=>{anchors.poses[i][joint]=p[joint];});
    }
   }
+  const sideSleeves=slot==='torso'&&lateralPunchSleevePass(base,row,item,player,o);
+  if(sideSleeves)for(let f=1;f<7;f++)for(const [i,joint] of ['SHOULDER','ELBOW','ARM'].entries()){
+   const key='cloth:RIGHT '+joint,point=lateralPunchSleeveGuide[f][i];
+   if(anchors.rest[key])anchors.poses[f][key]={x:point[0]/4,y:point[1]/4};
+  }
   const north172=slot==='torso'&&item===172&&dir==='north'&&row.nativeCoat172NorthContact;
   const layers=raw.map(l=>({...l,source:l.frames?.[0]||l.source,
    // The measured North punch shortens its projected arm. Keep each sleeve
    // attached to both joints instead of retaining its standing length.
-   ...(north172&&l.binding?.kind==='rigid'&&/^cloth:(?:LEFT|RIGHT) (?:SHOULDER|ELBOW)$/.test(l.binding.a)?
+   ...((north172||sideSleeves)&&l.binding?.kind==='rigid'&&/^cloth:(?:LEFT|RIGHT) (?:SHOULDER|ELBOW)$/.test(l.binding.a)?
     {binding:{...l.binding,kind:'bone'}}:{}),
    ...(north172&&l.id==='coat-front-LEFT-upper'?{depth:99.9}:{})}));
   const phaseFits=[];
@@ -5927,7 +5948,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    if(phaseFits.length!==layers.length)return null;
   }
   return {source:row.id,layers,removed:[],refs,padding,phaseFits,anchors:slot==='torso'?anchors:null,
-   ...(row.nativeCoat172LateralContact&&row.mirrorLayerIDs?.length?
+   ...((row.nativeCoat172LateralContact||sideSleeves)&&row.mirrorLayerIDs?.length?
     {punchLayerMirrors:row.mirrorLayerIDs.filter(id=>raw.some(l=>l.id===id))}:{})};
  }
  // In a carry, the equipped weapon keeps its original hand, depth and palette.
@@ -6041,6 +6062,44 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    }
   }
   ctx.putImageData(out,0,0);plane.width=plane.height=1;return target;
+ }
+ // The frozen side panels contain the far glove only in these poses. Register
+ // that same item's material on the visible near hand, in front of the clothes.
+ const lateralPunchHands={
+  0:{outline:[[295,333],[317,332],[324,341],[329,351],[326,364],[318,373],[304,370],[295,360]],axis:[5,28]},
+  1:{outline:[[321,267],[323,254],[329,245],[337,243],[344,247],[349,255],[345,263],[337,269],[328,272]],axis:[10,-19]},
+  2:{outline:[[307,291],[317,287],[324,289],[331,297],[332,306],[327,313],[318,315],[308,310]],axis:[18,1]},
+  6:{outline:[[331,276],[331,263],[336,253],[344,249],[351,253],[356,261],[352,270],[345,277],[336,280]],axis:[10,-19]},
+  7:{outline:[[295,333],[317,332],[324,341],[329,351],[326,364],[318,373],[304,370],[295,360]],axis:[5,28]}
+ };
+ function fittedLateralPunchGlove(source,skin,direction,frame){
+  if([source,skin].some(im=>im?.width!==640||im.height!==640))throw Error('Missing original side glove material');
+  const materialCanvas=makeCanvas(640,640),mc=materialCanvas.getContext('2d'),bodyCanvas=makeCanvas(640,640),bc=bodyCanvas.getContext('2d'),west=direction==='west';
+  if(west){mc.translate(640,0);mc.scale(-1,1);bc.translate(640,0);bc.scale(-1,1);}mc.drawImage(source,0,0);bc.drawImage(skin,0,0);
+  const form=lateralPunchHands[frame],tile=makeCanvas(640,640),ctx=tile.getContext('2d');ctx.beginPath();form.outline.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.globalCompositeOperation='destination-in';ctx.drawImage(bodyCanvas,0,0);ctx.globalCompositeOperation='source-over';
+  const matte=ctx.getImageData(0,0,640,640).data,pixels=ctx.createImageData(640,640),material=mc.getImageData(0,0,640,640).data,solid=[],rows=new Map(),nearest=new Map();
+  for(let y=329;y<378;y++)for(let x=340;x<390;x++)if(material[(y*640+x)*4+3]>=250){solid.push([x,y]);const row=rows.get(y)||[Infinity,-Infinity];row[0]=Math.min(row[0],x);row[1]=Math.max(row[1],x);rows.set(y,row);}
+  if(solid.length<150)throw Error('Missing opaque side glove material');
+  const n=Math.hypot(...form.axis),u=form.axis.map(x=>x/n),v=[-u[1],u[0]],points=[],bands=new Map();let first=Infinity,last=-Infinity;
+  for(let y=240;y<378;y++)for(let x=288;x<360;x++)if(matte[(y*640+x)*4+3]){const t=x*u[0]+y*u[1],w=x*v[0]+y*v[1];points.push([x,y,t,w]);first=Math.min(first,t);last=Math.max(last,t);for(let b=Math.round(t)-1;b<=Math.round(t)+1;b++)if(Math.abs(t-b)<1.1){const row=bands.get(b)||[Infinity,-Infinity];row[0]=Math.min(row[0],w);row[1]=Math.max(row[1],w);bands.set(b,row);}}
+  for(const [x,y,t,w]of points){const [lo,hi]=bands.get(Math.round(t)),cross=(w-lo+.1)/(hi-lo+.2),at=(t-first)/(last-first),sy=Math.round(332+at*41),row=rows.get(sy)||rows.get(sy-1)||rows.get(sy+1)||[349,376],sx=Math.round(row[1]-cross*(row[1]-row[0]));let src=(sy*640+sx)*4;
+   if(material[src+3]<250){const key=sy*640+sx;let found=nearest.get(key);if(found===undefined){let distance=Infinity;for(const [px,py]of solid){const d=(px-sx)**2+(py-sy)**2;if(d<distance){distance=d;found=(py*640+px)*4;}}nearest.set(key,found);}src=found;}
+   const dst=(y*640+x)*4;pixels.data[dst]=material[src];pixels.data[dst+1]=material[src+1];pixels.data[dst+2]=material[src+2];pixels.data[dst+3]=matte[dst+3];
+  }
+  ctx.putImageData(pixels,0,0);materialCanvas.width=materialCanvas.height=bodyCanvas.width=bodyCanvas.height=1;
+  if(!west)return tile;const reflected=makeCanvas(640,640),rc=reflected.getContext('2d');rc.translate(640,0);rc.scale(-1,1);rc.drawImage(tile,0,0);tile.width=tile.height=1;return reflected;
+ }
+ function lateralPunchGlovePass(r,frame){
+  if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||!['east','west'].includes(r.direction)||!lateralPunchHands[frame])return null;
+  const item=r.slotRoutes?.gloves?.item,p=r.pack,d=p?.directions[r.direction],row=outfitById.get('frozen-male-glove'+item+'-'+r.direction+'-attack-unarmed-native-layers'),own=row?.pack.directions[r.direction].layers.find(l=>l.id==='registered-frozen-glove-native-attack'),layer=d?.layers.find(l=>l.id===own?.id),skin=d?.layers.find(l=>l.id==='skin-arms-phase');
+  if(!own||!layer||!skin||p.density!==4||p.frame.width!==160||p.frame.height!==160||p.pivot.x!==80||p.pivot.y!==128||d.clip.frames!==8||d.clip.fps!==12||layer.binding?.kind!=='fixed'||skin.binding?.kind!=='fixed'||own.frames?.length!==8||!own.frames.every((h,i)=>layer.frames?.[i]===h)||skin.frames?.length!==8)return null;
+  return {source:own.frames[0],destination:layer.frames[frame],skin:skin.frames[frame]};
+ }
+ function lateralPunchGloveEntry(r,frame,entry){
+  const pass=lateralPunchGlovePass(r,frame);if(!pass)return entry;
+  const cache=entry.lateralPunchGloveTiles??=new Map(),key=pass.source+'/'+frame;let tile=cache.get(key);
+  if(!tile){const material=entry.images.get(ownOutfitPaths+pass.source+'.png'),skin=entry.images.get(bodyPaths+pass.skin+'.png'),previous=entry.images.get(ownOutfitPaths+pass.destination+'.png');tile=makeCanvas(640,640);const ctx=tile.getContext('2d');ctx.drawImage(previous,0,0);const hand=fittedLateralPunchGlove(material,skin,r.direction,frame);ctx.drawImage(hand,0,0);hand.width=hand.height=1;cache.set(key,tile);}
+  const images=new Map(entry.images);images.set(ownOutfitPaths+pass.destination+'.png',tile);return {...entry,images};
  }
  function northPunchGlovePass(r,frame){
   if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||r.direction!=='north'||!attackGloveForms.north[frame])return null;
@@ -10279,7 +10338,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    return [...new Set([...dressed.map(url=>grip.coatPlate&&url===bodyPaths+grip.coatPlate.cloth[frame]+'.png'?combatPlatePath(grip.coatPlate.cloth[frame]):coat&&url===bodyPaths+coat.sha256+'.png'?'tools/rework-weapon-layers-hd/'+coat.url:url),
     ...(coat?['tools/rework-weapon-layers-hd/'+coat.url]:[]),...(grip.coatPlate?[combatPlatePath(grip.coatPlate.cloth[frame])]:[]),...ops.flatMap(p=>[p.asset,...(p.extraMetal||[]),...(p.mask?[p.mask]:[])]),
     ...(grip.registeredPigments||ops.some(p=>p.signedEdge)?[...filesFor(grip.weapon,frame),...filesFor(grip.body,frame)]:[])])];
-  }if(r.gaitOriginal){const s=sampleWardrobeGait(r,frame);return filesFor(s.source,s.phase);}if(r.nativeSlotPack){const {mounted,refs}=r.nativeSlotPack,glove=northPunchGlovePass(r,frame),files=filesFor(mounted,frame).map(file=>file.startsWith(bodyPaths)&&refs.includes(file.slice(bodyPaths.length,-4))?ownOutfitPaths+file.slice(bodyPaths.length):file);return glove?[...files,ownOutfitPaths+glove.source+'.png']:files;}if(r.w114NorthRuntime){const d=w114NorthIndependent.frames[frame];
+  }if(r.gaitOriginal){const s=sampleWardrobeGait(r,frame);return filesFor(s.source,s.phase);}if(r.nativeSlotPack){const {mounted,refs}=r.nativeSlotPack,glove=northPunchGlovePass(r,frame)||lateralPunchGlovePass(r,frame),files=filesFor(mounted,frame).map(file=>file.startsWith(bodyPaths)&&refs.includes(file.slice(bodyPaths.length,-4))?ownOutfitPaths+file.slice(bodyPaths.length):file);return glove?[...files,ownOutfitPaths+glove.source+'.png']:files;}if(r.w114NorthRuntime){const d=w114NorthIndependent.frames[frame];
    return [d.body,d.ranks,...(r.w114NorthRuntime.omit?[]:[...d.metal,d.compatibilityRanks,d.correctionMask,r.states[frame].layers[0].sha256])].map(w114NorthAsset).concat(r.northHairColor&&r.northHairColor!=='black'?[root.MareHairAnatomyHD.rearHairPath]:[]);}if(r.ownW119SideNative){const p='tools/rework-weapon-layers-hd/assets/';return [...filesFor(r.ownW119SideNative.base,frame),p+w119SideHead[r.direction].ranks[frame]+'.png',...(r.ownW119SideNative.omit===true?[]:[p+w119SideMetal[frame]+'.png'])];}if(r.ownW2WestWalk40){const q=r.ownW2WestWalk40;return [...filesFor(q.host,frame),q.parts[Math.floor(frame/5)],...(q.bootLayers||[]).map(l=>ownOutfitPaths+(l.frames?.[frame]||l.source)+'.png')];}if(r.ownCetroWalk40Parity){const q=r.ownCetroWalk40Parity;return [...filesFor(q.host,frame),q.parts[Math.floor(frame/5)].url];}if(r.ownW120LateralMetal)return [...filesFor(r.ownW120LateralMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w120LateralOwnMetal[frame]+'.png'];if(r.ownW119NorthMetal)return [...filesFor(r.ownW119NorthMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w119NorthOwnMetal[frame]+'.png'];if(r.ownW118NorthMetal)return [...filesFor(r.ownW118NorthMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w118NorthOwnMetal[frame]+'.png'];if(r.ownW120NorthMetal)return [...filesFor(r.ownW120NorthMetal.base,frame),'tools/rework-weapon-layers-hd/assets/'+w120NorthOwnMetal[frame]+'.png'];if(r.ownW121NativeGear)return [...filesFor(r.ownW121NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w121SouthNativeGear[frame]+'.png'];if(r.ownW16NativeGear)return [...filesFor(r.ownW16NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w16SouthNativeGear[frame]+'.png'];if(r.ownW32NativeGear)return [...filesFor(r.ownW32NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w32SouthNativeGear[frame]+'.png'];if(r.ownW17NativeGear)return [...filesFor(r.ownW17NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w17SouthNativeGear[frame]+'.png'];if(frame===4&&r.preserveC165NorthF05)return filesFor(r.preserveC165NorthF05,frame);if(r.ownW14LateralV7)return [...filesFor(r.ownW14LateralV7.base,frame),...(r.ownW14LateralV7.omit?[]:[w14V7PlateURL(frame)])];if(r.ownW122NativeGear)return [...filesFor(r.ownW122NativeGear.base,frame),'tools/rework-weapon-layers-hd/assets/'+w122SouthNativeGear[frame]+'.png'];if(r.ownW31NativePalm){const [gear,mask]=w31SouthNativePalm[frame],p='tools/rework-weapon-layers-hd/assets/';return [...filesFor(r.ownW31NativePalm.base,frame),p+gear+'.png',p+mask+'.png'];}if(r.ownSideWalkGlove180){const q=r.ownSideWalkGlove180,p='tools/rework-modular-outfits-hd/assets/';return [...filesFor(q.base,frame),...(q.bare?filesFor(q.bare,frame):[]),p+q.authority.sha+'.png',p+q.authority.arms[r.direction][frame]+'.png'];}if(r.ownSideIdleGlove180){const q=r.ownSideIdleGlove180;return [...filesFor(q.base,frame),...(q.bare?filesFor(q.bare,0):[]),'tools/rework-modular-outfits-hd/assets/'+q.glove+'.png'];}if(r.ownSouthPantsWrist){const q=r.ownSouthPantsWrist;return [...filesFor(q.base,frame),...[q.glove,q.mask].map(h=>'tools/rework-modular-outfits-hd/assets/'+h+'.png')];}if(frame===4&&r.preserveC158NorthF05)return filesFor(r.preserveC158NorthF05,frame);if(r.ownGauntletHead)return [...filesFor({...r,ownGauntletHead:null},frame),...focusScalpFiles(r,frame),...(r.ownGauntletHead.gear?originalHairGearRegistry.requiredFiles(r.ownGauntletHead.gear):[]),...(r.ownGauntletHead.style?.named?headRegistry.requiredFiles(r.ownGauntletHead.style.named):[]),...(r.ownGauntletHead.portrait?portraitFiles(r.ownGauntletHead.portrait):[]),r.ownGauntletHead.headPath];if(r.barePunchOwnCoat){const {base,cloth}=r.barePunchOwnCoat;return [...filesFor(base,frame),'tools/rework-modular-outfits-hd/assets/'+cloth.frames[frame]+'.png',...(r.gearOnlyRecord?originalHairGearRegistry.requiredFiles(r.gearOnlyRecord):[])];}if(r.ownBarePunchGlove){const q=r.ownBarePunchGlove;return [...filesFor(q.base,frame),'tools/rework-modular-outfits-hd/assets/'+q.frames[frame]+'.png'];}if(r.independentCarryGlove){const g=r.independentCarryGlove;return [...new Set([...filesFor(g.base,frame),...g.hashes.map(h=>'tools/rework-modular-outfits-hd/assets/'+h+'.png')])];}if(r.signedWeaponGarments){const q=r.signedWeaponGarments,f=q.phases[frame];return [...new Set([...filesFor(q.base,frame),...[...f.rear,...f.front,...(f.rgb||[])].map(h=>signedPhaseAsset(q,h))])];}if(r.authoredSouthIdleGlove||r.authoredBareGloveLocomotion){const q=r.authoredSouthIdleGlove||r.authoredBareGloveLocomotion;return [...filesFor(q.base,frame),...q.hashes.map(h=>'tools/rework-modular-outfits-hd/assets/'+h+'.png')];}if(r.authoredPunchPants||r.authoredSideIdlePants){const q=r.authoredPunchPants||r.authoredSideIdlePants;return [...filesFor(q.base,frame),q.sourcePath||'tools/rework-modular-outfits-hd/assets/'+q.cloth.frames[frame]+'.png'];}if(r.authoredNorthIdlePants){const q=r.authoredNorthIdlePants,p='tools/rework-modular-outfits-hd/assets/';return [...new Set([...filesFor(q.base,frame),p+q.cloth+'.png',p+q.ownerAlpha+'.png'])];}if(r.authoredIdleCoatPants){const q=r.authoredIdleCoatPants;return [...new Set([...filesFor(q.record,frame),...['cloth','ownerAlpha','restoreOwner'].filter(k=>q[k]).map(k=>'tools/rework-modular-outfits-hd/assets/'+q[k]+'.png')])];}if(r.fixedIdleBoots)return [...filesFor(r.fixedIdleBoots.base,frame),...r.fixedIdleBoots.layers.map(l=>'tools/rework-modular-outfits-hd/assets/'+l.frames[0]+'.png')];if(r.partitionedMalePunch)return filesForPartitionedMalePunch(r,frame);if(r.northLayers)return northFiles(r,frame);if(r.profileLayers)return profileFiles(r,frame);if(r.authoredPantsLayer)return southFiles(r,frame);return [...new Set([...(usesFemaleWardrobe(r)?femaleRegistry:r.hdKind==='weapon'?weaponRegistry:r.hdKind==='outfit'?outfitRegistry:r.hdKind==='carry'?carryRegistry:r.hdKind==='outfit-carry'?combinedCarryRegistry:registry).requiredFiles(r,{frame}),...(r.gaitHat?headRegistry.requiredFiles(r.gaitHat.record):[]),...(r.headRecord?headRegistry.requiredFiles(r.headRecord):[]),...(r.gearOnlyRecord?originalHairGearRegistry.requiredFiles(r.gearOnlyRecord):[]),...(r.femaleNamedHairRecord?femaleNamedHairRegistry.requiredFiles(r.femaleNamedHairRecord):[])])];}
  function drawGaitHat(ctx,r,frame,entry){
   const {record,hair,hairColor}=r.gaitHat,{width,height}=r.pack.frame;
@@ -10777,10 +10836,56 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   }
   visit(r);return {...entry,images,originalCrownApplied:item};
  }
+ // Reassign only pixels already owned by this garment. A short sleeve keeps
+ // its exposed arm in front of the fixed shirt; a full sleeve retains its own
+ // cuff and plain lining instead of carrying the torso/belt into the punch.
+ function lateralPunchSleeveEntry(r,f,e){if(r.femaleSharedBase||!r.nativeSlotPack||r.body!=='male'||r.action!=='attack-unarmed'||!['east','west'].includes(r.direction)||f===0||f===7)return e;const d=r.pack.directions[r.direction],row=lateralPunchSleevePanels.find(o=>d.layers.some(l=>l.id===o.layers[1].id&&l.source===o.layers[1].source&&l.binding?.kind==='bone'));if(!row)return e;
+ const cache=e.lateralPunchSleeveTiles??=new Map(),key=[row.coat,r.direction,f].join('/');
+ if(cache.has(key))return {...e,images:new Map([...e.images,...cache.get(key)])};
+ if(!lateralPunchTorsoMask){lateralPunchTorsoMask=makeCanvas(512,512);const c=lateralPunchTorsoMask.getContext('2d');c.fillStyle='white';for(const [i,row] of lateralPunchTorsoRows.entries())if(row)c.fillRect(row[0]-64,234+i-64,row[1]-row[0]+1,1);c.fillRect(308-64,319-64,42,42);}
+ const mask=lateralPunchTorsoMask,mx=mask.getContext('2d'),prefix=ownOutfitPaths;
+ const short=row.coat===6||row.coat===7,[core,upper,lower]=row.layers,a=e.images.get(prefix+core.source+'.png'),b=e.images.get(prefix+upper.source+'.png'),lc=e.images.get(prefix+lower.source+'.png');if(!a||!b||!lc)return e;
+ const fixed=makeCanvas(512,512),fc=fixed.getContext('2d');fc.imageSmoothingEnabled=false;const images=new Map();
+ if(short){
+  const points=row.coat===6?[[291,245],[297,237],[306,234],[316,236],[324,241],[329,251],[329,266],[294,268],[289,255]]:[[282,250],[290,235],[300,229],[314,232],[325,240],[330,250],[331,268],[281,270]];
+  const cut=makeCanvas(512,512),cc=cut.getContext('2d');cc.fillStyle='white';cc.strokeStyle='white';cc.lineWidth=3;cc.lineJoin='round';cc.beginPath();for(const[i,[x,y]]of points.entries())cc[i?'lineTo':'moveTo'](x-64,y-64);cc.closePath();cc.fill();cc.stroke();
+  const moving=makeCanvas(512,512),mc=moving.getContext('2d');mc.imageSmoothingEnabled=false;mc.drawImage(a,0,0);mc.drawImage(b,0,0);mc.globalCompositeOperation='destination-in';mc.drawImage(cut,0,0);
+  fc.drawImage(lc,(row.coat===6?326:316)-64,(row.coat===6?276:278)-64,row.coat===6?8:10,row.coat===6?16:18,294-64,234-64,60,90);fc.globalCompositeOperation='destination-in';fc.drawImage(mask,0,0);fc.globalCompositeOperation='source-over';
+  const lining=makeCanvas(512,512);lining.getContext('2d').drawImage(fixed,0,0);
+  fc.clearRect(0,266-64,512,512);fc.drawImage(a,0,0);fc.drawImage(b,0,0);
+  const pixels=fc.getImageData(0,0,512,512),m=mx.getImageData(0,0,512,512).data,cutPixels=cc.getImageData(0,0,512,512).data;for(let i=(240-64)*512*4+3;i<pixels.data.length;i+=4)if(cutPixels[i]&&!m[i])pixels.data[i]=0;fc.putImageData(pixels,0,0);
+  images.set(prefix+upper.source+'.png',moving);
+  // The drawn punch combines skin of the arm and torso. The foreground arm
+  // must remain visible through a short sleeve when it crosses the shirt.
+  const exposed=makeCanvas(512,512),ec=exposed.getContext('2d');ec.save();ec.beginPath();ec.rect(0,240-64,512,512);ec.clip();ec.fillStyle='white';ec.beginPath();for(const[i,[x,y]]of lateralPunchArmOutline[f].entries())ec[i?'lineTo':'moveTo'](x-64,y-64);ec.closePath();ec.fill();ec.restore();
+  fc.globalCompositeOperation='destination-out';fc.drawImage(exposed,0,0);fc.globalCompositeOperation='source-over';
+  for(const part of row.layers.slice(2)){const image=e.images.get(prefix+part.source+'.png'),tile=makeCanvas(512,512),tc=tile.getContext('2d');if(part===lower){tc.drawImage(lining,0,0);tc.clearRect(0,0,512,266-64);tc.clearRect(0,324-64,512,512);}tc.drawImage(image,0,0);tc.globalCompositeOperation='destination-out';tc.drawImage(exposed,0,0);images.set(prefix+part.source+'.png',tile);}
+ }else{
+  fc.drawImage(b,0,0);fc.drawImage(lc,0,292-64,512,16,0,292-64,512,68);fc.globalCompositeOperation='destination-in';fc.drawImage(mask,0,0);fc.globalCompositeOperation='source-over';fc.drawImage(a,0,0);
+  if(row.coat===144){const cape=makeCanvas(512,512),cc=cape.getContext('2d');cc.drawImage(b,0,0);cc.drawImage(lc,0,0);cc.clearRect(299-64,292-64,28,38);fc.drawImage(cape,0,0);}
+  const left={130:287,137:287,144:299,158:304,165:294,179:294}[row.coat],end={130:343,137:345,144:330,158:360,165:358,179:344}[row.coat],shift=308.5-(left+(row.coat===144?326:333))/2,tiles=[];
+  for(const [i,[part,image]]of [[upper,b],[lower,lc]].entries()){
+   const crop=makeCanvas(512,512),cc=crop.getContext('2d');if(i&&row.coat===144)cc.drawImage(image,299-64,292-64,28,38,299-64,292-64,28,38);else cc.drawImage(image,0,0);cc.clearRect(334-64,0,512,512);
+   const tile=makeCanvas(512,512),cx=tile.getContext('2d');cx.imageSmoothingEnabled=false;
+   if(i){const sy=60/(end-292),shear=[144,158].includes(row.coat)?10/(end-292):0;cx.setTransform(1,0,shear,sy,shift-(292-64)*shear,(292-64)*(1-sy));}else cx.translate(shift,0);
+   cx.drawImage(crop,0,0);tiles.push(tile);images.set(prefix+part.source+'.png',tile);
+  }
+  if(f===2||row.coat===130){
+   const upperTile=tiles[0],ut=makeCanvas(512,512),ux=ut.getContext('2d');ux.imageSmoothingEnabled=false;if(row.coat===130){ux.drawImage(upperTile,-7,0);ux.drawImage(b,292-64,266-64,32,6,280-64,235-64,54,25);}if(f===2||row.coat===130&&f===5)ux.drawImage(tiles[1],228,232,25,26,222,226,25,26);
+   const skin=d.layers.find(l=>l.id==='skin-arms-phase'),body=e.images.get('tools/rework-base-hd/assets/'+skin.frames[f]+'.png'),cut=makeCanvas(512,512),cx=cut.getContext('2d'),op=root.ReworkAccessoryVendor.compositor.plan(r.pack,r.direction,f).find(l=>l.id===upper.id),[u,v,w,z,x,y]=op.matrix,det=u*z-v*w;
+   cx.imageSmoothingEnabled=false;cx.setTransform(z/det,-v/det,-w/det,u/det,(w*y-z*x)*4/det-64,(v*x-u*y)*4/det-64);if(r.direction==='west'){cx.translate(640,0);cx.scale(-1,1);}for(const[dx,dy]of [[0,0],[-2,0],[2,0],[0,-2],[0,2]])cx.drawImage(body,dx,dy);
+   ux.globalCompositeOperation='destination-in';ux.drawImage(cut,0,0);if(row.coat===130){const protect=makeCanvas(512,512),pc=protect.getContext('2d');pc.imageSmoothingEnabled=false;pc.setTransform(z/det,-v/det,-w/det,u/det,(w*y-z*x)*4/det-64,(v*x-u*y)*4/det-64);pc.drawImage(fixed,64,64);ux.globalCompositeOperation='destination-out';ux.drawImage(protect,0,0);}ux.globalCompositeOperation='source-over';ux.drawImage(upperTile,0,0);images.set(prefix+upper.source+'.png',ut);
+  }
+ }
+ images.set(prefix+core.source+'.png',fixed);cache.set(key,images);return {...e,images:new Map([...e.images,...images])};}
  function composeFrame(r,frame,entry,trackBounds=false){
+  entry.lateralPunchGloveTiles??=new Map();
+  entry.lateralPunchSleeveTiles??=new Map();
   entry=originalCrownEntry(r,frame,entry);
   entry=lateralPunchCoat172Entry(r,frame,entry);
+  entry=lateralPunchGloveEntry(r,frame,entry);
   entry=northPunchGloveEntry(r,frame,entry);
+  entry=lateralPunchSleeveEntry(r,frame,entry);
   entry=northPunchCoat172Entry(r,entry);
   const coat=walkingCoat158Pass(r,frame);
   if(coat)entry.walkingCoat158Tiles??=new Map();

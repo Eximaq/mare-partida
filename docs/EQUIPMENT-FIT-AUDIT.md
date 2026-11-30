@@ -130,11 +130,11 @@ sete registros alterados, 1.409 preservados. Regressão focada passou.
 
 | Itens | Resultado e pendência |
 | --- | --- |
-| 6, 7 | Revisados; soco lateral ainda exige tratar o percurso da manga em relação ao braço. |
-| 130, 137, 144, 165, 179 | Ordem da manga WEST idle/walk corrigida no lote 2; os protótipos de vínculo genérico no soco abriram recortes do tronco e não foram integrados. |
+| 6, 7 | Soco lateral concluído no lote 7: manga acompanha o ombro e o antebraço real cruza à frente da camisa. Sem arma/arma 2, E/W e M/F. |
+| 130, 137, 144, 165, 179 | Ordem da manga WEST idle/walk corrigida no lote 2; soco lateral concluído no lote 7 com trajetória medida, forro próprio e faixa da capa144 fixa. A auditoria cardinal posterior tem correções adicionais em andamento. |
 | 151 | Revisado; o protótipo genérico de soco eliminava tecido legítimo e foi descartado. |
-| 158 | Ordem da manga corrigida no lote 2. No lote 5, a manga WEST da caminhada sem arma foi registrada sobre o braço nos 16 quadros; o tecido original do tronco/cinto foi preservado para não abrir o recorte que existia na fonte. Resultado compartilhado nos dois personagens e controles fora do escopo idênticos. |
-| 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. No lote 6, NORTH recupera os painéis próprios e o comprimento das mangas acompanha a trilha medida do braço. A fresta lateral F2 foi fechada no lote 7 com tecido da própria manga. |
+| 158 | Ordem da manga corrigida no lote 2. No lote 5, a manga WEST da caminhada sem arma foi registrada sobre o braço nos 16 quadros; o tecido original do tronco/cinto foi preservado para não abrir o recorte que existia na fonte. Resultado compartilhado nos dois personagens e controles fora do escopo idênticos. Soco lateral registrado no lote 7; a manga estreita acompanha a extensão. |
+| 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. No lote 6, NORTH recupera os painéis próprios e o comprimento das mangas acompanha a trilha medida do braço. A fresta lateral F2 foi fechada no lote 7 com tecido da própria manga. A montagem com118 foi recuperada E/W/N; o cotovelo no foco NORTH também foi corrigido, assim como130/137. |
 
 ### Luvas
 
@@ -156,6 +156,11 @@ com os rostos diferentes. Mais 16 contextos/68 quadros por estado cobrem
 empunhaduras de foco 16/17/121 e controles de outros gestos/direções.
 Regressão específica reproduziu a falha de cobertura e passou na correção.
 
+As dez luvas também receberam no lote 7 material da mão lateral próxima em
+F0/1/2/6/7. O registro preserva o próprio item, a silhueta, a outra mão e
+F3/4/5.320 quadros por estado, 40 contextos; material opaco igual em M/F,
+com mistura de pele somente nas bordas translúcidas.
+
 ### Cabeças
 
 | Itens | Resultado e pendência |
@@ -169,13 +174,13 @@ Regressão específica reproduziu a falha de cobertura e passou na correção.
 
 1. Botas: as sete fases conservadas de 134/162/176/183 foram concluídas no
    lote 7, preservando o registro das calças e as aberturas intencionais.
-2. Registrar os percursos restantes das mangas do soco na família de oito
-   peças. A fresta lateral F2 do 172 foi concluída no lote 7; NORTH do 172
-   no lote 6, e a manga 158 WEST da caminhada sem arma no lote 5.
+2. Oito mangas laterais concluídas sem arma/arma 2. A revisão N/S confirmou
+   outros defeitos de trajetória/recorte, em correção. A extensão 137/118
+   também segue em conferência; a montagem 172/118 está concluída.
 3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
 4. Chapéus 143/150 concluídos no lote 7. A revisão visual das demais famílias
    de ataque está em execução, com falhas confirmadas nas máscaras dos pés,
-   em mangas e na montagem do peitoral172 em118. O diadema157 tem ainda
+   em mangas. A montagem 172/118 já foi recuperada. O diadema157 tem ainda
    os controles de foco lateral17, além de repouso/caminhada do lote6.
 
 Cada entrega deve mostrar o antes/depois real, salvar a alteração e distinguir

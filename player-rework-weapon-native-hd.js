@@ -2730,6 +2730,34 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    if(im?.width!==640||im.height!==640)throw Object.assign(Error('Missing registered North sleeve'),{asset:url});
    cloth[name]=im;
   }
+  // Only the measured native arm rasters share this folded-elbow fit.
+  const focusElbowSources={"2":["a8ab286a7b9a2b176101ce59302e87f704639a2e7121a32c2aa99d79f9cfb70d","483bf21d3bacda6a8205fcf571ef2a8f52679a5349b461aba87ff7a8386f2391"],"3":["c126d957b84bbf1f1d880eb429dd8e49aa5dec0c68a8fbf090417e8866246dec","6bf8a952fd9071090bcc203a5fad53d1c2a432db47087e0c4c4757bca26cef8c"],"5":["2870366605aaa20f693f42be91b9b49891058fa37fd135bdae2783d4ea49642c","0093c23f79ac107c8eee2ae61680a46effceba6cc8137c81c16f9fd98dc9878b"],"6":["1540bf3d9a8669dbe5857bde783746d71ab55e6fe75aedcfe9d93121c67b49e2","66c6e450c83c2fa2a0d0e213cd4e4d87fa814365795d45c077c32437a0c36211"]};
+  const fittedElbow=r.action==='attack-focus'&&[130,137,172].includes(r.slotRoutes?.coat?.item)&&focusElbowSources[frame]?.every((hash,i)=>original.find(l=>l.id===['upper-arm-far','forearm-hand-far'][i])?.frames?.[frame]===hash);
+  if(fittedElbow){
+   // The source panel was cut at a straight elbow. These measured joints
+   // follow the folded far arm; the original cuff and hand stay registered.
+   const measured={2:[372,290],3:[386,267],5:[385,269],6:[372,286]},p=r.basePack.pack.directions.north.poses[frame],P=k=>[p[k].x*4,p[k].y*4],S=P('LEFT SHOULDER'),E=P('LEFT ELBOW'),T=measured[frame],jointMaterial=makeCanvas(640,640),jc=jointMaterial.getContext('2d');
+   for(const [name,a,b,c,d]of [['farUpper',S,E,S,T]]){
+    const u=[b[0]-a[0],b[1]-a[1]],v=[d[0]-c[0],d[1]-c[1]],lu=Math.hypot(...u),lv=Math.hypot(...v),ux=u[0]/lu,uy=u[1]/lu,vx=v[0]/lv,vy=v[1]/lv,k=lv/lu,z=r.slotRoutes.coat.item===172?1.8:1.15,
+     xx=k*vx*ux+z*vy*uy,xy=k*vy*ux-z*vx*uy,yx=k*vx*uy-z*vy*ux,yy=k*vy*uy+z*vx*ux,can=makeCanvas(640,640),ctx=can.getContext('2d');
+    ctx.imageSmoothingEnabled=false;ctx.setTransform(xx,xy,yx,yy,c[0]-xx*a[0]-yx*a[1],c[1]-xy*a[0]-yy*a[1]);ctx.drawImage(cloth[name],0,0);jc.imageSmoothingEnabled=false;jc.setTransform(xx,xy,yx,yy,c[0]-xx*a[0]-yx*a[1],c[1]-xy*a[0]-yy*a[1]);jc.drawImage(cloth.core,0,0);jc.drawImage(cloth[name],0,0);cloth[name]=can;
+   }
+   const pose=r.basePack.pack.directions.north.poses[frame],point=k=>[pose[k].x*4,pose[k].y*4],a=point('LEFT SHOULDER'),b=measured[frame],wrist=point('LEFT ARM'),hand=point('LEFT HAND CENTER'),
+    dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,k=0.45,
+    xx=1+k*ux*ux,xy=k*ux*uy,yy=1+k*uy*uy,tile=makeCanvas(640,640),cx=tile.getContext('2d');
+   cx.imageSmoothingEnabled=false;cx.setTransform(xx,xy,xy,yy,a[0]-xx*a[0]-xy*a[1],a[1]-xy*a[0]-yy*a[1]);cx.drawImage(jointMaterial,0,0);jointMaterial.width=jointMaterial.height=1;cx.setTransform(1,0,0,1,0,0);
+   const arms=makeCanvas(640,640),ac=arms.getContext('2d');for(const id of ['upper-arm-far','forearm-hand-far'])ac.drawImage(map.get(original.find(l=>l.id===id).frames[frame]),0,0);
+   const body=ac.getImageData(0,0,640,640).data,pixels=cx.getImageData(0,0,640,640),axis=[hand[0]-wrist[0],hand[1]-wrist[1]],n=Math.hypot(...axis);
+   const edge=makeCanvas(640,640),ec=edge.getContext('2d');for(const [x,y]of [[0,0],[-2,0],[2,0],[0,-2],[0,2]])ec.drawImage(arms,x,y);
+   for(const name of ['farUpper']){const sc=cloth[name].getContext('2d');sc.setTransform(1,0,0,1,0,0);sc.globalCompositeOperation='destination-in';sc.drawImage(edge,0,0);sc.globalCompositeOperation='source-over';}
+   edge.width=edge.height=1;
+   for(let y=0;y<640;y++)for(let x=0;x<640;x++){const i=(y*640+x)*4;if(!pixels.data[i+3])continue;
+    let free=(x-wrist[0])*axis[0]+(y-wrist[1])*axis[1]>=-2*n;
+    if(frame===2||frame===6){const ys=[263,268,273,277,282,288,291],xs=[376,373,371,372,376,378,381];let cut=xs[0];for(let j=1;j<ys.length;j++)if(y>=ys[j])cut=xs[j];else if(y>=ys[j-1]){cut=xs[j-1]+(xs[j]-xs[j-1])*(y-ys[j-1])/(ys[j]-ys[j-1]);break;}free=x>=cut&&x<397&&y>=263&&y<=290;}
+    pixels.data[i+3]=free||(x-b[0])**2+(y-b[1])**2>28**2?0:Math.round(pixels.data[i+3]*body[i+3]/255);
+   }
+   cx.putImageData(pixels,0,0);cx.drawImage(cloth.farUpper,0,0);cloth.farUpper.width=cloth.farUpper.height=1;cloth.farUpper=tile;arms.width=arms.height=1;
+  }
   if(!r.northFittedPants){
    // The original shorts also contain a wrist on the first frame. Lower
    // only stock-cloth pixels covered by the jacket, keeping that wrist in front.
@@ -2751,7 +2779,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    // Where the original forearm passes over the hardware its own sleeve
    // must cross in front as well. The registered textile excludes fingers.
    const fore=original.find(l=>l.id==='forearm-hand-far'),tile=makeCanvas(640,640),cx=tile.getContext('2d');
-   cx.drawImage(cloth.farLower,0,0);cx.globalCompositeOperation='destination-in';cx.drawImage(map.get(fore.frames[frame]),0,0);
+   if(fittedElbow)cx.drawImage(cloth.farUpper,0,0);cx.drawImage(cloth.farLower,0,0);cx.globalCompositeOperation='destination-in';cx.drawImage(map.get(fore.frames[frame]),0,0);
    add('front-cuff','focus-cuff-over-forearm',tile,4.1);
   }
   return layers;
