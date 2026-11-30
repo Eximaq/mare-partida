@@ -30,6 +30,31 @@ before(async()=>{
 });
 const female=(equipment={})=>({classId:'brawler',appearance96:global.MareCharacterAppearance.normalize({gender:'feminino',hairStyle:'hair-bob',hairColor:'blue',eyeColor:'green'}),equipment});
 
+test('missing female hair index does not prevent rendering an equipped male world pose',async()=>{
+ const renderer=Native.create({
+  fetchJSON:async file=>{
+   if(file==='tools/rework-female-shared-base/hair-parts-index.json')throw Error('HD index HTTP 404');
+   return json(file);
+  },
+  loadImage:require('../tools/rework-hd-test-loader.cjs').create(ROOT),makeCanvas:canvas.createCanvas
+ });
+ await renderer.ready;
+ const player={classId:'sword',appearance96:global.MareCharacterAppearance.defaults,equipment:{coat:{def:6},weapon:{def:0}}};
+ const options={action:'idle',direction:'south',consumer:'world'};
+ const world=require(path.join(ROOT,'paper-doll-96-lobby.js'));
+ const source=world.selectWorldHDOnly(renderer,json('tools/paper-doll-96-v3/weapons.json'),player,options);
+ assert.ok(source);
+ const bundle=await renderer.prepareConfiguration([{player,options}],{resolve:pose=>({...pose,source})});
+ try{
+  assert.ok(bundle.drawNative(canvas.createCanvas(640,640).getContext('2d'),options));
+  assert.deepEqual(bundle.coverage[0].omitted,[]);
+  assert.equal(bundle.coverage[0].slotRoutes.weapon.item,0);
+  assert.equal(bundle.coverage[0].slotRoutes.coat.item,6);
+  assert.equal(renderer.selectVisual(female(),options),null);
+  assert.match(renderer.snapshot().extensions.errors.femaleShared,/404/);
+ }finally{bundle.release();}
+});
+
 test('female normal selector uses male body geometry while retaining female identity and equipment',()=>{
  const player=female({coat:{def:6}}),saved=JSON.stringify(player);
  for(const direction of ['south','west','east','north']){
