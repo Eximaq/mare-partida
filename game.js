@@ -465,16 +465,14 @@
     if(fruit?.id==='akuma_supa_supa')for(const animation of Object.values(MareSupaArt.animations))fruitEffectImage(animation.image);
   }
   const vfx_aura={draw(c,x,y,time,scale=1,fruitOverride=undefined,layer='back',transformed=!!game?.zoanTransformed){
-    const fruit=fruitOverride===undefined?MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs):fruitOverride;if(!fruit||(MareAkuma.isZoan(fruit)&&fruit.id!==MareRankS.rules.phoenix.id)||fruit.id==='akuma_supa_supa')return;
+    const fruit=fruitOverride===undefined?MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs):fruitOverride;if(!fruit||(MareAkuma.isZoan(fruit)&&fruit.id!==MareRankS.rules.phoenix.id)||['akuma_supa_supa','akuma_kuku_kuku','akuma_beri_beri'].includes(fruit.id))return;
     if(MareRankS.has(fruit.id)){const auraScale=fruit.id===MareRankS.rules.phoenix.id&&!transformed?scale*.7:scale;return MareRankS.drawAura(c,fruit.id,x,y,time,auraScale,layer);}
     if(layer==='front'||MareRankB.has(fruit.id)||fruit.id===MareHoya.rules.id)return;
     const auraImage=fruitAuraImage(fruit);
-    c.save();c.imageSmoothingEnabled=false;c.globalAlpha*=fruit.id==='akuma_kuku_kuku'?.48:.85;
+    c.save();c.imageSmoothingEnabled=false;c.globalAlpha*=.85;
     if(auraImage?.complete&&auraImage.naturalWidth>=48&&auraImage.naturalHeight>=48){
       const frames=Math.max(1,Math.floor(auraImage.naturalWidth/48)),frame=Math.floor(time*10)%frames;
       c.drawImage(auraImage,frame*48,0,48,48,Math.round(x-24*scale),Math.round(y-48*scale),Math.round(48*scale),Math.round(48*scale));
-    }else if(fruit.id==='akuma_beri_beri'){
-      for(let i=0;i<3;i++){const a=time*2.5+i*Math.PI*2/3;c.fillStyle=i%2?'#8a2be2':'#bb51f2';c.fillRect(Math.round(x+Math.cos(a)*22*scale-3*scale),Math.round(y-30*scale+Math.sin(a)*9*scale-3*scale),Math.round(6*scale),Math.round(6*scale));}
     }
     c.restore();
   }};
