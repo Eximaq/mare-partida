@@ -1,0 +1,48 @@
+✔ repaired material follows approved transforms without replacing the source identity (14.475163ms)
+✔ repaired material is also used outside position inspection; legacy draws stay unchanged (0.543265ms)
+✔ a repaired vendor layer keeps the original alpha bounds and approved source key (4.881342ms)
+✔ registered image repairs preserve vendor calibration while painting the new material (3.349022ms)
+✔ espelho, rotação e oclusão alteram só a arma; o punho tem a forma da camada real (17.781692ms)
+✔ cópia lateral usa a assinatura de destino, reflete X e rotação e remapeia as fases reais (1.070826ms)
+✔ uma bota agrupa frente, traseira e forro no mesmo pé e mantém o par e as partes salvas (17.868601ms)
+✔ copiar para outra peça remapeia todas as fases, preserva a origem e rejeita cópia parcial (4.37404ms)
+✔ copie attack-unarmed entre armas e corpos, adaptando fases apenas a pedido (1.26224ms)
+✔ metal único do braço pode transferir ajustes para o único painel da luva (0.521442ms)
+{"frames":54,"protectedOpaquePixels":1956}
+✔ South technology repairs retain original metal, clocks, positions and unaffected receivers (11836.319621ms)
+[{"coat":130,"exposed":0,"witnesses":609},{"coat":137,"exposed":0,"witnesses":609},{"coat":144,"exposed":0,"witnesses":609},{"coat":158,"exposed":0,"witnesses":609},{"coat":165,"exposed":0,"witnesses":609},{"coat":179,"exposed":0,"witnesses":609}]
+✔ technologies119/120 use their signed lateral sleeve registration for all six long coats (12161.048635ms)
+{"cases":84,"witnesses":3934,"exposed":0}
+✔ technology South coats cover their native elbow through all twelve drawings (17360.521983ms)
+✔ both South technologies paint glove material at the native finger in the actual world renderer (3739.483599ms)
+✔ staff121 renders the shared female identity on its native lateral receiver (2651.018732ms)
+✔ staff123 renders the shared female identity on its native lateral receiver (1751.066102ms)
+✔ staff124 renders the shared female identity on its native lateral receiver (1379.155143ms)
+✔ staff125 renders the shared female identity on its native lateral receiver (1379.094358ms)
+✔ staff126 renders the shared female identity on its native lateral receiver (1313.001623ms)
+✔ staff127 renders the shared female identity on its native lateral receiver (1354.937416ms)
+✔ staff128 renders the shared female identity on its native lateral receiver (1332.495386ms)
+✔ shared female staff heads retain the male body, gloves and native helmet operation (11914.738981ms)
+✔ glove145 covers the native 16/east finger (1483.648323ms)
+✔ glove145 covers the native 16/north finger (1664.64673ms)
+✔ glove145 covers the native 124/north finger (251.616564ms)
+✔ all ten own materials fill only native hand gaps and retain their signed crop (14421.468626ms)
+✔ North blade sleeves reach each native wrist using the original garment anchors (22615.600525ms)
+✔ North dagger returning fingers retain the inclusive original raster boundary (1058.365623ms)
+✔ North original sleeves retain all position targets, clocks, shared female routes and untouched garment rasters (25057.369044ms)
+✔ North staff sleeves reach the signed hand contours without reusing the clipped focus sleeve (10148.218723ms)
+✔ pistol 114 sleeves cover the native upper arm and wrist through recoil (18201.532405ms)
+✔ pistol 114 keeps each original coat waist during the raised recoil (4115.703224ms)
+✔ explicit technology attack resolves the equipped native attack without changing the actor or clock (95.897042ms)
+✔ the twelve native hand masks protect actual fingers without taking the torso (333.656171ms)
+✔ all ten South gloves retain original RGBA and fill only signed hand alpha across twelve poses (2860.172598ms)
+✔ tricorne129 contains the original crown in all four directions (3461.33769ms)
+✔ tricorne171 contains the original crown in all four directions (2670.984243ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99254.585248

@@ -234,6 +234,32 @@ correção aplicada, defeito confirmado pendente e suspeita ainda não isolada.
   registros assinados recuperam120% e[-5,-8], sem alterar as calibrações
   existentes.30 quadros por estado: arte isolada idêntica à referência,
   zero mudanças abaixo da cabeça e contorno superior feminino26/14→0.
-- Nova revisão de mangas de espada/adagas, pistolas114, luvas do foco
-  lateral e chapéus129/171 em andamento. Só defeitos distintos dos lotes
-  concluídos entram nesta continuação.
+- A revisão de mangas de espada/adagas, pistola114, luvas de foco e
+  chapéus129/171 foi concluída nos lotes de recuperação abaixo, junto com
+  mangas de staffs NORTH e tecnologias119/120. Os lotes anteriores não
+  foram reabertos.
+
+## Estado após a recuperação — 30/11/2026
+
+Concluída a reconstrução das correções dos treze lotes que não tinham sido
+publicados. O mapa de escopo e a explicação da recuperação estão em
+[EQUIPMENT-FIT-BATCHES.md](EQUIPMENT-FIT-BATCHES.md#fechamento-da-recuperação--30112026).
+
+| Família | Resultado desta continuação |
+| --- | --- |
+| Chapéus129/171 e identidade feminina dos staffs | Cabelo contido na copa; passagem de cabeça e contexto corporal recompostos em EAST/WEST. Cabeças18/19 excluídas. |
+| Dez luvas de foco e staffs NORTH | Vazios dentro da mão preenchidos com material da própria luva, preservando RGBA existente e região externa. |
+| Mangas de lâminas NORTH | Punhos inscritos pelos tecidos originais, preservando o contorno inclusivo dos dedos na recuperação das adagas. |
+| Mangas de staffs123–128 NORTH | Casacos130/137/172 acompanham a mão nativa; sobreposição de tecido limitada ao braço. |
+| Pistola114 | Mangas/punhos NORTH/EAST/WEST, braço interno SOUTH F1–4 e núcleo SOUTH F5–7 corrigidos. |
+| Tecnologias119/120 | Alias explícito, mangas laterais, sete casacos e dez luvas SOUTH nas doze poses verificados. |
+
+Registros detalhados e imagens: [pistola114](audits/recovered-pistol114.md),
+[luvas/cabeças](audits/recovered-focus-gloves-heads.md),
+[mangas NORTH](audits/recovered-north-sleeves.md),
+[tecnologias SOUTH](audits/recovered-technology-south-coats.md) e
+[luvas SOUTH](audits/recovered-technology-south-gloves.md).
+
+O envio foi autorizado para a mesma branch e PR #407, sem merge. Permanecem
+intactos os arquivos de arte originais e os 1.440 registros anteriores de
+posição; somente a pose neutra específica158/120/EAST foi acrescentada.

@@ -230,11 +230,14 @@ function create(index,{vendor=root.ReworkAccessoryVendor,prefix='tools/rework-we
  }
  function northStaffHandMask(poseSha){return focusHandMask('staff/'+poseSha);}
  function fillFocusGloveGaps(image,key,x=0,y=0){
-  const w=image.width,h=image.height,cacheKey=key+':'+x+':'+y;
+  return fillNativeGloveGaps(image,focusHandMask(key),key+':'+x+':'+y,x,y);
+ }
+ function fillNativeGloveGaps(image,mask,cacheKey,x=0,y=0){
+  const w=image.width,h=image.height;
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x+w>640||y+h>640)throw Error('Invalid focus glove crop');
   let cache=filledGloves.get(image);if(cache?.has(cacheKey))return cache.get(cacheKey);
   if(!cache){cache=new Map();filledGloves.set(image,cache);}
-  const mask=focusHandMask(key),tile=makeCanvas(w,h),ctx=tile.getContext('2d');ctx.drawImage(image,0,0);
+  const tile=makeCanvas(w,h),ctx=tile.getContext('2d');ctx.drawImage(image,0,0);
   const original=ctx.getImageData(0,0,w,h).data,holes=[];let xmin=w,ymin=h,xmax=-1,ymax=-1,opaque=false;
   for(let j=0;j<w*h;j++){
    const u=j%w,v=Math.floor(j/w),a=original[4*j+3],own=mask[(v+y)*640+u+x];
@@ -266,6 +269,67 @@ function create(index,{vendor=root.ReworkAccessoryVendor,prefix='tools/rework-we
   root.MareHDPosition?.registerMaterialImage?.(tile,image);
   cache.set(cacheKey,tile);filledGloves.set(tile,new Map([[cacheKey,tile]]));return tile;
  }
+ const technologySouthDrawnHands=[
+ [],
+ [[[277,240],[289,237],[298,241],[300,251],[294,262],[283,267],[276,271],[272,261],[273,250]],[[337,241],[350,238],[360,243],[364,252],[361,265],[355,272],[346,268],[340,261],[337,253]]],
+ [[[269,285],[282,287],[290,296],[289,307],[281,315],[271,315],[261,309],[257,300],[261,291]],[[340,248],[352,245],[361,250],[365,259],[361,276],[354,283],[345,276],[340,267]]],
+ [[[252,259],[263,254],[278,251],[290,254],[299,262],[301,274],[297,286],[282,291],[267,289],[253,284],[243,275],[245,265]],[[340,249],[354,245],[364,251],[369,261],[365,277],[357,283],[347,278],[343,268]]],
+ [[[257,246],[268,239],[285,233],[304,234],[315,242],[320,256],[313,269],[301,278],[285,280],[269,275],[257,269],[247,260],[249,252]],[[348,242],[362,244],[374,251],[377,263],[372,276],[363,280],[353,271],[349,261]]],
+ [[[263,256],[276,249],[292,247],[305,247],[313,256],[318,269],[307,283],[293,287],[277,284],[264,281],[254,272],[256,263]],[[339,248],[352,246],[364,251],[368,261],[364,275],[355,282],[346,277],[342,266]]],
+ [[[276,240],[288,237],[299,240],[301,249],[295,262],[283,267],[276,272],[271,262],[272,252]],[[338,241],[351,238],[361,242],[365,252],[361,266],[355,273],[347,268],[340,260],[337,251]]],
+ []
+];
+ // Hands 1..6 retain the measured DRAWN8 wrist contours already used by the
+ // native South sleeves. The twelve-state recovery contours are the signed
+ // domains from tools/register_south_punch_gloves.py; their alpha comes from
+ // the actual target body/arm sheet, never from the original gauntlet body.
+ const technologySouthRecoveryHands={
+  0:[[245,334],[261,335],[265,345],[278,351],[278,380],[243,383],[240,348]],
+  7:[[272,291],[282,286],[287,276],[294,274],[303,276],[306,281],[304,292],[300,297],[288,301],[280,307]],
+  8:[[266,309],[276,302],[282,306],[288,306],[298,311],[299,321],[293,327],[287,328],[278,325]],
+  9:[[262,310],[275,306],[281,313],[288,316],[292,321],[290,327],[286,334],[278,336],[268,331],[264,324]],
+  10:[[249,324],[264,327],[266,334],[276,340],[279,360],[270,366],[246,366],[243,347]]
+ };
+ const technologySouthMasks=new WeakMap();
+ function technologySouthHandMasks(reg,frame,entry){
+  if(!Number.isInteger(frame)||frame<0||frame>=12||!['gloves','torso'].includes(reg?.slot)||
+     reg.skinFiles?.length!==12||reg.armSheets?.length!==12)throw Error('Unsigned technology South hand receiver');
+  const authority=arm117SouthAttackAuthority.layers.find(l=>l[0]==='skin-arms-phase')[4];
+  const expected=resource(authority[Math.min(frame,7)]),sheetPath=frame>=7&&frame<=10?resource(cyborg119SouthOwnAuthority.frames[frame][3]):null;
+  if(reg.skinFiles[frame]!==expected||reg.armSheets[frame]!==sheetPath)throw Error('Unsigned technology South hand receiver');
+  const skin=entry.images.get(expected),sheet=sheetPath&&entry.images.get(sheetPath);
+  if(skin?.width!==640||skin.height!==640||sheetPath&&(sheet?.width!==1536||sheet.height!==1024))
+   throw Error('Missing signed technology South hand source');
+  let cache=technologySouthMasks.get(skin);if(!cache){cache=new Map();technologySouthMasks.set(skin,cache);}
+  if(cache.has(frame))return cache.get(frame);
+  const canvas=makeCanvas(640,640),ctx=canvas.getContext('2d');
+  // Projecting the native sheet on transparent space retains its original
+  // arm alpha while excluding the torso beneath the recovering hands.
+  const projected=sheet?cyborg120ArmRecipe(canvas,sheet,frame-7,makeCanvas):null;
+  ctx.drawImage(projected||skin,0,0);const alpha=ctx.getImageData(0,0,640,640).data;
+  if(projected)projected.width=1;
+  let outlines=technologySouthDrawnHands[frame];
+  if(!outlines?.length){
+   const near=frame===11?technologySouthRecoveryHands[0].map(([x,y])=>[x-2,y-5]):technologySouthRecoveryHands[frame];
+   const axis=frame===0||frame===11?645:640;
+   outlines=[near,near.map(([x,y])=>[axis-x,y])];
+  }
+  const masks=outlines.map(points=>{
+   ctx.clearRect(0,0,640,640);ctx.beginPath();points.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x,y));ctx.closePath();ctx.fill();
+   const area=ctx.getImageData(0,0,640,640).data,mask=new Uint8ClampedArray(640*640);let count=0;
+   for(let p=0;p<mask.length;p++)if(area[4*p+3]&&alpha[4*p+3]){mask[p]=alpha[4*p+3];count++;}
+   if(count<200)throw Error('Incomplete technology South hand ownership');return mask;
+  });
+  canvas.width=1;cache.set(frame,masks);return masks;
+ }
+ function technologySouthGloveTiles(reg,frame,entry,originals){
+  if(reg?.slot!=='gloves'||![25,26,131,138,145,152,159,166,173,180].includes(reg.item)||
+     originals?.length!==2||originals.some(im=>im?.width!==640||im.height!==640))
+   throw Error('Invalid own technology South glove materials');
+  const masks=technologySouthHandMasks(reg,frame,entry);
+  return originals.map((image,side)=>fillNativeGloveGaps(image,masks[side],'technology-south:'+frame+':'+side));
+ }
+
  const w5SouthIndependent={"id":"mosquete5-south-initial-v2","sourceArchive":"d0bdab20685518b5f81e2b8640845f06f672a1d01c1adcc676202b1c740fa212","clock":["0","0","1","1","2","2","3","3","4","4","5","5","6","6","7","7","8","8","9","9","9","9","9","9","9","9","9","9","9","9","9","9"],"headSupport":8440,"rows":[{"phase":0,"archiveBodySHA":"ba8f759c8b24c0f6d07fa1a2b1816cf81c17e45ac08ddf47b2a1a0a45be8135d","stockRef":"42b27dc8f86d1f80c344692c87936a56c509ee61057f3d419233ef4abb33341f","body":"f83ea0d75bd59e7c8e10e170d882e767f85c885fad581db6781ec5476d38525b","mask":"19d75c6e76fb5890998b6f4b2b0cf5eb52ce4a20d956d9e2996749175d623fe4","gear":[{"sha":"7393a49166285852eb8c38e053d0b1c80070769a6f4b4eda233878b4e02f1a3a","id":"mechanism","depth":4}]},{"phase":1,"archiveBodySHA":"c9169a5e179731aae4be0e8d4c1fbaa452cbbe2c29d0aa8a4293c6ca834bcb58","stockRef":"4a24ef0e0be7a4bb7033e7335112fb5dd63c19cab662fdcafbe62f7ad68a993a","body":"ae86e55f1b03a19aaeb72c510a46b442bde3540cb898ddc044c73995c3eff141","mask":"6ad19c90f302c3621592194932d0322f81ed3cac0ae93e1271eaf6a5cd51dc2d","gear":[{"sha":"68dbcf10a6ac39fead17f7527785e834eeae71fcff0b65f2f0ba5be6f24070c5","id":"mechanism","depth":4}]},{"phase":2,"archiveBodySHA":"5fe088198c4b0ee5f22fc68905b5c43a70999d69bf939de0367848addb7b51d7","stockRef":"6da5df034832b9e94a353a899d46818bef7c053471a838eb2181b9b3f52b870e","body":"8cf685c0c4babb670b29d0c5603c3ee5a8032422292e1f57656a1e08037d8227","mask":"4130068287391bfa05680192af510e4d4b8d9aefdad593f41c70f8316dedb7d9","gear":[{"sha":"83b6c33d0d38feace851203510a0fa776045a6e0baba7362bdb891539dd3f88b","id":"mechanism","depth":4},{"sha":"6b6ca8bc6001368d24c13bba19db3f5751b4ef15a9304274ae1cb9b280a99b98","id":"muzzle","depth":30,"inFrontOfHead":true}]},{"phase":3,"archiveBodySHA":"726cb981fdcbed1bd34dab7ddf3ae14c7528a2dd03989b1641bcb495c85b9a63","stockRef":"d69857fa937d9ac72f440ceb1ae90420766c2dc5a7d1bc2d05af32eef2c670ff","body":"88fa40b7f3d57462109cffaf04527121d0b16e08f589e2ee24bcc3ded87b71cc","mask":"860d469008842f2f4c3220bdd7d2dfdb286a1aeae5962ea64d72dcaa6e726357","gear":[{"sha":"d2c0de442e067c23fee5c0a41843d651d5cf472f846b31a6bd92f1407069bdf5","id":"mechanism","depth":4},{"sha":"549828e4ded8a66762faf24dd369bbceacef70e149f9cc1be38b6d64f02a93dd","id":"muzzle","depth":30,"inFrontOfHead":true}]},{"phase":4,"archiveBodySHA":"1164eb2c9fa9ef21a468d860ad92713e467490ecc220044e3281f70efed025d3","stockRef":"1d2554ca2f6efbe632ae485704e28bf05b9eb58d4840d98da0ce949340440bb3","body":"7b28b81b0fcf4b505670da635514d00bfd7f34240f1dad24c1f9661c65bc51cb","mask":"5d2396c96f5333160b52b291bdc03f3c5bf3ae3cf53d9484daf1a4cba494bec3","gear":[{"sha":"839f893caeafaf7f3f5c3b41338d892242a61dc0ab32613a62a3a2caa3a7dd2e","id":"mechanism","depth":4},{"sha":"6389760921296e0182a3c1831bb7df56c51ce28da9008df88eac7020efc9d27f","id":"muzzle","depth":30,"inFrontOfHead":true}]},{"phase":5,"archiveBodySHA":"fdcd9b5672c106ebfa7efd81a42d145f02f52b5130e2292b553a07969ce30025","stockRef":"ff1e6161a9b12e6acfd298fe9633828a049ba1dd302e089e81fa094a782daf13","body":"be35f26afe408f45027b65167b7f80a38989f3e992abee2244a5801c194ea407","mask":"6506d14c320ddb114c8843186c8f0eb3a926c73727b91c99173a81d21e2b04dd","gear":[{"sha":"127890f30f76cf7823a9c983969a7c9c4750290edd46c995f1fcb9f1507a5278","id":"mechanism","depth":4},{"sha":"b65ace98f3d680fdc56f108e46f799b8a5d1078592542301dec19a5b2135cf78","id":"muzzle","depth":30,"inFrontOfHead":true}]},{"phase":6,"archiveBodySHA":"19f90b19e429eb569622e4cf5cc8c0d0a723ee1d1e3d7d41a692a5a4ea8504e2","stockRef":"26d83f4d5367f00139ed614c76c16ba1e6529058fe866da5a7f77b7ee620ed23","body":"3ef1a7933ff2ac98e5a3d17fd6d6dbc1b6d56ae3a0cfa3345a875ea8da0daba0","mask":"488728bd014a38ea8aaadb06e59dc7411212b7d0d1d5c166150406fd41a7a0e9","gear":[{"sha":"a45a61b100c723974b30584eb8e206ba73c9bb2922f0e04cfeb1e5ae23cc4566","id":"mechanism","depth":4},{"sha":"5818b486ae04def8ad07ce659792b71e506df43ed3d709cfb7cd609a53158594","id":"muzzle","depth":30,"inFrontOfHead":true}]},{"phase":7,"archiveBodySHA":"a1c9d3703be6dfdeb3eee846a32db06e58a2ac1219d777a1be85cb7ab8a982f2","stockRef":"73a2f1759e237a3dfd85155fd59738d1c223607fafab49a7e910ee61da109a30","body":"bb7abc7750568c4283cc0cc8b5898da5e71a32daa438325a9c684fe98331155e","mask":"bb8e177ea5f01b44d86a74e540796bd592ae02ff507bbb193494636492a127a9","gear":[{"sha":"43a0b327da8fc32ec3a3f7705b593b9bbe8d062ab4ccdc2c35a32f5783989122","id":"mechanism","depth":4}]},{"phase":8,"archiveBodySHA":"bbb101171a60ddc9e6e64426f7c97d06c944dbd3996889ff61226199be617363","stockRef":"3e393dff136f104a5683c04349a29b30c424aa5aff816473b7690d90ee578a82","body":"d94f5b85dc85c7e3384fe18d622fd1f2b2ce2924c1ed43d0c4fad5545da54344","mask":"198332bf173fadff2af3f21e465a8d7fef27a3fffc53d0092593444617763507","gear":[{"sha":"ec1e699d470012421822b721313e6860cede81868336e2b24c6e34a4fde3edb6","id":"mechanism","depth":4}]},{"phase":9,"archiveBodySHA":"ba8f759c8b24c0f6d07fa1a2b1816cf81c17e45ac08ddf47b2a1a0a45be8135d","stockRef":"4d06ada8102f689f60c92de4acd9edf8a46b2111a921637c5a013a0e32d63179","body":"f83ea0d75bd59e7c8e10e170d882e767f85c885fad581db6781ec5476d38525b","mask":"19d75c6e76fb5890998b6f4b2b0cf5eb52ce4a20d956d9e2996749175d623fe4","gear":[{"sha":"d62d06378fa701b3ad4973fd2da43dc64429e7f2d38ec3a45fff73b5f6230c85","id":"mechanism","depth":4}]}]};
  const southBladeSkulls={"640":["59a0f66d3a02cbebb9ca3d915f76a7ce59f89c401f67a8783e48d0c0b0c2e999","ae8188d428b92bb4c464aa0c717994d727d6d5f502bfee200aeac42672594356","50cb56395911d7965f87fbdd2bae659f52a49093698e9da369e64108dce7b8df","0b1be85f98b83ad927002ed7b3c680a286d3ecc1062f24797127be9e14e03651","3e8844113a5573d4749e358076c52e397fb50ec047e01a4db4e8def6246cf633","1913422d971ab13c3506b84c13ddabd1841a6512451441d9fb35eb3c9bf6a9de","89e50f32a230043e9628d191e3b79dbf1d7ffa37b66ecfebdbfb78f0011dfd0a","53f39c282ed0c534d77bec1121559b2a1fd151e159fca715f0f9d2f1cefe6636","f681879b3b689dba3ef13bc125daf28e473d487d533fab817c9c3418d63c9da0"],"896":["31de7f72177f6fc6e397ec1ab38a1d7259b6d539b44dc812ec69c2a84f181161","d2c195b8c6b6af0fe2307eef7945fe3490fea0d20d5249d648b29b691af1816c","5c97a1952604ef931642883c8d5d6c4c4eee330b94a2c8a4998752dfd14b99d7","350e14e34a496fcb3607a0ca56ff6afae9b5c7bf53cb574aa8fd2d1438a18b37","af5345521c8f4d9fbaaa8a44b40b58609e07364e31150537a0506433fc6d9b95","630462b1f51103948e329ea01fbb8c5e9393b630961291269a81590d1763f427","3c858ecfbd289e89eea28b64f3a13ae84e834d42e684c4d39aa8f38af0259dfe","021f9ac7dbe60cbc82803b64f2da1c3bdbdf749af51e3e335e70664f020e1f95","236ebc5bf5e99ac1c4ba069ff42aa7294eb560b0af6e3eb86f5adcd58a31bc86"]};
  function southBladeArmRig(r){
@@ -2743,13 +2807,18 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   for(const [i,p] of phases.entries())draw(p.front,legs[i].owner,'front');
   ctx.restore();
  }
+ function pistolClothSkin(direction,frame){
+  if(!Number.isInteger(frame)||frame<0||frame>7)return null;
+  if(direction==='south'){const p=rifle114SouthLocalSource[String(frame)];return p?{pin:p.ref,paired:p.looks.ebony}:null;}
+  const p=ownW114Sides[114]?.[direction]?.states[frame];return p?{pin:p[0],mask:p[1]}:null;
+ }
  function paintSouthRifleArms(ctx,tracks,frame,images,material=null){
   function draw(p,owner,part){
    if(!p)return;const [sha,x,y]=p,url='tools/rework-combat-wardrobe/assets/'+sha+'.png',im=images.get(url);
    if(!im)throw Object.assign(Error('Missing original firearm sleeve or grip'),{asset:url});
    const fixed=part==='front'&&material?.get(sha);
    if(fixed){
-    const paint=()=>ctx.drawImage(fixed,0,0);
+    const paint=()=>typeof fixed==='function'?fixed(ctx):ctx.drawImage(fixed,0,0);
     if(root.MareHDPosition?.active)root.MareHDPosition.blit(ctx,owner,part,sha,im,[x,y],1,null,null,part,[x,y],paint);
     else paint();
    }else ownedImage(ctx,owner,part,sha,im,[x,y]);
@@ -2786,17 +2855,114 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
  // indigo garment is removed. The underlying skin is the live personalized rig.
  // Far fingertips in two bent-arm poses are painted on the original upper
  // arm, behind the weapon. The supporting staff grip has its own depth.
+ // The frozen wardrobe uses a mannequin wrist below the painted cuffs.
+ // Register the original cloth on its actual distal seam, rather than
+ // projecting an already-shortened attack tile a second time.
+ const northOriginalSleeveCache=new Map();
+ // Centers of the painted cuff openings in each signed, padded original.
+ // These are textile anchors; the mannequin wrist lies below the artwork.
+ const northOriginalCuffs={130:[[259,313],[381,313]],137:[[254,324],[386,324]],151:[[254,323],[386,323]],158:[[253,333],[387,333]],165:[[255,334],[385,334]],172:[[243,328],[397,328]]};
+ // Inclusive scanlines of the signed returning-fist polygon in
+ // tools/register_north_blade_gloves.py; a generic point-in-polygon test
+ // excludes its boundary pixels and lets a sleeve cover the fingertips.
+ const northDaggerReturningHandRows=[[275,275],[274,275],[250,250,273,275],[250,251,271,275],[250,253,270,275],[250,254,269,274],[250,256,267,274],[250,274],[251,274],[251,274],[251,274],[251,273],[251,272],[251,271],[253,270],[255,269],[256,268],[258,267]];
+ // Original seam guides from tools/north_rifle_clothing_panels.py.
+ const northSleeveSeams={
+  130:[[233,243,256,271,278,294,308,318,324],[280,282,284,287,287,285,282,278,275],[359,357,355,352,352,355,358,362,365],325],
+  137:[[229,240,255,271,280,295,306,315,322,331],[277,280,283,287,287,286,282,279,277,274],[365,361,357,353,354,355,359,362,365,368],333],
+  151:[[228,244,258,273,284,297,308,321,328],[281,281,284,287,287,284,282,279,277],[359,359,356,353,353,356,358,361,363],329],
+  158:[[258,268,283,300,319,339,351],[281,280,277,272,268,263,259],[359,360,363,368,372,377,381],347],
+  165:[[238,250,267,281,292,305,319,330,338],[282,282,285,288,287,285,281,278,275],[358,358,355,352,353,355,359,362,365],339],
+  172:[[258,270,280,290,300,310,320,330,337,341],[281,280,279,276,273,271,268,265,262,260],[359,359,361,364,367,369,372,375,378,380],346]
+ };
+ function northOriginalSleeves(own,images){
+  const key=own.item+':'+own.parts.map(p=>p.source).join('/');if(northOriginalSleeveCache.has(key))return northOriginalSleeveCache.get(key);
+  const whole=makeCanvas(640,640),cx=whole.getContext('2d');
+  for(const p of own.parts){if(p.id.includes('rear'))continue;const im=images.get('tools/rework-modular-outfits-hd/assets/'+p.source+'.png');if(im?.width!==512||im.height!==512)throw Error('Missing original North garment '+own.item);cx.drawImage(im,64,64);}
+  const raw=cx.getImageData(0,0,640,640).data,[ys,left,right,end]=northSleeveSeams[own.item];
+  const at=(y,v)=>{if(y<=ys[0])return v[0];for(let i=1;i<ys.length;i++)if(y<ys[i])return v[i-1]+(v[i]-v[i-1])*(y-ys[i-1])/(ys[i]-ys[i-1]);return v.at(-1);};
+  const result={};
+  for(const [side,edge]of [['LEFT',left],['RIGHT',right]]){
+   const low=side==='LEFT',tile=makeCanvas(640,640),tc=tile.getContext('2d'),out=tc.createImageData(640,640),lines=new Map();
+   for(let y=end-12;y<end+14;y++){
+    const start=320,last=low?225:415,step=low?-1:1,tip=end+14,distal=[];for(let x=0;x<640;x++)if(raw[(tip*640+x)*4+3]>24)distal.push(x);let boundary=distal.length?at(end-12,edge)+(distal[low?0:distal.length-1]-at(end-12,edge))*(y-end+12)/26:(y>=end?(low?0:640):at(y,edge));
+    for(let x=start;low?x>=last:x<=last;x+=step){if(raw[(y*640+x)*4+3]>=6)continue;let distal=false;for(let k=x+step;low?k>=last:k<=last;k+=step)if(raw[(y*640+k)*4+3]>128){distal=true;break;}if(distal){boundary=x;break;}}
+    lines.set(y,boundary);
+   }
+   let bottom=0;
+   for(let y=Math.max(0,ys[0]-22);y<end+14;y++)for(let x=190;x<450;x++){
+    const i=(y*640+x)*4,outer=low?x<(lines.get(y)??at(y,edge)):x>(lines.get(y)??at(y,edge));
+    if(!outer||!raw[i+3]||[158,172].includes(own.item)&&y<282&&raw[i+1]>76&&raw[i]-raw[i+1]<56)continue;
+    if(own.item===172&&(y>340||y>328&&(low?x>255-(y-328)*.7:x<385+(y-328)*.7)))continue;
+    if(own.item===158&&y>344)continue;
+    out.data.set(raw.subarray(i,i+4),i);
+   }
+   // A one-pixel skirt fringe beyond the clear gap is not the cuff.
+   for(let y=ys[0];y<end+14;y++){let solid=0;for(let x=190;x<450;x++)if(out.data[(y*640+x)*4+3]>160)solid++;if(solid>=8)bottom=y;}
+   for(let y=bottom+3;y<end+14;y++)for(let x=190;x<450;x++)out.data[(y*640+x)*4+3]=0;
+   let n=0;for(let y=bottom-5;y<=bottom;y++)for(let x=190;x<450;x++)if(out.data[(y*640+x)*4+3]>160)n++;
+   if(n<8)throw Error('Missing original North cuff '+own.item+'/'+side);
+   const s=own.rest[side+' SHOULDER'],S=[64+s.x*4,64+s.y*4],W=northOriginalCuffs[own.item][low?0:1],E=[S[0]+.55*(W[0]-S[0]),S[1]+.55*(W[1]-S[1])];
+   tc.putImageData(out,0,0);result[side]={image:tile,points:[S,E,W]};
+  }
+  whole.width=1;northOriginalSleeveCache.set(key,result);return result;
+ }
+ function registerNorthOriginalSleeve(material,source,target,{cuffCenter=null,width=1}={}){
+  const [s,e,w]=source,[a,b,last]=target,c=cuffCenter||last,raw=material.getContext('2d').getImageData(0,0,640,640).data;
+  const upper=makeCanvas(640,640),lower=makeCanvas(640,640),u=upper.getContext('2d').createImageData(640,640),v=lower.getContext('2d').createImageData(640,640);
+  let x0=640,y0=640,x1=0,y1=0;for(let y=0;y<640;y++)for(let x=0;x<640;x++)if(raw[(y*640+x)*4+3]){x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1);}
+  if(x1<=x0)return {upper,lower};
+  const axis=(s0,s1,t0,t1)=>{const dx=s1[0]-s0[0],dy=s1[1]-s0[1],vx=t1[0]-t0[0],vy=t1[1]-t0[1],L=Math.hypot(dx,dy),T=Math.hypot(vx,vy);return [vx*dx/(L*L)+vy*dy/(L*T),vy*dx/(L*L)-vx*dy/(L*T)];};
+  const axes=[axis(s,e,a,b),axis(e,w,b,c)];
+  const project=(x,y)=>{const low=y>=e[1],[P,Q,R,T]=low?[e,w,b,c]:[s,e,a,b],k=(y-P[1])/(Q[1]-P[1]),center=P[0]+k*(Q[0]-P[0]),blend=Math.max(0,Math.min(1,(y-e[1]+12)/24)),dx=(1-blend)*axes[0][0]+blend*axes[1][0],dy=(1-blend)*axes[0][1]+blend*axes[1][1],n=Math.hypot(dx,dy);return [R[0]+k*(T[0]-R[0])+(x-center)*dx/n*width,R[1]+k*(T[1]-R[1])+(x-center)*dy/n*width];};
+  const rows=[y0-1,y1+1,e[1],...[-16,-12,-8,-4,4,8,12,16].map(k=>e[1]+k)].filter(y=>y>=y0-1&&y<=y1+1).sort((a,b)=>a-b);
+  for(let row=rows.length-2;row>=0;row--){const y=rows[row],z=rows[row+1];if(z-y<.001)continue;const src=[[x0-1,y],[x1+1,y],[x1+1,z],[x0-1,z]],dst=src.map(p=>project(...p)),out=(y+z)/2>=e[1]?v.data:u.data;
+   for(const ids of [[0,1,2],[0,2,3]]){const [A,B,C]=ids.map(k=>dst[k]),[P,Q,R]=ids.map(k=>src[k]),dx=B[0]-A[0],dy=B[1]-A[1],ex=C[0]-A[0],ey=C[1]-A[1],det=dx*ey-dy*ex;if(Math.abs(det)<.001)continue;
+    const left=Math.max(0,Math.floor(Math.min(A[0],B[0],C[0]))),right=Math.min(640,Math.ceil(Math.max(A[0],B[0],C[0]))),top=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1]))),bottom=Math.min(640,Math.ceil(Math.max(A[1],B[1],C[1])));
+    for(let yy=top;yy<bottom;yy++)for(let xx=left;xx<right;xx++){const px=xx+.5-A[0],py=yy+.5-A[1],k=(px*ey-py*ex)/det,l=(dx*py-dy*px)/det;if(k<-.00001||l<-.00001||k+l>1.00001)continue;
+     const sx=Math.floor(P[0]+k*(Q[0]-P[0])+l*(R[0]-P[0])),sy=Math.floor(P[1]+k*(Q[1]-P[1])+l*(R[1]-P[1]));if(sx<0||sx>=640||sy<0||sy>=640)continue;const i=(sy*640+sx)*4,j=(yy*640+xx)*4;if(raw[i+3]>out[j+3])out.set(raw.subarray(i,i+4),j);
+    }
+   }
+  }
+  upper.getContext('2d').putImageData(u,0,0);lower.getContext('2d').putImageData(v,0,0);return {upper,lower};
+ }
+ function fittedNorthBladeSleeves(r,original,map,images,frame){
+  const own=r.northSleeves.original;if(!own)return null;
+  const d=r.basePack.pack.directions.north,p=d.poses[frame],source=northOriginalSleeves(own,images),group=r.northSleeves.originalFamily;
+  const point=k=>[group==='restored'?639-p[k].x*4:p[k].x*4,p[k].y*4],cloth={};
+  for(const [side,tag,target]of [['LEFT',group==='restored'?'far':'near',group==='restored'?'LEFT':'RIGHT'],['RIGHT',group==='restored'?'near':'far',group==='restored'?'RIGHT':'LEFT']]){
+   const points=['SHOULDER','ELBOW','ARM'].map(k=>point(target+' '+k)),W=points[2],H=point(target+' HAND CENTER'),axis=[H[0]-W[0],H[1]-W[1]],len=Math.hypot(...axis),fitted=registerNorthOriginalSleeve(source[side].image,source[side].points,points),fore=map.get(original.find(l=>l.id==='forearm-hand-'+tag).frames[frame]),mask=makeCanvas(640,640),mx=mask.getContext('2d');mx.drawImage(fore,0,0);const alpha=mx.getImageData(0,0,640,640).data;
+   for(const [part,tile]of Object.entries(fitted)){const ctx=tile.getContext('2d'),data=ctx.getImageData(0,0,640,640);
+    for(let y=0;y<640;y++)for(let x=0;x<640;x++){const i=(y*640+x)*4;if(!data.data[i+3])continue;let hand=(x-W[0])*axis[0]+(y-W[1])*axis[1]>=-4*len&&(x-H[0])**2+(y-H[1])**2<37**2;
+     if(group==='daggers'&&frame>=1&&frame<=5)hand=false;
+     if(group==='daggers'&&frame===6){const spans=northDaggerReturningHandRows[y-299],xx=tag==='near'?x:639-x;hand=!!spans&&spans.some((a,k)=>k%2===0&&xx>=a&&xx<=spans[k+1]);}
+     if(hand)data.data[i+3]=Math.round(data.data[i+3]*(255-alpha[i+3])/255);
+     if(group==='daggers'&&frame>=1&&frame<=6&&part==='lower'){const radius=[1,2,5,6].includes(frame)?23:17;if((x-points[1][0])**2+(y-points[1][1])**2>radius**2)data.data[i+3]=0;else data.data[i+3]=Math.round(data.data[i+3]*alpha[i+3]/255);}
+    }
+    ctx.putImageData(data,0,0);cloth[tag+(part==='upper'?'Upper':'Lower')]=tile;
+   }
+   // Preserve the signed overlap under the bending elbow. The new cuff
+   // projection must not reveal a triangular skin seam between its halves.
+   const under=makeCanvas(640,640),uc=under.getContext('2d'),row=r.northSleeves.frames[frame];
+   for(const part of ['Upper','Lower'])uc.drawImage(images.get('tools/rework-combat-wardrobe/assets/'+row[tag+part]+'.png'),0,0);
+   const old=uc.getImageData(0,0,640,640);for(let y=0;y<640;y++)for(let x=0;x<640;x++)if((x-points[1][0])**2+(y-points[1][1])**2>22**2)old.data[(y*640+x)*4+3]=0;
+   uc.putImageData(old,0,0);uc.drawImage(cloth[tag+'Upper'],0,0);cloth[tag+'Upper']=under;
+   mask.width=1;
+  }
+  return cloth;
+ }
  function northSleeveLayers(r,original,map,images,frame){
   const layers=[...original],row=r.northSleeves.frames[frame],fixed={kind:'fixed'};
   function add(id,source,im,depth){
-   map.set(source,im);layers.push({id:'equipped-focus-coat-'+id,...(id==='lowered-waist'?{}:{positionOwner:'coat',positionPart:id==='front-cuff'?'farLower':id,positionSource:row[id]||row.farLower}),source,slot:'top',depth,binding:fixed});
+   map.set(source,im);layers.push({id:'equipped-focus-coat-'+id,...(id==='lowered-waist'?{}:{positionOwner:'coat',positionPart:id==='front-cuff'?'farLower':id,positionSource:row[id]||row.farLower,...(registered&&originalCloth[id]&&im!==originalCloth[id]?{positionImage:originalCloth[id]}:{})}),source,slot:'top',depth,binding:fixed});
   }
-  const cloth={};
+  const cloth={},originalCloth={};
   for(const [name,key] of Object.entries(row)){
    const url='tools/rework-combat-wardrobe/assets/'+key+'.png',im=images.get(url);
    if(im?.width!==640||im.height!==640)throw Object.assign(Error('Missing registered North sleeve'),{asset:url});
-   cloth[name]=im;
+   cloth[name]=im;originalCloth[name]=im;
   }
+  const registered=fittedNorthBladeSleeves(r,original,map,images,frame);if(registered)Object.assign(cloth,registered);
   // Only the measured native arm rasters share this folded-elbow fit.
   const focusElbowSources={"2":["a8ab286a7b9a2b176101ce59302e87f704639a2e7121a32c2aa99d79f9cfb70d","483bf21d3bacda6a8205fcf571ef2a8f52679a5349b461aba87ff7a8386f2391"],"3":["c126d957b84bbf1f1d880eb429dd8e49aa5dec0c68a8fbf090417e8866246dec","6bf8a952fd9071090bcc203a5fad53d1c2a432db47087e0c4c4757bca26cef8c"],"5":["2870366605aaa20f693f42be91b9b49891058fa37fd135bdae2783d4ea49642c","0093c23f79ac107c8eee2ae61680a46effceba6cc8137c81c16f9fd98dc9878b"],"6":["1540bf3d9a8669dbe5857bde783746d71ab55e6fe75aedcfe9d93121c67b49e2","66c6e450c83c2fa2a0d0e213cd4e4d87fa814365795d45c077c32437a0c36211"]};
   const fittedElbow=r.action==='attack-focus'&&[130,137,172].includes(r.slotRoutes?.coat?.item)&&focusElbowSources[frame]?.every((hash,i)=>original.find(l=>l.id===['upper-arm-far','forearm-hand-far'][i])?.frames?.[frame]===hash);
@@ -2847,6 +3013,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    // must cross in front as well. The registered textile excludes fingers.
    const fore=original.find(l=>l.id==='forearm-hand-far'),tile=makeCanvas(640,640),cx=tile.getContext('2d');
    if(fittedElbow)cx.drawImage(cloth.farUpper,0,0);cx.drawImage(cloth.farLower,0,0);cx.globalCompositeOperation='destination-in';cx.drawImage(map.get(fore.frames[frame]),0,0);
+   if(registered){const old=makeCanvas(640,640),oc=old.getContext('2d');oc.drawImage(originalCloth.farLower,0,0);oc.globalCompositeOperation='destination-in';oc.drawImage(map.get(fore.frames[frame]),0,0);originalCloth['front-cuff']=old;}
    add('front-cuff','focus-cuff-over-forearm',tile,4.1);
   }
   return layers;
@@ -3848,7 +4015,7 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    actions.includes(requested)?actions.find(a=>a.startsWith('attack-')):null;
   return action?{...record,action}:record;
  }
- return {focusHandMask,northStaffHandMask,fillFocusGloveGaps,paintSouthRifleArms,paintSouthFirearmLegs,registeredCoat,registeredPunchGrip,compassWardrobeRig,southPunchHeadLayers,northFocusCoat,sharesNorthFocusCoatPose,
+ return {registerNorthOriginalSleeve,northOriginalSleeves,technologySouthHandMasks,technologySouthGloveTiles,focusHandMask,northStaffHandMask,fillFocusGloveGaps,pistolClothSkin,paintSouthRifleArms,paintSouthFirearmLegs,registeredCoat,registeredPunchGrip,compassWardrobeRig,southPunchHeadLayers,northFocusCoat,sharesNorthFocusCoatPose,
   southArmProjection:frame=>frame>=7&&frame<=10?cyborg119SouthOwnAuthority.frames[frame][3]:null,
   projectSouthArms:(before,sheet,phase,trousers)=>cyborg120ArmRecipe(before,sheet,phase-7,makeCanvas,trousers),
   sidePunchMetal,attackAction:item=>weaponActions(Number(item)).find(name=>name.startsWith('attack-')),resolve:request=>withClock(resolve,request),resolveSeparable:request=>withClock(resolveSeparable,request),approvedSouth,southBladeHeadRig,southBladeArmRig,requiredFiles,render};

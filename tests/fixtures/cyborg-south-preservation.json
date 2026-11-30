@@ -1,0 +1,706 @@
+[
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 0,
+    "sources": [
+      "218f72ce817b8f56e48ff6741a2e00a7aa12b8a048a3afe3270d6523f12aa9b0",
+      "b37525ac23167a59c6d38c87b1bb46b5037c9c923746f538706c4bd54406bd55"
+    ],
+    "metalPixels": 4,
+    "metal": "2d22b4c241099eb3165c4a376aaa0d39e0b579063c3e4b186072cd45cdff36f6"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 1,
+    "sources": [
+      "f37161a44ac72ed4e3baa6a49bae9b90e09c60373d463a191533813555895c1e",
+      "7fda836670d07dea3bd1cfb6b14b269f604757fbfae75ae34a34f18aba22a246"
+    ],
+    "metalPixels": 18,
+    "metal": "79dc7d1a4047fb5216cde886c31b85f19098f9c41dd46b1c4e426692f8ee56af"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 2,
+    "sources": [
+      "a0f9cf915bdfba59ee17dccba992e5fa21c437765f187d387d8b984efbdefda1",
+      "a4b72e8ad084ff4af8775478e05e105f69872d1088cea1da3a47ea8ce20d0e2d"
+    ],
+    "metalPixels": 151,
+    "metal": "d3a12a6d8c7d5c345379dbb63ed65dbed0ab8949eba7612b776739dbb67a5843"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 3,
+    "sources": [
+      "31e90fa5cb7745ab00c7c4c754138e227998e008c6f26ef59e36618c09fccc1e",
+      "5afeab690eccb6096bb8782a5bf33a519a52655446375cca8e6f7a8b034c2e03"
+    ],
+    "metalPixels": 2,
+    "metal": "ccaffadd2018e289865488b2444c7bda52ac3f997603f464fd447ef4481f8725"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 4,
+    "sources": [
+      "0655c923944257942252e3484efa09d83329b93522af84c653f8b36b3453eaee",
+      "2734a522981886ebb21cddce43fc4a235807b9eb8b90f3b041190ca83dd5413b"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 5,
+    "sources": [
+      "4982a36c6f07e4483abb03bb67a04782860eed3d05d7fdd46041ecb18c73de0a",
+      "00372488fa58fd061146473141382aeee53e1183a6c7b37149f970bc488e961e"
+    ],
+    "metalPixels": 2,
+    "metal": "ccaffadd2018e289865488b2444c7bda52ac3f997603f464fd447ef4481f8725"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 6,
+    "sources": [
+      "6d5567e618fb18ca50baf5211ff8b393422667d6e8ed03fdf8c2aec9c3a538a8",
+      "c4103de63d48e6db092e0e14bf247eb9f1ec148334ce4b14e009f5157f3dc0b6"
+    ],
+    "metalPixels": 18,
+    "metal": "79dc7d1a4047fb5216cde886c31b85f19098f9c41dd46b1c4e426692f8ee56af"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 7,
+    "sources": [
+      "b4bf79724ad6f7bec309a4514775cb9beca220c9f53f7e48270294834496e7c3",
+      "9bd38a240cb527b0ec4eb16af84f41a04a01bca051e18a149ee895289315802c"
+    ],
+    "metalPixels": 384,
+    "metal": "afc33b63d4816b84c5553870a869166f5b91531f95a68d684cf8bca6f7a15e3b"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 8,
+    "sources": [
+      "bc2fb758841c47e230f6591e2735514f390856614e15118f94cbcc91625a22ec",
+      "4475c782b15848aa9369fb074b6339ae5bf458f146ab734476d960487b04168e"
+    ],
+    "metalPixels": 82,
+    "metal": "8ada04212f700adaeb0b0aca56a2059f58f11e4fdde7d9cb46bdf4f189bbfc8f"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 9,
+    "sources": [
+      "08763c2eccd1cb52161dbd29a0903d1fb3fd8d22fb0c361a74f04801f28c4884",
+      "17d022407559ca6e4e76d4c64574a35e0cebe572ea36f733551071505a48b7e0"
+    ],
+    "metalPixels": 62,
+    "metal": "80aed35e7c191210fb96f5b7d3423762174dfe533e18fbe5f1f499b9f7de4df5"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 10,
+    "sources": [
+      "b961fa8498483b0865a2f7143746492d4f0f0a4392b52e07d2cea9a927157363",
+      "ba652c669b0084074ee180c699584ae4a51316c9754b535353ca25301362d3c2"
+    ],
+    "metalPixels": 3,
+    "metal": "2385e4731943f4761c10733e4edca2b3c495d8a6d22ab379dfa5debd1ccdebe1"
+  },
+  {
+    "weapon": 119,
+    "gender": "masculino",
+    "id": "ef8c9958ceed09860aea258e9098345168a9cd20954e1f42cb96a6540cd34d7c",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "26d3722ffdb073f23d03071b21db848840c4ed3c5ca96dd62a99941167fc3895",
+    "frame": 11,
+    "sources": [
+      "8f694bfff2ff3683140fad02d4a31e053ad3f50eac3b0eac9892e2fe6e1bf438",
+      "fce9e24266b878bc98bdf4412154ad68531ed9a8de7d164e8f1a834872d33fac"
+    ],
+    "metalPixels": 4,
+    "metal": "2d22b4c241099eb3165c4a376aaa0d39e0b579063c3e4b186072cd45cdff36f6"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 0,
+    "sources": [
+      "218f72ce817b8f56e48ff6741a2e00a7aa12b8a048a3afe3270d6523f12aa9b0",
+      "b37525ac23167a59c6d38c87b1bb46b5037c9c923746f538706c4bd54406bd55"
+    ],
+    "metalPixels": 4,
+    "metal": "2d22b4c241099eb3165c4a376aaa0d39e0b579063c3e4b186072cd45cdff36f6"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 1,
+    "sources": [
+      "f37161a44ac72ed4e3baa6a49bae9b90e09c60373d463a191533813555895c1e",
+      "7fda836670d07dea3bd1cfb6b14b269f604757fbfae75ae34a34f18aba22a246"
+    ],
+    "metalPixels": 18,
+    "metal": "79dc7d1a4047fb5216cde886c31b85f19098f9c41dd46b1c4e426692f8ee56af"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 2,
+    "sources": [
+      "a0f9cf915bdfba59ee17dccba992e5fa21c437765f187d387d8b984efbdefda1",
+      "a4b72e8ad084ff4af8775478e05e105f69872d1088cea1da3a47ea8ce20d0e2d"
+    ],
+    "metalPixels": 151,
+    "metal": "d3a12a6d8c7d5c345379dbb63ed65dbed0ab8949eba7612b776739dbb67a5843"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 3,
+    "sources": [
+      "31e90fa5cb7745ab00c7c4c754138e227998e008c6f26ef59e36618c09fccc1e",
+      "5afeab690eccb6096bb8782a5bf33a519a52655446375cca8e6f7a8b034c2e03"
+    ],
+    "metalPixels": 2,
+    "metal": "ccaffadd2018e289865488b2444c7bda52ac3f997603f464fd447ef4481f8725"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 4,
+    "sources": [
+      "0655c923944257942252e3484efa09d83329b93522af84c653f8b36b3453eaee",
+      "2734a522981886ebb21cddce43fc4a235807b9eb8b90f3b041190ca83dd5413b"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 5,
+    "sources": [
+      "4982a36c6f07e4483abb03bb67a04782860eed3d05d7fdd46041ecb18c73de0a",
+      "00372488fa58fd061146473141382aeee53e1183a6c7b37149f970bc488e961e"
+    ],
+    "metalPixels": 2,
+    "metal": "ccaffadd2018e289865488b2444c7bda52ac3f997603f464fd447ef4481f8725"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 6,
+    "sources": [
+      "6d5567e618fb18ca50baf5211ff8b393422667d6e8ed03fdf8c2aec9c3a538a8",
+      "c4103de63d48e6db092e0e14bf247eb9f1ec148334ce4b14e009f5157f3dc0b6"
+    ],
+    "metalPixels": 18,
+    "metal": "79dc7d1a4047fb5216cde886c31b85f19098f9c41dd46b1c4e426692f8ee56af"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 7,
+    "sources": [
+      "b4bf79724ad6f7bec309a4514775cb9beca220c9f53f7e48270294834496e7c3",
+      "9bd38a240cb527b0ec4eb16af84f41a04a01bca051e18a149ee895289315802c"
+    ],
+    "metalPixels": 384,
+    "metal": "afc33b63d4816b84c5553870a869166f5b91531f95a68d684cf8bca6f7a15e3b"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 8,
+    "sources": [
+      "bc2fb758841c47e230f6591e2735514f390856614e15118f94cbcc91625a22ec",
+      "4475c782b15848aa9369fb074b6339ae5bf458f146ab734476d960487b04168e"
+    ],
+    "metalPixels": 82,
+    "metal": "8ada04212f700adaeb0b0aca56a2059f58f11e4fdde7d9cb46bdf4f189bbfc8f"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 9,
+    "sources": [
+      "08763c2eccd1cb52161dbd29a0903d1fb3fd8d22fb0c361a74f04801f28c4884",
+      "17d022407559ca6e4e76d4c64574a35e0cebe572ea36f733551071505a48b7e0"
+    ],
+    "metalPixels": 62,
+    "metal": "80aed35e7c191210fb96f5b7d3423762174dfe533e18fbe5f1f499b9f7de4df5"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 10,
+    "sources": [
+      "b961fa8498483b0865a2f7143746492d4f0f0a4392b52e07d2cea9a927157363",
+      "ba652c669b0084074ee180c699584ae4a51316c9754b535353ca25301362d3c2"
+    ],
+    "metalPixels": 3,
+    "metal": "2385e4731943f4761c10733e4edca2b3c495d8a6d22ab379dfa5debd1ccdebe1"
+  },
+  {
+    "weapon": 119,
+    "gender": "feminino",
+    "id": "d5af7ccb7eba8161a567af67cc7ebc368f3f33cbbae3c936b6905e23108acc5f",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "df904dc70a625a09f2b979ec2e1b39586efd6d17ab65319f730a6130439e0e24",
+    "frame": 11,
+    "sources": [
+      "8f694bfff2ff3683140fad02d4a31e053ad3f50eac3b0eac9892e2fe6e1bf438",
+      "fce9e24266b878bc98bdf4412154ad68531ed9a8de7d164e8f1a834872d33fac"
+    ],
+    "metalPixels": 4,
+    "metal": "2d22b4c241099eb3165c4a376aaa0d39e0b579063c3e4b186072cd45cdff36f6"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 0,
+    "sources": [
+      "2f07d139bd38a8a7e60a653e667152eb3aaaab5e6acadfb14d1beaaa6480c162"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 1,
+    "sources": [
+      "ace81b1e52061418a3b8e124bc889a6cc7e8adbc7f0c73ea42bbbb1465c6302f"
+    ],
+    "metalPixels": 123,
+    "metal": "b18e7e2185bdf81c15d935de5679732f71e49c3bd074e0b438b3c41183ddd3d9"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 2,
+    "sources": [
+      "d038c175853436281b6010d6faf53f8bf1cc6e4a3af743dd079904597e45d75a"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 3,
+    "sources": [
+      "bb42f961012e165b9ebf4d4e6194abcb4af6aaf9c98f7f0fada4ba9840b3784b"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 4,
+    "sources": [
+      "746cfb6e06e2cb677fc8c9c0a71595c8c7a617ddebda8838d057bafe832291de"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 5,
+    "sources": [
+      "a85cd2cdb2410b2cc94a5bd34fd9e41d4271f49677df03a9f1f7f717748d6be6"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 6,
+    "sources": [
+      "6417c4330c64dbf63df13d44f44f13cfa0c150e60b22674bbda9ad1ebef734a0"
+    ],
+    "metalPixels": 123,
+    "metal": "b18e7e2185bdf81c15d935de5679732f71e49c3bd074e0b438b3c41183ddd3d9"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 7,
+    "sources": [
+      "c3420bee2724bd394d2174829b497a89d74335f9adb0880b1bcd0470acc37255"
+    ],
+    "metalPixels": 1,
+    "metal": "ca0abbb17cf3a7353315313375ea59c26a453ac706a826028b0da75404c58f21"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 8,
+    "sources": [
+      "fcda86343e7f3fa0999ec030649a8a8a426005908379e825dcff69efd1850a8f"
+    ],
+    "metalPixels": 1,
+    "metal": "e2ead5fd61e998b87b67fcbffdd703d12f91d3b5a5c724a99e48566454f3736f"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 9,
+    "sources": [
+      "2820656676ec6ae36013a54508c471b76ae5f4d663fcfb89b3ee92289f05846c"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 10,
+    "sources": [
+      "6e60961c408b41e385c5b7a7f10f788af03cd7e3aeb16f56155c7039dbe39380"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "masculino",
+    "id": "0501835f6c129df7cd43cb073e59c1b1c31aaaf3af2b97f93d6b3ae4445d897a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "fbf020ecf4b6b50a345f95043ead6fb43256949996905c24ab0cbe81d12d5d53",
+    "frame": 11,
+    "sources": [
+      "2f216f901d0873dfdc2c3c210acb5b86fc48d1f7d0bf09ce2e6a8fd4ac4482bd"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 0,
+    "sources": [
+      "2f07d139bd38a8a7e60a653e667152eb3aaaab5e6acadfb14d1beaaa6480c162"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 1,
+    "sources": [
+      "ace81b1e52061418a3b8e124bc889a6cc7e8adbc7f0c73ea42bbbb1465c6302f"
+    ],
+    "metalPixels": 123,
+    "metal": "b18e7e2185bdf81c15d935de5679732f71e49c3bd074e0b438b3c41183ddd3d9"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 2,
+    "sources": [
+      "d038c175853436281b6010d6faf53f8bf1cc6e4a3af743dd079904597e45d75a"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 3,
+    "sources": [
+      "bb42f961012e165b9ebf4d4e6194abcb4af6aaf9c98f7f0fada4ba9840b3784b"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 4,
+    "sources": [
+      "746cfb6e06e2cb677fc8c9c0a71595c8c7a617ddebda8838d057bafe832291de"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 5,
+    "sources": [
+      "a85cd2cdb2410b2cc94a5bd34fd9e41d4271f49677df03a9f1f7f717748d6be6"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 6,
+    "sources": [
+      "6417c4330c64dbf63df13d44f44f13cfa0c150e60b22674bbda9ad1ebef734a0"
+    ],
+    "metalPixels": 123,
+    "metal": "b18e7e2185bdf81c15d935de5679732f71e49c3bd074e0b438b3c41183ddd3d9"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 7,
+    "sources": [
+      "c3420bee2724bd394d2174829b497a89d74335f9adb0880b1bcd0470acc37255"
+    ],
+    "metalPixels": 1,
+    "metal": "ca0abbb17cf3a7353315313375ea59c26a453ac706a826028b0da75404c58f21"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 8,
+    "sources": [
+      "fcda86343e7f3fa0999ec030649a8a8a426005908379e825dcff69efd1850a8f"
+    ],
+    "metalPixels": 1,
+    "metal": "e2ead5fd61e998b87b67fcbffdd703d12f91d3b5a5c724a99e48566454f3736f"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 9,
+    "sources": [
+      "2820656676ec6ae36013a54508c471b76ae5f4d663fcfb89b3ee92289f05846c"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 10,
+    "sources": [
+      "6e60961c408b41e385c5b7a7f10f788af03cd7e3aeb16f56155c7039dbe39380"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "weapon": 120,
+    "gender": "feminino",
+    "id": "e00a7e3b5f2696cabf2095e7f412dec2d5c439eda80659c48e8aca76c9b80e5a",
+    "clock": "a908a2b05112bbc404f898c564dcb8e85cd25099c81cbf4a8f4a3c3a22d64917",
+    "targets": "ab59c470768faf11fd01ecb7faf235dd47994f1df41a8587177295fdb161c5fe",
+    "frame": 11,
+    "sources": [
+      "2f216f901d0873dfdc2c3c210acb5b86fc48d1f7d0bf09ce2e6a8fd4ac4482bd"
+    ],
+    "metalPixels": 0,
+    "metal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "control": {
+      "weapon": 118,
+      "coat": 130,
+      "gloves": 145
+    },
+    "frame": 4,
+    "pixels": "b72970726669739bd528f82f7650081b718cb44c5b16b161d7e179f51ae190d6",
+    "targets": "2c63fde997c27be7c264ec3b45d68f7c2f6d8628fd2082f0916a5fab69ef8fc9"
+  },
+  {
+    "control": {
+      "weapon": 118,
+      "coat": 130,
+      "gloves": 145
+    },
+    "frame": 7,
+    "pixels": "bad3755567ac25b10c82b9ed5bc518b3b1a4478dd756fbf96ee3cdcd629c65e4",
+    "targets": "2c63fde997c27be7c264ec3b45d68f7c2f6d8628fd2082f0916a5fab69ef8fc9"
+  },
+  {
+    "control": {
+      "weapon": 120,
+      "coat": 6
+    },
+    "frame": 4,
+    "pixels": "ed00e8da5a3a5d61d27e54d7fec8f39f2fe74ca8fb3380db56d6ac066b8cd1f1",
+    "targets": "519431a4e9b1dcabc104cc47cc2ade0b4fc149e680e2fdaf36c11917ce84c032"
+  },
+  {
+    "control": {
+      "weapon": 120,
+      "coat": 6
+    },
+    "frame": 7,
+    "pixels": "f8fb09aa57e3ac2a1cbb7fa7e62289b0115d8fdd75a871dad616970f6cb32bac",
+    "targets": "519431a4e9b1dcabc104cc47cc2ade0b4fc149e680e2fdaf36c11917ce84c032"
+  },
+  {
+    "control": {
+      "weapon": 120,
+      "coat": 151
+    },
+    "frame": 4,
+    "pixels": "ff7bfda8c93e536e2dcdcf5591145e0cbd53a6d03bc6c386e5f42900c945a3d9",
+    "targets": "8d312ad4161b7b41b5fccbb11d55425b6ea40cb1875d0589af682c9df42a7ade"
+  },
+  {
+    "control": {
+      "weapon": 120,
+      "coat": 151
+    },
+    "frame": 7,
+    "pixels": "28c430353fb74280e0b8dc2711f6952c74e3c04152baa3100b60cbd1e07e651a",
+    "targets": "8d312ad4161b7b41b5fccbb11d55425b6ea40cb1875d0589af682c9df42a7ade"
+  }
+]

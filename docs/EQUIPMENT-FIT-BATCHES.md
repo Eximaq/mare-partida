@@ -646,7 +646,7 @@ que piorou uma peça de outra direção.
   confirma mangas, luvas e calças sem nova falha; não recapturar essa matriz.
 - Diadema157: NORTH nos cinco ataques descritos acima agora conserva a
   geometria aprovada. Mangas de espada/adagas, pistolas114, luvas laterais
-  de foco e chapéus129/171 estão sob revisão dos defeitos novos.
+  de foco e chapéus129/171 foram concluídos na recuperação registrada abaixo.
 
 Este registro descreve o lote aplicado e o trabalho restante; não declara
 todos os equipamentos perfeitos em todas as combinações de animação.
@@ -669,7 +669,7 @@ aprovada, mantendo a imagem e o recorte originais como identidade. Isso
 permite restaurar tecido sem invalidar as calibrações. Duas regressões
 reproduziram a falha antes da implementação. As 13 verificações focadas
 passaram, incluindo herança masculina no feminino e aplicação fora do modo
-de inspeção. Os demais lotes da reconstrução ainda estão em andamento.
+de inspeção. Os demais lotes foram concluídos conforme o fechamento abaixo.
 
 ### Pistola114 SOUTH: núcleo do casaco durante o recuo
 
@@ -696,5 +696,58 @@ Os1.440 registros anteriores continuam idênticos, na mesma ordem.
 O compositor conserva alpha bounds, recorte e assinatura originais enquanto
 pinta o material reconstruído, tanto por callback quanto no compositor de
 camadas. Dez regressões focadas de material, transformação e herança passaram.
-As mangasNORTH, os demais ajustes114, as luvas/cabeças e o loteSOUTH119/120
-continuam sendo integrados separadamente.
+As mangas NORTH, os demais ajustes 114, as luvas/cabeças e o lote SOUTH
+119/120 estão integrados, com registros específicos no fechamento abaixo.
+
+## Fechamento da recuperação — 30/11/2026
+
+Os treze lotes descritos na conversa anterior foram reconstruídos sobre a
+base publicada `51b91a4`. A busca recuperou os instrumentos de renderização
+e referências da auditoria, mas não os treze objetos Git completos. As
+correções são novas implementações verificadas; não se apresentam como
+cópias exatas dos commits perdidos.
+
+O envio permanece na branch `fix/female-remake-unlock`, PR #407, sem merge.
+Os primeiros grupos publicados são `6a895c7` e `e83b72f`; o fechamento
+inclui os demais ajustes de pistola, mangas NORTH e tecnologias SOUTH.
+
+| Lote relatado | Escopo reconstruído | Registro / regressão |
+| --- | --- | --- |
+| `5bea032f` | Chapéus 129/171; cabeças femininas dos staffs | `recovered-focus-gloves-heads.md` |
+| `c57451d8` | Luvas de foco lateral | `rework-focus-glove-coverage.test.cjs` |
+| `9776c1cc` | Pistola114 NORTH: mangas/punhos | `recovered-pistol114.md` |
+| `9459b666` | Lâminas NORTH: mangas e punhos | `rework-north-original-sleeves.test.cjs` |
+| `2dff25e9` | Alias explícito `attack-tech` | `rework-tech-action-alias.test.cjs` |
+| `b319b719` | Tecnologias119/120: mangas laterais | `rework-cyborg119120-sleeves.test.cjs` |
+| `ebfa9ebc` | Pistola114 EAST/WEST: punhos | `recovered-pistol114.md` |
+| `fafc5839` | Foco NORTH: lacunas de luvas | `rework-focus-glove-coverage.test.cjs` |
+| `f6ee611a` | Pistola114 SOUTH: núcleo F5–7 | `rework-pistol114-south-core.test.cjs` |
+| `2fd930e0` | Pistola114 SOUTH: braço interno F2 e forro137 | `rework-pistol114-sleeve-fit.test.cjs` |
+| `d348fd08` | Staffs NORTH: mangas | `rework-north-staff-original-sleeves.test.cjs` |
+| `1eb547cc` | Pistola114 SOUTH: braços internos F1/F3/F4 | `rework-pistol114-sleeve-fit.test.cjs` |
+| `0e530470` | Tecnologias119/120 SOUTH: mangas e dez luvas | `recovered-technology-south-coats.md` e `recovered-technology-south-gloves.md` |
+
+Os registros detalhados ficam em `docs/audits/`; as regressões ficam em
+`tests/`. As comparações usam quadros reais, tecidos e mãos assinados.
+
+### Preservação e limite do fechamento
+
+- Nenhum PNG/JPG/ZIP de origem existente na base foi modificado.
+- Os 1.440 registros de posição anteriores continuam idênticos e na mesma
+  ordem. A única adição é a pose neutra de casaco158/arma120/EAST descrita
+  acima: 1.441 registros, revisão30901.
+- Cabeças18/19 continuam fora do escopo; IDs, saves, pivôs e relógios foram
+  verificados nos receptores afetados.
+- A verificação integrada focada passou em 37 testes. O último ajuste
+  visual de contorno do staff passou na rechecagem NORTH específica: 2/2.
+- A matriz global e os lotes anteriores já encerrados não foram repetidos.
+  Este fechamento recupera os treze lotes identificados; não afirma cobrir
+  todas as combinações possíveis de equipamento e animação.
+
+
+![Comparativo real de três correções](audits/evidence/recovered-audit-overview.png)
+
+Saída da verificação integrada: [37 testes focados](audits/evidence/recovered-focused-tests.txt).
+
+Mangas NORTH: [registro e métricas](audits/recovered-north-sleeves.md),
+[rechecagem final](audits/evidence/recovered-north-recheck.txt).
