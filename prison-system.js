@@ -4,22 +4,26 @@
   const FLOOR_COUNT=100,VERSION=1,CAPACITY=120;
   const clone=value=>JSON.parse(JSON.stringify(value));
   const validFloor=floor=>Number.isInteger(floor)&&floor>=1&&floor<=FLOOR_COUNT;
+  const FINAL_FLOOR_LEVEL=200;
+  const minimumEntryLevel=floor=>floor===FLOOR_COUNT?FINAL_FLOOR_LEVEL:1;
+  const canEnterAtLevel=(floor,level=1)=>validFloor(floor)&&level>=minimumEntryLevel(floor);
   const milestones=Object.freeze(Array.from({length:FLOOR_COUNT},(_,i)=>i+1));
   const boxes=Object.freeze([1,2,3].map(level=>Object.freeze({
     name:`Caixa de Pérolas Nível ${level}`,kind:'pearl-box',boxLevel:level,
     slot:'consumable',boxQuantity:1,rarity:['common','uncommon','rare'][level-1],
     attack:0,defense:0,hp:0,symbol:'▣',icon_path:`assets/ui/items-hd/impel-pearl-box-${level}.webp`
   })));
-  function multiplier(floor){if(!validFloor(floor))throw Error('Andar inválido');return Math.pow(characters.monsterBalance.prisonFloorGrowth,floor-1);}
+  function multiplier(floor){if(!validFloor(floor))throw Error('Andar inválido');return Math.pow(characters.monsterBalance.prisonFloorGrowth,Math.min(49,floor-1))*Math.pow(1.016,Math.max(0,Math.min(25,floor-50)))*Math.pow(1.075,Math.max(0,floor-75));}
   const characters=root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null);
   function scaleMonster(base,floor){
-    const result={...base},factor=multiplier(floor);
+    const result={...base},factor=multiplier(floor)*Math.min(1,(floor+8)/(base.level||floor));
     for(const key of ['hp','atk','def']){
       if(!Number.isFinite(base[key])||base[key]<0)throw Error('Atributo inválido');
       result[key]=base[key]===0?0:Math.max(1,Math.round(base[key]*factor));
     }
-    const p=characters.monsterProfile({level:floor,maxHP:result.hp,attack:result.atk,defense:result.def,speed:base.speed,attackSec:base.attackSec??2.1},{bossMultiplier:base.prisonElite?2.5:1});
-    return {...result,hp:p.maxHP,atk:p.attack,def:p.defense,magicDefense:p.magicDefense,speed:p.speed,attackSec:p.attackSec,accuracy:p.accuracy,attributePoints:p.attributePoints};
+    const lateAttack=Math.pow(1.06,Math.max(0,floor-75));
+    const p=characters.monsterProfile({level:floor,maxHP:result.hp,attack:Math.round(result.atk*lateAttack),defense:result.def,speed:base.speed,attackSec:base.attackSec??2.1},{bossStats:base.prisonElite?{hp:1.65,attack:1.35,defense:1.18}:undefined});
+    return {...result,hp:p.maxHP,atk:p.attack,def:p.defense,magicDefense:p.magicDefense,speed:p.speed,attackSec:Math.max(1.4,p.attackSec*1.5),accuracy:p.accuracy,attributePoints:p.attributePoints};
   }
   const rewardFor=floor=>validFloor(floor)?{kind:'pearl-box',level:floor<15?1:floor<30?2:3,quantity:1}:null;
   const isBossFloor=floor=>validFloor(floor)&&floor%5===0;
@@ -42,7 +46,9 @@
   function rollEncounter(floor,catalog,random=Math.random,spawnBoss=f=>spawnImpelDownBoss(f,catalog),serial=1){
     let base;
     if(isBossFloor(floor))base=spawnBoss(floor);else{
-      const pool=commonPool(catalog),roll=random();
+      const available=commonPool(catalog),distance=enemy=>Math.abs((enemy.level??1)-floor);
+      const closest=Math.min(...available.map(distance));
+      const pool=available.filter(enemy=>distance(enemy)<=closest+4),roll=random();
       if(!pool.length||!Number.isFinite(roll)||roll<0||roll>=1)throw Error('Pool ou sorteio inválido');
       base=pool[Math.floor(roll*pool.length)];
     }
@@ -118,7 +124,7 @@
   }
   function createSystem({available=false}={}){
     available=available===true;
-    const canEnter=(save,floor)=>available&&validFloor(floor)&&floor===migrate(save).impelDown.cleared+1;
+    const canEnter=(save,floor)=>available&&canEnterAtLevel(floor,save.level)&&floor===migrate(save).impelDown.cleared+1;
     function nextAction(save){
       const p=migrate(save).impelDown,floor=p.cleared+1;
       if(!canEnter(save,floor))return null;
@@ -147,6 +153,6 @@
     }
     return Object.freeze({available,canEnter,completeFloor,claimMilestone,nextAction});
   }
-  const api={VERSION,FLOOR_COUNT,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
+  const api={VERSION,FLOOR_COUNT,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,minimumEntryLevel,canEnterAtLevel,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
   root.MarePrison=Object.freeze(api);if(typeof module!=='undefined')module.exports=root.MarePrison;
 })(globalThis);

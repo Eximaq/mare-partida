@@ -9,7 +9,7 @@ import {AuthService} from "../../apps/game-server/src/auth/service.js";
 import {characterCommandSchema} from "@mare/shared";
 import {createRequire} from "node:module";
 const require=createRequire(import.meta.url),T=require("../../talent-system.js"),A=require("../../character-appearance.js");
-import { authDatabase, placeAtMerchant } from "./auth-support.mjs";
+import { authDatabase, placeAtMerchant, setFixtureVip } from "./auth-support.mjs";
 import { pgArchive } from "../../tools/pg-archive.mjs";
 import { isDatabaseReady } from "../../apps/game-server/src/db/migrations.js";
 test("native archive restores every table and command receipt into a separate disposable database", async () =>
@@ -38,6 +38,7 @@ test("native archive restores every table and command receipt into a separate di
       input=async(action:string,payload:any={})=>characterCommandSchema.parse({...command,requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload}),
       send=async(action:string,payload:any={})=>service.command(session.token,c.id,await input(action,payload));
     await send('items.initialize');await send('world.initialize');await send('battle.start');
+    await setFixtureVip(pool,c.id);
     await send('profile.appearance',{appearance:{...A.defaults,hairColor:'blue'}});
     await send('profile.preferences',{hideHeadgear:true,hideItems:true,healThreshold:.8});
     await pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,1)',[c.id]);

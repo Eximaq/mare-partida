@@ -39,10 +39,15 @@ export async function mutateProfile(client:PoolClient,id:string,input:CharacterC
   const appearance=appearanceSchema.parse(input.payload.appearance);
   if(!A.canSaveAppearance(appearance,before.appearance)||input.action==='profile.appearance'&&A.lockedGender(before.appearance.gender))
    throw new AuthFault(400,'appearance_temporarily_unavailable');
+  const world=await readWorld(client,id);
+  if(!world||world.mapId!=='lobby'||world.area!==null)throw new AuthFault(409,'profile_port_only');
+  if(input.action==='profile.appearance'||JSON.stringify(appearance)!==JSON.stringify(appearanceSchema.parse(before.appearance))){
+   const wallet=await client.query("SELECT w.vip_until>clock_timestamp() AS active FROM mare_game.characters c JOIN mare_game.account_kairoseki w ON w.account_id=c.account_id WHERE c.id=$1",[id]);
+   if(wallet.rows[0]?.active!==true)throw new AuthFault(403,'profile_vip_required');
+  }
   after.appearance=appearance;
  }
  if(input.action==='profile.identity'){
-  const world=await readWorld(client,id);if(!world||world.mapId!=='lobby'||world.area!==null)throw new AuthFault(409,'profile_port_only');
   const identity=(await client.query('SELECT name,class_id,faction_id FROM mare_game.characters WHERE id=$1',[id])).rows[0];
   audit.before.identity=identity;audit.after.identity={name:input.payload.name,class_id:input.payload.classId,faction_id:input.payload.factionId};
   const b=await readBattle(client,id);if(!b)throw new AuthFault(409,'battle_not_started');

@@ -1,7 +1,7 @@
 'use strict';
 /* Seconds internally. A one-shot owns its clock and commits its impact at most once. */
 ((root)=>{
- const MIN_ATTACK_DURATION=.15;
+ const MIN_ATTACK_DURATION=.5;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const attackDuration=speed=>Math.max(MIN_ATTACK_DURATION,1/(Number.isFinite(speed)&&speed>0?speed:1));
  const frameAt=(progress,frames)=>Math.min(frames-1,Math.floor(clamp(progress,0,1)*frames+1e-9));

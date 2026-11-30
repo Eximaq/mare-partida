@@ -4018,3 +4018,15 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 @media (prefers-reduced-motion: reduce) {
   #app #worldLoading > div::before, #app.hud-nautical #bossBanner:not(.hidden) { animation: none; }
 }
+
+/* Status next to the skill dock, above the keys even on narrow layouts. */
+.action-panel .appearance-animation-status{position:absolute;right:0;bottom:calc(100% + 6px);z-index:2;max-width:min(19rem,85vw);padding:3px;border:1px solid #c4a45a55;border-radius:8px;background:#111316f5;color:#f5e3b4;font:600 12px system-ui,sans-serif;box-shadow:0 3px 12px #0007}
+.appearance-animation-status button{min-height:28px;padding:3px 9px;border:1px solid #cfb77555;border-radius:5px;background:#24231d;color:inherit;font:inherit;cursor:pointer}
+.appearance-animation-status[data-state="ready"] button{color:#b4e8b7}
+.appearance-animation-status[data-state="degraded"] button{color:#ffba9d}
+.appearance-animation-status[data-state="loading"] button{min-height:18px;padding:4px 6px;display:flex;align-items:center;cursor:default}
+.appearance-animation-status progress{appearance:none;display:block;width:min(8rem,50vw);height:6px;border:0;border-radius:999px;background:#292d2c;accent-color:#56d880;overflow:hidden}
+.appearance-animation-status progress[hidden],.appearance-animation-status span[hidden]{display:none}
+.appearance-animation-status progress::-webkit-progress-bar{background:#292d2c}
+.appearance-animation-status progress::-webkit-progress-value{background:#56d880}
+.appearance-animation-status progress::-moz-progress-bar{background:#56d880}

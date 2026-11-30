@@ -410,10 +410,10 @@
     let worldRequest=null,worldDrawn=null,worldWarm=null,worldPrime=null,waitingPrime=null;
     const worldDirections=['north','east','south','west'];
     const locomotion=action=>action==='idle'||action==='walk';
-    const visualIdentity=(player,includeCosmetics=true)=>{
+    const visualIdentity=(player,includeCosmetics=true,includeLook=true)=>{
       player=nativeFallbackPlayer(player);
       return JSON.stringify([
-      player.classId,player.factionId,player.appearance96,player.paperDollLook,
+      player.classId,player.factionId,includeLook?player.appearance96:(Cosmetics?.read?.(player)?.gender??player.appearance96?.gender??'masculino'),includeLook?player.paperDollLook:null,
       Object.entries(player.equipment||{}).filter(([,item])=>item!=null).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]),
       Headgear.hidden(includeCosmetics?player:{...player,cosmetics:null}),!!player.zoanTransformed,
       includeCosmetics?root.MareCosmeticArt?.selection(player):!!player.preferences?.hideHeadgear
@@ -503,6 +503,16 @@
         weaponless:worldDrawn.entry.options.weaponless,source:worldDrawn.entry.bundle?.coverage?.[0]?.source,exact:worldDrawn.entry===worldRequest}:null}:null;
     const worldReady=player=>!!player&&worldRequest?.state==='ready'&&
       sameWorldIdentity(worldRequest,{identity:visualIdentity(player),revision:positionRevision(approved)});
+    function retainedAppearancePose(plan,options){
+      const fallback=plan?.lookFallback;
+      if(!fallback)return null;
+      const pose=worldPoses.get(worldPoseKey(null,options,fallback.identity,fallback.revision));
+      return pose?.bundle?pose:null;
+    }
+    function preparationFor(player){
+      if(player.zoanTransformed||root.MareVisualCompletoRenderer?.equipped(player))return {state:'ready',prepared:0,total:0,failed:[]};
+      return sameWorldIdentity(worldPrime,{identity:visualIdentity(player),revision:positionRevision(approved)})?worldPreparation():null;
+    }
     function combatVisualState(player,options){
       if(player.zoanTransformed)return 'ready';
       if(root.MareVisualCompletoRenderer?.equipped(player))
@@ -511,12 +521,12 @@
       if(!sameWorldIdentity(plan,{identity:visualIdentity(player),revision:positionRevision(approved)}))return 'loading';
       const check=pose=>{
         const entry=worldPoses.get(pose.key);
-        if(entry?.bundle)return 'ready';
+        if(entry?.bundle||retainedAppearancePose(plan,pose))return 'ready';
         return entry?.state==='failed'&&entry.retryAt===null?'failed':'loading';
       };
       if(options){
-        const key=worldPoseKey(player,{...options,action:worldAction(options.action),direction:directionOf(options.direction)},plan.identity,plan.revision);
-        return check({key});
+        const exact={...options,action:worldAction(options.action),direction:directionOf(options.direction)};
+        return check({...exact,key:worldPoseKey(player,exact,plan.identity,plan.revision)});
       }
       let state='ready',found=false;
       for(const pose of plan.planned.values())if(pose.combat){
@@ -614,7 +624,7 @@
       if(publish)worldRequest=entry;
       const limit=worldPrime?Math.max(12,worldPrime.planned.size+4):12;
       while(worldPoses.size>limit){
-        const oldest=[...worldPoses.values()].find(pose=>pose!==worldRequest&&pose!==worldDrawn?.entry&&!worldPrime?.planned.has(pose.key));
+        const oldest=[...worldPoses.values()].find(pose=>pose!==worldRequest&&pose!==worldDrawn?.entry&&!worldPrime?.planned.has(pose.key)&&!sameWorldIdentity(pose,worldPrime?.lookFallback));
         if(!oldest)break;
         releaseWorldPose(oldest,'pose-evicted');
       }
@@ -687,7 +697,7 @@
         const reason=entry?.reason||(hasFailedSlot(entry?.bundle)?'slot-load-failed':null);
         if(reason)failed.push({action:pose.action,direction:pose.direction,reason});
       }
-      return {state:settled<plan.planned.size?'loading':failed.length?'degraded':'ready',
+      return {state:settled<plan.planned.size||plan.queue.size||plan.running?'loading':failed.length?'degraded':'ready',
         readyWalks:worldDirections.filter(dir=>readyWalks.includes(dir)),readyIdles:worldDirections.filter(dir=>readyIdles.includes(dir)),
         prepared,total:plan.planned.size,failed,essentialReady:essentialPosesSettled(plan)};
     }
@@ -703,9 +713,14 @@
         // Hold the exact published pose during a wardrobe-only change.
         const handoff=!sameWorldIdentity(displayed,scope)&&displayed?.bundle&&displayed.revision===revision&&
           visualIdentity(displayed.player,false)===visualIdentity(player,false)?displayed:null;
-        worldPrime={...scope,handoff,planned:new Map(),queue:new Map(),physical:new Map(),running:null,retryAt:Infinity};
+        const priorLook=previous?.lookFallback||displayed;
+        const lookFallback=priorLook?.bundle&&priorLook.revision===revision&&
+          visualIdentity(priorLook.player,true,false)===visualIdentity(player,true,false)&&
+          !sameWorldIdentity(priorLook,scope)?priorLook:null;
+        worldPrime={...scope,handoff,lookFallback,planned:new Map(),queue:new Map(),physical:new Map(),running:null,retryAt:Infinity};
         if(previous)for(const entry of worldPoses.values())if(entry!==handoff&&!sameWorldIdentity(entry,scope)&&
-            (sameWorldIdentity(entry,previous)||entry===previous.handoff)){
+            !(entry.bundle&&sameWorldIdentity(entry,lookFallback))&&
+            (sameWorldIdentity(entry,previous)||sameWorldIdentity(entry,previous.lookFallback)||entry===previous.handoff)){
           releaseWorldPose(entry,'appearance-changed');
         }
         previous?.queue.clear();
@@ -752,7 +767,8 @@
       return true;
     }
     function retryWorldVisual(){
-      for(const entry of worldPoses.values())if(!entry.promise&&(entry.state==='failed'||hasFailedSlot(entry.bundle))){
+      if(worldPrime)worldPrime.retryAt=performance.now();
+      for(const entry of worldPoses.values())if((!worldPrime||sameWorldIdentity(entry,worldPrime))&&!entry.promise&&(entry.state==='failed'||hasFailedSlot(entry.bundle))){
         entry.retries=0;
         entry.retryAt=performance.now();
       }
@@ -793,6 +809,24 @@
       const exact={...drawOptions,action,weaponless};
       const now=publish?performance.now():null;
       let painted=requested,paintOptions=exact;
+      const plan=sameWorldIdentity(worldPrime,requested)?worldPrime:null;
+      if(publish&&plan?.lookFallback){
+        const previous=retainedAppearancePose(plan,exact);
+        if(!requested.bundle||plan.queue.size||plan.running||worldPreparation().failed.length){
+          // Use the same direction, phase and pose of the prior outfit during
+          // an appearance-only refresh. No idle substitution during a swing.
+          if(previous?.bundle.draw(ctx,previous.player,exact)){
+            worldDrawn={entry:previous,at:now,time:exact.time,progress:exact.progress,timing:exact.timing};
+            return true;
+          }
+        }else{
+          const fallback=plan.lookFallback;plan.lookFallback=null;
+          for(const entry of worldPoses.values())if(sameWorldIdentity(entry,fallback)){
+            if(plan.handoff===entry)plan.handoff=null;
+            releaseWorldPose(entry,'appearance-ready');
+          }
+        }
+      }
       if(!requested.bundle?.draw(ctx,player,exact)){
         if(!publish)return false;
         const held=sameWorldIdentity(worldPrime,requested)?worldPrime.handoff:null;
@@ -935,7 +969,7 @@
       return true;
     }
     const peerVisual=()=>({draws:peerDraws,poses:peerPoses.size,displayed:[...peerStates].map(([id,{requested,displayed}])=>({id,requested:requested?.options,state:requested?.state,positionRevision:displayed?.entry.revision,exact:displayed?.entry===requested,coverage:displayed?.entry.bundle?.coverage??[]}))});
-    return {ready,snapshot,draw,drawPeer,retainPeers,peerVisual,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,combatVisualState,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
+    return {ready,snapshot,draw,drawPeer,retainPeers,peerVisual,drawFittedAvatar,drawWorldPortrait,height,ensure,prepareVisual,worldVisual,worldReady,combatVisualState,preparationFor,requestWorldVisual,primeWorldVisual,warmWorldVisual,clearWorldVisual,retryWorldVisual,drawWorldVisual,stepWalk,walkPose,projectileOrigin,panel,preview,setDraft,apply,discard,valid,resolve:player=>state==='ready'?resolve(player):null};
   }
   root.MarePaperDoll96Lobby={create,enabled,defaults,slots,outfit,appearanceLook,assetReferences,validateRelease,frameAt,directionOf,actions:Object.freeze(actions),restAliases,worldAction,selectWorldHD,selectWorldHDOnly,portraitPlayer};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.MarePaperDoll96Lobby;

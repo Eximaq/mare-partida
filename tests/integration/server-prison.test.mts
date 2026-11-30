@@ -79,7 +79,15 @@ test('receipt failure rolls back the entire prison victory, box, counters and mo
 
 test('floor ten unlocks the original achievement and floor 100 grants a level 3 box before exiting',async()=>authDatabase(async(f)=>{
  const a=await actor(f.service);await seedFloor(f,a,10);await kill(f,a);assert((await a.read()).achievements.entries.find((x:any)=>x.id==='floors-0').ready);await a.doit('achievement.claim',{achievementId:'floors-0'});assert.equal((await a.read()).talents.earned,1);
- await a.doit('world.return');await seedFloor(f,a,100);const before=await a.read();await kill(f,a);const last=await a.read();assert.equal(last.prison.cleared,100);assert.equal(last.originalInventory.inventory.length,before.originalInventory.inventory.length+1);
+ await a.doit('world.return');
+ await f.pool.query('UPDATE mare_game.character_progression SET level=199 WHERE character_id=$1',[a.c.id]);
+ await seedFloor(f,a,99);await kill(f,a);
+ await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{prison,transitionAt}',to_jsonb((extract(epoch from clock_timestamp())*1000-1)::bigint)),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id]);
+ await tickWorldBattles(f.pool);
+ assert.equal((await a.read()).world.mapId,'lobby');assert.equal((await a.read()).prison.cleared,99);
+ await assert.rejects(a.doit('prison.enter',{floor:100}),{code:'prison_level_required'});
+ await f.pool.query('UPDATE mare_game.character_progression SET level=200 WHERE character_id=$1',[a.c.id]);
+ await a.doit('prison.enter',{floor:100});const before=await a.read();await kill(f,a);const last=await a.read();assert.equal(last.prison.cleared,100);assert.equal(last.originalInventory.inventory.length,before.originalInventory.inventory.length+1);
  const box=last.originalInventory.inventory.find((i:any)=>i.id==='impel-milestone-100');assert.equal(box.origin,'Impel Down · Andar 100');assert.equal(box.boundToCharacter,undefined);
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{prison,transitionAt}',to_jsonb((extract(epoch from clock_timestamp())*1000-1)::bigint)),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id]);await tickWorldBattles(f.pool);assert.equal((await a.read()).world.mapId,'lobby');assert(!(await a.read()).battle.prison);
 }));
