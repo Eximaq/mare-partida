@@ -1260,7 +1260,7 @@
     el.dataset.chatAt=String(t.getTime());box.append(el);
     while(box.children.length>90)box.firstElementChild.remove();
     if(follow)box.scrollTop=box.scrollHeight;
-  }}
+  }
   function toast(text,type='normal'){let box=$('toastContainer'),el=document.createElement('div');el.className='toast '+type;el.textContent=text;box.appendChild(el);while(box.children.length>3)box.firstElementChild.remove();setTimeout(()=>el.remove(),3500);}
   const acquisitionBuffer=MareAcquisitionNotices.create();let acquisitionSerial=0,visibleAcquisition=null,lootTick=0;
   function rewardNotice({gold=0,xp=0,item=null,quantity=1,resource=null,eventId=null}={}){
