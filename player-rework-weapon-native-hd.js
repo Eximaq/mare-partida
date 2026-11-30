@@ -2615,10 +2615,12 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
  function bootStamp(r,s,images){
   const track=r.bootTrack,row=track.phases[Number(s.state)],prefix='tools/rework-combat-wardrobe/assets/';
   const art=images.get(prefix+row.art+'.png'),mask=row.mask&&images.get(prefix+row.mask+'.png'),rear=row.rear&&images.get(prefix+row.rear+'.png');
-  if([art,...(track.splitDepth?(row.rear?[rear]:[]):[mask])].some(im=>im?.width!==row.width||im.height!==row.height))throw Error('Invalid fitted boot plate');
+  const maskRect=row.maskRect||[row.x,row.y,row.width,row.height];
+  if([art,...(row.rear?[rear]:[])].some(im=>im?.width!==row.width||im.height!==row.height)||
+     !track.splitDepth&&(mask?.width!==maskRect[2]||mask?.height!==maskRect[3]))throw Error('Invalid fitted boot plate');
   function draw(ctx,image){
    ctx.save();if(track.mirror){ctx.translate(640,0);ctx.scale(-1,1);}
-   if(image===mask)ctx.drawImage(image,row.x,row.y);
+   if(image===mask)ctx.drawImage(image,maskRect[0],maskRect[1]);
    else ownedImage(ctx,'boots',image===rear?'sole-rear':'sole-front',image===rear?row.rear:row.art,image,[row.x,row.y]);ctx.restore();
   }
   return {row,art,mask,rear,draw};

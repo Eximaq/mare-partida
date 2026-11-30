@@ -104,8 +104,22 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   while(headPartsCache.size>8){const oldest=headPartsCache.keys().next().value;for(const c of Object.values(headPartsCache.get(oldest)))if(c?.getContext)c.width=1;headPartsCache.delete(oldest);}
   return parts;
  }
+ function uncoveredOrbIdentity(source){
+  if(source?.item!==17||!source.orbAnatomy||source.ownGauntletHead||
+     !['east','west'].includes(source.direction)||source.density!==4||source.nativeCanvas?.join(',')!=='640,640')return source;
+  const rig=source.orbAnatomy,d=rig.pack.directions[source.direction],head=d.layers.find(l=>l.slot==='headBase'),url=rig.images[head?.source];
+  if(!head||head.frames||head.binding?.kind!=='rigid'||head.binding.a!=='NECK'||head.binding.b!=='NOSE'||
+     !/^assets\/[a-f0-9]{64}\.png$/.test(url))return source;
+  // The fused orb still owns a male HEAD when no helmet pass is mounted.
+  // Declare the same real identity pass used with a helmet; it owns no gear.
+  const ownGauntletHead={headKey:head.source,headPath:'tools/rework-weapon-layers-hd/'+url,
+   hideHair:false,sharedFemaleHead:true};
+  const coat=source.fittedCoatPlate;
+  return {...source,ownGauntletHead,...(coat?{fittedCoatPlate:{...coat,base:uncoveredOrbIdentity(coat.base)}}:{})};
+ }
  function resolve(player,options,source,{adaptBody=false}={}){
   if(!isFemale(player)||player.zoanTransformed||!source||source.body!=='male'||source.omitted?.length||source.visualDegraded)return null;
+  source=uncoveredOrbIdentity(source);
   const requested=requestEquipment(player);if(!requested)return null;
   const look=cloneLook(player);if(requested.head!=null&&!root.MareHeadgear?.hidden(player))look.head=requested.head;
   const direction=options.direction,head=femaleHeads.get(direction);

@@ -459,6 +459,34 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
   tronco M/F nas três direções passaram na integração; o relógio 118 de
  20 ticks/oito poses e a arte de armamento são preservados.
 
+### Retomada: máscaras dos pés em espada, adagas, disparo e foco
+
+- O preenchimento externo da máscara trabalhava sobre uma imagem apoiada em
+  array somente de leitura; o flood fill não persistia. O gerador agora usa
+  uma cópia gravável. A máscara pode ter recorte próprio (`maskRect`), sem
+  mudar o recorte, os bytes ou a identidade da arte aprovada da bota.
+- Dois pacotes atualizados: 240 máscaras de espada/disparo/foco e 80 de
+  adagas. As 320 artes e seus retângulos permanecem intactos. Aberturas
+  intencionais, canela e posições aprovadas são preservadas.
+- A evidência recuperada cobre 92 contextos e 736 poses, sem pixels opacos
+  novos nem alterações acima dos pés; 96 pares inferiores M/F coincidem.
+  O teste direto `rework-attack-boot-masks.test.cjs` passou na integração
+  em 14,3 s. Reaproveitados os ciclos e as comparações já produzidos.
+- Limite explícito: esta correção é dos receptores laterais. A bota 148
+  nas adagas NORTH tem calibração e composição próprias, ainda em ajuste.
+
+### Retomada: identidade feminina no foco lateral sem chapéu
+
+- O foco 17 só acionava a passagem de cabeça quando havia equipamento de
+  cabeça visível. Sem chapéu ou com ele oculto, a composição feminina podia
+  falhar com `Female shared rig has no verified head render pass`.
+- O receptor lateral assinado agora declara a cabeça anatômica existente
+  como passagem de identidade, independentemente do equipamento. Mantém
+  rosto/cabelo femininos, aparência salva, corpo, arma e roupas compartilhados.
+- Teste direto aprovado: 32 quadros dos ciclos EAST/WEST; sem chapéu e
+  chapéu oculto são idênticos. Retirar o item preserva a aparência; o rosto
+  difere do masculino e a região corporal continua igual. Sem suíte geral.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências

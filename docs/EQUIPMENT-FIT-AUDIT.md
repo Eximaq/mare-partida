@@ -178,10 +178,15 @@ com mistura de pele somente nas bordas translúcidas.
    outros defeitos de trajetória/recorte, em correção. A extensão 137/118
    também segue em conferência; a montagem 172/118 está concluída.
 3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
-4. Chapéus 143/150 concluídos no lote 7. A revisão visual das demais famílias
-   de ataque está em execução, com falhas confirmadas nas máscaras dos pés,
-   em mangas. A montagem 172/118 já foi recuperada. O diadema157 tem ainda
+4. Chapéus 143/150 concluídos no lote 7. A retomada concluiu as 320 máscaras
+   laterais de pés em espada/adagas/disparo/foco, preservando os pixels e
+   recortes das botas. A bota148 nas adagas NORTH segue como causa própria
+   de calibração/composição. Mangas cardinais e extensão137/118 continuam
+   em ajuste; a montagem172/118 já foi recuperada. O diadema157 tem ainda
    os controles de foco lateral17, além de repouso/caminhada do lote6.
+5. Foco17 feminino sem chapéu ou com chapéu oculto: passagem real de cabeça
+   recuperada nas duas laterais; teste de 32 quadros aprovado. Aparência
+   salva, rosto/cabelo próprios e corpo compartilhado preservados.
 
 Cada entrega deve mostrar o antes/depois real, salvar a alteração e distinguir
 correção aplicada, defeito confirmado pendente e suspeita ainda não isolada.
