@@ -5854,7 +5854,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  function lateralPunchSleevePass(base,row,item,player,o){
   const weapon=registeredEquipment(player,o)?.weapon?.item,dir=base.direction,d=base.pack.directions[dir];
   const owned=lateralPunchSleevePanels.find(p=>p.coat===item);
-  if(!owned||!['east','west'].includes(dir)||weapon!=null&&weapon!==2||d.clip.frames!==8||d.clip.fps!==12)return false;
+  if(!owned||!['east','west'].includes(dir)||weapon!=null&&weapon!==2&&weapon!==118||d.clip.frames!==8||d.clip.fps!==12)return false;
   const skin=d.layers.find(l=>l.id==='skin-arms-phase'),source=row.pack.directions[dir];
   return JSON.stringify(skin?.frames)===JSON.stringify(lateralPunchSleeveBody[dir])&&owned.layers.every(p=>
    source.layers.some(l=>l.id===p.id&&l.source===p.source&&!l.frames&&l.binding?.kind==='rigid'));
@@ -7485,7 +7485,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   return {source:origin,refs:[],head:{...(dagger?{daggerHeadRig:dagger,focusScalpSkin:player.appearance96.skinColor}:{}),ownGauntletHead:{
    gear,portrait,headKey:head.source,headPath:path,hideHair:!!portrait&&portrait.hair!=='original'||hideHair||!!shape&&shape.hair!=='original',paddingPhysical:pad[0],
    ...(!portrait&&!named&&[143,150].includes(item)&&player.appearance96?.hairStyle==='original'&&(base.compassAnatomy||base.orbAnatomy||base.fusedFocusAnatomy||base.orderedSwordFit||dagger)?{crownHair:item}:{}),
-   ...(player.__femaleSharedReceiver&&base.item===17&&base.orbAnatomy?{sharedFemaleHead:true}:{}),
+   ...(player.__femaleSharedReceiver&&[17,122].includes(base.item)&&base.orbAnatomy?{sharedFemaleHead:true}:{}),
    ...(shape?{style:{shape,named,eye,hideHair}}:{})}}};
  }
  // The approved lateral source contains four clothing tracks shared by all

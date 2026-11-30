@@ -17,7 +17,7 @@ const api=make({fetchJSON:async f=>json(f),loadImage}),world=runtime('paper-doll
 const weapons=json('tools/paper-doll-96-v3/weapons.json'),positions=json('hd-position-approved.json');
 
 
-const actor=gender=>({classId:items[17].type,appearance96:global.MareCharacterAppearance.normalize({gender,skinColor:'light',hairColor:'black',hairStyle:'original',eyeColor:'blue'}),equipment:{coat:{def:130},legs:{def:22},boots:{def:148},gloves:{def:25},weapon:{def:17}}});
+const actor=(gender,weapon)=>({classId:items[weapon].type,appearance96:global.MareCharacterAppearance.normalize({gender,skinColor:'light',hairColor:'black',hairStyle:'original',eyeColor:'blue'}),equipment:{coat:{def:130},legs:{def:22},boots:{def:148},gloves:{def:25},weapon:{def:weapon}}});
 async function capture(player,direction,all=true){
  const options={consumer:'world',action:'attack-focus',direction},saved=JSON.stringify(player),source=world.selectWorldHDOnly(api,weapons,player,options);assert(source);
  const bundle=await api.prepareConfiguration([{player,options}],{inspectPositions:true,resolve:()=>({player,options,source})});
@@ -32,8 +32,8 @@ async function capture(player,direction,all=true){
 function crop(f,[x0,y0,x1,y1]){const out=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=((y+f.pad)*f.width+x+f.pad)*4;out.push(...f.pixels.subarray(i,i+4));}return Buffer.from(out);}
 (async()=>{
  await api.ready;assert.equal(api.snapshot().state,'ready');let frames=0;
- for(const direction of ['east','west']){
-  const player=actor('feminino'),saved=JSON.stringify(player.appearance96),bare=await capture(player,direction);
+ for(const weapon of [122,17])for(const direction of ['east','west']){
+  const player=actor('feminino',weapon),saved=JSON.stringify(player.appearance96),bare=await capture(player,direction);
   player.equipment.head={def:143};player.preferences={hideHeadgear:true};const hidden=await capture(player,direction);
   assert.deepEqual(hidden.clock,bare.clock);assert.equal(bare.frames.length,8);assert.equal(hidden.source.femaleSharedBase.nativeHeadgear,undefined);
   for(let n=0;n<bare.frames.length;n++){
@@ -41,9 +41,17 @@ function crop(f,[x0,y0,x1,y1]){const out=[];for(let y=y0;y<y1;y++)for(let x=x0;x
   }
   delete player.equipment.head;delete player.preferences;const removed=await capture(player,direction,false),gold=bare.frames.find(x=>x.frame===4);
   assert.equal(Buffer.compare(removed.frames[0].pixels,gold.pixels),0,'removing hidden equipment retains the same face/hair');assert.equal(JSON.stringify(player.appearance96),saved);
-  const male=(await capture(actor('masculino'),direction,false)).frames[0],face=direction==='east'?[276,141,301,169]:[211,141,236,169];
+  const malePlayer=actor('masculino',weapon),male=(await capture(malePlayer,direction,false)).frames[0],face=direction==='east'?[276,141,301,169]:[211,141,236,169];
   assert.notEqual(Buffer.compare(crop(gold,face),crop(male,face)),0,'a male face cannot satisfy female head ownership');
   assert.equal(Buffer.compare(crop(gold,[0,240,512,512]),crop(male,[0,240,512,512])),0,'clothing and weapon remain shared below the head');
+  player.equipment.head={def:143};const visible=await capture(player,direction,false);
+  assert(visible.frames[0].info.femaleHeadIdentity,'visible helmet retains actual female identity');
+  assert.notEqual(Buffer.compare(visible.frames[0].pixels,gold.pixels),0,'visible helmet must render');
+  assert.equal(Buffer.compare(crop(visible.frames[0],[0,240,512,512]),crop(gold,[0,240,512,512])),0,'helmet visibility preserves body and weapon');
+  malePlayer.equipment.head={def:143};const maleVisible=(await capture(malePlayer,direction,false)).frames[0];
+  assert.notEqual(Buffer.compare(crop(visible.frames[0],face),crop(maleVisible,face)),0,'visible helmet cannot substitute a male face');
+  assert.equal(JSON.stringify(player.appearance96),saved);
+  console.log('PASS focus'+weapon,direction,'eight phases bare=hidden143; removal, visible143, male face/body controls');
  }
- console.log('PASS uncovered female focus17:',frames,'cycle frames; E/W bare=hidden, restored appearance, distinct face and shared body');
+ console.log('PASS uncovered female focus17/122:',frames,'cycle frames; E/W bare=hidden143, visible143, restored appearance, distinct face and shared body');
 })().catch(e=>{console.error(e);process.exitCode=1;});

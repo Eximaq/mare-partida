@@ -487,6 +487,45 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
   chapéu oculto são idênticos. Retirar o item preserva a aparência; o rosto
   difere do masculino e a região corporal continua igual. Sem suíte geral.
 
+### Retomada: mangas na tecnologia 118
+
+- A arma118 usa o mesmo corpo assinado do soco lateral; a guarda de roupas
+  aceitava somente ausência de arma ou arma2. O mesmo registro de manga
+  agora atende118 quando fontes, juntas e relógio do corpo coincidem.
+- A mudança alcança6/7/130/137/144. As peças158/165/179 continuam em seus
+  receptores próprios e foram preservadas. Cinco contextos de posição da
+  roupa bloqueiam herança antiga incompatível; os1.426 registros anteriores
+  foram mantidos. Revisão30896,1.431 registros.
+- Regressão direta aprovada:24 checkpoints de manga longa, E/W e M/F.
+  As64 capturas antes/depois da137 cobrem os dois ciclos e os dois corpos;
+  os16 pares corporais coincidem. Mantém20 ticks e oito poses do ataque118,
+  sem substituir a arma nem confundir metal dourado com pele.
+
+### Retomada: mesma causa de cabeça no Orbe122
+
+- A revisão da categoria encontrou somente dois itens no receptor lateral
+  `approvedBareOrbPreview`:17 (Orbe das Correntes) e122 (Orbe do Trovão de
+  Skypiea). Os dois têm os mesmos quatro contratos de cabeça rígida por
+  direção. O122 reproduzia a falha sem chapéu e não declarava a identidade
+  feminina na passagem com chapéu visível.
+- Estendidas apenas as duas guardas de identidade para17/122; fontes,
+  âncoras e equipamento são preservados. RED observado no122 antes do
+  ajuste, GREEN no mesmo renderizador com as duas linhas corrigidas.
+-64 quadros E/W confirmam igualdade exata entre sem chapéu e143 oculto.
+ 143 visível desenha o chapéu e mantém rosto feminino; remover restaura a
+  aparência. Controles masculinos e região corporal compartilhada mantidos.
+
+### Retomada: aviso de posição da espada0 NORTH
+
+- O deslocamento antigo de outro receptor (`[-238,-1]`) era herdado pela
+  montagem atual e rejeitado como recorte de `attachment` na fase0.
+- Um registro de pose neutro para a assinatura atual conserva a espada
+  já desenhada pelo fallback de validação e impede a herança incompatível.
+  Os16 quadros M/F ficaram byte a byte idênticos, com relógio preservado
+  e nenhum aviso. Os1.431 registros anteriores foram mantidos; revisão30897.
+- A configuração foi validada pelo `hd-position.js`. Nenhuma arte ou
+  orientação da espada foi substituída.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -499,9 +538,10 @@ que piorou uma peça de outra direção.
 
 ## Pendências distintas preservadas
 
-- A família lateral de oito mangas está concluída sem arma/arma 2. A revisão
-  cardinal confirmou outras trilhas NORTH/SOUTH e a extensão 137/118,
-  que seguem em correção própria. Casaco172, luvas e fases conservadas
+- A família lateral de oito mangas está concluída sem arma/arma2, e a
+  extensão118 foi concluída nos receptores correspondentes. A revisão
+  cardinal confirmou outras trilhas NORTH/SOUTH em correção. Casaco172,
+  luvas e fases conservadas
   das botas já estão concluídos conforme as seções acima.
 - Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
   do diadema 157 no lote 6 cobre repouso/caminhada nas famílias verificadas.

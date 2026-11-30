@@ -105,7 +105,7 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   return parts;
  }
  function uncoveredOrbIdentity(source){
-  if(source?.item!==17||!source.orbAnatomy||source.ownGauntletHead||
+  if(![17,122].includes(source?.item)||!source.orbAnatomy||source.ownGauntletHead||
      !['east','west'].includes(source.direction)||source.density!==4||source.nativeCanvas?.join(',')!=='640,640')return source;
   const rig=source.orbAnatomy,d=rig.pack.directions[source.direction],head=d.layers.find(l=>l.slot==='headBase'),url=rig.images[head?.source];
   if(!head||head.frames||head.binding?.kind!=='rigid'||head.binding.a!=='NECK'||head.binding.b!=='NOSE'||

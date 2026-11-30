@@ -174,19 +174,21 @@ com mistura de pele somente nas bordas translúcidas.
 
 1. Botas: as sete fases conservadas de 134/162/176/183 foram concluídas no
    lote 7, preservando o registro das calças e as aberturas intencionais.
-2. Oito mangas laterais concluídas sem arma/arma 2. A revisão N/S confirmou
-   outros defeitos de trajetória/recorte, em correção. A extensão 137/118
-   também segue em conferência; a montagem 172/118 está concluída.
+2. Oito mangas laterais concluídas sem arma/arma2. A extensão118 está
+   concluída nas cinco peças que usam a mesma família;158/165/179 preservam
+   seus receptores próprios. A montagem172/118 está concluída. A revisão
+   N/S confirmou outros defeitos de trajetória/recorte, em correção.
 3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
 4. Chapéus 143/150 concluídos no lote 7. A retomada concluiu as 320 máscaras
    laterais de pés em espada/adagas/disparo/foco, preservando os pixels e
    recortes das botas. A bota148 nas adagas NORTH segue como causa própria
-   de calibração/composição. Mangas cardinais e extensão137/118 continuam
-   em ajuste; a montagem172/118 já foi recuperada. O diadema157 tem ainda
+   de calibração/composição. Mangas cardinais continuam em ajuste;
+   a montagem172/118 já foi recuperada. O diadema157 tem ainda
    os controles de foco lateral17, além de repouso/caminhada do lote6.
-5. Foco17 feminino sem chapéu ou com chapéu oculto: passagem real de cabeça
-   recuperada nas duas laterais; teste de 32 quadros aprovado. Aparência
-   salva, rosto/cabelo próprios e corpo compartilhado preservados.
+5. Focos17/122 femininos sem chapéu ou com chapéu oculto: passagem real de
+   cabeça recuperada nas duas laterais;64 quadros aprovados na categoria.
+   Chapéu143 visível, aparência salva, rosto/cabelo próprios e corpo
+   compartilhado preservados.
 
 Cada entrega deve mostrar o antes/depois real, salvar a alteração e distinguir
 correção aplicada, defeito confirmado pendente e suspeita ainda não isolada.
