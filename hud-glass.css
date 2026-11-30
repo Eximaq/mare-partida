@@ -382,8 +382,9 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   transform: none;
   width: max-content;
   max-width: calc(100vw - 2 * var(--hud-edge));
-  min-height: 30px;
-  padding: 6px 9px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 4px 8px;
   gap: 6px;
   border-radius: 10px;
   font: 500 11px/1.4 var(--glass-type);
@@ -4018,18 +4019,24 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
   #app #worldLoading > div::before, #app.hud-nautical #bossBanner:not(.hidden) { animation: none; }
 }
 
-/* Keep the port selector on the same material as the map and HUD controls. */
-#app.hud-nautical #lobbyChannel {
-  background: var(--glass-surface);
-  border: 1px solid var(--glass-line);
-  border-radius: 8px;
+/* One compact HUD row for latency, frame rate and the current lobby channel. */
+#app.hud-nautical #onlinePerformance #lobbyChannel {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  margin-block: -4px;
+  padding-inline: 6px 2px;
+  border-inline-start: 1px solid var(--glass-line);
   color: var(--glass-gold);
-  font: 650 13px/1.25 var(--glass-type);
-  font-variant-numeric: tabular-nums;
-  text-shadow: none;
-  box-shadow: inset 0 1px 0 #ffffff0d;
+  font: inherit;
+  white-space: nowrap;
 }
-#app.hud-nautical #lobbyChannel:focus-visible,
+#app.hud-nautical #onlinePerformance button#lobbyChannel { pointer-events: auto; cursor: pointer; }
+#app.hud-nautical #onlinePerformance button#lobbyChannel:hover { text-decoration: underline; }
+#app.hud-nautical #onlinePerformance #lobbyChannel[hidden] { display: none; }
+#app.hud-nautical #onlinePerformance button#lobbyChannel:focus-visible,
 #app.hud-nautical #floatingChat .chat-tabs button:focus-visible {
   outline: 2px solid var(--glass-gold);
   outline-offset: -2px;

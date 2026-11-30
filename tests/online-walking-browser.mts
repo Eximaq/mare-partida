@@ -78,8 +78,8 @@ await authDatabase(async f=>{
    const meter=await p.evaluate(()=>MareGameSession.network);
    assert.ok(meter.rttMs>=240,'HTTP ping includes injected 250ms network delay');
    assert.match(await p.locator('#onlinePerformance strong').innerText(),/^\d+ ms$/);
-   assert.match(await p.locator('#onlinePerformance span').innerText(),/^\d+ FPS$/);
-   assert.equal(await p.locator('#onlinePerformance > *').count(),2);
+   assert.match(await p.locator('#onlinePerformance span:not(#lobbyChannel)').innerText(),/^\d+ FPS$/);
+   assert.equal(await p.locator('#onlinePerformance > :not(#lobbyChannel)').count(),2);
    captures.push({kind:'click',mapId,target,frames:await p.evaluate('window.captureMotion=false;window.motion')});
    await p.unroute('**/v1/**');
   }

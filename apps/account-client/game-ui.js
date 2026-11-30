@@ -286,7 +286,34 @@
     meter.id='onlinePerformance';meter.setAttribute('aria-label','Conexão e desempenho');
     const ping=document.createElement('strong'),stats=document.createElement('span');
     meter.append(ping,stats);(document.getElementById('app')||document.body).append(meter);
+    let channelLabel;
+    function renderChannel(){
+      const channel=client.available && (!hooks.inLobby || hooks.inLobby()) && client.data?.online?.lobby?.channel;
+      if(!channel){
+        if(channelLabel && !channelLabel.hidden)channelLabel.hidden=true;
+        return;
+      }
+      if(!channelLabel){
+        channelLabel=document.createElement(hooks.openLobbyChannels?'button':'span');
+        channelLabel.id='lobbyChannel';
+        if(hooks.openLobbyChannels){
+          channelLabel.type='button';
+          channelLabel.onclick=hooks.openLobbyChannels;
+          channelLabel.setAttribute('aria-haspopup','dialog');
+        }
+        meter.append(channelLabel);
+      }
+      const label='Canal '+channel.id;
+      if(channelLabel.textContent!==label)channelLabel.textContent=label;
+      const hint=label+' · '+channel.occupancy+'/'+channel.capacity+(hooks.openLobbyChannels?' · Escolher canal':'');
+      if(channelLabel.title!==hint){
+        channelLabel.title=hint;
+        channelLabel.setAttribute('aria-label',hint);
+      }
+      if(channelLabel.hidden)channelLabel.hidden=false;
+    }
     function renderPerformance(){
+      renderChannel();
       const socket=client.realtime;
       const sample=(socket?.connected?socket:client.network)||{};
       const rtt=client.available&&Number.isFinite(sample.rttMs)?Math.round(sample.rttMs):'—';
@@ -524,6 +551,7 @@
     );
     client.subscribe(() => {
       hooks.sync();
+      renderChannel();
       if (!client.data) redirectToLogin();
       render();
     });

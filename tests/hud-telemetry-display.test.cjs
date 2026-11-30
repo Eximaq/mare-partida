@@ -4,14 +4,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 
-test('HUD shows only game round-trip latency and FPS, including when the measurement is unavailable',()=>{
+test('one compact HUD shows round-trip latency, FPS and the active lobby channel',()=>{
   const timers=[],elements=new Map();
   const element=()=>({children:[],attrs:{},dataset:{},textContent:'',append(...nodes){this.children.push(...nodes);for(const n of nodes)if(n.id)elements.set(n.id,n);},setAttribute(k,v){this.attrs[k]=v;}});
   const app=element();
   const client={available:true,data:{online:{}},network:{rttMs:92.7,ageMs:120,intervalMs:756.4},subscribe(){}};
   const context={document:{createElement:element,body:app,getElementById:id=>id==='app'?app:null,addEventListener(){}},setInterval:fn=>timers.push(fn),clearInterval(){},addEventListener(){}};
   vm.runInNewContext(fs.readFileSync('apps/account-client/game-ui.js','utf8'),context);
-  context.MareOnlineGameUI.mount(client,{sync(){},message(){}});
+  let opened=0;
+  context.MareOnlineGameUI.mount(client,{sync(){},message(){},openLobbyChannels(){opened++;}});
   const tick=timers[0];tick();
   const meter=elements.get('onlinePerformance');
   assert.equal(meter.children[0].textContent,'93 ms');
@@ -22,6 +23,21 @@ test('HUD shows only game round-trip latency and FPS, including when the measure
   tick();assert.equal(meter.children[0].textContent,'37 ms');
   client.realtime.rttMs=null; tick();assert.equal(meter.children[0].textContent,'— ms');
   client.realtime.connected=false;tick();assert.equal(meter.children[0].textContent,'93 ms');
+  client.data.online.lobby={channel:{id:2,occupancy:3,capacity:24}};
+  tick();
+  const channel=meter.children[2];
+  assert.equal(channel?.textContent,'Canal 2');
+  assert.equal(channel.id,'lobbyChannel');
+  assert.equal(app.children.length,1);
+  channel.onclick();
+  assert.equal(opened,1);
+  client.data.online.lobby.channel={id:4,occupancy:1,capacity:24};
+  tick();
+  assert.equal(channel.textContent,'Canal 4');
+  assert.equal(meter.children.length,3);
+  client.data.online.lobby=null;
+  tick();
+  assert.equal(channel.hidden,true);
   client.available=false;tick();assert.equal(meter.children[0].textContent,'— ms');
   assert.equal(meter.dataset.stale,'true');
 });
