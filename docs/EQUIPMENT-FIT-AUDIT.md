@@ -192,7 +192,7 @@ de arte ou registro de posição foi alterado por esse sublote.
 | --- | --- |
 | 129, 136, 164, 171, 178 | Sem a causa de cabelo duplicado do 157; políticas de cabelo preservadas. |
 | 143, 150 | Copa corrigida no lote 7, com franja, nuca, rosto e cor próprios preservados. Quatro direções, M/F e receptores de ataque conferidos; nenhuma ampliação do chapéu. A identidade feminina do foco lateral17 e a sobreposição do chapéu nas adagas SOUTH também foram corrigidas. |
-| 157 | Cabelo base ocultado sob o penteado incorporado no lote 3. No lote 6, continuidade idle/walk e contorno feminino NORTH corrigidos com 12 registros próprios dos planos 512/768, usando a geometria já aprovada. A margem de composição da espada 0 alterava a assinatura e fazia o tamanho perder o ajuste. |
+| 157 | Cabelo base ocultado sob o penteado incorporado no lote 3. No lote 6, continuidade idle/walk e contorno feminino NORTH corrigidos com 12 registros próprios dos planos 512/768, usando a geometria já aprovada. A margem de composição da espada 0 alterava a assinatura e fazia o tamanho perder o ajuste. Na continuação, cinco registros próprios restauram NORTH nos ataques sem arma, foco31, espada0, adagas12 e disparo4; a camada do equipamento coincide com a geometria já aprovada. |
 | 18, 19 | Excluídos por instrução do proprietário; não reativados nem alterados. |
 
 ## Estado após as entregas desta rodada
@@ -221,3 +221,19 @@ de arte ou registro de posição foi alterado por esse sublote.
 
 Cada entrega deve mostrar o antes/depois real, salvar a alteração e distinguir
 correção aplicada, defeito confirmado pendente e suspeita ainda não isolada.
+
+## Continuação sem repetir os lotes concluídos
+
+- Cobertura anterior recuperada: disparo4 já teve 40 configurações e270 poses
+  únicas de mangas, luvas e calças inspecionadas. A revisão havia encontrado
+  somente as máscaras de botas já corrigidas. Os27 pares corporais M/F
+  daquela revisão coincidem; essa matriz não foi recapturada.
+- Diadema157 NORTH nos ataques: a fonte do equipamento e seu encaixe físico
+  são os mesmos da referência aprovada, com64 pixels de margem. Os ataques
+  perdiam tamanho/deslocamento e deixavam pele no topo feminino. Cinco
+  registros assinados recuperam120% e[-5,-8], sem alterar as calibrações
+  existentes.30 quadros por estado: arte isolada idêntica à referência,
+  zero mudanças abaixo da cabeça e contorno superior feminino26/14→0.
+- Nova revisão de mangas de espada/adagas, pistolas114, luvas do foco
+  lateral e chapéus129/171 em andamento. Só defeitos distintos dos lotes
+  concluídos entram nesta continuação.

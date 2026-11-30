@@ -605,6 +605,24 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
   corresponde byte a byte ao candidato que passou a regressão final.
   A revisão visual confirmou encaixe, silhueta e leitura das falanges.
 
+### Continuação: diadema157 NORTH nos ataques
+
+- A auditoria partiu das famílias ainda não cobertas; não repetiu idle/walk.
+  O receptor640 mantém a imagem157, a anatomia da cabeça e a origem física
+  da referência aprovada, acrescentando64 pixels de margem. Os ataques
+  estavam sem os registros de tamanho/posição e exibiam pele acima do
+  penteado feminino.
+- Cinco registros próprios, para ataque sem arma, foco31, espada0, adagas12
+  e disparo4, restauram120% e[-5,-8]. Revisão30900,1.440 registros; todos
+  os1.435 anteriores preservados. As outras direções não foram alteradas.
+-30 quadros por estado em dez contextos M/F: a camada isolada do diadema
+  é pixel a pixel igual à geometria já aprovada, após normalizar a margem.
+  Zero alterações abaixo de y=240 no plano640. A faixa superior feminina
+  passa de26 pixels de contorno quente (14 em duas poses de adagas) para0.
+  A nuca e a borda inferior do penteado permanecem cobertas.
+- Os registros foram aceitos pelo renderizador real sem avisos. Esta é
+  uma correção de calibração, sem novo raster ou mudança da aparência salva.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. Os defeitos
@@ -624,8 +642,11 @@ que piorou uma peça de outra direção.
   mangas longas. A cobertura das dez luvas no punho frontal também foi
   concluída. Casaco172, demais luvas e fases conservadas das botas estão
   concluídos conforme as seções acima.
-- Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
-  do diadema 157 no lote 6 cobre repouso/caminhada nas famílias verificadas.
+- Disparo4: a evidência anterior de40 configurações/270 poses únicas
+  confirma mangas, luvas e calças sem nova falha; não recapturar essa matriz.
+- Diadema157: NORTH nos cinco ataques descritos acima agora conserva a
+  geometria aprovada. Mangas de espada/adagas, pistolas114, luvas laterais
+  de foco e chapéus129/171 estão sob revisão dos defeitos novos.
 
 Este registro descreve o lote aplicado e o trabalho restante; não declara
 todos os equipamentos perfeitos em todas as combinações de animação.
