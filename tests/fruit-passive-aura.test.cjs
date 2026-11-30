@@ -39,11 +39,14 @@ test('fruits without a dedicated sheet draw no generic gold particles', () => {
   }
 });
 
-test('authored sheets and the Beri loading fallback are retained', () => {
-  assert.deepEqual(events('kuku_kuku', {sheet: true}), [['sheet']]);
-  assert.deepEqual(events('beri_beri', {sheet: true}), [['sheet']]);
-  assert.deepEqual(events('beri_beri'), [['particle'], ['particle'], ['particle']]);
-  assert.deepEqual(events('kuku_kuku', {sheet: true, layer: 'front'}), []);
+test('Kuku and Beri have no passive aura, with or without loaded art', () => {
+  for (const id of ['kuku_kuku', 'beri_beri']) {
+    for (const sheet of [true, false]) {
+      for (const layer of ['back', 'front']) assert.deepEqual(events(id, {sheet, layer}), [], id);
+    }
+  }
+  assert.deepEqual(events('future_authored', {sheet: true}), [['sheet']]);
+  assert.deepEqual(events('future_authored', {sheet: true, layer: 'front'}), []);
 });
 
 test('Rank S keeps its existing renderer and Phoenix human scale', () => {
