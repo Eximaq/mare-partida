@@ -92,7 +92,7 @@ Trocar FPS ou deslocar o ciclo inteiro não resolve a diferença de amplitude.
 | 9 | Caminhada EAST/WEST corrigida no lote 4; neutralizar os ajustes antigos piorava o encaixe. |
 | 134 | Registro EAST/WEST aplicado no lote 5; WEST F11 concluído no lote 7. Canela da calça curta e boca oval SOUTH preservadas. |
 | 141 | Calçado aberto: não aplicar o critério de cobertura de uma bota fechada. |
-| 148 | Registro EAST/WEST aplicado no lote 5, reduzindo calcanhar/ponta expostos. NORTH/SOUTH conservam o lote 1. |
+| 148 | Registro EAST/WEST aplicado no lote 5, reduzindo calcanhar/ponta expostos. Na retomada, máscaras próprias corrigem NORTH em adagas, espada e foco; as duas calibrações antigas das adagas foram normalizadas. SOUTH conserva o lote 1. |
 | 155 | Nenhuma nova falha de bota suficientemente isolada nesta amostra. |
 | 162 | Registro EAST/WEST aplicado no lote 5; WEST F11 concluído no lote 7, preservando a boca da bota. |
 | 169 | Sandália: aberturas e aro pertencem ao desenho. |
@@ -131,10 +131,25 @@ sete registros alterados, 1.409 preservados. Regressão focada passou.
 | Itens | Resultado e pendência |
 | --- | --- |
 | 6, 7 | Soco lateral concluído no lote 7: manga acompanha o ombro e o antebraço real cruza à frente da camisa. Sem arma/arma 2, E/W e M/F. |
-| 130, 137, 144, 165, 179 | Ordem da manga WEST idle/walk corrigida no lote 2; soco lateral concluído no lote 7 com trajetória medida, forro próprio e faixa da capa144 fixa. A auditoria cardinal posterior tem correções adicionais em andamento. |
+| 130, 137, 144, 165, 179 | Ordem da manga WEST idle/walk corrigida no lote 2; soco lateral concluído no lote 7 com trajetória medida, forro próprio e faixa da capa144 fixa. A retomada também corrigiu as juntas e os recortes dos receptores cardinais assinados, conforme o escopo abaixo. |
 | 151 | Revisado; o protótipo genérico de soco eliminava tecido legítimo e foi descartado. |
 | 158 | Ordem da manga corrigida no lote 2. No lote 5, a manga WEST da caminhada sem arma foi registrada sobre o braço nos 16 quadros; o tecido original do tronco/cinto foi preservado para não abrir o recorte que existia na fonte. Resultado compartilhado nos dois personagens e controles fora do escopo idênticos. Soco lateral registrado no lote 7; a manga estreita acompanha a extensão. |
 | 172 | Soco lateral perdia o núcleo do casaco e painéis com identificador próprio; a reflexão de manga era perdida ao montar o corpo WEST. Restauração EAST/WEST aplicada no lote 4. No lote 6, NORTH recupera os painéis próprios e o comprimento das mangas acompanha a trilha medida do braço. A fresta lateral F2 foi fechada no lote 7 com tecido da própria manga. A montagem com118 foi recuperada E/W/N; o cotovelo no foco NORTH também foi corrigido, assim como130/137. |
+
+Na retomada, o soco NORTH também foi corrigido nas mangas 6/7/130/137/158/165.
+As juntas seguem o braço desenhado; o tecido do próprio item cobre a união
+do cotovelo em 130/158/165. Fragmentos de barra permanecem no casaco fixo,
+e os retornos antigos de 158/165 não acompanham mais a manga articulada.
+A aplicação exige os rasters e painéis assinados; fontes diferentes não
+recebem o ajuste. Dois testes diretos, incluindo preservação da mão,
+passaram na integração.
+
+No soco SOUTH, as mangas longas 130/137/144/158/165/172/179 acompanham o
+encurtamento projetado do braço, fecham as duas junções dos cotovelos e
+respeitam a silhueta real do punho em F3–5. O filete fixo da130 fica no
+casaco. As peças6/151 permanecem idênticas nos controles; a identidade
+feminina e os saves são preservados. O teste direto do conjunto passou
+com a configuração de posições aprovada, sem novos ajustes JSON.
 
 ### Luvas
 
@@ -161,6 +176,11 @@ F0/1/2/6/7. O registro preserva o próprio item, a silhueta, a outra mão e
 F3/4/5.320 quadros por estado, 40 contextos; material opaco igual em M/F,
 com mistura de pele somente nas bordas translúcidas.
 
+A retomada isolou outra causa no soco SOUTH F3–5: a luva conservava a
+mão aberta estreita sobre o punho frontal ampliado. Os dez modelos
+compartilham a causa; a ligação ao material próprio de punho do atlas
+e o preenchimento do vão da pose aberta estão em correção.
+
 ### Cabeças
 
 | Itens | Resultado e pendência |
@@ -177,13 +197,16 @@ com mistura de pele somente nas bordas translúcidas.
 2. Oito mangas laterais concluídas sem arma/arma2. A extensão118 está
    concluída nas cinco peças que usam a mesma família;158/165/179 preservam
    seus receptores próprios. A montagem172/118 está concluída. A revisão
-   N/S confirmou outros defeitos de trajetória/recorte, em correção.
-3. Luvas: pendência concluída no lote 7, nos dois corpos e nos dez modelos.
+   NORTH foi concluída nas seis peças com os painéis assinados. SOUTH
+   foi concluída nas sete mangas longas com a mesma causa.
+3. Luvas: as pendências do lote7 foram concluídas nos dois corpos e nos
+   dez modelos. O punho frontal do soco SOUTH, isolado na retomada,
+   está em correção.
 4. Chapéus 143/150 concluídos no lote 7. A retomada concluiu as 320 máscaras
    laterais de pés em espada/adagas/disparo/foco, preservando os pixels e
    recortes das botas. A bota148 NORTH também foi concluída em adagas,
    espada e foco, com duas calibrações antigas normalizadas e máscaras
-   próprias; os outros nove modelos foram preservados. Mangas cardinais continuam em ajuste;
+   próprias; os outros nove modelos foram preservados. Mangas NORTH/SOUTH concluídas;
    a montagem172/118 já foi recuperada. O diadema157 tem ainda
    os controles de foco lateral17, além de repouso/caminhada do lote6.
 5. Focos17/122 femininos sem chapéu ou com chapéu oculto: passagem real de

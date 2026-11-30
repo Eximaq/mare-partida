@@ -542,6 +542,45 @@ do casaco e do diadema. As cabeças 18/19 continuam excluídas.
   a canela visível e as demais peças permanecem preservados. O aviso
   anterior da espada0 já foi corrigido no sublote de calibração acima.
 
+### Retomada: mangas NORTH no soco compartilhado
+
+- As peças 6/7/130/137/158/165 usavam juntas de outra projeção e painéis
+  rígidos. O registro agora acompanha ombro, cotovelo e punho reais nos
+  seis quadros móveis, com o mesmo corpo assinado já usado pela172.
+- As partes fixas de torso/barra são separadas das mangas. As junções
+  internas de130/158/165 recebem somente tecido próprio, limitado pela
+  silhueta do braço e preservando gola e núcleo. O punho claro da130
+  continua na manga; os retornos legados158/165 não criam saliências na
+  cintura quando a fonte móvel já fornece esse material.
+- F0/F7 são preservados. A guarda compara fontes, painéis, relógio e
+  anatomia; a decisão ocorre na composição interna, inclusive quando uma
+  arma usa um invólucro sobre o corpo, sem forçar outras famílias de arte.
+- Três registros neutros bloqueiam herança incompatível nas peças6/130/137.
+  Revisão30899,1.435 registros; os1.432 anteriores ficam intactos.
+- Os dois testes diretos passaram na integração em22,8s: movimento das
+  mangas longas e fechamento do cotovelo, com pixels da mão preservados.
+  Sintaxe, configuração de posição e diff conferidos.
+
+### Retomada: mangas SOUTH no soco compartilhado
+
+- As sete mangas longas 130/137/144/158/165/172/179 mantinham comprimento
+  rígido quando o braço se encurta na projeção frontal. O registro por
+  junta e quadro agora acompanha o corpo assinado e usa tecido próprio
+  na sobreposição entre braço e antebraço.
+- O filete pendente da130 é mantido no núcleo fixo do casaco. Os desenhos
+  de punho, gola e barra das outras peças são preservados. A silhueta da
+  mão nativa protege o punho projetado em F3–5; a manga não o repinta.
+- A base reproduziu falhas de cobertura em nove regiões. O candidato
+  deixou zero pixels de pele exposta nas quatro regiões de cotovelo
+  examinadas em F1/F2 para todas as sete mangas. O teste direto final
+  passou na integração em10,0s, incluindo preservação das mãos e relógio.
+- Os controles6/151 ficaram idênticos em F0/2/4/7. O par144 M/F coincide
+  abaixo da cabeça em F1/2/4;130 feminino com arma2 renderiza F2/F4 sem
+  alterar a aparência salva. A configuração aprovada não cria avisos.
+- Não foi necessário mudar mais registros de posição: o receptor novo
+  da130 não herda os ajustes antigos da117. Revisão30899 preservada.
+  A falha distinta das dez luvas no punho frontal está em correção.
+
 ## Continuidade autorizada
 
 As cinco propostas iniciais estão integradas nos lotes 1–3. As pendências
@@ -556,7 +595,9 @@ que piorou uma peça de outra direção.
 
 - A família lateral de oito mangas está concluída sem arma/arma2, e a
   extensão118 foi concluída nos receptores correspondentes. A revisão
-  cardinal confirmou outras trilhas NORTH/SOUTH em correção. Casaco172,
+  cardinal NORTH foi concluída nas seis peças assinadas, e SOUTH nas sete
+  mangas longas. A cobertura das luvas no punho frontal permanece em
+  correção. Casaco172,
   luvas e fases conservadas
   das botas já estão concluídos conforme as seções acima.
 - Outras famílias de ataque ainda exigem revisão visual própria. O ajuste
