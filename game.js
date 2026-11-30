@@ -475,8 +475,6 @@
       c.drawImage(auraImage,frame*48,0,48,48,Math.round(x-24*scale),Math.round(y-48*scale),Math.round(48*scale),Math.round(48*scale));
     }else if(fruit.id==='akuma_beri_beri'){
       for(let i=0;i<3;i++){const a=time*2.5+i*Math.PI*2/3;c.fillStyle=i%2?'#8a2be2':'#bb51f2';c.fillRect(Math.round(x+Math.cos(a)*22*scale-3*scale),Math.round(y-30*scale+Math.sin(a)*9*scale-3*scale),Math.round(6*scale),Math.round(6*scale));}
-    }else{
-      for(let i=0;i<4;i++){const phase=(time*1.7+i*.25)%1;c.globalAlpha=1-phase;c.fillStyle=i%2?'#ff9e2e':'#ffd700';c.fillRect(Math.round(x+((-1)**i)*(14+i%2*5)*scale),Math.round(y-(24+phase*31)*scale),Math.max(1,Math.round(3*scale)),Math.max(1,Math.round(3*scale)));}
     }
     c.restore();
   }};
