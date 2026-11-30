@@ -5854,7 +5854,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  function lateralPunchSleevePass(base,row,item,player,o){
   const weapon=registeredEquipment(player,o)?.weapon?.item,dir=base.direction,d=base.pack.directions[dir];
   const owned=lateralPunchSleevePanels.find(p=>p.coat===item);
-  if(!owned||!['east','west'].includes(dir)||weapon!=null&&weapon!==2&&weapon!==118||d.clip.frames!==8||d.clip.fps!==12)return false;
+  if(!owned||!['east','west'].includes(dir)||weapon!=null&&![2,118,119,120].includes(weapon)||d.clip.frames!==8||d.clip.fps!==12)return false;
   const skin=d.layers.find(l=>l.id==='skin-arms-phase'),source=row.pack.directions[dir];
   return JSON.stringify(skin?.frames)===JSON.stringify(lateralPunchSleeveBody[dir])&&owned.layers.every(p=>
    source.layers.some(l=>l.id===p.id&&l.source===p.source&&!l.frames&&l.binding?.kind==='rigid'));
@@ -7333,7 +7333,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   })||![d.rest,...d.poses].every(p=>['NECK','NOSE'].every(k=>p[k].x===source.rest[k].x&&p[k].y===source.rest[k].y)))return null;
   const bareHair=source.layers.find(l=>l.slot==='hair').source,skull=bodyPaths+head.source+'.png',
    hide=item!=null&&root.MareHeadgear.resolve({def:item}).hideHair,
-   crown=rig.kind==='daggers'&&[143,150].includes(item)&&(!style||style.hair==='original'),replaceHair=hide||!!style||crown;
+   crown=rig.kind==='daggers'&&[129,143,150,171].includes(item)&&(!style||style.hair==='original'),replaceHair=hide||!!style||crown;
   // Named hair and its crown cut share one authored adjustment on this skull.
   // Extract only its hair/helmet surfaces; the signed face and skin stay live.
   const named=style?.hair.startsWith('hair-')?headRegistry.resolve({body:'male',direction:'south',
@@ -7569,7 +7569,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const origin=portrait?.source||named?.snapshot||(gear?gear.sourceRecord.snapshot+':'+gear.gear.source:'registered-bare-skull');
   return {source:origin,refs:[],head:{...(dagger?{daggerHeadRig:dagger,focusScalpSkin:player.appearance96.skinColor}:{}),ownGauntletHead:{
    gear,portrait,headKey:head.source,headPath:path,hideHair:!!portrait&&portrait.hair!=='original'||hideHair||!!shape&&shape.hair!=='original',paddingPhysical:pad[0],
-   ...(!portrait&&!named&&[143,150].includes(item)&&player.appearance96?.hairStyle==='original'&&(base.compassAnatomy||base.orbAnatomy||base.fusedFocusAnatomy||base.orderedSwordFit||dagger)?{crownHair:item}:{}),
+   ...(!portrait&&!named&&[129,143,150,171].includes(item)&&player.appearance96?.hairStyle==='original'&&(base.compassAnatomy||base.orbAnatomy||base.fusedFocusAnatomy||base.orderedSwordFit||dagger||[129,171].includes(item)&&base.orderedAnatomy)?{crownHair:item}:{}),
    ...(player.__femaleSharedReceiver&&[17,122].includes(base.item)&&base.orbAnatomy?{sharedFemaleHead:true}:{}),
    ...(shape?{style:{shape,named,eye,hideHair}}:{})}}};
  }
@@ -7950,6 +7950,64 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   return {source:route.source,refs:[...new Set(pass.phases.flatMap(p=>[...p.rear,...p.front]))],
    decorator:{field:'signedWeaponGarments',own:{phases:pass.phases,...(pass.coatAssets?{coatAssets:pass.coatAssets}:{})}}};
  }
+ // The original South pistol generator classified everything below a raised
+ // wrist as hardware. Reconstruct only the fixed garment core from that coat's
+ // own signed panels; the source images and calibration identity stay intact.
+ const southPistolSeams={6:[[369,242],[361,251],[359,264],[356,282],[415,282],[415,236],[380,238]],7:[[369,238],[362,250],[358,270],[354,289],[411,291],[411,235],[380,236]],130:[[370,244],[368,249],[357,257],[350,261],[350,283],[355,305],[359,325],[360,348],[408,349],[408,240],[381,242]],137:[[363,244],[359,249],[355,260],[355,278],[355,298],[361,316],[362,351],[369,362],[416,362],[416,253],[377,244]],144:[[351,278],[354,285],[365,295],[380,304],[393,309],[403,309],[409,338],[408,344],[371,344],[367,329],[361,317],[353,311]],151:[[354,268],[366,273],[379,271],[385,268],[407,293],[413,338],[412,358],[368,358],[364,340],[360,323],[355,311]],158:[[351,291],[363,301],[377,308],[393,314],[401,322],[406,345],[401,356],[371,356],[365,334],[363,319],[356,309]],165:[[352,264],[361,269],[379,275],[387,277],[412,314],[411,346],[393,359],[371,359],[365,329],[358,308],[353,289]],172:[[358,276],[365,280],[372,277],[384,278],[394,284],[409,317],[412,345],[398,359],[378,359],[369,348],[366,321],[363,299]],179:[[352,276],[362,279],[370,280],[374,291],[380,313],[387,332],[389,348],[387,355],[365,356],[362,337],[358,314],[354,299]]};
+ const southPistolLining={144:[349,350,386],158:[356,358,395],179:[357,359,393]};
+ function southPistolCoreRecord(base,slot,item,cloth){
+  if(slot!=='torso'||base.item!==114||base.direction!=='south'||!southPistolSeams[item])return null;
+  const row=outfitById.get(cloth.origin),d=row?.pack?.directions?.south;
+  if(!d||row.body!=='male'||row.direction!=='south')return null;
+  const parts=d.layers.filter(l=>l.id.startsWith('coat'+item)&&l.depth>=0).sort((a,b)=>a.depth-b.depth)
+   .map(l=>l.source||l.frames?.[0]);
+  if(!parts.length||parts.some(k=>!row.sourceRefs.includes(k)||!cloth.parts.includes(k)))return null;
+  const padded=row.pack.frame?.width===128&&row.pack.frame?.height===128&&row.pack.pivot?.x===64&&row.pack.pivot?.y===112;
+  return {item,parts,padding:parts.map(k=>padded||row.sourceRasterPadding?.[k]?.sourceSize===512&&row.sourceRasterPadding[k].offset===64?64:0)};
+ }
+ function southPistolInside(x,y,polygon){
+  let hit=false;
+  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+   const a=polygon[j],b=polygon[i],dx=b[0]-a[0],dy=b[1]-a[1];
+   if((x-a[0])*dy===(y-a[1])*dx&&x>=Math.min(a[0],b[0])&&x<=Math.max(a[0],b[0])&&y>=Math.min(a[1],b[1])&&y<=Math.max(a[1],b[1]))return true;
+   if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;
+  }
+  return hit;
+ }
+ function southPistolCoreEntry(r,frame,entry){
+  const cloth=r.fusedFirearmCloth,core=cloth?.southPistolCore;
+  if(!core||frame<5||frame>7)return entry;
+  const original=cloth.frames[frame].front;
+  if(!original)return entry;
+  const key='core:'+core.item+':'+frame,cache=entry.pistolClothTiles;let repaired=cache.get(key);
+  if(!repaired){
+   const full=makeCanvas(640,640),fc=full.getContext('2d');
+   core.parts.forEach((sha,i)=>{
+    const im=entry.images.get(ownOutfitPaths+sha+'.png');
+    if(!im||im.width!==im.height||![512,640].includes(im.width)||im.width===512&&core.padding[i]!==64)throw Error('Changed original South pistol coat panel');
+    fc.drawImage(im,im.width===512?64:0,im.width===512?64:0);
+   });
+   const pixels=fc.getImageData(0,0,640,640),raw=pixels.data,shape=southPistolSeams[core.item],lining=southPistolLining[core.item],main=fc.createImageData(640,640);
+   for(let y=336;y<638;y++)for(let x=0;x<638;x++){
+    const i=(y*640+x)*4,inside=southPistolInside(x,y,shape)||southPistolInside(640-x,y,shape);
+    if(!inside)main.data.set(raw.subarray(i,i+4),i);
+    else if(lining&&y<lining[0]){
+     const [start,top,end]=lining,shift=Math.round((start-y)*.18),sy=top+Math.floor((start-y)/8);
+     const sx=x>=345-shift&&x<end-shift?x+shift:x>=640-end+shift&&x<640-345+shift?x-shift:-1;
+     if(sx>=0){const j=(sy*640+sx)*4;main.data.set(raw.subarray(j,j+4),i);}
+    }
+   }
+   const im=entry.images.get(combatPlatePath(original[0]));
+   repaired=makeCanvas(640,640);const ctx=repaired.getContext('2d');ctx.drawImage(im,original[1],original[2]);
+   const fixed=ctx.getImageData(0,0,640,640);
+   for(let y=338;y<640;y++)for(let x=2;x<640;x++){
+    const i=(y*640+x)*4,j=((y-2)*640+x-2)*4;
+    if(fixed.data[i+3]===0&&main.data[j+3])fixed.data.set(main.data.subarray(j,j+4),i);
+   }
+   ctx.putImageData(fixed,0,0);full.width=1;cache.set(key,repaired);
+  }
+  return {...entry,pistolClothMaterial:new Map(entry.pistolClothMaterial).set(original[0],repaired)};
+ }
  function fusedFirearmClothes(base,slot,item){
   const row=base.direction==='south'?combatWardrobe?.southFusedClothes?.[base.item]:base.item===114?combatWardrobe?.pistolRecoilClothes?.[base.direction]:null;
   const cloth=row?.items[slot+item];
@@ -7958,7 +8016,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
      base.sourceArchiveSHA256!==row.archive||base.states.length!==row.pins.length||base.fps!==row.fps||base.timeline.join(',')!==row.clock.join(',')||
      base.states.some((s,f)=>s.approved?.sha256!==row.pins[f]||!s.atomic||s.layers.length!==1||s.layers[0].operation!=='source-over'))return null;
   return {source:cloth.origin+'@'+row.id,refs:[...new Set(cloth.phases.flatMap(p=>[p.front?.[0],p.rear?.[0]].filter(Boolean)))],
-   decorator:{field:'fusedFirearmCloth',own:{frames:cloth.phases.map(p=>({...p,owner:slot==='pants'?'legs':slot==='torso'?'coat':slot}))}}};
+   decorator:{field:'fusedFirearmCloth',own:{frames:cloth.phases.map(p=>({...p,owner:slot==='pants'?'legs':slot==='torso'?'coat':slot})),southPistolCore:southPistolCoreRecord(base,slot,item,cloth)}}};
  }
  function fixedRifleLower(base,slot,v,player,o){
   const bank=combatWardrobe?.northRiflePants,item=v.item;
@@ -8083,7 +8141,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const track=northStaffTrack(base),bank=combatWardrobe?.northStaffWardrobe;
   if(!track)return null;
   if(slot==='gloves'&&bank.gloves?.[item]){
-   const parts=track.frames.map(row=>[{url:combatPlatePath(row.gloves[item]),x:175,y:172}]);
+   const parts=track.frames.map(row=>[{url:combatPlatePath(row.gloves[item]),x:175,y:172,handPose:row.pose}]);
    return {source:bank.gloves[item]+'@'+track.source,refs:[],decorator:{field:'northStaffFit',own:{parts}}};
   }
   if(slot==='torso'){
@@ -8121,8 +8179,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const fit=record.northStaffFit,result=composeFrame(fit.base,frame,entry),ctx=result.canvas.getContext('2d');
   const paint=url=>{const im=entry.images.get(url);if(!im)throw Error('Missing North staff garment');return im;};
   if(fit.parts){
-   for(const [i,{url,x,y,behind}] of fit.parts[frame].entries()){
-    ctx.save();if(behind)ctx.globalCompositeOperation='destination-over';ownedImage(ctx,fit.positionOwner,'panel-'+i,url,paint(url),[x,y]);ctx.restore();
+   for(const [i,{url,x,y,behind,handPose}] of fit.parts[frame].entries()){
+    const material=handPose?weaponRegistry.fillFocusGloveGaps(paint(url),'staff/'+handPose,x,y):paint(url);
+    ctx.save();if(behind)ctx.globalCompositeOperation='destination-over';ownedImage(ctx,fit.positionOwner,'panel-'+i,url,material,[x,y]);ctx.restore();
    }
    return {...result,info:{...result.info,source:record.id}};
   }
@@ -8220,13 +8279,15 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  function northFocusGloves(base,slot,item){
   const bank=combatWardrobe?.northFocusGloves,hands=bank?.items[item];
   if(slot!=='gloves'||!hands||!northFocusReceiver(base))return null;
-  const forms=northFocusHandForms(base,bank),pass=[];if(!forms)return null;
+  const forms=northFocusHandForms(base,bank),pass=[],coverage=[];if(!forms)return null;
   for(const [f,kind] of forms.entries()){
    const fore=hands.far[f][kind],near=hands.near[f].normal;
    if(!fore||!near)return null;
    pass.push({behind:fore.behind,grip:fore.grip,far:fore.hand,near:near.hand});
+   coverage.push(Object.entries(pass[f]).filter(([,sha])=>sha).map(([part,sha])=>({url:combatPlatePath(sha),
+    key:part==='near'?'north/near/'+f+'/normal/hand':'north/far/'+f+'/'+kind+'/'+({far:'hand'}[part]||part)})));
   }
-  return {source:bank.sourceArchive+'/north/gloves-'+item,refs:[...new Set(pass.flatMap(p=>Object.values(p).filter(Boolean)))],northGloveTrack:pass};
+  return {source:bank.sourceArchive+'/north/gloves-'+item,refs:[...new Set(pass.flatMap(p=>Object.values(p).filter(Boolean)))],northGloveTrack:pass,focusGloveCoverage:coverage};
  }
  function sideFocusTrousers(base,slot,item,player){
   if(slot!=='pants'||base.body!=='male'||base.action!=='attack-focus'||base.fps!==12||base.density!==4||
@@ -8309,7 +8370,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   // The signed focus rig supplies the actual near hand used to fit the
   // orb material; its far hand is the original articulated staff gesture.
   const hands=[staff.items[item].left,orb.items[item].right].map(p=>p.map(row=>row.art));
-  return {source:base.id.split(':')[0]+'/gloves-'+item+'@'+staff.sourceArchive,refs:[...new Set(hands.flat())],orderedGloves:hands};
+  const coverage=hands[0].map((sha,f)=>[{url:combatPlatePath(sha),key:'side/staff/left/'+f},
+   {url:combatPlatePath(hands[1][f]),key:'side/orb/right/'+f}]);
+  return {source:base.id.split(':')[0]+'/gloves-'+item+'@'+staff.sourceArchive,refs:[...new Set(hands.flat())],orderedGloves:hands,focusGloveCoverage:coverage};
  }
  function lateralOrbGloves(base,slot,item){
   if(slot!=='gloves'||!base.orbAnatomy||base.body!=='male'||base.action!=='attack-focus'||base.hdKind!=='weapon')return null;
@@ -8323,7 +8386,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
     body.operation==='source-over'&&gear.operation==='source-over'&&restore.operation==='replace-rgba-under-mask';
   }))return null;
   const hands=['left','right'].map(side=>cloth[side].map(p=>p.art));
-  return {source:source+'/gloves-'+item+'@'+bank.sourceArchive,refs:[...new Set(hands.flat())],orderedGloves:hands};
+  const coverage=hands[0].map((sha,f)=>[{url:combatPlatePath(sha),key:'side/orb/left/'+f},
+   {url:combatPlatePath(hands[1][f]),key:'side/orb/right/'+f}]);
+  return {source:source+'/gloves-'+item+'@'+bank.sourceArchive,refs:[...new Set(hands.flat())],orderedGloves:hands,focusGloveCoverage:coverage};
  }
  function lateralStaffGloves(base,slot,item){
   if(slot!=='gloves'||base.body!=='male'||base.hdKind!=='weapon'||base.action!=='attack-focus'||!(base.orderedAnatomy||base.fusedFocusAnatomy))return null;
@@ -8355,8 +8420,10 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    return {...s,layers:[...s.layers,...overlays].sort((a,b)=>a.depth-b.depth)};
   });
   const near=scepter?scepter.right[item]:cloth.right;
+  const coverage=cloth.left.map((row,f)=>[{url:combatPlatePath(row.art),key:'side/staff/left/'+f},
+   {url:combatPlatePath(near[f].art),key:'side/'+(scepter?'scepter':'staff')+'/right/'+f}]);
   return {source:(scepter?'cetro121-perfil':bank.receiver)+'/gloves'+item+'@'+base.direction,staffGloveStates:states,
-   refs:[...new Set([...cloth.left,...near].map(p=>p.art).concat(scepter?scepter.occlusion:[]))]};
+   refs:[...new Set([...cloth.left,...near].map(p=>p.art).concat(scepter?scepter.occlusion:[]))],focusGloveCoverage:coverage};
  }
  function relicSideCoat(base,slot,item){
   if(slot!=='torso'||!base.relic32SideBlue||base.item!==32||base.action!=='attack-focus')return null;
@@ -8503,7 +8570,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    passes.set(slot,independentPassCache.get(key)||null);
   }
   return assembleIndependentPose({base,weapon,request,passes,pose,poseCanMount,grip,
-   originalHairCrown:player.appearance96?.hairStyle==='original'&&[143,150].includes(request.head?.item)?request.head.item:null});
+   originalHairCrown:player.appearance96?.hairStyle==='original'&&[129,143,150,171].includes(request.head?.item)?request.head.item:null});
  }
  function assembleIndependentPose(plan,unavailable=new Map()){
   if(plan.firearmRecovery)return restoreNamedFirearm(plan,unavailable);
@@ -8587,6 +8654,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    mounted.originalHairCrown=plan.originalHairCrown;
   const staffHands=active.get('gloves')?.staffGloveStates;
   if(staffHands)mounted.states=staffHands;
+  if(active.get('gloves')?.focusGloveCoverage)mounted.focusGloveCoverage=active.get('gloves').focusGloveCoverage;
   if(active.get('gloves')?.orderedGloves)mounted.orderedGloves=active.get('gloves').orderedGloves;
   if(active.get('gloves')?.swordGloves)mounted.swordGloves=active.get('gloves').swordGloves;
   if(active.get('torso')?.northSleeves)mounted.northSleeves=active.get('torso').northSleeves;
@@ -10271,7 +10339,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }
  const combatPlatePath=h=>'tools/rework-combat-wardrobe/assets/'+h+'.png';
  function focusScalpFiles(r,frame){
-  const anatomy=r.compassAnatomy||r.orbAnatomy||r.fusedFocusAnatomy||r.orderedSwordFit?.rig||r.daggerHeadRig;
+  const anatomy=r.compassAnatomy||r.orbAnatomy||r.fusedFocusAnatomy||r.orderedAnatomy||r.orderedSwordFit?.rig||r.daggerHeadRig;
   const rebuild=r.ownGauntletHead.hideHair||r.ownGauntletHead.crownHair||r.ownGauntletHead.sharedFemaleHead;
   if(r.daggerHeadRig&&rebuild)return anatomy.pack.directions[r.direction].layers.map(l=>bodyPaths+(l.frames?.[frame]||l.source)+'.png');
   return anatomy&&rebuild?anatomy.pack.directions[r.direction].layers.map(l=>
@@ -10339,8 +10407,8 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    const {firearmLegs,...base}=r;return [...new Set([...filesFor(base,frame),...firearmLegs.flatMap(l=>[l.track[frame].front,l.track[frame].rear].filter(Boolean).map(tile=>combatPlatePath(tile[0])))])];
   }
   if(r.fusedFirearmCloth){
-   const {base,frames}=r.fusedFirearmCloth;
-   return [...new Set([...filesFor(base,frame),...[frames[frame].front,frames[frame].rear].filter(Boolean).map(p=>combatPlatePath(p[0]))])];
+   const {base,frames,southPistolCore}=r.fusedFirearmCloth;
+   return [...new Set([...filesFor(base,frame),...(southPistolCore&&frame>=5?southPistolCore.parts.map(k=>ownOutfitPaths+k+'.png'):[]),...[frames[frame].front,frames[frame].rear].filter(Boolean).map(p=>combatPlatePath(p[0]))])];
   }
   if(r.southPunchHeadOuter){
    const {southPunchHeadOuter:h,...base}=r;
@@ -10384,7 +10452,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }if(r.rifleLower){
   const {base,trousers,foot,helmet,rifleCoat}=r.rifleLower;
   return [...new Set([...filesFor(base,frame),...(rifleCoat?[combatPlatePath(rifleCoat[frame][helmet?.hide?'frontBare':'front'])]:[]),...(helmet?[...originalHairGearRegistry.requiredFiles(helmet.gear),
-   bodyPaths+helmet.skull+'.png',...(helmet.hide||[143,150].includes(helmet.gear.item)?[bodyPaths+helmet.hair+'.png']:[])]:[]),...(trousers?[rifleFabricPath(trousers.sha,trousers.pool)]:[]),
+   bodyPaths+helmet.skull+'.png',...(helmet.hide||[129,143,150,171].includes(helmet.gear.item)?[bodyPaths+helmet.hair+'.png']:[])]:[]),...(trousers?[rifleFabricPath(trousers.sha,trousers.pool)]:[]),
    ...(foot?[...foot.rear,...foot.front].map(h=>rifleFabricPath(h)):[])])];
  }if(r.rifleProfileCoat){
   const {rifleProfileCoat,...base}=r;return [...filesFor(base,frame),...Object.values(rifleProfileCoat[frame]).map(combatPlatePath)];
@@ -11048,13 +11116,25 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   }
   cache.set(key,images);return {...entry,images:new Map([...entry.images,...images])};
  }
+ function focusGloveEntry(r,frame,entry){
+  const parts=r.focusGloveCoverage?.[frame];if(!parts)return entry;
+  const images=new Map(entry.images);
+  for(const {url,key} of parts){const original=images.get(url);
+   if(!original)throw Error('Missing signed focus glove material');
+   images.set(url,weaponRegistry.fillFocusGloveGaps(original,key));
+  }
+  return {...entry,images};
+ }
  function composeFrame(r,frame,entry,trackBounds=false){
+  entry.pistolClothTiles??=new Map();
+  entry=southPistolCoreEntry(r,frame,entry);
   entry.lateralPunchGloveTiles??=new Map();
   entry.southPunchGloveTiles??=new Map();
   entry.lateralPunchSleeveTiles??=new Map();
   entry.northPunchSleeveTiles??=new Map();
   entry.southPunchSleeveTiles??=new Map();
   entry=originalCrownEntry(r,frame,entry);
+  entry=focusGloveEntry(r,frame,entry);
   entry=lateralPunchCoat172Entry(r,frame,entry);
   entry=lateralPunchGloveEntry(r,frame,entry);
   entry=northPunchGloveEntry(r,frame,entry);
@@ -11141,7 +11221,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   if(r.southStaffMounted)return composeSouthStaff(r,frame,entry);
   if(r.fusedFirearmCloth){
    const {base,frames}=r.fusedFirearmCloth,result=composeFrame(base,frame,entry);
-   weaponRegistry.paintSouthRifleArms(result.canvas.getContext('2d'),[frames],frame,entry.images);return result;
+   weaponRegistry.paintSouthRifleArms(result.canvas.getContext('2d'),[frames],frame,entry.images,entry.pistolClothMaterial);return result;
   }
   if(r.southPunchHeadOuter)return composeSouthPunchHead(r,frame,entry);
   if(r.southPunchCloth){

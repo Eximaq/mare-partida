@@ -4,7 +4,9 @@ const ITEMS=[129,136,143,150,157,164,171,178],prefix='tools/rework-accessories/a
 // Measured inner brim, relative to the native neck at density four. These
 // closed crowns clip only hair outside the bare skull; fringe and temple
 // pixels over the face remain owned by the original hairstyle.
-const crownInsets={143:{south:-71.07655502392345,north:-33,east:-49,west:-48},
+const crownInsets={129:{south:-40.07655502392345,north:-36,east:-42,west:-42},
+ 171:{south:-40.07655502392345,north:-37,east:-34,west:-34},
+ 143:{south:-71.07655502392345,north:-33,east:-49,west:-48},
  150:{south:-60.07655502392345,north:-39,east:-61,west:-64}};
 const crownTiles=new WeakMap();
 function crownInset(item,direction){return crownInsets[item]?.[direction];}

@@ -104,22 +104,24 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   while(headPartsCache.size>8){const oldest=headPartsCache.keys().next().value;for(const c of Object.values(headPartsCache.get(oldest)))if(c?.getContext)c.width=1;headPartsCache.delete(oldest);}
   return parts;
  }
- function uncoveredOrbIdentity(source){
-  if(![17,122].includes(source?.item)||!source.orbAnatomy||source.ownGauntletHead||
+ function uncoveredFocusIdentity(source){
+  const rig=source?.orbAnatomy||source?.orderedAnatomy||source?.fusedFocusAnatomy;
+  if(![17,121,122,123,124,125,126,127,128].includes(source?.item)||!rig||
      !['east','west'].includes(source.direction)||source.density!==4||source.nativeCanvas?.join(',')!=='640,640')return source;
-  const rig=source.orbAnatomy,d=rig.pack.directions[source.direction],head=d.layers.find(l=>l.slot==='headBase'),url=rig.images[head?.source];
+  const d=rig.pack.directions[source.direction],head=d.layers.find(l=>l.slot==='headBase'),url=rig.images[head?.source];
   if(!head||head.frames||head.binding?.kind!=='rigid'||head.binding.a!=='NECK'||head.binding.b!=='NOSE'||
      !/^assets\/[a-f0-9]{64}\.png$/.test(url))return source;
-  // The fused orb still owns a male HEAD when no helmet pass is mounted.
-  // Declare the same real identity pass used with a helmet; it owns no gear.
+  // Ordered and fused focus rasters bypass the normal head compositor.
+  // Their verified native rig still declares the real NECK/NOSE ownership.
+  // Expose that pass to the shared female identity, retaining any native hat.
   const ownGauntletHead={headKey:head.source,headPath:'tools/rework-weapon-layers-hd/'+url,
-   hideHair:false,sharedFemaleHead:true};
+   hideHair:false,...source.ownGauntletHead,sharedFemaleHead:true};
   const coat=source.fittedCoatPlate;
-  return {...source,ownGauntletHead,...(coat?{fittedCoatPlate:{...coat,base:uncoveredOrbIdentity(coat.base)}}:{})};
+  return {...source,ownGauntletHead,...(coat?{fittedCoatPlate:{...coat,base:uncoveredFocusIdentity(coat.base)}}:{})};
  }
  function resolve(player,options,source,{adaptBody=false}={}){
   if(!isFemale(player)||player.zoanTransformed||!source||source.body!=='male'||source.omitted?.length||source.visualDegraded)return null;
-  source=uncoveredOrbIdentity(source);
+  source=uncoveredFocusIdentity(source);
   const requested=requestEquipment(player);if(!requested)return null;
   const look=cloneLook(player);if(requested.head!=null&&!root.MareHeadgear?.hidden(player))look.head=requested.head;
   const direction=options.direction,head=femaleHeads.get(direction);
@@ -362,7 +364,7 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
      full.layers.find(l=>recoveries.has(l.frames?.[tick]||l.source));
    const dress=r.requested.torso==null&&!r.signedGarment&&torso&&d.layers.some(l=>l.id===torso.id);
    if(!hasHead&&!recoveriesUsed.length&&!dress)return original(ctx,pack,map,options);
-   let layers=d.layers.filter(l=>!HEAD.has(l.slot));
+   let layers=d.layers.filter(l=>!HEAD.has(l.slot)&&!(options.nativeBodyRetained&&l.id===torso?.id));
    // Carry renderers keep the final canvas reflection on their nested base.
    // Its shared pack can match the outer wrapper before ownerOf reaches it.
    const mirrorOwner=(owner.hdKind==='carry'||owner.hdKind==='outfit-carry')&&owner.base?.pack===owner.pack?owner.base:owner;

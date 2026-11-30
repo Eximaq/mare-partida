@@ -377,6 +377,11 @@ const intersect=(a,b)=>a?[Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],
 function inspectingPart(slot,part){
  return !!active&&active.items.has(slot)&&(active.capture?(!active.captureSlots||active.captureSlots.has(slot)):active.offsets.has(JSON.stringify([slot,part,active.phase])));
 }
+const materialOriginals=new WeakMap();
+function registerMaterialImage(painted,original){
+ if(!painted||!original||painted.width!==original.width||painted.height!==original.height)throw Error('Repaired material dimensions differ from the original');
+ materialOriginals.set(painted,materialOriginals.get(original)||original);return painted;
+}
 function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,ownerPart=part,sourceArgs=args,paint=null){
  // Material repair keeps the authored source geometry and calibration key.
  // Only its paint operation changes, under the same visibility and matrix.
@@ -387,7 +392,8 @@ function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,o
   let p=parts.get(part);if(!p)parts.set(part,p={phases:new Map(),sources:new Map()});
   const group=slot==='boots'?bootGroup(active.items.get(slot),ownerPart):null;
   if(p.group===undefined)p.group=group;else if(p.group!==group)p.group=null;
-  const box=extent(ctx,img,args,make);
+  const sourceImage=materialOriginals.get(img)||img;
+  const box=extent(ctx,sourceImage,args,make);
   if(box){
    const w=ctx.canvas.width,h=ctx.canvas.height,lim=limits(box,w,h,sign);
    p.phases.set(phase,intersect(p.phases.get(phase),lim));
@@ -396,7 +402,7 @@ function blit(ctx,slot,part,source,img,args,sign=1,original=null,underlay=null,o
   }
   if(!p.sources.has(phase))p.sources.set(phase,new Set());
   const {a,b,c,d,e,f}=ctx.getTransform();
-  const signature=[source,img.width,img.height,sourceArgs,active.signatureSign??sign];
+  const signature=[source,sourceImage.width,sourceImage.height,sourceArgs,active.signatureSign??sign];
   p.sources.get(phase).add(JSON.stringify([...signature,[a,b,c,d,e,f]]));
   if(slot==='boots'){
    // Describe the same operation as a direct draw in the body's unpadded plane.
@@ -497,9 +503,13 @@ function bodyPlane(pack,density,inset,reflected,paint){
  return scoped({...active,tile:{receiver,reflected,width,inset},signatureSign:active.sign,sign:reflected?-active.sign:active.sign},paint);
 }
 function layer(ctx,l,img,args){
- if(l.positionOwner&&l.positionSource)return blit(ctx,l.positionOwner,l.positionPart||l.id,l.positionSource,img,args,active.sign);
+ const sourceImage=l.positionImage||img,paint=l.positionImage?()=>ctx.drawImage(img,...args):null;
+ if(l.positionOwner&&l.positionSource){
+  const part=l.positionPart||l.id;
+  return blit(ctx,l.positionOwner,part,l.positionSource,sourceImage,args,active.sign,null,null,part,args,paint);
+ }
  const owner=active?.layers.get(l.id);
- if(owner&&owner.sources.has(l.source))return blit(ctx,owner.slot,l.id,l.source,img,args,active.sign);
+ if(owner&&owner.sources.has(l.source))return blit(ctx,owner.slot,l.id,l.source,sourceImage,args,active.sign,null,null,l.id,args,paint);
  anatomy(ctx,member(l),img,args);
 }
 async function digest(value){
@@ -652,6 +662,6 @@ function session(r,player,options,make,captureSlots=null){
  return {visit,finish,configure,availableLayers,footFor,get targets(){return targets;},get moved(){return [...offsets.values()].some(v=>v[0]||v[1]||oriented(v.whole)||oriented(v.foot)||oriented(v.local)||v.layer!=='native');}};
 }
 function offset(slot,part){return active&&!active.capture?active.offsets.get(JSON.stringify([slot,part,active.phase]))||[0,0]:[0,0];}
-const api={empty,validate,slots,key,matches,targetKeyMatches,localRecord,gearOf,positionKey,positionFor,samePart,withPosition,legacyPositions,shareVerified,layerNames,footLabels,unavailableCopyRecord,copyItemDirection,mirrorRecord,styleAt,sharedEquipmentBody,sharedHeadPosition,session,inspectingPart,blit,material,layer,bodyPlane,offset,localClip,original:paint=>scoped(null,paint),get materialCache(){return active?.materialCache;},get active(){return !!active;}};
+const api={empty,validate,slots,key,matches,targetKeyMatches,localRecord,gearOf,positionKey,positionFor,samePart,withPosition,legacyPositions,shareVerified,layerNames,footLabels,unavailableCopyRecord,copyItemDirection,mirrorRecord,styleAt,sharedEquipmentBody,sharedHeadPosition,session,inspectingPart,registerMaterialImage,blit,material,layer,bodyPlane,offset,localClip,original:paint=>scoped(null,paint),get materialCache(){return active?.materialCache;},get active(){return !!active;}};
 root.MareHDPosition=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

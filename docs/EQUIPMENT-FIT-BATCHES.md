@@ -670,3 +670,31 @@ permite restaurar tecido sem invalidar as calibrações. Duas regressões
 reproduziram a falha antes da implementação. As 13 verificações focadas
 passaram, incluindo herança masculina no feminino e aplicação fora do modo
 de inspeção. Os demais lotes da reconstrução ainda estão em andamento.
+
+### Pistola114 SOUTH: núcleo do casaco durante o recuo
+
+Os dez casacos recuperam seu próprio núcleo original nas fases5–7, mantendo
+o encaixe na cintura. Os30 casos masculinos passaram. Os controles com o
+corpo feminino compartilhado conservaram identidade, relógio e posições.
+Nenhum arquivo de arte foi modificado; a pintura usa os painéis originais.
+
+### Tecnologias119/120: mangas EAST/WEST
+
+As duas tecnologias passam pela mesma inscrição de mangas do receptor
+lateral assinado de oito desenhos. A regressão do antebraço interior tinha
+599/509/496/429/534/440 pixels de pele exposta nos casacos130/137/144/158/165/179,
+em609 testemunhas por peça; após a correção os seis casos ficaram em zero.
+A mesma região no feminino compartilhado130 coincide pixel a pixel.
+Os dois IDs continuam resolvidos emEAST/WEST com seus relógios originais.
+
+Foi acrescentada somente uma exceção neutra de pose para o casaco158 com
+arma120 emEAST: o deslocamento herdado[4,-8] deixava o antebraço descoberto.
+Os1.440 registros anteriores continuam idênticos, na mesma ordem.
+
+### Geometria das reparações
+
+O compositor conserva alpha bounds, recorte e assinatura originais enquanto
+pinta o material reconstruído, tanto por callback quanto no compositor de
+camadas. Dez regressões focadas de material, transformação e herança passaram.
+As mangasNORTH, os demais ajustes114, as luvas/cabeças e o loteSOUTH119/120
+continuam sendo integrados separadamente.
