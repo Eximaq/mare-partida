@@ -87,7 +87,7 @@ test('parallel release compatibility still rejects reordered, missing, unknown o
     [...common, ...rows([...progressionNames].reverse())],
   ];
   for (const history of invalidHistories) assert.throws(() => pendingMigrations(plan, history), /Migration history mismatch/);
-  const future = { name: '0094_following_release.sql', checksum: 'future' };
+  const future = { name: '0095_following_release.sql', checksum: 'future' };
   assert.throws(() => pendingMigrations([...plan, future], [...prHistory, future]), /Migration history mismatch/);
   assert.deepEqual(pendingMigrations([...plan, future], [...plan, future]), []);
 });
