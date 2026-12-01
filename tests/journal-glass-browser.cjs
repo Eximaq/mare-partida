@@ -25,7 +25,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    for(const tab of ['event','update','notice','all']){
     await p.locator('[data-journal-tab='+tab+']').click();
     assert.equal(await p.locator('[data-journal-tab='+tab+']').getAttribute('aria-pressed'),'true');
-    assert.equal(await p.locator('.captain-news-item').count(),tab==='all'?18:6);
+    assert.equal(await p.locator('.captain-news-item').count(),tab==='all'?17:tab==='update'?5:6);
    }
    await p.locator('.captain-news').evaluate(e=>{e.scrollTop=e.scrollHeight;});
    assert(await p.locator('.captain-news-item').last().isVisible());

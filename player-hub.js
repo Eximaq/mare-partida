@@ -5,7 +5,7 @@
  const KEY='mare-partida-player-ui-v1',defaults={quality:'high',density:'standard',motion:'normal',largerText:false};
  const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced']};
  let prefs={...defaults},journal=[],journalState='idle',ctx=null,redraw=()=>{},setReducedFX=()=>{},drawPortrait=()=>false;
- let journalOwner=null,serverJournal=[],journalRequest=null,journalCursor=null,journalRefreshAt=0,journalArchived=false;
+ let journalOwner=null,serverJournal=[],journalRequest=null,journalRefreshAt=0;
  let selectedJournal='all',settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
  try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='largerText'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
@@ -26,34 +26,24 @@
  function redrawJournal(){
   const news=document.querySelector('#dialogBody .captain-news');
   if(!news)return;
-  const scroll=news.scrollTop,more=document.activeElement?.matches('[data-journal-more]');
+  const scroll=news.scrollTop;
   redraw();
   const refreshed=document.querySelector('#dialogBody .captain-news');
   if(refreshed)refreshed.scrollTop=scroll;
-  if(more)refreshed?.querySelector('[data-journal-more]')?.focus({preventScroll:true});
  }
- function getServerJournal(before=null){
+ function getServerJournal(){
   const session=ctx.online&&root.MareGameSession,id=session?.data?.character?.id??null;
   if(journalOwner!==id){
-   journalOwner=id;serverJournal=[];journalRequest=null;journalCursor=null;journalRefreshAt=0;journalArchived=false;
+   journalOwner=id;serverJournal=[];journalRequest=null;journalRefreshAt=0;
   }
-  if(!id||journalRequest||(!before&&Date.now()<journalRefreshAt))return;
+  if(!id||journalRequest||Date.now()<journalRefreshAt)return;
   const params=new URLSearchParams({view:'journal'});
-  if(before)params.set('before',before);
   const request={};
   journalRequest=request;
   session.api('/v1/characters/'+encodeURIComponent(id)+'/social?'+params).then(data=>{
    if(journalRequest!==request||!Array.isArray(data?.updates))return;
    const updates=data.updates.filter(x=>x?.type==='update'&&typeof x.id==='string'&&typeof x.title==='string');
-   if(before){
-    const known=new Set(serverJournal.map(x=>x.id));
-    serverJournal.push(...updates.filter(x=>!known.has(x.id)));
-    journalArchived=true;
-   }else{
-    const current=new Set(updates.map(x=>x.id));
-    serverJournal=journalArchived?[...updates,...serverJournal.filter(x=>!current.has(x.id))]:updates;
-   }
-   if(before||!journalArchived)journalCursor=typeof data.nextCursor==='string'?data.nextCursor:null;
+   serverJournal=updates.slice(0,patchLimit);
   }).catch(()=>{}).finally(()=>{
    if(journalRequest!==request)return;
    journalRequest=null;journalRefreshAt=Date.now()+60_000;redrawJournal();
@@ -88,21 +78,41 @@
   const sections=[['welcome','Bem-vindo'],['news','Atualizações']];
   const navigation=sections.map(([key,label])=>'<button type="button" data-journal-page="'+key+'" aria-pressed="'+(journalPage===key)+'">'+label+'</button>').join('');
   const welcome='<article class="journal-welcome" aria-labelledby="journal-greeting">'+
-   '<header><div><h2 id="journal-greeting">Bem-vindo a bordo!</h2><p>O porto já é seu. Durante a beta aberta, você pode experimentar as sete classes, conhecer as rotas de caça e encontrar uma tripulação antes do lançamento.</p></div><img src="assets/ui/captain-hd/morgan-approved.png" alt="" decoding="async"></header>'+
-   '<section><h3>Passe de Apoiador <small>R$ 99,90</small></h3><p>Receba o Visual Completo do Luffy, o título permanente Apoiador, 30 dias de VIP, 10 boosters de XP e 10 de drop. Cada booster dura uma hora.</p><p>No lançamento, o título continua na sua conta, junto com os boosters que restarem e o tempo de VIP ainda ativo. O visual pode ser vendido no Mercado e acompanha o dono.</p></section>'+
-   '<section><h3>VIP <small>7 ou 30 dias</small></h3><p>Ganhe 20% a mais de XP enquanto o VIP estiver ativo. No porto, você também pode editar sua aparência e criar uma tripulação, pagando a taxa de fundação.</p><p>Na loja de Kairoseki, 7 dias custam 10 Kairoseki e 30 dias custam 20.</p></section></article>';
-  return '<div class="journal-window"><nav class="journal-sections" aria-label="Seções do Jornal">'+navigation+'</nav>'+
+   '<header class="journal-cover"><img src="assets/ui/jornal/morgan.webp" alt="" width="760" height="245" decoding="async"><div><h2 id="journal-greeting">Bem-vindo a bordo!</h2><p>Explore sete classes, descubra rotas de caça e encontre sua tripulação antes do lançamento.</p></div></header>'+
+   '<div class="journal-offers"><section class="journal-offer"><div class="journal-offer-heading"><img src="assets/ui/jornal/luffy.webp" width="84" height="84" alt="Visual Completo do Luffy" decoding="async"><div><h3>Passe de Apoiador</h3><strong>R$ 99,90</strong></div></div>'+
+   '<ul><li>Visual do Luffy e título Apoiador</li><li>30 dias de VIP</li><li>10 boosters de XP + 10 de drop</li></ul>'+
+   '<details><summary>O que fica no lançamento?</summary><p>O título é permanente. Você conserva os boosters restantes e os dias de VIP disponíveis. Cada booster dura uma hora. O visual é negociável e fica com seu dono.</p></details></section>'+
+   '<section class="journal-offer"><div class="journal-offer-heading"><img src="assets/ui/jornal/coroa.webp" width="84" height="84" alt="" decoding="async"><div><h3>VIP</h3><strong>+20% de XP</strong></div></div>'+
+   '<ul><li>7 dias · 10 Kairoseki</li><li>30 dias · 20 Kairoseki</li></ul><details><summary>Vantagens no porto</summary><p>Enquanto o VIP estiver ativo, você pode mudar sua aparência e fundar uma tripulação pagando a taxa de fundação.</p></details></section></div></article>';
+
+  return '<div class="journal-window"><nav class="journal-sections" aria-label="Seções do Jornal">'+navigation+'<a class="journal-discord" href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Discord ↗</a></nav>'+
    (journalPage==='welcome'?welcome:journalHTML())+
    '<label class="journal-optout"><input type="checkbox" data-journal-optout'+(welcomeHidden(id)?' checked':'')+'> Não mostrar novamente ao entrar</label></div>';
  }
+ const patchLimit=5;
+ const journalDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
+ function publicationDay(row){
+  const time=Date.parse(row.publishedAt);
+  if(Number.isFinite(time))return journalDay.format(time);
+  return String(row.date||'').replace(/^(\d{2})\/(\d{2})\/(\d{4})$/,'$3-$2-$1');
+ }
+ function recentJournal(rows){
+  const ids=new Set();
+  const unique=rows.filter(row=>{
+   if(!row.id)return true;
+   if(ids.has(row.id))return false;
+   ids.add(row.id);return true;
+  });
+  const patches=unique.filter(row=>row.type==='update')
+   .sort((a,b)=>publicationDay(b).localeCompare(publicationDay(a))).slice(0,patchLimit);
+  return [...patches,...unique.filter(row=>row.type!=='update')];
+ }
  function journalHTML(){
   getJournal();const tabs=[['all','Tudo','news'],['event','Eventos','calendar'],['update','Atualizações','gear'],['notice','Avisos','flag']];
-  const onlineIds=new Set(serverJournal.map(x=>x.id));
-  const items=[...serverJournal,...journal.filter(x=>!onlineIds.has(x.id))].filter(x=>selectedJournal==='all'||x.type===selectedJournal);
-  const more=journalCursor&&['all','update'].includes(selectedJournal)?'<button type="button" class="dialog-button" data-journal-more'+(journalRequest?' disabled':'')+'>Carregar mais atualizações</button>':'';
-  return '<section class="captain-journal" data-captain-journal><header class="captain-editorial"><div class="captain-editorial-copy"><small>NOTÍCIAS OFICIAIS DO KAIZOKU IDLE</small><h2>Jornal do <b>Morgan</b></h2><p>Eventos · Atualizações · Avisos</p></div><img src="assets/ui/captain-hd/morgan-approved.png" alt="Morgan trazendo o jornal a bordo de um navio" class="captain-morgan" draggable="false"></header>'+
+  const items=recentJournal([...serverJournal,...journal]).filter(x=>selectedJournal==='all'||x.type===selectedJournal);
+  return '<section class="captain-journal" data-captain-journal><header class="captain-editorial"><div class="captain-editorial-copy"><small>NOTÍCIAS OFICIAIS DO KAIZOKU IDLE</small><h2>Jornal do <b>Morgan</b></h2><p>Eventos · Atualizações · Avisos</p></div><img src="assets/ui/jornal/morgan.webp" alt="Morgan trazendo o jornal a bordo de um navio" class="captain-morgan" draggable="false"></header>'+
    '<nav class="captain-tabs" aria-label="Categorias do jornal">'+tabs.map(([id,name,i])=>button(name,id,selectedJournal,i).replace('data-captain-tab','data-journal-tab')).join('')+'</nav>'+
-   '<div class="captain-news">'+(items.length?items.map(journalItem).join(''):'<div class="captain-empty">'+icon('news')+'<h3>'+(journalState==='loading'||journalRequest?'Carregando o jornal…':journalState==='error'?'Jornal indisponível no momento':'Nenhuma publicação nesta categoria')+'</h3><p>'+(journalState==='error'?'Não foi possível consultar as publicações.':'Os avisos publicados aparecerão aqui.')+'</p></div>')+more+'</div></section>';
+   '<div class="captain-news">'+(items.length?items.map(journalItem).join(''):'<div class="captain-empty">'+icon('news')+'<h3>'+(journalState==='loading'||journalRequest?'Carregando o jornal…':journalState==='error'?'Jornal indisponível no momento':'Nenhuma publicação nesta categoria')+'</h3><p>'+(journalState==='error'?'Não foi possível consultar as publicações.':'Os avisos publicados aparecerão aqui.')+'</p></div>')+'</div></section>';
  }
  function field(label,value,i='',key=''){return '<div class="captain-fact">'+(i?icon(i):'')+'<div><small>'+E(label)+'</small><strong'+(key?' data-profile-value="'+key+'"':'')+'>'+E(value)+'</strong></div></div>';}
  const sectionHead=(title,note,i)=>'<header class="captain-section-head">'+icon(i)+'<h3>'+E(title)+'</h3>'+(note?'<p>'+E(note)+'</p>':'')+'</header>';
@@ -173,9 +183,11 @@
   return '<section class="captain-settings settings-glass"><nav class="settings-nav" aria-label="Categorias de configurações">'+nav+'</nav><section class="settings-content" id="settings-content" aria-labelledby="settings-category-title"><header class="settings-intro">'+settingIcon(active)+'<div><h3 id="settings-category-title">'+current[1]+'</h3><p>'+current[2]+'</p></div></header>'+
    (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div><p class="settings-storage-note">Preferências de áudio e exibição salvas neste navegador.</p>')+'</section></section>';
  }
- function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
+ let journalTimer=0;
+ function unmount(){if(journalTimer)root.clearTimeout(journalTimer);journalTimer=0;if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
  function render(panel,snapshot){unmount();ctx={...snapshot,stamp:JSON.stringify([snapshot.game.equipment,snapshot.game.preferences?.hideItems,snapshot.game.appearance96,snapshot.game.paperDollLook,snapshot.game.zoanTransformed,snapshot.game.name,snapshot.game.classId,snapshot.game.factionId,snapshot.game.hierarchyTier])};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
  function hydrate(panel){
+  if(panel==='journal'&&document.querySelector('#dialogBody .captain-news'))journalTimer=root.setTimeout(getJournal,61000);
   if(panel!=='myprofile')return;
   const target=document.getElementById('captainProfilePortrait');if(!target)return;
   const started=Date.now();function paint(){portraitFrame=0;if(!target.isConnected)return;const ok=drawPortrait(target,!!ctx.game.preferences?.hideItems),state=document.getElementById('captainPortraitState');if(state){state.textContent=ok?'':'Carregando retrato…';state.hidden=!!ok;}
@@ -199,7 +211,6 @@
    if(journalPage==='news')selectedJournal='update';
    focusedRedraw('[data-journal-page="'+journalPage+'"]');return;
   }
-  if(e.target.closest('[data-journal-more]')){if(journalCursor)getServerJournal(journalCursor);return;}
   const journalTab=e.target.closest('[data-journal-tab]');if(journalTab){selectedJournal=journalTab.dataset.journalTab;focusedRedraw('[data-journal-tab="'+selectedJournal+'"]');return;}
   const profile=e.target.closest('[data-profile-tab]');if(profile){profileTab=profile.dataset.profileTab;focusedRedraw('[data-profile-tab="'+profileTab+'"]');return;}
   const settings=e.target.closest('[data-settings-tab]');if(settings){settingsTab=settings.dataset.settingsTab;settingsExpanded='';focusedRedraw('[data-settings-tab="'+settingsTab+'"]');return;}
