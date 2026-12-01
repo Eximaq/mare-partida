@@ -75,7 +75,9 @@ test('regular monster attacks execute on the new cadence and use one attack mult
   previous=b.seq;
  }
  assert.equal(p.attackSec,1/1.1);
- assert.equal(blows[0].amount,C.incoming(defender,p.attack*.8,false,1,{monster:enemy}));
+ assert.equal(blows[0].amount,C.incoming(defender,p.attack*1.6,false,1,{monster:enemy}));
+ assert.equal(C.monsterAttackPower(100,'boss-dungeon'),80);
+ assert.equal(C.monsterAttackPower(100,'weekly-boss'),80);
  assert(blows.length>=11);
  const interval=(blows.at(-1).t-blows[0].t)/(blows.length-1);
  assert(Math.abs(interval-1000/1.1)<8,interval);

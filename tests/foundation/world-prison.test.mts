@@ -30,3 +30,24 @@ test('the duel catalog preserves official enemies and omits all retired identiti
  assert.equal(P.resolveEncounter({floor:1,type:'crab',token:'impel-1-crab-1'},M).type,'cesar');
  assert(P.resolveEncounter({floor:5,type:'boss',token:'impel-5-boss-1'},M).prisonElite);
 });
+
+test('prison server applies the doubled damage once and upgrades a wounded fight in place',()=>{
+ const first=setup(1),second=setup(2);
+ for(const f of [first,second]){
+  const monster=f.b.mobs[0];Object.assign(f.hero,{x:monster.x-20,y:monster.y});
+  monster.attackClock=0;f.b.auto=false;f.step();
+  const hurt=f.b.events.find((e:any)=>e.type==='hurt')?.amount;
+  assert.equal(hurt,C.incoming(f.stats,f.spec.atk*1.6,false,.85,{monster}));
+ }
+ assert(second.b.hp<first.b.hp);
+ const f=setup(6),m=f.b.mobs[0];
+ const previous='3298aee04b7eb328cc649ab0e2c59ecc8b9b06934ea0e771606f64a0119466cc';
+ f.b.rulesHash=previous;f.b.prison.spec.impelCurveRevision=1;
+ Object.assign(m,{maxHP:1000,hp:250,attack:15,x:m.x+10});const {id,x,prisonToken}=m;
+ E.upgradeBalance(f.b);
+ assert.equal(f.b.rulesHash,E.rulesHash);
+ assert.deepEqual([m.id,m.x,m.prisonToken],[id,x,prisonToken]);
+ assert.equal(m.hp,Math.ceil(f.spec.hp/4));assert.equal(m.attack,f.spec.atk);
+ assert.equal(m.attackSec,f.spec.attackSec);assert.equal(f.b.prison.spec.impelCurveRevision,P.CURVE_REVISION);
+ const saved=structuredClone(f.b);E.upgradeBalance(f.b);assert.deepEqual(f.b,saved);
+});

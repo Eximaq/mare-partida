@@ -32,4 +32,11 @@ function eligible(c,bossMaxHP,healerMaxHP,at){
  if(c.hp<=0||bossMaxHP<=0||healerMaxHP<=0||c.damage<0||c.healing<0||c.combatMs<policy.minCombatMs||c.lastSeen>now||now-c.lastSeen>policy.presenceMs)return false;
  return c.damage>=bossMaxHP*policy.minDamageFraction||c.healing>=healerMaxHP*policy.minHealingFraction;
 }
-module.exports={policy,cycleKey,cycleEnd,canActivate,eligible};
+function damageRanking(contributions){
+ return Object.entries(contributions??{})
+  .filter(([,entry])=>Number.isFinite(entry?.damage)&&entry.damage>0)
+  .map(([id,{damage}])=>({id,damage}))
+  .sort((a,b)=>b.damage-a.damage||a.id.localeCompare(b.id,'en'))
+  .slice(0,10);
+}
+module.exports={policy,cycleKey,cycleEnd,canActivate,eligible,damageRanking};

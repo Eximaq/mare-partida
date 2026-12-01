@@ -90,7 +90,10 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
     await recordDailyProgress(c,a.id,[{id:boss.id,monster:boss}]);
     await c.query('INSERT INTO mare_game.weekly_boss_entitlements(character_id,cycle_key,event_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[a.id,row.cycle_key,row.id]);
    }
-   if(eligible.length)await grantWeeklyBossLoot(c,row.id,eligible);
+   if(eligible.length){
+    const ranked=R.damageRanking(room.contributions) as {id:string}[];
+    await grantWeeklyBossLoot(c,row.id,eligible,rng,new Set(ranked.map(entry=>entry.id)));
+   }
    boss.defeatedAt=now;await c.query("UPDATE mare_game.weekly_boss_events SET status='won',ended_at=$2,version=version+1 WHERE id=$1",[row.id,row.now]);await weeklyAudit(c,'won',null,row.id,{mode:row.mode});
   }
   await storeWeeklyRoom(c,room);await c.query('UPDATE mare_game.weekly_boss_events SET tick_at=$2 WHERE id=$1',[row.id,row.now]);await c.query('COMMIT');budget.commit();

@@ -224,17 +224,18 @@ function upgradeHuntProfiles(b){
  }
 }
 function applyCurrentEncounterBalance(b){
- const prisonSpec=b.prison?.spec?.impelCurveRevision!==1&&b.prison&&prison.resolveEncounter(b.prison.spec,prisonCatalog);
+ const prisonSpec=b.prison?.spec?.impelCurveRevision!==prison.CURVE_REVISION&&b.prison&&prison.resolveEncounter(b.prison.spec,prisonCatalog);
  if(prisonSpec)b.prison.spec=prisonSpec;
  for(const m of b?.mobs||[]){
-  const interval=characters.monsterAttackInterval;
+  const interval=m.source==='impel-down'?(b.prison?.spec?.attackSec??characters.monsterAttackInterval):characters.monsterAttackInterval;
   if(Number.isFinite(m.attackSec)&&m.attackSec!==interval){
    if(!m.telegraph&&m.attackSec>0&&m.attackClock>0)m.attackClock*=interval/m.attackSec;
    m.attackSec=interval;
   }
   if(prisonSpec&&m.source==='impel-down'){
    if(m.maxHP!==prisonSpec.hp)m.hp=m.alive?Math.min(prisonSpec.hp,Math.ceil(prisonSpec.hp*m.hp/Math.max(1,m.maxHP))):0;
-   Object.assign(m,{maxHP:prisonSpec.hp,attack:prisonSpec.atk,defense:prisonSpec.def,magicDefense:prisonSpec.magicDefense});
+   const {hp,atk,def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision}=prisonSpec;
+   Object.assign(m,{maxHP:hp,attack:atk,defense:def,magicDefense,speed,accuracy,attributePoints,impelCurveRevision});
   }
   const area=m.area??b.area;
   if(m.source==='world'&&area==='beach'&&['cesar','boss'].includes(m.type)){
@@ -250,6 +251,8 @@ function upgradeBalance(b){
  applyCurrentEncounterBalance(b);
  if(['343aa156aaefa501811062a36ed756ed84ff26bb00e580265965c5ed9fe5eb16','48356465e459716586317eade359179013312d1e10064108b84e6d1ec92f29a9'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  const previous=b.rulesHash;
+ // The prior live release keeps all encounter state except the updated floor stats.
+ if(previous==='3298aee04b7eb328cc649ab0e2c59ecc8b9b06934ea0e771606f64a0119466cc'){b.rulesHash=rulesHash;return;}
  // The Coby catalog addition is cosmetic. Keep encounters started on main intact.
  if(previous==='6a43895f0ebf42980045ef3cc721dfacc3268d735a4f22670330c0c3f53d12c8'){b.rulesHash=rulesHash;return;}
  if(previous==='4e82332a2478e97c338dce899d03a903b88094411ca7b85fcfc82ecbdfe0c5de'){upgradeHuntProfiles(b);b.rulesHash=rulesHash;return;}
@@ -542,7 +545,7 @@ function step(b,c){
   if(b.hp<=0)return;
   const relative=warning?.weeklyRelative===true;
   if(relative)stats=combatStats(b,c,rt);
-  const attack=characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier);
+  const attack=characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier,m.source);
   if(relative&&!(attack>0))return;
   const genie=b.fruit?.effects.genie;if(genie){fruits.genieDamage(genie,now/1000,attack,physical);if(genie.hp<=0)delete b.fruit.effects.genie;return;}H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);
   if(!warning&&['world','impel-down'].includes(m.source)&&rng()>=characters.hitChance(m.accuracy,stats.evasion)){event(b,'dodge',{id:m.id});return;}

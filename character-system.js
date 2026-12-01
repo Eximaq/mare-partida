@@ -96,7 +96,7 @@
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
     const defenseScale=monster?.source==='world'&&monster.level>=45?2:3;
     const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
-    return monster?.type==='cesar'&&monster.level===5?Math.ceil(dealt/2):dealt;
+    return monster?.source==='world'&&monster.type==='cesar'&&monster.level===5?Math.ceil(dealt/2):dealt;
   }
   // Real recipients only. An eventual party can pass actual allies through the same contract.
   function healRecipients(recipients,amount){
@@ -106,8 +106,8 @@
     });
   }
   const monsterAttackInterval=1/1.1;
-  const monsterAttackPower=amount=>amount*.8;
-  const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.1,worldXpGrowth:1.15,prisonFloorGrowth:1.026,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.06,respawnSpeed:1.5});
+  const monsterAttackPower=(amount,source)=>amount*(source==='world'||source==='impel-down'?1.6:.8);
+  const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.1,worldXpGrowth:1.15,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.06,respawnSpeed:1.5});
   function monsterProfile(base,{role='balanced',bossMultiplier=1,bossStats={},legacy=false}={}){
     const points=earned(base.level)*monsterBalance.attributeBudget;
     const weights={balanced:[.35,.30],tank:[.50,.20],offense:[.25,.50]}[role];

@@ -151,14 +151,23 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
  const defaults=arena?.weeklyBossSpawn&&arena.spawn?Object.fromEntries(D.ids.map((bossId:string)=>[bossId,D.defaultConfig(bossId,{spawn:arena.weeklyBossSpawn,entry:arena.spawn})])):{};
  const rights={cycle:context.cycle};
  const peers:any[]=[];
+ let damageRanking:{name:string;damage:number}[]=[];
  if(current){
   const roster=(await weeklyRoster(c,current.id)).filter(m=>m.connected),ids=roster.map(m=>m.character_id),inputs=await weeklyInputs(c,ids,true),worlds=await readWorlds(c,ids,at),battles=await readBattleRows(c,ids),titles=await displayTitles(c,ids);
-  const names=new Map((await c.query('SELECT id,name,class_id,faction_id FROM mare_game.characters WHERE id=ANY($1::uuid[])',[ids])).rows.map(r=>[r.id,r]));
+  const ranked:{id:string;damage:number}[]=current.mode==='official'&&current.map_id==='marineford'&&
+   current.status==='active'&&current.closes_at>at&&current.simulation?.mobs?.[0]?.hp>0
+   ?R.damageRanking(current.simulation.contributions):[];
+  const publicIds=[...new Set([...ids,...ranked.map(entry=>entry.id)])];
+  const names=new Map((await c.query('SELECT id,name,class_id,faction_id FROM mare_game.characters WHERE id=ANY($1::uuid[])',[publicIds])).rows.map(r=>[r.id,r]));
+  damageRanking=ranked.flatMap(({id,damage})=>{
+   const name=names.get(id)?.name;
+   return name?[{name,damage}]:[];
+  });
   const tiers=await readHierarchyTiers(c,ids);
   for(const m of roster){const input=inputs.get(m.character_id),b=battles.get(m.character_id)?.simulation,w=worlds.get(m.character_id);if(!input||!b||!w||b.weeklyBossInstanceId!==current.id)continue;const f=input.fighter(b),n=names.get(m.character_id);
    const attackPose=publicAttackPose(b,w,n.class_id);
    peers.push({id:m.character_id,displayTitle:titles.get(m.character_id),name:n.name,classId:n.class_id,factionId:n.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:input.state.level,hp:Math.max(0,b.hp),maxHp:f.maxHp,connected:true,world:w,instanceId:current.id,...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,action:attackPose?'attack':'idle',fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b.fruit?.transformed===true,haki:b.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
   }
  }
- return {canManage,...publicInfo,events:rows.map(view),current:current?view(current):null,peers,serverNow:at.toISOString(),rewardPendingCycle:rights?.cycle??null,...(settings?{revision:settings.revision,config:profiles?.akainu??null,profiles,defaults,balance:D.balance,marinefordReady:!!maps().maps.marineford}: {})};
+ return {canManage,...publicInfo,events:rows.map(view),current:current?{...view(current),damageRanking}:null,peers,serverNow:at.toISOString(),rewardPendingCycle:rights?.cycle??null,...(settings?{revision:settings.revision,config:profiles?.akainu??null,profiles,defaults,balance:D.balance,marinefordReady:!!maps().maps.marineford}: {})};
 }
