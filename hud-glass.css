@@ -4412,3 +4412,22 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
     & :is(.port-chat-reply,.port-chat-quote-cancel) { min-height: 32px; }
   }
 }
+
+/* The welcome edition uses the same glass dialog, close control and news feed as the journal. */
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=journal] {
+  & .journal-window { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:8px; width:100%; height:100%; min-height:0; min-width:0; }
+  & .journal-sections { display:flex; gap:4px; border-bottom:1px solid var(--glass-line); }
+  & .journal-sections button { min-height:44px; padding:6px 16px; background:transparent; border:0; border-bottom:2px solid transparent; color:var(--glass-muted); font:600 14px/1.25 var(--glass-type); }
+  & .journal-sections button[aria-pressed=true] { color:var(--glass-gold); border-bottom-color:currentColor; }
+  & .journal-welcome { overflow:auto; min-height:0; overscroll-behavior:contain; color:var(--glass-text,#f2f2ec); font:400 15px/1.5 var(--glass-type); }
+  & .journal-welcome header { display:flex; align-items:center; gap:16px; }
+  & .journal-welcome header img { width:clamp(78px,22%,148px); max-height:102px; object-fit:cover; border-radius:6px; }
+  & .journal-welcome :is(h2,h3) { margin:0; color:var(--glass-gold); }
+  & .journal-welcome h2 { font-size:clamp(20px,3vw,30px); }
+  & .journal-welcome h3 { font-size:17px; }
+  & .journal-welcome small { display:inline-block; margin-left:6px; font:500 13px/1.3 var(--glass-type); color:var(--glass-muted); }
+  & .journal-welcome p { margin:5px 0 0; max-width:72ch; }
+  & .journal-welcome section { margin-top:14px; border-top:1px solid var(--glass-line); padding-top:12px; }
+  & .journal-optout { display:flex; gap:9px; align-items:center; min-height:44px; color:var(--glass-muted); font:500 13px/1.35 var(--glass-type); cursor:pointer; }
+  & .journal-optout input { width:18px; height:18px; accent-color:var(--glass-gold); }
+}

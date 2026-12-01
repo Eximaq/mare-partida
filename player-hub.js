@@ -75,6 +75,26 @@
    '<time'+(Number.isFinite(published)?' datetime="'+new Date(published).toISOString()+'"':'')+'>'+E(dateText)+'</time></div>'+
    '<h3>'+E(x.title)+'</h3><p>'+E(x.summary||'').replace(/\r?\n/g,'<br>')+'</p></article>';
  }
+ let journalPage='news';
+ const welcomeKey=id=>'kaizoku-jornal-entrada:'+id;
+ function welcomeHidden(id){
+  try{return !!id&&localStorage.getItem(welcomeKey(id))==='1';}
+  catch{return false;}
+ }
+ function selectJournalPage(page){journalPage=page==='welcome'?'welcome':'news';}
+ function journalWindow(){
+  const id=ctx.online&&root.MareGameSession?.data?.character?.id;
+  if(!id)return journalHTML();
+  const sections=[['welcome','Bem-vindo'],['news','Atualizações']];
+  const navigation=sections.map(([key,label])=>'<button type="button" data-journal-page="'+key+'" aria-pressed="'+(journalPage===key)+'">'+label+'</button>').join('');
+  const welcome='<article class="journal-welcome" aria-labelledby="journal-greeting">'+
+   '<header><div><h2 id="journal-greeting">Bem-vindo a bordo!</h2><p>O porto já é seu. Durante a beta aberta, você pode experimentar as sete classes, conhecer as rotas de caça e encontrar uma tripulação antes do lançamento.</p></div><img src="assets/ui/captain-hd/morgan-approved.png" alt="" decoding="async"></header>'+
+   '<section><h3>Passe de Apoiador <small>R$ 99,90</small></h3><p>Receba o Visual Completo do Luffy, o título permanente Apoiador, 30 dias de VIP, 10 boosters de XP e 10 de drop. Cada booster dura uma hora.</p><p>No lançamento, o título continua na sua conta, junto com os boosters que restarem e o tempo de VIP ainda ativo. O visual pode ser vendido no Mercado e acompanha o dono.</p></section>'+
+   '<section><h3>VIP <small>7 ou 30 dias</small></h3><p>Ganhe 20% a mais de XP enquanto o VIP estiver ativo. No porto, você também pode editar sua aparência e criar uma tripulação, pagando a taxa de fundação.</p><p>Na loja de Kairoseki, 7 dias custam 10 Kairoseki e 30 dias custam 20.</p></section></article>';
+  return '<div class="journal-window"><nav class="journal-sections" aria-label="Seções do Jornal">'+navigation+'</nav>'+
+   (journalPage==='welcome'?welcome:journalHTML())+
+   '<label class="journal-optout"><input type="checkbox" data-journal-optout'+(welcomeHidden(id)?' checked':'')+'> Não mostrar novamente ao entrar</label></div>';
+ }
  function journalHTML(){
   getJournal();const tabs=[['all','Tudo','news'],['event','Eventos','calendar'],['update','Atualizações','gear'],['notice','Avisos','flag']];
   const onlineIds=new Set(serverJournal.map(x=>x.id));
@@ -154,7 +174,7 @@
    (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div><p class="settings-storage-note">Preferências de áudio e exibição salvas neste navegador.</p>')+'</section></section>';
  }
  function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
- function render(panel,snapshot){unmount();ctx={...snapshot,stamp:JSON.stringify([snapshot.game.equipment,snapshot.game.preferences?.hideItems,snapshot.game.appearance96,snapshot.game.paperDollLook,snapshot.game.zoanTransformed,snapshot.game.name,snapshot.game.classId,snapshot.game.factionId,snapshot.game.hierarchyTier])};if(panel==='journal')return journalHTML();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
+ function render(panel,snapshot){unmount();ctx={...snapshot,stamp:JSON.stringify([snapshot.game.equipment,snapshot.game.preferences?.hideItems,snapshot.game.appearance96,snapshot.game.paperDollLook,snapshot.game.zoanTransformed,snapshot.game.name,snapshot.game.classId,snapshot.game.factionId,snapshot.game.hierarchyTier])};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
  function hydrate(panel){
   if(panel!=='myprofile')return;
   const target=document.getElementById('captainProfilePortrait');if(!target)return;
@@ -173,6 +193,12 @@
  function configure(options={}){redraw=options.redraw||redraw;setReducedFX=options.setReducedFX||setReducedFX;drawPortrait=options.drawPortrait||drawPortrait;apply();}
  function focusedRedraw(selector){const body=document.getElementById('dialogBody'),scroll=body?.scrollTop;redraw();if(body)body.scrollTop=scroll||0;document.querySelector(selector)?.focus({preventScroll:true});}
  document.addEventListener('click',e=>{
+  const section=e.target.closest('[data-journal-page]');
+  if(section){
+   selectJournalPage(section.dataset.journalPage);
+   if(journalPage==='news')selectedJournal='update';
+   focusedRedraw('[data-journal-page="'+journalPage+'"]');return;
+  }
   if(e.target.closest('[data-journal-more]')){if(journalCursor)getServerJournal(journalCursor);return;}
   const journalTab=e.target.closest('[data-journal-tab]');if(journalTab){selectedJournal=journalTab.dataset.journalTab;focusedRedraw('[data-journal-tab="'+selectedJournal+'"]');return;}
   const profile=e.target.closest('[data-profile-tab]');if(profile){profileTab=profile.dataset.profileTab;focusedRedraw('[data-profile-tab="'+profileTab+'"]');return;}
@@ -180,6 +206,14 @@
   const card=e.target.closest('[data-settings-card]');if(card){settingsTab='geral';settingsExpanded=card.dataset.settingsCard;focusedRedraw('[data-settings-card="'+card.dataset.settingsCard+'"]');}
  });
  document.addEventListener('change',e=>{
+  if(e.target.matches('[data-journal-optout]')){
+   const id=ctx?.online&&root.MareGameSession?.data?.character?.id;
+   if(id)try{
+    if(e.target.checked)localStorage.setItem(welcomeKey(id),'1');
+    else localStorage.removeItem(welcomeKey(id));
+   }catch{}
+   return;
+  }
   const setting=e.target.closest('[data-captain-setting]');if(setting){const id=setting.dataset.captainSetting;if(values[id]?.includes(setting.value)){prefs[id]=setting.value;store();focusedRedraw('[data-captain-setting="'+id+'"]');}return;}
   const channel=audioControls.find(c=>e.target.matches('[data-captain-'+c.mute+']'));
   if(channel){root.MareAudio?.[channel.setMute]?.(!e.target.checked);return;}
@@ -190,5 +224,5 @@
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,getPreferences:()=>({...prefs})});
+ root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,welcomeHidden,getPreferences:()=>({...prefs})});
 })(globalThis);

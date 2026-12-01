@@ -3909,6 +3909,7 @@
     else trigger.focus({preventScroll:true});
   }
   function openPanel(panel,characterSection=null){
+    if(panel==='journal')MarePlayerHub.selectJournalPage(characterSection==='welcome'?'welcome':'news');
     if(panel==='kairoseki'){
       if(!game||!kairosekiStatus()||currentPanel===panel)return;
       const atVip=document.activeElement?.id==='hudVip';
@@ -4892,7 +4893,17 @@
 
     if(currentPanel==='character'&&characterTab==='akuma')for(const canvas of document.querySelectorAll('canvas[data-akuma-aura]')){const fruit=MareAkuma.byId(canvas.dataset.akumaAura),c=canvas.getContext('2d');c.clearRect(0,0,48,48);c.imageSmoothingEnabled=false;vfx_aura.draw(c,24,48,world.time,1,fruit);}
   }
+  let welcomePending=!!ONLINE_GAME;
   function frame(t){
+    if(welcomePending && game && scene==='lobby' && ONLINE_GAME.controlled && ONLINE_GAME.data?.online?.world?.mapId==='lobby'
+      && !currentPanel && !document.hidden && (!$('gameLoading') || $('gameLoading').hidden)
+      && $('startOverlay').classList.contains('hidden') && !document.querySelector('dialog[open]')){
+      const id=ONLINE_GAME.data.character?.id;
+      if(id){
+        welcomePending=false;
+        if(!MarePlayerHub.welcomeHidden(id))openPanel('journal','welcome');
+      }
+    }
     // Skip floating-point leftovers that are too small to move the actor.
     onlineUI?.frame(t);if(ONLINE_GAME&&!ONLINE_GAME.data){requestAnimationFrame(frame);return;}if(!lastTime)lastTime=t;const dt=Math.min(.25,Math.max(0,(t-lastTime)/1000));lastTime=t;if(game&&!document.hidden){primePlayerWorldVisual();updateAppearanceWarm(t);}if(game&&!document.hidden&&saveWriter.owner&&mapArtState()==='ready'){for(let remaining=dt;remaining>1e-9;remaining-=.05)tick(Math.min(.05,remaining));renderUIClock+=dt;saveClock+=dt;if(renderUIClock>.27){renderUIClock=0;updateUI();if(characterTab==='appearance'&&currentPanel==='character'&&($('profileAppearanceBlocked')?.textContent.trim()||'')!==appearanceAccess())renderPanel();}if(saveClock>(game.has_haki_unlocked?1:7)){saveClock=0;saveGame();}if(viewportMapId!==mapKey())resizeViewport();camera.update(nameplateCameraFocus(),activeMap(),dt,false,world.hero);}ambientWeather.update(game?mapKey():'',dt,{reduced:ambientReduced(),hidden:document.hidden,width:W,height:H,frameMs:dt*1000});presentWorld();drawVfxPanels();drawCreationAppearance(t/1000);requestAnimationFrame(frame);}
 
