@@ -395,7 +395,7 @@
   const catalog=MareItemCatalog.create({forge:MareForge,prison:MarePrison,haki:MareHaki,akuma:MareAkuma,hakiProgression:MareHakiProgression});
   const itemDefs=catalog.items,slotNames=catalog.slotNames,inventorySlotsLeft=catalog.inventorySlotsLeft,inventorySlotsRight=catalog.inventorySlotsRight,BAG_CAPACITY=catalog.capacity,healerWeaponIndex=catalog.healerWeaponIndex;
   const rarityNames = Object.fromEntries(Object.entries(MareForge.rarity).map(([id,r])=>[id,r.name]));
-  const inventoryUI={query:'',category:'all',sort:'recent',rarity:'all',page:0,tab:'equipment'};
+  const inventoryUI={query:'',category:'all',sort:'recent',rarity:'all',page:0,tab:'equipment',mobileSection:'equipment'};
   const visualInventoryUI={selection:null};
   let inventoryGridObserver=null,inventoryGridFrame=0;
   let inventoryForgeReturn=null;
@@ -2950,7 +2950,7 @@
     return `<div class="op-topbar">
       <div class="op-title-banner"><h2><img src="assets/ui/inventory-reference/title.png" alt="Inventário"></h2></div>
       <div class="op-top-actions"><kbd>[I]</kbd><button type="button" class="op-close" data-close-panel aria-label="Fechar inventário">${inventoryIcon('close')}</button></div>
-      <nav class="op-section-nav" aria-label="Seções do inventário"><a href="#inventory-equipment">${visual?'Visual':'Equipamentos'}</a><a href="#inventory-bag">${visual?'Coleção':'Mochila'}</a><a href="#inventory-detail">Detalhes</a></nav>
+      <nav class="op-section-nav" aria-label="Seções do inventário"><a href="#inventory-equipment" data-inv-section="equipment">${visual?'Visual':'Equipamentos'}</a><a href="#inventory-bag" data-inv-section="bag">${visual?'Coleção':'Mochila'}</a><a href="#inventory-detail" data-inv-section="detail">Detalhes</a></nav>
     </div>`;
   }
 
@@ -3145,7 +3145,25 @@
     </div>`;
     finishInventoryRender(body,true);
   }
+  const mobileHud=matchMedia('(max-width: 760px), (max-width: 950px) and (max-height: 520px)');
+  function showInventorySection(section,focus=false){
+    const shell=$('dialogBody').querySelector('.op-inventory-shell');
+    if(!shell)return;
+    if(mobileHud.matches&&shell.dataset.mobileSection!==section)shell.querySelector('.op-body-grid').scrollTop=0;
+    inventoryUI.mobileSection=section;
+    shell.dataset.mobileSection=section;
+    for(const link of shell.querySelectorAll('[data-inv-section]')){
+      if(mobileHud.matches&&link.dataset.invSection===section)link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    }
+    if(focus)shell.querySelector('#inventory-'+section)?.focus({preventScroll:true});
+  }
+  mobileHud.addEventListener('change',()=>{
+    if(currentPanel==='inventory')showInventorySection(inventoryUI.mobileSection);
+  });
+
   function finishInventoryRender(body,observeGrid){
+    showInventorySection(inventoryUI.mobileSection);
     layoutInventoryDetail();
     inventoryGridObserver?.disconnect();
     if(observeGrid){
@@ -3171,6 +3189,7 @@
   }
   function inventoryGridLayout(){
     const grid=$('inventory-bag')?.querySelector('.op-grid');
+    if(mobileHud.matches&&!grid?.clientWidth&&inventoryUI.pageSize)return {pageSize:inventoryUI.pageSize};
     return MareUI.inventoryGrid(innerWidth,grid?{width:grid.clientWidth,height:grid.clientHeight,gap:parseFloat(getComputedStyle(grid).columnGap)||0}:undefined);
   }
   function scheduleInventoryGrid(){
@@ -4907,8 +4926,13 @@ $('gameFrame').appendChild(targetHud);
     if(kind==='expedition'&&!open&&wasOpen&&el.contains(document.activeElement))expeditionReturnFocus?.focus({preventScroll:true});
     document.querySelectorAll('[data-hud]').forEach(btn=>{if(btn.dataset.hud===kind){btn.classList.toggle('selected',open);btn.setAttribute('aria-expanded',String(open));}});
     syncExpeditionLauncher();
-    const chatButton=$('chatCornerToggle');if(chatButton)chatButton.classList.toggle('is-open',floating.chat.classList.contains('hud-open'));
-    document.body.classList.toggle('chat-open',floating.chat.classList.contains('hud-open'));
+    const chatOpen=floating.chat.classList.contains('hud-open'),chatButton=$('chatCornerToggle');
+    if(chatButton){
+      chatButton.classList.toggle('is-open',chatOpen);
+      chatButton.setAttribute('aria-expanded',String(chatOpen));
+      if(kind==='chat'&&mobileHud.matches&&!open&&wasOpen&&el.contains(document.activeElement))chatButton.focus({preventScroll:true});
+    }
+    document.body.classList.toggle('chat-open',chatOpen);
     if(kind==='chat'&&open&&!wasOpen){if(innerWidth<=640)window.MareCharacterHUD?.close();socialUI?.chatOpened();}
   }
 
@@ -5163,6 +5187,11 @@ function applySceneHudLayout(){
     if(e.target.closest('[data-attribute-add],[data-attribute-remove],#resetAttributeDraft,#cancelAttributes'))attributeBuildPreview=null;
     if(e.target.closest('#confirmAttributes')){confirmAttributes();return;}
     if(e.target.closest('#resetAttributeDraft')){attributeDraft=MareCharacters.empty();allocationMessage='';renderPanel();return;}
+    b=e.target.closest('[data-inv-section]');if(b&&mobileHud.matches){
+      e.preventDefault();
+      showInventorySection(b.dataset.invSection,true);
+      return;
+    }
     b=e.target.closest('[data-inv-tab]');if(b){
       const tab=b.dataset.invTab;
       if(['equipment','visual','style'].includes(tab)&&inventoryUI.tab!==tab){
@@ -5171,7 +5200,7 @@ function applySceneHudLayout(){
       return;
     }
     b=e.target.closest('[data-inv-visual-kind]');if(b&&currentPanel==='inventory'&&inventoryUI.tab==='visual'){
-      selectVisualInventory(b.dataset.invVisualKind,b.dataset.invVisualId);return;
+      selectVisualInventory(b.dataset.invVisualKind,b.dataset.invVisualId);if(mobileHud.matches)showInventorySection('detail',true);return;
     }
     b=e.target.closest('[data-inv-cosmetic-action]');if(b&&currentPanel==='inventory'&&inventoryUI.tab==='visual'){
       const action=b.dataset.invCosmeticAction;
@@ -5182,7 +5211,7 @@ function applySceneHudLayout(){
       return;
     }
     b=e.target.closest('[data-inv-page]');if(b&&!b.disabled){inventoryUI.page=Number(b.dataset.invPage);renderPanel();return;}
-    b=e.target.closest('[data-inv-slot]');if(b){const it=game.equipment[b.dataset.invSlot];selectInventoryItem(it?.id||null);return;}
+    b=e.target.closest('[data-inv-slot]');if(b){const it=game.equipment[b.dataset.invSlot];selectInventoryItem(it?.id||null);if(mobileHud.matches&&it)showInventorySection('detail',true);return;}
     b=e.target.closest('[data-auto-equip]');if(b){equipBest();return;}
     b=e.target.closest('[data-inv-lock]');if(b){const it=getInventoryItem(b.dataset.invLock);if(it){if(ONLINE_GAME){void onlineItemCommand('items.lock',{itemId:it.id,locked:!it.locked});return;}it.locked=!it.locked;saveGame();renderPanel();}return;}
     b=e.target.closest('[data-inv-use-potion]');if(b){if(usePotion(true,b.dataset.invUsePotion))renderPanel();return;}
@@ -5247,7 +5276,7 @@ function applySceneHudLayout(){
         selectedItem=id;
         renderPanel();
         ($(b.id)||$('inventory-batch-toggle'))?.focus({preventScroll:true});
-      }else selectInventoryItem(b.dataset.item);
+      }else{selectInventoryItem(b.dataset.item);if(mobileHud.matches)showInventorySection('detail',true);}
       return;
     }
     b=e.target.closest('[data-fruit-register]');if(b){registerFruit(b.dataset.fruitRegister);return;}

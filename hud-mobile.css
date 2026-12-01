@@ -1,0 +1,390 @@
+/* Mobile playfield overlays. The stylesheet has its own viewport media query. */
+#app.hud-nautical {
+  --mobile-edge: 8px;
+  --mobile-profile: min(272px, calc(100vw - 70px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  --mobile-control: 44px;
+}
+#app.hud-nautical .topbar.nautical-profile {
+  inset: max(var(--mobile-edge), env(safe-area-inset-top)) auto auto max(var(--mobile-edge), env(safe-area-inset-left));
+  width: var(--mobile-profile);
+  padding: 6px 7px 7px;
+  gap: 4px;
+  border-radius: 9px;
+}
+#app.hud-nautical .nautical-profile .hud-captain {
+  grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+  grid-template-areas: "portrait identity level details";
+  min-height: 44px;
+  gap: 4px;
+}
+#app.hud-nautical .nautical-profile #characterPosterToggle {
+  grid-area: portrait;
+  place-self: center;
+  width: 44px;
+  height: 44px;
+}
+#app.hud-nautical .nautical-profile #hudFactionEmblem {
+  width: 34px;
+  height: 34px;
+  margin: 4px;
+}
+#app.hud-nautical .nautical-profile .hud-identity { grid-area: identity; min-width: 0; gap: 2px; }
+#app.hud-nautical .nautical-profile #hudPlayerName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 750 14px/1.15 var(--glass-type);
+}
+#app.hud-nautical .nautical-profile :is(#hudHierarchyTitle, #hudFactionName, #hudClassName) {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+#app.hud-nautical .nautical-profile .profile-level-group { grid-area: level; gap: 3px; }
+#app.hud-nautical .nautical-profile .profile-level {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  width: auto;
+  height: 28px;
+  padding: 3px 6px;
+  border: 1px solid #bbc4d04a;
+  border-radius: 5px;
+  background: #a0a7ba16;
+}
+#app.hud-nautical .nautical-profile .profile-level::before,
+#app.hud-nautical .nautical-profile .profile-level::after { content: none; }
+#app.hud-nautical .nautical-profile .profile-level > span { font-size: 9px; }
+#app.hud-nautical .nautical-profile #miniLevel { font-size: 14px; }
+#app.hud-nautical .mobile-profile-toggle:not([hidden]) {
+  grid-area: details;
+  display: grid;
+  place-items: center;
+  place-self: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #ffffff08;
+  color: var(--glass-gold);
+  font: 700 16px/1 var(--glass-type);
+}
+#app.hud-nautical .mobile-profile-toggle:focus-visible { outline: 2px solid var(--glass-gold); outline-offset: -2px; }
+#app.hud-nautical .nautical-profile:not(.mobile-profile-expanded) :is(#hudHierarchyTitle, #hudFactionName, #crewHudIdentity, .hud-meta, .profile-berry, .profile-kairoseki, #hudVip),
+#app.hud-nautical .nautical-profile:not(.mobile-profile-expanded) .hud-resources:not(:has(.profile-resource:not(.hidden))) { display: none; }
+#app.hud-nautical .nautical-profile .hud-vitals { gap: 3px; padding: 0; }
+#app.hud-nautical .nautical-profile .parchment-meter {
+  min-height: 16px;
+  height: 16px;
+  padding: 0 5px 0 17px;
+  gap: 3px;
+  border-radius: 4px;
+}
+#app.hud-nautical .nautical-profile .parchment-meter .status-icon { width: 12px; height: 12px; }
+#app.hud-nautical .nautical-profile .parchment-meter .parchment-meter-label { font-size: 9px; }
+#app.hud-nautical .nautical-profile .parchment-meter :is(#miniHPText, #miniEnergyText, #miniXPText) { font: 700 10px/1.15 var(--glass-type); }
+#app.hud-nautical .nautical-profile .hud-resources { padding-top: 4px; }
+#app.hud-nautical .nautical-profile :is(.profile-berry, .profile-kairoseki) { height: 22px; min-width: 0; font-size: 10px; gap: 4px; }
+#app.hud-nautical .nautical-profile :is(.profile-berry, .profile-kairoseki) :is(svg, img) { width: 15px; height: 15px; margin: 0; }
+#app.hud-nautical .nautical-profile :is(#miniGold, #miniKairoseki, #miniPower) { font-size: 12px; }
+#app.hud-nautical .nautical-profile .vip-badge:not([hidden]) { width: 44px; height: 44px; }
+#app.hud-nautical .nautical-profile:not(.mobile-profile-expanded) .hud-attributes { display: none; }
+#app.hud-nautical .nautical-profile.mobile-profile-expanded .hud-captain {
+  grid-template-areas: "portrait identity level details" "attributes attributes attributes attributes";
+}
+#app.hud-nautical .nautical-profile .hud-attributes {
+  position: static;
+  grid-area: attributes;
+  width: auto;
+  height: auto;
+}
+#app.hud-nautical .nautical-profile #attributePointsHud:not(.hidden) {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--glass-line);
+  border-radius: 6px;
+  background: #ffffff06;
+  color: var(--glass-gold);
+  font: 650 11px/1.2 var(--glass-type);
+}
+#app.hud-nautical .nautical-profile #attributePointsHud::after { content: none; }
+#app.hud-nautical .nautical-profile:has(#attributePointsHud.has-points) .mobile-profile-toggle[aria-expanded=false] {
+  border-color: var(--glass-gold);
+}
+
+/* Put navigation outside the profile and leave the center free for the map. */
+#app.hud-nautical #mainMenu {
+  top: max(var(--mobile-edge), env(safe-area-inset-top));
+  right: max(var(--mobile-edge), env(safe-area-inset-right));
+  bottom: auto;
+  left: auto;
+  height: auto;
+  max-width: none;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 9px;
+}
+#app.hud-nautical #mainMenu > :is(button, div) { min-width: 0; }
+#app.hud-nautical #mainMenu :is([data-panel], #socialMenuTrigger) {
+  width: var(--mobile-control);
+  height: var(--mobile-control);
+}
+#app.hud-nautical #mainMenu :is([data-panel], #socialMenuTrigger) > img { width: 30px; height: 30px; }
+#app.hud-nautical #mainMenu :is(.character-menu-anchor, .social-menu-anchor) { height: var(--mobile-control); }
+#app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] { min-height: 44px; padding-block: 5px; }
+@media (hover: none) {
+  #app.hud-nautical #mainMenu .menu-tooltip { display: none; }
+}
+#app.hud-nautical #onlinePerformance { left: max(var(--mobile-edge), env(safe-area-inset-left)); }
+@media (max-width: 760px) {
+  #app.hud-nautical {
+    --mobile-profile: min(252px, calc(100vw - 124px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+  #app.hud-nautical #mainMenu,
+  #app.hud-nautical:has(#onlinePerformance) #mainMenu {
+    display: grid;
+    grid-template-columns: repeat(2, var(--mobile-control));
+    top: max(var(--mobile-edge), env(safe-area-inset-top));
+    width: max-content;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 760px) {
+  #app.hud-nautical #mainMenu,
+  #app.hud-nautical:has(#onlinePerformance) #mainMenu {
+    grid-template-columns: repeat(4, var(--mobile-control));
+  }
+}
+
+/* Keep one chat with a one-line launcher and a composer above the visual viewport inset. */
+#app.hud-nautical {
+  --mobile-bottom: max(var(--mobile-edge), env(safe-area-inset-bottom));
+  --mobile-chat-bottom: calc(var(--mobile-bottom) + var(--rpg-action-height, 62px) + 6px);
+  --mobile-chat-width: min(330px, calc(100vw - 2 * var(--mobile-edge) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+}
+#app.hud-nautical #chatCornerToggle:not(.is-open) {
+  inset: auto auto var(--mobile-chat-bottom) max(var(--mobile-edge), env(safe-area-inset-left));
+  width: fit-content;
+  min-height: 44px;
+  max-width: min(260px, var(--mobile-chat-width));
+  gap: 5px;
+  padding: 5px 8px;
+}
+#app.hud-nautical #chatCornerToggle.is-open { display: none; }
+#app.hud-nautical #chatCornerToggle kbd { display: none; }
+#app.hud-nautical #chatCornerToggle > img { flex: none; }
+#app.hud-nautical #chatCornerToggle .mobile-chat-preview:not([hidden]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--glass-muted);
+  font-size: 11px;
+}
+#app.hud-nautical #chatCornerToggle .mobile-chat-preview:empty { display: none; }
+#app.hud-nautical #floatingChat.hud-open {
+  inset: auto auto var(--mobile-chat-bottom) max(var(--mobile-edge), env(safe-area-inset-left));
+  width: var(--mobile-chat-width);
+  height: clamp(172px, 34dvh, 260px);
+  max-height: calc(100dvh - var(--mobile-chat-bottom) - max(8px, env(safe-area-inset-top)));
+}
+#app.hud-nautical #floatingChat.hud-open:has(.social-thread:not([hidden])) { height: clamp(230px, 47dvh, 310px); }
+#app.hud-nautical #floatingChat .floating-title { flex: none; min-height: 44px; padding-block: 0; }
+#app.hud-nautical #floatingChat .chat-tabs { padding-block: 2px; }
+#app.hud-nautical #floatingChat .chat-tabs button { height: 44px; min-height: 44px; }
+#app.hud-nautical #floatingChat :is(.floating-title button, .chat-compose button) { flex: none; width: 44px; height: 44px; }
+#app.hud-nautical #floatingChat .chat-compose input { min-height: 44px; font-size: 16px; }
+#app.hud-nautical #floatingChat :is(.log-scroller, .social-chat-log) { overscroll-behavior: contain; }
+#app.hud-nautical #floatingChat.hud-open.mobile-chat-keyboard {
+  bottom: calc(var(--mobile-keyboard-bottom) + 4px);
+  max-height: max(0px, calc(var(--mobile-keyboard-height) - 8px));
+  z-index: var(--rpg-z-popover);
+}
+#app.hud-nautical #floatingChat.mobile-chat-keyboard :is(.floating-title, .chat-tabs button) { min-height: 36px; }
+#app.hud-nautical #floatingChat.mobile-chat-keyboard .chat-tabs button { height: 36px; }
+#app.hud-nautical #floatingChat.mobile-chat-keyboard .social-thread { overflow-y: auto; }
+#app.hud-nautical #floatingChat.mobile-chat-keyboard-short .chat-tabs { display: none; }
+#app.hud-nautical #floatingChat.mobile-chat-keyboard-short .journal-block { overflow: auto; }
+@media (orientation: landscape) {
+  #app.hud-nautical {
+    --mobile-chat-bottom: var(--mobile-bottom);
+    --mobile-chat-width: min(265px, calc(50vw - 104px - env(safe-area-inset-left)));
+  }
+  #app.hud-nautical #floatingChat.hud-open.mobile-chat-keyboard { width: min(420px, 85vw); }
+}
+
+/* Fight controls retain the original bindings and use a touch-sized hit area. */
+body.chat-open #app.hud-nautical .topbar { visibility: visible; }
+#app.hud-nautical .action-panel {
+  bottom: var(--mobile-bottom);
+  max-width: calc(100vw - 2 * var(--mobile-edge) - env(safe-area-inset-left) - env(safe-area-inset-right));
+  padding: 4px;
+  border-radius: 8px;
+}
+#app.hud-nautical .action-panel .action-row { justify-content: center; gap: 4px; }
+#app.hud-nautical .action-panel .skill-group > div { gap: 3px; }
+#app.hud-nautical .action-panel .skill-group > small { font-size: 9px; line-height: 10px; }
+#app.hud-nautical .action-panel :is(.skill-button, #hakiQuickCast button) {
+  width: var(--mobile-control);
+  height: var(--mobile-control);
+  min-height: var(--mobile-control);
+}
+#app.hud-nautical .action-panel :is(.skill-icon img, #hakiQuickCast button img) { width: 25px; height: 25px; }
+#app.hud-nautical .action-panel #hakiQuickCast { padding: 0; border-left: 0; gap: 3px; }
+#app.hud-nautical .action-panel .hotbar-divider { display: none; }
+#app.hud-nautical .nautical-profile .hud-active-boosts:not([hidden]) { gap: 3px; }
+#app.hud-nautical .nautical-profile .hud-boost { padding: 2px 4px; }
+#app.hud-nautical .nautical-profile .hud-boost img { width: 12px; height: 12px; }
+#app.hud-nautical #targetHud {
+  inset: calc(var(--profile-bottom) + 42px) auto auto max(var(--mobile-edge), env(safe-area-inset-left));
+  width: min(var(--mobile-profile), 180px);
+  padding: 4px 6px;
+  transform: none;
+}
+#app.hud-nautical #targetHud :is(.target-hud-top, .target-hud-meta) { font-size: 10px; }
+#app.hud-nautical #targetHud .target-hud-name { font-size: 12px; }
+#app.hud-nautical #huntXpTracker.hunt-xp-tracker {
+  inset: calc(var(--menu-bottom) + 8px) max(var(--mobile-edge), env(safe-area-inset-right)) auto auto;
+  width: min(155px, 45vw);
+  gap: 3px;
+  padding: 5px 6px;
+}
+#app.hud-nautical #huntXpTracker .hunt-xp-metrics { font-size: 10px; }
+#app.hud-nautical #journeyHud {
+  inset: auto max(var(--mobile-edge), env(safe-area-inset-right)) calc(var(--mobile-chat-bottom) + 48px) auto;
+  gap: 4px;
+}
+body.scene-lobby #app.hud-nautical #journeyHud { --expedition-dock: calc(var(--mobile-chat-bottom) + 48px); }
+#app.hud-nautical #journeyHud :is(.journey-heading, .auto-button) {
+  min-height: 44px;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+#app.hud-nautical #journeyHud .journey-chevron { display: none; }
+#app.hud-nautical .world-command {
+  inset: auto max(var(--mobile-edge), env(safe-area-inset-right)) var(--mobile-chat-bottom) auto;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--mobile-edge));
+}
+#app.hud-nautical .world-command button { min-height: 44px; height: 44px; padding: 4px 8px; font-size: 12px; }
+body.hunt-hud-layout #app.hud-nautical #chatCornerToggle { max-width: min(180px, 50vw); }
+#app.hud-nautical > #toastContainer {
+  inset: auto max(var(--mobile-edge), env(safe-area-inset-right)) calc(var(--mobile-chat-bottom) + 52px) auto;
+  max-width: min(240px, 72vw);
+  transform: none;
+}
+body.chat-open #app.hud-nautical > #toastContainer { bottom: calc(100dvh - var(--channel-top, 60dvh) + 6px); }
+#app.hud-nautical .incoming-activity-invites {
+  inset: calc(var(--menu-bottom) + 7px) max(var(--mobile-edge), env(safe-area-inset-right)) auto auto;
+  max-height: min(38dvh, calc(100dvh - var(--menu-bottom) - var(--mobile-chat-bottom) - 60px));
+}
+#app.hud-nautical .activity-invite-card { gap: 6px; padding: 7px; }
+#app.hud-nautical .activity-invite-card button { min-height: 44px; }
+#app.hud-nautical #floatingExpedition.hud-open {
+  inset: max(var(--mobile-edge), env(safe-area-inset-top)) max(var(--mobile-edge), env(safe-area-inset-right)) auto auto;
+  max-height: calc(100dvh - 2 * var(--mobile-edge) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+@media (orientation: landscape) {
+  #app.hud-nautical .action-panel { left: 50%; transform: translateX(-50%); }
+  #app.hud-nautical .action-panel:has(#fruitSkillGroup:not(.hidden)) {
+    left: auto;
+    right: max(var(--mobile-edge), env(safe-area-inset-right));
+    transform: none;
+  }
+  #app.hud-nautical .world-command { bottom: calc(var(--mobile-bottom) + var(--rpg-action-height, 62px) + 6px); }
+  #app.hud-nautical #journeyHud { bottom: calc(var(--mobile-bottom) + var(--rpg-action-height, 62px) + 54px); }
+  #app.hud-nautical #floatingChat.hud-open:not(.mobile-chat-keyboard) {
+    max-height: calc(100dvh - var(--profile-bottom) - 70px - var(--mobile-bottom));
+  }
+}
+
+/* Give modal content the usable rectangle and leave its own vertical scroller in charge. */
+#app.hud-nautical {
+  --mobile-inset-top: max(var(--mobile-edge), env(safe-area-inset-top));
+  --mobile-inset-right: max(var(--mobile-edge), env(safe-area-inset-right));
+  --mobile-inset-left: max(var(--mobile-edge), env(safe-area-inset-left));
+  --glass-window-limit: calc(100dvh - var(--mobile-inset-top) - var(--mobile-bottom));
+}
+#app.hud-nautical #panelOverlay.hud-density {
+  padding: var(--mobile-inset-top) var(--mobile-inset-right) var(--mobile-bottom) var(--mobile-inset-left);
+}
+#app.hud-nautical #panelOverlay.hud-density > .dialog {
+  min-width: 0;
+  max-width: 100%;
+  max-height: var(--glass-window-limit);
+}
+#app.hud-nautical #panelOverlay.hud-density > .dialog > #dialogBody { min-width: 0; overscroll-behavior: contain; }
+#app.hud-nautical #panelOverlay.hud-density :is(.dialog-header #closePanel, .op-top-actions .op-close) {
+  min-height: 44px;
+  min-width: 44px;
+}
+#app #panelOverlay.inventory-mode.pirate-hd {
+  --inventory-limit: var(--glass-window-limit);
+  & .op-inventory-shell { margin-top: 0; max-height: var(--inventory-limit); }
+  & .op-topbar {
+    min-height: 0;
+    display: grid;
+    grid-template: "title close" 44px "sections sections" auto / minmax(0, 1fr) 44px;
+    gap: 4px;
+    padding: 2px 6px 5px;
+  }
+  & .op-title-banner {
+    grid-area: title;
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    transform: none;
+    width: auto;
+  }
+  & .op-title-banner img { height: 34px; width: auto; }
+  & .op-top-actions { grid-area: close; position: static; margin: 0; }
+  & .op-top-actions kbd { display: none; }
+  & .op-section-nav {
+    grid-area: sections;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+  }
+  & .op-section-nav a {
+    min-height: 44px;
+    padding: 5px 3px;
+    text-align: center;
+    white-space: normal;
+  }
+  & .op-section-nav a[aria-current=true] { border-color: var(--glass-gold); color: var(--glass-gold); background: #d4af371c; }
+  & .op-body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 5px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  & .op-inventory-shell[data-mobile-section=equipment] .op-panel:not(.op-character-panel),
+  & .op-inventory-shell[data-mobile-section=bag] .op-panel:not(.op-bag-panel),
+  & .op-inventory-shell[data-mobile-section=detail] .op-panel:not(.op-detail-panel) { display: none; }
+  & :is(.op-character-panel, .op-bag-panel, .op-detail-panel) { min-width: 0; max-height: none; }
+  & .op-character-panel .op-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  & .op-panel-head { flex-wrap: wrap; gap: 5px; }
+  & .op-tool-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; }
+  & .op-tool-row .op-search { grid-column: 1 / -1; }
+  & :is(.op-tool-row .ui-select-trigger, .op-topbar a, .op-pagination button) { min-height: 44px; }
+  & .op-detail-panel .op-detail-wrap { min-width: 0; }
+}
+#app #panelOverlay.hud-density #dialogBody :is(.crew-nav, .social-tabs, .contracts-tabs) { gap: 4px; }
+#app #panelOverlay.hud-density #dialogBody :is(.crew-card, .contract-card, .social-card, .kairoseki-offer) { padding: 8px; }
+#app #panelOverlay.hud-density #dialogBody :is(.forge2-layout, .kairoseki-store, .contracts-board, .crew-layout, .voyage-window) {
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+#app #panelOverlay.hud-density #dialogBody :is(.crew-nav button, .contract-tab, .social-button, .kairoseki-store .dialog-button) {
+  min-height: 44px;
+}
+@media (max-height: 520px) {
+  #app #panelOverlay.hud-density #dialogTitle { font-size: 16px; }
+  #app #panelOverlay.hud-density .dialog-header { gap: 4px; }
+  #app #panelOverlay.hud-density #dialogBody { scroll-padding: 6px; }
+}
