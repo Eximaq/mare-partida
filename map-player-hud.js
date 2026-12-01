@@ -1,6 +1,8 @@
 'use strict';
 ((root)=>{
   const font='700 16px "Segoe UI", system-ui, sans-serif';
+  const playerFont='500 16px "Segoe UI", system-ui, sans-serif';
+  const staffRanks=new Set(['MOD','ADM','DEV']);
   const life={fill:'#e24562',shine:'#ff9eab',shade:'#9f2944',rim:'#825461'};
   const energy={fill:'#a16bea',shine:'#d4b6ff',shade:'#653ba5',rim:'#685682'};
   const titleFont='italic 700 12px "Segoe UI", system-ui, sans-serif';
@@ -9,7 +11,7 @@
 
   function measure(context,name){
     context.save();
-    context.font=font;
+    context.font=playerFont;
     const width=Math.ceil(context.measureText(name).width)+4;
     context.restore();
     return width;
@@ -51,7 +53,7 @@
     context.textAlign='center';
     context.textBaseline='alphabetic';
     context.lineJoin='round';
-    context.lineWidth=3;
+    context.lineWidth=textFont===playerFont?2:3;
     context.strokeStyle='#081219';
     context.strokeText(name,x,y);
     context.fillStyle=color;
@@ -71,7 +73,8 @@
     const center=Math.round(x),y=Math.round(baseline);
     const hasLevel=Number.isInteger(identity.level)&&identity.level>0;
     const nameY=y-(hasLevel?14:0);
-    const label=identity.crewTag?'['+identity.crewTag+'] '+name:name;
+    const staff=staffRanks.has(identity.staffRole)?'['+identity.staffRole+'] ':'';
+    const label=staff+(identity.crewTag?'['+identity.crewTag+'] ':'')+name;
     context.save();
     if(identity.title){
       context.save();
@@ -79,7 +82,7 @@
       drawName(context,center,nameY-17,identity.title,identity.goldenTitle?'#ffe38d':identity.titleColor||'#83d7f0',titleFont);
       context.restore();
     }
-    drawName(context,center,nameY,label,identity.self?'#ffe29a':'#fff8e9');
+    drawName(context,center,nameY,label,identity.self?'#ffe29a':'#fff8e9',playerFont);
     if(identity.insignia){
       drawInsignia(context,center-Math.ceil(context.measureText(label).width)/2-14,nameY-6,identity.insignia);
     }
