@@ -22,21 +22,21 @@ test('Zoan ranks and map fragment rolls use the official boundaries',()=>{
  assert.equal(F.rollMapFragment({source:'boss-dungeon',level:180},()=>assert.fail('Masmorra não rola loot de caçada')),null);
  for(const level of [40,99,100]){
   assert.equal(roll(level,0),'D');
-  assert.equal(roll(level,.006-Number.EPSILON),'D');
+  assert.equal(roll(level,.003-Number.EPSILON),'D');
  }
- assert.equal(roll(40,.006),null);
- assert.equal(roll(99,.006),null);
- assert.equal(roll(100,.006),'C');
- assert.equal(roll(100,.009-Number.EPSILON),'C');
- assert.equal(roll(100,.009),null);
+ assert.equal(roll(40,.003),null);
+ assert.equal(roll(99,.003),null);
+ assert.equal(roll(100,.003),'C');
+ assert.equal(roll(100,.0045-Number.EPSILON),'C');
+ assert.equal(roll(100,.0045),null);
 });
 
 test('weekly boss retains separate B and Haki chances at their exact boundaries',()=>{
  const roll=(...values:number[])=>rollWeeklyBossLoot(()=>values.shift()!);
  assert.deepEqual(roll(0,0,0),{rank_b:true,haki:'armament'});
- assert.deepEqual(roll(0,.01),{rank_b:true,haki:null});
- assert.deepEqual(roll(.01,0,.5),{rank_b:false,haki:'observation'});
- assert.deepEqual(roll(.01,.01),{rank_b:false,haki:null});
+ assert.deepEqual(roll(0,.005),{rank_b:true,haki:null});
+ assert.deepEqual(roll(.005,0,.5),{rank_b:false,haki:'observation'});
+ assert.deepEqual(roll(.005,.005),{rank_b:false,haki:null});
 });
 
 test('one tradable Rank C goes to the existing Correio with a full bag',async()=>{
@@ -63,7 +63,7 @@ test('one tradable Rank C goes to the existing Correio with a full bag',async()=
   throw Error('Consulta inesperada: '+sql);
  }} as unknown as PoolClient;
  const kill={id:killId,area:'enies-lobby-02',monster:{type:'kalifa',source:'world',level:101},reward:{xp:0,gold:0,potionChance:0}};
- for(const roll of [.008,.004])await awardWorldLoot(client,id,randomUUID(),{level:101,gold:'0',experience:'0',version:0} as Parameters<typeof awardWorldLoot>[3],[kill],undefined,0,{rng:()=>roll});
+ for(const roll of [.004,.002])await awardWorldLoot(client,id,randomUUID(),{level:101,gold:'0',experience:'0',version:0} as Parameters<typeof awardWorldLoot>[3],[kill],undefined,0,{rng:()=>roll});
  assert.equal(letters.size,1);
  const [item]=[...letters.values()][0]!.attachments as {rank:string;materialId:string;quantity:number}[];
  assert(item);

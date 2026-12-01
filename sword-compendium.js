@@ -2,12 +2,12 @@
 ((root)=>{
  'use strict';
  const ranks=Object.freeze({
-  E:Object.freeze({chance:1,min:6,max:10,required:20,bonus:500,rarity:'common'}),
-  D:Object.freeze({chance:.85,min:2,max:5,required:20,bonus:750,rarity:'uncommon'}),
-  C:Object.freeze({chance:.30,min:1,max:2,required:15,bonus:1000,rarity:'rare'}),
-  B:Object.freeze({chance:.10,min:1,max:1,required:10,bonus:1500,rarity:'epic'}),
-  A:Object.freeze({chance:.02,min:1,max:1,required:10,bonus:2000,rarity:'legendary'}),
-  S:Object.freeze({chance:.005,min:1,max:1,required:10,bonus:3000,rarity:'supreme'})
+  E:Object.freeze({chance:0.5,min:6,max:10,required:20,bonus:500,rarity:'common'}),
+  D:Object.freeze({chance:0.425,min:2,max:5,required:20,bonus:750,rarity:'uncommon'}),
+  C:Object.freeze({chance:0.15,min:1,max:2,required:15,bonus:1000,rarity:'rare'}),
+  B:Object.freeze({chance:0.05,min:1,max:1,required:10,bonus:1500,rarity:'epic'}),
+  A:Object.freeze({chance:0.01,min:1,max:1,required:10,bonus:2000,rarity:'legendary'}),
+  S:Object.freeze({chance:0.0025,min:1,max:1,required:10,bonus:3000,rarity:'supreme'})
  });
  const rows=[
   ["S","yoru","Yoru"],

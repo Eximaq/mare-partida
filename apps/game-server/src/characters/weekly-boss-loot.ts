@@ -4,7 +4,7 @@ import type {OriginalItemInstance} from '@mare/shared';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {sendOfficialMail} from './mail.js';
 
-export const weeklyBossLootRules=Object.freeze({rankBChance:.01,hakiChance:.01,armamentShare:.5,quantity:1});
+export const weeklyBossLootRules=Object.freeze({rankBChance:.005,hakiChance:.005,armamentShare:.5,quantity:1});
 type BossLoot={rank_b:boolean;haki:'armament'|'observation'|null};
 const secureRandom=()=>randomInt(0,0x100000000)/0x100000000;
 

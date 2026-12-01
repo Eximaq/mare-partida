@@ -6,7 +6,8 @@ import {AuthFault} from '../auth/errors.js';
 import {crewCapacity,type CrewFacilities} from './crew-config.js';
 import {readPublicBounty} from './bounty.js';
 import {readPublicProfileInputs} from './combat-inputs.js';
-import {equippedCosmetics} from './cosmetics.js';
+import {displayTitles} from './display-titles.js';
+import {publicOutfit} from './peer-appearance.js';
 
 const require=createRequire(import.meta.url);
 const hierarchy=require('../../../../hierarchy-system.js');
@@ -268,15 +269,9 @@ function projectPerson(person:PersonRow,actor:ActorInvites,friendOrConversation:
   bounty:string|null;items:Partial<Record<PublicSlot,ReturnType<typeof projectPublicItem>>>;
 }) {
   const blocked=person.blocked_by_you||person.blocked_by_them;
-  const equipment:Record<string,{def:number}>={};
-  if(!person.preferences?.hideItems)for(const slot of publicSlots){
-    const def=person.equipment?.[slot]?.def;
-    if(typeof def==='number'&&Number.isInteger(def))equipment[slot]={def};
-  }
   return {
     id:person.id,name:person.name,classId:person.class_id,factionId:person.faction_id,level:person.level,
-    appearance96:person.appearance,hideHeadgear:!!person.preferences?.hideHeadgear,equipment,
-    ...(!blocked&&person.cosmetics!=null?{cosmetics:equippedCosmetics(person.cosmetics,!!person.preferences?.hideItems)}:{}),
+    ...publicOutfit(person.appearance,person.preferences,person.equipment,blocked?null:person.cosmetics),
     ...(!blocked?{publicProfile:{
       title:hierarchy.title(person.faction_id,person.hierarchy_tier??1) as string,
       power:person.hierarchy_power,
@@ -443,10 +438,14 @@ export async function readSocialProfile(client:PoolClient,id:string,targetId:str
     const item=equipment[slot];
     if(item)items[slot]=projectPublicItem(item,slot==='visual_completo'||power===null?null:power-inputs.permanentPower(slot));
   }
-  return {character:projectPerson({
+  const selectedTitle=(await displayTitles(client,[target])).get(target);
+  const friendship=(await client.query("SELECT status FROM mare_game.social_friend_requests WHERE character_low=$1 AND character_high=$2 AND status IN('pending','accepted') LIMIT 1",pair(id,target))).rows[0];
+  const character=projectPerson({
     ...person,equipment:equipment??person.equipment,cosmetics:inputs?.cosmetics??person.cosmetics,hierarchy_power:power??person.hierarchy_power,
     preferences:{...person.preferences,hideItems},
-  },actor,canMessage,{bounty,items})};
+  },actor,canMessage,{bounty,items});
+  if(selectedTitle&&character.publicProfile)character.publicProfile.title=selectedTitle.label;
+  return {character:{...character,displayTitle:selectedTitle,actions:{...character.actions,friend:friendship?.status==='accepted'?'friend_exists':friendship?'friend_request_pending':null}}};
 }
 
 export async function readPrivateMessages(client:PoolClient,id:string,targetId:string,

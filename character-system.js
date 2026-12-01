@@ -105,7 +105,7 @@
       return {id:recipient.id,amount:recipient.hp-before};
     });
   }
-  const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.2,worldXpGrowth:1.15,prisonFloorGrowth:1.026,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.12,respawnSpeed:1.5});
+  const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.1,worldXpGrowth:1.15,prisonFloorGrowth:1.026,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.06,respawnSpeed:1.5});
   function monsterProfile(base,{role='balanced',bossMultiplier=1,bossStats={},legacy=false}={}){
     const points=earned(base.level)*monsterBalance.attributeBudget;
     const weights={balanced:[.35,.30],tank:[.50,.20],offense:[.25,.50]}[role];

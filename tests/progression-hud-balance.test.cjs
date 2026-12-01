@@ -27,8 +27,8 @@ test('latest accessible hunt pays full XP; all earlier maps pay exactly half bef
      assert.equal(B.hunt.rewards(island.area,mob,next.minLevel).xp,reward.xp/2);
      assert.equal(B.hunt.rewards(island.area,mob,180).xp,reward.xp/2);
    }
-   assert.equal(reward.gearChance,.12);
-   assert.equal(B.hunt.materialDropChance(reward,2),Math.min(1,reward.materialChance*2)*.2);
+   assert.equal(reward.gearChance,.06);
+   assert.equal(B.hunt.materialDropChance(reward,2),Math.min(1,reward.materialChance*2)*.1);
  }
  const r=B.hunt.rewards('beach',{type:'boss',district:B.hunt.get('beach').sectors.at(-1).id},5);
  assert.equal(B.hunt.materialDropChance(r,2),1);
@@ -52,7 +52,9 @@ test('dexterity scales real cadence for every class with the configured class ce
  const {classes,factions}=B.catalog,gear={attack:0,defense:0,hp:0},rules=require('../attribute-rules.js');
  for(const id of Object.keys(classes)){
  const get=dexterity=>C.derive({classId:id,level:1,attributes:{dexterity}},classes[id],factions.pirate,gear);
- const a=get(0),b=get(20);assert(b.speed>a.speed,id);assert(Math.abs(b.speed/a.speed-(1+rules.bonuses(b.attributes,id).speed)/(1+rules.bonuses(a.attributes,id).speed))<1e-10,id);
+ const a=get(0),b=get(20);assert(b.speed>a.speed,id);
+ const expectedDelta=classes[id].speed*factions.pirate.speed*.5*(rules.bonuses(b.attributes,id).speed-rules.bonuses(a.attributes,id).speed);
+ assert(Math.abs(b.speed-a.speed-expectedDelta)<1e-10,id);
  }
 });
 test('measured daily targets replace fixed estimates and legacy floor credit still works',()=>{
@@ -83,12 +85,12 @@ test('world profiles use effective stats and persistent wounded enemies retain t
   const {hunt:H}=B;
   function p(area,type){return H.profile(area,H.get(area).sectors[0].id,type);}
   const {maxHP,attack,defense,attackSec}=p('beach','cesar');
-  assert.deepEqual([maxHP,attack,defense,attackSec],[222,17,20,.8]);
+  assert.deepEqual([maxHP,attack,defense,attackSec],[222,23,20,1.45]);
   const base={classId:'sword',level:1,attributes:C.empty()},stats=C.derive(base,B.catalog.classes.sword,B.catalog.factions.pirate,{attack:6,defense:4,hp:17});
   const one={source:'world',type:'cesar',level:5};
   assert(C.incoming(stats,attack,false,1,{monster:one})<C.incoming(stats,33,false,1,{monster:one}));
   const hel=p('swamp','helmeppo');
-  assert.deepEqual([hel.maxHP,hel.attack,hel.defense],[674,47,29]);
+  assert.deepEqual([hel.maxHP,hel.attack,hel.defense],[674,65,29]);
   assert.deepEqual([p('alabasta','bananawani').maxHP,p('marineford-06','jozu').maxHP],[6200,170483]);
   const battle=B.create('beach',{maxHP:100,maxEnergy:50},0,()=>.5),mob=battle.mobs[0];
   battle.rulesHash=B.previousHuntProgressionHash;
@@ -97,7 +99,7 @@ test('world profiles use effective stats and persistent wounded enemies retain t
   B.upgradeBalance(battle);B.upgradeBalance(battle);
   assert.equal(battle.rulesHash,B.rulesHash);
   assert.deepEqual([mob.x,mob.y,mob.id,mob.attackClock],originalPosition);
-  assert.equal(mob.maxHP,222);assert.equal(mob.hp,Math.ceil(221*222/443));assert.equal(mob.attack,17);
+  assert.equal(mob.maxHP,222);assert.equal(mob.hp,Math.ceil(221*222/443));assert.equal(mob.attack,attack);
 });
 test('high-level world damage preserves defense and does not change dungeon damage',()=>{
   const damage=(defense,level,source)=>C.incoming({defense,mitigation:0},250,false,1,{monster:{level,source}});

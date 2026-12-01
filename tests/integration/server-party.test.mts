@@ -59,6 +59,13 @@ test('party frames publish fresh map appearance and keep the visual swing beyond
  const swing=await getPeer();
  assert.equal(swing.action,'attack');assert.equal(swing.attackPose.duration,duration);
  assert.equal(swing.attackPose.direction,swing.world.direction);assert.equal(swing.attackPose.weaponless,false);
+ const sampled=Date.parse(swing.world.serverNow);
+ battle.actionLockUntil=sampled-100;
+ battle.events=[{type:'attack',seq:battle.seq+1,id:battle.mobs[0].id,duration:.5,startedAt:sampled-600,direction:'right'}];
+ await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[b.c.id,JSON.stringify(battle)]);
+ const short=await getPeer();
+ assert.equal(short.attackPose,null);
+ assert.deepEqual(short.attackPoses,[{startedAt:sampled-600,duration:.5,direction:'right',weaponless:false}]);
 }));
 async function sharedKill(f:any,all:any[]){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);

@@ -117,7 +117,7 @@
   }
 
   // Generation v1: persistent quality, separate from refinement and pearls.
-  const generationRules=Object.freeze({version:1,lambda:.06,normalGearChance:(root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null))?.monsterBalance.gearChance??.12,basicFusionGrowth:.35,potentialGrowth:.015,potentialHpStep:5,nativeRankGrowth:1.6,basicRankGrowth:1.2,synthesisLevel:'character-level',chestLevel:'catalog'});
+  const generationRules=Object.freeze({version:1,lambda:.06,normalGearChance:(root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null))?.monsterBalance.gearChance??.06,basicFusionGrowth:.35,potentialGrowth:.015,potentialHpStep:5,nativeRankGrowth:1.6,basicRankGrowth:1.2,synthesisLevel:'character-level',chestLevel:'catalog'});
   function potentialProbabilities(lambda=generationRules.lambda){if(!Number.isFinite(lambda)||lambda<0)throw Error('Curva inválida');const p=Array.from({length:101},(_,i)=>Math.exp(-lambda*i)),sum=p.reduce((a,b)=>a+b,0);return p.map(n=>n/sum);}
   function rollPotential(random=Math.random){let n=draw(random);const p=potentialProbabilities();for(let i=0;i<100;i++){n-=p[i];if(n<0)return i;}return 100;}
   function lootLevel(level,region){if(!region||!Number.isInteger(region.min)||!Number.isInteger(region.max)||region.min>region.max)throw Error('Faixa do mapa inválida');return Math.min(region.max,Math.max(region.min,Math.max(1,int(level))));}
@@ -141,7 +141,7 @@
   const weaponFragments=(g,recipe=weaponRecipes.formEpicWeapon)=>(g.inventory||[]).filter(i=>i.materialId===recipe.material.id&&!i.locked&&(!i.boundToCharacter||i.boundToCharacter===g.characterId));
   const weaponFragmentCount=(g,recipe)=>weaponFragments(g,recipe).reduce((n,i)=>n+int(i.quantity),0);
   const legendaryLootChance=()=>generationRules.normalGearChance*legendaryRarityWeight/normalRarityScale;
-  const mapFragmentRules=Object.freeze({dMinLevel:40,cMinLevel:100,dWeight:60,cWeight:30,scale:10000});
+  const mapFragmentRules=Object.freeze({dMinLevel:40,cMinLevel:100,dWeight:30,cWeight:15,scale:10000});
   function rollMapFragment(monster,random=Math.random,multiplier=1){
     if(!worldMonsterAtLeast(monster,mapFragmentRules.dMinLevel))return null;
     const roll=draw(random);
@@ -189,6 +189,7 @@
     }
     const tier=groups.get(group)[Object.keys(rarity).indexOf(rank)];return basic?Object.fromEntries(coreKeys.map(k=>[k,tier.previous[k]*generationRules.basicRankGrowth])):tier.floor;
   }
+  const equipmentStatFactor=.35;
   function itemStats(item,defs){
     const zero={attack:0,defense:0,hp:0,energy:0,crit:0,attackSpeedPercent:0,critDamage:0,attributes:Object.fromEntries(keys.map(k=>[k,0]))};if(!isGear(item,defs))return zero;
     const d=defs[item.def]||{},r=rarity[item.rarity||d.rarity]||rarity.common,quality=item.generation?.version===1,p=quality?Math.max(0,Math.min(100,item.potential||0)):0,q=1+p*generationRules.potentialGrowth,floor=quality?qualityFloors(defs,d,item.rarity,item.generation.family==='basic'&&item.rarity!=='common'):null,b=item.baseStats||d,core=k=>Math.max((keys.includes(k)?(item.baseAttributes||d.attributes)?.[k]:b[k])||0,0)*(item.generation?.baseMultiplier??r.mult),basis=k=>quality?Math.max(core(k),floor[k])*q:core(k),m=1+(item.generation?.version===1?Math.max(0,(item.level||1)-1):Math.min(20,Math.max(0,(item.level||1)-1)))*.09,plus=int(item.plus);
@@ -207,6 +208,8 @@
       result.attack*=effective.attack;
       result.defense*=effective.defense;
     }
+    for(const key of keys)result.attributes[key]*=equipmentStatFactor;
+    for(const key of Object.keys(zero))if(key!=='attributes')result[key]*=equipmentStatFactor;
     return result;
   }
   function aggregate(equipment,defs){
@@ -248,12 +251,13 @@
   }
   function removalCost(item,p){return Math.ceil((20+item.level*4)*rarity[item.rarity].mult*(1+p.level*.75));}
   function reforgeCost(item,line=false){const r=rarity[item.rarity],factor=1.3**int(item.reforgeAttempts),portion=line?.45:1;return {gold:Math.ceil((30+item.level*12)*r.mult*(1+r.extras*.35)*factor*portion),materials:Math.ceil(((1+item.level/8)*Math.sqrt(r.mult)+r.extras)*factor*portion)};}
+  const equipmentFusionCount=6;
   function equipmentFusion(g,ids,slot,defs){
-    if(!Array.isArray(ids)||ids.length!==5||new Set(ids).size!==5)return {error:'Selecione cinco equipamentos diferentes.'};
+    if(!Array.isArray(ids)||ids.length!==equipmentFusionCount||new Set(ids).size!==equipmentFusionCount)return {error:'Selecione '+equipmentFusionCount+' equipamentos diferentes.'};
     const items=ids.map(id=>g.inventory.find(i=>i.id===id));
     if(items.some(i=>!isGear(i,defs)||i.locked||i.sockets?.some(Boolean)))return {error:'Use somente equipamentos da mochila, desbloqueados e sem pérolas instaladas.'};
     const source=items[0].rarity,order=['common','uncommon','rare','epic','legendary'];
-    if(items.some(i=>i.rarity!==source))return {error:'Os cinco equipamentos precisam ter a mesma raridade.'};
+    if(items.some(i=>i.rarity!==source))return {error:'Os equipamentos precisam ter a mesma raridade.'};
     const rank=order.indexOf(source);if(rank<0||rank>=4)return {error:'Lendário → Supremo exige receita especial e permanece desabilitado.'};
     const def=defs.map((d,i)=>({...d,index:i})).filter(d=>d.slot===slot&&!d.kind&&d.rarity==='common'&&!d.fixedRarity&&d.type!=='akuma_no_mi'&&(slot!=='weapon'||d.type===g.classId)).sort((a,b)=>((a.attack||0)+(a.defense||0)+(a.hp||0))-((b.attack||0)+(b.defense||0)+(b.hp||0))||a.index-b.index)[0];
     if(!def)return {error:'Escolha um tipo de equipamento compatível com sua classe.'};
@@ -349,5 +353,5 @@
     }catch(error){return fail('A operação não foi concluída; nenhum recurso foi consumido.');}
   }
   function assertBudget(g){if(!Number.isFinite(g.gold)||!Number.isFinite(g.materials)||g.gold<0||g.materials<0||g.inventory.length>CAPACITY)throw Error('Saldo inválido');const ids=allGear(g).map(i=>i.id);if(new Set(ids).size!==ids.length)throw Error('IDs duplicados');}
-  const api={hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
+  const api={hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

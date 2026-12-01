@@ -1,3 +1,10 @@
+## 30/11/2026 — Vidro preto, chat, títulos e recompensas
+
+- Compacta os canais do porto, lista títulos em Meu Perfil e adiciona ações sociais a personagens e remetentes no chat.
+- Acrescenta o canal privado de Tripulação, a arte de agradecimento e o cursor fornecidos.
+- Ajusta Jornada, fusão, drop e contribuição dos equipamentos.
+- [Regras, migrações e validação](HUD-SOCIAL-E-RECOMPENSAS.md).
+
 ## 30/11/2026 — Cadência, ameaça da caçada, Impel Down e aparência VIP
 
 - Ajusta as escalas de atributos, limita o básico a 2/s e calibra a ameaça da caçada separadamente da prisão.

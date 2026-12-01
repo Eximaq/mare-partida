@@ -203,3 +203,15 @@ DO $$ BEGIN
 END $$;
 
 GRANT SELECT, INSERT, UPDATE ON mare_game.character_attribute_builds TO mare_runtime;
+
+DO $$ BEGIN
+  IF to_regclass('mare_game.port_chat_messages') IS NOT NULL THEN
+    GRANT SELECT,INSERT(sender_id,request_id,body) ON mare_game.port_chat_messages TO mare_runtime;
+  END IF;
+END $$;
+
+GRANT SELECT, INSERT, UPDATE ON mare_game.character_display_titles TO mare_runtime;
+GRANT SELECT ON mare_game.character_special_titles TO mare_runtime;
+GRANT SELECT, INSERT, UPDATE, DELETE ON mare_game.lobby_channel_members TO mare_runtime;
+GRANT SELECT, INSERT ON mare_game.crew_chat_messages TO mare_runtime;
+GRANT USAGE, SELECT ON SEQUENCE mare_game.crew_chat_messages_id_seq TO mare_runtime;

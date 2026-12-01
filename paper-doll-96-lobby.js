@@ -412,8 +412,10 @@
     const locomotion=action=>action==='idle'||action==='walk';
     const visualIdentity=(player,includeCosmetics=true,includeLook=true)=>{
       player=nativeFallbackPlayer(player);
+      // Full state and compact Party frames can order the same JSON fields differently.
+      const look=Cosmetics?.read?.(player)??player.appearance96;
       return JSON.stringify([
-      player.classId,player.factionId,includeLook?player.appearance96:(Cosmetics?.read?.(player)?.gender??player.appearance96?.gender??'masculino'),includeLook?player.paperDollLook:null,
+      player.classId,player.factionId,includeLook?look:(look?.gender??'masculino'),includeLook?player.paperDollLook:null,
       Object.entries(player.equipment||{}).filter(([,item])=>item!=null).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]),
       Headgear.hidden(includeCosmetics?player:{...player,cosmetics:null}),!!player.zoanTransformed,
       includeCosmetics?root.MareCosmeticArt?.selection(player):!!player.preferences?.hideHeadgear
@@ -591,6 +593,8 @@
       player=nativeFallbackPlayer(player);
       const identity=visualIdentity(player),positions=approved,revision=positionRevision(positions);
       const key=worldPoseKey(player,options,identity,revision),scope={identity,revision};
+      const local=peer?worldPoses.get(key):null;
+      if(local?.bundle&&!hasFailedSlot(local.bundle))return local;
       const cache=peer?peerPoses:worldPoses;
       let entry=cache.get(key);
       if(publish&&worldRequest?.key!==key){
@@ -940,8 +944,13 @@
       const exact={...appearance,action,weaponless};
       const requested=requestWorldVisual(player,{action,direction,weaponless,consumer:'world'},{publish:false,peer:true});
       if(peer.requested!==requested){
-        if(!sameWorldIdentity(peer.requested,requested))peer.warmed=new Set();
+        if(!sameWorldIdentity(peer.requested,requested)){peer.warmed=new Set();peer.prefetch=null;peer.partyCombatWarmed=false;}
         peer.requested=requested;trimPeerPoses();
+      }
+      const upcoming=options.upcoming;
+      if(upcoming&&!upcoming.self&&peer.prefetch!==upcoming.startedAt){
+        peer.prefetch=upcoming.startedAt;
+        requestWorldVisual(player,{action:upcoming.weaponless?'attack-unarmed':'attack',direction:directionOf(upcoming.direction),weaponless:upcoming.weaponless,consumer:'world'},{publish:false,peer:true});
       }
       let entry=requested,drawOptions=exact;
       if(!entry.bundle){
@@ -963,6 +972,11 @@
         peer.warmed.add(requested.key);
         requestWorldVisual(player,{action:action==='idle'?'walk':'idle',direction,weaponless:false,consumer:'world'},{publish:false,peer:true});
         if(options.scene==='hunt')requestWorldVisual(player,{action:'attack',direction,weaponless:false,consumer:'world'},{publish:false,peer:true});
+        if(options.party&&!peer.partyCombatWarmed){
+          peer.partyCombatWarmed=true;
+          for(const facing of worldDirections)if(facing!==direction)
+            requestWorldVisual(player,{action:'attack',direction:facing,weaponless:false,consumer:'world'},{publish:false,peer:true});
+        }
         trimPeerPoses();
       }
       peerDraws++;

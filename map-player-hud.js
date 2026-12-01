@@ -73,7 +73,12 @@
     const nameY=y-(hasLevel?14:0);
     const label=identity.crewTag?'['+identity.crewTag+'] '+name:name;
     context.save();
-    if(identity.title)drawName(context,center,nameY-17,identity.title,identity.titleColor||'#83d7f0',titleFont);
+    if(identity.title){
+      context.save();
+      if(identity.goldenTitle){context.shadowColor='#ffb329';context.shadowBlur=8;}
+      drawName(context,center,nameY-17,identity.title,identity.goldenTitle?'#ffe38d':identity.titleColor||'#83d7f0',titleFont);
+      context.restore();
+    }
     drawName(context,center,nameY,label,identity.self?'#ffe29a':'#fff8e9');
     if(identity.insignia){
       drawInsignia(context,center-Math.ceil(context.measureText(label).width)/2-14,nameY-6,identity.insignia);

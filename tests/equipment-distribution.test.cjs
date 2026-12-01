@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),F=require('../forge-system');
 const random=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-test('map gear odds preserve the 12 percent gate and unlock only legendary at monster level 100',()=>{
+test('map gear odds preserve the 6 percent gate and unlock only legendary at monster level 100',()=>{
  const world=level=>({source:'world',level}),thresholds=monster=>{
   const counts={common:0,uncommon:0,rare:0,epic:0,legendary:0};
   for(let roll=1;roll<=1000;roll++)counts[F.rarityFromRoll(roll,monster)]++;
   return counts;
  };
- assert.equal(F.generationRules.normalGearChance,.12);
+ assert.equal(F.generationRules.normalGearChance,.06);
  assert.deepEqual(thresholds(world(99)),{common:600,uncommon:250,rare:100,epic:50,legendary:0});
  assert.deepEqual(thresholds(world(100)),{common:575,uncommon:250,rare:100,epic:50,legendary:25});
  assert.deepEqual(thresholds({source:'boss-dungeon',level:100}),thresholds(world(99)));
@@ -15,10 +15,10 @@ test('map gear odds preserve the 12 percent gate and unlock only legendary at mo
  const defs=require('../item-catalog').create({forge:F,prison:require('../prison-system'),haki:require('../haki-system'),
   akuma:require('../akuma-system'),hakiProgression:require('../haki-progression')}).items;
  const map={min:101,max:104},random=(...rolls)=>()=>rolls.shift();
- assert.equal(F.normalLoot(defs,130,map,random(.12),world(100)),null);
- const epic=F.normalLoot(defs,130,map,random(.119,.976,0),world(99));
+ assert.equal(F.normalLoot(defs,130,map,random(.06),world(100)),null);
+ const epic=F.normalLoot(defs,130,map,random(.059,.976,0),world(99));
  assert.equal(epic.rarity,'epic');
- const legendary=F.normalLoot(defs,130,map,random(.119,.975,0),world(100));
+ const legendary=F.normalLoot(defs,130,map,random(.059,.975,0),world(100));
  assert.equal(legendary.level,104);
  assert.equal(legendary.rarity,'legendary');
  assert(F.isGear(legendary,defs));

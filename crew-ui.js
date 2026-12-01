@@ -7,7 +7,7 @@
   const date=value=>value&&Number.isFinite(new Date(value).getTime())?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(value)):'—';
   const icon='<img src="assets/ui/inventory-final/icons/anchor.png" alt="" draggable="false">';
   const roles={captain:'Capitão',officer:'Oficial',member:'Membro'};
-  const classes={sword:'Espadachim',brawler:'Lutador',gunner:'Franco-atirador',rogue:'Gatuno',cyborg:'Ciborgue',strategist:'Estrategista',healer:'Suporte'};
+  const classes=globalThis.MareCharacterCatalog?.classNames||(typeof module!=='undefined'?require('./character-catalog.js').classNames:{});
   const professions={doctor:'Médico',command:'Oficial de Comando',commander:'Oficial de Comando',cook:'Cozinheiro',carpenter:'Carpinteiro',navigator:'Navegador'};
   const facilities={
     hull:['Casco e alojamentos','Capacidade de membros','⚓'],

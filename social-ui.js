@@ -61,7 +61,7 @@
   ];
   const menu=()=>sections.map(([id,label,hint])=>'<button type="button" role="menuitem" data-social-open="'+id+'"><img src="'+icons[id]+'" alt="" draggable="false"><span><b>'+label.toUpperCase()+'</b><small>'+hint+'</small></span><span class="social-badge" data-social-badge="'+id+'" hidden></span></button>').join('');
   function portrait(p,source='social'){
-    const target=source==='crew'?'data-crew-portrait':'data-social-portrait';
+    const target=source==='crew'?'data-crew-portrait':source==='hierarchy'?'data-hierarchy-portrait':'data-social-portrait';
     const initial=Array.from(p.name||'')[0]||'';
     return '<span class="contact-face" aria-hidden="true"><span>'+esc(initial)+'</span><canvas width="48" height="52" '+target+'="'+esc(p.id)+'"></canvas></span>';
   }
@@ -104,7 +104,7 @@
     const src=source.getContext('2d',{willReadFrequently:true});
     const x=source.width/2,feet=source.height-17;
     return function paint(canvas,player){
-      const key=JSON.stringify([player.classId,player.factionId,player.appearance96,player.hideHeadgear,player.equipment,player.cosmetics,canvas.width,canvas.height]);
+      const key=JSON.stringify([player.classId,player.factionId,player.appearance96,player.hideHeadgear,player.equipment,player.cosmetics,!!player.zoanTransformed,canvas.width,canvas.height]);
       if(painted.get(canvas)===key)return;
       const ctx=canvas.getContext('2d');
       ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -175,7 +175,7 @@
     function person(p){
       if(!p)return '';
       const faction=o.faction(p.factionId);
-      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta"><b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b><small>'+(faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png"'+attr('alt',faction)+'>':'')+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+'</small><small'+(p.online?' class="social-online"':'')+'>'+esc(status(p))+'</small></span></div>';
+      return '<div class="social-person">'+portrait(p)+'<span class="social-person-meta"><b>'+(p.crew?.tag?o.identity(p.crew,p.name):esc(p.name))+'</b><small>'+(faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="">':'')+'Nv. '+esc(p.level)+' · '+esc(o.className(p.classId))+(faction&&root.MareUI?.factionLabel?' · '+root.MareUI.factionLabel(p.factionId):'')+'</small><small'+(p.online?' class="social-online"':'')+'>'+esc(status(p))+'</small></span></div>';
     }
     const explain=value=>reasons[value]||'Indisponível para este contato.';
     function contactActions(p,{friend=false,trade=true,showProfile=true}={}){
@@ -197,7 +197,7 @@
       const info=p.publicProfile, faction=o.faction(p.factionId),classIcon=o.profileClassIcon?.(p.classId);
       const tag=p.crew?.tag?'<span class="social-profile-guild" title="Sigla da tripulação">['+esc(p.crew.tag)+']</span>':'';
       const badge=faction||info?.title?'<span class="social-profile-faction">'+
-        (faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt=""><span>'+esc(faction)+'</span>':'')+
+        (faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>'):'')+
         (faction&&info?.title?'<span>—</span>':'')+
         (info?.title?'<strong class="social-profile-title">'+esc(info.title)+'</strong>':'')+'</span>':'';
       const bounty=typeof info?.bounty==='string'&&/^\d+$/.test(info.bounty)?profileNumber.format(BigInt(info.bounty)):null;
@@ -470,7 +470,7 @@
         let b=[...bar.querySelectorAll('[data-private-tab]')].find(el=>el.dataset.privateTab===id);
         if(!b){b=document.createElement('button');b.type='button';b.dataset.privateTab=id;bar.append(b);}
         const title='Privado · '+character.name+(unread?' ('+unread+')':'');
-        if(b.textContent!==title)b.textContent=title;
+        if(b.textContent!==title){b.textContent=title;b.title=title;}
         b.setAttribute('aria-pressed',String(privateOn&&id===target?.id));
       }
     }
@@ -530,7 +530,9 @@
       if(!privateOn||target?.id!==p.id){input.value='';target=p;thread=null;readThrough=null;threadEpoch++;oldestAvailable=false;}
       dismissedTabs.delete(p.id);privateOn=true;log.hidden=true;threadNode.hidden=false;input.maxLength=500;
       for(const b of bar.querySelectorAll('[data-chat-channel]'))b.setAttribute('aria-pressed','false');
-      chatPaint();void refreshThread({initial:!thread});input.focus();
+      chatPaint();
+      bar.querySelector('[data-private-tab][aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      void refreshThread({initial:!thread});input.focus({preventScroll:true});
     }
     function localChannel(){
       if(!privateOn)return;

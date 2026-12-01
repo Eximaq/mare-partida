@@ -9,6 +9,8 @@ import {isPartyAction,mutateParty} from './party.js';
 import {executeCrew} from './crew.js';
 import {chooseProfession} from './crew-professions.js';
 import {lockParty} from './party-store.js';
+import {ensureLobbyChannel} from './lobby-channels.js';
+import {selectDisplayTitle} from './display-titles.js';
 import {mutateProfile} from './profile.js';
 import {isCosmeticCommand,mutateCosmetics} from './cosmetics.js';
 import {registerFruit,mutateFruit} from './fruits.js';
@@ -46,10 +48,6 @@ export async function executeCharacterCommand(
   );
   if (!controller.rowCount) throw new AuthFault(409, "control_conflict");
   const social = /^(friend|contact|message|mail|trade|market)\./.test(input.action);
-  const cosmetic=isCosmeticCommand(input);
-  const party=social?null:await lockParty(client,characterId);
-  if(input.action==='weeklyBoss.execute')await authorizeWeeklyBoss(client,characterId,input.payload.op);
-  const weekly=await lockWeeklyBoss(client,characterId);
   // Authority is checked on every replay. Credentials are deliberately excluded from storage
   // and identity, so a newly authorized controller can reconcile a lost response.
   const intent = input.action === "attributes.allocate" ? attributeKeys.map(k=>input.payload.allocation[k]) :
@@ -63,6 +61,10 @@ export async function executeCharacterCommand(
     if (previous.request_hash !== hash) throw new AuthFault(409, "idempotency_conflict");
     return characterCommandResultSchema.parse(previous.result);
   }
+  const cosmetic=isCosmeticCommand(input);
+  const party=social?null:await lockParty(client,characterId);
+  if(input.action==='weeklyBoss.execute')await authorizeWeeklyBoss(client,characterId,input.payload.op);
+  const weekly=await lockWeeklyBoss(client,characterId);
   let state = await readCharacterState(client, characterId);
   if (!social && state.version !== input.expectedVersion) throw new AuthFault(409, "state_version_conflict");
   // Keep immutable receipts for replay; bound request rate, not a player's lifetime.
@@ -109,7 +111,13 @@ export async function executeCharacterCommand(
   if(cosmetic){
     await mutateCosmetics(client,characterId,input,state);state=await readCharacterState(client,characterId);
   }
-  if(input.action.startsWith('profile.')){await mutateProfile(client,characterId,input,state);state=await readCharacterState(client,characterId);}
+  if(input.action==='lobby.channel'){
+   if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
+   await ensureLobbyChannel(client,characterId,input.payload.channelId);
+   await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[characterId]);state=await readCharacterState(client,characterId);
+  }
+  if(input.action==='profile.title'){await selectDisplayTitle(client,characterId,input.payload.titleId);state=await readCharacterState(client,characterId);}
+  else if(input.action.startsWith('profile.')){await mutateProfile(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(['fruit.cast','fruit.transform','fruit.move'].includes(input.action)){await mutateFruit(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='fruit.register'){await registerFruit(client,characterId,input.requestId,state,input.payload.itemId);state=await readCharacterState(client,characterId);}
   if(input.action==='hierarchy.promote'){await promoteHierarchy(client,characterId,input.requestId,state,input.payload.expectedTier);state=await readCharacterState(client,characterId);}

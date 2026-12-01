@@ -62,13 +62,13 @@ function queue(b,f,key,c){
  const human=!A.isZoan(A.byId(f.id)),t=b.mobs.find(m=>m.id===b.targetId&&live(m));
  if(t){const dx=t.x-c.hero.x,dy=t.y-c.hero.y;c.hero.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';}
  f.job={id:f.id,key,wear:c.beginActionWear?.(),targetId:b.targetId,area:b.area,impactAt:c.now+(human?Policy.punch.impact*1000:0),...(c.point?{point:{...c.point}}:{})};
- if(human){f.castVisual={id:f.id,key,area:b.area,started:c.now,until:c.now+Policy.punch.duration*1000,direction:c.hero.direction};b.actionLockUntil=f.castVisual.until;}
+ if(human){f.castVisual={id:f.id,key,area:b.area,started:c.now,until:c.now+Policy.punch.duration*1000,direction:c.hero.direction};b.actionLockUntil=f.castVisual.until;if(b.partyInstanceId)c.recordPose?.({startedAt:c.now,duration:Policy.punch.duration,direction:c.hero.direction});}
  c.hero.moving=0;
 }
 function tick(b,c,dt,hooks){
  const f=state(b,c);f.time=c.now;if(!f.id||b.hp<=0){f.job=null;f.castVisual=null;b.actionLockUntil=0;return;}
  if(f.castVisual&&(c.now+1e-6>=f.castVisual.until||f.castVisual.id!==f.id||f.castVisual.area!==b.area||b.hp<=0))f.castVisual=null;
- if(c.hero.talentControl?.remaining>0&&!Policy.cleansesControl(f.id,f.job?.key||f.castVisual?.key)){f.job=null;f.castVisual=null;b.actionLockUntil=0;}
+ if(c.hero.talentControl?.remaining>0&&!Policy.cleansesControl(f.id,f.job?.key||f.castVisual?.key)){f.job=null;f.castVisual=null;b.actionLockUntil=0;b.peerPoseFloor=b.seq;}
  const ctx=context(b,c,f.job?.key||'1',hooks),now=ctx.now,rt=decode(f.advanced||R.create());
  if(f.job&&c.now>=(f.job.impactAt??0)){const j=f.job;f.job=null;const original=b.targetId;b.targetId=j.targetId;const castContext=context(b,{...c,point:j.point,actionWear:j.wear},j.key,hooks);b.targetId=original;
   if(j.id===f.id&&(j.area??b.area)===b.area){hooks.effect?.({fruitId:f.id,key:j.key,x:c.hero.x,y:c.hero.y});if(R.has(f.id)){R.cast(rt,castContext);if(rt.room&&!rt.room.realUntil)rt.room.realUntil=c.now+30250;}

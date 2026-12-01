@@ -5,7 +5,7 @@ const lobby=fs.readFileSync(path.join(__dirname,'../paper-doll-96-lobby.js'),'ut
 
 function fixture(){
  const prepared=[],released=[],pending=new Map(),drawn=[];
- const root={MareHeadgear:{hidden:p=>!!p.preferences?.hideHeadgear},MareReworkNativeHD:{create:()=>native}};
+ const root={MareCharacterAppearance:require('../character-appearance.js'),MareHeadgear:{hidden:p=>!!p.preferences?.hideHeadgear},MareReworkNativeHD:{create:()=>native}};
  const native={ready:Promise.resolve(),snapshot:()=>({}),
   selectVisual(player,o){
    const hidden=!!player.preferences?.hideHeadgear,id=player.equipment.head.def;
@@ -48,4 +48,13 @@ test('trocas A → B → A reutilizam a pose pronta e a preferência do capacete
  assert.equal(prepared.length,2);assert.deepEqual(drawn,['19/false/idle/south','18/false/idle/south','19/false/idle/south']);
  p.preferences={hideHeadgear:true};await api.requestWorldVisual(p,o).promise;assert(api.drawWorldVisual({},o,p));
  assert.equal(drawn.at(-1),'19/true/idle/south');assert.equal(prepared.length,3);
+});
+
+test('Party motion and full state share the same prepared pose regardless of appearance field order',async()=>{
+ const {api,prepared}=fixture();await api.ready;
+ const own=player(19),peer={...own,id:'peer',appearance96:{skinColor:'light',gender:'masculino'}};
+ const options=clip('attack','east'),initial=api.requestWorldVisual(own,options);
+ await initial.promise;
+ assert.equal(api.requestWorldVisual(peer,options,{publish:false,peer:true}),initial);
+ assert.deepEqual(prepared,['19/false/attack/east']);
 });

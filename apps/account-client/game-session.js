@@ -32,7 +32,7 @@
         && q.every(r=>r&&Object.keys(r).sort().join()==='cost,id'&&instanceId(r.id)&&Number.isSafeInteger(r.cost)&&r.cost>0&&r.cost<=1_000_000_000)
         && new Set(q.map(r=>r.id)).size===q.length;
     }
-    const batchSize=op.type==='dismantle'?[1,120]:[5,5];
+    const batchSize=op.type==='dismantle'?[1,120]:op.type==='fuseEquipment'?[6,6]:[5,5];
     return fields.every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
   function validIntent(action, p) {
@@ -135,6 +135,8 @@
     if(action==='cosmetics.claim-demo')return keys==='';
     if(action==='cosmetics.equip')return keys==='cosmeticId'&&typeof p.cosmeticId==='string'&&p.cosmeticId.length<=60&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.cosmeticId);
     if(action==='cosmetics.unequip')return keys==='slot'&&cosmeticSlots.includes(p.slot);
+    if(action==='lobby.channel')return keys==='channelId'&&Number.isInteger(p.channelId)&&p.channelId>=1&&p.channelId<=4096;
+    if(action==='profile.title')return keys==='titleId'&&typeof p.titleId==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(p.titleId);
     if(action==='profile.appearance'||action==='profile.identity'){
       const a=p.appearance,appearanceOK=a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).sort().join()==='eyeColor,eyeStyle,gender,hairColor,hairStyle,skinColor,skinStyle,version'&&a.version===1&&Object.entries(a).every(([k,v])=>k==='version'||typeof v==='string'&&/^[a-z-]{1,30}$/.test(v));
       return !!appearanceOK&&(action==='profile.appearance'?keys==='appearance':keys==='appearance,classId,factionId,name'&&classes.includes(p.classId)&&['pirate','marine','revolutionary','government'].includes(p.factionId)&&typeof p.name==='string'&&p.name.length>=1&&p.name.length<=40);
@@ -245,6 +247,23 @@
       renewing = null,
       readVersion = 0;
     let networkSample=null, prepareCombat=null;
+    let recoveryTimer=null, recoveryDelay=500, completion=null, recoveredError=null;
+    function finishIntent(receipt,error,{keepSaved=false}={}){
+      clearTimeout(recoveryTimer);recoveryTimer=null;recoveryDelay=500;
+      pending=null;
+      if(!keepSaved)storage.removeItem(key);
+      const waiting=completion;completion=null;
+      if(error)waiting?.reject(error);else waiting?.resolve(receipt);
+    }
+    function scheduleRecovery(){
+      if(!pending||busy||recoveryTimer!==null||!data?.character)return;
+      recoveryTimer=setTimeout(()=>{
+        recoveryTimer=null;
+        void recoverPending().catch(()=>{});
+      },recoveryDelay);
+      recoveryDelay=Math.min(10000,recoveryDelay*2);
+      recoveryTimer.unref?.();
+    }
     let csrfCache=null,csrfFlight=null,csrfGeneration=0;
     const clearCsrf=()=>{csrfGeneration++;csrfCache=null;csrfFlight=null;};
     function csrfToken(){
@@ -259,16 +278,19 @@
     }
     const listeners = new Set();
     const notify = () => {
-      for (const fn of listeners) fn();
+      for (const fn of listeners) {
+        try { fn(); } catch (error) { root.reportError ? root.reportError(error) : console.error(error); }
+      }
     };
     const discard = () => {
-      pending = null;
-      storage.removeItem(key);
+      finishIntent(undefined,fault("session_changed"));
     };
     const fault = (code) => Object.assign(new Error(code), { code });
+    let chatEntry=null;
     async function api(path, payload) {
       const headers = {},
-        options = { cache: "no-store", signal: AbortSignal.timeout(10000) };
+        options = { cache: "no-store", signal: AbortSignal.timeout(10000), headers };
+      if(chatEntry&&/\/port-chat(\?|$)/.test(path))headers["x-mare-chat-entry"]=chatEntry;
       if (payload !== undefined) {
         const csrf = await csrfToken();
         headers["content-type"] = "application/json";
@@ -286,18 +308,21 @@
       if (!response.ok) {
         if(response.status===401||result.error==='csrf_rejected')clearCsrf();
         if (response.status === 401) {
+          chatEntry=null;
           networkSample = null;
           available = false;
           data = null;
           control = null;
           readVersion++;
-          discard();
+          finishIntent(undefined,fault(result.error||"session_expired"),{keepSaved:true});
           notify();
         }
         throw Object.assign(fault(result.error || "unavailable"), {
           status: response.status,
         });
       }
+      if(path==="/v1/me"&&result.chatEntry&&!chatEntry)chatEntry=result.chatEntry;
+      if(path==="/v1/auth/logout")chatEntry=null;
       return result;
     }
     function validate(me, online) {
@@ -346,7 +371,7 @@
       if (data?.character?.id !== me.character?.id) {
         clearCsrf();
         control = null;
-        pending = null;
+        if(pending)finishIntent(undefined,fault("session_changed"),{keepSaved:true});
       }
       data = { character: me.character ?? null, online };
       available = true;
@@ -367,6 +392,7 @@
           discard();
         }
       }
+      scheduleRecovery();
       notify();
       return data;
     }
@@ -399,56 +425,90 @@
             if(changed)originalInventory={...originalInventory,equipment};
           }
           data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null}};
-          available=true;notify();return data;
+          available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});
       frameFlight=flight;return flight;
     }
-    async function acquire(takeover = false) {
-      if (!data?.character) throw fault("character_required");
-      let payload = {};
-      if (takeover) {
-        const current = await api(`/v1/characters/${data.character.id}`);
-        if (current.control) payload = { expectedEpoch: current.control.epoch };
+    let claiming=null;
+    async function acquire(takeover=false){
+      if(!data?.character)throw fault("character_required");
+      if(claiming){
+        if(!takeover)return claiming;
+        await claiming.catch(()=>{});
       }
-      control = await api(
-        `/v1/characters/${data.character.id}/control`,
-        payload,
-      );
-      notify();
-      return control;
+      const id=data.character.id;
+      const flight=(async()=>{
+        const current=takeover?await api(`/v1/characters/${id}`):null;
+        const lease=await api(`/v1/characters/${id}/control`,current?.control?{expectedEpoch:current.control.epoch}:{});
+        if(data?.character?.id!==id)throw fault("session_changed");
+        control=lease;scheduleRecovery();notify();return control;
+      })().finally(()=>{if(claiming===flight)claiming=null;});
+      claiming=flight;return flight;
     }
-    async function send(intent) {
-      if (busy || !available || !control || !data?.character)
-        throw fault("control_required");
-      busy = true;
+    async function send(intent,{recovering=false}={}){
+      if(busy||intent!==pending||!available||!control||data?.character?.id!==intent.characterId)return;
+      busy=true;
       notify();
-      try {
-        const receipt=await api(`/v1/characters/${data.character.id}/commands`, {
-          requestId: intent.requestId,
-          expectedVersion: intent.expectedVersion,
-          action: intent.action,
-          payload: intent.payload,
-          control: { epoch: control.epoch, token: control.token },
-        });
-        discard();
-        await read(intent.action!=='profile.identity');
+      try{
+        const lease=control;
+        let receipt;
+        try{
+          receipt=await api(`/v1/characters/${intent.characterId}/commands`,{
+            requestId:intent.requestId,expectedVersion:intent.expectedVersion,
+            action:intent.action,payload:intent.payload,control:{epoch:lease.epoch,token:lease.token},
+          });
+        }catch(error){
+          if(intent!==pending)return;
+          if(error.code==="control_conflict"&&control===lease)control=null;
+          const transport=!error.status||(error.status>=500&&(error.status!==503||["service_unavailable","unavailable"].includes(error.code)));
+          const retry=transport||error.status===408||error.code==="csrf_rejected"||
+            (recovering&&["control_conflict","command_rate_limited"].includes(error.code));
+          if(!retry){
+            await read(intent.action!=="profile.identity").catch(()=>{});
+            if(intent===pending){
+              if(recovering&&!completion)recoveredError=error;
+              finishIntent(undefined,error);
+            }
+          }else if(transport){
+            available=false;
+          }
+          return;
+        }
+        if(intent!==pending)return;
+        // The write receipt is definitive even if refreshing the snapshot fails.
+        await read(intent.action!=="profile.identity").catch(()=>{});
+        if(intent===pending)finishIntent(receipt);
         return receipt;
-      } catch (error) {
-        if (error.status && error.status < 500) discard();
-        if (error.code === "control_conflict") control = null;
-        await read(intent.action!=='profile.identity').catch(() => {});
-        throw error;
-      } finally {
-        busy = false;
+      }finally{
+        busy=false;
+        scheduleRecovery();
         notify();
       }
+    }
+    let recoveringFlight=null;
+    async function recoverPending(){
+      if(recoveringFlight)return recoveringFlight;
+      if(!pending||busy)return;
+      const intent=pending;
+      const flight=(async()=>{
+        try{
+          if(!available)await read(true);
+          if(intent!==pending)return;
+          if(!control)await acquire();
+          return await send(intent,{recovering:true});
+        }finally{
+          scheduleRecovery();
+        }
+      })().finally(()=>{if(recoveringFlight===flight)recoveringFlight=null;});
+      recoveringFlight=flight;return flight;
     }
     return {
       enabled: true,
       get network() {
         return networkSample?{rttMs:networkSample.rttMs,ageMs:Math.max(0,monotonic()-networkSample.at),intervalMs:networkSample.intervalMs}:{rttMs:null,ageMs:null,intervalMs:null};
       },
+      get portChatAvailable() { return Boolean(chatEntry); },
       get available() {
         return available;
       },
@@ -464,6 +524,7 @@
       get pending() {
         return pending;
       },
+      takeRecoveryError(){const error=recoveredError;recoveredError=null;return error;},
       subscribe(fn) {
         listeners.add(fn);
         return () => listeners.delete(fn);
@@ -496,11 +557,9 @@
         };
         if(action!=='message.send')storage.setItem(key, JSON.stringify(intent));
         pending = intent;
-        return send(pending);
-      },
-      async resume() {
-        if (!pending) throw fault("no_pending_command");
-        return send(pending);
+        const result=new Promise((resolve,reject)=>{completion={resolve,reject};});
+        void send(intent);
+        return result;
       },
       renew() {
         if (renewing) return renewing;

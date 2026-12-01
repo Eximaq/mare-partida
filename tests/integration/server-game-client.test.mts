@@ -96,15 +96,14 @@ test("actual game client uses BFF cookies, persists economy, replays a lost comm
         { code: "control_conflict" },
       );
       lose = true;
-      await assert.rejects(
+      await Promise.all([
         reloaded.command("equipment.equip", { itemId: "training-weapon-v1" }),
-      );
-      assert.ok(reloaded.pending);
+        new Promise(resolve=>setTimeout(resolve,750)),
+      ]);
       assert.equal(
         reloaded.data.online.inventory.equipped.weapon,
         "training-weapon-v1",
       );
-      await reloaded.resume();
       assert.equal(reloaded.pending, null);
       assert.equal(
         (
