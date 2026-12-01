@@ -6,12 +6,17 @@ const seed=()=>({name:'Nauta',classId:'sword',gold:120,materials:4,inventory:[],
 const snap=v=>JSON.stringify(v);
 let tests=0;
 function test(name,run){run();tests++;console.log(name+': passed');}
-test('All 100 floors, compounded power scaling',()=>{
+test('All 100 floors grow even when the original enemy and guardian change',()=>{
+ const weak={hp:100,atk:20,def:10,speed:5,xp:12},strong={hp:10000,atk:2000,def:1000,speed:100,prisonElite:true};
  assert.equal(P.multiplier(1),1);
- for(let f=2;f<=100;f++)assert(Math.abs(P.multiplier(f)/P.multiplier(f-1)-(f<=50?1.026:f<=75?1.016:1.075))<1e-12);
  for(const f of [0,101,1.5,NaN,'1',undefined])assert.throws(()=>P.multiplier(f));
- const base={hp:100,atk:20,def:10,speed:5,xp:12};const first=P.scaleMonster(base,1);assert.deepEqual([first.hp,first.atk,first.def,first.speed,first.xp],[158,27,16,10,12]);
- const last=P.scaleMonster(base,100);assert.equal(last.hp,10269);assert.equal(last.attributePoints,1485);assert.equal(last.speed,10);assert.equal(base.hp,100);
+ for(let f=2;f<=P.FLOOR_COUNT;f++){
+  const previous=P.scaleMonster(strong,f-1),current=P.scaleMonster(weak,f);
+  for(const key of ['hp','atk','def','magicDefense','speed','accuracy','attributePoints'])assert(current[key]>previous[key],`Andar ${f}: ${key}`);
+  assert(current.attackSec<previous.attackSec);
+ }
+ assert.deepEqual([P.scaleMonster(weak,1).hp,P.scaleMonster(weak,1).xp],[370,12]);
+ assert.equal(P.scaleMonster(weak,100).hp,2620680);assert.equal(weak.hp,100);
  assert.throws(()=>P.scaleMonster({hp:-1,atk:2,def:3},1));
 });
 test('Explicitly disabled system rejects entrance, victories and reward claims',()=>{
@@ -81,7 +86,7 @@ test('Only completed floors and the next floor can be inspected, capped at 100',
 });
 test('Phase presentation exposes final monster data without balancing factors',()=>{
  const catalog={bandit:{name:'Corsário',hp:67,atk:10,def:5},spirit:{name:'Sentinela',hp:52,atk:12,def:3},boss:{name:'Guardião',hp:350,atk:17,def:10}};
- const first=P.floorDetails(1,catalog,P.prepareEncounter({impelDown:{cleared:0}},1,catalog,()=>0).state.impelDown.encounter);assert.equal(first.waves,1);assert.equal(first.total,1);assert.equal(first.monsters[0].hp,106);assert.equal(first.monsters[0].attack,14);
+ const first=P.floorDetails(1,catalog,P.prepareEncounter({impelDown:{cleared:0}},1,catalog,()=>0).state.impelDown.encounter);assert.equal(first.waves,1);assert.equal(first.total,1);assert.equal(first.monsters[0].hp,370);assert.equal(first.monsters[0].attack,25);
  assert(first.monsters.every(m=>m.level===1&&m.quantity>0));assert.equal(P.floorDetails(10,catalog,P.prepareEncounter({impelDown:{cleared:9}},10,catalog).state.impelDown.encounter).boss,true);
  assert.equal(P.floorDetails(10,catalog,P.prepareEncounter({impelDown:{cleared:9}},10,catalog).state.impelDown.encounter).monsters[0].id,'bandit');assert(!/multiplier|factor|scale/.test(JSON.stringify(first)));assert.equal(catalog.bandit.hp,67);
  assert.equal(P.floorDetails(1,{}).monsters.length,0);

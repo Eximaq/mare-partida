@@ -37,6 +37,9 @@ test('weekly boss retains separate B and Haki chances at their exact boundaries'
  assert.deepEqual(roll(0,.005),{rank_b:true,haki:null});
  assert.deepEqual(roll(.005,0,.5),{rank_b:false,haki:'observation'});
  assert.deepEqual(roll(.005,.005),{rank_b:false,haki:null});
+ const boosted=(...values:number[])=>rollWeeklyBossLoot(()=>values.shift()!,true);
+ assert.deepEqual(boosted(.01499,.01499,.5),{rank_b:true,haki:'observation'});
+ assert.deepEqual(boosted(.015,.015),{rank_b:false,haki:null});
 });
 
 test('one tradable Rank C goes to the existing Correio with a full bag',async()=>{

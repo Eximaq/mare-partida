@@ -204,7 +204,16 @@
    html+='<label>'+label+'<input name="'+key+'" type="number" min="'+min+'" max="'+max+'" step="'+(['maxPlayers','minLevel','durationMinutes','profile.level'].includes(key)?'1':'any')+'" required value="'+escape(get(m.config??data.defaults?.[m.boss.id],key)??'')+'"></label>';
   return html+'</div><label class="weekly-confirm"><input type="checkbox" name="balanceApproved" required'+(m.config?.balanceApproved?' checked':'')+'>Confirmo que o balanceamento foi revisado.</label><button type="submit" data-weekly-op="configure">Salvar configuração</button></fieldset></form></details></div>';
  }
- const API={model:weeklyModel,render,dailyModel,renderDaily,renderAdmin};
+ function renderDamageRanking(event,state,now=Date.now()) {
+  if(event?.mode!=='official'||event.mapId!=='marineford'||state.mapId!==event.mapId||
+     state.weeklyInstanceId!==event.id||!eventLive(event,now)||!(event.boss?.hp>0))return '';
+  const ranks=event.damageRanking;
+  if(!Array.isArray(ranks)||!ranks.length)return '';
+  return '<h2>Dano ao chefe</h2><ol>'+ranks.slice(0,10).map(({name,damage},i)=>
+   '<li><span class="weekly-damage-position">'+(i+1)+'</span><span class="weekly-damage-name">'+escape(name)+
+   '</span><span class="weekly-damage-total">'+number.format(Math.round(damage))+'</span></li>').join('')+'</ol>';
+ }
+ const API={model:weeklyModel,render,dailyModel,renderDaily,renderAdmin,renderDamageRanking};
  root.MareWeeklyBossUI=API;
  if(typeof module==='object')module.exports=API;
  if(!root.document)return;
@@ -236,7 +245,11 @@
   hud.id='weeklyBossHUD';
   hud.hidden=true;
   hud.setAttribute('aria-label','Vida do chefe');
-  doc.body.append(hud);
+  const ranking=doc.createElement('aside');
+  ranking.id='weeklyDamageHUD';
+  ranking.hidden=true;
+  ranking.setAttribute('aria-label','Ranking de dano ao chefe semanal');
+  doc.body.append(hud,ranking);
   const dialogs=[weekly,swords,admin];
   const selection=new Map(),signatures=new Map(),messages=new Map();
   let session=null,unsubscribe,locked=false,dirty=false,timer=null,nextRead=0,clock=0,clockAt=0,clockStamp=null;
@@ -245,7 +258,7 @@
    const online=session?.data?.online;
    return {available:session?.available===true,controlled:session?.controlled===true,
     busy:locked||session?.busy,pending:!!session?.pending,
-    mapId:online?.world?.mapId,hp:online?.battle?.hp,level:online?.state?.level};
+    mapId:online?.world?.mapId,weeklyInstanceId:online?.battle?.weeklyBossInstanceId,hp:online?.battle?.hp,level:online?.state?.level};
   };
   const now=()=>clock?clock+performance.now()-clockAt:Date.now();
   function renderDialog(dialog,html) {
@@ -274,6 +287,9 @@
    adminButton.hidden=!d?.canManage;
    if(admin.open&&!d?.canManage)admin.close();
    const active=d?.current,inside=active?.mapId===arenaMap;
+   const ranked=renderDamageRanking(active,s,now());
+   ranking.hidden=!ranked;
+   if(ranked!==signatures.get(ranking)){ranking.innerHTML=ranked;signatures.set(ranking,ranked);}
    hud.hidden=!active;
    hud.classList.toggle('sword-event-combat-hud',inside);
    if(active){

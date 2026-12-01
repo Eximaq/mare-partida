@@ -98,6 +98,40 @@ const out=process.env.MARE_QA_DIR||'tmp/weekly-glass';
   await p.waitForFunction(()=>!document.querySelector('#weeklyBossDialog').open);
   assert.deepEqual(await p.evaluate(()=>__weeklyFixture.sent[0]),{action:'weeklyBoss.execute',payload:{op:'join',eventId:'ui-event'}});
   assert(await p.locator('#weeklyBossHUD').isVisible());
+  const ranking=p.locator('#weeklyDamageHUD');
+  assert(!(await ranking.isVisible()));
+  await p.evaluate(()=>{
+   const {weekly,refresh}=__weeklyFixture,online=MareGameSession.data.online;
+   online.world.mapId='marineford';online.battle.weeklyBossInstanceId=weekly.current.id;
+   weekly.current.damageRanking=Array.from({length:10},(_,i)=>({name:'Nauta '+(i+1),damage:1200-i*70}));refresh();
+  });
+  for(const [width,height] of [[1366,768],[390,844],[320,740]]){
+   await p.setViewportSize({width,height});
+   await rectFits('#weeklyDamageHUD',width,height);
+   const box=await ranking.boundingBox();
+   if(width<=390){
+    assert(box.width<=145&&box.height<=155,'mobile ranking stays compact with all ten rows: '+JSON.stringify(box));
+    for(const selector of ['#weeklyBossHUD','#captainMenuTrigger']){
+     const control=await p.locator(selector).boundingBox();
+     assert(box.y>=control.y+control.height,'ranking starts below '+selector);
+    }
+   }
+   assert.equal(await ranking.locator('li').count(),10);
+   assert.match(await ranking.locator('li').first().innerText(),/Nauta 1/);
+   assert.equal(await ranking.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+   await p.screenshot({path:path.join(out,'ranking-'+width+'.png')});
+  }
+  await p.evaluate(()=>{
+   const {weekly,refresh}=__weeklyFixture,rows=weekly.current.damageRanking;
+   rows[1].damage=1600;rows.sort((a,b)=>b.damage-a.damage);refresh();
+  });
+  assert.match(await ranking.locator('li').first().innerText(),/Nauta 2/);
+  await p.evaluate(()=>{const {weekly,refresh}=__weeklyFixture;weekly.current.boss.hp=0;refresh();});
+  assert(!(await ranking.isVisible()));
+  await p.evaluate(()=>{
+   const online=MareGameSession.data.online;
+   online.world.mapId='lobby';delete online.battle.weeklyBossInstanceId;__weeklyFixture.refresh();
+  });
   await open('#weeklyBossMenu');
   await p.locator('#weeklyBossDialog [data-weekly-op=leave]').click();
   await p.waitForFunction(()=>!__weeklyFixture.weekly.current);

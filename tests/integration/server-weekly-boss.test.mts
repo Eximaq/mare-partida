@@ -108,12 +108,17 @@ test('official Marineford combat persists loot outcomes only for credited partic
  const {tickWeeklyBosses}=await import('../../apps/game-server/src/characters/weekly-boss-worker.js');
  const {rows:[{simulation:room}]}=await f.pool.query('SELECT simulation FROM mare_game.weekly_boss_events WHERE id=$1',[id]);
  const mob=room.mobs[0];
+ assert.deepEqual((await a.read()).weeklyBoss.current.damageRanking,[]);
  mob.hp=1;mob.nextPunchAt=Date.now()+1e8;mob.nextAoeAt=Date.now()+1e8;
  assert.equal(mob.maxHP,300000);
  // Official eligibility requires 0.1% of the boss’s maximum HP, not its remaining HP.
- for(const who of [a,b])room.contributions[who.c.id]={damage:300,healing:0,combatMs:11000};
+ room.contributions[a.c.id]={damage:350,healing:0,combatMs:11000};
+ room.contributions[b.c.id]={damage:500,healing:0,combatMs:11000};
  room.contributions[observer.c.id]={damage:299,healing:0,combatMs:11000};
  await f.pool.query('UPDATE mare_game.weekly_boss_events SET simulation=$2 WHERE id=$1',[id,room]);
+ const expectedRanking=[{name:b.c.name,damage:500},{name:a.c.name,damage:350},{name:observer.c.name,damage:299}];
+ assert.deepEqual((await a.read()).weeklyBoss.current.damageRanking,expectedRanking);
+ assert.deepEqual((await f.service.onlineFrame(a.login.token,a.c.id)).weeklyBoss?.current?.damageRanking,expectedRanking);
  for(const who of [a,b]){
   const v=await who.read();
   v.battle.auto=false;v.battle.autoSkills=false;
@@ -133,6 +138,7 @@ test('official Marineford combat persists loot outcomes only for credited partic
  const receipts=(await read()).rows;
  assert.deepEqual(receipts.map(row=>row.character_id),[a.c.id,b.c.id].sort());
  assert.equal((await f.pool.query('SELECT status FROM mare_game.weekly_boss_events WHERE id=$1',[id])).rows[0].status,'won');
+ assert.deepEqual((await a.read()).weeklyBoss.current.damageRanking,[]);
  await tickWeeklyBosses(f.pool);
  assert.deepEqual((await read()).rows,receipts);
 }));

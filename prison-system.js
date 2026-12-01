@@ -13,20 +13,38 @@
     slot:'consumable',stackLimit:99999,rarity:['common','uncommon','rare'][level-1],
     attack:0,defense:0,hp:0,symbol:'▣',icon_path:`assets/ui/items-hd/impel-pearl-box-${level}.webp`
   })));
-  function multiplier(floor){if(!validFloor(floor))throw Error('Andar inválido');return Math.pow(characters.monsterBalance.prisonFloorGrowth,Math.min(49,floor-1))*Math.pow(1.016,Math.max(0,Math.min(25,floor-50)))*Math.pow(1.075,Math.max(0,floor-75));}
+  const CURVE_REVISION=2;
   const characters=root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null);
+  // Geometric growth between checkpoints. The floor controls strength;
+  // a different enemy or the fifth-floor guardian never resets the curve.
+  const checkpoints=[
+    {floor:1,hp:370,atk:25,def:13,magicDefense:10},
+    {floor:25,hp:6200,atk:300,def:165,magicDefense:85},
+    {floor:50,hp:52000,atk:1900,def:880,magicDefense:620},
+    {floor:75,hp:330000,atk:10300,def:3950,magicDefense:2850},
+    {floor:100,hp:2620680,atk:326230,def:26670,magicDefense:20310},
+  ];
+  const geometric=(start,end,progress)=>start*(end/start)**progress;
+  function floorStats(floor){
+    if(!validFloor(floor))throw Error('Andar inválido');
+    const index=checkpoints.findIndex((point,i)=>i>0&&floor<=point.floor);
+    const start=checkpoints[index-1],end=checkpoints[index],progress=(floor-start.floor)/(end.floor-start.floor);
+    const lifeScale=(floor-1)/(FLOOR_COUNT-1);
+    return {
+      hp:Math.round(geometric(start.hp,end.hp,progress)),
+      atk:Math.round(geometric(start.atk,end.atk,progress)),
+      def:Math.round(geometric(start.def,end.def,progress)),
+      magicDefense:Math.round(geometric(start.magicDefense,end.magicDefense,progress)),
+      speed:geometric(112,176,lifeScale),
+      accuracy:geometric(.94,1.06,lifeScale),
+      attackSec:characters.monsterAttackInterval*.9**lifeScale,
+      attributePoints:characters.earned(floor)*characters.monsterBalance.attributeBudget
+    };
+  }
+  const multiplier=floor=>floorStats(floor).hp/checkpoints[0].hp;
   function scaleMonster(base,floor){
-    const result={...base},factor=multiplier(floor)*Math.min(1,(floor+8)/(base.level||floor));
-    for(const key of ['hp','atk','def']){
-      if(!Number.isFinite(base[key])||base[key]<0)throw Error('Atributo inválido');
-      result[key]=base[key]===0?0:Math.max(1,Math.round(base[key]*factor));
-    }
-    const lateAttack=Math.pow(1.06,Math.max(0,floor-75));
-    const climb=(floor-1)/(FLOOR_COUNT-1);
-    const p=characters.monsterProfile({level:floor,maxHP:result.hp,attack:Math.round(result.atk*lateAttack),defense:result.def,speed:base.speed,attackSec:base.attackSec??2.1},{bossStats:base.prisonElite?{hp:1.65,attack:1.35,defense:1.18}:undefined});
-    return {...result,impelCurveRevision:1,hp:Math.round(p.maxHP*(1.05+.25*climb)),atk:Math.round(p.attack*(1.04+.16*climb)),
-      def:Math.round(p.defense*(1.03+.12*climb)),magicDefense:Math.round(p.magicDefense*(1.03+.12*climb)),
-      speed:p.speed,attackSec:p.attackSec,accuracy:p.accuracy,attributePoints:p.attributePoints};
+    if(![base.hp,base.atk,base.def].every(value=>Number.isFinite(value)&&value>=0))throw Error('Atributo inválido');
+    return {...base,...floorStats(floor),impelCurveRevision:CURVE_REVISION};
   }
   const rewardFor=floor=>validFloor(floor)?{kind:'pearl-box',level:floor<15?1:floor<30?2:3,quantity:1}:null;
   const isBossFloor=floor=>validFloor(floor)&&floor%5===0;
@@ -169,6 +187,6 @@
     }
     return Object.freeze({available,canEnter,completeFloor,claimMilestone,nextAction});
   }
-  const api={VERSION,FLOOR_COUNT,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,minimumEntryLevel,canEnterAtLevel,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
+  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,minimumEntryLevel,canEnterAtLevel,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
   root.MarePrison=Object.freeze(api);if(typeof module!=='undefined')module.exports=root.MarePrison;
 })(globalThis);

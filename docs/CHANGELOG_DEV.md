@@ -1,3 +1,10 @@
+## Impel Down e ranking do Boss Semanal
+
+- O andar passou a determinar os atributos da prisão. A curva geométrica por faixas mantém HP, ataque, defesas, velocidade e precisão crescentes, inclusive ao sair de um andar de chefe. A identidade, os marcos e o requisito do nível 200 para o último andar foram preservados.
+- Monstros dos mapas e de Impel Down aplicam fator de ataque 1,6 em lugar de 0,8 antes da mitigação. Chefes semanais e de masmorra mantêm o fator anterior.
+- O ranking de dano ao chefe semanal aparece durante o encontro oficial e mostra até dez participantes ordenados pelo dano efetivo. Entre os elegíveis à vitória, os dez primeiros do ranking recebem +1 ponto percentual em cada um dos dois sorteios existentes (Rank B e Haki).
+- O servidor mantém pontos de atributo e pontos de talento independentes. Subir de nível concede pontos de atributo. Novos pontos de talento vêm do resgate de conquistas.
+
 ## 01/12/2026 — Oferta de Coby e saldos na HUD móvel
 
 Base `ac8b1422a`, PR #415. O acesso à oferta fica abaixo do BETA. A compra custa 1.000.000 de Berry e entrega um Visual Completo negociável. Berry, Kairoseki e VIP voltam ao perfil compacto do celular. [Implementação e verificação](VISUAL-COMPLETO-COBY.md).

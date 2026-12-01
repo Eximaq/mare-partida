@@ -1,4 +1,4 @@
-#swordEventMenu[hidden],#weeklyBossMenu[hidden],#weeklyBossAdminMenu[hidden],#weeklyBossHUD[hidden]{display:none!important}
+#swordEventMenu[hidden],#weeklyBossMenu[hidden],#weeklyBossAdminMenu[hidden],#weeklyBossHUD[hidden],#weeklyDamageHUD[hidden]{display:none!important}
 #weeklyBossDialog.event-dialog,#swordEventDialog.event-dialog,#weeklyBossAdminDialog.event-dialog{
  --event-heading:Georgia,"Times New Roman",serif;
  --event-ink:#f2e8cd;
@@ -259,6 +259,24 @@
 .event-admin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .event-admin-actions button[data-weekly-op="cancel"]{border-color:#9e5951;background:#582d2a;color:#ffe2d8}
 #weeklyBossHUD{position:fixed;top:88px;left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 32px));padding:10px 14px;z-index:80;pointer-events:none;color:#fff0ce;background:var(--glass-surface,#141619d9);border:1px solid #bd985a;border-radius:7px;text-align:center;box-shadow:0 4px 16px #0008}
+#weeklyDamageHUD{
+ position:fixed;top:146px;right:max(10px,env(safe-area-inset-right));width:min(202px,45vw);
+ z-index:80;pointer-events:none;padding:7px 9px;box-sizing:border-box;
+ color:#f6eee0;background:var(--glass-surface,#141619ed);border:1px solid #bd985a85;
+ border-radius:7px;box-shadow:0 4px 16px #0007;font:500 11px/1.35 system-ui,sans-serif;
+}
+#weeklyDamageHUD h2{margin:0 0 4px;padding-bottom:3px;border-bottom:1px solid #bd985a45;font-size:11px;color:#edcf92}
+#weeklyDamageHUD ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#weeklyDamageHUD li{min-width:0;display:grid;grid-template-columns:2ch minmax(0,1fr) auto;gap:5px;align-items:center}
+#weeklyDamageHUD .weekly-damage-position{color:#c4af83;text-align:right}
+#weeklyDamageHUD .weekly-damage-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#weeklyDamageHUD .weekly-damage-total{color:#f7d791;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:620px){
+ #weeklyDamageHUD{top:max(214px,calc(env(safe-area-inset-top) + 190px));right:max(5px,env(safe-area-inset-right));width:min(145px,44vw);padding:4px 5px;font-size:10px;line-height:1.2}
+ #weeklyDamageHUD h2{margin-bottom:3px;padding-bottom:2px;font-size:10px}
+ #weeklyDamageHUD ol{gap:0}
+ #weeklyDamageHUD li{gap:3px}
+}
 #weeklyBossHUD strong{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px}
 #weeklyBossHUD small{font-size:10px;font-weight:400;color:#e7c98c}
 #weeklyBossHUD span{font-size:12px}

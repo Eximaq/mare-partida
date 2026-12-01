@@ -8,10 +8,10 @@ const now=Date.parse('2026-11-28T23:10:00Z');
 const official={
  id:'official',bossId:'akainu',mode:'official',mapId:'marineford',status:'active',
  openedAt:'2026-11-28T23:00:00Z',endsAt:'2026-11-29T00:00:00Z',
- minLevel:50,maxPlayers:16,members:3
+ minLevel:1,maxPlayers:16,members:3
 };
 const daily={
- boss:Sword.day(now).boss,status:'open',minLevel:100,maxPlayers:16,members:5,
+ boss:Sword.day(now).boss,status:'open',minLevel:1,maxPlayers:16,members:5,
  opensAt:'2026-11-28T23:00:00Z',endsAt:'2026-11-29T00:00:00Z'
 };
 const lootRules={rankBChance:.01,hakiChance:.01,armamentShare:.5};
@@ -27,7 +27,7 @@ test('weekly consultation shows three admirals and only permits the live matchin
   assert.equal(result.canJoin,false);
   assert.match(UI.render(data,ready,id,now),/data-weekly-op="join" data-event="" disabled/);
  }
- assert.equal(UI.model(data,{...ready,level:40},undefined,now).canJoin,false);
+ assert.equal(UI.model(data,{...ready,level:1},undefined,now).canJoin,true);
  assert.match(UI.model(data,{...ready,mapId:'dawn'},undefined,now).reason,/Porto/);
  assert.equal(UI.model(data,ready,undefined,Date.parse(official.endsAt)).card.label,'Encerrado');
  const markup=UI.render(data,ready,undefined,now);
@@ -84,10 +84,23 @@ test('daily roster follows the real Brasília schedule and a defeated boss canno
  assert.equal(closed.card.label,'Encerrado');
  assert.equal(closed.canJoin,false);
  assert.match(closed.card.next,/Sábado \(05\/12\) às 20h/);
- assert.equal(UI.dailyModel(data,{...ready,level:99},undefined,now,Sword).canJoin,false);
+ assert.equal(UI.dailyModel(data,{...ready,level:1},undefined,now,Sword).canJoin,true);
  assert.equal(UI.dailyModel({daily:{...daily,members:16}},ready,undefined,now,Sword).canJoin,false);
  const markup=UI.renderDaily(won,ready,undefined,now,Sword);
  assert.match(markup,/aria-current="date"/);
  assert.match(markup,/Hoje · Sábado/);
  assert.match(markup,/Fragmentos do Compêndio|resgate os fragmentos pelo Correio/);
+});
+
+test('weekly damage HUD is confined to the live official fight and displays at most ten names',()=>{
+ const fighting={...ready,mapId:'marineford',weeklyInstanceId:official.id};
+ const result={...official,boss:{hp:10},damageRanking:Array.from({length:12},(_,i)=>({name:i===0?'Nauta <3':'Nauta '+i,damage:2000-i}))};
+ const html=UI.renderDamageRanking(result,fighting,now);
+ assert.equal((html.match(/<li>/g)||[]).length,10);
+ assert.match(html,/Nauta &lt;3.*2.000/);
+ assert.doesNotMatch(html,/Nauta 10/);
+ for(const event of [undefined,{...result,status:'won'},{...result,boss:{hp:0}},{...result,mode:'test'},{...result,mapId:'arena-espadachins'}])
+  assert.equal(UI.renderDamageRanking(event,fighting,now),'');
+ assert.equal(UI.renderDamageRanking(result,ready,now),'');
+ assert.equal(UI.renderDamageRanking(result,fighting,Date.parse(official.endsAt)),'');
 });
