@@ -4103,8 +4103,11 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 .lobby-channel-row > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; align-items:center; }
 .lobby-channel-row strong { color:#f0e8d8; font:700 .85rem/1.2 var(--glass-type); }
 .lobby-channel-row small { color:#b9bbc1; font:600 .73rem/1.2 var(--glass-type); font-variant-numeric:tabular-nums; }
-.lobby-channel-row progress { grid-column:1/-1; width:100%; height:4px; border:0; accent-color:#caae75; }
-#panelOverlay.compact-channel-picker :is(.dialog-button,.close-button) { background:#222429 !important; color:#f6eadd; border:1px solid #c5a15560; border-radius:6px; box-shadow:none; }
+.lobby-channel-row progress { appearance:none; grid-column:1/-1; width:100%; height:4px; border:0; border-radius:4px; background:#30333b; overflow:hidden; }
+.lobby-channel-row progress::-webkit-progress-bar { background:#30333b; }
+.lobby-channel-row progress::-webkit-progress-value { background:#caae75; }
+.lobby-channel-row progress::-moz-progress-bar { background:#caae75; }
+#panelOverlay.compact-channel-picker :is(.dialog-button,.close-button) { background:#222429 !important; color:#f6eadd; border:1px solid #c5a15560; border-image:none !important; border-radius:6px; box-shadow:none; text-shadow:none; }
 #panelOverlay.compact-channel-picker :is(.dialog-button,.close-button):not(:disabled):hover { background:#302c22 !important; border-color:#d6b570; }
 #panelOverlay.compact-channel-picker .lobby-channel-row .dialog-button { min-width:68px; min-height:34px; padding:5px 9px; font:700 .76rem/1.15 var(--glass-type); }
 #panelOverlay.compact-channel-picker .lobby-channel-row .dialog-button[aria-current="true"] { opacity:1; border-color:#c5a15585; color:#eed59e; background:#2b271e !important; }
