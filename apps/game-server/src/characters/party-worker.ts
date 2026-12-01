@@ -62,7 +62,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    const epoch=personal!.control_epoch;
    if(Number(epoch)!==Number(m.epoch)){E.cancel(b);E.resetHaki(b);}
    const inventory=input.inventory,build=input.talents.build;
-   actors.push({id:m.character_id,connected:true,lastSeen:new Date(m.last_seen).getTime(),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,crewBenefits:input.crewBenefits,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
+   actors.push({id:m.character_id,connected:true,lastSeen:new Date(m.last_seen).getTime(),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
   }
   if(!attached){await c.query('UPDATE mare_game.party_instances SET ended_at=$2 WHERE id=$1',[room.id,row.now]);await c.query('COMMIT');budget.commit();continue;}
   // The room owns the wounded monsters and their attack clocks.
@@ -108,9 +108,9 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     crewActivities.push({characterId:a.id,kind:'bosses',eventId:victory.id,occurredAt:activityTime});
     E.cancel(a.b);
    }
-   if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
-   if(kills.length||rewards.has(a.id)||victory||result.potionsUsed||result.talentSteals.length){
-    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,kills.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
+   if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.manaPotionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
+   if(kills.length||rewards.has(a.id)||victory||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
+    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,kills.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
     if(kills.length){
      await recordContractKills(c,a.id,kills);
      await creditProfessionKills(c,a.id,kills,activityTime);

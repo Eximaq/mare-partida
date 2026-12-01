@@ -1,3 +1,4 @@
+import {containsChatMention} from './port-messages.js';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import type {PoolClient} from 'pg';
@@ -21,7 +22,7 @@ export type SocialContactCommand = {requestId:string} & (
   | {action:'friend.cancel';payload:{requestId:string}}
   | {action:'friend.remove';payload:{targetId:string}}
   | {action:'contact.block';payload:{targetId:string;blocked:boolean}}
-  | {action:'message.send';payload:{targetId:string;body:string}}
+  | {action:'message.send';payload:{targetId:string;body:string;replyTo?:string|undefined;mentionTarget?:boolean|undefined}}
   | {action:'message.read';payload:{targetId:string;throughId:string}}
 );
 
@@ -134,7 +135,7 @@ async function blockContact(client:PoolClient,id:string,target:string,blocked:bo
     WHERE character_low=$1 AND character_high=$2 AND status='pending'`,pair(id,target));
 }
 
-async function sendMessage(client:PoolClient,id:string,target:string,requestId:string,rawBody:string) {
+async function sendMessage(client:PoolClient,id:string,target:string,requestId:string,rawBody:string,replyTo?:string,mentionTarget=false) {
   const body=rawBody.trim();
   if(!body||[...body].length>limits.messageChars||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u.test(body))
     throw new AuthFault(400,'message_invalid');
@@ -152,8 +153,14 @@ async function sendMessage(client:PoolClient,id:string,target:string,requestId:s
     if(!friend.rowCount)throw new AuthFault(409,'message_friend_required');
     await client.query('INSERT INTO mare_game.social_conversations(character_low,character_high) VALUES($1,$2)',keys);
   }
-  await client.query(`INSERT INTO mare_game.social_private_messages(character_low,character_high,sender_id,request_id,body)
-    VALUES($1,$2,$3,$4,$5)`,[...keys,id,requestId,body]);
+  if(replyTo&&!(await client.query('SELECT 1 FROM mare_game.social_private_messages WHERE character_low=$1 AND character_high=$2 AND id=$3',[...keys,validCursor(replyTo)])).rowCount)
+    throw new AuthFault(409,'chat_reply_unavailable');
+  if(mentionTarget){
+    const name=(await client.query<{name:string}>('SELECT name FROM mare_game.characters WHERE id=$1',[target])).rows[0]?.name;
+    if(!name||!containsChatMention(body,name))throw new AuthFault(409,'chat_mention_unavailable');
+  }
+  await client.query(`INSERT INTO mare_game.social_private_messages(character_low,character_high,sender_id,request_id,body,reply_to_id,mention_target)
+    VALUES($1,$2,$3,$4,$5,$6,$7)`,[...keys,id,requestId,body,replyTo??null,mentionTarget]);
 }
 
 function validCursor(value:string) {
@@ -193,7 +200,7 @@ export async function executeSocialContact(client:PoolClient,id:string,input:Soc
     case 'contact.block':
       return blockContact(client,id,input.payload.targetId.toLowerCase(),input.payload.blocked);
     case 'message.send':
-      return sendMessage(client,id,input.payload.targetId.toLowerCase(),input.requestId,input.payload.body);
+      return sendMessage(client,id,input.payload.targetId.toLowerCase(),input.requestId,input.payload.body,input.payload.replyTo,input.payload.mentionTarget);
     case 'message.read':
       return markMessagesRead(client,id,input.payload.targetId.toLowerCase(),input.payload.throughId);
   }
@@ -214,8 +221,8 @@ type ActorInvites = {
   crew_id:string|null; crew_officer:boolean; crew_min_level:number;
   crew_facilities:CrewFacilities|null; crew_members:number;
 };
-type MessageRow = {id:string;sender_id:string;body:string;sent_at:Date};
-type ConversationRow = MessageRow & {character_low:string;character_high:string;unread:number};
+type MessageRow = {id:string;sender_id:string;body:string;sent_at:Date;reply_to_id?:string|null;quote_id?:string;quote_name?:string;quote_body?:string;mention_target?:boolean};
+type ConversationRow = MessageRow & {character_low:string;character_high:string;unread:number;attention_id?:string|null;attention_kind?:string|null};
 
 async function readActorInvites(client:PoolClient,id:string) {
   return (await client.query<ActorInvites>(`
@@ -340,7 +347,7 @@ export async function readCrewMemberContacts(client:PoolClient,id:string,memberI
 }
 
 function projectMessage(row:MessageRow) {
-  return {id:row.id,senderId:row.sender_id,body:row.body,sentAt:row.sent_at.toISOString()};
+  return {id:row.id,senderId:row.sender_id,body:row.body,sentAt:row.sent_at.toISOString(),...(row.reply_to_id?{replyTo:{id:row.reply_to_id,authorId:row.quote_id,name:row.quote_name,snippet:row.quote_body}}:{}),...(row.mention_target?{mentionTarget:true}:{})};
 }
 
 const participant = '(c.character_low=$1 OR c.character_high=$1)';
@@ -363,10 +370,17 @@ async function listConversations(client:PoolClient,id:string) {
     SELECT c.character_low,c.character_high,latest.*,(
       SELECT count(*)::int FROM mare_game.social_private_messages m
       WHERE ${messagePair} AND m.sender_id<>$1 AND m.id>(${readThrough})
-    ) unread
+    ) unread,attention.id attention_id,attention.kind attention_kind
     FROM mare_game.social_conversations c
     CROSS JOIN LATERAL (SELECT m.id,m.sender_id,m.body,m.sent_at FROM mare_game.social_private_messages m
       WHERE ${messagePair} ORDER BY m.id DESC LIMIT 1) latest
+    LEFT JOIN LATERAL (
+      SELECT m.id,CASE WHEN origin.sender_id=$1 THEN 'reply' ELSE 'mention' END kind
+      FROM mare_game.social_private_messages m
+      LEFT JOIN mare_game.social_private_messages origin ON origin.id=m.reply_to_id
+      WHERE ${messagePair} AND m.sender_id<>$1 AND m.id>(${readThrough}) AND (origin.sender_id=$1 OR m.mention_target)
+      ORDER BY m.id DESC LIMIT 1
+    ) attention ON true
     WHERE ${participant} ORDER BY latest.id DESC`,[id])).rows;
 }
 
@@ -412,7 +426,7 @@ export async function readSocialContacts(client:PoolClient,id:string,{search=''}
     matches:matches.map(target=>({...people.get(target)!,friendState:friends.some(f=>f.id===target)?'accepted':
       incoming.some(r=>r.character.id===target)?'incoming':outgoing.some(r=>r.character.id===target)?'outgoing':'none'})),
     conversations:conversations.map(row=>({character:people.get(other(id,row.character_low,row.character_high))!,
-      lastMessage:projectMessage(row),unread:row.unread})),
+      lastMessage:projectMessage(row),unread:row.unread,...(row.attention_id&&people.get(other(id,row.character_low,row.character_high))?.actions.message!=='contact_blocked'?{attention:{id:row.attention_id,kind:row.attention_kind}}:{})})),
   };
 }
 
@@ -449,23 +463,26 @@ export async function readSocialProfile(client:PoolClient,id:string,targetId:str
 }
 
 export async function readPrivateMessages(client:PoolClient,id:string,targetId:string,
-  {before,after}:{before?:string;after?:string}={}) {
+  {before,after,focus}:{before?:string;after?:string;focus?:string}={}) {
   await requireSocial(client);
   id=id.toLowerCase();
   const target=targetId.toLowerCase();
   await checkTarget(client,id,target);
-  if(before&&after)throw new AuthFault(400,'message_invalid_cursor');
+  if([before,after,focus].filter(Boolean).length>1)throw new AuthFault(400,'message_invalid_cursor');
   const keys=pair(id,target);
   const exists=await client.query(`SELECT 1 FROM mare_game.social_conversations WHERE character_low=$1 AND character_high=$2
     UNION ALL SELECT 1 FROM mare_game.social_friend_requests WHERE character_low=$1 AND character_high=$2 AND status='accepted'`,keys);
   if(!exists.rowCount)throw new AuthFault(404,'message_missing');
-  const cursor=before??after;
+  const cursor=before??after??focus;
   const args:Array<string|number>=[...keys,limits.pageSize+1];
   if(cursor)args.push(validCursor(cursor));
   const {rows}=await client.query<MessageRow>(`
-    SELECT id,sender_id,body,sent_at FROM mare_game.social_private_messages
-    WHERE character_low=$1 AND character_high=$2 ${cursor?(after?'AND id>$4':'AND id<$4'):''}
-    ORDER BY id ${after?'ASC':'DESC'} LIMIT $3`,args);
+    SELECT m.id,m.sender_id,m.body,m.sent_at,m.reply_to_id,m.mention_target,origin.sender_id quote_id,author.name quote_name,left(origin.body,100) quote_body
+    FROM mare_game.social_private_messages m
+    LEFT JOIN mare_game.social_private_messages origin ON origin.id=m.reply_to_id AND origin.character_low=m.character_low AND origin.character_high=m.character_high
+    LEFT JOIN mare_game.characters author ON author.id=origin.sender_id
+    WHERE m.character_low=$1 AND m.character_high=$2 ${cursor?(after?'AND m.id>$4':focus?'AND m.id<=$4':'AND m.id<$4'):''}
+    ORDER BY m.id ${after?'ASC':'DESC'} LIMIT $3`,args);
   const inviteActor=await readActorInvites(client,id);
   const [person]=await readPeople(client,id,[target],inviteActor);
   if(!person)throw new AuthFault(404,'contact_missing');

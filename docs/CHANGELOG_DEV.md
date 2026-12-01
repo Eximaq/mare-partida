@@ -2,6 +2,12 @@
 
 Base `ac8b1422a`, PR #415. O acesso à oferta fica abaixo do BETA. A compra custa 1.000.000 de Berry e entrega um Visual Completo negociável. Berry, Kairoseki e VIP voltam ao perfil compacto do celular. [Implementação e verificação](VISUAL-COMPLETO-COBY.md).
 
+## 01/12/2026 — Poções automáticas, conversas e desmontagem
+
+Base `ebd793cd5`, branch `feature/pocoes-chat-combate-desmontagem`. Acrescenta a engrenagem de poções Q/E com recarga autoritativa compartilhada, respostas e menções por canal, seleção da Forja por raridade e nova curva de ataque dos monstros. A migração `0093` preserva mensagens e preferências já registradas.
+
+[Medições de combate, compatibilidade e testes](POCOES-CHAT-COMBATE-FORJA.md).
+
 ## 30/11/2026 — Vidro preto, chat, títulos e recompensas
 
 - Compacta os canais do porto, lista títulos em Meu Perfil e adiciona ações sociais a personagens e remetentes no chat.

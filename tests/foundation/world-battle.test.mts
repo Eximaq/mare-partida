@@ -34,7 +34,7 @@ test('all authored islands retain their spawn profiles; automatic hunt crosses r
 });
 test('automatic hunt uses class skills and consumes only the server supplied potion stock',()=>{
  const f=fixture('brawler');f.b.auto=true;f.b.autoSkills=true;f.b.targetId=f.m.id;f.b.hp=f.stats.maxHP*.2;
- const result=f.engine.step(f.b,{hero:f.hero,nav:f.nav,stats:f.stats,classId:'brawler',factionId:'pirate',now:1250,dt:.25,rng:()=>.5,potions:1});
+ const result=f.engine.step(f.b,{hero:f.hero,nav:f.nav,stats:f.stats,classId:'brawler',factionId:'pirate',now:1250,dt:.25,rng:()=>.5,potions:1,preferences:{autoHealthPotion:true,healthPotionPercent:40}});
  assert.equal(result.potionsUsed,1);assert(f.b.hp>f.stats.maxHP*.42&&f.b.hp<f.stats.maxHP*.5);assert(f.b.cooldowns.some((v:number)=>v>0));
 });
 test('battle protocol refuses client rewards, clock, HP and ownership while accepting only bounded intent',()=>{
@@ -104,6 +104,7 @@ test('deployed battle rules migrate once without moving wounded monsters or rese
 
 test('recent compatible battle revisions preserve existing fights',()=>{
  for(const rulesHash of [
+  '6a43895f0ebf42980045ef3cc721dfacc3268d735a4f22670330c0c3f53d12c8',
   'a31777150699ae84ce1df0543b2fae5494c705e55b48fa7cb7af4bf21b280c2e',
   'eb6ffa130c71fa8bd20dc6e7251b65f27ffeb00466074b291315c1362bd33daa',
   'e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0',

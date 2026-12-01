@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { test } from "node:test";
+import { tickWorldBattles } from "../../apps/game-server/src/characters/battle.js";
 import { createHttpServer } from "../../apps/game-server/src/http.js";
 import { createAuthHandler } from "../../apps/game-server/src/auth/routes.js";
 import { authDatabase, placeAtMerchant } from "./auth-support.mjs";
@@ -236,7 +237,7 @@ test("fresh original starter kit is granted exactly once and purchase replay can
       );
   }));
 
-test("merchant gates potion purchases and Mana restores 25 percent with the shared four-second cooldown", async () =>
+test("merchant gates potion purchases and Mana restores 25 percent with the shared three-second cooldown", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     for (const payload of [{}, {kind: "mana", quantity: 2}])
@@ -337,6 +338,40 @@ test("Coby offer charges one million Berry once, preserves failures and delivers
     assert.equal(delivered[0].qty??1,1);
     assert.equal((await f.send(f.body("items.equip",{itemId:delivered[0].id},reloaded.state.version))).status,200);
     assert.equal((await f.read()).originalInventory.equipment.visual_completo.id,delivered[0].id);
+  }));
+
+test("automatic potions spend server stock once and share the manual cooldown", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body("items.initialize"))).status, 200);
+    await placeAtMerchant(f.pool,f.c.id);
+    const started=await f.send(f.body("battle.start", {}, 1));
+    assert.equal(started.status,200,JSON.stringify(started.body));
+    await f.pool.query("UPDATE mare_game.game_inventory SET mana_potions=2 WHERE character_id=$1", [f.c.id]);
+    const tick = async (ready=false) => {
+      const resources=ready?{potionReadyAt:1,hp:10000,energy:1}:{hp:1,energy:1};
+      await f.pool.query(
+        "UPDATE mare_game.character_battles SET simulation=simulation||$2::jsonb,tick_at=clock_timestamp()-interval '250 milliseconds',control_epoch=$3 WHERE character_id=$1",
+        [f.c.id,JSON.stringify(resources),f.lease.epoch],
+      );
+      await Promise.all([tickWorldBattles(f.pool),tickWorldBattles(f.pool)]);
+      return f.read();
+    };
+    let view=await tick();
+    assert.equal(view.originalInventory.potions,4);
+    assert.equal(view.originalInventory.manaPotions,2);
+    const preferences={autoHealthPotion:true,healthPotionPercent:60,autoManaPotion:true,manaPotionPercent:70};
+    assert.equal((await f.send(f.body("profile.preferences",preferences,view.state.version))).status,200);
+    view=await tick();
+    assert.equal(view.originalInventory.potions,3);
+    assert.equal(view.originalInventory.manaPotions,2);
+    const [row]=(await f.pool.query("SELECT tick_at,simulation FROM mare_game.character_battles WHERE character_id=$1",[f.c.id])).rows;
+    const remaining=row.simulation.potionReadyAt-row.tick_at.getTime();
+    assert(remaining>=2000&&remaining<=3000,"elapsed worker substeps reduce the remaining cooldown");
+    assert.deepEqual(await f.send(f.body("potions.use",{kind:"mana"},view.state.version)),{status:409,body:{error:"potion_cooldown"}});
+    view=await tick(true);
+    assert.equal(view.originalInventory.potions,3);
+    assert.equal(view.originalInventory.manaPotions,1);
+    assert(view.battle.energy>1);
   }));
 
 test("original equip, lock, sale and unequip are owned-instance operations with original prices", async () =>

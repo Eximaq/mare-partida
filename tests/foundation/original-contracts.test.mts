@@ -22,7 +22,7 @@ test('authored common monsters have deterministic stats and a single older-map X
   const profile=E.hunt.profile(area,slot.sector,slot.type,0),base=raw[slot.type];
   assert.deepEqual(profile,E.hunt.profile(area,slot.sector,slot.type,.999));
   assert.equal(profile.attributePoints,3*C.earned(base.level));
-  assert.equal(profile.attackSec,2/3);
+  assert.equal(profile.attackSec,1/1.1);
   assert.equal(profile.speed,base.move_speed*2);
   assert.equal(profile.accuracy,1);
   const late=base.level>=45,scale=base.level/45;
@@ -74,7 +74,7 @@ test('the two César profiles have the final HP, damage and cadence after repeat
  const e=require('../../world-battle.cjs');
  for(const [type,attack] of [['cesar',11.5],['boss',24.5]]){
   const p=e.hunt.profile('beach','cais',type);
-  assert.deepEqual([p.maxHP,p.attack,p.attackSec],[100,attack,2/3]);
+  assert.deepEqual([p.maxHP,p.attack,p.attackSec],[100,attack,1/1.1]);
   const state={area:'beach',rulesHash:e.rulesHash,mobs:[{...p,source:'world',area:'beach',district:'cais',type,alive:true,hp:41}]};
   e.upgradeBalance(state);e.upgradeBalance(state);
   assert.deepEqual([state.mobs[0].hp,state.mobs[0].attack],[41,attack]);

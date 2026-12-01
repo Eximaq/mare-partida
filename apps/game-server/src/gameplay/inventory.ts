@@ -34,7 +34,7 @@ const random = () => randomInt(0, 0x100000000) / 0x100000000;
 const maxGold = 9223372036854775807n;
 export const isOriginalAction = (action: string) =>
   originalActionSchema.options.includes(action as any);
-export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
+export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
  const roll=passives.rng??(()=>randomInt(0,0x100000000)/0x100000000),random=()=>{const r=roll();if(!Number.isFinite(r)||r<0||r>=1)throw new RangeError('Invalid loot RNG');return r;};
  const before=await readOriginalInventory(client,id);if(!before)throw new AuthFault(409,'original_inventory_required');
  const after=structuredClone(before),identity=(await client.query('SELECT class_id,faction_id FROM mare_game.characters WHERE id=$1',[id])).rows[0];
@@ -45,6 +45,8 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  let xp=passives.xpGrant??0n,gold=BigInt(first?.gold??0);
  if(xp<0n)throw new AuthFault(503,'party_xp_invalid');
  if(!Number.isSafeInteger(potionsUsed)||potionsUsed<0||potionsUsed>after.potions)throw new AuthFault(503,'potion_stock_conflict');after.potions-=potionsUsed;
+ const manaPotionsUsed=passives.manaPotionsUsed??0;
+ if(!Number.isSafeInteger(manaPotionsUsed)||manaPotionsUsed<0||manaPotionsUsed>(after.manaPotions??0))throw new AuthFault(503,'potion_stock_conflict');
  const make=(def:number,level:number,rarity:string,origin:string)=>forge.generateItem({id:randomUUID(),def,level,rarity,plus:0,locked:false,obtainedAt:Date.now(),origin},defs,random);
  for(const steal of passives.steals??[]){
   if(T.keystone(g)!=='lightHands'||!Number.isInteger(steal.amount)||steal.amount<1||steal.amount>6)throw new AuthFault(503,'invalid_talent_reward');
@@ -74,9 +76,11 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  }
  if(passives.grant){after.inventory=await compactInventoryStacks(client,id,[...after.inventory,passives.grant]);if(after.inventory.length>120)throw new AuthFault(409,'inventory_full');}
  if(BigInt(state.gold)+gold>maxGold||BigInt(state.experience)+xp>maxGold)throw new AuthFault(409,'progression_limit');
+ if(manaPotionsUsed)after.manaPotions=after.manaPotions!-manaPotionsUsed;
  await writeInventory(client,id,after);
+ if(manaPotionsUsed)await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,after.manaPotions]);
  await client.query('UPDATE mare_game.character_progression SET gold=gold+$2,experience=experience+$3 WHERE character_id=$1',[id,gold.toString(),xp.toString()]);
- await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],underworld,rareChance});
+ await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,manaPotionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],underworld,rareChance});
  return {xp,gold,xpBySpawn};
 }
 export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
@@ -558,18 +562,14 @@ export async function mutateOriginalInventory(
       if(battle){
         const fighter=await readFighter(client,id,state);
         if(mana&&fighter.rulesetId!=='original-character-v1')throw new AuthFault(409,'potion_not_needed');
-        const resource=mana?'energy':'hp';
         const max=mana&&fighter.rulesetId==='original-character-v1'?fighter.stats.maxEnergy:fighter.maxHp;
-        if(battle.hp<=0||battle[resource]>=max)throw new AuthFault(409,'potion_not_needed');
-        if(now.getTime()<(battle.potionReadyAt||0)||(!battle.potionReadyAt&&await recentUse()))
-          throw new AuthFault(409,'potion_cooldown');
+        if(!battle.potionReadyAt&&await recentUse())throw new AuthFault(409,'potion_cooldown');
         const bonus=mana?0:(await readCharacterCrewBenefits(client,id)).doctor;
         const healing=mana||fighter.rulesetId!=='original-character-v1'?0:fighter.stats.healingReceivedPercent||0;
-        const previous=battle[resource];
-        battle[resource]=Math.min(max,previous+potionRecovery(max)*(1+healing)*(1+bonus));
-        battle.potionReadyAt=now.getTime()+potionRules.cooldownMs;
+        const {error,restored}=require('../../../../world-battle.cjs').applyBattlePotion(battle,mana?'mana':'health',max,now.getTime(),healing,bonus);
+        if(error)throw new AuthFault(409,error);
         await storeBattle(client,id,battle);
-        outcome=mana?{restoredEnergy:battle.energy-previous}:{healed:battle.hp-previous};
+        outcome=mana?{restoredEnergy:restored}:{healed:restored};
       }else{
         if(mana||combat?.phase!=='active'||combat.player_hp<=0||combat.player_hp>=combat.player_max_hp)
           throw new AuthFault(409,'potion_not_needed');
