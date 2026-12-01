@@ -18,7 +18,7 @@ import {readCharacterState} from './state.js';
 import {advanceLevel} from './progression.js';
 import {awardWorldLoot,equipmentWear,readOriginalInventory,persistEquipmentWear} from '../gameplay/inventory.js';
 import {digest} from '../auth/vault.js';
-import {recordContractKills,recordDailyProgress} from './contracts.js';
+import {foughtEncounter,recordActivity,recordContractKills,recordDailyProgress} from './contracts.js';
 import {creditCrewActivities,crewHuntEvents} from './crew-activity.js';
 import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
 import {creditProfessionKills} from './crew-professions.js';
@@ -148,7 +148,16 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
   const path=b.auto?[]:w.path.map(p=>({...p})),hero={...w.position,direction:w.direction};
   const started=(await client.query('SELECT started_at FROM mare_game.character_world WHERE character_id=$1',[id])).rows[0].started_at.getTime();
   const stock=inputs.inventory,wear=equipmentWear(stock,id);
+  const beforeAction=b.seq;
   const result=engine.step(b,{wear,preferences:inputs.preferences,hero,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:inputs.talents.build,classId:fighter.classId,factionId:fighter.factionId,level:state.level,now:now.getTime(),dt,rng,manualPath:path,manualSpeed:w.speed,manualStart:started,potions:stock?.potions??0,potionHealingBonus:inputs.crewBenefits.doctor});
+  if(foughtEncounter(b,beforeAction)){
+   if(b.dungeon&&b.missionEncounterCounted!==b.dungeon.record.runId){
+    await recordActivity(client,id,'dungeon',b.dungeon.record.runId);b.missionEncounterCounted=b.dungeon.record.runId;
+   }else if(b.prison){
+    const runId=b.prison.missionRunId??b.mobs[0].id;
+    if(b.missionEncounterCounted!==runId){await recordActivity(client,id,'impel',runId);b.missionEncounterCounted=runId;}
+   }
+  }
   if(stock&&wear.changed)await persistEquipmentWear(client,id,stock,b,state.version,()=>inputs.fighter(b));
   if(result.kills.length||result.potionsUsed||result.talentSteals.length){
    if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');

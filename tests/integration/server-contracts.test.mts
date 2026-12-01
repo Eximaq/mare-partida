@@ -120,7 +120,7 @@ test('versioned migration backfills only existing server kills and upgrades only
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-contract-migrations-')));await rm(dir,{recursive:true,force:true});}
 });
 
-test('recurring rewards use independent quantities and an XP boost expires without stacking',async()=>authDatabase(async({service,pool})=>{
+test('recurring rewards use independent quantities and an XP boost stacks compatible duration and expires on the server clock',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service);
  await a.send({...await a.input('crab'),action:'items.initialize',payload:{}});
  const initial=await a.read(),daily=initial.contracts.daily!;
@@ -137,10 +137,9 @@ test('recurring rewards use independent quantities and an XP boost expires witho
  assert.equal(item.boundToCharacter,undefined);
  const intent=async(action:string)=>({...await a.input('crab'),action,payload:{itemId:item.id}});
  await pool.query("UPDATE mare_game.character_progression SET xp_boost_until=clock_timestamp()+interval '1 minute' WHERE character_id=$1",[a.c.id]);
- await assert.rejects(a.send(await intent('items.use-xp-boost')),{code:'xp_boost_active'});
- assert((await a.read()).originalInventory!.inventory.some((i:OriginalItemInstance)=>i.id===item.id));
- await pool.query("UPDATE mare_game.character_progression SET xp_boost_until=clock_timestamp()-interval '1 second' WHERE character_id=$1",[a.c.id]);
- await a.send(await intent('items.use-xp-boost'));const activated=await a.read();
+ const starts=(await a.read()).contracts.xpBoostUntil!;
+ const use=await intent('items.use-xp-boost');assert.deepEqual(await a.send(use),await a.send(use));const activated=await a.read();
+ assert.equal(activated.contracts.xpBoostUntil,starts+3_600_000);
  assert(!activated.originalInventory!.inventory.some((i:OriginalItemInstance)=>i.id===item.id));assert(activated.contracts.xpBoostUntil!>Date.now()+3500000);
  await complete(pool,a.c.id,'crab',6);await a.send(await a.input('crab'));
  assert.equal((await a.read()).state.experience,'130');

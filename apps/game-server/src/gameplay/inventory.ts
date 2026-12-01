@@ -1,3 +1,4 @@
+import {recordActivity} from '../characters/contracts.js';
 import {sendOfficialMail} from '../characters/mail.js';
 import {effectiveXp} from '../characters/contracts.js';
 import {rewardBoosts} from '../characters/kairoseki.js';
@@ -70,7 +71,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   if(require('../../../../haki-system.js').drop({...k.monster,source:k.monster.source??'world'},random,dropMultiplier)&&after.inventory.length<120){const def=defs.findIndex(d=>d.kind==='haki-book');if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');after.inventory.unshift(make(def,1,'epic',battle.hunt.get(k.area).name));}
 
  }
- if(passives.grant){if(after.inventory.length>=120)throw new AuthFault(409,'inventory_full');after.inventory.push(passives.grant);}
+ if(passives.grant){after.inventory=await compactPearlBoxes(client,id,[...after.inventory,passives.grant]);if(after.inventory.length>120)throw new AuthFault(409,'inventory_full');}
  if(BigInt(state.gold)+gold>maxGold||BigInt(state.experience)+xp>maxGold)throw new AuthFault(409,'progression_limit');
  await writeInventory(client,id,after);
  await client.query('UPDATE mare_game.character_progression SET gold=gold+$2,experience=experience+$3 WHERE character_id=$1',[id,gold.toString(),xp.toString()]);
@@ -78,7 +79,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  return {xp,gold,xpBySpawn};
 }
 export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
-  if(item.qty!==undefined&&!['haki-fragment','sword-fragment'].includes(String(defs[item.def]?.kind)))throw new AuthFault(503,'original_inventory_unavailable');
+  if(item.qty!==undefined&&!['haki-fragment','sword-fragment','pearl-box'].includes(String(defs[item.def]?.kind)))throw new AuthFault(503,'original_inventory_unavailable');
   if(owner&&item.boundToCharacter&&item.boundToCharacter!==owner)throw new AuthFault(503,'original_inventory_unavailable');
   const def=defs[item.def];
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
@@ -173,11 +174,22 @@ export async function persistEquipmentWear(client:PoolClient,id:string,inventory
       .filter(item=>item&&forge.hasDurability(item,defs)).map(item=>[item!.id,forge.durabilityOf(item)])),
   };
 }
+export async function reservedPearlBoxes(client:PoolClient,id:string){
+  const present=(await client.query("SELECT to_regclass('mare_game.social_trade_reservations') present")).rows[0].present;
+  const reserved=present?(await client.query('SELECT item_id FROM mare_game.social_trade_reservations WHERE character_id=$1',[id])).rows:[];
+  return new Set<string>(reserved.map(row=>row.item_id));
+}
+async function compactPearlBoxes(client:PoolClient,id:string,items:OriginalItemInstance[]){
+  const prison=require('../../../../prison-system.js');
+  if(prison.stackBoxes(items,defs).length===items.length)return items;
+  return prison.stackBoxes(items,defs,await reservedPearlBoxes(client,id));
+}
 export async function writeInventory(
   client: PoolClient,
   id: string,
   i: OriginalInventory,
 ) {
+  i.inventory=await compactPearlBoxes(client,id,i.inventory);
   valid(i,id);
   try {
     await client.query(
@@ -456,8 +468,8 @@ export async function mutateOriginalInventory(
       if(percent!==undefined&&!shop)throw new AuthFault(503,'kairoseki_unavailable');
       const setPercent=!drop&&shop;
       const updated=await client.query(
-        `UPDATE mare_game.character_progression SET ${column}=statement_timestamp()+interval '1 hour'${setPercent?', xp_boost_percent=$2':''}
-         WHERE character_id=$1 AND (${column} IS NULL OR ${column}<=statement_timestamp()) RETURNING ${column} until`,
+        `UPDATE mare_game.character_progression SET ${column}=GREATEST(statement_timestamp(),${column})+interval '1 hour'${setPercent?', xp_boost_percent=$2':''}
+         WHERE character_id=$1${setPercent?` AND (${column} IS NULL OR ${column}<=statement_timestamp() OR xp_boost_percent=$2)`:''} RETURNING ${column} until`,
         setPercent?[id,percent??100]:[id],
       );
       if(!updated.rowCount)throw new AuthFault(409,drop?'drop_boost_active':'xp_boost_active');
@@ -465,11 +477,14 @@ export async function mutateOriginalInventory(
       outcome=drop?{dropBoostUntil:updated.rows[0].until}:{xpBoostUntil:updated.rows[0].until};
     } else if (input.action === "items.open-box") {
       const box=i.inventory.find(x=>x.id===input.payload.itemId);if(!box)throw new AuthFault(404,'item_not_found');
+      const quantity=input.payload.quantity??1;
+      if(quantity!==1&&defs[box.def]?.kind!=='pearl-box')throw new AuthFault(400,'invalid_request');
+      if(defs[box.def]?.kind==='pearl-box'&&i.inventory.length+quantity-Number(quantity===(box.qty??1))>120)throw new AuthFault(409,'inventory_full');
       const result=defs[box.def]?.kind==='epic-equipment-box'
         ?require('../../../../boss-dungeon-system.js').openEpicBox({...i,characterId:id},box.id,defs,random,Date.now())
-        :require('../../../../prison-system.js').openBox(i,box.id,defs,random,Date.now());
+        :require('../../../../prison-system.js').openBox(i,box.id,defs,random,Date.now(),quantity);
       if(!result.ok)throw new AuthFault(409,box.locked?'item_protected':'box_unavailable');
-      i={...i,inventory:result.state.inventory};outcome={consumed:box.id,created:result.item.id};
+      i={...i,inventory:result.state.inventory};outcome={consumed:box.id,quantity,created:result.items?.map((item:OriginalItemInstance)=>item.id)??[result.item.id]};
     } else if (input.action === "items.unequip") {
       const slot = input.payload.slot,
         item = i.equipment[slot];
@@ -554,6 +569,10 @@ export async function mutateOriginalInventory(
       i = valid(next,id);
       delta = BigInt(gold) - BigInt(state.gold);
       outcome = result.result;
+      if(operation.type==='upgrade')await recordActivity(client,id,'upgrade',input.requestId);
+      if(operation.type==='dismantle')await recordActivity(client,id,'dismantle',input.requestId,result.result.itemIds.length);
+      if(operation.type==='repair'||operation.type==='repairAll')await recordActivity(client,id,'repair',input.requestId,result.result.itemIds.length);
+      if(operation.type==='fuse'&&result.result.success)await recordActivity(client,id,'pearls',input.requestId);
     } else throw new AuthFault(400, "invalid_request");
   }
   valid(i);

@@ -172,7 +172,7 @@ test('CSRF cache is single-flight, expires, clears on rejection/logout and never
 
 test('identity changes still refresh the character metadata used by talents and faction UI',async()=>{
  const f=fixture();await f.client.load();await f.client.acquire();
- await f.client.command('profile.identity',{name:'Fixture',classId:'brawler',factionId:'marine',appearance:{version:1,gender:'male',eyeColor:'black',eyeStyle:'default',hairColor:'black',hairStyle:'short',skinColor:'light',skinStyle:'default'}});
+ await f.client.command('profile.change-class',{itemId:'ade6aa14-4444-4444-8444-444444444444',classId:'brawler'});
  assert.equal(f.requests.filter(r=>r.path==='/v1/me').length,2);
 });
 

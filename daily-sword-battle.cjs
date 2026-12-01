@@ -12,7 +12,7 @@ function create({id,boss,x,y,now}){
  if(!Object.hasOwn(actors,boss))throw Error('daily_sword_unknown_boss');
  const base=monsterProfile(reference),level=reference.level;
  const profile={hp:policy.assumedPlayers*policy.assumedDps*policy.seconds,attack:Math.round(base.attack*1.15),
-  defense:base.defense,magicDefense:base.defense,speed:64,reach:60,attackSec:2.4,aoeCooldown:9,
+  defense:base.defense,magicDefense:base.defense,speed:64,reach:60,attackSec:require('./character-system.js').monsterAttackInterval,aoeCooldown:9,
   aoeRadius:220,aoeWindup:1,aoeMultiplier:policy.specialMultiplier,level,leash:850};
  return {...spawn({id,x,y,profile,now}),type:boss,name:names[boss],dailySwordBossId:boss,nextAoeAt:now+3500};
 }
@@ -29,7 +29,7 @@ function step(b,players,{nav,now,dt=.05}){
  b.moving=0;b.attackAnim=0;
  if(b.action){
   const a=b.action;
-  if(now<=a.endAt){
+  if(now<a.endAt||!a.impacted&&a.kind==='punch'){
    b.attackAnim=Math.max(.01,(a.endAt-now)/1000);
    if(a.kind==='sword-special'){
     const last=now-dt*1000;
@@ -58,7 +58,7 @@ function step(b,players,{nav,now,dt=.05}){
  }
  if(range<=b.reach&&nav.projectileClear(b,focus.hero)){
   if(now>=b.nextPunchAt){
-   b.action={id:b.id+':'+(++b.seq),kind:'punch',targetId:focus.id,startedAt:now,impactAt:now+450,endAt:now+850,impacted:false};
+   b.action={id:b.id+':'+(++b.seq),kind:'punch',targetId:focus.id,startedAt:now,impactAt:now+450,endAt:now+Math.min(850,b.attackSec*1000),impacted:false};
    b.nextPunchAt=now+b.attackSec*1000;b.attackCount++;
   }
   return [];

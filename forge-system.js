@@ -262,7 +262,7 @@
     const def=defs.map((d,i)=>({...d,index:i})).filter(d=>d.slot===slot&&!d.kind&&d.rarity==='common'&&!d.fixedRarity&&d.type!=='akuma_no_mi'&&(slot!=='weapon'||d.type===g.classId)).sort((a,b)=>((a.attack||0)+(a.defense||0)+(a.hp||0))-((b.attack||0)+(b.defense||0)+(b.hp||0))||a.index-b.index)[0];
     if(!def)return {error:'Escolha um tipo de equipamento compatível com sua classe.'};
     const level=Math.min(...items.map(i=>i.level)),target=order[rank+1],mult=rarity[target].mult;
-    return {items,source,target,level,def:def.index,cost:{gold:Math.ceil((100+level*25)*mult),materials:Math.ceil((3+level/5)*Math.sqrt(mult))}};
+    return {items,source,target,level,def:def.index,cost:{gold:Math.ceil((100+level*25)*mult),materials:3*Math.ceil((3+level/5)*Math.sqrt(mult))}};
   }
   function pearlFusion(g,ids,defs){
     if(!Array.isArray(ids)||ids.length!==5||new Set(ids).size!==5)return {error:'Preencha os cinco slots com unidades diferentes.'};

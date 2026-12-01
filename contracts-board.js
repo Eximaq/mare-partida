@@ -13,20 +13,22 @@
   function snapshot({quests=[],period='daily',progress=()=>0,claimed=[],daily=null,weekly=null},config=periodConfig){
     const key=config[period]?period:'daily',category=config[key],ids=new Set(category.ids),received=new Set(claimed);
     const seen=new Set();
-    const rows=quests.filter(q=>{if(!ids.has(q.id)||seen.has(q.id))return false;seen.add(q.id);return true;}).map(q=>{
+    const rows=quests.filter(q=>{if((!ids.has(q.id)&&!q.id.startsWith(key+'-mission-'))||seen.has(q.id))return false;seen.add(q.id);return true;}).map(q=>{
       const target=Number.isFinite(q.target)&&q.target>0?q.target:0,raw=Number(progress(q)),current=Number.isFinite(raw)?Math.max(0,Math.min(target,raw)):0;
-      const taken=received.has(q.id)||q.id.startsWith('daily-')&&daily?.claimed||q.id.startsWith('weekly-')&&weekly?.claimed,complete=taken||(target>0&&current>=target);
-      return {...q,target,current:taken?target:current,ratio:target?(taken?1:current/target):0,claimed:taken,complete,status:taken?'claimed':complete?'ready':'ongoing',icon:missionIcons[q.id]||'patrol'};
+      const activity=q.id.startsWith(key+'-mission-');
+      const taken=activity?q.claimed:received.has(q.id)||q.id.startsWith('daily-')&&daily?.claimed||q.id.startsWith('weekly-')&&weekly?.claimed;
+      const complete=taken||(target>0&&current>=target);
+      return {...q,activity,target,current:taken?target:current,ratio:target?(taken?1:current/target):0,claimed:taken,complete,status:taken?'claimed':complete?'ready':q.gated?'locked':'ongoing',icon:q.icon||missionIcons[q.id]||'patrol'};
     });
     const objectives=key==='daily'&&daily?rows.filter(q=>q.id.startsWith('daily-')):rows;
     const total=objectives.length,completed=objectives.filter(q=>q.complete).length;
     return {period:key,category,rows,total,completed,ratio:total?completed/total:0,complete:total>0&&completed===total};
   }
-  function stateLabel(status){return {claimed:'RECOMPENSA RECEBIDA',ready:'OBJETIVO CONCLUÍDO',ongoing:'EM ANDAMENTO'}[status];}
+  function stateLabel(status){return {claimed:'RECOMPENSA RECEBIDA',ready:'OBJETIVO CONCLUÍDO',ongoing:'EM ANDAMENTO',locked:'AGUARDA DESBLOQUEIO'}[status];}
   function card(row){
     return '<article class="contract-card" data-contract-id="'+E(row.id)+'" data-state="'+row.status+'"><div class="contract-card-head"><div class="contract-emblem">'+image(row.icon)+'</div><div><h3>'+E(row.title)+'</h3><p>'+E(row.desc)+'</p></div></div><div class="contract-progress-row"><div class="contract-progress" role="progressbar" aria-label="Progresso de '+E(row.title)+'" aria-valuemin="0" aria-valuemax="'+row.target+'" aria-valuenow="'+row.current+'"><i style="width:'+(row.ratio*100)+'%"></i></div><b data-contract-count>'+number(row.current)+' / '+number(row.target)+'</b></div><div class="contract-card-foot"><div class="contract-rewards" aria-label="Recompensas">'+(Number.isFinite(row.gold)?'<span><img src="assets/ui/inventory-final/berry.png" alt="" draggable="false"><b>'+number(row.gold)+'</b> Berry</span>':'')+(Number.isFinite(row.xp)?'<span>'+image('xp')+'<b>'+number(row.xp)+'</b> XP</span>':'')+'</div><div class="contract-action">'+action(row)+'</div></div></article>';
   }
-  function action(row){if(/^(daily|weekly)-/.test(row.id))return '<span class="contract-state">'+stateLabel(row.status)+'</span>';return row.status==='ready'?'<button type="button" class="contract-claim ui-button" data-claim="'+E(row.id)+'" aria-label="Resgatar recompensa de '+E(row.title)+'" title="Objetivo concluído · recompensa disponível">'+image('ready')+'<span>RESGATAR</span></button>':'<span class="contract-state">'+(row.claimed?image('received'):'')+stateLabel(row.status)+'</span>';}
+  function action(row){if(!row.activity&&/^(daily|weekly)-/.test(row.id))return '<span class="contract-state">'+stateLabel(row.status)+'</span>';return row.status==='ready'?'<button type="button" class="contract-claim ui-button" data-claim="'+E(row.id)+'" aria-label="Resgatar recompensa de '+E(row.title)+'" title="Objetivo concluído · recompensa disponível">'+image('ready')+'<span>RESGATAR</span></button>':'<span class="contract-state">'+(row.claimed?image('received'):'')+stateLabel(row.status)+'</span>';}
   function listHTML(view){return view.rows.length?view.rows.map(card).join(''):'<div class="contracts-empty"><h3>Nenhum contrato '+(view.period==='weekly'?'semanal':view.period==='monthly'?'mensal':view.period==='journey'?'da jornada':'diário')+' disponível</h3><p>Volte mais tarde para consultar novos contratos.</p></div>';}
   function finalReward(view,data){
     const weekly=view.period==='weekly',daily=weekly?data.weekly:view.period==='daily'?data.daily:null;

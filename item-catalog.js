@@ -1240,8 +1240,12 @@
   if(swords)itemDefs.push(...swords.completeDefinitions);
   if(visuals?.luffyDefinition)itemDefs.push(visuals.luffyDefinition); // Append only: index 246.
   if(contracts)itemDefs.push(
-    {...contracts.boost,id:'kairoseki-xp-boost',name:'Boost de XP (1h)',icon_path:'assets/ui/contracts-hd/kairoseki-xp.webp',description:'Aumenta em 50% a XP do personagem por uma hora.',boostPercent:50,tradable:false},
+  {...contracts.boost,id:'kairoseki-xp-boost',name:'Boost de XP (1h)',icon_path:'assets/ui/contracts-hd/kairoseki-xp.webp',description:'Aumenta em 50% a XP do personagem por uma hora.',boostPercent:50,tradable:false},
     {...contracts.boost,id:'kairoseki-drop-boost',name:'Boost de Drop (1h)',kind:'drop-boost',icon_path:'assets/ui/contracts-hd/kairoseki-drop.webp',description:'Duplica as chances de saque nas caçadas por uma hora.',tradable:false},
+  );
+  itemDefs.push(
+    {id:'change-class',name:'Mudar de Classe',kind:'change-class',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/contracts-hd/change-class.png',description:'Escolha outra classe no Lobby. Os talentos ficam salvos por classe.',tradable:false},
+    {id:'change-faction',name:'Mudar de Facção',kind:'change-faction',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/contracts-hd/change-faction.png',description:'Escolha outra facção no Lobby e preserve seu progresso.',tradable:false},
   );
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }

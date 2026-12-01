@@ -1,3 +1,4 @@
+import {createRequire} from 'node:module';
 import {itemTradeRestriction,itemTradeQuantity as itemQuantity} from './item-negotiability.js';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -9,6 +10,8 @@ import {assertEquipmentTransferReady,readOriginalInventory,writeInventory} from 
 import {assertSocialContactAllowed,isSocialCharacterOnline} from './social-contacts.js';
 
 import {readSwordCollection,routeSwordItems,storeSwordCollection} from './sword-collection-store.js';
+
+const require=createRequire(import.meta.url);
 
 export type TradeCommand=Extract<CharacterCommand,{action:`trade.${string}`}>;
 
@@ -239,8 +242,9 @@ function receive(inventory:Item[],incoming:Offer[]){
       if(left)result.push(left===quantity?item:{...item,qty:left});
     }else result.push(item);
   }
-  if(result.length>capacity)throw new AuthFault(409,'trade_inventory_full');
-  return result;
+  const packed=require('../../../../prison-system.js').stackBoxes(result,items);
+  if(packed.length>capacity)throw new AuthFault(409,'trade_inventory_full');
+  return packed;
 }
 
 async function settle(client:PoolClient,t:TradeRow,id:string){

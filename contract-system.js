@@ -52,6 +52,24 @@
     return {cycle,endsAt:((cycle+1)*7-3)*dailyRules.dayMs,claimed:false,
       objectives:daily({cycle:0,level,classId,goldFactor}).objectives.map(({minMonster,...q})=>({...q,desc:q.id==='daily-combat'?'Derrote monstros.':'Obtenha Berry diretamente dos monstros.',id:q.id.replace('daily','weekly'),title:q.id==='daily-combat'?'Monstros derrotados':'Tesouros da Semana',target:q.target*dailyRules.weeklyMultiplier}))};
   }
+  const missions=Object.freeze([
+    {id:'impel',title:'Desafiar Impel Down',desc:'Realize uma ação de combate em um andar.',icon:'boss',daily:1,xp:[70,170]},
+    {id:'dungeon',title:'Desafiar Masmorra do Chefe',desc:'Realize uma ação de combate na masmorra.',icon:'boss',daily:1,xp:[85,185],minLevel:10},
+    {id:'upgrade',title:'Aprimorar equipamento',desc:'Conclua tentativas de aprimoramento, incluindo falhas.',icon:'progress',daily:5,xp:[75,175]},
+    {id:'dismantle',title:'Desmontar equipamentos',desc:'Desmonte equipamentos na forja.',icon:'progress',daily:25,xp:[125,225]},
+    {id:'pearls',title:'Fundir Pérolas',desc:'Conclua uma fusão de pérolas com sucesso.',icon:'ready',daily:1,xp:[100,200]},
+    {id:'repair',title:'Reparar equipamentos',desc:'Restaure a durabilidade de equipamentos.',icon:'progress',daily:5,xp:[50,150]},
+    {id:'party',title:'Caçar em Grupo',desc:'Receba crédito por abates elegíveis em Party.',icon:'patrol',daily:50,xp:[150,250]},
+    {id:'admiral',title:'Desafiar Boss Semanal',desc:'Participe do combate em três encontros oficiais distintos.',icon:'boss',weekly:3,xp:[0,250]},
+    {id:'swords',title:'Desafiar as Sete Lâminas',desc:'Participe do combate na arena do dia.',icon:'boss',weekly:1,xp:[0,200]},
+  ]);
+  function periodMissions(period){
+    return missions.filter(q=>period==='weekly'||q.daily).map(({id,title,desc,icon,daily,weekly,xp,minLevel})=>({
+      id:period+'-mission-'+id,title,desc,icon,minLevel:minLevel??1,
+      target:period==='daily'?daily:weekly??daily*dailyRules.weeklyMultiplier,
+      xp:xp[period==='daily'?0:1],current:0,claimed:false,
+    }));
+  }
   function applyDaily(d,kill){
     if(d.claimed)return d;
     const combat=d.objectives.find(q=>q.id==='daily-combat');
@@ -66,6 +84,6 @@
     return d;
   }
   const dailyComplete=d=>!!d?.objectives.length&&d.objectives.every(q=>q.current>=q.target);
-  const api=Object.freeze({rulesetId:'original-contracts-v1',quests,progress,matching,dailyRules,boost,huntRates,day,week,daily,rebalanceDaily,weekly,applyDaily,dailyComplete});
+  const api=Object.freeze({rulesetId:'original-contracts-v1',quests,progress,matching,dailyRules,boost,huntRates,day,week,daily,rebalanceDaily,weekly,applyDaily,dailyComplete,periodMissions});
   root.MareContracts=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

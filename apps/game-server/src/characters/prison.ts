@@ -1,3 +1,4 @@
+import {reservedPearlBoxes} from '../gameplay/inventory.js';
 import {createRequire} from 'node:module';
 import {randomInt,randomUUID} from 'node:crypto';
 import type {PoolClient} from 'pg';
@@ -23,15 +24,14 @@ function prepare(p:any,floor:number){
  const result=P.prepareEncounter({impelDown:p},floor,E.prisonCatalog,rng);if(!result.ok)throw new AuthFault(503,'prison_encounter_unavailable');
  const next=result.state.impelDown;if(!next.encounter.spawnId)next.encounter.spawnId=randomUUID();return next;
 }
-function grantItem(next:any,floor:number,now:number):OriginalItemInstance|undefined{
- const item=next.inventory?.find((i:any)=>i.id==='impel-milestone-'+floor);return item?{...item,obtainedAt:now}:undefined;
-}
+const grantItem=(item:OriginalItemInstance|undefined,now:number)=>item?{...item,obtainedAt:now}:undefined;
 async function milestone(client:PoolClient,id:string,requestId:string,floor:number){await client.query('INSERT INTO mare_game.prison_milestones(character_id,floor,request_id,item_id) VALUES($1,$2,$3,$4)',[id,floor,requestId,'impel-milestone-'+floor]);}
 async function begin(client:PoolClient,id:string,state:CharacterState,p:any,b:any,w:WorldSnapshot,now:Date){
  const fighter=await readFighter(client,id,state);if(fighter.rulesetId!=='original-character-v1')throw new AuthFault(409,'original_inventory_required');
  const spec=P.resolveEncounter(p.encounter,E.prisonCatalog);if(!spec)throw new AuthFault(503,'prison_encounter_unavailable');
  const stolen=(await client.query('SELECT total FROM mare_game.battle_talent_steals WHERE character_id=$1 AND spawn_id=$2',[id,p.encounter.spawnId])).rows[0]?.total??0;
- const hero={...maps().maps['impel-down'].spawn};E.enterPrison(b,spec,fighter.stats,hero,{id:p.encounter.spawnId,stolen});
+ const missionRunId=b.prison?.missionRunId??randomUUID();
+ const hero={...maps().maps['impel-down'].spawn};E.enterPrison(b,spec,fighter.stats,hero,{id:p.encounter.spawnId,stolen,missionRunId});
  Object.assign(w,{mapId:'impel-down',area:'impel-down',position:hero,path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});
  await save(client,id,p);await storeBattle(client,id,b);await storeWorld(client,id,w);
 }
@@ -44,8 +44,8 @@ export async function mutatePrison(client:PoolClient,id:string,input:CharacterCo
  const now=(await client.query('SELECT clock_timestamp() now')).rows[0].now as Date;
  if(input.action==='prison.claim'){
   const stock=await readOriginalInventory(client,id);if(!stock)throw new AuthFault(409,'original_inventory_required');
-  const result=P.claimMilestone({...stock,impelDown:p},floor,getGameCatalog().items);if(!result.ok)throw new AuthFault(409,stock.inventory.length>=120?'inventory_full':'prison_milestone_unavailable');
-  const grant=grantItem(result.state,floor,now.getTime());if(!grant)throw new AuthFault(503,'prison_reward_unavailable');
+  const result=P.claimMilestone({...stock,impelDown:p},floor,getGameCatalog().items,stock.inventory.length===120?await reservedPearlBoxes(client,id):new Set());if(!result.ok)throw new AuthFault(409,stock.inventory.length>=120?'inventory_full':'prison_milestone_unavailable');
+  const grant=grantItem(result.item,now.getTime());if(!grant)throw new AuthFault(503,'prison_reward_unavailable');
   await awardWorldLoot(client,id,input.requestId,state,[],undefined,0,{grant,action:'prison.claim'});await milestone(client,id,input.requestId,floor);await save(client,id,result.state.impelDown);
  }else{
   p=prepare(p,floor);
@@ -60,10 +60,10 @@ export async function mutatePrison(client:PoolClient,id:string,input:CharacterCo
 export async function completePrisonFloor(client:PoolClient,id:string,requestId:string,b:any,kill:any,now:Date,level:number){
  const p=await readPrison(client,id),stock=await readOriginalInventory(client,id);
  if(!p||!stock||!p.encounter||p.encounter.spawnId!==kill.id||p.encounter.token!==kill.prisonToken||kill.prisonFloor!==p.cleared+1||b.prison.floor!==kill.prisonFloor)throw new AuthFault(503,'prison_victory_invalid');
- const result=P.completeFloor({...stock,impelDown:p,level},kill.prisonFloor,true,getGameCatalog().items);if(!result.ok)throw new AuthFault(503,'prison_victory_invalid');
+ const result=P.completeFloor({...stock,impelDown:p,level},kill.prisonFloor,true,getGameCatalog().items,stock.inventory.length===120?await reservedPearlBoxes(client,id):new Set());if(!result.ok)throw new AuthFault(503,'prison_victory_invalid');
  await client.query('INSERT INTO mare_game.prison_floors(character_id,floor,spawn_id,request_id,monster,rules_hash) VALUES($1,$2,$3,$4,$5,$6)',[id,kill.prisonFloor,kill.id,requestId,kill.monster.type,E.rulesHash]);
  await creditProfessionPrison(client,id,kill.id,kill.prisonFloor,now);
- const grant=grantItem(result.state,kill.prisonFloor,now.getTime());if(grant)await milestone(client,id,requestId,kill.prisonFloor);
+ const grant=grantItem(result.item,now.getTime());if(grant)await milestone(client,id,requestId,kill.prisonFloor);
  await save(client,id,result.state.impelDown);b.prison.transitionAt=now.getTime()+850;return grant;
 }
 export async function advancePrison(client:PoolClient,id:string,state:CharacterState,b:any,w:WorldSnapshot,now:Date){

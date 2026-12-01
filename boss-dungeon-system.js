@@ -103,7 +103,7 @@
   const tuning=combatTuning[id];
   if(tuning)Object.assign(profile,{maxHP:Math.ceil(profile.maxHP*tuning.hp),attack:Math.ceil(profile.attack*tuning.attack),
     defense:Math.ceil(profile.defense*tuning.defense),magicDefense:Math.ceil(profile.magicDefense*tuning.defense),
-    attackSec:profile.attackSec*tuning.interval});
+    attackSec:profile.attackSec});
   return {...profile,xp:0,gold:[0,0]};
  }
  function materialDef(defs,id){return defs.findIndex(d=>['akuma-fragment','weapon-fragment'].includes(d.kind)&&d.materialId===id);}

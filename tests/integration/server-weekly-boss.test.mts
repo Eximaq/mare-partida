@@ -136,3 +136,25 @@ test('official Marineford combat persists loot outcomes only for credited partic
  await tickWeeklyBosses(f.pool);
  assert.deepEqual((await read()).rows,receipts);
 }));
+
+test('each of the three public admiral encounters admits ordinary players at level one',async()=>authDatabase(async f=>{
+ const [admin,a,b]=await Promise.all([actor(f),actor(f),actor(f)]);
+ await operator(f,admin,1);
+ const official={...config,minLevel:100,spawn:{x:850,y:950},entry:{x:850,y:1310}};
+ const opened=new Set();
+ let revision=1;
+ for(const bossId of ['akainu','aokiji','kizaru']){
+  await admin.event({op:'configure',bossId,revision,config:official});revision++;
+  const {weeklyBoss:{eventId}}=await admin.event({op:'activate',bossId,revision});
+  opened.add(eventId);
+  for(const player of [a,b]){
+   assert.equal((await player.read()).weeklyBoss.events[0].minLevel,1);
+   await player.event({op:'join',eventId});
+   assert.equal((await player.read()).battle.weeklyBossInstanceId,eventId);
+  }
+  const event=(await admin.read()).weeklyBoss.events.find((e:any)=>e.id===eventId);
+  await admin.event({op:'cancel',eventId,version:event.version});
+  await assert.rejects(a.event({op:'join',eventId}),{code:'weekly_boss_event_unavailable'});
+ }
+ assert.equal(opened.size,3);
+}));

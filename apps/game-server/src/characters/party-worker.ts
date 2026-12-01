@@ -12,7 +12,7 @@ import {readCombatInputs} from './combat-inputs.js';
 import {awardWorldLoot,equipmentWear,persistEquipmentWear} from '../gameplay/inventory.js';
 import {completeDungeonVictory} from './dungeons.js';
 import {advanceLevel} from './progression.js';
-import {recordContractKills,recordDailyProgress,boostXp} from './contracts.js';
+import {foughtEncounter,recordActivity,recordContractKills,recordDailyProgress,boostXp} from './contracts.js';
 import {creditCrewActivities,crewHuntEvents,type CrewActivity} from './crew-activity.js';
 import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
 import {creditProfessionKills} from './crew-professions.js';
@@ -70,6 +70,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    E.upgradeBalance({mobs:room.mobs,area:room.area,rulesHash:E.previousBalanceHash});
   E.upgradeHuntProfiles(room);
    // Never catch up offline time. Reconnection resumes the same wounded enemies.
+  const beforeActions=new Map(actors.map(a=>[a.id,a.b.seq]));
   const results=S.step(room,actors,{nav:maps().navigation(room.mapId),now,dt:elapsed>2?0:Math.min(1,elapsed),rng});
   for(const actor of actors)if(actor.inventory&&actor.wear.changed)await persistEquipmentWear(c,actor.id,actor.inventory,actor.b,actor.state.version,()=>inputs.get(actor.id)?.fighter(actor.b));
   const rewards=new Map<string,bigint>(),victories:any[]=[];
@@ -86,6 +87,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     if(ids.length){
       const base=E.hunt.referenceXp(k.area,k.monster),shares=P.shares(base,ids,room.seq%ids.length);
       for(const id of ids){const actor=actors.find(a=>a.id===id),factor=E.hunt.mapXpMultiplier(k.area,actor.state.level),grant=crewCombatXp(Math.round(shares[id]*factor),actor.crewBenefits.command);
+       await recordActivity(c,id,'party',k.id);
        const earned=await boostXp(c,id,BigInt(grant));
        rewards.set(id,(rewards.get(id)??0n)+earned);
        await c.query('INSERT INTO mare_game.party_experience(instance_id,spawn_id,character_id,base_amount,amount,request_id) VALUES($1,$2,$3,$4,$5,$6)',[room.id,k.id,id,shares[id],earned.toString(),actor.requestId??=randomUUID()]);
@@ -95,6 +97,9 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   }
   for(const a of actors){
    const result=results.find((r:any)=>r.id===a.id),requestId=a.requestId??randomUUID(),kills=room.kind==='hunt'?result.kills:[];
+   if(room.kind==='dungeon'&&a.b.dungeon&&a.b.missionEncounterCounted!==a.b.dungeon.record.runId&&foughtEncounter(a.b,beforeActions.get(a.id))){
+    await recordActivity(c,a.id,'dungeon',a.b.dungeon.record.runId);a.b.missionEncounterCounted=a.b.dungeon.record.runId;
+   }
    const victory=room.kind==='dungeon'&&a.b.hp>0&&victories[0];
    if(victory){
     const r=a.b.dungeon.record;

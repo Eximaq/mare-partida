@@ -52,7 +52,7 @@
       if(p.op==='cancel')return keys==='eventId,op,version'&&socialId(p.eventId)&&version(p.version);
       if(p.op==='configure'){
         const c=p.config,q=c?.profile;
-        const required={speed:[1,240],reach:[24,160],attackSec:[1,30],aoeCooldown:[4,120],aoeWindup:[.8,5],level:[1,1000],leash:[240,1200]};
+        const required={speed:[1,240],reach:[24,160],attackSec:[2/3,30],aoeCooldown:[4,120],aoeWindup:[.8,5],level:[1,1000],leash:[240,1200]};
         const optional={hp:[1,1e9],attack:[1,1e6],defense:[0,1e6],magicDefense:[0,1e6],aoeRadius:[48,240],aoeMultiplier:[.1,10]};
         const limits={...required,...optional};
         const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -137,9 +137,11 @@
     if(action==='cosmetics.unequip')return keys==='slot'&&cosmeticSlots.includes(p.slot);
     if(action==='lobby.channel')return keys==='channelId'&&Number.isInteger(p.channelId)&&p.channelId>=1&&p.channelId<=4096;
     if(action==='profile.title')return keys==='titleId'&&typeof p.titleId==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(p.titleId);
-    if(action==='profile.appearance'||action==='profile.identity'){
+    if(action==='profile.change-class')return keys==='classId,itemId'&&instanceId(p.itemId)&&classes.includes(p.classId);
+    if(action==='profile.change-faction')return keys==='factionId,itemId'&&instanceId(p.itemId)&&['pirate','marine','revolutionary','government'].includes(p.factionId);
+    if(action==='profile.appearance'){
       const a=p.appearance,appearanceOK=a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).sort().join()==='eyeColor,eyeStyle,gender,hairColor,hairStyle,skinColor,skinStyle,version'&&a.version===1&&Object.entries(a).every(([k,v])=>k==='version'||typeof v==='string'&&/^[a-z-]{1,30}$/.test(v));
-      return !!appearanceOK&&(action==='profile.appearance'?keys==='appearance':keys==='appearance,classId,factionId,name'&&classes.includes(p.classId)&&['pirate','marine','revolutionary','government'].includes(p.factionId)&&typeof p.name==='string'&&p.name.length>=1&&p.name.length<=40);
+      return !!appearanceOK&&keys==='appearance';
     }
     if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['hideItems','hideHeadgear'].includes(k)&&typeof v==='boolean');
     if(action==='fruit.register')return keys==='itemId'&&typeof p.itemId==='string'&&p.itemId.length>0&&p.itemId.length<=80;
@@ -178,8 +180,9 @@
     const potionKind=()=>!Object.hasOwn(p,'kind')||['health','mana'].includes(p.kind);
     if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=99);
     if(action==='potions.use')return ['', 'kind'].includes(keys)&&potionKind();
-    if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d'].includes(p.product);
-    if(['items.equip','items.sell','items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return keys==='itemId'&&instanceId(p.itemId);
+    if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction'].includes(p.product);
+    if(action==='items.open-box')return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=120)&&instanceId(p.itemId);
+ if(['items.equip','items.sell','items.use-xp-boost','items.use-drop-boost'].includes(action))return keys==='itemId'&&instanceId(p.itemId);
     if(action==='items.lock')return keys==='itemId,locked'&&instanceId(p.itemId)&&typeof p.locked==='boolean';
     if(action==='items.unequip')return keys==='slot'&&originalSlots.includes(p.slot);
     if(action==='forge.execute')return keys==='operation'&&validForge(p.operation);
@@ -465,7 +468,7 @@
           const retry=transport||error.status===408||error.code==="csrf_rejected"||
             (recovering&&["control_conflict","command_rate_limited"].includes(error.code));
           if(!retry){
-            await read(intent.action!=="profile.identity").catch(()=>{});
+            await read(!intent.action.startsWith("profile.change-")).catch(()=>{});
             if(intent===pending){
               if(recovering&&!completion)recoveredError=error;
               finishIntent(undefined,error);
@@ -477,7 +480,7 @@
         }
         if(intent!==pending)return;
         // The write receipt is definitive even if refreshing the snapshot fails.
-        await read(intent.action!=="profile.identity").catch(()=>{});
+        await read(!intent.action.startsWith("profile.change-")).catch(()=>{});
         if(intent===pending)finishIntent(receipt);
         return receipt;
       }finally{

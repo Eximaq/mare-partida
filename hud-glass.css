@@ -4182,3 +4182,32 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 .hierarchy-portrait .contact-face > * { grid-area: 1 / 1; }
 .hierarchy-portrait .contact-face canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .hierarchy-portrait .contact-face:has(canvas[data-ready]) > span { visibility: hidden; }
+
+.incoming-activity-invites {
+  position: fixed; z-index: 80; inset: clamp(5rem, 12vh, 9rem) .8rem auto auto;
+  display: grid; gap: .4rem; width: min(16rem, 56vw); max-height: 62vh; overflow: auto;
+  pointer-events: none;
+}
+.incoming-activity-invites[hidden] { display: none; }
+.incoming-activity-invites article {
+  pointer-events: auto; display: grid; gap: .2rem; padding: .65rem .75rem;
+  border: 1px solid #8e704438; border-radius: .55rem; background: #101215ef;
+  backdrop-filter: blur(12px); box-shadow: 0 .35rem 1.1rem #0007; color: #ede9df;
+}
+.incoming-activity-invites article strong { color: #efce8b; }
+.incoming-activity-invites article small { color: #c1bdba; }
+.incoming-activity-invites article > div { display: flex; gap: .4rem; margin-top: .25rem; }
+.incoming-activity-invites article button { flex: 1; min-height: 1.75rem; padding: .2rem .45rem; }
+.identity-consumable, .identity-consumable label { display: grid; gap: .5rem; }
+#dialogBody .identity-consumable select { width: 100%; color: #ede9df; background: #151619; border: 1px solid #8e704477; border-radius: .35rem; padding: .45rem; }
+
+.crew-contract-profession {
+  display: grid; gap: .4rem; padding: .65rem .8rem; background: #111317e6;
+  border: 1px solid #bc975642; border-radius: .55rem; margin-bottom: .55rem;
+}
+.crew-contract-profession .crew-profession-label strong { color: #efce8b; }
+.crew-contract-profession .crew-profession-label small { display: block; color: #c1bdba; }
+.contract-card[data-state="locked"] .contract-state { color: #b6af9d; }
+
+.box-quantity { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#dialogBody .box-quantity input { color: #ede9df; background: #101215; border: 1px solid #8e704477; border-radius: .3rem; padding: .25rem; width: 4rem; }

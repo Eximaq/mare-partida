@@ -143,10 +143,36 @@
     function remember(data){
       for(const p of [...(data?.friends||[]),...(data?.matches||[]),...(data?.blocked||[]),...(data?.incoming||[]).map(r=>r.character),...(data?.outgoing||[]).map(r=>r.character),...(data?.conversations||[]).map(r=>r.character)])if(p?.id)people.set(p.id,p);
     }
+    const inviteTray=document.createElement('section');
+    inviteTray.className='incoming-activity-invites';inviteTray.hidden=true;
+    inviteTray.setAttribute('aria-label','Convites recebidos');document.getElementById('app').append(inviteTray);
+    const inviteTypes={trade:['Troca','trade.respond','tradeId'],party:['Party','party.respond','inviteId'],crew:['Tripulação','crew.respond','requestId']};
+    let invitations=[],inviteStamp='',inviteBusy=false;
+    function paintInvites(){
+      const valid=invitations.filter(i=>Object.hasOwn(inviteTypes,i.kind));
+      const stamp=JSON.stringify([valid,inviteBusy,o.canWrite()]);
+      if(stamp===inviteStamp)return;
+      inviteStamp=stamp;inviteTray.hidden=!valid.length;
+      inviteTray.innerHTML=valid.map(i=>'<article data-invite-id="'+esc(i.id)+'"><strong>Convite · '+inviteTypes[i.kind][0]+'</strong><span>'+esc(i.name)+'</span><small>'+esc(i.crewName?(i.crewTag?'['+i.crewTag+'] ':'')+i.crewName:'Sem Tripulação')+'</small><div><button class="dialog-button" type="button" data-answer="yes">Aceitar</button><button class="dialog-button" type="button" data-answer="no">Recusar</button></div></article>').join('');
+      for(const button of inviteTray.querySelectorAll('button'))button.disabled=inviteBusy||!o.canWrite();
+    }
+    inviteTray.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-answer]');if(!button||button.disabled||inviteBusy)return;
+      const invite=invitations.find(i=>i.id===button.closest('[data-invite-id]').dataset.inviteId);if(!invite)return;
+      const [,action,key]=inviteTypes[invite.kind],accept=button.dataset.answer==='yes';
+      inviteBusy=true;paintInvites();
+      try{
+        await o.command(action,{[key]:invite.id,accept});
+        invitations=invitations.filter(i=>i.id!==invite.id);
+        if(accept&&invite.kind==='trade')o.openPanel('trade');
+        else o.alert(accept?'Convite aceito.':'Convite recusado.');
+      }catch(error){o.alert(errorMessage(error));}
+      finally{inviteBusy=false;paintInvites();void pollBadge();}
+    });
     let inbox=[];
     function setBadges(next){
       const was=Number(badges.unreadMessages)||0;
-      badges=next;
+      badges=next;invitations=next.incomingInvites||[];paintInvites();
       for(const [key,name] of Object.entries(badgeKey)){
         const b=document.querySelector('[data-social-badge="'+key+'"]'),n=Number(next[name])||0;
         if(b){b.hidden=n===0;b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' pendências');}
@@ -618,8 +644,10 @@
       if(timer||!online())return;
       void pollBadge();let ticks=0;
       timer=setInterval(()=>{
-        if(!online()||document.hidden)return;
-        if(++ticks%5===0)void pollBadge();
+        if(!online()){inviteTray.hidden=true;inviteStamp='';return;}
+        if(document.hidden)return;
+        paintInvites();
+        if(++ticks%3===0)void pollBadge();
         if(view&&(view==='trade'||ticks%3===0))void refreshPanel();
         if(chat.classList.contains('hud-open')&&privateOn&&ticks%2===0)void refreshThread();
       },1800);

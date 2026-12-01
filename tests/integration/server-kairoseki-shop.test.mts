@@ -25,7 +25,7 @@ test('the shop debits once, grants both boosts, renews VIP and gates crew creati
   await act('items.initialize');
   const initial=await read();
   assert.equal(initial.kairoseki,'0');
-  assert.deepEqual((await read()).kairosekiShop!.prices,{'xp-1h':5,'drop-1h':5,'vip-7d':10,'vip-30d':20});
+  assert.deepEqual((await read()).kairosekiShop!.prices,{'xp-1h':5,'drop-1h':5,'change-class':8,'change-faction':5,'vip-7d':10,'vip-30d':20});
   await assert.rejects(act('crew.create',crew),{code:'crew_vip_required'});
   await assert.rejects(act('kairoseki.buy',{product:'vip-7d'}),{code:'kairoseki_insufficient'});
   await seedKairoseki(pool,id,50);
@@ -66,7 +66,7 @@ test('the shop debits once, grants both boosts, renews VIP and gates crew creati
     assert.equal(await boostXp(client,id,100n),180n);
     await client.query('BEGIN');
     const kill={id:randomUUID(),area:'beach',monster:{type:'crab',level:1},reward:{xp:100,gold:0,potionChance:.12,potions:1}};
-    const award=await awardWorldLoot(client,id,randomUUID(),boosted.state,[kill],undefined,0,{rng:()=>.18});
+    const award=await awardWorldLoot(client,id,randomUUID(),boosted.state,[kill],undefined,0,{rng:(()=>{let roll=0;return ()=>roll++===0?0:.18;})()});
     assert.equal(award.xpBySpawn.get(kill.id),180n);
     const awarded=(await client.query('SELECT potions,inventory FROM mare_game.game_inventory WHERE character_id=$1',[id])).rows[0];
     assert.equal(awarded.potions,boosted.originalInventory!.potions+1);
