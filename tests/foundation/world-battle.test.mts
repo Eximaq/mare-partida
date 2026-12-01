@@ -34,7 +34,7 @@ test('all authored islands retain their spawn profiles; automatic hunt crosses r
 });
 test('automatic hunt uses class skills and consumes only the server supplied potion stock',()=>{
  const f=fixture('brawler');f.b.auto=true;f.b.autoSkills=true;f.b.targetId=f.m.id;f.b.hp=f.stats.maxHP*.2;
- const result=f.engine.step(f.b,{hero:f.hero,nav:f.nav,stats:f.stats,classId:'brawler',factionId:'pirate',now:1250,dt:.25,rng:()=>.5,potions:1});
+ const result=f.engine.step(f.b,{hero:f.hero,nav:f.nav,stats:f.stats,classId:'brawler',factionId:'pirate',now:1250,dt:.25,rng:()=>.5,potions:1,preferences:{autoHealthPotion:true,healthPotionPercent:40}});
  assert.equal(result.potionsUsed,1);assert(f.b.hp>f.stats.maxHP*.42&&f.b.hp<f.stats.maxHP*.5);assert(f.b.cooldowns.some((v:number)=>v>0));
 });
 test('battle protocol refuses client rewards, clock, HP and ownership while accepting only bounded intent',()=>{

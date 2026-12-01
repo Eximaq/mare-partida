@@ -18,3 +18,53 @@ test('port chat delivers in order only from game entry, without storing player t
  assert.deepEqual(await bodies(later.token),[]);
  assert.equal((await pool.query("SELECT count(*)::int n FROM mare_game.port_chat_messages WHERE body IN ('antes de entrar','primeira','segunda')")).rows[0].n,0);
 }));
+
+test('chat references keep the author, access and one unread notification',()=>authDatabase(async({service,pool})=>{
+ const actor=async(name:string)=>{
+  const {token}=await service.login(randomUUID()+'@example.invalid','fixture');
+  const {id}=await service.createCharacter(token,{name,classId:'sword',factionId:'pirate'});
+  await service.acquireControl(token,id);
+  const ticket=(await service.me(token)).chatEntry!;
+  return {token,id,ticket};
+ };
+ const ana=await actor('Ana'),jun=await actor('Juninho');
+ const jun123=await actor('Juninho 123'),jun456=await actor('Juninho 456');
+ await actor('Juninho 789');
+ const send=(a:typeof ana,body:string,extra:Partial<Parameters<typeof service.sendPortChat>[2]>={})=>
+  service.sendPortChat(a.token,a.id,{requestId:randomUUID(),body,...extra},a.ticket);
+ const list=(a:typeof ana,channel:'all'|'crew'='all')=>service.portChat(a.token,a.id,a.ticket,channel);
+ await send(jun,'Original do Juninho');
+ const original=(await list(ana)).messages.at(-1)!;
+ assert.equal(original.senderId,jun.id);
+ const found=await service.suggestPortChat(ana.token,ana.id,ana.ticket,'all','JÚninho');
+ assert.deepEqual(found.suggestions.map(m=>m.id),[jun.id,jun123.id,jun456.id]);
+ await send(ana,'Olá @Juninho!',{replyTo:original.id,mentions:[jun.id]});
+ const replied=await list(jun);
+ const response=replied.messages.at(-1)!;
+ assert.equal(response.replyTo?.id,original.id);
+ assert.equal(response.replyTo?.authorId,jun.id);
+ assert.equal(response.replyTo?.snippet,'Original do Juninho');
+ assert.deepEqual(replied.notices,[{id:response.id,channel:'all',name:'Ana',kind:'reply'}]);
+ assert.equal((await list(jun123)).notices,undefined);
+ assert.equal((await service.portChat(jun.token,jun.id,jun.ticket,'all',response.id)).messages.at(-1)?.id,response.id);
+ await service.readPortChatAttention(jun.token,jun.id,'all',response.id,jun.ticket);
+ assert.equal((await list(jun)).notices,undefined);
+ await pool.query("UPDATE mare_game.characters SET name='Juninho do Mar' WHERE id=$1",[jun.id]);
+ assert.equal((await list(ana)).messages.at(-1)?.replyTo?.name,'Juninho do Mar');
+ assert.equal((await list(ana)).messages.at(-1)?.replyTo?.authorId,jun.id);
+ const crew=randomUUID();
+ await pool.query("INSERT INTO mare_game.crews(id,name,name_key,tag,flag,captain_id,policy,min_level) VALUES($1,'Rota','rota','ROTA',$2,$3,'open',1)",[crew,'1'.repeat(1024),ana.id]);
+ await pool.query("INSERT INTO mare_game.crew_members(character_id,crew_id,role) VALUES($1,$3,'captain'),($2,$3,'member')",[ana.id,jun.id,crew]);
+ await send(jun,'No canal da tripulação',{channel:'crew'});
+ const crewOriginal=(await list(ana,'crew')).messages.at(-1)!;
+ assert.equal(crewOriginal.senderId,jun.id);
+ const crewCandidates=await service.suggestPortChat(ana.token,ana.id,ana.ticket,'crew','Juninho');
+ assert.deepEqual(crewCandidates.suggestions.map(m=>m.id),[jun.id]);
+ await assert.rejects(send(jun123,'Outra tripulação',{channel:'crew',replyTo:crewOriginal.id}),{code:'crew_chat_membership_required'});
+ await send(ana,'Certo, @Juninho do Mar.',{channel:'crew',replyTo:crewOriginal.id,mentions:[jun.id]});
+ const crewReply=(await list(jun,'crew')).messages.at(-1)!;
+ assert.equal(crewReply.replyTo?.authorId,jun.id);
+ assert.deepEqual((await list(jun)).notices,[{id:crewReply.id,channel:'crew',name:'Ana',kind:'reply'}]);
+ await service.readPortChatAttention(jun.token,jun.id,'crew',crewReply.id,jun.ticket);
+ assert.equal((await list(jun)).notices,undefined);
+}));

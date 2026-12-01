@@ -105,7 +105,8 @@
       return {id:recipient.id,amount:recipient.hp-before};
     });
   }
-  const monsterAttackInterval=2/3;
+  const monsterAttackInterval=1/1.1;
+  const monsterAttackPower=amount=>amount*.8;
   const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.1,worldXpGrowth:1.15,prisonFloorGrowth:1.026,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.06,respawnSpeed:1.5});
   function monsterProfile(base,{role='balanced',bossMultiplier=1,bossStats={},legacy=false}={}){
     const points=earned(base.level)*monsterBalance.attributeBudget;
@@ -123,7 +124,7 @@
   const monsterAttackVisualDuration=type=>Math.min(monsterAttackInterval,type==='bananawani'?.9:.58);
   const monsterXP=xp=>Math.max(0,Math.round(xp*monsterBalance.xp));
   const monsterDamage=amount=>Math.max(1,Math.floor(amount*monsterBalance.playerDamage));
-  const api={monsterAttackInterval,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
+  const api={monsterAttackInterval,monsterAttackPower,monsterBalance,dexterityCadence,hitChance,pveDefenseEfficiency,monsterProfile,monsterAttackVisualDuration,monsterXP,monsterDamage,attributes,birth,keys,empty,earned,spent,migrate,commit,roles,configure,compendiumMultiplier,derive,damage,incoming,healRecipients};
   globalThis.MareCharacters=api;
   if(typeof module!=='undefined')module.exports=api;
 })();

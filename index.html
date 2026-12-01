@@ -485,6 +485,21 @@
               <span class="keycap" aria-hidden="true">E</span>
               <span class="potion-count" id="manaPotionCount">0</span>
             </button>
+            <div id="potionSettings">
+              <button id="potionSettingsToggle" class="skill-button potion-settings-toggle" type="button" aria-label="Configurar poções" title="Configurar poções" aria-expanded="false" aria-controls="potionSettingsForm"><span aria-hidden="true">⚙</span></button>
+              <form id="potionSettingsForm" class="potion-settings-form" aria-label="Poções automáticas" hidden>
+                <strong>Poções automáticas</strong>
+                <div class="potion-option" data-potion-option="health">
+                  <label class="potion-percent"><span>Vida ≤</span><input type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Limite de vida em porcentagem" required>%</label>
+                  <button type="button" class="potion-auto-toggle" aria-label="Uso automático de poção de vida" aria-pressed="false">Desligado</button>
+                </div>
+                <div class="potion-option" data-potion-option="mana">
+                  <label class="potion-percent"><span>Energia ≤</span><input type="number" min="1" max="100" step="1" inputmode="numeric" aria-label="Limite de energia em porcentagem" required>%</label>
+                  <button type="button" class="potion-auto-toggle" aria-label="Uso automático de poção de energia" aria-pressed="false">Desligado</button>
+                </div>
+                <button type="submit" class="potion-settings-done">Concluir</button>
+              </form>
+            </div>
             <div class="hotbar-divider"></div>
             <button id="autoToggle" class="auto-button active"><span class="auto-orb">●</span><span><strong>AUTO-CAÇADA</strong><small id="autoLabel">ATIVADA</small></span><span class="toggle-pill"><i></i></span></button>
           </div>

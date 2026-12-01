@@ -81,7 +81,7 @@ for (const release of ['main', 'maps'] as const) {
         assert.equal(await isDatabaseReady(pool), false);
 
         const executions = await Promise.all([applyMigrations(pool), applyMigrations(pool)]);
-        assert.deepEqual(executions.flat().sort(), [...(release === 'main' ? mapNames : progressionNames), '0079_character_cosmetics.sql', '0080_account_kairoseki.sql', '0081_kairoseki_shop.sql', '0082_impel_down_hd_map.sql', '0083_journal_updates.sql','0084_port_chat.sql','0085_display_titles.sql','0086_lobby_channels.sql','0087_crew_chat.sql','0088_beta_luffy_trade.sql']);
+        assert.deepEqual(executions.flat().sort(), [...(release === 'main' ? mapNames : progressionNames), '0079_character_cosmetics.sql', '0080_account_kairoseki.sql', '0081_kairoseki_shop.sql', '0082_impel_down_hd_map.sql', '0083_journal_updates.sql','0084_port_chat.sql','0085_display_titles.sql','0086_lobby_channels.sql','0087_crew_chat.sql','0088_beta_luffy_trade.sql','0089_profile_consumables.sql','0090_contract_activity_receipts.sql','0091_stack_pearl_boxes.sql','0092_stack_identical_consumables.sql','0093_chat_interactions.sql']);
         assert.equal(executions.filter(names => names.length).length, 1);
         const after = await characterState(pool, character.id);
         assert.deepEqual(after, {

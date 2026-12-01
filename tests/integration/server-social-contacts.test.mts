@@ -34,7 +34,7 @@ async function actor(service:AuthService,pool:pg.Pool,name:string) {
     act:async(action:string,payload:object={})=>send(await input(action,payload)),
     contacts:(search='')=>read(pool,c=>readSocialContacts(c,id,{search})),
     badge:()=>read(pool,c=>readSocialContactBadge(c,id)),
-    thread:(peer:string,cursor?:{before?:string;after?:string})=>read(pool,c=>readPrivateMessages(c,id,peer,cursor)),
+    thread:(peer:string,cursor?:{before?:string;after?:string;focus?:string})=>read(pool,c=>readPrivateMessages(c,id,peer,cursor)),
     online:()=>read(pool,c=>isSocialCharacterOnline(c,id)),
     party:()=>read(pool,c=>readParty(c,id)),
     crew:()=>read(pool,c=>readCrew(c,id)),
@@ -96,6 +96,17 @@ test('amizade cruzada exige aceite, mensagens são privadas e bloqueio protege c
   await target.act('message.read',{targetId:sender.id,throughId:thread.messages[0]!.id});
   assert.equal((await target.badge()).unreadMessages,0);
 
+  await target.act('message.send',{targetId:sender.id,body:'Certo, @'+sender.name+'.',replyTo:thread.messages[0]!.id,mentionTarget:true});
+  const replies=await sender.thread(target.id);
+  const reply=replies.messages.at(-1)!;
+  assert.equal(reply.replyTo?.authorId,sender.id);
+  assert.equal(reply.replyTo?.snippet,body);
+  assert.equal(reply.mentionTarget,true);
+  assert.deepEqual((await sender.contacts()).conversations[0]?.attention,{id:reply.id,kind:'reply'});
+  assert.equal((await sender.thread(target.id,{focus:reply.id})).messages.at(-1)?.id,reply.id);
+  await sender.act('message.read',{targetId:target.id,throughId:reply.id});
+  assert.equal((await sender.contacts()).conversations[0]?.attention,undefined);
+
   await target.heartbeat();
   await pool.query(`INSERT INTO mare_game.character_hierarchy(character_id,tier,power)
     VALUES($1,2,7654) ON CONFLICT(character_id) DO UPDATE SET tier=EXCLUDED.tier,power=EXCLUDED.power`,[target.id]);
@@ -130,7 +141,7 @@ test('amizade cruzada exige aceite, mensagens são privadas e bloqueio protege c
   await target.act('contact.block',{targetId:sender.id,blocked:false});
   await sender.act('friend.remove',{targetId:target.id});
   assert.equal((await target.contacts()).friends.length,0);
-  assert.equal((await target.thread(sender.id)).messages.length,1);
+  assert.deepEqual((await target.thread(sender.id)).messages.map(m=>m.id),[thread.messages[0]!.id,reply.id]);
 }));
 
 test('ficha pública usa o tooltip da instância equipada sem expor identidade, inventário ou preferências privadas',()=>authDatabase(async({service,pool})=>{

@@ -1,7 +1,7 @@
 'use strict';
 /* World encounter/economy data. Enemy strength never reads the character level. */
 ((root)=>{
-  const VERSION=1,profileVersion=5,clone=x=>JSON.parse(JSON.stringify(x)),int=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+  const VERSION=1,profileVersion=6,clone=x=>JSON.parse(JSON.stringify(x)),int=n=>Number.isSafeInteger(n)&&n>=0?n:0;
   const newIslands=root.MareNewIslands||(typeof module!=='undefined'?(require('./new-islands-data.js'),require('./new-islands.js')):null);
   const monsterCatalog=root.MareMonsterCatalog||(typeof module!=='undefined'?require('./monster-catalog.js'):null);
   const pixelMaps=root.MarePixelWorldMaps||(typeof module!=='undefined'?(require('./pixellab-world-maps-data.js'),require('./pixellab-world-maps.js')):null);
@@ -52,9 +52,9 @@
   function sectorAt(area,point,anchors=[]){return sectors(area,anchors).reduce((best,s)=>!best||Math.hypot(s.x-point.x,s.y-point.y)<Math.hypot(best.x-point.x,best.y-point.y)?s:best,null);}
   // Additional attack budget is interpolated by the enemy's authored level.
   // Defense and the usual rolls determine the actual damage received.
-  const threatByLevel=[[1,0],[5,6],[8,18],[13,110],[18,420],
-    [21,2300],[30,3300],[45,4800],[75,20000],[100,40000],
-    [145,78000],[185,134000]];
+  const threatByLevel=[[1,0],[5,6],[8,18],[13,36],[18,35],
+    [21,40],[30,72],[45,100],[75,175],[100,240],
+    [145,370],[185,520]];
   function worldThreat(level){
     const index=threatByLevel.findIndex(([at])=>at>=level);
     const [a,b]=index>0?[threatByLevel[index-1],threatByLevel[index]]:
@@ -83,7 +83,7 @@
     // A continuous curve replaces the regional compounding of effective
     // stats. Cadence, movement, range and enemy-specific behavior remain.
     const scale=current.level/45;
-    return {...current,maxHP:Math.round(6200*scale**2.43),attack:Math.round(310*scale**2.66),
+    return {...current,maxHP:Math.round(6200*scale**2.43),attack:Math.round(205*scale**1.7),
       defense:Math.round(192*scale**2.15),magicDefense:Math.round(30*scale**2.15)};
   }
   function rawProfile(area,sectorId,type,roll=.5){

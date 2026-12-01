@@ -155,6 +155,7 @@
       name:o.profile?.identity.name??data.character.name,
       classId:o.profile?.identity.classId??data.character.classId,
       factionId:o.profile?.identity.factionId??data.character.factionId,
+      potionReadyAt:o.battle?.potionReadyAt||0,
       ...(o.profile?{appearance96:structuredClone(o.profile.appearance),preferences:structuredClone(o.profile.preferences),created:Date.parse(o.profile.createdAt),totalPlay:o.battle?.metrics?.seconds??0,onlineMetrics:!!o.battle?.metrics}:{}),
       level: o.state.level,
       xp: safe(o.progression.xpIntoLevel),

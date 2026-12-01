@@ -149,7 +149,7 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
   const started=(await client.query('SELECT started_at FROM mare_game.character_world WHERE character_id=$1',[id])).rows[0].started_at.getTime();
   const stock=inputs.inventory,wear=equipmentWear(stock,id);
   const beforeAction=b.seq;
-  const result=engine.step(b,{wear,preferences:inputs.preferences,hero,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:inputs.talents.build,classId:fighter.classId,factionId:fighter.factionId,level:state.level,now:now.getTime(),dt,rng,manualPath:path,manualSpeed:w.speed,manualStart:started,potions:stock?.potions??0,potionHealingBonus:inputs.crewBenefits.doctor});
+  const result=engine.step(b,{wear,preferences:inputs.preferences,hero,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:inputs.talents.build,classId:fighter.classId,factionId:fighter.factionId,level:state.level,now:now.getTime(),dt,rng,manualPath:path,manualSpeed:w.speed,manualStart:started,potions:stock?.potions??0,manaPotions:stock?.manaPotions??0,potionHealingBonus:inputs.crewBenefits.doctor});
   let activityAdvanced=false;
   if(foughtEncounter(b,beforeAction)){
    if(b.dungeon&&b.missionEncounterCounted!==b.dungeon.record.runId){
@@ -159,9 +159,9 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
     if(b.missionEncounterCounted!==runId){activityAdvanced=await recordActivity(client,id,'impel',runId);b.missionEncounterCounted=runId;}
    }
   }
-  if(activityAdvanced&&!result.kills.length&&!result.potionsUsed&&!result.talentSteals.length)await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
+  if(activityAdvanced&&!result.kills.length&&!result.potionsUsed&&!result.manaPotionsUsed&&!result.talentSteals.length)await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
   if(stock&&wear.changed)await persistEquipmentWear(client,id,stock,b,state.version,()=>inputs.fighter(b));
-  if(result.kills.length||result.potionsUsed||result.talentSteals.length){
+  if(result.kills.length||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
    if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
    const requestId=randomUUID();
    if(b.dungeon){
@@ -171,18 +171,18 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
      await completeDungeonVictory(client,id,requestId,state,b,kill,now);
      await creditCrewActivities(client,[{characterId:id,kind:'bosses',eventId:kill.id,occurredAt:now}]);
     }
-    await awardWorldLoot(client,id,requestId,state,[],undefined,result.potionsUsed,{build:inputs.talents.build,steals:result.talentSteals,action:'dungeon.battle'});
+    await awardWorldLoot(client,id,requestId,state,[],undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,build:inputs.talents.build,steals:result.talentSteals,action:'dungeon.battle'});
    }else if(b.prison){
     if(result.kills.length>1)throw new AuthFault(503,'prison_victory_invalid');
     await recordDailyProgress(client,id,result.kills.map((k:any)=>({...k,berry:0})));
     const grant=result.kills.length?await completePrisonFloor(client,id,requestId,b,result.kills[0],now,state.level):undefined;
-    await awardWorldLoot(client,id,requestId,state,[],undefined,result.potionsUsed,{build:inputs.talents.build,steals:result.talentSteals,grant,action:'prison.reward'});
+    await awardWorldLoot(client,id,requestId,state,[],undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,build:inputs.talents.build,steals:result.talentSteals,grant,action:'prison.reward'});
    }else{
     const benefits=inputs.crewBenefits;
     const factionMultiplier=engine.catalog.factions[fighter.factionId].gold;
     const kills=result.kills.map((k:any)=>({...k,reward:{...k.reward,xp:crewCombatXp(k.reward.xp,benefits.command)},
       berry:crewMonsterBerry(k.reward.gold,factionMultiplier,benefits.navigator)}));
-    const awarded=await awardWorldLoot(client,id,requestId,state,kills,undefined,result.potionsUsed,{build:inputs.talents.build,steals:result.talentSteals,monsterBerryBonus:benefits.navigator});
+    const awarded=await awardWorldLoot(client,id,requestId,state,kills,undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,build:inputs.talents.build,steals:result.talentSteals,monsterBerryBonus:benefits.navigator});
     for(const k of kills)await client.query(`INSERT INTO mare_game.world_battle_rewards(character_id,spawn_id,request_id,area,monster,experience_delta,gold_delta,rules_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[id,k.id,requestId,k.area,k.monster.type,awarded.xpBySpawn.get(k.id)!.toString(),k.berry,engine.rulesHash]);
     if(kills.length){
      await recordContractKills(client,id,kills);

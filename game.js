@@ -391,7 +391,7 @@
     loguetown:{name:MareArchipelago.byArea('loguetown').name,sub:'Ruas de Loguetown',min:36,label:'RECOMENDADO · NV. 36–40',tint:'orange',mobs:['marinheiro']}
   };
   const monsterTypes=MareMonsterGameCatalog.create({monsters:MareMonsterCatalog,city:MareAlubarna,dungeons:MareBossDungeons});
-  const {potions,potionRules,potionRecovery}=MareItemCatalog;
+  const {potions,potionRules,potionRecovery,potionControls,automaticPotion}=MareItemCatalog;
   const catalog=MareItemCatalog.create({forge:MareForge,prison:MarePrison,haki:MareHaki,akuma:MareAkuma,hakiProgression:MareHakiProgression});
   const itemDefs=catalog.items,slotNames=catalog.slotNames,inventorySlotsLeft=catalog.inventorySlotsLeft,inventorySlotsRight=catalog.inventorySlotsRight,BAG_CAPACITY=catalog.capacity,healerWeaponIndex=catalog.healerWeaponIndex;
   const rarityNames = Object.fromEntries(Object.entries(MareForge.rarity).map(([id,r])=>[id,r.name]));
@@ -831,6 +831,7 @@
     if(distance(before,g)>.01){g.walking=.15;const dx=g.x-before.x,dy=g.y-before.y;g.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';}
   }
   function receiveEnemyAttack(opponent,amount,source,physical=true,direct=false,reflected=false,damageType=null,avoidable=true){
+    amount=MareCharacters.monsterAttackPower(amount);
     if(opponent===world.hero)return takeDamage(amount,source,physical,direct,reflected,damageType,false,avoidable);
     if(!hoyaActive()||opponent!==session.genie)return;const g=opponent,s=MareHoya.stats(g,world.time),defense=physical?s.defense:s.magicDefense??s.defense;
     const damage=Math.max(1,Math.floor(amount*100/(100+defense*3)*(1-(s.mitigation||0))));const hpBefore=g.hp;g.hp=Math.max(0,g.hp-damage);MareSpriteCombatV2.hurt(g,hpBefore-g.hp,world.time,{protected:g.hp<=0});spawnVisual(g.x,g.y-80,'−'+damage,'#f79c90',14);
@@ -1937,6 +1938,88 @@
   }
   function addLoot(name,symbol,def){session.recentLoot.unshift({name,symbol,def});session.recentLoot=session.recentLoot.slice(0,4);}
   function lootIcon(name,def){if(Number.isInteger(def))return itemIcon(def,name);const index=itemDefs.findIndex(item=>item.name===name);return index>=0?itemIcon(index,name):name===MareForge.itemFragment.name?itemIcon(MareForge.itemFragment.iconKey,name):/poção/i.test(name)?itemIcon('potion',name):'';}
+  const potionSettings=$('potionSettings'),potionSettingsToggle=$('potionSettingsToggle'),potionSettingsForm=$('potionSettingsForm');
+  const potionHUD=Object.fromEntries(Object.entries(potionControls).map(([kind,control])=>{
+    const key=$(kind==='health'?'usePotion':'useManaPotion'),card=document.createElement('div');
+    const caption=document.createElement('span'),row=potionSettingsForm.querySelector('[data-potion-option="'+kind+'"]');
+    const percent=row.querySelector('input'),toggle=row.querySelector('button');
+    card.className='potion-hotkey-group';
+    caption.className='potion-cooldown-status';caption.hidden=true;
+    percent.value=control.initial;
+    key.classList.remove('hidden');
+    key.before(card);card.append(key,caption);
+    toggle.addEventListener('click',()=>setPotionActive(toggle,toggle.getAttribute('aria-pressed')!=='true'));
+    return [kind,{key,percent,toggle,caption}];
+  }));
+  function setPotionActive(toggle,active){
+    if(toggle.getAttribute('aria-pressed')!==String(active)){
+      toggle.setAttribute('aria-pressed',String(active));
+      toggle.textContent=active?'Ligado':'Desligado';
+    }
+  }
+  function showPotionSettings(open,restoreFocus=false){
+    potionSettingsForm.hidden=!open;
+    potionSettingsToggle.setAttribute('aria-expanded',String(open));
+    if(open){
+      for(const [kind,{percent,toggle}] of Object.entries(potionHUD)){
+        const control=potionControls[kind];
+        percent.value=game?.preferences?.[control.percent]??control.initial;
+        setPotionActive(toggle,game?.preferences?.[control.enabled]===true);
+      }
+    }else if(restoreFocus)potionSettingsToggle.focus({preventScroll:true});
+  }
+  potionSettingsToggle.addEventListener('click',()=>showPotionSettings(potionSettingsForm.hidden));
+  document.addEventListener('pointerdown',event=>{
+    if(!potionSettingsForm.hidden&&!potionSettings.contains(event.target))showPotionSettings(false);
+  });
+  potionSettings.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||potionSettingsForm.hidden)return;
+    event.preventDefault();event.stopPropagation();showPotionSettings(false,true);
+  });
+  potionSettingsForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!game||!potionSettingsForm.reportValidity())return;
+    const submit=potionSettingsForm.querySelector('[type=submit]');
+    if(submit.disabled)return;
+    const patch={};
+    for(const [kind,{percent,toggle}] of Object.entries(potionHUD)){
+      const control=potionControls[kind],threshold=percent.valueAsNumber,active=toggle.getAttribute('aria-pressed')==='true';
+      if(threshold!==(game.preferences?.[control.percent]??control.initial))patch[control.percent]=threshold;
+      if(active!==(game.preferences?.[control.enabled]===true))patch[control.enabled]=active;
+    }
+    if(Object.keys(patch).length){
+      if(ONLINE_GAME){
+        if(!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending){
+          toast('Aguarde a sincronização para ajustar as poções.');return;
+        }
+        submit.disabled=true;
+        const saved=await onlineItemCommand('profile.preferences',patch);
+        submit.disabled=false;
+        if(!saved)return;
+      }else{
+        game.preferences={...game.preferences,...patch};saveGame();
+      }
+    }
+    const opened=!potionSettingsForm.hidden;
+    showPotionSettings(false,opened);syncPotionHUD();
+  });
+  function syncPotionHUD(){
+    const remaining=Math.max(0,Math.ceil(((game.potionReadyAt||0)-Date.now())/1000));
+    potionSettings.classList.toggle('potion-auto-enabled',game.preferences?.autoHealthPotion===true||game.preferences?.autoManaPotion===true);
+    for(const [kind,{key,caption}] of Object.entries(potionHUD)){
+      const cooldown=remaining?remaining+'s':'';
+      if(caption.textContent!==cooldown)caption.textContent=cooldown;
+      caption.hidden=!remaining;
+      key.classList.toggle('potion-recharging',remaining>0);
+      const title=potions[kind].name+' ('+potions[kind].key+') · '+(cooldown||'Recarga '+potionRules.cooldownMs/1000+'s');
+      if(key.title!==title)key.title=title;
+    }
+  }
+  function autoUsePotion(stats){
+    if(session.respawn>0)return;
+    const kind=automaticPotion(game,stats,game,game.preferences,Date.now());
+    if(kind)usePotion(false,kind);
+  }
   function usePotion(manual=false,kind='health'){
     if(ONLINE_GAME){
       if(!ONLINE_GAME.busy&&!ONLINE_GAME.pending)void onlineItemCommand('potions.use',kind==='health'?{}:{kind});
@@ -1956,7 +2039,7 @@
       game.energy+=recovered;
       spawnVisual(world.hero.x,world.hero.y-56,'+'+Math.round(recovered)+' ENERGIA','#8ccfef',11);
     }else restoreHero(amount);
-    if(manual){saveGame();updateUI();}
+    saveGame();if(manual)updateUI();
     return true;
   }
   let merchantPurchaseBusy=false;
@@ -2175,6 +2258,7 @@
       const m=world.mobs.find(m=>m.id===e.id);
       if(e.type==='attack'&&m)presentOnlineSwing(e,m);
       if(e.type==='fruit'){if(e.kind==='jiki-impact')session.jikiFx.push({kind:e.projectile==='mass'?'blast':'rocket',x:e.x,y:e.y-24,angle:e.angle,started:world.time});if(e.kind==='bomu-impact')session.expansionFx.push({kind:e.key==='1'?'breath':'bomb',x:e.x,y:e.y-24,started:world.time});if(e.kind==='horu-heal')emitCombatVfx('heal',world.hero);if(e.fruitId==='akuma_supa_supa'&&e.key==='1'){const duration=MareSupaArt.animations.slash.duration/1000;world.fx.push({x:e.x,y:e.y-32,supaVfx:'slash',startedAt:Date.now(),life:duration,max:duration});}if(e.fruitId==='akuma_beta_beta'&&e.key==='1')session.rankBBursts.push({x:e.x,y:e.y,started:world.time});if(['akuma_uma_uma','akuma_inu_dachshund','akuma_tori_albatroz'].includes(e.fruitId))world.fx.push({x:e.x,y:e.y,zoanVfx:e.fruitId,followHero:true,life:e.fruitId==='akuma_tori_albatroz'?5:.75,max:e.fruitId==='akuma_tori_albatroz'?5:.75});}
+      if(e.type==='potion'&&e.amount>0)spawnVisual(world.hero.x,world.hero.y-56,'+'+Math.round(e.amount)+(e.kind==='mana'?' ENERGIA':''),e.kind==='mana'?'#8ccfef':'#79e8a1',11);
       if(e.type==='kill'&&b.dungeon)toast('Vitória! Aproxime-se do baú para receber.','good');
       if(e.type==='kill'&&b.prison)toast('Andar Concluído · '+b.prison.floor,'good');
       if(e.type==='dodge'){session.haki.eyeFX=.35;session.haki.dodgeFX=.35;spawnVisual(world.hero.x,world.hero.y-46,'ESQUIVA','#b8a8ef',13);}
@@ -2304,12 +2388,13 @@
     const stats=getDerived();game.energy=Math.min(stats.maxEnergy,game.energy+dt*stats.energyRegen);
     if(scene==='lobby'){
       game.hp=Math.min(stats.maxHP,game.hp+dt*(stats.healthRegen+1.9));
+      autoUsePotion(stats);
       moveManually(dt);
       return;
     }
     if(session.respawn>0){session.respawn-=dt;if(session.respawn<=0){session.respawn=0;combat?.reset('front');world.hero.direction='front';game.hp=stats.maxHP;game.energy=stats.maxEnergy;Object.assign(world.hero,activeMap().spawn);travelPath=[];lobbyDestination=null;pursuit=new WeakMap();camera.update(world.hero,activeMap(),0,true);if(dungeonRun)enterBossDungeon(dungeonRun.id,true);else if(impelRun)startImpelFloor();toast(impelRun?'Tente novamente este andar.':'Você retornou ao cais da ilha.','good');}return;}
     for(const food of [...world.food])if(!food.pending&&world.time>=(food.readyAt||0)&&Math.hypot(food.x-world.hero.x,food.y-world.hero.y)<25){food.pending=true;const collect=async()=>{try{if(akumaBackend)await akumaRequest('pickup',{food_id:String(food.id),instance:game.area,x:world.hero.x,y:world.hero.y});restoreHero(stats.maxHP*.15,{ignoreEfficiency:true});world.food=world.food.filter(f=>f!==food);spawnVisual(food.x,food.y-45,'COMIDA','#ffd700',12);}catch(error){food.pending=false;}};void collect();}
-    restoreHero(dt*(stats.healthRegen-(stats.vitalityHealthRegen||0)+(session.blessing>0?stats.regenBuff:0)),{quiet:true});restoreHero(dt*(stats.vitalityHealthRegen||0),{quiet:true,ignoreEfficiency:true});if(autoPlay&&game.hp<stats.maxHP*.40&&game.potions>0)usePotion(false);
+    restoreHero(dt*(stats.healthRegen-(stats.vitalityHealthRegen||0)+(session.blessing>0?stats.regenBuff:0)),{quiet:true});restoreHero(dt*(stats.vitalityHealthRegen||0),{quiet:true,ignoreEfficiency:true});autoUsePotion(stats);
     moveManually(dt);
     if(scene!=='hunt')return; // The quay interaction may have returned to the lobby this tick.
     for(let mob of world.mobs){
@@ -2532,7 +2617,7 @@
       }
     }
     const rateStatus=document.querySelector('#floatingExpedition .rates-card .micro-light');if(rateStatus){const live=scene==='hunt'&&autoPlay&&session.respawn<=0;rateStatus.dataset.live=String(live);rateStatus.textContent=live?'● AO VIVO':scene==='lobby'?'● NO PORTO':'● EM PAUSA';}
-    updateHuntHUD();updateHakiHUD();if(!ONLINE_GAME&&currentPanel==='contracts')refreshContractsBoard();if(!ONLINE_GAME&&currentPanel==='inventory')refreshInventoryComparison();if(currentPanel==='haki')MareHakiUI.refresh($('dialogBody'),game,session.haki,{inHunt:scene==='hunt',alive:game.hp>0&&session.respawn<=0,defs:itemDefs});game=observeAchievements();updateNotifications();if(!ONLINE_GAME&&characterTab==='achievements'&&currentPanel==='character')MareTalentUI.refreshAchievements($('dialogBody'),game);updateTalentResource();if(currentPanel==='forge'&&forgeUI.tab==='fusion'&&forgeFusionStamp!==fusionInventoryStamp())renderPanel();let derived=getDerived(),c=classes[game.classId];$('heroLevel').textContent=game.level;$('heroClass').textContent=c.name.toUpperCase();configureFactionVisual();$('heroName').textContent=game.name;$('heroPower').textContent=fmt(derived.power);$('hpText').textContent=fmt(game.hp)+' / '+fmt(derived.maxHP);$('energyText').textContent=fmt(game.energy)+' / '+fmt(derived.maxEnergy);$('xpText').textContent=fmt(game.xp)+' / '+fmt(xpNeeded(game.level));bar('hpFill',game.hp,derived.maxHP);bar('energyFill',game.energy,derived.maxEnergy);bar('xpFill',game.xp,xpNeeded(game.level));$('goldAmount').textContent=fmt(game.gold);$('statAttack').textContent=fmt(derived.attack);$('statDefense').textContent=fmt(derived.defense);$('statCrit').textContent=Math.round(derived.crit*100)+'%';$('statSpeed').textContent=derived.speed.toFixed(2)+'/s';$('sessionTimer').textContent=elapsedString(session.elapsed);$('killsCount').textContent=fmt(game.stats.kills);$('bossCount').textContent=fmt(game.stats.boss);$('goldEarned').textContent=fmt(session.gold);$('damageTotal').textContent=fmt(game.stats.damage);$('expeditionState').textContent=scene==='lobby'?'NO PORTO':session.respawn>0?'RENASCENDO':autoPlay?'CAÇANDO':'EM PAUSA';$('potionCount').textContent=game.potions;const manaStock=game.manaPotions||0;$('manaPotionCount').textContent=manaStock;$('useManaPotion').classList.toggle('hidden',manaStock<=0);$('autoLabel').textContent=autoPlay?'ATIVADA':'PAUSADA';$('autoToggle').classList.toggle('active',autoPlay);$('autoToggle').disabled=scene==='lobby';$('autoToggle').classList.toggle('hidden',scene==='lobby');$('combatState').innerHTML='<i class="pulse-dot '+(autoPlay?'':'paused')+'"></i>'+(scene==='lobby'?'PORTO SEGURO':session.respawn>0?'RENASCENDO':autoPlay?'CAÇADA AUTOMÁTICA':'CAÇADA PAUSADA');$('targetHint').textContent=scene==='lobby'?'NPCS · MISSÕES · FORJA · EXPEDIÇÕES':world.target?.alive?'ALVO: '+monsterName(world.target).toUpperCase():'PROCURANDO ALVO...';
+    updateHuntHUD();updateHakiHUD();if(!ONLINE_GAME&&currentPanel==='contracts')refreshContractsBoard();if(!ONLINE_GAME&&currentPanel==='inventory')refreshInventoryComparison();if(currentPanel==='haki')MareHakiUI.refresh($('dialogBody'),game,session.haki,{inHunt:scene==='hunt',alive:game.hp>0&&session.respawn<=0,defs:itemDefs});game=observeAchievements();updateNotifications();if(!ONLINE_GAME&&characterTab==='achievements'&&currentPanel==='character')MareTalentUI.refreshAchievements($('dialogBody'),game);updateTalentResource();if(currentPanel==='forge'&&forgeUI.tab==='fusion'&&forgeFusionStamp!==fusionInventoryStamp())renderPanel();let derived=getDerived(),c=classes[game.classId];$('heroLevel').textContent=game.level;$('heroClass').textContent=c.name.toUpperCase();configureFactionVisual();$('heroName').textContent=game.name;$('heroPower').textContent=fmt(derived.power);$('hpText').textContent=fmt(game.hp)+' / '+fmt(derived.maxHP);$('energyText').textContent=fmt(game.energy)+' / '+fmt(derived.maxEnergy);$('xpText').textContent=fmt(game.xp)+' / '+fmt(xpNeeded(game.level));bar('hpFill',game.hp,derived.maxHP);bar('energyFill',game.energy,derived.maxEnergy);bar('xpFill',game.xp,xpNeeded(game.level));$('goldAmount').textContent=fmt(game.gold);$('statAttack').textContent=fmt(derived.attack);$('statDefense').textContent=fmt(derived.defense);$('statCrit').textContent=Math.round(derived.crit*100)+'%';$('statSpeed').textContent=derived.speed.toFixed(2)+'/s';$('sessionTimer').textContent=elapsedString(session.elapsed);$('killsCount').textContent=fmt(game.stats.kills);$('bossCount').textContent=fmt(game.stats.boss);$('goldEarned').textContent=fmt(session.gold);$('damageTotal').textContent=fmt(game.stats.damage);$('expeditionState').textContent=scene==='lobby'?'NO PORTO':session.respawn>0?'RENASCENDO':autoPlay?'CAÇANDO':'EM PAUSA';$('potionCount').textContent=game.potions;const manaStock=game.manaPotions||0;$('manaPotionCount').textContent=manaStock;syncPotionHUD();$('autoLabel').textContent=autoPlay?'ATIVADA':'PAUSADA';$('autoToggle').classList.toggle('active',autoPlay);$('autoToggle').disabled=scene==='lobby';$('autoToggle').classList.toggle('hidden',scene==='lobby');$('combatState').innerHTML='<i class="pulse-dot '+(autoPlay?'':'paused')+'"></i>'+(scene==='lobby'?'PORTO SEGURO':session.respawn>0?'RENASCENDO':autoPlay?'CAÇADA AUTOMÁTICA':'CAÇADA PAUSADA');$('targetHint').textContent=scene==='lobby'?'NPCS · MISSÕES · FORJA · EXPEDIÇÕES':world.target?.alive?'ALVO: '+monsterName(world.target).toUpperCase():'PROCURANDO ALVO...';
     const hasTarget=scene==='hunt'&&world.target?.alive;
     $('targetHud').classList.toggle('hidden',scene!=='hunt'||!hasTarget);
     if(scene==='hunt'){
@@ -2657,7 +2742,9 @@
     for(const key of ['fusionIds','pearlFusionIds']){
       const seen=new Set();forgeUI[key]=Array.from({length:key==='fusionIds'?MareForge.equipmentFusionCount:5},(_,n)=>{const id=forgeUI[key][n],i=game.inventory.find(i=>i.id===id);if(!i||i.locked||seen.has(id)||(key==='fusionIds'?(!MareForge.isGear(i,itemDefs)||i.sockets.some(Boolean)):!MareForge.isPearl(i,itemDefs)))return null;seen.add(id);return id;});
     }
+    const selectedCount=forgeUI.dismantleIds.length;
     forgeUI.dismantleIds=forgeUI.dismantleIds.filter(id=>MareForge.dismantleReturn(game.inventory.find(i=>i.id===id),game,itemDefs)>0);
+    if(forgeUI.dismantleIds.length<selectedCount)forgeUI.dismantlePruned=true;
     forgeFusionStamp=fusionInventoryStamp();
     body.innerHTML=MareForgeUI.render({game,defs:itemDefs,item,ui:forgeUI,result:forgeOutcome,derive:getDerived,icon:itemIcon,escapeHTML,fmt});
   }
@@ -2719,7 +2806,13 @@
       const fields={repair:['itemId','quote'],repairAll:['quote'],formEpicWeapon:[],formLegendaryWeapon:[],dismantle:['itemIds'],upgrade:['itemId'],imbue:['itemId','pearlItemId','socket'],remove:['itemId','socket'],fuse:['itemIds'],fuseEquipment:['itemIds','slot'],reforge:['itemId'],reforgeLine:['itemId','line']}[command.type];
       if(!fields)return;
       const operation=Object.fromEntries(['type','expectedSeq',...fields].map(k=>[k,command[k]]));
-      return onlineItemCommand('forge.execute',{operation}).then(ok=>{if(ok){forgeOutcome=game.forgeHistory.at(-1);renderPanel();}return ok;});
+      return onlineItemCommand('forge.execute',{operation}).then(async ok=>{
+        if(ok){forgeOutcome=game.forgeHistory.at(-1);renderPanel();}
+        else if(command.type==='dismantle'&&ONLINE_GAME.available&&!ONLINE_GAME.pending){
+          await ONLINE_GAME.read(true).catch(()=>null);syncOnlineGame();renderPanel();
+        }
+        return ok;
+      });
     }
     const transition=MareForge.execute(game,command,itemDefs,Math.random);
     if(!transition.ok){forgeOutcome={type:command.type,success:false,message:transition.message};renderPanel();return false;}
@@ -2817,6 +2910,11 @@
       if(!detail)return null;
       const equipped=game.equipment?.[detail.slot];
       return {kind:'item',item:{...detail,quantity:row.qty,level:row.item.level,plus:row.item.plus,sockets:row.item.sockets},equipped:equipped&&equipped.id!==row.item.id?tooltipItem(equipped):null};
+    }
+    if(currentPanel==='forge'&&element.dataset.forgePiece){
+      const piece=game.inventory.find(i=>i.id===element.dataset.forgePiece);
+      const item=tooltipItem(piece);
+      return item?{kind:'item',item:{...item,showLevel:true}}:null;
     }
     if(currentPanel!=='inventory')return null;
     if(inventorySelection.active&&element.hasAttribute('data-item'))return null;
@@ -5301,6 +5399,18 @@ function applySceneHudLayout(){
       else{forgeUI.itemId=id;forgeUI.socket=0;}
       forgeOutcome=null;renderPanel();return;
     }
+    b=e.target.closest('[data-forge-select-rarity]');if(b&&!b.disabled&&forgeUI.tab==='dismantle'){
+      forgeUI.filters.rarity=b.dataset.forgeSelectRarity;
+      const hits=MareForgeUI.dismantleCandidates(game,itemDefs,forgeUI.filters);
+      forgeUI.dismantleIds=[...new Set([...forgeUI.dismantleIds,...hits.map(i=>i.id)])];
+      forgeUI.page=0;forgeUI.dismantlePruned=false;renderPanel();
+      $('dialogBody').querySelector('.forge-dismantle-all summary')?.focus({preventScroll:true});return;
+    }
+    b=e.target.closest('[data-forge-deselect]');if(b){
+      forgeUI.dismantleIds=forgeUI.dismantleIds.filter(id=>id!==b.dataset.forgeDeselect);
+      forgeUI.dismantlePruned=false;renderPanel();return;
+    }
+    b=e.target.closest('[data-forge-dismantle-page]');if(b&&!b.disabled){forgeUI.dismantlePage+=Number(b.dataset.forgeDismantlePage);renderPanel();return;}
     b=e.target.closest('[data-forge-page]');if(b&&!b.disabled){forgeUI.page+=Number(b.dataset.forgePage);renderPanel();return;}
     b=e.target.closest('[data-forge-list]');if(b){forgeUI.list=!forgeUI.list;renderPanel();return;}
     b=e.target.closest('[data-forge-clear]');if(b){forgeUI[fusionSlotKey()]=Array(5).fill(null);forgeOutcome=null;renderPanel();return;}
