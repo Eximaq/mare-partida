@@ -93,6 +93,32 @@
       snapshot=next;received=now;return snap;
     }};
   }
+  // Keep one monotonic playback clock per peer. Party frames arrive less often
+  // than some swings last, so present the recent timeline on a short buffer.
+  function createPeerAttackPresentation(delay=850){
+    let origin=null,joinedAt=0,lastSample=0,poses=[];
+    return {
+      update(next,serverNow,received){
+        const epoch=Date.parse(serverNow);
+        if(!Number.isFinite(epoch))return;
+        if(origin===null){origin=epoch-received;joinedAt=epoch;}
+        // Advance the buffer after a stall without ever rewinding a playing clip.
+        origin=Math.max(origin,epoch-received);
+        poses=(next||[]).filter(p=>p.startedAt+p.duration*1000>joinedAt);
+      },
+      upcoming(at){
+        if(origin===null)return null;
+        const now=at+origin-delay;
+        return poses.find(p=>p.startedAt>now&&p.startedAt<=now+delay)||null;
+      },
+      sample(at){
+        if(origin===null)return null;
+        const now=lastSample=Math.max(lastSample,at+origin-delay);
+        const pose=poses.findLast(p=>p.startedAt<=now&&now<p.startedAt+p.duration*1000);
+        return pose?{...pose,elapsed:(now-pose.startedAt)/1000}:null;
+      },
+    };
+  }
   // Local render diagnostics only: no timer or network request per frame.
   function createFrameMeter(){
     let frames=[];
@@ -116,8 +142,9 @@
     return walk(value);
   }
   function fruitView(b,time){const f=b?.fruit;return f?{...fruitTimeline(f,f.time,time),cooldowns:{...f.cooldowns}}:null;}
-  function project(base, data) {
+  function project(base, data, previous = null) {
     const o = data.online,
+      reuseInventory = o.originalInventory && o.originalInventory === previous?.online.originalInventory && data.character.id === previous.character.id,
       frozen = !o.battle&&['active','won','lost'].includes(o.combat?.status),
       f = frozen ? o.combat.fighter ?? o.combatPreview : o.combatPreview;
     if (!f || !Number.isFinite(f.maxHp) || f.maxHp < 1)
@@ -153,7 +180,7 @@
       attributePoints: o.attributes.available,
       attributeBuild: o.attributes.build?structuredClone(o.attributes.build):null,
       stats: Object.fromEntries(Object.keys(base.stats).map((k) => [k, 0])),
-      ...(o.originalInventory?structuredClone(o.originalInventory):{}),
+      ...(reuseInventory?{inventory:base.inventory,equipment:base.equipment,potions:base.potions,materials:base.materials}:o.originalInventory?structuredClone(o.originalInventory):{}),
       ...(o.battle?{hunts:structuredClone(o.battle.hunts),stats:{...Object.fromEntries(Object.keys(base.stats).map(k=>[k,0])),damage:o.battle.metrics?.damage??0,goldEarned:o.dungeonGoldEarned||0,kills:o.achievements?.kills??Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.kills,0),boss:Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.bosses,0)}}:{}),
     };
   }
@@ -262,7 +289,7 @@
     combat_cooldown: "Aguarde a recarga do ataque.",
     combat_rest: "Aguarde o descanso antes do próximo encontro.",
     combat_daily_limit: "O limite de encontros em 24 horas foi atingido.",
-    pending_command: "Confira o pedido pendente antes de enviar outra ação.",
+    pending_command: "O servidor está confirmando a ação anterior.",
     authentication_required: "Sua sessão terminou.",
     equipment_impact_pending: 'Aguarde a conclusão do ataque antes de mover esta peça.',
     repair_quote_changed: 'O custo do reparo mudou. Confira o novo orçamento e confirme novamente.',
@@ -507,10 +534,9 @@
       client.busy ||
       !!client.pending;
     const message = (e) => {
-      error =
-        errors[e.code] ||
-        "Não foi possível confirmar a ação. Atualize o progresso antes de continuar.";
-      hooks.message(error);
+      const next=errors[e.code]||(!client.available?"Conexão interrompida. Aguardando reconexão.":"Não foi possível concluir a ação. Tente novamente.");
+      if(next!==error)hooks.message(next);
+      error=next;
       render();
     };
     const run = async (fn) => {
@@ -527,7 +553,7 @@
       const d = client.data,
         o = d?.online;
       if (!o) return "<p>Conferindo sua sessão…</p>";
-      const head = `<p class="online-state-note">${client.available ? (client.controlled ? "Personagem sob seu controle." : "Outra aba pode estar controlando este personagem.") : "Conexão interrompida. As ações estão pausadas."}</p>${error ? `<p role="alert">${escape(error)}</p>` : ""}${!client.controlled ? button("Assumir controle", "control", client.busy) : ""}${client.pending ? `<p>Uma resposta ficou pendente. Confira ou retome o mesmo pedido.</p>${button("Retomar pedido", "resume", !client.controlled || client.busy)}` : ""}`;
+      const head = `<p class="online-state-note">${client.available ? (client.controlled ? "Personagem sob seu controle." : "Outra aba pode estar controlando este personagem.") : "Conexão interrompida. As ações estão pausadas."}</p>${error ? `<p role="alert">${escape(error)}</p>` : ""}${!client.controlled ? button("Assumir controle", "control", client.busy) : ""}`;
       if (["inventory", "shop"].includes(panel)) {
         const inventory = o.inventory,
           catalog = o.itemCatalog;
@@ -637,7 +663,6 @@
         redirectToLogin();
         return;
       }
-      if (action === "resume") return client.resume();
       if (action === "view-combat") {
         hooks.combat();
         hooks.close();
@@ -714,6 +739,9 @@
     );
     client.subscribe(() => {
       hooks.sync();
+      if(client.available&&error==="Conexão interrompida. Aguardando reconexão.")error="";
+      const recoveredError=client.takeRecoveryError?.();
+      if(recoveredError)message(recoveredError);
       renderChannel();
       if (!client.data) redirectToLogin();
       render();
@@ -757,6 +785,6 @@
       run,
     };
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
 })(globalThis);

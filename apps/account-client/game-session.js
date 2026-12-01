@@ -247,6 +247,23 @@
       renewing = null,
       readVersion = 0;
     let networkSample=null, prepareCombat=null;
+    let recoveryTimer=null, recoveryDelay=500, completion=null, recoveredError=null;
+    function finishIntent(receipt,error,{keepSaved=false}={}){
+      clearTimeout(recoveryTimer);recoveryTimer=null;recoveryDelay=500;
+      pending=null;
+      if(!keepSaved)storage.removeItem(key);
+      const waiting=completion;completion=null;
+      if(error)waiting?.reject(error);else waiting?.resolve(receipt);
+    }
+    function scheduleRecovery(){
+      if(!pending||busy||recoveryTimer!==null||!data?.character)return;
+      recoveryTimer=setTimeout(()=>{
+        recoveryTimer=null;
+        void recoverPending().catch(()=>{});
+      },recoveryDelay);
+      recoveryDelay=Math.min(10000,recoveryDelay*2);
+      recoveryTimer.unref?.();
+    }
     let csrfCache=null,csrfFlight=null,csrfGeneration=0;
     const clearCsrf=()=>{csrfGeneration++;csrfCache=null;csrfFlight=null;};
     function csrfToken(){
@@ -261,11 +278,12 @@
     }
     const listeners = new Set();
     const notify = () => {
-      for (const fn of listeners) fn();
+      for (const fn of listeners) {
+        try { fn(); } catch (error) { root.reportError ? root.reportError(error) : console.error(error); }
+      }
     };
     const discard = () => {
-      pending = null;
-      storage.removeItem(key);
+      finishIntent(undefined,fault("session_changed"));
     };
     const fault = (code) => Object.assign(new Error(code), { code });
     let chatEntry=null;
@@ -296,7 +314,7 @@
           data = null;
           control = null;
           readVersion++;
-          discard();
+          finishIntent(undefined,fault(result.error||"session_expired"),{keepSaved:true});
           notify();
         }
         throw Object.assign(fault(result.error || "unavailable"), {
@@ -353,7 +371,7 @@
       if (data?.character?.id !== me.character?.id) {
         clearCsrf();
         control = null;
-        pending = null;
+        if(pending)finishIntent(undefined,fault("session_changed"),{keepSaved:true});
       }
       data = { character: me.character ?? null, online };
       available = true;
@@ -374,6 +392,7 @@
           discard();
         }
       }
+      scheduleRecovery();
       notify();
       return data;
     }
@@ -406,50 +425,83 @@
             if(changed)originalInventory={...originalInventory,equipment};
           }
           data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null}};
-          available=true;notify();return data;
+          available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});
       frameFlight=flight;return flight;
     }
-    async function acquire(takeover = false) {
-      if (!data?.character) throw fault("character_required");
-      let payload = {};
-      if (takeover) {
-        const current = await api(`/v1/characters/${data.character.id}`);
-        if (current.control) payload = { expectedEpoch: current.control.epoch };
+    let claiming=null;
+    async function acquire(takeover=false){
+      if(!data?.character)throw fault("character_required");
+      if(claiming){
+        if(!takeover)return claiming;
+        await claiming.catch(()=>{});
       }
-      control = await api(
-        `/v1/characters/${data.character.id}/control`,
-        payload,
-      );
-      notify();
-      return control;
+      const id=data.character.id;
+      const flight=(async()=>{
+        const current=takeover?await api(`/v1/characters/${id}`):null;
+        const lease=await api(`/v1/characters/${id}/control`,current?.control?{expectedEpoch:current.control.epoch}:{});
+        if(data?.character?.id!==id)throw fault("session_changed");
+        control=lease;scheduleRecovery();notify();return control;
+      })().finally(()=>{if(claiming===flight)claiming=null;});
+      claiming=flight;return flight;
     }
-    async function send(intent) {
-      if (busy || !available || !control || !data?.character)
-        throw fault("control_required");
-      busy = true;
+    async function send(intent,{recovering=false}={}){
+      if(busy||intent!==pending||!available||!control||data?.character?.id!==intent.characterId)return;
+      busy=true;
       notify();
-      try {
-        const receipt=await api(`/v1/characters/${data.character.id}/commands`, {
-          requestId: intent.requestId,
-          expectedVersion: intent.expectedVersion,
-          action: intent.action,
-          payload: intent.payload,
-          control: { epoch: control.epoch, token: control.token },
-        });
-        discard();
-        await read(intent.action!=='profile.identity');
+      try{
+        const lease=control;
+        let receipt;
+        try{
+          receipt=await api(`/v1/characters/${intent.characterId}/commands`,{
+            requestId:intent.requestId,expectedVersion:intent.expectedVersion,
+            action:intent.action,payload:intent.payload,control:{epoch:lease.epoch,token:lease.token},
+          });
+        }catch(error){
+          if(intent!==pending)return;
+          if(error.code==="control_conflict"&&control===lease)control=null;
+          const transport=!error.status||(error.status>=500&&(error.status!==503||["service_unavailable","unavailable"].includes(error.code)));
+          const retry=transport||error.status===408||error.code==="csrf_rejected"||
+            (recovering&&["control_conflict","command_rate_limited"].includes(error.code));
+          if(!retry){
+            await read(intent.action!=="profile.identity").catch(()=>{});
+            if(intent===pending){
+              if(recovering&&!completion)recoveredError=error;
+              finishIntent(undefined,error);
+            }
+          }else if(transport){
+            available=false;
+          }
+          return;
+        }
+        if(intent!==pending)return;
+        // The write receipt is definitive even if refreshing the snapshot fails.
+        await read(intent.action!=="profile.identity").catch(()=>{});
+        if(intent===pending)finishIntent(receipt);
         return receipt;
-      } catch (error) {
-        if (error.status && error.status < 500) discard();
-        if (error.code === "control_conflict") control = null;
-        await read(intent.action!=='profile.identity').catch(() => {});
-        throw error;
-      } finally {
-        busy = false;
+      }finally{
+        busy=false;
+        scheduleRecovery();
         notify();
       }
+    }
+    let recoveringFlight=null;
+    async function recoverPending(){
+      if(recoveringFlight)return recoveringFlight;
+      if(!pending||busy)return;
+      const intent=pending;
+      const flight=(async()=>{
+        try{
+          if(!available)await read(true);
+          if(intent!==pending)return;
+          if(!control)await acquire();
+          return await send(intent,{recovering:true});
+        }finally{
+          scheduleRecovery();
+        }
+      })().finally(()=>{if(recoveringFlight===flight)recoveringFlight=null;});
+      recoveringFlight=flight;return flight;
     }
     return {
       enabled: true,
@@ -472,6 +524,7 @@
       get pending() {
         return pending;
       },
+      takeRecoveryError(){const error=recoveredError;recoveredError=null;return error;},
       subscribe(fn) {
         listeners.add(fn);
         return () => listeners.delete(fn);
@@ -504,11 +557,9 @@
         };
         if(action!=='message.send')storage.setItem(key, JSON.stringify(intent));
         pending = intent;
-        return send(pending);
-      },
-      async resume() {
-        if (!pending) throw fault("no_pending_command");
-        return send(pending);
+        const result=new Promise((resolve,reject)=>{completion={resolve,reject};});
+        void send(intent);
+        return result;
       },
       renew() {
         if (renewing) return renewing;

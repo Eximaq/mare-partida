@@ -48,10 +48,6 @@ export async function executeCharacterCommand(
   );
   if (!controller.rowCount) throw new AuthFault(409, "control_conflict");
   const social = /^(friend|contact|message|mail|trade|market)\./.test(input.action);
-  const cosmetic=isCosmeticCommand(input);
-  const party=social?null:await lockParty(client,characterId);
-  if(input.action==='weeklyBoss.execute')await authorizeWeeklyBoss(client,characterId,input.payload.op);
-  const weekly=await lockWeeklyBoss(client,characterId);
   // Authority is checked on every replay. Credentials are deliberately excluded from storage
   // and identity, so a newly authorized controller can reconcile a lost response.
   const intent = input.action === "attributes.allocate" ? attributeKeys.map(k=>input.payload.allocation[k]) :
@@ -65,6 +61,10 @@ export async function executeCharacterCommand(
     if (previous.request_hash !== hash) throw new AuthFault(409, "idempotency_conflict");
     return characterCommandResultSchema.parse(previous.result);
   }
+  const cosmetic=isCosmeticCommand(input);
+  const party=social?null:await lockParty(client,characterId);
+  if(input.action==='weeklyBoss.execute')await authorizeWeeklyBoss(client,characterId,input.payload.op);
+  const weekly=await lockWeeklyBoss(client,characterId);
   let state = await readCharacterState(client, characterId);
   if (!social && state.version !== input.expectedVersion) throw new AuthFault(409, "state_version_conflict");
   // Keep immutable receipts for replay; bound request rate, not a player's lifetime.

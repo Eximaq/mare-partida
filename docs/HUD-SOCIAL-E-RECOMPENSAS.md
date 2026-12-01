@@ -37,3 +37,20 @@ O fator de equipamento incide sobre a contribuição das peças depois dos cálc
 ## Validação
 
 Use o build e o typecheck da raiz. Os testes focados abrangem Jornada, forja, equipamento e fronteiras de loot. A integração PostgreSQL verifica sigilo ao sair da tripulação, repetição de envio, persistência e projeção pública de título, reservas de canal e a migração seletiva de vínculo e a transferência do Luffy pelo Mercado e pelo Correio, com equipagem pelo novo dono. Chromium com uma sessão de teste valida o menu no mapa e no chat, a lista de títulos, os canais em 1366 e 390 px e o agradecimento por um recibo entregue de teste. O ensaio de interface não gera um Pix.
+
+
+## Confirmação automática, Party e paridade visual
+
+O cliente persiste a intenção pendente. Se perde a resposta, recupera a conexão e repete a intenção com o mesmo identificador, payload e versão. A renovação de controle respeita a sessão ativa em outra aba. Um recibo definitivo encerra o pedido mesmo quando a leitura do estado falha em seguida. O servidor consulta o recibo antes dos bloqueios de modo de jogo, sob a autorização de controle existente.
+
+A Party recebe uma janela curta de golpes com horário e direção registrados pelo servidor. O relógio remoto atrasa a apresentação em 850 ms para acompanhar a consulta de 750 ms. Mudar de instância reinicia a apresentação. O cliente usa a direção confirmada também no próprio personagem e prepara as poses dos companheiros em segundo plano. As projeções compacta e completa compartilham o cache após a normalização da aparência. No ataque Sul da espada inicial, a comparação do Canvas rejeitava uma diferença de 1,976 níveis de cor pré-multiplicada com um limite de 1,80. A nova tolerância de dois níveis conserva a verificação exata de alfa e as validações de origem.
+
+O retrato de Amigos e o da Hierarquia compartilham o recorte frontal HD e a projeção pública do equipamento. O ranking atualiza a consulta enquanto está aberto. Meu Perfil dá destaque ao rosto e aos ombros. A facção tem cor própria. O chat usa opacidade de 96–97%, branco suave e sombra curta.
+
+### Verificações
+
+- PostgreSQL isolado com a resposta de uma equipagem perdida depois da gravação. O cliente recuperou a confirmação e o ledger teve uma única equipagem. A consulta de ranking e a ficha pública devolveram o mesmo equipamento visível antes e depois de ocultá-lo. O frame da Party incluiu um golpe de 500 ms já encerrado no servidor.
+- Chromium com duas contas na masmorra da Alvida. O mesmo quadro do Corte de Maré Leste foi capturado no personagem próprio e no remoto, com igualdade de pixels. A reconexão preservou a instância; a saída removeu o companheiro. Para reproduzir, use `MARE_QA_DUNGEON_PARTY=1` com `node --import tsx tests/shared-lobby-browser.mts`, no ambiente de teste HTTPS e PostgreSQL.
+- Chromium com respostas HTTP de teste para a HUD. O chat foi verificado sobre o mapa normal e com brilho aumentado e reduzido. Meu Perfil enquadrou rosto e ombros. Amigos e Hierarquia produziram a mesma imagem pixel a pixel.
+- Microbenchmark em Node com 120 itens, 10 mil projeções por variante, mesma saída e inventário inalterado no frame compacto. A mediana foi de 0,348 ms antes e 0,011 ms depois. O p95 foi de 0,353 ms para 0,014 ms. Em combate, o desenho passou de quatro amostragens dos companheiros a uma por quadro.
+- A medição isola a projeção do cliente. A ocultação da arma foi exercitada no relógio de apresentação; os pixels no mapa foram comparados no recorte do Corte de Maré. Permanecem fora desse recorte a medição de FPS em produção e a validação visual de todos os poderes e equipamentos.

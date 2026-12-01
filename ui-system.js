@@ -458,7 +458,10 @@
     const delta=afterPower-beforePower;
     return {state:delta>0?'better':delta<0?'worse':'equal',delta};
   };
-  root.MareUI={lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
+  const factionText=id=>Object.hasOwn(root.MareCharacterCatalog?.factionNames||{},id)?root.MareCharacterCatalog.factionNames[id]:'';
+  const factionLabel=id=>factionText(id)?'<strong class="faction-label" data-faction="'+escape(id)+'">'+factionText(id)+'</strong>':'';
+  function setFactionLabel(element,id){if(element){element.classList.add('faction-label');element.dataset.faction=id;element.textContent=factionText(id);}}
+  root.MareUI={factionText,factionLabel,setFactionLabel,lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
   if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();
   if(typeof module!=='undefined')module.exports=root.MareUI;
 })(globalThis);

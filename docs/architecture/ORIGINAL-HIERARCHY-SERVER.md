@@ -17,7 +17,7 @@ não saltam cargos. Não há custo novo, concessão de nível ou importação do
 `GET /v1/hierarchy/ranking` exige sessão de jogo e aceita apenas uma facção válida
 opcional. Retorna até10 personagens, por patamar, nível e poder decrescentes,
 com ID como desempate estável. A resposta tem somente ID público do personagem,
-nome, facção, classe, nível, poder, patamar, título e retrato vazio com fallback
+nome, facção, classe, nível, poder e patamar. O cliente online usa a mesma projeção visual pública e o mesmo recorte HD de Amigos. A consulta respeita a ocultação de equipamentos e capacete e é renovada enquanto o ranking estiver aberto. O retrato antigo continua sendo o fallback do serviço legado.
 oficial da facção. Não recebe PNG/base64 nem expõe conta, e-mail, sessão, saldo,
 atributos ou inventário. O endpoint legado de sincronização não é usado online.
 

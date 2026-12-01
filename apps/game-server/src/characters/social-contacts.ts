@@ -7,7 +7,7 @@ import {crewCapacity,type CrewFacilities} from './crew-config.js';
 import {readPublicBounty} from './bounty.js';
 import {readPublicProfileInputs} from './combat-inputs.js';
 import {displayTitles} from './display-titles.js';
-import {equippedCosmetics} from './cosmetics.js';
+import {publicOutfit} from './peer-appearance.js';
 
 const require=createRequire(import.meta.url);
 const hierarchy=require('../../../../hierarchy-system.js');
@@ -269,15 +269,9 @@ function projectPerson(person:PersonRow,actor:ActorInvites,friendOrConversation:
   bounty:string|null;items:Partial<Record<PublicSlot,ReturnType<typeof projectPublicItem>>>;
 }) {
   const blocked=person.blocked_by_you||person.blocked_by_them;
-  const equipment:Record<string,{def:number}>={};
-  if(!person.preferences?.hideItems)for(const slot of publicSlots){
-    const def=person.equipment?.[slot]?.def;
-    if(typeof def==='number'&&Number.isInteger(def))equipment[slot]={def};
-  }
   return {
     id:person.id,name:person.name,classId:person.class_id,factionId:person.faction_id,level:person.level,
-    appearance96:person.appearance,hideHeadgear:!!person.preferences?.hideHeadgear,equipment,
-    ...(!blocked&&person.cosmetics!=null?{cosmetics:equippedCosmetics(person.cosmetics,!!person.preferences?.hideItems)}:{}),
+    ...publicOutfit(person.appearance,person.preferences,person.equipment,blocked?null:person.cosmetics),
     ...(!blocked?{publicProfile:{
       title:hierarchy.title(person.faction_id,person.hierarchy_tier??1) as string,
       power:person.hierarchy_power,

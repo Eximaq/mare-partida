@@ -192,28 +192,59 @@ test('resumption never displaces a valid controller and transient errors retain 
  f.controlStatus(200,200);await f.client.renew();assert.equal(f.client.controlled,true);
  assert.ok(f.requests.filter(r=>r.path.endsWith('/control')).every(r=>JSON.stringify(JSON.parse(r.body))==='{}'));
 });
-test("uncertain mutation requires explicit same-ID replay and never auto-posts during reload", async () => {
-  const f = fixture();
+test("lost replies are reconciled using the original intent and release the session lock", {timeout:5000}, async () => {
+  const f=fixture();
   await f.client.load();
   await f.client.acquire();
   f.fail();
-  await assert.rejects(f.client.command("combat.begin", {}));
-  const saved = JSON.parse([...f.storage.values()][0]);
-  assert.equal(JSON.stringify(saved).includes("token"), false);
-  const posts = f.requests.filter((r) => r.path.endsWith("/commands")).length;
-  await f.client.read();
-  assert.equal(
-    f.requests.filter((r) => r.path.endsWith("/commands")).length,
-    posts,
-  );
+  const result=f.client.command("combat.begin",{});
+  await new Promise(resolve=>setTimeout(resolve,50));
+  assert.equal(f.client.available,false);
+  const saved=JSON.parse([...f.storage.values()][0]);
+  assert.equal(JSON.stringify(saved).includes("token"),false);
+  await assert.rejects(f.client.command("state.sync",{}),{code:"pending_command"});
   f.recover();
-  await f.client.resume();
-  const calls = f.requests.filter((r) => r.path.endsWith("/commands"));
-  assert.equal(
-    JSON.parse(calls[0].body).requestId,
-    JSON.parse(calls[1].body).requestId,
-  );
-  assert.equal(f.storage.size, 0);
+  await Promise.all([result,new Promise(resolve=>setTimeout(resolve,700))]);
+  const calls=f.requests.filter(r=>r.path.endsWith("/commands")).map(r=>JSON.parse(r.body));
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[0],calls[1]);
+  assert.equal(f.client.available,true);
+  assert.equal(f.storage.size,0);
+  await f.client.command("state.sync",{});
+});
+
+test("a confirmed receipt survives a failed snapshot refresh without replay", async () => {
+  const f=fixture();
+  await f.client.load();
+  await f.client.acquire();
+  f.stateStatus(503);
+  await f.client.command("combat.begin",{});
+  assert.equal(f.client.pending,null);
+  assert.equal(f.storage.size,0);
+  assert.equal(f.client.available,false);
+  f.stateStatus(200);
+  await f.client.read();
+  assert.equal(f.client.data.online.state.version,1);
+  assert.equal(f.requests.filter(r=>r.path.endsWith("/commands")).length,1);
+});
+
+test("party playback keeps short swings and respects the original direction and weapon visibility", () => {
+  const {createPeerAttackPresentation}=require("../../apps/account-client/game-ui.js");
+  const step=createPeerAttackPresentation();
+  const timestamp=(ms:number)=>new Date(1_000_000+ms).toISOString();
+  step.update([],timestamp(0),0);
+  const melee={startedAt:1_000_100,duration:.5,direction:"left",weaponless:false};
+  step.update([melee],timestamp(750),750);
+  assert.equal(step.sample(900),null);
+  assert.deepEqual(step.sample(1000),{...melee,elapsed:.05});
+  step.update([melee],timestamp(1100),1100);
+  assert.equal(step.sample(1150).elapsed,.2);
+  assert.equal(step.sample(1450),null);
+  const power={startedAt:1_000_800,duration:.4,direction:"back",weaponless:true};
+  step.update([melee,power],timestamp(1500),1500);
+  assert.deepEqual(step.sample(1750),{...power,elapsed:.1});
+  step.update([],timestamp(1800),1800);
+  assert.equal(step.sample(1800),null);
 });
 test("session rejects client authority payloads and logout drops character and control", async () => {
   const f = fixture();

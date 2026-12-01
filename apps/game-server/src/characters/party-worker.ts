@@ -57,7 +57,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    attached++;const input=inputs.get(m.character_id)!,{state}=input,f=input.fighter(b),w=worlds.get(m.character_id);
    if(f.rulesetId!=='original-character-v1'||!w||w.mapId!==room.mapId)throw Error('party_world_mismatch');
    b.hp=Math.min(b.hp,f.maxHp);b.energy=Math.min(b.energy,f.stats.maxEnergy);
-    if(b.rulesHash!==E.rulesHash)throw Error('party_rules_changed');
+    E.upgradeBalance(b);if(b.rulesHash!==E.rulesHash)throw Error('party_rules_changed');
     if(elapsed>2){E.cancel(b);E.resetHaki(b);}
    const epoch=personal!.control_epoch;
    if(Number(epoch)!==Number(m.epoch)){E.cancel(b);E.resetHaki(b);}

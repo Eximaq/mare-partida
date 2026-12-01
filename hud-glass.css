@@ -79,8 +79,7 @@ body > #gameTooltip.game-tooltip,
   font: 650 14px/1.2 var(--glass-type);
 }
 #app.hud-nautical .nautical-profile #hudFactionName {
-  color: var(--glass-muted);
-  font: 400 12px/1.2 var(--glass-type);
+  font: 800 12px/1.2 var(--glass-type);
 }
 #app.hud-nautical .nautical-profile .profile-level {
   align-self: center;
@@ -690,6 +689,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 
 /* Port channel: one glass surface, restrained tab states and a fixed composer. */
 #app.hud-nautical #floatingChat {
+  background: linear-gradient(145deg, #17181af7, #0b0c0ef5);
   width: var(--hud-chat);
   height: 236px;
   padding: 0;
@@ -4152,18 +4152,32 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 .compact-glass-dialog button:not(:disabled) { cursor:url("assets/ui/pirate-cursor.png") 2 2, pointer; }
 #app [data-profile-title] { align-self:start; justify-self:start; min-height:30px; padding:5px 9px; font:650 .75rem system-ui,sans-serif; }
 
-#app #floatingChat .port-chat-line { display:grid; grid-template-columns: 26px minmax(0,1fr); align-items:baseline; gap:3px; line-height:1.4; padding-block:1px; }
+#app #floatingChat .port-chat-line { display:grid; grid-template-columns: 26px minmax(0,1fr); align-items:baseline; gap:3px; line-height:1.45; padding-block:1px; }
 #app #floatingChat .port-chat-line time { min-width:0; margin:0; }
 #app #floatingChat .port-chat-line[hidden] { display:none; }
-#app #floatingChat .port-chat-message { color:#d5d7dc; overflow-wrap:anywhere; }
-#app #floatingChat .port-chat-sender { padding:0; background:none; border:0; color:var(--port-sender-color,#f5f2ec); font:inherit; font-weight:800; text-align:left; overflow-wrap:anywhere; }
-#app.hud-nautical #floatingChat button.port-chat-sender:hover,#app.hud-nautical #floatingChat button.port-chat-sender:focus-visible { color:var(--port-sender-color,#f5f2ec); text-decoration:underline; outline:1px solid #c8a965; outline-offset:1px; }
-#app.hud-nautical #floatingChat .port-chat-sender[data-faction="pirate"] { --port-sender-color:#ff9999; }
-#app.hud-nautical #floatingChat .port-chat-sender[data-faction="revolutionary"] { --port-sender-color:#90e3a4; }
-#app.hud-nautical #floatingChat .port-chat-sender[data-faction="government"] { --port-sender-color:#f9f9f9; }
-#app.hud-nautical #floatingChat .port-chat-sender[data-faction="marine"] { --port-sender-color:#9bcaff; }
+#app #floatingChat .port-chat-message { color:#f7f5f1; overflow-wrap:anywhere; }
+#app #floatingChat .port-chat-sender { padding:0; background:none; border:0; color:var(--faction-label-color,#f5f2ec); font:inherit; font-weight:800; text-align:left; overflow-wrap:anywhere; }
+#app.hud-nautical #floatingChat button.port-chat-sender:hover,#app.hud-nautical #floatingChat button.port-chat-sender:focus-visible { color:var(--faction-label-color,#f5f2ec); text-decoration:underline; outline:1px solid #c8a965; outline-offset:1px; }
+[data-faction="pirate"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#ff9999; }
+[data-faction="revolutionary"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#90e3a4; }
+[data-faction="government"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#f9f9f9; }
+[data-faction="marine"]:is(.faction-label,.port-chat-sender) { --faction-label-color:#9bcaff; }
 #app #floatingChat .port-chat-tag { color:#e6ca8b; }
 #app #floatingChat .port-chat-status { padding:2px 5px; color:#e7cf9b; font-size:10px; }
 #app :is(.faction-emblem,.captain-faction-seal,.profile-faction-icon), #app img[src*="/faction-emblems/"] {
   image-rendering:auto; object-fit:contain; object-position:center; max-width:100%;
 }
+
+.faction-label {
+  color: var(--faction-label-color, #f9f9f9);
+  font-weight: 800;
+  text-shadow: 0 1px 1px #0009;
+}
+#app.hud-nautical #floatingChat :is(.port-chat-line,.social-chat-log article) {
+  text-shadow: 0 1px 1px #000;
+}
+#app.hud-nautical #floatingChat .social-chat-log article { color: #f7f5f1; }
+.hierarchy-portrait .contact-face { display: grid; width: 100%; height: 100%; }
+.hierarchy-portrait .contact-face > * { grid-area: 1 / 1; }
+.hierarchy-portrait .contact-face canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.hierarchy-portrait .contact-face:has(canvas[data-ready]) > span { visibility: hidden; }

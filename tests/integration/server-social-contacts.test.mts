@@ -172,11 +172,18 @@ test('ficha pública usa o tooltip da instância equipada sem expor identidade, 
   const list=(await viewer.contacts('Capitão do Sul')).matches[0]!;
   assert.equal(list.publicProfile?.items,undefined);
   assert.deepEqual(list.equipment.weapon,{def:0});
+  const ranking=async()=>(await service.hierarchyRanking(viewer.token,null)).leaderboard.find(person=>person.id===owner.id)!;
+  const ranked=await ranking();
+  assert.deepEqual(ranked.appearance96,list.appearance96);
+  assert.deepEqual(ranked.equipment,list.equipment);
+  assert.equal(ranked.classId,list.classId);
+  assert.equal(Object.hasOwn(ranked,'preferences'),false);
   await owner.act('profile.preferences',{hideItems:true});
   const hidden=await profile();
   assert.equal(hidden.publicProfile?.equipmentHidden,true);
   assert.deepEqual(hidden.publicProfile?.items,{});
   assert.deepEqual(hidden.equipment,{});
+  assert.deepEqual((await ranking()).equipment,{});
 }));
 
 test('limites de mensagens e paginação mantêm uma sequência estável',()=>authDatabase(async({service,pool})=>{

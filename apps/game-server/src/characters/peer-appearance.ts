@@ -6,10 +6,10 @@ const require=createRequire(import.meta.url);
 const classes=require('../../../../character-catalog.js').create({characters:require('../../../../character-system.js')}).classes;
 const visibleSlots=['weapon','head','coat','cloak','gloves','legs','boots','visual_completo'] as const;
 
-export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null,items:Record<string,{def:number}|null>|null,cosmetics:unknown){
+export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null,items:Record<string,{def?:number}|null>|null,cosmetics:unknown){
  const equipment:Record<string,{def:number}>={};
  if(!preferences?.hideItems)for(const slot of visibleSlots){
-  const item=items?.[slot];if(item&&Number.isInteger(item.def))equipment[slot]={def:item.def};
+  const item=items?.[slot];if(typeof item?.def==='number'&&Number.isInteger(item.def))equipment[slot]={def:item.def};
  }
  return {appearance96:appearance,hideHeadgear:!!preferences?.hideHeadgear,equipment,...(cosmetics!=null?{cosmetics:equippedCosmetics(cosmetics,!!preferences?.hideItems)}:{})};
 }
@@ -31,4 +31,25 @@ export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:str
  const startedAt=until-action.duration*1000;
  if(now<startedAt)return null;
  return {startedAt,duration:action.duration,direction:world.direction,weaponless:false,...(skill?{skillIndex:action.index,self}:{})};
+}
+
+/** Short presentation history for party polling. Combat still owns the actual hit and cooldown. */
+export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,classId:string){
+ if(!world||!battle||battle.hp<=0||!battle.partyInstanceId)return [];
+ const now=Date.parse(world.serverNow);
+ const poses=[];
+ for(const event of battle.events??[]){
+  if(!['attack','skill','fruitPose'].includes(event.type)||event.seq<=(battle.peerPoseFloor??0)||
+     !Number.isFinite(event.startedAt)||!Number.isFinite(event.duration)||event.duration<=0||event.duration>10||
+     event.startedAt+event.duration*1000<=now-1800||event.startedAt>now)continue;
+  const skill=event.type==='skill'?classes[classId]?.skills[event.index]:null;
+  const self=!!skill&&['heal','guard','blessing'].includes(skill.type);
+  if((event.type==='skill'&&(!skill||!self&&!event.id))||!['front','back','left','right'].includes(event.direction))continue;
+  poses.push({startedAt:event.startedAt,duration:event.duration,direction:event.direction,weaponless:event.type==='fruitPose',...(skill?{skillIndex:event.index,self}:{})});
+ }
+ if(!poses.length&&(battle.events?.at(-1)?.seq??0)>(battle.peerPoseFloor??0)){
+  const live=publicAttackPose(battle,world,classId);
+  if(live)poses.push(live);
+ }
+ return poses.slice(-6);
 }

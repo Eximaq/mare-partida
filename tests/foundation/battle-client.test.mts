@@ -8,3 +8,21 @@ test('original HUD projects server battle HP, energy and hunt counters over old 
  const projected=ui.project(base,data);assert.equal(projected.hp,42);assert.equal(projected.energy,37);assert.deepEqual(projected.hunts,b.hunts);assert.equal(projected.stats.kills,9);
  b.hp=1;assert.equal(projected.hp,42,'projection does not mutate authoritative snapshot');
 });
+
+test('motion-only frames reuse validated inventory until authoritative equipment changes',()=>{
+ const item={id:'coat',def:6,durability:100000};
+ const data={character:{id:'fixture',name:'Hunter',classId:'sword',factionId:'pirate'},
+  online:{state:{level:1,gold:'0'},progression:{xpIntoLevel:'0'},combatPreview:{maxHp:200},
+   attributes:{allocated:{},available:0},originalInventory:{inventory:[],equipment:{coat:item},potions:1,materials:2}}};
+ const first=ui.project({equipment:{},stats:{}},data);
+ const frame={...data,online:{...data.online,battle:{hp:62,hunts:{areas:{}}}}};
+ const motion=ui.project(first,frame,data);
+ assert.equal(motion.equipment,first.equipment);
+ assert.equal(motion.inventory,first.inventory);
+ assert.equal(motion.hp,62);
+ const changed={...frame,online:{...frame.online,originalInventory:{...frame.online.originalInventory,
+  equipment:{coat:{...item,durability:99000}}}}};
+ const update=ui.project(motion,changed,frame);
+ assert.notEqual(update.equipment,motion.equipment);
+ assert.equal(update.equipment.coat.durability,99000);
+});

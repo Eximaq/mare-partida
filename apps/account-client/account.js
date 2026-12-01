@@ -419,9 +419,9 @@ async function refresh() {
         sword: "Espadachim",
         brawler: "Lutador",
         gunner: "Atirador",
-        rogue: "Gatuno",
+        rogue: "Assassino",
         cyborg: "Ciborgue",
-        strategist: "Estrategista",
+        strategist: "Mago",
         healer: "Curandeiro",
       };
       $("#character-details").textContent =

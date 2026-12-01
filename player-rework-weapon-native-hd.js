@@ -2306,7 +2306,9 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    if(aa===0)continue;
    for(let k=0;k<3;k++){
     const num=Math.abs(neutral.data[j+k]*aa-live.data[j+k]*ab)/255;maxPre=Math.max(maxPre,num);
-    if(num>1.80)throw Error(JSON.stringify({tag:'W0 source-over color',frame,p,k,num,aa,ab}));
+    // Two byte-rounding steps (compositing and readback) can differ by
+    // up to two premultiplied levels from the signed flattened frame.
+    if(num>2)throw Error(JSON.stringify({tag:'W0 source-over color',frame,p,k,num,aa,ab}));
    }
    if(neutral.data[j]!==live.data[j]||neutral.data[j+1]!==live.data[j+1]||neutral.data[j+2]!==live.data[j+2]){
     count++;

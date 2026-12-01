@@ -93,7 +93,7 @@
   const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{}});
   const modeOptions = {...modes, auction:'Leilões'};
   const rankOptions = Object.fromEntries(['E','D','C','B','A','S'].map(rank => [rank, 'Rank ' + rank]));
-  const classOptions = {sword:'Espadachim', brawler:'Lutador', gunner:'Atirador', rogue:'Gatuno', cyborg:'Ciborgue', strategist:'Estrategista', healer:'Suporte'};
+  const classOptions = global.MareCharacterCatalog?.classNames||(typeof module!=='undefined'?require('./character-catalog.js').classNames:{});
   const filterLabels = {q:'Busca', mode:'Modalidade', category:'Categoria', slot:'Slot', rarity:'Raridade', rank:'Rank', fruitType:'Tipo', minLevel:'Nível mín.', maxLevel:'Nível máx.', minPotential:'Potencial mín.', maxPotential:'Potencial máx.', minPrice:'Preço mín.', maxPrice:'Preço máx.', classId:'Classe', attribute:'Atributo', origin:'Origem'};
   const filterOptions = {mode:modeOptions, category:categories, slot:slots, rarity:rarities, rank:rankOptions, fruitType:fruitTypes, classId:classOptions, attribute:attributes, origin:origins};
   const blank = text => '<p class="market-empty">'+escape(text)+'</p>';
@@ -347,8 +347,6 @@
       body.innerHTML = '<section class="market-shell">'+wallet()+'<nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
         Object.entries(tabs).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
         button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+
-        (options.pending?.() ? '<div class="market-recovery"><span>Uma operação ainda aguarda confirmação do servidor.</span>'+
-          button('Consultar operação','resume','',{primary:true,disabled:writing})+'</div>' : '')+
         '<p class="market-notice" role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+
         '<div class="market-scroll" aria-busy="'+(pending||writing)+'">'+(help?renderHelp():'')+renderNotices()+
         (!options.available() ? blank('Entre com um personagem online em um servidor com o Mercado dos Mares habilitado.') : !model ?
@@ -453,37 +451,17 @@
       writing=true;
       try {
         const receipt=await options.command(payload);
-        if (receipt===null || receipt===false) return options.pending?.()===true;
+        if (receipt===null || receipt===false) return false;
         if (opening===revision && visible) {
           notice=success[payload.kind];
           if (payload.kind==='market_publish') {selected=null; resetDraft();}
         }
         return true;
       } catch (error) {
-        if (options.pending?.()) {
-          if (opening===revision && visible) notice='O servidor ainda não confirmou o resultado desta operação.';
-          return true;
-        }
         const message=errors[error?.code] || 'A operação não foi concluída. Confira o estado atualizado antes de tentar novamente.';
         if (opening===revision && visible) notice=message;
         options.alert?.(message);
         return false;
-      } finally {
-        writing=false;
-        if (opening===revision && visible) void refresh();
-        void refreshBadge();
-      }
-    }
-    async function resume() {
-      if (writing || !options.pending?.() || !options.resume) return;
-      writing=true;
-      const opening=revision;
-      paint({keepScroll:true});
-      try {
-        const receipt=await options.resume();
-        if (opening===revision && visible && receipt!=null) notice='Operação consultada. Confira o resultado nas abas do Mercado.';
-      } catch (error) {
-        if (opening===revision && visible) notice=errors[error?.code] || 'Ainda não foi possível consultar a operação.';
       } finally {
         writing=false;
         if (opening===revision && visible) void refresh();
@@ -562,7 +540,6 @@
       if (action==='tab') {changeTab(id);body.querySelector('.market-tabs [aria-pressed=true]')?.focus({preventScroll:true});}
       if (action==='help') {help=!help; paint({keepScroll:true});body.querySelector('[data-market-action="help"]')?.focus({preventScroll:true});}
       if (action==='retry') void refresh();
-      if (action==='resume') void resume();
       if (action==='mode') changeFilters({...filters.market,mode:id});
       if (action==='reset-filters') changeFilters(defaultFilters()[view]);
       if (action==='next' || action==='prev') {page=(model?.page??page)+(action==='next'?1:-1); selected=null; void refresh();}

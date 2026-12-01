@@ -54,9 +54,8 @@
   }
   function renderKairosekiStore(force=false){
     const overlay=$('panelOverlay'),body=$('dialogBody'),status=kairosekiStatus();
-    const pending=ONLINE_GAME?.pending?.action==='kairoseki.buy';
     const canBuy=ONLINE_GAME?.available&&ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending;
-    const stamp=[status?.balance,status?.active,status?.vipUntil,pending,canBuy].join('|');
+    const stamp=[status?.balance,status?.active,status?.vipUntil,canBuy].join('|');
     if(!force&&stamp===kairosekiPanelStamp&&body.dataset.view==='kairoseki')return;
     kairosekiPanelStamp=stamp;
     overlay.dataset.uiPanel='kairoseki';body.dataset.view='kairoseki';$('dialogTitle').textContent='Loja de Kairoseki';
@@ -76,16 +75,13 @@
         <div class="kairoseki-vip-status" data-active="${status.active}"><b>VIP ${status.active?'ativo':'inativo'}</b>${status.active?`<small>Até ${date.format(status.vipUntil)}</small>`:''}</div>
       </header>
       <div class="kairoseki-offers">${cards}</div>
-      ${pending?'<button type="button" class="dialog-button" data-kairoseki-resume '+(!ONLINE_GAME.available||ONLINE_GAME.busy?'disabled':'')+'>Verificar compra pendente</button>':''}
       </section>`;
     if(focused)body.querySelector('[data-kairoseki-buy="'+focused+'"]')?.focus({preventScroll:true});
   }
   async function buyKairoseki(product){
-    if(!product&&ONLINE_GAME?.pending?.action!=='kairoseki.buy')return;
-    const purchase=product||ONLINE_GAME.pending.payload.product,wasVip=kairosekiStatus()?.active;
+    const purchase=product,wasVip=kairosekiStatus()?.active;
     try{
-      if(product)await ONLINE_GAME.command('kairoseki.buy',{product});
-      else await ONLINE_GAME.resume();
+      await ONLINE_GAME.command('kairoseki.buy',{product});
       syncOnlineGame();
       toast(purchase.endsWith('h')?'Boost enviado à mochila.':wasVip?'VIP renovado.':'VIP ativado.','good');
     }catch(error){
@@ -110,12 +106,17 @@
           portraitRefresh=null;
           socialUI?.refreshPortraits();
           crewController?.refreshPortraits();
+          refreshHierarchyPortraits();
         });
       }});
+      if(person.zoanTransformed&&person===game){
+        const zoan=equippedZoan();if(zoan)return MareZoanArt.draw(ctx,zoan.id,x,y,{fit:100,time:0,scale:.77});
+      }
       const preview=MarePaperDoll96Lobby.portraitPlayer({...person,appearance96:MareCharacterAppearance.read(person)});
       return socialPortraitRenderer.draw(ctx,preview,{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
     });
     drawPortrait(canvas,player);
+    return canvas.dataset.ready==='true';
   }
   const socialAvailable=()=>!!ONLINE_GAME?.available&&ONLINE_GAME.data?.online.socialAvailable===true;
   function renderSocialPanel(){
@@ -369,8 +370,8 @@
   function configureFactionVisual(){
     const f=factions[game?.factionId]||factions.pirate;
     document.documentElement.style.setProperty('--faction-accent',f.color);
-    if($('heroFaction'))$('heroFaction').textContent=f.name.toUpperCase();
-    if($('factionChip'))$('factionChip').textContent='◆ '+f.short;
+    MareUI.setFactionLabel($('heroFaction'),game?.factionId||'pirate');
+    MareUI.setFactionLabel($('factionChip'),game?.factionId||'pirate');
   }
 
   const zones = {
@@ -404,7 +405,7 @@
   let hakiSelected='coating',hakiInvesting=false;
   let autoPlay = true, autoSkills = true, reducedFX = false;
   let attributeDraft=MareCharacters.empty(),attributeQuantity=1,allocationMessage="";
-  let hierarchyBackend=false,hierarchyMessage='',hierarchyView=null,hierarchyRequest=0,hierarchyRankingAbort=null,hierarchyPromoting=false,hierarchyMutation=0,hierarchySyncing=false,hierarchySyncSeq=0;
+  let hierarchyBackend=false,hierarchyMessage='',hierarchyView=null,hierarchyRequest=0,hierarchyRankingAbort=null,hierarchyRankingNextAt=0,hierarchyPromoting=false,hierarchyMutation=0,hierarchySyncing=false,hierarchySyncSeq=0;
   let dollLookMessage='',creationLookDraft=MareCharacterAppearance.legacyLook(null),creationAppearanceDraft=MareCharacterAppearance.read(null),appearanceDraft=null,creationDirection='south',profileDirection='south',creationStep=1;
   let contractPeriod='daily';
   const compendiumUI=MareCompendium.createState();
@@ -2192,13 +2193,17 @@
   function presentOnlineSwing(event,target,skill=null){
     const self=skill&&['heal','guard','blessing'].includes(skill.type);
     const attacks=!!target&&!self;
-    const pose=skill?classSkillArt(event.index,skill,null,target):(attacks?{action:'attack',direction:combatDirection(target)}:null);
+    const art=skill?classSkillArt(event.index,skill,null,target):(attacks?{action:'attack',direction:combatDirection(target)}:null);
+    const direction=['front','back','left','right'].includes(event.direction)?event.direction:art?.direction;
+    const pose=art&&{...art,direction};
     // The server may already be simulating a hunt when the browser reconnects.
     // Wait for a fresh event once the art is ready. Never replay a cold, old hit.
     if(pose&&!combatArtReady(pose))return;
     let visualClock=null;
     if(attacks){
       faceCombatTarget(target);
+      if(direction)world.hero.direction=direction;
+      if(direction==='left'||direction==='right')world.hero.facing=direction==='left'?-1:1;
       const clip=game.zoanTransformed?MareZoanArt.attackTiming(equippedZoan().id,world.hero.direction):{frames:4,fps:8,impact_frame:2,loop:false};
       const clock=MareCombatAnimation.create({attack:clip});
       clock.play('attack',{direction:world.hero.direction,attackDuration:event.duration??MareCombatAnimation.attackDuration(getDerived().speed)});
@@ -2219,7 +2224,7 @@
     const c=ONLINE_GAME.data.online.combat;
     if(onlineProjectionSnapshot!==ONLINE_GAME.data){
       const previousHp=game.hp,previousAppearance=MareCharacterAppearance.read(game);
-      game=MareOnlineGameUI.project(game,ONLINE_GAME.data);applyOnlineEquipment();
+      game=MareOnlineGameUI.project(game,ONLINE_GAME.data,onlineProjectionSnapshot);applyOnlineEquipment();
       if(JSON.stringify(previousAppearance)!==JSON.stringify(MareCharacterAppearance.read(game)))beginAppearanceWarm();
       syncOnlineWorld();
       if(ONLINE_GAME.data.online.battle){syncOnlineBattle();}
@@ -2237,6 +2242,7 @@
       updateUI();onlineProjectionSnapshot=ONLINE_GAME.data;
     }
     if(currentPanel==='kairoseki')renderKairosekiStore();
+    if(ONLINE_GAME.available&&!document.hidden&&currentPanel==='character'&&characterTab==='hierarchy'&&hierarchyView?.status==='ready'&&hierarchyView.scope!=='crews'&&performance.now()>=hierarchyRankingNextAt)void loadHierarchyRanking(true);
     if(currentPanel==='map'&&(voyageTravelAvailable!==voyageTravelReady()||voyageLevel!==game.level))renderPanel();
     const repairCondition=currentPanel==='forge'&&forgeUI.tab==='repair'?Object.values(game.equipment).map(item=>item&&Math.floor(MareForge.durabilityOf(item)/100)):null;
     const inventoryStamp=JSON.stringify([repairCondition,ONLINE_GAME.data.online.state.version,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available]);if(ONLINE_GAME.data.online.originalInventory&&onlineInventoryStamp!==inventoryStamp){onlineInventoryStamp=inventoryStamp;if(['inventory','forge','shop','character','contracts','prison','dungeons','akuma-reveal','haki','compendium'].includes(currentPanel))renderPanel();}
@@ -2551,14 +2557,8 @@
     });
   }
   function drawProfilePortrait(canvas,hideItems){
-    const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;
-    const player=hideItems?{...game,equipment:{},cosmetics:null,zoanTransformed:false}:game,x=canvas.width/2,y=canvas.height-24,scale=160/48;
-    if(hideItems)return !!lobby96.preview(c,player,{action:'idle',direction:'south',time:0,appearance:MareCharacterAppearance.read(player),consumer:'profile-portrait'});
-    const zoan=game.zoanTransformed?equippedZoan():null;
-    const drawSubject=(c,x,y)=>zoan?MareZoanArt.draw(c,zoan.id,x,y,{fit:200,time:world.time,scale:160/64}):lobby96.drawWorldPortrait(c,player,{x,y,scale,consumer:'profile-portrait'});
-    const ready=drawSubject(c,x,y);
-    if(ready!==false)projectFruitPortraitAura(c,x,y,1.75,drawSubject);
-    return !!ready;
+    const player=hideItems?{...game,equipment:{},cosmetics:null,zoanTransformed:false}:game;
+    return drawContactPortrait(canvas,player);
   }
   // Prepare only the selected destination, before sailing or a direct transition.
   function prepareRegion(area){
@@ -3284,7 +3284,8 @@
     hierarchyRankingAbort?.abort();hierarchyRequest++;
     hierarchyView={faction:game.factionId,tier:game.hierarchyTier,scope:'faction',status:STATIC_DEMO?'local':'loading',board:[],busy:hierarchyPromoting};hierarchyMessage='';
   }
-  async function loadHierarchyRanking(){
+  async function loadHierarchyRanking(background=false){
+    hierarchyRankingNextAt=performance.now()+15000;
     if(!game||!hierarchyView)return;
     if(STATIC_DEMO){
       hierarchyView.status='local';
@@ -3294,7 +3295,8 @@
     }
     hierarchyRankingAbort?.abort();hierarchyRankingAbort=new AbortController();
     const request=++hierarchyRequest,selected=hierarchyView.faction,scope=hierarchyView.scope,signal=AbortSignal.any([hierarchyRankingAbort.signal,AbortSignal.timeout(8000)]);
-    hierarchyView.status='loading';hierarchyView.board=[];if(currentPanel==='character'&&characterTab==='hierarchy')renderPanel();
+    let changed=!background;
+    if(!background){hierarchyView.status='loading';hierarchyView.board=[];if(currentPanel==='character'&&characterTab==='hierarchy')renderPanel();}
     try{
       if(scope==='crews'){const data=await ONLINE_GAME.api('/v1/crews/ranking');if(!Array.isArray(data.leaderboard))throw Error('Consulta incompatível');if(request!==hierarchyRequest)return;hierarchyView.status='ready';hierarchyView.board=data.leaderboard;return;}
       const query=scope==='all'?'':'?faction='+encodeURIComponent(selected),response=await fetch((ONLINE_GAME?'/v1/hierarchy/ranking':'/api/hierarchy/ranking')+query,{signal,credentials:'same-origin',cache:'no-store'});
@@ -3302,9 +3304,10 @@
       const data=await response.json();
       if(!Array.isArray(data.leaderboard)||data.faction!==(scope==='all'?null:selected)||scope!=='all'&&data.leaderboard.some(p=>p.faction!==selected))throw Error('Consulta incompatível');
       if(request!==hierarchyRequest)return;
+      changed ||= JSON.stringify(hierarchyView.board)!==JSON.stringify(data.leaderboard);
       hierarchyView.status='ready';hierarchyView.board=data.leaderboard;
-    }catch(error){if(request!==hierarchyRequest)return;hierarchyView.status='error';hierarchyView.board=[];}
-    finally{if(request===hierarchyRequest&&currentPanel==='character'&&characterTab==='hierarchy')renderPanel();}
+    }catch(error){if(request!==hierarchyRequest)return;if(!background){hierarchyView.status='error';hierarchyView.board=[];}}
+    finally{if(changed&&request===hierarchyRequest&&currentPanel==='character'&&characterTab==='hierarchy')renderPanel();}
   }
   function consultHierarchy(faction){
     if(!Object.hasOwn(MareHierarchy.titles,faction))return;
@@ -3325,6 +3328,14 @@
     if(sync!==hierarchySyncSeq)return;
     if(currentPanel==='character'&&characterTab==='hierarchy'){if(hierarchyView.faction===game.factionId&&hierarchyView.tier===priorTier)hierarchyView.tier=game.hierarchyTier;void loadHierarchyRanking();}
   }
+  function refreshHierarchyPortraits(){
+    if(currentPanel!=='character'||characterTab!=='hierarchy'||hierarchyView?.scope==='crews')return;
+    const players=new Map(hierarchyView?.board?.map(person=>[person.id,person]));
+    for(const canvas of document.querySelectorAll('#dialogBody [data-hierarchy-portrait]')){
+      const person=players.get(canvas.dataset.hierarchyPortrait);
+      if(person)drawContactPortrait(canvas,person);
+    }
+  }
   function renderHierarchy(body){
     if(!hierarchyView)resetHierarchyView();
     const focused=document.activeElement;let restore=null;if(body.contains(focused)){if(focused.hasAttribute('data-hierarchy-crews'))restore='[data-hierarchy-crews]';else if(focused.hasAttribute('data-hierarchy-faction'))restore='[data-hierarchy-faction="'+focused.dataset.hierarchyFaction+'"]';else if(focused.hasAttribute('data-hierarchy-tier'))restore='[aria-label="'+focused.getAttribute('aria-label')+'"]';else for(const attr of ['data-hierarchy-scope','data-hierarchy-tier-select','data-hierarchy-promote','data-hierarchy-retry','data-hierarchy-current'])if(focused.hasAttribute(attr))restore='['+attr+']';}
@@ -3336,6 +3347,7 @@
         if(active){panel.querySelector('h2').textContent='RANKING — TRIPULAÇÕES';panel.querySelector('[data-hierarchy-scope]')?.remove();for(const child of [...panel.children].slice(1))child.remove();const list=document.createElement('div');list.className='crew-hierarchy-ranking';list.innerHTML=hierarchyView.status==='ready'?MareCrewUI.ranking(hierarchyView.board):hierarchyView.status==='error'?'<p>Ranking de tripulações indisponível.</p><button type="button" class="crew-button" data-hierarchy-retry>Tentar novamente</button>':'<p role="status">Consultando o ranking…</p>';panel.append(list);}
       }
     }
+    refreshHierarchyPortraits();
     if(restore)body.querySelector(restore)?.focus({preventScroll:true});
   }
   async function promoteHierarchy(expectedTier=game.hierarchyTier){
@@ -3583,10 +3595,10 @@
     if(ONLINE_GAME?.data?.online.originalInventory){
       const blocked=!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||!!ONLINE_GAME.pending;
       if(blocked)for(const b of body.querySelectorAll('[data-equip],[data-unequip],[data-sell],[data-inv-lock],[data-auto-equip],[data-buy-potion],[data-forge-action],[data-forge],[data-inv-use-potion],[data-batch=sell],[data-batch=lock],[data-batch=unlock],[data-build-preview],#attributeBuildProfile,#attributeAuto,[data-attribute-add],#confirmAttributes,[data-claim],[data-talent-add],[data-talent-confirm],[data-talent-reset],[data-achievement-claim],[data-prison-prepare],[data-prison-enter],[data-prison-claim],[data-open-pearl-box],[data-dungeon-enter],[data-form-akuma],[data-akuma-reveal-continue]'))b.disabled=true;
-      if(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.pending){
+      if(!ONLINE_GAME.available||!ONLINE_GAME.controlled){
         const note=document.createElement('p');note.className='online-state-note';note.setAttribute('role','status');
-        note.textContent=!ONLINE_GAME.available?'Conexão interrompida. As ações estão pausadas.':ONLINE_GAME.pending?'Uma resposta ficou pendente. Confira antes de repetir a ação.':'Este personagem está sob controle de outra aba.';
-        const b=document.createElement('button');b.type='button';b.className='dialog-button';b.dataset.onlineAction=ONLINE_GAME.controlled&&ONLINE_GAME.pending?'resume':'control';b.textContent=ONLINE_GAME.controlled&&ONLINE_GAME.pending?'Conferir pedido pendente':'Assumir controle';b.disabled=!ONLINE_GAME.available||ONLINE_GAME.busy;note.append(b);body.prepend(note);
+        note.textContent=!ONLINE_GAME.available?'Conexão interrompida. As ações estão pausadas.':'Este personagem está sob controle de outra aba.';
+        const b=document.createElement('button');b.type='button';b.className='dialog-button';b.dataset.onlineAction='control';b.textContent='Assumir controle';b.disabled=ONLINE_GAME.busy;if(ONLINE_GAME.available)note.append(' ',b);body.prepend(note);
       }
     }
   }
@@ -4554,25 +4566,28 @@
     const snapshot=scene==='lobby'?ONLINE_GAME?.data?.online?.lobby:weekly?.current?.id===instance?weekly:instance&&group?.activity?.id===instance?group:null;
     if(!ONLINE_GAME?.available||!snapshot){if(sharedLobbyFrame)lobby96.retainPeers(noSharedPlayers);sharedLobbyFrame=null;return [];}
     if(sharedLobbyFrame?.snapshot!==snapshot){
-      const previous=new Map(sharedLobbyFrame?.players.map(p=>[p.id,p])||[]),received=performance.now();
-      sharedLobbyFrame={snapshot,received,players:(snapshot.players||(snapshot.peers||snapshot.members).filter(p=>p.id!==ONLINE_GAME.data.character.id&&p.connected&&p.instanceId===instance&&p.world?.mapId===mapKey())).slice(0,snapshot.limit??16).map(p=>{
+      const map=mapKey(),prior=sharedLobbyFrame?.instance===instance&&sharedLobbyFrame?.map===map?sharedLobbyFrame:null;
+      const previous=new Map(prior?.players.map(p=>[p.id,p])||[]),received=performance.now();
+      sharedLobbyFrame={snapshot,map,instance,received,players:(snapshot.players||(snapshot.peers||snapshot.members).filter(p=>p.id!==ONLINE_GAME.data.character.id&&p.connected&&p.instanceId===instance&&p.world?.mapId===map)).slice(0,snapshot.limit??16).map(p=>{
         const old=previous.get(p.id),gait=old?.gait||{};
+        const attackTimeline=instance&&Array.isArray(p.attackPoses)?old?.attackTimeline||MareOnlineGameUI.createPeerAttackPresentation():null;
+        attackTimeline?.update(p.attackPoses,p.world.serverNow,received);
         const presentation=old?.presentation||MareOnlineGameUI.createWorldPresentation({walk:true,route:(from,to)=>navigator().path(from,to)});presentation.update(p.world,received);
-        return {...p,presentation,gait};
+        return {...p,presentation,gait,attackTimeline,visualServerNow:Date.parse(p.world.serverNow)};
       })};
       lobby96.retainPeers(new Set(sharedLobbyFrame.players.map(p=>p.id)));
     }
-    const elapsed=performance.now()-sharedLobbyFrame.received;
+    const at=performance.now(),elapsed=at-sharedLobbyFrame.received;
     if(elapsed>5000){lobby96.retainPeers(noSharedPlayers);return [];} // Never keep ghosts indefinitely after connection loss.
-    for(const peer of sharedLobbyFrame.players)Object.assign(peer,peer.presentation.sample(performance.now()),{visualHeight:96,visualWidth:96,hakiVisualAge:elapsed/1000});
+    for(const peer of sharedLobbyFrame.players)Object.assign(peer,peer.presentation.sample(at),{visualHeight:96,visualWidth:96,hakiVisualAge:elapsed/1000,sampledAttack:peer.attackTimeline?.sample(at),nextAttack:peer.attackTimeline?.upcoming(at)});
     return sharedLobbyFrame.players;
   }
   function drawSharedLobbyPlayer(peer){
     ctx.save();ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(peer.x,peer.y,18,6,0,0,Math.PI*2);ctx.fill();
     const fruit=MareAkuma.byId(peer.fruitId),key=peer.zoanTransformed&&MareSpriteCombatV2.fruits[peer.fruitId],entry=key&&MareSpriteCombatV2Data[key];
-    const clock=peer.attackPose,elapsed=clock?(Date.parse(peer.world.serverNow)+peer.hakiVisualAge*1000-clock.startedAt)/1000:null;
+    const clock=peer.attackTimeline?peer.sampledAttack:peer.attackPose,elapsed=clock?(clock.elapsed??(peer.visualServerNow+peer.hakiVisualAge*1000-clock.startedAt)/1000):null;
     const luffy=MareVisualCompletoRenderer.skinId?.(peer)==='visual_completo_luffy';
-    const attacking=clock?elapsed>=0&&elapsed<clock.duration&&(!clock.self||luffy):peer.action==='attack';
+    const attacking=clock?elapsed>=0&&elapsed<clock.duration&&(!clock.self||luffy):!peer.attackTimeline&&peer.action==='attack';
     const weaponless=attacking&&clock?.weaponless===true,direction=attacking&&clock?.direction||peer.direction;
     Object.assign(peer.gait,{x:peer.x,y:peer.y});
     const gait=lobby96.stepWalk(peer.gait,world.time,!attacking&&peer.moving,{context:scene+':'+mapKey()});
@@ -4581,7 +4596,7 @@
     const progress=attacking&&clock?Math.min(.999,elapsed/clock.duration):null;
     const skillIndex=attacking?clock?.skillIndex:null;
     const skillClip=skillIndex==null?null:luffy?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
-    const body=(c,x,y)=>entry?MareSpriteCombatV2.draw(c,key,x,y,{action:attacking?'attack':action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null}):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,x,y});
+    const body=(c,x,y)=>entry?MareSpriteCombatV2.draw(c,key,x,y,{action:attacking?'attack':action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null}):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,party:!!peer.attackTimeline,x,y});
     const hakiScale=entry?Math.max(.65,Math.min(2.5,(entry.world_header_height||entry.worldHeight*(entry.world_scale||1)||96)/96)):1;
     const haki=MareHakiArt.presentation(peer.haki,peer.hakiVisualAge);
     MareHakiArt.drawBack(ctx,haki,peer,reducedFX,hakiScale,body);
@@ -4591,11 +4606,11 @@
     MareMapPlayerHud.draw(ctx,peer.x,peer.y-102,peer.name,null,mapPlayerIdentity(peer,peer.crew||peer.crewIdentity));
     ctx.restore();
   }
-  function drawEntityLayer(){
-    const actors=[world.hero,...sharedLobbyPlayers(),...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
+  function drawEntityLayer(peers){
+    const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
-      ...sharedLobbyPlayers().map(p=>({kind:'online-peer',y:p.y,obj:p})),
+      ...peers.map(p=>({kind:'online-peer',y:p.y,obj:p})),
       ...(hoyaActive()?[{kind:'hoya',y:session.genie.y,obj:session.genie}]:[]),
       ...(dungeonRun&&!MareMapExports.get(activeMap().id)?MareQuestDungeonWorld.props.map(p=>({kind:'quest-prop',y:p.foot.y+p.foot.h,obj:p})):[]),
       ...MareWorldDepth.regions(activeMap().id).map(p=>({kind:'scenery',y:p.base,obj:p})),
@@ -4675,7 +4690,7 @@
     if(state!=='ready'){ctx.fillStyle='#151217';ctx.fillRect(0,0,W,H);return;}
     drawWorld();drawPaperDollDiagnostics();
   }
-  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}camera.begin(ctx,activeMap());drawBackground();drawMapTravelMarkers('back');drawHuntWarnings();drawTalentFields();if(scene==='lobby')drawTownActors();if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of sharedLobbyPlayers())if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawEntityLayer();if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);drawDungeonChestLabel();
+  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}const peers=sharedLobbyPlayers();camera.begin(ctx,activeMap());drawBackground();drawMapTravelMarkers('back');drawHuntWarnings();drawTalentFields();if(scene==='lobby')drawTownActors();if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);drawDungeonChestLabel();
     if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'front',world.hero);
     drawRankB();
     drawExpansion();
@@ -4683,7 +4698,7 @@
     for(const shot of session.doruProjectiles||[])MareDoru.draw(ctx,shot);
     for(const shot of session.rankCProjectiles||[])MareRankC.draw(ctx,'axe',shot.x,shot.y-32,shot.elapsed*1000,{width:56});
     for(const mob of world.mobs)if(MareRankC.marked(mob))MareRankC.draw(ctx,'mark',mob.x,mob.y-32,Date.now()-mob.matoMarkedAt,{width:72,charges:mob.matoCharges});
-    drawForegroundLayer([world.hero,...sharedLobbyPlayers(),...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])]);
+    drawForegroundLayer([world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])]);
     for(const food of world.food){if(world.time<(food.readyAt||0))continue;if(drawFruitFrame(ctx,food.x,food.y,'akuma_kuku_kuku',MareAkuma.byId('akuma_kuku_kuku').skill_frames-1))continue;ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#9c552c';ctx.fillRect(Math.round(food.x-8),Math.round(food.y-9),16,11);ctx.fillStyle='#ffd579';ctx.fillRect(Math.round(food.x-6),Math.round(food.y-11),12,5);ctx.restore();}
     if(activeMap().id==='embers')MareEmberRenderer.environment(ctx,camera,W,H,world.time,reducedFX,false);
     for(let p of world.projectiles){let x=p.x+(p.tx-p.x)*p.progress,y=p.y+(p.ty-p.y)*p.progress;ctx.fillStyle=p.color;ctx.fillRect(x-3,y-3,11,6);ctx.fillStyle='#fff7db';ctx.fillRect(x+1,y-2,4,3);}
@@ -4775,14 +4790,13 @@ $('gameFrame').appendChild(targetHud);
     command:async payload=>{const result=await ONLINE_GAME.command('market.execute',payload);syncOnlineGame();void socialUI?.refreshBadge();return result;},
     confirm:({title,message,acceptLabel,danger,model},execute)=>showConfirmation(title,message,execute,acceptLabel,danger,()=>model),
     openMail:()=>openPanel('mail'),alert:message=>toast(message,'danger'),
-    pending:()=>ONLINE_GAME?.pending?.action==='market.execute',resume:async()=>{const result=await ONLINE_GAME.resume();syncOnlineGame();void socialUI?.refreshBadge();return result;},
   });
   socialUI=MareSocialUI.create({
     marketBadge:count=>marketUI.setBadge(count),
     body:$('dialogBody'),chat:chatWindow,available:socialAvailable,selfId:()=>ONLINE_GAME?.data?.character?.id,selfName:()=>game?.name,
     canWrite:()=>socialAvailable()&&ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
     chatObscured:()=>!$('panelOverlay').classList.contains('hidden')||!!document.querySelector('.confirmation-overlay'),
-    className:id=>classes[id]?.name||'Classe desconhecida',faction:id=>factions[id]?.name,identity:MareCrewUI.identity,
+    className:id=>classes[id]?.name||'Classe desconhecida',faction:id=>MareUI.factionText(id),identity:MareCrewUI.identity,
     profileMode:active=>{
       const heading=$('dialogTitle'),title=active?'Perfil do personagem':'Amigos';
       if(heading.textContent!==title)heading.textContent=title;
@@ -4810,10 +4824,9 @@ $('gameFrame').appendChild(targetHud);
       openPanel('kairoseki');return;
     }
     if(currentPanel!=='kairoseki')return;
-    const button=event.target.closest('[data-kairoseki-buy],[data-kairoseki-resume]');
+    const button=event.target.closest('[data-kairoseki-buy]');
     if(!button||button.disabled)return;
     const product=button.dataset.kairosekiBuy;
-    if(!product){void buyKairoseki();return;}
     const offer=kairosekiOffers()[product],price=kairosekiStatus()?.prices[product];
     if(!offer||!price)return;
     showConfirmation('Comprar '+offer.name+'?','Serão descontados '+price+' Kairoseki do seu saldo.',()=>buyKairoseki(product),'Comprar',false);
@@ -5223,7 +5236,7 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-forge-socket]');if(b){forgeUI.socket=Number(b.dataset.forgeSocket);renderPanel();return;}
     b=e.target.closest('[data-forge-action]');if(b&&!b.disabled){
       const item=forgeTarget(),command={type:b.dataset.forgeAction,itemId:b.dataset.forgeAction==='dismantle'?undefined:item?.id,expectedSeq:Number(b.dataset.forgeSeq),pearlItemId:forgeUI.pearlItemId,pearlId:forgeUI.fusionId,socket:b.dataset.forgeRemove!==undefined?Number(b.dataset.forgeRemove):forgeUI.socket,line:Number(b.dataset.forgeLine),itemIds:[...(b.dataset.forgeAction==='dismantle'?forgeUI.dismantleIds:b.dataset.forgeAction==='fuse'?forgeUI.pearlFusionIds:forgeUI.fusionIds)],slot:forgeUI.outputSlot};
-      const describe=()=>{const m=MareOperationSummary.forge(game,command,itemDefs);if(ONLINE_GAME){m.fingerprint=JSON.stringify([m.fingerprint,ONLINE_GAME.data?.online.state.version,ONLINE_GAME.available,ONLINE_GAME.controlled,ONLINE_GAME.busy,!!ONLINE_GAME.pending]);if(!ONLINE_GAME.available)m.error='Conexão interrompida. Atualize o progresso antes de continuar.';else if(!ONLINE_GAME.controlled)m.error='Assuma o controle deste personagem antes de continuar.';else if(ONLINE_GAME.busy||ONLINE_GAME.pending)m.error='Confira o pedido pendente antes de continuar.';else if(ONLINE_GAME.data?.online.combat.status==='active')m.error='Conclua o combate antes de usar a Forja.';}return m;},summary=describe();
+      const describe=()=>{const m=MareOperationSummary.forge(game,command,itemDefs);if(ONLINE_GAME){m.fingerprint=JSON.stringify([m.fingerprint,ONLINE_GAME.data?.online.state.version,ONLINE_GAME.available,ONLINE_GAME.controlled,ONLINE_GAME.busy,!!ONLINE_GAME.pending]);if(!ONLINE_GAME.available)m.error='Conexão interrompida. Aguardando reconexão.';else if(!ONLINE_GAME.controlled)m.error='Assuma o controle deste personagem antes de continuar.';else if(ONLINE_GAME.busy||ONLINE_GAME.pending)m.error='Aguardando a confirmação do servidor.';else if(ONLINE_GAME.data?.online.combat.status==='active')m.error='Conclua o combate antes de usar a Forja.';}return m;},summary=describe();
       showConfirmation(summary.title,command.type==='dismantle'?'Confira os equipamentos que serão destruídos e os fragmentos que você vai receber.':'Confira o equipamento e os recursos desta operação.',()=>{
         if(['repair','repairAll'].includes(command.type))command.quote=MareForge.repairPlan(game,command.type,command.itemId,itemDefs).items.map(({item,cost})=>({id:item.id,cost}));
         return runForgeOperation(command);
