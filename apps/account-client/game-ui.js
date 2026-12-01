@@ -134,7 +134,7 @@
       gold: safe(o.state.gold),
       hp: o.battle?.hp ?? (frozen && o.combat?.encounterId ? o.combat.playerHp : f.maxHp),
       energy: o.battle?.energy ?? 0,
-      hierarchyPlayerId:data.character.id,hierarchyFaction:data.character.factionId,hierarchyTier:o.hierarchy?.tier||1,
+      displayTitles:o.profile?.titles,hierarchyPlayerId:data.character.id,hierarchyFaction:data.character.factionId,hierarchyTier:o.hierarchy?.tier||1,
       swords:structuredClone(o.state?.swords??{}),
       ...(o.cosmetics ? {cosmetics:structuredClone(o.cosmetics)} : {}),
       ...(o.haki?{has_haki_unlocked:o.haki.state.unlocked,haki:structuredClone(o.haki.state)}:{}),
@@ -197,6 +197,7 @@
     dungeon_reveal_unavailable:'Esta revelação já foi encerrada.',
     character_dead:'Aguarde seu personagem retornar para iniciar outra tentativa.',
 
+    display_title_locked:'Este título ainda não foi conquistado.',
     prison_floor_locked:'Somente o próximo andar pode ser iniciado.',
     prison_level_required:'O último andar de Impel Down exige nível 200.',
     prison_already_active:'Você já está em uma expedição de Impel Down.',
@@ -281,22 +282,210 @@
     potion_insufficient: 'Você não possui poções.',
     invalid_server_state: "Não foi possível validar os dados do personagem.",
   };
+  function mountBetaAnnouncement(anchorProfile, neighbors, releaseKeys, client) {
+    const trigger = document.createElement('button');
+    trigger.id = 'betaAnnouncementToggle';
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label', 'BETA — benefícios para doadores');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', 'betaAnnouncementDialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<img src="/online/art/beta-button.png" alt="" width="2172" height="724" decoding="async" draggable="false">';
+    anchorProfile.after(trigger);
+
+    const dialog = document.createElement('dialog');
+    dialog.id = 'betaAnnouncementDialog';
+    dialog.setAttribute('aria-label', 'Benefícios para doadores do BETA');
+    dialog.innerHTML = `<button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button>
+      <div class="beta-art">
+        <img width="1254" height="1254" decoding="async" draggable="false" alt="Seja um doador do beta de Kaizoku Idle. Recompensas: Visual Completo do Luffy, 10 boosters de XP e 10 boosters de drop de uma hora cada, título exclusivo do beta e VIP por um mês.">
+        <button type="button" class="beta-donate" aria-label="Doar agora"></button>
+      </div>
+      <section class="beta-checkout" hidden></section>
+      <p class="beta-status" role="status"></p>`;
+    document.body.append(dialog);
+    const poster = dialog.querySelector('.beta-art img');
+    const status = dialog.querySelector('.beta-status');
+
+    const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    function position() {
+      const anchor = anchorProfile.getBoundingClientRect(), size = trigger.getBoundingClientRect();
+      const obstacles = neighbors.filter(el => el?.getClientRects().length && getComputedStyle(el).visibility === 'visible')
+        .map(el => el.getBoundingClientRect()).sort((a, b) => a.top - b.top);
+      const gutter = 4;
+      const edge = document.documentElement.clientWidth - gutter;
+      const floor = document.documentElement.clientHeight - gutter;
+      const rect = (left, top) => ({left, top, right: left + size.width, bottom: top + size.height});
+      function belowObstacles(left, top) {
+        let candidate = rect(left, top);
+        for (const other of obstacles) {
+          if (intersects(candidate, other)) candidate = rect(left, other.bottom + gutter);
+        }
+        return candidate;
+      }
+
+      const side = belowObstacles(anchor.right + 8, anchor.top);
+      const below = anchor.bottom + gutter;
+      const lanes = [anchor.left, Math.min(anchor.right, edge) - size.width, gutter, edge - size.width];
+      const options = lanes.filter(left => left >= gutter && left < anchor.right)
+        .map(left => belowObstacles(left, below)).sort((a, b) => a.top - b.top);
+      if (side.bottom <= anchor.bottom) options.unshift(side);
+      const fit = options.find(p => p.left >= gutter && p.top >= gutter && p.right <= edge && p.bottom <= floor);
+      trigger.classList.toggle('beta-unplaced', !fit);
+      if (fit) {
+        trigger.style.left = fit.left+'px';
+        trigger.style.top = fit.top+'px';
+      }
+    }
+    const observer = new ResizeObserver(position);
+    for (const el of [anchorProfile,trigger,...neighbors]) if (el) observer.observe(el);
+    window.addEventListener('resize', position, {passive:true});
+    position();
+
+    const checkout=dialog.querySelector('.beta-checkout'),art=dialog.querySelector('.beta-art');
+    const billingEnabled=['1','eligible'].includes(document.documentElement.dataset.betaSupporter);
+    const thanks=document.createElement('img');thanks.className='beta-delivered-art';thanks.width=1254;thanks.height=1254;thanks.alt='Obrigado pela sua doação! Você faz parte desta tripulação.';thanks.hidden=true;checkout.before(thanks);
+    const donate=dialog.querySelector('.beta-donate');
+    const endpoint='/v1/beta-supporter', money=cents=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
+    const benefits='O pacote inclui o Visual Completo do Luffy, o título exclusivo e permanente Membro da Era de Ouro, 10 boosters de XP e 10 de drop de uma hora cada, e 30 dias de VIP. O visual do Luffy também pode ser obtido fora deste pacote.';
+    const launch='No lançamento, você mantém o visual, o título, os boosters restantes e o tempo de VIP que ainda tiver.';
+    let offer=null,order=null,lastMarkup=null;
+    let timer=0,generation=0,busy=false,creating=false,details=false,failed=false,disposed=false;
+    const character=()=>client.data?.character;
+    const shown=()=>dialog.open&&!document.hidden&&!disposed;
+    const identity=()=>character()?.id;
+    const action=(id,label)=>'<button type="button" class="dialog-button" data-beta-action="'+id+'">'+label+'</button>';
+    function render(){
+      const pending=order?.status==='pending';
+      const showDetails=details||!!order||failed||offer?.enabled===false;
+      const delivered=order?.status==='delivered'&&order.characterId===identity();
+      art.hidden=showDetails;checkout.hidden=!showDetails||delivered;thanks.hidden=!delivered;
+      dialog.classList.toggle('beta-checkout-open',showDetails&&!delivered);
+      if(delivered&&!thanks.hasAttribute('src'))thanks.src='/online/art/beta-thanks.png';
+      donate.disabled=busy||billingEnabled&&!offer?.enabled;
+      const name=character()?.name||'Personagem',cents=order?.amountCents??offer?.amountCents;
+      const price=Number.isSafeInteger(cents)&&cents>0?money(cents):null;
+      status.textContent=!showDetails?(price?price+' · '+name:'Consultando o apoio…'):'';
+      if(!showDetails||delivered)return;
+      const labels={creating:'Preparando seu Pix',pending:'Pague com Pix',delivered:'Benefícios entregues',expired:'Pix expirado',review:'Pagamento em análise'};
+      const heading=failed?'Não foi possível confirmar a situação':labels[order?.status]||(offer?.enabled?'Apoiar o beta':'Apoio indisponível');
+      let html='<h2 tabindex="-1">'+heading+'</h2><p class="beta-character">'+escape(name)+(price?' · <strong>'+escape(price)+'</strong>':'')+'</p>';
+      if(failed){html+='<p>Confira a situação do pedido antes de tentar de novo.</p>'+action('refresh','Atualizar situação');}
+      else if(order?.status==='review'){
+        html+='<p>Aguarde a conferência deste pagamento antes de fazer outro Pix.</p>'+action('refresh','Atualizar situação');
+      }else if(order?.status==='creating'){
+        html+='<p>Seu pedido foi recebido. O código aparecerá aqui quando ficar pronto.</p>'+action('refresh','Atualizar situação');
+      }else if(pending){
+        const png=typeof order.qrCodeBase64==='string'?order.qrCodeBase64.replace(/^data:image\/png;base64,/,''):'';
+        if(/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(png))html+='<img class="beta-qr" alt="QR Code Pix" src="data:image/png;base64,'+png+'">';
+        if(order.qrCode)html+='<label>Pix Copia e Cola<textarea rows="2" readonly>'+escape(order.qrCode)+'</textarea></label>'+action('copy','Copiar código Pix');
+        if(!order.qrCode&&!png)html+='<p>O código ainda está sendo preparado.</p>';
+        const end=Date.parse(order.expiresAt);if(Number.isFinite(end))html+='<p>Válido até '+escape(new Date(end).toLocaleString('pt-BR'))+'.</p>';
+        html+='<p>Depois de pagar no banco, volte aqui para acompanhar a entrega.</p>'+action('refresh','Atualizar situação');
+      }else if(offer?.enabled&&price){
+        if(order?.status==='expired')html+='<p>O prazo do Pix anterior terminou. Você pode gerar um novo código.</p>';
+        html+='<p>'+benefits+'</p><p>'+launch+'</p>'+action('create','Gerar Pix de '+escape(price));
+      }else{html+='<p>As contribuições estão fechadas no momento.</p>'+action('refresh','Atualizar situação');}
+      // Preserve focus and selected Pix text during identical status polls.
+      if(lastMarkup!==html){checkout.innerHTML=html;lastMarkup=html;}
+      checkout.querySelectorAll('button').forEach(b=>{b.disabled=busy&&b.dataset.betaAction!=='copy';});
+    }
+    function schedule(){
+      clearTimeout(timer);
+      if(shown()&&!failed&&['creating','pending'].includes(order?.status))timer=setTimeout(()=>load(),5000);
+    }
+    async function load(post=false){
+      if(!shown()||busy||creating)return;
+      const gen=generation,id=identity();if(!id)return;
+      busy=true;failed=false;if(post)creating=true;clearTimeout(timer);render();
+      try{
+        const data=post?await client.api(endpoint+'/order',{characterId:id}):await client.api(endpoint);
+        if(gen!==generation||identity()!==id)return;
+        if(!post)offer=data;
+        if(data.order&&data.order.characterId!==id)throw Error('Character changed');
+        const before=order?.status;order=data.order||null;
+        if(order?.status==='delivered'&&before!==order.status)void client.read(true).catch(()=>{});
+      }catch{if(gen===generation){failed=true;details=true;}}
+      finally{
+        if(post)creating=false;
+        if(gen===generation){busy=false;render();schedule();}
+        else if(post&&shown())void load();
+      }
+    }
+    function resume(){if(shown())void load();else clearTimeout(timer);}
+    function hide(){generation++;busy=false;clearTimeout(timer);}
+    trigger.addEventListener('click',()=>{
+      if(dialog.open||disposed)return;
+      details=false;failed=false;offer=null;order=null;generation++;
+      if(!poster.hasAttribute('src'))poster.src='/online/art/beta-rewards.png';
+      releaseKeys?.();dialog.showModal();trigger.setAttribute('aria-expanded','true');render();if(billingEnabled)void load();else status.textContent='';
+    });
+    donate.addEventListener('click',()=>{if(!billingEnabled){status.textContent='A página de recarga será disponibilizada em breve.';return;}details=true;render();checkout.querySelector('h2')?.focus();});
+    checkout.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-beta-action]');if(!button||button.disabled)return;
+      if(button.dataset.betaAction==='refresh'){await load();return;}
+      if(button.dataset.betaAction==='create'){await load(true);return;}
+      if(button.dataset.betaAction==='copy'&&order?.qrCode){
+        try{await navigator.clipboard.writeText(order.qrCode);status.textContent='Código Pix copiado.';}
+        catch{const input=checkout.querySelector('textarea');input?.focus();input?.select();status.textContent='Código selecionado. Use a opção Copiar do dispositivo.';}
+      }
+    });
+    dialog.addEventListener('keydown',event=>event.stopPropagation());
+    dialog.querySelector('.beta-close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{hide();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});});
+    document.addEventListener('visibilitychange',resume);window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);
+    return {suspend:hide,dispose(){disposed=true;hide();observer.disconnect();window.removeEventListener('resize',position);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();trigger.remove();}};
+  }
   function mount(client, hooks) {
     const $ = (id) => document.getElementById(id);
     const frameMeter=createFrameMeter(),meter=document.createElement('div');
     meter.id='onlinePerformance';meter.setAttribute('aria-label','Conexão e desempenho');
-    const ping=document.createElement('strong'),stats=document.createElement('span'),updates=document.createElement('span');
-    updates.className='online-updates';
-    ping.textContent='Conexão · —';meter.append(ping,stats,updates);(document.getElementById('app')||document.body).append(meter);
-    function renderPerformance(){
-      const n=client.network||{},f=frameMeter.sample(),ms=v=>Number.isFinite(v)?Math.round(v)+' ms':'—';
-      ping.textContent=client.available?ms(n.rttMs):'Sem conexão';
-      stats.textContent=(document.hidden?'—':f.fps??'—')+' FPS';
-      updates.textContent='Atualizações: '+ms(n.intervalMs);
-      meter.setAttribute('aria-label','Ping HTTP: '+ping.textContent+' · '+stats.textContent+' · '+updates.textContent+' · Estado: '+ms(n.ageMs));
-      meter.title='Ping HTTP inclui rede e processamento do servidor. Última leitura válida há '+ms(n.ageMs)+'. Intervalo entre leituras: '+ms(n.intervalMs)+'. Maior intervalo entre frames: '+ms(f.maxFrameMs)+'. FPS baixo indica lentidão de renderização.';
-      meter.dataset.stale=String(!client.available||n.ageMs>5000);
+    const ping=document.createElement('strong'),stats=document.createElement('span');
+    meter.append(ping,stats);(document.getElementById('app')||document.body).append(meter);
+    const profile = document.querySelector?.('.topbar.nautical-profile');
+    const betaMode=document.documentElement?.dataset?.betaSupporter;
+    const attachBeta=()=>profile&&mountBetaAnnouncement(profile, [$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')], hooks.releaseKeys, client);
+    let beta;
+    if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if(offer?.enabled)beta=attachBeta();}).catch(()=>{});
+    else if(betaMode!=='0')beta=attachBeta();
+    root.addEventListener('pagehide',event=>event.persisted?beta?.suspend():beta?.dispose());
+    let channelLabel;
+    function renderChannel(){
+      const channel=client.available && (!hooks.inLobby || hooks.inLobby()) && client.data?.online?.lobby?.channel;
+      if(!channel){
+        if(channelLabel && !channelLabel.hidden)channelLabel.hidden=true;
+        return;
+      }
+      if(!channelLabel){
+        channelLabel=document.createElement(hooks.openLobbyChannels?'button':'span');
+        channelLabel.id='lobbyChannel';
+        if(hooks.openLobbyChannels){
+          channelLabel.type='button';
+          channelLabel.onclick=hooks.openLobbyChannels;
+          channelLabel.setAttribute('aria-haspopup','dialog');
+        }
+        meter.append(channelLabel);
+      }
+      const label='Canal '+channel.id;
+      if(channelLabel.textContent!==label)channelLabel.textContent=label;
+      const hint=label+' · '+channel.occupancy+'/'+channel.capacity+(hooks.openLobbyChannels?' · Escolher canal':'');
+      if(channelLabel.title!==hint){
+        channelLabel.title=hint;
+        channelLabel.setAttribute('aria-label',hint);
+      }
+      if(channelLabel.hidden)channelLabel.hidden=false;
     }
+    function renderPerformance(){
+      renderChannel();
+      const socket=client.realtime;
+      const sample=(socket?.connected?socket:client.network)||{};
+      const rtt=client.available&&Number.isFinite(sample.rttMs)?Math.round(sample.rttMs):'—';
+      ping.textContent=rtt+' ms';
+      stats.textContent=(document.hidden?'—':frameMeter.sample().fps??'—')+' FPS';
+      meter.setAttribute('aria-label',ping.textContent+' · '+stats.textContent);
+      meter.dataset.stale=String(!client.available||sample.ageMs>5000);
+    }
+    renderPerformance();
     const performanceTimer=setInterval(renderPerformance,1000);
     const resetPerformance=()=>{frameMeter.reset();renderPerformance();};
     document.addEventListener('visibilitychange',resetPerformance);
@@ -525,6 +714,7 @@
     );
     client.subscribe(() => {
       hooks.sync();
+      renderChannel();
       if (!client.data) redirectToLogin();
       render();
     });

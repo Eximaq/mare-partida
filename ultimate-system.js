@@ -102,6 +102,6 @@
   function reviveAlly(g,rt,source,ally,stats,now=Date.now(),bounds=null){const visible=ally.id===source.id||(bounds&&ally.x>=bounds.left&&ally.x<=bounds.right&&ally.y>=bounds.top&&ally.y<=bounds.bottom);if(selected(g)!=='guardianAngel'||ally.hp>0||!visible||(g.talentCooldowns?.guardianUntil||0)>now)return false;ally.hp=ally.maxHP;ally.energy=ally.maxEnergy;ally.alive=true;g.talentCooldowns.guardianUntil=now+600000;count(rt,'guardianAngel');return true;}
   const internalCooldown=(g,duration)=>selected(g)==='overclock'?0:Math.max(0,duration);
   const internalReady=(g,until,now=Date.now())=>internalCooldown(g,Math.max(0,(until||0)-now))===0;
-  function loot(g,random=Math.random){if(selected(g)!=='underworld')return {box:false,legendary:false};return {box:false,legendary:random()<.01};}
+  function loot(g,random=Math.random){if(selected(g)!=='underworld')return {box:false,legendary:false};return {box:false,legendary:random()<.005};}
   const api={internalCooldown,internalReady,loot,trees,selected,start,stats,before,after,receive,heal,tick,connected,distributeDamage,replicateHeal,reviveAlly};root.MareUltimates=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

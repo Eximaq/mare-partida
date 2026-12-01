@@ -106,6 +106,132 @@
     dock.addEventListener('focusout',event=>{if(!dock.contains(event.relatedTarget))dock.open=false;});
     document.addEventListener('pointerdown',event=>{if(dock.open && !dock.contains(event.target))dock.open=false;});
   }
+
+  function mountPortChat(chat,bar,log,session){
+    if(!session)return;
+    const form=chat.querySelector('#chatForm'),input=form.querySelector('input'),button=form.querySelector('button');
+    const status=document.createElement('small');
+    status.className='port-chat-status';
+    status.setAttribute('role','status');
+    status.hidden=true;
+    form.before(status);
+    const active=()=>{
+      if(log.hidden)return null;
+      const channel=bar.querySelector('[data-chat-channel][aria-pressed="true"]')?.dataset.chatChannel;
+      return channel==='all'||channel==='crew'?channel:null;
+    };
+    const actor=()=>session.available&&session.portChatAvailable&&session.data?.character?.id;
+    const route=id=>'/v1/characters/'+encodeURIComponent(id)+'/port-chat';
+    let owner=null,shownChannel=null,reading=false,sending=false,retry=null,member=false;
+    const clear=()=>log.querySelectorAll('[data-port-message]').forEach(line=>line.remove());
+    function notice(message){status.textContent=message;status.hidden=!message||!active();}
+    function setup(channel){
+      input.disabled=button.disabled=channel==='crew'&&!member;
+      input.placeholder=channel==='crew'?'Mensagem para a tripulação…':'Mensagem para todos…';
+      input.setAttribute('aria-label',input.placeholder);
+      button.setAttribute('aria-label','Enviar mensagem');
+    }
+    function addLine(m,channel,id){
+      const line=document.createElement('div'),time=document.createElement('time'),name=document.createElement(m.senderId===id||!m.senderId?'strong':'button');
+      line.className='log-line port-chat-line';
+      line.dataset.portMessage=m.id;
+      line.dataset.portChannel=channel;
+      line.dataset.chatAt=String(Date.parse(m.sentAt));
+      time.textContent=new Date(m.sentAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      name.className='port-chat-sender';
+      name.dataset.faction=m.factionId||'';
+      if(name.tagName==='BUTTON'){
+        name.type='button';
+        name.addEventListener('click',e=>openSender(e,m,name));
+        name.addEventListener('contextmenu',e=>openSender(e,m,name));
+      }
+      if(m.crewTag){
+        const tag=document.createElement('span');tag.className='port-chat-tag';tag.textContent='['+m.crewTag+'] ';
+        name.append(tag);
+      }
+      name.append(document.createTextNode(m.name));
+      const message=document.createElement('span');
+      message.className='port-chat-message';
+      message.append(name,document.createTextNode(': '+m.body));
+      line.append(time,message);
+      const next=Array.from(log.children).find(other=>Number(other.dataset.chatAt)>Number(line.dataset.chatAt));
+      log.insertBefore(line,next||null);
+    }
+    function openSender(event,m,name){
+      event.preventDefault();
+      event.stopPropagation();
+      document.dispatchEvent(new CustomEvent('mare-player-menu',{detail:{id:m.senderId,name:m.name,anchor:name}}));
+    }
+    async function refresh(){
+      const id=actor(),channel=active();
+      if(id!==owner||(channel&&channel!==shownChannel)){clear();retry=null;member=false;owner=id;shownChannel=channel;if(channel)setup(channel);}
+      if(!id||reading||document.hidden||!chat.classList.contains('hud-open')||!channel)return;
+      reading=true;
+      try{
+        const {messages,available}=await session.api(route(id)+(channel==='crew'?'?channel=crew':''));
+        if(id!==actor()||channel!==active())return;
+        if(channel==='crew'){member=available===true;setup(channel);}
+        const follow=log.scrollHeight-log.clientHeight-log.scrollTop<=32;
+        const visible=new Set(messages.map(m=>String(m.id)));
+        const existing=new Set();
+        for(const line of log.querySelectorAll('[data-port-message]')){
+          if(!visible.has(line.dataset.portMessage))line.remove();else existing.add(line.dataset.portMessage);
+        }
+        for(const m of messages)if(!existing.has(String(m.id)))addLine(m,channel,id);
+        while(log.children.length>90)log.firstElementChild.remove();
+        if(follow)log.scrollTop=log.scrollHeight;
+        if(channel==='crew'&&!member)notice('Entre em uma tripulação para conversar.');
+        else if(status.dataset.failure==='read'||status.textContent==='Entre em uma tripulação para conversar.'){notice('');delete status.dataset.failure;}
+      }catch{
+        if(id===actor()&&channel===active()){status.dataset.failure='read';notice('Não foi possível atualizar este canal.');}
+      }finally{reading=false;if(active()&&channel!==active())void refresh();}
+    }
+    form.addEventListener('submit',async e=>{
+      const channel=active();
+      if(!channel||!session.portChatAvailable)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      const id=actor(),body=input.value.trim();
+      if(!body||sending||channel==='crew'&&!member)return;
+      if(!id||!session.controlled){notice('Aguarde a conexão com o personagem para enviar.');return;}
+      if(!retry||retry.id!==id||retry.channel!==channel||retry.body!==body)retry={id,channel,body,requestId:crypto.randomUUID()};
+      sending=true;
+      try{
+        await session.api(route(id)+'/send',{requestId:retry.requestId,body,...(channel==='crew'?{channel}:{})});
+        if(id!==actor()||channel!==active())return;
+        retry=null;
+        if(input.value.trim()===body)input.value='';
+        notice('');void refresh();
+      }catch(error){
+        if(id!==actor()||channel!==active())return;
+        if(error.code==='crew_chat_membership_required'){member=false;clear();setup(channel);notice('Entre em uma tripulação para conversar.');}
+        else notice(error.code==='message_rate_limited'?'Aguarde um minuto para enviar outra mensagem.':'Falha no envio. Tente novamente.');
+      }finally{sending=false;}
+    },true);
+    let lastChannel='all';
+    bar.addEventListener('click',e=>{
+      const tab=e.target.closest('button');if(!tab)return;
+      const channel=tab.dataset.chatChannel||'private';
+      if(channel!==lastChannel)input.value='';
+      lastChannel=channel;
+      queueMicrotask(()=>{
+        notice('');
+        if(active()){setup(active());void refresh();}
+        else if(!log.hidden){
+          input.disabled=button.disabled=false;
+          input.placeholder='Escreva uma anotação local…';
+          input.setAttribute('aria-label','Anotação local');
+          button.setAttribute('aria-label','Enviar anotação');
+        }
+      });
+    });
+    bar.setAttribute('aria-label','Canais de mensagens');
+    setup('all');
+    new MutationObserver(()=>{if(chat.classList.contains('hud-open'))void refresh();}).observe(chat,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',refresh);
+    setInterval(refresh,2500);
+    void refresh();
+  }
+
   function mountHUD(){
     const app=document.getElementById('app'),action=document.querySelector('.action-row'),journey=document.getElementById('journeyHud');
     if(!app||!action||!journey||document.getElementById('hudUtilities'))return;
@@ -139,12 +265,14 @@
     if(xpHeading){xpHeading.textContent='XP/h';xpHeading.title='Experiência por hora';}
     const tabBar=document.createElement('nav');tabBar.className='chat-tabs';tabBar.setAttribute('aria-label','Mensagens locais');
     tabBar.innerHTML='<button type="button" data-chat-channel="all" aria-pressed="true">Geral</button><button type="button" data-chat-channel="system" aria-pressed="false">Sistema</button><button type="button" data-chat-channel="notes" aria-pressed="false">Anotações</button>';
+    if(root.MareGameSession?.enabled)tabBar.querySelector('[data-chat-channel="all"]').insertAdjacentHTML('afterend','<button type="button" data-chat-channel="crew" aria-pressed="false">Tripulação</button>');
     chat.querySelector('.floating-title').after(tabBar);
     let channel='all',unread=0;
     function filter(){
       for(const line of log.children){
         const note=line.classList.contains('local-note');
-        line.hidden=(channel==='notes' && !note) || (channel==='system' && note);
+        const scope=line.dataset.portChannel;
+        line.hidden=scope ? channel!==scope : channel==='crew'||(channel==='notes'&&!note)||(channel==='system'&&note);
       }
     }
     document.getElementById('chatForm').addEventListener('submit',()=>{
@@ -153,6 +281,7 @@
       }
     },true);
     tabBar.addEventListener('click',e=>{const b=e.target.closest('[data-chat-channel]');if(!b)return;channel=b.dataset.chatChannel;tabBar.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));filter();});
+    mountPortChat(chat,tabBar,log,root.MareGameSession);
     const chatToggle=document.getElementById('chatCornerToggle');
     function measure(){
       const r=document.querySelector('.topbar').getBoundingClientRect(),a=document.querySelector('.action-panel').getBoundingClientRect(),m=document.getElementById('mainMenu').getBoundingClientRect();
@@ -329,7 +458,7 @@
     const delta=afterPower-beforePower;
     return {state:delta>0?'better':delta<0?'worse':'equal',delta};
   };
-  root.MareUI={lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,syncModals,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
+  root.MareUI={lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
   if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();
   if(typeof module!=='undefined')module.exports=root.MareUI;
 })(globalThis);

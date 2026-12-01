@@ -3,7 +3,7 @@
 ((root)=>{
   const P=root.MareHakiProgression||(typeof require==='function'?require('./haki-progression.js'):null);
   const ids=['armament','observation','conqueror'];
-  const rules=Object.freeze({level:50,maxWillpower:100,drain:5,regen:5,kingCost:50,kingCooldown:8,stun:P.limits.stun,bossDuration:P.limits.bossDuration,radius:P.limits.radius,bookChance:.05,minBossLevel:30});
+  const rules=Object.freeze({level:50,maxWillpower:100,drain:5,regen:5,kingCost:50,kingCooldown:8,stun:P.limits.stun,bossDuration:P.limits.bossDuration,radius:P.limits.radius,bookChance:.025,minBossLevel:30});
   const catalog=[
     {id:'armament',name:'Haki do Armamento',subtitle:'Busoshoku',description:'+15 pontos percentuais de penetração física e +10% de defesa.',cost:'5 Vontade/s'},
     {id:'observation',name:'Haki da Observação',subtitle:'Kenbunshoku',description:'+15 pontos percentuais de esquiva e precisão.',cost:'5 Vontade/s'},

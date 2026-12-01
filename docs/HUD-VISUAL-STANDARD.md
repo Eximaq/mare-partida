@@ -1,17 +1,17 @@
 # Padrão visual das próximas HUDs
 
-Diretriz permanente do proprietário: manter nas próximas HUDs o padrão apresentado no PR #167. Esta referência deve ser lida antes de criar ou reformular interfaces do jogo; mudanças posteriores explicitamente solicitadas pelo proprietário prevalecem.
+Diretriz permanente do proprietário: novas HUDs, janelas, menus, seletores e botões usam o **vidro preto** atual de `hud-glass.css`. Reutilize os componentes de diálogo, a superfície escura com transparência e desfoque, as bordas douradas finas e os estados de foco existentes.
 
 ## Referência de implementação
 
-- Composição e integração: character-hud.js, ui-hud.css e index.html.
+- Composição e integração: `hud-glass.css`, `character-hud.js`, `ui-system.js` e `index.html`.
 - Artes reutilizáveis e origem: assets/ui/character-hud/hd/manifest.json.
 - Emblemas oficiais: assets/ui/faction-emblems/; preservar os originais.
 - Auditoria e critérios: [HUD HD e Hierarquia dos Mares](HUD-HD-HIERARCHY.md).
 
 ## Direção artística
 
-Manter madeira escura detalhada, pergaminho envelhecido, acabamento metálico dourado, cordas náuticas e ornamentos proporcionais. Preservar a qualidade HD das texturas, contornos e transparência. Adaptar a organização à finalidade de cada HUD, sem repetir o cartaz WANTED onde ele não fizer sentido.
+Use vidro preto como superfície de interface. Mantenha a arte ilustrada no conteúdo das janelas. Preservar a qualidade HD das texturas, contornos e transparência. Adaptar a organização à finalidade de cada HUD, sem repetir o cartaz WANTED onde ele não fizer sentido.
 
 Reutilizar primeiro as artes e componentes adequados. Quando houver necessidade de novas artes, utilizar PixelLab AI como ferramenta principal, seguindo a mesma linguagem visual. Validar uma amostra no tamanho real de exibição antes de expandir um lote; registrar origem, dimensões e custo.
 

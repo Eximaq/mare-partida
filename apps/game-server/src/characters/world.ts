@@ -35,6 +35,7 @@ export async function stopWorld(client:PoolClient,id:string){
  // Lease acquisition also serves pre-world migration fixtures; no world exists then.
  if(!(await client.query("SELECT to_regclass('mare_game.character_world') present")).rows[0].present)return null;
  const now=await clock(client),w=await readWorld(client,id,now);if(w){w.path=[];w.motionUntil=w.serverNow;await store(client,id,w);}return w;}
+import {ensureLobbyChannel} from './lobby-channels.js';
 export async function mutateWorld(client:PoolClient,id:string,input:CharacterCommand,state:CharacterState){
  const now=await clock(client),rules=catalog();let w=await readWorld(client,id,now);
  if(input.action==='world.initialize'&&w)return w;
@@ -59,6 +60,7 @@ export async function mutateWorld(client:PoolClient,id:string,input:CharacterCom
  }else{w={...w!,path:[],serverNow:now.toISOString(),motionUntil:now.toISOString()};}
  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
  await store(client,id,worldSnapshotSchema.parse(w));
+ if(['world.initialize','world.travel','world.return'].includes(input.action))await ensureLobbyChannel(client,id);
  if(input.action!=='world.initialize')await syncBattleWorld(client,id,w!.area,now.getTime());
  const updated=await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1 AND state_version=$2 RETURNING id',[id,state.version]);
  if(!updated.rowCount)throw new AuthFault(409,'state_version_conflict');

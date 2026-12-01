@@ -48,7 +48,12 @@ export async function sendOfficialMail(client:PoolClient,characterId:string,rewa
   'SELECT id FROM mare_game.social_mail WHERE character_id=$1 AND source=$2 AND source_id=$3 AND reward_id=$4',key,
  )).rows[0];
  if(existing)return existing.id;
- const items=parseAttachments(characterId,reward.makeAttachments());
+ const attachments=reward.makeAttachments();
+ const items=parseAttachments(characterId,reward.rewardId==='beta-donation'?attachments.map(item=>{
+  if(getGameCatalog().items[item.def]?.id!=='visual_completo_luffy')return item;
+  const {binding,boundToCharacter,...tradable}=item;
+  return tradable;
+ }):attachments);
  return (await client.query<{id:string}>(
   'INSERT INTO mare_game.social_mail(character_id,source,source_id,reward_id,title,message,attachments) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING id',
   [...key,reward.title,reward.message,JSON.stringify(items)],

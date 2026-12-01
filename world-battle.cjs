@@ -225,6 +225,7 @@ function upgradeHuntProfiles(b){
 function upgradeBalance(b){
  if(!b)return;
  const previous=b.rulesHash;
+ if(previous==='9c64db609df47f8e2e907f2fe9637d98a5860c4f09941ab17e8622a001077ff7'){b.rulesHash=rulesHash;return;}
  if(previous===previousCombatBalanceHash){
   upgradeHuntProfiles(b);
   if(b.prison){

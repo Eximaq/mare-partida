@@ -382,8 +382,9 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   transform: none;
   width: max-content;
   max-width: calc(100vw - 2 * var(--hud-edge));
-  min-height: 30px;
-  padding: 6px 9px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 4px 8px;
   gap: 6px;
   border-radius: 10px;
   font: 500 11px/1.4 var(--glass-type);
@@ -392,7 +393,6 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 }
 #app.hud-nautical #onlinePerformance::before { width: 5px; height: 5px; flex: none; }
 #app.hud-nautical #onlinePerformance strong { color: #e6ebf1; font-weight: 500; }
-#app.hud-nautical #onlinePerformance strong::before { content: 'Ping HTTP: '; color: #aeb6c2; }
 #app.hud-nautical #onlinePerformance span { display: inline; padding-inline-start: 6px; border-color: #d6dce22e; }
 #app.hud-nautical #onlinePerformance[data-stale=true] strong { color: #ffb6a9; }
 
@@ -697,13 +697,13 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 }
 #app.hud-nautical #floatingChat .floating-title {
   min-height: 40px;
-  padding: 0 4px 0 12px;
+  padding: 0 4px 0 7px;
   background: none;
   border-bottom: 1px solid #ffffff0c;
   color: #f5f6f8;
-  font: 650 15px/1.3 var(--glass-type);
+  font: 650 13px/1.3 var(--glass-type);
 }
-#app.hud-nautical #floatingChat .floating-title > span { min-width: 0; gap: 8px; }
+#app.hud-nautical #floatingChat .floating-title > span { min-width: 0; gap: 5px; }
 #app.hud-nautical #floatingChat .floating-title > span::before { width: 20px; height: 20px; flex: none; }
 #app.hud-nautical #floatingChat .floating-title button,
 #app.hud-nautical #floatingChat .chat-compose button {
@@ -721,7 +721,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 #app.hud-nautical #floatingChat .chat-tabs {
   flex: none;
   gap: 4px;
-  padding: 6px 8px;
+  padding: 4px 5px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
@@ -731,12 +731,12 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   flex: 1 0 auto;
   height: 32px;
   min-height: 32px;
-  padding: 4px 10px;
+  padding: 4px 6px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
   color: var(--glass-muted);
-  font: 600 12px/1.25 var(--glass-type);
+  font: 600 10px/1.25 var(--glass-type);
   text-shadow: none;
   white-space: nowrap;
 }
@@ -746,9 +746,9 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   color: var(--glass-gold);
 }
 #app.hud-nautical #floatingChat .chat-tabs [data-private-tab] { flex: 0 0 auto; max-width: 176px; }
-#app.hud-nautical #floatingChat .journal-block { padding: 0 8px 8px; gap: 0; }
+#app.hud-nautical #floatingChat .journal-block { padding: 0 5px 6px; gap: 0; }
 #app.hud-nautical #floatingChat .log-scroller {
-  padding: 2px 4px 4px;
+  padding: 1px 1px 3px;
   border: 0;
   border-image: none;
   background: none;
@@ -757,10 +757,10 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   scrollbar-color: #8f805f #ffffff05;
 }
 #app.hud-nautical #floatingChat .log-line {
-  padding: 3px 0;
-  font: 400 13px/1.45 var(--glass-type);
+  padding: 2px 0;
+  font: 400 11px/1.45 var(--glass-type);
 }
-#app.hud-nautical #floatingChat .log-line time { color: #a5a9b3; font-size: 11px; }
+#app.hud-nautical #floatingChat .log-line time { color: #a5a9b3; font-size: 9px; }
 #app.hud-nautical #gameLog::-webkit-scrollbar { width: 6px; }
 #app.hud-nautical #gameLog::-webkit-scrollbar-track { background: #ffffff05; }
 #app.hud-nautical #gameLog::-webkit-scrollbar-thumb { border: 0; border-radius: 8px; background: #8f805f; }
@@ -774,14 +774,14 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 #app.hud-nautical #floatingChat .chat-compose input {
   height: 36px;
   min-height: 36px;
-  padding: 7px 10px;
+  padding: 6px 7px;
   border: 1px solid #ffffff24;
   border-image: none;
   border-radius: 8px;
   background: #090c124d;
   box-shadow: inset 0 1px 2px #0003;
   color: #f5f6f8;
-  font: 400 13px/1.3 var(--glass-type);
+  font: 400 11px/1.3 var(--glass-type);
 }
 #app.hud-nautical #floatingChat .chat-compose input::placeholder { color: #acb1ba; }
 #app.hud-nautical #floatingChat .chat-compose button {
@@ -807,14 +807,14 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 
 /* Real private conversations use the same shell and retain their own scroll area. */
 #app.hud-nautical #floatingChat.hud-open:has(.social-thread:not([hidden])) { height: 300px; }
-#app.hud-nautical #floatingChat .social-thread { color: #e6e8ec; font: 400 13px/1.4 var(--glass-type); }
+#app.hud-nautical #floatingChat .social-thread { color: #e6e8ec; font: 400 11px/1.4 var(--glass-type); }
 #app.hud-nautical #floatingChat .social-thread > header { gap: 6px; padding: 4px 2px 6px; border-color: #ffffff14; }
 #app.hud-nautical #floatingChat .social-person-meta { min-width: 0; }
 #app.hud-nautical #floatingChat .social-person-meta b { overflow-wrap: anywhere; }
 #app.hud-nautical #floatingChat .social-chat-log { padding: 4px 2px; }
-#app.hud-nautical #floatingChat .social-chat-log article { border-color: #ffffff30; border-radius: 6px; background: #ffffff06; padding: 6px 8px; }
+#app.hud-nautical #floatingChat .social-chat-log article { border-color: #ffffff30; border-radius: 6px; background: #ffffff06; padding: 4px 6px; }
 #app.hud-nautical #floatingChat .social-chat-log article.social-self { border-color: #d4af3780; background: #d4af370a; }
-#app.hud-nautical #floatingChat .social-chat-log time { color: #a5a9b3; font-size: 11px; }
+#app.hud-nautical #floatingChat .social-chat-log time { color: #a5a9b3; font-size: 9px; }
 #app.hud-nautical #floatingChat .social-button,
 #app.hud-nautical #floatingChat .social-thread-menu summary {
   min-height: 32px;
@@ -823,7 +823,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   border-radius: 6px;
   background: #ffffff08;
   color: var(--glass-gold);
-  font: 600 12px/1.3 var(--glass-type);
+  font: 600 10px/1.3 var(--glass-type);
 }
 #app.hud-nautical #floatingChat .social-thread-menu[open] .social-actions { border-color: var(--glass-line); border-radius: 8px; background: #1b1e24; }
 #app.hud-nautical #floatingChat button:disabled { color: #a1a6af; filter: none; opacity: .6; cursor: not-allowed; }
@@ -838,7 +838,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   #app.hud-nautical #floatingChat .social-thread-menu summary { min-height: 44px; height: 44px; }
   #app.hud-nautical #floatingChat .floating-title button,
   #app.hud-nautical #floatingChat .chat-compose button { width: 44px; }
-  #app.hud-nautical #floatingChat .chat-compose input { font-size: 16px; }
+  #app.hud-nautical #floatingChat .chat-compose input { font-size: 14px; }
 }
 @media (min-width: 761px) and (max-height: 500px) {
   #app.hud-nautical #floatingChat { width: 300px; }
@@ -4030,3 +4030,137 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 .appearance-animation-status progress::-webkit-progress-bar{background:#292d2c}
 .appearance-animation-status progress::-webkit-progress-value{background:#56d880}
 .appearance-animation-status progress::-moz-progress-bar{background:#56d880}
+/* One compact HUD row for latency, frame rate and the current lobby channel. */
+#app.hud-nautical #onlinePerformance #lobbyChannel {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  margin-block: -4px;
+  padding-inline: 6px 2px;
+  border-inline-start: 1px solid var(--glass-line);
+  color: var(--glass-gold);
+  font: inherit;
+  white-space: nowrap;
+}
+#app.hud-nautical #onlinePerformance button#lobbyChannel { pointer-events: auto; cursor: pointer; }
+#app.hud-nautical #onlinePerformance button#lobbyChannel:hover { text-decoration: underline; }
+#app.hud-nautical #onlinePerformance #lobbyChannel[hidden] { display: none; }
+#app.hud-nautical #onlinePerformance button#lobbyChannel:focus-visible,
+#app.hud-nautical #floatingChat .chat-tabs button:focus-visible {
+  outline: 2px solid var(--glass-gold);
+  outline-offset: -2px;
+}
+#app.hud-nautical #floatingChat { max-width: calc(100vw - 2 * var(--hud-edge, 8px)); }
+#app.hud-nautical #floatingChat .chat-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  scroll-padding-inline: 6px;
+}
+#app.hud-nautical #floatingChat .chat-tabs button { flex: 1 0 auto; }
+#app.hud-nautical #floatingChat .chat-tabs [data-private-tab] {
+  flex: 0 0 auto;
+  max-width: min(11rem, 55%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Game glass surfaces. HUD artwork keeps its own sampling. */
+#app {
+  --game-cursor: url("assets/ui/pirate-cursor.png") 2 2;
+  cursor: var(--game-cursor), auto;
+}
+#app :where(button, a, summary, [role="button"], canvas):not(:disabled) { cursor: var(--game-cursor), pointer !important; }
+#app :where(button, a):disabled { cursor: var(--game-cursor), not-allowed; }
+#app :where(input[type="text"],input[type="search"],input[type="email"],textarea) { cursor: text; }
+
+#panelOverlay.compact-channel-picker .dialog {
+  width: min(21rem, calc(100vw - 24px));
+  max-height: min(27rem, calc(100dvh - 24px));
+  min-height: 0;
+  border: 1px solid var(--glass-line);
+  border-radius: 11px;
+  background: rgba(20,22,25,.94) !important;
+  box-shadow: 0 16px 44px #0009;
+  backdrop-filter: blur(12px);
+  font-family: var(--glass-type);
+}
+#panelOverlay.compact-channel-picker .dialog-header { padding: 10px 12px; border-color: var(--glass-line); background: #16181cc9 !important; }
+#panelOverlay.compact-channel-picker .dialog-header small { display: none; }
+#panelOverlay.compact-channel-picker .dialog-header h2 { margin:0; font: 700 1.05rem/1.25 var(--glass-type); color: var(--glass-gold); }
+#panelOverlay.compact-channel-picker .dialog-body { display: grid; gap: 8px; padding: 10px 12px 12px; min-height: 0; background:transparent !important; }
+#panelOverlay.compact-channel-picker .dialog-body p { margin: 0; color: #e6e0d4; font-size: .82rem; }
+.lobby-channel-list,.title-picker-options { display: grid; gap: 6px; max-height: min(16rem, 48dvh); overflow: auto; padding:1px; }
+.lobby-channel-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:center; padding:9px 10px; background:#191b20; border:1px solid #ffffff17; border-radius:8px; }
+.lobby-channel-row.is-current { border-color:#c7a55d73; }
+.lobby-channel-row > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; align-items:center; }
+.lobby-channel-row strong { color:#f0e8d8; font:700 .85rem/1.2 var(--glass-type); }
+.lobby-channel-row small { color:#b9bbc1; font:600 .73rem/1.2 var(--glass-type); font-variant-numeric:tabular-nums; }
+.lobby-channel-row progress { grid-column:1/-1; width:100%; height:4px; border:0; accent-color:#caae75; }
+#panelOverlay.compact-channel-picker :is(.dialog-button,.close-button) { background:#222429 !important; color:#f6eadd; border:1px solid #c5a15560; border-radius:6px; box-shadow:none; }
+#panelOverlay.compact-channel-picker :is(.dialog-button,.close-button):not(:disabled):hover { background:#302c22 !important; border-color:#d6b570; }
+#panelOverlay.compact-channel-picker .lobby-channel-row .dialog-button { min-width:68px; min-height:34px; padding:5px 9px; font:700 .76rem/1.15 var(--glass-type); }
+#panelOverlay.compact-channel-picker .lobby-channel-row .dialog-button[aria-current="true"] { opacity:1; border-color:#c5a15585; color:#eed59e; background:#2b271e !important; }
+#panelOverlay.compact-channel-picker .lobby-channel-refresh { justify-self:end; padding:4px 10px; min-height:32px; background:transparent !important; }
+
+.player-social-popover,.compact-glass-dialog {
+  color:#f1ece1; background:rgba(19,20,23,.94); border:1px solid var(--glass-line, #b699565f);
+  border-radius:10px; box-shadow:0 12px 36px #000a; backdrop-filter:blur(12px);
+  font:600 .85rem/1.35 system-ui,sans-serif;
+}
+.player-social-popover {
+  position:fixed; z-index:2100; width:min(14rem, calc(100vw - 16px)); max-height:calc(100dvh - 16px);
+  overflow:auto; padding:7px; display:grid; gap:3px;
+}
+.player-social-heading { color:#f3d799; padding:6px 7px; overflow-wrap:anywhere; }
+.player-social-popover > small { padding:4px 7px; color:#ecc7a3; }
+.player-social-popover > small:empty { display:none; }
+.player-social-popover button {
+  text-align:left; min-height:34px; border:1px solid transparent; border-radius:5px; background:#ffffff06; color:inherit;
+  font:inherit; padding:5px 7px;
+}
+.player-social-popover button small { display:block; color:#bcb7ad; font-size:.68rem; font-weight:500; }
+.player-social-popover button:disabled { color:#afab9f; }
+.player-social-popover button:not(:disabled):hover,.player-social-popover button:focus-visible { border-color:#e0bc746d; background:#d1a94b1d; outline:none; }
+.compact-glass-dialog { width:min(21rem, calc(100vw - 24px)); padding:10px 12px; }
+.compact-glass-dialog::backdrop { background:#080a0da3; }
+.compact-glass-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+.compact-glass-dialog h2 { color:#f3d799; font:700 1.08rem system-ui,sans-serif; margin:0; }
+.compact-glass-dialog header button { min-width:34px; min-height:34px; border:1px solid #c2a56769; border-radius:6px; background:#ffffff08; color:#f3e5c9; font:inherit; }
+.compact-glass-dialog .title-picker-options { gap:10px; }
+.title-picker-options h3 { margin:0 0 4px; color:#aeb1ba; font-size:.71rem; font-weight:700; }
+.title-picker-options ul { list-style:none; margin:0; padding:0; border:1px solid #ffffff18; border-radius:7px; overflow:hidden; }
+.title-picker-options li + li { border-top:1px solid #ffffff12; }
+.title-picker-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; padding:6px 8px; min-height:40px; width:100%; text-align:left; color:#efe8de; background:#1b1d22 !important; border:0; border-radius:0; font:inherit; }
+.title-picker-row small { justify-self:end; min-width:49px; padding:3px 5px; color:#e9ce95; border:1px solid #c3a46855; border-radius:4px; text-align:center; white-space:nowrap; font-size:.7rem; }
+.title-picker-row:hover,.title-picker-row:focus-visible { background:#292720 !important; }
+.title-picker-row[aria-pressed="true"] { box-shadow:inset 3px 0 #d5b368; background:#2b271e !important; }
+.title-picker-row[aria-pressed="true"] small { color:#fee3a4; background:#dbaf4520; }
+.compact-glass-dialog p { margin:8px 0 0; }
+.compact-glass-dialog p:empty { display:none; }
+#app .golden-display-title,.compact-glass-dialog .golden-display-title { color:#ffe291; text-shadow:0 0 5px #f5bb47ad, 0 0 12px #fa9b2859; }
+.compact-glass-dialog button:not(:disabled) { cursor:url("assets/ui/pirate-cursor.png") 2 2, pointer; }
+#app [data-profile-title] { align-self:start; justify-self:start; min-height:30px; padding:5px 9px; font:650 .75rem system-ui,sans-serif; }
+
+#app #floatingChat .port-chat-line { display:grid; grid-template-columns: 26px minmax(0,1fr); align-items:baseline; gap:3px; line-height:1.4; padding-block:1px; }
+#app #floatingChat .port-chat-line time { min-width:0; margin:0; }
+#app #floatingChat .port-chat-line[hidden] { display:none; }
+#app #floatingChat .port-chat-message { color:#d5d7dc; overflow-wrap:anywhere; }
+#app #floatingChat .port-chat-sender { padding:0; background:none; border:0; color:var(--port-sender-color,#f5f2ec); font:inherit; font-weight:800; text-align:left; overflow-wrap:anywhere; }
+#app.hud-nautical #floatingChat button.port-chat-sender:hover,#app.hud-nautical #floatingChat button.port-chat-sender:focus-visible { color:var(--port-sender-color,#f5f2ec); text-decoration:underline; outline:1px solid #c8a965; outline-offset:1px; }
+#app.hud-nautical #floatingChat .port-chat-sender[data-faction="pirate"] { --port-sender-color:#ff9999; }
+#app.hud-nautical #floatingChat .port-chat-sender[data-faction="revolutionary"] { --port-sender-color:#90e3a4; }
+#app.hud-nautical #floatingChat .port-chat-sender[data-faction="government"] { --port-sender-color:#f9f9f9; }
+#app.hud-nautical #floatingChat .port-chat-sender[data-faction="marine"] { --port-sender-color:#9bcaff; }
+#app #floatingChat .port-chat-tag { color:#e6ca8b; }
+#app #floatingChat .port-chat-status { padding:2px 5px; color:#e7cf9b; font-size:10px; }
+#app :is(.faction-emblem,.captain-faction-seal,.profile-faction-icon), #app img[src*="/faction-emblems/"] {
+  image-rendering:auto; object-fit:contain; object-position:center; max-width:100%;
+}

@@ -32,7 +32,7 @@
         && q.every(r=>r&&Object.keys(r).sort().join()==='cost,id'&&instanceId(r.id)&&Number.isSafeInteger(r.cost)&&r.cost>0&&r.cost<=1_000_000_000)
         && new Set(q.map(r=>r.id)).size===q.length;
     }
-    const batchSize=op.type==='dismantle'?[1,120]:[5,5];
+    const batchSize=op.type==='dismantle'?[1,120]:op.type==='fuseEquipment'?[6,6]:[5,5];
     return fields.every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
   function validIntent(action, p) {
@@ -135,6 +135,8 @@
     if(action==='cosmetics.claim-demo')return keys==='';
     if(action==='cosmetics.equip')return keys==='cosmeticId'&&typeof p.cosmeticId==='string'&&p.cosmeticId.length<=60&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.cosmeticId);
     if(action==='cosmetics.unequip')return keys==='slot'&&cosmeticSlots.includes(p.slot);
+    if(action==='lobby.channel')return keys==='channelId'&&Number.isInteger(p.channelId)&&p.channelId>=1&&p.channelId<=4096;
+    if(action==='profile.title')return keys==='titleId'&&typeof p.titleId==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(p.titleId);
     if(action==='profile.appearance'||action==='profile.identity'){
       const a=p.appearance,appearanceOK=a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).sort().join()==='eyeColor,eyeStyle,gender,hairColor,hairStyle,skinColor,skinStyle,version'&&a.version===1&&Object.entries(a).every(([k,v])=>k==='version'||typeof v==='string'&&/^[a-z-]{1,30}$/.test(v));
       return !!appearanceOK&&(action==='profile.appearance'?keys==='appearance':keys==='appearance,classId,factionId,name'&&classes.includes(p.classId)&&['pirate','marine','revolutionary','government'].includes(p.factionId)&&typeof p.name==='string'&&p.name.length>=1&&p.name.length<=40);
@@ -266,9 +268,11 @@
       storage.removeItem(key);
     };
     const fault = (code) => Object.assign(new Error(code), { code });
+    let chatEntry=null;
     async function api(path, payload) {
       const headers = {},
-        options = { cache: "no-store", signal: AbortSignal.timeout(10000) };
+        options = { cache: "no-store", signal: AbortSignal.timeout(10000), headers };
+      if(chatEntry&&/\/port-chat(\?|$)/.test(path))headers["x-mare-chat-entry"]=chatEntry;
       if (payload !== undefined) {
         const csrf = await csrfToken();
         headers["content-type"] = "application/json";
@@ -286,6 +290,7 @@
       if (!response.ok) {
         if(response.status===401||result.error==='csrf_rejected')clearCsrf();
         if (response.status === 401) {
+          chatEntry=null;
           networkSample = null;
           available = false;
           data = null;
@@ -298,6 +303,8 @@
           status: response.status,
         });
       }
+      if(path==="/v1/me"&&result.chatEntry&&!chatEntry)chatEntry=result.chatEntry;
+      if(path==="/v1/auth/logout")chatEntry=null;
       return result;
     }
     function validate(me, online) {
@@ -449,6 +456,7 @@
       get network() {
         return networkSample?{rttMs:networkSample.rttMs,ageMs:Math.max(0,monotonic()-networkSample.at),intervalMs:networkSample.intervalMs}:{rttMs:null,ageMs:null,intervalMs:null};
       },
+      get portChatAvailable() { return Boolean(chatEntry); },
       get available() {
         return available;
       },

@@ -6,6 +6,7 @@ import {AuthFault} from '../auth/errors.js';
 import {crewCapacity,type CrewFacilities} from './crew-config.js';
 import {readPublicBounty} from './bounty.js';
 import {readPublicProfileInputs} from './combat-inputs.js';
+import {displayTitles} from './display-titles.js';
 import {equippedCosmetics} from './cosmetics.js';
 
 const require=createRequire(import.meta.url);
@@ -443,10 +444,14 @@ export async function readSocialProfile(client:PoolClient,id:string,targetId:str
     const item=equipment[slot];
     if(item)items[slot]=projectPublicItem(item,slot==='visual_completo'||power===null?null:power-inputs.permanentPower(slot));
   }
-  return {character:projectPerson({
+  const selectedTitle=(await displayTitles(client,[target])).get(target);
+  const friendship=(await client.query("SELECT status FROM mare_game.social_friend_requests WHERE character_low=$1 AND character_high=$2 AND status IN('pending','accepted') LIMIT 1",pair(id,target))).rows[0];
+  const character=projectPerson({
     ...person,equipment:equipment??person.equipment,cosmetics:inputs?.cosmetics??person.cosmetics,hierarchy_power:power??person.hierarchy_power,
     preferences:{...person.preferences,hideItems},
-  },actor,canMessage,{bounty,items})};
+  },actor,canMessage,{bounty,items});
+  if(selectedTitle&&character.publicProfile)character.publicProfile.title=selectedTitle.label;
+  return {character:{...character,displayTitle:selectedTitle,actions:{...character.actions,friend:friendship?.status==='accepted'?'friend_exists':friendship?'friend_request_pending':null}}};
 }
 
 export async function readPrivateMessages(client:PoolClient,id:string,targetId:string,

@@ -6,6 +6,8 @@
 
 ## 0. Missão e princípio inegociável
 
+Novas HUDs, janelas, menus, seletores e botões seguem o [padrão de vidro preto](docs/HUD-VISUAL-STANDARD.md). Reutilize os componentes existentes.
+
 Para mudanças em Tripulações, profissões ou ranking coletivo, consulte [Tripulações e pendências](docs/TRIPULACOES.md) antes de alterar as regras.
 
 ### Ferramenta temporária de testes

@@ -18,7 +18,7 @@ test('All 1000 rarity outcomes match boundaries and never drop Supreme',()=>{
 });
 test('All six rarities apply base multiplier once, apply refinement bonus to the refinable base, unique scalable extras and sockets',()=>{
  for(const [id,r] of Object.entries(F.rarity)){
-  const g=seed(id),i=g.equipment.weapon,s=F.itemStats(i,defs);assert.equal(i.extras.length,r.extras);assert.equal(new Set(i.extras.map(e=>e.stat)).size,r.extras);assert.equal(i.sockets.length,r.sockets);assert.equal(s.attack,Math.round((10*r.mult+6)*1.81*1.0048));
+  const g=seed(id),i=g.equipment.weapon,s=F.itemStats(i,defs);assert.equal(i.extras.length,r.extras);assert.equal(new Set(i.extras.map(e=>e.stat)).size,r.extras);assert.equal(i.sockets.length,r.sockets);assert.equal(s.attack,Math.round((10*r.mult+6)*1.81*1.0048)*.35);
   const bounds=F.extraRange(i.level,id);for(const x of i.extras){if(F.keys.includes(x.stat))assert(x.value>=bounds.min&&x.value<=bounds.max);if(x.stat==='crit')assert(x.value<=.04);}
  }
  assert(F.extraRange(30,'supreme').max>F.extraRange(1,'common').max);
@@ -87,14 +87,14 @@ test('Individual reforge preserves other lines, unique stats and fixed item data
  for(const key of ['id','def','level','rarity','plus','baseStats','sockets'])assert.deepEqual(output[key],item[key]);assert(F.reforgeCost(output,true).gold>=Math.floor(cost.gold*1.3));assert.deepEqual(g,before);
  assert(!run(g,{type:'reforgeLine',itemId:'weapon',line:99}).ok);item.locked=true;for(const type of ['upgrade','reforge','reforgeLine','remove','imbue'])assert(!run(g,{type,itemId:'weapon',line:0,socket:0}).ok);
 });
-test('Equipment fusion consumes exactly five unlocked bag items, minimum level, compatible weapon; no Supreme shortcut',()=>{
+test('Equipment fusion consumes exactly six unlocked bag items, minimum level, compatible weapon; no Supreme shortcut',()=>{
  for(const rarity of ['common','uncommon','rare','epic']){
-  const g=seed();g.classId='sword';g.inventory=Array.from({length:6},(_,i)=>F.normalizeItem({id:'mat-'+i,def:0,level:i+2,plus:i,rarity,locked:false},defs));
-  const ids=g.inventory.slice(0,5).map(i=>i.id),plan=F.equipmentFusion(g,ids,'weapon',defs);assert(!plan.error);const t=run(g,{type:'fuseEquipment',itemIds:ids,slot:'weapon'});assert(t.ok);assert.equal(t.state.inventory.length,2);const output=t.state.inventory.find(i=>i.id!==g.inventory[5].id);assert.equal(output.level,2);assert.equal(output.plus,0);assert.equal(output.rarity,plan.target);assert.equal(output.def,0);assert.equal(t.state.gold,g.gold-plan.cost.gold);assert(t.state.inventory.some(i=>i.id==='mat-5'));assert.equal(t.state.equipment.weapon.id,'weapon');
-  assert(!run(g,{type:'fuseEquipment',itemIds:[...ids.slice(0,4),'weapon'],slot:'weapon'}).ok);
+  const g=seed();g.classId='sword';g.inventory=Array.from({length:7},(_,i)=>F.normalizeItem({id:'mat-'+i,def:0,level:i+2,plus:i,rarity,locked:false},defs));
+  const ids=g.inventory.slice(0,6).map(i=>i.id),plan=F.equipmentFusion(g,ids,'weapon',defs);assert(!plan.error);const t=run(g,{type:'fuseEquipment',itemIds:ids,slot:'weapon'});assert(t.ok);assert.equal(t.state.inventory.length,2);const output=t.state.inventory.find(i=>i.id!==g.inventory[6].id);assert.equal(output.level,2);assert.equal(output.plus,0);assert.equal(output.rarity,plan.target);assert.equal(output.def,0);assert.equal(t.state.gold,g.gold-plan.cost.gold);assert(t.state.inventory.some(i=>i.id==='mat-6'));assert.equal(t.state.equipment.weapon.id,'weapon');
+  assert(!run(g,{type:'fuseEquipment',itemIds:[...ids.slice(0,5),'weapon'],slot:'weapon'}).ok);
   g.inventory[0].locked=true;assert(!run(g,{type:'fuseEquipment',itemIds:ids,slot:'weapon'}).ok);g.inventory[0].locked=false;g.inventory[0].sockets=['pearl_for_1'];assert(!run(g,{type:'fuseEquipment',itemIds:ids,slot:'weapon'}).ok);g.inventory[0].sockets=[];g.inventory[0].rarity='legendary';assert(!run(g,{type:'fuseEquipment',itemIds:ids,slot:'weapon'}).ok);
  }
- const g=seed();g.inventory=Array.from({length:5},(_,i)=>F.normalizeItem({id:'legend-'+i,def:0,rarity:'legendary',level:30},defs));assert(F.equipmentFusion(g,g.inventory.map(i=>i.id),'weapon',defs).error);
+ const g=seed();g.inventory=Array.from({length:6},(_,i)=>F.normalizeItem({id:'legend-'+i,def:0,rarity:'legendary',level:30},defs));assert(F.equipmentFusion(g,g.inventory.map(i=>i.id),'weapon',defs).error);
 });
 test('Migration preserves +20 and saved metadata, capped persistent history, budget failures atomic',()=>{
  const g=seed();g.equipment.weapon.plus=19;const old=structuredClone(g),cost=F.upgradeCost(g.equipment.weapon);g.gold=cost.gold-1;let called=false;assert(!run(g,{type:'upgrade',itemId:'weapon'},()=>{called=true;return 0}).ok);assert(!called);
