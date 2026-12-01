@@ -66,6 +66,8 @@ GRANT INSERT (character_id,spawn_id,request_id,area,monster,experience_delta,gol
 
 GRANT SELECT ON mare_game.contract_progress,mare_game.contract_claims,mare_game.contract_daily_cycles TO mare_runtime;
 GRANT INSERT (character_id,cycle,state), UPDATE (state) ON mare_game.contract_daily_cycles TO mare_runtime;
+GRANT SELECT ON mare_game.contract_activity_receipts TO mare_runtime;
+GRANT INSERT (character_id,kind,source_id) ON mare_game.contract_activity_receipts TO mare_runtime;
 GRANT SELECT ON mare_game.contract_weekly_cycles TO mare_runtime;
 GRANT INSERT (character_id,cycle,state), UPDATE (state) ON mare_game.contract_weekly_cycles TO mare_runtime;
 GRANT INSERT (character_id,contract_id,progress) ON mare_game.contract_progress TO mare_runtime;

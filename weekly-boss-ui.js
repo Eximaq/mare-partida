@@ -43,14 +43,13 @@
    canActivate:ready&&admin&&data.marinefordReady===true&&config?.balanceApproved===true&&!events.some(official)};
  }
 
- function permission(state,{current,maxPlayers,members,minLevel,open}) {
+ function permission(state,{current,maxPlayers,members,open}) {
   if(!state.available)return 'Conecte-se ao servidor.';
   if(!state.controlled)return 'Retome o controle do personagem.';
   if(!open)return '';
   if(current)return 'Saia do encontro atual antes de entrar.';
   if(state.mapId&&state.mapId!=='lobby')return 'Volte ao Porto das Correntes para entrar.';
   if(state.hp<=0)return 'Aguarde o renascimento para entrar.';
-  if(Number.isInteger(minLevel)&&state.level<minLevel)return 'Requer nível '+number.format(minLevel)+'.';
   if(Number.isInteger(maxPlayers)&&members>=maxPlayers)return 'Arena lotada.';
   return '';
  }
@@ -76,7 +75,7 @@
   });
   const card=cards.find(c=>c.id===selected)||cards.find(c=>c.yours)||cards.find(c=>c.active)||cards[0];
   const canLeave=card.yours;
-  const reason=permission(state,{current:data.current,maxPlayers:card.event?.maxPlayers,members:card.event?.members,minLevel:card.minLevel,open:card.active});
+  const reason=permission(state,{current:data.current,maxPlayers:card.event?.maxPlayers,members:card.event?.members,open:card.active});
   return {cards,card,canLeave,reason,ready:isReady(state),canJoin:card.active&&!reason&&isReady(state)};
  }
 
@@ -103,7 +102,7 @@
   const card=cards.find(c=>c.id===selected)||cards.find(c=>c.isToday)||cards[0];
   const inside=data.current?.mapId===arenaMap;
   const canLeave=inside&&card?.id===(data.current?.bossId??today);
-  const reason=permission(state,{current:data.current,maxPlayers:daily?.maxPlayers,members:daily?.members,minLevel:daily?.minLevel,open:card?.active});
+  const reason=permission(state,{current:data.current,maxPlayers:daily?.maxPlayers,members:daily?.members,open:card?.active});
   return {cards,card,canLeave,reason,ready:isReady(state),canJoin:!!card?.active&&!reason&&isReady(state)};
  }
 
@@ -175,7 +174,7 @@
    +swordLoot(rules)+action(m.canLeave,m.canJoin,m.ready,'data-sword-event-join','data-sword-event-join data-event-leave',m.reason,m.canLeave?'Voltar ao porto':'Entrar na arena')
    +'</div></section></div>';
  }
- const fields=[['spawn.x','Nascimento X',0,100000],['spawn.y','Nascimento Y',0,100000],['entry.x','Entrada X',0,100000],['entry.y','Entrada Y',0,100000],['maxPlayers','Lotação',1,16],['minLevel','Nível mínimo',1,1000],['durationMinutes','Duração (minutos)',1,180],['profile.speed','Velocidade',1,240],['profile.reach','Alcance do soco',24,160],['profile.attackSec','Intervalo do soco (s)',1,30],['profile.aoeCooldown','Recarga da área (s)',4,120],['profile.aoeWindup','Aviso da área (s)',.8,5],['profile.level','Nível do chefe',1,1000],['profile.leash','Limite de perseguição',240,1200]];
+ const fields=[['spawn.x','Nascimento X',0,100000],['spawn.y','Nascimento Y',0,100000],['entry.x','Entrada X',0,100000],['entry.y','Entrada Y',0,100000],['maxPlayers','Lotação',1,16],['minLevel','Nível mínimo do ensaio',1,1000],['durationMinutes','Duração (minutos)',1,180],['profile.speed','Velocidade',1,240],['profile.reach','Alcance do soco',24,160],['profile.aoeCooldown','Recarga da área (s)',4,120],['profile.aoeWindup','Aviso da área (s)',.8,5],['profile.level','Nível do chefe',1,1000],['profile.leash','Limite de perseguição',240,1200]];
  const get=(o,key)=>key.split('.').reduce((v,k)=>v?.[k],o);
  function renderAdmin(data,state,selected) {
   const m=adminModel(data,state,selected);
@@ -188,6 +187,7 @@
    +'<button type="button" data-weekly-op="test"'+(m.canTest?'':' disabled')+'>Teste privado</button>'
    +'<button type="button" data-weekly-op="activate"'+(m.canActivate?'':' disabled')+'>Abrir '+escape(m.boss.name)+' em Marineford</button></div>';
   if(!data.marinefordReady)html+='<p>Marineford indisponível.</p>';
+  html+='<p>Cadência básica · 1,50 ataque/s</p>';
   if(!m.config?.balanceApproved)html+='<p>Salve a configuração de '+escape(m.boss.name)+' antes de testar ou abrir.</p>';
   const balance=data.balance;
   if(balance)html+='<p>Vida '+number.format(balance.hp)+' · Defesa física '+number.format(balance.defense)
@@ -451,7 +451,7 @@
    e.preventDefault();
    const m=adminModel(data(),state(),selection.get(admin));
    if(!m.canConfigure||!e.target.reportValidity())return;
-   const form=new FormData(e.target),config={mapId:'marineford',spawn:{},entry:{},profile:{},balanceApproved:form.get('balanceApproved')==='on'};
+   const form=new FormData(e.target),config={mapId:'marineford',spawn:{},entry:{},profile:{attackSec:root.MareCharacters?.monsterAttackInterval??2/3},balanceApproved:form.get('balanceApproved')==='on'};
    for(const [name] of fields) {
     const [group,field]=name.split('.'),n=Number(form.get(name));
     if(field)config[group][field]=n;else config[group]=n;

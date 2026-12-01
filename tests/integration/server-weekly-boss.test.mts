@@ -136,3 +136,50 @@ test('official Marineford combat persists loot outcomes only for credited partic
  await tickWeeklyBosses(f.pool);
  assert.deepEqual((await read()).rows,receipts);
 }));
+
+test('each of the three public admiral encounters admits ordinary players at level one',async()=>authDatabase(async f=>{
+ const [admin,a,b]=await Promise.all([actor(f),actor(f),actor(f)]);
+ await operator(f,admin,1);
+ const official={...config,minLevel:100,spawn:{x:850,y:950},entry:{x:850,y:1310}};
+ const opened=new Set();
+ let revision=1;
+ for(const bossId of ['akainu','aokiji','kizaru']){
+  await admin.event({op:'configure',bossId,revision,config:official});revision++;
+  const {weeklyBoss:{eventId}}=await admin.event({op:'activate',bossId,revision});
+  opened.add(eventId);
+  for(const player of [a,b]){
+   assert.equal((await player.read()).weeklyBoss.events[0].minLevel,1);
+   await player.event({op:'join',eventId});
+   assert.equal((await player.read()).battle.weeklyBossInstanceId,eventId);
+  }
+  const event=(await admin.read()).weeklyBoss.events.find((e:any)=>e.id===eventId);
+  await admin.event({op:'cancel',eventId,version:event.version});
+  await assert.rejects(a.event({op:'join',eventId}),{code:'weekly_boss_event_unavailable'});
+ }
+ assert.equal(opened.size,3);
+}));
+
+test('two ordinary players share the Seven Blades arena only during its public window',async()=>authDatabase(async f=>{
+ const [a,b]=await Promise.all([actor(f),actor(f)]);
+ const {openDailySwords}=await import('../../apps/game-server/src/characters/daily-sword-event.js');
+ const conn=await f.pool.connect();
+ let id:string;
+ try{
+  const opened=new Date('2026-12-01T23:12:00Z'),closed=new Date('2026-12-01T22:59:59Z');
+  await assert.rejects(openDailySwords(conn,a.c.id,closed),{code:'sword_event_closed'});
+  await conn.query('BEGIN');
+  id=(await openDailySwords(conn,a.c.id,opened)).id;
+  assert.equal((await openDailySwords(conn,b.c.id,opened)).id,id);
+  await conn.query("UPDATE mare_game.weekly_boss_events SET opened_at=clock_timestamp()+interval '5 minutes',closes_at=clock_timestamp()+interval '10 minutes' WHERE id=$1",[id]);
+  await conn.query('COMMIT');
+ }catch(error){await conn.query('ROLLBACK');throw error;}finally{conn.release();}
+ await assert.rejects(a.event({op:'join',eventId:id}),{code:'weekly_boss_event_unavailable'});
+ await f.pool.query("UPDATE mare_game.weekly_boss_events SET opened_at=clock_timestamp()-interval '1 minute' WHERE id=$1",[id]);
+ for(const player of [a,b]){
+  await player.event({op:'join',eventId:id});
+  const view=await player.read();
+  assert.equal(view.weeklyBoss.current.mapId,'arena-espadachins');
+  assert.equal(view.battle.weeklyBossInstanceId,id);
+ }
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_members WHERE event_id=$1',[id])).rows[0].n,2);
+}));

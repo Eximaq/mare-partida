@@ -22,7 +22,7 @@ export async function readDailySwords(client:PoolClient,now:Date){
  const event=(await client.query(`SELECT status,(SELECT count(*)::int FROM mare_game.weekly_boss_members WHERE event_id=e.id) members
   FROM mare_game.weekly_boss_events e WHERE map_id='arena-espadachins' AND cycle_key=$1`,[day.key])).rows[0];
  const status=event?.status==='won'?'won':event&&event.status!=='active'?'closed':day.status;
- return {boss:day.boss,name:rules.bossNames[day.boss],status,opensAt:opens.toISOString(),endsAt:closes.toISOString(),serverNow:at.toISOString(),minLevel:battle.policy.minLevel,maxPlayers:battle.policy.maxPlayers,members:event?.members??0};
+ return {boss:day.boss,name:rules.bossNames[day.boss],status,opensAt:opens.toISOString(),endsAt:closes.toISOString(),serverNow:at.toISOString(),minLevel:1,maxPlayers:battle.policy.maxPlayers,members:event?.members??0};
 }
 export async function openDailySwords(client:PoolClient,characterId:string,knownTime?:Date){
  const {at,day,opens,closes}=await clock(client,knownTime);
@@ -38,7 +38,7 @@ export async function openDailySwords(client:PoolClient,characterId:string,known
  const id=randomUUID(),mapId='arena-espadachins',mode='official';
  const boss=battle.create({id:randomUUID(),boss:day.boss,x:arena.bossSpawn.x,y:arena.bossSpawn.y,now:at.getTime()});
  boss.balanceVersion=engine.balanceVersion;
- const config={mapId,spawn:arena.bossSpawn,entry:arena.entryPoints[0],entries:arena.entryPoints,maxPlayers:battle.policy.maxPlayers,minLevel:battle.policy.minLevel,profile:boss.profile};
+ const config={mapId,spawn:arena.bossSpawn,entry:arena.entryPoints[0],entries:arena.entryPoints,maxPlayers:battle.policy.maxPlayers,minLevel:1,profile:boss.profile};
  const simulation={id,mapId,config,mode,rulesVersion:1,mobs:[boss],contributions:{}};
  return (await client.query(`
   INSERT INTO mare_game.weekly_boss_events(id,boss_id,mode,map_id,cycle_key,config,simulation,created_by,opened_at,closes_at,tick_at)

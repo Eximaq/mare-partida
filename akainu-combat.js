@@ -4,14 +4,14 @@
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const directions={left:'west',right:'east',front:'south',back:'north'};
  function validateProfile(p){
-  const limits={hp:[1,1e9],attack:[1,1e6],defense:[0,1e6],magicDefense:[0,1e6],speed:[1,240],reach:[24,160],attackSec:[1,30],aoeCooldown:[4,120],aoeRadius:[48,240],aoeWindup:[.8,5],aoeMultiplier:[.1,10],level:[1,1000],leash:[240,1200]};
+  const limits={hp:[1,1e9],attack:[1,1e6],defense:[0,1e6],magicDefense:[0,1e6],speed:[1,240],reach:[24,160],attackSec:[2/3,30],aoeCooldown:[4,120],aoeRadius:[48,240],aoeWindup:[.8,5],aoeMultiplier:[.1,10],level:[1,1000],leash:[240,1200]};
   if(!p||typeof p!=='object'||Object.keys(p).some(k=>!limits[k]))throw Error('weekly_boss_profile_invalid');
   for(const [k,[min,max]] of Object.entries(limits))if(!Number.isFinite(p[k])||p[k]<min||p[k]>max)throw Error('weekly_boss_profile_invalid');
   if(!Number.isInteger(p.level)||!Number.isInteger(p.hp)||p.leash<p.aoeRadius+64)throw Error('weekly_boss_profile_invalid');
   return {...p};
  }
  function create({id,x,y,profile,now}){
-  const p=validateProfile(profile);if(!id||![x,y,now].every(Number.isFinite))throw Error('weekly_boss_spawn_invalid');
+  const p={...validateProfile(profile),attackSec:2/3};if(!id||![x,y,now].every(Number.isFinite))throw Error('weekly_boss_spawn_invalid');
   return {id,spawnId:id,type:'weekly-akainu',weeklyBossId:'akainu',source:'weekly-boss',name:'Akainu',...p,profile:p,maxHP:p.hp,hp:p.hp,x,y,anchorX:x,anchorY:y,alive:true,engaged:false,returning:false,aggro:p.leash,attackClock:0,attackCount:0,bob:0,slow:0,telegraph:null,action:null,moving:0,attackAnim:0,emberElapsed:0,emberFacing:'south',direction:'front',nextPunchAt:now,nextAoeAt:now+Math.min(4000,p.aoeCooldown*1000),seq:0};
  }
  function face(b,point){const dx=point.x-b.x,dy=point.y-b.y;b.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';b.emberFacing=directions[b.direction];}
@@ -36,7 +36,7 @@
     }
    }
    if(now>=a.endAt)b.action=null;
-   return hits;
+   if(b.action)return hits;
   }
   const taunter=b.partyTaunt?.until>now&&living.find(a=>a.id===b.partyTaunt.targetId);
   const focus=taunter||living.find(a=>a.id===b.partyTargetId)||living.slice().sort((a,z)=>distance(b,a.hero)-distance(b,z.hero)||a.id.localeCompare(z.id))[0];
@@ -48,7 +48,7 @@
    b.telegraph={kind:'circle',shape:'circle',x:b.x,y:b.y,radius:b.profile.aoeRadius,remaining:b.profile.aoeWindup,duration:b.profile.aoeWindup,total:b.profile.aoeWindup,impactAt:b.action.impactAt,damageType:'magma'};
    b.nextAoeAt=now+b.profile.aoeCooldown*1000;b.nextPunchAt=Math.max(b.nextPunchAt,b.action.endAt+350);b.attackCount++;return hits;
   }
-  if(inReach&&now>=b.nextPunchAt){b.action={id:b.id+':'+(++b.seq),kind:'punch',targetId:focus.id,startedAt:now,impactAt:now+450,endAt:now+850,impacted:false};b.nextPunchAt=now+b.profile.attackSec*1000;b.attackCount++;return hits;}
+  if(inReach&&now>=b.nextPunchAt){b.action={id:b.id+':'+(++b.seq),kind:'punch',targetId:focus.id,startedAt:now,impactAt:now+450,endAt:now+2000/3,impacted:false};b.nextPunchAt=now+2000/3;b.attackCount++;return hits;}
   if(!inReach&&!(b.doruRootUntil>now/1000||b.betaRootUntil>now/1000))move(b,focus.hero,nav,dt);
   return hits;
  }

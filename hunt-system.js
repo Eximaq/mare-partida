@@ -52,21 +52,24 @@
   function sectorAt(area,point,anchors=[]){return sectors(area,anchors).reduce((best,s)=>!best||Math.hypot(s.x-point.x,s.y-point.y)<Math.hypot(best.x-point.x,best.y-point.y)?s:best,null);}
   // Additional attack budget is interpolated by the enemy's authored level.
   // Defense and the usual rolls determine the actual damage received.
-  const threatByLevel=[[1,0,1],[5,6,1.45],[8,18,1.7],[13,110,1.95],[18,420,2.5],
-    [21,2300,3.4],[30,3300,3],[45,4800,2.5],[75,20000,2.45],[100,40000,2.4],
-    [145,78000,2.35],[185,134000,2.3]];
+  const threatByLevel=[[1,0],[5,6],[8,18],[13,110],[18,420],
+    [21,2300],[30,3300],[45,4800],[75,20000],[100,40000],
+    [145,78000],[185,134000]];
   function worldThreat(level){
     const index=threatByLevel.findIndex(([at])=>at>=level);
     const [a,b]=index>0?[threatByLevel[index-1],threatByLevel[index]]:
       index===0?[threatByLevel[0],threatByLevel[1]]:threatByLevel.slice(-2);
     const t=Math.max(0,(level-a[0])/(b[0]-a[0]));
-    return {attack:Math.round(a[1]+(b[1]-a[1])*t),interval:a[2]+(b[2]-a[2])*Math.min(1,t)};
+    return Math.round(a[1]+(b[1]-a[1])*t);
   }
   function profile(area,sectorId,type,roll=.5,options={}){
     const stats=unadjustedProfile(area,sectorId,type,roll,options);
-    if(options.legacy||type==='boss'||monsterCatalog[type]?.boss)return stats;
-    const threat=worldThreat(stats.level);
-    return {...stats,attack:stats.attack+threat.attack,attackSec:Math.max(stats.attackSec,threat.interval)};
+    if(options.legacy)return stats;
+    const boss=type==='boss'||monsterCatalog[type]?.boss;
+    const attack=stats.attack+(boss?0:worldThreat(stats.level));
+    // Dawn has one ordinary César and a regional boss with the same name.
+    if(area==='beach'&&(type==='cesar'||type==='boss'))return {...stats,maxHP:100,attack:attack*.5};
+    return {...stats,attack};
   }
   function unadjustedProfile(area,sectorId,type,roll,{legacy=false}={}){
     const role=['pearl','bananawani','buchi','kuroobi'].includes(type)?'tank':['gin','chew','cabaji','mr1'].includes(type)?'offense':'balanced';
@@ -75,7 +78,7 @@
     // These modifiers apply to the final hunt profile. The original
     // mitigation of César's hits stays in the incoming damage pipeline.
     if(type==='cesar')return {...current,maxHP:Math.round(current.maxHP/2),attack:Math.round(current.attack/2)};
-    if(type==='helmeppo')return {...current,maxHP:Math.round(current.maxHP*1.125),attack:Math.round(current.attack*1.075),attackSec:.9};
+    if(type==='helmeppo')return {...current,maxHP:Math.round(current.maxHP*1.125),attack:Math.round(current.attack*1.075)};
     if(current.level<45)return current;
     // A continuous curve replaces the regional compounding of effective
     // stats. Cadence, movement, range and enemy-specific behavior remain.

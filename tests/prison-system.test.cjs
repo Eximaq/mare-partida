@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const P=require('../prison-system.js'),F=require('../forge-system.js');
+const B=require('../inventory-batch.js'),P=require('../prison-system.js'),F=require('../forge-system.js');
 const defs=[{name:'Sabre',slot:'weapon',type:'sword',rarity:'common',attack:8,defense:2,hp:10},...F.pearls.map(p=>({name:p.name,kind:'pearl',pearlId:p.id,slot:'pearl',rarity:p.rarity})),...P.boxes];
 const boxDef=level=>defs.findIndex(d=>d.kind==='pearl-box'&&d.boxLevel===level);
 const seed=()=>({name:'Nauta',classId:'sword',gold:120,materials:4,inventory:[],equipment:{weapon:null},forgeSeq:0,stats:{kills:9}});
@@ -10,8 +10,8 @@ test('All 100 floors, compounded power scaling',()=>{
  assert.equal(P.multiplier(1),1);
  for(let f=2;f<=100;f++)assert(Math.abs(P.multiplier(f)/P.multiplier(f-1)-(f<=50?1.026:f<=75?1.016:1.075))<1e-12);
  for(const f of [0,101,1.5,NaN,'1',undefined])assert.throws(()=>P.multiplier(f));
- const base={hp:100,atk:20,def:10,speed:5,xp:12};const first=P.scaleMonster(base,1);assert.deepEqual([first.hp,first.atk,first.def,first.speed,first.xp],[150,26,16,10,12]);
- const last=P.scaleMonster(base,100);assert.equal(last.hp,7899);assert.equal(last.attributePoints,1485);assert.equal(last.speed,10);assert.equal(base.hp,100);
+ const base={hp:100,atk:20,def:10,speed:5,xp:12};const first=P.scaleMonster(base,1);assert.deepEqual([first.hp,first.atk,first.def,first.speed,first.xp],[158,27,16,10,12]);
+ const last=P.scaleMonster(base,100);assert.equal(last.hp,10269);assert.equal(last.attributePoints,1485);assert.equal(last.speed,10);assert.equal(base.hp,100);
  assert.throws(()=>P.scaleMonster({hp:-1,atk:2,def:3},1));
 });
 test('Explicitly disabled system rejects entrance, victories and reward claims',()=>{
@@ -27,8 +27,8 @@ test('Sequential victory only, one reward per first clear through floor 100',()=
   assert.equal(g.impelDown.cleared,f);assert.equal(active.completeFloor(g,f,true,defs).ok,false);
   assert.equal(active.claimMilestone(JSON.parse(snap(g)),f,defs).ok,false);
  }
- assert.equal(g.inventory.length,100);assert.deepEqual(g.impelDown.claimed,P.milestones);
- assert.deepEqual([14,15,29,30].map(f=>defs[g.inventory.find(i=>i.id==='impel-milestone-'+f).def].boxLevel),[1,2,2,3]);assert.equal(active.canEnter(g,101),false);
+ assert.equal(g.inventory.length,3);assert.deepEqual(g.impelDown.claimed,P.milestones);
+ assert.deepEqual(g.inventory.map(i=>[defs[i.def].boxLevel,i.qty]),[[1,14],[2,15],[3,71]]);assert.equal(active.canEnter(g,101),false);
  assert.equal(P.rewardFor(55).level,3);assert.equal(P.rewardFor(100).level,3);
 });
 test('Full bag keeps floor victory and pending milestone; retry grants exactly once',()=>{
@@ -81,7 +81,7 @@ test('Only completed floors and the next floor can be inspected, capped at 100',
 });
 test('Phase presentation exposes final monster data without balancing factors',()=>{
  const catalog={bandit:{name:'Corsário',hp:67,atk:10,def:5},spirit:{name:'Sentinela',hp:52,atk:12,def:3},boss:{name:'Guardião',hp:350,atk:17,def:10}};
- const first=P.floorDetails(1,catalog,P.prepareEncounter({impelDown:{cleared:0}},1,catalog,()=>0).state.impelDown.encounter);assert.equal(first.waves,1);assert.equal(first.total,1);assert.equal(first.monsters[0].hp,101);assert.equal(first.monsters[0].attack,13);
+ const first=P.floorDetails(1,catalog,P.prepareEncounter({impelDown:{cleared:0}},1,catalog,()=>0).state.impelDown.encounter);assert.equal(first.waves,1);assert.equal(first.total,1);assert.equal(first.monsters[0].hp,106);assert.equal(first.monsters[0].attack,14);
  assert(first.monsters.every(m=>m.level===1&&m.quantity>0));assert.equal(P.floorDetails(10,catalog,P.prepareEncounter({impelDown:{cleared:9}},10,catalog).state.impelDown.encounter).boss,true);
  assert.equal(P.floorDetails(10,catalog,P.prepareEncounter({impelDown:{cleared:9}},10,catalog).state.impelDown.encounter).monsters[0].id,'bandit');assert(!/multiplier|factor|scale/.test(JSON.stringify(first)));assert.equal(catalog.bandit.hp,67);
  assert.equal(P.floorDetails(1,{}).monsters.length,0);
@@ -94,3 +94,15 @@ test('Ascent preferences persist and determine the next action only when availab
  assert.deepEqual(P.nextAction(g),{floor:9,autoEnter:false});assert.deepEqual(P.migrate(P.migrate(g)),P.migrate(g));
 });
 console.log(tests+' prison/drop/box groups passed.');
+
+test('identical boxes occupy one slot and open one or several without merging locks or levels',()=>{
+ const box={id:'a',def:boxDef(1),level:1,plus:0,locked:false};
+ const items=[box,{...box,id:'b',origin:'Andar 7'},{...box,id:'c',locked:true},{...box,id:'d',def:boxDef(2)}];
+ const inventory=B.compact(items,defs);
+ assert.equal(inventory.length,3);assert.equal(inventory[0].qty,2);
+ assert.equal(B.compact(items,defs,new Set(['a'])).length,4);
+ const state={...seed(),inventory};
+ const one=P.openBox(state,'a',defs,()=>.1,1,1);assert(one.ok);assert.equal(one.state.inventory.find(i=>i.id==='a').qty,1);
+ const both=P.openBox(state,'a',defs,()=>.2,1,2);assert(both.ok);assert.equal(both.items.length,2);assert.equal(new Set(both.items.map(i=>i.id)).size,2);
+ assert(!P.openBox(state,'a',defs,()=>.1,1,3).ok);assert.equal(state.inventory[0].qty,2);
+});

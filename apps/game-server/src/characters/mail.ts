@@ -2,7 +2,7 @@ import type {PoolClient} from 'pg';
 import {originalItemSchema,type CharacterCommand,type CharacterState,type OriginalInventory,type OriginalItemInstance} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {event,readOriginalInventory,validateInventoryItem,writeInventory} from '../gameplay/inventory.js';
+import {compactInventoryStacks,event,readOriginalInventory,validateInventoryItem,writeInventory} from '../gameplay/inventory.js';
 
 import {readSwordCollection,routeSwordItems,storeSwordCollection} from './sword-collection-store.js';
 
@@ -113,23 +113,24 @@ async function claimMail(client:PoolClient,characterId:string,state:CharacterSta
  const after:OriginalInventory={...before,inventory:[...before.inventory]};
  const owned=new Set([...after.inventory,...Object.values(after.equipment)].map(item=>item?.id));
  const delivered:string[]=[];
- let collection=await readSwordCollection(client,characterId),changedCollection=false;
+ let collection=await readSwordCollection(client,characterId),changedCollection=false,changedInventory=false;
  for(const letter of unclaimed){
   const attachments=parseAttachments(characterId,letter.attachments);
   const routed=routeSwordItems(collection,attachments),items=routed.inventoryItems;
   if(attachments.some(item=>owned.has(item.id)))throw new AuthFault(503,'mail_attachment_invalid');
-  if(after.inventory.length+items.length>inventoryCapacity){
+  const packed=items.length?await compactInventoryStacks(client,characterId,[...after.inventory,...items]):after.inventory;
+  if(packed.length>inventoryCapacity){
    result.pending.push(letter.id);
    continue;
   }
   collection=routed.collection;changedCollection||=routed.changed;
-  after.inventory.push(...items);
+  after.inventory=packed;changedInventory||=items.length>0;
   for(const item of attachments){owned.add(item.id);delivered.push(item.id);}
   result.claimed.push(letter.id);
  }
  if(result.pending.length)result.reason='inventory_full';
  if(!result.claimed.length)return result;
- if(after.inventory.length!==before.inventory.length)await writeInventory(client,characterId,after);
+ if(changedInventory)await writeInventory(client,characterId,after);
  if(changedCollection)await storeSwordCollection(client,characterId,collection);
  await client.query(
   'UPDATE mare_game.social_mail SET claimed_at=clock_timestamp(),claimed_request_id=$3 WHERE character_id=$1 AND id=ANY($2::uuid[])',

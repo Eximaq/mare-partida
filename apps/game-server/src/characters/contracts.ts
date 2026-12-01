@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {compactInventoryStacks,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
@@ -24,6 +24,7 @@ type Period=keyof typeof tableByPeriod;
 async function recurringState(client:PoolClient,id:string){
  const clock=(await client.query(`
   SELECT to_regclass('mare_game.contract_daily_cycles') daily,to_regclass('mare_game.contract_weekly_cycles') weekly,
+   to_regclass('mare_game.contract_activity_receipts') activities,
    floor(extract(epoch FROM transaction_timestamp())*1000)::bigint now,p.level,c.faction_id,c.class_id,
    COALESCE(extract(epoch FROM (to_jsonb(p)->>'xp_boost_until')::timestamptz)*1000,0)::bigint boost,
    coalesce((to_jsonb(p)->>'xp_boost_percent')::integer,100) boost_percent
@@ -38,7 +39,8 @@ async function recurringState(client:PoolClient,id:string){
  const read=async (period:Period,cycle:number)=>{
   const table=tableByPeriod[period],previous=states.find(row=>row.period===period)?.state;
   const input={cycle,level:clock.level,classId:clock.class_id,goldFactor:engine.catalog.factions[clock.faction_id].gold};
-  const state=period==='daily'?contracts.rebalanceDaily(previous,input):previous??contracts.weekly(input);
+  const cycleState=period==='daily'?contracts.rebalanceDaily(previous,input):previous??contracts.weekly(input);
+  const state=clock.activities&&!cycleState.missions?{...cycleState,missions:contracts.periodMissions(period)}:cycleState;
   if(state===previous)return state;
   const updated=previous
    ?await client.query('UPDATE mare_game.'+table+' SET state=$3 WHERE character_id=$1 AND cycle=$2 AND state=$4 RETURNING state',[id,cycle,JSON.stringify(state),JSON.stringify(previous)])
@@ -57,6 +59,26 @@ export async function recordDailyProgress(client:PoolClient,id:string,kills:any[
   await client.query('UPDATE mare_game.'+tableByPeriod[period]+' SET state=$3 WHERE character_id=$1 AND cycle=$2',[id,state.cycle,JSON.stringify(state)]);
  }
 }
+type ActivityMission='impel'|'dungeon'|'upgrade'|'dismantle'|'pearls'|'repair'|'party'|'admiral'|'swords';
+// All callers own the character mutation lock. The receipt and both cycles commit together.
+export async function recordActivity(client:PoolClient,id:string,kind:ActivityMission,sourceId:string,quantity=1){
+ if(!Number.isSafeInteger(quantity)||quantity<1)return false;
+ const cycles=await recurringState(client,id);
+ if(!cycles||!cycles.daily?.missions)return false;
+ const receipt=await client.query('INSERT INTO mare_game.contract_activity_receipts(character_id,kind,source_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING source_id',[id,kind,sourceId]);
+ if(!receipt.rowCount)return false;
+ let advanced=false;
+ for(const period of ['daily','weekly'] as const){
+  const entry=cycles[period],mission=entry?.missions?.find((q:{id:string})=>q.id===period+'-mission-'+kind);
+  if(!mission||mission.claimed||mission.current>=mission.target)continue;
+  mission.current=Math.min(mission.target,mission.current+quantity);advanced=true;
+  await client.query('UPDATE mare_game.'+tableByPeriod[period]+' SET state=$3 WHERE character_id=$1 AND cycle=$2',[id,entry.cycle,JSON.stringify(entry)]);
+ }
+ return advanced;
+}
+export function foughtEncounter(battle:any,since:number){
+ return battle.events?.some((event:{seq:number;type:string})=>event.seq>since&&['attack','damage','miss'].includes(event.type));
+}
 export function effectiveXp(xp:bigint,boosts:{xp:number;vip:boolean}){
  return xp*(100n+BigInt(boosts.xp))*(boosts.vip?120n:100n)/10_000n;
 }
@@ -69,10 +91,11 @@ async function claimRecurring(client:PoolClient,id:string,period:Period){
  if(entry.claimed)throw new AuthFault(409,'contract_already_claimed');
  const quantity=period==='weekly'?contracts.dailyRules.weeklyBoosts:contracts.dailyRules.dailyBoosts;
  const stock=await readOriginalInventory(client,id);
- if(!stock||stock.inventory.length+quantity>120)throw new AuthFault(409,'inventory_full');
+ if(!stock)throw new AuthFault(409,'inventory_full');
  const def=getGameCatalog().items.findIndex((item:any)=>item.kind==='xp-boost');
  if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');
- for(let i=0;i<quantity;i++)stock.inventory.push({id:randomUUID(),def,level:1,plus:0,rarity:'epic',locked:false,origin:period==='weekly'?'Missões semanais':'Missões diárias',obtainedAt:Date.now()});
+ stock.inventory=await compactInventoryStacks(client,id,[...stock.inventory,{id:randomUUID(),def,level:1,plus:0,rarity:'epic',locked:false,qty:quantity,origin:period==='weekly'?'Missões semanais':'Missões diárias',obtainedAt:Date.now()}]);
+ if(stock.inventory.length>getGameCatalog().capacity)throw new AuthFault(409,'inventory_full');
  entry.claimed=true;
  await writeInventory(client,id,stock);
  await client.query('UPDATE mare_game.'+tableByPeriod[period]+' SET state=$3 WHERE character_id=$1 AND cycle=$2',[id,entry.cycle,JSON.stringify(entry)]);
@@ -94,6 +117,17 @@ export async function recordContractKills(client:PoolClient,id:string,kills:any[
 }
 export async function claimContract(client:PoolClient,id:string,requestId:string,state:CharacterState,contractId:string){
  if(contractId==='daily-reward'||contractId==='weekly-reward')return claimRecurring(client,id,contractId==='weekly-reward'?'weekly':'daily');
+ if(/^(daily|weekly)-mission-/.test(contractId)){
+  const period:Period=contractId.startsWith('weekly-')?'weekly':'daily';
+  const entry=(await recurringState(client,id))?.[period];
+  const mission=entry?.missions?.find((q:{id:string})=>q.id===contractId);
+  if(!mission||mission.current<mission.target)throw new AuthFault(409,'contract_incomplete');
+  if(mission.claimed)throw new AuthFault(409,'contract_already_claimed');
+  mission.claimed=true;
+  await client.query('UPDATE mare_game.'+tableByPeriod[period]+' SET state=$3 WHERE character_id=$1 AND cycle=$2',[id,entry.cycle,JSON.stringify(entry)]);
+  await grantContractXp(client,id,requestId,state,BigInt(mission.xp),BigInt(state.gold));
+  return;
+ }
  const q=contracts.quests.find((q:any)=>q.id===contractId);
  if(!q)throw new AuthFault(400,'invalid_request');
  const view=await readContracts(client,id);
@@ -106,6 +140,11 @@ export async function claimContract(client:PoolClient,id:string,requestId:string
  if(gold>max||xp>max)throw new AuthFault(409,'progression_limit');
  await client.query(`INSERT INTO mare_game.contract_claims(character_id,contract_id,request_id,version_before,experience_before,gold_before,experience_delta,gold_delta,rules_hash)
   VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[id,q.id,requestId,state.version,state.experience,state.gold,xpDelta.toString(),q.gold,rulesHash]);
+ await grantContractXp(client,id,requestId,state,xpDelta,gold);
+}
+async function grantContractXp(client:PoolClient,id:string,requestId:string,state:CharacterState,xpDelta:bigint,gold:bigint){
+ const xp=BigInt(state.experience)+xpDelta;
+ if(gold>max||xp>max||state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(409,'progression_limit');
  await client.query('UPDATE mare_game.character_progression SET experience=$2,gold=$3 WHERE character_id=$1',[id,xp.toString(),gold.toString()]);
  await advanceLevel(client,id,requestId,state);
  // Original gainXP heals on level-up. Preserve this rule without a second HP wallet.

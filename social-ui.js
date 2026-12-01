@@ -143,10 +143,55 @@
     function remember(data){
       for(const p of [...(data?.friends||[]),...(data?.matches||[]),...(data?.blocked||[]),...(data?.incoming||[]).map(r=>r.character),...(data?.outgoing||[]).map(r=>r.character),...(data?.conversations||[]).map(r=>r.character)])if(p?.id)people.set(p.id,p);
     }
+    const inviteTray=document.createElement('section');
+    inviteTray.className='incoming-activity-invites';inviteTray.hidden=true;
+    inviteTray.setAttribute('aria-label','Convites recebidos');document.getElementById('app').append(inviteTray);
+    const inviteTypes={
+      trade:{label:'Convite de troca',icon:'assets/ui/crew/tabs/store.svg',action:'trade.respond',key:'tradeId'},
+      party:{label:'Convite de Party',icon:'assets/ui/social/party.png',action:'party.respond',key:'inviteId'},
+      crew:{label:'Convite de tripulação',icon:'assets/ui/crew/tabs/ship.svg',action:'crew.respond',key:'requestId'},
+    };
+    let invitations=[],inviteStamp='',inviteBusy=false;
+    function paintInvites(){
+      const valid=invitations.filter(i=>Object.hasOwn(inviteTypes,i.kind));
+      const stamp=JSON.stringify([valid,inviteBusy,o.canWrite()]);
+      if(stamp===inviteStamp)return;
+      inviteStamp=stamp;
+      const active=document.activeElement;
+      const focusId=inviteTray.contains(active)?active.closest('[data-invite-id]')?.dataset.inviteId:null;
+      inviteTray.hidden=!valid.length;
+      inviteTray.innerHTML=valid.map(invite=>{
+        const {label,icon}=inviteTypes[invite.kind];
+        const crew=invite.crewName?(invite.crewTag?'<b>['+esc(invite.crewTag)+']</b> ':'')+esc(invite.crewName):'Sem Tripulação';
+        return '<article class="activity-invite-card" data-invite-id="'+esc(invite.id)+'" aria-label="'+label+' de '+esc(invite.name)+'">'+
+          '<header><span class="activity-invite-icon"><img src="'+icon+'" alt=""></span>'+
+          '<div class="activity-invite-identity"><span>'+label+'</span><strong>'+esc(invite.name)+'</strong><small>'+crew+'</small></div></header>'+
+          '<footer><button class="ui-button activity-invite-accept" type="button" data-answer="yes"><span aria-hidden="true">✓</span>Aceitar</button>'+
+          '<button class="ui-button activity-invite-decline" type="button" data-answer="no">Recusar</button></footer></article>';
+      }).join('');
+      for(const button of inviteTray.querySelectorAll('button')){
+        button.disabled=inviteBusy||!o.canWrite();
+        if(focusId&&button.closest('[data-invite-id]').dataset.inviteId===focusId&&button.dataset.answer===active.dataset.answer)
+          button.focus({preventScroll:true});
+      }
+    }
+    inviteTray.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-answer]');if(!button||button.disabled||inviteBusy)return;
+      const invite=invitations.find(i=>i.id===button.closest('[data-invite-id]').dataset.inviteId);if(!invite)return;
+      const {action,key}=inviteTypes[invite.kind],accept=button.dataset.answer==='yes';
+      inviteBusy=true;paintInvites();
+      try{
+        await o.command(action,{[key]:invite.id,accept});
+        invitations=invitations.filter(i=>i.id!==invite.id);
+        if(accept&&invite.kind==='trade')o.openPanel('trade');
+        else o.alert(accept?'Convite aceito.':'Convite recusado.');
+      }catch(error){o.alert(errorMessage(error));}
+      finally{inviteBusy=false;paintInvites();void pollBadge();}
+    });
     let inbox=[];
     function setBadges(next){
       const was=Number(badges.unreadMessages)||0;
-      badges=next;
+      badges=next;invitations=next.incomingInvites||[];paintInvites();
       for(const [key,name] of Object.entries(badgeKey)){
         const b=document.querySelector('[data-social-badge="'+key+'"]'),n=Number(next[name])||0;
         if(b){b.hidden=n===0;b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' pendências');}
@@ -618,8 +663,10 @@
       if(timer||!online())return;
       void pollBadge();let ticks=0;
       timer=setInterval(()=>{
-        if(!online()||document.hidden)return;
-        if(++ticks%5===0)void pollBadge();
+        if(!online()){inviteTray.hidden=true;inviteStamp='';return;}
+        if(document.hidden)return;
+        paintInvites();
+        if(++ticks%3===0)void pollBadge();
         if(view&&(view==='trade'||ticks%3===0))void refreshPanel();
         if(chat.classList.contains('hud-open')&&privateOn&&ticks%2===0)void refreshThread();
       },1800);

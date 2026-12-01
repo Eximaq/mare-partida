@@ -1,6 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.MareWeeklyAdmirals=api;})(globalThis,()=>{
  'use strict';
  // Skill tile = 64 world units (four 16-unit navigation cells).
+ const interval=(globalThis.MareCharacters||(typeof module==='object'&&module.exports?require('./character-system.js'):null))?.monsterAttackInterval||2/3;
  const tile=64,roster=Object.freeze({aokiji:Object.freeze({name:'Aokiji',height:154,line:5,width:.43,radius:5,element:'ice'}),akainu:Object.freeze({name:'Akainu',height:150,line:6,width:.47,radius:3.4,element:'magma'}),kizaru:Object.freeze({name:'Kizaru',height:156,radius:1.5,chain:4,element:'light'})});
  // Ace's dungeon has 304,088 HP, 4,527 physical and 1,674 magical defense.
  // Use a rounded comparable baseline for these 300,000 HP weekly variants.
@@ -10,8 +11,8 @@
  function balanceProfile(id,profile={}){if(!valid(id))throw Error('weekly_admiral_invalid');
   // attack=1 is only an adapter to the legacy spawn shape; every weekly hit
   // uses attackAmount against its own defender; no prior flat damage is used.
-  return {speed:90,reach:66,attackSec:2.8,aoeCooldown:12,aoeWindup:1.15,level:levels[id],leash:700,...profile,
-   hp:balance.hp,defense:balance.defense,magicDefense:balance.magicDefense,attack:1,aoeMultiplier:1,aoeRadius:Math.min(240,roster[id].radius*tile)};
+  return {speed:90,reach:66,aoeCooldown:12,aoeWindup:1.15,level:levels[id],leash:700,...profile,
+   attackSec:interval,hp:balance.hp,defense:balance.defense,magicDefense:balance.magicDefense,attack:1,aoeMultiplier:1,aoeRadius:Math.min(240,roster[id].radius*tile)};
  }
  function defaultConfig(id,{spawn,entry}){return {mapId:'marineford',spawn:{...spawn},entry:{...entry},maxPlayers:16,minLevel:1,durationMinutes:45,balanceApproved:false,profile:balanceProfile(id)};}
  const dirs=Object.freeze({north:Object.freeze({x:0,y:-1}),east:Object.freeze({x:1,y:0}),south:Object.freeze({x:0,y:1}),west:Object.freeze({x:-1,y:0})});
@@ -51,9 +52,9 @@
   const impactAt=now+(kind==='aoe'?b.profile.aoeWindup*1000:kind==='punch'?450:500);
   const hops=geometry?.kind==='chain'?chain(living,origin,geometry.range,nav):[];
   if(geometry?.kind==='chain'&&!hops.length)return false;
-  const endAt=impactAt+(kind==='punch'?420:geometry?.kind==='chain'?(hops.length+1)*127+190:1450);
+  const endAt=impactAt+(kind==='punch'?interval*1000-450:geometry?.kind==='chain'?(hops.length+1)*127+190:1450);
   b.action={id:b.id+':'+(++b.seq),kind,origin,geometry,facing:b.emberFacing,targetId:focus.id,hops,startedAt:now,impactAt,endAt,impacted:false,hitIds:{},nextHop:0};
-  b.attackCount++;b.nextPunchAt=Math.max(b.nextPunchAt,endAt+200,now+b.profile.attackSec*1000);
+  b.attackCount++;b.nextPunchAt=kind==='punch'?now+interval*1000:Math.max(b.nextPunchAt,endAt+200);
   if(kind==='aoe')b.nextAoeAt=now+b.profile.aoeCooldown*1000;
   if(kind==='special')b.nextSpecialAt=now+b.profile.aoeCooldown*850;
   return true;
@@ -72,7 +73,7 @@
   const a=b.action,hits=[];
   if(a){
    const push=t=>{if(!t||Object.hasOwn(a.hitIds,t.id))return;a.hitIds[t.id]=true;hits.push({attackId:a.id,targetId:t.id,kind:a.kind});};
-   if(now>=a.endAt){b.action=null;return hits;}
+   if(now>=a.endAt&&a.impacted)b.action=null;
    if(now>=a.impactAt){
     if(a.geometry?.kind==='chain'){
      while(a.nextHop<a.hops.length&&now>=a.impactAt+a.nextHop*127){
@@ -86,7 +87,8 @@
       if(hit&&nav.projectileClear(a.origin,target.hero))push(target);}
     }
    }
-   return hits;
+   if(now<a.endAt)return hits;
+   b.action=null;
   }
   const focus=(b.partyTaunt?.until>now&&living.find(a=>a.id===b.partyTaunt.targetId))||living.find(a=>a.id===b.partyTargetId)||living.slice().sort((a,z)=>distance(b,a.hero)-distance(b,z.hero)||a.id.localeCompare(z.id))[0];
   b.partyTargetId=focus.id;turn(b,focus.hero);

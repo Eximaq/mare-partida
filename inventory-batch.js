@@ -1,9 +1,43 @@
 'use strict';
 ((root)=>{
- const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','drop-boost']);
+ const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','drop-boost','change-class','change-faction']);
  const quantity=item=>item?.quantity??item?.qty??1;
+ const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book']);
+ const stackLimit=99999;
+ const isStackable=def=>consumableKinds.has(def?.kind);
+ function stackKey(item,defs){
+  const def=defs[item.def];
+  if(!isStackable(def))return null;
+  const {id,origin,obtainedAt,qty,rarity,...traits}=item;
+  return JSON.stringify({...Object.fromEntries(Object.entries(traits).sort(([a],[b])=>a.localeCompare(b))),rarity:rarity??def.rarity});
+ }
+ function compact(inventory,defs,reserved=new Set()){
+  const indices=new Map(),result=[];
+  for(const item of inventory){
+   const key=reserved.has(item.id)?null:stackKey(item,defs);
+   const index=key===null?undefined:indices.get(key);
+   const previous=index===undefined?null:result[index];
+   if(previous&&quantity(previous)+quantity(item)<=stackLimit){
+    const origin=previous.origin===item.origin?previous.origin:defs[item.def].kind==='pearl-box'?'Impel Down':'Origens variadas';
+    result[index]={...previous,qty:quantity(previous)+quantity(item),...(origin?{origin}:{})};
+   }else{
+    if(key!==null)indices.set(key,result.length);
+    result.push(item);
+   }
+  }
+  return result;
+ }
+ function consume(inventory,id,count=1){
+  const index=inventory.findIndex(item=>item.id===id);
+  const item=inventory[index],available=quantity(item);
+  if(!item||!Number.isSafeInteger(count)||count<1||count>available)return null;
+  const result=inventory.slice(),left=available-count;
+  if(left)result[index]={...item,qty:left};
+  else result.splice(index,1);
+  return result;
+ }
  const price=item=>Math.round(14+item.level*7+item.plus*18);
  function reason(item,defs,equipment={}){if(!item)return 'Item não encontrado';if(Object.values(equipment).some(i=>i?.id===item.id))return 'Item equipado';if(item.locked)return 'Item bloqueado';if(item.reserved)return 'Item reservado';const def=defs[item.def];if(!def||def.id==='kairoseki-xp-boost'||protectedKinds.has(def.kind))return 'Este item não pode ser vendido ao NPC';return '';}
  function preview(state,ids,defs){const rows=[],seen=new Set();let error='';for(const id of ids){if(seen.has(id)){error='Seleção repetida';break;}seen.add(id);const item=state.inventory.find(i=>i.id===id);const problem=reason(item,defs,state.equipment);if(problem){error=problem;break;}const count=quantity(item),unitPrice=price(item);if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(unitPrice)||unitPrice<0){error='Quantidade ou preço inválido';break;}rows.push({itemId:id,quantity:count,unitPrice,name:defs[item.def].name,total:count*unitPrice});}if(!ids.length)error='Selecione ao menos um item';const total=rows.reduce((n,r)=>n+r.total,0),items=rows.map(({itemId,quantity,unitPrice})=>({itemId,quantity,unitPrice}));return {rows,items,total,error,fingerprint:JSON.stringify([items,error])};}
- const api={price,quantity,reason,preview};root.MareInventoryBatch=api;if(typeof module!=='undefined')module.exports=api;
+ const api={price,quantity,reason,preview,isStackable,compact,consume,stackLimit};root.MareInventoryBatch=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

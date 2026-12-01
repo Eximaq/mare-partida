@@ -1,3 +1,4 @@
+import {recordActivity} from '../characters/contracts.js';
 import {sendOfficialMail} from '../characters/mail.js';
 import {effectiveXp} from '../characters/contracts.js';
 import {rewardBoosts} from '../characters/kairoseki.js';
@@ -24,6 +25,7 @@ const require = createRequire(import.meta.url),
   forge = require("../../../../forge-system.js");
 const catalog = getGameCatalog(),
   defs = catalog.items;
+export const inventoryBatch=require('../../../../inventory-batch.js');
 const {potions,potionRules,potionRecovery}=require('../../../../item-catalog.js');
 const merchant=require('../../../../lobby-world.js').npcs.donquixote;
 const hash = (v: unknown) =>
@@ -67,10 +69,10 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
    });
   }
   if(random()<Math.min(1,r.potionChance*lootMultiplier*dropMultiplier))after.potions=Math.min(1000000000,after.potions+r.potions);
-  if(require('../../../../haki-system.js').drop({...k.monster,source:k.monster.source??'world'},random,dropMultiplier)&&after.inventory.length<120){const def=defs.findIndex(d=>d.kind==='haki-book');if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');after.inventory.unshift(make(def,1,'epic',battle.hunt.get(k.area).name));}
+  if(require('../../../../haki-system.js').drop({...k.monster,source:k.monster.source??'world'},random,dropMultiplier)){const def=defs.findIndex(d=>d.kind==='haki-book');if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');const item=make(def,1,'epic',battle.hunt.get(k.area).name);const packed=await compactInventoryStacks(client,id,[...after.inventory,item]);if(packed.length<=catalog.capacity)after.inventory=packed;}
 
  }
- if(passives.grant){if(after.inventory.length>=120)throw new AuthFault(409,'inventory_full');after.inventory.push(passives.grant);}
+ if(passives.grant){after.inventory=await compactInventoryStacks(client,id,[...after.inventory,passives.grant]);if(after.inventory.length>120)throw new AuthFault(409,'inventory_full');}
  if(BigInt(state.gold)+gold>maxGold||BigInt(state.experience)+xp>maxGold)throw new AuthFault(409,'progression_limit');
  await writeInventory(client,id,after);
  await client.query('UPDATE mare_game.character_progression SET gold=gold+$2,experience=experience+$3 WHERE character_id=$1',[id,gold.toString(),xp.toString()]);
@@ -78,14 +80,14 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  return {xp,gold,xpBySpawn};
 }
 export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
-  if(item.qty!==undefined&&!['haki-fragment','sword-fragment'].includes(String(defs[item.def]?.kind)))throw new AuthFault(503,'original_inventory_unavailable');
+  if(item.qty!==undefined&&!inventoryBatch.isStackable(defs[item.def])&&!['haki-fragment','sword-fragment'].includes(String(defs[item.def]?.kind)))throw new AuthFault(503,'original_inventory_unavailable');
   if(owner&&item.boundToCharacter&&item.boundToCharacter!==owner)throw new AuthFault(503,'original_inventory_unavailable');
   const def=defs[item.def];
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-collection'&&(item.binding||item.boundToCharacter||item.materialId!==undefined||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
-  if((def?.kind==='xp-boost'||def?.kind==='drop-boost')&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
+  if(inventoryBatch.isStackable(def)&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
   if((item.binding==='character')!==!!item.boundToCharacter)throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='akuma-fragment'&&(item.materialId!==def.materialId||item.rank!==def.rank||!item.quantity))throw new AuthFault(503,'original_inventory_unavailable');
 }
@@ -173,11 +175,21 @@ export async function persistEquipmentWear(client:PoolClient,id:string,inventory
       .filter(item=>item&&forge.hasDurability(item,defs)).map(item=>[item!.id,forge.durabilityOf(item)])),
   };
 }
+export async function reservedInventoryItems(client:PoolClient,id:string){
+  const present=(await client.query("SELECT to_regclass('mare_game.social_trade_reservations') present")).rows[0].present;
+  const reserved=present?(await client.query('SELECT item_id FROM mare_game.social_trade_reservations WHERE character_id=$1',[id])).rows:[];
+  return new Set<string>(reserved.map(row=>row.item_id));
+}
+export async function compactInventoryStacks(client:PoolClient,id:string,items:OriginalItemInstance[]){
+  const packed=inventoryBatch.compact(items,defs);
+  return packed.length===items.length?items:inventoryBatch.compact(items,defs,await reservedInventoryItems(client,id));
+}
 export async function writeInventory(
   client: PoolClient,
   id: string,
   i: OriginalInventory,
 ) {
+  i.inventory=await compactInventoryStacks(client,id,i.inventory);
   valid(i,id);
   try {
     await client.query(
@@ -446,6 +458,9 @@ export async function mutateOriginalInventory(
       const item=i.inventory.find(x=>x.id===input.payload.itemId);
       if(!item||defs[item.def]?.kind!==kind||item.locked||(item.boundToCharacter&&item.boundToCharacter!==id))
         throw new AuthFault(409,'item_protected');
+      const quantity=input.payload.quantity??1,remaining=inventoryBatch.consume(i.inventory,item.id,quantity);
+      if(!remaining)throw new AuthFault(409,'item_quantity_insufficient');
+      await assertEquipmentTransferReady(client,id,[item.id]);
       const {shop,contracts}=(await client.query(`
         SELECT to_regprocedure('mare_game.spend_kairoseki(uuid,integer,integer,boolean)') IS NOT NULL shop,
                to_regclass('mare_game.contract_daily_cycles') IS NOT NULL contracts
@@ -456,20 +471,23 @@ export async function mutateOriginalInventory(
       if(percent!==undefined&&!shop)throw new AuthFault(503,'kairoseki_unavailable');
       const setPercent=!drop&&shop;
       const updated=await client.query(
-        `UPDATE mare_game.character_progression SET ${column}=statement_timestamp()+interval '1 hour'${setPercent?', xp_boost_percent=$2':''}
-         WHERE character_id=$1 AND (${column} IS NULL OR ${column}<=statement_timestamp()) RETURNING ${column} until`,
-        setPercent?[id,percent??100]:[id],
+        `UPDATE mare_game.character_progression SET ${column}=GREATEST(statement_timestamp(),${column})+interval '1 hour'*$2::int${setPercent?', xp_boost_percent=$3':''}
+         WHERE character_id=$1${setPercent?` AND (${column} IS NULL OR ${column}<=statement_timestamp() OR xp_boost_percent=$3)`:''} RETURNING ${column} until`,
+        setPercent?[id,quantity,percent??100]:[id,quantity],
       );
       if(!updated.rowCount)throw new AuthFault(409,drop?'drop_boost_active':'xp_boost_active');
-      i.inventory=i.inventory.filter(x=>x.id!==item.id);
-      outcome=drop?{dropBoostUntil:updated.rows[0].until}:{xpBoostUntil:updated.rows[0].until};
+      i.inventory=remaining;
+      outcome={quantity,...(drop?{dropBoostUntil:updated.rows[0].until}:{xpBoostUntil:updated.rows[0].until})};
     } else if (input.action === "items.open-box") {
       const box=i.inventory.find(x=>x.id===input.payload.itemId);if(!box)throw new AuthFault(404,'item_not_found');
+      const quantity=input.payload.quantity??1;
+      if(quantity!==1&&defs[box.def]?.kind!=='pearl-box')throw new AuthFault(400,'invalid_request');
+      if(defs[box.def]?.kind==='pearl-box'&&i.inventory.length+quantity-Number(quantity===(box.qty??1))>120)throw new AuthFault(409,'inventory_full');
       const result=defs[box.def]?.kind==='epic-equipment-box'
         ?require('../../../../boss-dungeon-system.js').openEpicBox({...i,characterId:id},box.id,defs,random,Date.now())
-        :require('../../../../prison-system.js').openBox(i,box.id,defs,random,Date.now());
+        :require('../../../../prison-system.js').openBox(i,box.id,defs,random,Date.now(),quantity);
       if(!result.ok)throw new AuthFault(409,box.locked?'item_protected':'box_unavailable');
-      i={...i,inventory:result.state.inventory};outcome={consumed:box.id,created:result.item.id};
+      i={...i,inventory:result.state.inventory};outcome={consumed:box.id,quantity,created:result.items?.map((item:OriginalItemInstance)=>item.id)??[result.item.id]};
     } else if (input.action === "items.unequip") {
       const slot = input.payload.slot,
         item = i.equipment[slot];
@@ -554,6 +572,10 @@ export async function mutateOriginalInventory(
       i = valid(next,id);
       delta = BigInt(gold) - BigInt(state.gold);
       outcome = result.result;
+      if(operation.type==='upgrade')await recordActivity(client,id,'upgrade',input.requestId);
+      if(operation.type==='dismantle')await recordActivity(client,id,'dismantle',input.requestId,result.result.itemIds.length);
+      if(operation.type==='repair'||operation.type==='repairAll')await recordActivity(client,id,'repair',input.requestId,result.result.itemIds.length);
+      if(operation.type==='fuse'&&result.result.success)await recordActivity(client,id,'pearls',input.requestId);
     } else throw new AuthFault(400, "invalid_request");
   }
   valid(i);

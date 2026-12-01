@@ -47,6 +47,7 @@ export async function executeCharacterCommand(
     [characterId, sessionId, digest(input.control.token), input.control.epoch],
   );
   if (!controller.rowCount) throw new AuthFault(409, "control_conflict");
+  if(input.action==='weeklyBoss.execute')await authorizeWeeklyBoss(client,characterId,input.payload.op);
   const social = /^(friend|contact|message|mail|trade|market)\./.test(input.action);
   // Authority is checked on every replay. Credentials are deliberately excluded from storage
   // and identity, so a newly authorized controller can reconcile a lost response.
@@ -63,7 +64,6 @@ export async function executeCharacterCommand(
   }
   const cosmetic=isCosmeticCommand(input);
   const party=social?null:await lockParty(client,characterId);
-  if(input.action==='weeklyBoss.execute')await authorizeWeeklyBoss(client,characterId,input.payload.op);
   const weekly=await lockWeeklyBoss(client,characterId);
   let state = await readCharacterState(client, characterId);
   if (!social && state.version !== input.expectedVersion) throw new AuthFault(409, "state_version_conflict");
@@ -80,7 +80,7 @@ export async function executeCharacterCommand(
   if(weekly){
    const room=await weeklyRoom(client,weekly);
    if(room?.mode==='test'&&!['state.sync','weeklyBoss.execute','world.move','world.stop','battle.auto','battle.target','battle.skill','fruit.cast','fruit.transform','fruit.move'].includes(input.action))throw new AuthFault(409,'weekly_boss_test_isolated');
-   if(/^(party[.]|prison[.]|dungeon[.])/.test(input.action)||['world.travel','world.return','battle.first','profile.class'].includes(input.action))throw new AuthFault(409,'weekly_boss_leave_required');
+   if(/^(party[.]|prison[.]|dungeon[.])/.test(input.action)||['world.travel','world.return','battle.first','profile.change-class','profile.change-faction'].includes(input.action))throw new AuthFault(409,'weekly_boss_leave_required');
   }
   if(input.action==='weeklyBoss.execute'){weeklyBoss=await executeWeeklyBoss(client,characterId,input,state);state=await readCharacterState(client,characterId);}
 

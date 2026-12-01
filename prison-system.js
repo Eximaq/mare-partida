@@ -10,7 +10,7 @@
   const milestones=Object.freeze(Array.from({length:FLOOR_COUNT},(_,i)=>i+1));
   const boxes=Object.freeze([1,2,3].map(level=>Object.freeze({
     name:`Caixa de Pérolas Nível ${level}`,kind:'pearl-box',boxLevel:level,
-    slot:'consumable',boxQuantity:1,rarity:['common','uncommon','rare'][level-1],
+    slot:'consumable',stackLimit:99999,rarity:['common','uncommon','rare'][level-1],
     attack:0,defense:0,hp:0,symbol:'▣',icon_path:`assets/ui/items-hd/impel-pearl-box-${level}.webp`
   })));
   function multiplier(floor){if(!validFloor(floor))throw Error('Andar inválido');return Math.pow(characters.monsterBalance.prisonFloorGrowth,Math.min(49,floor-1))*Math.pow(1.016,Math.max(0,Math.min(25,floor-50)))*Math.pow(1.075,Math.max(0,floor-75));}
@@ -22,8 +22,11 @@
       result[key]=base[key]===0?0:Math.max(1,Math.round(base[key]*factor));
     }
     const lateAttack=Math.pow(1.06,Math.max(0,floor-75));
+    const climb=(floor-1)/(FLOOR_COUNT-1);
     const p=characters.monsterProfile({level:floor,maxHP:result.hp,attack:Math.round(result.atk*lateAttack),defense:result.def,speed:base.speed,attackSec:base.attackSec??2.1},{bossStats:base.prisonElite?{hp:1.65,attack:1.35,defense:1.18}:undefined});
-    return {...result,hp:p.maxHP,atk:p.attack,def:p.defense,magicDefense:p.magicDefense,speed:p.speed,attackSec:Math.max(1.4,p.attackSec*1.5),accuracy:p.accuracy,attributePoints:p.attributePoints};
+    return {...result,impelCurveRevision:1,hp:Math.round(p.maxHP*(1.05+.25*climb)),atk:Math.round(p.attack*(1.04+.16*climb)),
+      def:Math.round(p.defense*(1.03+.12*climb)),magicDefense:Math.round(p.magicDefense*(1.03+.12*climb)),
+      speed:p.speed,attackSec:p.attackSec,accuracy:p.accuracy,attributePoints:p.attributePoints};
   }
   const rewardFor=floor=>validFloor(floor)?{kind:'pearl-box',level:floor<15?1:floor<30?2:3,quantity:1}:null;
   const isBossFloor=floor=>validFloor(floor)&&floor%5===0;
@@ -105,21 +108,31 @@
   const canDrop=(kind,source)=>!['pearl','gem','pearl-box'].includes(kind)||source==='impel-down';
   const allItems=save=>[...(save.inventory||[]),...Object.values(save.equipment||{}).filter(Boolean)];
   const unique=save=>new Set(allItems(save).map(i=>i.id)).size===allItems(save).length;
-  function openBox(original,id,defs,random=Math.random,now=Date.now()){
+  const batch=()=>root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
+  function openBox(original,id,defs,random=Math.random,now=Date.now(),quantity=1){
     const fail=message=>({ok:false,message});
     if(!original||!Array.isArray(original.inventory)||original.inventory.length>CAPACITY||!unique(original))return fail('Inventário inválido.');
     const item=original.inventory.find(i=>i.id===id),box=defs[item?.def];
     if(!item||box?.kind!=='pearl-box'||!boxes.some(b=>b.boxLevel===box.boxLevel))return fail('Caixa não encontrada.');
     if(item.locked)return fail('Desbloqueie a caixa antes de abrir.');
+    const total=batch().quantity(item);
+    if(!Number.isSafeInteger(quantity)||quantity<1||quantity>total||quantity>CAPACITY)return fail('Quantidade inválida.');
+    if(original.inventory.length+quantity-Number(total===quantity)>CAPACITY)return fail('Libere espaço na mochila para receber as pérolas.');
     const candidates=defs.map((d,index)=>({...d,index})).filter(d=>d.kind==='pearl'&&Number(d.pearlId?.split('_').at(-1))===box.boxLevel);
     if(candidates.length!==5)return fail('Catálogo de pérolas incompleto.');
     try{
-      const roll=random();if(!Number.isFinite(roll)||roll<0||roll>=1)throw Error('RNG inválido');
-      const chosen=candidates[Math.floor(roll*candidates.length)],newId='pearl-from-'+id;
-      if(allItems(original).some(i=>i.id===newId))return fail('Identidade de recompensa duplicada.');
-      const save=migrate(original),pearl={id:newId,def:chosen.index,pearlId:chosen.pearlId,level:1,plus:0,locked:false,obtainedAt:now,origin:`${item.origin||'Impel Down'} · ${box.name}`};
-      save.inventory.splice(save.inventory.findIndex(i=>i.id===id),1,pearl);
-      return {ok:true,state:save,item:pearl,name:chosen.name};
+      const existing=new Set(allItems(original).map(i=>i.id)),opened=[];
+      for(let index=0;index<quantity;index++){
+        const roll=random();if(!Number.isFinite(roll)||roll<0||roll>=1)throw Error('RNG inválido');
+        const chosen=candidates[Math.floor(roll*candidates.length)],newId=item.qty===undefined?'pearl-from-'+id:'pearl-'+crypto.randomUUID();
+        if(existing.has(newId))return fail('Identidade de recompensa duplicada.');
+        existing.add(newId);
+        opened.push({id:newId,def:chosen.index,pearlId:chosen.pearlId,level:1,plus:0,locked:false,obtainedAt:now,origin:`${item.origin||'Impel Down'} · ${box.name}`});
+      }
+      const save=migrate(original),index=save.inventory.findIndex(i=>i.id===id);
+      const remaining=total>quantity?[{...item,qty:total-quantity}]:[];
+      save.inventory.splice(index,1,...remaining,...opened);
+      return {ok:true,state:save,item:opened[0],items:opened,name:candidates.find(c=>c.index===opened[0].def).name};
     }catch{return fail('A caixa não foi aberta; nenhum item foi consumido.');}
   }
   function createSystem({available=false}={}){
@@ -130,23 +143,26 @@
       if(!canEnter(save,floor))return null;
       return {floor,autoEnter:p.options.autoAdvance&&!(p.options.pauseBeforeBoss&&isBossFloor(floor))};
     }
-    function claimMilestone(original,floor,defs){
+    function claimMilestone(original,floor,defs,reserved){
       if(!available)return {ok:false,message:'Impel Down está temporariamente indisponível.'};
       const save=migrate(original),p=save.impelDown,reward=rewardFor(floor);
       if(!reward||floor>p.cleared||p.claimed.includes(floor))return {ok:false,message:'Marco indisponível ou já recebido.'};
       const def=defs.findIndex(d=>d.kind==='pearl-box'&&d.boxLevel===reward.level),id=`impel-milestone-${floor}`;
-      if(def<0||!Array.isArray(save.inventory)||save.inventory.length>=CAPACITY||!unique(save)||allItems(save).some(i=>i.id===id))return {ok:false,message:'Recompensa pendente. Confira o catálogo e o espaço na mochila.'};
-      save.inventory.push({id,def,level:1,plus:0,locked:false,rarity:defs[def].rarity,origin:`Impel Down · Andar ${floor}`});p.claimed.push(floor);
-      return {ok:true,state:save,reward};
+      if(def<0||!Array.isArray(save.inventory)||!unique(save)||allItems(save).some(i=>i.id===id))return {ok:false,message:'Recompensa pendente. Confira o catálogo e o espaço na mochila.'};
+      const item={id,def,level:1,plus:0,locked:false,rarity:defs[def].rarity,origin:`Impel Down · Andar ${floor}`};
+      const inventory=batch().compact([...save.inventory,item],defs,reserved);
+      if(inventory.length>CAPACITY)return {ok:false,message:'Recompensa pendente. Confira o espaço na mochila.'};
+      save.inventory=inventory;p.claimed.push(floor);
+      return {ok:true,state:save,reward,item};
     }
-    function completeFloor(original,floor,victory,defs){
+    function completeFloor(original,floor,victory,defs,reserved){
       if(!canEnter(original,floor)||victory!==true)return {ok:false,message:'Vitória sequencial necessária; sistema pode estar indisponível.'};
       const save=migrate(original);save.impelDown.cleared=floor;
       if(save.impelDown.encounter?.floor===floor){
         save.impelDown.lastEncounter={...save.impelDown.encounter};delete save.impelDown.encounter;
       }
       if(rewardFor(floor)){
-        const grant=claimMilestone(save,floor,defs);
+        const grant=claimMilestone(save,floor,defs,reserved);
         return grant.ok?{...grant,next:nextAction(grant.state)}:{ok:true,state:save,rewardPending:true,next:nextAction(save)};
       }
       return {ok:true,state:save,next:nextAction(save)};

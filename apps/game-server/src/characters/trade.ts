@@ -5,7 +5,7 @@ import type {PoolClient} from 'pg';
 import type {CharacterCommand,OriginalItemInstance} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {assertEquipmentTransferReady,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {assertEquipmentTransferReady,inventoryBatch,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {assertSocialContactAllowed,isSocialCharacterOnline} from './social-contacts.js';
 
 import {readSwordCollection,routeSwordItems,storeSwordCollection} from './sword-collection-store.js';
@@ -239,8 +239,9 @@ function receive(inventory:Item[],incoming:Offer[]){
       if(left)result.push(left===quantity?item:{...item,qty:left});
     }else result.push(item);
   }
-  if(result.length>capacity)throw new AuthFault(409,'trade_inventory_full');
-  return result;
+  const packed=inventoryBatch.compact(result,items);
+  if(packed.length>capacity)throw new AuthFault(409,'trade_inventory_full');
+  return packed;
 }
 
 async function settle(client:PoolClient,t:TradeRow,id:string){

@@ -4182,3 +4182,111 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 .hierarchy-portrait .contact-face > * { grid-area: 1 / 1; }
 .hierarchy-portrait .contact-face canvas { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .hierarchy-portrait .contact-face:has(canvas[data-ready]) > span { visibility: hidden; }
+
+#app .incoming-activity-invites {
+  position: fixed;
+  z-index: 80;
+  inset: clamp(76px, 12vh, 112px) max(14px, env(safe-area-inset-right)) auto auto;
+  display: grid;
+  gap: 8px;
+  width: min(286px, calc(100vw - 28px));
+  max-height: min(58dvh, 480px);
+  overflow: auto;
+  pointer-events: none;
+  scrollbar-width: thin;
+  font-family: var(--glass-type);
+}
+#app .incoming-activity-invites[hidden] { display: none; }
+#app .activity-invite-card {
+  pointer-events: auto;
+  display: grid;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--glass-line);
+  border-radius: 10px;
+  background: linear-gradient(145deg, #202020ec, #111113f4 75%);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--glass-shadow);
+  color: #f5f6f8;
+}
+#app .activity-invite-card header {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+#app .activity-invite-icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  background: linear-gradient(145deg, #3e3527, #19191a);
+}
+#app .activity-invite-icon img { width: 23px; height: 23px; object-fit: contain; }
+#app .activity-invite-identity { display: grid; gap: 2px; min-width: 0; }
+#app .activity-invite-identity > span { color: var(--glass-gold); font: 700 11px/1.3 var(--glass-type); }
+#app .activity-invite-identity strong { color: #fff8e8; font: 750 15px/1.2 var(--glass-type); }
+#app .activity-invite-identity small { color: var(--glass-muted); font: 500 11px/1.35 var(--glass-type); }
+#app .activity-invite-identity small b { color: var(--glass-gold); }
+#app .activity-invite-identity :is(strong, small) { overflow-wrap: anywhere; }
+#app .activity-invite-card footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#app .activity-invite-card button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #ffffff26;
+  border-image: none;
+  border-radius: 6px;
+  background: #ffffff0a;
+  color: #e9eaee;
+  box-shadow: none;
+  font: 700 12px/1.2 var(--glass-type);
+  text-transform: none;
+  text-shadow: none;
+}
+#app .activity-invite-card .activity-invite-accept {
+  border-color: #d4ad5d9e;
+  background: linear-gradient(#43341f, #292217);
+  color: #ffe1a3;
+}
+#app .activity-invite-card button:hover:not(:disabled) { border-color: #e6c577; background: #403323; }
+#app .activity-invite-card button:focus-visible { outline: 2px solid #f3d58a; outline-offset: 2px; }
+#app .activity-invite-card button:disabled { opacity: .55; }
+@media (max-width: 760px) {
+  #app .incoming-activity-invites {
+    inset: clamp(74px, 15vh, 114px) max(8px, env(safe-area-inset-right)) auto auto;
+    width: min(220px, calc(100vw - 16px));
+    max-height: 44dvh;
+  }
+  #app .activity-invite-card { padding: 8px; gap: 8px; }
+  #app .activity-invite-card header { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
+  #app .activity-invite-icon img { width: 19px; height: 19px; }
+  #app .activity-invite-card button { min-height: 44px; }
+}
+@media (max-width: 760px) and (min-height: 540px) {
+  #app.hud-nautical .incoming-activity-invites {
+    top: calc(var(--profile-bottom, 248px) + 114px);
+    max-height: calc(100dvh - var(--profile-bottom, 248px) - 204px);
+  }
+}
+.identity-consumable, .identity-consumable label { display: grid; gap: .5rem; }
+#dialogBody .identity-consumable select { width: 100%; color: #ede9df; background: #151619; border: 1px solid #8e704477; border-radius: .35rem; padding: .45rem; }
+
+.crew-contract-profession {
+  display: grid; gap: .4rem; padding: .65rem .8rem; background: #111317e6;
+  border: 1px solid #bc975642; border-radius: .55rem; margin-bottom: .55rem;
+}
+.crew-contract-profession .crew-profession-label strong { color: #efce8b; }
+.crew-contract-profession .crew-profession-label small { display: block; color: #c1bdba; }
+.contract-card[data-state="locked"] .contract-state { color: #b6af9d; }
+
+.box-quantity { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#dialogBody .box-quantity input { color: #ede9df; background: #101215; border: 1px solid #8e704477; border-radius: .3rem; padding: .25rem; width: 4rem; }

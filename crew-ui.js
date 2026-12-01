@@ -75,7 +75,8 @@
     const entries=(data.history||[]).map(entry=>row(entry.title,date(entry.creditedAt),'<b>+'+number(entry.xp)+' XP</b>')).join('');
     const history=collapseHistory?(entries?'<details class="crew-secondary"><summary>Histórico de XP</summary>'+entries+'</details>':''):
       section('Histórico de XP',entries||empty('Nenhum crédito registrado.'));
-    return '<div class="crew-contracts">'+(week?'<p class="crew-cycle"><b>'+number(week.earnedXp)+' / '+number(week.limit)+' XP</b><span>Renova em '+escape(date(week.endAt))+'</span></p>':'')+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+
+    const summary=collapseHistory?'':'<header class="crew-contract-profession"><div class="crew-profession-label">'+professionIcon(data.profession)+'<div><strong>'+escape(profession?.name||professions[data.profession])+'</strong><small>Nv. '+number(data.level)+' · Contratos da profissão</small></div></div>'+progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'</header>';
+    return '<div class="crew-contracts">'+summary+(week?'<p class="crew-cycle"><b>'+number(week.earnedXp)+' / '+number(week.limit)+' XP</b><span>Renova em '+escape(date(week.endAt))+'</span></p>':'')+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+
       history+'</div>';
   }
   function ranking(list){

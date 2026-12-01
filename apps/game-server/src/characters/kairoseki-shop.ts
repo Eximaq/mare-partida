@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {compactInventoryStacks,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {kairosekiProducts,spendKairoseki,type KairosekiProduct} from './kairoseki.js';
 
 export async function buyKairosekiProduct(client:PoolClient,id:string,product:KairosekiProduct){
@@ -12,12 +12,12 @@ export async function buyKairosekiProduct(client:PoolClient,id:string,product:Ka
     if(!stock)throw new AuthFault(409,'original_inventory_required');
     const catalog=getGameCatalog(),def=catalog.items.findIndex(item=>item.id===offer.item);
     if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');
-    if(stock.inventory.length>=catalog.capacity)throw new AuthFault(409,'inventory_full');
-    await spendKairoseki(client,id,offer.price);
-    stock.inventory.unshift({
+    stock.inventory=await compactInventoryStacks(client,id,[...stock.inventory,{
       id:randomUUID(),def,level:1,plus:0,rarity:'epic',locked:false,obtainedAt:Date.now(),
       origin:'Loja de Kairoseki',binding:'character',boundToCharacter:id,
-    });
+    }]);
+    if(stock.inventory.length>catalog.capacity)throw new AuthFault(409,'inventory_full');
+    await spendKairoseki(client,id,offer.price);
     await writeInventory(client,id,stock);
   }else{
     await spendKairoseki(client,id,offer.price,offer.days);

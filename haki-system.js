@@ -66,7 +66,10 @@
     if(next.has_haki_unlocked)return {ok:false,message:'Seu Haki já foi despertado. O livro foi preservado.'};
     if(g.level<rules.level)return {ok:false,message:'Alcance o nível 50 antes de consumir o Livro da Vontade.'};
     if(!item||item.locked||defs[item.def]?.kind!=='haki-book')return {ok:false,message:'Tenha um Livro da Vontade desbloqueado na mochila.'};
-    next.inventory=next.inventory.filter(i=>i.id!==itemId);next.has_haki_unlocked=true;next.haki.unlocked=true;next.haki.current=100;
+    const batch=root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
+    const inventory=batch.consume(next.inventory,itemId);
+    if(!inventory)return {ok:false,message:'Quantidade de livros inválida.'};
+    next.inventory=inventory;next.has_haki_unlocked=true;next.haki.unlocked=true;next.haki.current=100;
     return {ok:true,state:next};
   }
   function eligibleBoss(m){return !!m&&(m.boss===true||m.type==='boss')&&['world','daily'].includes(m.source)&&Number.isFinite(m.level)&&m.level>=rules.minBossLevel;}
