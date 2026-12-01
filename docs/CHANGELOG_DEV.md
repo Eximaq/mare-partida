@@ -1,3 +1,7 @@
+## 01/12/2026 — Oferta de Coby e saldos na HUD móvel
+
+Base `ac8b1422a`, PR #415. O acesso à oferta fica abaixo do BETA. A compra custa 1.000.000 de Berry e entrega um Visual Completo negociável. Berry, Kairoseki e VIP voltam ao perfil compacto do celular. [Implementação e verificação](VISUAL-COMPLETO-COBY.md).
+
 ## 30/11/2026 — Vidro preto, chat, títulos e recompensas
 
 - Compacta os canais do porto, lista títulos em Meu Perfil e adiciona ações sociais a personagens e remetentes no chat.

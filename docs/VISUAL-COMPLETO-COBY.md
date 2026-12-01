@@ -74,3 +74,18 @@ A validação dos PNGs, a revisão visual de cada ciclo e a execução em navega
 O snapshot desta integração foi obtido do `item-catalog.js` sem alterações em `ebd793cd57ad341345ec425fd7585f18473e81bb`: **251 definições existentes**, incluindo Luffy, os dois boosts e as trocas de classe/facção. O teste fixa o hash de todas essas definições e das regras de inventário em `fbc444626872b8cac98651f494d920c47ab0ea46928c4baa8783cd6f41eed653`; Coby entra somente depois delas, no índice 251.
 
 Os snapshots anteriores dos prefixos 103 e 246 já falhavam nessa base. A causa foi isolada nas três caixas de pérolas, índices 58–60: [571e46d](https://github.com/Eximaq/mare-partida/commit/571e46d607e0bf12f5440acafe07f5492a0b7053) adicionou seus ícones e [3d820c7](https://github.com/Eximaq/mare-partida/commit/3d820c7b1f85cf9367b958fd3d2b8432a88ceb82) substituiu `boxQuantity:1` por `stackLimit:99999`. Reverter somente esses campos em memória reproduziu exatamente os três hashes antigos. A atualização dos testes reconhece essas alterações já presentes em `main` e protege integralmente a base atual; esta integração não altera caixas, regras de empilhamento ou migrações.
+
+### Oferta por Berry e painel móvel
+
+A arte do anúncio e o botão vieram dos dois PNGs fornecidos para a oferta. Os arquivos em `assets/ui/coby-offer/` preservam as dimensões de 1122×1402 e 2172×724, respectivamente. A janela usa a arte inteira e a posição do botão é calculada como proporção da imagem. O Coby fica diretamente abaixo do BETA, em uma coluna separada do painel do personagem. Na HUD móvel recolhida, a carteira volta a mostrar Berry, Kairoseki e VIP.
+
+A oferta usa o índice 251. A compra online usa o comando `items.buy-coby`, sem parâmetros de preço enviados pelo cliente. O servidor valida a capacidade e o saldo, debita 1.000.000 de Berry e grava uma unidade negociável e o recibo do comando na mesma transação. O recibo permite repetir o pedido pendente sem duplicar a entrega. O modo local salva os dois efeitos juntos no save da demonstração. O item entra na aba Visual e pode ser equipado pelo mesmo fluxo já existente.
+
+#### Verificação desta etapa
+
+- PostgreSQL isolado e API HTTP reais. Passaram saldo insuficiente, mochila cheia, preço enviado indevidamente pelo cliente, falha de gravação com rollback, dois envios simultâneos do mesmo pedido, versão antiga, recarga em nova sessão, negociação permitida e equipamento no slot de Visual Completo.
+- Chromium no desktop e celular. A arte ficou inteira, a posição da área de compra permaneceu proporcional, Escape e o botão de fechar funcionaram e o diálogo bloqueou movimento por clique e teclado. A compra local debitou uma vez e foi preservada no reload.
+- Dois clientes Chromium independentes com o servidor e o PostgreSQL de teste no mesmo Lobby confirmaram a compra por Berry, a pilha BETA/Coby, o VIP e os saldos visíveis e o desenho de Coby equipado para o comprador e para o outro jogador.
+- Os testes de assets, catálogo, consumidores, sete classes e prévia móvel foram mantidos e executados. Os checks gerais registrados no PR continuam aplicáveis.
+
+[Botão no desktop](coby-oferta/hud-pc.webp) · [Oferta no celular](coby-oferta/oferta-celular.webp).

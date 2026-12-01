@@ -23,7 +23,7 @@ import {mutateTalents} from './talents.js';
 import {isWorldAction,mutateWorld} from './world.js';
 import {claimContract} from './contracts.js';
 import {isBattleAction,mutateBattle,readBattle} from './battle.js';
-import {isOriginalAction,mutateOriginalInventory} from '../gameplay/inventory.js';
+import {buyCobyVisual,isOriginalAction,mutateOriginalInventory} from '../gameplay/inventory.js';
 import {mutateInventory,readInventory} from "./inventory.js";
 import type { PoolClient } from "pg";
 import { attributeKeys, characterCommandResultSchema, type CharacterCommand, type CharacterCommandResult } from "@mare/shared";
@@ -137,6 +137,7 @@ export async function executeCharacterCommand(
     await mutateHunt(client, characterId, input.requestId, input.action, state);
     state = await readCharacterState(client, characterId);
   }
+  if(input.action==='items.buy-coby'){await buyCobyVisual(client,characterId,state);state=await readCharacterState(client,characterId);}
   if(isOriginalAction(input.action)){await mutateOriginalInventory(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   let world;
   if(isWorldAction(input.action)){world=await mutateWorld(client,characterId,input,state);state=await readCharacterState(client,characterId);}

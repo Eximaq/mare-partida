@@ -418,6 +418,11 @@
         </span>
       </button>
     </header>
+    <div id="cobyOfferDock" class="coby-offer-dock">
+      <button type="button" id="cobyOfferOpen" class="coby-offer-trigger" aria-label="Ver oferta de Coby — Visual Completo" aria-haspopup="dialog" aria-controls="cobyOfferDialog">
+        <img src="assets/ui/coby-offer/button.png" width="2172" height="724" alt="" draggable="false">
+      </button>
+    </div>
 
     <main class="dashboard">
       <nav class="hud-launcher" aria-label="Janelas rápidas">
@@ -544,5 +549,15 @@
       </div>
     </div>
   </div>
+  <dialog id="cobyOfferDialog" class="coby-offer-dialog" aria-label="Oferta de Coby — Visual Completo">
+    <div class="coby-offer-toolbar">
+      <button type="button" id="cobyOfferClose" aria-label="Fechar oferta" autofocus>×</button>
+    </div>
+    <div class="coby-offer-art">
+      <img id="cobyOfferArt" data-src="assets/ui/coby-offer/offer.png" width="1122" height="1402" alt="Coby da Tripulação da Alvida. Visual Completo para todas as classes." draggable="false">
+      <button type="button" id="cobyOfferBuy" aria-describedby="cobyOfferStatus" disabled></button>
+    </div>
+    <p id="cobyOfferStatus" class="coby-offer-status" role="status" aria-live="polite"></p>
+  </dialog>
 </body>
 </html>

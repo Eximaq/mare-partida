@@ -40,13 +40,12 @@ body.online-game #devLauncher { display:none!important; }
   #onlinePerformance { top: auto; bottom: max(5px, env(safe-area-inset-bottom)); right: 8px; left: auto; transform: none; }
 }
 
-/* BETA is an independent companion to the profile, outside its layout. */
+/* The promotional buttons are stacked independently of the character profile. */
+.beta-offer-dock { --promotion-width: 138px; position: fixed; z-index: 29; display: grid; width: var(--promotion-width); gap: 2px; }
 #betaAnnouncementToggle {
-  position: fixed;
   display: grid;
   align-items: center;
-  z-index: 29;
-  width: 138px;
+  width: var(--promotion-width);
   height: 46px;
   min-height: 0;
   padding: 0;
@@ -58,7 +57,7 @@ body.online-game #devLauncher { display:none!important; }
   cursor: pointer;
   touch-action: manipulation;
 }
-#betaAnnouncementToggle.beta-unplaced { visibility: hidden; }
+.beta-offer-dock.beta-unplaced { visibility: hidden; }
 #betaAnnouncementToggle img {
   display: block;
   width: 100%;
@@ -69,10 +68,11 @@ body.online-game #devLauncher { display:none!important; }
 #betaAnnouncementToggle:focus-visible,
 #betaAnnouncementDialog .beta-close:focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
 @media (max-width: 760px) {
-  #betaAnnouncementToggle { width: 96px; height: 32px; }
+  .beta-offer-dock { --promotion-width: 96px; }
+  #betaAnnouncementToggle { height: 32px; }
 }
 @media (max-width: 350px) {
-  #betaAnnouncementToggle { width: 72px; }
+  .beta-offer-dock { --promotion-width: 72px; }
 }
 #betaAnnouncementDialog {
   --beta-art-size: min(860px, calc(100dvw - 24px), calc(100dvh - 90px));

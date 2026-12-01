@@ -8,6 +8,7 @@ import { authDatabase, placeAtMerchant } from "./auth-support.mjs";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
+import { itemTradeRestriction } from "../../apps/game-server/src/characters/item-negotiability.js";
 import { AuthService } from "../../apps/game-server/src/auth/service.js";
 import { getGameCatalog } from "../../apps/game-server/src/gameplay/catalog.js";
 const require = createRequire(import.meta.url),
@@ -291,6 +292,51 @@ test("merchant gates potion purchases and Mana restores 25 percent with the shar
     current = await f.read();
     assert.equal(current.state.gold, "50");
     assert.equal(current.originalInventory.manaPotions, 0);
+  }));
+
+test("Coby offer charges one million Berry once, preserves failures and delivers a tradable Visual Completo", async () =>
+  fixture(async (f) => {
+    const initial=await f.send(f.body("items.initialize"));
+    assert.equal(initial.status,200);
+    const current=await f.read(),version=current.state.version;
+    const purchase=f.body("items.buy-coby",{},version);
+    assert.equal((await f.send({...purchase,payload:{price:1}})).status,400);
+    assert.deepEqual(await f.send(purchase),{status:409,body:{error:"gold_insufficient"}});
+    assert.equal((await f.read()).state.gold,current.state.gold);
+    const saved=current.originalInventory.inventory;
+    const store=async (items:unknown[])=>f.pool.query(
+      "UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1",
+      [f.c.id,JSON.stringify(items)],
+    );
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=2100000 WHERE character_id=$1",[f.c.id]);
+    await store(Array.from({length:120},()=>gear()));
+    assert.deepEqual(await f.send(purchase),{status:409,body:{error:"inventory_full"}});
+    assert.equal((await f.read()).state.gold,"2100000");
+    await store(saved);
+    await f.pool.query(`CREATE FUNCTION mare_game.test_coby_rollback() RETURNS trigger LANGUAGE plpgsql AS $coby$
+      BEGIN RAISE EXCEPTION 'fixture_write_failed'; END; $coby$;
+      CREATE TRIGGER test_coby_rollback BEFORE UPDATE ON mare_game.game_inventory
+      FOR EACH ROW EXECUTE FUNCTION mare_game.test_coby_rollback()`);
+    assert.equal((await f.send(purchase)).status,503);
+    const afterError=await f.read();
+    assert.equal(afterError.state.gold,"2100000");
+    assert.deepEqual(afterError.originalInventory.inventory,saved);
+    await f.pool.query("DROP TRIGGER test_coby_rollback ON mare_game.game_inventory");
+    const [accepted,replay]=await Promise.all([f.send(purchase),f.send(purchase)]);
+    const other=await f.send(f.body("items.buy-coby",{},version));
+    assert.equal(accepted.status,200);
+    assert.deepEqual(replay,accepted);
+    assert.deepEqual(other,{status:409,body:{error:"state_version_conflict"}});
+    const nextLogin=await f.service.login("original-inventory@example.invalid","fixture");
+    const reloaded=await f.service.onlineState(nextLogin.token,f.c.id);
+    const delivered=reloaded.originalInventory.inventory.filter((item:any)=>defs[item.def]?.id==="visual_completo_coby");
+    assert.equal(reloaded.state.gold,"1100000");
+    assert.equal(delivered.length,1);
+    assert.equal(delivered[0].def,251);
+    assert.equal(itemTradeRestriction(delivered[0]),null);
+    assert.equal(delivered[0].qty??1,1);
+    assert.equal((await f.send(f.body("items.equip",{itemId:delivered[0].id},reloaded.state.version))).status,200);
+    assert.equal((await f.read()).originalInventory.equipment.visual_completo.id,delivered[0].id);
   }));
 
 test("original equip, lock, sale and unequip are owned-instance operations with original prices", async () =>
