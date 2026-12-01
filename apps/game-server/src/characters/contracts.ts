@@ -62,17 +62,19 @@ export async function recordDailyProgress(client:PoolClient,id:string,kills:any[
 type ActivityMission='impel'|'dungeon'|'upgrade'|'dismantle'|'pearls'|'repair'|'party'|'admiral'|'swords';
 // All callers own the character mutation lock. The receipt and both cycles commit together.
 export async function recordActivity(client:PoolClient,id:string,kind:ActivityMission,sourceId:string,quantity=1){
- if(!Number.isSafeInteger(quantity)||quantity<1)return;
+ if(!Number.isSafeInteger(quantity)||quantity<1)return false;
  const cycles=await recurringState(client,id);
- if(!cycles||!cycles.daily?.missions)return;
+ if(!cycles||!cycles.daily?.missions)return false;
  const receipt=await client.query('INSERT INTO mare_game.contract_activity_receipts(character_id,kind,source_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING source_id',[id,kind,sourceId]);
- if(!receipt.rowCount)return;
+ if(!receipt.rowCount)return false;
+ let advanced=false;
  for(const period of ['daily','weekly'] as const){
   const entry=cycles[period],mission=entry?.missions?.find((q:{id:string})=>q.id===period+'-mission-'+kind);
   if(!mission||mission.claimed||mission.current>=mission.target)continue;
-  mission.current=Math.min(mission.target,mission.current+quantity);
+  mission.current=Math.min(mission.target,mission.current+quantity);advanced=true;
   await client.query('UPDATE mare_game.'+tableByPeriod[period]+' SET state=$3 WHERE character_id=$1 AND cycle=$2',[id,entry.cycle,JSON.stringify(entry)]);
  }
+ return advanced;
 }
 export function foughtEncounter(battle:any,since:number){
  return battle.events?.some((event:{seq:number;type:string})=>event.seq>since&&['attack','damage','miss'].includes(event.type));

@@ -46,7 +46,7 @@ export async function leaveWeeklyBoss(c:PoolClient,id:string){
 }
 async function join(c:PoolClient,id:string,row:any,epoch:number,state:CharacterState){
  const operator=await weeklyOperator(c,id),at=await now(c);
- if(row.status!=='active'||row.closes_at<=at||(row.mode==='test'&&!operator))throw new AuthFault(404,'weekly_boss_event_unavailable');
+ if(row.status!=='active'||row.opened_at>at||row.closes_at<=at||(row.mode==='test'&&!operator))throw new AuthFault(404,'weekly_boss_event_unavailable');
  const existing=(await c.query('SELECT event_id FROM mare_game.weekly_boss_members WHERE character_id=$1',[id])).rows[0];
  if(existing){if(existing.event_id===row.id)return;throw new AuthFault(409,'weekly_boss_already_joined');}
  const w=await readWorld(c,id,at),b=await readBattle(c,id),config=row.config;
@@ -121,7 +121,7 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
  const context=(await c.query(`SELECT clock_timestamp() now,
  EXISTS(SELECT 1 FROM mare_game.weekly_boss_operators o JOIN mare_game.characters ch ON ch.account_id=o.account_id WHERE ch.id=$1) can_manage,
  EXISTS(SELECT 1 FROM mare_game.weekly_boss_members WHERE character_id=$1) member,
- EXISTS(SELECT 1 FROM mare_game.weekly_boss_events WHERE boss_id='akainu' AND mode='official' AND status='active' AND closes_at>clock_timestamp()) public_active,
+ EXISTS(SELECT 1 FROM mare_game.weekly_boss_events WHERE boss_id='akainu' AND mode='official' AND status='active' AND opened_at<=clock_timestamp() AND closes_at>clock_timestamp()) public_active,
  (SELECT cycle_key::text FROM mare_game.weekly_boss_entitlements WHERE character_id=$1 ORDER BY cycle_key DESC LIMIT 1) cycle,
  (SELECT config FROM mare_game.weekly_boss_settings WHERE boss_id='akainu') settings_config,
  (SELECT jsonb_build_object('cycle',cycle_key,'status',status,'openedAt',opened_at,'endsAt',closes_at,'minLevel',1,'bossId',config->>'admiralId')
@@ -138,7 +138,7 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
  const canManage=!!context.can_manage,at:Date=context.now;
  await c.query(`UPDATE mare_game.weekly_boss_members m SET last_seen=$2 FROM mare_game.character_control cc JOIN mare_game.app_sessions s ON s.id=cc.session_id JOIN mare_game.accounts a ON a.id=s.account_id WHERE m.character_id=$1 AND cc.character_id=m.character_id AND cc.expires_at>$2 AND s.kind='play' AND s.revoked_at IS NULL AND s.expires_at>$2 AND s.idle_expires_at>$2 AND s.provider_valid_until>$2 AND s.account_epoch=a.auth_epoch AND s.id=$3`,[id,at,sessionId]);
  const current=(await c.query('SELECT e.* FROM mare_game.weekly_boss_members m JOIN mare_game.weekly_boss_events e ON e.id=m.event_id WHERE m.character_id=$1',[id])).rows[0];
- const rows=(await c.query("SELECT id,boss_id,mode,map_id,status,version,opened_at,closes_at,config,simulation->'mobs'->0 boss,(SELECT count(*)::int FROM mare_game.weekly_boss_members WHERE event_id=e.id) members FROM mare_game.weekly_boss_events e WHERE boss_id='akainu' AND status='active' AND closes_at>$1 AND (mode='official' OR $2) ORDER BY opened_at LIMIT 2",[at,canManage])).rows;
+ const rows=(await c.query("SELECT id,boss_id,mode,map_id,status,version,opened_at,closes_at,config,simulation->'mobs'->0 boss,(SELECT count(*)::int FROM mare_game.weekly_boss_members WHERE event_id=e.id) members FROM mare_game.weekly_boss_events e WHERE boss_id='akainu' AND status='active' AND opened_at<=$1 AND closes_at>$1 AND (mode='official' OR $2) ORDER BY opened_at LIMIT 2",[at,canManage])).rows;
  const view=(r:any)=>{
   const boss=r.boss??r.simulation?.mobs?.[0];
   // The event row keeps its weekly family ID. The public card uses the selected admiral.

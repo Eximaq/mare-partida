@@ -150,14 +150,16 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
   const stock=inputs.inventory,wear=equipmentWear(stock,id);
   const beforeAction=b.seq;
   const result=engine.step(b,{wear,preferences:inputs.preferences,hero,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:inputs.talents.build,classId:fighter.classId,factionId:fighter.factionId,level:state.level,now:now.getTime(),dt,rng,manualPath:path,manualSpeed:w.speed,manualStart:started,potions:stock?.potions??0,potionHealingBonus:inputs.crewBenefits.doctor});
+  let activityAdvanced=false;
   if(foughtEncounter(b,beforeAction)){
    if(b.dungeon&&b.missionEncounterCounted!==b.dungeon.record.runId){
-    await recordActivity(client,id,'dungeon',b.dungeon.record.runId);b.missionEncounterCounted=b.dungeon.record.runId;
+    activityAdvanced=await recordActivity(client,id,'dungeon',b.dungeon.record.runId);b.missionEncounterCounted=b.dungeon.record.runId;
    }else if(b.prison){
     const runId=b.prison.missionRunId??b.mobs[0].id;
-    if(b.missionEncounterCounted!==runId){await recordActivity(client,id,'impel',runId);b.missionEncounterCounted=runId;}
+    if(b.missionEncounterCounted!==runId){activityAdvanced=await recordActivity(client,id,'impel',runId);b.missionEncounterCounted=runId;}
    }
   }
+  if(activityAdvanced&&!result.kills.length&&!result.potionsUsed&&!result.talentSteals.length)await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
   if(stock&&wear.changed)await persistEquipmentWear(client,id,stock,b,state.version,()=>inputs.fighter(b));
   if(result.kills.length||result.potionsUsed||result.talentSteals.length){
    if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');

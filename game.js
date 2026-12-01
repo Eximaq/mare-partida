@@ -2227,7 +2227,7 @@
     const c=ONLINE_GAME.data.online.combat;
     if(onlineProjectionSnapshot!==ONLINE_GAME.data){
       const previousHp=game.hp,previousAppearance=MareCharacterAppearance.read(game);
-      game=MareOnlineGameUI.project(game,ONLINE_GAME.data,onlineProjectionSnapshot);applyOnlineEquipment();
+      game=MareOnlineGameUI.project(game,ONLINE_GAME.data,onlineProjectionSnapshot);applyOnlineEquipment();notifyCompletedMissions();
       if(JSON.stringify(previousAppearance)!==JSON.stringify(MareCharacterAppearance.read(game)))beginAppearanceWarm();
       syncOnlineWorld();
       if(ONLINE_GAME.data.online.battle){syncOnlineBattle();}
@@ -2497,7 +2497,6 @@
     }
   }
   function updateNotifications(){
-    notifyCompletedMissions();
     const online=ONLINE_GAME?.data?.online, writable=ONLINE_GAME?ONLINE_GAME.available&&ONLINE_GAME.controlled&&!!online?.originalInventory:saveWriter.owner&&saveWriter.exclusive&&!suppressSave;
     const equipped=Object.values(game.equipment).filter(item=>MareForge.isGear(item,itemDefs));
     const key=JSON.stringify([writable,game.gold,game.materials,equipped.map(i=>[i.id,i.level,i.plus,i.locked])]);
@@ -5331,7 +5330,7 @@ function applySceneHudLayout(){
     }
     b=e.target.closest('[data-export]');if(b){exportSave();return;}
     b=e.target.closest('[data-import]');if(b){let input=$('saveImport');input.addEventListener('change',()=>{if(input.files[0])importSave(input.files[0]);},{once:true});input.click();return;}
-    b=e.target.closest('[data-reset]');if(b){showConfirmation('Recomeçar aventura?','Seu personagem salvo neste navegador será apagado. Exporte o save pela Ajuda antes de continuar.',()=>{localStorage.removeItem(STORAGE_KEY);suppressSave=true;location.reload();});return;}
+    b=e.target.closest('[data-reset]');if(b){showConfirmation('Recomeçar aventura?','Seu personagem salvo neste navegador será apagado. Exporte o save em Configurações antes de continuar.',()=>{localStorage.removeItem(STORAGE_KEY);suppressSave=true;location.reload();});return;}
   });
   $('dialogBody').addEventListener('change',e=>{if(ONLINE_GAME)return;const key=e.target.dataset.prisonOption;if(currentPanel!=='prison'||!['autoAdvance','pauseBeforeBoss'].includes(key))return;const next=MarePrison.migrate(game);next.impelDown.options[key]=e.target.checked;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));game=next;}catch{e.target.checked=game.impelDown.options[key];toast('Não foi possível salvar a preferência.','danger');}});
   $('dialogBody').addEventListener('error',e=>{if(e.target.matches('[data-monster-preview]')){const frame=e.target.closest('.dungeon-monster');frame.dataset.state='unavailable';frame.innerHTML=monsterUnavailable();}},true);

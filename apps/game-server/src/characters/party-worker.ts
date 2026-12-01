@@ -97,8 +97,9 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   }
   for(const a of actors){
    const result=results.find((r:any)=>r.id===a.id),requestId=a.requestId??randomUUID(),kills=room.kind==='hunt'?result.kills:[];
+   let activityAdvanced=false;
    if(room.kind==='dungeon'&&a.b.dungeon&&a.b.missionEncounterCounted!==a.b.dungeon.record.runId&&foughtEncounter(a.b,beforeActions.get(a.id))){
-    await recordActivity(c,a.id,'dungeon',a.b.dungeon.record.runId);a.b.missionEncounterCounted=a.b.dungeon.record.runId;
+    activityAdvanced=await recordActivity(c,a.id,'dungeon',a.b.dungeon.record.runId);a.b.missionEncounterCounted=a.b.dungeon.record.runId;
    }
    const victory=room.kind==='dungeon'&&a.b.hp>0&&victories[0];
    if(victory){
@@ -107,6 +108,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     crewActivities.push({characterId:a.id,kind:'bosses',eventId:victory.id,occurredAt:activityTime});
     E.cancel(a.b);
    }
+   if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
    if(kills.length||rewards.has(a.id)||victory||result.potionsUsed||result.talentSteals.length){
     const awarded=await awardWorldLoot(c,a.id,requestId,a.state,kills.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
     if(kills.length){

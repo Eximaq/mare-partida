@@ -44,7 +44,7 @@ As metas usam os ciclos UTC existentes. Cada resgate credita XP de personagem, c
 
 Participações contam após ação de combate, uma vez por execução para aquele jogador. Aprimoramentos válidos contam mesmo se falharem. A Forja usa a quantidade efetiva de itens desmontados ou reparados. Fusão de Pérolas exige sucesso. Abates da Party usam a elegibilidade do compartilhamento de XP. A mesma atividade avança ambas as metas quando aplicável. Os avisos de conclusão são deduplicados por personagem e período no navegador.
 
-O Desafio das Sete Lâminas conserva a agenda diária. O Boss Semanal permite ocorrências distintas no mesmo ciclo com Akainu, Aokiji e Kizaru. A abertura oficial continua sob controle do operador. Para completar a missão a operação precisa abrir três encontros durante a semana. A lotação e as regras de saque e encerramento são as existentes.
+O Desafio das Sete Lâminas conserva a agenda diária das 20h às 21h, no horário de Brasília. O Boss Semanal permite ocorrências distintas no mesmo ciclo com Akainu, Aokiji e Kizaru. A abertura oficial continua sob controle do operador. Para completar a missão a operação precisa abrir três encontros durante a semana. A lotação e as regras de saque e encerramento são as existentes.
 
 ## Verificação local
 

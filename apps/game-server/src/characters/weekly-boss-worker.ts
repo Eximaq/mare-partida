@@ -58,7 +58,8 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
    if(row.mode==='official'&&(foughtEncounter(a.b,beforeActions.get(a.id))||participation?.damage>0||participation?.healing>0)){
     const goal=boss.dailySwordBossId?'swords':'admiral';
     if(!participation?.missionCounted){
-     await recordActivity(c,a.id,goal,row.id);
+     const advanced=await recordActivity(c,a.id,goal,row.id);
+     if(advanced&&!result.potionsUsed)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
      if(participation)participation.missionCounted=true;
     }
    }

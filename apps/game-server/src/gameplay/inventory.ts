@@ -179,7 +179,7 @@ export async function reservedPearlBoxes(client:PoolClient,id:string){
   const reserved=present?(await client.query('SELECT item_id FROM mare_game.social_trade_reservations WHERE character_id=$1',[id])).rows:[];
   return new Set<string>(reserved.map(row=>row.item_id));
 }
-async function compactPearlBoxes(client:PoolClient,id:string,items:OriginalItemInstance[]){
+export async function compactPearlBoxes(client:PoolClient,id:string,items:OriginalItemInstance[]){
   const prison=require('../../../../prison-system.js');
   if(prison.stackBoxes(items,defs).length===items.length)return items;
   return prison.stackBoxes(items,defs,await reservedPearlBoxes(client,id));
