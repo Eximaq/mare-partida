@@ -146,20 +146,39 @@
     const inviteTray=document.createElement('section');
     inviteTray.className='incoming-activity-invites';inviteTray.hidden=true;
     inviteTray.setAttribute('aria-label','Convites recebidos');document.getElementById('app').append(inviteTray);
-    const inviteTypes={trade:['Troca','trade.respond','tradeId'],party:['Party','party.respond','inviteId'],crew:['Tripulação','crew.respond','requestId']};
+    const inviteTypes={
+      trade:{label:'Convite de troca',icon:'assets/ui/crew/tabs/store.svg',action:'trade.respond',key:'tradeId'},
+      party:{label:'Convite de Party',icon:'assets/ui/social/party.png',action:'party.respond',key:'inviteId'},
+      crew:{label:'Convite de tripulação',icon:'assets/ui/crew/tabs/ship.svg',action:'crew.respond',key:'requestId'},
+    };
     let invitations=[],inviteStamp='',inviteBusy=false;
     function paintInvites(){
       const valid=invitations.filter(i=>Object.hasOwn(inviteTypes,i.kind));
       const stamp=JSON.stringify([valid,inviteBusy,o.canWrite()]);
       if(stamp===inviteStamp)return;
-      inviteStamp=stamp;inviteTray.hidden=!valid.length;
-      inviteTray.innerHTML=valid.map(i=>'<article data-invite-id="'+esc(i.id)+'"><strong>Convite · '+inviteTypes[i.kind][0]+'</strong><span>'+esc(i.name)+'</span><small>'+esc(i.crewName?(i.crewTag?'['+i.crewTag+'] ':'')+i.crewName:'Sem Tripulação')+'</small><div><button class="dialog-button" type="button" data-answer="yes">Aceitar</button><button class="dialog-button" type="button" data-answer="no">Recusar</button></div></article>').join('');
-      for(const button of inviteTray.querySelectorAll('button'))button.disabled=inviteBusy||!o.canWrite();
+      inviteStamp=stamp;
+      const active=document.activeElement;
+      const focusId=inviteTray.contains(active)?active.closest('[data-invite-id]')?.dataset.inviteId:null;
+      inviteTray.hidden=!valid.length;
+      inviteTray.innerHTML=valid.map(invite=>{
+        const {label,icon}=inviteTypes[invite.kind];
+        const crew=invite.crewName?(invite.crewTag?'<b>['+esc(invite.crewTag)+']</b> ':'')+esc(invite.crewName):'Sem Tripulação';
+        return '<article class="activity-invite-card" data-invite-id="'+esc(invite.id)+'" aria-label="'+label+' de '+esc(invite.name)+'">'+
+          '<header><span class="activity-invite-icon"><img src="'+icon+'" alt=""></span>'+
+          '<div class="activity-invite-identity"><span>'+label+'</span><strong>'+esc(invite.name)+'</strong><small>'+crew+'</small></div></header>'+
+          '<footer><button class="ui-button activity-invite-accept" type="button" data-answer="yes"><span aria-hidden="true">✓</span>Aceitar</button>'+
+          '<button class="ui-button activity-invite-decline" type="button" data-answer="no">Recusar</button></footer></article>';
+      }).join('');
+      for(const button of inviteTray.querySelectorAll('button')){
+        button.disabled=inviteBusy||!o.canWrite();
+        if(focusId&&button.closest('[data-invite-id]').dataset.inviteId===focusId&&button.dataset.answer===active.dataset.answer)
+          button.focus({preventScroll:true});
+      }
     }
     inviteTray.addEventListener('click',async event=>{
       const button=event.target.closest('[data-answer]');if(!button||button.disabled||inviteBusy)return;
       const invite=invitations.find(i=>i.id===button.closest('[data-invite-id]').dataset.inviteId);if(!invite)return;
-      const [,action,key]=inviteTypes[invite.kind],accept=button.dataset.answer==='yes';
+      const {action,key}=inviteTypes[invite.kind],accept=button.dataset.answer==='yes';
       inviteBusy=true;paintInvites();
       try{
         await o.command(action,{[key]:invite.id,accept});

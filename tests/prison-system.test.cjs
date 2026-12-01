@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const P=require('../prison-system.js'),F=require('../forge-system.js');
+const B=require('../inventory-batch.js'),P=require('../prison-system.js'),F=require('../forge-system.js');
 const defs=[{name:'Sabre',slot:'weapon',type:'sword',rarity:'common',attack:8,defense:2,hp:10},...F.pearls.map(p=>({name:p.name,kind:'pearl',pearlId:p.id,slot:'pearl',rarity:p.rarity})),...P.boxes];
 const boxDef=level=>defs.findIndex(d=>d.kind==='pearl-box'&&d.boxLevel===level);
 const seed=()=>({name:'Nauta',classId:'sword',gold:120,materials:4,inventory:[],equipment:{weapon:null},forgeSeq:0,stats:{kills:9}});
@@ -98,9 +98,9 @@ console.log(tests+' prison/drop/box groups passed.');
 test('identical boxes occupy one slot and open one or several without merging locks or levels',()=>{
  const box={id:'a',def:boxDef(1),level:1,plus:0,locked:false};
  const items=[box,{...box,id:'b',origin:'Andar 7'},{...box,id:'c',locked:true},{...box,id:'d',def:boxDef(2)}];
- const inventory=P.stackBoxes(items,defs);
+ const inventory=B.compact(items,defs);
  assert.equal(inventory.length,3);assert.equal(inventory[0].qty,2);
- assert.equal(P.stackBoxes(items,defs,new Set(['a'])).length,4);
+ assert.equal(B.compact(items,defs,new Set(['a'])).length,4);
  const state={...seed(),inventory};
  const one=P.openBox(state,'a',defs,()=>.1,1,1);assert(one.ok);assert.equal(one.state.inventory.find(i=>i.id==='a').qty,1);
  const both=P.openBox(state,'a',defs,()=>.2,1,2);assert(both.ok);assert.equal(both.items.length,2);assert.equal(new Set(both.items.map(i=>i.id)).size,2);

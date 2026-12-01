@@ -2,7 +2,7 @@ import type {PoolClient} from 'pg';
 import {originalItemSchema,type CharacterCommand,type CharacterState,type OriginalInventory,type OriginalItemInstance} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {compactPearlBoxes,event,readOriginalInventory,validateInventoryItem,writeInventory} from '../gameplay/inventory.js';
+import {compactInventoryStacks,event,readOriginalInventory,validateInventoryItem,writeInventory} from '../gameplay/inventory.js';
 
 import {readSwordCollection,routeSwordItems,storeSwordCollection} from './sword-collection-store.js';
 
@@ -118,7 +118,7 @@ async function claimMail(client:PoolClient,characterId:string,state:CharacterSta
   const attachments=parseAttachments(characterId,letter.attachments);
   const routed=routeSwordItems(collection,attachments),items=routed.inventoryItems;
   if(attachments.some(item=>owned.has(item.id)))throw new AuthFault(503,'mail_attachment_invalid');
-  const packed=items.length?await compactPearlBoxes(client,characterId,[...after.inventory,...items]):after.inventory;
+  const packed=items.length?await compactInventoryStacks(client,characterId,[...after.inventory,...items]):after.inventory;
   if(packed.length>inventoryCapacity){
    result.pending.push(letter.id);
    continue;

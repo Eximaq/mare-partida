@@ -110,7 +110,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('items.initialize'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('potions.buy'),payload:z.strictObject({kind:z.enum(['health','mana']).optional(),quantity:z.number().int().min(1).max(99).optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('potions.use'),payload:z.strictObject({kind:z.enum(['health','mana']).optional()})}),
- z.strictObject({...commandEnvelope,action:z.enum(['items.equip','items.sell','items.use-xp-boost','items.use-drop-boost']),payload:z.strictObject({itemId:instanceIdSchema})}),
+ z.strictObject({...commandEnvelope,action:z.enum(['items.equip','items.sell']),payload:z.strictObject({itemId:instanceIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.unequip'),payload:z.strictObject({slot:originalSlotSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock'),payload:z.strictObject({itemId:instanceIdSchema,locked:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('forge.execute'),payload:z.strictObject({operation:forgeOperationSchema})}),
@@ -121,7 +121,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('battle.auto'),payload:z.strictObject({enabled:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('battle.target'),payload:z.strictObject({targetId:battleTargetSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('battle.skill'),payload:z.strictObject({index:z.number().int().min(0).max(1)})}),
- z.strictObject({...commandEnvelope,action:z.literal('items.open-box'),payload:z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(120).optional()})}),
+ z.strictObject({...commandEnvelope,action:z.enum(['items.open-box','items.use-xp-boost','items.use-drop-boost']),payload:z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(120).optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('contract.claim'),payload:z.strictObject({contractId:contractClaimIdSchema})}),
 ]);
 export const characterCommandResultSchema = z.strictObject({

@@ -7,7 +7,7 @@ import {readWorld} from './world.js';
 import {readBattle,storeBattle} from './battle.js';
 import {readTalents} from './talents.js';
 import {readFighter} from './fighter.js';
-import {readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {inventoryBatch,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {readDisplayTitles} from './display-titles.js';
 import {cosmeticCollection} from './cosmetics.js';
@@ -65,7 +65,7 @@ export async function mutateProfile(client:PoolClient,id:string,input:CharacterC
   const token=next.inventory.find(i=>i.id===input.payload.itemId);
   if(!token||token.locked||defs[token.def]?.id!==(input.action==='profile.change-class'?'change-class':'change-faction')||
       token.boundToCharacter&&token.boundToCharacter!==id)throw new AuthFault(409,'item_protected');
-  next.inventory=next.inventory.filter(i=>i.id!==token.id);
+  next.inventory=inventoryBatch.consume(next.inventory,token.id);
   audit.before.identity=identity;audit.after.identity={...identity,class_id:classId,faction_id:factionId};
   if(identity.class_id!==classId){
    const talents=await readTalents(client,id,state);if(!talents||talents.revision>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'talents_unavailable');

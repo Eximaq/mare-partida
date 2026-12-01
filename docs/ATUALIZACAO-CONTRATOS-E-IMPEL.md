@@ -16,9 +16,11 @@ Os ataques básicos dos monstros têm intervalo configurado de 2/3 s. As habilid
 
 O andar 100 mantém a exigência de nível 200. Caixas e marcos conquistados são preservados. A fusão de equipamentos custa três vezes o valor anterior em Fragmentos de Item.
 
-## Mochila e Loja de Kairoseki
+## Convites e mochila
 
-Caixas de Pérolas do mesmo nível e com as mesmas regras de vínculo e bloqueio compartilham um slot. A migração 0091 consolida o estoque existente e preserva os IDs das reservas de troca. O jogador escolhe quantas caixas abrir, e o servidor verifica o espaço para todas as pérolas antes do consumo. Equipamentos personalizados continuam como instâncias individuais.
+Caixas de Pérolas do mesmo nível e com as mesmas regras de vínculo e bloqueio compartilham um slot. A migração 0091 consolida o estoque existente e preserva os IDs das reservas de troca. O jogador escolhe quantas caixas abrir, e o servidor verifica o espaço para todas as pérolas antes do consumo. A migração 0092 aplica a mesma regra aos boosts de XP e Drop, aos consumíveis de classe e facção e ao Livro da Vontade. A pilha exige a mesma definição, nível, bloqueio, vínculo e demais propriedades funcionais. O jogador pode usar várias unidades de um boost em uma ação. O Livro da Vontade e os consumíveis de identidade gastam uma unidade por uso. Equipamentos personalizados permanecem como instâncias individuais.
+
+Convites de Troca, Party e Tripulação reutilizam os ícones do jogo, com um botão principal para aceitar e uma ação secundária para recusar.
 
 Mudar de Classe custa 8 Kairoseki. Mudar de Facção custa 5. Ambos exigem o Lobby e um estado sem combate. A troca mantém a aparência e os dados salvos, guarda os talentos por classe e recolhe equipamentos incompatíveis. A edição estética mantém os requisitos de VIP e Lobby. Os dois ícones transparentes de 128 px foram produzidos para o jogo.
 

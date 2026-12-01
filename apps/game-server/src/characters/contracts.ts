@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {compactInventoryStacks,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
@@ -91,10 +91,11 @@ async function claimRecurring(client:PoolClient,id:string,period:Period){
  if(entry.claimed)throw new AuthFault(409,'contract_already_claimed');
  const quantity=period==='weekly'?contracts.dailyRules.weeklyBoosts:contracts.dailyRules.dailyBoosts;
  const stock=await readOriginalInventory(client,id);
- if(!stock||stock.inventory.length+quantity>120)throw new AuthFault(409,'inventory_full');
+ if(!stock)throw new AuthFault(409,'inventory_full');
  const def=getGameCatalog().items.findIndex((item:any)=>item.kind==='xp-boost');
  if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');
- for(let i=0;i<quantity;i++)stock.inventory.push({id:randomUUID(),def,level:1,plus:0,rarity:'epic',locked:false,origin:period==='weekly'?'Missões semanais':'Missões diárias',obtainedAt:Date.now()});
+ stock.inventory=await compactInventoryStacks(client,id,[...stock.inventory,{id:randomUUID(),def,level:1,plus:0,rarity:'epic',locked:false,qty:quantity,origin:period==='weekly'?'Missões semanais':'Missões diárias',obtainedAt:Date.now()}]);
+ if(stock.inventory.length>getGameCatalog().capacity)throw new AuthFault(409,'inventory_full');
  entry.claimed=true;
  await writeInventory(client,id,stock);
  await client.query('UPDATE mare_game.'+tableByPeriod[period]+' SET state=$3 WHERE character_id=$1 AND cycle=$2',[id,entry.cycle,JSON.stringify(entry)]);

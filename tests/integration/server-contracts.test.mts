@@ -155,5 +155,6 @@ test('recurring rewards use independent quantities and an XP boost stacks compat
  assert.deepEqual(...await Promise.all([a.send(weeklyClaim),a.send(weeklyClaim)]));
  const settled=await a.read();
  assert.equal(settled.contracts.weekly!.claimed,true);
- assert.equal(settled.originalInventory!.inventory.filter((i:OriginalItemInstance)=>i.origin==='Missões semanais'&&!i.boundToCharacter).length,2);
+ const boosts=settled.originalInventory!.inventory.filter((i:OriginalItemInstance)=>i.origin==='Missões semanais'&&!i.boundToCharacter);
+ assert.equal(boosts.length,1);assert.equal(boosts[0]?.qty,2);
 }));

@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {assertEquipmentTransferReady,readOriginalInventory} from '../gameplay/inventory.js';
-import {itemTradeQuantity,itemTradeRestriction} from './item-negotiability.js';
+import {itemTradeQuantity,itemTradeRestriction,itemTradeStackable} from './item-negotiability.js';
 
 const {items,slots}=getGameCatalog();
 const require=createRequire(import.meta.url);
@@ -79,7 +79,7 @@ export function marketItemDetails(item:OriginalItemInstance){
     rank:rank??null,fruitType:fruit?akuma.familyFor(fruit):null,level:gear?item.level:null,potential:gear?item.potential??null:null,attributes,
     upgrade:gear?item.plus:null,durability:forge.hasDurability(item,items)?forge.durabilityOf(item):null,pearls:(item.sockets??[]).map(id=>id?{id,name:forge.pearlById[id]?.name,attribute:forge.pearlById[id]?.attribute,level:forge.pearlById[id]?.level}:null),
     origin:item.generation?.family??null,originLabel:item.origin??null,classId:gear&&def.slot==='weapon'?String(def.type??'')||null:null,
-    stackable:['haki-fragment','sword-fragment','pearl-box'].includes(kind),quantity,obtainedAt:item.obtainedAt};
+    stackable:itemTradeStackable(def),quantity,obtainedAt:item.obtainedAt};
 }
 type Details=ReturnType<typeof marketItemDetails>;
 const money=(s:string|null)=>s===null?null:Number(s);

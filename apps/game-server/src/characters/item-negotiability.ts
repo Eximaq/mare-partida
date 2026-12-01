@@ -1,7 +1,9 @@
+import {createRequire} from 'node:module';
 import type {OriginalItemInstance} from '@mare/shared';
 import {getGameCatalog} from '../gameplay/catalog.js';
 
 const {items}=getGameCatalog();
+const batch=createRequire(import.meta.url)('../../../../inventory-batch.js');
 
 export function itemTradeRestriction(item:OriginalItemInstance):'locked'|'bound'|null{
   if(item.locked)return 'locked';
@@ -9,6 +11,9 @@ export function itemTradeRestriction(item:OriginalItemInstance):'locked'|'bound'
   if(!definition||definition.tradable===false||item.binding||item.boundToCharacter)return 'bound';
   return null;
 }
+export function itemTradeStackable(def:(typeof items)[number]|undefined):boolean{
+  return batch.isStackable(def)||['haki-fragment','sword-fragment'].includes(String(def?.kind));
+}
 export function itemTradeQuantity(item:OriginalItemInstance){
-  return ['haki-fragment','sword-fragment','pearl-box'].includes(String(items[item.def]?.kind))?item.qty??1:1;
+  return itemTradeStackable(items[item.def])?item.qty??1:1;
 }

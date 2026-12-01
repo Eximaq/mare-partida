@@ -1,4 +1,3 @@
-import {createRequire} from 'node:module';
 import {itemTradeRestriction,itemTradeQuantity as itemQuantity} from './item-negotiability.js';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -6,12 +5,10 @@ import type {PoolClient} from 'pg';
 import type {CharacterCommand,OriginalItemInstance} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {assertEquipmentTransferReady,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {assertEquipmentTransferReady,inventoryBatch,readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
 import {assertSocialContactAllowed,isSocialCharacterOnline} from './social-contacts.js';
 
 import {readSwordCollection,routeSwordItems,storeSwordCollection} from './sword-collection-store.js';
-
-const require=createRequire(import.meta.url);
 
 export type TradeCommand=Extract<CharacterCommand,{action:`trade.${string}`}>;
 
@@ -242,7 +239,7 @@ function receive(inventory:Item[],incoming:Offer[]){
       if(left)result.push(left===quantity?item:{...item,qty:left});
     }else result.push(item);
   }
-  const packed=require('../../../../prison-system.js').stackBoxes(result,items);
+  const packed=inventoryBatch.compact(result,items);
   if(packed.length>capacity)throw new AuthFault(409,'trade_inventory_full');
   return packed;
 }

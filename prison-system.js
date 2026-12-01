@@ -108,34 +108,14 @@
   const canDrop=(kind,source)=>!['pearl','gem','pearl-box'].includes(kind)||source==='impel-down';
   const allItems=save=>[...(save.inventory||[]),...Object.values(save.equipment||{}).filter(Boolean)];
   const unique=save=>new Set(allItems(save).map(i=>i.id)).size===allItems(save).length;
-  const boxQuantity=item=>item?.qty??1;
-  function boxKey(item,defs){
-    if(defs[item.def]?.kind!=='pearl-box')return null;
-    const {id,origin,obtainedAt,qty,rarity,...traits}=item;
-    return JSON.stringify({...Object.fromEntries(Object.entries(traits).sort(([a],[b])=>a.localeCompare(b))),rarity:rarity??defs[item.def].rarity});
-  }
-  function stackBoxes(inventory,defs,reserved=new Set()){
-    const result=[],stacks=new Map();
-    for(const item of inventory){
-      const key=reserved.has(item.id)?null:boxKey(item,defs),index=key!==null?stacks.get(key):undefined;
-      const previous=index===undefined?undefined:result[index];
-      if(previous&&boxQuantity(previous)+boxQuantity(item)<=defs[item.def].stackLimit){
-        const origin=previous.origin===item.origin?previous.origin:'Impel Down';
-        result[index]={...previous,qty:boxQuantity(previous)+boxQuantity(item),...(origin?{origin}:{})};
-      }else{
-        if(key!==null)stacks.set(key,result.length);
-        result.push(item);
-      }
-    }
-    return result;
-  }
+  const batch=()=>root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
   function openBox(original,id,defs,random=Math.random,now=Date.now(),quantity=1){
     const fail=message=>({ok:false,message});
     if(!original||!Array.isArray(original.inventory)||original.inventory.length>CAPACITY||!unique(original))return fail('Inventário inválido.');
     const item=original.inventory.find(i=>i.id===id),box=defs[item?.def];
     if(!item||box?.kind!=='pearl-box'||!boxes.some(b=>b.boxLevel===box.boxLevel))return fail('Caixa não encontrada.');
     if(item.locked)return fail('Desbloqueie a caixa antes de abrir.');
-    const total=boxQuantity(item);
+    const total=batch().quantity(item);
     if(!Number.isSafeInteger(quantity)||quantity<1||quantity>total||quantity>CAPACITY)return fail('Quantidade inválida.');
     if(original.inventory.length+quantity-Number(total===quantity)>CAPACITY)return fail('Libere espaço na mochila para receber as pérolas.');
     const candidates=defs.map((d,index)=>({...d,index})).filter(d=>d.kind==='pearl'&&Number(d.pearlId?.split('_').at(-1))===box.boxLevel);
@@ -170,7 +150,7 @@
       const def=defs.findIndex(d=>d.kind==='pearl-box'&&d.boxLevel===reward.level),id=`impel-milestone-${floor}`;
       if(def<0||!Array.isArray(save.inventory)||!unique(save)||allItems(save).some(i=>i.id===id))return {ok:false,message:'Recompensa pendente. Confira o catálogo e o espaço na mochila.'};
       const item={id,def,level:1,plus:0,locked:false,rarity:defs[def].rarity,origin:`Impel Down · Andar ${floor}`};
-      const inventory=stackBoxes([...save.inventory,item],defs,reserved);
+      const inventory=batch().compact([...save.inventory,item],defs,reserved);
       if(inventory.length>CAPACITY)return {ok:false,message:'Recompensa pendente. Confira o espaço na mochila.'};
       save.inventory=inventory;p.claimed.push(floor);
       return {ok:true,state:save,reward,item};
@@ -189,6 +169,6 @@
     }
     return Object.freeze({available,canEnter,completeFloor,claimMilestone,nextAction});
   }
-  const api={stackBoxes,boxQuantity,VERSION,FLOOR_COUNT,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,minimumEntryLevel,canEnterAtLevel,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
+  const api={VERSION,FLOOR_COUNT,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,minimumEntryLevel,canEnterAtLevel,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
   root.MarePrison=Object.freeze(api);if(typeof module!=='undefined')module.exports=root.MarePrison;
 })(globalThis);
