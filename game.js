@@ -3245,7 +3245,7 @@
     return '<div class="op-item-actions">'+primary+'<button type="button" class="op-action secondary" data-inv-lock="'+id+'" aria-pressed="'+Boolean(item.locked)+'">'+inventoryIcon(item.locked?'unlock':'lock')+'<span class="op-action-copy">'+(item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</span></button><button type="button" class="op-action secondary" data-sell="'+id+'" '+(saleDisabled?'disabled title="'+escapeHTML(MareInventoryBatch.reason(item,itemDefs,game.equipment))+'"':'')+'>'+inventoryIcon('berry')+'<span class="op-action-copy"><strong>VENDER</strong><small>'+fmt(sellPrice(item))+' Berry</small></span></button><button type="button" class="op-action secondary" data-inventory-forge="'+id+'">'+inventoryIcon('forge')+'<span class="op-action-copy">FORJA</span></button></div>';
   }
   function visualItemDetail(item){
-    const def=itemBase(item),eq=hasEquipped(item),id=escapeHTML(item.id),classLabel=def.id==='visual_completo_luffy'?'Todas as classes':'Exclusivo de Espadachim';
+    const def=itemBase(item),eq=hasEquipped(item),id=escapeHTML(item.id),classLabel=['visual_completo_luffy','visual_completo_coby'].includes(def.id)?'Todas as classes':'Exclusivo de Espadachim';
     return '<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon">'+itemIcon(item.def,def.name)+'</div><div><h3>'+escapeHTML(def.name)+'</h3><small>Visual Completo · '+classLabel+'</small></div></div><p class="op-cosmetic-scope">Cosmético — altera apenas a aparência</p><div class="op-detail-box"><p>'+escapeHTML(def.description)+'</p></div><div class="op-item-actions">'+(eq?'<button type="button" class="op-action primary" data-unequip="visual_completo" '+(game.inventory.length>=BAG_CAPACITY?'disabled':'')+'>RETIRAR</button>':'<button type="button" class="op-action primary" data-equip="'+id+'" '+(MareVisualCompleto.canEquip(game,def)?'':'disabled')+'>EQUIPAR</button>')+'<button type="button" class="op-action secondary" data-inv-lock="'+id+'">'+(item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</button></div></div>';
   }
   function inventoryDetail(sel){
@@ -4155,13 +4155,13 @@
   function drawPaperDoll(c,x,y,action,direction,time,scale=null,progress=null,timing=null,worldView=false,mapSilhouette=false){
     const unarmed=!!fruitPunchPose(),canShowSkill=!['hurt','death'].includes(action);let skillIndex=null;
     if((worldView||mapSilhouette)&&MareVisualCompletoRenderer.equipped(game)){
-      const luffy=MareVisualCompletoRenderer.skinId?.(game)==='visual_completo_luffy';
+      const classVisual=['visual_completo_luffy','visual_completo_coby'].includes(MareVisualCompletoRenderer.skinId?.(game));
       const visualClock=world.hero.combat?.locked()?world.hero.combat:session.basicAttack?.clock?.locked()?session.basicAttack:null;
       const visualClip=visualClock?.visualClip;
       if(action==='hurt'){const reaction=MareSpriteCombatV2.hurtProgress(world.hero,world.time);action=reaction===null?'idle':'hurt';progress=reaction??0;}
-      else if(!luffy&&!unarmed&&timing?.locked&&visualClip&&!['hurt','death'].includes(action))action=visualClip;
+      else if(!classVisual&&!unarmed&&timing?.locked&&visualClip&&!['hurt','death'].includes(action))action=visualClip;
       else if(!timing?.locked&&!session.fruitAction&&game.hp>0&&!session.zoanTransition?.effect){const reaction=MareSpriteCombatV2.hurtProgress(world.hero,world.time);if(reaction!==null){action='hurt';progress=reaction;}}
-      if(luffy){
+      if(classVisual){
         const self=session.classSkillPose;
         if(self&&(scene!=='hunt'||self.area!==game.area||self.classId!==game.classId||world.time<self.started||world.time>=self.started+self.duration||game.hp<=0||unarmed||session.zoanTransition?.effect))session.classSkillPose=null;
         if(canShowSkill&&!unarmed&&!['hurt','death'].includes(action)&&game.hp>0&&!session.zoanTransition?.effect){
@@ -4287,7 +4287,7 @@
     const skin=MareVisualCompletoRenderer.skinId?.(game);
     const self=['guard','heal','blessing'].includes(skill.type);
     const direction=!self&&target?combatDirection(target):world.hero.direction;
-    if(skin==='visual_completo_luffy')return {action:'skill',direction,skillIndex:index,classId:game.classId};
+    if(['visual_completo_luffy','visual_completo_coby'].includes(skin))return {action:'skill',direction,skillIndex:index,classId:game.classId};
     if(!controller&&self&&skill.type!=='heal')return null;
     const swordClip=skin&&game.classId==='sword'?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[skill.name]:null;
     return {action:swordClip||(controller?classCombat.basicAction(game,world.hero):'attack'),direction:!ONLINE_GAME&&!controller&&skill.element==='lightning'?'south':direction};
@@ -4657,8 +4657,8 @@
     ctx.save();ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(peer.x,peer.y,18,6,0,0,Math.PI*2);ctx.fill();
     const fruit=MareAkuma.byId(peer.fruitId),key=peer.zoanTransformed&&MareSpriteCombatV2.fruits[peer.fruitId],entry=key&&MareSpriteCombatV2Data[key];
     const clock=peer.attackTimeline?peer.sampledAttack:peer.attackPose,elapsed=clock?(clock.elapsed??(peer.visualServerNow+peer.hakiVisualAge*1000-clock.startedAt)/1000):null;
-    const luffy=MareVisualCompletoRenderer.skinId?.(peer)==='visual_completo_luffy';
-    const attacking=clock?elapsed>=0&&elapsed<clock.duration&&(!clock.self||luffy):!peer.attackTimeline&&peer.action==='attack';
+    const classVisual=['visual_completo_luffy','visual_completo_coby'].includes(MareVisualCompletoRenderer.skinId?.(peer));
+    const attacking=clock?elapsed>=0&&elapsed<clock.duration&&(!clock.self||classVisual):!peer.attackTimeline&&peer.action==='attack';
     const weaponless=attacking&&clock?.weaponless===true,direction=attacking&&clock?.direction||peer.direction;
     Object.assign(peer.gait,{x:peer.x,y:peer.y});
     const gait=lobby96.stepWalk(peer.gait,world.time,!attacking&&peer.moving,{context:scene+':'+mapKey()});
@@ -4666,7 +4666,7 @@
     const time=attacking&&elapsed!=null?elapsed:action==='walk'?gait.time:world.time;
     const progress=attacking&&clock?Math.min(.999,elapsed/clock.duration):null;
     const skillIndex=attacking?clock?.skillIndex:null;
-    const skillClip=skillIndex==null?null:luffy?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
+    const skillClip=skillIndex==null?null:classVisual?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
     const body=(c,x,y)=>entry?MareSpriteCombatV2.draw(c,key,x,y,{action:attacking?'attack':action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null}):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,party:!!peer.attackTimeline,x,y});
     const hakiScale=entry?Math.max(.65,Math.min(2.5,(entry.world_header_height||entry.worldHeight*(entry.world_scale||1)||96)/96)):1;
     const haki=MareHakiArt.presentation(peer.haki,peer.hakiVisualAge);

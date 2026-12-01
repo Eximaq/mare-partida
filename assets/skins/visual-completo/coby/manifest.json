@@ -1,0 +1,1271 @@
+{
+  "skinId": "visual_completo_coby",
+  "title": "Coby — Tripulação da Alvida",
+  "approved": true,
+  "productionEnabled": true,
+  "cosmeticOnly": true,
+  "counts": {
+    "classes": 7,
+    "loadouts": 7,
+    "physicalClips": 39,
+    "sourceSheets": 39,
+    "sourceFrames": 936,
+    "atlases": 156,
+    "frames": 1248,
+    "mirroredFrames": 312
+  },
+  "files": [
+    {
+      "file": "atlases/idle_sword_sabre/south.png",
+      "sha256": "2f8875e8193cfcf50bbb0f7117cf9b454f38e1112038e14642e4a07e83756f4c",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_sword_sabre/north.png",
+      "sha256": "b42f340ad48435e9f96d53b458cea365dd2941e2a2c9215fc3e7505a5533d8a0",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_sword_sabre/east.png",
+      "sha256": "079d306238f556ba08d6e6943a5adcc88a3b2dbf532f1a518e3ebbd82bdfc501",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_sword_sabre/west.png",
+      "sha256": "606d0037c7e8fe729ecafd7167f84a30e012c2452c378ecf61f42dee893e131c",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_sword_sabre/south.png",
+      "sha256": "309d8f11e01397ee62a248f2621689f1a064e5d7e2f0839c4450e71a42c43c93",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_sword_sabre/north.png",
+      "sha256": "16e75e8d871215e8f6b64d07e0f71b1431711273e8087b138ca93fce93490797",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_sword_sabre/east.png",
+      "sha256": "1cb19f53f2c8d2a53f34ad0ad6305e35a684fca70af865ab3d5a78ca9aa3bf93",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_sword_sabre/west.png",
+      "sha256": "ff2654a5dd78d63e42feb6869160ae470e764dd9ecf61b86f4eba4a69eb047f6",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/attack_sword_sabre/south.png",
+      "sha256": "5c40771d4785c643a5d3d6c7539d10e027e4e54e69bd6e771c069cba83f2098c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_sword_sabre/north.png",
+      "sha256": "9735a92df3c86f150db0efbbb7fcd5498f3e07339b2fd0adcf747e13633fa202",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_sword_sabre/east.png",
+      "sha256": "182a4a4f4cbb7d82bbd460ecd01b82852367b721c1a4c598328b5d282e3f8cd0",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_sword_sabre/west.png",
+      "sha256": "bbb22c3b312bbb8780477cd060a7ad5fcdb50cdeb52a3ebf72f9745776f6b5c2",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_sword_sabre/south.png",
+      "sha256": "9293763c9579e5d7cafe73649548b08a6367afd25e2fa161d4fee850e6307b85",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_sword_sabre/north.png",
+      "sha256": "08454e849209e09d7b8e34740e4bc0e5680a998c99d7928534699d5690dfb5b7",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_sword_sabre/east.png",
+      "sha256": "64694ffddd528a8d46875f9e9a0dfa92b2fb3450358bd185037c38c8e1d66ffc",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_sword_sabre/west.png",
+      "sha256": "a2814b71e163f8d777c23ebbd3e6c170e123afc204167aa39062244624df15dc",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/idle_brawler_bare/south.png",
+      "sha256": "5ff8d9ae15e5000062fc96fab96225ffae45f2e9ee43bb562b4a6ddda2c5ceb5",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_brawler_bare/north.png",
+      "sha256": "37e40600b119329f4870d005f36a4d0d07d3ec6e9d2ffd3024f7842bc6f40653",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_brawler_bare/east.png",
+      "sha256": "7b613e50d6d9588e03db5cd298293cbcb8c01c92bf1fe68d94f3d0f6f9757d3b",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_brawler_bare/west.png",
+      "sha256": "d1086ab1a8a464dcfb50cbe3dc89615d72a3d924cdbdbc6abf21919ca398b467",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_brawler_bare/south.png",
+      "sha256": "189acc3c768094bad3a9f766e9400444e2270b7344332d19da4a369c8a13d6e3",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_brawler_bare/north.png",
+      "sha256": "527c5b7252f994bd95a04e3fd43c339ef0decd22a9a46a6001984231fc84b566",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_brawler_bare/east.png",
+      "sha256": "1b511b465655b547f9826ba99ea61f9c83b77793fb85a75499ef19d7f546d1cc",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_brawler_bare/west.png",
+      "sha256": "1e445d2cf45a16879bc124d227b495f4852fa8f92ac8f140f1dea8c5b1fc0f08",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/attack_brawler_bare/south.png",
+      "sha256": "0009a14e1b90552185bcefcceaa9344e0018e8c79a4d09754b2552172654a4e3",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_brawler_bare/north.png",
+      "sha256": "9c06d4641dc675824252ae976d9b531a736290b34d43869b960e1b53a1f18d9e",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_brawler_bare/east.png",
+      "sha256": "c3d9b8feb8890d6645cc55dbcda4dad96118fa1307fa0a5f749a85d79e4b2da5",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_brawler_bare/west.png",
+      "sha256": "8c8845d2b88fec14708b3e6332e088da32ba04f4405637d1a243060dd2e1cf5c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_brawler_bare/south.png",
+      "sha256": "8c9ad149b8aaf037bbcb44f8ad990c395d8803bf0fecb5b9025a1cdb49a1888a",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_brawler_bare/north.png",
+      "sha256": "07fd14ac4e6178d98317c3d0c06beb3d291e65b94c05f076ada2d4f3ecebb9ff",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_brawler_bare/east.png",
+      "sha256": "10c782f05c35fb3ac80c9c2158edb79a713ac46b9e8d5179aa09e80c73acd28a",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_brawler_bare/west.png",
+      "sha256": "3bd902b4241db2da536381d9e2314f5445535ad477ca16af7a4b9677d6c14811",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/idle_gunner_rifle/south.png",
+      "sha256": "8fbebba484f38be99cb64fc17fd778eed06a94fb1e78a36b3d7aee5bbd6b329c",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_gunner_rifle/north.png",
+      "sha256": "26dcb812af8312149e5bd136297c811b9a6f12d1a8a545771e01516998e83f87",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_gunner_rifle/east.png",
+      "sha256": "dd5cc0524f9531890ca3143cc3e7c6cfc1c8fe1b316c7e82dce40c0fbedf233e",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_gunner_rifle/west.png",
+      "sha256": "449dcb213bae4b7e9ef73ae1c3037dd28d4e4d7aeceaec507be8d8092b13eb57",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_gunner_rifle/south.png",
+      "sha256": "d8b6d10eb04f2b8077725ebf8eff10d39457f9cafc01dae3be89793f449f21f3",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_gunner_rifle/north.png",
+      "sha256": "820925c686dfdbb69f3e58be11320f15c70ad3b2e603f38231e0363befd7c691",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_gunner_rifle/east.png",
+      "sha256": "e1e7d6459116a245f7ec4f1273022b18cc474ffd3536f1fd192e4f798c4ef363",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_gunner_rifle/west.png",
+      "sha256": "9a0cc76348a3faf204d3b26cd292270e54e874f0c674f15d6613de32769a54e3",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/attack_gunner_rifle/south.png",
+      "sha256": "af5022a612f7957c43b6cedf0fc651cff30386785507f8161785a08deca1e6f9",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_gunner_rifle/north.png",
+      "sha256": "904d5ba1b215c09bda661fb3d7454abf1d534f893dd9dd5fc9f1a31f70d4111a",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_gunner_rifle/east.png",
+      "sha256": "fc8b645c7d6ec0c321bb4a921c98ed226328308f660b63fc6971a98a3c7754a7",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_gunner_rifle/west.png",
+      "sha256": "fc602ceb9036b02564664f5fa67bdfef4e22006b48605ef38b78514801ec05c5",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_gunner_rifle/south.png",
+      "sha256": "0a3a617e4b658dc914e409a1c2ce0ec508eb197882fc9135300efbf81ec11747",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_gunner_rifle/north.png",
+      "sha256": "b5cf6e6d9a3f27af9d37c7075cb57fbd2c8944d0f1a8fe9ea58315cb64969054",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_gunner_rifle/east.png",
+      "sha256": "1b7c4932fa1c309c6231a241bcaba0a82bb751d857147de7f47b43595f6e362a",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_gunner_rifle/west.png",
+      "sha256": "4bd577de59107a0cd3ebd6c962e8f65dbae6d1911a1483e1fb5219620fbe0d8d",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/idle_rogue_dual_daggers/south.png",
+      "sha256": "b4c99ca75ce2606cca819b8ddaf977bb896aa4141c7c97845e071a964f5e8949",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_rogue_dual_daggers/north.png",
+      "sha256": "f831750a023945e47bdca911b8bea21107cd99cdf9ed4c8fda86e893d6e4317f",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_rogue_dual_daggers/east.png",
+      "sha256": "015db58deb86a11eef7f48ac26e151be1a26f61261a1e89d37ee002a7d562ad2",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_rogue_dual_daggers/west.png",
+      "sha256": "30e0238e7633752a297de006e7a331222bc707d6c2ea213894478ea20db40572",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_rogue_dual_daggers/south.png",
+      "sha256": "5f04eb0bf5854aa419939b2e52352843be967e9aabd31c8b33b30d874e56e01a",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_rogue_dual_daggers/north.png",
+      "sha256": "28db387db27035119dc993cdb704009aab6d37bddba2be32db2876c381eb0a6c",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_rogue_dual_daggers/east.png",
+      "sha256": "bb0cb7ad83f0b0de2c24021f668017c87422e8d652a9fe019225c5950811ccbc",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_rogue_dual_daggers/west.png",
+      "sha256": "bdd06072300b889bb8e4d638d8a87c8d5a3d7a098f8f8a31806b060bcd15dd27",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/attack_rogue_dual_daggers/south.png",
+      "sha256": "cbb37977c589bf9b56bc7fca42cf12a2beb21138f66242c201ea7cca20b060cb",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_rogue_dual_daggers/north.png",
+      "sha256": "09a4aeaa214d59c5a1fc963297804b4630dd4d82e75d01c77807a014349adb3f",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_rogue_dual_daggers/east.png",
+      "sha256": "ef26c790ce9b9757c7b9105ab1b32e7100f04a60646c2dc1333b3943aaeeee55",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_rogue_dual_daggers/west.png",
+      "sha256": "2767c01719c1e2bf7e8717a2a7e735e6f125a1b93129ba32f7ba572cc2c9e747",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_rogue_dual_daggers/south.png",
+      "sha256": "c564fc0059b8798e53a14b7a995ae081385a816acd231b709158e4b3ff0464a8",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_rogue_dual_daggers/north.png",
+      "sha256": "9a37258a839ec09d35f294f13634f48f7827b17483c0d7ee32948ea90aee235e",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_rogue_dual_daggers/east.png",
+      "sha256": "2710af8054fe483b791e79cb2c27e0a5b32e71f723432e34f06a2a7a586a64c0",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_rogue_dual_daggers/west.png",
+      "sha256": "f8d7b5491272ed72f0fd81b2fa7a316ec97a174d75d00c4d81edfe8510ef2be4",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/idle_cyborg_cannon/south.png",
+      "sha256": "dd6f30f461e60638d9065bfccb8b938830f63f3b91cc2e3a5e6a4f81d2f38d3e",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_cyborg_cannon/north.png",
+      "sha256": "0ac8b392c57a68072a87d66bcb828e3eedbe218918f94b7f3d920e3c0caff589",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_cyborg_cannon/east.png",
+      "sha256": "a571c36c59e99e707c5af74ba24b4a995307834c4a691ce791439685e82a2589",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_cyborg_cannon/west.png",
+      "sha256": "1508354f439efba9f06358a37a27a04f1347517093a388cde6270f9cdc27eb2e",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_cyborg_cannon/south.png",
+      "sha256": "0432eb54292157ba7a801c953a4090744cfdd3bc60cc2db98c1385f93bbf6f4a",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_cyborg_cannon/north.png",
+      "sha256": "34ce80d1c2cc5290fb6249a40b59e11335f031b96df1986ee1a7f5e911fe14ec",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_cyborg_cannon/east.png",
+      "sha256": "1479b21a4a46cc30a9fffdcef58541a9c7f9b87f48eed5440c6df65978915b35",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_cyborg_cannon/west.png",
+      "sha256": "2da2c840b941426cad019b9d0e0360092aef0e18ac61734fd4f575383fa7582b",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/attack_cyborg_cannon/south.png",
+      "sha256": "68b80b1fde0f8e5fe4307295f955419f948f7401f11f51bad5cd01a84c1f2bfc",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_cyborg_cannon/north.png",
+      "sha256": "fdeb63afa5add24beffb76545ab1b58445b3feea7f7b72a63b93c1f33bb5a292",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_cyborg_cannon/east.png",
+      "sha256": "39eb73b2e0d7eb5986eb5c0a10611f5c6dd3551e4580384105c5e83a39a0aeb0",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_cyborg_cannon/west.png",
+      "sha256": "91e0b8b85c4cd14c7f67fa6e61623503b800d7c1f1fd6547ad5f95ea36ced9f7",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_cyborg_cannon/south.png",
+      "sha256": "ca686e15667dabfe580b28b42138c65fb58f7bd21c0f1f02a85dd47b55cc7bcf",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_cyborg_cannon/north.png",
+      "sha256": "22b8fd1ea2154c852cca99e76815de7d2b191f88ef731eae9522773d05060fda",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_cyborg_cannon/east.png",
+      "sha256": "7fab988393d76c4360d8e05fe531897e5dc1ae27711dcbff46fd7dc1d1f47ec2",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_cyborg_cannon/west.png",
+      "sha256": "c74d8c7b0211fae2ef20fd84c787d09861ba6ffde5db2849bfd4d76585ded001",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/idle_strategist_staff/south.png",
+      "sha256": "e33276147001cb719a5d60e862ede47bf96710f92e3d30aa32e0e74302e3f479",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_strategist_staff/north.png",
+      "sha256": "0148e9068cc9f7cb2145b8dbd0483b8c6b0c6d589ecadee02729aec7b207a7bb",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_strategist_staff/east.png",
+      "sha256": "052c1ebbe956a3527962c1040b072604be7c054fb24ef5dbf33bb8d0642fe40a",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_strategist_staff/west.png",
+      "sha256": "b836f300f95c2e9345fae9fbe962bbef3fdc474123ef44e9c38f129d6e98936e",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_strategist_staff/south.png",
+      "sha256": "630828fd00b472e567542b86bcc3ec002f6c373103f3a2dcdea9d559b3c52169",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_strategist_staff/north.png",
+      "sha256": "fb87e103fc4f2b8493125c7d667a2e73505a4c8c378710af99749be5f28eebcb",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_strategist_staff/east.png",
+      "sha256": "b4135a7d27cc469b22f7c3729d4184d75c77293376bee227a69ff6e66effffbf",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_strategist_staff/west.png",
+      "sha256": "569a3a3936fd557231d844f274ee9f1741a4d0f663dd70881ba8d93da9e4f658",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/attack_strategist_staff/south.png",
+      "sha256": "deecaa326acd37374d588822ae7c902a4bbce5f2a47473039ed2f19ebfcb6852",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_strategist_staff/north.png",
+      "sha256": "59e9c89e316ebdd7ef7cc806b32aaa0728d25773e18e44f0058674a10ca003d1",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_strategist_staff/east.png",
+      "sha256": "b8f9ae5f1c9cae68e89ce4ef15ec127f756414e90c53e2beecfef9e9aa5cb90c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_strategist_staff/west.png",
+      "sha256": "d51ebc167d224b5f7a7dbe7af2c3536c3525733eaef664675783b181d95e58b1",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_strategist_staff/south.png",
+      "sha256": "633d2544b29504f1c5cfe23d9a73fffde9321e57c3cee5434fc885efa322161c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_strategist_staff/north.png",
+      "sha256": "9d9f6165036b80aabc8fe3a915d899843522c94af3a42bdbd918c15a87b64a91",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_strategist_staff/east.png",
+      "sha256": "524996be803128c7d92390061dfc82eb65e52cdb1238c6d1fa337d8e4e5183fd",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_strategist_staff/west.png",
+      "sha256": "d270b035e8e5b01c8df9ed345d306ba8c87f93a4720adce3187054909d21e364",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/idle_healer_staff/south.png",
+      "sha256": "d3673b59c9f690dbe401f7cdf7c341c5abdfad5a7b25ed1a4c7b008e20b80147",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_healer_staff/north.png",
+      "sha256": "a81b41693e4c887dd37de7823c1c27d1b3f8dfb985aa53dec6663bf177a6ef87",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_healer_staff/east.png",
+      "sha256": "b14f64f6dea8d329e3d1993b085249d5fc2a054b9c2f52766b2549c259eb5544",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/idle_healer_staff/west.png",
+      "sha256": "5270840df0f2ca91f56fe080429d96f2cc7427e905e15694040ae976ab9dfa50",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_healer_staff/south.png",
+      "sha256": "7034c4c07f75dbb01a615dfcd87f297667ad87434cce4dfa4c94114a84bbd427",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_healer_staff/north.png",
+      "sha256": "1d6dd88384740cd737efbba4858586a4f293085159fe84397c21a4827f7a90be",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_healer_staff/east.png",
+      "sha256": "d57fa5488899f29c8dd792bcbb61dda4f70d4ec9ca20a7c00d4055744f83eee8",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/walk_healer_staff/west.png",
+      "sha256": "c76fbb8b7b38fb31b5ff38a59115c441da6a1a581eeea10f609458631e4b9685",
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "atlases/attack_healer_staff/south.png",
+      "sha256": "cc4fadf335f0f8f04317a1a26cb547bbbf83ecd26c2b38d6e2be295321060a4d",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_healer_staff/north.png",
+      "sha256": "eb230de3b7868669aeb9d341c92f55e57e6a27f8acaaae9350e0add940a69ad5",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_healer_staff/east.png",
+      "sha256": "fd392a2159fd871524b62a1ee7cf852a6ef4fe515a04e5bd9a4041b848262efc",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/attack_healer_staff/west.png",
+      "sha256": "424add3225ae6cc95fd31e941bd630c3ced2d33f765c069ee932d09c83988992",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_healer_staff/south.png",
+      "sha256": "bc94569d33c9cd2b9fd4acc1b4a1bad71d776bb1146f2a786bc4c39d05fc0c26",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_healer_staff/north.png",
+      "sha256": "d12855c3a30c83b19b8dfd2ce6e1e840da41ee74048197b05be5fec8b8484304",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_healer_staff/east.png",
+      "sha256": "5a143fbbb02357f93e4ad76ad6a7477a917d704442a7b7c1c4bae2de2b98e922",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/hurt_healer_staff/west.png",
+      "sha256": "baa54acdbb6037d1d7beb6b275f93f4f1273bd4e6f7b556cc6275bc0668281ce",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_tide/south.png",
+      "sha256": "75f36c095fb4a541c7eedd74a5b072a3992287ad40053844cc3d0352e4a1b5a9",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_tide/north.png",
+      "sha256": "a6f7c8d5be2d07a2390364a8163e54d76d699d964bdf0ce64fb0a842134f2f84",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_tide/east.png",
+      "sha256": "444ae38c979fd05ab5632a5d19f658c3beb3287ec31206918d028feef3cc1ae5",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_tide/west.png",
+      "sha256": "607d242dd61abd8cafc294afac9c3ef6769a81480eb5afb6e79c4368054b8255",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_horizon/south.png",
+      "sha256": "97f99a4a143fb4e8329b63ad2e62f5491ef96ea93cee415c36b624109c002260",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_horizon/north.png",
+      "sha256": "767db66b42c3aa0d72c91348433dee18822de0fa628b556211a02856323d7bf2",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_horizon/east.png",
+      "sha256": "e53c226249c98b30a3599a7d5f80c8a67d998c7b79cdb2468ae81ab316a4be5c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/special_sword_horizon/west.png",
+      "sha256": "b69f682d54212b2e76fe046e691db1ef82f3ca0f0047fb130ed822c03e981cd8",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_brawler_bare/south.png",
+      "sha256": "63fe3900fb50843551d5c88a31f4c98a18acf68cddc88c560045e9e97da183d0",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_brawler_bare/north.png",
+      "sha256": "7963b1ef8249400138e057ef75a501ad6a3c8af4acd1a68f28305ec8d968e830",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_brawler_bare/east.png",
+      "sha256": "bd7f95906983067d8b8e164b6c08253c768ae6f7735f203fb77cf405a0f75eed",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_brawler_bare/west.png",
+      "sha256": "87a5be4de795ecc0a93a55641433659d1df74a03bdba5f2c40da6989624b2da6",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/burst_gunner_rifle/south.png",
+      "sha256": "07af05e9cfb7707fd24885412470c1707862c1949d958ee74168ed8f062222b2",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/burst_gunner_rifle/north.png",
+      "sha256": "79ebac53cc79fabd816d085f04cc55aabfe30ef963ba88724f189656113f8dc2",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/burst_gunner_rifle/east.png",
+      "sha256": "9287f1a28cf2e643a1f0ea2b29addd8b6c98cc338f6a0784cab030511f7c1eb7",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/burst_gunner_rifle/west.png",
+      "sha256": "451e8a966013cfb25225bc1ef69322e6ab47dece5a83b4ab30e7ae385e6cf002",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/dance_rogue_dual_daggers/south.png",
+      "sha256": "bc484ac163738d3d034f8a00a92d830d9b43c2ca9baddf266dd2bf20fc38b75e",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/dance_rogue_dual_daggers/north.png",
+      "sha256": "17d7f2f1a96f723068f558a672dd14876d2619205cb9464b42f7d39b6f81966c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/dance_rogue_dual_daggers/east.png",
+      "sha256": "3ccfefb2c34572d4080c967f86ad16c3480a482059cb487451e5b8892882a86d",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/dance_rogue_dual_daggers/west.png",
+      "sha256": "92684cd0d54ea417be1c3d848062bd5ea73109cc4e433906aa0018372c419848",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/taunt_cyborg_cannon/south.png",
+      "sha256": "776905953ccfee7943a3341220f5a04a28395ef3e2e54940d348c8000704c115",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/taunt_cyborg_cannon/north.png",
+      "sha256": "dbef5a5fea72e27b61fafddb726ae71eca7e19921e387042648dd8a1d5dcd327",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/taunt_cyborg_cannon/east.png",
+      "sha256": "f8ef02f8f3f2f46a7c8d6f9cb89f966c03ad14f1677293b047e01edcf68bf21c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/taunt_cyborg_cannon/west.png",
+      "sha256": "432160c9a8d60294ebdcafc8b05faf85b3188b3cea34916b49885c1b3525d702",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_cyborg_cannon/south.png",
+      "sha256": "2dec48a9b5c6d60f992093368646d37b158159d178eb1da0f4f2c1aba1809de9",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_cyborg_cannon/north.png",
+      "sha256": "80c4ce4ea1f764a8e58691e0178eda17873a143201cb1aad5244c1608470648e",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_cyborg_cannon/east.png",
+      "sha256": "c28a4c7c56b0e70c5e378064058623f696302aa3034980a371758fadd05117fa",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/guard_cyborg_cannon/west.png",
+      "sha256": "83cfd275788fb7b8785922763e6e5d4dab7089d86250f1976f8a4baeb48ae605",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_strategist_staff/south.png",
+      "sha256": "83f05a4a3fe7c741c9238c9e9589abbd800d687f1c3b23d946583001f538197c",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_strategist_staff/north.png",
+      "sha256": "fefb2b903eef88263963cfe4d0c1070482405abdbe04beecda1b833e2bf01167",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_strategist_staff/east.png",
+      "sha256": "9602d08636bf4e233499c3ca727f0cc7ec8f647d0807d2f61e0e17e5961d9fc7",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_strategist_staff/west.png",
+      "sha256": "c2468547984cf40fe2f77f6766e83787ccd4029869fc725ef355746fb6ce9eec",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_healer_staff/south.png",
+      "sha256": "73533293cc2d408ca882d4f7dbc46072588d0d1c269c8a1b8bcc7dada39a12c6",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_healer_staff/north.png",
+      "sha256": "25d7880d4d2064a1b6b7f090ea87f2672edb393bd82fbacb1b4ef9cca70e81ed",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_healer_staff/east.png",
+      "sha256": "cf65a02786c624520946e3fe7f4e0e028908fce13ca068d54195c285eafb687e",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/channel_healer_staff/west.png",
+      "sha256": "c2af58889594d0f4c3048bdaf9c722aa9e31ab763256b38c895f7b5ff630da20",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/bless_healer_staff/south.png",
+      "sha256": "1b025272f47c99a90ea2e4f9bdcedfcd0f768face4230b565d9bf5d271cf88b5",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/bless_healer_staff/north.png",
+      "sha256": "a7a9e06e19ce68fd7bda477dc1550ea1fce562884708cf282619c37c3b09e24a",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/bless_healer_staff/east.png",
+      "sha256": "22d2a25bc1b39c857f29a7d0beebbcc5274376bdeebc90c7a15fcbb73b9327a2",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/bless_healer_staff/west.png",
+      "sha256": "331da614719ac25c0faf66e91d7c8a8d96e00491b967ee28149033b81820a7f9",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/cast_palm_shared/south.png",
+      "sha256": "7aea5467a6932e34bd3eacc5a5d19a0140cec51010f6786f997b7386320edb25",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/cast_palm_shared/north.png",
+      "sha256": "2b05e45874bdd19a6c9be36c8be7b392fc16904f7f350b3c6b81d8ea9609a865",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/cast_palm_shared/east.png",
+      "sha256": "011f75df42f682aa43a5608914a5be3861206f8cbc55790233a7ccb0d736a97a",
+      "size": [
+        2560,
+        1280
+      ]
+    },
+    {
+      "file": "atlases/cast_palm_shared/west.png",
+      "sha256": "c208ace6e3944b796d56d9a557716d48c51ec17fecc917654e56fd8691760c6b",
+      "size": [
+        2560,
+        1280
+      ]
+    }
+  ],
+  "icon": {
+    "file": "icon.png",
+    "sha256": "6d4fb9031123c4b8e6d202e0f759a56142397374a93cdcd4756715c0deff2776"
+  }
+}

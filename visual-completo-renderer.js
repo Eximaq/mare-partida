@@ -3,12 +3,16 @@
  'use strict';
  const base='assets/skins/visual-completo/zoro/',aliases={front:'south',back:'north',left:'west',right:'east'};
  const luffy=root.MareLuffyVisual||(typeof require==='function'?require('./visual-completo-luffy.js'):null);
+ const coby=root.MareCobyVisual||(typeof require==='function'?require('./visual-completo-coby.js'):null);
+ const classVisual=player=>coby?.equipped(player)?coby:luffy?.equipped(player)?luffy:null;
  const zoroEquipped=player=>player?.classId==='sword'&&player?.equipment?.visual_completo?.def===187;
- const equipped=player=>zoroEquipped(player)||!!luffy?.equipped(player);
- const skinId=player=>luffy?.equipped(player)?'visual_completo_luffy':zoroEquipped(player)?'visual_completo_zoro':null;
+ const equipped=player=>zoroEquipped(player)||!!classVisual(player);
+ const skinId=player=>coby?.equipped(player)?'visual_completo_coby':luffy?.equipped(player)?'visual_completo_luffy':zoroEquipped(player)?'visual_completo_zoro':null;
+ const worldReady=player=>!!classVisual(player)?.worldReady(player);
+ const worldHeight=player=>worldReady(player)?classVisual(player).worldHeight:null;
  const clamp=n=>Math.max(0,Math.min(1,n));
  function pose(atlas,player,options={}){
-  if(luffy?.equipped(player))return luffy.pose(atlas,player,options);
+  const visual=classVisual(player);if(visual)return visual.pose(atlas,player,options);
   if(!equipped(player)||player.zoanTransformed||options.action==='death')return null;
   const requested=options.action||'idle';
   let action=requested;
@@ -69,13 +73,14 @@
   return task;
  }
  async function prepare(player,options={}){
-  if(luffy?.equipped(player))return luffy.prepare(player,options);
+  const visual=classVisual(player);if(visual)return visual.prepare(player,options);
   if(!await loadAtlas())return false;
   return (await Promise.all(Object.keys(atlas.sources).filter(key=>key!=='icon').map(loadSource))).every(Boolean);
  }
  let zoroWarm=null,zoroWarmed=false,zoroRetryAt=0;
  function warmClass(player,direction){
   luffy?.warmClass(player,direction);
+  coby?.warmClass(player,direction);
   if(!zoroEquipped(player)||zoroWarm||zoroWarmed||Date.now()<zoroRetryAt)return;
   zoroWarm=prepare(player).then(ready=>{zoroWarmed=ready;zoroRetryAt=Date.now()+3000;}).finally(()=>{zoroWarm=null;});
  }
@@ -104,7 +109,8 @@
   return fit(ctx,raster,pose.scale,{zoom:null});
  }
  function draw(ctx,player,options={}){
-  if(luffy?.equipped(player)){const drawn=luffy.draw(ctx,player,options);if(drawn)last=luffy.snapshot().last;return drawn;}
+  const visual=classVisual(player);
+  if(visual){const drawn=visual.draw(ctx,player,options);if(drawn)last=visual.snapshot().last;return drawn;}
   if(!equipped(player)||player.zoanTransformed)return false;
   if(!atlas){void loadAtlas();return false;}
   let p=pose(atlas,player,options);if(!p)return false;
@@ -137,11 +143,12 @@
    ...(anchored?{footAnchor:{x,y},multiplier:scale/p.scale}:{})};return true;
  }
  function combatReady(player,options){
-  if(luffy?.equipped(player))return luffy.combatReady(player,options);
+  const visual=classVisual(player);if(visual)return visual.combatReady(player,options);
   if(!atlas)return false;
   if(options)return images.has(pose(atlas,player,options)?.source);
   return Object.keys(atlas.sources).filter(key=>key!=='icon').every(key=>images.has(key));
  }
- const api={equipped,skinId,pose,draw,prepare,warmClass,combatReady,snapshot:()=>last?.skinId==='visual_completo_luffy'?luffy.snapshot():({ready:!!atlas,error:failure,last})};
+ const api={equipped,skinId,pose,draw,prepare,warmClass,worldReady,worldHeight,combatReady,
+  snapshot:()=>last?.skinId==='visual_completo_coby'?coby.snapshot():last?.skinId==='visual_completo_luffy'?luffy.snapshot():({ready:!!atlas,error:failure,last})};
  root.MareVisualCompletoRenderer=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

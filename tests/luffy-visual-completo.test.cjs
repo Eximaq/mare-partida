@@ -10,10 +10,11 @@ const item=(id,def=246)=>({id,def,level:1,plus:0,locked:false,obtainedAt:0});
 
 test('Luffy appends at 246 while every saved definition at 0..245 remains unchanged',()=>{
  const defs=catalog().items;
- assert.equal(defs.length,247);
+ assert.ok(defs.length>=247,'later append-only definitions do not invalidate the saved Luffy index');
  assert.equal(defs[246].id,'visual_completo_luffy');
  assert.equal(defs.filter(d=>d.id==='visual_completo_luffy').length,1);
- assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,246))).digest('hex'),'1bfef6b3e113854416970ca55c4dbac10eed7d695086e6782180aa10218e0cb2','catalog baseline c55d68d, including Zoro at 187 and the last sword at 245');
+ // Main ebd793c includes pearl-box icons (571e46d) and stacking (3d820c7).
+ assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,246))).digest('hex'),'9a4bc5a8c4f1e23cc3d4e1c8a29407fcb66e9cc01a69d1381cfd308299927c60','preserve the pre-Luffy definition prefix as it exists on main ebd793c');
  assert.equal(defs[187].id,'visual_completo_zoro');
  assert.equal(defs[245].id,'sword-collection-pretzel');
 });

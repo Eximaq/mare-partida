@@ -311,9 +311,9 @@
       if(direction==='west'){ctx.translate(spec.width+1,0);ctx.scale(-1,1);}
       const density=value.density||1;ctx.drawImage(strip,frame*spec.width*density,0,spec.width*density,spec.height*density,0,0,spec.width,spec.height);ctx.restore();
     }
-    const isLuffyVisual=player=>root.MareVisualCompletoRenderer?.skinId?.(player)==='visual_completo_luffy';
+    const isClassVisual=player=>['visual_completo_luffy','visual_completo_coby'].includes(root.MareVisualCompletoRenderer?.skinId?.(player));
     function nativeFallbackPlayer(player){
-      if(!isLuffyVisual(player)||player.zoanTransformed)return player;
+      if(!isClassVisual(player)||player.zoanTransformed)return player;
       // Native selectors describe the functional equipment, while the complete
       // visual belongs only to presentation. Never change the owned loadout.
       const {visual_completo,...equipment}=player.equipment;
@@ -326,7 +326,7 @@
       if(consumer==='world-silhouette'){
         if(root.MareVisualCompletoRenderer?.equipped(player)){
           const drawn=root.MareVisualCompletoRenderer.draw(ctx,player,visualOptions);
-          if(drawn||!isLuffyVisual(player)||player.zoanTransformed)return drawn;
+          if(drawn||!isClassVisual(player)||player.zoanTransformed)return drawn;
         }
         return drawWorldSilhouette(ctx,nativeFallbackPlayer(player),{direction,time,progress,timing,x,y,scale,weaponless});
       }
@@ -707,8 +707,8 @@
     }
     function primeWorldVisual(player,{direction='south',actions=[]}={}){
       if(!sharedLobby)root.MareVisualCompletoRenderer?.warmClass?.(player,direction);
-      if(!player||player.zoanTransformed||root.MareVisualCompletoRenderer?.equipped(player)&&!isLuffyVisual(player))return;
-      if(root.MareLuffyVisual?.worldReady?.(player))return;
+      if(!player||player.zoanTransformed||root.MareVisualCompletoRenderer?.equipped(player)&&!isClassVisual(player))return;
+      if(root.MareVisualCompletoRenderer?.worldReady?.(player))return;
       player=nativeFallbackPlayer(player);
       if(!approvedLoaded){waitingPrime={player,direction,actions};return;}
       const identity=visualIdentity(player),revision=positionRevision(approved),scope={identity,revision};
@@ -761,7 +761,7 @@
     }
     function warmWorldVisual(player,{action,direction,weaponless=false}={}){
       if(!player||!action||!direction||!worldDrawn||worldWarm?.promise||worldRequest?.promise||
-         player.zoanTransformed||root.MareVisualCompletoRenderer?.equipped(player)&&!isLuffyVisual(player))return false;
+         player.zoanTransformed||root.MareVisualCompletoRenderer?.equipped(player)&&!isClassVisual(player))return false;
       player=nativeFallbackPlayer(player);
       const identity=visualIdentity(player),revision=positionRevision(approved);
       if(!sameWorldIdentity(worldDrawn.entry,{identity,revision}))return false;
@@ -798,10 +798,10 @@
     function drawWorldVisual(ctx,options,player=worldRequest?.player,{publish=true}={}){
       if(!player)return false;
       const drawOptions={...options,direction:directionOf(options.direction)};
-      const luffyFallback=isLuffyVisual(player)&&!player.zoanTransformed;
+      const classVisualFallback=isClassVisual(player)&&!player.zoanTransformed;
       if(root.MareVisualCompletoRenderer?.equipped(player)){
         const drawn=root.MareVisualCompletoRenderer.draw(ctx,player,drawOptions);
-        if(drawn||!luffyFallback){
+        if(drawn||!classVisualFallback){
           if(publish)worldDrawn=null;
           return drawn;
         }
@@ -884,7 +884,7 @@
     }
     function height(player){
       if(!active||!player||player.zoanTransformed)return null;
-      if(root.MareLuffyVisual?.worldReady?.(player))return root.MareLuffyVisual.worldHeight;
+      if(root.MareVisualCompletoRenderer?.worldReady?.(player))return root.MareVisualCompletoRenderer.worldHeight(player);
       const shown=worldDrawn?.entry;
       if(compatibleWorldPose(shown,worldRequest)&&shown.bundle.visualHeight&&
          sameWorldIdentity(shown,{identity:visualIdentity(player),revision:positionRevision(approved)})){
@@ -930,7 +930,7 @@
         // The full-skin class plan belongs to the local player. A peer may
         // reuse its loaded sources without switching the plan's owner.
         const drawn=root.MareVisualCompletoRenderer.draw(ctx,player,{...appearance,consumer:'shared-lobby'});
-        if(drawn||!isLuffyVisual(player)||player.zoanTransformed){
+        if(drawn||!isClassVisual(player)||player.zoanTransformed){
           if(peerStates.delete(player.id))trimPeerPoses();
           if(drawn)peerDraws++;
           return drawn;
