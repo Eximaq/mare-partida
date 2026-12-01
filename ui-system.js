@@ -107,7 +107,7 @@
     document.addEventListener('pointerdown',event=>{if(dock.open && !dock.contains(event.target))dock.open=false;});
   }
 
-  function mountPortChat(chat,bar,log,session){
+  function mountPortChat(chat,bar,log,session,mobileHud){
     if(!session)return;
     const form=chat.querySelector('#chatForm'),input=form.querySelector('input'),button=form.querySelector('button');
     const status=document.createElement('small');
@@ -162,10 +162,14 @@
       event.stopPropagation();
       document.dispatchEvent(new CustomEvent('mare-player-menu',{detail:{id:m.senderId,name:m.name,anchor:name}}));
     }
+    let nextPreviewRead=0;
     async function refresh(){
-      const id=actor(),channel=active();
-      if(id!==owner||(channel&&channel!==shownChannel)){clear();retry=null;member=false;owner=id;shownChannel=channel;if(channel)setup(channel);}
-      if(!id||reading||document.hidden||!chat.classList.contains('hud-open')||!channel)return;
+      const id=actor(),channel=active(),open=chat.classList.contains('hud-open');
+      if(id!==owner||(channel&&channel!==shownChannel)){clear();retry=null;member=false;owner=id;shownChannel=channel;nextPreviewRead=0;if(channel)setup(channel);}
+      if(!id||reading||document.hidden||(!open&&!mobileHud?.matches)||!channel)return;
+      const now=Date.now();
+      if(!open&&now<nextPreviewRead)return;
+      nextPreviewRead=now+7500;
       reading=true;
       try{
         const {messages,available}=await session.api(route(id)+(channel==='crew'?'?channel=crew':''));
@@ -237,6 +241,25 @@
     if(!app||!action||!journey||document.getElementById('hudUtilities'))return;
     const utilities=document.createElement('div');utilities.id='hudUtilities';app.append(utilities);
     mountMusicControl(utilities);
+    const mobileHud=matchMedia('(max-width: 760px), (max-width: 950px) and (max-height: 520px)');
+    const profile=app.querySelector('.nautical-profile');
+    if(profile){
+      const details=document.createElement('button');
+      const meta=profile.querySelector('.hud-meta'),resources=profile.querySelector('.hud-resources');
+      meta.id='mobileProfileMeta';resources.id='mobileProfileResources';
+      details.type='button';details.className='mobile-profile-toggle';details.hidden=!mobileHud.matches;
+      details.setAttribute('aria-controls','mobileProfileMeta mobileProfileResources');
+      const setExpanded=open=>{
+        profile.classList.toggle('mobile-profile-expanded',open);
+        details.setAttribute('aria-expanded',String(open));
+        details.setAttribute('aria-label',open?'Recolher detalhes do personagem':'Expandir detalhes do personagem');
+        details.textContent=open?'−':'＋';
+      };
+      setExpanded(false);
+      details.addEventListener('click',()=>setExpanded(details.getAttribute('aria-expanded')!=='true'));
+      profile.querySelector('.hud-captain').append(details);
+      mobileHud.addEventListener('change',()=>{details.hidden=!mobileHud.matches;});
+    }
     // All fixed HUD surfaces share one stacking context, independent of canvas wrappers.
     for(const el of [document.getElementById('mainMenu'),document.querySelector('.action-panel'),document.getElementById('floatingChat'),journey,document.querySelector('.world-command'),document.getElementById('targetHud'),document.getElementById('floatingExpedition'),document.getElementById('floatingStatus')])if(el)app.append(el);
     const location=document.querySelector('.location-heading');if(location)app.append(location);
@@ -280,9 +303,50 @@
         tabBar.querySelector('[data-chat-channel="notes"]').click();
       }
     },true);
-    tabBar.addEventListener('click',e=>{const b=e.target.closest('[data-chat-channel]');if(!b)return;channel=b.dataset.chatChannel;tabBar.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));filter();});
-    mountPortChat(chat,tabBar,log,root.MareGameSession);
+    tabBar.addEventListener('click',e=>{const b=e.target.closest('[data-chat-channel]');if(!b)return;channel=b.dataset.chatChannel;tabBar.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));filter();if(mobileHud.matches)updatePreview();});
+    mountPortChat(chat,tabBar,log,root.MareGameSession,mobileHud);
     const chatToggle=document.getElementById('chatCornerToggle');
+    chatToggle.setAttribute('aria-controls',chat.id);
+    chatToggle.setAttribute('aria-expanded',String(chat.classList.contains('hud-open')));
+    const preview=document.createElement('span');
+    preview.className='mobile-chat-preview';
+    preview.hidden=!mobileHud.matches;
+    chatToggle.append(preview);
+    function updatePreview(){
+      const lines=log.querySelectorAll('[data-port-message]:not([hidden]) .port-chat-message');
+      preview.textContent=lines[lines.length-1]?.textContent||'';
+    }
+    mobileHud.addEventListener('change',()=>{
+      preview.hidden=!mobileHud.matches;
+      if(mobileHud.matches)updatePreview();
+    });
+    updatePreview();
+
+    const input=chat.querySelector('#chatInput'),viewport=window.visualViewport;
+    if(viewport){
+      let pending=0;
+      function fitComposer(){
+        if(pending)return;
+        pending=requestAnimationFrame(()=>{
+          pending=0;
+          const editing=mobileHud.matches&&document.activeElement===input&&viewport.scale===1&&chat.classList.contains('hud-open');
+          const bottom=editing?Math.max(0,innerHeight-viewport.height-viewport.offsetTop):0;
+          const keyboard=editing&&viewport.height<innerHeight-60;
+          chat.classList.toggle('mobile-chat-keyboard',keyboard);
+          chat.classList.toggle('mobile-chat-keyboard-short',keyboard&&viewport.height<140);
+          if(keyboard){
+            chat.style.setProperty('--mobile-keyboard-bottom',Math.round(bottom)+'px');
+            chat.style.setProperty('--mobile-keyboard-height',Math.floor(viewport.height)+'px');
+          }else{
+            chat.style.removeProperty('--mobile-keyboard-bottom');
+            chat.style.removeProperty('--mobile-keyboard-height');
+          }
+        });
+      }
+      for(const event of ['resize','scroll'])viewport.addEventListener(event,fitComposer,{passive:true});
+      for(const event of ['focus','blur'])input.addEventListener(event,fitComposer);
+      mobileHud.addEventListener('change',fitComposer);
+    }
     function measure(){
       const r=document.querySelector('.topbar').getBoundingClientRect(),a=document.querySelector('.action-panel').getBoundingClientRect(),m=document.getElementById('mainMenu').getBoundingClientRect();
       const style=document.documentElement.style;style.setProperty('--profile-bottom',Math.ceil(r.bottom)+'px');style.setProperty('--rpg-action-height',Math.ceil(a.height)+'px');style.setProperty('--menu-bottom',Math.ceil(m.bottom)+'px');style.setProperty('--journey-height',Math.ceil(journey.getBoundingClientRect().height)+'px');style.setProperty('--utilities-bottom',Math.ceil(utilities.getBoundingClientRect().bottom)+'px');style.setProperty('--target-height',Math.ceil(document.getElementById('targetHud').getBoundingClientRect().height)+'px');
@@ -295,8 +359,8 @@
     const resize=new ResizeObserver(measure);for(const el of [document.querySelector('.topbar'),document.querySelector('.action-panel'),document.getElementById('mainMenu'),journey,utilities,chat,chatToggle,document.getElementById('targetHud')])resize.observe(el);
     addEventListener('resize',measure,{passive:true});
     const observer=new MutationObserver(records=>{
-      let changed=false;for(const r of records){if(r.target===log&&r.addedNodes.length){changed=true;if(!chat.classList.contains('hud-open'))unread+=r.addedNodes.length;}}
-      if(changed)filter();if(chat.classList.contains('hud-open'))unread=0;
+      let changed=false;for(const r of records){if(r.target===log&&r.type==='childList'){changed=true;if(!chat.classList.contains('hud-open'))unread+=r.addedNodes.length;}}
+      if(changed){filter();if(mobileHud.matches)updatePreview();}if(chat.classList.contains('hud-open'))unread=0;
       const chatButton=document.getElementById('chatCornerToggle');if(chatButton.dataset.unread!==String(Math.min(99,unread)))chatButton.dataset.unread=String(Math.min(99,unread));
       const auto=document.getElementById('autoToggle'),pressed=String(auto.classList.contains('active'));if(auto.getAttribute('aria-pressed')!==pressed)auto.setAttribute('aria-pressed',pressed);
     });

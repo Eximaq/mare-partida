@@ -43,6 +43,26 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
       assert(Math.abs(telemetry.x-profile.x)<1&&telemetry.y>=profile.y+profile.height+7,`telemetry follows status at ${width}`);
       assert(await page.locator('#onlinePerformance').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'telemetry text fits');
       assert(await page.locator('#onlinePerformance span').isVisible(),'FPS remains visible on phones');
+      if(width===390){
+        const details=page.getByRole('button',{name:'Expandir detalhes do personagem'});
+        assert(profile.height<155,'essential status is compact: '+profile.height);
+        assert(await page.locator('#miniGold').isHidden());
+        assert(await page.locator('#crewHudIdentity').isHidden());
+        await details.click();
+        assert(await page.locator('#miniGold').isVisible());
+        assert(await page.locator('#crewHudIdentity').isVisible());
+        await page.getByRole('button',{name:'Recolher detalhes do personagem'}).click();
+      }
+      if(width===844){
+        await page.locator('#chatCornerToggle').click();
+        assert(await page.locator('.topbar').isVisible(),'landscape chat keeps essential status visible');
+        const composer=page.locator('#chatInput');
+        await composer.fill('Rascunho em paisagem');
+        await page.locator('#floatingChat [data-close-window]').click();
+        await page.locator('#chatCornerToggle').click();
+        assert.equal(await composer.inputValue(),'Rascunho em paisagem');
+        await page.locator('#floatingChat [data-close-window]').click();
+      }
       // Emblem and the separate + action must remain independently clickable.
       await page.locator('#characterPosterToggle').click();assert(await page.locator('#characterPoster').isVisible());await page.keyboard.press('Escape');
       if(width===1366 || width===390){
@@ -64,7 +84,11 @@ const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+
         assert.equal(await page.evaluate(()=>document.activeElement.id),'characterPosterToggle');
         if(width===390)await chat.locator('[data-close-window]').click();
       }
+      const more=page.getByRole('button',{name:'Expandir detalhes do personagem'});
+      if(await more.isVisible())await more.click();
       await page.locator('#attributePointsHud').click();assert(await page.locator('#panelOverlay').isVisible());await page.locator('#closePanel').click();
+      const less=page.getByRole('button',{name:'Recolher detalhes do personagem'});
+      if(await less.isVisible())await less.click();
       for(const id of ['characterMenuTrigger','socialMenuTrigger','modesMenuTrigger','captainMenuTrigger']){
         const trigger=page.locator('#'+id);await trigger.click();
         const menu=page.locator('#'+await trigger.getAttribute('aria-controls')),r=await menu.boundingBox();
