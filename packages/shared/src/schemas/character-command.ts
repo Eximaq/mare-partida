@@ -40,7 +40,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('friend.respond'),payload:z.strictObject({requestId:z.uuid(),accept:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('friend.cancel'),payload:z.strictObject({requestId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('contact.block'),payload:z.strictObject({targetId:z.uuid(),blocked:z.boolean()})}),
- z.strictObject({...commandEnvelope,action:z.literal('message.send'),payload:z.strictObject({targetId:z.uuid(),body:z.string().trim().min(1).max(500)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('message.send'),payload:z.strictObject({targetId:z.uuid(),body:z.string().trim().min(1).max(500),replyTo:messageIdSchema.optional(),mentionTarget:z.boolean().optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('message.read'),payload:z.strictObject({targetId:z.uuid(),throughId:messageIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.enum(['mail.read','mail.claim','mail.archive']),payload:z.strictObject({mailId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.enum(['mail.claim-all','mail.archive-claimed']),payload:z.strictObject({})}),

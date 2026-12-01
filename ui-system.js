@@ -110,11 +110,14 @@
   function mountPortChat(chat,bar,log,session,mobileHud){
     if(!session)return;
     const form=chat.querySelector('#chatForm'),input=form.querySelector('input'),button=form.querySelector('button');
-    const status=document.createElement('small');
-    status.className='port-chat-status';
-    status.setAttribute('role','status');
-    status.hidden=true;
-    form.before(status);
+    const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e;};
+    const status=make('small','port-chat-status'),quote=make('div','port-chat-draft'),suggestions=make('div','port-chat-suggestions');
+    status.setAttribute('role','status');status.hidden=quote.hidden=suggestions.hidden=true;
+    form.before(status,quote,suggestions);
+    const alerts=make('details','port-chat-alerts'),alertToggle=make('summary','port-chat-alert-toggle'),alertList=make('div','port-chat-alert-list');
+    alerts.hidden=true;alerts.append(alertToggle,alertList);bar.before(alerts);
+    const returnLatest=make('button','port-chat-latest','Voltar às recentes');
+    returnLatest.type='button';returnLatest.hidden=true;log.before(returnLatest);
     const active=()=>{
       if(log.hidden)return null;
       const channel=bar.querySelector('[data-chat-channel][aria-pressed="true"]')?.dataset.chatChannel;
@@ -122,7 +125,18 @@
     };
     const actor=()=>session.available&&session.portChatAvailable&&session.data?.character?.id;
     const route=id=>'/v1/characters/'+encodeURIComponent(id)+'/port-chat';
+    const url=(id,channel,query={})=>{
+      const params=new URLSearchParams(query);
+      if(channel==='crew')params.set('channel','crew');
+      return route(id)+(params.size?'?'+params:'');
+    };
     let owner=null,shownChannel=null,reading=false,sending=false,retry=null,member=false;
+    let draftReply=null,highlighted=null,history=false,noticeSignature='',jump=0;
+    let publicNotices=[],privateNotices=[];
+    chat.addEventListener('mare-private-chat-notices',e=>{privateNotices=e.detail;showNotices();});
+    let choice=-1,choices=[],suggestionTimer=0,suggestionToken=0;
+    const selectedMentions=new Map();
+    chat.addEventListener('mare-private-chat-open',()=>{setReply(null);selectedMentions.clear();closeSuggestions();resetHistory();jump++;});
     const clear=()=>log.querySelectorAll('[data-port-message]').forEach(line=>line.remove());
     function notice(message){status.textContent=message;status.hidden=!message||!active();}
     function setup(channel){
@@ -131,65 +145,162 @@
       input.setAttribute('aria-label',input.placeholder);
       button.setAttribute('aria-label','Enviar mensagem');
     }
+    function setReply(value){
+      draftReply=value;quote.replaceChildren();quote.hidden=!value;
+      if(value){
+        const label=make('span','port-chat-quote-text',value.name+' · '+value.body.slice(0,100));
+        const cancel=make('button','port-chat-quote-cancel','×');
+        cancel.type='button';cancel.setAttribute('aria-label','Cancelar resposta');
+        cancel.onclick=()=>{setReply(null);input.focus();};
+        quote.append(label,cancel);
+      }
+    }
     function addLine(m,channel,id){
-      const line=document.createElement('div'),time=document.createElement('time'),name=document.createElement(m.senderId===id||!m.senderId?'strong':'button');
-      line.className='log-line port-chat-line';
-      line.dataset.portMessage=m.id;
-      line.dataset.portChannel=channel;
-      line.dataset.chatAt=String(Date.parse(m.sentAt));
+      const line=make('div','log-line port-chat-line'),time=make('time',''),name=make(m.senderId===id||!m.senderId?'strong':'button','port-chat-sender');
+      line.dataset.portMessage=m.id;line.dataset.portChannel=channel;line.dataset.chatAt=String(Date.parse(m.sentAt));
+      if(m.senderId!==id&&(m.replyTo?.authorId===id||m.mentions?.includes(id)))line.classList.add('port-chat-addressed');
       time.textContent=new Date(m.sentAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-      name.className='port-chat-sender';
       name.dataset.faction=m.factionId||'';
       if(name.tagName==='BUTTON'){
         name.type='button';
-        name.addEventListener('click',e=>openSender(e,m,name));
-        name.addEventListener('contextmenu',e=>openSender(e,m,name));
+        const open=e=>{
+          e.preventDefault();e.stopPropagation();
+          document.dispatchEvent(new CustomEvent('mare-player-menu',{detail:{id:m.senderId,name:m.name,anchor:name}}));
+        };
+        name.addEventListener('click',open);name.addEventListener('contextmenu',open);
       }
-      if(m.crewTag){
-        const tag=document.createElement('span');tag.className='port-chat-tag';tag.textContent='['+m.crewTag+'] ';
-        name.append(tag);
-      }
+      if(m.crewTag)name.append(make('span','port-chat-tag','['+m.crewTag+'] '));
       name.append(document.createTextNode(m.name));
-      const message=document.createElement('span');
-      message.className='port-chat-message';
+      const message=make('span','port-chat-message');
+      if(m.replyTo)message.append(make('small','port-chat-reference',m.replyTo.name?'↪ '+m.replyTo.name+' · '+m.replyTo.snippet:'↪ Mensagem indisponível'));
       message.append(name,document.createTextNode(': '+m.body));
-      line.append(time,message);
+      const reply=make('button','port-chat-reply','↩');
+      reply.type='button';reply.title='Responder';reply.setAttribute('aria-label','Responder à mensagem de '+m.name);
+      reply.onclick=()=>{if(active()!==channel)return;setReply({...m,channel});input.focus();};
+      line.append(time,message,reply);
       const next=Array.from(log.children).find(other=>Number(other.dataset.chatAt)>Number(line.dataset.chatAt));
       log.insertBefore(line,next||null);
     }
-    function openSender(event,m,name){
-      event.preventDefault();
-      event.stopPropagation();
-      document.dispatchEvent(new CustomEvent('mare-player-menu',{detail:{id:m.senderId,name:m.name,anchor:name}}));
+    function showMessages(messages,channel,id){
+      const visible=new Set(messages.map(m=>String(m.id))),existing=new Set();
+      for(const line of log.querySelectorAll('[data-port-message]')){
+        if(!visible.has(line.dataset.portMessage))line.remove();else existing.add(line.dataset.portMessage);
+      }
+      for(const m of messages)if(!existing.has(String(m.id)))addLine(m,channel,id);
+      while(log.children.length>90)log.firstElementChild.remove();
     }
+    function showNotices(){
+      const notices=[...publicNotices,...privateNotices];
+      const signature=JSON.stringify(notices);
+      if(signature===noticeSignature)return;
+      noticeSignature=signature;
+      alerts.hidden=!notices.length;
+      alertToggle.textContent=notices.length+' '+(notices.length===1?'menção ou resposta não lida':'menções ou respostas não lidas');
+      alertList.replaceChildren(...notices.map(message=>{
+        const action=make('button','port-chat-alert',(message.kind==='reply'?'Resposta':'Menção')+' de '+message.name+' · '+(message.channel==='crew'?'Tripulação':message.channel==='private'?'Privada':'Geral'));
+        action.type='button';action.onclick=()=>{if(message.channel==='private'){alerts.open=false;chat.dispatchEvent(new CustomEvent('mare-private-chat-jump',{detail:message}));}else void showNotice(message);};return action;
+      }));
+    }
+    async function showNotice({id:messageId,channel}){
+      const id=actor();if(!id)return;
+      alerts.open=false;
+      if(active()!==channel)bar.querySelector('[data-chat-channel="'+channel+'"]')?.click();
+      const token=++jump;
+      try{
+        const result=await session.api(url(id,channel,{focus:messageId}));
+        if(token!==jump||id!==actor()||active()!==channel)return;
+        if(!result.messages?.some(m=>String(m.id)===String(messageId))){notice('A mensagem não está mais disponível.');return;}
+        history=true;returnLatest.hidden=false;
+        showMessages(result.messages,channel,id);
+        const line=Array.from(log.querySelectorAll('[data-port-message]')).find(el=>el.dataset.portMessage===String(messageId));
+        if(!line||!chat.classList.contains('hud-open'))return;
+        highlighted?.classList.remove('port-chat-found');highlighted=line;
+        line.classList.add('port-chat-found');
+        line.tabIndex=-1;line.focus({preventScroll:true});line.scrollIntoView({block:'center',inline:'nearest'});
+        setTimeout(()=>line.classList.remove('port-chat-found'),2800);
+        await session.api(route(id)+'/read',{channel,messageId:String(messageId)});
+        void refresh();
+      }catch{if(token===jump&&id===actor())notice('Não foi possível localizar a mensagem.');}
+    }
+    function resetHistory(){
+      history=false;returnLatest.hidden=true;
+    }
+    returnLatest.onclick=()=>{resetHistory();void refresh();};
     let nextPreviewRead=0;
     async function refresh(){
-      const id=actor(),channel=active(),open=chat.classList.contains('hud-open');
-      if(id!==owner||(channel&&channel!==shownChannel)){clear();retry=null;member=false;owner=id;shownChannel=channel;nextPreviewRead=0;if(channel)setup(channel);}
-      if(!id||reading||document.hidden||(!open&&!mobileHud?.matches)||!channel)return;
+      const id=actor(),current=active(),channel=current||'all',open=chat.classList.contains('hud-open');
+      if(id!==owner||(current&&current!==shownChannel)){
+        clear();retry=null;member=false;owner=id;shownChannel=current;nextPreviewRead=0;resetHistory();
+        if(current)setup(current);
+      }
+      if(!id||reading||document.hidden)return;
       const now=Date.now();
-      if(!open&&now<nextPreviewRead)return;
+      if((!open||!current)&&now<nextPreviewRead)return;
       nextPreviewRead=now+7500;
       reading=true;
       try{
-        const {messages,available}=await session.api(route(id)+(channel==='crew'?'?channel=crew':''));
-        if(id!==actor()||channel!==active())return;
+        const {messages,available,notices=[]}=await session.api(url(id,channel));
+        if(id!==actor())return;
+        publicNotices=notices;showNotices();
+        if(!current||current!==active())return;
         if(channel==='crew'){member=available===true;setup(channel);}
-        const follow=log.scrollHeight-log.clientHeight-log.scrollTop<=32;
-        const visible=new Set(messages.map(m=>String(m.id)));
-        const existing=new Set();
-        for(const line of log.querySelectorAll('[data-port-message]')){
-          if(!visible.has(line.dataset.portMessage))line.remove();else existing.add(line.dataset.portMessage);
+        if(!history){
+          const follow=log.scrollHeight-log.clientHeight-log.scrollTop<=32;
+          showMessages(messages,channel,id);
+          if(follow)log.scrollTop=log.scrollHeight;
         }
-        for(const m of messages)if(!existing.has(String(m.id)))addLine(m,channel,id);
-        while(log.children.length>90)log.firstElementChild.remove();
-        if(follow)log.scrollTop=log.scrollHeight;
         if(channel==='crew'&&!member)notice('Entre em uma tripulação para conversar.');
         else if(status.dataset.failure==='read'||status.textContent==='Entre em uma tripulação para conversar.'){notice('');delete status.dataset.failure;}
       }catch{
-        if(id===actor()&&channel===active()){status.dataset.failure='read';notice('Não foi possível atualizar este canal.');}
+        if(open&&current&&id===actor()&&channel===active()){status.dataset.failure='read';notice('Não foi possível atualizar este canal.');}
       }finally{reading=false;if(active()&&channel!==active())void refresh();}
     }
+    function closeSuggestions(){
+      suggestionToken++;clearTimeout(suggestionTimer);choices=[];choice=-1;suggestions.hidden=true;suggestions.replaceChildren();
+    }
+    function mentionAtCursor(){
+      const end=input.selectionStart??input.value.length,start=input.value.lastIndexOf('@',end-1);
+      if(start<0||start>0&&!/[\s(]/u.test(input.value[start-1]))return null;
+      const search=input.value.slice(start+1,end);
+      if(!/^[\p{L}\p{M}\p{N}_ -]{1,40}$/u.test(search)||!search.trim()||search.endsWith(' ')&&[...selectedMentions.values()].includes('@'+search.trim()))return null;
+      return {start,end,search};
+    }
+    function selectMention(candidate){
+      const token=mentionAtCursor();if(!token)return;
+      const tag='@'+candidate.name,value=tag+' ';
+      if(input.value.length-(token.end-token.start)+value.length>input.maxLength){
+        notice('A menção ultrapassa o limite da mensagem.');closeSuggestions();return;
+      }
+      input.setRangeText(value,token.start,token.end,'end');
+      selectedMentions.set(candidate.id,tag);closeSuggestions();input.focus();
+    }
+    input.addEventListener('input',()=>{
+      closeSuggestions();
+      const channel=active(),token=mentionAtCursor(),id=actor(),seq=suggestionToken;
+      if(!channel||!token||!id)return;
+      suggestionTimer=setTimeout(async()=>{
+        try{
+          const result=await session.api(url(id,channel,{suggest:token.search.trim()}));
+          if(seq!==suggestionToken||channel!==active()||id!==actor()||document.activeElement!==input)return;
+          choices=(result.suggestions||[]).slice(0,3);
+          suggestions.replaceChildren(...choices.map(candidate=>{
+            const option=make('button','port-chat-suggestion','@'+candidate.name);option.type='button';
+            option.onpointerdown=e=>e.preventDefault();option.onclick=()=>selectMention(candidate);return option;
+          }));
+          suggestions.hidden=!choices.length;
+        }catch{if(seq===suggestionToken)closeSuggestions();}
+      },160);
+    });
+    input.addEventListener('blur',closeSuggestions);
+    input.addEventListener('keydown',e=>{
+      if(!choices.length)return;
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSuggestions();return;}
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault();choice=choice<0?(e.key==='ArrowDown'?0:choices.length-1):(choice+choices.length+(e.key==='ArrowDown'?1:-1))%choices.length;
+        for(const [i,option] of [...suggestions.children].entries())option.classList.toggle('active',i===choice);
+      }
+      if(e.key==='Enter'&&choice>=0){e.preventDefault();selectMention(choices[choice]);}
+    });
     form.addEventListener('submit',async e=>{
       const channel=active();
       if(!channel||!session.portChatAvailable)return;
@@ -197,17 +308,26 @@
       const id=actor(),body=input.value.trim();
       if(!body||sending||channel==='crew'&&!member)return;
       if(!id||!session.controlled){notice('Aguarde a conexão com o personagem para enviar.');return;}
-      if(!retry||retry.id!==id||retry.channel!==channel||retry.body!==body)retry={id,channel,body,requestId:crypto.randomUUID()};
+      const mentions=[...selectedMentions].filter(([,tag])=>{
+        const starts=body.indexOf(tag);
+        return starts>=0&&!/[\p{L}\p{N}_-]/u.test(body[starts+tag.length]||'');
+      }).map(([target])=>target);
+      const replyTo=draftReply?.channel===channel?String(draftReply.id):undefined;
+      const signature=JSON.stringify([id,channel,body,replyTo,mentions]);
+      if(retry?.signature!==signature)retry={signature,requestId:crypto.randomUUID()};
       sending=true;
       try{
-        await session.api(route(id)+'/send',{requestId:retry.requestId,body,...(channel==='crew'?{channel}:{})});
+        await session.api(route(id)+'/send',{requestId:retry.requestId,body,...(channel==='crew'?{channel}:{}),...(replyTo?{replyTo}:{}),...(mentions.length?{mentions}:{})});
         if(id!==actor()||channel!==active())return;
         retry=null;
-        if(input.value.trim()===body)input.value='';
-        notice('');void refresh();
+        if(input.value.trim()===body){input.value='';selectedMentions.clear();}
+        if(draftReply?.id===replyTo||String(draftReply?.id)===replyTo)setReply(null);
+        closeSuggestions();resetHistory();notice('');void refresh();
       }catch(error){
         if(id!==actor()||channel!==active())return;
         if(error.code==='crew_chat_membership_required'){member=false;clear();setup(channel);notice('Entre em uma tripulação para conversar.');}
+        else if(error.code==='chat_reply_unavailable')notice('A mensagem original não está mais disponível.');
+        else if(error.code==='chat_mention_unavailable')notice('Uma menção ficou indisponível. Selecione o personagem novamente.');
         else notice(error.code==='message_rate_limited'?'Aguarde um minuto para enviar outra mensagem.':'Falha no envio. Tente novamente.');
       }finally{sending=false;}
     },true);
@@ -215,7 +335,9 @@
     bar.addEventListener('click',e=>{
       const tab=e.target.closest('button');if(!tab)return;
       const channel=tab.dataset.chatChannel||'private';
-      if(channel!==lastChannel)input.value='';
+      if(channel!==lastChannel){
+        input.value='';selectedMentions.clear();setReply(null);closeSuggestions();resetHistory();jump++;
+      }
       lastChannel=channel;
       queueMicrotask(()=>{
         notice('');
@@ -230,7 +352,7 @@
     });
     bar.setAttribute('aria-label','Canais de mensagens');
     setup('all');
-    new MutationObserver(()=>{if(chat.classList.contains('hud-open'))void refresh();}).observe(chat,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(()=>{if(chat.classList.contains('hud-open'))void refresh();else closeSuggestions();}).observe(chat,{attributes:true,attributeFilter:['class']});
     document.addEventListener('visibilitychange',refresh);
     setInterval(refresh,2500);
     void refresh();

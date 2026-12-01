@@ -21,7 +21,7 @@ function reconcile(room,actors,{nav,now,rng}){
 }
 function step(room,actors,{nav,now,dt,rng,populate=true}){
  if(!Number.isFinite(dt)||dt<0||dt>1)throw new RangeError('Invalid party step');
- const active=actors.filter(a=>a.connected),results=active.map(a=>({id:a.id,kills:[],potionsUsed:0,talentSteals:[]}));
+ const active=actors.filter(a=>a.connected),results=active.map(a=>({id:a.id,kills:[],potionsUsed:0,manaPotionsUsed:0,talentSteals:[]}));
  if(populate)reconcile(room,active,{nav,now,rng});
  let left=dt,clock=now-dt*1000;
  while(left>1e-9){const slice=Math.min(.05,left);left-=slice;clock+=slice*1000;
@@ -41,8 +41,8 @@ function step(room,actors,{nav,now,dt,rng,populate=true}){
   }
   const patrolOwner=room.kind==='hunt'?active[0]:null;
   for(const [i,a] of active.entries()){
-   a.b.mobs=room.mobs;const result=E.step(a.b,{...a,nav,hero:a.hero,now:clock,dt:slice,rng,potions:Math.max(0,(a.potions||0)-results[i].potionsUsed),allies:active.filter(other=>other.id!==a.id&&other.b.hp>0).map(other=>({...other,stats:E.combatStats(other.b,other)})),shared:{actorId:a.id,owns:m=>owners.get(m.id)===a.id,patrol:m=>a===patrolOwner&&!m.engaged&&!owners.has(m.id)}});
-   results[i].kills.push(...result.kills);results[i].potionsUsed+=result.potionsUsed;results[i].talentSteals.push(...result.talentSteals);
+   a.b.mobs=room.mobs;const result=E.step(a.b,{...a,nav,hero:a.hero,now:clock,dt:slice,rng,potions:Math.max(0,(a.potions||0)-results[i].potionsUsed),manaPotions:Math.max(0,(a.manaPotions||0)-results[i].manaPotionsUsed),allies:active.filter(other=>other.id!==a.id&&other.b.hp>0).map(other=>({...other,stats:E.combatStats(other.b,other)})),shared:{actorId:a.id,owns:m=>owners.get(m.id)===a.id,patrol:m=>a===patrolOwner&&!m.engaged&&!owners.has(m.id)}});
+   results[i].kills.push(...result.kills);results[i].potionsUsed+=result.potionsUsed;results[i].manaPotionsUsed+=result.manaPotionsUsed;results[i].talentSteals.push(...result.talentSteals);
    for(const k of result.kills){k.killerId=a.id;if(room.kind==='hunt'){room.respawns??={};room.respawns[k.monster.spawnId]=clock+behavior.RESPAWN_MS;room.hunts=E.hunt.recordKill({hunts:room.hunts},room.area,k.monster.type,clock).state.hunts;room.hunts.areas[room.area].respawns[k.monster.spawnId]=clock+behavior.RESPAWN_MS;}}
   }
  }

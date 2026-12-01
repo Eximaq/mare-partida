@@ -8,7 +8,7 @@ function step(room,actors,{nav,now,dt,rng}){
  if(!Number.isFinite(now)||!Number.isFinite(dt)||dt<0||dt>1||typeof rng!=='function')throw RangeError('weekly_boss_step_invalid');
  const active=actors.filter(a=>a.connected===true&&a.b?.weeklyBossInstanceId===room.id);
  if(active.length>R.policy.maxPlayers||new Set(active.map(a=>a.id)).size!==active.length)throw Error('weekly_boss_roster_invalid');
- const boss=room.mobs[0],results=new Map(active.map(a=>[a.id,{id:a.id,kills:[],hero:a.hero,potionsUsed:0,talentSteals:[]}]));
+ const boss=room.mobs[0],results=new Map(active.map(a=>[a.id,{id:a.id,kills:[],hero:a.hero,potionsUsed:0,manaPotionsUsed:0,talentSteals:[]}]));
  room.contributions??={};
  for(const actor of active){
   actor.b.mobs=room.mobs;
@@ -17,9 +17,9 @@ function step(room,actors,{nav,now,dt,rng}){
    Object.defineProperty(room.contributions,actor.id,{value:{damage:0,healing:0,combatMs:0,lastSeen:now},writable:true,enumerable:true,configurable:true});
   }
  }
- const merge=(actor,result)=>{const out=results.get(actor.id);out.kills.push(...result.kills);out.potionsUsed+=result.potionsUsed;out.talentSteals.push(...(result.talentSteals||[]));};
+ const merge=(actor,result)=>{const out=results.get(actor.id);out.kills.push(...result.kills);out.potionsUsed+=result.potionsUsed;out.manaPotionsUsed+=result.manaPotionsUsed;out.talentSteals.push(...(result.talentSteals||[]));};
  const inArena=a=>a.b.hp>0&&distance(a.hero,{x:boss.anchorX,y:boss.anchorY})<=boss.profile.leash;
- const context=(a,clock,slice,incoming=[])=>({...a,nav,now:clock,dt:slice,rng,potions:Math.max(0,(a.potions||0)-results.get(a.id).potionsUsed),allies:active.filter(o=>o.id!==a.id&&o.b.hp>0).map(o=>({...o,stats:E.combatStats(o.b,o)})),shared:{actorId:a.id,owns:()=>a.id===active[0]?.id},weeklyDamage:incoming});
+ const context=(a,clock,slice,incoming=[])=>({...a,nav,now:clock,dt:slice,rng,potions:Math.max(0,(a.potions||0)-results.get(a.id).potionsUsed),manaPotions:Math.max(0,(a.manaPotions||0)-results.get(a.id).manaPotionsUsed),allies:active.filter(o=>o.id!==a.id&&o.b.hp>0).map(o=>({...o,stats:E.combatStats(o.b,o)})),shared:{actorId:a.id,owns:()=>a.id===active[0]?.id},weeklyDamage:incoming});
  let left=dt,clock=now-dt*1000;
  while(left>1e-9){
   const slice=Math.min(.05,left);left-=slice;clock+=slice*1000;

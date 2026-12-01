@@ -8,6 +8,14 @@
     attackSpeedPercent:{color:'#83debf',path:'M3 7h11m-7 5h10M3 17h11m1-14 6 9-6 9'},
     critDamage:{color:'#ffae8d',path:'m12 2 2.2 6.6 6.5-2.9-3 6.3 4.3 4.9-6.7.1L12 23l-2.4-6-6.6.1 4.6-5-3.1-6.2 6.2 2.8z'}
   });
+  function matchesFilters(item,def,filters){
+    return (!filters.search||def.name.toLocaleLowerCase('pt-BR').includes(filters.search.toLocaleLowerCase('pt-BR')))
+      &&(!filters.rarity||item.rarity===filters.rarity)&&(!filters.slot||def.slot===filters.slot)
+      &&(!filters.level||item.level>=Number(filters.level));
+  }
+  function dismantleCandidates(game,defs,filters){
+    return game.inventory.filter(item=>root.MareForge.dismantleReturn(item,game,defs)>0&&matchesFilters(item,defs[item.def],filters));
+  }
   function render({game,defs,item,ui,result,derive,icon,escapeHTML:E,fmt}){
     const F=root.MareForge,r=item?F.rarity[item.rarity]:null,definition=item?defs[item.def]:null;
     const uiGlyph=name=>{const source=['upgrade','imbue','fusion','reforge'].includes(name)?'assets/ui/forge-hd/'+name+'.png':'assets/ui/inventory-final/icons/'+name+'.png';return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';};
@@ -66,12 +74,17 @@
       return `<section class="forge2-preview"><h4>${uiGlyph('anchor')}${ui.tab==='upgrade'?'Prévia do aprimoramento':'Prévia ao equipar'}</h4><div class="forge-preview-labels" aria-hidden="true"><span></span><span>Atual</span><span></span><span>Após</span></div>${[['attack','Ataque','attack'],['defense','Defesa','shield'],['hp','Vida','heart']].map(([k,n,glyph])=>row(uiGlyph(glyph),n,fmt(a[k]),fmt(b[k]))).join('')}${ui.tab==='imbue'?F.keys.map(k=>row(bonusGlyph(k),F.names[k],before.attributes[k],after.attributes[k])).join(''):''}${compatible?row(uiGlyph('power'),'Poder de Combate',fmt(before.power),fmt(after.power)):'<div><span class="forge-stat-label">'+uiGlyph('power')+'Poder de Combate</span><b class="forge-stat-message">Arma de outra classe</b></div>'}</section>`;
     };
     const filterSelect=(key,label,options)=>`<label>${label}<select data-forge-filter="${key}"><option value="">Todos</option>${options.map(([v,n])=>`<option value="${v}" ${filters[key]===v?'selected':''}>${n}</option>`).join('')}</select></label>`;
-    const matched=gears.filter(({item:i,where})=>(!repairing||F.hasDurability(i,defs))&&(!fusionGear||where==='bag')&&(!dismantling||where==='bag'&&F.dismantleReturn(i,game,defs)>0)&&(!filters.search||defs[i.def].name.toLocaleLowerCase('pt-BR').includes(filters.search.toLocaleLowerCase('pt-BR')))&&(!filters.rarity||i.rarity===filters.rarity)&&(!filters.slot||defs[i.def].slot===filters.slot)&&(dismantling||!filters.where||where===filters.where)&&(!filters.level||i.level>=Number(filters.level)));
+    const matched=gears.filter(({item:i,where})=>(!repairing||F.hasDurability(i,defs))&&(!fusionGear||where==='bag')&&(!dismantling||where==='bag'&&F.dismantleReturn(i,game,defs)>0)&&matchesFilters(i,defs[i.def],filters)&&(dismantling||!filters.where||where===filters.where));
     const pages=Math.max(1,Math.ceil(matched.length/16));ui.page=Math.max(0,Math.min(ui.page||0,pages-1));
     const shown=matched.slice(ui.page*16,ui.page*16+16);
     const tile=({item:i,where})=>{const d=defs[i.def],reason=fusionGear?blocked(i):'',active=dismantling?dismantleIds.includes(i.id):fusionGear?ids.includes(i.id):item?.id===i.id,stats=F.itemStats(i,defs);return `<button type="button" class="forge2-tile ${active?'selected':''} ${reason?'unavailable':''}" style="--item-rarity:${F.rarity[i.rarity].color}" data-forge-item="${E(i.id)}" ${fusionGear&&!reason?`draggable="true" data-fusion-drag="${E(i.id)}"`:""} aria-pressed="${active}" ${reason?'aria-disabled="true"':''} title="${E(`${F.gearName(i,defs)} · ${F.rarity[i.rarity].name}\nATQ ${stats.attack} · DEF ${stats.defense} · VIDA ${stats.hp}\n${i.extras.map(x=>F.names[x.stat]+' +'+amount(x)).join(' · ')}\n${reason|| (where==='equipped'?'Equipado':'Mochila')}`)}">${icon(i.def,d.name)}<b class="forge2-plus">+${i.plus}</b><span class="forge2-tile-name">${E(F.gearName(i,defs))}</span>${dismantling?`<span class="forge2-fragment-yield">+${fmt(F.dismantleReturn(i,game,defs))} frag.</span>`:''}${repairing?`<small class="forge2-repair-tile"><span>${E(F.rarity[i.rarity].name)} · ${condition(i)}</span><span>${fmt(F.repairCost(i,defs))} Berry</span></small>`:''}<span class="forge2-badges">${where==='equipped'?'<em>E</em>':''}${i.locked?'<em>Trava</em>':''}${(fusionGear||dismantling)&&active?'<em>✓</em>':''}</span></button>`;};
     const searchGlyph=uiGlyph('search');
-    const gearSelection=`<h3>${uiGlyph('anchor')}${dismantling?'Equipamentos desmontáveis':fusionGear?'Materiais da fusão':'Equipamentos'}</h3><label class="forge2-search"><span class="sr-only">Pesquisar por nome</span>${searchGlyph}<input id="forgeSearch" type="search" value="${E(filters.search||'')}" placeholder="Buscar equipamento…"></label><div class="forge2-filters">${filterSelect('rarity','Raridade',Object.entries(F.rarity).map(([k,v])=>[k,v.name]))}${filterSelect('slot','Categoria',Object.entries(slotNames))}${dismantling?'':filterSelect('where','Localização',[['equipped','Equipados'],['bag','Mochila']])}<label>Nível mínimo<input type="number" min="1" max="9999" data-forge-filter="level" value="${E(filters.level||'')}" placeholder="Todos"></label></div><div class="forge2-grid-meta"><small>${matched.length} ${matched.length===1?'item':'itens'}</small><button type="button" data-forge-list>${ui.list?'Ver grid':'Ver lista'}</button></div><div class="forge2-catalog ${ui.list?'as-list':''}">${['equipped','bag'].map(where=>{const group=shown.filter(x=>x.where===where);return group.length?`<h4>${uiGlyph(where==='equipped'?'equipment':'bag')}${where==='equipped'?'Equipados':'Mochila'}</h4><div class="forge2-item-grid">${group.map(tile).join('')}</div>`:'';}).join('')||'<p class="forge2-empty-note">Nenhum equipamento corresponde aos filtros.</p>'}</div>${pages>1?`<div class="forge2-pagination"><button type="button" data-forge-page="-1" ${ui.page===0?'disabled':''} aria-label="Página anterior">‹</button><small>${ui.page+1} de ${pages}</small><button type="button" data-forge-page="1" ${ui.page>=pages-1?'disabled':''} aria-label="Próxima página">›</button></div>`:''}${fusionGear?'<p>Equipados, bloqueados e peças com pérolas não podem ser consumidos.</p>':''}`;
+    const eligibleByRarity={};
+    if(dismantling)for(const item of dismantleCandidates(game,defs,{...filters,rarity:''}))eligibleByRarity[item.rarity]=(eligibleByRarity[item.rarity]||0)+1;
+    const bulkSelect=dismantling?`<details class="forge-dismantle-all"><summary>Selecionar todos</summary>
+      <div class="forge-dismantle-options"><small>Nos filtros atuais</small>
+      ${Object.entries(F.rarity).map(([id,{name}])=>`<button type="button" data-forge-select-rarity="${id}" ${eligibleByRarity[id]?'':'disabled'}><span>${E(name)}</span><b>${eligibleByRarity[id]||0}</b></button>`).join('')}</div></details>`:'';
+    const gearSelection=`<h3>${uiGlyph('anchor')}${dismantling?'Equipamentos desmontáveis':fusionGear?'Materiais da fusão':'Equipamentos'}</h3><label class="forge2-search"><span class="sr-only">Pesquisar por nome</span>${searchGlyph}<input id="forgeSearch" type="search" value="${E(filters.search||'')}" placeholder="Buscar equipamento…"></label><div class="forge2-filters">${filterSelect('rarity','Raridade',Object.entries(F.rarity).map(([k,v])=>[k,v.name]))}${filterSelect('slot','Categoria',Object.entries(slotNames))}${dismantling?'':filterSelect('where','Localização',[['equipped','Equipados'],['bag','Mochila']])}<label>Nível mínimo<input type="number" min="1" max="9999" data-forge-filter="level" value="${E(filters.level||'')}" placeholder="Todos"></label></div><div class="forge2-grid-meta"><small>${matched.length} ${matched.length===1?'item':'itens'}</small><button type="button" data-forge-list>${ui.list?'Ver grade':'Ver lista'}</button>${bulkSelect}</div><div class="forge2-catalog ${ui.list?'as-list':''}">${['equipped','bag'].map(where=>{const group=shown.filter(x=>x.where===where);return group.length?`<h4>${uiGlyph(where==='equipped'?'equipment':'bag')}${where==='equipped'?'Equipados':'Mochila'}</h4><div class="forge2-item-grid">${group.map(tile).join('')}</div>`:'';}).join('')||'<p class="forge2-empty-note">Nenhum equipamento corresponde aos filtros.</p>'}</div>${pages>1?`<div class="forge2-pagination"><button type="button" data-forge-page="-1" ${ui.page===0?'disabled':''} aria-label="Página anterior">‹</button><small>${ui.page+1} de ${pages}</small><button type="button" data-forge-page="1" ${ui.page>=pages-1?'disabled':''} aria-label="Próxima página">›</button></div>`:''}${fusionGear?'<p>Equipados, bloqueados e peças com pérolas não podem ser consumidos.</p>':''}`;
     function pearlGrid(){const source=F.pearls.filter(p=>game.inventory.some(i=>F.pearlOf(i,defs)?.id===p.id&&!i.locked));return `<div class="forge2-pearl-grid">${source.map(p=>{const available=game.inventory.filter(i=>F.pearlOf(i,defs)?.id===p.id&&!i.locked),active=available.some(i=>i.id===ui.pearlItemId);return `<button type="button" class="forge2-pearl ${active?'selected':''}" data-forge-pearl="${E(available[0]?.id||'')}" aria-pressed="${active}" title="${E(p.name)} · +${p.level*2}% · ${available.length} desbloqueadas">${icon(p.id,p.name)}<small>${['FOR','DES','VIT','INT','ESP'][F.keys.indexOf(p.attribute)]} ${p.level}</small><b>×${available.length}</b></button>`;}).join('')||'<p class="forge2-empty-note">Nenhuma pérola disponível. Encontre pérolas Nv.1 nas caçadas.</p>'}</div>`;}
     function pearlFusionGrid(){
       const filters=ui.pearlFilters||{},selected=(ui.pearlFusionIds||[]).filter(Boolean),first=F.pearlOf(game.inventory.find(i=>i.id===selected[0]),defs);
@@ -166,9 +179,24 @@
     }
     if(dismantling){
       const plan=F.dismantlePlan(game,dismantleIds,defs),material=F.itemFragment;
-      const selected=plan.items?.map(({item:piece,fragments})=>`<li><span>${E(F.gearName(piece,defs))} · ${E(F.rarity[piece.rarity].name)} · +${piece.plus}</span><b>+${fmt(fragments)}</b></li>`).join('');
-      operation=`${selected?`<p class="forge-dismantle-yield">${icon(material.iconKey,'')}<strong>+${fmt(plan.total||0)}</strong> ${E(material.name)}</p>`:''}
-        ${selected?`<ul class="forge2-extras">${selected}</ul>`:'<p class="forge2-empty-note">Selecione as peças que quer desmontar.</p>'}
+      const items=plan.items||[],pageSize=12,pages=Math.max(1,Math.ceil(items.length/pageSize));
+      const page=ui.dismantlePage=Math.min(pages-1,Math.max(0,ui.dismantlePage||0));
+      const selected=items.slice(page*pageSize,(page+1)*pageSize).map(({item:piece,fragments})=>{
+        const name=F.gearName(piece,defs),rarity=F.rarity[piece.rarity];
+        const label=E(name+' · '+rarity.name+' · Nv. '+piece.level);
+        return `<div class="forge-dismantle-cell" role="listitem">
+          <button type="button" class="forge2-tile selected" data-forge-piece="${E(piece.id)}" style="--item-rarity:${rarity.color}" aria-label="Detalhes de ${label}" title="${label}">
+            ${icon(piece.def,name)}${piece.plus?`<b class="forge2-plus">+${piece.plus}</b>`:''}<span class="forge2-fragment-yield">+${fmt(fragments)} frag.</span>
+          </button>
+          <button type="button" class="forge-dismantle-remove" data-forge-deselect="${E(piece.id)}" aria-label="Retirar ${E(name)} da seleção">×</button>
+        </div>`;
+      }).join('');
+      operation=`<div class="forge-dismantle-summary" aria-live="polite">
+        <strong>${dismantleIds.length} selecionado(s)</strong>
+        <span class="forge-dismantle-yield">${icon(material.iconKey,'')}<strong>+${fmt(plan.total||0)}</strong> Fragmentos de Item</span></div>
+        ${ui.dismantlePruned?'<p class="forge2-empty-note">Itens indisponíveis foram retirados da seleção.</p>':''}
+        ${selected?`<div class="forge-dismantle-grid" role="list" aria-label="Equipamentos selecionados">${selected}</div>`:'<p class="forge2-empty-note">Selecione as peças que quer desmontar.</p>'}
+        ${pages>1?`<div class="forge2-pagination"><button type="button" data-forge-dismantle-page="-1" ${page===0?'disabled':''} aria-label="Página anterior da seleção">‹</button><small>${page+1} de ${pages}</small><button type="button" data-forge-dismantle-page="1" ${page===pages-1?'disabled':''} aria-label="Próxima página da seleção">›</button></div>`:''}
         ${action('dismantle','DESMONTAR EQUIPAMENTOS',plan.error||'')}`;
     }
 
@@ -190,5 +218,5 @@
       ${comparison}<div class="forge-hd-art" aria-hidden="true"><img src="assets/ui/forge-reference/smith.png" alt="" draggable="false"></div>
     </aside></div></div></div>`;
   }
-  root.MareForgeUI={render,presentation:Object.freeze({prepareMs:400,revealMs:2400})};if(typeof module!=='undefined')module.exports=root.MareForgeUI;
+  root.MareForgeUI={render,dismantleCandidates,presentation:Object.freeze({prepareMs:400,revealMs:2400})};if(typeof module!=='undefined')module.exports=root.MareForgeUI;
 })(globalThis);

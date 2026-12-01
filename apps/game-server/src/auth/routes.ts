@@ -133,7 +133,7 @@ export function createAuthHandler(options: {
           path,
         );
       const stateMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/(state|online-state|game-catalog|frame|crew|social|port-chat|market|lobby-channels)$/.exec(path);
-      const chatSend = /^\/v1\/characters\/([0-9a-f-]{36})\/port-chat\/send$/.exec(path);
+      const chatSend = /^\/v1\/characters\/([0-9a-f-]{36})\/port-chat\/(send|read)$/.exec(path);
       const commandMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/commands$/.exec(path);
       const known = [
         "/v1/auth/csrf",
@@ -234,9 +234,14 @@ export function createAuthHandler(options: {
           reply(200,await service.lobbyChannels(session,parse(z.uuid(),stateMatch[1])));return;
         }
         if(stateMatch?.[2]==='port-chat'){
-          if([...url.searchParams.keys()].some(k=>k!=='channel')||url.searchParams.getAll('channel').length>1)throw new AuthFault(400,'invalid_request');
-          const channel=parse(z.enum(['all','crew']),url.searchParams.get('channel')??'all');
-          reply(200,await service.portChat(session,parse(z.uuid(),stateMatch[1]),String(request.headers["x-mare-chat-entry"]??""),channel));return;
+          const params=url.searchParams;
+          if([...params.keys()].some(k=>!['channel','focus','suggest'].includes(k)||params.getAll(k).length>1)||params.has('focus')&&params.has('suggest'))throw new AuthFault(400,'invalid_request');
+          const channel=parse(z.enum(['all','crew']),params.get('channel')??'all');
+          const focus=params.has('focus')?parse(messageIdSchema,params.get('focus')):undefined;
+          const suggest=params.has('suggest')?parse(z.string().trim().min(1).max(40),params.get('suggest')):undefined;
+          const id=parse(z.uuid(),stateMatch[1]),ticket=String(request.headers["x-mare-chat-entry"]??"");
+          const view=suggest===undefined?await service.portChat(session,id,ticket,channel,focus):await service.suggestPortChat(session,id,ticket,channel,suggest);
+          reply(200,view);return;
         }
         if(stateMatch?.[2]==='market'){
           if(request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0)throw new AuthFault(400,'invalid_request');
@@ -246,14 +251,14 @@ export function createAuthHandler(options: {
           if(request.headers["transfer-encoding"]||Number(request.headers["content-length"]??0)!==0)throw new AuthFault(400,'invalid_request');
           const params=url.searchParams;
           const view=parse(z.enum(['badge','contacts','messages','mail','trade','profile','journal']),params.get('view')??'badge');
-          const allowed={badge:[],contacts:['q'],messages:['target','before','after'],mail:['tab','before'],trade:['beforeAt','beforeId'],profile:['target'],journal:['before']}[view];
+          const allowed={badge:[],contacts:['q'],messages:['target','before','after','focus'],mail:['tab','before'],trade:['beforeAt','beforeId'],profile:['target'],journal:['before']}[view];
           for(const key of params.keys())if((key!=='view'&&!(allowed as readonly string[]).includes(key))||params.getAll(key).length!==1)throw new AuthFault(400,'invalid_request');
           const opt=(key:string)=>params.get(key)??undefined;
-          const q=opt('q'),before=opt('before'),after=opt('after'),tab=opt('tab'),beforeAt=opt('beforeAt'),beforeId=opt('beforeId');
-          if((q&&q.length>40)||(before!==undefined&&after!==undefined)||((beforeAt===undefined)!==(beforeId===undefined)))throw new AuthFault(400,'invalid_request');
+          const q=opt('q'),before=opt('before'),after=opt('after'),focus=opt('focus'),tab=opt('tab'),beforeAt=opt('beforeAt'),beforeId=opt('beforeId');
+          if((q&&q.length>40)||([before,after,focus].filter(v=>v!==undefined).length>1)||((beforeAt===undefined)!==(beforeId===undefined)))throw new AuthFault(400,'invalid_request');
           const query={view,search:q,targetId:view==='messages'||view==='profile'?parse(z.uuid(),params.get('target')):undefined,
             before:before===undefined?undefined:parse(view==='mail'?z.uuid():view==='journal'?z.string().regex(/^[a-z0-9][a-z0-9-]{0,95}$/):messageIdSchema,before),
-            after:after===undefined?undefined:parse(messageIdSchema,after),tab:tab===undefined?undefined:parse(z.enum(['pending','claimed']),tab),
+            after:after===undefined?undefined:parse(messageIdSchema,after),focus:focus===undefined?undefined:parse(messageIdSchema,focus),tab:tab===undefined?undefined:parse(z.enum(['pending','claimed']),tab),
             history:beforeAt&&beforeId?{at:parse(z.iso.datetime(),beforeAt),id:parse(z.uuid(),beforeId)}:undefined};
           reply(200,await service.socialState(session,parse(z.uuid(),stateMatch[1]),query));return;
         }
@@ -331,8 +336,14 @@ export function createAuthHandler(options: {
       if (!session) throw unauthorized();
       if(chatSend){
         if(url.search)throw new AuthFault(400,'invalid_request');
-        const input=parse(z.object({requestId:z.uuid(),channel:z.enum(['all','crew']).optional(),body:z.string().trim().min(1).max(140).regex(/^[^\u0000-\u001f\u007f]+$/u)}).strict(),value);
-        await service.sendPortChat(session,parse(z.uuid(),chatSend[1]),input);
+        const id=parse(z.uuid(),chatSend[1]),ticket=String(request.headers["x-mare-chat-entry"]??"");
+        if(chatSend[2]==='read'){
+          const input=parse(z.strictObject({channel:z.enum(['all','crew']),messageId:messageIdSchema}),value);
+          await service.readPortChatAttention(session,id,input.channel,input.messageId,ticket);
+        }else{
+          const input=parse(z.strictObject({requestId:z.uuid(),channel:z.enum(['all','crew']).optional(),replyTo:messageIdSchema.optional(),mentions:z.array(z.uuid()).max(8).optional(),body:z.string().trim().min(1).max(140).regex(/^[^\u0000-\u001f\u007f]+$/u)}),value);
+          await service.sendPortChat(session,id,input,ticket);
+        }
         reply(204);return;
       }
       if (commandMatch) {

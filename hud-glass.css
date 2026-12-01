@@ -4290,3 +4290,88 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 
 .box-quantity { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 #dialogBody .box-quantity input { color: #ede9df; background: #101215; border: 1px solid #8e704477; border-radius: .3rem; padding: .25rem; width: 4rem; }
+
+/* Recuperação no hotbar */
+#app.hud-nautical .potion-hotkey-group { position: relative; display: grid; place-items: center; }
+#app.hud-nautical #potionSettings { position: relative; z-index: 3; }
+#app.hud-nautical button.potion-settings-toggle {
+  display: grid; place-items: center; width: 32px; min-width: 32px; height: 36px; padding: 0; border-radius: 7px;
+  color: var(--glass-gold); font: 20px/1 system-ui, sans-serif;
+}
+#app.hud-nautical .potion-auto-enabled button.potion-settings-toggle { color: #bcf4d1; }
+#app.hud-nautical .potion-settings-form:not([hidden]) {
+  position: absolute; inset: auto 0 calc(100% + 8px) auto; width: 242px; max-width: calc(100vw - 24px); display: grid; gap: 8px; padding: 10px;
+  border: 1px solid var(--glass-line); border-radius: 9px; background: #14171aef; box-shadow: 0 9px 30px #000a;
+  color: #eae8e2; font: 650 12px/1.2 var(--glass-type);
+}
+#app.hud-nautical .potion-settings-form strong { color: var(--glass-gold); }
+#app.hud-nautical .potion-option { display: grid; grid-template-columns: 1fr 78px; align-items: center; gap: 8px; }
+#app.hud-nautical :is(.potion-percent,.potion-auto-toggle,.potion-settings-done) {
+  min-height: 32px; padding: 3px 7px; border: 1px solid var(--glass-line); border-radius: 5px;
+  background: #111319; color: #d1d3d6; font: inherit; white-space: nowrap;
+}
+#app.hud-nautical .potion-auto-toggle[aria-pressed=true] { color: #bcf4d1; border-color: #8be4b37d; background: #2c62483d; }
+#app.hud-nautical button.potion-settings-done { background: #322a1c; color: var(--glass-gold); }
+#app.hud-nautical .potion-percent { display: flex; gap: 3px; align-items: center; }
+#app.hud-nautical .potion-percent span { flex: 1; }
+#app.hud-nautical .potion-percent input { appearance: textfield; width: 30px; padding: 3px 0; border: 1px solid var(--glass-line); border-radius: 4px; background: #0b0d12; color: #f5f6f8; font: inherit; text-align: center; }
+#app.hud-nautical .potion-percent input::-webkit-inner-spin-button { appearance: none; }
+#app.hud-nautical .potion-cooldown-status:not([hidden]) { position: absolute; inset: auto 0 16px; text-align: center; color: #fff5d1; font: 750 11px/1 var(--glass-type); text-shadow: 0 1px 3px #000; pointer-events: none; }
+#app.hud-nautical .potion-recharging .skill-icon { opacity: .55; }
+@media (pointer: coarse), (max-width: 760px) {
+  #app.hud-nautical :is(.potion-percent,.potion-auto-toggle,.potion-settings-done) { min-height: 38px; }
+  #app.hud-nautical .potion-percent input { font-size: 16px; }
+}
+
+/* Forja: grade de seleção e menu de raridade. */
+#app #panelOverlay.forge-hd-mode {
+  & .forge2-grid-meta { flex-wrap: wrap; gap: 4px; }
+  & .forge-dismantle-all { position: relative; z-index: 2; }
+  & .forge-dismantle-all summary { display: grid; align-items: center; min-height: 36px; padding: 4px 8px; cursor: pointer; border: 1px solid var(--glass-line); border-radius: 7px; color: var(--glass-gold); }
+  & .forge-dismantle-options { position: absolute; inset: 100% 0 auto auto; min-width: 142px; padding: 5px; border: 1px solid var(--glass-line); border-radius: 7px; background: #181a1e; }
+  & .forge-dismantle-options small { display: block; padding: 4px; color: var(--glass-muted); white-space: nowrap; }
+  & .forge-dismantle-options button { width: 100%; display: flex; justify-content: space-between; gap: 8px; min-height: 34px; border: 0; border-radius: 5px; }
+  & .forge-dismantle-options button:focus-visible, & .forge-dismantle-all summary:focus-visible { outline: 2px solid var(--glass-gold); }
+  & .forge-dismantle-options button:disabled { opacity: .5; }
+  & .forge-dismantle-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-block: 0 4px; }
+  & .forge-dismantle-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(58px,100%),1fr)); gap: 7px; max-width: 410px; }
+  & .forge-dismantle-cell { display: grid; grid-template-columns: minmax(0,1fr); align-content: start; min-width: 0; }
+  & .forge-dismantle-cell .forge2-tile { position: relative; width: 100%; max-height: 70px; border-color: var(--item-rarity); }
+  & .forge-dismantle-cell .forge2-fragment-yield { position: absolute; inset: auto 2px 2px; padding: 1px; background: #101116ed; color: var(--glass-gold); font-size: 10px; text-align: center; }
+  & .forge-dismantle-remove { width: 100%; min-height: 24px; margin-top: 3px; display: grid; place-items: center; padding: 0; border: 1px solid var(--glass-line); border-radius: 5px; color: #f5f6f8; background: #181a1e; font-size: 17px; }
+  @media (pointer: coarse), (max-width: 760px) {
+    & .forge-dismantle-all summary, & .forge-dismantle-options button { min-height: 44px; }
+    & .forge-dismantle-remove { min-height: 30px; }
+  }
+}
+
+/* Chat: referência, menções e respostas localizáveis na mesma janela. */
+#app.hud-nautical #floatingChat {
+  & .journal-block { position: relative; }
+  & .port-chat-line { display: grid; grid-template-columns: 34px minmax(0,1fr) 28px; align-items: start; gap: 3px; }
+  & .port-chat-line[hidden] { display: none; }
+  & .port-chat-addressed { border-inline-start: 2px solid var(--glass-gold); background: #d4af3718; }
+  & .port-chat-found { outline: 1px solid var(--glass-gold); outline-offset: -1px; background: #d4af3738; }
+  & .port-chat-message, & .port-chat-quote-text { min-width: 0; overflow-wrap: anywhere; }
+  & .port-chat-reference { display: block; margin-bottom: 2px; padding: 2px 4px; border-inline-start: 2px solid #d4af3785; background: #ffffff08; color: var(--glass-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & :is(.port-chat-reply,[data-social-action=private-reply],.port-chat-quote-cancel,.port-chat-alert,.port-chat-suggestion,.port-chat-latest) { border: 1px solid var(--glass-line); border-radius: 5px; background: #15171de8; color: var(--glass-gold); font: 650 11px/1.2 var(--glass-type); }
+  & .port-chat-reply { min-height: 25px; padding: 2px; font-size: 13px; }
+  & .port-chat-draft:not([hidden]) { display: flex; align-items: center; flex: none; gap: 4px; padding: 3px 4px; border-inline-start: 2px solid var(--glass-gold); background: #d4af3718; }
+  & .port-chat-quote-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  & .port-chat-quote-cancel { width: 30px; min-height: 28px; font-size: 16px; }
+  & .port-chat-alerts { position: relative; z-index: 3; }
+  & .port-chat-alert-toggle { padding: 5px 7px; font: 650 11px/1.2 var(--glass-type); color: var(--glass-gold); background: #d4af371c; cursor: pointer; }
+  & :is(.port-chat-alert-list,.port-chat-suggestions) { display: grid; gap: 3px; position: absolute; inset-inline: 4px; z-index: 3; padding: 4px; border: 1px solid var(--glass-line); border-radius: 7px; background: #18191efb; box-shadow: var(--glass-shadow); }
+  & .port-chat-alert-list { top: 100%; max-height: 110px; overflow: auto; }
+  & .port-chat-suggestions { bottom: 51px; }
+  & .port-chat-suggestions[hidden] { display: none; }
+  & :is(.port-chat-alert,.port-chat-suggestion,.port-chat-latest) { min-height: 30px; padding: 4px 7px; text-align: start; }
+  & .port-chat-suggestion.active { outline: 2px solid var(--glass-gold); outline-offset: -2px; }
+  & .port-chat-latest { font-size: 10px; }
+  &.mobile-chat-keyboard-short .port-chat-alerts { display: none; }
+  @media (pointer: coarse), (max-width: 760px) {
+    & .port-chat-line { grid-template-columns: 29px minmax(0,1fr) 34px; }
+    & :is(.port-chat-alert,.port-chat-suggestion) { min-height: 40px; }
+    & :is(.port-chat-reply,.port-chat-quote-cancel) { min-height: 32px; }
+  }
+}
