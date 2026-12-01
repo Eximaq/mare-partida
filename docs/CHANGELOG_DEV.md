@@ -1,3 +1,7 @@
+## 01/12/2026 — Oferta de Coby e saldos na HUD móvel
+
+Base `ac8b1422a`, PR #415. O acesso à oferta fica abaixo do BETA. A compra custa 1.000.000 de Berry e entrega um Visual Completo negociável. Berry, Kairoseki e VIP voltam ao perfil compacto do celular. [Implementação e verificação](VISUAL-COMPLETO-COBY.md).
+
 ## 01/12/2026 — Poções automáticas, conversas e desmontagem
 
 Base `ebd793cd5`, branch `feature/pocoes-chat-combate-desmontagem`. Acrescenta a engrenagem de poções Q/E com recarga autoritativa compartilhada, respostas e menções por canal, seleção da Forja por raridade e nova curva de ataque dos monstros. A migração `0093` preserva mensagens e preferências já registradas.

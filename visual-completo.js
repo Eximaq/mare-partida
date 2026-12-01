@@ -9,7 +9,12 @@
   requiredClasses:Object.freeze(['sword','brawler','gunner','rogue','cyborg','strategist','healer']),
   description:'Substitui somente a aparência e as animações do personagem nas sete classes. Não concede atributos nem habilidades.',
   icon_path:'assets/skins/visual-completo/luffy/icon.png'});
- const definitions=[definition,luffyDefinition];
+ const cobyDefinition=Object.freeze({id:'visual_completo_coby',name:'Coby — Visual Completo',slot,kind:'visual-completo',cosmeticOnly:true,
+  requiredClasses:Object.freeze(['sword','brawler','gunner','rogue','cyborg','strategist','healer']),
+  description:'Coby do início da aventura, na tripulação da Alvida. Substitui somente a aparência e as animações nas sete classes. Não concede atributos nem habilidades.',
+  icon_path:'assets/skins/visual-completo/coby/icon.png'});
+ const cobyOffer=Object.freeze({itemId:cobyDefinition.id,price:1000000});
+ const definitions=[definition,luffyDefinition,cobyDefinition];
  const resolveDefinition=def=>def?.kind==='visual-completo'&&def.slot===slot?definitions.find(visual=>visual.id===def.id):null;
  const isVisual=(item,defs)=>!!item&&!!resolveDefinition(defs?.[item.def]);
  function canEquip(player,def){
@@ -30,6 +35,6 @@
   if(player.inventory.length>=capacity)return {ok:false,error:'inventory_full'};
   return {ok:true,state:{...player,inventory:[item,...player.inventory],equipment:{...player.equipment,[slot]:null}}};
  }
- const api={slot,id,definition,luffyDefinition,isVisual,canEquip,equip,unequip};
+ const api={slot,id,definition,luffyDefinition,cobyDefinition,cobyOffer,isVisual,canEquip,equip,unequip};
  root.MareVisualCompleto=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

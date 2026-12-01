@@ -372,6 +372,44 @@ async function initialize(
   );
   return { inventory: valid(i), delta: fresh ? 120n : 0n };
 }
+async function persistInventoryTransition(client:PoolClient,id:string,state:CharacterState,i:OriginalInventory,delta:bigint){
+  valid(i);
+  const gold = BigInt(state.gold),
+    afterGold = gold + delta;
+  if (afterGold < 0n) throw new AuthFault(409, "gold_insufficient");
+  if (afterGold > maxGold) throw new AuthFault(409, "progression_limit");
+  if (state.version >= Number.MAX_SAFE_INTEGER)
+    throw new AuthFault(503, "state_version_exhausted");
+  if (delta !== 0n)
+    await client.query(
+      "UPDATE mare_game.character_progression SET gold=$2 WHERE character_id=$1",
+      [id, afterGold.toString()],
+    );
+  if (
+    !(
+      await client.query(
+        "UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1 AND state_version=$2 RETURNING id",
+        [id, state.version],
+      )
+    ).rowCount
+  )
+    throw new AuthFault(409, "state_version_conflict");
+  await writeInventory(client, id, i);
+}
+
+// The caller holds the character lock and writes the idempotency receipt in this transaction.
+export async function buyCobyVisual(client:PoolClient,id:string,state:CharacterState){
+  const inventory=await readOriginalInventory(client,id);
+  if(!inventory)throw new AuthFault(409,'original_inventory_required');
+  if(inventory.inventory.length>=catalog.capacity)throw new AuthFault(409,'inventory_full');
+  const {itemId,price}=require('../../../../visual-completo.js').cobyOffer;
+  if(BigInt(state.gold)<BigInt(price))throw new AuthFault(409,'gold_insufficient');
+  const def=defs.findIndex(item=>item.id===itemId&&item.kind==='visual-completo');
+  if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');
+  const item={id:randomUUID(),def,level:1,plus:0,locked:false,obtainedAt:Date.now()};
+  await persistInventoryTransition(client,id,state,{...inventory,inventory:[item,...inventory.inventory]},-BigInt(price));
+}
+
 // Caller owns account/character locks. Authorization, fencing, replay and version
 // checks must precede this transition, in the same transaction and receipt.
 export async function mutateOriginalInventory(
@@ -578,28 +616,8 @@ export async function mutateOriginalInventory(
       if(operation.type==='fuse'&&result.result.success)await recordActivity(client,id,'pearls',input.requestId);
     } else throw new AuthFault(400, "invalid_request");
   }
-  valid(i);
-  const gold = BigInt(state.gold),
-    afterGold = gold + delta;
-  if (afterGold < 0n) throw new AuthFault(409, "gold_insufficient");
-  if (afterGold > maxGold) throw new AuthFault(409, "progression_limit");
-  if (state.version >= Number.MAX_SAFE_INTEGER)
-    throw new AuthFault(503, "state_version_exhausted");
-  if (delta !== 0n)
-    await client.query(
-      "UPDATE mare_game.character_progression SET gold=$2 WHERE character_id=$1",
-      [id, afterGold.toString()],
-    );
-  if (
-    !(
-      await client.query(
-        "UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1 AND state_version=$2 RETURNING id",
-        [id, state.version],
-      )
-    ).rowCount
-  )
-    throw new AuthFault(409, "state_version_conflict");
-  await writeInventory(client, id, i!);
+  const gold = BigInt(state.gold);
+  await persistInventoryTransition(client,id,state,i!,delta);
   if(i!.manaPotions!==before?.manaPotions)
     await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,i!.manaPotions]);
   await event(

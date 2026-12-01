@@ -320,7 +320,11 @@
     trigger.setAttribute('aria-controls', 'betaAnnouncementDialog');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.innerHTML = '<img src="/online/art/beta-button.png" alt="" width="2172" height="724" decoding="async" draggable="false">';
-    anchorProfile.after(trigger);
+    const dock = document.getElementById('cobyOfferDock') || document.createElement('div');
+    const originalInlineStyle = dock.style.cssText;
+    if(!dock.isConnected)anchorProfile.after(dock);
+    dock.classList.add('beta-offer-dock');
+    dock.prepend(trigger);
 
     const dialog = document.createElement('dialog');
     dialog.id = 'betaAnnouncementDialog';
@@ -338,7 +342,7 @@
 
     const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     function position() {
-      const anchor = anchorProfile.getBoundingClientRect(), size = trigger.getBoundingClientRect();
+      const anchor = anchorProfile.getBoundingClientRect(), size = dock.getBoundingClientRect();
       const obstacles = neighbors.filter(el => el?.getClientRects().length && getComputedStyle(el).visibility === 'visible')
         .map(el => el.getBoundingClientRect()).sort((a, b) => a.top - b.top);
       const gutter = 4;
@@ -360,14 +364,14 @@
         .map(left => belowObstacles(left, below)).sort((a, b) => a.top - b.top);
       if (side.bottom <= anchor.bottom) options.unshift(side);
       const fit = options.find(p => p.left >= gutter && p.top >= gutter && p.right <= edge && p.bottom <= floor);
-      trigger.classList.toggle('beta-unplaced', !fit);
+      dock.classList.toggle('beta-unplaced', !fit);
       if (fit) {
-        trigger.style.left = fit.left+'px';
-        trigger.style.top = fit.top+'px';
+        dock.style.left = fit.left+'px';
+        dock.style.top = fit.top+'px';
       }
     }
     const observer = new ResizeObserver(position);
-    for (const el of [anchorProfile,trigger,...neighbors]) if (el) observer.observe(el);
+    for (const el of [anchorProfile,dock,...neighbors]) if (el) observer.observe(el);
     window.addEventListener('resize', position, {passive:true});
     position();
 
@@ -463,7 +467,7 @@
     dialog.querySelector('.beta-close').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{hide();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});});
     document.addEventListener('visibilitychange',resume);window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);
-    return {suspend:hide,dispose(){disposed=true;hide();observer.disconnect();window.removeEventListener('resize',position);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();trigger.remove();}};
+    return {suspend:hide,dispose(){disposed=true;hide();observer.disconnect();window.removeEventListener('resize',position);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();trigger.remove();dock.classList.remove('beta-offer-dock','beta-unplaced');dock.style.cssText=originalInlineStyle;if(!dock.childElementCount)dock.remove();}};
   }
   function mount(client, hooks) {
     const $ = (id) => document.getElementById(id);

@@ -250,6 +250,8 @@ function upgradeBalance(b){
  applyCurrentEncounterBalance(b);
  if(['343aa156aaefa501811062a36ed756ed84ff26bb00e580265965c5ed9fe5eb16','48356465e459716586317eade359179013312d1e10064108b84e6d1ec92f29a9'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  const previous=b.rulesHash;
+ // The Coby catalog addition is cosmetic. Keep encounters started on main intact.
+ if(previous==='6a43895f0ebf42980045ef3cc721dfacc3268d735a4f22670330c0c3f53d12c8'){b.rulesHash=rulesHash;return;}
  if(previous==='4e82332a2478e97c338dce899d03a903b88094411ca7b85fcfc82ecbdfe0c5de'){upgradeHuntProfiles(b);b.rulesHash=rulesHash;return;}
  if(previous==='1face7c0e920e13bce9aa40efd91033b7e12a2e52c97c91536cdf382cb6d8dac'){b.rulesHash=rulesHash;return;}
  if(previous==='9c64db609df47f8e2e907f2fe9637d98a5860c4f09941ab17e8622a001077ff7'){b.rulesHash=rulesHash;return;}

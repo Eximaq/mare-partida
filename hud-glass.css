@@ -4291,6 +4291,43 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 .box-quantity { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 #dialogBody .box-quantity input { color: #ede9df; background: #101215; border: 1px solid #8e704477; border-radius: .3rem; padding: .25rem; width: 4rem; }
 
+/* Oferta do Coby. A área de compra usa as coordenadas da própria arte. */
+#app.hud-nautical .coby-offer-dock {
+  position: fixed; inset: calc(var(--profile-bottom) + 38px) auto auto max(var(--hud-edge), env(safe-area-inset-left));
+  z-index: 29; display: grid; width: var(--promotion-width, max-content); gap: 2px;
+}
+#app.hud-nautical .coby-offer-trigger {
+  display: grid; place-items: center; justify-self: start; width: 112px; min-height: 44px;
+  padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+}
+#app.hud-nautical .coby-offer-dock.beta-offer-dock .coby-offer-trigger { width: 100%; }
+.coby-offer-trigger img { display: block; width: 100%; height: auto; }
+.coby-offer-trigger:hover img { filter: brightness(1.12); }
+.coby-offer-dialog {
+  box-sizing: border-box; width: min(556px, calc(100vw - 24px), calc((100dvh - 100px) * .800285 + 18px));
+  max-height: calc(100dvh - 12px); padding: 8px; border: 1px solid #b99b5866; border-radius: 11px;
+  overflow: auto; overscroll-behavior: contain; background: #131518f5; color: #f8eccd; box-shadow: 0 16px 54px #000b;
+  font: 600 13px/1.3 var(--glass-type, sans-serif);
+}
+.coby-offer-dialog::backdrop { background: #07080bb8; backdrop-filter: blur(3px); }
+.coby-offer-toolbar { display: flex; justify-content: end; padding-bottom: 4px; }
+#cobyOfferClose {
+  width: 44px; height: 38px; padding: 0; border: 1px solid #c3a46259;
+  border-radius: 6px; background: #26231d; color: #f8eccd; font-size: 23px; cursor: pointer;
+}
+.coby-offer-art { position: relative; width: 100%; }
+.coby-offer-art img { display: block; width: 100%; height: auto; border-radius: 5px; }
+#cobyOfferBuy {
+  position: absolute; inset: 76.8% 6.7% 5.5%; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; cursor: pointer; touch-action: manipulation;
+}
+#cobyOfferBuy:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #fff0acb3, inset 0 0 12px #fff3c540; }
+#cobyOfferBuy:disabled { cursor: default; }
+:is(#cobyOfferOpen, #cobyOfferClose, #cobyOfferBuy):focus-visible { outline: 2px solid #ffe49b; outline-offset: 2px; }
+.coby-offer-status { min-height: 1.5em; margin: 6px 1px 0; text-align: center; }
+.coby-offer-status:empty { display: none; }
+.coby-offer-status[data-error=true] { color: #ffd0be; }
+
 /* Recuperação no hotbar */
 #app.hud-nautical .potion-hotkey-group { position: relative; display: grid; place-items: center; }
 #app.hud-nautical #potionSettings { position: relative; z-index: 3; }

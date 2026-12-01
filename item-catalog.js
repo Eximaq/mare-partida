@@ -1261,6 +1261,7 @@
     {id:'change-class',name:'Mudar de Classe',kind:'change-class',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/contracts-hd/change-class.png',description:'Escolha outra classe no Lobby. Os talentos ficam salvos por classe.',tradable:false},
     {id:'change-faction',name:'Mudar de Facção',kind:'change-faction',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/contracts-hd/change-faction.png',description:'Escolha outra facção no Lobby e preserve seu progresso.',tradable:false},
   );
+  if(visuals?.cobyDefinition)itemDefs.push(visuals.cobyDefinition); // Append only: index 251.
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;

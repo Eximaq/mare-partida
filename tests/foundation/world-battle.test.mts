@@ -104,6 +104,7 @@ test('deployed battle rules migrate once without moving wounded monsters or rese
 
 test('recent compatible battle revisions preserve existing fights',()=>{
  for(const rulesHash of [
+  '6a43895f0ebf42980045ef3cc721dfacc3268d735a4f22670330c0c3f53d12c8',
   'a31777150699ae84ce1df0543b2fae5494c705e55b48fa7cb7af4bf21b280c2e',
   'eb6ffa130c71fa8bd20dc6e7251b65f27ffeb00466074b291315c1362bd33daa',
   'e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0',
