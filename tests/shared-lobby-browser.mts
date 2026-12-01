@@ -58,6 +58,17 @@ await authDatabase(async f=>{
    console.log('Two independent accounts in the same Alvida instance');
    await p.evaluate(()=>MareGameSession.read(true));await cmd(p,'battle.auto',{enabled:false});
    await q.evaluate(()=>MareGameSession.read(true));await cmd(q,'battle.auto',{enabled:false});
+   const spawn=(await session(q)).online.world.position;
+   const nav=require('../world-catalog.cjs').load().navigation(d.world.mapId);
+   const destination=[[86,0],[-86,0],[0,86],[0,-86]].map(([dx,dy])=>({x:spawn.x+dx,y:spawn.y+dy})).find(point=>nav.walkable(point.x,point.y)&&nav.path(spawn,point).length);
+   assert(destination,'destination reachable from the dungeon entrance');
+   await cmd(q,'world.move',destination);
+   for(const page of [p,q])await page.waitForFunction(({spawn,own}:any)=>{
+    const subject=own?__mareDiagnostics().hero:__mareDiagnostics().sharedLobby.players.find((peer:any)=>peer.name==='Companheiro');
+    return subject&&Math.hypot(subject.x-spawn.x,subject.y-spawn.y)>18;
+   },{spawn,own:page===q},{timeout:15000});
+   await cmd(q,'world.stop');
+   await p.screenshot({path:resolve(out,'party-dungeon-movimento.png')});
    await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',direction='right',speed=0 WHERE character_id=$1",[b.id,enemy.x-24,enemy.y]);
    await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',direction='left',speed=0 WHERE character_id=$1",[a.id,enemy.x+38,enemy.y+32]);
    await Promise.all([p,q].map(page=>page.evaluate(()=>MareGameSession.read(true))));
@@ -78,7 +89,7 @@ await authDatabase(async f=>{
    await q.evaluate(()=>MareGameSession.read(true));await cmd(q,'party.leave');
    await p.waitForFunction(()=>__mareDiagnostics().sharedLobby.players.length===0,null,{timeout:15000});
    assert.deepEqual(errors,[]);
-   console.log(JSON.stringify({instance:'compartilhada',animation:'Corte de Maré Leste',pixelsIguais:true,reconexao:true,limpeza:true,out}));
+   console.log(JSON.stringify({instance:'compartilhada',movimento:true,animation:'Corte de Maré Leste',pixelsIguais:true,reconexao:true,limpeza:true,out}));
    return;
   }
   await setFixtureVip(f.pool,await q.evaluate(()=>globalThis.MareGameSession.data.character.id));
