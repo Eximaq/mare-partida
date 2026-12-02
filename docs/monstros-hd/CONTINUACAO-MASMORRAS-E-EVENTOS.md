@@ -1,6 +1,8 @@
-# Redesenho HD: masmorras e eventos
+# Redesenho HD: masmorras e chefes semanais
 
 Continuação do PR [#424](https://github.com/Eximaq/mare-partida/pull/424). Este lote parte da main e não altera os arquivos de arte do Arquipélago. As entradas deste PR são prévias para auditoria sob `docs/monstros-hd/`. Não substituem os sprites ativos, o registro de monstros, as tabelas de loot, as colisões ou os eventos de combate.
+
+O inventário ativo inclui 18 chefes de masmorra, 3 chefes semanais e a forma Zoan de Rob Lucci. O Desafio das Sete Lâminas está fora desta revisão de arte; o modo e seus chefes não foram alterados no jogo.
 
 Referência: Visuais Completos de Luffy e Coby na resolução nativa. O redesenho mantém identidade e porte do chefe e alinha todos os quadros pelo ponto de apoio dos pés. Os atlas usam WebP com alfa, células fixas e as linhas Sul, Norte, Oeste e Leste. As ações são repouso, respiração, caminhada, ataque básico e sofrer dano. Atributos de combate e skills especiais permanecem inalterados.
 
