@@ -1,0 +1,105 @@
+{
+  "renderer": "@napi-rs/canvas / real RareWorld.draw",
+  "browserPlaytestCompleted": false,
+  "elapsedMs": 7452,
+  "ready": true,
+  "ambientEnabled": true,
+  "environmentTime": 0,
+  "objects": 188,
+  "fauna": 12,
+  "trees": 36,
+  "plants": 132,
+  "collisionBases": 44,
+  "captures": [
+    {
+      "file": "Ilha_Animais_Raros_HD.png",
+      "width": 3072,
+      "height": 2304,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 2304,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1510,
+        "y": 1340,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    {
+      "file": "Ilha_Animais_Raros_Visao_Geral.jpg",
+      "width": 1536,
+      "height": 1152,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 2304,
+        "zoom": 0.5
+      },
+      "hero": {
+        "x": 1510,
+        "y": 1340,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    {
+      "file": "Ilha_Animais_Raros_Detalhe.jpg",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 827,
+        "y": 716,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1510,
+        "y": 1340,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    {
+      "file": "Ilha_Animais_Raros_Mobile.png",
+      "width": 393,
+      "height": 852,
+      "camera": {
+        "x": 1313.5,
+        "y": 914,
+        "width": 393,
+        "height": 852,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1510,
+        "y": 1340,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    {
+      "file": "Ilha_Animais_Raros_Chegada.jpg",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 821,
+        "y": 1536,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1504,
+        "y": 1952,
+        "dir": "north",
+        "walking": false
+      }
+    }
+  ]
+}

@@ -16,6 +16,12 @@ Para abrir a prévia, sirva a raiz do repositório com `python -m http.server 80
 
 Os fontes, sprites, manifesto de procedência, testes e registros estão em `dawn/`. A prévia usa interações locais e não modifica saves, recompensas, servidor ou o mapa ativo do jogo. O contrato para futura integração está em `dawn/INTEGRACAO.md`.
 
+## Ilha dos Animais Raros
+
+A pasta [`rare/`](rare/README.md) contém a prévia autoral da Ilha dos Animais Raros: terreno modular, flora, marcos e fauna em quatro atlas novos, com costa e objetos animados. A infraestrutura de câmera, navegação e ambiente vivo é compartilhada; as folhas demonstrativas de Luffy são referenciadas da Dawn sem duplicação. A composição permanece em revisão, sem ativação da geometria no jogo online e sem merge. O [contrato de integração](rare/INTEGRACAO.md) preserva os IDs, a chegada, o retorno e os encontros autoritativos de `rare`.
+
+Para abrir, sirva a raiz do repositório e acesse `http://localhost:8000/prototypes/maps/rare/index.html`.
+
 ## Padrão para os próximos mapas
 
 A mesma branch também contém a [prévia da Cidade das Conchas](conchas/README.md), acrescentada em um lote separado e preservada por esta atualização do lobby.
