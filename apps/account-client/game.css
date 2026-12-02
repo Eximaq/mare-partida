@@ -33,6 +33,7 @@ body.online-game #devLauncher { display:none!important; }
 }
 #onlinePerformance::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #8de2bc; }
 #onlinePerformance strong { color: #b7f2db; }
+#onlinePerformance #onlinePopulation[hidden] { display: none; }
 #onlinePerformance span { padding-inline-start: 6px; border-inline-start: 1px solid #70909a8c; }
 #onlinePerformance[data-stale=true] strong { color: #ffb6a9; }
 #onlinePerformance[data-stale=true]::before { background: #ffb6a9; }

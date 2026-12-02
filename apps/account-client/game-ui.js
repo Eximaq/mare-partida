@@ -474,7 +474,11 @@
     const frameMeter=createFrameMeter(),meter=document.createElement('div');
     meter.id='onlinePerformance';meter.setAttribute('aria-label','Conexão e desempenho');
     const ping=document.createElement('strong'),stats=document.createElement('span');
-    meter.append(ping,stats);(document.getElementById('app')||document.body).append(meter);
+    const population=document.createElement('span');
+    population.id='onlinePopulation';
+    population.title='Jogadores online em todos os mapas';
+    population.hidden=true;
+    meter.append(ping,stats,population);(document.getElementById('app')||document.body).append(meter);
     const profile = document.querySelector?.('.topbar.nautical-profile');
     const betaMode=document.documentElement?.dataset?.betaSupporter;
     const attachBeta=()=>profile&&mountBetaAnnouncement(profile, [$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')], hooks.releaseKeys, client);
@@ -515,7 +519,12 @@
       const rtt=client.available&&Number.isFinite(sample.rttMs)?Math.round(sample.rttMs):'—';
       ping.textContent=rtt+' ms';
       stats.textContent=(document.hidden?'—':frameMeter.sample().fps??'—')+' FPS';
-      meter.setAttribute('aria-label',ping.textContent+' · '+stats.textContent);
+      const total=client.data?.online?.onlinePlayers;
+      population.hidden=!Number.isSafeInteger(total)||total<0;
+      const count=client.available?total:'—';
+      if(!population.hidden)population.textContent=count+' online';
+      meter.setAttribute('aria-label',ping.textContent+' · '+stats.textContent+
+        (population.hidden?'':' · '+count+' jogadores online'));
       meter.dataset.stale=String(!client.available||sample.ageMs>5000);
     }
     renderPerformance();

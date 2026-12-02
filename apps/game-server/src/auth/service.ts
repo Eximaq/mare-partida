@@ -80,6 +80,8 @@ type Character = {
 };
 const columns = 'id,name,class_id AS "classId",faction_id AS "factionId"';
 export class AuthService {
+  private onlinePlayerSample?: {count: number; expiresAt: number};
+  private onlinePlayerRead: Promise<number> | undefined;
   constructor(
     private readonly options: {
       pool: Pool;
@@ -395,6 +397,24 @@ export class AuthService {
       return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle,lobby,partyMotion,weeklyBoss};
     });
   }
+  private readOnlinePlayers(client:PoolClient) {
+    const now=Date.now();
+    if(this.onlinePlayerSample && now < this.onlinePlayerSample.expiresAt)
+      return Promise.resolve(this.onlinePlayerSample.count);
+    return this.onlinePlayerRead ??= client.query<{count:number}>(`
+      SELECT count(DISTINCT s.account_id)::int AS count
+      FROM mare_game.character_control cc
+      JOIN mare_game.app_sessions s ON s.id=cc.session_id
+      JOIN mare_game.accounts a ON a.id=s.account_id AND a.auth_epoch=s.account_epoch
+      WHERE cc.expires_at>statement_timestamp() AND s.kind='play' AND s.revoked_at IS NULL
+        AND s.expires_at>statement_timestamp() AND s.idle_expires_at>statement_timestamp()
+        AND s.provider_valid_until>statement_timestamp()`
+    ).then(({rows})=>{
+      const count=rows[0]!.count;
+      this.onlinePlayerSample={count,expiresAt:now+5000};
+      return count;
+    }).finally(()=>{this.onlinePlayerRead=undefined;});
+  }
   async onlineState(token: string, id: string) {
     return this.withSession(token, "play", async (client, row) => {
       await this.owned(client, row.account_id, id,true);
@@ -422,7 +442,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2}, ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2}, onlinePlayers:await this.readOnlinePlayers(client), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(
