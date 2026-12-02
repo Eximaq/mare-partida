@@ -2686,6 +2686,7 @@
     if(id==='baratie'&&globalThis.MareBaratieLiving)void MareBaratieLiving.prepare().catch(()=>{});
     else if(id==='syrup'&&globalThis.MareSyrupModular)void MareSyrupModular.prepare().catch(()=>{});
     else if(id==='loguetown'&&globalThis.MareLoguetownLiving)MareLoguetownLiving.prepare();
+    else if(id==='alabasta'&&globalThis.MareAlabastaLiving)void MareAlabastaLiving.prepare().catch(()=>{});
     else if(MareMapExports.get(id))MareMapExports.prepare(id);
     else if(MareAlubarna.worlds[id])MareAlubarna.prepare();
     else if(id==='alabasta')MareAlabasta.prepare();
@@ -4235,6 +4236,7 @@
     if(activeMap().id==='syrup'&&globalThis.MareSyrupModular){MareSyrupModular.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'){MareArlongPark.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='loguetown'&&globalThis.MareLoguetownLiving){MareLoguetownLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
+    if(activeMap().id==='alabasta'&&globalThis.MareAlabastaLiving){MareAlabastaLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(MareMapExports.get(activeMap().id)){MareMapExports.ground(ctx,activeMap().id,camera,W,H);return;}
     if(activeMap().id==='quest-dungeons'){MareQuestDungeonWorld.ground(ctx,camera,W,H);return;}
     if(MareSkypiea.has(activeMap().id)){MareSkypiea.ground(ctx,camera,W,H);return;}
@@ -4843,6 +4845,7 @@
       if(MareArlongPark.state()==='ready')return 'ready';
     }
     if(id==='loguetown'&&globalThis.MareLoguetownLiving){MareLoguetownLiving.prepare();return MareLoguetownLiving.state();}
+    if(id==='alabasta'&&globalThis.MareAlabastaLiving){void MareAlabastaLiving.prepare().catch(()=>{});return MareAlabastaLiving.state();}
     if(MareMapExports.get(id)){
       image=MareMapExports.prepare(id);
       const depth=MareWorldDepth.state(id),ground=id==='marineford'||id.startsWith('marineford-')?MareMarineford.state():id==='quest-dungeons'?MareBossArena.state():id.startsWith('alubarna-')?MareAlubarnaCity.state():id==='alabasta'?MareAlabastaDesert.state():id==='orange'?MareOrangeTown.state():id==='conchas'?MareConchasMarine.state():id==='dawn'?MareDawnVillage.state():id==='rare'?MareRareAnimals.state():id==='syrup'?MareSyrup.state():id==='baratie'?MareBaratie.state():id==='arlong'?MareArlong.state():id==='loguetown'?MareLoguetown.state():'ready';
@@ -4917,6 +4920,7 @@
     if(activeMap().id==='syrup'&&globalThis.MareSyrupModular)MareSyrupModular.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='arlong'&&globalThis.MareArlongPark?.state()==='ready')MareArlongPark.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='loguetown'&&globalThis.MareLoguetownLiving)MareLoguetownLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
+    if(activeMap().id==='alabasta'&&globalThis.MareAlabastaLiving)MareAlabastaLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     drawMapTravelMarkers('front');
     ambientWeather.draw(ctx,camera,W,H);
     ctx.restore();
@@ -5768,4 +5772,5 @@ function applySceneHudLayout(){
   const box=document.createElement('section');box.className='online-boot-error';box.setAttribute('role','alert');box.textContent='Não foi possível iniciar o jogo online. Seu progresso continua no servidor. Atualize a página para tentar novamente.';document.body.append(box);
   console.error('[online-game] bootstrap_failed');
 });
+
 

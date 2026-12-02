@@ -1,0 +1,5 @@
+file,role,source_type,source,license_or_provenance,modifications,verification
+assets/alabasta-structures.png,"arco de arenito, tenda de caravana, posto com cúpula, poço, obelisco, carro de provisões",generated,image_gen.imagegen,Original generated for requested project,Runtime crop only,Original bytes and alpha verified; inspected in actual Canvas scene
+assets/alabasta-nature.png,"palmeira alta, palmeira curva, acácia, rocha de arenito, cactos, arbusto do deserto",generated,image_gen.imagegen,Original generated for requested project,Runtime crop only,Original bytes and alpha verified; inspected in actual Canvas scene
+assets/alabasta-props.png,"ânforas, provisões e mantas, ossada, coluna partida, braseiro, marco de trilha",generated,image_gen.imagegen,Original generated for requested project,Runtime crop only,Original bytes and alpha verified; inspected in actual Canvas scene
+assets/alabasta-materials.png,"areia fina, trilha compactada, piso de arenito, areia de duna, água do oásis, terra seca",generated,image_gen.imagegen,Original generated for requested project,Runtime crop only,Original bytes and alpha verified; inspected in actual Canvas scene
