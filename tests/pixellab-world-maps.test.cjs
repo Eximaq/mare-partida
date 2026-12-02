@@ -67,17 +67,20 @@ test('Orange Town has only Mr. 3/Cabaji patrols and Loguetown only level-40 Mari
   }
 });
 
-test('new monster sprite sheets use the existing PixelLab directions and animations',()=>{
+test('new monster sprite sheets retain the PixelLab provenance and use the active directional animations',()=>{
+  require('../sprite-combat-v2-data.js');require('../sprite-combat-v2.js');
   const manifest=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../assets/new-islands/pixel-lab-manifest.json'),'utf8'));
   const expected={mr3:{walk:6,attack:9},cabaji:{walk:6,attack:9},marinheiro:{walk:8,attack:7}};
   for(const [id,actions] of Object.entries(expected)){
-    const entry=manifest[id],meta=globalThis.MareNewIslandArt.meta[id];
+    const entry=manifest[id];
     assert(entry.pixelLabCharacterId);
     assert.deepEqual(entry.directions,['south','west','east','north']);
     for(const [action,frames] of Object.entries({idle:1,...actions})){
       assert.equal(entry.frames[action],frames);
-      assert.equal(meta[action].frames,frames);
-      assert.deepEqual(pngSize(require('node:path').join(__dirname,'../assets/new-islands',id,action+'.png')),{width:64*frames,height:256});
+      for(const direction of entry.directions){
+        const {clip}=MareSpriteCombatV2.resolve(id,action,direction);
+        assert.deepEqual(pngSize(require('node:path').join(__dirname,'..',clip.image)),{width:clip.size*clip.frames,height:clip.size});
+      }
     }
   }
 });

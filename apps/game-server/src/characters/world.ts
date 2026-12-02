@@ -61,7 +61,7 @@ export async function mutateWorld(client:PoolClient,id:string,input:CharacterCom
  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
  await store(client,id,worldSnapshotSchema.parse(w));
  if(['world.initialize','world.travel','world.return'].includes(input.action))await ensureLobbyChannel(client,id);
- if(input.action!=='world.initialize')await syncBattleWorld(client,id,w!.area,now.getTime());
+ if(input.action!=='world.initialize')await syncBattleWorld(client,id,w!.area,now.getTime(),input.action==='world.travel');
  const updated=await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1 AND state_version=$2 RETURNING id',[id,state.version]);
  if(!updated.rowCount)throw new AuthFault(409,'state_version_conflict');
  return w!;

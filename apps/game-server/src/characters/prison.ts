@@ -6,7 +6,7 @@ import {prisonActions,prisonStateSchema,type CharacterCommand,type CharacterStat
 import {AuthFault} from '../auth/errors.js';
 import {readOriginalInventory,awardWorldLoot} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {readBattle,storeBattle} from './battle.js';
+import {huntEnabled,readBattle,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {readFighter} from './fighter.js';
 import {creditProfessionPrison} from './crew-professions.js';
@@ -32,6 +32,7 @@ async function begin(client:PoolClient,id:string,state:CharacterState,p:any,b:an
  const stolen=(await client.query('SELECT total FROM mare_game.battle_talent_steals WHERE character_id=$1 AND spawn_id=$2',[id,p.encounter.spawnId])).rows[0]?.total??0;
  const missionRunId=b.prison?.missionRunId??randomUUID();
  const hero={...maps().maps['impel-down'].spawn};E.enterPrison(b,spec,fighter.stats,hero,{id:p.encounter.spawnId,stolen,missionRunId});
+ b.auto=await huntEnabled(client,id);
  Object.assign(w,{mapId:'impel-down',area:'impel-down',position:hero,path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});
  await save(client,id,p);await storeBattle(client,id,b);await storeWorld(client,id,w);
 }

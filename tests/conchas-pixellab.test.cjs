@@ -70,12 +70,12 @@ for(const sector of hunt.get('swamp').sectors){
   assert.equal(profile.magicDefense,7);
 }
 assert.deepEqual(pngSize('assets/world-maps/conchas/projection.png'),{width:4480,height:3456});
-const art=globalThis.MareNewIslandArt;
-assert.deepEqual([art.meta.helmeppo.idle.size,art.meta.helmeppo.walk.frames,art.meta.helmeppo.attack.frames],[80,8,7]);
-const helmeppoLayout=art.layout({type:'helmeppo',emberFacing:'south',attackAnim:0,moving:0,bob:0,x:0,y:200});
-assert.deepEqual([helmeppoLayout.width,helmeppoLayout.scale],[128,1.6]);
-for(const [file,expected] of [['idle.png',{width:80,height:320}],['walk.png',{width:640,height:320}],['attack.png',{width:560,height:320}]]){
-  assert.deepEqual(pngSize(`assets/new-islands/helmeppo/${file}`),expected);
+require('../sprite-combat-v2-data.js');require('../sprite-combat-v2.js');
+const art=globalThis.MareSpriteCombatV2;
+assert.equal(art.hasMonster('helmeppo'),true);
+for(const action of ['idle','walk','attack','hurt']){
+  const clip=art.resolve('helmeppo',action,'south').clip;
+  assert.deepEqual(pngSize(clip.image),{width:clip.size*clip.frames,height:clip.size});
 }
 for(const assetId of new Set(source.objects.map(o=>o.assetId)))assert(fs.existsSync(path.join(root,'assets/world-maps/conchas/objects',`${assetId}.png`)),`missing PixelLab object ${assetId}`);
 

@@ -10,7 +10,7 @@ class NativeFrames(unittest.TestCase):
         dungeon_names={'dungeon-'+name for name in ('alvida','morgan','buggy','kuro','krieg','arlong','smoker','wapol','crocodile')}
         self.assertEqual({path.parent.name for path in files if path.parent.name.startswith('dungeon-')},dungeon_names)
         priests={'shura','gendatsu','ohm'}
-        self.assertEqual(sum(not path.parent.name.startswith('dungeon-') for path in files),30)
+        self.assertEqual(sum(not path.parent.name.startswith('dungeon-') for path in files),22)
         # These three approved strips have their original metadata preserved in
         # place; the runtime registration additionally pins the whole PNG.
         runtime=(ROOT/'sprite-combat-v2-data.js').read_text(encoding='utf8')

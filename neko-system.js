@@ -44,7 +44,6 @@
   const clips={
   "idle": {
     "south": {
-      "image": "assets/akuma/neko/idle-south.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -56,7 +55,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/idle-east.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -68,7 +66,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/neko/idle-north.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -80,7 +77,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/idle-west.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -94,7 +90,6 @@
   },
   "walk": {
     "north": {
-      "image": "assets/akuma/neko/walk-north.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -120,7 +115,6 @@
       ]
     },
     "south": {
-      "image": "assets/akuma/neko/walk-south.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -146,7 +140,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/walk-east.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -172,7 +165,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/walk-west.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -200,7 +192,6 @@
   },
   "attack": {
     "north": {
-      "image": "assets/akuma/neko/attack-north.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -222,7 +213,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/attack-west.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -244,7 +234,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/attack-east.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -266,7 +255,6 @@
       ]
     },
     "south": {
-      "image": "assets/akuma/neko/attack-south.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -290,7 +278,6 @@
   },
   "dash": {
     "north": {
-      "image": "assets/akuma/neko/dash-north.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -318,7 +305,6 @@
       ]
     },
     "south": {
-      "image": "assets/akuma/neko/dash-south.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -346,7 +332,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/dash-east.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -374,7 +359,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/dash-west.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -483,13 +467,9 @@
   function dueHits(action,elapsed){const out=[];while(action.nextHit<rules.comboTimes.length&&elapsed>=rules.comboTimes[action.nextHit])out.push(action.nextHit++);return out;}
   const images=new Map(),directionNames={front:'south',back:'north',left:'west',right:'east'};
   function image(url){if(!images.has(url)){const im=new Image();im.addEventListener?.('load',()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));});im.src=url;images.set(url,im);}return images.get(url);}
-  function preload({actors=true}={}){if(actors)for(const dirs of Object.values(clips))for(const clip of Object.values(dirs))image(clip.image);image(vfx.image);}
-  function status(action='idle',direction='front'){const clip=clips[action]?.[directionNames[direction]||direction]||clips.idle.south,im=image(clip.image);return !im.complete?'loading':im.naturalWidth?'ready':'failed';}
-  function drawActor(c,x,y,{action='idle',direction='front',time=0,scale=1,progress=null}={}){
-    const clip=clips[action]?.[directionNames[direction]||direction]||clips.idle.south,im=image(clip.image);if(!im.complete||!im.naturalWidth)return false;
-    const step=Number.isFinite(progress)?Math.min(clip.frames-1,Math.floor(Math.max(0,Math.min(1,progress))*clip.frames+1e-9)):Math.max(0,Math.floor(time*clip.fps)),frame=['attack','dash'].includes(action)?Math.min(clip.frames-1,step):step%clip.frames;
-    c.save();c.imageSmoothingEnabled=false;c.drawImage(im,frame*clip.size,0,clip.size,clip.size,Math.round(x-clip.size*scale/2),Math.round(y-clip.feet[frame]*scale),Math.round(clip.size*scale),Math.round(clip.size*scale));c.restore();return true;
-  }
+  function preload(){root.MareSpriteCombatV2?.preload('neko');image(vfx.image);}
+  function status(action,direction){return root.MareSpriteCombatV2?.status('neko',action,direction)??'missing';}
+  function drawActor(c,x,y,options={}){return root.MareSpriteCombatV2?.draw(c,'neko',x,y,options)??false;}
   function vfxFrame(elapsed){if(elapsed<0||elapsed>=rules.comboDuration)return null;let t=Math.min(elapsed,vfx.duration-1);for(const frame of vfx.frames){if(t<frame.duration)return frame;t-=frame.duration;}return null;}
   function drawSlash(c,x,y,elapsed,scale=visuals.furyScale){const frame=vfxFrame(elapsed),im=image(vfx.image);if(!frame||!im.complete||!im.naturalWidth)return false;c.save();c.imageSmoothingEnabled=false;if(elapsed>vfx.duration)c.globalAlpha*=Math.max(0,1-(elapsed-vfx.duration)/rules.comboFade);c.drawImage(im,frame.x,frame.y,frame.w,frame.h,Math.round(x-vfx.anchor.x*scale),Math.round(y-vfx.anchor.y*scale),frame.w*scale,frame.h*scale);c.restore();return true;}
   root.MareNeko={rules,visuals,clips,vfx,backstab,segmentHit,dueHits,preload,status,drawActor,vfxFrame,drawSlash};

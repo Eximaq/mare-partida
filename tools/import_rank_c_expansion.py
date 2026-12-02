@@ -15,11 +15,14 @@ with zipfile.ZipFile(archive) as z:
   clips[action]={}
   for direction in ['south','north','east','west']:
    names=[f'Idle/rotations/{direction}.png'] if folder is None else sorted(n for n in z.namelist() if n.startswith(f'Idle/animations/{folder}/{direction}/') and n.endswith('.png'))
-   frames=[Image.open(io.BytesIO(z.read(n))).convert('RGBA') for n in names];size=max(max(im.size) for im in frames);sheet=Image.new('RGBA',(size*len(frames),size));feet=[]
-   for i,im in enumerate(frames):
-    dx,dy=(size-im.width)//2,(size-im.height)//2;sheet.paste(im,(size*i+dx,dy));feet.append(im.getbbox()[3]+dy)
-   name=f'{action}-{direction}.png';sheet.save(root/'assets/akuma/bison'/name);clips[action][direction]={'image':'assets/akuma/bison/'+name,'size':size,'frames':len(frames),'feet':feet,'fps':12,'source':names,'hitFrameRatio':.5}
-shutil.copyfile(root/'assets/akuma/bison/idle-south.png',root/'assets/akuma/bison/preview-south.png')
+   frames=[Image.open(io.BytesIO(z.read(n))).convert('RGBA') for n in names];size=max(max(im.size) for im in frames);feet=[]
+   for im in frames:
+    feet.append(im.getbbox()[3]+(size-im.height)//2)
+   if action=='idle' and direction=='south':
+    preview=Image.new('RGBA',(size,size))
+    preview.paste(frames[0],((size-frames[0].width)//2,(size-frames[0].height)//2))
+    preview.save(root/'assets/akuma/bison/preview-south.png')
+   clips[action][direction]={'size':size,'frames':len(frames),'feet':feet,'fps':12,'source':names,'hitFrameRatio':.5}
 rules=json.loads((root/'assets/akuma/rank-c-expansion-rules.json').read_text(encoding='utf8'))
 (root/'assets/akuma/rank-c-expansion-manifest.json').write_text(json.dumps({'character_id':'85edd3a5-c083-4fe2-9062-819e765f4314','zip_sha256':hashlib.sha256(archive.read_bytes()).hexdigest(),'assets':manifest,'clips':clips},indent=2)+'\n',encoding='utf8')
 (root/'rank-c-expansion-data.js').write_text("'use strict';\nglobalThis.MareRankCExpansionData="+json.dumps({'rules':rules,'effects':effects,'clips':clips},ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf8')

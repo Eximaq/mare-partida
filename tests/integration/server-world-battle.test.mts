@@ -8,8 +8,12 @@ test('battle is opt-in, preserves prior progress, starts once and isolates other
  const a=await actor(service),b=await actor(service),before=await a.read();
  const start=await a.input('battle.start'),receipt=await a.send(start);assert.deepEqual(await a.send(start),receipt);
  await a.send(await a.input('world.travel',{islandId:'dawn'}));const o=await a.read();
- assert.equal(o.battle.area,'beach');assert.equal(o.battle.mobs.length,14);assert.equal(o.state.gold,before.state.gold);assert.deepEqual(o.originalInventory,before.originalInventory);
- const idle=JSON.stringify(o.battle.mobs.map((m:any)=>[m.id,m.x,m.y,m.hp]));
+ assert.equal(o.battle.area,'beach');assert.equal(o.battle.auto,true);assert.equal(o.battle.mobs.length,14);assert.equal(o.state.gold,before.state.gold);assert.deepEqual(o.originalInventory,before.originalInventory);
+ await a.send(await a.input('battle.auto',{enabled:false}));
+ assert.equal((await a.read()).profile.preferences.autoHunt,false);
+ await a.send(await a.input('world.return'));await a.send(await a.input('world.travel',{islandId:'dawn'}));
+ const paused=await a.read();assert.equal(paused.battle.auto,false);
+ const idle=JSON.stringify(paused.battle.mobs.map((m:any)=>[m.id,m.x,m.y,m.hp]));
  const prev='e950b44c1ff96ed4ccb16311842b4fb113a8bd63edf1c064159d8c90741bc7b0';
  await pool.query(`UPDATE mare_game.character_battles SET
   simulation=jsonb_set(jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)),'{mobs,0,patrolClock}','0'),
@@ -23,6 +27,7 @@ test('battle is opt-in, preserves prior progress, starts once and isolates other
  await assert.rejects(a.send(await a.input('battle.target',{targetId:randomUUID()})),{code:'battle_target_missing'});
  const old=await a.input('battle.auto',{enabled:true});await a.send(old);a.setLease(await service.acquireControl(a.login.token,a.c.id,old.control.epoch));
  await assert.rejects(a.send(old),{code:'control_conflict'});assert.equal((await a.read()).battle.auto,false);
+ assert.equal((await a.read()).profile.preferences.autoHunt,true);
  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.character_battles')).rows[0].n,1);
 }));
 test('first victory claims once and preserves entitlement with a full bag; travel preserves respawn deadlines',async()=>authDatabase(async({service,pool})=>{

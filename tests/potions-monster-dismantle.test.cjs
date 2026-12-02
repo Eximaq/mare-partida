@@ -8,17 +8,20 @@ const stats=C.derive({classId:'sword',level:18,attributes:C.empty()},E.catalog.c
 const nav={map:{spawn:{x:0,y:0}},projectileClear:()=>true};
 const hero={x:0,y:0,direction:'front'};
 
-test('auto potions start off and share three seconds with manual life and mana use',()=>{
+test('auto potions default to 70% HP and 30% energy and share three seconds with manual life and mana use',()=>{
  const now=10000,b=E.create(null,stats,now);
  b.hp=stats.maxHP*.35;b.energy=stats.maxEnergy*.25;
  const settings={autoHealthPotion:true,healthPotionPercent:40,autoManaPotion:true,manaPotionPercent:30};
  const stock={potions:3,manaPotions:2};
- assert.equal(I.automaticPotion(b,stats,stock,undefined,now),null);
+ assert.equal(I.automaticPotion({...b,hp:stats.maxHP*.7},stats,stock,undefined,now),'health');
+ assert.equal(I.automaticPotion({...b,hp:stats.maxHP*.71,energy:stats.maxEnergy*.3},stats,stock,{},now),'mana');
+ assert.equal(I.automaticPotion({...b,hp:stats.maxHP*.71,energy:stats.maxEnergy*.31},stats,stock,{},now),null);
+ assert.equal(I.automaticPotion(b,stats,stock,{autoHealthPotion:false},now),'mana');
  assert.equal(I.automaticPotion({...b,hp:stats.maxHP*.4},stats,stock,settings,now),'health');
  assert.equal(I.automaticPotion(b,stats,{...stock,potions:0},settings,now),'mana');
  assert.equal(I.automaticPotion({...b,hp:0},stats,stock,settings,now),null);
  const step=(preferences,at)=>E.step(b,{hero,nav,stats,classId:'sword',factionId:'pirate',level:18,now:at,dt:.05,rng:()=>.5,preferences,...stock});
- assert.equal(step({},now).potionsUsed,0);
+ assert.equal(step({autoHealthPotion:false,autoManaPotion:false},now).potionsUsed,0);
  const health=step(settings,now);
  assert.equal(health.potionsUsed,1);
  assert.equal(health.manaPotionsUsed,0);

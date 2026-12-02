@@ -8,7 +8,7 @@ import {readOriginalInventory,writeInventory,event} from '../gameplay/inventory.
 import {getGameCatalog} from '../gameplay/catalog.js';
 import {legacyXpNeeded} from '../gameplay/character.js';
 import {advanceLevel} from './progression.js';
-import {readBattle,storeBattle} from './battle.js';
+import {huntEnabled,readBattle,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {readFighter} from './fighter.js';
 import {sendOfficialMail} from './mail.js';
@@ -73,6 +73,7 @@ export async function mutateDungeon(client:PoolClient,id:string,input:CharacterC
   const stolen=(await client.query('SELECT total FROM mare_game.battle_talent_steals WHERE character_id=$1 AND spawn_id=$2',[id,result.record.spawnId])).rows[0]?.total??0;
   const fighter=await readFighter(client,id,state);if(fighter.rulesetId!=='original-character-v1')throw new AuthFault(409,'original_inventory_required');
   const hero={...maps().maps['quest-dungeons'].spawn};E.enterDungeon(b,dungeonId,result.record,fighter.stats,hero,{stolen});
+  b.auto=b.auto&&await huntEnabled(client,id);
   Object.assign(w,{mapId:'quest-dungeons',area:'quest-dungeons',position:hero,path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});
   await storeWorld(client,id,w);await storeBattle(client,id,b);await client.query('UPDATE mare_game.character_battles SET tick_at=$2,control_epoch=$3 WHERE character_id=$1',[id,now,input.control.epoch]);
  }else if(input.action==='dungeon.claim'){

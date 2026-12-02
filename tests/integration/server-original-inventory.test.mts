@@ -357,9 +357,9 @@ test("automatic potions spend server stock once and share the manual cooldown", 
       return f.read();
     };
     let view=await tick();
-    assert.equal(view.originalInventory.potions,4);
+    assert.equal(view.originalInventory.potions,3);
     assert.equal(view.originalInventory.manaPotions,2);
-    const preferences={autoHealthPotion:true,healthPotionPercent:60,autoManaPotion:true,manaPotionPercent:70};
+    const preferences={autoHealthPotion:false,healthPotionPercent:60,autoManaPotion:true,manaPotionPercent:70};
     assert.equal((await f.send(f.body("profile.preferences",preferences,view.state.version))).status,200);
     view=await tick();
     assert.equal(view.originalInventory.potions,3);
@@ -372,6 +372,7 @@ test("automatic potions spend server stock once and share the manual cooldown", 
     assert.equal(view.originalInventory.potions,3);
     assert.equal(view.originalInventory.manaPotions,1);
     assert(view.battle.energy>1);
+    for(const [key,value] of Object.entries(preferences))assert.equal(view.profile.preferences[key],value);
   }));
 
 test("original equip, lock, sale and unequip are owned-instance operations with original prices", async () =>

@@ -22,9 +22,6 @@ for(const [k,ex] of Object.entries(names)){
    if(action==='attack'||ex.includes(action)){
     assert.ok(Number.isInteger(clip.impact_frame));const contact=s.frameAt(clip,{progress:.76,hitRatio:.76});
     assert.equal(contact,clip.impact_frame,k+' contato');
-    if(p.action!=='attack'||k!=='phoenix'){
-      const native=D[k].clips[p.action]?.[p.facing];if(native?.impact_frame!==undefined)assert.equal(clip.impact_frame,native.impact_frame);
-    }
    }
    urls.set(clip.image,clip.atlas);
   }

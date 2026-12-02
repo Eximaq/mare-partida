@@ -64,9 +64,14 @@ export async function pauseBattle(client:PoolClient,id:string,resumeEpoch:number
  const b=await readBattle(client,id);if(!b)return;const auto=resumeEpoch!==null&&b.auto;engine.cancel(b);b.auto=auto;engine.resetHaki(b);if(!b.partyInstanceId&&!b.weeklyBossInstanceId)for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b,false);
  await client.query('UPDATE mare_game.character_battles SET tick_at=clock_timestamp(),control_epoch=COALESCE($2,control_epoch) WHERE character_id=$1',[id,resumeEpoch]);
 }
-export async function syncBattleWorld(client:PoolClient,id:string,area:string|null,now:number){
+export async function huntEnabled(client:PoolClient,id:string){
+ const row=(await client.query('SELECT preferences FROM mare_game.character_profile WHERE character_id=$1',[id])).rows[0];
+ return row?.preferences?.autoHunt!==false;
+}
+export async function syncBattleWorld(client:PoolClient,id:string,area:string|null,now:number,arriving:boolean){
  const b=await readBattle(client,id);if(!b)return;
- if(b.area!==area)engine.changeArea(b,area,now,rng);else b.auto=false;
+ if(b.area!==area)engine.changeArea(b,area,now,rng);
+ b.auto=arriving&&!!area&&await huntEnabled(client,id);
  // Manual movement cancels player intent, never rewinds the monsters' clock.
  await storeBattle(client,id,b);
 }
@@ -80,13 +85,15 @@ export async function mutateBattle(client:PoolClient,id:string,input:CharacterCo
   const phase=(await client.query('SELECT phase FROM mare_game.combat_encounters WHERE character_id=$1 ORDER BY ordinal DESC LIMIT 1',[id])).rows[0]?.phase;
   if(['active','won'].includes(phase))throw new AuthFault(409,'world_combat_pending');
   b=engine.create(w.area,fighter.stats,Date.parse(w.serverNow),rng);
+  b.auto=!!w.area&&b.hp>0&&await huntEnabled(client,id);
   await client.query('INSERT INTO mare_game.character_battles(character_id,simulation,control_epoch) VALUES($1,$2::jsonb,$3)',[id,JSON.stringify(b),input.control.epoch]);
  }else{
   if(!b)throw new AuthFault(409,'battle_not_started');
   if(b.rulesHash!==engine.rulesHash)throw new AuthFault(503,'battle_rules_changed');
   if(input.action==='battle.auto'){
    if(input.payload.enabled&&(!b.area||b.hp<=0))throw new AuthFault(409,'battle_unavailable');
-   if(!input.payload.enabled)b.auto=false;else b.auto=true;
+   b.auto=input.payload.enabled;
+   await client.query("UPDATE mare_game.character_profile SET preferences=preferences||jsonb_build_object('autoHunt',$2::boolean) WHERE character_id=$1",[id,b.auto]);
   }else if(input.action==='battle.target'){
    const target=b.mobs.find((m:any)=>m.id===input.payload.targetId&&m.alive&&!m.returning);
    if(input.payload.targetId&&!target)throw new AuthFault(404,'battle_target_missing');

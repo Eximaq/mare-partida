@@ -448,7 +448,7 @@
   }
   function syncFruitVfx(){
     const fruit=MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs);
-    if(fruit&&['akuma_tori_albatroz','akuma_tori_phoenix','akuma_uma_uma','akuma_inu_dachshund'].includes(fruit.id))MareSpriteCombatV2.preload(MareSpriteCombatV2.fruits[fruit.id]);
+    if(fruit&&MareSpriteCombatV2.fruits[fruit.id])MareSpriteCombatV2.preload(MareSpriteCombatV2.fruits[fruit.id]);
     if(fruit?.id==='akuma_neko_leopard')MareNeko.preload();
     if(fruit?.id===MareUshi.rules.id)MareUshi.preload();
     if(fruit?.id===MareDoru.rules.id)MareDoru.preload();
@@ -1311,7 +1311,7 @@
   function initializeSession(){session?.fruitAction?.resolve?.(false);clearRankA();if(session)for(const p of session.combatProjectiles||[])p.phase='done';clearJiki();clearHoya();clearRankB();clearExpansion();clearRankC();clearWolfState();clearRyuState();clearUshiState();clearSupaProtection();travelPath=[];keys.clear();rejectedTargets.clear();pursuit=new WeakMap();session={haki:MareHaki.start(),talents:MareTalentCombat.create(),start:performance.now()/1000,elapsed:0,xp:0,gold:0,recentLoot:[],cooldowns:[0,0,0],fruitCooldown:0,fruitInvulnerable:0,fruitBurst:0,guard:0,blessing:0,skillUses:[0,0,0],skillEnergySpent:0,healingDone:0,respawn:0,spent:0,attackClock:0,lastHit:0,heroKOs:0,bossNotice:0};world={mobs:[],corpses:[],food:[],fx:[],projectiles:[],decor:[],time:0,hero:{x:scene==='lobby'?540:580,y:scene==='lobby'?338:313,facing:1,attackAnim:0,walking:0,visible:true},target:null,spawnClock:0,bossCooldown:0,nextID:Math.floor(Date.now()%1000000)};Object.assign(world.hero,activeMap().spawn,{direction:'front'});syncZoanTransition();camera.update(world.hero,activeMap(),0,true);if(!ONLINE_GAME&&scene==='hunt')for(let i=0;i<7;i++)spawnMob();}
   function startGame(){
     scene='lobby';initializeSession();primePlayerWorldVisual();syncFruitVfx();if(!ONLINE_GAME){void initAkumaBackend();void syncHierarchy();}$('startOverlay').classList.add('hidden');autoPlay=true;autoSkills=true;setAreaLabels();configureFactionVisual();applySceneHudLayout();updateUI();renderPortrait();log('Bem-vindo ao Porto das Correntes.','good');log('Converse com os NPCs ou inicie sua expedição.');saveGame();}
-  function enterHunt(){if(ONLINE_GAME){openPanel(ONLINE_GAME.data?.online.world?'map':'modes');return;}if(!game)return;if(dungeonRun?.unsaved&&!persistBossVictory())return;dungeonRun=null;prepareRegion(game.area);if(impelRun?.pending&&!persistImpelVictory())return;impelRun=null;factionShowcase=false;document.body.classList.remove('faction-showcase-open');$('factionInspection')?.classList.add('hidden');scene='hunt';autoPlay=true;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();session.attackClock=0;world.target=null;setAreaLabels();applySceneHudLayout();closePanel();updateUI();toast('Expedição iniciada: '+zones[game.area].name,'good');log('Você partiu para '+zones[game.area].name+'.','gold');saveGame();}
+  function enterHunt(){if(ONLINE_GAME){openPanel(ONLINE_GAME.data?.online.world?'map':'modes');return;}if(!game)return;if(dungeonRun?.unsaved&&!persistBossVictory())return;dungeonRun=null;prepareRegion(game.area);if(impelRun?.pending&&!persistImpelVictory())return;impelRun=null;factionShowcase=false;document.body.classList.remove('faction-showcase-open');$('factionInspection')?.classList.add('hidden');scene='hunt';autoPlay=game.preferences?.autoHunt!==false&&game.hp>0;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();session.attackClock=0;world.target=null;setAreaLabels();applySceneHudLayout();closePanel();updateUI();toast('Expedição iniciada: '+zones[game.area].name,'good');log('Você partiu para '+zones[game.area].name+'.','gold');saveGame();}
   function returnLobby(){if(ONLINE_GAME?.data?.online.world){void onlineWorldCommand(ONLINE_GAME.data.online.battle?.weeklyBossInstanceId?'weeklyBoss.execute':'world.return',ONLINE_GAME.data.online.battle?.weeklyBossInstanceId?{op:'leave'}:{},true);return;}if(!game)return;if(dungeonRun?.unsaved&&!persistBossVictory())return;dungeonRun=null;if(impelRun?.pending&&!persistImpelVictory())return;impelRun=null;scene='lobby';lobbyDestination=null;lobbyAction=null;initializeSession();setAreaLabels();applySceneHudLayout();closePanel();updateUI();toast('Você retornou ao Porto das Correntes.','good');log('De volta ao porto. Seus espólios foram preservados.','good');saveGame();}
 
   function persistDungeonState(next){
@@ -1370,7 +1370,7 @@
     game=result.state;impelRun=null;dungeonRun={id,runId:result.record.runId,encounterId:result.record.encounterId};
     if(globalThis.MareBossArenaLiving)void MareBossArenaLiving.prepare().catch(()=>{});
     else MareMapExports.prepare('quest-dungeons');
-    scene='hunt';autoPlay=!result.resume;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();
+    scene='hunt';autoPlay=!result.resume&&game.preferences?.autoHunt!==false&&game.hp>0;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();
     if(!result.resume){
       const def=MareBossDungeons.byId[id],type=def.monster,base=monsterTypes[type],point=MareQuestDungeonWorld.enemySpawn;
       if(MareSpriteCombatV2Data[type])MareSpriteCombatV2.preload(type);
@@ -1427,7 +1427,7 @@
     if(!MarePrison.canEnterAtLevel(floor,game.level)){toast('O último andar exige nível '+MarePrison.minimumEntryLevel(floor)+'.','danger');return;}
     if(ONLINE_GAME){void onlineWorldCommand('prison.enter',{floor},true);return;}
     if(impelRun||dungeonRun||!MarePrison.canEnter(game,floor))return;
-    const prepared=ensurePrisonEncounter(floor);if(!prepared){toast('Não foi possível salvar o encontro. Tente novamente.','danger');return;}impelRun=MarePrison.createRun({floor,catalog:monsterTypes,prepared:game.impelDown.encounter});scene='hunt';autoPlay=true;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();startImpelFloor();applySceneHudLayout();closePanel();updateUI();
+    const prepared=ensurePrisonEncounter(floor);if(!prepared){toast('Não foi possível salvar o encontro. Tente novamente.','danger');return;}impelRun=MarePrison.createRun({floor,catalog:monsterTypes,prepared:game.impelDown.encounter});scene='hunt';autoPlay=game.preferences?.autoHunt!==false;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();startImpelFloor();applySceneHudLayout();closePanel();updateUI();
   }
   function startImpelFloor(){
     const floor=impelRun.currentFloor;
@@ -1553,7 +1553,7 @@
     const visualType=MareSabaodyMonsters.form(actor,world.time,MareSpriteCombatV2.HURT_SECONDS)||actor.type;
     const spriteHeight=MareSpriteCombatV2.monsterHeight(visualType);if(spriteHeight)return spriteHeight;
     if(activeMap().id==='rare'&&actor.type==='cocox')return actor.y-(MareRareRenderer.cocoxHealthBarY(actor)+22);
-    const art=MareNewIslandArt.layout(actor);return art?Math.max(48,actor.y-art.top):actor.type==='boss'?92:64;
+    return actor.type==='boss'?92:64;
   }
   function combatChest(actor){return {x:actor.x,y:actor.y-combatActorHeight(actor)*.45,alive:actor.alive!==false,isUntargetable:actor.isUntargetable,isInvulnerable:actor.isInvulnerable};}
   function combatVisualHeight(actor){
@@ -1972,7 +1972,7 @@
       for(const [kind,{percent,toggle}] of Object.entries(potionHUD)){
         const control=potionControls[kind];
         percent.value=game?.preferences?.[control.percent]??control.initial;
-        setPotionActive(toggle,game?.preferences?.[control.enabled]===true);
+        setPotionActive(toggle,game?.preferences?.[control.enabled]!==false);
       }
     }else if(restoreFocus)potionSettingsToggle.focus({preventScroll:true});
   }
@@ -1993,7 +1993,7 @@
     for(const [kind,{percent,toggle}] of Object.entries(potionHUD)){
       const control=potionControls[kind],threshold=percent.valueAsNumber,active=toggle.getAttribute('aria-pressed')==='true';
       if(threshold!==(game.preferences?.[control.percent]??control.initial))patch[control.percent]=threshold;
-      if(active!==(game.preferences?.[control.enabled]===true))patch[control.enabled]=active;
+      if(active!==(game.preferences?.[control.enabled]!==false))patch[control.enabled]=active;
     }
     if(Object.keys(patch).length){
       if(ONLINE_GAME){
@@ -2013,7 +2013,7 @@
   });
   function syncPotionHUD(){
     const remaining=Math.max(0,Math.ceil(((game.potionReadyAt||0)-Date.now())/1000));
-    potionSettings.classList.toggle('potion-auto-enabled',game.preferences?.autoHealthPotion===true||game.preferences?.autoManaPotion===true);
+    potionSettings.classList.toggle('potion-auto-enabled',Object.values(potionControls).some(control=>game.preferences?.[control.enabled]!==false));
     for(const [kind,{key,caption}] of Object.entries(potionHUD)){
       const cooldown=remaining?remaining+'s':'';
       if(caption.textContent!==cooldown)caption.textContent=cooldown;
@@ -2236,8 +2236,10 @@
     session.rankA=f?.advanced||null;session.rankAFruitId=f?.id;
     session.doruProjectiles=(e.shots||[]).filter(p=>p.kind==='doru');session.rankCProjectiles=(e.shots||[]).filter(p=>p.kind==='mato');session.expansionShots=(e.shots||[]).filter(p=>p.kind==='bomu');session.expansionFx=(session.expansionFx||[]).filter(v=>(world.time-v.started)<2);session.kobuFlags=(e.flags||[]).map(v=>({...v,kind:v.key==='1'?'revolution':'deposition',started:v.until-(v.key==='1'?20000:15000)}));
     session.rankBJobs=e.jobs||[];session.rankBBursts=(session.rankBBursts||[]).filter(v=>(world.time-v.started)*1000<MareRankB.effects.burst.duration);session.jikiShots=e.jikiShots||[];session.jikiCharge=e.jikiCharge||null;session.jikiFx=(session.jikiFx||[]).filter(v=>MareJiki.frame(v.kind,(world.time-v.started)*1000,v.kind==='rocket'?'impact':'once'));
-    const a=e.action;session.nekoAction=a?.kind?.startsWith('neko-')?{...a,kind:a.kind==='neko-dash'?'dash':'combo'}:null;session.ushiAction=a?.kind==='ushi'?a:null;session.wolfAction=a?.kind==='wolf'?{...a,phase:a.finished?'finish':'charge'}:null;session.ryuAction=a?.kind==='ryu'?a:null;session.bisonAction=a?.kind==='bison'?a:null;
+    const a=e.action;session.nekoAction=a?.kind?.startsWith('neko-')?{...a,kind:a.kind==='neko-dash'?'dash':'combo'}:null;session.ushiAction=a?.kind==='ushi'?a:null;session.wolfAction=a?.kind==='wolf'?{...a,phase:a.finished?'finish':'charge'}:null;session.ryuAction=a?.kind==='ryu'?a:null;session.bisonAction=a?.kind==='bison'?{...a,visualHitAt:a.finished}:null;
     session.wolfAuraUntil=ms(e.wolfUntil);session.wolfAuraStartedAt=session.wolfAuraUntil-6000;session.ushiBuffUntil=ms(e.ushiUntil);session.ushiBuffStartedAt=session.ushiBuffUntil-5000;session.supaShieldUntil=ms(e.supaUntil);session.supaShieldStartedAt=session.supaShieldUntil-5000;session.horuBuffUntil=ms(e.horuUntil);session.horuBuffStarted=session.horuBuffUntil-30000;session.bisonShellUntil=ms(e.bisonUntil);session.bisonShellStarted=session.bisonShellUntil-30000;session.kobuSupportUntil=ms(e.kobuUntil);game.zoanAltitudeUntil=ms(e.altitudeUntil);
+    const simpleCast=b.events.findLast(event=>event.type==='fruit'&&event.key&&event.fruitId===f?.id&&Number.isFinite(event.startedAt));
+    session.zoanActionUntil=simpleCast&&simpleCast.seq>(b.peerPoseFloor??0)&&(e.dash||['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund'].includes(f?.id))?world.time+Math.max(0,(simpleCast.startedAt+750-epoch)/1000):0;
     session.zoanDash=e.dash||null;session.genie=e.genie||null;if(session.genie){const g=session.genie,at=world.time;g.clock={snapshot(){const remaining=Math.max(0,(g.attackRemaining||0)-(world.time-at));return {locked:remaining>0,progress:g.attackDuration?1-remaining/g.attackDuration:0};},reset(){},setAttackSpeed(){}};}
     session.fruitInvulnerable=session.fruitBurst=Math.max(0,(e.invulnerableUntil||0)-world.time);if(session.fruitBurst>0&&!session.beriSpheres)session.beriSpheres=captureBeriSprite();world.hero.visible=session.fruitBurst<=0;world.food=(e.food||[]).map(v=>({...v,readyAt:v.ready,expires:Infinity}));syncZoanTransition();
   }
@@ -2275,7 +2277,7 @@
       if(e.type==='projectile'&&m)launchCombatProjectile(session.classSkillVisual?.until>=world.time&&MareCombatVfx.data.effects[session.classSkillVisual.kind]?.flightOnly?session.classSkillVisual.kind:e.kind,{x:e.x,y:e.y-27},m,()=>{});
       if(e.type==='talent'){world.fx.push({x:m?.x??world.hero.x,y:m?.y??world.hero.y,ring:1,life:.5,max:.5,color:'#e5c47f'});}
       if(e.type==='damage'&&m&&!e.fruitId&&session.classSkillVisual?.until>=world.time&&['pontoFraco','corteMare','arcoHorizonte','dancaAdagas','rajadaEstilhacos','tempestadeCorrentes','protocoloProvocacao'].includes(session.classSkillVisual.kind)){const kind=session.classSkillVisual.kind;emitCombatVfx(kind,['dancaAdagas','protocoloProvocacao'].includes(kind)?world.hero:m,{source:'class'});session.classSkillVisual=null;}
-      if(e.type==='hurt'){if(MareVisualCompletoRenderer.equipped(game))MareSpriteCombatV2.hurt(world.hero,e.amount,world.time,{protected:game.hp<=0});spawnVisual(world.hero.x,world.hero.y-70,'-'+Math.round(e.amount),'#ff9b94',15);world.hero.hit=.2;}
+      if(e.type==='hurt'){if(game.zoanTransformed||MareVisualCompletoRenderer.equipped(game))MareSpriteCombatV2.hurt(world.hero,e.amount,world.time,{protected:game.hp<=0});spawnVisual(world.hero.x,world.hero.y-70,'-'+Math.round(e.amount),'#ff9b94',15);world.hero.hit=.2;}
       if(e.type==='skill'){
         const skill=classes[game.classId].skills[e.index];
         session.classSkillVisual={kind:classSkillEffect(skill),id:e.id,until:world.time+2};
@@ -2297,7 +2299,7 @@
     const pose=art&&{...art,direction};
     // The server may already be simulating a hunt when the browser reconnects.
     // Wait for a fresh event once the art is ready. Never replay a cold, old hit.
-    if(pose&&!combatArtReady(pose))return;
+    if(pose&&!game.zoanTransformed&&!combatArtReady(pose))return;
     let visualClock=null;
     if(attacks){
       faceCombatTarget(target);
@@ -4327,11 +4329,11 @@
     else if(key==='ushi'&&ushi)Object.assign(options,{action:'headbutt',progress:(now-ushi.started)/MareUshi.rules.headbuttDuration,hitRatio:MareUshi.rules.impactAt/MareUshi.rules.headbuttDuration});
     else if(key==='wolf'&&wolf)Object.assign(options,{action:'charge',progress:wolf.phase==='finish'?.5+.5*(now-wolf.finished)/(4/12):Math.min(.49,wolf.travel/MareWolf.rules.range*.5),hitRatio:.5});
     else if(key==='neko'&&neko)Object.assign(options,{action:neko.kind==='dash'?'dash':'attack',progress:neko.kind==='dash'?collisionProgress(neko.started,neko.started+.75,neko.visualHitAt):((now-neko.started)%.5)/.5,hitRatio:.5});
-    else if(key==='phoenix'){const dash=session.rankA?.rankS?.jobs.find(j=>j.kind==='phoenixDash'&&now<j.until);if(dash)Object.assign(options,{action:'dash',progress:Math.min(1,(now-dash.started)/dash.duration),hitRatio:.7});}
+    else if(key==='phoenix'){const cast=session.rankA?.rankS?.jobs.findLast(j=>['phoenixDash','phoenixTotem','phoenixEnergy'].includes(j.kind)&&now>=j.started&&now<j.started+(j.kind==='phoenixDash'?j.duration:.75));if(cast)Object.assign(options,{action:cast.kind==='phoenixDash'?'dash':'attack',progress:(now-cast.started)/(cast.kind==='phoenixDash'?cast.duration:.75),hitRatio:cast.kind==='phoenixDash'?.7:.5});}
     else if(key==='bison'&&bison)Object.assign(options,{action:'dash',progress:collisionProgress(bison.started,bison.started+.67,bison.visualHitAt),hitRatio:.5});
     else if(now<(session.zoanActionUntil||0))Object.assign(options,{action:key==='uma'?'special':'attack',progress:key==='uma'?collisionProgress(session.zoanActionUntil-.75,session.zoanActionUntil,session.zoanVisualHitAt):1-(session.zoanActionUntil-now)/.75,hitRatio:.5});
     const protectedAction=ryuSkillActive()||wolfSkillActive()||ushiSkillActive()||nekoSkillActive()||bisonSkillActive()||now<(session.zoanActionUntil||0)||!!session.zoanTransition?.effect||game.hp<=0;
-    const reaction=protectedAction?null:S.hurtProgress(hero,now);
+    const reaction=protectedAction||key==='phoenix'&&options.progress!==null&&options.action==='dash'?null:S.hurtProgress(hero,now);
     if(reaction!==null)Object.assign(options,{action:'hurt',progress:reaction,hitRatio:null,flash:!S.resolve(key,'hurt',hero.direction).requested});
     if(key==='ryu')return MareRyu.drawActor(c,x,y,options);
     if(key==='bison')return MareRankCExpansion.drawActor(c,x,y,{...options,height:MareRankCExpansion.rules.bison.visuals.worldSize});
@@ -4793,6 +4795,8 @@
       const previous=new Map(prior?.players.map(p=>[p.id,p])||[]),received=performance.now();
       sharedLobbyFrame={snapshot,map,instance,received,players:(snapshot.players||(snapshot.peers||snapshot.members).filter(p=>p.id!==ONLINE_GAME.data.character.id&&p.connected&&p.instanceId===instance&&p.world?.mapId===map)).slice(0,snapshot.limit??16).map(p=>{
         const old=previous.get(p.id),gait=old?.gait||{};
+        const zoanKey=p.zoanTransformed&&MareSpriteCombatV2.fruits[p.fruitId];
+        if(zoanKey&&(!old?.zoanTransformed||old.fruitId!==p.fruitId))MareSpriteCombatV2.preload(zoanKey);
         const attackTimeline=instance&&Array.isArray(p.attackPoses)?old?.attackTimeline||MareOnlineGameUI.createPeerAttackPresentation():null;
         attackTimeline?.update(p.attackPoses,p.world.serverNow,received);
         const presentation=old?.presentation||MareOnlineGameUI.createWorldPresentation({walk:true,route:(from,to)=>navigator().path(from,to)});presentation.update(p.world,received);
@@ -4821,7 +4825,9 @@
     const skillClip=skillIndex==null?null:classVisual?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
     const body=(c,x,y)=>entry?drawPeerForm(c,x,y):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,clipStartedAt:clock?.startedAt,x,y});
     function drawPeerForm(c,x,y){
-      const visual={action:attacking?'attack':action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null};
+      const pose=peer.zoanPose,age=pose?(peer.visualServerNow+peer.hakiVisualAge*1000-pose.startedAt)/1000:null;
+      const active=age!==null&&age>=0&&age<pose.duration;
+      const visual={action:active?pose.action:attacking?'attack':action,direction:active?pose.direction:direction,time,progress:active?(age%(pose.loop||pose.duration))/(pose.loop||pose.duration):progress,hitRatio:active?pose.hitRatio:null,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null};
       return MareSpriteCombatV2.draw(c,key,x,y,visual)||visual.action!=='idle'&&
         MareSpriteCombatV2.draw(c,key,x,y,{...visual,action:'idle',progress:null});
     }
@@ -5350,7 +5356,7 @@ function applySceneHudLayout(){
       selectedItem=null;talentDraft=null;configureFactionVisual();renderPortrait();updateUI();renderPanel();toast('Personagem atualizado.','good');return true;
     },'Confirmar',false);
   });
-  $('autoToggle').addEventListener('click',()=>{if(scene!=='hunt'||!game)return;if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.auto',{enabled:!ONLINE_GAME.data.online.battle.auto});return;}autoPlay=!autoPlay;if(autoPlay){travelPath=[];lobbyDestination=null;lobbyAction=null;pursuit.delete(world.hero);}toast(autoPlay?'Auto-caçada retomada.':'Auto-caçada pausada.');updateUI();});
+  $('autoToggle').addEventListener('click',()=>{if(scene!=='hunt'||!game)return;if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.auto',{enabled:!ONLINE_GAME.data.online.battle.auto});return;}autoPlay=!autoPlay;game.preferences={...game.preferences,autoHunt:autoPlay};saveGame();if(autoPlay){travelPath=[];lobbyDestination=null;lobbyAction=null;pursuit.delete(world.hero);}toast(autoPlay?'Auto-caçada retomada.':'Auto-caçada pausada.');updateUI();});
   $('hakiKing').addEventListener('click',castHakiKing);
   for(const key of ['1','2','3'])$('skill'+key).addEventListener('click',()=>void useFruitSkill(true,key));for(const i of [0,1])$('classSkill'+(i+1)).addEventListener('click',()=>useSkill(i,true));$('zoanTransform').addEventListener('click',()=>void toggleZoanTransform());$('usePotion').addEventListener('click',()=>usePotion(true));$('useManaPotion').addEventListener('click',()=>usePotion(true,'mana'));
   document.addEventListener('click',e=>{

@@ -21,7 +21,7 @@ on:
       - 'sprite-combat-v2*.js'
       - 'assets/akuma/reworks/**'
       - 'assets/akuma/zoan/reworks/**'
-      - 'assets/sprites-combat-v2/ryu/**'
+      - 'assets/sprites-combat-v2/zoans-hd/**'
       - 'tools/import_rank_s.py'
       - 'tools/build_pages.py'
       - '.github/workflows/rank-s-skills.yml'

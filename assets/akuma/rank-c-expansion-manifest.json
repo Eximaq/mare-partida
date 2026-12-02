@@ -82,7 +82,6 @@
   "clips": {
     "idle": {
       "south": {
-        "image": "assets/akuma/bison/idle-south.png",
         "size": 64,
         "frames": 1,
         "feet": [
@@ -95,7 +94,6 @@
         "hitFrameRatio": 0.5
       },
       "north": {
-        "image": "assets/akuma/bison/idle-north.png",
         "size": 64,
         "frames": 1,
         "feet": [
@@ -108,7 +106,6 @@
         "hitFrameRatio": 0.5
       },
       "east": {
-        "image": "assets/akuma/bison/idle-east.png",
         "size": 64,
         "frames": 1,
         "feet": [
@@ -121,7 +118,6 @@
         "hitFrameRatio": 0.5
       },
       "west": {
-        "image": "assets/akuma/bison/idle-west.png",
         "size": 64,
         "frames": 1,
         "feet": [
@@ -136,7 +132,6 @@
     },
     "walk": {
       "south": {
-        "image": "assets/akuma/bison/walk-south.png",
         "size": 84,
         "frames": 8,
         "feet": [
@@ -163,7 +158,6 @@
         "hitFrameRatio": 0.5
       },
       "north": {
-        "image": "assets/akuma/bison/walk-north.png",
         "size": 84,
         "frames": 8,
         "feet": [
@@ -190,7 +184,6 @@
         "hitFrameRatio": 0.5
       },
       "east": {
-        "image": "assets/akuma/bison/walk-east.png",
         "size": 80,
         "frames": 8,
         "feet": [
@@ -217,7 +210,6 @@
         "hitFrameRatio": 0.5
       },
       "west": {
-        "image": "assets/akuma/bison/walk-west.png",
         "size": 80,
         "frames": 8,
         "feet": [
@@ -246,7 +238,6 @@
     },
     "attack": {
       "south": {
-        "image": "assets/akuma/bison/attack-south.png",
         "size": 84,
         "frames": 13,
         "feet": [
@@ -283,7 +274,6 @@
         "hitFrameRatio": 0.5
       },
       "north": {
-        "image": "assets/akuma/bison/attack-north.png",
         "size": 84,
         "frames": 13,
         "feet": [
@@ -320,7 +310,6 @@
         "hitFrameRatio": 0.5
       },
       "east": {
-        "image": "assets/akuma/bison/attack-east.png",
         "size": 80,
         "frames": 13,
         "feet": [
@@ -357,7 +346,6 @@
         "hitFrameRatio": 0.5
       },
       "west": {
-        "image": "assets/akuma/bison/attack-west.png",
         "size": 80,
         "frames": 13,
         "feet": [
@@ -396,7 +384,6 @@
     },
     "dash": {
       "south": {
-        "image": "assets/akuma/bison/dash-south.png",
         "size": 84,
         "frames": 8,
         "feet": [
@@ -423,7 +410,6 @@
         "hitFrameRatio": 0.5
       },
       "north": {
-        "image": "assets/akuma/bison/dash-north.png",
         "size": 64,
         "frames": 8,
         "feet": [
@@ -450,7 +436,6 @@
         "hitFrameRatio": 0.5
       },
       "east": {
-        "image": "assets/akuma/bison/dash-east.png",
         "size": 64,
         "frames": 8,
         "feet": [
@@ -477,7 +462,6 @@
         "hitFrameRatio": 0.5
       },
       "west": {
-        "image": "assets/akuma/bison/dash-west.png",
         "size": 64,
         "frames": 8,
         "feet": [
