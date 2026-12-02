@@ -1,0 +1,350 @@
+{
+  "renderer": "@napi-rs/canvas with actual MareSabaodyLiving",
+  "browserPlaytest": false,
+  "browserLimitation": "Chromium executable unavailable; the known installation attempt returned CDN HTTP 403. These are Canvas renders, not browser or CSS-layout screenshots.",
+  "instance": "sabaody-01",
+  "focus": "park",
+  "world": {
+    "width": 3072,
+    "height": 3072
+  },
+  "objects": 125,
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 125,
+    "visibleObjects": 10,
+    "physicalObjects": 47,
+    "trees": 9,
+    "plants": 69,
+    "bubbleEmitters": 22,
+    "wheelCabins": 12,
+    "ambientTime": 3.7,
+    "paused": false
+  },
+  "instances": [
+    {
+      "id": "sabaody-01",
+      "type": "pacifista",
+      "monster": "Pacifista",
+      "levels": [
+        131,
+        135
+      ],
+      "slots": 6,
+      "spawn": {
+        "x": 2531,
+        "y": 2788
+      },
+      "routes": [
+        {
+          "id": "bar",
+          "steps": 8
+        },
+        {
+          "id": "park",
+          "steps": 5
+        },
+        {
+          "id": "shop",
+          "steps": 6
+        },
+        {
+          "id": "workshop",
+          "steps": 3
+        },
+        {
+          "id": "grove41",
+          "steps": 7
+        },
+        {
+          "id": "south_plaza",
+          "steps": 2
+        },
+        {
+          "id": "north_bridge",
+          "steps": 7
+        },
+        {
+          "id": "west_bridge",
+          "steps": 8
+        },
+        {
+          "id": "east_bridge",
+          "steps": 3
+        },
+        {
+          "id": "south_bridge",
+          "steps": 5
+        },
+        {
+          "id": "pier",
+          "steps": 2
+        }
+      ]
+    },
+    {
+      "id": "sabaody-02",
+      "type": "urouge",
+      "monster": "Urouge",
+      "levels": [
+        136,
+        140
+      ],
+      "slots": 6,
+      "spawn": {
+        "x": 2531,
+        "y": 2788
+      },
+      "routes": [
+        {
+          "id": "bar",
+          "steps": 8
+        },
+        {
+          "id": "park",
+          "steps": 5
+        },
+        {
+          "id": "shop",
+          "steps": 6
+        },
+        {
+          "id": "workshop",
+          "steps": 3
+        },
+        {
+          "id": "grove41",
+          "steps": 7
+        },
+        {
+          "id": "south_plaza",
+          "steps": 2
+        },
+        {
+          "id": "north_bridge",
+          "steps": 7
+        },
+        {
+          "id": "west_bridge",
+          "steps": 8
+        },
+        {
+          "id": "east_bridge",
+          "steps": 3
+        },
+        {
+          "id": "south_bridge",
+          "steps": 5
+        },
+        {
+          "id": "pier",
+          "steps": 2
+        }
+      ]
+    },
+    {
+      "id": "sabaody-03",
+      "type": "hawkins",
+      "monster": "Basil Hawkins",
+      "levels": [
+        141,
+        145
+      ],
+      "slots": 6,
+      "spawn": {
+        "x": 2531,
+        "y": 2788
+      },
+      "routes": [
+        {
+          "id": "bar",
+          "steps": 8
+        },
+        {
+          "id": "park",
+          "steps": 5
+        },
+        {
+          "id": "shop",
+          "steps": 6
+        },
+        {
+          "id": "workshop",
+          "steps": 3
+        },
+        {
+          "id": "grove41",
+          "steps": 7
+        },
+        {
+          "id": "south_plaza",
+          "steps": 2
+        },
+        {
+          "id": "north_bridge",
+          "steps": 7
+        },
+        {
+          "id": "west_bridge",
+          "steps": 8
+        },
+        {
+          "id": "east_bridge",
+          "steps": 3
+        },
+        {
+          "id": "south_bridge",
+          "steps": 5
+        },
+        {
+          "id": "pier",
+          "steps": 2
+        }
+      ]
+    },
+    {
+      "id": "sabaody-04",
+      "type": "x-drake",
+      "monster": "X Drake",
+      "levels": [
+        146,
+        150
+      ],
+      "slots": 6,
+      "spawn": {
+        "x": 2531,
+        "y": 2788
+      },
+      "routes": [
+        {
+          "id": "bar",
+          "steps": 8
+        },
+        {
+          "id": "park",
+          "steps": 5
+        },
+        {
+          "id": "shop",
+          "steps": 6
+        },
+        {
+          "id": "workshop",
+          "steps": 3
+        },
+        {
+          "id": "grove41",
+          "steps": 7
+        },
+        {
+          "id": "south_plaza",
+          "steps": 2
+        },
+        {
+          "id": "north_bridge",
+          "steps": 7
+        },
+        {
+          "id": "west_bridge",
+          "steps": 8
+        },
+        {
+          "id": "east_bridge",
+          "steps": 3
+        },
+        {
+          "id": "south_bridge",
+          "steps": 5
+        },
+        {
+          "id": "pier",
+          "steps": 2
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "file": "/workspace/scratch/c10bca2d48fe/kaizoku-arlong/docs/review/sabaody-living/overview.jpg",
+      "width": 1536,
+      "height": 1536,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 3072,
+        "zoom": 0.5,
+        "masked": false
+      },
+      "bytes": 1157295
+    },
+    {
+      "file": "/workspace/scratch/c10bca2d48fe/kaizoku-arlong/docs/review/sabaody-living/detail.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 1250.6666666666667,
+        "y": 78,
+        "width": 1821.3333333333333,
+        "height": 1024,
+        "zoom": 0.75,
+        "masked": false
+      },
+      "bytes": 2179815
+    },
+    {
+      "file": "/workspace/scratch/c10bca2d48fe/kaizoku-arlong/docs/review/sabaody-living/mobile.png",
+      "width": 390,
+      "height": 844,
+      "camera": {
+        "x": 2047,
+        "y": 597,
+        "width": 390,
+        "height": 844,
+        "zoom": 1,
+        "masked": false
+      },
+      "bytes": 638247
+    }
+  ],
+  "renderMs": 52207,
+  "video": {
+    "file": "/workspace/scratch/c10bca2d48fe/kaizoku-arlong/docs/review/sabaody-living/motion.mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 20,
+    "frames": 160,
+    "durationSeconds": 8,
+    "changedPixelsAt3Seconds": 163134,
+    "changedEnvironmentPixelsAt3Seconds": 162034,
+    "bytes": 2429828,
+    "memory": [
+      {
+        "frame": 0,
+        "rssMB": 643
+      },
+      {
+        "frame": 40,
+        "rssMB": 563
+      },
+      {
+        "frame": 80,
+        "rssMB": 563
+      },
+      {
+        "frame": 120,
+        "rssMB": 563
+      }
+    ],
+    "stream": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "20/1",
+      "duration": "8.000000",
+      "nb_frames": "160"
+    },
+    "fullDecode": true
+  }
+}

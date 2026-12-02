@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-02T06:41:52.361889+00:00",
+  "status": "partial-verification-passed-full-build-blocked",
+  "sourceRevision": "eac9b21f1e070ae2ffd2b398936dd85eaeea2f25",
+  "fullBuild": {
+    "command": "python tools/build_pages.py",
+    "attempts": 1,
+    "exitCode": 1,
+    "status": "blocked-before-materialization",
+    "error": "ModuleNotFoundError: No module named 'player96_release'",
+    "location": "tools/build_pages.py:9",
+    "completeBuildVerified": false,
+    "attemptedAtUtc": "2026-12-02T06:25:58.668928+00:00",
+    "attemptedAgainstHead": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+    "attemptedBuildScriptSha256": "4bf923ea60d62ad16e840458f76669d9b0a3bec5f686d0d80da9602eba499700",
+    "notRepeatedAfterReconciliation": true
+  },
+  "reconciliationHooks": {
+    "tests": 108,
+    "passed": 108,
+    "failed": 0,
+    "gameSha256": "0bf46cbb4e7e0429cc6b56356f7519086615bc4500d36182be8cddb093767112",
+    "command": "node --test --test-reporter=spec tests/sabaody-living-integration.test.cjs tests/alabasta-living-integration.test.cjs tests/enies-living-integration.test.cjs tests/arlong-park-integration.test.cjs tests/baratie-living-integration.test.cjs tests/syrup-modular-integration.test.cjs tests/lobby-harbor-integration.test.cjs tests/loguetown-living-integration.test.cjs tests/alubarna-living-integration.test.cjs tests/seven-blades-integration.test.cjs tests/impel-living-integration.test.cjs tests/thriller-living-integration.test.cjs tests/marineford-living-integration.test.cjs tests/boss-arena-living-integration.test.cjs"
+  },
+  "method": {
+    "buildScriptSha256": "e8159732908da834f01055e32ba91560bdb87e5f704cb235167102c16cd4aaf6",
+    "root": "/workspace/scratch/c10bca2d48fe/kaizoku-arlong",
+    "output": "/workspace/scratch/c10bca2d48fe/sabaody-packaging-p0szukpu",
+    "realCatalogEvaluated": true,
+    "catalogEntries": 335,
+    "copy": "Unmodified web_files copy-loop AST with iteration restricted to three modules and two HTMLs.",
+    "versioning": "Unmodified version_asset function and page-loop body for both HTMLs; web_files scoped to these five files, so only the three Sabaody scripts are versioned.",
+    "assets": "Unmodified assets filter setup with include_reviews=False and folder=assets; real copytree statement then scoped to assets/sabaody/living-groves with that filter still active. Ancestor exclusions checked separately.",
+    "stubsOrPatchedBuildFunctions": false,
+    "sourceFilesUnchanged": true
+  },
+  "modules": [
+    {
+      "path": "sabaody-living-data.js",
+      "catalogOccurrences": 1,
+      "sourceSha256": "802dc2715cc18080d9938391ee79c2a3c68d528bdfdeaa1f9d547877c3ad6507",
+      "outputSha256": "802dc2715cc18080d9938391ee79c2a3c68d528bdfdeaa1f9d547877c3ad6507",
+      "byteIdentical": true,
+      "version": "802dc2715cc18080"
+    },
+    {
+      "path": "sabaody-living-terrain.js",
+      "catalogOccurrences": 1,
+      "sourceSha256": "d667d48eb0368adb0ac7bac8e25f667702577df9009ef44601f69b15610fb3f8",
+      "outputSha256": "d667d48eb0368adb0ac7bac8e25f667702577df9009ef44601f69b15610fb3f8",
+      "byteIdentical": true,
+      "version": "d667d48eb0368adb"
+    },
+    {
+      "path": "sabaody-living.js",
+      "catalogOccurrences": 1,
+      "sourceSha256": "49fd6feccb771f5f9e40d54caa854c11c47cc826a10ab36e1cdf3ff14ee407f4",
+      "outputSha256": "49fd6feccb771f5f9e40d54caa854c11c47cc826a10ab36e1cdf3ff14ee407f4",
+      "byteIdentical": true,
+      "version": "49fd6feccb771f5f"
+    }
+  ],
+  "html": [
+    {
+      "path": "index.html",
+      "sourceSha256": "d1fef715987f315f64d6f273b88b8bf9d9a91cc1774f19fd1c1f3b22935a7961",
+      "scopedOutputSha256": "9eb7336fbc86f40cb149e9b2e3a1e2d7cf12defbb6dda6f5c507a6bde5970b53",
+      "dependenciesInOrder": [
+        "world-map-exports-data.js",
+        "late-archipelago-map-data.js",
+        "world-map-exports.js",
+        "late-archipelago-world.js",
+        "world-system.js",
+        "world-ambient-motion.js",
+        "sabaody-living-data.js",
+        "sabaody-living-terrain.js",
+        "sabaody-living.js",
+        "game.js"
+      ],
+      "allDeferredWithoutAsync": true,
+      "coexistingDependenciesInOrder": {
+        "alabasta": [
+          "world-ambient-motion.js",
+          "prototypes/maps/alabasta/map-data.js",
+          "prototypes/maps/alabasta/terrain.js",
+          "prototypes/maps/alabasta/ambient.js",
+          "alabasta-living.js",
+          "game.js"
+        ],
+        "enies": [
+          "enies-lobby-map-data.js",
+          "world-ambient-motion.js",
+          "enies-living-data.js",
+          "enies-living.js",
+          "game.js"
+        ],
+        "alubarna": [
+          "world-ambient-motion.js",
+          "alubarna-living-data.js",
+          "alubarna-living-terrain.js",
+          "alubarna-living-world.js",
+          "game.js"
+        ],
+        "seven-blades": [
+          "daily-sword-arena-data.js",
+          "world-ambient-motion.js",
+          "seven-blades-data.js",
+          "seven-blades-terrain.js",
+          "seven-blades-world.js",
+          "game.js"
+        ],
+        "impel": [
+          "impel-down-world.js",
+          "world-ambient-motion.js",
+          "impel-down-living-data.js",
+          "impel-down-living-terrain.js",
+          "impel-down-living.js",
+          "game.js"
+        ]
+      },
+      "versionedModuleUrls": {
+        "sabaody-living-data.js": "sabaody-living-data.js?v=802dc2715cc18080",
+        "sabaody-living-terrain.js": "sabaody-living-terrain.js?v=d667d48eb0368adb",
+        "sabaody-living.js": "sabaody-living.js?v=49fd6feccb771f5f"
+      }
+    },
+    {
+      "path": "ui-preview.html",
+      "sourceSha256": "770823b11c35a9b4fa887d03959d3d18a5a22a65fdc6a6c5b80bc20b34ea7209",
+      "scopedOutputSha256": "73d3efc25085a0d6d92af006bcb76ad928cfc4b748b3ac78fe2e57338b8fecb1",
+      "dependenciesInOrder": [
+        "world-map-exports-data.js",
+        "late-archipelago-map-data.js",
+        "world-map-exports.js",
+        "late-archipelago-world.js",
+        "world-system.js",
+        "world-ambient-motion.js",
+        "sabaody-living-data.js",
+        "sabaody-living-terrain.js",
+        "sabaody-living.js",
+        "game.js"
+      ],
+      "allDeferredWithoutAsync": true,
+      "coexistingDependenciesInOrder": {
+        "alabasta": [
+          "world-ambient-motion.js",
+          "prototypes/maps/alabasta/map-data.js",
+          "prototypes/maps/alabasta/terrain.js",
+          "prototypes/maps/alabasta/ambient.js",
+          "alabasta-living.js",
+          "game.js"
+        ],
+        "enies": [
+          "enies-lobby-map-data.js",
+          "world-ambient-motion.js",
+          "enies-living-data.js",
+          "enies-living.js",
+          "game.js"
+        ],
+        "alubarna": [
+          "world-ambient-motion.js",
+          "alubarna-living-data.js",
+          "alubarna-living-terrain.js",
+          "alubarna-living-world.js",
+          "game.js"
+        ],
+        "seven-blades": [
+          "daily-sword-arena-data.js",
+          "world-ambient-motion.js",
+          "seven-blades-data.js",
+          "seven-blades-terrain.js",
+          "seven-blades-world.js",
+          "game.js"
+        ],
+        "impel": [
+          "impel-down-world.js",
+          "world-ambient-motion.js",
+          "impel-down-living-data.js",
+          "impel-down-living-terrain.js",
+          "impel-down-living.js",
+          "game.js"
+        ]
+      },
+      "versionedModuleUrls": {
+        "sabaody-living-data.js": "sabaody-living-data.js?v=802dc2715cc18080",
+        "sabaody-living-terrain.js": "sabaody-living-terrain.js?v=d667d48eb0368adb",
+        "sabaody-living.js": "sabaody-living.js?v=49fd6feccb771f5f"
+      }
+    }
+  ],
+  "assets": {
+    "filterChecks": [
+      {
+        "directory": "assets",
+        "checked": [
+          "sabaody"
+        ],
+        "excluded": []
+      },
+      {
+        "directory": "assets/sabaody",
+        "checked": [
+          "living-groves"
+        ],
+        "excluded": []
+      },
+      {
+        "directory": "assets/sabaody/living-groves",
+        "checked": [
+          "architecture.png",
+          "asset-register.csv",
+          "atlas.json",
+          "generation-prompts.md",
+          "mangroves.png",
+          "materials.png",
+          "nature.png",
+          "park.png",
+          "provenance.json"
+        ],
+        "excluded": []
+      }
+    ],
+    "requiredRuntimeFiles": [
+      {
+        "path": "assets/sabaody/living-groves/atlas.json",
+        "bytes": 6616,
+        "sourceSha256": "04a24a49deb3e255dce62941233b63b5bd7acefbf7b7ceaeceef54866814d7aa",
+        "outputSha256": "04a24a49deb3e255dce62941233b63b5bd7acefbf7b7ceaeceef54866814d7aa",
+        "byteIdentical": true
+      },
+      {
+        "path": "assets/sabaody/living-groves/nature.png",
+        "bytes": 2892198,
+        "sourceSha256": "8056718cb85a4efd93e2d9524614d0bf44ece520f3f9a1d1d52d93f424d7dd50",
+        "outputSha256": "8056718cb85a4efd93e2d9524614d0bf44ece520f3f9a1d1d52d93f424d7dd50",
+        "byteIdentical": true,
+        "dimensions": [
+          1536,
+          1024
+        ]
+      },
+      {
+        "path": "assets/sabaody/living-groves/materials.png",
+        "bytes": 2894474,
+        "sourceSha256": "8248faadfec2381539e4c5417b41e70322f448c21313a7bf56969d166e48c06e",
+        "outputSha256": "8248faadfec2381539e4c5417b41e70322f448c21313a7bf56969d166e48c06e",
+        "byteIdentical": true,
+        "dimensions": [
+          1536,
+          1024
+        ]
+      },
+      {
+        "path": "assets/sabaody/living-groves/park.png",
+        "bytes": 2283545,
+        "sourceSha256": "f9efb5190fcfb586dd9122ebff2463a681f26e3a39a7759aa70587c40289be14",
+        "outputSha256": "f9efb5190fcfb586dd9122ebff2463a681f26e3a39a7759aa70587c40289be14",
+        "byteIdentical": true,
+        "dimensions": [
+          1536,
+          1024
+        ]
+      },
+      {
+        "path": "assets/sabaody/living-groves/mangroves.png",
+        "bytes": 2769506,
+        "sourceSha256": "6bbf8382217109db043911c4e491ee31b6bea378dd7c27b2bce030b8e0f12ada",
+        "outputSha256": "6bbf8382217109db043911c4e491ee31b6bea378dd7c27b2bce030b8e0f12ada",
+        "byteIdentical": true,
+        "dimensions": [
+          1536,
+          1024
+        ]
+      },
+      {
+        "path": "assets/sabaody/living-groves/architecture.png",
+        "bytes": 2791969,
+        "sourceSha256": "77b79f89ce49ea33d6d75ab6e7119dca14dd248e19d1c5518b04673dcc75bff7",
+        "outputSha256": "77b79f89ce49ea33d6d75ab6e7119dca14dd248e19d1c5518b04673dcc75bff7",
+        "byteIdentical": true,
+        "dimensions": [
+          1536,
+          1024
+        ]
+      }
+    ],
+    "allSubtreeFilesCopiedUnchanged": 9,
+    "assetPathFromActualDataModule": "assets/sabaody/living-groves/",
+    "relativeUrlsResolveUnderVersionedScriptDirectory": true,
+    "networkRequestsPerformed": false
+  },
+  "limitations": [
+    "This is a scoped copy/versioning verification, not a successful full Pages build.",
+    "The missing player96_release import prevented the only complete-build attempt before materialization.",
+    "That complete-build observation predates the branch reconciliations and was not repeated; current-copy checks use the reconciled build script.",
+    "No full installation catalog, wardrobe/release gates, portal build, other assets or later build stages were executed.",
+    "No browser, deployed server, HTTP delivery or cache behaviour was verified."
+  ]
+}

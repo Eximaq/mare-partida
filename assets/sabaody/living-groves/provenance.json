@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "project": "Kaizoku Idle",
+  "collection": "Sabaody — living-groves",
+  "createdOn": "2026-12-02",
+  "generator": {
+    "tool": "image_gen.imagegen",
+    "mode": "built-in",
+    "purpose": "Original raster asset generation requested for this project"
+  },
+  "authorship": "New visual compositions generated for this implementation, informed by published visual references.",
+  "reuse": {
+    "existingGameAssets": false,
+    "externalAssetPixels": false
+  },
+  "rights": {
+    "statement": "ONE PIECE names, characters and setting remain associated with their respective rights holders. New generation does not establish exclusive rights to underlying ONE PIECE intellectual property.",
+    "externalImages": "References were consulted only; no license or redistribution rights are claimed for those images."
+  },
+  "processing": {
+    "images": "Final imagegen outputs copied without local pixel changes, cropping, color changes, alpha changes or recompression. The architecture sheet was corrected for transparency with imagegen before import; its rejected parent is not delivered.",
+    "metadata": "Atlas rectangles, normalized pivots and animation regions only."
+  },
+  "references": [
+    {
+      "id": "bandai-sabaody",
+      "url": "https://opbr-en.bn-ent.net/stage/detail/0012.html",
+      "publisher": "Bandai Namco Entertainment",
+      "title": "ONE PIECE Bounty Rush — Sabaody Archipelago Stage",
+      "use": "Visual reference for mangrove setting, terrain, water and architecture only; no source pixels imported."
+    },
+    {
+      "id": "bandai-sabaody-evening",
+      "url": "https://opbr-en.bn-ent.net/stage/detail/0006.html",
+      "publisher": "Bandai Namco Entertainment",
+      "title": "ONE PIECE Bounty Rush — Sabaody Archipelago Stage (Evening)",
+      "use": "Visual reference for warm light, bubbles and coherent forest/harbor palette only; no source pixels imported."
+    },
+    {
+      "id": "onepiece-390",
+      "url": "https://one-piece.com/anime/390/index.html",
+      "publisher": "ONE PIECE official portal",
+      "title": "Episode 390 — Landing at Sabaody",
+      "use": "Story reference for ship coating and the harbor workshop."
+    },
+    {
+      "id": "onepiece-391",
+      "url": "https://one-piece.com/anime/391/index.html",
+      "publisher": "ONE PIECE official portal",
+      "title": "Episode 391 — Sabaody culture",
+      "use": "Story reference for natural resin bubbles and bubble bicycle transport."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "nature",
+      "file": "nature.png",
+      "sourceGeneratedFile": "exec-a7d32fc6-f2c3-4bf2-84b4-cb7437256061.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2892198,
+      "sha256": "8056718cb85a4efd93e2d9524614d0bf44ece520f3f9a1d1d52d93f424d7dd50",
+      "role": "Resin roots, stone planter, fern, hanging shore roots, coating supplies and flowers",
+      "visualOrigin": "New image generated for this Sabaody implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "materials",
+      "file": "materials.png",
+      "sourceGeneratedFile": "exec-8956a2cd-9c12-4b51-b67e-5a853321e846.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2894474,
+      "sha256": "8248faadfec2381539e4c5417b41e70322f448c21313a7bf56969d166e48c06e",
+      "role": "Six original ground materials: grass, earth, wood, water, shallow water and paving",
+      "visualOrigin": "New image generated for this Sabaody implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "park",
+      "file": "park.png",
+      "sourceGeneratedFile": "exec-c5f586c0-5f46-49aa-a6ec-bb3b2b84bced.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2283545,
+      "sha256": "f9efb5190fcfb586dd9122ebff2463a681f26e3a39a7759aa70587c40289be14",
+      "role": "Independent wheel rotor, fixed wheel stand, bubble cabin, bonchari, bubble lamp and sign",
+      "visualOrigin": "New image generated for this Sabaody implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "mangroves",
+      "file": "mangroves.png",
+      "sourceGeneratedFile": "exec-8bf9146d-9040-459c-871d-6c3a5ac9a41a.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2769506,
+      "sha256": "6bbf8382217109db043911c4e491ee31b6bea378dd7c27b2bce030b8e0f12ada",
+      "role": "Three independent Yarukiman-inspired mangrove trees with stable root bases",
+      "visualOrigin": "New image generated for this Sabaody implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "architecture",
+      "file": "architecture.png",
+      "sourceGeneratedFile": "exec-14b7b4b2-94c8-4662-b625-fa2b3991bc86.png",
+      "parentGeneratedFile": "exec-d09aa4e6-7a92-41d6-a272-0d0296f286e3.png",
+      "generationHistory": [
+        {
+          "operation": "generate",
+          "tool": "image_gen.imagegen",
+          "output": "exec-d09aa4e6-7a92-41d6-a272-0d0296f286e3.png",
+          "status": "rejected; translucent backdrop made separate scenery objects unusable",
+          "includedInDelivery": false
+        },
+        {
+          "operation": "edit",
+          "tool": "image_gen.imagegen",
+          "input": "exec-d09aa4e6-7a92-41d6-a272-0d0296f286e3.png",
+          "output": "exec-14b7b4b2-94c8-4662-b625-fa2b3991bc86.png",
+          "purpose": "Remove the translucent backdrop and preserve transparent openings between props and below the workshop.",
+          "status": "final source"
+        }
+      ],
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2791969,
+      "sha256": "77b79f89ce49ea33d6d75ab6e7119dca14dd248e19d1c5518b04673dcc75bff7",
+      "role": "Bar, bubble shop, coating workshop and coating boat",
+      "visualOrigin": "New image generated for this Sabaody implementation, then corrected with imagegen for transparency; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none after final imagegen output; byte-identical copy of corrected generated PNG"
+    }
+  ]
+}
