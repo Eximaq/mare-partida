@@ -1,0 +1,94 @@
+{
+  "renderer": "@napi-rs/canvas with actual MareArlongPark",
+  "browserPlaytest": false,
+  "browserLimitation": "Chromium launcher exists without its binary; Playwright download returned HTTP 403. Browser control/layout checks were not executed.",
+  "world": {
+    "width": 3072,
+    "height": 2304
+  },
+  "spawnWalkable": true,
+  "courtyardWalkable": true,
+  "objects": 120,
+  "physicalObjects": 21,
+  "palms": 14,
+  "plantsIncludingPlanters": 65,
+  "routes": [
+    {
+      "id": "entrada",
+      "steps": 1
+    },
+    {
+      "id": "ala-oeste",
+      "steps": 3
+    },
+    {
+      "id": "ala-leste",
+      "steps": 3
+    },
+    {
+      "id": "palacio",
+      "steps": 1
+    }
+  ],
+  "views": [
+    {
+      "file": "overview.jpg",
+      "width": 1536,
+      "height": 1152,
+      "zoom": 0.5
+    },
+    {
+      "file": "detail.png",
+      "width": 1366,
+      "height": 768,
+      "zoom": 1
+    },
+    {
+      "file": "mobile.png",
+      "width": 390,
+      "height": 844,
+      "zoom": 1
+    }
+  ],
+  "video": {
+    "width": 1280,
+    "height": 720,
+    "fps": 20,
+    "frames": 160,
+    "durationSeconds": 8,
+    "changedPixelsAt3Seconds": 26292,
+    "changedEnvironmentPixelsAt3Seconds": 25281,
+    "bytes": 650283,
+    "file": "motion.mp4",
+    "codec": "h264",
+    "ffprobeDurationSeconds": 8,
+    "ffprobeFrameCount": 160,
+    "camera": {
+      "x": 155.71428571428567,
+      "y": 645.7142857142857,
+      "zoom": 0.7
+    }
+  },
+  "artifacts": [
+    {
+      "file": "overview.jpg",
+      "bytes": 867752,
+      "sha256": "634a85be94f84f0c6149a3659c95ec2242ca0b3c8203f4c7295e7cc84357182a"
+    },
+    {
+      "file": "detail.png",
+      "bytes": 1580433,
+      "sha256": "47f91be1267296bb13ddcfb3dac196a285a1496ffac049d1200fbff0abebbb36"
+    },
+    {
+      "file": "mobile.png",
+      "bytes": 592581,
+      "sha256": "5d4b9e6c28bcafd98f8034bcfab919cf24b0ba7693ebb5ecd8fd229090c64a11"
+    },
+    {
+      "file": "motion.mp4",
+      "bytes": 650283,
+      "sha256": "bb1cafcd501b1786c9ffd27eea72f97a5a0566c6a208c757dabb9560d7b13b67"
+    }
+  ]
+}

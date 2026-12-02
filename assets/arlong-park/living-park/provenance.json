@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "project": "Kaizoku Idle",
+  "collection": "Arlong Park — living-park",
+  "createdOn": "2026-12-02",
+  "generator": {
+    "tool": "image_gen.imagegen",
+    "mode": "built-in",
+    "purpose": "Original raster asset generation requested for this project"
+  },
+  "authorship": "New visual compositions generated for this implementation, informed by published visual references.",
+  "reuse": {
+    "existingGameAssets": false,
+    "externalAssetPixels": false
+  },
+  "rights": {
+    "statement": "ONE PIECE names, characters and setting remain associated with their respective rights holders. New generation does not establish exclusive rights to underlying ONE PIECE intellectual property.",
+    "externalImages": "References were consulted only; no license or redistribution rights are claimed for those images."
+  },
+  "processing": {
+    "images": "Copied without pixel changes, cropping, color changes, alpha changes or recompression.",
+    "metadata": "Atlas rectangles, normalized pivots and animation regions only."
+  },
+  "references": [
+    {
+      "id": "bandai-arlong-a",
+      "url": "https://opbr-en.bn-ent.net/stage/detail/0015.html",
+      "publisher": "Bandai Namco Entertainment",
+      "title": "ONE PIECE Bounty Rush — Arlong Park Stage (A)",
+      "use": "Visual reference for tower, courtyard, palette and architecture only; no image pixels imported."
+    },
+    {
+      "id": "bandai-arlong-b",
+      "url": "https://opbr-en.bn-ent.net/stage/detail/0016.html",
+      "publisher": "Bandai Namco Entertainment",
+      "title": "ONE PIECE Bounty Rush — Arlong Park Stage (B)",
+      "use": "Visual reference for water channels, walls, palms and coastal architecture only; no image pixels imported."
+    },
+    {
+      "id": "onepiece-location",
+      "url": "https://live-action.onepiece-base.com/location/arlong-park/",
+      "publisher": "ONE PIECE official live-action portal",
+      "title": "ARLONG PARK — Location",
+      "use": "Theme confirmation for shark ornament, tower and waterfront; not used as an asset source."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "palace",
+      "file": "palace.png",
+      "sourceGeneratedFile": "exec-dc9a9870-3cdc-46be-bd12-e296e6045eca.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2352831,
+      "sha256": "b9f5f322b5a57e83e4814aae3fd26c1632a47a4d0aed2888865a2b916ad86c1e",
+      "role": "Shark pagoda palace",
+      "visualOrigin": "New image generated for this Arlong Park implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "structures",
+      "file": "structures.png",
+      "sourceGeneratedFile": "exec-e10372eb-a517-48b5-8dae-46bb66ad90c6.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2614546,
+      "sha256": "cf908a16a50a021a9097097011a52ce9d266a54128f7f2f68aaa7bd31cd706b0",
+      "role": "Gate pier, wall, pavilion, shark statue, pennant and fishing net rack",
+      "visualOrigin": "New image generated for this Arlong Park implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "nature",
+      "file": "nature.png",
+      "sourceGeneratedFile": "exec-cb29179b-1100-461c-a154-f25eff1b4782.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2512965,
+      "sha256": "cb3006da0c9d435879b6a474da96b8829c65839200cd806f2199e6ea57949d7c",
+      "role": "Two palms, coastal plant, coral rock, cargo and unlit brazier",
+      "visualOrigin": "New image generated for this Arlong Park implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "materials",
+      "file": "materials.png",
+      "sourceGeneratedFile": "exec-c1ccd2c0-8ea9-4680-b50c-7d380014ad87.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2562587,
+      "sha256": "7025ab7cf2617703bc4c294fa250f3376b40a679198ce2674b4a2915d9536e82",
+      "role": "Limestone, cobblestone, sand, grass, deep water and shallow water",
+      "visualOrigin": "New image generated for this Arlong Park implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    },
+    {
+      "id": "details",
+      "file": "details.png",
+      "sourceGeneratedFile": "exec-df46f078-acd1-40ee-a69b-540fa2c589e9.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1460835,
+      "sha256": "ed9feaede6730eaf5a0271e05521493088aed143ec51766e9dd7b0b94d71fea0",
+      "role": "Carved shark-and-coral mooring bollard and low stone planter with tropical foliage",
+      "visualOrigin": "New image generated for this Arlong Park implementation; no existing game assets or source-site image pixels were reused.",
+      "pixelProcessing": "none; byte-identical copy of generated PNG"
+    }
+  ]
+}

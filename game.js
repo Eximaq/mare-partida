@@ -2682,6 +2682,7 @@
     if(MareLateArchipelago.has(id)){MareLateArchipelago.prepare(id);MareSpriteCombatV2.preload(MareLateArchipelago.worlds[id].spec.type);}
     if(MareEniesLobby.has(id)){MareEniesLobby.prepare();MareSpriteCombatV2.preload(MareEniesLobby.worlds[id].spec.type);}
     if(MareSkypiea.has(id)){MareSkypiea.prepare();MareSpriteCombatV2.preload(MareSkypiea.worlds[id].spec.type);}
+    if(id==='arlong'&&globalThis.MareArlongPark)void MareArlongPark.prepare().catch(()=>{});
     if(id==='baratie'&&globalThis.MareBaratieLiving)void MareBaratieLiving.prepare().catch(()=>{});
     else if(id==='syrup'&&globalThis.MareSyrupModular)void MareSyrupModular.prepare().catch(()=>{});
     else if(MareMapExports.get(id))MareMapExports.prepare(id);
@@ -4231,6 +4232,7 @@
     if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor){MareLobbyHarbor.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='baratie'&&globalThis.MareBaratieLiving){MareBaratieLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='syrup'&&globalThis.MareSyrupModular){MareSyrupModular.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
+    if(activeMap().id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'){MareArlongPark.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(MareMapExports.get(activeMap().id)){MareMapExports.ground(ctx,activeMap().id,camera,W,H);return;}
     if(activeMap().id==='quest-dungeons'){MareQuestDungeonWorld.ground(ctx,camera,W,H);return;}
     if(MareSkypiea.has(activeMap().id)){MareSkypiea.ground(ctx,camera,W,H);return;}
@@ -4562,7 +4564,7 @@
     ctx.save();ctx.globalAlpha*=.48;ctx.imageSmoothingEnabled=false;ctx.drawImage(lobbySilhouetteMask,left,top);ctx.restore();
   }
   function drawForegroundLayer(actors){
-    const modular=activeMap().id==='lobby'?globalThis.MareLobbyHarbor:activeMap().id==='baratie'?globalThis.MareBaratieLiving:activeMap().id==='syrup'?globalThis.MareSyrupModular:null;
+    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:null;
     const height=combatVisualHeight(world.hero),regions=modular?modular.props():MareWorldDepth.regions(activeMap().id);
     if(world.hero.visible!==false&&session.respawn<=0&&MareWorld.occluded(world.hero,regions,height,Math.max(48,height))){
       if(modular)drawLobbyHarborSilhouette(modular,regions,height);
@@ -4798,7 +4800,7 @@
     ctx.restore();
   }
   function drawEntityLayer(peers){
-    const modular=activeMap().id==='lobby'?globalThis.MareLobbyHarbor:activeMap().id==='baratie'?globalThis.MareBaratieLiving:activeMap().id==='syrup'?globalThis.MareSyrupModular:null;
+    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:null;
     const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
@@ -4833,6 +4835,11 @@
     if(id==='lobby'&&globalThis.MareLobbyHarbor){void MareLobbyHarbor.prepare().catch(()=>{});return MareLobbyHarbor.state();}
     if(id==='baratie'&&globalThis.MareBaratieLiving){void MareBaratieLiving.prepare().catch(()=>{});return MareBaratieLiving.state();}
     if(id==='syrup'&&globalThis.MareSyrupModular){void MareSyrupModular.prepare().catch(()=>{});return MareSyrupModular.state();}
+    if(id==='arlong'&&globalThis.MareArlongPark){
+      // Keep the established scene available until every modular layer is ready.
+      void MareArlongPark.prepare().catch(()=>{});
+      if(MareArlongPark.state()==='ready')return 'ready';
+    }
     if(MareMapExports.get(id)){
       image=MareMapExports.prepare(id);
       const depth=MareWorldDepth.state(id),ground=id==='marineford'||id.startsWith('marineford-')?MareMarineford.state():id==='quest-dungeons'?MareBossArena.state():id.startsWith('alubarna-')?MareAlubarnaCity.state():id==='alabasta'?MareAlabastaDesert.state():id==='orange'?MareOrangeTown.state():id==='conchas'?MareConchasMarine.state():id==='dawn'?MareDawnVillage.state():id==='rare'?MareRareAnimals.state():id==='syrup'?MareSyrup.state():id==='baratie'?MareBaratie.state():id==='arlong'?MareArlong.state():id==='loguetown'?MareLoguetown.state():'ready';
@@ -4905,6 +4912,7 @@
     if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor)MareLobbyHarbor.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='baratie'&&globalThis.MareBaratieLiving)MareBaratieLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='syrup'&&globalThis.MareSyrupModular)MareSyrupModular.foreground(ctx,camera,W,H,world.time,ambientReduced());
+    if(activeMap().id==='arlong'&&globalThis.MareArlongPark?.state()==='ready')MareArlongPark.foreground(ctx,camera,W,H,world.time,ambientReduced());
     drawMapTravelMarkers('front');
     ambientWeather.draw(ctx,camera,W,H);
     ctx.restore();

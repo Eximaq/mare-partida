@@ -1,0 +1,123 @@
+{
+  "status": "passed",
+  "scope": "partial-production-packaging",
+  "fullBuildPassed": false,
+  "method": "Unmodified AST blocks from build_pages.py: web_files copy, version_asset, HTML versioning, asset copy; actual game_loading_catalog.write_catalog(renderer_fixture=False).",
+  "fixture": "Only three new modules, actual entry HTML files, 5 original atlas PNGs and atlas.json. No full game or wardrobe was staged.",
+  "limits": [
+    "This does not execute materialization, player release gates, full dependency copying or the complete static build.",
+    "This does not execute the game in a browser or verify deployment."
+  ],
+  "byteIdenticalCopies": [
+    {
+      "path": "arlong-park-data.js",
+      "bytes": 5622,
+      "sha256": "1ac1df44966ba0e928fb34497fb10b02238620ce4936b5fc0a82764f4a1c452c"
+    },
+    {
+      "path": "arlong-park-terrain.js",
+      "bytes": 6456,
+      "sha256": "3506c696c052458871cfbca5854b28c64326c817eedf750610f590dc22d20c10"
+    },
+    {
+      "path": "arlong-park.js",
+      "bytes": 8435,
+      "sha256": "87bf8ca835678a0c501bff2268089e2d342ccbef14cac623f20813bff82962e1"
+    },
+    {
+      "path": "assets/arlong-park/living-park/atlas.json",
+      "bytes": 5413,
+      "sha256": "075edb653acaf15630e4f07f15967058f43121c98bbc089176fc1da770fd8184"
+    },
+    {
+      "path": "assets/arlong-park/living-park/palace.png",
+      "bytes": 2352831,
+      "sha256": "b9f5f322b5a57e83e4814aae3fd26c1632a47a4d0aed2888865a2b916ad86c1e"
+    },
+    {
+      "path": "assets/arlong-park/living-park/structures.png",
+      "bytes": 2614546,
+      "sha256": "cf908a16a50a021a9097097011a52ce9d266a54128f7f2f68aaa7bd31cd706b0"
+    },
+    {
+      "path": "assets/arlong-park/living-park/nature.png",
+      "bytes": 2512965,
+      "sha256": "cb3006da0c9d435879b6a474da96b8829c65839200cd806f2199e6ea57949d7c"
+    },
+    {
+      "path": "assets/arlong-park/living-park/materials.png",
+      "bytes": 2562587,
+      "sha256": "7025ab7cf2617703bc4c294fa250f3376b40a679198ce2674b4a2915d9536e82"
+    },
+    {
+      "path": "assets/arlong-park/living-park/details.png",
+      "bytes": 1460835,
+      "sha256": "ed9feaede6730eaf5a0271e05521493088aed143ec51766e9dd7b0b94d71fea0"
+    }
+  ],
+  "versionedScripts": [
+    {
+      "page": "index.html",
+      "src": "arlong-park-data.js?v=1ac1df44966ba0e9"
+    },
+    {
+      "page": "index.html",
+      "src": "arlong-park-terrain.js?v=3506c696c0524588"
+    },
+    {
+      "page": "index.html",
+      "src": "arlong-park.js?v=87bf8ca835678a0c"
+    },
+    {
+      "page": "ui-preview.html",
+      "src": "arlong-park-data.js?v=1ac1df44966ba0e9"
+    },
+    {
+      "page": "ui-preview.html",
+      "src": "arlong-park-terrain.js?v=3506c696c0524588"
+    },
+    {
+      "page": "ui-preview.html",
+      "src": "arlong-park.js?v=87bf8ca835678a0c"
+    }
+  ],
+  "catalogEntries": [
+    {
+      "path": "assets/arlong-park/living-park/atlas.json",
+      "bytes": 5413,
+      "mime": "application/json",
+      "unit": "loading-packs/075edb653acaf15630e4f07f.bin"
+    },
+    {
+      "path": "assets/arlong-park/living-park/palace.png",
+      "bytes": 2352831,
+      "mime": "image/png",
+      "unit": "assets/arlong-park/living-park/palace.png"
+    },
+    {
+      "path": "assets/arlong-park/living-park/structures.png",
+      "bytes": 2614546,
+      "mime": "image/png",
+      "unit": "assets/arlong-park/living-park/structures.png"
+    },
+    {
+      "path": "assets/arlong-park/living-park/nature.png",
+      "bytes": 2512965,
+      "mime": "image/png",
+      "unit": "assets/arlong-park/living-park/nature.png"
+    },
+    {
+      "path": "assets/arlong-park/living-park/materials.png",
+      "bytes": 2562587,
+      "mime": "image/png",
+      "unit": "assets/arlong-park/living-park/materials.png"
+    },
+    {
+      "path": "assets/arlong-park/living-park/details.png",
+      "bytes": 1460835,
+      "mime": "image/png",
+      "unit": "assets/arlong-park/living-park/details.png"
+    }
+  ],
+  "assetUrls": "All atlas/sheet URLs resolve relative to the versioned runtime script under the same deployment prefix."
+}

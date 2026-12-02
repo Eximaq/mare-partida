@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "worldRulesHash": "3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f",
+  "authoritativeFilesByteIdentical": 48,
+  "arlongSourceSha256": "f82581b864a32f882ced2ea3ffc3c5c2c4a38d55000d2e9f8dd63de23bc57aca",
+  "geometryBefore": "34f5c64a8cd37127b3d460af2cbad175d38ab6ceed36c4d039ba87bc4f7f8874",
+  "geometryAfter": "34f5c64a8cd37127b3d460af2cbad175d38ab6ceed36c4d039ba87bc4f7f8874",
+  "sourceAndInstalledMapUnchangedAfterPrepare": true,
+  "physicalReplacements": 21,
+  "finalPivotBoundsCoverEveryFoot": true,
+  "finalAdditions": {
+    "planters": 28,
+    "completePlanterBoundsOutsideAllNavigableFloor": true,
+    "planterStonePixelsStable": true,
+    "planterFoliagePixelsAnimate": true,
+    "bollards": 6
+  },
+  "runtime": {
+    "state": "ready",
+    "error": null,
+    "objects": 120,
+    "visibleObjects": 2,
+    "physicalObjects": 21,
+    "palms": 14,
+    "plants": 65,
+    "ambientTime": 2,
+    "paused": false
+  },
+  "scope": "Runtime construction, final planter bounds/animation and authoritative-source integrity; not browser or full-build approval"
+}

@@ -22,6 +22,12 @@ A pasta [`rare/`](rare/README.md) contém a prévia autoral da Ilha dos Animais 
 
 Para abrir, sirva a raiz do repositório e acesse `http://localhost:8000/prototypes/maps/rare/index.html`.
 
+## Arlong Park
+
+A pasta [`arlong/`](arlong/README.md) contém a prévia do parque com 120 objetos, 15 tipos de sprites e seis materiais em cinco PNGs novos. A apresentação está integrada ao jogo nesta branch; a geometria original, as colisões, os IDs e os encontros permanecem preservados. Água, palmeiras, vegetação, bandeiras, redes e braseiros têm animação. A [documentação da integração](../../docs/ARLONG-PARK-LIVING.md) distingue a renderização Canvas verificada dos testes de navegador ainda não executados localmente.
+
+Para abrir, sirva a raiz do repositório e acesse `http://localhost:8000/prototypes/maps/arlong/index.html`.
+
 ## Padrão para os próximos mapas
 
 A mesma branch também contém a [prévia da Cidade das Conchas](conchas/README.md), acrescentada em um lote separado e preservada por esta atualização do lobby.
