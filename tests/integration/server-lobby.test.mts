@@ -42,3 +42,15 @@ test('public character IDs confer no authority and the roster is bounded',async(
  for(let n=0;n<16;n++)await actor(f,'Visitante '+n);
  const lobby=(await a.read()).lobby;assert.equal(lobby.limit,16);assert.equal(lobby.players.length,16);assert.equal(lobby.truncated,true);assert.equal(new Set(lobby.players.map((p:any)=>p.id)).size,16);assert(!lobby.players.some((p:any)=>p.id===a.c.id));
 }));
+
+test('online player total counts controlled players across areas and excludes logged-out seats',async()=>authDatabase(async f=>{
+ const a=await actor(f,'Marujo Ativo'),b=await actor(f,'Marujo Ilha'),c=await actor(f,'Marujo Saiu');
+ await b.doit('world.travel',{islandId:'dawn'});
+ await f.service.logout(c.login.token,'local');
+ await new Promise(resolve=>setTimeout(resolve,5000));
+ const lobby=await a.read(),island=await b.read();
+ assert.deepEqual(lobby.lobby.players,[]);
+ assert.equal(island.world?.mapId,'dawn');
+ assert.equal(lobby.onlinePlayers,2);
+ assert.equal(island.onlinePlayers,2);
+}));
