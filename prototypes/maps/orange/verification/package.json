@@ -1,0 +1,12 @@
+{
+  "file": "Orange_Town_Preview.html",
+  "bytes": 26799856,
+  "embeddedImages": 13,
+  "scriptBlocks": 10,
+  "externalScriptRefs": 0,
+  "syntaxPassed": true,
+  "embeddedBytesMatch": true,
+  "renderTargetsPresent": true,
+  "sha256": "0e5d5971b05edc212fabe18c63ed37b7e12232bbbc6dffecd57890ff8f119eea",
+  "scope": "Conteúdo, dependências locais e sintaxe; sem execução DOM/browser."
+}

@@ -1,0 +1,17 @@
+{
+  "sceneVersion": "modular-preview-1",
+  "passed": true,
+  "activeOceanChangedFraction": 0.07575,
+  "pierChangedFraction": 0,
+  "dryGroundChangedFraction": 0,
+  "dryGroundSample": {
+    "x": 1400,
+    "y": 1380,
+    "w": 32,
+    "h": 32
+  },
+  "pausedOceanChangedFraction": 0,
+  "pausedTownChangedFraction": 0,
+  "threshold": "RGB absolute difference sum > 3",
+  "scope": "Mar, piso do cais, chão seco e praça de Orange Town com ambiente pausado; runtime Canvas, não navegador."
+}

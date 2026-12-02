@@ -1,0 +1,184 @@
+{
+  "project": "Kaizoku Idle",
+  "map": "orange",
+  "travelId": "orange-town",
+  "created": "2026-12-02",
+  "stage": "modular review in PR #422",
+  "approved": false,
+  "productionEnabled": false,
+  "design": "Composição autoral e explorável inspirada em Orange Town; preserva marcos da cidade em uma cena única para revisão, sem alegar reprodução literal de um episódio.",
+  "newSpriteCount": 18,
+  "generatedAtlases": [
+    {
+      "path": "assets/orange-architecture.png",
+      "origin": "Generated with built-in image_gen for this Orange Town preview",
+      "status": "review; not approved for production",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha": true,
+      "sprites": [
+        "petFood",
+        "pub",
+        "mayorHouse",
+        "townHouseA",
+        "townHouseB",
+        "warehouse"
+      ],
+      "promptSummary": "Seis edifícios próprios: Pet Food, Drinker Pub, casa do prefeito, duas casas urbanas e armazém. Telhas terracota, reboco claro e madeira; perspectiva frontal elevada e contorno HD coerentes com Dawn.",
+      "sha256": "9f1abc234dc7a597296b26f5d1aa960a996c1cbca469a2b325187277c6e80d09",
+      "rightsNote": "Arte gerada para a prévia solicitada, inspirada em One Piece; não é material oficial nem uma imagem retirada das fontes consultadas."
+    },
+    {
+      "path": "assets/orange-landmarks.png",
+      "origin": "Generated with built-in image_gen for this Orange Town preview",
+      "status": "review; not approved for production",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha": true,
+      "sprites": [
+        "buggyShip",
+        "piratePavilion",
+        "buggy",
+        "chouchou",
+        "buggyCannon",
+        "fountain"
+      ],
+      "promptSummary": "Seis marcos próprios: navio circense do Buggy, pavilhão listrado, Buggy, Chouchou, canhão de carro vermelho e fonte de peixe. Peças completas e independentes com transparência.",
+      "sha256": "5c7142ed9f874c560d3619b0f949b16b6acd6cbd2411d2a6159b8283ed339093",
+      "rightsNote": "Arte gerada para a prévia solicitada, inspirada em One Piece; não é material oficial nem uma imagem retirada das fontes consultadas."
+    },
+    {
+      "path": "assets/orange-props.png",
+      "origin": "Generated with built-in image_gen for this Orange Town preview",
+      "status": "review; not approved for production",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "alpha": true,
+      "sprites": [
+        "marketStall",
+        "cargo",
+        "lamp",
+        "bench",
+        "railing",
+        "skiff"
+      ],
+      "promptSummary": "Seis objetos urbanos e portuários próprios: banca com toldo, carga e cordas, poste de ferro, banco, gradil e esquife de pesca. Materiais e escala legíveis na exploração.",
+      "sha256": "b28704bbd7ce7ef8796946821c744a72d23ca6ed695f1d542e1c7327c34b3ca1",
+      "rightsNote": "Arte gerada para a prévia solicitada, inspirada em One Piece; não é material oficial nem uma imagem retirada das fontes consultadas."
+    }
+  ],
+  "reusedAssets": [
+    {
+      "path": "assets/dawn-materials-v3.png",
+      "source": "prototypes/maps/dawn/assets/dawn-materials-v3.png",
+      "reason": "Materiais genéricos de terreno da mesma região East Blue: grama, terra, pedra, areia e água.",
+      "sha256": "1a9f5cd5e17baa233639d8057d88af3637bc06438145d94195d52d577cd88b5a"
+    },
+    {
+      "path": "assets/dawn-ground-details-v3.png",
+      "source": "prototypes/maps/dawn/assets/dawn-ground-details-v3.png",
+      "reason": "Detalhes orgânicos de solo e costa pertinentes ao terreno costeiro.",
+      "sha256": "e9d1a860ad6dd88fe6e59a3395b24df1d3a8ab86e2f24017181b822db619dc8a"
+    },
+    {
+      "path": "assets/dawn-nature-v2.png",
+      "source": "prototypes/maps/dawn/assets/dawn-nature-v2.png",
+      "reason": "Somente as três copas/árvores; outros objetos do atlas não são usados.",
+      "sha256": "1bc63eab5b3837b914aa37a8b2970d1ada0cbec060c3d6931ddbecf2815a90c2"
+    },
+    {
+      "path": "assets/dawn-plants-v4.png",
+      "source": "prototypes/maps/dawn/assets/dawn-plants-v4.png",
+      "reason": "Seis plantas e gramíneas genéricas, distribuídas em novos jardins e bordas.",
+      "sha256": "7f09fe313e6740216ea6198ff3d27cc1bff3f76fb261460e440f7c665ea7f443"
+    },
+    {
+      "path": "assets/luffy/luffy-idle-east.png",
+      "source": "prototypes/maps/dawn/assets/luffy/luffy-idle-east.png",
+      "reason": "Mesmo personagem jogável e metadados de animação já existentes no projeto.",
+      "sha256": "2802ea4e7430342ceafba8abfb61bb346a24f8bbd2feb99e755864370b9c6449"
+    },
+    {
+      "path": "assets/luffy/luffy-idle-north.png",
+      "source": "prototypes/maps/dawn/assets/luffy/luffy-idle-north.png",
+      "reason": "Mesmo personagem jogável e metadados de animação já existentes no projeto.",
+      "sha256": "51914005de9171a209dca7dc4de372986ec61fac9acb95d64f08d78a2ba9b5b4"
+    },
+    {
+      "path": "assets/luffy/luffy-idle-south.png",
+      "source": "prototypes/maps/dawn/assets/luffy/luffy-idle-south.png",
+      "reason": "Mesmo personagem jogável e metadados de animação já existentes no projeto.",
+      "sha256": "1370bf23364e5c63741608fec6b07b143f3164f2bf6c342a1b0afed88d095a58"
+    },
+    {
+      "path": "assets/luffy/luffy-walk-east.png",
+      "source": "prototypes/maps/dawn/assets/luffy/luffy-walk-east.png",
+      "reason": "Mesmo personagem jogável e metadados de animação já existentes no projeto.",
+      "sha256": "714c676d2f86bdc17a85b074248b1d951d2f78c809e29a529e03e128c19fa3cb"
+    },
+    {
+      "path": "assets/luffy/luffy-walk-north.png",
+      "source": "prototypes/maps/dawn/assets/luffy/luffy-walk-north.png",
+      "reason": "Mesmo personagem jogável e metadados de animação já existentes no projeto.",
+      "sha256": "8ce68c24b7d11fa529e3ad2ae965756d3970e767fbc751f4f36d296602062a87"
+    },
+    {
+      "path": "assets/luffy/luffy-walk-south.png",
+      "source": "prototypes/maps/dawn/assets/luffy/luffy-walk-south.png",
+      "reason": "Mesmo personagem jogável e metadados de animação já existentes no projeto.",
+      "sha256": "c4709c8fc9efeabb0de4c82c327cb3d78069600c56a54c62190fd73cdaf3dd25"
+    },
+    {
+      "path": "assets/luffy/metadata.js",
+      "source": "prototypes/maps/dawn/assets/luffy/metadata.js",
+      "reason": "Mesmo personagem jogável e metadados de animação já existentes no projeto.",
+      "sha256": "1772b7407a5b9977a7c2289329039c00240c918ec82fd47f4ebfce1e60905216"
+    }
+  ],
+  "reuseDecision": "Reaproveitamento somente do renderer, câmera, materiais costeiros, árvores/plantas pertinentes e Luffy. Arquitetura, personagens de cenário e objetos urbanos/portuários foram criados para Orange Town.",
+  "references": [
+    {
+      "title": "Orange Town — personagens e história da cidade",
+      "url": "https://www.toei-anim.co.jp/tv/onep/character/orange/index.html",
+      "publisher": "Toei Animation",
+      "role": "Fonte oficial: Chouchou protege a loja Pet Food; Boodle e a cidade portuária. Conteúdo consultado via índice de busca."
+    },
+    {
+      "title": "Hocker",
+      "url": "https://one-piece.com/character/Hocker/index.html",
+      "publisher": "ONE PIECE.com",
+      "role": "Fonte oficial sobre o dono da Pet Food e Chouchou."
+    },
+    {
+      "title": "Buggy",
+      "url": "https://one-piece.com/character/Buggy/index.html",
+      "publisher": "ONE PIECE.com",
+      "role": "Fonte oficial sobre Buggy, sua aparência e a passagem por Orange Town. Aplicada ao recorte visual do East Blue."
+    },
+    {
+      "title": "Orange Town — layout e pontos conhecidos",
+      "url": "https://onepiece.fandom.com/wiki/Orange_Town",
+      "publisher": "One Piece Wiki (comunidade)",
+      "role": "Referência complementar de ruas de pedra, loja Pet Food e Drinker Pub; resultado indexado, página não acessível diretamente nesta sessão."
+    },
+    {
+      "title": "Orange Town — vista da cidade no anime",
+      "url": "https://one-piece-shop.fr/wp-content/uploads/2021/12/Orange_Town_Anime_Infobox-990x557.png",
+      "publisher": "Imagem do anime hospedada por One Piece Shop",
+      "role": "Referência visual de volumetria urbana, telhados quentes e ruas. Não incorporada aos assets."
+    },
+    {
+      "title": "Orange Town — porto e navio do Buggy",
+      "url": "https://one-piece-shop.fr/wp-content/uploads/2021/12/Orange_town.jpeg",
+      "publisher": "Imagem do anime hospedada por One Piece Shop",
+      "role": "Referência visual de porto, cidade e navio de identidade circense. Não incorporada aos assets."
+    }
+  ],
+  "referenceImagesBundled": false
+}
