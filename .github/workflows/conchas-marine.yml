@@ -113,7 +113,7 @@ jobs:
         with:
           node-version-file: .node-version
       - name: Conferir rotas, encontros, arte e compatibilidade
-        run: node --test tests/conchas-marine-layout.test.cjs tests/conchas-world.test.cjs tests/conchas-pixellab.test.cjs tests/conchas-fort-collision.test.cjs tests/conchas-scene-compat.test.cjs tests/dawn-scene-compat.test.cjs tests/rare-scene-compat.test.cjs tests/syrup-scene-compat.test.cjs tests/baratie-scene-compat.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/skypiea-scene-compat.test.cjs tests/world-depth.test.cjs
+        run: node --test --test-concurrency=1 tests/conchas-marine-layout.test.cjs tests/conchas-world.test.cjs tests/conchas-pixellab.test.cjs tests/conchas-fort-collision.test.cjs tests/conchas-scene-compat.test.cjs tests/dawn-scene-compat.test.cjs tests/rare-scene-compat.test.cjs tests/syrup-scene-compat.test.cjs tests/baratie-scene-compat.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/skypiea-scene-compat.test.cjs tests/world-depth.test.cjs
       - name: Preparar Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/conchas-browser" playwright@1.56.1 pngjs@7.0.0 --no-save --package-lock=false

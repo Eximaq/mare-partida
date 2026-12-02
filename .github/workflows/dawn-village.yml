@@ -112,9 +112,9 @@ jobs:
           node-version-file: .node-version
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Conferir camadas modulares, caminhos e publicação
-        run: node --test tests/east-blue-modular-render.test.cjs tests/east-blue-modular-integration.test.cjs tests/east-blue-modular-compat.test.cjs tests/east-blue-modular-pages.test.cjs
+        run: node --test --test-concurrency=1 tests/east-blue-modular-render.test.cjs tests/east-blue-modular-integration.test.cjs tests/east-blue-modular-compat.test.cjs tests/east-blue-modular-pages.test.cjs
       - name: Conferir rotas, encontros, arte e compatibilidade
-        run: node --test tests/dawn-village-layout.test.cjs tests/dawn-world.test.cjs tests/dawn-scene-compat.test.cjs tests/rare-scene-compat.test.cjs tests/syrup-scene-compat.test.cjs tests/baratie-scene-compat.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/skypiea-scene-compat.test.cjs tests/world-depth.test.cjs
+        run: node --test --test-concurrency=1 tests/dawn-village-layout.test.cjs tests/dawn-world.test.cjs tests/dawn-scene-compat.test.cjs tests/rare-scene-compat.test.cjs tests/syrup-scene-compat.test.cjs tests/baratie-scene-compat.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/skypiea-scene-compat.test.cjs tests/world-depth.test.cjs
       - name: Preparar Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/dawn-browser" playwright@1.56.1 pngjs@7.0.0 --no-save --package-lock=false

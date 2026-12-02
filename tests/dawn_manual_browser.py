@@ -60,7 +60,8 @@ with sync_playwright() as p:
   q.clock.run_for(250)
   if state(q)['scene']=='lobby':break
  assert state(q)['scene']=='lobby','Quay return click failed';c.close()
- ready=copy.deepcopy(high);ready['hunts']['areas']['beach']['kills']=12
+ # The level-1 starter must provoke the 100-HP boss without a lethal first skill.
+ ready=copy.deepcopy(template);ready['hunts']['areas']['beach']['kills']=12
  c,q=page(b,ready);q.locator('#devLauncher').click();q.locator('[data-dev-enter]').click();q.wait_for_url('**/?dev=1');q.wait_for_function('__mareDiagnostics().dev.active');q.locator('#devLauncher').click();q.locator('[data-dev-option=godMode]').check();q.locator('[data-dev-travel=beach]').click();q.evaluate("Promise.all([MareEastBlueLiving.get('dawn').prepare(),MareEmberRenderer.boot])")
  if state(q)['autoPlay']:q.locator('#autoToggle').click()
  ready_world(q);q.clock.run_for(100);q.screenshot(path=str(OUT/'chegada.png'))
