@@ -1,0 +1,186 @@
+{
+  "id": "helmeppo",
+  "level": 8,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    288,
+    288
+  ],
+  "anchor": [
+    144,
+    260
+  ],
+  "worldHeight": 108.16000000000001,
+  "scale": 0.45445378151260507,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "notes": {
+    "attack": "A arte traz a pistola como parte do personagem, sem projétil nem clarão. Preservar o momento de contato e o efeito atual ao integrar.",
+    "hurt": "Somente o sul tinha reação orientada no original. As outras três direções foram preparadas em cima das vistas de repouso."
+  },
+  "baseArt": {
+    "idle": {
+      "south": "assets/sprites-combat-v2/helmeppo/idle-south.png",
+      "east": "assets/sprites-combat-v2/helmeppo/idle-east.png",
+      "north": "assets/sprites-combat-v2/helmeppo/idle-north.png",
+      "west": "assets/sprites-combat-v2/helmeppo/idle-west.png"
+    },
+    "walk": {
+      "west": "assets/sprites-combat-v2/helmeppo/walk-west.png",
+      "south": "assets/sprites-combat-v2/helmeppo/walk-south.png",
+      "east": "assets/sprites-combat-v2/helmeppo/walk-east.png",
+      "north": "assets/sprites-combat-v2/helmeppo/walk-north.png"
+    },
+    "hurt": {
+      "south": "assets/sprites-combat-v2/helmeppo/hurt-south.png"
+    },
+    "attack": {
+      "east": "assets/sprites-combat-v2/helmeppo/attack-east.png",
+      "south": "assets/sprites-combat-v2/helmeppo/attack-south.png",
+      "west": "assets/sprites-combat-v2/helmeppo/attack-west.png",
+      "north": "assets/sprites-combat-v2/helmeppo/attack-north.png"
+    }
+  },
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        288,
+        1152
+      ],
+      "framesPerDirection": 1,
+      "timeline": [
+        0
+      ],
+      "fps": 0,
+      "loop": false,
+      "sha256": "30bc8a790785332a08f30923968bf3ee439f29b81f6278659f5d4f65ab5b8e52"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        1728,
+        1152
+      ],
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 5,
+      "loop": true,
+      "sha256": "3b20dcb392b6bccec7731b02caab5cf2f3352dd7f9da6c173ae36532ebb4b680"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        2304,
+        1152
+      ],
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7
+      ],
+      "fps": 24,
+      "loop": true,
+      "sha256": "3404a0e61a81900102d30b2445a1bf1d7a34aad85992387f1c7dc6ec123504c5"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        2304,
+        1152
+      ],
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7
+      ],
+      "fps": 24,
+      "loop": false,
+      "sha256": "6e040535facc4c1311c4e0242368f8e3e9bddbcfb506350df1fbe394b8b3fd6a",
+      "impactFrame": 18
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        1152,
+        1152
+      ],
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 22.22222222222222,
+      "loop": false,
+      "sha256": "c09b32e90678111e5659945c88ea826faa5bbe3fc0bcda5d93174e9d35fd1ad6"
+    }
+  }
+}
