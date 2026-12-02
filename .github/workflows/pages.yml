@@ -35,6 +35,15 @@ jobs:
         run: |
           python3 tests/run_honors_hd_browser.py tests/pages-local-browser.cjs --offline --dist
           node tests/loading_offline_browser.cjs
+      - name: Verificar limite de publicação do Pages
+        if: github.ref == 'refs/heads/main'
+        run: |
+          bytes=$(python3 -c 'from pathlib import Path; print(sum(p.stat().st_size for p in Path("dist").rglob("*") if p.is_file()))')
+          echo "Tamanho do site: $bytes bytes"
+          if [ "$bytes" -gt 1000000000 ]; then
+            echo "::error::O site excede o limite de 1 GB do GitHub Pages. Use um destino que comporte o pacote ou reduza o pacote de publicação."
+            exit 1
+          fi
       - name: Enviar o pacote validado
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
