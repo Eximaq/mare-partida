@@ -9,7 +9,7 @@ const {chromium} = require('playwright');
 const hex = bytes => createHash('sha256').update(bytes).digest('hex');
 const pack = 'loading-packs/shared.bin';
 const patch = 'loading-packs/skin.delta';
-function release(marker) {
+function release(marker, assetBase) {
   const data = new Map([[pack, 'prefix-wood-sail'], [patch, 'abc'],
     ['assets/hero.png', 'hero-' + marker], ['assets/never.png', 'never-' + marker],
     ['assets/skin.zip', 'aprefix-bc'], ['assets/retry.png', 'retry-' + marker]]);
@@ -20,13 +20,24 @@ function release(marker) {
     ...Object.fromEntries(units.slice(1).map(([path, size], i) =>
       [path, [i+1, 0, size, path.endsWith('.zip') ? 'application/zip' : 'image/png']])),
   };
-  const list = JSON.stringify({units, files, patches: {[units[3][2]]: [patch, 3, [[1, 0, 0, 7]]]}});
-  return {name: 'game-content-' + hex(list).slice(0, 24) + '.json', list, data};
+  if (assetBase) units[1].push(true);
+  const list = JSON.stringify({units, files, assetBase, patches: {[units[3][2]]: [patch, 3, [[1, 0, 0, 7]]]}});
+  return {name: 'game-content-' + hex(list).slice(0, 24) + '.json', list, data, assetBase};
 }
 
 async function main() {
   const first = release('first'), second = release('second');
   let current = first;
+  let compact, externalReads = 0, externalRequest;
+  const origin = createServer((req, res) => {
+    if (req.url !== '/fixed/assets/hero.png') return res.writeHead(404).end();
+    externalRequest = req.headers;
+    externalReads++;
+    res.writeHead(200, {'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store'})
+      .end(externalReads === 1 ? 'wrong bytes' : compact.data.get('assets/hero.png'));
+  });
+  await new Promise(resolve => origin.listen(0,'127.0.0.1',resolve));
+  compact = release('remote', 'http://127.0.0.1:' + origin.address().port + '/fixed/');
   let noAssetNetwork = false, retry = true, corruptPatch = true;
   const counts = new Map();
   const root = join(__dirname, '..');
@@ -38,16 +49,19 @@ async function main() {
     if (!url.pathname.startsWith('/demo/')) return res.writeHead(404).end();
     if (!rel || rel === 'index.html') {
       return res.writeHead(200, {'Content-Type': 'text/html','Cache-Control': 'no-store'}).end(
-        '<!doctype html><html data-game-content="' + current.name + '"><title>Loading test</title>' +
+        '<!doctype html><html ' + (current.assetBase ? 'data-remote-game-assets ' : '') +
+        'data-game-content="' + current.name + '"><title>Loading test</title>' +
         '<section id="gameLoading"><progress></progress><output></output><p role="status"></p><button hidden>Repetir</button></section>' +
         '<main id="app" inert aria-busy="true"><button id="move">Andar</button></main><script src="game-loading.js"></script>' +
-        '<script>void MareGameLoading.prepare();MareGameLoading.finish();move.onclick=()=>move.dataset.clicked="yes";</script>');
+        '<script>(async()=>{const loading=MareGameLoading;const ready=loading.prepare();' +
+        'if(loading.remoteAssets&&!await ready)return;loading.finish();move.onclick=()=>move.dataset.clicked="yes";})();</script>');
     }
     if (rel === 'game-loading.js' || rel === 'game-content-worker.js') {
       return res.writeHead(200, {'Content-Type': 'text/javascript','Cache-Control': 'no-store'}).end(rel === 'game-loading.js' ? loading : worker);
     }
-    const manifest = [first, second].find(it => it.name === rel);
+    const manifest = [first, second, compact].find(it => it.name === rel);
     if (manifest) return res.writeHead(200, {'Content-Type': 'application/json'}).end(manifest.list);
+    if (current.assetBase && rel === 'assets/hero.png') return res.writeHead(404).end();
     if (current.data.has(rel)) {
       counts.set(rel, (counts.get(rel) ?? 0)+1);
       if (noAssetNetwork) return res.writeHead(503).end();
@@ -125,11 +139,27 @@ async function main() {
     const beforeOffline = counts.get('assets/never.png');
     assert.deepEqual(await get(freshTab,'assets/never.png'), [200,'never-second']);
     assert.equal(counts.get('assets/never.png'), beforeOffline, 'cached or bounded transient bytes remain usable under a storage quota');
-    console.log('Nonblocking boot, concurrent pack reuse, retries, offline cache, range reads, quota and release isolation passed.');
+    await cdp.send('Storage.overrideQuotaForOrigin', {origin: new URL(url).origin});
+    current = compact;
+    noAssetNetwork = false;
+    const compactTab = await open(compact);
+    assert.equal(externalReads, 0, 'binding the compact release does not preload external assets');
+    const read = await compactTab.evaluate(async () => {
+      const response = await fetch('assets/hero.png');
+      return [response.status, response.headers.get('Content-Type'), await response.text()];
+    });
+    assert.deepEqual(read, [200, 'image/png', 'hero-remote']);
+    assert.equal(externalReads, 2, 'corrupt external bytes are rejected and retried');
+    assert.equal(externalRequest.cookie, undefined);
+    assert.equal(externalRequest.referer, undefined);
+    assert.deepEqual(await get(compactTab, 'assets/hero.png', {Range:'bytes=0-3'}), [206,'hero']);
+    assert.equal(externalReads, 2, 'cached external bytes are served under the original game URL');
+    console.log('Boot, pack reuse, retries, offline cache, range reads, quota, release isolation and verified external assets passed.');
   } finally {
     await browser?.close();
     server.closeAllConnections();
-    await new Promise(resolve => server.close(resolve));
+    origin.closeAllConnections();
+    await Promise.all([server, origin].map(service => new Promise(resolve => service.close(resolve))));
   }
 }
 main().catch(error => {console.error(error); process.exitCode = 1;});

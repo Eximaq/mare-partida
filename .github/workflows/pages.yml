@@ -16,11 +16,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
       - name: Preparar a demonstração local
-        run: python3 tools/build_pages.py --static-demo
+        env:
+          ASSET_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/build_pages.py --static-demo --pages-asset-ref "$ASSET_REF"
       - name: Verificar os arquivos publicados
         run: |
           python3 tests/production_pages_test.py

@@ -1,5 +1,5 @@
 """Validate the current release closure separately from optional historical workbenches."""
-import json, re, sys, unittest
+import hashlib, json, re, sys, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist'
@@ -62,6 +62,35 @@ class ProductionPages(unittest.TestCase):
         self.assertTrue(corrections, 'No grip corrections found in the source')
         for name in corrections:
             self.assertEqual(name.read_bytes(), (OUT/folder/name.name).read_bytes(), name.name)
+
+    def test_compact_demo_preserves_hashes_and_keeps_modular_map_art_local(self):
+        html = (OUT/'index.html').read_text(encoding='utf-8')
+        if 'data-remote-game-assets' not in html:
+            return  # Full package used by the existing online and local builds.
+        name = re.search(r'data-game-content="([^"]+)"', html).group(1)
+        raw = (OUT/name).read_bytes()
+        self.assertEqual(name, 'game-content-' + hashlib.sha256(raw).hexdigest()[:24] + '.json')
+        catalog = json.loads(raw)
+        self.assertRegex(catalog['assetBase'], r'^https://raw\.githubusercontent\.com/Eximaq/mare-partida/[0-9a-f]{40}/$')
+        external = [unit for unit in catalog['units'] if len(unit) == 4 and unit[3] is True]
+        self.assertTrue(external)
+        for path, size, digest, _ in external:
+            original = (ROOT/path).read_bytes()
+            self.assertEqual(len(original), size, path)
+            self.assertEqual(hashlib.sha256(original).hexdigest(), digest, path)
+            self.assertFalse((OUT/path).exists(), path)
+        self.assertLess(sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file()), 1_000_000_000)
+        for path in catalog['files']:
+            if path.startswith('assets/exported-maps/'):
+                self.assertTrue((OUT/path).is_file(), path)
+        for map_id in ['dawn', 'conchas', 'orange', 'rare']:
+            prefix = f'prototypes/maps/{map_id}/assets/'
+            paths = [p for p in catalog['files'] if p.startswith(prefix)]
+            self.assertTrue(paths, map_id)
+            for path in paths:
+                self.assertEqual((OUT/path).read_bytes(), (ROOT/path).read_bytes(), path)
+                self.assertEqual(len(catalog['units'][catalog['files'][path][0]]), 3, path)
+        self.assertIn(f'data-game-content="{name}"', (OUT/'bancada-hd.html').read_text(encoding='utf-8'))
 
     def test_default_is_current_game_only(self):
         for name in ['paper-doll-review.js','paper-doll-assets.js','tools/paper-doll-inspector/index.html','pixellab-pip-generations/paper-doll-basic-sword-20261021/preview.html']:

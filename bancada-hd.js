@@ -9,6 +9,11 @@ const storage='kaizoku-hd-position-draft-v1';
 let published=A.empty(),draft=A.empty(),past=[],future=[],api,catalog,weapons,actor,options,bundle,view,source,controller,ticket=0;
 let tick=0,playing=false,elapsed=0,last=0,drawing=false,pan=[0,0],pointer,loadMessage='',editSlot='boots';
 function status(message,error=false){$('status').textContent=message;$('status').dataset.error=error;}
+const loading=window.MareGameLoading;
+if(loading?.remoteAssets&&!await loading.prepare()){
+ status('Não foi possível conectar os arquivos HD. Atualize a bancada para tentar novamente.',true);
+ return;
+}
 function option(select,value,label){select.add(new Option(label,String(value)));}
 function selectValues(id,values){const s=$(id);s.replaceChildren();for(const [v,l] of values)option(s,v,l);}
 function currentActor(isolate=false){
