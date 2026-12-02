@@ -1,0 +1,32 @@
+{
+  "method": "Actual build_pages asset ignore/copy rules on the new Loguetown asset directory",
+  "fullBuild": false,
+  "fullBuildBlocker": "ModuleNotFoundError: build_portal in selective checkout",
+  "assets": [
+    {
+      "file": "assets/loguetown/living-city/loguetown-materials.png",
+      "sha256": "c0245e3cc777c4bd09e27de7e87f7c348c9ab0962dfdd3a85fb694c55c985479",
+      "copiedByteIdentical": true
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-architecture.png",
+      "sha256": "e8869c6bac752fe21b756548d081490a7bfe331c84a53012aa0729a72ca2f169",
+      "copiedByteIdentical": true
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-harbor.png",
+      "sha256": "a3c5a4f0ef0fe31bb3ef3628c8eb73c2901784183b5e186887dc3fe56a01008f",
+      "copiedByteIdentical": true
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-props.png",
+      "sha256": "babfd0b7f9c06c78aa95d9ba6507476f048510dd37e3cdb3f9e7ebbca79d3d46",
+      "copiedByteIdentical": true
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-shops.png",
+      "sha256": "ecce81f8d362cd1cd37477789a59ba1d34b5c7c923fe2c3167457ddc764352ac",
+      "copiedByteIdentical": true
+    }
+  ]
+}

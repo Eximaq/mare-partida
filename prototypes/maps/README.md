@@ -37,3 +37,7 @@ Os próximos mapas podem seguir a estrutura `prototypes/maps/<id>/` e o [padrão
 Validação da Dawn: `npm --prefix prototypes/maps/dawn install` e `npm --prefix prototypes/maps/dawn test`.
 
 Validação focada do lobby: `node --test tests/world-ambient-motion.test.cjs tests/lobby-harbor.test.cjs tests/lobby-harbor-integration.test.cjs tests/lobby-map.test.cjs`.
+
+## Loguetown
+
+A [prévia de Loguetown](loguetown/README.md) usa os mesmos módulos ligados ao jogo nesta branch. São 177 objetos independentes, 36 sprites e nove materiais gerados exclusivamente para a cidade, com praça de execução, comércio, jardins e porto animados. As rotas e encontros existentes são preservados. Abra `/prototypes/maps/loguetown/` a partir da raiz servida. Consulte [integração e verificação](../../docs/LOGUETOWN-LIVING.md). Sem merge ou publicação.

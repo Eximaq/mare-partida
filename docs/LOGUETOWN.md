@@ -1,5 +1,7 @@
 # Loguetown — cidade portuária HD
 
+> A apresentação do PR #422 foi substituída pela [cidade modular com ambiente vivo](LOGUETOWN-LIVING.md). Este documento preserva o contrato da geometria e da pintura histórica; o renderer ativo nesta branch usa os novos atlas independentes.
+
 O destino `loguetown` usa uma pintura inédita de cidade portuária, com cais central, mercado, praça de execução, torre do relógio, jardins e quartel da Marinha. O cenário foi criado para esta integração após a orientação do proprietário de seguir o acabamento dos mapas de Skypiea, Thriller Bark e Sabaody.
 
 ## Arte e resolução

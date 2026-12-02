@@ -1,0 +1,107 @@
+{
+  "map": "loguetown",
+  "project": "Kaizoku Idle",
+  "pr": 422,
+  "created": "2026-12-02",
+  "world": {
+    "width": 4096,
+    "height": 3072
+  },
+  "counts": {
+    "objects": 177,
+    "sprites": 36,
+    "animated": 101,
+    "materials": 9,
+    "atlases": 5
+  },
+  "artwork": "Original generated scenery, buildings, vegetation, harbor objects and all nine ground/water materials; no previous-map scenery image is loaded.",
+  "prompt_set": "generation-prompts.json",
+  "transparency_edits": [
+    "shops: exact background removal, original sprite layout retained",
+    "props: exact background removal, original sprite layout retained"
+  ],
+  "assets": [
+    {
+      "file": "assets/loguetown/living-city/loguetown-architecture.png",
+      "generator": "image_gen",
+      "origin": "Created for Loguetown in this task",
+      "role": "transparent sprite atlas",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2766568,
+      "sha256": "e8869c6bac752fe21b756548d081490a7bfe331c84a53012aa0729a72ca2f169",
+      "imported_reference_pixels": false
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-harbor.png",
+      "generator": "image_gen",
+      "origin": "Created for Loguetown in this task",
+      "role": "transparent sprite atlas",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2521981,
+      "sha256": "a3c5a4f0ef0fe31bb3ef3628c8eb73c2901784183b5e186887dc3fe56a01008f",
+      "imported_reference_pixels": false
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-materials.png",
+      "generator": "image_gen",
+      "origin": "Created for Loguetown in this task",
+      "role": "materials",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 3373161,
+      "sha256": "c0245e3cc777c4bd09e27de7e87f7c348c9ab0962dfdd3a85fb694c55c985479",
+      "imported_reference_pixels": false
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-props.png",
+      "generator": "image_gen",
+      "origin": "Created for Loguetown in this task",
+      "role": "transparent sprite atlas",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2515469,
+      "sha256": "babfd0b7f9c06c78aa95d9ba6507476f048510dd37e3cdb3f9e7ebbca79d3d46",
+      "imported_reference_pixels": false
+    },
+    {
+      "file": "assets/loguetown/living-city/loguetown-shops.png",
+      "generator": "image_gen",
+      "origin": "Created for Loguetown in this task",
+      "role": "transparent sprite atlas",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2813956,
+      "sha256": "ecce81f8d362cd1cd37477789a59ba1d34b5c7c923fe2c3167457ddc764352ac",
+      "imported_reference_pixels": false
+    }
+  ],
+  "reference_sources": [
+    {
+      "title": "ONE PIECE — episódio 48: chegada, comércio e praça",
+      "url": "https://one-piece.com/anime/48/index.html",
+      "use": "Referência temática de comércio e praça; nenhum pixel importado"
+    },
+    {
+      "title": "ONE PIECE — episódio 49: Ipponmatsu e Marinha",
+      "url": "https://one-piece.com/anime/49/index.html",
+      "use": "Referência temática da loja de armas e quartel; nenhum pixel importado"
+    },
+    {
+      "title": "ONE PIECE — Ipponmatsu",
+      "url": "https://one-piece.com/character/Matsu/index.html",
+      "use": "Identidade da loja de armas; nenhum pixel importado"
+    },
+    {
+      "title": "One Piece Wiki — Loguetown",
+      "url": "https://onepiece.fandom.com/wiki/Loguetown",
+      "use": "Referência complementar de arquitetura e geografia; nenhum pixel importado"
+    }
+  ],
+  "runtime_shared_code": "world-ambient-motion.js: mathematical motion helpers only, no shared visual atlas",
+  "existing_character": "Standalone preview only: approved Luffy animation frames under prototypes/maps/dawn/assets/luffy; unchanged player artwork is not scenery.",
+  "rights_note": "Generated project artwork inspired by the requested One Piece setting; references are not asset downloads or licenses.",
+  "preserved_navigation_sha256": "e171c03ea4ac62b14ae18d85a2a081e16db3c3dcef8e098282e66fba1f4ace88",
+  "world_rules_hash": "3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f"
+}

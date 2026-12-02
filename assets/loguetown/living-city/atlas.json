@@ -1,0 +1,326 @@
+{
+  "platform": {
+    "sheet": "architecture",
+    "rect": [
+      22,
+      85,
+      468,
+      410
+    ]
+  },
+  "clockTower": {
+    "sheet": "architecture",
+    "rect": [
+      681,
+      3,
+      174,
+      503
+    ]
+  },
+  "marineOffice": {
+    "sheet": "architecture",
+    "rect": [
+      1042,
+      14,
+      478,
+      481
+    ]
+  },
+  "civicHall": {
+    "sheet": "architecture",
+    "rect": [
+      5,
+      555,
+      502,
+      439
+    ]
+  },
+  "swordShop": {
+    "sheet": "architecture",
+    "rect": [
+      556,
+      537,
+      431,
+      473
+    ]
+  },
+  "inn": {
+    "sheet": "architecture",
+    "rect": [
+      1063,
+      521,
+      438,
+      491
+    ]
+  },
+  "tailor": {
+    "sheet": "shops",
+    "rect": [
+      69,
+      6,
+      374,
+      499
+    ]
+  },
+  "bakery": {
+    "sheet": "shops",
+    "rect": [
+      568,
+      7,
+      397,
+      499
+    ]
+  },
+  "chandler": {
+    "sheet": "shops",
+    "rect": [
+      1082,
+      7,
+      414,
+      500
+    ]
+  },
+  "townhouse": {
+    "sheet": "shops",
+    "rect": [
+      82,
+      518,
+      358,
+      500
+    ]
+  },
+  "customs": {
+    "sheet": "shops",
+    "rect": [
+      523,
+      527,
+      489,
+      484
+    ]
+  },
+  "fishmonger": {
+    "sheet": "shops",
+    "rect": [
+      1069,
+      518,
+      421,
+      500
+    ]
+  },
+  "fountain": {
+    "sheet": "props",
+    "rect": [
+      26,
+      6,
+      331,
+      324
+    ]
+  },
+  "planeTree": {
+    "sheet": "props",
+    "rect": [
+      397,
+      5,
+      358,
+      335
+    ]
+  },
+  "cypress": {
+    "sheet": "props",
+    "rect": [
+      909,
+      5,
+      102,
+      335
+    ]
+  },
+  "hedge": {
+    "sheet": "props",
+    "rect": [
+      1162,
+      174,
+      365,
+      149
+    ]
+  },
+  "lantern": {
+    "sheet": "props",
+    "rect": [
+      150,
+      342,
+      83,
+      340
+    ]
+  },
+  "bollard": {
+    "sheet": "props",
+    "rect": [
+      397,
+      432,
+      352,
+      207
+    ]
+  },
+  "produce": {
+    "sheet": "props",
+    "rect": [
+      778,
+      398,
+      363,
+      254
+    ]
+  },
+  "cargo": {
+    "sheet": "props",
+    "rect": [
+      1181,
+      374,
+      339,
+      288
+    ]
+  },
+  "railing": {
+    "sheet": "props",
+    "rect": [
+      15,
+      777,
+      354,
+      191
+    ]
+  },
+  "steps": {
+    "sheet": "props",
+    "rect": [
+      393,
+      730,
+      365,
+      262
+    ]
+  },
+  "bench": {
+    "sheet": "props",
+    "rect": [
+      778,
+      781,
+      362,
+      211
+    ]
+  },
+  "stove": {
+    "sheet": "props",
+    "rect": [
+      1210,
+      688,
+      259,
+      326
+    ]
+  },
+  "merchantShip": {
+    "sheet": "harbor",
+    "rect": [
+      93,
+      7,
+      202,
+      334
+    ]
+  },
+  "patrolShip": {
+    "sheet": "harbor",
+    "rect": [
+      482,
+      7,
+      195,
+      334
+    ]
+  },
+  "dinghy": {
+    "sheet": "harbor",
+    "rect": [
+      882,
+      62,
+      154,
+      265
+    ]
+  },
+  "marineFlag": {
+    "sheet": "harbor",
+    "rect": [
+      1204,
+      90,
+      286,
+      193
+    ]
+  },
+  "sail": {
+    "sheet": "harbor",
+    "rect": [
+      34,
+      341,
+      325,
+      319
+    ]
+  },
+  "awningGold": {
+    "sheet": "harbor",
+    "rect": [
+      403,
+      421,
+      345,
+      187
+    ]
+  },
+  "awningBlue": {
+    "sheet": "harbor",
+    "rect": [
+      786,
+      421,
+      348,
+      187
+    ]
+  },
+  "swordSign": {
+    "sheet": "harbor",
+    "rect": [
+      1209,
+      390,
+      278,
+      230
+    ]
+  },
+  "hydrangea": {
+    "sheet": "harbor",
+    "rect": [
+      27,
+      702,
+      336,
+      301
+    ]
+  },
+  "herbs": {
+    "sheet": "harbor",
+    "rect": [
+      420,
+      704,
+      317,
+      297
+    ]
+  },
+  "rocks": {
+    "sheet": "harbor",
+    "rect": [
+      799,
+      747,
+      322,
+      197
+    ]
+  },
+  "newspaper": {
+    "sheet": "harbor",
+    "rect": [
+      1177,
+      718,
+      336,
+      264
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "headless-canvas-dom-adapter",
+  "browserVerified": false,
+  "results": [
+    {
+      "mode": "Node + DOM adapter + real Canvas; not browser",
+      "viewport": [
+        1366,
+        900
+      ],
+      "ready": true,
+      "objects": 177,
+      "routes": [
+        "porto",
+        "praca",
+        "mercado",
+        "quartel"
+      ],
+      "ambientPause": true,
+      "ambientResume": true,
+      "keyboardHandler": true,
+      "zoomRange": [
+        0.9,
+        1.1
+      ],
+      "overviewCacheRebuilds": 0,
+      "minimapToggle": true
+    },
+    {
+      "mode": "Node + DOM adapter + real Canvas; not browser",
+      "viewport": [
+        390,
+        844
+      ],
+      "ready": true,
+      "objects": 177,
+      "routes": [
+        "porto",
+        "praca",
+        "mercado",
+        "quartel"
+      ],
+      "ambientPause": true,
+      "ambientResume": true,
+      "keyboardHandler": true,
+      "zoomRange": [
+        0.9,
+        1.1
+      ],
+      "overviewCacheRebuilds": 0,
+      "minimapToggle": true
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "formatVersion": 1,
+  "kind": "Canvas exports of the actual runtime",
+  "renderer": "@napi-rs/canvas",
+  "runtime": "loguetown-living-world.js",
+  "includesInventedHud": false,
+  "claimsBrowserPlaytest": false,
+  "generatedAt": "2026-12-02T05:38:21.325Z",
+  "objectCount": 177,
+  "animatedObjects": 101,
+  "sourceMap": {
+    "width": 4096,
+    "height": 3072,
+    "spawn": {
+      "x": 2048,
+      "y": 2736
+    },
+    "returnPoint": {
+      "id": "return",
+      "x": 2048,
+      "y": 2856,
+      "radius": 48
+    }
+  },
+  "assets": [
+    {
+      "key": "materials",
+      "file": "assets/loguetown/living-city/loguetown-materials.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c0245e3cc777c4bd09e27de7e87f7c348c9ab0962dfdd3a85fb694c55c985479"
+    },
+    {
+      "key": "architecture",
+      "file": "assets/loguetown/living-city/loguetown-architecture.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "e8869c6bac752fe21b756548d081490a7bfe331c84a53012aa0729a72ca2f169"
+    },
+    {
+      "key": "shops",
+      "file": "assets/loguetown/living-city/loguetown-shops.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "ecce81f8d362cd1cd37477789a59ba1d34b5c7c923fe2c3167457ddc764352ac"
+    },
+    {
+      "key": "props",
+      "file": "assets/loguetown/living-city/loguetown-props.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "babfd0b7f9c06c78aa95d9ba6507476f048510dd37e3cdb3f9e7ebbca79d3d46"
+    },
+    {
+      "key": "harbor",
+      "file": "assets/loguetown/living-city/loguetown-harbor.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "a3c5a4f0ef0fe31bb3ef3628c8eb73c2901784183b5e186887dc3fe56a01008f"
+    }
+  ],
+  "actor": {
+    "file": "prototypes/maps/dawn/assets/luffy/luffy-idle-south.png",
+    "source": "existing approved Luffy character; no existing scenery",
+    "worldHeight": 105,
+    "anchors": "unchanged source metadata",
+    "sha256": "1370bf23364e5c63741608fec6b07b143f3164f2bf6c342a1b0afed88d095a58"
+  },
+  "captures": [
+    {
+      "file": "docs/review/loguetown-living/Loguetown_Visao_Geral.jpg",
+      "width": 2048,
+      "height": 1536,
+      "worldCamera": {
+        "name": "visao-geral",
+        "x": 0,
+        "y": 0,
+        "width": 4096,
+        "height": 3072,
+        "actor": null
+      },
+      "scale": 0.5,
+      "seconds": 3.5,
+      "bytes": 1684219,
+      "sha256": "6402947ae2687345b560f299cb7c77b3d4336d6cb9c706a0d9e91ed8031f4eab"
+    },
+    {
+      "file": "docs/review/loguetown-living/Loguetown_Porto.png",
+      "width": 1366,
+      "height": 768,
+      "worldCamera": {
+        "name": "porto",
+        "x": 1365,
+        "y": 2070,
+        "width": 1366,
+        "height": 768,
+        "actor": {
+          "x": 2048,
+          "y": 2736,
+          "dir": "south"
+        }
+      },
+      "scale": 1,
+      "seconds": 3.5,
+      "bytes": 1918642,
+      "sha256": "3515902b821da5b87435eb82d4cac6f0bf8f4dbb215241b456c587c8c3157eb4"
+    },
+    {
+      "file": "docs/review/loguetown-living/Loguetown_Praca.png",
+      "width": 1366,
+      "height": 768,
+      "worldCamera": {
+        "name": "praca",
+        "x": 1330,
+        "y": 200,
+        "width": 1366,
+        "height": 768,
+        "actor": {
+          "id": "plataforma",
+          "x": 2036.69,
+          "y": 760.93,
+          "dir": "south"
+        }
+      },
+      "scale": 1,
+      "seconds": 3.5,
+      "bytes": 1858323,
+      "sha256": "d9d4233e1b98beb91c4144aef3f2eddb43d28ca8a27529026639b14aa8f99fd6"
+    },
+    {
+      "file": "docs/review/loguetown-living/Loguetown_Mobile.png",
+      "width": 390,
+      "height": 844,
+      "worldCamera": {
+        "name": "mobile",
+        "x": 1853,
+        "y": 2228,
+        "width": 390,
+        "height": 844,
+        "actor": {
+          "x": 2048,
+          "y": 2736,
+          "dir": "south"
+        }
+      },
+      "scale": 1,
+      "seconds": 3.5,
+      "bytes": 619365,
+      "sha256": "8b1e7e40f9176de99b9980f7fcf3b89c78e7fc822f318a423e7c553fc50c1142"
+    }
+  ],
+  "motionEvidence": {
+    "timesCompared": [
+      0,
+      2
+    ],
+    "waterPixels": 324999,
+    "waterChanged": 3903,
+    "dryInteriorPixels": 720690,
+    "dryInteriorChanged": 0,
+    "boundaryPixels": 3399,
+    "pause": {
+      "sourceTimes": [
+        2,
+        60
+      ],
+      "ambientTime": 2,
+      "changedPixels": 0,
+      "actorExcluded": true
+    },
+    "passed": true
+  },
+  "video": {
+    "file": "docs/review/loguetown-living/Loguetown_Movimento.mp4",
+    "width": 1366,
+    "height": 768,
+    "fps": 24,
+    "seconds": 9,
+    "frames": 216,
+    "segments": [
+      {
+        "from": 0,
+        "to": 3,
+        "camera": {
+          "name": "porto",
+          "x": 1365,
+          "y": 2070,
+          "width": 1366,
+          "height": 768,
+          "actor": {
+            "x": 2048,
+            "y": 2736,
+            "dir": "south"
+          }
+        }
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "camera": {
+          "name": "praca",
+          "x": 1330,
+          "y": 200,
+          "width": 1366,
+          "height": 768,
+          "actor": {
+            "id": "plataforma",
+            "x": 2036.69,
+            "y": 760.93,
+            "dir": "south"
+          }
+        }
+      },
+      {
+        "from": 6,
+        "to": 9,
+        "camera": {
+          "name": "mercado",
+          "x": 360,
+          "y": 1500,
+          "width": 1366,
+          "height": 768,
+          "actor": {
+            "id": "mercado",
+            "x": 1009.86,
+            "y": 2090.43,
+            "dir": "south"
+          }
+        }
+      }
+    ],
+    "terrainCache": {
+      "builtChunks": 28,
+      "cachedChunks": 24,
+      "chunkSize": 512,
+      "maxChunks": 24
+    },
+    "canvasRenderMs": {
+      "median": 2.47,
+      "p95": 3.51
+    },
+    "bytes": 2369379,
+    "sha256": "538a783d8bf95077e3dea24d67977da7e715b3b8ffc95f121a2bb6b9109cb779",
+    "ffprobe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1366,
+          "height": 768,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "nb_frames": "216"
+        }
+      ],
+      "format": {
+        "duration": "9.000000",
+        "size": "2369379"
+      }
+    }
+  },
+  "elapsedMs": 9294,
+  "limits": [
+    "Canvas captures do not validate the browser HUD, network requests, multiplayer, or production deployment.",
+    "The viewport crops and character use the actual world coordinates; overview is a 50% export."
+  ],
+  "review": {
+    "stillImagesVisuallyInspected": true,
+    "videoMarketFrameDecodedAndVisuallyInspected": true,
+    "viewports": [
+      "2048x1536 overview",
+      "1366x768 harbor",
+      "1366x768 plaza",
+      "390x844 mobile"
+    ],
+    "note": "Canvas exports; no browser HUD or network validation is claimed by this file."
+  }
+}
