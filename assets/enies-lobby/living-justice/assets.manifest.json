@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 1,
+  "title": "Kaizoku Idle — Enies Lobby modular, cenário e objetos originais",
+  "generatorMode": "built-in image_gen.imagegen",
+  "status": "Pacote de assets preparado para integração na branch do PR #422; não implica merge ou publicação.",
+  "style": {
+    "reference": "Direção modular HD do PR #422; identidade arquitetônica de Enies Lobby.",
+    "medium": "Ilustração 2D HD, contornos delicados e materiais nítidos.",
+    "palette": "Pedra marfim, verde-esmeralda, telhados verde-azulados, detalhes dourados e água turquesa.",
+    "camera": "Fachadas frontais com topos visíveis, adequadas à composição de RPG 2D.",
+    "lighting": "Luz diurna superior esquerda.",
+    "environmentArtReused": false
+  },
+  "files": [
+    {
+      "id": "monuments",
+      "path": "monuments.png",
+      "role": "Seis marcos arquitetônicos originais de Enies Lobby.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "generatedSourceFilename": "exec-3d8d0450-6383-4959-acea-ace566e605a2.png",
+      "promptFile": "prompts.json",
+      "promptKey": "monuments",
+      "artDirection": "Direção humana do projeto: Enies Lobby original no padrão modular HD do PR #422.",
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPixelFraction": 0.49763,
+      "nearTransparentPixelFraction": 0.531331,
+      "bytes": 2343527,
+      "sha256": "680a89f8fcc3b8b03a4d5a7e198118624f844d6c09c9c4ee1a441104cffbc75c",
+      "originalBytesPreserved": true,
+      "frameKeys": [
+        "justiceTower",
+        "courthouse",
+        "justiceGates",
+        "mainGate",
+        "innerGate",
+        "watchtower"
+      ],
+      "materialKeys": [],
+      "externalLicense": null,
+      "rightsNote": "Arte original gerada com image_gen.imagegen sob a direção artística solicitada pelo usuário para Kaizoku Idle. Nenhuma licença CC0 ou titularidade sobre One Piece é declarada. Referências externas são somente pesquisa; suas imagens não integram este pacote.",
+      "visualInspection": "Folha original inspecionada; posições e tipos dos objetos conferidos.",
+      "modifications": "Nenhum pixel alterado. Cópia binária e retângulos de atlas apenas."
+    },
+    {
+      "id": "city",
+      "path": "city.png",
+      "role": "Oito sprites originais de cidade, vegetação, iluminação e pontes.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "generatedSourceFilename": "exec-9313663c-779e-4551-8d3f-2dcae001d5ee.png",
+      "promptFile": "prompts.json",
+      "promptKey": "city",
+      "artDirection": "Direção humana do projeto: Enies Lobby original no padrão modular HD do PR #422.",
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPixelFraction": 0.464753,
+      "nearTransparentPixelFraction": 0.580797,
+      "bytes": 2422450,
+      "sha256": "ada6f3d4cf44dcf522a19e6a7dbb76eb3998c4ed933014d64d52395b7fe708a2",
+      "originalBytesPreserved": true,
+      "frameKeys": [
+        "villa",
+        "archive",
+        "lamp",
+        "tree",
+        "hedge",
+        "railHorizontal",
+        "railVertical",
+        "bridgeArch"
+      ],
+      "materialKeys": [],
+      "externalLicense": null,
+      "rightsNote": "Arte original gerada com image_gen.imagegen sob a direção artística solicitada pelo usuário para Kaizoku Idle. Nenhuma licença CC0 ou titularidade sobre One Piece é declarada. Referências externas são somente pesquisa; suas imagens não integram este pacote.",
+      "visualInspection": "Folha original inspecionada; posições e tipos dos objetos conferidos.",
+      "modifications": "Nenhum pixel alterado. Cópia binária e retângulos de atlas apenas."
+    },
+    {
+      "id": "props",
+      "path": "props.png",
+      "role": "Doze sprites originais de infraestrutura, tecidos e decoração.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "generatedSourceFilename": "exec-d22fe1d0-9c59-40d9-a8d0-6660e134454f.png",
+      "promptFile": "prompts.json",
+      "promptKey": "props",
+      "artDirection": "Direção humana do projeto: Enies Lobby original no padrão modular HD do PR #422.",
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "alphaRange": [
+        0,
+        254
+      ],
+      "fullyTransparentPixelFraction": 0.533915,
+      "nearTransparentPixelFraction": 0.585433,
+      "bytes": 2365827,
+      "sha256": "e2eb539248fce70cbf9f2b977e501bcda4d4965e342fffff0bc35557215e948f",
+      "originalBytesPreserved": true,
+      "frameKeys": [
+        "cannon",
+        "crates",
+        "barrels",
+        "communication",
+        "winch",
+        "sign",
+        "rock",
+        "flagpole",
+        "flag",
+        "banner",
+        "planter",
+        "steps"
+      ],
+      "materialKeys": [],
+      "externalLicense": null,
+      "rightsNote": "Arte original gerada com image_gen.imagegen sob a direção artística solicitada pelo usuário para Kaizoku Idle. Nenhuma licença CC0 ou titularidade sobre One Piece é declarada. Referências externas são somente pesquisa; suas imagens não integram este pacote.",
+      "visualInspection": "Folha original inspecionada; posições e tipos dos objetos conferidos.",
+      "modifications": "Nenhum pixel alterado. Cópia binária e retângulos de atlas apenas."
+    },
+    {
+      "id": "materials",
+      "path": "materials.png",
+      "role": "Quatro materiais originais: estrada, praça, mar e falésia.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "generatedSourceFilename": "exec-51144941-cd3c-4099-82f6-3255ff2a27d4.png",
+      "promptFile": "prompts.json",
+      "promptKey": "materials",
+      "artDirection": "Direção humana do projeto: Enies Lobby original no padrão modular HD do PR #422.",
+      "actualFormat": "png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "hasAlpha": false,
+      "alphaRange": null,
+      "fullyTransparentPixelFraction": null,
+      "nearTransparentPixelFraction": null,
+      "bytes": 2611507,
+      "sha256": "5f6eed973e33f931db19979b8cdb6eee98f31bbebe958d917ae8efeb31e4d323",
+      "originalBytesPreserved": true,
+      "frameKeys": [],
+      "materialKeys": [
+        "road",
+        "plaza",
+        "sea",
+        "cliff"
+      ],
+      "externalLicense": null,
+      "rightsNote": "Arte original gerada com image_gen.imagegen sob a direção artística solicitada pelo usuário para Kaizoku Idle. Nenhuma licença CC0 ou titularidade sobre One Piece é declarada. Referências externas são somente pesquisa; suas imagens não integram este pacote.",
+      "visualInspection": "Folha original inspecionada; posições e tipos dos objetos conferidos.",
+      "modifications": "Nenhum pixel alterado. Cópia binária e retângulos de atlas apenas."
+    }
+  ],
+  "atlas": "atlas.json",
+  "spriteFrameCount": 26,
+  "materialCount": 4,
+  "sharedEnvironmentalAssets": [],
+  "animationPreparation": {
+    "cloth": "Bandeira, estandarte e mastro são sprites independentes para animação de vento com suporte imóvel.",
+    "foliage": "Árvore, cerca viva e floreira isoladas.",
+    "water": "Mar sem borda de terreno; cataratas, névoa e espuma dependem da composição do renderer.",
+    "architecture": "Arcos e passagens mantêm transparência; as bases rígidas não devem oscilar."
+  },
+  "references": [
+    {
+      "title": "ONE PIECE.com — episódio 263",
+      "url": "https://one-piece.com/anime/263/index.html",
+      "type": "official-anime",
+      "use": "Identidade da ilha judicial sem noite; consulta indexada."
+    },
+    {
+      "title": "Bandai Namco — história de Water Seven",
+      "url": "https://www.bandainamcoent.com/pt_br/news/one-piece-odyssey-water-seven-full-story",
+      "type": "official-publisher",
+      "use": "Distinção entre tribunal, Torre da Justiça, Portões da Justiça e Ponte da Hesitação."
+    },
+    {
+      "title": "ONE PIECE.com — arco Enies Lobby",
+      "url": "https://one-piece.com/story/enies_lobby/index.html",
+      "type": "official-anime",
+      "use": "Contexto do arco; consulta indexada, abertura direta retornou 403."
+    },
+    {
+      "title": "One Piece Wiki — Enies Lobby",
+      "url": "https://onepiece.fandom.com/wiki/Enies_Lobby",
+      "type": "secondary-geography-reference",
+      "use": "Consulta complementar à disposição do abismo e anel de cataratas."
+    }
+  ],
+  "referencePolicy": "Somente pesquisa; nenhum pixel das fontes externas foi copiado ou distribuído neste pacote.",
+  "verification": {
+    "sourceCopiesByteIdentical": true,
+    "imageMetadataAndHashesChecked": true,
+    "sourceImageFilesModified": false,
+    "atlasRectsWithinSources": true,
+    "opaqueShapesNotCutAtCropBorder": true,
+    "spriteSheetsHaveAlpha": true,
+    "materialsHaveAlpha": false,
+    "visualInspectionCompleted": true,
+    "frameBounds": [
+      {
+        "frame": "justiceTower",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "courthouse",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "justiceGates",
+        "withinSource": true,
+        "maxBorderAlpha": 5,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "mainGate",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "innerGate",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "watchtower",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "villa",
+        "withinSource": true,
+        "maxBorderAlpha": 3,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "archive",
+        "withinSource": true,
+        "maxBorderAlpha": 4,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "lamp",
+        "withinSource": true,
+        "maxBorderAlpha": 3,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "tree",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "hedge",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "railHorizontal",
+        "withinSource": true,
+        "maxBorderAlpha": 3,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "railVertical",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "bridgeArch",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "cannon",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "crates",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "barrels",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "communication",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "winch",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "sign",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "rock",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "flagpole",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "flag",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "banner",
+        "withinSource": true,
+        "maxBorderAlpha": 2,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "planter",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      },
+      {
+        "frame": "steps",
+        "withinSource": true,
+        "maxBorderAlpha": 1,
+        "borderPixelsAbove32": 0
+      }
+    ],
+    "materialRectsUseNativeDimensions": true,
+    "rendererValidation": "Responsabilidade da etapa de integração; não declarada nesta ingestão."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "kaizoku-enies-lobby-map-review",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/navigation.test.cjs",
+    "render": "node tools/render-preview.cjs"
+  }
+}

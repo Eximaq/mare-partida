@@ -1,0 +1,200 @@
+{
+  "renderer": "MareEniesLiving through @napi-rs/canvas",
+  "browserPlaytest": false,
+  "scope": "Cenário real; não valida HUD DOM nem sessão multiplayer.",
+  "encounters": [
+    {
+      "id": "enies-lobby-01",
+      "monster": "Fukurou",
+      "level": 97
+    },
+    {
+      "id": "enies-lobby-02",
+      "monster": "Kalifa",
+      "level": 101
+    },
+    {
+      "id": "enies-lobby-03",
+      "monster": "Jabra",
+      "level": 104
+    },
+    {
+      "id": "enies-lobby-04",
+      "monster": "Blueno",
+      "level": 107
+    },
+    {
+      "id": "enies-lobby-05",
+      "monster": "Kaku",
+      "level": 110
+    }
+  ],
+  "world": {
+    "width": 3072,
+    "height": 4736
+  },
+  "spawnWalkable": true,
+  "objects": 117,
+  "captures": [
+    {
+      "file": "Enies_Lobby_Visao_Geral.jpg",
+      "width": 1536,
+      "height": 2368,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 4736,
+        "zoom": 0.5
+      },
+      "point": null
+    },
+    {
+      "file": "Enies_Lobby_Entrada.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 850,
+        "y": 3968,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "point": {
+        "x": 1533,
+        "y": 4590
+      }
+    },
+    {
+      "file": "Enies_Lobby_Tribunal.png",
+      "width": 1366,
+      "height": 900,
+      "camera": {
+        "x": 850,
+        "y": 2290,
+        "width": 1366,
+        "height": 900,
+        "zoom": 1
+      },
+      "point": {
+        "x": 1533,
+        "y": 2888
+      }
+    },
+    {
+      "file": "Enies_Lobby_Torre.png",
+      "width": 1366,
+      "height": 900,
+      "camera": {
+        "x": 850,
+        "y": 1180,
+        "width": 1366,
+        "height": 900,
+        "zoom": 1
+      },
+      "point": {
+        "x": 1925,
+        "y": 1702
+      }
+    },
+    {
+      "file": "Enies_Lobby_Portoes.png",
+      "width": 1366,
+      "height": 900,
+      "camera": {
+        "x": 850,
+        "y": 330,
+        "width": 1366,
+        "height": 900,
+        "zoom": 1
+      },
+      "point": null
+    },
+    {
+      "file": "Enies_Lobby_Camera_Mobile.png",
+      "width": 390,
+      "height": 844,
+      "camera": {
+        "x": 1338,
+        "y": 1811.48,
+        "width": 390,
+        "height": 844,
+        "zoom": 1
+      },
+      "point": {
+        "x": 1533,
+        "y": 2301
+      }
+    }
+  ],
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 117,
+    "physicalObjects": 87,
+    "visibleObjects": 10,
+    "ambientTime": 4.2,
+    "paused": false,
+    "originalSheets": 4,
+    "waterfallSegments": 320,
+    "cachedTerrainBytes": 58195968
+  },
+  "renderMs": 9109,
+  "video": {
+    "file": "Enies_Lobby_Movimento.mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 20,
+    "duration": 8,
+    "sections": [
+      {
+        "start": 0,
+        "end": 2,
+        "name": "Ilha e abismo",
+        "camera": {
+          "x": -2673.7777777777774,
+          "y": 0,
+          "width": 8419.555555555555,
+          "height": 4736,
+          "zoom": 0.15202702702702703
+        }
+      },
+      {
+        "start": 2,
+        "end": 4,
+        "name": "Ponte levadiça",
+        "camera": {
+          "x": 680,
+          "y": 1810,
+          "width": 1706.6666666666667,
+          "height": 960,
+          "zoom": 0.75
+        }
+      },
+      {
+        "start": 4,
+        "end": 6,
+        "name": "Torre da Justiça",
+        "camera": {
+          "x": 680,
+          "y": 1180,
+          "width": 1706.6666666666667,
+          "height": 960,
+          "zoom": 0.75
+        }
+      },
+      {
+        "start": 6,
+        "end": 8,
+        "name": "Portões da Justiça",
+        "camera": {
+          "x": 680,
+          "y": 300,
+          "width": 1706.6666666666667,
+          "height": 960,
+          "zoom": 0.75
+        }
+      }
+    ]
+  }
+}

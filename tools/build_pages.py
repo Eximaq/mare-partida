@@ -32,6 +32,7 @@ web_files = ['index.html', 'ui-preview.html', 'ui-art-direction.css', 'visual-co
 web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css','social-ui.js','social-ui.css','market-online-ui.js','market-online-ui.css','map-player-hud.js','hud-glass.css','hud-mobile.css']
 web_files += ['world-ambient-motion.js', 'lobby-harbor-data.js', 'lobby-harbor-terrain.js', 'lobby-harbor.js']
 web_files += ['baratie-living-data.js', 'baratie-living.js']
+web_files += ['enies-living-data.js', 'enies-living.js']
 web_files += ['syrup-modular-data.js', 'syrup-modular-terrain.js', 'syrup-modular.js']
 web_files += ['arlong-park-data.js', 'arlong-park-terrain.js', 'arlong-park.js']
 web_files += ['loguetown-living-data.js', 'loguetown-living-objects.js', 'loguetown-living-terrain.js', 'loguetown-living-world.js']
