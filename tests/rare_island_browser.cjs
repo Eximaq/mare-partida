@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright');
+const {depthFixtureSource,depthTrackingSource,returnScreenSource,inspectModularScene}=require('./helpers/modular-map-browser.cjs');
 const root=path.resolve(__dirname,'..');
 const out=process.env.MARE_QA_DIR||path.join(root,'.maintenance-local/browser/rare-island');
 const originalArt=[
@@ -13,6 +14,7 @@ const originalArt=[
 const paintedArt={file:'assets/rare-animals/gaimon-island/scene-hd.png',width:1447,height:1087,sha:'c93dae2dfb9a199941c0e38bfcbaf191b8bc3ca4c35942d9ed13bd98c00012e5'};
 const districtIds=['entrada','subbosque','mata-fechada','copa-antiga'];
 const spawn={x:1504,y:1952},returnPoint={x:1504,y:2112,radius:48};
+const depthSpec={id:'rare-arvore-11',behind:{x:436,y:1165},front:{x:436,y:1249}};
 const checksum=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 function instrument(source){
@@ -46,11 +48,9 @@ function instrument(source){
  approachReturn(){const r=activeMap().returnPoint,n=navigator();
   // The long location badge covers the center on a narrow viewport; the
   // walkable left side of the same pier exposes the marker through movement.
-  const p={x:r.x-(W<768?64:0),y:r.y-96};
+  const p={x:r.x-(W<768?32:0),y:r.y-96};
   if(!n.walkable(p.x,p.y)||!n.clear(p,r)||!n.path(world.hero,p).length)throw Error('No natural pier approach to the return marker');return this.walk(p,.1);},
- returnScreen(){this.snap();const p=activeMap().returnPoint,r=canvas.getBoundingClientRect(),s=camera.worldToScreen(p.x,p.y);
-  const x=r.left+s.x*r.width/W,y=r.top+s.y*r.height/H,hit=document.elementFromPoint(x,y),bounds=hit?.getBoundingClientRect();
-  return {x,y,hitId:hit?.id,hitTag:hit?.tagName,hitClass:hit?.getAttribute('class'),hitText:hit?.textContent?.trim().slice(0,120),hitBounds:bounds&&{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height}};},
+ ${returnScreenSource}
  cocoxScreen(id){this.snap();const m=world.mobs.find(m=>m.spawnId===id),box=MareRareRenderer.cocoxLayout(m),r=canvas.getBoundingClientRect();
   const p=camera.worldToScreen(m.x,(box.top+m.y)/2),x=r.left+p.x*r.width/W,y=r.top+p.y*r.height/H;
   return {x,y,hitId:document.elementFromPoint(x,y)?.id};},
@@ -60,38 +60,14 @@ function instrument(source){
  fight(){const kills=game.stats.kills,hunts=game.hunts.areas.rare.kills;autoPlay=true;autoSkills=false;
   let steps=0;for(;steps<600&&game.stats.kills===kills;steps++)this.step(.05);
   this.stop();saveGame();return {steps,kills:game.stats.kills-kills,hunts:game.hunts.areas.rare.kills-hunts,respawns:{...game.hunts.areas.rare.respawns}};},
- depthFixture(){const n=navigator(),r=MareWorldDepth.regions('rare').find(r=>r.id==='rare-south-palm');
-  if(!r?.tall)throw Error('The authored south palm depth region must be present');
-  const point=(x,y)=>({x:Math.round(x*3072/1447*100)/100,y:Math.round(y*2304/1087*100)/100});
-  const behind=point(880,665),front=point(880,730);
-  if(!n.walkable(behind.x,behind.y)||!n.walkable(front.x,front.y)||!n.path(world.hero,behind).length||!n.path(behind,front).length)throw Error('Both sides of the south palm must be reachable');
-  if(!MareWorld.occluded(behind,[r],74,74)||MareWorld.occluded(front,[r],74,74))throw Error('The south palm must distinguish its authored behind/front points');
-  const probe=document.createElement('canvas');probe.width=48;probe.height=120;const c=probe.getContext('2d');let paintCalls=[];
-  const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({newScene:image===MareRareAnimals.prepare(),natural:[image.naturalWidth,image.naturalHeight],smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return originalDraw(image,...args);};
-  c.save();c.translate(24-behind.x,112-behind.y);MareWorldDepth.draw(c,r,[{...behind,visualHeight:74,visualWidth:74}]);c.restore();
-  const data=c.getImageData(12,32,24,68).data;let pixels=0;for(let i=3;i<data.length;i+=4)if(data[i]>0)pixels++;
-  const behindCalls=paintCalls.slice();paintCalls=[];MareWorldDepth.draw(c,r,[]);const emptyDraws=paintCalls.length;
-  paintCalls=[];MareWorldDepth.draw(c,r,[{...front,visualHeight:74,visualWidth:74}]);
-  return {id:r.id,type:r.type,assetId:r.assetId||null,source:{behind:{x:880,y:665},front:{x:880,y:730}},behind,front,pixels,paintCalls:behindCalls,emptyDraws,frontDraws:paintCalls.length};},
+ ${depthFixtureSource('rare',depthSpec)}
  depthOrder(id){this.events=[];this.depthTarget=id;this.tracking=true;try{this.snap()}finally{this.tracking=false;this.depthTarget=null}return this.events;},
  overview(){this.stop();const previous={W,H,width:canvas.width,height:canvas.height,camera:{...camera}};
   try{canvas.width=W=activeMap().width;canvas.height=H=activeMap().height;ctx.imageSmoothingEnabled=false;
    camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');
   }finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const rareDepthDraw=MareWorldDepth.draw;
- MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__rareQA;
-  const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false}:null;if(event)q.events.push(event);
-  let sample=null;
-  if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
-   const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
-   if(w>0&&h>0){event.sample={x,y,w,h};sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}}
-  const drawn=rareDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
-  if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
-   for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
-   event.changedHeroPixels=changed;}
-  return drawn;
- };
+ ${depthTrackingSource('rare','__rareQA')}
 `+marker);
 }
 
@@ -110,7 +86,7 @@ function assertWalk(w,label){
  try{
   const preparePage=async context=>{
    const next=await context.newPage();next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.message));
-   next.on('response',r=>{if(r.status()>=400&&/rare|animais-raros|map-depth\/objects|sprites-combat-v2\/cocox|new-islands\/cocox/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
+   next.on('response',r=>{if(r.status()>=400&&/prototypes\/maps|east-blue-modular|rare|animais-raros|map-depth\/objects|sprites-combat-v2\/cocox|new-islands\/cocox/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
    // Read the actual served build; a stale dist must fail without borrowing checkout code.
    await next.route('**/game.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:instrument(await response.text())});});
    return next;
@@ -135,8 +111,8 @@ function assertWalk(w,label){
   const travel=async()=>{
    await openMap();await page.locator('[data-island=animais-raros]').click();await page.locator('[data-travel-area=rare]').click();
    await page.waitForFunction(()=>__mareDiagnostics().map.id==='rare'&&__rareQA.state()==='ready',null,{timeout:60000});
-   const selected=await page.evaluate(()=>new URL(MareMapExports.prepare('rare').src).pathname);
-   assert(selected.endsWith('/'+paintedArt.file),'catalog travel must select the new Rare Island painting');
+   const selected=await page.evaluate(()=>({state:MareEastBlueLiving.get('rare').state(),mode:MareMapExports.get('rare').spriteMode,objects:MareEastBlueLiving.get('rare').props().length}));
+   assert.deepEqual(selected,{state:'ready',mode:'modular',objects:188},'catalog travel must select the complete modular environment');
    const actual=await page.evaluate(()=>{const q=__rareQA;q.stop();q.snap();return {x:q.world.hero.x,y:q.world.hero.y};});
    assert.deepEqual(actual,spawn,'catalog travel must arrive at the new southern entrance');
    await readyHero('arrival');
@@ -160,7 +136,7 @@ function assertWalk(w,label){
   await page.goto(runtimeUrl,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__rareQA);
   await page.locator('#characterName').fill('Rare QA');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await ready();
   phase='preserved artwork';results.originalArt=[];
-  for(const asset of originalArt){
+  for(const asset of [...originalArt,paintedArt]){
    assert.equal(checksum(fs.readFileSync(path.join(root,asset.file))),asset.sha,'original checkout art: '+asset.file);
    const response=await page.request.get(new URL(asset.file,page.url()).href);assert.equal(response.status(),200,asset.file+' must ship in the served build');
    assert.equal(checksum(await response.body()),asset.sha,'served image bytes: '+asset.file);
@@ -172,63 +148,17 @@ function assertWalk(w,label){
   await page.evaluate(()=>__rareQA.fixture(16));
   phase='desktop arrival';await travel();
   await page.waitForFunction(()=>['cocox'].every(type=>MareSpriteCombatV2.status(type,'walk','south')==='ready'),null,{timeout:60000});
-  phase='new HD painting';
-  const newBytes=fs.readFileSync(path.join(root,paintedArt.file)),decodedSource=require('pngjs').PNG.sync.read(newBytes);
-  assert.deepEqual([decodedSource.width,decodedSource.height],[paintedArt.width,paintedArt.height],'the original generated PNG retains its native resolution');
-  assert.equal(checksum(newBytes),paintedArt.sha,'the complete generated painting must remain byte-identical');
-  Object.assign(paintedArt,{pixels:checksum(decodedSource.data)});
-  const newResponse=await page.request.get(new URL(paintedArt.file,page.url()).href);assert.equal(newResponse.status(),200,'the new painting must ship in dist');
-  assert.equal(checksum(await newResponse.body()),checksum(newBytes),'the shipped painting must match the complete source instead of a thumbnail or downscale');
-  const painting=await page.evaluate(async()=>{
-   const image=MareRareAnimals.prepare(),canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-   const c=canvas.getContext('2d');c.drawImage(image,0,0);const pixels=c.getImageData(0,0,canvas.width,canvas.height).data;
-   const hash=await crypto.subtle.digest('SHA-256',pixels),hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
-   return {src:new URL(image.src).pathname,natural:[image.naturalWidth,image.naturalHeight],declared:[MareRareAnimalsLayout.imageWidth,MareRareAnimalsLayout.imageHeight],pixels:hex,
-    selected:MareMapExports.prepare('rare')===image,mode:MareMapExports.get('rare').spriteMode,
-    regions:MareWorldDepth.regions('rare').map(r=>({id:r.id,type:r.type,assetId:r.assetId||null}))};
-  });
-  assert(painting.src.endsWith('/'+paintedArt.file),'the active renderer must use the new HD scene');
-  assert.deepEqual(painting.natural,[paintedArt.width,paintedArt.height]);assert.deepEqual(painting.declared,painting.natural);
-  assert.equal(painting.pixels,paintedArt.pixels,'native decoded pixels remain identical to the generated source');
-  assert.equal(painting.selected,true);assert.equal(painting.mode,'painted');
-  assert(painting.regions.length&&painting.regions.every(r=>r.type==='rare'&&!r.assetId),'painted silhouettes must not request or draw old object PNGs');results.painting=painting;
-  phase='painting camera crops';
-  const crops=await page.evaluate(()=>{
-   const image=MareRareAnimals.prepare(),checks=[];
-   for(const [x,y]of [[1420,1950],[1152,576],[1920,768]]){
-    const actual=document.createElement('canvas'),expected=document.createElement('canvas');
-    actual.width=expected.width=192;actual.height=expected.height=128;
-    const a=actual.getContext('2d'),b=expected.getContext('2d'),draw=a.drawImage.bind(a),calls=[];
-    a.drawImage=function(im,...args){calls.push({newScene:im===image,smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return draw(im,...args);};
-    a.translate(-x,-y);MareRareAnimals.ground(a,{x,y},192,128);
-    // Independent reference: place the entire source at world size, without
-    // reusing the renderer's crop calculation or drawing an intermediate bitmap.
-    b.imageSmoothingEnabled=true;b.imageSmoothingQuality='high';
-    b.drawImage(image,0,0,image.naturalWidth,image.naturalHeight,-x,-y,3072,2304);
-    const have=a.getImageData(4,4,184,120).data,want=b.getImageData(4,4,184,120).data;
-    let difference=0,badChannels=0,maxDifference=0,opaque=0;
-    for(let i=0;i<have.length;i++){
-     if(i%4===3){opaque+=Number(have[i]===255);continue;}
-     const delta=Math.abs(have[i]-want[i]);difference+=delta;badChannels+=Number(delta>3);maxDifference=Math.max(maxDifference,delta);
-    }
-    checks.push({x,y,calls,opaque,pixels:have.length/4,meanDifference:difference/(have.length*.75),badFraction:badChannels/(have.length*.75),maxDifference});
-   }
-   return checks;
-  });
-  for(const crop of crops){
-   assert(crop.calls.length&&crop.calls.every(call=>call.newScene&&call.smooth&&call.quality==='high'),'actual camera crops must use the new scene with high quality smoothing');
-   assert.equal(crop.opaque,crop.pixels,'camera crop must completely paint the viewport');
-   assert(crop.meanDifference<.25&&crop.badFraction<.01,'camera crop must match the complete source at world scale: '+JSON.stringify(crop));
-  }results.paintingCrops=crops;
+  phase='modular scene, motion and camera crops';
+  results.modular=await inspectModularScene(page,{mapId:'rare',qaName:'__rareQA',expectedObjects:188});
   const layout=await page.evaluate(()=>{const q=__rareQA,m=q.map(),d=MareMapExports.get('rare');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0})),outside:q.nav().walkable(8,8)};});
-  assert.deepEqual([layout.width,layout.height],[3072,2304],'the active world dimensions remain independent from the native source image');
+  assert.deepEqual([layout.width,layout.height],[3072,2304],'the active world retains the approved modular dimensions');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
   assert.deepEqual(layout.districts,districtIds);assert.equal(layout.mobs.length,8);
   assert.deepEqual(layout.mobs.map(m=>m.id).sort(),districtIds.flatMap(id=>[0,1].map(n=>'rare-'+id+'-'+n)).sort());
   assert(layout.mobs.every(m=>['cocox'].includes(m.type)&&m.level===18&&m.reachable),'all eight Cocox encounters must remain reachable and level 18');assert.equal(layout.outside,false);results.layout=layout;
-  const blockedPoints=[['treasure-summit',710,180],['mesa-face',700,400],['west-sea',100,1050],['east-sea',1350,1050]].map(([id,x,y])=>({id,source:{x,y},x:Math.round(x*3072/paintedArt.width*100)/100,y:Math.round(y*2304/paintedArt.height*100)/100}));
+  const blockedPoints=[['treasure-mesa',1500,1020],['vine-arch-foot',2043,633],['west-sea',100,2200],['east-sea',3000,2200]].map(([id,x,y])=>({id,x,y}));
   results.blockedTerrain=await page.evaluate(points=>points.map(p=>({...p,walkable:__rareQA.nav().walkable(p.x,p.y)})),blockedPoints);
-  for(const point of results.blockedTerrain)assert.equal(point.walkable,false,'the painted sea and inaccessible treasure rock must stay blocked: '+point.id);
+  for(const point of results.blockedTerrain)assert.equal(point.walkable,false,'the sea and inaccessible treasure rock must stay blocked: '+point.id);
   results.cocoxPointer=await page.evaluate(()=>__rareQA.cocoxProbe());
   assert.equal(results.cocoxPointer.inside,true,'the real Cocox pointer handler must accept its body');
   assert.equal(results.cocoxPointer.edgeInside,true,'the retained Cocox rectangle includes its horizontal edge');
@@ -241,25 +171,23 @@ function assertWalk(w,label){
   fs.writeFileSync(path.join(out,'rare-overview.png'),overviewBytes);
   await tour('desktop');
 
-  // Follow the two sides of the central rock, both clearings and the old
-  // crown. The palm return route is followed by the opposite depth-test route.
+  // Follow the authored clearings, northern path and open vine arch passage.
   results.exactRoutes=[];
-  for(const [id,x,y]of [['west-trail',479,419],['east-trail',923,458],['west-clearing',300,493],['east-clearing',1156,494],['old-crown-behind',1159,219],['old-crown-front',1195,329],['south-palm-front',880,730],['south-palm-behind',880,665]]){
+  for(const [id,x,y]of [['subbosque',730,1160],['mata-fechada',1080,1650],['copa-antiga',1510,1210],['caminho-norte',1560,650],['passagem-leste',2150,1130],['arco-passagem',2178,650],['chegada-trapiche',1504,1952]]){
    phase='exact route '+id;
-   const goal={x:Math.round(x*3072/paintedArt.width*100)/100,y:Math.round(y*2304/paintedArt.height*100)/100};
+   const goal={x,y};
    const route=await page.evaluate(point=>__rareQA.walk(point,.1),goal);assertWalk(route,phase);
-   assert(Math.hypot(route.hero.x-goal.x,route.hero.y-goal.y)<=.1,phase+' must reach the exact painted point without snapping its destination');
+   assert(Math.hypot(route.hero.x-goal.x,route.hero.y-goal.y)<=.1,phase+' must reach the exact authored world point without snapping its destination');
    if(results.exactRoutes.length)assert.deepEqual(route.before,results.exactRoutes.at(-1).hero,'exact routes must preserve continuous player movement');
    results.exactRoutes.push({id,source:{x,y},...route});
-   if(id==='east-clearing'||id==='old-crown-front')await shot('rare-'+id);
+   if(id==='passagem-leste'||id==='arco-passagem')await shot('rare-'+id);
   }
 
   phase='scenery depth';await readyHero('before depth');
-  const depth=await page.evaluate(()=>__rareQA.depthFixture());assert(depth.pixels>40,'the painted silhouette must visibly cover the behind fixture');
+  const depth=await page.evaluate(()=>__rareQA.depthFixture());assert(depth.pixels>40,'the independent scenery must visibly cover the behind fixture');
   results.depth=depth;depth.frames=[];depth.routes=[];
-  assert.equal(depth.type,'rare');assert.equal(depth.assetId,null);
-  assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth&&call.quality==='high'),'occlusion must crop the new painting at full source detail');
-  assert.equal(depth.emptyDraws,0,'the painting must not be redrawn when no actor is behind it');assert.equal(depth.frontDraws,0,'a front actor must not receive an opaque scenery redraw');
+  assert.equal(depth.drawn,true,'the modular prop must render independently of actors');
+  assert(depth.drawCalls>0,'the landmark must use its separate approved sprite');
   for(const side of ['behind','front']){
    const route=await page.evaluate(point=>__rareQA.walk(point,.1),depth[side]);assertWalk(route,'depth '+side);
    assert(Math.hypot(route.hero.x-depth[side].x,route.hero.y-depth[side].y)<=.1,'depth route must reach the exact authored point');depth.routes.push({side,...route});
@@ -267,10 +195,10 @@ function assertWalk(w,label){
    const events=await page.evaluate(id=>__rareQA.depthOrder(id),depth.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===depth.id);
    depth.frames.push({side,heroIndex:hero,sceneryIndex:scenery,scenery:events[scenery]});
    assert(hero>=0&&scenery>=0,'the real frame must process both the hero and scenery in depth order');
-   assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the painted silhouette');
+   assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the independent scenery');
    if(side==='behind'){
     assert.equal(events[scenery].drawn,true,'the actual world frame must paint the silhouette over the hero behind it');
-    assert(events[scenery].changedHeroPixels>40,'the actual painting pass must replace visible pixels in the hero body area: '+JSON.stringify(events[scenery]));depth.changedHeroPixels=events[scenery].changedHeroPixels;
+    assert(events[scenery].changedHeroPixels>40,'the actual object pass must replace visible pixels in the hero body area: '+JSON.stringify(events[scenery]));depth.changedHeroPixels=events[scenery].changedHeroPixels;
    }
    await shot('rare-depth-'+side);
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
@@ -299,9 +227,9 @@ function assertWalk(w,label){
   const bounds=await page.locator('#panelOverlay .dialog').boundingBox();assert(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=394&&bounds.y+bounds.height<=853,'the mobile catalog must fit inside the viewport');
   assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the mobile catalog must not overflow horizontally');await shot('rare-catalog-mobile');
   await page.locator('#closePanel').click();await travel();
-  results.mobile=await page.evaluate(()=>{const image=MareRareAnimals.prepare(),canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
-  assert.deepEqual(results.mobile.natural,[paintedArt.width,paintedArt.height]);assert(results.mobile.src.endsWith('/'+paintedArt.file),'mobile must keep the complete HD source');
-  assert.equal(results.mobile.zoom,1,'adding the painting must not force a new global zoom');
+  results.mobile=await page.evaluate(()=>{const renderer=MareEastBlueLiving.get('rare'),canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],snapshot:renderer.snapshot(),mode:MareMapExports.get('rare').spriteMode,zoom:__mareDiagnostics().camera.zoom};});
+  assert.equal(results.mobile.mode,'modular');assert.equal(results.mobile.snapshot.status,'ready');assert.equal(results.mobile.snapshot.objects,188,'mobile must load the complete modular environment');
+  assert.equal(results.mobile.zoom,1,'integrating the modular scene must not force a new global zoom');
   assert(results.mobile.backing.every((v,i)=>Math.abs(v-results.mobile.css[i])<=1),'the established logical canvas scale stays unchanged at DPR 2');
   await shot('rare-entrada-mobile');
   const mobileShot=fs.readFileSync(path.join(out,'rare-entrada-mobile.png'));

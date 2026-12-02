@@ -18,7 +18,7 @@ const mapNames = [
   '0076_alubarna_city_hd_map.sql', '0077_boss_arena_hd_map.sql', '0078_marineford_hd_map.sql',
 ];
 const mainWorld = '7a6056d9a7974974d6d1dc4bc811b4bf9a582901cf6f42d3378ad6fe5f973262';
-const shippedWorld = '3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f';
+const shippedWorld = '98ff72670e18197a4cf309336da876b204b0c166bb59af56e1ba51e12a77f15e';
 const immutableTables = ['character_level_ledger', 'character_commands', 'game_inventory', 'game_inventory_events', 'dungeon_victories', 'dungeon_claims'];
 
 async function migrationHistory(pool: pg.Pool) {
@@ -81,7 +81,7 @@ for (const release of ['main', 'maps'] as const) {
         assert.equal(await isDatabaseReady(pool), false);
 
         const executions = await Promise.all([applyMigrations(pool), applyMigrations(pool)]);
-        assert.deepEqual(executions.flat().sort(), [...(release === 'main' ? mapNames : progressionNames), '0079_character_cosmetics.sql', '0080_account_kairoseki.sql', '0081_kairoseki_shop.sql', '0082_impel_down_hd_map.sql', '0083_journal_updates.sql','0084_port_chat.sql','0085_display_titles.sql','0086_lobby_channels.sql','0087_crew_chat.sql','0088_beta_luffy_trade.sql','0089_profile_consumables.sql','0090_contract_activity_receipts.sql','0091_stack_pearl_boxes.sql','0092_stack_identical_consumables.sql','0093_chat_interactions.sql']);
+        assert.deepEqual(executions.flat().sort(), [...(release === 'main' ? mapNames : progressionNames), '0079_character_cosmetics.sql', '0080_account_kairoseki.sql', '0081_kairoseki_shop.sql', '0082_impel_down_hd_map.sql', '0083_journal_updates.sql','0084_port_chat.sql','0085_display_titles.sql','0086_lobby_channels.sql','0087_crew_chat.sql','0088_beta_luffy_trade.sql','0089_profile_consumables.sql','0090_contract_activity_receipts.sql','0091_stack_pearl_boxes.sql','0092_stack_identical_consumables.sql','0093_chat_interactions.sql','0094_east_blue_modular_maps.sql']);
         assert.equal(executions.filter(names => names.length).length, 1);
         const after = await characterState(pool, character.id);
         assert.deepEqual(after, {
@@ -99,7 +99,7 @@ for (const release of ['main', 'maps'] as const) {
           name, checksum: createHash('sha256').update((await readFile(new URL(name, source), 'utf8')).replaceAll('\r\n', '\n')).digest('hex'),
         })));
         assert.deepEqual(completeHistory.map(({ name, checksum }) => ({ name, checksum })), expectedHistory);
-        assert.equal(completeHistory.length, 87);
+        assert.equal(completeHistory.length, 97);
         assert.equal(await isDatabaseReady(pool), true);
         assert.deepEqual(await applyMigrations(pool), []);
         assert.deepEqual(await characterState(pool, character.id), after);

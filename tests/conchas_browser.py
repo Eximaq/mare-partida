@@ -1,4 +1,4 @@
-"""Cidade das Conchas HD map, southern entry and level-8 Helmeppo patrols."""
+"""Cidade das Conchas modular map, southern entry and level-8 Helmeppo patrols."""
 import copy
 import json
 import os
@@ -53,7 +53,7 @@ def travel(page):
     }""")
     page.wait_for_function(
         "document.querySelector('#worldLoading').dataset.state==='ready' && "
-        "MareWorldDepth.state('conchas')==='ready' && "
+        "MareEastBlueLiving.get('conchas').state()==='ready' && "
         "['idle','walk','attack','hurt'].every(a=>MareSpriteCombatV2.status('helmeppo',a,'south')==='ready')"
     )
     page.clock.pause_at(page.evaluate("new Date(Date.now() + 1000).toISOString()"))
@@ -113,14 +113,14 @@ with sync_playwright() as playwright:
         expected_geometry = page.evaluate("""() => {
             const scene = MareMapExports.get('conchas');
             return {id: 'conchas', width: scene.width, height: scene.height,
-                source: scene.groundUrl, mode: scene.spriteMode};
+                mode: scene.spriteMode};
         }""")
         assert {key: current["map"][key] for key in ("id", "width", "height")} == {
             key: expected_geometry[key] for key in ("id", "width", "height")
         }, current["map"]
-        assert expected_geometry["source"] == "assets/conchas-marine/shells-town/scene-hd.png"
-        assert expected_geometry["mode"] == "painted"
-        # The new scene has independent image pixels and world coordinates.
+        assert (expected_geometry["width"], expected_geometry["height"]) == (3072, 2304)
+        assert expected_geometry["mode"] == "modular"
+        # The modular scene keeps world coordinates independent of its atlases.
         # Check the installed entry and the actor's real arrival, preserving
         # the stable southern sector without the old PixelLab cell constraint.
         entry = page.evaluate("""() => ({
@@ -138,9 +138,10 @@ with sync_playwright() as playwright:
         assert page.evaluate("MareHunt.get('swamp').boss") is None
         assert page.evaluate("""() => {
             const expected = MareMapExports.get('conchas');
-            const image = MareMapExports.prepare('conchas');
-            return image.naturalWidth === expected.imageWidth && image.naturalHeight === expected.imageHeight
-                && MareWorldDepth.regions('conchas').length === expected.props.length;
+            const renderer = MareEastBlueLiving.get('conchas'), props = renderer.props();
+            const ids = new Set(expected.props.map(p => p.id));
+            return renderer.state() === 'ready' && props.length === 123
+                && props.length === ids.size && props.every(p => ids.has(p.id));
         }""")
         assert page.evaluate("MareSpriteCombatV2.status('helmeppo','attack','south')==='ready'")
         assert page.evaluate("MareNewIslandArt.layout({...__mareDiagnostics().mobs[0],attackAnim:.4}).action") == "attack"
@@ -159,7 +160,7 @@ with sync_playwright() as playwright:
             assert saved[key] == high[key], key
         assert saved["area"] == "swamp" and saved["level"] == 20
         context.close()
-        print("Conchas HD load, south spawn, Helmeppo and save compatibility", size, "passed", flush=True)
+        print("Conchas modular load, south spawn, Helmeppo and save compatibility", size, "passed", flush=True)
 
     context, page = open_page(browser, high)
     travel(page)

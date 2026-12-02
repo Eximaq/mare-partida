@@ -50,7 +50,8 @@ test('Alubarna release preserves current battles, unrelated worlds and unknown s
   const same=structuredClone(current);E.upgradeBalance(current);assert.deepEqual(current,same);
   const unknown=saved(area,'f'.repeat(64)),before=structuredClone(unknown);E.upgradeBalance(unknown);assert.deepEqual(unknown,before);
  }
- for(const area of ['beach','swamp','orange','enies-lobby-01','rare','syrup','baratie','arlong','loguetown','skypiea-01','alabasta']){
+ // The four modular East Blue maps now have their own geometry upgrade.
+ for(const area of ['enies-lobby-01','syrup','baratie','arlong','loguetown','skypiea-01','alabasta']){
   const other=E.create(area,stats,now,()=>.5);other.rulesHash=prior;other.pending={targetId:other.mobs[0].id,remaining:.4};
   const expected={...structuredClone(other),rulesHash:E.rulesHash};E.upgradeBalance(other);assert.deepEqual(other,expected);
  }

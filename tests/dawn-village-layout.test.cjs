@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {load}=require('../world-catalog.cjs');
-const A=require('../archipelago.js'),H=require('../hunt-system.js'),B=require('../monster-behavior.js');
-const scene=()=>require('../world-map-exports.js').get('dawn');
+const {load}=require('./helpers/historical-painted-catalog.cjs');
+const A=require('../archipelago.js'),H=require('../hunt-system.js'),B={slots:area=>load().slots(area)};
+const scene=()=>load().scene('dawn');
 const sectors=['cais','corsarios','estaleiro','mercado','ancoras','farol','caldeira'];
 
-test('travelling to Dawn loads Foosha while preserving the seven hunts and existing encounter identities',()=>{
+test('historical painted Dawn: travelling to Dawn loads Foosha while preserving the seven hunts and existing encounter identities',()=>{
  const w=load(),s=scene();
- assert.equal(s.groundUrl,'assets/dawn-village/foosha/scene-hd.png','Dawn must use the new Foosha painting');
+ assert.equal(s.groundUrl,'assets/dawn-village/foosha/scene-hd.png','historical Dawn retains the Foosha painting');
  assert.equal(A.get('dawn').area,'beach');
  assert.deepEqual(H.get('beach').sectors.map(s=>s.id),sectors);
  assert.deepEqual(B.slots('beach').map(s=>s.id),[...sectors.flatMap(s=>['beach-'+s+'-0','beach-'+s+'-1']),'beach-boss']);
@@ -26,7 +26,7 @@ function walk(nav,from,to,label){
  assert(Math.hypot(actor.x-to.x,actor.y-to.y)<.1,label+' reaches its exact destination');
 }
 
-test('all seven village sectors, fourteen encounters, boss and return pier connect on client and server',()=>{
+test('historical painted Dawn: all seven village sectors, fourteen encounters, boss and return pier connect on client and server',()=>{
  const w=load(),s=scene(),map=w.maps.dawn;
  assert.equal(s.groundUrl,'assets/dawn-village/foosha/scene-hd.png');
  for(const [label,nav]of [['client',w.originalNavigation('dawn')],['server',w.navigation('dawn')]]){
@@ -36,7 +36,7 @@ test('all seven village sectors, fourteen encounters, boss and return pier conne
  }
 });
 
-test('Foosha keeps the ocean, cliff faces, tree roots and building foundations outside navigation',()=>{
+test('historical painted Dawn: Foosha keeps the ocean, cliff faces, tree roots and building foundations outside navigation',()=>{
  const w=load(),point=(x,y)=>({x:x*3072/1448,y:y*2304/1086});
  for(const [label,nav]of [['client',w.originalNavigation('dawn')],['server',w.navigation('dawn')]]){
   for(const [name,x,y]of [['ocean',1000,1000],['coastal cliff',493,865],
@@ -54,7 +54,7 @@ test('Foosha keeps the ocean, cliff faces, tree roots and building foundations o
  }
 });
 
-test('a click beside the north garden fence reaches the exact point through real movement',()=>{
+test('historical painted Dawn: a click beside the north garden fence reaches the exact point through real movement',()=>{
  const w=load(),target={x:555*3072/1448,y:341*2304/1086};
  for(const [label,nav]of [['client',w.originalNavigation('dawn')],['server',w.navigation('dawn')]]){
   walk(nav,w.maps.dawn.spawn,target,label+' north garden fence');
@@ -62,7 +62,7 @@ test('a click beside the north garden fence reaches the exact point through real
  }
 });
 
-test('the northeast woodland road stays connected through its bend in both directions',()=>{
+test('historical painted Dawn: the northeast woodland road stays connected through its bend in both directions',()=>{
  const w=load();
  for(const [label,nav]of [['client',w.originalNavigation('dawn')],['server',w.navigation('dawn')]]){
   for(const [x,y]of [[1324,135],[1344,154],[1365,175],[1376,216],[1359,103]]){

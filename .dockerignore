@@ -68,6 +68,17 @@
 !dawn-village-map-data.js
 !conchas-marine-map-data.js
 !orange-town-map-data.js
+!east-blue-modular-map-data.js
+!prototypes/
+!prototypes/maps/
+!prototypes/maps/dawn/
+!prototypes/maps/dawn/map-data.js
+!prototypes/maps/conchas/
+!prototypes/maps/conchas/map-data.js
+!prototypes/maps/orange/
+!prototypes/maps/orange/map-data.js
+!prototypes/maps/rare/
+!prototypes/maps/rare/map-data.js
 !alabasta-desert-map-data.js
 !alubarna-city-map-data.js
 !boss-arena-map-data.js

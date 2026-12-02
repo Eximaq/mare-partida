@@ -138,19 +138,24 @@
   async function freezeSurface(surface){
     return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Falha no cache de terreno'));im.src=surface.toDataURL('image/png');});
   }
-  async function init(){if(ready)return;if(loadPromise)return loadPromise;loadPromise=(async()=>{
+  async function init(options={}){if(ready)return;if(loadPromise)return loadPromise;loadPromise=(async()=>{
     if(typeof document==='undefined')return;
     if(!ambient)throw new Error('Carregue world-ambient-motion.js antes de world.js.');
     const embedded=root.DAWN_EMBEDDED_ASSETS||{};
-    await Promise.all(Object.entries(M.assets).map(([name,url])=>new Promise((resolve,reject)=>{
-      const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=embedded[name]||url;
+    await Promise.all(Object.entries(M.assets).filter(([name])=>options.includeHero!==false||!/^luffy/i.test(name)).map(([name,url])=>new Promise((resolve,reject)=>{
+      const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=embedded[name]||(options.resolveAsset?options.resolveAsset(url,name):url);
     })));
-    if(!root.DawnLuffyMetadata)throw new Error('Metadados da skin Luffy ausentes.');
+    if(options.includeHero!==false&&!root.DawnLuffyMetadata)throw new Error('Metadados da skin Luffy ausentes.');
     shadows=canvas(M.width,M.height);createSprites();makeGround();
     // Immutable image caches avoid copying live canvases during water distortion.
     [groundImage,shadowImage,waterTexture,foamTexture]=await Promise.all([ground,shadows,waterTexture,foamTexture].map(freezeSurface));
     for(const name of Object.keys(sprites))sprites[name]=await freezeSurface(sprites[name]);
     for(const rigging of Object.values(riggingSprites))rigging.image=await freezeSurface(rigging.image);
+    if(options.includeHero===false){
+      // The live game owns its character and needs only immutable scene layers.
+      ground.width=1;shadows.width=1;images={};
+      for(const key of Object.keys(shadowSprites)){shadowSprites[key].width=1;delete shadowSprites[key];}
+    }
     ready=true;
   })();return loadPromise;}
   function drawWindmill(ctx,p,t){
@@ -279,15 +284,22 @@
       ctx.beginPath();ctx.moveTo(x-9,y-flap);ctx.quadraticCurveTo(x-5,y-4,x,y);ctx.quadraticCurveTo(x+5,y-4,x+9,y-flap);ctx.stroke();
     }
   }
+  // World-space stages let the actual game depth-sort scenery with all actors.
+  function drawGround(ctx,camera,t=0){
+    if(!ready)return false;
+    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),w=Math.max(0,Math.min(M.width,camera.x+camera.width)-x),h=Math.max(0,Math.min(M.height,camera.y+camera.height)-y);
+    if(w&&h){ctx.drawImage(groundImage,x,y,w,h,x,y,w,h);waterAnimation(ctx,t,camera);ctx.drawImage(shadowImage,x,y,w,h,x,y,w,h);}
+    ambient.sand(ctx,sandZones,t/1000,camera);
+    ctx.restore();return true;
+  }
   function draw(ctx,camera,t=0,player=null,opts={}){
     const cw=camera.width*camera.zoom,ch=camera.height*camera.zoom;ctx.save();ctx.fillStyle='#419c9c';ctx.fillRect(0,0,cw,ch);if(!ready){ctx.restore();return;}
     // Ambient time freezes at its last pose. The actor keeps the original clock.
     // A minimap snapshot must not rewind the live clock's source timestamp.
     const motionTime=opts.snapshot?t:ambientClock.sample(t/1000,!waterMotion)*1000;
     ctx.scale(camera.zoom,camera.zoom);ctx.translate(-camera.x,-camera.y);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),w=Math.max(0,Math.min(M.width,camera.x+camera.width)-x),h=Math.max(0,Math.min(M.height,camera.y+camera.height)-y);
-    if(w&&h){ctx.drawImage(groundImage,x,y,w,h,x,y,w,h);waterAnimation(ctx,motionTime,camera);ctx.drawImage(shadowImage,x,y,w,h,x,y,w,h);}
-    ambient.sand(ctx,sandZones,motionTime/1000,camera);
+    drawGround(ctx,camera,motionTime);
     const visible=M.objects.filter(p=>visualX(p)+p.w+160>camera.x&&visualX(p)-160<camera.x+camera.width&&p.base+40>camera.y&&p.y-160<camera.y+camera.height);
     const list=visible.map(p=>({base:p.base,prop:p}));if(player)list.push({base:player.y,player});list.sort((a,b)=>a.base-b.base);
     for(const o of list)if(o.player)drawPlayer(ctx,player,t);else drawProp(ctx,o.prop,motionTime,player);
@@ -301,6 +313,6 @@
   }
   function renderOverview(c){if(!ready)return;const ctx=c.getContext('2d'),zoom=Math.min(c.width/M.width,c.height/M.height);ctx.clearRect(0,0,c.width,c.height);draw(ctx,{x:0,y:0,width:c.width/zoom,height:c.height/zoom,zoom},3100,{x:1020,y:1230,dir:'south',walking:false},{overview:true,snapshot:true});}
   function getLayerCounts(){return{terrain:6,objects:M.objects.length,colliders:feet.length,interactions:M.interactions.length,trees:M.objects.filter(p=>/^tree/.test(p.kind)).length,vegetation:M.objects.filter(p=>p.vegetation).length,buildings:M.objects.filter(p=>['bar','cottage','cottageGreen','mill','fisher','smith','market'].includes(p.kind)).length,animated:1+M.objects.filter(p=>/^tree/.test(p.kind)||p.vegetation||p.water||p.kind==='mill').length,shadows:M.objects.filter(p=>!p.water).length};}
-  root.DawnWorld={init,draw,isWalkable,findPath,move,renderOverview,getLayerCounts,setWaterMotion(enabled){waterMotion=!!enabled;return waterMotion;},get waterMotion(){return waterMotion;},get assetsReady(){return ready;},get groundCanvas(){return ground;},get shadowCanvas(){return shadows;}};
+  root.DawnWorld={init,draw,layers:{ground:drawGround,prop(ctx,p,t,camera){drawProp(ctx,p,t,null,camera);},foreground(ctx,camera,t){atmosphere(ctx,t,camera);}},isWalkable,findPath,move,renderOverview,getLayerCounts,setWaterMotion(enabled){waterMotion=!!enabled;return waterMotion;},get waterMotion(){return waterMotion;},get assetsReady(){return ready;},get groundCanvas(){return ground;},get shadowCanvas(){return shadows;}};
   if(typeof module!=='undefined')module.exports=root.DawnWorld;
 })(globalThis);

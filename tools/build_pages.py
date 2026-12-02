@@ -45,6 +45,17 @@ web_files += ['sabaody-living-data.js', 'sabaody-living-terrain.js', 'sabaody-li
 web_files += ['loguetown-living-data.js', 'loguetown-living-objects.js', 'loguetown-living-terrain.js', 'loguetown-living-world.js']
 web_files += ['thriller-living-data.js', 'thriller-living-objects.js', 'thriller-living-terrain.js', 'thriller-living-world.js']
 web_files += ['alabasta-living.js', 'prototypes/maps/alabasta/map-data.js', 'prototypes/maps/alabasta/terrain.js', 'prototypes/maps/alabasta/ambient.js']
+web_files += ['east-blue-modular-map-data.js', 'east-blue-modular-world.js']
+web_files += ['prototypes/maps/dawn/map-data.js', 'prototypes/maps/dawn/terrain.js',
+              'prototypes/maps/dawn/wind.js', 'prototypes/maps/dawn/shore-motion.js',
+              'prototypes/maps/dawn/world.js']
+web_files += ['prototypes/maps/conchas/map-data.js', 'prototypes/maps/conchas/terrain.js',
+              'prototypes/maps/conchas/wind.js', 'prototypes/maps/conchas/shore-motion.js',
+              'prototypes/maps/conchas/ambient.js', 'prototypes/maps/conchas/world.js']
+web_files += ['prototypes/maps/orange/map-data.js', 'prototypes/maps/orange/terrain.js',
+              'prototypes/maps/orange/wind.js', 'prototypes/maps/orange/shore-motion.js',
+              'prototypes/maps/orange/ambient.js', 'prototypes/maps/orange/world.js']
+web_files += ['prototypes/maps/rare/map-data.js', 'prototypes/maps/rare/terrain.js', 'prototypes/maps/rare/world.js']
 web_files += ['world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','loguetown-world.js','arlong-world.js','baratie-world.js','syrup-world.js', 'rare-animals-map-data.js', 'rare-animals-world.js','dawn-village-map-data.js','dawn-village-world.js','conchas-marine-map-data.js','conchas-marine-world.js','orange-town-map-data.js','orange-town-world.js','alabasta-desert-map-data.js','alabasta-desert-world.js','alubarna-city-map-data.js','alubarna-city-world.js','boss-arena-map-data.js','boss-arena-world.js','marineford-map-data.js','marineford-world.js','world-map-exports.js','quest-dungeons-data.js','quest-dungeons-world.js','boss-dungeon-system.js','boss-dungeon-combat.js','dungeon-boss-art-data.js','boss-dungeon-ui.js','save-writer.js','boss-dungeons.css']
 web_files += ['rank-a-data.js', 'rank-a-expansion.js', 'rank-a-system.js', 'character-appearance.js', 'character-studio.js', 'character-studio.css', 'headgear-visibility.js', 'player-rework-runtime.js', 'player-rework-hair-anatomy-hd.js', 'player-rework-skin-hd.js', 'player-rework-base-hd.js', 'player-rework-hd-assets.js', 'player-rework-weapon-native-hd.js', 'player-rework-female-equipment-hd.js', 'player-rework-eye-styles-hd.js', 'player-rework-female-named-hair-hd.js', 'player-rework-native-hd.js', 'player-rework-default-hd.js', 'player-rework-outfit-carry-overlay-hd.js', 'player-rework-outfit-overlay-hd.js', 'player-rework-weapon-carry-hd.js', 'player-rework-modular-outfits-hd.js', 'player-rework-head-family.js', 'native-head-compat.js', 'player-rework-original-hair-helmets-hd.js', 'player-rework-test.js', 'player-rework-zip.js', 'player-rework-weapons.js', 'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js', 'paper-doll-96-lobby.js', 'paper-doll-look-data.js', 'paper-doll-look.js', 'paper-doll-coverage.js', 'paper-doll-look.css', 'sprite-combat-v2-data.js', 'sprite-combat-v2.js', 'cp9-monsters.js', 'cp9-sprites.js', 'ui-navigator.css', 'character-hud.js', 'rank-s-data.js', 'rank-s-system.js', 'rank-s-rework-data.js', 'rank-s-rework.js', 'paramecia-rework-data.js', 'paramecia-rework-manifest.js', 'jiki-assembly-art.js']
 web_files += ['sword-compendium.js','sword-compendium-ui.js','sword-compendium-ui.css','daily-sword-arena-data.js','sword-event-art.js']
@@ -155,6 +166,25 @@ art_paths = [
     'pixellab-pip-generations/ilha-porto-20261018/ocean-sand.png',
     'pixellab-pip-generations/ilha-porto-20261018/sand-grass.png',
     'pixellab-pip-generations/porto-compacto-20261018/harbor-props.png',
+]
+# The integrated East Blue maps share Dawn's environment sheets. Their previews,
+# demonstration Luffy, metadata and duplicate copies are not runtime resources.
+art_paths += [
+    'prototypes/maps/dawn/assets/dawn-materials-v3.png',
+    'prototypes/maps/dawn/assets/dawn-ground-details-v3.png',
+    'prototypes/maps/dawn/assets/dawn-plants-v4.png',
+    'prototypes/maps/dawn/assets/dawn-buildings-v2.png',
+    'prototypes/maps/dawn/assets/dawn-nature-v2.png',
+    'prototypes/maps/dawn/assets/dawn-objects.png',
+    'prototypes/maps/dawn/assets/dawn-props-v2.png',
+    'prototypes/maps/conchas/assets/conchas-architecture.png',
+    'prototypes/maps/conchas/assets/conchas-objects.png',
+    'prototypes/maps/orange/assets/orange-architecture.png',
+    'prototypes/maps/orange/assets/orange-landmarks.png',
+    'prototypes/maps/orange/assets/orange-props.png',
+    'prototypes/maps/rare/assets/rare-materials.png',
+    'prototypes/maps/rare/assets/rare-flora.png',
+    'prototypes/maps/rare/assets/rare-landmarks.png',
 ]
 for relative in art_paths:
     source = ROOT/relative

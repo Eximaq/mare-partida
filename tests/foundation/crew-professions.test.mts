@@ -76,10 +76,10 @@ test('map deployment clears obsolete movement and preserves progress and Doctor 
   battle.rulesHash='063ad6d7e40b3146f8542e122e64cff8078b7eb61c49b0722d7e32044be2b461';
   const before=structuredClone(battle);
   engine.upgradeBalance(battle);
-  assert.deepEqual(battle,{...before,rulesHash:engine.rulesHash,auto:false,actionLockUntil:0,autoRoute:null,skillJob:null,unreachableUntil:{}});
+  assert.deepEqual(battle,{...before,rulesHash:engine.rulesHash,auto:false,actionLockUntil:0,peerPoseFloor:0,autoRoute:null,skillJob:null,unreachableUntil:{}});
   battle.auto=true;
   const without=structuredClone(battle);
-  const step=(b:typeof battle,potionHealingBonus:number)=>engine.step(b,{hero:{...hero},nav,stats,classId:'brawler',factionId:'pirate',level:1,now:1250,dt:.25,rng:()=>.5,potions:1,potionHealingBonus});
+  const step=(b:typeof battle,potionHealingBonus:number)=>engine.step(b,{hero:{...hero},nav,stats,classId:'brawler',factionId:'pirate',level:1,now:1250,dt:.25,rng:()=>.5,potions:1,potionHealingBonus,preferences:{autoHealthPotion:true,healthPotionPercent:40}});
   assert.equal(step(without,0).potionsUsed,1);
   assert.equal(step(battle,.10).potionsUsed,1);
   assert(Math.abs(battle.hp-without.hp-require('../../item-catalog.js').potionRecovery(stats.maxHP)*.10)<1e-6);

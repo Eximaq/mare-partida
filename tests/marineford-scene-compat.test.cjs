@@ -56,7 +56,8 @@ test('the Marineford release leaves the new boss dungeon, private rehearsal, unr
  const dungeon=E.create(null,stats,now,()=>.5),hero={};E.enterDungeon(dungeon,'alvida',{runId:'run',encounterId:'encounter',spawnId:'spawn',phase:'running'},stats,hero);
  dungeon.pending={targetId:'spawn',remaining:.4};dungeon.mobs[0].dungeonAttack={elapsed:.2};
  const privateBoss=structuredClone(dungeon);delete privateBoss.dungeon;privateBoss.weeklyBossInstanceId='private';privateBoss.weeklyBossTest=true;privateBoss.mobs[0].source='weekly-boss';
- for(const b of [dungeon,privateBoss,...[null,'beach','alubarna-01','alabasta','enies-lobby-01','thriller-bark-01','sabaody-01'].map(area=>E.create(area,stats,now,()=>.5))]){
+ // Syrup retains its geometry while the four first East Blue maps are promoted.
+ for(const b of [dungeon,privateBoss,...[null,'syrup','alubarna-01','alabasta','enies-lobby-01','thriller-bark-01','sabaody-01'].map(area=>E.create(area,stats,now,()=>.5))]){
   b.rulesHash=prior;const expected={...structuredClone(b),rulesHash:E.rulesHash};E.upgradeBalance(b);assert.deepEqual(b,expected);
  }
  for(const hash of [E.rulesHash,'f'.repeat(64)]){const b=saved('marineford-01',hash),before=structuredClone(b);E.upgradeBalance(b);assert.deepEqual(b,before);}

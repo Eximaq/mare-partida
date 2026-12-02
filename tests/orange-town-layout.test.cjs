@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {load}=require('../world-catalog.cjs');
-const A=require('../archipelago.js'),H=require('../hunt-system.js'),B=require('../monster-behavior.js');
-const scene=()=>require('../world-map-exports.js').get('orange');
+const {load}=require('./helpers/historical-painted-catalog.cjs');
+const A=require('../archipelago.js'),H=require('../hunt-system.js'),B={slots:area=>load().slots(area)};
+const scene=()=>load().scene('orange');
 const sectors=['cais','rua','praca','armazens','jardins'];
 
-test('travelling to Orange Town opens the new port city and preserves five Mr3/Cabaji hunts',()=>{
+test('historical painted Orange: travelling to Orange Town opens the new port city and preserves five Mr3/Cabaji hunts',()=>{
  const w=load(),s=scene();
- assert.equal(s.groundUrl,'assets/orange-town/port-town/scene-hd.png','Orange Town must use the new port city painting');
+ assert.equal(s.groundUrl,'assets/orange-town/port-town/scene-hd.png','historical Orange retains the port city painting');
  assert.equal(A.get('orange-town').area,'orange');
  assert.deepEqual(H.get('orange').sectors.map(s=>s.id),sectors);
  assert.deepEqual(B.slots('orange').map(s=>s.id),sectors.flatMap(s=>['orange-'+s+'-0','orange-'+s+'-1']));
@@ -26,7 +26,7 @@ function walk(nav,from,to,label){
  assert(Math.hypot(actor.x-to.x,actor.y-to.y)<.1,label+' reaches the exact destination');
 }
 
-test('the arrival, five sectors, ten encounters and town landmarks connect on client and server',()=>{
+test('historical painted Orange: the arrival, five sectors, ten encounters and town landmarks connect on client and server',()=>{
  const w=load(),s=scene(),map=w.maps.orange;
  assert.equal(s.groundUrl,'assets/orange-town/port-town/scene-hd.png');
  for(const [label,nav]of [['client',w.originalNavigation('orange')],['server',w.navigation('orange')]]){
@@ -36,8 +36,8 @@ test('the arrival, five sectors, ten encounters and town landmarks connect on cl
  }
 });
 
-test('painted boards, stone streets, building bases and seawater retain their physical materials',()=>{
- const w=load(),layout=require('../orange-town-map-data.js');
+test('historical painted Orange: painted boards, stone streets, building bases and seawater retain their physical materials',()=>{
+ const w=load(),layout=w.orangeLayout;
  const point=([x,y])=>({x:x*3072/1448,y:y*2304/1086});
  const floors=[['pier',[724,920],'madeira'],['quay',[724,790],'cimento'],
   ['pet shop frontage',[170,740],'cimento'],['upper stairs',[796,217],'cimento']];

@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {load}=require('../world-catalog.cjs');
-const A=require('../archipelago.js'),H=require('../hunt-system.js'),B=require('../monster-behavior.js');
-const scene=()=>require('../world-map-exports.js').get('conchas');
+const {load}=require('./helpers/historical-painted-catalog.cjs');
+const A=require('../archipelago.js'),H=require('../hunt-system.js'),B={slots:area=>load().slots(area)};
+const scene=()=>load().scene('conchas');
 const sectors=['areia-sul','caminho-central','ruas-do-porto','praca-das-conchas'];
 
-test('travelling to Shells Town opens the Marine courtyard and preserves the four Helmeppo hunts',()=>{
+test('historical painted Conchas: travelling to Shells Town opens the Marine courtyard and preserves the four Helmeppo hunts',()=>{
  const w=load(),s=scene();
- assert.equal(s.groundUrl,'assets/conchas-marine/shells-town/scene-hd.png','Conchas must use the new Marine courtyard painting');
+ assert.equal(s.groundUrl,'assets/conchas-marine/shells-town/scene-hd.png','historical Conchas retains the Marine courtyard painting');
  assert.equal(A.get('conchas').area,'swamp');
  assert.deepEqual(H.get('swamp').sectors.map(s=>s.id),sectors);
  assert.deepEqual(B.slots('swamp').map(s=>s.id),sectors.flatMap(s=>['swamp-'+s+'-0','swamp-'+s+'-1']));
@@ -26,7 +26,7 @@ function walk(nav,from,to,label){
  assert(Math.hypot(actor.x-to.x,actor.y-to.y)<.1,label+' reaches the exact destination');
 }
 
-test('the arrival, four sectors, eight encounters and courtyard landmarks connect on client and server',()=>{
+test('historical painted Conchas: the arrival, four sectors, eight encounters and courtyard landmarks connect on client and server',()=>{
  const w=load(),s=scene(),map=w.maps.conchas;
  assert.equal(s.groundUrl,'assets/conchas-marine/shells-town/scene-hd.png');
  for(const [label,nav]of [['client',w.originalNavigation('conchas')],['server',w.navigation('conchas')]]){
@@ -36,7 +36,7 @@ test('the arrival, four sectors, eight encounters and courtyard landmarks connec
  }
 });
 
-test('the Marine walls, houses, sea and cross base block movement while both sides of Zoro remain open',()=>{
+test('historical painted Conchas: the Marine walls, houses, sea and cross base block movement while both sides of Zoro remain open',()=>{
  const w=load(),point=(x,y)=>({x:x*3072/1448,y:y*2304/1086});
  for(const [label,nav]of [['client',w.originalNavigation('conchas')],['server',w.navigation('conchas')]]){
   for(const [name,x,y]of [['sea',250,1030],['quay face',500,985],
@@ -54,7 +54,7 @@ test('the Marine walls, houses, sea and cross base block movement while both sid
  }
 });
 
-test('the pier excludes blue water beside its supports and keeps both board edges connected',()=>{
+test('historical painted Conchas: the pier excludes blue water beside its supports and keeps both board edges connected',()=>{
  const w=load(),point=(x,y)=>({x:x*3072/1448,y:y*2304/1086});
  for(const [label,nav]of [['client',w.originalNavigation('conchas')],['server',w.navigation('conchas')]]){
   const water=point(617,1020);

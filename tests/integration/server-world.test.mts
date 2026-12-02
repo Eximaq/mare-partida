@@ -19,7 +19,7 @@ test('world initializes once at original port, movement consumes only server tim
 test('travel respects original island gates and server spawns, crossing accounts and stale controllers cannot move or replay',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service),b=await actor(service);await a.send(await a.input('world.initialize'));
  const before=await a.read();await assert.rejects(a.send(await a.input('world.travel',{islandId:'conchas'})),{code:'world_level_required'});assert.deepEqual((await a.read()).world.position,before.world.position);
- const request=await a.input('world.travel',{islandId:'dawn'}),trip=await a.send(request);assert.equal(trip.world.mapId,'dawn');assert.deepEqual(trip.world.position,{x:872,y:1608});assert.equal(trip.world.area,'beach');
+ const request=await a.input('world.travel',{islandId:'dawn'}),trip=await a.send(request);assert.equal(trip.world.mapId,'dawn');assert.deepEqual(trip.world.position,{x:1536,y:1808});assert.equal(trip.world.area,'beach');
  await assert.rejects(service.command(b.login.token,a.c.id,request as any),{code:'character_not_found'});
  // Explicit same-account fixture via the already authorized session takes over epoch.
  const next=await service.acquireControl(a.login.token,a.c.id,request.control.epoch);
