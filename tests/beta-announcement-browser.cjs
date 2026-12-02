@@ -48,10 +48,14 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    assert.equal(createHash('sha256').update(await res.body()).digest('hex'),digest);
   }
   await page.goto(new URL('/game',root).href);
-  await page.waitForFunction(()=>window.MareGameSession?.controlled&&document.querySelector('#betaAnnouncementToggle img')?.naturalWidth===2172);
+  await page.waitForFunction(()=>window.MareGameSession?.controlled&&document.querySelector('.hud-beta-badge')?.textContent==='BETA');
   await page.locator('#gameLoading').waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:90000});
   const trigger=page.locator('#betaAnnouncementToggle'),dialog=page.locator('#betaAnnouncementDialog');
+  const badge=page.locator('.hud-beta-badge'),coby=page.locator('#cobyOfferOpen');
+  assert.equal(await badge.textContent(),'BETA');
+  assert.equal(await badge.evaluate(el=>el.closest('button,[role=button]')===null),true);
+  assert.equal(await coby.locator('.hud-companion-avatar img').getAttribute('src'),'assets/ui/coby-offer/button.png');
   const art=dialog.locator('.beta-art img'),donate=dialog.getByRole('button',{name:'Doar agora'}),close=dialog.getByRole('button',{name:'Fechar divulgação do BETA'});
   await page.evaluate(()=>document.getElementById('worldCanvas').addEventListener('pointerdown',()=>window.__mapClicks=(window.__mapClicks||0)+1));
   for(const [width,height] of [[1366,768],[390,844],[320,740],[844,390]]){
@@ -69,6 +73,9 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    const hud=()=>page.evaluate(()=>['.topbar.nautical-profile','#hudPlayerName','#miniHPText','#miniXPText','#mainMenu'].map(selector=>document.querySelector(selector).getBoundingClientRect().toJSON()));
    await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
    const before=await hud(),[profile,,,,menu]=before,button=await trigger.boundingBox();
+   const [statusBounds,cobyBounds]=await Promise.all([badge.boundingBox(),coby.boundingBox()]);
+   assert(statusBounds&&cobyBounds&&statusBounds.y+statusBounds.height<cobyBounds.y,'BETA is above Coby');
+   assert(cobyBounds.x>=0&&cobyBounds.x+cobyBounds.width<=width&&cobyBounds.y+cobyBounds.height<=height,'Coby fits '+width);
    assert(button.x>=0&&button.y>=0&&button.x+button.width<=width&&button.y+button.height<=height,'button fits '+width);
    assert(button.x>=profile.right||button.y>=profile.bottom,'outside profile '+width);
    assert(button.x+button.width<=menu.left||button.x>=menu.right||button.y+button.height<=menu.top||button.y>=menu.bottom,'outside main menu '+width);
@@ -102,7 +109,7 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   const demo=await browser.newPage();
   await demo.goto(root.href);
   await demo.locator('#characterName').waitFor({state:'attached'});
-  assert.equal(await demo.locator('#betaAnnouncementToggle').count(),0);
+  assert.equal(await demo.locator('#betaAnnouncementToggle,.hud-beta-badge').count(),0);
   await demo.close();
   console.log('PASS BETA online: original files, HUD, native dialog, Escape, after/below placement, hotspot and no game commands.');
  }finally{await browser.close();}

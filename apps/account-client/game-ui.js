@@ -312,19 +312,25 @@
     invalid_server_state: "Não foi possível validar os dados do personagem.",
   };
   function mountBetaAnnouncement(anchorProfile, neighbors, releaseKeys, client) {
+    const statusRow = document.createElement('div');
+    statusRow.className = 'beta-offer-status';
+    const badge = document.createElement('span');
+    badge.className = 'hud-beta-badge';
+    badge.textContent = 'BETA';
     const trigger = document.createElement('button');
     trigger.id = 'betaAnnouncementToggle';
     trigger.type = 'button';
-    trigger.setAttribute('aria-label', 'BETA — benefícios para doadores');
+    trigger.setAttribute('aria-label', 'Apoiar o BETA — benefícios para doadores');
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-controls', 'betaAnnouncementDialog');
     trigger.setAttribute('aria-expanded', 'false');
-    trigger.innerHTML = '<img src="/online/art/beta-button.png" alt="" width="2172" height="724" decoding="async" draggable="false">';
+    trigger.textContent = 'Apoiar';
+    statusRow.append(badge, trigger);
     const dock = document.getElementById('cobyOfferDock') || document.createElement('div');
     const originalInlineStyle = dock.style.cssText;
     if(!dock.isConnected)anchorProfile.after(dock);
     dock.classList.add('beta-offer-dock');
-    dock.prepend(trigger);
+    dock.prepend(statusRow);
 
     const dialog = document.createElement('dialog');
     dialog.id = 'betaAnnouncementDialog';
@@ -467,7 +473,7 @@
     dialog.querySelector('.beta-close').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{hide();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});});
     document.addEventListener('visibilitychange',resume);window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);
-    return {suspend:hide,dispose(){disposed=true;hide();observer.disconnect();window.removeEventListener('resize',position);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();trigger.remove();dock.classList.remove('beta-offer-dock','beta-unplaced');dock.style.cssText=originalInlineStyle;if(!dock.childElementCount)dock.remove();}};
+    return {suspend:hide,dispose(){disposed=true;hide();observer.disconnect();window.removeEventListener('resize',position);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();statusRow.remove();dock.classList.remove('beta-offer-dock','beta-unplaced');dock.style.cssText=originalInlineStyle;if(!dock.childElementCount)dock.remove();}};
   }
   function mount(client, hooks) {
     const $ = (id) => document.getElementById(id);

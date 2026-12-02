@@ -40,40 +40,44 @@ body.online-game #devLauncher { display:none!important; }
   #onlinePerformance { top: auto; bottom: max(5px, env(safe-area-inset-bottom)); right: 8px; left: auto; transform: none; }
 }
 
-/* The promotional buttons are stacked independently of the character profile. */
-.beta-offer-dock { --promotion-width: 138px; position: fixed; z-index: 29; display: grid; width: var(--promotion-width); gap: 2px; }
-#betaAnnouncementToggle {
-  display: grid;
+/* Keep the status and its support action above the Coby offer. */
+.beta-offer-dock { position: fixed; z-index: 29; display: grid; width: max-content; gap: 6px; }
+.beta-offer-dock.beta-unplaced { visibility: hidden; }
+.beta-offer-status { display: flex; align-items: center; justify-content: center; gap: 6px; justify-self: center; pointer-events: none; }
+.hud-beta-badge {
+  display: inline-flex;
   align-items: center;
-  width: var(--promotion-width);
-  height: 46px;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
+  justify-content: center;
+  padding: 4px 16px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 9999px;
+  background: rgba(127, 29, 29, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #fef3c7;
+  font: 700 11px/1.2 Inter, system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  user-select: none;
+}
+#betaAnnouncementToggle {
+  padding: 2px 7px;
+  min-height: 28px;
   border: 0;
-  border-radius: 8px;
-  background: none;
+  border-radius: 6px;
+  background: rgba(20, 24, 30, 0.85);
   box-shadow: none;
+  color: #fef3c7;
+  font: 700 12px/1.2 Inter, system-ui, -apple-system, sans-serif;
+  text-transform: none;
+  pointer-events: auto;
   cursor: pointer;
   touch-action: manipulation;
 }
-.beta-offer-dock.beta-unplaced { visibility: hidden; }
-#betaAnnouncementToggle img {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: auto;
-  pointer-events: none;
-}
+#betaAnnouncementToggle:hover { background: rgba(28, 33, 42, 0.92); text-decoration: underline; }
 #betaAnnouncementToggle:focus-visible,
 #betaAnnouncementDialog .beta-close:focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
-@media (max-width: 760px) {
-  .beta-offer-dock { --promotion-width: 96px; }
-  #betaAnnouncementToggle { height: 32px; }
-}
-@media (max-width: 350px) {
-  .beta-offer-dock { --promotion-width: 72px; }
-}
 #betaAnnouncementDialog {
   --beta-art-size: min(860px, calc(100dvw - 24px), calc(100dvh - 90px));
   box-sizing: content-box;
