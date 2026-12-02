@@ -1560,7 +1560,7 @@
     const logical=combatActorHeight(actor);
     if(actor!==world.hero){
       const type=actor?.type;
-      const presentation=actor?.source==='boss-dungeon'&&Number.isFinite(MareSpriteCombatV2Data[type]?.renderWorldHeight)?MareSpriteCombatV2.monsterRenderHeight(type):null;
+      const presentation=actor?.source==='boss-dungeon'?MareSpriteCombatV2.monsterPresentationHeight(type):null;
       if(presentation!==null)return presentation;
       const height=actor===session?.genie?MareSpriteCombatV2Data.hoya:null;
       return height?.world_scale?Math.max(logical,Math.ceil(height.worldHeight*height.world_scale*(actor.scale||1))):logical;
