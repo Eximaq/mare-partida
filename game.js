@@ -2680,7 +2680,7 @@
     const id=area==='swamp'?'conchas':area==='beach'?'dawn':area;
     const eniesLiving=/^enies-lobby(?:-0[1-5])?$/.test(id)&&globalThis.MareEniesLiving;
     if(id==='dawn')void MareEmberRenderer.prepareMonsters(['cesar']);
-    if(MareLateArchipelago.has(id)){MareLateArchipelago.prepare(id);MareSpriteCombatV2.preload(MareLateArchipelago.worlds[id].spec.type);}
+    if(MareLateArchipelago.has(id)){if(!globalThis.MareThrillerLiving?.has(id))MareLateArchipelago.prepare(id);MareSpriteCombatV2.preload(MareLateArchipelago.worlds[id].spec.type);}
     if(MareEniesLobby.has(id)){if(!eniesLiving)MareEniesLobby.prepare();MareSpriteCombatV2.preload(MareEniesLobby.worlds[id].spec.type);}
     if(MareSkypiea.has(id)){MareSkypiea.prepare();MareSpriteCombatV2.preload(MareSkypiea.worlds[id].spec.type);}
     if(id==='arlong'&&globalThis.MareArlongPark)void MareArlongPark.prepare().catch(()=>{});
@@ -2688,6 +2688,7 @@
     else if(id==='baratie'&&globalThis.MareBaratieLiving)void MareBaratieLiving.prepare().catch(()=>{});
     else if(id==='syrup'&&globalThis.MareSyrupModular)void MareSyrupModular.prepare().catch(()=>{});
     else if(id==='loguetown'&&globalThis.MareLoguetownLiving)MareLoguetownLiving.prepare();
+    else if(globalThis.MareThrillerLiving?.has(id))MareThrillerLiving.prepare();
     else if(id==='alabasta'&&globalThis.MareAlabastaLiving)void MareAlabastaLiving.prepare().catch(()=>{});
     else if(/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving)void MareAlubarnaLiving.prepare().catch(()=>{});
     else if(MareMapExports.get(id))MareMapExports.prepare(id);
@@ -4240,6 +4241,7 @@
     if(activeMap().id==='syrup'&&globalThis.MareSyrupModular){MareSyrupModular.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'){MareArlongPark.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='loguetown'&&globalThis.MareLoguetownLiving){MareLoguetownLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
+    if(globalThis.MareThrillerLiving?.has(activeMap().id)){MareThrillerLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='alabasta'&&globalThis.MareAlabastaLiving){MareAlabastaLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(/^alubarna-0[1-5]$/.test(activeMap().id)&&globalThis.MareAlubarnaLiving?.state()==='ready'){MareAlubarnaLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='arena-espadachins'&&globalThis.MareSevenBlades){MareSevenBlades.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
@@ -4853,6 +4855,7 @@
       if(MareArlongPark.state()==='ready')return 'ready';
     }
     if(id==='loguetown'&&globalThis.MareLoguetownLiving){MareLoguetownLiving.prepare();return MareLoguetownLiving.state();}
+    if(globalThis.MareThrillerLiving?.has(id)){MareThrillerLiving.prepare();return MareThrillerLiving.state();}
     if(id==='alabasta'&&globalThis.MareAlabastaLiving){void MareAlabastaLiving.prepare().catch(()=>{});return MareAlabastaLiving.state();}
     if(/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving){
       void MareAlubarnaLiving.prepare().catch(()=>{});
@@ -4944,6 +4947,7 @@
     if(activeMap().id==='syrup'&&globalThis.MareSyrupModular)MareSyrupModular.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='arlong'&&globalThis.MareArlongPark?.state()==='ready')MareArlongPark.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='loguetown'&&globalThis.MareLoguetownLiving)MareLoguetownLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
+    if(globalThis.MareThrillerLiving?.has(activeMap().id))MareThrillerLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='alabasta'&&globalThis.MareAlabastaLiving)MareAlabastaLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(/^alubarna-0[1-5]$/.test(activeMap().id)&&globalThis.MareAlubarnaLiving?.state()==='ready')MareAlubarnaLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='arena-espadachins'&&globalThis.MareSevenBlades)MareSevenBlades.foreground(ctx,camera,W,H,world.time,ambientReduced());

@@ -1,0 +1,321 @@
+{
+  "formatVersion": 1,
+  "kind": "Canvas exports of the actual runtime",
+  "renderer": "@napi-rs/canvas",
+  "runtime": "thriller-living-world.js",
+  "includesInventedHud": false,
+  "claimsBrowserPlaytest": false,
+  "generatedAt": "2026-12-02T06:21:57.180Z",
+  "objectCount": 238,
+  "animatedObjects": 188,
+  "sourceMap": {
+    "width": 3840,
+    "height": 4992,
+    "spawn": {
+      "x": 1896,
+      "y": 4822
+    },
+    "returnPoint": {
+      "x": 1896,
+      "y": 4822
+    }
+  },
+  "code": [
+    {
+      "file": "thriller-living-data.js",
+      "sha256": "6a28c523bee883e86ced15b5ea362568d5c762ddc0c9f8a57b00b5b89c82a7c6"
+    },
+    {
+      "file": "thriller-living-objects.js",
+      "sha256": "997a10b0653c56d88f22faebf815afa4670577b8cf70bfb627d8744c1e9d3cbb"
+    },
+    {
+      "file": "thriller-living-terrain.js",
+      "sha256": "7610daf0be588b87ee77c6d25fe567b6fd233c3a258a9e2c0994186bcee61acf"
+    },
+    {
+      "file": "thriller-living-world.js",
+      "sha256": "082b8b502c2aae3e4b032ec2cd8a22740ac3e55af64446748b6787b7822577ac"
+    },
+    {
+      "file": "world-ambient-motion.js",
+      "sha256": "a7ca3f54d248c75fc0c450da193d327152d8ea0f4685af0ec3fe35ced599a4db"
+    },
+    {
+      "file": "late-archipelago-map-data.js",
+      "sha256": "3bc4bb1f87bcb97b4b4a867bbde8836893346efbbedf8478327d7984e5e4d408"
+    }
+  ],
+  "assets": [
+    {
+      "key": "materials",
+      "file": "assets/thriller-bark/living-island/thriller-materials.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "9f6a468cde0b595de522ba1f14d8b4c5fd68465332b9b60778ae84a647355ff4"
+    },
+    {
+      "key": "architecture",
+      "file": "assets/thriller-bark/living-island/thriller-architecture.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "d79cb90e181390dcc947ac3659d7641602ff4f945daa3dc4a026717b6da8240b"
+    },
+    {
+      "key": "nature",
+      "file": "assets/thriller-bark/living-island/thriller-nature.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "296a2adf7cf411049a0823c7ddb11ee6dde2d21dd27810ee1d76e2f1f6115a21"
+    },
+    {
+      "key": "props",
+      "file": "assets/thriller-bark/living-island/thriller-props.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "9f520d342aa820ee228daa4b9926c359956989fd4029900b43da67fadd1f34d0"
+    },
+    {
+      "key": "details",
+      "file": "assets/thriller-bark/living-island/thriller-details.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "844d1c30f20499f6c708aa5e2c39afad7331fe5e807b01e3581e14fed7da8d7b"
+    },
+    {
+      "key": "mast",
+      "file": "assets/thriller-bark/living-island/thriller-mast.png",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "1787f5510e52b3463ac923413c0b770b02698a05184ba8596d49353b53065a1b"
+    },
+    {
+      "key": "hogback",
+      "file": "assets/thriller-bark/living-island/thriller-hogback.png",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "00fe0a7a68a1ae7c92473f7e8faf4a736184e33a0d360afada6fccc8d1378484"
+    }
+  ],
+  "actor": {
+    "file": "prototypes/maps/dawn/assets/luffy/luffy-idle-south.png",
+    "source": "existing Luffy character from Dawn; no existing scenery",
+    "worldHeight": 105,
+    "anchors": "unchanged source metadata",
+    "sha256": "1370bf23364e5c63741608fec6b07b143f3164f2bf6c342a1b0afed88d095a58"
+  },
+  "captures": [
+    {
+      "file": "docs/review/thriller-living/Thriller_Visao_Geral.jpg",
+      "width": 1920,
+      "height": 2496,
+      "worldCamera": {
+        "name": "visao-geral",
+        "x": 0,
+        "y": 0,
+        "width": 3840,
+        "height": 4992,
+        "actor": null
+      },
+      "worldScale": 0.5,
+      "ambientTime": 3.5,
+      "bytes": 1951969,
+      "sha256": "4b5be0429f2ed1c194fe41bbb8cabdc5026c3a4582d3ed64bba8e2270d2ac1bf"
+    },
+    {
+      "file": "docs/review/thriller-living/Thriller_Entrada.png",
+      "width": 1366,
+      "height": 900,
+      "worldCamera": {
+        "name": "entrada",
+        "x": 1213,
+        "y": 4092,
+        "width": 1366,
+        "height": 900,
+        "actor": {
+          "x": 1896,
+          "y": 4822,
+          "dir": "south"
+        }
+      },
+      "worldScale": 1,
+      "ambientTime": 3.5,
+      "bytes": 1887675,
+      "sha256": "e566f5f03d0c04e43d1d8c114645f7d29a19aff6205b983b013d5dbd2e74df02"
+    },
+    {
+      "file": "docs/review/thriller-living/Thriller_Cemiterio.png",
+      "width": 1366,
+      "height": 900,
+      "worldCamera": {
+        "name": "cemiterio",
+        "x": 300,
+        "y": 2510,
+        "width": 1366,
+        "height": 900,
+        "actor": {
+          "id": "graveyard",
+          "name": "Cemitério",
+          "x": 932,
+          "y": 3279,
+          "dir": "south"
+        }
+      },
+      "worldScale": 1,
+      "ambientTime": 3.5,
+      "bytes": 2579083,
+      "sha256": "19944a2ba4da34979b55cf6c8a46df615c8a4530863e69d635cc473d9d27be91"
+    },
+    {
+      "file": "docs/review/thriller-living/Thriller_Mansao.png",
+      "width": 1366,
+      "height": 1200,
+      "worldCamera": {
+        "name": "mansao",
+        "x": 1206,
+        "y": 1692,
+        "width": 1366,
+        "height": 1200,
+        "actor": {
+          "id": "hogback",
+          "name": "Mansão de Hogback",
+          "x": 1889,
+          "y": 2852,
+          "dir": "south"
+        }
+      },
+      "worldScale": 1,
+      "ambientTime": 3.5,
+      "bytes": 3582212,
+      "sha256": "823ccf4f2e43597d35692a5cbbeefab05ecb1854be4f085e3679bc8da8f09c03"
+    },
+    {
+      "file": "docs/review/thriller-living/Thriller_Mobile.png",
+      "width": 390,
+      "height": 844,
+      "worldCamera": {
+        "name": "mobile",
+        "x": 1701,
+        "y": 4148,
+        "width": 390,
+        "height": 844,
+        "actor": {
+          "x": 1896,
+          "y": 4822,
+          "dir": "south"
+        }
+      },
+      "worldScale": 1,
+      "ambientTime": 3.5,
+      "bytes": 568633,
+      "sha256": "b984eeaaac976efebd79bfe6af416fb9256496b07efed2fa18be671ec6a920e8"
+    }
+  ],
+  "motionEvidence": {
+    "timesCompared": [
+      0,
+      2
+    ],
+    "waterPixels": 805933,
+    "waterChanged": 9509,
+    "dryInteriorPixels": 417741,
+    "dryInteriorChanged": 0,
+    "boundaryPixels": 5726,
+    "pause": {
+      "sourceTimes": [
+        2,
+        60
+      ],
+      "ambientTime": 2,
+      "changedPixels": 0,
+      "actorExcluded": true
+    },
+    "passed": true
+  },
+  "video": {
+    "file": "docs/review/thriller-living/Thriller_Movimento.mp4",
+    "width": 1366,
+    "height": 900,
+    "fps": 24,
+    "seconds": 9,
+    "frames": 216,
+    "ffprobe": {
+      "width": 1366,
+      "height": 900,
+      "r_frame_rate": "24/1",
+      "duration": "9.000000",
+      "nb_frames": "216"
+    },
+    "segments": [
+      {
+        "from": 0,
+        "to": 3,
+        "camera": {
+          "name": "entrada",
+          "x": 1213,
+          "y": 4092,
+          "width": 1366,
+          "height": 900,
+          "actor": {
+            "x": 1896,
+            "y": 4822,
+            "dir": "south"
+          }
+        }
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "camera": {
+          "name": "cemiterio",
+          "x": 300,
+          "y": 2510,
+          "width": 1366,
+          "height": 900,
+          "actor": {
+            "id": "graveyard",
+            "name": "Cemitério",
+            "x": 932,
+            "y": 3279,
+            "dir": "south"
+          }
+        }
+      },
+      {
+        "from": 6,
+        "to": 9,
+        "camera": {
+          "name": "mansao",
+          "x": 1130,
+          "y": 1900,
+          "width": 1517.7777777777778,
+          "height": 1000,
+          "actor": {
+            "id": "hogback",
+            "name": "Mansão de Hogback",
+            "x": 1889,
+            "y": 2852,
+            "dir": "south"
+          }
+        }
+      }
+    ],
+    "terrainCache": {
+      "builtChunks": 32,
+      "cacheSize": 24,
+      "chunkSize": 512,
+      "maxChunks": 24
+    },
+    "canvasRenderMs": {
+      "median": 3.51,
+      "p95": 5.19
+    },
+    "bytes": 2108274,
+    "sha256": "ba57e2726d92de8453b254b13859a140e067c0b34e1ec45afe1d3f2d21b1fbcd"
+  },
+  "elapsedMs": 15184,
+  "limits": [
+    "Canvas captures do not validate browser CSS, actual touch gestures, networking, multiplayer or deployment.",
+    "The overview is a 50% world export; the mansion still is taller to include the complete facade. The video mansion camera is at 90% scale."
+  ]
+}

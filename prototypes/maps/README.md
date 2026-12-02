@@ -45,3 +45,7 @@ A [prévia de Loguetown](loguetown/README.md) usa os mesmos módulos ligados ao 
 ## Desafio das Sete Lâminas
 
 A [prévia da arena](seven-blades/README.md) usa a apresentação integrada a `arena-espadachins`: 87 objetos independentes, 12 tipos de sprites originais e seis materiais. Pinheiros, plantas, estandartes, braseiros, mar e areia usam o padrão de ambiente vivo. As 12 entradas, os 38 colisores e o centro de duelo permanecem preservados. Mihawk aparece na prévia somente como referência de escala; o jogo mantém o chefe diário definido pelo evento. Abra `/prototypes/maps/seven-blades/` a partir da raiz servida e consulte a [integração e verificação](../../docs/SEVEN-BLADES-HD.md). Sem merge ou publicação.
+
+## Thriller Bark
+
+A [prévia de Thriller Bark](thriller/README.md) usa os mesmos módulos visuais ligados aos quatro destinos no jogo: 238 objetos, 36 tipos de sprite e nove materiais em cinco folhas exclusivas e dois sprites HD das mansões. Água, vegetação, tecidos, luzes, aparições e névoa compartilham o relógio ambiental; 188 objetos recebem animação ou emissão. O seletor de caçada apresenta os seis slots de cada destino sem alterar os 24 encontros, níveis, colisões ou saves. Abra `/prototypes/maps/thriller/` a partir da raiz servida. Consulte [integração, contratos e verificação](../../docs/THRILLER-BARK-LIVING.md). Sem merge ou publicação.

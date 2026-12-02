@@ -1,0 +1,161 @@
+{
+  "kind": "Node DOM adapter with real Canvas, art, scripts and navigation",
+  "browserVerified": false,
+  "cssLayoutVerified": false,
+  "realTouchGesturesVerified": false,
+  "results": [
+    {
+      "viewport": [
+        1366,
+        900
+      ],
+      "ready": true,
+      "objects": 238,
+      "loadedAssets": [
+        "assets/thriller-bark/living-island/thriller-materials.png",
+        "assets/thriller-bark/living-island/thriller-architecture.png",
+        "assets/thriller-bark/living-island/thriller-nature.png",
+        "assets/thriller-bark/living-island/thriller-props.png",
+        "assets/thriller-bark/living-island/thriller-details.png",
+        "assets/thriller-bark/living-island/thriller-mast.png",
+        "assets/thriller-bark/living-island/thriller-hogback.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-idle-south.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-idle-north.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-idle-east.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-walk-south.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-walk-north.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-walk-east.png"
+      ],
+      "destinations": [
+        {
+          "id": "thriller-bark-02",
+          "monster": "Perona",
+          "levels": [
+            118,
+            121
+          ]
+        },
+        {
+          "id": "thriller-bark-03",
+          "monster": "Ryuma",
+          "levels": [
+            122,
+            126
+          ]
+        },
+        {
+          "id": "thriller-bark-04",
+          "monster": "Oars",
+          "levels": [
+            127,
+            130
+          ]
+        },
+        {
+          "id": "thriller-bark-01",
+          "monster": "Absalom",
+          "levels": [
+            114,
+            117
+          ]
+        }
+      ],
+      "sourceGeometryUnchanged": true,
+      "saveStoreAccesses": 0,
+      "keyboard": true,
+      "pointerRoute": true,
+      "minimapRoute": true,
+      "touchDirectionalHandlers": true,
+      "inputRelease": true,
+      "zoomRange": [
+        0.9,
+        1.1
+      ],
+      "initialZoom": 1,
+      "overview": true,
+      "overviewChunkRebuilds": 0,
+      "ambientPause": true,
+      "ambientResume": true,
+      "reducedMotion": true,
+      "hiddenDocumentPause": true,
+      "variedCanvasColors": 2376
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "ready": true,
+      "objects": 238,
+      "loadedAssets": [
+        "assets/thriller-bark/living-island/thriller-materials.png",
+        "assets/thriller-bark/living-island/thriller-architecture.png",
+        "assets/thriller-bark/living-island/thriller-nature.png",
+        "assets/thriller-bark/living-island/thriller-props.png",
+        "assets/thriller-bark/living-island/thriller-details.png",
+        "assets/thriller-bark/living-island/thriller-mast.png",
+        "assets/thriller-bark/living-island/thriller-hogback.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-idle-south.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-idle-north.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-idle-east.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-walk-south.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-walk-north.png",
+        "prototypes/maps/dawn/assets/luffy/luffy-walk-east.png"
+      ],
+      "destinations": [
+        {
+          "id": "thriller-bark-02",
+          "monster": "Perona",
+          "levels": [
+            118,
+            121
+          ]
+        },
+        {
+          "id": "thriller-bark-03",
+          "monster": "Ryuma",
+          "levels": [
+            122,
+            126
+          ]
+        },
+        {
+          "id": "thriller-bark-04",
+          "monster": "Oars",
+          "levels": [
+            127,
+            130
+          ]
+        },
+        {
+          "id": "thriller-bark-01",
+          "monster": "Absalom",
+          "levels": [
+            114,
+            117
+          ]
+        }
+      ],
+      "sourceGeometryUnchanged": true,
+      "saveStoreAccesses": 0,
+      "keyboard": true,
+      "pointerRoute": true,
+      "minimapRoute": true,
+      "touchDirectionalHandlers": true,
+      "inputRelease": true,
+      "zoomRange": [
+        0.9,
+        1.1
+      ],
+      "initialZoom": 1,
+      "overview": true,
+      "overviewChunkRebuilds": 0,
+      "ambientPause": true,
+      "ambientResume": true,
+      "reducedMotion": true,
+      "hiddenDocumentPause": true,
+      "variedCanvasColors": 728
+    }
+  ],
+  "elapsedMs": 20785
+}

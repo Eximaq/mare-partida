@@ -1,0 +1,523 @@
+{
+  "formatVersion": 2,
+  "kind": "Focused verification before rebase and integration regressions after rebase",
+  "verifiedAt": "2026-12-02T06:34:41.965Z",
+  "totals": {
+    "tests": 118,
+    "pass": 118,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "totalsScope": "Unique test cases: 47 focused cases before rebase plus 83 integration cases after the final rebase, minus the 12 Thriller integration cases repeated in both phases. Earlier shared and post-rebase runs are subsets of the final 83 cases and are not counted twice.",
+  "preRebase": {
+    "verifiedAt": "2026-12-02T06:24:18.420Z",
+    "baseRevision": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+    "totals": {
+      "tests": 84,
+      "pass": 84,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "command": "node --test tests/thriller-living-*.test.cjs tests/world-ambient-motion.test.cjs prototypes/maps/thriller/tests/*.test.cjs",
+      "counts": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "durationMs": 37062.122596,
+      "files": [
+        {
+          "file": "tests/thriller-living-integration.test.cjs",
+          "tests": 12,
+          "sha256": "b79fc48f6419321abdece20cbceaf16c216de72828a25da9c0562a5394f1f247"
+        },
+        {
+          "file": "tests/thriller-living-objects.test.cjs",
+          "tests": 3,
+          "sha256": "2dfc9a1aed0a94054be280b9732f4afb7f7c31f55f232d69e1145d9c0274aae4"
+        },
+        {
+          "file": "tests/thriller-living-terrain.test.cjs",
+          "tests": 8,
+          "sha256": "1c4db9e21d7bb862e27745dcef1da4abef06c137765824f7c9fc9384ed627d63"
+        },
+        {
+          "file": "tests/thriller-living-world.test.cjs",
+          "tests": 8,
+          "sha256": "25749df2203463d6277136bea2e8f0620a149e2560fed59d009e60fd2cee8e43"
+        },
+        {
+          "file": "prototypes/maps/thriller/tests/controls.test.cjs",
+          "tests": 8,
+          "sha256": "b2d3bc4116db99675f3c851b8fbdf6cf54bb6dd318ecc41a21e1677847556b89"
+        },
+        {
+          "file": "tests/world-ambient-motion.test.cjs",
+          "tests": 8,
+          "sha256": "d510b0afe0063cd1549bef312f333eb27da7c3cd06a0a874a1ac660c13077edd"
+        }
+      ],
+      "summary": [
+        "ℹ tests 47",
+        "ℹ suites 0",
+        "ℹ pass 47",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 37062.122596"
+      ]
+    },
+    "shared": {
+      "execution": "Unchanged test sources read from git HEAD and compiled in memory at each original filename with Node Module._compile; one isolated Node process per test file. Dependencies and shared runtime hooks are the current working tree. No test files or fixtures were rewritten.",
+      "sourceRef": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "files": [
+        {
+          "file": "tests/arlong-park-integration.test.cjs",
+          "sourceRef": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+          "sourceSha256": "5f4d560725d8273c9bfb0f5c8ff5ea3058a12efd4ed2f046ce5e98446e9580dc",
+          "exitCode": 0,
+          "counts": {
+            "tests": 5,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "tests/baratie-living-integration.test.cjs",
+          "sourceRef": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+          "sourceSha256": "2a77659ea38da96e9c606fb70e7a6c99decd87bd9497dd4f2b87555c2b9608d9",
+          "exitCode": 0,
+          "counts": {
+            "tests": 8,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "tests/lobby-harbor-integration.test.cjs",
+          "sourceRef": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+          "sourceSha256": "62b607ea16b1b13c287e206033afe762cf06b11c383c96dcb1f205e52317a5ab",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "tests/loguetown-living-integration.test.cjs",
+          "sourceRef": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+          "sourceSha256": "31d04ced7719b694d6350b2bc82ac34651197500131cc12771bc557909796acb",
+          "exitCode": 0,
+          "counts": {
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "tests/syrup-modular-integration.test.cjs",
+          "sourceRef": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+          "sourceSha256": "edd0f43444f3c7c1c11cb672a2263e51e7729874348406737aedebf39e53f536",
+          "exitCode": 0,
+          "counts": {
+            "tests": 7,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    "verifiedRuntime": [
+      {
+        "file": "game.js",
+        "sha256": "9457370b9a98e926662b5c29c589c69dbc35b309e3e4f1e9070b25cbecfdf4e1"
+      },
+      {
+        "file": "world-depth.js",
+        "sha256": "fe0a6c1d996ce640d532883398b327b3b121e3eda8f2ea9344a4066cee19db14"
+      },
+      {
+        "file": "index.html",
+        "sha256": "ea198182e37134e2fb18776adaa92bb042b2c1afa04eec20e9c103118cc84c28"
+      },
+      {
+        "file": "ui-preview.html",
+        "sha256": "4b99d08383cce568e42e01a9d2156eb15b976d179c588c74c80c7bdae31782a3"
+      },
+      {
+        "file": "tools/build_pages.py",
+        "sha256": "a068b9112d04978d019ce83e4742f0a2208b96346e5691798957c08f1fd22a3f"
+      },
+      {
+        "file": "thriller-living-data.js",
+        "sha256": "6a28c523bee883e86ced15b5ea362568d5c762ddc0c9f8a57b00b5b89c82a7c6"
+      },
+      {
+        "file": "thriller-living-objects.js",
+        "sha256": "997a10b0653c56d88f22faebf815afa4670577b8cf70bfb627d8744c1e9d3cbb"
+      },
+      {
+        "file": "thriller-living-terrain.js",
+        "sha256": "7610daf0be588b87ee77c6d25fe567b6fd233c3a258a9e2c0994186bcee61acf"
+      },
+      {
+        "file": "thriller-living-world.js",
+        "sha256": "082b8b502c2aae3e4b032ec2cd8a22740ac3e55af64446748b6787b7822577ac"
+      }
+    ]
+  },
+  "postRebase": {
+    "verifiedAt": "2026-12-02T06:34:41.965Z",
+    "revision": "655dfa90c539589903712022c572ebaeef9deb80",
+    "parentRevision": "d622812aa53176b5b572390786649a77a5d6b3a6",
+    "counts": {
+      "tests": 83,
+      "pass": 83,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "execution": "Thriller integration ran with node --test. The ten other suites used unchanged HEAD test sources compiled in memory at their original module filenames, with each file in an isolated Node process. Shared runtime modules came from the final rebased working tree. No source tests or fixtures were rewritten; no additional helper materialization was needed.",
+    "files": [
+      {
+        "file": "tests/thriller-living-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "b79fc48f6419321abdece20cbceaf16c216de72828a25da9c0562a5394f1f247",
+        "execution": "node --test",
+        "exitCode": 0,
+        "counts": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/alabasta-living-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "ec88f8eaef7c8427f097aba7439a026a6a63f1c773ef98d37a7846b157902d8c",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/arlong-park-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "5f4d560725d8273c9bfb0f5c8ff5ea3058a12efd4ed2f046ce5e98446e9580dc",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/baratie-living-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "2a77659ea38da96e9c606fb70e7a6c99decd87bd9497dd4f2b87555c2b9608d9",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/lobby-harbor-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "62b607ea16b1b13c287e206033afe762cf06b11c383c96dcb1f205e52317a5ab",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/loguetown-living-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "31d04ced7719b694d6350b2bc82ac34651197500131cc12771bc557909796acb",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/syrup-modular-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "edd0f43444f3c7c1c11cb672a2263e51e7729874348406737aedebf39e53f536",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/enies-living-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "03a2ddeb832fbf5c49da442f66688b08041c1dac4f3351cf0d0076538d86723a",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/alubarna-living-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "0e03fb974eed6404c6efaadbf2d147759c4a726268f9bcb90309c9ab67d449fc",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/impel-living-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "29afe08bb60355dfb4357210934585d33629f650a2911591b26168e183e2ed14",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "file": "tests/seven-blades-integration.test.cjs",
+        "sourceRef": "655dfa90c539589903712022c572ebaeef9deb80",
+        "sourceSha256": "2c678d4dc953ec047b480f3ed0fea368a56d9b870e9ceefc3bc1f648a6357b62",
+        "execution": "unchanged HEAD source compiled in memory at original filename",
+        "exitCode": 0,
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    ],
+    "verifiedRuntime": [
+      {
+        "file": "game.js",
+        "sha256": "a9c91a710944be414b1a881f913bc9ba914bb13a71f44bb790276dbb0e66cfff"
+      },
+      {
+        "file": "world-depth.js",
+        "sha256": "8ecb99b600987e2ae1729e67f7ce7bf6df7457e6e0d06b3479dcc08a075dbfe7"
+      },
+      {
+        "file": "index.html",
+        "sha256": "dace74d1b850ad2f4c1e8f7a2bd9b3e0d4f57449bb55be3236e4fd99afc3fd82"
+      },
+      {
+        "file": "ui-preview.html",
+        "sha256": "06378ca842de9d66ad966f0b000428273655aa797f6716929e028aac69817eed"
+      },
+      {
+        "file": "tools/build_pages.py",
+        "sha256": "7430cb4d09948e24f3b58790da436ee287ba36974f5a2d8556bb5d4639f30414"
+      },
+      {
+        "file": "thriller-living-data.js",
+        "sha256": "6a28c523bee883e86ced15b5ea362568d5c762ddc0c9f8a57b00b5b89c82a7c6"
+      },
+      {
+        "file": "thriller-living-objects.js",
+        "sha256": "997a10b0653c56d88f22faebf815afa4670577b8cf70bfb627d8744c1e9d3cbb"
+      },
+      {
+        "file": "thriller-living-terrain.js",
+        "sha256": "7610daf0be588b87ee77c6d25fe567b6fd233c3a258a9e2c0994186bcee61acf"
+      },
+      {
+        "file": "thriller-living-world.js",
+        "sha256": "082b8b502c2aae3e4b032ec2cd8a22740ac3e55af64446748b6787b7822577ac"
+      }
+    ],
+    "unchangedFocusedSources": [
+      {
+        "file": "tests/thriller-living-integration.test.cjs",
+        "sha256": "b79fc48f6419321abdece20cbceaf16c216de72828a25da9c0562a5394f1f247",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "tests/thriller-living-objects.test.cjs",
+        "sha256": "2dfc9a1aed0a94054be280b9732f4afb7f7c31f55f232d69e1145d9c0274aae4",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "tests/thriller-living-terrain.test.cjs",
+        "sha256": "1c4db9e21d7bb862e27745dcef1da4abef06c137765824f7c9fc9384ed627d63",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "tests/thriller-living-world.test.cjs",
+        "sha256": "25749df2203463d6277136bea2e8f0620a149e2560fed59d009e60fd2cee8e43",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "prototypes/maps/thriller/tests/controls.test.cjs",
+        "sha256": "b2d3bc4116db99675f3c851b8fbdf6cf54bb6dd318ecc41a21e1677847556b89",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "tests/world-ambient-motion.test.cjs",
+        "sha256": "d510b0afe0063cd1549bef312f333eb27da7c3cd06a0a874a1ac660c13077edd",
+        "matchesPreRebase": true
+      }
+    ],
+    "unchangedThrillerModules": [
+      {
+        "file": "thriller-living-data.js",
+        "sha256": "6a28c523bee883e86ced15b5ea362568d5c762ddc0c9f8a57b00b5b89c82a7c6",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "thriller-living-objects.js",
+        "sha256": "997a10b0653c56d88f22faebf815afa4670577b8cf70bfb627d8744c1e9d3cbb",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "thriller-living-terrain.js",
+        "sha256": "7610daf0be588b87ee77c6d25fe567b6fd233c3a258a9e2c0994186bcee61acf",
+        "matchesPreRebase": true
+      },
+      {
+        "file": "thriller-living-world.js",
+        "sha256": "082b8b502c2aae3e4b032ec2cd8a22740ac3e55af64446748b6787b7822577ac",
+        "matchesPreRebase": true
+      }
+    ]
+  },
+  "preservedWorldRulesHash": "3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f",
+  "provenanceCheck": {
+    "pngFiles": 7,
+    "matchingPngHeaders": true,
+    "sha256AndByteSizesMatch": true,
+    "csvManifestAtlasMembershipMatches": true,
+    "spriteTypes": 36,
+    "materials": 9
+  },
+  "otherEvidence": {
+    "preview": "preview-verification.json",
+    "canvasExports": "render-verification.json"
+  },
+  "limits": {
+    "browserVerified": false,
+    "cssLayoutVerified": false,
+    "realTouchGesturesVerified": false,
+    "multiplayerVerified": false,
+    "fullProjectSuite": {
+      "command": "npm test",
+      "status": "blocked by missing checkout files",
+      "foundationTestsFound": 0,
+      "error": "MODULE_NOT_FOUND: tools/run_node_tests.cjs",
+      "observedPhase": "pre-rebase"
+    },
+    "fullPagesBuild": {
+      "command": "python3 tools/build_pages.py",
+      "status": "blocked by missing checkout module",
+      "error": "ModuleNotFoundError: No module named 'build_portal'",
+      "observedPhase": "pre-rebase"
+    },
+    "builderCoverage": "The actual builder web_files declarations and live module inclusion passed focused integration checks; this is not a full Pages build."
+  },
+  "priorPostRebaseRuns": [
+    {
+      "verifiedAt": "2026-12-02T06:31:21.008Z",
+      "revision": "b3f25b108207f7f5eb4ad83278f8c28a04f72ee4",
+      "parentRevision": "0557e22e926c62251fcbd37f93f58992b43bcd5c",
+      "counts": {
+        "tests": 71,
+        "pass": 71,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  ]
+}
