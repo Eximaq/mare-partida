@@ -4822,10 +4822,12 @@
   }
   function drawEntityLayer(peers){
     const id=activeMap().id,modular=id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:globalThis.MareSabaodyLiving?.has(id)&&MareSabaodyLiving.state()==='ready'?MareSabaodyLiving:null;
+    if(id==='rare')void globalThis.MareWorldWildlife?.prepare(activeMap());
     const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
       ...peers.map(p=>({kind:'online-peer',y:p.y,obj:p})),
+      ...(globalThis.MareWorldWildlife?.actors(activeMap(),world.time,ambientReduced()||document.hidden)||[]).map(p=>({kind:'wildlife',y:p.base,obj:p})),
       ...(hoyaActive()?[{kind:'hoya',y:session.genie.y,obj:session.genie}]:[]),
       ...(dungeonRun&&!MareMapExports.get(activeMap().id)?MareQuestDungeonWorld.props.map(p=>({kind:'quest-prop',y:p.foot.y+p.foot.h,obj:p})):[]),
       ...(modular?modular.props():MareWorldDepth.regions(activeMap().id)).map(p=>({kind:modular?'modular-prop':'scenery',y:p.base,obj:p})),
@@ -4836,6 +4838,7 @@
     for(const item of toDraw){
       if(item.kind==='hero'){drawHeroLayer();if(ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)globalThis.MareWeeklyAdmiralArt?.frozen(ctx,world.hero,combatVisualHeight(world.hero),ONLINE_GAME.data.online.battle.weeklyFrozenUntil);}
       else if(item.kind==='online-peer')drawSharedLobbyPlayer(item.obj);
+      else if(item.kind==='wildlife')MareWorldWildlife.drawActor(ctx,item.obj,camera,W,H);
       else if(item.kind==='quest-prop')MareQuestDungeonWorld.prop(ctx,item.obj,actors);
       else if(item.kind==='modular-prop')modular.prop(ctx,item.obj,world.time,ambientReduced()||(modular===globalThis.MareSabaodyLiving&&document.hidden));
       else if(item.kind==='scenery')MareWorldDepth.draw(ctx,item.obj,actors);
@@ -4939,7 +4942,7 @@
     if(state!=='ready'){ctx.fillStyle='#151217';ctx.fillRect(0,0,W,H);return;}
     drawWorld();drawPaperDollDiagnostics();
   }
-  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}const peers=sharedLobbyPlayers();camera.begin(ctx,activeMap());drawBackground();drawMapTravelMarkers('back');drawHuntWarnings();drawTalentFields();if(scene==='lobby')drawTownActors();if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);drawDungeonChestLabel();
+  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}const peers=sharedLobbyPlayers();camera.begin(ctx,activeMap());drawBackground();globalThis.MareWorldSurface?.draw(ctx,activeMap(),camera,W,H);drawMapTravelMarkers('back');drawHuntWarnings();drawTalentFields();if(scene==='lobby')drawTownActors();if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);drawDungeonChestLabel();
     if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'front',world.hero);
     drawRankB();
     drawExpansion();
@@ -4969,6 +4972,7 @@
     if(activeMap().id==='arena-espadachins'&&globalThis.MareSevenBlades)MareSevenBlades.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready')MareImpelLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(globalThis.MareSabaodyLiving?.has(activeMap().id)&&MareSabaodyLiving.state()==='ready')MareSabaodyLiving.foreground(ctx,camera,W,H,world.time,ambientReduced()||document.hidden);
+    globalThis.MareWorldWildlife?.foreground(ctx,activeMap(),camera,W,H,world.time,ambientReduced()||document.hidden);
     drawMapTravelMarkers('front');
     ambientWeather.draw(ctx,camera,W,H);
     ctx.restore();

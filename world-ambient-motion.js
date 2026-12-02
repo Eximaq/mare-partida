@@ -95,9 +95,22 @@
     const t=reduced?0:finite(seconds),p=seed(identity(emitter))*TAU;
     ctx.save();
     if(emitter.glow!==false){
-      const radius=w*1.4,glow=ctx.createRadialGradient(x,y-h*.3,0,x,y-h*.3,radius);
-      glow.addColorStop(0,`rgba(255,170,60,${.1+.015*Math.sin(t*2+p)})`);glow.addColorStop(1,'rgba(255,150,40,0)');
+      // Warm spill reaches nearby floor and masonry without washing out a room.
+      const radius=clamp(Math.max(w*2.8,h*1.45),28,144);
+      const strength=.18+.012*Math.sin(t*2+p)+.006*Math.sin(t*3.1+p*.7);
+      const glow=ctx.createRadialGradient(x,y-h*.3,0,x,y-h*.3,radius);
+      glow.addColorStop(0,`rgba(255,175,70,${strength})`);
+      glow.addColorStop(.4,`rgba(255,153,44,${strength*.46})`);
+      glow.addColorStop(1,'rgba(255,140,32,0)');
       ctx.fillStyle=glow;ctx.fillRect(x-radius,y-h*.3-radius,radius*2,radius*2);
+      // Three deterministic embers belong to this flame, never a screen-wide pool.
+      // Furnaces with their own lighting keep glow:false and the original clip.
+      if(!reduced)for(let i=0;i<3;i++){
+        const u=fract(t*.3+p/TAU+i/3),alpha=Math.sin(Math.PI*u)**2*.64;
+        const xx=x+Math.sin(t*1.2+p+i)*w*.1*(.4+u),yy=y-h*(.78+u*.65);
+        ctx.fillStyle=`rgba(255,196,86,${alpha})`;ctx.beginPath();
+        ctx.arc(xx,yy,.7+.35*(1-u),0,TAU);ctx.fill();
+      }
     }
     ctx.beginPath();ctx.rect(x-w*.5,y-h,w,h+.5);ctx.clip();
     flame(ctx,x,y,w,h,t,p,'#e85c29');
