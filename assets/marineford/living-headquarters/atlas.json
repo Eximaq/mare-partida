@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "sheets": {
+    "fortress": "marineford-fortress.png",
+    "structures": "marineford-structures.png",
+    "props": "marineford-props.png",
+    "fleet": "marineford-fleet.png",
+    "materials": "marineford-materials.png"
+  },
+  "frames": {
+    "fortress": {
+      "sheet": "fortress",
+      "rect": [
+        6,
+        2,
+        2161,
+        716
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "scaffold-left": {
+      "sheet": "structures",
+      "rect": [
+        40,
+        36,
+        408,
+        413
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "scaffold-right": {
+      "sheet": "structures",
+      "rect": [
+        590,
+        36,
+        408,
+        413
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "scaffold-back": {
+      "sheet": "structures",
+      "rect": [
+        1040,
+        224,
+        481,
+        146
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "tower": {
+      "sheet": "structures",
+      "rect": [
+        31,
+        516,
+        429,
+        483
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "parapet": {
+      "sheet": "structures",
+      "rect": [
+        507,
+        761,
+        503,
+        214
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "ox-bell": {
+      "sheet": "structures",
+      "rect": [
+        1048,
+        515,
+        465,
+        468
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "cannon-sw": {
+      "sheet": "props",
+      "rect": [
+        26,
+        62,
+        359,
+        269
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "cannon-se": {
+      "sheet": "props",
+      "rect": [
+        458,
+        57,
+        351,
+        274
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "barricade": {
+      "sheet": "props",
+      "rect": [
+        865,
+        45,
+        368,
+        313
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "ammunition": {
+      "sheet": "props",
+      "rect": [
+        28,
+        495,
+        356,
+        279
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "bollard": {
+      "sheet": "props",
+      "rect": [
+        446,
+        470,
+        354,
+        320
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "signal-flag": {
+      "sheet": "props",
+      "rect": [
+        942,
+        427,
+        249,
+        384
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "cloth": [
+          {
+            "rect": [
+              0.1606425702811245,
+              0.09375,
+              0.8353413654618473,
+              0.3671875
+            ],
+            "anchor": "left"
+          }
+        ]
+      }
+    },
+    "brazier": {
+      "sheet": "props",
+      "rect": [
+        59,
+        868,
+        301,
+        347
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "fire": {
+          "x": 0.5,
+          "y": 0.17,
+          "w": 0.7,
+          "h": 0.65
+        }
+      }
+    },
+    "pine": {
+      "sheet": "props",
+      "rect": [
+        421,
+        850,
+        393,
+        384
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "planter": {
+      "sheet": "props",
+      "rect": [
+        853,
+        922,
+        381,
+        259
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "warship-east": {
+      "sheet": "fleet",
+      "rect": [
+        41,
+        19,
+        572,
+        584
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "warship-west": {
+      "sheet": "fleet",
+      "rect": [
+        686,
+        28,
+        549,
+        586
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "whale-ship": {
+      "sheet": "fleet",
+      "rect": [
+        22,
+        645,
+        584,
+        587
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "patrol-boat": {
+      "sheet": "fleet",
+      "rect": [
+        710,
+        668,
+        499,
+        566
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    }
+  }
+}

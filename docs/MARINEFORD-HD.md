@@ -1,5 +1,7 @@
 # Marineford HD — PR #394
 
+> **Apresentação atual no PR #422:** a pintura descrita neste documento histórico foi substituída no cliente por terreno e objetos animados, mantendo esta fonte geométrica e todos os assets anteriores. Consulte [Marineford vivo](MARINEFORD-LIVING.md) para a implementação, prévia e verificações atuais. O evento semanal já contempla Akainu, Aokiji e Kizaru; seus padrões atuais usam a entrada do mapa (1536, 1824). Os resultados de testes abaixo pertencem à entrega histórica do PR #394 e não são resultados do PR #422.
+
 Marineford recebe uma pintura original com quartel monumental ao norte, telhados azul-marinho, plataforma de execução, praça de pedra, muralhas com canhões, cais ao sul e navios na baía. A composição adapta o local para a navegação e o combate do jogo.
 
 ## Arte e referências

@@ -37,6 +37,7 @@ web_files += ['impel-down-living-data.js', 'impel-down-living-terrain.js', 'impe
 web_files += ['baratie-living-data.js', 'baratie-living.js']
 web_files += ['enies-living-data.js', 'enies-living.js']
 web_files += ['syrup-modular-data.js', 'syrup-modular-terrain.js', 'syrup-modular.js']
+web_files += ['marineford-living-data.js', 'marineford-living-terrain.js', 'marineford-living.js']
 web_files += ['arlong-park-data.js', 'arlong-park-terrain.js', 'arlong-park.js']
 web_files += ['loguetown-living-data.js', 'loguetown-living-objects.js', 'loguetown-living-terrain.js', 'loguetown-living-world.js']
 web_files += ['thriller-living-data.js', 'thriller-living-objects.js', 'thriller-living-terrain.js', 'thriller-living-world.js']

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "project": "Kaizoku Idle",
+  "map": "marineford",
+  "date": "2026-12-02",
+  "generator": "image_gen built-in",
+  "styleReference": "PR422 Vila Dawn and Vila Syrup modular HD; style and renderer contract only, no scenery art reused",
+  "assets": [
+    {
+      "id": "fortress",
+      "file": "marineford-fortress.png",
+      "width": 2172,
+      "height": 724,
+      "bytes": 2005630,
+      "sha256": "69c4774c4131598d051acce76016092b4f9b3bdf7579e481ed3d051d7d890a83",
+      "generator": "image_gen built-in",
+      "origin": "Original image_gen generation for this Marineford update, 2026-12-02",
+      "sourcePath": "/workspace/scratch/95f8ad46cf56/generated_images/exec-ae9e0641-b416-4eb5-b224-a2dfa2f789ea.png",
+      "sourceFile": "exec-ae9e0641-b416-4eb5-b224-a2dfa2f789ea.png",
+      "sourceSha256": "69c4774c4131598d051acce76016092b4f9b3bdf7579e481ed3d051d7d890a83",
+      "sourceVerified": true,
+      "sourceModified": false,
+      "prompt": {
+        "file": "architecture-materials-prompts.json",
+        "key": "fortress"
+      },
+      "transparentPixels": 695853,
+      "rights": "AI-generated original composition at user request. One Piece reference ownership is not transferred."
+    },
+    {
+      "id": "structures",
+      "file": "marineford-structures.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2313604,
+      "sha256": "513e198e9eb28f698883fda471169abae55b51da0a64b8647ae181e9e2273f0c",
+      "generator": "image_gen built-in",
+      "origin": "Original image_gen generation for this Marineford update, 2026-12-02",
+      "sourcePath": "/workspace/scratch/95f8ad46cf56/generated_images/exec-1b434284-d10d-4ecb-9d3d-a803b5127587.png",
+      "sourceFile": "exec-1b434284-d10d-4ecb-9d3d-a803b5127587.png",
+      "sourceSha256": "513e198e9eb28f698883fda471169abae55b51da0a64b8647ae181e9e2273f0c",
+      "sourceVerified": true,
+      "sourceModified": false,
+      "prompt": {
+        "file": "architecture-materials-prompts.json",
+        "key": "structures"
+      },
+      "transparentPixels": 828721,
+      "rights": "AI-generated original composition at user request. One Piece reference ownership is not transferred."
+    },
+    {
+      "id": "props",
+      "file": "marineford-props.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1634103,
+      "sha256": "c8206eb4d8d7ab555cec49d61103de15a14b2af4e267a628ae2d7de54691d961",
+      "generator": "image_gen built-in",
+      "origin": "Original image_gen generation for this Marineford update, 2026-12-02",
+      "sourcePath": "/workspace/scratch/95f8ad46cf56/generated_images/exec-1b0e627b-98fc-43d2-a3d2-2772ef7439ef.png",
+      "sourceFile": "exec-1b0e627b-98fc-43d2-a3d2-2772ef7439ef.png",
+      "sourceSha256": "c8206eb4d8d7ab555cec49d61103de15a14b2af4e267a628ae2d7de54691d961",
+      "sourceVerified": true,
+      "sourceModified": false,
+      "prompt": {
+        "file": "marineford-props-prompt.json",
+        "key": "prompt"
+      },
+      "transparentPixels": 903739,
+      "rights": "AI-generated original composition at user request. One Piece reference ownership is not transferred."
+    },
+    {
+      "id": "fleet",
+      "file": "marineford-fleet.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 2268968,
+      "sha256": "1c047ddfb5ceda88b502df62d66bb77fba756ac02c105e4a9c36a9622aff12a1",
+      "generator": "image_gen built-in",
+      "origin": "Original image_gen generation for this Marineford update, 2026-12-02",
+      "sourcePath": "/workspace/scratch/95f8ad46cf56/generated_images/exec-d8f3edf9-12a2-4fa1-b40d-5b5dadab0014.png",
+      "sourceFile": "exec-d8f3edf9-12a2-4fa1-b40d-5b5dadab0014.png",
+      "sourceSha256": "1c047ddfb5ceda88b502df62d66bb77fba756ac02c105e4a9c36a9622aff12a1",
+      "sourceVerified": true,
+      "sourceModified": false,
+      "prompt": {
+        "file": "marineford-fleet-prompt.json",
+        "key": "prompt"
+      },
+      "transparentPixels": 721008,
+      "rights": "AI-generated original composition at user request. One Piece reference ownership is not transferred."
+    },
+    {
+      "id": "materials",
+      "file": "marineford-materials.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2874125,
+      "sha256": "11ccdf5b12910e10b632549cc42fa1e9c5b8a6f90afac2c7a6d4647f4ac381b3",
+      "generator": "image_gen built-in",
+      "origin": "Original image_gen generation for this Marineford update, 2026-12-02",
+      "sourcePath": "/workspace/scratch/95f8ad46cf56/generated_images/exec-ba85c158-eb52-4185-a020-2b2e8fe2925d.png",
+      "sourceFile": "exec-ba85c158-eb52-4185-a020-2b2e8fe2925d.png",
+      "sourceSha256": "11ccdf5b12910e10b632549cc42fa1e9c5b8a6f90afac2c7a6d4647f4ac381b3",
+      "sourceVerified": true,
+      "sourceModified": false,
+      "prompt": {
+        "file": "architecture-materials-prompts.json",
+        "key": "materials"
+      },
+      "transparentPixels": 0,
+      "rights": "AI-generated original composition at user request. One Piece reference ownership is not transferred."
+    }
+  ],
+  "references": [
+    {
+      "url": "https://one-piece.com/story/marineford/index.html",
+      "use": "naval headquarters and Marineford battle setting"
+    },
+    {
+      "url": "https://one-piece.com/anime/459/index.html",
+      "use": "execution scaffold and headquarters preparation"
+    },
+    {
+      "url": "https://one-piece.com/anime/461/index.html",
+      "use": "Whitebeard fleet arriving inside the bay"
+    },
+    {
+      "url": "https://one-piece.com/anime/473/index.html",
+      "use": "naval enclosure walls around the bay"
+    },
+    {
+      "url": "https://onepiece.fandom.com/wiki/Marineford",
+      "use": "crescent harbor, coastal cannons and central plaza"
+    },
+    {
+      "url": "https://onepiece.fandom.com/wiki/Moby_Dick",
+      "use": "white-whale flagship silhouette; source image not bundled"
+    }
+  ],
+  "externalImagesBundled": false,
+  "objects": {
+    "types": 20
+  },
+  "technicalProcessing": "Alpha bounds above 16 with two-pixel object-region-limited padding; the lower structures row uses x490 as the tower/parapet gutter; atlas metadata only; source PNGs unchanged."
+}

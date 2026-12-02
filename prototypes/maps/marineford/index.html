@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#203945">
+  <base href="../../../">
+  <title>Marineford — Kaizoku Idle</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="prototypes/maps/marineford/styles.css">
+  <script defer src="world-map-exports-data.js"></script>
+  <script defer src="marineford-map-data.js"></script>
+  <script defer src="late-archipelago-map-data.js"></script>
+  <script defer src="world-map-exports.js"></script>
+  <script defer src="late-archipelago-world.js"></script>
+  <script defer src="world-system.js"></script>
+  <script defer src="world-ambient-motion.js"></script>
+  <script defer src="marineford-living-data.js"></script>
+  <script defer src="marineford-living-terrain.js"></script>
+  <script defer src="marineford-living.js"></script>
+  <script defer src="weekly-admirals.js"></script>
+  <script defer src="weekly-admiral-art.js"></script>
+  <script defer src="prototypes/maps/dawn/assets/luffy/metadata.js"></script>
+  <script defer src="prototypes/maps/marineford/demo.js"></script>
+</head>
+<body>
+  <main aria-label="Exploração de Marineford">
+    <canvas id="world" aria-label="Mapa explorável. Use WASD, setas ou toque na praça para andar." tabindex="0"></canvas>
+    <header class="map-plaque">
+      <a href="prototypes/maps/README.md" class="game-name">Kaizoku Idle</a>
+      <h1>Marineford</h1>
+      <label for="destination" class="sr-only">Destino</label>
+      <select id="destination">
+        <optgroup label="Caçadas">
+          <option value="marineford-01">Marineford 1 · Squard</option>
+          <option value="marineford-02">Marineford 2 · Onigumo</option>
+          <option value="marineford-03">Marineford 3 · Little Oars Jr.</option>
+          <option value="marineford-04">Marineford 4 · Izo</option>
+          <option value="marineford-05">Marineford 5 · Vista</option>
+          <option value="marineford-06">Marineford 6 · Jozu</option>
+        </optgroup>
+        <optgroup label="Evento semanal">
+          <option value="marineford">Boss semanal</option>
+        </optgroup>
+      </select>
+      <div id="admiral-choice" class="admiral-choice" hidden>
+        <label for="admiral">Almirante</label>
+        <select id="admiral"><option value="akainu">Akainu</option><option value="aokiji">Aokiji</option><option value="kizaru">Kizaru</option></select>
+      </div>
+      <p id="context">6 encontros · níveis 151–155</p>
+      <p id="district">Cais da Marinha</p>
+    </header>
+    <nav class="map-controls" aria-label="Visualização do mapa">
+      <button id="overview" type="button" aria-pressed="false">Visão geral</button>
+      <button id="follow" type="button" aria-pressed="true">Câmera 100%</button>
+      <button id="ambient" type="button" aria-pressed="true">Ambiente ativo</button>
+      <button id="collisions" type="button" aria-pressed="false">Colisões</button>
+    </nav>
+    <aside class="help">
+      <span class="desktop-help">WASD / setas ou clique para andar</span>
+      <span class="touch-help">Toque no caminho</span>
+      <button id="plaza" type="button">Praça</button>
+      <button id="reset" type="button">Chegada</button>
+    </aside>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section id="loading" class="loading" role="status">
+      <h2>Chegando a Marineford…</h2>
+      <p id="loading-message">Preparando a fortaleza e seus caminhos.</p>
+    </section>
+  </main>
+</body>
+</html>

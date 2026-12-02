@@ -1,0 +1,561 @@
+{
+  "renderer": "@napi-rs/canvas with actual MareMarinefordLiving and MareWeeklyAdmiralArt",
+  "browserPlaytest": false,
+  "onlineSession": false,
+  "eventActivated": false,
+  "rewardsSimulated": false,
+  "navigationSource": "MareMapExports.build('marineford')",
+  "world": {
+    "width": 3072,
+    "height": 2304
+  },
+  "avatar": {
+    "existingArt": "prototypes/maps/dawn/assets/luffy",
+    "worldHeight": 105
+  },
+  "points": {
+    "arrival": {
+      "x": 1536,
+      "y": 1824,
+      "dir": "south",
+      "walking": false
+    },
+    "weeklyEntry": {
+      "x": 1536,
+      "y": 1824,
+      "dir": "north",
+      "walking": false
+    },
+    "weeklyBoss": {
+      "x": 1536,
+      "y": 1280
+    },
+    "fortressReview": {
+      "x": 1536,
+      "y": 602.52,
+      "dir": "south",
+      "walking": false
+    }
+  },
+  "walkability": {
+    "arrival": true,
+    "weeklyEntry": true,
+    "weeklyBoss": true,
+    "fortressReview": true
+  },
+  "weekly": {
+    "bossId": "akainu",
+    "anchor": {
+      "x": 1536,
+      "y": 1280
+    },
+    "defaultEntry": {
+      "x": 1536,
+      "y": 1824
+    },
+    "entrySource": "apps/game-server/src/characters/weekly-boss.ts calls defaultConfig with arena.weeklyBossSpawn and arena.spawn",
+    "entryApproximated": false,
+    "cameraIsReviewFraming": true,
+    "description": "Visual preview of the actual weekly sprite and shared arena. No event, combat, rewards or online session was started."
+  },
+  "admiralInventory": [
+    {
+      "id": "aokiji",
+      "name": "Aokiji",
+      "height": 154,
+      "drawnWith": "MareWeeklyAdmiralArt.draw",
+      "idleResource": {
+        "file": "assets/weekly-boss/admirals/aokiji/south-idle.webp",
+        "width": 1536,
+        "height": 384,
+        "bytes": 125364
+      },
+      "filesOnDisk": [
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/east-attack.webp",
+          "bytes": 236878
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/east-idle.webp",
+          "bytes": 55960
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/east-special_2.webp",
+          "bytes": 192010
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/east-special_area.webp",
+          "bytes": 214630
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/east-walk.webp",
+          "bytes": 420076
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/north-attack.webp",
+          "bytes": 201718
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/north-idle.webp",
+          "bytes": 51988
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/north-special_2.webp",
+          "bytes": 169164
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/north-special_area.webp",
+          "bytes": 181334
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/north-walk.webp",
+          "bytes": 382430
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/south-attack.webp",
+          "bytes": 306050
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/south-idle.webp",
+          "bytes": 125364
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/south-special_2.webp",
+          "bytes": 313712
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/south-special_area.webp",
+          "bytes": 338224
+        },
+        {
+          "file": "assets/weekly-boss/admirals/aokiji/south-walk.webp",
+          "bytes": 574628
+        }
+      ]
+    },
+    {
+      "id": "akainu",
+      "name": "Akainu",
+      "height": 150,
+      "drawnWith": "MareWeeklyAdmiralArt.draw",
+      "idleResource": {
+        "file": "assets/weekly-boss/admirals/akainu/south-idle.webp",
+        "width": 1536,
+        "height": 384,
+        "bytes": 123526
+      },
+      "filesOnDisk": [
+        {
+          "file": "assets/weekly-boss/admirals/akainu/east-attack.webp",
+          "bytes": 257738
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/east-idle.webp",
+          "bytes": 65886
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/east-special_2.webp",
+          "bytes": 209668
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/east-special_area.webp",
+          "bytes": 221502
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/east-walk.webp",
+          "bytes": 438928
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/north-attack.webp",
+          "bytes": 192582
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/north-idle.webp",
+          "bytes": 49596
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/north-special_2.webp",
+          "bytes": 154162
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/north-special_area.webp",
+          "bytes": 168090
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/north-walk.webp",
+          "bytes": 353974
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/south-attack.webp",
+          "bytes": 311986
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/south-idle.webp",
+          "bytes": 123526
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/south-special_2.webp",
+          "bytes": 315296
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/south-special_area.webp",
+          "bytes": 342502
+        },
+        {
+          "file": "assets/weekly-boss/admirals/akainu/south-walk.webp",
+          "bytes": 604766
+        }
+      ]
+    },
+    {
+      "id": "kizaru",
+      "name": "Kizaru",
+      "height": 156,
+      "drawnWith": "MareWeeklyAdmiralArt.draw",
+      "idleResource": {
+        "file": "assets/weekly-boss/admirals/kizaru/south-idle.webp",
+        "width": 1536,
+        "height": 384,
+        "bytes": 129178
+      },
+      "filesOnDisk": [
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/east-attack.webp",
+          "bytes": 261864
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/east-idle.webp",
+          "bytes": 63816
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/east-special_2.webp",
+          "bytes": 211234
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/east-special_area.webp",
+          "bytes": 223500
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/east-walk.webp",
+          "bytes": 439960
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/north-attack.webp",
+          "bytes": 215326
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/north-idle.webp",
+          "bytes": 56606
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/north-special_2.webp",
+          "bytes": 179596
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/north-special_area.webp",
+          "bytes": 204986
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/north-walk.webp",
+          "bytes": 390874
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/south-attack.webp",
+          "bytes": 318320
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/south-idle.webp",
+          "bytes": 129178
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/south-special_2.webp",
+          "bytes": 325908
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/south-special_area.webp",
+          "bytes": 347830
+        },
+        {
+          "file": "assets/weekly-boss/admirals/kizaru/south-walk.webp",
+          "bytes": 598006
+        }
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "file": "docs/review/marineford-living/Marineford_Visao_Geral.jpg",
+      "width": 1536,
+      "height": 1152,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 2304,
+        "zoom": 0.5
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1824,
+        "dir": "south",
+        "walking": false
+      },
+      "boss": null,
+      "purpose": "Full-map review at 50% scale"
+    },
+    {
+      "file": "docs/review/marineford-living/Marineford_Chegada.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 853,
+        "y": 1440,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1824,
+        "dir": "south",
+        "walking": false
+      },
+      "boss": null,
+      "purpose": "Actual MareWorld.Camera at the regional/default weekly entry; 100% scale"
+    },
+    {
+      "file": "docs/review/marineford-living/Marineford_Fortaleza.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 682.25,
+        "y": 0,
+        "width": 1707.5,
+        "height": 960,
+        "zoom": 0.8
+      },
+      "hero": {
+        "x": 1536,
+        "y": 602.52,
+        "dir": "south",
+        "walking": false
+      },
+      "boss": null,
+      "purpose": "Separate upper-map review framing; 80% scale; hero on the existing headquarters stair goal"
+    },
+    {
+      "file": "docs/review/marineford-living/Marineford_Boss_Semanal.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 853,
+        "y": 1100,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1824,
+        "dir": "north",
+        "walking": false
+      },
+      "boss": {
+        "id": "akainu",
+        "x": 1536,
+        "y": 1280,
+        "renderer": "MareWeeklyAdmiralArt.draw"
+      },
+      "purpose": "Review camera y1100 at 100% scale, showing actual Akainu anchor and actual default entry together"
+    },
+    {
+      "file": "docs/review/marineford-living/Marineford_Mobile.png",
+      "width": 393,
+      "height": 852,
+      "camera": {
+        "x": 1339.5,
+        "y": 1398,
+        "width": 393,
+        "height": 852,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1824,
+        "dir": "south",
+        "walking": false
+      },
+      "boss": null,
+      "purpose": "Actual MareWorld.Camera at the entry in a narrow Canvas viewport; 100% scale"
+    }
+  ],
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 53,
+    "visibleObjects": 6,
+    "physicalObjects": 19,
+    "ships": 4,
+    "plants": 12,
+    "sourceSheets": 5,
+    "ambientTime": 14.958333333333334,
+    "paused": false,
+    "world": {
+      "width": 3072,
+      "height": 2304
+    },
+    "destinations": [
+      "marineford",
+      "marineford-01",
+      "marineford-02",
+      "marineford-03",
+      "marineford-04",
+      "marineford-05",
+      "marineford-06"
+    ]
+  },
+  "resources": {
+    "images": [
+      {
+        "file": "prototypes/maps/dawn/assets/luffy/luffy-idle-north.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 867467
+      },
+      {
+        "file": "prototypes/maps/dawn/assets/luffy/luffy-walk-north.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 854078
+      },
+      {
+        "file": "prototypes/maps/dawn/assets/luffy/luffy-idle-east.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 714960
+      },
+      {
+        "file": "prototypes/maps/dawn/assets/luffy/luffy-walk-south.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 978897
+      },
+      {
+        "file": "prototypes/maps/dawn/assets/luffy/luffy-idle-south.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 921558
+      },
+      {
+        "file": "prototypes/maps/dawn/assets/luffy/luffy-walk-east.png",
+        "width": 2048,
+        "height": 1024,
+        "bytes": 902910
+      },
+      {
+        "file": "assets/marineford/living-headquarters/marineford-structures.png",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2313604
+      },
+      {
+        "file": "assets/marineford/living-headquarters/marineford-fortress.png",
+        "width": 2172,
+        "height": 724,
+        "bytes": 2005630
+      },
+      {
+        "file": "assets/marineford/living-headquarters/marineford-materials.png",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2874125
+      },
+      {
+        "file": "assets/marineford/living-headquarters/marineford-props.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1634103
+      },
+      {
+        "file": "assets/marineford/living-headquarters/marineford-fleet.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2268968
+      },
+      {
+        "file": "assets/weekly-boss/admirals/akainu/south-idle.webp",
+        "width": 1536,
+        "height": 384,
+        "bytes": 123526
+      },
+      {
+        "file": "assets/weekly-boss/admirals/aokiji/south-idle.webp",
+        "width": 1536,
+        "height": 384,
+        "bytes": 125364
+      },
+      {
+        "file": "assets/weekly-boss/admirals/kizaru/south-idle.webp",
+        "width": 1536,
+        "height": 384,
+        "bytes": 129178
+      }
+    ],
+    "fetched": [
+      {
+        "file": "assets/marineford/living-headquarters/atlas.json",
+        "bytes": 4366
+      }
+    ]
+  },
+  "stillCapturesReused": true,
+  "stillRenderMs": null,
+  "video": {
+    "file": "docs/review/marineford-living/Marineford_Mundo_Vivo.mp4",
+    "fps": 24,
+    "seconds": 11,
+    "width": 1366,
+    "height": 768,
+    "frames": 264,
+    "renderCanvasCount": 1,
+    "audio": false,
+    "segments": [
+      {
+        "from": 0,
+        "to": 2,
+        "view": "full-map review"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "view": "normal arrival camera"
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "view": "fortress review camera"
+      },
+      {
+        "from": 8,
+        "to": 11,
+        "view": "weekly review camera"
+      }
+    ],
+    "renderer": "actual MareMarinefordLiving and MareWeeklyAdmiralArt Canvas draw calls; not a browser recording",
+    "sceneChanges": "Review cuts between fixed viewpoints; no gameplay traversal or teleport is claimed.",
+    "observedVerification": {
+      "tool": "ffprobe count_frames and ffmpeg framemd5",
+      "codec": "h264",
+      "width": 1366,
+      "height": 768,
+      "fps": "24/1",
+      "seconds": 11,
+      "decodedFrames": 264,
+      "bytes": 1522886,
+      "audioStreams": 0,
+      "firstContinuousSecondFrames": 24,
+      "firstContinuousSecondDistinctFrames": 24
+    }
+  },
+  "totalRenderMs": 73737
+}

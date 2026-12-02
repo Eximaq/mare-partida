@@ -1,5 +1,5 @@
 'use strict';
-// Focused browser smoke for six Marineford hunts, the shared native painting,
+// Focused browser smoke for six Marineford hunts, the shared living scenery,
 // real navigation and isolated combat/save fixtures. The official weekly event
 // has a separate service-backed browser test.
 // MARE_QA_DEPTH_ONLY=1 reruns scenery masks/solids after a focused art adjustment.
@@ -11,7 +11,8 @@ const out=process.env.MARE_QA_DIR||path.join(root,'.maintenance-local/browser/ma
 const depthOnly=process.env.MARE_QA_DEPTH_ONLY==='1';
 const originalArt=[
  {file:'assets/exported-maps/marineford/map.png',width:7168,height:5248,sha:'9d39a63faed3ec3c1c1b6fa5e65762496ab4011e5b013e61767339dc883351b2'},
- {file:'assets/ui/voyage-hd/marineford-hd.webp',width:1672,height:941,sha:'ad223f841d4b9b158af002d4dd8bc1283c9a485bf7aad7a6c555bff53a4183d5'}
+ {file:'assets/ui/voyage-hd/marineford-hd.webp',width:1672,height:941,sha:'ad223f841d4b9b158af002d4dd8bc1283c9a485bf7aad7a6c555bff53a4183d5'},
+ {file:'assets/marineford/naval-headquarters/scene-hd.png',width:1448,height:1086,sha:'3dc00b8722c5327d23680753a3292e6294b611929788ff48941051334a598f87'}
 ];
 const districtIds=['west-courtyard','north-courtyard','east-courtyard'];
 const destinations=[
@@ -36,13 +37,14 @@ const reviewedScene={
 };
 const {paintedArt,worldSize,spawn,returnPoint,landmarkProbes,solidProbes,cameraCrops,depthSpec,returnApproach}=reviewedScene;
 const checksum=bytes=>createHash('sha256').update(bytes).digest('hex');
+const livingRoot='assets/marineford/living-headquarters/';
 
 function instrument(source){
  const marker='  window.__mareDiagnostics=',tick='function tickSimulation(dt){',hero='function drawHeroLayer(){';
  assert(source.includes(marker)&&source.includes(tick)&&source.includes(hero),'the served game must expose the established QA insertion points');
  source=source.replace(tick,tick+'if(window.__marinefordQA?.paused&&!window.__marinefordQA.stepping)return;');
  source=source.replace(hero,hero+"if(window.__marinefordQA?.tracking)window.__marinefordQA.events.push({kind:'hero'});");
- return source.replace(marker,`  window.__marinefordQA={paused:true,stepping:false,tracking:false,events:[],
+ return source.replace(marker,`  window.__marinefordQA={paused:true,stepping:false,tracking:false,events:[],groundCalls:{},
  sourcePoint(x,y){return {x:Math.round(x*${worldSize.width}/${paintedArt.width}*100)/100,y:Math.round(y*${worldSize.height}/${paintedArt.height}*100)/100};},
  get game(){return game},get world(){return world},get writer(){return saveWriter},
  get context(){return ctx},map:activeMap,nav:navigator,state:mapArtState,open:openPanel,save:saveGame,
@@ -79,35 +81,39 @@ function instrument(source){
   this.stop();saveGame();return {steps,kills:game.stats.kills-kills,hunts:game.hunts.areas[game.area].kills-hunts,
    xp:game.stats.xpEarned-xp,gold:game.stats.goldEarned-gold,bosses:game.hunts.areas[game.area].bosses,firstRewardClaimed:game.hunts.areas[game.area].firstRewardClaimed,
    respawns:{...game.hunts.areas[game.area].respawns}};},
- depthFixture(){const n=navigator(),spec=${JSON.stringify(depthSpec)},regions=MareWorldDepth.regions(this.game.area),r=regions.find(r=>r.id===spec.id);
-  if(!r?.tall)throw Error('The painted platform must provide a depth region');
+ depthFixture(){const n=navigator(),spec=${JSON.stringify(depthSpec)},regions=MareMarinefordLiving.props(),r=regions.find(r=>r.sourceId===spec.id);
+  if(!r?.tall)throw Error('The independent platform must provide a depth object');
   const behind=this.sourcePoint(spec.behind.x,spec.behind.y),front=this.sourcePoint(spec.front.x,spec.front.y),opening=this.sourcePoint(spec.opening.x,spec.opening.y);
   for(const p of [behind,front,opening])if(!n.walkable(p.x,p.y)||!n.path(world.hero,p).length)throw Error('All independently reviewed depth positions must be reachable');
   if(!MareWorld.occluded(behind,[r],74,74)||MareWorld.occluded(front,[r],74,74))throw Error('The platform must distinguish behind and front positions');
   const probe=document.createElement('canvas');probe.width=96;probe.height=128;const c=probe.getContext('2d');let paintCalls=[];
-  const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({newScene:image===MareMarineford.prepare(),natural:[image.naturalWidth,image.naturalHeight],smooth:this.imageSmoothingEnabled});return originalDraw(image,...args);};
+  MareMarinefordLiving.ground(c,{x:0,y:0,width:activeMap().width,height:activeMap().height},activeMap().width,activeMap().height,world.time,ambientReduced());c.clearRect(0,0,96,128);
+  const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({objectSprite:image===r.sprite,size:[image.width,image.height],smooth:this.imageSmoothingEnabled});return originalDraw(image,...args);};
   const count=()=>{const data=c.getImageData(24,46,48,74).data;let pixels=0;for(let i=3;i<data.length;i+=4)if(data[i]>0)pixels++;return pixels;};
-  c.save();c.translate(48-behind.x,120-behind.y);MareWorldDepth.draw(c,r,[{...behind,visualHeight:74,visualWidth:74}]);c.restore();
-  const pixels=count(),behindCalls=paintCalls.slice();paintCalls=[];MareWorldDepth.draw(c,r,[]);const emptyDraws=paintCalls.length;
-  paintCalls=[];MareWorldDepth.draw(c,r,[{...front,visualHeight:74,visualWidth:74}]);const frontDraws=paintCalls.length;
-  const platform=regions.filter(p=>p.id.startsWith('marineford-platform-'));
+  c.save();c.translate(48-behind.x,120-behind.y);MareMarinefordLiving.prop(c,r,world.time,ambientReduced());c.restore();
+  const pixels=count(),behindCalls=paintCalls.slice();paintCalls=[];MareMarinefordLiving.prop(c,r,world.time,ambientReduced());const emptyDraws=paintCalls.length;
+  paintCalls=[];MareMarinefordLiving.prop(c,r,world.time,ambientReduced());const frontDraws=paintCalls.length;
+  const platform=regions.filter(p=>p.sourceId?.startsWith('marineford-platform-'));
   c.clearRect(0,0,96,128);c.save();c.translate(48-opening.x,120-opening.y);
-  for(const p of platform)MareWorldDepth.draw(c,p,[{...opening,visualHeight:74,visualWidth:74}]);c.restore();
-  return {id:r.id,type:r.type,assetId:r.assetId||null,platformIds:platform.map(p=>p.id),source:spec,behind,front,opening,pixels,openingPixels:count(),paintCalls:behindCalls,emptyDraws,frontDraws};},
+  for(const p of platform)MareMarinefordLiving.prop(c,p,world.time,ambientReduced());c.restore();
+  return {id:r.id,kind:r.kind,sourceId:r.sourceId,platformIds:platform.map(p=>p.id),source:spec,behind,front,opening,pixels,openingPixels:count(),paintCalls:behindCalls,emptyDraws,frontDraws};},
  depthOrder(ids){this.events=[];this.depthTargets=ids;this.tracking=true;try{this.snap()}finally{this.tracking=false;this.depthTargets=[]}return this.events;},
  overview(){this.stop();const previous={W,H,width:canvas.width,height:canvas.height,camera:{...camera}};
   try{canvas.width=W=activeMap().width;canvas.height=H=activeMap().height;ctx.imageSmoothingEnabled=false;
    camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');
   }finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const marinefordDepthDraw=MareWorldDepth.draw;
- MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__marinefordQA;
-  const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false}:null;if(event)q.events.push(event);
+ const marinefordGround=MareMarinefordLiving.ground;
+ MareMarinefordLiving.ground=function(c,...args){const drawn=marinefordGround.call(this,c,...args),q=window.__marinefordQA;
+  if(drawn&&c===q.context)q.groundCalls[activeMap().id]=(q.groundCalls[activeMap().id]||0)+1;return drawn;};
+ const marinefordDepthDraw=MareMarinefordLiving.prop;
+ MareMarinefordLiving.prop=function(c,p,...rest){const q=window.__marinefordQA;
+  const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false,changedHeroPixels:0}:null;if(event)q.events.push(event);
   let sample=null;
-  if(event&&q.depthTargets.includes(p.id)){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
+  if(event&&q.depthTargets.includes(p.id)&&q.events.some(e=>e.kind==='hero')){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
    const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
    if(w>0&&h>0)sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}
-  const drawn=marinefordDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
+  const drawn=marinefordDepthDraw.call(this,c,p,...rest);if(event)event.drawn=!!drawn;
   if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
    for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
    event.changedHeroPixels=changed;}
@@ -125,7 +131,7 @@ function assertWalk(w,label){
 }
 
 (async()=>{
- assert(reviewedScene.ready,'The Marineford painting and independent navigation probes must be reviewed before browser QA');
+ assert(reviewedScene.ready,'The Marineford scenery and retained navigation probes must be reviewed before browser QA');
  fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],destinations:[],journeys:[],playerFrames:[]};
@@ -157,8 +163,8 @@ function assertWalk(w,label){
   const travel=async(id='marineford-01')=>{
    await openMap(id);await page.locator('[data-island="'+id+'"]').click();await page.locator('[data-travel-area="'+id+'"]').click();
    await page.waitForFunction(id=>__mareDiagnostics().map.id===id&&__marinefordQA.state()==='ready',id,{timeout:60000});
-   const selected=await page.evaluate(()=>new URL(MareMapExports.prepare(__marinefordQA.game.area).src).pathname);
-   assert(selected.endsWith('/'+paintedArt.file),'catalog travel must select the new Marineford painting');
+   const selected=await page.evaluate(()=>{const q=__marinefordQA;q.snap();return {has:MareMarinefordLiving.has(q.game.area),state:MareMarinefordLiving.state(),groundCalls:q.groundCalls[q.game.area]||0};});
+   assert(selected.has&&selected.state==='ready'&&selected.groundCalls>0,'catalog travel must draw the living Marineford ground');
    const actual=await page.evaluate(()=>{const q=__marinefordQA;q.stop();q.snap();return {x:q.world.hero.x,y:q.world.hero.y};});
    assert.deepEqual(actual,spawn,'catalog travel must arrive at the authored city entrance');
    await readyHero(id+' arrival');
@@ -180,11 +186,11 @@ function assertWalk(w,label){
   const checkDepth=async()=>{
    phase='scenery depth';await readyHero('before platform depth');
    const depth=await page.evaluate(()=>__marinefordQA.depthFixture());results.depth=depth;depth.frames=[];
-   assert.equal(depth.type,'marineford');assert.equal(depth.assetId,null);
-   assert(depth.pixels>10,'the painted platform rail must cover the behind fixture');
-   assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth===false),'depth must crop the native scene with nearest-neighbor pixels');
-   assert.equal(depth.emptyDraws,0,'unoccupied scenery must not add an opaque overlay');
-   assert.equal(depth.frontDraws,0,'an actor in front must not trigger a scenery overlay');
+   assert.equal(depth.kind,'scaffold-left');assert.equal(depth.sourceId,depthSpec.id);
+   assert(depth.pixels>10,'the independent platform must cover the behind fixture');
+   assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.objectSprite&&call.size.every(n=>n>0)&&call.smooth===true),'depth must draw the cropped original object sprite');
+   assert(depth.emptyDraws>0,'independent scenery must render without a nearby actor');
+   assert(depth.frontDraws>0,'objects remain drawn when the player stands in front');
    assert.equal(depth.openingPixels,0,'all platform masks must preserve the open central stair');
    for(const side of ['behind','front','opening']){
     const route=await page.evaluate(point=>__marinefordQA.walk(point,.1),depth[side]);assertWalk(route,'platform depth '+side);
@@ -243,39 +249,35 @@ function assertWalk(w,label){
    results.destinations.push({min,type,level,...actual});
   }
   await page.evaluate(()=>__marinefordQA.fixture(180));await travel();
-  phase='new HD painting';
-  const newBytes=fs.readFileSync(path.join(root,paintedArt.file)),decodedSource=require('pngjs').PNG.sync.read(newBytes);
-  assert.deepEqual([decodedSource.width,decodedSource.height],[paintedArt.width,paintedArt.height],'the original generated PNG retains its native resolution');
-  assert.equal(checksum(newBytes),paintedArt.sha,'the complete generated painting must remain byte-identical');
-  Object.assign(paintedArt,{pixels:checksum(decodedSource.data)});
-  const newResponse=await page.request.get(new URL(paintedArt.file,page.url()).href);assert.equal(newResponse.status(),200,'the new painting must ship in dist');
-  assert.equal(checksum(await newResponse.body()),checksum(newBytes),'the shipped painting must match the complete source instead of a thumbnail or downscale');
-  const painting=await page.evaluate(async()=>{
-   const image=MareMarineford.prepare(),canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-   const c=canvas.getContext('2d');c.drawImage(image,0,0);const pixels=c.getImageData(0,0,canvas.width,canvas.height).data;
-   const hash=await crypto.subtle.digest('SHA-256',pixels),hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
-   return {src:new URL(image.src).pathname,natural:[image.naturalWidth,image.naturalHeight],declared:[MareMarinefordLayout.imageWidth,MareMarinefordLayout.imageHeight],pixels:hex,
-    selected:MareMapExports.prepare(__marinefordQA.game.area)===image,mode:MareMapExports.get(__marinefordQA.game.area).spriteMode,
-    regions:MareWorldDepth.regions(__marinefordQA.game.area).map(r=>({id:r.id,type:r.type,assetId:r.assetId||null}))};
-  });
-  assert(painting.src.endsWith('/'+paintedArt.file),'the active renderer must use the new HD scene');
-  assert.deepEqual(painting.natural,[paintedArt.width,paintedArt.height]);assert.deepEqual(painting.declared,painting.natural);
-  assert.equal(painting.pixels,paintedArt.pixels,'native decoded pixels remain identical to the generated source');
-  assert.equal(painting.selected,true);assert.equal(painting.mode,'painted');
-  assert(painting.regions.length&&painting.regions.every(r=>r.type==='marineford'&&!r.assetId),'painted silhouettes must not request or draw old object PNGs');results.painting=painting;
-  phase='painting camera crops';
+  phase='original living assets';
+  const atlas=JSON.parse(fs.readFileSync(path.join(root,livingRoot,'atlas.json'),'utf8'));
+  results.livingAssets=[];
+  for(const file of ['atlas.json',...Object.values(atlas.sheets)]){
+   const asset=livingRoot+file,bytes=fs.readFileSync(path.join(root,asset)),response=await page.request.get(new URL(asset,page.url()).href);
+   assert.equal(response.status(),200,asset+' must ship in dist');
+   assert.equal(checksum(await response.body()),checksum(bytes),'served original asset bytes: '+asset);
+   results.livingAssets.push({file:asset,sha256:checksum(bytes)});
+  }
+  const living=await page.evaluate(()=>({selected:MareMarinefordLiving.has(__marinefordQA.game.area),snapshot:MareMarinefordLiving.snapshot(),
+   sourceObjects:MareMarinefordLayout.source.props.length,
+   regions:MareMarinefordLiving.props().map(p=>({id:p.id,kind:p.kind,sourceId:p.sourceId||null,spriteReady:p.sprite instanceof HTMLCanvasElement&&p.sprite.width>0&&p.sprite.height>0}))}));
+  assert(living.selected);assert.equal(living.snapshot.state,'ready');assert.deepEqual(living.snapshot.world,worldSize);
+  assert.equal(living.snapshot.sourceSheets,Object.keys(atlas.sheets).length);assert.equal(living.snapshot.physicalObjects,living.sourceObjects);
+  assert(living.regions.length&&living.regions.every(p=>p.kind&&p.spriteReady),'every living object must have its own decoded sprite');results.living=living;
+  phase='living camera crops';
   const crops=await page.evaluate(({worldSize,cameraCrops})=>{
-   const image=MareMarineford.prepare(),checks=[];
+   const full=document.createElement('canvas'),checks=[];full.width=worldSize.width;full.height=worldSize.height;
+   const seconds=__marinefordQA.world.time;
+   MareMarinefordLiving.ground(full.getContext('2d'),{x:0,y:0,width:full.width,height:full.height},full.width,full.height,seconds,true);
    for(const [x,y]of cameraCrops){
     const actual=document.createElement('canvas'),expected=document.createElement('canvas');
     actual.width=expected.width=192;actual.height=expected.height=128;
     const a=actual.getContext('2d'),b=expected.getContext('2d'),draw=a.drawImage.bind(a),calls=[];
-    a.drawImage=function(im,...args){calls.push({newScene:im===image,smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return draw(im,...args);};
-    a.translate(-x,-y);MareMarineford.ground(a,{x,y},192,128);
-    // Independent reference: place the entire source at world size, without
-    // reusing the renderer's crop calculation or drawing an intermediate bitmap.
-    b.imageSmoothingEnabled=false;
-    b.drawImage(image,0,0,image.naturalWidth,image.naturalHeight,-x,-y,worldSize.width,worldSize.height);
+    a.drawImage=function(im,...args){calls.push({materialSurface:im instanceof HTMLCanvasElement&&im.width===worldSize.width&&im.height===worldSize.height,smooth:this.imageSmoothingEnabled});return draw(im,...args);};
+    a.translate(-x,-y);MareMarinefordLiving.ground(a,{x,y,width:192,height:128},192,128,seconds,true);
+    // The same frozen environment drawn as a complete world is the reference
+    // for camera clipping; it does not reuse the small camera's crop rectangle.
+    b.drawImage(full,x,y,192,128,0,0,192,128);
     const have=a.getImageData(4,4,184,120).data,want=b.getImageData(4,4,184,120).data;
     let difference=0,badChannels=0,maxDifference=0,opaque=0;
     for(let i=0;i<have.length;i++){
@@ -287,10 +289,10 @@ function assertWalk(w,label){
    return checks;
   },{worldSize,cameraCrops});
   for(const crop of crops){
-   assert(crop.calls.length&&crop.calls.every(call=>call.newScene&&call.smooth===false),'actual camera crops must use the new scene with nearest-neighbor pixels');
+   assert(crop.calls.length&&crop.calls.every(call=>call.materialSurface&&call.smooth===true),'camera crops must use the full-resolution material surface');
    assert.equal(crop.opaque,crop.pixels,'camera crop must completely paint the viewport');
-   assert(crop.meanDifference<.25&&crop.badFraction<.01,'camera crop must match the complete source at world scale: '+JSON.stringify(crop));
-  }results.paintingCrops=crops;
+   assert(crop.meanDifference<.25&&crop.badFraction<.01,'camera crop must match the complete living world: '+JSON.stringify(crop));
+  }results.livingCrops=crops;
   await checkSolids();
   await shot('marineford-entrada-desktop');
   const overview=await page.evaluate(()=>__marinefordQA.overview());assert(overview.startsWith('data:image/png;base64,'));
@@ -330,9 +332,9 @@ function assertWalk(w,label){
   const bounds=await page.locator('#panelOverlay .dialog').boundingBox();assert(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=394&&bounds.y+bounds.height<=853,'the mobile catalog must fit inside the viewport');
   assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the mobile catalog must not overflow horizontally');
   await page.locator('#closePanel').click();await page.evaluate(()=>__marinefordQA.fixture(180));await travel();
-  results.mobile=await page.evaluate(()=>{const image=MareMarineford.prepare(),canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
-  assert.deepEqual(results.mobile.natural,[paintedArt.width,paintedArt.height]);assert(results.mobile.src.endsWith('/'+paintedArt.file),'mobile must keep the complete HD source');
-  assert.equal(results.mobile.zoom,1,'adding the painting must not force a new global zoom');
+  results.mobile=await page.evaluate(()=>{const canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],renderer:MareMarinefordLiving.snapshot(),groundCalls:__marinefordQA.groundCalls[__marinefordQA.game.area]||0,zoom:__mareDiagnostics().camera.zoom};});
+  assert.equal(results.mobile.renderer.state,'ready');assert.deepEqual(results.mobile.renderer.world,worldSize);assert(results.mobile.groundCalls>0,'mobile must draw the same living world');
+  assert.equal(results.mobile.zoom,1,'the living scenery must not force a new global zoom');
   assert(results.mobile.backing.every((v,i)=>Math.abs(v-results.mobile.css[i])<=1),'the established logical canvas scale stays unchanged at DPR 2');
   await shot('marineford-entrada-mobile');
   const mobileShot=fs.readFileSync(path.join(out,'marineford-entrada-mobile.png'));
@@ -346,7 +348,7 @@ function assertWalk(w,label){
   results.mobileReturn=await returnByClick('mobile');
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);results.viewports=['1366x768 @ DPR1','393x852 @ DPR2'];results.returnByClick=true;
   fs.writeFileSync(path.join(out,'marineford-browser-results.json'),JSON.stringify({...results,errors,missing},null,2)+'\n');
-  console.log(JSON.stringify({viewports:results.viewports,journeys:results.journeys.map(j=>({viewport:j.viewport,routes:j.routes.length})),painting:results.painting.natural,combat:results.combat,reload:results.reload,returnByClick:results.returnByClick,errors,missing}));
+  console.log(JSON.stringify({viewports:results.viewports,journeys:results.journeys.map(j=>({viewport:j.viewport,routes:j.routes.length})),living:results.living.snapshot,combat:results.combat,reload:results.reload,returnByClick:results.returnByClick,errors,missing}));
  }catch(error){
   const player=page?await page.evaluate(()=>({hero:window.__marinefordQA?.world.hero,renderer:window.__mareDiagnostics?.().lobby96})).catch(()=>null):null;
   fs.writeFileSync(path.join(out,'failure-results.json'),JSON.stringify({...results,phase,message:error.message,player,errors,missing},null,2)+'\n');
