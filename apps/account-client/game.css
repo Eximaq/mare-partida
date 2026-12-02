@@ -40,42 +40,33 @@ body.online-game #devLauncher { display:none!important; }
   #onlinePerformance { top: auto; bottom: max(5px, env(safe-area-inset-bottom)); right: 8px; left: auto; transform: none; }
 }
 
-/* Keep the status and its support action above the Coby offer. */
-.beta-offer-dock { position: fixed; z-index: 29; display: grid; width: max-content; gap: 6px; }
+/* BETA stays directly accessible above the Coby offer. */
+.beta-offer-dock { position: fixed; z-index: 29; display: grid; width: var(--offer-width, 104px); gap: 6px; }
 .beta-offer-dock.beta-unplaced { visibility: hidden; }
-.beta-offer-status { display: flex; align-items: center; justify-content: center; gap: 6px; justify-self: center; pointer-events: none; }
-.hud-beta-badge {
+#betaAnnouncementToggle {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 16px;
-  border: 1px solid rgba(212, 175, 55, 0.55);
+  width: 100%;
+  height: var(--beta-height, 27px);
+  min-height: 0;
+  padding: 0 8px;
+  border: 1px solid #ddbc65cc;
   border-radius: 9999px;
-  background: rgba(127, 29, 29, 0.78);
+  background: linear-gradient(110deg, rgba(154, 38, 43, 0.85), rgba(73, 20, 24, 0.94));
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px rgba(255, 238, 185, 0.18), 0 2px 7px #0006;
   color: #fef3c7;
-  font: 700 11px/1.2 Inter, system-ui, -apple-system, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  user-select: none;
-}
-#betaAnnouncementToggle {
-  padding: 2px 7px;
-  min-height: 28px;
-  border: 0;
-  border-radius: 6px;
-  background: rgba(20, 24, 30, 0.85);
-  box-shadow: none;
-  color: #fef3c7;
-  font: 700 12px/1.2 Inter, system-ui, -apple-system, sans-serif;
-  text-transform: none;
-  pointer-events: auto;
+  font: 700 13px/1 Inter, system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 2px #451a1a;
   cursor: pointer;
   touch-action: manipulation;
 }
-#betaAnnouncementToggle:hover { background: rgba(28, 33, 42, 0.92); text-decoration: underline; }
+#betaAnnouncementToggle:hover { border-color: #f0d281; filter: brightness(1.1); }
+#betaAnnouncementToggle:active { filter: brightness(0.95); }
 #betaAnnouncementToggle:focus-visible,
 #betaAnnouncementDialog .beta-close:focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
 #betaAnnouncementDialog {
