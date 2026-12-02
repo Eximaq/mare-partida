@@ -49,3 +49,14 @@ test('buffered combat handles jitter and a stop, while manual movement retains s
  p.update(idle(145),2400,{buffered:true});assert.equal(p.sample(4000).x,145);
  p.update(idle(160),4100);assert.equal(p.sample(4300).x,160);
 });
+
+test('walking presentation recovers an authoritative same-map relocation when it cannot interpolate',()=>{
+ const path=[{x:650,y:100}];
+ for(const [route,speed] of [[()=>[],100],[(_from:unknown,to:{x:number;y:number})=>[to],0]] as const){
+  const p=createWorldPresentation({walk:true,route});
+  p.update(world(0,{path:[]}),0);
+  assert.equal(p.update(world(600,{path:speed>0?path:[],speed}),750),true);
+  assert.equal(p.sample(750).x,600);
+  assert.equal(p.sample(850).x,speed>0?610:600);
+ }
+});

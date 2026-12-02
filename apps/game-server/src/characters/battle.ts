@@ -58,11 +58,11 @@ export async function storeBattle(client:PoolClient,id:string,b:any,canonical=tr
  if(canonical&&b.partyInstanceId){const r=await partyRoom(client,b.partyInstanceId);if(r){r.simulation.mobs=b.mobs;await storeRoom(client,r.simulation);}}
  await client.query('UPDATE mare_game.character_battles SET simulation=$2::jsonb WHERE character_id=$1',[id,JSON.stringify(b)]);
 }
-export async function pauseBattle(client:PoolClient,id:string){
+export async function pauseBattle(client:PoolClient,id:string,resumeEpoch:number|null=null){
  // Older migration fixtures acquire leases before the opt-in domain exists.
  if(!(await client.query("SELECT to_regclass('mare_game.character_battles') present")).rows[0].present)return;
- const b=await readBattle(client,id);if(!b)return;engine.cancel(b);engine.resetHaki(b);if(!b.partyInstanceId&&!b.weeklyBossInstanceId)for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b,false);
- await client.query('UPDATE mare_game.character_battles SET tick_at=clock_timestamp() WHERE character_id=$1',[id]);
+ const b=await readBattle(client,id);if(!b)return;const auto=resumeEpoch!==null&&b.auto;engine.cancel(b);b.auto=auto;engine.resetHaki(b);if(!b.partyInstanceId&&!b.weeklyBossInstanceId)for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b,false);
+ await client.query('UPDATE mare_game.character_battles SET tick_at=clock_timestamp(),control_epoch=COALESCE($2,control_epoch) WHERE character_id=$1',[id,resumeEpoch]);
 }
 export async function syncBattleWorld(client:PoolClient,id:string,area:string|null,now:number){
  const b=await readBattle(client,id);if(!b)return;

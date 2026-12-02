@@ -6,7 +6,7 @@ const require=createRequire(import.meta.url),A=require('../../akuma-system.js'),
 function fixture(id:string){
  const E=require('../../world-battle.cjs'),base=C.derive({classId:'sword',level:30,attributes:C.empty()},catalog.classes.sword,catalog.factions.pirate,{attack:0,defense:0,hp:0}),stats=P.apply(base,id),b=E.create('beach',stats,Date.now(),()=>.5),m=b.mobs[0];
  b.mobs=[m];b.autoSkills=false;m.hp=m.maxHP=100000;m.attack=0;m.patrolClock=100;m.speed=0;
- const hero={x:m.x-50,y:m.y,direction:'right'},nav={map:{spawn:{...hero},width:3000,height:3000},walkable:()=>true,projectileClear:()=>true,path:(_:any,p:any)=>[{...p}],follow(a:any,p:any[],speed:number,dt:number){if(!p.length)return;const t=p[0],d=Math.hypot(a.x-t.x,a.y-t.y),s=Math.min(d,speed*dt);if(d){a.x+=(t.x-a.x)*s/d;a.y+=(t.y-a.y)*s/d;}if(s===d)p.shift();}};
+ const hero={x:m.x-50,y:m.y,direction:'right'},nav={map:{spawn:{...hero},width:3000,height:3000},walkable:(_x?:number,_y?:number)=>true,clear(a:{x:number;y:number},b:{x:number;y:number}){return this.walkable(a.x,a.y)&&this.walkable(b.x,b.y);},move(a:{x:number;y:number},dx:number,dy:number){const b={x:a.x+dx,y:a.y+dy};if(this.clear(a,b))Object.assign(a,b);},projectileClear:()=>true,path:(_:any,p:any)=>[{...p}],follow(a:any,p:any[],speed:number,dt:number){if(!p.length)return;const t=p[0],d=Math.hypot(a.x-t.x,a.y-t.y),s=Math.min(d,speed*dt);if(d){a.x+=(t.x-a.x)*s/d;a.y+=(t.y-a.y)*s/d;}if(s===d)p.shift();}};
  let now=Date.now();const context=()=>({hero,nav,stats,baseStats:base,fruitId:id,classId:'sword',factionId:'pirate',level:30,now,rng:()=>.5});b.targetId=m.id;
  const cast=(key:string)=>E.fruitCast(b,key,context()),step=(dt=.1)=>{now+=dt*1000;return E.step(b,{...context(),dt});};
  return {E,b,m,hero,nav,base,stats,context,cast,step};

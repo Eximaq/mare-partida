@@ -41,5 +41,21 @@ check(draw(2),'failed attack does not block cached idle');
 time=1500;check(draw(2,'attack','east'),'retry remains visible');await drain();
 schedule[3].resolve();await drain();check(draw(2,'attack','east'),'current attack recovered');
 check(paint.at(-1).join(',')==='2,attack,east'&&api.worldVisual().displayed.exact,'ready exact pose immediately wins');
-api.clearWorldVisual();return {poseRequests:schedule.length,staleAssetsPrevented:true,recovery:true};
+api.clearWorldVisual();
+const peer={...actor(3),id:'remote-a'};
+const other={...actor(4),id:'remote-b'};
+const pose=(player,action,direction='west',clipStartedAt=1000)=>
+ api.drawPeer({},player,{action,direction,scene:'hunt',party:true,time:.2,progress:.3,clipStartedAt});
+const firstPeerPose=schedule.length;
+check(!pose(peer,'attack'),'cold peer has no composed assets');
+check(!pose(other,'idle'),'a second peer can queue its visible pose');
+await drain();
+check(schedule[firstPeerPose].pose.options.action==='idle','a joining peer prepares a drawable idle before its first attack');
+for(let i=firstPeerPose;i<schedule.length;i++){schedule[i].resolve();await drain();}
+check(pose(peer,'attack')&&paint.at(-1).join(',')==='3,attack,west','peer plays its own active attack');
+check(pose(other,'idle')&&paint.at(-1).join(',')==='4,idle,west','the second peer paints its own equipment');
+const newPose=pose(peer,'attack','east',2000);
+check(!newPose||paint.at(-1)[1]!=='attack','a new swing cannot hold the pixels of an expired attack');
+return {poseRequests:schedule.length,staleAssetsPrevented:true,recovery:true};
+
 })().then(console.log).catch(error=>{console.error(error);process.exitCode=1;});

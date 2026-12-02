@@ -41,12 +41,17 @@ class ProductionPages(unittest.TestCase):
             'daily-sword-boss-preview.html', 'daily-sword-boss-preview.js',
             'daily-sword-boss-preview.css', 'daily-sword-boss-specials.json',
             'player-rework-test.js', 'player-rework-weapons.js',
+            'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js',
             'tools/rework10917', 'tools/rework-donor-f6-north',
             'tools/rework-weapons/catalog.json', 'tools/rework-weapons/generated',
             'tools/rework-outfits',
         ]:
             self.assertTrue((ROOT/name).exists(), name)
             self.assertFalse((OUT/name).exists(), name)
+        for page in ['index.html', 'ui-preview.html']:
+            html = (OUT/page).read_text(encoding='utf-8')
+            self.assertNotIn('player-rework-accessory-pilot.js', html)
+            self.assertNotIn('player-rework-accessory-test.js', html)
         self.assertTrue((OUT/'bancada-hd.html').is_file())
         self.assertTrue((OUT/'daily-sword-boss-art-data.js').is_file())
         self.assertTrue((OUT/'daily-sword-boss-combat.js').is_file())

@@ -54,5 +54,6 @@ export const controlSchema = z.strictObject({
 export const renewControlSchema = z.strictObject({
   epoch: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
   token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  background: z.boolean().optional(),
 });
 export type CharacterCreate = z.infer<typeof characterCreateSchema>;
