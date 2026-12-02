@@ -1,0 +1,168 @@
+{
+  "id": "mr3",
+  "level": 13,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    464,
+    464
+  ],
+  "anchor": [
+    232,
+    426
+  ],
+  "scale": 0.19430051813471502,
+  "normalizedVisibleHeight": 386,
+  "worldHeight": 75,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        464,
+        1856
+      ],
+      "fps": 0,
+      "loop": false,
+      "framesPerDirection": 1,
+      "timeline": [
+        0
+      ],
+      "sha256": "99e36550d07ba0c27f35027bf092a6acf83314871ff855921061e8403fd3d250"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        2784,
+        1856
+      ],
+      "fps": 12,
+      "loop": true,
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "4cea912e8ece163a8fa563c6c85d113ad3b7a2a8452a2f6c4d9a9b6c03448a39"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        1856,
+        1856
+      ],
+      "fps": 24,
+      "loop": false,
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "sha256": "2dd22d5c4443db2656838087968696f6f432d68e36592cdc86fa8cf1cda518b0",
+      "impactFrame": 18
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        1856,
+        1856
+      ],
+      "fps": 24,
+      "loop": false,
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "9b809838eab0985bbe637f2311dfe0609b5ad9b362615e4501a8689d67eb7e36"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        2784,
+        1856
+      ],
+      "fps": 5,
+      "loop": true,
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sha256": "6b9240dd628667af5774431438a131010120b19d0fcc296f38d24003aa2096ef"
+    }
+  },
+  "notes": {
+    "source": "assets/sprites-combat-v2/mr3/metadata.json",
+    "attack": "Contato lógico 18/29, o projétil branco existente não faz parte deste atlas de corpo. Não remover ou alterar o efeito no jogo.",
+    "hurt": "A única reação original dedicada era sul. As demais são próprias e somente visuais; não habilitam interrupção.",
+    "breathe": "Movimento de tórax com pés travados, sem quadro do repouso substituído."
+  }
+}

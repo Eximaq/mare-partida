@@ -1,7 +1,7 @@
 {
   "id": "cabaji",
   "level": 13,
-  "status": "visual-candidate",
+  "status": "visual-candidate-hd-revisao-2",
   "directions": [
     "south",
     "north",
@@ -9,19 +9,22 @@
     "east"
   ],
   "cell": [
-    352,
-    352
+    464,
+    464
   ],
   "anchor": [
-    176,
-    280
+    232,
+    426
   ],
   "worldHeight": 75,
-  "scale": 0.31512605042016806,
+  "scale": 0.19430051813471502,
   "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
   "notes": {
-    "attack": "A prévia traz o sabre como parte do personagem, sem o arco de corte. Ao integrar, preservar contato e arco original em camada separada.",
-    "hurt": "Somente o sul tinha reação orientada no original. As outras três direções foram preparadas em cima das vistas de repouso."
+    "attack": "Sabre sem arco incorporado. Momento de contato lógico 14 preservado; efeitos existentes seguem no jogo atual nesta etapa.",
+    "hurt": "Somente o sul tinha reação orientada no original. As outras três direções foram preparadas em cima das vistas de repouso.",
+    "walk": "Lados desenhados separadamente para manter a franja e o lado raspado. Oeste em oito chaves; demais direções em quatro chaves no mesmo relógio do jogo.",
+    "breathe": "Deformação visual suave do tórax e ombros, com base da perna e pés idênticos aos do repouso.",
+    "status": "Prévia isolada; não altera o renderizador do jogo nem a validação autenticada."
   },
   "baseArt": {
     "idle": {
@@ -50,8 +53,8 @@
     "idle": {
       "file": "idle.webp",
       "size": [
-        352,
-        1408
+        464,
+        1856
       ],
       "framesPerDirection": 1,
       "timeline": [
@@ -59,13 +62,13 @@
       ],
       "fps": 0,
       "loop": false,
-      "sha256": "7406876d2201707b5e8c74206144195a4b580bc7c4b49f269e341e202b4f4276"
+      "sha256": "32e2c35b771351f10d4b7205cb703af7b89deb2bd9bb490690bf47d6c508301b"
     },
     "breathe": {
       "file": "breathe.webp",
       "size": [
-        2112,
-        1408
+        2784,
+        1856
       ],
       "framesPerDirection": 6,
       "timeline": [
@@ -78,13 +81,13 @@
       ],
       "fps": 5,
       "loop": true,
-      "sha256": "2e0cb81aacb1ed79f57dd5712bfbdc40933b974eba249f13afc2911ab8f4c8ee"
+      "sha256": "133759b9706a273f14fbbbd16798b9be6d8a9e431e5ce12e6f6df85c8d51ede8"
     },
     "walk": {
       "file": "walk.webp",
       "size": [
-        2816,
-        1408
+        3712,
+        1856
       ],
       "framesPerDirection": 8,
       "timeline": [
@@ -120,19 +123,26 @@
       ],
       "fps": 24,
       "loop": true,
-      "sha256": "9ff5b39df795ad2e349b11fe9d41d138fdcb9a0c3b5511c73e0dbf02ded721b7"
+      "sha256": "3c9e0ff6c8be256f093aa66fd7b23452a1ba158783e6cfc5550817c0c88e206c"
     },
     "attack": {
       "file": "attack.webp",
       "size": [
-        2816,
-        1408
+        1856,
+        1856
       ],
-      "framesPerDirection": 8,
+      "framesPerDirection": 4,
       "timeline": [
         0,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
         1,
         1,
         1,
@@ -140,36 +150,29 @@
         2,
         2,
         2,
+        2,
+        2,
+        2,
+        2,
         3,
         3,
         3,
         3,
-        4,
-        4,
-        5,
-        5,
-        5,
-        5,
-        5,
-        6,
-        6,
-        6,
-        6,
-        6,
-        7,
-        7,
-        7
+        3,
+        3,
+        3,
+        3
       ],
       "fps": 24,
       "loop": false,
-      "sha256": "dd4122f7ef465d530daf552664725190ccf30b3446b61ce534ddd80c76e0ef40",
+      "sha256": "2dadd18e45b38f3fe4a37d4d0bda51c3120243d6c5df26827afc6e9f80284573",
       "impactFrame": 14
     },
     "hurt": {
       "file": "hurt.webp",
       "size": [
-        1408,
-        1408
+        1856,
+        1856
       ],
       "framesPerDirection": 4,
       "timeline": [
@@ -180,7 +183,8 @@
       ],
       "fps": 22.22222222222222,
       "loop": false,
-      "sha256": "9a9ce81098760fddace40606b2cd71c5f0332520548194ba027f7872f13aad9f"
+      "sha256": "ffc8c8598a2a28fa2d425d6c216128eed7f2b4049f341c90b3982f36caec29a2"
     }
-  }
+  },
+  "normalizedVisibleHeight": 386
 }

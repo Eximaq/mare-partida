@@ -1,0 +1,190 @@
+{
+  "id": "gin",
+  "level": 28,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "scale": 0.25880829015544043,
+  "normalizedVisibleHeight": 386,
+  "worldHeight": 99.9,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "fps": 0,
+      "loop": false,
+      "timeline": [
+        0
+      ],
+      "file": "idle.webp",
+      "framesPerDirection": 1,
+      "size": [
+        832,
+        1856
+      ],
+      "sha256": "764d75e1b47f7c144333ac1c7a0544e4de422ef89fc2147563a1686f10982abd"
+    },
+    "breathe": {
+      "fps": 5,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "file": "breathe.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "11f234c0d8d3164a9c03d8be79c50a0650da0e54817b710ebc1f9875dc9d99e2"
+    },
+    "walk": {
+      "fps": 24,
+      "loop": true,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "file": "walk.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "e2c8566ebcc7fa36a9331ab9f9be8fd6a8d16440f06018eef1856902daff7739"
+    },
+    "attack": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "impactFrame": 12,
+      "file": "attack.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "626204433df9a51e4d88bba1b0be30517f985433ce852c173a20eeda7a81f099"
+    },
+    "hurt": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "runtimeReactionSeconds": 0.18,
+      "file": "hurt.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "84622c98935e88a324d0b58044250a8278f7479c46713abe8ba2d34dd438d91f"
+    }
+  },
+  "notes": {
+    "source": "assets/sprites-combat-v2/gin/metadata.json",
+    "effects": "Recorte apenas do corpo. Preservar o efeito de impacto das tonfas, a aplicação imediata de dano e todos os tempos de combate ao integrar."
+  }
+}

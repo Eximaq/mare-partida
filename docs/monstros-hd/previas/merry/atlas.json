@@ -1,0 +1,342 @@
+{
+  "id": "merry",
+  "status": "visual-candidate",
+  "level": 63,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "worldHeight": 96,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.24870466321243523,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        832,
+        1856
+      ],
+      "fps": 12,
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "timeline": [
+        0
+      ],
+      "loop": true,
+      "sha256": "04fd664947d01509756087f6caa138a26ae451d01a5f1385c32613ea199e81b6"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4992,
+        1856
+      ],
+      "fps": 8,
+      "framesPerDirection": 6,
+      "authoredFrames": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "loop": true,
+      "sha256": "37cae23ab7bf06e4f2584b21705d3d5428c9f234029ba20fc9b73c91143700ba"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3328,
+        1856
+      ],
+      "fps": 24,
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": true,
+      "sha256": "51b200f88c6dd5579f9f67794416eac89d526d96cddca563b76b81a7d762804a"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3328,
+        1856
+      ],
+      "fps": 24,
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "0a4d44de910d572ea873817f3aeb58cf0c694a2d658cef722827584ff4387a05",
+      "timelineByDirection": {
+        "south": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3
+        ],
+        "north": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "west": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "east": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "impactFrame": 23,
+      "impactFrameByDirection": {
+        "south": 23,
+        "north": 23,
+        "west": 23,
+        "east": 23
+      },
+      "groundEffect": {
+        "file": "burrow-ground.webp",
+        "size": [
+          3828,
+          528
+        ],
+        "cell": [
+          132,
+          132
+        ],
+        "anchor": [
+          66,
+          112
+        ],
+        "sha256": "85faa08f033293964dace7cb1c394ff72a9bce44e0b13ccb0d4786f3b51a6c9d",
+        "source": "Isolated ground palette from original attack; no VFX clock changes",
+        "bodyHiddenRangesInclusive": {
+          "south": [
+            8,
+            22
+          ],
+          "north": [
+            9,
+            21
+          ],
+          "west": [
+            7,
+            22
+          ],
+          "east": [
+            7,
+            22
+          ]
+        },
+        "originalBodyHeight": {
+          "south": 90,
+          "north": 91,
+          "west": 92,
+          "east": 92
+        }
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3328,
+        1856
+      ],
+      "fps": 12,
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "35ab9f77cf00b69911999102a2cdcd8d14eac751fb859a8ea862bd7851eedbb1"
+    }
+  },
+  "notes": "Only visual candidate. Original hit timing, mechanics and special actions unchanged."
+}

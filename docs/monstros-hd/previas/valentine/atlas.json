@@ -1,0 +1,177 @@
+{
+  "id": "valentine",
+  "status": "visual-candidate",
+  "level": 58,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "worldHeight": 135,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.34974093264248707,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        832,
+        1856
+      ],
+      "fps": 12,
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "timeline": [
+        0
+      ],
+      "loop": true,
+      "sha256": "c919e54958268c4a8d11b2a2f63b48baa2791d43d3d944694c2699dae163e701"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4992,
+        1856
+      ],
+      "fps": 8,
+      "framesPerDirection": 6,
+      "authoredFrames": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "loop": true,
+      "sha256": "8417b2fb0250be863730ada48f01daec0d0291130bd7c7a8f7597facdf2cd285"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3328,
+        1856
+      ],
+      "fps": 24,
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": true,
+      "sha256": "17634a7ea7367fb47b8bc71383e2138c15c994a36c2cd1dc25030584e73da1ef"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3328,
+        1856
+      ],
+      "fps": 24,
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "2a783cf9df77621e93d473d99ea3ba3738d26b5def67153e6edec6fa9581db49",
+      "impactFrame": 4,
+      "impactFrameByDirection": {
+        "south": 4,
+        "north": 4,
+        "west": 4,
+        "east": 4
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3328,
+        1856
+      ],
+      "fps": 12,
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "e6dd36261cb3cb2108d33c891de77de4e8fb9ea8f162c066b8a0e893948ddda0"
+    }
+  },
+  "notes": "Only visual candidate. Original hit timing, mechanics and special actions unchanged."
+}
