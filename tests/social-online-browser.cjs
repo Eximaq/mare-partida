@@ -77,9 +77,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       if(p.endsWith('/social')){
         const view=q.get('view');
         if(view==='badge')return reply({friendRequests:0,unreadMessages:unread,pending:claimed?0:1,tradeInvites:accepted?0:1});
-        if(view==='journal')return reply(q.has('before')?{
-          updates:[{...news,id:'nota-anterior',title:'Nota anterior',summary:'Exemplo de texto literal: <b>Conteúdo oficial</b>.',version:'1.9',publishedAt:'2026-11-21T01:12:00Z',readAt:null}],nextCursor:null,
-        }:{updates:[news],nextCursor:news.id});
+        if(view==='journal')return reply({updates:[news,{...news,id:'nota-anterior',title:'Nota anterior',summary:'Exemplo de texto literal: <b>Conteúdo oficial</b>.',version:'1.9',publishedAt:'2026-11-21T01:12:00Z',readAt:null}],nextCursor:news.id});
         if(view==='contacts')return reply({...contacts,matches:q.get('q')?[{...joao,friendState:contacts.friends.some(p=>p.id===joao.id)?'accepted':contacts.outgoing.some(r=>r.character.id===joao.id)?'outgoing':'none'}]:[],onlineCount:contacts.friends.filter(p=>p.online).length,conversations:[{character:peer,lastMessage:last(),unread}]});
         if(view==='profile'){
           assert.equal(q.get('target'),peer.id);
@@ -151,7 +149,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     assert.equal(await publication.locator('time').textContent(),'27/11/2026');
     assert.equal(await publication.locator('p br').count(),1);
     assert.equal(await page.getByText('Edição anterior da mesma nota',{exact:true}).count(),0);
-    await page.getByRole('button',{name:'Carregar mais atualizações',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'Carregar mais atualizações',exact:true}).count(),0);
     const previous=page.locator('.captain-news-item').filter({hasText:'Nota anterior'});
     await previous.getByRole('heading',{name:'Nota anterior',exact:true}).waitFor();
     assert.match(await previous.locator('p').textContent(),/<b>Conteúdo oficial<\/b>/);

@@ -4412,3 +4412,39 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
     & :is(.port-chat-reply,.port-chat-quote-cancel) { min-height: 32px; }
   }
 }
+
+/* The welcome edition uses the same glass dialog, close control and news feed as the journal. */
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=journal] {
+  & .journal-window { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:8px; width:100%; height:100%; min-height:0; min-width:0; }
+  & .journal-sections { display:flex; gap:4px; border-bottom:1px solid var(--glass-line); }
+  & .journal-sections button { min-height:44px; padding:6px 16px; background:transparent; border:0; border-bottom:2px solid transparent; color:var(--glass-muted); font:600 14px/1.25 var(--glass-type); }
+  & .journal-sections button[aria-pressed=true] { color:var(--glass-gold); border-bottom-color:currentColor; }
+  & .journal-welcome { overflow:auto; min-height:0; overscroll-behavior:contain; color:var(--glass-text,#f2f2ec); font:400 14px/1.4 var(--glass-type); }
+  & .journal-cover { position:relative; isolation:isolate; overflow:hidden; display:flex; justify-content:flex-end; align-items:flex-end; min-height:clamp(140px,22vh,212px); border-radius:8px; background:#142127; }
+  & .journal-cover img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:40% 38%; }
+  & .journal-cover::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,transparent 28%,rgb(8 17 23 / .74) 63%,#0a151ce6); }
+  & .journal-cover div { box-sizing:border-box; width:44%; padding:16px; color:#fff6df; }
+  & .journal-cover h2 { margin:0; font:700 clamp(22px,3vw,36px)/1.06 var(--glass-type); color:#ffe2a1; }
+  & .journal-cover p, & .journal-offer details p { margin:7px 0 0; }
+  & .journal-offers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:10px; }
+  & .journal-offer { min-width:0; padding:12px; border:1px solid var(--glass-line); border-radius:8px; background:linear-gradient(145deg,#83602e29,#101a2133); }
+  & .journal-offer-heading { display:flex; align-items:center; gap:12px; }
+  & .journal-offer-heading img { width:clamp(54px,7vw,84px); height:clamp(54px,7vw,84px); object-fit:contain; flex:none; }
+  & .journal-offer h3 { margin:0 0 3px; color:var(--glass-gold); font-size:19px; }
+  & .journal-offer strong { color:#fff2cb; }
+  & .journal-offer ul { padding-left:18px; margin:10px 0 5px; }
+  & .journal-offer li { margin:2px 0; }
+  & .journal-offer summary { cursor:pointer; color:var(--glass-gold); padding:7px 0; }
+  & .journal-discord { margin-left:auto; align-self:center; padding:8px 6px; font-size:13px; color:var(--glass-gold); }
+  @media(max-width:600px) {
+    & .journal-cover { min-height:180px; justify-content:flex-start; }
+    & .journal-cover::after { background:linear-gradient(0deg,#081219f5 4%,#081219b8 38%,transparent 74%); }
+    & .journal-cover img { object-position:42% center; }
+    & .journal-cover div { width:100%; padding:11px; }
+    & .journal-cover p { margin-top:3px; }
+    & .journal-offers { grid-template-columns:1fr; gap:6px; }
+    & .journal-offer { padding:9px 11px; }
+  }
+  & .journal-optout { display:flex; gap:9px; align-items:center; min-height:44px; color:var(--glass-muted); font:500 13px/1.35 var(--glass-type); cursor:pointer; }
+  & .journal-optout input { width:18px; height:18px; accent-color:var(--glass-gold); }
+}
