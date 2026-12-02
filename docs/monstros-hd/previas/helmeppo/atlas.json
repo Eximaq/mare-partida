@@ -2,6 +2,7 @@
   "id": "helmeppo",
   "level": 8,
   "status": "visual-candidate",
+  "revision": 2,
   "directions": [
     "south",
     "north",
@@ -20,7 +21,7 @@
   "scale": 0.45445378151260507,
   "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
   "notes": {
-    "attack": "A arte traz a pistola como parte do personagem, sem projétil nem clarão. Preservar o momento de contato e o efeito atual ao integrar.",
+    "attack": "Nova sequência de sacar, mirar, disparar/recuar e recuperar, sem projétil nem clarão. Contato preservado no quadro 18.",
     "hurt": "Somente o sul tinha reação orientada no original. As outras três direções foram preparadas em cima das vistas de repouso."
   },
   "baseArt": {
@@ -91,11 +92,11 @@
         0,
         0,
         0,
+        0,
         1,
         1,
         1,
         1,
-        2,
         2,
         2,
         2,
@@ -107,7 +108,6 @@
         4,
         4,
         4,
-        5,
         5,
         5,
         5,
@@ -116,11 +116,12 @@
         6,
         6,
         7,
+        7,
         7
       ],
       "fps": 24,
       "loop": true,
-      "sha256": "3404a0e61a81900102d30b2445a1bf1d7a34aad85992387f1c7dc6ec123504c5"
+      "sha256": "8b2f3bb890ceba6a04f1090ccfa750f0a25689457264fd92d7783171056d5f0b"
     },
     "attack": {
       "file": "attack.webp",
@@ -162,7 +163,7 @@
       ],
       "fps": 24,
       "loop": false,
-      "sha256": "6e040535facc4c1311c4e0242368f8e3e9bddbcfb506350df1fbe394b8b3fd6a",
+      "sha256": "42f77992194692a34c27d848a0563f728da6578bc7f34bff53d7a32f6b247ce4",
       "impactFrame": 18
     },
     "hurt": {

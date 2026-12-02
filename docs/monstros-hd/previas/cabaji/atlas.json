@@ -1,0 +1,186 @@
+{
+  "id": "cabaji",
+  "level": 13,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    352,
+    352
+  ],
+  "anchor": [
+    176,
+    280
+  ],
+  "worldHeight": 75,
+  "scale": 0.31512605042016806,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "notes": {
+    "attack": "A prévia traz o sabre como parte do personagem, sem o arco de corte. Ao integrar, preservar contato e arco original em camada separada.",
+    "hurt": "Somente o sul tinha reação orientada no original. As outras três direções foram preparadas em cima das vistas de repouso."
+  },
+  "baseArt": {
+    "idle": {
+      "south": "assets/sprites-combat-v2/cabaji/idle-south.png",
+      "east": "assets/sprites-combat-v2/cabaji/idle-east.png",
+      "north": "assets/sprites-combat-v2/cabaji/idle-north.png",
+      "west": "assets/sprites-combat-v2/cabaji/idle-west.png"
+    },
+    "attack": {
+      "north": "assets/sprites-combat-v2/cabaji/attack-north.png",
+      "west": "assets/sprites-combat-v2/cabaji/attack-west.png",
+      "east": "assets/sprites-combat-v2/cabaji/attack-east.png",
+      "south": "assets/sprites-combat-v2/cabaji/attack-south.png"
+    },
+    "walk": {
+      "east": "assets/sprites-combat-v2/cabaji/walk-east.png",
+      "north": "assets/sprites-combat-v2/cabaji/walk-north.png",
+      "west": "assets/sprites-combat-v2/cabaji/walk-west.png",
+      "south": "assets/sprites-combat-v2/cabaji/walk-south.png"
+    },
+    "hurt": {
+      "south": "assets/sprites-combat-v2/cabaji/hurt-south.png"
+    }
+  },
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        352,
+        1408
+      ],
+      "framesPerDirection": 1,
+      "timeline": [
+        0
+      ],
+      "fps": 0,
+      "loop": false,
+      "sha256": "7406876d2201707b5e8c74206144195a4b580bc7c4b49f269e341e202b4f4276"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        2112,
+        1408
+      ],
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 5,
+      "loop": true,
+      "sha256": "2e0cb81aacb1ed79f57dd5712bfbdc40933b974eba249f13afc2911ab8f4c8ee"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        2816,
+        1408
+      ],
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7
+      ],
+      "fps": 24,
+      "loop": true,
+      "sha256": "9ff5b39df795ad2e349b11fe9d41d138fdcb9a0c3b5511c73e0dbf02ded721b7"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        2816,
+        1408
+      ],
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7
+      ],
+      "fps": 24,
+      "loop": false,
+      "sha256": "dd4122f7ef465d530daf552664725190ccf30b3446b61ce534ddd80c76e0ef40",
+      "impactFrame": 14
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        1408,
+        1408
+      ],
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 22.22222222222222,
+      "loop": false,
+      "sha256": "9a9ce81098760fddace40606b2cd71c5f0332520548194ba027f7872f13aad9f"
+    }
+  }
+}
