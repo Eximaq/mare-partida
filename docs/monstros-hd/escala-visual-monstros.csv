@@ -48,10 +48,10 @@ dungeon-krieg;Don Krieg;Masmorra de chefe;116;116.0;116;0.0;porte comparável ao
 dungeon-arlong;Arlong;Masmorra de chefe;120;120.0;120;0.0;porte comparável ao jogador
 dungeon-smoker;Smoker;Masmorra de chefe;112;112.0;112;0.0;porte comparável ao jogador
 dungeon-wapol;Wapol;Masmorra de chefe;116;116.0;116;0.0;porte comparável ao jogador
-dungeon-crocodile;Crocodile;Masmorra de chefe;114;114.0;;;porte comparável ao jogador
-dungeon-rob-lucci;Rob Lucci;Masmorra de chefe;110;110.0;;;porte comparável ao jogador
-dungeon-gecko-moria;Gecko Moria;Masmorra de chefe;154;151.6;;;porte grande natural ou especial
-dungeon-kuma;Bartholomew Kuma;Masmorra de chefe;158;158.0;;;porte grande natural ou especial
+dungeon-crocodile;Crocodile;Masmorra de chefe;114;114.0;114;0.0;porte comparável ao jogador
+dungeon-rob-lucci;Rob Lucci;Masmorra de chefe;110;110.0;110;0.0;porte comparável ao jogador
+dungeon-gecko-moria;Gecko Moria;Masmorra de chefe;154;151.6;154;2.4;porte grande natural ou especial
+dungeon-kuma;Bartholomew Kuma;Masmorra de chefe;158;158.0;158;0.0;porte grande natural ou especial
 dungeon-kizaru;Kizaru;Masmorra de chefe;114;114.0;;;porte comparável ao jogador
 dungeon-hancock;Boa Hancock;Masmorra de chefe;118;118.0;;;porte comparável ao jogador
 dungeon-magellan;Magellan;Masmorra de chefe;157;157.0;;;porte grande natural ou especial
@@ -70,7 +70,7 @@ daily-zoro;Zoro;Sete Lâminas;118;118.0;;;porte comparável ao jogador
 daily-shiki;Shiki;Sete Lâminas;118;118.0;;;porte comparável ao jogador
 jabra-zoan;Jabra;Forma alternativa;122;122.0;122;-0.0;porte comparável ao jogador
 kaku-zoan;Kaku;Forma alternativa;116;116.0;116;0.0;porte comparável ao jogador
-rob-lucci-zoan;Rob Lucci;Forma alternativa;126;126.0;;;porte comparável ao jogador
+rob-lucci-zoan;Rob Lucci;Forma alternativa;126;126.0;126;0.0;porte comparável ao jogador
 x-drake-zoan;X Drake;Forma alternativa;155;155.0;155;0.0;porte grande natural ou especial
 urouge-ampliado;Urouge;Forma alternativa;156;156.0;156;0.0;porte grande natural ou especial
 hawkins-palha;Basil Hawkins;Forma alternativa;158;158.0;158;0.0;porte grande natural ou especial
