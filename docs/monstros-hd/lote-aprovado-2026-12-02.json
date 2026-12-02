@@ -25,7 +25,7 @@
     },
     {
       "id": "cabaji",
-      "scale": 75,
+      "scale": 112.5,
       "actions": {
         "attack": "attack.webp",
         "breathe": "breathe.webp",
@@ -124,7 +124,7 @@
     },
     {
       "id": "mr3",
-      "scale": 75,
+      "scale": 112.5,
       "actions": {
         "attack": "attack.webp",
         "breathe": "breathe.webp",
