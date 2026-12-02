@@ -26,7 +26,8 @@ PAGES_EXTERNAL_ROOTS = (
     'assets/skins/visual-completo/luffy/atlases/',
     'assets/skins/visual-completo/coby/atlases/',
     'assets/skins/visual-completo/zoro/sources/',
-    'assets/exported-maps/', 'assets/sprites-combat-v2/',
+    'assets/sprites-combat-v2/', 'assets/akuma/reworks/', 'assets/weekly-boss/admirals/',
+    'tools/rework-accessories/assets/',
     'tools/rework-base-hd/archives/', 'tools/rework-weapon-layers-hd/archives/',
     'tools/rework-modular-outfits-hd/archives/', 'tools/rework-female-shared-base/archives/',
 )

@@ -75,6 +75,9 @@ class ProductionPages(unittest.TestCase):
             self.assertEqual(hashlib.sha256(original).hexdigest(), digest, path)
             self.assertFalse((OUT/path).exists(), path)
         self.assertLess(sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file()), 1_000_000_000)
+        for path in catalog['files']:
+            if path.startswith('assets/exported-maps/'):
+                self.assertTrue((OUT/path).is_file(), path)
         for map_id in ['dawn', 'conchas', 'orange', 'rare']:
             prefix = f'prototypes/maps/{map_id}/assets/'
             paths = [p for p in catalog['files'] if p.startswith(prefix)]

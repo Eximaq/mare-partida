@@ -50,8 +50,8 @@ container sem incluir nele os atlas ou os renderizadores de demonstração.
 
 O Pages monta a demonstração com `python tools/build_pages.py --static-demo
 --pages-asset-ref <SHA completo do commit>`. As 16 folhas das quatro cenas
-continuam no próprio pacote. Os atlas completos, arquivos de mapa exportados
-e acervos HD selecionados são lidos sob demanda do repositório público por
+continuam no próprio pacote, assim como os mapas exportados anteriormente.
+Os atlas completos e acervos HD selecionados são lidos sob demanda do repositório público por
 commit imutável. O navegador verifica tamanho e SHA-256 e entrega os bytes
 na URL original, preservando o cache. O modo compacto requer um navegador
 com service worker habilitado. A abertura aguarda apenas o índice local, sem
