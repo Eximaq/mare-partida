@@ -13,7 +13,7 @@
     "build": "npm run build -w @mare/shared && npm run build -w @mare/game-server",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run test:foundation && npm run test:legacy",
-    "test:foundation": "node --import tsx --test tests/foundation/*.test.mts",
+    "test:foundation": "node --import tsx --test --test-concurrency=1 tests/foundation/*.test.mts",
     "test:integration": "node --env-file-if-exists=.env.test.local --import tsx --test --test-concurrency=1 tests/integration/server*.test.mts",
     "test:legacy": "node tools/run_node_tests.cjs",
     "dev:server": "node --env-file-if-exists=.env.server.local --import tsx apps/game-server/src/main.ts",

@@ -6,6 +6,14 @@ ROOT=Path(__file__).resolve().parents[1];OUT=Path(os.environ.get('MARE_QA_DIR',s
 KEY='mare-partida-save-v1';URL=os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/');errors=[]
 def state(q):return q.evaluate('__mareDiagnostics()')
 def saved(q,key=KEY):return json.loads(q.evaluate('(key)=>localStorage.getItem(key)',key))
+def canvas_point(q,points):
+ # Use the actual logical-to-CSS scale, including the fitted map zoom. Never
+ # click a point intercepted by the HUD or assign a new player position.
+ return q.evaluate('''points=>{const d=__mareDiagnostics(),r=document.querySelector('#worldCanvas').getBoundingClientRect();
+  return points.map(p=>{const s=MareWorld.Camera.prototype.worldToScreen.call(d.camera,p.x,p.y);
+   const x=r.left+s.x*r.width/d.camera.width,y=r.top+s.y*r.height/d.camera.height;
+   return {x,y,world:p,hitId:document.elementFromPoint(x,y)?.id};}).find(p=>p.hitId==='worldCanvas')||null;
+ }''',points)
 def page(b,seed=None,size=(1366,768)):
  c=b.new_context(viewport={'width':size[0],'height':size[1]});c.route('**/__dev_version',lambda r:r.fulfill(body='stable'));c.route('**/api/akuma/catalog',lambda r:r.fulfill(status=404,body='{}'))
  c.add_init_script('Math.random=(()=>{let x=17391;return()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}})()')
@@ -40,7 +48,14 @@ with sync_playwright() as p:
   q.locator('#huntRoute').click();assert q.locator('[data-hunt-sector]').count()==7;assert q.locator('#dialogBody').evaluate('e=>e.scrollWidth<=e.clientWidth+1');q.locator('#closePanel').click();q.locator('#returnLobby').click();q.reload();q.wait_for_function('typeof __mareDiagnostics==="function"');g=saved(q)
   for key in ['name','classId','factionId','equipment','inventory','gold','materials','claimed']:assert g[key]==high[key],key
   assert g['area']=='beach' and g['level']==10;c.close();print('Modular Dawn arrival/route UI/old-save preservation',size,'passed',flush=True)
- c,q=page(b,high);travel(q);d=state(q);point=q.evaluate('MareWorld.maps.dawn.returnPoint');box=q.locator('#worldCanvas').bounding_box();q.mouse.click(box['x']+point['x']-round(d['camera']['x']),box['y']+point['y']-round(d['camera']['y']))
+ c,q=page(b,high);travel(q);point=q.evaluate('MareWorld.maps.dawn.returnPoint');approach={'x':point['x'],'y':point['y']-96}
+ click=canvas_point(q,[approach]);assert click,'The pier approach must be exposed on the canvas';q.mouse.click(click['x'],click['y'])
+ for _ in range(200):
+  q.clock.run_for(250)
+  if not state(q)['path']:break
+ d=state(q);assert d['walkable'] and not d['path'] and ((d['hero']['x']-approach['x'])**2+(d['hero']['y']-approach['y'])**2)**.5<3,('Return approach did not finish',d['hero'])
+ click=canvas_point(q,[{'x':point['x']+dx,'y':point['y']+dy} for dx,dy in [(0,0),(24,0),(-24,0),(0,-24),(0,24),(24,-24),(-24,-24),(24,24),(-24,24)]])
+ assert click,'The real return marker must be exposed after walking along the pier';q.mouse.click(click['x'],click['y'])
  for _ in range(40):
   q.clock.run_for(250)
   if state(q)['scene']=='lobby':break
@@ -58,8 +73,7 @@ with sync_playwright() as p:
  for(const radius of [32,48,64])for(let k=0;k<16;k++){const angle=Math.PI/2+k*Math.PI/8,p={x:boss.x+Math.cos(angle)*radius,y:boss.y+Math.sin(angle)*radius};
  if(nav.walkable(p.x,p.y)&&nav.clear(boss,p)&&nav.path(d.hero,p).length&&d.mobs.every(m=>Math.hypot(m.x-p.x,m.y-30-p.y)>=50))return p;}
  throw Error('No reachable boss approach point');}''')
- d=state(q);box=q.locator('#worldCanvas').bounding_box();zoom=d['camera']['zoom']
- q.mouse.click(box['x']+(approach['x']-d['camera']['x'])*zoom,box['y']+(approach['y']-d['camera']['y'])*zoom)
+ click=canvas_point(q,[approach]);assert click,'The boss approach must be exposed on the canvas';q.mouse.click(click['x'],click['y'])
  for _ in range(200):
   q.clock.run_for(250);d=state(q);warned=warned or any(m['telegraph'] for m in d['mobs'])
   if not d['path']:break
@@ -67,8 +81,7 @@ with sync_playwright() as p:
  assert not state(q)['autoPlay'],'Approach point must not click a monster or enable attacks'
  # Fixed-spawn monsters are neutral until hit. Explicitly select the real boss
  # through the canvas before expecting its attack warning; proximity is not aggro.
- d=state(q);boss=next(m for m in d['mobs'] if m['type']=='boss');box=q.locator('#worldCanvas').bounding_box();zoom=d['camera']['zoom']
- q.mouse.click(box['x']+(boss['x']-d['camera']['x'])*zoom,box['y']+(boss['y']-30-d['camera']['y'])*zoom)
+ d=state(q);boss=next(m for m in d['mobs'] if m['type']=='boss');click=canvas_point(q,[{'x':boss['x'],'y':boss['y']-30}]);assert click,'The boss body must be exposed on the canvas';q.mouse.click(click['x'],click['y'])
  assert state(q)['autoPlay'],'Selecting the boss must start combat'
  # Provoke with one real hit, then wait without killing the level5 boss first.
  # Pausing auto-hunt does not disengage an already provoked neutral monster.

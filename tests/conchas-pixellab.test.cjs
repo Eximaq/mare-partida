@@ -5,9 +5,9 @@ const path=require('node:path');
 
 const root=path.resolve(__dirname,'..');
 const maps=require('../pixellab-world-maps.js');
-// Preserve verification of the original PixelLab import after installing the new runtime.
+// Verify the original import before installation: terrainWalkable closes over
+// its original map, even when the metadata below is copied.
 const importedMap={...maps.conchas.map},importedDistricts=maps.conchas.districts.map(s=>({...s}));
-require('../world-map-exports.js');
 require('../world-system.js');
 const world=globalThis.MareWorld;
 const hunt=require('../hunt-system.js');
@@ -34,8 +34,6 @@ assert.deepEqual(map.spawn,{x:2144,y:2720});
 assert.notDeepEqual(map.returnPoint,map.spawn,'return marker remains at the southern pier');
 assert.equal(source.terrain[42][33],'c','southern spawn cell is sand');
 assert.equal(map.terrainWalkable(map.spawn.x,map.spawn.y),true);
-assert.equal(world.maps.conchas,maps.conchas.map,'world navigation retains the Conchas map identity');
-assert.deepEqual(world.maps.conchas.spawn,globalThis.MareMapExports.get('conchas').spawn,'runtime selects the authored Marine courtyard');
 
 assert.equal(maps.conchas.props.length,source.objects.length);
 assert.equal(source.objects.length,105,'fresh PixelLab map keeps all 105 placements');
@@ -80,5 +78,9 @@ for(const [file,expected] of [['idle.png',{width:80,height:320}],['walk.png',{wi
   assert.deepEqual(pngSize(`assets/new-islands/helmeppo/${file}`),expected);
 }
 for(const assetId of new Set(source.objects.map(o=>o.assetId)))assert(fs.existsSync(path.join(root,'assets/world-maps/conchas/objects',`${assetId}.png`)),`missing PixelLab object ${assetId}`);
+
+require('../world-map-exports.js').install(world.maps);
+assert.equal(world.maps.conchas,maps.conchas.map,'world navigation retains the Conchas map identity');
+assert.deepEqual(world.maps.conchas.spawn,globalThis.MareMapExports.get('conchas').spawn,'runtime selects the authored Marine courtyard');
 
 console.log('Conchas: original PixelLab import, source art, historical colliders and Helmeppo Nv. 8 remain preserved; runtime uses the Marine courtyard.');

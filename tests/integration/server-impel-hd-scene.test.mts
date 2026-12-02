@@ -59,7 +59,13 @@ test(`Impel HD promotion from ${release} keeps saved positions, active encounter
  const before=await rows(f.pool,'character_world'),saved=await preserved(f.pool);
  await applyMigrations(f.pool);
  const after=await rows(f.pool,'character_world');
- for(const old of before)assert.deepEqual(after.find((r:any)=>r.character_id===old.character_id),old.rules_hash===priorWorld?{...old,rules_hash:W.rulesHash}:old);
+ for(const old of before){
+  const current=after.find((r:any)=>r.character_id===old.character_id),expected=old.rules_hash===priorWorld?{...old,rules_hash:W.rulesHash}:old;
+  // The current chain also promotes Dawn in 0094: keep its valid position and stop the old route.
+  if(old.rules_hash===priorWorld&&old.map_id==='dawn')Object.assign(expected,{path:[],speed:0,motion_until:old.started_at});
+  assert.deepEqual({x:current.x,y:current.y},{x:old.x,y:old.y},'the Impel prisoner and Dawn traveler retain their saved positions');
+  assert.deepEqual(current,expected,'only the recognized world signature and obsolete Dawn movement may change');
+ }
  assert.notEqual(W.rulesHash,priorWorld,'the shipped geometry needs its own known world signature');
  assert.deepEqual(await preserved(f.pool),saved,'promotion cannot reset combat, clear the encounter, rewrite receipts or grant rewards');
  const current=await prisoner.read();assert.equal(current.world.mapId,'impel-down');assert.equal(current.world.rulesHash,W.rulesHash);
