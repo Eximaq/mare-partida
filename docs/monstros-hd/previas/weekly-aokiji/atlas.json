@@ -37,9 +37,7 @@
   },
   "styleReference": "Alvida, Morgan, Buggy, Kuro, Ace e Kizaru HD da masmorra (acabamento; variante visual semanal preservada)",
   "omittedClips": [
-    "hurt",
-    "special_2",
-    "special_area"
+    "hurt"
   ],
   "clips": {
     "idle": {
@@ -625,6 +623,394 @@
       },
       "visualImpactAtMs": 250,
       "sourceImpactRemapping": true
+    },
+    "special_2": {
+      "file": "special_2.webp",
+      "size": [
+        6528,
+        2304
+      ],
+      "framesPerDirection": 6,
+      "authoredFrames": 6,
+      "frameDurationsMs": [
+        100,
+        180,
+        220,
+        175,
+        185,
+        180
+      ],
+      "totalDurationMs": 1040,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "boundsByDirection": {
+        "south": [
+          [
+            420,
+            132,
+            665,
+            518
+          ],
+          [
+            386,
+            134,
+            703,
+            520
+          ],
+          [
+            390,
+            133,
+            703,
+            520
+          ],
+          [
+            404,
+            135,
+            669,
+            520
+          ],
+          [
+            401,
+            134,
+            684,
+            520
+          ],
+          [
+            420,
+            132,
+            665,
+            518
+          ]
+        ],
+        "north": [
+          [
+            422,
+            132,
+            663,
+            518
+          ],
+          [
+            405,
+            133,
+            670,
+            520
+          ],
+          [
+            415,
+            133,
+            668,
+            519
+          ],
+          [
+            384,
+            146,
+            685,
+            520
+          ],
+          [
+            411,
+            133,
+            668,
+            519
+          ],
+          [
+            422,
+            132,
+            663,
+            518
+          ]
+        ],
+        "west": [
+          [
+            494,
+            132,
+            664,
+            518
+          ],
+          [
+            419,
+            141,
+            748,
+            519
+          ],
+          [
+            418,
+            133,
+            742,
+            519
+          ],
+          [
+            344,
+            160,
+            734,
+            518
+          ],
+          [
+            429,
+            135,
+            731,
+            519
+          ],
+          [
+            494,
+            132,
+            664,
+            518
+          ]
+        ],
+        "east": [
+          [
+            424,
+            132,
+            594,
+            518
+          ],
+          [
+            340,
+            141,
+            669,
+            519
+          ],
+          [
+            346,
+            133,
+            670,
+            519
+          ],
+          [
+            354,
+            160,
+            744,
+            518
+          ],
+          [
+            357,
+            135,
+            659,
+            519
+          ],
+          [
+            424,
+            132,
+            594,
+            518
+          ]
+        ]
+      },
+      "sha256": "866f485744406889254b5fe3c644be52bb4349ce21283c4f7608bee77bf3e733",
+      "sourceActionKind": "special",
+      "sourceImpactRemapping": true,
+      "impactFrame": 3,
+      "impactFrameByDirection": {
+        "south": 3,
+        "north": 3,
+        "west": 3,
+        "east": 3
+      },
+      "visualImpactAtMs": 500,
+      "bodyOnly": true,
+      "effects": "original-runtime-unchanged"
+    },
+    "special_area": {
+      "file": "special_area.webp",
+      "size": [
+        6528,
+        2304
+      ],
+      "framesPerDirection": 6,
+      "authoredFrames": 6,
+      "frameDurationsMs": [
+        100,
+        275,
+        375,
+        175,
+        215,
+        220
+      ],
+      "totalDurationMs": 1360,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "boundsByDirection": {
+        "south": [
+          [
+            420,
+            132,
+            665,
+            518
+          ],
+          [
+            382,
+            133,
+            703,
+            519
+          ],
+          [
+            373,
+            133,
+            707,
+            519
+          ],
+          [
+            342,
+            134,
+            733,
+            519
+          ],
+          [
+            406,
+            133,
+            679,
+            519
+          ],
+          [
+            420,
+            132,
+            665,
+            518
+          ]
+        ],
+        "north": [
+          [
+            422,
+            132,
+            663,
+            518
+          ],
+          [
+            394,
+            133,
+            701,
+            519
+          ],
+          [
+            381,
+            133,
+            692,
+            519
+          ],
+          [
+            350,
+            136,
+            737,
+            519
+          ],
+          [
+            390,
+            133,
+            691,
+            519
+          ],
+          [
+            422,
+            132,
+            663,
+            518
+          ]
+        ],
+        "west": [
+          [
+            494,
+            132,
+            664,
+            518
+          ],
+          [
+            451,
+            133,
+            715,
+            519
+          ],
+          [
+            422,
+            138,
+            734,
+            519
+          ],
+          [
+            386,
+            146,
+            740,
+            519
+          ],
+          [
+            414,
+            144,
+            741,
+            519
+          ],
+          [
+            494,
+            132,
+            664,
+            518
+          ]
+        ],
+        "east": [
+          [
+            424,
+            132,
+            594,
+            518
+          ],
+          [
+            373,
+            133,
+            637,
+            519
+          ],
+          [
+            354,
+            138,
+            666,
+            519
+          ],
+          [
+            348,
+            146,
+            702,
+            519
+          ],
+          [
+            347,
+            144,
+            674,
+            519
+          ],
+          [
+            424,
+            132,
+            594,
+            518
+          ]
+        ]
+      },
+      "sha256": "73a0d5f602ba5b8ce11f56d0d00facf6fc023c6cc4273252d6936fe326696109",
+      "sourceActionKind": "aoe",
+      "sourceImpactRemapping": true,
+      "impactFrame": 3,
+      "impactFrameByDirection": {
+        "south": 3,
+        "north": 3,
+        "west": 3,
+        "east": 3
+      },
+      "visualImpactAtMs": 750,
+      "bodyOnly": true,
+      "effects": "original-runtime-unchanged"
     }
   }
 }
