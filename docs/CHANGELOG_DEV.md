@@ -5,6 +5,11 @@
 - O ranking de dano ao chefe semanal aparece durante o encontro oficial e mostra até dez participantes ordenados pelo dano efetivo. Entre os elegíveis à vitória, os dez primeiros do ranking recebem +1 ponto percentual em cada um dos dois sorteios existentes (Rank B e Haki).
 - O servidor mantém pontos de atributo e pontos de talento independentes. Subir de nível concede pontos de atributo. Novos pontos de talento vêm do resgate de conquistas.
 
+## Recargas e alcance das habilidades
+
+- Dicas, barra de habilidades e painel do personagem exibem segundos inteiros, arredondados para cima. A duração de combate mantém a precisão. Descrições de itens e efeitos mostram a distância em passos.
+- Recargas-base do Mago passam de 7/14 para 6/11 s, do Curandeiro de 10/16 para 8/13 s e do Ciborgue de 12/15 para 10/13 s. Cliente e servidor usam a mesma fórmula para os bônus de fruta, facção e Destreza. Recargas que já estão em andamento conservam o tempo restante.
+
 ## 01/12/2026 — Oferta de Coby e saldos na HUD móvel
 
 Base `ac8b1422a`, PR #415. O acesso à oferta fica abaixo do BETA. A compra custa 1.000.000 de Berry e entrega um Visual Completo negociável. Berry, Kairoseki e VIP voltam ao perfil compacto do celular. [Implementação e verificação](VISUAL-COMPLETO-COBY.md).

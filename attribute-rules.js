@@ -23,6 +23,10 @@
  function distribute(count,profileId,credits=empty()){if(!Number.isSafeInteger(count)||count<0||count>1000000||!profiles[profileId])throw Error('Distribuição inválida');const next={...empty(),...credits},allocation=empty(),weights=profiles[profileId].weights;for(const k of keys)if(!Number.isFinite(next[k]))throw Error('Crédito inválido');for(let n=0;n<count;n++){for(const k of keys)next[k]+=weights[k];let winner=keys[0];for(const k of keys)if(next[k]>next[winner])winner=k;allocation[winner]++;next[winner]-=100;}return {allocation,credits:next};}
  function damageSkill(skill){return ['strike','area','taunt'].includes(skill?.type)||skill?.kind==='damage';}
  function cooldown(base,skill,stats){return base*(damageSkill(skill)?1-(stats.damageCooldownReduction||0):1);}
+ function classCooldown(skill,stats,factionId){
+  const afterFruit=skill.cd*(1-(stats.cooldownReduction||0));
+  return cooldown(afterFruit,skill,stats)*(factionId==='government'?.92:1);
+ }
  function finalize(stats){const d={...stats,speed:capAttackSpeed(stats.speed)};d.healthRegen=Math.max(0,d.healthRegen-(d.vitalityHealthRegen||0));d.vitalityHealthRegen=d.maxHP*(d.vitalityRegenRate||0);d.healthRegen+=d.vitalityHealthRegen;d.power=Math.round(d.attack*8+d.defense*5+d.maxHP*.22+d.maxEnergy*.1+d.crit*100+d.evasion*220+(d.penetration||0)*250+(d.accuracy||0)*450+(d.damageCooldownReduction||0)*100+d.healing*2+d.speed*100+d.healthRegen*10+d.energyRegen*10);return d;}
- const api={keys,rules,profiles,combatGrowth,dexterityCadence,maxBasicAttacks,scaledCombatGrowth,capAttackSpeed,basicAttackInterval,empty,bonuses,distribute,damageSkill,cooldown,finalize};root.MareAttributeRules=api;if(typeof module!=='undefined')module.exports=api;
+ const api={keys,rules,profiles,combatGrowth,dexterityCadence,maxBasicAttacks,scaledCombatGrowth,capAttackSpeed,basicAttackInterval,empty,bonuses,distribute,damageSkill,cooldown,classCooldown,finalize};root.MareAttributeRules=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

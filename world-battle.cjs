@@ -251,6 +251,8 @@ function upgradeBalance(b){
  applyCurrentEncounterBalance(b);
  if(['343aa156aaefa501811062a36ed756ed84ff26bb00e580265965c5ed9fe5eb16','48356465e459716586317eade359179013312d1e10064108b84e6d1ec92f29a9'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  const previous=b.rulesHash;
+ // Existing timers keep their remaining duration; the new balance applies on the next cast.
+ if(previous==='32369c4e9fa8c20614816be05d8f9f95a7f17d896b565691a82699389b85b318'){b.rulesHash=rulesHash;return;}
  // The prior live release keeps all encounter state except the updated floor stats.
  if(previous==='3298aee04b7eb328cc649ab0e2c59ecc8b9b06934ea0e771606f64a0119466cc'){b.rulesHash=rulesHash;return;}
  // The Coby catalog addition is cosmetic. Keep encounters started on main intact.
@@ -448,7 +450,7 @@ function skill(b,index,c){
  const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(c.hero,a.hero)<=180&&c.nav.projectileClear(c.hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
  if(s.type==='heal'&&!ally&&b.hp>=stats.maxHP&&!(U.selected(g)==='eternalBlessing'&&(b.talents?.combatRemaining>0||m))||s.type==='blessing'&&b.blessing>0)return false;
  if(!self&&(!m||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m)))return false;
- b.energy-=cost;b.cooldowns[index]=require('./attribute-rules.js').cooldown(s.cd,s,stats)*(c.factionId==='government'?.92:1);
+ b.energy-=cost;b.cooldowns[index]=attributes.classCooldown(s,stats,c.factionId);
  const duration=Math.max(.2,1/stats.speed);if(m&&!self)face(c.hero,m);c.hero.moving=0;
  b.actionLockUntil=(c.now??0)+duration*1000;b.skillJob={index,targetId:m?.id??null,remaining:duration*.5,wear:self?null:startWear(c)};event(b,'skill',{index,duration,id:m?.id,startedAt:c.now??0,direction:c.hero.direction});return true;
 }

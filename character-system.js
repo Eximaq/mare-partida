@@ -47,14 +47,14 @@
       {name:'Corte de Maré',cost:17,cd:7,type:'strike',multiplier:2.5,desc:'Corte físico de 250%; escala com Força.'},
       {name:'Arco do Horizonte',cost:25,cd:13,type:'area',multiplier:1.65,desc:'Corte em arco de 165%; atinge inimigos próximos.'}];
     classes.cyborg={...classes.cyborg,name:'Ciborgue / Engenheiro de Combate',attack:10,attackStep:1.5,range:70,skills:[
-      {name:'Protocolo de Provocação',cost:20,cd:12,type:'taunt',multiplier:1.1,desc:'Pulso físico, atrai inimigos próximos por 5s e concede proteção por 4s.'},
-      {name:'Blindagem Ativa',cost:22,cd:15,type:'guard',desc:'Blindagem por 7s; recupera 12% da vida máxima mais 25% da potência de cura.'}]};
+      {name:'Protocolo de Provocação',cost:20,cd:10,type:'taunt',multiplier:1.1,desc:'Pulso físico, atrai inimigos próximos por 5s e concede proteção por 4s.'},
+      {name:'Blindagem Ativa',cost:22,cd:13,type:'guard',desc:'Blindagem por 7s; recupera 12% da vida máxima mais 25% da potência de cura.'}]};
     classes.strategist={...classes.strategist,name:'Estrategista Elemental / Mago',skills:[
-      {name:'Chama Concentrada',cost:18,cd:7,type:'strike',damageType:'elemental',element:'fire',multiplier:2.4,desc:'Fogo de 240% do dano elemental; escala com Inteligência.'},
-      {name:'Tempestade das Correntes',cost:28,cd:14,type:'area',damageType:'elemental',element:'lightning',multiplier:1.7,desc:'Eletricidade em área de 170% do dano elemental; lentidão por 4,5s.'}]};
+      {name:'Chama Concentrada',cost:18,cd:6,type:'strike',damageType:'elemental',element:'fire',multiplier:2.4,desc:'Fogo de 240% do dano elemental; escala com Inteligência.'},
+      {name:'Tempestade das Correntes',cost:28,cd:11,type:'area',damageType:'elemental',element:'lightning',multiplier:1.7,desc:'Eletricidade em área de 170% do dano elemental; lentidão por 4,5s.'}]};
     classes.healer={name:'Suporte / Curandeiro',baseHP:135,hpStep:11,attack:10,attackStep:1.8,defense:6,defenseStep:1.1,speed:1.05,range:180,energy:130,energyStep:7,crit:.10,color:'#8ce0b5',symbol:'✚',skills:[
-      {name:'Maré Restauradora',cost:24,cd:10,type:'heal',desc:'Restaura vida pela potência de cura; escala com Espírito.'},
-      {name:'Bênção do Farol',cost:27,cd:16,type:'blessing',desc:'Proteção e regeneração por 8s; potência aumenta com Espírito.'}]};
+      {name:'Maré Restauradora',cost:24,cd:8,type:'heal',desc:'Restaura vida pela potência de cura; escala com Espírito.'},
+      {name:'Bênção do Farol',cost:27,cd:13,type:'blessing',desc:'Proteção e regeneração por 8s; potência aumenta com Espírito.'}]};
     return classes;
   }
   const swordCollection=()=>globalThis.MareSwordCompendium||(typeof module!=='undefined'?require('./sword-compendium.js'):null);

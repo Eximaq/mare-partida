@@ -1,18 +1,19 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const {createHash}=require('node:crypto'),{spawnSync}=require('node:child_process');
+const {spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const scripts=['alubarna-living-data.js','alubarna-living-terrain.js','alubarna-living-world.js'];
 const specs=[['alubarna-01',50,55,'puppu',53],['alubarna-02',55,60,'valentine',58],
   ['alubarna-03',60,65,'merry',63],['alubarna-04',65,70,'doublefinger',68],['alubarna-05',70,75,'mr1',75]];
 
-// These signatures were measured at 0e01dc2 before this visual-only change.
-test('the visual replacement leaves authoritative navigation and battle signatures unchanged',()=>{
+test('Alubarna keeps its authoritative navigation signature and accepts the preceding combat release',()=>{
   assert.equal(require('../world-catalog.cjs').load().rulesHash,'3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f');
-  const source=read('world-battle.cjs'),files=vm.runInNewContext(source.match(/const sources=(\[[\s\S]*?\]);/)[1]);
-  const hash=createHash('sha256').update(files.map(file=>file+read(file).replaceAll('\r\n','\n')).join('\0')).digest('hex');
-  assert.equal(hash,'32369c4e9fa8c20614816be05d8f9f95a7f17d896b565691a82699389b85b318');
+  const battle=require('../world-battle.cjs');
+  const saved={area:'alubarna-01',rulesHash:'32369c4e9fa8c20614816be05d8f9f95a7f17d896b565691a82699389b85b318',mobs:[],cooldowns:[3.5,8.25]};
+  const expected={...structuredClone(saved),rulesHash:battle.rulesHash};
+  battle.upgradeBalance(saved);
+  assert.deepEqual(saved,expected);
 });
 
 test('all five destinations retain their access, fifty stable encounters and reachable arrival/return',()=>{
