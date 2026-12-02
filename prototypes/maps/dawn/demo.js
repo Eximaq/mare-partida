@@ -267,7 +267,7 @@
   $('water-toggle').addEventListener('click', () => {
     const enabled = world.setWaterMotion(!world.waterMotion);
     $('water-toggle').setAttribute('aria-pressed', String(enabled));
-    $('water-toggle').title = enabled ? 'Pausar vento e mar' : 'Ativar vento e mar';
+    $('water-toggle').title = enabled ? 'Pausar animação do ambiente' : 'Ativar animação do ambiente';
   });
   $('layers-toggle').addEventListener('click', () => { state.debug = !state.debug; $('layers-toggle').setAttribute('aria-pressed', String(state.debug)); $('layer-panel').hidden = !state.debug; });
   $('minimap-toggle').addEventListener('click', () => {

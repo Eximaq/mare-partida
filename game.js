@@ -4226,6 +4226,7 @@
     expandedAtlas[map.id]=terrain;return terrain;
   }
   function drawBackground(){
+    if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor){MareLobbyHarbor.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(MareMapExports.get(activeMap().id)){MareMapExports.ground(ctx,activeMap().id,camera,W,H);return;}
     if(activeMap().id==='quest-dungeons'){MareQuestDungeonWorld.ground(ctx,camera,W,H);return;}
     if(MareSkypiea.has(activeMap().id)){MareSkypiea.ground(ctx,camera,W,H);return;}
@@ -4541,10 +4542,27 @@
       goldenTitle:selectedDisplayTitle(player)?.gold===true,
       titleColor:{pirate:'#f6d180',marine:'#83d7f0',revolutionary:'#ffac92',government:'#cab4ff'}[faction]};
   }
+  let lobbySilhouetteMask=null,lobbySilhouetteCover=null;
+  function drawLobbyHarborSilhouette(harbor,regions,height){
+    lobbySilhouetteMask ||= document.createElement('canvas');
+    lobbySilhouetteCover ||= document.createElement('canvas');
+    const w=Math.ceil(Math.max(160,height*1.8)),h=Math.ceil(height+64);
+    for(const surface of [lobbySilhouetteMask,lobbySilhouetteCover])if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h;}
+    const left=Math.floor(world.hero.x-w/2),top=Math.floor(world.hero.y-height-32);
+    const mask=lobbySilhouetteMask.getContext('2d'),cover=lobbySilhouetteCover.getContext('2d');
+    mask.clearRect(0,0,w,h);mask.save();mask.translate(-left,-top);drawPlayerSprite(mask,world.hero.x,world.hero.y,true);mask.restore();
+    mask.save();mask.globalCompositeOperation='source-in';mask.fillStyle='#edfff6';mask.fillRect(0,0,w,h);mask.restore();
+    cover.clearRect(0,0,w,h);cover.save();cover.translate(-left,-top);
+    for(const p of regions)if(MareWorld.occluded(world.hero,[p],height+32,w))harbor.prop(cover,p,world.time,ambientReduced());
+    cover.restore();mask.save();mask.globalCompositeOperation='destination-in';mask.drawImage(lobbySilhouetteCover,0,0);mask.restore();
+    ctx.save();ctx.globalAlpha*=.48;ctx.imageSmoothingEnabled=false;ctx.drawImage(lobbySilhouetteMask,left,top);ctx.restore();
+  }
   function drawForegroundLayer(actors){
-    const height=combatVisualHeight(world.hero),regions=MareWorldDepth.regions(activeMap().id);
+    const harbor=activeMap().id==='lobby'&&globalThis.MareLobbyHarbor;
+    const height=combatVisualHeight(world.hero),regions=harbor?harbor.props():MareWorldDepth.regions(activeMap().id);
     if(world.hero.visible!==false&&session.respawn<=0&&MareWorld.occluded(world.hero,regions,height,Math.max(48,height))){
-      MareWorldDepth.silhouette(ctx,world.hero,(c,x,y)=>drawPlayerSprite(c,x,y,true),{height:height+32,width:Math.max(160,height*1.8),occluders:regions});
+      if(harbor)drawLobbyHarborSilhouette(harbor,regions,height);
+      else MareWorldDepth.silhouette(ctx,world.hero,(c,x,y)=>drawPlayerSprite(c,x,y,true),{height:height+32,width:Math.max(160,height*1.8),occluders:regions});
     }
     const box=playerMapHudBox();
     const {maxHP,maxEnergy}=getDerived();
@@ -4776,13 +4794,14 @@
     ctx.restore();
   }
   function drawEntityLayer(peers){
+    const harbor=activeMap().id==='lobby'&&globalThis.MareLobbyHarbor;
     const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
       ...peers.map(p=>({kind:'online-peer',y:p.y,obj:p})),
       ...(hoyaActive()?[{kind:'hoya',y:session.genie.y,obj:session.genie}]:[]),
       ...(dungeonRun&&!MareMapExports.get(activeMap().id)?MareQuestDungeonWorld.props.map(p=>({kind:'quest-prop',y:p.foot.y+p.foot.h,obj:p})):[]),
-      ...MareWorldDepth.regions(activeMap().id).map(p=>({kind:'scenery',y:p.base,obj:p})),
+      ...(harbor?harbor.props():MareWorldDepth.regions(activeMap().id)).map(p=>({kind:harbor?'lobby-harbor-prop':'scenery',y:p.base,obj:p})),
       ...world.mobs.filter(m=>scene==='hunt'&&(m.alive||m.source==='weekly-boss'&&m.defeatedAt&&globalThis.KaizokuAkainuArt?.now()<m.defeatedAt+1200)).map(m=>({kind:'mob',y:m.y,obj:m})),
       ...(scene==='lobby'?npcs.map(n=>({kind:'npc',y:n.y,obj:n})):[]),
       ...((scene==='lobby'&&factionShowcase&&globalThis.MareFactionSprites)?Object.keys(MareFactionSprites.assets).filter(id=>!MareFactionSprites.assets[id].meta.class_id).map((id,index)=>({kind:'faction',y:800,obj:{id,x:1240+index*80,y:800}})):[])
@@ -4791,6 +4810,7 @@
       if(item.kind==='hero'){drawHeroLayer();if(ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)globalThis.MareWeeklyAdmiralArt?.frozen(ctx,world.hero,combatVisualHeight(world.hero),ONLINE_GAME.data.online.battle.weeklyFrozenUntil);}
       else if(item.kind==='online-peer')drawSharedLobbyPlayer(item.obj);
       else if(item.kind==='quest-prop')MareQuestDungeonWorld.prop(ctx,item.obj,actors);
+      else if(item.kind==='lobby-harbor-prop')harbor.prop(ctx,item.obj,world.time,ambientReduced());
       else if(item.kind==='scenery')MareWorldDepth.draw(ctx,item.obj,actors);
       else if(item.kind==='hoya')drawHoyaGenie(item.obj);
       else if(item.kind==='npc')drawNPC(item.obj);
@@ -4806,6 +4826,7 @@
   }
   function mapImageState(){
     const id=mapKey();let image=null;
+    if(id==='lobby'&&globalThis.MareLobbyHarbor){void MareLobbyHarbor.prepare().catch(()=>{});return MareLobbyHarbor.state();}
     if(MareMapExports.get(id)){
       image=MareMapExports.prepare(id);
       const depth=MareWorldDepth.state(id),ground=id==='marineford'||id.startsWith('marineford-')?MareMarineford.state():id==='quest-dungeons'?MareBossArena.state():id.startsWith('alubarna-')?MareAlubarnaCity.state():id==='alabasta'?MareAlabastaDesert.state():id==='orange'?MareOrangeTown.state():id==='conchas'?MareConchasMarine.state():id==='dawn'?MareDawnVillage.state():id==='rare'?MareRareAnimals.state():id==='syrup'?MareSyrup.state():id==='baratie'?MareBaratie.state():id==='arlong'?MareArlong.state():id==='loguetown'?MareLoguetown.state():'ready';
@@ -4875,6 +4896,7 @@
     for(let f of world.fx){if(['akuma_tori_albatroz','akuma_uma_uma'].includes(f.zoanVfx))continue;ctx.globalAlpha=f.fruit||f.zoanVfx||f.supaVfx?1:clamp(f.life/f.max,0,1);if(f.wolfImpact){MareWolf.drawEffect(ctx,'bleed',f.x,f.y,(world.time-f.started)*1000);}else if(f.supaVfx){MareSupaArt.draw(ctx,fruitEffectImage(MareSupaArt.animations[f.supaVfx]?.image),f.supaVfx,f.x,f.y,Date.now()-f.startedAt,{scale:MareAkuma.supaRules.radius*2/MareSupaArt.animations.slash.frames[0].w});}else if(f.zoanVfx){MareZoanArt.drawVfx(ctx,f.zoanVfx,f.followHero?world.hero.x:f.x,f.followHero?world.hero.y:f.y,{time:f.max-f.life,scale:74/48,loop:!!f.loop});}else if(f.fruit){drawFruitBurst(ctx,f.x,f.y,f.fruit,f.max-f.life);}else if(f.slash){ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y-17,29,-2.35,.2);ctx.stroke();}else if(f.ring){ctx.strokeStyle=f.color;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(f.x,f.y-4,(1-f.life/f.max)*61+6,(1-f.life/f.max)*26+5,0,0,Math.PI*2);ctx.stroke();}else {ctx.textAlign='center';ctx.font='bold '+f.size+'px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#0b2323';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}}ctx.globalAlpha=1;
     drawCombatVfx();
     if(MareSkypiea.has(activeMap().id))MareSkypiea.foreground(ctx,camera,W,H,world.time,ambientReduced());
+    if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor)MareLobbyHarbor.foreground(ctx,camera,W,H,world.time,ambientReduced());
     drawMapTravelMarkers('front');
     ambientWeather.draw(ctx,camera,W,H);
     ctx.restore();

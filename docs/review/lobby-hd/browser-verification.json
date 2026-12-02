@@ -1,0 +1,32 @@
+{
+  "status": "blocked",
+  "browserPlaytestCompleted": false,
+  "attempts": [
+    {
+      "method": "Playwright with local Chromium",
+      "result": "Cannot launch: /usr/bin/chromium is a wrapper but /usr/lib/chromium/chromium is absent; Playwright browser binary is also absent."
+    },
+    {
+      "method": "Cloud browser on local HTTP preview",
+      "result": "Tab creation timed out after 300 seconds without a visible page."
+    }
+  ],
+  "executedBrowserChecks": [],
+  "pendingBrowserChecks": [
+    "desktop and mobile UI",
+    "five service routes through UI",
+    "keyboard and touch input",
+    "collision during browser movement",
+    "zoom and overview controls",
+    "ambient pause/resume pixels",
+    "browser console and 404 checks"
+  ],
+  "headlessShellInstallation": "blocked: CDN returned HTTP 403 (Site Unavailable); no browser was installed.",
+  "scope": "No browser interaction or screenshot was completed. Canvas renders are separately identified.",
+  "canvasFallback": {
+    "mobile": "Lobby_Canvas_Mobile.png",
+    "video": "Lobby_Canvas_Movimento.mp4",
+    "status": "rendered and ffprobe verified",
+    "browserPlaytest": false
+  }
+}

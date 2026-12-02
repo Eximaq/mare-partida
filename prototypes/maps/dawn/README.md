@@ -16,17 +16,23 @@ Os arquivos de entrega conservam os mesmos nomes; o vídeo de 6 segundos foi atu
 
 O pacote está em `prototypes/maps/dawn/`, em uma branch de trabalho para reunir os mapas, sem merge. O `index.html` desta pasta é a prévia versionada. O HTML único, ZIP e vídeo foram entregues separadamente para revisão e não são duplicados no Git.
 
+### Complemento de ambiente vivo
+
+A atualização do lobby no mesmo PR acrescenta à Dawn o módulo compartilhado `../../../world-ambient-motion.js`: os dois barcos balançam suavemente, a vela e o mastro acompanham o movimento e pequenas rajadas ficam restritas a sete faixas da praia. **Ambiente** congela a última pose e retoma sem salto; o relógio do Luffy permanece independente. O minimapa não altera o tempo da cena. A composição, as 69 bases físicas e os 124 objetos são preservados.
+
+Após esse complemento, `npm --prefix prototypes/maps/dawn test` aprovou **34/34 testes**. O padrão para as próximas atualizações está em [MAPAS-AMBIENTE-VIVO.md](../../../docs/MAPAS-AMBIENTE-VIVO.md). A prévia continua sem ativação online.
+
 ## Abrir e explorar
 
 O arquivo reunido **`Vila_Dawn_Preview.html`** incorpora o código e as imagens para abertura direta no navegador. O estado da geração e conferência da V4 está em `VERIFICACAO.md`.
 
-Para trabalhar nos arquivos editáveis, extraia o pacote, mantenha os módulos e a pasta `assets` juntos e sirva a pasta por HTTP local. Com Python disponível:
+Para trabalhar nos arquivos editáveis desta branch, sirva a **raiz do repositório**, incluindo o módulo compartilhado de ambiente. Com Python disponível:
 
 ```bash
 python -m http.server 8000
 ```
 
-Abra `http://localhost:8000/index.html`. Use HTTP para os fontes: o renderer lê pixels de um Canvas, operação que alguns navegadores restringem quando as imagens são abertas por `file://`.
+Abra `http://localhost:8000/prototypes/maps/dawn/index.html`. Use HTTP para os fontes: o renderer lê pixels de um Canvas, operação que alguns navegadores restringem quando as imagens são abertas por `file://`. O empacotador de HTML incorpora também o módulo compartilhado, mantendo a entrega em arquivo único independente.
 
 | Controle | Ação |
 |---|---|

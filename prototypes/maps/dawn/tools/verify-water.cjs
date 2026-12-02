@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),{createCanvas,Image}=require('@napi-rs/canvas');
 process.chdir(path.resolve(__dirname,'..'));
 global.document={createElement:()=>createCanvas(1,1)};global.Image=Image;
-require('../map-data.js');require('../assets/luffy/metadata.js');require('../terrain.js');require('../wind.js');require('../shore-motion.js');require('../world.js');
+require('../map-data.js');require('../assets/luffy/metadata.js');require('../terrain.js');require('../wind.js');require('../shore-motion.js');require('../../../../world-ambient-motion.js');require('../world.js');
 (async()=>{
  await DawnWorld.init();
  function sample(t,x,y,w,h){const c=createCanvas(w,h),ct=c.getContext('2d');DawnWorld.draw(ct,{x,y,width:w,height:h,zoom:1},t,null);const data=ct.getImageData(0,0,w,h).data;c.width=1;c.height=1;return data;}

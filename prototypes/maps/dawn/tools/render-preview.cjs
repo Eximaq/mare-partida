@@ -9,7 +9,7 @@ global.document={createElement:(tag)=>{if(tag!=='canvas')throw new Error('Unexpe
 global.Image=Image;
 require('../map-data.js');
 require('../assets/luffy/metadata.js');
-require('../terrain.js');require('../wind.js');require('../shore-motion.js');require('../world.js');
+require('../terrain.js');require('../wind.js');require('../shore-motion.js');require('../../../../world-ambient-motion.js');require('../world.js');
 (async()=>{
   if(!global.DawnLuffyMetadata)throw new Error('Luffy animation metadata was not loaded');
   const start=performance.now();await DawnWorld.init();

@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:chil
 const {createCanvas,Image}=require('@napi-rs/canvas');
 const root=path.resolve(__dirname,'..');process.chdir(root);
 global.document={createElement:()=>createCanvas(1,1)};global.Image=Image;
-require('../map-data.js');require('../assets/luffy/metadata.js');require('../terrain.js');require('../wind.js');require('../shore-motion.js');require('../world.js');
+require('../map-data.js');require('../assets/luffy/metadata.js');require('../terrain.js');require('../wind.js');require('../shore-motion.js');require('../../../../world-ambient-motion.js');require('../world.js');
 (async()=>{
  await DawnWorld.init();
  DawnWorld.setWaterMotion(true);

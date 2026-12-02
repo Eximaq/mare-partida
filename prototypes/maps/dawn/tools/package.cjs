@@ -23,7 +23,9 @@ let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 // Replace local scripts in their declared order, including Luffy frame metadata.
 html=html.replace(/<script\b([^>]*?)\bsrc\s*=\s*(["'])([^"']+)\2([^>]*)>\s*<\/script\s*>/gi,(_,before,quote,name,after)=>{
   scriptNames.push(name);
-  const code=fs.readFileSync(localFile(name),'utf8').replace(/<\/script/gi,'<\\/script');
+  // This one shared runtime is the only dependency allowed outside the preview.
+  const file=name==='../../../world-ambient-motion.js'?path.resolve(root,name):localFile(name);
+  const code=fs.readFileSync(file,'utf8').replace(/<\/script/gi,'<\\/script');
   return '<script'+before+after+'>\n'+code+'\n</script>';
 });
 if(!scriptNames.length)throw new Error('No local scripts were found in index.html');

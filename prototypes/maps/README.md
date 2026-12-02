@@ -1,15 +1,27 @@
 # Atualizações modulares dos mapas — Kaizoku Idle
 
-PR de trabalho para reunir as atualizações visuais dos mapas. **Não fazer merge enquanto o proprietário reúne os demais mapas.**
+O [PR #422](https://github.com/Eximaq/mare-partida/pull/422), na branch `feature/atualizacao-mapas-modulares`, reúne as atualizações visuais dos mapas. **Não fazer merge enquanto o proprietário reúne os demais mapas.**
+
+## Lobby
+
+A pasta `lobby/` contém a prévia navegável do novo porto, com 158 objetos independentes, 18 novos tipos de arte e 67 plantas adicionais. O cenário usa os mesmos módulos ligados ao lobby em `index.html`, `ui-preview.html` e `game.js` nesta branch. Os dados de navegação, NPCs, colisões, chegada e portal permanecem preservados; a mudança é visual.
+
+Sirva a raiz do repositório com `python -m http.server 8000` e abra `http://localhost:8000/prototypes/maps/lobby/index.html`. Os [controles da prévia](lobby/README.md), a [documentação da integração](../../docs/LOBBY-HARBOR-HD.md) e as imagens de revisão acompanham o código. A prévia não executa serviços multiplayer ou economia.
 
 ## Vila Dawn
 
-A pasta `dawn/` contém a V4 solicitada: terreno por materiais, 124 objetos independentes, 53 plantas novas, vento suave e ondas na costa. A base V3 foi aprovada pelo proprietário; o envio da V4 neste PR foi autorizado.
+A pasta `dawn/` contém a V4 solicitada: terreno por materiais, 124 objetos independentes, 53 plantas novas, vento suave e ondas na costa. A base V3 foi aprovada pelo proprietário; o envio da V4 neste PR foi autorizado. A atualização conjunta também acrescenta relógio de pausa, balanço dos navios e rajadas discretas de areia.
 
 Para abrir a prévia, sirva a raiz do repositório com `python -m http.server 8000` e acesse `http://localhost:8000/prototypes/maps/dawn/index.html`.
 
 Os fontes, sprites, manifesto de procedência, testes e registros estão em `dawn/`. A prévia usa interações locais e não modifica saves, recompensas, servidor ou o mapa ativo do jogo. O contrato para futura integração está em `dawn/INTEGRACAO.md`.
 
-Os próximos mapas podem seguir a estrutura `prototypes/maps/<id>/`. Este pacote não está registrado nos workspaces nem no carregamento do jogo.
+## Padrão para os próximos mapas
+
+A mesma branch também contém a [prévia da Cidade das Conchas](conchas/README.md), acrescentada em um lote separado e preservada por esta atualização do lobby.
+
+Os próximos mapas podem seguir a estrutura `prototypes/maps/<id>/` e o [padrão de ambiente vivo](../../docs/MAPAS-AMBIENTE-VIVO.md): água, folhagem, tecido, navios, fogo, fumaça e areia usam movimentos suaves adequados a cada cenário. As prévias não são workspaces do projeto. O lobby já tem ligação com o renderer do jogo nesta branch; a Dawn continua separada do mapa ativo.
 
 Validação da Dawn: `npm --prefix prototypes/maps/dawn install` e `npm --prefix prototypes/maps/dawn test`.
+
+Validação focada do lobby: `node --test tests/world-ambient-motion.test.cjs tests/lobby-harbor.test.cjs tests/lobby-harbor-integration.test.cjs tests/lobby-map.test.cjs`.

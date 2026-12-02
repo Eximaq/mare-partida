@@ -47,6 +47,7 @@ Na base examinada, `dawn-village-world.js` desenha uma pintura completa e reutil
 | `shore-motion.js` / `DawnShoreMotion` | Calcular e desenhar aproximação e recuo das ondas |
 | `camera-profile.js` / `DawnCameraProfile` | Perfil retangular da câmera da demonstração |
 | `world.js` / `DawnWorld` | Navegação, colisão, composição e controle ambiental |
+| `../../../world-ambient-motion.js` / `MareAmbientMotion` | Relógio de pausa compartilhado, balanço dos barcos, tecido e rajadas de areia; recebe segundos |
 
 Os objetos continuam no formato:
 
@@ -97,6 +98,8 @@ O suporte a animação foi confirmado no [game.js do commit consultado](https://
 Na futura integração, desenhar terreno e água antes da fila de objetos; aplicar o vento durante o desenho de cada árvore na própria fila, preservando seu pivô. O ponto adequado para ondas e reflexos é **após `drawBackground()` e antes dos marcadores e de `drawEntityLayer(peers)`**. Reutilizar o loop existente.
 
 Os módulos visuais da prévia recebem tempo em **milissegundos**. O `world.time` do jogo usa **segundos**: converter explicitamente ao portar os efeitos. Usar `ambientReduced()` do jogo, que reúne efeitos reduzidos, `prefers-reduced-motion` e a configuração de movimento do documento.
+
+O complemento de ambiente do lobby mantém essa interface da prévia e converte explicitamente `t/1000` para `MareAmbientMotion`. O relógio congelado controla os efeitos existentes, os barcos e sete faixas de areia. O personagem conserva o tempo original, e a captura do minimapa usa um instante isolado. Os quatro testes desse complemento elevam a suíte Dawn a **34 testes aprovados**, preservando os resultados históricos da V4 abaixo.
 
 A máscara visual da água deve excluir terra e cais. Cada camada deve preservar o estado do Canvas, trabalhar no trecho visível e reutilizar suas máscaras e caches. O fundo atual contém objetos pintados; ele precisa ser substituído pelas camadas modulares ou ter esses objetos protegidos antes de receber ondas. Alterar apenas `MareDawnRenderer.environment` no renderer legado não atinge a rota ativa da Dawn importada, que retorna antes por `MareMapExports`.
 

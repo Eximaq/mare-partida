@@ -20,7 +20,7 @@
   <nav class="toolbar" aria-label="Controles do mapa">
     <div class="zoom-box"><button class="tool-button" id="zoom-out" aria-label="Afastar câmera" title="Afastar câmera">−</button><output id="zoom-value" aria-label="Zoom">100%</output><button class="tool-button" id="zoom-in" aria-label="Aproximar câmera" title="Aproximar câmera">+</button></div>
     <button class="tool-button" id="overview-toggle" aria-pressed="false" title="Ver a vila inteira"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16M15 5v16"/></svg><span class="label">Visão geral</span></button>
-    <button class="tool-button" id="water-toggle" aria-pressed="true" title="Ativar ou pausar vento e mar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7c3-5 5 5 9 0s6 5 11 0M2 13c3-5 5 5 9 0s6 5 11 0M2 19c3-5 5 5 9 0s6 5 11 0"/></svg><span class="label">Ambiente</span></button>
+    <button class="tool-button" id="water-toggle" aria-pressed="true" title="Ativar ou pausar a animação do ambiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7c3-5 5 5 9 0s6 5 11 0M2 13c3-5 5 5 9 0s6 5 11 0M2 19c3-5 5 5 9 0s6 5 11 0"/></svg><span class="label">Ambiente</span></button>
     <button class="tool-button" id="layers-toggle" aria-pressed="false" title="Inspecionar camadas e colisões"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span class="label">Camadas</span></button>
   </nav>
   <section class="mini-map glass" id="minimap-panel" aria-label="Minimapa">
@@ -54,6 +54,6 @@
     <footer><small id="dialog-note">Interação de demonstração.<br>Não altera sua conta no jogo.</small><button class="primary" id="dialog-action">Continuar</button></footer>
   </section>
 </div>
-<script src="map-data.js"></script><script src="assets/luffy/metadata.js"></script><script src="terrain.js"></script><script src="wind.js"></script><script src="shore-motion.js"></script><script src="world.js"></script><script src="camera-profile.js"></script><script src="demo.js"></script>
+<script src="map-data.js"></script><script src="assets/luffy/metadata.js"></script><script src="terrain.js"></script><script src="wind.js"></script><script src="shore-motion.js"></script><script src="../../../world-ambient-motion.js"></script><script src="world.js"></script><script src="camera-profile.js"></script><script src="demo.js"></script>
 </body>
 </html>

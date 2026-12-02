@@ -2,6 +2,8 @@
 'use strict';
 ((root)=>{
   const M=root.DawnMap;if(!M)throw new Error('Carregue map-data.js antes de world.js.');
+  const ambient=root.MareAmbientMotion||(typeof require==='function'?require('../../../world-ambient-motion.js'):null);
+  const ambientClock=ambient?.createClock();
   const feet=M.objects.flatMap(p=>p.feet||[]),TAU=Math.PI*2;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const inRect=(x,y,r)=>x>=r.x&&y>=r.y&&x<=r.x+r.w&&y<=r.y+r.h;
@@ -57,7 +59,17 @@
   let images={},ground=null,shadows=null,groundImage=null,shadowImage=null,waterTexture=null,foamTexture=null,waterPixels=null,ready=false,loadPromise=null;
   let shore=[];
   let waterMotion=!(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  const sprites={},shadowSprites={},luffySilhouettes={};
+  // Short, authored sand strips stay inside the beach and clear of the pier/paths.
+  const sandZones=[
+    {id:'dawn-sand-west',x:560,y:1650,w:130,h:12,count:5},
+    {id:'dawn-sand-south',x:845,y:1639,w:90,h:12,count:4},
+    {id:'dawn-sand-garden',x:1160,y:1722,w:70,h:10,count:4},
+    {id:'dawn-sand-pier-west',x:1330,y:1760,w:70,h:9,count:4},
+    {id:'dawn-sand-pier-east',x:1770,y:1619,w:45,h:8,count:3},
+    {id:'dawn-sand-east',x:1900,y:1562,w:45,h:9,count:3},
+    {id:'dawn-sand-cove',x:2030,y:1486,w:45,h:8,count:3}
+  ];
+  const sprites={},riggingSprites={},shadowSprites={},luffySilhouettes={};
   const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
   function ellipse(ctx,x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();}
   function polygon(ctx,points){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}
@@ -65,6 +77,13 @@
     for(const [name,entry]of Object.entries(M.atlas)){
       const rect=entry.rect,c=canvas(rect[2],rect[3]),ct=c.getContext('2d');
       ct.drawImage(images[entry.sheet],...rect,0,0,rect[2],rect[3]);sprites[name]=c;
+      if(name==='pirateShip'){
+        // Reverse the upper artwork so shared cloth can pin its lower mast edge.
+        // The authored sail and flag stay together; the hull is drawn unchanged.
+        const split=Math.floor(c.height*.74),upper=canvas(c.width,split),uc=upper.getContext('2d');
+        uc.translate(0,split);uc.scale(1,-1);uc.drawImage(c,0,0,c.width,split,0,0,c.width,split);
+        riggingSprites[name]={image:upper,split};
+      }
       const sh=canvas(c.width,c.height),st=sh.getContext('2d');st.drawImage(c,0,0);st.globalCompositeOperation='source-in';st.fillStyle='#203e2a';st.fillRect(0,0,c.width,c.height);shadowSprites[name]=sh;
     }
   }
@@ -121,6 +140,7 @@
   }
   async function init(){if(ready)return;if(loadPromise)return loadPromise;loadPromise=(async()=>{
     if(typeof document==='undefined')return;
+    if(!ambient)throw new Error('Carregue world-ambient-motion.js antes de world.js.');
     const embedded=root.DAWN_EMBEDDED_ASSETS||{};
     await Promise.all(Object.entries(M.assets).map(([name,url])=>new Promise((resolve,reject)=>{
       const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=embedded[name]||url;
@@ -130,6 +150,7 @@
     // Immutable image caches avoid copying live canvases during water distortion.
     [groundImage,shadowImage,waterTexture,foamTexture]=await Promise.all([ground,shadows,waterTexture,foamTexture].map(freezeSurface));
     for(const name of Object.keys(sprites))sprites[name]=await freezeSurface(sprites[name]);
+    for(const rigging of Object.values(riggingSprites))rigging.image=await freezeSurface(rigging.image);
     ready=true;
   })();return loadPromise;}
   function drawWindmill(ctx,p,t){
@@ -153,12 +174,25 @@
   function drawBench(ctx,p){const x=p.x,y=p.base;ctx.fillStyle='#4b3826';ctx.fillRect(x+7,y-28,7,28);ctx.fillRect(x+p.w-14,y-28,7,28);ctx.fillStyle='#bd965e';ctx.fillRect(x,y-28,p.w,10);ctx.fillStyle='#e3bb7c';ctx.fillRect(x,y-28,p.w,2);ctx.fillStyle='#6f4f31';ctx.fillRect(x+4,y-41,p.w-8,9);ctx.fillStyle='#bc9159';ctx.fillRect(x+4,y-41,p.w-8,3);}
   function drawPost(ctx,p){const x=p.x+p.w/2,y=p.base;ctx.fillStyle='#4b3624';ctx.fillRect(x-9,y-53,18,53);ctx.fillStyle='#ad824d';ctx.fillRect(x-7,y-52,9,52);ctx.fillStyle='#d3ab70';ctx.fillRect(x-6,y-50,3,48);ellipse(ctx,x,y-52,10,5,'#c49c60');ctx.strokeStyle='#c9b383';ctx.lineWidth=3;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x-9,y-40+k*4);ctx.lineTo(x+9,y-38+k*4);ctx.stroke();}}
 
+  function drawShip(ctx,p,x,y,t){
+    const image=sprites[p.kind],pose=ambient.shipPose(t/1000,p.id),rigging=riggingSprites[p.kind];
+    ctx.save();ctx.translate(x+p.w/2+pose.x,y+p.h*.78+pose.y);ctx.rotate(pose.rotation);ctx.translate(-p.w/2,-p.h*.78);
+    if(p.flip){ctx.translate(p.w,0);ctx.scale(-1,1);}
+    if(rigging){
+      const split=rigging.split,topHeight=p.h*split/image.height;
+      ctx.drawImage(image,0,split,image.width,image.height-split,0,topHeight,p.w,p.h-topHeight);
+      ctx.save();ctx.translate(0,topHeight);ctx.scale(1,-1);
+      ambient.cloth(ctx,rigging.image,[0,0,rigging.image.width,rigging.image.height],{x:0,y:0,w:p.w,h:topHeight},t/1000,{id:p.id+'-rigging',anchor:'top',amplitude:1.8});
+      ctx.restore();
+    }else ctx.drawImage(image,0,0,p.w,p.h);
+    ctx.restore();
+  }
   function drawProp(ctx,p,t,player){
-    ctx.save();let y=p.y;
-    if(p.water&&waterMotion)y+=Math.sin(t*.0014+p.x)*2.3;
+    ctx.save();const y=p.y;
     const x=visualX(p);
     if(sprites[p.kind]){
-      if((/^tree/.test(p.kind)||p.vegetation)&&root.DawnWind){root.DawnWind.draw(ctx,sprites[p.kind],p,x,y,t,waterMotion);}
+      if(p.water)drawShip(ctx,p,x,y,t);
+      else if((/^tree/.test(p.kind)||p.vegetation)&&root.DawnWind){root.DawnWind.draw(ctx,sprites[p.kind],p,x,y,t,true);}
       else if(p.flip){ctx.translate(x+p.w,y);ctx.scale(-1,1);ctx.drawImage(sprites[p.kind],0,0,p.w,p.h);}
       else ctx.drawImage(sprites[p.kind],x,y,p.w,p.h);
     }else if(p.kind==='fence')drawFence(ctx,p);else if(p.kind==='lamp')drawLamp(ctx,p,t);else if(p.kind==='sign')drawSign(ctx,p);else if(p.kind==='bench')drawBench(ctx,p);else if(p.kind==='post')drawPost(ctx,p);
@@ -175,7 +209,7 @@
       for(let j=0;j<6;j++){const bx=footX-16+j*6;ctx.strokeStyle=j%2?'#799b43':'#567e3d';ctx.beginPath();ctx.moveTo(bx,p.base+1);ctx.quadraticCurveTo(bx-2,p.base-3,bx-4+(j%3),p.base-5-(j%2)*3);ctx.stroke();}
       ctx.restore();
     }
-    if(p.kind==='mill')drawWindmill(ctx,p,waterMotion?t:0);
+    if(p.kind==='mill')drawWindmill(ctx,p,t);
     const item=p.interactable&&M.interactions.find(a=>a.id===p.interactable);
     if(item?.active&&['supplies','market'].includes(p.kind)){
       ctx.strokeStyle='#f5d07a';ctx.lineWidth=2;ctx.strokeRect(x+p.w*.16,y+p.h*.48,p.w*.62,p.h*.43);
@@ -209,7 +243,6 @@
     }
   }
   function waterAnimation(ctx,t,camera){
-    if(!waterMotion)return;
     const x=Math.max(0,Math.floor(camera.x)-8),endX=Math.min(M.width,camera.x+camera.width+8);
     const y0=Math.max(0,Math.floor(camera.y/20)*20),y1=Math.min(M.height,camera.y+camera.height+20),w=endX-x;
     ctx.save();
@@ -236,11 +269,10 @@
       if(!waterAt(px,py)||!waterAt(px+len/2,py-6)||!waterAt(px+len,py-11))continue;
       ctx.globalAlpha=Math.sin(phase*Math.PI)*.24;ctx.strokeStyle='#e3fff7';ctx.beginPath();ctx.moveTo(px,py);ctx.bezierCurveTo(px+len*.25,py+2,px+len*.6,py-11,px+len,py-9);ctx.stroke();
     }
-    root.DawnShoreMotion?.draw(ctx,shore,t,camera,waterMotion);
+    root.DawnShoreMotion?.draw(ctx,shore,t,camera,true);
     ctx.restore();
   }
   function atmosphere(ctx,t,camera){
-    if(!waterMotion)return;
     for(let i=0;i<3;i++){
       const x=1850+((t*.016+i*370)%1250),y=1910+Math.sin(t*.00021+i)*120;
       ctx.strokeStyle='#f9fbefb0';ctx.lineWidth=2;const flap=Math.sin(t*.006+i)*3;
@@ -249,21 +281,25 @@
   }
   function draw(ctx,camera,t=0,player=null,opts={}){
     const cw=camera.width*camera.zoom,ch=camera.height*camera.zoom;ctx.save();ctx.fillStyle='#419c9c';ctx.fillRect(0,0,cw,ch);if(!ready){ctx.restore();return;}
+    // Ambient time freezes at its last pose. The actor keeps the original clock.
+    // A minimap snapshot must not rewind the live clock's source timestamp.
+    const motionTime=opts.snapshot?t:ambientClock.sample(t/1000,!waterMotion)*1000;
     ctx.scale(camera.zoom,camera.zoom);ctx.translate(-camera.x,-camera.y);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),w=Math.max(0,Math.min(M.width,camera.x+camera.width)-x),h=Math.max(0,Math.min(M.height,camera.y+camera.height)-y);
-    if(w&&h){ctx.drawImage(groundImage,x,y,w,h,x,y,w,h);waterAnimation(ctx,t,camera);ctx.drawImage(shadowImage,x,y,w,h,x,y,w,h);}
+    if(w&&h){ctx.drawImage(groundImage,x,y,w,h,x,y,w,h);waterAnimation(ctx,motionTime,camera);ctx.drawImage(shadowImage,x,y,w,h,x,y,w,h);}
+    ambient.sand(ctx,sandZones,motionTime/1000,camera);
     const visible=M.objects.filter(p=>visualX(p)+p.w+160>camera.x&&visualX(p)-160<camera.x+camera.width&&p.base+40>camera.y&&p.y-160<camera.y+camera.height);
     const list=visible.map(p=>({base:p.base,prop:p}));if(player)list.push({base:player.y,player});list.sort((a,b)=>a.base-b.base);
-    for(const o of list)if(o.player)drawPlayer(ctx,player,t);else drawProp(ctx,o.prop,t,player);
+    for(const o of list)if(o.player)drawPlayer(ctx,player,t);else drawProp(ctx,o.prop,motionTime,player);
     if(player&&visible.some(p=>p.base>player.y&&player.x>visualX(p)+12&&player.x<visualX(p)+p.w-12&&player.y-70>p.y+10&&player.y<p.base-15))drawPlayer(ctx,player,t,true);
-    atmosphere(ctx,t,camera);
+    atmosphere(ctx,motionTime,camera);
     if(opts.debug){
       for(const p of visible)for(const f of p.feet){ctx.fillStyle='#e3634744';ctx.fillRect(f.x,f.y,f.w,f.h);ctx.strokeStyle='#ffb680';ctx.lineWidth=1.5;ctx.strokeRect(f.x,f.y,f.w,f.h);}
       for(const i of M.interactions){ctx.strokeStyle='#73d7d49e';ctx.beginPath();ctx.arc(i.x,i.y,i.radius,0,TAU);ctx.stroke();}
       ctx.fillStyle='#fff5c5';for(const p of visible)ctx.fillRect(p.x+p.w/2-4,p.base-1,8,2);
     }ctx.restore();
   }
-  function renderOverview(c){if(!ready)return;const ctx=c.getContext('2d'),zoom=Math.min(c.width/M.width,c.height/M.height);ctx.clearRect(0,0,c.width,c.height);draw(ctx,{x:0,y:0,width:c.width/zoom,height:c.height/zoom,zoom},3100,{x:1020,y:1230,dir:'south',walking:false},{overview:true});}
+  function renderOverview(c){if(!ready)return;const ctx=c.getContext('2d'),zoom=Math.min(c.width/M.width,c.height/M.height);ctx.clearRect(0,0,c.width,c.height);draw(ctx,{x:0,y:0,width:c.width/zoom,height:c.height/zoom,zoom},3100,{x:1020,y:1230,dir:'south',walking:false},{overview:true,snapshot:true});}
   function getLayerCounts(){return{terrain:6,objects:M.objects.length,colliders:feet.length,interactions:M.interactions.length,trees:M.objects.filter(p=>/^tree/.test(p.kind)).length,vegetation:M.objects.filter(p=>p.vegetation).length,buildings:M.objects.filter(p=>['bar','cottage','cottageGreen','mill','fisher','smith','market'].includes(p.kind)).length,animated:1+M.objects.filter(p=>/^tree/.test(p.kind)||p.vegetation||p.water||p.kind==='mill').length,shadows:M.objects.filter(p=>!p.water).length};}
   root.DawnWorld={init,draw,isWalkable,findPath,move,renderOverview,getLayerCounts,setWaterMotion(enabled){waterMotion=!!enabled;return waterMotion;},get waterMotion(){return waterMotion;},get assetsReady(){return ready;},get groundCanvas(){return ground;},get shadowCanvas(){return shadows;}};
   if(typeof module!=='undefined')module.exports=root.DawnWorld;
