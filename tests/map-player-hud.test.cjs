@@ -59,7 +59,8 @@ const nameContext={
 };
 HUD.draw(nameContext,120,40,'Navegante');
 HUD.drawNPCName(nameContext,120,40,'Shimotsuki Kozaburo');
-assert.deepEqual(names[1],{...names[0],text:'Shimotsuki Kozaburo',fill:'#d27525'});
+assert.match(names[0].font,/^500 /);assert.equal(names[0].width,2);
+assert.deepEqual(names[1],{...names[0],font:names[0].font.replace('500','700'),width:3,text:'Shimotsuki Kozaburo',fill:'#d27525'});
 
 // Adding identity must not shift the bars, expose a peer's resources or invent a level.
 const referenceLabels=[];
@@ -82,3 +83,7 @@ assert.equal(rectangles.length,0);
 referenceLabels.length=0;
 HUD.draw(identityContext,120,80,'Sem título',null,{level:null});
 assert.deepEqual(referenceLabels.map(p=>p.text),['Sem título'],'unavailable metadata is omitted');
+
+labels.length=0;
+HUD.draw(context,120,40,'Oficial',null,{staffRole:'DEV',level:27,crewTag:'MAR'});
+assert.deepEqual(labels,['[DEV] [MAR] Oficial','Nv 27']);

@@ -217,3 +217,9 @@ GRANT SELECT ON mare_game.character_special_titles TO mare_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON mare_game.lobby_channel_members TO mare_runtime;
 GRANT SELECT, INSERT ON mare_game.crew_chat_messages TO mare_runtime;
 GRANT USAGE, SELECT ON SEQUENCE mare_game.crew_chat_messages_id_seq TO mare_runtime;
+
+DO $$ BEGIN
+ IF to_regclass('mare_game.account_staff_roles') IS NOT NULL THEN
+  GRANT SELECT ON mare_game.account_staff_roles TO mare_runtime;
+ END IF;
+END $$;

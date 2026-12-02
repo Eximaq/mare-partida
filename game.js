@@ -4564,7 +4564,7 @@
   function mapPlayerIdentity(player,crew,self=false){
     const faction=player.factionId,tier=player.hierarchyTier;
     const insignia=MareHierarchy.art(faction,tier);
-    return {self,level:player.level,crewTag:crew?.tag,insignia,
+    return {self,level:player.level,staffRole:player.displayTitles?.staffRole||player.displayTitle?.staffRole,crewTag:crew?.tag,insignia,
       title:selectedDisplayTitle(player)?.label||(insignia?MareHierarchy.title(faction,tier):null),
       goldenTitle:selectedDisplayTitle(player)?.gold===true,
       titleColor:{pirate:'#f6d180',marine:'#83d7f0',revolutionary:'#ffac92',government:'#cab4ff'}[faction]};
