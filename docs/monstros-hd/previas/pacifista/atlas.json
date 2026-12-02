@@ -1,0 +1,201 @@
+{
+  "id": "pacifista",
+  "level": 131,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    960,
+    576
+  ],
+  "anchor": [
+    480,
+    516
+  ],
+  "worldHeight": 151,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.3911917098445596,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        960,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "9fe7511d50aa3cd08555fc8bfb373a2fe3a999976156fd51652db45ca8445e27"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "a8bbcfc4c2ec9eb6057d3cb3a35b37b3c0c02228461ff6276a54c699b3a1e3a6"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "4788dbe17d756da2257c3ed764629cadb7f6f4bce4b27ca1546524c4cef79e30"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "625e7878557d944c7cfc3e10e55fb86de89b5cd3df255a163114790e70a341d4",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "beam-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cellByDirection": {
+          "south": 192,
+          "north": 192,
+          "west": 192,
+          "east": 192
+        },
+        "stride": 192,
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            2
+          ],
+          "north": [
+            2
+          ],
+          "west": [
+            2
+          ],
+          "east": [
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 143,
+          "north": 143,
+          "west": 144,
+          "east": 144
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "e2ba45c7c0a7f11c8b99b5db382d25771913a55139ebb1419f46816a1f4839ca",
+        "layer": "front",
+        "notes": "Efeito de apresenta\u00e7\u00e3o extra\u00eddo da arte original; sem alterar dura\u00e7\u00e3o, impacto, dano ou atributos.",
+        "normalizedOffsetByDirectionAndSlot": {
+          "south": {
+            "2": [
+              0,
+              -20
+            ]
+          },
+          "west": {
+            "2": [
+              17,
+              0
+            ]
+          },
+          "east": {
+            "2": [
+              -17,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "19af78e38681ed09353b043b5c66e637d720efcdc4bac85ef5f1e08f5f731f39"
+    }
+  }
+}

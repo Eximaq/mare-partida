@@ -1,0 +1,181 @@
+{
+  "id": "ryuma",
+  "level": 122,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    960,
+    576
+  ],
+  "anchor": [
+    480,
+    516
+  ],
+  "worldHeight": 110,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.2849740932642487,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        960,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "a2ed1d174ea319d99eaa85e26bf6812512f390f72cbf5b8e8da659a140b64f65"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "d5c90dad22f0e1865319b29561d0979ff43e63287bd39058c9de351e14e098ae"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "18859e925475b07e2e5ee7f2218609aedd90333423c89c09040f70665c4cdd8a"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "df1fc979e14291bb6ffe123e3beea72b27d35ba7fe0551ea277546d43bb4683a",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "slash-original.webp",
+        "size": [
+          512,
+          512
+        ],
+        "cellByDirection": {
+          "south": 128,
+          "north": 128,
+          "west": 128,
+          "east": 128
+        },
+        "stride": 128,
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            2
+          ],
+          "north": [
+            2
+          ],
+          "west": [
+            2
+          ],
+          "east": [
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 83,
+          "north": 84,
+          "west": 83,
+          "east": 83
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            64,
+            108
+          ],
+          "north": [
+            64,
+            108
+          ],
+          "west": [
+            64,
+            108
+          ],
+          "east": [
+            64,
+            108
+          ]
+        },
+        "sha256": "f38f3f01c09720e5dd6ae2ba1b9cf0c042db2c768bf6fc732c0aa66a6fd53ffb",
+        "layer": "front",
+        "notes": "Efeito de apresenta\u00e7\u00e3o extra\u00eddo da arte original; sem alterar dura\u00e7\u00e3o, impacto, dano ou atributos."
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "2e321df9067b4e85c2ec810673cbeb815f1e7c971cd31d3eda27846b99f67205"
+    }
+  }
+}
