@@ -1,0 +1,71 @@
+{
+  "captureMethod": "Native Canvas; production modules and game depth ordering, no game-server session",
+  "objectCounts": {
+    "cell": 4,
+    "gate": 1,
+    "pillar": 11,
+    "buttress": 6,
+    "window": 4,
+    "maintenance": 2,
+    "brazier": 6,
+    "shackles": 4,
+    "parapet": 4,
+    "chain": 4,
+    "lantern": 4,
+    "drain": 4
+  },
+  "totalObjects": 54,
+  "effects": {
+    "braziers": 6,
+    "lanterns": 4,
+    "hangingChains": 4,
+    "waterChannels": 2,
+    "puddles": 4,
+    "drips": 2,
+    "drainVapourZones": 2
+  },
+  "animationPixelsChange": true,
+  "pausedPixelsStable": true,
+  "benchmark": {
+    "engine": "@napi-rs/canvas",
+    "viewport": "1366x768",
+    "measuredFrames": 60,
+    "warmupFrames": 6,
+    "includes": "terrain draw, depth sorting, visible props and ambient effects; excludes image encoding",
+    "meanMs": 28.097560733333314,
+    "medianMs": 29.10500999999931,
+    "p95Ms": 31.038540999999896,
+    "maxMs": 110.50714999999991,
+    "note": "Native Canvas wall time in this executor. This does not measure browser FPS or gameplay performance."
+  },
+  "diagnostics": {
+    "id": "impel-down",
+    "state": "ready",
+    "error": null,
+    "objectCount": 54,
+    "depthObjects": 50,
+    "drawn": 30,
+    "terrainBuilds": 1,
+    "ambientTime": 9,
+    "paused": true,
+    "source": "living-prison-1",
+    "width": 2176,
+    "height": 1344
+  },
+  "files": [
+    "Impel_Down_Preview.png",
+    "Impel_Down_Detalhe.png",
+    "Impel_Down_Mobile.png",
+    "Impel_Down_Movimento.mp4"
+  ],
+  "video": {
+    "width": 1440,
+    "height": 900,
+    "fps": 24,
+    "frames": 216,
+    "duration": 9,
+    "codec": "H.264",
+    "soundtrack": false,
+    "description": "Overview, smooth camera move, detail of braziers/chains/water. Frames from production renderer."
+  }
+}

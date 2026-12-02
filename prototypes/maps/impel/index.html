@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Impel Down · Kaizoku Idle</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../../../impel-down-world.js"></script>
+  <script defer src="../../../world-system.js"></script>
+  <script defer src="../../../world-ambient-motion.js"></script>
+  <script defer src="../../../impel-down-living-data.js"></script>
+  <script defer src="../../../impel-down-living-terrain.js"></script>
+  <script defer src="../../../impel-down-living.js"></script>
+  <script defer src="../dawn/assets/luffy/metadata.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <canvas id="world" tabindex="0" aria-label="Prévia de Impel Down. Use as setas, WASD, ou toque no chão para caminhar."></canvas>
+  <header class="hud">
+    <div class="location glass">
+      <p>Kaizoku Idle</p>
+      <h1>Impel Down</h1>
+      <span id="view-label">Explorar a prisão · 100%</span>
+    </div>
+    <nav class="tools" aria-label="Controles da prévia">
+      <button id="overview" type="button" aria-pressed="false">Visão geral</button>
+      <button id="ambient" type="button" aria-pressed="true">Ambiente ativo</button>
+      <button id="reset" type="button" title="R — voltar ao ponto de chegada">Voltar ao início</button>
+    </nav>
+  </header>
+  <footer class="instructions glass">
+    <p><span class="keyboard-hint"><kbd>WASD</kbd> ou setas · </span>Toque ou clique no chão para andar.</p>
+    <small id="reference-note">Prévia visual com Luffy como referência de escala.</small>
+  </footer>
+  <div id="notice" class="notice glass" role="status" aria-live="polite" hidden></div>
+  <section id="loading" class="loading" aria-live="polite" aria-busy="true">
+    <div class="loading-card glass">
+      <h2>Impel Down</h2>
+      <p id="loading-text">Preparando a prisão…</p>
+      <button id="retry" type="button" hidden>Recarregar</button>
+    </div>
+  </section>
+</body>
+</html>

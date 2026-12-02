@@ -1,4 +1,4 @@
-name: Impel Down — pintura HD e saves
+name: Impel Down — prisão viva e saves
 
 on:
   pull_request:
@@ -8,6 +8,7 @@ on:
       - 'prison-system.js'
       - 'world-system.js'
       - 'world-depth.js'
+      - 'world-ambient-motion.js'
       - 'world-catalog.cjs'
       - 'world-battle.cjs'
       - 'game.js'
@@ -17,6 +18,9 @@ on:
       - 'apps/game-server/migrations/*impel*'
       - 'apps/game-server/src/characters/prison.ts'
       - 'tests/impel*'
+      - 'tests/helpers/impel-living-harness.cjs'
+      - 'tests/world-ambient-motion.test.cjs'
+      - 'prototypes/maps/impel/**'
       - 'tests/integration/server-impel-hd-scene.test.mts'
       - 'tests/integration/server-prison.test.mts'
       - 'tests/run_honors_hd_browser.py'
@@ -30,6 +34,7 @@ on:
       - 'prison-system.js'
       - 'world-system.js'
       - 'world-depth.js'
+      - 'world-ambient-motion.js'
       - 'world-catalog.cjs'
       - 'world-battle.cjs'
       - 'game.js'
@@ -39,6 +44,9 @@ on:
       - 'apps/game-server/migrations/*impel*'
       - 'apps/game-server/src/characters/prison.ts'
       - 'tests/impel*'
+      - 'tests/helpers/impel-living-harness.cjs'
+      - 'tests/world-ambient-motion.test.cjs'
+      - 'prototypes/maps/impel/**'
       - 'tests/integration/server-impel-hd-scene.test.mts'
       - 'tests/integration/server-prison.test.mts'
       - 'tests/run_honors_hd_browser.py'
@@ -68,11 +76,17 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - name: Conferir colisões, renderização e regras preservadas
-        run: node --test tests/impel-down-map.test.cjs tests/impel-down-renderer.test.cjs tests/impel-down-live.test.cjs tests/world-depth.test.cjs
+        run: node --test tests/impel-down-map.test.cjs tests/impel-down-renderer.test.cjs tests/impel-down-live.test.cjs tests/impel-living.test.cjs tests/impel-living-integration.test.cjs tests/world-depth.test.cjs tests/world-ambient-motion.test.cjs
       - name: Preparar Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/impel-browser" playwright@1.56.1 --no-save --package-lock=false
           bash tools/install_ci_chromium.sh "$RUNNER_TEMP/impel-browser/node_modules/.bin/playwright"
+      - name: Conferir pacote modular com as rotinas do builder
+        run: python3 prototypes/maps/impel/verify-package.py
+      - name: Conferir prisão modular no navegador
+        env:
+          NODE_PATH: ${{ runner.temp }}/impel-browser/node_modules
+        run: node tests/impel_living_browser.cjs
       - run: python3 tools/build_pages.py --static-demo
       - name: Conferir HD em computador e celular
         env:

@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "id": "impel-down-living-prison",
+  "sheets": {
+    "architecture": "architecture.png",
+    "props": "props.png",
+    "materials": "materials.png"
+  },
+  "sheetSizes": {
+    "architecture": [
+      1536,
+      1024
+    ],
+    "props": [
+      1536,
+      1024
+    ],
+    "materials": [
+      1254,
+      1254
+    ]
+  },
+  "frames": {
+    "cell": {
+      "sheet": "architecture",
+      "rect": [
+        37,
+        91,
+        444,
+        395
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.992405
+      ]
+    },
+    "gate": {
+      "sheet": "architecture",
+      "rect": [
+        535,
+        27,
+        467,
+        466
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.993562
+      ]
+    },
+    "pillar": {
+      "sheet": "architecture",
+      "rect": [
+        1156,
+        40,
+        250,
+        459
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.993464
+      ]
+    },
+    "parapet": {
+      "sheet": "architecture",
+      "rect": [
+        19,
+        676,
+        477,
+        199
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.984925
+      ]
+    },
+    "buttress": {
+      "sheet": "architecture",
+      "rect": [
+        568,
+        573,
+        397,
+        389
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.992288
+      ]
+    },
+    "window": {
+      "sheet": "architecture",
+      "rect": [
+        1092,
+        613,
+        376,
+        311
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.990354
+      ]
+    },
+    "brazier": {
+      "sheet": "props",
+      "rect": [
+        109,
+        45,
+        302,
+        448
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.993304
+      ],
+      "effects": {
+        "fire": {
+          "anchorNormalized": [
+            0.5,
+            0.22
+          ],
+          "widthNormalized": 0.44,
+          "heightNormalized": 0.52,
+          "frontRimCutNormalized": 0.28
+        }
+      }
+    },
+    "chain": {
+      "sheet": "props",
+      "rect": [
+        667,
+        12,
+        192,
+        490
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.993878
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.025
+      ]
+    },
+    "maintenance": {
+      "sheet": "props",
+      "rect": [
+        1040,
+        70,
+        453,
+        402
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.992537
+      ]
+    },
+    "drain": {
+      "sheet": "props",
+      "rect": [
+        25,
+        651,
+        462,
+        263
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.988593
+      ]
+    },
+    "shackles": {
+      "sheet": "props",
+      "rect": [
+        586,
+        567,
+        361,
+        429
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.993007
+      ],
+      "anchorNormalized": [
+        0.5,
+        0.025
+      ]
+    },
+    "lantern": {
+      "sheet": "props",
+      "rect": [
+        1151,
+        547,
+        241,
+        452
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.993363
+      ],
+      "effects": {
+        "glow": {
+          "centerNormalized": [
+            0.4,
+            0.62
+          ],
+          "radiusNormalized": 0.38
+        }
+      }
+    },
+    "floor": {
+      "sheet": "materials",
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ]
+    },
+    "wall": {
+      "sheet": "materials",
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ]
+    },
+    "trim": {
+      "sheet": "materials",
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ]
+    },
+    "water": {
+      "sheet": "materials",
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ]
+    }
+  },
+  "sampling": "native source; frame rectangles only; no baked scaling"
+}

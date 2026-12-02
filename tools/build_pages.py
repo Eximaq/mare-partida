@@ -33,6 +33,7 @@ web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css
 web_files += ['world-ambient-motion.js', 'lobby-harbor-data.js', 'lobby-harbor-terrain.js', 'lobby-harbor.js']
 web_files += ['alubarna-living-data.js', 'alubarna-living-terrain.js', 'alubarna-living-world.js']
 web_files += ['seven-blades-data.js', 'seven-blades-terrain.js', 'seven-blades-world.js']
+web_files += ['impel-down-living-data.js', 'impel-down-living-terrain.js', 'impel-down-living.js']
 web_files += ['baratie-living-data.js', 'baratie-living.js']
 web_files += ['enies-living-data.js', 'enies-living.js']
 web_files += ['syrup-modular-data.js', 'syrup-modular-terrain.js', 'syrup-modular.js']
