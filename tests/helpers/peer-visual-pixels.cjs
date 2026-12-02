@@ -28,6 +28,11 @@ async function installPeerPixelProbe(context){
    const create=lobby.create;
    lobby.create=function(...args){
     const renderer=create(...args);
+    window.preparePeerPixelProbe=async ({player,action,direction,peer})=>{
+     const entry=renderer.requestWorldVisual(player,{action,direction,weaponless:false,consumer:'world'},{publish:false,peer});
+     await entry.promise;
+     return entry.state==='ready';
+    };
     for(const [method,side] of [['draw','local'],['drawPeer','remote']]){
      const original=renderer[method];
      if(!original)continue;
@@ -58,6 +63,14 @@ async function armPeerComparison(owner,observer,probe){
  await Promise.all([[owner,'local'],[observer,'remote']].map(([page,side])=>page.evaluate(spec=>window.peerProbes.push(spec),{...probe,side})));
 }
 
+async function preparePeerFrames(owner,observer,{name,action,direction}){
+ const ready=await Promise.all([[owner,false],[observer,true]].map(([page,peer])=>page.evaluate(probe=>{
+  const player=MareGameSession.data.online.party.group.members.find(member=>member.name===probe.name);
+  return player&&window.preparePeerPixelProbe({...probe,player});
+ },{name,action,direction,peer})));
+ assert(ready.every(Boolean),name+': a pose HD da ação deve estar disponível nas duas sessões');
+}
+
 async function comparePeerFrames(owner,observer,key,{timeout=90000}={}){
  const [a,b]=await Promise.all([owner,observer].map(page=>page.waitForFunction(key=>window.peerCaptures[key],key,{timeout}).then(h=>h.jsonValue())));
  assert.equal(a.pixels,b.pixels,`${key}: a mesma pose deve produzir os mesmos pixels`);
@@ -67,4 +80,4 @@ async function comparePeerFrames(owner,observer,key,{timeout=90000}={}){
  return [a,b];
 }
 
-module.exports={installPeerPixelProbe,armPeerComparison,comparePeerFrames};
+module.exports={installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames};

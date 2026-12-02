@@ -15,6 +15,7 @@ import {readCrew,readCrewIdentity,readCrewRankings} from '../characters/crew.js'
 import {readProfession} from '../characters/crew-professions.js';
 import {lockParty} from '../characters/party-store.js';
 import {ensureLobbyChannel,renewLobbyChannel,readLobbyChannels} from '../characters/lobby-channels.js';
+import {backgroundLeaseExpiry} from '../characters/activity-presence.js';
 import {chatSuggestions,portMessages,readChatAttention,sendChatMessage,type Channel,type ChatSend} from '../characters/port-messages.js';
 import {readLobby} from '../characters/lobby.js';
 import {initializeProfile,readProfile} from '../characters/profile.js';
@@ -389,7 +390,7 @@ export class AuthService {
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id,true);await lockParty(client,id);await lockWeeklyBoss(client,id);
       const weeklyBoss=await readWeeklyBoss(client,id,row.id);
-      const state=await readCharacterState(client,id),partyMotion=await readPartyMotion(client,id);
+      const state=await readCharacterState(client,id),partyMotion=await readPartyMotion(client,id,row.id);
       const world=await readWorld(client,id),battle=await readBattle(client,id),lobby=await readLobby(client,id,world);
       const timing=(await client.query("SELECT clock_timestamp() now,tick_at FROM mare_game.character_battles WHERE character_id=$1",[id])).rows[0];
       return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle,lobby,partyMotion,weeklyBoss};
@@ -401,7 +402,7 @@ export class AuthService {
       const state = await readCharacterState(client, id);
       await lockParty(client,id);await lockWeeklyBoss(client,id);
       const weeklyBoss=await readWeeklyBoss(client,id,row.id);
-      const party=await readParty(client,id);
+      const party=await readParty(client,id,row.id);
       const journey = (await client.query<{ started: boolean }>(
         "SELECT EXISTS(SELECT 1 FROM mare_game.character_journey_ledger WHERE character_id=$1) AS started", [id],
       )).rows[0]!;
@@ -422,7 +423,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2}, ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2,backgroundPresence:true}, ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(
@@ -496,12 +497,14 @@ export class AuthService {
     return this.withSession(token, "play", async (client, row) => {
       await this.owned(client, row.account_id, id, true);
       const current = (
-        await client.query<{ epoch: string; active: boolean }>(
+        await client.query<{ epoch: string; active: boolean; resume: boolean }>(
           `SELECT c.epoch,(c.expires_at>clock_timestamp() AND s.revoked_at IS NULL
-      AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.account_epoch=a.auth_epoch) AS active
+      AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.account_epoch=a.auth_epoch) AS active,
+      (c.session_id=$2 AND c.expires_at<=clock_timestamp()
+        AND (${backgroundLeaseExpiry("c")})>clock_timestamp()-interval '60 seconds') AS resume
       FROM mare_game.character_control c JOIN mare_game.app_sessions s ON s.id=c.session_id JOIN mare_game.accounts a ON a.id=s.account_id
       WHERE c.character_id=$1`,
-          [id],
+          [id, row.id],
         )
       ).rows[0];
       const epoch = Number(current?.epoch ?? 0);
@@ -512,7 +515,7 @@ export class AuthService {
       )
         return new AuthFault(409, "control_conflict");
       await stopWorld(client,id);
-      await pauseBattle(client,id);
+      await pauseBattle(client,id,expectedEpoch===undefined&&current?.resume?epoch+1:null);
       const control = opaque();
       await client.query(
         `INSERT INTO mare_game.character_control(character_id,session_id,token_hash,epoch,expires_at)
@@ -527,17 +530,19 @@ export class AuthService {
   async renewControl(
     token: string,
     id: string,
-    control: { epoch: number; token: string },
+    control: { epoch: number; token: string; background?: boolean | undefined },
   ) {
     return this.withSession(token, "play", async (client, row) => {
       await this.owned(client, row.account_id, id, true);
+      const expiry="statement_timestamp()+interval '120 seconds'";
+      const background=control.background===undefined?'':`,background_until=CASE WHEN $5::boolean THEN ${expiry} END`;
       const result = await client.query(
-        `UPDATE mare_game.character_control SET expires_at=clock_timestamp()+interval '120 seconds'
-      WHERE character_id=$1 AND session_id=$2 AND token_hash=$3 AND epoch=$4 AND expires_at>clock_timestamp() RETURNING epoch`,
-        [id, row.id, digest(control.token), control.epoch],
+        `UPDATE mare_game.character_control SET expires_at=${expiry}${background}
+        WHERE character_id=$1 AND session_id=$2 AND token_hash=$3 AND epoch=$4 AND expires_at>clock_timestamp() RETURNING epoch`,
+        [id, row.id, digest(control.token), control.epoch, ...(control.background===undefined?[]:[control.background])],
       );
       if (!result.rowCount) return new AuthFault(409, "control_conflict");
-      await renewLobbyChannel(client,id);
+      if(control.background!==true)await renewLobbyChannel(client,id);
       return { epoch: control.epoch, leaseSeconds: 120 };
     });
   }

@@ -329,13 +329,13 @@ test("game projection removes offline starter rewards and uses only server HP, X
 
 test('network meter times existing state reads, ages failed reads and clears on logout',async()=>{
  let clock=0;const f=fixture({monotonic:()=>clock+=25});
- assert.deepEqual(f.client.network,{rttMs:null,ageMs:null,intervalMs:null});
- await f.client.load();assert.equal(f.client.network.rttMs,25);
+ assert.deepEqual(f.client.network,{rttMs:null,headersMs:null,bodyMs:null,serverMs:null,simulationAgeMs:null,ageMs:null,intervalMs:null});
+ await f.client.load();assert.equal(f.client.network.rttMs,50);
  assert.equal(f.requests.length,2,'meter sends no requests');
  clock+=750;await f.client.read(true);assert.ok(f.client.network.intervalMs>=750);
- const measured=f.client.network;measured.rttMs=999;assert.equal(f.client.network.rttMs,25,'read-only copy');
- clock+=6000;f.stateStatus(503);await assert.rejects(f.client.read(true));assert.equal(f.client.available,false);assert.ok(f.client.network.ageMs>=6000);assert.equal(f.client.network.rttMs,25);
- await f.client.logout();assert.deepEqual(f.client.network,{rttMs:null,ageMs:null,intervalMs:null});
+ const measured=f.client.network;measured.rttMs=999;assert.equal(f.client.network.rttMs,50,'read-only copy');
+ clock+=6000;f.stateStatus(503);await assert.rejects(f.client.read(true));assert.equal(f.client.available,false);assert.ok(f.client.network.ageMs>=6000);assert.equal(f.client.network.rttMs,50);
+ await f.client.logout();assert.deepEqual(f.client.network,{rttMs:null,headersMs:null,bodyMs:null,serverMs:null,simulationAgeMs:null,ageMs:null,intervalMs:null});
 });
 
 
@@ -367,4 +367,69 @@ test('an older failed read cannot undo a newer successful connection; authentica
  const oldAuth=c.read(true),rejected=assert.rejects(oldAuth,{status:401}),latest=c.read(true);pending[4]!.resolve(snapshot(3));await latest;
  pending[3]!.resolve(Response.json({error:'session_expired'},{status:401}));await rejected;
  assert.equal(c.available,false,'401 remains fail-closed even when responses are reordered');assert.equal(c.data,null);
+});
+
+test('background hunting uses only a lease heartbeat and one authoritative refresh on return', async () => {
+  const {createGameRefresh}=require("../../apps/account-client/game-ui.js");
+  let time=0, hidden=false;
+  let finish:()=>void=()=>assert.fail("heartbeat was not started");
+  const calls:Array<string|boolean>=[];
+  const client={
+    controlled:true, available:true, busy:false,
+    data:{online:{battle:{area:'beach'},sync:{protocol:2,backgroundPresence:true}}},
+    async read(){calls.push('snapshot');},
+    async readFrame(){calls.push('frame');},
+    renew(background:boolean){calls.push(background);return background ? new Promise<void>(resolve=>{finish=resolve;}) : Promise.resolve();}
+  };
+  const refresh=createGameRefresh(client,{hidden:()=>hidden,now:()=>time,onError:assert.fail});
+  client.busy=true;
+  hidden=true;
+  const hiding=refresh.visibilityChanged();
+  assert.deepEqual(calls,[true]);
+  time=35000;
+  void refresh.poll();
+  assert.deepEqual(calls,[true], 'one heartbeat in flight');
+  client.busy=false;
+  hidden=false;
+  const showing=refresh.visibilityChanged();
+  finish();
+  await Promise.all([hiding,showing]);
+  assert.deepEqual(calls,[true,false,'snapshot'], 'foreground refresh waits for the hidden request and runs once');
+  time+=800;
+  await refresh.poll();
+  assert.deepEqual(calls,[true,false,'snapshot','frame']);
+});
+
+test('joining or returning after a gap ignores completed swings and presents the active peer pose', () => {
+  const {createPeerAttackPresentation}=require("../../apps/account-client/game-ui.js");
+  const finished={startedAt:3000,duration:.6,direction:'left',weaponless:false};
+  const active={startedAt:3800,duration:.8,direction:'back',weaponless:true};
+  const timeline=createPeerAttackPresentation();
+  timeline.update([],new Date(1000).toISOString(),0);
+  timeline.update([finished,active],new Date(4000).toISOString(),3000);
+  assert.deepEqual(timeline.sample(3000),{...active,elapsed:.2});
+  timeline.update([],new Date(7000).toISOString(),6000);
+  assert.equal(timeline.sample(6000),null);
+  const joined=createPeerAttackPresentation();
+  joined.update([finished,active],new Date(4000).toISOString(),0);
+  assert.deepEqual(joined.sample(0),{...active,elapsed:.2});
+});
+
+test('HTTP telemetry separates headers, response parsing and server work',async()=>{
+  let clock=0;
+  const client=createSession({
+    monotonic:()=>clock,
+    storage:{getItem(){return null;},removeItem(){}},
+    async fetch(path:string){
+      if(path==='/v1/me')return Response.json({character:{id,name:'Fixture',classId:'sword',factionId:'pirate'}});
+      clock+=48;
+      return {ok:true,status:200,headers:new Headers({'Server-Timing':'app;dur=31.5'}),async json(){
+        clock+=7;
+        return {state:{characterId:id,version:0,level:1,experience:'0',gold:'0'}};
+      }};
+    }
+  });
+  await client.load();
+  const {rttMs,headersMs,bodyMs,serverMs,simulationAgeMs}=client.network;
+  assert.deepEqual({rttMs,headersMs,bodyMs,serverMs,simulationAgeMs},{rttMs:55,headersMs:48,bodyMs:7,serverMs:31.5,simulationAgeMs:null});
 });

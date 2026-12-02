@@ -41,13 +41,13 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
   for(const m of roster){
    const b=battles.get(m.character_id)?.simulation;if(b)E.upgradeBalance(b);if(!b||b.weeklyBossInstanceId!==room.id)throw Error('weekly_membership_mismatch');
    if(!m.connected||(row.mode==='test'&&!(await c.query('SELECT 1 FROM mare_game.weekly_boss_operators WHERE account_id=$1',[m.account_id])).rowCount)){
-    if(now-new Date(m.last_seen).getTime()>R.policy.reconnectMs||m.connected)await leaveWeeklyBoss(c,m.character_id);else{E.cancel(b);await storeBattle(c,m.character_id,b,false);}continue;
+    if(now-new Date(m.activity_seen).getTime()>R.policy.reconnectMs||m.connected)await leaveWeeklyBoss(c,m.character_id);else{const auto=b.auto&&new Date(m.activity_seen)>new Date(m.last_seen);E.cancel(b);b.auto=auto;await storeBattle(c,m.character_id,b,false);}continue;
    }
    const input=inputs.get(m.character_id),w=worlds.get(m.character_id),f=input.fighter(b),state=input.state;
    if(!w||w.mapId!==row.map_id||f.rulesetId!=='original-character-v1'||b.rulesHash!==E.rulesHash)throw Error('weekly_world_mismatch');
    b.mobs=room.mobs;b.hp=Math.min(b.hp,f.maxHp);b.energy=Math.min(b.energy,f.stats.maxEnergy);
    if(elapsed>2||Number(m.control_epoch)!==Number(m.epoch)){E.cancel(b);E.resetHaki(b);A.pause(boss,now);}
-   actors.push({id:m.character_id,connected:true,lastSeen:new Date(m.last_seen).getTime(),instanceId:row.id,b,state,f,w,inventory:input.inventory,wear:row.mode==='official'?equipmentWear(input.inventory,m.character_id):undefined,hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:row.mode==='test'?0:input.inventory?.potions??0,manaPotions:row.mode==='test'?0:input.inventory?.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:battles.get(m.character_id)!.started_at.getTime(),epoch:Number(m.epoch)});
+   actors.push({id:m.character_id,connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:row.id,b,state,f,w,inventory:input.inventory,wear:row.mode==='official'?equipmentWear(input.inventory,m.character_id):undefined,hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:row.mode==='test'?0:input.inventory?.potions??0,manaPotions:row.mode==='test'?0:input.inventory?.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:battles.get(m.character_id)!.started_at.getTime(),epoch:Number(m.epoch)});
   }
   if(!actors.length||elapsed>2)A.pause(boss,now);
   const beforeActions=new Map(actors.map(a=>[a.id,a.b.seq]));
@@ -76,7 +76,7 @@ export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition
   if(!boss.alive&&boss.dailySwordBossId){
    for(const member of roster){
     const record=room.contributions[member.character_id];
-    if(!record||!(record.damage>0||record.healing>0)||now-new Date(member.last_seen).getTime()>R.policy.reconnectMs)continue;
+    if(!record||!(record.damage>0||record.healing>0)||now-new Date(member.activity_seen).getTime()>R.policy.reconnectMs)continue;
     await rewardDailySwords(c,row.id,member.character_id,record);
    }
    boss.defeatedAt=now;

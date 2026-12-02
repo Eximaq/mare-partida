@@ -67,11 +67,12 @@ test('party frames publish fresh map appearance and keep the visual swing beyond
  assert.equal(short.attackPose,null);
  assert.deepEqual(short.attackPoses,[{startedAt:sampled-600,duration:.5,direction:'right',weaponless:false}]);
 }));
-async function sharedKill(f:any,all:any[]){
+async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);
  Object.assign(m,{hp:1,defense:0,attackClock:999,engaged:false});
  await f.pool.query("UPDATE mare_game.party_instances SET simulation=$2 WHERE id=$1",[instance,JSON.stringify(room)]);
  for(const w of all){const o=await w.read();o.battle.auto=false;o.battle.autoSkills=false;o.battle.pending={targetId:m.id,remaining:0};await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[w.c.id,JSON.stringify(o.battle)]);await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[w.c.id,m.x-20,m.y]);}
+ await beforeTick?.();
  // Start the elapsed window after fixture setup; slow CI setup must not trigger reconnect cancellation.
  await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);
  await tickPartyBattles(f.pool);return {instance,m};
@@ -157,4 +158,46 @@ test('least-privilege runtime can run a Party but cannot rewrite its death or XP
   const service=new AuthService({pool,provider:f.provider,vault:f.vault,policy:{absoluteMs:3600000,idleMs:300000,recheckMs:60000},origin:'https://localhost:9443'}),runtime={...f,pool,service},a=await actor(runtime),b=await actor(runtime);await a.doit('party.create');await join(a,b);await activity(a,[a,b]);await sharedKill({...f,pool},[a,b]);
   for(const sql of ['DELETE FROM mare_game.party_deaths','UPDATE mare_game.party_deaths SET killer_id=gen_random_uuid()','DELETE FROM mare_game.party_experience','UPDATE mare_game.party_experience SET amount=0'])await assert.rejects(pool.query(sql),{code:'42501'});
  }finally{await pool?.end();await f.pool.query('DROP OWNED BY "'+role+'"; DROP ROLE "'+role+'"');}
+}));
+
+test('background heartbeat keeps an active hunt present, and an expired lease resumes only for its owner',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f);
+ await a.doit('party.create');await join(a,b);await activity(a,[a,b]);
+ await b.doit('battle.auto',{enabled:true});
+ const instance=(await b.read()).battle.partyInstanceId;
+ const peer=async()=>((await a.frame()).partyMotion as any).group.members.find((m:any)=>m.id===b.c.id);
+ await f.service.renewControl(b.login.token,b.c.id,{...b.lease,background:true});
+ const sleepPresence=()=>f.pool.query("UPDATE mare_game.party_members SET last_seen=clock_timestamp()-interval '70 seconds' WHERE character_id=$1",[b.c.id]);
+ const before=BigInt((await b.read()).state.experience);
+ const {m}=await sharedKill(f,[a,b],sleepPresence);
+ assert.equal((await peer()).connected,true);
+ const grants=await f.pool.query('SELECT amount FROM mare_game.party_experience WHERE instance_id=$1 AND spawn_id=$2 AND character_id=$3',[instance,m.id,b.c.id]);
+ assert.equal(grants.rowCount,1,'server credits the background player once');
+ assert.equal(BigInt((await b.read()).state.experience)-before,BigInt(grants.rows[0].amount));
+ await b.doit('battle.auto',{enabled:true});
+ await sleepPresence();
+ await f.pool.query("UPDATE mare_game.character_control SET expires_at=statement_timestamp()-interval '5 seconds',background_until=statement_timestamp()-interval '5 seconds' WHERE character_id=$1",[b.c.id]);
+ await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);
+ await tickPartyBattles(f.pool);
+ assert.equal((await peer()).connected,false);
+ const resumed=await f.service.acquireControl(b.login.token,b.c.id);
+ assert.equal(resumed.epoch,b.lease.epoch+1);
+ const next=await b.read();
+ assert.equal(next.battle.partyInstanceId,instance);
+ assert.equal(next.battle.auto,true);
+ await f.service.renewControl(b.login.token,b.c.id,{...resumed,background:false});
+ await f.pool.query("UPDATE mare_game.party_members SET last_seen=clock_timestamp()-interval '11 seconds' WHERE character_id=$1",[b.c.id]);
+ assert.equal((await peer()).connected,false,'foreground connection uses ordinary recent presence');
+}));
+
+test('two parties hunting on the same map have separate rooms and peer rosters',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f),c=await actor(f),d=await actor(f);
+ await a.doit('party.create');await c.doit('party.create');
+ await join(a,b);await join(c,d);
+ await activity(a,[a,b]);await activity(c,[c,d]);
+ const first=(await a.frame()).partyMotion!.group!,second=(await c.frame()).partyMotion!.group!;
+ assert.notEqual(first.activity!.id,second.activity!.id);
+ assert.deepEqual(new Set(first.members.map((m:{id:string})=>m.id)),new Set([a.c.id,b.c.id]));
+ assert.deepEqual(new Set(second.members.map((m:{id:string})=>m.id)),new Set([c.c.id,d.c.id]));
+ for(const member of [...first.members,...second.members])assert.equal(member.world?.mapId,'dawn');
 }));

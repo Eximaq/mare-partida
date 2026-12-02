@@ -116,14 +116,15 @@ export function createAuthHandler(options: {
     response.setHeader("Cache-Control", "no-store");
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "no-referrer");
+    const started=performance.now();
     const reply = (status: number, data?: unknown) => {
-      if (!response.destroyed)
-        response
-          .setHeader("Server-Timing", `app;dur=${Math.max(0,Date.now()-started)}`)
-          .writeHead(status)
-          .end(data === undefined ? "" : JSON.stringify(data));
+      if(response.destroyed)return;
+      const body=data===undefined?"":JSON.stringify(data);
+      response
+        .setHeader("Server-Timing", `app;dur=${(performance.now()-started).toFixed(1)}`)
+        .writeHead(status)
+        .end(body);
     };
-    const started = Date.now();
     try {
       let ip:string;try{ip=clientAddress(request,options.trustedProxyIp);}catch{throw new AuthFault(400,"invalid_proxy_identity");}
       const url = new URL(request.url ?? "/", origin),

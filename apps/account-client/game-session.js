@@ -292,7 +292,7 @@
     };
     const fault = (code) => Object.assign(new Error(code), { code });
     let chatEntry=null;
-    async function api(path, payload) {
+    async function api(path, payload, observeHeaders) {
       const headers = {},
         options = { cache: "no-store", signal: AbortSignal.timeout(10000), headers };
       if(chatEntry&&/\/port-chat([/?]|$)/.test(path))headers["x-mare-chat-entry"]=chatEntry;
@@ -306,8 +306,9 @@
           body: JSON.stringify(payload),
         });
       }
-      const response = await fetch(path, options),
-        result = response.status === 204 ? {} : await response.json();
+      const response = await fetch(path, options);
+      observeHeaders?.(response);
+      const result = response.status === 204 ? {} : await response.json();
       // Cookie changes invalidate the binding, including an uncertain reset.
       if(payload!==undefined&&path.startsWith('/v1/auth/'))clearCsrf();
       if (!response.ok) {
@@ -350,20 +351,32 @@
       )
         throw fault("invalid_server_state");
     }
+    function beginStateRead() {
+      const started=monotonic();
+      let headersAt=started,serverMs=null;
+      return {headers(response){
+        headersAt=monotonic();
+        const duration=/(?:^|,)\s*app;dur=(\d+(?:\.\d+)?)(?:\s*(?:,|$))/.exec(response.headers?.get('Server-Timing')||'');
+        if(duration)serverMs=Number(duration[1]);
+      },sample(previous,simulationAgeMs){
+        const at=monotonic();
+        return {rttMs:Math.max(0,at-started),headersMs:Math.max(0,headersAt-started),bodyMs:Math.max(0,at-headersAt),serverMs,
+          simulationAgeMs:Number.isFinite(simulationAgeMs)?simulationAgeMs:null,at,intervalMs:previous?Math.max(0,at-previous.at):null};
+      }};
+    }
     async function read(snapshotOnly=false) {
       const revision = ++readVersion;
       let me, online;
       try {
         me = snapshotOnly&&data?.character ? {character:data.character} : await api("/v1/me");
-        const started=monotonic();
+        const measure=beginStateRead();
         online = me.character
-          ? await api(`/v1/characters/${me.character.id}/online-state`)
+          ? await api(`/v1/characters/${me.character.id}/online-state`,undefined,measure.headers)
           : null;
         validate(me, online);
-        const completed=monotonic();
         if(revision===readVersion){
           const same=data?.character?.id===me.character?.id;
-          networkSample=online?{rttMs:Math.max(0,completed-started),at:completed,intervalMs:same&&networkSample?Math.max(0,completed-networkSample.at):null}:null;
+          networkSample=online?measure.sample(same?networkSample:null,online.simulationAgeMs):null;
         }
       } catch (error) {
         if (revision === readVersion) {
@@ -406,16 +419,16 @@
       if(![1,2].includes(data?.online?.sync?.protocol))return read(true);
       if(frameFlight)return frameFlight;
       const flight=(async()=>{
-        const original=data,revision=++readVersion,started=monotonic();
+        const original=data,revision=++readVersion,measure=beginStateRead();
         try{
-          const f=await api(`/v1/characters/${original.character.id}/frame`),completed=monotonic();
+          const f=await api(`/v1/characters/${original.character.id}/frame`,undefined,measure.headers);
           if(revision!==readVersion||data!==original)return;
           if(![1,2].includes(f.protocol)||f.protocol!==original.online.sync.protocol||f.characterId!==original.character.id||!Number.isSafeInteger(f.version)||f.version<0||!Number.isFinite(Date.parse(f.serverNow))||!('world' in f)||!('battle' in f)||!('lobby' in f)||!(f.protocol===2?'partyMotion' in f:'party' in f))throw fault('invalid_server_state');
           // Economy, equipment, skills and derived stats change only through full state.
           const party=f.protocol===2?mergePartyMotion(original.online.party,f.partyMotion):f.party;
           const daily=original.online.contracts?.daily;
           if(f.version!==original.online.state.version||(f.protocol===2&&!party)||(daily&&Date.parse(f.serverNow)>=daily.endsAt))return read(true);
-          networkSample={rttMs:Math.max(0,completed-started),at:completed,intervalMs:networkSample?Math.max(0,completed-networkSample.at):null};
+          networkSample=measure.sample(networkSample,f.simulationAgeMs);
           let originalInventory=original.online.originalInventory;
           const condition=f.battle?.equipmentCondition;
           if(originalInventory&&condition?.forgeSeq===originalInventory.forgeSeq&&condition.values){
@@ -511,7 +524,9 @@
     return {
       enabled: true,
       get network() {
-        return networkSample?{rttMs:networkSample.rttMs,ageMs:Math.max(0,monotonic()-networkSample.at),intervalMs:networkSample.intervalMs}:{rttMs:null,ageMs:null,intervalMs:null};
+        if(!networkSample)return {rttMs:null,headersMs:null,bodyMs:null,serverMs:null,simulationAgeMs:null,ageMs:null,intervalMs:null};
+        const {at,...sample}=networkSample;
+        return {...sample,ageMs:Math.max(0,monotonic()-at)};
       },
       get portChatAvailable() { return Boolean(chatEntry); },
       get available() {
@@ -566,15 +581,18 @@
         void send(intent);
         return result;
       },
-      renew() {
+      renew(background) {
         if (renewing) return renewing;
-        if (!available || !data?.character) return Promise.resolve();
+        if ((!available && background!==true) || !data?.character) return Promise.resolve();
+        const presence=typeof background==='boolean'&&data.online.sync?.backgroundPresence===true
+          ? {background}:{};
+        if(background===true&&!control)return Promise.resolve();
         renewing = (async () => {
           const current = control;
           if (!current) return acquire();
           try {
             await api(`/v1/characters/${data.character.id}/control/renew`, {
-              epoch: current.epoch, token: current.token,
+              epoch: current.epoch, token: current.token, ...presence,
             });
           } catch (error) {
             if (control !== current || error.code !== "control_conflict") throw error;
@@ -582,7 +600,7 @@
             notify();
             // No expectedEpoch: the server may grant only a free/expired lease.
             // A live controller on another tab/device must never be displaced.
-            return acquire();
+            if(background!==true)return acquire();
           }
         })().finally(() => { renewing = null; });
         return renewing;
