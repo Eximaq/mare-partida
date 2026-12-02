@@ -1,76 +1,76 @@
-﻿id;monstro;modo;altura configurada;repouso sul medido px;altura nominal prévia HD;diferença prévia vs arte ativa;grupo
-cesar;César;Arquipélago;;73.8;75;1.2;pequeno natural
-helmeppo;Helmeppo;Arquipélago;108.2;108.2;108.2;0.0;porte comparável ao jogador
-cabaji;Cabaji;Arquipélago;112.5;112.5;112.5;0.0;porte comparável ao jogador
-mr3;Mr. 3;Arquipélago;112.5;112.5;112.5;0.0;porte comparável ao jogador
-cocox;Cocox;Arquipélago;72;72.0;72;0.0;pequeno natural
-buchi;Buchi;Arquipélago;145.1;145.1;145.1;0.0;porte grande natural ou especial
-sham;Sham;Arquipélago;99.9;99.9;99.9;0.0;porte comparável ao jogador
-gin;Gin;Arquipélago;99.9;99.9;99.9;0.0;porte comparável ao jogador
-pearl;Pearl;Arquipélago;132.3;132.3;132.3;0.0;porte comparável ao jogador
-chew;Chew;Arquipélago;105.3;105.3;105.3;-0.0;porte comparável ao jogador
-kuroobi;Kuroobi;Arquipélago;122.9;122.9;122.8;-0.0;porte comparável ao jogador
-marinheiro;Marinheiro;Arquipélago;105;105.0;105;-0.0;porte comparável ao jogador
-bananawani;Bananawani;Arquipélago;75;75.0;75;0.0;pequeno natural
-puppu;Puppu;Arquipélago;110;110.0;110;-0.0;porte comparável ao jogador
-valentine;Miss Valentine;Arquipélago;135;135.0;135;0.0;porte comparável ao jogador
-merry;Miss Merry Christmas;Arquipélago;96;96.0;96;0.0;porte comparável ao jogador
-doublefinger;Miss Double Finger;Arquipélago;105;105.0;105;0.0;porte comparável ao jogador
-mr1;Mr.1;Arquipélago;119.0;119.0;119;0.0;porte comparável ao jogador
-satori;Satori;Arquipélago;120;120.0;120;0.0;porte comparável ao jogador
-shura;Shura;Arquipélago;120;120.0;120;0.0;porte comparável ao jogador
-gendatsu;Gendatsu;Arquipélago;120;120.0;120;0.0;porte comparável ao jogador
-ohm;Ohm;Arquipélago;120;120.0;120;-0.0;porte comparável ao jogador
-fukurou;Fukurou;Arquipélago;98;98.0;98;0.0;porte comparável ao jogador
-kalifa;Kalifa;Arquipélago;104;104.0;104;0.0;porte comparável ao jogador
-jabra;Jabra;Arquipélago;108;108.0;108;0.0;porte comparável ao jogador
-blueno;Blueno;Arquipélago;116;116.0;116;0.0;porte comparável ao jogador
-kaku;Kaku;Arquipélago;106;106.0;106;0.0;porte comparável ao jogador
-absalom;Absalom;Arquipélago;108;105.5;108;2.5;porte comparável ao jogador
-perona;Perona;Arquipélago;102;99.5;102;2.5;porte comparável ao jogador
-ryuma;Ryuma;Arquipélago;110;107.3;110;2.7;porte comparável ao jogador
-oars;Oars;Arquipélago;216;212.5;216;3.5;porte grande natural ou especial
-pacifista;Pacifista;Arquipélago;151;151.0;151;-0.0;porte grande natural ou especial
-urouge;Urouge;Arquipélago;125;125.0;125;-0.0;porte comparável ao jogador
-hawkins;Basil Hawkins;Arquipélago;114;114.0;114;-0.0;porte comparável ao jogador
-x-drake;X Drake;Arquipélago;114;114.0;114;0.0;porte comparável ao jogador
-squard;Squard;Arquipélago;116;116.0;116;0.0;porte comparável ao jogador
-onigumo;Onigumo;Arquipélago;134;134.0;134;0.0;porte comparável ao jogador
-little-oars-jr;Little Oars Jr.;Arquipélago;218;218.0;218;-0.0;porte grande natural ou especial
-izo;Izo;Arquipélago;112;112.0;112;0.0;porte comparável ao jogador
-vista;Vista;Arquipélago;126;126.0;126;0.0;porte comparável ao jogador
-jozu;Jozu;Arquipélago;153;153.0;153;0.0;porte grande natural ou especial
-dungeon-alvida;Alvida;Masmorra de chefe;104;104.0;104;0.0;porte comparável ao jogador
-dungeon-morgan;Morgan;Masmorra de chefe;114;114.0;114;0.0;porte comparável ao jogador
-dungeon-buggy;Buggy;Masmorra de chefe;108;108.0;108;-0.0;porte comparável ao jogador
-dungeon-kuro;Kuro;Masmorra de chefe;102;102.0;102;0.0;porte comparável ao jogador
-dungeon-krieg;Don Krieg;Masmorra de chefe;116;116.0;116;0.0;porte comparável ao jogador
-dungeon-arlong;Arlong;Masmorra de chefe;120;120.0;120;0.0;porte comparável ao jogador
-dungeon-smoker;Smoker;Masmorra de chefe;112;112.0;112;0.0;porte comparável ao jogador
-dungeon-wapol;Wapol;Masmorra de chefe;116;116.0;116;0.0;porte comparável ao jogador
-dungeon-crocodile;Crocodile;Masmorra de chefe;114;114.0;114;0.0;porte comparável ao jogador
-dungeon-rob-lucci;Rob Lucci;Masmorra de chefe;110;110.0;110;0.0;porte comparável ao jogador
-dungeon-gecko-moria;Gecko Moria;Masmorra de chefe;154;151.6;154;2.4;porte grande natural ou especial
-dungeon-kuma;Bartholomew Kuma;Masmorra de chefe;158;158.0;158;0.0;porte grande natural ou especial
-dungeon-kizaru;Kizaru;Masmorra de chefe;114;114.0;;;porte comparável ao jogador
-dungeon-hancock;Boa Hancock;Masmorra de chefe;118;118.0;;;porte comparável ao jogador
-dungeon-magellan;Magellan;Masmorra de chefe;157;157.0;;;porte grande natural ou especial
-dungeon-ace;Portgas D. Ace;Masmorra de chefe;114;114.0;;;porte comparável ao jogador
-dungeon-aokiji;Aokiji;Masmorra de chefe;137;137.0;;;porte comparável ao jogador
-dungeon-akainu;Akainu;Masmorra de chefe;141;141.0;;;porte comparável ao jogador
-weekly-aokiji;Aokiji;Boss semanal;154;154.0;;;porte grande natural ou especial
-weekly-akainu;Akainu;Boss semanal;150;150.0;;;porte grande natural ou especial
-weekly-kizaru;Kizaru;Boss semanal;156;156.0;;;porte grande natural ou especial
-daily-mihawk;Mihawk;Sete Lâminas;118;118.0;;;porte comparável ao jogador
-daily-shanks;Shanks;Sete Lâminas;118;118.0;;;porte comparável ao jogador
-daily-ryuma-alive;Ryuma em vida;Sete Lâminas;118;118.0;;;porte comparável ao jogador
-daily-oden;Oden;Sete Lâminas;118;118.0;;;porte comparável ao jogador
-daily-rayleigh;Rayleigh;Sete Lâminas;118;118.0;;;porte comparável ao jogador
-daily-zoro;Zoro;Sete Lâminas;118;118.0;;;porte comparável ao jogador
-daily-shiki;Shiki;Sete Lâminas;118;118.0;;;porte comparável ao jogador
-jabra-zoan;Jabra;Forma alternativa;122;122.0;122;-0.0;porte comparável ao jogador
-kaku-zoan;Kaku;Forma alternativa;116;116.0;116;0.0;porte comparável ao jogador
-rob-lucci-zoan;Rob Lucci;Forma alternativa;126;126.0;126;0.0;porte comparável ao jogador
-x-drake-zoan;X Drake;Forma alternativa;155;155.0;155;0.0;porte grande natural ou especial
-urouge-ampliado;Urouge;Forma alternativa;156;156.0;156;0.0;porte grande natural ou especial
-hawkins-palha;Basil Hawkins;Forma alternativa;158;158.0;158;0.0;porte grande natural ou especial
+﻿"id";"monstro";"modo";"altura configurada";"repouso sul medido px";"altura nominal prévia HD";"diferença prévia vs arte ativa";"grupo"
+"cesar";"César";"Arquipélago";"";"73.8";"75";"1.2";"pequeno natural"
+"helmeppo";"Helmeppo";"Arquipélago";"108.2";"108.2";"108.2";"0.0";"porte comparável ao jogador"
+"cabaji";"Cabaji";"Arquipélago";"112.5";"112.5";"112.5";"0.0";"porte comparável ao jogador"
+"mr3";"Mr. 3";"Arquipélago";"112.5";"112.5";"112.5";"0.0";"porte comparável ao jogador"
+"cocox";"Cocox";"Arquipélago";"72";"72.0";"72";"0.0";"pequeno natural"
+"buchi";"Buchi";"Arquipélago";"145.1";"145.1";"145.1";"0.0";"porte grande natural ou especial"
+"sham";"Sham";"Arquipélago";"99.9";"99.9";"99.9";"0.0";"porte comparável ao jogador"
+"gin";"Gin";"Arquipélago";"99.9";"99.9";"99.9";"0.0";"porte comparável ao jogador"
+"pearl";"Pearl";"Arquipélago";"132.3";"132.3";"132.3";"0.0";"porte comparável ao jogador"
+"chew";"Chew";"Arquipélago";"105.3";"105.3";"105.3";"-0.0";"porte comparável ao jogador"
+"kuroobi";"Kuroobi";"Arquipélago";"122.9";"122.9";"122.8";"-0.0";"porte comparável ao jogador"
+"marinheiro";"Marinheiro";"Arquipélago";"105";"105.0";"105";"-0.0";"porte comparável ao jogador"
+"bananawani";"Bananawani";"Arquipélago";"75";"75.0";"75";"0.0";"pequeno natural"
+"puppu";"Puppu";"Arquipélago";"110";"110.0";"110";"-0.0";"porte comparável ao jogador"
+"valentine";"Miss Valentine";"Arquipélago";"135";"135.0";"135";"0.0";"porte comparável ao jogador"
+"merry";"Miss Merry Christmas";"Arquipélago";"96";"96.0";"96";"0.0";"porte comparável ao jogador"
+"doublefinger";"Miss Double Finger";"Arquipélago";"105";"105.0";"105";"0.0";"porte comparável ao jogador"
+"mr1";"Mr.1";"Arquipélago";"119.0";"119.0";"119";"0.0";"porte comparável ao jogador"
+"satori";"Satori";"Arquipélago";"120";"120.0";"120";"0.0";"porte comparável ao jogador"
+"shura";"Shura";"Arquipélago";"120";"120.0";"120";"0.0";"porte comparável ao jogador"
+"gendatsu";"Gendatsu";"Arquipélago";"120";"120.0";"120";"0.0";"porte comparável ao jogador"
+"ohm";"Ohm";"Arquipélago";"120";"120.0";"120";"-0.0";"porte comparável ao jogador"
+"fukurou";"Fukurou";"Arquipélago";"98";"98.0";"98";"0.0";"porte comparável ao jogador"
+"kalifa";"Kalifa";"Arquipélago";"104";"104.0";"104";"0.0";"porte comparável ao jogador"
+"jabra";"Jabra";"Arquipélago";"108";"108.0";"108";"0.0";"porte comparável ao jogador"
+"blueno";"Blueno";"Arquipélago";"116";"116.0";"116";"0.0";"porte comparável ao jogador"
+"kaku";"Kaku";"Arquipélago";"106";"106.0";"106";"0.0";"porte comparável ao jogador"
+"absalom";"Absalom";"Arquipélago";"108";"105.5";"108";"2.5";"porte comparável ao jogador"
+"perona";"Perona";"Arquipélago";"102";"99.5";"102";"2.5";"porte comparável ao jogador"
+"ryuma";"Ryuma";"Arquipélago";"110";"107.3";"110";"2.7";"porte comparável ao jogador"
+"oars";"Oars";"Arquipélago";"216";"212.5";"216";"3.5";"porte grande natural ou especial"
+"pacifista";"Pacifista";"Arquipélago";"151";"151.0";"151";"-0.0";"porte grande natural ou especial"
+"urouge";"Urouge";"Arquipélago";"125";"125.0";"125";"-0.0";"porte comparável ao jogador"
+"hawkins";"Basil Hawkins";"Arquipélago";"114";"114.0";"114";"-0.0";"porte comparável ao jogador"
+"x-drake";"X Drake";"Arquipélago";"114";"114.0";"114";"0.0";"porte comparável ao jogador"
+"squard";"Squard";"Arquipélago";"116";"116.0";"116";"0.0";"porte comparável ao jogador"
+"onigumo";"Onigumo";"Arquipélago";"134";"134.0";"134";"0.0";"porte comparável ao jogador"
+"little-oars-jr";"Little Oars Jr.";"Arquipélago";"218";"218.0";"218";"-0.0";"porte grande natural ou especial"
+"izo";"Izo";"Arquipélago";"112";"112.0";"112";"0.0";"porte comparável ao jogador"
+"vista";"Vista";"Arquipélago";"126";"126.0";"126";"0.0";"porte comparável ao jogador"
+"jozu";"Jozu";"Arquipélago";"153";"153.0";"153";"0.0";"porte grande natural ou especial"
+"dungeon-alvida";"Alvida";"Masmorra de chefe";"104";"104.0";"104";"0.0";"porte comparável ao jogador"
+"dungeon-morgan";"Morgan";"Masmorra de chefe";"114";"114.0";"114";"0.0";"porte comparável ao jogador"
+"dungeon-buggy";"Buggy";"Masmorra de chefe";"108";"108.0";"108";"-0.0";"porte comparável ao jogador"
+"dungeon-kuro";"Kuro";"Masmorra de chefe";"102";"102.0";"102";"0.0";"porte comparável ao jogador"
+"dungeon-krieg";"Don Krieg";"Masmorra de chefe";"116";"116.0";"116";"0.0";"porte comparável ao jogador"
+"dungeon-arlong";"Arlong";"Masmorra de chefe";"120";"120.0";"120";"0.0";"porte comparável ao jogador"
+"dungeon-smoker";"Smoker";"Masmorra de chefe";"112";"112.0";"112";"0.0";"porte comparável ao jogador"
+"dungeon-wapol";"Wapol";"Masmorra de chefe";"116";"116.0";"116";"0.0";"porte comparável ao jogador"
+"dungeon-crocodile";"Crocodile";"Masmorra de chefe";"114";"114.0";"114";"0.0";"porte comparável ao jogador"
+"dungeon-rob-lucci";"Rob Lucci";"Masmorra de chefe";"110";"110.0";"110";"0.0";"porte comparável ao jogador"
+"dungeon-gecko-moria";"Gecko Moria";"Masmorra de chefe";"154";"151.6";"154";"2.4";"porte grande natural ou especial"
+"dungeon-kuma";"Bartholomew Kuma";"Masmorra de chefe";"158";"158.0";"158";"0.0";"porte grande natural ou especial"
+"dungeon-kizaru";"Kizaru";"Masmorra de chefe";"114";"114.0";"114";"0.0";"porte comparável ao jogador"
+"dungeon-hancock";"Boa Hancock";"Masmorra de chefe";"118";"118.0";"118";"0.0";"porte comparável ao jogador"
+"dungeon-magellan";"Magellan";"Masmorra de chefe";"157";"157.0";"157";"0.0";"porte grande natural ou especial"
+"dungeon-ace";"Portgas D. Ace";"Masmorra de chefe";"114";"114.0";"114";"0.0";"porte comparável ao jogador"
+"dungeon-aokiji";"Aokiji";"Masmorra de chefe";"137";"137.0";"";"";"porte comparável ao jogador"
+"dungeon-akainu";"Akainu";"Masmorra de chefe";"141";"141.0";"";"";"porte comparável ao jogador"
+"weekly-aokiji";"Aokiji";"Boss semanal";"154";"154.0";"";"";"porte grande natural ou especial"
+"weekly-akainu";"Akainu";"Boss semanal";"150";"150.0";"";"";"porte grande natural ou especial"
+"weekly-kizaru";"Kizaru";"Boss semanal";"156";"156.0";"";"";"porte grande natural ou especial"
+"daily-mihawk";"Mihawk";"Sete Lâminas";"118";"118.0";"";"";"porte comparável ao jogador"
+"daily-shanks";"Shanks";"Sete Lâminas";"118";"118.0";"";"";"porte comparável ao jogador"
+"daily-ryuma-alive";"Ryuma em vida";"Sete Lâminas";"118";"118.0";"";"";"porte comparável ao jogador"
+"daily-oden";"Oden";"Sete Lâminas";"118";"118.0";"";"";"porte comparável ao jogador"
+"daily-rayleigh";"Rayleigh";"Sete Lâminas";"118";"118.0";"";"";"porte comparável ao jogador"
+"daily-zoro";"Zoro";"Sete Lâminas";"118";"118.0";"";"";"porte comparável ao jogador"
+"daily-shiki";"Shiki";"Sete Lâminas";"118";"118.0";"";"";"porte comparável ao jogador"
+"jabra-zoan";"Jabra";"Forma alternativa";"122";"122.0";"122";"-0.0";"porte comparável ao jogador"
+"kaku-zoan";"Kaku";"Forma alternativa";"116";"116.0";"116";"0.0";"porte comparável ao jogador"
+"rob-lucci-zoan";"Rob Lucci";"Forma alternativa";"126";"126.0";"126";"0.0";"porte comparável ao jogador"
+"x-drake-zoan";"X Drake";"Forma alternativa";"155";"155.0";"155";"0.0";"porte grande natural ou especial"
+"urouge-ampliado";"Urouge";"Forma alternativa";"156";"156.0";"156";"0.0";"porte grande natural ou especial"
+"hawkins-palha";"Basil Hawkins";"Forma alternativa";"158";"158.0";"158";"0.0";"porte grande natural ou especial"
