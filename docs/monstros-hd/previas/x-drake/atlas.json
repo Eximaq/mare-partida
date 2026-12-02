@@ -1,0 +1,202 @@
+{
+  "id": "x-drake",
+  "level": 146,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 114,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.29533678756476683,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "5dd5fe5d5a877212d86632cace522b589798978c824d83aebda61263fd456f05"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "e66560ab33cc3938ad24d5916159a705985f444e08c9f33f47a5fdfc04f9be07"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "bd5e79d60f28185b113587267ebe1549c4d16bdef6233262e679fafd68bf0c1c"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "8abb67e1dc37383e26ceb6b23525c74281f512f6489e0e2dacfe5e639b24a948",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "weapon-arc-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cell": [
+          192,
+          192
+        ],
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            1,
+            2
+          ],
+          "north": [
+            1,
+            2
+          ],
+          "west": [
+            1,
+            2
+          ],
+          "east": [
+            1,
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 102,
+          "north": 99,
+          "west": 102,
+          "east": 102
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "36f3ccbd3de7772e09bbd6badd972ee11d72b7cd7e53d321e594797d76621e0f",
+        "layer": "front",
+        "notes": "Camada de apresenta\u00e7\u00e3o isolada da anima\u00e7\u00e3o original: sem alterar os quadros de combate.",
+        "normalizedOffsetByDirectionAndSlot": {
+          "north": {
+            "2": [
+              145,
+              119
+            ]
+          },
+          "west": {
+            "2": [
+              -145,
+              -148
+            ]
+          },
+          "east": {
+            "2": [
+              145,
+              -148
+            ]
+          }
+        }
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "191f3fe062b485522fd7fe1eff6a207b247cd3c466904c18827b3a5ebf88ca41"
+    }
+  }
+}

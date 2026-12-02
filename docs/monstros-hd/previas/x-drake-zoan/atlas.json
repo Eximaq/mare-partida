@@ -1,0 +1,194 @@
+{
+  "id": "x-drake-zoan",
+  "level": 146,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 155,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.4015544041450777,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "fd592389e4e02d3a5794e5d1a4fe8598713f839c2fb1d15a04c7287d79f131f9"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "f1e313a4be063f94f2ef343c2e51e557b6a0418ace2761ffa59fd16a4831ed00"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "82d26e32da4a980f69ba585d782092a01e14abefe7ad4c9d0ad8c6639c32f0fd"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "09d41bcf7ffce7aaaa700dce649b8cd28013d6cc95281bfc73aa8f88d5f4b0c8",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "bite-impact-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cell": [
+          192,
+          192
+        ],
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            2
+          ],
+          "north": [
+            2
+          ],
+          "west": [
+            2
+          ],
+          "east": [
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 136,
+          "north": 135,
+          "west": 99,
+          "east": 99
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "d01e618ea4a26adb97c986b77ccb56f502e11352d166f19de916e96a6d9e6b53",
+        "layer": "front",
+        "notes": "Camada de apresenta\u00e7\u00e3o isolada da anima\u00e7\u00e3o original: sem alterar os quadros de combate.",
+        "normalizedOffsetByDirectionAndSlot": {
+          "west": {
+            "2": [
+              -120,
+              -91
+            ]
+          },
+          "east": {
+            "2": [
+              120,
+              -91
+            ]
+          }
+        }
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "19e041200a1af15c7218dd643d94ffa75b95444dcd2cb76d05d7744a4db1fee8"
+    }
+  },
+  "baseActor": "x-drake",
+  "formTrigger": "first-positive-hit-unchanged"
+}
