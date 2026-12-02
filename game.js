@@ -1299,7 +1299,6 @@
     if(visibleAcquisition||acquisitionBuffer.size)rewardTimer=setTimeout(flushAcquisitionNotices,250);
   }
 
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&game)saveGame();});
   window.addEventListener('pagehide',()=>{if(game)saveGame();});
   Object.defineProperty(window,'has_haki_unlocked',{get:()=>game?.has_haki_unlocked===true,configurable:true});
   function initializeSession(){session?.fruitAction?.resolve?.(false);clearRankA();if(session)for(const p of session.combatProjectiles||[])p.phase='done';clearJiki();clearHoya();clearRankB();clearExpansion();clearRankC();clearWolfState();clearRyuState();clearUshiState();clearSupaProtection();travelPath=[];keys.clear();rejectedTargets.clear();pursuit=new WeakMap();session={haki:MareHaki.start(),talents:MareTalentCombat.create(),start:performance.now()/1000,elapsed:0,xp:0,gold:0,recentLoot:[],cooldowns:[0,0,0],fruitCooldown:0,fruitInvulnerable:0,fruitBurst:0,guard:0,blessing:0,skillUses:[0,0,0],skillEnergySpent:0,healingDone:0,respawn:0,spent:0,attackClock:0,lastHit:0,heroKOs:0,bossNotice:0};world={mobs:[],corpses:[],food:[],fx:[],projectiles:[],decor:[],time:0,hero:{x:scene==='lobby'?540:580,y:scene==='lobby'?338:313,facing:1,attackAnim:0,walking:0,visible:true},target:null,spawnClock:0,bossCooldown:0,nextID:Math.floor(Date.now()%1000000)};Object.assign(world.hero,activeMap().spawn,{direction:'front'});syncZoanTransition();camera.update(world.hero,activeMap(),0,true);if(!ONLINE_GAME&&scene==='hunt')for(let i=0;i<7;i++)spawnMob();}
@@ -4813,7 +4812,12 @@
     const progress=attacking&&clock?Math.min(.999,elapsed/clock.duration):null;
     const skillIndex=attacking?clock?.skillIndex:null;
     const skillClip=skillIndex==null?null:classVisual?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
-    const body=(c,x,y)=>entry?MareSpriteCombatV2.draw(c,key,x,y,{action:attacking?'attack':action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null}):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,party:!!peer.attackTimeline,x,y});
+    const body=(c,x,y)=>entry?drawPeerForm(c,x,y):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,clipStartedAt:clock?.startedAt,x,y});
+    function drawPeerForm(c,x,y){
+      const visual={action:attacking?'attack':action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null};
+      return MareSpriteCombatV2.draw(c,key,x,y,visual)||visual.action!=='idle'&&
+        MareSpriteCombatV2.draw(c,key,x,y,{...visual,action:'idle',progress:null});
+    }
     const hakiScale=entry?Math.max(.65,Math.min(2.5,(entry.world_header_height||entry.worldHeight*(entry.world_scale||1)||96)/96)):1;
     const haki=MareHakiArt.presentation(peer.haki,peer.hakiVisualAge);
     MareHakiArt.drawBack(ctx,haki,peer,reducedFX,hakiScale,body);
@@ -4996,8 +5000,9 @@
     if(currentPanel==='character'&&characterTab==='akuma')for(const canvas of document.querySelectorAll('canvas[data-akuma-aura]')){const fruit=MareAkuma.byId(canvas.dataset.akumaAura),c=canvas.getContext('2d');c.clearRect(0,0,48,48);c.imageSmoothingEnabled=false;vfx_aura.draw(c,24,48,world.time,1,fruit);}
   }
   function frame(t){
+    if(document.hidden){requestAnimationFrame(frame);return;}
     // Skip floating-point leftovers that are too small to move the actor.
-    onlineUI?.frame(t);if(ONLINE_GAME&&!ONLINE_GAME.data){requestAnimationFrame(frame);return;}if(!lastTime)lastTime=t;const dt=Math.min(.25,Math.max(0,(t-lastTime)/1000));lastTime=t;if(game&&!document.hidden){primePlayerWorldVisual();updateAppearanceWarm(t);}if(game&&!document.hidden&&saveWriter.owner&&mapArtState()==='ready'){for(let remaining=dt;remaining>1e-9;remaining-=.05)tick(Math.min(.05,remaining));renderUIClock+=dt;saveClock+=dt;if(renderUIClock>.27){renderUIClock=0;updateUI();if(characterTab==='appearance'&&currentPanel==='character'&&($('profileAppearanceBlocked')?.textContent.trim()||'')!==appearanceAccess())renderPanel();}if(saveClock>(game.has_haki_unlocked?1:7)){saveClock=0;saveGame();}if(viewportMapId!==mapKey())resizeViewport();camera.update(nameplateCameraFocus(),activeMap(),dt,false,world.hero);}ambientWeather.update(game?mapKey():'',dt,{reduced:ambientReduced(),hidden:document.hidden,width:W,height:H,frameMs:dt*1000});presentWorld();drawVfxPanels();drawCreationAppearance(t/1000);requestAnimationFrame(frame);}
+    onlineUI?.frame(t);if(ONLINE_GAME&&!ONLINE_GAME.data){requestAnimationFrame(frame);return;}if(!lastTime)lastTime=t;const dt=Math.min(.25,Math.max(0,(t-lastTime)/1000));lastTime=t;if(game){primePlayerWorldVisual();updateAppearanceWarm(t);}if(game&&saveWriter.owner&&mapArtState()==='ready'){for(let remaining=dt;remaining>1e-9;remaining-=.05)tick(Math.min(.05,remaining));renderUIClock+=dt;saveClock+=dt;if(renderUIClock>.27){renderUIClock=0;updateUI();if(characterTab==='appearance'&&currentPanel==='character'&&($('profileAppearanceBlocked')?.textContent.trim()||'')!==appearanceAccess())renderPanel();}if(saveClock>(game.has_haki_unlocked?1:7)){saveClock=0;saveGame();}if(viewportMapId!==mapKey())resizeViewport();camera.update(nameplateCameraFocus(),activeMap(),dt,false,world.hero);}ambientWeather.update(game?mapKey():'',dt,{reduced:ambientReduced(),hidden:document.hidden,width:W,height:H,frameMs:dt*1000});presentWorld();drawVfxPanels();drawCreationAppearance(t/1000);requestAnimationFrame(frame);}
 
 
 const targetHud=document.createElement('div');
@@ -5790,7 +5795,7 @@ function applySceneHudLayout(){
   window.addEventListener('blur',()=>keys.clear());
   let hiddenAt=0;
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){keys.clear();hiddenAt=Date.now();saveGame();}
+    if(document.hidden){keys.clear();if(!ONLINE_GAME)hiddenAt=Date.now();saveGame();}
     else {if(hiddenAt&&game&&session){const seconds=Math.min(45,(Date.now()-hiddenAt)/1000);for(let left=seconds;left>0;left-=.06)tick(Math.min(.06,left));hiddenAt=0;}lastTime=performance.now();updateUI();}
   });
   window.addEventListener('beforeunload',()=>saveGame());

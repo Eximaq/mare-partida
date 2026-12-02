@@ -53,7 +53,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   const inputs=await readCombatInputs(c,connected),worlds=await readWorlds(c,connected,new Date(now-Math.min(elapsed,1)*1000));
   for(const m of roster){
    const personal=battles.get(m.character_id),b=personal?.simulation;if(!b||b.partyInstanceId!==room.id)continue;
-   if(!m.connected){if(now-new Date(m.last_seen).getTime()>P.policy.reconnectMs)await leavePartyActivity(c,m.character_id);else{attached++;E.cancel(b);await storeBattle(c,m.character_id,b,false);}continue;}
+   if(!m.connected){if(now-new Date(m.activity_seen).getTime()>P.policy.reconnectMs)await leavePartyActivity(c,m.character_id);else{attached++;const auto=b.auto&&new Date(m.activity_seen)>new Date(m.last_seen);E.cancel(b);b.auto=auto;await storeBattle(c,m.character_id,b,false);}continue;}
    attached++;const input=inputs.get(m.character_id)!,{state}=input,f=input.fighter(b),w=worlds.get(m.character_id);
    if(f.rulesetId!=='original-character-v1'||!w||w.mapId!==room.mapId)throw Error('party_world_mismatch');
    b.hp=Math.min(b.hp,f.maxHp);b.energy=Math.min(b.energy,f.stats.maxEnergy);
@@ -62,7 +62,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    const epoch=personal!.control_epoch;
    if(Number(epoch)!==Number(m.epoch)){E.cancel(b);E.resetHaki(b);}
    const inventory=input.inventory,build=input.talents.build;
-   actors.push({id:m.character_id,connected:true,lastSeen:new Date(m.last_seen).getTime(),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
+   actors.push({id:m.character_id,connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
   }
   if(!attached){await c.query('UPDATE mare_game.party_instances SET ended_at=$2 WHERE id=$1',[room.id,row.now]);await c.query('COMMIT');budget.commit();continue;}
   // The room owns the wounded monsters and their attack clocks.

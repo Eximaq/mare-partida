@@ -82,13 +82,15 @@
     }
     return {sample,update(next,now,{buffered=false,reset=false}={}){
       if(next===snapshot&&!reset)return false;
-      const previous=sample(now),snap=!previous||snapshot.mapId!==next.mapId||reset;
-      const origin=snap?next.position:previous;
-      const bridge=distance(origin,next.position)<1e-8?[]:route(origin,next.position);
-      const connected=distance(origin,next.position)<1e-8||(bridge.length&&distance(bridge.at(-1),next.position)<1e-6);
-      const points=connected?[...bridge,...next.path].map(p=>({x:p.x,y:p.y})):[];
+      const previous=sample(now),resetPose=!previous||snapshot.mapId!==next.mapId||reset||now-received>5000;
+      const separated=!resetPose&&distance(previous,next.position)>1e-8;
+      const routeToServer=separated&&next.speed>0?route(previous,next.position):[];
+      const snap=resetPose||separated&&(!routeToServer.length||distance(routeToServer.at(-1),next.position)>=1e-6);
+      // A relocation with no valid bridge must start at the server's position.
+      const origin=snap?next.position:previous,bridge=snap?[]:routeToServer;
+      const points=[...bridge,...next.path].map(p=>({x:p.x,y:p.y}));
       state={x:origin.x,y:origin.y,direction:next.direction,moving:false,last:now,points,travel:0,
-        bridge:connected?length(origin,bridge):0,pathLength:connected?length(next.position,next.path):0,
+        bridge:length(origin,bridge),pathLength:length(next.position,next.path),
         buffered:buffered&&!next.path.length,duration:Math.max(250,Math.min(1250,now-received+100))};
       snapshot=next;received=now;return snap;
     }};
@@ -96,19 +98,23 @@
   // Keep one monotonic playback clock per peer. Party frames arrive less often
   // than some swings last, so present the recent timeline on a short buffer.
   function createPeerAttackPresentation(delay=850){
-    let origin=null,joinedAt=0,lastSample=0,poses=[];
+    let origin=null,joinedAt=0,lastReceived=null,lastSample=0,poses=[];
     return {
       update(next,serverNow,received){
         const epoch=Date.parse(serverNow);
         if(!Number.isFinite(epoch))return;
-        if(origin===null){origin=epoch-received;joinedAt=epoch;}
-        // Advance the buffer after a stall without ever rewinding a playing clip.
-        origin=Math.max(origin,epoch-received);
+        if(lastReceived!==null&&received<lastReceived)return;
+        if(origin===null||received-lastReceived>2000){
+          origin=epoch-received;
+          joinedAt=epoch;
+          lastSample=epoch;
+        }else origin=Math.max(origin,epoch-received);
+        lastReceived=received;
         poses=(next||[]).filter(p=>p.startedAt+p.duration*1000>joinedAt);
       },
       upcoming(at){
         if(origin===null)return null;
-        const now=at+origin-delay;
+        const now=Math.max(lastSample,at+origin-delay);
         return poses.find(p=>p.startedAt>now&&p.startedAt<=now+delay)||null;
       },
       sample(at){
@@ -469,6 +475,53 @@
     document.addEventListener('visibilitychange',resume);window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);
     return {suspend:hide,dispose(){disposed=true;hide();observer.disconnect();window.removeEventListener('resize',position);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();trigger.remove();dock.classList.remove('beta-offer-dock','beta-unplaced');dock.style.cssText=originalInlineStyle;if(!dock.childElementCount)dock.remove();}};
   }
+  function createGameRefresh(client,{hidden,now=()=>Date.now(),onError}){
+    let flight=null,visibilityPending=false,disposed=false;
+    let lastRead=-Infinity,lastFull=-Infinity,lastRenew=now();
+    const hunting=()=>Boolean(client.data?.online.battle?.area);
+    async function refresh(transition){
+      const at=now(),background=hidden();
+      if(background){
+        if(client.controlled&&hunting()&&(transition||at-lastRenew>=30000)){
+          lastRenew=at;
+          await client.renew(true);
+        }
+        return;
+      }
+      if(transition){
+        const needsSnapshot=client.available;
+        if(!needsSnapshot){lastRead=lastFull=at;await client.read(true);}
+        await client.renew(false);
+        lastRenew=now();
+        if(needsSnapshot){lastRead=lastFull=now();await client.read(true);}
+        return;
+      }
+      if(at-lastRenew>=30000&&client.available){
+        lastRenew=at;
+        await client.renew(false);
+      }
+      const period=client.data?.online.battle&&client.controlled?750:3000;
+      if(at-lastRead<period)return;
+      lastRead=at;
+      const full=at-lastFull>=(client.data?.online.sync?.protocol===2&&hunting()?10000:3000)||!client.readFrame;
+      if(full)lastFull=at;
+      await (full?client.read(true):client.readFrame());
+    }
+    function run(){
+      if(disposed||flight)return flight;
+      if(client.busy&&!hidden())return;
+      flight=(async()=>{
+        do{
+          const transition=visibilityPending;
+          visibilityPending=false;
+          try{await refresh(transition);}catch(error){if(!hidden()&&!disposed)onError(error);}
+        }while(visibilityPending&&!disposed);
+      })().finally(()=>{flight=null;});
+      return flight;
+    }
+    return {poll:run,visibilityChanged(){visibilityPending=true;return run();},dispose(){disposed=true;}};
+  }
+
   function mount(client, hooks) {
     const $ = (id) => document.getElementById(id);
     const frameMeter=createFrameMeter(),meter=document.createElement('div');
@@ -510,16 +563,19 @@
     }
     function renderPerformance(){
       renderChannel();
-      const socket=client.realtime;
-      const sample=(socket?.connected?socket:client.network)||{};
-      const rtt=client.available&&Number.isFinite(sample.rttMs)?Math.round(sample.rttMs):'—';
+      const sample=client.network||{},stale=!client.available||!Number.isFinite(sample.ageMs)||sample.ageMs>5000;
+      const rtt=!document.hidden&&!stale?Math.round(sample.rttMs):'—';
       ping.textContent=rtt+' ms';
+      const format=value=>Number.isFinite(value)?Math.round(value)+' ms':'—';
+      ping.title='Resposta HTTP: '+format(sample.rttMs)+' · Até os cabeçalhos: '+format(sample.headersMs)
+        +' · Servidor: '+format(sample.serverMs)+' · Corpo e leitura: '+format(sample.bodyMs)
+        +' · Defasagem da simulação: '+format(sample.simulationAgeMs);
       stats.textContent=(document.hidden?'—':frameMeter.sample().fps??'—')+' FPS';
       meter.setAttribute('aria-label',ping.textContent+' · '+stats.textContent);
-      meter.dataset.stale=String(!client.available||sample.ageMs>5000);
+      meter.dataset.stale=String(stale);
     }
     renderPerformance();
-    const performanceTimer=setInterval(renderPerformance,1000);
+    const performanceTimer=setInterval(()=>{if(!document.hidden)renderPerformance();},1000);
     const resetPerformance=()=>{frameMeter.reset();renderPerformance();};
     document.addEventListener('visibilitychange',resetPerformance);
     let panel = null,
@@ -752,33 +808,33 @@
       if (!client.data) redirectToLogin();
       render();
     });
-    let lastRead=0,lastFullRead=0;
-    const poll = setInterval(() => {
-      if (redirecting || document.hidden || reading || client.busy) return;
-      const now=Date.now(),period=client.data?.online.battle&&client.controlled?750:3000;
-      if(now-lastRead<period)return;lastRead=now;
-      reading = true;
-      const full=now-lastFullRead>=3000||!client.readFrame;if(full)lastFullRead=now;
-      void (full?client.read(true):client.readFrame())
-        .catch(message)
-        .finally(() => {
-          reading = false;
-        });
-    }, 250);
-    const renewal = setInterval(() => {
-      if (!redirecting && !document.hidden) void client.renew().catch(message);
-    }, 30000);
-    const resumePresence = () => {
-      if (!redirecting && !document.hidden)
-        void client.read(true).then(() => client.renew()).then(() => client.read(true)).catch(message);
+    const refresh=createGameRefresh(client,{hidden:()=>document.hidden,onError:message});
+    let poll;
+    function scheduleRefresh(){
+      clearTimeout(poll);
+      if(redirecting)return;
+      poll=setTimeout(()=>{
+        void refresh.poll();
+        scheduleRefresh();
+      },document.hidden?30000:250);
+    }
+    scheduleRefresh();
+    const resumePresence=()=>{
+      if(!redirecting)void refresh.visibilityChanged();
+      scheduleRefresh();
     };
-    document.addEventListener("visibilitychange", resumePresence);
-    root.addEventListener("pagehide", () => {
-      clearInterval(performanceTimer);meter.remove();
-      document.removeEventListener("visibilitychange",resetPerformance);
-      clearInterval(poll);
-      clearInterval(renewal);
-      document.removeEventListener("visibilitychange", resumePresence);
+    const restorePresence=event=>{if(event.persisted)resumePresence();};
+    document.addEventListener('visibilitychange',resumePresence);
+    root.addEventListener('pageshow',restorePresence);
+    root.addEventListener('pagehide',event=>{
+      if(event.persisted)return;
+      refresh.dispose();
+      clearInterval(performanceTimer);
+      clearTimeout(poll);
+      meter.remove();
+      document.removeEventListener('visibilitychange',resetPerformance);
+      document.removeEventListener('visibilitychange',resumePresence);
+      root.removeEventListener('pageshow',restorePresence);
     });
     return {
       frame:t=>{if(!document.hidden)frameMeter.frame(t);},
@@ -791,6 +847,6 @@
       run,
     };
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
 })(globalThis);

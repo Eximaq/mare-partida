@@ -1,5 +1,9 @@
 # Include in http{}. Replace example.invalid and certificate paths only on the VPS.
 # API binds 127.0.0.1:8787; do NOT put this backend directly behind another proxy.
+upstream mare_game_api {
+ server 127.0.0.1:8787;
+ keepalive 8;
+}
 server {
  listen 443 ssl;
  server_name game.example.invalid;
@@ -15,7 +19,9 @@ server {
  add_header X-Content-Type-Options nosniff always;
  add_header Referrer-Policy no-referrer always;
  location /v1/ {
-  proxy_pass http://127.0.0.1:8787;
+  proxy_pass http://mare_game_api;
+  proxy_http_version 1.1;
+  proxy_set_header Connection "";
   proxy_set_header Host $host;
   proxy_set_header X-Mare-Client-IP $remote_addr;
   proxy_set_header X-Forwarded-For "";

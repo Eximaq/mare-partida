@@ -11,7 +11,7 @@ import {createDevGateway} from '../tools/dev-gateway.mjs';
 declare global {var MareGameSession:any;var __mareDiagnostics:any;}
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const {movementSteps}=require('./helpers/movement-samples.cjs');
-const {installPeerPixelProbe,armPeerComparison,comparePeerFrames}=require('./helpers/peer-visual-pixels.cjs');
+const {installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames}=require('./helpers/peer-visual-pixels.cjs');
 const out=process.env.MARE_QA_DIR||'tmp/shared-lobby-browser';await mkdir(out,{recursive:true});
 await authDatabase(async f=>{
  const handler=createAuthHandler({service:f.service,vault:f.vault,origin:'https://localhost:9445',cookieSeconds:3600});
@@ -69,23 +69,54 @@ await authDatabase(async f=>{
    },{spawn,own:page===q},{timeout:15000});
    await cmd(q,'world.stop');
    await p.screenshot({path:resolve(out,'party-dungeon-movimento.png')});
-   await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',direction='right',speed=0 WHERE character_id=$1",[b.id,enemy.x-24,enemy.y]);
-   await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',direction='left',speed=0 WHERE character_id=$1",[a.id,enemy.x+38,enemy.y+32]);
-   await Promise.all([p,q].map(page=>page.evaluate(()=>MareGameSession.read(true))));
-   await p.screenshot({path:resolve(out,'party-dungeon-duas-sessoes.png')});
-   await cmd(q,'battle.target',{targetId:enemy.id});
-   await armPeerComparison(q,p,{key:'dungeon-leste',name:'Companheiro',action:'attack',direction:'east'});
-   await q.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready',null,{timeout:30000});
-   await cmd(q,'battle.skill',{index:0});
-   const [own,remote]=await comparePeerFrames(q,p,'dungeon-leste',{timeout:30000});
-   for(const [name,frame] of [['propria',own],['remota',remote]] as const)
-    await writeFile(resolve(out,'party-ataque-'+name+'.png'),Buffer.from(frame.pixels.split(',')[1],'base64'));
+   // Exercise the hidden-document lifecycle explicitly in headless Chromium.
+   const [hide]=await Promise.all([
+    p.waitForResponse((r:any)=>r.url().endsWith('/control/renew')&&r.request().postDataJSON()?.background===true),
+    p.evaluate(()=>{
+     Object.defineProperty(document,'hidden',{configurable:true,value:true});
+     document.dispatchEvent(new Event('visibilitychange'));
+    })
+   ]);
+   assert(hide.ok());
+   await f.pool.query("UPDATE mare_game.party_members SET last_seen=clock_timestamp()-interval '25 seconds' WHERE character_id=$1",[a.id]);
+   await q.evaluate(()=>MareGameSession.readFrame());
+   assert((await session(q)).online.party.group.members.some((m:any)=>m.name==='Navegante'&&m.connected));
+   await Promise.all([
+    p.waitForResponse((r:any)=>r.url().endsWith('/online-state')&&r.ok()),
+    p.evaluate(()=>{
+     Reflect.deleteProperty(document,'hidden');
+     document.dispatchEvent(new Event('visibilitychange'));
+    })
+   ]);
+   assert.equal((await session(p)).online.battle.partyInstanceId,newInstance);
    await p.route('**/frame',(r:any)=>r.fulfill({status:503,json:{error:'fixture_unavailable'}}));
    await p.route('**/online-state',(r:any)=>r.fulfill({status:503,json:{error:'fixture_unavailable'}}));
    await p.waitForFunction(()=>__mareDiagnostics().sharedLobby.players.length===0,null,{timeout:12000});
    await p.unroute('**/frame');await p.unroute('**/online-state');
    await p.waitForFunction(()=>__mareDiagnostics().sharedLobby.players.length===1,null,{timeout:15000});
    assert.equal((await session(p)).online.battle.partyInstanceId,newInstance);
+   console.log('Background lease, authoritative refresh and reconnection verified in the same room');
+   await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',direction='right',speed=0 WHERE character_id=$1",[b.id,enemy.x-24,enemy.y]);
+   await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',direction='left',speed=0 WHERE character_id=$1",[a.id,enemy.x+24,enemy.y]);
+   await Promise.all([p,q].map(page=>page.evaluate(()=>MareGameSession.read(true))));
+   await p.screenshot({path:resolve(out,'party-dungeon-duas-sessoes.png')});
+   await cmd(q,'battle.target',{targetId:enemy.id});
+   const east={key:'dungeon-leste',name:'Companheiro',action:'attack',direction:'east'};
+   await preparePeerFrames(q,p,east);
+   await armPeerComparison(q,p,east);
+   await cmd(q,'battle.skill',{index:0});
+   await p.evaluate(()=>MareGameSession.readFrame());
+   const [own,remote]=await comparePeerFrames(q,p,'dungeon-leste',{timeout:30000});
+   for(const [name,frame] of [['propria',own],['remota',remote]] as const)
+    await writeFile(resolve(out,'party-ataque-'+name+'.png'),Buffer.from(frame.pixels.split(',')[1],'base64'));
+   await cmd(p,'battle.target',{targetId:enemy.id});
+   const west={key:'dungeon-oeste',name:'Navegante',action:'attack',direction:'west'};
+   await preparePeerFrames(p,q,west);
+   await armPeerComparison(p,q,west);
+   await cmd(p,'battle.skill',{index:0});
+   await q.evaluate(()=>MareGameSession.readFrame());
+   const [,reciprocal]=await comparePeerFrames(p,q,'dungeon-oeste',{timeout:30000});
+   await writeFile(resolve(out,'party-ataque-reciproco.png'),Buffer.from(reciprocal.pixels.split(',')[1],'base64'));
    await q.evaluate(()=>MareGameSession.read(true));await cmd(q,'party.leave');
    await p.waitForFunction(()=>__mareDiagnostics().sharedLobby.players.length===0,null,{timeout:15000});
    assert.deepEqual(errors,[]);

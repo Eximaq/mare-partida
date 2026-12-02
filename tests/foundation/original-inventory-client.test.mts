@@ -8,7 +8,7 @@ const { validIntent } = require("../../apps/account-client/game-session.js");
 const { project, derived } = require("../../apps/account-client/game-ui.js");
 const source = readFileSync(new URL("../../game.js", import.meta.url), "utf8");
 
-test('a native menu offers control recovery before replay when both control and a response were lost',()=>{
+test('native control recovery keeps the pending intent for automatic replay',()=>{
   const elements:any[]=[];
   const element=()=>({dataset:{},classList:{toggle(){},add(){},remove(){}},remove(){},setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];},append(){},prepend(){},parentElement:{querySelector(){return null;}}});
   const dom=new Map(),session={data:{online:{originalInventory:{}}},available:true,controlled:false,busy:false,pending:{requestId:'retained'}};
@@ -17,7 +17,9 @@ test('a native menu offers control recovery before replay when both control and 
   const a=source.indexOf('  function renderPanel('),b=source.indexOf('  function devApply(',a);
   runInNewContext(source.slice(a,b)+';globalThis.render=renderPanel;',box);
   box.render();assert.equal(elements.at(-1).dataset.onlineAction,'control','an unauthorized replay button alone traps the player');
-  session.controlled=true;box.render();assert.equal(elements.at(-1).dataset.onlineAction,'resume');
+  const created=elements.length;
+  session.controlled=true;box.render();
+  assert.equal(elements.length,created,'automatic replay does not add a second recovery button');
   assert.equal(session.pending.requestId,'retained','recovering control must retain the same request for replay');
 });
 

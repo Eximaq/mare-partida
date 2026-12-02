@@ -410,13 +410,13 @@
     let worldRequest=null,worldDrawn=null,worldWarm=null,worldPrime=null,waitingPrime=null;
     const worldDirections=['north','east','south','west'];
     const locomotion=action=>action==='idle'||action==='walk';
-    const visualIdentity=(player,includeCosmetics=true,includeLook=true)=>{
+    const visualIdentity=(player,includeCosmetics=true,includeLook=true,includeEquipment=true)=>{
       player=nativeFallbackPlayer(player);
       // Full state and compact Party frames can order the same JSON fields differently.
       const look=Cosmetics?.read?.(player)??player.appearance96;
       return JSON.stringify([
       player.classId,player.factionId,includeLook?look:(look?.gender??'masculino'),includeLook?player.paperDollLook:null,
-      Object.entries(player.equipment||{}).filter(([,item])=>item!=null).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]),
+      includeEquipment?Object.entries(player.equipment||{}).filter(([,item])=>item!=null).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]):null,
       Headgear.hidden(includeCosmetics?player:{...player,cosmetics:null}),!!player.zoanTransformed,
       includeCosmetics?root.MareCosmeticArt?.selection(player):!!player.preferences?.hideHeadgear
       ]);
@@ -939,46 +939,46 @@
       }
       if(!approvedLoaded)return false;
       let peer=peerStates.get(player.id);
-      if(!peer){peer={requested:null,displayed:null};peerStates.set(player.id,peer);}
+      if(!peer){peer={requested:null,displayed:null,warmed:new Set()};peerStates.set(player.id,peer);}
       const action=worldAction(options.action),weaponless=action!=='idle'&&!!options.weaponless;
       const exact={...appearance,action,weaponless};
-      const requested=requestWorldVisual(player,{action,direction,weaponless,consumer:'world'},{publish:false,peer:true});
+      const prepare=(action,direction,weaponless=false)=>requestWorldVisual(player,{action,direction,weaponless,consumer:'world'},{publish:false,peer:true});
+      if(!peer.requested&&action!=='idle')prepare('idle',direction);
+      const requested=prepare(action,direction,weaponless);
       if(peer.requested!==requested){
-        if(!sameWorldIdentity(peer.requested,requested)){peer.warmed=new Set();peer.prefetch=null;peer.partyCombatWarmed=false;}
+        if(!sameWorldIdentity(peer.requested,requested)){peer.warmed.clear();peer.prefetch=null;}
         peer.requested=requested;trimPeerPoses();
       }
       const upcoming=options.upcoming;
       if(upcoming&&!upcoming.self&&peer.prefetch!==upcoming.startedAt){
         peer.prefetch=upcoming.startedAt;
-        requestWorldVisual(player,{action:upcoming.weaponless?'attack-unarmed':'attack',direction:directionOf(upcoming.direction),weaponless:upcoming.weaponless,consumer:'world'},{publish:false,peer:true});
+        prepare(upcoming.weaponless?'attack-unarmed':'attack',directionOf(upcoming.direction),upcoming.weaponless);
+      }
+      if(!peer.warmed.has(direction)){
+        peer.warmed.add(direction);
+        if(action!=='idle')prepare('idle',direction);
+        if(action!=='walk')prepare('walk',direction);
+        if(options.scene==='hunt'&&action!=='attack')prepare('attack',direction);
+        trimPeerPoses();
       }
       let entry=requested,drawOptions=exact;
       if(!entry.bundle){
-        const ready=[...peerPoses.values()].find(pose=>compatibleWorldPose(pose,requested)&&pose.options.direction===direction&&locomotion(pose.options.action));
-        const shown=peer.displayed;
-        const holding=shown?.entry?.bundle&&shown.entry.revision===requested.revision&&shown.entry.hidesWeapon===requested.hidesWeapon&&
-          Headgear.hidden(shown.entry.player)===Headgear.hidden(player);
-        entry=ready||(holding?shown.entry:null);
-        if(!entry&&action!=='idle'){
-          requestWorldVisual(player,{action:'idle',direction,weaponless,consumer:'world'},{publish:false,peer:true});
-          return false;
-        }
+        const shown=peer.displayed,previous=shown?.entry;
+        const sameSwing=options.clipStartedAt!=null&&shown?.clipStartedAt===options.clipStartedAt&&previous.options.action===action;
+        const locomotionReady=[...peerPoses.values(),...worldPoses.values()].filter(pose=>
+          compatibleWorldPose(pose,requested)&&locomotion(pose.options.action));
+        const sameDirection=locomotionReady.find(pose=>pose.options.direction===direction);
+        // Keep a drawable HD pose while decoding. Never hold a previous swing for a new action.
+        const held=previous?.bundle&&previous.revision===requested.revision&&previous.hidesWeapon===requested.hidesWeapon&&
+          (locomotion(previous.options.action)||sameSwing)&&
+          (sameWorldIdentity(previous,requested)||visualIdentity(previous.player,true,true,false)===visualIdentity(player,true,true,false));
+        entry=sameDirection||(held?previous:locomotionReady[0]);
         if(!entry)return false;
         drawOptions={...exact,...entry.options,progress:locomotion(entry.options.action)?null:shown.progress};
       }
-      if(!entry.bundle.draw(ctx,entry.player,drawOptions))return false;
-      peer.displayed={entry,progress:drawOptions.progress};
-      if(entry===requested&&!weaponless&&locomotion(action)&&!peer.warmed.has(requested.key)){
-        peer.warmed.add(requested.key);
-        requestWorldVisual(player,{action:action==='idle'?'walk':'idle',direction,weaponless:false,consumer:'world'},{publish:false,peer:true});
-        if(options.scene==='hunt')requestWorldVisual(player,{action:'attack',direction,weaponless:false,consumer:'world'},{publish:false,peer:true});
-        if(options.party&&!peer.partyCombatWarmed){
-          peer.partyCombatWarmed=true;
-          for(const facing of worldDirections)if(facing!==direction)
-            requestWorldVisual(player,{action:'attack',direction:facing,weaponless:false,consumer:'world'},{publish:false,peer:true});
-        }
-        trimPeerPoses();
-      }
+      const paintedPlayer=sameWorldIdentity(entry,requested)?player:entry.player;
+      if(!entry.bundle.draw(ctx,paintedPlayer,drawOptions))return false;
+      peer.displayed={entry,progress:drawOptions.progress,clipStartedAt:options.clipStartedAt};
       peerDraws++;
       return true;
     }
