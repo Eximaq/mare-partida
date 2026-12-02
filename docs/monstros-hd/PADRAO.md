@@ -1,0 +1,17 @@
+# Padrão de sprites HD para monstros do Kaizoku Idle
+
+Referências visuais: Visual Completo do Luffy e Visual Completo do Coby da versão publicada. Usar os sprites reais, não o retrato, nem splash art. O padrão é de **densidade e acabamento**, não de estatura: preservar a silhueta e a proporção de cada inimigo. No mesmo renderizador, as referências de altura do corpo são 105 unidades para Luffy e 96 para Coby. Monstros menores, gigantes e chefes não devem ser ajustados para caber nessas alturas; registrar a altura base do próprio ator e validar ao lado dos personagens. Não considerar ampliação por vizinho mais próximo um redesenho HD.
+
+## Um monstro por vez
+
+1. Partir dos arquivos em uso e registrar sua origem, ação, sequência dos quadros, escala e âncora. Preservar desenho reconhecível, direção, trajetória e ritmo dos movimentos existentes. Se faltar uma ação ou direção, criar apenas o que falta. Preservar lados distintos; não espelhar armas, gestos ou assimetrias quando isso alterar a identidade.
+2. Exportar com alpha limpo e sem chão, sombra, texto, fundo ou efeitos incorporados. Usar contornos e grupos de pixels nítidos, sombra e detalhe material legíveis na escala do mapa. Recorte, escala e semântica revisados nas quatro direções: sul, norte, leste e oeste. Não usar aumento artificial para declarar qualidade HD.
+3. Separar cinco ações: **repouso** neutro; **respiração** sutil, em loop com apoio dos pés imóvel; **caminhada** em loop; **ataque básico**, com preparação, contato e recuperação; **sofrer dano**, curto e não cíclico. Não inventar VFX ou substituir o golpe especial por um ataque básico. Se houver mais quadros, preservar a duração e o contato lógico, calibrando somente a reprodução visual. Respeitar a política atual de interrupção (ex.: reação visual não deve interromper a ação protegida de um boss).
+4. Conferir todos os quadros em sequência, âncora, bordas e comparação antes/depois no tamanho do mapa. Testar o adaptador de combate, recarregamento, ausência de animação errada e de regressão nos especiais. As ações são cosméticas: não alterar dano, defesa, HP, XP, IA, colisão, hitbox, alcance, loot ou saves.
+5. Manter separado por **ID e modo** quando o mesmo personagem tem artes distintas (por exemplo, Kizaru semanal e Kizaru da masmorra). Manter Zoans e outras formas em conjuntos próprios. Não habilitar forma ou encontro desativado como consequência da arte. Não editar o catálogo de combate para apontar para uma arte em revisão.
+
+## Inventário e revisão
+
+O inventário foi extraído dos registros do código na base `cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec`: 41 inimigos do Arquipélago, 18 de masmorra, 3 perfis de chefes semanais e 7 do Desafio das Sete Lâminas (69 entradas de encontro). Os três semanais são configuráveis no servidor; o inventário não pressupõe evento aberto. Quatro formas alternativas usadas e duas apenas preparadas aparecem em linhas adicionais. Impel Down reutiliza o conjunto dos tipos do catálogo elegíveis e escolhe variantes de andar com o mesmo ID visual, inclusive elites; não são 100 artes novas. Assets legados sem rota ativa confirmada (Ruínas das Brasas e ícones genéricos) não contam como encontros ativos. Entradas de retrato/colecionável não contam como monstros.
+
+As artes candidatas ficam isoladas até conferência visual. Este PR não muda o jogo publicado enquanto estiver em rascunho. O inventário acompanha estados por monstro; presença na planilha ou no PR não equivale a integração.
