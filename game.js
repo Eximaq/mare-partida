@@ -1559,6 +1559,9 @@
   function combatVisualHeight(actor){
     const logical=combatActorHeight(actor);
     if(actor!==world.hero){
+      const type=actor?.type;
+      const presentation=actor?.source==='boss-dungeon'&&Number.isFinite(MareSpriteCombatV2Data[type]?.renderWorldHeight)?MareSpriteCombatV2.monsterRenderHeight(type):null;
+      if(presentation!==null)return presentation;
       const height=actor===session?.genie?MareSpriteCombatV2Data.hoya:null;
       return height?.world_scale?Math.max(logical,Math.ceil(height.worldHeight*height.world_scale*(actor.scale||1))):logical;
     }
@@ -4837,7 +4840,7 @@
   function drawEntityLayer(peers){
     const id=activeMap().id,modular=globalThis.MareEastBlueLiving?.get(id)||(id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:globalThis.MareSabaodyLiving?.has(id)&&MareSabaodyLiving.state()==='ready'?MareSabaodyLiving:null);
     if(id==='rare')void globalThis.MareWorldWildlife?.prepare(activeMap());
-    const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
+    const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero||a.source==='boss-dungeon'?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero||a.source==='boss-dungeon'?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
       ...peers.map(p=>({kind:'online-peer',y:p.y,obj:p})),

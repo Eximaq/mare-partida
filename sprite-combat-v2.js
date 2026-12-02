@@ -106,6 +106,8 @@
  const monsterScales=Object.freeze({marinheiro:.70,helmeppo:1.30,cocox:.80,merry:.80,doublefinger:.70,mr1:.70});
  const monsterScale=type=>monsterScales[type]??1;
  const monsterHeight=type=>{const e=entryFor(type);return e?.monster?e.worldHeight*(e.world_scale??1)*monsterScale(type):null;};
+ // Optional art-only height leaves the existing combat/VFX anchor untouched.
+ const monsterRenderHeight=type=>{const e=entryFor(type);return e?.monster&&Number.isFinite(e.renderWorldHeight)?e.renderWorldHeight*(e.world_scale??1)*monsterScale(type):monsterHeight(type);};
  function monster(c,m,now){
   const cp9=root.MareCp9Monsters;
   const isCp9=cp9?.isMonster(m.type);
@@ -119,7 +121,7 @@
   // Legacy mobs apply damage immediately. Begin at contact; never defer their damage.
   const clip=resolve(key,action,m.emberFacing||'south').clip;
   const progress=reaction??(entry.dungeonBoss?(m.dungeonAttack?m.dungeonAttack.elapsed/m.dungeonAttack.duration:null):(attacking?(clip.impact_frame??0)/clip.frames+(1-m.attackAnim/duration)*(1-(clip.impact_frame??0)/clip.frames):null));
-  return draw(c,key,m.x,m.y+3,{action,direction:m.emberFacing||'south',time:(action==='walk'?now*root.MareCharacters.monsterBalance.moveSpeed:now)+(m.bob||0),progress,height:monsterHeight(key),flash:reaction!==null&&!resolve(key,'hurt',m.emberFacing||'south').requested});
+  return draw(c,key,m.x,m.y+3,{action,direction:m.emberFacing||'south',time:(action==='walk'?now*root.MareCharacters.monsterBalance.moveSpeed:now)+(m.bob||0),progress,height:monsterRenderHeight(key),flash:reaction!==null&&!resolve(key,'hurt',m.emberFacing||'south').requested});
  }
  function install(){
   // PR177 native Hurt backport; keep catalog contributions from main conflict-free.
@@ -141,6 +143,6 @@
   if(root.MareNewIslandArt){const old=root.MareNewIslandArt.monster;root.MareNewIslandArt.monster=(c,m,t)=>entryFor(m.type)?.monster?monster(c,m,t):old(c,m,t);}
   if(root.MareHoya){const system=root.MareHoya,old=system.drawActor,oldPreload=system.preload;system.drawActor=(c,g,t)=>{if(!data().hoya)return old(c,g,t);const p=g.clock.snapshot(),reaction=hurtProgress(g,t);return draw(c,'hoya',g.x,g.y,{action:reaction!==null?'hurt':p.locked?'attack':g.walking>0?'walk':'idle',direction:g.direction,time:t,progress:reaction??(p.locked?p.progress:null),hitRatio:p.hitFrameRatio,height:data().hoya.worldHeight*g.scale*(data().hoya.world_scale??1)});};system.preload=()=>{preload('hoya');oldPreload({actors:false});};}
  }
- root.MareSpriteCombatV2={hurt,hurtProgress,resolve,draw,monster,hasMonster,monsterScale,monsterHeight,status,visualStatus(key,action,direction){const p=lastDraw.get(key);return status(key,p?.action||action,p?.direction||direction);},preload,prepare,frameAt,install,fruits,HURT_SECONDS,reportMissing,diagnostics:()=>[...errors.values()]};
+ root.MareSpriteCombatV2={hurt,hurtProgress,resolve,draw,monster,hasMonster,monsterScale,monsterHeight,monsterRenderHeight,status,visualStatus(key,action,direction){const p=lastDraw.get(key);return status(key,p?.action||action,p?.direction||direction);},preload,prepare,frameAt,install,fruits,HURT_SECONDS,reportMissing,diagnostics:()=>[...errors.values()]};
  install();
 })(globalThis);
