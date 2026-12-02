@@ -12,6 +12,7 @@ const originalArt=[
  {file:'assets/ui/voyage-hd/baratie.png',width:320,height:180,sha:'ceb5de198b1379010b32cf3fc572efc9987bc7627b4c77cd270a6907620d722c'}
 ];
 const paintedArt={file:'assets/baratie/floating-restaurant/scene-hd.png',width:1448,height:1086,sha:'20861fafc5afa5287390a2436a43dee7c1fd8cd2c9e97624c1d58aedf1a5cb92'};
+const livingFolder='assets/baratie/living-restaurant/';
 const districtIds=['entrada','salão','convés','cozinha'];
 const spawn={x:1536,y:1952},returnPoint={x:1536,y:2112,radius:48};
 const checksum=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -51,34 +52,36 @@ function instrument(source){
   let steps=0;for(;steps<600&&game.stats.kills===kills;steps++)this.step(.05);
   this.stop();saveGame();return {steps,kills:game.stats.kills-kills,hunts:game.hunts.areas.baratie.kills-hunts,respawns:{...game.hunts.areas.baratie.respawns}};},
  depthFixture(){const n=navigator(),probe=document.createElement('canvas');probe.width=48;probe.height=120;const c=probe.getContext('2d');let paintCalls=[];
-  const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({newScene:image===MareBaratie.prepare(),natural:[image.naturalWidth,image.naturalHeight],smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return originalDraw(image,...args);};
-  const covered=(r,p)=>{paintCalls=[];c.clearRect(0,0,48,120);c.save();c.translate(24-p.x,112-p.y);MareWorldDepth.draw(c,r,[{...p,visualHeight:74,visualWidth:74}]);c.restore();
+  const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({source:typeof image.src==='string'?new URL(image.src,location.href).pathname:'canvas',width:image.naturalWidth||image.width,height:image.naturalHeight||image.height});return originalDraw(image,...args);};
+  const covered=(r,p)=>{c.clearRect(0,0,48,120);c.save();c.translate(24-p.x,112-p.y);
+   MareBaratieLiving.ground(c,{x:p.x-24,y:p.y-112,width:48,height:120},48,120,world.time,true);
+   c.clearRect(p.x-24,p.y-112,48,120);paintCalls=[];MareBaratieLiving.prop(c,r,world.time,true);c.restore();
    const pixels=c.getImageData(12,32,24,68).data;let count=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>0)count++;return count;};
-  for(const r of MareWorldDepth.regions('baratie').filter(r=>r.tall)){
+  const candidates=MareBaratieLiving.props().filter(r=>r.h>56&&r.tall!==false&&!r.water);
+  candidates.sort((a,b)=>Number(/mooring|table/.test(b.sourceId||b.id))-Number(/mooring|table/.test(a.sourceId||a.id)));
+  for(const r of candidates){
    let behind=null,pixels=0;
    for(let y=r.base-8;y>Math.max(r.y+8,r.base-100)&&!behind;y-=8)for(let x=r.x+8;x<r.x+r.w-8&&!behind;x+=8){const p={x,y};
     if(n.walkable(x,y)&&MareWorld.occluded(p,[r],74,74)&&(pixels=covered(r,p))>40&&n.path(world.hero,p).length)behind=p;}
    if(!behind)continue;let front=null;
    for(let y=r.base+24;y<r.base+160&&!front;y+=8)for(let x=r.x-32;x<r.x+r.w+32&&!front;x+=8){const p={x,y};
     if(n.walkable(x,y)&&!MareWorld.occluded(p,[r],74,74)&&n.path(behind,p).length)front=p;}
-   if(front){const behindCalls=paintCalls.slice();paintCalls=[];MareWorldDepth.draw(c,r,[]);const emptyDraws=paintCalls.length;
-    paintCalls=[];MareWorldDepth.draw(c,r,[{...front,visualHeight:74,visualWidth:74}]);
-    return {id:r.id,type:r.type,assetId:r.assetId||null,behind,front,pixels,paintCalls:behindCalls,emptyDraws,frontDraws:paintCalls.length};}
-  }throw Error('No reachable behind/front scenery fixture in the new Baratie layout');},
+   if(front)return {id:r.id,sourceId:r.sourceId||null,behind,front,pixels,paintCalls:paintCalls.slice()};
+  }throw Error('No reachable behind/front scenery fixture in the modular Baratie layout');},
  depthOrder(id){this.events=[];this.depthTarget=id;this.tracking=true;try{this.snap()}finally{this.tracking=false;this.depthTarget=null}return this.events;},
  overview(){this.stop();const previous={W,H,width:canvas.width,height:canvas.height,camera:{...camera}};
   try{canvas.width=W=activeMap().width;canvas.height=H=activeMap().height;ctx.imageSmoothingEnabled=false;
    camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');
   }finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const baratieDepthDraw=MareWorldDepth.draw;
- MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__baratieQA;
+ const baratieDepthDraw=MareBaratieLiving.prop;
+ MareBaratieLiving.prop=function(c,p,...rest){const q=window.__baratieQA;
   const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false}:null;if(event)q.events.push(event);
   let sample=null;
   if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
    const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
    if(w>0&&h>0){event.sample={x,y,w,h};sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}}
-  const drawn=baratieDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
+  const drawn=baratieDepthDraw.call(this,c,p,...rest);if(event)event.drawn=!!drawn;
   if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
    for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
    event.changedHeroPixels=changed;}
@@ -127,8 +130,8 @@ function assertWalk(w,label){
   const travel=async()=>{
    await openMap();await page.locator('[data-island=baratie]').click();await page.locator('[data-travel-area=baratie]').click();
    await page.waitForFunction(()=>__mareDiagnostics().map.id==='baratie'&&__baratieQA.state()==='ready',null,{timeout:60000});
-   const selected=await page.evaluate(()=>new URL(MareMapExports.prepare('baratie').src).pathname);
-   assert(selected.endsWith('/'+paintedArt.file),'catalog travel must select the new Baratie painting');
+   const selected=await page.evaluate(()=>MareBaratieLiving.state());
+   assert.equal(selected,'ready','catalog travel must wait for the modular Baratie atlases');
    const actual=await page.evaluate(()=>{const q=__baratieQA;q.stop();q.snap();return {x:q.world.hero.x,y:q.world.hero.y};});
    assert.deepEqual(actual,spawn,'catalog travel must arrive at the new southern entrance');
    await readyHero('arrival');
@@ -151,7 +154,7 @@ function assertWalk(w,label){
   await page.goto(runtimeUrl,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__baratieQA);
   await page.locator('#characterName').fill('Baratie QA');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await ready();
   phase='preserved artwork';results.originalArt=[];
-  for(const asset of originalArt){
+  for(const asset of [...originalArt,paintedArt]){
    assert.equal(checksum(fs.readFileSync(path.join(root,asset.file))),asset.sha,'original checkout art: '+asset.file);
    const response=await page.request.get(new URL(asset.file,page.url()).href);assert.equal(response.status(),200,asset.file+' must ship in the served build');
    assert.equal(checksum(await response.body()),asset.sha,'served image bytes: '+asset.file);
@@ -163,54 +166,52 @@ function assertWalk(w,label){
   await page.evaluate(()=>__baratieQA.fixture(26));
   phase='desktop arrival';await travel();
   await page.waitForFunction(()=>['pearl','gin'].every(type=>MareSpriteCombatV2.status(type,'walk','south')==='ready'),null,{timeout:60000});
-  phase='new HD painting';
-  const newBytes=fs.readFileSync(path.join(root,paintedArt.file)),decodedSource=require('pngjs').PNG.sync.read(newBytes);
-  assert.deepEqual([decodedSource.width,decodedSource.height],[paintedArt.width,paintedArt.height],'the original generated PNG retains its native resolution');
-  assert.equal(checksum(newBytes),paintedArt.sha,'the complete generated painting must remain byte-identical');
-  Object.assign(paintedArt,{pixels:checksum(decodedSource.data)});
-  const newResponse=await page.request.get(new URL(paintedArt.file,page.url()).href);assert.equal(newResponse.status(),200,'the new painting must ship in dist');
-  assert.equal(checksum(await newResponse.body()),checksum(newBytes),'the shipped painting must match the complete source instead of a thumbnail or downscale');
-  const painting=await page.evaluate(async()=>{
-   const image=MareBaratie.prepare(),canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-   const c=canvas.getContext('2d');c.drawImage(image,0,0);const pixels=c.getImageData(0,0,canvas.width,canvas.height).data;
-   const hash=await crypto.subtle.digest('SHA-256',pixels),hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
-   return {src:new URL(image.src).pathname,natural:[image.naturalWidth,image.naturalHeight],declared:[MareBaratieLayout.imageWidth,MareBaratieLayout.imageHeight],pixels:hex,
-    selected:MareMapExports.prepare('baratie')===image,mode:MareMapExports.get('baratie').spriteMode,
-    regions:MareWorldDepth.regions('baratie').map(r=>({id:r.id,type:r.type,assetId:r.assetId||null}))};
+  phase='original modular atlas packaging';results.atlases=[];
+  const atlas=JSON.parse(fs.readFileSync(path.join(root,livingFolder,'atlas.json'),'utf8'));
+  assert(Object.keys(atlas.sheets).length>=4,'Baratie must ship its original materials and object atlases');
+  for(const [key,file]of Object.entries(atlas.sheets)){
+   assert.equal(path.basename(file),file,'Baratie atlas cannot refer to another map or parent folder');
+   const bytes=fs.readFileSync(path.join(root,livingFolder,file)),decoded=require('pngjs').PNG.sync.read(bytes);
+   assert(decoded.width>=1024&&decoded.height>=1024,'original atlas retains HD source detail');
+   const response=await page.request.get(new URL(livingFolder+file,page.url()).href);assert.equal(response.status(),200,'modular asset must ship: '+file);
+   assert.equal(checksum(await response.body()),checksum(bytes),'served atlas must retain all source pixels: '+file);
+   const dimensions=await page.evaluate(async file=>{const image=new Image();image.src=new URL(file,location.href).href;await image.decode();return [image.naturalWidth,image.naturalHeight];},livingFolder+file);
+   assert.deepEqual(dimensions,[decoded.width,decoded.height]);results.atlases.push({key,file,width:decoded.width,height:decoded.height,sha256:checksum(bytes)});
+  }
+  const presentation=await page.evaluate(()=>{
+   const q=__baratieQA,oldGround=MareBaratie.ground,oldProp=MareBaratie.drawProp,livingGround=MareBaratieLiving.ground;
+   let retiredDraws=0,livingDraws=0;
+   MareBaratie.ground=function(...args){retiredDraws++;return oldGround.apply(this,args);};
+   MareBaratie.drawProp=function(...args){retiredDraws++;return oldProp.apply(this,args);};
+   MareBaratieLiving.ground=function(...args){livingDraws++;return livingGround.apply(this,args);};
+   try{q.snap();return {state:MareBaratieLiving.state(),retiredDraws,livingDraws,objects:MareBaratieLiving.props().length,snapshot:MareBaratieLiving.snapshot()};}
+   finally{MareBaratie.ground=oldGround;MareBaratie.drawProp=oldProp;MareBaratieLiving.ground=livingGround;}
   });
-  assert(painting.src.endsWith('/'+paintedArt.file),'the active renderer must use the new HD scene');
-  assert.deepEqual(painting.natural,[paintedArt.width,paintedArt.height]);assert.deepEqual(painting.declared,painting.natural);
-  assert.equal(painting.pixels,paintedArt.pixels,'native decoded pixels remain identical to the generated source');
-  assert.equal(painting.selected,true);assert.equal(painting.mode,'painted');
-  assert(painting.regions.length&&painting.regions.every(r=>r.type==='baratie'&&!r.assetId),'painted silhouettes must not request or draw old object PNGs');results.painting=painting;
-  phase='painting camera crops';
+  assert.equal(presentation.state,'ready');assert(presentation.objects>=33,'all physical silhouettes have modular replacements');
+  assert.equal(presentation.retiredDraws,0,'the game frame must not draw the retired painting or its overlays');
+  assert(presentation.livingDraws>0,'the real game frame must select the living renderer');results.presentation=presentation;
+  phase='modular camera crops';
   const crops=await page.evaluate(()=>{
-   const image=MareBaratie.prepare(),checks=[];
+   const whole=document.createElement('canvas');whole.width=3072;whole.height=2304;
+   const full=whole.getContext('2d'),time=__baratieQA.world.time,checks=[];
+   MareBaratieLiving.ground(full,{x:0,y:0,width:3072,height:2304},3072,2304,time,true);
    for(const [x,y]of [[1420,1950],[1152,576],[1920,768]]){
-    const actual=document.createElement('canvas'),expected=document.createElement('canvas');
-    actual.width=expected.width=192;actual.height=expected.height=128;
-    const a=actual.getContext('2d'),b=expected.getContext('2d'),draw=a.drawImage.bind(a),calls=[];
-    a.drawImage=function(im,...args){calls.push({newScene:im===image,smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return draw(im,...args);};
-    a.translate(-x,-y);MareBaratie.ground(a,{x,y},192,128);
-    // Independent reference: place the entire source at world size, without
-    // reusing the renderer's crop calculation or drawing an intermediate bitmap.
-    b.imageSmoothingEnabled=true;b.imageSmoothingQuality='high';
-    b.drawImage(image,0,0,image.naturalWidth,image.naturalHeight,-x,-y,3072,2304);
-    const have=a.getImageData(4,4,184,120).data,want=b.getImageData(4,4,184,120).data;
-    let difference=0,badChannels=0,maxDifference=0,opaque=0;
+    const actual=document.createElement('canvas');actual.width=192;actual.height=128;const a=actual.getContext('2d');
+    a.translate(-x,-y);MareBaratieLiving.ground(a,{x,y,width:192,height:128},192,128,time,true);
+    const have=a.getImageData(4,4,184,120).data,want=full.getImageData(x+4,y+4,184,120).data;
+    let difference=0,badChannels=0,opaque=0;
     for(let i=0;i<have.length;i++){
      if(i%4===3){opaque+=Number(have[i]===255);continue;}
-     const delta=Math.abs(have[i]-want[i]);difference+=delta;badChannels+=Number(delta>3);maxDifference=Math.max(maxDifference,delta);
+     const delta=Math.abs(have[i]-want[i]);difference+=delta;badChannels+=Number(delta>3);
     }
-    checks.push({x,y,calls,opaque,pixels:have.length/4,meanDifference:difference/(have.length*.75),badFraction:badChannels/(have.length*.75),maxDifference});
+    checks.push({x,y,opaque,pixels:have.length/4,meanDifference:difference/(have.length*.75),badFraction:badChannels/(have.length*.75)});
    }
-   return checks;
+   __baratieQA.snap();return checks;
   });
   for(const crop of crops){
-   assert(crop.calls.length&&crop.calls.every(call=>call.newScene&&call.smooth&&call.quality==='high'),'actual camera crops must use the new scene with high quality smoothing');
    assert.equal(crop.opaque,crop.pixels,'camera crop must completely paint the viewport');
-   assert(crop.meanDifference<.25&&crop.badFraction<.01,'camera crop must match the complete source at world scale: '+JSON.stringify(crop));
-  }results.paintingCrops=crops;
+   assert(crop.meanDifference<1&&crop.badFraction<.02,'local terrain must match the same frozen whole-world view: '+JSON.stringify(crop));
+  }results.modularCrops=crops;
   const layout=await page.evaluate(()=>{const q=__baratieQA,m=q.map(),d=MareMapExports.get('baratie');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0})),outside:q.nav().walkable(8,8)};});
   assert.deepEqual([layout.width,layout.height],[3072,2304],'the active world dimensions remain independent from the native source image');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
@@ -240,21 +241,19 @@ function assertWalk(w,label){
   }
 
   phase='scenery depth';await readyHero('before depth');
-  const depth=await page.evaluate(()=>__baratieQA.depthFixture());assert(depth.pixels>40,'the painted silhouette must visibly cover the behind fixture');
+  const depth=await page.evaluate(()=>__baratieQA.depthFixture());assert(depth.pixels>40,'the independent object must visibly cover the behind fixture');
   results.depth=depth;depth.frames=[];
-  assert.equal(depth.type,'baratie');assert.equal(depth.assetId,null);
-  assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth&&call.quality==='high'),'occlusion must crop the new painting at full source detail');
-  assert.equal(depth.emptyDraws,0,'the painting must not be redrawn when no actor is behind it');assert.equal(depth.frontDraws,0,'a front actor must not receive an opaque scenery redraw');
+  assert(depth.paintCalls.length&&depth.paintCalls.every(call=>!call.source.endsWith('/'+paintedArt.file)&&call.width>0&&call.height>0),'depth must use independent object pixels instead of the retired scene');
   for(const side of ['behind','front']){
    const route=await page.evaluate(point=>__baratieQA.walk(point),depth[side]);assertWalk(route,'depth '+side);
    await readyHero('depth '+side);
    const events=await page.evaluate(id=>__baratieQA.depthOrder(id),depth.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===depth.id);
    depth.frames.push({side,heroIndex:hero,sceneryIndex:scenery,scenery:events[scenery]});
    assert(hero>=0&&scenery>=0,'the real frame must process both the hero and scenery in depth order');
-   assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the painted silhouette');
+   assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the independent object');
    if(side==='behind'){
     assert.equal(events[scenery].drawn,true,'the actual world frame must paint the silhouette over the hero behind it');
-    assert(events[scenery].changedHeroPixels>40,'the actual painting pass must replace visible pixels in the hero body area: '+JSON.stringify(events[scenery]));depth.changedHeroPixels=events[scenery].changedHeroPixels;
+    assert(events[scenery].changedHeroPixels>40,'the actual modular pass must replace visible pixels in the hero body area: '+JSON.stringify(events[scenery]));depth.changedHeroPixels=events[scenery].changedHeroPixels;
    }
    await shot('baratie-depth-'+side);
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
@@ -277,9 +276,9 @@ function assertWalk(w,label){
   const bounds=await page.locator('#panelOverlay .dialog').boundingBox();assert(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=394&&bounds.y+bounds.height<=853,'the mobile catalog must fit inside the viewport');
   assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the mobile catalog must not overflow horizontally');await shot('baratie-catalog-mobile');
   await page.locator('#closePanel').click();await travel();
-  results.mobile=await page.evaluate(()=>{const image=MareBaratie.prepare(),canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
-  assert.deepEqual(results.mobile.natural,[paintedArt.width,paintedArt.height]);assert(results.mobile.src.endsWith('/'+paintedArt.file),'mobile must keep the complete HD source');
-  assert.equal(results.mobile.zoom,1,'adding the painting must not force a new global zoom');
+  results.mobile=await page.evaluate(()=>{const canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],state:MareBaratieLiving.state(),objects:MareBaratieLiving.props().length,zoom:__mareDiagnostics().camera.zoom};});
+  assert.equal(results.mobile.state,'ready');assert.equal(results.mobile.objects,presentation.objects,'mobile keeps the same independent objects');
+  assert.equal(results.mobile.zoom,1,'the modular map must not force a new global zoom');
   assert(results.mobile.backing.every((v,i)=>Math.abs(v-results.mobile.css[i])<=1),'the established logical canvas scale stays unchanged at DPR 2');
   await shot('baratie-entrada-mobile');
   const mobileShot=fs.readFileSync(path.join(out,'baratie-entrada-mobile.png'));

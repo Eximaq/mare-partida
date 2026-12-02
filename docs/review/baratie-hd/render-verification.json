@@ -1,0 +1,118 @@
+{
+  "renderer": "MareBaratieLiving through @napi-rs/canvas",
+  "browserPlaytest": false,
+  "scope": "Cenário real; não valida HUD DOM nem sessão multiplayer.",
+  "world": {
+    "width": 3072,
+    "height": 2304
+  },
+  "spawnWalkable": true,
+  "objects": 58,
+  "captures": [
+    {
+      "file": "Baratie_Visao_Geral.jpg",
+      "width": 1536,
+      "height": 1152,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 2304,
+        "zoom": 0.5
+      },
+      "point": null
+    },
+    {
+      "file": "Baratie_Camera_Desktop.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 853,
+        "y": 804.5600000000001,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "point": {
+        "x": 1536,
+        "y": 1250
+      }
+    },
+    {
+      "file": "Baratie_Cozinha.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 1377,
+        "y": 414.55999999999995,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "point": {
+        "x": 2060,
+        "y": 860
+      }
+    },
+    {
+      "file": "Baratie_Camera_Mobile.png",
+      "width": 390,
+      "height": 844,
+      "camera": {
+        "x": 1341,
+        "y": 760.48,
+        "width": 390,
+        "height": 844,
+        "zoom": 1
+      },
+      "point": {
+        "x": 1536,
+        "y": 1250
+      }
+    }
+  ],
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 58,
+    "physicalObjects": 33,
+    "visibleObjects": 14,
+    "ambientTime": 4.2,
+    "paused": false,
+    "originalSheets": 4
+  },
+  "renderMs": 3003,
+  "video": {
+    "file": "Baratie_Movimento.mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 20,
+    "duration": 8,
+    "sections": [
+      {
+        "start": 0,
+        "end": 4,
+        "name": "Restaurante e mar",
+        "camera": {
+          "x": -512,
+          "y": 0,
+          "width": 4096,
+          "height": 2304,
+          "zoom": 0.3125
+        }
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "name": "Fogo e vapor da cozinha",
+        "camera": {
+          "x": 1420,
+          "y": 442.4000000000001,
+          "width": 1280,
+          "height": 720,
+          "zoom": 1
+        }
+      }
+    ]
+  }
+}

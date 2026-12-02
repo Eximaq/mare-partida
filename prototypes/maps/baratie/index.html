@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183e40">
+  <title>Baratie · Kaizoku Idle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="voyage" aria-label="Explore o Baratie">
+    <canvas id="baratie-canvas" tabindex="0" aria-label="Mapa do Baratie. Clique ou toque no convés para caminhar. Também pode usar WASD ou as setas."></canvas>
+    <header class="bridge">
+      <div class="identity"><span class="brand">Kaizoku Idle</span><h1>Baratie</h1><span id="district-name" class="district-name">Passarela de chegada</span></div>
+      <nav class="tools" aria-label="Controles do mapa">
+        <button id="overview" type="button" aria-pressed="false">Visão geral</button>
+        <button id="ambient" type="button" aria-pressed="true">Ambiente <span id="ambient-value">ligado</span></button>
+        <div class="zoom" role="group" aria-label="Zoom do mapa">
+          <button id="zoom-out" type="button" aria-label="Diminuir zoom">−</button>
+          <output id="zoom-value" aria-live="polite">100%</output>
+          <button id="zoom-in" type="button" aria-label="Aumentar zoom">+</button>
+        </div>
+        <button id="restart" type="button" aria-label="Voltar à chegada"><span class="long-label">Chegada</span><span class="short-label" aria-hidden="true">↺</span></button>
+      </nav>
+    </header>
+    <aside class="compass" aria-label="Posição no restaurante">
+      <div class="compass-heading"><span>East Blue</span><span aria-hidden="true">N ↑</span></div>
+      <canvas id="minimap" width="192" height="144" tabindex="0" role="button" aria-label="Minimapa. Clique para caminhar; pressione Enter para alternar a visão geral."></canvas>
+    </aside>
+    <nav class="destinations" aria-label="Caminhar até um setor">
+      <button type="button" data-district="entrada">Convés sul</button>
+      <button type="button" data-district="salão">Salão</button>
+      <button type="button" data-district="convés">Plataforma leste</button>
+      <button type="button" data-district="cozinha">Cozinha</button>
+    </nav>
+    <div class="touch-pad" role="group" aria-label="Direcional de caminhada">
+      <button type="button" data-key="ArrowUp" aria-label="Caminhar para cima">↑</button>
+      <button type="button" data-key="ArrowLeft" aria-label="Caminhar para a esquerda">←</button>
+      <button type="button" data-key="ArrowDown" aria-label="Caminhar para baixo">↓</button>
+      <button type="button" data-key="ArrowRight" aria-label="Caminhar para a direita">→</button>
+    </div>
+    <p class="walk-hint">Clique no convés para caminhar <span>· WASD / setas · M: mapa</span></p>
+    <div id="loading" class="loading" role="status"><strong>Baratie</strong><span>Preparando o restaurante…</span></div>
+    <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <script src="../../../world-map-exports-data.js"></script>
+  <script src="../../../baratie-map-data.js"></script>
+  <script src="../../../world-map-exports.js"></script>
+  <script src="../../../world-system.js"></script>
+  <script src="../../../world-ambient-motion.js"></script>
+  <script src="../../../baratie-living-data.js"></script>
+  <script src="../../../baratie-living.js"></script>
+  <script src="controller.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

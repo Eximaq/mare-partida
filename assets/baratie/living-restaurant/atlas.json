@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "sheets": {
+    "architecture": "architecture.png",
+    "interiors": "interiors.png",
+    "nautical": "nautical.png",
+    "materials": "materials.png"
+  },
+  "frames": {
+    "restaurant": {
+      "sheet": "architecture",
+      "rect": [
+        18,
+        25,
+        1492,
+        471
+      ]
+    },
+    "fishHead": {
+      "sheet": "architecture",
+      "rect": [
+        24,
+        593,
+        434,
+        369
+      ]
+    },
+    "fishTail": {
+      "sheet": "architecture",
+      "rect": [
+        501,
+        553,
+        424,
+        443
+      ]
+    },
+    "galleyWall": {
+      "sheet": "architecture",
+      "rect": [
+        949,
+        609,
+        571,
+        335
+      ]
+    },
+    "diningTable": {
+      "sheet": "interiors",
+      "rect": [
+        16,
+        40,
+        356,
+        291
+      ]
+    },
+    "range": {
+      "sheet": "interiors",
+      "rect": [
+        409,
+        16,
+        334,
+        314
+      ],
+      "effects": {
+        "fire": [
+          0.515,
+          0.865
+        ],
+        "opening": [
+          0.245,
+          0.65,
+          0.51,
+          0.28
+        ],
+        "steam": [
+          0.37,
+          0.2
+        ]
+      }
+    },
+    "prepCounter": {
+      "sheet": "interiors",
+      "rect": [
+        773,
+        56,
+        374,
+        266
+      ]
+    },
+    "sink": {
+      "sheet": "interiors",
+      "rect": [
+        1163,
+        52,
+        354,
+        270
+      ]
+    },
+    "wineCabinet": {
+      "sheet": "interiors",
+      "rect": [
+        26,
+        351,
+        333,
+        317
+      ]
+    },
+    "provisions": {
+      "sheet": "interiors",
+      "rect": [
+        384,
+        393,
+        383,
+        272
+      ]
+    },
+    "servingCart": {
+      "sheet": "interiors",
+      "rect": [
+        808,
+        383,
+        317,
+        284
+      ]
+    },
+    "panel": {
+      "sheet": "interiors",
+      "rect": [
+        1169,
+        367,
+        348,
+        298
+      ]
+    },
+    "lamp": {
+      "sheet": "interiors",
+      "rect": [
+        115,
+        682,
+        155,
+        324
+      ],
+      "effects": {
+        "light": [
+          0.73,
+          0.35
+        ]
+      }
+    },
+    "arch": {
+      "sheet": "interiors",
+      "rect": [
+        429,
+        703,
+        295,
+        291
+      ]
+    },
+    "chimney": {
+      "sheet": "interiors",
+      "rect": [
+        885,
+        693,
+        152,
+        305
+      ],
+      "effects": {
+        "smoke": [
+          0.75,
+          0.06
+        ]
+      }
+    },
+    "herbs": {
+      "sheet": "interiors",
+      "rect": [
+        1180,
+        732,
+        311,
+        261
+      ],
+      "effects": {
+        "foliage": true
+      }
+    },
+    "sail": {
+      "sheet": "nautical",
+      "rect": [
+        17,
+        96,
+        357,
+        358
+      ]
+    },
+    "mast": {
+      "sheet": "nautical",
+      "rect": [
+        419,
+        9,
+        325,
+        488
+      ]
+    },
+    "pennant": {
+      "sheet": "nautical",
+      "rect": [
+        777,
+        210,
+        368,
+        143
+      ]
+    },
+    "dinghy": {
+      "sheet": "nautical",
+      "rect": [
+        1178,
+        77,
+        327,
+        408
+      ]
+    },
+    "barrels": {
+      "sheet": "nautical",
+      "rect": [
+        9,
+        582,
+        369,
+        404
+      ]
+    },
+    "anchor": {
+      "sheet": "nautical",
+      "rect": [
+        402,
+        548,
+        351,
+        436
+      ]
+    },
+    "lifeRing": {
+      "sheet": "nautical",
+      "rect": [
+        801,
+        541,
+        313,
+        456
+      ]
+    },
+    "fishing": {
+      "sheet": "nautical",
+      "rect": [
+        1164,
+        553,
+        358,
+        425
+      ]
+    }
+  },
+  "materials": {
+    "deck": [
+      0,
+      0,
+      627,
+      627
+    ],
+    "galley": [
+      627,
+      0,
+      627,
+      627
+    ],
+    "sea": [
+      0,
+      627,
+      627,
+      627
+    ],
+    "parquet": [
+      627,
+      627,
+      627,
+      627
+    ]
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "title": "Kaizoku Idle — Baratie modular vivo",
+  "generatorMode": "built-in image_gen.imagegen",
+  "productionStatus": "Hooks de apresentação ativos na branch do PR #422; sem merge ou deploy.",
+  "style": {
+    "reference": "Padrão modular HD do PR #422; identidade do Baratie pré-timeskip do anime.",
+    "medium": "Ilustração 2D HD nítida com contornos delicados, madeira quente e fachadas verde-menta.",
+    "camera": "Vista elevada com fachadas frontais e topo dos objetos visível.",
+    "lighting": "Luz superior esquerda.",
+    "environmentArtReused": false
+  },
+  "files": [
+    {
+      "id": "architecture",
+      "path": "architecture.png",
+      "role": "Quatro sprites novos: restaurante, cabeça de peixe, cauda e parede da cozinha.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "prompt": "prompts.json#/0",
+      "transparentBackgroundRequested": true,
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "bytes": 2680153,
+      "sha256": "1fd2d813c68c28bdd79dff316e22bfc832d49308ccaea6a2bfc874d825396ee5",
+      "frameKeys": [
+        "restaurant",
+        "fishHead",
+        "fishTail",
+        "galleyWall"
+      ],
+      "materialKeys": [],
+      "externalLicense": null,
+      "rightsNote": "Arte gerada com image_gen.imagegen para o pedido do usuário no projeto Kaizoku Idle. Não é declarada CC0; nenhuma licença ou titularidade sobre a franquia One Piece é afirmada. Referências externas foram consultadas, sem copiar ou distribuir suas imagens.",
+      "verification": "Dimensões, modo, bytes e SHA-256 conferidos no arquivo local; retângulos do atlas conferidos dentro da imagem."
+    },
+    {
+      "id": "interiors",
+      "path": "interiors.png",
+      "role": "Doze sprites novos de mobiliário, cozinha, iluminação e decoração.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "prompt": "prompts.json#/1",
+      "transparentBackgroundRequested": true,
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "bytes": 2433322,
+      "sha256": "cde328e7663d0169760fd5f94d280d60ed772becfdc2de8bfcb89451ec089c2a",
+      "frameKeys": [
+        "diningTable",
+        "range",
+        "prepCounter",
+        "sink",
+        "wineCabinet",
+        "provisions",
+        "servingCart",
+        "panel",
+        "lamp",
+        "arch",
+        "chimney",
+        "herbs"
+      ],
+      "materialKeys": [],
+      "externalLicense": null,
+      "rightsNote": "Arte gerada com image_gen.imagegen para o pedido do usuário no projeto Kaizoku Idle. Não é declarada CC0; nenhuma licença ou titularidade sobre a franquia One Piece é afirmada. Referências externas foram consultadas, sem copiar ou distribuir suas imagens.",
+      "verification": "Dimensões, modo, bytes e SHA-256 conferidos no arquivo local; retângulos do atlas conferidos dentro da imagem."
+    },
+    {
+      "id": "nautical",
+      "path": "nautical.png",
+      "role": "Oito sprites novos de velas, mastros, bandeirola, barco e objetos náuticos.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "prompt": "prompts.json#/2",
+      "transparentBackgroundRequested": true,
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "hasAlpha": true,
+      "bytes": 2518030,
+      "sha256": "168cc442f005ea20f510fbe9fe89590910592d5777c92d49be94399514ca0157",
+      "frameKeys": [
+        "sail",
+        "mast",
+        "pennant",
+        "dinghy",
+        "barrels",
+        "anchor",
+        "lifeRing",
+        "fishing"
+      ],
+      "materialKeys": [],
+      "externalLicense": null,
+      "rightsNote": "Arte gerada com image_gen.imagegen para o pedido do usuário no projeto Kaizoku Idle. Não é declarada CC0; nenhuma licença ou titularidade sobre a franquia One Piece é afirmada. Referências externas foram consultadas, sem copiar ou distribuir suas imagens.",
+      "verification": "Dimensões, modo, bytes e SHA-256 conferidos no arquivo local; retângulos do atlas conferidos dentro da imagem."
+    },
+    {
+      "id": "materials",
+      "path": "materials.png",
+      "role": "Quatro materiais novos: convés, piso cerâmico da cozinha, mar e parquet do salão.",
+      "sourceType": "generated-original",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "generatedAt": "2026-12-02",
+      "prompt": "prompts.json#/3",
+      "transparentBackgroundRequested": false,
+      "actualFormat": "png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "hasAlpha": false,
+      "bytes": 2407689,
+      "sha256": "5fbac60eb09146a064cb3022ed21b390055cd631ded5c05e0fa10721b1c2536e",
+      "frameKeys": [],
+      "materialKeys": [
+        "deck",
+        "galley",
+        "sea",
+        "parquet"
+      ],
+      "externalLicense": null,
+      "rightsNote": "Arte gerada com image_gen.imagegen para o pedido do usuário no projeto Kaizoku Idle. Não é declarada CC0; nenhuma licença ou titularidade sobre a franquia One Piece é afirmada. Referências externas foram consultadas, sem copiar ou distribuir suas imagens.",
+      "verification": "Dimensões, modo, bytes e SHA-256 conferidos no arquivo local; retângulos do atlas conferidos dentro da imagem."
+    }
+  ],
+  "atlas": "atlas.json",
+  "spriteFrameCount": 24,
+  "materialCount": 4,
+  "placedObjectCount": 58,
+  "physicalSourceCount": 33,
+  "sharedEnvironmentalAssets": [],
+  "renderer": [
+    "baratie-living-data.js",
+    "baratie-living.js"
+  ],
+  "authoritativeContract": {
+    "width": 3072,
+    "height": 2304,
+    "spawn": {
+      "x": 1536,
+      "y": 1952
+    },
+    "encounterCount": 8,
+    "encounterTypes": [
+      "pearl",
+      "gin"
+    ],
+    "encounterLevel": 28,
+    "rulesHash": "3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f",
+    "geometryIdsAndProgressionUnchanged": true
+  },
+  "animationPreparation": {
+    "sea": "Ondas, espuma de contato e reflexos calculados no runtime, recortados fora do convés.",
+    "rigging": "Mastros fixos; velas e bandeirolas independentes deformadas pelo vento.",
+    "waterObjects": "Balanço de barcos e boia.",
+    "kitchen": "Fogo, fumaça e vapor nos pontos definidos no atlas.",
+    "ambient": "Ervas ao vento, gaivotas e luz."
+  },
+  "references": [
+    {
+      "title": "ONE PIECE.com — episódio 20",
+      "url": "https://one-piece.com/anime/20/index.html",
+      "type": "official-anime",
+      "use": "Pesquisa do restaurante e da introdução de Sanji; texto indexado, abertura direta retornou 403."
+    },
+    {
+      "title": "ONE PIECE Base — Baratie",
+      "url": "https://live-action.onepiece-base.com/location/baratie",
+      "type": "official-live-action",
+      "use": "Consulta à forma de peixe e à ambientação do restaurante; não define a paleta do anime."
+    },
+    {
+      "title": "Netflix Tudum — bastidores da construção do mundo",
+      "url": "https://www.netflix.com/tudum/articles/one-piece-live-action-behind-the-scenes",
+      "type": "official-production",
+      "use": "Pesquisa de materiais náuticos e objetos funcionais do restaurante."
+    },
+    {
+      "title": "Referência visual de fachada do Baratie no anime",
+      "url": "https://renote.net/articles/29645",
+      "type": "secondary-visual-reference",
+      "use": "Consulta à fachada verde, janelas, corrimãos e velas; nenhuma imagem incorporada."
+    }
+  ],
+  "referencePolicy": "Pesquisa visual apenas; nenhuma imagem das fontes externas é distribuída neste pacote.",
+  "verification": {
+    "imageMetadataAndHashesChecked": true,
+    "atlasRectsWithinSheets": true,
+    "canvasPreviewReport": "docs/review/baratie-hd/render-verification.json",
+    "browserPlaytest": false,
+    "browserLimitation": "Playtest pendente: launcher do Chromium indisponível/quebrado neste ambiente.",
+    "testResults": "Resultados dos testes focados devem ser registrados após a execução pelo responsável pela integração."
+  }
+}
