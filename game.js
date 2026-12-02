@@ -1362,7 +1362,9 @@
     const result=MareBossDungeons.begin(game,id,crypto.randomUUID());if(!result.ok){toast(result.message,'danger');return;}
     try{persistDungeonState(result.state);}catch(error){toast(error.message,'danger');return;}
     game=result.state;impelRun=null;dungeonRun={id,runId:result.record.runId,encounterId:result.record.encounterId};
-    MareMapExports.prepare('quest-dungeons');scene='hunt';autoPlay=!result.resume;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();
+    if(globalThis.MareBossArenaLiving)void MareBossArenaLiving.prepare().catch(()=>{});
+    else MareMapExports.prepare('quest-dungeons');
+    scene='hunt';autoPlay=!result.resume;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();
     if(!result.resume){
       const def=MareBossDungeons.byId[id],type=def.monster,base=monsterTypes[type],point=MareQuestDungeonWorld.enemySpawn;
       if(MareSpriteCombatV2Data[type])MareSpriteCombatV2.preload(type);
@@ -4236,6 +4238,7 @@
     expandedAtlas[map.id]=terrain;return terrain;
   }
   function drawBackground(){
+    if(activeMap().id==='quest-dungeons'&&globalThis.MareBossArenaLiving){MareBossArenaLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor){MareLobbyHarbor.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(/^enies-lobby(?:-0[1-5])?$/.test(activeMap().id)&&globalThis.MareEniesLiving){MareEniesLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='baratie'&&globalThis.MareBaratieLiving){MareBaratieLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
@@ -4579,7 +4582,7 @@
     ctx.save();ctx.globalAlpha*=.48;ctx.imageSmoothingEnabled=false;ctx.drawImage(lobbySilhouetteMask,left,top);ctx.restore();
   }
   function drawForegroundLayer(actors){
-    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:null;
+    const id=activeMap().id,modular=id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:null;
     const height=combatVisualHeight(world.hero),regions=modular?modular.props():MareWorldDepth.regions(activeMap().id);
     if(world.hero.visible!==false&&session.respawn<=0&&MareWorld.occluded(world.hero,regions,height,Math.max(48,height))){
       if(modular)drawLobbyHarborSilhouette(modular,regions,height);
@@ -4815,7 +4818,7 @@
     ctx.restore();
   }
   function drawEntityLayer(peers){
-    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:null;
+    const id=activeMap().id,modular=id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:null;
     const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
@@ -4847,6 +4850,7 @@
   }
   function mapImageState(){
     const id=mapKey();let image=null;
+    if(id==='quest-dungeons'&&globalThis.MareBossArenaLiving){void MareBossArenaLiving.prepare().catch(()=>{});return MareBossArenaLiving.state();}
     if(id==='lobby'&&globalThis.MareLobbyHarbor){void MareLobbyHarbor.prepare().catch(()=>{});return MareLobbyHarbor.state();}
     if(/^enies-lobby(?:-0[1-5])?$/.test(id)&&globalThis.MareEniesLiving){void MareEniesLiving.prepare().catch(()=>{});return MareEniesLiving.state();}
     if(id==='baratie'&&globalThis.MareBaratieLiving){void MareBaratieLiving.prepare().catch(()=>{});return MareBaratieLiving.state();}
@@ -4943,6 +4947,7 @@
     // Neko skill impacts use the approved claws at each actual damage event.
     for(let f of world.fx){if(['akuma_tori_albatroz','akuma_uma_uma'].includes(f.zoanVfx))continue;ctx.globalAlpha=f.fruit||f.zoanVfx||f.supaVfx?1:clamp(f.life/f.max,0,1);if(f.wolfImpact){MareWolf.drawEffect(ctx,'bleed',f.x,f.y,(world.time-f.started)*1000);}else if(f.supaVfx){MareSupaArt.draw(ctx,fruitEffectImage(MareSupaArt.animations[f.supaVfx]?.image),f.supaVfx,f.x,f.y,Date.now()-f.startedAt,{scale:MareAkuma.supaRules.radius*2/MareSupaArt.animations.slash.frames[0].w});}else if(f.zoanVfx){MareZoanArt.drawVfx(ctx,f.zoanVfx,f.followHero?world.hero.x:f.x,f.followHero?world.hero.y:f.y,{time:f.max-f.life,scale:74/48,loop:!!f.loop});}else if(f.fruit){drawFruitBurst(ctx,f.x,f.y,f.fruit,f.max-f.life);}else if(f.slash){ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y-17,29,-2.35,.2);ctx.stroke();}else if(f.ring){ctx.strokeStyle=f.color;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(f.x,f.y-4,(1-f.life/f.max)*61+6,(1-f.life/f.max)*26+5,0,0,Math.PI*2);ctx.stroke();}else {ctx.textAlign='center';ctx.font='bold '+f.size+'px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#0b2323';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}}ctx.globalAlpha=1;
     drawCombatVfx();
+    if(activeMap().id==='quest-dungeons'&&globalThis.MareBossArenaLiving)MareBossArenaLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(MareSkypiea.has(activeMap().id))MareSkypiea.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor)MareLobbyHarbor.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(/^enies-lobby(?:-0[1-5])?$/.test(activeMap().id)&&globalThis.MareEniesLiving)MareEniesLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());

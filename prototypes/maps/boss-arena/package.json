@@ -1,0 +1,14 @@
+{
+  "name": "kaizoku-idle-boss-arena-preview",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test ../../../tests/boss-arena-living-*.test.cjs",
+    "render": "node tools/render.cjs",
+    "video": "node --expose-gc tools/video.cjs",
+    "package:html": "node tools/package.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

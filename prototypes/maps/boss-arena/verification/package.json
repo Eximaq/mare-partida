@@ -1,0 +1,22 @@
+{
+  "file": "Masmorra_dos_Chefes_Preview.html",
+  "bytes": 18250657,
+  "embeddedImages": 9,
+  "embeddedScripts": [
+    "../../../boss-arena-map-data.js",
+    "../../../world-ambient-motion.js",
+    "../../../boss-arena-living-data.js",
+    "../../../boss-arena-living-terrain.js",
+    "../../../boss-arena-living.js",
+    "preview-data.js",
+    "assets/luffy/metadata.js",
+    "world.js",
+    "camera-profile.js",
+    "demo.js"
+  ],
+  "scriptBlocks": 12,
+  "externalScriptRefs": 0,
+  "syntaxPassed": true,
+  "sha256": "c12976d9f33e8a61bd3677536ac8d04d742904dd9846ed44f22db2d792ad36ac",
+  "scope": "Conteúdo e sintaxe do HTML; sem execução DOM no navegador."
+}
