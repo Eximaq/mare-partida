@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "coordinateSpace": "All rects are source-sheet pixels; pivots, effect points and effect rectangles are local to the cropped sprite.",
+  "sheets": {
+    "structures": "seven-blades-structures-v1.png",
+    "nature": "seven-blades-nature-v1.png"
+  },
+  "sourceDimensions": {
+    "structures": [
+      1536,
+      1024
+    ],
+    "nature": [
+      1536,
+      1024
+    ]
+  },
+  "nominalGrid": {
+    "columns": 3,
+    "rows": 2,
+    "cell": [
+      512,
+      512
+    ],
+    "note": "Use the measured rects; the generated gate uses the adjacent empty gutter beyond x512 without touching the next sprite."
+  },
+  "boundsMethod": {
+    "alphaThreshold": 8,
+    "padding": 4,
+    "pixelsModified": false
+  },
+  "frames": {
+    "gate": {
+      "sheet": "structures",
+      "rect": [
+        11,
+        73,
+        544,
+        412
+      ],
+      "pivot": [
+        272.5,
+        404
+      ],
+      "pivotNormalized": [
+        0.5009191176470589,
+        0.9805825242718447
+      ],
+      "effects": {
+        "opening": [
+          175,
+          229,
+          196,
+          175
+        ],
+        "openingNormalized": [
+          0.32169117647058826,
+          0.5558252427184466,
+          0.3602941176470588,
+          0.42475728155339804
+        ],
+        "contactBases": [
+          [
+            105,
+            404
+          ],
+          [
+            439,
+            404
+          ]
+        ],
+        "footBases": [
+          [
+            37,
+            366,
+            138,
+            41
+          ],
+          [
+            371,
+            366,
+            137,
+            41
+          ]
+        ]
+      },
+      "suggestedWorldSize": [
+        560,
+        424
+      ],
+      "openingWidthAtSuggestedSize": 201.76470588235293,
+      "note": "Original wider stone bases. At width560 the bottom passage is about202px; useful for physical gate corridor924–1124. Curtains above are decorative."
+    },
+    "bladeMonument": {
+      "sheet": "structures",
+      "rect": [
+        615,
+        5,
+        307,
+        502
+      ],
+      "pivot": [
+        153,
+        494
+      ],
+      "pivotNormalized": [
+        0.498371335504886,
+        0.9840637450199203
+      ],
+      "effects": {
+        "bladeTip": [
+          153,
+          8
+        ]
+      },
+      "suggestedWorldSize": [
+        256,
+        384
+      ]
+    },
+    "ruinedPillar": {
+      "sheet": "structures",
+      "rect": [
+        1159,
+        10,
+        210,
+        495
+      ],
+      "pivot": [
+        106,
+        488
+      ],
+      "pivotNormalized": [
+        0.5047619047619047,
+        0.9858585858585859
+      ],
+      "effects": {},
+      "suggestedWorldSize": [
+        144,
+        288
+      ]
+    },
+    "brazier": {
+      "sheet": "structures",
+      "rect": [
+        131,
+        537,
+        280,
+        473
+      ],
+      "pivot": [
+        139,
+        466
+      ],
+      "pivotNormalized": [
+        0.49642857142857144,
+        0.985200845665962
+      ],
+      "effects": {
+        "fire": [
+          139,
+          48
+        ],
+        "fireOpening": [
+          46,
+          30,
+          190,
+          34
+        ],
+        "smoke": [
+          139,
+          28
+        ]
+      },
+      "suggestedWorldSize": [
+        86,
+        173
+      ]
+    },
+    "swordRack": {
+      "sheet": "structures",
+      "rect": [
+        527,
+        590,
+        482,
+        374
+      ],
+      "pivot": [
+        241,
+        366
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.9786096256684492
+      ],
+      "effects": {},
+      "suggestedWorldSize": [
+        256,
+        192
+      ]
+    },
+    "banner": {
+      "sheet": "structures",
+      "rect": [
+        1147,
+        517,
+        263,
+        497
+      ],
+      "pivot": [
+        73,
+        488
+      ],
+      "pivotNormalized": [
+        0.27756653992395436,
+        0.9818913480885312
+      ],
+      "effects": {
+        "flag": [
+          95,
+          74,
+          142,
+          264
+        ],
+        "flagHinge": [
+          95,
+          74
+        ],
+        "flagAnchor": [
+          166,
+          74
+        ],
+        "flagRoot": "top",
+        "flagFixedTop": 18
+      },
+      "suggestedWorldSize": [
+        109,
+        272
+      ]
+    },
+    "pineA": {
+      "sheet": "nature",
+      "rect": [
+        17,
+        17,
+        489,
+        481
+      ],
+      "pivot": [
+        218,
+        471
+      ],
+      "pivotNormalized": [
+        0.445808,
+        0.97921
+      ],
+      "effects": {
+        "windRoot": [
+          218,
+          471
+        ],
+        "windFixedBottom": 0.15
+      },
+      "suggestedWorldSize": [
+        365,
+        486
+      ]
+    },
+    "pineB": {
+      "sheet": "nature",
+      "rect": [
+        547,
+        25,
+        446,
+        471
+      ],
+      "pivot": [
+        188,
+        463
+      ],
+      "pivotNormalized": [
+        0.421525,
+        0.983015
+      ],
+      "effects": {
+        "windRoot": [
+          188,
+          463
+        ],
+        "windFixedBottom": 0.15
+      },
+      "suggestedWorldSize": [
+        346,
+        461
+      ]
+    },
+    "mossRocks": {
+      "sheet": "nature",
+      "rect": [
+        1034,
+        169,
+        473,
+        296
+      ],
+      "pivot": [
+        237,
+        289
+      ],
+      "pivotNormalized": [
+        0.501057,
+        0.976351
+      ],
+      "effects": {},
+      "suggestedWorldSize": [
+        173,
+        115
+      ]
+    },
+    "bamboo": {
+      "sheet": "nature",
+      "rect": [
+        29,
+        572,
+        448,
+        386
+      ],
+      "pivot": [
+        183,
+        379
+      ],
+      "pivotNormalized": [
+        0.408482,
+        0.981865
+      ],
+      "effects": {
+        "windRoot": [
+          183,
+          379
+        ],
+        "windFixedBottom": 0.18
+      }
+    },
+    "coastalGrass": {
+      "sheet": "nature",
+      "rect": [
+        511,
+        713,
+        476,
+        230
+      ],
+      "pivot": [
+        230,
+        223
+      ],
+      "pivotNormalized": [
+        0.483193,
+        0.969565
+      ],
+      "effects": {
+        "windRoot": [
+          230,
+          223
+        ],
+        "windFixedBottom": 0.2
+      }
+    },
+    "floweringShrub": {
+      "sheet": "nature",
+      "rect": [
+        1045,
+        666,
+        455,
+        275
+      ],
+      "pivot": [
+        219,
+        268
+      ],
+      "pivotNormalized": [
+        0.481319,
+        0.974545
+      ],
+      "effects": {
+        "windRoot": [
+          219,
+          268
+        ],
+        "windFixedBottom": 0.22
+      }
+    }
+  }
+}

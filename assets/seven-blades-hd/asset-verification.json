@@ -1,0 +1,199 @@
+{
+  "status": "passed",
+  "sheets": [
+    {
+      "sheet": "structures",
+      "file": "seven-blades-structures-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "hasAlpha": true,
+      "bytes": 2137403,
+      "sha256": "f49e2d0aca38123ef8e735b61e15273b9335ece3a871d9a6e12bf224b441fb34"
+    },
+    {
+      "sheet": "nature",
+      "file": "seven-blades-nature-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "hasAlpha": true,
+      "bytes": 2396869,
+      "sha256": "c98d847e0eb7a493b4b1863f1aaa3c485c729a48a13290f3b976416b829ab65f"
+    },
+    {
+      "sheet": "materials",
+      "file": "seven-materials-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "channels": 3,
+      "hasAlpha": false,
+      "bytes": 2392421,
+      "sha256": "f06b1b735f23b484bc5f3390dd1d2163640e5e343dd941eb53ecfe35fd1fa809"
+    }
+  ],
+  "frameCount": 12,
+  "checks": [
+    {
+      "key": "gate",
+      "rect": [
+        11,
+        73,
+        544,
+        412
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 2
+    },
+    {
+      "key": "bladeMonument",
+      "rect": [
+        615,
+        5,
+        307,
+        502
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 2
+    },
+    {
+      "key": "ruinedPillar",
+      "rect": [
+        1159,
+        10,
+        210,
+        495
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 2
+    },
+    {
+      "key": "brazier",
+      "rect": [
+        131,
+        537,
+        280,
+        473
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 2
+    },
+    {
+      "key": "swordRack",
+      "rect": [
+        527,
+        590,
+        482,
+        374
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 1
+    },
+    {
+      "key": "banner",
+      "rect": [
+        1147,
+        517,
+        263,
+        497
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 2
+    },
+    {
+      "key": "pineA",
+      "rect": [
+        17,
+        17,
+        489,
+        481
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 3
+    },
+    {
+      "key": "pineB",
+      "rect": [
+        547,
+        25,
+        446,
+        471
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 4
+    },
+    {
+      "key": "mossRocks",
+      "rect": [
+        1034,
+        169,
+        473,
+        296
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 2
+    },
+    {
+      "key": "bamboo",
+      "rect": [
+        29,
+        572,
+        448,
+        386
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 3
+    },
+    {
+      "key": "coastalGrass",
+      "rect": [
+        511,
+        713,
+        476,
+        230
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 3
+    },
+    {
+      "key": "floweringShrub",
+      "rect": [
+        1045,
+        666,
+        455,
+        275
+      ],
+      "pivotValid": true,
+      "maxEdgeAlpha": 3
+    }
+  ],
+  "alphaPoints": [
+    {
+      "x": 300,
+      "y": 300,
+      "alpha": 0
+    },
+    {
+      "x": 280,
+      "y": 400,
+      "alpha": 0
+    },
+    {
+      "x": 300,
+      "y": 465,
+      "alpha": 0
+    },
+    {
+      "x": 565,
+      "y": 300,
+      "alpha": 0
+    },
+    {
+      "x": 1000,
+      "y": 300,
+      "alpha": 0
+    }
+  ],
+  "errors": [],
+  "method": "Read-only PNG metadata and pixel-alpha inspection through sharp. No pixels modified."
+}

@@ -1,6 +1,6 @@
 # Padrão de ambiente vivo
 
-Por solicitação do proprietário, este é o padrão para todas as atualizações de mapas: objetos independentes, terrenos legíveis e animação ambiente suave onde houver elementos apropriados. Está aplicado ao lobby modular e ao protótipo Vila Dawn V4. A brisa tem ritmo comum, com fase própria para cada objeto. O piso permanece estável; a areia soprada é uma camada discreta, e a água animada fica restrita ao mar. A animação não altera colisões, pontos de interação, navegação ou saves.
+Por solicitação do proprietário, este é o padrão para todas as atualizações de mapas: objetos independentes, terrenos legíveis e animação ambiente suave onde houver elementos apropriados. Está aplicado ao lobby modular, ao protótipo Vila Dawn V4 e à arena do [Desafio das Sete Lâminas](SEVEN-BLADES-HD.md), entre os mapas do PR #422. A brisa tem ritmo comum, com fase própria para cada objeto. O piso permanece estável; a areia soprada é uma camada discreta, e a água animada fica restrita ao mar. A animação não altera colisões, pontos de interação, navegação ou saves.
 
 `world-ambient-motion.js` fornece `MareAmbientMotion` no navegador e os mesmos exports em Node. Não cria timers nem consulta DOM. O renderer do mapa chama os helpers no seu próprio frame, com **tempo em segundos**.
 
@@ -49,6 +49,8 @@ function drawEnvironment(ctx, worldSeconds, paused, camera) {
 - `shipPose(t,id,reduced)` retorna `{x,y,rotation}`; `rotation` usa radianos. A transformação deve abranger casco e mastro juntos. A vela pode receber `cloth` adicional.
 
 O renderer deve limitar os objetos desenhados ao viewport. Terreno, sombras estáticas e recortes devem ser preparados uma vez. Somente os objetos visíveis e efeitos locais mudam por frame; não reconstruir o mapa inteiro para animar o mar.
+
+Quando a costa física segue uma grade, as frentes de espuma podem usar curvas contínuas suavizadas, como em `seven-blades-world.js`, com o mesmo relógio ambiental e recorte obrigatório na água. Essa suavização pertence somente à apresentação: o contorno físico e a máscara navegável continuam intactos. Em estandartes pendurados, preserve também a bainha superior no sprite estático antes de animar o tecido abaixo dela.
 
 ## Verificação do módulo
 

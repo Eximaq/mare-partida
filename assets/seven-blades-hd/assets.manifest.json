@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "title": "Desafio das Sete Lâminas — original HD sanctuary assets",
+  "mapId": "arena-espadachins",
+  "worldSize": [
+    2048,
+    1792
+  ],
+  "createdAt": "2026-12-02",
+  "style": "Crisp outlined HD hand-illustrated coastal sanctuary with jade stone, dark timber, burgundy and cream details; upper-left light; visible top surfaces.",
+  "frameMetadata": "atlas.json",
+  "verification": "asset-verification.json",
+  "promptMetadata": "prompts.json",
+  "materialMetadata": "materials.manifest.json",
+  "generation": {
+    "tool": "OpenAI built-in image_gen",
+    "finalAtlases": 3,
+    "objectAtlases": 2,
+    "materialAtlases": 1,
+    "objectCount": 12,
+    "selectedStructuresVersion": 1,
+    "selectedNatureVersion": 1,
+    "selectedMaterialsVersion": 1
+  },
+  "conceptReferences": [
+    {
+      "url": "https://one-piece.com/anime/509/index.html",
+      "role": "Parent-supplied narrative inspiration reference; no image from this page imported."
+    },
+    {
+      "url": "https://one-piece.com/anime/61598/index.html",
+      "role": "Parent-supplied narrative inspiration reference; no image from this page imported."
+    }
+  ],
+  "styleReferences": [
+    {
+      "path": "prototypes/maps/dawn/assets/dawn-props-v2.png",
+      "role": "Visual style input for structures."
+    },
+    {
+      "path": "assets/lobby-harbor-hd/lobby-buildings-v1.png",
+      "role": "Visual style input for structures."
+    },
+    {
+      "path": "prototypes/maps/dawn/assets/dawn-nature-v2.png",
+      "role": "Visual style input for nature."
+    }
+  ],
+  "provenance": {
+    "origin": "Original assets generated for this project. Supplied references were used for visual style, not composited into outputs.",
+    "rights": "AI-generated content under applicable platform terms; no third-party texture or sprite license is asserted.",
+    "credit": "Original generated game art for Projeto IDLE / Kaizoku Idle"
+  },
+  "assets": [
+    {
+      "sheet": "structures",
+      "file": "seven-blades-structures-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "hasAlpha": true,
+      "bytes": 2137403,
+      "sha256": "f49e2d0aca38123ef8e735b61e15273b9335ece3a871d9a6e12bf224b441fb34",
+      "id": "structures",
+      "role": "Six original sanctuary structures and props",
+      "sourceType": "original-ai-generated",
+      "generator": "OpenAI built-in image_gen",
+      "format": "PNG",
+      "processing": "Native output copied without resize, recolor, pixel editing or alpha modification.",
+      "provenance": {
+        "promptId": "structures-v1",
+        "promptFile": "prompts.json",
+        "originalOutput": "exec-63e592df-ec8b-4058-8390-5a8de860508e.png",
+        "nativeCopyVerified": true
+      }
+    },
+    {
+      "sheet": "nature",
+      "file": "seven-blades-nature-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "channels": 4,
+      "hasAlpha": true,
+      "bytes": 2396869,
+      "sha256": "c98d847e0eb7a493b4b1863f1aaa3c485c729a48a13290f3b976416b829ab65f",
+      "id": "nature",
+      "role": "Six original coastal plants and rock groups",
+      "sourceType": "original-ai-generated",
+      "generator": "OpenAI built-in image_gen",
+      "format": "PNG",
+      "processing": "Native output copied without resize, recolor, pixel editing or alpha modification.",
+      "provenance": {
+        "promptId": "nature-v1",
+        "promptFile": "prompts.json",
+        "originalOutput": "exec-a877c5c0-179b-4dfa-9128-66f034cb90d7.png",
+        "nativeCopyVerified": true
+      }
+    },
+    {
+      "sheet": "materials",
+      "file": "seven-materials-v1.png",
+      "width": 1536,
+      "height": 1024,
+      "channels": 3,
+      "hasAlpha": false,
+      "bytes": 2392421,
+      "sha256": "f06b1b735f23b484bc5f3390dd1d2163640e5e343dd941eb53ecfe35fd1fa809",
+      "id": "materials",
+      "role": "Opaque terrain material atlas",
+      "sourceType": "original-ai-generated",
+      "generator": "OpenAI built-in image_gen",
+      "format": "PNG",
+      "processing": "Native output copied without resize, recolor, pixel editing or alpha modification.",
+      "provenance": {
+        "manifest": "materials.manifest.json",
+        "mode": "generate"
+      }
+    }
+  ],
+  "verificationSummary": {
+    "status": "passed",
+    "framesChecked": 12,
+    "transparency": "Structure and nature atlases have genuine RGBA transparency; tested portal opening and inter-object gaps are alpha0.",
+    "materials": "Opaque RGB atlas, as required for terrain tiling.",
+    "runtime": "Runtime integration and physical gate alignment are verified separately by the integrating agent."
+  },
+  "integrationNotes": [
+    "Use measured frame rects instead of rigid512px cell cuts: gate extends into an empty gutter without touching the next sprite.",
+    "Gate V1 is the final choice. Recommended draw size560×424; lower clear opening is about201.8px, suitable for the200px physical passage.",
+    "Banner flag is fixed at its top edge; flagRoot=top and flagFixedTop=18 are provided.",
+    "Brazier bowl contains no fire; fire and fireOpening coordinates are local to its crop.",
+    "Tree and plant wind pivots are at their local ground contacts."
+  ]
+}

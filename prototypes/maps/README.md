@@ -41,3 +41,7 @@ Validação focada do lobby: `node --test tests/world-ambient-motion.test.cjs te
 ## Loguetown
 
 A [prévia de Loguetown](loguetown/README.md) usa os mesmos módulos ligados ao jogo nesta branch. São 177 objetos independentes, 36 sprites e nove materiais gerados exclusivamente para a cidade, com praça de execução, comércio, jardins e porto animados. As rotas e encontros existentes são preservados. Abra `/prototypes/maps/loguetown/` a partir da raiz servida. Consulte [integração e verificação](../../docs/LOGUETOWN-LIVING.md). Sem merge ou publicação.
+
+## Desafio das Sete Lâminas
+
+A [prévia da arena](seven-blades/README.md) usa a apresentação integrada a `arena-espadachins`: 87 objetos independentes, 12 tipos de sprites originais e seis materiais. Pinheiros, plantas, estandartes, braseiros, mar e areia usam o padrão de ambiente vivo. As 12 entradas, os 38 colisores e o centro de duelo permanecem preservados. Mihawk aparece na prévia somente como referência de escala; o jogo mantém o chefe diário definido pelo evento. Abra `/prototypes/maps/seven-blades/` a partir da raiz servida e consulte a [integração e verificação](../../docs/SEVEN-BLADES-HD.md). Sem merge ou publicação.

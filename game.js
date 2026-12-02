@@ -4242,6 +4242,7 @@
     if(activeMap().id==='loguetown'&&globalThis.MareLoguetownLiving){MareLoguetownLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='alabasta'&&globalThis.MareAlabastaLiving){MareAlabastaLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(/^alubarna-0[1-5]$/.test(activeMap().id)&&globalThis.MareAlubarnaLiving?.state()==='ready'){MareAlubarnaLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
+    if(activeMap().id==='arena-espadachins'&&globalThis.MareSevenBlades){MareSevenBlades.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(MareMapExports.get(activeMap().id)){MareMapExports.ground(ctx,activeMap().id,camera,W,H);return;}
     if(activeMap().id==='quest-dungeons'){MareQuestDungeonWorld.ground(ctx,camera,W,H);return;}
     if(MareSkypiea.has(activeMap().id)){MareSkypiea.ground(ctx,camera,W,H);return;}
@@ -4573,7 +4574,7 @@
     ctx.save();ctx.globalAlpha*=.48;ctx.imageSmoothingEnabled=false;ctx.drawImage(lobbySilhouetteMask,left,top);ctx.restore();
   }
   function drawForegroundLayer(actors){
-    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:null;
+    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:null;
     const height=combatVisualHeight(world.hero),regions=modular?modular.props():MareWorldDepth.regions(activeMap().id);
     if(world.hero.visible!==false&&session.respawn<=0&&MareWorld.occluded(world.hero,regions,height,Math.max(48,height))){
       if(modular)drawLobbyHarborSilhouette(modular,regions,height);
@@ -4809,7 +4810,7 @@
     ctx.restore();
   }
   function drawEntityLayer(peers){
-    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:null;
+    const id=activeMap().id,modular=id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:null;
     const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
       {kind:'hero',y:world.hero.y,obj:world.hero},
@@ -4856,6 +4857,7 @@
       void MareAlubarnaLiving.prepare().catch(()=>{});
       return MareAlubarnaLiving.state();
     }
+    if(id==='arena-espadachins'&&globalThis.MareSevenBlades){void MareSevenBlades.prepare().catch(()=>{});return MareSevenBlades.state();}
     if(MareMapExports.get(id)){
       image=MareMapExports.prepare(id);
       const depth=MareWorldDepth.state(id),ground=id==='marineford'||id.startsWith('marineford-')?MareMarineford.state():id==='quest-dungeons'?MareBossArena.state():id.startsWith('alubarna-')?MareAlubarnaCity.state():id==='alabasta'?MareAlabastaDesert.state():id==='orange'?MareOrangeTown.state():id==='conchas'?MareConchasMarine.state():id==='dawn'?MareDawnVillage.state():id==='rare'?MareRareAnimals.state():id==='syrup'?MareSyrup.state():id==='baratie'?MareBaratie.state():id==='arlong'?MareArlong.state():id==='loguetown'?MareLoguetown.state():'ready';
@@ -4933,6 +4935,7 @@
     if(activeMap().id==='loguetown'&&globalThis.MareLoguetownLiving)MareLoguetownLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='alabasta'&&globalThis.MareAlabastaLiving)MareAlabastaLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(/^alubarna-0[1-5]$/.test(activeMap().id)&&globalThis.MareAlubarnaLiving?.state()==='ready')MareAlubarnaLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
+    if(activeMap().id==='arena-espadachins'&&globalThis.MareSevenBlades)MareSevenBlades.foreground(ctx,camera,W,H,world.time,ambientReduced());
     drawMapTravelMarkers('front');
     ambientWeather.draw(ctx,camera,W,H);
     ctx.restore();

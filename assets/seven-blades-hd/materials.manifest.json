@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "mapId": "arena-espadachins",
+  "asset": "seven-materials-v1.png",
+  "title": "Materiais originais do Desafio das Sete Lâminas",
+  "createdAt": "2026-12-02",
+  "generator": "OpenAI built-in image_gen",
+  "generationMode": "generate",
+  "source": "Original generated material atlas for this project; no imported textures.",
+  "dimensions": {
+    "width": 1536,
+    "height": 1024
+  },
+  "grid": {
+    "columns": 3,
+    "rows": 2,
+    "cellWidth": 512,
+    "cellHeight": 512
+  },
+  "alpha": "opaque",
+  "processing": "Native generated PNG copied without resize, recolor or postprocessing.",
+  "styleReference": "Dawn materials viewed for visual density; no image supplied to generator and no source pixels reused.",
+  "cells": {
+    "arenaStone": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "coastalLawn": [
+      512,
+      0,
+      512,
+      512
+    ],
+    "sandGravel": [
+      1024,
+      0,
+      512,
+      512
+    ],
+    "deepTealWater": [
+      0,
+      512,
+      512,
+      512
+    ],
+    "mossyShoreRock": [
+      512,
+      512,
+      512,
+      512
+    ],
+    "softEarth": [
+      1024,
+      512,
+      512,
+      512
+    ]
+  },
+  "prompt": "Use case: stylized-concept.\nAsset type: original seamless ground-material atlas for a top-down 2D HD illustrated pirate island arena game, \"Desafio das Sete Lâminas\". This is a MATERIAL SHEET, never a map or scene.\nCreate exactly one opaque 1536 x 1024 PNG with a strict 3-column x 2-row grid. Each material occupies exactly one 512 x 512 square and reaches all four edges of its square. NO borders, no gutter, no dividers, no text or labels.\nCell order left to right:\nTOP LEFT: cool pale beige-grey limestone arena floor, very quiet broad worn stone surface, delicate tiny erosion, faint sparse hairline wear, NOT a tiled pavement and no arranged bricks. The renderer will add all slab joints.\nTOP MIDDLE: jade coastal lawn material, muted sage/jade green ground with softly varied pigment and extremely fine hand-painted texture, NO grass clumps or individual plants.\nTOP RIGHT: pale beach sand with very sparse fine gravel, warm grey cream and sandy beige, calm fine-grained surface.\nBOTTOM LEFT: deep teal ocean surface material, low-contrast softly brushed water tone, only very faint long ripple traces, no foam, shore or objects.\nBOTTOM MIDDLE: dark grey-green mossy coastal rock surface material, subdued irregular weathering and small natural fracture lines, no loose boulders or objects.\nBOTTOM RIGHT: soft lightly compacted soil, muted desaturated warm taupe and beige, tiny fine grain and sparse faint scuffs, no vegetation.\nStyle: original hand-painted HD game illustration; confident soft painted color fields, subtle fine manual grain, moderate-low contrast; clean/readable enough beneath characters and combat VFX; same quiet visual density and handcrafted palette as an illustrated coastal village game. Camera perpendicular 90 degree top-down, entirely flat ground surfaces, even diffuse illumination.\nTileability: each square should have stable color at opposing edges and no large recognizable motif, no vignette, no edge shadows, no strong directional gradient. Absolutely no trees, leaves, buildings, objects, symbols, swords, arena outline, perspective, cast shadows, 3D render, photorealistic noisy texture, neon, pixel art, watercolor paper borders, grid markings, typography or watermark."
+}
