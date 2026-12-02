@@ -1,0 +1,82 @@
+{
+  "id": "cesar",
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    224,
+    224
+  ],
+  "anchor": [
+    112,
+    190
+  ],
+  "scale": 0.5357142857142857,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "baseArt": {
+    "idle": "assets/monsters/cesar-idle.png",
+    "run": "assets/monsters/cesar-run.png",
+    "attack": "assets/monsters/cesar-attack.png"
+  },
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        224,
+        896
+      ],
+      "framesPerDirection": 1,
+      "fps": 0,
+      "loop": false,
+      "sha256": "5aa299ac829a19298cd766d9985c5a1b1a1b8f4b701290f58e7d48a734a25c9d"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        1344,
+        896
+      ],
+      "framesPerDirection": 6,
+      "fps": 5,
+      "loop": true,
+      "sha256": "21945ee5e5caaa0feba0d798432e2c52fa7f17dbb1c0d7f41100cc3f9445e589"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        2464,
+        896
+      ],
+      "framesPerDirection": 11,
+      "fps": 10,
+      "loop": true,
+      "sha256": "1716a7c364f8d555f2b160f018eaac6296a6e64cc9fb3a099eba576efbb42652"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        1344,
+        896
+      ],
+      "framesPerDirection": 6,
+      "fps": 10,
+      "loop": false,
+      "sha256": "82144881d0fd8393fed6bab2e30ce36462d7a5af41ec4085a06569ef961551f7"
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        896,
+        896
+      ],
+      "framesPerDirection": 4,
+      "fps": 22.222222,
+      "loop": false,
+      "sha256": "43b690fe90b3670d3dda41a078a51bed84000602189598e957c380dab8a4287f"
+    }
+  }
+}
