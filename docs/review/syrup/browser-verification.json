@@ -1,0 +1,12 @@
+{
+  "url": "http://127.0.0.1:8765/prototypes/maps/syrup/",
+  "scope": "Isolated preview using the shipped Syrup renderer, navigation and camera; no login, production server or save tests.",
+  "checks": [],
+  "errors": [],
+  "requestsFailed": [],
+  "screenshots": [],
+  "passed": false,
+  "failure": "Chromium executable is absent; normal Playwright browser download returned HTTP 403.",
+  "status": "blocked",
+  "browserPlaytest": false
+}

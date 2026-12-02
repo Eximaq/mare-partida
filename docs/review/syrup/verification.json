@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-02",
+  "scope": "Syrup modular client renderer and isolated review preview in PR #422",
+  "tests": {
+    "command": "node --test tests/syrup-modular.test.cjs tests/syrup-modular-terrain.test.cjs tests/syrup-modular-integration.test.cjs tests/syrup-village-layout.test.cjs tests/syrup-boundary.test.cjs tests/syrup-scene-compat.test.cjs tests/world-ambient-motion.test.cjs tests/lobby-harbor-integration.test.cjs tests/baratie-living-integration.test.cjs",
+    "total": 51,
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "includes": [
+      "Original navigation, sectors, encounter contract and boundaries",
+      "Original physical bases represented by independent props",
+      "New tall decoration stays off walkable routes",
+      "Dry ramp pixels remain stable while sea pixels animate",
+      "Paused environment retains its exact pose",
+      "Terrain, entities, silhouette, readiness and foreground use the new renderer",
+      "Shared ambient motion, lobby and Baratie integration regressions after reconciling concurrent changes"
+    ]
+  },
+  "syntax": {
+    "javascript": "passed: three Syrup modules, game.js, preview demo, render and browser verification tools",
+    "python": "passed: python -m py_compile tools/build_pages.py",
+    "diffWhitespace": "passed: git diff --check"
+  },
+  "visualEvidence": {
+    "renderer": "Actual MareSyrupModular executed with @napi-rs/canvas",
+    "screenshots": [
+      "Syrup_Visao_Geral.jpg",
+      "Syrup_Detalhe.png",
+      "Syrup_Vila_Camera.png",
+      "Syrup_Canvas_Mobile.png"
+    ],
+    "video": {
+      "file": "Syrup_Mundo_Vivo.mp4",
+      "codec": "h264",
+      "width": 1366,
+      "height": 768,
+      "fps": 24,
+      "frames": 240,
+      "seconds": 10,
+      "metadataCheckedWith": "ffprobe",
+      "browserRecording": false
+    },
+    "independentReview": "No material blocker found in final code and visual review"
+  },
+  "browserPlaytest": {
+    "status": "blocked",
+    "passed": false,
+    "reason": "Chromium executable absent; normal Playwright download returned HTTP 403",
+    "details": "browser-verification.json"
+  },
+  "fullPagesBuild": {
+    "status": "blocked_in_partial_checkout",
+    "passed": false,
+    "observedError": "ModuleNotFoundError: No module named 'build_portal'",
+    "details": "Full historical export dependencies are not materialized in this sparse checkout; script syntax and Syrup packaging entries were checked."
+  },
+  "authoritativeRulesHash": "3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f",
+  "geometryChanged": false,
+  "published": false,
+  "merged": false
+}

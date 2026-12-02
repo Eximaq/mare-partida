@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "sheets": {
+    "mansion": "syrup-mansion.png",
+    "cottages": "syrup-cottages.png",
+    "props": "syrup-props.png",
+    "nature": "syrup-nature.png",
+    "materials": "syrup-materials.png",
+    "cliff": "syrup-cliff-face.png"
+  },
+  "frames": {
+    "mansion": {
+      "sheet": "mansion",
+      "rect": [
+        6,
+        16,
+        1888,
+        799
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "cottageThatch": {
+      "sheet": "cottages",
+      "rect": [
+        12,
+        92,
+        486,
+        358
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "smoke": [
+          0.72,
+          0.035
+        ]
+      }
+    },
+    "cottageTile": {
+      "sheet": "cottages",
+      "rect": [
+        529,
+        104,
+        460,
+        351
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "tavern": {
+      "sheet": "cottages",
+      "rect": [
+        999,
+        93,
+        533,
+        356
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "cottageSlate": {
+      "sheet": "cottages",
+      "rect": [
+        14,
+        578,
+        475,
+        392
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "smoke": [
+          0.77,
+          0.03
+        ]
+      }
+    },
+    "toolShed": {
+      "sheet": "cottages",
+      "rect": [
+        527,
+        617,
+        465,
+        348
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "well": {
+      "sheet": "cottages",
+      "rect": [
+        1087,
+        578,
+        378,
+        404
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "estateWall": {
+      "sheet": "props",
+      "rect": [
+        14,
+        128,
+        340,
+        175
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "gatePillar": {
+      "sheet": "props",
+      "rect": [
+        487,
+        16,
+        125,
+        337
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "gateLeaf": {
+      "sheet": "props",
+      "rect": [
+        802,
+        13,
+        195,
+        344
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "fence": {
+      "sheet": "props",
+      "rect": [
+        1097,
+        147,
+        336,
+        153
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "barrels": {
+      "sheet": "props",
+      "rect": [
+        18,
+        416,
+        335,
+        291
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "bench": {
+      "sheet": "props",
+      "rect": [
+        368,
+        500,
+        351,
+        142
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "garden": {
+      "sheet": "props",
+      "rect": [
+        732,
+        453,
+        347,
+        178
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "logs": {
+      "sheet": "props",
+      "rect": [
+        1098,
+        453,
+        335,
+        206
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "rock": {
+      "sheet": "props",
+      "rect": [
+        9,
+        789,
+        347,
+        245
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "bollard": {
+      "sheet": "props",
+      "rect": [
+        450,
+        773,
+        237,
+        277
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "rowboat": {
+      "sheet": "props",
+      "rect": [
+        770,
+        744,
+        262,
+        331
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "laundry": {
+      "sheet": "props",
+      "rect": [
+        1098,
+        778,
+        341,
+        264
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "cloth": [
+          [
+            0.14,
+            0.22,
+            0.28,
+            0.49
+          ],
+          [
+            0.46,
+            0.23,
+            0.17,
+            0.43
+          ],
+          [
+            0.67,
+            0.19,
+            0.22,
+            0.44
+          ]
+        ]
+      }
+    },
+    "oakA": {
+      "sheet": "nature",
+      "rect": [
+        7,
+        8,
+        503,
+        492
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "oakB": {
+      "sheet": "nature",
+      "rect": [
+        520,
+        25,
+        500,
+        470
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "groveTree": {
+      "sheet": "nature",
+      "rect": [
+        1062,
+        10,
+        441,
+        490
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "shrub": {
+      "sheet": "nature",
+      "rect": [
+        21,
+        639,
+        458,
+        286
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "flowers": {
+      "sheet": "nature",
+      "rect": [
+        587,
+        627,
+        338,
+        295
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "fernGrass": {
+      "sheet": "nature",
+      "rect": [
+        1036,
+        605,
+        492,
+        329
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    }
+  }
+}
