@@ -122,7 +122,8 @@ def version_asset(match):
         if relative == 'sprite-combat-v2.js':
             digest.update((ROOT / 'sprite-combat-v2-data.js').read_bytes())
             digest.update((ROOT / 'dungeon-boss-art-data.js').read_bytes())
-            for image in sorted((ROOT / 'assets/sprites-combat-v2').rglob('*.png')):
+            v2_sprites = ROOT / 'assets/sprites-combat-v2'
+            for image in sorted([*v2_sprites.rglob('*.png'), *(v2_sprites / 'zoans-hd').glob('*.webp')]):
                 digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
         asset_versions[relative] = digest.hexdigest()[:16]
     version = asset_versions[relative]
