@@ -1,0 +1,529 @@
+{
+  "map": "conchas",
+  "scene": "modular-preview-1",
+  "artDirection": "Mesmo padrão HD 2D modular da Vila Dawn V4: materiais, objetos transparentes independentes e perspectiva frontal levemente elevada.",
+  "generatedAssets": {
+    "tool": "image_gen.imagegen",
+    "transparentBackground": true,
+    "architecture": "Atlas 3×2 de quartel branco com três faixas verdes, torre, alojamento, muralha, portão aberto e restaurante FOOD FOO.",
+    "objects": "Atlas 3×2 de navio da Marinha, Zoro do início preso ao poste, canhão, guarda, braseiro sem chama pintada e sobrado."
+  },
+  "references": [
+    {
+      "url": "https://opwiki.org/wiki?filetimestamp=20091223160251&title=Datei%3AShellstown_1.PNG",
+      "use": "Referência visual da cidade e das torres brancas com faixas verdes; imagem externa não incluída no pacote."
+    },
+    {
+      "url": "https://one-piece.com/anime/index.html?category=eastblue&page=0&sort=asc",
+      "use": "Página oficial dos episódios do East Blue."
+    },
+    {
+      "repository": "Eximaq/mare-partida",
+      "commit": "6f99bc0e4fc46a4046071edc0616b3e64c1bf0ab",
+      "path": "prototypes/maps/dawn/",
+      "use": "Materiais, vegetação, câmera e animações originais da base aprovada."
+    }
+  ],
+  "rightsNote": "Fan art de One Piece produzida para o pedido do proprietário. Não se atribui licença de personagens ou marcas de terceiros. Os arquivos externos de referência não são redistribuídos.",
+  "atlases": {
+    "marineHQ": {
+      "sheet": "architecture",
+      "rect": [
+        28,
+        7,
+        444,
+        502
+      ]
+    },
+    "watchtower": {
+      "sheet": "architecture",
+      "rect": [
+        642,
+        90,
+        256,
+        406
+      ]
+    },
+    "barracks": {
+      "sheet": "architecture",
+      "rect": [
+        1029,
+        232,
+        505,
+        233
+      ]
+    },
+    "wall": {
+      "sheet": "architecture",
+      "rect": [
+        16,
+        712,
+        472,
+        212
+      ]
+    },
+    "marineGate": {
+      "sheet": "architecture",
+      "rect": [
+        529,
+        598,
+        478,
+        381
+      ]
+    },
+    "foodFoo": {
+      "sheet": "architecture",
+      "rect": [
+        1083,
+        569,
+        394,
+        423
+      ]
+    },
+    "marineShip": {
+      "sheet": "conchasObjects",
+      "rect": [
+        51,
+        7,
+        448,
+        500
+      ]
+    },
+    "zoroCross": {
+      "sheet": "conchasObjects",
+      "rect": [
+        586,
+        7,
+        364,
+        494
+      ]
+    },
+    "cannon": {
+      "sheet": "conchasObjects",
+      "rect": [
+        1063,
+        98,
+        435,
+        360
+      ]
+    },
+    "guard": {
+      "sheet": "conchasObjects",
+      "rect": [
+        182,
+        515,
+        172,
+        501
+      ]
+    },
+    "brazier": {
+      "sheet": "conchasObjects",
+      "rect": [
+        601,
+        603,
+        317,
+        369
+      ]
+    },
+    "townHouse": {
+      "sheet": "conchasObjects",
+      "rect": [
+        1041,
+        515,
+        448,
+        501
+      ]
+    },
+    "bar": {
+      "sheet": "buildings",
+      "rect": [
+        20,
+        56,
+        468,
+        435
+      ]
+    },
+    "cottage": {
+      "sheet": "buildings",
+      "rect": [
+        528,
+        57,
+        478,
+        437
+      ]
+    },
+    "cottageGreen": {
+      "sheet": "buildings",
+      "rect": [
+        1054,
+        69,
+        462,
+        421
+      ]
+    },
+    "mill": {
+      "sheet": "buildings",
+      "rect": [
+        134,
+        506,
+        241,
+        506
+      ]
+    },
+    "fisher": {
+      "sheet": "buildings",
+      "rect": [
+        488,
+        605,
+        506,
+        365
+      ]
+    },
+    "boatbuilder": {
+      "sheet": "buildings",
+      "rect": [
+        1021,
+        606,
+        496,
+        363
+      ]
+    },
+    "treeA": {
+      "sheet": "nature",
+      "rect": [
+        48,
+        62,
+        418,
+        389
+      ],
+      "pivotX": 0.478
+    },
+    "treeB": {
+      "sheet": "nature",
+      "rect": [
+        553,
+        79,
+        426,
+        368
+      ],
+      "pivotX": 0.354
+    },
+    "treeC": {
+      "sheet": "nature",
+      "rect": [
+        1123,
+        37,
+        322,
+        431
+      ],
+      "pivotX": 0.5
+    },
+    "market": {
+      "sheet": "nature",
+      "rect": [
+        95,
+        661,
+        323,
+        277
+      ]
+    },
+    "well": {
+      "sheet": "nature",
+      "rect": [
+        635,
+        712,
+        233,
+        241
+      ]
+    },
+    "pirateShip": {
+      "sheet": "nature",
+      "rect": [
+        1047,
+        539,
+        417,
+        414
+      ]
+    },
+    "boat": {
+      "sheet": "objects",
+      "rect": [
+        73,
+        720,
+        222,
+        366
+      ]
+    },
+    "rock": {
+      "sheet": "objects",
+      "rect": [
+        720,
+        798,
+        352,
+        228
+      ]
+    },
+    "supplies": {
+      "sheet": "props",
+      "rect": [
+        1037,
+        591,
+        429,
+        374
+      ]
+    },
+    "fence": {
+      "sheet": "props",
+      "rect": [
+        44,
+        178,
+        426,
+        212
+      ]
+    },
+    "bench": {
+      "sheet": "props",
+      "rect": [
+        519,
+        130,
+        436,
+        292
+      ]
+    },
+    "lamp": {
+      "sheet": "props",
+      "rect": [
+        1156,
+        18,
+        193,
+        478
+      ],
+      "pivotX": 0.17
+    },
+    "sign": {
+      "sheet": "props",
+      "rect": [
+        101,
+        548,
+        317,
+        454
+      ],
+      "pivotX": 0.49
+    },
+    "post": {
+      "sheet": "props",
+      "rect": [
+        665,
+        600,
+        143,
+        368
+      ]
+    },
+    "shrub": {
+      "sheet": "plants",
+      "rect": [
+        60,
+        164,
+        434,
+        232
+      ]
+    },
+    "coastalGrass": {
+      "sheet": "plants",
+      "rect": [
+        570,
+        128,
+        364,
+        279
+      ]
+    },
+    "fern": {
+      "sheet": "plants",
+      "rect": [
+        1030,
+        164,
+        442,
+        244
+      ]
+    },
+    "flowerShrub": {
+      "sheet": "plants",
+      "rect": [
+        51,
+        667,
+        435,
+        205
+      ]
+    },
+    "broadleaf": {
+      "sheet": "plants",
+      "rect": [
+        569,
+        647,
+        398,
+        243
+      ]
+    },
+    "yellowFlowers": {
+      "sheet": "plants",
+      "rect": [
+        1084,
+        687,
+        363,
+        172
+      ]
+    }
+  },
+  "files": [
+    {
+      "key": "architecture",
+      "path": "assets/conchas-architecture.png",
+      "bytes": 2318276,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "fed62ef80feb26242c60b0870f069e394bc2c18956d61e9a3e59245c05e4d365",
+      "gitBlob": "9695420c27d17d68aee3c7fb8e5bbc0d28789dd9",
+      "origin": "Gerado por image_gen.imagegen para Cidade das Conchas neste pedido"
+    },
+    {
+      "key": "conchasObjects",
+      "path": "assets/conchas-objects.png",
+      "bytes": 2329559,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "0a668688f80b796189d4c3e06c346dbc5c2264699913da5cfaf2d398820c2715",
+      "gitBlob": "2f49cf2c043a3f88a361a306a0e5e8f4586c665b",
+      "origin": "Gerado por image_gen.imagegen para Cidade das Conchas neste pedido"
+    },
+    {
+      "key": "materials",
+      "path": "assets/dawn-materials-v3.png",
+      "bytes": 1435375,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "1a9f5cd5e17baa233639d8057d88af3637bc06438145d94195d52d577cd88b5a",
+      "gitBlob": "f2511ddd1cd3c1fb91fc480c03f8ad024ef10ecc",
+      "origin": "Atlas aprovado de Vila Dawn V4, reutilizado sem alterar seus pixels"
+    },
+    {
+      "key": "groundDetails",
+      "path": "assets/dawn-ground-details-v3.png",
+      "bytes": 1517271,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "e9d1a860ad6dd88fe6e59a3395b24df1d3a8ab86e2f24017181b822db619dc8a",
+      "gitBlob": "44b14fb27c52cb0bd5f759a573ac8549f2856a76",
+      "origin": "Atlas aprovado de Vila Dawn V4, reutilizado sem alterar seus pixels"
+    },
+    {
+      "key": "plants",
+      "path": "assets/dawn-plants-v4.png",
+      "bytes": 1838522,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "7f09fe313e6740216ea6198ff3d27cc1bff3f76fb261460e440f7c665ea7f443",
+      "gitBlob": "210a92e969dd9b06468f75e89b64b5cb7fb8ec69",
+      "origin": "Atlas aprovado de Vila Dawn V4, reutilizado sem alterar seus pixels"
+    },
+    {
+      "key": "buildings",
+      "path": "assets/dawn-buildings-v2.png",
+      "bytes": 2401578,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "3274debebb88e47f5df4f04f091ffe43a9e8eacdcc013788a13c931602f16d8d",
+      "gitBlob": "79abbe5dc0871ff103eb6b9eb3a54735140495e9",
+      "origin": "Atlas aprovado de Vila Dawn V4, reutilizado sem alterar seus pixels"
+    },
+    {
+      "key": "nature",
+      "path": "assets/dawn-nature-v2.png",
+      "bytes": 2170017,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "1bc63eab5b3837b914aa37a8b2970d1ada0cbec060c3d6931ddbecf2815a90c2",
+      "gitBlob": "45e73fafbacf823ddf23c7185ca6d9e1d8cd564a",
+      "origin": "Atlas aprovado de Vila Dawn V4, reutilizado sem alterar seus pixels"
+    },
+    {
+      "key": "objects",
+      "path": "assets/dawn-objects.png",
+      "bytes": 2232079,
+      "width": 1448,
+      "height": 1086,
+      "sha256": "38a9af3d1518ef47f247a25f54b162f7c8c4a1a31bbd6c1d7201c929bda0555a",
+      "gitBlob": "15cbd50f09a79c8a54035cfba7188edf7ea8f096",
+      "origin": "Atlas aprovado de Vila Dawn V4, reutilizado sem alterar seus pixels"
+    },
+    {
+      "key": "props",
+      "path": "assets/dawn-props-v2.png",
+      "bytes": 1913410,
+      "width": 1536,
+      "height": 1024,
+      "sha256": "6a7071fbb7c048e8d0633856e4a985ba3ade642385bd75b2cec838e79efb51b9",
+      "gitBlob": "6185dc309558a7e187ff20ed2d23984e4dcbb9bc",
+      "origin": "Atlas aprovado de Vila Dawn V4, reutilizado sem alterar seus pixels"
+    },
+    {
+      "key": "luffyIdleSouth",
+      "path": "assets/luffy/luffy-idle-south.png",
+      "bytes": 921558,
+      "width": 2048,
+      "height": 1024,
+      "sha256": "1370bf23364e5c63741608fec6b07b143f3164f2bf6c342a1b0afed88d095a58",
+      "gitBlob": "3fb253e9b7ce9dc9f37cf272f69d4d79b12fdcfa",
+      "origin": "Sprite original de Luffy do jogo, reutilizado sem redesenho"
+    },
+    {
+      "key": "luffyIdleNorth",
+      "path": "assets/luffy/luffy-idle-north.png",
+      "bytes": 867467,
+      "width": 2048,
+      "height": 1024,
+      "sha256": "51914005de9171a209dca7dc4de372986ec61fac9acb95d64f08d78a2ba9b5b4",
+      "gitBlob": "272497f18563c5f7530391d1a9d553192221db61",
+      "origin": "Sprite original de Luffy do jogo, reutilizado sem redesenho"
+    },
+    {
+      "key": "luffyIdleEast",
+      "path": "assets/luffy/luffy-idle-east.png",
+      "bytes": 714960,
+      "width": 2048,
+      "height": 1024,
+      "sha256": "2802ea4e7430342ceafba8abfb61bb346a24f8bbd2feb99e755864370b9c6449",
+      "gitBlob": "372702aa7e8824762f26db8b62c3f03256007c1e",
+      "origin": "Sprite original de Luffy do jogo, reutilizado sem redesenho"
+    },
+    {
+      "key": "luffyWalkSouth",
+      "path": "assets/luffy/luffy-walk-south.png",
+      "bytes": 978897,
+      "width": 2048,
+      "height": 1024,
+      "sha256": "c4709c8fc9efeabb0de4c82c327cb3d78069600c56a54c62190fd73cdaf3dd25",
+      "gitBlob": "3940a7b81a15ed582fb81efe20bec82893c64baa",
+      "origin": "Sprite original de Luffy do jogo, reutilizado sem redesenho"
+    },
+    {
+      "key": "luffyWalkNorth",
+      "path": "assets/luffy/luffy-walk-north.png",
+      "bytes": 854078,
+      "width": 2048,
+      "height": 1024,
+      "sha256": "8ce68c24b7d11fa529e3ad2ae965756d3970e767fbc751f4f36d296602062a87",
+      "gitBlob": "f5837d4a8c2b400067787066f42cbc08715c7672",
+      "origin": "Sprite original de Luffy do jogo, reutilizado sem redesenho"
+    },
+    {
+      "key": "luffyWalkEast",
+      "path": "assets/luffy/luffy-walk-east.png",
+      "bytes": 902910,
+      "width": 2048,
+      "height": 1024,
+      "sha256": "714c676d2f86bdc17a85b074248b1d951d2f78c809e29a529e03e128c19fa3cb",
+      "gitBlob": "c9cff5a13bf261f97ace7aae6086eaa9d5bce0f9",
+      "origin": "Sprite original de Luffy do jogo, reutilizado sem redesenho"
+    }
+  ]
+}

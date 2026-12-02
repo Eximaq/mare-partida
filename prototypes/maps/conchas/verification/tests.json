@@ -1,0 +1,12 @@
+{
+  "tests": 41,
+  "pass": 41,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "duration_ms": 12574.070295,
+  "command": "npm test",
+  "scope": "Pacote isolado prototypes/maps/conchas; nenhuma suíte do jogo online foi declarada executada.",
+  "date": "2026-12-02"
+}

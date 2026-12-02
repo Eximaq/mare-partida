@@ -1,0 +1,97 @@
+{
+  "ready": true,
+  "renderer": "@napi-rs/canvas",
+  "player": {
+    "x": 1755,
+    "y": 1015,
+    "dir": "south",
+    "walking": false,
+    "t": 3100
+  },
+  "cameraCaptures": [
+    {
+      "file": "Cidade_das_Conchas_Camera_Cais.png",
+      "camera": {
+        "x": 853,
+        "y": 1536,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1536,
+        "y": 1968,
+        "dir": "south",
+        "walking": false,
+        "t": 3100
+      }
+    },
+    {
+      "file": "Cidade_das_Conchas_Camera_Marinha.png",
+      "camera": {
+        "x": 977,
+        "y": 491,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1660,
+        "y": 875,
+        "dir": "south",
+        "walking": false,
+        "t": 3100
+      }
+    },
+    {
+      "file": "Cidade_das_Conchas_Camera_Cidade.png",
+      "camera": {
+        "x": 347,
+        "y": 1106,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1030,
+        "y": 1490,
+        "dir": "south",
+        "walking": false,
+        "t": 3100
+      }
+    },
+    {
+      "file": "Cidade_das_Conchas_Camera_Estreita.png",
+      "camera": {
+        "x": 1350,
+        "y": 438,
+        "width": 390,
+        "height": 844,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1545,
+        "y": 860,
+        "dir": "south",
+        "walking": false
+      },
+      "scope": "Cenário Canvas em viewport estreito; HUD DOM não capturado."
+    }
+  ],
+  "layers": {
+    "terrain": 6,
+    "objects": 123,
+    "colliders": 97,
+    "interactions": 13,
+    "trees": 27,
+    "vegetation": 23,
+    "buildings": 13,
+    "animated": 71,
+    "flags": 7,
+    "braziers": 4,
+    "chimneys": 6,
+    "vessels": 2,
+    "shadows": 121
+  },
+  "renderMs": 9360
+}
