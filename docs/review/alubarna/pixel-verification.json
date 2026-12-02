@@ -1,0 +1,203 @@
+{
+  "renderer": "MareAlubarnaLiving / real PNGs / @napi-rs/canvas",
+  "browserPlaytest": false,
+  "status": "passed",
+  "checks": [
+    {
+      "name": "gate-alpha",
+      "objectId": "alubarna-city-south-arch",
+      "opening": {
+        "id": "gate-opening",
+        "x": 1536,
+        "y": 1856.35,
+        "alpha": 0
+      },
+      "pillarAlphas": [
+        253,
+        254
+      ],
+      "passed": true
+    },
+    {
+      "name": "foliage",
+      "objectId": "alubarna-living-palm-8",
+      "region": {
+        "x": 240,
+        "y": 405,
+        "w": 190,
+        "h": 147
+      },
+      "pixels": 27930,
+      "changedPixels": 19142,
+      "maxChannelDelta": 255,
+      "opaqueReferencePixels": 13283,
+      "passed": true
+    },
+    {
+      "name": "cloth",
+      "objectId": "alubarna-living-gate-banner-east",
+      "region": {
+        "x": 1922,
+        "y": 1988,
+        "w": 123,
+        "h": 86
+      },
+      "pixels": 10578,
+      "changedPixels": 6247,
+      "maxChannelDelta": 255,
+      "opaqueReferencePixels": 7311,
+      "passed": true
+    },
+    {
+      "name": "fire",
+      "objectId": "alubarna-living-garden-fire-east",
+      "region": {
+        "x": 2046,
+        "y": 767,
+        "w": 19,
+        "h": 28
+      },
+      "pixels": 532,
+      "changedPixels": 412,
+      "maxChannelDelta": 86,
+      "opaqueReferencePixels": 363,
+      "passed": true
+    },
+    {
+      "name": "cistern-water",
+      "objectId": "alubarna-living-east-cistern",
+      "region": {
+        "x": 1884,
+        "y": 614,
+        "w": 110,
+        "h": 43
+      },
+      "pixels": 4730,
+      "changedPixels": 1838,
+      "maxChannelDelta": 78,
+      "opaqueReferencePixels": 4730,
+      "passed": true
+    },
+    {
+      "name": "fixed-banner-pole",
+      "objectId": "alubarna-living-gate-banner-east",
+      "region": {
+        "x": 1913,
+        "y": 1960,
+        "w": 4,
+        "h": 170
+      },
+      "pixels": 680,
+      "changedPixels": 0,
+      "maxChannelDelta": 0,
+      "opaqueReferencePixels": 664,
+      "passed": true
+    },
+    {
+      "name": "fixed-palm-trunk",
+      "objectId": "alubarna-living-palm-8",
+      "region": {
+        "x": 240,
+        "y": 553,
+        "w": 190,
+        "h": 67
+      },
+      "pixels": 12730,
+      "changedPixels": 0,
+      "maxChannelDelta": 0,
+      "opaqueReferencePixels": 1372,
+      "passed": true
+    },
+    {
+      "name": "fixed-ceramic-pot",
+      "objectId": "alubarna-living-flower-pot-11",
+      "region": {
+        "x": 2648,
+        "y": 628,
+        "w": 64,
+        "h": 42
+      },
+      "pixels": 2688,
+      "changedPixels": 0,
+      "maxChannelDelta": 0,
+      "opaqueReferencePixels": 1431,
+      "passed": true
+    },
+    {
+      "name": "fixed-ground",
+      "anchor": "source.spawn",
+      "camera": {
+        "x": 1472,
+        "y": 1472,
+        "width": 128,
+        "height": 128,
+        "zoom": 1
+      },
+      "pixels": 16384,
+      "changedPixels": 0,
+      "maxChannelDelta": 0,
+      "opaqueReferencePixels": 16384,
+      "passed": true
+    },
+    {
+      "name": "pause-and-resume",
+      "pausedChangedPixels": 0,
+      "heldChangedPixels": 0,
+      "firstResumedChangedPixels": 0,
+      "nextActiveChangedPixels": 80250,
+      "clockBefore": 12.5,
+      "clockAfter": 13.5,
+      "passed": true
+    },
+    {
+      "name": "camera-crop-square",
+      "camera": {
+        "x": 1216,
+        "y": 895,
+        "width": 640,
+        "height": 480,
+        "zoom": 1
+      },
+      "pixels": 307200,
+      "changedPixels": 0,
+      "maxChannelDelta": 0,
+      "opaqueReferencePixels": 307200,
+      "passed": true
+    },
+    {
+      "name": "camera-crop-gate-mobile",
+      "camera": {
+        "x": 1339,
+        "y": 1430,
+        "width": 393,
+        "height": 852,
+        "zoom": 1
+      },
+      "pixels": 334836,
+      "changedPixels": 0,
+      "maxChannelDelta": 0,
+      "opaqueReferencePixels": 334836,
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 100,
+    "physicalObjects": 24,
+    "sourceGroups": 22,
+    "collisionBases": 25,
+    "visibleObjects": 3,
+    "trees": 12,
+    "plants": 48,
+    "clothObjects": 8,
+    "fireObjects": 4,
+    "waterObjects": 2,
+    "ambientTime": 14.5,
+    "paused": false,
+    "world": {
+      "width": 3072,
+      "height": 2304
+    }
+  }
+}

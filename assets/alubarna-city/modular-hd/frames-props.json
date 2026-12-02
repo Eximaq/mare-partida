@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "image": "alubarna-props.png",
+  "size": [
+    1536,
+    1024
+  ],
+  "format": "RGBA",
+  "generatedAt": "2026-12-02",
+  "source": "Original built-in imagegen; final framing refinement; no web or existing map art copied",
+  "sha256": "60d3ed9a0169590d0305449e14bda82903bab6073869d7facb23f80ecc4216ff",
+  "boundingBoxAlphaThreshold": 4,
+  "alphaPreserved": true,
+  "effectsCoordinates": "All Source arrays and AtlasX/AtlasY values use original full-atlas pixels. Rects are x,y,w,h; ellipses cx,cy,rx,ry. Effects are conservative visual authoring guides.",
+  "frames": {
+    "bazaarStall": {
+      "sheet": "props",
+      "rect": [
+        115,
+        110,
+        294,
+        302
+      ],
+      "cell": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        115,
+        110,
+        103,
+        100
+      ],
+      "effects": {
+        "awningSourceRect": [
+          137,
+          141,
+          252,
+          112
+        ],
+        "anchor": "top",
+        "note": "Awning cloth only; leave four wooden supports fixed."
+      }
+    },
+    "pottery": {
+      "sheet": "props",
+      "rect": [
+        622,
+        132,
+        280,
+        284
+      ],
+      "cell": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        110,
+        132,
+        122,
+        96
+      ]
+    },
+    "royalBanner": {
+      "sheet": "props",
+      "rect": [
+        1118,
+        96,
+        281,
+        318
+      ],
+      "cell": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.13167259786476868,
+      "pivotY": 1,
+      "cellMargins": [
+        94,
+        96,
+        137,
+        98
+      ],
+      "effects": {
+        "clothSourceRect": [
+          1169,
+          148,
+          230,
+          161
+        ],
+        "anchor": "left",
+        "fixedPoleCenterAtlasX": 1155,
+        "note": "Extract/clip fabric once and omit its static original underneath; keep pole and stand fixed."
+      }
+    },
+    "brazier": {
+      "sheet": "props",
+      "rect": [
+        164,
+        628,
+        197,
+        237
+      ],
+      "cell": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        164,
+        116,
+        151,
+        159
+      ],
+      "effects": {
+        "fireSourcePoint": [
+          263,
+          702
+        ],
+        "fireSourceSize": [
+          70,
+          105
+        ],
+        "note": "Fire x/y represent center of base; draw animated flame upward from charcoal, optionally overlay front bowl lip."
+      }
+    },
+    "waterCistern": {
+      "sheet": "props",
+      "rect": [
+        607,
+        632,
+        298,
+        232
+      ],
+      "cell": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        95,
+        120,
+        119,
+        160
+      ],
+      "effects": {
+        "waterEllipseSource": [
+          754,
+          711,
+          112,
+          43
+        ],
+        "note": "Conservative ellipse inset from stone rim; clip all animated ripples to this water opening."
+      }
+    },
+    "produceCart": {
+      "sheet": "props",
+      "rect": [
+        1102,
+        611,
+        332,
+        264
+      ],
+      "cell": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        78,
+        99,
+        102,
+        149
+      ]
+    }
+  }
+}

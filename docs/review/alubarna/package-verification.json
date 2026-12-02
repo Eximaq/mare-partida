@@ -1,0 +1,31 @@
+{
+  "file": "Alubarna.html",
+  "bytes": 23575611,
+  "embeddedImages": [
+    "alubarna-palace.png",
+    "alubarna-architecture.png",
+    "alubarna-materials.png",
+    "alubarna-flora.png",
+    "alubarna-props.png",
+    "luffy-idle-north.png",
+    "luffy-idle-south.png",
+    "luffy-idle-east.png",
+    "luffy-walk-north.png",
+    "luffy-walk-south.png",
+    "luffy-walk-east.png"
+  ],
+  "embeddedScripts": [
+    "world-map-exports-data.js",
+    "alubarna-city-map-data.js",
+    "world-map-exports.js",
+    "world-system.js",
+    "world-ambient-motion.js",
+    "alubarna-living-data.js",
+    "alubarna-living-terrain.js",
+    "alubarna-living-world.js",
+    "prototypes/maps/dawn/camera-profile.js",
+    "prototypes/maps/dawn/assets/luffy/metadata.js",
+    "prototypes/maps/alubarna/demo.js"
+  ],
+  "standalone": true
+}

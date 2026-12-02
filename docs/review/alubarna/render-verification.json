@@ -1,0 +1,138 @@
+{
+  "renderer": "MareAlubarnaLiving / @napi-rs/canvas",
+  "browserPlaytest": false,
+  "world": {
+    "width": 3072,
+    "height": 2304
+  },
+  "captures": [
+    {
+      "file": "Alubarna_HD.png",
+      "width": 3072,
+      "height": 2304,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 2304,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1536,
+        "dir": "south"
+      }
+    },
+    {
+      "file": "Alubarna_Visao_Geral.jpg",
+      "width": 1536,
+      "height": 1152,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 3072,
+        "height": 2304,
+        "zoom": 0.5
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1536,
+        "dir": "south"
+      }
+    },
+    {
+      "file": "Alubarna_Praca.png",
+      "width": 1366,
+      "height": 768,
+      "focus": {
+        "x": 1536,
+        "y": 1000
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1135,
+        "dir": "north"
+      },
+      "camera": {
+        "x": 853,
+        "y": 616,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      }
+    },
+    {
+      "file": "Alubarna_Portal.png",
+      "width": 1366,
+      "height": 768,
+      "focus": {
+        "x": 1536,
+        "y": 1770
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1856,
+        "dir": "north"
+      },
+      "camera": {
+        "x": 853,
+        "y": 1386,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      }
+    },
+    {
+      "file": "Alubarna_Mobile.png",
+      "width": 393,
+      "height": 852,
+      "focus": {
+        "x": 1536,
+        "y": 1536,
+        "dir": "south"
+      },
+      "hero": {
+        "x": 1536,
+        "y": 1536,
+        "dir": "south"
+      },
+      "camera": {
+        "x": 1339.5,
+        "y": 1110,
+        "width": 393,
+        "height": 852,
+        "zoom": 1
+      }
+    }
+  ],
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 100,
+    "physicalObjects": 24,
+    "sourceGroups": 22,
+    "collisionBases": 25,
+    "visibleObjects": 3,
+    "trees": 12,
+    "plants": 48,
+    "clothObjects": 8,
+    "fireObjects": 4,
+    "waterObjects": 2,
+    "ambientTime": 4.2,
+    "paused": false,
+    "world": {
+      "width": 3072,
+      "height": 2304
+    }
+  },
+  "renderMs": 4916,
+  "video": {
+    "file": "Alubarna_Mundo_Vivo.mp4",
+    "width": 1280,
+    "height": 960,
+    "fps": 24,
+    "seconds": 12,
+    "frames": 288,
+    "bytes": 2424960
+  }
+}
