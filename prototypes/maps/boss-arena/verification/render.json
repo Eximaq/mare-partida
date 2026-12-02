@@ -1,0 +1,81 @@
+{
+  "ready": true,
+  "renderer": "MareBossArenaLiving via @napi-rs/canvas",
+  "width": 3072,
+  "height": 2304,
+  "layers": {
+    "objects": 28,
+    "colliders": 11,
+    "interactions": 1,
+    "terrain": 6,
+    "fires": 6,
+    "clothPanels": 4
+  },
+  "captures": [
+    {
+      "file": "Masmorra_dos_Chefes_Entrada.png",
+      "camera": {
+        "x": 853,
+        "y": 1440,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "actor": {
+        "x": 1536,
+        "y": 1824,
+        "dir": "north",
+        "walking": false
+      }
+    },
+    {
+      "file": "Masmorra_dos_Chefes_Arena.png",
+      "camera": {
+        "x": 853,
+        "y": 768,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "actor": {
+        "x": 1536,
+        "y": 1152,
+        "dir": "north",
+        "walking": false
+      }
+    },
+    {
+      "file": "Masmorra_dos_Chefes_Recompensa.png",
+      "camera": {
+        "x": 853,
+        "y": 256,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "actor": {
+        "x": 1536,
+        "y": 640,
+        "dir": "north",
+        "walking": false
+      }
+    },
+    {
+      "file": "Masmorra_dos_Chefes_Estreito.png",
+      "camera": {
+        "x": 1341,
+        "y": 1402,
+        "width": 390,
+        "height": 844,
+        "zoom": 1
+      },
+      "actor": {
+        "x": 1536,
+        "y": 1824,
+        "dir": "north",
+        "walking": false
+      }
+    }
+  ],
+  "scope": "Renderizador real integrado no PR; exportação Canvas, sem captura de navegador ou sessão de combate."
+}

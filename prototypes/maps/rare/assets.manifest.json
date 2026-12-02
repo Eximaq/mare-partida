@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "mapId": "rare",
+  "areaId": "rare",
+  "project": "Kaizoku Idle",
+  "status": "review-preview",
+  "approved": false,
+  "productionEnabled": false,
+  "createdAt": "2026-12-02",
+  "pullRequest": "https://github.com/Eximaq/mare-partida/pull/422",
+  "authorship": {
+    "composition": "Original island outline, paths, clearings and object placement for this preview.",
+    "newArt": "All terrain, flora, landmark and fauna atlases in assets/ were generated for this delivery; no previous map artwork is reused.",
+    "styleReference": "Vila Dawn modular V4, PR #422: visual quality, camera perspective and sprite scale only.",
+    "necessaryReuse": "Navigation, camera and ambient-animation infrastructure, plus six existing Luffy sheets referenced from ../dawn/assets/luffy/ without duplication.",
+    "thirdPartyReferenceImagesIncluded": false
+  },
+  "rights": {
+    "assetOrigin": "Generated with the built-in image_gen tool for the user-requested fan-game project.",
+    "thirdPartyRights": "ONE PIECE characters, names and franchise elements remain subject to third-party rights.",
+    "licenseStatement": "No unrestricted free license, public-domain status or third-party rights clearance is asserted by this manifest.",
+    "sharedAssets": "Existing project sprites retain their existing provenance; referencing them does not grant additional rights."
+  },
+  "thematicReferences": [
+    {
+      "url": "https://one-piece.com/character/Gaimon/index.html",
+      "use": "Official Gaimon character reference; thematic guidance only."
+    },
+    {
+      "url": "https://one-piece.com/anime/18/index.html",
+      "use": "Official episode 18 reference; island theme and five empty treasure chests."
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/rare-materials.png",
+      "role": "Six ground materials: grass, moss, dirt, sand, water and limestone.",
+      "origin": "generated-for-this-project",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "bytes": 2509784,
+      "sha256": "b281f2490795a0d3260a000b968464b606111b6fff515a03790fb6782faf1bc1",
+      "hasAlpha": false,
+      "hasTransparency": false,
+      "id": "materials",
+      "generator": "image_gen.imagegen (built-in)",
+      "generatedAt": "2026-12-02",
+      "promptFile": "assets/original-prompts.json",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "cellWidth": 512,
+        "cellHeight": 512
+      }
+    },
+    {
+      "path": "assets/rare-flora.png",
+      "role": "Six original tropical flora cutouts.",
+      "origin": "generated-for-this-project",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 3096413,
+      "sha256": "975a178d03dd3d3f92974a59a13c813b754dd5e214e043e91be301b5416a09e6",
+      "hasAlpha": true,
+      "hasTransparency": true,
+      "id": "flora",
+      "generator": "image_gen.imagegen (built-in)",
+      "generatedAt": "2026-12-02",
+      "promptFile": "assets/original-prompts.json",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "cellWidth": 512,
+        "cellHeight": 512
+      },
+      "contentBoundsFile": "assets/original-atlas.json",
+      "contentBoundsKey": "flora"
+    },
+    {
+      "path": "assets/rare-landmarks.png",
+      "role": "Six original island landmark and scenery cutouts.",
+      "origin": "generated-for-this-project",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 2928496,
+      "sha256": "be03393145e1f0718aba7774131f2be980fbd0011e9ad71876541c3ce08b1e96",
+      "hasAlpha": true,
+      "hasTransparency": true,
+      "id": "landmarks",
+      "generator": "image_gen.imagegen (built-in)",
+      "generatedAt": "2026-12-02",
+      "promptFile": "assets/original-prompts.json",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "cellWidth": 512,
+        "cellHeight": 512
+      },
+      "contentBoundsFile": "assets/original-atlas.json",
+      "contentBoundsKey": "landmarks"
+    },
+    {
+      "path": "assets/rare-fauna-v1.png",
+      "role": "Six original ambient hybrid-animal cutouts; separate from authoritative Cocox combat sprites.",
+      "origin": "generated-for-this-project",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 2410396,
+      "sha256": "de657cddb33bb45811ed1db2723ba88f43208669646271290ac595023e7ee1e8",
+      "hasAlpha": true,
+      "hasTransparency": true,
+      "id": "fauna",
+      "generator": "image_gen.imagegen (built-in)",
+      "generatedAt": "2026-12-02",
+      "promptFile": "assets/fauna-prompts.json",
+      "grid": {
+        "columns": 3,
+        "rows": 2,
+        "cellWidth": 512,
+        "cellHeight": 512
+      },
+      "contentBoundsFile": "assets/fauna-atlas.json",
+      "contentBoundsKey": "atlas"
+    }
+  ],
+  "sharedAssets": [
+    {
+      "path": "../dawn/assets/luffy/luffy-idle-south.png",
+      "role": "Demonstration player scale and movement.",
+      "origin": "existing-project-asset-referenced-without-copying",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 921558,
+      "sha256": "1370bf23364e5c63741608fec6b07b143f3164f2bf6c342a1b0afed88d095a58",
+      "hasAlpha": true,
+      "hasTransparency": true
+    },
+    {
+      "path": "../dawn/assets/luffy/luffy-idle-north.png",
+      "role": "Demonstration player scale and movement.",
+      "origin": "existing-project-asset-referenced-without-copying",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 867467,
+      "sha256": "51914005de9171a209dca7dc4de372986ec61fac9acb95d64f08d78a2ba9b5b4",
+      "hasAlpha": true,
+      "hasTransparency": true
+    },
+    {
+      "path": "../dawn/assets/luffy/luffy-idle-east.png",
+      "role": "Demonstration player scale and movement.",
+      "origin": "existing-project-asset-referenced-without-copying",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 714960,
+      "sha256": "2802ea4e7430342ceafba8abfb61bb346a24f8bbd2feb99e755864370b9c6449",
+      "hasAlpha": true,
+      "hasTransparency": true
+    },
+    {
+      "path": "../dawn/assets/luffy/luffy-walk-south.png",
+      "role": "Demonstration player scale and movement.",
+      "origin": "existing-project-asset-referenced-without-copying",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 978897,
+      "sha256": "c4709c8fc9efeabb0de4c82c327cb3d78069600c56a54c62190fd73cdaf3dd25",
+      "hasAlpha": true,
+      "hasTransparency": true
+    },
+    {
+      "path": "../dawn/assets/luffy/luffy-walk-north.png",
+      "role": "Demonstration player scale and movement.",
+      "origin": "existing-project-asset-referenced-without-copying",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 854078,
+      "sha256": "8ce68c24b7d11fa529e3ad2ae965756d3970e767fbc751f4f36d296602062a87",
+      "hasAlpha": true,
+      "hasTransparency": true
+    },
+    {
+      "path": "../dawn/assets/luffy/luffy-walk-east.png",
+      "role": "Demonstration player scale and movement.",
+      "origin": "existing-project-asset-referenced-without-copying",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 902910,
+      "sha256": "714c676d2f86bdc17a85b074248b1d951d2f78c809e29a529e03e128c19fa3cb",
+      "hasAlpha": true,
+      "hasTransparency": true
+    }
+  ],
+  "sharedInfrastructure": {
+    "ambientMotion": "../../../world-ambient-motion.js",
+    "guidance": "../../../docs/MAPAS-AMBIENTE-VIVO.md",
+    "copiedArtwork": false
+  },
+  "metadataFiles": [
+    "assets/original-atlas.json",
+    "assets/fauna-atlas.json",
+    "assets/original-prompts.json",
+    "assets/fauna-prompts.json"
+  ],
+  "validationNote": "Dimensions, file sizes, alpha presence and SHA-256 values were measured from local PNG bytes. Gameplay, rendering and test results are reported separately."
+}

@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "asset": "rare-fauna-v1.png",
+  "width": 1536,
+  "height": 1024,
+  "alpha": true,
+  "mode": "RGBA",
+  "sha256": "de657cddb33bb45811ed1db2723ba88f43208669646271290ac595023e7ee1e8",
+  "source": "Original built-in image_gen generation for this project; Dawn preview inspected only as style reference; no reused art",
+  "generatedAt": "2026-12-02",
+  "license": "AI-generated project asset; no third-party asset imported; not a representation of third-party rights clearance",
+  "atlas": {
+    "foxRooster": {
+      "sheet": "fauna",
+      "rect": [
+        42,
+        75,
+        441,
+        400
+      ],
+      "cell": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "animated": "breathing-and-idle",
+      "alphaNonzeroPixels": 116623
+    },
+    "rabbitKangaroo": {
+      "sheet": "fauna",
+      "rect": [
+        536,
+        15,
+        437,
+        477
+      ],
+      "cell": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "animated": "breathing-and-idle",
+      "alphaNonzeroPixels": 116608
+    },
+    "duckCrocodile": {
+      "sheet": "fauna",
+      "rect": [
+        1042,
+        84,
+        475,
+        385
+      ],
+      "cell": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "animated": "breathing-and-idle",
+      "alphaNonzeroPixels": 103131
+    },
+    "lionTurtle": {
+      "sheet": "fauna",
+      "rect": [
+        15,
+        586,
+        470,
+        388
+      ],
+      "cell": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "animated": "breathing-and-idle",
+      "alphaNonzeroPixels": 139689
+    },
+    "zebraToucan": {
+      "sheet": "fauna",
+      "rect": [
+        532,
+        531,
+        460,
+        473
+      ],
+      "cell": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "animated": "breathing-and-idle",
+      "alphaNonzeroPixels": 106302
+    },
+    "conchCrab": {
+      "sheet": "fauna",
+      "rect": [
+        1061,
+        588,
+        424,
+        393
+      ],
+      "cell": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "animated": "breathing-and-idle",
+      "alphaNonzeroPixels": 116409
+    }
+  }
+}

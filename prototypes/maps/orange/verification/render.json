@@ -1,0 +1,118 @@
+{
+  "ready": true,
+  "renderer": "@napi-rs/canvas",
+  "player": {
+    "x": 1490,
+    "y": 1335,
+    "dir": "south",
+    "walking": false,
+    "t": 3100
+  },
+  "cameraCaptures": [
+    {
+      "file": "Orange_Town_Camera_Cais.png",
+      "camera": {
+        "x": 853,
+        "y": 1328,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1536,
+        "y": 1712,
+        "dir": "south",
+        "walking": false,
+        "t": 3100
+      }
+    },
+    {
+      "file": "Orange_Town_Camera_Buggy.png",
+      "camera": {
+        "x": 547,
+        "y": 251,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1230,
+        "y": 635,
+        "dir": "south",
+        "walking": false,
+        "t": 3100
+      }
+    },
+    {
+      "file": "Orange_Town_Camera_Chouchou.png",
+      "camera": {
+        "x": 107,
+        "y": 896,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 790,
+        "y": 1280,
+        "dir": "south",
+        "walking": false,
+        "t": 3100
+      }
+    },
+    {
+      "file": "Orange_Town_Camera_Praca.png",
+      "camera": {
+        "x": 807,
+        "y": 951,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1490,
+        "y": 1335,
+        "dir": "south",
+        "walking": false,
+        "t": 3100
+      }
+    },
+    {
+      "file": "Orange_Town_Camera_Estreita.png",
+      "camera": {
+        "x": 1295,
+        "y": 913,
+        "width": 390,
+        "height": 844,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1490,
+        "y": 1335,
+        "dir": "south",
+        "walking": false
+      },
+      "scope": "Cenário Canvas em viewport estreito; HUD DOM não capturado."
+    }
+  ],
+  "layers": {
+    "terrain": 6,
+    "objects": 105,
+    "colliders": 79,
+    "interactions": 13,
+    "trees": 19,
+    "vegetation": 22,
+    "buildings": 21,
+    "animated": 62,
+    "flags": 4,
+    "clothPanels": 7,
+    "fires": 0,
+    "chimneys": 3,
+    "fountains": 1,
+    "lanterns": 7,
+    "characters": 2,
+    "vessels": 2,
+    "shadows": 103
+  },
+  "renderMs": 8556
+}

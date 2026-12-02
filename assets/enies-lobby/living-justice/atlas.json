@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "sheets": {
+    "monuments": "monuments.png",
+    "city": "city.png",
+    "props": "props.png",
+    "materials": "materials.png"
+  },
+  "frames": {
+    "justiceTower": {
+      "sheet": "monuments",
+      "rect": [
+        64,
+        1,
+        374,
+        512
+      ]
+    },
+    "courthouse": {
+      "sheet": "monuments",
+      "rect": [
+        491,
+        107,
+        558,
+        395
+      ]
+    },
+    "justiceGates": {
+      "sheet": "monuments",
+      "rect": [
+        1057,
+        12,
+        479,
+        490
+      ]
+    },
+    "mainGate": {
+      "sheet": "monuments",
+      "rect": [
+        10,
+        560,
+        493,
+        454
+      ]
+    },
+    "innerGate": {
+      "sheet": "monuments",
+      "rect": [
+        535,
+        588,
+        494,
+        425
+      ]
+    },
+    "watchtower": {
+      "sheet": "monuments",
+      "rect": [
+        1203,
+        533,
+        209,
+        484
+      ]
+    },
+    "villa": {
+      "sheet": "city",
+      "rect": [
+        22,
+        49,
+        478,
+        527
+      ]
+    },
+    "archive": {
+      "sheet": "city",
+      "rect": [
+        506,
+        16,
+        311,
+        554
+      ]
+    },
+    "lamp": {
+      "sheet": "city",
+      "rect": [
+        917,
+        37,
+        143,
+        533
+      ]
+    },
+    "tree": {
+      "sheet": "city",
+      "rect": [
+        1099,
+        60,
+        428,
+        507
+      ]
+    },
+    "hedge": {
+      "sheet": "city",
+      "rect": [
+        20,
+        765,
+        348,
+        152
+      ]
+    },
+    "railHorizontal": {
+      "sheet": "city",
+      "rect": [
+        389,
+        715,
+        404,
+        190
+      ]
+    },
+    "railVertical": {
+      "sheet": "city",
+      "rect": [
+        827,
+        616,
+        203,
+        342
+      ]
+    },
+    "bridgeArch": {
+      "sheet": "city",
+      "rect": [
+        1061,
+        668,
+        466,
+        275
+      ]
+    },
+    "cannon": {
+      "sheet": "props",
+      "rect": [
+        33,
+        25,
+        337,
+        312
+      ]
+    },
+    "crates": {
+      "sheet": "props",
+      "rect": [
+        445,
+        29,
+        291,
+        299
+      ]
+    },
+    "barrels": {
+      "sheet": "props",
+      "rect": [
+        811,
+        29,
+        316,
+        308
+      ]
+    },
+    "communication": {
+      "sheet": "props",
+      "rect": [
+        1193,
+        32,
+        321,
+        295
+      ]
+    },
+    "winch": {
+      "sheet": "props",
+      "rect": [
+        21,
+        422,
+        353,
+        242
+      ]
+    },
+    "sign": {
+      "sheet": "props",
+      "rect": [
+        476,
+        354,
+        226,
+        316
+      ]
+    },
+    "rock": {
+      "sheet": "props",
+      "rect": [
+        788,
+        406,
+        343,
+        252
+      ]
+    },
+    "flagpole": {
+      "sheet": "props",
+      "rect": [
+        1293,
+        350,
+        129,
+        327
+      ]
+    },
+    "flag": {
+      "sheet": "props",
+      "rect": [
+        16,
+        731,
+        365,
+        246
+      ]
+    },
+    "banner": {
+      "sheet": "props",
+      "rect": [
+        487,
+        698,
+        181,
+        311
+      ]
+    },
+    "planter": {
+      "sheet": "props",
+      "rect": [
+        792,
+        737,
+        321,
+        242
+      ]
+    },
+    "steps": {
+      "sheet": "props",
+      "rect": [
+        1156,
+        730,
+        374,
+        251
+      ]
+    }
+  },
+  "materials": {
+    "road": [
+      0,
+      0,
+      627,
+      627
+    ],
+    "plaza": [
+      627,
+      0,
+      627,
+      627
+    ],
+    "sea": [
+      0,
+      627,
+      627,
+      627
+    ],
+    "cliff": [
+      627,
+      627,
+      627,
+      627
+    ]
+  }
+}

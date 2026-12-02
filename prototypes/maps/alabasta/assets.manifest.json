@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "map": "alabasta",
+  "environmentalAssetReuse": false,
+  "assets": [
+    {
+      "path": "assets/alabasta-structures.png",
+      "sha256": "7168ad92362a7cfb2e0ff78a9a566842b9216680df6d120de67ef1c30c0e95ba",
+      "bytes": 2468307,
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "origin": "Original generated for this task with OpenAI image_gen.imagegen",
+      "contents": [
+        "arco de arenito",
+        "tenda de caravana",
+        "posto com cúpula",
+        "poço",
+        "obelisco",
+        "carro de provisões"
+      ],
+      "license": "Project-directed original generated artwork; no third-party texture imported",
+      "modifications": "None; runtime crops use source atlas coordinates"
+    },
+    {
+      "path": "assets/alabasta-nature.png",
+      "sha256": "63cc5ea3bce99a7d5c3dbca582fa4a37b03ecdee69ba7f6de5c229fcca806316",
+      "bytes": 2151532,
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "origin": "Original generated for this task with OpenAI image_gen.imagegen",
+      "contents": [
+        "palmeira alta",
+        "palmeira curva",
+        "acácia",
+        "rocha de arenito",
+        "cactos",
+        "arbusto do deserto"
+      ],
+      "license": "Project-directed original generated artwork; no third-party texture imported",
+      "modifications": "None; runtime crops use source atlas coordinates"
+    },
+    {
+      "path": "assets/alabasta-props.png",
+      "sha256": "932d449408f9993d8f29004928a80de349b980150ad094a53e51f26a7c41b1fb",
+      "bytes": 2389293,
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "origin": "Original generated for this task with OpenAI image_gen.imagegen",
+      "contents": [
+        "ânforas",
+        "provisões e mantas",
+        "ossada",
+        "coluna partida",
+        "braseiro",
+        "marco de trilha"
+      ],
+      "license": "Project-directed original generated artwork; no third-party texture imported",
+      "modifications": "None; runtime crops use source atlas coordinates"
+    },
+    {
+      "path": "assets/alabasta-materials.png",
+      "sha256": "33303d8a9ffa83f62a1f64cef04a24452c6a14649d083ab9b0fc2c9ff792df9c",
+      "bytes": 2070148,
+      "width": 1536,
+      "height": 1024,
+      "alpha": false,
+      "origin": "Original generated for this task with OpenAI image_gen.imagegen",
+      "contents": [
+        "areia fina",
+        "trilha compactada",
+        "piso de arenito",
+        "areia de duna",
+        "água do oásis",
+        "terra seca"
+      ],
+      "license": "Project-directed original generated artwork; no third-party texture imported",
+      "modifications": "None; runtime crops use source atlas coordinates"
+    }
+  ],
+  "sharedAssets": [
+    {
+      "path": "../dawn/assets/luffy/",
+      "origin": "Existing Kaizoku Idle Luffy reference skin",
+      "role": "Preview character, not environmental artwork"
+    }
+  ]
+}

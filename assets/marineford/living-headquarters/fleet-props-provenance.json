@@ -1,0 +1,246 @@
+{
+  "project": "Kaizoku Idle",
+  "map": "Marineford",
+  "generator": "image_gen built-in",
+  "created": "2026-12-02",
+  "scope": "Original fleet and prop atlas sources only; files copied byte-for-byte from generator output; no raster editing.",
+  "references": [
+    "https://one-piece.com/story/marineford/index.html",
+    "https://one-piece.com/anime/459/index.html",
+    "https://one-piece.com/anime/461/index.html",
+    "https://one-piece.com/anime/473/index.html",
+    "https://onepiece.fandom.com/wiki/Marineford",
+    "https://onepiece.fandom.com/wiki/Moby_Dick"
+  ],
+  "assets": [
+    {
+      "file": "marineford-fleet.png",
+      "source": "/workspace/scratch/95f8ad46cf56/generated_images/exec-d8f3edf9-12a2-4fa1-b40d-5b5dadab0014.png",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "channels": 4,
+      "hasAlpha": true,
+      "bytes": 2268968,
+      "sha256": "1c047ddfb5ceda88b502df62d66bb77fba756ac02c105e4a9c36a9622aff12a1",
+      "sourceIntact": true,
+      "transparentPixels": 721008,
+      "maxAlpha": 255,
+      "nearOpaquePixels": 659943,
+      "frames": [
+        {
+          "name": "warship-east",
+          "cell": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "alphaBounds": [
+            43,
+            21,
+            568,
+            580
+          ]
+        },
+        {
+          "name": "warship-west",
+          "cell": [
+            627,
+            0,
+            627,
+            627
+          ],
+          "alphaBounds": [
+            688,
+            30,
+            545,
+            582
+          ]
+        },
+        {
+          "name": "whale-ship",
+          "cell": [
+            0,
+            627,
+            627,
+            627
+          ],
+          "alphaBounds": [
+            24,
+            647,
+            580,
+            583
+          ]
+        },
+        {
+          "name": "patrol-boat",
+          "cell": [
+            627,
+            627,
+            627,
+            627
+          ],
+          "alphaBounds": [
+            712,
+            670,
+            495,
+            562
+          ]
+        }
+      ]
+    },
+    {
+      "file": "marineford-props.png",
+      "source": "/workspace/scratch/95f8ad46cf56/generated_images/exec-1b0e627b-98fc-43d2-a3d2-2772ef7439ef.png",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "channels": 4,
+      "hasAlpha": true,
+      "bytes": 1634103,
+      "sha256": "c8206eb4d8d7ab555cec49d61103de15a14b2af4e267a628ae2d7de54691d961",
+      "sourceIntact": true,
+      "transparentPixels": 903739,
+      "maxAlpha": 255,
+      "nearOpaquePixels": 515672,
+      "frames": [
+        {
+          "name": "cannon-sw",
+          "cell": [
+            0,
+            0,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            28,
+            64,
+            355,
+            265
+          ]
+        },
+        {
+          "name": "cannon-se",
+          "cell": [
+            418,
+            0,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            460,
+            59,
+            347,
+            270
+          ]
+        },
+        {
+          "name": "barricade",
+          "cell": [
+            836,
+            0,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            867,
+            47,
+            364,
+            309
+          ]
+        },
+        {
+          "name": "ammunition",
+          "cell": [
+            0,
+            418,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            30,
+            497,
+            352,
+            275
+          ]
+        },
+        {
+          "name": "bollard",
+          "cell": [
+            418,
+            418,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            448,
+            472,
+            350,
+            316
+          ]
+        },
+        {
+          "name": "signal-flag",
+          "cell": [
+            836,
+            418,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            944,
+            429,
+            245,
+            380
+          ]
+        },
+        {
+          "name": "brazier",
+          "cell": [
+            0,
+            836,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            61,
+            870,
+            297,
+            343
+          ]
+        },
+        {
+          "name": "pine",
+          "cell": [
+            418,
+            836,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            423,
+            852,
+            389,
+            380
+          ]
+        },
+        {
+          "name": "planter",
+          "cell": [
+            836,
+            836,
+            418,
+            418
+          ],
+          "alphaBounds": [
+            855,
+            924,
+            377,
+            255
+          ]
+        }
+      ]
+    }
+  ]
+}

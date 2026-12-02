@@ -1,0 +1,194 @@
+{
+  "renderer": "@napi-rs/canvas with actual MareSevenBlades",
+  "browserPlaytest": false,
+  "previewPageLayoutTested": false,
+  "world": {
+    "id": "arena-espadachins",
+    "width": 2048,
+    "height": 1792
+  },
+  "physicalColliders": 38,
+  "avatarWorldHeight": 105,
+  "spawnWalkable": true,
+  "routeToBoss": true,
+  "objects": 87,
+  "reference": {
+    "actor": "daily-mihawk",
+    "label": "Mihawk · referência de escala",
+    "x": 1024,
+    "y": 930,
+    "worldHeight": 118,
+    "assignedDailyBoss": false
+  },
+  "views": {
+    "overview": {
+      "file": "/workspace/scratch/8d559b1cb9ad/kaizoku-lobby/docs/review/seven-blades-hd/Sete_Laminas_Visao_Geral.jpg",
+      "width": 1536,
+      "height": 1344,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1792,
+        "zoom": 0.75
+      },
+      "hero": {
+        "x": 1024,
+        "y": 1570,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    "detail": {
+      "file": "/workspace/scratch/8d559b1cb9ad/kaizoku-lobby/docs/review/seven-blades-hd/Sete_Laminas_Detalhe.png",
+      "width": 1366,
+      "height": 768,
+      "camera": {
+        "x": 341,
+        "y": 736,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1024,
+        "y": 1120,
+        "dir": "north",
+        "walking": false
+      }
+    },
+    "mobile": {
+      "file": "/workspace/scratch/8d559b1cb9ad/kaizoku-lobby/docs/review/seven-blades-hd/Sete_Laminas_Mobile.png",
+      "width": 390,
+      "height": 844,
+      "camera": {
+        "x": 829,
+        "y": 698,
+        "width": 390,
+        "height": 844,
+        "zoom": 1
+      },
+      "hero": {
+        "x": 1024,
+        "y": 1120,
+        "dir": "north",
+        "walking": false
+      }
+    }
+  },
+  "frames": {
+    "directory": "/tmp/seven-blades-frames-I6FXGM",
+    "pattern": "/tmp/seven-blades-frames-I6FXGM/frame-%04d.jpg",
+    "count": 240,
+    "fps": 24,
+    "durationSeconds": 10,
+    "width": 1366,
+    "height": 768,
+    "startHero": {
+      "x": 1024,
+      "y": 1570,
+      "dir": "north",
+      "walking": false
+    },
+    "endHero": {
+      "x": 1024,
+      "y": 1120,
+      "dir": "north",
+      "walking": false,
+      "direction": "back"
+    },
+    "allFramesWalkable": true,
+    "canvasBuffers": 1,
+    "memorySamples": [
+      {
+        "frame": 0,
+        "rssMiB": 506
+      },
+      {
+        "frame": 24,
+        "rssMiB": 512
+      },
+      {
+        "frame": 48,
+        "rssMiB": 529
+      },
+      {
+        "frame": 72,
+        "rssMiB": 538
+      },
+      {
+        "frame": 96,
+        "rssMiB": 547
+      },
+      {
+        "frame": 120,
+        "rssMiB": 559
+      },
+      {
+        "frame": 144,
+        "rssMiB": 567
+      },
+      {
+        "frame": 168,
+        "rssMiB": 575
+      },
+      {
+        "frame": 192,
+        "rssMiB": 583
+      },
+      {
+        "frame": 216,
+        "rssMiB": 591
+      },
+      {
+        "frame": 239,
+        "rssMiB": 599
+      }
+    ],
+    "encodedVideo": true
+  },
+  "renderMs": 13746,
+  "rendererSnapshot": {
+    "state": "ready",
+    "error": null,
+    "mapId": "arena-espadachins",
+    "objects": 87,
+    "physicalObjects": 29,
+    "plants": 58,
+    "visibleObjects": 44,
+    "ambientTime": 13.658333333333335,
+    "paused": false
+  },
+  "video": {
+    "file": "Sete_Laminas_Ambiente.mp4",
+    "codec": "h264",
+    "pixelFormat": "yuv420p",
+    "width": 1366,
+    "height": 768,
+    "fps": 24,
+    "frames": 240,
+    "durationSeconds": 10,
+    "bytes": 2827971,
+    "fullDecodeVerified": true
+  },
+  "validation": {
+    "focusedTestsPassed": 60,
+    "focusedTestsFailed": 0,
+    "newArenaTests": 14,
+    "allEntryAndReturnRoundTrips": 13,
+    "reachableNavigationGoals": 20,
+    "scopedPackagingVerified": true,
+    "completePagesBuild": false,
+    "browserPlaytest": false,
+    "parallelMapIntegrations": [
+      "Alabasta",
+      "Enies Lobby",
+      "Alubarna"
+    ]
+  },
+  "knownLimitations": [
+    "Complete Pages build blocked by missing build_portal in this sparse checkout.",
+    "Browser and online session validation unavailable: Chromium binaries missing.",
+    "Pre-existing weekly-boss-battle test failure156 !=195 reproduced on baseline0e01dc2; no combat rules changed."
+  ]
+}

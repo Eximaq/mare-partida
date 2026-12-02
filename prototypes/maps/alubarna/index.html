@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#113d4a">
+  <title>Alubarna · Cidade real — Kaizoku Idle</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{color-scheme:dark;font-family:'Trebuchet MS',Arial,sans-serif;color:#f3e4bb;--glass:rgba(12,45,58,.94);--gold:#d2ac63;--line:#8c8564;--blue:#135d7b;--ivory:#f3e4bb}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#c8b080}body{overscroll-behavior:none}button,select{font:inherit}button{min-height:42px;color:var(--ivory);border:1px solid var(--line);border-radius:5px;background:#164656;padding:9px 12px;cursor:pointer;touch-action:manipulation}button:hover{background:#205d6d;border-color:var(--gold)}button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #f1d28b;outline-offset:3px}button[aria-pressed=true]{color:#12343f;background:#dfc182;border-color:#efd49f}button,select{-webkit-tap-highlight-color:transparent}
+    #world{display:block;width:100%;height:100%;touch-action:none;outline-offset:-4px}.plaque{position:fixed;top:max(18px,env(safe-area-inset-top));left:18px;width:292px;padding:16px 18px 14px;border:1px solid var(--gold);border-radius:5px 20px 5px 5px;background:var(--glass);box-shadow:0 5px 22px #17354145}.plaque::before{content:'';position:absolute;left:0;top:20px;bottom:18px;width:3px;background:#cfae68}.plaque h1{font:500 33px/1 'Palatino Linotype','Book Antiqua',Georgia,serif;letter-spacing:.015em;margin:0 34px 2px 0}.city-name{font-size:12px;color:#d2d7c9;margin:5px 0 0}.city-name span{color:#d7bc82}.plaque #collapse{position:absolute;right:9px;top:9px;width:38px;min-height:38px;padding:0;font-size:24px;border-color:transparent;background:transparent}.plaque #collapse:hover{background:#ffffff12}.plaque label{display:block;margin:16px 0 5px;font-size:11px;color:#cfd0b9}.plaque select{display:block;width:100%;min-height:38px;padding:7px 28px 7px 10px;border:1px solid #83968f;border-radius:4px;color:#f5e7c4;background:#1a4a5a;font-size:12px}.plaque #district{margin:10px 0 0;font-size:12px;line-height:1.35;color:#d6dfce}.plaque.collapsed{padding-top:12px;padding-bottom:12px}.plaque.collapsed h1{font-size:25px}.plaque.collapsed .details{display:none}.plaque.collapsed .city-name{margin-top:4px;font-size:11px}
+    .controls{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:7px;border:1px solid var(--gold);border-radius:7px;background:var(--glass);box-shadow:0 5px 25px #113b4740}.controls>button{font-size:12px;white-space:nowrap}.zoom{display:flex;gap:3px;align-items:center;justify-content:center}.zoom button{width:34px;min-height:40px;padding:4px;font-size:19px}.zoom output{min-width:42px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}.hint{position:fixed;left:50%;bottom:91px;transform:translateX(-50%);padding:6px 10px;border-radius:4px;background:#173f49c9;color:#e4dec8;font-size:11px;text-align:center;pointer-events:none}.touch-hint{display:none}.touch-pad{display:none;position:fixed;left:16px;bottom:100px;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:3px}.touch-pad button{padding:0;min-height:38px;font-size:18px;background:#123e4dd9;border-color:#b3a477;touch-action:none}.touch-pad button.held{background:#d7b877;color:#143d46}.touch-pad [data-dir=ArrowUp]{grid-area:1/2}.touch-pad [data-dir=ArrowLeft]{grid-area:2/1}.touch-pad [data-dir=ArrowDown]{grid-area:3/2}.touch-pad [data-dir=ArrowRight]{grid-area:2/3}
+    #status{position:fixed;top:18px;left:50%;transform:translateX(-50%);max-width:min(400px,calc(100vw - 32px));padding:10px 16px;border:1px solid var(--gold);border-radius:5px;background:#113e4bed;color:#f4e8c8;font-size:13px;line-height:1.45;text-align:center;pointer-events:none;z-index:3}.loading{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:#123e4bec}.loading>div{width:min(380px,100%);padding:27px;border:1px solid var(--gold);border-radius:8px;text-align:center;background:#113b49}.loading h2{font:500 30px/1.2 'Palatino Linotype','Book Antiqua',Georgia,serif;margin:0 0 12px}.loading p{font-size:13px;line-height:1.5;color:#d5dccb;margin:0}.loading button{margin-top:18px}[hidden]{display:none!important}
+    @media(max-width:700px){.plaque{top:max(10px,env(safe-area-inset-top));left:10px;width:min(286px,calc(100vw - 20px));padding:12px 15px}.plaque h1{font-size:29px}.plaque label{margin-top:11px}.plaque select{min-height:36px}.plaque #district{margin-top:8px}.controls{bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(360px,calc(100vw - 20px));max-width:none;gap:5px;padding:6px}.controls>button{font-size:11px;padding:8px 5px;min-height:38px}.controls .zoom{grid-column:1;gap:1px}.zoom button{width:26px;min-height:36px}.zoom output{min-width:35px;font-size:11px}.controls #reset{grid-column:2/4}.touch-pad{display:grid;left:12px;bottom:124px;grid-template-columns:repeat(3,35px);grid-template-rows:repeat(3,35px)}.touch-pad button{min-height:35px}.hint{left:auto;right:12px;bottom:148px;transform:none;max-width:calc(100vw - 150px);width:180px;font-size:10px;line-height:1.45}.desktop-hint{display:none}.touch-hint{display:inline}#status{top:auto;bottom:255px;width:calc(100vw - 24px);font-size:12px}}
+    @media(pointer:coarse) and (min-width:701px){.touch-pad{display:grid}.desktop-hint{display:none}.touch-hint{display:inline}}
+    @media(max-height:500px){.plaque{top:8px;left:8px;padding:10px 14px}.plaque h1{font-size:24px}.hint{display:none}.touch-pad{bottom:110px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+  </style>
+  <script defer src="../../../world-map-exports-data.js"></script>
+  <script defer src="../../../alubarna-city-map-data.js"></script>
+  <script defer src="../../../world-map-exports.js"></script>
+  <script defer src="../../../world-system.js"></script>
+  <script defer src="../../../world-ambient-motion.js"></script>
+  <script defer src="../../../alubarna-living-data.js"></script>
+  <script defer src="../../../alubarna-living-terrain.js"></script>
+  <script defer src="../../../alubarna-living-world.js"></script>
+  <script defer src="../dawn/camera-profile.js"></script>
+  <script defer src="../dawn/assets/luffy/metadata.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <main aria-label="Exploração de Alubarna">
+    <canvas id="world" tabindex="0" aria-label="Cidade real de Alubarna. Use WASD, setas ou toque em um caminho livre para explorar."></canvas>
+    <header class="plaque" id="plaque">
+      <h1>Alubarna</h1>
+      <p class="city-name">Cidade real <span>· Kaizoku Idle</span></p>
+      <button id="collapse" type="button" aria-label="Recolher informações" aria-expanded="true" aria-controls="plaque-details">−</button>
+      <div class="details" id="plaque-details">
+        <label for="destination">Destino de Alubarna</label>
+        <select id="destination" aria-label="Selecionar destino de Alubarna" disabled>
+          <option value="alubarna-01">Alubarna 1</option>
+          <option value="alubarna-02">Alubarna 2</option>
+          <option value="alubarna-03">Alubarna 3</option>
+          <option value="alubarna-04">Alubarna 4</option>
+          <option value="alubarna-05">Alubarna 5</option>
+        </select>
+        <p id="district">Avenida Sul</p>
+      </div>
+    </header>
+    <nav class="controls" aria-label="Visualização da cidade">
+      <button id="overview" type="button" aria-pressed="false">Visão geral</button>
+      <button id="follow" type="button" aria-pressed="true">Seguir</button>
+      <button id="ambient" type="button" aria-pressed="true">Ambiente ativo</button>
+      <div class="zoom" role="group" aria-label="Zoom da câmera">
+        <button id="zoom-out" type="button" aria-label="Diminuir zoom">−</button>
+        <output id="zoom-value" aria-label="Zoom atual">100%</output>
+        <button id="zoom-in" type="button" aria-label="Aumentar zoom">+</button>
+      </div>
+      <button id="reset" type="button">Voltar à chegada</button>
+    </nav>
+    <p class="hint"><span class="desktop-hint">WASD / setas ou clique para caminhar · M para ver a cidade</span><span class="touch-hint">Toque no caminho ou use as setas para caminhar.</span></p>
+    <div class="touch-pad" role="group" aria-label="Controle direcional">
+      <button type="button" data-dir="ArrowUp" aria-label="Caminhar para cima">↑</button>
+      <button type="button" data-dir="ArrowLeft" aria-label="Caminhar para a esquerda">←</button>
+      <button type="button" data-dir="ArrowDown" aria-label="Caminhar para baixo">↓</button>
+      <button type="button" data-dir="ArrowRight" aria-label="Caminhar para a direita">→</button>
+    </div>
+    <div id="status" role="status" aria-live="polite" hidden></div>
+    <section class="loading" id="loading" role="status">
+      <div><h2 id="loading-title">Chegando a Alubarna…</h2><p id="loading-text">Preparando a cidade e seus caminhos.</p><button id="retry" type="button" hidden>Tentar novamente</button></div>
+    </section>
+  </main>
+</body>
+</html>

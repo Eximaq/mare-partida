@@ -1,0 +1,90 @@
+{
+  "id": "impel-down-living-prison",
+  "created": "2026-12-02",
+  "project": "Kaizoku Idle",
+  "purpose": "Original modular presentation of Impel Down for review in PR #422",
+  "generation": {
+    "tool": "built-in image_gen",
+    "promptFile": "generation-prompts.txt",
+    "architectureAndPropsTransparent": true,
+    "materialDimensionsNote": "Requested 1024x1024; returned native 1254x1254. Preserved without resampling; quadrants are 627x627."
+  },
+  "artDirection": {
+    "style": "Crisp illustrated HD 2D, elevated front-facing orthographic RPG perspective, matching approved Dawn presentation",
+    "palette": [
+      "#101923",
+      "#364553",
+      "#52616b",
+      "#7b878c",
+      "#222b33",
+      "#80523a",
+      "#eaa34c"
+    ],
+    "theme": "Stone prison block, iron cells, chains, warm localized light, damp drainage"
+  },
+  "references": [
+    {
+      "url": "https://www.viz.com/blog/posts/six-sj-schools-you-d-rather-go-back-to-1024",
+      "purpose": "Visual identity of monumental cells and suspended chains; reference only, no pixels copied"
+    },
+    {
+      "url": "https://one-piece.com/story/impel_down/index.html",
+      "purpose": "Prison context; reference only, no pixels copied"
+    },
+    {
+      "path": "prototypes/maps/dawn/preview.jpg",
+      "purpose": "Approved project scale, crisp 2D finish and modular art direction; no scenery reused"
+    }
+  ],
+  "rights": {
+    "origin": "AI-generated for the user-requested project",
+    "thirdPartyAssetsIncluded": false,
+    "licenseClaim": "No blanket public-domain or third-party franchise rights claim is made. Generated art provenance is recorded; franchise identity remains its owners' property."
+  },
+  "processing": {
+    "imageBytes": "No recompression, resizing, recoloring or background removal; generated alpha preserved",
+    "atlas": "Frame bounds found from alpha >32 with 3-pixel safe padding; only coordinates added",
+    "materials": "Four native quadrants described in atlas.json"
+  },
+  "assets": [
+    {
+      "file": "architecture.png",
+      "sizeBytes": 1887970,
+      "sha256": "9e55fa4b1e705791b91ea7a9411fafebef1e84b454ee3b828cbe213e77fcb027",
+      "nativeSize": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "generated": true,
+      "embeddedThirdPartyPixels": false,
+      "originalBytesPreserved": true
+    },
+    {
+      "file": "props.png",
+      "sizeBytes": 2030167,
+      "sha256": "1d4ae34c7356d289839e97ff051d65a7977243ef8bdcfebf36e14f78282862d4",
+      "nativeSize": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "generated": true,
+      "embeddedThirdPartyPixels": false,
+      "originalBytesPreserved": true
+    },
+    {
+      "file": "materials.png",
+      "sizeBytes": 1998718,
+      "sha256": "12391166859478eba3f43b1ed0bbbfb7b876e2c4768febe6a86fd4af2f2ac63e",
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "generated": true,
+      "embeddedThirdPartyPixels": false,
+      "originalBytesPreserved": true
+    }
+  ]
+}

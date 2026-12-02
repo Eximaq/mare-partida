@@ -1,0 +1,270 @@
+{
+  "kind": "Targeted packaging verification using unmodified AST routines from tools/build_pages.py",
+  "generatedAt": "2026-12-02T06:24:21.706629+00:00",
+  "status": "passed_for_targeted_scope",
+  "fullBuild": {
+    "verified": false,
+    "deployableDistributionProduced": false,
+    "blockedBy": "ModuleNotFoundError: No module named 'build_portal'",
+    "missingCheckoutFile": "tools/build_portal.py",
+    "isolatedImportExitCode": 1,
+    "globalBuildRerun": false,
+    "baselineCommit": "0e01dc24cde8fa344f1f0416789f1cd6697f9991",
+    "baselineFailureConfirmedBy": "Parent agent; this task confirmed the same missing import independently."
+  },
+  "method": {
+    "buildScript": "tools/build_pages.py",
+    "buildScriptSha256": "a068b9112d04978d019ce83e4742f0a2208b96346e5691798957c08f1fd22a3f",
+    "unmodifiedAstRoutines": [
+      "for f in web_files: required-file check and shutil.copy2",
+      "version_asset(match)",
+      "assets iteration: original exclusions, ignore_generation_inputs and shutil.copytree"
+    ],
+    "inputScope": {
+      "modules": [
+        "thriller-living-data.js",
+        "thriller-living-objects.js",
+        "thriller-living-terrain.js",
+        "thriller-living-world.js"
+      ],
+      "htmlPages": [
+        "index.html",
+        "ui-preview.html"
+      ],
+      "runtimeSheets": {
+        "materials": "assets/thriller-bark/living-island/thriller-materials.png",
+        "architecture": "assets/thriller-bark/living-island/thriller-architecture.png",
+        "nature": "assets/thriller-bark/living-island/thriller-nature.png",
+        "props": "assets/thriller-bark/living-island/thriller-props.png",
+        "details": "assets/thriller-bark/living-island/thriller-details.png",
+        "mast": "assets/thriller-bark/living-island/thriller-mast.png",
+        "hogback": "assets/thriller-bark/living-island/thriller-hogback.png"
+      }
+    },
+    "temporaryFixture": "Only the required seven PNGs, four modules and two entry pages were staged; unrelated build stages and assets were excluded from this targeted execution.",
+    "includeReviews": false,
+    "temporaryOutputRemoved": true
+  },
+  "counts": {
+    "requiredRuntimePngs": 7,
+    "copiedRuntimePngs": 7,
+    "requiredModules": 4,
+    "copiedModules": 4,
+    "versionedPages": 2,
+    "versionedReferences": 8
+  },
+  "assets": [
+    {
+      "path": "assets/thriller-bark/living-island/thriller-architecture.png",
+      "bytes": 2649738,
+      "sourceSha256": "d79cb90e181390dcc947ac3659d7641602ff4f945daa3dc4a026717b6da8240b",
+      "copiedSha256": "d79cb90e181390dcc947ac3659d7641602ff4f945daa3dc4a026717b6da8240b",
+      "identical": true,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "excludedByProductionIgnoreFilter": false
+    },
+    {
+      "path": "assets/thriller-bark/living-island/thriller-details.png",
+      "bytes": 2123204,
+      "sourceSha256": "844d1c30f20499f6c708aa5e2c39afad7331fe5e807b01e3581e14fed7da8d7b",
+      "copiedSha256": "844d1c30f20499f6c708aa5e2c39afad7331fe5e807b01e3581e14fed7da8d7b",
+      "identical": true,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "excludedByProductionIgnoreFilter": false
+    },
+    {
+      "path": "assets/thriller-bark/living-island/thriller-hogback.png",
+      "bytes": 2915269,
+      "sourceSha256": "00fe0a7a68a1ae7c92473f7e8faf4a736184e33a0d360afada6fccc8d1378484",
+      "copiedSha256": "00fe0a7a68a1ae7c92473f7e8faf4a736184e33a0d360afada6fccc8d1378484",
+      "identical": true,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "excludedByProductionIgnoreFilter": false
+    },
+    {
+      "path": "assets/thriller-bark/living-island/thriller-mast.png",
+      "bytes": 2772212,
+      "sourceSha256": "1787f5510e52b3463ac923413c0b770b02698a05184ba8596d49353b53065a1b",
+      "copiedSha256": "1787f5510e52b3463ac923413c0b770b02698a05184ba8596d49353b53065a1b",
+      "identical": true,
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "excludedByProductionIgnoreFilter": false
+    },
+    {
+      "path": "assets/thriller-bark/living-island/thriller-materials.png",
+      "bytes": 2944792,
+      "sourceSha256": "9f6a468cde0b595de522ba1f14d8b4c5fd68465332b9b60778ae84a647355ff4",
+      "copiedSha256": "9f6a468cde0b595de522ba1f14d8b4c5fd68465332b9b60778ae84a647355ff4",
+      "identical": true,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "excludedByProductionIgnoreFilter": false
+    },
+    {
+      "path": "assets/thriller-bark/living-island/thriller-nature.png",
+      "bytes": 2055202,
+      "sourceSha256": "296a2adf7cf411049a0823c7ddb11ee6dde2d21dd27810ee1d76e2f1f6115a21",
+      "copiedSha256": "296a2adf7cf411049a0823c7ddb11ee6dde2d21dd27810ee1d76e2f1f6115a21",
+      "identical": true,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "excludedByProductionIgnoreFilter": false
+    },
+    {
+      "path": "assets/thriller-bark/living-island/thriller-props.png",
+      "bytes": 2407860,
+      "sourceSha256": "9f520d342aa820ee228daa4b9926c359956989fd4029900b43da67fadd1f34d0",
+      "copiedSha256": "9f520d342aa820ee228daa4b9926c359956989fd4029900b43da67fadd1f34d0",
+      "identical": true,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "excludedByProductionIgnoreFilter": false
+    }
+  ],
+  "modules": [
+    {
+      "path": "thriller-living-data.js",
+      "bytes": 4904,
+      "sourceSha256": "6a28c523bee883e86ced15b5ea362568d5c762ddc0c9f8a57b00b5b89c82a7c6",
+      "copiedSha256": "6a28c523bee883e86ced15b5ea362568d5c762ddc0c9f8a57b00b5b89c82a7c6",
+      "identical": true
+    },
+    {
+      "path": "thriller-living-objects.js",
+      "bytes": 9759,
+      "sourceSha256": "997a10b0653c56d88f22faebf815afa4670577b8cf70bfb627d8744c1e9d3cbb",
+      "copiedSha256": "997a10b0653c56d88f22faebf815afa4670577b8cf70bfb627d8744c1e9d3cbb",
+      "identical": true
+    },
+    {
+      "path": "thriller-living-terrain.js",
+      "bytes": 11018,
+      "sourceSha256": "7610daf0be588b87ee77c6d25fe567b6fd233c3a258a9e2c0994186bcee61acf",
+      "copiedSha256": "7610daf0be588b87ee77c6d25fe567b6fd233c3a258a9e2c0994186bcee61acf",
+      "identical": true
+    },
+    {
+      "path": "thriller-living-world.js",
+      "bytes": 11588,
+      "sourceSha256": "082b8b502c2aae3e4b032ec2cd8a22740ac3e55af64446748b6787b7822577ac",
+      "copiedSha256": "082b8b502c2aae3e4b032ec2cd8a22740ac3e55af64446748b6787b7822577ac",
+      "identical": true
+    }
+  ],
+  "entryPages": [
+    {
+      "path": "index.html",
+      "sourceSha256": "ea198182e37134e2fb18776adaa92bb042b2c1afa04eec20e9c103118cc84c28",
+      "versionedCopySha256": "f1ba6dc08cd67742ca12dc97164d9cdffca739f612328dae2ee558968e4f6521",
+      "moduleLoadOrderPreserved": true,
+      "versionedReferences": [
+        {
+          "module": "thriller-living-data.js",
+          "reference": "thriller-living-data.js?v=6a28c523bee883e8",
+          "expectedSha256Prefix": "6a28c523bee883e8",
+          "matchesCopiedModule": true
+        },
+        {
+          "module": "thriller-living-objects.js",
+          "reference": "thriller-living-objects.js?v=997a10b0653c56d8",
+          "expectedSha256Prefix": "997a10b0653c56d8",
+          "matchesCopiedModule": true
+        },
+        {
+          "module": "thriller-living-terrain.js",
+          "reference": "thriller-living-terrain.js?v=7610daf0be588b87",
+          "expectedSha256Prefix": "7610daf0be588b87",
+          "matchesCopiedModule": true
+        },
+        {
+          "module": "thriller-living-world.js",
+          "reference": "thriller-living-world.js?v=082b8b502c2aae3e",
+          "expectedSha256Prefix": "082b8b502c2aae3e",
+          "matchesCopiedModule": true
+        }
+      ]
+    },
+    {
+      "path": "ui-preview.html",
+      "sourceSha256": "4b99d08383cce568e42e01a9d2156eb15b976d179c588c74c80c7bdae31782a3",
+      "versionedCopySha256": "054c0964861fdd9969fad5dea2ae6ff7d4ad084662bb33747f14af66b9ddda7f",
+      "moduleLoadOrderPreserved": true,
+      "versionedReferences": [
+        {
+          "module": "thriller-living-data.js",
+          "reference": "thriller-living-data.js?v=6a28c523bee883e8",
+          "expectedSha256Prefix": "6a28c523bee883e8",
+          "matchesCopiedModule": true
+        },
+        {
+          "module": "thriller-living-objects.js",
+          "reference": "thriller-living-objects.js?v=997a10b0653c56d8",
+          "expectedSha256Prefix": "997a10b0653c56d8",
+          "matchesCopiedModule": true
+        },
+        {
+          "module": "thriller-living-terrain.js",
+          "reference": "thriller-living-terrain.js?v=7610daf0be588b87",
+          "expectedSha256Prefix": "7610daf0be588b87",
+          "matchesCopiedModule": true
+        },
+        {
+          "module": "thriller-living-world.js",
+          "reference": "thriller-living-world.js?v=082b8b502c2aae3e",
+          "expectedSha256Prefix": "082b8b502c2aae3e",
+          "matchesCopiedModule": true
+        }
+      ]
+    }
+  ],
+  "syntaxChecks": [
+    {
+      "command": "node --check thriller-living-data.js",
+      "target": "packaged copy",
+      "exitCode": 0
+    },
+    {
+      "command": "node --check thriller-living-objects.js",
+      "target": "packaged copy",
+      "exitCode": 0
+    },
+    {
+      "command": "node --check thriller-living-terrain.js",
+      "target": "packaged copy",
+      "exitCode": 0
+    },
+    {
+      "command": "node --check thriller-living-world.js",
+      "target": "packaged copy",
+      "exitCode": 0
+    }
+  ],
+  "assetCopyFilter": {
+    "executedOriginalIgnoreRoutine": true,
+    "excludedRequiredRuntimePaths": [],
+    "originalExclusionCount": 14
+  },
+  "limitations": [
+    "The full Pages build remains unverified because the selective checkout lacks build_portal.py; no missing repository content was downloaded.",
+    "This verifies exact copying, production ignore rules, HTML cache hashes and JavaScript syntax only for the seven Thriller runtime PNGs and four new modules.",
+    "No browser, CSS layout, network deployment or unrelated release stage was executed by this verification."
+  ]
+}

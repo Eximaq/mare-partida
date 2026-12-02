@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "name": "Alubarna — capital real modular",
+  "project": "Projeto IDLE / Kaizoku Idle",
+  "created": "2026-12-02",
+  "visualAuthorship": "New art directed and generated for the user’s Alubarna request, with ChatGPT assistance. Original composition, modular assembly and animations for this repository.",
+  "rightsNote": "Alubarna, Alabasta and One Piece narrative references belong to their respective rights holders; original asset generation does not imply ownership of the underlying franchise.",
+  "activeDestinations": [
+    "alubarna-01",
+    "alubarna-02",
+    "alubarna-03",
+    "alubarna-04",
+    "alubarna-05"
+  ],
+  "sourceArtCopied": false,
+  "originalScenarioSprites": 19,
+  "originalMaterials": 6,
+  "files": [
+    {
+      "file": "alubarna-architecture.png",
+      "bytes": 2288615,
+      "sha256": "8f73fd643f7f81c61e4794c8d9de4c6212de7a723fec47a594213fdaf7e8b55f",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "origin": "Original imagegen generation for this map; no existing scenario art reused"
+    },
+    {
+      "file": "alubarna-flora.png",
+      "bytes": 2080641,
+      "sha256": "c600e1f3dc45d20a84f1e612bd9bdc095855434d9f8da239fcfab71dd592de57",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "origin": "Original imagegen generation for this map; no existing scenario art reused"
+    },
+    {
+      "file": "alubarna-materials.png",
+      "bytes": 2776009,
+      "sha256": "0e9f9728b09cdea5062e662bebea00b55cd5eace9fd226ba6e89a7ce1d1918fb",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "origin": "Original imagegen generation for this map; no existing scenario art reused"
+    },
+    {
+      "file": "alubarna-palace.png",
+      "bytes": 2052196,
+      "sha256": "6c98d0f27e9c5a5c77a214c4c9d4adb2e921e354b19eac891aa5f85a08fb21ec",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "origin": "Original imagegen generation for this map; no existing scenario art reused"
+    },
+    {
+      "file": "alubarna-props.png",
+      "bytes": 1895064,
+      "sha256": "60d3ed9a0169590d0305449e14bda82903bab6073869d7facb23f80ecc4216ff",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "origin": "Original imagegen generation for this map; no existing scenario art reused"
+    }
+  ],
+  "references": [
+    {
+      "url": "https://en.bandainamcoent.eu/one-piece/news/one-piece-odyssey-the-full-story-of-alabasta",
+      "publisher": "Bandai Namco Entertainment",
+      "use": "Official setting reference: royal capital, palace square, clock tower. No source image pixels imported."
+    },
+    {
+      "url": "https://one-piece.com/anime/112/index.html",
+      "publisher": "ONE PIECE.com",
+      "use": "Official Alubarna setting reference via indexed episode page. No images imported."
+    },
+    {
+      "url": "https://onepiece.wikia.com/wiki/Alubarna",
+      "publisher": "One Piece Wiki (community)",
+      "use": "Visual reference viewed through image search: sandstone plateau city, domes and radial avenues. Original gameplay composition retains the repository geometry; no images imported."
+    }
+  ],
+  "necessaryReuse": [
+    {
+      "files": [
+        "world-ambient-motion.js",
+        "world-map-exports.js",
+        "world-system.js",
+        "alubarna-city-map-data.js"
+      ],
+      "reason": "Shared motion, navigation and current multiplayer/save contract."
+    },
+    {
+      "files": [
+        "prototypes/maps/dawn/camera-profile.js",
+        "prototypes/maps/dawn/assets/luffy/metadata.js",
+        "prototypes/maps/dawn/assets/luffy/luffy-{idle,walk}-{north,south,east}.png"
+      ],
+      "reason": "Existing camera standard and approved actor, used only as scale/movement reference in the independent preview."
+    }
+  ],
+  "integration": {
+    "productionRendererInReviewBranch": true,
+    "geometryChanged": false,
+    "mergePerformed": false,
+    "deploymentPerformed": false
+  },
+  "prompts": [
+    "prompts-architecture-materials.md",
+    "prompts-flora-props.md"
+  ],
+  "atlas": "atlas.json"
+}

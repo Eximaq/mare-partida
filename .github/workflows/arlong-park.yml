@@ -22,6 +22,8 @@ on:
       - 'tools/install_ci_chromium.sh'
       - 'assets/exported-maps/arlong/**'
       - 'assets/arlong-park/shark-palace/**'
+      - 'assets/arlong-park/living-park/**'
+      - 'world-ambient-motion.js'
       - 'assets/new-islands/arlong-map.png'
       - 'assets/ui/boss-dungeons/portraits/arlong.png'
       - 'assets/ui/voyage-hd/arlong.png'
@@ -61,6 +63,8 @@ on:
       - 'tools/install_ci_chromium.sh'
       - 'assets/exported-maps/arlong/**'
       - 'assets/arlong-park/shark-palace/**'
+      - 'assets/arlong-park/living-park/**'
+      - 'world-ambient-motion.js'
       - 'assets/new-islands/arlong-map.png'
       - 'assets/ui/boss-dungeons/portraits/arlong.png'
       - 'assets/ui/voyage-hd/arlong.png'
@@ -100,12 +104,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Conferir rotas, encontros, arte e compatibilidade
-        run: node --test tests/arlong-park-layout.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/world-depth.test.cjs
       - name: Preparar Chromium
         run: |
-          npm install --prefix "$RUNNER_TEMP/arlong-browser" playwright@1.56.1 pngjs@7.0.0 --no-save --package-lock=false
+          npm install --prefix "$RUNNER_TEMP/arlong-browser" playwright@1.56.1 pngjs@7.0.0 @napi-rs/canvas@0.1.100 --no-save --package-lock=false
           bash tools/install_ci_chromium.sh "$RUNNER_TEMP/arlong-browser/node_modules/.bin/playwright"
+      - name: Conferir camadas, rotas, encontros e compatibilidade
+        env:
+          NODE_PATH: ${{ runner.temp }}/arlong-browser/node_modules
+        run: node --test tests/arlong-park*.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/world-depth.test.cjs tests/lobby-harbor-integration.test.cjs tests/world-ambient-motion.test.cjs
       - name: Preparar a versão estática
         run: python3 tools/build_pages.py --static-demo
       - name: Conferir chegada, combate, retorno e reload no navegador

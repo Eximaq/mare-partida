@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "coordinateConvention": "rect is [x,y,width,height] in source atlas pixels; pivot and effect anchor points are sprite-local pixels, relative to rect top-left.",
+  "sheets": {
+    "buildings": "lobby-buildings-v1.png",
+    "props": "lobby-props-v1.png",
+    "coast": "lobby-coast-v1.png"
+  },
+  "sourceDimensions": {
+    "buildings": [
+      1536,
+      1024
+    ],
+    "props": [
+      1536,
+      1024
+    ],
+    "coast": [
+      1536,
+      1024
+    ]
+  },
+  "boundsMethod": "Visual inspection and alpha>8 bounds in object-specific search windows, plus 2px margin. Very faint alpha noise is preserved. Original source PNGs are not modified.",
+  "frames": {
+    "forge": {
+      "sheet": "buildings",
+      "rect": [
+        21,
+        13,
+        493,
+        473
+      ],
+      "pivot": [
+        247,
+        469
+      ],
+      "effects": {
+        "fire": [
+          363,
+          388
+        ],
+        "fireOpening": [
+          326,
+          331,
+          77,
+          61
+        ],
+        "smoke": [
+          382,
+          7
+        ]
+      },
+      "pivotNormalized": [
+        0.501014,
+        0.991543
+      ]
+    },
+    "market": {
+      "sheet": "buildings",
+      "rect": [
+        541,
+        23,
+        450,
+        465
+      ],
+      "pivot": [
+        225,
+        461
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.991398
+      ]
+    },
+    "tavern": {
+      "sheet": "buildings",
+      "rect": [
+        1030,
+        33,
+        500,
+        463
+      ],
+      "pivot": [
+        240,
+        457
+      ],
+      "pivotNormalized": [
+        0.48,
+        0.987041
+      ]
+    },
+    "harborOffice": {
+      "sheet": "buildings",
+      "rect": [
+        18,
+        519,
+        486,
+        485
+      ],
+      "pivot": [
+        243,
+        480
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.989691
+      ]
+    },
+    "warehouse": {
+      "sheet": "buildings",
+      "rect": [
+        523,
+        589,
+        491,
+        403
+      ],
+      "pivot": [
+        245,
+        399
+      ],
+      "pivotNormalized": [
+        0.498982,
+        0.990074
+      ]
+    },
+    "lighthouse": {
+      "sheet": "buildings",
+      "rect": [
+        1142,
+        518,
+        266,
+        489
+      ],
+      "pivot": [
+        133,
+        485
+      ],
+      "effects": {
+        "lantern": [
+          133,
+          146
+        ]
+      },
+      "pivotNormalized": [
+        0.5,
+        0.99182
+      ]
+    },
+    "contracts": {
+      "sheet": "props",
+      "rect": [
+        47,
+        49,
+        453,
+        445
+      ],
+      "pivot": [
+        226,
+        442
+      ],
+      "pivotNormalized": [
+        0.498896,
+        0.993258
+      ]
+    },
+    "anchor": {
+      "sheet": "props",
+      "rect": [
+        604,
+        25,
+        327,
+        483
+      ],
+      "pivot": [
+        163,
+        479
+      ],
+      "pivotNormalized": [
+        0.498471,
+        0.991718
+      ]
+    },
+    "crane": {
+      "sheet": "props",
+      "rect": [
+        1032,
+        32,
+        460,
+        456
+      ],
+      "pivot": [
+        149,
+        451
+      ],
+      "effects": {
+        "pulley": [
+          393,
+          66
+        ],
+        "cargo": [
+          384,
+          330
+        ]
+      },
+      "pivotNormalized": [
+        0.323913,
+        0.989035
+      ]
+    },
+    "mast": {
+      "sheet": "props",
+      "rect": [
+        161,
+        528,
+        273,
+        481
+      ],
+      "pivot": [
+        41,
+        477
+      ],
+      "effects": {
+        "flag": [
+          71,
+          58,
+          198,
+          140
+        ],
+        "flagHinge": [
+          71,
+          128
+        ]
+      },
+      "pivotNormalized": [
+        0.150183,
+        0.991684
+      ]
+    },
+    "brazier": {
+      "sheet": "props",
+      "rect": [
+        573,
+        656,
+        378,
+        296
+      ],
+      "pivot": [
+        189,
+        292
+      ],
+      "effects": {
+        "fire": [
+          190,
+          55
+        ],
+        "fireOpening": [
+          53,
+          21,
+          274,
+          49
+        ]
+      },
+      "pivotNormalized": [
+        0.5,
+        0.986486
+      ]
+    },
+    "fishing": {
+      "sheet": "props",
+      "rect": [
+        1018,
+        614,
+        494,
+        327
+      ],
+      "pivot": [
+        247,
+        323
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.987768
+      ]
+    },
+    "lionShip": {
+      "sheet": "coast",
+      "rect": [
+        35,
+        4,
+        448,
+        482
+      ],
+      "pivot": [
+        224,
+        478
+      ],
+      "effects": {
+        "mastTop": [
+          258,
+          14
+        ],
+        "flag": [
+          263,
+          13,
+          108,
+          42
+        ]
+      },
+      "pivotNormalized": [
+        0.5,
+        0.991701
+      ]
+    },
+    "merchantShip": {
+      "sheet": "coast",
+      "rect": [
+        537,
+        4,
+        467,
+        481
+      ],
+      "pivot": [
+        233,
+        477
+      ],
+      "effects": {
+        "mastTop": [
+          251,
+          13
+        ],
+        "flag": [
+          259,
+          10,
+          83,
+          43
+        ]
+      },
+      "pivotNormalized": [
+        0.498929,
+        0.991684
+      ]
+    },
+    "blueShip": {
+      "sheet": "coast",
+      "rect": [
+        1066,
+        27,
+        433,
+        458
+      ],
+      "pivot": [
+        216,
+        454
+      ],
+      "effects": {
+        "mastTop": [
+          232,
+          14
+        ],
+        "flag": [
+          241,
+          21,
+          85,
+          40
+        ]
+      },
+      "pivotNormalized": [
+        0.498845,
+        0.991266
+      ]
+    },
+    "palmPair": {
+      "sheet": "coast",
+      "rect": [
+        24,
+        589,
+        473,
+        395
+      ],
+      "pivot": [
+        243,
+        390
+      ],
+      "pivotNormalized": [
+        0.513742,
+        0.987342
+      ]
+    },
+    "palmLeft": {
+      "sheet": "coast",
+      "rect": [
+        559,
+        520,
+        364,
+        487
+      ],
+      "pivot": [
+        189,
+        482
+      ],
+      "pivotNormalized": [
+        0.519231,
+        0.989733
+      ]
+    },
+    "palmRight": {
+      "sheet": "coast",
+      "rect": [
+        1101,
+        520,
+        380,
+        480
+      ],
+      "pivot": [
+        147,
+        476
+      ],
+      "pivotNormalized": [
+        0.386842,
+        0.991667
+      ]
+    }
+  }
+}

@@ -9,7 +9,10 @@
 
  function regions(id){if(cache.has(id))return cache.get(id);let items=[];
   const imported=root.MareMapExports?.get(id);
-  if(imported)items=imported.props.map(p=>({...p,type:imported.spriteMode==='painted'&&(id==='marineford'||id.startsWith('marineford-')||id.startsWith('alubarna-')||['loguetown','arlong','baratie','syrup','rare','dawn','conchas','orange','alabasta','quest-dungeons'].includes(id))?(id==='marineford'||id.startsWith('marineford-')?'marineford':id==='quest-dungeons'?'boss-arena':id.startsWith('alubarna-')?'alubarna-city':id==='dawn'?'dawn-village':id==='conchas'?'conchas-marine':id==='orange'?'orange-town':id==='alabasta'?'alabasta-desert':id):'export',mapId:id,tall:p.h>56}));
+  if(id==='alabasta'&&root.MareAlabastaLiving)items=root.MareAlabastaLiving.props();
+  else if(id==='loguetown'&&root.MareLoguetownLiving)items=root.MareLoguetownLiving.props();
+  else if(root.MareThrillerLiving?.has(id))items=root.MareThrillerLiving.props();
+  else if(imported)items=imported.props.map(p=>({...p,type:imported.spriteMode==='painted'&&(id==='marineford'||id.startsWith('marineford-')||id.startsWith('alubarna-')||['loguetown','arlong','baratie','syrup','rare','dawn','conchas','orange','alabasta','quest-dungeons'].includes(id))?(id==='marineford'||id.startsWith('marineford-')?'marineford':id==='quest-dungeons'?'boss-arena':id.startsWith('alubarna-')?'alubarna-city':id==='dawn'?'dawn-village':id==='conchas'?'conchas-marine':id==='orange'?'orange-town':id==='alabasta'?'alabasta-desert':id):'export',mapId:id,tall:p.h>56}));
   else if(root.MareSkypiea?.has(id))items=root.MareSkypiea.props.filter(p=>!p.cloud).map(p=>({...p,type:'sky',tall:p.h>96}));
   else if(id==='lobby'&&root.MareLobby){items=root.MareLobby.depthObjects.map(p=>({id:p.id,x:p.x,y:p.y,w:p.w,h:p.h,base:p.pivotY,tall:p.h>72,type:'lobby',assetId:p.assetId}));}
   else if(id==='impel-down'&&root.MareImpel){items=root.MareImpel.props.map(p=>({...p,type:'impel-down',mapId:id}));}
@@ -22,6 +25,9 @@
   const seen=new Set();items=items.filter(p=>{if(![p.x,p.y,p.w,p.h,p.base].every(Number.isFinite)||p.w<=0||p.h<=0)return false;const key=[p.type,p.x,p.y,p.w,p.h,p.base].join(':');if(seen.has(key))return false;seen.add(key);return true;});cache.set(id,items);prepare(items);return items;
  }
  function draw(ctx,p,actors){
+  if(p.type==='alabasta-living')return root.MareAlabastaLiving.drawProp(ctx,p);
+  if(p.type==='loguetown-living')return root.MareLoguetownLiving.drawProp(ctx,p);
+  if(p.type==='thriller-living')return root.MareThrillerLiving.drawProp(ctx,p);
   if(p.type==='impel-down'){
    if(!actors.some(a=>root.MareWorld.occluded(a,[p],a.visualHeight||120,a.visualWidth||64)))return false;
    return root.MareImpel.drawProp(ctx,p);
@@ -44,10 +50,13 @@
  function silhouette(ctx,actor,paint,{height=120,width=160,alpha=.48,occluders=null}={}){
   if(typeof document==='undefined')return false;mask ||= document.createElement('canvas');const w=Math.ceil(width),h=Math.ceil(height+32);if(mask.width!==w||mask.height!==h){mask.width=w;mask.height=h;}
   const c=mask.getContext('2d'),left=Math.floor(actor.x-w/2),top=Math.floor(actor.y-height);c.clearRect(0,0,w,h);c.save();c.imageSmoothingEnabled=false;c.translate(-left,-top);paint(c,actor.x,actor.y);c.restore();c.save();c.globalCompositeOperation='source-in';c.fillStyle='#edfff6';c.fillRect(0,0,w,h);c.restore();
-  if(occluders){cover ||= document.createElement('canvas');if(cover.width!==w||cover.height!==h){cover.width=w;cover.height=h;}const o=cover.getContext('2d');o.clearRect(0,0,w,h);o.save();o.translate(-left,-top);for(const p of occluders)draw(o,p,[{...actor,visualHeight:height,visualWidth:width}]);o.restore();c.save();c.globalCompositeOperation='destination-in';c.drawImage(cover,0,0);c.restore();}
+  if(occluders){cover ||= document.createElement('canvas');if(cover.width!==w||cover.height!==h){cover.width=w;cover.height=h;}const o=cover.getContext('2d');o.clearRect(0,0,w,h);o.save();o.translate(-left,-top);for(const p of occluders)if(!['loguetown-living','alabasta-living','thriller-living'].includes(p.type)||root.MareWorld.occluded(actor,[p],height,width))draw(o,p,[{...actor,visualHeight:height,visualWidth:width}]);o.restore();c.save();c.globalCompositeOperation='destination-in';c.drawImage(cover,0,0);c.restore();}
   ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(mask,left,top);ctx.restore();return true;
  }
  function state(id){
+  if(id==='alabasta'&&root.MareAlabastaLiving)return root.MareAlabastaLiving.state();
+  if(id==='loguetown'&&root.MareLoguetownLiving)return root.MareLoguetownLiving.state();
+  if(root.MareThrillerLiving?.has(id))return root.MareThrillerLiving.state();
   const previous=loadStates.get(id);
   if(typeof previous==='string')return previous;
   const assets=previous||regions(id).map(p=>images.get(p.assetId)).filter(Boolean);
@@ -57,3 +66,4 @@
  }
  root.MareWorldDepth={regions,draw,silhouette,ready,state};if(typeof module!=='undefined')module.exports=root.MareWorldDepth;
 })(globalThis);
+

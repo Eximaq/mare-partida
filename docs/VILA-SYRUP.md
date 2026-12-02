@@ -1,5 +1,7 @@
 # Vila Syrup — cenário costeiro HD
 
+**Atualização no PR #422:** a apresentação atual da branch usa o [cenário modular com ambiente vivo](VILA-SYRUP-MODULAR.md). O documento abaixo registra a geometria e a pintura histórica que continuam preservadas como contrato e fallback, mas não são o renderer principal quando `MareSyrupModular` está carregado.
+
 O destino `syrup` usa uma pintura inédita da vila rural de Usopp, com casas claras, telhados de palha e telha, caminhos de terra, bosque e falésias. A mansão de Kaya, com telhado azul, domina a parte norte; seu jardim tem uma entrada aberta para a praça. A estrada do sul passa entre duas faces rochosas e chega à enseada e ao píer.
 
 A pesquisa consultou a [página oficial de Syrup Village](https://live-action.onepiece-base.com/location/syrup-village/), a [descrição geográfica de Gecko Island no OPwiki, com referências aos capítulos](https://opwiki.org/wiki/Gecko-Insel), e um [panorama do anime](https://cdn.shopify.com/s/files/1/0770/3425/8763/files/village_sirop_usopp_one_piece.jpg?v=1701946289). A composição prioriza a vila rural do anime; a versão live action foi usada como referência secundária da propriedade de Kaya. A disposição jogável é uma adaptação original, não uma reprodução exata da planta canônica. As imagens externas não são distribuídas com o jogo.

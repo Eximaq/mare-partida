@@ -1,0 +1,16 @@
+{
+  "file": "Deserto_Alabasta_Ambiente_Vivo.mp4",
+  "renderer": "@napi-rs/canvas using actual AlabastaWorld and AlabastaAmbient",
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "seconds": 8,
+  "frames": 192,
+  "bytes": 737505,
+  "renderMs": 9959,
+  "shots": [
+    "Caravana",
+    "Oásis"
+  ],
+  "audio": false
+}

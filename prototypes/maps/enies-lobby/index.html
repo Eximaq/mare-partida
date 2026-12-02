@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#edf0dc">
+  <title>Enies Lobby · Kaizoku Idle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="island" aria-label="Explore Enies Lobby">
+    <canvas id="enies-canvas" tabindex="0" aria-label="Mapa de Enies Lobby. Clique no piso para caminhar, ou use WASD e as setas."></canvas>
+    <header class="heading">
+      <div class="identity"><span class="brand">Kaizoku Idle</span><h1>Enies Lobby</h1><span id="landmark-name">Portão principal</span></div>
+      <nav class="tools" aria-label="Controles do mapa">
+        <button id="overview" type="button" aria-pressed="false">Visão geral</button>
+        <button id="ambient" type="button" aria-pressed="true">Ambiente <span id="ambient-value">ligado</span></button>
+        <div class="zoom" role="group" aria-label="Zoom do mapa"><button id="zoom-out" type="button" aria-label="Diminuir zoom">−</button><output id="zoom-value" aria-live="polite">100%</output><button id="zoom-in" type="button" aria-label="Aumentar zoom">+</button></div>
+        <button id="restart" type="button" aria-label="Voltar à chegada"><span class="long-label">Chegada</span><span class="short-label" aria-hidden="true">↺</span></button>
+      </nav>
+    </header>
+    <aside class="route-panel" aria-label="Exploração da ilha">
+      <label for="encounter">Encontro</label><select id="encounter" aria-label="Encontro de Enies Lobby"></select>
+      <label for="landmark">Caminho</label><select id="landmark" aria-label="Marco da ilha"></select>
+      <button id="walk-to" type="button">Seguir rota</button>
+    </aside>
+    <aside class="compass" aria-label="Posição na ilha"><div class="compass-heading"><span>Rota da Justiça</span><span aria-hidden="true">N ↑</span></div><canvas id="minimap" width="160" height="247" tabindex="0" role="button" aria-label="Minimapa. Clique para caminhar ou pressione Enter para alternar a visão geral."></canvas></aside>
+    <div class="touch-pad" role="group" aria-label="Direcional de caminhada"><button type="button" data-key="ArrowUp" aria-label="Caminhar para cima">↑</button><button type="button" data-key="ArrowLeft" aria-label="Caminhar para a esquerda">←</button><button type="button" data-key="ArrowDown" aria-label="Caminhar para baixo">↓</button><button type="button" data-key="ArrowRight" aria-label="Caminhar para a direita">→</button></div>
+    <p class="walk-hint">Clique no caminho para explorar<span> · WASD / setas · M: mapa</span></p>
+    <div id="loading" class="loading" role="status"><strong>Enies Lobby</strong><span>Preparando a ilha…</span></div>
+    <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <script src="../../../world-map-exports-data.js"></script>
+  <script src="../../../world-map-exports.js"></script>
+  <script src="../../../enies-lobby-map-data.js"></script>
+  <script src="../../../enies-lobby-world.js"></script>
+  <script src="../../../world-system.js"></script>
+  <script src="../../../world-ambient-motion.js"></script>
+  <script src="../../../enies-living-data.js"></script>
+  <script src="../../../enies-living.js"></script>
+  <script src="controller.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

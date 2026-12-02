@@ -1,0 +1,114 @@
+{
+  "flora": {
+    "treeCanopy": {
+      "sheet": "flora",
+      "rect": [
+        0,
+        7,
+        511,
+        503
+      ]
+    },
+    "fanPalm": {
+      "sheet": "flora",
+      "rect": [
+        554,
+        10,
+        428,
+        494
+      ]
+    },
+    "bottleTree": {
+      "sheet": "flora",
+      "rect": [
+        1035,
+        17,
+        493,
+        486
+      ]
+    },
+    "fern": {
+      "sheet": "flora",
+      "rect": [
+        6,
+        570,
+        501,
+        416
+      ]
+    },
+    "flowers": {
+      "sheet": "flora",
+      "rect": [
+        515,
+        530,
+        506,
+        471
+      ]
+    },
+    "mushrooms": {
+      "sheet": "flora",
+      "rect": [
+        1062,
+        539,
+        404,
+        460
+      ]
+    }
+  },
+  "landmarks": {
+    "treasureMesa": {
+      "sheet": "landmarks",
+      "rect": [
+        20,
+        11,
+        446,
+        495
+      ]
+    },
+    "vineArch": {
+      "sheet": "landmarks",
+      "rect": [
+        512,
+        19,
+        506,
+        454
+      ]
+    },
+    "guardianChest": {
+      "sheet": "landmarks",
+      "rect": [
+        1080,
+        6,
+        421,
+        502
+      ]
+    },
+    "treasurePile": {
+      "sheet": "landmarks",
+      "rect": [
+        5,
+        576,
+        488,
+        424
+      ]
+    },
+    "canoe": {
+      "sheet": "landmarks",
+      "rect": [
+        515,
+        527,
+        492,
+        490
+      ]
+    },
+    "driftwood": {
+      "sheet": "landmarks",
+      "rect": [
+        1032,
+        576,
+        500,
+        383
+      ]
+    }
+  }
+}

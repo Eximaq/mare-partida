@@ -1,0 +1,61 @@
+{
+  "source": "Actual MareLobbyHarbor renderer through @napi-rs/canvas, not a browser UI playtest",
+  "browserPlaytestCompleted": false,
+  "mobile": {
+    "file": "Lobby_Canvas_Mobile.png",
+    "width": 393,
+    "height": 852,
+    "camera": {
+      "x": 1307.5,
+      "y": 1142,
+      "width": 393,
+      "height": 852,
+      "zoom": 1
+    },
+    "hero": {
+      "x": 1504,
+      "y": 1568,
+      "dir": "south",
+      "walking": false
+    }
+  },
+  "video": {
+    "file": "Lobby_Canvas_Movimento.mp4",
+    "fps": 24,
+    "seconds": 10,
+    "frames": 240,
+    "width": 1280,
+    "height": 800,
+    "camera": {
+      "x": 1300,
+      "y": 865,
+      "width": 1422.2222222222222,
+      "height": 888.8888888888889,
+      "zoom": 0.9
+    },
+    "hero": {
+      "x": 2456,
+      "y": 1368,
+      "dir": "south",
+      "walking": false
+    },
+    "source": "240 frames rendered from the runtime Canvas at 24fps; encoded to MP4 with ffmpeg",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 800,
+          "avg_frame_rate": "24/1",
+          "nb_frames": "240"
+        }
+      ],
+      "format": {
+        "duration": "10.000000",
+        "size": "3572044"
+      }
+    }
+  }
+}

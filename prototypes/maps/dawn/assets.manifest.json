@@ -1,0 +1,604 @@
+{
+  "schemaVersion": 4,
+  "project": "Kaizoku Idle",
+  "scene": "Vila Dawn — vegetação complementar V4",
+  "sceneVersion": "modular-preview-4",
+  "origin": {
+    "creator": "Geração e composição assistidas por IA para o pedido do usuário",
+    "generationTool": "image_gen.imagegen",
+    "context": "Fan art inspirada em Dawn/Foosha, de One Piece, com cenário novo e personagem existente do projeto",
+    "downloadedExternalVisualReferences": true,
+    "externalReferenceImagesDistributed": false,
+    "projectCharacterAssetsReused": true,
+    "rightsNote": "Registro de procedência. A consulta de referências e o acesso ao repositório não estabelecem nem ampliam licenças externas sobre One Piece ou seus elementos."
+  },
+  "composition": {
+    "worldSize": [
+      3072,
+      2304
+    ],
+    "landContinues": [
+      "north-visual-only",
+      "west-visual-only"
+    ],
+    "coast": [
+      "south",
+      "east"
+    ],
+    "objects": 124,
+    "physicalFootprints": 69,
+    "trees": 31,
+    "buildings": 9,
+    "fences": 7,
+    "boats": 2,
+    "interactions": 10,
+    "navigationGoals": 9,
+    "districts": 7,
+    "playableBoundsFinite": true,
+    "northWestTransitionsImplemented": false,
+    "decorativePlants": 53,
+    "plantSpecies": 6
+  },
+  "referenceInputs": [
+    {
+      "title": "Foosha no anime — imagem publicada pela Sportskeeda",
+      "url": "https://staticg.sportskeeda.com/editor/2023/11/17831-17011347244627-1920.jpg",
+      "inspectionFile": "dawn-v2/references/foosha-anime.jpg",
+      "use": "Referência visual de composição da vila; não usada como textura do mapa",
+      "distributed": false
+    },
+    {
+      "title": "Partys Bar no anime — imagem catalogada no IMDb",
+      "url": "https://m.media-amazon.com/images/M/MV5BOWZmMTA0ZjUtMzExZS00ZjFmLWI0MzMtNTc3MGQyZGQ5N2YyXkEyXkFqcGc%40._V1_.jpg",
+      "inspectionFile": "dawn-v2/references/partys-bar-anime.jpg",
+      "use": "Referência visual para o bar; não usada como sprite do mapa",
+      "distributed": false
+    },
+    {
+      "title": "Windmill Village — site oficial da adaptação live action",
+      "url": "https://live-action.onepiece-base.com/location/windmill-village/",
+      "use": "Referência oficial de ambientação; a composição da prévia não é uma planta oficial",
+      "distributed": false
+    },
+    {
+      "title": "Makino — ficha oficial ONE PIECE.com",
+      "url": "https://one-piece.com/character/Makino/index.html",
+      "use": "Ponto de consulta oficial da personagem",
+      "distributed": false
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/dawn-materials-v3.png",
+      "role": "Seis materiais reutilizáveis: grama A/B, terra, areia, água e rocha",
+      "provenanceType": "generated-environment",
+      "source": "Imagem gerada por image_gen.imagegen para a V3; original preservado sem edição de pixels",
+      "transparentBackground": false,
+      "consumers": [
+        "map-data.js",
+        "terrain.js",
+        "world.js"
+      ],
+      "externalLicense": null,
+      "bytes": 1435375,
+      "sha256": "1a9f5cd5e17baa233639d8057d88af3637bc06438145d94195d52d577cd88b5a",
+      "hashStatus": "verified-final-file",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGB"
+    },
+    {
+      "path": "assets/dawn-ground-details-v3.png",
+      "role": "Detalhes transparentes de chão: tufos, manchas de grama, hera, flores, pedras e folhas",
+      "provenanceType": "generated-environment",
+      "source": "Imagem gerada por image_gen.imagegen para a V3; original preservado sem edição de pixels",
+      "transparentBackground": true,
+      "consumers": [
+        "map-data.js",
+        "terrain.js",
+        "world.js"
+      ],
+      "externalLicense": null,
+      "bytes": 1517271,
+      "sha256": "e9d1a860ad6dd88fe6e59a3395b24df1d3a8ab86e2f24017181b822db619dc8a",
+      "hashStatus": "verified-final-file",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGBA"
+    },
+    {
+      "path": "assets/dawn-plants-v4.png",
+      "role": "Seis sprites de vegetação baixa: arbusto, capim costeiro, samambaia, arbusto florido, folhas largas e flores amarelas",
+      "provenanceType": "generated-environment",
+      "source": "Gerado por image_gen.imagegen com referências da V3 aprovada; original preservado sem edição de pixels",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "consumers": [
+        "map-data.js",
+        "world.js",
+        "wind.js"
+      ],
+      "externalLicense": null,
+      "bytes": 1838522,
+      "sha256": "7f09fe313e6740216ea6198ff3d27cc1bff3f76fb261460e440f7c665ea7f443",
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/dawn-buildings-v2.png",
+      "role": "Atlas de construções independentes da V2, incluindo bar inspirado no Partys Bar e moinhos lavanda",
+      "provenanceType": "generated-environment",
+      "source": "Imagem original gerada por image_gen.imagegen para a V2 desta tarefa",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 2401578,
+      "sha256": "3274debebb88e47f5df4f04f091ffe43a9e8eacdcc013788a13c931602f16d8d",
+      "hashStatus": "verified-final-file",
+      "consumers": [
+        "map-data.js",
+        "world.js"
+      ],
+      "externalLicense": null
+    },
+    {
+      "path": "assets/dawn-nature-v2.png",
+      "role": "Atlas de vegetação e elementos naturais independentes da V2",
+      "provenanceType": "generated-environment",
+      "source": "Imagem original gerada por image_gen.imagegen para a V2 desta tarefa",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 2170017,
+      "sha256": "1bc63eab5b3837b914aa37a8b2970d1ada0cbec060c3d6931ddbecf2815a90c2",
+      "hashStatus": "verified-final-file",
+      "consumers": [
+        "map-data.js",
+        "world.js"
+      ],
+      "externalLicense": null
+    },
+    {
+      "path": "assets/dawn-props-v2.png",
+      "role": "Cercas, banco, lampião, placa, poste de cais e suprimentos",
+      "provenanceType": "generated-environment",
+      "source": "Gerado e transparência corrigida por image_gen.imagegen para a V2; pixels originais preservados",
+      "transparentBackground": true,
+      "consumers": [
+        "map-data.js",
+        "world.js"
+      ],
+      "consumerKinds": [
+        "fence",
+        "bench",
+        "lamp",
+        "sign",
+        "post",
+        "supplies"
+      ],
+      "bytes": 1913410,
+      "sha256": "6a7071fbb7c048e8d0633856e4a985ba3ade642385bd75b2cec838e79efb51b9",
+      "hashStatus": "verified-final-file",
+      "width": 1536,
+      "height": 1024,
+      "colorMode": "RGBA"
+    },
+    {
+      "path": "assets/dawn-objects.png",
+      "role": "Atlas anterior, reutilizado apenas para rochas e barco pequeno",
+      "source": "Imagem original gerada por image_gen.imagegen nesta tarefa",
+      "width": 1448,
+      "height": 1086,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 2232079,
+      "sha256": "38a9af3d1518ef47f247a25f54b162f7c8c4a1a31bbd6c1d7201c929bda0555a",
+      "consumers": [
+        "map-data.js",
+        "world.js"
+      ],
+      "externalLicense": null,
+      "provenanceType": "generated-environment",
+      "consumerKinds": [
+        "rock",
+        "boat"
+      ],
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/luffy/luffy-idle-east.png",
+      "role": "Personagem real do projeto: Luffy, idle, east",
+      "provenanceType": "existing-project-character",
+      "sourceRepository": "Eximaq/mare-partida",
+      "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+      "sourcePath": "assets/skins/visual-completo/luffy/atlases/idle_brawler_bare/east.png",
+      "copiedWithoutImageModification": true,
+      "width": 2048,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 714960,
+      "sha256": "2802ea4e7430342ceafba8abfb61bb346a24f8bbd2feb99e755864370b9c6449",
+      "grid": [
+        4,
+        2
+      ],
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameCount": 8,
+      "fps": 5,
+      "pivot": [
+        256,
+        448
+      ],
+      "bodyHeight": 394.5,
+      "worldHeight": 105,
+      "consumers": [
+        "world.js"
+      ],
+      "externalLicense": null,
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/luffy/luffy-idle-north.png",
+      "role": "Personagem real do projeto: Luffy, idle, north",
+      "provenanceType": "existing-project-character",
+      "sourceRepository": "Eximaq/mare-partida",
+      "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+      "sourcePath": "assets/skins/visual-completo/luffy/atlases/idle_brawler_bare/north.png",
+      "copiedWithoutImageModification": true,
+      "width": 2048,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 867467,
+      "sha256": "51914005de9171a209dca7dc4de372986ec61fac9acb95d64f08d78a2ba9b5b4",
+      "grid": [
+        4,
+        2
+      ],
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameCount": 8,
+      "fps": 5,
+      "pivot": [
+        256,
+        448
+      ],
+      "bodyHeight": 373,
+      "worldHeight": 105,
+      "consumers": [
+        "world.js"
+      ],
+      "externalLicense": null,
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/luffy/luffy-idle-south.png",
+      "role": "Personagem real do projeto: Luffy, idle, south",
+      "provenanceType": "existing-project-character",
+      "sourceRepository": "Eximaq/mare-partida",
+      "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+      "sourcePath": "assets/skins/visual-completo/luffy/atlases/idle_brawler_bare/south.png",
+      "copiedWithoutImageModification": true,
+      "width": 2048,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 921558,
+      "sha256": "1370bf23364e5c63741608fec6b07b143f3164f2bf6c342a1b0afed88d095a58",
+      "grid": [
+        4,
+        2
+      ],
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameCount": 8,
+      "fps": 5,
+      "pivot": [
+        256,
+        448
+      ],
+      "bodyHeight": 367.5,
+      "worldHeight": 105,
+      "consumers": [
+        "world.js"
+      ],
+      "externalLicense": null,
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/luffy/luffy-walk-east.png",
+      "role": "Personagem real do projeto: Luffy, walk, east",
+      "provenanceType": "existing-project-character",
+      "sourceRepository": "Eximaq/mare-partida",
+      "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+      "sourcePath": "assets/skins/visual-completo/luffy/atlases/walk_brawler_bare/east.png",
+      "copiedWithoutImageModification": true,
+      "width": 2048,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 902910,
+      "sha256": "714c676d2f86bdc17a85b074248b1d951d2f78c809e29a529e03e128c19fa3cb",
+      "grid": [
+        4,
+        2
+      ],
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameCount": 8,
+      "fps": 8,
+      "pivot": [
+        256,
+        448
+      ],
+      "bodyHeight": 378.5,
+      "worldHeight": 105,
+      "consumers": [
+        "world.js"
+      ],
+      "externalLicense": null,
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/luffy/luffy-walk-north.png",
+      "role": "Personagem real do projeto: Luffy, walk, north",
+      "provenanceType": "existing-project-character",
+      "sourceRepository": "Eximaq/mare-partida",
+      "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+      "sourcePath": "assets/skins/visual-completo/luffy/atlases/walk_brawler_bare/north.png",
+      "copiedWithoutImageModification": true,
+      "width": 2048,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 854078,
+      "sha256": "8ce68c24b7d11fa529e3ad2ae965756d3970e767fbc751f4f36d296602062a87",
+      "grid": [
+        4,
+        2
+      ],
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameCount": 8,
+      "fps": 8,
+      "pivot": [
+        256,
+        448
+      ],
+      "bodyHeight": 376.5,
+      "worldHeight": 105,
+      "consumers": [
+        "world.js"
+      ],
+      "externalLicense": null,
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/luffy/luffy-walk-south.png",
+      "role": "Personagem real do projeto: Luffy, walk, south",
+      "provenanceType": "existing-project-character",
+      "sourceRepository": "Eximaq/mare-partida",
+      "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+      "sourcePath": "assets/skins/visual-completo/luffy/atlases/walk_brawler_bare/south.png",
+      "copiedWithoutImageModification": true,
+      "width": 2048,
+      "height": 1024,
+      "colorMode": "RGBA",
+      "transparentBackground": true,
+      "bytes": 978897,
+      "sha256": "c4709c8fc9efeabb0de4c82c327cb3d78069600c56a54c62190fd73cdaf3dd25",
+      "grid": [
+        4,
+        2
+      ],
+      "frameSize": [
+        512,
+        512
+      ],
+      "frameCount": 8,
+      "fps": 8,
+      "pivot": [
+        256,
+        448
+      ],
+      "bodyHeight": 407,
+      "worldHeight": 105,
+      "consumers": [
+        "world.js"
+      ],
+      "externalLicense": null,
+      "hashStatus": "verified-final-file"
+    },
+    {
+      "path": "assets/luffy/metadata.js",
+      "role": "Metadados da apresentação do Luffy na prévia: frames, âncoras, bodyHeight e offsets de caminhada",
+      "provenanceType": "derived-project-metadata",
+      "sourceRepository": "Eximaq/mare-partida",
+      "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+      "sourcePaths": [
+        "assets/skins/visual-completo/luffy/atlas.json",
+        "visual-completo-luffy.js"
+      ],
+      "worldHeight": 105,
+      "mapScaleFormula": "105 / bodyHeight",
+      "mirrorWest": true,
+      "bytes": 10769,
+      "sha256": "1772b7407a5b9977a7c2289329039c00240c918ec82fd47f4ebfce1e60905216",
+      "hashStatus": "verified-final-file",
+      "consumers": [
+        "world.js"
+      ]
+    }
+  ],
+  "codeDrawnElements": [
+    "Composição de materiais de terreno e caminhos com bordas irregulares",
+    "Transições graduais da areia e altura do barranco",
+    "Piso e amarração do cais",
+    "Sombras, luzes e silhueta de oclusão",
+    "Velas animadas dos moinhos",
+    "Deslocamento de água sobre máscara geométrica",
+    "Frentes de onda, espuma, avanço e recuo junto à costa",
+    "Deformação contínua das copas com base fixa",
+    "Gaivotas",
+    "Linha e boia de pesca"
+  ],
+  "approval": {
+    "artReviewPending": true,
+    "productionEnabled": false,
+    "onlineIntegrationPerformed": false,
+    "approvedBaseVersion": "modular-preview-3",
+    "baseApprovedByUser": true,
+    "additionsRequestedByUser": true
+  },
+  "verification": {
+    "unitTestsPassed": 30,
+    "navigationTestsPassed": 5,
+    "cameraTestsPassed": 8,
+    "terrainTestsPassed": 2,
+    "windTestsPassed": 7,
+    "shoreTestsPassed": 3,
+    "browserPlaytestCompleted": false,
+    "finalAssetHashesPending": false,
+    "inlineScriptsParsed": 9,
+    "embeddedImageCount": 13,
+    "waterIsolation": {
+      "sceneVersion": "modular-preview-4",
+      "passed": true,
+      "activeOceanChangedFraction": 0.07575,
+      "pierChangedFraction": 0,
+      "lawnChangedFraction": 0,
+      "bareLawnSample": {
+        "x": 1560,
+        "y": 1450,
+        "w": 50,
+        "h": 50
+      },
+      "pausedOceanChangedFraction": 0,
+      "threshold": "RGB absolute difference sum > 3",
+      "scope": "Sampled clear water, pier floor and grass without decorative plants; Canvas runtime, not browser"
+    },
+    "video": {
+      "width": 1280,
+      "height": 800,
+      "fps": 24,
+      "seconds": 6,
+      "frames": 144,
+      "camera": {
+        "x": 1560,
+        "y": 750,
+        "width": 1440,
+        "height": 900,
+        "zoom": 0.8888888888888888
+      },
+      "player": {
+        "x": 1940,
+        "y": 1100,
+        "dir": "south",
+        "walking": false,
+        "t": 4000
+      },
+      "bytes": 1698257
+    },
+    "foliageWindTestsPassed": 3,
+    "vegetationTestsPassed": 2,
+    "approvedObjectsUnchanged": 71,
+    "approvedCollidersUnchanged": 69
+  },
+  "waterAnimation": {
+    "enabledByDefault": true,
+    "respectsReducedMotion": true,
+    "toggle": "Ambiente",
+    "renderer": "Canvas 2D",
+    "sourceImagesModified": false,
+    "layers": [
+      "water-only-displacement",
+      "shore-advance-and-retreat",
+      "foam",
+      "travelling-crests",
+      "boat-bobbing"
+    ],
+    "productionEnabled": false
+  },
+  "terrain": {
+    "renderer": "Canvas 2D, material layers cached once at initialization",
+    "fullMapIllustrationUsed": false,
+    "materialAtlasCells": 6,
+    "cellPixels": [
+      512,
+      512
+    ],
+    "worldTile": 192,
+    "waterWorldTile": 256,
+    "calmGrassCrops": [
+      [
+        280,
+        160,
+        180,
+        135
+      ],
+      [
+        780,
+        210,
+        180,
+        90
+      ]
+    ],
+    "detailAtlasUsed": true,
+    "roadsEditable": true,
+    "coastGeometric": true,
+    "sourceImagesModified": false
+  },
+  "windAnimation": {
+    "trees": 31,
+    "anchoredLowerFraction": 0.15,
+    "amplitudeWorldUnits": [
+      4,
+      9
+    ],
+    "perObjectPhase": true,
+    "collisionsModified": false,
+    "continuous": true,
+    "respectsReducedMotion": true,
+    "toggle": "Ambiente",
+    "decorativePlants": 53,
+    "plantAmplitudeWorldUnits": [
+      1.5,
+      3.2
+    ],
+    "plantHeightAmplitudeLimit": 0.06,
+    "plantSpeedMultiplier": [
+      0.85,
+      1.2
+    ],
+    "approvedTreeMotionUnchanged": true
+  },
+  "camera": {
+    "defaultZoom": 1,
+    "manualZoomMin": 0.9,
+    "manualZoomMax": 1.1,
+    "manualZoomStep": 0.05,
+    "followFactor": 9,
+    "overviewOptional": true,
+    "worldBounds": [
+      3072,
+      2304
+    ],
+    "sourceRef": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+    "phoneHudOffsetReproduced": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "command": "node --test tests/loguetown-living-*.test.cjs tests/world-ambient-motion.test.cjs tests/loguetown-layout.test.cjs tests/loguetown-scene-compat.test.cjs",
+  "tests": 45,
+  "passed": 45,
+  "failed": 0,
+  "skipped": 0,
+  "syntax": "passed",
+  "diffCheck": "passed",
+  "worldRulesHash": "3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f",
+  "browserVerified": false,
+  "browserBlocker": "/usr/bin/chromium launcher targets missing /usr/lib/chromium/chromium executable",
+  "fullSuite": false,
+  "fullSuiteBlocker": "Selective checkout lacks tools/run_node_tests.cjs and foundation test files"
+}

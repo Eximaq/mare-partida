@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-02",
+  "remoteParent": "c693e0bce80061b2fc57ed466dff34f7230a597d",
+  "bossSuite": {
+    "command": "node --test --test-concurrency=1 tests/boss-arena-living-*.test.cjs",
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "afterCommonFileMerge": true,
+    "fullRunCommit": "75db4ffbc74380fc7f60e18e21a69e4b0b041db0"
+  },
+  "neighborIntegration": {
+    "sourceCommit": "0557e22e926c62251fcbd37f93f58992b43bcd5c",
+    "suites": [
+      "baratie-living-integration.test.cjs",
+      "syrup-modular-integration.test.cjs",
+      "enies-living-integration.test.cjs",
+      "alubarna-living-integration.test.cjs"
+    ],
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "execution": "24 Baratie/Syrup/Enies and 5 Alubarna visual integration cases, read from current parent and evaluated against merged files"
+  },
+  "geometry": {
+    "file": "boss-arena-map-data.js",
+    "unchanged": true,
+    "sha256": "c68ad578b4649c00b6b75b87f80fa87b9ef5ecd4187ce1da9df7719cb6fecc14"
+  },
+  "visualReview": {
+    "renderer": "MareBossArenaLiving",
+    "canvas": "@napi-rs/canvas 0.1.100",
+    "views": [
+      "overview",
+      "reward",
+      "entry",
+      "390x844",
+      "video frame"
+    ],
+    "browser": false
+  },
+  "videoProbe": {
+    "codec": "h264",
+    "width": 1280,
+    "height": 800,
+    "rate": "24/1",
+    "frames": 288,
+    "duration": 12
+  },
+  "limitations": {
+    "browser": "No usable browser session; no DOM input, HUD responsive or full combat playtest claimed.",
+    "globalTests": "Partial snapshot has no root package.json.",
+    "fullBuild": "Partial snapshot lacks build_portal import and other full build inputs."
+  },
+  "bossIntegrationAfterFinalMerge": {
+    "sourceCommit": "c693e0bce80061b2fc57ed466dff34f7230a597d",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "uniqueTargetedTests": 54,
+  "alubarnaAuthoritative": {
+    "sourceCommit": "0557e22e926c62251fcbd37f93f58992b43bcd5c",
+    "passed": 2,
+    "failed": 0,
+    "execution": "Complete read-only repository context after verifying authoritative files match head; partial snapshot lacked world-catalog.cjs."
+  },
+  "preservedConcurrentMaps": [
+    "Enies Lobby",
+    "Alubarna",
+    "Desafio das Sete Lâminas"
+  ],
+  "concurrentUpdatePolicy": "Only boss hooks reapplied to fresh shared files; all other map selectors and script entries retained."
+}

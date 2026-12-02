@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "title": "Kaizoku Idle — Lobby harbor HD objects",
+  "generatorMode": "built-in image_gen.imagegen",
+  "productionStatus": "Integrated as the modular lobby presentation in PR #422; no merge or deployment performed.",
+  "style": {
+    "reference": "Approved Dawn modular V3/V4",
+    "medium": "Crisp hand-illustrated HD 2D, dark outlines, warm timber, cream plaster, colorful roofs and lush foliage",
+    "camera": "Front facades with roof tops visible; modest elevated three-quarter ships",
+    "lighting": "Upper-left daylight"
+  },
+  "files": [
+    {
+      "id": "buildings",
+      "path": "lobby-buildings-v1.png",
+      "role": "Six independent lobby service buildings",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "sourceType": "generated-original",
+      "generatedAt": "2026-12-02",
+      "styleReference": "prototypes/maps/dawn/assets/dawn-buildings-v2.png",
+      "prompt": "prompts.json#prompts/0",
+      "transparentBackgroundRequested": true,
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "hasAlpha": true,
+      "maxAlpha": 254,
+      "nearTransparentPixelFraction": 0.405277,
+      "bytes": 2736906,
+      "sha256": "7dc04085232a2874a1a3a937ebd7e3653eec6ea08998d996c00f0f1135372906",
+      "originalBytesPreserved": true,
+      "externalLicense": null,
+      "rightsNote": "Generated for the user-requested Kaizoku Idle fan-art rebrand using the project-approved Dawn art as style reference. No third-party stock asset was downloaded; no external ownership or franchise license is asserted.",
+      "frameKeys": [
+        "forge",
+        "market",
+        "tavern",
+        "harborOffice",
+        "warehouse",
+        "lighthouse"
+      ],
+      "visualInspection": "Entire generated atlas inspected; silhouettes, cell order and animation openings confirmed."
+    },
+    {
+      "id": "props",
+      "path": "lobby-props-v1.png",
+      "role": "Six independent harbor landmarks and animation-ready objects",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "sourceType": "generated-original",
+      "generatedAt": "2026-12-02",
+      "styleReference": "prototypes/maps/dawn/assets/dawn-props-v2.png",
+      "prompt": "prompts.json#prompts/1",
+      "transparentBackgroundRequested": true,
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "hasAlpha": true,
+      "maxAlpha": 254,
+      "nearTransparentPixelFraction": 0.641328,
+      "bytes": 2369209,
+      "sha256": "ce25ebfae2bc4a81cb16f9d4bda8811491f7c809fa163cdb5c3982f3af4a372a",
+      "originalBytesPreserved": true,
+      "externalLicense": null,
+      "rightsNote": "Generated for the user-requested Kaizoku Idle fan-art rebrand using the project-approved Dawn art as style reference. No third-party stock asset was downloaded; no external ownership or franchise license is asserted.",
+      "frameKeys": [
+        "contracts",
+        "anchor",
+        "crane",
+        "mast",
+        "brazier",
+        "fishing"
+      ],
+      "visualInspection": "Entire generated atlas inspected; silhouettes, cell order and animation openings confirmed."
+    },
+    {
+      "id": "coast",
+      "path": "lobby-coast-v1.png",
+      "role": "Three ships and three palm silhouettes",
+      "provenanceType": "ai-generated-for-project",
+      "generator": "image_gen.imagegen",
+      "sourceType": "generated-original",
+      "generatedAt": "2026-12-02",
+      "styleReference": "prototypes/maps/dawn/assets/dawn-nature-v2.png",
+      "prompt": "coast-prompt.txt",
+      "transparentBackgroundRequested": true,
+      "actualFormat": "png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "hasAlpha": true,
+      "maxAlpha": 254,
+      "nearTransparentPixelFraction": 0.619982,
+      "bytes": 2588178,
+      "sha256": "d1defbf57548cca11754ca0780ea10c110877f910da47aefdf41e2545862690b",
+      "originalBytesPreserved": true,
+      "externalLicense": null,
+      "rightsNote": "Generated for the user-requested Kaizoku Idle fan-art rebrand using the project-approved Dawn art as style reference. No third-party stock asset was downloaded; no external ownership or franchise license is asserted.",
+      "frameKeys": [
+        "lionShip",
+        "merchantShip",
+        "blueShip",
+        "palmPair",
+        "palmLeft",
+        "palmRight"
+      ],
+      "visualInspection": "Entire generated atlas inspected; silhouettes, cell order and animation openings confirmed."
+    }
+  ],
+  "atlas": "atlas.json",
+  "assetCount": 18,
+  "animationPreparation": {
+    "forge": "Dark mouth with static coals; fireOpening/fire/smoke points supplied for runtime overlays.",
+    "brazier": "Unlit basin and coals; fireOpening/fire points supplied.",
+    "mast": "Static red flag; flag rectangle and hinge supplied for runtime deformation.",
+    "ships": "Static masts and flags; per-ship mastTop/flag hints supplied.",
+    "palms": "Isolated rooted silhouettes and pivots supplied. Wind is implemented by runtime, not baked into these assets."
+  },
+  "verification": {
+    "sourceCopiesByteIdentical": true,
+    "allPngsHaveAlpha": true,
+    "frames": [
+      {
+        "frame": "forge",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 4,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "market",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 6,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "tavern",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 7,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "harborOffice",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 6,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "warehouse",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 6,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "lighthouse",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 7,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "contracts",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 4,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "anchor",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 5,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "crane",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 4,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "mast",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 2,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "brazier",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 5,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "fishing",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 6,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "lionShip",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 5,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "merchantShip",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 5,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "blueShip",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 3,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "palmPair",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 3,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "palmLeft",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 8,
+        "opaqueShapeTouchesCrop": false
+      },
+      {
+        "frame": "palmRight",
+        "sourceContained": true,
+        "pivotContained": true,
+        "maxBorderAlpha": 4,
+        "opaqueShapeTouchesCrop": false
+      }
+    ],
+    "visualInspectionCompleted": true,
+    "rendererIntegrationPerformed": true
+  },
+  "sharedAssets": [
+    {
+      "path": "shared/dawn-ground-details-v3.png",
+      "source": "prototypes/maps/dawn/assets/dawn-ground-details-v3.png",
+      "provenanceManifest": "prototypes/maps/dawn/assets.manifest.json",
+      "sha256": "e9d1a860ad6dd88fe6e59a3395b24df1d3a8ab86e2f24017181b822db619dc8a",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "shared/dawn-materials-v3.png",
+      "source": "prototypes/maps/dawn/assets/dawn-materials-v3.png",
+      "provenanceManifest": "prototypes/maps/dawn/assets.manifest.json",
+      "sha256": "1a9f5cd5e17baa233639d8057d88af3637bc06438145d94195d52d577cd88b5a",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "shared/dawn-nature-v2.png",
+      "source": "prototypes/maps/dawn/assets/dawn-nature-v2.png",
+      "provenanceManifest": "prototypes/maps/dawn/assets.manifest.json",
+      "sha256": "1bc63eab5b3837b914aa37a8b2970d1ada0cbec060c3d6931ddbecf2815a90c2",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "shared/dawn-objects.png",
+      "source": "prototypes/maps/dawn/assets/dawn-objects.png",
+      "provenanceManifest": "prototypes/maps/dawn/assets.manifest.json",
+      "sha256": "38a9af3d1518ef47f247a25f54b162f7c8c4a1a31bbd6c1d7201c929bda0555a",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "shared/dawn-plants-v4.png",
+      "source": "prototypes/maps/dawn/assets/dawn-plants-v4.png",
+      "provenanceManifest": "prototypes/maps/dawn/assets.manifest.json",
+      "sha256": "7f09fe313e6740216ea6198ff3d27cc1bff3f76fb261460e440f7c665ea7f443",
+      "originalBytesPreserved": true
+    },
+    {
+      "path": "shared/dawn-props-v2.png",
+      "source": "prototypes/maps/dawn/assets/dawn-props-v2.png",
+      "provenanceManifest": "prototypes/maps/dawn/assets.manifest.json",
+      "sha256": "6a7071fbb7c048e8d0633856e4a985ba3ade642385bd75b2cec838e79efb51b9",
+      "originalBytesPreserved": true
+    }
+  ]
+}

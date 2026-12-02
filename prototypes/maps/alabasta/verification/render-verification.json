@@ -1,0 +1,80 @@
+{
+  "ready": true,
+  "renderer": "@napi-rs/canvas",
+  "layers": {
+    "terrain": 6,
+    "objects": 121,
+    "colliders": 45,
+    "interactions": 8,
+    "trees": 7,
+    "vegetation": 38,
+    "animated": 42
+  },
+  "frames": [
+    {
+      "name": "Deserto_Alabasta_Caravana.png",
+      "camera": {
+        "x": 853,
+        "y": 1344,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1536,
+        "y": 1728,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    {
+      "name": "Deserto_Alabasta_Oasis.png",
+      "camera": {
+        "x": 367,
+        "y": 741,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1050,
+        "y": 1125,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    {
+      "name": "Deserto_Alabasta_Ruinas.png",
+      "camera": {
+        "x": 823,
+        "y": 279,
+        "width": 1366,
+        "height": 768,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1506,
+        "y": 663,
+        "dir": "south",
+        "walking": false
+      }
+    },
+    {
+      "name": "Deserto_Alabasta_Mobile.png",
+      "camera": {
+        "x": 1341,
+        "y": 1306,
+        "width": 390,
+        "height": 844,
+        "zoom": 1
+      },
+      "player": {
+        "x": 1536,
+        "y": 1728,
+        "dir": "south",
+        "walking": false
+      }
+    }
+  ],
+  "renderMs": 4156
+}

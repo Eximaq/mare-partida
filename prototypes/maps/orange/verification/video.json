@@ -1,0 +1,40 @@
+{
+  "file": "Orange_Town_Mapa_Vivo.mp4",
+  "width": 1280,
+  "height": 800,
+  "fps": 24,
+  "seconds": 12,
+  "frames": 288,
+  "cameras": [
+    {
+      "x": 470,
+      "y": 550,
+      "width": 1600,
+      "height": 1000,
+      "zoom": 0.8
+    },
+    {
+      "x": 430,
+      "y": 0,
+      "width": 1600,
+      "height": 1000,
+      "zoom": 0.8
+    },
+    {
+      "x": 1175,
+      "y": 1210.25,
+      "width": 1750,
+      "height": 1093.75,
+      "zoom": 0.7314285714285714
+    }
+  ],
+  "player": {
+    "x": 1490,
+    "y": 1335,
+    "dir": "south",
+    "walking": false,
+    "t": 4000
+  },
+  "bytes": 3099284,
+  "scope": "Exportação do renderizador Canvas; não é captura de navegador."
+}

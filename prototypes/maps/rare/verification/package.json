@@ -1,0 +1,26 @@
+{
+  "file": "Ilha_Animais_Raros.html",
+  "bytes": 21651740,
+  "embeddedImages": [
+    "materials",
+    "flora",
+    "landmarks",
+    "fauna",
+    "luffyIdleSouth",
+    "luffyIdleNorth",
+    "luffyIdleEast",
+    "luffyWalkSouth",
+    "luffyWalkNorth",
+    "luffyWalkEast"
+  ],
+  "embeddedScripts": [
+    "../../../world-ambient-motion.js",
+    "../dawn/camera-profile.js",
+    "../dawn/assets/luffy/metadata.js",
+    "map-data.js",
+    "terrain.js",
+    "world.js",
+    "demo.js"
+  ],
+  "standalone": true
+}

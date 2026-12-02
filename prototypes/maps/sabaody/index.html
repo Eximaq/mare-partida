@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16333b">
+  <link rel="icon" href="data:,">
+  <title>Sabaody — Kaizoku Idle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#groves-canvas">Ir para o mapa</a>
+  <main class="groves" aria-label="Explorar Sabaody no Kaizoku Idle">
+    <canvas id="groves-canvas" tabindex="0" aria-label="Sabaody navegável. Use WASD ou as setas; clique ou toque no chão para caminhar."></canvas>
+    <header class="topbar">
+      <div class="brand glass">
+        <div><span class="eyebrow" translate="no">Kaizoku Idle</span><h1 translate="no">Sabaody</h1></div>
+        <p id="instance-label" class="instance-label">Arquipélago dos mangues</p>
+      </div>
+      <fieldset id="controls" class="controls glass" disabled>
+        <legend class="sr-only">Explorar o cenário</legend>
+        <div class="selectors">
+          <label class="select-control" for="sector"><span>Setor</span><select id="sector"><option>Carregando…</option></select></label>
+          <label class="select-control" for="viewpoint"><span>Observar</span>
+            <select id="viewpoint">
+              <option value="arrival">Chegada no píer</option>
+              <option value="bar">Bar de Shakky</option>
+              <option value="park">Parque de bolhas</option>
+              <option value="workshop">Oficina</option>
+              <option value="grove41">Bosque 41</option>
+              <option value="custom" hidden>Caminhando</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="overview" type="button" aria-pressed="false">Visão geral</button>
+          <button id="ambient" type="button" aria-pressed="true">Ambiente <span id="ambient-value">ligado</span></button>
+          <div class="zoom-control" role="group" aria-label="Zoom">
+            <button id="zoom-out" type="button" aria-label="Diminuir zoom">−</button>
+            <output id="zoom-value" aria-live="polite">100%</output>
+            <button id="zoom-in" type="button" aria-label="Aumentar zoom">+</button>
+          </div>
+        </div>
+      </fieldset>
+    </header>
+    <div id="loading" class="loading glass" role="status">Preparando os bosques de Sabaody…</div>
+    <aside class="map-card glass" aria-label="Localização no arquipélago">
+      <div class="map-caption"><span id="district">Chegada no píer</span><span aria-label="Norte">N</span></div>
+      <canvas id="minimap" width="176" height="176" tabindex="0" aria-label="Minimapa. Clique ou toque para caminhar até um ponto; Enter alterna a visão geral."></canvas>
+    </aside>
+    <div class="walk-hint">Clique ou toque para caminhar<span> · WASD / setas</span></div>
+    <div class="touch-pad" role="group" aria-label="Direcional de caminhada">
+      <button type="button" data-key="ArrowUp" aria-label="Caminhar para cima">↑</button>
+      <button type="button" data-key="ArrowLeft" aria-label="Caminhar para a esquerda">←</button>
+      <button type="button" data-key="ArrowDown" aria-label="Caminhar para baixo">↓</button>
+      <button type="button" data-key="ArrowRight" aria-label="Caminhar para a direita">→</button>
+    </div>
+    <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+  <script src="../../../world-map-exports-data.js"></script>
+  <script src="../../../marineford-map-data.js"></script>
+  <script src="../../../world-map-exports.js"></script>
+  <script src="../../../late-archipelago-map-data.js"></script>
+  <script src="../../../late-archipelago-world.js"></script>
+  <script src="../../../world-system.js"></script>
+  <script src="../../../world-ambient-motion.js"></script>
+  <script src="../../../sabaody-living-data.js"></script>
+  <script src="../../../sabaody-living-terrain.js"></script>
+  <script src="../../../sabaody-living.js"></script>
+  <script src="../dawn/assets/luffy/metadata.js"></script>
+  <script src="preview-state.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

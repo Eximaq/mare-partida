@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "image": "alubarna-flora.png",
+  "size": [
+    1536,
+    1024
+  ],
+  "format": "RGBA",
+  "generatedAt": "2026-12-02",
+  "source": "Original built-in imagegen; final framing refinement; no web or existing map art copied",
+  "sha256": "c600e1f3dc45d20a84f1e612bd9bdc095855434d9f8da239fcfab71dd592de57",
+  "boundingBoxAlphaThreshold": 4,
+  "alphaPreserved": true,
+  "effectsCoordinates": "All Source arrays and AtlasX/AtlasY values use original full-atlas pixels. Rects are x,y,w,h; ellipses cx,cy,rx,ry. Effects are conservative visual authoring guides.",
+  "frames": {
+    "datePalm": {
+      "sheet": "flora",
+      "rect": [
+        97,
+        72,
+        332,
+        375
+      ],
+      "cell": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.4789156626506024,
+      "pivotY": 1,
+      "cellMargins": [
+        97,
+        72,
+        83,
+        65
+      ],
+      "effects": {
+        "foliageSourceRect": [
+          97,
+          72,
+          332,
+          255
+        ],
+        "fixedTrunkBelowAtlasY": 327,
+        "note": "Animate crown only; trunk and contact point remain fixed."
+      }
+    },
+    "fanPalm": {
+      "sheet": "flora",
+      "rect": [
+        592,
+        115,
+        351,
+        295
+      ],
+      "cell": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        80,
+        115,
+        81,
+        102
+      ],
+      "effects": {
+        "foliage": true,
+        "anchor": "base"
+      }
+    },
+    "oleander": {
+      "sheet": "flora",
+      "rect": [
+        1101,
+        114,
+        341,
+        293
+      ],
+      "cell": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        77,
+        114,
+        94,
+        105
+      ],
+      "effects": {
+        "foliage": true,
+        "anchor": "base"
+      }
+    },
+    "agave": {
+      "sheet": "flora",
+      "rect": [
+        97,
+        600,
+        335,
+        297
+      ],
+      "cell": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        97,
+        88,
+        80,
+        127
+      ],
+      "effects": {
+        "foliage": true,
+        "anchor": "base",
+        "amplitude": "very small"
+      }
+    },
+    "desertGrass": {
+      "sheet": "flora",
+      "rect": [
+        598,
+        592,
+        329,
+        312
+      ],
+      "cell": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        86,
+        80,
+        97,
+        120
+      ],
+      "effects": {
+        "foliage": true,
+        "anchor": "base"
+      }
+    },
+    "terracottaPlant": {
+      "sheet": "flora",
+      "rect": [
+        1148,
+        579,
+        243,
+        345
+      ],
+      "cell": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "pivotX": 0.5,
+      "pivotY": 1,
+      "cellMargins": [
+        124,
+        67,
+        145,
+        100
+      ],
+      "effects": {
+        "foliageSourceRect": [
+          1148,
+          579,
+          243,
+          179
+        ],
+        "fixedPotBelowAtlasY": 758,
+        "note": "Animate herbs only; keep ceramic planter fixed."
+      }
+    }
+  }
+}

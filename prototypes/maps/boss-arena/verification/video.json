@@ -1,0 +1,33 @@
+{
+  "file": "Masmorra_dos_Chefes_Mundo_Vivo.mp4",
+  "width": 1280,
+  "height": 800,
+  "fps": 24,
+  "seconds": 12,
+  "frames": 288,
+  "cameras": [
+    {
+      "x": 636,
+      "y": 600,
+      "width": 1800,
+      "height": 1125,
+      "zoom": 0.7111111111111111
+    },
+    {
+      "x": 736,
+      "y": 0,
+      "width": 1600,
+      "height": 1000,
+      "zoom": 0.8
+    },
+    {
+      "x": 0,
+      "y": 1180,
+      "width": 1800,
+      "height": 1125,
+      "zoom": 0.7111111111111111
+    }
+  ],
+  "bytes": 1385751,
+  "scope": "Exportação do renderer integrado; sem sessão de combate ou captura de navegador."
+}

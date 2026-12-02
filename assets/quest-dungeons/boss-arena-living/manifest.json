@@ -1,0 +1,60 @@
+{
+  "mapId": "quest-dungeons",
+  "created": "2026-12-02",
+  "style": "painted HD north-up RPG, maritime fortress",
+  "newObjectTypes": 12,
+  "newMaterials": 6,
+  "placedObjects": 28,
+  "physicalBasesPreserved": 11,
+  "animatedBraziers": 6,
+  "animatedBanners": 4,
+  "assets": [
+    {
+      "file": "architecture.png",
+      "bytes": 2632783,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "a357f6269fe8b347e0428219d1b7d4e2cc8995aa18347d236e79789be9b12ecf",
+      "gitBlobSha": "133f6568ccf9977911c80561f4e6f7080011a7a7",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "origin": "generated specifically for boss arena; image_gen.imagegen"
+    },
+    {
+      "file": "props.png",
+      "bytes": 2559590,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "a2515fdf3a1e06b12e8e37af4adb2793e03735406cb8ce76ee537ddc1d350f98",
+      "gitBlobSha": "67ff6681d78af7da573abac39e30d5513c8c791e",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "origin": "generated specifically for boss arena; image_gen.imagegen"
+    },
+    {
+      "file": "materials.png",
+      "bytes": 3181267,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "23733c85b0a9a991bb053087c1d9e82841cbb4bc4b278ba91ca2cfd049e813d1",
+      "gitBlobSha": "d3218c15605025290dd768433e14f59c08bb4ab5",
+      "alphaRange": null,
+      "origin": "generated specifically for boss arena; image_gen.imagegen"
+    }
+  ],
+  "referenceDocumentation": "ASSETS.md",
+  "prompts": "generation-prompts.json"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "kaizoku-baratie-map-review",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/navigation.test.cjs",
+    "test:browser": "node --test tests/preview-browser.cjs"
+  }
+}

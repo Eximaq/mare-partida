@@ -1,0 +1,6 @@
+file,generator,origin,role,width,height,bytes,sha256,imported_reference_pixels
+assets/loguetown/living-city/loguetown-architecture.png,image_gen,Created for Loguetown in this task,transparent sprite atlas,1536,1024,2766568,e8869c6bac752fe21b756548d081490a7bfe331c84a53012aa0729a72ca2f169,False
+assets/loguetown/living-city/loguetown-harbor.png,image_gen,Created for Loguetown in this task,transparent sprite atlas,1536,1024,2521981,a3c5a4f0ef0fe31bb3ef3628c8eb73c2901784183b5e186887dc3fe56a01008f,False
+assets/loguetown/living-city/loguetown-materials.png,image_gen,Created for Loguetown in this task,materials,1254,1254,3373161,c0245e3cc777c4bd09e27de7e87f7c348c9ab0962dfdd3a85fb694c55c985479,False
+assets/loguetown/living-city/loguetown-props.png,image_gen,Created for Loguetown in this task,transparent sprite atlas,1536,1024,2515469,babfd0b7f9c06c78aa95d9ba6507476f048510dd37e3cdb3f9e7ebbca79d3d46,False
+assets/loguetown/living-city/loguetown-shops.png,image_gen,Created for Loguetown in this task,transparent sprite atlas,1536,1024,2813956,ecce81f8d362cd1cd37477789a59ba1d34b5c7c923fe2c3167457ddc764352ac,False

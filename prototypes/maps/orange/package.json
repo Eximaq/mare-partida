@@ -1,0 +1,16 @@
+{
+  "name": "kaizoku-idle-orange-art-preview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orange Town modular: Chouchou, Pet Food, Drinker Pub, Buggy e porto animado no padrão da Vila Dawn",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "render": "node tools/render-preview.cjs",
+    "verify:water": "node tools/verify-water.cjs",
+    "video": "node --expose-gc tools/render-water-video.cjs",
+    "package:html": "node tools/package.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

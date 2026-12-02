@@ -13,6 +13,7 @@ const originalArt=[
  {file:'assets/ui/boss-dungeons/portraits/arlong.png',width:1254,height:1254,sha:'846957452d310a5919c1c190b2036c8f7fb7932448cf102740294f4121261c9a'}
 ];
 const paintedArt={file:'assets/arlong-park/shark-palace/scene-hd.png',width:1448,height:1086,sha:'7c46e80612a0ab93293285e5ee63cc1576640d9254bbbafee408c7a5ffb310df'};
+const modularAssets='assets/arlong-park/living-park/';
 const districtIds=['entrada','ala-oeste','ala-leste','palacio'];
 const spawn={x:1536,y:2080},returnPoint={x:1536,y:2208,radius:48};
 const checksum=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -51,20 +52,28 @@ function instrument(source){
  fight(){const kills=game.stats.kills,hunts=game.hunts.areas.arlong.kills;autoPlay=true;autoSkills=false;
   let steps=0;for(;steps<600&&game.stats.kills===kills;steps++)this.step(.05);
   this.stop();saveGame();return {steps,kills:game.stats.kills-kills,hunts:game.hunts.areas.arlong.kills-hunts,respawns:{...game.hunts.areas.arlong.respawns}};},
+ renderSources(){const legacy=MareArlong.prepare(),draw=ctx.drawImage.bind(ctx);let legacyDraws=0,draws=0;
+  ctx.drawImage=function(image,...args){draws++;legacyDraws+=Number(image===legacy);return draw(image,...args);};
+  try{this.snap();}finally{ctx.drawImage=draw;}
+  return {draws,legacyDraws,state:globalThis.MareArlongPark?.state(),objects:globalThis.MareArlongPark?.props().length||0};},
  depthFixture(){const n=navigator(),probe=document.createElement('canvas');probe.width=48;probe.height=120;const c=probe.getContext('2d');let paintCalls=[];
-  const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({newScene:image===MareArlong.prepare(),natural:[image.naturalWidth,image.naturalHeight],smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return originalDraw(image,...args);};
-  const covered=(r,p)=>{paintCalls=[];c.clearRect(0,0,48,120);c.save();c.translate(24-p.x,112-p.y);MareWorldDepth.draw(c,r,[{...p,visualHeight:74,visualWidth:74}]);c.restore();
+  const modular=globalThis.MareArlongPark?.state()==='ready',legacy=MareArlong.prepare();
+  const draw=(r,actors)=>modular?MareArlongPark.prop(c,r,world.time,ambientReduced()):MareWorldDepth.draw(c,r,actors);
+  const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({legacy:image===legacy,natural:[image.naturalWidth||image.width,image.naturalHeight||image.height],smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return originalDraw(image,...args);};
+  const covered=(r,p)=>{
+   if(modular)MareArlongPark.ground(c,{x:p.x-24,y:p.y-112,width:48,height:120},48,120,world.time,ambientReduced());
+   paintCalls=[];c.clearRect(0,0,48,120);c.save();c.translate(24-p.x,112-p.y);draw(r,[{...p,visualHeight:74,visualWidth:74}]);c.restore();
    const pixels=c.getImageData(12,32,24,68).data;let count=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>0)count++;return count;};
-  for(const r of MareWorldDepth.regions('arlong').filter(r=>r.tall)){
+  for(const r of (modular?MareArlongPark.props():MareWorldDepth.regions('arlong')).filter(r=>r.tall!==false&&r.h>80)){
    let behind=null,pixels=0;
    for(let y=r.base-8;y>Math.max(r.y+8,r.base-100)&&!behind;y-=8)for(let x=r.x+8;x<r.x+r.w-8&&!behind;x+=8){const p={x,y};
     if(n.walkable(x,y)&&MareWorld.occluded(p,[r],74,74)&&(pixels=covered(r,p))>40&&n.path(world.hero,p).length)behind=p;}
    if(!behind)continue;let front=null;
    for(let y=r.base+24;y<r.base+160&&!front;y+=8)for(let x=r.x-32;x<r.x+r.w+32&&!front;x+=8){const p={x,y};
     if(n.walkable(x,y)&&!MareWorld.occluded(p,[r],74,74)&&n.path(behind,p).length)front=p;}
-   if(front){const behindCalls=paintCalls.slice();paintCalls=[];MareWorldDepth.draw(c,r,[]);const emptyDraws=paintCalls.length;
-    paintCalls=[];MareWorldDepth.draw(c,r,[{...front,visualHeight:74,visualWidth:74}]);
-    return {id:r.id,type:r.type,assetId:r.assetId||null,behind,front,pixels,paintCalls:behindCalls,emptyDraws,frontDraws:paintCalls.length};}
+   if(front){const behindCalls=paintCalls.slice();paintCalls=[];draw(r,[]);const emptyDraws=paintCalls.length;
+    paintCalls=[];draw(r,[{...front,visualHeight:74,visualWidth:74}]);
+    return {id:r.id,type:modular?'arlong-park':r.type,assetId:r.assetId||null,modular,behind,front,pixels,paintCalls:behindCalls,emptyDraws,frontDraws:paintCalls.length};}
   }throw Error('No reachable behind/front scenery fixture in the new Arlong layout');},
  depthOrder(id){this.events=[];this.depthTarget=id;this.tracking=true;try{this.snap()}finally{this.tracking=false;this.depthTarget=null}return this.events;},
  overview(){this.stop();const previous={W,H,width:canvas.width,height:canvas.height,camera:{...camera}};
@@ -72,19 +81,21 @@ function instrument(source){
    camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');
   }finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const arlongDepthDraw=MareWorldDepth.draw;
- MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__arlongQA;
+ function observeScenery(owner,method){const draw=owner[method];
+ owner[method]=function(c,p,...args){const q=window.__arlongQA;
   const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false}:null;if(event)q.events.push(event);
   let sample=null;
   if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
    const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
    if(w>0&&h>0){event.sample={x,y,w,h};sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}}
-  const drawn=arlongDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
+  const drawn=draw.call(this,c,p,...args);if(event)event.drawn=!!drawn;
   if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
    for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
    event.changedHeroPixels=changed;}
   return drawn;
- };
+ };}
+ observeScenery(MareWorldDepth,'draw');
+ if(globalThis.MareArlongPark)observeScenery(MareArlongPark,'prop');
 `+marker);
 }
 
@@ -125,11 +136,15 @@ function assertWalk(w,label){
    const cover=await page.locator('[data-island=arlong] [data-location-art]').getAttribute('src');
    assert(new URL(cover,page.url()).pathname.endsWith('/assets/ui/voyage-hd/arlong.png'),'the existing Arlong cover must remain selected');
   };
-  const travel=async()=>{
+  const travel=async({fallback=false}={})=>{
    await openMap();await page.locator('[data-island=arlong]').click();await page.locator('[data-travel-area=arlong]').click();
-   await page.waitForFunction(()=>__mareDiagnostics().map.id==='arlong'&&__arlongQA.state()==='ready',null,{timeout:60000});
-   const selected=await page.evaluate(()=>new URL(MareMapExports.prepare('arlong').src).pathname);
-   assert(selected.endsWith('/'+paintedArt.file),'catalog travel must select the new Arlong Park painting');
+   await page.waitForFunction(fallback=>__mareDiagnostics().map.id==='arlong'&&__arlongQA.state()==='ready'&&globalThis.MareArlongPark?.state()===(fallback?'failed':'ready'),fallback,{timeout:60000});
+   const selected=await page.evaluate(()=>__arlongQA.renderSources());
+   if(fallback)assert(selected.legacyDraws>0,'failed atlas download must leave the established scene usable');
+   else{
+    assert(selected.draws>0&&selected.objects>0,'catalog travel must draw the modular park');
+    assert.equal(selected.legacyDraws,0,'ready modular scenery must not draw the previous painting');
+   }
    const actual=await page.evaluate(()=>{const q=__arlongQA;q.stop();q.snap();return {x:q.world.hero.x,y:q.world.hero.y};});
    assert.deepEqual(actual,spawn,'catalog travel must arrive at the new southern entrance');
    await readyHero('arrival');
@@ -163,7 +178,28 @@ function assertWalk(w,label){
   await page.evaluate(()=>__arlongQA.fixture(31));
   phase='desktop arrival';await travel();
   await page.waitForFunction(()=>['kuroobi','chew'].every(type=>MareSpriteCombatV2.status(type,'walk','south')==='ready'),null,{timeout:60000});
-  phase='new HD painting';
+  phase='original modular atlas';
+  const atlasFile=modularAssets+'atlas.json',atlasBytes=fs.readFileSync(path.join(root,atlasFile)),atlas=JSON.parse(atlasBytes);
+  const atlasResponse=await page.request.get(new URL(atlasFile,page.url()).href);
+  assert.equal(atlasResponse.status(),200,'modular atlas metadata must ship');
+  assert.equal(checksum(await atlasResponse.body()),checksum(atlasBytes),'served metadata matches the authored atlas');
+  const sheetInfo={};results.modularArt=[];
+  for(const [key,file]of Object.entries(atlas.sheets)){
+   assert(!file.includes('..')&&!file.includes('://'),'all source sheets belong to the Arlong package');
+   const relative=modularAssets+file,bytes=fs.readFileSync(path.join(root,relative)),decoded=require('pngjs').PNG.sync.read(bytes);
+   const response=await page.request.get(new URL(relative,page.url()).href);
+   assert.equal(response.status(),200,relative+' must ship');
+   assert.equal(checksum(await response.body()),checksum(bytes),'runtime must ship full native sheet '+key);
+   assert(decoded.width>0&&decoded.height>0,key+' must decode');sheetInfo[key]={width:decoded.width,height:decoded.height};
+   results.modularArt.push({file:relative,sha:checksum(bytes),...sheetInfo[key]});
+  }
+  for(const [kind,frame]of Object.entries(atlas.frames)){
+   const sheet=sheetInfo[frame.sheet],[x,y,w,h]=frame.rect;
+   assert(sheet&&x>=0&&y>=0&&w>0&&h>0&&x+w<=sheet.width&&y+h<=sheet.height,'valid native crop: '+kind);
+  }
+  const actualRenderer=await page.evaluate(()=>__arlongQA.renderSources());
+  assert(actualRenderer.objects>0&&actualRenderer.draws>0&&actualRenderer.legacyDraws===0,'actual game frame consumes modular layers');results.modularRuntime=actualRenderer;
+  phase='preserved fallback painting';
   const newBytes=fs.readFileSync(path.join(root,paintedArt.file)),decodedSource=require('pngjs').PNG.sync.read(newBytes);
   assert.deepEqual([decodedSource.width,decodedSource.height],[paintedArt.width,paintedArt.height],'the original generated PNG retains its native resolution');
   assert.equal(checksum(newBytes),paintedArt.sha,'the complete generated painting must remain byte-identical');
@@ -171,19 +207,19 @@ function assertWalk(w,label){
   const newResponse=await page.request.get(new URL(paintedArt.file,page.url()).href);assert.equal(newResponse.status(),200,'the new painting must ship in dist');
   assert.equal(checksum(await newResponse.body()),checksum(newBytes),'the shipped painting must match the complete source instead of a thumbnail or downscale');
   const painting=await page.evaluate(async()=>{
-   const image=MareArlong.prepare(),canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+   const image=MareArlong.prepare();await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
    const c=canvas.getContext('2d');c.drawImage(image,0,0);const pixels=c.getImageData(0,0,canvas.width,canvas.height).data;
    const hash=await crypto.subtle.digest('SHA-256',pixels),hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
    return {src:new URL(image.src).pathname,natural:[image.naturalWidth,image.naturalHeight],declared:[MareArlongLayout.imageWidth,MareArlongLayout.imageHeight],pixels:hex,
     selected:MareMapExports.prepare('arlong')===image,mode:MareMapExports.get('arlong').spriteMode,
     regions:MareWorldDepth.regions('arlong').map(r=>({id:r.id,type:r.type,assetId:r.assetId||null}))};
   });
-  assert(painting.src.endsWith('/'+paintedArt.file),'the active renderer must use the new HD scene');
+  assert(painting.src.endsWith('/'+paintedArt.file),'the established painting remains available for a failed modular load');
   assert.deepEqual(painting.natural,[paintedArt.width,paintedArt.height]);assert.deepEqual(painting.declared,painting.natural);
   assert.equal(painting.pixels,paintedArt.pixels,'native decoded pixels remain identical to the generated source');
   assert.equal(painting.selected,true);assert.equal(painting.mode,'painted');
-  assert(painting.regions.length&&painting.regions.every(r=>r.type==='arlong'&&!r.assetId),'painted silhouettes must not request or draw old object PNGs');results.painting=painting;
-  phase='painting camera crops';
+  assert(painting.regions.length&&painting.regions.every(r=>r.type==='arlong'&&!r.assetId),'fallback silhouettes keep their own original source');results.fallbackPainting=painting;
+  phase='fallback camera crops';
   const crops=await page.evaluate(()=>{
    const image=MareArlong.prepare(),checks=[];
    for(const [x,y]of [[1420,1950],[1152,576],[1920,768]]){
@@ -210,7 +246,7 @@ function assertWalk(w,label){
    assert(crop.calls.length&&crop.calls.every(call=>call.newScene&&call.smooth&&call.quality==='high'),'actual camera crops must use the new scene with high quality smoothing');
    assert.equal(crop.opaque,crop.pixels,'camera crop must completely paint the viewport');
    assert(crop.meanDifference<.25&&crop.badFraction<.01,'camera crop must match the complete source at world scale: '+JSON.stringify(crop));
-  }results.paintingCrops=crops;
+  }results.fallbackPaintingCrops=crops;
   const layout=await page.evaluate(()=>{const q=__arlongQA,m=q.map(),d=MareMapExports.get('arlong');return {width:m.width,height:m.height,returnPoint:m.returnPoint,districts:d.districts.map(d=>d.id),mobs:q.world.mobs.map(m=>({id:m.spawnId,type:m.type,level:m.level,reachable:q.nav().path(q.world.hero,m).length>0})),outside:q.nav().walkable(8,8)};});
   assert.deepEqual([layout.width,layout.height],[3072,2304],'the active world dimensions remain independent from the native source image');
   assert.deepEqual({x:layout.returnPoint.x,y:layout.returnPoint.y,radius:layout.returnPoint.radius},returnPoint);
@@ -224,21 +260,21 @@ function assertWalk(w,label){
   await tour('desktop');
 
   phase='scenery depth';await readyHero('before depth');
-  const depth=await page.evaluate(()=>__arlongQA.depthFixture());assert(depth.pixels>40,'the painted silhouette must visibly cover the behind fixture');
+  const depth=await page.evaluate(()=>__arlongQA.depthFixture());assert(depth.pixels>40,'the independent sprite must visibly cover the behind fixture');
   results.depth=depth;depth.frames=[];
-  assert.equal(depth.type,'arlong');assert.equal(depth.assetId,null);
-  assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth&&call.quality==='high'),'occlusion must crop the new painting at full source detail');
-  assert.equal(depth.emptyDraws,0,'the painting must not be redrawn when no actor is behind it');assert.equal(depth.frontDraws,0,'a front actor must not receive an opaque scenery redraw');
+  assert.equal(depth.type,'arlong-park');assert.equal(depth.modular,true);assert.equal(depth.assetId,null);
+  assert(depth.paintCalls.length&&depth.paintCalls.every(call=>!call.legacy&&call.natural.every(n=>n>0)),'occlusion must draw independent native sprites');
+  assert(depth.emptyDraws>0&&depth.frontDraws>0,'independent objects remain visible without overlapping actors');
   for(const side of ['behind','front']){
    const route=await page.evaluate(point=>__arlongQA.walk(point),depth[side]);assertWalk(route,'depth '+side);
    await readyHero('depth '+side);
    const events=await page.evaluate(id=>__arlongQA.depthOrder(id),depth.id),hero=events.findIndex(e=>e.kind==='hero'),scenery=events.findIndex(e=>e.kind==='scenery'&&e.id===depth.id);
    depth.frames.push({side,heroIndex:hero,sceneryIndex:scenery,scenery:events[scenery]});
    assert(hero>=0&&scenery>=0,'the real frame must process both the hero and scenery in depth order');
-   assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the painted silhouette');
+   assert(side==='behind'?hero<scenery:scenery<hero,'the real scenery queue must place the hero '+side+' the independent object');
    if(side==='behind'){
-    assert.equal(events[scenery].drawn,true,'the actual world frame must paint the silhouette over the hero behind it');
-    assert(events[scenery].changedHeroPixels>40,'the actual painting pass must replace visible pixels in the hero body area: '+JSON.stringify(events[scenery]));depth.changedHeroPixels=events[scenery].changedHeroPixels;
+    assert.equal(events[scenery].drawn,true,'the actual world frame must draw the object over the hero behind it');
+    assert(events[scenery].changedHeroPixels>40,'the actual sprite pass must replace visible pixels in the hero body area: '+JSON.stringify(events[scenery]));depth.changedHeroPixels=events[scenery].changedHeroPixels;
    }
    await shot('arlong-park-depth-'+side);
   }results.depth=depth;results.desktopReturn=await returnByClick('desktop');
@@ -248,6 +284,7 @@ function assertWalk(w,label){
   const combat=await page.evaluate(()=>__arlongQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Arlong hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__arlongQA;q.save();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.arlong.kills,respawns:{...q.game.hunts.areas.arlong.respawns}};});
   await page.reload({waitUntil:'domcontentloaded'});await ready();
+  await page.waitForFunction(()=>globalThis.MareArlongPark?.state()==='ready',null,{timeout:60000});
   const reloaded=await page.evaluate(()=>{const q=__arlongQA;q.stop();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.arlong.kills,respawns:{...q.game.hunts.areas.arlong.respawns}};});
   assert.deepEqual(reloaded,saved,'reload must retain the current area, kills and original slot deadlines');results.reload=true;
 
@@ -261,15 +298,20 @@ function assertWalk(w,label){
   const bounds=await page.locator('#panelOverlay .dialog').boundingBox();assert(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=394&&bounds.y+bounds.height<=853,'the mobile catalog must fit inside the viewport');
   assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'the mobile catalog must not overflow horizontally');await shot('arlong-park-catalog-mobile');
   await page.locator('#closePanel').click();await travel();
-  results.mobile=await page.evaluate(()=>{const image=MareArlong.prepare(),canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],natural:[image.naturalWidth,image.naturalHeight],src:new URL(image.src).pathname,zoom:__mareDiagnostics().camera.zoom};});
-  assert.deepEqual(results.mobile.natural,[paintedArt.width,paintedArt.height]);assert(results.mobile.src.endsWith('/'+paintedArt.file),'mobile must keep the complete HD source');
-  assert.equal(results.mobile.zoom,1,'adding the painting must not force a new global zoom');
+  results.mobile=await page.evaluate(()=>{const canvas=document.getElementById('worldCanvas'),r=canvas.getBoundingClientRect();return {dpr:devicePixelRatio,backing:[canvas.width,canvas.height],css:[r.width,r.height],renderer:__arlongQA.renderSources(),zoom:__mareDiagnostics().camera.zoom};});
+  assert.equal(results.mobile.renderer.state,'ready');assert.equal(results.mobile.renderer.legacyDraws,0,'mobile also draws modular scenery');
+  assert.equal(results.mobile.zoom,1,'modular scenery must not force a new global zoom');
   assert(results.mobile.backing.every((v,i)=>Math.abs(v-results.mobile.css[i])<=1),'the established logical canvas scale stays unchanged at DPR 2');
   await shot('arlong-park-entrada-mobile');
   const mobileShot=fs.readFileSync(path.join(out,'arlong-park-entrada-mobile.png'));
   results.mobile.screenshot=[mobileShot.readUInt32BE(16),mobileShot.readUInt32BE(20)];
   assert.deepEqual(results.mobile.screenshot,[786,1704],'the mobile evidence must contain the actual DPR 2 screenshot');
   await tour('mobile');results.mobileReturn=await returnByClick('mobile');
+  phase='failed atlas fallback';
+  await page.route('**/'+modularAssets+'atlas.json',route=>route.abort('failed'));
+  await page.reload({waitUntil:'domcontentloaded'});await ready();await travel({fallback:true});
+  const fallbackRoute=await page.evaluate(()=>__arlongQA.district('palacio'));assertWalk(fallbackRoute,'failed atlas fallback');
+  results.fallback={frame:await page.evaluate(()=>__arlongQA.renderSources()),route:fallbackRoute,returnByClick:await returnByClick('fallback')};
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);results.viewports=['1366x768 @ DPR1','393x852 @ DPR2'];results.returnByClick=true;
   fs.writeFileSync(path.join(out,'arlong-park-browser-results.json'),JSON.stringify({...results,errors,missing},null,2)+'\n');
   console.log(JSON.stringify({...results,errors,missing}));

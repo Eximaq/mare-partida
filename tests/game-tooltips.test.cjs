@@ -25,3 +25,14 @@ const help=Tooltip.helpHTML({title:'<img>',description:'Força <script> +25%'});
 assert(help.includes('&lt;script&gt;'));assert(!help.includes('<script>'));assert(help.includes('Força'));
 
 const roundedQuality=Tooltip.itemHTML({...hovered,stats:{strength:23.44,crit:.041}});assert(roundedQuality.includes('+24'));assert(roundedQuality.includes('+5%'));assert(!roundedQuality.includes('23.44'));
+
+const skull=Tooltip.skillHTML({name:'Quebra-Crânio',key:'2',cooldown:23.217072558373086,cost:55,description:'Golpe em um raio de 2 tiles (128 px). Aplica stun.'});
+assert.match(skull,/<b>24 s<\/b>/);
+assert.match(skull,/2 passos/);
+assert.match(skull,/atordoamento/);
+assert.doesNotMatch(skull,/23[.,]|tiles|128 px|stun/i);
+assert.equal(Tooltip.cooldownLabel(.001),'1 s');
+assert.equal(Tooltip.cooldownLabel(8),'8 s');
+assert.equal(Tooltip.cooldownLabel(0),'Sem recarga');
+assert.equal(Tooltip.describe('Alcance de 1 tile; área de 3×3 tiles; raio de 2.4 tiles.'),'Alcance de 1 passo; área de 3×3 passos; raio de 2,4 passos.');
+assert.match(Tooltip.itemHTML({name:'Fruta',description:'Avança 4 tiles em linha reta.'}),/Avança 4 passos em linha reta/);

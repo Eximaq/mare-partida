@@ -1,0 +1,67 @@
+{
+  "renderer": "@napi-rs/canvas with actual MareSyrupModular",
+  "browserPlaytest": false,
+  "world": {
+    "width": 3072,
+    "height": 2304
+  },
+  "hero": {
+    "x": 1504,
+    "y": 1952,
+    "dir": "south",
+    "walking": false
+  },
+  "avatarWorldHeight": 105,
+  "spawnWalkable": true,
+  "objects": 162,
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 162,
+    "visibleObjects": 8,
+    "physicalObjects": 34,
+    "plants": 98,
+    "trees": 22,
+    "sourceSheets": 6,
+    "ambientTime": 3.7,
+    "paused": false,
+    "world": {
+      "width": 3072,
+      "height": 2304
+    }
+  },
+  "overview": {
+    "file": "/workspace/scratch/95f8ad46cf56/mare-partida/docs/review/syrup/Syrup_Visao_Geral.jpg",
+    "width": 1536,
+    "height": 1152,
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "width": 3072,
+      "height": 2304,
+      "zoom": 0.5
+    }
+  },
+  "detail": {
+    "file": "/workspace/scratch/95f8ad46cf56/mare-partida/docs/review/syrup/Syrup_Detalhe.png",
+    "width": 1366,
+    "height": 768,
+    "camera": {
+      "x": 821,
+      "y": 1536,
+      "width": 1366,
+      "height": 768,
+      "zoom": 1
+    }
+  },
+  "renderMs": 3020,
+  "video": {
+    "file": "docs/review/syrup/Syrup_Mundo_Vivo.mp4",
+    "fps": 24,
+    "seconds": 10,
+    "width": 1366,
+    "height": 768,
+    "frames": 240,
+    "renderer": "same MareSyrupModular Canvas renderer; not a browser recording"
+  }
+}

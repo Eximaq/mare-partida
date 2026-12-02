@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>Desafio das Sete Lâminas — Kaizoku Idle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="arena" aria-label="Explorar o cenário do Desafio das Sete Lâminas">
+    <canvas id="arena-canvas" tabindex="0" aria-label="Arena navegável. Use WASD ou as setas para caminhar; clique ou toque no chão para escolher um destino."></canvas>
+    <header class="topbar">
+      <div class="brand"><strong>Kaizoku Idle</strong><h1>Sete Lâminas</h1></div>
+      <nav class="controls" aria-label="Controles da prévia">
+        <button id="overview" type="button" aria-pressed="false">Visão geral</button>
+        <button id="center" type="button" aria-label="Caminhar até o centro do duelo"><span class="desktop-label">Centro do duelo</span><span class="mobile-label" aria-hidden="true">Centro</span></button>
+        <button id="ambient" type="button" aria-pressed="true">Ambiente <span id="ambient-value">ligado</span></button>
+        <div class="zoom-control" role="group" aria-label="Zoom">
+          <button id="zoom-out" type="button" aria-label="Diminuir zoom">−</button>
+          <output id="zoom-value" aria-live="polite">100%</output>
+          <button id="zoom-in" type="button" aria-label="Aumentar zoom">+</button>
+        </div>
+        <button id="restart" type="button" aria-label="Voltar ao ponto de chegada"><span class="desktop-label">Recomeçar</span><span class="mobile-label" aria-hidden="true">↺</span></button>
+      </nav>
+    </header>
+    <div id="loading" class="loading" role="status">Preparando a arena…</div>
+    <div id="reference-label" class="reference-label" hidden>Mihawk · referência de escala</div>
+    <div class="walk-hint">Clique para caminhar <span>· WASD / setas</span></div>
+    <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+    <div class="touch-pad" role="group" aria-label="Direcional de caminhada">
+      <button type="button" data-key="ArrowUp" aria-label="Caminhar para cima">↑</button>
+      <button type="button" data-key="ArrowLeft" aria-label="Caminhar para a esquerda">←</button>
+      <button type="button" data-key="ArrowDown" aria-label="Caminhar para baixo">↓</button>
+      <button type="button" data-key="ArrowRight" aria-label="Caminhar para a direita">→</button>
+    </div>
+  </main>
+  <script src="../../../world-map-exports-data.js"></script>
+  <script src="../../../daily-sword-arena-data.js"></script>
+  <script src="../../../world-map-exports.js"></script>
+  <script src="../../../world-system.js"></script>
+  <script src="../../../world-ambient-motion.js"></script>
+  <script src="../../../seven-blades-data.js"></script>
+  <script src="../../../seven-blades-terrain.js"></script>
+  <script src="../../../seven-blades-world.js"></script>
+  <script src="../../../daily-sword-boss-art-data.js"></script>
+  <script src="../dawn/assets/luffy/metadata.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

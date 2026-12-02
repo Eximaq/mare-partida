@@ -1,0 +1,42 @@
+{
+  "renderer": "Canvas real / RareWorld.draw",
+  "browserPlaytestCompleted": false,
+  "differences": {
+    "ocean": {
+      "changed": 65,
+      "total": 17850,
+      "ratio": 0.0036414565826330533
+    },
+    "tree": {
+      "changed": 16493,
+      "total": 18625,
+      "ratio": 0.8855302013422819
+    },
+    "fauna": {
+      "changed": 1886,
+      "total": 2646,
+      "ratio": 0.7127739984882842
+    },
+    "dock": {
+      "changed": 0,
+      "total": 799,
+      "ratio": 0
+    },
+    "dryTrail": {
+      "changed": 0,
+      "total": 360,
+      "ratio": 0
+    }
+  },
+  "pause": {
+    "changed": 0,
+    "total": 1769472,
+    "ratio": 0
+  },
+  "resume": {
+    "changed": 430195,
+    "total": 1769472,
+    "ratio": 0.2431205466941551
+  },
+  "passed": true
+}

@@ -104,6 +104,7 @@ test('deployed battle rules migrate once without moving wounded monsters or rese
 
 test('recent compatible battle revisions preserve existing fights',()=>{
  for(const rulesHash of [
+  '32369c4e9fa8c20614816be05d8f9f95a7f17d896b565691a82699389b85b318',
   '6a43895f0ebf42980045ef3cc721dfacc3268d735a4f22670330c0c3f53d12c8',
   'a31777150699ae84ce1df0543b2fae5494c705e55b48fa7cb7af4bf21b280c2e',
   'eb6ffa130c71fa8bd20dc6e7251b65f27ffeb00466074b291315c1362bd33daa',
@@ -114,6 +115,7 @@ test('recent compatible battle revisions preserve existing fights',()=>{
   const {engine,b,m}=fixture();
   Object.assign(m,{x:m.anchorX+12,hp:m.maxHP-1,engaged:true});
   b.pending={targetId:m.id,remaining:.3};
+  b.cooldowns=[5.25,9.5];
   const expected=structuredClone({...b,rulesHash:engine.rulesHash});
   b.rulesHash=rulesHash;
   engine.upgradeBalance(b);

@@ -30,6 +30,21 @@ web_files = ['index.html', 'ui-preview.html', 'ui-art-direction.css', 'visual-co
              'forge-ui.js', 'game-tooltips.js', 'player-hub.js', 'hud-telemetry.js', 'notification-system.js', 'hierarchy-system.js', 'hierarchy-ui.js', 'combat-vfx-data.js', 'combat-vfx.js', 'class-weapon-vfx.js', 'fruit-body-aura.js', 'item-art.js', 'contract-system.js', 'contracts-board.js', 'game.js', 'audio-system.js', 'island-assets.js', 'island-world.js', 'lobby-map-data.js', 'lobby-world.js', 'impel-down-world.js', 'alabasta-map-data.js', 'alabasta-world.js', 'alubarna-map-data.js', 'alubarna-world.js', 'skypiea-map-data.js', 'skypiea-world.js', 'ambient-weather.js',
               'dawn-map-data.js', 'dawn-world.js', 'dawn-renderer.js', 'rare-world.js', 'rare-renderer.js', 'new-islands-data.js', 'new-islands-objects.js', 'new-islands.js', 'monster-catalog.js', 'monster-game-catalog.js', 'new-islands-art.js', 'pixellab-world-maps-data.js', 'conchas-pixellab-data.js', 'conchas-structures.js', 'pixellab-world-maps.js', 'world-system.js', 'world-depth.js', 'orange-world.js', 'conchas-world.js', 'conchas-renderer.js', 'terrain-autotile.js', 'orange-terrain.js', 'orange-renderer.js', 'ember-world.js', 'ember-renderer.js', 'archipelago.js', 'prison-system.js', 'haki-progression.js', 'haki-mastery.css', 'haki-system.js', 'haki-ui.js', 'haki-art.js', 'achievement-system.js', 'achievement-ui.js', 'honors-hd.css', 'ultimate-system.js', 'talent-system.js', 'talent-combat.js', 'talent-ui.js', 'talents-hd.css', 'compendium-ui.js', 'compendium-hd.css', 'voyage-ui.js', 'voyage-hd.css', 'dev-tools.js', 'hunt-system.js', 'monster-behavior.js']
 web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css','social-ui.js','social-ui.css','market-online-ui.js','market-online-ui.css','map-player-hud.js','hud-glass.css','hud-mobile.css']
+web_files += ['world-ambient-motion.js', 'lobby-harbor-data.js', 'lobby-harbor-terrain.js', 'lobby-harbor.js']
+web_files += ['world-surface-detail.js', 'world-wildlife.js']
+web_files += ['boss-arena-living-data.js', 'boss-arena-living-terrain.js', 'boss-arena-living.js']
+web_files += ['alubarna-living-data.js', 'alubarna-living-terrain.js', 'alubarna-living-world.js']
+web_files += ['seven-blades-data.js', 'seven-blades-terrain.js', 'seven-blades-world.js']
+web_files += ['impel-down-living-data.js', 'impel-down-living-terrain.js', 'impel-down-living.js']
+web_files += ['baratie-living-data.js', 'baratie-living.js']
+web_files += ['enies-living-data.js', 'enies-living.js']
+web_files += ['syrup-modular-data.js', 'syrup-modular-terrain.js', 'syrup-modular.js']
+web_files += ['marineford-living-data.js', 'marineford-living-terrain.js', 'marineford-living.js']
+web_files += ['arlong-park-data.js', 'arlong-park-terrain.js', 'arlong-park.js']
+web_files += ['sabaody-living-data.js', 'sabaody-living-terrain.js', 'sabaody-living.js']
+web_files += ['loguetown-living-data.js', 'loguetown-living-objects.js', 'loguetown-living-terrain.js', 'loguetown-living-world.js']
+web_files += ['thriller-living-data.js', 'thriller-living-objects.js', 'thriller-living-terrain.js', 'thriller-living-world.js']
+web_files += ['alabasta-living.js', 'prototypes/maps/alabasta/map-data.js', 'prototypes/maps/alabasta/terrain.js', 'prototypes/maps/alabasta/ambient.js']
 web_files += ['world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','loguetown-world.js','arlong-world.js','baratie-world.js','syrup-world.js', 'rare-animals-map-data.js', 'rare-animals-world.js','dawn-village-map-data.js','dawn-village-world.js','conchas-marine-map-data.js','conchas-marine-world.js','orange-town-map-data.js','orange-town-world.js','alabasta-desert-map-data.js','alabasta-desert-world.js','alubarna-city-map-data.js','alubarna-city-world.js','boss-arena-map-data.js','boss-arena-world.js','marineford-map-data.js','marineford-world.js','world-map-exports.js','quest-dungeons-data.js','quest-dungeons-world.js','boss-dungeon-system.js','boss-dungeon-combat.js','dungeon-boss-art-data.js','boss-dungeon-ui.js','save-writer.js','boss-dungeons.css']
 web_files += ['rank-a-data.js', 'rank-a-expansion.js', 'rank-a-system.js', 'character-appearance.js', 'character-studio.js', 'character-studio.css', 'headgear-visibility.js', 'player-rework-runtime.js', 'player-rework-hair-anatomy-hd.js', 'player-rework-skin-hd.js', 'player-rework-base-hd.js', 'player-rework-hd-assets.js', 'player-rework-weapon-native-hd.js', 'player-rework-female-equipment-hd.js', 'player-rework-eye-styles-hd.js', 'player-rework-female-named-hair-hd.js', 'player-rework-native-hd.js', 'player-rework-default-hd.js', 'player-rework-outfit-carry-overlay-hd.js', 'player-rework-outfit-overlay-hd.js', 'player-rework-weapon-carry-hd.js', 'player-rework-modular-outfits-hd.js', 'player-rework-head-family.js', 'native-head-compat.js', 'player-rework-original-hair-helmets-hd.js', 'player-rework-test.js', 'player-rework-zip.js', 'player-rework-weapons.js', 'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js', 'paper-doll-96-lobby.js', 'paper-doll-look-data.js', 'paper-doll-look.js', 'paper-doll-coverage.js', 'paper-doll-look.css', 'sprite-combat-v2-data.js', 'sprite-combat-v2.js', 'cp9-monsters.js', 'cp9-sprites.js', 'ui-navigator.css', 'character-hud.js', 'rank-s-data.js', 'rank-s-system.js', 'rank-s-rework-data.js', 'rank-s-rework.js', 'paramecia-rework-data.js', 'paramecia-rework-manifest.js', 'jiki-assembly-art.js']
 web_files += ['sword-compendium.js','sword-compendium-ui.js','sword-compendium-ui.css','daily-sword-arena-data.js','sword-event-art.js']
@@ -72,6 +87,7 @@ if not include_reviews:
 for f in web_files:
     if not (ROOT / f).is_file():
         raise SystemExit(f'Arquivo necessário ausente: {f}')
+    (OUT/f).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT/f, OUT/f)
 # Public portal uses the same cache protection as the dedicated Cloudflare build.
 shutil.copytree(ROOT/'portal', OUT/'portal')
@@ -130,6 +146,11 @@ for folder in ['assets', 'icones_menu_pirata']:
     shutil.copytree(ROOT/folder, OUT/folder, ignore=ignored)
 # Apenas artes dos atlas realmente referenciadas no runtime.
 art_paths = [
+    'prototypes/maps/rare/assets/rare-fauna-v1.png',
+    'prototypes/maps/alabasta/assets/alabasta-structures.png',
+    'prototypes/maps/alabasta/assets/alabasta-nature.png',
+    'prototypes/maps/alabasta/assets/alabasta-props.png',
+    'prototypes/maps/alabasta/assets/alabasta-materials.png',
     'pixellab-pip-generations/ilha-porto-20261018/port-buildings.png',
     'pixellab-pip-generations/ilha-porto-20261018/ocean-sand.png',
     'pixellab-pip-generations/ilha-porto-20261018/sand-grass.png',
@@ -279,3 +300,4 @@ for name in ['index.html', 'ui-preview.html']:
     entry = OUT / name
     entry.write_text(entry.read_text(encoding='utf-8').replace('apps/account-client/art/kaizoku-idle.webp', 'assets/ui/loading/kaizoku-idle.webp'), encoding='utf-8')
 write_catalog(OUT, {'player-pack.json', *PLAYER96_DATA, *PLAYER96_MODULES, *player96_release['resources']}, art_paths, args.renderer_fixture)
+

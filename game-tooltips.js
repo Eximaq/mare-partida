@@ -3,6 +3,17 @@
 ((root) => {
   const labels={attackSpeedPercent:'Velocidade de ataque',critDamage:'Dano crítico',...root.MareAkumaPassives?.labels,attack:'Ataque',defense:'Defesa',hp:'Vida',energy:'Energia',crit:'Crítico',strength:'Força',dexterity:'Destreza',vitality:'Vitalidade',intelligence:'Inteligência',spirit:'Espírito',bonus_attack:'Ataque',bonus_defense:'Defesa',bonus_hp:'Vida',bonus_max_hp:'Vida máxima',bonus_energy:'Energia',bonus_crit:'Crítico',bonus_strength:'Força',bonus_dexterity:'Destreza',bonus_vitality:'Vitalidade',bonus_intelligence:'Inteligência',bonus_spirit:'Espírito',healing_received_percent:'Cura recebida',max_hp_percent:'Vida máxima',impact_resistance_percent:'Resistência a impacto',move_speed_percent:'Velocidade',evasion_percent:'Esquiva',physical_defense_percent:'Defesa física'};
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  function cooldownLabel(seconds){
+    return Number.isFinite(seconds)&&seconds>0?Math.ceil(seconds)+' s':'Sem recarga';
+  }
+  function describe(value){
+    return String(value??'')
+      .replace(/no tile conjurado/gi,'na posição escolhida')
+      .replace(/(\d+(?:[.,]\d+)?(?:\s*[×x]\s*\d+(?:[.,]\d+)?)?)\s*tiles?\b(?:\s*\(\d+\s*px\))?/gi,(_,distance)=>
+        distance.replaceAll('.',',')+' '+(distance==='1'?'passo':'passos'))
+      .replace(/\bstun\b/gi,'atordoamento')
+      .replace(/\bticks de sangramento\b/gi,'aplicações de sangramento');
+  }
   const percent=key=>key==='attackSpeedPercent'||key==='critDamage'||key==='crit'||key==='bonus_crit'||key.endsWith('_percent')||(key in (root.MareAkumaPassives?.labels||{})&&root.MareAkumaPassives.percent(key));
   const preciseStat=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
   const display=(key,value,durability)=>Number.isFinite(durability)&&['attack','defense'].includes(key)&&!Number.isInteger(value)?preciseStat.format(value):`${Math.ceil(value)}${percent(key)?'%':''}`;
@@ -22,7 +33,7 @@
   function pearlsHTML(item){if(!Array.isArray(item?.sockets))return '';const catalog=root.MareForge?.pearlById||{};const circle=id=>'<span class="equipment-pearl-dot '+(id?'filled':'empty')+'" style="--pearl-color:'+(pearlColors[catalog[id]?.attribute]||'#bdbdbd')+'" aria-label="'+escape(id?(catalog[id]?.name||id):'Encaixe vazio')+'"></span>';return '<section class="equipment-pearls"><strong>Pérolas — '+item.sockets.filter(Boolean).length+'/'+item.sockets.length+' encaixes ocupados</strong><div class="equipment-pearl-sockets">'+item.sockets.map(circle).join('')+'</div>'+item.sockets.filter(Boolean).map(id=>{const p=catalog[id];return '<div class="equipment-pearl-line" style="color:'+(pearlColors[p?.attribute]||'#bdbdbd')+'">'+circle(id)+'<span>'+escape(p?p.name+' - +'+Number((p.percent*100).toFixed(4))+'% de '+root.MareForge.names[p.attribute]:id+' — efeito legado não identificado')+'</span></div>';}).join('')+'</section>';}
   function itemColumn(item,{equipped=false}={}){
     const rarity=item.rarity||'common',stats=filterCleanStats(item.stats||{}),allowed=item.allowed!==false;
-    return `<section class="game-tip-column"><div class="game-tip-kicker">${equipped?'EQUIPADO AGORA':'ITEM EM FOCO'}</div>${item.icon?'<div class="game-tip-item-icon">'+(root.MareUI?.art({icon:item.icon,name:item.name})||'')+'</div>':''}<h3 class="game-tip-name rarity-${escape(rarity)}">${escape(item.name)}</h3><div class="game-tip-meta">${escape(item.rarityName||rarity)}${item.family==='basic'?' · Básico de origem Comum':''}${item.kind?.endsWith('fragment')?' · Material':item.gear&&!item.showLevel?'':' · LV '+escape(item.level||1)}${item.rank?' · RANK '+escape(item.rank):''}</div>${item.quantity>1||item.kind?.endsWith('fragment')?'<div class="game-tip-quantity">Quantidade: '+escape(item.quantity)+'</div>':''}${item.binding?'<div class="game-tip-muted">'+escape(item.binding)+'</div>':''}${item.className?`<div class="game-tip-class ${allowed?'allowed':'blocked'}">Somente ${escape(item.className)}</div>`:''}${potentialHTML(item)}<div class="game-tip-stats">${Object.entries(stats).map(([key,value])=>`<div><span>${escape(labels[key])}</span><b>+${escape(display(key,value,item.durability))}</b></div>`).join('')||(item.kind?.endsWith('fragment')?'':'<div class="game-tip-muted">Sem bônus de atributo</div>')}</div>${pearlsHTML(item)}${durabilityHTML(item)}${item.power!=null?`<div class="game-tip-power">⚡ ${escape(item.power)}</div>`:''}${!item.gear&&item.description?`<p class="game-tip-description">${escape(item.description)}</p>`:''}${item.origin?`<div class="game-tip-muted">Origem: ${escape(item.origin)}</div>`:''}</section>`;
+    return `<section class="game-tip-column"><div class="game-tip-kicker">${equipped?'EQUIPADO AGORA':'ITEM EM FOCO'}</div>${item.icon?'<div class="game-tip-item-icon">'+(root.MareUI?.art({icon:item.icon,name:item.name})||'')+'</div>':''}<h3 class="game-tip-name rarity-${escape(rarity)}">${escape(item.name)}</h3><div class="game-tip-meta">${escape(item.rarityName||rarity)}${item.family==='basic'?' · Básico de origem Comum':''}${item.kind?.endsWith('fragment')?' · Material':item.gear&&!item.showLevel?'':' · LV '+escape(item.level||1)}${item.rank?' · RANK '+escape(item.rank):''}</div>${item.quantity>1||item.kind?.endsWith('fragment')?'<div class="game-tip-quantity">Quantidade: '+escape(item.quantity)+'</div>':''}${item.binding?'<div class="game-tip-muted">'+escape(item.binding)+'</div>':''}${item.className?`<div class="game-tip-class ${allowed?'allowed':'blocked'}">Somente ${escape(item.className)}</div>`:''}${potentialHTML(item)}<div class="game-tip-stats">${Object.entries(stats).map(([key,value])=>`<div><span>${escape(labels[key])}</span><b>+${escape(display(key,value,item.durability))}</b></div>`).join('')||(item.kind?.endsWith('fragment')?'':'<div class="game-tip-muted">Sem bônus de atributo</div>')}</div>${pearlsHTML(item)}${durabilityHTML(item)}${item.power!=null?`<div class="game-tip-power">⚡ ${escape(item.power)}</div>`:''}${!item.gear&&item.description?`<p class="game-tip-description">${escape(describe(item.description))}</p>`:''}${item.origin?`<div class="game-tip-muted">Origem: ${escape(item.origin)}</div>`:''}</section>`;
   }
   function comparison(hovered,equipped){
     const left=filterCleanStats(hovered.stats||{}),right=filterCleanStats(equipped.stats||{});
@@ -36,12 +47,12 @@
     return `<div class="game-tooltip-grid ${equipped?'with-comparison':''}">${details}${equippedDetails}</div>`;
   }
   function skillHTML(skill){
-    const description=escape(skill.description||'').replace(/(\d+(?:[.,]\d+)?\s*(?:%|s|tiles?)?)/gi,'<strong class="game-tip-number">$1</strong>');
+    const description=escape(describe(skill.description)).replace(/(\d+(?:[.,]\d+)?(?:\s*(?:%|°|s\b|passos?\b))?)/gi,'<strong class="game-tip-number">$1</strong>');
     const tone=skill.damageType==='magic'?'magic':skill.damageType==='physical'?'physical':'';
-    return `<section class="game-tip-skill ${tone}"><div class="game-tip-kicker">${skill.passive?'TALENTO PASSIVO':'HABILIDADE '+escape(skill.key||'')}</div><h3 class="game-tip-name">${escape(skill.name)}</h3><div class="game-tip-skill-meta">${skill.passive?'<span>Efeito permanente</span>':`<span>Recarga <b>${skill.cooldown?escape(skill.cooldown)+'s':'Sem recarga'}</b></span><span>Custo <b>${skill.costText?escape(skill.costText):skill.cost?`${escape(skill.cost)} ${escape(skill.resource||'Energia')}`:'Sem custo'}</b></span>`}</div><p>${description}</p></section>`;
+    return `<section class="game-tip-skill ${tone}"><div class="game-tip-kicker">${skill.passive?'TALENTO PASSIVO':'HABILIDADE '+escape(skill.key||'')}</div><h3 class="game-tip-name">${escape(skill.name)}</h3><div class="game-tip-skill-meta">${skill.passive?'<span>Efeito permanente</span>':`<span>Recarga <b>${cooldownLabel(skill.cooldown)}</b></span><span>Custo <b>${skill.costText?escape(skill.costText):skill.cost?`${escape(Math.ceil(skill.cost))} ${escape(skill.resource||'Energia')}`:'Sem custo'}</b></span>`}</div><p>${description}</p></section>`;
   }
   function helpHTML(data){return data.compact?'<p>'+escape(data.description)+'</p>':'<section class="game-tip-help"><div class="game-tip-kicker">GUIA DO PERSONAGEM</div><h3 class="game-tip-name">'+escape(data.title)+'</h3><p>'+escape(data.description)+'</p></section>';}
-  function compendiumHTML(f){if(!f)return '';return '<section class="game-tip-compendium"><div class="game-tip-kicker">COMPÊNDIO DE AKUMA NO MI</div><h3 class="game-tip-name rarity-'+escape(f.rarity)+'">'+escape(f.name)+'</h3><div class="game-tip-meta">Rank '+escape(f.rank)+' · '+escape(f.rarityName)+' · '+escape(f.type)+'</div><p class="game-tip-description">'+escape(f.description)+'</p><small>'+escape(f.state)+'</small></section>';}
+  function compendiumHTML(f){if(!f)return '';return '<section class="game-tip-compendium"><div class="game-tip-kicker">COMPÊNDIO DE AKUMA NO MI</div><h3 class="game-tip-name rarity-'+escape(f.rarity)+'">'+escape(f.name)+'</h3><div class="game-tip-meta">Rank '+escape(f.rank)+' · '+escape(f.rarityName)+' · '+escape(f.type)+'</div><p class="game-tip-description">'+escape(describe(f.description))+'</p><small>'+escape(f.state)+'</small></section>';}
   function attach(resolve){
     const node=document.createElement('div');node.id='gameTooltip';node.className='game-tooltip hidden';node.setAttribute('role','tooltip');document.body.append(node);
     let target=null;
@@ -72,6 +83,6 @@
     },true);
     return {hide,refresh(){if(target?.isConnected)show(target);else hide();}};
   }
-  root.MareTooltips={pearlsHTML,potentialHTML,filterCleanStats,itemHTML,skillHTML,helpHTML,compendiumHTML,attach};
+  root.MareTooltips={pearlsHTML,potentialHTML,filterCleanStats,describe,cooldownLabel,itemHTML,skillHTML,helpHTML,compendiumHTML,attach};
   if(typeof module!=='undefined')module.exports=root.MareTooltips;
 })(globalThis);

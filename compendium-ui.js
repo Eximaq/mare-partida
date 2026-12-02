@@ -5,6 +5,7 @@
     require('./akuma-system.js');require('./character-system.js');require('./forge-system.js');require('./item-art.js');
   }
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const describe=value=>(root.MareTooltips||(typeof module!=='undefined'?require('./game-tooltips.js'):null))?.describe(value)??value;
   const types=Object.freeze({all:'Todas',paramecia:'Paramecia',zoan:'Zoan',logia:'Logia'});
   const typeIcons={all:'assets/ui/character-menu/akuma.png'};
   const typeGlyph=id=>id==='all'?'<img src="'+typeIcons.all+'" alt="">':'<span class="comp-type-glyph comp-type-'+id+'" aria-hidden="true"></span>';
@@ -47,10 +48,10 @@
     const labels={...root.MareAkumaPassives.labels,healing_received_percent:'Cura recebida',max_hp_percent:'Vida máxima',impact_resistance_percent:'Resistência a impacto',move_speed_percent:'Velocidade de movimento',evasion_percent:'Esquiva',physical_defense_percent:'Defesa física'};
     const effectRows=Object.entries(stats).filter(([,n])=>Number.isFinite(n)&&n!==0).map(([k,v])=>`<div><dt>${E(labels[k]||k.replace('bonus_','').replaceAll('_',' '))}</dt><dd>${E((v>0?'+':'')+((k.endsWith('_percent')||root.MareAkumaPassives.percent(k))?(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':v))}</dd></div>`).join('');
     return `<div class="comp-detail-scroll"><header class="comp-detail-heading" style="--fruit-rarity:${c.color}">${badge(f)}<div><h2>${E(f.name)}</h2><small>${typeGlyph(root.MareAkuma.familyFor(f))}${types[root.MareAkuma.familyFor(f)]} · ${c.name}</small></div></header>
-      ${visual(f,s.registered,true)}<p class="comp-description">${E(f.description||'Descrição não cadastrada.')}</p>
+      ${visual(f,s.registered,true)}<p class="comp-description">${E(describe(f.description||'Descrição não cadastrada.'))}</p>
       <section class="comp-bonus"><h3>BÔNUS PERMANENTE DO COMPÊNDIO</h3><dl><div><dt><img src="assets/ui/character-studio/attributes/vitality.png" alt="">Vida máxima base</dt><dd data-compendium-bonus>${percentage(m.bonus)}</dd></div><div><dt><img src="assets/ui/character-studio/attributes/strength.png" alt="">Força base</dt><dd>${percentage(m.bonus)}</dd></div></dl><small>Acumulado de ${m.count} fruta(s) registrada(s) em toda a coleção.</small></section>
       <section class="comp-information"><h3>INFORMAÇÕES</h3><dl><div><dt>Rank / raridade</dt><dd class="rarity-${c.id}">${f.rank} · ${c.name}</dd></div><div><dt>Tipo</dt><dd>${types[root.MareAkuma.familyFor(f)]}</dd></div><div><dt>Registro</dt><dd>${s.registered?'Permanente':'Não registrada'}</dd></div><div><dt>Cópia possuída</dt><dd>${s.possessed?'Sim':'Não'}</dd></div><div><dt>Equipada</dt><dd>${s.equipped?'Sim':'Não'}</dd></div></dl></section>
-      <details class="comp-own-effects"><summary>Efeitos próprios ao equipar</summary>${effectRows?`<dl>${effectRows}</dl>`:'<p>Consulte as habilidades abaixo para os efeitos próprios desta fruta.</p>'}<ul>${root.MareAkuma.activeSkills(f.id).map(skill=>`<li><strong>${E(skill.name)}</strong>${skill.description?`<p>${E(skill.description)}</p>`:''}</li>`).join('')}</ul><p>Estes efeitos dependem do equipamento e não são o bônus permanente da coleção.</p></details>
+      <details class="comp-own-effects"><summary>Efeitos próprios ao equipar</summary>${effectRows?`<dl>${effectRows}</dl>`:'<p>Consulte as habilidades abaixo para os efeitos próprios desta fruta.</p>'}<ul>${root.MareAkuma.activeSkills(f.id).map(skill=>`<li><strong>${E(skill.name)}</strong>${skill.description?`<p>${E(describe(skill.description))}</p>`:''}</li>`).join('')}</ul><p>Estes efeitos dependem do equipamento e não são o bônus permanente da coleção.</p></details>
       <small class="comp-rate">Cada registro único: +0,1% de Vida máxima base e Força base. O filtro não altera o bônus.</small></div>
       <footer class="comp-register-action"><button type="button" data-fruit-register="${E(f.id)}" ${s.eligible?'':'disabled'}>${s.label}</button><small role="status">${E(s.reason)}</small></footer>`;
   }

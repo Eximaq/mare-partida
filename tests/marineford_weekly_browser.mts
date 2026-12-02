@@ -16,7 +16,7 @@ import {tickWeeklyBosses} from '../apps/game-server/src/characters/weekly-boss-w
 declare global {
   var MareGameSession:any;
   var __mareDiagnostics:any;
-  var MareMarineford:any;
+  var MareMarinefordLiving:any;
   var MareMarinefordLayout:any;
   var MareWorld:any;
   var __marinefordWeeklyDraws:Array<{src:string;map:string|null;natural:number[];smooth:boolean;count:number}>;
@@ -24,7 +24,7 @@ declare global {
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const root=resolve('.'),out=process.env.MARE_QA_DIR||resolve('.maintenance-local/browser/marineford-weekly');
 const port=Number(process.env.MARE_WEEKLY_QA_PORT||9447),origin='https://localhost:'+port;
-const sceneFile='assets/marineford/naval-headquarters/scene-hd.png';
+const livingRoot='assets/marineford/living-headquarters/';
 const checksum=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const config={mapId:'marineford',spawn:{x:1536,y:1280},entry:{x:1536,y:1824},
   maxPlayers:4,minLevel:1,durationMinutes:15,balanceApproved:true,
@@ -73,11 +73,18 @@ await authDatabase(async f=>{
         performance.setResourceTimingBufferSize(10000);globalThis.__marinefordWeeklyDraws=[];
         const original=CanvasRenderingContext2D.prototype.drawImage;
         CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){
-          const image=args[0],src=image?.src;
-          if(this.canvas.id==='worldCanvas'&&typeof src==='string'&&(/\/assets\/weekly-boss\/admirals\//.test(src)||src.includes('/assets/marineford/naval-headquarters/'))){
-            const map=globalThis.__mareDiagnostics?.().map?.id??null;
-            const key=globalThis.__marinefordWeeklyDraws.find(d=>d.src===src&&d.map===map);
-            if(key)key.count++;else globalThis.__marinefordWeeklyDraws.push({src,map,natural:[image.naturalWidth,image.naturalHeight],smooth:this.imageSmoothingEnabled,count:1});
+          const image=args[0];let src=image?.src;
+          if(this.canvas.id==='worldCanvas'){
+            const map=globalThis.__mareDiagnostics?.().map?.id??null,living=globalThis.MareMarinefordLiving;
+            if(living?.has(map)&&image instanceof HTMLCanvasElement){
+              const object=living.props().find((p:any)=>p.sprite===image);
+              if(object)src='marineford-living:prop:'+object.kind;
+              else if(image.width===MareMarinefordLayout.source.width&&image.height===MareMarinefordLayout.source.height)src='marineford-living:ground';
+            }
+            if(typeof src==='string'&&(/\/assets\/weekly-boss\/admirals\//.test(src)||src.includes('/assets/marineford/naval-headquarters/')||src.startsWith('marineford-living:'))){
+              const key=globalThis.__marinefordWeeklyDraws.find(d=>d.src===src&&d.map===map);
+              if(key)key.count++;else globalThis.__marinefordWeeklyDraws.push({src,map,natural:[image.naturalWidth||image.width,image.naturalHeight||image.height],smooth:this.imageSmoothingEnabled,count:1});
+            }
           }
           return (original as any).apply(this,args);
         };
@@ -154,16 +161,21 @@ await authDatabase(async f=>{
     await player.evaluate(()=>MareGameSession.read());await openEvent(player);await clickCommand(player,'join','#weeklyBossDialog [data-weekly-op=join][data-event="'+event.id+'"]');
     phase='official renderer and shared boss';
     for(const page of [admin,player]){
-      await page.waitForFunction(()=>__mareDiagnostics().map.id==='marineford'&&MareGameSession.data.online.weeklyBoss.current?.mode==='official'&&MareGameSession.data.online.battle.mobs.some((m:any)=>m.type==='weekly-akainu'),null,{timeout:30000});
+      await page.waitForFunction(()=>__mareDiagnostics().map.id==='marineford'&&MareMarinefordLiving.state()==='ready'&&MareGameSession.data.online.weeklyBoss.current?.mode==='official'&&MareGameSession.data.online.battle.mobs.some((m:any)=>m.type==='weekly-akainu'),null,{timeout:30000});
       await page.waitForFunction(()=>__mareDiagnostics().sharedLobby.players.length===1,null,{timeout:20000});await exactPlayer(page);
       assert.equal(await page.locator('#locationName').textContent(),'Marineford · Akainu');
     }
-    const map=await admin.evaluate(()=>{const m=MareWorld.maps.marineford,im=MareMarineford.prepare();return {map:__mareDiagnostics().map.id,width:m.width,height:m.height,returnPoint:m.returnPoint||null,safeZones:m.safeZones||[],interactions:m.interactions||[],natural:[im.naturalWidth,im.naturalHeight],src:new URL(im.src).pathname,declared:[MareMarinefordLayout.imageWidth,MareMarinefordLayout.imageHeight]};});
+    const map=await admin.evaluate(()=>{const m=MareWorld.maps.marineford;return {map:__mareDiagnostics().map.id,width:m.width,height:m.height,returnPoint:m.returnPoint||null,safeZones:m.safeZones||[],interactions:m.interactions||[],renderer:MareMarinefordLiving.snapshot(),sourceObjects:MareMarinefordLayout.source.props.length};});
     assert.deepEqual([map.width,map.height],[3072,2304]);assert.equal(map.returnPoint,null);assert.deepEqual(map.safeZones,[]);assert.deepEqual(map.interactions,[]);
-    assert.deepEqual(map.natural,[1448,1086]);assert.deepEqual(map.declared,[1448,1086]);assert(map.src.endsWith('/'+sceneFile));results.map=map;
-    const source=await readFile(resolve(root,sceneFile)),served=await admin.request.get(origin+'/'+sceneFile);
-    assert.equal(served.status(),200);assert.equal(checksum(await served.body()),checksum(source),'online gateway serves the complete native PNG');results.sceneSha256=checksum(source);
-    await admin.waitForFunction(()=>__marinefordWeeklyDraws.some(d=>d.map==='marineford'&&d.src.includes('/assets/marineford/naval-headquarters/')&&d.count>0),null,{timeout:30000});
+    assert.equal(map.renderer.state,'ready');assert.deepEqual(map.renderer.world,{width:3072,height:2304});assert.equal(map.renderer.physicalObjects,map.sourceObjects);results.map=map;
+    const atlas=JSON.parse(await readFile(resolve(root,livingRoot,'atlas.json'),'utf8'));results.livingAssets=[];
+    assert.equal(map.renderer.sourceSheets,Object.keys(atlas.sheets).length);
+    for(const file of ['atlas.json',...Object.values(atlas.sheets)] as string[]){
+      const asset=livingRoot+file,source=await readFile(resolve(root,asset)),served=await admin.request.get(origin+'/'+asset);
+      assert.equal(served.status(),200);assert.equal(checksum(await served.body()),checksum(source),'online gateway serves the complete original asset: '+asset);
+      results.livingAssets.push({file:asset,sha256:checksum(source)});
+    }
+    await admin.waitForFunction(()=>__marinefordWeeklyDraws.some(d=>d.map==='marineford'&&d.src==='marineford-living:ground'&&d.count>0),null,{timeout:30000});
     phase='Akainu AoE in the real world canvas';
     await admin.waitForFunction(()=>MareGameSession.data.online.battle.mobs[0]?.action?.kind==='aoe',null,{timeout:30000});
     await admin.screenshot({path:resolve(out,'marineford-weekly-aoe-warning-desktop.png')});
@@ -174,7 +186,9 @@ await authDatabase(async f=>{
       const actual=await page.evaluate(()=>__marinefordWeeklyDraws.filter(d=>d.map==='marineford'));
       assert(actual.some((d:any)=>d.src.includes('/vfx/magma_eruption.webp')),'magma VFX is actually drawn on the game canvas');
       assert(actual.some((d:any)=>/\/weekly-boss\/admirals\/akainu\/(south|north|east)-(idle|walk|attack|special_area)\.webp/.test(d.src)),'weekly Akainu body is actually drawn on the game canvas');
-      assert(actual.some((d:any)=>d.src.endsWith('/'+sceneFile)&&d.natural[0]===1448&&d.natural[1]===1086&&d.smooth===false),'Marineford is drawn directly from the HD PNG');
+      assert(actual.some((d:any)=>d.src==='marineford-living:ground'&&d.natural[0]===3072&&d.natural[1]===2304),'the full-resolution material ground is actually drawn on the game canvas');
+      if(index===0)assert(actual.some((d:any)=>d.src.startsWith('marineford-living:prop:')),'the desktop arena draws independent scenery objects');
+      assert(!actual.some((d:any)=>d.src.includes('/assets/marineford/naval-headquarters/')),'the weekly game canvas must not repaint the retired scene');
       draws.push({viewport:index===0?'desktop':'mobile',actual});
     }results.draws=draws;
     for(const page of pages)assert.equal(await page.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'sentinel-marineford-weekly');
@@ -206,7 +220,7 @@ await authDatabase(async f=>{
     assert.deepEqual(errors,[]);assert.deepEqual(workerErrors,[]);assert.deepEqual(missing,[]);
     results.errors=errors;results.workerErrors=workerErrors;results.sqlErrors=sqlErrors;results.missing=missing;
     await writeFile(resolve(out,'marineford-weekly-browser-results.json'),JSON.stringify(results,null,2)+'\n');
-    console.log(JSON.stringify({official:true,map:map.map,players:2,native:map.natural,viewports:results.viewports,canvasVfx:true,reconnect:true,returned:true,errors,workerErrors,missing}));
+    console.log(JSON.stringify({official:true,map:map.map,players:2,renderer:map.renderer,viewports:results.viewports,canvasVfx:true,reconnect:true,returned:true,errors,workerErrors,missing}));
   }catch(error){
     const diagnostics=[];for(const [i,page]of pages.entries()){
       await page.screenshot({path:resolve(out,'failure-'+i+'.png')}).catch(()=>{});

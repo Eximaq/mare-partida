@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "date": "2026-12-02",
+  "project": "Kaizoku Idle",
+  "pullRequest": 422,
+  "branch": "feature/atualizacao-mapas-modulares",
+  "verifiedParent": "a95c0f12f0f7d354c1ff0ecefbb72e86035ca34b",
+  "scope": {
+    "destinations": [
+      "marineford-01",
+      "marineford-02",
+      "marineford-03",
+      "marineford-04",
+      "marineford-05",
+      "marineford-06",
+      "marineford"
+    ],
+    "world": [
+      3072,
+      2304
+    ],
+    "objects": 53,
+    "objectTypes": 20,
+    "physicalObjects": 19,
+    "retainedPhysicalFeet": 27,
+    "originalPngSheets": 5,
+    "ships": 4,
+    "plants": 12,
+    "shoreSegments": 139
+  },
+  "authoritativeContract": {
+    "rulesHash": "3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f",
+    "geometryModified": false,
+    "serverModified": false,
+    "saveOrMigrationModified": false,
+    "weeklyEntryDefault": [
+      1536,
+      1824
+    ],
+    "weeklyBossAnchor": [
+      1536,
+      1280
+    ],
+    "huntReturn": [
+      1536,
+      2112
+    ]
+  },
+  "tests": {
+    "command": "node --test --test-reporter=tap tests/marineford-living.test.cjs tests/marineford-living-layout.test.cjs tests/marineford-living-integration.test.cjs tests/marineford-preview.test.cjs tests/marineford-layout.test.cjs tests/marineford-scene-compat.test.cjs tests/marineford-prepared.test.cjs tests/weekly-boss-rules.test.cjs tests/weekly-boss-admirals.test.cjs tests/world-ambient-motion.test.cjs tests/lobby-harbor-integration.test.cjs tests/baratie-living-integration.test.cjs tests/syrup-modular-integration.test.cjs tests/arlong-park-integration.test.cjs tests/loguetown-living-integration.test.cjs tests/alabasta-living-integration.test.cjs tests/enies-living-integration.test.cjs tests/alubarna-living-integration.test.cjs tests/seven-blades-integration.test.cjs",
+    "tests": 111,
+    "pass": 111,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 21139.763465,
+    "firstRunNote": "The initial combined run had 82 passes and one missing-file error for an existing Squard PNG in the sparse checkout. Restored the six existing enemy asset directories. The final combined run passed all 111 cases after preserving the parallel Alabasta, Enies Lobby, Alubarna and Seven Blades integrations.",
+    "verifiedParent": "6c272fba88e19c3f746449b0f24e1090e0e4ebaf"
+  },
+  "syntax": {
+    "javascript": "passed",
+    "pythonAst": "passed",
+    "diffCheck": "passed"
+  },
+  "art": {
+    "originalPngHashesVerified": 5,
+    "sourcePngsModified": false,
+    "externalImagesBundled": false,
+    "originalPngBytes": 11096430
+  },
+  "visualReview": {
+    "method": "Actual renderers in @napi-rs/canvas; local scene exports, not online/browser screenshots",
+    "capturesReviewed": [
+      "Marineford_Visao_Geral.jpg",
+      "Marineford_Fortaleza.png",
+      "Marineford_Boss_Semanal.png",
+      "Marineford_Mobile.png"
+    ],
+    "cameraCropProbe": {
+      "cases": 3,
+      "pixelDifferences": 0,
+      "platformBehindPixels": 1488,
+      "platformOpeningPixels": 0
+    },
+    "video": {
+      "file": "Marineford_Mundo_Vivo.mp4",
+      "codec": "h264",
+      "width": 1366,
+      "height": 768,
+      "seconds": 11,
+      "fps": 24,
+      "frames": 264,
+      "audio": false,
+      "distinctFramesInFirstSecond": 24
+    },
+    "resourceReport": "render-verification.json"
+  },
+  "browser": {
+    "executed": false,
+    "adaptedExistingTests": [
+      "tests/marineford_fortress_browser.cjs",
+      "tests/marineford_weekly_browser.mts"
+    ],
+    "reason": "Chromium executable unavailable; the prior browser download attempt in this session returned HTTP 403. No browser playtest or online weekly event session is claimed."
+  },
+  "fullStaticBuild": {
+    "command": "python tools/build_pages.py --static-demo",
+    "exitCode": 1,
+    "status": "blocked by incomplete checkout",
+    "reason": "ModuleNotFoundError: No module named 'build_portal'",
+    "exportListAndSyntaxVerifiedSeparately": true
+  },
+  "publicationScope": {
+    "draftPullRequest": true,
+    "merge": false,
+    "deploy": false
+  },
+  "verifiedCodeSha256": {
+    "game.js": "257202ff027c721de9d942584acf6f3bc4d896d148184a457904e5fe5b7d6a53",
+    "index.html": "7a428944dd5bdd8aa831bc10397141445e409822b32b36b53520979210290598",
+    "ui-preview.html": "fbac3ee36ec0f62872a11f31cfc5b3ba63a9f97d9abc144c791b10d6bb39475d",
+    "tools/build_pages.py": "5bcfc93c30017296d8f155c02370728e472e09f5efe1309a4547ffcae1e10b64",
+    "marineford-living-data.js": "c063f7c10adef5b36dd944f29916f47ab848183b16428d908937db4afa84584d",
+    "marineford-living-terrain.js": "52a0cd1d018d54485cb48c6419f417c5a412406399a9235fb3649abc2ee4fa90",
+    "marineford-living.js": "cd0ae6075725c1978533c0298895dc8f7b8d9545fd640d744b93aa635447fb6f",
+    "prototypes/maps/marineford/demo.js": "9c097b826631d6b1324cc59914779c411f7c6f1e2c4bef060279c50a030aa268",
+    "tests/marineford_fortress_browser.cjs": "b0c3541da530aae415882bfcd98c9e61716b275f08f128b1c1f083a56ff7c932",
+    "tests/marineford_weekly_browser.mts": "d8a329632c62882a698eaa1789c87a7eb46c258b95b10ea1d1349c46b689bbe1"
+  },
+  "finalIntegration": {
+    "command": "node --test --test-reporter=tap tests/marineford-living-integration.test.cjs tests/lobby-harbor-integration.test.cjs tests/baratie-living-integration.test.cjs tests/syrup-modular-integration.test.cjs tests/arlong-park-integration.test.cjs tests/loguetown-living-integration.test.cjs tests/alabasta-living-integration.test.cjs tests/enies-living-integration.test.cjs tests/alubarna-living-integration.test.cjs tests/seven-blades-integration.test.cjs tests/impel-living-integration.test.cjs tests/thriller-living-integration.test.cjs",
+    "tests": 91,
+    "pass": 91,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 8625.558244,
+    "verifiedParent": "a95c0f12f0f7d354c1ff0ecefbb72e86035ca34b",
+    "reason": "Rechecked all shared map entrypoints after preserving the parallel Impel Down and Thriller Bark integrations. Marineford geometry, object data, renderer and art did not change."
+  }
+}

@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "name": "Kaizoku Idle — Arlong Park living map",
+  "sheets": {
+    "palace": "palace.png",
+    "structures": "structures.png",
+    "nature": "nature.png",
+    "materials": "materials.png",
+    "details": "details.png"
+  },
+  "sheetDimensions": {
+    "palace": [
+      1536,
+      1024
+    ],
+    "structures": [
+      1536,
+      1024
+    ],
+    "nature": [
+      1536,
+      1024
+    ],
+    "materials": [
+      1536,
+      1024
+    ],
+    "details": [
+      1254,
+      1254
+    ]
+  },
+  "rectFormat": "[x,y,width,height] in unchanged source PNG pixels",
+  "pivotFormat": "[x,y] normalized to each frame rectangle",
+  "effectsFormat": "Frame-local pixels; flag/net/fireOpening use [x,y,width,height], fire uses [x,y].",
+  "boundsMethod": {
+    "alphaThreshold": 16,
+    "padding": 2,
+    "description": "Bounds of each visible alpha-connected object with two-pixel safety padding. Source PNG pixels and alpha are unchanged."
+  },
+  "frames": {
+    "palace": {
+      "sheet": "palace",
+      "rect": [
+        28,
+        8,
+        1480,
+        1002
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "gatePier": {
+      "sheet": "structures",
+      "rect": [
+        95,
+        7,
+        302,
+        473
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "wall": {
+      "sheet": "structures",
+      "rect": [
+        505,
+        173,
+        525,
+        256
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "pavilion": {
+      "sheet": "structures",
+      "rect": [
+        1076,
+        15,
+        418,
+        467
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "sharkStatue": {
+      "sheet": "structures",
+      "rect": [
+        57,
+        537,
+        376,
+        470
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "pennant": {
+      "sheet": "structures",
+      "rect": [
+        614,
+        512,
+        326,
+        498
+      ],
+      "pivotNormalized": [
+        0.19,
+        1
+      ],
+      "effects": {
+        "flag": [
+          81,
+          44,
+          244,
+          141
+        ]
+      }
+    },
+    "netRack": {
+      "sheet": "structures",
+      "rect": [
+        1034,
+        596,
+        489,
+        410
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "net": [
+          93,
+          70,
+          304,
+          252
+        ]
+      }
+    },
+    "palmA": {
+      "sheet": "nature",
+      "rect": [
+        79,
+        4,
+        354,
+        500
+      ],
+      "pivotNormalized": [
+        0.497,
+        0.994
+      ]
+    },
+    "palmB": {
+      "sheet": "nature",
+      "rect": [
+        542,
+        8,
+        458,
+        492
+      ],
+      "pivotNormalized": [
+        0.184,
+        0.996
+      ]
+    },
+    "coastalPlant": {
+      "sheet": "nature",
+      "rect": [
+        1054,
+        147,
+        446,
+        316
+      ],
+      "pivotNormalized": [
+        0.518,
+        0.994
+      ]
+    },
+    "coralRock": {
+      "sheet": "nature",
+      "rect": [
+        27,
+        607,
+        436,
+        330
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.994
+      ]
+    },
+    "cargo": {
+      "sheet": "nature",
+      "rect": [
+        510,
+        575,
+        473,
+        404
+      ],
+      "pivotNormalized": [
+        0.52,
+        0.995
+      ]
+    },
+    "brazier": {
+      "sheet": "nature",
+      "rect": [
+        1112,
+        557,
+        348,
+        435
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.995
+      ],
+      "effects": {
+        "fire": [
+          172,
+          101
+        ],
+        "fireOpening": [
+          58,
+          61,
+          231,
+          67
+        ]
+      }
+    },
+    "limestone": {
+      "sheet": "materials",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "pivotNormalized": [
+        0,
+        0
+      ]
+    },
+    "cobble": {
+      "sheet": "materials",
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "pivotNormalized": [
+        0,
+        0
+      ]
+    },
+    "sand": {
+      "sheet": "materials",
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "pivotNormalized": [
+        0,
+        0
+      ]
+    },
+    "grass": {
+      "sheet": "materials",
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "pivotNormalized": [
+        0,
+        0
+      ]
+    },
+    "deepWater": {
+      "sheet": "materials",
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "pivotNormalized": [
+        0,
+        0
+      ]
+    },
+    "shallowWater": {
+      "sheet": "materials",
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "pivotNormalized": [
+        0,
+        0
+      ]
+    },
+    "bollard": {
+      "sheet": "details",
+      "rect": [
+        42,
+        69,
+        380,
+        1113
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "planter": {
+      "sheet": "details",
+      "rect": [
+        420,
+        450,
+        810,
+        414
+      ],
+      "pivotNormalized": [
+        0.505,
+        1
+      ],
+      "vegetation": true,
+      "effects": {
+        "foliage": [
+          0,
+          0,
+          810,
+          260
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "file": "/workspace/scratch/821417b4c61d/dawn-output/Vila_Dawn_Mar_Animado.mp4",
+  "width": 1280,
+  "height": 800,
+  "fps": 24,
+  "seconds": 6,
+  "frames": 144,
+  "camera": {
+    "x": 1560,
+    "y": 750,
+    "width": 1440,
+    "height": 900,
+    "zoom": 0.8888888888888888
+  },
+  "player": {
+    "x": 1940,
+    "y": 1100,
+    "dir": "south",
+    "walking": false,
+    "t": 4000
+  },
+  "bytes": 1698257
+}
