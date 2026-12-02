@@ -1,0 +1,32 @@
+{
+  "sceneVersion": "modular-preview-3",
+  "unitTests": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "durationMs": 8650.650096,
+    "command": "node --test tests/*.test.cjs",
+    "suites": {
+      "navigation": 5,
+      "camera": 8,
+      "terrain": 2,
+      "wind": 7,
+      "shore": 3
+    }
+  },
+  "integratedCanvasComparison": {
+    "timesMs": [
+      0,
+      1000
+    ],
+    "tree": "dawn-east-lane-tree",
+    "canopyChangedPixels": 57070,
+    "lower15PercentChangedPixels": 0,
+    "wholePierChangedPixels": 0,
+    "pausedFramesIdentical": true,
+    "shoreNormalsChecked": 301,
+    "invertedShoreNormals": 0
+  },
+  "browserPlaytestCompleted": false,
+  "productionIntegrationPerformed": false
+}

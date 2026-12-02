@@ -1,0 +1,49 @@
+{
+  "sceneVersion": "modular-preview-4",
+  "unitTests": {
+    "total": 30,
+    "passed": 30,
+    "failed": 0,
+    "durationMs": 8833.347406,
+    "command": "npm test",
+    "suites": {
+      "navigation": 5,
+      "camera": 8,
+      "terrain": 2,
+      "wind": 7,
+      "shore": 3,
+      "foliageWind": 3,
+      "vegetation": 2
+    },
+    "environmentWarning": "npm reported an existing http-proxy environment configuration warning; test exit status 0"
+  },
+  "approvedBaseComparison": {
+    "version": "modular-preview-3",
+    "objectsUnchanged": 71,
+    "collisionRectanglesUnchanged": 69,
+    "terrainAndNavigationDataUnchanged": true
+  },
+  "vegetation": {
+    "newObjects": 53,
+    "species": 6,
+    "independentSprites": true,
+    "solidColliders": 0
+  },
+  "integratedCanvasComparison": {
+    "timesMs": [
+      0,
+      1500
+    ],
+    "plant": "dawn-plants-meadow-8",
+    "plantHeight": 40,
+    "upperChangedPixels": 807,
+    "lower15PercentChangedPixels": 0,
+    "pausedFramesIdentical": true
+  },
+  "treeWindRegression": {
+    "exactSamplesCompared": 33945,
+    "changes": 0
+  },
+  "browserPlaytestCompleted": false,
+  "productionIntegrationPerformed": false
+}

@@ -1,0 +1,16 @@
+{
+  "sceneVersion": "modular-preview-4",
+  "passed": true,
+  "activeOceanChangedFraction": 0.07575,
+  "pierChangedFraction": 0,
+  "lawnChangedFraction": 0,
+  "bareLawnSample": {
+    "x": 1560,
+    "y": 1450,
+    "w": 50,
+    "h": 50
+  },
+  "pausedOceanChangedFraction": 0,
+  "threshold": "RGB absolute difference sum > 3",
+  "scope": "Sampled clear water, pier floor and grass without decorative plants; Canvas runtime, not browser"
+}
