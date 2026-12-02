@@ -46,6 +46,22 @@ e o adaptador. O teste de empacotamento abre o catálogo e a batalha em um diret
 isolado com apenas os arquivos copiados, para detectar dependências ausentes no
 container sem incluir nele os atlas ou os renderizadores de demonstração.
 
+## Publicação compacta no GitHub Pages
+
+O Pages monta a demonstração com `python tools/build_pages.py --static-demo
+--pages-asset-ref <SHA completo do commit>`. As 16 folhas das quatro cenas
+continuam no próprio pacote. Os atlas completos, arquivos de mapa exportados
+e acervos HD selecionados são lidos sob demanda do repositório público por
+commit imutável. O navegador verifica tamanho e SHA-256 e entrega os bytes
+na URL original, preservando o cache. O modo compacto requer um navegador
+com service worker habilitado. A abertura aguarda apenas o índice local, sem
+preparar todas as animações.
+
+A publicação falha antes do envio se os arquivos externos não corresponderem
+à revisão ou se o pacote local exceder o orçamento de 950 MB. O comando
+`python tools/build_pages.py` continua gerando a distribuição integral para o
+servidor do jogo e para instalações locais.
+
 ## Navegação e persistência
 
 Os pés dos objetos novos definem as colisões. O piso, os caminhos e os pontos de

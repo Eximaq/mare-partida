@@ -20,6 +20,23 @@ async function verify() {
     });
     await page.goto(url.href);
     await page.locator('#gameLoading').waitFor({ state: 'hidden', timeout: 240000 });
+    const verification = await page.evaluate(async () => {
+      if (!document.documentElement.hasAttribute('data-remote-game-assets')) return null;
+      const index = await fetch(document.documentElement.dataset.gameContent).then(response => response.json());
+      const paths = [
+        'assets/skins/visual-completo/luffy/atlases/attack_brawler_bare/east.png',
+        'tools/rework-base-hd/archives/male-idle-south-0.zip',
+      ];
+      return Promise.all(paths.map(async path => {
+        const [, size, hash, external] = index.units[index.files[path][0]];
+        const response = await fetch(path);
+        const bytes = await response.arrayBuffer();
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        const actual = Array.from(digest, value => value.toString(16).padStart(2, '0')).join('');
+        return {path, ok: response.ok && external && bytes.byteLength === size && actual === hash};
+      }));
+    });
+    if (verification) assert(verification.every(entry => entry.ok), JSON.stringify(verification));
     await page.locator('#characterName').fill('Nauta Local');
     await page.locator('#nextToClass').click();
     await page.locator('#nextToAppearance').click();

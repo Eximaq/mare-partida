@@ -11,7 +11,14 @@
     catch(error){if(error.code==='authentication_required'){location.replace('/online/');return;}document.body.classList.remove('online-session-loading');const message=document.createElement('p');message.textContent='Não foi possível carregar seu personagem. Atualize a página para tentar novamente.';message.setAttribute('role','alert');document.body.replaceChildren(message);return;}
   }
   const loading = window.MareGameLoading;
-  void loading?.prepare();
+  if (loading?.remoteAssets) {
+    if (!await loading.prepare()) {
+      loading.fail('Não foi possível conectar os arquivos HD. Carregue novamente usando um navegador compatível.');
+      return;
+    }
+  } else {
+    void loading?.prepare();
+  }
   let onlineWorldFrame=null,onlineMoveKeys='',onlineNextMove=0,onlineMoveWorking=false;
   let onlineUI=null,onlineAttackWorking=false,onlineEncounterId=null,onlineInventoryStamp=null;
   const classCombat=MareCombatRegistry.create({sprites:MareFactionSprites,animation:MareCombatAnimation,loadVisuals:false});

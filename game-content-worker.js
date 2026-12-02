@@ -124,10 +124,14 @@ async function storedUnit(cache, hash) {
   if (blob) return new Response(blob);
   return cache?.match(byteKey(hash)).catch(() => undefined);
 }
-async function download(path, hash, cache = 'no-cache') {
-  const source = new URL(path, scope);
-  source.searchParams.set('install', hash.slice(0, 16));
-  const response = await fetch(source, {cache, signal: AbortSignal.timeout(45000)});
+async function download(path, hash, cache = 'no-cache', assetBase) {
+  const source = new URL(assetBase ? path.split('/').map(encodeURIComponent).join('/') : path, assetBase || scope);
+  if (!assetBase) source.searchParams.set('install', hash.slice(0, 16));
+  const response = await fetch(source, {
+    cache: assetBase && cache === 'no-cache' ? 'force-cache' : cache,
+    credentials: assetBase ? 'omit' : 'same-origin', referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(45000),
+  });
   if (!response.ok) throw Error('content_unit_unavailable');
   return response.arrayBuffer();
 }
@@ -181,15 +185,16 @@ function transfer(action) {
   });
 }
 function requestUnit(manifest, unit, cache) {
-  const [path, size, hash] = unit;
+  const [path, size, hash, external] = unit;
+  const assetBase = external ? manifest.assetBase : undefined;
   if (outstanding.has(hash)) return outstanding.get(hash);
   const pending = transfer(async () => {
     const verify = async buffer => buffer?.byteLength === size && await digestOf(buffer) === hash;
     let buffer = await restorePatch(manifest, unit, cache).catch(() => null);
     if (!await verify(buffer)) {
-      buffer = await download(path, hash).catch(() => null);
+      buffer = await download(path, hash, 'no-cache', assetBase).catch(() => null);
       if (!await verify(buffer)) {
-        buffer = await download(path, hash, 'reload');
+        buffer = await download(path, hash, 'reload', assetBase);
         if (!await verify(buffer)) throw Error('content_unit_mismatch');
       }
     }
@@ -259,7 +264,7 @@ self.addEventListener('fetch', event => {
   if (new URL(self.location.href).searchParams.has('renderer') && !url.href.startsWith(new URL('assets/ui/loading/', scope).href)) return;
   const entry = url.href.split(/[?#]/)[0];
   if (event.request.mode === 'navigate' && event.resultingClientId &&
-      [scope, new URL('game', scope).href, new URL('index.html', scope).href, new URL('ui-preview.html', scope).href].includes(entry)) {
+      [scope, new URL('game', scope).href, new URL('index.html', scope).href, new URL('ui-preview.html', scope).href, new URL('bancada-hd.html', scope).href].includes(entry)) {
     event.respondWith((async () => {
       const page = await fetch(event.request);
       if (page.ok && page.headers.get('Content-Type')?.includes('text/html')) {

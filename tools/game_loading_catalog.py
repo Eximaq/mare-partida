@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 import hashlib
 import json
 import struct
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -19,6 +20,22 @@ ROOTS = ('assets', 'icones_menu_pirata', 'tools/paper-doll-96-v3', 'tools/rework
          'tools/rework-female-dagger-p22', 'tools/rework-firearm113-coat', 'tools/rework-sword0-checkpoint',
          'tools/rework-combat-wardrobe', 'tools/rework-female-dagger-wardrobe',
          'tools/rework-female-shared-base')
+
+
+PAGES_EXTERNAL_ROOTS = (
+    'assets/skins/visual-completo/luffy/atlases/',
+    'assets/skins/visual-completo/coby/atlases/',
+    'assets/skins/visual-completo/zoro/sources/',
+    'assets/exported-maps/', 'assets/sprites-combat-v2/',
+    'tools/rework-base-hd/archives/', 'tools/rework-weapon-layers-hd/archives/',
+    'tools/rework-modular-outfits-hd/archives/', 'tools/rework-female-shared-base/archives/',
+)
+PAGES_BUDGET = 950_000_000  # Leave room below the 1 GB limit for tar headers.
+EXTERNAL_TYPES = ('.png', '.webp', '.jpg', '.jpeg', '.gif', '.zip')
+
+
+def external_asset(path, roots):
+    return path.startswith(roots) and path.lower().endswith(EXTERNAL_TYPES)
 
 
 HD_ROOTS = {'tools/rework-base-hd', 'tools/rework-weapon-layers-hd', 'tools/rework-modular-outfits-hd'}
@@ -83,7 +100,7 @@ def hd_patches(root, units):
     return patches
 
 
-def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS):
+def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, external_roots=()):
     units, files, batch = [], {}, bytearray()
     pack_dir = root / 'loading-packs'
     pack_dir.mkdir(exist_ok=True)
@@ -105,6 +122,8 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS):
     # of HTTP requests without duplicating large archives in the Pages export.
     small = set()
     for f in sorted(paths, key=lambda item: (item.stat().st_size, item)):
+        if external_asset(f.relative_to(root).as_posix(), external_roots):
+            continue
         size = f.stat().st_size
         if size > 48 * 1024 or size > budget:
             break
@@ -135,16 +154,47 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS):
     return {'units': units, 'files': files, 'patches': hd_patches(root, units)}
 
 
-def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False):
+def split_pages_assets(root, manifest, revision):
+    """Leave originals in Git and serve them by immutable revision, verified by the browser."""
+    subprocess.run(['git', 'diff', '--quiet', revision, '--', *PAGES_EXTERNAL_ROOTS],
+                   cwd=root.parent, check=True)
+    tracked = set(subprocess.check_output([
+        'git', 'ls-tree', '-r', '--name-only', '-z', revision, '--', *PAGES_EXTERNAL_ROOTS,
+    ], cwd=root.parent).decode('utf-8').split('\0'))
+    external = [unit for unit in manifest['units'] if external_asset(unit[0], PAGES_EXTERNAL_ROOTS)]
+    if not external:
+        raise ValueError('No external assets in the Pages catalogue')
+    for path, _, _ in external:
+        if path not in tracked:
+            raise ValueError(f'Pages asset is absent from the source revision: {path}')
+    total = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+    removed = sum(unit[1] for unit in external)
+    if total - removed > PAGES_BUDGET:
+        raise ValueError(f'Compact Pages site exceeds {PAGES_BUDGET} bytes: {total - removed}')
+    for unit in external:
+        (root / unit[0]).unlink()
+        unit.append(True)
+    manifest['assetBase'] = f'https://raw.githubusercontent.com/Eximaq/mare-partida/{revision}/'
+    print(f'Pages: {total - removed:,} local bytes; {removed:,} original bytes on demand')
+
+
+def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False, pages_asset_ref=None):
     # Renderer suites intercept individual asset requests to exercise missing art and
     # fallback behavior. Run the same installer with a small, real fixture catalog.
     roots = ('assets/ui/loading',) if renderer_fixture else ROOTS
-    manifest = build_catalog(root, compatibility_files, () if renderer_fixture else extra_files, roots)
+    manifest = build_catalog(root, compatibility_files, () if renderer_fixture else extra_files,
+                             roots, PAGES_EXTERNAL_ROOTS if pages_asset_ref else ())
+    if pages_asset_ref:
+        split_pages_assets(root, manifest, pages_asset_ref)
     data = json.dumps(manifest, separators=(',', ':'), ensure_ascii=True).encode()
     filename = 'game-content-' + hashlib.sha256(data).hexdigest()[:24] + '.json'
     (root / filename).write_bytes(data)
     fixture_attribute = ' data-renderer-fixture' if renderer_fixture else ''
-    for name in ['index.html', 'ui-preview.html']:
+    pages_attribute = ' data-remote-game-assets' if pages_asset_ref else ''
+    pages = ['index.html', 'ui-preview.html']
+    if pages_asset_ref:
+        pages.append('bancada-hd.html')
+    for name in pages:
         html = root / name
         html.write_text(html.read_text(encoding='utf-8').replace(
-            '<html ', f'<html{fixture_attribute} data-game-content="{filename}" ', 1), encoding='utf-8')
+            '<html ', f'<html{fixture_attribute}{pages_attribute} data-game-content="{filename}" ', 1), encoding='utf-8')

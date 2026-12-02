@@ -48,8 +48,8 @@ adapters=${JSON.stringify(adapters)}
 for name in names: scope[name]=[p for p in scope[name] if p in adapters or p.startswith(prefixes)]
 loops=[n for n in tree.body if isinstance(n,ast.For) and isinstance(n.iter,ast.Name) and n.iter.id in names]
 exec(compile(ast.Module(body=loops,type_ignores=[]),'pages-copy','exec'),scope)
-print(json.dumps(sorted(str(p.relative_to(OUT)) for p in OUT.rglob('*') if p.is_file())))`;
-    const copied = JSON.parse(execFileSync('python3', ['-c', script], {cwd: ROOT, encoding: 'utf8'}));
+print(json.dumps(sorted(p.relative_to(OUT).as_posix() for p in OUT.rglob('*') if p.is_file())))`;
+    const copied = JSON.parse(execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', script], {cwd: ROOT, encoding: 'utf8'}));
     for (const file of requiredFiles) {
       assert(copied.includes(file), `${file} must be available to the published game`);
       assert.deepEqual(fs.readFileSync(path.join(out, file)), fs.readFileSync(path.join(ROOT, file)), file);
