@@ -2,7 +2,7 @@
   "id": "helmeppo",
   "level": 8,
   "status": "visual-candidate",
-  "revision": 2,
+  "revision": 3,
   "directions": [
     "south",
     "north",
@@ -10,15 +10,15 @@
     "east"
   ],
   "cell": [
-    288,
-    288
+    464,
+    464
   ],
   "anchor": [
-    144,
-    260
+    232,
+    426
   ],
   "worldHeight": 108.16000000000001,
-  "scale": 0.45445378151260507,
+  "scale": 0.28020725388601037,
   "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
   "notes": {
     "attack": "Nova sequência de sacar, mirar, disparar/recuar e recuperar, sem projétil nem clarão. Contato preservado no quadro 18.",
@@ -51,8 +51,8 @@
     "idle": {
       "file": "idle.webp",
       "size": [
-        288,
-        1152
+        464,
+        1856
       ],
       "framesPerDirection": 1,
       "timeline": [
@@ -60,13 +60,13 @@
       ],
       "fps": 0,
       "loop": false,
-      "sha256": "30bc8a790785332a08f30923968bf3ee439f29b81f6278659f5d4f65ab5b8e52"
+      "sha256": "4254ed0ae8eaa987fb7d66ecde0ba64b2960bf50ff29651a7a4a7f864646a7d2"
     },
     "breathe": {
       "file": "breathe.webp",
       "size": [
-        1728,
-        1152
+        2784,
+        1856
       ],
       "framesPerDirection": 6,
       "timeline": [
@@ -79,13 +79,13 @@
       ],
       "fps": 5,
       "loop": true,
-      "sha256": "3b20dcb392b6bccec7731b02caab5cf2f3352dd7f9da6c173ae36532ebb4b680"
+      "sha256": "8639e21402bc6dc1056859e44fe5aee08be4e076de3c6b47eda848f8a5ed560b"
     },
     "walk": {
       "file": "walk.webp",
       "size": [
-        2304,
-        1152
+        3712,
+        1856
       ],
       "framesPerDirection": 8,
       "timeline": [
@@ -121,13 +121,13 @@
       ],
       "fps": 24,
       "loop": true,
-      "sha256": "8b2f3bb890ceba6a04f1090ccfa750f0a25689457264fd92d7783171056d5f0b"
+      "sha256": "d70e5fba2678f888456c48848a10258da9536421f77cf64ec639cfde8a69342a"
     },
     "attack": {
       "file": "attack.webp",
       "size": [
-        2304,
-        1152
+        3712,
+        1856
       ],
       "framesPerDirection": 8,
       "timeline": [
@@ -163,14 +163,14 @@
       ],
       "fps": 24,
       "loop": false,
-      "sha256": "42f77992194692a34c27d848a0563f728da6578bc7f34bff53d7a32f6b247ce4",
+      "sha256": "cfb88aa1cd0fe32d1bb9d2801a70d4311d44871e3aa789ee0d450a2ef931b60d",
       "impactFrame": 18
     },
     "hurt": {
       "file": "hurt.webp",
       "size": [
-        1152,
-        1152
+        1856,
+        1856
       ],
       "framesPerDirection": 4,
       "timeline": [
@@ -181,7 +181,7 @@
       ],
       "fps": 22.22222222222222,
       "loop": false,
-      "sha256": "c09b32e90678111e5659945c88ea826faa5bbe3fc0bcda5d93174e9d35fd1ad6"
+      "sha256": "f503e38f69664f28263ab8266e9b908eb897b2d5155ed306d4d05e557bbedb64"
     }
   }
 }
