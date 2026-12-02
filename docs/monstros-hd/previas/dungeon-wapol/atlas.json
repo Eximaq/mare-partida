@@ -20,6 +20,8 @@
   "scale": 0.3005181347150259,
   "status": "visual-candidate",
   "baseGameCommit": "698e34a25be22f4edabb1108adfdfab3cd24bafa",
+  "artRevision": 2,
+  "styleReference": "Alvida, Morgan, Buggy e Kuro HD; Luffy/Coby para escala do mapa",
   "clips": {
     "idle": {
       "file": "idle.webp",
@@ -34,7 +36,7 @@
       "timeline": [
         0
       ],
-      "sha256": "35a014c4ecffe974d60b8a3c5e85d8379486bd1d1b4dbab90fc79180fec29e70"
+      "sha256": "ff366f3a0dba31f4cd487ef91612249610dec2a61449328288ea53c608920801"
     },
     "breathe": {
       "file": "breathe.webp",
@@ -54,7 +56,7 @@
         4,
         5
       ],
-      "sha256": "95aed39d4ff4a1a6faba9f4b4997070769c5e4461841de9749d3b6cdf129265a"
+      "sha256": "9d7ca03a6f03a0a45aa2723f2f7009b5a5de80b77bd68cf9575710dc455e50c1"
     },
     "walk": {
       "file": "walk.webp",
@@ -76,7 +78,7 @@
         4,
         5
       ],
-      "sha256": "753e4c6253b436065e174ba6c3da238216edcdce27f7a0ada4cf63f16af72f34",
+      "sha256": "d4253a4e84ec6dd335bbd3e3edf2cc78a8ec3fedc1bb325673238f84d0b3320b",
       "timelineByDirection": {
         "south": [
           0,
@@ -149,7 +151,7 @@
         4,
         4
       ],
-      "sha256": "cb67b7cbe6d116016949b185673b54ec383e3c61f7781fd802688d3f594c8e0c",
+      "sha256": "93d6b7fc63b07b20403fb03879fec1a0dd32a02546371529a06d9704ff1be8e9",
       "timelineByDirection": {
         "south": [
           0,
@@ -224,7 +226,7 @@
         3,
         3
       ],
-      "sha256": "64ce8c75259e73caf929d6738fb3c070efacb562414b7f83a279de30a36f010c",
+      "sha256": "4e67e15d113c8e579f2de0290701bfb299855a9024cc8791177b84236630ad76",
       "timelineByDirection": {
         "south": [
           0,
