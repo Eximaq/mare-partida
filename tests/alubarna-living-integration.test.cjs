@@ -2,13 +2,25 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
+const {navigationSignature}=require('./helpers/navigation-contract.cjs');
 const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const scripts=['alubarna-living-data.js','alubarna-living-terrain.js','alubarna-living-world.js'];
 const specs=[['alubarna-01',50,55,'puppu',53],['alubarna-02',55,60,'valentine',58],
   ['alubarna-03',60,65,'merry',63],['alubarna-04',65,70,'doublefinger',68],['alubarna-05',70,75,'mr1',75]];
 
 test('Alubarna keeps its authoritative navigation signature and accepts the preceding combat release',()=>{
-  assert.equal(require('../world-catalog.cjs').load().rulesHash,'3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f');
+  // Recorded from the approved navigation at 7eca6cc, before East Blue changed.
+  // A change to another island must not invalidate this region's regression.
+  const expectedNavigation={
+    'alubarna-01':'3b0107e87689a63ae08e325126bf8f25a29c2f2787dba136b519ac180c8ca8f0',
+    'alubarna-02':'c140fd6b8851435a6954638d643bca983a62ad886643413503abf0b36f29adfb',
+    'alubarna-03':'c5f2c3baa0d51ccbdf5f319bf7d452d0ccdc18f61589263a2bc8fa142166d73f',
+    'alubarna-04':'72b13123a296533cda7200417de98ebb0131594be4ed7df3d3acd3d48c73d4fa',
+    'alubarna-05':'683197fb86d0f104ea19b2493d376be06c3b521f48209d94a53d1dbd61bcce32'
+  };
+  const catalog=require('../world-catalog.cjs').load();
+  for(const [id,signature]of Object.entries(expectedNavigation))
+    assert.equal(navigationSignature(catalog.maps[id]),signature,id+' retains its authoritative floor, colliders and anchors');
   const battle=require('../world-battle.cjs');
   const saved={area:'alubarna-01',rulesHash:'32369c4e9fa8c20614816be05d8f9f95a7f17d896b565691a82699389b85b318',mobs:[],cooldowns:[3.5,8.25]};
   const expected={...structuredClone(saved),rulesHash:battle.rulesHash};

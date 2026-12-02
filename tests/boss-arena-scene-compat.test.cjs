@@ -54,7 +54,8 @@ test('private Akainu rehearsal relocates its living or defeated boss and cancels
  }
 });
 test('the arena release preserves current fights, other maps and unrecognized signatures',()=>{
- for(const area of [null,'beach','swamp','alubarna-01','alabasta','enies-lobby-01']){
+ // Dawn and Conchas changed geometry in the subsequent modular release.
+ for(const area of [null,'syrup','baratie','alubarna-01','alabasta','enies-lobby-01']){
   const b=E.create(area,stats,now,()=>.5);b.rulesHash=prior;b.hp=43;b.pending={targetId:'kept',remaining:.4};
   const expected={...structuredClone(b),rulesHash:E.rulesHash};E.upgradeBalance(b);assert.deepEqual(b,expected);
  }

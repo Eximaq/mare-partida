@@ -4,9 +4,9 @@ import {createRequire} from 'node:module';
 import {characterCommandSchema} from '@mare/shared';
 const require=createRequire(import.meta.url);
 const chars=require('../../character-system.js'),catalog=require('../../character-catalog.js').create({characters:chars});
-function fixture(cls='sword'){
+function fixture(cls='sword',area='beach'){
  const engine=require('../../world-battle.cjs'),stats=chars.derive({classId:cls,level:1,attributes:chars.empty()},catalog.classes[cls],catalog.factions.pirate,{attack:0,defense:0,hp:0});
- const b=engine.create('beach',stats,1000,()=>.5),m=b.mobs[0];b.autoSkills=false;b.mobs=[m];m.patrolClock=100;
+ const b=engine.create(area,stats,1000,()=>.5),m=b.mobs[0];b.autoSkills=false;b.mobs=[m];m.patrolClock=100;
  const hero={x:m.x-30,y:m.y,direction:'right'},nav={map:{spawn:{x:872,y:1608}},walkable:()=>true,clear:()=>true,projectileClear:()=>true,move(a:any,dx:number,dy:number){a.x+=dx;a.y+=dy;},path:(_:any,p:any)=>[{...p}],follow(a:any,p:any[],speed:number,dt:number){let left=speed*dt;while(p.length&&left>0){const v=p[0],d=Math.hypot(v.x-a.x,v.y-a.y),n=Math.min(d,left);if(d){a.x+=(v.x-a.x)/d*n;a.y+=(v.y-a.y)/d*n;}left-=n;if(n===d)p.shift();else break;}}};
  let now=1000;const step=(dt=.1)=>engine.step(b,{hero,nav,stats,classId:cls,factionId:'pirate',now:now+=dt*1000,dt,rng:()=>.5});
  return {engine,b,m,hero,nav,stats,step};
@@ -102,7 +102,7 @@ test('deployed battle rules migrate once without moving wounded monsters or rese
  }
 });
 
-test('recent compatible battle revisions preserve existing fights',()=>{
+test('recent compatible battle revisions preserve fights outside the four replaced East Blue scenes',()=>{
  for(const rulesHash of [
   '32369c4e9fa8c20614816be05d8f9f95a7f17d896b565691a82699389b85b318',
   '6a43895f0ebf42980045ef3cc721dfacc3268d735a4f22670330c0c3f53d12c8',
@@ -112,7 +112,7 @@ test('recent compatible battle revisions preserve existing fights',()=>{
   'c42dab71e7bf6f7b99c8ef2ec83e55542c05a6ff75afd4df112b9fd95bfd1679',
   '0e92a02be9e30a5ce884f8c5d50679cdd726f8f6a5fdcfe560a826aac6de08ef',
  ]){
-  const {engine,b,m}=fixture();
+  const {engine,b,m}=fixture('sword','syrup');
   Object.assign(m,{x:m.anchorX+12,hp:m.maxHP-1,engaged:true});
   b.pending={targetId:m.id,remaining:.3};
   b.cooldowns=[5.25,9.5];

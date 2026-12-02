@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - 'dawn-*.js'
+      - 'east-blue-modular-*.js'
+      - 'prototypes/maps/dawn/**'
+      - 'tests/east-blue-modular*'
+      - 'apps/game-server/migrations/0094_east_blue_modular_maps.sql'
       - 'world-map-exports.js'
       - 'world-map-exports-data.js'
       - 'world-depth.js'
@@ -45,6 +49,10 @@ on:
     branches: [main]
     paths:
       - 'dawn-*.js'
+      - 'east-blue-modular-*.js'
+      - 'prototypes/maps/dawn/**'
+      - 'tests/east-blue-modular*'
+      - 'apps/game-server/migrations/0094_east_blue_modular_maps.sql'
       - 'world-map-exports.js'
       - 'world-map-exports-data.js'
       - 'world-depth.js'
@@ -102,6 +110,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Conferir camadas modulares, caminhos e publicação
+        run: node --test tests/east-blue-modular-render.test.cjs tests/east-blue-modular-integration.test.cjs tests/east-blue-modular-compat.test.cjs tests/east-blue-modular-pages.test.cjs
       - name: Conferir rotas, encontros, arte e compatibilidade
         run: node --test tests/dawn-village-layout.test.cjs tests/dawn-world.test.cjs tests/dawn-scene-compat.test.cjs tests/rare-scene-compat.test.cjs tests/syrup-scene-compat.test.cjs tests/baratie-scene-compat.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/skypiea-scene-compat.test.cjs tests/world-depth.test.cjs
       - name: Preparar Chromium

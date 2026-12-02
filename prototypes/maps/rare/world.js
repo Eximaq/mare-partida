@@ -66,12 +66,12 @@
       image.src=surface.toDataURL('image/png');
     });
   }
-  async function init(){
+  async function init(options={}){
     if(ready)return;if(loadPromise)return loadPromise;
     loadPromise=(async()=>{
       if(typeof document==='undefined')throw new Error('Canvas do navegador necessário para inicializar a arte.');
       const embedded=root.RARE_EMBEDDED_ASSETS||{};
-      await Promise.all(Object.entries(M.assets).map(([key,url])=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{images[key]=im;resolve();};im.onerror=()=>reject(new Error('Falha ao carregar '+url));im.src=embedded[key]||url;})));
+      await Promise.all(Object.entries(M.assets).filter(([key])=>options.includeHero!==false||!/^luffy/i.test(key)).map(([key,url])=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{images[key]=im;resolve();};im.onerror=()=>reject(new Error('Falha ao carregar '+url));im.src=embedded[key]||(options.resolveAsset?options.resolveAsset(url,key):url);})));
       for(const [kind,info]of Object.entries(M.atlas)){
         const [sx,sy,sw,sh]=info.rect,im=canvas(sw,sh),c=im.getContext('2d');c.drawImage(images[info.sheet],sx,sy,sw,sh,0,0,sw,sh);sprites[kind]=im;
       }
@@ -83,6 +83,7 @@
       }
       ground=await freezeSurface(ground);shadows=await freezeSurface(shadows);
       for(const kind of Object.keys(sprites))sprites[kind]=await freezeSurface(sprites[kind]);
+      if(options.includeHero===false)for(const key of Object.keys(images))delete images[key];
       ready=true;
     })();return loadPromise;
   }
@@ -133,13 +134,20 @@
       c.save();c.globalAlpha=Math.sin(u*Math.PI)*.38;c.translate(x,y);c.rotate(u*TAU+i);ellipse(c,0,0,3.3,1.2,i%2?'#b8c173':'#b8b16c');c.restore();
     }
   }
+  function drawGround(c,camera,milliseconds=0){
+    if(!ready)return false;
+    const motion=milliseconds/1000;
+    c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),w=Math.max(0,Math.min(M.width,camera.x+camera.width)-x),h=Math.max(0,Math.min(M.height,camera.y+camera.height)-y);
+    if(w>0&&h>0){c.drawImage(ground,x,y,w,h,x,y,w,h);water(c,motion,camera);c.drawImage(shadows,x,y,w,h,x,y,w,h);}
+    c.save();polygon(c,M.land);c.clip();ambient.sand(c,M.sandZones,motion,camera);c.restore();
+    c.restore();return true;
+  }
   function draw(c,camera,t=0,player=null,options={}){
     c.save();c.fillStyle='#287f8d';c.fillRect(0,0,camera.width*camera.zoom,camera.height*camera.zoom);if(!ready){c.restore();return;}
     const motion=environmentTime(t,options.hidden??!!root.document?.hidden,!!options.snapshot)/1000;
     c.scale(camera.zoom,camera.zoom);c.translate(-camera.x,-camera.y);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-    const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),w=Math.max(0,Math.min(M.width,camera.x+camera.width)-x),h=Math.max(0,Math.min(M.height,camera.y+camera.height)-y);
-    if(w>0&&h>0){c.drawImage(ground,x,y,w,h,x,y,w,h);water(c,motion,camera);c.drawImage(shadows,x,y,w,h,x,y,w,h);}
-    c.save();polygon(c,M.land);c.clip();ambient.sand(c,M.sandZones,motion,camera);c.restore();
+    drawGround(c,camera,motion*1000);
     const layers=M.objects.filter(p=>visible(p,camera,160)).map(p=>({base:p.base,object:p}));
     if(player)layers.push({base:player.y,hero:true});layers.sort((a,b)=>a.base-b.base);
     for(const layer of layers)layer.hero?drawHero(c,player,t):drawObject(c,layer.object,motion);
@@ -147,7 +155,7 @@
     if(options.target){const p=options.target; c.strokeStyle='#f1d393';c.lineWidth=1.5;c.beginPath();c.ellipse(p.x,p.y,14,6,0,0,TAU);c.stroke();}
     c.restore();
   }
-  const api={init,draw,isWalkable,findPath,move,floor,clear,environmentTime,setAmbientMotion,
+  const api={init,draw,layers:{ground:drawGround,prop(c,p,t){drawObject(c,p,t/1000);},foreground(c,camera,t){butterflies(c,t/1000,camera);}},isWalkable,findPath,move,floor,clear,environmentTime,setAmbientMotion,
     get ready(){return ready;},get ambientEnabled(){return ambientEnabled;},
     snapshot(){return{ready,ambientEnabled,environmentTime:lastEnvironment,objects:M.objects.length,fauna:M.objects.filter(p=>p.fauna).length,trees:M.objects.filter(p=>p.tall&&p.foliage).length,plants:M.objects.filter(p=>p.vegetation).length,collisionBases:feet.length};}};
   root.RareWorld=api;if(typeof module!=='undefined')module.exports=api;

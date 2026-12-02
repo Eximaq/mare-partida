@@ -1,12 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
-const {load}=require('../world-catalog.cjs');
-const A=require('../archipelago.js'),H=require('../hunt-system.js'),B=require('../monster-behavior.js');
-const source=()=>require('../world-map-exports.js').get('rare');
+const {load}=require('./helpers/historical-painted-catalog.cjs');
+const A=require('../archipelago.js'),H=require('../hunt-system.js'),B={slots:area=>load().slots(area)};
+const source=()=>load().scene('rare');
 const sectors=['entrada','subbosque','mata-fechada','copa-antiga'];
 
-test('Rare island preserves its original map and travel cover byte for byte',()=>{
+test('historical painted Rare: Rare island preserves its original map and travel cover byte for byte',()=>{
  const originals=[
   ['assets/new-islands/rare-map.png','b2044dbb4ea3815d4b2696cf0b7e3858d64e9a3eb324b31f6fd2e83b0eb07492'],
   ['assets/ui/voyage-hd/animais-raros.png','e9173c4604a621768fd7f7b59b634c0f96678bc2f3c8bcf931670b387598a671']
@@ -14,7 +14,7 @@ test('Rare island preserves its original map and travel cover byte for byte',()=
  for(const [file,hash]of originals)assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'..',file))).digest('hex'),hash,file);
 });
 
-test('the sea, cliff, rock summit and roots stay solid while the visible forest paths remain open',()=>{
+test('historical painted Rare: the sea, cliff, rock summit and roots stay solid while the visible forest paths remain open',()=>{
  const w=load(),point=(x,y)=>({x:x*3072/1447,y:y*2304/1087});
  for(const [label,nav]of [['client',w.originalNavigation('rare')],['server',w.navigation('rare')]]){
   // These independent landmarks were selected on the original painting
@@ -37,9 +37,9 @@ test('the sea, cliff, rock summit and roots stay solid while the visible forest 
  }
 });
 
-test('animais-raros travel consumes the new wild island while preserving gate, sectors and Cocox encounters',()=>{
+test('historical painted Rare: animais-raros travel consumes the new wild island while preserving gate, sectors and Cocox encounters',()=>{
  const w=load(),map=w.maps.rare,scene=source(),slots=B.slots('rare');
- assert(scene,'rare must register its new painted scene');
+ assert(scene,'historical Rare retains its painted scene');
  assert.equal(scene.groundUrl,'assets/rare-animals/gaimon-island/scene-hd.png');
  assert.equal(scene.spriteMode,'painted');
  assert.equal(A.canTravel('animais-raros',15),false);assert.equal(A.canTravel('animais-raros',16),true);
@@ -67,7 +67,7 @@ function walk(nav,from,to,label){
  assert(Math.hypot(actor.x-to.x,actor.y-to.y)<.1,label+' reaches the exact goal');
 }
 
-test('the renderer uses the actual native PNG and authored island silhouettes without old overlays',()=>{
+test('historical painted Rare: the renderer uses the actual native PNG and authored island silhouettes without old overlays',()=>{
  const scene=source(),layout=require('../rare-animals-map-data.js');
  const bytes=fs.readFileSync(path.join(__dirname,'..',scene.groundUrl));
  assert.equal(bytes.toString('hex',0,8),'89504e470d0a1a0a');
@@ -85,7 +85,7 @@ test('the renderer uses the actual native PNG and authored island silhouettes wi
  }
 });
 
-test('all four clearings, both sides of the treasure rock and the landing connect on client and server',()=>{
+test('historical painted Rare: all four clearings, both sides of the treasure rock and the landing connect on client and server',()=>{
  const w=load(),map=w.maps.rare,scene=source();
  assert(scene?.goals?.some(g=>g.id==='treasure-rock-west'),'the western side of the treasure rock must be explored');
  assert(scene.goals.some(g=>g.id==='treasure-rock-east'));

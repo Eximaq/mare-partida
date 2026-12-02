@@ -119,17 +119,22 @@
   async function freezeSurface(surface){
     return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Falha no cache de terreno'));im.src=surface.toDataURL('image/png');});
   }
-  async function init(){if(ready)return;if(loadPromise)return loadPromise;loadPromise=(async()=>{
+  async function init(options={}){if(ready)return;if(loadPromise)return loadPromise;loadPromise=(async()=>{
     if(typeof document==='undefined')return;
     const embedded=root.CONCHAS_EMBEDDED_ASSETS||{};
-    await Promise.all(Object.entries(M.assets).map(([name,url])=>new Promise((resolve,reject)=>{
-      const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=embedded[name]||url;
+    await Promise.all(Object.entries(M.assets).filter(([name])=>options.includeHero!==false||!/^luffy/i.test(name)).map(([name,url])=>new Promise((resolve,reject)=>{
+      const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=embedded[name]||(options.resolveAsset?options.resolveAsset(url,name):url);
     })));
-    if(!root.DawnLuffyMetadata)throw new Error('Metadados da skin Luffy ausentes.');
+    if(options.includeHero!==false&&!root.DawnLuffyMetadata)throw new Error('Metadados da skin Luffy ausentes.');
     shadows=canvas(M.width,M.height);createSprites();makeGround();
     // Immutable image caches avoid copying live canvases during water distortion.
     [groundImage,shadowImage,waterTexture,foamTexture]=await Promise.all([ground,shadows,waterTexture,foamTexture].map(freezeSurface));
     for(const name of Object.keys(sprites))sprites[name]=await freezeSurface(sprites[name]);
+    if(options.includeHero===false){
+      // The live game owns its character and needs only immutable scene layers.
+      ground.width=1;shadows.width=1;images={};
+      for(const key of Object.keys(shadowSprites)){shadowSprites[key].width=1;delete shadowSprites[key];}
+    }
     ready=true;
   })();return loadPromise;}
   function drawWindmill(ctx,p,t){
@@ -242,11 +247,18 @@
     ctx.restore();
   }
   function atmosphere(ctx,t,camera){root.ConchasAmbient?.drawAtmosphere(ctx,M,t,camera,waterMotion);}
+  // World-space stages let the actual game depth-sort scenery with all actors.
+  function drawGround(ctx,camera,t=0){
+    if(!ready)return false;
+    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),w=Math.max(0,Math.min(M.width,camera.x+camera.width)-x),h=Math.max(0,Math.min(M.height,camera.y+camera.height)-y);
+    if(w&&h){ctx.drawImage(groundImage,x,y,w,h,x,y,w,h);waterAnimation(ctx,t,camera);ctx.drawImage(shadowImage,x,y,w,h,x,y,w,h);}
+    ctx.restore();return true;
+  }
   function draw(ctx,camera,t=0,player=null,opts={}){
     const cw=camera.width*camera.zoom,ch=camera.height*camera.zoom;ctx.save();ctx.fillStyle='#419c9c';ctx.fillRect(0,0,cw,ch);if(!ready){ctx.restore();return;}
     ctx.scale(camera.zoom,camera.zoom);ctx.translate(-camera.x,-camera.y);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),w=Math.max(0,Math.min(M.width,camera.x+camera.width)-x),h=Math.max(0,Math.min(M.height,camera.y+camera.height)-y);
-    if(w&&h){ctx.drawImage(groundImage,x,y,w,h,x,y,w,h);waterAnimation(ctx,t,camera);ctx.drawImage(shadowImage,x,y,w,h,x,y,w,h);}
+    drawGround(ctx,camera,t);
     const visible=M.objects.filter(p=>visualX(p)+p.w+160>camera.x&&visualX(p)-160<camera.x+camera.width&&p.base+40>camera.y&&p.y-160<camera.y+camera.height);
     const list=visible.map(p=>({base:p.base,prop:p}));if(player)list.push({base:player.y,player});list.sort((a,b)=>a.base-b.base);
     for(const o of list)if(o.player)drawPlayer(ctx,player,t);else drawProp(ctx,o.prop,t,player,camera);
@@ -268,6 +280,6 @@
       flags:M.objects.reduce((n,p)=>n+(p.flag?1:0)+(p.kind==='marineHQ'?1:p.kind==='marineShip'?2:0),0),braziers:M.objects.filter(p=>p.fire).length,chimneys:M.objects.filter(p=>p.smoke).length,
       vessels:M.objects.filter(p=>p.water).length,shadows:M.objects.filter(p=>!p.water).length};
   }
-  root.ConchasWorld={init,draw,isWalkable,findPath,move,renderOverview,getLayerCounts,setWaterMotion(enabled){waterMotion=!!enabled;return waterMotion;},get waterMotion(){return waterMotion;},get assetsReady(){return ready;},get groundCanvas(){return ground;},get shadowCanvas(){return shadows;}};
+  root.ConchasWorld={init,draw,layers:{ground:drawGround,prop(ctx,p,t,camera){drawProp(ctx,p,t,null,camera);},foreground(ctx,camera,t){atmosphere(ctx,t,camera);}},isWalkable,findPath,move,renderOverview,getLayerCounts,setWaterMotion(enabled){waterMotion=!!enabled;return waterMotion;},get waterMotion(){return waterMotion;},get assetsReady(){return ready;},get groundCanvas(){return ground;},get shadowCanvas(){return shadows;}};
   if(typeof module!=='undefined')module.exports=root.ConchasWorld;
 })(globalThis);

@@ -272,6 +272,7 @@ self.addEventListener('fetch', event => {
   }
   if (!event.clientId || event.request.method !== 'GET' || !url.href.startsWith(scope)) return;
   const path = decodeURI(url.pathname.slice(scopePath.length));
-  if (!/^(?:assets\/|tools\/|icones_menu_pirata\/|pixellab-pip-generations\/|journal-feed\.json$)/.test(path)) return;
+  const modularMapArt = /^prototypes\/maps\/(?:dawn|conchas|orange|rare)\/assets\/[a-z0-9-]+\.png$/.test(path);
+  if (!modularMapArt && !/^(?:assets\/|tools\/|icones_menu_pirata\/|pixellab-pip-generations\/|journal-feed\.json$)/.test(path)) return;
   event.respondWith(serve(event.request, event.clientId, path));
 });

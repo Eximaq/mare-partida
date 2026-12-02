@@ -1,7 +1,7 @@
 'use strict';
 /* Geometry shared by the browser and the authoritative navigation catalog. */
 ((root)=>{
-  if(typeof module!=='undefined'){require('./world-map-exports-data.js');require('./loguetown-map-data.js');require('./arlong-map-data.js');require('./baratie-map-data.js');require('./syrup-map-data.js');require('./rare-animals-map-data.js');require('./dawn-village-map-data.js');require('./conchas-marine-map-data.js');require('./orange-town-map-data.js');require('./alabasta-desert-map-data.js');require('./alubarna-city-map-data.js');require('./boss-arena-map-data.js');require('./marineford-map-data.js');}
+  if(typeof module!=='undefined'){require('./world-map-exports-data.js');require('./loguetown-map-data.js');require('./arlong-map-data.js');require('./baratie-map-data.js');require('./syrup-map-data.js');require('./rare-animals-map-data.js');require('./dawn-village-map-data.js');require('./conchas-marine-map-data.js');require('./orange-town-map-data.js');require('./alabasta-desert-map-data.js');require('./alubarna-city-map-data.js');require('./boss-arena-map-data.js');require('./marineford-map-data.js');require('./east-blue-modular-map-data.js');}
   const data=root.MareMapExportData;
   const step=16;
   const mapKey=id=>/^(thriller-bark|sabaody|marineford)-\d{2}$/.exec(id)?.[1]||(id?.startsWith('enies-lobby-')?'enies-lobby':id?.startsWith('alubarna-')?'alubarna':id==='beach'?'dawn':id==='swamp'?'conchas':id);
@@ -11,7 +11,7 @@
   const base=typeof document==='undefined'?null:document.currentScript?.src;
   const square=(x,y,w,h)=>({x,y,w,h});
   function colliders(source) {
-    return source.props.filter(p=>p.ground.w>0&&p.ground.h>0&&!p.decoration)
+    return source.props.filter(p=>(p.feet?.length||p.ground?.w>0&&p.ground?.h>0)&&!p.decoration)
       .flatMap(p=>(p.feet||[p.ground]).map((foot,i)=>({id:i?p.id+'-'+i:p.id,...foot,blocksProjectiles:p.h>=96})));
   }
   function crossesBlockedTile(rows,ax,ay,bx,by){
@@ -38,9 +38,12 @@
     const source=get(id), {width,height,rows}=source;
     const blocked=colliders(source);
     const pass=(x,y)=>rows[Math.floor(y/step)]?.[Math.floor(x/step)]==='g';
-    const ground=(x,y,r=10)=>footprintOffsets(r).every(([dx,dy])=>pass(x+dx,y+dy));
-    const segmentBlocked=(a,b,r)=>footprintOffsets(r).some(([dx,dy])=>crossesBlockedTile(rows,a.x+dx,a.y+dy,b.x+dx,b.y+dy));
+    const ground=source.terrainWalkable||((x,y,r=10)=>footprintOffsets(r).every(([dx,dy])=>pass(x+dx,y+dy)));
+    const segmentBlocked=source.terrainWalkable?undefined:((a,b,r)=>footprintOffsets(r).some(([dx,dy])=>crossesBlockedTile(rows,a.x+dx,a.y+dy,b.x+dx,b.y+dy)));
     return {...old,id,width,height,origin:{x:0,y:0},navigationCell:step,
+      // The modular scenes were authored with a circular radius-10 foot. Do not
+      // inherit the unrelated PixelLab rectangle from the replaced layout.
+      playerFootprint:source.spriteMode==='modular'?null:old.playerFootprint,
       spawn:source.spawn,colliders:blocked,terrainWalkable:ground,segmentBlocked,
       visualCoverage:{rows:source.coverage,tile:step,version:2},
       navigationGoals:source.goals||[],
@@ -80,6 +83,7 @@
     }
   }
   function prepare(id){
+    if(root.MareEastBlueLiving?.has(id))return root.MareEastBlueLiving.get(id).prepare();
     if(mapKey(id)==='marineford'&&root.MareMarineford)return root.MareMarineford.prepare();
     if(id==='quest-dungeons'&&root.MareBossArena)return root.MareBossArena.prepare();
     if(mapKey(id)==='alubarna'&&root.MareAlubarnaCity)return root.MareAlubarnaCity.prepare();
@@ -105,6 +109,7 @@
     return img;
   }
   function ground(ctx,id,camera,w,h){
+    if(root.MareEastBlueLiving?.has(id))return root.MareEastBlueLiving.get(id).ground(ctx,camera,w,h);
     if(mapKey(id)==='marineford'&&root.MareMarineford){root.MareMarineford.ground(ctx,camera,w,h);return;}
     if(id==='quest-dungeons'&&root.MareBossArena){root.MareBossArena.ground(ctx,camera,w,h);return;}
     if(mapKey(id)==='alubarna'&&root.MareAlubarnaCity){root.MareAlubarnaCity.ground(ctx,camera,w,h);return;}

@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
+const {navigationSignature}=require('./helpers/navigation-contract.cjs');
 const canvasModule=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'@napi-rs/canvas'):'@napi-rs/canvas';
 const {createCanvas}=require(canvasModule);
 const ROOT=path.resolve(__dirname,'..');
@@ -37,12 +38,20 @@ function depthContext(){
   return {depth:context.MareWorldDepth,old,setState:value=>visualState=value};
 }
 
-test('the four persisted hunts keep their compatible server hash, arrival, 24 encounters and traversable routes',()=>{
+test('the four persisted hunts keep their navigation contract, arrival, 24 encounters and traversable routes',()=>{
   const catalog=require('../world-catalog.cjs').load(),late=require('../late-archipelago-world.js'),voyages=require('../archipelago.js');
-  assert.equal(catalog.rulesHash,'3669f4a8f31fda7cbc22d3e9d16a69b216739ffd57ab7e76b73b153f6dcc0b7f','visual-only work must not invalidate saved server world positions');
+  // Approved navigation at 7eca6cc. Renderer changes or new East Blue geometry
+  // may change the global catalog hash without moving these persisted hunts.
+  const expectedNavigation={
+    'thriller-bark-01':'5109e24f321ec0a0003da25168d898c939ddd64612c9aabe110231bc3974e42e',
+    'thriller-bark-02':'7bd93294097d369ed606238640263ed92579afb450780ab8c49fc1fde4e1826b',
+    'thriller-bark-03':'c2162e7c9174c8ffc3366c1a36bdf19792c04c861986ada3108b9592f077c4e2',
+    'thriller-bark-04':'19e51ec6c602566e07a93a021950c637f38b69cd4fafc829197e0d2790f57590'
+  };
   assert.equal(voyages.list('thriller-bark').length,4);
   for(const [id,min,max,type]of cases){
     const world=late.worlds[id],map=catalog.maps[id],nav=catalog.navigation(id);
+    assert.equal(navigationSignature(map),expectedNavigation[id],id+' retains its authoritative floor, colliders and anchors');
     assert.deepEqual([map.width,map.height,map.navigationCell],[3840,4992,16]);
     assert.deepEqual(JSON.parse(JSON.stringify(map.spawn)),{x:1896,y:4822});
     assert.deepEqual(JSON.parse(JSON.stringify(map.returnPoint)),{id:'return',x:1896,y:4822,radius:40});

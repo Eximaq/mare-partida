@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - 'rare-*.js'
+      - 'east-blue-modular-*.js'
+      - 'prototypes/maps/rare/**'
+      - 'tests/east-blue-modular*'
+      - 'apps/game-server/migrations/0094_east_blue_modular_maps.sql'
+      - 'prototypes/maps/dawn/assets/**'
       - 'world-map-exports.js'
       - 'world-map-exports-data.js'
       - 'world-depth.js'
@@ -45,6 +50,11 @@ on:
     branches: [main]
     paths:
       - 'rare-*.js'
+      - 'east-blue-modular-*.js'
+      - 'prototypes/maps/rare/**'
+      - 'tests/east-blue-modular*'
+      - 'apps/game-server/migrations/0094_east_blue_modular_maps.sql'
+      - 'prototypes/maps/dawn/assets/**'
       - 'world-map-exports.js'
       - 'world-map-exports-data.js'
       - 'world-depth.js'
