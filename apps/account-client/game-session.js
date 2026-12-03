@@ -182,6 +182,7 @@
     const potionKind=()=>!Object.hasOwn(p,'kind')||['health','mana'].includes(p.kind);
     if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=99);
     if(action==='potions.use')return ['', 'kind'].includes(keys)&&potionKind();
+    if(action==='referral.claim')return keys==='milestone'&&[5,10,20].includes(p.milestone);
     if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction'].includes(p.product);
     if(['items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=120)&&instanceId(p.itemId);
  if(['items.equip','items.sell'].includes(action))return keys==='itemId'&&instanceId(p.itemId);

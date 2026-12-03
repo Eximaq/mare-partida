@@ -170,7 +170,12 @@ export class SupabaseProvider implements AuthProvider {
       .safeParse(user);
     if (!identity.success || identity.data.id !== payload.sub)
       throw unauthorized();
+    const referral=z.object({
+      email:z.email().max(254),
+      user_metadata:z.object({mare_signup_referral:z.string().max(512)}),
+    }).safeParse(user);
     return {
+      ...(referral.success ? {signupReferral:{email:referral.data.email,proof:referral.data.user_metadata.mare_signup_referral}} : {}),
       provider: new URL(this.config.url).hostname,
       subject: payload.sub!,
       providerSessionId: payload.session_id as string,
@@ -205,6 +210,7 @@ export class SupabaseProvider implements AuthProvider {
     email: string,
     password: string | undefined,
     redirect: string,
+    signupReferralProof?: string,
   ) {
     const state: Record<string, string> = {};
     let preparedState: Record<string, string> = {};
@@ -222,7 +228,10 @@ export class SupabaseProvider implements AuthProvider {
       const { data, error } = await client.signUp({
         email,
         password,
-        options: { emailRedirectTo: redirect },
+        options: {
+          emailRedirectTo:redirect,
+          ...(signupReferralProof ? {data:{mare_signup_referral:signupReferralProof}} : {}),
+        },
       });
       // Do not retry the send. Only a verified, browser-bound callback may
       // turn this ambiguous result into a session; AuthService seals the state.
