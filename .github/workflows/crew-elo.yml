@@ -35,8 +35,6 @@ jobs:
     if: github.event.action != 'labeled' || github.event.label.name == 'preserve-evidence'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    env:
-      MARE_QA_DIR: ${{ runner.temp }}/crew-elo-evidence
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,6 +60,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/mare-crew-elo-browser" --ignore-scripts playwright@1.56.1
           bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-crew-elo-browser/node_modules/.bin/playwright"
       - name: HUD, ranking existente e lista em desktop e celular
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/crew-elo-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-crew-elo-browser/node_modules" node tests/crew-elo-browser.cjs
       - name: Capturas e relatório dos elos
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')

@@ -34,6 +34,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
     async function openPage(options){
       const context=await browser.newContext(options),p=await context.newPage();
+      page=p;
       p.setDefaultTimeout(15000);
       p.on('pageerror',error=>errors.push(error.message));
       p.on('response',response=>{if(response.status()>=400)requests.push({url:response.url(),status:response.status()});});
