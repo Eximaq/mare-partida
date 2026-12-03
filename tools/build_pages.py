@@ -65,6 +65,7 @@ web_files += ['rank-a-data.js', 'rank-a-expansion.js', 'rank-a-system.js', 'char
 web_files += ['sword-compendium.js','sword-compendium-ui.js','sword-compendium-ui.css','daily-sword-arena-data.js','sword-event-art.js']
 web_files += ['player-rework-female-head-palette-data.js', 'player-rework-female-head-materials.js', 'player-rework-female-hair-parts-hd.js', 'player-rework-female-shared-appearance-hd.js', 'player-rework-female-base-garment-hd.js', 'player-rework-female-body-skin-hd.js', 'player-rework-female-atomic-north-hd.js', 'player-rework-female-atomic-weapon-hd.js', 'player-rework-female-shared-base-hd.js']
 web_files += ['player-rework-female-signed-garment-hd.js']
+web_files += ['kingdom-war.js','kingdom-war-ui.js','kingdom-war-ui.css']
 web_files += ['weekly-boss-ui.js','weekly-boss-ui.css','akainu-art-data.js','akainu-art.js','weekly-admirals.js','weekly-admiral-art.js']
 web_files += ['thriller-monsters.js','thriller-sprites.js']
 web_files += ['enies-lobby-map-data.js','enies-lobby-world.js','enies-dungeon-art.js']

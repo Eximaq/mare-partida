@@ -1,0 +1,40 @@
+.war-entry small{display:block;color:#d5bd88;font-size:.75em}
+.kingdom-war.event-dialog{width:min(1050px,96vw);max-height:min(92dvh,840px);padding:14px;border:1px solid #8c7548;border-radius:15px;color:#f3e9d8;background:linear-gradient(155deg,#1e2023e8,#090c0eee);backdrop-filter:blur(15px);overflow:auto}
+.kingdom-war>header,.war-arena>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kingdom-war header p,.kingdom-war header h2{margin:0}
+.kingdom-war h2,.kingdom-war h3,.kingdom-war h4,.war-close{color:#f4d68e}
+.kingdom-war h3,.kingdom-war h4{margin:.45rem 0}
+.kingdom-war>header>div>p{color:#d8bd81;font-size:12px}
+.kingdom-war button,.kingdom-war select{min-height:36px;padding:6px 10px;border:1px solid #776747;border-radius:6px;color:inherit;background:#ffffff09;font:inherit;cursor:pointer}
+.kingdom-war button:is(:hover,:focus-visible){border-color:#eecb7d;background:#f4d68e18}
+.kingdom-war .war-close{font-size:23px;width:42px}
+.war-clock{display:grid;gap:2px;text-align:right;margin-left:auto!important;font-size:13px}.war-clock time{color:#edca7e;font-variant-numeric:tabular-nums}
+.war-message{margin:3px 0;color:#ffd0a1}.war-message:empty{display:none}
+.war-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,285px);gap:12px;margin:12px 0}
+.war-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px;border:1px solid #514b40;border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#18536670,transparent 70%),linear-gradient(150deg,#0a202b,#0b171d);position:relative}
+.war-map::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.23;background:repeating-radial-gradient(ellipse at center,transparent 0 18px,#7eb5bb24 20px 21px,transparent 23px 29px);animation:war-tides 16s ease-in-out infinite alternate}
+@keyframes war-tides{to{opacity:.42;background-position:8px 5px}}
+.kingdom-war .war-island{display:grid;grid-template-rows:22px auto minmax(18px,auto) 15px;align-items:center;min-width:0;position:relative;text-align:center;padding:4px;isolation:isolate;border-color:#a9a3945f;background:#060d12a5;--crew-color:#d0c9b5}
+.kingdom-war .war-island[aria-pressed=true]{border-color:#ffdb88;box-shadow:inset 0 0 0 1px #ffdb88,0 0 12px #ffd67730}
+.war-island[data-faction=pirate]{--crew-color:#ff9a90}.war-island[data-faction=marine]{--crew-color:#8ec8ff}
+.war-island:is([data-faction=revolution],[data-faction=revolutionary]){--crew-color:#8ce7a0}.war-island[data-faction=government]{--crew-color:#fff}
+.war-island[data-stage=contestada]{border-color:#f08773}.war-island[data-stage=Guarnição]{border-color:#cfab58}
+.war-island-image{display:block;width:100%;aspect-ratio:1.52;background-image:url('assets/ui/kingdom-war/east-blue.png');background-size:300% 300%;background-position:calc(var(--column) * 50%) calc(var(--row) * 50%);border-radius:4px;mix-blend-mode:lighten}
+.war-owner{display:flex;gap:4px;align-items:center;justify-content:center;color:var(--crew-color);min-width:0;font-size:11px;white-space:nowrap}.war-owner b{overflow:hidden;text-overflow:ellipsis}
+.war-flag{width:17px;height:17px;vertical-align:middle;margin-right:3px;flex:none}
+.war-island-name{font-size:clamp(10px,1.25vw,14px);line-height:1.1;font-weight:700;overflow-wrap:anywhere}
+.war-island small,.war-orders small,.war-result small{color:#c8c3b5;font-size:10px;line-height:1.15}
+.war-orders,.war-result,.war-arena{padding:10px;border:1px solid #564b39;border-radius:9px;background:#0b0e11a6}
+.war-orders{font-size:13px;max-height:540px;overflow:auto}
+.war-orders p,.war-orders ol,.war-result p{margin:.4em 0}.war-orders ol,.war-result ol,.war-result ul{padding-left:1.25em}
+.war-orders details,.war-result summary{margin:8px 0;color:#f4d68e}
+.war-perk b{color:#a8e5ad}.war-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0}
+.war-roster,.war-benefits{list-style:none;padding:0!important}.war-roster li,.war-benefits li{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #ffffff20;padding:6px 0;align-items:center}
+.war-roster label{display:flex;gap:6px;align-items:center}.war-roster small{display:block}
+.war-result{font-size:13px}.war-benefits{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.war-arena canvas{display:block;width:100%;height:auto;background:#101719;margin-top:8px}
+.kingdom-war [hidden]{display:none}
+@media(max-width:650px){.kingdom-war.event-dialog{padding:8px;max-height:94dvh}.war-body{grid-template-columns:1fr;gap:7px}.war-map{gap:4px;padding:4px}.kingdom-war .war-island{padding:3px;grid-template-rows:16px auto minmax(22px,auto) 11px}.war-owner,.war-island small{font-size:9px}.war-owner .war-flag{width:12px;height:12px}.war-orders{max-height:none}.war-island-image{aspect-ratio:1.8}.war-benefits{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.war-map::before{animation:none}}
+
+.war-menu-icon{width:25px;height:25px;object-fit:contain}.war-action-icon{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:4px}.war-island-image{clip-path:inset(1% 0 5% round 4px)}
