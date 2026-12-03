@@ -103,7 +103,9 @@ test('real Impel Down navigation and combat support concurrent 12 vs 1 without a
   const match={arena,tick:now,actors:Arena.create(names,['b'],now,arena,inputs)};
   const other={arena,tick:now,actors:Arena.create(['c'],['d'],now,arena,inputs)};
   const before=JSON.stringify(other);
-  for(let i=1;i<=140&&match.actors.b.hp>0;i++)Arena.step(match,now+i*250,()=>Infinity);
+  let seed=104729;
+  const roll=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/0x100000000);
+  for(let i=1;i<=140&&match.actors.b.hp>0&&names.some(id=>match.actors[id].hp>0);i++)Arena.step(match,now+i*250,()=>Infinity,roll);
   assert.equal(Object.keys(match.actors).length,13);
   assert.ok(names.filter(id=>match.actors[id].battle.events.some(e=>e.type==='attack'||e.type==='skill')).length>=8);
   assert.ok(match.actors.b.hp<inputs.b.stats.maxHP);
@@ -111,4 +113,44 @@ test('real Impel Down navigation and combat support concurrent 12 vs 1 without a
   Arena.step(other,now+250,id=>id==='c'?now+50:Infinity);
   assert.equal(other.actors.c.hp,0);
   assert.equal(other.actors.d.hp,inputs.d.stats.maxHP);
+});
+
+test('a crew may hold three islands including provisional occupations',()=>{
+  const f=fixture([person('a','a'),...['p1','p2','p3','p4'].map(id=>person(id,'a','a'))]);
+  const now=times.start;f.tick(now);
+  for(const [i,territory] of ['dawn','shells','orange','syrup'].entries())f.run('a','attack',{territory,members:['p'+(i+1)]},now);
+  f.tick(now);
+  assert.deepEqual(Object.values(f.war.islands).filter(t=>t.owner==='a').map(t=>t.id),['dawn','shells','orange']);
+  assert.equal(f.war.islands.syrup.owner,null);
+  assert.equal(f.war.players.p4.state,'returning');
+  assert.equal(f.war.notes.at(-1).reason,'island-limit');
+  assert.throws(()=>f.run('a','attack',{territory:'loguetown',members:['a']},now),{code:'war_island_limit'});
+});
+test('parallel attacks make a single reservation when two islands are already held',()=>{
+  const f=fixture([person('a','a'),...['p1','p2','p3','p4'].map(id=>person(id,'a','a')),person('b','b'),person('c','c')]);
+  const start=times.start;f.tick(start);
+  for(const [pid,territory] of [['p1','dawn'],['p2','shells']])f.run('a','attack',{territory,members:[pid]},start);
+  f.tick(start);
+  f.tick(start+15000);
+  for(const [pid,territory] of [['p1','dawn'],['p2','shells']])f.run('a','garrison',{territory,members:[pid]},start+15000);
+  f.tick(start+30000);
+  f.run('a','confirm',{territory:'dawn'},start+30000);
+  f.run('a','confirm',{territory:'shells'},start+30000);
+  let now=take(f,'b','syrup',start+30000);now=take(f,'c','rare-animals',now);
+  f.run('a','attack',{territory:'syrup',members:['p3']},now);
+  f.run('a','attack',{territory:'rare-animals',members:['p4']},now);
+  f.tick(now);
+  const called=f.war.islands.syrup.battle;
+  assert.equal(called.crew,'a');
+  assert.equal(f.war.islands['rare-animals'].queue[0].crew,'a');
+  assert.equal(f.war.islands['rare-animals'].battle,null);
+  const failed=structuredClone(f.war);
+  W.advance(failed,called.until,f.people,f.combat);
+  assert.equal(failed.islands['rare-animals'].battle.crew,'a','failure frees the reserved territory slot');
+  f.run('p3','ready',{target:called.id},now+1);
+  f.tick(called.until);
+  assert.equal(f.war.islands.syrup.owner,'a');
+  assert.equal(f.war.islands['rare-animals'].battle,null);
+  assert.equal(f.war.islands['rare-animals'].queue.length,0);
+  assert.equal(Object.values(f.war.islands).filter(t=>t.owner==='a').length,3);
 });

@@ -4,7 +4,7 @@
 })(globalThis,function(){
   'use strict';
   const TZ='America/Sao_Paulo', DAY=86400000;
-  const rules=Object.freeze({preparation:15*60000,attackWindow:30*60000,extension:4*60000,team:12,
+  const rules=Object.freeze({preparation:15*60000,attackWindow:30*60000,extension:4*60000,team:12,territoryLimit:3,
     travel:15000,garrison:90000,support:30000,disconnect:30000,loading:20000,countdown:5000,fight:120000,arena:'impel-down'});
   const islands=Object.freeze([
     ['dawn','Ilha Dawn','Berry por hora','berry',1000,'dawn'],
@@ -153,15 +153,27 @@
     const attack=alive(b.attackers),defense=alive(b.defenders);
     if(!attack||!defense||now>=b.until)finishBattle(war,t,end,attack&&!defense?'attack':'defend');
   }
+  function territoryCapacity(war,crewId){
+    let held=0,reserved=0;
+    for(const t of Object.values(war.islands)){
+      if(t.owner===crewId)held++;
+      if(t.battle?.crew===crewId)reserved++;
+    }
+    return {held,reserved};
+  }
   function nextOrder(war,t,now,combat){
     while(t.queue.length&&!t.battle&&!t.window){
-      const q=t.queue.shift();
+      const q=t.queue[0];
       const valid=q.members.filter(id=>matches(member(war,id),'reserved',q.id)&&member(war,id).offline===null&&!member(war,id).withdrawn);
       const blocked=allied(war,q.crew,t.owner)||!own(war,valid,q.crew);
-      if(blocked){
+      const {held,reserved}=territoryCapacity(war,q.crew);
+      if(blocked||held>=rules.territoryLimit){
+        t.queue.shift();
         release(war,q.members.filter(id=>matches(member(war,id),'reserved',q.id)),now);
-        note(war,t,'invalid-order',now,{crew:q.crew});continue;
+        note(war,t,blocked?'invalid-order':'island-limit',now,{crew:q.crew});continue;
       }
+      if(held+reserved>=rules.territoryLimit)return;
+      t.queue.shift();
       release(war,q.members.filter(id=>!valid.includes(id)&&matches(member(war,id),'reserved',q.id)),now);
       if(!t.owner){
         t.owner=q.crew;windowFor(war,t,now,'capture');release(war,valid,now);
@@ -250,6 +262,7 @@
     }
   }
   function order(war,t,crewId,ids,now,id){
+    if(territoryCapacity(war,crewId).held>=rules.territoryLimit)reject('war_island_limit');
     if(allied(war,crewId,t.owner)||t.queue.some(q=>q.crew===crewId)||t.battle?.crew===crewId)reject('war_order_forbidden');
     if(!own(war,ids,crewId))reject('war_invalid_members');
     for(const p of names(war,ids))assign(p,'reserved',id);
@@ -330,6 +343,7 @@
       roster(war,members,c.id);
       if(support){
         if(!c.ally||war.phase!=='open'||Object.values(war.support).some(s=>s.crew===c.id&&s.territory===t.id))reject('war_support_forbidden');
+        if(op==='attack'&&territoryCapacity(war,c.id).held>=rules.territoryLimit)reject('war_island_limit');
         if(op==='attack'&&(allied(war,c.id,t.owner)||t.queue.some(q=>q.crew===c.id)||t.battle?.crew===c.id))reject('war_order_forbidden');
         if(op==='garrison'&&(t.owner!==c.id||t.battle))reject('war_garrison_locked');
         const id=war.times.id+'-'+(++war.sequence);

@@ -15,8 +15,8 @@
   const phases={prepare:'Inscrições e preparação',open:'Guerra em andamento',closing:'Últimas resoluções',finished:'Resultado da edição',waiting:'Próxima edição'};
   const assignments={available:'Disponível',reserved:'Reservado',travel:'A caminho',garrison:'Guarnecendo',returning:'Retornando',loading:'Preparando arena',fighting:'Em combate',disconnected:'Desconectado',unregistered:'Sem inscrição',withdrawn:'Fora do elenco'};
   const labels={register:'Inscrever tripulação',presence:'Entrar na preparação',roster:'Salvar elenco',attack:'Atacar ilha',occupy:'Ocupar ilha livre',garrison:'Guarnecer ilha',withdraw:'Retirar guarnição',confirm:'Confirmar guarnição',cancel:'Cancelar ataque','ally-offer':'Propor aliança','ally-accept':'Aceitar aliança','ally-break':'Encerrar aliança','support-accept':'Autorizar apoio'};
-  const notices={'provisional':'Ocupação provisória','confirmed':'Domínio confirmado','neutralized':'Território neutralizado','invalid-order':'Ordem perdeu a validade','technical':'Combate anulado','no-attackers':'Atacantes indisponíveis','attack':'Vitória do ataque','defend':'Vitória da defesa'};
-  const errors={war_presence_forbidden:'A preparação terminou ou o personagem está indisponível.',war_leave_activity:'Encerre a atividade atual antes de entrar na preparação.',war_member_unavailable:'Um dos membros selecionados mudou de atribuição ou perdeu a conexão.',war_leader_required:'Apenas o líder conectado pode emitir essa ordem.',war_crew_required:'Entre em uma tripulação para participar.',war_order_forbidden:'A fase, a ilha ou a fila mudou. Confira o mapa.',war_garrison_invalid:'É necessário um defensor próprio, conectado e já instalado.',war_garrison_locked:'Guarnição bloqueada nesta etapa.',war_ally_forbidden:'A aliança só pode ser formada durante a preparação com um líder da mesma facção.',war_invalid_members:'Selecione entre 1 e 12 membros válidos para a formação.',war_activity_locked:'Este personagem está inscrito na Guerra dos Reinos.',war_territory_locked:'Este território foi congelado.',war_support_forbidden:'A reserva de apoio expirou ou as condições mudaram.',war_registration_closed:'Inscrições encerradas.',war_unavailable:'O modo ainda está indisponível neste servidor.'};
+  const notices={'island-limit':'Limite de ilhas atingido','provisional':'Ocupação provisória','confirmed':'Domínio confirmado','neutralized':'Território neutralizado','invalid-order':'Ordem perdeu a validade','technical':'Combate anulado','no-attackers':'Atacantes indisponíveis','attack':'Vitória do ataque','defend':'Vitória da defesa'};
+  const errors={war_island_limit:'Sua tripulação atingiu o limite de '+W.rules.territoryLimit+' ilhas.',war_presence_forbidden:'A preparação terminou ou o personagem está indisponível.',war_leave_activity:'Encerre a atividade atual antes de entrar na preparação.',war_member_unavailable:'Um dos membros selecionados mudou de atribuição ou perdeu a conexão.',war_leader_required:'Apenas o líder conectado pode emitir essa ordem.',war_crew_required:'Entre em uma tripulação para participar.',war_order_forbidden:'A fase, a ilha ou a fila mudou. Confira o mapa.',war_garrison_invalid:'É necessário um defensor próprio, conectado e já instalado.',war_garrison_locked:'Guarnição bloqueada nesta etapa.',war_ally_forbidden:'A aliança só pode ser formada durante a preparação com um líder da mesma facção.',war_invalid_members:'Selecione entre 1 e 12 membros válidos para a formação.',war_activity_locked:'Este personagem está inscrito na Guerra dos Reinos.',war_territory_locked:'Este território foi congelado.',war_support_forbidden:'A reserva de apoio expirou ou as condições mudaram.',war_registration_closed:'Inscrições encerradas.',war_unavailable:'O modo ainda está indisponível neste servidor.'};
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const label=id=>W.islands.find(t=>t.id===id)?.name??'';
   const attr=(name,value)=>' data-'+name+'="'+esc(value)+'"';
@@ -41,10 +41,10 @@
     entry.innerHTML='<img class="war-menu-icon" src="assets/ui/crew/command-2.png" alt=""><span>Guerra dos Reinos <small>East Blue</small></span>';
     menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='event-dialog kingdom-war';dialog.setAttribute('aria-labelledby','kingdomWarTitle');
-    dialog.innerHTML='<header class="war-header"><div><p>Guerra dos Reinos</p><h2 id="kingdomWarTitle">East Blue</h2></div><div class="war-header-tools">'+
+    dialog.innerHTML='<header class="war-header"><div class="war-title"><p>Guerra dos Reinos</p><h2 id="kingdomWarTitle">East Blue</h2></div><div class="war-header-tools">'+
       '<p class="war-clock"><strong data-war-phase>Carregando…</strong><time></time></p><nav aria-label="Seções da Guerra dos Reinos" class="war-tabs">'+
-      '<button type="button" data-war-view="map" aria-controls="kingdomWarMap" aria-pressed="true">'+icon('crew/navigation-1.png')+'Mapa</button>'+
-      '<button type="button" data-war-view="ranking" aria-controls="kingdomWarRanking" aria-pressed="false">'+icon('crew/command-2.png')+'Classificação</button></nav>'+
+      '<button type="button" data-war-view="map" aria-controls="kingdomWarMap" aria-pressed="true">Mapa</button>'+
+      '<button type="button" data-war-view="ranking" aria-controls="kingdomWarRanking" aria-pressed="false">Classificação</button></nav>'+
       '<form method="dialog"><button class="war-close" aria-label="Fechar Guerra dos Reinos">×</button></form></div></header>'+
       '<p class="war-message" role="status"></p><div id="kingdomWarMap"><section class="war-arena" hidden aria-label="Arena de Impel Down"><header><strong>Impel Down</strong><span data-war-arena-phase></span></header><canvas width="1088" height="672" aria-label="Combate da sua equipe"></canvas><div class="war-arena-teams"></div></section>'+
       '<div class="war-body"><div class="war-map" aria-label="Mapa estratégico de East Blue"></div><aside class="war-orders"></aside></div></div>'+
@@ -52,7 +52,7 @@
     doc.body.append(dialog);
     const map=dialog.querySelector('.war-map'),orders=dialog.querySelector('.war-orders'),message=dialog.querySelector('.war-message'),result=dialog.querySelector('#kingdomWarRanking'),strategy=dialog.querySelector('#kingdomWarMap');
     const arena=dialog.querySelector('.war-arena'),canvas=arena.querySelector('canvas'),ctx=canvas.getContext('2d');
-    let data=null,session=null,selected='loguetown',mode='',selectedIds=new Set(),sending=false,flight=null,received=0,refreshAfter=0,readyFor=null,openedArena=null,view='map';
+    let data=null,session=null,selected='loguetown',mode='',selectedIds=new Set(),sending=false,flight=null,received=0,refreshAfter=0,readyFor=null,openedArena=null,view='map',drawerExpanded=false;
     let priorMap='',priorOrders='',priorRank='',priorTeams='',doll=null,raf=0,portraitPainter=null,portraitRenderer=null,portraitFrame=0;
     const elapsed=()=>data?data.now+Math.max(0,performance.now()-received):0;
     const seconds=until=>Math.max(0,Math.ceil((until-elapsed())/1000));
@@ -61,6 +61,7 @@
     const owned=t=>t?.owner&&t.owner===data?.me?.crew;
     function paintClock(){
       if(!data)return;
+      if(dialog.dataset.warPhase!==data.phase)dialog.dataset.warPhase=data.phase;
       dialog.querySelector('[data-war-phase]').textContent=phases[data.phase];
       const {times}=data,until={waiting:times.nextPrepare,prepare:times.start,open:times.cutoff,closing:times.finish,finished:times.nextPrepare}[data.phase];
       dialog.querySelector('time').textContent=tempo(until);
@@ -82,12 +83,13 @@
           const crewName=owner?(owner.tag?'['+owner.tag+'] ':'')+owner.name:'';
           const description=[i.name,perk,phase,crewName,factions[owner?.faction]].filter(Boolean).join(' · ');
           return '<button type="button" class="war-island" data-faction="'+faction+'" data-stage="'+stage+'" data-war-island="'+i.id+'" aria-pressed="'+(selected===i.id)+'" aria-label="'+esc(description)+'" style="--island-x:'+x+'%;--island-y:'+y+'%;--pin-y:'+pinY+'%;--owner-y:'+ownerY+'%">'+
-            (owner?'<span class="war-owner" title="'+esc(crewName)+'"><img class="war-flag" src="assets/ui/faction-emblems/'+faction+'.png" alt="">'+flag(owner.flag)+'<b>'+esc(crewName)+'</b></span>':'')+
+            (owner?'<span class="war-owner" title="'+esc(crewName)+'"><img class="war-flag" src="assets/ui/faction-emblems/'+faction+'.png" alt="">'+flag(owner.flag)+(owner.tag?'<b class="war-owner-tag">'+esc(owner.tag)+'</b>':'')+'<b class="war-owner-name">'+esc(owner.name)+'</b></span>':'')+
             '<span class="war-pin" aria-hidden="true"><span class="war-island-name">'+esc(name)+'</span><span class="war-island-perk">'+esc(perk)+'</span>'+
             (stage==='contestada'||stage==='garrison'?'<span class="war-island-state">'+esc(phase)+'</span>':'')+'</span></button>';
         }).join('');
       }
       const item=W.islands.find(i=>i.id===selected),owners=crew(t?.owner),ally=crew(me.crew)?.ally;
+      const held=list.filter(owned).length;
       let actions='';
       if(data.phase==='prepare'){
         if(!me.crew)actions='<p>Entre em uma tripulação para participar.</p>';
@@ -111,12 +113,21 @@
           actions+=btn('select-garrison',labels.garrison)+btn('select-withdraw',labels.withdraw);
           if(t.window)actions+=btn('confirm');
         }
-        if(data.phase==='open'&&!owned(t)&&(!ally||t.owner!==ally)&&!ownOrder&&t.battle?.crew!==me.crew)actions+=btn('select-attack',t.owner?labels.attack:labels.occupy);
+        if(data.phase==='open'&&!owned(t)&&(!ally||t.owner!==ally)&&!ownOrder&&t.battle?.crew!==me.crew){
+          actions+=held<W.rules.territoryLimit?btn('select-attack',t.owner?labels.attack:labels.occupy):
+            '<small class="war-limit">Sua tripulação já ocupa '+W.rules.territoryLimit+' ilhas.</small>';
+        }
         if(ownOrder)actions+=btn('cancel');
         for(const s of data.support??[])if(s.crew===ally&&s.territory===selected)actions+=btn('select-support-accept',labels['support-accept'],attr('target',s.id));
       }
-      const info='<h3>'+esc(item.name)+'</h3><p class="war-perk">'+esc(item.label)+' <b>'+esc(formatBenefit(item))+'</b></p>'+
-        (owners?'<p>'+flag(owners.flag)+esc(owners.name)+'</p>':'')+(t?.window?'<p>Prazo da guarnição <time data-war-until="'+t.window.until+'"></time></p>':'');
+      const territoryStatus=t?.battle?['contested','Em disputa']:t?.window?['garrison','Guarnição']:owners?['controlled','Sob domínio']:['free','Ilha livre'];
+      orders.dataset.drawerOpen=String(drawerExpanded);
+      const drawerControl='<button type="button" class="war-drawer-toggle" data-war-op="drawer" aria-expanded="'+drawerExpanded+
+        '" aria-controls="kingdomWarOrders" aria-label="'+(drawerExpanded?'Recolher detalhes':'Abrir detalhes')+'"></button>';
+      const info='<div class="war-territory-heading"><div class="war-territory-title"><h3>'+esc(item.name)+'</h3>'+drawerControl+'</div><p class="war-territory-meta">'+
+        '<span class="war-territory-status" data-status="'+territoryStatus[0]+'">'+territoryStatus[1]+'</span>'+
+        (owners?'<span class="war-dominant">'+flag(owners.flag)+esc(owners.name)+'</span>':'')+
+        '<b class="war-perk">'+esc(mapBenefit(item))+'</b></p>'+(t?.window?'<p>Prazo da guarnição <time data-war-until="'+t.window.until+'"></time></p>':'')+'</div>';
       const chosenMode=mode.split(':')[0], target=mode.split(':')[1];
       const states=data.roster?.filter(p=>data.phase==='prepare'?p.present:me.roster?.includes(p.id))??[];
       for(const id of selectedIds)if(!states.some(p=>p.id===id&&p.online&&(chosenMode==='withdraw'?(p.at===selected&&['garrison','travel'].includes(p.state)):p.state==='available')))selectedIds.delete(id);
@@ -124,15 +135,17 @@
       const roster=states.map(p=>{
         const where=p.at?label(p.at)||'ordem confirmada':'',status=!p.online?'Desconectado':assignments[p.state]??p.state;
         return '<li><label>'+(chosenMode?'<input type="checkbox" name="war-member" value="'+esc(p.id)+'" '+(canSelect(p)?'':'disabled')+(selectedIds.has(p.id)?' checked':'')+'>':'')+
-          avatar(p)+'<span><strong>'+esc(p.name)+'</strong><small>'+esc(classes[p.classId]??p.classId)+' · Nv. '+esc(p.level)+'</small></span></label><small>'+esc(status+(where?' · '+where:''))+(p.until?' <time data-war-until="'+p.until+'"></time>':'')+'</small></li>';
+          avatar(p)+'<span><strong>'+esc(p.name)+'</strong><small>'+esc(classes[p.classId]??p.classId)+' · Nv. '+esc(p.level)+'</small></span></label><small class="war-player-state'+(p.online&&p.state==='available'?' is-available':'')+'">'+esc(status+(where?' · '+where:''))+(p.until?' <time data-war-until="'+p.until+'"></time>':'')+'</small></li>';
       }).join('');
       const queue=t?.queue?.map((o,i)=>'<li>'+esc((i+1)+'. '+(crew(o.crew)?.name??'Tripulação')+' · '+o.count+' aguardando')+'</li>').join('');
       const battle=t?.battle?'<p>'+esc(crew(t.battle.crew)?.name)+' · '+t.battle.attackers+' × '+t.battle.defenders+' <time data-war-until="'+t.battle.until+'"></time></p>':'';
       const knownTarget=(chosenMode==='support-accept'?attr('target',target):'');
       const optSupport=ally&&['garrison','attack'].includes(chosenMode)?'<label><input type="checkbox" name="war-support"> Solicitar apoio aliado</label>':'';
-      const orderHtml=info+'<div class="war-actions">'+actions+'</div><details '+(queue||battle?'open':'')+'><summary>Ordens de ataque</summary>'+battle+(queue?'<ol>'+queue+'</ol>':'<p>Fila vazia.</p>')+'</details>'+
-        '<h4>Elenco</h4>'+(roster?'<ul class="war-roster">'+roster+'</ul>':'<p>Sem participantes registrados.</p>')+
-        (chosenMode?'<div class="war-actions">'+optSupport+btn('apply',labels[chosenMode]??'Confirmar',knownTarget)+btn('dismiss','Voltar')+'</div>':'');
+      const readyCount=states.filter(p=>p.online&&p.state==='available').length;
+      const orderHtml=info+'<div id="kingdomWarOrders" class="war-drawer-content"><div class="war-actions">'+actions+'</div>'+
+        '<div class="war-roster-heading"><h4>Elenco</h4>'+(states.length?'<span class="war-count">'+readyCount+'/'+states.length+' disponíveis</span>':'')+'</div>'+(roster?'<ul class="war-roster">'+roster+'</ul>':'<p>Sem participantes registrados.</p>')+
+        (chosenMode?'<div class="war-actions">'+optSupport+btn('apply',labels[chosenMode]??'Confirmar',knownTarget)+btn('dismiss','Voltar')+'</div>':'')+
+        '<details '+(queue||battle?'open':'')+'><summary>Ordens de ataque <span class="war-count">'+(t?.queue?.length??0)+'</span></summary>'+battle+(queue?'<ol>'+queue+'</ol>':'<p>Fila vazia.</p>')+'</details></div>';
       if(orderHtml!==priorOrders){const opts=orders.querySelector('[data-war-ally]')?.value,oldSupport=orders.querySelector('[name=war-support]')?.checked;priorOrders=orderHtml;orders.innerHTML=orderHtml;
         if(opts&&orders.querySelector('[data-war-ally] option[value="'+CSS.escape(opts)+'"]'))orders.querySelector('[data-war-ally]').value=opts;
         if(oldSupport&&orders.querySelector('[name=war-support]'))orders.querySelector('[name=war-support]').checked=true;
@@ -202,7 +215,6 @@
       for(const tab of dialog.querySelectorAll('[data-war-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.warView===view));
       render();
     }
-    function formatBenefit(i){return i.value>=1?i.value.toLocaleString('pt-BR'):'+'+Math.round(i.value*100)+'%';}
     function drawArena(){
       raf=0;
       const active=data?.arena,stage=root.MareImpel;
@@ -260,7 +272,8 @@
       finally{sending=false;refreshAfter=0;render();}
     }
     function selectIsland(id){
-      selected=id;mode='';selectedIds.clear();render();orders.querySelector('h3')?.scrollIntoView({block:'nearest'});
+      selected=id;mode='';selectedIds.clear();drawerExpanded=true;render();
+      if(root.matchMedia('(max-width: 860px)').matches)orders.scrollIntoView({block:'nearest'});
     }
     function tick(){
       paintClock();
@@ -298,6 +311,7 @@
     orders.addEventListener('click',e=>{
       const button=e.target.closest('[data-war-op]');if(!button)return;
       const op=button.dataset.warOp;
+      if(op==='drawer'){drawerExpanded=!drawerExpanded;render();orders.querySelector('[data-war-op=drawer]')?.focus();return;}
       if(op.startsWith('select-')){
         mode=op.slice(7)+(button.dataset.target?':'+button.dataset.target:'');
         selectedIds=new Set(op==='select-roster'?data.me.selected??[]:[]);render();return;

@@ -39,7 +39,7 @@ function target(actor,at){
     defense:stats.defense,magicDefense:stats.magicDefense,evasion:stats.evasion,accuracy:stats.accuracy,
     source:'kingdom-war',type:['gunner','strategist','healer','cyborg'].includes(actor.classId)?'spirit':'fighter',reach:stats.range};
 }
-function step(match,end,disconnectAt){
+function step(match,end,disconnectAt,roll=rng){
   if(end-match.tick>5000)throw Error('Simulação interrompida por mais de 5 segundos');
   const nav=navigation(match.arena),actors=Object.values(match.actors);
   while(match.tick+stepMs<=end){
@@ -80,7 +80,7 @@ function step(match,end,disconnectAt){
       const stats=slowed?{...actor.stats,huntSpeed:actor.stats.huntSpeed*.65}:actor.stats;
       const blocked=actor.control.talentControl?.remaining>0||actor.control.rankAStunUntil>now/1000;
       battle.auto=!blocked;
-      E.step(battle,{...actor,stats,now,dt:.05,nav,rng,allies,shared:{actorId:actor.id,owns:()=>false},pvp:{hit}});
+      E.step(battle,{...actor,stats,now,dt:.05,nav,rng:roll,allies,shared:{actorId:actor.id,owns:()=>false},pvp:{hit}});
       for(const ally of allies){
         const healed=ally.b.hp-views.get(ally.id).hp;
         if(healed>0)heals.set(ally.id,(heals.get(ally.id)||0)+healed);
@@ -97,7 +97,7 @@ function step(match,end,disconnectAt){
     }
     const counters=new Map();
     function damage(actor,incoming,hit){
-      if(incoming?.length)E.step(actor.battle,{...actor,dt:0,now,nav,rng,shared:{actorId:actor.id,owns:()=>false},pvp:{impacts:incoming,hit}});
+      if(incoming?.length)E.step(actor.battle,{...actor,dt:0,now,nav,rng:roll,shared:{actorId:actor.id,owns:()=>false},pvp:{impacts:incoming,hit}});
     }
     for(const actor of active){
       const battle=actor.battle;
