@@ -4,6 +4,18 @@
   const $ = (id) => document.getElementById(id);
   let mode = "login",
     working = false;
+  const params = new URL(location.href).searchParams;
+  const referralKey = "mare-signup-referral";
+  const validReferral = value => /^[a-f0-9]{32}$/.test(value || "");
+  const openedReferral = params.get("ref");
+  let referral = validReferral(openedReferral) ? openedReferral : null;
+  try {
+    if (referral) sessionStorage.setItem(referralKey, referral);
+    else {
+      const saved = sessionStorage.getItem(referralKey);
+      if (validReferral(saved)) referral = saved;
+    }
+  } catch { /* The current URL still works when storage is unavailable. */ }
   const messages = {
     authentication_failed:
       "Não foi possível entrar. Confira a senha e a confirmação do e-mail.",
@@ -39,6 +51,7 @@
   }
   async function enter() {
     await api("/v1/me");
+    try { sessionStorage.removeItem(referralKey); } catch {}
     location.replace("/game");
   }
   async function busy(event, operation) {
@@ -89,6 +102,7 @@
           const result = await api("/v1/auth/" + mode, {
             email: $("email").value.trim(),
             ...(mode === "recover" ? {} : { password: $("password").value }),
+            ...(mode === "signup" && referral ? { ref: referral } : {}),
           });
           if (mode === "login") await enter();
           else $("status").textContent = result.message;
@@ -138,13 +152,15 @@
         }
       }),
   );
-  if (new URL(location.href).searchParams.get("recovery") === "1") {
+  if (params.get("recovery") === "1") {
     $("login-view").hidden = true;
     $("reset-form").hidden = false;
     $("panel-title").textContent = "Definir nova senha";
-  } else
+  } else {
+    if (referral) document.querySelector('[data-mode="signup"]')?.click();
     void enter().catch((error) => {
       if (error.code !== "authentication_required")
         $("status").textContent = error.message;
     });
+  }
 })();

@@ -1,4 +1,5 @@
 import {recordActivity} from '../characters/contracts.js';
+import {takeWelcomeBoost} from '../characters/referral-store.js';
 import {sendOfficialMail} from '../characters/mail.js';
 import {effectiveXp} from '../characters/contracts.js';
 import {rewardBoosts} from '../characters/kairoseki.js';
@@ -92,7 +93,7 @@ export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-collection'&&(item.binding||item.boundToCharacter||item.materialId!==undefined||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if(inventoryBatch.isStackable(def)&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
-  if((item.binding==='character')!==!!item.boundToCharacter)throw new AuthFault(503,'original_inventory_unavailable');
+  if((item.binding==='character')!==!!item.boundToCharacter || (item.binding==='account'&&def?.id!=='kairoseki-drop-boost'))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='akuma-fragment'&&(item.materialId!==def.materialId||item.rank!==def.rank||!item.quantity))throw new AuthFault(503,'original_inventory_unavailable');
 }
 function valid(input: unknown,owner?:string): OriginalInventory {
@@ -615,6 +616,12 @@ export async function mutateOriginalInventory(
       if(operation.type==='repair'||operation.type==='repairAll')await recordActivity(client,id,'repair',input.requestId,result.result.itemIds.length);
       if(operation.type==='fuse'&&result.result.success)await recordActivity(client,id,'pearls',input.requestId);
     } else throw new AuthFault(400, "invalid_request");
+  }
+  if ((!before || before.inventory.length>=catalog.capacity) && i!.inventory.length<catalog.capacity &&
+      await takeWelcomeBoost(client,id)) {
+    const def=defs.findIndex(item=>item.id==='kairoseki-drop-boost');
+    if (def<0) throw new AuthFault(503,'referrals_unavailable');
+    i!.inventory.unshift({id:randomUUID(),def,level:1,plus:0,locked:false,rarity:'epic',binding:'account',origin:'Indicação de amigos',obtainedAt:Date.now()});
   }
   const gold = BigInt(state.gold);
   await persistInventoryTransition(client,id,state,i!,delta);

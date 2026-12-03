@@ -1,6 +1,9 @@
+import {parseReferralReport,readReferralReport} from '../characters/referral-report.js';
+import {readReferrals,registerReferral} from '../characters/referral-store.js';
+import {referralCodeSchema} from '@mare/shared';
 import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
-import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
+import {lockWeeklyBoss,weeklyBossAvailable} from '../characters/weekly-boss-store.js';
 import {readWeeklyBoss} from '../characters/weekly-boss.js';
 import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocialContactBadge,readSocialProfile} from '../characters/social-contacts.js';
 import {readSocialMail,readSocialMailCount} from '../characters/mail.js';
@@ -79,6 +82,9 @@ type Character = {
   classId: string;
   factionId: string;
 };
+// Only the signup endpoint can issue a proof. Bind it to the verified email
+// so metadata supplied directly to the provider cannot attach a referral.
+const signupReferralContext=(email:string)=>'signup-referral:'+email.trim().toLowerCase();
 const columns = 'id,name,class_id AS "classId",faction_id AS "factionId"';
 export class AuthService {
   constructor(
@@ -133,7 +139,7 @@ export class AuthService {
     kind: "play" | "recovery",
   ) {
     if (tokens.expiresAt <= Date.now()) return unauthorized();
-    await client.query(
+    const created=await client.query(
       "INSERT INTO mare_game.accounts(id,provider,subject) VALUES($1,$2,$3) ON CONFLICT(provider,subject) DO NOTHING",
       [randomUUID(), tokens.provider, tokens.subject],
     );
@@ -143,6 +149,14 @@ export class AuthService {
         [tokens.provider, tokens.subject],
       )
     ).rows[0]!;
+    if (created.rowCount && tokens.signupReferral) {
+      const {email,proof}=tokens.signupReferral;
+      let value:unknown;
+      try { value=this.options.vault.open(proof,signupReferralContext(email)); }
+      catch { /* Untrusted provider metadata cannot prove a referral. */ }
+      const referral=referralCodeSchema.safeParse(value);
+      if (referral.success) await registerReferral(client,account.id,referral.data);
+    }
     const id = randomUUID(),
       token = opaque();
     const ttl = kind === "recovery" ? 600000 : this.options.policy.absoluteMs;
@@ -157,7 +171,7 @@ export class AuthService {
         account.auth_epoch,
         digest(token),
         tokens.providerSessionId,
-        this.options.vault.seal(tokens, "session:" + id),
+        this.options.vault.seal(providerSessionSchema.parse(tokens), "session:" + id),
         kind,
         ttl,
         Math.min(ttl, this.options.policy.idleMs),
@@ -219,7 +233,7 @@ export class AuthService {
           return unauthorized();
         }
         row.token_ciphertext = this.options.vault.seal(
-          refreshed,
+          providerSessionSchema.parse(refreshed),
           "session:" + row.id,
         );
         await client.query(
@@ -293,6 +307,21 @@ export class AuthService {
           )
         ).rows[0] ?? null,
     }));
+  }
+  async referralReport(token:string,filters:URLSearchParams){
+    return this.withSession(token,'play',async(client,row)=>{
+      if(!await weeklyBossAvailable(client)||!(await client.query('SELECT 1 FROM mare_game.weekly_boss_operators WHERE account_id=$1',[row.account_id])).rowCount)
+        throw new AuthFault(403,'weekly_boss_operator_required');
+      return readReferralReport(client,parseReferralReport(filters));
+    });
+  }
+  async referralState(token:string) {
+    return this.withSession(token,'play',async(client,row)=>{
+      const {code,...progress}=await readReferrals(client,row.account_id);
+      const link=new URL('/online/',this.options.origin);
+      link.searchParams.set('ref',code);
+      return {link:link.href,...progress};
+    });
   }
   async character(token: string, id: string) {
     return this.withSession(token, "play", async (client, row) => {
@@ -577,6 +606,7 @@ export class AuthService {
     email: string,
     password: string | undefined,
     binding: string,
+    referralCode?: string,
   ) {
     const token = opaque();
     let state: Record<string, string> = {};
@@ -586,6 +616,9 @@ export class AuthService {
         email,
         password,
         this.options.origin + "/v1/auth/callback",
+        kind==='signup'&&referralCode
+          ? this.options.vault.seal(referralCode,signupReferralContext(email))
+          : undefined,
       );
     } catch {
       /* Same response for unknown/existing/unavailable accounts. */

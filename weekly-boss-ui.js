@@ -181,7 +181,7 @@
   if(!m.admin)return '';
   const d=m.ready?'':' disabled';
   let html=header('Operação de eventos','weeklyBossAdminTitle','data-weekly-admin-close')
-   +'<div class="event-admin-content"><p role="status" data-event-message></p><label>Almirante <select data-weekly-admiral'+d+'>'
+   +'<div class="event-admin-content">'+(root.MareReferralReport?'<button type="button" class="weekly-button" data-event-referral-report>Indicações e compras</button>':'')+'<p role="status" data-event-message></p><label>Almirante <select data-weekly-admiral'+d+'>'
    +admirals.map(b=>'<option value="'+escape(b.id)+'"'+(b.id===m.boss.id?' selected':'')+'>'+escape(b.name)+'</option>').join('')
    +'</select></label><div class="event-admin-actions">'
    +'<button type="button" data-weekly-op="test"'+(m.canTest?'':' disabled')+'>Teste privado</button>'
@@ -252,7 +252,7 @@
   doc.body.append(hud,ranking);
   const dialogs=[weekly,swords,admin];
   const selection=new Map(),signatures=new Map(),messages=new Map();
-  let session=null,unsubscribe,locked=false,dirty=false,timer=null,nextRead=0,clock=0,clockAt=0,clockStamp=null;
+  let session=null,unsubscribe,locked=false,dirty=false,referralOpen=false,timer=null,nextRead=0,clock=0,clockAt=0,clockStamp=null;
   const data=()=>session?.data?.online?.weeklyBoss??null;
   const state=()=>{
    const online=session?.data?.online;
@@ -301,7 +301,7 @@
     if(html!==signatures.get(hud)){hud.innerHTML=html;signatures.set(hud,html);}
    }
    for(const dialog of dialogs) {
-    if(!dialog.open)continue;
+    if(!dialog.open||dialog===admin&&referralOpen)continue;
     const html=dialog===weekly?render(d,s,selection.get(dialog),now())
      :dialog===swords?renderDaily(d,s,selection.get(dialog),now()):renderAdmin(d,s,selection.get(admin));
     if(dialog===admin&&dirty) {
@@ -347,7 +347,7 @@
    const boundary=daily?.status==='waiting'?daily.opensAt:daily?.endsAt;
    const crossed=swords.open&&['open','waiting'].includes(daily?.status)&&stamp(boundary)<=now();
    if(!session||locked||session.busy||doc.hidden)return;
-   if(!dialogs.some(dialog=>dialog.open))return;
+   if(!dialogs.some(dialog=>dialog.open&&(dialog!==admin||!referralOpen)))return;
    if(performance.now()<nextRead)return;
    nextRead=performance.now()+((weeklyExpired||crossed)?3500:15000);
    read();
@@ -360,7 +360,7 @@
    quick?.classList.add('hidden');
    trigger?.setAttribute('aria-expanded','false');
    messages.delete(dialog);selection.delete(dialog);signatures.delete(dialog);
-   if(dialog===admin)dirty=false;
+   if(dialog===admin){dirty=false;referralOpen=false;}
    dialog.showModal();
    refresh();
    nextRead=performance.now()+2500;
@@ -373,7 +373,7 @@
   swordButton.addEventListener('click',()=>open(swords,menu,modesTrigger));
   adminButton.addEventListener('click',()=>{if(data()?.canManage)open(admin,captain,captainTrigger);});
   for(const dialog of dialogs)dialog.addEventListener('close',()=>{
-   if(dialog===admin)dirty=false;
+   if(dialog===admin){if(referralOpen)admin.replaceChildren();dirty=false;referralOpen=false;}
    if(!dialogs.some(d=>d.open)&&timer!==null){root.clearInterval(timer);timer=null;}
    (dialog===admin?captainTrigger:modesTrigger)?.focus();
   });
@@ -452,6 +452,15 @@
    const button=e.target.closest('button');
    if(!button||button.disabled)return;
    if(button.hasAttribute('data-weekly-admin-close'))return admin.close();
+   if(button.hasAttribute('data-event-referral-report')&&data()?.canManage===true){
+    referralOpen=true;
+    root.MareReferralReport.open(admin,session,()=>{
+     dirty=false;referralOpen=false;signatures.delete(admin);refresh();
+     admin.querySelector('[data-event-referral-report]')?.focus();
+    });
+    return;
+   }
+   if(referralOpen)return;
    const op=button.dataset.weeklyOp,m=adminModel(data(),state(),selection.get(admin));
    if(!m.admin||!m.ready)return;
    if(op==='activate'&&m.canActivate&&root.confirm('Abrir '+m.boss.name+' em Marineford?'))
