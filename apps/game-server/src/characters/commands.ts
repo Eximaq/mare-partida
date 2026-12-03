@@ -1,5 +1,6 @@
 import {authorizeWeeklyBoss,lockWeeklyBoss,weeklyRoom} from './weekly-boss-store.js';
 import {executeWeeklyBoss} from './weekly-boss.js';
+import {assertGodValleyAllowed,executeGodValley,mutateGodValleyCombat} from './god-valley.js';
 import {executeSocialContact,type SocialContactCommand} from './social-contacts.js';
 import {executeMarket} from './market.js';
 import {executeSocialMail} from './mail.js';
@@ -62,6 +63,7 @@ export async function executeCharacterCommand(
     if (previous.request_hash !== hash) throw new AuthFault(409, "idempotency_conflict");
     return characterCommandResultSchema.parse(previous.result);
   }
+  await assertGodValleyAllowed(client,characterId,input.action);
   const cosmetic=isCosmeticCommand(input);
   const party=social?null:await lockParty(client,characterId);
   const weekly=await lockWeeklyBoss(client,characterId);
@@ -76,7 +78,10 @@ export async function executeCharacterCommand(
   if(party&&['world.travel','world.return','dungeon.enter'].includes(input.action)){
    const b=await readBattle(client,characterId);if(b?.partyInstanceId||input.action==='dungeon.enter')throw new AuthFault(409,'party_collective_navigation_required');
   }
-  let mail, market, weeklyBoss;
+  let mail, market, weeklyBoss, godValley;
+  if(input.action==='godValley.execute'){godValley=await executeGodValley(client,characterId,input,state);state=await readCharacterState(client,characterId);}
+  const valleyHandled=await mutateGodValleyCombat(client,characterId,input,state);
+  if(valleyHandled)state=await readCharacterState(client,characterId);
   if(weekly){
    const room=await weeklyRoom(client,weekly);
    if(room?.mode==='test'&&!['state.sync','weeklyBoss.execute','world.move','world.stop','battle.auto','battle.target','battle.skill','fruit.cast','fruit.transform','fruit.move'].includes(input.action))throw new AuthFault(409,'weekly_boss_test_isolated');
@@ -118,15 +123,15 @@ export async function executeCharacterCommand(
   }
   if(input.action==='profile.title'){await selectDisplayTitle(client,characterId,input.payload.titleId);state=await readCharacterState(client,characterId);}
   else if(input.action.startsWith('profile.')){await mutateProfile(client,characterId,input,state);state=await readCharacterState(client,characterId);}
-  if(['fruit.cast','fruit.transform','fruit.move'].includes(input.action)){await mutateFruit(client,characterId,input,state);state=await readCharacterState(client,characterId);}
+  if(!valleyHandled&&['fruit.cast','fruit.transform','fruit.move'].includes(input.action)){await mutateFruit(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='fruit.register'){await registerFruit(client,characterId,input.requestId,state,input.payload.itemId);state=await readCharacterState(client,characterId);}
   if(input.action==='hierarchy.promote'){await promoteHierarchy(client,characterId,input.requestId,state,input.payload.expectedTier);state=await readCharacterState(client,characterId);}
-  if(isHakiAction(input.action)){await mutateHaki(client,characterId,input,state);state=await readCharacterState(client,characterId);}
+  if(!valleyHandled&&isHakiAction(input.action)){await mutateHaki(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   else if(isDungeonAction(input.action)){await mutateDungeon(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(isPrisonAction(input.action)){await mutatePrison(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='achievement.claim'){await claimAchievement(client,characterId,input.requestId,state,input.payload.achievementId);state=await readCharacterState(client,characterId);}
   if(input.action==='talents.commit'||input.action==='talents.reset'){await mutateTalents(client,characterId,input,state);state=await readCharacterState(client,characterId);}
-  if(isBattleAction(input.action)){await mutateBattle(client,characterId,input,state);state=await readCharacterState(client,characterId);}
+  if(!valleyHandled&&isBattleAction(input.action)){await mutateBattle(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='contract.claim'){await claimContract(client,characterId,input.requestId,state,input.payload.contractId);state=await readCharacterState(client,characterId);}
   if(['journey.begin','hunt.begin','hunt.claim','combat.begin','combat.attack','combat.claim'].includes(input.action)&&await readBattle(client,characterId))throw new AuthFault(409,'battle_original_active');
   if (input.action === "journey.begin") {
@@ -140,7 +145,7 @@ export async function executeCharacterCommand(
   if(input.action==='items.buy-coby'){await buyCobyVisual(client,characterId,state);state=await readCharacterState(client,characterId);}
   if(isOriginalAction(input.action)){await mutateOriginalInventory(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   let world;
-  if(isWorldAction(input.action)){world=await mutateWorld(client,characterId,input,state);state=await readCharacterState(client,characterId);}
+  if(!valleyHandled&&isWorldAction(input.action)){world=await mutateWorld(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   let combat;
   if (input.action === "combat.begin" || input.action === "combat.attack" || input.action === "combat.claim") {
     combat = await mutateCombat(client, characterId, input.requestId, input.action, state);
@@ -158,8 +163,8 @@ export async function executeCharacterCommand(
   if(input.action==="combat.claim") inventory=await readInventory(client,characterId);
   // Exploration credit belongs to expedition islands. A neutral battlefield
   // has no hunt area and must not emit an unknown island achievement event.
-  if(!weekly&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(weeklyBoss ? {weeklyBoss} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  if(!valleyHandled&&!godValley&&!weekly&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

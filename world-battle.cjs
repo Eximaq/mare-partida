@@ -501,7 +501,7 @@ function step(b,c){
  const {hero,nav,classId}=c,kills=[],talentSteals=[];let potionsUsed=0,manaPotionsUsed=0,rt=talents.load(b),stats=combatStats(b,c,rt),g=talents.game(b,c);
  b.metrics??={seconds:0,damage:0};b.metrics.seconds=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.seconds+c.dt);
  const enemies=()=>b.mobs.filter(live);
- function heal(amount,ignoreEfficiency=false){if(b.hp<=0)return;const before=b.hp;b.hp=Math.min(stats.maxHP,b.hp+amount*(ignoreEfficiency?1:1+(stats.healingReceivedPercent||0)));if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount,effective:b.hp-before,stats,hero,enemies:enemies(),clear}));}
+ function heal(amount,ignoreEfficiency=false,reason='skill'){if(b.hp<=0)return;const before=b.hp;b.hp=Math.min(stats.maxHP,b.hp+amount*(ignoreEfficiency?1:1+(stats.healingReceivedPercent||0)));if(b.hp>before)c.pvp?.healed?.(b.hp-before,{reason});if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount,effective:b.hp-before,stats,hero,enemies:enemies(),clear}));}
  const rng=()=>{const n=c.rng();if(!Number.isFinite(n)||n<0||n>=1)throw new RangeError('Invalid RNG');return n;};
  const clear=(a,z)=>nav.projectileClear(a,z);
  const kill=(m,now)=>{
@@ -515,9 +515,13 @@ function step(b,c){
   b.energy=Math.min(stats.maxEnergy,b.energy+TC.onKill(g,rt,stats));
   kills.push({id:m.id,area:b.area,monster:structuredClone(m),reward:hunt.rewards(b.area,m,c.level||1,rng())});event(b,'kill',{id:m.id});
  };
- function land(m,raw,now,slow=0,wear=null){
+ function land(m,raw,now,slow=0,wear=null,physical){
   if(!live(m)||m.hp<=0||m.isUntargetable||m.isInvulnerable||b.hp<=0||!Number.isFinite(raw)||raw<=0)return 0;H.touch(hakiGame(b),b.hakiRuntime);
   if(m.rankSFreezeUntil>now/1000){raw+=m.rankSFreezePower||0;m.rankSFreezeUntil=0;m.rankAStunUntil=0;m.rankSIceSlowUntil=now/1000+3;m.rankSIceHeavyAttackUntil=now/1000+3;}
+  if(c.pvp){
+   c.pvp.hit(m,raw,slow,physical,{lifesteal:(stats.fruitLifesteal||0)+(b.fruit?.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)});
+   event(b,'damage',{id:m.id,amount:raw});return raw;
+  }
   const amount=Math.min(m.hp,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=c.shared.actorId;m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
   if(stats.fruitLifesteal||b.fruit?.effects.wolfUntil>now/1000)b.hp=Math.min(stats.maxHP,b.hp+amount*((stats.fruitLifesteal||0)+(b.fruit.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)));
   b.metrics.damage=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.damage+amount);event(b,'damage',{id:m.id,amount});if(m.hp<=0)kill(m,now);return amount;
@@ -537,8 +541,8 @@ function step(b,c){
   }
  }
  function landed(m,amount,slow,meta){
-  const offensiveDamage=m?Math.min(amount,m.hp/characters.monsterBalance.playerDamage):0;
-  const actual=land(m,amount,now,slow,meta?.wear);if(!actual||!meta)return;
+  const offensiveDamage=m?(c.pvp?amount:Math.min(amount,m.hp/characters.monsterBalance.playerDamage)):0;
+  const actual=land(m,amount,now,slow,meta?.wear,meta?!meta.magic:undefined);if(!actual||!meta)return;
   const hitStats=meta.stats,passive=TC.afterHit(g,rt,{target:m,...meta,damage:actual,offensiveDamage,random:rng});contact(passive,m);
   actions(U.after(g,rt.ultimate,{target:m,hero,...meta,damage:offensiveDamage,enemies:enemies(),clear,random:rng}));
   if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))b.projectiles.push(vfx.projectile('gunner',m,other.id,{damage:offensiveDamage*.5,secondary:true,origin:{x:m.x,y:m.y}}));
@@ -554,28 +558,29 @@ function step(b,c){
   if(projectile){const kind=classId==='strategist'?'mage':classId;b.projectiles.push(vfx.projectile(kind,hero,m.id,{damage:amount,slow,contact:meta}));event(b,'projectile',{id:m.id,kind,x:hero.x,y:hero.y});}
   else landed(m,amount,slow,meta);
  }
- function die(){b.peerPoseFloor=b.seq;b.autoRoute=null;resetHaki(b);b.hp=0;b.respawn=4.1;b.actionLockUntil=0;fruits.reset(b);b.pending=null;b.projectiles=[];b.skillJob=null;rt=TC.create();if(c.manualPath)c.manualPath.length=0;if(!c.shared)for(const other of enemies())behavior.disengage(other);event(b,'death');}
- function damage(m,multiplier=1,warning){
-  if(warning?.groundTrap&&b.fruit?.id==='akuma_tori_albatroz'&&b.fruit.transformed&&b.fruit.effects.altitudeUntil>now/1000||b.fruit?.id==='akuma_bomu_bomu'&&warning?.damageType==='explosion')return;const physical=m.type!=='spirit'&&warning?.damageType!=='magma'&&warning?.elemental!==true;
+ function die(){b.peerPoseFloor=b.seq;b.autoRoute=null;resetHaki(b);b.hp=0;b.respawn=c.pvp?.respawnSeconds??4.1;b.actionLockUntil=0;fruits.reset(b);b.pending=null;b.projectiles=[];b.skillJob=null;rt=TC.create();if(c.manualPath)c.manualPath.length=0;if(!c.shared)for(const other of enemies())behavior.disengage(other);event(b,'death');}
+ function damage(m,multiplier=1,warning,pvpAmount){
+  if(warning?.groundTrap&&b.fruit?.id==='akuma_tori_albatroz'&&b.fruit.transformed&&b.fruit.effects.altitudeUntil>now/1000||b.fruit?.id==='akuma_bomu_bomu'&&warning?.damageType==='explosion')return;const physical=warning?.physical??(m.type!=='spirit'&&warning?.damageType!=='magma'&&warning?.elemental!==true);
   if(b.hp<=0)return;
   const relative=warning?.weeklyRelative===true;
   if(relative)stats=combatStats(b,c,rt);
-  const attack=characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier,m.source);
+  const attack=pvpAmount??characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier,m.source);
   if(relative&&!(attack>0))return;
   const genie=b.fruit?.effects.genie;if(genie){fruits.genieDamage(genie,now/1000,attack,physical);if(genie.hp<=0)delete b.fruit.effects.genie;return;}H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);
   if(!warning&&['world','impel-down'].includes(m.source)&&rng()>=characters.hitChance(m.accuracy,stats.evasion)){event(b,'dodge',{id:m.id});return;}
-  const raw=characters.incoming(physical?stats:{...stats,defense:stats.magicDefense??stats.defense},attack*(m.kobuDebuffUntil>now?.8:1)*(m.hakiDebuff>0?.85:1)*(physical?1-(stats.impactResistancePercent||0):1),b.guard>0,.85+rng()*.25,{monster:m});
+  const raw=pvpAmount===undefined?characters.incoming(physical?stats:{...stats,defense:stats.magicDefense??stats.defense},attack*(m.kobuDebuffUntil>now?.8:1)*(m.hakiDebuff>0?.85:1)*(physical?1-(stats.impactResistancePercent||0):1),b.guard>0,.85+rng()*.25,{monster:m}):Math.max(0,pvpAmount*(1-(stats.mitigation||0))*(b.guard>0?1-(stats.protection||0):1)*(physical?1-(stats.impactResistancePercent||0):1));
   const fruitReaction=fruits.incoming(b,{...c,stats,now},m,raw,attack,physical);if(!fruitReaction.damage)return;
   const r=TC.receive(g,rt,{stats,amount:fruitReaction.damage,physical,melee:m.reach<=60,source:m,random:rng,now});
   if(r.untargetable||r.invulnerable)return;
   b.energy=Math.max(0,b.energy-(r.energyUsed||0));
   if(r.parry){if(live(m)&&distance(hero,m)<=stats.range&&clear(hero,m))land(m,characters.damage(stats,m.defense*(1-stats.penetration)),now);return;}
   const before=b.hp;b.hp=r.shieldTriggered||r.trigger==='immortal'?1:Math.max(0,b.hp-globalThis.MareUshi.receive(r.damage,fruitReaction.ushi));event(b,'hurt',{amount:before-b.hp});
+  if(pvpAmount!==undefined&&before>b.hp)c.pvp?.received?.(m,before-b.hp,{now,physical});
   if(r.shieldTriggered)b.talentCooldowns.energyShieldUntil=now+U.internalCooldown(g,90000);
   const reflectedFruit=before>b.hp?fruitReaction.reflected+fruits.P.reflection(before-b.hp,b.fruit?.id,{physical})+(fruitReaction.bariMelee?(before-b.hp)*.2:0):0;
   if((r.reflect||reflectedFruit)&&live(m)&&clear(hero,m))land(m,(r.reflect||0)+reflectedFruit,now);
   if(r.trigger==='immortal')b.talentCooldowns.immortalUntil=now+600000;
-  if(r.trigger==='guardianAngel'){b.talentCooldowns.guardianUntil=now+600000;b.hp=stats.maxHP;b.energy=stats.maxEnergy;for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.talentControl={type:'stun',remaining:2};}
+  if(r.trigger==='guardianAngel'){b.talentCooldowns.guardianUntil=now+600000;const restored=Math.max(0,stats.maxHP-b.hp);b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(restored)c.pvp?.healed?.(restored,{reason:'regen'});for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.talentControl={type:'stun',remaining:2};}
   if(r.trigger==='emp'){b.talentCooldowns.empUntil=now+45000;for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.empRemaining=10;}
   if(r.trigger||r.shieldTriggered)event(b,'talent',{kind:r.trigger||'energyShield'});
   if(r.explode&&b.hp>0)for(const other of enemies())if(distance(hero,other)<=120&&clear(hero,other))land(other,characters.damage({...stats,elemental:stats.attack},(other.empRemaining>0?0:(other.magicDefense??other.defense))*(1-stats.magicPen),{type:'elemental',multiplier:.6}),now);
@@ -583,13 +588,14 @@ function step(b,c){
  }
  const type=characters.roles[classId].magic?'elemental':'physical';
  let left=c.dt,now=c.now-c.dt*1000;
+ for(const impact of c.pvp?.impacts||[])if(Number.isFinite(impact.amount)&&impact.amount>0)damage(impact.source,1,{physical:impact.physical},impact.amount);
  while(left>1e-9){const dt=Math.min(.05,left);left-=dt;now+=dt*1000;H.tick(hakiGame(b),b.hakiRuntime,dt,{alive:b.hp>0,inHunt:!!b.area});stats=combatStats(b,{...c,now},rt);b.hp=Math.min(b.hp,stats.maxHP);b.energy=Math.min(b.energy,stats.maxEnergy);
-  fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount,now,0,wear),heal:(amount)=>heal(amount,true),effect:data=>event(b,'fruit',data)});
-  actions(TC.tick(rt,dt,c.shared?enemies().filter(c.shared.owns):enemies()));
+  fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount,now,0,wear),heal:(amount)=>heal(amount,true,'fruit'),passiveHeal:amount=>c.pvp?.healed?.(amount,{reason:'regen'}),effect:data=>event(b,'fruit',data)});
+  actions(TC.tick(rt,dt,c.pvp?.talentTargets?c.pvp.talentTargets(enemies()):c.shared?enemies().filter(c.shared.owns):enemies()));
   if(b.hp>0)actions(U.tick(g,rt.ultimate,dt,{hero,stats,inCombat:!!b.area&&(rt.combatRemaining>0||!!target(b)),inHunt:!!b.area,enemies:enemies(),clear,move:(m,dx,dy)=>{const p={x:m.x+dx,y:m.y+dy},n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=1;i<=n;i++)if(!nav.walkable(m.x+dx*i/n,m.y+dy*i/n))return;if(clear(m,p))Object.assign(m,p);}}));
   b.cooldowns=b.cooldowns.map(n=>Math.max(0,n-dt));b.guard=Math.max(0,b.guard-dt);b.blessing=Math.max(0,b.blessing-dt);b.attackClock=Math.max(0,b.attackClock-dt);
   if(b.hp<=0){b.respawn=Math.max(0,b.respawn-dt);if(b.respawn<=1e-8){b.respawn=0;b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(c.shared){Object.assign(hero,nav.map.spawn);}else if(b.prison){const m=b.mobs[0],auto=b.auto;enterPrison(b,b.prison.spec,stats,hero,{id:m.id,stolen:m.talentStolen||0});b.auto=auto;rt=talents.load(b);}else if(b.dungeon){const m=b.mobs[0],auto=b.auto;enterDungeon(b,b.dungeon.id,b.dungeon.record,stats,hero,{stolen:m?.talentStolen||0});b.auto=auto;rt=talents.load(b);}else Object.assign(hero,nav.map.spawn);b.targetId=null;event(b,'respawn');}}
-  else{heal(dt*((stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0)));heal(dt*(stats.vitalityHealthRegen||0),true);b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);}
+  else{heal(dt*((stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0)),false,'regen');heal(dt*(stats.vitalityHealthRegen||0),true,'regen');b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);}
   if(!c.shared)populate(b,now,rng,hero);
   if(!(b.weeklyFrozenUntil>now)&&!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&!b.fruit?.job&&!b.fruit?.effects.genie&&!b.fruit?.effects.action&&!b.fruit?.effects.dash&&c.manualPath?.length&&b.hp>0&&now>=(c.manualStart||0))nav.follow(hero,c.manualPath,stats.moveSpeed,Math.min(dt,(now-(c.manualStart||0))/1000));
   const fruitBusy=!!(b.fruit?.job||b.fruit?.effects.action||b.fruit?.effects.dash||b.fruit?.effects.jikiCharge||b.fruit?.effects.genie);if(fruitBusy){b.pending=null;b.skillJob=null;}
@@ -604,6 +610,7 @@ function step(b,c){
    if(!potionResult.error){
     if(health){
      potionsUsed++;
+     c.pvp?.healed?.(potionResult.restored,{reason:'potion'});
      if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount:potionRecovery(stats.maxHP)*(1+(c.potionHealingBonus||0)),effective:potionResult.restored,stats,hero,enemies:enemies(),clear}));
     }else manaPotionsUsed++;
     event(b,'potion',{kind:potion,amount:potionResult.restored});

@@ -29,3 +29,5 @@ export * from './schemas/cosmetics.js';
 export * from './schemas/party.js';
 
 export * from './schemas/weekly-boss.js';
+
+export * from './schemas/god-valley.js';
