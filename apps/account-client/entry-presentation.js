@@ -35,8 +35,7 @@
   let background = null, paused = media.matches;
   function updateMotion() {
     $('motion-toggle').setAttribute('aria-pressed', String(paused));
-    $('motion-toggle').querySelector('.motion-label').textContent = paused ? 'Animar cenário' : 'Pausar cenário';
-    $('motion-toggle').querySelector('.motion-symbol').textContent = paused ? '▷' : 'Ⅱ';
+    $('motion-toggle').setAttribute('aria-label', paused ? 'Animar cenário' : 'Pausar cenário');
     if (background) {
       if (paused || document.hidden) background.stop?.();
       else background.start?.();

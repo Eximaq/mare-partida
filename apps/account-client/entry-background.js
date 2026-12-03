@@ -91,7 +91,7 @@
       canvas.width = Math.round(innerWidth * dpr);canvas.height = Math.round(innerHeight * dpr);
       draw(time);
     }
-    function draw(t = 0) { painter.draw(ctx, media.matches ? 0 : t, canvas.width, canvas.height); }
+    function draw(t = 0) { ctx.imageSmoothingQuality = 'high';painter.draw(ctx, media.matches ? 0 : t, canvas.width, canvas.height); }
     function frame(stamp) {
       if (!running) return;
       if (last !== null && !document.hidden && !media.matches) time += Math.min(0.1, (stamp - last) / 1000);
