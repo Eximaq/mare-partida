@@ -1,27 +1,21 @@
 'use strict';
 const assert=require('node:assert/strict');
-
+require('../zoan-art.js');require('../sprite-combat-v2-data.js');require('../sprite-combat-v2.js');
+const S=globalThis.MareSpriteCombatV2,D=globalThis.MareSpriteCombatV2Data,calls=[];
+const atlas=new Map(Object.values(D).filter(e=>e.hdZoan).flatMap(e=>Object.values(e.clips).flatMap(dirs=>Object.values(dirs).map(c=>[c.image,c.atlas]))));
 global.Image=class {
-  constructor(){this.complete=true;this.naturalWidth=48;}
-  set src(url){this.url=url;this.naturalWidth=url.includes('tori-')?(url.includes('-idle-')?64:url.includes('-walk-')?512:576):url.includes('-idle-')?48:432;}
+ set src(url){this.url=url;const d=atlas.get(url);this.complete=true;this.naturalWidth=d.width;this.naturalHeight=d.height;}
 };
-const art=require('../zoan-art.js');
-const calls=[];
 const ctx={save(){},restore(){},drawImage(...args){calls.push(args);}};
-const y=200,scale=74/48;
-for(const [action,direction,time,foot] of [
-  ['idle','front',0,43],['idle','left',0,38],['idle','right',0,38],['idle','back',0,44],
-  ['walk','front',.7,46],['walk','left',.5,44],['walk','right',.8,44],['walk','back',.4,45],
-  ['attack','front',.25,47],['attack','left',.25,45],['attack','right',.25,44],['attack','back',.25,48]
-]){
-  assert.equal(art.draw(ctx,'akuma_inu_dachshund',100,y,{action,direction,time,scale}),true);
-  const call=calls.pop();
-  assert.equal(call[6],Math.round(y-foot*scale),`${action}/${direction} keeps visible paws on the ground`);
-  assert.equal(call[8],Math.round(48*scale));
+for(const [key,id,scale] of [['inu','akuma_inu_dachshund',74/48],['tori','akuma_tori_albatroz',104/64]]){
+ for(const action of ['idle','walk','attack'])for(const direction of ['front','back','left','right']){
+  const {clip,entry}=S.resolve(key,action,direction),{cell,anchor,ppu}=clip.atlas;
+  const factor=entry.legacyHeight*scale/(entry.hdZoan.worldHeight*ppu);
+  for(const time of [0,.25,.7]){
+   assert.equal(MareZoanArt.draw(ctx,id,100,200,{action,direction,time,scale}),true);
+   const [, , , , ,dx,dy,width,height]=calls.pop();
+   assert.deepEqual([dx,dy,width,height],[Math.round(100-anchor[0]*factor),Math.round(200-anchor[1]*factor),Math.round(cell[0]*factor),Math.round(cell[1]*factor)]);
+  }
+ }
 }
-const toriScale=74/64;
-art.draw(ctx,'akuma_tori_albatroz',100,y,{action:'idle',direction:'left',scale:toriScale});
-const bird=calls.pop();
-assert.equal(bird[6],Math.round(y-55*toriScale),'Albatross feet stay grounded');
-assert.equal(bird[8],74,'Albatross uses its 64px source frame');
-console.log('Dachshund idle, walk and attack frames remain grounded in four directions.');
+console.log('Dachshund and Albatross keep the authored HD pivot and scale across idle, walk and attack.');

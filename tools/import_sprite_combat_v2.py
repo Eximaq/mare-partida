@@ -72,6 +72,11 @@ def import_one(record):
         return key, entry
 
 def main():
+    registry = ROOT/'sprite-combat-v2-data.js'
+    prefix = 'globalThis.MareSpriteCombatV2Data='
+    original, suffix = registry.read_text(encoding='utf8').split(prefix, 1)[1].split(';\n', 1)
+    approved = json.loads(original)
+    hd_zoans = {key: entry for key, entry in approved.items() if entry.get('hdZoan')}
     inventory = SOURCE/'source-inventory.json'
     records = json.loads(inventory.read_text(encoding='utf8')) if inventory.exists() else [
         {'key':p.parent.name,'id':d['id'],'source':'name: '+d['name']}
@@ -79,6 +84,7 @@ def main():
         for d in [json.loads(p.read_text(encoding='utf8'))]]
     playback = json.loads((OUT/'playback.json').read_text(encoding='utf8'))
     native = playback.get('native_monsters', {})
+    records = [r for r in records if r['key'] not in hd_zoans]
     known = {r['key'] for r in records}
     for key, cfg in native.items():
         if key not in known: records.append({'key':key,'id':cfg['id'],'source':'name: '+cfg['name']})
@@ -113,39 +119,17 @@ def main():
             entry.update(legacyHeight=native[key]['worldHeight'],worldHeight=native[key]['worldHeight'],world_scale=1,idle_extent_ratio=1,monster=True)
             (OUT/key/'metadata.json').write_text(json.dumps(entry,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
             continue
-        if key in ['tori','uma','inu']:
-            old = ROOT / f'assets/akuma/zoan/{key}-idle-south.png'; old_scale = 1
-        elif key == 'cocox':
-            old = ROOT / 'assets/rare-animals/cocox/idle.png'; old_scale = 2.25
-        elif key in ['neko','ushi','wolf','ryu','bison','hoya']:
-            old = ROOT / f'assets/akuma/{key}/idle-south.png'; old_scale = 1
+        # Read the approved scale without opening a retired sprite sheet.
+        baseline = approved[key]
+        if key in ['hoya', 'cocox']:
+            old = 'assets/akuma/hoya/idle-south.png' if key == 'hoya' else 'assets/rare-animals/cocox/idle.png'
+            im = Image.open(ROOT / old).convert('RGBA')
+            cell = im.height if key == 'hoya' else im.height//4
+            box = im.crop((0,0,cell,cell)).getbbox()
+            scale = baseline['worldHeight']/baseline['legacyHeight']
+            entry.update(legacyHeight=box[3]-box[1], worldHeight=(box[3]-box[1])*scale, monster=baseline['monster'])
         else:
-            old = ROOT / f'assets/new-islands/{key}/idle.png'
-            old_scale = 2.25 if key in ['sham','buchi','pearl','gin','chew','kuroobi'] else None
-        im = Image.open(old).convert('RGBA')
-        cell = im.height//4 if key not in ['tori','uma','inu','neko','ushi','wolf','ryu','bison','hoya'] else im.height
-        b = im.crop((0,0,cell,cell)).getbbox()
-        entry['legacyHeight'] = b[3]-b[1]
-        if key in ['tori','uma','inu']:
-            entry['logical_attack'] = {}
-            for direction in ['south','north','west','east']:
-                attack = Image.open(ROOT/f'assets/akuma/zoan/{key}-attack-{direction}.png')
-                count = attack.width//attack.height
-                entry['logical_attack'][direction] = {'frames':count,'fps':12,'impact_frame':int(count*.45),'loop':False}
-        if key in ['ryu','hoya']:
-            rulesfile = ROOT / f'assets/akuma/{key}/rules.json'
-            rules = json.loads(rulesfile.read_text(encoding='utf8'))
-            old_scale = rules['worldSize']/cell
-        entry['monster'] = key not in ['tori','uma','inu','neko','ushi','wolf','ryu','bison','hoya']
-        entry['worldHeight'] = entry['legacyHeight']*(old_scale if old_scale is not None else (128 if key=='helmeppo' else 168 if key=='bananawani' else 80)/cell)
-        if key in ['uma','tori','inu']:
-            target = entry['legacyHeight']*(104/64 if key=='tori' else 74/48)*entry.get('world_scale',1)
-            heights = []
-            for direction in ['south','north','west','east']:
-                b = entry['clips']['idle'][direction]['bounds'][0]
-                ref = max(b[2]-b[0],b[3]-b[1])/entry['idle_extent_ratio'] if 'idle_extent_ratio' in entry else b[3]-b[1]
-                heights.append(target/ref*(b[3]-b[1]))
-            entry['world_header_height'] = max(heights)
+            entry.update({field: baseline[field] for field in ('legacyHeight', 'worldHeight', 'monster')})
         (OUT/key/'metadata.json').write_text(json.dumps(entry,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     # Keep complete source metrics in per-character metadata; runtime needs only playback fields.
     runtime = json.loads(json.dumps(entries))
@@ -153,7 +137,8 @@ def main():
         for ds in entry['clips'].values():
             for clip in ds.values():
                 for field in ['rgba_sha256','source_sizes']: clip.pop(field)
-    (ROOT/'sprite-combat-v2-data.js').write_text("'use strict';\nglobalThis.MareSpriteCombatV2Data="+json.dumps(runtime,ensure_ascii=False,separators=(',',':'))+';\n', encoding='utf8')
+    runtime.update(hd_zoans)
+    registry.write_text("'use strict';\n"+prefix+json.dumps(runtime,ensure_ascii=False,separators=(',',':'))+';\n'+suffix, encoding='utf8')
     print('Imported',len(entries),'existing characters without generation or pixel changes.')
 
 if __name__ == '__main__': main()

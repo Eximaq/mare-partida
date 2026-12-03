@@ -1,7 +1,6 @@
 {
   "idle": {
     "south": {
-      "image": "assets/akuma/neko/idle-south.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -13,7 +12,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/idle-east.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -25,7 +23,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/neko/idle-north.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -37,7 +34,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/idle-west.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -51,7 +47,6 @@
   },
   "walk": {
     "north": {
-      "image": "assets/akuma/neko/walk-north.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -77,7 +72,6 @@
       ]
     },
     "south": {
-      "image": "assets/akuma/neko/walk-south.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -103,7 +97,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/walk-east.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -129,7 +122,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/walk-west.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -157,7 +149,6 @@
   },
   "attack": {
     "north": {
-      "image": "assets/akuma/neko/attack-north.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -179,7 +170,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/attack-west.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -201,7 +191,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/attack-east.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -223,7 +212,6 @@
       ]
     },
     "south": {
-      "image": "assets/akuma/neko/attack-south.png",
       "frames": 6,
       "size": 96,
       "feet": [
@@ -247,7 +235,6 @@
   },
   "dash": {
     "north": {
-      "image": "assets/akuma/neko/dash-north.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -275,7 +262,6 @@
       ]
     },
     "south": {
-      "image": "assets/akuma/neko/dash-south.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -303,7 +289,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/neko/dash-east.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -331,7 +316,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/neko/dash-west.png",
       "frames": 9,
       "size": 96,
       "feet": [

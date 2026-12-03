@@ -64,4 +64,4 @@ Validado no Chromium em 1920×1080, 1366×768, 1280×720, 393×852 e 320×568: e
 - `conchas-pixellab-data.js`: terreno e placements publicados.
 - `pixellab-world-maps.js`: mapa, spawn, setores, colisão, draw dos objetos e retorno.
 - `assets/world-maps/conchas/`: composição do terreno e sprites dos 105 placements.
-- `assets/new-islands/helmeppo/`: sprites de idle, walk e ataque.
+- `assets/sprites-combat-v2/helmeppo/`: folhas atuais de repouso, caminhada, ataque e reação ao dano. As folhas combinadas da primeira implementação foram substituídas.

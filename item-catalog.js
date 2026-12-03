@@ -9,16 +9,16 @@
  const potionRules=Object.freeze({restorePercent:25,cooldownMs:3000,maxPurchase:99,maxStock:1000000000,merchantReach:80});
  const potionRecovery=max=>Math.round(max*potionRules.restorePercent/100);
  const potionControls=Object.freeze({
-   health:Object.freeze({enabled:'autoHealthPotion',percent:'healthPotionPercent',initial:40}),
+   health:Object.freeze({enabled:'autoHealthPotion',percent:'healthPotionPercent',initial:70}),
    mana:Object.freeze({enabled:'autoManaPotion',percent:'manaPotionPercent',initial:30}),
  });
  function automaticPotion(state,stats,stock,preferences,now){
-   if((!preferences?.autoHealthPotion&&!preferences?.autoManaPotion)||state.hp<=0||state.respawn>0||now<(state.potionReadyAt||0))return null;
+   if(state.hp<=0||state.respawn>0||now<(state.potionReadyAt||0))return null;
    for(const [kind,resource,max] of [['health','hp',stats.maxHP],['mana','energy',stats.maxEnergy]]){
      const control=potionControls[kind],limit=preferences?.[control.percent]??control.initial;
-     if(preferences?.[control.enabled]===true&&Number.isInteger(limit)&&limit>=1&&limit<=100
+     if(preferences?.[control.enabled]!==false&&Number.isInteger(limit)&&limit>=1&&limit<=100
        &&stock[potions[kind].stock]>0&&max>0&&state[resource]<max
-       &&state[resource]<=max*(limit/100))return kind;
+       &&state[resource]/max<=limit/100+Number.EPSILON)return kind;
    }
    return null;
  }

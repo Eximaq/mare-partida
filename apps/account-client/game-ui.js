@@ -143,7 +143,7 @@
   }
   function fruitTimeline(value,epoch,time){
     if(!value)return null;const shift=time-(epoch||Date.now())/1000;
-    const times=new Set(['started','until','last','time','impact','launch','launched','finished','ready','next']);
+    const times=new Set(['started','until','last','time','impact','launch','launched','finished','visualHitAt','ready','next']);
     const walk=(v,key='')=>{if(typeof v==='number')return v>1e8&&v<1e11&&(times.has(key)||key.endsWith('Until'))?v+shift:v;if(!v||typeof v!=='object')return v;if(v.serverSet)return new Set(v.serverSet.map(x=>walk(x)));if(v.serverMap)return new Map(v.serverMap.map(x=>[x[0],walk(x[1],'last')]));if(Array.isArray(v))return v.map(x=>walk(x));return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,k)]));};
     return walk(value);
   }

@@ -56,7 +56,7 @@ function tick(f,c,dt){const e=f.effects,{now,epoch:ms,stats:s,hero:h}=c;
   let budget=Math.min((a.kind==='neko-dash'?N.rules.dashSpeed:a.kind==='wolf'?W.rules.chargeSpeed:640)*dt,a.kind==='neko-dash'?a.remaining:256-a.travel);
   while(budget>0&&!a.finished){const n=Math.min(8,budget),from={x:h.x,y:h.y},moved=c.move(h,a.dx*n,a.dy*n);budget-=n;if(a.kind==='neko-dash')a.remaining-=n;else a.travel+=moved;if(moved<n-.01){delete e.action;return;}
    const victim=a.kind==='bison'?c.enemies.find(m=>live(m)&&N.segmentHit(from,h,m,24)):t;
-   if(victim&&!a.hit&&N.segmentHit(from,h,victim,a.kind==='wolf'?W.rules.hitRadius:24)){a.hit=true;if(a.kind==='neko-dash')physical(victim,1.45,N.backstab(h.x-from.x,h.y-from.y,victim.emberFacing||'south'));
+   if(victim&&!a.hit&&N.segmentHit(from,h,victim,a.kind==='wolf'?W.rules.hitRadius:24)){a.hit=true;a.visualHitAt=now;if(a.kind==='neko-dash')physical(victim,1.45,N.backstab(h.x-from.x,h.y-from.y,victim.emberFacing||'south'));
     else if(a.kind==='wolf'){a.finished=now;c.hit(victim,W.damage(a.attack,c.armor(victim,false),1),{wear:a.wear});if(live(victim))victim.wolfBleed={started:now,nextTick:1,attack:a.attack,wear:a.wear};}
     else{a.finished=now;c.hit(victim,C.damage({physical:a.attack,elemental:0},c.armor(victim,false)*(1-a.penetration),{multiplier:1.8}),{wear:a.wear});victim.bisonStunUntil=now+2;victim.telegraph=null;}
    }

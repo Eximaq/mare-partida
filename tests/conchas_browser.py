@@ -144,7 +144,7 @@ with sync_playwright() as playwright:
                 && props.length === ids.size && props.every(p => ids.has(p.id));
         }""")
         assert page.evaluate("MareSpriteCombatV2.status('helmeppo','attack','south')==='ready'")
-        assert page.evaluate("MareNewIslandArt.layout({...__mareDiagnostics().mobs[0],attackAnim:.4}).action") == "attack"
+        assert page.evaluate("MareSpriteCombatV2.resolve('helmeppo','attack',__mareDiagnostics().mobs[0].emberFacing).action") == "attack"
         if size == (1366, 768):
             page.screenshot(path=str(OUT / "cidade-das-conchas.png"))
         if page.locator("#journeyToggle").get_attribute("aria-expanded") == "false":

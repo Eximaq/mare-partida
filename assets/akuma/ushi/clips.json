@@ -1,7 +1,6 @@
 {
   "idle": {
     "south": {
-      "image": "assets/akuma/ushi/idle-south.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -22,7 +21,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ushi/idle-north.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -43,7 +41,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ushi/idle-east.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -64,7 +61,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ushi/idle-west.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -87,7 +83,6 @@
   },
   "walk": {
     "south": {
-      "image": "assets/akuma/ushi/walk-south.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -157,7 +152,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ushi/walk-north.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -227,7 +221,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ushi/walk-east.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -297,7 +290,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ushi/walk-west.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -369,7 +361,6 @@
   },
   "attack": {
     "south": {
-      "image": "assets/akuma/ushi/attack-south.png",
       "frames": 7,
       "size": 96,
       "feet": [
@@ -432,7 +423,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ushi/attack-north.png",
       "frames": 7,
       "size": 96,
       "feet": [
@@ -495,7 +485,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ushi/attack-east.png",
       "frames": 7,
       "size": 96,
       "feet": [
@@ -558,7 +547,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ushi/attack-west.png",
       "frames": 7,
       "size": 96,
       "feet": [
@@ -623,7 +611,6 @@
   },
   "headbutt": {
     "south": {
-      "image": "assets/akuma/ushi/headbutt-south.png",
       "frames": 5,
       "size": 96,
       "feet": [
@@ -672,7 +659,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ushi/headbutt-north.png",
       "frames": 5,
       "size": 96,
       "feet": [
@@ -721,7 +707,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ushi/headbutt-east.png",
       "frames": 5,
       "size": 96,
       "feet": [
@@ -770,7 +755,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ushi/headbutt-west.png",
       "frames": 5,
       "size": 96,
       "feet": [

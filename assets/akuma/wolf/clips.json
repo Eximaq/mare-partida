@@ -1,7 +1,6 @@
 {
   "idle": {
     "south": {
-      "image": "assets/akuma/wolf/idle-south.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -22,7 +21,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/wolf/idle-north.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -43,7 +41,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/wolf/idle-east.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -64,7 +61,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/wolf/idle-west.png",
       "frames": 1,
       "size": 96,
       "feet": [
@@ -87,7 +83,6 @@
   },
   "attack": {
     "south": {
-      "image": "assets/akuma/wolf/attack-south.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -164,7 +159,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/wolf/attack-north.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -241,7 +235,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/wolf/attack-east.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -318,7 +311,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/wolf/attack-west.png",
       "frames": 9,
       "size": 96,
       "feet": [
@@ -397,7 +389,6 @@
   },
   "charge": {
     "south": {
-      "image": "assets/akuma/wolf/charge-south.png",
       "frames": 13,
       "size": 96,
       "feet": [
@@ -502,7 +493,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/wolf/charge-north.png",
       "frames": 13,
       "size": 96,
       "feet": [
@@ -607,7 +597,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/wolf/charge-east.png",
       "frames": 13,
       "size": 96,
       "feet": [
@@ -712,7 +701,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/wolf/charge-west.png",
       "frames": 13,
       "size": 96,
       "feet": [
@@ -819,7 +807,6 @@
   },
   "walk": {
     "south": {
-      "image": "assets/akuma/wolf/walk-south.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -889,7 +876,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/wolf/walk-north.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -959,7 +945,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/wolf/walk-east.png",
       "frames": 8,
       "size": 96,
       "feet": [
@@ -1029,7 +1014,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/wolf/walk-west.png",
       "frames": 8,
       "size": 96,
       "feet": [

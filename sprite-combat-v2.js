@@ -6,6 +6,11 @@
  const directions={front:'south',back:'north',left:'west',right:'east'};
  const fruits={akuma_tori_albatroz:'tori',akuma_tori_phoenix:'phoenix',akuma_uma_uma:'uma',akuma_inu_dachshund:'inu',akuma_neko_leopard:'neko',akuma_ushi_giraffe:'ushi',akuma_inu_wolf:'wolf',akuma_ryu_ryu:'ryu',akuma_ushi_bison:'bison'};
  const data=()=>root.MareSpriteCombatV2Data||{};
+ // HD atlas registry applies to playable transformations only. Original logical clocks remain on data().
+ // Helmeppo uses the same world scale as his idle. Register source frames to this
+ // pose using the blond head landmark; do not resize a crouch or a muzzle flash.
+ const helmeppoRegistration=Object.freeze({"walk":{"west":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[1.92,0.0],[3.2,0.0],[5.76,-0.65],[7.68,-1.3],[8.96,-1.3],[10.24,-1.3],[10.56,-1.3],[10.88,-1.3],[9.6,-1.3],[8.32,-1.3],[7.04,-1.3],[3.84,0.0],[1.28,0.0],[-1.28,-0.65],[-3.2,-1.3],[-4.48,-1.3],[-5.12,-1.3],[-5.76,-1.3],[-6.4,-1.3],[-5.76,-1.3],[-4.48,-1.3],[-3.84,-1.3],[-2.56,-1.3],[-1.28,-0.65],[0.0,0.0]],"south":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[-1.92,0.0],[-2.88,-0.65],[-3.52,-1.3],[-3.84,-1.3],[-4.48,-1.3],[-5.12,-1.3],[-5.12,-1.3],[-4.48,-1.3],[-3.84,-1.3],[-3.2,-0.65],[-1.92,0.0],[0.0,0.0],[1.28,0.0],[2.56,-0.65],[3.2,-1.3],[3.52,-1.3],[3.84,-1.3],[4.48,-1.3],[4.48,-1.3],[4.48,-1.3],[3.84,-1.3],[2.56,-0.65],[1.28,0.0],[0.0,0.0],[0.0,0.0]],"east":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[-1.92,0.0],[-3.2,0.0],[-5.76,-0.65],[-7.68,-1.3],[-8.96,-1.3],[-10.24,-1.3],[-10.56,-1.3],[-10.88,-1.3],[-9.6,-1.3],[-8.32,-1.3],[-7.04,-1.3],[-3.84,0.0],[-1.28,0.0],[1.28,-0.65],[3.2,-1.3],[4.48,-1.3],[5.12,-1.3],[5.76,-1.3],[6.4,-1.3],[5.76,-1.3],[4.48,-1.3],[3.84,-1.3],[2.56,-1.3],[1.28,-0.65],[0.0,0.0]],"north":[[0.0,0.0],[0.0,0.0],[-1.28,0.0],[-3.2,0.0],[-6.4,-0.65],[-8.96,-1.3],[-10.24,-1.3],[-11,-1.3],[-11,-1.3],[-11,-1.3],[-11,-1.3],[-11,-1.3],[-8.96,-1.3],[-6.4,-0.65],[-3.2,0.0],[0.64,0.0],[4.48,-0.65],[7.04,-1.3],[8.96,-1.3],[10.24,-1.3],[10.24,-1.3],[10.24,-1.3],[10.24,-1.3],[10.24,-1.3],[8.96,-1.3],[7.04,-1.3],[4.48,-0.65],[2.56,0.0],[0.0,0.0]]},"attack":{"east":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[-0.66,-0.65],[-0.66,-0.65],[-0.33,0.65],[0.0,0.65],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"south":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,-1.3],[0.66,-1.3],[0.66,-1.3],[0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[-0.66,-1.3],[0.0,-0.65],[0.0,0.0],[0.0,0.0]],"west":[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.66,-0.65],[0.66,-0.65],[0.33,0.65],[0.0,0.65],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0]],"north":[[0.0,0.0],[0.0,0.0],[1.32,0.0],[2.31,-0.65],[2.31,-0.65],[2.31,-0.65],[3.3,-0.65],[3.63,0.0],[2.64,0.0],[1.32,0.0],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65],[0.0,-0.65]]},"hurt":{"south":[[0,0],[0,0],[0,0],[8,0],[8,0],[8,0],[8,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}});
+ const helmeppoReactions=new WeakMap();
  const entryFor=key=>data()[key]??root.MareCp9SpriteData?.[key];
  const hasMonster=key=>entryFor(key)?.monster===true;
  const errors=new Map(),assetBase=typeof document!=='undefined'&&document.currentScript?.src?new URL('.',document.currentScript.src):null;
@@ -29,6 +34,29 @@
   const entry=entryFor(key);if(!entry)return null;
   // Keep legacy South-only reactions unless this actor has authored directional Hurt.
   const nativeFacing=directions[direction]||direction;
+  if(key==='helmeppo'){
+   const ds=entry.clips[action];
+   const facing=ds?.[nativeFacing]?nativeFacing:nativeFacing.split('-')[0];
+   let clip=ds?.[facing];
+   if(action==='hurt'&&!clip&&entry.clips.idle[facing]){
+    // Only the front recoil was authored. Animate the approved directional
+    // idle art rigidly on the same foot pivot, without flipping to South.
+    const idle=entry.clips.idle[facing];
+    clip=helmeppoReactions.get(idle);
+    if(!clip){clip={...idle,loop:false,rigidReaction:true,playback_seconds:HURT_SECONDS};helmeppoReactions.set(idle,clip);}
+   }
+   return {entry,clip,requested:!!clip,action,facing};
+  }
+  if(entry.hdZoan){
+   const aliases={dash:key==='phoenix'?'dash':'special',charge:'special',finish:'special',headbutt:'special',bite:'special',tail:'special-2'};
+   const real=aliases[action]||action;
+   const clips=entry.clips[real]??(real==='walk'?entry.clips.run:real==='run'?entry.clips.walk:null);
+   const nearest=nativeFacing.split('-')[0];
+   const facing=clips?.[nativeFacing]?nativeFacing:nearest;
+   const clip=clips?.[facing];
+   // For unauthored diagonal poses only, use the closest HD cardinal. Never fall back to legacy assets.
+   return {entry,clip,requested:!!clip,action:real,facing};
+  }
   const directionalHurt=(entry.dungeonBoss||entry.directionalHurt)&&entry.clips.hurt?.[nativeFacing];
   const facing=action==='hurt'&&!directionalHurt?'south':nativeFacing;
   const aliases={dash:'special',charge:'special',finish:'special',headbutt:'special',bite:'special',tail:'special-2'};
@@ -47,7 +75,7 @@
   reportMissing(context.consumer||'sprite-combat-v2',url,context.action,context.direction,code);
  }
  function image(url,context={}){
-  if(!/^assets\/sprites-combat-v2\/[a-z0-9-]+\/[a-zA-Z0-9_.-]+\.png$/.test(url)){reportMissing(context.consumer||'sprite-combat-v2',String(url),context.action,context.direction,'invalid-current-path');return null;}
+  if(!/^assets\/sprites-combat-v2\/[a-z0-9-]+\/[a-zA-Z0-9_.-]+\.png$/.test(url)&&!/^assets\/sprites-combat-v2\/zoans-hd\/[a-z0-9-]+\.webp$/.test(url)){reportMissing(context.consumer||'sprite-combat-v2',String(url),context.action,context.direction,'invalid-current-path');return null;}
   const failed=failures.get(url);
   if(failed&&failed.attempts<MAX_IMAGE_ATTEMPTS&&Date.now()>=failed.retryAt&&images.get(url)===failed.image)images.delete(url);
   if(!images.has(url)){
@@ -60,7 +88,7 @@
  function clipStatus(clip,im,context){
   if(!im)return 'failed';
   if(!im.complete)return 'loading';
-  if(im.naturalWidth!==clip.size*clip.frames||im.naturalHeight!==clip.size){failImage(clip.image,im,context,'image-dimensions');return 'failed';}
+  if(im.naturalWidth!==(clip.atlas?.width??clip.size*clip.frames)||im.naturalHeight!==(clip.atlas?.height??clip.size)){failImage(clip.image,im,context,'image-dimensions');return 'failed';}
   failures.delete(clip.image);return 'ready';
  }
  // A new connection may recover resources that exhausted their retry budget.
@@ -94,14 +122,33 @@
   const r=resolve(key,action,direction);if(!r?.clip){reportMissing('current-sprite:'+key,key,action,direction);return false;}
   const clip=r.clip,context={consumer:'current-sprite:'+key,action:r.action,direction:r.facing},im=image(clip.image,context);
   if(clipStatus(clip,im,context)!=='ready')return false;
-  const frame=frameAt(clip,{time,progress,hitRatio}),base=r.entry.clips.idle[r.facing]||r.entry.clips.idle.south;
+  const frame=frameAt(clip,{time,progress,hitRatio});
+  if(clip.atlas){
+   const a=clip.atlas,[wp,hp]=a.cell,[ax,ay]=a.anchor;
+   const target=height??r.entry.legacyHeight*scale;
+   let factor=target/r.entry.hdZoan.worldHeight/a.ppu;
+   if(Number.isFinite(fit))factor=Math.min(factor,fit/Math.max(wp,hp));
+   c.save();c.imageSmoothingEnabled=false;if(flash)c.filter='brightness(1.5)';
+   c.drawImage(im,a.seq[frame]*wp,a.row*hp,wp,hp,Math.round(x-ax*factor),Math.round(y-ay*factor),Math.round(wp*factor),Math.round(hp*factor));c.restore();return true;
+  }
+  const base=r.entry.clips.idle[r.facing]||r.entry.clips.idle.south;
   const b=base.bounds[0],extent=Math.max(b[2]-b[0],b[3]-b[1]);
   const reference=r.entry.idle_extent_ratio?extent/r.entry.idle_extent_ratio:b[3]-b[1];
   let factor=(height??r.entry.legacyHeight*scale)/reference;
   if(Number.isFinite(fit)&&fit>0)factor=Math.min(factor,fit/extent);
   const size=Math.round(clip.size*factor),foot=clip.anchor[1];
   c.save();c.imageSmoothingEnabled=false;if(flash)c.filter='brightness(1.5)';
-  c.drawImage(im,frame*clip.size,0,clip.size,clip.size,Math.round(x-size/2),Math.round(y-foot*factor),size,size);c.restore();return true;
+  if(clip.rigidReaction){
+   const t=clamp(progress??time/clip.playback_seconds);
+   const i=Math.min(3,Math.floor(t*4));
+   const amount=[0,1,.55,.16][i],sign=r.facing==='east'?-1:1;
+   c.translate(Math.round(x),Math.round(y));
+   c.rotate(sign*(r.facing==='north'?.055:.12)*amount);
+   c.drawImage(im,0,0,clip.size,clip.size,Math.round(-size/2),Math.round(-foot*factor),size,size);
+  }else{
+   const [dx,dy]=(key==='helmeppo'&&helmeppoRegistration[r.action]?.[r.facing]?.[frame])||[0,0];
+   c.drawImage(im,frame*clip.size,0,clip.size,clip.size,Math.round(x-size/2+dx*factor),Math.round(y-foot*factor+dy*factor),size,size);
+  }c.restore();return true;
  }
  const monsterScales=Object.freeze({marinheiro:.70,helmeppo:1.30,cocox:.80,merry:.80,doublefinger:.70,mr1:.70});
  const monsterScale=type=>monsterScales[type]??1;
@@ -122,21 +169,10 @@
   return draw(c,key,m.x,m.y+3,{action,direction:m.emberFacing||'south',time:(action==='walk'?now*root.MareCharacters.monsterBalance.moveSpeed:now)+(m.bob||0),progress,height:monsterHeight(key),flash:reaction!==null&&!resolve(key,'hurt',m.emberFacing||'south').requested});
  }
  function install(){
-  // PR177 native Hurt backport; keep catalog contributions from main conflict-free.
-  // Register the approved clip, never substitute another action or overwrite authored Hurt.
-  const phoenix=data().phoenix;
-  if(phoenix&&!phoenix.clips.hurt)phoenix.clips.hurt={"south":{"image":"assets/sprites-combat-v2/phoenix/hurt-south.png","size":132,"frames":4,"fps":22.22222222222222,"loop":false,"bounds":[[21,25,111,113],[16,28,115,110],[22,34,111,111],[33,33,99,108]],"anchor":[66,113],"source_animation":"Recoil briefly from a frontal hit, contract the wings, then recover the original pose in place.","playback_start":0,"playback_frames":4,"playback_seconds":0.18}};
   const art=root.MareZoanArt;
   if(art){const original=art.draw,oldStatus=art.status,oldTiming=art.attackTiming;art.draw=function(c,id,x,y,o={}){const key=fruits[id];if(!key||!data()[key]){reportMissing('player-transformation',id,o.action,o.direction);return false;}return draw(c,key,x,y,{...o,...(key==='ryu'?{height:data().ryu.worldHeight*(o.scale??1)}:{})});};art.status=(id,a,d)=>fruits[id]?status(fruits[id],a,d):'missing';
    // Original logical metadata remains authoritative, independent of image loading.
    art.attackTiming=(id,d='front')=>data()[fruits[id]]?.logical_attack?.[directions[d]||d]||oldTiming(id,d);
-  }
-  for(const [name,key,mode]of [['MareNeko','neko','scale'],['MareUshi','ushi','scale'],['MareWolf','wolf','scale'],['MareRyu','ryu','world'],['MareRankCExpansion','bison','height']]){
-   const system=root[name];if(!system)continue;
-   const original=system.drawActor,oldStatus=system.status,oldPreload=system.preload;
-   system.drawActor=function(c,x,y,o={}){const entry=data()[key];if(!entry){reportMissing('player-transformation',key,o.action,o.direction);return false;}const height=mode==='world'?entry.worldHeight*(o.scale??1):mode==='height'?entry.legacyHeight*(o.height??64)/64:null;return draw(c,key,x,y,{...o,height});};
-   system.status=(a,d)=>status(key,a,d);
-   system.preload=()=>{if(data()[key])preload(key);oldPreload({actors:false});};
   }
   if(root.MareNewIslandArt){const old=root.MareNewIslandArt.monster;root.MareNewIslandArt.monster=(c,m,t)=>entryFor(m.type)?.monster?monster(c,m,t):old(c,m,t);}
   if(root.MareHoya){const system=root.MareHoya,old=system.drawActor,oldPreload=system.preload;system.drawActor=(c,g,t)=>{if(!data().hoya)return old(c,g,t);const p=g.clock.snapshot(),reaction=hurtProgress(g,t);return draw(c,'hoya',g.x,g.y,{action:reaction!==null?'hurt':p.locked?'attack':g.walking>0?'walk':'idle',direction:g.direction,time:t,progress:reaction??(p.locked?p.progress:null),hitRatio:p.hitFrameRatio,height:data().hoya.worldHeight*g.scale*(data().hoya.world_scale??1)});};system.preload=()=>{preload('hoya');oldPreload({actors:false});};}

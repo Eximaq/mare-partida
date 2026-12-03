@@ -6,7 +6,7 @@ on:
       - 'conchas-*.js'
       - 'pixellab-world-maps.js'
       - 'assets/world-maps/conchas/**'
-      - 'assets/new-islands/helmeppo/**'
+      - 'assets/sprites-combat-v2/helmeppo/**'
       - 'game.js'
       - 'world-system.js'
       - 'orange-terrain.js'

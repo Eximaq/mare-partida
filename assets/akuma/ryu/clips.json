@@ -1,7 +1,6 @@
 {
   "idle": {
     "south": {
-      "image": "assets/akuma/ryu/idle-south.png",
       "size": 64,
       "frames": 1,
       "fps": 12,
@@ -23,7 +22,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ryu/idle-north.png",
       "size": 64,
       "frames": 1,
       "fps": 12,
@@ -45,7 +43,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ryu/idle-east.png",
       "size": 64,
       "frames": 1,
       "fps": 12,
@@ -67,7 +64,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ryu/idle-west.png",
       "size": 64,
       "frames": 1,
       "fps": 12,
@@ -91,7 +87,6 @@
   },
   "walk": {
     "south": {
-      "image": "assets/akuma/ryu/walk-south.png",
       "size": 76,
       "frames": 17,
       "fps": 12,
@@ -225,7 +220,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ryu/walk-north.png",
       "size": 80,
       "frames": 17,
       "fps": 12,
@@ -359,7 +353,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ryu/walk-east.png",
       "size": 80,
       "frames": 17,
       "fps": 12,
@@ -493,7 +486,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ryu/walk-west.png",
       "size": 80,
       "frames": 17,
       "fps": 12,
@@ -629,7 +621,6 @@
   },
   "attack": {
     "south": {
-      "image": "assets/akuma/ryu/attack-south.png",
       "size": 76,
       "frames": 17,
       "fps": 12,
@@ -763,7 +754,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ryu/attack-north.png",
       "size": 80,
       "frames": 17,
       "fps": 12,
@@ -897,7 +887,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ryu/attack-east.png",
       "size": 80,
       "frames": 17,
       "fps": 12,
@@ -1031,7 +1020,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ryu/attack-west.png",
       "size": 80,
       "frames": 17,
       "fps": 12,
@@ -1167,7 +1155,6 @@
   },
   "bite": {
     "south": {
-      "image": "assets/akuma/ryu/bite-south.png",
       "size": 76,
       "frames": 20,
       "fps": 12,
@@ -1322,7 +1309,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ryu/bite-north.png",
       "size": 80,
       "frames": 20,
       "fps": 12,
@@ -1477,7 +1463,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ryu/bite-east.png",
       "size": 80,
       "frames": 20,
       "fps": 12,
@@ -1632,7 +1617,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ryu/bite-west.png",
       "size": 80,
       "frames": 20,
       "fps": 12,
@@ -1789,7 +1773,6 @@
   },
   "tail": {
     "south": {
-      "image": "assets/akuma/ryu/tail-south.png",
       "size": 76,
       "frames": 21,
       "fps": 12,
@@ -1951,7 +1934,6 @@
       ]
     },
     "north": {
-      "image": "assets/akuma/ryu/tail-north.png",
       "size": 80,
       "frames": 21,
       "fps": 12,
@@ -2113,7 +2095,6 @@
       ]
     },
     "east": {
-      "image": "assets/akuma/ryu/tail-east.png",
       "size": 80,
       "frames": 21,
       "fps": 12,
@@ -2275,7 +2256,6 @@
       ]
     },
     "west": {
-      "image": "assets/akuma/ryu/tail-west.png",
       "size": 80,
       "frames": 21,
       "fps": 12,

@@ -9,6 +9,7 @@ const directional=new Set(['shura','gendatsu','ohm']);
 assert.deepEqual(new Set(Object.keys(D).filter(k=>D[k].directionalHurt)),directional);
 for(const key of Object.keys(D))for(const direction of ['south','north','east','west','front','back','left','right']){
  const result=S.resolve(key,'hurt',direction);
+ if(D[key].hdZoan||key==='helmeppo')continue; // Covered by the dedicated HD and registration regressions.
  const expected=directional.has(key)?directions[direction]||direction:'south';
  assert.equal(result.clip.image,`assets/sprites-combat-v2/${key}/hurt-${expected}.png`,key+'/'+direction);
  assert.equal(result.requested,true);
