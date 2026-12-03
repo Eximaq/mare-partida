@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "project": "Kaizoku Idle",
+  "map": "Good Valley",
+  "authoring": "Original AI-generated raster sprites from the built-in imagegen tool, directed for this project.",
+  "references": [
+    {
+      "path": "assets/lobby-harbor-hd/lobby-buildings-v1.png",
+      "use": "Style, perspective, linework and material reference only; existing project artwork."
+    },
+    {
+      "path": "assets/lobby-harbor-hd/lobby-props-v1.png",
+      "use": "Style, perspective and outline reference only; existing project artwork."
+    },
+    {
+      "path": "assets/lobby-harbor-hd/shared/dawn-materials-v3.png",
+      "use": "Palette and terrain rendering style reference for four new Good Valley materials."
+    }
+  ],
+  "licenseNote": "Generated for the project at the owner's request. No external third-party asset files were copied. Existing project reference art remains governed by its original provenance; no independent copyright or legal exclusivity claim is made.",
+  "images": [
+    {
+      "file": "structures.png",
+      "sha256": "fd820d938056b4a25489c5b8b748f7da1ab829c3f04729bd8feedd19f714f0d8",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "sprites": 4
+    },
+    {
+      "file": "props.png",
+      "sha256": "6c44b8ebc32f39d72808a13f060ca7a2e93b01726f68f58f05856228e251818d",
+      "width": 1448,
+      "height": 1086,
+      "alpha": true,
+      "sprites": 12
+    },
+    {
+      "file": "materials.png",
+      "width": 1254,
+      "height": 1254,
+      "alpha": false,
+      "sprites": 0,
+      "materials": 4,
+      "sha256": "47a5e9880be9f8d74759b41d0f1af3ab23ac7bf299f5195fbb3b755fb1d36e05"
+    }
+  ],
+  "rendering": {
+    "perspective": "South-facing frontal HD 2D, elevated camera with visible roof tops; not diamond isometric.",
+    "light": "Upper left",
+    "alpha": "Preserved as generated. Background RGB may remain in alpha=0 pixels; always composite using RGBA.",
+    "atlasBounds": "Manually inspected cells with alpha >40 bounds and 4px safety margins; government roof tip crosses the nominal row boundary and is explicitly captured in its own frame.",
+    "collision": "Not inferred from atlas rectangles. Authoritative physical footprints live in good-valley-map-data.js."
+  }
+}

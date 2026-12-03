@@ -156,7 +156,9 @@ export async function executeCharacterCommand(
   let inventory;
   if(input.action==="inventory.buy"||input.action==="inventory.sell"||input.action==="equipment.equip"||input.action==="equipment.unequip") {inventory=await mutateInventory(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==="combat.claim") inventory=await readInventory(client,characterId);
-  if(!weekly&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
+  // Exploration credit belongs to expedition islands. A neutral battlefield
+  // has no hunt area and must not emit an unknown island achievement event.
+  if(!weekly&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
   const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(weeklyBoss ? {weeklyBoss} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",

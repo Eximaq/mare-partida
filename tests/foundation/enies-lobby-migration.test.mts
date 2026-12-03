@@ -26,6 +26,7 @@ test('the Enies Lobby fingerprints lead through the additive migrations to shipp
  const marineford=readMigration('0078_marineford_hd_map.sql');
  const impel=readMigration('0082_impel_down_hd_map.sql');
  const modular=readMigration('0094_east_blue_modular_maps.sql');
+ const goodValley=readMigration('0098_good_valley_map.sql');
  const world=require('../../world-catalog.cjs').load(),battle=require('../../world-battle.cjs');
  const previousWorld=previous.match(/SET rules_hash='([a-f0-9]{64})'/)?.[1];
  const previousBattle=previous.match(/to_jsonb\('([a-f0-9]{64})'::text\)/)?.[1];
@@ -70,7 +71,9 @@ test('the Enies Lobby fingerprints lead through the additive migrations to shipp
  assert(impelPredecessors.includes("'649378e42f14cb79e393981ccfa5f675128ebbdacf059d5c01e5b8782726d629'"),'Recognize worlds after the merged HUD release');
  const impelWorld=impel.match(/SET rules_hash='([a-f0-9]{64})'/)?.[1];
  assert(impelWorld&&modular.includes("WHERE rules_hash='"+impelWorld+"'"),'Recognize the shipped Impel/HUD world before promoting modular East Blue');
- assert(modular.includes("SET rules_hash='"+world.rulesHash+"'"),'Migration must promote saved worlds to the shipped catalog hash');
+ const modularWorld=modular.match(/SET rules_hash='([a-f0-9]{64})'/)?.[1];
+ assert(modularWorld&&goodValley.includes("WHERE rules_hash='"+modularWorld+"'"),'Recognize saved modular East Blue worlds before adding Good Valley');
+ assert(goodValley.includes("SET rules_hash='"+world.rulesHash+"'"),'Migration must promote saved worlds to the shipped catalog hash');
  const savedBattle={rulesHash:lateBattle,hp:17,pending:{targetId:'fixture',remaining:.3}};
  battle.upgradeBalance(savedBattle);
  assert.deepEqual(savedBattle,{rulesHash:battle.rulesHash,hp:17,pending:{targetId:'fixture',remaining:.3}},'Runtime must promote saved battles and preserve the active attack');

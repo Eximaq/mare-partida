@@ -50,6 +50,7 @@ web_files += ['loguetown-living-data.js', 'loguetown-living-objects.js', 'loguet
 web_files += ['thriller-living-data.js', 'thriller-living-objects.js', 'thriller-living-terrain.js', 'thriller-living-world.js']
 web_files += ['alabasta-living.js', 'prototypes/maps/alabasta/map-data.js', 'prototypes/maps/alabasta/terrain.js', 'prototypes/maps/alabasta/ambient.js']
 web_files += ['east-blue-modular-map-data.js', 'east-blue-modular-world.js']
+web_files += ['good-valley-map-data.js', 'good-valley-terrain.js', 'good-valley-world.js']
 web_files += ['prototypes/maps/dawn/map-data.js', 'prototypes/maps/dawn/terrain.js',
               'prototypes/maps/dawn/wind.js', 'prototypes/maps/dawn/shore-motion.js',
               'prototypes/maps/dawn/world.js']

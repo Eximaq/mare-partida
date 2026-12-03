@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "sheets": {
+    "structures": "structures.png",
+    "props": "props.png"
+  },
+  "frames": {
+    "pirateOutpost": {
+      "sheet": "structures",
+      "rect": [
+        53,
+        13,
+        697,
+        477
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.992
+      ]
+    },
+    "marineOutpost": {
+      "sheet": "structures",
+      "rect": [
+        810,
+        3,
+        672,
+        481
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.992
+      ]
+    },
+    "revolutionaryOutpost": {
+      "sheet": "structures",
+      "rect": [
+        54,
+        513,
+        709,
+        486
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.992
+      ]
+    },
+    "governmentOutpost": {
+      "sheet": "structures",
+      "rect": [
+        827,
+        503,
+        630,
+        498
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.992
+      ]
+    },
+    "ancientArch": {
+      "sheet": "props",
+      "rect": [
+        6,
+        13,
+        351,
+        332
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.988
+      ],
+      "openCenter": true
+    },
+    "fallenMonument": {
+      "sheet": "props",
+      "rect": [
+        368,
+        67,
+        346,
+        269
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.985
+      ]
+    },
+    "brokenColumn": {
+      "sheet": "props",
+      "rect": [
+        730,
+        55,
+        335,
+        285
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.986
+      ]
+    },
+    "cannon": {
+      "sheet": "props",
+      "rect": [
+        1092,
+        63,
+        346,
+        283
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.986
+      ]
+    },
+    "watchtower": {
+      "sheet": "props",
+      "rect": [
+        55,
+        363,
+        259,
+        358
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.989
+      ]
+    },
+    "supplies": {
+      "sheet": "props",
+      "rect": [
+        365,
+        412,
+        337,
+        300
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.987
+      ]
+    },
+    "shipwreck": {
+      "sheet": "props",
+      "rect": [
+        729,
+        367,
+        345,
+        346
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.988
+      ]
+    },
+    "brazier": {
+      "sheet": "props",
+      "rect": [
+        1123,
+        417,
+        292,
+        293
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.986
+      ],
+      "effects": {
+        "fire": [
+          146,
+          66
+        ],
+        "fireOpening": [
+          44,
+          36,
+          206,
+          60
+        ]
+      }
+    },
+    "palm": {
+      "sheet": "props",
+      "rect": [
+        18,
+        733,
+        319,
+        341
+      ],
+      "pivotNormalized": [
+        0.43,
+        0.988
+      ]
+    },
+    "tropicalTree": {
+      "sheet": "props",
+      "rect": [
+        362,
+        734,
+        360,
+        339
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.988
+      ]
+    },
+    "splitCliff": {
+      "sheet": "props",
+      "rect": [
+        730,
+        735,
+        349,
+        333
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.988
+      ],
+      "openCenter": true
+    },
+    "mossRock": {
+      "sheet": "props",
+      "rect": [
+        1088,
+        788,
+        350,
+        263
+      ],
+      "pivotNormalized": [
+        0.5,
+        0.985
+      ]
+    }
+  }
+}
