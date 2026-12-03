@@ -404,11 +404,15 @@
     }
     // The current request and the pose that was actually painted may differ
     // while its replacement is prepared.
-    const worldPoses=new Map();
+    const worldPoses=new Map(),worldRasters=new Map();
+    let worldRasterBytes=0;
+    const worldRasterLimit=32*1024*1024;
     const peerPoses=new Map(),peerStates=new Map(),peerQueue=new Map();
     let peerLoading=null,peerDraws=0;
     let worldRequest=null,worldDrawn=null,worldWarm=null,worldPrime=null,waitingPrime=null;
     const worldDirections=['north','east','south','west'];
+    const cueDirections={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
+    const nonVisualSlots=new Set(['necklace','ring','belt','charm','akuma_no_mi']);
     const locomotion=action=>action==='idle'||action==='walk';
     const visualIdentity=(player,includeCosmetics=true,includeLook=true,includeEquipment=true)=>{
       player=nativeFallbackPlayer(player);
@@ -416,7 +420,7 @@
       const look=Cosmetics?.read?.(player)??player.appearance96;
       return JSON.stringify([
       player.classId,player.factionId,includeLook?look:(look?.gender??'masculino'),includeLook?player.paperDollLook:null,
-      includeEquipment?Object.entries(player.equipment||{}).filter(([,item])=>item!=null).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]):null,
+      includeEquipment?Object.entries(player.equipment||{}).filter(([slot,item])=>item!=null&&!nonVisualSlots.has(slot)).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]):null,
       Headgear.hidden(includeCosmetics?player:{...player,cosmetics:null}),!!player.zoanTransformed,
       includeCosmetics?root.MareCosmeticArt?.selection(player):!!player.preferences?.hideHeadgear
       ]);
@@ -495,6 +499,8 @@
     }
     function clearWorldVisual(){
       for(const entry of worldPoses.values())releaseWorldPose(entry);
+      for(const shared of worldRasters.values())releaseRaster(shared);
+      worldRasters.clear();worldRasterBytes=0;
       worldPrime=null;
       waitingPrime=null;
       worldRequest=null;
@@ -551,19 +557,29 @@
           const source=selectWorldHDOnly(nativeHD,weaponCatalog,player,options);
           if(!source)throw Object.assign(Error('Sem fonte HD: '+options.action+' / '+options.direction),{code:'no-hd-pose'});
           const plan=!entry.peer&&sameWorldIdentity(entry,worldPrime)?worldPrime:null;
-          const physical=plan&&nativeHD.sourceKeyFor&&JSON.stringify([
-            nativeHD.sourceKeyFor(source,player),source.resolvedAction??source.action,options.direction,!!options.weaponless
+          const physical=plan&&nativeHD.bakedSourceKeyFor&&JSON.stringify([
+            entry.revision,nativeHD.bakedSourceKeyFor(source,player,positions),options.direction,!!options.weaponless
           ]);
-          const cached=physical&&plan.physical.get(physical);
-          if(cached)bundle=retainWorldBundle(cached,options);
+          const cached=physical&&worldRasters.get(physical);
+          if(cached){
+            worldRasters.delete(physical);worldRasters.set(physical,cached);
+            bundle=retainWorldBundle(cached,options);
+          }
           else{
             bundle=await nativeHD.prepareConfiguration([pose],{signal,positions,bakePositions:true,
-              compactFrames:!!(plan||entry.peer),resolve:()=>({...pose,source})});
+              compactFrames:!!(plan||entry.peer),priority:entry===worldRequest,resolve:()=>({...pose,source})});
             signal.throwIfAborted();
-            if(physical&&!hasFailedSlot(bundle)&&!bundle.coverage?.some(row=>row.omitted?.length||row.unsupported?.length)){
-              const shared={bundle,options,users:0,drop:()=>plan.physical.delete(physical)};
-              plan.physical.set(physical,shared);
+            if(physical&&bundle.byteSize>0&&bundle.byteSize<=worldRasterLimit&&!hasFailedSlot(bundle)&&
+                !bundle.coverage?.some(row=>row.omitted?.length||row.unsupported?.length)){
+              const shared={bundle,options,users:1};
+              const previous=worldRasters.get(physical);
+              if(previous){worldRasterBytes-=previous.bundle.byteSize;releaseRaster(previous);worldRasters.delete(physical);}
+              worldRasters.set(physical,shared);worldRasterBytes+=bundle.byteSize;
               bundle=retainWorldBundle(shared,options);
+              while(worldRasterBytes>worldRasterLimit||worldRasters.size>24){
+                const [key,oldest]=worldRasters.entries().next().value;
+                worldRasters.delete(key);worldRasterBytes-=oldest.bundle.byteSize;releaseRaster(oldest);
+              }
             }
           }
           for(const reason of bundle.positionView?.(options)?.diagnostics||[])diagnose(Error(reason),{consumer:'hd-position',asset:source.id});
@@ -608,7 +624,7 @@
       }
       if(entry){
         cache.delete(key);cache.set(key,entry);
-        if(publish)worldRequest=entry;
+        if(publish){worldRequest=entry;if(sameWorldIdentity(entry,worldPrime))drainWorldPrime(worldPrime);}
         if(entry.retryAt!==null&&!entry.promise&&performance.now()>=entry.retryAt){
           entry.retries++;
           (peer?enqueuePeerPose:enqueueWorldPose)(entry);
@@ -635,6 +651,7 @@
       enqueueWorldPose(entry);
       return entry;
     }
+    function releaseRaster(shared){if(--shared.users===0)shared.bundle.release();}
     function retainWorldBundle(shared,options){
       const raster=shared.bundle,route=o=>({...o,action:shared.options.action});
       shared.users++;
@@ -651,7 +668,7 @@
         release(){
           if(released)return;
           released=true;
-          if(--shared.users===0){shared.drop();raster.release();}
+          releaseRaster(shared);
         }
       };
     }
@@ -665,16 +682,19 @@
       drainWorldPrime(worldPrime);
     }
     function drainWorldPrime(plan){
-      if(plan!==worldPrime||plan.running||!plan.queue.size)return;
-      const next=plan.queue.get(worldRequest?.key)||
+      if(plan!==worldPrime||!plan.queue.size)return;
+      const foreground=plan.queue.get(worldRequest?.key);
+      const lane=foreground?'foreground':'running';
+      if(plan[lane])return;
+      const next=foreground||
         [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat&&entry.options.direction===plan.facing)||
         [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat)||plan.queue.values().next().value;
       plan.queue.delete(next.key);
-      plan.running=next;
+      plan[lane]=next;
       void prepareWorldPose(next).finally(()=>{
         next.settle?.();next.settle=null;next.promise=null;
         if(next.retryAt!==null)plan.retryAt=Math.min(plan.retryAt,next.retryAt);
-        plan.running=null;
+        plan[lane]=null;
         drainWorldPrime(plan);
       });
     }
@@ -701,7 +721,7 @@
         const reason=entry?.reason||(hasFailedSlot(entry?.bundle)?'slot-load-failed':null);
         if(reason)failed.push({action:pose.action,direction:pose.direction,reason});
       }
-      return {state:settled<plan.planned.size||plan.queue.size||plan.running?'loading':failed.length?'degraded':'ready',
+      return {state:settled<plan.planned.size||plan.queue.size||plan.running||plan.foreground?'loading':failed.length?'degraded':'ready',
         readyWalks:worldDirections.filter(dir=>readyWalks.includes(dir)),readyIdles:worldDirections.filter(dir=>readyIdles.includes(dir)),
         prepared,total:plan.planned.size,failed,essentialReady:essentialPosesSettled(plan)};
     }
@@ -716,12 +736,12 @@
         const previous=worldPrime,displayed=worldDrawn?.entry;
         // Hold the exact published pose during a wardrobe-only change.
         const handoff=!sameWorldIdentity(displayed,scope)&&displayed?.bundle&&displayed.revision===revision&&
-          visualIdentity(displayed.player,false)===visualIdentity(player,false)?displayed:null;
+          visualIdentity(displayed.player,false,true,false)===visualIdentity(player,false,true,false)?displayed:null;
         const priorLook=previous?.lookFallback||displayed;
         const lookFallback=priorLook?.bundle&&priorLook.revision===revision&&
           visualIdentity(priorLook.player,true,false)===visualIdentity(player,true,false)&&
           !sameWorldIdentity(priorLook,scope)?priorLook:null;
-        worldPrime={...scope,handoff,lookFallback,planned:new Map(),queue:new Map(),physical:new Map(),running:null,retryAt:Infinity};
+        worldPrime={...scope,handoff,lookFallback,planned:new Map(),queue:new Map(),running:null,foreground:null,retryAt:Infinity};
         if(previous)for(const entry of worldPoses.values())if(entry!==handoff&&!sameWorldIdentity(entry,scope)&&
             !(entry.bundle&&sameWorldIdentity(entry,lookFallback))&&
             (sameWorldIdentity(entry,previous)||sameWorldIdentity(entry,previous.lookFallback)||entry===previous.handoff)){
@@ -732,6 +752,8 @@
       const plan=worldPrime;
       plan.facing=directionOf(direction);
       if(plan.actions!==actions){
+        const previous=plan.planned;
+        plan.planned=new Map();
         plan.actions=actions;
         const directions=[plan.facing,...worldDirections.filter(value=>value!==plan.facing)].filter(value=>worldDirections.includes(value));
         const needsFreeHands=hidesWeapon(player,{weaponless:true})&&actions.some(spec=>spec?.weaponless);
@@ -744,6 +766,9 @@
           const options={action:variant.action,direction,weaponless:!!variant.weaponless,consumer:'world'};
           const key=worldPoseKey(player,options,identity,revision);
           plan.planned.set(key,{...options,key,required:variant.required||!!plan.planned.get(key)?.required,combat:!locomotion(variant.action)});
+        }
+        for(const [key] of previous)if(!plan.planned.has(key)){
+          const removed=worldPoses.get(key);if(removed&&removed!==worldRequest)releaseWorldPose(removed,'action-no-longer-planned');
         }
         // Start with the visible idle, then warm the attacks in all directions.
         // The draw loop can still promote the walk the user is actually making.
@@ -793,21 +818,39 @@
         if(candidate.options.direction===requested.options.direction)return candidate;
         otherDirection=candidate;
       }
-      return keepPrevious?previous:otherDirection;
+      return locomotion(requested.options.action)?otherDirection:null;
+    }
+    function drawPendingAction(ctx,options){
+      if(!options.timing?.locked||locomotion(worldAction(options.action)))return;
+      const progress=Math.max(0,Math.min(1,options.progress??0));
+      const direction=cueDirections[options.direction];
+      if(!direction)return;
+      const [dx,dy]=direction,x=options.x+dx*18,y=options.y+dy*9;
+      // A short motion cue marks the accepted action while its HD frames load.
+      ctx.save();
+      ctx.globalAlpha*=1-progress*.6;
+      ctx.strokeStyle='#e2c594';ctx.lineWidth=2;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x-dx*4-dy*4,y-dy*4+dx*4);
+      ctx.lineTo(x+dx*5,y+dy*5);ctx.lineTo(x-dx*4+dy*4,y-dy*4-dx*4);ctx.stroke();
+      ctx.restore();
     }
     function drawWorldVisual(ctx,options,player=worldRequest?.player,{publish=true}={}){
       if(!player)return false;
       const drawOptions={...options,direction:directionOf(options.direction)};
       const classVisualFallback=isClassVisual(player)&&!player.zoanTransformed;
-      if(root.MareVisualCompletoRenderer?.equipped(player)){
-        const drawn=root.MareVisualCompletoRenderer.draw(ctx,player,drawOptions);
+      const complete=root.MareVisualCompletoRenderer;
+      if(complete?.equipped(player)){
+        const drawn=complete.draw(ctx,player,drawOptions);
         if(drawn||!classVisualFallback){
-          if(publish)worldDrawn=null;
+          if(publish){
+            worldDrawn=null;
+            if(!drawn||drawOptions.timing?.locked&&!complete.combatReady(player,drawOptions))drawPendingAction(ctx,drawOptions);
+          }
           return drawn;
         }
         player=nativeFallbackPlayer(player);
       }
-      if(waitingPrime&&!approvedLoaded)return false;
+      if(waitingPrime&&!approvedLoaded){if(publish)drawPendingAction(ctx,drawOptions);return false;}
       const action=worldAction(options.action),weaponless=action!=='idle'&&!!options.weaponless;
       const requested=requestWorldVisual(player,{action,direction:drawOptions.direction,weaponless,consumer:'world'},{publish});
       const exact={...drawOptions,action,weaponless};
@@ -816,14 +859,14 @@
       const plan=sameWorldIdentity(worldPrime,requested)?worldPrime:null;
       if(publish&&plan?.lookFallback){
         const previous=retainedAppearancePose(plan,exact);
-        if(!requested.bundle||plan.queue.size||plan.running||worldPreparation().failed.length){
+        if(!requested.bundle){
           // Use the same direction, phase and pose of the prior outfit during
           // an appearance-only refresh. No idle substitution during a swing.
           if(previous?.bundle.draw(ctx,previous.player,exact)){
             worldDrawn={entry:previous,at:now,time:exact.time,progress:exact.progress,timing:exact.timing};
             return true;
           }
-        }else{
+        }else if(worldPreparation().essentialReady){
           const fallback=plan.lookFallback;plan.lookFallback=null;
           for(const entry of worldPoses.values())if(sameWorldIdentity(entry,fallback)){
             if(plan.handoff===entry)plan.handoff=null;
@@ -834,11 +877,11 @@
       if(!requested.bundle?.draw(ctx,player,exact)){
         if(!publish)return false;
         const held=sameWorldIdentity(worldPrime,requested)?worldPrime.handoff:null;
-        if(held?.bundle&&held.hidesWeapon===requested.hidesWeapon&&
+        if(locomotion(action)&&held?.bundle&&held.hidesWeapon===requested.hidesWeapon&&
             held.options.action===action&&held.options.direction===exact.direction&&
             held.bundle.draw(ctx,held.player,exact))return true;
         painted=continuityPose(requested);
-        if(!painted)return false;
+        if(!painted){drawPendingAction(ctx,exact);return false;}
         const previous=worldDrawn?.entry===painted?worldDrawn:null;
         // Use the held route's own animation clock. Attack progress and
         // contact timing only belong to the attack they were computed for.
@@ -846,7 +889,9 @@
           ?{time:(previous?.time??0)+(now-(previous?.at??now))/1000,progress:null,timing:null}
           :{time:previous?.time,progress:previous?.progress,timing:previous?.timing};
         paintOptions={...drawOptions,...painted.options,...clock};
-        if(!painted.bundle.draw(ctx,player,paintOptions))return false;
+        const drawn=painted.bundle.draw(ctx,player,paintOptions);
+        drawPendingAction(ctx,exact);
+        if(!drawn)return false;
       }
       if(publish){
         if(worldPrime?.handoff&&sameWorldIdentity(painted,worldPrime)){

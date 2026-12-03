@@ -95,6 +95,13 @@
       snapshot=next;received=now;return snap;
     }};
   }
+  function attackVisualTiming(event,serverNow,fallbackDuration){
+    const duration=Number.isFinite(event.duration)&&event.duration>0?event.duration:fallbackDuration;
+    const elapsed=Number.isFinite(event.startedAt)&&Number.isFinite(serverNow)
+      ?Math.max(0,(serverNow-event.startedAt)/1000):0;
+    return elapsed<duration?{duration,elapsed}:null;
+  }
+
   // Keep one monotonic playback clock per peer. Party frames arrive less often
   // than some swings last, so present the recent timeline on a short buffer.
   function createPeerAttackPresentation(delay=850){
@@ -847,6 +854,6 @@
       run,
     };
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
 })(globalThis);
