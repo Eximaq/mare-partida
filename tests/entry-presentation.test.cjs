@@ -11,7 +11,7 @@ const settle = async () => {
 
 // Execute the real account and presentation scripts. Only browser DOM/network
 // boundaries are represented here; browser layout is verified separately.
-function page({ recovery = false, deferRequest = false, reducedMotion = false } = {}) {
+function page({ recovery = false, deferRequest = false, reducedMotion = false, artwork = false } = {}) {
   const elements = new Map(), requests = [], redirects = [], changes = [];
   const modes = [];
   function element(id, dataset = {}) {
@@ -55,15 +55,31 @@ function page({ recovery = false, deferRequest = false, reducedMotion = false } 
   get('reset-form').hidden = true;
   let authenticated = false, releaseRequest;
   const pending = deferRequest ? new Promise(resolve => { releaseRequest = resolve; }) : Promise.resolve();
+  const documentEvents = new EventTarget(), windowEvents = new EventTarget();
   const document = {
     hidden: false,
     getElementById: get,
     querySelectorAll: () => modes,
-    addEventListener() {},
+    addEventListener: documentEvents.addEventListener.bind(documentEvents),
   };
-  const window = { addEventListener() {} };
+  const window = { addEventListener: windowEvents.addEventListener.bind(windowEvents) };
+  const rafs = new Map(), width = 2560, height = 1440;
+  let nextRaf = 0, draws = 0;
+  const noOp = () => {};
+  const ctx = new Proxy({drawImage() { draws++; }, createRadialGradient: () => ({addColorStop: noOp}), createLinearGradient: () => ({addColorStop: noOp})}, {
+    get(target, key) { return target[key] ?? noOp; },
+  });
+  const canvas = get('world-bg');
+  canvas.width = 1;
+  canvas.height = 1;
+  canvas.getContext = () => ctx;
   const context = {
     window, document, URL, AbortSignal,
+    innerWidth: width, innerHeight: height, devicePixelRatio: 3,
+    addEventListener: window.addEventListener,
+    Image: class { set src(value) { this.height = 810; this.width = 1440; queueMicrotask(() => this.onload()); } },
+    requestAnimationFrame(fn) { rafs.set(++nextRaf, fn); return nextRaf; },
+    cancelAnimationFrame(id) { rafs.delete(id); },
     MutationObserver: class {
       constructor(callback) { this.callback = callback; }
       observe(target) { changes.push({ callback: this.callback, target }); }
@@ -92,9 +108,19 @@ function page({ recovery = false, deferRequest = false, reducedMotion = false } 
     },
   };
   runInNewContext(readFileSync(resolve(app, 'login.js'), 'utf8'), context);
+  if (artwork) {
+    runInNewContext(readFileSync(resolve(app, 'entry-background.js'), 'utf8'), context);
+    window.KaizokuBackground = context.KaizokuBackground;
+  }
   const presentation = resolve(app, 'entry-presentation.js');
   if (existsSync(presentation)) runInNewContext(readFileSync(presentation, 'utf8'), context);
-  return { get, requests, redirects, releaseRequest, document };
+  return {
+    get, requests, redirects, releaseRequest, document, canvas, rafs,
+    windowEvent: type => windowEvents.dispatchEvent(new Event(type)),
+    visibility: hidden => { document.hidden = hidden; documentEvents.dispatchEvent(new Event('visibilitychange')); },
+    paint: time => { const batch = [...rafs.values()]; rafs.clear(); batch.forEach(fn => fn(time)); },
+    draws: () => draws,
+  };
 }
 
 test('approved account modes expose recovery and signup without intercepting real authentication', async () => {
@@ -169,4 +195,42 @@ test('password reset retains the native reset flow and returns to the approved l
   assert.equal(p.get('new-password').value, '');
   assert.equal(p.get('status').textContent, 'Senha alterada. Entre novamente.');
   assert.equal(p.get('panel-title').textContent, 'Bem-vindo a bordo');
+});
+
+test('login canvas has one bounded backing store and stops when the document leaves view', async () => {
+  const p = page({ artwork: true });
+  await settle();
+  assert.equal(p.draws(), 0, 'first paint is deferred to one animation callback');
+  assert.equal(p.rafs.size, 1);
+  assert(p.canvas.width * p.canvas.height <= 1440 * 810);
+  p.paint(50);
+  assert.equal(p.draws(), 152);
+  p.windowEvent('resize');
+  assert.equal(p.draws(), 152, 'unchanged dimensions cause no duplicate draw');
+  p.visibility(true);
+  assert.equal(p.rafs.size, 0);
+  assert.deepEqual([p.canvas.width, p.canvas.height], [1, 1]);
+  p.windowEvent('resize');
+  assert.equal(p.draws(), 152);
+  p.visibility(false);
+  assert.equal(p.rafs.size, 1);
+  p.windowEvent('pagehide');
+  assert.equal(p.rafs.size, 0);
+  assert.deepEqual([p.canvas.width, p.canvas.height], [1, 1]);
+  p.windowEvent('pageshow');
+  assert.equal(p.rafs.size, 1);
+  p.paint(100);
+  assert.equal(p.draws(), 304);
+  assert.deepEqual(p.requests.map(r => r.path), ['/v1/me']);
+});
+
+test('reduced motion paints the login artwork once with no animation loop', async () => {
+  const p = page({ artwork: true, reducedMotion: true });
+  await settle();
+  assert.equal(p.rafs.size, 0);
+  assert.equal(p.draws(), 152);
+  p.windowEvent('resize');
+  assert.equal(p.draws(), 152);
+  p.get('motion-toggle').emit('click');
+  assert.equal(p.rafs.size, 1);
 });
