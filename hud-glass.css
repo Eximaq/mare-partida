@@ -4291,18 +4291,88 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 .box-quantity { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 #dialogBody .box-quantity input { color: #ede9df; background: #101215; border: 1px solid #8e704477; border-radius: .3rem; padding: .25rem; width: 4rem; }
 
-/* Oferta do Coby. A área de compra usa as coordenadas da própria arte. */
 #app.hud-nautical .coby-offer-dock {
+  --offer-width: 104px;
+  --beta-height: 27px;
+  --coby-height: 34px;
+  --coby-portrait: 26px;
   position: fixed; inset: calc(var(--profile-bottom) + 38px) auto auto max(var(--hud-edge), env(safe-area-inset-left));
-  z-index: 29; display: grid; width: var(--promotion-width, max-content); gap: 2px;
+  z-index: 29; display: grid; width: var(--offer-width); gap: 6px;
 }
 #app.hud-nautical .coby-offer-trigger {
-  display: grid; place-items: center; justify-self: start; width: 112px; min-height: 44px;
-  padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  width: 100%;
+  height: var(--coby-height);
+  min-height: 0;
+  padding: 2px 9px 2px 3px;
+  border: 1px solid #ddbc65cc;
+  border-radius: 9999px;
+  background: rgba(20, 24, 30, 0.85) linear-gradient(110deg, #ffffff19, transparent 60%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
-#app.hud-nautical .coby-offer-dock.beta-offer-dock .coby-offer-trigger { width: 100%; }
-.coby-offer-trigger img { display: block; width: 100%; height: auto; }
-.coby-offer-trigger:hover img { filter: brightness(1.12); }
+#app.hud-nautical .coby-offer-trigger:is(:hover, :focus-visible) {
+  background-color: rgba(28, 33, 42, 0.92);
+  border-color: rgba(253, 230, 138, 0.9);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 10px rgba(212, 175, 55, 0.2);
+  transform: translateY(-1px);
+}
+#app.hud-nautical .coby-offer-trigger:active { transform: none; }
+.hud-companion-avatar {
+  box-sizing: border-box;
+  display: block;
+  width: var(--coby-portrait);
+  height: var(--coby-portrait);
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid #d4af37;
+  border-radius: 50%;
+  background: #0f172a;
+}
+.hud-companion-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The existing artwork has the portrait on its left. Crop inside its old frame. */
+  object-position: 4.1% 50%;
+  transform-origin: 50% 44%;
+  transform: scale(1.58);
+}
+.hud-companion-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #fef3c7;
+  font: 700 14px/1.2 Inter, system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+@media (max-width: 760px), (max-width: 950px) and (max-height: 520px) {
+  #app.hud-nautical .coby-offer-dock {
+    --offer-width: 94px;
+    --beta-height: 26px;
+    --coby-height: 32px;
+    --coby-portrait: 24px;
+    gap: 5px;
+  }
+  .hud-companion-name { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app.hud-nautical .coby-offer-trigger { transition: none; }
+  #app.hud-nautical .coby-offer-trigger:is(:hover, :focus-visible) { transform: none; }
+}
+/* The purchase hotspot follows the existing offer art. */
 .coby-offer-dialog {
   box-sizing: border-box; width: min(556px, calc(100vw - 24px), calc((100dvh - 100px) * .800285 + 18px));
   max-height: calc(100dvh - 12px); padding: 8px; border: 1px solid #b99b5866; border-radius: 11px;

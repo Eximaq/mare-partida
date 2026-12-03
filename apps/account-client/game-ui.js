@@ -325,7 +325,7 @@
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-controls', 'betaAnnouncementDialog');
     trigger.setAttribute('aria-expanded', 'false');
-    trigger.innerHTML = '<img src="/online/art/beta-button.png" alt="" width="2172" height="724" decoding="async" draggable="false">';
+    trigger.textContent = 'BETA';
     const dock = document.getElementById('cobyOfferDock') || document.createElement('div');
     const originalInlineStyle = dock.style.cssText;
     if(!dock.isConnected)anchorProfile.after(dock);

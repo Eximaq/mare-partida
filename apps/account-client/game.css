@@ -40,40 +40,35 @@ body.online-game #devLauncher { display:none!important; }
   #onlinePerformance { top: auto; bottom: max(5px, env(safe-area-inset-bottom)); right: 8px; left: auto; transform: none; }
 }
 
-/* The promotional buttons are stacked independently of the character profile. */
-.beta-offer-dock { --promotion-width: 138px; position: fixed; z-index: 29; display: grid; width: var(--promotion-width); gap: 2px; }
+/* BETA stays directly accessible above the Coby offer. */
+.beta-offer-dock { position: fixed; z-index: 29; display: grid; width: var(--offer-width, 104px); gap: 6px; }
+.beta-offer-dock.beta-unplaced { visibility: hidden; }
 #betaAnnouncementToggle {
-  display: grid;
+  box-sizing: border-box;
+  display: inline-flex;
   align-items: center;
-  width: var(--promotion-width);
-  height: 46px;
+  justify-content: center;
+  width: 100%;
+  height: var(--beta-height, 27px);
   min-height: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  box-shadow: none;
+  padding: 0 8px;
+  border: 1px solid #ddbc65cc;
+  border-radius: 9999px;
+  background: linear-gradient(110deg, rgba(154, 38, 43, 0.85), rgba(73, 20, 24, 0.94));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px rgba(255, 238, 185, 0.18), 0 2px 7px #0006;
+  color: #fef3c7;
+  font: 700 13px/1 Inter, system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 2px #451a1a;
   cursor: pointer;
   touch-action: manipulation;
 }
-.beta-offer-dock.beta-unplaced { visibility: hidden; }
-#betaAnnouncementToggle img {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: auto;
-  pointer-events: none;
-}
+#betaAnnouncementToggle:hover { border-color: #f0d281; filter: brightness(1.1); }
+#betaAnnouncementToggle:active { filter: brightness(0.95); }
 #betaAnnouncementToggle:focus-visible,
 #betaAnnouncementDialog .beta-close:focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
-@media (max-width: 760px) {
-  .beta-offer-dock { --promotion-width: 96px; }
-  #betaAnnouncementToggle { height: 32px; }
-}
-@media (max-width: 350px) {
-  .beta-offer-dock { --promotion-width: 72px; }
-}
 #betaAnnouncementDialog {
   --beta-art-size: min(860px, calc(100dvw - 24px), calc(100dvh - 90px));
   box-sizing: content-box;
