@@ -1,0 +1,28 @@
+{
+  "fonts": [
+    {
+      "file": "Cinzel.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf",
+      "bytes": 125468,
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "file": "Cinzel-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/OFL.txt",
+      "bytes": 4383,
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "file": "Manrope.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf",
+      "bytes": 164700,
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "file": "Manrope-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt",
+      "bytes": 4387,
+      "license": "SIL Open Font License 1.1"
+    }
+  ]
+}

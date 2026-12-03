@@ -2,100 +2,102 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#081d25">
-  <title>Acesso à conta · Kaizoku Idle</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08212b">
+  <meta name="description" content="Escolha sua facção, desperte seu Haki e escreva sua lenda nos mares de Kaizoku Idle.">
+  <title>Kaizoku Idle — Sua lenda começa no mar</title>
+  <link rel="preload" href="/assets/ui/entry/fonts/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/ui/entry/fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/online/login.css">
+  <script defer src="/online/entry-background.js"></script>
   <script defer src="/online/login.js"></script>
+  <script defer src="/online/entry-presentation.js"></script>
 </head>
 <body>
-  <main class="harbor">
-    <hgroup class="identity">
-      <h1>
-        <img src="./art/kaizoku-idle.webp" alt="Kaizoku Idle" width="1000" height="391" fetchpriority="high">
-        <svg class="logo-voyage" viewBox="0 0 1000 391" aria-hidden="true" focusable="false">
+  <a class="skip-link" href="#account">Ir para o acesso ao jogo</a>
+  <canvas id="world-bg" aria-hidden="true"></canvas>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 5.1a16 16 0 0 0-4-1.2l-.5 1a15 15 0 0 0-4.8 0l-.5-1a16 16 0 0 0-4 1.2C2.6 8.8 1.7 12.4 2 16a16 16 0 0 0 4.9 2.5l1.2-1.7-1.7-.8.4-.3a13.4 13.4 0 0 0 10.4 0l.4.3-1.7.8 1.2 1.7A16 16 0 0 0 22 16c.3-3.6-.6-7.2-3.1-10.9Z"/><g fill="#112a3c"><ellipse cx="8.6" cy="12.5" rx="1.6" ry="1.9"/><ellipse cx="15.4" cy="12.5" rx="1.6" ry="1.9"/></g></symbol>
+    <symbol id="icon-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle fill="currentColor" cx="17.5" cy="6.7" r="1"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M3 5H21V19H3Z M3 6L12 13L21 6"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M5 10H19V21H5Z M8 10V7C8 1 16 1 16 7V10 M12 14V17"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12Q12 1 22 12Q12 23 2 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="icon-compass" viewBox="0 0 24 24"><circle fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" cx="12" cy="12" r="10"/><path fill="currentColor" d="M16 6L14 14L6 18L10 10Z"/><path fill="#17344a" d="M16 6L12 12L10 10Z"/></symbol>
+    <symbol id="icon-fruit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M12 6C5 1 0 11 6 19C9 23 13 20 15 21C22 20 24 8 17 6C15 5 14 6 12 6 M12 6C12 1 18 0 19 3 M9 10C5 8 5 15 9 14C12 13 9 10 8 12 M16 11C13 9 13 16 17 15C20 14 17 11 16 13"/></symbol>
+    <symbol id="icon-waves" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 9c3-4 4 4 7 0s4 4 7 0 4 3 6 0M2 14c3-4 4 4 7 0s4 4 7 0 4 3 6 0M2 19c3-4 4 4 7 0s4 4 7 0 4 3 6 0"/></g></symbol>
+    <symbol id="icon-flag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M5 22V2 M5 3C11 0 15 8 21 4V16C15 20 11 12 5 15"/><circle fill="currentColor" cx="13" cy="9" r="2.4"/><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" d="M10 13L17 8M10 8L17 13"/></symbol>
+  </svg>
+
+  <div class="page-shell">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Kaizoku Idle, início"><img src="/assets/ui/entry/logo-kaizoku-idle.png" width="2005" height="784" alt="Kaizoku Idle" fetchpriority="high"></a>
+      <p class="masthead-caption"><span>One Piece</span><span>RPG idle</span></p>
+    </header>
+
+    <main class="entry-layout">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow"><span aria-hidden="true"></span>Um RPG no universo de One Piece</p>
+        <h1 id="hero-title"><span class="hero-title-first">Sua lenda</span><span class="hero-title-second">começa no mar.</span></h1>
+        <p class="hero-copy"><span>Escolha sua facção. Desperte seu Haki.</span><span>O próximo capítulo dessa era é seu.</span></p>
+        <ul class="world-features" aria-label="Explore Kaizoku Idle">
+          <li><svg aria-hidden="true"><use href="#icon-flag"/></svg><span><strong>4 facções</strong><small>Escolha seu caminho</small></span></li>
+          <li><svg aria-hidden="true"><use href="#icon-fruit"/></svg><span><strong>Akuma no Mi</strong><small>Desperte seu poder</small></span></li>
+          <li><svg aria-hidden="true"><use href="#icon-compass"/></svg><span><strong>Mundo vivo</strong><small>Explore os mares</small></span></li>
+        </ul>
+      </section>
+
+      <section id="account" class="account-panel" aria-labelledby="panel-title">
+        <svg class="panel-frame" viewBox="-1 -1 398 556" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <defs>
-            <!-- Clockwise around the brim, crown, lettering, right-hand rope and IDLE plaque. -->
-            <path id="logo-coast" pathLength="100" d="
-              M 16 147
-              C 15 139 38 120 53 107 Q 59 102 55 90
-              C 47 47 87 2 130 -5 Q 166 -12 191 17 Q 196 24 203 22
-              C 225 10 246 5 253 16 Q 261 26 246 42
-              Q 237 54 251 53 L 298 53 Q 318 53 327 66
-              Q 334 76 335 63 Q 336 51 348 51 L 487 51
-              Q 502 51 511 47 Q 531 38 547 57
-              Q 552 61 560 55 Q 606 24 652 54 Q 660 61 668 53
-              Q 681 43 699 52 L 739 52 Q 751 52 751 72
-              Q 751 81 758 65 Q 764 51 777 51 L 937 51
-              Q 955 51 955 68 L 955 186 Q 955 193 964 199
-              C 1002 227 998 274 967 291 Q 944 305 915 292
-              Q 908 288 899 297 C 858 343 793 333 755 294
-              Q 743 280 742 296 L 741 315 Q 740 323 730 327
-              Q 720 334 737 336 Q 748 338 747 350 L 746 373
-              Q 745 393 725 393 L 517 393 Q 497 393 493 382
-              Q 490 375 482 383 Q 473 393 459 393 L 284 393
-              Q 259 393 259 375 L 260 351 Q 260 335 274 333
-              Q 282 332 280 319 L 279 307 Q 277 291 264 301
-              C 223 341 157 339 128 300 Q 123 292 111 296
-              C 60 310 25 277 34 235 Q 40 208 65 195
-              Q 71 192 71 181 L 71 151 Q 71 143 60 149
-              C 42 157 18 166 16 147 Z"/>
+            <linearGradient id="entry-panel-fill" x1="0" y1="0" x2="396" y2="554" gradientUnits="userSpaceOnUse"><stop stop-color="#16374a" stop-opacity=".97255"/><stop offset=".45" stop-color="#0b2538" stop-opacity=".98039"/><stop offset="1" stop-color="#061725" stop-opacity=".98824"/></linearGradient>
           </defs>
-          <use href="#logo-coast" class="voyage-wake" stroke-dasharray="2.5 97.5">
-            <animate attributeName="stroke-dashoffset" values="2.5;-97.5" dur="24s" repeatCount="indefinite"/>
-          </use>
-          <g class="voyage-ship">
-            <animateMotion dur="24s" rotate="auto" repeatCount="indefinite"><mpath href="#logo-coast"/></animateMotion>
-            <g class="ship-art" stroke-linejoin="round">
-              <path d="M-22 -8 Q-1 -17 27 0 Q3 17 -22 8 Q-26 0 -22 -8Z" fill="#864221" stroke="#39261e" stroke-width="3"/>
-              <path d="M-19 -6 Q1 -13 23 0 Q2 12 -19 6Z" fill="#cc9149" stroke="#f2c878" stroke-width="2"/>
-              <path d="M-12 -9 Q-4 -1 -12 9 Q2 10 7 2 Q5 -6 -12 -9Z" fill="#f5dfaa" stroke="#614631" stroke-width="1.6"/>
-              <path d="M-3 -12 Q4 -1 -3 12 Q14 10 16 1 Q14 -8 -3 -12Z" fill="#fff1c8" stroke="#614631" stroke-width="1.6"/>
-              <path d="M0 -10 Q2 0 0 10" fill="none" stroke="#d3b57e" stroke-width="1.5"/>
-              <path d="M4 0 L-8 -3 -16 1 -7 3Z" fill="#bd4638" stroke="#653121"/>
-            </g>
-          </g>
+          <path class="panel-fill" d="M14 0H382L396 14V540L382 554H14L0 540V14Z" fill="url(#entry-panel-fill)"/>
+          <path d="M14 0H382L396 14V540L382 554H14L0 540V14Z" fill="none" stroke="#b99d63" stroke-opacity=".36863"/>
+          <path d="M17 6H379L390 17V537L379 548H17L6 537V17Z" fill="none" stroke="#b7b589" stroke-opacity=".08235"/>
+          <path d="M-1 26V7L7 -1H26M397 26V7L389 -1H370M-1 528V547L7 555H26M397 528V547L389 555H370" fill="none" stroke="#d0ab63" stroke-width="1.4"/>
+          <g fill="#c8a461"><circle cx="8" cy="8" r="1.6"/><circle cx="388" cy="8" r="1.6"/><circle cx="8" cy="546" r="1.6"/><circle cx="388" cy="546" r="1.6"/></g>
         </svg>
-      </h1>
-      <p class="game-intro">
-        <strong>Do Porto das Correntes à&nbsp;Ilha Dawn</strong>
-        A Patrulha de Dawn paga em Berry por seis inimigos derrotados. Na volta, leve sua arma à forja.
-      </p>
-    </hgroup>
-    <section id="account" aria-labelledby="panel-title">
-      <h2 id="panel-title">Entrar no jogo</h2>
-      <p id="status" role="status" aria-live="polite"></p>
-      <div id="login-view">
-        <nav class="modes" aria-label="Acesso à conta">
-          <button type="button" data-mode="login" aria-pressed="true">Entrar</button>
-          <button type="button" data-mode="signup" aria-pressed="false">Criar conta</button>
-        </nav>
-        <form id="login-form">
-          <label for="email">E-mail</label>
-          <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="voce@exemplo.com" required>
-          <div id="password-field">
-            <div class="password-label">
-              <label for="password">Senha</label>
-              <button type="button" class="recover" data-mode="recover" aria-pressed="false">Recuperar acesso</button>
+        <span class="panel-medallion" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#102b3d" stroke="#d1b273" stroke-width="1.3"/><use href="#icon-compass" x="8" y="8" width="28" height="28"/></svg></span>
+        <header class="panel-heading">
+          <h2 id="panel-title">Bem-vindo a bordo</h2>
+          <p id="panel-description">Seu próximo destino espera por você.</p>
+        </header>
+        <div id="login-view">
+          <nav class="modes" aria-label="Acesso à conta">
+            <button type="button" data-mode="login" aria-pressed="true">Entrar</button>
+            <button type="button" data-mode="signup" aria-pressed="false">Criar conta</button>
+          </nav>
+          <form id="login-form">
+            <label for="email">E-mail</label>
+            <div class="input-wrap"><svg aria-hidden="true"><use href="#icon-mail"/></svg><input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="seuemail@exemplo.com" required></div>
+            <div id="password-field">
+              <div class="password-label"><label for="password">Senha</label><button type="button" class="recover" data-mode="recover" aria-pressed="false">Recuperar acesso</button></div>
+              <div class="input-wrap"><svg aria-hidden="true"><use href="#icon-lock"/></svg><input id="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" placeholder="Digite sua senha" aria-describedby="password-hint" required><button id="show-password" type="button" class="show-password" aria-label="Mostrar senha" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-eye"/></svg></button></div>
+              <small id="password-hint" hidden>Use pelo menos 12 caracteres.</small>
             </div>
-            <input id="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" aria-describedby="password-hint" required>
-            <small id="password-hint">Use pelo menos 12 caracteres.</small>
+            <svg class="login-submit-art" viewBox="0 0 332 59" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs><linearGradient id="entry-button-fill" x1="0" y1="0" x2="0" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#f8d78c"/><stop offset=".48" stop-color="#ebbd67"/><stop offset="1" stop-color="#dca34d"/></linearGradient></defs>
+              <path d="M8 4H324L332 12V51L324 59H8L0 51V12Z" fill="#7c5425"/>
+              <path d="M8 0H324L332 8V46L324 54H8L0 46V8Z" fill="url(#entry-button-fill)" stroke="#ffe5ad"/>
+              <path d="M11 3H321" fill="none" stroke="#fff4d9" stroke-opacity=".58039"/>
+            </svg>
+            <button id="login-submit" class="primary" type="submit">Entrar no jogo</button>
+            <button id="recover-back" type="button" data-mode="login" class="recover-back" hidden>Voltar para entrar</button>
+          </form>
+        </div>
+        <form id="create-form" hidden><p>Escolha seu primeiro personagem. A conta permite um personagem.</p><label for="name">Nome</label><input id="name" maxlength="40" required><label for="class">Classe</label><select id="class"><option value="sword">Espadachim</option><option value="brawler">Lutador</option><option value="gunner">Atirador</option><option value="rogue">Assassino</option><option value="cyborg">Ciborgue</option><option value="strategist">Mago</option><option value="healer">Curandeiro</option></select><label for="faction">Facção</label><select id="faction"><option value="pirate">PIRATA</option><option value="marine">MARINHA</option><option value="revolutionary">Revolucionário</option><option value="government">Governo</option></select><button class="primary" type="submit">Criar personagem e jogar</button></form>
+        <form id="reset-form" hidden><label for="new-password">Nova senha</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">Salvar nova senha</button></form>
+        <p id="status" role="status" aria-live="polite"></p>
+        <nav class="community" aria-label="Faça parte da tripulação">
+          <span class="community-heading">Comunidade</span>
+          <div class="community-links">
+            <a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-discord"/></svg>Discord</a>
+            <a href="https://www.instagram.com/kaizokuidle2d" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-instagram"/></svg>Instagram</a>
           </div>
-          <button id="login-submit" class="primary" type="submit">Entrar no jogo</button>
-        </form>
-      </div>
-      <form id="create-form" hidden><p>Escolha seu primeiro personagem. A conta permite um personagem.</p><label for="name">Nome</label><input id="name" maxlength="40" required><label for="class">Classe</label><select id="class"><option value="sword">Espadachim</option><option value="brawler">Lutador</option><option value="gunner">Atirador</option><option value="rogue">Assassino</option><option value="cyborg">Ciborgue</option><option value="strategist">Mago</option><option value="healer">Curandeiro</option></select><label for="faction">Facção</label><select id="faction"><option value="pirate">PIRATA</option><option value="marine">MARINHA</option><option value="revolutionary">Revolucionário</option><option value="government">Governo</option></select><button class="primary" type="submit">Criar personagem e jogar</button></form>
-<form id="reset-form" hidden><label for="new-password">Nova senha</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required><button class="primary" type="submit">Salvar nova senha</button></form>
-      <nav class="community" aria-label="Comunidade Kaizoku Idle">
-        <span class="community-heading">Comunidade</span>
-        <a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 5.1a16 16 0 0 0-4-1.2l-.5 1a15 15 0 0 0-4.8 0l-.5-1a16 16 0 0 0-4 1.2C2.6 8.8 1.7 12.4 2 16a16 16 0 0 0 4.9 2.5l1.2-1.7-1.7-.8.4-.3a13.4 13.4 0 0 0 10.4 0l.4.3-1.7.8 1.2 1.7A16 16 0 0 0 22 16c.3-3.6-.6-7.2-3.1-10.9ZM8.6 14.4c-.9 0-1.6-.8-1.6-1.9s.7-1.9 1.6-1.9 1.6.8 1.6 1.9-.7 1.9-1.6 1.9Zm6.8 0c-.9 0-1.6-.8-1.6-1.9s.7-1.9 1.6-1.9 1.6.8 1.6 1.9-.7 1.9-1.6 1.9Z"/></svg>Discord
-        </a>
-        <a href="https://www.instagram.com/kaizokuidle2d" target="_blank" rel="noopener noreferrer">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>Instagram
-        </a>
-      </nav>
-    </section>
-  </main>
+        </nav>
+      </section>
+    </main>
+    <footer class="page-footer"><span>Kaizoku Idle</span><button id="motion-toggle" type="button" aria-pressed="false" aria-label="Pausar cenário"><span class="motion-label">Sua aventura começa aqui.</span></button></footer>
+  </div>
 </body>
 </html>

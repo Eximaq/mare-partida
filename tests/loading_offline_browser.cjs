@@ -51,7 +51,7 @@ async function main() {
       return res.writeHead(200, {'Content-Type': 'text/html','Cache-Control': 'no-store'}).end(
         '<!doctype html><html ' + (current.assetBase ? 'data-remote-game-assets ' : '') +
         'data-game-content="' + current.name + '"><title>Loading test</title>' +
-        '<section id="gameLoading"><progress></progress><output></output><p role="status"></p><button hidden>Repetir</button></section>' +
+        '<section id="gameLoading"><progress></progress><output></output><p role="status"></p><button data-loading-retry hidden>Repetir</button></section>' +
         '<main id="app" inert aria-busy="true"><button id="move">Andar</button></main><script src="game-loading.js"></script>' +
         '<script>(async()=>{const loading=MareGameLoading;const ready=loading.prepare();' +
         'if(loading.remoteAssets&&!await ready)return;loading.finish();move.onclick=()=>move.dataset.clicked="yes";})();</script>');

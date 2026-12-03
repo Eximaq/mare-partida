@@ -362,13 +362,48 @@
   <link rel="stylesheet" href="hud-mobile.css" media="(max-width: 760px), (max-width: 950px) and (max-height: 520px)">
 </head>
 <body>
-  <section id="gameLoading" aria-labelledby="loading-title">
-    <div class="loading-panel">
-      <img class="loading-brand" src="apps/account-client/art/kaizoku-idle.webp" alt="Kaizoku Idle" width="1000" height="391">
-      <h1 id="loading-title">Preparando a travessia</h1>
-      <div class="loading-line"><span role="status">Abrindo o jogo</span><output aria-live="off">0%</output></div>
-      <progress max="100" value="0" aria-label="Carregamento do jogo"></progress>
-      <button type="button" hidden>Tentar novamente</button>
+  <section id="gameLoading" aria-labelledby="loading-title" data-state="loading">
+    <canvas id="loading-background" aria-hidden="true"></canvas>
+    <div class="loading-stage">
+      <svg class="loading-chart-frame" viewBox="0 0 1440 810" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M64 34H43L36 41V62M1376 34H1397L1404 41V62M64 776H43L36 769V748M1376 776H1397L1404 769V748"/></svg>
+      <img class="loading-brand" src="assets/ui/loading/logo-kaizoku-idle.webp" alt="Kaizoku Idle" width="2005" height="784" fetchpriority="high">
+      <div class="loading-panel">
+        <h1 id="loading-title">Preparando a travessia</h1>
+        <div class="loading-line">
+          <span id="loading-status" role="status" aria-live="polite" aria-atomic="true">Abrindo o jogo</span>
+          <svg class="loading-dots" viewBox="-2 -2 18 4" aria-hidden="true" focusable="false"><circle r="1.3"/><circle cx="7" r="1.3"/><circle cx="14" r="1.3"/></svg>
+          <output aria-live="off" hidden></output>
+        </div>
+        <div class="loading-route">
+          <svg class="log-pose" viewBox="-40 -42 80 74" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="loading-log-glass" gradientUnits="userSpaceOnUse" cx="0" cy="-8" r="39" fx="-9" fy="-20" fr="1">
+                <stop stop-color="#d9ffff" stop-opacity=".4784313725"/><stop offset=".3" stop-color="#a4dcea" stop-opacity=".2196078431"/><stop offset=".72" stop-color="#4aabb5" stop-opacity=".1529411765"/><stop offset="1" stop-color="#d0f6f7" stop-opacity=".4117647059"/>
+              </radialGradient>
+              <filter id="loading-needle-shadow" x="-40" y="-42" width="80" height="74" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#022035"/></filter>
+            </defs>
+            <g stroke-linejoin="round">
+              <rect x="-36" y="7" width="72" height="20" rx="5" fill="#815634" stroke="#c69553" stroke-width="1.2"/>
+              <rect x="-32" y="11" width="64" height="11" rx="3" fill="none" stroke="#e7bb75" stroke-width=".65"/>
+              <ellipse cy="13" rx="29" ry="12" fill="#4e3529" stroke="#b88648" stroke-width=".65"/>
+              <ellipse cy="8" rx="29" ry="12" fill="#b38648" stroke="#f0d18b" stroke-width=".65"/>
+              <ellipse cy="6" rx="25.5" ry="9" fill="#243e4a" stroke="#9cc7cf" stroke-width=".65"/>
+              <path d="M-26 5C-29-37 29-37 26 5C17 17-17 17-26 5Z" fill="url(#loading-log-glass)" stroke="#c1e3e0c9" stroke-width="1.2"/>
+              <g transform="translate(0 -4)"><g class="log-pose-needle">
+                <path d="M0-24L5 3H-4Z" fill="#e1694d" stroke="#ffc79e" stroke-width=".65" filter="url(#loading-needle-shadow)"/>
+                <path d="M0 18L5 2H-4Z" fill="#d7e7e1" filter="url(#loading-needle-shadow)"/>
+              </g></g>
+              <circle cy="-4" r="3.4" fill="#d8b46c" stroke="#fff3c7" stroke-width="1.2"/>
+              <path d="M-19-5C-21-17-11-26-3-25" fill="none" stroke="#edffffc9" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M19-6Q20-13 17-18" fill="none" stroke="#d3edee67" stroke-width="1" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <progress max="100" aria-label="Carregamento do jogo" aria-describedby="loading-status"></progress>
+          <div class="loading-track" aria-hidden="true"><span class="loading-sweep"></span></div>
+        </div>
+        <button id="loading-retry" type="button" data-loading-retry hidden>Tentar novamente</button>
+      </div>
+      <p class="loading-caption">Dos mares de East Blue às ilhas do céu.</p>
     </div>
   </section>
   <div class="ambient-noise" aria-hidden="true"></div>
