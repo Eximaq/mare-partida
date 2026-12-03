@@ -2,7 +2,14 @@
   'use strict';
   const doc=root.document,W=root.MareKingdomWar;
   if(!doc||!W)return;
-  const regions=[0,1,2,3,8,4,5,6,7];
+  // Order follows the map from left to right, with Loguetown at the center.
+  const regions=[[0,15,14,89,-2],[1,49,13,91,-2],[2,84,14,87,-2],
+    [3,15,43,94,0],[8,50,43,95,0],[4,84,43,97,-7],
+    [5,15,75,102,0],[6,49,75,106,0],[7,84,75,103,-5]];
+  const shortNames={conomi:'Arlong Park','rare-animals':'Ilha dos Animais Raros'};
+  const perkNames={defense:'defesa',hp:'vida máx.',drop:'mult. drop',attack:'ataque',energy:'energia máx.',combatXp:'XP de combate',skillDamage:'dano de habilidades'};
+  const mapBenefit=i=>i.value>=1?i.value.toLocaleString('pt-BR')+' '+(i.benefit==='berry'?'Berry':'XP')+'/h':
+    '+'+Math.round(i.value*100)+'% '+perkNames[i.benefit];
   const factions={pirate:'Pirata',marine:'Marinha',revolution:'Revolucionário',revolutionary:'Revolucionário',government:'Governo Mundial'};
   const classes={sword:'Espadachim',brawler:'Lutador',gunner:'Atirador',rogue:'Gatuno',cyborg:'Ciborgue',strategist:'Estrategista',healer:'Curandeiro'};
   const phases={prepare:'Inscrições e preparação',open:'Guerra em andamento',closing:'Últimas resoluções',finished:'Resultado da edição',waiting:'Próxima edição'};
@@ -34,16 +41,19 @@
     entry.innerHTML='<img class="war-menu-icon" src="assets/ui/crew/command-2.png" alt=""><span>Guerra dos Reinos <small>East Blue</small></span>';
     menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='event-dialog kingdom-war';dialog.setAttribute('aria-labelledby','kingdomWarTitle');
-    dialog.innerHTML='<header><div><p>Guerra dos Reinos</p><h2 id="kingdomWarTitle">East Blue</h2></div><p class="war-clock"><strong data-war-phase>Carregando…</strong><time></time></p><form method="dialog"><button class="war-close" aria-label="Fechar Guerra dos Reinos">×</button></form></header>'+
-      '<p class="war-message" role="status"></p><div class="war-body"><div class="war-map" aria-label="Mapa estratégico de East Blue"></div><aside class="war-orders"></aside></div>'+
-      '<section class="war-arena" hidden aria-label="Arena de Impel Down"><header><strong>Impel Down</strong><span data-war-arena-phase></span></header><canvas width="1088" height="672" aria-label="Combate da sua equipe"></canvas></section>'+
-      '<details class="war-result"><summary>Classificação e benefícios</summary><div></div></details>';
-    dialog.querySelector('.war-body').before(dialog.querySelector('.war-arena'));
+    dialog.innerHTML='<header class="war-header"><div><p>Guerra dos Reinos</p><h2 id="kingdomWarTitle">East Blue</h2></div><div class="war-header-tools">'+
+      '<p class="war-clock"><strong data-war-phase>Carregando…</strong><time></time></p><nav aria-label="Seções da Guerra dos Reinos" class="war-tabs">'+
+      '<button type="button" data-war-view="map" aria-controls="kingdomWarMap" aria-pressed="true">'+icon('crew/navigation-1.png')+'Mapa</button>'+
+      '<button type="button" data-war-view="ranking" aria-controls="kingdomWarRanking" aria-pressed="false">'+icon('crew/command-2.png')+'Classificação</button></nav>'+
+      '<form method="dialog"><button class="war-close" aria-label="Fechar Guerra dos Reinos">×</button></form></div></header>'+
+      '<p class="war-message" role="status"></p><div id="kingdomWarMap"><section class="war-arena" hidden aria-label="Arena de Impel Down"><header><strong>Impel Down</strong><span data-war-arena-phase></span></header><canvas width="1088" height="672" aria-label="Combate da sua equipe"></canvas><div class="war-arena-teams"></div></section>'+
+      '<div class="war-body"><div class="war-map" aria-label="Mapa estratégico de East Blue"></div><aside class="war-orders"></aside></div></div>'+
+      '<section id="kingdomWarRanking" class="war-result" aria-label="Classificação e tripulações" hidden></section>';
     doc.body.append(dialog);
-    const map=dialog.querySelector('.war-map'),orders=dialog.querySelector('.war-orders'),message=dialog.querySelector('.war-message'),result=dialog.querySelector('.war-result div');
+    const map=dialog.querySelector('.war-map'),orders=dialog.querySelector('.war-orders'),message=dialog.querySelector('.war-message'),result=dialog.querySelector('#kingdomWarRanking'),strategy=dialog.querySelector('#kingdomWarMap');
     const arena=dialog.querySelector('.war-arena'),canvas=arena.querySelector('canvas'),ctx=canvas.getContext('2d');
-    let data=null,session=null,selected='loguetown',mode='',selectedIds=new Set(),sending=false,flight=null,received=0,refreshAfter=0,readyFor=null,openedArena=null;
-    let priorMap='',priorOrders='',priorRank='',doll=null,raf=0;
+    let data=null,session=null,selected='loguetown',mode='',selectedIds=new Set(),sending=false,flight=null,received=0,refreshAfter=0,readyFor=null,openedArena=null,view='map';
+    let priorMap='',priorOrders='',priorRank='',priorTeams='',doll=null,raf=0,portraitPainter=null,portraitRenderer=null,portraitFrame=0;
     const elapsed=()=>data?data.now+Math.max(0,performance.now()-received):0;
     const seconds=until=>Math.max(0,Math.ceil((until-elapsed())/1000));
     const tempo=until=>{const s=seconds(until);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');};
@@ -63,13 +73,18 @@
       const hash=JSON.stringify([selected,list.map(t=>[t.id,t.owner,t.confirmed,t.window,t.battle?.phase,t.frozen]),data.crews]);
       if(hash!==priorMap){
         priorMap=hash;
-        map.innerHTML=regions.map(idx=>{
-          const i=W.islands[idx],state=list.find(t=>t.id===i.id),owner=crew(state?.owner),phase=state?.battle?'contestada':state?.window?'Guarnição':owner?'Dominada':'Livre';
+        map.innerHTML=regions.map(([idx,x,y,pinY,ownerY])=>{
+          const i=W.islands[idx],state=list.find(t=>t.id===i.id),owner=crew(state?.owner);
+          const stage=state?.battle?'contestada':state?.window?'garrison':owner?'dominated':'free';
+          const phase={contestada:'Em disputa',garrison:'Guarnição',dominated:'Dominada',free:'Ilha livre'}[stage];
           const faction=String(owner?.faction??'neutral').replace(/[^a-z_-]/g,'');
-          return '<button type="button" class="war-island" data-faction="'+faction+'" data-stage="'+esc(phase)+'" data-war-island="'+i.id+'" aria-pressed="'+(selected===i.id)+'">'+
-            '<span class="war-owner">'+(owner?'<img class="war-flag" src="assets/ui/faction-emblems/'+faction+'.png" alt="">'+flag(owner.flag)+'<b>'+esc(owner.tag?'['+owner.tag+'] '+owner.name:owner.name)+'</b>':'<b>Ilha livre</b>')+'</span>'+
-            '<span class="war-island-image" aria-hidden="true" style="--column:'+(idx%3)+';--row:'+Math.floor(idx/3)+'"></span>'+
-            '<span class="war-island-name">'+esc(i.name)+'</span><small>'+esc(phase)+(owner&&factions[owner.faction]?' · '+factions[owner.faction]:'')+'</small></button>';
+          const perk=mapBenefit(i),name=shortNames[i.id]??i.name;
+          const crewName=owner?(owner.tag?'['+owner.tag+'] ':'')+owner.name:'';
+          const description=[i.name,perk,phase,crewName,factions[owner?.faction]].filter(Boolean).join(' · ');
+          return '<button type="button" class="war-island" data-faction="'+faction+'" data-stage="'+stage+'" data-war-island="'+i.id+'" aria-pressed="'+(selected===i.id)+'" aria-label="'+esc(description)+'" style="--island-x:'+x+'%;--island-y:'+y+'%;--pin-y:'+pinY+'%;--owner-y:'+ownerY+'%">'+
+            (owner?'<span class="war-owner" title="'+esc(crewName)+'"><img class="war-flag" src="assets/ui/faction-emblems/'+faction+'.png" alt="">'+flag(owner.flag)+'<b>'+esc(crewName)+'</b></span>':'')+
+            '<span class="war-pin" aria-hidden="true"><span class="war-island-name">'+esc(name)+'</span><span class="war-island-perk">'+esc(perk)+'</span>'+
+            (stage==='contestada'||stage==='garrison'?'<span class="war-island-state">'+esc(phase)+'</span>':'')+'</span></button>';
         }).join('');
       }
       const item=W.islands.find(i=>i.id===selected),owners=crew(t?.owner),ally=crew(me.crew)?.ally;
@@ -109,7 +124,7 @@
       const roster=states.map(p=>{
         const where=p.at?label(p.at)||'ordem confirmada':'',status=!p.online?'Desconectado':assignments[p.state]??p.state;
         return '<li><label>'+(chosenMode?'<input type="checkbox" name="war-member" value="'+esc(p.id)+'" '+(canSelect(p)?'':'disabled')+(selectedIds.has(p.id)?' checked':'')+'>':'')+
-          '<span><strong>'+esc(p.name)+'</strong><small>'+esc(classes[p.classId]??p.classId)+' · Nv. '+esc(p.level)+'</small></span></label><small>'+esc(status+(where?' · '+where:''))+(p.until?' <time data-war-until="'+p.until+'"></time>':'')+'</small></li>';
+          avatar(p)+'<span><strong>'+esc(p.name)+'</strong><small>'+esc(classes[p.classId]??p.classId)+' · Nv. '+esc(p.level)+'</small></span></label><small>'+esc(status+(where?' · '+where:''))+(p.until?' <time data-war-until="'+p.until+'"></time>':'')+'</small></li>';
       }).join('');
       const queue=t?.queue?.map((o,i)=>'<li>'+esc((i+1)+'. '+(crew(o.crew)?.name??'Tripulação')+' · '+o.count+' aguardando')+'</li>').join('');
       const battle=t?.battle?'<p>'+esc(crew(t.battle.crew)?.name)+' · '+t.battle.attackers+' × '+t.battle.defenders+' <time data-war-until="'+t.battle.until+'"></time></p>':'';
@@ -122,19 +137,76 @@
         if(opts&&orders.querySelector('[data-war-ally] option[value="'+CSS.escape(opts)+'"]'))orders.querySelector('[data-war-ally]').value=opts;
         if(oldSupport&&orders.querySelector('[name=war-support]'))orders.querySelector('[name=war-support]').checked=true;
       }
-      const rank=(data.ranking??[]).map(c=>'<li><b>'+c.rank+'º</b> '+flag(c.flag)+esc((c.tag?'['+c.tag+'] ':'')+c.name)+' <small>'+esc(factions[c.faction]??c.faction)+' · '+esc(c.islands.map(label).join(', ')||'Sem ilhas')+'</small></li>').join('');
-      const news=(data.notes??[]).slice(-4).reverse().map(n=>'<li>'+esc(label(n.island)+' · '+(notices[n.reason]??n.reason))+'</li>').join('');
-      const rankHtml=(rank?'<ol>'+rank+'</ol>':'<p>Resultado definitivo sábado às 14h34, horário de Brasília.</p>')+'<ul class="war-benefits">'+W.islands.map(i=>'<li><b>'+esc(i.name)+'</b><span>'+esc(i.label)+' '+esc(formatBenefit(i))+'</span></li>').join('')+'</ul>'+(news?'<ul>'+news+'</ul>':'');
-      if(rankHtml!==priorRank){priorRank=rankHtml;result.innerHTML=rankHtml;}
+      if(view==='ranking'){
+        const final=data.phase==='finished',rank=data.ranking??[];
+        const crews=(data.crews??[]).filter(c=>data.phase==='prepare'||c.valid);
+        const standings=final?rank:crews.map(c=>({...c,islands:list.filter(i=>i.confirmed===c.id).map(i=>i.id)}))
+          .sort((a,b)=>b.islands.length-a.islands.length||a.name.localeCompare(b.name,'pt-BR'));
+        const status=final?'Resultado definitivo':'Domínio atual';
+        const rankRows=standings.map(c=>{
+          const ally=crew(crew(c.id)?.ally),faction=factions[c.faction]??'';
+          return '<li><span class="war-placement">'+(final?c.rank+'º':'•')+'</span>'+flag(c.flag)+
+            '<span class="war-crew-name"><b>'+esc((c.tag?'['+c.tag+'] ':'')+c.name)+'</b><small>'+esc(faction+(ally?' · Aliada: '+ally.name:''))+'</small></span>'+
+            '<span class="war-held"><b>'+c.islands.length+'</b> '+(c.islands.length===1?'ilha':'ilhas')+
+            '<small>'+esc(c.islands.map(label).join(', ')||'Sem domínio')+'</small></span></li>';
+        }).join('');
+        const news=(data.notes??[]).slice(-5).reverse().map(n=>'<li>'+esc(label(n.island)+' · '+(notices[n.reason]??n.reason))+'</li>').join('');
+        const rankHtml='<div class="war-rank-layout"><section class="war-rank-table"><header><div><h3>Tripulações</h3><p>'+esc(status)+'</p></div>'+
+          '<span>'+standings.length+' inscritas · '+list.filter(i=>i.confirmed).length+'/9 ilhas em domínio</span></header>'+
+          (rankRows?'<ol>'+rankRows+'</ol>':'<p>Nenhuma tripulação inscrita nesta edição.</p>')+
+          (final?'':'<p class="war-rank-note">Resultado definitivo às 14h34, horário de Brasília.</p>')+'</section>'+
+          '<aside class="war-rank-side"><h3>Benefícios territoriais</h3><ul class="war-benefits">'+W.islands.map(i=>'<li><b>'+esc(shortNames[i.id]??i.name)+'</b><span>'+esc(mapBenefit(i))+'</span></li>').join('')+'</ul>'+
+          (news?'<h3>Últimas ordens</h3><ul class="war-recent">'+news+'</ul>':'')+'</aside></div>';
+        if(rankHtml!==priorRank){priorRank=rankHtml;result.innerHTML=rankHtml;}
+      }
       arena.hidden=!data.arena;
-      if(!raf&&data.arena)raf=requestAnimationFrame(drawArena);
+      renderArenaTeams();
+      refreshPortraits();
+      if(!raf&&data.arena&&view==='map')raf=requestAnimationFrame(drawArena);
       paintClock();
+    }
+    function avatar(p){
+      const initial=Array.from(p.name??'')[0]??'';
+      return '<span class="war-avatar" aria-hidden="true"><span>'+esc(initial)+'</span>'+
+        '<canvas width="48" height="52" data-war-portrait="'+esc(p.id)+'"></canvas></span>';
+    }
+    function refreshPortraits(){
+      if(!dialog.open||view!=='map'||!root.MareSocialUI||!root.MarePaperDoll96Lobby)return;
+      portraitPainter??=root.MareSocialUI.createPortraits((ctx,p,{x,y})=>{
+        portraitRenderer??=root.MarePaperDoll96Lobby.create({sharedLobby:true,onChange:()=>{
+          if(!portraitFrame)portraitFrame=requestAnimationFrame(()=>{portraitFrame=0;refreshPortraits();});
+        }});
+        const actor=root.MarePaperDoll96Lobby.portraitPlayer({...p,preferences:{hideHeadgear:p.hideHeadgear}});
+        return portraitRenderer.draw(ctx,actor,{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
+      });
+      const people=new Map([...(data?.roster??[]),...(data?.arena?.preview??[]),...(data?.arena?.actors??[])].map(p=>[p.id,p]));
+      for(const surface of dialog.querySelectorAll('canvas[data-war-portrait]')){
+        const player=people.get(surface.dataset.warPortrait);
+        if(player?.appearance96)portraitPainter(surface,player);
+      }
+    }
+    function renderArenaTeams(){
+      const target=arena.querySelector('.war-arena-teams');
+      const actors=data?.arena?.actors?.length?data.arena.actors:data?.arena?.preview??[];
+      const html=['attack','defend'].map(side=>{
+        const members=actors.filter(a=>a.side===side);
+        if(!members.length)return '';
+        return '<section data-side="'+side+'"><b>'+(side==='attack'?'Ataque':'Defesa')+'</b><div>'+
+          members.map(p=>'<span title="'+esc(p.name)+'" class="war-fighter'+(p.hp===0?' defeated':'')+'">'+avatar(p)+'</span>').join('')+'</div></section>';
+      }).join('');
+      if(html!==priorTeams){priorTeams=html;target.innerHTML=html;}
+    }
+    function showView(next){
+      view=next;
+      strategy.hidden=view!=='map';result.hidden=view!=='ranking';
+      for(const tab of dialog.querySelectorAll('[data-war-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.warView===view));
+      render();
     }
     function formatBenefit(i){return i.value>=1?i.value.toLocaleString('pt-BR'):'+'+Math.round(i.value*100)+'%';}
     function drawArena(){
       raf=0;
       const active=data?.arena,stage=root.MareImpel;
-      if(!dialog.open||!active||!stage)return;
+      if(!dialog.open||view!=='map'||!active||!stage)return;
       const scale=canvas.width/stage.map.width;
       ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,stage.map.width,stage.map.height);
       if(stage.image?.complete&&stage.image.naturalWidth)ctx.drawImage(stage.image,0,0,stage.map.width,stage.map.height);
@@ -193,7 +265,7 @@
     function tick(){
       paintClock();
       if(!dialog.open&&!data?.me?.player?.present&&!(data?.me?.leader&&data.me.registered))return;
-      if(data?.arena&&openedArena!==data.arena.id){openedArena=data.arena.id;if(!dialog.open){dialog.showModal();render();}}
+      if(data?.arena&&openedArena!==data.arena.id){openedArena=data.arena.id;if(!dialog.open)dialog.showModal();showView('map');}
       if(data?.phase==='finished'&&!dialog.open)return;
       if(performance.now()<refreshAfter)return;
       refreshAfter=performance.now()+(data?.arena?325:1600);
@@ -209,9 +281,10 @@
     }
     root.setInterval(observeSession,1000);
     root.setInterval(tick,250);
+    dialog.querySelector('.war-tabs').addEventListener('click',e=>{const tab=e.target.closest('[data-war-view]');if(tab)showView(tab.dataset.warView);});
     entry.addEventListener('click',()=>{
       menu.classList.add('hidden');trigger?.setAttribute('aria-expanded','false');
-      message.textContent='';dialog.showModal();refreshAfter=0;
+      message.textContent='';dialog.showModal();showView('map');refreshAfter=0;
 
       tick();render();
     });

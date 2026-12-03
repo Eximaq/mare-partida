@@ -14,16 +14,21 @@ test('territory production credits completed hours once and stays revoked after 
     VALUES($1,'Frota Teste','frota teste','FRT',$2,$3,'open',1)`,[crew,'ede1'.repeat(256),player.id]);
   await pool.query(`INSERT INTO mare_game.crew_members(character_id,crew_id,role,joined_at)
     VALUES($1,$2,'captain',clock_timestamp()-interval '1 day')`,[player.id,crew]);
-  await pool.query("INSERT INTO mare_game.kingdom_war_editions(id,state) VALUES('2026-11-28','{}')");
-  await pool.query(`INSERT INTO mare_game.kingdom_war_grants(edition_id,character_id,crew_id,joined_at,starts_at,expires_at,benefits)
-    SELECT '2026-11-28',character_id,crew_id,joined_at,clock_timestamp()-interval '2 hours 20 minutes',
-    clock_timestamp()+interval '2 days','{"berry":1000,"xp":500,"attack":0.05}'
-    FROM mare_game.crew_members WHERE character_id=$1`,[player.id]);
   const W=createRequire(import.meta.url)('../../kingdom-war.js');
   const times=W.calendar(Date.now());
-  await pool.query('UPDATE mare_game.kingdom_war_editions SET state=$1 WHERE id=$2',[JSON.stringify({...W.create(times),phase:'finished',ranking:[]}),times.id]);
+  await pool.query("INSERT INTO mare_game.kingdom_war_editions(id,state) VALUES($1,'{}')",[times.id]);
+  await pool.query(`INSERT INTO mare_game.kingdom_war_grants(edition_id,character_id,crew_id,joined_at,starts_at,expires_at,benefits)
+    SELECT $2,character_id,crew_id,joined_at,clock_timestamp()-interval '2 hours 20 minutes',
+    clock_timestamp()+interval '2 days','{"berry":1000,"xp":500,"attack":0.05}'
+    FROM mare_game.crew_members WHERE character_id=$1`,[player.id,times.id]);
+  const edition=W.create(times);
+  edition.phase='finished';edition.ranking=[];
+  edition.crews[crew]={id:crew,leader:player.id,name:'Frota Teste',faction:'pirate',valid:true,roster:[player.id],eligible:{}};
+  edition.players[player.id]={id:player.id,crew,present:true,state:'finished',at:null};
+  await pool.query('UPDATE mare_game.kingdom_war_editions SET state=$1 WHERE id=$2',[JSON.stringify(edition),times.id]);
   const view=await service.kingdomWar(login.token,player.id);
   assert.equal(view.territories.length,9);
+  assert.equal(view.roster.find((p:any)=>p.id===player.id)?.factionId,'pirate');
   await assert.rejects(service.kingdomWar(other.token,player.id),{code:'character_not_found'});
   const initial=await service.characterState(login.token,player.id);
   await Promise.all([service.onlineState(login.token,player.id),service.onlineState(login.token,player.id)]);

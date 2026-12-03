@@ -51,8 +51,17 @@ async function current(c:PoolClient,now:number,lock:boolean){
   if(lock&&now<times.finish)await c.query('INSERT INTO mare_game.kingdom_war_editions(id,state) VALUES($1,$2) ON CONFLICT DO NOTHING',[times.id,JSON.stringify(W.create(times))]);
   return (await c.query('SELECT state FROM mare_game.kingdom_war_editions WHERE id=$1'+(lock?' FOR UPDATE':''),[times.id])).rows[0]?.state??null;
 }
+async function rosterOutfits(c:PoolClient,ids:string[]){
+  if(!ids.length)return new Map<string,ReturnType<typeof publicOutfit>>();
+  const rows=(await c.query(`SELECT p.character_id,p.appearance,p.preferences,p.cosmetics->'equipped' AS cosmetics,i.equipment
+    FROM mare_game.character_profile p LEFT JOIN mare_game.game_inventory i USING(character_id)
+    WHERE p.character_id=ANY($1::uuid[])`,[ids])).rows;
+  return new Map<string,ReturnType<typeof publicOutfit>>(rows.map(row=>[
+    row.character_id,publicOutfit(row.appearance,row.preferences,row.equipment,row.cosmetics),
+  ]));
+}
 function arenaView(match:any){
-  const actors=Object.values(match.actors).map((a:any)=>({id:a.id,name:a.name,classId:a.classId,side:a.side,...a.outfit,
+  const actors=Object.values(match.actors).map((a:any)=>({id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
     hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:a.stats.maxHP,pose:publicAttackPose(a.battle,{area:match.arena,direction:a.hero.direction,serverNow:new Date(match.tick??0).toISOString()} as any,a.classId)}));
   return {id:match.id,mapId:match.arena,phase:match.phase,until:match.until,actors,preview:match.preview};
 }
@@ -78,7 +87,7 @@ async function advance(c:PoolClient,war:any,now:number,persons:People){
     const b=t.battle;if(!b||b.phase!=='loading'||b.preview)continue;
     b.preview=[];
     for(const [id,input]of await weeklyInputs(c,[...b.attackers,...b.defenders],true))if(input.inventory)
-      b.preview.push({id,classId:persons[id]?.classId,...publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics)});
+      b.preview.push({id,name:persons[id]?.name,classId:persons[id]?.classId,factionId:persons[id]?.faction,side:b.attackers.includes(id)?'attack':'defend',...publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics)});
   }
 }
 async function persist(c:PoolClient,war:any,finished:boolean){
@@ -103,7 +112,13 @@ export async function readKingdomWar(c:PoolClient,id:string,session:string){
   const war=await current(c,now,false);
   const mine=(await c.query('SELECT crew_id FROM mare_game.crew_members WHERE character_id=$1',[id])).rows[0]?.crew_id;
   const persons=await people(c,times.id,mine?[mine]:[],[id],now);
-  return W.project(war,now,persons[id],persons,{view:arenaView});
+  const view=W.project(war,now,persons[id],persons,{view:arenaView});
+  const roster=(view.roster??[]).filter((p:any)=>p.present||view.me?.roster?.includes(p.id));
+  if(roster.length){
+    const outfits=await rosterOutfits(c,roster.map((p:any)=>p.id));
+    for(const p of roster)Object.assign(p,outfits.get(p.id),{factionId:persons[p.id]?.faction});
+  }
+  return view;
 }
 export async function executeKingdomWar(c:PoolClient,id:string,session:string,input:Command,state:CharacterState){
   if(!await kingdomWarAvailable(c))throw new AuthFault(503,'war_unavailable');

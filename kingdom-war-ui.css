@@ -1,5 +1,5 @@
 .war-entry small{display:block;color:#d5bd88;font-size:.75em}
-.kingdom-war.event-dialog{width:min(1050px,96vw);max-height:min(92dvh,840px);padding:14px;border:1px solid #8c7548;border-radius:15px;color:#f3e9d8;background:linear-gradient(155deg,#1e2023e8,#090c0eee);backdrop-filter:blur(15px);overflow:auto}
+.kingdom-war.event-dialog{width:min(1220px,96vw);max-height:min(94dvh,900px);padding:14px;border:1px solid #8c7548;border-radius:15px;color:#f3e9d8;background:linear-gradient(155deg,#1e2023e8,#090c0eee);backdrop-filter:blur(15px);overflow:auto}
 .kingdom-war>header,.war-arena>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .kingdom-war header p,.kingdom-war header h2{margin:0}
 .kingdom-war h2,.kingdom-war h3,.kingdom-war h4,.war-close{color:#f4d68e}
@@ -10,22 +10,40 @@
 .kingdom-war .war-close{font-size:23px;width:42px}
 .war-clock{display:grid;gap:2px;text-align:right;margin-left:auto!important;font-size:13px}.war-clock time{color:#edca7e;font-variant-numeric:tabular-nums}
 .war-message{margin:3px 0;color:#ffd0a1}.war-message:empty{display:none}
-.war-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,285px);gap:12px;margin:12px 0}
-.war-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px;border:1px solid #514b40;border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#18536670,transparent 70%),linear-gradient(150deg,#0a202b,#0b171d);position:relative}
-.war-map::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.23;background:repeating-radial-gradient(ellipse at center,transparent 0 18px,#7eb5bb24 20px 21px,transparent 23px 29px);animation:war-tides 16s ease-in-out infinite alternate}
-@keyframes war-tides{to{opacity:.42;background-position:8px 5px}}
-.kingdom-war .war-island{display:grid;grid-template-rows:22px auto minmax(18px,auto) 15px;align-items:center;min-width:0;position:relative;text-align:center;padding:4px;isolation:isolate;border-color:#a9a3945f;background:#060d12a5;--crew-color:#d0c9b5}
-.kingdom-war .war-island[aria-pressed=true]{border-color:#ffdb88;box-shadow:inset 0 0 0 1px #ffdb88,0 0 12px #ffd67730}
-.war-island[data-faction=pirate]{--crew-color:#ff9a90}.war-island[data-faction=marine]{--crew-color:#8ec8ff}
-.war-island:is([data-faction=revolution],[data-faction=revolutionary]){--crew-color:#8ce7a0}.war-island[data-faction=government]{--crew-color:#fff}
-.war-island[data-stage=contestada]{border-color:#f08773}.war-island[data-stage=Guarnição]{border-color:#cfab58}
-.war-island-image{display:block;width:100%;aspect-ratio:1.52;background-image:url('assets/ui/kingdom-war/east-blue.png');background-size:300% 300%;background-position:calc(var(--column) * 50%) calc(var(--row) * 50%);border-radius:4px;mix-blend-mode:lighten}
-.war-owner{display:flex;gap:4px;align-items:center;justify-content:center;color:var(--crew-color);min-width:0;font-size:11px;white-space:nowrap}.war-owner b{overflow:hidden;text-overflow:ellipsis}
+.war-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,265px);align-items:start;gap:10px;margin:10px 0}
+.war-map{position:relative;isolation:isolate;aspect-ratio:3/2;border:1px solid #867049;border-radius:10px;background:#0d3440 url('assets/ui/kingdom-war/east-blue-sea.png') center/100% 100% no-repeat;container-type:inline-size}
+.war-map::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,#b3eddd16 2%,transparent 30% 70%,#a4ded418 98%);animation:war-tides 12s ease-in-out infinite alternate}
+@keyframes war-tides{from{opacity:.35}to{opacity:.85}}
+.kingdom-war .war-island,.kingdom-war .war-island:is(:hover,:focus-visible){
+  display:block;position:absolute;left:var(--island-x);top:var(--island-y);width:23%;height:23%;min-height:44px;
+  transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:10px;--crew-color:#cbd7d5;--island-color:#a5c1bf;outline:none
+}
+.war-island[aria-pressed=true],.war-island:is(:focus-visible,:hover){z-index:2}
+.war-island[data-faction=pirate]{--crew-color:#ffa89e;--island-color:#d7796d}
+.war-island[data-faction=marine]{--crew-color:#a3ccff;--island-color:#7cace4}
+.war-island:is([data-faction=revolution],[data-faction=revolutionary]){--crew-color:#a3edbc;--island-color:#70c991}
+.war-island[data-faction=government]{--crew-color:#fff;--island-color:#e8e6dd}
+.war-island[data-stage=contestada]{--island-color:#f08773}
+.war-island[data-stage=garrison]{--island-color:#ffd789}
+.war-pin{
+  display:grid;gap:2px;position:absolute;top:var(--pin-y,87%);left:50%;width:max-content;max-width:calc(100% + 14px);
+  transform:translateX(-50%);padding:0 3px;color:#fafdf9;text-align:center;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #021517,1px 0 2px #021517,-1px 0 2px #021517,0 -1px 2px #021517,0 2px 5px #010c0d
+}
+.war-island[aria-pressed=true] .war-island-name,.war-island:is(:focus-visible,:hover) .war-island-name{
+  color:#fff2be;text-decoration:underline;text-decoration-color:#eed28c;text-underline-offset:3px
+}
+.war-island:focus-visible .war-pin{outline:2px solid #fff2d3;outline-offset:3px}
+.war-owner{display:flex;gap:4px;align-items:center;justify-content:center;position:absolute;top:var(--owner-y,-5%);left:50%;transform:translateX(-50%);max-width:115%;width:max-content;padding:2px 5px;border:1px solid color-mix(in srgb,var(--crew-color) 58%,transparent);border-radius:5px;background:#0a1519ed;color:var(--crew-color);font-size:clamp(9px,1.32cqw,12px);white-space:nowrap}
+.war-owner b{overflow:hidden;text-overflow:ellipsis}
 .war-flag{width:17px;height:17px;vertical-align:middle;margin-right:3px;flex:none}
-.war-island-name{font-size:clamp(10px,1.25vw,14px);line-height:1.1;font-weight:700;overflow-wrap:anywhere}
-.war-island small,.war-orders small,.war-result small{color:#c8c3b5;font-size:10px;line-height:1.15}
+.war-owner .war-flag{width:14px;height:14px;margin:0}
+.war-island-name{font-size:clamp(10px,1.58cqw,15px);line-height:1.08;font-weight:750}
+.war-pin .war-island-perk{color:#bfeddd;font-size:clamp(9px,1.3cqw,13px);line-height:1.12}
+.war-island-state{color:#ffd99a;font-size:10px;line-height:1.15}
+.war-orders small,.war-result small{color:#c8c3b5;font-size:10px;line-height:1.15}
 .war-orders,.war-result,.war-arena{padding:10px;border:1px solid #564b39;border-radius:9px;background:#0b0e11a6}
-.war-orders{font-size:13px;max-height:540px;overflow:auto}
+.war-orders{font-size:13px;max-height:min(66dvh,610px);overflow:auto}
 .war-orders p,.war-orders ol,.war-result p{margin:.4em 0}.war-orders ol,.war-result ol,.war-result ul{padding-left:1.25em}
 .war-orders details,.war-result summary{margin:8px 0;color:#f4d68e}
 .war-perk b{color:#a8e5ad}.war-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0}
@@ -34,7 +52,67 @@
 .war-result{font-size:13px}.war-benefits{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .war-arena canvas{display:block;width:100%;height:auto;background:#101719;margin-top:8px}
 .kingdom-war [hidden]{display:none}
-@media(max-width:650px){.kingdom-war.event-dialog{padding:8px;max-height:94dvh}.war-body{grid-template-columns:1fr;gap:7px}.war-map{gap:4px;padding:4px}.kingdom-war .war-island{padding:3px;grid-template-rows:16px auto minmax(22px,auto) 11px}.war-owner,.war-island small{font-size:9px}.war-owner .war-flag{width:12px;height:12px}.war-orders{max-height:none}.war-island-image{aspect-ratio:1.8}.war-benefits{grid-template-columns:1fr}}
+.war-menu-icon{width:25px;height:25px;object-fit:contain}.war-action-icon{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:4px}
+@media(max-width:700px){
+  .kingdom-war.event-dialog{padding:8px;max-height:94dvh}
+  .war-body{grid-template-columns:1fr;gap:7px}
+  .kingdom-war .war-island{width:27%}
+  .war-owner{top:calc(var(--owner-y,-5%) + 3%);gap:2px;padding:1px 3px}
+  .war-owner .war-flag{width:9px;height:9px}
+  .war-pin{gap:1px;padding:0 2px;max-width:103%}
+  .war-island-name,.war-island-perk{line-height:1.06}
+  .war-island-state{font-size:8px}
+  .war-orders{max-height:none}.war-benefits{grid-template-columns:1fr}
+}
 @media(prefers-reduced-motion:reduce){.war-map::before{animation:none}}
 
-.war-menu-icon{width:25px;height:25px;object-fit:contain}.war-action-icon{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:4px}.war-island-image{clip-path:inset(1% 0 5% round 4px)}
+.kingdom-war.event-dialog{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#f7f7f3}
+.kingdom-war .war-header{gap:14px}
+.war-header-tools{display:flex;align-items:center;gap:10px;margin-left:auto}
+.war-tabs{display:flex;align-items:center;gap:5px}
+.kingdom-war .war-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:40px;padding:6px 10px;background:#111719;border-color:#77766a;color:#f7f7f3;font-size:13px;font-weight:680}
+.kingdom-war .war-tabs [aria-pressed=true]{background:linear-gradient(180deg,#403522,#292317);border-color:#c6a365;color:#ffebbe}
+.war-tabs .war-action-icon{width:20px;height:20px;margin:0}
+.war-clock{color:#e7e8e3;white-space:nowrap}
+.war-pin .war-island-perk{
+  color:#6dff9b;font-weight:800;text-shadow:0 1px 2px #002a17,1px 0 2px #002a17,-1px 0 2px #002a17,0 -1px 2px #002a17,0 0 8px #00f16eaa
+}
+.war-orders small,.war-result small{color:#d8dedc;font-size:11px}.war-roster label{min-width:0}
+.war-avatar{display:grid;place-items:center;position:relative;isolation:isolate;flex:none;width:34px;height:36px;overflow:hidden;border:1px solid #8b7954;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#32404a,#141c22 82%);font-weight:750;color:#eadaae}
+.war-avatar canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.war-avatar:has(canvas[data-ready=true])>span{visibility:hidden}
+.war-arena-teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.war-arena-teams section{min-width:0;color:#ffc0b0;font-size:12px}.war-arena-teams section[data-side=defend]{color:#adceff}
+.war-arena-teams section div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.war-arena-teams .war-avatar{width:27px;height:29px}.war-arena-teams .defeated{opacity:.35;filter:grayscale(1)}
+.war-result{margin-top:12px;padding:0;overflow:hidden}
+.war-rank-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr)}
+.war-rank-table,.war-rank-side{padding:14px}
+.war-rank-table header{display:flex;align-items:start;justify-content:space-between;gap:8px;border-bottom:1px solid #967a514d;padding-bottom:10px}
+.war-rank-table header p,.war-rank-table header>span,.war-rank-note{color:#d8dedc;font-size:12px;line-height:1.35}
+.war-rank-table h3,.war-rank-side h3{margin:0 0 4px}
+.war-rank-table ol{padding:0;margin:0;list-style:none}
+.war-rank-table li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #cacbb52b}
+.war-rank-table .war-flag{width:24px;height:24px}
+.war-placement{display:grid;place-items:center;width:32px;height:28px;border:1px solid #786b4b;border-radius:5px;color:#fce3a0;background:#5b483130;flex:none}
+.war-crew-name{min-width:0;overflow-wrap:anywhere}.war-crew-name small,.war-held small{display:block;margin-top:2px}
+.war-held{text-align:right;min-width:48px;margin-left:auto;color:#bdf3df}
+.war-rank-side{border-left:1px solid #967a514d;background:#131a1a80}
+.war-rank-side .war-benefits{display:block;margin:5px 0 14px}
+.war-rank-side .war-benefits span{color:#c7ffee;text-align:right}
+.war-result .war-recent{padding-left:14px;margin-bottom:0;color:#f3e5bd}
+@media(max-width:700px){
+  .kingdom-war .war-header{gap:6px;flex-wrap:wrap;align-items:center;position:relative;padding-right:36px}
+  .war-header-tools{display:contents}
+  .war-header-tools form{position:absolute;right:0;top:0}
+  .kingdom-war .war-header .war-close{width:33px;height:34px;padding:0;min-height:34px}
+  .war-clock strong{font-size:11px}
+  .war-tabs{width:calc(100% + 36px);margin-right:-36px}
+  .kingdom-war .war-tabs button{min-height:37px;flex:1}
+  .war-rank-layout{grid-template-columns:1fr}
+  .war-rank-side{border-left:0;border-top:1px solid #967a514d}
+  .war-rank-table,.war-rank-side{padding:10px}
+  .war-rank-table header>span{text-align:right}
+  .war-map{aspect-ratio:3/2}
+  .war-island:is([data-war-island=conomi],[data-war-island=kumate],[data-war-island=sixis]) .war-pin{top:auto;bottom:-43%}
+}

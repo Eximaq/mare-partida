@@ -1,6 +1,6 @@
 # Guerra dos Reinos · East Blue
 
-Acesse **Modos de Jogo → Guerra dos Reinos → East Blue** no jogo online. Durante a preparação, use **Entrar na preparação** com cada personagem e inscreva a tripulação com o capitão. A lista do capitão permite escolher o elenco. O painel abre a ilha por clique, clique direito ou toque. Durante um confronto, a arena aparece acima das ordens estratégicas.
+Acesse **Modos de Jogo → Guerra dos Reinos → East Blue** no jogo online. Durante a preparação, use **Entrar na preparação** com cada personagem e inscreva a tripulação com o capitão. A lista do capitão permite escolher o elenco e exibe os retratos dos participantes. A aba **Classificação** reúne a lista de tripulações, o domínio confirmado, as alianças e os benefícios. O painel abre a ilha por clique, clique direito ou toque. Durante um confronto, a arena aparece acima das ordens estratégicas.
 
 ## Operação
 
@@ -14,7 +14,7 @@ A produção territorial acumula horas completas e é liquidada no acesso ao est
 
 ## Arte
 
-O atlas original de 1536 × 1024 contém as nove ilhas. A posição de Loguetown no centro é estratégica. As artes e o mar estão separados dos controles de ilha. A interface reutiliza os emblemas de facção e as bandeiras das tripulações. Os padrões de conquista e leitura territorial foram estudados em [Lords of Kingdoms](https://play.google.com/store/apps/details?id=general.thankgames.com) e [Lords Mobile](https://apps.apple.com/us/app/lords-mobile-kingdom-wars/id1071976327).
+A pintura marítima de 1536 × 1024, gerada no ChatGPT Pro, reúne as nove ilhas no mesmo mar. Cada ilha tem seu botão independente e o nome na base da ilha e o benefício em verde luminoso logo abaixo. A posição de Loguetown no centro é estratégica. As artes e o mar estão separados dos controles de ilha. A interface reutiliza os emblemas de facção e as bandeiras das tripulações. Os padrões de conquista e leitura territorial foram estudados em [Lords of Kingdoms](https://play.google.com/store/apps/details?id=general.thankgames.com) e [Lords Mobile](https://apps.apple.com/us/app/lords-mobile-kingdom-wars/id1071976327).
 
 ## Verificação local
 
@@ -22,4 +22,4 @@ O atlas original de 1536 × 1024 contém as nove ilhas. A posição de Loguetown
 - `node --import tsx --test tests/foundation/world-battle.test.mts tests/foundation/battle-client.test.mts` verifica regressões dos caminhos existentes.
 - `node --import tsx --test tests/integration/server-kingdom-war.test.mts` usa `TEST_DATABASE_URL` de uma instância PostgreSQL local de teste. Exercita as migrações, autorização de leitura, vigência e créditos em consultas concorrentes.
 - `npm run build`, `npm run typecheck` e `python tools/build_pages.py` verificam o servidor, a tipagem e o pacote estático.
-- A conferência local em Chromium, em 1366 × 870 e 390 × 844, usa a interface real com respostas de teste. Verifica as nove ilhas, Loguetown central, menu por clique direito/toque, membro indisponível, envio de ordem e fechamento.
+- A conferência local em Chromium, em 1366 × 870 e 390 × 844, usa a interface real com respostas de teste. Verifica as nove ilhas, Loguetown central, menu por clique direito/toque, membro indisponível, envio de ordem e fechamento. A prévia também verifica as nove etiquetas dentro do mapa, a troca entre Mapa e Classificação e retratos renderizados a partir dos dados de aparência.
