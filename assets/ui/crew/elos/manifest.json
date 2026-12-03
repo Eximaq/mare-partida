@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "origin": "Original images generated with ChatGPT image generation for this requested feature, 2026-12-03.",
+  "direction": "HD pixel art, neutral four-point nautical compass; bronze, silver, gold, teal platinum, blue diamond, violet master, ivory-gold legend.",
+  "source": "User-requested generation, seven separate transparent images. No external asset pack used.",
+  "text": "Names and points are rendered by the interface, not embedded in the image.",
+  "assets": [
+    {
+      "id": "bronze",
+      "path": "assets/ui/crew/elos/bronze.png",
+      "sha256": "ddb58e4a5f51cdcd22c5dd6606d180af2906600b63d17e7b7456cc4d3ac03706",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    },
+    {
+      "id": "prata",
+      "path": "assets/ui/crew/elos/prata.png",
+      "sha256": "2f544d5ba6bffe94e475cc643e3ec6de147899e17d7ff17db6f5556d55089e0b",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    },
+    {
+      "id": "ouro",
+      "path": "assets/ui/crew/elos/ouro.png",
+      "sha256": "8518f748b15128abd464a6fdc75ef876b1b1728f41e8c15aba58f98cf77a1f13",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    },
+    {
+      "id": "platina",
+      "path": "assets/ui/crew/elos/platina.png",
+      "sha256": "12b7cc9a0d7893a49ea22c7950bc780ea0a16b1099873ec2e90a95cbaba14098",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    },
+    {
+      "id": "diamante",
+      "path": "assets/ui/crew/elos/diamante.png",
+      "sha256": "1d894a80d397a30cfa3e6878375ae81ea20c56206f06b1157b16bafa0df9ac37",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    },
+    {
+      "id": "mestre",
+      "path": "assets/ui/crew/elos/mestre.png",
+      "sha256": "49b6a8f4be48209816b9a641fbd234302d5cf2a27f46b5d3fd15ed4a45ba94b9",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    },
+    {
+      "id": "lenda",
+      "path": "assets/ui/crew/elos/lenda.png",
+      "sha256": "f2ac97bd10a9564ef125584f2599dc0282216e18b368a20d3d26d03ff1f4525a",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true
+    }
+  ]
+}

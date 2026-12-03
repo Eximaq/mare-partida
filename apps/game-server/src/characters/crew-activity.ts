@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import type {PoolClient} from 'pg';
 import {crewCapacity,crewMissionRules,crewWeek,type CrewMissionKind} from './crew-config.js';
 import {crewAvailable,type CrewMemberRow,type CrewRow} from './crew-store.js';
+import {creditCrewElo,crewEloAvailable,crewEloAwards} from './crew-elo.js';
 
 type ActivityKind=Exclude<CrewMissionKind,'donations'>;
 export type CrewActivity={
@@ -19,7 +20,7 @@ export function crewHuntEvents(characterId:string,kills:readonly {id:string;mons
 
 type MissionRow={
   id:string; kind:CrewMissionKind; capacity:number; target:number; progress:number;
-  reward_xp:number; completed_at:Date|null;
+  reward_xp:number; completed_at:Date|null; elo_awarded?:number|null;
 };
 
 function crewMissionEntries(crew:CrewRow) {
@@ -43,14 +44,19 @@ export async function ensureCrewMissions(client:PoolClient,crew:CrewRow,date:Dat
 
 export async function readCrewMissions(client:PoolClient,crew:CrewRow,now:Date) {
   const {cycle,endsAt}=crewWeek(now);
+  const hasElo=await crewEloAvailable(client);
   const stored=(await client.query<MissionRow>(`
-    SELECT id,kind,capacity,target,progress,reward_xp,completed_at
-    FROM mare_game.crew_missions WHERE crew_id=$1 AND cycle=$2`,[crew.id,cycle])).rows;
+    SELECT m.id,m.kind,m.capacity,m.target,m.progress,m.reward_xp,m.completed_at,
+      ${hasElo?'e.points':'NULL::integer'} elo_awarded
+    FROM mare_game.crew_missions m
+    ${hasElo?"LEFT JOIN mare_game.crew_elo_ledger e ON e.crew_id=m.crew_id AND e.kind='mission' AND e.scope_id='' AND e.source_id=m.id::text":''}
+    WHERE m.crew_id=$1 AND m.cycle=$2`,[crew.id,cycle])).rows;
   return crewMissionEntries(crew).map(rule=>{
     const row=stored.find(m=>m.kind===rule.kind);
     return {id:row?.id??null,type:rule.kind,title:crewMissionRules[rule.kind].title,capacity:row?.capacity??rule.capacity,
       target:row?.target??rule.target,progress:row?.progress??0,xp:row?.reward_xp??rule.reward_xp,
-      completedAt:row?.completed_at??null,coins:crewMissionRules[rule.kind].coins,endsAt};
+      completedAt:row?.completed_at??null,coins:crewMissionRules[rule.kind].coins,endsAt,
+      eloPoints:crewEloAwards.mission,eloAwarded:row?.elo_awarded??null};
   });
 }
 
@@ -59,7 +65,7 @@ async function creditMission(client:PoolClient,crew:CrewRow,cycle:number,event:M
   if(!Number.isSafeInteger(quantity)||quantity<1||quantity>2_000_000_000||!event.eventId||event.eventId.length>200) {
     throw new RangeError('invalid_crew_activity');
   }
-  const result=(await client.query<{earned:number}>(`
+  const result=(await client.query<{earned:number;id:string;completed_at:Date|null}>(`
     WITH mission AS (
       SELECT id FROM mare_game.crew_missions
       WHERE crew_id=$1 AND cycle=$2 AND kind=$3 AND completed_at IS NULL
@@ -72,10 +78,11 @@ async function creditMission(client:PoolClient,crew:CrewRow,cycle:number,event:M
       SET progress=LEAST(m.target::bigint,m.progress::bigint+$6)::int,
         completed_at=CASE WHEN m.progress::bigint+$6>=m.target THEN $7::timestamptz ELSE NULL END
       FROM accepted WHERE m.id=accepted.mission_id
-      RETURNING CASE WHEN m.completed_at IS NULL THEN 0 ELSE m.reward_xp END AS earned
+      RETURNING m.id,m.completed_at,CASE WHEN m.completed_at IS NULL THEN 0 ELSE m.reward_xp END AS earned
     )
-    SELECT earned FROM advanced`,[crew.id,cycle,event.kind,event.characterId,event.eventId,quantity,now])).rows[0];
+    SELECT earned,id,completed_at FROM advanced`,[crew.id,cycle,event.kind,event.characterId,event.eventId,quantity,now])).rows[0];
   if(result?.earned)await client.query('UPDATE mare_game.crews SET xp=xp+$2 WHERE id=$1',[crew.id,result.earned]);
+  if(result?.completed_at)await creditCrewElo(client,{crewId:crew.id,kind:'mission',sourceId:result.id,occurredAt:result.completed_at});
 }
 
 // Caller holds the crew lock, and the donation is already in the authoritative ledger.
@@ -100,7 +107,12 @@ export async function creditCrewActivities(client:PoolClient,events:readonly Cre
     [ids,groups.map(g=>g.id)])).rows;
   const nowCycle=crewWeek(now).cycle;
   const ready=new Set<string>();
-  for(const event of events) {
+  const groupOrder=new Map(groups.map((crew,index)=>[crew.id,index]));
+  const memberOrder=new Map(members.map(member=>[member.character_id,groupOrder.get(member.crew_id)!]));
+  // War credits take prestige locks by crew UUID without taking membership locks.
+  // Use the same order here; stable sort preserves receipt order inside each crew.
+  const orderedEvents=[...events].sort((a,b)=>(memberOrder.get(a.characterId)??groups.length)-(memberOrder.get(b.characterId)??groups.length));
+  for(const event of orderedEvents) {
     const member=members.find(m=>m.character_id===event.characterId);
     const crew=member&&groups.find(g=>g.id===member.crew_id);
     const date=event.occurredAt??now;
