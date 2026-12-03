@@ -1,8 +1,9 @@
+import {parseReferralReport,readReferralReport} from '../characters/referral-report.js';
 import {readReferrals,registerReferral} from '../characters/referral-store.js';
 import {referralCodeSchema} from '@mare/shared';
 import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
-import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
+import {lockWeeklyBoss,weeklyBossAvailable} from '../characters/weekly-boss-store.js';
 import {readWeeklyBoss} from '../characters/weekly-boss.js';
 import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocialContactBadge,readSocialProfile} from '../characters/social-contacts.js';
 import {readSocialMail,readSocialMailCount} from '../characters/mail.js';
@@ -306,6 +307,13 @@ export class AuthService {
           )
         ).rows[0] ?? null,
     }));
+  }
+  async referralReport(token:string,filters:URLSearchParams){
+    return this.withSession(token,'play',async(client,row)=>{
+      if(!await weeklyBossAvailable(client)||!(await client.query('SELECT 1 FROM mare_game.weekly_boss_operators WHERE account_id=$1',[row.account_id])).rowCount)
+        throw new AuthFault(403,'weekly_boss_operator_required');
+      return readReferralReport(client,parseReferralReport(filters));
+    });
   }
   async referralState(token:string) {
     return this.withSession(token,'play',async(client,row)=>{

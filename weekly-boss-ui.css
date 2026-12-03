@@ -306,3 +306,44 @@
  .event-admin-content .weekly-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
  #weeklyBossHUD{top:64px}
 }
+
+#weeklyBossAdminDialog .referral-report{display:grid;align-content:start;gap:12px;min-width:0}
+.referral-report>button{justify-self:start}
+.referral-report h3,.referral-report p{margin:0}
+.referral-report-filters{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px}
+.referral-report-filters label{display:grid;gap:4px;min-width:0}
+.referral-report-filters input{width:100%;min-width:0;color-scheme:dark;padding:7px;border:1px solid #ffffff26;border-radius:6px;background:#101419;color:inherit;font:inherit}
+.referral-report-filters fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;margin:0;padding:0;min-width:0}
+.referral-report-filters legend{padding:0;color:#d6c9aa;font-size:12px}
+.referral-report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.referral-report-metrics>div,.referral-report-rows li{border:1px solid #ffffff20;border-radius:8px;background:#ffffff06;padding:10px}
+.referral-report-metrics span,.referral-report-metrics small,.referral-report-rows small{display:block}
+.referral-report-metrics strong{color:#f5d58a;font-size:clamp(16px,3vw,25px);overflow-wrap:anywhere}
+.referral-report-note{padding:9px;border-left:2px solid #cbb078;color:#f0dbaf}
+.referral-report-rows{list-style:none;display:grid;gap:6px;margin:12px 0;padding:0}
+.referral-report-rows li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:7px 10px}
+.referral-report-rows li.referral-report-order{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.referral-report-rows strong,.referral-report-rows strong span{display:block;color:#f0d191}
+.referral-report-rows small,.referral-report-metrics small{color:#c4c9ce;overflow-wrap:anywhere;font-size:11px}
+.referral-report-rows li>div{min-width:0;overflow-wrap:anywhere}
+.referral-report-id{font-variant-numeric:tabular-nums}
+.referral-report-pages{display:flex;align-items:center;justify-content:space-between;gap:6px}
+@media(max-width:620px){
+ .referral-report-rows li{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .referral-report-rows li>button{grid-column:1/-1;justify-self:start}
+ .referral-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .referral-report-metrics>div:last-child{grid-column:1/-1}
+ .referral-report-metrics>div:last-child strong{display:flex;flex-wrap:wrap;gap:6px 14px}
+}
+
+#weeklyBossAdminDialog .referral-report{font:400 13px/1.42 var(--glass-type,system-ui,sans-serif);color:#edeff2}
+#weeklyBossAdminDialog :is(.referral-report button,[data-event-referral-report]){
+ min-height:36px;padding:6px 10px;border:1px solid var(--event-line,#b8965d66);border-radius:7px;
+ background:#1c2026;color:#f0d69a;font:650 12px/1.25 var(--glass-type,system-ui,sans-serif)
+}
+#weeklyBossAdminDialog :is(.referral-report button,[data-event-referral-report]):enabled:hover{background:#2d2820;border-color:#e3c58b}
+#weeklyBossAdminDialog .referral-report button:disabled{opacity:.47}
+#weeklyBossAdminDialog .referral-report :is(button[type=submit],[data-referral-account]){background:#2b2519}
+.referral-report [data-referral-status]:empty{display:none}
+.referral-report h3{color:#f1e5c5;font-size:15px}
+.referral-report-metrics>div>span{color:#cdd0d5}
