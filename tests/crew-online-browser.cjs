@@ -40,9 +40,9 @@ const peer={id:'33333333-3333-4333-8333-333333333333',name:'Ágata do Farol',cla
 const donation={used:200,limit:1000,resetsAt:endAt};
 const coins={balance:138,price:100,claims:[{id:'44444444-4444-4444-8444-444444444444',title:'Riqueza do Convés',coins:25}]};
 const listing=[{id:crewId,name:'Corsários do Norte',tag:'CDN',flag:'f'.repeat(1024),policy:'approval',minLevel:50,memberCount:3,capacity:12,level:3}];
-const choice={id:'doctor',name:'Médico',benefit:'Melhora a potência de poções de cura na tripulação.',material:{name:'Páginas do Manual de Cirurgia',icon:'assets/ui/crew/professional-surgery-manual-pages.png'}};
+const choice={id:'doctor',name:'Médico',benefit:'Até +15% de vida recuperada por poções',benefitEffect:'de vida recuperada por poções',material:{name:'Páginas do Manual de Cirurgia',icon:'assets/ui/crew/professional-surgery-manual-pages.png'}};
 const profession={profession:'doctor',choices:[choice],level:4,experience:1950,levelStartXp:1800,nextLevelXp:2800,
-  history:[],futureBoss:{title:'Desafio do Médico',enabled:false},week:{startAt:now,endAt,earnedXp:0,limit:1000,objectives:[
+  futureBoss:{title:'Desafio do Médico',enabled:false},week:{startAt:now,endAt,earnedXp:0,limit:1000,objectives:[
     {id:'donation',title:'Contribuição à Tripulação',description:'Doe Berry à tesouraria.',progress:200,target:4900,xp:150,status:'active'},
     {id:'hunt',title:'Caçada Especial',description:'Derrote monstros de nível 77.',progress:140,target:882,xp:250,status:'active'},
     {id:'collection',title:'O Manual Perdido',description:'Colete Páginas do Manual de Cirurgia ao derrotar Satori.',progress:14,target:117,xp:400,status:'active'},
@@ -53,9 +53,9 @@ function createGroup(payload){
     levelStartXp:500,nextLevelXp:1500,treasury:12000,shipStage:1,
     facilities:{hull:1,infirmary:1,galley:1,command:1,workshop:1,navigation:1,warehouse:1},
     members:[{...character,role:'captain',level:75,online:true,appearance96:appearance.defaults,equipment:{},power:28470,contribution:200,profession:{id:'doctor',level:4}},peer],
-    history:[],benefits:{doctor:.02},projects:[
-      {facility:'hull',level:1,nextLevel:2,cost:24000,baseCost:24000,requiredCrewLevel:2,nextBenefit:{kind:'capacity',current:12,next:16}},
-      {facility:'infirmary',level:1,nextLevel:2,cost:12000,baseCost:12000,requiredCrewLevel:2,nextBenefit:{kind:'profession',id:'doctor',current:.02,next:.04,currentLevelCap:2,nextLevelCap:4}},
+    history:[],benefits:{doctor:.03},projects:[
+      {facility:'hull',level:1,nextLevel:2,cost:72000,baseCost:72000,requiredCrewLevel:2,nextBenefit:{kind:'capacity',current:12,next:16}},
+      {facility:'infirmary',level:1,nextLevel:2,cost:36000,baseCost:36000,requiredCrewLevel:2,nextBenefit:{kind:'profession',id:'doctor',current:.03,next:.06,currentLevelCap:2,nextLevelCap:4}},
     ],
     missions:[{type:'kills',title:'Caçada dos Mares',target:120000,progress:27000,xp:800,capacity:12,completedAt:null,endsAt:endAt}],
     futureMissions:[{title:'Guerra dos Mares',xp:1200}]};
@@ -150,7 +150,7 @@ function createGroup(payload){
     await page.locator('#panelOverlay .dialog').screenshot({path:path.join(out,'requisitos-tripulacao.png')});
     wire.kairosekiShop.vipUntil=Date.now()+86_400_000;
     await page.evaluate(()=>MareGameSession.read());
-    await view.getByRole('button',{name:'Voltar ao recrutamento'}).click();
+    await view.getByRole('button',{name:'Listagem de tripulações'}).click();
     await view.getByRole('button',{name:'Criar tripulação'}).click();
     assert.match(await requirements.innerText(),/VIP ativo\s+Confirmado/);
     await view.getByLabel('Nome',{exact:true}).fill('Bando do Porto');

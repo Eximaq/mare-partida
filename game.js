@@ -158,7 +158,7 @@
   function renderCrewPanel(){
     const overlay=$('panelOverlay'),body=$('dialogBody');
     overlay.classList.add('crew-mode');overlay.dataset.uiPanel='crew';body.dataset.view='crew';$('dialogTitle').textContent='Tripulação';
-    crewController||=MareCrewUI.create({body,art:crewArt,
+    crewController||=MareCrewUI.create({body,headerBalance:$('crewContributionBalance'),art:crewArt,
       creation:crewCreation,openPremium:()=>openPanel('kairoseki'),
       canWrite:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
       drawPortrait:drawContactPortrait,
@@ -172,7 +172,12 @@
       }),
       available:()=>!!ONLINE_GAME?.available&&crewAvailable(),
       selfId:()=>ONLINE_GAME?.data?.character?.id,
-      read:query=>ONLINE_GAME.api(crewRoute()+(query?'?q='+encodeURIComponent(query):'')),
+      read:(query,listing)=>{
+        const params=new URLSearchParams();
+        if(query)params.set('q',query);
+        if(listing)params.set('view','listing');
+        return ONLINE_GAME.api(crewRoute()+(params.size?'?'+params:''));
+      },
       command:async(action,payload)=>{const result=await ONLINE_GAME.command(action,payload);syncOnlineGame();return result;},
       confirm:showConfirmation,
       onData:({crew,profession})=>{
