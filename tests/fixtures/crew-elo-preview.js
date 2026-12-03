@@ -35,7 +35,7 @@
     show,commands,
     async bump(){base.elo=elo(2,base.elo.points+50);await controller.refresh();},
     async legend(){base.elo=elo(6,30125);await controller.refresh();},
-    async completeMission(){base.missions[0].completedAt='2026-12-03T17:01:00Z';base.missions[0].eloAwarded=0;await controller.refresh();},
+    async completeMission(){base.missions[0].progress=base.missions[0].target;base.missions[0].completedAt='2026-12-03T17:01:00Z';base.missions[0].eloAwarded=0;await controller.refresh();},
   };
   document.querySelectorAll('[data-preview]').forEach(button=>button.addEventListener('click',()=>void show(button.dataset.preview)));
   void show('hud');
