@@ -150,3 +150,7 @@
   .war-island:is([data-war-island=conomi],[data-war-island=kumate],[data-war-island=sixis]) .war-pin{top:auto;bottom:-43%}
 }
 @media(prefers-reduced-motion:reduce){.war-map::before{animation:none}}
+
+.war-coin{display:flex;align-items:center;gap:8px;margin:4px 0 12px;padding:7px 0;border-bottom:1px solid #d0c7ad22}
+.war-coin img{object-fit:contain;flex:none}
+.war-coin small{display:block;margin-top:2px;color:var(--war-muted)}

@@ -51,3 +51,12 @@
 @media(max-width:760px){.hierarchy-layout{grid-template-columns:1fr}.hierarchy-heading{grid-template-columns:52px minmax(0,1fr) 110px;padding:12px;gap:10px}.hierarchy-heading .hierarchy-flag{width:52px;height:52px}.hierarchy-heading .hierarchy-current-art{width:110px;height:72px}}
 @media(max-width:480px){.hierarchy-heading{grid-template-columns:42px minmax(0,1fr) 80px}.hierarchy-heading .hierarchy-flag{width:42px;height:42px}.hierarchy-heading .hierarchy-current-art{width:80px;height:62px;padding:4px}.hierarchy-heading h2{font-size:20px}.hierarchy-next{gap:5px}.hierarchy-next>div{min-height:105px;padding:5px}.hierarchy-next img{height:57px}.hierarchy-transition{gap:4px}.hierarchy-transition figure{height:105px}}
 @media(max-width:480px){.hierarchy-podium-card{grid-template-columns:50px minmax(0,1fr) auto;gap:7px;padding:8px 7px}.hierarchy-podium-portrait{width:50px;height:50px}.hierarchy-podium-portrait img{width:46px;height:46px}.hierarchy-podium-info strong{font-size:15px}.hierarchy-podium-power{min-width:56px}.hierarchy-podium-power strong{font-size:17px}}
+
+.hierarchy-unlocked{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;margin:0 0 12px;padding:10px 12px;background:#101215aa;border:1px solid #d3b16c38;border-radius:8px;color:#f5e6bc}
+.hierarchy-unlocked strong,.hierarchy-unlocked b,.hierarchy-unlocked small{display:block}
+.hierarchy-unlocked b{color:#ffe09a}
+.hierarchy-unlocked small{margin-top:4px;color:#d0c8b6;line-height:1.35}
+.hierarchy-unlocked>span{text-align:right}
+.hierarchy-requirements .hierarchy-coin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hierarchy-coin img{object-fit:contain;flex:none}
+.hierarchy-coin span{margin-inline-start:auto}

@@ -160,7 +160,7 @@
     if(action==='fruit.transform')return keys==='enabled'&&typeof p.enabled==='boolean';
     if(action==='fruit.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
     if(action==='fruit.cast')return (keys==='key'||keys==='key,point')&&['1','2','3'].includes(p.key)&&(!p.point||Object.keys(p.point).sort().join(',')==='x,y'&&['x','y'].every(k=>Number.isFinite(p.point[k])&&p.point[k]>=0&&p.point[k]<=100000));
-    if(action==='hierarchy.promote')return keys==='expectedTier'&&Number.isInteger(p.expectedTier)&&p.expectedTier>=1&&p.expectedTier<=5;
+    if(action==='hierarchy.promote')return keys==='expectedTier'&&Number.isInteger(p.expectedTier)&&p.expectedTier>=1&&p.expectedTier<=7;
     if(action==='swords.activate')return keys==='swordId'&&typeof p.swordId==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(p.swordId);
     if(action==='haki.unlock')return keys==='itemId'&&instanceId(p.itemId);
     if(action==='haki.toggle')return keys==='branch'&&['armament','observation'].includes(p.branch);

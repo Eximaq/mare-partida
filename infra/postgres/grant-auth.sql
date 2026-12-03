@@ -217,3 +217,13 @@ GRANT SELECT ON mare_game.character_special_titles TO mare_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON mare_game.lobby_channel_members TO mare_runtime;
 GRANT SELECT, INSERT ON mare_game.crew_chat_messages TO mare_runtime;
 GRANT USAGE, SELECT ON SEQUENCE mare_game.crew_chat_messages_id_seq TO mare_runtime;
+
+DO $$ BEGIN
+  IF to_regclass('mare_game.kingdom_war_editions') IS NOT NULL THEN
+    GRANT SELECT, INSERT ON mare_game.kingdom_war_editions,mare_game.kingdom_war_attendance,
+      mare_game.kingdom_war_departures,mare_game.kingdom_war_grants TO mare_runtime;
+    GRANT UPDATE(state,updated_at) ON mare_game.kingdom_war_editions TO mare_runtime;
+    GRANT UPDATE(seen_at,control_epoch) ON mare_game.kingdom_war_attendance TO mare_runtime;
+    GRANT UPDATE(revoked_at,credited_hours) ON mare_game.kingdom_war_grants TO mare_runtime;
+  END IF;
+END $$;

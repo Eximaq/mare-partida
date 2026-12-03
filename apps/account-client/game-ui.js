@@ -258,7 +258,8 @@
   const errors = {
     hierarchy_tier_conflict:'O cargo mudou. Consulte novamente antes de promover.',
     hierarchy_level_required:'Alcance o nível necessário para a próxima promoção.',
-    hierarchy_locked:'Esta ascensão requer itens especiais ainda não descobertos nos mares.',
+    hierarchy_locked:'A próxima promoção aguarda um item futuro.',
+    hierarchy_items_required:'Você precisa de mais Moedas do Comandante disponíveis para promover.',
     haki_unlock_unavailable:'Confira o nível50 e um Livro da Vontade desbloqueado na mochila.',
     haki_invest_unavailable:'Confira os pré-requisitos, a graduação e os fragmentos disponíveis.',
     haki_unlearned:'Conclua o ramo antes de ativar a habilidade.',

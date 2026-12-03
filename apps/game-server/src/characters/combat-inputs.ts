@@ -34,7 +34,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
  to_regclass('mare_game.social_friend_requests') IS NOT NULL AND to_regclass('mare_game.social_mail') IS NOT NULL AND to_regclass('mare_game.social_trades') IS NOT NULL social_available,
  to_regprocedure('mare_game.market_command(uuid,jsonb,integer,integer,integer)') IS NOT NULL market_available,
  (SELECT simulation->'haki' FROM mare_game.character_battles WHERE character_id=ch.id) haki_state,
- p.level,p.experience::text,p.gold::text,s.entries AS swords,to_jsonb(i) inventory,t.build,t.revision,coalesce(a.budget,0) legacy_budget,pr.appearance,pr.preferences,
+ p.level,p.experience::text,p.gold::text,coalesce(h.tier,1) hierarchy_tier,s.entries AS swords,to_jsonb(i) inventory,t.build,t.revision,coalesce(a.budget,0) legacy_budget,pr.appearance,pr.preferences,
  ${includeCosmetics?"to_jsonb(pr)->'cosmetics'->'equipped' cosmetics,":''}
  (SELECT jsonb_build_object('strength',coalesce(sum(strength),0),'dexterity',coalesce(sum(dexterity),0),
  'vitality',coalesce(sum(vitality),0),'intelligence',coalesce(sum(intelligence),0),'spirit',coalesce(sum(spirit),0))
@@ -43,6 +43,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
  (SELECT coalesce(sum(points),0)::int FROM mare_game.achievement_claims WHERE character_id=ch.id) bonus,
  ARRAY(SELECT fruit_id FROM mare_game.fruit_registrations WHERE character_id=ch.id ORDER BY fruit_id) registered
  FROM mare_game.characters ch JOIN mare_game.character_progression p ON p.character_id=ch.id
+ LEFT JOIN mare_game.character_hierarchy h ON h.character_id=ch.id
  LEFT JOIN mare_game.sword_collections s ON s.character_id=ch.id
  LEFT JOIN mare_game.game_inventory i ON i.character_id=ch.id
  LEFT JOIN mare_game.character_talents t ON t.character_id=ch.id
@@ -65,11 +66,11 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
    if(!inventory)return 0;
    const stock=withoutSlot?{...inventory,equipment:{...inventory.equipment,[withoutSlot]:null}}:inventory;
    const haki=row.haki_state?{state:hakiView({haki:row.haki_state}).state}:undefined;
-   const fighter=deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,stock,talents.build,undefined,haki,fruits,undefined,false,crewBenefits.cook,territory);
+   const fighter=deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,stock,talents.build,undefined,haki,fruits,undefined,false,crewBenefits.cook,territory,row.hierarchy_tier);
    return fighter.rulesetId==='original-character-v1'?Math.min(1000000000,Math.max(0,Math.floor(fighter.stats.power))):0;
   };
   const cosmetics=row.cosmetics==null?undefined:equippedCosmetics(row.cosmetics,preferences.hideItems);
-  result.set(row.id,{state,attributes,inventory,talents,fruits,preferences,appearance,cosmetics,crewAvailable:row.crew_benefits_available===true,socialAvailable:row.social_available===true,marketAvailable:row.market_available===true,crewBenefits,territory,permanentPower,fighter:(battle:any,legacyCadence=false,arena=false)=>{if(!inventory)throw new AuthFault(503,'original_inventory_required');return deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,inventory,talents.build,battle?runtime.load(battle):undefined,battle?hakiView(battle):undefined,fruits,battle,legacyCadence,crewBenefits.cook,arena?{}:territory);}});
+  result.set(row.id,{state,attributes,inventory,talents,fruits,preferences,appearance,cosmetics,crewAvailable:row.crew_benefits_available===true,socialAvailable:row.social_available===true,marketAvailable:row.market_available===true,crewBenefits,territory,permanentPower,fighter:(battle:any,legacyCadence=false,arena=false)=>{if(!inventory)throw new AuthFault(503,'original_inventory_required');return deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,inventory,talents.build,battle?runtime.load(battle):undefined,battle?hakiView(battle):undefined,fruits,battle,legacyCadence,crewBenefits.cook,arena?{}:territory,row.hierarchy_tier);}});
  }
  if(initializeProfile&&result.size!==unique.length)throw new AuthFault(503,'character_state_unavailable');return result;
 }

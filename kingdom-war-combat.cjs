@@ -41,7 +41,11 @@ function target(actor,at){
 }
 function step(match,end,disconnectAt,roll=rng){
   if(end-match.tick>5000)throw Error('Simulação interrompida por mais de 5 segundos');
-  const nav=navigation(match.arena),actors=Object.values(match.actors);
+  const nav=navigation(match.arena),actors=Object.values(match.actors),participation=(match.participation??={});
+  function record(id,action){
+    const evidence=(participation[id]??=[]);
+    if(!evidence.includes(action))evidence.push(action);
+  }
   while(match.tick+stepMs<=end){
     const now=match.tick+=stepMs;
     for(const actor of actors){
@@ -82,13 +86,14 @@ function step(match,end,disconnectAt,roll=rng){
       battle.auto=!blocked;
       E.step(battle,{...actor,stats,now,dt:.05,nav,rng:roll,allies,shared:{actorId:actor.id,owns:()=>false},pvp:{hit}});
       for(const ally of allies){
-        const healed=ally.b.hp-views.get(ally.id).hp;
-        if(healed>0)heals.set(ally.id,(heals.get(ally.id)||0)+healed);
+        const prior=views.get(ally.id),saved=heals.get(ally.id)||0;
+        const healed=Math.min(ally.b.hp-prior.hp,prior.maxHP-prior.hp-saved);
+        if(healed>0){heals.set(ally.id,saved+healed);record(actor.id,'support');}
       }
       for(const m of battle.mobs){
         const prior=views.get(m.id);
         if(m.x!==prior.x||m.y!==prior.y){const p=pushes.get(m.id)??{x:0,y:0};pushes.set(m.id,{x:p.x+m.x-prior.x,y:p.y+m.y-prior.y});}
-        for(const key of Object.keys(m))if(effectNames.test(key)&&JSON.stringify(m[key])!==JSON.stringify(prior[key]))effects.push({id:m.id,key,value:m[key]});
+        for(const key of Object.keys(m))if(effectNames.test(key)&&JSON.stringify(m[key])!==JSON.stringify(prior[key])){effects.push({id:m.id,key,value:m[key]});if(m[key])record(actor.id,'support');}
       }
     }
     for(const {id,key,value}of effects){
@@ -97,7 +102,7 @@ function step(match,end,disconnectAt,roll=rng){
     }
     const counters=new Map();
     function damage(actor,incoming,hit){
-      if(incoming?.length)E.step(actor.battle,{...actor,dt:0,now,nav,rng:roll,shared:{actorId:actor.id,owns:()=>false},pvp:{impacts:incoming,hit}});
+      if(incoming?.length)E.step(actor.battle,{...actor,dt:0,now,nav,rng:roll,shared:{actorId:actor.id,owns:()=>false},pvp:{impacts:incoming,hit,onDamage:id=>record(id,'damage')}});
     }
     for(const actor of active){
       const battle=actor.battle;

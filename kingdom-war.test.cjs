@@ -109,6 +109,7 @@ test('real Impel Down navigation and combat support concurrent 12 vs 1 without a
   assert.equal(Object.keys(match.actors).length,13);
   assert.ok(names.filter(id=>match.actors[id].battle.events.some(e=>e.type==='attack'||e.type==='skill')).length>=8);
   assert.ok(match.actors.b.hp<inputs.b.stats.maxHP);
+  assert.ok(names.some(id=>match.participation[id]?.includes('damage')));
   assert.equal(JSON.stringify(other),before);
   Arena.step(other,now+250,id=>id==='c'?now+50:Infinity);
   assert.equal(other.actors.c.hp,0);
@@ -153,4 +154,13 @@ test('parallel attacks make a single reservation when two islands are already he
   assert.equal(f.war.islands['rare-animals'].battle,null);
   assert.equal(f.war.islands['rare-animals'].queue.length,0);
   assert.equal(Object.values(f.war.islands).filter(t=>t.owner==='a').length,3);
+});
+
+test('só atos válidos dão direito à moeda e permanecem após a retirada',()=>{
+  const w=W.create(W.calendar(Date.parse('2026-12-05T17:00:00Z')));
+  w.players.active={id:'active'};w.players.waiting={id:'waiting'};w.players.support={id:'support'};
+  W.participate(w,'active','damage');W.participate(w,'active','damage');
+  W.participate(w,'support','support');W.participate(w,'waiting','presence');
+  w.players.active.withdrawn=true;
+  assert.deepEqual(W.rewardRecipients(w).sort(),['active','support']);
 });
