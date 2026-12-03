@@ -141,6 +141,26 @@
     if(moving&&!(m.attackAnim>0)&&!m.action)m.emberFacing=Math.abs(dx)>Math.abs(dy)?(dx<0?'west':'east'):(dy<0?'north':'south');
     m.emberElapsed=(m.emberElapsed||0)+dt;m.attackAnim=Math.max(0,m.attackAnim-dt);m.hit=Math.max(0,m.hit-dt);
   }
+  // Polling can miss an entire cast. Use recent confirmed events to recover its direction and clip.
+  const fruitPoseGraceMs=1800;
+  function fruitCastPose(b,epoch){
+    const fruit=b.fruit;
+    if(!fruit?.id||!(b.hp>0)||b.respawn>0)return null;
+    const pose=b.events?.findLast(e=>e.seq>(b.peerPoseFloor??0)&&
+      (e.type==='fruitPose'||e.type==='fruit'&&e.duration>0));
+    if(Number.isFinite(pose?.duration)&&pose.duration>0&&pose.duration<=10&&(pose.fruitId||fruit.id)===fruit.id&&(pose.area??b.area)===b.area){
+      const weaponless=pose.type==='fruitPose',end=pose.startedAt+pose.duration*1000;
+      if((weaponless||fruit.transformed)&&pose.startedAt<=epoch&&epoch<end+fruitPoseGraceMs&&
+          ['front','back','left','right'].includes(pose.direction)){
+        return {fruitId:fruit.id,direction:pose.direction,startedAt:pose.startedAt,duration:pose.duration,weaponless};
+      }
+    }
+    // A live pose is still usable while the game server is on the previous version.
+    const cast=fruit.castVisual;
+    if(cast?.id===fruit.id&&cast.area===b.area&&cast.started<=epoch&&epoch<cast.until)
+      return {fruitId:fruit.id,direction:cast.direction,startedAt:cast.started,duration:(cast.until-cast.started)/1000,weaponless:true};
+    return null;
+  }
   function fruitTimeline(value,epoch,time){
     if(!value)return null;const shift=time-(epoch||Date.now())/1000;
     const times=new Set(['started','until','last','time','impact','launch','launched','finished','ready','next']);
@@ -847,6 +867,6 @@
       run,
     };
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs };
 })(globalThis);

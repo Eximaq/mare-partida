@@ -416,7 +416,7 @@
       const look=Cosmetics?.read?.(player)??player.appearance96;
       return JSON.stringify([
       player.classId,player.factionId,includeLook?look:(look?.gender??'masculino'),includeLook?player.paperDollLook:null,
-      includeEquipment?Object.entries(player.equipment||{}).filter(([,item])=>item!=null).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]):null,
+      includeEquipment?Object.entries(player.equipment||{}).filter(([slot,item])=>slot!=='akuma_no_mi'&&item!=null).sort(([a],[b])=>a.localeCompare(b)).map(([slot,item])=>[slot,item.def??item,item.variant,item.variantId,item.appearanceVariant]):null,
       Headgear.hidden(includeCosmetics?player:{...player,cosmetics:null}),!!player.zoanTransformed,
       includeCosmetics?root.MareCosmeticArt?.selection(player):!!player.preferences?.hideHeadgear
       ]);
@@ -528,7 +528,9 @@
       };
       if(options){
         const exact={...options,action:worldAction(options.action),direction:directionOf(options.direction)};
-        return check({...exact,key:worldPoseKey(player,exact,plan.identity,plan.revision)});
+        const key=worldPoseKey(player,exact,plan.identity,plan.revision);
+        if(options.prioritize&&plan.queue.has(key))plan.priority=key;
+        return check({...exact,key});
       }
       let state='ready',found=false;
       for(const pose of plan.planned.values())if(pose.combat){
@@ -666,7 +668,7 @@
     }
     function drainWorldPrime(plan){
       if(plan!==worldPrime||plan.running||!plan.queue.size)return;
-      const next=plan.queue.get(worldRequest?.key)||
+      const next=plan.queue.get(worldRequest?.key)||plan.queue.get(plan.priority)||
         [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat&&entry.options.direction===plan.facing)||
         [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat)||plan.queue.values().next().value;
       plan.queue.delete(next.key);
