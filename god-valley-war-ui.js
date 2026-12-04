@@ -54,7 +54,7 @@
  }
  function wallet(m,store){return '<div class="gv-wallet" title="Saldo de Moedas da Facção" aria-label="Saldo de Moedas da Facção: '+(m.available?number.format(m.coins):'indisponível')+'"><img src="'+coin+'" alt="">'+(store?'':'<span>Moedas da Facção</span>')+'<strong>'+(m.available?number.format(m.coins):'—')+'</strong></div>';}
  function rewards(){
-  return '<details class="gv-rewards"><summary>Como ganhar até 10 moedas por dia</summary><p>Os feitos consideram apenas participação efetiva validada na sua sala. Cada conta participa de uma sala por edição diária.</p><dl>'+
+  return '<details class="gv-rewards"><summary><span>Como ganhar até 10 moedas por dia</span><small>Uma sala por conta em cada edição diária.</small></summary><p>Os feitos consideram apenas participação efetiva validada na sua sala. Cada conta participa de uma sala por edição diária.</p><dl>'+
    '<div><dt>Derrotar 5 inimigos diferentes</dt><dd>+1</dd></div>'+
    '<div><dt>Estar vivo ao final, com participação efetiva</dt><dd>+3</dd></div>'+
    '<div><dt>Vencer com sua facção</dt><dd>+2</dd></div>'+

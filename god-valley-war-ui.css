@@ -174,3 +174,153 @@
 .gv-shop-intro h3::after{transform:rotate(180deg)}.gv-buy-row button.gv-button{justify-content:center}
 .gv-rewards summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.gv-rewards summary::-webkit-details-marker{display:none}.gv-rewards summary::before{content:"";width:1.4em;height:1.2em;background:url('assets/ui/war-v4/book.webp') center/contain no-repeat}.gv-rewards summary::after{content:"";width:.48em;height:.48em;border:solid #e9deb6;border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:auto}.gv-rewards[open] summary::after{transform:rotate(225deg)}
 @media(min-width:761px){.gv-faction[data-faction=revolutionary] strong{font-size:clamp(12px,1.32vw,21px);letter-spacing:-.035em}.gv-faction[data-faction=revolutionary]{grid-template-columns:32% 1fr}.gv-shop-intro h3{margin-block:6px}.gv-buy-row button.gv-button{min-height:clamp(44px,4.5vw,70px)}}
+
+/* Proporções das pranchas de God Valley em 1536 × 1024. */
+.gv-rewards summary small {
+  font: 400 .69em/1.3 "Segoe UI", sans-serif;
+  border-left: 1px solid #e5bc6c;
+  padding-left: 1em;
+  margin-left: .65em;
+  color: #f7eddd;
+}
+.gv-shop > .gv-footnote {
+  border-top: 1px solid #a28b5e80;
+  padding-top: .65em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.35em;
+}
+.gv-shop > .gv-footnote::before,
+.gv-shop > .gv-footnote::after {
+  content: "";
+  width: min(15vw, 200px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffdc86);
+}
+.gv-shop > .gv-footnote::after { transform: scaleX(-1); }
+
+@media (min-width: 1080px) {
+  #godValleyDialog.gv-dialog {
+    --gv-unit: min(1px, .065104167vw);
+    padding: 0 calc(12 * var(--gv-unit)) calc(16 * var(--gv-unit));
+    width: min(1492px, calc(100vw - 2.865vw));
+    background: linear-gradient(142deg, #1c1d1e, #0e1416 42%, #171a18);
+    border-color: #ffd687;
+    box-shadow: inset 0 0 0 2px #72522c, inset 0 0 28px #88632f24, 0 13px 45px #000b;
+  }
+  #godValleyDialog[data-view=shop] {
+    width: min(1420px, 92.45vw);
+    padding: 0 calc(12 * var(--gv-unit)) calc(13 * var(--gv-unit));
+  }
+  .gv-header {
+    min-height: calc(72 * var(--gv-unit));
+    padding: 0 calc(5 * var(--gv-unit)) 0 calc(29 * var(--gv-unit));
+    background: linear-gradient(90deg, #17191a, #101517);
+    gap: calc(25 * var(--gv-unit));
+  }
+  .gv-header h2 { font-size: calc(44 * var(--gv-unit)); }
+  .gv-header::before { width: calc(54 * var(--gv-unit)); height: calc(59 * var(--gv-unit)); }
+  .gv-header::after { inset: 0 30%; background-size: 100% auto; }
+  .gv-close {
+    width: calc(54 * var(--gv-unit));
+    height: calc(54 * var(--gv-unit));
+    color: #fff1d1;
+    font-size: calc(42 * var(--gv-unit));
+  }
+  .gv-wallet { min-width: calc(350 * var(--gv-unit)); border-radius: 99px; }
+  .gv-wallet strong { margin-left: auto; }
+  .gv-tabs {
+    min-height: calc(62 * var(--gv-unit));
+    align-items: stretch;
+    padding: calc(10 * var(--gv-unit)) calc(24 * var(--gv-unit)) 0;
+    gap: 0;
+  }
+  .gv-tabs button {
+    padding: 0 calc(18 * var(--gv-unit));
+    min-width: calc(382 * var(--gv-unit));
+  }
+  #godValleyDialog[data-view=war] .gv-tabs button:first-child { min-width: calc(425 * var(--gv-unit)); }
+  .gv-hero {
+    height: calc(294 * var(--gv-unit));
+    padding-bottom: calc(14 * var(--gv-unit));
+    border-radius: 16px;
+  }
+  .gv-hero > img { object-position: 50% 38%; }
+  .gv-hero::after { background: linear-gradient(0deg, #0e1117be, #11161d2e 41%, transparent 60%); }
+  .gv-hero-copy h3 { font-size: calc(44 * var(--gv-unit)); }
+  .gv-hero-copy p { font-size: calc(25 * var(--gv-unit)); }
+  .gv-stage { font-size: calc(28 * var(--gv-unit)); padding: 2px calc(26 * var(--gv-unit)); }
+  .gv-war-body { padding-inline: 6px; gap: calc(14 * var(--gv-unit)); }
+  .gv-room-heading { min-height: calc(64 * var(--gv-unit)); padding-block: 0; }
+  .gv-room-heading span { border-left: 1px solid #ddad64; padding-left: calc(42 * var(--gv-unit)); margin-left: calc(25 * var(--gv-unit)); }
+  .gv-room-heading progress {
+    height: calc(26 * var(--gv-unit));
+    appearance: none;
+    border-radius: 999px;
+    border: 2px solid #c69b54;
+    overflow: hidden;
+    padding: 2px;
+    background: #151719;
+  }
+  .gv-room-heading progress::-webkit-progress-bar { background: transparent; }
+  .gv-room-heading progress::-webkit-progress-value { background: linear-gradient(#b9ee7d, #5fbd28); border-radius: 999px; }
+  .gv-factions { gap: calc(10 * var(--gv-unit)); }
+  .gv-faction {
+    min-height: calc(200 * var(--gv-unit));
+    padding: calc(10 * var(--gv-unit));
+    grid-template-columns: 42% minmax(0, 1fr);
+    gap: calc(4 * var(--gv-unit)) calc(14 * var(--gv-unit));
+  }
+  .gv-faction[data-faction=revolutionary] { grid-template-columns: 38% minmax(0, 1fr); }
+  .gv-faction img { max-width: none; }
+  .gv-faction strong {
+    font-size: calc(29 * var(--gv-unit));
+    padding-bottom: calc(11 * var(--gv-unit));
+    border-bottom: 1px solid #d3ab6a99;
+  }
+  .gv-faction[data-faction=revolutionary] strong { font-size: calc(22 * var(--gv-unit)); }
+  .gv-faction span { font: 700 calc(28 * var(--gv-unit))/1.2 Georgia, serif; }
+  .gv-faction small { font: 700 calc(17 * var(--gv-unit))/1.1 "Segoe UI", sans-serif; }
+  .gv-faction p { font-size: calc(21 * var(--gv-unit)); padding-top: calc(8 * var(--gv-unit)); }
+  .gv-register { min-height: calc(120 * var(--gv-unit)); padding-inline: calc(41 * var(--gv-unit)); }
+  .gv-register > div { flex: 1; border-right: 1px solid #d8ad63; }
+  .gv-register .gv-button { flex-basis: 46%; }
+  .gv-rewards { min-height: calc(65 * var(--gv-unit)); padding-inline: calc(24 * var(--gv-unit)); }
+  .gv-rewards summary { min-height: calc(42 * var(--gv-unit)); font-size: calc(29 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-header { min-height: calc(77 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-header h2 { font: 700 calc(38 * var(--gv-unit))/1.2 "Segoe UI", sans-serif; }
+  #godValleyDialog[data-view=shop] .gv-wallet { min-width: calc(187 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-tabs { min-height: calc(84 * var(--gv-unit)); padding-top: calc(22 * var(--gv-unit)); gap: 10px; }
+  #godValleyDialog[data-view=shop] .gv-tabs button { min-width: calc(320 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-tabs button[aria-selected=true] {
+    box-shadow: inset 0 0 12px #ffc35563, 0 0 7px #ffd46473;
+    border: 2px solid #ffdc74;
+    border-bottom: 0;
+  }
+  .gv-shop { padding: calc(25 * var(--gv-unit)) calc(42 * var(--gv-unit)); gap: calc(32 * var(--gv-unit)); }
+  .gv-shop-intro h3 { font-size: calc(46 * var(--gv-unit)); margin: 0 0 calc(8 * var(--gv-unit)); }
+  .gv-shop-intro p { font-size: calc(26 * var(--gv-unit)); }
+  .gv-products { gap: calc(28 * var(--gv-unit)); }
+  .gv-product {
+    min-height: calc(442 * var(--gv-unit));
+    padding: calc(18 * var(--gv-unit)) calc(32 * var(--gv-unit)) calc(35 * var(--gv-unit));
+    background: linear-gradient(125deg, #111614, #090e10 70%);
+    box-shadow: inset 0 0 24px #bc8d251e;
+  }
+  .gv-product-art { width: calc(177 * var(--gv-unit)); height: calc(177 * var(--gv-unit)); padding: 0; }
+  .gv-product-art img { transform: scale(1.17); }
+  .gv-product h4 { font-size: calc(31 * var(--gv-unit)); margin-block: calc(10 * var(--gv-unit)) calc(6 * var(--gv-unit)); }
+  .gv-product p { font-size: calc(24 * var(--gv-unit)); }
+  .gv-buy-row { gap: calc(36 * var(--gv-unit)); }
+  .gv-buy-row .gv-price { width: 42%; }
+  .gv-buy-row .gv-price img { width: calc(62 * var(--gv-unit)); }
+  .gv-buy-row button.gv-button { border: 2px solid #8cd9a3; min-height: calc(70 * var(--gv-unit)); }
+}
+@media (min-width: 1440px) and (min-height: 1000px) {
+  #godValleyDialog[data-view=war] { translate: 0 -19px; }
+  #godValleyDialog[data-view=shop] { translate: 0 -17px; }
+}
+@media (max-width: 1079px) {
+  .gv-rewards summary small { display: none; }
+}

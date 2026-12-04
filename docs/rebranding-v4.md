@@ -115,3 +115,16 @@ A conferência visual indica que a tela foi aberta e comparada. Renderização d
 - Os nove diálogos do Mercado e os onze de Grupo e Tripulação foram conferidos em fases separadas. Perda de resposta na compra de Mercado foi exercitada com repetição da mesma chave. Os roteiros não processam pagamentos reais.
 - A falha de intervalo de ataque de chefe em `tests/boss-dungeons.test.cjs` foi reproduzida na base. O teste do retrato em `tests/captain-hd.test.cjs` exigia o texto de uma chamada removida antes deste trabalho. A nova verificação exercita o adaptador real com aparência salva, direção sul, equipamento visível e privacidade. Passou no Node, junto com a verificação de paridade de scripts entre a prévia e o jogo.
 - As imagens demonstram a implementação. Em particular, as margens, a métrica das fontes, as quebras em cartões e o recorte do panorama das guerras ainda divergem da arte. As telas que usam recursos do jogo mantêm a geometria de interação real. Não se verificou paridade visual exata de todos os controles.
+
+## Revisão visual de 4 de dezembro de 2026
+
+- [God Valley e Guerra dos Reinos, quatro janelas](rebranding-v4-evidencias/guerras-refinadas.webp)
+- [Coby, aviso de Haki, Perfil e Configurações](rebranding-v4-evidencias/personagem-refinado.webp)
+
+Os comparativos mostram a prancha fornecida, a captura anterior do jogo e a captura revisada. A revisão acertou larguras, proporções do panorama e do mapa, fundos e bordas de cartões, tipografia, barra de ocupação e agrupamento dos detalhes. Os quatro pequenos recortes novos nas janelas de Coby e Haki vêm diretamente das pranchas 053 e 059. Textos, botões e informações de sessão continuam renderizados como interface do jogo. O Haki reutiliza o nível, o requisito de desbloqueio e a chance de queda já definidos nas regras do jogo.
+
+Em 1536 × 1024, Coby mede 1360 × 795 pixels, Perfil mede 1492 × 958 e Configurações mede 1428 × 792. O navegador conserva o mapa visível ao redor das janelas. O retrato, as bandeiras, os valores e parte da métrica tipográfica variam conforme estado e fontes do navegador.
+
+Verificados no Chromium os quatro painéis de guerra em 1536 × 1024 e 390 × 844, as 25 janelas do roteiro de personagem, Coby e BETA em tela estreita, Contratos em nove tamanhos, Perfil e Configurações em sete. Também passaram 14 verificações Node direcionadas e a verificação de tipos. As transações foram simuladas. O fluxo de teste de Perfil acompanha o compositor usado em produção. A prova de Contratos mede as posições dos cartões na lista, junto da ilustração. Nenhuma regra de combate, pagamento ou progressão foi modificada.
+
+A revisão se concentrou nas oito janelas dos novos comparativos. As demais entradas mantêm as evidências e limitações da matriz anterior. A CI do commit anterior ainda apresentava falhas, inclusive a verificação do intervalo de ataques de chefes já reproduzida na base.

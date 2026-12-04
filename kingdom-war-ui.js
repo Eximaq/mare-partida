@@ -134,7 +134,7 @@
         '" aria-controls="kingdomWarOrders" aria-label="'+(drawerExpanded?'Recolher detalhes':'Abrir detalhes')+'"></button>';
       const info='<div class="war-territory-heading"><div class="war-territory-title"><h3>'+esc(item.name)+'</h3>'+drawerControl+'</div><p class="war-territory-meta">'+
         '<span class="war-territory-status" data-status="'+territoryStatus[0]+'">'+territoryStatus[1]+'</span>'+
-        (owners?'<span class="war-dominant">'+flag(owners.flag)+esc(owners.name)+'</span>':'')+
+        (owners?'<span class="war-dominant" data-faction="'+esc(owners.faction ?? '')+'">'+flag(owners.flag)+esc(owners.name)+'</span>':'')+
         '<b class="war-perk">'+esc(mapBenefit(item))+'</b></p>'+(t?.window?'<p>Prazo da guarnição <time data-war-until="'+t.window.until+'"></time></p>':'')+'</div>';
       const chosenMode=mode.split(':')[0], target=mode.split(':')[1];
       const states=data.roster?.filter(p=>data.phase==='prepare'?p.present:me.roster?.includes(p.id))??[];
@@ -166,7 +166,7 @@
         const status=final?'Resultado definitivo':'Domínio atual';
         const rankRows=standings.map(c=>{
           const ally=crew(crew(c.id)?.ally),faction=factions[c.faction]??'';
-          return '<li>'+(final?'<span class="war-placement">'+c.rank+'º</span>':'')+flag(c.flag)+
+          return '<li data-faction="'+esc(c.faction ?? '')+'">'+(final?'<span class="war-placement">'+c.rank+'º</span>':'')+flag(c.flag)+
             '<span class="war-crew-name"><b>'+esc((c.tag?'['+c.tag+'] ':'')+c.name)+'</b><small>'+esc(faction+(ally?' · Aliada: '+ally.name:''))+'</small></span>'+
             '<span class="war-held"><b>'+c.islands.length+'</b> '+(c.islands.length===1?'ilha':'ilhas')+
             '<small>'+esc(c.islands.map(label).join(', ')||'Sem domínio')+'</small></span></li>';
@@ -174,13 +174,13 @@
         const news=(data.notes??[]).slice(-5).reverse().map(n=>'<li>'+esc(label(n.island)+' · '+(notices[n.reason]??n.reason))+'</li>').join('');
         const coin=root.MareHierarchy?.coin,reward=data.participationReward;
         const rewardLine=reward?.delivered?'Enviada ao Correio':reward?.eligible?'Participação confirmada':'Por participação efetiva';
-        const participation=coin?'<h3>Recompensa de participação</h3><div class="war-coin"><img src="'+esc(coin.icon_path)+'" alt="" width="34" height="34"><span><b>'+W.rules.participationCoins+' × '+esc(coin.name)+'</b><small>'+rewardLine+'</small></span></div>':'';
+        const participation=coin?'<section class="war-reward-panel"><h3>Recompensa de participação</h3><div class="war-coin"><img src="'+esc(coin.icon_path)+'" alt="" width="34" height="34"><span><b>'+W.rules.participationCoins+' × '+esc(coin.name)+'</b><small>'+rewardLine+'</small></span></div></section>':'';
         const rankHtml='<div class="war-rank-layout"><section class="war-rank-table"><header><div><h3>Tripulações</h3><p>'+esc(status)+'</p></div>'+
           '<span>'+standings.length+(standings.length===1?' inscrita · ':' inscritas · ')+list.filter(i=>i.confirmed).length+'/9 ilhas em domínio</span></header>'+
           (rankRows?'<ol>'+rankRows+'</ol>':'<p>Nenhuma tripulação inscrita nesta edição.</p>')+
           (final||!Number.isFinite(data.times?.finish)?'':'<p class="war-rank-note">Resultado definitivo às '+resultTime.format(data.times.finish).replace(':','h')+', horário de Brasília.</p>')+'</section>'+
-          '<aside class="war-rank-side"><h3>Benefícios territoriais</h3><ul class="war-benefits">'+W.islands.map(i=>'<li><b>'+esc(shortNames[i.id]??i.name)+'</b><span>'+esc(mapBenefit(i))+'</span></li>').join('')+'</ul>'+
-          participation+(news?'<h3>Últimas ordens</h3><ul class="war-recent">'+news+'</ul>':'')+'</aside></div>';
+          '<aside class="war-rank-side"><section class="war-benefit-panel"><h3>Benefícios territoriais</h3><ul class="war-benefits">'+W.islands.map(i=>'<li><b>'+esc(shortNames[i.id]??i.name)+'</b><span>'+esc(mapBenefit(i))+'</span></li>').join('')+'</ul></section>'+
+          participation+(news?'<section class="war-recent-panel"><h3>Últimas ordens</h3><ul class="war-recent">'+news+'</ul></section>':'')+'</aside></div>';
         if(rankHtml!==priorRank){priorRank=rankHtml;result.innerHTML=rankHtml;}
       }
       arena.hidden=!data.arena;

@@ -6,16 +6,28 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const page=await browser.newPage({viewport:{width:1448,height:1086}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
- const observePortrait=`const originalWorldPortrait=lobby96.drawWorldPortrait;
- lobby96.drawWorldPortrait=function(ctx,player,options){
-  if(options.consumer!=='profile-portrait')return originalWorldPortrait.call(this,ctx,player,options);
-  const originalDraw=ctx.drawImage;let frame;
-  ctx.drawImage=function(image,...args){frame={width:image.width,height:image.height};return originalDraw.call(this,image,...args);};
-  try{
-   const ready=originalWorldPortrait.call(this,ctx,player,options);
-   if(ready&&frame)window.__captainProfileFrame={...frame,canvas:ctx.canvas,look:JSON.stringify(player.appearance96)};
-   return ready;
-  }finally{ctx.drawImage=originalDraw;}
+ const observePortrait=`const originalPortraits=MareSocialUI.createPortraits;
+ MareSocialUI.createPortraits=function(draw){
+  let portraitCanvas;
+  const paint=originalPortraits(function(ctx,player,position){
+   if(portraitCanvas?.id!=='captainProfilePortrait')return draw(ctx,player,position);
+   const originalDraw=ctx.drawImage;
+   let frame;
+   ctx.drawImage=function(image,...args){
+    const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
+    if(!frame||width*height>frame.width*frame.height)frame={width,height};
+    return originalDraw.call(this,image,...args);
+   };
+   try{
+    const ready=draw(ctx,player,position);
+    if(ready&&frame)window.__captainProfileFrame={...frame,canvas:portraitCanvas,look:JSON.stringify(player.appearance96)};
+    return ready;
+   } finally {ctx.drawImage=originalDraw;}
+  });
+  return function(canvas,player){
+   portraitCanvas=canvas;
+   try{return paint(canvas,player);}finally{portraitCanvas=null;}
+  };
  };`;
  const hook=observePortrait+'  window.__captainQA={get game(){return game},open:openPanel,close:closePanel,update:updateUI,save:saveGame,stats:getDerived,defs:itemDefs,newItem,portrait:renderPortrait,syncVfx:syncFruitVfx};window.__mareDiagnostics=';
  assert(source.includes('  window.__mareDiagnostics='));

@@ -2529,10 +2529,14 @@
   function showHakiRequirements(){
     const rules=MareHaki.rules;
     showConfirmation('Haki bloqueado','Confira os requisitos antes de continuar.',()=>{},'ENTENDI',false,()=>({
-      requirements:[{label:'Nível '+rules.level,detail:'Seu nível: '+game.level,met:game.level>=rules.level},
-        {label:'Consumir um Livro da Vontade',met:!!game.has_haki_unlocked}],
-      result:'Baú de Don Krieg (nível '+rules.level+'). Também pode ser obtido em chefes de mundo aberto ou diários de nível '+rules.minBossLevel+' ou superior ('+(rules.bookChance*100).toLocaleString('pt-BR')+'%).',
-      resultLabel:'Onde obter o livro'
+      requirements:[
+        {label:'Nível '+rules.level,detail:'Seu nível: '+game.level,met:game.level>=rules.level,icon:'assets/ui/rebrand-v4/requirement-level.webp'},
+        {label:'Consumir um Livro da Vontade',met:!!game.has_haki_unlocked,icon:'assets/ui/rebrand-v4/requirement-book.webp'}
+      ],
+      guidance:{title:'Onde obter o livro',points:[
+        'Baú de Don Krieg (nível '+rules.level+').',
+        (rules.bookChance*100).toLocaleString('pt-BR')+'% de chance em chefes de mundo aberto ou diários de nível '+rules.minBossLevel+' ou superior.'
+      ]}
     }),'haki-requirements-v4');
   }
   function classSkillReason(){return MareCombatPolicy.classBlocked({transformed:!!game.zoanTransformed,genie:hoyaActive(),charging:!!session.jikiCharge,controlled:world.hero.talentControl?.remaining>0});}
