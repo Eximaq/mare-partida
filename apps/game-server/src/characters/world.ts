@@ -43,12 +43,16 @@ export async function mutateWorld(client:PoolClient,id:string,input:CharacterCom
  const phase=(await client.query("SELECT phase FROM mare_game.combat_encounters WHERE character_id=$1 ORDER BY ordinal DESC LIMIT 1",[id])).rows[0]?.phase;
  if(['world.initialize','world.travel','world.return'].includes(input.action)&&['active','won'].includes(phase))throw new AuthFault(409,'world_combat_pending');
  if(['world.initialize','world.travel','world.return'].includes(input.action)){
-  const island=input.action==='world.travel'?rules.islands.find((i:any)=>i.id===input.payload.islandId):null;
-  if(input.action==='world.travel'&&!island)throw new AuthFault(400,'world_destination_unknown');
-  if(island&&state.level<island.minLevel)throw new AuthFault(409,'world_level_required');
-  const mapId=island?rules.mapId(island.area):'lobby',nav=rules.navigation(mapId),position={...nav.map.spawn};
-  if(!nav.walkable(position.x,position.y))throw new AuthFault(503,'world_spawn_blocked');
-  w={rulesetId:'original-world-v1',rulesHash:rules.rulesHash,mapId,area:island?.area??null,position,path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()};
+  // Faction arrival is authoritative. world.travel accepts only a destination;
+  // neither client coordinates nor a submitted faction can choose its base.
+  const faction=input.action==='world.travel'&&input.payload.islandId==='good-valley'?
+   (await client.query('SELECT faction_id FROM mare_game.characters WHERE id=$1',[id])).rows[0]?.faction_id:undefined;
+  const destination=input.action==='world.travel'?rules.destination(input.payload.islandId,faction):null;
+  if(input.action==='world.travel'&&!destination)throw new AuthFault(400,'world_destination_unknown');
+  if(destination&&state.level<destination.minLevel)throw new AuthFault(409,'world_level_required');
+  const mapId=destination?.mapId??'lobby',nav=rules.navigation(mapId),position=destination?destination.spawn:{...nav.map.spawn};
+  if(!position||!nav.walkable(position.x,position.y))throw new AuthFault(503,'world_spawn_blocked');
+  w={rulesetId:'original-world-v1',rulesHash:rules.rulesHash,mapId,area:destination?.area??null,position,path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()};
  }else if(input.action==='world.move'){
   const battle=await readBattle(client,id);if(battle&&(battle.pending||battle.skillJob||battle.fruit?.job||(battle.actionLockUntil||0)>now.getTime()))throw new AuthFault(409,'battle_action_locked');
   const nav=rules.navigation(w!.mapId),goal=input.payload;if(!nav.walkable(goal.x,goal.y))throw new AuthFault(409,'world_destination_blocked');

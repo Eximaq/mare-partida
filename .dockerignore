@@ -69,6 +69,7 @@
 !conchas-marine-map-data.js
 !orange-town-map-data.js
 !east-blue-modular-map-data.js
+!good-valley-map-data.js
 !prototypes/
 !prototypes/maps/
 !prototypes/maps/dawn/
@@ -182,3 +183,6 @@
 !daily-sword-battle.cjs
 !daily-sword-boss-combat.js
 !daily-sword-boss-specials.json
+
+!god-valley-war-rules.cjs
+!god-valley-war-combat.cjs

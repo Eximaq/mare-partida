@@ -101,7 +101,7 @@ test('Arlong player silhouette uses actual modular object pixels and preserves t
 
 test('Arlong foreground remains in world coordinates and never leaks to another island or fallback',()=>{
   const f=fixture(),b=f.box;b.scene='lobby';
-  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
   b.sharedLobbyPlayers=()=>[];b.MareSkypiea={has:()=>false};b.ambientWeather={draw(){}};
   b.camera.begin=c=>{c.save();c.translate(3,4);};
   b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255]);

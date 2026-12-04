@@ -3,6 +3,7 @@ import {settleTerritoryProduction} from '../characters/kingdom-war-benefits.js';
 import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
 import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
+import {lockGodValley,readGodValley} from '../characters/god-valley.js';
 import {readWeeklyBoss} from '../characters/weekly-boss.js';
 import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocialContactBadge,readSocialProfile} from '../characters/social-contacts.js';
 import {readSocialMail,readSocialMailCount} from '../characters/mail.js';
@@ -325,6 +326,8 @@ export class AuthService {
   }
   async command(token: string, id: string, input: CharacterCommand) {
     return this.withSession(token, "play", async (client, row) => {
+      await this.owned(client,row.account_id,id);
+      await lockGodValley(client,id,input);
       await this.owned(client, row.account_id, id, true);
       return executeCharacterCommand(client, id, row.id, input);
     });
@@ -392,10 +395,11 @@ export class AuthService {
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id,true);await lockParty(client,id);await lockWeeklyBoss(client,id);
       const weeklyBoss=await readWeeklyBoss(client,id,row.id);
+      const godValley=await readGodValley(client,id,row.id);
       const state=await readCharacterState(client,id),partyMotion=await readPartyMotion(client,id,row.id);
       const world=await readWorld(client,id),battle=await readBattle(client,id),lobby=await readLobby(client,id,world);
       const timing=(await client.query("SELECT clock_timestamp() now,tick_at FROM mare_game.character_battles WHERE character_id=$1",[id])).rows[0];
-      return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle,lobby,partyMotion,weeklyBoss};
+      return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle,haki:battle?hakiView(battle):null,lobby,partyMotion,weeklyBoss,godValley};
     });
   }
   async kingdomWar(token:string,id:string){
@@ -411,6 +415,7 @@ export class AuthService {
       const state = await readCharacterState(client, id);
       await lockParty(client,id);await lockWeeklyBoss(client,id);
       const weeklyBoss=await readWeeklyBoss(client,id,row.id);
+      const godValley=await readGodValley(client,id,row.id);
       const party=await readParty(client,id,row.id);
       const journey = (await client.query<{ started: boolean }>(
         "SELECT EXISTS(SELECT 1 FROM mare_game.character_journey_ledger WHERE character_id=$1) AS started", [id],
@@ -432,7 +437,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2,backgroundPresence:true}, ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2,backgroundPresence:true}, ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(

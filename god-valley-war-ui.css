@@ -1,0 +1,105 @@
+/* Shares the dark glass and brass language of the game's event windows. */
+#godValleyDialog.gv-dialog{
+ --gv-gold:#e8c585;--gv-ink:#f1ead9;--gv-muted:#c5c0b5;--gv-line:#b79b614f;
+ position:fixed;inset:0;margin:auto;padding:0;width:min(850px,calc(100vw - 24px));
+ max-width:none;max-height:calc(100dvh - 32px);border:1px solid #a4864d;border-radius:12px;
+ background:var(--glass-surface,#141619ed);color:var(--gv-ink);font:inherit;
+ box-shadow:0 20px 64px #000a;backdrop-filter:blur(8px);overflow:auto;
+ scrollbar-width:thin;scrollbar-color:#a4864d #141619;
+}
+#godValleyDialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
+#godValleyDialog *{box-sizing:border-box}
+#godValleyDialog [hidden],#godValleyWarHUD[hidden]{display:none!important}
+.gv-dialog :is(button,summary):focus-visible{outline:2px solid #ffe3a2;outline-offset:3px}
+.gv-header{display:flex;align-items:center;gap:12px;padding:9px 13px 9px 20px;border-bottom:1px solid var(--gv-line);background:#141619f5;position:sticky;top:0;z-index:2}
+.gv-header h2{margin:0;flex:1;color:var(--gv-gold);font:700 23px/1.2 Georgia,"Times New Roman",serif}
+.gv-wallet{display:flex;align-items:center;gap:7px;min-height:38px;padding:3px 10px 3px 5px;border:1px solid #a88348;border-radius:6px;background:#442f1b99;font-variant-numeric:tabular-nums}
+.gv-wallet img{width:29px;height:29px;object-fit:contain;image-rendering:pixelated}
+.gv-wallet strong{font-size:17px;color:#ffe0a3}
+.gv-close{display:grid;place-items:center;width:40px;height:40px;padding:0;background:transparent;border:1px solid transparent;border-radius:5px;color:#ded4bf;font-size:27px;cursor:pointer}
+.gv-close:hover{border-color:var(--gv-line);color:var(--gv-gold)}
+.gv-tabs{display:flex;padding:0 14px;gap:18px;border-bottom:1px solid var(--gv-line)}
+.gv-tabs button{padding:13px 6px 11px;min-height:44px;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--gv-muted);background:transparent;font:700 13px/1.3 var(--glass-type,"Segoe UI",sans-serif);cursor:pointer}
+.gv-tabs button[aria-selected="true"]{color:var(--gv-gold);border-bottom-color:var(--gv-gold)}
+.gv-message{margin:0;padding:10px 18px;background:#4c351d66;color:#ffdfa8;font-size:13px;line-height:1.4}
+.gv-message:empty{display:none}
+.gv-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:205px;padding:21px 24px;background:#11212b;overflow:hidden;border-bottom:1px solid var(--gv-line)}
+.gv-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;z-index:-2}
+.gv-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070d17e8,#070d1750 58%,#070d1700),linear-gradient(0deg,#0a0f16c9,#0a0f1600 80%);z-index:-1;pointer-events:none}
+.gv-hero-copy{display:grid;gap:8px;max-width:100%;text-shadow:0 2px 5px #000c}
+.gv-stage{font:700 11px/1.3 var(--glass-type,"Segoe UI",sans-serif);color:#eddbaf}
+.gv-stage[data-stage="registration"],.gv-stage[data-stage="active"]{color:#a5edb9}
+.gv-hero-copy h3{margin:0;color:#fff0d2;font:700 clamp(25px,4.5vw,34px)/1.08 Georgia,"Times New Roman",serif}
+.gv-hero-copy p{margin:0;color:#f0d7a1;font-size:13px;font-weight:600}
+.gv-war-body{padding:16px 20px 20px;display:grid;gap:12px}
+.gv-room-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;color:var(--gv-gold);font-size:15px}
+.gv-room-heading span{font-size:11px;color:var(--gv-muted);font-weight:400}
+.gv-register{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gv-register strong{font-size:15px;font-variant-numeric:tabular-nums}
+.gv-register p{font-size:12px;line-height:1.4;color:var(--gv-muted);margin:5px 0 0;max-width:40ch}
+.gv-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:43px;padding:9px 16px;border:1px solid #d6b476;border-radius:6px;background:#d4af3729;color:#ffdfa5;font:700 13px/1.25 var(--glass-type,"Segoe UI",sans-serif);cursor:pointer}
+.gv-button:hover:not(:disabled){background:#d4af3740;border-color:#f3d69e}
+.gv-button:disabled{opacity:.55;cursor:not-allowed}
+.gv-button.gv-secondary{color:var(--gv-muted);background:#ffffff06;border-color:var(--gv-line)}
+.gv-reason{margin:0;color:#d6c7ac;font-size:12px;line-height:1.4}
+.gv-reason:empty{display:none}
+.gv-clock{margin:0;color:#a5edb9;font-size:12px;font-variant-numeric:tabular-nums}
+.gv-factions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gv-faction{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 9px;border:1px solid #ffffff13;border-radius:7px;background:#0003}
+.gv-faction[data-own="true"]{border-color:#a8864b;background:#b1872820}
+.gv-faction img{width:45px;height:45px;object-fit:contain;image-rendering:pixelated;flex:none}
+.gv-faction>div{min-width:0;display:grid;gap:3px}
+.gv-faction strong{font:800 11px/1.3 var(--glass-type,"Segoe UI",sans-serif);color:var(--gv-faction-color);overflow-wrap:anywhere}
+.gv-faction span{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.gv-faction small{display:inline-block;font-size:10px;font-weight:500;color:#f0d099;margin-left:5px}
+.gv-faction p{font-size:11px;margin:0;line-height:1.35;color:var(--gv-muted)}
+.gv-bonus{font-size:10px;color:#aedbb9;line-height:1.35}
+[data-faction="pirate"]{--gv-faction-color:#ff9c94}
+[data-faction="marine"]{--gv-faction-color:#91c8fa}
+[data-faction="revolutionary"]{--gv-faction-color:#8cdca1}
+[data-faction="government"]{--gv-faction-color:#f5f4ef}
+.gv-average{font-size:12px;margin:0;color:var(--gv-muted)}
+.gv-average strong{color:var(--gv-gold)}
+.gv-footnote{margin:0;font-size:11px;line-height:1.5;color:var(--gv-muted);max-width:75ch}
+.gv-rewards{border-top:1px solid var(--gv-line);padding-top:12px}
+.gv-rewards summary{font-size:13px;line-height:1.4;font-weight:700;color:var(--gv-gold);cursor:pointer;min-height:24px}
+.gv-rewards p{font-size:12px;line-height:1.5;color:var(--gv-muted);margin:10px 0 0;max-width:75ch}
+.gv-rewards dl{display:grid;margin:10px 0 0;gap:0;font-size:12px}
+.gv-rewards dl>div{display:flex;justify-content:space-between;gap:15px;padding:7px 0;border-bottom:1px solid #ffffff09;line-height:1.4}
+.gv-rewards dt{min-width:0}.gv-rewards dd{margin:0;color:var(--gv-gold);font-weight:700;white-space:nowrap}
+.gv-receipt{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #8dc7a03b;border-radius:6px;background:#244e2c38;font-size:12px}
+.gv-receipt img{width:25px;height:25px;object-fit:contain;image-rendering:pixelated}.gv-receipt strong{margin-left:auto;color:#afefb7;font-size:17px}
+.gv-shop{padding:20px;display:grid;gap:16px}
+.gv-shop-intro h3{margin:0 0 5px;color:var(--gv-gold);font-size:18px}
+.gv-shop-intro p{margin:0;max-width:70ch;color:var(--gv-muted);font-size:13px;line-height:1.5}
+.gv-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.gv-product{display:flex;align-items:center;flex-direction:column;padding:19px 15px 15px;border:1px solid var(--gv-line);border-radius:8px;background:#0004;text-align:center;min-width:0}
+.gv-product-art{width:92px;height:92px;padding:8px;background:#15171fb0;border:1px solid #b3a4da55;border-radius:8px;display:grid;place-items:center}
+.gv-product-art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.gv-product h4{margin:13px 0 4px;color:#ece0ff;font-size:15px;line-height:1.35;max-width:26ch;min-height:40px}
+.gv-product p{font-size:12px;color:var(--gv-muted);margin:0 0 16px}
+.gv-product .gv-button{width:100%;justify-content:space-between;margin-top:auto}
+.gv-price{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.gv-price img{width:25px;height:25px;object-fit:contain;image-rendering:pixelated}
+.gv-product small{color:#d8bda1;font-size:11px;margin-top:8px}
+#godValleyWarHUD{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(282px,38vw);z-index:var(--rpg-z-hud,20);padding:7px 9px;background:var(--glass-surface,#141619ed);border:1px solid #a4864d;border-radius:7px;box-shadow:0 3px 12px #0008;color:#efe5ce;font:inherit}
+.gv-combat-open{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;padding:2px 0 6px;background:transparent;color:#e8c585;font:700 12px/1.2 var(--glass-type,"Segoe UI",sans-serif);cursor:pointer}
+.gv-combat-open strong{min-width:0;text-align:left}
+.gv-combat-open span{font-size:10px;color:#d3c9b5;font-weight:400;font-variant-numeric:tabular-nums}
+.gv-combat-scores{display:flex;gap:7px;justify-content:space-between;border-top:1px solid #b79b614f;padding-top:4px}
+.gv-combat-scores span{display:flex;align-items:center;gap:3px;color:var(--gv-faction-color);font-size:12px;font-variant-numeric:tabular-nums}
+.gv-combat-scores img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated}
+@media(max-width:760px){
+ #godValleyDialog.gv-dialog{width:calc(100vw - 14px);max-height:calc(100dvh - 14px)}
+ .gv-header{padding:6px 7px 6px 12px;gap:8px}.gv-header h2{font-size:20px}
+ .gv-wallet{padding-right:7px;min-height:33px}.gv-wallet img{width:25px;height:25px}.gv-wallet strong{font-size:15px}
+ .gv-tabs{gap:12px;padding:0 10px}.gv-tabs button{padding:10px 4px;min-height:40px;font-size:12px}
+ .gv-hero{min-height:160px;padding:16px}.gv-hero-copy{gap:6px}.gv-hero-copy h3{font-size:26px}.gv-hero-copy p{font-size:12px}
+ .gv-war-body,.gv-shop{padding:12px;gap:10px}.gv-register{align-items:stretch;flex-direction:column;gap:10px}
+ .gv-register p{max-width:none}.gv-register>.gv-button{width:100%}
+ .gv-faction{gap:6px;padding:8px 6px;align-items:flex-start}.gv-faction img{width:32px;height:32px}.gv-faction strong{font-size:10px}.gv-faction span{font-size:13px}.gv-faction small{display:block;margin:1px 0 0}
+ .gv-factions{gap:6px}.gv-faction p,.gv-bonus{font-size:10px}
+ .gv-products{gap:8px}.gv-product{padding:12px 8px 10px}.gv-product-art{width:72px;height:72px}.gv-product h4{font-size:13px;min-height:52px}.gv-product p{font-size:11px;line-height:1.4}.gv-product .gv-button{padding:8px;gap:5px;font-size:12px}
+ #godValleyWarHUD{top:74px;width:230px;max-width:calc(100vw - 24px);padding:5px 7px}
+}
+@media(max-width:360px){.gv-header h2{font-size:18px}.gv-faction img{width:27px;height:27px}.gv-faction strong{font-size:9px}.gv-product h4{font-size:12px}.gv-product .gv-button{padding:7px 5px;font-size:11px}.gv-price img{width:20px;height:20px}}

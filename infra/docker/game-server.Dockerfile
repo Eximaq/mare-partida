@@ -25,6 +25,7 @@ COPY sword-compendium.js daily-sword-arena-data.js daily-sword-battle.cjs daily-
 COPY akainu-combat.js weekly-admirals.js weekly-boss-rules.cjs weekly-boss-battle.cjs ./
 COPY east-blue-modular-map-data.js ./
 COPY kingdom-war.js kingdom-war-combat.cjs ./
+COPY good-valley-map-data.js god-valley-war-rules.cjs god-valley-war-combat.cjs ./
 COPY prototypes/maps/dawn/map-data.js prototypes/maps/dawn/map-data.js
 COPY prototypes/maps/conchas/map-data.js prototypes/maps/conchas/map-data.js
 COPY prototypes/maps/orange/map-data.js prototypes/maps/orange/map-data.js

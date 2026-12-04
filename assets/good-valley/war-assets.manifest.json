@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "created": "2026-12-03",
+  "assets": [
+    {
+      "file": "faction-coin.png",
+      "width": 96,
+      "height": 96,
+      "sha256": "8b84962dad6d85686665feeca1f122fc0295529cfaeb7c8f21a618ba7fe0777c",
+      "source": "exec-283a4ab7-6fd2-4db1-9240-dc6cbcee4a3e.png",
+      "origin": "Generated with imagegen at the owner’s request",
+      "purpose": "Faction currency icon"
+    },
+    {
+      "file": "faction-war-banner.png",
+      "width": 1536,
+      "height": 512,
+      "sha256": "fc360dd7985f84764cda0c0b21e19626662dc311c3836fdc8840584c85fb33dc",
+      "source": "exec-0ef7e5ed-06da-4255-96cb-532fe7d073d1.png",
+      "origin": "Generated with imagegen at the owner’s request",
+      "purpose": "Decorative banner; interactive controls are HTML"
+    }
+  ]
+}

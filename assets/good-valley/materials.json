@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "image": "materials.png",
+  "width": 1254,
+  "height": 1254,
+  "tiles": {
+    "paving": {
+      "rect": [
+        0,
+        0,
+        627,
+        627
+      ]
+    },
+    "wood": {
+      "rect": [
+        627,
+        0,
+        627,
+        627
+      ]
+    },
+    "battleStone": {
+      "rect": [
+        0,
+        627,
+        627,
+        627
+      ]
+    },
+    "campEarth": {
+      "rect": [
+        627,
+        627,
+        627,
+        627
+      ]
+    }
+  },
+  "tiling": "Use mirrored 2x2 repeat construction already used by the terrain renderer; generated edges are visually coherent but not mathematically seamless.",
+  "recommendedWorldTileSize": 256
+}

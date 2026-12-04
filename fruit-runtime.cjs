@@ -92,7 +92,7 @@ function tick(b,c,dt,hooks){
  }
  if(R.has(f.id))R.step(rt,ctx);else {L.tick(f,ctx,dt);G.tick(f,ctx,dt);}
  f.effects.food=(f.effects.food||[]).filter(food=>{if(food.ready<=now&&distance(food,c.hero)<25){hooks.heal(c.stats.maxHP*.15,true);return false;}return true;});
- if(f.id==='akuma_tori_phoenix'){f.effects.phoenixElapsed=(f.effects.phoenixElapsed||0)+dt;if(f.effects.phoenixElapsed>=10){f.effects.phoenixElapsed-=10;b.hp=Math.min(c.stats.maxHP,b.hp+c.stats.maxHP*.1);b.energy=Math.min(c.stats.maxEnergy,b.energy+c.stats.maxEnergy*.1);}}
+ if(f.id==='akuma_tori_phoenix'){f.effects.phoenixElapsed=(f.effects.phoenixElapsed||0)+dt;if(f.effects.phoenixElapsed>=10){f.effects.phoenixElapsed-=10;const before=b.hp;b.hp=Math.min(c.stats.maxHP,b.hp+c.stats.maxHP*.1);if(b.hp>before)hooks.passiveHeal?.(b.hp-before);b.energy=Math.min(c.stats.maxEnergy,b.energy+c.stats.maxEnergy*.1);}}
  const dash=f.effects.dash;if(dash){const amount=Math.min(dash.remaining,800*dt),moved=ctx.move(c.hero,dash.dx*amount,dash.dy*amount);dash.remaining-=amount;
   if(!dash.hit){const m=b.mobs.find(m=>live(m)&&distance(m,c.hero)<45&&ctx.clear(c.hero,m));if(m){dash.hit=true;hooks.hit(m,C.damage(ctx.stats,armor(m,false,now),{type:'physical',multiplier:.55}),dash.wear);ctx.move(m,dash.dx*45,dash.dy*45);}}
   if(dash.remaining<=0||moved<amount-.1)delete f.effects.dash;
