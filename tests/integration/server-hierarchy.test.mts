@@ -78,15 +78,16 @@ test('hierarchy runtime can promote but cannot rewrite the immutable audit or ch
 }));
 
 test('hierarchy migration preserves existing state, inventory and battle without granting promotions',async()=>{
+ const migration='0100_commander_coin.sql';
  const dir=await mkdtemp(join(tmpdir(),'mare-hierarchy-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
  try{
-  for(const name of (await readdir(source)).filter(n=>n<'0097'))await copyFile(new URL(name,source),join(dir,name));
+  for(const name of (await readdir(source)).filter(n=>n<migration))await copyFile(new URL(name,source),join(dir,name));
   await authDatabase(async f=>{
    const a=await actor(f);
     await f.pool.query('UPDATE mare_game.character_progression SET level=20 WHERE character_id=$1',[a.c.id]);
     await a.doit('hierarchy.promote',{expectedTier:1});
     const before=await a.read();
-    assert.deepEqual(await applyMigrations(f.pool),['0097_commander_coin.sql']);
+    assert.deepEqual(await applyMigrations(f.pool),[migration]);
     assert.deepEqual(await applyMigrations(f.pool),[]);
     const after=await a.read();
     assert.deepEqual(after.state,before.state);
