@@ -81,3 +81,33 @@ test('every fruit combines with all original classes and final talents within th
   assert.equal(fighter.rulesetId,'original-character-v1');assert(Number.isFinite(fighter.maxHp));checked++;
  }assert.equal(checked,630);
 });
+
+test('confirmed fruit animations survive a late solo combat snapshot',()=>{
+ const ui=require('../../apps/account-client/game-ui.js'),f=fixture('akuma_mera_mera');
+ assert(f.cast('1'));
+ f.step(.7);
+ assert.equal(f.b.fruit.castVisual,null);
+ const frame=JSON.parse(JSON.stringify(f.b)),now=f.context().now;
+ assert(frame.events.some((event:any)=>event.type==='fruitPose'));
+ const pose=ui.fruitCastPose(frame,now);
+ assert.deepEqual(pose,{fruitId:'akuma_mera_mera',direction:'right',startedAt:now-700,duration:.5,weaponless:true});
+ assert.equal(ui.fruitCastPose(frame,now+2000),null);
+ assert.equal(ui.fruitCastPose({...frame,peerPoseFloor:frame.seq},now),null);
+ assert.equal(ui.fruitCastPose({...frame,area:'orange'},now),null);
+ assert.equal(ui.fruitCastPose({...frame,hp:0},now),null);
+ frame.events.push({type:'attack',seq:++frame.seq,startedAt:now});
+ assert.deepEqual(ui.fruitCastPose(frame,now),pose);
+});
+test('the server identifies the body animation for short Zoan skills at their actual release',()=>{
+ const ui=require('../../apps/account-client/game-ui.js');
+ for(const id of ['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund']){
+  const f=fixture(id);
+  assert(f.E.fruitTransform(f.b,true,f.context()));
+  assert(f.cast(A.activeSkills(id)[0].key),id);
+  assert.equal(ui.fruitCastPose(f.b,f.context().now),null,id);
+  f.step(.05);
+  const now=f.context().now;
+  assert.deepEqual(ui.fruitCastPose(f.b,now),{fruitId:id,direction:'right',startedAt:now,duration:.75,weaponless:false},id);
+  assert.equal(ui.fruitCastPose({...f.b,fruit:{...f.b.fruit,transformed:false}},now),null,id);
+ }
+});

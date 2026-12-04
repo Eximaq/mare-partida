@@ -279,6 +279,25 @@ test('cold attacks during a turn use ready HD while their exact pose is queued',
  core.clearWorldVisual();
 });
 
+test('a prioritized fruit pose can prepare beside an unfinished background pose',async()=>{
+ const {core,player,jobs}=fixture();
+ const pose={action:'attack-unarmed',direction:'north',weaponless:true,prioritize:true};
+ core.primeWorldVisual(player,{direction:'south',actions:[{action:pose.action,weaponless:true,essential:true}]});
+ await settle();
+ assert.equal(jobs.length,1);
+ assert.equal(core.combatVisualState(player,pose),'loading');
+ await settle();
+ assert.equal(jobs.length,2);
+ assert.equal(jobs[1].requested.options.action,pose.action);
+ assert.equal(jobs[1].requested.options.direction,pose.direction);
+ jobs[1].resolve(visual('north fruit cast'));
+ await settle();
+ assert.equal(core.combatVisualState(player,pose),'ready');
+ core.clearWorldVisual();
+ jobs[0].resolve(visual('stale background'));
+ await settle();
+});
+
 test('a weaponless cast is ready only after its exact clip has been prepared',async()=>{
  const {core,player,jobs,draw,ctx}=fixture();
  player.equipment.weapon={def:0};

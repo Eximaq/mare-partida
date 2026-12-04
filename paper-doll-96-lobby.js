@@ -534,7 +534,12 @@
       };
       if(options){
         const exact={...options,action:worldAction(options.action),direction:directionOf(options.direction)};
-        return check({...exact,key:worldPoseKey(player,exact,plan.identity,plan.revision)});
+        const key=worldPoseKey(player,exact,plan.identity,plan.revision);
+        if(options.prioritize&&plan.queue.has(key)){
+          plan.priority=key;
+          drainWorldPrime(plan);
+        }
+        return check({...exact,key});
       }
       let state='ready',found=false;
       for(const pose of plan.planned.values())if(pose.combat){
@@ -683,7 +688,7 @@
     }
     function drainWorldPrime(plan){
       if(plan!==worldPrime||!plan.queue.size)return;
-      const foreground=plan.queue.get(worldRequest?.key);
+      const foreground=plan.queue.get(worldRequest?.key)||plan.queue.get(plan.priority);
       const lane=foreground?'foreground':'running';
       if(plan[lane])return;
       const next=foreground||

@@ -2,6 +2,7 @@
 // Server adapter. Only equipped server inventory selects rules; clients send a key.
 const A=require('./akuma-system.js'),P=require('./akuma-passives.js'),C=require('./character-system.js');
 const Policy=require('./combat-action-policy.js');
+const shortZoanSkills=new Set(['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund']);
 const R=globalThis.MareRankA,S=globalThis.MareRankS,L=require('./fruit-lower-runtime.cjs'),G=require('./fruit-summon-runtime.cjs');
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),live=m=>m?.alive&&m.hp>0&&!m.returning;
 const encode=v=>v instanceof Set?{serverSet:[...v].map(encode)}:v instanceof Map?{serverMap:[...v].map(encode)}:Array.isArray(v)?v.map(encode):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,encode(x)])):v;
@@ -62,7 +63,12 @@ function queue(b,f,key,c){
  const human=!A.isZoan(A.byId(f.id)),t=b.mobs.find(m=>m.id===b.targetId&&live(m));
  if(t){const dx=t.x-c.hero.x,dy=t.y-c.hero.y;c.hero.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';}
  f.job={id:f.id,key,wear:c.beginActionWear?.(),targetId:b.targetId,area:b.area,impactAt:c.now+(human?Policy.punch.impact*1000:0),...(c.point?{point:{...c.point}}:{})};
- if(human){f.castVisual={id:f.id,key,area:b.area,started:c.now,until:c.now+Policy.punch.duration*1000,direction:c.hero.direction};b.actionLockUntil=f.castVisual.until;if(b.partyInstanceId||b.godValleyInstanceId)c.recordPose?.({startedAt:c.now,duration:Policy.punch.duration,direction:c.hero.direction});}
+ if(human){
+  const duration=Policy.punch.duration,direction=c.hero.direction;
+  f.castVisual={id:f.id,key,area:b.area,started:c.now,until:c.now+duration*1000,direction};
+  b.actionLockUntil=f.castVisual.until;
+  c.recordPose?.({fruitId:f.id,area:b.area,startedAt:c.now,duration,direction});
+ }
  c.hero.moving=0;
 }
 function tick(b,c,dt,hooks){
@@ -71,7 +77,10 @@ function tick(b,c,dt,hooks){
  if(c.hero.talentControl?.remaining>0&&!Policy.cleansesControl(f.id,f.job?.key||f.castVisual?.key)){f.job=null;f.castVisual=null;b.actionLockUntil=0;b.peerPoseFloor=b.seq;}
  const ctx=context(b,c,f.job?.key||'1',hooks),now=ctx.now,rt=decode(f.advanced||R.create());
  if(f.job&&c.now>=(f.job.impactAt??0)){const j=f.job;f.job=null;const original=b.targetId;b.targetId=j.targetId;const castContext=context(b,{...c,point:j.point,actionWear:j.wear},j.key,hooks);b.targetId=original;
-  if(j.id===f.id&&(j.area??b.area)===b.area){hooks.effect?.({fruitId:f.id,key:j.key,x:c.hero.x,y:c.hero.y});if(R.has(f.id)){R.cast(rt,castContext);if(rt.room&&!rt.room.realUntil)rt.room.realUntil=c.now+30250;}
+  if(j.id===f.id&&(j.area??b.area)===b.area){
+   const pose=shortZoanSkills.has(f.id)?{area:b.area,startedAt:c.now,duration:.75,direction:c.hero.direction}:{};
+   hooks.effect?.({fruitId:f.id,key:j.key,x:c.hero.x,y:c.hero.y,...pose});
+   if(R.has(f.id)){R.cast(rt,castContext);if(rt.room&&!rt.room.realUntil)rt.room.realUntil=c.now+30250;}
    else if(G.valid(f,castContext))G.cast(f,castContext);
    else if(L.valid(f,castContext))L.cast(f,castContext);
    else if(f.id==='akuma_kuku_kuku'){const m=b.mobs.filter(m=>!m.alive&&!m.fruitConsumed&&m.corpseUntil>c.now).sort((a,z)=>distance(a,c.hero)-distance(z,c.hero))[0];if(m){m.fruitConsumed=true;f.effects.food??=[];f.effects.food.push({x:m.x,y:m.y,ready:now+.75});}}

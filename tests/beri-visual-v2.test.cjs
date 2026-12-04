@@ -10,14 +10,14 @@ const section = source.slice(source.indexOf('  function drawFruitFrame('), sourc
 const separation = source.slice(source.indexOf('  function drawBeriSeparation('), source.indexOf('  const pendingFruitRegistrations='));
 function harness() {
   const meta = {
-    kuku: { skill_columns: 3, skill_frames: 9 },
-    akuma_beri_beri: { skill_columns: 6, skill_frames: 36, skill_frame_size: 192, skill_render_size: 192, skill_anchor_x: .5, skill_anchor_y: .75, skill_fps: 24 }
+    kuku: { skill_sprite_sheet: 'kuku', skill_columns: 3, skill_frames: 9 },
+    akuma_beri_beri: { skill_sprite_sheet: 'akuma_beri_beri', skill_columns: 6, skill_frames: 36, skill_frame_size: 192, skill_render_size: 192, skill_anchor_x: .5, skill_anchor_y: .75, skill_fps: 24 }
   };
   const sheets = { kuku: { complete: true, naturalWidth: 144, naturalHeight: 144 }, akuma_beri_beri: { complete: true, naturalWidth: 1152, naturalHeight: 1152 } };
   const calls = [];
   const context = () => ({ save() {}, restore() {}, drawImage(...args) { calls.push(args.slice(1)); } });
   const world = context();
-  const sandbox = { MareAkuma: { byId: id => meta[id] }, fruitSkillSheets: sheets, FRUIT_VFX_FPS: 12, ctx: world, session: { beriSpheres: null } };
+  const sandbox = { MareAkuma: { byId: id => meta[id] }, fruitEffectImage: key => sheets[key], FRUIT_VFX_FPS: 12, ctx: world, session: { beriSpheres: null } };
   vm.createContext(sandbox);
   vm.runInContext(section + '\n' + separation, sandbox);
   return { sandbox, sheets, calls, world, portrait: context() };

@@ -58,16 +58,59 @@ arrive('dawn','beach');wire.battle.area='beach';
  await visualReady();await p.locator('#skill2').click();await p.waitForFunction(()=>MareGameSession.data.online.battle.fruit.effects.wolfUntil&&!MareGameSession.busy);await p.screenshot({path:path.join(out,'fruit-combat.png')});
  await p.reload();await p.waitForFunction(()=>MareGameSession?.controlled);await open();assert(await p.locator('[data-fruit-register="akuma_inu_wolf"]').isDisabled());await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'fruit-mobile.png')});assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  await p.locator('#closePanel').click();await p.setViewportSize({width:1366,height:900});
+ await p.evaluate(()=>{
+  const draw=MareSpriteCombatV2.draw;
+  window.__fruitSkillFrames=[];
+  MareSpriteCombatV2.draw=(ctx,key,x,y,options)=>{
+   const painted=draw(ctx,key,x,y,options);
+   if(painted&&key==='uma'&&options.action==='special'&&options.direction==='right')__fruitSkillFrames.push(options.progress);
+   return painted;
+  };
+  window.__fruitEffectsDrawn=new Set();
+  for(const [engine,effect] of [[MareRankB,'punch'],[MareRankC,'heal']]){
+   const draw=engine.draw;
+   engine.draw=(ctx,kind,...args)=>{
+    const painted=draw(ctx,kind,...args);
+    if(painted&&kind===effect)__fruitEffectsDrawn.add(kind);
+    return painted;
+   };
+  }
+ });
  for(const f of A.catalog)for(const skill of A.activeSkills(f.id)){
   const def=catalog.items.findIndex(d=>d.fruitId===f.id);original.equipment.akuma_no_mi={id:'server-fruit',def,type:'akuma_no_mi',fruitId:f.id,level:1,plus:0,rarity:A.rarityFor(f),locked:false};refreshFighter();
-  const base=wire.combatPreview.stats;let now=Date.now();const b=engine.create('beach',base,now,()=>.5),hero={...wire.world.position,direction:'right'},m=b.mobs[0];Object.assign(m,{x:hero.x+20,y:hero.y,anchorX:hero.x+20,anchorY:hero.y,hp:100000,maxHP:100000,speed:0,attack:0});b.mobs=[m];b.targetId=m.id;b.energy=1000;b.autoSkills=false;
+  const base=wire.combatPreview.stats;let now=Date.now();const b=engine.create('beach',base,now,()=>.5),hero={...wire.world.position,direction:'right'},m=b.mobs[0];Object.assign(m,{x:hero.x+20,y:hero.y,anchorX:hero.x+20,anchorY:hero.y,hp:100000,maxHP:100000,speed:0,attack:0});b.mobs=[m];b.targetId=m.id;b.energy=1000;b.autoSkills=false;b.seq=wire.battle.seq;
   const c={hero,nav:maps.navigation('dawn'),stats:base,baseStats:base,fruitId:f.id,classId:'sword',factionId:'pirate',now,rng:()=>.5};if(A.isZoan(f))engine.fruitTransform(b,true,c);
   if(f.id==='akuma_kuku_kuku'){m.alive=false;m.hp=0;m.corpseUntil=now+12000;}
   if(f.id==='akuma_hoya_hoya'&&skill.key==='2'){assert(engine.fruitCast(b,'1',c));now+=600;engine.step(b,{...c,now,dt:.05});}
   // Human casts have a real wind-up; dependent skills wait for the confirmed release/recovery.
-  assert(engine.fruitCast(b,skill.key,{...c,now:now+51}),f.id+skill.key);engine.step(b,{...c,now:now+101,dt:.05});wire.battle=b;
-  await p.evaluate(()=>MareGameSession.load());await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.deepEqual(errors,[],f.id+skill.key);
+  const lateHuman=f.id==='akuma_mera_mera'&&skill.key==='1',shortZoan=f.id==='akuma_uma_uma';
+  if(lateHuman){
+   // Isolate network delay from cold textures. The fixture just switched fruits.
+   engine.step(b,{...c,now,dt:.05});
+   wire.battle=b;
+   await p.evaluate(()=>MareGameSession.load());
+   await p.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.preparation?.essentialReady);
+   now=Date.now();
+  }
+  assert(engine.fruitCast(b,skill.key,{...c,now:now+51}),f.id+skill.key);
+  const effect=f.id==='akuma_hana_hana'&&skill.key==='1'?'punch':f.id==='akuma_horu_horu'&&skill.key==='2'?'heal':null;
+  const dt=lateHuman ? .65 : effect ? .3 : .05,receivedAt=now+51+dt*1000;
+  engine.step(b,{...c,now:receivedAt,dt});
+  if(lateHuman)assert.equal(b.fruit.castVisual,null);
+  wire.world.serverNow=new Date(receivedAt).toISOString();
+  wire.battle=b;
+  await p.evaluate(()=>MareGameSession.load());
+  if(lateHuman){
+   await p.waitForFunction(()=>{
+    const pose=__mareDiagnostics().lobby96.worldVisual?.displayed;
+    return pose?.exact&&pose.weaponless&&pose.direction==='east'&&pose.action==='attack-unarmed';
+   });
+   await p.waitForFunction(()=>__mareDiagnostics().lobby96.worldVisual?.displayed?.weaponless===false);
+  }
+  if(shortZoan)await p.waitForFunction(()=>__fruitSkillFrames.some(progress=>progress>.4&&progress<.95));
+  if(effect)await p.waitForFunction(kind=>__fruitEffectsDrawn.has(kind),effect);
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.deepEqual(errors,[],f.id+skill.key);
  }
- assert.equal(sent.length,4);assert.deepEqual(legacy,[]);assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-fruits');console.log('Fruit UI passed: owned compendium, original transform/skill controls, persisted cooldown and registration, mobile, no legacy API or save writes. BFF fixture; no provider calls.');
+ assert.equal(sent.length,4);assert.deepEqual(legacy,[]);assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-fruits');console.log('Fruit UI passed: owned compendium, original transform/skill controls, persisted cooldown and registration, late human cast, HD Zoan special, Hana and Horu effects, mobile, no legacy API or save writes. BFF fixture; no provider calls.');
  }catch(e){console.error({errors,diagnostic:await p.evaluate(()=>({online:!!window.MareGameSession,controlled:window.MareGameSession?.controlled,map:window.__mareDiagnostics?.().map,body:document.body.innerText.slice(0,1000)}))});throw e;}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

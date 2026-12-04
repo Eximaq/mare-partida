@@ -904,7 +904,7 @@
   function drawRankB(){
     const X=MareRankB;
     for(const f of session.rankBBursts||[])X.drawBurst(ctx,f,(world.time-f.started)*1000);
-    for(const job of session.rankBJobs||[]){const m=world.mobs.find(m=>String(m.id)===String(job.targetId)&&m.alive);if(!m)continue;const elapsed=(world.time-job.started)*1000;if(job.kind==='root'){X.drawTether(ctx,world.hero,m,elapsed);X.drawLegs(ctx,m,elapsed);}else if(job.kind==='choke')X.draw(ctx,job.kind,m.x,m.y-40,elapsed,{width:104,height:104});}
+    for(const job of session.rankBJobs||[]){const m=world.mobs.find(m=>String(m.id)===String(job.targetId)&&m.alive);if(!m)continue;const elapsed=(world.time-job.started)*1000;if(job.kind==='root'){X.drawTether(ctx,world.hero,m,elapsed);X.drawLegs(ctx,m,elapsed);}else X.draw(ctx,job.kind,m.x,m.y-40,elapsed,{width:104,height:104});}
   }
   function isBisonForm(){return !!(game?.zoanTransformed&&equippedZoan()?.id===MareRankCExpansion.rules.bison.id);}
   function bisonSkillActive(){return !!(isBisonForm()&&session?.bisonAction);}
@@ -1053,7 +1053,7 @@
   let fruitIntentSequence=0;
   const fruitIntentCurrent=token=>token===undefined||session?.fruitAction?.token===token;
   function fruitPunchPose(){const a=session?.fruitAction;if(a?.online)a.elapsed=world.time-a.started;return a&&(!a.online||world.time<a.until)&&a.area===(isGodValleyCombat()?'good-valley':game.area)&&a.fruit===MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs)?.id&&game.hp>0?{locked:true,action:'attack-unarmed',direction:a.direction,elapsed:a.elapsed,progress:Math.min(.999,a.elapsed/MareCombatPolicy.punch.duration)}:null;}
-  function actionLocked(){return !!(fruitPunchPose()||session?.fruitCastPending||basicAttackPose()||classCombatController()?.locked()||world.time<(session?.onlineActionUntil||0));}
+  function actionLocked(){return !!(!ONLINE_GAME&&fruitPunchPose()||session?.fruitCastPending||basicAttackPose()||classCombatController()?.locked()||world.time<(session?.onlineActionUntil||0));}
   function stepFruitPunch(dt){
     const a=session?.fruitAction;if(!a||a.online)return;
     if(scene!=='hunt'||game.hp<=0||session.respawn>0||a.area!==game.area||a.fruit!==MareAkuma.itemData(game.equipment?.akuma_no_mi,itemDefs)?.id||MareRankC.controlled(world.hero,world.time)&&!MareCombatPolicy.cleansesControl(a.fruit,a.key)){session.fruitAction=null;a.resolve(false);return;}
@@ -1064,7 +1064,13 @@
   async function useFruitSkill(manual=false,key=null){
     const fruit=MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs),skill=currentFruitSkill(key);key=String(key??skill?.key??'1');
     if(!skill||actionLocked()||(scene!=='hunt'&&!isGodValleyCombat())||game.hp<=0||session.respawn>0||MareRankC.controlled(world.hero,world.time)&&!MareCombatPolicy.cleansesControl(fruit?.id,key))return false;
-    if(ONLINE_GAME)return performFruitSkill(manual,key);
+    if(ONLINE_GAME){
+      if(!MareAkuma.isZoan(fruit)){
+        const direction=world.target?.alive?combatDirection(world.target):world.hero.direction;
+        combatArtReady({action:'attack-unarmed',direction,weaponless:true,prioritize:true});
+      }
+      return performFruitSkill(manual,key);
+    }
     if(MareAkuma.isZoan(fruit))return performFruitSkill(manual,key,captureWear());
     const special=key==='1'&&(fruit.id===MareHoya.rules.id&&hoyaActive()||fruit.id===MareJiki.rules.id&&session.jikiCharge),free=fruit.id===MareRankC.rules.mato.id&&key==='1'&&MareRankC.marked(world.target)&&world.target?.matoCharges>0;
     if(MareRankS.silenced(world.hero,world.time)||game.energy<(free||special?0:skill.cost||0))return false;
@@ -2217,10 +2223,15 @@
   }
   let onlineBattleSeq=null,onlineBattleSnapshot=null;
   function syncOnlineFruit(b){
-    const cv=b.fruit?.castVisual,epoch=Date.parse(ONLINE_GAME.data.online.world?.serverNow)||b.fruit?.time||Date.now();
+    const epoch=Date.parse(ONLINE_GAME.data.online.world?.serverNow)||b.fruit?.time||Date.now();
     session.onlineActionUntil=world.time+Math.max(0,((b.actionLockUntil||0)-epoch)/1000);
-    const running=cv&&cv.until>epoch;
-    session.fruitAction=running?{online:true,area:cv.area,fruit:cv.id,direction:cv.direction,started:world.time+(cv.started-epoch)/1000,until:world.time+(cv.until-epoch)/1000,elapsed:Math.max(0,(epoch-cv.started)/1000)}:null;
+    const cast=MareOnlineGameUI.fruitCastPose(b,epoch);
+    const old=session.onlineFruitPose;
+    if(!cast||cast.startedAt!==old?.startedAt||cast.fruitId!==old?.fruitId||b.area!==old?.area){
+      session.fruitAction=null;
+      session.onlineZoanSkill=null;
+      session.onlineFruitPose=cast?{...cast,area:b.area,deadline:world.time+(cast.startedAt-epoch+MareOnlineGameUI.fruitPoseGraceMs)/1000+cast.duration}:null;
+    }
     const f=MareOnlineGameUI.fruitView(b,world.time),e=f?.effects||{},ms=n=>n?Date.now()+(n-world.time)*1000:0;
     session.rankA=f?.advanced||null;session.rankAFruitId=f?.id;
     session.doruProjectiles=(e.shots||[]).filter(p=>p.kind==='doru');session.rankCProjectiles=(e.shots||[]).filter(p=>p.kind==='mato');session.expansionShots=(e.shots||[]).filter(p=>p.kind==='bomu');session.expansionFx=(session.expansionFx||[]).filter(v=>(world.time-v.started)<2);session.kobuFlags=(e.flags||[]).map(v=>({...v,kind:v.key==='1'?'revolution':'deposition',started:v.until-(v.key==='1'?20000:15000)}));
@@ -2252,7 +2263,7 @@
     syncOnlineFruit(b);
     autoPlay=b.auto;session.cooldowns=b.cooldowns.slice();session.guard=b.guard;session.blessing=b.blessing;session.respawn=b.respawn;
     const epoch=Date.parse(ONLINE_GAME.data.online.world?.serverNow)||b.fruit?.time||Date.now();
-    if(onlineBattleSeq===null){
+    if(onlineBattleSeq===null||onlineBattleSeq>b.seq){
       const active=b.events.findLast(e=>(e.type==='attack'||e.type==='skill')&&Number.isFinite(e.startedAt)&&
         MareOnlineGameUI.attackVisualTiming(e,epoch,.5));
       if(active)presentOnlineSwing(active,world.mobs.find(m=>m.id===active.id),epoch,
@@ -2262,7 +2273,7 @@
     for(const e of b.events.filter(e=>e.seq>onlineBattleSeq)){
       const m=world.mobs.find(m=>m.id===e.id);
       if(e.type==='attack'&&m)presentOnlineSwing(e,m,epoch);
-      if(e.type==='fruit'){if(e.kind==='jiki-impact')session.jikiFx.push({kind:e.projectile==='mass'?'blast':'rocket',x:e.x,y:e.y-24,angle:e.angle,started:world.time});if(e.kind==='bomu-impact')session.expansionFx.push({kind:e.key==='1'?'breath':'bomb',x:e.x,y:e.y-24,started:world.time});if(e.kind==='horu-heal')emitCombatVfx('heal',world.hero);if(e.fruitId==='akuma_supa_supa'&&e.key==='1'){const duration=MareSupaArt.animations.slash.duration/1000;world.fx.push({x:e.x,y:e.y-32,supaVfx:'slash',startedAt:Date.now(),life:duration,max:duration});}if(e.fruitId==='akuma_beta_beta'&&e.key==='1')session.rankBBursts.push({x:e.x,y:e.y,started:world.time});if(['akuma_uma_uma','akuma_inu_dachshund','akuma_tori_albatroz'].includes(e.fruitId))world.fx.push({x:e.x,y:e.y,zoanVfx:e.fruitId,followHero:true,life:e.fruitId==='akuma_tori_albatroz'?5:.75,max:e.fruitId==='akuma_tori_albatroz'?5:.75});}
+      if(e.type==='fruit')presentOnlineFruitEffect(e);
       if(e.type==='potion'&&e.amount>0)spawnVisual(world.hero.x,world.hero.y-56,'+'+Math.round(e.amount)+(e.kind==='mana'?' ENERGIA':''),e.kind==='mana'?'#8ccfef':'#79e8a1',11);
       if(e.type==='kill'&&b.dungeon)toast('Vitória! Aproxime-se do baú para receber.','good');
       if(e.type==='kill'&&b.prison)toast('Andar Concluído · '+b.prison.floor,'good');
@@ -2285,6 +2296,24 @@
     }
     onlineBattleSeq=b.seq;
     if(currentPanel==='hunt')renderPanel();
+  }
+  function presentOnlineFruitEffect(e){
+    if(e.kind==='jiki-impact')session.jikiFx.push({kind:e.projectile==='mass'?'blast':'rocket',x:e.x,y:e.y-24,angle:e.angle,started:world.time});
+    if(e.kind==='bomu-impact')session.expansionFx.push({kind:e.key==='1'?'breath':'bomb',x:e.x,y:e.y-24,started:world.time});
+    if(e.kind==='horu-heal'){
+      const started=Date.now(),duration=MareRankC.effects.heal.duration/MareRankC.rules.horu.healPlaybackRate;
+      session.horuHealFx=(session.horuHealFx||[]).filter(f=>started-f.started<duration);
+      session.horuHealFx.push({started});
+    }
+    if(e.fruitId==='akuma_supa_supa'&&e.key==='1'){
+      const duration=MareSupaArt.animations.slash.duration/1000;
+      world.fx.push({x:e.x,y:e.y-32,supaVfx:'slash',startedAt:Date.now(),life:duration,max:duration});
+    }
+    if(e.fruitId==='akuma_beta_beta'&&e.key==='1')session.rankBBursts.push({x:e.x,y:e.y,started:world.time});
+    if(['akuma_uma_uma','akuma_inu_dachshund','akuma_tori_albatroz'].includes(e.fruitId)){
+      const duration=e.fruitId==='akuma_tori_albatroz'?5:.75;
+      world.fx.push({x:e.x,y:e.y,zoanVfx:e.fruitId,followHero:true,life:duration,max:duration});
+    }
   }
   function presentOnlineSwing(event,target,epoch,skill=null){
     const self=skill&&['heal','guard','blessing'].includes(skill.type);
@@ -2310,7 +2339,24 @@
       if(session.classSkillPose)session.classSkillPose.started-=timing.elapsed;
     }else session.classSkillPose=null;
   }
+  function presentOnlineFruitPose(){
+    const cast=session.onlineFruitPose;
+    if(!cast||cast.played||world.time>=cast.deadline||game.hp<=0||
+       cast.fruitId!==MareAkuma.itemData(game.equipment.akuma_no_mi,itemDefs)?.id)return;
+    if(cast.weaponless){
+      const options={action:'attack-unarmed',direction:cast.direction,weaponless:true,freeHandPower:true,prioritize:true};
+      if(!combatArtReady(options))return;
+      session.fruitAction={online:true,area:cast.area,fruit:cast.fruitId,direction:cast.direction,
+        started:world.time,until:world.time+cast.duration,elapsed:0};
+    }else{
+      const key=MareSpriteCombatV2.fruits[cast.fruitId],action=key==='uma'?'special':'attack';
+      if(!game.zoanTransformed||MareSpriteCombatV2.status(key,action,cast.direction)!=='ready')return;
+      session.onlineZoanSkill={action,started:world.time,duration:cast.duration,direction:cast.direction};
+    }
+    cast.played=true;
+  }
   function tickOnlineBattle(dt){
+    presentOnlineFruitPose();
     stepBasicAttack(dt);
     stepCombatVfx(dt);
     const valleyPeers=isGodValleyCombat()?new Map(sharedLobbyPlayers().map(p=>[p.id,p])):null;
@@ -2321,10 +2367,11 @@
     if(!game||!session||!ONLINE_GAME.data)return;
     const c=ONLINE_GAME.data.online.combat;
     if(onlineProjectionSnapshot!==ONLINE_GAME.data){
-      const previousHp=game.hp,previousAppearance=MareCharacterAppearance.read(game);
+      const previousHp=game.hp,previousAppearance=MareCharacterAppearance.read(game),previousFruit=MareAkuma.itemData(game.equipment.akuma_no_mi,itemDefs)?.id;
       game=MareOnlineGameUI.project(game,ONLINE_GAME.data,onlineProjectionSnapshot);applyOnlineEquipment();notifyCompletedMissions();
       if(JSON.stringify(previousAppearance)!==JSON.stringify(MareCharacterAppearance.read(game)))beginAppearanceWarm();
       syncOnlineWorld();
+      if(previousFruit!==MareAkuma.itemData(game.equipment.akuma_no_mi,itemDefs)?.id)syncFruitVfx();
       if(ONLINE_GAME.data.online.battle){syncOnlineBattle();}
       else if(scene==='hunt'&&c.encounterId&&['active','won'].includes(c.status)&&(!ONLINE_GAME.data.online.world||c.worldMapId===ONLINE_GAME.data.online.world.mapId)){
         let enemy=world.mobs[0];
@@ -4328,14 +4375,18 @@
     const options={action:basic?'attack':moving?'walk':'idle',direction:basic?.direction||hero.direction,time:now,scale:scale*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null,progress:basic?.progress??null,hitRatio:basic?.hitFrameRatio??null};
     const collisionProgress=(start,end,hit)=>Number.isFinite(hit)?.5+.5*(now-hit)/Math.max(.01,end-hit):Math.min(.49,(now-start)/Math.max(.01,end-start)*.5);
     const ryu=session.ryuAction,ushi=session.ushiAction,wolf=session.wolfAction,neko=session.nekoAction,bison=session.bisonAction;
-    if(key==='ryu'&&ryu){const t=MareRyu.timing(ryu.key,ryu.direction);Object.assign(options,{action:MareRyu.action(ryu.key),direction:ryu.direction,progress:(now-ryu.started)/t.duration,hitRatio:t.impact/t.duration});}
+    const onlineSkill=session.onlineZoanSkill;
+    const playingOnlineSkill=onlineSkill&&now<onlineSkill.started+onlineSkill.duration;
+    if(playingOnlineSkill)Object.assign(options,{action:onlineSkill.action,direction:onlineSkill.direction,
+      progress:(now-onlineSkill.started)/onlineSkill.duration,hitRatio:.5});
+    else if(key==='ryu'&&ryu){const t=MareRyu.timing(ryu.key,ryu.direction);Object.assign(options,{action:MareRyu.action(ryu.key),direction:ryu.direction,progress:(now-ryu.started)/t.duration,hitRatio:t.impact/t.duration});}
     else if(key==='ushi'&&ushi)Object.assign(options,{action:'headbutt',progress:(now-ushi.started)/MareUshi.rules.headbuttDuration,hitRatio:MareUshi.rules.impactAt/MareUshi.rules.headbuttDuration});
     else if(key==='wolf'&&wolf)Object.assign(options,{action:'charge',progress:wolf.phase==='finish'?.5+.5*(now-wolf.finished)/(4/12):Math.min(.49,wolf.travel/MareWolf.rules.range*.5),hitRatio:.5});
     else if(key==='neko'&&neko)Object.assign(options,{action:neko.kind==='dash'?'dash':'attack',progress:neko.kind==='dash'?collisionProgress(neko.started,neko.started+.75,neko.visualHitAt):((now-neko.started)%.5)/.5,hitRatio:.5});
     else if(key==='phoenix'){const dash=session.rankA?.rankS?.jobs.find(j=>j.kind==='phoenixDash'&&now<j.until);if(dash)Object.assign(options,{action:'dash',progress:Math.min(1,(now-dash.started)/dash.duration),hitRatio:.7});}
     else if(key==='bison'&&bison)Object.assign(options,{action:'dash',progress:collisionProgress(bison.started,bison.started+.67,bison.visualHitAt),hitRatio:.5});
     else if(now<(session.zoanActionUntil||0))Object.assign(options,{action:key==='uma'?'special':'attack',progress:key==='uma'?collisionProgress(session.zoanActionUntil-.75,session.zoanActionUntil,session.zoanVisualHitAt):1-(session.zoanActionUntil-now)/.75,hitRatio:.5});
-    const protectedAction=ryuSkillActive()||wolfSkillActive()||ushiSkillActive()||nekoSkillActive()||bisonSkillActive()||now<(session.zoanActionUntil||0)||!!session.zoanTransition?.effect||game.hp<=0;
+    const protectedAction=playingOnlineSkill||ryuSkillActive()||wolfSkillActive()||ushiSkillActive()||nekoSkillActive()||bisonSkillActive()||now<(session.zoanActionUntil||0)||!!session.zoanTransition?.effect||game.hp<=0;
     const reaction=protectedAction?null:S.hurtProgress(hero,now);
     if(reaction!==null)Object.assign(options,{action:'hurt',progress:reaction,hitRatio:null,flash:!S.resolve(key,'hurt',hero.direction).requested});
     if(key==='ryu')return MareRyu.drawActor(c,x,y,options);
@@ -4343,18 +4394,19 @@
     if(key==='neko')return MareNeko.drawActor(c,x,y,options);
     if(key==='ushi')return MareUshi.drawActor(c,x,y,options);
     if(key==='wolf')return MareWolf.drawActor(c,x,y,options);
-    return MareZoanArt.draw(c,zoan.id,x,y,options);
+    return S.draw(c,key,x,y,options)||options.action!=='idle'&&S.draw(c,key,x,y,{...options,action:'idle',progress:null});
   }
   let worldActionPlanKey=null,worldActionPlan=[];
   function playerWorldActions(player){
     const equipped=player.equipment?.akuma_no_mi,key=JSON.stringify([player.classId,player.factionId,equipped?.fruitId,equipped?.def]);
     if(key===worldActionPlanKey)return worldActionPlan;
     const sequence=classCombat.asset(player)?.meta.basic_sequence||[];
-    worldActionPlan=[...new Set(['attack',...sequence])].map(action=>({action,essential:true}));
     const fruit=MareAkuma.itemData(equipped,itemDefs);
+    worldActionPlan=[];
     if(fruit&&!MareAkuma.isZoan(fruit)&&MareAkuma.activeSkills(fruit.id).length){
       worldActionPlan.push({action:'attack-unarmed',weaponless:true,essential:true});
     }
+    worldActionPlan.push(...[...new Set(['attack',...sequence])].map(action=>({action,essential:true})));
     worldActionPlanKey=key;
     return worldActionPlan;
   }
@@ -4394,6 +4446,9 @@
   });
   function primePlayerWorldVisual(){
     if(game)lobby96.primeWorldVisual(game,{direction:world.hero.direction,actions:playerWorldActions(game)});
+  }
+  function combatArtReady(options){
+    return lobby96.combatVisualState(game,options)==='ready';
   }
   function drawPlayerSpriteBase(c,x,y,mapSilhouette=false){
     const hero=world.hero,attack=hero.attackAnim>0&&(scene==='hunt'||isGodValleyCombat()),moving=hero.walking>0&&!betaEquipped();

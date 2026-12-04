@@ -5,6 +5,7 @@ import {publicPartyAttackPoses} from '../../apps/game-server/src/characters/peer
 
 const require=createRequire(import.meta.url);
 const E=require('../../world-battle.cjs');
+const UI=require('../../apps/account-client/game-ui.js');
 const C=require('../../character-system.js');
 const catalog=require('../../character-catalog.js').create({characters:C});
 const sampled=Date.parse('2026-12-03T21:00:01Z');
@@ -34,4 +35,10 @@ test('God Valley fruit casts record their unarmed pose for remote players',()=>{
  assert.equal(visible.length,1);
  assert.equal(visible[0]?.weaponless,true);
  assert.equal(visible[0]?.direction,'right');
+ assert.equal(pose.area,'good-valley');
+ const lateFrame={...b,fruit:{...b.fruit,castVisual:null}};
+ assert.deepEqual(UI.fruitCastPose(lateFrame,sampled),{
+  fruitId:'akuma_mera_mera',startedAt:pose.startedAt,duration:pose.duration,direction:'right',weaponless:true,
+ });
+ assert.equal(UI.fruitCastPose({...lateFrame,area:'beach'},sampled),null);
 });
