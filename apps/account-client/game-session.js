@@ -40,6 +40,10 @@
     const keys = Object.keys(p).sort().join();
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
+    if(action==='godValley.execute'){
+      if(['register','unregister','leave'].includes(p.op))return keys==='op';
+      return p.op==='buy'&&keys==='branch,op'&&['armament','observation'].includes(p.branch);
+    }
     if(action==='war.execute'){
       const required={roster:'members',attack:'members,territory',garrison:'members,territory',withdraw:'members,territory',
         confirm:'territory',cancel:'territory','ally-offer':'target','ally-accept':'target','support-accept':'members,target',ready:'target'};
@@ -452,7 +456,7 @@
             }
             if(changed)originalInventory={...originalInventory,equipment};
           }
-          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null}};
+          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null}};
           available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});

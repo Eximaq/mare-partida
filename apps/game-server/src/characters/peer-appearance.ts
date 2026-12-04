@@ -33,9 +33,9 @@ export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:str
  return {startedAt,duration:action.duration,direction:world.direction,weaponless:false,...(skill?{skillIndex:action.index,self}:{})};
 }
 
-/** Short presentation history for party polling. Combat still owns the actual hit and cooldown. */
+/** Short presentation history for shared combat polling. Combat owns the hit and cooldown. */
 export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,classId:string){
- if(!world||!battle||battle.hp<=0||!battle.partyInstanceId)return [];
+ if(!world||!battle||battle.hp<=0||!battle.partyInstanceId&&!battle.godValleyInstanceId)return [];
  const now=Date.parse(world.serverNow);
  const poses=[];
  for(const event of battle.events??[]){

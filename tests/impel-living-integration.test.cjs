@@ -102,7 +102,7 @@ test('prison silhouettes cover only the occluded part and preserve the player HU
 
 test('Impel particles use the world camera and never leak into a fallback scene or another map',()=>{
   const f=fixture(),b=f.box;
-  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
   b.sharedLobbyPlayers=()=>[];b.ambientWeather={draw(){}};b.camera.begin=c=>{c.save();c.translate(3,4);};
   b.drawWorld();assert.deepEqual(f.pixel(4,5),[0,0,0,0]);
   f.state('ready');b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255]);

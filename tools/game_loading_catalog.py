@@ -105,9 +105,9 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     units, files, batch = [], {}, bytearray()
     pack_dir = root / 'loading-packs'
     pack_dir.mkdir(exist_ok=True)
-    # Both builds retain the original files. Reserve extra Pages headroom by
-    # limiting the duplicate bytes used for installation batches.
-    budget = (24 if external_roots else 36) * 1024 * 1024
+    # Both builds retain the original files. Reserve Pages headroom for the
+    # combined event art and content index by limiting installation batches.
+    budget = (12 if external_roots else 36) * 1024 * 1024
     def flush():
         if batch:
             digest = hashlib.sha256(batch).hexdigest()

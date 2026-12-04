@@ -855,6 +855,15 @@
       run,
     };
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline };
+  function godValleyPresentation(online,selfId,factionId){
+    const arena=online?.godValley?.arena,id=online?.battle?.godValleyInstanceId;
+    if(!arena||!id||arena.id!==id)return null;
+    const capacity=Math.min(20,Math.max(1,Number(online.godValley.policy?.maxParticipants)||20));
+    const peers=(online.godValley.peers||[]).filter(p=>p.id!==selfId&&p.connected&&p.instanceId===id&&p.world?.mapId==='good-valley').slice(0,capacity-1);
+    const now=Date.parse(online.godValley.serverNow)||0;
+    const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
+    return {instanceId:id,limit:capacity,peers,targets};
+  }
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, godValleyPresentation };
 })(globalThis);
