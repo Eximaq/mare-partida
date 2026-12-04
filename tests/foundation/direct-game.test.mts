@@ -105,23 +105,17 @@ test("game session owns identity and economic commands; it stores only intent an
   assert.equal(f.storage.size, 0);
 });
 
-test('combat preparation holds the action before sending an intent and leaves movement available',async()=>{
+test('combat dispatches immediately and still serializes pending intents',async()=>{
  const f=fixture();await f.client.load();await f.client.acquire();
- let release!:(ready:boolean)=>void;
- const prepared=new Promise<boolean>(resolve=>{release=resolve;});
- f.client.setCombatPreparation((action:string)=>action==='battle.auto'?prepared:null);
+ f.client.setCombatPreparation?.(()=>new Promise(()=>{}));
  const attack=f.client.command('battle.auto',{enabled:true});
- assert.equal(f.client.pending,null);
- assert.equal(f.requests.filter(r=>r.path.endsWith('/commands')).length,0);
- await f.client.command('world.move',{x:500,y:350});
- release(true);
+ assert.equal(f.client.pending?.action,'battle.auto');
+ await assert.rejects(f.client.command('world.move',{x:500,y:350}),{code:'pending_command'});
  await attack;
+ await f.client.command('world.move',{x:500,y:350});
  const sent=f.requests.filter(r=>r.path.endsWith('/commands')).map(r=>JSON.parse(r.body));
- assert.deepEqual(sent.map(i=>i.action),['world.move','battle.auto']);
+ assert.deepEqual(sent.map(i=>i.action),['battle.auto','world.move']);
  assert.equal(sent[1].expectedVersion,sent[0].expectedVersion+1);
- f.client.setCombatPreparation(()=>Promise.resolve(false));
- await assert.rejects(f.client.command('battle.auto',{enabled:true}),{code:'combat_visual_unavailable'});
- assert.equal(f.requests.filter(r=>r.path.endsWith('/commands')).length,2);
 });
 
 test('cosmetics refresh the owned collection and slots through the online session',async()=>{

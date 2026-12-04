@@ -70,8 +70,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  let decodedBytes=0,activeLoads=0;
  function startImageLoads(){
   while(activeLoads<loadLimit&&imageQueue.length){
-   const {path,resolve,reject}=imageQueue.shift();
-   activeLoads++;
+   const urgent=imageQueue.findIndex(job=>job.priority);
+   const [job]=imageQueue.splice(urgent<0?0:urgent,1),{path,resolve,reject}=job;
+   job.active=true;activeLoads++;
    Promise.resolve().then(()=>imageLoader(path)).then(image=>{
     const bytes=(image.naturalWidth||image.width)*(image.naturalHeight||image.height)*4;
     if(bytes>0&&bytes<=imageLimit){
@@ -82,21 +83,37 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
      }
     }
     resolve(image);
-   }).catch(reject).finally(()=>{activeLoads--;startImageLoads();});
+   }).catch(reject).finally(()=>{imageRequests.delete(path);activeLoads--;startImageLoads();});
   }
  }
- function loadShared(path){
+ function loadShared(path,{signal,priority=false}={}){
+  signal?.throwIfAborted();
   const cached=decodedImages.get(path);
   if(cached){
    decodedImages.delete(path);decodedImages.set(path,cached);
    return Promise.resolve(cached.image);
   }
-  if(!imageRequests.has(path)){
-   const task=new Promise((resolve,reject)=>imageQueue.push({path,resolve,reject}));
-   imageRequests.set(path,task.finally(()=>imageRequests.delete(path)));
-   startImageLoads();
+  let job=imageRequests.get(path);
+  if(!job){
+   job={path,waiters:0,active:false,priority:false};
+   job.promise=new Promise((resolve,reject)=>Object.assign(job,{resolve,reject}));
+   imageQueue.push(job);imageRequests.set(path,job);
   }
-  return imageRequests.get(path);
+  job.waiters++;job.priority||=priority;
+  let abort;
+  const waiting=signal?new Promise((resolve,reject)=>{
+   abort=()=>reject(signal.reason);
+   signal.addEventListener('abort',abort,{once:true});
+   job.promise.then(resolve,reject);
+  }):job.promise;
+  startImageLoads();
+  return waiting.finally(()=>{
+   if(abort)signal.removeEventListener('abort',abort);
+   if(--job.waiters===0&&!job.active){
+    const index=imageQueue.indexOf(job);
+    if(index>=0){imageQueue.splice(index,1);imageRequests.delete(path);}
+   }
+  });
  }
  // Load the optional extension in parallel with the native indexes. A missing
  // or invalid archive must never block the older exact or modular routes.
@@ -12161,6 +12178,15 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const clock=r.hdKind==='weapon'?[r.timeline,r.fps,r.orderedAttack,r.visualSampling]:r.pack.directions[r.direction].clip;
   return JSON.stringify([r.id,r.hdKind,r.resolvedAction??r.action,r.direction,clock,r.colorAppearance||player.appearance96||{},r.cosmeticLayers]);
  }
+ function approvedAdjustments(r,player,positions){
+  const body=canonical(player.appearance96?.gender);
+  return positions?.records?.filter(a=>a.direction===r.direction&&a.action===(r.resolvedAction||r.action)&&
+   (a.body===body||a.body===root.MareHDPosition?.sharedEquipmentBody?.(r,body,a.slot))&&
+   (player.equipment?.[a.slot]?.def??player.equipment?.[a.slot])===a.item)??[];
+ }
+ function bakedSourceKeyFor(r,player,positions){
+  return JSON.stringify([sourceKeyFor(r,player),r.slotRoutes,r.equipmentContract,approvedAdjustments(r,player,positions)]);
+ }
  // Draw work for the local player and nearby peers runs on the same thread.
  // Share their budget so two independent queues cannot spend a frame each.
  let worldBakeDeadline=0,worldBakePause=null;
@@ -12175,7 +12201,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }
  // A committed bundle owns rendered frame surfaces, outside the opportunistic
  // preview cache. Share decoded sources across all poses of one preparation.
- async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,positions=null,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
+ async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,positions=null,priority=false,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
   await ready;
   if(state!=='ready')throw Error(error||'Índices HD indisponíveis');
   const sources=new Map(),routes=new Map(),decoded=new Map(),coverage=[],editors=new Map();
@@ -12186,7 +12212,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   const yieldFrame=()=>new Promise(resolve=>setTimeout(resolve,0));
   const yieldWorld=()=>worldBakePause||performance.now()>=worldBakeDeadline?worldBakeTurn():null;
   const decode=path=>{
-   if(!decoded.has(path))decoded.set(path,Promise.resolve().then(()=>loadShared(path)).catch(e=>{throw Object.assign(Error(path+': '+e.message,{cause:e}),{asset:path});}));
+   if(!decoded.has(path))decoded.set(path,Promise.resolve().then(()=>loadShared(path,{signal,priority})).catch(e=>{signal?.throwIfAborted();throw Object.assign(Error(path+': '+e.message,{cause:e}),{asset:path});}));
    return decoded.get(path);
   };
   try{
@@ -12204,10 +12230,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
        if(!Number.isSafeInteger(frameCount)||frameCount<1)throw Error('Clipe inválido: '+r.id);
        const frames=new Map(),entry={images:new Map(),proofs:[]};
        const positionsAPI=root.MareHDPosition;
-       const body=['female','feminino'].includes(player.appearance96?.gender)?'female':'male';
-       const adjustedSlots=new Set(positions?.records?.filter(a=>a.direction===r.direction&&a.action===(r.resolvedAction||r.action)&&
-        (a.body===body||a.body===positionsAPI?.sharedEquipmentBody?.(r,body,a.slot))&&
-        (player.equipment?.[a.slot]?.def??player.equipment?.[a.slot])===a.item).map(a=>a.slot));
+       const adjustedSlots=new Set(approvedAdjustments(r,player,positions).map(a=>a.slot));
        const editor=positionsAPI&&(inspectPositions||adjustedSlots.size)?
         positionsAPI.session(r,player,options,makeCanvas,bake?adjustedSlots:null):null;
        const clock=[],adjusted=new Map();
@@ -12322,7 +12345,9 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    }
   }catch(e){clearEditors();clearSources();throw e;}
   function view(o){const route=routes.get(routeKey(o));return route&&editors.get(route.key);}
-  return {coverage,
+  const canvases=new Set([...sources.values()].flatMap(frames=>[...frames.values()].map(frame=>frame.canvas)));
+  const byteSize=[...canvases].reduce((total,canvas)=>total+canvas.width*canvas.height*4,0);
+  return {coverage,byteSize,
    positionView:view,
    drawNative(ctx,o,original=false){
     const route=routes.get(routeKey(o));if(!route)return null;
@@ -12427,7 +12452,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  function drawStable(ctx,player,o={}){const key=identityKey(player);if(!selectVisual(player,o)){last={state:'uncovered',action:o.action,direction:o.direction,reason:'No compatible source for this pose'};return false;}if(draw(ctx,player,o))return true;if(failureFor(player,o))return false;const consumerKey=key+'|'+(o.consumer||'world'),held=lastRendered.get(consumerKey+'|'+o.direction);if(!held&&o.action!=='idle'){const loading=last;if(draw(ctx,player,{...o,action:'idle',time:0,progress:0})){last={...last,state:'holding-native-while-loading',requestedAction:o.action,requestedDirection:o.direction};return true;}last=loading;}if(held?.key===key){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(held.canvas,(o.x||0)-held.info.pivot.x*WORLD_SCALE,(o.y||0)-held.info.pivot.y*WORLD_SCALE,held.info.width*WORLD_SCALE,held.info.height*WORLD_SCALE);ctx.restore();last={...held.pose,state:'holding-native-while-loading',requestedAction:o.action,requestedDirection:o.direction,physicalScale:WORLD_SCALE,sourceScale:1};return true;}return false;}
  const height=player=>{const held=lastRendered.get(identityKey(player)+'|world');return held?.key===identityKey(player)?held.info.visualHeight*WORLD_SCALE:null;};
  function failureFor(player,o={}){const r=selectVisual(player,o);return r?failures.get(cacheKeyFor(r,player)+':'+frameFor(r,o)):null;}
- return {ready,warmSwordCheckpoint,attackActionFor:item=>weaponRegistry?.attackAction(item),prepare:prepareForPlayer,prepareClip,prepareConfiguration,sourceKeyFor,prepareStablePose,prepareFamily,draw,drawFittedAvatar,drawStable,canDrawStable,height,select,selectLayered,selectVisual,selectIndependentWorld,resolveMaleGaitTorsoSource,resolveMaleGaitHeadSource,failureFor,snapshot:()=>({state,error,last,extensions:{combatWardrobe:!!combatWardrobe,daggerWardrobe:!!daggerWardrobe,swordCheckpoint:!!swordCheckpoint,femaleShared:!!femaleSharedRegistry,errors:{...extensionErrors}},northRigStatus:northRig?.loadError?{state:'unavailable',error:northRig.loadError}:{state:northRig?.schema==='female-north-author-layered-rig-v1'?'ready':'unavailable'},cachedSources:cache.size,families:[...familyStates.values()].map(({state,reason})=>({state,reason})),failures:[...failures]})};
+ return {ready,warmSwordCheckpoint,attackActionFor:item=>weaponRegistry?.attackAction(item),prepare:prepareForPlayer,prepareClip,prepareConfiguration,sourceKeyFor,bakedSourceKeyFor,prepareStablePose,prepareFamily,draw,drawFittedAvatar,drawStable,canDrawStable,height,select,selectLayered,selectVisual,selectIndependentWorld,resolveMaleGaitTorsoSource,resolveMaleGaitHeadSource,failureFor,snapshot:()=>({state,error,last,extensions:{combatWardrobe:!!combatWardrobe,daggerWardrobe:!!daggerWardrobe,swordCheckpoint:!!swordCheckpoint,femaleShared:!!femaleSharedRegistry,errors:{...extensionErrors}},northRigStatus:northRig?.loadError?{state:'unavailable',error:northRig.loadError}:{state:northRig?.schema==='female-north-author-layered-rig-v1'?'ready':'unavailable'},cachedSources:cache.size,families:[...familyStates.values()].map(({state,reason})=>({state,reason})),failures:[...failures]})};
 }
 const api={create,fitInventoryAvatar};root.MareReworkNativeHD=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
