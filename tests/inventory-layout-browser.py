@@ -176,6 +176,29 @@ def verify_equipment_profile(page, viewport_width):
     assert layout['columns']==3,layout
     assert layout['left']['right']<=layout['avatar']['x']+2,layout
     assert layout['avatar']['right']<=layout['right']['x']+2,layout
+    if viewport_width<=760:
+        # The equipment region scrolls independently. The last fruit slot must
+        # remain fully reachable, not merely exist below its clipping boundary.
+        page.screenshot(path=str(OUT/f'inventory-equipment-{viewport_width}.png'))
+        fruit=page.locator('.op-fruit-equipped')
+        fruit.scroll_into_view_if_needed()
+        page.clock.run_for(100)
+        access=fruit.evaluate("""e=>{
+          const panel=e.closest('.op-character-panel'),r=e.getBoundingClientRect();
+          const p=panel.getBoundingClientRect(),bar=document.querySelector('.op-topbar').getBoundingClientRect();
+          const shell=e.closest('.op-inventory-shell').getBoundingClientRect(),body=document.querySelector('#dialogBody').getBoundingClientRect();
+          return {top:r.top,bottom:r.bottom,panelTop:p.top,panelBottom:p.bottom,
+            barBottom:bar.bottom,viewport:innerHeight,scrollTop:panel.scrollTop,
+            scrollHeight:panel.scrollHeight,clientHeight:panel.clientHeight,
+            shellHeight:shell.height,bodyHeight:body.height,
+            overflow:getComputedStyle(panel).overflowY};
+        }""")
+        assert abs(access['shellHeight']-access['bodyHeight'])<=2,access
+        assert access['top']>=max(access['panelTop'],access['barBottom'])-1,access
+        assert access['bottom']<=min(access['panelBottom'],access['viewport'])+1,access
+        fruit.locator('[data-inv-slot=akuma_no_mi]').click(trial=True)
+        page.screenshot(path=str(OUT/f'inventory-equipment-end-{viewport_width}.png'))
+        layout['fruitAccess']=access
     # Clicking the existing equipment button still selects an item and does not mutate saves.
     filled=page.locator('#panelOverlay.inventory-mode .op-equip-slot.filled')
     assert filled.count()>0

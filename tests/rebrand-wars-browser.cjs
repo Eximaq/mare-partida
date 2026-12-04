@@ -250,7 +250,11 @@ async function run(){
    assert.match(await god.locator('.gv-message').innerText(),/Fragmento enviado ao Correio/);
    assert.deepEqual(await page.evaluate(()=>__warQA.state.mail),[{branch:'observation',quantity:1,delivery:'Correio'}]);
    assert.deepEqual(await page.evaluate(()=>__warQA.state.commands.filter(c=>c.name==='godValley.execute').map(c=>c.payload)),[{op:'register'},{op:'unregister'},{op:'buy',branch:'observation'}]);
-   await page.keyboard.press('Escape');assert(await god.isHidden());assert.equal(await page.evaluate(()=>document.activeElement.id),'modesMenuTrigger');
+   await page.keyboard.press('Escape');assert(await god.isHidden());
+   // Native dialog.close() hides the dialog before its queued close event
+   // restores focus to the permanent menu trigger. Verify that final state.
+   await page.waitForFunction(()=>document.activeElement.id==='modesMenuTrigger');
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'modesMenuTrigger');
    assert.deepEqual(external,[],'No API or external traffic is permitted');assert.deepEqual(bad,[],'All runtime styles and artwork must load');assert.deepEqual(errors,[]);
    await page.close();console.log('PASS wars components',kind,viewport);
   }

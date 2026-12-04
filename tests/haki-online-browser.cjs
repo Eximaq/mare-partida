@@ -54,7 +54,11 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
   }else throw Error('Unexpected route '+url.pathname);
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
  });
- await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+ await p.route(process.env.MARE_TEST_URL,async route=>{
+  const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+  const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+  await route.fulfill({response:r,body:styled.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});
+ });
  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
  await p.locator('#gameLoading').waitFor({state:'hidden'});await p.keyboard.press('i');await p.locator('[data-item="qa-book"]').click();await p.locator('[data-use-haki-book]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>__mareDiagnostics().haki.unlocked);
  if(!await p.locator('.hm-node').count()){await p.keyboard.press('Escape');await p.locator('#characterMenuTrigger').click();await p.locator('[data-character-section="haki"]').click();}

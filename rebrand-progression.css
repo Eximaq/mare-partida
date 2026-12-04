@@ -146,6 +146,15 @@
   & [data-forge-view=dismantle] .forge2-operation-content > .forge2-empty-note { display: grid; place-items: center; min-height: 160px; border: 1px solid var(--v4-line); border-radius: 5px; margin: 8px 0; font: 700 17px/1.3 var(--v4-heading); }
   & .forge-durability-meter { display: block; width: 100%; height: 10px; accent-color: #e2c16b; margin: 8px 0; }
   & .forge2-repair-batch { border-top: 1px solid var(--v4-line); margin-top: 16px; padding-top: 12px; }
+  @media(min-width:761px) {
+    /* Keep both the action reason and the collapsed preview in the same view. */
+    & [data-forge-view=upgrade] .forge-anvil-stage { height: 64px; max-height: 64px; }
+    & [data-forge-view=upgrade] .forge2-preview > div > * { padding-block: 2px; }
+    & [data-forge-view=imbue] .forge2-current { margin: 4px 0 6px; padding-block: 4px; }
+    & [data-forge-view=imbue] .forge2-sockets { margin: 5px 0; padding: 6px; }
+    & [data-forge-view=imbue] .forge2-sockets > h4 { margin-bottom: 4px; }
+    & [data-forge-view=imbue] .forge2-socket .forge2-action { min-height: 30px; margin: 3px 0 0; padding: 4px; font: 700 10px/1.2 var(--v4-body); }
+  }
   @media(max-width:1000px) {
     & .forge2-layout, & [data-forge-view=upgrade] .forge2-layout { grid-template-columns: 205px minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; }
     & .forge-reference-sidebar { display: block; grid-column: 1/-1; padding: 0; border: 0; }
@@ -292,7 +301,7 @@
   --inventory-limit: min(700px,calc(100dvh - 24px));
   & > .dialog { width: min(1160px,calc(100vw - 24px)); height: var(--inventory-limit); max-height: var(--inventory-limit); }
   & > .dialog > #dialogBody { display: flex; min-height: 0; height: 100%; padding: 0; overflow: hidden; }
-  & .op-inventory-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; margin: 0; border: 0; border-image: none; border-radius: 8px; background: none; box-shadow: none; }
+  & .op-inventory-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; max-height: 100%; margin: 0; border: 0; border-image: none; border-radius: 8px; background: none; box-shadow: none; }
   & .op-topbar { display: flex; flex: none; align-items: center; justify-content: flex-start; min-height: 48px; padding: 4px 48px 4px 13px; border-bottom: 1px solid var(--v4-line); background: var(--v4-ornament) 56% center/220px 26px no-repeat; }
   & .op-title-banner { position: static; inset: auto; transform: none; }
   & .op-title-banner h2 { display: flex; align-items: center; gap: 9px; margin: 0; font: 700 23px/1.2 var(--v4-heading); color: var(--v4-text); }
@@ -524,7 +533,7 @@
   @media(max-width:950px) { & #dialogBody .sword-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
   @media(max-width:760px) {
     & > .dialog { width: calc(100vw - 16px); height: calc(100dvh - 20px); }
-    & #dialogBody .sword-workspace { grid-template-columns: 85px minmax(0,1fr); }
+    & #dialogBody .sword-workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
     & #dialogBody .sword-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
     & #dialogBody .sword-overview { grid-template-columns: 1fr 1fr; }
     & #dialogBody .sword-overview-progress { grid-column: 1/-1; }

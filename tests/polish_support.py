@@ -3,9 +3,14 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 KEY='mare-partida-save-v1'
 SIZES=[(1920,1080),(1366,768),(1280,720)]
-def page_for(browser,seed=None,size=(1366,768),errors=None):
+def page_for(browser,seed=None,size=(1366,768),errors=None,*,instrument=None):
     c=browser.new_context(viewport=dict(width=size[0],height=size[1]))
     c.route('**/__dev_version',lambda route:route.fulfill(body='stable-test'))
+    if instrument:
+        def script(route):
+            response=route.fetch()
+            route.fulfill(response=response,body=instrument(response.text()))
+        c.route('**/game.js*',script)
     if seed:c.add_init_script("if(!sessionStorage.seeded){localStorage.setItem("+json.dumps(KEY)+","+json.dumps(json.dumps(seed))+");sessionStorage.seeded='1'}")
     q=c.new_page()
     if errors is not None:q.on('pageerror',lambda e:errors.append(str(e)))

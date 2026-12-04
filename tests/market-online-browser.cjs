@@ -131,7 +131,8 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert.equal(await page.locator('#mainMenu > [data-panel=market]').count(),0);
     await page.locator('#socialMenuTrigger').click();
     const menu=page.locator('#socialQuickMenu');
-    assert.equal(await menu.locator('[role=menuitem]').count(),6);
+    assert.equal(await menu.locator('[role=menuitem]:visible').count(),6,'the fixture exposes the six available Social destinations');
+    assert.equal(await menu.locator('[data-kairoseki-open]').isVisible(),false,'the Kairoseki entry remains hidden without shop data');
     assert.equal(await menu.locator('[data-social-open=messages]').count(),0);
     assert.equal(await menu.locator('[data-social-open=trade]').count(),1);
     await menu.getByRole('menuitem',{name:/Mercado dos Mares/i}).waitFor();

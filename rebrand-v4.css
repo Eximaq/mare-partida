@@ -315,9 +315,10 @@
   & .coby-offer-toolbar { position: sticky; top: -10px; z-index: 2; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 8px; border-bottom: 1px solid var(--v4-line); background: #11191d var(--v4-ornament) 65% center/180px 24px no-repeat; }
   & .coby-offer-toolbar h2 { margin: 0 0 0 6px; font: 700 22px/1.2 var(--v4-heading); color: var(--v4-text); }
   & #cobyOfferClose { flex: none; width: 40px; height: 40px; background: none; border: 0; color: #edcf86; }
-  & .coby-offer-content { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 12px; margin-top: 10px; }
-  & .coby-offer-art { position: relative; min-width: 0; width: 100%; aspect-ratio: 580/970; overflow: hidden; border: 1px solid #c49c4b; border-radius: 6px; background: #0b192a; }
-  & #cobyOfferArt { position: absolute; width: 193.4483%; max-width: none; height: auto; left: -17.2414%; top: -11.3402%; border-radius: 0; }
+  & .coby-offer-content { display: grid; grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); gap: 12px; margin-top: 10px; }
+  /* Keep the character crop clear of the offer's embedded title and price. */
+  & .coby-offer-art { position: relative; min-width: 0; width: 100%; aspect-ratio: 460/970; overflow: hidden; border: 1px solid #c49c4b; border-radius: 6px; background: #0b192a; }
+  & #cobyOfferArt { position: absolute; width: 243.9131%; max-width: none; height: auto; left: -21.7392%; top: -11.3402%; border-radius: 0; }
   & .coby-offer-copy { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; gap: 17px; padding: 18px; border: 1px solid var(--v4-line); border-radius: 6px; background: #0c1518bb; text-align: center; }
   & .coby-offer-copy h3 { margin: 0; font: 700 clamp(32px,4vw,48px)/1 var(--v4-heading); color: #f5e1a4; }
   & .coby-offer-crew { margin: -9px 0 0; padding-bottom: 12px; width: 100%; border-bottom: 1px solid var(--v4-line); font: italic 20px/1.2 var(--v4-heading); }
@@ -332,7 +333,7 @@
   @media(max-width:600px) {
     & .coby-offer-toolbar h2 { font-size: 18px; }
     & .coby-offer-content { grid-template-columns: minmax(0,1fr); }
-    & .coby-offer-art { width: min(180px,100%); justify-self: center; }
+    & .coby-offer-art { width: min(150px,100%); justify-self: center; }
     & .coby-offer-copy { gap: 12px; padding: 14px; }
   }
 }

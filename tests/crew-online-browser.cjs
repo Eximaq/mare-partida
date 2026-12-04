@@ -210,7 +210,7 @@ function createGroup(payload){
     await page.getByRole('option',{name:'Nível',exact:true}).click();
     assert.equal(await view.locator('.crew-member').first().getAttribute('data-crew-member'),peer.id);
     assert(await view.getByText('1 online',{exact:true}).isVisible());
-    assert(await view.evaluate(el=>el.closest('.dialog').getBoundingClientRect().bottom-el.querySelector('.crew-member:last-child').getBoundingClientRect().bottom<40),'Roster height follows content');
+    assert(await view.evaluate(el=>el.querySelector('.crew-roster').getBoundingClientRect().bottom-el.querySelector('.crew-member:last-child').getBoundingClientRect().bottom<40),'Roster card height follows its rows independently of the sidebar');
     const memberActions=view.getByRole('button',{name:'Ações de Ágata do Farol'});
     const memberRow=view.locator('[data-crew-member="'+peer.id+'"]');
     const rowHeight=(await memberRow.boundingBox()).height;
@@ -242,6 +242,17 @@ function createGroup(payload){
         assert(await view.locator('button').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderImageSource==='none')),'no old button frames');
         assert(await view.locator('.crew-nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).fontFamily.includes('Georgia')&&parseFloat(getComputedStyle(e).borderLeftWidth)<=1&&e.getBoundingClientRect().height>=40)),'V4 navigation uses readable serif labels and accessible targets');
         if(tab==='overview'){
+          await view.evaluate(element=>element.scrollTop=0);
+          const composition=await view.locator('.crew-layout').evaluate(element=>{
+            const nav=element.querySelector('.crew-nav'),panel=element.querySelector(':scope > .crew-panel-inner');
+            const n=nav.getBoundingClientRect(),p=panel.getBoundingClientRect();
+            return {sideBySide:n.right<=p.left+1&&Math.abs(n.top-p.top)<2,stacked:n.bottom<=p.top+1,
+              labelsFit:[...nav.querySelectorAll('button')].every(button=>{
+                const b=button.getBoundingClientRect();return b.left>=n.left-1&&b.right<=n.right+1&&button.scrollWidth<=button.clientWidth+1;
+              })};
+          });
+          assert(width>760?composition.sideBySide:composition.stacked,'Crew navigation and content follow the V4 composition: '+JSON.stringify({width,height,composition}));
+          assert(composition.labelsFit,'Crew navigation labels fit their own buttons: '+JSON.stringify({width,height,composition}));
           const icons=view.locator('.crew-nav img.crew-tab-art');
           assert.deepEqual(await view.locator('.crew-nav [data-crew-view]').evaluateAll(buttons=>buttons.map(button=>button.dataset.crewView)),
             ['overview','members','profession','missions','ship','treasury','store','recruitment','directory']);
@@ -299,7 +310,13 @@ function createGroup(payload){
     await page.locator('[data-contract-board]').getByText('Caçada Especial',{exact:true}).waitFor();
     await page.locator('.contracts-professional .crew-cycle').waitFor();
     assert.equal(await page.locator('.contracts-professional .contracts-art').isVisible(),false);
-    assert(await page.locator('.contracts-tabs').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
+    const contractRail=await page.locator('.contracts-tabs').evaluate(element=>{
+      const rail=element.getBoundingClientRect(),active=element.querySelector('[aria-pressed=true]').getBoundingClientRect();
+      const body=document.querySelector('#dialogBody').getBoundingClientRect();
+      return {contained:rail.left>=body.left&&rail.right<=body.right,scrollable:['auto','scroll'].includes(getComputedStyle(element).overflowX),
+        activeVisible:active.left>=rail.left-1&&active.right<=rail.right+1};
+    });
+    assert(contractRail.contained&&contractRail.scrollable&&contractRail.activeVisible,'The mobile contract rail stays contained and keeps the selected profession tab visible: '+JSON.stringify(contractRail));
     await page.screenshot({path:path.join(out,'tripulacao-contratos.png')});
     await page.locator('#closePanel').click();
     await page.setViewportSize({width:1440,height:950});

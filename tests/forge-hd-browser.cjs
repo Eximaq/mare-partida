@@ -132,6 +132,19 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
  }
  console.log(width+'x'+height+': four tabs, HD images, reachable actions, no horizontal overflow');
 }
+// Resource blockers must remain fully visible below the action, not just in a
+// cost badge. Restore the fixture afterwards; no forge command is issued.
+await p.setViewportSize({width:1366,height:768});await p.locator('[data-forge-tab=upgrade]').click();
+const resourceFixture=await p.evaluate(()=>{const q=__forgeQA,values={gold:q.game.gold,materials:q.game.materials};q.game.gold=0;q.game.materials=0;q.render();return values;});
+const reasonGeometry=await p.locator('.forge2-operation-content').evaluate(e=>{
+ const box=e.getBoundingClientRect(),reason=e.querySelector('.forge2-disabled-reason'),r=reason.getBoundingClientRect(),button=e.querySelector('[data-forge-action=upgrade]');
+ return {text:reason.textContent,disabled:button.disabled,vertical:e.scrollHeight-e.clientHeight,reason:r.toJSON(),box:box.toJSON(),visible:r.top>=box.top&&r.bottom<=box.bottom+1};
+});
+await p.screenshot({path:path.join(out,'upgrade-resource-reason-1366.png')});
+await fs.writeFile(path.join(out,'upgrade-resource-reason-1366.json'),JSON.stringify(reasonGeometry,null,2));
+assert.ok(reasonGeometry.disabled&&/insuficientes/.test(reasonGeometry.text),'blocked upgrade explains the resource shortfall');
+assert.ok(reasonGeometry.visible&&reasonGeometry.vertical<=2,'the full reason stays inside the desktop operation: '+JSON.stringify(reasonGeometry));
+await p.evaluate(values=>{Object.assign(__forgeQA.game,values);__forgeQA.render();},resourceFixture);
 await p.setViewportSize({width:1920,height:1080});await p.locator('[data-forge-tab=fusion]').click();
 await p.locator('[data-forge-fusion-mode=pearls]').click();assert.equal(await p.locator('[data-fusion-slot-index]').count(),5);
 for(let i=0;i<5;i++)await p.locator('[data-forge-fusion-pearl=pearl_for_1]').click();

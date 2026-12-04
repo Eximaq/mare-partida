@@ -94,6 +94,12 @@ const changed=base?cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd
      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' fits viewport');
      await shot(name);
     }
+    await p.evaluate(()=>__rebrandQA.close());await p.locator('#cobyOfferOpen').click();
+    await p.locator('#cobyOfferArt').evaluate(e=>e.decode());
+    const coby=await p.locator('#cobyOfferDialog').boundingBox();
+    assert(coby&&coby.x>=0&&coby.y>=0&&coby.x+coby.width<=390&&coby.y+coby.height<=844,'Coby fits the mobile viewport');
+    await p.locator('#cobyOfferBuy').scrollIntoViewIfNeeded();await p.locator('#cobyOfferBuy').click({trial:true});
+    await shot('coby-mobile');await p.locator('#cobyOfferClose').click();
    }
    assert.deepEqual(errors,[],label+' runtime errors');
    await context.close();activePage=null;

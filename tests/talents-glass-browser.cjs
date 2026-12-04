@@ -19,7 +19,7 @@ function validateLayout() {
       assert.deepEqual(config.nodes.map(stable),original.nodes.map(stable),'projection preserves talent IDs, assets, ranks and eligibility');
       assert.deepEqual(config.edges.map(({from,to,active})=>({from,to,active})),original.edges.map(({from,to,active})=>({from,to,active})));
       for(const n of config.nodes) {
-        const radius=frame.iconSize/2,labelBottom=n.y+frame.labelOffset+frame.labelLines*frame.labelLine;
+        const radius=frame.iconSize/2,labelBottom=n.y+frame.labelOffset+(n.kind==='common'?frame.labelLines:frame.specialLabelLines)*frame.labelLine;
         assert(view.x+(n.x-frame.labelWidth/2)*view.s>=0&&view.x+(n.x+frame.labelWidth/2)*view.s<=width,'label horizontal bounds '+n.id);
         assert(view.y+(n.y-radius)*view.s>=0&&view.y+labelBottom*view.s<=height,'icon and reserved label fit '+n.id);
         for(const other of config.nodes.filter(other=>other.id!==n.id&&other.x===n.x&&other.y>n.y))assert(labelBottom<=other.y-radius,'labels stay above the next icon '+n.id);
@@ -71,7 +71,7 @@ if(process.argv.includes('--validate-layout')){validateLayout();}else
         const canvas=vp.querySelector('.constellation-canvas'),view=rect(vp),s=rect(canvas).width/parseFloat(canvas.style.width),lineLimit=Number(canvas.dataset.labelLines);
         const nodes=[...vp.querySelectorAll('[data-talent-select]')].map(e=>{
           const label=e.querySelector('.node-label'),style=getComputedStyle(label);
-          return {id:e.dataset.talentSelect,text:label.textContent,icon:rect(e),label:rect(label),lineHeight:parseFloat(style.lineHeight)*s,fontSize:parseFloat(style.fontSize)*s};
+          return {id:e.dataset.talentSelect,text:label.textContent,icon:rect(e),label:rect(label),lineHeight:parseFloat(style.lineHeight)*s,lineLimit:Number(e.dataset.labelLines),fontSize:parseFloat(style.fontSize)*s};
         });
         const legends=[...vp.querySelectorAll('.talent-branch-legend span')].map(e=>({text:e.textContent,rect:rect(e)}));
         const tiers=[...vp.querySelectorAll('[data-talent-tier]')].map(e=>({text:e.textContent,rect:rect(e)}));
@@ -81,7 +81,7 @@ if(process.argv.includes('--validate-layout')){validateLayout();}else
         const overlaps=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>.75&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.75;
         for(const n of nodes){
           if(!within(n.icon,view)||!within(n.label,view))issues.push('clipped '+n.id);
-          if(n.label.height>n.lineHeight*lineLimit+.75)issues.push('too many label lines '+n.id);
+          if(n.label.height>n.lineHeight*n.lineLimit+.75)issues.push('too many label lines '+n.id);
           for(const other of nodes.filter(other=>other.id!==n.id)){
             if(overlaps(n.label,other.icon))issues.push('label/icon overlap '+n.id+' / '+other.id);
             if(overlaps(n.label,other.label))issues.push('label/label overlap '+n.id+' / '+other.id);

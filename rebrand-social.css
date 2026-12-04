@@ -311,8 +311,8 @@
   & .crew-banner-count { padding-left: 12px; border-left: 1px solid var(--sv4-line); }
   & .crew-layout { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 14px; align-items: start; }
   & .crew-layout[data-overview=true] { grid-template-columns: 160px minmax(0,1fr) minmax(190px,.48fr); }
-  & .crew-nav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; }
-  & .crew-nav button { width: 100%; min-height: 44px; padding: 8px 10px; justify-content: flex-start; text-align: left; font-size: 15px; }
+  & .crew-nav { grid-column: 1; position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; }
+  & .crew-nav button { width: 100%; min-width: 0; min-height: 44px; grid-template-columns: 24px minmax(0,1fr); padding: 8px 10px; justify-content: flex-start; text-align: left; white-space: normal; overflow-wrap: anywhere; font-size: 15px; }
   & .crew-tab-art { width: 24px; height: 24px; }
   & .crew-overview-side { gap: 12px; }
   & .crew-overview-side .crew-card { padding: 12px; }
@@ -447,7 +447,7 @@
     & .crew-journey .crew-card > img { display: none; }
     & .crew-layout, & .crew-layout[data-overview=true] { grid-template-columns: minmax(0,1fr); }
     & .crew-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); position: static; }
-    & .crew-nav button { font-size: 13px; gap: 5px; padding: 7px; }
+    & .crew-nav button { grid-template-columns: minmax(0,1fr); justify-items: center; text-align: center; font-size: 13px; gap: 4px; padding: 7px 4px; }
     & .crew-tab-art { width: 20px; height: 20px; }
     & .crew-overview-side { grid-column: 1; }
     & .crew-facilities { grid-template-columns: repeat(4,minmax(0,1fr)); }

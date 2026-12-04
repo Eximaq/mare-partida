@@ -97,7 +97,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   for(const s of ['achievements','hierarchy']){await open(s);if(s==='hierarchy'){await page.locator('[data-hierarchy-faction=government]').click();await page.locator('[data-hierarchy-tier-select]').selectOption('7');}await page.waitForTimeout(150);
    const layout=await page.evaluate(()=>{const b=document.querySelector('#dialogBody'),p=document.querySelector('.dialog'),r=document.querySelector('#closePanel').getBoundingClientRect();const rect=e=>e.getBoundingClientRect();
     const clips=[...b.querySelectorAll('.achievement-entry')].filter(e=>[...e.children].some(c=>rect(c).bottom>rect(e).bottom+1||rect(c).right>rect(e).right+1)).map(e=>e.dataset.achievementId);
-    return {overflow:b.scrollWidth>b.clientWidth+2,close:r.right>innerWidth||r.bottom>innerHeight,broken:[...document.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),clips};});
+    // Closed dialogs deliberately defer artwork with data-src. An unrequested,
+    // invisible image is not a failed asset; visible or requested images still fail.
+    const broken=[...document.querySelectorAll('img')].filter(i=>{
+     const deferred=i.dataset.src&&!i.getAttribute('src')&&!i.getAttribute('srcset')&&!i.currentSrc&&!i.getClientRects().length;
+     return i.complete&&!i.naturalWidth&&!deferred;
+    }).map(i=>({id:i.id,src:i.currentSrc||i.src,deferredSource:i.dataset.src||null,visible:!!i.getClientRects().length}));
+    return {overflow:b.scrollWidth>b.clientWidth+2,close:r.right>innerWidth||r.bottom>innerHeight,broken,clips};});
    if(s==='achievements'){
     assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'only the list scrolls at '+width);
     assert(await page.locator('.achievement-list').evaluate(e=>e.clientHeight>80&&e.scrollWidth<=e.clientWidth+1),'readable achievement list at '+width);

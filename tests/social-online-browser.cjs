@@ -201,7 +201,8 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     const publicProfile=page.locator('[data-social-profile="'+peer.id+'"]');
     await publicProfile.getByRole('heading',{name:/Lia do Farol \[FAR\]/}).waitFor();
     await publicProfile.getByText('5.450.750 Berry',{exact:true}).waitFor();
-    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/Marinha\s*—\s*Tenente/);
+    assert.equal(await publicProfile.locator('.social-profile-faction .faction-label[data-faction=marine]').innerText(),require('../character-catalog.js').factionNames.marine);
+    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/MARINHA\s*—\s*Tenente/);
     assert.equal(await publicProfile.locator('.social-profile-title').innerText(),'Tenente');
     assert.match(await publicProfile.locator('.social-profile-class').innerText(),/Curandeiro|Suporte/);
     assert.match(await publicProfile.locator('.social-profile-power').innerText(),/18\.490/);

@@ -50,13 +50,18 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
    }else throw Error('Unexpected route '+url.pathname);
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   });
-  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+  await p.route(process.env.MARE_TEST_URL,async route=>{
+   const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+   const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+   await route.fulfill({response:r,body:styled.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});
+  });
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await tree();
   assert.equal(await p.locator('[data-talent-select]').count(),21);await node().click();assert.equal(sent.length,0);assert.equal(wire.talents.spent,0);
   await confirm();await p.waitForFunction(()=>MareGameSession.data.online.talents.spent===1&&!MareGameSession.busy);assert.equal(sent.length,1);
   await node().click();await confirm();await p.waitForFunction(()=>MareGameSession.pending&&!MareGameSession.busy);assert.equal(receipts.size,2);
   const requestId=sent.at(-1).requestId;await p.reload();await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await tree();
-  await p.locator('[data-online-action="resume"]').click();await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);assert.equal(sent.at(-1).requestId,requestId);assert.equal(receipts.size,2);assert.equal(wire.talents.spent,2);
+  // The session automatically recovers the persisted intent after reload.
+  await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);assert.equal(sent.length,3);assert.equal(sent.at(-1).requestId,requestId);assert.equal(sent.filter(command=>command.requestId===requestId).length,2);assert.equal(receipts.size,2);assert.equal(wire.talents.spent,2);
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'talents-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.locator('[data-tree-zoom=fit]').click();await p.screenshot({path:path.join(out,'talents-online-mobile.png')});
   assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));

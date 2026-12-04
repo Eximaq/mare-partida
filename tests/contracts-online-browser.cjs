@@ -31,6 +31,7 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
    if(url.pathname==='/v1/me')body={character};
    else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
+   else if(url.pathname==='/v1/characters/'+character.id+'/kingdom-war'&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(url.pathname.endsWith('/commands')){
     const v=route.request().postDataJSON();sent.push(v);assert.equal(v.action,'contract.claim');assert.deepEqual(Object.keys(v.payload),['contractId']);
@@ -44,7 +45,12 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
    }else throw Error('Unexpected route '+url.pathname);
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   });
-  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+  await p.route(process.env.MARE_TEST_URL,async route=>{
+   const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+   // Use the gateway's real cascade, including its bounded BETA access dock.
+   const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+   await route.fulfill({response:r,body:styled.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});
+  });
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
   await p.locator('#gameLoading').waitFor({state:'hidden'});await p.keyboard.press('c');await p.waitForSelector('[data-contract-board]');await p.locator('[data-contract-period="journey"]').click();assert.equal(await p.locator('[data-contract-id]').count(),10);
   assert.equal(await p.locator('[data-contract-id="crab"] [data-contract-count]').innerText(),'5 / 6');assert.equal(await p.locator('[data-contract-id="crab"] [data-claim]').count(),0);
@@ -55,8 +61,9 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   assert.equal(await p.locator('[data-contract-id="crab"]').getAttribute('data-state'),'claimed');assert.equal(wire.state.gold,'205');assert.equal(sent.length,1);
   await p.locator('[data-contract-id="bandit"] [data-claim]').click();await p.waitForFunction(()=>MareGameSession.pending&&!MareGameSession.busy);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);
   const lostRequest=sent.at(-1).requestId;await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await p.keyboard.press('c');
-  await p.locator('[data-online-action="resume"]').click();await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
-  await p.locator('[data-contract-period="journey"]').click();assert.equal(sent.at(-1).requestId,lostRequest);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
+  // Reload automatically recovers the stored intent with its original requestId.
+  await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
+  await p.locator('[data-contract-period="journey"]').click();assert.equal(sent.length,3);assert.equal(sent.at(-1).requestId,lostRequest);assert.equal(sent.filter(command=>command.requestId===lostRequest).length,2);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
   const daily=contracts.daily({cycle:Date.now(),level:2,classId:'sword'});wire.contracts.daily={...daily,objectives:daily.objectives.map(q=>({...q,current:q.target}))};wire.state.version++;
   await p.evaluate(()=>MareGameSession.read(true));await p.locator('[data-contract-period="daily"]').click();await p.waitForSelector('[data-contract-id="daily-combat"]');
   const boost=p.locator('.contracts-final img');assert.equal(await boost.evaluate(i=>i.decode().then(()=>i.naturalWidth)),128);

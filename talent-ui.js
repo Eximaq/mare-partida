@@ -16,18 +16,21 @@
     const w=Math.max(1,width*.96),h=Math.max(1,height*.96),scale=h/HEIGHT;
     const compact=Math.min(1,h/540),unit=v=>v/scale;
     const gutter=(w<440?34:52)*compact,right=8*compact,column=(w-gutter-right)/3;
-    const labelLines=column>=180*compact?1:2,reserved=100+7*(6+12*labelLines);
+    // Long exclusive names need a third line on phones; reserve it in the
+    // special bands rather than letting the text spill into branch legends.
+    const labelLines=column>=180*compact?1:2,specialLabelLines=labelLines===1?1:3;
+    const reserved=100+5*(6+12*labelLines)+2*(6+12*specialLabelLines);
     const icon=Math.min(44,Math.max(1,(h-reserved*compact)/8));
-    const columns=[0,1,2].map(i=>unit(gutter+column*(i+.5))),row=icon+(6+12*labelLines)*compact,caption=18*compact,legend=28*compact;
+    const columns=[0,1,2].map(i=>unit(gutter+column*(i+.5))),row=icon+(6+12*labelLines)*compact,specialRow=icon+(6+12*specialLabelLines)*compact,caption=18*compact,legend=28*compact;
     let y=(h-(8*icon+reserved*compact))/2+8*compact;
-    const band=()=>{const top=y,center=y+caption+icon/2;y+=caption+row;return {top:unit(top),height:unit(caption+row),center:unit(center)};};
+    const band=()=>{const top=y,center=y+caption+icon/2;y+=caption+specialRow;return {top:unit(top),height:unit(caption+specialRow),center:unit(center)};};
     const final=band(),legendTop=y;y+=legend;
     const common=[];for(const tier of [4,3,2]){common[tier]=unit(y+icon/2);y+=row;}
     const mid=band();for(const tier of [1,0]){common[tier]=unit(y+icon/2);y+=row;}
     return {
       width:unit(w),height:HEIGHT,columns,common,final,mid,rootY:unit(y+icon/2),
       gutter:unit(gutter),right:unit(right),legendTop:unit(legendTop),legendHeight:unit(legend),
-      iconSize:unit(icon),labelLines,labelWidth:unit(column-8*compact),labelOffset:unit(icon/2+4*compact),
+      iconSize:unit(icon),labelLines,specialLabelLines,labelWidth:unit(column-8*compact),labelOffset:unit(icon/2+4*compact),
       labelFont:unit(11*compact),labelLine:unit(12*compact),legendFont:unit(10.5*compact),
       captionFont:unit(11*compact),tierFont:unit(10*compact),rootFont:unit(12*compact),
       rootLabelOffset:unit(icon/2+3*compact),rootLabelWidth:unit(Math.min(w-16*compact,180*compact)),
@@ -214,7 +217,7 @@
       config.nodes.forEach(n=>Object.assign(n,positions[n.id]));
       config.edges.forEach(e=>{e.a=positions[e.from];e.b=positions[e.to];});
       canvas.style.width=frame.width+'px';canvas.style.height=frame.height+'px';canvas.dataset.labelLines=frame.labelLines;
-      for(const node of canvas.querySelectorAll('[data-talent-select]')){const p=positions[node.dataset.talentSelect];node.style.left=p.x+'px';node.style.top=p.y+'px';node.dataset.nodeX=p.x;node.dataset.nodeY=p.y;}
+      for(const node of canvas.querySelectorAll('[data-talent-select]')){const p=positions[node.dataset.talentSelect];node.style.left=p.x+'px';node.style.top=p.y+'px';node.dataset.nodeX=p.x;node.dataset.nodeY=p.y;node.dataset.labelLines=node.classList.contains('talent-node')?frame.labelLines:frame.specialLabelLines;}
       const central=canvas.querySelector('.constellation-root');central.style.left=config.root.x+'px';central.style.top=config.root.y+'px';
       for(const name of ['final','mid']){const band=canvas.querySelector('.talent-special-'+name);Object.assign(band.style,{left:frame.gutter+'px',width:(frame.width-frame.gutter-frame.right)+'px',top:frame[name].top+'px',height:frame[name].height+'px'});}
       Object.assign(canvas.querySelector('.talent-branch-legend').style,{left:frame.gutter+'px',width:(frame.width-frame.gutter-frame.right)+'px',top:frame.legendTop+'px',height:frame.legendHeight+'px'});
@@ -242,7 +245,7 @@
     const end=e=>{pointers.delete(e.pointerId);prior=null;pinch=0;};vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
     vp.addEventListener('click',e=>{if(dragged&&e.detail){e.preventDefault();e.stopPropagation();}},{capture:true});
     vp.addEventListener('click',e=>{if(e.target.closest('[data-talent-select]')||dragged)return;const r=vp.getBoundingClientRect(),node=hitTest(config,(e.clientX-r.left-view.x)/view.s,(e.clientY-r.top-view.y)/view.s);if(node)vp.querySelector('[data-talent-select="'+node.id+'"]')?.dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:e.shiftKey}));});
-    const revealFocused=n=>{if(!n||!vp.contains(n))return;const x=Number(n.dataset.nodeX)*view.s+view.x,y=Number(n.dataset.nodeY)*view.s+view.y;const marginX=Math.max(config.iconSize,config.labelWidth)/2*view.s+2,marginY=config.iconSize/2*view.s+2,label=(config.labelOffset+config.labelLines*config.labelLine)*view.s+2;if(x<marginX||x>vp.clientWidth-marginX||y<marginY||y>vp.clientHeight-label){view.anchor=null;view.x=vp.clientWidth/2-Number(n.dataset.nodeX)*view.s;view.y=vp.clientHeight/2-Number(n.dataset.nodeY)*view.s;paint();}};vp.addEventListener('focusin',e=>revealFocused(e.target.closest('[data-node-x]')));
+    const revealFocused=n=>{if(!n||!vp.contains(n))return;const x=Number(n.dataset.nodeX)*view.s+view.x,y=Number(n.dataset.nodeY)*view.s+view.y;const marginX=Math.max(config.iconSize,config.labelWidth)/2*view.s+2,marginY=config.iconSize/2*view.s+2,label=(config.labelOffset+Number(n.dataset.labelLines)*config.labelLine)*view.s+2;if(x<marginX||x>vp.clientWidth-marginX||y<marginY||y>vp.clientHeight-label){view.anchor=null;view.x=vp.clientWidth/2-Number(n.dataset.nodeX)*view.s;view.y=vp.clientHeight/2-Number(n.dataset.nodeY)*view.s;paint();}};vp.addEventListener('focusin',e=>revealFocused(e.target.closest('[data-node-x]')));
     vp.addEventListener('keydown',e=>{if(e.target!==vp)return;if(['+','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='+')zoom(view.s*1.2);else if(e.key==='-')zoom(view.s/1.2);else{view.x+=e.key==='ArrowLeft'?40:e.key==='ArrowRight'?-40:0;view.y+=e.key==='ArrowUp'?40:e.key==='ArrowDown'?-40:0;paint();}}});paint();
     const observer=new ResizeObserver(()=>{if(!vp.isConnected){observer.disconnect();return;}const nw=vp.clientWidth,nh=vp.clientHeight;if(!nw||!nh)return;const cx=(view.w/2-view.x)/view.s/config.width,cy=(view.h/2-view.y)/view.s/config.height;arrange();if(view.anchor==='fit'){Object.assign(view,overview(nw,nh,config));}else if(view.anchor==='root'){view.x=(nw-config.width*view.s)/2;view.y=nh-config.height*view.s;}else{view.x=nw/2-cx*config.width*view.s;view.y=nh/2-cy*config.height*view.s;}view.w=nw;view.h=nh;paint();revealFocused(document.activeElement?.closest('[data-node-x]'));});observer.observe(vp);detach=()=>{alive=false;heading?.remove();observer.disconnect();for(const entry of images.values()){entry.callbacks.delete(repaint);entry.callbacks.delete(paintMedallions);}};
   }
