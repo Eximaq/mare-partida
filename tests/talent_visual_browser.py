@@ -38,10 +38,12 @@ def check_targets(q):
   assert abs(r['dx'])<.1 and abs(r['dy'])<.1,r
   assert r['ring']==['-5px']*4,r
 with sync_playwright() as p:
+ print('Visual: creating the save fixture',flush=True)
  b=p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'))
  c,q=page_for(b);template=create(q);c.close()
  errors=[]
  for cls in ['sword','brawler','gunner','rogue','cyborg','strategist','healer']:
+  print('Visual: checking '+cls+' artwork, selection and save isolation',flush=True)
   seed=copy.deepcopy(template);seed.update(level=100,classId=cls)
   c,q=page_for(b,seed);q.on('pageerror',lambda e:errors.append(str(e)));tree(q)
   check_targets(q)
@@ -69,8 +71,10 @@ with sync_playwright() as p:
   assert q.locator('.constellation-node.is-selected').count()==1
   assert n.evaluate("(e)=>getComputedStyle(e,'::after').borderTopColor")!='rgba(0, 0, 0, 0)'
   assert saved(q)==before,'Inspection must not persist talent changes'
+  print('Visual: '+cls+' passed',flush=True)
   c.close()
  # Overview fits below the manual floor when needed; all manual controls retain their clamp.
+ print('Visual: checking overview, buttons, wheel, keyboard and pinch',flush=True)
  c,q=page_for(b,{**template,'level':100},touch=True);q.on('pageerror',lambda e:errors.append(str(e)));tree(q)
  q.clock.pause_at(q.evaluate("Date.now()+100"))
  before=saved(q);vp=q.locator('.constellation-viewport')
@@ -99,6 +103,7 @@ with sync_playwright() as p:
  n=q.locator('[data-talent-select=sword-0-0]');n.focus();n.click()
  check_targets(q);assert q.locator('.constellation-node.is-selected').count()==1
  assert saved(q)==before
+ print('Visual: zoom inputs and draft isolation passed',flush=True)
  for width,height in [(1920,1080),(1366,768),(1280,720),(393,852),(320,568)]:
   q.set_viewport_size(dict(width=width,height=height))
   if width<=760:
@@ -110,7 +115,9 @@ with sync_playwright() as p:
    q.locator('[data-talent-details]').click()
    assert q.locator('.talent-inspector').is_visible()
    if width==393:q.screenshot(path=str(OUT/'talentos-alto-mar-celular.png'))
+  print('Visual: responsive '+str(width)+'x'+str(height)+' passed',flush=True)
  # Screenshot of final and intermediate artwork with a single selected node.
+ print('Visual: checking special artwork and selection after pan',flush=True)
  c.close();seed=copy.deepcopy(template);seed.update(level=100,talentVersion=2,talentBuilds={'sword':{'nodes':{'sword-0-'+str(i):10 for i in range(5)},'keystone':'parry','ultimate':None}})
  c,q=page_for(b,seed,(1672,941));q.on('pageerror',lambda e:errors.append(str(e)));tree(q);vp=q.locator('.constellation-viewport');check_targets(q)
  assert q.locator('.constellation-node.is-max').count()>=5
@@ -122,6 +129,7 @@ with sync_playwright() as p:
  assert q.evaluate('getSelection().toString()')==''
  q.mouse.move(1,1);q.clock.run_for(1000)
  q.screenshot(path=str(OUT/'talents-fixed.png'))
+ print('Visual: special artwork and pan passed',flush=True)
  assert not errors,errors
  c.close();b.close()
 print(json.dumps({'classes':7,'zoom_min':58,'zoom_max':180,'inputs':['buttons','overview','wheel','keyboard','pinch'],'save_unchanged':True,'errors':errors}))

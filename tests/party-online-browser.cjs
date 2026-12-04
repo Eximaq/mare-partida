@@ -17,7 +17,17 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
 (async()=>{
  const url=process.env.MARE_TEST_URL||'http://127.0.0.1:8191/',out=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-party-glass');fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],commands=[];
- const shot=name=>page.screenshot({path:path.join(out,name+'.png')});
+ const shot=async name=>{
+    await page.waitForFunction(()=>{
+      const body=document.querySelector('#panelOverlay:not(.hidden) #dialogBody');if(!body)return true;
+      const bounds=body.getBoundingClientRect();
+      return [...body.querySelectorAll('img')].filter(img=>{
+        const r=img.getBoundingClientRect();
+        return r.width>0&&r.height>0&&r.bottom>Math.max(0,bounds.top)&&r.top<Math.min(innerHeight,bounds.bottom)&&r.right>Math.max(0,bounds.left)&&r.left<Math.min(innerWidth,bounds.right);
+      }).every(img=>img.complete&&img.naturalWidth>0);
+    });
+    await page.screenshot({path:path.join(out,name+'.png')});
+  };
  try{
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
   await page.route('https://**/*',r=>r.abort());

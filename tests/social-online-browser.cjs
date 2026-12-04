@@ -53,7 +53,17 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
   let messages=[{id:'1',senderId:peer.id,body:'<b>Olá!</b> Tudo pronto para zarpar?',sentAt:now}];
   const last=()=>messages.at(-1);
   const availableTrade=()=>({id:tradeId,status:accepted?'active':'pending',initiatorId:peer.id,partnerId:peer.id,partnerName:peer.name,expiresAt:new Date(Date.now()+80000).toISOString(),offerVersion,ownLocked:locked,peerLocked,ownConfirmed:confirmed,peerConfirmed:false,ownItems:offered?[{item:weapon,quantity:1}]:[],peerItems:accepted?[{item:armor,quantity:1}]:[]});
-  const screenshot=filename=>page.screenshot({path:path.join(out,filename)});
+  const screenshot=async filename=>{
+    await page.waitForFunction(()=>{
+      const body=document.querySelector('#panelOverlay:not(.hidden) #dialogBody');if(!body)return true;
+      const bounds=body.getBoundingClientRect();
+      return [...body.querySelectorAll('img')].filter(img=>{
+        const r=img.getBoundingClientRect();
+        return r.width>0&&r.height>0&&r.bottom>Math.max(0,bounds.top)&&r.top<Math.min(innerHeight,bounds.bottom)&&r.right>Math.max(0,bounds.left)&&r.left<Math.min(innerWidth,bounds.right);
+      }).every(img=>img.complete&&img.naturalWidth>0);
+    });
+    await page.screenshot({path:path.join(out,filename)});
+  };
   try{
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
     page.on('response',r=>{if(r.status()>=400&&/social-ui/.test(r.url()))faults.push(r.url());});
@@ -365,6 +375,10 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       await page.setViewportSize({width,height});
       assert(await page.locator('.trade-actions').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Ações visíveis durante a edição');
       assert(await page.locator('.social-content').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Troca cabe sem rolagem horizontal');
+      assert(await page.locator('.trade-guidance').evaluate(el=>{
+        const text=document.createRange();text.selectNodeContents(el);
+        return text.getBoundingClientRect().bottom<=el.nextElementSibling.getBoundingClientRect().top;
+      }),'Orientação da troca permanece acima das ofertas em '+width+' px');
       assert(await page.locator('.social-bag-grid').evaluate(el=>el.scrollHeight>el.clientHeight),'Mochila extensa rola dentro da grade');
       assert(await page.locator('.social-tile').first().evaluate(el=>Math.abs(el.offsetWidth-el.offsetHeight)<=1),'Item slots stay square');
       if(height===390){

@@ -64,7 +64,17 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     if(view==='purchases')return {...summary,entries:bought&&(!q.has('listingId')||q.get('listingId')===listingId)?[{id:listingId,listing:direct,buyer:actor,gross:19000,fee:1900,net:17100,soldAt:now,mailId,deliveredAt:null}]:[]};
     throw new Error('Unexpected view '+view);
   };
-  const screenshot=file=>page.screenshot({path:path.join(out,file)});
+  const screenshot=async file=>{
+    await page.waitForFunction(()=>{
+      const body=document.querySelector('#panelOverlay:not(.hidden) #dialogBody');if(!body)return true;
+      const bounds=body.getBoundingClientRect();
+      return [...body.querySelectorAll('img')].filter(img=>{
+        const r=img.getBoundingClientRect();
+        return r.width>0&&r.height>0&&r.bottom>Math.max(0,bounds.top)&&r.top<Math.min(innerHeight,bounds.bottom)&&r.right>Math.max(0,bounds.left)&&r.left<Math.min(innerWidth,bounds.right);
+      }).every(img=>img.complete&&img.naturalWidth>0);
+    });
+    await page.screenshot({path:path.join(out,file)});
+  };
   const tab=title=>page.locator('.market-tabs').getByRole('button',{name:title,exact:true});
   const confirm=()=>page.locator('[data-confirm-accept]');
   const cmd=kind=>commands.find(c=>c.payload?.kind===kind)?.payload;
@@ -243,9 +253,9 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.locator('.market-listing[data-market-id="'+listingId+'"]').click();
     await page.getByRole('button',{name:'Comprar',exact:true}).click();
     await confirm().click();
-    await page.waitForFunction(()=>MareGameSession.pending?.payload?.kind==='market_buy'&&!MareGameSession.busy&&!document.querySelector('.confirmation-overlay'));
-    await page.getByRole('button',{name:'Consultar operação'}).click();
-    await page.waitForFunction(()=>!MareGameSession.pending&&document.querySelector('.market-notice')?.textContent.includes('Operação consultada'));
+    // The account client automatically replays the retained intent after a lost response.
+    await page.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy&&!document.querySelector('.confirmation-overlay')&&document.querySelector('.market-notice')?.textContent.includes('Compra concluída'));
+    assert(droppedBuy,'The first purchase response was intentionally lost');
     const attempts=commands.filter(c=>c.payload?.kind==='market_buy');
     assert.equal(attempts.length,2);
     assert.equal(attempts[0].requestId,attempts[1].requestId,'Recovery replays the original idempotency key');

@@ -23,7 +23,7 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
 const P=require('../prison-system.js');wire.prison=P.migrate({}).impelDown;wire.prison.cleared=4;
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/prison-online';fs.mkdirSync(out,{recursive:true});
- const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],receipts=new Set();
+ const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],receipts=new Set();let openedPearl=null;
  const journal=async()=>{if(await p.locator('#panelOverlay').isVisible())await p.keyboard.press('Escape');await p.locator('.bottom-nav [data-panel=modes]').click();await p.locator('[data-quick-mode=prison]').click();};
  try{
   p.on('pageerror',e=>errors.push(e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-prison'));
@@ -42,7 +42,7 @@ const P=require('../prison-system.js');wire.prison=P.migrate({}).impelDown;wire.
      if(v.action==='prison.prepare'){assert.deepEqual(v.payload,{floor:5});const r=P.prepareEncounter({impelDown:wire.prison},5,engine.prisonCatalog,()=>0);assert(r.ok);wire.prison=r.state.impelDown;wire.prison.encounter.spawnId='22222222-2222-4222-8222-222222222222';}
      if(v.action==='prison.enter'){assert.deepEqual(v.payload,{floor:5});arrive('impel-down','impel-down');engine.enterPrison(wire.battle,P.resolveEncounter(wire.prison.encounter,engine.prisonCatalog),wire.combatPreview.stats,wire.world.position,{id:wire.prison.encounter.spawnId});}
      if(v.action==='world.return'){assert.deepEqual(v.payload,{});arrive('lobby',null);engine.changeArea(wire.battle,null,Date.now(),()=>0);}
-     if(v.action==='items.open-box'){assert.deepEqual(v.payload,{itemId:'impel-milestone-5'});const r=P.openBox(wire.originalInventory,v.payload.itemId,catalog.items,()=>0,1);assert(r.ok);wire.originalInventory.inventory=r.state.inventory;}
+     if(v.action==='items.open-box'){assert.deepEqual(v.payload,{itemId:'impel-milestone-5',quantity:1});const r=P.openBox(wire.originalInventory,v.payload.itemId,catalog.items,()=>0,1,v.payload.quantity);assert(r.ok,r.message);assert.equal(r.items.length,1);openedPearl=r.item;wire.originalInventory.inventory=r.state.inventory;}
      wire.state.version++;receipts.add(v.requestId);
     }
    }else throw Error('Unexpected route '+url.pathname);
@@ -63,7 +63,11 @@ const P=require('../prison-system.js');wire.prison=P.migrate({}).impelDown;wire.
   await journal();await p.screenshot({path:path.join(out,'prison-online-journal.png')});await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'prison-online-mobile.png')});assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   const victory=P.completeFloor({...wire.originalInventory,impelDown:wire.prison},5,true,catalog.items);assert(victory.ok);wire.prison=victory.state.impelDown;wire.originalInventory.inventory=victory.state.inventory.map(i=>({...i,obtainedAt:i.obtainedAt??1}));wire.battle.mobs[0].hp=0;wire.battle.mobs[0].alive=false;wire.state.version++;
   await p.evaluate(()=>MareGameSession.read());await p.keyboard.press('Escape');await p.setViewportSize({width:1366,height:900});await p.locator('#returnLobby').click();await p.waitForFunction(()=>MareGameSession.data.online.world.mapId==='lobby'&&!MareGameSession.busy);
-  await p.keyboard.press('i');await p.locator('[data-item="impel-milestone-5"]').click();await p.locator('[data-open-pearl-box]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.inventory.some(i=>i.id==='pearl-from-impel-milestone-5')&&!MareGameSession.busy);
+  await p.keyboard.press('i');await p.locator('[data-item="impel-milestone-5"]').click();await p.locator('[data-open-pearl-box]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.inventory.some(i=>i.pearlId)&&!MareGameSession.busy);
+  // Stacked boxes use the server-generated reward ID; the browser must retain
+  // that exact item, consume only this box and never infer a legacy ID prefix.
+  assert(openedPearl);assert.deepEqual(await p.evaluate(id=>MareGameSession.data.online.originalInventory.inventory.find(i=>i.id===id),openedPearl.id),openedPearl);
+  assert.equal(await p.locator('[data-item="impel-milestone-5"]').count(),0);
   assert.equal(sent.filter(v=>v.action==='items.open-box').length,1);assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-prison');assert.deepEqual(errors,[]);
   console.log('Online prison UI passed: original journal/map/monster, prepared identity, reload, desktop/mobile, milestone box confirmation and preserved demo save. BFF responses were fixtures; SQL/worker are tested separately.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}

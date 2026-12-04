@@ -267,6 +267,7 @@
   & .trade-steps li { min-height: 48px; padding: 8px; color: var(--sv4-muted); border-color: var(--sv4-line); background: #071316; }
   & .trade-steps [aria-current=step] { color: #ffe4a7; border-color: var(--sv4-border); background: #aa852018; }
   & .trade-step-done { color: #99d6b4; }
+  & .trade-guidance { flex: none; }
   & .trade-desk .social-grid { min-height: 68px; gap: 7px; }
   & .trade-desk .social-tile { width: 50px; height: 50px; background: #081618; border-radius: 7px; }
   & .trade-desk .social-bag-grid { max-height: 180px; min-height: 90px; }

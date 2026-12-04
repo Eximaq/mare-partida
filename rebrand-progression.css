@@ -154,6 +154,11 @@
     & [data-forge-view=imbue] .forge2-sockets { margin: 5px 0; padding: 6px; }
     & [data-forge-view=imbue] .forge2-sockets > h4 { margin-bottom: 4px; }
     & [data-forge-view=imbue] .forge2-socket .forge2-action { min-height: 30px; margin: 3px 0 0; padding: 4px; font: 700 10px/1.2 var(--v4-body); }
+    /* The list gap provides the row spacing; four extra top margins clipped the last attribute. */
+    & [data-forge-view=reforge] .forge2-reforge-lines { gap: 6px; margin: 6px 0; }
+    & [data-forge-view=reforge] .forge2-reforge-lines li { min-height: 50px; margin: 0; padding: 6px 9px; }
+    & [data-forge-view=reforge] .forge-reforge-next b { line-height: 1.1; }
+    & [data-forge-view=reforge] .forge-reforge-next small { line-height: 1.2; }
   }
   @media(max-width:1000px) {
     & .forge2-layout, & [data-forge-view=upgrade] .forge2-layout { grid-template-columns: 205px minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; }

@@ -8,7 +8,7 @@ await p.evaluate(()=>{const q=__forgeQA,g=q.game;const priorRandom=Math.random;l
 await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>[...document.querySelectorAll('#dialogBody img')].every(i=>i.complete&&i.naturalWidth));
 
 const out=process.env.MARE_FORGE_EVIDENCE||process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-forge-hd');await fs.mkdir(out,{recursive:true});
-const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const errors=[],geometryFailures=[];p.on('pageerror',e=>errors.push(e.message));
 const snapshot=()=>p.evaluate(()=>JSON.stringify({equipment:__forgeQA.game.equipment,inventory:__forgeQA.game.inventory,gold:__forgeQA.game.gold,materials:__forgeQA.game.materials,forgeSeq:__forgeQA.game.forgeSeq}));
 const before=await snapshot();
 const glass=await p.locator('#panelOverlay > .dialog').evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,border:getComputedStyle(e).borderImageSource,blur:getComputedStyle(e).backdropFilter}));
@@ -79,10 +79,10 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    const vertical=await p.locator('.forge2-operation-content').evaluate(e=>e.scrollHeight-e.clientHeight);
    if(vertical>2){
     await p.screenshot({path:path.join(out,`overflow-${tab}-${width}.png`)});
-    const geometry=await p.locator('.forge2-operation-content').evaluate(e=>({height:e.clientHeight,scrollHeight:e.scrollHeight,blocks:[...e.querySelectorAll('.forge-upgrade-summary > *, .forge2-operation-content > *')].map(x=>({className:x.className,height:x.getBoundingClientRect().height,top:x.getBoundingClientRect().top,margin:getComputedStyle(x).margin}))}));
+    const geometry=await p.locator('.forge2-operation-content').evaluate(e=>({contentHeight:e.clientHeight,scrollHeight:e.scrollHeight,blocks:[...e.querySelectorAll('.forge-upgrade-summary > *, .forge2-operation-content > *')].map(x=>({className:x.className,height:x.getBoundingClientRect().height,top:x.getBoundingClientRect().top,margin:getComputedStyle(x).margin}))}));
     await fs.writeFile(path.join(out,`overflow-${tab}-${width}.json`),JSON.stringify({width,height,tab,vertical,...geometry},null,2));
+    geometryFailures.push({width,height,tab,vertical});
    }
-   assert.ok(vertical<=2,JSON.stringify({width,height,tab,vertical}));
   }
   if(tab==='upgrade'&&width===768){
    const operation=await p.locator('.forge2-operation').boundingBox(),comparison=await p.locator('.forge2-operation .forge2-preview').boundingBox(),action=await p.locator('[data-forge-action=upgrade]').boundingBox();
@@ -129,6 +129,7 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    assert.ok(rows.every(r=>r.value.right<=r.action.left+1||r.value.bottom<=r.action.top+1),JSON.stringify({width,height,rows}));
   }
   if(width===390&&tab==='reforge')await p.screenshot({path:path.join(out,'mobile-reforge.png')});
+  if(width===1366)await p.screenshot({path:path.join(out,tab+'-1366.png')});
  }
  console.log(width+'x'+height+': four tabs, HD images, reachable actions, no horizontal overflow');
 }
@@ -143,7 +144,7 @@ const reasonGeometry=await p.locator('.forge2-operation-content').evaluate(e=>{
 await p.screenshot({path:path.join(out,'upgrade-resource-reason-1366.png')});
 await fs.writeFile(path.join(out,'upgrade-resource-reason-1366.json'),JSON.stringify(reasonGeometry,null,2));
 assert.ok(reasonGeometry.disabled&&/insuficientes/.test(reasonGeometry.text),'blocked upgrade explains the resource shortfall');
-assert.ok(reasonGeometry.visible&&reasonGeometry.vertical<=2,'the full reason stays inside the desktop operation: '+JSON.stringify(reasonGeometry));
+if(!reasonGeometry.visible||reasonGeometry.vertical>2)geometryFailures.push({width:1366,height:768,tab:'upgrade-resource-reason',...reasonGeometry});
 await p.evaluate(values=>{Object.assign(__forgeQA.game,values);__forgeQA.render();},resourceFixture);
 await p.setViewportSize({width:1920,height:1080});await p.locator('[data-forge-tab=fusion]').click();
 await p.locator('[data-forge-fusion-mode=pearls]').click();assert.equal(await p.locator('[data-fusion-slot-index]').count(),5);
@@ -243,6 +244,8 @@ console.log('Long item name, common without sockets and empty inventory: passed'
 await p.locator('#closePanel').click();await p.evaluate(()=>__forgeQA.openPanel('help'));
 assert.equal(await p.locator('#panelOverlay.forge-hd-mode').count(),0);
 assert.notEqual(await p.locator('.dialog-header small').innerText(),'KAIZOKU IDLE');
+await fs.writeFile(path.join(out,'geometry-failures.json'),JSON.stringify(geometryFailures,null,2));
+assert.deepEqual(geometryFailures,[],'All desktop actions and their complete reasons fit without vertical scrolling');
 assert.deepEqual(errors,[]);
 console.log('Pearl sister workspace, read-only navigation, illustration isolation and branding restoration: passed');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -36,10 +36,9 @@ const A=require('../character-appearance.js');wire.profile={rulesetId:'original-
   else if(url.pathname==='/v1/characters/'+character.id+'/kingdom-war'&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
   else if(url.pathname.endsWith('/online-state'))body=wire;
   else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
-  else if(url.pathname.endsWith('/commands')){const v=route.request().postDataJSON();sent.push(v);assert.equal(v.expectedVersion,wire.state.version);assert(v.action.startsWith('profile.'));
+  else if(url.pathname.endsWith('/commands')){const v=route.request().postDataJSON();sent.push(v);assert.equal(v.expectedVersion,wire.state.version);assert(['profile.appearance','profile.preferences'].includes(v.action));
    if(v.action==='profile.appearance')wire.profile.appearance=v.payload.appearance;
    if(v.action==='profile.preferences')Object.assign(wire.profile.preferences,v.payload);
-   if(v.action==='profile.identity'){Object.assign(character,{name:v.payload.name,classId:v.payload.classId,factionId:v.payload.factionId});wire.profile.identity={name:character.name,classId:character.classId,factionId:character.factionId};wire.profile.appearance=v.payload.appearance;}
    wire.state.version++;
   }else throw Error('Unexpected route '+url.pathname);
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
@@ -61,8 +60,25 @@ const A=require('../character-appearance.js');wire.profile={rulesetId:'original-
  assert.equal(await p.locator('.captain-profile-name h2').textContent(),wire.profile.identity.name);
  assert.equal(await p.locator('.captain-profile-name [data-profile-value=level]').textContent(),String(wire.state.level));
  await p.screenshot({path:path.join(out,'profile-server.png')});
- await p.locator('[data-profile-tab=custom]').click();await p.locator('[data-profile-identity]').click();await p.locator('#characterName').fill('Novo Nome');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>window.MareGameSession?.controlled&&MareGameSession.data.character.name==='Novo Nome');
- assert.equal(sent.filter(v=>v.action==='profile.identity').length,1);assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-profile');assert.deepEqual(errors,[]);
- console.log('Original online creation, appearance persistence, preferences, profile and identity edit passed. Isolated BFF fixture; PostgreSQL tests cover persistence and authority.');
+ const identityBefore=structuredClone(wire.profile.identity),versionBefore=wire.state.version;
+ await p.locator('[data-profile-tab=custom]').click();
+ assert.equal(await p.locator('.captain-empty h3').textContent(),'Personalização pública');
+ assert.equal(await p.locator('.captain-empty p').textContent(),'Personalização pública do perfil em desenvolvimento.');
+ assert(await p.locator('.captain-empty').isVisible());
+ await p.screenshot({path:path.join(out,'profile-custom-unavailable.png')});
+ // Free identity editing was retired before V4. Class/faction changes use
+ // inventory consumables; this profile must not expose or send the old command.
+ assert.equal(await p.locator('[data-profile-identity]').count(),0);
+ const rejected=await p.evaluate(async()=>{
+  try{await MareGameSession.command('profile.identity',{name:'Novo Nome',classId:'sword',factionId:'pirate',appearance:MareGameSession.data.online.profile.appearance});return null;}
+  catch(error){return error.code;}
+ });
+ assert.equal(rejected,'invalid_intent');
+ assert.deepEqual(sent.map(v=>v.action),['profile.appearance','profile.preferences']);
+ assert.equal(wire.state.version,versionBefore);
+ assert.deepEqual(wire.profile.identity,identityBefore);
+ assert.deepEqual(await p.evaluate(()=>MareGameSession.data.online.profile.identity),identityBefore);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-profile');assert.deepEqual(errors,[]);
+ console.log('Original online creation, appearance persistence, preferences, profile and rejection of the retired identity command passed. Isolated BFF fixture; PostgreSQL tests cover persistence and authority.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -139,9 +139,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await page.locator('.hierarchy-rank-row').count(),0);
  await page.screenshot({path:process.env.MARE_QA_DIR+'/ranking-unavailable.png'});
  await page.unroute('**/api/hierarchy/ranking*');
- // Locked high tiers stay locked. This only alters the temporary test character.
+ // Tiers 6/7 require Commander Coins; tier 8 still awaits its future item.
+ // This only alters the temporary test character and service.
  await page.evaluate(()=>{__honorsQA.game.level=200;__honorsQA.update();});await page.evaluate(()=>__honorsQA.sync());const playerId=await page.evaluate(()=>__honorsQA.game.hierarchyPlayerId);for(const expected_tier of [2,3,4])assert((await page.request.post(new URL('/api/hierarchy/promote',process.env.MARE_TEST_URL).href,{data:{player_id:playerId,expected_tier}})).ok());await page.evaluate(()=>__honorsQA.sync());assert.equal(await page.evaluate(()=>__honorsQA.game.hierarchyTier),5);
- await open('hierarchy');assert(await page.locator('[data-hierarchy-promote]').isDisabled());assert((await page.locator('.hierarchy-locked').textContent()).includes('itens especiais'));
+ await open('hierarchy');
+ await page.waitForFunction(()=>document.querySelector('[data-hierarchy-promote]')?.textContent==='AVANÇAR DE CARGO');
+ assert.equal(await page.locator('.hierarchy-promotion').getAttribute('data-consultation'),'false');
+ assert(await page.locator('[data-hierarchy-promote]').isDisabled());
+ assert.equal(await page.locator('.hierarchy-coin strong').textContent(),'Moeda do Comandante');
+ assert.equal(await page.locator('.hierarchy-coin span').textContent(),'0 / 3');
+ assert.equal(await page.locator('.hierarchy-progress').getAttribute('aria-valuemax'),'135');
+ await page.screenshot({path:process.env.MARE_QA_DIR+'/hierarchy-items-required.png'});
+ await page.locator('[data-hierarchy-tier-select]').selectOption('8');
+ assert(await page.locator('[data-hierarchy-promote]').isDisabled());
+ assert.equal(await page.locator('.hierarchy-locked').textContent(),await page.evaluate(()=>MareHierarchy.lockedMessage));
+ assert.equal(await page.evaluate(()=>__honorsQA.game.hierarchyTier),5,'consulting the locked rank does not promote the player');
+ await page.screenshot({path:process.env.MARE_QA_DIR+'/hierarchy-tier8-locked.png'});
  await page.evaluate(()=>__honorsQA.save());
  await page.reload();await page.locator('#gameLoading').waitFor({state:'hidden'});await page.waitForFunction(()=>window.__honorsQA&&__honorsQA.game);
  await open('achievements');assert.equal(await page.locator('[data-achievement-points]').textContent(),'1 PT');
