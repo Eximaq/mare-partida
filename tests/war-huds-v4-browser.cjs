@@ -78,7 +78,10 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
   await page.locator('#gameLoading').waitFor({state:'hidden'});
   await page.locator('#modesMenuTrigger').click();
   await page.getByRole('menuitem',{name:/Guerra dos Reinos/}).click();
-  const snap=async name=>page.screenshot({path:path.join(process.env.MARE_QA_DIR,name+'.png'),animations:'disabled'});
+  const snap=async name=>{
+   await page.evaluate(()=>document.fonts.ready);
+   await page.screenshot({path:path.join(process.env.MARE_QA_DIR,name+'.png'),animations:'disabled'});
+  };
   const eastBlue=page.getByRole('dialog',{name:'East Blue'});
   await eastBlue.locator('[data-war-island="loguetown"]').waitFor();
   assert.equal(await eastBlue.locator('[data-war-island]').count(),9);
@@ -93,7 +96,15 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
   await page.evaluate(()=>MareGodValleyWarUI.open());
   await page.getByRole('tab',{name:'Guerra de facções'}).waitFor();
   assert.equal(await page.locator('.gv-room-heading progress').getAttribute('value'),'16');
-  assert(await page.locator('[data-god-valley-op=register]').isEnabled());await snap('gv-war');
+  assert(await page.locator('[data-god-valley-op=register]').isEnabled());
+  await snap('gv-war');
+  assert(await page.locator('.gv-hero').evaluate(hero=>{
+   const img=hero.querySelector('img');
+   return img.naturalWidth===1536 && getComputedStyle(img).objectFit==='fill'
+    && getComputedStyle(hero.querySelector('h3')).fontFamily.startsWith('"Source Serif 4"')
+    && [...document.fonts].some(face=>face.family.includes('Source Serif 4')&&face.status==='loaded')
+    && [...document.fonts].some(face=>face.family.includes('Source Sans 3')&&face.status==='loaded');
+  }),'God Valley uses the original panorama and both local fonts');
   await page.locator('.gv-rewards summary').click();
   assert(await page.locator('.gv-rewards dl').isVisible());
   await page.getByRole('tab',{name:'Loja da facção'}).click();

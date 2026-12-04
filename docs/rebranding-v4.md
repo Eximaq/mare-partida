@@ -128,3 +128,16 @@ Em 1536 × 1024, Coby mede 1360 × 795 pixels, Perfil mede 1492 × 958 e Configu
 Verificados no Chromium os quatro painéis de guerra em 1536 × 1024 e 390 × 844, as 25 janelas do roteiro de personagem, Coby e BETA em tela estreita, Contratos em nove tamanhos, Perfil e Configurações em sete. Também passaram 14 verificações Node direcionadas e a verificação de tipos. As transações foram simuladas. O fluxo de teste de Perfil acompanha o compositor usado em produção. A prova de Contratos mede as posições dos cartões na lista, junto da ilustração. Nenhuma regra de combate, pagamento ou progressão foi modificada.
 
 A revisão se concentrou nas oito janelas dos novos comparativos. As demais entradas mantêm as evidências e limitações da matriz anterior. A CI do commit anterior ainda apresentava falhas, inclusive a verificação do intervalo de ataques de chefes já reproduzida na base.
+
+## Tipografia e panorama de God Valley
+
+- [Panorama, prancha e capturas do jogo antes e depois](rebranding-v4-evidencias/panorama-god-valley.webp)
+- [Panorama no celular, antes e depois](rebranding-v4-evidencias/panorama-celular.webp)
+- [Comparativo das quatro janelas de guerra](rebranding-v4-evidencias/guerras-fontes.webp)
+- [Comparativo de Coby, Haki, Meu Perfil e Configurações](rebranding-v4-evidencias/personagem-fontes.webp)
+
+A referência de God Valley mostra mais da cena verticalmente que o recorte central anterior. O enquadramento usa o panorama original de 1536 × 512, com área vertical maior, menor escurecimento no rodapé e ajuste de proporção para a faixa da prancha. No celular a arte aparece em toda a largura e a legenda fica abaixo da parte mais detalhada. O sol, o arco e os acampamentos serviram para conferir o enquadramento. A composição do jogo continua usando o panorama original, cujos elementos têm pequenas diferenças em relação à ilustração da prancha.
+
+Foram comparados contornos, largura e altura de títulos da prancha. Source Serif 4 é usada em títulos e legendas serifa das janelas revisadas. Source Sans 3 é usada nos rótulos, contadores e blocos de texto revisados. As fontes WOFF2 são servidas localmente com as licenças originais. Os binários vêm dos commits [80d3f889 do Source Serif](https://github.com/adobe-fonts/source-serif/tree/80d3f8894c09c937bebfa9011247d2e1c79fd6f4) e [87b37a2d do Source Sans](https://github.com/adobe-fonts/source-sans/tree/87b37a2daaed80fcb8e8ccb0085c4d72ddade12e).
+
+Capturas novas em 1536 × 1024 no desktop e 390 × 844 no celular. O teste de guerra conferiu que as duas fontes foram carregadas, os dados e as ações do jogo continuaram ativos e as janelas ficaram sem rolagem horizontal no celular. Passaram também as 25 janelas do roteiro de personagem, incluindo as ofertas em tela estreita, e nove testes Node focados.

@@ -1,3 +1,9 @@
+## 4/12/2026 — Tipografia e panorama de God Valley no PR #449
+
+A fonte dos títulos, rótulos e contadores foi ajustada às referências das guerras e das quatro janelas de personagem revisadas. God Valley exibe mais da costa e dos acampamentos com um novo enquadramento do panorama disponível. Base da revisão `8026c754b`.
+
+As [capturas de antes e depois e os testes](rebranding-v4.md#tipografia-e-panorama-de-god-valley) registram as versões desktop e celular.
+
 ## 4/12/2026 — Fidelidade visual do rebranding no PR #449
 
 Refinadas as duas abas de God Valley e as duas de Guerra dos Reinos. Coby, requisitos de Haki, Meu Perfil e Configurações ganharam proporções e acabamento mais próximos das pranchas. A branch parte de `26750b6a2` e a atualização é visual, sem migração de saves.
