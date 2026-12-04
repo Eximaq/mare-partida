@@ -818,7 +818,9 @@
         if(candidate.options.direction===requested.options.direction)return candidate;
         otherDirection=candidate;
       }
-      return locomotion(requested.options.action)?otherDirection:null;
+      // Keep an HD body from the same loadout while the exact action streams in.
+      // The pending-action cue reports the requested swing separately.
+      return keepPrevious&&locomotion(previous.options.action)?previous:otherDirection;
     }
     function drawPendingAction(ctx,options){
       if(!options.timing?.locked||locomotion(worldAction(options.action)))return;
