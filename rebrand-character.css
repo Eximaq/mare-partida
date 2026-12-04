@@ -116,6 +116,27 @@
   background: linear-gradient(135deg, #171b1b, #0b1316);
   border-radius: 8px;
 }
+#app #panelOverlay.captain-hd-mode .captain-profile > .captain-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-height: 156px;
+  padding: 24px 16px;
+  border: 1px solid #986e3d;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #171b1b, #0b1316);
+  color: var(--v4-dim);
+}
+#app #panelOverlay.captain-hd-mode .captain-profile > .captain-empty > .captain-icon {
+  width: 42px;
+  height: 42px;
+}
+#app #panelOverlay.captain-hd-mode .captain-profile > .captain-empty h3 {
+  margin: 0;
+  color: var(--v4-text);
+  font: 700 22px/1.2 var(--v4-display-serif, Georgia), serif;
+}
 #app #panelOverlay.captain-hd-mode .settings-category[aria-pressed=false] {
   border-color: transparent;
   background: transparent;

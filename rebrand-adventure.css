@@ -94,6 +94,33 @@
  & .contracts-empty>.contract-icon{width:52px;height:52px;object-fit:contain}
  & .contracts-empty>.calendar-illustration{width:clamp(72px,11vw,145px);height:auto}
  & .contracts-professional .contracts-art{display:none}
+ /* Professional contracts use the existing crew ledger rather than .contract-card. */
+ & .contracts-professional :is(.crew-contract-profession,.crew-cycle,.crew-objective,.crew-future,.crew-section,.crew-card,.crew-empty),
+ & .contracts-professional .contracts-list>[role=status]{
+  border:1px solid var(--adv-line);border-radius:8px;background:linear-gradient(135deg,#191c1df2,#101416f5);
+  color:#ded0af;box-shadow:none;
+ }
+ & .contracts-professional .crew-contract-profession{border-color:var(--adv-frame);background:linear-gradient(110deg,#28261c,#111719 78%)}
+ & .contracts-professional .crew-contract-profession .crew-profession-label strong{color:var(--adv-paper);font:700 18px/1.25 var(--adv-title)}
+ & .contracts-professional .crew-contract-profession .crew-profession-label small{color:#ded0af}
+ & .contracts-professional .crew-objective strong{color:var(--adv-paper);font:700 15px/1.3 var(--adv-title)}
+ & .contracts-professional .crew-objective p{color:#ded0af}
+ & .contracts-professional .crew-objective-icon{color:#f0d39d}
+ & .contracts-professional :is(.crew-cycle b,.crew-objective-xp){color:#f0d39d;font-variant-numeric:tabular-nums}
+ & .contracts-professional .crew-cycle span{color:#ded0af}
+ & .contracts-professional .crew-progress small{color:var(--adv-paper);font-variant-numeric:tabular-nums}
+ & .contracts-professional .crew-progress progress{accent-color:#d6ac5c;background:#080e12}
+ & .contracts-professional progress::-webkit-progress-bar{background:#080e12}
+ & .contracts-professional progress::-webkit-progress-value{background:linear-gradient(90deg,#997336,#e5bd6b)}
+ & .contracts-professional progress::-moz-progress-bar{background:linear-gradient(90deg,#997336,#e5bd6b)}
+ & .contracts-professional .crew-objective[data-completed=true]{border-color:#82b77c;background:linear-gradient(135deg,#1b2b24,#101b18)}
+ & .contracts-professional [data-completed=true] .crew-objective-xp{color:#b8e6ad}
+ & .contracts-professional [data-completed=true] progress::-webkit-progress-value{background:linear-gradient(90deg,#31865f,#77dba5)}
+ & .contracts-professional [data-completed=true] progress::-moz-progress-bar{background:linear-gradient(90deg,#31865f,#77dba5)}
+ & .contracts-professional .crew-note{color:#f1d29d;border-left-color:#d6ac5c;background:#57432640}
+ & .contracts-professional .contracts-list>[role=status]{margin:0;padding:14px;line-height:1.5}
+ & .contracts-professional .crew-button{border-color:#a8874f;border-radius:5px;color:var(--adv-paper);background:linear-gradient(#343028,#191c1d)}
+ & .contracts-professional .crew-button:focus-visible{outline:2px solid #f0d39d;outline-offset:2px}
  & .contracts-list:has(.contracts-empty){align-items:stretch}
  & .contracts-list .contracts-empty{width:100%;box-sizing:border-box;text-align:center}
  & .contracts-list:has(.contracts-empty) .adv-contract-heading{display:none}

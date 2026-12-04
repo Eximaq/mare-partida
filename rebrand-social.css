@@ -34,22 +34,40 @@
 #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-category {display:grid;grid-template-rows:auto repeat(2,1fr);gap:6px;padding:6px;min-width:0}
 #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-category>h3 {margin:2px 0;text-align:center;color:#f1d39a;font:700 17px Georgia,serif}
 #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-category .kairoseki-offer {min-width:0;background:#101416;border-color:#564c38}
+/* Keep crew navigation horizontal; scrolling belongs to the tab strip on narrow screens. */
+#app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout {display:grid;grid-template-columns:minmax(0,1fr)}
+#app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout>.crew-nav {grid-column:1/-1;grid-row:1;display:flex;flex-direction:row;align-items:stretch;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+#app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-nav>button {flex:1 0 auto;min-width:max-content;white-space:nowrap}
+#app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout>.crew-panel-inner {grid-column:1;grid-row:2;min-width:0}
+#app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout>.crew-overview-side {grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);min-width:0}
 @media(min-width:761px) {
- #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-workspace {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
- #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-workspace>.market-filters {grid-column:1/-1}
- #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-filters form {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 10px;align-items:end}
- #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-filters form>.market-advanced {grid-column:1/3}
- #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-filters form>.market-actions {grid-column:3/5;justify-content:end}
- #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-filters form>.market-advanced[open] {grid-column:1/-1}
- #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-workspace>.market-inspect {grid-column:auto}
+ /* Publishing keeps its existing layout; offer search has its own vertical sidebar. */
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-workspace.market-announcing {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-announcing>.market-filters {grid-column:1/-1}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-announcing .market-filters form {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 10px;align-items:end}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-announcing .market-filters form>.market-advanced {grid-column:1/3}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-announcing .market-filters form>.market-actions {grid-column:3/5;justify-content:end}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-announcing .market-filters form>.market-advanced[open] {grid-column:1/-1}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-announcing>.market-inspect {grid-column:auto}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .dialog:has(.market-shell[data-market-view="market"]) {width:min(1320px,calc(100vw - 24px))}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-workspace {grid-template-columns:clamp(175px,16vw,210px) minmax(0,1fr) clamp(230px,23vw,280px)}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-filters {grid-column:1;grid-row:1}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-results {grid-column:2;grid-row:1}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-inspect {grid-column:3;grid-row:1}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-filters form {grid-template-columns:minmax(0,1fr);align-items:stretch}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-filters form>:is(.market-advanced,.market-actions) {grid-column:1}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-filters .market-actions {justify-content:stretch}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-filters .market-actions>.market-button {flex:1 1 100%}
  #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-directory-layout {display:grid;align-items:start;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
  #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-directory-layout>.crew-card {min-width:0}
  #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-directory-intro {text-align:center}
- #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout {display:grid;grid-template-columns:clamp(140px,16vw,185px) minmax(0,1fr)}
- #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout[data-overview="true"] {grid-template-columns:clamp(140px,14vw,175px) minmax(0,1fr) minmax(160px,.48fr)}
- #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout>.crew-nav {grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto}
- #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout>.crew-panel-inner {grid-column:2;grid-row:1;min-width:0}
- #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout>.crew-overview-side {grid-column:3;grid-row:1;min-width:0}
+ #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout[data-overview="true"] {grid-template-columns:minmax(0,1fr) minmax(180px,.38fr)}
+ #app #panelOverlay.hud-density[data-ui-panel].crew-mode .crew-layout>.crew-overview-side {grid-column:2;grid-row:2}
+}
+@media(min-width:761px) and (max-width:1000px) {
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-workspace {grid-template-columns:175px minmax(0,1fr)}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-filters {grid-row:1/span 2}
+ #app #panelOverlay.hud-density[data-ui-panel].market-mode .market-shell[data-market-view="market"] .market-inspect {grid-column:2;grid-row:2}
 }
 @media(max-width:650px) {
  #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offers {grid-template-columns:minmax(0,1fr)}

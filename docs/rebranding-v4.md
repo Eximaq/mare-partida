@@ -1,5 +1,7 @@
 # Rebranding V4 das janelas internas
 
+> Revisão posterior: [complementos da comparação com o jogo online](rebranding-v4-complementos.md). Tripulação com abas horizontais, Mercado com busca lateral e estados complementados no mesmo PR.
+
 Base de integração `5eae66a089dfa7f0383f20db1e03fa6ee1958333`. O mapa vigente da raiz do ZIP determina as 78 entradas. As quatro pranchas avulsas têm destinos próprios. As imagens das janelas documentam estados, enquanto os controles no jogo usam o catálogo, a sessão e as permissões reais.
 
 ## Evidências e reprodução

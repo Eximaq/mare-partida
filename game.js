@@ -2708,7 +2708,7 @@
       $('targetHudBar').setAttribute('aria-valuetext',targetHealth);
       $('targetHudHint').textContent=hasTarget?'ALVO BLOQUEADO · AUTO-ATAQUE':'SELECIONE OU AGUARDE O AUTO-ALVO';
     }
-    const versionCaption=document.querySelector('.version-caption'); if(versionCaption)versionCaption.textContent='VERSÃO 1.3 · DEMO LOCAL';
+    const versionCaption=document.querySelector('.version-caption'); if(versionCaption)versionCaption.textContent=`VERSÃO ${VERSION} · ${ONLINE_GAME?'ONLINE':'DEMO LOCAL'}`;
     updateSkillButtons(c);
     const zoan=equippedZoan(),transformButton=$('zoanTransform');
     transformButton.classList.toggle('hidden',!zoan);transformButton.classList.toggle('active',!!game.zoanTransformed);transformButton.setAttribute('aria-pressed',String(!!game.zoanTransformed));

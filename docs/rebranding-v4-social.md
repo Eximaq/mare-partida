@@ -1,5 +1,7 @@
 # Mercado, Social, Grupo e Tripulação — rebranding V4
 
+> Revisão posterior: [complementos da comparação com o jogo online](rebranding-v4-complementos.md). Tripulação com abas horizontais, Mercado com busca lateral e estados complementados no mesmo PR.
+
 As janelas usam os mesmos atalhos do jogo. Permissões, preços, entregas e saldos continuam vindo da sessão online. Os testes abriram o cliente do jogo no Chromium com respostas de servidor controladas. Nenhuma compra, conversa, transferência ou fundação ocorreu em produção.
 
 ![Comparativo de propostas e telas do cliente](rebranding-v4-social.webp)
