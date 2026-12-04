@@ -379,7 +379,7 @@
     trigger.id = 'referralToggle';
     trigger.setAttribute('aria-haspopup','dialog');
     trigger.setAttribute('aria-controls','referralDialog');
-    trigger.innerHTML = '<span class="referral-label">INDICAR</span><span class="hud-notification-badge referral-badge" aria-hidden="true" hidden></span>';
+    trigger.innerHTML = '<span class="referral-label">Indicar</span><span class="hud-notification-badge referral-badge" aria-hidden="true" hidden></span>';
     const badge = trigger.querySelector('.referral-badge');
     dock.append(trigger);
 
@@ -448,7 +448,7 @@
         button.disabled = claiming;
       }
       badge.hidden = !attention;
-      trigger.setAttribute('aria-label',attention?'INDICAR — recompensa disponível':'INDICAR');
+      trigger.setAttribute('aria-label',attention?'Indicar — recompensa disponível':'Indicar');
     }
     function refresh() {
       if (disposed||document.hidden||!client.data?.character) return;
