@@ -126,6 +126,7 @@
             </div>
           </div>
         </div>
+        ${comparison}
         ${max?'':costs(c)}
         <div class="forge2-chance"><span>Chance de sucesso</span><strong>${max?'Máximo':chance+'%'}</strong></div>
         ${max?'':`<progress class="forge-chance-meter" max="100" value="${chance}" aria-label="Chance de sucesso"></progress>`}
@@ -168,6 +169,7 @@
         const rates=F.efficiency(item),percent=n=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(n*100)+'%';
         operation=`${header}<h4>Reparo individual</h4>
           <p>Durabilidade <strong>${condition(item)} → 100%</strong></p>
+          <progress class="forge-condition-meter" aria-label="Durabilidade atual" max="${F.maxDurability}" value="${F.durabilityOf(item)}"></progress>
           <p>Eficiência de ataque <strong>${percent(rates.attack)} → 100%</strong> · Defesa <strong>${percent(rates.defense)} → 100%</strong></p>
           <p>${equipped?'Poder de combate':'Poder de combate ao equipar'} <strong>${compatible?fmt(before)+' → '+fmt(after):'Arma de outra classe'}</strong></p>
           ${plan.items.length?costs({gold:plan.total}):''}
@@ -195,7 +197,7 @@
         <strong>${dismantleIds.length} selecionado(s)</strong>
         <span class="forge-dismantle-yield">${icon(material.iconKey,'')}<strong>+${fmt(plan.total||0)}</strong> Fragmentos de Item</span></div>
         ${ui.dismantlePruned?'<p class="forge2-empty-note">Itens indisponíveis foram retirados da seleção.</p>':''}
-        ${selected?`<div class="forge-dismantle-grid" role="list" aria-label="Equipamentos selecionados">${selected}</div>`:'<p class="forge2-empty-note">Selecione as peças que quer desmontar.</p>'}
+        ${selected?`<div class="forge-dismantle-grid" role="list" aria-label="Equipamentos selecionados">${selected}</div>`:'<p class="forge2-empty-note forge-dismantle-empty">'+uiGlyph('reforge')+'Selecione as peças que quer desmontar.</p>'}
         ${pages>1?`<div class="forge2-pagination"><button type="button" data-forge-dismantle-page="-1" ${page===0?'disabled':''} aria-label="Página anterior da seleção">‹</button><small>${page+1} de ${pages}</small><button type="button" data-forge-dismantle-page="1" ${page===pages-1?'disabled':''} aria-label="Próxima página da seleção">›</button></div>`:''}
         ${action('dismantle','DESMONTAR EQUIPAMENTOS',plan.error||'')}`;
     }
@@ -214,8 +216,9 @@
         `${extras(item.extras)}${action('reforge','REFORJAR TODOS',reason)}`}${reforgeChanges()}`;
     }
     const visible=result&&(result.type===ui.tab||ui.tab==='repair'&&result.type==='repairAll'||(ui.tab==='imbue'&&['imbue','remove'].includes(result.type))||(ui.tab==='fusion'&&['fuse','fuseEquipment'].includes(result.type))||(ui.tab==='reforge'&&result.type==='reforgeLine'));
-    return `<div class="forge-hd-workbench"><div class="forge2-shell" data-forge-view="${ui.tab}"><nav class="forge2-tabs" role="tablist" aria-label="Operações da forja">${[['upgrade','Aprimorar'],['imbue','Imbuir'],['fusion','Fusão'],['reforge','Reforja'],['dismantle','Desmontar'],['repair','Reparar']].map(([id,n])=>`<button type="button" role="tab" data-forge-tab="${id}" aria-selected="${ui.tab===id}" class="${ui.tab===id?'active':''}">${uiGlyph(id==='dismantle'?'bag':id==='repair'?'reforge':id)}<span>${n}</span></button>`).join('')}</nav><div class="forge2-layout"><aside class="forge2-selection">${left}</aside><section class="forge2-operation" role="tabpanel"><output id="forgeOperationResult" class="forge2-outcome ${visible?(result.success?'success':'failure'):''}" role="status" aria-live="polite">${visible?`<strong>${E(result.message)}</strong>${result.cost?`<span>Consumidos: ${fmt(result.cost.gold)} Berry${result.cost.materials?' e '+fmt(result.cost.materials)+' × '+F.itemFragment.name:''}.</span>`:''}`:''}</output><div class="forge2-operation-content">${operation||header}</div></section><aside class="forge-reference-sidebar${comparison?' has-preview':''}">
-      ${comparison}<div class="forge-hd-art" aria-hidden="true"><img src="assets/ui/forge-reference/smith.png" alt="" draggable="false"></div>
+    return `<div class="forge-hd-workbench"><div class="forge2-shell" data-forge-view="${ui.tab}"><nav class="forge2-tabs" role="tablist" aria-label="Operações da forja">${[['upgrade','Aprimorar'],['imbue','Imbuir'],['fusion','Fusão'],['reforge','Reforja'],['dismantle','Desmontar'],['repair','Reparar']].map(([id,n])=>`<button type="button" role="tab" data-forge-tab="${id}" aria-selected="${ui.tab===id}" class="${ui.tab===id?'active':''}">${uiGlyph(id==='dismantle'?'bag':id==='repair'?'reforge':id)}<span>${n}</span></button>`).join('')}</nav><div class="forge2-layout"><aside class="forge2-selection">${left}</aside><section class="forge2-operation" role="tabpanel"><output id="forgeOperationResult" class="forge2-outcome ${visible?(result.success?'success':'failure'):''}" role="status" aria-live="polite">${visible?`<strong>${E(result.message)}</strong>${result.cost?`<span>Consumidos: ${fmt(result.cost.gold)} Berry${result.cost.materials?' e '+fmt(result.cost.materials)+' × '+F.itemFragment.name:''}.</span>`:''}`:''}</output><div class="forge2-operation-content">${operation||header}</div></section><aside class="forge-reference-sidebar">
+      <figure class="forge-hd-art"><img src="assets/ui/forge-reference/smith.png" alt="" draggable="false"><figcaption>Shimotsuki Kozaburo</figcaption></figure>
+      ${ui.tab==='fusion'?'':`<details class="forge-rule-note"><summary>${({upgrade:'Regras do aprimoramento',imbue:'Como imbuir e remover',reforge:'Regras da reforja',dismantle:'Regras da desmontagem',repair:'Como reparar'})[ui.tab]}</summary><p>${({upgrade:'Selecione a peça e confira o custo, a chance e o resultado previsto antes de aprimorar.',imbue:'Escolha um encaixe livre e uma pérola. Para retirar uma pérola instalada, confira o custo de remoção.',reforge:'Escolha um atributo extra ou o conjunto de extras e confira o custo antes da troca.',dismantle:'Revise as peças selecionadas e os fragmentos que receberá. A desmontagem consome as peças.',repair:'Selecione o equipamento e confira a durabilidade e o custo de reparo.'})[ui.tab]}</p></details>`}
     </aside></div></div></div>`;
   }
   root.MareForgeUI={render,dismantleCandidates,presentation:Object.freeze({prepareMs:400,revealMs:2400})};if(typeof module!=='undefined')module.exports=root.MareForgeUI;

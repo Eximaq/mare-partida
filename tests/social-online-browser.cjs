@@ -64,7 +64,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     ]}));
     await page.route(url,async r=>{
       const response=await r.fetch(),html=await response.text();
-      const scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+      const scripts='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
       await r.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
     });
     await page.route('**/v1/**',async r=>{
@@ -144,6 +144,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     };
     await page.locator('#captainMenuTrigger').click();
     await page.locator('[data-captain-section=journal]').click();
+    await page.locator('[data-journal-page=news]').click();
     await page.locator('[data-journal-tab=update]').click();
     const publication=page.locator('.captain-news-item').filter({hasText:news.title});
     await publication.getByText('Versão 2.0',{exact:true}).waitFor();
@@ -198,7 +199,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     const publicProfile=page.locator('[data-social-profile="'+peer.id+'"]');
     await publicProfile.getByRole('heading',{name:/Lia do Farol \[FAR\]/}).waitFor();
     await publicProfile.getByText('5.450.750 Berry',{exact:true}).waitFor();
-    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/Marinha\s*—\s*Tenente/);
+    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/Marinha\s*—\s*Tenente/i);
     assert.equal(await publicProfile.locator('.social-profile-title').innerText(),'Tenente');
     assert.match(await publicProfile.locator('.social-profile-class').innerText(),/Curandeiro|Suporte/);
     assert.match(await publicProfile.locator('.social-profile-power').innerText(),/18\.490/);

@@ -12,7 +12,7 @@ test('the real fruit hotkey dispatches inside a God Valley fight but not a map v
  let arena=true;
  const scope={scene:'battlefield',game:{hp:100,equipment:{}},session:{respawn:0},world:{hero:{}},itemDefs:[],
   ONLINE_GAME:{},isGodValleyCombat:()=>arena,actionLocked:()=>false,
-  MareAkuma:{itemData:()=>({id:'akuma_mera_mera'})},MareRankC:{controlled:()=>false},
+  MareAkuma:{...require('../akuma-system.js'),itemData:()=>({id:'akuma_mera_mera'})},combatArtReady:()=>true,MareRankC:{controlled:()=>false},
   currentFruitSkill:()=>({key:'1'}),performFruitSkill:(manual,key)=>{sent.push({manual,key});return true;}};
  runInNewContext(fn+';globalThis.dispatch=useFruitSkill;',scope);
  assert.equal(await scope.dispatch(true,'1'),true);

@@ -6,16 +6,28 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const page=await browser.newPage({viewport:{width:1448,height:1086}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
- const observePortrait=`const originalWorldPortrait=lobby96.drawWorldPortrait;
- lobby96.drawWorldPortrait=function(ctx,player,options){
-  if(options.consumer!=='profile-portrait')return originalWorldPortrait.call(this,ctx,player,options);
-  const originalDraw=ctx.drawImage;let frame;
-  ctx.drawImage=function(image,...args){frame={width:image.width,height:image.height};return originalDraw.call(this,image,...args);};
-  try{
-   const ready=originalWorldPortrait.call(this,ctx,player,options);
-   if(ready&&frame)window.__captainProfileFrame={...frame,canvas:ctx.canvas,look:JSON.stringify(player.appearance96)};
-   return ready;
-  }finally{ctx.drawImage=originalDraw;}
+ const observePortrait=`const originalPortraits=MareSocialUI.createPortraits;
+ MareSocialUI.createPortraits=function(draw){
+  let portraitCanvas;
+  const paint=originalPortraits(function(ctx,player,position){
+   if(portraitCanvas?.id!=='captainProfilePortrait')return draw(ctx,player,position);
+   const originalDraw=ctx.drawImage;
+   let frame;
+   ctx.drawImage=function(image,...args){
+    const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
+    if(!frame||width*height>frame.width*frame.height)frame={width,height};
+    return originalDraw.call(this,image,...args);
+   };
+   try{
+    const ready=draw(ctx,player,position);
+    if(ready&&frame)window.__captainProfileFrame={...frame,canvas:portraitCanvas,look:JSON.stringify(player.appearance96)};
+    return ready;
+   } finally {ctx.drawImage=originalDraw;}
+  });
+  return function(canvas,player){
+   portraitCanvas=canvas;
+   try{return paint(canvas,player);}finally{portraitCanvas=null;}
+  };
  };`;
  const hook=observePortrait+'  window.__captainQA={get game(){return game},open:openPanel,close:closePanel,update:updateUI,save:saveGame,stats:getDerived,defs:itemDefs,newItem,portrait:renderPortrait,syncVfx:syncFruitVfx};window.__mareDiagnostics=';
  assert(source.includes('  window.__mareDiagnostics='));
@@ -106,7 +118,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
  await page.mouse.down();await page.mouse.move(grip.x+grip.width/2+52,grip.y+grip.height/2-24,{steps:4});await page.mouse.up();
  const afterDrag=await settingsWindow.boundingBox();
- assert(afterDrag.x>beforeDrag.x+30&&afterDrag.y<beforeDrag.y-12,'Settings follows a drag on its header');
+ const viewport=page.viewportSize();
+ const bounded=(value,size,limit)=>Math.max(0,Math.min(value,Math.max(0,limit-size)));
+ assert(Math.abs(afterDrag.x-bounded(beforeDrag.x+52,beforeDrag.width,viewport.width))<2&&
+   Math.abs(afterDrag.y-bounded(beforeDrag.y-24,beforeDrag.height,viewport.height))<2,
+   'Settings follows the pointer from its CSS position and stays inside the viewport');
+ assert(afterDrag.x>=-1&&afterDrag.y>=-1&&afterDrag.x+afterDrag.width<=viewport.width+1&&afterDrag.y+afterDrag.height<=viewport.height+1,
+   'The dragged settings window remains inside the viewport');
+ await page.locator('#closePanel').focus();await page.keyboard.press('Alt+ArrowDown');
+ const afterKeyboard=await settingsWindow.boundingBox();
+ assert(Math.abs(afterKeyboard.y-bounded(afterDrag.y+16,afterDrag.height,viewport.height))<2,
+   'Keyboard dragging continues from the same translated position');
  await shot('settings');
  for(const section of ['general','audio','graphics','interface','accessibility']){
   await page.locator('[data-settings-card='+section+']').click();await page.locator('#captain-detail-'+section).scrollIntoViewIfNeeded();assert.equal(await page.locator('[data-settings-card='+section+']').getAttribute('aria-expanded'),'true');await shot('settings-'+section);

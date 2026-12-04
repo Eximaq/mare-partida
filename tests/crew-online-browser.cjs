@@ -114,7 +114,7 @@ function createGroup(payload){
     });
     await page.route(url,async route=>{
       const response=await route.fetch(),html=await response.text();
-      const session='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+      const session='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
       await route.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,session+'<script defer src="game.js')});
     });
     await page.goto(url);
@@ -208,7 +208,7 @@ function createGroup(payload){
     await page.getByRole('option',{name:'Nível',exact:true}).click();
     assert.equal(await view.locator('.crew-member').first().getAttribute('data-crew-member'),peer.id);
     assert(await view.getByText('1 online',{exact:true}).isVisible());
-    assert(await view.evaluate(el=>el.closest('.dialog').getBoundingClientRect().bottom-el.querySelector('.crew-member:last-child').getBoundingClientRect().bottom<40),'Roster height follows content');
+    assert(await view.evaluate(el=>el.closest('.dialog').getBoundingClientRect().bottom-Math.max(el.querySelector('.crew-member:last-child').getBoundingClientRect().bottom,el.querySelector('.crew-nav').getBoundingClientRect().bottom)<40),'Window follows the taller of the roster and its eight-section navigation');
     const memberActions=view.getByRole('button',{name:'Ações de Ágata do Farol'});
     const memberRow=view.locator('[data-crew-member="'+peer.id+'"]');
     const rowHeight=(await memberRow.boundingBox()).height;
@@ -243,13 +243,13 @@ function createGroup(payload){
         if(tab==='overview'){
           const icons=view.locator('.crew-nav img.crew-tab-art');
           assert.deepEqual(await view.locator('.crew-nav [data-crew-view]').evaluateAll(buttons=>buttons.map(button=>button.dataset.crewView)),
-            ['overview','members','missions','ship','treasury','store','recruitment']);
-          assert.equal(await icons.count(),7);
-          assert.equal(await view.getByRole('button',{name:'Minha profissão',exact:true}).count(),1);
+            ['overview','members','profession','missions','ship','treasury','store','recruitment']);
+          assert.equal(await icons.count(),8);
+          assert.equal(await view.getByRole('button',{name:'Profissão',exact:true}).count(),1);
           assert.equal(await icons.evaluateAll(async images=>{
             await Promise.all(images.map(image=>image.decode()));
             return new Set(images.map(image=>image.getAttribute('src'))).size;
-          }),7,'one loaded illustration per crew tab');
+          }),8,'one loaded illustration per crew tab');
         }
         if(tab==='overview'||tab==='treasury')await page.screenshot({path:path.join(out,'crew-'+tab+'-'+width+'.png')});
       }
@@ -274,7 +274,7 @@ function createGroup(payload){
     assert.equal(await view.locator('.crew-ship-preview').getAttribute('open'),'');
     assert.equal(await view.locator('.crew-cabin-comparison figure').count(),2);
     await page.screenshot({path:path.join(out,'tripulacao-instalacoes.png')});
-    await view.getByRole('button',{name:'Minha profissão',exact:true}).click();
+    await view.getByRole('button',{name:'Profissão',exact:true}).click();
     await view.getByRole('heading',{name:'Contratos da semana'}).waitFor();
     await view.locator('.crew-profession-summary .crew-glyph').waitFor();
     await view.getByText('Contribuição à Tripulação',{exact:true}).waitFor();

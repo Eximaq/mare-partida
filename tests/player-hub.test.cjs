@@ -37,6 +37,12 @@ api.configure({redraw:()=>{},setReducedFX:()=>{}});
 const profile=api.render('myprofile',{game:{name:'Capitão Teste',classId:'sword',level:36,created:1792500000000,totalPlay:181000,stats:{kills:21,damage:1500,goldEarned:900}},className:'Espadachim',factionName:'Pirata',stats:{power:2917},equipment:[]});
 assert.ok(profile.includes('Capitão Teste')&&profile.includes('2.917')&&profile.includes('36'));
 assert.ok(profile.includes('Indisponível')&&!profile.includes('#2.578'),'no invented online rankings');
+for(const online of [true,false]){
+  listeners.click({target:{closest:s=>s==='[data-profile-tab]'?{dataset:{profileTab:'custom'}}:null}});
+  const custom=api.render('myprofile',{game:{name:'Capitão Teste',classId:'sword',level:36},online});
+  assert.match(custom,/class="captain-empty"[^>]*>[\s\S]*?<h3>[^<]+<\/h3><p>[^<]+<\/p>/,'Personalizar must render a titled explanation in both online and local sessions');
+  assert.doesNotMatch(custom,/data-profile-edit|data-profile-consumable/,'the empty state must not restore class or faction editing');
+}
 const settings=api.render('settings',{game:{}});assert.ok(settings.includes('data-settings-card="audio"'));
 listeners.click({target:{closest:s=>s==='[data-settings-card]'?{dataset:{settingsCard:'interface'}}:null}});
 assert.ok(api.render('settings',{game:{}}).includes('aria-label="Densidade da HUD"'),'preference must have a readable Portuguese label');

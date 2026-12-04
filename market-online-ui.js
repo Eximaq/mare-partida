@@ -229,13 +229,13 @@
       const qty = quantity(row.item,row);
       const buy = row.mode === 'direct' || exists(row.buyNow);
       const pendingOwn = row.ownProposal ?? null;
-      return itemIdentity(row.item,qty,'h3')+facts([['Vendedor',row.seller?.name],['Prazo',dateText(row.expiresAt)]])+priceFacts(row)+itemFacts(row.item)+
+      return itemIdentity(row.item,qty,'h3')+facts([['Vendedor',row.seller?.name],['Prazo',dateText(row.expiresAt)]])+priceFacts(row)+
         (own(row) ? '<p class="market-muted">Este é um dos seus anúncios.</p>'+button('Ver Minhas Vendas','tab','sales') : '')+
         (!own(row) && row.status === 'active' ? '<div class="market-actions">'+
           (buy ? button(row.mode === 'direct' ? 'Comprar' : 'Comprar agora','buy',row.id,{primary:true,disabled:!canWrite()}) : '')+
           '</div>'+(row.mode === 'auction' ? '<form data-market-form="offer" data-market-id="'+escape(row.id)+'" class="market-offer-form">'+
             field('amount','Sua proposta (Berry)',pendingOwn?.amount,{type:'number',min:row.minOffer,max:maxBerry,required:true})+
-            '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>'+(pendingOwn?'Atualizar proposta':'Revisar proposta')+'</button></form>' : '') : '');
+            '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>'+(pendingOwn?'Atualizar proposta':'Revisar proposta')+'</button></form>' : '') : '')+itemFacts(row.item);
     }
     function renderInventory() {
       const item = getItem(selectedRow());
@@ -249,7 +249,7 @@
         '<section class="market-frame market-results"><h3>Mochila negociável</h3><div class="market-inventory-grid">'+
         (rows.join('') || blank('Nenhum item elegível com esses filtros.'))+'</div>'+pageControls()+'</section>'+
         '<aside class="market-frame market-inspect"><h3>Condições do anúncio</h3>'+
-        (item ? itemIdentity(item,quantity(item,selectedRow()))+itemFacts(item)+
+        (item ? itemIdentity(item,quantity(item,selectedRow()))+
           '<form data-market-form="publish" class="market-publish-form">'+select('mode','Modalidade',modes,draft.mode,null,'data-market-draft')+
           select('hours','Duração',hours,draft.hours,null,'data-market-draft')+
           (isStack(item) ? field('quantity','Quantidade do lote',draft.quantity,{type:'number',min:1,max:quantity(item,selectedRow()),required:true,data:'data-market-draft'}) : '')+
@@ -257,7 +257,7 @@
             field('minOffer','Proposta mínima em Berry',draft.minOffer,{type:'number',min:1,max:maxBerry,required:true,data:'data-market-draft'})+
             field('buyNow','Compra imediata (opcional)',draft.buyNow,{type:'number',min:1,max:maxBerry,data:'data-market-draft'}))+
           '<p class="market-muted">Taxa de '+feePercent(fee())+' somente quando vender. O anúncio reserva a peça ou o lote inteiro.</p>'+
-          '<button type="submit" class="market-button market-primary"'+(!draftReady()?' disabled':'')+'>Revisar anúncio</button></form>' :
+          '<button type="submit" class="market-button market-primary"'+(!draftReady()?' disabled':'')+'>Revisar anúncio</button></form><details class="market-snapshot" data-market-details="inventory:'+escape(selected)+'"><summary>Ficha do item</summary>'+itemFacts(item)+'</details>' :
           blank('Escolha uma peça ou um lote na mochila para anunciar.'))+'</aside></div>';
     }
     function renderOffers() {
@@ -273,7 +273,7 @@
               '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>Revisar valor</button></form>'+
               button('Retirar','withdraw',offer.id,{disabled:!canWrite()}) : '')+
             (offer.status==='accepted' ? button('Ver compra','purchase',listing.id) : '')+'</div></article>';
-        }).join('') || blank('Você ainda não enviou propostas.'))+pageControls()+'</section>';
+        }).join('') || blank('Você ainda não enviou propostas.')+button('Explorar mercado','tab','market'))+pageControls()+'</section>';
     }
     function renderSales() {
       const sale = row => {
@@ -299,7 +299,7 @@
               (row.status==='active'&&offer.status==='pending' ? '<span class="market-actions">'+button('Aceitar','accept',offer.id,{primary:true,disabled:!canWrite()})+button('Recusar','reject',offer.id,{disabled:!canWrite()})+'</span>' : '')+'</div>').join('')+'</details>' : '')+
             (row.mailId && !row.deliveredAt && ['cancelled','expired'].includes(row.status)?button('Resgatar devolução no Correio','mail',row.mailId):'')+
             '<details class="market-snapshot" data-market-details="listing:'+escape(row.id)+'"><summary>Ficha do item</summary>'+itemFacts(row.item)+'</details></article>';
-        }).join('') || blank('Nenhum anúncio neste estado.'))+pageControls()+'</section>';
+        }).join('') || blank('Nenhum anúncio neste estado.')+button('Anunciar item','tab','inventory'))+pageControls()+'</section>';
     }
     function renderPurchases() {
       return '<section class="market-frame market-history"><h3>Seu histórico de compras</h3>'+
@@ -311,7 +311,7 @@
               ['Modalidade',modes[listing.mode]],['Data',dateText(sale.soldAt)],['Entrega',sale.deliveredAt ? 'Resgatada em '+dateText(sale.deliveredAt) : 'Aguardando resgate no Correio']])+
             (sale.deliveredAt ? '' : button('Abrir Correio','mail',sale.mailId,{primary:true}))+
             '<details class="market-snapshot" data-market-details="purchase:'+escape(sale.id)+'"><summary>Ficha na data da compra</summary>'+itemFacts(listing.item)+'</details></article>';
-        }).join('') || blank('Você ainda não concluiu nenhuma compra.'))+pageControls()+'</section>';
+        }).join('') || blank('Você ainda não concluiu nenhuma compra.')+button('Explorar mercado','tab','market'))+pageControls()+'</section>';
     }
     function renderHelp() {
       return '<aside class="market-frame market-help"><h3>Como negociar</h3><ul>'+
@@ -344,7 +344,7 @@
         selected = view==='market' ? String(entries()[0].id) : itemId(entries()[0]);
       }
       const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases}[view]() : '';
-      body.innerHTML = '<section class="market-shell">'+wallet()+'<nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
+      body.innerHTML = '<section class="market-shell" data-market-view="'+escape(view)+'">'+wallet()+'<nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
         Object.entries(tabs).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
         button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+
         '<p class="market-notice" role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+

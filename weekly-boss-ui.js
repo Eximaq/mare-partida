@@ -113,7 +113,7 @@
   return '<span class="event-state" data-status="'+card.status+'">'+escape(card.label)+'</span>';
  }
  function cardsMarkup(cards,selected,selector) {
-  return '<div class="event-roster" aria-label="Chefes">'+cards.map(card=>
+  return '<div class="event-roster" aria-label="Chefes"><h3 class="adv-list-title">'+(selector==='data-weekly-preview'?'Encontros':'Espadachins')+'</h3>'+cards.map(card=>
    '<button type="button" class="event-card" '+selector+'="'+escape(card.id)+'" data-accent="'+card.accent+'" data-status="'+card.status+'" aria-pressed="'+(card.id===selected)+'"'+(card.isToday?' aria-current="date"':'')+'>'
    +'<img src="'+card.art+'" alt="" decoding="async"><span class="event-card-content"><strong>'+escape(card.name)+'</strong><small>'+escape(card.next&&card.isToday?'Hoje · '+card.next:card.next||card.schedule)+'</small></span>'+status(card)+'</button>'
   ).join('')+'</div>';

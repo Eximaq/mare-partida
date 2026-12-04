@@ -6,6 +6,7 @@
  const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced']};
  let prefs={...defaults},journal=[],journalState='idle',ctx=null,redraw=()=>{},setReducedFX=()=>{},drawPortrait=()=>false;
  let journalOwner=null,serverJournal=[],journalRequest=null,journalCursor=null,journalRefreshAt=0,journalArchived=false;
+ let journalPage=null,journalReader=null;
  let selectedJournal='all',settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
  try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='largerText'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
@@ -75,12 +76,55 @@
    '<time'+(Number.isFinite(published)?' datetime="'+new Date(published).toISOString()+'"':'')+'>'+E(dateText)+'</time></div>'+
    '<h3>'+E(x.title)+'</h3><p>'+E(x.summary||'').replace(/\r?\n/g,'<br>')+'</p></article>';
  }
+ const betaJournalPrice=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+ let betaQuote=null;
+ function journalPrice(session,id){
+  if(!betaQuote||betaQuote.id!==id||(!betaQuote.loading&&Date.now()-betaQuote.at>60_000)){
+   const q=betaQuote={id,loading:true,value:null,at:Date.now()};
+   if(typeof session?.api==='function')session.api('/v1/beta-supporter').then(offer=>{
+    if(offer?.enabled&&Number.isSafeInteger(offer.amountCents)&&offer.amountCents>0)q.value=betaJournalPrice.format(offer.amountCents/100);
+   }).catch(()=>{}).finally(()=>{
+    q.loading=false;const field=document.querySelector?.('[data-journal-price]');
+    if(betaQuote===q&&field)field.textContent=q.value||'Oferta indisponível';
+   });
+   else q.loading=false;
+  }
+  return betaQuote.value||(betaQuote.loading?'Consultando preço…':'Oferta indisponível');
+ }
+ const welcomeKey=id=>'kaizoku-jornal-entrada:'+id;
+ function welcomeHidden(id){
+  try{return !!id&&localStorage.getItem(welcomeKey(id))==='1';}
+  catch{return false;}
+ }
+ function selectJournalPage(page){journalPage=page==='welcome'?'welcome':'news';}
+ function journalWindow(){
+  const id=ctx.online&&root.MareGameSession?.data?.character?.id;
+  if(!id)return journalHTML();
+  const sections=[['welcome','Bem-vindo'],['news','Atualizações']];
+  if(journalReader!==id){
+   if(journalReader||!journalPage)journalPage=welcomeHidden(id)?'news':'welcome';
+   journalReader=id;
+  }
+  const navigation=sections.map(([key,label])=>'<button type="button" data-journal-page="'+key+'" aria-pressed="'+(journalPage===key)+'">'+label+'</button>').join('');
+  const welcome=journalPage!=='welcome'?'':'<article class="journal-welcome" aria-labelledby="journal-greeting">'+
+   '<header class="journal-cover"><img src="assets/ui/journal-v4/morgan.webp" alt="" width="760" height="245" decoding="async"><div><h2 id="journal-greeting">Bem-vindo a bordo!</h2><p>Explore sete classes, descubra rotas de caça e encontre sua tripulação antes do lançamento.</p></div></header>'+
+   '<div class="journal-offers"><section class="journal-offer"><div class="journal-offer-heading"><img src="assets/ui/journal-v4/luffy.webp" width="84" height="84" alt="Visual Completo do Luffy" decoding="async"><div><h3>Passe de Apoiador</h3><strong data-journal-price>'+E(journalPrice(root.MareGameSession,id))+'</strong></div></div>'+
+   '<ul><li>Visual do Luffy e título Apoiador</li><li>30 dias de VIP</li><li>10 boosters de XP + 10 de drop</li></ul>'+
+   '<details><summary>O que fica no lançamento?</summary><p>O título é permanente. Você conserva os boosters restantes e os dias de VIP disponíveis. Cada booster dura uma hora. O visual é negociável e fica com seu dono.</p></details></section>'+
+   '<section class="journal-offer"><div class="journal-offer-heading"><img src="assets/ui/journal-v4/coroa.webp" width="84" height="84" alt="" decoding="async"><div><h3>VIP</h3><strong>+20% de XP</strong></div></div>'+
+   '<ul><li>7 dias · 10 Kairoseki</li><li>30 dias · 20 Kairoseki</li></ul><details><summary>Vantagens no porto</summary><p>Enquanto o VIP estiver ativo, você pode mudar sua aparência e fundar uma tripulação pagando a taxa de fundação.</p></details></section></div>'+
+   '<div class="journal-votes"><a href="https://topidle.com/jogo/kaizoku-idle-2d-18a28a?votar=1&amp;playerIdentifier='+encodeURIComponent(id)+'" target="_blank" rel="noopener noreferrer">Votar no TopIdle ↗</a><a href="https://idlescore.com/votar/kaizoku-idle-2d?player='+encodeURIComponent(id)+'" target="_blank" rel="noopener noreferrer">Votar no IdleScore ↗</a><p>Receba um booster de +50% de XP por 1 hora no Correio.</p></div></article>';
+
+  return '<div class="journal-window"><nav class="journal-sections" aria-label="Seções do Jornal">'+navigation+'<a class="journal-discord" href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Discord ↗</a></nav>'+
+   (journalPage==='welcome'?welcome:journalHTML())+
+   '<label class="journal-optout"><input type="checkbox" data-journal-optout'+(welcomeHidden(id)?' checked':'')+'> Não mostrar novamente ao entrar</label></div>';
+ }
  function journalHTML(){
   getJournal();const tabs=[['all','Tudo','news'],['event','Eventos','calendar'],['update','Atualizações','gear'],['notice','Avisos','flag']];
   const onlineIds=new Set(serverJournal.map(x=>x.id));
   const items=[...serverJournal,...journal.filter(x=>!onlineIds.has(x.id))].filter(x=>selectedJournal==='all'||x.type===selectedJournal);
   const more=journalCursor&&['all','update'].includes(selectedJournal)?'<button type="button" class="dialog-button" data-journal-more'+(journalRequest?' disabled':'')+'>Carregar mais atualizações</button>':'';
-  return '<section class="captain-journal" data-captain-journal><header class="captain-editorial"><div class="captain-editorial-copy"><small>NOTÍCIAS OFICIAIS DO KAIZOKU IDLE</small><h2>Jornal do <b>Morgan</b></h2><p>Eventos · Atualizações · Avisos</p></div><img src="assets/ui/captain-hd/morgan-approved.png" alt="Morgan trazendo o jornal a bordo de um navio" class="captain-morgan" draggable="false"></header>'+
+  return '<section class="captain-journal" data-captain-journal><header class="captain-editorial"><div class="captain-editorial-copy"><small>NOTÍCIAS OFICIAIS DO KAIZOKU IDLE</small><h2>Jornal do <b>Morgan</b></h2><p>Eventos · Atualizações · Avisos</p></div><img src="'+(ctx.online?'assets/ui/journal-v4/editorial.webp':'assets/ui/captain-hd/morgan-approved.png')+'" alt="Morgan trazendo o jornal a bordo de um navio" class="captain-morgan" draggable="false"></header>'+
    '<nav class="captain-tabs" aria-label="Categorias do jornal">'+tabs.map(([id,name,i])=>button(name,id,selectedJournal,i).replace('data-captain-tab','data-journal-tab')).join('')+'</nav>'+
    '<div class="captain-news">'+(items.length?items.map(journalItem).join(''):'<div class="captain-empty">'+icon('news')+'<h3>'+(journalState==='loading'||journalRequest?'Carregando o jornal…':journalState==='error'?'Jornal indisponível no momento':'Nenhuma publicação nesta categoria')+'</h3><p>'+(journalState==='error'?'Não foi possível consultar as publicações.':'Os avisos publicados aparecerão aqui.')+'</p></div>')+more+'</div></section>';
  }
@@ -96,7 +140,7 @@
    '<section class="captain-section captain-rank-section">'+sectionHead('Posição nos rankings','Posições globais por nível e poder ainda indisponíveis.','crown')+'<div class="captain-rank-facts">'+field('Ranking de nível','Indisponível','compass')+field('Ranking de poder','Indisponível','power')+'<p class="captain-muted">A Hierarquia dos Mares possui seu próprio Top 10 por cargo, nível e poder.</p></div></section>'+
    '<section class="captain-section">'+sectionHead('Combate e progresso','Seu desempenho nas batalhas e avanços.','swords')+'<div class="captain-combat-facts">'+field('Monstros derrotados',m.kills,'flag','kills')+field('Dano causado',m.damage,'attack','damage')+field('Berry recebidos',m.berry,'bag','berry')+field('Duelos PvP','Indisponível','swords')+'</div></section>';
   if(profileTab==='gear')body+='<section class="captain-section">'+sectionHead('Equipamentos atuais','Seus equipamentos, forjados em mares perigosos.','anchor')+(hidden?'<div class="captain-empty captain-private">'+icon('eye')+'<h3>Equipamentos ocultos</h3><p>A exibição está desativada nas preferências do inventário.</p></div>':'<div class="captain-equipment-grid">'+(ctx.equipment?.length?ctx.equipment.map(x=>'<'+(x.item?'button type="button"':'div')+' class="captain-equipment-card '+(x.item?'rarity-'+E(x.rarity):'is-empty')+'"'+(x.item?' data-profile-slot="'+E(x.key)+'" aria-label="'+E(x.slot+' · '+x.name)+'"':'')+'><span class="captain-equipment-art">'+(x.icon?'<img src="'+E(x.icon)+'" alt="" loading="lazy" decoding="async" draggable="false">':icon('gear'))+'</span><span class="captain-equipment-copy"><small>'+E(x.slot)+'</small><strong>'+E(x.name||'Vazio')+'</strong>'+(x.item?'<span>'+E(x.rarityName||'')+(x.gear?'':' · Nv. '+fmt(x.level))+(Number.isFinite(x.plus)?' · '+(x.plus>=0?'+':'')+x.plus:'')+'</span>':'<span>Nenhum item equipado</span>')+'</span></'+(x.item?'button':'div')+'>').join(''):'<p class="captain-muted">Nenhum equipamento selecionado.</p>')+'</div>')+'</section>';
-  if(profileTab==='wall'||profileTab==='custom'&&!ctx.online)body+='<div class="captain-empty">'+icon(profileTab==='wall'?'bubble':'shirt')+'<h3>'+(profileTab==='wall'?'Mural público':'Personalização pública')+'</h3><p>'+(profileTab==='wall'?'Mural público em desenvolvimento.':'Personalização pública do perfil em desenvolvimento.')+'</p></div>';
+  if(profileTab==='wall'||profileTab==='custom')body+='<div class="captain-empty" role="status">'+icon(profileTab==='wall'?'bubble':'shirt')+'<h3>'+(profileTab==='wall'?'Mural público':'Personalização pública')+'</h3><p>'+(profileTab==='wall'?'Mural público em desenvolvimento.':'Personalização pública do perfil em desenvolvimento.')+'</p></div>';
   return body+'</section>';
  }
  // Original vector line icons, scoped to Settings; gameplay and item artwork stay unchanged.
@@ -154,7 +198,7 @@
    (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div><p class="settings-storage-note">Preferências de áudio e exibição salvas neste navegador.</p>')+'</section></section>';
  }
  function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
- function render(panel,snapshot){unmount();ctx={...snapshot,stamp:JSON.stringify([snapshot.game.equipment,snapshot.game.preferences?.hideItems,snapshot.game.appearance96,snapshot.game.paperDollLook,snapshot.game.zoanTransformed,snapshot.game.name,snapshot.game.classId,snapshot.game.factionId,snapshot.game.hierarchyTier])};if(panel==='journal')return journalHTML();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
+ function render(panel,snapshot){unmount();ctx={...snapshot,stamp:JSON.stringify([snapshot.game.equipment,snapshot.game.preferences?.hideItems,snapshot.game.appearance96,snapshot.game.paperDollLook,snapshot.game.zoanTransformed,snapshot.game.name,snapshot.game.classId,snapshot.game.factionId,snapshot.game.hierarchyTier])};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
  function hydrate(panel){
   if(panel!=='myprofile')return;
   const target=document.getElementById('captainProfilePortrait');if(!target)return;
@@ -173,6 +217,12 @@
  function configure(options={}){redraw=options.redraw||redraw;setReducedFX=options.setReducedFX||setReducedFX;drawPortrait=options.drawPortrait||drawPortrait;apply();}
  function focusedRedraw(selector){const body=document.getElementById('dialogBody'),scroll=body?.scrollTop;redraw();if(body)body.scrollTop=scroll||0;document.querySelector(selector)?.focus({preventScroll:true});}
  document.addEventListener('click',e=>{
+  const section=e.target.closest('[data-journal-page]');
+  if(section){
+   selectJournalPage(section.dataset.journalPage);
+   if(journalPage==='news')selectedJournal='update';
+   focusedRedraw('[data-journal-page="'+journalPage+'"]');return;
+  }
   if(e.target.closest('[data-journal-more]')){if(journalCursor)getServerJournal(journalCursor);return;}
   const journalTab=e.target.closest('[data-journal-tab]');if(journalTab){selectedJournal=journalTab.dataset.journalTab;focusedRedraw('[data-journal-tab="'+selectedJournal+'"]');return;}
   const profile=e.target.closest('[data-profile-tab]');if(profile){profileTab=profile.dataset.profileTab;focusedRedraw('[data-profile-tab="'+profileTab+'"]');return;}
@@ -180,6 +230,14 @@
   const card=e.target.closest('[data-settings-card]');if(card){settingsTab='geral';settingsExpanded=card.dataset.settingsCard;focusedRedraw('[data-settings-card="'+card.dataset.settingsCard+'"]');}
  });
  document.addEventListener('change',e=>{
+  if(e.target.matches('[data-journal-optout]')){
+   const id=ctx?.online&&root.MareGameSession?.data?.character?.id;
+   if(id)try{
+    if(e.target.checked)localStorage.setItem(welcomeKey(id),'1');
+    else localStorage.removeItem(welcomeKey(id));
+   }catch{}
+   return;
+  }
   const setting=e.target.closest('[data-captain-setting]');if(setting){const id=setting.dataset.captainSetting;if(values[id]?.includes(setting.value)){prefs[id]=setting.value;store();focusedRedraw('[data-captain-setting="'+id+'"]');}return;}
   const channel=audioControls.find(c=>e.target.matches('[data-captain-'+c.mute+']'));
   if(channel){root.MareAudio?.[channel.setMute]?.(!e.target.checked);return;}
@@ -190,5 +248,5 @@
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,getPreferences:()=>({...prefs})});
+ root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,welcomeHidden,getPreferences:()=>({...prefs})});
 })(globalThis);

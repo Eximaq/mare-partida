@@ -30,7 +30,7 @@
   const professionIcon=id=>{const key=id==='commander'?'command':id;return glyphs[key]?emblem(glyph(key),key):'';};
   const emblem=(content,tone='nav')=>'<span class="crew-emblem" data-tone="'+escape(tone)+'" aria-hidden="true">'+content+'</span>';
   const tabs=[
-    ['overview','Visão geral'],['members','Membros'],
+    ['overview','Visão geral'],['members','Membros'],['profession','Profissão'],
     ['missions','Missões coletivas','Missões'],['ship','Navio e instalações','Navio'],
     ['treasury','Tesouraria'],['store','Loja'],['recruitment','Recrutamento'],
   ];
@@ -295,7 +295,8 @@
   }
   const entryMinutes=crew=>crew.blockedUntil?Math.max(0,Math.ceil((new Date(crew.blockedUntil)-new Date(crew.serverNow))/60000)):0;
   function crewShortcuts(crew,view){
-    const choices=[['directory','Listagem de tripulações'],['create','Criar tripulação'],['profession','Minha profissão']];
+    if(!crew.group&&['create','profession'].includes(view))return '<nav class="crew-shortcuts crew-return" aria-label="Retorno"><button type="button" data-crew-view="directory" aria-label="Listagem de tripulações · Voltar ao recrutamento">← Voltar ao recrutamento</button></nav>';
+    const choices=crew.group?[['directory','Listagem de tripulações']]:[['directory','Listagem de tripulações'],['create','Criar tripulação'],['profession','Minha profissão']];
     const current=view==='overview'&&!crew.group?'directory':view;
     return '<nav class="crew-shortcuts" aria-label="Acesso à tripulação">'+choices.map(([id,label])=>
       '<button type="button" data-crew-view="'+id+'" aria-pressed="'+(current===id)+'"'+disabled(id==='create'&&(!!crew.group||entryMinutes(crew)>0))+'>'+label+'</button>').join('')+'</nav>';
@@ -316,11 +317,12 @@
     const locked=remainingMinutes>0;
     if(view==='create'&&!locked){
       const form=gate.allowed?'<form data-crew-form="create" class="crew-form"><div class="crew-create-fields"><label>Nome<input name="name" maxlength="32" minlength="3" required value="'+escape(draft.name)+'" autocomplete="off"></label><label>Sigla<input name="tag" maxlength="6" minlength="2" required pattern="[A-Za-z0-9]{2,6}" value="'+escape(draft.tag)+'" autocomplete="off"></label><label>Recrutamento<select name="policy"><option value="open"'+selected('open',draft.policy)+'>Entrada livre</option><option value="approval"'+selected('approval',draft.policy)+'>Por aprovação</option></select></label><label>Nível mínimo<input name="minLevel" type="number" min="1" max="1000" value="'+Number(draft.minLevel)+'" required></label></div>'+editor.markup+'<button class="crew-button crew-primary" type="submit">Revisar criação</button></form>':!gate.vipActive&&gate.cost?button('vip-store','Ver opções de VIP',null,false,'crew-primary'):'';
-      return '<div class="crew-panel-inner">'+section('Criar tripulação',creationRequirements(gate)+form,'crew-creation')+'</div>';
+      return '<div class="crew-panel-inner">'+section('Criar tripulação',creationRequirements(gate)+(!gate.allowed&&gate.cost?empty('Atenda aos dois requisitos para continuar.'):'')+form,'crew-creation')+'</div>';
     }
     const block=locked?'<p class="crew-note" role="status">Novo vínculo disponível em '+Math.floor(remainingMinutes/60)+'h '+remainingMinutes%60+'min · '+escape(date(crew.blockedUntil))+'.</p>':'';
     const outgoing=(crew.applications||[]).filter(request=>request.direction==='own');
-    return '<div class="crew-panel-inner">'+section('Sem tripulação',block||empty('Busque uma tripulação ou funde a sua.'))+crewDirectory(crew,query,outgoing,locked)+
+    const journey='<nav class="crew-journey-actions" aria-label="Sua jornada"><button class="crew-button crew-primary" type="button" data-crew-view="create"'+disabled(locked)+'>Criar tripulação</button><button class="crew-button" type="button" data-crew-view="profession">Minha profissão</button></nav>';
+    return '<div class="crew-panel-inner crew-directory-layout"><h3 class="crew-directory-status">Sem tripulação</h3>'+crewDirectory(crew,query,outgoing,locked)+section('Sua jornada',(block||empty('Busque uma tripulação ou funde a sua.'))+journey,'crew-directory-intro')+
       contributionShop(crew,false)+section('Convites recebidos',requests(crew.invites,'invites',locked))+(outgoing.length?section('Minhas candidaturas',requests(outgoing,'outgoing')):'')+'</div>';
   }
   function bound(crew,profession,view,activeFacility,selfId,art,tools,query){
@@ -385,7 +387,7 @@
       const markup=!isOnline?section('Tripulações online',empty('Conecte seu personagem ao servidor para consultar a tripulação.')):
         phase==='loading'?section('Consultando o servidor','<p role="status">Verificando seu vínculo…</p>'):
         phase==='error'?section('Tripulações indisponíveis',empty('Não foi possível consultar o vínculo.')+button('retry','Tentar novamente')):
-        '<div class="crew-window-layout">'+crewShortcuts(data.crew,view)+'<div class="crew-main">'+
+        '<div class="crew-window-layout">'+(!data.crew.group&&['overview','directory'].includes(view)?'':crewShortcuts(data.crew,view))+'<div class="crew-main">'+
         (data.crew.group?bound(data.crew,data.profession,view,facility,selfId(),art,memberTools(),query):unbound(data.crew,data.profession,editor,view,draft,query,creation(),canWrite()))+'</div></div>';
       const html='<div class="crew-window" aria-busy="'+busy+'">'+(error?'<p class="crew-note" role="alert">'+escape(error)+'</p>':'')+markup+'</div>';
       if(!force&&html===lastPaint&&block())return;
@@ -458,7 +460,7 @@
       }
     }
     function review(title,message,action,payload,label,risky=false){
-      confirm(title,message,()=>send(action,payload),label,risky);
+      confirm(title,message,()=>send(action,payload),label,risky,null,'crew-confirm-'+action);
     }
     function updateDraft(form){
       const fields=new FormData(form);

@@ -172,7 +172,7 @@
   <script defer src="inventory-batch.js"></script>
   <script defer src="attribute-rules.js"></script>
   <script defer src="character-system.js"></script>
-<script defer src="character-catalog.js"></script>
+  <script defer src="character-catalog.js"></script>
   <script defer src="neko-system.js"></script>
   <script defer src="ushi-rules.js"></script>
   <script defer src="ushi-art-data.js"></script>
@@ -328,6 +328,9 @@
   <script defer src="weekly-admirals.js"></script>
   <script defer src="weekly-admiral-art.js"></script>
   <script defer src="weekly-boss-ui.js"></script>
+  <link rel="stylesheet" href="kingdom-war-ui.css">
+  <script defer src="kingdom-war.js"></script>
+  <script defer src="kingdom-war-ui.js"></script>
   <link rel="stylesheet" href="god-valley-war-ui.css">
   <script defer src="god-valley-war-ui.js"></script>
   <script defer src="sword-compendium-ui.js"></script>
@@ -337,7 +340,7 @@
   <script defer src="crew-ui.js"></script>
   <script defer src="social-ui.js"></script>
   <script defer src="market-online-ui.js"></script>
-<link rel="stylesheet" href="game-loading.css">
+  <link rel="stylesheet" href="game-loading.css">
   <script defer src="game-loading.js"></script>
   <script defer src="fruit-body-aura.js"></script>
   <script defer src="game.js"></script>
@@ -349,13 +352,14 @@
   <link rel="stylesheet" href="compendium-hd.css" />
   <link rel="stylesheet" href="honors-hd.css" />
   <link rel="stylesheet" href="voyage-hd.css" />
-  <link rel="stylesheet" href="creation-selection.css">
+<link rel="stylesheet" href="captain-hd.css">
+<link rel="stylesheet" href="creation-selection.css">
   <link rel="stylesheet" href="gameplay-harmony.css">
   <link rel="stylesheet" href="haki-mastery.css">
   <link rel="stylesheet" href="boss-dungeons.css">
   <link rel="stylesheet" href="ui-finishing.css">
-<link rel="stylesheet" href="party.css">
-<link rel="stylesheet" href="crew-ui.css">
+  <link rel="stylesheet" href="party.css">
+  <link rel="stylesheet" href="crew-ui.css">
   <link rel="stylesheet" href="social-ui.css">
   <link rel="stylesheet" href="market-online-ui.css">
   <link rel="stylesheet" href="hud-nautical.css">
@@ -365,6 +369,10 @@
   <link rel="stylesheet" href="nautical-windows.css">
   <link rel="stylesheet" href="hud-glass.css">
   <link rel="stylesheet" href="hud-mobile.css" media="(max-width: 760px), (max-width: 950px) and (max-height: 520px)">
+  <link rel="stylesheet" href="rebrand-adventure.css">
+  <link rel="stylesheet" href="rebrand-social.css">
+  <link rel="stylesheet" href="rebrand-character.css">
+  <link rel="stylesheet" href="rebrand-progression.css">
 </head>
 <body>
   <section id="gameLoading" aria-labelledby="loading-title" data-state="loading">
@@ -427,17 +435,69 @@
           <strong id="hudHierarchyTitle"></strong>
           <span id="hudFactionName"></span>
         </div>
-        <div class="profile-level"><span>Nv.</span><strong id="miniLevel">1</strong></div>
+        <div class="profile-level-group">
+          <button type="button" id="hudVip" class="vip-badge" data-kairoseki-open aria-label="VIP inativo. Abrir Loja de Kairoseki." hidden>
+            <img src="assets/ui/character-hud/hd/vip-crown.webp" width="30" height="28" alt=""><span>VIP</span>
+          </button>
+          <div class="profile-level"><span>Nv.</span><strong id="miniLevel">1</strong></div>
+        </div>
+        <div class="hud-attributes"><button type="button" id="attributePointsHud" data-panel="character" title="Distribuir atributos">0 pontos</button></div>
       </div>
       <div class="hud-meta"><div class="profile-power"><span>Poder</span><strong id="miniPower">0</strong></div><span id="hudClassName"></span></div>
       <div class="hud-rank-metadata" hidden aria-hidden="true"><img id="hudRankArt" alt="" hidden><span id="hudRankInsignia" hidden></span><span id="hudHierarchyTier"></span></div>
       <div class="hud-vitals">
-        <div class="parchment-meter parchment-hp" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="mini-meter"><i id="miniHP"></i></span><span class="parchment-meter-label">HP</span><b id="miniHPText">100 / 100</b></div>
-        <div class="parchment-meter parchment-energy" role="meter" aria-label="Energia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="mini-meter"><i id="miniEnergy"></i></span><span class="parchment-meter-label">EN</span><b id="miniEnergyText">70 / 70</b></div>
-        <div class="parchment-meter parchment-xp" role="meter" aria-label="Experiência" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="mini-meter"><i id="miniXP"></i></span><span class="parchment-meter-label">XP</span><b id="miniXPText">0 / 80</b></div>
+        <div class="parchment-meter parchment-hp" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <span class="mini-meter"><i id="miniHP"></i></span>
+          <svg class="status-icon" width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <circle cx="16" cy="16" r="14.5" fill="#1C191D" stroke="#D4AF37" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="12.5" stroke="#991B1B" stroke-width="1" stroke-opacity="0.7"/>
+            <defs><linearGradient id="hpHeartGrad" x1="16" y1="9" x2="16" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FB7185"/><stop offset="50%" stop-color="#E11D48"/><stop offset="100%" stop-color="#881337"/></linearGradient></defs>
+            <path d="M16 24.2C16 24.2 8 18.9 8 13.4C8 10.8 10.1 8.8 12.6 8.8C14.1 8.8 15.4 9.5 16 10.6C16.6 9.5 17.9 8.8 19.4 8.8C21.9 8.8 24 10.8 24 13.4C24 18.9 16 24.2 16 24.2Z" fill="url(#hpHeartGrad)"/>
+          </svg>
+          <span class="parchment-meter-label">HP</span><b id="miniHPText">100 / 100</b>
+        </div>
+        <div class="parchment-meter parchment-energy" role="meter" aria-label="Energia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <span class="mini-meter"><i id="miniEnergy"></i></span>
+          <svg class="status-icon" width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <circle cx="16" cy="16" r="14.5" fill="#1C191D" stroke="#D4AF37" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="12.5" stroke="#7E22CE" stroke-opacity="0.7"/>
+            <defs><linearGradient id="enBoltGrad" x1="13" y1="7" x2="19" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#E9D5FF"/><stop offset="0.48" stop-color="#A855F7"/><stop offset="1" stop-color="#6B21A8"/></linearGradient></defs>
+            <path d="M15 6.5 9 18h6l-1 8 10-14h-7l3-5.5z" fill="url(#enBoltGrad)" stroke="#C084FC" stroke-width="0.6" stroke-linejoin="round"/>
+          </svg>
+          <span class="parchment-meter-label">EN</span><b id="miniEnergyText">70 / 70</b>
+        </div>
+        <div class="parchment-meter parchment-xp" role="meter" aria-label="Experiência" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="mini-meter"><i id="miniXP"></i></span>
+          <svg class="status-icon" width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <circle cx="16" cy="16" r="14.5" fill="#1C191D" stroke="#D4AF37" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="12.5" stroke="#B7791F" stroke-opacity="0.7"/>
+            <defs><linearGradient id="xpStarGrad" x1="13" y1="6" x2="20" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0B3"/><stop offset="0.48" stop-color="#FBBF24"/><stop offset="1" stop-color="#B86616"/></linearGradient></defs>
+            <path d="m16 6 3.1 6.5 7.2 1-5.2 5.1 1.3 7.2-6.4-3.4-6.4 3.4 1.3-7.2-5.2-5.1 7.2-1z" fill="url(#xpStarGrad)" stroke="#FCD46D" stroke-width="0.6" stroke-linejoin="round"/>
+            <path d="m16 6 0 10.8-10.3-3.3 7.2-1z" fill="#FFF7D6" fill-opacity="0.28"/>
+          </svg>
+          <span class="parchment-meter-label">XP</span><b id="miniXPText">0 / 80</b>
+        </div>
       </div>
       <div class="hud-resources">
-        <div class="profile-berry"><span class="berry-coin" aria-hidden="true"></span><span>Berry</span><strong id="miniGold" title="Berry">0</strong></div>
+        <div class="profile-berry">
+          <svg class="berry-coin" width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="berryRimGrad" x1="7" y1="3" x2="25" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF2AB"/><stop offset="0.3" stop-color="#F8C54C"/><stop offset="0.65" stop-color="#B86713"/><stop offset="1" stop-color="#FFE399"/></linearGradient>
+              <radialGradient id="berryFaceGrad" cx="0" cy="0" r="1" gradientTransform="translate(12 10) rotate(60) scale(20)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFDD73"/><stop offset="1" stop-color="#D88B20"/></radialGradient>
+            </defs>
+            <circle cx="16" cy="16.5" r="14.5" fill="#72400E"/>
+            <circle cx="16" cy="16" r="14" fill="url(#berryRimGrad)" stroke="#FFEAA2"/>
+            <circle cx="16" cy="16" r="11.5" fill="url(#berryFaceGrad)" stroke="#A96215"/>
+            <circle cx="16" cy="16" r="12.6" stroke="#FFF0A6" stroke-dasharray="1 2.3" stroke-width="0.8"/>
+            <path d="M12 8.5h5.5c5 0 5.5 7.5-.5 7.5H12m0 0h5.5c6 0 6 7.5 0 7.5H12m1-15v15M10 12h5M10 20h5M16 6v3m0 14v3" stroke="#9D5413" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 8h5.5c5 0 5.5 7.5-.5 7.5H12m0 0h5.5c6 0 6 7.5 0 7.5H12m1-15v15" stroke="#FFF1AE" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Berry</span><strong id="miniGold" title="Berry">0</strong>
+        </div>
+        <div id="hudKairoseki" class="profile-kairoseki" hidden>
+          <img src="assets/ui/character-hud/hd/kairoseki.webp" width="24" height="24" alt="">
+          <span>Kairoseki</span><strong id="miniKairoseki">0</strong>
+        </div>
       <div id="miniWillpower" class="profile-resource haki-will hidden" role="meter" aria-label="Força de Vontade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span>Vontade</span><span class="mini-meter"><i id="willpowerFill"></i></span><b id="willpowerText">100 / 100</b></div>
       </div>
       <div id="miniTalentResource" class="profile-resource talent-resource hidden"><span id="miniTalentLabel">Vigor</span><span class="mini-meter"><i id="miniTalentFill"></i></span><b id="miniTalentText"></b></div>
@@ -447,8 +507,11 @@
         <button type="button" id="hakiKing" aria-label="Haki do Rei (K)" aria-keyshortcuts="K"><img class="haki-icon" src="assets/haki/mastery/conqueror.png" width="32" height="32" alt=""><kbd>K</kbd><span class="haki-cooldown-sweep" aria-hidden="true"></span><span class="haki-quick-state" aria-hidden="true"></span></button>
         <span id="hakiQuickStatus" class="haki-quick-caption">Haki pronto</span>
       </div>
-      <div class="hud-attributes"><button type="button" id="attributePointsHud" data-panel="character" title="Distribuir atributos">0 pontos</button></div>
       <span id="crewHudIdentity" class="crew-hud-identity" hidden></span>
+      <div id="hudActiveBoosts" class="hud-active-boosts" role="group" aria-label="Boosts ativos" hidden>
+        <div id="hudBoostXp" class="hud-boost" data-boost="xp" hidden><img src="assets/ui/contracts-hd/kairoseki-xp.webp" alt="XP" width="14" height="14"><b></b><time aria-label="Tempo restante do Boost de XP" role="timer"></time></div>
+        <div id="hudBoostDrop" class="hud-boost" data-boost="drop" hidden><img src="assets/ui/contracts-hd/kairoseki-drop.webp" alt="" width="14" height="14"><b></b><time aria-label="Tempo restante do Boost de Drop" role="timer"></time></div>
+      </div>
       <section id="characterPoster" class="character-poster" hidden aria-label="Cartaz do personagem">
         <div class="wanted-sheet">
           <img class="wanted-paper" src="assets/ui/character-hud/hd/poster.png" width="448" height="600" alt="Cartaz de procurado em pergaminho" draggable="false">
@@ -510,11 +573,21 @@
           <div class="world-hint" id="worldHint">Clique para caminhar · Clique nos NPCs para interagir</div><div class="world-command"><button id="returnLobby" type="button" class="hidden">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="4" r="2"/><path d="M12 6v15M8.5 9h7M3 14c1 4 4 6 9 7 5-1 8-3 9-7M3 17v-3l3 1m12 0 3-1v3"/></svg>
             Voltar ao porto
-          </button><button id="huntRoute" type="button" class="hidden" data-panel="hunt">ROTA & RECOMPENSAS</button></div><div class="npc-tooltip hidden" id="npcTooltip"></div>
+          </button><button id="huntRoute" type="button" class="hidden" data-panel="hunt" data-notification="hunt">ROTA & RECOMPENSAS</button></div><div class="npc-tooltip hidden" id="npcTooltip"></div>
         </div>
-        <nav id="mainMenu" class="bottom-nav" aria-label="Menu principal"><button type="button" data-panel="inventory" aria-label="Inventário" aria-keyshortcuts="I"><img src="assets/ui/nav-menu/inventory.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Inventário (I)</span></button><button type="button" data-panel="forge" aria-label="Forja" aria-keyshortcuts="F"><img src="assets/ui/nav-menu/forge.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Forja (F)</span></button><div class="character-menu-anchor"><button type="button" id="characterMenuTrigger" data-notification="character" data-panel="character" data-character-menu-trigger aria-label="Personagem" aria-keyshortcuts="P" aria-haspopup="menu" aria-expanded="false" aria-controls="characterQuickMenu"><img src="assets/ui/nav-menu/character.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Personagem (P)</span></button><div id="characterQuickMenu" class="character-quick-menu hidden" role="menu" aria-label="Seções do personagem"><button type="button" role="menuitem" data-character-section="status" data-notification="status"><img src="icones_menu_pirata/png/48/personagem.png" alt=""><span>Personagem<small>Status e atributos</small></span></button><button type="button" role="menuitem" data-character-section="talents" data-notification="talents"><img src="assets/ui/character-menu/talents.png" alt="" draggable="false"><span>Talentos<small>Árvore de habilidades</small></span></button><button type="button" role="menuitem" data-character-section="achievements" data-notification="achievements"><img src="assets/ui/character-menu/achievements.png" alt="" draggable="false"><span>Conquistas<small>Feitos e recompensas</small></span></button><button type="button" role="menuitem" data-character-section="haki"><img src="assets/haki/mastery/armament.png" alt=""><span>Haki<small id="characterMenuHakiHint">Requisitos de despertar</small></span></button><button type="button" role="menuitem" data-character-section="akuma"><img src="assets/ui/character-menu/akuma.png" alt="" draggable="false"><span>Akuma no Mi<small>Compêndio de frutas</small></span></button><button type="button" role="menuitem" data-character-section="swords"><img src="assets/ui/sword-compendium/yoru-fragment.webp" alt="" draggable="false"><span>Espadas<small>Compêndio de Espadas</small></span></button><button type="button" role="menuitem" data-character-section="hierarchy" data-notification="hierarchy"><img src="assets/ui/hierarchy/pirate-flag.png" alt="" draggable="false"><span>Hierarquia dos Mares<small>Cargos e ranking global</small></span></button></div></div><div class="character-menu-anchor modes-menu-anchor"><button type="button" id="modesMenuTrigger" data-panel="modes" data-modes-menu-trigger aria-label="Abrir menu Modos de Jogo" aria-keyshortcuts="M" aria-haspopup="menu" aria-expanded="false" aria-controls="modesQuickMenu"><img src="assets/ui/nav-menu/modes.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Modos de jogo (M)</span></button><div id="modesQuickMenu" class="character-quick-menu modes-quick-menu hidden" role="menu" aria-label="Modos de Jogo"><button type="button" role="menuitem" data-quick-mode="map"><img src="icones_menu_pirata/png/48/mapa.png" alt=""><span>Mapa do Arquipélago<small>Ilhas e expedições</small></span></button><button type="button" role="menuitem" id="goodValleyMenu" data-good-valley-enter><img src="assets/good-valley/faction-coin.png" alt=""><span>God Valley<small>5 por facção · Todos os dias às 18h</small></span></button><button type="button" role="menuitem" data-quick-mode="prison"><img src="assets/ui/modes/impel-down.svg" alt=""><span>Impel Down<small>100 andares · Duelo por andar</small></span></button></div></div><button type="button" data-panel="contracts" aria-label="Contratos" aria-keyshortcuts="C"><img src="assets/ui/nav-menu/contracts.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Contratos (C)</span></button><div class="character-menu-anchor captain-menu-anchor"><button type="button" id="captainMenuTrigger" data-panel="captain" data-captain-menu-trigger aria-label="Abrir Central do Navegante" aria-haspopup="menu" aria-expanded="false" aria-controls="captainQuickMenu"><img src="assets/ui/nav-menu/captain.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Configurações</span></button><div id="captainQuickMenu" class="character-quick-menu captain-quick-menu hidden" role="menu" aria-label="Central do Navegante"><button type="button" role="menuitem" data-captain-section="journal"><span class="character-section-glyph" aria-hidden="true">▤</span><span>Jornal<small>Eventos e anúncios</small></span></button><button type="button" role="menuitem" data-captain-section="myprofile"><img src="icones_menu_pirata/png/48/personagem.png" alt="" draggable="false"><span>Meu Perfil<small>Estatísticas e progresso</small></span></button><button type="button" role="menuitem" data-captain-section="settings"><img src="icones_menu_pirata/png/48/configuracoes.png" alt="" draggable="false"><span>Configurações<small>Áudio, gráficos e interface</small></span></button></div></div></nav>
+        <nav id="mainMenu" class="bottom-nav" aria-label="Menu principal"><button type="button" data-panel="inventory" aria-label="Inventário" aria-keyshortcuts="I"><img src="assets/ui/nav-menu/inventory.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Inventário (I)</span></button><button type="button" data-panel="forge" data-notification="forge" aria-label="Forja" aria-keyshortcuts="F"><img src="assets/ui/nav-menu/forge.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Forja (F)</span></button><div class="character-menu-anchor"><button type="button" id="characterMenuTrigger" data-notification="character" data-panel="character" data-character-menu-trigger aria-label="Personagem" aria-keyshortcuts="P" aria-haspopup="menu" aria-expanded="false" aria-controls="characterQuickMenu"><img src="assets/ui/nav-menu/character.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Personagem (P)</span></button><div id="characterQuickMenu" class="character-quick-menu hidden" role="menu" aria-label="Seções do personagem"><button type="button" role="menuitem" data-character-section="status" data-notification="status"><img src="icones_menu_pirata/png/48/personagem.png" alt=""><span>Personagem<small>Status e atributos</small></span></button><button type="button" role="menuitem" data-character-section="talents" data-notification="talents"><img src="assets/ui/character-menu/talents.png" alt="" draggable="false"><span>Talentos<small>Árvore de habilidades</small></span></button><button type="button" role="menuitem" data-character-section="achievements" data-notification="achievements"><img src="assets/ui/character-menu/achievements.png" alt="" draggable="false"><span>Conquistas<small>Feitos e recompensas</small></span></button><button type="button" role="menuitem" data-character-section="haki"><img src="assets/haki/mastery/armament.png" alt=""><span>Haki<small id="characterMenuHakiHint">Requisitos de despertar</small></span></button><button type="button" role="menuitem" data-character-section="akuma"><img src="assets/ui/character-menu/akuma.png" alt="" draggable="false"><span>Akuma no Mi<small>Compêndio de frutas</small></span></button><button type="button" role="menuitem" data-character-section="swords"><img src="assets/ui/sword-compendium/yoru-fragment.webp" alt="" draggable="false"><span>Espadas<small>Compêndio de Espadas</small></span></button><button type="button" role="menuitem" data-character-section="hierarchy" data-notification="hierarchy"><img src="assets/ui/hierarchy/pirate-flag.png" alt="" draggable="false"><span>Hierarquia dos Mares<small>Cargos e ranking global</small></span></button></div></div><div class="character-menu-anchor modes-menu-anchor"><button type="button" id="modesMenuTrigger" data-notification="modes" data-panel="modes" data-modes-menu-trigger aria-label="Abrir menu Modos de Jogo" aria-keyshortcuts="M" aria-haspopup="menu" aria-expanded="false" aria-controls="modesQuickMenu"><img src="assets/ui/nav-menu/modes.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Modos de jogo (M)</span></button><div id="modesQuickMenu" class="character-quick-menu modes-quick-menu hidden" role="menu" aria-label="Modos de Jogo">
+<button type="button" role="menuitem" data-quick-mode="map"><img src="icones_menu_pirata/png/48/mapa.png" alt=""><span>Mapa do Arquipélago<small>Ilhas e expedições</small></span></button>
+<button type="button" role="menuitem" data-quick-mode="prison" data-notification="prison"><img src="assets/ui/modes/impel-down.svg" alt=""><span>Impel Down<small>Prisão de 100 andares</small></span></button>
+<button type="button" role="menuitem" data-quick-mode="dungeons" data-notification="dungeons"><img src="assets/ui/contracts-hd/boss.png" alt=""><span>Masmorra de Chefes<small>Confrontos únicos</small></span></button>
+<button type="button" role="menuitem" id="weeklyBossMenu" hidden><img src="assets/ui/modes/weekly-boss.svg" alt=""><span>Boss Semanal<small>Marineford</small></span></button>
+<button type="button" role="menuitem" id="goodValleyMenu" data-good-valley-enter><img src="assets/good-valley/faction-coin.png" alt=""><span>God Valley<small>5 por facção · Todos os dias às 18h</small></span></button>
+<button type="button" role="menuitem" id="swordEventMenu" hidden><img src="assets/ui/modes/seven-blades.svg" alt=""><span>Desafio das Sete Lâminas<small>Rotação diária</small></span></button>
+</div></div><button type="button" data-panel="contracts" data-notification="contracts" aria-label="Contratos" aria-keyshortcuts="C"><img src="assets/ui/nav-menu/contracts.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Contratos (C)</span></button><div class="character-menu-anchor captain-menu-anchor"><button type="button" id="captainMenuTrigger" data-panel="captain" data-captain-menu-trigger aria-label="Abrir Central do Navegante" aria-haspopup="menu" aria-expanded="false" aria-controls="captainQuickMenu"><img src="assets/ui/nav-menu/captain.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Configurações</span></button><div id="captainQuickMenu" class="character-quick-menu captain-quick-menu hidden" role="menu" aria-label="Central do Navegante"><button type="button" role="menuitem" data-captain-section="journal"><span class="character-section-glyph" aria-hidden="true">▤</span><span>Jornal do Morgan<small>Eventos e anúncios</small></span></button><button type="button" role="menuitem" data-captain-section="myprofile"><img src="icones_menu_pirata/png/48/personagem.png" alt="" draggable="false"><span>Meu Perfil<small>Estatísticas e progresso</small></span></button><button type="button" role="menuitem" data-captain-section="settings"><img src="icones_menu_pirata/png/48/configuracoes.png" alt="" draggable="false"><span>Configurações<small>Áudio, gráficos e interface</small></span></button></div></div></nav>
       <div class="action-panel" role="toolbar" aria-label="Habilidades e consumíveis">
         <button id="devLauncher" data-dev-open type="button" title="Laboratório temporário (F8)" aria-label="Abrir laboratório DEV (F8)">DEV</button>
+          <div id="appearanceAnimationStatus" class="appearance-animation-status" hidden>
+            <button type="button" id="appearanceAnimationButton"><progress id="appearanceAnimationProgress" aria-hidden="true"></progress><span id="appearanceAnimationLabel" hidden></span></button>
+          </div>
           <div class="action-heading"><span>HABILIDADES E COMANDOS</span><span>TECLAS <b>1–3</b> AKUMA · <b>4–5</b> CLASSE · <b>T</b> · <b>Q</b></span></div>
           <div class="action-row">
             <div class="skill-group" id="classSkillGroup" aria-label="Habilidades de classe"><small>CLASSE</small><div>
@@ -526,7 +599,7 @@
              <button class="skill-button zoan-toggle hidden" id="zoanTransform" title="Transformar (T)" aria-keyshortcuts="T" aria-pressed="false"><span class="skill-icon" id="zoanTransformIcon"></span><span class="keycap">T</span></button>
             </div></div><div class="hotbar-divider"></div>
             <button type="button" class="skill-button potion-button" id="usePotion" title="Usar poção (Q)" aria-label="Usar poção de vida" aria-keyshortcuts="Q" aria-describedby="potionCount">
-              <span class="skill-icon"><img src="assets/ui/hud-potions/bottle.png" alt="" draggable="false"></span>
+              <span class="skill-icon"><img src="assets/ui/items-hd/potion.png" alt="" draggable="false"></span>
               <span class="keycap" aria-hidden="true">Q</span>
               <span class="potion-count" id="potionCount">3</span>
             </button>
@@ -558,7 +631,7 @@
       </section>
 
       <aside class="right-panel side-panel" aria-label="Painel flutuante da expedição"><div class="floating-title"><span>◈ EXPEDIÇÃO & CONTRATOS</span><button type="button" data-close-window="expedition" aria-label="Fechar expedição">×</button></div>
-        <section class="panel-block expedition-card"><div class="section-heading"><span>Estatísticas</span></div><div class="expedition-badge"><span class="crossed-blades">⚔</span><div><small>STATUS DA EXPEDIÇÃO</small><strong id="expeditionState">CAÇANDO</strong></div><div class="expedition-since" id="sessionTimer">00:00</div></div><div class="expedition-grid"><div><small>INIMIGOS</small><b id="killsCount">0</b></div><div><small>CHEFES</small><b id="bossCount">0</b></div><div><small>BERRY GANHOS</small><b id="goldEarned">0</b></div><div><small>DANO TOTAL</small><b id="damageTotal">0</b></div></div></section>
+        <section class="panel-block expedition-card"><div class="section-heading"><span>Estatísticas</span></div><div class="expedition-badge"><span class="crossed-blades">⚔</span><div><small>STATUS DA EXPEDIÇÃO</small><strong id="expeditionState">CAÇANDO</strong></div><div class="expedition-since" id="sessionTimer">00:00</div></div><div class="expedition-grid"><div><small title="Inimigos derrotados no total do personagem">INIMIGOS</small><b id="killsCount">0</b></div><div><small title="Chefes derrotados no total do personagem">CHEFES</small><b id="bossCount">0</b></div><div><small title="Berry ganhos nesta sessão">BERRY GANHOS</small><b id="goldEarned">0</b></div><div><small title="Dano acumulado do personagem">DANO TOTAL</small><b id="damageTotal">0</b></div></div></section>
         <section class="panel-block rates-card"><div class="section-heading"><span>EFICIÊNCIA DE CAÇA</span><span class="micro-light">● AO VIVO</span></div><div class="rate-line"><div><span>EXPERIÊNCIA / H</span><b id="xpPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-line"><div><span>Berry / H</span><b id="goldPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-footnote">Projeção após 20 segundos de atividade.</div></section>
         <section class="panel-block quest-card"><div class="section-heading"><span>JORNADA E CONTRATOS</span><span class="contract-mark">◈</span></div><div id="questList" class="quest-list"></div></section>
         <section class="panel-block loot-card"><div class="section-heading"><span>ÚLTIMOS ESPÓLIOS</span><button class="text-button" data-panel="inventory">ABRIR BOLSA ↗</button></div><div id="lootList" class="loot-list"><div class="empty-note">Sua próxima descoberta aparecerá aqui.</div></div></section>
@@ -568,7 +641,7 @@
     <button id="chatCornerToggle" class="chat-corner-toggle" type="button" aria-label="Abrir canal local (L)" title="Canal local (L)"><img src="assets/ui/port-chat/helm.png" width="22" height="22" alt=""> <span>Canal</span> <kbd>L</kbd></button>
     <div id="toastContainer" class="toast-container"></div>
     <div id="lootNotices" class="loot-notices toast-container" aria-label="Itens recebidos"></div>
-    <div id="panelOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Janela de jogo"><div class="dialog"><div class="dialog-header"><div><small>KAIZOKU IDLE · MENU</small><h2 id="dialogTitle">Inventário</h2></div><div id="inventoryHeadMeta" class="inv-header-meta hidden"></div><button id="closePanel" class="close-button" aria-label="Fechar janela">×</button></div><div id="dialogBody" class="dialog-body"></div></div></div>
+    <div id="panelOverlay" class="overlay hidden hud-density" role="dialog" aria-modal="true" aria-label="Janela de jogo"><div class="dialog"><div class="dialog-header"><div><small>KAIZOKU IDLE · MENU</small><h2 id="dialogTitle">Inventário</h2></div><div id="inventoryHeadMeta" class="inv-header-meta hidden"></div><span id="crewContributionBalance" class="crew-header-wallet" title="Moedas de Contribuição" hidden></span><button id="closePanel" class="close-button" aria-label="Fechar janela">×</button></div><div id="dialogBody" class="dialog-body"></div></div></div>
     <div id="startOverlay" class="overlay creation-overlay hud-density" role="dialog" aria-modal="true" aria-label="Criação de personagem">
       <div class="creation-dialog">
         <div class="creation-top">
@@ -608,12 +681,17 @@
     </div>
   </div>
   <dialog id="cobyOfferDialog" class="coby-offer-dialog" aria-label="Oferta de Coby — Visual Completo">
-    <div class="coby-offer-toolbar">
-      <button type="button" id="cobyOfferClose" aria-label="Fechar oferta" autofocus>×</button>
-    </div>
+    <header class="v4-offer-header"><h2>Coby — Visual Completo</h2>
+      <button type="button" id="cobyOfferClose" aria-label="Fechar oferta" autofocus>×</button></header>
     <div class="coby-offer-art">
-      <img id="cobyOfferArt" data-src="assets/ui/coby-offer/offer.png" width="1122" height="1402" alt="Coby da Tripulação da Alvida. Visual Completo para todas as classes." draggable="false">
-      <button type="button" id="cobyOfferBuy" aria-describedby="cobyOfferStatus" disabled></button>
+      <img id="cobyOfferArt" data-src="assets/ui/rebrand-v4/coby-portrait.webp" width="616" height="674" alt="Coby com o uniforme da tripulação da Alvida">
+      <section class="coby-offer-details">
+        <h3>Coby</h3><em>Tripulação da Alvida</em>
+        <ul><li>Visual completo</li><li>Todas as classes</li><li>Negociável</li></ul>
+        <p>Altera a aparência e as animações. Os atributos e habilidades vêm do equipamento.</p>
+        <div class="coby-price"><strong id="cobyOfferPrice"></strong><small>Entrega na mochila</small></div>
+        <button type="button" id="cobyOfferBuy" aria-describedby="cobyOfferStatus" disabled>Comprar</button>
+      </section>
     </div>
     <p id="cobyOfferStatus" class="coby-offer-status" role="status" aria-live="polite"></p>
   </dialog>

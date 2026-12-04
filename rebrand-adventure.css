@@ -1,0 +1,182 @@
+/* V4, HUD-001 through HUD-019. Keep layouts attached to the live game controls. */
+#app #panelOverlay:is(.talents-hd-mode,.forge-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode,.inventory-mode).hud-density,
+#app #panelOverlay.inventory-mode.pirate-hd,
+:is(#swordEventDialog,#weeklyBossDialog).event-dialog {
+ --adv-frame:#98723a; --adv-line:#80623887; --adv-paper:#f6ead3;
+ --adv-glass:linear-gradient(120deg,#151719f5,#0d1013ef 65%,#151518f5);
+ --adv-title:Georgia,Cambria,serif;
+}
+#app #panelOverlay.hud-density:is(.talents-hd-mode,.forge-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode)[data-ui-panel] > .dialog,
+#app #panelOverlay.inventory-mode.pirate-hd .op-inventory-shell,
+:is(#swordEventDialog,#weeklyBossDialog).event-dialog {
+ background:var(--adv-glass); border:1px solid var(--adv-frame);border-radius:13px;
+ box-shadow:inset 0 0 0 3px #0f1012,inset 0 0 0 4px #ae844a42,0 12px 48px #0009;
+}
+#app #panelOverlay.hud-density:is(.talents-hd-mode,.forge-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode)[data-ui-panel] .dialog-header,
+#app #panelOverlay.inventory-mode.pirate-hd .op-topbar,
+:is(#swordEventDialog,#weeklyBossDialog).event-dialog .event-header {
+ background-color:#141518;background-image:url('assets/ui/rebrand-adventure/header-compass.png');
+ background-repeat:no-repeat;background-position:center;background-size:min(28%,290px) auto;
+ border-bottom:1px solid var(--adv-line);
+}
+#app #panelOverlay.hud-density:is(.talents-hd-mode,.forge-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode)[data-ui-panel] #dialogTitle,
+:is(#swordEventDialog,#weeklyBossDialog).event-dialog .event-header h2 {
+ color:var(--adv-paper);font:700 clamp(18px,1.6vw,24px)/1.15 var(--adv-title);letter-spacing:.01em;
+}
+#app #panelOverlay.inventory-mode.pirate-hd {
+ & .op-topbar{position:relative;padding:5px 12px;min-height:46px;align-items:center;justify-content:flex-start}
+ & .op-title-banner{position:static;inset:auto;transform:none;border:0;border-image:none;box-shadow:none;background:none;padding:0}
+ & .op-title-banner h2{display:flex;align-items:center;gap:8px;margin:0;font:700 22px/1.1 var(--adv-title);color:var(--adv-paper)}
+ & .op-title-banner h2 img{display:block;position:static;width:29px;height:29px;object-fit:contain;transform:none}
+ & .op-tabs [aria-pressed=true]{border-color:#d3ab64;background:linear-gradient(#443923,#27231e);color:#ffdf9b}
+}
+#app #panelOverlay.hud-density.talents-hd-mode {
+ & .dialog-header .talent-heading{display:flex;align-items:center;gap:8px}
+ & .talent-heading .talent-class-panel{display:flex;flex-direction:row;align-items:center;padding:2px 8px;gap:6px;border:0;background:none}
+ & .talent-heading .talent-class-medallion{width:34px;height:34px;flex:none}
+ & .talent-heading .talent-class-panel p{display:none}
+ & .talent-hd-window .constellation-workspace,& .talent-hd-window:not(.has-selection) .constellation-workspace{grid-template-rows:minmax(0,1fr)}
+ & .talent-hd-window .talent-tree-panel{grid-area:1 / 1}
+ @media(max-width:760px){& .talent-hd-window.has-selection .talent-inspector{grid-area:1 / 1}}
+ & :is(.talent-tree-panel,.talent-inspector){border-color:var(--adv-line)}
+ & .constellation-canvas .v4-tree-band{position:absolute;left:32px;right:32px;height:150px;border:2px solid #af945459;background:#60798c21;border-radius:14px;pointer-events:none;text-align:center}
+ & .v4-tree-band b,& .v4-tree-branch,& .v4-tree-tier{padding:2px 7px;border:1px solid #ad8957;border-radius:7px;background:#111518e8;color:#eedba9;font:700 15px/1.2 var(--adv-title);white-space:nowrap}
+ & .v4-tree-band b{position:relative;top:-.7em}
+ & .v4-tree-branch,& .v4-tree-tier{position:absolute;pointer-events:none;z-index:1}
+ & .v4-tree-branch{transform:translateX(-50%)}
+ & .v4-tree-tier{left:1px}
+ & .talent-inspector h3{color:var(--adv-paper);font:700 20px/1.2 var(--adv-title)}
+ @media(min-width:761px){
+  & .talent-hd-window .constellation-workspace{grid-template-columns:minmax(0,1fr) clamp(215px,25%,330px)}
+  & .talent-hd-window:not(.has-selection) .constellation-workspace{grid-template-columns:minmax(0,1fr)}
+ }
+ @media(max-width:640px){& .talent-heading .talent-class-panel{display:none}}
+}
+#app #panelOverlay.hud-density.forge-hd-mode {
+ @media(min-width:1101px){
+  & [data-forge-view=upgrade] .forge2-layout{grid-template-columns:minmax(180px,23%) minmax(0,1fr) minmax(145px,20%)}
+  & .forge-upgrade-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,max-content);align-content:start;gap:2px 6px}
+  & .forge-upgrade-summary>*{grid-column:1/-1}
+  & [data-forge-view=upgrade] .forge-upgrade-summary>.forge2-refinement{grid-column:1/-1;margin:0;padding:2px 0;min-height:0}
+  & .forge-upgrade-summary .forge-anvil-stage{height:66px}
+  & .forge-upgrade-summary>.forge2-preview{grid-column:1/-1;justify-self:stretch;width:100%;max-width:none;box-sizing:border-box;margin:0}
+  & .forge-upgrade-summary>.forge2-costs{grid-column:1}
+  & .forge-upgrade-summary>.forge2-chance{grid-column:2;align-self:center}
+  & .forge-upgrade-summary>.forge-chance-meter{height:4px}
+  & .forge-upgrade-summary>.forge2-preview>div>*{padding-block:3px}
+ }
+ & .forge2-shell :is(.forge2-selection,.forge2-operation,.forge-reference-sidebar){border-color:var(--adv-line);background:#1617199c}
+ & .forge2-tabs [aria-selected=true]{background:linear-gradient(#554329,#2b251b);border-color:#d2a454;color:#ffe1a0}
+ & .forge2-operation-content .forge2-preview{padding:4px 8px;background:#080a0c63;border:1px solid var(--adv-line);border-radius:6px}
+ & .forge-reference-sidebar .forge-hd-art{position:relative;flex:1;min-height:0;margin:0;border-color:var(--adv-line)}
+ @media(min-width:981px){
+  & .forge-fusion-equipment .forge2-fusion-materials{position:relative}
+  & .forge-fusion-equipment .forge2-material-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;gap:22px 6px;padding:0 8px;width:100%;box-sizing:border-box}
+  & .forge-fusion-equipment .forge2-fusion-arrow{position:absolute;right:-13px;top:30%;transform:rotate(-90deg);pointer-events:none;z-index:1}
+ }
+ & .forge-hd-art figcaption{position:absolute;inset:auto 0 0;padding:7px 2px;text-align:center;background:#111318e8;border-top:1px solid var(--adv-line);font:700 14px/1.2 var(--adv-title);color:var(--adv-paper)}
+ & .forge-rule-note{flex:none;padding:6px 8px;border:1px solid var(--adv-line);border-radius:6px;font-size:12px;background:#101216}
+ & .forge-rule-note summary{cursor:pointer;color:#ead2a7}
+ & .forge-rule-note p{margin:5px 0}
+ & .forge-condition-meter{display:block;width:100%;height:8px;margin:4px 0 10px;accent-color:#dab16a}
+ & .forge-dismantle-empty img{width:38px;height:38px;margin:0 auto 8px;object-fit:contain}
+ & [data-forge-view=dismantle] .forge2-operation-content>.forge2-empty-note{min-height:120px;display:grid;align-content:center;justify-items:center;border:1px solid var(--adv-line);border-radius:6px}
+ & .forge-hd-art img{object-fit:cover;object-position:56% center}
+ & .forge2-operation h4{color:#f0d39d;font-family:var(--adv-title);font-size:15px}
+}
+#app #panelOverlay.hud-density.contracts-mode[data-ui-panel=contracts] {
+ & .adv-contract-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex:none;padding:4px 6px;border-bottom:1px solid var(--adv-line)}
+ & .adv-contract-heading h3{margin:0;font:700 17px/1.3 var(--adv-title);color:var(--adv-paper)}
+ & .adv-contract-heading small{color:#ded0af}
+ & .contract-tab[aria-pressed=true]{background:linear-gradient(#483a26,#26231d);border-color:#d2a45e;color:#ffe3ad}
+ & :is(.contract-card,.contracts-art,.contracts-footer,.contracts-empty){border-color:var(--adv-line)}
+ & .contract-card h3{color:var(--adv-paper);font:700 15px/1.2 var(--adv-title)}
+ & .contracts-empty>.contract-icon{width:52px;height:52px;object-fit:contain}
+ & .contracts-empty>.calendar-illustration{width:clamp(72px,11vw,145px);height:auto}
+ & .contracts-professional .contracts-art{display:none}
+ /* Professional contracts use the existing crew ledger rather than .contract-card. */
+ & .contracts-professional :is(.crew-contract-profession,.crew-cycle,.crew-objective,.crew-future,.crew-section,.crew-card,.crew-empty),
+ & .contracts-professional .contracts-list>[role=status]{
+  border:1px solid var(--adv-line);border-radius:8px;background:linear-gradient(135deg,#191c1df2,#101416f5);
+  color:#ded0af;box-shadow:none;
+ }
+ & .contracts-professional .crew-contract-profession{border-color:var(--adv-frame);background:linear-gradient(110deg,#28261c,#111719 78%)}
+ & .contracts-professional .crew-contract-profession .crew-profession-label strong{color:var(--adv-paper);font:700 18px/1.25 var(--adv-title)}
+ & .contracts-professional .crew-contract-profession .crew-profession-label small{color:#ded0af}
+ & .contracts-professional .crew-objective strong{color:var(--adv-paper);font:700 15px/1.3 var(--adv-title)}
+ & .contracts-professional .crew-objective p{color:#ded0af}
+ & .contracts-professional .crew-objective-icon{color:#f0d39d}
+ & .contracts-professional :is(.crew-cycle b,.crew-objective-xp){color:#f0d39d;font-variant-numeric:tabular-nums}
+ & .contracts-professional .crew-cycle span{color:#ded0af}
+ & .contracts-professional .crew-progress small{color:var(--adv-paper);font-variant-numeric:tabular-nums}
+ & .contracts-professional .crew-progress progress{accent-color:#d6ac5c;background:#080e12}
+ & .contracts-professional progress::-webkit-progress-bar{background:#080e12}
+ & .contracts-professional progress::-webkit-progress-value{background:linear-gradient(90deg,#997336,#e5bd6b)}
+ & .contracts-professional progress::-moz-progress-bar{background:linear-gradient(90deg,#997336,#e5bd6b)}
+ & .contracts-professional .crew-objective[data-completed=true]{border-color:#82b77c;background:linear-gradient(135deg,#1b2b24,#101b18)}
+ & .contracts-professional [data-completed=true] .crew-objective-xp{color:#b8e6ad}
+ & .contracts-professional [data-completed=true] progress::-webkit-progress-value{background:linear-gradient(90deg,#31865f,#77dba5)}
+ & .contracts-professional [data-completed=true] progress::-moz-progress-bar{background:linear-gradient(90deg,#31865f,#77dba5)}
+ & .contracts-professional .crew-note{color:#f1d29d;border-left-color:#d6ac5c;background:#57432640}
+ & .contracts-professional .contracts-list>[role=status]{margin:0;padding:14px;line-height:1.5}
+ & .contracts-professional .crew-button{border-color:#a8874f;border-radius:5px;color:var(--adv-paper);background:linear-gradient(#343028,#191c1d)}
+ & .contracts-professional .crew-button:focus-visible{outline:2px solid #f0d39d;outline-offset:2px}
+ & .contracts-list:has(.contracts-empty){align-items:stretch}
+ & .contracts-list .contracts-empty{width:100%;box-sizing:border-box;text-align:center}
+ & .contracts-list:has(.contracts-empty) .adv-contract-heading{display:none}
+ & .contracts-board:has(.contracts-empty) .contracts-total>.contract-progress-row{display:none}
+ & .contract-card[data-state=ready]{border-color:#82b77c}
+ @media(min-width:980px){
+  & .contracts-board:not(.contracts-professional){display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,23%,275px);grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+  & .contracts-board:not(.contracts-professional) .contracts-main{display:contents}
+  & .contracts-tabs{grid-column:1/-1}
+  & .contracts-board:not(.contracts-professional) .contracts-list{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  & .contracts-art{display:block;grid-column:2;grid-row:2/4}
+  & .contracts-footer{grid-column:1;grid-row:3}
+  & .contract-card{flex:none;display:grid;grid-template-columns:minmax(125px,1.7fr) minmax(65px,.85fr) minmax(68px,.8fr) minmax(84px,.85fr);gap:8px;align-items:center;min-height:69px;padding:7px}
+  & .contract-card-foot{display:contents}
+  & .contract-card .contract-progress-row{display:flex;flex-direction:column-reverse;align-items:stretch;justify-content:center;gap:4px;text-align:center}
+  & .contract-card .contract-rewards{display:flex;align-items:flex-start;flex-direction:column;gap:2px;border-left:1px solid var(--adv-line);padding-left:7px}
+  & .contract-state{white-space:normal}
+  & .contracts-empty{flex:1;display:grid;align-content:center;justify-items:center}
+ }
+}
+#app #panelOverlay.hud-density.voyage-hd-mode[data-ui-panel=prison] {
+ & .prison-window .expedition-panel{border-color:var(--adv-line)}
+ & .prison-floor-scroll button.active,& .prison-floor-scroll button[aria-current=true]{outline:1px solid #dab470;outline-offset:-1px}
+ @media(min-width:1024px){& .prison-window{grid-template-columns:minmax(112px,.48fr) minmax(0,1.22fr) minmax(240px,1fr)}}
+}
+#app #panelOverlay.hud-density.voyage-hd-mode[data-ui-panel=map] {
+ & :is(.voyage-detail,.expedition-panel){border-color:var(--adv-line)}
+ & .expedition-primary:not(:disabled){background:linear-gradient(#e2bd76,#b7853c);color:#201908;border-color:#f4d98d}
+}
+#app #panelOverlay.hud-density.boss-dungeons-mode[data-ui-panel=dungeons],
+:is(#swordEventDialog,#weeklyBossDialog).event-dialog {
+ & .adv-list-title{margin:0;padding:3px 6px;font:700 17px/1.2 var(--adv-title);color:var(--adv-paper);border-bottom:1px solid var(--adv-line)}
+ & :is(.event-card,.event-hero,.event-details,.boss-dungeon-card){border-color:var(--adv-line)}
+ & :is(.event-hero-text h3,.dungeon-card-copy strong){font-family:var(--adv-title);color:var(--adv-paper)}
+ & :is(.boss-dungeon-card.selected,.event-card[aria-pressed=true]){border-color:#d9ad63;box-shadow:inset 3px 0 #e3b75b}
+ @media(min-width:860px){& .boss-dungeon-card{height:82px;min-height:82px}}
+}
+#weeklyBossDialog.event-dialog .event-roster{grid-template-rows:auto repeat(3,minmax(72px,1fr))}
+#weeklyBossDialog.event-dialog .event-hero-text h3{text-transform:none}
+#swordEventDialog.event-dialog .event-roster{grid-template-rows:auto}
+@media(max-width:760px){:is(#weeklyBossDialog,#swordEventDialog).event-dialog .adv-list-title{display:none}}
+@media(max-width:640px){
+ #app #panelOverlay.hud-density:is(.talents-hd-mode,.forge-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode)[data-ui-panel] .dialog-header,
+ #app #panelOverlay.inventory-mode.pirate-hd .op-topbar,
+ :is(#swordEventDialog,#weeklyBossDialog).event-dialog .event-header{background-image:none}
+ #app #panelOverlay.inventory-mode.pirate-hd .op-topbar{min-height:44px;padding:4px 8px}
+ #app #panelOverlay.inventory-mode.pirate-hd .op-inventory-shell{height:calc(var(--glass-window-limit) - 18px);min-height:0;max-height:calc(var(--glass-window-limit) - 18px)}
+}
+@media(min-width:641px) and (max-height:480px){
+ #app #panelOverlay.inventory-mode.pirate-hd .op-inventory-shell{height:calc(var(--glass-window-limit) - 18px);min-height:0;max-height:calc(var(--glass-window-limit) - 18px)}
+}
+/* The tall desktop references leave less of the map exposed around the dialogs. */
+@media(min-width:1380px) and (min-height:920px) and (max-aspect-ratio:17/10){
+ #app #panelOverlay:is(.talents-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode,.inventory-mode)>.dialog{zoom:1.14}
+ #app #panelOverlay.hud-density.forge-hd-mode>.dialog{zoom:1.18}
+ #weeklyBossDialog.event-dialog,#swordEventDialog.event-dialog{zoom:1.38}
+ #weeklyBossDialog.event-dialog .event-hero{min-height:235px}
+ #weeklyBossDialog.event-dialog .event-details-content{padding-block:12px 14px;gap:12px}
+}

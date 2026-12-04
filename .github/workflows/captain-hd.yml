@@ -6,6 +6,10 @@ on:
       - 'player-hub.*'
       - 'captain-hd.css'
       - 'hud-glass.css'
+      - 'rebrand-social.css'
+      - 'rebrand-adventure.css'
+      - 'rebrand-character.css'
+      - 'tests/rebrand-social-layout-browser.cjs'
       - 'tests/settings-glass-browser.cjs'
       - 'tests/profile-glass-browser.cjs'
       - 'tests/journal-glass-browser.cjs'
@@ -52,6 +56,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
           bash tools/install_ci_chromium.sh npx playwright
+      - name: Tripulação horizontal, Mercado lateral e contratos profissionais
+        run: MARE_QA_DIR=/tmp/mare-captain-hd/rebrand-complementos node tests/rebrand-social-layout-browser.cjs
       - name: Dados, privacidade, preferências e pacote estático
         run: |
           node --test tests/captain-hd.test.cjs tests/player-hub.test.cjs tests/game-tooltips.test.cjs tests/character-appearance.test.cjs tests/headgear-visibility.test.cjs tests/ui-system.test.cjs tests/character-hud-hierarchy.test.cjs

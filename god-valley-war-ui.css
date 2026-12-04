@@ -1,3 +1,18 @@
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("assets/ui/war-v4/fonts/source-serif-4-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("assets/ui/war-v4/fonts/source-sans-3.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
 /* Shares the dark glass and brass language of the game's event windows. */
 #godValleyDialog.gv-dialog{
  --gv-gold:#e8c585;--gv-ink:#f1ead9;--gv-muted:#c5c0b5;--gv-line:#b79b614f;
@@ -12,24 +27,24 @@
 #godValleyDialog [hidden],#godValleyWarHUD[hidden]{display:none!important}
 .gv-dialog :is(button,summary):focus-visible{outline:2px solid #ffe3a2;outline-offset:3px}
 .gv-header{display:flex;align-items:center;gap:12px;padding:9px 13px 9px 20px;border-bottom:1px solid var(--gv-line);background:#141619f5;position:sticky;top:0;z-index:2}
-.gv-header h2{margin:0;flex:1;color:var(--gv-gold);font:700 23px/1.2 Georgia,"Times New Roman",serif}
+.gv-header h2{margin:0;flex:1;color:var(--gv-gold);font:700 23px/1.2 "Source Serif 4",Georgia,serif}
 .gv-wallet{display:flex;align-items:center;gap:7px;min-height:38px;padding:3px 10px 3px 5px;border:1px solid #a88348;border-radius:6px;background:#442f1b99;font-variant-numeric:tabular-nums}
 .gv-wallet img{width:29px;height:29px;object-fit:contain;image-rendering:pixelated}
 .gv-wallet strong{font-size:17px;color:#ffe0a3}
 .gv-close{display:grid;place-items:center;width:40px;height:40px;padding:0;background:transparent;border:1px solid transparent;border-radius:5px;color:#ded4bf;font-size:27px;cursor:pointer}
 .gv-close:hover{border-color:var(--gv-line);color:var(--gv-gold)}
 .gv-tabs{display:flex;padding:0 14px;gap:18px;border-bottom:1px solid var(--gv-line)}
-.gv-tabs button{padding:13px 6px 11px;min-height:44px;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--gv-muted);background:transparent;font:700 13px/1.3 var(--glass-type,"Segoe UI",sans-serif);cursor:pointer}
+.gv-tabs button{padding:13px 6px 11px;min-height:44px;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--gv-muted);background:transparent;font:700 13px/1.3 "Source Sans 3","Segoe UI",sans-serif;cursor:pointer}
 .gv-tabs button[aria-selected="true"]{color:var(--gv-gold);border-bottom-color:var(--gv-gold)}
 .gv-message{margin:0;padding:10px 18px;background:#4c351d66;color:#ffdfa8;font-size:13px;line-height:1.4}
 .gv-message:empty{display:none}
 .gv-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:205px;padding:21px 24px;background:#11212b;overflow:hidden;border-bottom:1px solid var(--gv-line)}
-.gv-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;z-index:-2}
+.gv-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center;z-index:-2}
 .gv-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070d17e8,#070d1750 58%,#070d1700),linear-gradient(0deg,#0a0f16c9,#0a0f1600 80%);z-index:-1;pointer-events:none}
 .gv-hero-copy{display:grid;gap:8px;max-width:100%;text-shadow:0 2px 5px #000c}
-.gv-stage{font:700 11px/1.3 var(--glass-type,"Segoe UI",sans-serif);color:#eddbaf}
+.gv-stage{font:700 11px/1.3 "Source Sans 3","Segoe UI",sans-serif;color:#eddbaf}
 .gv-stage[data-stage="registration"],.gv-stage[data-stage="active"]{color:#a5edb9}
-.gv-hero-copy h3{margin:0;color:#fff0d2;font:700 clamp(25px,4.5vw,34px)/1.08 Georgia,"Times New Roman",serif}
+.gv-hero-copy h3{margin:0;color:#fff0d2;font:700 clamp(25px,4.5vw,34px)/1.08 "Source Serif 4",Georgia,serif}
 .gv-hero-copy p{margin:0;color:#f0d7a1;font-size:13px;font-weight:600}
 .gv-war-body{padding:16px 20px 20px;display:grid;gap:12px}
 .gv-room-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;color:var(--gv-gold);font-size:15px}
@@ -37,7 +52,7 @@
 .gv-register{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .gv-register strong{font-size:15px;font-variant-numeric:tabular-nums}
 .gv-register p{font-size:12px;line-height:1.4;color:var(--gv-muted);margin:5px 0 0;max-width:40ch}
-.gv-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:43px;padding:9px 16px;border:1px solid #d6b476;border-radius:6px;background:#d4af3729;color:#ffdfa5;font:700 13px/1.25 var(--glass-type,"Segoe UI",sans-serif);cursor:pointer}
+.gv-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:43px;padding:9px 16px;border:1px solid #d6b476;border-radius:6px;background:#d4af3729;color:#ffdfa5;font:700 13px/1.25 "Source Sans 3","Segoe UI",sans-serif;cursor:pointer}
 .gv-button:hover:not(:disabled){background:#d4af3740;border-color:#f3d69e}
 .gv-button:disabled{opacity:.55;cursor:not-allowed}
 .gv-button.gv-secondary{color:var(--gv-muted);background:#ffffff06;border-color:var(--gv-line)}
@@ -49,7 +64,7 @@
 .gv-faction[data-own="true"]{border-color:#a8864b;background:#b1872820}
 .gv-faction img{width:45px;height:45px;object-fit:contain;image-rendering:pixelated;flex:none}
 .gv-faction>div{min-width:0;display:grid;gap:3px}
-.gv-faction strong{font:800 11px/1.3 var(--glass-type,"Segoe UI",sans-serif);color:var(--gv-faction-color);overflow-wrap:anywhere}
+.gv-faction strong{font:800 11px/1.3 "Source Sans 3","Segoe UI",sans-serif;color:var(--gv-faction-color);overflow-wrap:anywhere}
 .gv-faction span{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .gv-faction small{display:inline-block;font-size:10px;font-weight:500;color:#f0d099;margin-left:5px}
 .gv-faction p{font-size:11px;margin:0;line-height:1.35;color:var(--gv-muted)}
@@ -103,3 +118,252 @@
  #godValleyWarHUD{top:74px;width:230px;max-width:calc(100vw - 24px);padding:5px 7px}
 }
 @media(max-width:360px){.gv-header h2{font-size:18px}.gv-faction img{width:27px;height:27px}.gv-faction strong{font-size:9px}.gv-product h4{font-size:12px}.gv-product .gv-button{padding:7px 5px;font-size:11px}.gv-price img{width:20px;height:20px}}
+
+/* V4 event framing. The action, status and currency remain live DOM controls. */
+#godValleyDialog.gv-dialog {
+ --gv-gold:#ffebba; --gv-line:#b89956; --gv-muted:#d8d4c9;
+ width:min(97vw,1500px); max-height:96dvh; padding:clamp(8px,1vw,19px);
+ background:linear-gradient(135deg,#191c1bf7,#080d0ffb 55%,#15191af7);
+ color:#fff7e9; border:2px solid #ebbd65; border-radius:clamp(12px,1.6vw,25px);
+ box-shadow:inset 0 0 0 2px #594024,inset 0 0 25px #8760241c,0 8px 45px #000b;
+ font-family:"Source Sans 3","Segoe UI",sans-serif;
+}
+#godValleyDialog[data-view=shop]{width:min(92vw,1420px);padding:clamp(10px,1.8vw,32px)}
+.gv-header{padding:0 10px 10px;gap:clamp(10px,1.5vw,22px);background:#101516;isolation:isolate}
+.gv-header::before{content:"";width:clamp(34px,4vw,60px);height:clamp(34px,4vw,60px);background:url('assets/ui/war-v4/anchor.webp') center/contain no-repeat}
+.gv-header::after{content:"";position:absolute;inset:0 29% 4px;z-index:-1;background:url('assets/ui/war-v4/compass.webp') center/contain no-repeat}
+.gv-header h2{color:#fff3d6;font-size:clamp(22px,3vw,46px)}
+.gv-wallet{background:#080d0f;border-color:#c7a156;border-radius:18px;padding-right:18px}
+.gv-wallet img{width:clamp(30px,4vw,62px);height:auto;image-rendering:auto}
+.gv-wallet strong{font-size:clamp(20px,2.3vw,35px)}
+.gv-wallet span{font-size:clamp(12px,1.3vw,20px);margin-right:10px}
+.gv-close{color:#ffeac1;border:1px solid #927747;border-radius:9px;font-size:32px}
+.gv-tabs{gap:8px;padding:10px 12px 0;border-color:#cc9f45}
+.gv-tabs button{border:1px solid #96845c;border-bottom:0;border-radius:12px 12px 0 0;background:linear-gradient(#262a29,#131515);color:#eee2c7;padding:9px clamp(16px,4vw,64px);font-size:clamp(15px,1.9vw,28px)}
+#godValleyDialog[data-view=war] .gv-tabs button{clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);font-family:"Source Serif 4",Georgia,serif}
+.gv-tabs button[aria-selected=true]{background:linear-gradient(#d9ae55,#ad792d);color:#120d06;border-color:#ffdc87}
+#godValleyDialog[data-view=shop] .gv-tabs button[aria-selected=true]{color:#ffedb7;background:linear-gradient(#4e411d,#171713)}
+.gv-hero{justify-content:center;text-align:center;min-height:0;height:clamp(165px,19vw,302px);border:2px solid #c9a452;border-radius:14px;padding:12px}
+.gv-hero::after{background:linear-gradient(0deg,#06090ad4,transparent 67%)}
+.gv-hero-copy{justify-items:center;gap:5px}.gv-hero-copy h3{grid-row:1;font-size:clamp(22px,2.9vw,44px)}
+.gv-hero-copy p{font:700 clamp(13px,1.5vw,23px)/1.2 "Source Serif 4",Georgia,serif;color:#fff8e1}
+.gv-stage{border:1px solid currentColor;border-radius:8px;padding:3px 17px;background:#0b110ed9;font-size:clamp(14px,1.7vw,24px)}
+.gv-stage[data-stage=registration]{color:#c7ffa4;border-color:#9fe95a;background:linear-gradient(#173c12,#0c2a09);box-shadow:inset 0 0 7px #99de3b5c}
+.gv-war-body{padding:0 5px;gap:clamp(7px,.9vw,14px)}
+.gv-room-heading{display:flex;align-items:center;justify-content:flex-start;padding:8px clamp(6px,2vw,28px);border-block:1px solid #85744f;color:#fcf6e8}
+.gv-room-heading strong{font:700 clamp(20px,2.6vw,39px)/1.1 "Source Serif 4",Georgia,serif}
+.gv-room-heading span{font-size:clamp(12px,1.25vw,19px)}.gv-room-heading b{margin-left:auto;font-size:clamp(14px,1.6vw,25px)}
+.gv-room-heading progress{width:32%;height:17px;accent-color:#a0d750}
+.gv-factions{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gv-faction{--tint:#2f302d;border:2px solid #c4a25e;border-radius:13px;background:linear-gradient(140deg,var(--tint),#101213);padding:clamp(7px,1vw,16px);align-items:center;flex-wrap:wrap;column-gap:7px}
+.gv-faction[data-faction=pirate]{--tint:#681d16}.gv-faction[data-faction=marine]{--tint:#10436a}.gv-faction[data-faction=revolutionary]{--tint:#174522}
+.gv-faction[data-own=true]{border-color:#ffe3a0;background:linear-gradient(140deg,var(--tint),#171111)}
+.gv-faction img{width:36%;max-width:132px;height:auto;image-rendering:auto}
+.gv-faction>div{display:contents}.gv-faction strong{flex:1;font:700 clamp(13px,1.7vw,27px)/1.05 "Source Serif 4",Georgia,serif;color:#fff2d9;overflow-wrap:normal}
+.gv-faction span{width:100%;text-align:center;font-size:clamp(14px,1.6vw,24px)}.gv-faction small{font-size:.7em;color:#ffe773}
+.gv-faction p{width:100%;padding-top:5px;border-top:1px solid #b59a56;text-align:center;font-size:clamp(11px,1.13vw,17px)}
+.gv-register{padding:4px 2%;gap:18px}.gv-register strong,.gv-register p{font-size:clamp(12px,1.4vw,21px)}.gv-register p{max-width:55ch}
+.gv-register .gv-button{flex:0 1 44%;min-height:clamp(52px,6.5vw,96px);width:100%;border:0;background:transparent url('assets/ui/war-v4/register.webp') center/100% 100% no-repeat;color:#1c1002;font:700 clamp(19px,2.3vw,36px)/1.15 "Source Serif 4",Georgia,serif}
+.gv-register .gv-button:hover:not(:disabled){background-color:transparent;filter:brightness(1.1)}
+.gv-rewards{border:1px solid #c6a363;border-radius:12px;padding:10px 16px}.gv-rewards summary{font:700 clamp(14px,1.8vw,27px)/1.3 "Source Serif 4",Georgia,serif}
+.gv-reason:empty{display:none}.gv-shop{padding:clamp(15px,2vw,32px);gap:clamp(14px,2vw,30px)}.gv-shop-intro{text-align:center}
+.gv-shop-intro h3{font-size:clamp(23px,3vw,46px);color:#fff0cb}.gv-shop-intro p{margin:auto;color:#f7f3e9;font-size:clamp(13px,1.7vw,25px)}
+.gv-products{gap:clamp(8px,1.8vw,28px)}.gv-product{border:2px solid #d8ad52;border-radius:18px;background:#0c1111;padding:clamp(12px,1.8vw,30px)}
+.gv-product-art{width:clamp(100px,14vw,215px);height:clamp(100px,14vw,215px);background:none;border:0}
+.gv-product h4{color:#fff0cd;font-size:clamp(16px,2vw,30px);min-height:0;max-width:initial}
+.gv-product p{border-top:1px solid #af9966;width:100%;padding-top:10px;margin:8px 0 18px;color:#f4f1e8;font-size:clamp(13px,1.5vw,23px)}
+.gv-buy-row{margin-top:auto;width:100%;display:flex;gap:8px;align-items:stretch}.gv-buy-row .gv-price,.gv-buy-row button{display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:clamp(15px,2vw,30px);font-weight:700;min-height:42px}
+.gv-buy-row .gv-price{border:1px solid #bc944b;width:44%}.gv-buy-row .gv-price img{width:clamp(24px,3vw,48px);height:auto}
+.gv-buy-row button.gv-button{width:auto;flex:1;border:1px solid #8ccc9d;color:#e8f4d6;background:linear-gradient(#234c32,#0b281b)}
+.gv-shop>.gv-footnote{text-align:center;font:italic clamp(12px,1.6vw,23px) "Source Serif 4",Georgia,serif;max-width:none}
+@media(max-width:760px){
+ .gv-header{padding:3px 0 7px}.gv-header::after{display:none}.gv-wallet span{display:none}
+ .gv-tabs{padding:6px 0 0;gap:4px}.gv-tabs button{flex:1;min-width:0;padding:7px 4px}
+ .gv-factions{grid-template-columns:repeat(2,minmax(0,1fr))}.gv-room-heading{gap:6px}.gv-room-heading progress{width:100%}.gv-register{display:grid;gap:5px}
+ .gv-register .gv-button{min-height:53px}.gv-buy-row{flex-wrap:wrap}.gv-products .gv-buy-row>*{width:100%}.gv-product p{margin-bottom:9px}.gv-product small{margin-left:0}
+}
+
+@media(min-width:761px){.gv-faction{display:grid;grid-template-columns:36% 1fr;grid-template-rows:auto auto auto;gap:3px 8px}.gv-faction img{width:100%;grid-column:1;grid-row:1/3}.gv-faction strong{grid-column:2;grid-row:1;align-self:end}.gv-faction span{grid-column:2;grid-row:2;text-align:left;align-self:start}.gv-faction p,.gv-bonus{grid-column:1/-1}.gv-faction small{display:block;width:max-content;border:1px solid #caac50;border-radius:4px;padding:1px 5px;margin:3px 0}}
+
+.gv-shop-intro h3::before,.gv-shop-intro h3::after{content:"";display:inline-block;width:min(14vw,200px);height:2px;margin:0 .5em;vertical-align:middle;background:linear-gradient(90deg,transparent,#f8dc89)}
+.gv-shop-intro h3::after{transform:rotate(180deg)}.gv-buy-row button.gv-button{justify-content:center}
+.gv-rewards summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.gv-rewards summary::-webkit-details-marker{display:none}.gv-rewards summary::before{content:"";width:1.4em;height:1.2em;background:url('assets/ui/war-v4/book.webp') center/contain no-repeat}.gv-rewards summary::after{content:"";width:.48em;height:.48em;border:solid #e9deb6;border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:auto}.gv-rewards[open] summary::after{transform:rotate(225deg)}
+@media(min-width:761px){.gv-faction[data-faction=revolutionary] strong{font-size:clamp(12px,1.32vw,21px);letter-spacing:-.035em}.gv-faction[data-faction=revolutionary]{grid-template-columns:32% 1fr}.gv-shop-intro h3{margin-block:6px}.gv-buy-row button.gv-button{min-height:clamp(44px,4.5vw,70px)}}
+
+/* Proporções das pranchas de God Valley em 1536 × 1024. */
+.gv-rewards summary small {
+  font: 400 .69em/1.3 "Source Sans 3","Segoe UI",sans-serif;
+  border-left: 1px solid #e5bc6c;
+  padding-left: 1em;
+  margin-left: .65em;
+  color: #f7eddd;
+}
+.gv-shop > .gv-footnote {
+  border-top: 1px solid #a28b5e80;
+  padding-top: .65em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.35em;
+}
+.gv-shop > .gv-footnote::before,
+.gv-shop > .gv-footnote::after {
+  content: "";
+  width: min(15vw, 200px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffdc86);
+}
+.gv-shop > .gv-footnote::after { transform: scaleX(-1); }
+
+@media (min-width: 1080px) {
+  #godValleyDialog.gv-dialog {
+    --gv-unit: min(1px, .065104167vw);
+    padding: 0 calc(12 * var(--gv-unit)) calc(16 * var(--gv-unit));
+    width: min(1492px, calc(100vw - 2.865vw));
+    background: linear-gradient(142deg, #1c1d1e, #0e1416 42%, #171a18);
+    border-color: #ffd687;
+    box-shadow: inset 0 0 0 2px #72522c, inset 0 0 28px #88632f24, 0 13px 45px #000b;
+  }
+  #godValleyDialog[data-view=shop] {
+    width: min(1420px, 92.45vw);
+    padding: 0 calc(12 * var(--gv-unit)) calc(13 * var(--gv-unit));
+  }
+  .gv-header {
+    min-height: calc(72 * var(--gv-unit));
+    padding: 0 calc(5 * var(--gv-unit)) 0 calc(29 * var(--gv-unit));
+    background: linear-gradient(90deg, #17191a, #101517);
+    gap: calc(25 * var(--gv-unit));
+  }
+  .gv-header h2 { font-size: calc(44 * var(--gv-unit)); }
+  .gv-header::before { width: calc(54 * var(--gv-unit)); height: calc(59 * var(--gv-unit)); }
+  .gv-header::after { inset: 0 30%; background-size: 100% auto; }
+  .gv-close {
+    width: calc(54 * var(--gv-unit));
+    height: calc(54 * var(--gv-unit));
+    color: #fff1d1;
+    font-size: calc(42 * var(--gv-unit));
+  }
+  .gv-wallet { min-width: calc(350 * var(--gv-unit)); border-radius: 99px; }
+  .gv-wallet strong { margin-left: auto; }
+  .gv-tabs {
+    min-height: calc(62 * var(--gv-unit));
+    align-items: stretch;
+    padding: calc(10 * var(--gv-unit)) calc(24 * var(--gv-unit)) 0;
+    gap: 0;
+  }
+  .gv-tabs button {
+    padding: 0 calc(18 * var(--gv-unit));
+    min-width: calc(382 * var(--gv-unit));
+  }
+  #godValleyDialog[data-view=war] .gv-tabs button:first-child { min-width: calc(425 * var(--gv-unit)); }
+  .gv-hero {
+    height: calc(294 * var(--gv-unit));
+    padding-bottom: calc(14 * var(--gv-unit));
+    border-radius: 16px;
+  }
+  /* Keep the coast, both camps and the foreground guards in the shallow band. */
+  .gv-hero > img {
+    inset: -6% 0 auto;
+    height: 114%;
+  }
+  .gv-hero::after { background: linear-gradient(0deg, #0b101570, #0b10152e 38%, transparent 68%); }
+  .gv-hero-copy h3 { font-size: calc(41 * var(--gv-unit)); color: #fffaf0; }
+  .gv-hero-copy p { font-size: calc(25 * var(--gv-unit)); }
+  .gv-stage { font-size: calc(30 * var(--gv-unit)); padding: 1px calc(32 * var(--gv-unit)); }
+  .gv-war-body { padding-inline: 6px; gap: calc(14 * var(--gv-unit)); }
+  .gv-room-heading { min-height: calc(64 * var(--gv-unit)); padding-block: 0; }
+  .gv-room-heading span { border-left: 1px solid #ddad64; padding-left: calc(42 * var(--gv-unit)); margin-left: calc(25 * var(--gv-unit)); }
+  .gv-room-heading progress {
+    height: calc(26 * var(--gv-unit));
+    appearance: none;
+    border-radius: 999px;
+    border: 2px solid #c69b54;
+    overflow: hidden;
+    padding: 2px;
+    background: #151719;
+  }
+  .gv-room-heading progress::-webkit-progress-bar { background: transparent; }
+  .gv-room-heading progress::-webkit-progress-value { background: linear-gradient(#b9ee7d, #5fbd28); border-radius: 999px; }
+  .gv-factions { gap: calc(10 * var(--gv-unit)); }
+  .gv-faction {
+    min-height: calc(200 * var(--gv-unit));
+    padding: calc(10 * var(--gv-unit));
+    grid-template-columns: 42% minmax(0, 1fr);
+    gap: calc(4 * var(--gv-unit)) calc(14 * var(--gv-unit));
+  }
+  .gv-faction[data-faction=revolutionary] { grid-template-columns: 38% minmax(0, 1fr); }
+  .gv-faction img { max-width: none; }
+  .gv-faction strong {
+    font-size: calc(29 * var(--gv-unit));
+    padding-bottom: calc(11 * var(--gv-unit));
+    border-bottom: 1px solid #d3ab6a99;
+  }
+  .gv-faction[data-faction=revolutionary] strong { font-size: calc(22 * var(--gv-unit)); }
+  .gv-faction span { font: 700 calc(28 * var(--gv-unit))/1.2 Georgia, serif; }
+  .gv-faction small { font: 700 calc(17 * var(--gv-unit))/1.1 "Source Sans 3","Segoe UI",sans-serif; }
+  .gv-faction p { font-size: calc(21 * var(--gv-unit)); padding-top: calc(8 * var(--gv-unit)); }
+  .gv-register { min-height: calc(120 * var(--gv-unit)); padding-inline: calc(41 * var(--gv-unit)); }
+  .gv-register > div { flex: 1; border-right: 1px solid #d8ad63; }
+  .gv-register .gv-button { flex-basis: 46%; }
+  .gv-rewards { min-height: calc(65 * var(--gv-unit)); padding-inline: calc(24 * var(--gv-unit)); }
+  .gv-rewards summary { min-height: calc(42 * var(--gv-unit)); font-size: calc(29 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-header { min-height: calc(77 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-header h2 { font: 700 calc(38 * var(--gv-unit))/1.2 "Source Sans 3","Segoe UI",sans-serif; }
+  #godValleyDialog[data-view=shop] .gv-wallet { min-width: calc(187 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-tabs { min-height: calc(84 * var(--gv-unit)); padding-top: calc(22 * var(--gv-unit)); gap: 10px; }
+  #godValleyDialog[data-view=shop] .gv-tabs button { min-width: calc(320 * var(--gv-unit)); }
+  #godValleyDialog[data-view=shop] .gv-tabs button[aria-selected=true] {
+    box-shadow: inset 0 0 12px #ffc35563, 0 0 7px #ffd46473;
+    border: 2px solid #ffdc74;
+    border-bottom: 0;
+  }
+  .gv-shop { padding: calc(25 * var(--gv-unit)) calc(42 * var(--gv-unit)); gap: calc(32 * var(--gv-unit)); }
+  .gv-shop-intro h3 { font-size: calc(50 * var(--gv-unit)); margin: 0 0 calc(8 * var(--gv-unit)); }
+  .gv-shop-intro p { font-size: calc(26 * var(--gv-unit)); }
+  .gv-products { gap: calc(28 * var(--gv-unit)); }
+  .gv-product {
+    min-height: calc(442 * var(--gv-unit));
+    padding: calc(18 * var(--gv-unit)) calc(32 * var(--gv-unit)) calc(35 * var(--gv-unit));
+    background: linear-gradient(125deg, #111614, #090e10 70%);
+    box-shadow: inset 0 0 24px #bc8d251e;
+  }
+  .gv-product-art { width: calc(177 * var(--gv-unit)); height: calc(177 * var(--gv-unit)); padding: 0; }
+  .gv-product-art img { transform: scale(1.17); }
+  .gv-product h4 { font-size: calc(32 * var(--gv-unit)); margin-block: calc(10 * var(--gv-unit)) calc(6 * var(--gv-unit)); }
+  .gv-product p { font-size: calc(24 * var(--gv-unit)); }
+  .gv-buy-row { gap: calc(36 * var(--gv-unit)); }
+  .gv-buy-row .gv-price { width: 42%; }
+  .gv-buy-row .gv-price img { width: calc(62 * var(--gv-unit)); }
+  .gv-buy-row button.gv-button { border: 2px solid #8cd9a3; min-height: calc(70 * var(--gv-unit)); }
+}
+@media (min-width: 1440px) and (min-height: 1000px) {
+  #godValleyDialog[data-view=war] { translate: 0 -19px; }
+  #godValleyDialog[data-view=shop] { translate: 0 -17px; }
+}
+@media (max-width: 1079px) {
+  .gv-rewards summary small { display: none; }
+}
+
+.gv-stage { position: relative; }
+@media (min-width: 1080px) {
+  .gv-stage::before,
+  .gv-stage::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: calc(110 * var(--gv-unit));
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #d7a450);
+  }
+  .gv-stage::before { right: calc(100% + 2px + 30 * var(--gv-unit)); }
+  .gv-stage::after {
+    left: calc(100% + 2px + 30 * var(--gv-unit));
+    transform: scaleX(-1);
+  }
+}
+@media (max-width: 760px) {
+  .gv-hero { min-height: 164px; height: auto; padding: 75px 10px 10px; }
+  .gv-hero > img { height: auto; aspect-ratio: 3 / 1; }
+  .gv-hero::after { background: linear-gradient(0deg, #091417, #091417 28%, transparent 70%); }
+  .gv-hero-copy h3 { font-size: clamp(20px, 5.55vw, 25px); }
+}

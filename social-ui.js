@@ -283,7 +283,7 @@
       return '<section class="friends-desk" aria-label="Contatos e solicitações"><form class="social-tools friends-search" data-social-form="friends"><label for="socialFriendSearch">Adicionar amigo</label><input id="socialFriendSearch" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Nome público do personagem…" maxlength="40" required value="'+esc(search)+'"><button class="social-button social-primary">Buscar</button></form><div class="friends-list" tabindex="0" role="region" aria-label="Lista de contatos">'+matches+
         (incoming.length||outgoing.length?section('requests','Solicitações',incoming.concat(outgoing).join('')):'')+
         section('contacts','Lista de amigos · '+data.onlineCount+' de '+data.friends.length+' online',(data.friends.length>1?'<label class="social-field">Filtrar amigos <input id="socialFriendsFilter" type="search" placeholder="Filtrar por nome…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
-          (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||blank(data.friends.length?'Nenhum amigo corresponde ao filtro.':'Você ainda não adicionou amigos.')))+
+          (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||(data.friends.length?blank('Nenhum amigo corresponde ao filtro.'):'<div class="friends-welcome">'+blank('Você ainda não adicionou amigos.')+'</div>')))+
         (data.blocked.length?section('blocked','Contatos bloqueados',data.blocked.map(p=>line(p,button('Desbloquear','block',p.id,{disabled:!canWrite()}))).join('')):'')+'</div></section>';
     }
     function messages(data){

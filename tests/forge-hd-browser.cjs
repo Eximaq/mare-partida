@@ -80,16 +80,18 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    assert.ok(vertical<=2,JSON.stringify({width,height,tab,vertical}));
   }
   if(tab==='upgrade'&&width===768){
-   const operation=await p.locator('.forge2-operation').boundingBox(),comparison=await p.locator('.forge-reference-sidebar').boundingBox(),action=await p.locator('[data-forge-action=upgrade]').boundingBox();
+   const operation=await p.locator('.forge2-operation').boundingBox(),comparison=await p.locator('.forge-upgrade-summary>.forge2-preview').boundingBox(),action=await p.locator('[data-forge-action=upgrade]').boundingBox();
    assert.ok(action.y+action.height<=operation.y+operation.height+1,'Tablet action stays inside its panel');
-   assert.ok(comparison.y>=operation.y+operation.height,'Tablet comparison cannot overlap the upgrade');
+   assert.ok(comparison.y>=operation.y&&comparison.y+comparison.height<=action.y+1,'Tablet comparison precedes the action inside the operation');
   }
   const action=p.locator('.forge2-operation-content [data-forge-action]').last();await action.scrollIntoViewIfNeeded();const rect=await action.boundingBox();assert.ok(rect.y>=0&&rect.y+rect.height<=height+1,JSON.stringify({width,height,tab,rect}));
   if(tab==='imbue'){await p.locator('.forge2-imbue-preview summary').click();assert.ok(await p.locator('.forge2-imbue-preview .forge2-preview').isVisible());await p.locator('.forge2-imbue-preview summary').click()}
   if(width===1672&&tab==='upgrade'){
-   const comparison=await p.locator('.forge-reference-sidebar .forge2-preview').boundingBox();
+   const comparison=await p.locator('.forge-upgrade-summary>.forge2-preview').boundingBox();
    const operation=await p.locator('.forge2-operation').boundingBox();
-   assert.ok(comparison.x>=operation.x+operation.width,'Comparison stays to the right of the upgrade');
+   const art=await p.locator('.forge-reference-sidebar .forge-hd-art').boundingBox();
+   assert.ok(comparison.x>=operation.x&&comparison.x+comparison.width<=operation.x+operation.width,'Comparison stays inside the upgrade');
+   assert.ok(art.x>=operation.x+operation.width,'The smith remains to the right of the upgrade');
    await p.locator('.forge2-operation-content').evaluate(e=>e.scrollTop=0);
    for(const selector of ['#panelOverlay > .dialog','.forge2-selection','.forge2-operation','.forge-reference-sidebar','.forge-hd-art']){
     const frame=await p.locator(selector).evaluate(e=>({image:getComputedStyle(e).borderImageSource,width:parseFloat(getComputedStyle(e).borderTopWidth)}));
@@ -108,7 +110,8 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    assert.equal(await stage.locator('.forge-bench-art').getAttribute('src'),artwork);
    assert.notEqual(await stage.locator('.forge-bench-item .item-icon').getAttribute('src'),weaponArt);
    assert.ok(await stage.evaluate(e=>e.getAnimations({subtree:true}).some(a=>a.playState==='running')));
-   assert.equal(await p.locator('.forge-chance-meter').evaluate(e=>e.value),100);
+   const expectedChance=await p.evaluate(()=>Math.round(100*MareForge.upgradeChance(__forgeQA.game.equipment.head)));
+   assert.equal(await p.locator('.forge-chance-meter').evaluate(e=>e.value),expectedChance);
    await p.waitForFunction(()=>[...document.querySelectorAll('.forge-anvil-stage img')].every(i=>i.complete&&i.naturalWidth));
    await p.screenshot({path:path.join(out,'upgrade-helmet.png')});
    await p.emulateMedia({reducedMotion:'reduce'});
@@ -139,7 +142,7 @@ await p.locator('[data-forge-tab=fusion]').click();await p.locator('[data-forge-
 assert.equal(await p.locator('[data-fusion-base-stat=attack]').innerText(),'—');
 await p.locator('[data-forge-auto]').click();
 const expected=await p.evaluate(()=>{const q=__forgeQA,F=MareForge,plan=F.equipmentFusion(q.game,q.ui.fusionIds,q.ui.outputSlot,q.defs);return F.itemStats({def:plan.def,level:plan.level,rarity:plan.target,plus:0,extras:[]},q.defs)});
-for(const k of ['attack','defense','hp'])assert.equal(Number((await p.locator('[data-fusion-base-stat='+k+']').innerText()).replace(/\D/g,'')),expected[k]);
+for(const k of ['attack','defense','hp'])assert.equal(await p.locator('[data-fusion-base-stat='+k+']').innerText(),Math.floor(expected[k]).toLocaleString('pt-BR'));
 assert.ok((await p.locator('.forge-fusion-stat-preview').innerText()).includes('sem os extras sorteados'));
 await p.evaluate(()=>{const old=Math.random;Math.random=()=>{throw Error('Visual preview must not draw RNG')};try{__forgeQA.render()}finally{Math.random=old}});
 let buttonBox=await p.locator('[data-forge-action=fuseEquipment]').boundingBox();assert.ok(buttonBox.y+buttonBox.height<=940);
@@ -165,13 +168,14 @@ console.log('Live base preview, RNG isolation, lateral result, pearl bonus/chanc
 await p.setViewportSize({width:390,height:844});
 await p.evaluate(()=>{
  const q=__forgeQA;
- q.game.equipment.weapon.plus=9;q.ui.tab='upgrade';q.render();
+ q.game.equipment.weapon.plus=9;q.ui.itemId=q.game.equipment.weapon.id;q.ui.tab='upgrade';q.render();
  window.__forgeRandom=Math.random;Math.random=()=>.999;
 });
 await p.locator('[data-forge-action=upgrade]').click();
 await p.locator('[data-confirm-accept]').click();
-const skip=p.getByRole('button',{name:'PULAR ANIMAÇÃO'});
-await skip.click();
+// The short intro may finish while Playwright waits for pointer stability.
+// Recheck the label in the click task so the next CONTINUAR action stays untouched.
+await p.evaluate(()=>{const button=document.querySelector('.forge-presentation button');if(button?.textContent==='PULAR ANIMAÇÃO')button.click()});
 const failure=p.locator('.forge-presentation.is-failure');
 await failure.waitFor();
 const resultFrame=await failure.evaluate(e=>getComputedStyle(e).borderImageSource);

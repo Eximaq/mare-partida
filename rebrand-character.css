@@ -1,0 +1,368 @@
+/* Internal character and commerce windows, based on the V4 selected plates. */
+:root{--v4-glass:linear-gradient(155deg,#121a1ceF,#101416fa 60%,#131716fa);--v4-edge:#aa8648;--v4-text:#fff0ce;--v4-dim:#d8c9aa;--v4-panel:#101619;--v4-frame:0 9px 36px #000b,inset 0 0 0 2px #181613}
+#app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop),:has(#profileAppearanceBlocked))>.dialog,
+#cobyOfferDialog,#betaAnnouncementDialog:not(.beta-checkout-open){
+ background:var(--v4-glass);border:1px solid var(--v4-edge);border-image:none;border-radius:12px;color:var(--v4-text);box-shadow:var(--v4-frame);backdrop-filter:blur(12px)
+}
+#app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop),:has(#profileAppearanceBlocked)) .dialog-header,
+.v4-offer-header{min-height:48px;background:linear-gradient(90deg,#121a1a,#0b1012);border:0;border-bottom:1px solid var(--v4-edge);padding:8px 16px;position:relative;display:flex;align-items:center;justify-content:space-between;isolation:isolate}
+#app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop)) .dialog-header::after,.v4-offer-header::after{
+ content:"";position:absolute;inset:5px 30%;background:url(assets/ui/rebrand-v4/compass.webp) center/contain no-repeat;mix-blend-mode:lighten;pointer-events:none;z-index:-1
+}
+#app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop)) .dialog-header>div>small{display:none}
+#app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop)) #dialogTitle,.v4-offer-header h2{margin:0;color:var(--v4-text);font:700 clamp(19px,2.1vw,30px)/1.15 var(--v4-display-serif, Georgia),serif}
+#app #panelOverlay.captain-hd-mode #dialogBody{background:transparent;padding:clamp(8px,1.2vw,18px)}
+#app #panelOverlay.captain-hd-mode :is(.captain-profile-banner,.captain-section,.captain-news-item,.captain-empty,.settings-nav,.settings-content){background:var(--v4-panel);border:1px solid #705a35;border-radius:8px;border-image:none;box-shadow:none}
+#app #panelOverlay.captain-hd-mode .captain-profile-banner{min-height:0;gap:14px;padding:10px 16px;grid-template-columns:auto 1fr auto}
+#app #panelOverlay.captain-hd-mode .captain-profile-avatar{width:clamp(58px,6vw,88px);height:clamp(60px,7vw,96px);border:1px solid #b39255;background:#192023;border-radius:5px}
+#app #panelOverlay.captain-hd-mode .captain-profile-avatar canvas{width:100%;height:100%;object-fit:contain}
+#app #panelOverlay.captain-hd-mode .captain-profile-name h2{font:700 clamp(20px,2.5vw,34px)/1.1 var(--v4-display-serif, Georgia),serif}
+#app #panelOverlay.captain-hd-mode :is(.captain-fact,.captain-equipment-card,.captain-setting-line,.settings-intro){background:#0e1518;border:1px solid #504633;border-radius:5px;border-image:none}
+#app #panelOverlay.captain-hd-mode .captain-tabs button{border:1px solid #826a41;border-radius:5px;background:#141818;color:#eee2c6}
+#app #panelOverlay.captain-hd-mode .captain-tabs :is([aria-pressed=true],.active){border-color:#eac173;background:linear-gradient(#624923,#382b19)}
+@media(min-width:850px){
+ #app #panelOverlay.captain-hd-mode .captain-profile:has(.captain-rank-section){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+ #app #panelOverlay .captain-profile:has(.captain-rank-section)>:is(header,nav,.captain-section:first-of-type){grid-column:1/-1}
+ #app #panelOverlay.captain-hd-mode .captain-equipment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#app #panelOverlay .dialog:has(#profileAppearanceBlocked){height:auto;max-width:520px}
+#profileAppearanceBlocked{display:grid;place-content:center;text-align:center;padding:24px}
+#profileAppearanceBlocked:before{content:"";margin:0 auto 12px;width:36px;height:36px;background:url(assets/ui/rebrand-v4/access-lock.webp) center/contain no-repeat}
+#app #panelOverlay .merchant-shop .merchant-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+#app #panelOverlay .merchant-shop .merchant-item{background:var(--v4-panel);border:1px solid var(--v4-edge);border-radius:8px;padding:16px}
+.merchant-market-link,.merchant-shop .mini-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.merchant-market-link{margin-top:12px;padding:12px;border:1px solid #6d5937;border-radius:6px}
+#app #panelOverlay :is(.studio-card,.achievement-summary,.achievement-entry,.hierarchy-main,.hierarchy-board,.hm-detail,.comp-fruit-card){border-color:#816b42;border-image:none;background-color:#10171a}
+#app #potionSettingsForm{padding:10px 12px;border:1px solid var(--v4-edge);border-radius:7px;background:var(--v4-glass);color:var(--v4-text)}
+#app #potionSettingsForm>strong{display:block;border-bottom:1px solid #735e38;padding-bottom:6px;font:700 16px/1.25 var(--v4-display-serif, Georgia),serif}
+#potionSettingsForm .potion-auto-toggle[aria-pressed=true]{color:#a9ef8b;background:#173725}
+#potionSettingsForm .potion-settings-done{width:100%;background:linear-gradient(#66502d,#30271a);color:var(--v4-text)}
+#app .right-panel.side-panel{border:1px solid var(--v4-edge);border-radius:8px;background:var(--v4-glass);color:var(--v4-text)}
+#app .right-panel .floating-title{background:#121718;color:var(--v4-text);font:700 17px/1.25 var(--v4-display-serif, Georgia),serif;border-bottom:1px solid #a98b53}
+/* The two offers have distinct illustrations and use real buttons. */
+#cobyOfferDialog.coby-offer-dialog,#betaAnnouncementDialog:not(.beta-checkout-open){width:min(92vw,940px);max-width:calc(100vw - 16px);max-height:92dvh;padding:0;overflow:auto;background:#101719;color:#fff0ce}
+#cobyOfferDialog .v4-offer-header h2,#betaAnnouncementDialog .v4-offer-header h2{padding-left:32px;background:url(assets/ui/rebrand-v4/anchor.webp) left center/27px auto no-repeat}
+#cobyOfferDialog #cobyOfferClose{position:static;min-width:32px;background:#171917;color:#ffe1a4;border:1px solid #bc9149;border-radius:5px}
+#cobyOfferDialog .coby-offer-art{width:auto;max-width:none;height:auto;aspect-ratio:auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:12px;margin:12px}
+#cobyOfferDialog #cobyOfferArt{display:block;width:100%;max-height:66dvh;height:100%;object-fit:contain;align-self:center}
+#cobyOfferDialog .coby-offer-details{display:flex;flex-direction:column;justify-content:space-around;text-align:center;padding:clamp(9px,2vw,24px);border:1px solid #b79955;border-radius:8px;gap:8px;min-width:0;background:#0e1619}
+.coby-offer-details h3{font:700 clamp(29px,4vw,56px)/1 var(--v4-display-serif, Georgia),serif;margin:0}.coby-offer-details em{font:italic bold clamp(16px,2vw,25px) var(--v4-display-serif, Georgia),serif}
+.coby-offer-details ul{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:0;list-style:none;margin:0}.coby-offer-details li{padding:4px 8px;border:1px solid #91723e;border-radius:6px;font-size:.84em}
+.coby-price{display:grid;gap:2px;padding:8px;border:1px solid #997538;border-radius:6px}.coby-price strong{font:700 clamp(18px,2.4vw,34px) var(--v4-display-serif, Georgia),serif}
+#cobyOfferDialog #cobyOfferBuy,#betaAnnouncementDialog .beta-art button.beta-donate{position:static;inset:auto;width:100%;height:auto;min-height:40px;opacity:1;border:1px solid #e7be71;border-radius:7px;background:linear-gradient(#977235,#644119 48%,#704d22);color:#fff1ce;font:700 clamp(18px,2vw,28px) var(--v4-display-serif, Georgia),serif}
+#cobyOfferDialog #cobyOfferBuy:disabled,#betaAnnouncementDialog .beta-donate:disabled{opacity:.55}
+#cobyOfferStatus:empty{display:none}
+#betaAnnouncementDialog .beta-art{aspect-ratio:auto;padding:0 12px 12px;box-sizing:border-box}
+#betaAnnouncementDialog .beta-benefits{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);align-items:center;gap:16px}
+#betaAnnouncementDialog .beta-banner{text-align:center;padding:14px 13%;margin:0;background:url(assets/ui/rebrand-v4/sea-left.webp) left center/auto 100% no-repeat,url(assets/ui/rebrand-v4/sea-right.webp) right center/auto 100% no-repeat,#103f5c;color:#ffe5a6;text-shadow:0 2px 3px black;font:700 clamp(16px,2vw,28px) var(--v4-display-serif, Georgia),serif}
+#betaAnnouncementDialog .beta-benefits figure{margin:8px auto;text-align:center;font:bold 16px var(--v4-display-serif, Georgia),serif}
+#betaAnnouncementDialog .beta-benefits figure img{width:auto;max-width:100%;height:min(35dvh,290px);object-fit:contain;margin:auto}
+#betaAnnouncementDialog .beta-benefits ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px}
+#betaAnnouncementDialog .beta-benefits li{display:flex;gap:10px;align-items:center;padding:4px;border:1px solid #9f7e48;border-radius:6px;background:#10191d}
+#betaAnnouncementDialog .beta-benefits li img{width:clamp(32px,5vw,69px);height:auto}
+#betaAnnouncementDialog .beta-benefits li small{display:block}
+#betaAnnouncementDialog .beta-art footer{display:grid;grid-template-columns:1fr auto minmax(120px,34%);align-items:center;gap:1em;padding:8px;border-top:1px solid #a28048}
+@media(max-width:600px){
+ #cobyOfferDialog .coby-offer-art{gap:5px;margin:6px;grid-template-columns:36% 1fr}
+ #cobyOfferDialog .coby-offer-details{font-size:13px}
+ #betaAnnouncementDialog .beta-art footer{grid-template-columns:1fr auto;gap:4px}
+ #betaAnnouncementDialog .beta-art button.beta-donate{grid-column:1/-1}
+ #betaAnnouncementDialog .beta-benefits{gap:5px}
+}
+
+#potionSettingsForm .potion-percent span{display:inline-flex;align-items:center;gap:4px}
+#potionSettingsForm .potion-percent span:before{content:"";display:inline-block;width:18px;height:23px;background:center/contain no-repeat}
+#potionSettingsForm [data-potion-option=health] span:before{background-image:url(assets/ui/rebrand-v4/life.webp)}
+#potionSettingsForm [data-potion-option=mana] span:before{background-image:url(assets/ui/rebrand-v4/energy.webp)}
+
+#floatingExpedition[role=dialog]{background:var(--v4-glass);border:1px solid var(--v4-edge);border-radius:8px;color:var(--v4-text)}
+#floatingExpedition .floating-title{border-bottom:1px solid var(--v4-edge);background:url(assets/ui/rebrand-v4/compass.webp) 60% center/35% auto no-repeat,#121616}
+.confirmation-overlay.haki-requirements-v4 .confirmation-card{width:min(92vw,480px);border:1px solid var(--v4-edge);border-radius:10px;color:var(--v4-text);background:var(--v4-glass)}
+.confirmation-overlay.haki-requirements-v4 .confirmation-card:before{content:"";display:block;margin:4px auto;width:42px;height:50px;background:url(assets/ui/rebrand-v4/access-lock.webp) center/contain no-repeat}
+#app #panelOverlay.captain-hd-mode .settings-category{border:1px solid #635838;border-radius:7px;background:#101719;color:#f2e7ce}
+#app #panelOverlay.captain-hd-mode .settings-category[aria-pressed=true]{border-color:#eac56f;background:linear-gradient(105deg,#584325,#2d241a)}
+#app #panelOverlay.captain-hd-mode :is(.captain-section-head h3,.settings-content h3){font-family:var(--v4-display-serif, Georgia),serif;color:#ffe7b3}
+
+.confirmation-requirements{list-style:none;padding:0;display:grid;gap:6px}
+.confirmation-requirements li{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;border:1px solid #675739;border-radius:4px;background:#151c1d}
+.confirmation-requirements small{display:block;color:#cdbf9d}
+.confirmation-requirements b{font:700 11px system-ui;text-transform:uppercase;color:#ffc5bc;background:#542020;padding:3px 6px;border-radius:4px}
+.confirmation-requirements [data-met=true]{color:#d0ffa9;background:#21442a}
+.haki-requirements-v4 .confirmation-card:before{display:none!important}
+.haki-requirements-v4 .confirmation-card h2{padding-left:26px;background:url(assets/ui/rebrand-v4/access-lock.webp) left center/19px auto no-repeat}
+.haki-requirements-v4 .confirmation-card>header{background:url(assets/ui/rebrand-v4/compass.webp) right top/43% auto no-repeat;border-bottom:1px solid var(--v4-edge)}
+#app #panelOverlay:has(#profileAppearanceBlocked)>.dialog{height:auto!important;min-height:0;max-height:90dvh;width:min(92vw,600px)}
+#app #panelOverlay:has(#profileAppearanceBlocked) #dialogBody{flex:none;min-height:0}
+#app #profileAppearanceBlocked .ui-notice{background:none;border:none;font:700 clamp(18px,2vw,25px) var(--v4-display-serif, Georgia),serif;color:var(--v4-text)}
+
+/* Acabamento das referências V4 de perfil, configurações, Coby e acesso ao Haki. */
+#app #panelOverlay.captain-hd-mode > .dialog {
+  border-color: #d3ac63;
+  box-shadow: inset 0 0 0 2px #453520, inset 0 0 18px #b981221c, 0 14px 36px #000b;
+}
+#app #panelOverlay.captain-hd-mode .dialog-header > div {
+  padding-left: 38px;
+  background: url("assets/ui/rebrand-v4/anchor.webp") left center / 29px auto no-repeat;
+}
+#app #panelOverlay.captain-hd-mode .dialog-header > div::before { display: none; }
+#app #panelOverlay.captain-hd-mode .captain-tabs [aria-pressed=true],
+#app #panelOverlay.captain-hd-mode .settings-category[aria-pressed=true] {
+  border: 1px solid #ffd986;
+  box-shadow: inset 0 0 8px #e4aa4452, 0 0 7px #ffd88860;
+}
+#app #panelOverlay.captain-hd-mode .captain-profile .captain-fact,
+#app #panelOverlay.captain-hd-mode .settings-content .captain-fact {
+  border-color: #986e3d;
+  background: linear-gradient(135deg, #171b1b, #0b1316);
+  border-radius: 8px;
+}
+#app #panelOverlay.captain-hd-mode .captain-profile > .captain-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-height: 156px;
+  padding: 24px 16px;
+  border: 1px solid #986e3d;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #171b1b, #0b1316);
+  color: var(--v4-dim);
+}
+#app #panelOverlay.captain-hd-mode .captain-profile > .captain-empty > .captain-icon {
+  width: 42px;
+  height: 42px;
+}
+#app #panelOverlay.captain-hd-mode .captain-profile > .captain-empty h3 {
+  margin: 0;
+  color: var(--v4-text);
+  font: 700 22px/1.2 var(--v4-display-serif, Georgia), serif;
+}
+#app #panelOverlay.captain-hd-mode .settings-category[aria-pressed=false] {
+  border-color: transparent;
+  background: transparent;
+}
+#app #panelOverlay.captain-hd-mode .settings-category[aria-pressed=false]:hover { border-color: #80633c; }
+#app #panelOverlay.captain-hd-mode .settings-intro {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #a58955;
+  border-radius: 0;
+}
+#cobyOfferDialog .coby-offer-details { background: linear-gradient(145deg, #131b1d, #0a1316 78%); }
+#cobyOfferDialog .coby-offer-details em::before {
+  display: block;
+  content: "";
+  height: 18px;
+  background: url("assets/ui/rebrand-v4/anchor.webp") center / 16px auto no-repeat;
+}
+#cobyOfferDialog .coby-price {
+  border-color: #d8a74a;
+  border-radius: 13px;
+  background: linear-gradient(140deg, #242012, #111613 60%);
+  box-shadow: inset 0 0 13px #8d622c51;
+}
+#cobyOfferDialog .coby-price strong::before {
+  content: "";
+  display: inline-block;
+  width: 1.13em;
+  height: 1.13em;
+  margin-right: .35em;
+  vertical-align: -.19em;
+  background: url("assets/ui/rebrand-v4/coby-berry.webp") center / contain no-repeat;
+}
+#cobyOfferDialog #cobyOfferBuy {
+  background: linear-gradient(#ffda70 0%, #c08a1f 14%, #855309 56%, #bc8418 100%);
+  border-color: #ffdc84;
+  text-shadow: 0 2px 2px #482808;
+  box-shadow: inset 0 0 0 1px #edba49, 0 0 7px #ffbe2f58;
+}
+#cobyOfferDialog #cobyOfferBuy:not(:disabled):hover { filter: brightness(1.16); }
+
+.confirmation-overlay.haki-requirements-v4 .confirmation-card {
+  --haki-scale: clamp(.48px, .065104167vw, 1px);
+  width: min(96vw, 1084px, max(500px, 70.58vw));
+  max-width: calc(100vw - 20px);
+  border-color: #e4b65a;
+  border-radius: 15px;
+  box-shadow: inset 0 0 12px #ba842624, 0 12px 40px #0009;
+}
+.confirmation-overlay.haki-requirements-v4 .confirmation-card > header {
+  background: url("assets/ui/rebrand-v4/compass.webp") center top / auto 54% no-repeat;
+  border-bottom: 1px solid #b59864;
+  padding: calc(16 * var(--haki-scale)) calc(26 * var(--haki-scale));
+}
+.haki-requirements-v4 .confirmation-card h2 {
+  font-size: max(24px, calc(46 * var(--haki-scale)));
+  background-size: calc(53 * var(--haki-scale)) auto;
+  padding-left: calc(83 * var(--haki-scale));
+}
+.confirmation-overlay.haki-requirements-v4 .confirmation-card > header small {
+  font-size: max(11px, calc(23 * var(--haki-scale)));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.haki-requirements-v4 .confirmation-card header small::before {
+  content: "";
+  width: 1.7em;
+  height: 1.7em;
+  background: url("assets/ui/rebrand-v4/anchor.webp") center / contain no-repeat;
+}
+.confirmation-overlay.haki-requirements-v4 .confirmation-card .confirmation-content {
+  padding: calc(16 * var(--haki-scale)) calc(26 * var(--haki-scale));
+}
+.haki-requirements-v4 #confirmationMessage { font-size: max(14px, calc(26 * var(--haki-scale))); }
+.haki-requirements-v4 .confirmation-requirements { gap: 0; margin-block: 10px; }
+.haki-requirements-v4 .confirmation-requirements li {
+  justify-content: start;
+  min-height: calc(97 * var(--haki-scale));
+  padding: 8px calc(22 * var(--haki-scale));
+  gap: calc(24 * var(--haki-scale));
+  border-radius: 12px;
+  font-size: max(15px, calc(29 * var(--haki-scale)));
+}
+.haki-requirements-v4 .confirmation-requirements li img {
+  width: calc(70 * var(--haki-scale));
+  height: calc(64 * var(--haki-scale));
+  object-fit: contain;
+}
+.haki-requirements-v4 .confirmation-requirements b {
+  margin-inline-start: auto;
+  font-size: max(10px, calc(21 * var(--haki-scale)));
+  white-space: nowrap;
+}
+.confirmation-guidance {
+  margin-top: calc(22 * var(--haki-scale));
+  border: 1px solid #967445;
+  background: linear-gradient(130deg, #17201e, #0a1518);
+  border-radius: 12px;
+  padding: calc(14 * var(--haki-scale)) calc(26 * var(--haki-scale));
+}
+.confirmation-overlay.haki-requirements-v4 .confirmation-card .confirmation-guidance h3 {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fbe18f;
+  font-size: max(16px, calc(28 * var(--haki-scale)));
+}
+.confirmation-guidance h3::before {
+  content: "";
+  width: 1.5em;
+  height: 1.5em;
+  background: url("assets/ui/rebrand-v4/requirement-chest.webp") center / contain no-repeat;
+}
+.confirmation-guidance ul { margin: 0; padding-left: 2em; font-size: max(14px, calc(24 * var(--haki-scale))); }
+.confirmation-guidance ul li::marker { color: #f8cf74; }
+.haki-requirements-v4 .confirmation-card footer button { min-height: max(44px, calc(72 * var(--haki-scale))); }
+@media (min-width: 1024px) {
+  #app #panelOverlay.captain-hd-mode .captain-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #app #panelOverlay.captain-hd-mode .captain-facts .captain-fact:last-child { grid-column: span 2; }
+  #app #panelOverlay.captain-hd-mode :is(.captain-rank-facts,.captain-combat-facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #app #panelOverlay.captain-hd-mode .captain-rank-facts > p { grid-column: 1/-1; }
+  #cobyOfferDialog.coby-offer-dialog { width: min(1360px, 88.55vw); }
+  #cobyOfferDialog .v4-offer-header { min-height: clamp(54px, 5vw, 76px); padding-inline: 21px; }
+  #cobyOfferDialog .v4-offer-header h2 { font-size: clamp(27px, 2.6vw, 40px); padding-left: 46px; }
+  #cobyOfferDialog .coby-offer-art { margin: clamp(10px, 1.4vw, 22px); gap: 14px; grid-template-columns: .9fr 1fr; }
+  #cobyOfferDialog #cobyOfferArt { max-height: min(68dvh, 674px); }
+  #cobyOfferDialog .coby-offer-details h3 { font-size: clamp(34px, 5.2vw, 80px); }
+  #cobyOfferDialog .coby-offer-details em { font-size: clamp(19px, 2.5vw, 38px); }
+  #cobyOfferDialog .coby-offer-details p { font: 400 clamp(17px, 1.75vw, 27px)/1.3 "Source Sans 3","Segoe UI",sans-serif; margin-block: 0; }
+  #cobyOfferDialog .coby-price strong { font-size: clamp(28px, 3.25vw, 50px); }
+  #cobyOfferDialog .coby-price small { font-size: clamp(15px, 1.5vw, 22px); }
+  #cobyOfferDialog #cobyOfferBuy { min-height: clamp(50px, 5.2vw, 80px); font-size: clamp(24px, 2.95vw, 45px); }
+}
+@media (max-width: 680px) {
+  .haki-requirements-v4 .confirmation-requirements li { gap: 7px; }
+  .haki-requirements-v4 .confirmation-requirements li img { width: 24px; height: 24px; }
+  .haki-requirements-v4 .confirmation-requirements b { white-space: normal; text-align: center; }
+}
+
+@media (min-width: 1100px) {
+  #app #panelOverlay.hud-density.captain-hd-mode:is([data-ui-panel=myprofile], [data-ui-panel=settings]) > .dialog {
+    border-color: #dbb466;
+    background: linear-gradient(135deg, #172023, #0c1317 66%);
+    box-shadow: inset 0 0 0 2px #493a24, 0 9px 34px #000b;
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] > .dialog {
+    --glass-window-width: 1492px;
+    --glass-window-limit: min(96dvh, 976px);
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] > .dialog {
+    --glass-window-width: 1428px;
+    --glass-window-limit: min(92dvh, 810px);
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode:is([data-ui-panel=myprofile], [data-ui-panel=settings]) .dialog-header {
+    min-height: 66px;
+    border-bottom-color: #ae864b;
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode:is([data-ui-panel=myprofile], [data-ui-panel=settings]) #dialogTitle {
+    font: 700 clamp(25px, 2.6vw, 40px)/1.2 var(--v4-display-serif, Georgia),serif;
+    color: #fff1cd;
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-avatar {
+    width: clamp(84px, 10vw, 154px);
+    height: clamp(84px, 10vw, 154px);
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-name h2 { font-size: clamp(27px, 2.9vw, 44px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-name > span { font-size: clamp(15px, 1.4vw, 21px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] :is(.captain-section, .captain-profile-banner) {
+    padding: clamp(8px, 1.05vw, 16px);
+    border: 1px solid #af8b4f;
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-section-head {
+    margin-bottom: 8px;
+    border-bottom-color: #8c7148;
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-section-head h3 { font-size: clamp(22px, 2.1vw, 32px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-section-head p { font-size: clamp(13px, 1.28vw, 19px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] #dialogBody .captain-fact {
+    min-height: clamp(53px, 5.1vw, 78px);
+    border-color: #896740;
+    padding-inline: clamp(9px, 1.25vw, 19px);
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-fact .captain-icon { width: 34px; height: 34px; }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-fact small { font-size: clamp(13px, 1.21vw, 18px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-fact strong { font-size: clamp(17px, 1.67vw, 25px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-tabs button { min-height: 55px; font-size: clamp(15px, 1.45vw, 22px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] .captain-settings {
+    grid-template-columns: clamp(252px, 22vw, 338px) minmax(0, 1fr);
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] #dialogBody .settings-category {
+    min-height: clamp(59px, 5.45vw, 84px);
+    font: 700 clamp(15px, 1.47vw, 22px)/1.25 var(--v4-display-serif, Georgia),serif;
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] .settings-category em { font-size: clamp(12px, 1.14vw, 17px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] :is(.settings-nav, .settings-content) { border-color: #967445; }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] .settings-content #settings-category-title { font-size: clamp(23px, 2.55vw, 38px); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] .settings-content .captain-fact {
+    min-height: clamp(52px, 5.65vw, 87px);
+    border-color: #a7804c;
+  }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] .settings-content .captain-fact strong { font-size: clamp(15px, 1.58vw, 24px); }
+  .haki-requirements-v4 .confirmation-card #confirmationTitle { font-size: calc(46 * var(--haki-scale)); }
+  .confirmation-overlay.haki-requirements-v4 .confirmation-card footer button.ui-button {
+    font-size: calc(27 * var(--haki-scale));
+    min-height: calc(83 * var(--haki-scale));
+  }
+}
+@media (min-width: 1440px) and (min-height: 1000px) {
+  #cobyOfferDialog.coby-offer-dialog { translate: 0 -41px; }
+  .haki-requirements-v4 .confirmation-card { translate: 0 -40px; }
+  .haki-requirements-v4 .confirmation-card > header { min-height: 136px; }
+  .haki-requirements-v4 .confirmation-guidance { padding-block: 20px; }
+  .haki-requirements-v4 .confirmation-guidance li + li { margin-top: 8px; }
+  .confirmation-overlay.haki-requirements-v4 .confirmation-card > footer { padding: 15px 25px 24px; }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] > .dialog { translate: 0 -44px; }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] > .dialog { translate: 0 -8px; }
+}
+#app #panelOverlay.hud-density.captain-hd-mode:is([data-ui-panel=myprofile], [data-ui-panel=settings]) {
+  --glass-type: "Source Sans 3", "Segoe UI", sans-serif;
+  --v4-display-serif: "Source Serif 4", Georgia;
+}
+#cobyOfferDialog .coby-offer-details,
+.confirmation-overlay.haki-requirements-v4 .confirmation-card {
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+#cobyOfferDialog { --v4-display-serif: "Source Serif 4", Georgia; }

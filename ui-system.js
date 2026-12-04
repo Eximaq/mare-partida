@@ -14,7 +14,7 @@
   const art=({icon,name=''})=>icon?'<span class="ui-art" data-art-status="loading"><img data-ui-art src="'+escape(icon)+'" alt="'+escape(name)+'" decoding="async" draggable="false"><span class="ui-art-fallback" aria-hidden="true">?</span></span>':'';
   const confirmation=({title,message,acceptLabel,cancelLabel,danger,model})=>{
     const m=model||{},costs=m.costs||[],changes=m.changes||[];
-    return '<section class="confirmation-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmationTitle" aria-describedby="confirmationMessage"><header><small>KAIZOKU IDLE · CONFIRMAÇÃO</small><h2 id="confirmationTitle">'+escape(m.title||title)+'</h2></header><div class="confirmation-content" role="region" aria-label="Resumo da operação" tabindex="0"><p id="confirmationMessage">'+escape(message||'Confira a seleção e os recursos antes de continuar.')+'</p>'+(m.subject?'<div class="confirmation-subject">'+art(m.subject)+'<div><strong>'+escape(m.subject.name)+'</strong><small>'+escape(m.subject.detail||'')+'</small></div></div>':'')+(costs.length?'<section class="confirmation-costs"><h3>'+(m.transfer?'SERÁ TRANSFERIDO':'SERÁ CONSUMIDO')+'</h3><div class="confirmation-cost-labels"><span>Recurso</span><span>Necessário</span><span>Disponível</span><span>Após</span></div>'+costs.map(c=>'<div class="confirmation-cost" '+(c.available<c.needed?'data-insufficient':'')+'>'+art(c)+'<div class="confirmation-resource"><strong>'+escape(c.name)+'</strong>'+(c.detail?'<small>'+escape(c.detail)+'</small>':'')+'</div><b>'+number(c.needed)+'</b><span>'+number(c.available)+'</span><span>'+number(c.remaining)+'</span></div>').join('')+'</section>':'')+(changes.length?'<section class="confirmation-changes"><h3>ALTERAÇÕES</h3>'+changes.map(x=>'<div><span>'+escape(x.name)+'</span><b>'+escape(x.before)+' → '+escape(x.after)+'</b></div>').join('')+'</section>':'')+(m.result?'<section class="confirmation-result"><h3>RESULTADO'+(m.chance!==undefined&&m.chance<1?' POSSÍVEL':'')+'</h3><strong>'+escape(m.result)+'</strong>'+(m.chance!==undefined?'<p class="confirmation-chance">Chance de sucesso <b>'+number(m.chance*100)+'%</b></p>':'')+(m.success?'<p>'+escape(m.success)+'</p>':'')+'</section>':'')+(m.failure?'<section class="confirmation-risk"><h3>EM CASO DE FALHA</h3><p>'+escape(m.failure)+'</p></section>':'')+(m.notice?'<p class="confirmation-note">'+escape(m.notice)+'</p>':'')+(m.error?notice({text:m.error,tone:'error'}):'')+'</div><footer>'+button({label:cancelLabel||'CANCELAR',attributes:{'data-confirm-cancel':''}})+button({label:m.acceptLabel||acceptLabel||'CONTINUAR',disabled:!!m.error,variant:danger?'danger':'primary',attributes:{'data-confirm-accept':''}})+'</footer></section>';
+    return '<section class="confirmation-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmationTitle" aria-describedby="confirmationMessage"><header><small>KAIZOKU IDLE · CONFIRMAÇÃO</small><h2 id="confirmationTitle">'+escape(m.title||title)+'</h2></header><div class="confirmation-content" role="region" aria-label="Resumo da operação" tabindex="0"><p id="confirmationMessage">'+escape(message||'Confira a seleção e os recursos antes de continuar.')+'</p>'+(m.requirements?'<ul class="confirmation-requirements">'+m.requirements.map(r=>'<li>'+(r.icon?'<img src="'+escape(r.icon)+'" alt="" width="36" height="36">':'')+'<div><strong>'+escape(r.label)+'</strong><small>'+escape(r.detail||'')+'</small></div><b data-met="'+String(!!r.met)+'">'+(r.met?'Atendido':'Não atendido')+'</b></li>').join('')+'</ul>':'')+(m.subject?'<div class="confirmation-subject">'+art(m.subject)+'<div><strong>'+escape(m.subject.name)+'</strong><small>'+escape(m.subject.detail||'')+'</small></div></div>':'')+(costs.length?'<section class="confirmation-costs"><h3>'+(m.transfer?'SERÁ TRANSFERIDO':'SERÁ CONSUMIDO')+'</h3><div class="confirmation-cost-labels"><span>Recurso</span><span>Necessário</span><span>Disponível</span><span>Após</span></div>'+costs.map(c=>'<div class="confirmation-cost" '+(c.available<c.needed?'data-insufficient':'')+'>'+art(c)+'<div class="confirmation-resource"><strong>'+escape(c.name)+'</strong>'+(c.detail?'<small>'+escape(c.detail)+'</small>':'')+'</div><b>'+number(c.needed)+'</b><span>'+number(c.available)+'</span><span>'+number(c.remaining)+'</span></div>').join('')+'</section>':'')+(changes.length?'<section class="confirmation-changes"><h3>ALTERAÇÕES</h3>'+changes.map(x=>'<div><span>'+escape(x.name)+'</span><b>'+escape(x.before)+' → '+escape(x.after)+'</b></div>').join('')+'</section>':'')+(m.guidance?'<section class="confirmation-guidance"><h3>'+escape(m.guidance.title)+'</h3><ul>'+m.guidance.points.map(point=>'<li>'+escape(point)+'</li>').join('')+'</ul></section>':'')+(m.result?'<section class="confirmation-result"><h3>'+escape(m.resultLabel||'RESULTADO')+(m.chance!==undefined&&m.chance<1?' POSSÍVEL':'')+'</h3><strong>'+escape(m.result)+'</strong>'+(m.chance!==undefined?'<p class="confirmation-chance">Chance de sucesso <b>'+number(m.chance*100)+'%</b></p>':'')+(m.success?'<p>'+escape(m.success)+'</p>':'')+'</section>':'')+(m.failure?'<section class="confirmation-risk"><h3>EM CASO DE FALHA</h3><p>'+escape(m.failure)+'</p></section>':'')+(m.notice?'<p class="confirmation-note">'+escape(m.notice)+'</p>':'')+(m.error?notice({text:m.error,tone:'error'}):'')+'</div><footer>'+button({label:cancelLabel||'CANCELAR',attributes:{'data-confirm-cancel':''}})+button({label:m.acceptLabel||acceptLabel||'CONTINUAR',disabled:!!m.error,variant:danger?'danger':'primary',attributes:{'data-confirm-accept':''}})+'</footer></section>';
   };
   const inspectedImages=new WeakSet(),missingImages=new Set();
   function inspectImages(el){for(const im of el.querySelectorAll('img.item-icon,img[data-ui-art]')){
@@ -523,17 +523,27 @@
     if(overlay?.id!=='panelOverlay')return null;
     return (overlay.dataset.uiPanel||'')+'/'+(overlay.querySelector('#dialogTitle')?.textContent||'');
   }
+  function windowTranslation(surface){
+    const [x,y]=getComputedStyle(surface).translate.split(/\s+/).map(parseFloat);
+    return {x:Number.isFinite(x)?x:0,y:Number.isFinite(y)?y:0};
+  }
   function windowPosition(surface){
     const key=windowKey(surface);
-    return (key?panelPositions.get(key):floatingPositions.get(surface))||{x:0,y:0};
+    const saved=key?panelPositions.get(key):floatingPositions.get(surface);
+    if(saved)return saved;
+    // The shared dialog may still carry the previous panel's inline position.
+    // With no saved drag, use this panel's responsive stylesheet position.
+    surface.style.translate='';
+    return windowTranslation(surface);
   }
   function fitWindow(surface,x,y,remember=false){
-    const applied=surface.style.translate.split(' ').map(parseFloat);
+    const applied=windowTranslation(surface);
     const rect=surface.getBoundingClientRect();
-    const left=rect.left-(applied[0]||0),top=rect.top-(applied[1]||0);
+    const left=rect.left-applied.x,top=rect.top-applied.y;
     const clamp=(value,min,max)=>Math.max(min,Math.min(value,Math.max(min,max)));
     const position={x:clamp(x,-left,innerWidth-rect.width-left),y:clamp(y,-top,innerHeight-rect.height-top)};
-    surface.style.translate=position.x||position.y?position.x+'px '+position.y+'px':'';
+    // Keep an explicit zero so returning to the origin does not reactivate a CSS offset.
+    surface.style.translate=position.x+'px '+position.y+'px';
     if(remember){
       const key=windowKey(surface);
       if(key||surface.id)positionObserver.observe(surface);
@@ -563,7 +573,7 @@
       const surface=handle?.closest(windowSurfaces);
       if(!surface||!event.isPrimary||event.button!==0||event.target.closest('button,a,input,textarea,select,summary,[contenteditable]'))return;
       if(handle.matches('.op-topbar')&&event.target.closest('nav'))return;
-      const [x=0,y=0]=surface.style.translate.split(' ').filter(Boolean).map(parseFloat);
+      const {x,y}=windowTranslation(surface);
       activeDrag={id:event.pointerId,handle,surface,x,y,startX:event.clientX,startY:event.clientY};
       handle.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -581,7 +591,7 @@
       const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
       const surface=event.target.closest(windowSurfaces);
       if(!direction||!surface)return;
-      const [x=0,y=0]=surface.style.translate.split(' ').filter(Boolean).map(parseFloat);
+      const {x,y}=windowTranslation(surface);
       event.preventDefault();event.stopImmediatePropagation();
       fitWindow(surface,x+direction[0]*16,y+direction[1]*16,true);
     },true);

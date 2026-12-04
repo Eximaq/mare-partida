@@ -8,6 +8,7 @@ const state={characterId:character.id,version:1,level:46,experience:'80',gold:'4
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const original={catalogId:'original-game-v1',inventory:[],equipment:{},potions:4,materials:0,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
 const maps=require('../world-catalog.cjs').load(),engine=require('../world-battle.cjs');
+const gameCatalog=require('../item-catalog.js').create({forge:require('../forge-system.js'),prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')});
 const characters=require('../character-system.js');
 const catalog=require('../character-catalog.js').create({characters});
 const stat=characters.derive({classId:character.classId,level:state.level,attributes:allocated},catalog.classes.sword,catalog.factions.pirate,{attack:0,defense:0,hp:0});
@@ -26,6 +27,7 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    let data;
    if(pathname==='/v1/me')data={character};
    else if(pathname==='/v1/auth/csrf')data={csrfToken:'fixture'};
+   else if(pathname.endsWith('/game-catalog'))data=gameCatalog;
    else if(pathname.endsWith('/online-state'))data=wire;
    else if(pathname.endsWith('/control')||pathname.endsWith('/renew'))data={epoch:1,token:'x'.repeat(43)};
    else if(pathname.endsWith('/commands')){commands.push(route.request().postDataJSON());data={};}
@@ -40,7 +42,7 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   await page.route(new URL('/game',root).href,async route=>{
    const response=await route.fetch({url:root.href}),html=await response.text();
    const boot='<script defer src="/online/game-session.js"></script><script defer src="/online/game-ui.js"></script><link rel="stylesheet" href="/online/game.css">';
-   await route.fulfill({response,body:html.replace('<head>','<head>'+boot)});
+   await route.fulfill({response,body:html.replace('<script defer src="game.js',boot+'<script defer src="game.js')});
   });
   for(const [filename,digest] of Object.entries(assets)){
    const res=await page.request.get(new URL('/apps/account-client/art/'+filename,root).href);
@@ -52,7 +54,7 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   await page.locator('#gameLoading').waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:90000});
   const trigger=page.locator('#betaAnnouncementToggle'),dialog=page.locator('#betaAnnouncementDialog');
-  const art=dialog.locator('.beta-art img'),donate=dialog.getByRole('button',{name:'Doar agora'}),close=dialog.getByRole('button',{name:'Fechar divulgação do BETA'});
+  const art=dialog.locator('.beta-benefits figure img'),donate=dialog.getByRole('button',{name:'Doar agora'}),close=dialog.getByRole('button',{name:'Fechar divulgação do BETA'});
   await page.evaluate(()=>document.getElementById('worldCanvas').addEventListener('pointerdown',()=>window.__mapClicks=(window.__mapClicks||0)+1));
   for(const [width,height] of [[1366,768],[390,844],[320,740],[844,390]]){
    await page.setViewportSize({width,height});
@@ -78,13 +80,13 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    await page.screenshot({path:path.join(out,'beta-hud-'+width+'.png')});
    await trigger.click();
    await art.evaluate(img=>img.decode());
-   const frame=await art.boundingBox(),hit=await donate.boundingBox(),closeBox=await close.boundingBox();
-   assert.equal(await art.evaluate(el=>el.naturalWidth),1254);
-   assert(Math.abs(frame.width-frame.height)<.05&&frame.x>=0&&frame.y>=0&&frame.x+frame.width<=width&&frame.y+frame.height<=height,'poster entirely visible '+width);
-   assert(closeBox.y+closeBox.height<=frame.y,'close outside artwork '+width);
-   assert(Math.abs((hit.x-frame.x)/frame.width-.1962)<.002&&Math.abs((hit.y-frame.y)/frame.height-.8294)<.002,'hotspot follows poster '+width);
-   if(width===1366)await page.mouse.click(frame.x+frame.width*.50,frame.y+frame.height*.89);
-   else await page.touchscreen.tap(frame.x+frame.width*.50,frame.y+frame.height*.89);
+   assert.equal(await art.evaluate(el=>el.naturalWidth),402);
+   assert.equal(await dialog.locator('.beta-benefits li').count(),4);
+   assert(await close.isVisible());assert(await donate.isEnabled());
+   const imgSize=await art.boundingBox();assert(imgSize.width>0&&imgSize.height>0);
+   await donate.scrollIntoViewIfNeeded();
+   const hit=await donate.boundingBox();assert(hit.x>=0&&hit.x+hit.width<=width+1&&hit.y>=0&&hit.y+hit.height<=height+1,'accessible donation button '+width);
+   if(width===1366)await donate.click();else await donate.tap();
    assert.equal(await dialog.getByRole('status').textContent(),'A página de recarga será disponibilizada em breve.');
    await page.mouse.click(1,1);
    assert(await dialog.isVisible(),'backdrop click remains isolated');
@@ -104,6 +106,6 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   await demo.locator('#characterName').waitFor({state:'attached'});
   assert.equal(await demo.locator('#betaAnnouncementToggle').count(),0);
   await demo.close();
-  console.log('PASS BETA online: original files, HUD, native dialog, Escape, after/below placement, hotspot and no game commands.');
+  console.log('PASS BETA online: original files, HUD, native dialog, Escape, after/below placement, reward cards, accessible donation CTA and no game commands.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
