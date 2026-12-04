@@ -17,6 +17,30 @@ await p.evaluate(()=>__invQA.renderPanel());
 await p.mouse.move(0,0);
 await p.locator('.op-inventory-shell img:not([loading=lazy])').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
 await p.screenshot({path:out+'/'+(process.env.QA_STAGE||'before')+'.png'});assert.equal(await p.locator('[data-inv-slot]').count(),12);
+// Inspect existing fruits through the real renderer: legacy skills without a
+// cost show their cooldown, while finite costs remain visible and inspection
+// never writes character state or the save.
+const fruitInspectionSnapshot=()=>p.evaluate(()=>({game:JSON.stringify(__invQA.game),save:localStorage.getItem(MareDev.key(location.search))}));
+const fruitInspectionBefore=await fruitInspectionSnapshot();
+const inspectedFruitIds=await p.evaluate(()=>({
+  kuku:__invQA.game.inventory.find(item=>__invQA.defs[item.def]?.fruitId==='akuma_kuku_kuku')?.id,
+  gura:__invQA.game.equipment.akuma_no_mi.id
+}));
+assert(inspectedFruitIds.kuku,'The existing inventory fixture owns Kuku-Kuku');
+await p.evaluate(id=>__invQA.select(id),inspectedFruitIds.kuku);
+assert.equal(await p.locator('#inventory-detail .op-detail-head h3').innerText(),'Kuku-Kuku no Mi');
+assert.doesNotMatch(await p.locator('#inventory-detail').innerText(),/\b(?:undefined|NaN)\b/,'A legacy skill must not display invalid data');
+const visibleFruitSkills=()=>p.locator('#inventory-detail .op-active-skills .op-skill-row').evaluateAll(rows=>rows.map(row=>({name:row.querySelector('strong').innerText,detail:row.querySelector('small').innerText})));
+assert.deepEqual(await visibleFruitSkills(),[{name:'Banquete Relâmpago',detail:'15 s'}]);
+assert.deepEqual(await fruitInspectionSnapshot(),fruitInspectionBefore,'Inspecting Kuku-Kuku preserves the full character state and save');
+await p.evaluate(id=>__invQA.select(id),inspectedFruitIds.gura);
+assert.equal(await p.locator('#inventory-detail .op-detail-head h3').innerText(),'Gura-Gura no Mi');
+assert.deepEqual(await visibleFruitSkills(),[
+  {name:'Rachadura Espacial',detail:'45 Energia · 18 s'},
+  {name:'Quebra-Crânio',detail:'55 Energia · 24 s'},
+  {name:'Exército de um Homem Só',detail:'60 Energia · 30 s'}
+],'Existing finite energy costs and cooldowns remain visible');
+assert.deepEqual(await fruitInspectionSnapshot(),fruitInspectionBefore,'Restoring the equipped Gura selection preserves the full character state and save');
 // Batch selection must describe the actual selection across search results.
 const batch=action=>p.locator('[data-batch="'+action+'"]');
 const summary=p.locator('.inventory-batch-toolbar [role=status]');
