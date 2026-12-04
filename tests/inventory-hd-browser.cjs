@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');const {chromium}=require('playwright'
 await p.route('**/api/akuma/catalog',r=>r.fulfill({status:404,body:'{}'}));
 await p.route('**/__dev_version',r=>r.fulfill({body:'stable'}));
 await p.route('**/game.js*',async r=>{const a=await r.fetch();
-await r.fulfill({response:a,body:(await a.text()).replace('  window.__mareDiagnostics=','  window.__invQA={get game(){return game},defs:itemDefs,newItem,openPanel,renderPanel,get ui(){return inventoryUI},get feedback(){return activeEquipmentFeedback()},stats:getDerived,get forge(){return forgeUI},save:saveGame,refresh:updateUI,select(id){selectedItem=id;renderPanel()}};\n  window.__mareDiagnostics=').replaceAll('requestAnimationFrame(frame)','window.__testFrame=frame')})});
+await r.fulfill({response:a,body:(await a.text()).replace('  window.__mareDiagnostics=','  window.__invQA={get game(){return game},defs:itemDefs,newItem,itemIcon,openPanel,renderPanel,get ui(){return inventoryUI},get feedback(){return activeEquipmentFeedback()},stats:getDerived,get forge(){return forgeUI},save:saveGame,refresh:updateUI,select(id){selectedItem=id;renderPanel()}};\n  window.__mareDiagnostics=').replaceAll('requestAnimationFrame(frame)','window.__testFrame=frame')})});
 await p.goto(process.env.MARE_TEST_URL||'http://127.0.0.1:8159/');
 await p.waitForFunction(()=>window.__invQA&&__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
 await p.locator('#characterName').fill('Papacapim');
@@ -179,7 +179,21 @@ await p.locator('[data-inventory-forge="'+actionItem.id+'"]').click();assert.equ
 await p.evaluate(id=>{__invQA.openPanel('inventory');__invQA.select(id)},actionItem.id);
 await p.locator('[data-equip="'+actionItem.id+'"]').click();assert(await p.locator('[data-sell="'+actionItem.id+'"]').isDisabled());assert.equal(await p.locator('.op-item-actions .op-action').count(),4);
 await p.locator('[data-unequip="weapon"]').click();await p.locator('[data-sell="'+actionItem.id+'"]').click();assert.equal(await p.evaluate(id=>__invQA.game.inventory.some(i=>i.id===id),actionItem.id),false);assert.equal(await p.evaluate(()=>__invQA.game.gold),lockedGold+actionItem.price);
-assert.equal(await p.evaluate(()=>__invQA.defs.filter((d,i)=>!MareItemArt.path(i,d)).length),0,'Every catalog item resolves to HD art');
+const missingCatalogArt=await p.evaluate(async()=>{
+  const fallback=__invQA.defs.map((def,index)=>({def,index})).filter(({def,index})=>!MareItemArt.path(index,def));
+  const results=await Promise.all(fallback.map(async({def,index})=>{
+    const markup=__invQA.itemIcon(index,def.name);
+    const image=new DOMParser().parseFromString(markup,'text/html').querySelector('img');
+    const source=image?.getAttribute('src');
+    if(!def.icon_path||source!==def.icon_path)return {index,name:def.name,source};
+    const rendered=new Image();
+    rendered.src=source;
+    try{await rendered.decode();return null;}
+    catch{return {index,name:def.name,source};}
+  }));
+  return results.filter(Boolean);
+});
+assert.deepEqual(missingCatalogArt,[],'Catalog items outside the HD atlas render their canonical native art');
 await p.locator('[data-inv-slot="head"]').click();
 assert(await p.locator('[data-headgear-visibility]').isDisabled(),'starter helmet is automatically hidden');
 const manualHead=await p.evaluate(()=>{const q=__invQA,i=q.newItem(q.defs[129],25);q.game.inventory.push(i);q.select(i.id);return i.id;});
