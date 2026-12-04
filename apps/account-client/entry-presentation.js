@@ -32,26 +32,28 @@
   });
 
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  let background = null, paused = media.matches;
+  let background = null, paused = media.matches, pageActive = true;
+  function syncBackground() {
+    if (!background) return;
+    if (pageActive && !document.hidden) background.show(!paused);
+    else background.hide();
+  }
   function updateMotion() {
     $('motion-toggle').setAttribute('aria-pressed', String(paused));
     $('motion-toggle').setAttribute('aria-label', paused ? 'Animar cenário' : 'Pausar cenário');
-    if (background) {
-      if (paused || document.hidden) background.stop?.();
-      else background.start?.();
-    }
+    syncBackground();
   }
   $('motion-toggle').addEventListener('click', () => { paused = !paused; updateMotion(); });
   media.addEventListener?.('change', event => { paused = event.matches; updateMotion(); });
-  document.addEventListener('visibilitychange', updateMotion);
+  document.addEventListener('visibilitychange', syncBackground);
+  window.addEventListener('resize', syncBackground, {passive: true});
+  window.addEventListener('pagehide', () => { pageActive = false; syncBackground(); });
+  window.addEventListener('pageshow', () => { pageActive = true; syncBackground(); });
   async function prepareBackground() {
     if (!window.KaizokuBackground?.create) return;
     try {
       background = await window.KaizokuBackground.create({canvas: $('world-bg'), assets: {ocean: '/assets/ui/entry/ocean-sunset.png', ship: '/assets/ui/entry/sunny-ship.png'}});
-      background.resize?.();
-      background.draw?.(0);
-      window.addEventListener('resize', () => background.resize?.(), {passive: true});
-      updateMotion();
+      syncBackground();
     } catch {
       // Preserve the illustrated CSS fallback if Canvas or an asset is unavailable.
       $('motion-toggle').hidden = true;

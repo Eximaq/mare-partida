@@ -84,25 +84,48 @@
     });
     const [ocean, ship] = await Promise.all([load(assets.ocean), load(assets.ship)]);
     const painter = createPainter({ ocean, ship }), ctx = canvas.getContext('2d');
-    const media = matchMedia('(prefers-reduced-motion: reduce)');
-    let running = false, raf = 0, time = 0, last = null, lastDraw = -100;
-    function resize() {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(innerWidth * dpr);canvas.height = Math.round(innerHeight * dpr);
-      draw(time);
+    if (!ctx) throw new Error('Canvas 2D indisponível');
+    const pixelBudget = 1440 * 810;
+    let raf = null, time = 0, last = null, lastDraw = -Infinity, needsPaint = true;
+    function stop() {
+      if (raf !== null) cancelAnimationFrame(raf);
+      raf = null;
+      last = null;
     }
-    function draw(t = 0) { ctx.imageSmoothingQuality = 'high';painter.draw(ctx, media.matches ? 0 : t, canvas.width, canvas.height); }
+    function draw() {
+      ctx.imageSmoothingQuality = 'high';
+      painter.draw(ctx, time, canvas.width, canvas.height);
+      needsPaint = false;
+    }
     function frame(stamp) {
-      if (!running) return;
-      if (last !== null && !document.hidden && !media.matches) time += Math.min(0.1, (stamp - last) / 1000);
+      if (last !== null) time += Math.min(0.1, (stamp - last) / 1000);
       last = stamp;
-      if (!document.hidden && stamp - lastDraw >= 32) { draw(time);lastDraw = stamp; }
+      if (needsPaint || stamp - lastDraw >= 32) {
+        draw();
+        lastDraw = stamp;
+      }
       raf = requestAnimationFrame(frame);
     }
-    function start() { if (running) return;running = true;last = null;raf = requestAnimationFrame(frame); }
-    function stop() { running = false;cancelAnimationFrame(raf);last = null; }
-    addEventListener('resize', resize);media.addEventListener('change', () => draw(time));resize();
-    return { start, stop, draw, resize };
+    function show(animated) {
+      const scale = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(pixelBudget / (innerWidth * innerHeight)));
+      const width = Math.max(1, Math.floor(innerWidth * scale));
+      const height = Math.max(1, Math.floor(innerHeight * scale));
+      if (canvas.width !== width) { canvas.width = width; needsPaint = true; }
+      if (canvas.height !== height) { canvas.height = height; needsPaint = true; }
+      if (animated) {
+        if (raf === null) raf = requestAnimationFrame(frame);
+      } else {
+        stop();
+        if (needsPaint) draw();
+      }
+    }
+    function hide() {
+      stop();
+      if (canvas.width !== 1) canvas.width = 1;
+      if (canvas.height !== 1) canvas.height = 1;
+      needsPaint = true;
+    }
+    return { show, hide };
   }
   const api = { createPainter, create };
   if (typeof module !== 'undefined') module.exports = api;
