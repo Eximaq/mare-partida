@@ -61,7 +61,8 @@ export function crewCombatXp(base:number,bonus:number) {
 }
 
 export function crewMonsterBerry(base:number,factionMultiplier:number,bonus=0) {
-  return Math.round(base*factionMultiplier*(1+bonus));
+  // Cap only the base drop, before faction and crew bonuses.
+  return Math.round(Math.min(base,1000)*factionMultiplier*(1+bonus));
 }
 
 export const rankCFragmentPrice=Object.values(crewMissionRules).reduce((total,mission)=>total+mission.coins,0);
