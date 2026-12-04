@@ -319,7 +319,7 @@
   & .op-top-actions { top: 4px; right: 5px; }
   & .op-section-nav { display: none; }
   & .op-body-grid { display: grid; flex: 1; grid-template-columns: minmax(245px,.94fr) minmax(0,1.45fr) minmax(270px,1.02fr); grid-template-rows: minmax(0,1fr); min-height: 0; padding: 9px; gap: 8px; align-items: stretch; overflow: hidden; }
-  & .op-panel { grid-column: auto; min-width: 0; min-height: 0; height: 100%; padding: 9px; }
+  & .op-panel { grid-column: auto; min-width: 0; min-height: 0; height: 100%; max-height: none; padding: 9px; }
   & .op-character-panel { overflow: auto; }
   & .op-character-core { grid-template-columns: 72px minmax(0,1fr) 72px; gap: 5px; }
   & .op-equip-slot { min-height: 54px; }
