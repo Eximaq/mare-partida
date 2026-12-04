@@ -118,7 +118,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
  await page.mouse.down();await page.mouse.move(grip.x+grip.width/2+52,grip.y+grip.height/2-24,{steps:4});await page.mouse.up();
  const afterDrag=await settingsWindow.boundingBox();
- assert(afterDrag.x>beforeDrag.x+30&&afterDrag.y<beforeDrag.y-12,'Settings follows a drag on its header');
+ const viewport=page.viewportSize();
+ const bounded=(value,size,limit)=>Math.max(0,Math.min(value,Math.max(0,limit-size)));
+ assert(Math.abs(afterDrag.x-bounded(beforeDrag.x+52,beforeDrag.width,viewport.width))<2&&
+   Math.abs(afterDrag.y-bounded(beforeDrag.y-24,beforeDrag.height,viewport.height))<2,
+   'Settings follows the pointer from its CSS position and stays inside the viewport');
+ assert(afterDrag.x>=-1&&afterDrag.y>=-1&&afterDrag.x+afterDrag.width<=viewport.width+1&&afterDrag.y+afterDrag.height<=viewport.height+1,
+   'The dragged settings window remains inside the viewport');
+ await page.locator('#closePanel').focus();await page.keyboard.press('Alt+ArrowDown');
+ const afterKeyboard=await settingsWindow.boundingBox();
+ assert(Math.abs(afterKeyboard.y-bounded(afterDrag.y+16,afterDrag.height,viewport.height))<2,
+   'Keyboard dragging continues from the same translated position');
  await shot('settings');
  for(const section of ['general','audio','graphics','interface','accessibility']){
   await page.locator('[data-settings-card='+section+']').click();await page.locator('#captain-detail-'+section).scrollIntoViewIfNeeded();assert.equal(await page.locator('[data-settings-card='+section+']').getAttribute('aria-expanded'),'true');await shot('settings-'+section);

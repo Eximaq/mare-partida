@@ -523,17 +523,27 @@
     if(overlay?.id!=='panelOverlay')return null;
     return (overlay.dataset.uiPanel||'')+'/'+(overlay.querySelector('#dialogTitle')?.textContent||'');
   }
+  function windowTranslation(surface){
+    const [x,y]=getComputedStyle(surface).translate.split(/\s+/).map(parseFloat);
+    return {x:Number.isFinite(x)?x:0,y:Number.isFinite(y)?y:0};
+  }
   function windowPosition(surface){
     const key=windowKey(surface);
-    return (key?panelPositions.get(key):floatingPositions.get(surface))||{x:0,y:0};
+    const saved=key?panelPositions.get(key):floatingPositions.get(surface);
+    if(saved)return saved;
+    // The shared dialog may still carry the previous panel's inline position.
+    // With no saved drag, use this panel's responsive stylesheet position.
+    surface.style.translate='';
+    return windowTranslation(surface);
   }
   function fitWindow(surface,x,y,remember=false){
-    const applied=surface.style.translate.split(' ').map(parseFloat);
+    const applied=windowTranslation(surface);
     const rect=surface.getBoundingClientRect();
-    const left=rect.left-(applied[0]||0),top=rect.top-(applied[1]||0);
+    const left=rect.left-applied.x,top=rect.top-applied.y;
     const clamp=(value,min,max)=>Math.max(min,Math.min(value,Math.max(min,max)));
     const position={x:clamp(x,-left,innerWidth-rect.width-left),y:clamp(y,-top,innerHeight-rect.height-top)};
-    surface.style.translate=position.x||position.y?position.x+'px '+position.y+'px':'';
+    // Keep an explicit zero so returning to the origin does not reactivate a CSS offset.
+    surface.style.translate=position.x+'px '+position.y+'px';
     if(remember){
       const key=windowKey(surface);
       if(key||surface.id)positionObserver.observe(surface);
@@ -563,7 +573,7 @@
       const surface=handle?.closest(windowSurfaces);
       if(!surface||!event.isPrimary||event.button!==0||event.target.closest('button,a,input,textarea,select,summary,[contenteditable]'))return;
       if(handle.matches('.op-topbar')&&event.target.closest('nav'))return;
-      const [x=0,y=0]=surface.style.translate.split(' ').filter(Boolean).map(parseFloat);
+      const {x,y}=windowTranslation(surface);
       activeDrag={id:event.pointerId,handle,surface,x,y,startX:event.clientX,startY:event.clientY};
       handle.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -581,7 +591,7 @@
       const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
       const surface=event.target.closest(windowSurfaces);
       if(!direction||!surface)return;
-      const [x=0,y=0]=surface.style.translate.split(' ').filter(Boolean).map(parseFloat);
+      const {x,y}=windowTranslation(surface);
       event.preventDefault();event.stopImmediatePropagation();
       fitWindow(surface,x+direction[0]*16,y+direction[1]*16,true);
     },true);
