@@ -54,6 +54,47 @@
   const matches=(p,state,id)=>p?.state===state&&p.at===id;
   const own=(war,ids,id)=>ids.some(pid=>member(war,pid)?.crew===id);
   const allied=(war,a,b)=>!!b&&(a===b||crew(war,a)?.ally===b&&crew(war,b)?.ally===a);
+  // Receipts are emitted only by authoritative transitions. Persisting them and
+  // the war state happens in one database transaction in the server adapter.
+  const eloState=war=>war.elo??=(
+    {version:1,events:[],seen:{},guardMs:{},guardAt:null,guards:[]}
+  );
+  function eloEvent(war,crewId,kind,sourceId,at,opponentId){
+    if(!crew(war,crewId)?.valid)return;
+    const elo=eloState(war),key=[crewId,kind,sourceId].join(':');
+    if(elo.seen[key])return;
+    elo.seen[key]=true;
+    elo.events.push({crewId,kind,sourceId,editionId:war.times.id,at,...(opponentId?{opponentId}:{})});
+  }
+  function accrueGarrisonElo(war,now,people){
+    const elo=eloState(war),from=elo.guardAt,to=Math.min(now,war.times.cutoff);
+    if(from===null||to<=from||to-from>rules.disconnect)return;
+    const untilByCrew={};
+    for(const guard of elo.guards){
+      const current=people[guard.id];
+      if(!current||current.crew!==guard.crewId||current.joined!==crew(war,guard.crewId)?.eligible[guard.id])continue;
+      const until=Math.min(to,guard.until,current.online?to:current.onlineUntil??from);
+      untilByCrew[guard.crewId]=Math.max(untilByCrew[guard.crewId]??from,until);
+    }
+    for(const [crewId,until]of Object.entries(untilByCrew)){
+      const before=elo.guardMs[crewId]??0;
+      elo.guardMs[crewId]=Math.min(180000,before+Math.max(0,until-from));
+      if(elo.guardMs[crewId]>=180000)eloEvent(war,crewId,'participation',war.times.id,from+Math.max(0,180000-before));
+    }
+  }
+  function sampleGarrisonElo(war,now,people){
+    const elo=eloState(war);
+    elo.guardAt=Math.min(now,war.times.cutoff);elo.guards=[];
+    if(war.phase!=='open'||now>=war.times.cutoff)return;
+    for(const t of Object.values(war.islands)){
+      if(!t.owner||t.confirmed!==t.owner||t.battle||!hasOwn(war,t))continue;
+      for(const p of defenders(war,t,true)){
+        const current=people[p.id];
+        if(!current?.online||!allied(war,p.crew,t.owner))continue;
+        elo.guards.push({id:p.id,crewId:p.crew,until:Math.min(current.onlineUntil??now+rules.disconnect,now+rules.disconnect)});
+      }
+    }
+  }
   const note=(war,island,reason,now,extra={})=>{
     war.notes.push({island:island.id,reason,now,...extra});
     if(war.notes.length>100)war.notes.shift();
@@ -73,6 +114,7 @@
     if(t.confirmed===t.owner&&t.controlSince!==null)return;
     closeControl(war,t,now);
     t.confirmed=t.owner;t.controlSince=now;
+    eloEvent(war,t.owner,'conquest',t.id,now);
   }
   function closeControl(war,t,now){
     if(t.confirmed&&t.controlSince!==null){
@@ -113,6 +155,13 @@
   }
   function finishBattle(war,t,now,outcome){
     const b=t.battle;
+    if(b.phase==='fighting'&&['attack','defend'].includes(outcome)&&b.attackers.length&&b.defenders.length){
+      const participants=names(war,b.attackers.concat(b.defenders));
+      for(const id of new Set(participants.map(p=>p.crew)))eloEvent(war,id,'participation',war.times.id,now);
+      const winner=outcome==='attack'?b.crew:b.owner,loser=outcome==='attack'?b.owner:b.crew;
+      const survivors=(outcome==='attack'?b.attackers:b.defenders).some(id=>b.actors[id]?.hp>0);
+      if(survivors)eloEvent(war,winner,'victory',b.id,now,loser);
+    }
     const alive=b.defenders.filter(id=>b.actors[id]?.hp>0&&!member(war,id)?.withdrawn&&(member(war,id)?.offline===null||now-member(war,id).offline<rules.disconnect));
     if(outcome==='attack'){
       release(war,b.attackers.concat(b.defenders),now);dropGarrison(war,t,now);closeControl(war,t,now);
@@ -209,6 +258,7 @@
       rows.push({id:c.id,name:c.name,tag:c.tag,flag:c.flag,faction:c.faction,
         islands:Object.values(war.islands).filter(t=>t.confirmed===c.id).map(t=>t.id),controlMs:c.controlMs});
     }
+    for(const row of rows)for(const island of row.islands)eloEvent(war,row.id,'final_control',island,now);
     rows.sort((a,b)=>b.islands.length-a.islands.length||b.controlMs-a.controlMs||a.name.localeCompare(b.name,'pt-BR')||a.id.localeCompare(b.id));
     for(const [i,row]of rows.entries()){
       const prior=rows[i-1];
@@ -221,6 +271,7 @@
   function advance(war,now,people,combat){
     if(war.phase==='prepare'&&now>=war.times.start)snapshot(war,now,people);
     if(war.phase==='prepare'||war.phase==='finished')return;
+    accrueGarrisonElo(war,now,people);
     for(const p of Object.values(war.players)){
       const current=people[p.id];
       if(current?.crew!==p.crew||current?.joined!==crew(war,p.crew).eligible[p.id])p.withdrawn=true;
@@ -263,6 +314,7 @@
       else if(!t.window&&!t.battle)t.frozen=true;
     }
     if(now>=war.times.finish)finalize(war);
+    sampleGarrisonElo(war,now,people);
   }
   function roster(war,ids,crewId,allow=[]){
     if(!ids.length||ids.length>rules.team||new Set(ids).size!==ids.length)reject('war_invalid_members');

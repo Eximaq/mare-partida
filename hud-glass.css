@@ -2296,7 +2296,7 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   background: #0005;
   backdrop-filter: blur(3px);
   & > .dialog { display: flex; flex-direction: column; width: min(1060px,100%); max-width: none; height: auto; max-height: calc(var(--glass-window-limit) - 18px); padding: 0; border: 1px solid var(--glass-line); border-image: none; border-radius: 12px; background: var(--glass-surface); backdrop-filter: blur(8px); box-shadow: var(--glass-shadow); overflow: hidden; }
-  & > .dialog:has(.crew-creation) { width: min(530px,100%); }
+  & > .dialog:has(.crew-creation) { width: min(690px,100%); }
   & .dialog-header { flex: none; min-height: 48px; padding: 2px 8px 2px 14px; gap: 12px; border: 0; border-bottom: 1px solid #ffffff18; background: #ffffff03; }
   & .dialog-header > div { gap: 8px; }
   & .dialog-header > div::before { width: 24px; height: 24px; }
@@ -2350,7 +2350,7 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .crew-window .crew-role { font-weight:650; }
   & .crew-window .crew-profession-label small { color:#cac6b7; }
   & .crew-banner p { color: var(--glass-muted); font-size: 11px; }
-  & :is(.crew-row,.crew-member,.crew-directory-card,.crew-mission,.crew-objective,.crew-future,.crew-choices article,.crew-facility-detail,.crew-cabin-comparison figure) { padding: 10px; border: 1px solid #ffffff14; border-radius: 8px; background: #0002; box-shadow: none; }
+  & :is(.crew-row,.crew-member,.crew-directory-card,.crew-mission,.crew-objective,.crew-future,.crew-facility-detail,.crew-cabin-comparison figure) { padding: 10px; border: 1px solid #ffffff14; border-radius: 8px; background: #0002; box-shadow: none; }
   & .crew-contracts { font: 13px/1.45 var(--glass-type); color: #f5f6f8; gap: 8px; }
   & .crew-overview-side .crew-objective { padding: 8px; gap: 5px; }
   & .crew-objective strong { color: #f5f6f8; font-size: 12px; }
@@ -2378,7 +2378,57 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .crew-note { border-radius: 4px; color: #f8d79d; background: #d4af3712; }
   & .crew-flag-grid { border-color: #ffffff26; border-radius: 8px; overflow: hidden; }
 
+  & .crew-header-wallet:not([hidden]) {
+    display: inline-flex; align-items: center; flex: none; margin-inline-start: auto;
+    padding: 4px 9px; border: 1px solid #a98150; border-radius: 7px;
+    background: linear-gradient(#342719,#221912); box-shadow: inset 0 1px #ffe0a325;
+    color: #f6dba2; font: 750 13px/1.2 var(--glass-type);
+  }
+  & .crew-header-wallet .crew-contribution-amount { gap: 5px; color: inherit; font: inherit; }
+  & .crew-header-wallet img { width: 18px; height: 18px; }
+  & .crew-window-layout {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(145px,174px);
+    grid-template-areas: "content shortcuts"; gap: 10px; align-items: start;
+  }
+  & .crew-main { grid-area: content; min-width: 0; }
+  & .crew-shortcuts {
+    grid-area: shortcuts; position: sticky; top: 0; display: grid; gap: 5px;
+    padding: 5px; border: 1px solid #ffffff18; border-radius: 10px; background: #141619;
+  }
+  & #dialogBody .crew-shortcuts button { width: 100%; min-height: 42px; text-align: start; }
+  & #dialogBody .crew-shortcuts button[aria-pressed=true] {
+    background: #d4af3724; border-color: #d8c18a88; color: #f8e3af;
+  }
+  & .crew-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr));
+    gap: 8px;
+  }
+  & .crew-profession-card {
+    position: relative; isolation: isolate; display: grid; align-items: end;
+    box-sizing: border-box; width: 100%; min-width: 0; min-height: 218px; aspect-ratio: 4/5; overflow: hidden;
+    border: 1px solid #a9815099; border-radius: 8px; background: #141619;
+  }
+  & .crew-profession-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: -1; }
+  & .crew-profession-card-copy {
+    display: grid; align-content: end; gap: 3px; min-height: 114px; padding: 16px 8px 8px;
+    background: linear-gradient(transparent,#0c0b0aed 31%,#0c0b0a 91%);
+    color: #f9f2e2;
+  }
+  & .crew-profession-card-copy strong { color: #fff1c9; font: 750 13px/1.2 var(--glass-type); }
+  & .crew-profession-card-copy p { color: #ece3d0; font: 550 11px/1.3 var(--glass-type); }
+  & .crew-profession-card-copy small { color: #e4ce96; font-size: 10px; }
+  & #dialogBody .crew-profession-card button { width: 100%; margin-top: 2px; background: #342819; }
+  & .crew-profession-benefit { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 0; }
+  & .crew-profession-benefit > div { padding: 7px 9px; border: 1px solid #ffffff18; border-radius: 7px; background: #ffffff04; }
+  & .crew-profession-benefit dt { color: var(--glass-muted); font-size: 12px; }
+  & .crew-profession-benefit dd { margin: 2px 0 0; color: var(--glass-gold); font-weight: 650; }
+  & .crew-collective { color: var(--glass-muted); font-size: 12px; }
+
   @media (max-width:760px) {
+    & .crew-window-layout { grid-template: "shortcuts" auto "content" 1fr / minmax(0,1fr); gap: 8px; }
+    & .crew-shortcuts { position: static; grid-template-columns: repeat(3,minmax(0,1fr)); }
+    & #dialogBody .crew-shortcuts button { min-height: 44px; padding: 6px 4px; text-align: center; }
     & #dialogTitle { font-size: 18px; }
     & #dialogBody { padding: 8px; }
     & .crew-layout, & .crew-layout[data-overview=true] { grid-template-columns: minmax(0,1fr); gap: 8px; }

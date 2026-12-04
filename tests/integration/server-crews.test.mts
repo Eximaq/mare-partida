@@ -149,7 +149,7 @@ test('last berth is atomic and treasury, donated Berry and weekly rewards are ea
   await assert.rejects(captain.act('crew.upgrade',{facility:'hull',expectedLevel:1}),{code:'crew_project_conflict'});
   const expanded=(await captain.crew()).group!;
   assert.equal(expanded.capacity,16);
-  assert.equal(expanded.treasury,76000);
+  assert.equal(expanded.treasury,28000);
   assert.equal(expanded.missions.find(m=>m.type==='kills')?.capacity,12);
   assert.equal(expanded.missions.find(m=>m.type==='kills')?.target,active.target);
   const later=crewWeek(expanded.missions[0]!.endsAt);
