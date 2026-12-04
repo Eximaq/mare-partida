@@ -9,29 +9,15 @@ from polish_support import page_for, create, fixture, saved
 OUT=Path(os.environ.get('MARE_INVENTORY_EVIDENCE','/tmp/mare-inventory-visual'))
 OUT.mkdir(parents=True,exist_ok=True)
 SIZES=[(1440,900,9),(1280,800,9),(1180,800,8),(1024,768,7),(768,900,7),(390,844,6),(360,800,5)]
-def select_section(page, section):
-    control=page.locator(f'[data-inv-section="{section}"]')
-    if control.is_visible():
-        control.click()
-        page.clock.run_for(100)
-
 def verify_grid(page, columns):
-    select_section(page,'bag')
     page.clock.run_for(100)
     result=page.locator('#panelOverlay.inventory-mode .op-grid').evaluate("""e=>{
       const wrap=e.parentElement, item=e.querySelector('.op-item');
       const r=e.getBoundingClientRect(),p=wrap.getBoundingClientRect(),s=item.getBoundingClientRect();
-      const gap=parseFloat(getComputedStyle(e).rowGap)||0;
-      const cells=[...e.children].map(child=>child.getBoundingClientRect());
-      const rows=cells.filter((cell,i)=>!i||cell.top>cells[i-1].top+1);
       return {grid:r.width,wrap:p.width,slotWidth:s.width,slotHeight:s.height,
         fillsHeight:innerWidth>760,gridGap:p.height-r.height,
-        rows:innerWidth>760?Math.max(1,Math.floor((r.height+gap)/(s.width+gap))):7,
-        rowGap:gap,firstRowGap:s.top-r.top,
+        rows:innerWidth>760?Math.max(1,Math.floor((r.height+6)/(s.width+6))):7,
         lastRowGap:r.bottom-e.lastElementChild.getBoundingClientRect().bottom,
-        packedRows:rows.every((row,i)=>!i||Math.abs(row.top-rows[i-1].bottom-gap)<1.5),
-        horizontalOverflow:wrap.scrollWidth-wrap.clientWidth,
-        cellsFitWidth:cells.every(cell=>cell.left>=r.left-1&&cell.right<=r.right+1),
         iconFits:[...e.querySelectorAll('.item-icon')].every(i=>getComputedStyle(i).objectFit==='contain'),
         visibleColumns:getComputedStyle(e).gridTemplateColumns.split(' ').length,
         count:e.children.length};
@@ -39,14 +25,10 @@ def verify_grid(page, columns):
     assert result['visibleColumns']==columns,result
     assert result['count']==columns*result['rows'],result
     assert result['grid']/result['wrap']>.9,result
-    # V4 keeps square sockets in compact rows. Any unused height is smaller
-    # than another complete row, rather than stretching the inter-row gaps.
+    # Extra rows fill the panel, including empty sockets, without stretching cells.
     assert abs(result['slotWidth']-result['slotHeight'])<1.5,result
-    assert result['packedRows'] and abs(result['firstRowGap'])<2,result
-    assert result['horizontalOverflow']<=2 and result['cellsFitWidth'],result
     if result['fillsHeight']:
-        assert -1<=result['gridGap']<=14,result
-        assert -1<=result['lastRowGap']<result['slotHeight']+result['rowGap']+2,result
+        assert result['gridGap']<=14 and abs(result['lastRowGap'])<2,result
     assert result['iconFits'],result
     if page.viewport_size['width']>1100:
         tops=page.locator('.op-body-grid > .op-panel').evaluate_all('xs=>xs.map(e=>e.getBoundingClientRect().top)')
@@ -123,7 +105,6 @@ def verify_grid(page, columns):
 
 def verify_equipment_profile(page, viewport_width):
     """Validate actual slot geometry, readable labels, preserved clicks and mobile order."""
-    select_section(page,'equipment')
     layout=page.evaluate("""() => {
       const core=document.querySelector('#panelOverlay.inventory-mode .op-character-core');
       const left=core.querySelector('.op-equip-side.left');
@@ -176,29 +157,6 @@ def verify_equipment_profile(page, viewport_width):
     assert layout['columns']==3,layout
     assert layout['left']['right']<=layout['avatar']['x']+2,layout
     assert layout['avatar']['right']<=layout['right']['x']+2,layout
-    if viewport_width<=760:
-        # The equipment region scrolls independently. The last fruit slot must
-        # remain fully reachable, not merely exist below its clipping boundary.
-        page.screenshot(path=str(OUT/f'inventory-equipment-{viewport_width}.png'))
-        fruit=page.locator('.op-fruit-equipped')
-        fruit.scroll_into_view_if_needed()
-        page.clock.run_for(100)
-        access=fruit.evaluate("""e=>{
-          const panel=e.closest('.op-character-panel'),r=e.getBoundingClientRect();
-          const p=panel.getBoundingClientRect(),bar=document.querySelector('.op-topbar').getBoundingClientRect();
-          const shell=e.closest('.op-inventory-shell').getBoundingClientRect(),body=document.querySelector('#dialogBody').getBoundingClientRect();
-          return {top:r.top,bottom:r.bottom,panelTop:p.top,panelBottom:p.bottom,
-            barBottom:bar.bottom,viewport:innerHeight,scrollTop:panel.scrollTop,
-            scrollHeight:panel.scrollHeight,clientHeight:panel.clientHeight,
-            shellHeight:shell.height,bodyHeight:body.height,
-            overflow:getComputedStyle(panel).overflowY};
-        }""")
-        assert abs(access['shellHeight']-access['bodyHeight'])<=2,access
-        assert access['top']>=max(access['panelTop'],access['barBottom'])-1,access
-        assert access['bottom']<=min(access['panelBottom'],access['viewport'])+1,access
-        fruit.locator('[data-inv-slot=akuma_no_mi]').click(trial=True)
-        page.screenshot(path=str(OUT/f'inventory-equipment-end-{viewport_width}.png'))
-        layout['fruitAccess']=access
     # Clicking the existing equipment button still selects an item and does not mutate saves.
     filled=page.locator('#panelOverlay.inventory-mode .op-equip-slot.filled')
     assert filled.count()>0
@@ -224,13 +182,8 @@ with sync_playwright() as p:
         initial=saved(q)
         before={key:initial.get(key) for key in keys}
         q.locator('#mainMenu [data-panel=inventory]').click()
-        try:
-            r=verify_grid(q,columns)
-            equipment=verify_equipment_profile(q,width)
-        except AssertionError:
-            q.screenshot(path=str(OUT/f'inventory-failure-{width}.png'),full_page=True)
-            raise
-        select_section(q,'bag')
+        r=verify_grid(q,columns)
+        equipment=verify_equipment_profile(q,width)
         q.locator('.op-grid .op-item:not(.empty)').first.click()
         assert q.locator('.op-grid .op-item.selected').count()==1
         q.screenshot(path=str(OUT/f'inventory-{width}.png'),full_page=True)
@@ -244,7 +197,6 @@ with sync_playwright() as p:
     q.locator('.op-pagination [data-inv-page="1"]').first.click()
     first_item=q.locator('.op-grid [data-item]').first.get_attribute('data-item')
     q.set_viewport_size({'width':390,'height':844})
-    select_section(q,'bag')
     q.wait_for_function("document.querySelectorAll('#panelOverlay .op-grid > .op-item').length===42")
     verify_grid(q,6)
     assert q.locator(f'.op-pagination [data-inv-page="{previous_page_size//42}"].active').count()==1

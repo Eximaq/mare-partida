@@ -52,7 +52,7 @@
    active:!!data?.arena, reward:data?.reward??null,globalAverage:event?.globalAverage??null,
    stage:event?.status??'unavailable'};
  }
- function wallet(m){return '<div class="gv-wallet" title="Saldo de Moedas da Facção" aria-label="Saldo de Moedas da Facção: '+(m.available?number.format(m.coins):'indisponível')+'"><img src="'+coin+'" alt=""><span>Moedas da Facção</span><strong>'+(m.available?number.format(m.coins):'—')+'</strong></div>';}
+ function wallet(m){return '<div class="gv-wallet" title="Saldo de Moedas da Facção" aria-label="Saldo de Moedas da Facção: '+(m.available?number.format(m.coins):'indisponível')+'"><img src="'+coin+'" alt=""><strong>'+(m.available?number.format(m.coins):'—')+'</strong></div>';}
  function rewards(){
   return '<details class="gv-rewards"><summary>Como ganhar até 10 moedas por dia</summary><p>Os feitos consideram apenas participação efetiva validada na sua sala. Cada conta participa de uma sala por edição diária.</p><dl>'+
    '<div><dt>Derrotar 5 inimigos diferentes</dt><dd>+1</dd></div>'+
@@ -75,12 +75,11 @@
   const action=m.active?'<button type="button" class="gv-button" data-god-valley-op="leave"'+(m.canLeave?'':' disabled')+'>Voltar ao porto</button>':m.registered?'<button type="button" class="gv-button gv-secondary" data-god-valley-op="unregister"'+(m.canUnregister?'':' disabled')+'>Cancelar inscrição</button>':'<button type="button" class="gv-button" data-god-valley-op="register"'+(m.canRegister?'':' disabled')+'>Inscrever-se para a guerra</button>';
   return '<section class="gv-war" id="godValleyWarPanel" role="tabpanel" aria-labelledby="godValleyWarTab">'+
    '<div class="gv-hero"><img src="assets/good-valley/faction-war-banner.png" alt="Guerra entre as quatro facções de God Valley" draggable="false"><div class="gv-hero-copy"><span class="gv-stage" data-stage="'+escape(m.stage)+'">'+stage+'</span><h3>Quatro facções.<br>Um campo de batalha.</h3><p>Todos os dias às '+(time(m.event?.startsAt)||'18h')+' de Brasília</p></div></div>'+
-   '<div class="gv-war-body"><div class="gv-room-heading"><strong>'+m.roomLabel+'</strong>'+(m.roomCount?'<span>'+number.format(m.roomCount)+(m.roomCount===1?' sala nesta edição':' salas nesta edição')+'</span>':'')+'</div><div class="gv-occupancy"><strong>'+m.total+' / '+m.capacity+' participantes</strong><div class="gv-occupancy-track" role="progressbar" aria-label="Participantes nesta sala" aria-valuemin="0" aria-valuemax="'+m.capacity+'" aria-valuenow="'+Math.min(m.total,m.capacity)+'"><i style="width:'+Math.min(100,m.total/m.capacity*100)+'%"></i></div></div>'+
+   '<div class="gv-war-body"><div class="gv-room-heading"><strong>'+m.roomLabel+'</strong>'+(m.roomCount?'<span>'+number.format(m.roomCount)+(m.roomCount===1?' sala nesta edição':' salas nesta edição')+'</span>':'')+'</div><div class="gv-register"><div><strong>'+m.total+' / '+m.capacity+' participantes</strong><p>As primeiras '+m.limit+' inscrições de cada facção garantem uma vaga nesta sala.</p></div>'+action+'</div>'+
    '<p class="gv-reason" role="status">'+escape(m.reason)+'</p>'+
    (m.stage==='active'?'<p class="gv-clock" data-god-valley-countdown="'+escape(m.event?.endsAt)+'">Guerra em andamento</p>':'')+
    '<div class="gv-factions" aria-label="Vagas por facção nesta sala">'+m.roster.map(f=>'<div class="gv-faction" data-faction="'+f.id+'"'+(f.own?' data-own="true"':'')+'><img src="assets/ui/faction-emblems/'+f.id+'.png" alt=""><div><strong>'+f.name+'</strong><span>'+f.count+' / '+m.limit+(f.own?' <small>Sua facção</small>':'')+'</span><p>'+(f.average==null?'Média definida no início':'Nível médio '+average.format(f.average))+'</p>'+(f.bonus?'<b class="gv-bonus">+'+f.bonus+' moeda'+(f.bonus===1?'':'s')+' por participação elegível</b>':'')+'</div></div>').join('')+'</div>'+
    (m.globalAverage!=null?'<p class="gv-average">Média geral desta sala: <strong>'+average.format(m.globalAverage)+'</strong></p>':'')+
-   '<div class="gv-register"><div><strong>'+m.limit+' vagas por facção · '+m.capacity+' participantes por sala</strong><p>As primeiras '+m.limit+' inscrições de cada facção garantem uma vaga nesta sala.</p></div>'+action+'</div>'+
    '<p class="gv-footnote">Uma nova sala abre quando a anterior completa '+m.capacity+' inscrições. Todas começam às 18h, com '+m.limit+' participantes por facção. Sua chegada e renascimento acontecem na base da sua facção.</p>'+rewardReceipt(m)+rewards()+'</div></section>';
  }
  function shop(m){

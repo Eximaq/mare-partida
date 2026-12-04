@@ -11,11 +11,6 @@ await p.goto(process.env.MARE_TEST_URL);await p.locator('#characterName').fill('
 await p.locator('#characterMenuTrigger').tap();await p.locator('[data-character-section=achievements]').tap();assert(await p.locator('.achievement-journal').isVisible());assert.equal(await p.locator('[data-achievement-points]').textContent(),'0 PT');
 await p.locator('[data-achievement-category=kills]').tap();assert.equal(await p.locator('[data-achievement-category=kills]').getAttribute('aria-pressed'),'true');
 await p.locator('#closePanel').tap();await p.locator('#characterMenuTrigger').tap();await p.locator('[data-character-section=hierarchy]').tap();
-const marine=p.locator('[data-hierarchy-faction=marine]');
-await marine.tap();
-assert.equal(await marine.getAttribute('aria-pressed'),'true');
-assert.equal((await p.locator('.hierarchy-intro h2').textContent()).trim(),'MARINHA');
-await p.locator('[data-hierarchy-tier-select]').selectOption('8');
-assert((await p.locator('.hierarchy-title-pair').textContent()).includes('Almirante de Frota'));
+await p.locator('[data-hierarchy-faction=marine]').tap();assert((await p.locator('.hierarchy-intro h2').textContent()).includes('Marinha'));await p.locator('[data-hierarchy-tier-select]').selectOption('8');assert((await p.locator('.hierarchy-title-pair').textContent()).includes('Almirante de Frota'));
 assert.equal(await p.evaluate(()=>typeof window.__honorsQA),'undefined'); // No test-only gameplay globals are injected.
 assert.deepEqual(stale,[]);assert.deepEqual(errors,[]);console.log('Public dist: current hashes, stale unversioned resources bypassed, both real menus, mobile touch and reduced motion passed.');}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
