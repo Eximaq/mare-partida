@@ -157,7 +157,6 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     };
     await page.locator('#captainMenuTrigger').click();
     await page.locator('[data-captain-section=journal]').click();
-    await page.locator('[data-journal-view=updates]').click();
     await page.locator('[data-journal-tab=update]').click();
     const publication=page.locator('.captain-news-item').filter({hasText:news.title});
     await publication.getByText('Versão 2.0',{exact:true}).waitFor();
@@ -203,7 +202,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter};
     });
-    assert(friendsGlass.width>=500&&friendsGlass.width<=901&&friendsGlass.height<=721,'Friends fits the approved search-and-list V4 frame: '+JSON.stringify(friendsGlass));
+    assert(friendsGlass.width>=500&&friendsGlass.width<=600&&friendsGlass.height<720,'Friends keeps a compact independent V4 frame: '+JSON.stringify(friendsGlass));
     assert.equal(friendsGlass.border,'1px');assert.equal(friendsGlass.image,'none');assert(parseFloat(friendsGlass.radius)>=6&&parseFloat(friendsGlass.radius)<=20);assert.match(friendsGlass.blur,/blur/);
     await screenshot('02-amigos.png');
     assert.equal(await page.locator('[data-social-action=profile] svg').count(),1,'Friends controls use labeled vectors');

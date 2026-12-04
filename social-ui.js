@@ -280,10 +280,10 @@
       const matches=search?section('search','Resultados da busca',data.matches.map(p=>line(p,p.friendState==='none'?button('Adicionar amigo','add',p.id,{disabled:!canWrite()}):'<small>'+esc({accepted:'Já é seu amigo',incoming:'Solicitação recebida',outgoing:'Solicitação enviada'}[p.friendState])+'</small>')).join('')||blank('Nenhum personagem encontrado.')):'';
       const incoming=data.incoming.map(r=>line(r.character,'<div class="social-actions">'+button('Aceitar','friend-accept',r.id,{primary:true,disabled:!canWrite()})+button('Recusar','friend-decline',r.id,{disabled:!canWrite()})+'</div>'));
       const outgoing=data.outgoing.map(r=>line(r.character,button('Cancelar','friend-cancel',r.id,{disabled:!canWrite()})));
-      return '<section class="friends-desk" data-empty="'+(!search&&!data.friends.length&&!incoming.length&&!outgoing.length)+'" aria-label="Contatos e solicitações"><header class="friends-heading"><h3>Adicionar amigo</h3><span class="friends-online-count">'+data.onlineCount+' / '+data.friends.length+' online</span></header><form class="social-tools friends-search" data-social-form="friends"><label class="friends-search-label" for="socialFriendSearch">Nome público do personagem</label><input id="socialFriendSearch" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Nome público do personagem…" maxlength="40" required value="'+esc(search)+'"><button class="social-button social-primary">Buscar</button></form><div class="friends-list" tabindex="0" role="region" aria-label="Lista de contatos">'+matches+
+      return '<section class="friends-desk" aria-label="Contatos e solicitações"><form class="social-tools friends-search" data-social-form="friends"><label for="socialFriendSearch">Adicionar amigo</label><input id="socialFriendSearch" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Nome público do personagem…" maxlength="40" required value="'+esc(search)+'"><button class="social-button social-primary">Buscar</button></form><div class="friends-list" tabindex="0" role="region" aria-label="Lista de contatos">'+matches+
         (incoming.length||outgoing.length?section('requests','Solicitações',incoming.concat(outgoing).join('')):'')+
-        section('contacts','Sua lista de amigos',(data.friends.length>1?'<label class="social-field">Filtrar amigos <input id="socialFriendsFilter" type="search" placeholder="Filtrar por nome…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
-          (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||(data.friends.length?blank('Nenhum amigo corresponde ao filtro.'):'<div class="friends-empty"><img src="assets/ui/rebrand-v4/social/friends-transponder.svg" alt="" draggable="false">'+blank('Você ainda não adicionou amigos.')+'<small>Busque pelo nome para começar sua lista.</small></div>')))+
+        section('contacts','Lista de amigos · '+data.onlineCount+' de '+data.friends.length+' online',(data.friends.length>1?'<label class="social-field">Filtrar amigos <input id="socialFriendsFilter" type="search" placeholder="Filtrar por nome…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
+          (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||(data.friends.length?blank('Nenhum amigo corresponde ao filtro.'):'<div class="friends-empty"><img src="'+icons.friends+'" alt="" draggable="false">'+blank('Você ainda não adicionou amigos.')+'<small>Busque pelo nome para começar sua lista.</small></div>')))+
         (data.blocked.length?section('blocked','Contatos bloqueados',data.blocked.map(p=>line(p,button('Desbloquear','block',p.id,{disabled:!canWrite()}))).join('')):'')+'</div></section>';
     }
     function messages(data){
@@ -318,10 +318,10 @@
       return '<section class="mail-desk" aria-label="Entregas do Correio"><div class="mail-toolbar"><div class="mail-tabs" role="group" aria-label="Filtrar entregas">'+
         tab('A resgatar · '+data.pending,'pending',current)+tab('Resgatadas','claimed',!current)+'</div>'+
         (current?button('Resgatar tudo','mail-claim-all','',{primary:true,disabled:!canWrite()||!data.pending}):button('Arquivar resgatadas','mail-archive-claimed','',{disabled:!canWrite()||!data.letters.length}))+'</div>'+
-        '<p class="mail-hint">'+(current?'Recompensas e entregas oficiais.':'Recompensas recebidas. Arquivar mantém os itens já resgatados.')+'</p>'+
+        '<p class="mail-hint">'+(current?'Selecione uma entrega para conferir e resgatar.':'Recompensas recebidas. Arquivar mantém os itens já resgatados.')+'</p>'+
         '<div class="mail-workspace" data-empty="'+!selected+'"><div class="mail-list" tabindex="0" role="region" aria-label="Lista de entregas"><div class="mail-cards">'+
         (data.letters.map(l=>'<article class="social-letter" data-mail-state="'+state(l)+'"><button type="button" class="mail-select" data-social-action="mail-select" data-social-id="'+esc(l.id)+'" aria-pressed="'+(selectedMail===l.id)+'"><span class="mail-emblem">'+envelope+'</span><span class="mail-heading"><strong>'+esc(l.title)+'</strong><small>'+esc(source(l))+'</small><time>'+esc(stamp(l.createdAt))+'</time></span><span class="social-tag">'+status(l)+'</span></button></article>').join('')||
-          '<div class="mail-empty"><img class="mail-delivery-art" src="assets/ui/rebrand-v4/social/mail-delivery.svg" alt="" draggable="false">'+envelope+blank(current?'Nenhuma recompensa pendente.':'Nenhuma recompensa resgatada.')+'<span>'+(current?'Novas entregas aparecerão aqui.':'As entregas resgatadas ficam disponíveis nesta aba.')+'</span></div>')+'</div>'+
+          '<div class="mail-empty">'+envelope+blank(current?'Nenhuma recompensa pendente.':'Nenhuma recompensa resgatada.')+'<span>'+(current?'Novas entregas aparecerão aqui.':'As entregas resgatadas ficam disponíveis nesta aba.')+'</span></div>')+'</div>'+
         (data.nextCursor?button('Carregar mais','mail-more',data.nextCursor):'')+'</div>'+preview+'</div></section>';
     }
     function trade(data){
@@ -373,7 +373,7 @@
           '<strong>'+tradeOutcome.title+'</strong><p>'+tradeOutcome.text+'</p></div>':'';
         return '<div class="trade-desk">'+outcome+'<div class="trade-lobby"><div><h3>Mesa de negociação</h3>'+
           '<p>Combine uma troca de itens com outro jogador do porto.</p></div>'+help+'</div>'+inviteForm+
-          '<section class="trade-invitations"><h3>Convites</h3>'+(invites||'<div class="trade-invitations-empty"><img src="assets/ui/rebrand-v4/social/trade-crates.svg" alt="" draggable="false">'+blank('Nenhum convite em aberto.')+'</div>')+'</section>'+receipts+'</div>';
+          '<section class="trade-invitations"><h3>Convites</h3>'+(invites||blank('Nenhum convite em aberto.'))+'</section>'+receipts+'</div>';
       }
 
       const review=t.ownLocked&&t.peerLocked;

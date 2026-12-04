@@ -67,7 +67,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
   const action=async name=>{const n=commands.length;await page.locator('[data-party-action="'+name+'"]:visible').click();await page.waitForFunction(()=>!MareGameSession.busy&&!MareGameSession.pending);assert(commands.length>n,'Command sent: '+name);assert.equal(commands.at(-1).action,'party.'+name);};
   await open();
   const glass=await page.locator('.party-mode .dialog').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,blur:s.backdropFilter};});
-  assert(glass.width>=560&&glass.width<=801,'Empty team fits the approved illustrated invitation window');assert(glass.height>=500&&glass.height<=761);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.match(glass.blur,/blur/);
+  assert(glass.width>=560&&glass.width<=680,'Team stays a compact independent window');assert(glass.height>=500&&glass.height<=700);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.match(glass.blur,/blur/);
   await shot('01-empty');await tab('adventure');
   const composition=await page.locator('.party-adventure-layout').evaluate(el=>{const list=el.querySelector('.party-destination-chooser').getBoundingClientRect(),detail=el.querySelector('.party-departure').getBoundingClientRect();return {separate:list.right<=detail.left,aligned:Math.abs(list.top-detail.top)<2};});
   assert(composition.separate&&composition.aligned,'Adventure has separate destination and preparation columns');await tab('members');await action('create');await page.locator('.party-member').first().waitFor();
