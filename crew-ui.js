@@ -30,9 +30,9 @@
   const professionIcon=id=>{const key=id==='commander'?'command':id;return glyphs[key]?emblem(glyph(key),key):'';};
   const emblem=(content,tone='nav')=>'<span class="crew-emblem" data-tone="'+escape(tone)+'" aria-hidden="true">'+content+'</span>';
   const tabs=[
-    ['overview','Visão geral'],['members','Membros'],
+    ['overview','Visão geral'],['members','Membros'],['profession','Minha profissão','Profissão'],
     ['missions','Missões coletivas','Missões'],['ship','Navio e instalações','Navio'],
-    ['treasury','Tesouraria'],['store','Loja'],['recruitment','Recrutamento'],
+    ['treasury','Tesouraria'],['store','Loja'],['recruitment','Recrutamento'],['directory','Listagem de tripulações','Listagem'],
   ];
   const policyText=policy=>policy==='open'?'Entrada livre':'Por aprovação';
   const selected=(value,test)=>value===test?' selected':'';
@@ -94,7 +94,7 @@
       return '<article class="crew-objective" data-completed="'+completed+'"><span class="crew-objective-icon">'+artwork+'</span><div><strong>'+escape(objective.title)+'</strong><p>'+escape(objective.description)+'</p>'+progress(objective.progress,objective.target)+quantity+detail+'</div><small class="crew-objective-xp">'+(completed?'Creditado':'+'+number(objective.xp)+' XP')+'</small></article>';
     }).join('');
     const summary=!showSummary?'':'<header class="crew-contract-profession"><div class="crew-profession-label">'+professionIcon(data.profession)+'<div><strong>'+escape(profession?.name||professions[data.profession])+'</strong><small>Nv. '+number(data.level)+' · Contratos da profissão</small></div></div>'+progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'</header>';
-    return '<div class="crew-contracts">'+summary+(week?'<p class="crew-cycle"><b>'+number(week.earnedXp)+' / '+number(week.limit)+' XP</b><span>Renova em '+escape(date(week.endAt))+'</span></p>':'')+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+'</div>';
+    return '<div class="crew-contracts">'+summary+(week?'<div class="crew-week-progress"><p class="crew-cycle"><b>XP creditado na semana: '+number(week.earnedXp)+' / '+number(week.limit)+'</b><span>Renova em '+escape(date(week.endAt))+'</span></p>'+progress(week.earnedXp,week.limit,0,'XP semanal creditado')+'</div>':'')+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+'</div>';
   }
   function ranking(list){
     if(!Array.isArray(list))return empty('Ranking de tripulações indisponível.');
@@ -295,6 +295,7 @@
   }
   const entryMinutes=crew=>crew.blockedUntil?Math.max(0,Math.ceil((new Date(crew.blockedUntil)-new Date(crew.serverNow))/60000)):0;
   function crewShortcuts(crew,view){
+    if(crew.group||view==='overview'||view==='directory')return '';
     const choices=[['directory','Listagem de tripulações'],['create','Criar tripulação'],['profession','Minha profissão']];
     const current=view==='overview'&&!crew.group?'directory':view;
     return '<nav class="crew-shortcuts" aria-label="Acesso à tripulação">'+choices.map(([id,label])=>
@@ -316,12 +317,14 @@
     const locked=remainingMinutes>0;
     if(view==='create'&&!locked){
       const form=gate.allowed?'<form data-crew-form="create" class="crew-form"><div class="crew-create-fields"><label>Nome<input name="name" maxlength="32" minlength="3" required value="'+escape(draft.name)+'" autocomplete="off"></label><label>Sigla<input name="tag" maxlength="6" minlength="2" required pattern="[A-Za-z0-9]{2,6}" value="'+escape(draft.tag)+'" autocomplete="off"></label><label>Recrutamento<select name="policy"><option value="open"'+selected('open',draft.policy)+'>Entrada livre</option><option value="approval"'+selected('approval',draft.policy)+'>Por aprovação</option></select></label><label>Nível mínimo<input name="minLevel" type="number" min="1" max="1000" value="'+Number(draft.minLevel)+'" required></label></div>'+editor.markup+'<button class="crew-button crew-primary" type="submit">Revisar criação</button></form>':!gate.vipActive&&gate.cost?button('vip-store','Ver opções de VIP',null,false,'crew-primary'):'';
-      return '<div class="crew-panel-inner">'+section('Criar tripulação',creationRequirements(gate)+form,'crew-creation')+'</div>';
+      return '<div class="crew-panel-inner">'+section('Criar tripulação','<p class="crew-muted">Defina sua identidade e reúna uma tripulação.</p>'+creationRequirements(gate)+form+'<button type="button" class="crew-button crew-back" data-crew-view="directory">Voltar à listagem</button>','crew-creation')+'</div>';
     }
     const block=locked?'<p class="crew-note" role="status">Novo vínculo disponível em '+Math.floor(remainingMinutes/60)+'h '+remainingMinutes%60+'min · '+escape(date(crew.blockedUntil))+'.</p>':'';
     const outgoing=(crew.applications||[]).filter(request=>request.direction==='own');
-    return '<div class="crew-panel-inner">'+section('Sem tripulação',block||empty('Busque uma tripulação ou funde a sua.'))+crewDirectory(crew,query,outgoing,locked)+
-      contributionShop(crew,false)+section('Convites recebidos',requests(crew.invites,'invites',locked))+(outgoing.length?section('Minhas candidaturas',requests(outgoing,'outgoing')):'')+'</div>';
+    const journey='<aside class="crew-journey">'+section('Sua jornada',asset('assets/ui/crew/tabs/ship.svg')+'<strong>Encontre sua tripulação</strong><p>Entre em uma tripulação ou funde a sua para navegar em conjunto.</p>'+block+
+      '<button type="button" class="crew-button crew-primary" data-crew-view="create"'+disabled(locked)+'>Criar tripulação</button><button type="button" class="crew-button" data-crew-view="profession">Minha profissão</button>')+'</aside>';
+    return '<div class="crew-panel-inner crew-recruitment-home"><header class="crew-entry-status"><h2>Sem tripulação</h2></header><div class="crew-recruitment-layout">'+crewDirectory(crew,query,outgoing,locked)+journey+'</div>'+
+      section('Convites recebidos',requests(crew.invites,'invites',locked))+(outgoing.length?section('Minhas candidaturas',requests(outgoing,'outgoing')):'')+contributionShop(crew,false)+'</div>';
   }
   function bound(crew,profession,view,activeFacility,selfId,art,tools,query){
     const group=crew.group;
@@ -344,8 +347,10 @@
       case 'recruitment':content=recruitment(crew,group);break;
       default:content=section('Navio da tripulação',vessel(group,art)+button('ship-view','Ver instalações'))+section('Missão coletiva',renderMissions(group,true)+button('missions-view','Ver missões'));
     }
-    const sidebar=view==='overview'?'<aside class="crew-overview-side">'+section('Tesouraria','<strong>'+berryAmount(group.treasury)+'</strong>'+button('treasury-view','Ver tesouraria'))+'</aside>':'';
-    return header+'<div class="crew-layout" data-overview="'+(view==='overview')+'"><nav class="crew-nav" aria-label="Áreas da tripulação">'+tabs.map(([id,label,short])=>'<button type="button" data-crew-view="'+id+'" aria-label="'+escape(label)+'" aria-pressed="'+(view===id)+'">'+'<img class="crew-tab-art" src="assets/ui/crew/tabs/'+id+'.svg" width="26" height="26" alt="">'+escape(short||label)+'</button>').join('')+'</nav><div class="crew-panel-inner">'+content+'</div>'+sidebar+'</div>';
+    const professionName=profession?.choices?.find(choice=>choice.id===profession.profession)?.name||professions[profession?.profession];
+    const sidebar=view==='overview'?'<aside class="crew-overview-side">'+section('Tesouraria','<strong>'+berryAmount(group.treasury)+'</strong>'+button('treasury-view','Ver tesouraria'))+
+      section('Minha profissão',(professionName?professionIcon(profession.profession)+'<strong>'+escape(professionName)+'</strong>':empty('Escolha sua função na tripulação.'))+'<button type="button" class="crew-button" data-crew-view="profession">Ver profissão</button>')+'</aside>':'';
+    return header+'<div class="crew-layout" data-overview="'+(view==='overview')+'"><nav class="crew-nav" aria-label="Áreas da tripulação">'+tabs.map(([id,label,short])=>'<button type="button" data-crew-view="'+id+'" aria-label="'+escape(label)+'" aria-pressed="'+(view===id)+'">'+'<img class="crew-tab-art" src="assets/ui/crew/tabs/'+(id==='directory'?'recruitment':id)+'.svg" width="26" height="26" alt="">'+escape(short||label)+'</button>').join('')+'</nav><div class="crew-panel-inner">'+content+'</div>'+sidebar+'</div>';
   }
 
   function create({body,headerBalance,read,command,confirm,onData,onError,selfId=()=>null,available=()=>true,art={},classIcon=()=>null,drawPortrait,contact,canWrite=available,creation=()=>({allowed:false}),openPremium}){

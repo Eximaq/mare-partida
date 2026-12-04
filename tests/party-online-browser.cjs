@@ -46,13 +46,15 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
   await page.goto(url);await page.waitForFunction(()=>window.MareGameSession?.controlled,{},{timeout:15000}).catch(async e=>{console.error(await page.evaluate(()=>({text:document.body.innerText.slice(0,600),control:MareGameSession?.controlled,available:MareGameSession?.available})));throw e;});
   const closeChat=page.locator('#floatingChat.hud-open [data-close-window]');if(await closeChat.isVisible())await closeChat.click();
   const open=async()=>{if(await page.locator('.party-mode #closePanel').isVisible())await page.locator('#closePanel').click();await page.locator('#socialMenuTrigger').click();await page.locator('#socialQuickMenu [data-party-open]').click();await page.locator('.party-layout').waitFor();};
-  const tab=async view=>{await page.locator('[data-party-view="'+view+'"]').click();await page.locator('#party-pane-'+view+':not([hidden])').waitFor();};
+  const tab=async view=>{await page.locator('.party-tabs [data-party-view="'+view+'"]').click();await page.locator('#party-pane-'+view+':not([hidden])').waitFor();};
   const refresh=async()=>{await page.evaluate(()=>MareGameSession.read(true));await open();};
   const action=async name=>{const n=commands.length;await page.locator('[data-party-action="'+name+'"]:visible').click();await page.waitForFunction(()=>!MareGameSession.busy&&!MareGameSession.pending);assert(commands.length>n,'Command sent: '+name);assert.equal(commands.at(-1).action,'party.'+name);};
   await open();
   const glass=await page.locator('.party-mode .dialog').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,blur:s.backdropFilter};});
-  assert.equal(glass.width,440);assert.equal(glass.height,620);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.match(glass.blur,/blur/);
-  await shot('01-empty');await action('create');await page.locator('.party-member').first().waitFor();
+  assert(glass.width>=560&&glass.width<=680,'Team stays a compact independent window');assert(glass.height>=500&&glass.height<=700);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.match(glass.blur,/blur/);
+  await shot('01-empty');await tab('adventure');
+  const composition=await page.locator('.party-adventure-layout').evaluate(el=>{const list=el.querySelector('.party-destination-chooser').getBoundingClientRect(),detail=el.querySelector('.party-departure').getBoundingClientRect();return {separate:list.right<=detail.left,aligned:Math.abs(list.top-detail.top)<2};});
+  assert(composition.separate&&composition.aligned,'Adventure has separate destination and preparation columns');await tab('members');await action('create');await page.locator('.party-member').first().waitFor();
   await tab('invites');await page.locator('#partyInviteName').fill(peer.name);await tab('members');await tab('invites');assert.equal(await page.locator('#partyInviteName').inputValue(),peer.name);await action('invite');assert.equal(commands.at(-1).payload.name,peer.name);
   party.invites=[];party.group.members=[{...self},{...peer},member('55555555-5555-4555-8555-555555555555','Rui das Ilhas',{connected:false}),member('66666666-6666-4666-8666-666666666666','Joana da Maré')];await refresh();await tab('members');
   await page.locator('#closePanel').click();

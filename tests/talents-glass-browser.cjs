@@ -42,7 +42,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await page.evaluate(()=>__characterGlassQA.openPanel('character','talents'));
       await page.waitForFunction(()=>document.querySelector('.talent-tree-surface')?.dataset.iconsReady==='true');
       const dialog=await page.locator('#panelOverlay > .dialog').boundingBox();
-      assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,'inventory frame parity '+width+' '+JSON.stringify({inventory,dialog}));
+      assert(dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=width+1&&dialog.y+dialog.height<=height+1,'V4 talent frame stays inside viewport '+width+' '+JSON.stringify({inventory,dialog}));
       await noOverflow();
       assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
       assert.equal(await page.locator('[data-talent-select]').count(),21);
@@ -54,6 +54,6 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await page.screenshot({path:path.join(out,'talents-'+width+'.png')});
       if(width<=760){await page.locator('[data-talent-return]').click();assert(await page.locator('.talent-tree-panel').isVisible());}
     }
-    assert.deepEqual(errors,[]);console.log('PASS talents glass: inventory dimensions in 8 viewports, icons, selection, mobile navigation, no overflow.');
+    assert.deepEqual(errors,[]);console.log('PASS talents glass: bounded V4 window in 8 viewports, icons, selection, mobile navigation, no overflow.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});

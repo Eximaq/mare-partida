@@ -80,16 +80,18 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    assert.ok(vertical<=2,JSON.stringify({width,height,tab,vertical}));
   }
   if(tab==='upgrade'&&width===768){
-   const operation=await p.locator('.forge2-operation').boundingBox(),comparison=await p.locator('.forge-reference-sidebar').boundingBox(),action=await p.locator('[data-forge-action=upgrade]').boundingBox();
+   const operation=await p.locator('.forge2-operation').boundingBox(),comparison=await p.locator('.forge2-operation .forge2-preview').boundingBox(),action=await p.locator('[data-forge-action=upgrade]').boundingBox();
    assert.ok(action.y+action.height<=operation.y+operation.height+1,'Tablet action stays inside its panel');
-   assert.ok(comparison.y>=operation.y+operation.height,'Tablet comparison cannot overlap the upgrade');
+   assert.ok(comparison.x>=operation.x&&comparison.x+comparison.width<=operation.x+operation.width+1,'Tablet comparison stays inside the operation');
   }
   const action=p.locator('.forge2-operation-content [data-forge-action]').last();await action.scrollIntoViewIfNeeded();const rect=await action.boundingBox();assert.ok(rect.y>=0&&rect.y+rect.height<=height+1,JSON.stringify({width,height,tab,rect}));
   if(tab==='imbue'){await p.locator('.forge2-imbue-preview summary').click();assert.ok(await p.locator('.forge2-imbue-preview .forge2-preview').isVisible());await p.locator('.forge2-imbue-preview summary').click()}
   if(width===1672&&tab==='upgrade'){
-   const comparison=await p.locator('.forge-reference-sidebar .forge2-preview').boundingBox();
+   const comparison=await p.locator('.forge2-operation .forge2-preview').boundingBox();
    const operation=await p.locator('.forge2-operation').boundingBox();
-   assert.ok(comparison.x>=operation.x+operation.width,'Comparison stays to the right of the upgrade');
+   assert.ok(comparison.x>=operation.x&&comparison.x+comparison.width<=operation.x+operation.width+1,'V4 comparison stays inside the upgrade operation');
+   const selector=await p.locator('.forge2-selection').boundingBox();
+   assert.ok(selector.x+selector.width<=operation.x,'Selection stays in the left column');
    await p.locator('.forge2-operation-content').evaluate(e=>e.scrollTop=0);
    for(const selector of ['#panelOverlay > .dialog','.forge2-selection','.forge2-operation','.forge-reference-sidebar','.forge-hd-art']){
     const frame=await p.locator(selector).evaluate(e=>({image:getComputedStyle(e).borderImageSource,width:parseFloat(getComputedStyle(e).borderTopWidth)}));
@@ -118,8 +120,8 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
 
   }
   if(tab==='reforge'){
-   const rows=await p.locator('.forge2-reforge-lines li').evaluateAll(xs=>xs.map(e=>({value:e.querySelector('span b').getBoundingClientRect().right,action:e.querySelector('[data-forge-action]').getBoundingClientRect().left})));
-   assert.ok(rows.every(r=>r.value+4<=r.action),JSON.stringify({width,height,rows}));
+   const rows=await p.locator('.forge2-reforge-lines li').evaluateAll(xs=>xs.map(e=>({value:e.querySelector('.forge-reforge-outcome').getBoundingClientRect().toJSON(),action:e.querySelector('[data-forge-action]').getBoundingClientRect().toJSON()})));
+   assert.ok(rows.every(r=>r.value.right<=r.action.left+1||r.value.bottom<=r.action.top+1),JSON.stringify({width,height,rows}));
   }
   if(width===390&&tab==='reforge')await p.screenshot({path:path.join(out,'mobile-reforge.png')});
  }

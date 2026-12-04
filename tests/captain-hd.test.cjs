@@ -38,7 +38,12 @@ async function main(){
  api.render('journal',snapshot);await new Promise(resolve=>setImmediate(resolve));html=api.render('journal',snapshot);assert(html.includes('Actual &amp; &lt;news&gt;'));assert.equal(fetches,1,'one lazy feed request, no polling');
  click('[data-journal-tab]',{journalTab:'notice'});html=api.render('journal',snapshot);assert(html.includes('Nenhuma publicação'));assert.equal(fetches,1);
  for(const f of ['morgan-approved.png','icons.png','general-scene.png','audio-scene.png','graphics-scene.png','interface-scene.png','accessibility-scene.png']){const b=fs.readFileSync(path.join(__dirname,'../assets/ui/captain-hd',f));assert.equal(b.subarray(1,4).toString(),'PNG');}
- const gameCode=read('game.js');assert(gameCode.includes('lobby96.preview(c,player'));assert(gameCode.includes('appearance:MareCharacterAppearance.read(player)'),'profile passes persisted cosmetics to shared compositor');assert(gameCode.includes("currentPanel==='myprofile'&&element.dataset.profileSlot"));assert(!source.includes("getElementById('portrait')"),'never upscale the legacy portrait');
+ const gameCode=read('game.js');assert(gameCode.includes('lobby96.preview(c,player'));const portraitSource=gameCode.slice(gameCode.indexOf('  function drawProfilePortrait('),gameCode.indexOf('  // Prepare only the selected destination'));
+ const actualPlayer={name:'Capitão',appearance96:{hairStyle:'short'},equipment:{weapon:{id:'w'}},cosmetics:{cape:'blue'},zoanTransformed:true};
+ let received;const portraitContext={game:actualPlayer,drawContactPortrait:(canvas,player)=>{received={canvas,player};return true;}};
+ vm.runInNewContext(portraitSource+';this.draw=drawProfilePortrait;',portraitContext);
+ const canvas={};assert.equal(portraitContext.draw(canvas,false),true);assert.equal(received.player,actualPlayer,'public profile uses persisted appearance and equipment');
+ portraitContext.draw(canvas,true);assert.equal(received.canvas,canvas);assert.equal(Object.keys(received.player.equipment).length,0);assert.equal(received.player.cosmetics,null);assert.equal(received.player.zoanTransformed,false);assert.equal(received.player.appearance96,actualPlayer.appearance96,'privacy retains base appearance');assert.equal(actualPlayer.equipment.weapon.id,'w','privacy must not mutate the player');assert(gameCode.includes("currentPanel==='myprofile'&&element.dataset.profileSlot"));assert(!source.includes("getElementById('portrait')"),'never upscale the legacy portrait');
  assert(read('tools/build_pages.py').includes("'captain-hd.css'"));assert(read('index.html').includes('captain-hd.css'));
  console.log('Captain HD: canonical data, hidden-item privacy, isolated preferences, shared portrait lifecycle, lazy feed and assets passed');
 }

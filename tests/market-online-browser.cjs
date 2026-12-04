@@ -142,8 +142,10 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter,font:getComputedStyle(el.querySelector('.market-shell')).fontFamily};
     });
-    assert(Math.abs(glass.width-1180)<2&&Math.abs(glass.height-702)<2,'Market shares inventory dimensions: '+JSON.stringify(glass));
-    assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
+    assert(glass.width>=1100&&glass.width<=1400&&glass.height>=650&&glass.height<=860,'Market V4 fits the full ledger: '+JSON.stringify(glass));
+    const composition=await page.locator('.market-workspace').evaluate(el=>{const a=el.querySelector('.market-filters').getBoundingClientRect(),b=el.querySelector('.market-results').getBoundingClientRect(),c=el.querySelector('.market-inspect').getBoundingClientRect();return {filtersAbove:a.bottom<=b.top,sharedRow:Math.abs(b.top-c.top)<2,independentColumns:b.right<=c.left,filtersSpan:a.width>=b.width+c.width};});
+    assert(Object.values(composition).every(Boolean),'V4 filters span the two independent list/detail columns: '+JSON.stringify(composition));
+    assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert(parseFloat(glass.radius)>=6&&parseFloat(glass.radius)<=20);assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
     const buyVisible=await page.getByRole('button',{name:'Comprar',exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.market-scroll').getBoundingClientRect().bottom);
     assert(buyVisible,'Desktop purchase action is visible without scrolling');
     await screenshot('02-mercado.png');
@@ -253,7 +255,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert(queries.some(q=>q.view==='purchases'&&q.listingId===listingId));
     await screenshot('06-minhas-compras.png');
     await page.getByRole('button',{name:'Abrir Correio'}).click();
-    await page.getByText('Compra do Mercado',{exact:true}).waitFor();
+    await page.locator('.mail-reading').getByRole('heading',{name:'Compra do Mercado',exact:true}).waitFor();
     await page.locator('#closePanel').click();
     async function marketViews() {
       const views=[];

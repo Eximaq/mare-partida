@@ -239,17 +239,17 @@ function createGroup(payload){
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'body contains scrolling');
         assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
         assert(await view.locator('button').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderImageSource==='none')),'no old button frames');
-        assert(await view.locator('.crew-nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).fontFamily.includes('Inter')&&parseFloat(getComputedStyle(e).borderLeftWidth)<=1)),'modern navigation');
+        assert(await view.locator('.crew-nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).fontFamily.includes('Georgia')&&parseFloat(getComputedStyle(e).borderLeftWidth)<=1&&e.getBoundingClientRect().height>=40)),'V4 navigation uses readable serif labels and accessible targets');
         if(tab==='overview'){
           const icons=view.locator('.crew-nav img.crew-tab-art');
           assert.deepEqual(await view.locator('.crew-nav [data-crew-view]').evaluateAll(buttons=>buttons.map(button=>button.dataset.crewView)),
-            ['overview','members','missions','ship','treasury','store','recruitment']);
-          assert.equal(await icons.count(),7);
+            ['overview','members','profession','missions','ship','treasury','store','recruitment','directory']);
+          assert.equal(await icons.count(),9);
           assert.equal(await view.getByRole('button',{name:'Minha profissão',exact:true}).count(),1);
           assert.equal(await icons.evaluateAll(async images=>{
             await Promise.all(images.map(image=>image.decode()));
             return new Set(images.map(image=>image.getAttribute('src'))).size;
-          }),7,'one loaded illustration per crew tab');
+          }),8,'all nine crew destinations use loaded canonical illustrations');
         }
         if(tab==='overview'||tab==='treasury')await page.screenshot({path:path.join(out,'crew-'+tab+'-'+width+'.png')});
       }

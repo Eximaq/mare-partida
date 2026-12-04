@@ -363,10 +363,19 @@
     const dialog = document.createElement('dialog');
     dialog.id = 'betaAnnouncementDialog';
     dialog.setAttribute('aria-label', 'Benefícios para doadores do BETA');
-    dialog.innerHTML = `<button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button>
+    dialog.innerHTML = `<header class="beta-dialog-heading"><h2>Apoie o BETA<small>Kaizoku Idle</small></h2><button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button></header>
       <div class="beta-art">
-        <img width="1254" height="1254" decoding="async" draggable="false" alt="Seja um doador do beta de Kaizoku Idle. Recompensas: Visual Completo do Luffy, 10 boosters de XP e 10 boosters de drop de uma hora cada, título exclusivo do beta e VIP por um mês.">
-        <button type="button" class="beta-donate" aria-label="Doar agora"></button>
+        <div class="beta-supporter-banner" role="img" aria-label="Apoie o Kaizoku Idle e ganhe recompensas!"></div>
+        <div class="beta-benefits-layout">
+          <figure class="beta-supporter-portrait"><img width="1254" height="1254" decoding="async" draggable="false" alt="Visual Completo do Luffy, incluído no apoio ao beta."></figure>
+          <ul class="beta-benefits-list">
+            <li><img src="assets/ui/contracts-hd/kairoseki-xp.webp" alt="" width="48" height="48"><div><strong>10 boosts de XP</strong><small>1 hora cada</small></div></li>
+            <li><img src="assets/ui/contracts-hd/kairoseki-drop.webp" alt="" width="48" height="48"><div><strong>10 boosts de Drop</strong><small>1 hora cada</small></div></li>
+            <li><span class="beta-title-seal" aria-hidden="true">★</span><div><strong>Título: Membro da Era de Ouro</strong><small>Exclusivo e permanente</small></div></li>
+            <li><img src="assets/ui/character-hud/hd/vip-crown.webp" alt="" width="48" height="48"><div><strong>VIP por 30 dias</strong></div></li>
+          </ul>
+        </div>
+        <footer class="beta-supporter-footer"><span class="beta-supporter-character"></span><strong class="beta-supporter-price"></strong><button type="button" class="beta-donate" aria-label="Doar agora">Doar agora</button><small>Abre o resumo do apoio.</small></footer>
       </div>
       <section class="beta-checkout" hidden></section>
       <p class="beta-status" role="status"></p>`;
@@ -432,6 +441,8 @@
       donate.disabled=busy||billingEnabled&&!offer?.enabled;
       const name=character()?.name||'Personagem',cents=order?.amountCents??offer?.amountCents;
       const price=Number.isSafeInteger(cents)&&cents>0?money(cents):null;
+      dialog.querySelector('.beta-supporter-character').textContent='Personagem: '+name;
+      dialog.querySelector('.beta-supporter-price').textContent=price||'Consulte a disponibilidade';
       status.textContent=!showDetails?(price?price+' · '+name:'Consultando o apoio…'):'';
       if(!showDetails||delivered)return;
       const labels={creating:'Preparando seu Pix',pending:'Pague com Pix',delivered:'Benefícios entregues',expired:'Pix expirado',review:'Pagamento em análise'};
@@ -485,7 +496,7 @@
       if(dialog.open||disposed)return;
       details=false;failed=false;offer=null;order=null;generation++;
       if(!poster.hasAttribute('src'))poster.src='/online/art/beta-rewards.png';
-      releaseKeys?.();dialog.showModal();trigger.setAttribute('aria-expanded','true');render();if(billingEnabled)void load();else status.textContent='';
+      releaseKeys?.();dialog.showModal();dialog.scrollTop=0;trigger.setAttribute('aria-expanded','true');render();if(billingEnabled)void load();else status.textContent='';
     });
     donate.addEventListener('click',()=>{if(!billingEnabled){status.textContent='A página de recarga será disponibilizada em breve.';return;}details=true;render();checkout.querySelector('h2')?.focus();});
     checkout.addEventListener('click',async event=>{

@@ -11,6 +11,10 @@
   const typeGlyph=id=>id==='all'?'<img src="'+typeIcons.all+'" alt="">':'<span class="comp-type-glyph comp-type-'+id+'" aria-hidden="true"></span>';
   const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
   const createState=()=>({type:'all',rank:'all',rarity:'all',query:'',sort:'rank',selected:null,info:false});
+  function rules(game){
+    const access=game.onlineFruits?'Registre uma fruta que você possui. O registro preserva o item; equipar é uma ação separada no inventário.':'Na demonstração, registrar concede uma cópia quando você ainda não possui a fruta. É necessário espaço na mochila; não há custo de Berry.';
+    return `<h3>Ranks e disponibilidade</h3><p>${access}</p><p>Cada registro único é permanente: +0,1% de Vida máxima base e Força base.</p><p>S: Supremo · A/B: Lendário · C/D: Épico · E: Raro.</p>`;
+  }
   const classification=f=>{const id=root.MareAkuma.rarityFor(f),r=root.MareForge.rarity[id];return {id,name:r.name,color:r.color};};
   const artwork=f=>root.MareItemArt.path(null,{fruitId:f.id})||f.icon_path;
   function registration(game,f,capacity=120){
@@ -30,7 +34,7 @@
     const rankIndex=r=>A.ranks.indexOf(r);
     rows.sort((a,b)=>state.sort==='name'?a.name.localeCompare(b.name,'pt-BR'):state.sort==='registered'?Number(registered.has(b.id))-Number(registered.has(a.id))||rankIndex(b.rank)-rankIndex(a.rank):rankIndex(b.rank)-rankIndex(a.rank));
     const selected=rows.find(f=>f.id===state.selected)||rows[0]||null;
-    return {rows,selected,registered,count:registered.size,bonus:Math.round((root.MareCharacters.compendiumMultiplier(registered.size)-1)*10000)/100,
+    return {rows,selected,registered,rules:rules(game),count:registered.size,bonus:Math.round((root.MareCharacters.compendiumMultiplier(registered.size)-1)*10000)/100,
       ranks:[...A.ranks].reverse().map(rank=>{const fruits=catalog.filter(f=>f.rank===rank);return {rank,total:fruits.length,count:fruits.filter(f=>registered.has(f.id)).length,...classification(rank)};}),
       status:selected?registration(game,selected,capacity):null};
   }
@@ -50,16 +54,16 @@
     return `<div class="comp-detail-scroll"><header class="comp-detail-heading" style="--fruit-rarity:${c.color}">${badge(f)}<div><h2>${E(f.name)}</h2><small>${typeGlyph(root.MareAkuma.familyFor(f))}${types[root.MareAkuma.familyFor(f)]} · ${c.name}</small></div></header>
       ${visual(f,s.registered,true)}<p class="comp-description">${E(describe(f.description||'Descrição não cadastrada.'))}</p>
       <section class="comp-bonus"><h3>BÔNUS PERMANENTE DO COMPÊNDIO</h3><dl><div><dt><img src="assets/ui/character-studio/attributes/vitality.png" alt="">Vida máxima base</dt><dd data-compendium-bonus>${percentage(m.bonus)}</dd></div><div><dt><img src="assets/ui/character-studio/attributes/strength.png" alt="">Força base</dt><dd>${percentage(m.bonus)}</dd></div></dl><small>Acumulado de ${m.count} fruta(s) registrada(s) em toda a coleção.</small></section>
-      <section class="comp-information"><h3>INFORMAÇÕES</h3><dl><div><dt>Rank / raridade</dt><dd class="rarity-${c.id}">${f.rank} · ${c.name}</dd></div><div><dt>Tipo</dt><dd>${types[root.MareAkuma.familyFor(f)]}</dd></div><div><dt>Registro</dt><dd>${s.registered?'Permanente':'Não registrada'}</dd></div><div><dt>Cópia possuída</dt><dd>${s.possessed?'Sim':'Não'}</dd></div><div><dt>Equipada</dt><dd>${s.equipped?'Sim':'Não'}</dd></div></dl></section>
+      <details class="comp-information"><summary>Informações do registro</summary><dl><div><dt>Rank / raridade</dt><dd class="rarity-${c.id}">${f.rank} · ${c.name}</dd></div><div><dt>Tipo</dt><dd>${types[root.MareAkuma.familyFor(f)]}</dd></div><div><dt>Registro</dt><dd>${s.registered?'Permanente':'Não registrada'}</dd></div><div><dt>Cópia possuída</dt><dd>${s.possessed?'Sim':'Não'}</dd></div><div><dt>Equipada</dt><dd>${s.equipped?'Sim':'Não'}</dd></div></dl></details>
       <details class="comp-own-effects"><summary>Efeitos próprios ao equipar</summary>${effectRows?`<dl>${effectRows}</dl>`:'<p>Consulte as habilidades abaixo para os efeitos próprios desta fruta.</p>'}<ul>${root.MareAkuma.activeSkills(f.id).map(skill=>`<li><strong>${E(skill.name)}</strong>${skill.description?`<p>${E(describe(skill.description))}</p>`:''}</li>`).join('')}</ul><p>Estes efeitos dependem do equipamento e não são o bônus permanente da coleção.</p></details>
-      <small class="comp-rate">Cada registro único: +0,1% de Vida máxima base e Força base. O filtro não altera o bônus.</small></div>
+      </div>
       <footer class="comp-register-action"><button type="button" data-fruit-register="${E(f.id)}" ${s.eligible?'':'disabled'}>${s.label}</button><small role="status">${E(s.reason)}</small></footer>`;
   }
   function shell(state,m){
     return `<section class="compendium-hd" aria-label="Compêndio de Akuma no Mi"><div class="comp-top-row"><nav class="comp-type-tabs" aria-label="Tipo de fruta">${Object.entries(types).map(([id,name])=>`<button type="button" data-compendium-type="${id}" aria-pressed="${id===state.type}">${typeGlyph(id)}${name}</button>`).join('')}</nav><button type="button" class="comp-availability" data-compendium-info aria-expanded="${state.info}"><img src="assets/ui/character-studio/attributes/intelligence.png" alt="">Ranks e Disponibilidade</button></div>
-      <section class="comp-rules" ${state.info?'':'hidden'}><h3>Ranks e disponibilidade</h3><p>Todos os seis ranks do catálogo atual permitem registro na demonstração, por qualquer classe ou nível. Registrar concede uma cópia quando você ainda não possui a fruta; é necessário espaço na mochila. Não há cobrança de Berry.</p><p>O registro é permanente e não se repete. Cada fruta única concede +0,1% de Vida máxima base e Força base. Equipar é uma ação separada, disponível no inventário.</p><p>S: Supremo · A/B: Lendário · C/D: Épico · E: Raro. Ranks permanecem separados.</p></section>
+      <section class="comp-rules" ${state.info?'':'hidden'}>${m.rules}</section>
       <div class="comp-workspace"><aside class="comp-ranks" aria-label="Ranks, registradas em relação ao total"><h3>RANKS</h3><button type="button" data-compendium-rank="all" class="comp-all-ranks" aria-pressed="${state.rank==='all'}">Todos os ranks</button><div data-compendium-ranks></div><small>Registradas / total<br>de cada rank</small></aside>
-      <section class="comp-gallery"><div class="comp-filters"><label class="comp-search"><span aria-hidden="true">⌕</span><input type="search" data-compendium-query value="${E(state.query)}" aria-label="Pesquisar fruta" placeholder="Pesquisar fruta..." autocomplete="off"></label><select data-compendium-type-select aria-label="Tipo de fruta">${Object.entries(types).map(([id,name])=>`<option value="${id}" ${state.type===id?'selected':''}>${id==='all'?'Todos os tipos':name}</option>`).join('')}</select><select data-compendium-rarity aria-label="Raridade"><option value="all">Todas as raridades</option>${['supreme','legendary','epic','rare'].map(id=>`<option value="${id}" ${state.rarity===id?'selected':''}>${root.MareForge.rarity[id].name}</option>`).join('')}</select><select data-compendium-sort aria-label="Ordenação"><option value="rank">Rank ↓</option><option value="name">Nome A–Z</option><option value="registered">Registradas</option></select></div>
+      <section class="comp-gallery"><div class="comp-filters"><label class="comp-search"><span aria-hidden="true">⌕</span><input type="search" data-compendium-query value="${E(state.query)}" aria-label="Pesquisar fruta" placeholder="Pesquisar fruta…" autocomplete="off"></label><select data-compendium-type-select aria-label="Tipo de fruta">${Object.entries(types).map(([id,name])=>`<option value="${id}" ${state.type===id?'selected':''}>${id==='all'?'Todos os tipos':name}</option>`).join('')}</select><select data-compendium-rarity aria-label="Raridade"><option value="all">Todas as raridades</option>${['supreme','legendary','epic','rare'].map(id=>`<option value="${id}" ${state.rarity===id?'selected':''}>${root.MareForge.rarity[id].name}</option>`).join('')}</select><select data-compendium-sort aria-label="Ordenação"><option value="rank">Rank ↓</option><option value="name">Nome A–Z</option><option value="registered">Registradas</option></select></div>
       <div class="comp-result-line"><span data-compendium-results role="status" aria-live="polite"></span><button type="button" data-compendium-clear>Limpar filtros</button></div><div class="comp-fruit-grid" data-compendium-grid aria-label="Frutas do catálogo"></div></section><aside class="comp-details" data-compendium-details aria-label="Detalhes da fruta selecionada"></aside></div></section>`;
   }
   function tooltip(game,id){
@@ -135,6 +139,6 @@
     body.addEventListener('click',click);body.addEventListener('change',change);body.addEventListener('input',input);refresh();
     dispose=()=>{alive=false;hideTooltip();subtitle.remove();body.removeEventListener('click',click);body.removeEventListener('change',change);body.removeEventListener('input',input);};
   }
-  const api={types,createState,classification,artwork,registration,model,tooltip,mount,unmount:()=>dispose(),cacheSize:()=>images.size};
+  const api={types,createState,classification,artwork,registration,model,rules,tooltip,mount,unmount:()=>dispose(),cacheSize:()=>images.size};
   root.MareCompendium=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
