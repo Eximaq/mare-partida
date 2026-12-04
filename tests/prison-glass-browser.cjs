@@ -32,7 +32,7 @@ const out=process.env.MARE_QA_DIR||'tmp/prison-glass';
    const button=await page.locator('[data-prison-enter]').boundingBox();
    assert(button.y>=dialog.y&&button.y+button.height<=dialog.y+dialog.height,'Entry stays visible at '+width);
    assert(await page.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal scrollbar at '+width);
-   if(width>760){assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'No outer desktop scrollbar at '+width);assert(dialog.width<=1181&&dialog.height<=761,'V4 desktop window at '+width);}
+   if(width>760){assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'No outer desktop scrollbar at '+width);assert(dialog.width<=1321&&dialog.height<=851,'Approved three-column prison window at '+width);}
    assert.equal(await page.getByRole('progressbar',{name:'Andares concluídos'}).getAttribute('aria-valuenow'),'5');
    assert.match(await page.locator('.prison-next-milestone').innerText(),/Andar 6/);
    const claim=page.locator('.prison-pending [data-prison-claim="5"]');

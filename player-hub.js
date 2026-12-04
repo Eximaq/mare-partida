@@ -6,7 +6,7 @@
  const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced']};
  let prefs={...defaults},journal=[],journalState='idle',ctx=null,redraw=()=>{},setReducedFX=()=>{},drawPortrait=()=>false;
  let journalOwner=null,serverJournal=[],journalRequest=null,journalCursor=null,journalRefreshAt=0,journalArchived=false;
- let selectedJournal='all',settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
+ let selectedJournal='all',journalView='welcome',openJournalAction=()=>{},settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
  try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='largerText'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
  const date=n=>Number(n)>0&&Number.isFinite(new Date(Number(n)).getTime())?new Date(Number(n)).toLocaleDateString('pt-BR'):'Não registrado';
@@ -75,14 +75,33 @@
    '<time'+(Number.isFinite(published)?' datetime="'+new Date(published).toISOString()+'"':'')+'>'+E(dateText)+'</time></div>'+
    '<h3>'+E(x.title)+'</h3><p>'+E(x.summary||'').replace(/\r?\n/g,'<br>')+'</p></article>';
  }
- function journalHTML(){
+ function journalActionAvailable(action){
+  const offers=ctx?.journalOffers||{};
+  if(action==='beta')return !!ctx?.online&&offers.betaAvailable===true;
+  if(action==='vip')return !!ctx?.online&&['vip-7d','vip-30d'].some(id=>Number.isSafeInteger(offers.vipPrices?.[id])&&offers.vipPrices[id]>0);
+  return false;
+ }
+ function journalAction(action,label){return '<button type="button" class="dialog-button" data-journal-action="'+action+'"'+(journalActionAvailable(action)?'':' disabled')+'>'+label+'</button>';}
+ function journalWelcomeHTML(){
+  const offers=ctx?.journalOffers||{};
+  const prices=[['vip-7d','7 dias'],['vip-30d','30 dias']].filter(([id])=>Number.isSafeInteger(offers.vipPrices?.[id])&&offers.vipPrices[id]>0)
+   .map(([id,label])=>'<li>'+label+' · '+fmt(offers.vipPrices[id])+' Kairoseki</li>').join('');
+  return '<div class="journal-welcome-content"><header class="journal-welcome-hero"><img src="assets/ui/captain-hd/morgan-approved.png" alt="Morgan trazendo o jornal a bordo de um navio" draggable="false"><div><h2>Bem-vindo a bordo!</h2><p>Explore sete classes, descubra rotas de caça e encontre sua tripulação antes do lançamento.</p></div></header>'+
+   '<div class="journal-welcome-cards"><article class="journal-welcome-card"><header><img src="assets/skins/visual-completo/luffy/icon.png" alt="" draggable="false"><div><h3>Passe de Apoiador</h3><strong>Consulte a oferta atual</strong></div></header><ul><li>Visual do Luffy e título Membro da Era de Ouro</li><li>30 dias de VIP</li><li>10 boosters de XP + 10 de drop</li></ul><details><summary>O que fica no lançamento?</summary><p>Você mantém o visual, o título, os boosters restantes e o tempo de VIP que ainda tiver. O visual do Luffy também pode ser obtido fora deste pacote.</p></details><div class="journal-welcome-actions">'+journalAction('beta','Ver apoio do BETA')+'</div></article>'+
+   '<article class="journal-welcome-card"><header><img src="assets/ui/character-hud/hd/vip-crown.webp" alt="" draggable="false"><div><h3>VIP</h3><strong>+20% de XP</strong></div></header>'+(prices?'<ul>'+prices+'</ul>':'<p class="captain-muted">Consulte os planos na loja online.</p>')+'<details><summary>Vantagens no porto</summary><p>O VIP permite personalizar a aparência no Lobby e habilita a criação de tripulação. Consulte os custos e o tempo de VIP na Loja de Kairoseki.</p></details><div class="journal-welcome-actions">'+journalAction('vip','Abrir Loja de Kairoseki')+'</div></article></div></div>';
+ }
+ function journalUpdatesHTML(){
   getJournal();const tabs=[['all','Tudo','news'],['event','Eventos','calendar'],['update','Atualizações','gear'],['notice','Avisos','flag']];
   const onlineIds=new Set(serverJournal.map(x=>x.id));
   const items=[...serverJournal,...journal.filter(x=>!onlineIds.has(x.id))].filter(x=>selectedJournal==='all'||x.type===selectedJournal);
   const more=journalCursor&&['all','update'].includes(selectedJournal)?'<button type="button" class="dialog-button" data-journal-more'+(journalRequest?' disabled':'')+'>Carregar mais atualizações</button>':'';
-  return '<section class="captain-journal" data-captain-journal><header class="captain-editorial"><div class="captain-editorial-copy"><small>NOTÍCIAS OFICIAIS DO KAIZOKU IDLE</small><h2>Jornal do <b>Morgan</b></h2><p>Eventos · Atualizações · Avisos</p></div><img src="assets/ui/captain-hd/morgan-approved.png" alt="Morgan trazendo o jornal a bordo de um navio" class="captain-morgan" draggable="false"></header>'+
+  return '<header class="captain-editorial"><div class="captain-editorial-copy"><small>NOTÍCIAS OFICIAIS DO KAIZOKU IDLE</small><h2>Jornal do <b>Morgan</b></h2><p>Eventos · Atualizações · Avisos</p></div><img src="assets/ui/captain-hd/morgan-approved.png" alt="Morgan trazendo o jornal a bordo de um navio" class="captain-morgan" draggable="false"></header>'+
    '<nav class="captain-tabs" aria-label="Categorias do jornal">'+tabs.map(([id,name,i])=>button(name,id,selectedJournal,i).replace('data-captain-tab','data-journal-tab')).join('')+'</nav>'+
-   '<div class="captain-news">'+(items.length?items.map(journalItem).join(''):'<div class="captain-empty">'+icon('news')+'<h3>'+(journalState==='loading'||journalRequest?'Carregando o jornal…':journalState==='error'?'Jornal indisponível no momento':'Nenhuma publicação nesta categoria')+'</h3><p>'+(journalState==='error'?'Não foi possível consultar as publicações.':'Os avisos publicados aparecerão aqui.')+'</p></div>')+more+'</div></section>';
+   '<div class="captain-news">'+(items.length?items.map(journalItem).join(''):'<div class="captain-empty">'+icon('news')+'<h3>'+(journalState==='loading'||journalRequest?'Carregando o jornal…':journalState==='error'?'Jornal indisponível no momento':'Nenhuma publicação nesta categoria')+'</h3><p>'+(journalState==='error'?'Não foi possível consultar as publicações.':'Os avisos publicados aparecerão aqui.')+'</p></div>')+more+'</div>';
+ }
+ function journalHTML(){
+  const nav='<nav class="journal-primary-tabs" aria-label="Seções do jornal">'+[['welcome','Bem-vindo'],['updates','Atualizações']].map(([id,label])=>button(label,id,journalView).replace('data-captain-tab','data-journal-view')).join('')+'<a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Discord <span aria-hidden="true">↗</span></a></nav>';
+  return '<section class="captain-journal" data-captain-journal data-journal-section="'+journalView+'">'+nav+(journalView==='welcome'?journalWelcomeHTML():journalUpdatesHTML())+'</section>';
  }
  function field(label,value,i='',key=''){return '<div class="captain-fact">'+(i?icon(i):'')+'<div><small>'+E(label)+'</small><strong'+(key?' data-profile-value="'+key+'"':'')+'>'+E(value)+'</strong></div></div>';}
  const sectionHead=(title,note,i)=>'<header class="captain-section-head">'+icon(i)+'<h3>'+E(title)+'</h3>'+(note?'<p>'+E(note)+'</p>':'')+'</header>';
@@ -170,9 +189,11 @@
   if(ctx.stamp!==undefined&&ctx.stamp!==stamp){redraw();return;}ctx.stamp=stamp;
   const m=metricValues(game,stats);for(const el of document.querySelectorAll('[data-profile-value]')){const v=m[el.dataset.profileValue];if(el.textContent!==v)el.textContent=v;}
  }
- function configure(options={}){redraw=options.redraw||redraw;setReducedFX=options.setReducedFX||setReducedFX;drawPortrait=options.drawPortrait||drawPortrait;apply();}
+ function configure(options={}){redraw=options.redraw||redraw;setReducedFX=options.setReducedFX||setReducedFX;drawPortrait=options.drawPortrait||drawPortrait;if(typeof options.openJournalAction==='function')openJournalAction=options.openJournalAction;apply();}
  function focusedRedraw(selector){const body=document.getElementById('dialogBody'),scroll=body?.scrollTop;redraw();if(body)body.scrollTop=scroll||0;document.querySelector(selector)?.focus({preventScroll:true});}
  document.addEventListener('click',e=>{
+  const journalSection=e.target.closest('[data-journal-view]');if(journalSection){const view=journalSection.dataset.journalView;if(['welcome','updates'].includes(view)){journalView=view;focusedRedraw('[data-journal-view="'+view+'"]');}return;}
+  const journalAction=e.target.closest('[data-journal-action]');if(journalAction){const action=journalAction.dataset.journalAction;if(!journalAction.disabled&&journalActionAvailable(action))openJournalAction(action);return;}
   if(e.target.closest('[data-journal-more]')){if(journalCursor)getServerJournal(journalCursor);return;}
   const journalTab=e.target.closest('[data-journal-tab]');if(journalTab){selectedJournal=journalTab.dataset.journalTab;focusedRedraw('[data-journal-tab="'+selectedJournal+'"]');return;}
   const profile=e.target.closest('[data-profile-tab]');if(profile){profileTab=profile.dataset.profileTab;focusedRedraw('[data-profile-tab="'+profileTab+'"]');return;}

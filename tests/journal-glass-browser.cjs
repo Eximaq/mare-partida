@@ -13,7 +13,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
    await p.setViewportSize({width,height});
-   await p.evaluate(()=>__journalQA.open('journal'));await p.waitForSelector('.captain-news-item');await p.evaluate(()=>document.fonts.ready);
+   await p.evaluate(()=>__journalQA.open('journal'));
+   await p.locator('[data-journal-view="welcome"]').click();await p.evaluate(()=>document.fonts.ready);
+   assert.equal(await p.locator('[data-journal-view="welcome"]').getAttribute('aria-pressed'),'true');
+   assert(await p.locator('.journal-welcome-hero img').evaluate(e=>e.complete&&e.naturalWidth>0),'Welcome reuses approved Morgan art');
+   assert(await p.locator('.journal-welcome-content').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Welcome content fits horizontally '+width);
+   assert.equal(await p.locator('.journal-welcome-card details[open]').count(),0,'Welcome information is collapsed initially');
+   await p.screenshot({path:path.join(out,'journal-welcome-'+width+'.png')});
+   await p.locator('[data-journal-view="updates"]').click();await p.waitForSelector('.captain-news-item');
    const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();
    assert(r&&r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,'Journal frame fits viewport '+width);
    assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
@@ -37,6 +44,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await p.locator('.captain-news').evaluate(e=>{e.scrollTop=0;});await p.mouse.move(1,1);
    await p.screenshot({path:path.join(out,'journal-'+width+'.png')});
   }
-  assert.deepEqual(errors,[]);console.log('PASS journal V4: stable frame in eight viewports, editorial/filter/feed composition, original art, all filters and contained news scrolling.');
+  assert.deepEqual(errors,[]);console.log('PASS journal V4: welcome and updates in eight viewports, original art, all news filters and contained scrolling.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

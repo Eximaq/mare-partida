@@ -367,7 +367,7 @@
       <div class="beta-art">
         <div class="beta-supporter-banner" role="img" aria-label="Apoie o Kaizoku Idle e ganhe recompensas!"></div>
         <div class="beta-benefits-layout">
-          <figure class="beta-supporter-portrait"><img width="1254" height="1254" decoding="async" draggable="false" alt="Visual Completo do Luffy, incluído no apoio ao beta."></figure>
+          <figure class="beta-supporter-portrait"><img width="1536" height="1024" decoding="async" draggable="false" alt="Visual Completo do Luffy, incluído no apoio ao beta."></figure>
           <ul class="beta-benefits-list">
             <li><img src="assets/ui/contracts-hd/kairoseki-xp.webp" alt="" width="48" height="48"><div><strong>10 boosts de XP</strong><small>1 hora cada</small></div></li>
             <li><img src="assets/ui/contracts-hd/kairoseki-drop.webp" alt="" width="48" height="48"><div><strong>10 boosts de Drop</strong><small>1 hora cada</small></div></li>
@@ -495,7 +495,7 @@
     trigger.addEventListener('click',()=>{
       if(dialog.open||disposed)return;
       details=false;failed=false;offer=null;order=null;generation++;
-      if(!poster.hasAttribute('src'))poster.src='/online/art/beta-rewards.png';
+      if(!poster.hasAttribute('src'))poster.src='assets/ui/rebrand-v4/beta-approved.png';
       releaseKeys?.();dialog.showModal();dialog.scrollTop=0;trigger.setAttribute('aria-expanded','true');render();if(billingEnabled)void load();else status.textContent='';
     });
     donate.addEventListener('click',()=>{if(!billingEnabled){status.textContent='A página de recarga será disponibilizada em breve.';return;}details=true;render();checkout.querySelector('h2')?.focus();});
