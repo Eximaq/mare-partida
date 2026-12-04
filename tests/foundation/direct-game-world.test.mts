@@ -46,6 +46,8 @@ test("original world online tick applies no local combat, rewards or regeneratio
     onlineUI: { error() {} },
     moveManually: () => moves++,
     classCombatController: () => null,
+    combatArtReady: () => { throw new Error("a basic attack cannot wait for artwork"); },
+    isGodValleyCombat: () => false,
   };
   runInNewContext(tick + ";globalThis.step=tickOnline;", box);
   box.step(0.1);

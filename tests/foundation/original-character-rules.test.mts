@@ -4,11 +4,14 @@ import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 const require=createRequire(import.meta.url);
 const characters=require('../../character-system.js');
-test('shared catalog keeps seven classes and four factions with the updated healing description',()=>{
+test('shared catalog keeps seven classes and four factions with the approved skill cooldowns',()=>{
   const rules=require('../../character-catalog.js');
   const catalog=rules.create({characters});
-  assert.equal(createHash('sha256').update(JSON.stringify(catalog)).digest('hex'),'8ca9251fe4f9527dd839eb88eaae943e5d481fbca0a9d77490ba32dc50892715');
+  assert.equal(createHash('sha256').update(JSON.stringify(catalog)).digest('hex'),'629ad422dbd362e6451947bf1f17f5189a931637930f3b3fe539dfb33f9f4dcd');
   assert.equal(Object.keys(catalog.classes).length,7);assert.equal(Object.keys(catalog.factions).length,4);
+  assert.deepEqual(catalog.classes.cyborg.skills.map((skill:{cd:number})=>skill.cd),[10,13]);
+  assert.deepEqual(catalog.classes.strategist.skills.map((skill:{cd:number})=>skill.cd),[6,11]);
+  assert.deepEqual(catalog.classes.healer.skills.map((skill:{cd:number})=>skill.cd),[8,13]);
   const again=rules.create({characters});catalog.classes.sword.attack=999;
   assert.equal(again.classes.sword.attack,14,'assembly must not share mutable definitions');
 });
