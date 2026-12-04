@@ -161,6 +161,7 @@
     & [data-forge-view=reforge] .forge-reforge-next small { line-height: 1.2; }
   }
   @media(max-width:1000px) {
+    & > .dialog { height: min(790px,calc(100dvh - 28px)); }
     & .forge2-layout, & [data-forge-view=upgrade] .forge2-layout { grid-template-columns: 205px minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; }
     & .forge-reference-sidebar { display: block; grid-column: 1/-1; padding: 0; border: 0; }
     & .forge-npc { display: none; }

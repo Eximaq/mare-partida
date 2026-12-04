@@ -102,7 +102,8 @@
   }
   & #closePanel:hover { background: #d7b45e18; }
   & #dialogBody { background: transparent; color: var(--v4-text); scrollbar-color: #b89b53 #101719; scrollbar-width: thin; overscroll-behavior: contain; }
-  & :is(button, input, select, textarea, summary, a):focus-visible { outline: 2px solid #ffe4a0; outline-offset: -2px; }
+  /* Talent nodes already draw their focus ring around the icon. */
+  & :is(button:where(:not(.constellation-node)), input, select, textarea, summary, a):focus-visible { outline: 2px solid #ffe4a0; outline-offset: -2px; }
   & :where(input, select, textarea) { color-scheme: dark; }
   & .dialog-button {
     border: 1px solid #c6a352;
