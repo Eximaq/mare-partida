@@ -77,6 +77,11 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
   }
   if(['upgrade','imbue','reforge'].includes(tab)&&width>=1280){
    const vertical=await p.locator('.forge2-operation-content').evaluate(e=>e.scrollHeight-e.clientHeight);
+   if(vertical>2){
+    await p.screenshot({path:path.join(out,`overflow-${tab}-${width}.png`)});
+    const geometry=await p.locator('.forge2-operation-content').evaluate(e=>({height:e.clientHeight,scrollHeight:e.scrollHeight,blocks:[...e.querySelectorAll('.forge-upgrade-summary > *, .forge2-operation-content > *')].map(x=>({className:x.className,height:x.getBoundingClientRect().height,top:x.getBoundingClientRect().top,margin:getComputedStyle(x).margin}))}));
+    await fs.writeFile(path.join(out,`overflow-${tab}-${width}.json`),JSON.stringify({width,height,tab,vertical,...geometry},null,2));
+   }
    assert.ok(vertical<=2,JSON.stringify({width,height,tab,vertical}));
   }
   if(tab==='upgrade'&&width===768){
@@ -215,7 +220,7 @@ await p.emulateMedia({reducedMotion:'no-preference'});
 await p.evaluate(()=>{const q=__forgeQA,d=q.defs[q.game.equipment.weapon.def];d.name='Espada Cerimonial das Correntes do Arquipélago de Ventos Ancestrais';q.ui.tab='upgrade';q.render()});
 assert.equal(await p.locator('.forge2-operation-content').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
 await p.evaluate(()=>{const q=__forgeQA;q.game.equipment.weapon=q.newItem(q.defs[q.game.equipment.weapon.def],1,false,'common');q.ui.itemId=q.game.equipment.weapon.id;q.ui.tab='imbue';q.render()});
-assert.ok((await p.locator('.forge2-sockets').innerText()).includes('Comum não possui sockets'));
+assert.ok((await p.locator('.forge2-sockets').innerText()).includes('Comum não possui encaixes'));
 assert.ok(await p.locator('[data-forge-action=imbue]').isDisabled());
 await p.evaluate(()=>{const q=__forgeQA;q.game.equipment={};q.game.inventory=[];q.ui.itemId=null;q.ui.tab='upgrade';q.render()});
 assert.equal(await p.locator('[data-forge-action]').count(),0);

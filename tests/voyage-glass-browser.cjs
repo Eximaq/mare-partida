@@ -58,7 +58,12 @@ const out=process.env.MARE_QA_DIR||'tmp/voyage-glass';
    assert.equal(await page.locator('.voyage-destination-xp strong').innerText(),'50%');
    assert.equal(await page.locator('.voyage-destination-loot li').count(),4);
    assert.match(await page.locator('[data-travel-island=conchas]').evaluate(e=>getComputedStyle(e).backgroundImage),/^linear-gradient/);
-   assert(await page.locator('.voyage-destination-about summary').evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('.voyage-detail-scroll').getBoundingClientRect().bottom));
+   // Secondary island notes live in the detail scroller. Verify they are
+   // reachable without moving the outer window or its fixed travel action.
+   const about=page.locator('.voyage-destination-about summary');
+   await about.scrollIntoViewIfNeeded();
+   assert(await about.evaluate(el=>{const r=el.getBoundingClientRect(),s=el.closest('.voyage-detail-scroll').getBoundingClientRect();return r.top>=s.top-1&&r.bottom<=s.bottom+1;}),'island notes remain reachable in the detail scroller');
+   assert(await page.locator('[data-travel-island=conchas]').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'travel stays visible after consulting secondary details');
    await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'conchas-piloto-'+suffix+'.png')});
    if(suffix==='desktop')await info.hover();else await info.click();
    await tooltip.waitFor({state:'visible'});

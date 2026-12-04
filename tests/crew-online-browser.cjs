@@ -115,7 +115,9 @@ function createGroup(payload){
     await page.route(url,async route=>{
       const response=await route.fetch(),html=await response.text();
       const session='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
-      await route.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,session+'<script defer src="game.js')});
+      // Match the gateway: account styles load before the game styles and bound the BETA dock.
+      const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+      await route.fulfill({response,body:styled.includes('account-client/game-session.js')?styled:styled.replace(/<script defer src="game\.js/,session+'<script defer src="game.js')});
     });
     await page.goto(url);
     await page.waitForFunction(()=>document.querySelector('.online-boot-error')||(window.MareGameSession?.controlled&&document.querySelector('#socialMenuTrigger')));
@@ -217,24 +219,23 @@ function createGroup(payload){
     await memberDialog.getByRole('button',{name:'Ver perfil'}).waitFor();
     const modalSurface=await memberDialog.locator('.ui-window').evaluate(el=>{
       const style=getComputedStyle(el);
-      return [style.backgroundColor,style.borderImageSource,style.backdropFilter];
+      return {background:style.backgroundImage,border:style.borderImageSource,blur:style.backdropFilter};
     });
-    assert.deepEqual(modalSurface,['rgba(20, 22, 25, 0.85)','none','blur(8px)'],'shared window uses the black glass theme');
+    assert.match(modalSurface.background,/^linear-gradient\(/,'member actions use the V4 dark gradient');
+    assert.deepEqual([modalSurface.border,modalSurface.blur],['none','blur(8px)'],'member actions retain a clean border and readable glass surface');
     assert.equal((await memberRow.boundingBox()).height,rowHeight,'actions do not resize the roster');
     await page.keyboard.press('Escape');
     assert.equal(await memberDialog.isVisible(),false);
     assert.equal(await memberActions.evaluate(el=>el===document.activeElement),true);
-    // All crew views share the inventory frame; scrolling is contained to content.
+    // Crew keeps its independent V4 width; content determines height and owns scrolling.
     for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]) {
       await page.mouse.move(0,0);await page.setViewportSize({width,height});
       for(const tab of ['overview','members','profession','missions','ship','treasury','store','recruitment']) {
         await view.locator('[data-crew-view="'+tab+'"]').click();
         const rect=await crewBox();
-        const expectedWidth=Math.min(1060,width-16);
-        const compactViewport=width<=760||(width<=950&&height<=520);
-        const expectedHeight=compactViewport?height-16:Math.min(720,height-40)-18;
-        assert(Math.abs(rect.width-expectedWidth)<2&&rect.height<=expectedHeight+2,'viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
-        assert(rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
+        const expectedWidth=Math.min(1200,width-16);
+        assert(Math.abs(rect.width-expectedWidth)<2&&rect.height>0&&rect.height<=height-30,'V4 viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
+        assert(rect.x>=7&&rect.x+rect.width<=width-7&&rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
         assert(await view.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'content fits '+width+' '+tab);
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'body contains scrolling');
         assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');

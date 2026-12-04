@@ -21,7 +21,7 @@ A HUD principal, cartaz fixo do personagem, barras, hotbar, menus de acesso, Can
 | `rebrand-social.css` | Mercado, Amigos, Correio, Trocas, Grupo e Tripulação. |
 | `rebrand-adventures.css` | Contratos, mapa, Impel Down, chefes, Guerra dos Reinos e God Valley. |
 
-Os quatro arquivos são carregados por `index.html` e incluídos no build com a mesma política de versionamento dos recursos existentes. Seletores ficam limitados a janelas abertas; não há redefinição global de `:root`, das barras ou dos controles permanentes.
+Os quatro arquivos são carregados por `index.html` e `ui-preview.html` e incluídos no build com a mesma política de versionamento dos recursos existentes. Seletores ficam limitados a janelas abertas; não há redefinição global de `:root`, das barras ou dos controles permanentes.
 
 ## Adaptações ao jogo implementado
 

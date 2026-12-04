@@ -35,6 +35,7 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
   if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
   else if(url.pathname.endsWith('/game-catalog'))body=catalog;
   else if(url.pathname.endsWith('/online-state')){refreshFighter();wire.combatPreview.stats=H.stats(wire.combatPreview.stats,base(),wire.haki.runtime);body=wire;}
+  else if(url.pathname==='/v1/characters/'+character.id+'/kingdom-war'&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
   else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
   else if(url.pathname.endsWith('/commands')){
    const v=route.request().postDataJSON();sent.push(v);assert(['haki.unlock','haki.invest','haki.configure','haki.toggle','haki.cast','world.travel','world.return'].includes(v.action));
@@ -53,7 +54,7 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
   }else throw Error('Unexpected route '+url.pathname);
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
  });
- await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+ await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
  await p.locator('#gameLoading').waitFor({state:'hidden'});await p.keyboard.press('i');await p.locator('[data-item="qa-book"]').click();await p.locator('[data-use-haki-book]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>__mareDiagnostics().haki.unlocked);
  if(!await p.locator('.hm-node').count()){await p.keyboard.press('Escape');await p.locator('#characterMenuTrigger').click();await p.locator('[data-character-section="haki"]').click();}
@@ -78,6 +79,7 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
  assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-haki');assert.deepEqual(errors,[]);assert.equal(sent.filter(v=>v.action==='haki.unlock').length,1);assert.equal(sent.filter(v=>v.action==='haki.invest').length,42);
  console.log('Online Haki passed: original book confirmation,16 nodes/42 graduations, persistence, auto preference, H/J/K, cooldown, desktop/mobile and demo save. BFF fixture only.');
  }catch(error){
+  await p.screenshot({path:path.join(out,'haki-online-failure.png')}).catch(()=>{});
   console.error('Haki browser diagnostics',await p.evaluate(()=>({scene:__mareDiagnostics().scene,navigation:__mareDiagnostics().map.navigation,visual:__mareDiagnostics().lobby96.worldVisual,busy:MareGameSession.busy,pending:MareGameSession.pending})).catch(()=>null));
   throw error;
  }finally{await browser.close();}

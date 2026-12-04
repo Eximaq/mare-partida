@@ -9,7 +9,7 @@ def page_for(browser,seed=None):
  c.route('**/__dev_version',lambda route:route.fulfill(body='stable-test'))
  if seed:c.add_init_script("if(!sessionStorage.seeded){localStorage.setItem('mare-partida-save-v1',"+json.dumps(json.dumps(seed))+");sessionStorage.seeded='1'}")
  q=c.new_page();q.clock.install();q.goto(BASE_URL);q.wait_for_load_state('networkidle');q.wait_for_function('typeof __mareDiagnostics===\"function\"');return c,q
-OUT=Path(os.environ.get('MARE_TALENT_EVIDENCE',str(Path(tempfile.gettempdir())/'mare-talent-canvas-qa')))
+OUT=Path(os.environ.get('MARE_QA_DIR',os.environ.get('MARE_TALENT_EVIDENCE',str(Path(tempfile.gettempdir())/'mare-talent-canvas-qa'))))
 OUT.mkdir(parents=True,exist_ok=True)
 def tree(q):
  q.locator('.bottom-nav [data-panel=character]').click()
@@ -33,7 +33,7 @@ with sync_playwright() as p:
   seed=copy.deepcopy(template);seed.update(level=30,classId=cls)
   c,q=checked(seed);tree(q)
   assert q.locator('[data-talent-select]').count()==21
-  assert abs(q.locator('[data-talent-select]').first.bounding_box()['width']-96*int(q.locator('[data-tree-scale]').inner_text().replace('%',''))/100)<.5
+  assert q.locator('[data-talent-select]').first.evaluate("""e=>{const c=e.closest('.constellation-canvas'),scale=c.getBoundingClientRect().width/parseFloat(c.style.width),size=parseFloat(getComputedStyle(c).getPropertyValue('--talent-icon-size')),r=e.getBoundingClientRect();return Math.abs(r.width-size*scale)<.5&&Math.abs(r.height-size*scale)<.5}""")
   surface=q.locator('.talent-tree-surface')
   q.wait_for_function("document.querySelector('.talent-tree-surface').dataset.iconsReady==='true'")
   assert q.evaluate("MareTalentUI.TALENT_TREE_CONFIG['"+cls+"'].nodes.length")==21
@@ -69,12 +69,12 @@ with sync_playwright() as p:
  for w,h in [(1920,1080),(1366,768),(1280,720),(1024,768),(393,852),(360,800),(320,568)]:
   q.set_viewport_size(dict(width=w,height=h));q.locator('#dialogBody').evaluate('(e)=>e.scrollTop=0')
   if q.locator('[data-talent-return]').is_visible():q.locator('[data-talent-return]').click()
-  q.locator('[data-tree-zoom=root]').click();vp=q.locator('.constellation-viewport');vp.scroll_into_view_if_needed()
+  q.locator('[data-tree-zoom=fit]').click();q.locator('[data-tree-zoom=in]').click();vp=q.locator('.constellation-viewport');vp.scroll_into_view_if_needed()
   before=q.locator('.talent-budget').inner_text();box=vp.bounding_box()
   q.mouse.move(box['x']+25,box['y']+40);q.mouse.down();q.mouse.move(box['x']+80,box['y']+70,steps=6);q.mouse.up()
   assert q.locator('.talent-budget').inner_text()==before
   q.locator('[data-tree-zoom=in]').click()
-  assert q.locator('.talent-tree-surface').evaluate('(e)=>e.width>=MareTalentUI.WIDTH')
+  assert q.locator('.talent-tree-surface').evaluate('(e)=>e.width>=Math.round(parseFloat(e.parentElement.style.width))&&e.height>=Math.round(parseFloat(e.parentElement.style.height))')
   q.locator('[data-tree-zoom=fit]').click()
   assert q.locator('#dialogBody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
   q.locator('#dialogBody').evaluate('(e)=>e.scrollTop=0');q.screenshot(path=str(OUT/('responsive-'+str(w)+'.png')))
@@ -83,7 +83,7 @@ with sync_playwright() as p:
  c=b.new_context(viewport=dict(width=1366,height=768),device_scale_factor=2)
  c.add_init_script("localStorage.setItem('mare-partida-save-v1',"+json.dumps(json.dumps(template))+")")
  q=c.new_page();q.on('pageerror',lambda e:errors.append(e.stack));q.goto(BASE_URL);q.wait_for_load_state('networkidle');tree(q)
- assert q.locator('.talent-tree-surface').evaluate('(e)=>e.width===MareTalentUI.WIDTH*2')
+ assert q.locator('.talent-tree-surface').evaluate('(e)=>e.width===Math.round(parseFloat(e.parentElement.style.width)*2)&&e.height===Math.round(parseFloat(e.parentElement.style.height)*2)')
  assert q.evaluate("Promise.all(MareTalentUI.TALENT_TREE_CONFIG.sword.nodes.map(n=>new Promise(r=>{const i=new Image;i.onload=()=>r([256,512].includes(i.naturalWidth)&&i.naturalWidth===i.naturalHeight);i.src=n.icon}))).then(a=>a.every(Boolean))")
  c.close()
  # Touch and failed storage: preview is reversible and confirmation stays atomic.
@@ -103,4 +103,4 @@ with sync_playwright() as p:
  assert saved(q)['talentBuilds']['sword']['nodes']['sword-0-0']==1
  assert not errors,errors
  b.close()
-print(json.dumps({'seven_classes':True,'responsive_sizes':7,'common_HD':512,'special_HD':256,'display':96,'errors':errors,'screenshots':str(OUT)}))
+print(json.dumps({'seven_classes':True,'responsive_sizes':7,'common_HD':512,'special_HD':256,'display':'responsive projection','errors':errors,'screenshots':str(OUT)}))

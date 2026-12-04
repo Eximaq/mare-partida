@@ -46,6 +46,11 @@ const changed=base?cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd
    }else await p.evaluate(saved=>Object.assign(__rebrandQA.game,JSON.parse(saved)),characterFixture);
    await p.evaluate(()=>__rebrandQA.refresh());
    await p.evaluate(()=>document.fonts.ready);
+   // The existing ResizeObserver places the access controls from this measured
+   // edge. Wait for its frame after changing the character's level and wallet;
+   // otherwise the first fingerprint can capture the previous profile height.
+   const settleHud=()=>p.waitForFunction(()=>Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--profile-bottom'))===Math.ceil(document.querySelector('.topbar').getBoundingClientRect().bottom));
+   await settleHud();
    const hud=()=>p.evaluate(()=>['.topbar.nautical-profile','#mainMenu','.action-panel','#cobyOfferOpen','#journeyToggle','#chatCornerToggle'].map(selector=>{
     const e=document.querySelector(selector),r=e.getBoundingClientRect(),s=getComputedStyle(e);
     return {selector,x:r.x,y:r.y,width:r.width,height:r.height,font:s.font,background:s.background,border:s.border};
@@ -79,6 +84,7 @@ const changed=base?cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd
    await p.locator('#cobyOfferClose').click();
    await p.locator('#journeyToggle').click();await shot('expedition');await p.locator('#floatingExpedition [data-close-window]').click();
    assert.equal(await gameState(),initial,'window navigation does not spend currency or change character items/preferences');
+   await settleHud();
    assert.deepEqual(await hud(),fingerprints[label],'opening and closing the windows preserves access HUD');
    if(label==='after'){
     await p.setViewportSize({width:390,height:844});

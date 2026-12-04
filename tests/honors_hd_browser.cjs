@@ -13,25 +13,41 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await open('achievements');await page.evaluate(()=>document.fonts.ready);
  const dialog=await page.locator('#panelOverlay .dialog').boundingBox();
  assert(dialog.width<=1180&&dialog.height<=702,'inventory-sized achievements window');
- const featured=page.locator('.achievement-featured');
- assert(await featured.evaluate(async e=>{
-  const style=getComputedStyle(e,'::before'),asset=new Image();
-  asset.src=style.backgroundImage.match(/url\("([^"]+)"\)/)[1];
-  await asset.decode();
-  await document.fonts.ready;const font=document.fonts.check('700 23px system-ui','1 PT');
-  return asset.naturalWidth===1080&&style.animationName==='achievement-sea'&&font;
- }));
+ // V4 replaces the decorative featured card with a compact permanent ledger.
+ const expected=await page.evaluate(()=>{
+  const all=MareAchievements.list(__honorsQA.game),eligible=all.filter(a=>a.enabled),done=eligible.filter(a=>a.progress>=a.target).length;
+  return {entries:all.map(a=>({id:a.id,category:a.category,progress:a.progress,target:a.target})),done,total:eligible.length,ready:eligible.filter(a=>a.ready).length,percent:Math.round(done/eligible.length*100)};
+ });
+ assert.equal(await page.locator('.achievement-summary > section').count(),3,'progress, claimed points and permanent-reward note');
+ assert.equal(await page.locator('[data-achievement-total]').textContent(),expected.done+' / '+expected.total);
+ assert.equal(await page.locator('[data-achievement-percent]').textContent(),expected.percent+'%');
+ assert.equal(await page.locator('[data-achievement-ready]').textContent(),expected.ready.toLocaleString('pt-BR')+(expected.ready===1?' resgate disponível':' resgates disponíveis'));
+ assert.deepEqual(await page.locator('.summary-bar').evaluate(e=>({role:e.getAttribute('role'),label:e.getAttribute('aria-label'),min:e.getAttribute('aria-valuemin'),max:e.getAttribute('aria-valuemax'),now:e.getAttribute('aria-valuenow')})),{role:'progressbar',label:'Progresso das conquistas disponíveis',min:'0',max:'100',now:String(expected.percent)});
+ assert.deepEqual(await page.locator('.achievement-entry').evaluateAll(es=>es.map(e=>{const meter=e.querySelector('[role=progressbar]');return {id:e.dataset.achievementId,progress:Number(meter.getAttribute('aria-valuenow')),target:Number(meter.getAttribute('aria-valuemax'))};})),expected.entries.map(({id,progress,target})=>({id,progress,target})));
+ assert(await page.locator('.summary-icon').evaluate(async e=>{
+  const asset=new Image(),url=getComputedStyle(e).backgroundImage.match(/url\("([^"]+)"\)/);
+  if(!url)return false;asset.src=url[1];await asset.decode();
+  return asset.naturalWidth===512&&asset.naturalHeight===256&&e.getAttribute('aria-hidden')==='true';
+ }),'original achievement emblems load in the compact summary');
  const reward=page.locator('[data-achievement-claim=kills-0]');
  assert.equal(await reward.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
  const resting=await reward.evaluate(e=>getComputedStyle(e).backgroundColor);
  await reward.hover();
  await page.waitForFunction(resting=>getComputedStyle(document.querySelector('[data-achievement-claim=kills-0]')).backgroundColor!==resting,resting);
  await page.emulateMedia({reducedMotion:'reduce'});
- assert.equal(await featured.evaluate(e=>getComputedStyle(e,'::before').animationName),'none');
+ assert(await reward.evaluate(e=>getComputedStyle(e).transitionDuration.split(',').every(v=>parseFloat(v)===0)),'reward control respects reduced motion');
  await page.emulateMedia({reducedMotion:'no-preference'});
  const global=await page.locator('[data-achievement-total]').textContent(),points=await page.locator('[data-achievement-points]').textContent();
  assert.equal(points,'0 PT');
- for(const cat of await page.locator('[data-achievement-category]').evaluateAll(es=>es.map(e=>e.dataset.achievementCategory))){await page.locator('[data-achievement-category="'+cat+'"]').click();assert.equal(await page.locator('[data-achievement-total]').textContent(),global);}
+ const categories=await page.locator('[data-achievement-category]').evaluateAll(es=>es.map(e=>e.dataset.achievementCategory));
+ assert.deepEqual(categories,await page.evaluate(()=>['all',...MareAchievements.categories.map(([id])=>id)]));
+ for(const cat of categories){
+  await page.locator('[data-achievement-category="'+cat+'"]').click();
+  assert.equal(await page.locator('[data-achievement-total]').textContent(),global);
+  assert.equal(await page.locator('[data-achievement-points]').textContent(),points);
+  assert.equal(await page.locator('[data-achievement-category][aria-pressed=true]').getAttribute('data-achievement-category'),cat);
+  assert.deepEqual(await page.locator('.achievement-entry').evaluateAll(es=>es.map(e=>e.dataset.achievementId)),expected.entries.filter(a=>cat==='all'||a.category===cat).map(a=>a.id));
+ }
  await page.locator('[data-achievement-category=all]').click();
  await page.locator('[data-achievement-claim="kills-0"]').evaluate(b=>{b.dispatchEvent(new MouseEvent('click',{bubbles:true}));b.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
  assert.equal(await page.locator('[data-achievement-points]').textContent(),'1 PT');
@@ -85,7 +101,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    if(s==='achievements'){
     assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'only the list scrolls at '+width);
     assert(await page.locator('.achievement-list').evaluate(e=>e.clientHeight>80&&e.scrollWidth<=e.clientWidth+1),'readable achievement list at '+width);
-    assert(await page.locator('.achievement-categories').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'filters fit at '+width);
+    assert.equal(await page.locator('.achievement-list').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),width<=760?1:2,'V4 achievement columns at '+width);
+    assert(await page.locator('.achievement-summary').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'summary fits at '+width);
+    assert(await page.locator('.achievement-categories').evaluate(e=>{
+     const r=e.getBoundingClientRect(),b=document.querySelector('#dialogBody').getBoundingClientRect();
+     return r.left>=b.left-1&&r.right<=b.right+1&&(e.scrollWidth<=e.clientWidth+1||['auto','scroll'].includes(getComputedStyle(e).overflowX));
+    }),'category strip fits and owns its horizontal scroll at '+width);
+    for(const cat of ['exploration','all']){
+     const filter=page.locator('[data-achievement-category='+cat+']');await filter.scrollIntoViewIfNeeded();
+     assert(await filter.evaluate(e=>{const r=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1;}),'first and last category remain reachable at '+width);
+    }
    }
    assert(!layout.overflow,s+' overflow at '+width);assert(!layout.close);assert.deepEqual(layout.broken,[]);assert.deepEqual(layout.clips,[],s+' card clips at '+width);
    await page.screenshot({path:process.env.MARE_QA_DIR+'/'+s+'-'+width+'.png'});

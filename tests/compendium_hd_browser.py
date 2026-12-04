@@ -112,7 +112,11 @@ with sync_playwright() as p:
  c.close();c,q=page_for(b,retained,size=(1672,990),errors=errors);open_comp(q);ready(q)
  q.locator('[data-compendium-query]').fill('Uma-Uma');ready(q)
  assert q.locator('[data-fruit-register=akuma_uma_uma]').is_disabled()
- assert 'Não' in q.locator('.comp-information').inner_text()
+ information=q.locator('.comp-information')
+ information.locator('summary').click()
+ assert information.locator('dt:text-is("Registro") + dd').inner_text()=='Permanente'
+ assert information.locator('dt:text-is("Cópia possuída") + dd').inner_text()=='Não'
+ assert information.locator('dt:text-is("Equipada") + dd').inner_text()=='Não'
  # Storage failures must not give a copy or a permanent bonus.
  reset(q);q.locator('[data-compendium-query]').fill('Albatroz');ready(q)
  old=saved(q);oldstats=q.evaluate('__mareDiagnostics().stats')

@@ -21,13 +21,19 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
  try{
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
   await page.route('https://**/*',r=>r.abort());
-  await page.route(url,async r=>{const response=await r.fetch(),html=await response.text(),scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await r.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});});
+  await page.route(url,async r=>{
+   const response=await r.fetch(),html=await response.text(),scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+   // Match the gateway: account styles load before the game styles and bound the BETA dock.
+   const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+   await r.fulfill({response,body:styled.includes('account-client/game-session.js')?styled:styled.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
+  });
   await page.route('**/v1/**',async r=>{
    const p=new URL(r.request().url()).pathname,reply=body=>r.fulfill({json:body});
    if(p==='/v1/me')return reply({character:actor});
    if(p.endsWith('/auth/csrf'))return reply({csrfToken:'fixture'});
    if(p.endsWith('/online-state'))return reply(wire);
    if(p.endsWith('/control')||p.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
+   if(p==='/v1/characters/'+actor.id+'/kingdom-war'&&r.request().method()==='GET')return r.fulfill({status:404,json:{error:'not_found'}});
    if(p.endsWith('/commands')){
     const c=r.request().postDataJSON();commands.push(c);const g=party.group;
     if(c.action==='party.create')party.group={id:nonce,leaderId:actor.id,members:[{...self}],preparation:null,activity:null};

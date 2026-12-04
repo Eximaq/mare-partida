@@ -1,9 +1,9 @@
-"""Talent artwork stays uncovered; selection aligns; every zoom path respects 58%."""
+"""Talent artwork stays uncovered; selection aligns; manual zoom respects 58%; overview fits the whole responsive tree."""
 import copy,json,os,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from polish_support import create,saved
-OUT=Path(os.environ.get('MARE_TALENT_EVIDENCE',str(Path(tempfile.gettempdir())/'mare-talent-visual-fix')))
+OUT=Path(os.environ.get('MARE_QA_DIR',os.environ.get('MARE_TALENT_EVIDENCE',str(Path(tempfile.gettempdir())/'mare-talent-visual-fix'))))
 OUT.mkdir(parents=True,exist_ok=True)
 URL=os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/')
 def page_for(browser,seed=None,size=(1366,768),touch=False):
@@ -17,16 +17,18 @@ def tree(q):
  q.locator('#characterMenuTrigger').click();q.locator('[data-character-section=talents]').click()
  q.wait_for_function("document.querySelector('.talent-tree-surface').dataset.iconsReady==='true'")
 def scale(q):return int(q.locator('[data-tree-scale]').inner_text().replace('%',''))
+def check_overview(q):
+ result=q.locator('.constellation-viewport').evaluate("""vp=>{const c=vp.querySelector('.constellation-canvas'),r=vp.getBoundingClientRect(),transform=new DOMMatrix(getComputedStyle(c).transform),expected=MareTalentUI.overview(vp.clientWidth,vp.clientHeight,{width:parseFloat(c.style.width),height:parseFloat(c.style.height)});return {scale:transform.a,expected:expected.s,clipped:[...vp.querySelectorAll('[data-talent-select],.node-label,.constellation-root,.constellation-root strong')].filter(e=>{const b=e.getBoundingClientRect();return b.left<r.left-.75||b.right>r.right+.75||b.top<r.top-.75||b.bottom>r.bottom+.75}).map(e=>e.dataset.talentSelect||e.textContent)}}""")
+ assert abs(result['scale']-result['expected'])<.001 and not result['clipped'],result
 def check_targets(q):
  dialog=q.locator('#panelOverlay .dialog').bounding_box()
  if q.viewport_size['width']>=1024:
-  assert dialog['width']<=1180 and dialog['height']<=702,dialog
+  assert dialog['width']<=1120 and dialog['height']<=min(850,q.viewport_size['height']-28)+1,dialog
  assert q.locator('#dialogBody').evaluate('e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1')
  assert q.locator('.talent-sea').count()==1
 
- styles=q.evaluate("""()=>{const h=document.querySelector('.dialog-header'),f=document.querySelector('.talent-actions'),c=document.querySelector('.talent-class-panel'),m=c.querySelector('.talent-class-medallion'),d=document.querySelector('.talent-detail-title'),a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return {wood:getComputedStyle(h).backgroundImage===getComputedStyle(f).backgroundImage,center:Math.abs((a.left+a.right-b.left-b.right)/2),desktop:innerWidth>1024,detail:d?getComputedStyle(d).alignItems:null}}""")
- assert styles['wood'],styles
- if styles['desktop']:assert styles['center']<1,styles
+ styles=q.evaluate("""()=>{const panel=document.querySelector('#panelOverlay'),d=document.querySelector('.talent-detail-title');return {glass:getComputedStyle(panel.querySelector('.dialog')).borderImageSource==='none',branchLegends:panel.querySelectorAll('.talent-branch-legend span').length,tiers:panel.querySelectorAll('[data-talent-tier]').length,detail:d?getComputedStyle(d).alignItems:null}}""")
+ assert styles['glass'] and styles['branchLegends']==3 and styles['tiers']==5,styles
  if styles['detail']:assert styles['detail']=='center',styles
  rows=q.locator('[data-talent-select]').evaluate_all("""nodes=>{const c=document.querySelector('.constellation-canvas').getBoundingClientRect(),scale=c.width/parseFloat(document.querySelector('.constellation-canvas').style.width);return nodes.map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),p=getComputedStyle(e,'::after');return {id:e.dataset.talentSelect,covered:e.classList.contains('ui-button')||s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.borderImageSource!=='none'||getComputedStyle(e.firstElementChild).display!=='none',outline:s.outlineStyle,before:getComputedStyle(e,'::before').content,dx:r.x+r.width/2-(c.x+Number(e.dataset.nodeX)*scale),dy:r.y+r.height/2-(c.y+Number(e.dataset.nodeY)*scale),ring:[p.left,p.top,p.right,p.bottom]}})}""")
  assert len(rows)==21
@@ -60,7 +62,7 @@ with sync_playwright() as p:
   # Freeze idle regeneration/autosave while inspecting an uncommitted talent draft.
   q.clock.pause_at(q.evaluate("Date.now()+100"))
   before=saved(q)
-  q.locator('[data-tree-zoom=fit]').click();assert scale(q)>=58
+  q.locator('[data-tree-zoom=fit]').click();check_overview(q)
   check_targets(q)
   n=q.locator('[data-talent-select="'+cls+'-0-3"]')
   n.focus();n.click(modifiers=['Shift']);check_targets(q)
@@ -68,13 +70,13 @@ with sync_playwright() as p:
   assert n.evaluate("(e)=>getComputedStyle(e,'::after').borderTopColor")!='rgba(0, 0, 0, 0)'
   assert saved(q)==before,'Inspection must not persist talent changes'
   c.close()
- # All controls must clamp, including fit on a small viewport and wheel/keyboard.
+ # Overview fits below the manual floor when needed; all manual controls retain their clamp.
  c,q=page_for(b,{**template,'level':100},touch=True);q.on('pageerror',lambda e:errors.append(str(e)));tree(q)
  q.clock.pause_at(q.evaluate("Date.now()+100"))
  before=saved(q);vp=q.locator('.constellation-viewport')
- q.locator('[data-tree-zoom=fit]').click();assert scale(q)==58
+ q.locator('[data-tree-zoom=fit]').click();check_overview(q);fitted=scale(q)
  assert q.locator('[data-tree-zoom=out]').is_disabled()
- q.locator('[data-tree-zoom=in]').click();assert scale(q)>58
+ q.locator('[data-tree-zoom=in]').click();assert scale(q)>fitted and scale(q)>=58
  q.locator('[data-tree-zoom=out]').click();assert scale(q)==58
  vp.focus()
  for _ in range(12):q.keyboard.press('-')
@@ -92,7 +94,7 @@ with sync_playwright() as p:
  vp.focus()
  for _ in range(20):q.keyboard.press('+')
  assert scale(q)==180 and q.locator('[data-tree-zoom=in]').is_disabled()
- q.locator('[data-tree-zoom=actual]').click();assert scale(q)==100
+ q.locator('[data-tree-zoom=fit]').click();check_overview(q)
  # State changes never shift the target relative to its drawn icon.
  n=q.locator('[data-talent-select=sword-0-0]');n.focus();n.click()
  check_targets(q);assert q.locator('.constellation-node.is-selected').count()==1
@@ -103,7 +105,7 @@ with sync_playwright() as p:
    assert q.locator('.talent-inspector').is_visible()
    q.locator('[data-talent-return]').click()
    assert not q.locator('.talent-inspector').is_visible()
-  q.locator('[data-tree-zoom=fit]').click();assert scale(q)>=58;check_targets(q)
+  q.locator('[data-tree-zoom=fit]').click();check_overview(q);check_targets(q)
   if width<=760:
    q.locator('[data-talent-details]').click()
    assert q.locator('.talent-inspector').is_visible()

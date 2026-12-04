@@ -80,7 +80,9 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.route(url,async r=>{
       const response=await r.fetch(),html=await response.text();
       const scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
-      await r.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
+      // Match the gateway: account styles load before the game styles and bound the BETA dock.
+      const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+      await r.fulfill({response,body:styled.includes('account-client/game-session.js')?styled:styled.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
     });
     // Reach the real NPC interaction function without depending on camera coordinates.
     await page.route(new URL('game.js',url).href+'*',async r=>{
@@ -97,6 +99,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
       if(p.endsWith('/auth/csrf'))return reply({csrfToken:'fixture'});
       if(p.endsWith('/online-state'))return reply(wire);
       if(p.endsWith('/control')||p.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
+      if(p==='/v1/characters/'+actor.id+'/kingdom-war'&&r.request().method()==='GET')return r.fulfill({status:404,json:{error:'not_found'}});
       if(p.endsWith('/market')){
         queries.push(Object.fromEntries(q));
         return reply(marketData(q.get('view')||'market',q));

@@ -36,6 +36,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/rebrand-browser" playwright@1.56.1 --no-save --package-lock=false
           bash tools/install_ci_chromium.sh "$RUNNER_TEMP/rebrand-browser/node_modules/.bin/playwright"
       - name: Validar apresentação e gerar o jogo
+        id: build
         run: |
           node --test tests/rebrand-*.test.cjs tests/captain-hd.test.cjs tests/player-hub.test.cjs tests/ui-system.test.cjs
           python3 tools/build_pages.py --renderer-fixture
@@ -44,11 +45,13 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/rebrand-browser/node_modules
         run: python3 tests/run_honors_hd_browser.py tests/rebrand-v4-browser.cjs --offline --dist
       - name: Conferir Guerra dos Reinos e God Valley
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           NODE_PATH: ${{ runner.temp }}/rebrand-browser/node_modules
           MARE_QA_DIR: /tmp/rebrand-v4/war
         run: python3 tests/run_honors_hd_browser.py tests/rebrand-wars-browser.cjs --offline --dist
       - name: Conferir apresentação BETA e isolamento das ações
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           NODE_PATH: ${{ runner.temp }}/rebrand-browser/node_modules
           MARE_QA_DIR: /tmp/rebrand-v4/beta
@@ -87,7 +90,7 @@ jobs:
         run: |
           case "$FAMILY" in
             social) scripts="social-online crew-online party-online market-online" ;;
-            progression) scripts="forge-hd talents-glass" ;;
+            progression) scripts="forge-hd talents-glass haki-online sword-compendium" ;;
             adventures) scripts="contracts-board voyage-glass prison-glass dungeons-glass" ;;
             captain) scripts="settings-glass profile-glass journal-glass" ;;
           esac
