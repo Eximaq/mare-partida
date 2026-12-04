@@ -228,8 +228,10 @@ function createGroup(payload){
         await view.locator('[data-crew-view="'+tab+'"]').click();
         const rect=await crewBox();
         const expectedWidth=Math.min(1060,width-16);
-        const expectedHeight=width<=760?height-42:Math.min(720,height-40)-18;
+        const compactViewport=width<=760||(width<=950&&height<=520);
+        const expectedHeight=compactViewport?height-16:Math.min(720,height-40)-18;
         assert(Math.abs(rect.width-expectedWidth)<2&&rect.height<=expectedHeight+2,'viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
+        assert(rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
         assert(await view.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'content fits '+width+' '+tab);
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'body contains scrolling');
         assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
@@ -237,11 +239,14 @@ function createGroup(payload){
         assert(await view.locator('.crew-nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).fontFamily.includes('Inter')&&parseFloat(getComputedStyle(e).borderLeftWidth)<=1)),'modern navigation');
         if(tab==='overview'){
           const icons=view.locator('.crew-nav img.crew-tab-art');
-          assert.equal(await icons.count(),8);
+          assert.deepEqual(await view.locator('.crew-nav [data-crew-view]').evaluateAll(buttons=>buttons.map(button=>button.dataset.crewView)),
+            ['overview','members','missions','ship','treasury','store','recruitment']);
+          assert.equal(await icons.count(),7);
+          assert.equal(await view.getByRole('button',{name:'Minha profissão',exact:true}).count(),1);
           assert.equal(await icons.evaluateAll(async images=>{
             await Promise.all(images.map(image=>image.decode()));
             return new Set(images.map(image=>image.getAttribute('src'))).size;
-          }),8,'one loaded illustration per crew tab');
+          }),7,'one loaded illustration per crew tab');
         }
         if(tab==='overview'||tab==='treasury')await page.screenshot({path:path.join(out,'crew-'+tab+'-'+width+'.png')});
       }
@@ -261,7 +266,7 @@ function createGroup(payload){
     await nextShip.scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(out,'tripulacao-proximo-casco.png')});
     await view.getByRole('button',{name:/Enfermaria/}).click();
-    assert.match(await view.locator('.crew-next-benefit').innerText(),/2% → 4%/);
+    assert.match(await view.locator('.crew-next-benefit').innerText(),/3% → 6%\s+Limite da profissão: Nv\. 2 → 4/);
     await view.locator('.crew-ship-preview summary').click();
     assert.equal(await view.locator('.crew-ship-preview').getAttribute('open'),'');
     assert.equal(await view.locator('.crew-cabin-comparison figure').count(),2);
