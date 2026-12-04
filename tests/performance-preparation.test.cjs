@@ -6,7 +6,7 @@ const lobby=fs.readFileSync(path.join(__dirname,'../paper-doll-96-lobby.js'),'ut
 function fixture(){
  const prepared=[],released=[],pending=new Map(),drawn=[];
  const root={MareCharacterAppearance:require('../character-appearance.js'),MareHeadgear:{hidden:p=>!!p.preferences?.hideHeadgear},MareReworkNativeHD:{create:()=>native}};
- const native={ready:Promise.resolve(),snapshot:()=>({}),
+ const native={ready:Promise.resolve(),snapshot:()=>({}),bakedSourceKeyFor:source=>source.id,
   selectVisual(player,o){
    const hidden=!!player.preferences?.hideHeadgear,id=player.equipment.head.def;
    return {id:[id,hidden,o.action,o.direction].join('/'),action:o.action,direction:o.direction,
@@ -16,7 +16,7 @@ function fixture(){
   async prepareConfiguration([pose],{resolve}){
    const {source}=resolve(pose),id=source.id;prepared.push(id);
    if(pending.has(id))await pending.get(id).promise;
-   return {coverage:[source],draw(){drawn.push(id);return true;},release(){released.push(id);}};
+   return {coverage:[source],byteSize:64,draw(){drawn.push(id);return true;},release(){released.push(id);}};
   }
  };
  const load=new Function('globalThis','URL','fetch','performance','AbortController','console',lobby+';return globalThis.MarePaperDoll96Lobby');
@@ -57,4 +57,45 @@ test('Party motion and full state share the same prepared pose regardless of app
  await initial.promise;
  assert.equal(api.requestWorldVisual(peer,options,{publish:false,peer:true}),initial);
  assert.deepEqual(prepared,['19/false/attack/east']);
+});
+
+
+test('a fruit with no body layer preserves the armed pose already displayed',async()=>{
+ const {api,prepared}=fixture();await api.ready;
+ const p=player(19),q={...p,equipment:{...p.equipment,akuma_no_mi:{def:88}}},options=clip('idle','south');
+ const initial=api.requestWorldVisual(p,options);
+ await initial.promise;
+ assert(api.drawWorldVisual({},options,p));
+ assert(api.drawWorldVisual({},options,q));
+ assert.equal(api.worldVisual().displayed.exact,true);
+ assert.deepEqual(prepared,['19/false/idle/south']);
+});
+
+test('changing a piece reuses the raster when the selected pose has identical layers',async()=>{
+ const {api,prepared}=fixture();await api.ready;
+ const p=player(19),q={...p,equipment:{...p.equipment,coat:{def:151}}};
+ const options=clip('idle','south'),actions=[];
+ api.primeWorldVisual(p,{actions});
+ await api.requestWorldVisual(p,options).promise;
+ assert(api.drawWorldVisual({},options,p));
+ api.primeWorldVisual(q,{actions});
+ await api.requestWorldVisual(q,options).promise;
+ assert(api.drawWorldVisual({},options,q));
+ assert.equal(prepared.filter(id=>id==='19/false/idle/south').length,1);
+ api.clearWorldVisual();
+});
+
+test('the requested attack can prepare while background locomotion is waiting on an asset',async()=>{
+ const {api,hold}=fixture();await api.ready;
+ const p=player(19),options=clip('attack','east');
+ const resume=hold('19/false/idle/south');
+ try{
+  api.primeWorldVisual(p,{direction:'south',actions:[{action:'attack',essential:true}]});
+  const swing=api.requestWorldVisual(p,options);
+  await swing.promise;
+  assert(api.drawWorldVisual({},options,p));
+  assert.equal(api.worldVisual().displayed.exact,true);
+ }finally{
+  resume();api.clearWorldVisual();
+ }
 });

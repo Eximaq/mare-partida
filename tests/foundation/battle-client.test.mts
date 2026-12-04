@@ -26,3 +26,9 @@ test('motion-only frames reuse validated inventory until authoritative equipment
  assert.notEqual(update.equipment,motion.equipment);
  assert.equal(update.equipment.coat.durability,99000);
 });
+
+test('timed swings start at their server age and expired swings stay expired', () => {
+  assert.deepEqual(ui.attackVisualTiming({startedAt:10000,duration:.68},10250,.5),{duration:.68,elapsed:.25});
+  assert.equal(ui.attackVisualTiming({startedAt:10000,duration:.68},10680,.5),null);
+  assert.deepEqual(ui.attackVisualTiming({},10250,.5),{duration:.5,elapsed:0});
+});

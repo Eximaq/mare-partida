@@ -576,7 +576,9 @@ export async function mutateOriginalInventory(
         if(mana||combat?.phase!=='active'||combat.player_hp<=0||combat.player_hp>=combat.player_max_hp)
           throw new AuthFault(409,'potion_not_needed');
         if(await recentUse())throw new AuthFault(409,'potion_cooldown');
-        const hp=Math.min(combat.player_max_hp,combat.player_hp+potionRecovery(combat.player_max_hp));
+        const {doctor}=await readCharacterCrewBenefits(client,id);
+        const recovery=Math.round(potionRecovery(combat.player_max_hp)*(1+doctor));
+        const hp=Math.min(combat.player_max_hp,combat.player_hp+recovery);
         await client.query(
           "UPDATE mare_game.combat_encounters SET player_hp=$3 WHERE character_id=$1 AND encounter_id=$2",
           [id,combat.encounter_id,hp],

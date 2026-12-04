@@ -13,6 +13,30 @@ A entrada fica em **Social → Tripulação**. Sem Tripulação só é exibido d
 - O bônus de cada profissão usa o especialista de maior nível e é limitado pela instalação; não soma duplicatas. Médico afeta poções, Oficial de Comando afeta XP de combate, Cozinheiro afeta Vitalidade, Carpinteiro afeta o custo de obras, e Navegador afeta Berry de monstros.
 - Ranking global: soma do poder registrado dos membros ativos da tripulação, com desempate por XP, data de criação e ID. O ranking de jogadores por facção continua disponível.
 
+
+## HUD, benefícios e custos
+
+A janela mostra o saldo de contribuição no cabeçalho. A coluna direita abre a listagem, a criação e a profissão. No celular, esses controles ficam em uma linha acima do conteúdo. Personagens que já têm tripulação podem consultar a listagem, com a criação e as ações de recrutamento para outra tripulação bloqueadas.
+
+A profissão exibe o benefício coletivo ativo, o potencial no nível máximo, a XP até o próximo nível e os contratos. O servidor consulta o total da semana para a barra e mantém os recibos de XP no banco.
+
+| Profissão | Máximo anterior | Máximo atual |
+| --- | ---: | ---: |
+| Médico, vida recuperada por poções | 10% | 15% |
+| Oficial de Comando, XP de combate | 10% | 10% |
+| Cozinheiro, Vitalidade | 2% | 10% |
+| Carpinteiro, desconto em Berry nas obras | 5% | 25% |
+| Navegador, Berry obtido de monstros | 5% | 25% |
+
+O nível efetivo é o menor entre o maior nível da profissão no grupo, o dobro do nível da instalação correspondente e 10. Cada nível efetivo vale um décimo do máximo. O bônus usa o maior efeito de cada profissão e se aplica à tripulação inteira.
+
+| Obra | Antes, níveis 2 a 5 | Agora, níveis 2 a 5 |
+| --- | --- | --- |
+| Instalação | 12.000 / 25.000 / 50.000 / 85.000 | 36.000 / 75.000 / 150.000 / 255.000 |
+| Casco | 24.000 / 50.000 / 100.000 / 170.000 | 72.000 / 150.000 / 300.000 / 510.000 |
+
+O preço em Berry usa o desconto ativo antes da obra e arredonda para cima. Por exemplo, uma instalação de 36.000 Berry custa 27.000 com desconto de 25%. A curva de XP e as obras já concluídas são preservadas.
+
 ## Balanceamento inicial
 
 | Objetivo | XP hoje | Perfil futuro, com Boss Semanal |
@@ -37,6 +61,7 @@ A interface reutiliza o metal escuro, a madeira, molduras e ícones de Kaizoku I
 | PixelLab, galeria `b7b36d29-253c-5c6e-891c-6d3498d74ae0` | Cascos 2–5, recortados e espelhados para a perspectiva comum |
 | PixelLab, galerias `0cf4be1f-f81e-5751-930c-77d9222a65ad` e `3284823c-9327-5c23-a3a9-e3417256c175` | Cozinha, cabine, oficina, navegação, armazém e alojamentos |
 | PixelLab, galeria `d65b4f2e-8643-5a60-aa99-2bad824214aa` | Cinco materiais dos contratos profissionais |
+| KaizokuIdle Adventure, cinco artes fornecidas pelo mantenedor para o mesmo regime das demais imagens do jogo | Seleção de profissões. Chopper, Shanks, Sanji, Franky e Nami foram codificados em WebP de 480 × 600 em `assets/ui/crew/portraits/`, com a composição original |
 
 ## Pendências permanentes
 

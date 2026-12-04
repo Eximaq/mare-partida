@@ -287,9 +287,7 @@
 .crew-inline-form { display: flex; flex-wrap: wrap; align-items: end; }
 .crew-inline-form label { flex: 1 1 110px; }
 .crew-create-fields { display: grid; grid-template-columns: minmax(0,1fr) 110px minmax(0,1fr) 110px; gap: 7px; }
-.crew-choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 5px; }
-.crew-choices article { display: grid; align-content: start; gap: 4px; padding: 7px; background: #091925; border: 1px solid #88673c; border-radius: 4px; }
-.crew-choices p, .crew-muted { color: #d3cbb5; }
+.crew-muted { color: #d3cbb5; }
 .crew-note { color: #ffdda0; background: #6a452c55; padding: 5px 7px; border-left: 2px solid #d7a76a; }
 .crew-contracts small.crew-note { display: block; margin-top: 3px; color: #ffdda0; }
 .crew-rank-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
