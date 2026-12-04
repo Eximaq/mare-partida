@@ -20,7 +20,9 @@ const kairosekiName = '0080_account_kairoseki.sql';
 const shopName = '0081_kairoseki_shop.sql';
 const impelHdName = '0082_impel_down_hd_map.sql';
 const journalName = '0083_journal_updates.sql';
-const followupNames = [cosmeticsName, kairosekiName, shopName, impelHdName, journalName, '0084_port_chat.sql','0085_display_titles.sql','0086_lobby_channels.sql','0087_crew_chat.sql','0088_beta_luffy_trade.sql','0089_profile_consumables.sql','0090_contract_activity_receipts.sql','0091_stack_pearl_boxes.sql','0092_stack_identical_consumables.sql','0093_chat_interactions.sql','0094_east_blue_modular_maps.sql'];
+const deployedFollowups = [cosmeticsName, kairosekiName, shopName, impelHdName, journalName, '0084_port_chat.sql','0085_display_titles.sql','0086_lobby_channels.sql','0087_crew_chat.sql','0088_beta_luffy_trade.sql','0089_profile_consumables.sql','0090_contract_activity_receipts.sql','0091_stack_pearl_boxes.sql','0092_stack_identical_consumables.sql','0093_chat_interactions.sql','0094_east_blue_modular_maps.sql','0095_background_hunt_presence.sql'];
+const followupNames = plan.filter(row => row.name > mapNames.at(-1)!).map(row => row.name);
+assert.deepEqual(followupNames.slice(0, deployedFollowups.length), deployedFollowups);
 const common = plan.filter(row => row.name < '0067');
 const rows = (names: string[]) => names.map(name => {
   const row = plan.find(row => row.name === name);
@@ -87,7 +89,8 @@ test('parallel release compatibility still rejects reordered, missing, unknown o
     [...common, ...rows([...progressionNames].reverse())],
   ];
   for (const history of invalidHistories) assert.throws(() => pendingMigrations(plan, history), /Migration history mismatch/);
-  const future = { name: '0095_following_release.sql', checksum: 'future' };
+  const nextSequence = String(Number(plan.at(-1)!.name.slice(0, 4)) + 1).padStart(4, '0');
+  const future = { name: nextSequence + '_following_release.sql', checksum: 'future' };
   assert.throws(() => pendingMigrations([...plan, future], [...prHistory, future]), /Migration history mismatch/);
   assert.deepEqual(pendingMigrations([...plan, future], [...plan, future]), []);
 });
