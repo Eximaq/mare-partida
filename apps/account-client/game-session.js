@@ -40,6 +40,16 @@
     const keys = Object.keys(p).sort().join();
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
+    if(action==='war.execute'){
+      const required={roster:'members',attack:'members,territory',garrison:'members,territory',withdraw:'members,territory',
+        confirm:'territory',cancel:'territory','ally-offer':'target','ally-accept':'target','support-accept':'members,target',ready:'target'};
+      if(!['presence','register','roster','ally-offer','ally-accept','ally-break','attack','garrison','confirm','withdraw','cancel','support-accept','ready'].includes(p.op))return false;
+      const fields=Object.keys(p).filter(k=>k!=='op'&&k!=='support').sort().join();
+      return fields===(required[p.op]??'')&&(p.support===undefined||typeof p.support==='boolean'&&['attack','garrison'].includes(p.op))
+        &&(p.members===undefined||Array.isArray(p.members)&&p.members.length>=1&&p.members.length<=12&&p.members.every(socialId))
+        &&(p.territory===undefined||['dawn','shells','orange','syrup','rare-animals','conomi','kumate','sixis','loguetown'].includes(p.territory))
+        &&(p.target===undefined||typeof p.target==='string'&&/^[a-z0-9-]{1,64}$/.test(p.target));
+    }
     if(action==='weeklyBoss.execute'){
       const version=v=>Number.isSafeInteger(v)&&v>0;
       const admiralKeys=required=>Object.hasOwn(p,'bossId')

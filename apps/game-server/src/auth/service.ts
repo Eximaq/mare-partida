@@ -1,3 +1,5 @@
+import {readKingdomWar} from '../characters/kingdom-war.js';
+import {settleTerritoryProduction} from '../characters/kingdom-war-benefits.js';
 import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
 import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
@@ -396,9 +398,16 @@ export class AuthService {
       return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle,lobby,partyMotion,weeklyBoss};
     });
   }
+  async kingdomWar(token:string,id:string){
+    return this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id);
+      return readKingdomWar(client,id,row.id);
+    });
+  }
   async onlineState(token: string, id: string) {
     return this.withSession(token, "play", async (client, row) => {
       await this.owned(client, row.account_id, id,true);
+      await settleTerritoryProduction(client,id);
       const state = await readCharacterState(client, id);
       await lockParty(client,id);await lockWeeklyBoss(client,id);
       const weeklyBoss=await readWeeklyBoss(client,id,row.id);

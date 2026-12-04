@@ -1,3 +1,4 @@
+import type {TerritoryBenefits} from '../characters/kingdom-war-benefits.js';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -12,10 +13,13 @@ export const xpNeeded:(level:number)=>number=rules.xpNeeded;
 export const previousXpNeeded:(level:number)=>number=rules.previousXpNeeded;
 export const legacyXpNeeded:(level:number)=>number=rules.legacyXpNeeded;
 export const advanceOriginalLevel:(value:{level:number;start:bigint;experience:bigint},limit?:number,cost?:(level:number)=>number)=>{level:number;start:bigint;levels:{level:number;start:bigint}[]}=rules.advance;
-export function deriveOriginalFighter(classId:string,factionId:string,state:CharacterState,allocated:AttributeValues,inventory:OriginalInventory,build?:TalentBuild,runtime?:any,haki?:any,fruits?:{registered:string[]} | null,battle?:any,legacyCadence=false,crewVitality=0):Fighter {
+export function deriveOriginalFighter(classId:string,factionId:string,state:CharacterState,allocated:AttributeValues,inventory:OriginalInventory,build?:TalentBuild,runtime?:any,haki?:any,fruits?:{registered:string[]} | null,battle?:any,legacyCadence=false,crewVitality=0,territory:TerritoryBenefits={}):Fighter {
   const A=require('../../../../akuma-system.js'),P=require('../../../../akuma-passives.js'),fruitId=A.itemData(inventory.equipment.akuma_no_mi,getGameCatalog().items)?.id;
   const gear=A.applyGear(forge.aggregate(inventory.equipment,getGameCatalog().items),inventory.equipment.akuma_no_mi,getGameCatalog().items);gear.akumaRegistered=fruits?.registered.length||0;
   const baseStats=characters.derive({classId,level:state.level,attributes:allocated,swords:state.swords},catalog.classes[classId],catalog.factions[factionId],gear,{legacyCadence,crewVitality});
+  baseStats.attack*=1+(territory.attack??0);baseStats.elemental*=1+(territory.attack??0);baseStats.physical*=1+(territory.attack??0);
+  baseStats.defense*=1+(territory.defense??0);
+  baseStats.maxHP*=1+(territory.hp??0);baseStats.maxEnergy*=1+(territory.energy??0);
   const T=require('../../../../talent-system.js');
   const talentStats=build&&T.spent(build)>0?T.applyStats(baseStats,{classId,talentBuilds:{[classId]:build}},runtime):baseStats;
   const hakiStats=haki?require('../../../../haki-system.js').stats(talentStats,{has_haki_unlocked:haki.state.unlocked,haki:haki.state},haki.runtime):talentStats;
