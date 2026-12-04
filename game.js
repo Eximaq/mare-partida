@@ -285,15 +285,23 @@
   const navigator = () => navigationFor(mapKey());
   // Combat rays ignore floor/water and low scenery; movement retains feet collisions.
   function combatLine(a,b){return navigator().projectileClear(a,b);}
+  function resizeWorldSurface(){
+    // Keep camera and pointer coordinates in world units. Only the canvas
+    // backing store is smaller in the existing reduced graphics preset.
+    const scale=reducedFX?Math.min(1,Math.sqrt((1280*720)/(W*H))):1;
+    const width=Math.max(1,Math.floor(W*scale)),height=Math.max(1,Math.floor(H*scale));
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
+    ctx.setTransform(width/W,0,0,height/H,0,0);
+    ctx.imageSmoothingEnabled=false;
+  }
   function resizeViewport(){
     const rect=canvas.getBoundingClientRect(), fittedZoom=game?camera.fitZoom(activeMap(),rect.width,rect.height,worldZoom.value,world.hero):worldZoom.value;
     const zoom=Math.min(fittedZoom,MareHudTelemetry.maxZoom);
     W=Math.max(1,Math.round(rect.width/zoom));H=Math.max(1,Math.round(rect.height/zoom));
     // Assigning even the same canvas dimension clears its backing store. HUD
     // ResizeObserver notifications must not erase the frame just presented.
-    if(canvas.width!==W)canvas.width=W;
-    if(canvas.height!==H)canvas.height=H;
-    ctx.imageSmoothingEnabled=false;
+    resizeWorldSurface();
     camera.width=W;camera.height=H;viewportMapId=game?mapKey():null;
     phoneMenuInset=rect.width<=640&&rect.height>rect.width?Math.max(0,$('mainMenu').getBoundingClientRect().bottom-rect.top+4)/zoom:0;
     if(game)camera.update(nameplateCameraFocus(),activeMap(),0,true,world.hero);
@@ -3984,7 +3992,7 @@
   function importSave(file){let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!classes[d.classId]||!Number.isInteger(d.level)||!d.equipment||typeof d.name!=='string')throw Error('Save inválido');if(d.level<1)throw Error('Nível inválido');if(!MareDev.canImport(d,DEV_ACTIVE)){toast('Save de laboratório só pode ser importado no modo DEV.','danger');return;}if(DEV_ACTIVE)d.devSandbox=true;preserveSave(localStorage.getItem(STORAGE_KEY),STORAGE_KEY+'-before-import');preserveSave(JSON.stringify(d),STORAGE_KEY+'-import-source');localStorage.setItem(STORAGE_KEY,JSON.stringify(MareAkuma.migrate(MareHaki.migrate(MareTalents.migrate(MarePrison.migrate(MareForge.migrate(MareCharacters.migrate(MareHunt.migrate(d)),itemDefs)))))));suppressSave=true;location.reload();}catch(err){toast('Arquivo de salvamento inválido.','danger');}};reader.readAsText(file);}
 
   MareUI.bindModal($('panelOverlay'),closePanel);
-  MarePlayerHub.configure({redraw:()=>{if(['journal','myprofile','settings'].includes(currentPanel))renderPanel();},setReducedFX:on=>{reducedFX=!!on;},drawPortrait:drawProfilePortrait});
+  MarePlayerHub.configure({redraw:()=>{if(['journal','myprofile','settings'].includes(currentPanel))renderPanel();},setReducedFX:on=>{if(reducedFX!==!!on){reducedFX=!!on;resizeWorldSurface();}},drawPortrait:drawProfilePortrait});
   for(const query of ['(max-width:1180px)','(max-width:760px)'])matchMedia(query).addEventListener('change',()=>{if(currentPanel==='inventory')renderPanel();});
 
   // Cenas 0.3: cenários originais proceduralmente desenhados e armazenados em cache.
