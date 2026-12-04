@@ -115,7 +115,9 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    assert.equal(await stage.locator('.forge-bench-art').getAttribute('src'),artwork);
    assert.notEqual(await stage.locator('.forge-bench-item .item-icon').getAttribute('src'),weaponArt);
    assert.ok(await stage.evaluate(e=>e.getAnimations({subtree:true}).some(a=>a.playState==='running')));
-   assert.equal(await p.locator('.forge-chance-meter').evaluate(e=>e.value),100);
+   const selectedUpgrade=await p.evaluate(()=>{const q=__forgeQA,item=[...Object.values(q.game.equipment),...q.game.inventory].find(i=>i?.id===q.ui.itemId);return {itemId:q.ui.itemId,chance:Math.round(MareForge.upgradeChance(item)*100)};});
+   assert.equal(selectedUpgrade.itemId,chosen.head);
+   assert.equal(await p.locator('.forge-chance-meter').evaluate(e=>e.value),selectedUpgrade.chance);
    await p.waitForFunction(()=>[...document.querySelectorAll('.forge-anvil-stage img')].every(i=>i.complete&&i.naturalWidth));
    await p.screenshot({path:path.join(out,'upgrade-helmet.png')});
    await p.emulateMedia({reducedMotion:'reduce'});

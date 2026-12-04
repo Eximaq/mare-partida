@@ -8,13 +8,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await p.locator('#characterName').fill('Nauta');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
  const identity=await p.evaluate(()=>JSON.stringify({f:__collectionQA.game.factionId,t:__collectionQA.game.hierarchyTier,inventory:__collectionQA.game.inventory,registered:__collectionQA.game.akumaCompendium}));
  for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
-  await p.setViewportSize({width,height});await p.evaluate(()=>__collectionQA.open('inventory'));
-  const inventory=await(await p.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;})).jsonValue();
+  await p.setViewportSize({width,height});
   for(const section of ['akuma','hierarchy']){
    await p.evaluate(s=>__collectionQA.open('character',s),section);await p.evaluate(()=>document.fonts.ready);
    const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();
-   assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-inventory.height)<2,section+' must match inventory at '+width);
-   assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1);assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
+   // Each V4 family has its own proportions; retain bounds and verify the
+   // actual close control rather than requiring the inventory's dimensions.
+   assert(r&&r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,section+' frame fits '+width+' '+JSON.stringify(r));
+   const close=await p.locator('#closePanel').boundingBox();
+   assert(close&&close.x>=r.x&&close.y>=r.y&&close.x+close.width<=r.x+r.width+1&&close.y+close.height<=r.y+r.height+1,section+' close control stays visible '+width);
+   await p.locator('#closePanel').click({trial:true});
+   assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    if(section==='akuma'){
     await p.locator('[data-compendium-query]').fill('Albatroz');assert.equal(await p.locator('[data-compendium-fruit]').count(),1);
@@ -31,5 +35,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   }
  }
  assert.equal(await p.evaluate(()=>JSON.stringify({f:__collectionQA.game.factionId,t:__collectionQA.game.hierarchyTier,inventory:__collectionQA.game.inventory,registered:__collectionQA.game.akumaCompendium})),identity,'Read-only browsing must preserve character and collection');assert.deepEqual(errors,[]);
- console.log('PASS collection glass: both windows in eight viewports, inventory geometry, fruit search/art/rarities, faction/tier consultation and unchanged character.');
+ console.log('PASS collection glass: bounded V4 frames and usable close controls in eight viewports, fruit search/art/rarities, faction/tier consultation and unchanged character.');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -53,9 +53,11 @@ jobs:
         run: |
           node --test tests/contracts-board.test.cjs tests/contracts-art.test.cjs tests/ui-system.test.cjs tests/ui-mobile-preview.test.cjs
           python tools/build_pages.py --renderer-fixture
-          NODE_PATH=/tmp/mare-contracts-node/node_modules MARE_QA_DIR=/tmp/mare-contracts-visual python tests/run_honors_hd_browser.py tests/contracts-board-browser.cjs --offline --dist
-          NODE_PATH=/tmp/mare-contracts-node/node_modules MARE_QA_DIR=/tmp/mare-contracts-online python tests/run_honors_hd_browser.py tests/contracts-online-browser.cjs --offline --dist
-          NODE_PATH=/tmp/mare-contracts-node/node_modules MARE_QA_DIR=/tmp/mare-contracts-glass python tests/run_honors_hd_browser.py tests/contracts-glass-browser.cjs --offline --dist
+          failed=0
+          NODE_PATH=/tmp/mare-contracts-node/node_modules MARE_QA_DIR=/tmp/mare-contracts-visual python tests/run_honors_hd_browser.py tests/contracts-board-browser.cjs --offline --dist || failed=1
+          NODE_PATH=/tmp/mare-contracts-node/node_modules MARE_QA_DIR=/tmp/mare-contracts-online python tests/run_honors_hd_browser.py tests/contracts-online-browser.cjs --offline --dist || failed=1
+          NODE_PATH=/tmp/mare-contracts-node/node_modules MARE_QA_DIR=/tmp/mare-contracts-glass python tests/run_honors_hd_browser.py tests/contracts-glass-browser.cjs --offline --dist || failed=1
+          exit "$failed"
       - name: Tripulação — navegação, bandeira e vidro responsivo
         run: NODE_PATH=/tmp/mare-contracts-node/node_modules MARE_QA_DIR=/tmp/mare-crew-glass python tests/run_honors_hd_browser.py tests/crew-online-browser.cjs --offline --dist
       - name: Capturas reais

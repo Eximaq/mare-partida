@@ -60,10 +60,23 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   await p.locator('[data-contract-id="crab"] [data-claim]').click();await p.waitForFunction(()=>MareGameSession.data.online.contracts.claimed.includes('crab')&&!MareGameSession.busy);
   assert.equal(await p.locator('[data-contract-id="crab"]').getAttribute('data-state'),'claimed');assert.equal(wire.state.gold,'205');assert.equal(sent.length,1);
   await p.locator('[data-contract-id="bandit"] [data-claim]').click();await p.waitForFunction(()=>MareGameSession.pending&&!MareGameSession.busy);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);
-  const lostRequest=sent.at(-1).requestId;await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await p.keyboard.press('c');
+  const lostCommand=sent.find(command=>command.payload.contractId==='bandit'),lostRequest=lostCommand.requestId;await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await p.keyboard.press('c');
   // Reload automatically recovers the stored intent with its original requestId.
   await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
-  await p.locator('[data-contract-period="journey"]').click();assert.equal(sent.length,3);assert.equal(sent.at(-1).requestId,lostRequest);assert.equal(sent.filter(command=>command.requestId===lostRequest).length,2);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
+  await p.locator('[data-contract-period="journey"]').click();
+  // Recovery can start before navigation and replay again after reload. Every
+  // transport must retain the same intent; the reward is still applied once.
+  const banditAttempts=sent.filter(command=>command.payload.contractId==='bandit');
+  assert.equal(sent.filter(command=>command.payload.contractId==='crab').length,1);
+  assert(banditAttempts.length>=2,'The lost Bandit response is recovered');
+  assert.equal(sent.length,1+banditAttempts.length,'No unrelated claim is sent');
+  for(const attempt of banditAttempts){
+   assert.equal(attempt.requestId,lostRequest);
+   assert.deepEqual(attempt.payload,lostCommand.payload);
+   assert.equal(attempt.expectedVersion,lostCommand.expectedVersion);
+  }
+  assert.equal(new Set(sent.map(command=>command.requestId)).size,2);
+  assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
   const daily=contracts.daily({cycle:Date.now(),level:2,classId:'sword'});wire.contracts.daily={...daily,objectives:daily.objectives.map(q=>({...q,current:q.target}))};wire.state.version++;
   await p.evaluate(()=>MareGameSession.read(true));await p.locator('[data-contract-period="daily"]').click();await p.waitForSelector('[data-contract-id="daily-combat"]');
   const boost=p.locator('.contracts-final img');assert.equal(await boost.evaluate(i=>i.decode().then(()=>i.naturalWidth)),128);

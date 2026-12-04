@@ -59,14 +59,29 @@ const T=require('../talent-system.js');wire.talents={rulesetId:'original-talents
   assert.equal(await p.locator('[data-talent-select]').count(),21);await node().click();assert.equal(sent.length,0);assert.equal(wire.talents.spent,0);
   await confirm();await p.waitForFunction(()=>MareGameSession.data.online.talents.spent===1&&!MareGameSession.busy);assert.equal(sent.length,1);
   await node().click();await confirm();await p.waitForFunction(()=>MareGameSession.pending&&!MareGameSession.busy);assert.equal(receipts.size,2);
-  const requestId=sent.at(-1).requestId;await p.reload();await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await tree();
+  const firstCommit=sent[0],lostCommand=sent.find(command=>command.requestId!==firstCommit.requestId);assert(lostCommand);
+  const requestId=lostCommand.requestId;await p.reload();await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await tree();
   // The session automatically recovers the persisted intent after reload.
-  await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);assert.equal(sent.length,3);assert.equal(sent.at(-1).requestId,requestId);assert.equal(sent.filter(command=>command.requestId===requestId).length,2);assert.equal(receipts.size,2);assert.equal(wire.talents.spent,2);
+  await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
+  // The recovery timer may retry before reload as well as after it. Repeated
+  // transport must preserve one intent and must never apply another investment.
+  const attempts=sent.filter(command=>command.requestId===requestId);
+  assert.equal(sent.filter(command=>command.requestId===firstCommit.requestId).length,1);
+  assert(attempts.length>=2,'The lost response is recovered with its persisted intent');
+  assert.equal(sent.length,1+attempts.length,'No unrelated talent command is sent');
+  for(const attempt of attempts){
+   assert.equal(attempt.requestId,requestId);
+   assert.equal(attempt.action,lostCommand.action);
+   assert.deepEqual(attempt.payload,lostCommand.payload);
+   assert.equal(attempt.expectedVersion,lostCommand.expectedVersion);
+  }
+  assert.equal(new Set(sent.map(command=>command.requestId)).size,2);
+  assert.equal(receipts.size,2);assert.equal(wire.talents.spent,2);assert.equal(wire.talents.available,0);assert.equal(wire.talents.revision,2);assert.equal(wire.state.version,3);
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'talents-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.locator('[data-tree-zoom=fit]').click();await p.screenshot({path:path.join(out,'talents-online-mobile.png')});
   assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await p.locator('[data-talent-reset]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>MareGameSession.data.online.talents.spent===0&&!MareGameSession.busy);
-  assert.equal(receipts.size,3);assert.equal(wire.talents.available,2);assert.equal(wire.state.gold,'120');
+  assert.equal(receipts.size,3);assert.equal(wire.talents.available,2);assert.equal(wire.talents.revision,3);assert.equal(wire.state.gold,'120');
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-talents');assert.deepEqual(errors,[]);
   console.log('Online talent UI passed: original tree, preview isolation, server confirmation, lost-response replay after reload, port reset, responsive layout and demo save preservation.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}
