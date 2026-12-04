@@ -33,9 +33,23 @@ const socialActions = ['friend.request','friend.respond','friend.cancel','friend
  'trade.invite','trade.respond','trade.offer','trade.lock','trade.confirm','trade.cancel'] as const;
 const offerVersion = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 export const messageIdSchema = z.string().regex(/^[1-9][0-9]{0,18}$/).refine(id=>BigInt(id)<=9223372036854775807n);
+const warPayload=z.strictObject({
+  op:z.enum(['presence','register','roster','ally-offer','ally-accept','ally-break','attack','garrison','confirm','withdraw','cancel','support-accept','ready']),
+  territory:z.enum(['dawn','shells','orange','syrup','rare-animals','conomi','kumate','sixis','loguetown']).optional(),
+  target:z.string().min(1).max(64).regex(/^[a-z0-9-]+$/).optional(),
+  members:z.array(z.uuid()).min(1).max(12).optional(),
+  support:z.boolean().optional()
+}).superRefine((p,ctx)=>{
+  const expected: Record<string,string>={roster:'members',attack:'members,territory',garrison:'members,territory',withdraw:'members,territory',
+    confirm:'territory',cancel:'territory','ally-offer':'target','ally-accept':'target','support-accept':'members,target',ready:'target'};
+  const keys=Object.keys(p).filter(k=>k!=='op'&&k!=='support').sort().join();
+  if(keys!==(expected[p.op]??'')||p.support!==undefined&&!['attack','garrison'].includes(p.op))
+    ctx.addIssue({code:'custom',message:'Invalid kingdom war order'});
+});
 export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('kairoseki.buy'),payload:z.strictObject({product:z.enum(['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction'])})}),
  z.strictObject({...commandEnvelope,action:z.literal('swords.activate'),payload:z.strictObject({swordId:z.string().regex(/^[a-z0-9-]{1,50}$/)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('war.execute'),payload:warPayload}),
  z.strictObject({...commandEnvelope,action:z.literal('weeklyBoss.execute'),payload:weeklyBossPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('godValley.execute'),payload:godValleyPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.enum(['friend.request','friend.remove']),payload:z.strictObject({targetId:z.uuid()})}),
@@ -87,7 +101,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('fruit.transform'),payload:z.strictObject({enabled:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('fruit.move'),payload:worldPointSchema}),
  z.strictObject({...commandEnvelope,action:z.literal("fruit.register"),payload:z.strictObject({itemId:instanceIdSchema})}),
- z.strictObject({...commandEnvelope,action:z.literal("hierarchy.promote"),payload:z.strictObject({expectedTier:z.number().int().min(1).max(5)})}),
+ z.strictObject({...commandEnvelope,action:z.literal("hierarchy.promote"),payload:z.strictObject({expectedTier:z.number().int().min(1).max(7)})}),
  z.strictObject({...commandEnvelope,action:z.literal('haki.unlock'),payload:z.strictObject({itemId:instanceIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('haki.invest'),payload:z.strictObject({nodeId:hakiNodeSchema,expectedSeq:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)})}),
  z.strictObject({...commandEnvelope,action:z.literal('haki.configure'),payload:z.strictObject({branch:hakiContinuousSchema,enabled:z.boolean()})}),
@@ -129,7 +143,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
 ]);
 export const characterCommandResultSchema = z.strictObject({
   requestId: z.uuid(),
-  action: z.enum(["profile.title", "lobby.channel", "kairoseki.buy", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.change-class','profile.change-faction']),
+  action: z.enum(["profile.title", "lobby.channel", "kairoseki.buy", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.change-class','profile.change-faction']),
   weeklyBoss:weeklyBossReceiptSchema.optional(),
   godValley:godValleyReceiptSchema.optional(),
   world:worldSnapshotSchema.optional(),

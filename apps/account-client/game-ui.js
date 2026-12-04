@@ -95,6 +95,13 @@
       snapshot=next;received=now;return snap;
     }};
   }
+  function attackVisualTiming(event,serverNow,fallbackDuration){
+    const duration=Number.isFinite(event.duration)&&event.duration>0?event.duration:fallbackDuration;
+    const elapsed=Number.isFinite(event.startedAt)&&Number.isFinite(serverNow)
+      ?Math.max(0,(serverNow-event.startedAt)/1000):0;
+    return elapsed<duration?{duration,elapsed}:null;
+  }
+
   // Keep one monotonic playback clock per peer. Party frames arrive less often
   // than some swings last, so present the recent timeline on a short buffer.
   function createPeerAttackPresentation(delay=850){
@@ -258,7 +265,8 @@
   const errors = {
     hierarchy_tier_conflict:'O cargo mudou. Consulte novamente antes de promover.',
     hierarchy_level_required:'Alcance o nível necessário para a próxima promoção.',
-    hierarchy_locked:'Esta ascensão requer itens especiais ainda não descobertos nos mares.',
+    hierarchy_locked:'A próxima promoção aguarda um item futuro.',
+    hierarchy_items_required:'Você precisa de mais Moedas do Comandante disponíveis para promover.',
     haki_unlock_unavailable:'Confira o nível50 e um Livro da Vontade desbloqueado na mochila.',
     haki_invest_unavailable:'Confira os pré-requisitos, a graduação e os fragmentos disponíveis.',
     haki_unlearned:'Conclua o ramo antes de ativar a habilidade.',
@@ -856,6 +864,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, godValleyPresentation };
 })(globalThis);

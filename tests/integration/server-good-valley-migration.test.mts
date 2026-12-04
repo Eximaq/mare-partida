@@ -8,7 +8,7 @@ import {readWorlds} from '../../apps/game-server/src/characters/world.js';
 
 const require=createRequire(import.meta.url),rules=require('../../world-catalog.cjs').load();
 const previous='98ff72670e18197a4cf309336da876b204b0c166bb59af56e1ba51e12a77f15e';
-const migration=new URL('../../apps/game-server/migrations/0098_good_valley_map.sql',import.meta.url);
+const migration=new URL('../../apps/game-server/migrations/0101_good_valley_map.sql',import.meta.url);
 
 test('Good Valley promotes the known world signature once and preserves all saved routes and return snapshots',async()=>authDatabase(async({pool})=>{
   const fixtures=[];

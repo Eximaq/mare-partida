@@ -10,9 +10,14 @@ demonstração e seus saves não são importados nem modificados.
 controlador, versão, CSRF, rate limit e recibo são verificados pelo protocolo
 comum. O backend consulta o nível persistido, avança exatamente um patamar e
 registra título, versão e recibo na mesma transação. Promoções2–5 exigem níveis
-20/50/75/100;6–8 continuam bloqueadas pelos itens futuros do jogo original.
-Falha reverte tudo; replay não promove novamente e duas intenções simultâneas
-não saltam cargos. Não há custo novo, concessão de nível ou importação do preview.
+20/50/75/100. O patamar 6 exige nível 135 e 3 Moedas do Comandante. O patamar 7 exige nível 170 e 6 moedas. São três e seis edições elegíveis, respectivamente, quando obtidas pelo evento. O patamar 8 aguarda um item futuro.
+
+O servidor consome somente moedas desbloqueadas da mochila e livres de reserva de troca. O saldo, o patamar, a versão e o recibo são transacionais. O replay utiliza o recibo original.
+
+O multiplicador do maior patamar é aplicado na etapa final dos atributos, com controle dos tetos e cálculo de poder a partir do resultado. Os patamares de 1 a 8 concedem, na ordem, 1%, 2%, 4%, 8%, 10%, 15%, 20% e 30%. A seleção do título exibido é independente da progressão. A migração 0097 preserva os patamares existentes e continua impedindo a promoção para 8.
+
+
+A `commander-coin` é um material empilhável e negociável, anexado ao fim do catálogo. Sua arte foi fornecida pelo proprietário como PNG RGBA de 1254 × 1254. O WebP integrado é sem perdas, com verificação de igualdade de todos os pixels RGBA. SHA-256 da fonte: 569316cc359440231ac4ea4527dde8b4360b762742b83f43a841d49e99324758.
 
 `GET /v1/hierarchy/ranking` exige sessão de jogo e aceita apenas uma facção válida
 opcional. Retorna até10 personagens, por patamar, nível e poder decrescentes,

@@ -6,12 +6,9 @@ mapas existentes. A entrada fica em **Modos de Jogo → Good Valley**. O comando
 online é `world.travel` com `islandId: "good-valley"`; o servidor escolhe a
 chegada consultando a facção do personagem no banco.
 
-Esta entrega constrói o ambiente e permite explorá-lo. A sala multiplayer da
-guerra diária, dano entre jogadores, agenda, placar, proteção de nascimento e
-recompensas ainda precisam ser conectados pelo sistema do evento. O mapa não
-anuncia uma partida ativa, não inicia uma caçada e não concede recompensas de
-exploração ou combate. A Guerra dos Reinos do PR #435 é outro evento e não foi
-incorporada nesta branch.
+A visita ao mapa permite explorar o campo sem iniciar uma caçada. A guerra
+diária usa o mesmo mapa e organiza os combates entre facções em salas próprias.
+A Guerra dos Reinos do East Blue mantém sua arena e suas regras.
 
 ## Dimensões e circulação
 
@@ -78,14 +75,14 @@ viagem. A facção vem de `mare_game.characters.faction_id`.
 
 ### Migração
 
-`0098_good_valley_map.sql` promove apenas o hash conhecido do mundo anterior
+`0101_good_valley_map.sql` promove apenas o hash conhecido do mundo anterior
 para o novo catálogo. Preserva mapa, posição, caminho e relógios salvos; promove
 também o hash dos retornos guardados por bosses semanais. É idempotente e não
 altera hashes desconhecidos.
 
-**Antes de integrar ou publicar**, reconciliar a ordem com as migrações 0096 e
-0097 das branches paralelas. O runner exige o histórico aplicado como prefixo
-da lista ordenada. Esta migração não foi aplicada ao banco de produção.
+A sequência parte de `0100_commander_coin.sql` na main e acrescenta o mapa
+(`0101`) e o evento (`0102`). O histórico aplicado continua como prefixo da
+lista ordenada.
 
 ## Verificação e revisão
 

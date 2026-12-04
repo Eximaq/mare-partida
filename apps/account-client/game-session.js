@@ -44,6 +44,16 @@
       if(['register','unregister','leave'].includes(p.op))return keys==='op';
       return p.op==='buy'&&keys==='branch,op'&&['armament','observation'].includes(p.branch);
     }
+    if(action==='war.execute'){
+      const required={roster:'members',attack:'members,territory',garrison:'members,territory',withdraw:'members,territory',
+        confirm:'territory',cancel:'territory','ally-offer':'target','ally-accept':'target','support-accept':'members,target',ready:'target'};
+      if(!['presence','register','roster','ally-offer','ally-accept','ally-break','attack','garrison','confirm','withdraw','cancel','support-accept','ready'].includes(p.op))return false;
+      const fields=Object.keys(p).filter(k=>k!=='op'&&k!=='support').sort().join();
+      return fields===(required[p.op]??'')&&(p.support===undefined||typeof p.support==='boolean'&&['attack','garrison'].includes(p.op))
+        &&(p.members===undefined||Array.isArray(p.members)&&p.members.length>=1&&p.members.length<=12&&p.members.every(socialId))
+        &&(p.territory===undefined||['dawn','shells','orange','syrup','rare-animals','conomi','kumate','sixis','loguetown'].includes(p.territory))
+        &&(p.target===undefined||typeof p.target==='string'&&/^[a-z0-9-]{1,64}$/.test(p.target));
+    }
     if(action==='weeklyBoss.execute'){
       const version=v=>Number.isSafeInteger(v)&&v>0;
       const admiralKeys=required=>Object.hasOwn(p,'bossId')
@@ -154,7 +164,7 @@
     if(action==='fruit.transform')return keys==='enabled'&&typeof p.enabled==='boolean';
     if(action==='fruit.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
     if(action==='fruit.cast')return (keys==='key'||keys==='key,point')&&['1','2','3'].includes(p.key)&&(!p.point||Object.keys(p.point).sort().join(',')==='x,y'&&['x','y'].every(k=>Number.isFinite(p.point[k])&&p.point[k]>=0&&p.point[k]<=100000));
-    if(action==='hierarchy.promote')return keys==='expectedTier'&&Number.isInteger(p.expectedTier)&&p.expectedTier>=1&&p.expectedTier<=5;
+    if(action==='hierarchy.promote')return keys==='expectedTier'&&Number.isInteger(p.expectedTier)&&p.expectedTier>=1&&p.expectedTier<=7;
     if(action==='swords.activate')return keys==='swordId'&&typeof p.swordId==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(p.swordId);
     if(action==='haki.unlock')return keys==='itemId'&&instanceId(p.itemId);
     if(action==='haki.toggle')return keys==='branch'&&['armament','observation'].includes(p.branch);
@@ -255,7 +265,7 @@
       available = false,
       renewing = null,
       readVersion = 0;
-    let networkSample=null, prepareCombat=null;
+    let networkSample=null;
     let recoveryTimer=null, recoveryDelay=500, completion=null, recoveredError=null;
     function finishIntent(receipt,error,{keepSaved=false}={}){
       clearTimeout(recoveryTimer);recoveryTimer=null;recoveryDelay=500;
@@ -559,21 +569,13 @@
       readFrame,
       async createCharacter(payload){await api("/v1/characters",payload);await read();},
       acquire,
-      setCombatPreparation(callback){prepareCombat=callback;},
       async command(action, payload = {}) {
         if (!validIntent(action, payload)) throw fault("invalid_intent");
         if (pending) throw fault("pending_command");
         if (!available || !control || !data?.character)
           throw fault("control_required");
-        const characterId=data.character.id, lease=control;
-        const preparation=prepareCombat?.(action,payload);
-        if(preparation){
-          if(!await preparation)throw fault('combat_visual_unavailable');
-          if(pending)throw fault('pending_command');
-          if(!available||control!==lease||data?.character?.id!==characterId)throw fault('control_required');
-        }
         const intent = {
-          characterId,
+          characterId:data.character.id,
           requestId: uuid(),
           expectedVersion: data.online.state.version,
           action,

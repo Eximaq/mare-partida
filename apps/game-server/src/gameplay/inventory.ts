@@ -1,3 +1,4 @@
+import {territoryBenefits} from '../characters/kingdom-war-benefits.js';
 import {recordActivity} from '../characters/contracts.js';
 import {sendOfficialMail} from '../characters/mail.js';
 import {effectiveXp} from '../characters/contracts.js';
@@ -41,7 +42,8 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  const T=require('../../../../talent-system.js'),U=require('../../../../ultimate-system.js'),g={classId:identity.class_id,talentBuilds:{[identity.class_id]:passives.build||T.empty()}},underworld=U.selected(g)==='underworld',lootMultiplier=underworld?2:1,rareChance=Math.min(.5,(T.bonuses(g).rareChance||0)+(T.keystone(g)==='lightHands'?.2:0));
  const battle=require('../../../../world-battle.cjs'),xpBySpawn=new Map<string,bigint>();
  const boosts=kills.length?await rewardBoosts(client,id):{xp:0,drop:false,vip:false};
- const dropMultiplier=boosts.drop?2:1;
+ const territory=kills.length?(await territoryBenefits(client,[id])).get(id):undefined;
+ const dropMultiplier=(boosts.drop?2:1)*(1+(territory?.drop??0));
  let xp=passives.xpGrant??0n,gold=BigInt(first?.gold??0);
  if(xp<0n)throw new AuthFault(503,'party_xp_invalid');
  if(!Number.isSafeInteger(potionsUsed)||potionsUsed<0||potionsUsed>after.potions)throw new AuthFault(503,'potion_stock_conflict');after.potions-=potionsUsed;
@@ -58,7 +60,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   after.inventory.unshift(make(def,first.level,first.rarity,'Primeira vitória · '+battle.hunt.get(first.area).name));
  }
  for(const k of kills){
-  const r=k.reward,earned=effectiveXp(BigInt(r.xp),boosts);xp+=earned;xpBySpawn.set(k.id,earned);gold+=BigInt(crewMonsterBerry(r.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus));
+  const r=k.reward,earned=effectiveXp(BigInt(Math.round(r.xp*(1+(territory?.combatXp??0)))),boosts);xp+=earned;xpBySpawn.set(k.id,earned);gold+=BigInt(crewMonsterBerry(r.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus));
   if(after.inventory.length<120){const plan=forge.normalLoot(defs,state.level,battle.hunt.get(k.area),random,k.monster,dropMultiplier);if(plan){const item=make(plan.def,plan.level,plan.rarity,battle.hunt.get(k.area).name);item.generation.source='map:'+k.area;after.inventory.unshift(item);}}
   const fragmentRank=forge.rollMapFragment(k.monster,random,dropMultiplier);
   if(fragmentRank){
@@ -574,7 +576,9 @@ export async function mutateOriginalInventory(
         if(mana||combat?.phase!=='active'||combat.player_hp<=0||combat.player_hp>=combat.player_max_hp)
           throw new AuthFault(409,'potion_not_needed');
         if(await recentUse())throw new AuthFault(409,'potion_cooldown');
-        const hp=Math.min(combat.player_max_hp,combat.player_hp+potionRecovery(combat.player_max_hp));
+        const {doctor}=await readCharacterCrewBenefits(client,id);
+        const recovery=Math.round(potionRecovery(combat.player_max_hp)*(1+doctor));
+        const hp=Math.min(combat.player_max_hp,combat.player_hp+recovery);
         await client.query(
           "UPDATE mare_game.combat_encounters SET player_hp=$3 WHERE character_id=$1 AND encounter_id=$2",
           [id,combat.encounter_id,hp],

@@ -106,11 +106,11 @@ As imagens finais são `assets/good-valley/faction-coin.png` (96 × 96) e `asset
 
 ## Banco e operação
 
-A migração **`apps/game-server/migrations/0099_god_valley_war.sql`** cria as tabelas de salas/edições, inscrições, saldos, recompensas, compras e consumo de poções. Os pares `(edition_id, account_id)` são únicos nas inscrições e recompensas, impedindo duas vagas ou dois créditos diários da mesma conta em salas diferentes. Também há restrições de saldo não negativo, recompensa até dez e recibo único por pedido. Aplique a migração pelo fluxo existente antes de disponibilizar a funcionalidade no servidor.
+A migração **`apps/game-server/migrations/0102_god_valley_war.sql`** cria as tabelas de salas/edições, inscrições, saldos, recompensas, compras e consumo de poções. Os pares `(edition_id, account_id)` são únicos nas inscrições e recompensas, impedindo duas vagas ou dois créditos diários da mesma conta em salas diferentes. Também há restrições de saldo não negativo, recompensa até dez e recibo único por pedido. Aplique a migração pelo fluxo existente antes de disponibilizar a funcionalidade no servidor.
 
 A simulação persiste o estado de cada sala e usa os locks de alocação e combate antes das alterações dos participantes. O worker individual exclui as batalhas de God Valley. Créditos, débitos, consumo e recibos são transacionais. Após uma pausa prolongada do worker, o sistema evita simular minutos de combate acumulado; o horário final da edição continua sendo o do calendário.
 
-O orçamento do worker é verificado entre salas; ele não interrompe uma transação já iniciada. Antes do deploy, reconciliar a ordem da migração do mapa `0098_good_valley_map.sql` e desta `0099` com as migrações `0096`/`0097` das branches paralelas, conforme a pendência original do PR #438. A execução no banco de testes não substitui essa conferência do histórico de produção.
+O orçamento do worker é verificado entre salas antes de abrir a próxima transação. A sequência acrescenta `0101_good_valley_map.sql` e `0102_god_valley_war.sql` depois da Moeda do Comandante (`0100`).
 
 ## Verificação e limites atuais
 

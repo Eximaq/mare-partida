@@ -149,7 +149,7 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
   const started=(await client.query('SELECT started_at FROM mare_game.character_world WHERE character_id=$1',[id])).rows[0].started_at.getTime();
   const stock=inputs.inventory,wear=equipmentWear(stock,id);
   const beforeAction=b.seq;
-  const result=engine.step(b,{wear,preferences:inputs.preferences,hero,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:inputs.talents.build,classId:fighter.classId,factionId:fighter.factionId,level:state.level,now:now.getTime(),dt,rng,manualPath:path,manualSpeed:w.speed,manualStart:started,potions:stock?.potions??0,manaPotions:stock?.manaPotions??0,potionHealingBonus:inputs.crewBenefits.doctor});
+  const result=engine.step(b,{wear,skillBonus:inputs.territory.skillDamage,preferences:inputs.preferences,hero,nav:maps().navigation(w.mapId),stats:fighter.stats,baseStats:fighter.baseStats,fruitId:fighter.fruitId,build:inputs.talents.build,classId:fighter.classId,factionId:fighter.factionId,level:state.level,now:now.getTime(),dt,rng,manualPath:path,manualSpeed:w.speed,manualStart:started,potions:stock?.potions??0,manaPotions:stock?.manaPotions??0,potionHealingBonus:inputs.crewBenefits.doctor});
   let activityAdvanced=false;
   if(foughtEncounter(b,beforeAction)){
    if(b.dungeon&&b.missionEncounterCounted!==b.dungeon.record.runId){

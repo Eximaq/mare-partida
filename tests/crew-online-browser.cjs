@@ -13,6 +13,7 @@ const forge=require('../forge-system.js');
 const items=require('../item-catalog.js').create({forge,prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')});
 const contracts=require('../contract-system.js');
 const hierarchy=require('../hierarchy-system.js');
+const kingdomWar=require('../kingdom-war.js');
 const maps=require('../world-catalog.cjs').load();
 
 const appearance=require('../character-appearance.js');
@@ -40,9 +41,9 @@ const peer={id:'33333333-3333-4333-8333-333333333333',name:'Ágata do Farol',cla
 const donation={used:200,limit:1000,resetsAt:endAt};
 const coins={balance:138,price:100,claims:[{id:'44444444-4444-4444-8444-444444444444',title:'Riqueza do Convés',coins:25}]};
 const listing=[{id:crewId,name:'Corsários do Norte',tag:'CDN',flag:'f'.repeat(1024),policy:'approval',minLevel:50,memberCount:3,capacity:12,level:3}];
-const choice={id:'doctor',name:'Médico',benefit:'Melhora a potência de poções de cura na tripulação.',material:{name:'Páginas do Manual de Cirurgia',icon:'assets/ui/crew/professional-surgery-manual-pages.png'}};
+const choice={id:'doctor',name:'Médico',benefit:'Até +15% de vida recuperada por poções',benefitEffect:'de vida recuperada por poções',material:{name:'Páginas do Manual de Cirurgia',icon:'assets/ui/crew/professional-surgery-manual-pages.png'}};
 const profession={profession:'doctor',choices:[choice],level:4,experience:1950,levelStartXp:1800,nextLevelXp:2800,
-  history:[],futureBoss:{title:'Desafio do Médico',enabled:false},week:{startAt:now,endAt,earnedXp:0,limit:1000,objectives:[
+  futureBoss:{title:'Desafio do Médico',enabled:false},week:{startAt:now,endAt,earnedXp:0,limit:1000,objectives:[
     {id:'donation',title:'Contribuição à Tripulação',description:'Doe Berry à tesouraria.',progress:200,target:4900,xp:150,status:'active'},
     {id:'hunt',title:'Caçada Especial',description:'Derrote monstros de nível 77.',progress:140,target:882,xp:250,status:'active'},
     {id:'collection',title:'O Manual Perdido',description:'Colete Páginas do Manual de Cirurgia ao derrotar Satori.',progress:14,target:117,xp:400,status:'active'},
@@ -53,9 +54,9 @@ function createGroup(payload){
     levelStartXp:500,nextLevelXp:1500,treasury:12000,shipStage:1,
     facilities:{hull:1,infirmary:1,galley:1,command:1,workshop:1,navigation:1,warehouse:1},
     members:[{...character,role:'captain',level:75,online:true,appearance96:appearance.defaults,equipment:{},power:28470,contribution:200,profession:{id:'doctor',level:4}},peer],
-    history:[],benefits:{doctor:.02},projects:[
-      {facility:'hull',level:1,nextLevel:2,cost:24000,baseCost:24000,requiredCrewLevel:2,nextBenefit:{kind:'capacity',current:12,next:16}},
-      {facility:'infirmary',level:1,nextLevel:2,cost:12000,baseCost:12000,requiredCrewLevel:2,nextBenefit:{kind:'profession',id:'doctor',current:.02,next:.04,currentLevelCap:2,nextLevelCap:4}},
+    history:[],benefits:{doctor:.03},projects:[
+      {facility:'hull',level:1,nextLevel:2,cost:72000,baseCost:72000,requiredCrewLevel:2,nextBenefit:{kind:'capacity',current:12,next:16}},
+      {facility:'infirmary',level:1,nextLevel:2,cost:36000,baseCost:36000,requiredCrewLevel:2,nextBenefit:{kind:'profession',id:'doctor',current:.03,next:.06,currentLevelCap:2,nextLevelCap:4}},
     ],
     missions:[{type:'kills',title:'Caçada dos Mares',target:120000,progress:27000,xp:800,capacity:12,completedAt:null,endsAt:endAt}],
     futureMissions:[{title:'Guerra dos Mares',xp:1200}]};
@@ -86,6 +87,7 @@ function createGroup(payload){
       if(requestPath.endsWith('/online-state'))return reply(wire);
       if(requestPath.endsWith('/control')||requestPath.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
       if(requestPath.endsWith('/party'))return reply({party:null,invites:[]});
+      if(requestPath.endsWith('/kingdom-war')&&route.request().method()==='GET')return reply(kingdomWar.project(null,+now));
       if(requestPath==='/v1/crews/ranking')return reply({leaderboard:group?[{...group,rank:1,power:28470,captain:character.name}]:[]});
       if(requestPath==='/v1/hierarchy/ranking')return reply({leaderboard:[{player_id:character.id,name:character.name,faction:'pirate',class_id:'sword',tier:2,rank_title:wire.hierarchy.title,level:75,power:28470}]});
       if(requestPath.endsWith('/crew')){
@@ -93,7 +95,8 @@ function createGroup(payload){
         await firstRead;
         if(failRead){failRead=false;return reply({error:'crew_unavailable'},503);}
         search=requestUrl.searchParams.get('q');
-        return reply({crew:{serverNow:now,blockedUntil:null,group,listing:group?[]:listing,invites:[],applications:[],donation,coins,contribution:200},profession});
+        const includeListing=!group||requestUrl.searchParams.get('view')==='listing';
+        return reply({crew:{serverNow:now,blockedUntil:null,group,listing:includeListing?listing:[],invites:[],applications:[],donation,coins,contribution:200},profession});
       }
       if(requestPath.endsWith('/commands')){
         const command=route.request().postDataJSON();
@@ -150,7 +153,7 @@ function createGroup(payload){
     await page.locator('#panelOverlay .dialog').screenshot({path:path.join(out,'requisitos-tripulacao.png')});
     wire.kairosekiShop.vipUntil=Date.now()+86_400_000;
     await page.evaluate(()=>MareGameSession.read());
-    await view.getByRole('button',{name:'Voltar ao recrutamento'}).click();
+    await view.getByRole('button',{name:'Listagem de tripulações'}).click();
     await view.getByRole('button',{name:'Criar tripulação'}).click();
     assert.match(await requirements.innerText(),/VIP ativo\s+Confirmado/);
     await view.getByLabel('Nome',{exact:true}).fill('Bando do Porto');
@@ -228,8 +231,10 @@ function createGroup(payload){
         await view.locator('[data-crew-view="'+tab+'"]').click();
         const rect=await crewBox();
         const expectedWidth=Math.min(1060,width-16);
-        const expectedHeight=width<=760?height-42:Math.min(720,height-40)-18;
+        const compactViewport=width<=760||(width<=950&&height<=520);
+        const expectedHeight=compactViewport?height-16:Math.min(720,height-40)-18;
         assert(Math.abs(rect.width-expectedWidth)<2&&rect.height<=expectedHeight+2,'viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
+        assert(rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
         assert(await view.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'content fits '+width+' '+tab);
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'body contains scrolling');
         assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
@@ -237,11 +242,14 @@ function createGroup(payload){
         assert(await view.locator('.crew-nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).fontFamily.includes('Inter')&&parseFloat(getComputedStyle(e).borderLeftWidth)<=1)),'modern navigation');
         if(tab==='overview'){
           const icons=view.locator('.crew-nav img.crew-tab-art');
-          assert.equal(await icons.count(),8);
+          assert.deepEqual(await view.locator('.crew-nav [data-crew-view]').evaluateAll(buttons=>buttons.map(button=>button.dataset.crewView)),
+            ['overview','members','missions','ship','treasury','store','recruitment']);
+          assert.equal(await icons.count(),7);
+          assert.equal(await view.getByRole('button',{name:'Minha profissão',exact:true}).count(),1);
           assert.equal(await icons.evaluateAll(async images=>{
             await Promise.all(images.map(image=>image.decode()));
             return new Set(images.map(image=>image.getAttribute('src'))).size;
-          }),8,'one loaded illustration per crew tab');
+          }),7,'one loaded illustration per crew tab');
         }
         if(tab==='overview'||tab==='treasury')await page.screenshot({path:path.join(out,'crew-'+tab+'-'+width+'.png')});
       }
@@ -261,7 +269,7 @@ function createGroup(payload){
     await nextShip.scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(out,'tripulacao-proximo-casco.png')});
     await view.getByRole('button',{name:/Enfermaria/}).click();
-    assert.match(await view.locator('.crew-next-benefit').innerText(),/2% → 4%/);
+    assert.match(await view.locator('.crew-next-benefit').innerText(),/3% → 6%\s+Limite da profissão: Nv\. 2 → 4/);
     await view.locator('.crew-ship-preview summary').click();
     assert.equal(await view.locator('.crew-ship-preview').getAttribute('open'),'');
     assert.equal(await view.locator('.crew-cabin-comparison figure').count(),2);
@@ -302,6 +310,10 @@ function createGroup(payload){
     await page.locator('#closePanel').click();
     await open();
     await view.getByRole('heading',{name:'[GPO] Bando do Porto'}).waitFor();
+    await view.getByRole('button',{name:'Listagem de tripulações',exact:true}).click();
+    const directoryCard=view.locator('.crew-directory-card').filter({hasText:'Corsários do Norte'});
+    await directoryCard.locator('.crew-elo[data-elo="bronze"]').waitFor();
+    assert.equal(await directoryCard.locator('[data-crew-action="join"],[data-crew-action="apply"]').count(),0);
     assert.equal(await page.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-crew');
     assert.deepEqual(errors,[]);
     console.log('Tripulação no menu Social, carregamento, erro, busca, edição da bandeira, confirmação, evolução do casco, instalações, contratos, ranking, mobile e reabertura validados.');

@@ -1,10 +1,20 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {pendingMigrations} from '../../apps/game-server/src/db/migrations.js';
 import {createRequire} from 'node:module';
 
 const require=createRequire(import.meta.url);
 const readMigration=(file:string)=>readFileSync(new URL('../../apps/game-server/migrations/'+file,import.meta.url),'utf8');
+
+test('God Valley appends its two migrations after the deployed Commander Coin history',()=>{
+ const files=readdirSync(new URL('../../apps/game-server/migrations/',import.meta.url)).filter(file=>/^\d{4}_.+\.sql$/.test(file)).sort();
+ const plan=files.map(name=>({name,checksum:createHash('sha256').update(readMigration(name)).digest('hex')}));
+ const deployed=plan.filter(row=>row.name.slice(0,4)<='0100');
+ assert.equal(deployed.at(-1)?.name,'0100_commander_coin.sql');
+ assert.deepEqual(pendingMigrations(plan,deployed).map(row=>row.name),['0101_good_valley_map.sql','0102_god_valley_war.sql']);
+});
 
 test('the Enies Lobby fingerprints lead through the additive migrations to shipped rules',()=>{
  const previous=readMigration('0062_enies_lobby.sql');
@@ -26,7 +36,7 @@ test('the Enies Lobby fingerprints lead through the additive migrations to shipp
  const marineford=readMigration('0078_marineford_hd_map.sql');
  const impel=readMigration('0082_impel_down_hd_map.sql');
  const modular=readMigration('0094_east_blue_modular_maps.sql');
- const goodValley=readMigration('0098_good_valley_map.sql');
+ const goodValley=readMigration('0101_good_valley_map.sql');
  const world=require('../../world-catalog.cjs').load(),battle=require('../../world-battle.cjs');
  const previousWorld=previous.match(/SET rules_hash='([a-f0-9]{64})'/)?.[1];
  const previousBattle=previous.match(/to_jsonb\('([a-f0-9]{64})'::text\)/)?.[1];

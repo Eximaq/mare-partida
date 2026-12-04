@@ -70,6 +70,12 @@ habilidades, poções e painel original Rota & Recompensas. O snapshot chega a c
 Esses prazos de apresentação não controlam a velocidade do combate. Os antigos
 painéis de ronda deixam de representar a caçada quando este domínio está ativo.
 
+A disponibilidade de arte HD não adia o envio de um comando. O cliente usa
+o horário e a duração do evento confirmado para apresentar a fase atual do
+ataque. Se o clipe estiver pendente, o mapa mostra um sinal breve no sentido da
+ação. Eventos expirados não reiniciam a animação, e o servidor continua
+responsável pelo impacto, custo, recarga e validação.
+
 Aplicar backup, migrações e `infra/postgres/grant-auth.sql` antes do runtime. Não
 alterar Supabase, DNS ou exposição de rede. A imagem Docker inclui os módulos
 puros necessários; Docker é verificado no CI Linux, quando a execução concluir,

@@ -133,7 +133,7 @@ export function createAuthHandler(options: {
         /^\/v1\/characters\/([0-9a-f-]{36})(?:\/(control)(?:\/(renew))?)?$/.exec(
           path,
         );
-      const stateMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/(state|online-state|game-catalog|frame|crew|social|port-chat|market|lobby-channels)$/.exec(path);
+      const stateMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/(state|online-state|game-catalog|frame|kingdom-war|crew|social|port-chat|market|lobby-channels)$/.exec(path);
       const chatSend = /^\/v1\/characters\/([0-9a-f-]{36})\/port-chat\/(send|read)$/.exec(path);
       const commandMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/commands$/.exec(path);
       const known = [
@@ -227,8 +227,8 @@ export function createAuthHandler(options: {
             reply(200,await service.crewRanking(session));return;
           }
           const q=url.searchParams.get('q')??'',view=url.searchParams.get('view');
-          if(!stateMatch||q.length>96||(view!==null&&view!=='identity')||(view!==null&&url.searchParams.has('q'))||[...url.searchParams.keys()].some(k=>k!=='q'&&k!=='view')||url.searchParams.getAll('q').length>1||url.searchParams.getAll('view').length>1)throw new AuthFault(400,"invalid_request");
-          reply(200,await service.crewState(session,parse(z.uuid(),stateMatch[1]),q,view==='identity'));return;
+          if(!stateMatch||q.length>96||(view!==null&&view!=='identity'&&view!=='listing')||(view==='identity'&&url.searchParams.has('q'))||[...url.searchParams.keys()].some(k=>k!=='q'&&k!=='view')||url.searchParams.getAll('q').length>1||url.searchParams.getAll('view').length>1)throw new AuthFault(400,"invalid_request");
+          reply(200,await service.crewState(session,parse(z.uuid(),stateMatch[1]),q,view==='identity',view==='listing'));return;
         }
         if(stateMatch?.[2]==='lobby-channels'){
           if(url.search)throw new AuthFault(400,'invalid_request');
@@ -267,7 +267,7 @@ export function createAuthHandler(options: {
           if (url.search || request.headers["transfer-encoding"] || Number(request.headers["content-length"] ?? 0) !== 0)
             throw new AuthFault(400, "invalid_request");
           const id = parse(z.uuid(), stateMatch[1]);
-          reply(200, stateMatch[2] === "game-catalog" ? await service.gameCatalog(session,id) : stateMatch[2] === "frame" ? await service.onlineFrame(session,id) : stateMatch[2] === "online-state" ? await service.onlineState(session, id) : await service.characterState(session, id));
+          reply(200, stateMatch[2] === "kingdom-war" ? await service.kingdomWar(session,id) : stateMatch[2] === "game-catalog" ? await service.gameCatalog(session,id) : stateMatch[2] === "frame" ? await service.onlineFrame(session,id) : stateMatch[2] === "online-state" ? await service.onlineState(session, id) : await service.characterState(session, id));
           return;
         }
         if (path === "/v1/me") {

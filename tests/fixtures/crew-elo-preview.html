@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="../../">
+  <title>Verificação dos elos de tripulação</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="crew-ui.css">
+  <link rel="stylesheet" href="hierarchy.css">
+  <style>
+    *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#071019;color:#efe3c8;font-family:Georgia,serif}
+    #qa-controls{display:flex;gap:8px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid #5d4b2d}
+    #qa-controls button{padding:10px 14px;color:#f5e5c3;background:#132431;border:1px solid #8e7040;border-radius:4px;font:14px 'Segoe UI',sans-serif;cursor:pointer}
+    #qa-controls button:focus-visible{outline:2px solid #ffe18e}#qa-controls button[aria-pressed=true]{border-color:#ffe18e}
+    #app{padding:18px}#panelOverlay{display:block}.dialog{margin:auto;max-width:1100px;background:#0a1721;border:1px solid #806338;border-radius:6px}
+    .dialog-header{padding:12px 18px}#dialogTitle{margin:0;font-size:24px}#dialogBody{padding:0}
+    .hierarchy-board{width:100%;padding:14px}.hierarchy-board>header{display:flex;align-items:center;justify-content:space-between}
+    .hierarchy-board h2{font-size:22px;margin:4px 0 14px}.crew-hierarchy-ranking{min-width:0}.crew-window .crew-layout{min-height:250px}
+    @media(max-width:500px){#app{padding:8px}#qa-controls{padding:10px;gap:5px}#qa-controls button{padding:9px;font-size:12px}.dialog-header{padding:10px}.hierarchy-board{padding:9px}}
+  </style>
+</head>
+<body>
+  <nav id="qa-controls" aria-label="Superfícies em teste">
+    <button type="button" data-preview="hud">HUD da tripulação</button>
+    <button type="button" data-preview="ranking">Hierarquia dos Mares</button>
+    <button type="button" data-preview="listing">Lista de tripulações</button>
+  </nav>
+  <main id="app">
+    <div id="panelOverlay" class="crew-mode">
+      <section class="dialog">
+        <header class="dialog-header"><h1 id="dialogTitle">Tripulação</h1></header>
+        <div id="dialogBody"></div>
+      </section>
+    </div>
+  </main>
+  <script src="crew-flag.js"></script>
+  <script src="crew-ui.js"></script>
+  <script src="tests/fixtures/crew-elo-preview.js"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@ const source=fs.readFileSync(require.resolve('../game.js'),'utf8');
 const Animation=require('../combat-animation.js'),Characters=require('../character-system.js');
 const {classes}=require('../character-catalog.js').create({characters:Characters});
 const Vfx=require('../combat-vfx.js');
+const {attackVisualTiming,godValleyPresentation}=require('../apps/account-client/game-ui.js');
 const skinRenderer=require('../visual-completo-renderer.js'),skinAtlas=require('../assets/skins/visual-completo/luffy/atlas.json');
 
 // Run the real game consumers without booting its unrelated browser application.
@@ -20,7 +21,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
  const one={id:'one',type:'normal',x:20,y:0,alive:true,hp:100,maxHP:100,onlinePresentation:presentation};
  const two={id:'two',type:'normal',x:30,y:0,alive:true,hp:100,maxHP:100,onlinePresentation:presentation};
  const stats={maxHP:200,healing:40,range:1000,speed:2,energyEfficiency:0,damageCooldownReduction:0};
- const box={console,structuredClone,performance:{now:()=>1000},classes,ONLINE_GAME:null,DEV_ACTIVE:false,scene:'hunt',currentPanel:null,
+ const box={console,structuredClone,performance:{now:()=>1000+(box.world.time-10)*1000},classes,ONLINE_GAME:null,DEV_ACTIVE:false,scene:'hunt',currentPanel:null,
   game:{classId,area:'beach',hp:100,energy:100,factionId:'pirate',equipment:{visual_completo:{def:skin==='visual_completo_luffy'?246:187}},inventory:[]},
   session:{cooldowns:[0,0],skillEnergySpent:0,skillUses:[0,0],guard:0,blessing:0,respawn:0,talents:{combatRemaining:0}},
   world:{time:10,hero:{x:0,y:0,direction:'right',walking:0,attackAnim:0,combatSequence:0,combat:controller?clock:null},target:target?one:null,mobs:[one,two],fx:[]},
@@ -32,7 +33,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   MareUltimates:{selected:()=>null,start:()=>({}),heal:()=>[]},MareTalentCombat:{create:()=>({}),chainHeal(){}},MareHaki:{start:()=>({})},
   MareVisualCompletoRenderer:{skinId:player=>player.zoanTransformed?null:skin,equipped:player=>!player.zoanTransformed&&!!skin},
   MareSpriteCombatV2:{hurtProgress:()=>box.reaction??null,hurt(){}},
-  MareOnlineGameUI:{createWorldPresentation:()=>presentation,fruitTimeline:m=>m,godValleyPresentation:require('../apps/account-client/game-ui.js').godValleyPresentation},
+  MareOnlineGameUI:{createWorldPresentation:()=>presentation,fruitTimeline:m=>m,attackVisualTiming,godValleyPresentation},
   lobby96:{combatVisualState:()=>box.artReady===false?'loading':'ready',walkPose:hero=>({moving:hero.walking>0,time:box.world.time}),draw(_ctx,_player,options){draws.push(options);return options;}},
   heroAttack(...args){impacts.push({target:args[0].id,multiplier:args[1],skill:args[2]?.name,commit:args[4]});return true;},
   livingMobs:()=>box.world.mobs.filter(m=>m.alive),chooseTarget:()=>target?one:null,combatLine:()=>true,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
@@ -111,17 +112,17 @@ test('Luffy lightning follows the target without changing the underlying south-f
  assert.equal(b.world.hero.direction,'right');assert.equal(b.render().direction,'right');
 });
 
-test('the class skill spends nothing and starts no pose until combat art is ready',()=>{
- const {box:b,clock,impacts}=harness('sword');
- b.artReady=false;
- assert.equal(b.useSkill(0),false);
- assert.equal(b.game.energy,100);
- assert.equal(b.session.cooldowns[0],0);
- assert.equal(clock.locked(),false);
- assert.equal(impacts.length,0);
- b.artReady=true;
- assert.equal(b.useSkill(0),true);
- assert.equal(b.render().skillIndex,0);
+test('a valid class skill starts on time while its combat art is loading',()=>{
+  const {box:b,clock,impacts}=harness('sword');
+  b.artReady=false;
+  assert.equal(b.useSkill(0),true);
+  assert.equal(b.game.energy,83);
+  assert.equal(b.session.cooldowns[0],7);
+  assert.equal(clock.locked(),true);
+  assert.equal(b.render().skillIndex,0);
+  assert.equal(impacts.length,0);
+  clock.step(.25);
+  assert.equal(impacts.length,1);
 });
 test('rejected skills cannot change the current presentation or spend resources',()=>{
  const {box:b,clock}=harness('sword');b.game.energy=0;assert.equal(b.useSkill(0),false);assert.equal(clock.visualSkillIndex,undefined);assert.equal(b.session.classSkillPose,undefined);

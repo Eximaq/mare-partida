@@ -1,0 +1,73 @@
+name: Elos de tripulação — regras e interface
+on:
+  pull_request:
+    branches: [main, feature/guerra-dos-reinos-east-blue]
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'crew-ui.js'
+      - 'crew-ui.css'
+      - 'crew-flag.js'
+      - 'hierarchy.css'
+      - 'assets/ui/crew/elos/**'
+      - 'kingdom-war.js'
+      - 'kingdom-war-elo.test.cjs'
+      - 'apps/game-server/src/characters/crew*.ts'
+      - 'apps/game-server/src/characters/kingdom-war.ts'
+      - 'apps/game-server/migrations/*_crew_elo.sql'
+      - 'tests/crew-elo-*.cjs'
+      - 'tests/fixtures/crew-elo-preview.*'
+      - 'tests/foundation/crew-elo.test.mts'
+      - 'tests/integration/server-crew-elo.test.mts'
+      - 'tests/integration/server-kingdom-war-elo.test.mts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.node-version'
+      - 'tools/install_ci_chromium.sh'
+      - '.github/workflows/crew-elo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  crew-elo:
+    if: github.event.action != 'labeled' || github.event.label.name == 'preserve-evidence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Dependências do projeto
+        run: npm ci --ignore-scripts
+      - name: Regras e componentes
+        run: |
+          node --check crew-ui.js
+          node --check tests/fixtures/crew-elo-preview.js
+          node --check tests/crew-elo-browser.cjs
+          node --test tests/crew-elo-ui.test.cjs kingdom-war-elo.test.cjs
+          node --import tsx --test tests/foundation/crew-elo.test.mts
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-playwright-1.56.1
+      - name: Preparar navegador isolado
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mare-crew-elo-browser" --ignore-scripts playwright@1.56.1
+          bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-crew-elo-browser/node_modules/.bin/playwright"
+      - name: HUD, ranking existente e lista em desktop e celular
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/crew-elo-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-crew-elo-browser/node_modules" node tests/crew-elo-browser.cjs
+      - name: Capturas e relatório dos elos
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: crew-elo-capturas
+          path: ${{ runner.temp }}/crew-elo-evidence/
+          if-no-files-found: warn
+          retention-days: 3

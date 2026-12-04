@@ -30,6 +30,7 @@ function fixture({aliases=false,holdPositions=false,holdScripts=false}={}){
    return {id:'gloves-'+player.equipment.gloves.def+'/'+physical+'/'+o.direction,resolvedAction:physical};
   },
   sourceKeyFor:r=>r.id,
+  bakedSourceKeyFor:aliases?r=>r.id:undefined,
   prepareConfiguration([requested],options){
    return new Promise((resolve,reject)=>jobs.push({requested,options,resolve,reject}));
   }
@@ -46,11 +47,11 @@ function fixture({aliases=false,holdPositions=false,holdScripts=false}={}){
  runInNewContext(source,globals);
  const core=globals.MarePaperDoll96Lobby.create({baseURL:'https://fixture.test/'});
  const player={classId:'sword',appearance96:{gender:'masculino'},equipment:{gloves:{def:25},boots:{def:9}}};
- const ctx={frames:[]};
+ const ctx={frames:[],globalAlpha:1,save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
  return {core,player,ctx,jobs,scripts,resolvePositions,advance(ms){clock+=ms;},draw(options){return core.drawWorldVisual(ctx,{...pose,...options},player);}};
 }
 function visual(label,omitted=[]){
- return {released:false,draws:[],coverage:[{omitted,slotResolution:Object.fromEntries(omitted.map(slot=>[slot,{state:'load-failed'}]))}],
+ return {released:false,byteSize:128,draws:[],coverage:[{omitted,slotResolution:Object.fromEntries(omitted.map(slot=>[slot,{state:'load-failed'}]))}],
   draw(ctx,_player,options){assert.equal(this.released,false);this.draws.push(options);ctx.frames.push(label);return true;},
   release(){this.released=true;}};
 }
@@ -216,7 +217,7 @@ test('the first ready frame appears while the remaining directional poses warm i
   const job=jobs[index];
   assert(job,'each planned pose launches in sequence');
   if(index===1)assert.deepEqual([job.requested.options.action,job.requested.options.direction],['walk','east']);
-  assert.equal(jobs.length,index+1);
+  assert.ok(jobs.length-index<=2,'one background lane and one foreground lane');
   const o=job.requested.options;
   assert.equal(job.options.compactFrames,true);
   job.resolve(visual(o.action+'/'+o.direction));
@@ -264,19 +265,17 @@ test('cold attacks during a turn use ready HD while their exact pose is queued',
  assert.equal(draw(attack),true);
  assert.equal(core.worldVisual().displayed.exact,false);
  assert.equal(ctx.frames.at(-1),'south idle');
- assert.equal(jobs[1].requested.options.direction,'south');
- jobs[1].resolve(visual('south walk'));
  await settle();
- assert.equal(jobs[2].requested.options.action,'attack');
- assert.equal(jobs[2].requested.options.direction,'north');
- jobs[2].resolve(visual('north attack'));
+ const north=jobs.find(job=>job.requested.options.action==='attack'&&job.requested.options.direction==='north');
+ assert.ok(north,'the attack starts in the foreground without waiting for the background queue');
+ north.resolve(visual('north attack'));
  await settle();
  assert.equal(draw(attack),true);
  assert.equal(core.worldVisual().displayed.exact,true);
  assert.equal(ctx.frames.at(-1),'north attack');
  assert.equal(draw({action:'idle',direction:'east'}),true);
  assert.equal(core.worldVisual().displayed.exact,false);
- assert.equal(ctx.frames.at(-1),'north attack');
+ assert.equal(ctx.frames.at(-1),'south idle','the previous attack cannot persist after a request for a new idle');
  core.clearWorldVisual();
 });
 

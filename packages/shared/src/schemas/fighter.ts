@@ -29,7 +29,7 @@ const legacyFighterSchema = z
 const scalar=z.number().finite().min(0).max(Number.MAX_SAFE_INTEGER);
 const totals=z.strictObject({strength:scalar,dexterity:scalar,vitality:scalar,intelligence:scalar,spirit:scalar});
 export const originalCharacterStatsSchema=z.strictObject({
-  attributes:totals,preAttributes:totals,pearlPercent:totals.partial(),
+  attributes:totals,preAttributes:totals,pearlPercent:totals.partial(),hierarchyTier:z.number().int().min(1).max(8).optional(),
   physical:scalar,elemental:scalar,attack:scalar,defense:scalar,maxHP:z.number().min(30).max(2147483647),
   maxEnergy:scalar,speed:z.number().positive().max(6),crit:z.number().min(0).max(.65),evasion:z.number().min(0).max(.75),
   range:scalar,accuracy:z.number().min(0).max(1),healing:scalar,healingReceivedPercent:scalar,impactResistancePercent:scalar,
