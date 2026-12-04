@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {test} from 'node:test';
+import {crewMonsterBerry,crewProject} from '../../apps/game-server/src/characters/crew-config.js';
 import {
   collectionGoal,contributionTarget,effectiveProfession,eligibleProfessionAreas,professionalFloor,
   professionalTargets,professionIds,professionLevel,professionRules,professionWeek,selectProfessionalTarget,
@@ -59,9 +60,21 @@ test('prison progression, fallback and installation caps preserve earned profess
   assert.deepEqual(professionalFloor({cleared:100,enabled:true,repeats:true}),{kind:'floor',floor:100,revisit:true,reason:null});
   assert.equal(professionalFloor({cleared:12,enabled:true,reachable:n=>n<13}).kind,'patrol');
   assert.equal(professionalFloor({cleared:0,enabled:false}).kind,'patrol');
-  assert.deepEqual(professionIds.map(id=>effectiveProfession(id,10,5)),[.10,.10,.02,.05,.05]);
-  assert.equal(effectiveProfession('doctor',10,1),.02);
-  assert.equal(effectiveProfession('doctor',3,5),.03);
+  assert.deepEqual(professionIds.map(id=>effectiveProfession(id,10,5)),[.15,.10,.10,.25,.25]);
+  assert.deepEqual(professionIds.map(id=>effectiveProfession(id,1,5)),[.015,.01,.01,.025,.025]);
+  assert.deepEqual(professionIds.map(id=>effectiveProfession(id,5,5)),[.075,.05,.05,.125,.125]);
+  assert.equal(effectiveProfession('doctor',10,1),.03);
+  assert.equal(effectiveProfession('doctor',3,5),.045);
+  assert.equal(crewMonsterBerry(100,1.1,effectiveProfession('navigator',10,5)),138);
+});
+
+test('each base project triples and the existing ceiling uses the active Carpenter discount',()=>{
+  assert.deepEqual([1,2,3,4].map(level=>crewProject('hull',level,0).baseCost),[72000,150000,300000,510000]);
+  assert.deepEqual([1,2,3,4].map(level=>crewProject('infirmary',level,0).baseCost),[36000,75000,150000,255000]);
+  assert.equal(crewProject('infirmary',1,.25).cost,27000);
+  assert.equal(crewProject('infirmary',1,.90).cost,27000);
+  assert.equal(crewProject('workshop',1,effectiveProfession('carpenter',10,1)).cost,34200);
+  assert.equal(crewProject('infirmary',2,.125).cost,65625);
 });
 
 test('map deployment clears obsolete movement and preserves progress and Doctor potion healing',()=>{
@@ -81,6 +94,6 @@ test('map deployment clears obsolete movement and preserves progress and Doctor 
   const without=structuredClone(battle);
   const step=(b:typeof battle,potionHealingBonus:number)=>engine.step(b,{hero:{...hero},nav,stats,classId:'brawler',factionId:'pirate',level:1,now:1250,dt:.25,rng:()=>.5,potions:1,potionHealingBonus,preferences:{autoHealthPotion:true,healthPotionPercent:40}});
   assert.equal(step(without,0).potionsUsed,1);
-  assert.equal(step(battle,.10).potionsUsed,1);
-  assert(Math.abs(battle.hp-without.hp-require('../../item-catalog.js').potionRecovery(stats.maxHP)*.10)<1e-6);
+  assert.equal(step(battle,.15).potionsUsed,1);
+  assert(Math.abs(battle.hp-without.hp-require('../../item-catalog.js').potionRecovery(stats.maxHP)*.15)<1e-6);
 });

@@ -30,7 +30,7 @@
   const professionIcon=id=>{const key=id==='commander'?'command':id;return glyphs[key]?emblem(glyph(key),key):'';};
   const emblem=(content,tone='nav')=>'<span class="crew-emblem" data-tone="'+escape(tone)+'" aria-hidden="true">'+content+'</span>';
   const tabs=[
-    ['overview','Visão geral'],['members','Membros'],['profession','Minha profissão','Profissão'],
+    ['overview','Visão geral'],['members','Membros'],
     ['missions','Missões coletivas','Missões'],['ship','Navio e instalações','Navio'],
     ['treasury','Tesouraria'],['store','Loja'],['recruitment','Recrutamento'],
   ];
@@ -78,7 +78,7 @@
     if(!max)return '';
     return '<div class="crew-progress"><progress aria-label="'+escape(label)+' · '+number(current)+' de '+number(max)+'" value="'+Math.min(current,max)+'" max="'+max+'"></progress><small>'+number(current)+' / '+number(max)+(label.startsWith('XP')?' XP':'')+'</small></div>';
   }
-  function contracts(data,{collapseHistory=false}={}){
+  function contracts(data,{showSummary=true}={}){
     if(!data?.profession)return '<div class="crew-contracts">'+empty('Escolha uma profissão em Social → Tripulação para iniciar seus contratos.')+'</div>';
     const week=data.week,profession=data.choices?.find(choice=>choice.id===data.profession);
     const cards=(week?.objectives||[]).map(objective=>{
@@ -93,12 +93,8 @@
       })[objective.id]||'<span aria-hidden="true">▤</span>';
       return '<article class="crew-objective" data-completed="'+completed+'"><span class="crew-objective-icon">'+artwork+'</span><div><strong>'+escape(objective.title)+'</strong><p>'+escape(objective.description)+'</p>'+progress(objective.progress,objective.target)+quantity+detail+'</div><small class="crew-objective-xp">'+(completed?'Creditado':'+'+number(objective.xp)+' XP')+'</small></article>';
     }).join('');
-    const entries=(data.history||[]).map(entry=>row(entry.title,date(entry.creditedAt),'<b>+'+number(entry.xp)+' XP</b>')).join('');
-    const history=collapseHistory?(entries?'<details class="crew-secondary"><summary>Histórico de XP</summary>'+entries+'</details>':''):
-      section('Histórico de XP',entries||empty('Nenhum crédito registrado.'));
-    const summary=collapseHistory?'':'<header class="crew-contract-profession"><div class="crew-profession-label">'+professionIcon(data.profession)+'<div><strong>'+escape(profession?.name||professions[data.profession])+'</strong><small>Nv. '+number(data.level)+' · Contratos da profissão</small></div></div>'+progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'</header>';
-    return '<div class="crew-contracts">'+summary+(week?'<p class="crew-cycle"><b>'+number(week.earnedXp)+' / '+number(week.limit)+' XP</b><span>Renova em '+escape(date(week.endAt))+'</span></p>':'')+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+
-      history+'</div>';
+    const summary=!showSummary?'':'<header class="crew-contract-profession"><div class="crew-profession-label">'+professionIcon(data.profession)+'<div><strong>'+escape(profession?.name||professions[data.profession])+'</strong><small>Nv. '+number(data.level)+' · Contratos da profissão</small></div></div>'+progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'</header>';
+    return '<div class="crew-contracts">'+summary+(week?'<p class="crew-cycle"><b>'+number(week.earnedXp)+' / '+number(week.limit)+' XP</b><span>Renova em '+escape(date(week.endAt))+'</span></p>':'')+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+'</div>';
   }
   function ranking(list){
     if(!Array.isArray(list))return empty('Ranking de tripulações indisponível.');
@@ -181,17 +177,29 @@
     const detail='<div class="crew-facility-detail"><div><strong>'+symbol+' '+escape(name)+'</strong><p>'+escape(benefit)+'</p>'+boost+cost+'</div>'+action+'</div>';
     return vessel(group,art)+controls+detail+(project?'<details class="crew-ship-preview"><summary>Prévia · '+escape(name)+' Nv. '+number(project.nextLevel)+'</summary>'+nextArt+preview+'</details>':'');
   }
-  function renderProfession(data){
+  const portraitProfessions=new Set(['doctor','command','cook','carpenter','navigator']);
+  const collectiveBenefit='<p class="crew-collective">Benefício coletivo para todos os membros da tripulação.</p>';
+  function renderProfession(data,benefits,canWrite){
     if(!data)return empty('Profissão indisponível.');
-    if(!data.profession)return section('Escolha uma profissão permanente','<div class="crew-choices">'+(data.choices||[]).map(choice=>
-      '<article><strong class="crew-profession-label">'+professionIcon(choice.id)+escape(choice.name)+'</strong><p>'+escape(choice.benefit)+'</p>'+button('profession','Escolher',choice.id)+'</article>').join('')+'</div>');
+    if(!data.profession){
+      const choices=(data.choices||[]).map(choice=>{
+        const image=portraitProfessions.has(choice.id)?'<img src="assets/ui/crew/portraits/'+choice.id+'.webp" width="480" height="600" alt="" loading="lazy" decoding="async" draggable="false">':'';
+        return '<article class="crew-profession-card">'+image+'<div class="crew-profession-card-copy"><strong>'+escape(choice.name)+'</strong><p>'+escape(choice.benefit)+'</p><small>Benefício coletivo</small>'+button('profession','Selecionar',choice.id,!canWrite,'crew-primary')+'</div></article>';
+      }).join('');
+      return section('Escolha uma profissão permanente',collectiveBenefit+'<div class="crew-choices">'+choices+'</div>','crew-profession-selection');
+    }
     const choice=data.choices?.find(profession=>profession.id===data.profession);
     const title=choice?.name||professions[data.profession]||data.profession;
+    const amount=benefits?.[data.profession]??0;
+    const effect=amount&&choice?.benefitEffect?(data.profession==='carpenter'?'':'+')+benefitPercent.format(amount)+' '+choice.benefitEffect:'Nenhum benefício ativo';
+    const nextXp=data.nextLevelXp===null?'Nível máximo alcançado':number(Math.max(0,data.nextLevelXp-data.experience))+' XP para o próximo nível';
     return '<section class="crew-card crew-profession-summary"><div class="crew-profession-label">'+professionIcon(data.profession)+
       '<div><h3>'+escape(title)+'</h3><small>Nv. '+number(data.level)+'</small></div></div>'+
-      progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+(choice?.benefit?'<p>'+escape(choice.benefit)+'</p>':'')+'</section>'+
+      progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'<small>'+nextXp+'</small>'+
+      '<dl class="crew-profession-benefit"><div><dt>Benefício ativo</dt><dd>'+escape(effect)+'</dd></div>'+
+      (choice?.benefit?'<div><dt>Potencial máximo</dt><dd>'+escape(choice.benefit)+'</dd></div>':'')+'</dl>'+collectiveBenefit+'</section>'+
       '<section class="crew-card crew-profession-contracts"><h3>'+asset('assets/ui/crew/tabs/contracts.svg')+'Contratos da semana</h3>'+
-      contracts(data,{collapseHistory:true})+'</section>';
+      contracts(data,{showSummary:false})+'</section>';
   }
   const memberOrders={rank:'Cargo',level:'Nível',contribution:'Contribuição',online:'Presença',name:'Nome'};
   const memberSearch=name=>name.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR').trim();
@@ -262,11 +270,10 @@
   function contributionShop(crew,canBuy){
     const coins=crew.coins;
     if(!coins)return '';
-    const balance='<div class="crew-store-wallet"><span>Moedas de Contribuição</span>'+contributionAmount(coins.balance,'')+'</div>';
     const claims=coins.claims.map(m=>'<div class="crew-row crew-store-reward"><div><strong>'+escape(m.title)+'</strong>'+
       contributionAmount(m.coins)+'</div>'+button('claim-coins','Resgatar',m.id)+'</div>').join('');
     const rewards=claims?'<section class="crew-store-rewards"><h4>Recompensas para resgatar</h4>'+claims+'</section>':'';
-    if(!canBuy)return section('Saldo e recompensas',balance+rewards);
+    if(!canBuy)return claims?section('Recompensas para resgatar',claims):'';
 
     const fragment=root.MareBossDungeons?.fragments.find(item=>item.rank==='C');
     const recipe=root.MareBossDungeons?.recipes.C;
@@ -276,7 +283,7 @@
       '<div class="crew-store-price">'+contributionAmount(coins.price)+'</div>'+
       button('buy-fragment','Comprar',null,coins.balance<coins.price,'crew-primary')+
       (coins.balance<coins.price?'<small>Saldo insuficiente</small>':'')+'</article>':empty('Oferta indisponível.');
-    return '<section class="crew-card crew-store"><header class="crew-store-header"><h3>Loja da Tripulação</h3>'+balance+
+    return '<section class="crew-card crew-store"><header class="crew-store-header"><h3>Loja da Tripulação</h3>'+
       '</header><div class="crew-store-layout">'+offer+rewards+'</div></section>';
   }
   function creationRequirements(gate){
@@ -286,27 +293,37 @@
       row('VIP ativo',gate.vipActive?'Confirmado':'Obrigatório','assets/ui/character-hud/hd/vip-crown.webp',gate.vipActive)+
       row(number(gate.cost)+' Kairoseki','Saldo: '+gate.balance,'assets/ui/character-hud/hd/kairoseki.webp',gate.affordable)+'</ul>';
   }
-  function unbound(crew,profession,editor,view,draft,query,gate){
-    if(view==='profession')return '<div class="crew-panel-inner">'+button('back','Voltar ao recrutamento')+renderProfession(profession)+'</div>';
-    const remainingMinutes=crew.blockedUntil?Math.max(0,Math.ceil((new Date(crew.blockedUntil)-new Date(crew.serverNow))/60000)):0;
-    const locked=remainingMinutes>0;
-    if(view==='create'&&!locked){
-      const form=gate.allowed?'<form data-crew-form="create" class="crew-form"><div class="crew-create-fields"><label>Nome<input name="name" maxlength="32" minlength="3" required value="'+escape(draft.name)+'" autocomplete="off"></label><label>Sigla<input name="tag" maxlength="6" minlength="2" required pattern="[A-Za-z0-9]{2,6}" value="'+escape(draft.tag)+'" autocomplete="off"></label><label>Recrutamento<select name="policy"><option value="open"'+selected('open',draft.policy)+'>Entrada livre</option><option value="approval"'+selected('approval',draft.policy)+'>Por aprovação</option></select></label><label>Nível mínimo<input name="minLevel" type="number" min="1" max="1000" value="'+Number(draft.minLevel)+'" required></label></div>'+editor.markup+'<button class="crew-button crew-primary" type="submit">Revisar criação</button></form>':!gate.vipActive&&gate.cost?button('vip-store','Ver opções de VIP',null,false,'crew-primary'):'';
-      return '<div class="crew-panel-inner">'+button('back','Voltar ao recrutamento')+section('Criar tripulação',creationRequirements(gate)+form,'crew-creation')+'</div>';
-    }
-    const outgoing=(crew.applications||[]).filter(request=>request.direction==='own');
+  const entryMinutes=crew=>crew.blockedUntil?Math.max(0,Math.ceil((new Date(crew.blockedUntil)-new Date(crew.serverNow))/60000)):0;
+  function crewShortcuts(crew,view){
+    const choices=[['directory','Listagem de tripulações'],['create','Criar tripulação'],['profession','Minha profissão']];
+    const current=view==='overview'&&!crew.group?'directory':view;
+    return '<nav class="crew-shortcuts" aria-label="Acesso à tripulação">'+choices.map(([id,label])=>
+      '<button type="button" data-crew-view="'+id+'" aria-pressed="'+(current===id)+'"'+disabled(id==='create'&&(!!crew.group||entryMinutes(crew)>0))+'>'+label+'</button>').join('')+'</nav>';
+  }
+  function crewDirectory(crew,query,outgoing,locked){
     const directory=(crew.listing||[]).map(group=>{
       const atCap=group.memberCount>=group.capacity;
       const description=policyText(group.policy)+' · '+group.memberCount+'/'+group.capacity+' vagas · Nv. '+group.minLevel+'+';
       const applied=outgoing.some(request=>request.crewId===group.id);
-      return '<article class="crew-directory-card">'+flag(group.flag)+'<div><div class="crew-name-line"><strong>['+escape(group.tag)+'] '+escape(group.name)+'</strong>'+eloBadge(group)+'</div><small>'+escape(description)+'</small></div>'+button(group.policy==='open'?'join':'apply',applied?'Pendente':atCap?'Lotada':group.policy==='open'?'Entrar':'Candidatar-se',group.id,applied||atCap||locked&&group.policy==='open','crew-primary')+'</article>';
+      const action=crew.group?'':button(group.policy==='open'?'join':'apply',applied?'Pendente':atCap?'Lotada':group.policy==='open'?'Entrar':'Candidatar-se',group.id,applied||atCap||locked&&group.policy==='open','crew-primary');
+      return '<article class="crew-directory-card">'+flag(group.flag)+'<div><div class="crew-name-line"><strong>['+escape(group.tag)+'] '+escape(group.name)+'</strong>'+eloBadge(group)+'</div><small>'+escape(description)+'</small></div>'+action+'</article>';
     }).join('');
+    return section('Listagem de tripulações','<form class="crew-form crew-inline-form" data-crew-form="search"><label>Buscar por nome ou sigla<input name="query" maxlength="32" value="'+escape(query)+'" autocomplete="off"></label><button type="submit" class="crew-button">Buscar</button></form><div class="crew-directory">'+(directory||empty('Nenhuma tripulação encontrada.'))+'</div>');
+  }
+  function unbound(crew,profession,editor,view,draft,query,gate,canWrite){
+    if(view==='profession')return '<div class="crew-panel-inner">'+renderProfession(profession,null,canWrite)+'</div>';
+    const remainingMinutes=entryMinutes(crew);
+    const locked=remainingMinutes>0;
+    if(view==='create'&&!locked){
+      const form=gate.allowed?'<form data-crew-form="create" class="crew-form"><div class="crew-create-fields"><label>Nome<input name="name" maxlength="32" minlength="3" required value="'+escape(draft.name)+'" autocomplete="off"></label><label>Sigla<input name="tag" maxlength="6" minlength="2" required pattern="[A-Za-z0-9]{2,6}" value="'+escape(draft.tag)+'" autocomplete="off"></label><label>Recrutamento<select name="policy"><option value="open"'+selected('open',draft.policy)+'>Entrada livre</option><option value="approval"'+selected('approval',draft.policy)+'>Por aprovação</option></select></label><label>Nível mínimo<input name="minLevel" type="number" min="1" max="1000" value="'+Number(draft.minLevel)+'" required></label></div>'+editor.markup+'<button class="crew-button crew-primary" type="submit">Revisar criação</button></form>':!gate.vipActive&&gate.cost?button('vip-store','Ver opções de VIP',null,false,'crew-primary'):'';
+      return '<div class="crew-panel-inner">'+section('Criar tripulação',creationRequirements(gate)+form,'crew-creation')+'</div>';
+    }
     const block=locked?'<p class="crew-note" role="status">Novo vínculo disponível em '+Math.floor(remainingMinutes/60)+'h '+remainingMinutes%60+'min · '+escape(date(crew.blockedUntil))+'.</p>':'';
-    return '<div class="crew-panel-inner">'+section('Sem tripulação',block+'<div class="crew-row-actions">'+button('create-view','Criar tripulação',null,locked,'crew-primary')+button('profession-view','Minha profissão')+'</div>')+
-      section('Encontrar tripulação','<form class="crew-form crew-inline-form" data-crew-form="search"><label>Buscar por nome ou sigla<input name="query" maxlength="32" value="'+escape(query)+'" autocomplete="off"></label><button type="submit" class="crew-button">Buscar</button></form><div class="crew-directory">'+(directory||empty('Nenhuma tripulação encontrada.'))+'</div>')+
+    const outgoing=(crew.applications||[]).filter(request=>request.direction==='own');
+    return '<div class="crew-panel-inner">'+section('Sem tripulação',block||empty('Busque uma tripulação ou funde a sua.'))+crewDirectory(crew,query,outgoing,locked)+
       contributionShop(crew,false)+section('Convites recebidos',requests(crew.invites,'invites',locked))+(outgoing.length?section('Minhas candidaturas',requests(outgoing,'outgoing')):'')+'</div>';
   }
-  function bound(crew,profession,view,activeFacility,selfId,art,tools){
+  function bound(crew,profession,view,activeFacility,selfId,art,tools,query){
     const group=crew.group;
     const members=group.members||[];
     const onlineCount=members.filter(member=>member.online===true).length;
@@ -318,7 +335,8 @@
     let content;
     switch(view){
       case 'members':content=roster(group,selfId,tools);break;
-      case 'profession':content=renderProfession(profession);break;
+      case 'profession':content=renderProfession(profession,group.benefits,tools.canWrite);break;
+      case 'directory':content=crewDirectory(crew,query,[],false);break;
       case 'missions':content=section('Missões coletivas',renderMissions(group));break;
       case 'ship':content=section('Navio e instalações',renderShip(group,activeFacility,art));break;
       case 'treasury':content=treasury(crew,group);break;
@@ -326,11 +344,11 @@
       case 'recruitment':content=recruitment(crew,group);break;
       default:content=section('Navio da tripulação',vessel(group,art)+button('ship-view','Ver instalações'))+section('Missão coletiva',renderMissions(group,true)+button('missions-view','Ver missões'));
     }
-    const sidebar=view==='overview'?'<aside class="crew-overview-side">'+section('Tesouraria','<strong>'+berryAmount(group.treasury)+'</strong>'+button('treasury-view','Ver tesouraria'))+section('Minha profissão',profession?.profession?'<strong>'+escape(professions[profession.profession])+' · Nv. '+number(profession.level)+'</strong>'+progress(profession.experience,profession.nextLevelXp,profession.levelStartXp,'XP profissional')+button('profession-view','Ver profissão e contratos'):button('profession-view','Escolher profissão'))+'</aside>':'';
+    const sidebar=view==='overview'?'<aside class="crew-overview-side">'+section('Tesouraria','<strong>'+berryAmount(group.treasury)+'</strong>'+button('treasury-view','Ver tesouraria'))+'</aside>':'';
     return header+'<div class="crew-layout" data-overview="'+(view==='overview')+'"><nav class="crew-nav" aria-label="Áreas da tripulação">'+tabs.map(([id,label,short])=>'<button type="button" data-crew-view="'+id+'" aria-label="'+escape(label)+'" aria-pressed="'+(view===id)+'">'+'<img class="crew-tab-art" src="assets/ui/crew/tabs/'+id+'.svg" width="26" height="26" alt="">'+escape(short||label)+'</button>').join('')+'</nav><div class="crew-panel-inner">'+content+'</div>'+sidebar+'</div>';
   }
 
-  function create({body,read,command,confirm,onData,onError,selfId=()=>null,available=()=>true,art={},classIcon=()=>null,drawPortrait,contact,canWrite=available,creation=()=>({allowed:false}),openPremium}){
+  function create({body,headerBalance,read,command,confirm,onData,onError,selfId=()=>null,available=()=>true,art={},classIcon=()=>null,drawPortrait,contact,canWrite=available,creation=()=>({allowed:false}),openPremium}){
     let active=false,phase='loading',data=null,query='',view='overview',facility='hull',busy=false;
     let timer=null,revision=0,pending=null,lastPaint='',error='',draft,editor;
     let filter='',sort='rank',memberWindow=null;
@@ -352,14 +370,23 @@
       results.innerHTML=rosterRows(data.crew.group,selfId(),memberTools());
       refreshPortraits();
     }
+    function paintBalance(){
+      if(!headerBalance)return;
+      const balance=active&&available()?data?.crew.coins?.balance:null;
+      headerBalance.hidden=balance==null;
+      const markup=balance==null?'':contributionAmount(balance);
+      if(headerBalance.innerHTML!==markup)headerBalance.innerHTML=markup;
+    }
     function paint(force=false){
       if(!active)return;
+      paintBalance();
       if(!force&&(view==='create'||memberWindow||body.contains(document.activeElement)&&document.activeElement.matches('input,select,canvas')))return;
       const isOnline=available();
       const markup=!isOnline?section('Tripulações online',empty('Conecte seu personagem ao servidor para consultar a tripulação.')):
         phase==='loading'?section('Consultando o servidor','<p role="status">Verificando seu vínculo…</p>'):
         phase==='error'?section('Tripulações indisponíveis',empty('Não foi possível consultar o vínculo.')+button('retry','Tentar novamente')):
-        data.crew.group?bound(data.crew,data.profession,view,facility,selfId(),art,memberTools()):unbound(data.crew,data.profession,editor,view,draft,query,creation());
+        '<div class="crew-window-layout">'+crewShortcuts(data.crew,view)+'<div class="crew-main">'+
+        (data.crew.group?bound(data.crew,data.profession,view,facility,selfId(),art,memberTools(),query):unbound(data.crew,data.profession,editor,view,draft,query,creation(),canWrite()))+'</div></div>';
       const html='<div class="crew-window" aria-busy="'+busy+'">'+(error?'<p class="crew-note" role="alert">'+escape(error)+'</p>':'')+markup+'</div>';
       if(!force&&html===lastPaint&&block())return;
       lastPaint=html;
@@ -388,7 +415,7 @@
       if(showLoading){phase='loading';paint(true);}
       const operation=(async()=>{
         try{
-          const fresh=await read(query);
+          const fresh=await read(query,view==='directory');
           if(!active||request!==revision)return;
           if(!fresh?.crew||!Object.hasOwn(fresh.crew,'group'))throw new Error('crew_missing');
           if(data?.crew?.group?.id!==fresh.crew.group?.id){view='overview';facility='hull';}
@@ -455,7 +482,7 @@
       if(action==='search'){query=String(fields.get('query')||'').trim();void refresh({showLoading:true});return;}
       if(action==='create'){
         const gate=creation();
-        if(!gate.allowed){paint(true);block()?.querySelector('[data-crew-requirements]')?.focus({preventScroll:true});return;}
+        if(!data||data.crew.group||entryMinutes(data.crew)>0||!gate.allowed){paint(true);block()?.querySelector('[data-crew-requirements]')?.focus({preventScroll:true});return;}
         updateDraft(form);
         if(editor.value===flags.empty){
           error='Desenhe pelo menos um pixel para criar a bandeira.';
@@ -502,18 +529,18 @@
         error='';
         paint(true);
         if(crewView)block().scrollTop=0;
+        if(crewView==='directory'&&data?.crew.group)void refresh({showLoading:true});
         return;
       }
       if(action==='claim-coins'){void send(action,{missionId:value});return;}
       if(action==='vip-store'){openPremium?.();return;}
       if(action==='buy-fragment'){review('Comprar Fragmento de Akuma Rank C?',number(data.crew.coins.price)+' Moedas de Contribuição por 1 fragmento negociável.',action,{},'Comprar fragmento');return;}
       if(action==='retry'){void refresh({showLoading:true});return;}
-      if(['back','create-view','profession-view','treasury-view','ship-view','missions-view'].includes(action)){
-        view={back:'overview','create-view':'create','profession-view':'profession','treasury-view':'treasury','ship-view':'ship','missions-view':'missions'}[action];
+      if(['treasury-view','ship-view','missions-view'].includes(action)){
+        view={'treasury-view':'treasury','ship-view':'ship','missions-view':'missions'}[action];
         error='';
         paint(true);
         block().scrollTop=0;
-        if(action==='create-view')block().querySelector('[data-crew-requirements]')?.focus({preventScroll:true});
         return;
       }
       const group=data?.crew.group,member=group?.members.find(person=>person.id===value);
@@ -545,6 +572,7 @@
       if(!active)return;
       closeMemberWindow();
       active=false;
+      paintBalance();
       ++revision;
       pending=null;
       data=null;

@@ -75,7 +75,7 @@
     const sx=Math.floor(x*waterTexture.width/M.width),sy=Math.floor(y*waterTexture.height/M.height);
     return waterPixels[sy*waterTexture.width+sx]>180;
   }
-  function makeGround(){
+  async function makeGround(live){
     if(!root.ConchasTerrain)throw new Error('Carregue terrain.js antes de world.js.');
     const terrain=root.ConchasTerrain.build(M,images.materials,canvas,images.groundDetails);
     ground=terrain.ground;waterTexture=terrain.water;foamTexture=terrain.foam;shore=terrain.shore;
@@ -98,11 +98,15 @@
     c.fillStyle='#dbc08a';c.fillRect(p.x+1,p.y,2,p.h);c.fillRect(p.x+p.w-6,p.y,2,p.h);
     // Mooring follows this map's harbor data; it never changes navigable floor.
     if(M.mooring){const m=M.mooring;c.strokeStyle='#b7a579';c.lineWidth=2.5;c.beginPath();c.moveTo(...m.from);c.quadraticCurveTo(...m.control,...m.to);c.stroke();}
-    makeShadows();
+    if(live)await yieldPaint();
+    await makeShadows(live);
   }
-  function makeShadows(){
+  const yieldPaint=()=>new Promise(resolve=>setTimeout(resolve,0));
+  async function makeShadows(live){
     const c=shadows.getContext('2d');c.clearRect(0,0,M.width,M.height);
+    let deadline=live?performance.now()+5:Infinity;
     for(const p of M.objects){if(p.water)continue;
+      if(live&&performance.now()>=deadline){await yieldPaint();deadline=performance.now()+5;}
       if(shadowSprites[p.kind]){
         const tree=/^tree/.test(p.kind),sh=shadowSprites[p.kind];
         c.save();c.globalAlpha=p.vegetation?.08:tree?.1:.12;c.filter='blur(4px)';
@@ -117,7 +121,14 @@
     }
   }
   async function freezeSurface(surface){
-    return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Falha no cache de terreno'));im.src=surface.toDataURL('image/png');});
+    const png=await new Promise(resolve=>surface.toBlob(resolve,'image/png'));
+    if(!png)throw new Error('Falha no cache de terreno');
+    const url=URL.createObjectURL(png);
+    try{
+      const image=new Image();image.src=url;
+      await image.decode();
+      return image;
+    }finally{URL.revokeObjectURL(url);}
   }
   async function init(options={}){if(ready)return;if(loadPromise)return loadPromise;loadPromise=(async()=>{
     if(typeof document==='undefined')return;
@@ -126,9 +137,18 @@
       const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=embedded[name]||(options.resolveAsset?options.resolveAsset(url,name):url);
     })));
     if(options.includeHero!==false&&!root.DawnLuffyMetadata)throw new Error('Metadados da skin Luffy ausentes.');
-    shadows=canvas(M.width,M.height);createSprites();makeGround();
-    // Immutable image caches avoid copying live canvases during water distortion.
-    [groundImage,shadowImage,waterTexture,foamTexture]=await Promise.all([ground,shadows,waterTexture,foamTexture].map(freezeSurface));
+    const live=options.includeHero===false;
+    shadows=canvas(M.width,M.height);createSprites();
+    if(live)await yieldPaint();
+    await makeGround(live);
+    // Finish decoding each immutable layer before the first visible draw.
+    groundImage=await freezeSurface(ground);
+    shadowImage=await freezeSurface(shadows);
+    // The animated strips reuse one bitmap, avoiding the first-use cost of a PNG source.
+    waterTexture=live&&typeof root.createImageBitmap==='function'
+      ?await root.createImageBitmap(waterTexture).catch(()=>freezeSurface(waterTexture))
+      :await freezeSurface(waterTexture);
+    foamTexture=await freezeSurface(foamTexture);
     for(const name of Object.keys(sprites))sprites[name]=await freezeSurface(sprites[name]);
     if(options.includeHero===false){
       // The live game owns its character and needs only immutable scene layers.

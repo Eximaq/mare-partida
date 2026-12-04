@@ -227,8 +227,8 @@ export function createAuthHandler(options: {
             reply(200,await service.crewRanking(session));return;
           }
           const q=url.searchParams.get('q')??'',view=url.searchParams.get('view');
-          if(!stateMatch||q.length>96||(view!==null&&view!=='identity')||(view!==null&&url.searchParams.has('q'))||[...url.searchParams.keys()].some(k=>k!=='q'&&k!=='view')||url.searchParams.getAll('q').length>1||url.searchParams.getAll('view').length>1)throw new AuthFault(400,"invalid_request");
-          reply(200,await service.crewState(session,parse(z.uuid(),stateMatch[1]),q,view==='identity'));return;
+          if(!stateMatch||q.length>96||(view!==null&&view!=='identity'&&view!=='listing')||(view==='identity'&&url.searchParams.has('q'))||[...url.searchParams.keys()].some(k=>k!=='q'&&k!=='view')||url.searchParams.getAll('q').length>1||url.searchParams.getAll('view').length>1)throw new AuthFault(400,"invalid_request");
+          reply(200,await service.crewState(session,parse(z.uuid(),stateMatch[1]),q,view==='identity',view==='listing'));return;
         }
         if(stateMatch?.[2]==='lobby-channels'){
           if(url.search)throw new AuthFault(400,'invalid_request');

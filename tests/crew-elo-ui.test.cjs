@@ -21,6 +21,7 @@ async function renderCrew(crew,view='overview'){
     controller.open();
     await controller.refresh();
     if(view!=='overview')listeners.click({target:{closest:()=>({dataset:{crewView:view},disabled:false})}});
+    if(view==='directory'&&crew.group)await controller.refresh();
     return body.innerHTML;
   }finally{
     controller.close();
@@ -81,6 +82,13 @@ test('the recruitment listing shows the crew elo while retaining the existing jo
   assert.match(card,/4\.250 pontos/);
   assert.match(card,/data-crew-action="join" data-value="crew-test"/);
   assert.doesNotMatch(card,/Progresso do elo/,'compact listings do not repeat the full progress detail');
+});
+
+test('the directory keeps elo visible for crew members without offering a second membership',async()=>{
+  const html=await renderCrew({group,listing:[{...group,id:'other-crew',elo:gold}]},'directory');
+  const card=html.match(/<article class="crew-directory-card">([\s\S]*?)<\/article>/)?.[1]||'';
+  assert.match(card,/4\.250 pontos/);
+  assert.doesNotMatch(card,/data-crew-action="(?:join|apply)"/);
 });
 
 test('player identities keep their crew tag without repeating the collective elo on every player name',()=>{
