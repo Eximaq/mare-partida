@@ -388,7 +388,7 @@ async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:Cr
     projects};
 }
 
-export async function readCrew(client:PoolClient,id:string,search='') {
+export async function readCrew(client:PoolClient,id:string,search='',includeListing=false) {
   await requireCrew(client);
   const current=(await client.query<(CrewRow&{role:CrewRole})>(`
     SELECT g.*,m.role FROM mare_game.crews g JOIN mare_game.crew_members m ON m.crew_id=g.id
@@ -401,7 +401,7 @@ export async function readCrew(client:PoolClient,id:string,search='') {
   const membership=current?await crewMember(client,id):null;
   if(current&&(membership?.crew_id!==current.id||membership.role!==current.role))group=null;
   const requests=await readRequests(client,id,group?current:null);
-  return {serverNow,blockedUntil,group,listing:group?[]:await listCrews(client,search),...requests,
+  return {serverNow,blockedUntil,group,listing:(!group||includeListing)?await listCrews(client,search):[],...requests,
     donation:await crewDonation(client,id,serverNow),coins:await readContributionCoins(client,id),contribution:group?.members.find(m=>m.id===id)?.contribution??0};
 }
 

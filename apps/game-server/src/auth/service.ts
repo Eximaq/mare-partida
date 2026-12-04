@@ -377,11 +377,11 @@ export class AuthService {
       return readTrade(client,id,query.history);
     });
   }
-  async crewState(token:string,id:string,search:string,identityOnly=false){
+  async crewState(token:string,id:string,search:string,identityOnly=false,includeListing=false){
     return this.withSession(token,"play",async(client,row)=>{
       await this.owned(client,row.account_id,id,!identityOnly);
       if(identityOnly)return {identity:await readCrewIdentity(client,id)};
-      return {crew:await readCrew(client,id,search),profession:await readProfession(client,id)};
+      return {crew:await readCrew(client,id,search,includeListing),profession:await readProfession(client,id)};
     });
   }
   async crewRanking(token:string){return this.withSession(token,"play",async client=>({leaderboard:await readCrewRankings(client)}));}
