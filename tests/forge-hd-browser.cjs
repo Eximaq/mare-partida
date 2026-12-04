@@ -129,6 +129,17 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
   if(tab==='reforge'){
    const rows=await p.locator('.forge2-reforge-lines li').evaluateAll(xs=>xs.map(e=>({value:e.querySelector('.forge-reforge-outcome').getBoundingClientRect().toJSON(),action:e.querySelector('[data-forge-action]').getBoundingClientRect().toJSON()})));
    assert.ok(rows.every(r=>r.value.right<=r.action.left+1||r.value.bottom<=r.action.top+1),JSON.stringify({width,height,rows}));
+   if(width===360||width===390){
+    const labels=await p.locator('.forge2-reforge-lines li').evaluateAll(xs=>xs.map(e=>{
+     const label=e.querySelector('.forge-reforge-stat > span'),bonus=e.querySelector('.forge-reforge-stat > b'),button=e.querySelector('[data-forge-action]'),range=document.createRange();range.selectNodeContents(label);
+     const r=e.getBoundingClientRect(),l=label.getBoundingClientRect(),ink=range.getBoundingClientRect(),v=bonus.getBoundingClientRect(),a=button.getBoundingClientRect(),line=parseFloat(getComputedStyle(label).lineHeight);
+     return {text:label.textContent,lines:Math.ceil((ink.height-.25)/line),label:l.toJSON(),ink:ink.toJSON(),bonus:v.toJSON(),button:a.toJSON(),row:r.toJSON(),labelFits:ink.left>=l.left-1&&ink.right<=l.right+1&&ink.top>=l.top-1&&ink.bottom<=l.bottom+1&&l.left>=r.left&&l.right<=r.right+1&&l.top>=r.top&&l.bottom<=r.bottom+1,bonusBelow:v.top>=l.bottom-1,bonusFits:v.left>=r.left&&v.right<=r.right+1&&v.top>=r.top&&v.bottom<=r.bottom+1,buttonFits:a.left>=r.left&&a.right<=r.right+1&&a.top>=r.top&&a.bottom<=r.bottom+1,buttonEnabled:!button.disabled,buttonText:button.textContent};
+    }));
+    await fs.writeFile(path.join(out,`reforge-labels-${width}.json`),JSON.stringify(labels,null,2));
+    await p.screenshot({path:path.join(out,`reforge-labels-${width}.png`)});
+    assert(labels.some(row=>row.text==='Velocidade de ataque'),'The long label fixture remains present');
+    for(const row of labels)if(!Number.isFinite(row.lines)||row.lines<1||row.lines>2||!row.labelFits||!row.bonusBelow||!row.bonusFits||!row.buttonFits||!row.buttonEnabled||!row.buttonText.includes('REFORJAR')||row.button.height<44)geometryFailures.push({width,height,tab:'reforge-labels',...row});
+   }
   }
   if(width===390&&tab==='reforge')await p.screenshot({path:path.join(out,'mobile-reforge.png')});
   if(width===1366)await p.screenshot({path:path.join(out,tab+'-1366.png')});

@@ -187,6 +187,10 @@
     & .forge-fusion-pearls .forge2-material-slots { gap: 5px; padding-inline: 0; }
     & .forge-fusion-pearls .forge2-material-slot { min-height: 44px; padding: 4px; }
     & .forge2-action { min-height: 44px; }
+    & .forge-reforge-stat { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 2px 6px; flex: 1; min-width: 0; }
+    & .forge-reforge-stat > .forge-hd-icon { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+    & .forge-reforge-stat > span { grid-column: 2; min-width: 0; white-space: normal; overflow-wrap: normal; word-break: normal; }
+    & .forge-reforge-stat > b { grid-column: 2; white-space: nowrap; }
     & .forge-anvil-stage { height: 110px; max-height: 110px; }
     & .forge2-preview > div { padding-block: 5px; }
   }
