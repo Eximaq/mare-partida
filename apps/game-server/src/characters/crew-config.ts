@@ -2,6 +2,7 @@ export const crewFacilities = ['hull','infirmary','galley','command','workshop',
 export type CrewFacility = typeof crewFacilities[number];
 export type CrewFacilities = Record<CrewFacility,number>;
 export const crewCapacities = [12,16,20,25,30] as const;
+export const crewProfessionMaxBenefits = {doctor:.15,command:.10,cook:.10,carpenter:.25,navigator:.25} as const;
 export const crewDonationPolicy = {dailyLimit:1000, periodSeconds:86400} as const;
 
 const day = crewDonationPolicy.periodSeconds*1000;
@@ -16,8 +17,8 @@ export const crewPolicy = {
   rankLimit:10,
   nameMin:3,
   nameMax:32,
-  facilityCosts:[0,12000,25000,50000,85000],
-  hullCosts:[0,24000,50000,100000,170000],
+  facilityCosts:[0,36000,75000,150000,255000],
+  hullCosts:[0,72000,150000,300000,510000],
   requiredLevels:[1,2,4,6,8],
   levels:[0,500,1500,3000,5000,7500,10500,14000,18000,22500],
 } as const;
@@ -51,7 +52,7 @@ export function crewLevel(xp:number) {
 export function crewProject(facility:CrewFacility, level:number, carpenter:number) {
   if(level>=crewCapacities.length) return {facility,level,nextLevel:null,cost:null,baseCost:null,requiredCrewLevel:null};
   const baseCost=(facility==='hull'?crewPolicy.hullCosts:crewPolicy.facilityCosts)[level]!;
-  const cost=Math.ceil(baseCost*(1-Math.max(0,Math.min(carpenter,.05))));
+  const cost=Math.ceil(baseCost*(1-Math.max(0,Math.min(carpenter,crewProfessionMaxBenefits.carpenter))));
   return {facility,level,nextLevel:level+1,cost,baseCost,requiredCrewLevel:crewPolicy.requiredLevels[level]!};
 }
 

@@ -35,6 +35,7 @@ arrive('dawn','beach');wire.battle.area='beach';
   if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
   else if(url.pathname.endsWith('/game-catalog'))body=catalog;
   else if(url.pathname.endsWith('/online-state'))body=wire;
+  else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
   else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
   else if(url.pathname.endsWith('/commands')){
    const v=route.request().postDataJSON();sent.push(v);assert.equal(v.expectedVersion,wire.state.version);

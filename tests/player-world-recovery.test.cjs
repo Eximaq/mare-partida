@@ -30,6 +30,7 @@ function fixture({aliases=false,holdPositions=false,holdScripts=false}={}){
    return {id:'gloves-'+player.equipment.gloves.def+'/'+physical+'/'+o.direction,resolvedAction:physical};
   },
   sourceKeyFor:r=>r.id,
+  bakedSourceKeyFor:aliases?r=>r.id:undefined,
   prepareConfiguration([requested],options){
    return new Promise((resolve,reject)=>jobs.push({requested,options,resolve,reject}));
   }
@@ -46,11 +47,11 @@ function fixture({aliases=false,holdPositions=false,holdScripts=false}={}){
  runInNewContext(source,globals);
  const core=globals.MarePaperDoll96Lobby.create({baseURL:'https://fixture.test/'});
  const player={classId:'sword',appearance96:{gender:'masculino'},equipment:{gloves:{def:25},boots:{def:9}}};
- const ctx={frames:[]};
+ const ctx={frames:[],globalAlpha:1,save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
  return {core,player,ctx,jobs,scripts,resolvePositions,advance(ms){clock+=ms;},draw(options){return core.drawWorldVisual(ctx,{...pose,...options},player);}};
 }
 function visual(label,omitted=[]){
- return {released:false,draws:[],coverage:[{omitted,slotResolution:Object.fromEntries(omitted.map(slot=>[slot,{state:'load-failed'}]))}],
+ return {released:false,byteSize:128,draws:[],coverage:[{omitted,slotResolution:Object.fromEntries(omitted.map(slot=>[slot,{state:'load-failed'}]))}],
   draw(ctx,_player,options){assert.equal(this.released,false);this.draws.push(options);ctx.frames.push(label);return true;},
   release(){this.released=true;}};
 }
@@ -216,7 +217,7 @@ test('the first ready frame appears while the remaining directional poses warm i
   const job=jobs[index];
   assert(job,'each planned pose launches in sequence');
   if(index===1)assert.deepEqual([job.requested.options.action,job.requested.options.direction],['walk','east']);
-  assert.equal(jobs.length,index+1);
+  assert.ok(jobs.length-index<=2,'one background lane and one foreground lane');
   const o=job.requested.options;
   assert.equal(job.options.compactFrames,true);
   job.resolve(visual(o.action+'/'+o.direction));
@@ -264,20 +265,37 @@ test('cold attacks during a turn use ready HD while their exact pose is queued',
  assert.equal(draw(attack),true);
  assert.equal(core.worldVisual().displayed.exact,false);
  assert.equal(ctx.frames.at(-1),'south idle');
- assert.equal(jobs[1].requested.options.direction,'south');
- jobs[1].resolve(visual('south walk'));
  await settle();
- assert.equal(jobs[2].requested.options.action,'attack');
- assert.equal(jobs[2].requested.options.direction,'north');
- jobs[2].resolve(visual('north attack'));
+ const north=jobs.find(job=>job.requested.options.action==='attack'&&job.requested.options.direction==='north');
+ assert.ok(north,'the attack starts in the foreground without waiting for the background queue');
+ north.resolve(visual('north attack'));
  await settle();
  assert.equal(draw(attack),true);
  assert.equal(core.worldVisual().displayed.exact,true);
  assert.equal(ctx.frames.at(-1),'north attack');
  assert.equal(draw({action:'idle',direction:'east'}),true);
  assert.equal(core.worldVisual().displayed.exact,false);
- assert.equal(ctx.frames.at(-1),'north attack');
+ assert.equal(ctx.frames.at(-1),'south idle','the previous attack cannot persist after a request for a new idle');
  core.clearWorldVisual();
+});
+
+test('a prioritized fruit pose can prepare beside an unfinished background pose',async()=>{
+ const {core,player,jobs}=fixture();
+ const pose={action:'attack-unarmed',direction:'north',weaponless:true,prioritize:true};
+ core.primeWorldVisual(player,{direction:'south',actions:[{action:pose.action,weaponless:true,essential:true}]});
+ await settle();
+ assert.equal(jobs.length,1);
+ assert.equal(core.combatVisualState(player,pose),'loading');
+ await settle();
+ assert.equal(jobs.length,2);
+ assert.equal(jobs[1].requested.options.action,pose.action);
+ assert.equal(jobs[1].requested.options.direction,pose.direction);
+ jobs[1].resolve(visual('north fruit cast'));
+ await settle();
+ assert.equal(core.combatVisualState(player,pose),'ready');
+ core.clearWorldVisual();
+ jobs[0].resolve(visual('stale background'));
+ await settle();
 });
 
 test('a weaponless cast is ready only after its exact clip has been prepared',async()=>{

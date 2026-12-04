@@ -19,7 +19,7 @@ type WeekRow={week_start:string;issued_at:Date;spec:Spec;progress:Partial<Record
 type Event={id:string;kind:'kill'|'donation'|'prison'|'weekly-boss';amount?:number;floor?:number;area?:string|null;monster?:string;level?:number};
 export type ProfessionKill={id:string;area:string|null;monster:{type:string;level:number}};
 
-const maxExperience=professionRules.xp[professionRules.xp.length-1]!,windowDays=7,ms=1000;
+const maxExperience=professionRules.xp[professionRules.xp.length-1]!,ms=1000;
 const available=async(client:PoolClient)=>Boolean((await client.query("SELECT to_regclass('mare_game.character_professions') present")).rows[0]?.present);
 async function choice(client:PoolClient,id:string,lock:boolean){
  return (await client.query<ChoiceRow>("SELECT profession,experience,chosen_at,clock_timestamp() now FROM mare_game.character_professions WHERE character_id=$1"+(lock?' FOR UPDATE':''),[id])).rows[0];
@@ -158,17 +158,14 @@ export async function readProfession(client:PoolClient,id:string){
  const selected=await choice(client,id,true),xp=selected?.experience??0,level=professionLevel(xp);
  const choices=professionIds.map(key=>({id:key,...professions[key]}));
  const base={profession:selected?.profession??null,level,experience:xp,levelStartXp:professionRules.xp[level-1]!,nextLevelXp:professionRules.xp[level]??null,choices};
- if(!selected)return {...base,week:null,history:[],futureBoss:{title:'Boss Semanal',enabled:false}};
+ if(!selected)return {...base,week:null,futureBoss:{title:'Boss Semanal',enabled:false}};
  const current=await ensureWeek(client,id,selected,selected.now),period=professionWeek(selected.now.getTime()),selectedSpec=professions[selected.profession];
- const [record,membership]=await Promise.all([
-  client.query<{weekStart:string;objective:ObjectiveId;xp:number;creditedAt:Date}>(`
-   SELECT week_start::text "weekStart",objective,amount xp,credited_at "creditedAt"
-   FROM mare_game.profession_xp WHERE character_id=$1 ORDER BY week_start DESC,credited_at DESC,objective LIMIT $2`,[id,windowDays*5]),
+ const futureBoss={title:selectedSpec.titles.boss,enabled:Boolean(current?.spec.targets.boss)};
+ if(!current)return {...base,week:null,futureBoss};
+ const [credited,membership]=await Promise.all([
+  client.query<{total:number}>( `SELECT COALESCE(sum(amount),0)::int AS total FROM mare_game.profession_xp WHERE character_id=$1 AND week_start=$2`,[id,period.key]),
   client.query<{member:boolean}>('SELECT EXISTS(SELECT 1 FROM mare_game.crew_members WHERE character_id=$1) member',[id]),
  ]);
- const history=record.rows.map(row=>({...row,title:selectedSpec.titles[row.objective]}));
- const futureBoss={title:selectedSpec.titles.boss,enabled:Boolean(current?.spec.targets.boss)};
- if(!current)return {...base,week:null,history,futureBoss};
  const {spec,progress}=current,{target,floor}=spec,member=membership.rows[0]?.member===true;
  const quota=spec.targets.donation&&member?Math.max(0,crewDonationPolicy.dailyLimit-await donatedToday(client,id,selected.now)):null;
  const descriptions:Record<ObjectiveId,string>={
@@ -178,7 +175,7 @@ export async function readProfession(client:PoolClient,id:string){
   prison:floor.kind==='floor'?`${floor.revisit?'Revisite':'Conclua'} o andar ${floor.floor} de Impel Down.`:`${floor.reason} Patrulhe ${target.areaName} e derrote ${target.monsterName}.`,
   boss:'Conclua três vitórias elegíveis do Boss Semanal nesta semana.',
  };
- const earnedXp=history.filter(row=>row.weekStart===period.key).reduce((total,row)=>total+row.xp,0);
+ const earnedXp=credited.rows[0]!.total;
  const objectives=objectiveIds.filter(id=>spec.targets[id]!==undefined).map(id=>{
   const goal=spec.targets[id]!,count=progress[id]??0;
   return {id,title:selectedSpec.titles[id],description:descriptions[id],progress:count,target:goal,xp:spec.xp[id],status:count>=goal?'complete':'active',available:id!=='donation'||member,
@@ -187,5 +184,5 @@ export async function readProfession(client:PoolClient,id:string){
    ...(id==='donation'?{dailyRemaining:quota,nextQuotaAt:new Date((Math.floor(selected.now.getTime()/(crewDonationPolicy.periodSeconds*ms))+1)*crewDonationPolicy.periodSeconds*ms).toISOString()}:{}),
   };
  });
- return {...base,week:{startAt:new Date(period.start).toISOString(),endAt:new Date(period.end).toISOString(),earnedXp,limit:professionRules.weeklyLimit,objectives},history,futureBoss};
+ return {...base,week:{startAt:new Date(period.start).toISOString(),endAt:new Date(period.end).toISOString(),earnedXp,limit:professionRules.weeklyLimit,objectives},futureBoss};
 }

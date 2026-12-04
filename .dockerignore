@@ -110,6 +110,8 @@
 !world-system.js
 !archipelago.js
 !world-battle.cjs
+!kingdom-war.js
+!kingdom-war-combat.cjs
 !hunt-system.js
 !monster-behavior.js
 !monster-catalog.js
