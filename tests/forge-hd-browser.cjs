@@ -162,7 +162,12 @@ await p.locator('[data-forge-tab=fusion]').click();await p.locator('[data-forge-
 assert.equal(await p.locator('[data-fusion-base-stat=attack]').innerText(),'—');
 await p.locator('[data-forge-auto]').click();
 const expected=await p.evaluate(()=>{const q=__forgeQA,F=MareForge,plan=F.equipmentFusion(q.game,q.ui.fusionIds,q.ui.outputSlot,q.defs);return F.itemStats({def:plan.def,level:plan.level,rarity:plan.target,plus:0,extras:[]},q.defs)});
-for(const k of ['attack','defense','hp'])assert.equal(Number((await p.locator('[data-fusion-base-stat='+k+']').innerText()).replace(/\D/g,'')),expected[k]);
+// Fusion stats use the game's integer display convention for equipment attributes.
+const formatFusionStat=value=>Math.floor(value).toLocaleString('pt-BR');
+for(const k of ['attack','defense','hp']){
+ const observed=await p.locator('[data-fusion-base-stat='+k+']').innerText();
+ assert.equal(observed,formatFusionStat(expected[k]),'Fusion preview shows the calculated '+k);
+}
 assert.ok((await p.locator('.forge-fusion-stat-preview').innerText()).includes('sem os extras sorteados'));
 await p.evaluate(()=>{const old=Math.random;Math.random=()=>{throw Error('Visual preview must not draw RNG')};try{__forgeQA.render()}finally{Math.random=old}});
 let buttonBox=await p.locator('[data-forge-action=fuseEquipment]').boundingBox();assert.ok(buttonBox.y+buttonBox.height<=940);

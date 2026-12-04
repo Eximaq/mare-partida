@@ -79,9 +79,16 @@ with sync_playwright() as p:
  q.clock.pause_at(q.evaluate("Date.now()+100"))
  before=saved(q);vp=q.locator('.constellation-viewport')
  q.locator('[data-tree-zoom=fit]').click();check_overview(q);fitted=scale(q)
- assert q.locator('[data-tree-zoom=out]').is_disabled()
- q.locator('[data-tree-zoom=in]').click();assert scale(q)>fitted and scale(q)>=58
- q.locator('[data-tree-zoom=out]').click();assert scale(q)==58
+ zoom_in=q.locator('[data-tree-zoom=in]')
+ zoom_out=q.locator('[data-tree-zoom=out]')
+ assert zoom_out.is_disabled()
+ zoom_in.click();assert scale(q)>fitted and scale(q)>=58
+ # An overview below the manual range can land exactly on the floor on the first click.
+ if zoom_out.is_disabled():
+  assert scale(q)==58
+  zoom_in.click()
+ assert zoom_out.is_enabled()
+ zoom_out.click();assert scale(q)==58 and zoom_out.is_disabled()
  vp.focus()
  for _ in range(12):q.keyboard.press('-')
  assert scale(q)==58
