@@ -328,9 +328,6 @@
   <script defer src="weekly-admirals.js"></script>
   <script defer src="weekly-admiral-art.js"></script>
   <script defer src="weekly-boss-ui.js"></script>
-  <link rel="stylesheet" href="kingdom-war-ui.css">
-  <script defer src="kingdom-war.js"></script>
-  <script defer src="kingdom-war-ui.js"></script>
   <link rel="stylesheet" href="god-valley-war-ui.css">
   <script defer src="god-valley-war-ui.js"></script>
   <script defer src="sword-compendium-ui.js"></script>
@@ -368,10 +365,6 @@
   <link rel="stylesheet" href="nautical-windows.css">
   <link rel="stylesheet" href="hud-glass.css">
   <link rel="stylesheet" href="hud-mobile.css" media="(max-width: 760px), (max-width: 950px) and (max-height: 520px)">
-  <link rel="stylesheet" href="rebrand-v4.css">
-  <link rel="stylesheet" href="rebrand-progression.css">
-  <link rel="stylesheet" href="rebrand-social.css">
-  <link rel="stylesheet" href="rebrand-adventures.css">
 </head>
 <body>
   <section id="gameLoading" aria-labelledby="loading-title" data-state="loading">
@@ -616,20 +609,11 @@
   </div>
   <dialog id="cobyOfferDialog" class="coby-offer-dialog" aria-label="Oferta de Coby — Visual Completo">
     <div class="coby-offer-toolbar">
-      <h2>Coby — Visual Completo</h2>
       <button type="button" id="cobyOfferClose" aria-label="Fechar oferta" autofocus>×</button>
     </div>
-    <div class="coby-offer-content">
-      <div class="coby-offer-art">
-        <img id="cobyOfferArt" data-src="assets/ui/coby-offer/offer.png" width="1122" height="1402" alt="Coby da Tripulação da Alvida." draggable="false">
-      </div>
-      <section class="coby-offer-copy" aria-label="Detalhes do visual">
-        <h3>Coby</h3><p class="coby-offer-crew">Tripulação da Alvida</p>
-        <ul class="coby-offer-tags"><li>Visual completo</li><li>Todas as classes</li><li>Negociável</li></ul>
-        <p>Altera a aparência e as animações.<br>Preserva os atributos e as habilidades.</p>
-        <div class="coby-offer-price"><strong id="cobyOfferPrice"></strong><small>Entrega na mochila</small></div>
-        <button type="button" id="cobyOfferBuy" aria-describedby="cobyOfferStatus cobyOfferPrice" disabled>Comprar</button>
-      </section>
+    <div class="coby-offer-art">
+      <img id="cobyOfferArt" data-src="assets/ui/coby-offer/offer.png" width="1122" height="1402" alt="Coby da Tripulação da Alvida. Visual Completo para todas as classes." draggable="false">
+      <button type="button" id="cobyOfferBuy" aria-describedby="cobyOfferStatus" disabled></button>
     </div>
     <p id="cobyOfferStatus" class="coby-offer-status" role="status" aria-live="polite"></p>
   </dialog>

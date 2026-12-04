@@ -3,11 +3,6 @@
  const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const P=()=>root.MareHakiProgression;
  const icon=id=>`<img class="haki-icon" src="${id==='book'?'assets/ui/items-pixellab/book.png':'assets/haki/mastery/'+id+'.png'}" alt="" draggable="false">`;
- function requirements(game){
-  const rules=root.MareHaki.rules,level=Number(game.level)||1,book=game.has_haki_unlocked===true;
-  const row=(name,met,art,note='')=>`<section class="hm-access-row" data-requirement-met="${met}">${art}<div><strong>${name}</strong>${note?`<small>${note}</small>`:''}</div><b>${met?'Atendido':'Não atendido'}</b></section>`;
-  return `<div class="hm-access-requirements">${row('Nível '+rules.level,level>=rules.level,'<img src="assets/ui/character-studio/steps/class.png" alt="" width="36" height="36">','Seu nível: '+level)}${row('Consumir um Livro da Vontade',book,icon('book'))}<section class="hm-access-source"><h3>Onde obter o livro</h3><ul><li>Baú de Don Krieg (nível 50).</li><li>${(rules.bookChance*100).toLocaleString('pt-BR')}% de chance em chefes de mundo aberto ou diários de nível ${rules.minBossLevel} ou superior.</li></ul></section></div>`;
- }
  const labels={physicalBonus:'Ataque físico (passivo)',elementalBonus:'Ataque elemental (passivo)',defenseBonus:'Defesa (passivo)',penetrationBonus:'Penetração sobre a margem (passivo)',accuracyBonus:'Precisão sobre a margem (passivo)',evasionBonus:'Esquiva sobre a margem (passivo)',penetration:'Penetração física',defense:'Defesa',accuracy:'Precisão',evasion:'Esquiva',stun:'Atordoamento em comuns',bossReduction:'Redução ATQ/DEF de chefes',bossDuration:'Duração em chefes',radius:'Alcance'};
  const value=(key,n)=>key==='radius'?Math.round(n)+' px':['stun','bossDuration'].includes(key)?Number(n.toFixed(2))+' s':'+'+Number((n*100).toFixed(2))+(key.endsWith('Bonus')||key==='defense'||key==='bossReduction'?'%':' pp');
  const effectRows=(node,rank)=>Object.entries(node.effects).map(([key,n])=>`<li><span>${labels[key]}</span><b>${value(key,n*rank/node.max)}</b></li>`).join('');
@@ -91,5 +86,5 @@
   }
   for(const balance of body.querySelectorAll('[data-haki-balance]'))balance.textContent=P().quantity(g,balance.dataset.hakiBalance,defs,{includeLocked:true});
  }
- root.MareHakiUI={render,refresh,icon,unmount,requirements};
+ root.MareHakiUI={render,refresh,icon,unmount};
 })(globalThis);

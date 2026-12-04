@@ -1,5 +1,5 @@
 'use strict';
-// Real contract board: viewport bounds, period controls and professional ledger at standard device sizes.
+// Real contract board: inventory dimensions, period controls and professional ledger at standard device sizes.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -35,13 +35,11 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
     }
     await page.waitForFunction(()=>document.querySelectorAll('.toast').length===0);
     for(const [width,height] of sizes) {
-      await page.mouse.move(0,0);await page.setViewportSize({width,height});await open('contracts');
+      await page.mouse.move(0,0);await page.setViewportSize({width,height});await open('inventory');
+      const box=await page.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;});
+      const inventory=await box.jsonValue();await box.dispose();await open('contracts');
       const dialog=await page.locator('#panelOverlay > .dialog').boundingBox();
-      // V4 gives each destination its own frame; both dimensions must still fit
-      // the viewport and leave the close control inside the visible dialog.
-      assert(dialog&&dialog.width>0&&dialog.height>0&&dialog.x>=-1&&dialog.y>=-1&&dialog.x+dialog.width<=width+1&&dialog.y+dialog.height<=height+1,'contract frame fits '+width+' '+JSON.stringify(dialog));
-      const close=await page.locator('#closePanel').boundingBox();
-      assert(close&&close.x>=dialog.x&&close.y>=dialog.y&&close.x+close.width<=dialog.x+dialog.width+1&&close.y+close.height<=dialog.y+dialog.height+1,'close control stays visible '+width);
+      assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,'inventory frame parity '+width+' '+JSON.stringify({inventory,dialog}));
       for(const period of ['daily','weekly','journey','monthly']) {
         await page.locator('[data-contract-period='+period+']').click();
         await noOverflow();
@@ -60,12 +58,11 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
         board.querySelectorAll('[data-contract-period]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.contractPeriod==='professional')));
         board.querySelector('.contracts-list').innerHTML=MareCrewUI.contracts({profession:'navigator',week:{earnedXp:250,limit:1000,endAt:'2026-12-01',objectives:[{id:'donation',title:'Fundo de Opera\u00e7\u00f5es',description:'Doe Berry \u00e0 tesouraria da sua tripula\u00e7\u00e3o.',progress:3500,target:3500,xp:150,status:'complete'},{id:'hunt',title:'Ordem de Intercepta\u00e7\u00e3o',description:'Derrote monstros de n\u00edvel 18 em mapas de ca\u00e7a acess\u00edveis.',progress:54,target:8321,xp:250}]},history:[]});
       });
-      await page.locator('[data-contract-period=professional]').scrollIntoViewIfNeeded();
       await noOverflow();
       assert(await page.locator('.contracts-board').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'professional overflow '+width);
       assert(await page.locator('.crew-objective').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)),'professional cards fit '+width);
       await page.screenshot({path:path.join(out,'professional-'+width+'.png')});
     }
-    assert.deepEqual(errors,[]);console.log('PASS contracts glass: bounded V4 frame, all periods, professional cards, no clipped content in 8 viewports.');
+    assert.deepEqual(errors,[]);console.log('PASS contracts glass: inventory frame parity, all periods, professional cards, no clipped content in 8 viewports.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});

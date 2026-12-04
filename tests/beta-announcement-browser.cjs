@@ -52,7 +52,7 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   await page.locator('#gameLoading').waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:90000});
   const trigger=page.locator('#betaAnnouncementToggle'),dialog=page.locator('#betaAnnouncementDialog');
-  const art=dialog.locator('.beta-supporter-portrait img'),donate=dialog.getByRole('button',{name:'Doar agora'}),close=dialog.getByRole('button',{name:'Fechar divulgação do BETA'});
+  const art=dialog.locator('.beta-art img'),donate=dialog.getByRole('button',{name:'Doar agora'}),close=dialog.getByRole('button',{name:'Fechar divulgação do BETA'});
   await page.evaluate(()=>document.getElementById('worldCanvas').addEventListener('pointerdown',()=>window.__mapClicks=(window.__mapClicks||0)+1));
   for(const [width,height] of [[1366,768],[390,844],[320,740],[844,390]]){
    await page.setViewportSize({width,height});
@@ -78,16 +78,13 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    await page.screenshot({path:path.join(out,'beta-hud-'+width+'.png')});
    await trigger.click();
    await art.evaluate(img=>img.decode());
-   const frame=await dialog.locator('.beta-supporter-portrait').boundingBox(),closeBox=await close.boundingBox();
+   const frame=await art.boundingBox(),hit=await donate.boundingBox(),closeBox=await close.boundingBox();
    assert.equal(await art.evaluate(el=>el.naturalWidth),1254);
-   assert(frame.x>=0&&frame.x+frame.width<=width,'original Luffy illustration fits the dialog '+width);
+   assert(Math.abs(frame.width-frame.height)<.05&&frame.x>=0&&frame.y>=0&&frame.x+frame.width<=width&&frame.y+frame.height<=height,'poster entirely visible '+width);
    assert(closeBox.y+closeBox.height<=frame.y,'close outside artwork '+width);
-   assert.equal(await dialog.locator('.beta-benefits-list li').count(),4,'four readable benefits');
-   assert.match(await dialog.locator('.beta-supporter-character').textContent(),/Navegante BETA/);
-   assert.equal(await donate.evaluate(e=>getComputedStyle(e).position),'static','donation action is a real layout control');
-   assert(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'dialog has no horizontal overflow '+width);
-   await donate.scrollIntoViewIfNeeded();
-   if(width===1366)await donate.click();else await donate.tap();
+   assert(Math.abs((hit.x-frame.x)/frame.width-.1962)<.002&&Math.abs((hit.y-frame.y)/frame.height-.8294)<.002,'hotspot follows poster '+width);
+   if(width===1366)await page.mouse.click(frame.x+frame.width*.50,frame.y+frame.height*.89);
+   else await page.touchscreen.tap(frame.x+frame.width*.50,frame.y+frame.height*.89);
    assert.equal(await dialog.getByRole('status').textContent(),'A página de recarga será disponibilizada em breve.');
    await page.mouse.click(1,1);
    assert(await dialog.isVisible(),'backdrop click remains isolated');
@@ -107,6 +104,6 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
   await demo.locator('#characterName').waitFor({state:'attached'});
   assert.equal(await demo.locator('#betaAnnouncementToggle').count(),0);
   await demo.close();
-  console.log('PASS BETA online: original art, four benefits, native action, HUD, Escape, responsive dialog and no game commands.');
+  console.log('PASS BETA online: original files, HUD, native dialog, Escape, after/below placement, hotspot and no game commands.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

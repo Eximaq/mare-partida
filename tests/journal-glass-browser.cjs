@@ -12,24 +12,20 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__journalQA);
   await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
-   await p.setViewportSize({width,height});
+   await p.setViewportSize({width,height});await p.evaluate(()=>__journalQA.open('inventory'));
+   const inventory=await(await p.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;})).jsonValue();
    await p.evaluate(()=>__journalQA.open('journal'));await p.waitForSelector('.captain-news-item');await p.evaluate(()=>document.fonts.ready);
    const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();
-   assert(r&&r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1,'Journal frame fits viewport '+width);
+   assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-inventory.height)<2,'Journal matches inventory at '+width);
+   assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1);
    assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),'Only news scrolls at '+width);
    assert(await p.locator('.captain-morgan').evaluate(e=>e.complete&&e.naturalWidth>0),'Approved Morgan art loads');
    assert(await p.locator('.captain-news-item').evaluateAll(es=>es.every(e=>e.scrollHeight<=e.clientHeight+1)),'Each news card contains its complete text');
    for(const tab of ['event','update','notice','all']){
     await p.locator('[data-journal-tab='+tab+']').click();
-    const current=await panel.boundingBox();
-    assert(['x','y','width','height'].every(key=>Math.abs(current[key]-r[key])<2),'Journal frame remains stable across filters '+width+' '+tab);
     assert.equal(await p.locator('[data-journal-tab='+tab+']').getAttribute('aria-pressed'),'true');
-    assert.equal(await p.locator('[data-journal-tab][aria-pressed=true]').count(),1,'Exactly one news filter is active');
     assert.equal(await p.locator('.captain-news-item').count(),tab==='all'?18:6);
-    const editorial=await p.locator('.captain-editorial').boundingBox(),filters=await p.locator('.captain-journal > .captain-tabs').boundingBox(),news=await p.locator('.captain-news').boundingBox();
-    assert(editorial.y+editorial.height<=filters.y+1&&filters.y+filters.height<=news.y+1,'V4 journal keeps editorial, filters and readable news in order '+width+' '+tab);
-    assert(news.height>0&&news.y+news.height<=current.y+current.height+1,'News viewport remains inside the journal frame');
    }
    await p.locator('.captain-news').evaluate(e=>{e.scrollTop=e.scrollHeight;});
    assert(await p.locator('.captain-news-item').last().isVisible());
@@ -37,6 +33,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await p.locator('.captain-news').evaluate(e=>{e.scrollTop=0;});await p.mouse.move(1,1);
    await p.screenshot({path:path.join(out,'journal-'+width+'.png')});
   }
-  assert.deepEqual(errors,[]);console.log('PASS journal V4: stable frame in eight viewports, editorial/filter/feed composition, original art, all filters and contained news scrolling.');
+  assert.deepEqual(errors,[]);console.log('PASS journal glass: inventory dimensions, eight viewports, original art, all filters and contained news scrolling.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

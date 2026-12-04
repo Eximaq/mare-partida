@@ -41,7 +41,7 @@
     entry.innerHTML='<img class="war-menu-icon" src="assets/ui/crew/command-2.png" alt=""><span>Guerra dos Reinos <small>East Blue</small></span>';
     menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='event-dialog kingdom-war';dialog.setAttribute('aria-labelledby','kingdomWarTitle');
-    dialog.innerHTML='<header class="war-header"><div class="war-title"><h2 id="kingdomWarTitle">Guerra dos Reinos</h2><p>East Blue</p></div><div class="war-header-tools">'+
+    dialog.innerHTML='<header class="war-header"><div class="war-title"><p>Guerra dos Reinos</p><h2 id="kingdomWarTitle">East Blue</h2></div><div class="war-header-tools">'+
       '<p class="war-clock"><strong data-war-phase>Carregando…</strong><time></time></p><nav aria-label="Seções da Guerra dos Reinos" class="war-tabs">'+
       '<button type="button" data-war-view="map" aria-controls="kingdomWarMap" aria-pressed="true">Mapa</button>'+
       '<button type="button" data-war-view="ranking" aria-controls="kingdomWarRanking" aria-pressed="false">Classificação</button></nav>'+
@@ -158,7 +158,7 @@
         const status=final?'Resultado definitivo':'Domínio atual';
         const rankRows=standings.map(c=>{
           const ally=crew(crew(c.id)?.ally),faction=factions[c.faction]??'';
-          return '<li data-faction="'+esc(c.faction??'neutral')+'"><span class="war-placement">'+(final?c.rank+'º':'•')+'</span>'+flag(c.flag)+
+          return '<li><span class="war-placement">'+(final?c.rank+'º':'•')+'</span>'+flag(c.flag)+
             '<span class="war-crew-name"><b>'+esc((c.tag?'['+c.tag+'] ':'')+c.name)+'</b><small>'+esc(faction+(ally?' · Aliada: '+ally.name:''))+'</small></span>'+
             '<span class="war-held"><b>'+c.islands.length+'</b> '+(c.islands.length===1?'ilha':'ilhas')+
             '<small>'+esc(c.islands.map(label).join(', ')||'Sem domínio')+'</small></span></li>';

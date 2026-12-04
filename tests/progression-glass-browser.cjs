@@ -1,5 +1,5 @@
 'use strict';
-// Real game layout: each V4 progression frame fits the viewport without clipping controls.
+// Real game layout: both progression windows must match the inventory frame without clipping controls.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -38,16 +38,14 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
     await open('inventory');await page.locator('[data-item=glass-haki-book]').click();await page.locator('[data-use-haki-book]').click();await page.locator('[data-confirm-accept]').click();
     await page.waitForFunction(()=>document.querySelectorAll('.toast').length===0);
     for(const [width,height] of sizes) {
-      await page.mouse.move(0,0);await page.setViewportSize({width,height});
+      await page.mouse.move(0,0);await page.setViewportSize({width,height});await open('inventory');
+      await page.locator('.op-inventory-shell').evaluate(async e=>{await Promise.all(e.getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{})));});
+      const box=await page.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;});
+      const inventory=await box.jsonValue();await box.dispose();
       for(const panel of ['achievements','haki']) {
         await page.evaluate(p=>p==='haki'?__characterGlassQA.openPanel('haki'):__characterGlassQA.openPanel('character',p),panel);
         const dialog=await page.locator('#panelOverlay > .dialog').boundingBox();
-        // V4 gives each family its own frame; the frame and its close control
-        // must remain entirely visible and usable at every supported size.
-        assert(dialog&&dialog.width>0&&dialog.height>0&&dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=width+1&&dialog.y+dialog.height<=height+1,panel+' frame fits '+width+' '+JSON.stringify(dialog));
-        const close=await page.locator('#closePanel').boundingBox();
-        assert(close&&close.x>=dialog.x&&close.y>=dialog.y&&close.x+close.width<=dialog.x+dialog.width+1&&close.y+close.height<=dialog.y+dialog.height+1,panel+' close control stays visible '+width);
-        await page.locator('#closePanel').click({trial:true});
+        assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,panel+' inventory frame parity '+width+' '+JSON.stringify({inventory,dialog}));
         await noOverflow();
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),panel+' outer body must not scroll '+width);
         assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
@@ -68,6 +66,6 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
         await page.screenshot({path:path.join(out,panel+'-'+width+'.png')});
       }
     }
-    assert.deepEqual(errors,[]);console.log('PASS progression glass: bounded V4 frames and usable close controls in 8 viewports; filters, Haki nodes and mobile navigation; no clipped cards or outer scrolling.');
+    assert.deepEqual(errors,[]);console.log('PASS progression glass: both frames match inventory in 8 viewports; filters, Haki nodes and mobile navigation; no clipped cards or outer scrolling.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});

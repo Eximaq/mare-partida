@@ -1,5 +1,5 @@
 'use strict';
-// The V4 selection keeps the roster, boss portrait and gated entry inside the viewport.
+// The real selection must fit the inventory frame and keep entry reachable.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const out=process.env.MARE_QA_DIR||'tmp/dungeons-glass';
 (async()=>{
@@ -19,10 +19,15 @@ const out=process.env.MARE_QA_DIR||'tmp/dungeons-glass';
   const state=()=>p.evaluate(()=>JSON.stringify({gold:__dungeonsGlassQA.game.gold,xp:__dungeonsGlassQA.game.xp,items:__dungeonsGlassQA.game.inventory,dungeons:__dungeonsGlassQA.game.bossDungeons}));
   await open('dungeons');const initial=await state();
   for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
-   await p.setViewportSize({width,height});
+   await p.setViewportSize({width,height});await open('inventory');
+   // Inventory may be replaced by its resize observer; read a visible rectangle atomically.
+   const inventory=await (await p.waitForFunction(()=>{
+    const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();
+    return r?.width&&r?.height?r.toJSON():false;
+   })).jsonValue();
    await open('dungeons');await p.evaluate(()=>document.fonts.ready);
    const dialog=await p.locator('#panelOverlay > .dialog').boundingBox();
-   assert(dialog.width<=1181&&dialog.height<=761,'Dungeon window follows its V4 maximum size at '+width);
+   assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,'Dungeon window matches inventory at '+width);
    assert.equal(await p.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
    assert(dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=width+1&&dialog.y+dialog.height<=height+1);
    assert.equal(await p.locator('[data-dungeon-select]').count(),18);
@@ -35,13 +40,13 @@ const out=process.env.MARE_QA_DIR||'tmp/dungeons-glass';
     assert(await enter.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Entry is not covered');
    }
    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),'No outer scroll at '+width);
-   assert(await p.locator('.dungeon-brief').evaluate(e=>{const r=e.getBoundingClientRect(),n=e.querySelector('b').getBoundingClientRect();return n.right<=r.right&&e.scrollWidth<=e.clientWidth+1;}),'Recommended level in the encounter summary is not clipped');
+   assert(await p.locator('.dungeon-recommended').evaluate(e=>{const r=e.getBoundingClientRect(),n=e.querySelector('strong').getBoundingClientRect();return n.right<=r.right&&e.scrollWidth<=e.clientWidth+1;}),'Recommended level is not clipped');
    await p.locator('.dungeon-selected-portrait').evaluate(e=>e.decode());
    await p.screenshot({path:path.join(out,'dungeons-'+width+'.png')});
   }
   assert.equal(await state(),initial,'Browsing bosses does not mutate progress or rewards');
   await p.locator('#closePanel').click();assert(await p.locator('#panelOverlay').isHidden());
   assert.deepEqual(errors,[]);
-  console.log('PASS dungeons V4: bounded window in eight viewports, eighteen selectable bosses, gated entry visible, readable encounter summary, no outer scroll, selection preserves rewards.');
+  console.log('PASS dungeons glass: inventory dimensions in eight viewports, eighteen selectable bosses, gated entry visible, no outer scroll, selection preserves rewards.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

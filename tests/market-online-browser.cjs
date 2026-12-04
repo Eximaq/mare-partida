@@ -64,17 +64,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     if(view==='purchases')return {...summary,entries:bought&&(!q.has('listingId')||q.get('listingId')===listingId)?[{id:listingId,listing:direct,buyer:actor,gross:19000,fee:1900,net:17100,soldAt:now,mailId,deliveredAt:null}]:[]};
     throw new Error('Unexpected view '+view);
   };
-  const screenshot=async file=>{
-    await page.waitForFunction(()=>{
-      const body=document.querySelector('#panelOverlay:not(.hidden) #dialogBody');if(!body)return true;
-      const bounds=body.getBoundingClientRect();
-      return [...body.querySelectorAll('img')].filter(img=>{
-        const r=img.getBoundingClientRect();
-        return r.width>0&&r.height>0&&r.bottom>Math.max(0,bounds.top)&&r.top<Math.min(innerHeight,bounds.bottom)&&r.right>Math.max(0,bounds.left)&&r.left<Math.min(innerWidth,bounds.right);
-      }).every(img=>img.complete&&img.naturalWidth>0);
-    });
-    await page.screenshot({path:path.join(out,file)});
-  };
+  const screenshot=file=>page.screenshot({path:path.join(out,file)});
   const tab=title=>page.locator('.market-tabs').getByRole('button',{name:title,exact:true});
   const confirm=()=>page.locator('[data-confirm-accept]');
   const cmd=kind=>commands.find(c=>c.payload?.kind===kind)?.payload;
@@ -90,9 +80,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.route(url,async r=>{
       const response=await r.fetch(),html=await response.text();
       const scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
-      // Match the gateway: account styles load before the game styles and bound the BETA dock.
-      const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
-      await r.fulfill({response,body:styled.includes('account-client/game-session.js')?styled:styled.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
+      await r.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
     });
     // Reach the real NPC interaction function without depending on camera coordinates.
     await page.route(new URL('game.js',url).href+'*',async r=>{
@@ -109,7 +97,6 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
       if(p.endsWith('/auth/csrf'))return reply({csrfToken:'fixture'});
       if(p.endsWith('/online-state'))return reply(wire);
       if(p.endsWith('/control')||p.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
-      if(p==='/v1/characters/'+actor.id+'/kingdom-war'&&r.request().method()==='GET')return r.fulfill({status:404,json:{error:'not_found'}});
       if(p.endsWith('/market')){
         queries.push(Object.fromEntries(q));
         return reply(marketData(q.get('view')||'market',q));
@@ -141,8 +128,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert.equal(await page.locator('#mainMenu > [data-panel=market]').count(),0);
     await page.locator('#socialMenuTrigger').click();
     const menu=page.locator('#socialQuickMenu');
-    assert.equal(await menu.locator('[role=menuitem]:visible').count(),6,'the fixture exposes the six available Social destinations');
-    assert.equal(await menu.locator('[data-kairoseki-open]').isVisible(),false,'the Kairoseki entry remains hidden without shop data');
+    assert.equal(await menu.locator('[role=menuitem]').count(),6);
     assert.equal(await menu.locator('[data-social-open=messages]').count(),0);
     assert.equal(await menu.locator('[data-social-open=trade]').count(),1);
     await menu.getByRole('menuitem',{name:/Mercado dos Mares/i}).waitFor();
@@ -156,10 +142,8 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter,font:getComputedStyle(el.querySelector('.market-shell')).fontFamily};
     });
-    assert(glass.width>=1100&&glass.width<=1400&&glass.height>=650&&glass.height<=860,'Market V4 fits the full ledger: '+JSON.stringify(glass));
-    const composition=await page.locator('.market-workspace').evaluate(el=>{const a=el.querySelector('.market-filters').getBoundingClientRect(),b=el.querySelector('.market-results').getBoundingClientRect(),c=el.querySelector('.market-inspect').getBoundingClientRect();return {filtersAbove:a.bottom<=b.top,sharedRow:Math.abs(b.top-c.top)<2,independentColumns:b.right<=c.left,filtersSpan:a.width>=b.width+c.width};});
-    assert(Object.values(composition).every(Boolean),'V4 filters span the two independent list/detail columns: '+JSON.stringify(composition));
-    assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert(parseFloat(glass.radius)>=6&&parseFloat(glass.radius)<=20);assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
+    assert(Math.abs(glass.width-1180)<2&&Math.abs(glass.height-702)<2,'Market shares inventory dimensions: '+JSON.stringify(glass));
+    assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
     const buyVisible=await page.getByRole('button',{name:'Comprar',exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.market-scroll').getBoundingClientRect().bottom);
     assert(buyVisible,'Desktop purchase action is visible without scrolling');
     await screenshot('02-mercado.png');
@@ -253,9 +237,9 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.locator('.market-listing[data-market-id="'+listingId+'"]').click();
     await page.getByRole('button',{name:'Comprar',exact:true}).click();
     await confirm().click();
-    // The account client automatically replays the retained intent after a lost response.
-    await page.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy&&!document.querySelector('.confirmation-overlay')&&document.querySelector('.market-notice')?.textContent.includes('Compra concluída'));
-    assert(droppedBuy,'The first purchase response was intentionally lost');
+    await page.waitForFunction(()=>MareGameSession.pending?.payload?.kind==='market_buy'&&!MareGameSession.busy&&!document.querySelector('.confirmation-overlay'));
+    await page.getByRole('button',{name:'Consultar operação'}).click();
+    await page.waitForFunction(()=>!MareGameSession.pending&&document.querySelector('.market-notice')?.textContent.includes('Operação consultada'));
     const attempts=commands.filter(c=>c.payload?.kind==='market_buy');
     assert.equal(attempts.length,2);
     assert.equal(attempts[0].requestId,attempts[1].requestId,'Recovery replays the original idempotency key');
@@ -269,7 +253,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert(queries.some(q=>q.view==='purchases'&&q.listingId===listingId));
     await screenshot('06-minhas-compras.png');
     await page.getByRole('button',{name:'Abrir Correio'}).click();
-    await page.locator('.mail-reading').getByRole('heading',{name:'Compra do Mercado',exact:true}).waitFor();
+    await page.getByText('Compra do Mercado',{exact:true}).waitFor();
     await page.locator('#closePanel').click();
     async function marketViews() {
       const views=[];

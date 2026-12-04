@@ -38,7 +38,7 @@ concurrency:
 jobs:
   talents:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
       MARE_TALENT_EVIDENCE: /tmp/mare-talent-visual
     steps:
@@ -60,26 +60,15 @@ jobs:
           python -m pip install playwright==1.63.0
           bash tools/install_ci_chromium.sh python -m playwright
       - name: Validar talentos e pacote público
-        id: talent_build
         run: |
           node --test tests/talent-system.test.cjs tests/talent-canvas.test.cjs tests/talent-hd.test.cjs tests/achievements-ultimates.test.cjs tests/ui-system.test.cjs
           python tools/build_pages.py --renderer-fixture
           python -m http.server 8123 --bind 127.0.0.1 > /tmp/mare-talent-http.log 2>&1 &
           sleep 2
-      # Each browser contract remains required, but its failure does not hide
-      # the independent canvas, touch, zoom or visual results in the same run.
-      - name: Talentos online — confirmação, recuperação e reset
-        if: ${{ !cancelled() && steps.talent_build.outcome == 'success' }}
-        run: MARE_TEST_URL=http://127.0.0.1:8123/ MARE_QA_DIR=/tmp/mare-talent-visual/online node tests/talents-online-browser.cjs
-      - name: Canvas — classes, persistência, DPR e toque
-        if: ${{ !cancelled() && steps.talent_build.outcome == 'success' }}
-        run: MARE_TEST_URL=http://127.0.0.1:8123/ python -X utf8 tests/talent_canvas_browser.py
-      - name: Arte — seleção, zoom e responsividade
-        if: ${{ !cancelled() && steps.talent_build.outcome == 'success' }}
-        run: MARE_TEST_URL=http://127.0.0.1:8123/dist/ python -X utf8 tests/talent_visual_browser.py
-      - name: Vidro — geometria das sete classes
-        if: ${{ !cancelled() && steps.talent_build.outcome == 'success' }}
-        run: MARE_TEST_URL=http://127.0.0.1:8123/dist/ MARE_QA_DIR=/tmp/mare-talent-visual/glass node tests/talents-glass-browser.cjs
+          MARE_TEST_URL=http://127.0.0.1:8123/ MARE_QA_DIR=/tmp/mare-talent-visual/online node tests/talents-online-browser.cjs
+          MARE_TEST_URL=http://127.0.0.1:8123/ python -X utf8 tests/talent_canvas_browser.py
+          MARE_TEST_URL=http://127.0.0.1:8123/dist/ python -X utf8 tests/talent_visual_browser.py
+          MARE_TEST_URL=http://127.0.0.1:8123/dist/ MARE_QA_DIR=/tmp/mare-talent-visual/glass node tests/talents-glass-browser.cjs
       - name: Capturas da árvore
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
