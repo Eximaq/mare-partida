@@ -16,7 +16,7 @@ global.MareReworkOutfitOverlayHD=runtime('player-rework-outfit-overlay-hd.js');
 global.MareReworkOutfitCarryOverlayHD=runtime('player-rework-outfit-carry-overlay-hd.js');
 const {create}=runtime('player-rework-native-hd.js');
 global.MareReworkZip=runtime('player-rework-zip.js');global.MareReworkHDAssets=runtime('player-rework-hd-assets.js');
-const make=(options={})=>{return create({fetchJSON:async p=>{const file=path.join(assetRoot,p);return JSON.parse(fs.existsSync(file)?fs.readFileSync(file):require('node:zlib').gunzipSync(fs.readFileSync(file+'.gz')));},loadImage:require(path.join(assetRoot,'tools/rework-hd-test-loader.cjs')).create(assetRoot),makeCanvas:cv.createCanvas,...options});};
+const make=(options={})=>{return create({fetchJSON:async p=>{const file=path.join(assetRoot,p);return JSON.parse(fs.existsSync(file)?fs.readFileSync(file):require('node:zlib').gunzipSync(fs.readFileSync(file+'.gz')));},loadImage:require('../tools/rework-hd-test-loader.cjs').create(assetRoot,root),makeCanvas:cv.createCanvas,...options});};
 
 global.MareCharacterAppearance=runtime('character-appearance.js');
 global.MareReworkEyeStylesHD=runtime('player-rework-eye-styles-hd.js');
