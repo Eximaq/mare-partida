@@ -40,7 +40,9 @@ concurrency:
 jobs:
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # The full viewport/reflow matrix takes about 12 minutes before the HD checks.
+    # Keep the entire suite and allow the HD pass plus normal runner variation.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -66,11 +68,17 @@ jobs:
         run: |
           python -m http.server 8123 --bind 127.0.0.1 > /tmp/mare-inventory-http.log 2>&1 &
           sleep 2
+          echo "Inventory phase: native item artwork"
           node --test tests/item-art.test.cjs
-          python -X utf8 tests/inventory-layout-browser.py
-          python -X utf8 tests/hud_responsive_browser.py
-          NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_TEST_URL=http://127.0.0.1:8123/ node tests/main-menu-reachability-browser.cjs
+          # Check interactive HD cases before the longer cross-window reflow matrix.
+          echo "Inventory phase: HD inventory artwork"
           NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_TEST_URL=http://127.0.0.1:8123/ MARE_QA_DIR=/tmp/mare-inventory-visual/hd node tests/inventory-hd-browser.cjs
+          echo "Inventory phase: grid, resize and equipment access"
+          python -X utf8 tests/inventory-layout-browser.py
+          echo "Inventory phase: HUD reflow and preserved progress"
+          python -X utf8 tests/hud_responsive_browser.py
+          echo "Inventory phase: real menu clicks"
+          NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_TEST_URL=http://127.0.0.1:8123/ node tests/main-menu-reachability-browser.cjs
       - name: Capturas e métricas de revisão
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4

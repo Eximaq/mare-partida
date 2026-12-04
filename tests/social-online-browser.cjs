@@ -53,7 +53,17 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
   let messages=[{id:'1',senderId:peer.id,body:'<b>Olá!</b> Tudo pronto para zarpar?',sentAt:now}];
   const last=()=>messages.at(-1);
   const availableTrade=()=>({id:tradeId,status:accepted?'active':'pending',initiatorId:peer.id,partnerId:peer.id,partnerName:peer.name,expiresAt:new Date(Date.now()+80000).toISOString(),offerVersion,ownLocked:locked,peerLocked,ownConfirmed:confirmed,peerConfirmed:false,ownItems:offered?[{item:weapon,quantity:1}]:[],peerItems:accepted?[{item:armor,quantity:1}]:[]});
-  const screenshot=filename=>page.screenshot({path:path.join(out,filename)});
+  const screenshot=async filename=>{
+    await page.waitForFunction(()=>{
+      const body=document.querySelector('#panelOverlay:not(.hidden) #dialogBody');if(!body)return true;
+      const bounds=body.getBoundingClientRect();
+      return [...body.querySelectorAll('img')].filter(img=>{
+        const r=img.getBoundingClientRect();
+        return r.width>0&&r.height>0&&r.bottom>Math.max(0,bounds.top)&&r.top<Math.min(innerHeight,bounds.bottom)&&r.right>Math.max(0,bounds.left)&&r.left<Math.min(innerWidth,bounds.right);
+      }).every(img=>img.complete&&img.naturalWidth>0);
+    });
+    await page.screenshot({path:path.join(out,filename)});
+  };
   try{
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
     page.on('response',r=>{if(r.status()>=400&&/social-ui/.test(r.url()))faults.push(r.url());});
@@ -65,7 +75,9 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await page.route(url,async r=>{
       const response=await r.fetch(),html=await response.text();
       const scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
-      await r.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
+      // Match the gateway: account styles load before the game styles and bound the BETA dock.
+      const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+      await r.fulfill({response,body:styled.includes('account-client/game-session.js')?styled:styled.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
     });
     await page.route('**/v1/**',async r=>{
       const request=new URL(r.request().url()),p=request.pathname,q=request.searchParams;
@@ -74,6 +86,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       if(p.endsWith('/auth/csrf'))return reply({csrfToken:'fixture'});
       if(p.endsWith('/online-state'))return reply(wire);
       if(p.endsWith('/control')||p.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
+      if(p==='/v1/characters/'+player.id+'/kingdom-war'&&r.request().method()==='GET')return r.fulfill({status:404,json:{error:'not_found'}});
       if(p.endsWith('/social')){
         const view=q.get('view');
         if(view==='badge')return reply({friendRequests:0,unreadMessages:unread,pending:claimed?0:1,tradeInvites:accepted?0:1});
@@ -162,7 +175,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
 
     if(journalOnly){
       await open('mail');
-      await page.getByText('Baú de Morgan',{exact:true}).waitFor();
+      await page.locator('.mail-reading').getByRole('heading',{name:'Baú de Morgan',exact:true}).waitFor();
       assert.equal(await page.getByText(news.title,{exact:true}).count(),0);
       await screenshot('01-correio-recompensa.png');
       await page.getByRole('button',{name:'Resgatar',exact:true}).click();
@@ -189,8 +202,8 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter};
     });
-    assert(Math.abs(friendsGlass.width-400)<2&&friendsGlass.height<400,'Friends uses a compact vertical frame: '+JSON.stringify(friendsGlass));
-    assert.equal(friendsGlass.border,'1px');assert.equal(friendsGlass.image,'none');assert.equal(friendsGlass.radius,'12px');assert.match(friendsGlass.blur,/blur/);
+    assert(friendsGlass.width>=500&&friendsGlass.width<=600&&friendsGlass.height<720,'Friends keeps a compact independent V4 frame: '+JSON.stringify(friendsGlass));
+    assert.equal(friendsGlass.border,'1px');assert.equal(friendsGlass.image,'none');assert(parseFloat(friendsGlass.radius)>=6&&parseFloat(friendsGlass.radius)<=20);assert.match(friendsGlass.blur,/blur/);
     await screenshot('02-amigos.png');
     assert.equal(await page.locator('[data-social-action=profile] svg').count(),1,'Friends controls use labeled vectors');
     await page.getByRole('button',{name:'Ver perfil',exact:true}).click();
@@ -198,7 +211,8 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     const publicProfile=page.locator('[data-social-profile="'+peer.id+'"]');
     await publicProfile.getByRole('heading',{name:/Lia do Farol \[FAR\]/}).waitFor();
     await publicProfile.getByText('5.450.750 Berry',{exact:true}).waitFor();
-    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/Marinha\s*—\s*Tenente/);
+    assert.equal(await publicProfile.locator('.social-profile-faction .faction-label[data-faction=marine]').innerText(),require('../character-catalog.js').factionNames.marine);
+    assert.match(await publicProfile.locator('.social-profile-faction').innerText(),/MARINHA\s*—\s*Tenente/);
     assert.equal(await publicProfile.locator('.social-profile-title').innerText(),'Tenente');
     assert.match(await publicProfile.locator('.social-profile-class').innerText(),/Curandeiro|Suporte/);
     assert.match(await publicProfile.locator('.social-profile-power').innerText(),/18\.490/);
@@ -232,7 +246,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
         const dialog=el.closest('.dialog').getBoundingClientRect(),list=el.querySelector('.friends-list');
         return {left:dialog.left,right:dialog.right,bottom:dialog.bottom,width:dialog.width,overflow:el.scrollWidth>el.clientWidth+1,listHeight:list.clientHeight};
       });
-      assert(box.width<=401&&box.left>=0&&box.right<=width&&box.bottom<=height&&!box.overflow&&box.listHeight>80,'Compact Friends fits '+width+': '+JSON.stringify(box));
+      assert(box.width<=561&&box.left>=0&&box.right<=width&&box.bottom<=height&&!box.overflow&&box.listHeight>80,'Compact Friends fits '+width+': '+JSON.stringify(box));
       if(width===390||width===844)await screenshot('02a-amigos-'+width+'.png');
     }
     await page.setViewportSize({width:1440,height:900});
@@ -283,29 +297,38 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await page.locator('[data-chat-channel="system"]').click();
     assert.equal(await page.locator('.social-thread').isVisible(),false);
     await page.locator('#floatingChat [data-close-window]').click();
-    await open('mail');await page.getByText('Baú de Morgan',{exact:true}).waitFor();
+    await open('mail');await page.locator('.mail-reading').getByRole('heading',{name:'Baú de Morgan',exact:true}).waitFor();
     assert.equal(await page.getByText(news.title,{exact:true}).count(),0);
     const mailGlass=await page.locator('.social-mode .dialog').evaluate(el=>{
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter};
     });
-    assert(Math.abs(mailGlass.width-1180)<2&&Math.abs(mailGlass.height-702)<2,'Mail shares inventory dimensions: '+JSON.stringify(mailGlass));
-    assert.equal(mailGlass.border,'1px');assert.equal(mailGlass.image,'none');assert.equal(mailGlass.radius,'12px');assert.match(mailGlass.blur,/blur/);
+    assert(mailGlass.width>=900&&mailGlass.width<=1400&&mailGlass.height>=450&&mailGlass.height<=860,'Mail keeps a readable independent window: '+JSON.stringify(mailGlass));
+    const mailColumns=await page.locator('.mail-workspace').evaluate(el=>{const list=el.querySelector('.mail-list').getBoundingClientRect(),reading=el.querySelector('.mail-reading').getBoundingClientRect();return {separate:list.right<=reading.left,aligned:Math.abs(list.top-reading.top)<2};});
+    assert(mailColumns.separate&&mailColumns.aligned,'V4 mail list and selected delivery are side by side');
+    assert.equal(mailGlass.border,'1px');assert.equal(mailGlass.image,'none');assert(parseFloat(mailGlass.radius)>=6&&parseFloat(mailGlass.radius)<=20);assert.match(mailGlass.blur,/blur/);
     await screenshot('04-correio.png');
     await page.getByRole('button',{name:'Marcar como lida',exact:true}).click();
     await page.locator('.social-letter[data-mail-state=read]').waitFor();
     assert.equal(commands.find(c=>c.action==='mail.read').payload.mailId,letterId);
-    assert.equal(await page.locator('.social-letter .rarity-rare').count(),1,'Mail attachment keeps rarity');
+    assert.equal(await page.locator('.mail-reading .rarity-rare').count(),1,'Selected mail attachment keeps rarity');
     await page.getByRole('button',{name:'Resgatar',exact:true}).click();
     await page.getByText('Nenhuma recompensa pendente.',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Resgatadas',exact:true}).click();
-    await page.getByText('Baú de Morgan',{exact:true}).waitFor();
+    await page.locator('.mail-reading').getByRole('heading',{name:'Baú de Morgan',exact:true}).waitFor();
     await page.getByRole('button',{name:'Arquivar',exact:true}).click();
     await page.getByText('Nenhuma recompensa resgatada.',{exact:true}).waitFor();
     assert.equal(commands.find(c=>c.action==='mail.archive').payload.mailId,letterId);
     mailLetters=Array.from({length:9},(_,i)=>({id:'33333333-3333-4333-8333-'+String(i+10).padStart(12,'0'),source:['dungeon','event','system','market'][i%4],title:['Baú de Morgan','Recompensa da temporada','Entrega do porto','Venda concluída'][i%4]+' · '+(i+1),message:'Sua recompensa está pronta para resgate. Obrigado por navegar conosco.',createdAt:now,readAt:i%2?now:null,claimedAt:null,attachments:[armor,weapon]}));
     await page.locator('[data-social-action=mail-tab][data-social-id=pending]').click();
     await page.locator('.social-letter').nth(5).waitFor();
+    const beforeSelection=commands.length;
+    await page.locator('[data-social-action=mail-select]').nth(1).click();
+    await page.locator('.mail-reading').getByRole('heading',{name:mailLetters[1].title,exact:true}).waitFor();
+    assert.equal(commands.length,beforeSelection,'Selecting a delivery does not mark it read or claim it');
+    await page.locator('.mail-reading [data-social-item]').first().hover();
+    await page.locator('#gameTooltip:not(.hidden)').waitFor();
+    await page.locator('[data-social-action=mail-select]').first().click();
     await screenshot('04a-correio-entregas.png');
     for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
       await page.setViewportSize({width,height});
@@ -344,14 +367,18 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter,font:getComputedStyle(document.querySelector('.trade-desk')).fontFamily};
     });
-    assert(Math.abs(glass.width-1180)<2&&Math.abs(glass.height-702)<2,'Trade shares inventory dimensions: '+JSON.stringify(glass));
-    assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
+    assert(glass.width>=900&&glass.width<=1400&&glass.height>=450&&glass.height<=860,'Trade fits both offers and persistent actions: '+JSON.stringify(glass));
+    assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert(parseFloat(glass.radius)>=6&&parseFloat(glass.radius)<=20);assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
     assert.equal(await page.locator('.trade-steps svg').count(),3,'Steps use crisp vector icons');
     await screenshot('05a-troca-proposta.png');
     for(const [width,height] of [[1920,1080],[1366,768],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
       await page.setViewportSize({width,height});
       assert(await page.locator('.trade-actions').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Ações visíveis durante a edição');
       assert(await page.locator('.social-content').evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Troca cabe sem rolagem horizontal');
+      assert(await page.locator('.trade-guidance').evaluate(el=>{
+        const text=document.createRange();text.selectNodeContents(el);
+        return text.getBoundingClientRect().bottom<=el.nextElementSibling.getBoundingClientRect().top;
+      }),'Orientação da troca permanece acima das ofertas em '+width+' px');
       assert(await page.locator('.social-bag-grid').evaluate(el=>el.scrollHeight>el.clientHeight),'Mochila extensa rola dentro da grade');
       assert(await page.locator('.social-tile').first().evaluate(el=>Math.abs(el.offsetWidth-el.offsetHeight)<=1),'Item slots stay square');
       if(height===390){

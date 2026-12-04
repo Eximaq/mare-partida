@@ -10,8 +10,18 @@ SIZES=[(1366,768),(1024,768),(768,900),(390,844),(412,915),(844,390),(1600,900)]
 SECTIONS=['inventory','forge','status','talents','achievements','haki','akuma','hierarchy','contracts','map','prison','help','journal','myprofile','settings','appearance']
 KEYS=['inventory','equipment','gold','potions','materials','attributes','level','classId','factionId','talentTrees']
 
+def instrument_help(source):
+    # This legacy renderer has no main-menu entry. Keep its reflow/close/save
+    # coverage through a test-only hook instead of inventing a production access.
+    marker='  window.__mareDiagnostics='
+    assert source.count(marker)==1,'HUD diagnostic marker must remain unique'
+    return source.replace(marker,"  window.__hudReflowQA={openHelp:()=>openPanel('help')};\n"+marker,1)
+
 def open_panel(q,name):
-    if name in ['journal','myprofile','settings']:
+    if name=='help':
+        q.evaluate('__hudReflowQA.openHelp()')
+        assert q.locator('#dialogBody .help-copy').is_visible()
+    elif name in ['journal','myprofile','settings']:
         q.locator('#captainMenuTrigger').click()
         q.locator('[data-captain-section='+name+']').click()
     elif name=='appearance':
@@ -39,7 +49,7 @@ with sync_playwright() as p:
     seed.update(level=50,has_haki_unlocked=True,haki={'current':100,'unlocked':True})
     results=[]
     for w,h in SIZES:
-        c,q=page_for(b,copy.deepcopy(seed),(w,h),errors)
+        c,q=page_for(b,copy.deepcopy(seed),(w,h),errors,instrument=instrument_help)
         # Flush the loaded save's normalization before measuring presentation changes.
         q.wait_for_function("__mareDiagnostics().lobby96.worldVisual?.state === 'ready'", timeout=90000)
         q.clock.run_for(7500)

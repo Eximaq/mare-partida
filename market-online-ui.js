@@ -139,6 +139,8 @@
     const own = listing => Boolean(selfId() && (listing?.seller?.id === selfId()));
     const marketPrice = listing => listing.mode === 'direct' ? listing.directPrice : listing.buyNow ?? listing.minOffer;
     const draftReady = () => !pending && !!selectedRow() && canWrite();
+    const emptyHistory = (title,description,destination,label) => '<div class="market-empty-state"><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><h3>'+escape(title)+'</h3><p>'+escape(description)+'</p>'+button(label,'tab',destination,{primary:true})+'</div>';
+    const itemDisclosure = (item,key) => '<details class="market-snapshot market-item-details" data-market-details="item:'+escape(key)+'"><summary>Detalhes do item</summary>'+itemFacts(item)+'</details>';
     function itemIdentity(item, qty, heading = 'strong') {
       const rarity = rarities[item?.rarity] || item?.rarity;
       const subline = [rarity, item?.rank ? 'Rank '+item.rank : '', fruitTypes[String(item?.fruitType).toLowerCase()], qty > 1 ? count.format(qty)+' un.' : ''].filter(Boolean).join(' · ');
@@ -229,7 +231,7 @@
       const qty = quantity(row.item,row);
       const buy = row.mode === 'direct' || exists(row.buyNow);
       const pendingOwn = row.ownProposal ?? null;
-      return itemIdentity(row.item,qty,'h3')+facts([['Vendedor',row.seller?.name],['Prazo',dateText(row.expiresAt)]])+priceFacts(row)+itemFacts(row.item)+
+      return itemIdentity(row.item,qty,'h3')+facts([['Vendedor',row.seller?.name],['Prazo',dateText(row.expiresAt)]])+priceFacts(row)+itemDisclosure(row.item,row.id)+
         (own(row) ? '<p class="market-muted">Este é um dos seus anúncios.</p>'+button('Ver Minhas Vendas','tab','sales') : '')+
         (!own(row) && row.status === 'active' ? '<div class="market-actions">'+
           (buy ? button(row.mode === 'direct' ? 'Comprar' : 'Comprar agora','buy',row.id,{primary:true,disabled:!canWrite()}) : '')+
@@ -249,7 +251,7 @@
         '<section class="market-frame market-results"><h3>Mochila negociável</h3><div class="market-inventory-grid">'+
         (rows.join('') || blank('Nenhum item elegível com esses filtros.'))+'</div>'+pageControls()+'</section>'+
         '<aside class="market-frame market-inspect"><h3>Condições do anúncio</h3>'+
-        (item ? itemIdentity(item,quantity(item,selectedRow()))+itemFacts(item)+
+        (item ? itemIdentity(item,quantity(item,selectedRow()))+itemDisclosure(item,itemId(selectedRow()))+
           '<form data-market-form="publish" class="market-publish-form">'+select('mode','Modalidade',modes,draft.mode,null,'data-market-draft')+
           select('hours','Duração',hours,draft.hours,null,'data-market-draft')+
           (isStack(item) ? field('quantity','Quantidade do lote',draft.quantity,{type:'number',min:1,max:quantity(item,selectedRow()),required:true,data:'data-market-draft'}) : '')+
@@ -261,7 +263,7 @@
           blank('Escolha uma peça ou um lote na mochila para anunciar.'))+'</aside></div>';
     }
     function renderOffers() {
-      return '<section class="market-frame market-history"><h3>Propostas que você enviou</h3><p class="market-muted">Você pode retirar propostas pendentes ou ajustar o valor de uma delas. O saldo reservado só volta a ficar disponível quando a proposta é encerrada sem compra.</p>'+
+      return '<section class="market-frame market-history"><h3>Propostas enviadas</h3><p class="market-muted">Ajuste ou retire propostas pendentes. O Berry fica reservado até a compra ou o encerramento da proposta.</p>'+
         (entries().map(offer=>{
           const listing=offer.listing, qty=quantity(listing.item, listing);
           return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4')+
@@ -273,7 +275,7 @@
               '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>Revisar valor</button></form>'+
               button('Retirar','withdraw',offer.id,{disabled:!canWrite()}) : '')+
             (offer.status==='accepted' ? button('Ver compra','purchase',listing.id) : '')+'</div></article>';
-        }).join('') || blank('Você ainda não enviou propostas.'))+pageControls()+'</section>';
+        }).join('') || emptyHistory('Nenhuma proposta enviada','Encontre um leilão no mercado para negociar.','market','Explorar mercado'))+pageControls()+'</section>';
     }
     function renderSales() {
       const sale = row => {
@@ -299,7 +301,7 @@
               (row.status==='active'&&offer.status==='pending' ? '<span class="market-actions">'+button('Aceitar','accept',offer.id,{primary:true,disabled:!canWrite()})+button('Recusar','reject',offer.id,{disabled:!canWrite()})+'</span>' : '')+'</div>').join('')+'</details>' : '')+
             (row.mailId && !row.deliveredAt && ['cancelled','expired'].includes(row.status)?button('Resgatar devolução no Correio','mail',row.mailId):'')+
             '<details class="market-snapshot" data-market-details="listing:'+escape(row.id)+'"><summary>Ficha do item</summary>'+itemFacts(row.item)+'</details></article>';
-        }).join('') || blank('Nenhum anúncio neste estado.'))+pageControls()+'</section>';
+        }).join('') || emptyHistory('Nenhum anúncio neste estado','Anuncie um item elegível da sua mochila.','inventory','Anunciar um item'))+pageControls()+'</section>';
     }
     function renderPurchases() {
       return '<section class="market-frame market-history"><h3>Seu histórico de compras</h3>'+
@@ -311,7 +313,7 @@
               ['Modalidade',modes[listing.mode]],['Data',dateText(sale.soldAt)],['Entrega',sale.deliveredAt ? 'Resgatada em '+dateText(sale.deliveredAt) : 'Aguardando resgate no Correio']])+
             (sale.deliveredAt ? '' : button('Abrir Correio','mail',sale.mailId,{primary:true}))+
             '<details class="market-snapshot" data-market-details="purchase:'+escape(sale.id)+'"><summary>Ficha na data da compra</summary>'+itemFacts(listing.item)+'</details></article>';
-        }).join('') || blank('Você ainda não concluiu nenhuma compra.'))+pageControls()+'</section>';
+        }).join('') || emptyHistory('Nenhuma compra concluída','Suas compras e entregas aparecerão aqui.','market','Explorar mercado'))+pageControls()+'</section>';
     }
     function renderHelp() {
       return '<aside class="market-frame market-help"><h3>Como negociar</h3><ul>'+

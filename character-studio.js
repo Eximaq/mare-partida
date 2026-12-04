@@ -7,6 +7,9 @@
   const nauticalIcon=name=>`<img src="assets/ui/inventory-reference/${name}.png" alt="">`;
   const help=(title,text)=>`<button type="button" class="studio-help" data-studio-help data-help-title="${E(title)}" data-help-text="${E(text)}" aria-label="Ajuda: ${E(title)}">!</button>`;
   const factionTitles={pirate:'Personalize seu Pirata',marine:'Personalize seu personagem da Marinha',revolutionary:'Personalize seu Revolucionário',government:'Personalize seu personagem do Governo Mundial'};
+  function blockedAppearance(reason){
+    return `<section id="profileAppearanceBlocked" class="studio-access-block" role="status"><img src="assets/ui/inventory-final/icons/lock.png" alt="" width="56" height="56"><h2>${E(reason)}</h2></section>`;
+  }
   function appearance({value,savedGender,prefix='creation',direction='south',factionId='pirate',factionName='Pirata'}){
     const creation=prefix==='creation',canvas=creation?'creationLookCanvas':'profileAppearanceCanvas',state=creation?'creationLookState':'profileAppearanceState';
     return `<section class="studio-appearance" aria-label="Sua aparência"><div class="studio-look-controls"><header><img class="studio-faction" src="assets/ui/faction-emblems/${E(factionId)}.png" alt=""><div><h2>${E(factionTitles[factionId]||'Personalize seu personagem')}</h2><p>Escolha sua aparência. As cores preservam luz e sombra.</p></div></header><div id="${prefix}AppearanceFields" class="appearance-fields">${root.MareCharacterAppearance.fields(value,prefix,savedGender)}</div></div><figure class="studio-look-preview"><div class="studio-harbor"><canvas id="${canvas}" width="320" height="256" aria-label="Prévia do personagem personalizado"></canvas></div><figcaption id="${state}" role="status">Carregando personagem…</figcaption><nav class="appearance-directions" aria-label="Direção da prévia">${Object.entries({north:'Norte',south:'Sul',east:'Leste',west:'Oeste'}).map(([id,name])=>`<button type="button" data-appearance-direction="${id}" aria-pressed="${direction===id}"><span class="studio-direction" aria-hidden="true">${{north:'↑',south:'↓',east:'→',west:'←'}[id]}</span>${name}</button>`).join('')}</nav><p class="studio-look-note">${E(factionName)} · Sua aparência, em todas as direções.<br>Capacetes visíveis podem ocultar o cabelo. Seu penteado continua salvo.</p></figure></section>`;
@@ -33,6 +36,6 @@
       <section class="character-derived studio-card"><h3>${nauticalIcon('attack')}Resultado em combate ${help('Resultado em combate','Valores atuais e prévia calculados pelo mesmo sistema de combate. A seta indica o resultado após confirmar, sem alterar seus atributos ainda.')}</h3><div class="studio-derived-groups">${groups.map(([name,img,desc,rows])=>`<section><h4><img src="assets/ui/character-studio/${img}.png?v=alpha-native-v1" alt="">${name} ${help(name,desc)}</h4><div class="derived-list">${stats(rows)}</div></section>`).join('')}</div></section></div>`;
   }
   const skillIcon=(classId,index)=>['sword','brawler','gunner','rogue','cyborg','strategist','healer'].includes(classId)&&[0,1].includes(index)?art+'skills/'+classId+'-'+(index+1)+'.png':'';
-  root.MareCharacterStudio={appearance,status,help,factionTitles,skillIcon};
+  root.MareCharacterStudio={appearance,status,help,factionTitles,skillIcon,blockedAppearance};
   if(typeof module!=='undefined')module.exports=root.MareCharacterStudio;
 })(globalThis);

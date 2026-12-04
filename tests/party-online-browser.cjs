@@ -17,17 +17,33 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
 (async()=>{
  const url=process.env.MARE_TEST_URL||'http://127.0.0.1:8191/',out=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-party-glass');fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],commands=[];
- const shot=name=>page.screenshot({path:path.join(out,name+'.png')});
+ const shot=async name=>{
+    await page.waitForFunction(()=>{
+      const body=document.querySelector('#panelOverlay:not(.hidden) #dialogBody');if(!body)return true;
+      const bounds=body.getBoundingClientRect();
+      return [...body.querySelectorAll('img')].filter(img=>{
+        const r=img.getBoundingClientRect();
+        return r.width>0&&r.height>0&&r.bottom>Math.max(0,bounds.top)&&r.top<Math.min(innerHeight,bounds.bottom)&&r.right>Math.max(0,bounds.left)&&r.left<Math.min(innerWidth,bounds.right);
+      }).every(img=>img.complete&&img.naturalWidth>0);
+    });
+    await page.screenshot({path:path.join(out,name+'.png')});
+  };
  try{
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
   await page.route('https://**/*',r=>r.abort());
-  await page.route(url,async r=>{const response=await r.fetch(),html=await response.text(),scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await r.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});});
+  await page.route(url,async r=>{
+   const response=await r.fetch(),html=await response.text(),scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+   // Match the gateway: account styles load before the game styles and bound the BETA dock.
+   const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+   await r.fulfill({response,body:styled.includes('account-client/game-session.js')?styled:styled.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
+  });
   await page.route('**/v1/**',async r=>{
    const p=new URL(r.request().url()).pathname,reply=body=>r.fulfill({json:body});
    if(p==='/v1/me')return reply({character:actor});
    if(p.endsWith('/auth/csrf'))return reply({csrfToken:'fixture'});
    if(p.endsWith('/online-state'))return reply(wire);
    if(p.endsWith('/control')||p.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
+   if(p==='/v1/characters/'+actor.id+'/kingdom-war'&&r.request().method()==='GET')return r.fulfill({status:404,json:{error:'not_found'}});
    if(p.endsWith('/commands')){
     const c=r.request().postDataJSON();commands.push(c);const g=party.group;
     if(c.action==='party.create')party.group={id:nonce,leaderId:actor.id,members:[{...self}],preparation:null,activity:null};
@@ -46,13 +62,15 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
   await page.goto(url);await page.waitForFunction(()=>window.MareGameSession?.controlled,{},{timeout:15000}).catch(async e=>{console.error(await page.evaluate(()=>({text:document.body.innerText.slice(0,600),control:MareGameSession?.controlled,available:MareGameSession?.available})));throw e;});
   const closeChat=page.locator('#floatingChat.hud-open [data-close-window]');if(await closeChat.isVisible())await closeChat.click();
   const open=async()=>{if(await page.locator('.party-mode #closePanel').isVisible())await page.locator('#closePanel').click();await page.locator('#socialMenuTrigger').click();await page.locator('#socialQuickMenu [data-party-open]').click();await page.locator('.party-layout').waitFor();};
-  const tab=async view=>{await page.locator('[data-party-view="'+view+'"]').click();await page.locator('#party-pane-'+view+':not([hidden])').waitFor();};
+  const tab=async view=>{await page.locator('.party-tabs [data-party-view="'+view+'"]').click();await page.locator('#party-pane-'+view+':not([hidden])').waitFor();};
   const refresh=async()=>{await page.evaluate(()=>MareGameSession.read(true));await open();};
   const action=async name=>{const n=commands.length;await page.locator('[data-party-action="'+name+'"]:visible').click();await page.waitForFunction(()=>!MareGameSession.busy&&!MareGameSession.pending);assert(commands.length>n,'Command sent: '+name);assert.equal(commands.at(-1).action,'party.'+name);};
   await open();
   const glass=await page.locator('.party-mode .dialog').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,blur:s.backdropFilter};});
-  assert.equal(glass.width,440);assert.equal(glass.height,620);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.match(glass.blur,/blur/);
-  await shot('01-empty');await action('create');await page.locator('.party-member').first().waitFor();
+  assert(glass.width>=560&&glass.width<=680,'Team stays a compact independent window');assert(glass.height>=500&&glass.height<=700);assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.match(glass.blur,/blur/);
+  await shot('01-empty');await tab('adventure');
+  const composition=await page.locator('.party-adventure-layout').evaluate(el=>{const list=el.querySelector('.party-destination-chooser').getBoundingClientRect(),detail=el.querySelector('.party-departure').getBoundingClientRect();return {separate:list.right<=detail.left,aligned:Math.abs(list.top-detail.top)<2};});
+  assert(composition.separate&&composition.aligned,'Adventure has separate destination and preparation columns');await tab('members');await action('create');await page.locator('.party-member').first().waitFor();
   await tab('invites');await page.locator('#partyInviteName').fill(peer.name);await tab('members');await tab('invites');assert.equal(await page.locator('#partyInviteName').inputValue(),peer.name);await action('invite');assert.equal(commands.at(-1).payload.name,peer.name);
   party.invites=[];party.group.members=[{...self},{...peer},member('55555555-5555-4555-8555-555555555555','Rui das Ilhas',{connected:false}),member('66666666-6666-4666-8666-666666666666','Joana da Maré')];await refresh();await tab('members');
   await page.locator('#closePanel').click();

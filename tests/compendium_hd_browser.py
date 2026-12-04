@@ -15,6 +15,10 @@ def select(q,id):
  q.locator('[data-compendium-fruit="'+id+'"]').click()
 def reset(q):
  q.locator('[data-compendium-clear]').first.click()
+def assert_saved_unchanged(q,expected,phase):
+ actual=saved(q)
+ changed=sorted(key for key in expected.keys()|actual.keys() if key not in expected or key not in actual or expected[key]!=actual[key])
+ assert actual==expected,{'phase':phase,'changed_keys':changed}
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'))
  errors=[]
@@ -41,12 +45,21 @@ with sync_playwright() as p:
  target=q.locator('[data-compendium-fruit=akuma_tori_phoenix]')
  target.scroll_into_view_if_needed()
  q.clock.run_for(100)
- target.hover()
- tip=q.locator('#gameTooltip')
- assert tip.is_visible() and 'zoan' in tip.inner_text().casefold() and 'supremo' in tip.inner_text().casefold()
- assert saved(q)==before
- target.focus();assert tip.is_visible()
- box=tip.bounding_box();assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=1673 and box['y']+box['height']<=991
+ # Assets and layout are ready before this interaction-only snapshot. Pause
+ # background play/autosave ticks so their timing cannot masquerade as a hover
+ # mutation, while still comparing every saved field for both hover and focus.
+ q.clock.pause_at(q.evaluate('Date.now()+100'))
+ hover_before=saved(q)
+ try:
+  target.hover()
+  tip=q.locator('#gameTooltip')
+  assert tip.is_visible() and 'zoan' in tip.inner_text().casefold() and 'supremo' in tip.inner_text().casefold()
+  assert_saved_unchanged(q,hover_before,'hover')
+  target.focus();assert tip.is_visible()
+  box=tip.bounding_box();assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=1673 and box['y']+box['height']<=991
+  assert_saved_unchanged(q,hover_before,'focus')
+ finally:
+  q.clock.resume()
  select(q,'akuma_gura_gura');ready(q);q.mouse.move(1,1)
  assert q.locator('[data-compendium-bonus]').inner_text()=='+0,8%'
  q.screenshot(path=str(OUT/'compendium-desktop.png'))
@@ -112,7 +125,11 @@ with sync_playwright() as p:
  c.close();c,q=page_for(b,retained,size=(1672,990),errors=errors);open_comp(q);ready(q)
  q.locator('[data-compendium-query]').fill('Uma-Uma');ready(q)
  assert q.locator('[data-fruit-register=akuma_uma_uma]').is_disabled()
- assert 'Não' in q.locator('.comp-information').inner_text()
+ information=q.locator('.comp-information')
+ information.locator('summary').click()
+ assert information.locator('dt:text-is("Registro") + dd').inner_text()=='Permanente'
+ assert information.locator('dt:text-is("Cópia possuída") + dd').inner_text()=='Não'
+ assert information.locator('dt:text-is("Equipada") + dd').inner_text()=='Não'
  # Storage failures must not give a copy or a permanent bonus.
  reset(q);q.locator('[data-compendium-query]').fill('Albatroz');ready(q)
  old=saved(q);oldstats=q.evaluate('__mareDiagnostics().stats')

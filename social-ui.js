@@ -130,7 +130,7 @@
   }
   function create(o) {
     let view='',viewEpoch=0,model=null,signature='',panelPending=false,badgePending=false,threadPending=false,mutating=false,badges={},statusText='',failed=false;
-    let search='',friendsFilter='',mailTab='pending',mailPages=[],target=null,thread=null,privateOn=false,oldestAvailable=false,threadEpoch=0,readThrough=null,readWaitUntil=0;
+    let search='',friendsFilter='',mailTab='pending',mailPages=[],selectedMail=null,target=null,thread=null,privateOn=false,oldestAvailable=false,threadEpoch=0,readThrough=null,readWaitUntil=0;
     let tradeTarget=null,tradeHistory=[],tradeOutcome=null,profile=null,slotEdit=null,inventorySearch='',inventoryCategory='all',inventoryRarity='all',inventorySort='recent',tradeName='';
     let profileRequest=0,profilePhase='idle';
     const people=new Map(),tileItems=new Map(),dismissedTabs=new Set();
@@ -283,7 +283,7 @@
       return '<section class="friends-desk" aria-label="Contatos e solicitações"><form class="social-tools friends-search" data-social-form="friends"><label for="socialFriendSearch">Adicionar amigo</label><input id="socialFriendSearch" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Nome público do personagem…" maxlength="40" required value="'+esc(search)+'"><button class="social-button social-primary">Buscar</button></form><div class="friends-list" tabindex="0" role="region" aria-label="Lista de contatos">'+matches+
         (incoming.length||outgoing.length?section('requests','Solicitações',incoming.concat(outgoing).join('')):'')+
         section('contacts','Lista de amigos · '+data.onlineCount+' de '+data.friends.length+' online',(data.friends.length>1?'<label class="social-field">Filtrar amigos <input id="socialFriendsFilter" type="search" placeholder="Filtrar por nome…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
-          (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||blank(data.friends.length?'Nenhum amigo corresponde ao filtro.':'Você ainda não adicionou amigos.')))+
+          (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||(data.friends.length?blank('Nenhum amigo corresponde ao filtro.'):'<div class="friends-empty"><img src="'+icons.friends+'" alt="" draggable="false">'+blank('Você ainda não adicionou amigos.')+'<small>Busque pelo nome para começar sua lista.</small></div>')))+
         (data.blocked.length?section('blocked','Contatos bloqueados',data.blocked.map(p=>line(p,button('Desbloquear','block',p.id,{disabled:!canWrite()}))).join('')):'')+'</div></section>';
     }
     function messages(data){
@@ -302,16 +302,27 @@
       const current=mailTab==='pending';
       const envelope='<svg class="mail-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
       const tab=(label,id,selected)=>button(label,'mail-tab',id,{primary:selected}).replace('type="button"','type="button" aria-pressed="'+selected+'"');
+      const source=l=>({dungeon:'Masmorra de Chefes',event:'Evento oficial',system:'Sistema',market:'Mercado dos Mares'}[l.source]||'Entrega oficial');
+      const state=l=>l.claimedAt?'claimed':l.readAt?'read':'new';
+      const status=l=>l.claimedAt?'Resgatada':l.readAt?'Pendente':'Nova · Pendente';
+      const attachment=(entry,mailId)=>{
+        const item=entry.item||entry,quantity=entry.quantity??item.qty??item.quantity??1,detail=o.item(item);
+        if(!detail)return '';
+        return '<div class="mail-attachment-row">'+tile(entry,null,'mail:'+mailId)+'<div><strong>'+esc(detail.name)+'</strong><small>'+esc(quantity)+' '+(quantity===1?'unidade':'unidades')+'</small></div><button type="button" class="social-button"'+attr('data-social-item','mail:'+mailId+':'+item.id)+'>Ver detalhes</button></div>';
+      };
+      const selected=data.letters.find(l=>l.id===selectedMail)||data.letters[0];
+      selectedMail=selected?.id||null;
+      const preview=selected?'<article class="mail-reading" aria-label="Entrega selecionada"><header><span class="mail-emblem">'+envelope+'</span><div class="mail-heading"><h3>'+esc(selected.title)+'</h3><small>'+esc(source(selected)+' · '+stamp(selected.createdAt))+'</small></div><span class="social-tag">'+status(selected)+'</span></header><p>'+esc(selected.message)+'</p><div class="mail-attachments"><span>Conteúdo da entrega</span><div class="mail-attachment-list">'+selected.attachments.map(item=>attachment(item,selected.id)).join('')+'</div></div><div class="social-actions">'+
+        (!selected.readAt&&!selected.claimedAt?button('Marcar como lida','mail-read',selected.id,{disabled:!canWrite()}):'')+
+        (selected.claimedAt?button('Arquivar','mail-archive',selected.id,{disabled:!canWrite()}):button('Resgatar','mail-claim',selected.id,{primary:true,disabled:!canWrite()}))+'</div></article>':'';
       return '<section class="mail-desk" aria-label="Entregas do Correio"><div class="mail-toolbar"><div class="mail-tabs" role="group" aria-label="Filtrar entregas">'+
         tab('A resgatar · '+data.pending,'pending',current)+tab('Resgatadas','claimed',!current)+'</div>'+
         (current?button('Resgatar tudo','mail-claim-all','',{primary:true,disabled:!canWrite()||!data.pending}):button('Arquivar resgatadas','mail-archive-claimed','',{disabled:!canWrite()||!data.letters.length}))+'</div>'+
-        '<p class="mail-hint">'+(current?'Suas recompensas e entregas oficiais. Selecione um item para ver os detalhes.':'Recompensas já recebidas. Arquivar organiza seu Correio sem remover os itens resgatados.')+'</p>'+
-        '<div class="mail-list" tabindex="0" role="region" aria-label="Lista de entregas"><div class="mail-cards">'+
-        (data.letters.map(l=>'<article class="social-letter" data-mail-state="'+(l.claimedAt?'claimed':l.readAt?'read':'new')+'"><header><span class="mail-emblem">'+envelope+'</span><div class="mail-heading"><h3>'+esc(l.title)+'</h3><small>'+esc({dungeon:'Masmorra de Chefes',event:'Evento oficial',system:'Sistema',market:'Mercado dos Mares'}[l.source]||'Entrega oficial')+' · '+esc(stamp(l.createdAt))+'</small></div><span class="social-tag">'+(l.claimedAt?'Resgatada':l.readAt?'Pendente':'Nova · Pendente')+'</span></header><p>'+esc(l.message)+'</p><div class="mail-attachments"><span>Conteúdo da entrega</span><div class="social-grid">'+l.attachments.map(item=>tile(item,null,'mail:'+l.id)).join('')+'</div></div><div class="social-actions">'+
-          (!l.readAt&&!l.claimedAt?button('Marcar como lida','mail-read',l.id,{disabled:!canWrite()}):'')+
-          (l.claimedAt?button('Arquivar','mail-archive',l.id,{disabled:!canWrite()}):button('Resgatar','mail-claim',l.id,{primary:true,disabled:!canWrite()}))+'</div></article>').join('')||
+        '<p class="mail-hint">'+(current?'Selecione uma entrega para conferir e resgatar.':'Recompensas recebidas. Arquivar mantém os itens já resgatados.')+'</p>'+
+        '<div class="mail-workspace" data-empty="'+!selected+'"><div class="mail-list" tabindex="0" role="region" aria-label="Lista de entregas"><div class="mail-cards">'+
+        (data.letters.map(l=>'<article class="social-letter" data-mail-state="'+state(l)+'"><button type="button" class="mail-select" data-social-action="mail-select" data-social-id="'+esc(l.id)+'" aria-pressed="'+(selectedMail===l.id)+'"><span class="mail-emblem">'+envelope+'</span><span class="mail-heading"><strong>'+esc(l.title)+'</strong><small>'+esc(source(l))+'</small><time>'+esc(stamp(l.createdAt))+'</time></span><span class="social-tag">'+status(l)+'</span></button></article>').join('')||
           '<div class="mail-empty">'+envelope+blank(current?'Nenhuma recompensa pendente.':'Nenhuma recompensa resgatada.')+'<span>'+(current?'Novas entregas aparecerão aqui.':'As entregas resgatadas ficam disponíveis nesta aba.')+'</span></div>')+'</div>'+
-        (data.nextCursor?button('Carregar mais','mail-more',data.nextCursor):'')+'</div></section>';
+        (data.nextCursor?button('Carregar mais','mail-more',data.nextCursor):'')+'</div>'+preview+'</div></section>';
     }
     function trade(data){
       const t=data.trade, active=t?.status==='active',history=data.history||[];
@@ -400,7 +411,7 @@
     function refreshPortraits(rootNode){for(const c of rootNode.querySelectorAll('[data-social-portrait]')){const p=people.get(c.dataset.socialPortrait);if(p)o.draw(c,p);}}
     function replace(node,html){
       const focus=document.activeElement,focused=node.contains(focus);
-      const list=[...node.querySelectorAll('.social-bag-grid, .social-content, .trade-workspace, .mail-list, .friends-list')],scrolls=list.map(el=>el.scrollTop);
+      const list=[...node.querySelectorAll('.social-bag-grid, .social-content, .trade-workspace, .mail-workspace, .mail-list, .mail-reading, .friends-list')],scrolls=list.map(el=>el.scrollTop);
       const controls='button,input,select,summary,[tabindex]';
       const locator=focused&&[...node.querySelectorAll(controls)].indexOf(focus);
       const tradeControl=focused&&focus.closest('.trade-desk')?
@@ -415,7 +426,7 @@
         tradeControl?.length?nextControls.find(x=>tradeControl.every(([name,value])=>x.getAttribute(name)===value)):
         focused?nextControls[locator]:null;
       if(el&&focused){el.focus({preventScroll:true});if(edit&&el.id===edit.id){el.value=edit.value;if(edit.pos!=null)el.setSelectionRange(edit.pos,edit.end);}}
-      [...node.querySelectorAll('.social-bag-grid, .social-content, .trade-workspace, .mail-list, .friends-list')].forEach((x,n)=>x.scrollTop=scrolls[n]||0);
+      [...node.querySelectorAll('.social-bag-grid, .social-content, .trade-workspace, .mail-workspace, .mail-list, .mail-reading, .friends-list')].forEach((x,n)=>x.scrollTop=scrolls[n]||0);
       refreshPortraits(node);
     }
     function paint(){
@@ -426,7 +437,7 @@
         !online()?blank('Entre no servidor para usar este recurso.'):
         failed&&!model?blank('Não foi possível carregar os dados.')+button('Tentar novamente','refresh'):
         !model?blank('Carregando…'):{friends,messages,mail,trade}[view](model);
-      const html='<div class="social-content"><p class="social-notice" role="status"'+(!statusText?' hidden':'')+'>'+esc(statusText)+'</p>'+body+'</div>';
+      const html='<div class="social-content" data-social-view="'+esc(view)+'"><p class="social-notice" role="status"'+(!statusText?' hidden':'')+'>'+esc(statusText)+'</p>'+body+'</div>';
       if(signature!==html||!o.body.querySelector('.social-content')){signature=html;replace(o.body,html);}
     }
     async function refreshPanel(){
@@ -486,7 +497,7 @@
       void refreshPanel();
     }
     function open(id,personToTrade){
-      if(view!==id){view=id;viewEpoch++;model=null;clearPublicProfile();statusText='';failed=false;mailPages=[];tradeHistory=[];tradeTarget=null;tradeOutcome=null;signature='';}
+      if(view!==id){view=id;viewEpoch++;model=null;clearPublicProfile();statusText='';failed=false;mailPages=[];selectedMail=null;tradeHistory=[];tradeTarget=null;tradeOutcome=null;signature='';}
       if(personToTrade){tradeName=personToTrade.name;tradeTarget=personToTrade;}
       paint();void refreshPanel();
     }
@@ -677,7 +688,14 @@
       if(key==='profile-close'){closePublicProfile();return;}
       if(key==='trade-person'){o.openPanel('trade');open('trade',p);return;}
       if(key==='refresh'){void refreshPanel();return;}
-      if(key==='mail-tab'){mailTab=id;mailPages=[];model=null;viewEpoch++;paint();void refreshPanel();return;}
+      if(key==='mail-tab'){mailTab=id;mailPages=[];selectedMail=null;model=null;viewEpoch++;paint();void refreshPanel();return;}
+      if(key==='mail-select'){
+        if(view!=='mail'||!model?.letters?.some(letter=>letter.id===id))return;
+        selectedMail=id;paint();
+        const reading=o.body.querySelector('.mail-reading');
+        if(reading){reading.scrollTop=0;if(root.matchMedia?.('(max-width: 640px)')?.matches)reading.scrollIntoView({block:'nearest'});}
+        return;
+      }
       if(key==='mail-more'){
         const epoch=viewEpoch;
         try{const more=await o.read({view:'mail',tab:mailTab,before:id});if(epoch!==viewEpoch||!model||model.nextCursor!==id)return;mailPages.push(more);model.letters.push(...more.letters);model.nextCursor=more.nextCursor;paint();}catch(error){statusText=errorMessage(error);paint();}

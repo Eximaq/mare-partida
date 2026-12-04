@@ -19,17 +19,11 @@ const out=process.env.MARE_QA_DIR||'tmp/voyage-glass';
   await page.waitForFunction(()=>__voyageGlassQA.game);
   const open=name=>page.evaluate(name=>__voyageGlassQA.open(name),name);
   for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
-   await page.setViewportSize({width,height});await open('inventory');
-   // ResizeObserver can replace the inventory between visibility and boundingBox.
-   // Capture visibility and geometry atomically in the browser's current frame.
-   const inventory=await (await page.waitForFunction(()=>{
-    const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();
-    return r?.width&&r?.height?r.toJSON():false;
-   })).jsonValue();
+   await page.setViewportSize({width,height});
    await open('map');await page.evaluate(()=>document.fonts.ready);
    const dialog=await page.locator('#panelOverlay > .dialog').boundingBox();
    assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none','Map uses the approved thin glass frame');
-   assert(Math.abs(dialog.width-inventory.width)<2&&Math.abs(dialog.height-inventory.height)<2,'Map matches inventory dimensions at '+width);
+   assert(dialog.width<=1181,'Map follows its V4 maximum width at '+width);
    assert(dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=width+1&&dialog.y+dialog.height<=height+1);
    for(const region of ['east-blue','alabasta','skypiea']){
     await page.locator('[data-voyage-region='+region+']').click();
@@ -64,7 +58,12 @@ const out=process.env.MARE_QA_DIR||'tmp/voyage-glass';
    assert.equal(await page.locator('.voyage-destination-xp strong').innerText(),'50%');
    assert.equal(await page.locator('.voyage-destination-loot li').count(),4);
    assert.match(await page.locator('[data-travel-island=conchas]').evaluate(e=>getComputedStyle(e).backgroundImage),/^linear-gradient/);
-   assert(await page.locator('.voyage-destination-about summary').evaluate(el=>el.getBoundingClientRect().bottom<=el.closest('.voyage-detail-scroll').getBoundingClientRect().bottom));
+   // Secondary island notes live in the detail scroller. Verify they are
+   // reachable without moving the outer window or its fixed travel action.
+   const about=page.locator('.voyage-destination-about summary');
+   await about.scrollIntoViewIfNeeded();
+   assert(await about.evaluate(el=>{const r=el.getBoundingClientRect(),s=el.closest('.voyage-detail-scroll').getBoundingClientRect();return r.top>=s.top-1&&r.bottom<=s.bottom+1;}),'island notes remain reachable in the detail scroller');
+   assert(await page.locator('[data-travel-island=conchas]').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),'travel stays visible after consulting secondary details');
    await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'conchas-piloto-'+suffix+'.png')});
    if(suffix==='desktop')await info.hover();else await info.click();
    await tooltip.waitFor({state:'visible'});
@@ -98,6 +97,6 @@ const out=process.env.MARE_QA_DIR||'tmp/voyage-glass';
   assert(fragment.y>=gear.bottom&&fragment.width>gear.width,'the fragment has a full row without overlapping equipment');
   await page.locator('#panelOverlay > .dialog').screenshot({path:path.join(out,'marineford-disponivel.png')});
   assert.deepEqual(errors,[]);
-  console.log('PASS map glass: inventory dimensions, three regions, selection/back, visible travel and no outer scroll in eight viewports.');
+  console.log('PASS map V4: bounded window, three regions, selection/back, visible travel and no outer scroll in eight viewports.');
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

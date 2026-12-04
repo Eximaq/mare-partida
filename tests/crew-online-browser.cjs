@@ -115,7 +115,9 @@ function createGroup(payload){
     await page.route(url,async route=>{
       const response=await route.fetch(),html=await response.text();
       const session='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
-      await route.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,session+'<script defer src="game.js')});
+      // Match the gateway: account styles load before the game styles and bound the BETA dock.
+      const styled=html.includes('/apps/account-client/game.css')||html.includes('/online/game.css')?html:html.replace('<head>','<head><link rel="stylesheet" href="/apps/account-client/game.css">');
+      await route.fulfill({response,body:styled.includes('account-client/game-session.js')?styled:styled.replace(/<script defer src="game\.js/,session+'<script defer src="game.js')});
     });
     await page.goto(url);
     await page.waitForFunction(()=>document.querySelector('.online-boot-error')||(window.MareGameSession?.controlled&&document.querySelector('#socialMenuTrigger')));
@@ -208,7 +210,7 @@ function createGroup(payload){
     await page.getByRole('option',{name:'Nível',exact:true}).click();
     assert.equal(await view.locator('.crew-member').first().getAttribute('data-crew-member'),peer.id);
     assert(await view.getByText('1 online',{exact:true}).isVisible());
-    assert(await view.evaluate(el=>el.closest('.dialog').getBoundingClientRect().bottom-el.querySelector('.crew-member:last-child').getBoundingClientRect().bottom<40),'Roster height follows content');
+    assert(await view.evaluate(el=>el.querySelector('.crew-roster').getBoundingClientRect().bottom-el.querySelector('.crew-member:last-child').getBoundingClientRect().bottom<40),'Roster card height follows its rows independently of the sidebar');
     const memberActions=view.getByRole('button',{name:'Ações de Ágata do Farol'});
     const memberRow=view.locator('[data-crew-member="'+peer.id+'"]');
     const rowHeight=(await memberRow.boundingBox()).height;
@@ -217,39 +219,49 @@ function createGroup(payload){
     await memberDialog.getByRole('button',{name:'Ver perfil'}).waitFor();
     const modalSurface=await memberDialog.locator('.ui-window').evaluate(el=>{
       const style=getComputedStyle(el);
-      return [style.backgroundColor,style.borderImageSource,style.backdropFilter];
+      return {background:style.backgroundImage,border:style.borderImageSource,blur:style.backdropFilter};
     });
-    assert.deepEqual(modalSurface,['rgba(20, 22, 25, 0.85)','none','blur(8px)'],'shared window uses the black glass theme');
+    assert.match(modalSurface.background,/^linear-gradient\(/,'member actions use the V4 dark gradient');
+    assert.deepEqual([modalSurface.border,modalSurface.blur],['none','blur(8px)'],'member actions retain a clean border and readable glass surface');
     assert.equal((await memberRow.boundingBox()).height,rowHeight,'actions do not resize the roster');
     await page.keyboard.press('Escape');
     assert.equal(await memberDialog.isVisible(),false);
     assert.equal(await memberActions.evaluate(el=>el===document.activeElement),true);
-    // All crew views share the inventory frame; scrolling is contained to content.
+    // Crew keeps its independent V4 width; content determines height and owns scrolling.
     for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]) {
       await page.mouse.move(0,0);await page.setViewportSize({width,height});
       for(const tab of ['overview','members','profession','missions','ship','treasury','store','recruitment']) {
         await view.locator('[data-crew-view="'+tab+'"]').click();
         const rect=await crewBox();
-        const expectedWidth=Math.min(1060,width-16);
-        const compactViewport=width<=760||(width<=950&&height<=520);
-        const expectedHeight=compactViewport?height-16:Math.min(720,height-40)-18;
-        assert(Math.abs(rect.width-expectedWidth)<2&&rect.height<=expectedHeight+2,'viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
-        assert(rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
+        const expectedWidth=Math.min(1200,width-16);
+        assert(Math.abs(rect.width-expectedWidth)<2&&rect.height>0&&rect.height<=height-30,'V4 viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
+        assert(rect.x>=7&&rect.x+rect.width<=width-7&&rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
         assert(await view.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'content fits '+width+' '+tab);
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'body contains scrolling');
         assert.equal(await page.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
         assert(await view.locator('button').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderImageSource==='none')),'no old button frames');
-        assert(await view.locator('.crew-nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).fontFamily.includes('Inter')&&parseFloat(getComputedStyle(e).borderLeftWidth)<=1)),'modern navigation');
+        assert(await view.locator('.crew-nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).fontFamily.includes('Georgia')&&parseFloat(getComputedStyle(e).borderLeftWidth)<=1&&e.getBoundingClientRect().height>=40)),'V4 navigation uses readable serif labels and accessible targets');
         if(tab==='overview'){
+          await view.evaluate(element=>element.scrollTop=0);
+          const composition=await view.locator('.crew-layout').evaluate(element=>{
+            const nav=element.querySelector('.crew-nav'),panel=element.querySelector(':scope > .crew-panel-inner');
+            const n=nav.getBoundingClientRect(),p=panel.getBoundingClientRect();
+            return {sideBySide:n.right<=p.left+1&&Math.abs(n.top-p.top)<2,stacked:n.bottom<=p.top+1,
+              labelsFit:[...nav.querySelectorAll('button')].every(button=>{
+                const b=button.getBoundingClientRect();return b.left>=n.left-1&&b.right<=n.right+1&&button.scrollWidth<=button.clientWidth+1;
+              })};
+          });
+          assert(width>760?composition.sideBySide:composition.stacked,'Crew navigation and content follow the V4 composition: '+JSON.stringify({width,height,composition}));
+          assert(composition.labelsFit,'Crew navigation labels fit their own buttons: '+JSON.stringify({width,height,composition}));
           const icons=view.locator('.crew-nav img.crew-tab-art');
           assert.deepEqual(await view.locator('.crew-nav [data-crew-view]').evaluateAll(buttons=>buttons.map(button=>button.dataset.crewView)),
-            ['overview','members','missions','ship','treasury','store','recruitment']);
-          assert.equal(await icons.count(),7);
+            ['overview','members','profession','missions','ship','treasury','store','recruitment','directory']);
+          assert.equal(await icons.count(),9);
           assert.equal(await view.getByRole('button',{name:'Minha profissão',exact:true}).count(),1);
           assert.equal(await icons.evaluateAll(async images=>{
             await Promise.all(images.map(image=>image.decode()));
             return new Set(images.map(image=>image.getAttribute('src'))).size;
-          }),7,'one loaded illustration per crew tab');
+          }),8,'all nine crew destinations use loaded canonical illustrations');
         }
         if(tab==='overview'||tab==='treasury')await page.screenshot({path:path.join(out,'crew-'+tab+'-'+width+'.png')});
       }
@@ -298,7 +310,13 @@ function createGroup(payload){
     await page.locator('[data-contract-board]').getByText('Caçada Especial',{exact:true}).waitFor();
     await page.locator('.contracts-professional .crew-cycle').waitFor();
     assert.equal(await page.locator('.contracts-professional .contracts-art').isVisible(),false);
-    assert(await page.locator('.contracts-tabs').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
+    const contractRail=await page.locator('.contracts-tabs').evaluate(element=>{
+      const rail=element.getBoundingClientRect(),active=element.querySelector('[aria-pressed=true]').getBoundingClientRect();
+      const body=document.querySelector('#dialogBody').getBoundingClientRect();
+      return {contained:rail.left>=body.left&&rail.right<=body.right,scrollable:['auto','scroll'].includes(getComputedStyle(element).overflowX),
+        activeVisible:active.left>=rail.left-1&&active.right<=rail.right+1};
+    });
+    assert(contractRail.contained&&contractRail.scrollable&&contractRail.activeVisible,'The mobile contract rail stays contained and keeps the selected profession tab visible: '+JSON.stringify(contractRail));
     await page.screenshot({path:path.join(out,'tripulacao-contratos.png')});
     await page.locator('#closePanel').click();
     await page.setViewportSize({width:1440,height:950});

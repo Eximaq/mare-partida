@@ -6,16 +6,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const page=await browser.newPage({viewport:{width:1448,height:1086}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
- const observePortrait=`const originalWorldPortrait=lobby96.drawWorldPortrait;
- lobby96.drawWorldPortrait=function(ctx,player,options){
-  if(options.consumer!=='profile-portrait')return originalWorldPortrait.call(this,ctx,player,options);
-  const originalDraw=ctx.drawImage;let frame;
-  ctx.drawImage=function(image,...args){frame={width:image.width,height:image.height};return originalDraw.call(this,image,...args);};
+ // The shared contact renderer draws an authored HD source, crops its face
+ // through intermediate canvases and submits that crop to the profile canvas.
+ // Observe that real draw chain without substituting the renderer or its art.
+ const observePortrait=`const originalContactPortrait=drawContactPortrait,portraitSources=new WeakMap();
+ drawContactPortrait=function(canvas,player){
+  const originalDraw=CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+   const result=originalDraw.call(this,image,...args);
+   portraitSources.set(this.canvas,portraitSources.get(image)||{width:image.width,height:image.height});
+   return result;
+  };
   try{
-   const ready=originalWorldPortrait.call(this,ctx,player,options);
-   if(ready&&frame)window.__captainProfileFrame={...frame,canvas:ctx.canvas,look:JSON.stringify(player.appearance96)};
+   const ready=originalContactPortrait.call(this,canvas,player),frame=portraitSources.get(canvas);
+   if(canvas.id==='captainProfilePortrait'&&ready&&frame)window.__captainProfileFrame={...frame,canvas,look:JSON.stringify(player.appearance96)};
    return ready;
-  }finally{ctx.drawImage=originalDraw;}
+  }finally{CanvasRenderingContext2D.prototype.drawImage=originalDraw;}
  };`;
  const hook=observePortrait+'  window.__captainQA={get game(){return game},open:openPanel,close:closePanel,update:updateUI,save:saveGame,stats:getDerived,defs:itemDefs,newItem,portrait:renderPortrait,syncVfx:syncFruitVfx};window.__mareDiagnostics=';
  assert(source.includes('  window.__mareDiagnostics='));
@@ -52,7 +58,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await page.locator('[data-profile-value=title]').textContent(),'Pirata Promissor');
  assert.equal(await page.locator('[data-profile-value=power]').first().textContent(),await page.evaluate(()=>Math.round(__captainQA.stats().power).toLocaleString('pt-BR')));
  const portraitRaster=await page.locator('#captainProfilePortrait').evaluate(c=>({width:c.width,height:c.height,opaque:[...c.getContext('2d').getImageData(0,0,c.width,c.height).data].some((v,i)=>i%4===3&&v)}));
- // The world and profile share diagnostics. Read the frame actually submitted to this canvas.
+ // Trace the authored source through the real facial crop into this canvas.
  const drawn=await page.evaluate(()=>{const f=window.__captainProfileFrame;return f&&{
   correctCanvas:f.canvas===document.querySelector('#captainProfilePortrait'),width:f.width,height:f.height,
   savedLook:f.look===JSON.stringify(__captainQA.game.appearance96)

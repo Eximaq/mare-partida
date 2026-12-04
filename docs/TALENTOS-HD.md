@@ -1,16 +1,18 @@
 # Talentos HD — Kaizoku Idle
 
-Atualização de 31/10/2026. Branch `feature/talents-hd`, base `003a90cf99ca1b1a0ec6463b4555a7d64c1d4965` (PR #178). Referência fornecida pelo proprietário: “Árvore de Talentos do Espadachim.png”.
+Estado V4 atualizado em 04/12/2026. A origem da apresentação HD permanece na branch feature/talents-hd, base 003a90cf99ca1b1a0ec6463b4555a7d64c1d4965 (PR #178), com referência “Árvore de Talentos do Espadachim.png”. O V4 segue a proposta aprovada lote_01/03_proposta_final_V1.png.
 
 ## Interface
 
-A tela passa a ter três colunas: identidade da classe, constelação interativa e detalhes do talento selecionado. O cabeçalho “TALENTOS” usa exatamente a textura de madeira do rodapé. O orçamento de PT fica integrado ao cabeçalho, com ramos utilizados e pontos pendentes separados dos confirmados.
+A tela V4 usa duas áreas: árvore e detalhes do talento selecionado. A identidade da classe e o orçamento de PT ficam no cabeçalho, com ramos utilizados e pontos pendentes separados dos confirmados. O acabamento é vidro escuro com linhas douradas; o oceano e os medalhões aprovados permanecem.
 
-O medalhão da classe é centralizado pelo desenho visível, desconsiderando margens transparentes somente durante o desenho. O painel direito centraliza medalhão, nome, descrição, bônus e níveis. Requisitos mantêm a leitura alinhada por linha. Madeira, metal escuro, molduras, fontes e botões reutilizam os materiais aprovados; a árvore preserva seu cenário oceânico.
+O painel direito reúne medalhão, nome, descrição, bônus e níveis. As margens transparentes das imagens são desconsideradas somente ao desenhar o conteúdo original. Requisitos ficam em detalhes expansíveis. As três colunas da árvore ocupam a largura útil, com cinco marcadores de tier e faixas separadas para os exclusivos intermediários e finais.
 
-O plano lógico foi compactado de 1000×1380 para 720×1320. Os ícones continuam com exibição nativa de 96 px, ampliável por zoom. Fontes acompanham o zoom para continuar legíveis. Visão geral, botões, roda, teclado e pinça respeitam 58%–180%. O arraste é limitado aos bounds da constelação. O enquadramento inicial privilegia o tronco; em janelas baixas ou estreitas é necessário arrastar para alcançar os tiers superiores, mantendo o mínimo de 58%.
+A configuração canônica exportada continua com plano de 960 × 1.360 e ícone de 96 unidades para consumidores existentes. Na montagem, presentation() projeta esse conteúdo conforme a proporção real da área disponível: as posições de Canvas, conexões, alvos HTML, rótulos e teste de clique usam a mesma projeção. Cada linha reserva uma linha de nome nas colunas largas; nas estreitas, os nós comuns têm duas linhas e os especiais têm três, acomodando os nomes completos como Aura Demoníaca (Asura) sem invadir a legenda seguinte. A fonte não aumenta inversamente ao zoom. O mesmo cálculo reserva títulos das faixas, nomes dos ramos e tronco central.
 
-Em telas menores, a identidade vira uma faixa e, no celular, os três painéis são empilhados. Os controles da árvore quebram linha para não ultrapassar a largura disponível.
+O enquadramento inicial e “Enquadrar” mostram os 21 talentos e o tronco por inteiro e podem ficar abaixo de 58%. Botões de zoom, roda, teclado e pinça mantêm o intervalo manual de 58%–180%; arte e tipografia crescem juntas. O arraste fica limitado à área projetada e o foco por teclado revela o talento. Redimensionar recalcula a projeção e o bitmap, inclusive quando a proporção da janela permanece igual.
+
+A janela tem largura máxima de 1.120 px e altura máxima de 850 px, limitada ao viewport. No celular, detalhes e árvore alternam no mesmo espaço pelos botões “Voltar à árvore” e “Detalhes”. A projeção conserva as últimas dimensões enquanto a árvore está oculta e se ajusta ao reaparecer.
 
 ## Dados e compatibilidade
 
@@ -18,7 +20,7 @@ Nenhum ID, requisito, valor, classe, custo, passivo ou formato de save foi modif
 
 O painel destaca o bônus total verdadeiro do nó. Exemplo: Esquiva II em 10/10 concede +3%; em 9/10, +2,7%. Valores ainda não confirmados são marcados como prévia e exibem o total confirmado separadamente. O nível atual vem do save; o próximo nível acompanha a prévia.
 
-As descrições dos exclusivos vêm do catálogo canônico. Aparar Perfeito mantém sua passiva de 12% de aparar/contra-atacar; não recebe o bônus de esquiva ilustrativo presente na referência. A informação por ponto fica em “Detalhes do efeito”. O tooltip redundante dos nós é suprimido nesta tela porque o painel já apresenta o conteúdo; os botões de ajuda continuam ativos.
+As descrições dos exclusivos vêm do catálogo canônico. Aparar Perfeito mantém sua passiva de 12% de aparar/contra-atacar; não recebe o bônus de esquiva ilustrativo presente na referência. A informação por ponto fica em “Requisitos e detalhes”. O tooltip redundante dos nós é suprimido nesta tela porque o painel já apresenta o conteúdo; os botões de ajuda continuam ativos.
 
 Ao sair da tela, o cabeçalho movido e os observadores/callbacks são removidos. Outras HUDs não recebem os estilos desta tela.
 
@@ -31,12 +33,20 @@ Todos os PNGs em `assets/ui/talents/` foram preservados. Os medalhões HD de 512
 ## Arquivos
 
 - `talent-ui.js`: layout, bônus totais, painel de detalhes, centralização óptica e limites do arraste.
-- `talents-hd.css`: acabamento responsivo e alinhamento.
+- talents-hd.css e rebrand-progression.css: base da apresentação e acabamento responsivo V4.
 - `game.js`: ativação/limpeza do tema e prevenção do tooltip redundante.
 - `index.html`, `ui-preview.html`, `tools/build_pages.py`: carregamento e pacote público.
 - `tests/talent-hd.test.cjs`, testes de navegador e workflow de talentos: validação do layout, valores reais e compatibilidade.
 
-## Validação
+## Validação V4
+
+O comando node tests/talents-glass-browser.cjs --validate-layout valida sete classes em cinco proporções, largura dos ramos, limites de ícones/rótulos/tronco, ausência de colisão vertical e preservação de IDs, imagens, ranks, elegibilidade, conexões e hit tests. Os testes Node de Canvas, HD e talentos continuam cobrindo regras e transações.
+
+O mesmo arquivo em Playwright mede as caixas reais de todos os 21 rótulos, cinco tiers, três legendas e duas faixas, em oito viewports; repete as sete classes em desktop e celular. Também verifica zoom, inspeção sem investimento e retorno aos detalhes. Salva PNGs e JSON de geometria em MARE_QA_DIR antes das asserções e captura falhas de interação. A execução em navegador é verificada pelo CI e não é inferida do resultado Node.
+
+Os testes legados talent_canvas_browser.py e talent_visual_browser.py passam a medir a projeção atual e o enquadramento completo; mantêm os cenários de interação, persistência, transparência, seleção, toque e limites do zoom manual.
+
+## Registro de validação da versão HD original
 
 - Node: `talent-system`, `talent-canvas`, `talent-hd`, `achievements-ultimates` e `ui-system` aprovados.
 - Chromium real: sete classes, 21 nós por classe, seleção única alinhada, imagens sem cobertura, zoom por botões/roda/teclado/pinça, prévia sem persistência, confirmação/descarte, recarga e falha simulada de armazenamento.

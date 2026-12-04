@@ -63,14 +63,16 @@ jobs:
           python tools/build_pages.py --renderer-fixture
       - name: Navegador e serviço temporário
         run: |
-          python tests/run_honors_hd_browser.py tests/achievements-online-browser.cjs --offline
-          python tests/run_honors_hd_browser.py tests/hierarchy-online-browser.cjs --dist --offline
-          python tests/run_honors_hd_browser.py tests/fruit-online-browser.cjs --dist --offline
-          python tests/run_honors_hd_browser.py tests/honors_hd_browser.cjs --dist
-          python tests/run_honors_hd_browser.py tests/honors_offline_browser.cjs --dist --offline
-          python tests/run_honors_hd_browser.py tests/progression-glass-browser.cjs --dist --offline
-          python tests/run_honors_hd_browser.py tests/collection-glass-browser.cjs --dist --offline
-          python tests/run_honors_hd_browser.py tests/honors_cache_browser.cjs --dist --offline
+          failed=0
+          python tests/run_honors_hd_browser.py tests/achievements-online-browser.cjs --offline || failed=1
+          python tests/run_honors_hd_browser.py tests/hierarchy-online-browser.cjs --dist --offline || failed=1
+          python tests/run_honors_hd_browser.py tests/fruit-online-browser.cjs --dist --offline || failed=1
+          python tests/run_honors_hd_browser.py tests/honors_hd_browser.cjs --dist || failed=1
+          python tests/run_honors_hd_browser.py tests/honors_offline_browser.cjs --dist --offline || failed=1
+          python tests/run_honors_hd_browser.py tests/progression-glass-browser.cjs --dist --offline || failed=1
+          python tests/run_honors_hd_browser.py tests/collection-glass-browser.cjs --dist --offline || failed=1
+          python tests/run_honors_hd_browser.py tests/honors_cache_browser.cjs --dist --offline || failed=1
+          exit "$failed"
       - name: Capturas reais de teste
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
