@@ -149,7 +149,7 @@ test('the live foreground follows entities with the same frame clock and reduced
       camera:{x:0,y:0,begin:c=>c.save()},activeMap:()=>({id}),sharedLobbyPlayers:()=>[],MareSkypiea:{has:()=>false},ambientReduced:()=>true,ambientWeather:{draw(){}},
       drawEntityLayer(){ctx.fillStyle='#cc2233';ctx.fillRect(20,20,10,10);},
       MareThrillerLiving:{has:supports,foreground(c,cam,w,h,time,paused){assert.equal(time,27);assert.equal(paused,true);assert.equal(w,80);assert.equal(h,80);c.fillStyle='#669c98';c.fillRect(20,20,10,10);}}};
-    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawCombatVfx','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])scope[name]=()=>{};
+    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawCombatVfx','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])scope[name]=()=>{};
     gameFunction('drawWorld',scope)();assert.deepEqual(Array.from(ctx.getImageData(25,25,1,1).data),[102,156,152,255]);
   }
 });

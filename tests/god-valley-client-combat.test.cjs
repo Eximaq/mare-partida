@@ -6,7 +6,8 @@ const {runInNewContext}=require('node:vm');
 const source=readFileSync(require('node:path').join(__dirname,'../game.js'),'utf8');
 
 test('the real fruit hotkey dispatches inside a God Valley fight but not a map visit',async()=>{
- const fn=source.match(/  async function useFruitSkill\([^]*?\n  }\n/)[0];
+ const fn=source.match(/  async function useFruitSkill\([^]*?\n  }\r?\n/)?.[0];
+ assert.ok(fn,'the real fruit dispatcher must be present');
  const sent=[];
  let arena=true;
  const scope={scene:'battlefield',game:{hp:100,equipment:{}},session:{respawn:0},world:{hero:{}},itemDefs:[],

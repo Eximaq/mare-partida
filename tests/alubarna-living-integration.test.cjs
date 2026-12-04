@@ -94,7 +94,7 @@ function fixture(id){
     drawHeroLayer(){trace.push(['hero']);},drawLobbyHarborSilhouette(renderer,regions){trace.push(['silhouette',renderer===living,regions.length]);},
     playerMapHudBox:()=>({nameY:0}),getDerived:()=>({maxHP:100,maxEnergy:100}),MareMapPlayerHud:{draw:no},mapPlayerIdentity:no,crewIdentity:null,
     sharedLobbyPlayers:()=>[],drawBackground:no,drawMapTravelMarkers:no,drawHuntWarnings:no,drawTalentFields:no,
-    drawCombatVfx:no,drawEntityLayer:no,drawDungeonChestLabel:no,drawRankB:no,drawExpansion:no,drawJiki:no,drawForegroundLayer:no,
+    isGodValleyCombat:()=>false,drawCombatVfx:no,drawEntityLayer:no,drawDungeonChestLabel:no,drawRankB:no,drawExpansion:no,drawJiki:no,drawForegroundLayer:no,
     ambientWeather:{draw:no},npcs:[]};
   return {scope,trace,living};
 }

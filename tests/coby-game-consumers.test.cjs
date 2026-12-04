@@ -26,7 +26,7 @@ test('local Coby self skills keep the real class index, direction, clock and inv
 
 test('remote Coby self casts use the replicated skill index instead of falling back to idle',()=>{
  const draws=[],ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){}};
- const box={ctx,MareVisualCompletoRenderer:renderer,MareAkuma:{byId:()=>null},MareSpriteCombatV2:{fruits:{}},MareSpriteCombatV2Data:{},world:{time:4},scene:'lobby',mapKey:()=> 'lobby',
+ const box={ctx,isGodValleyCombat:()=>false,MareVisualCompletoRenderer:renderer,MareAkuma:{byId:()=>null},MareSpriteCombatV2:{fruits:{}},MareSpriteCombatV2Data:{},world:{time:4},scene:'lobby',mapKey:()=> 'lobby',
   lobby96:{stepWalk:()=>({moving:false,time:0}),drawPeer(_ctx,_peer,opts){draws.push(opts);return true;}},
   MareHakiArt:{presentation:()=>null,drawBack(){},draw(){}},MareFruitBodyAura:{draw(){}},MareMapPlayerHud:{draw(){}},mapPlayerIdentity:()=>({}),reducedFX:false};
  vm.createContext(box);vm.runInContext(declaration('drawSharedLobbyPlayer'),box);

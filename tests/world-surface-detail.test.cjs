@@ -46,10 +46,13 @@ test('surface culling and Canvas isolation preserve the actor drawing pass',()=>
   assert.equal(renderer.draw(ctx,{id:'not-a-map',width:640,height:480},{x:0,y:0},640,480),0);
 });
 
-test('all 42 active scenes gain material detail without changing navigation or saves',()=>{
+test('all 42 profiled scenes gain material detail without changing navigation or saves',()=>{
   assert.equal(typeof surface.create,'function');
   const catalog=require('../world-catalog.cjs').load(),renderer=surface.create();
-  const ids=Object.keys(catalog.maps).filter(id=>!['hunt','embers'].includes(id));
+  assert.ok(catalog.maps['good-valley']);
+  // Good Valley composes its own material atlas in good-valley-terrain.js.
+  assert.equal(renderer.details(catalog.maps['good-valley']).length,0);
+  const ids=Object.keys(catalog.maps).filter(id=>!['hunt','embers','good-valley'].includes(id));
   assert.equal(ids.length,42);
   for(const id of ids){
     const map=catalog.maps[id],before=JSON.stringify(map),entries=renderer.details(map);

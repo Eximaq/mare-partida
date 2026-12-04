@@ -13,7 +13,7 @@ test('unchanged map status does not rewrite DOM each frame; load/failure/recover
  const text={set textContent(v){writes++;}},loading={dataset:{},classList:{toggle(){}},querySelector:()=>text};
  const c=vm.createContext({game:{},lobby96:{worldVisual:()=>({state:'ready'}),worldPlayer:()=>({})},mapArtState:()=>state,$:()=>loading,ctx:{fillRect(){}},W:100,H:100,drawWorld:()=>draws++,drawPaperDollDiagnostics(){}});
  let timerValue='',timerWrites=0;
- Object.assign(c,{scene:'hunt',session:{respawn:0},classCombatController:()=>true,
+ Object.assign(c,{scene:'hunt',session:{respawn:0},isGodValleyCombat:()=>false,classCombatController:()=>true,
    recoveryNotice:{hidden:true,dataset:{}}, recoveryTitle:{},
    recoveryTimer:{get textContent(){return timerValue;},set textContent(value){timerWrites++;timerValue=value;}}});
  vm.runInContext(fn('updateRecoveryNotice'),c);
