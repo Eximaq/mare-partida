@@ -15,11 +15,11 @@ const changed=base?cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
- const fingerprints={};
+ const fingerprints={};let characterFixture,activePage,activeLabel;
  try{
   for(const [label,revision] of [...(base?[['before',base]]:[]),['after',null]]){
    const context=await browser.newContext({viewport:{width:1366,height:900},reducedMotion:'reduce'});
-   const p=await context.newPage(),errors=[];
+   const p=await context.newPage(),errors=[];activePage=p;activeLabel=label;
    p.on('pageerror',e=>errors.push(e.message));
    const versions=new Map();
    if(revision)for(const file of changed){try{versions.set(file,sourceFor(file,revision));}catch{if(file.endsWith('.css'))versions.set(file,'');}}
@@ -40,7 +40,11 @@ const changed=base?cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd
    await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
    await p.locator('#gameLoading').waitFor({state:'hidden',timeout:90000});
    await p.waitForFunction(()=>__rebrandQA.game&&__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
-   await p.evaluate(()=>{__rebrandQA.game.level=55;__rebrandQA.game.gold=1000000;__rebrandQA.refresh();});
+   if(!characterFixture){
+    await p.evaluate(()=>{__rebrandQA.game.level=55;__rebrandQA.game.gold=1000000;});
+    characterFixture=await p.evaluate(()=>JSON.stringify(__rebrandQA.game));
+   }else await p.evaluate(saved=>Object.assign(__rebrandQA.game,JSON.parse(saved)),characterFixture);
+   await p.evaluate(()=>__rebrandQA.refresh());
    await p.evaluate(()=>document.fonts.ready);
    const hud=()=>p.evaluate(()=>['.topbar.nautical-profile','#mainMenu','.action-panel','#cobyOfferOpen','#journeyToggle','#chatCornerToggle'].map(selector=>{
     const e=document.querySelector(selector),r=e.getBoundingClientRect(),s=getComputedStyle(e);
@@ -86,10 +90,13 @@ const changed=base?cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{cwd
     }
    }
    assert.deepEqual(errors,[],label+' runtime errors');
-   await context.close();
+   await context.close();activePage=null;
   }
   if(base)assert.deepEqual(fingerprints.after,fingerprints.before,'V4 must leave the permanent access HUD identical to baseline');
   fs.writeFileSync(path.join(out,'hud-preservation.json'),JSON.stringify(fingerprints,null,2));
   console.log('PASS V4: real internal windows, baseline comparison, fixed HUD preservation, keyboard audio, native Coby purchase, responsive layout and unchanged game state.');
+ }catch(error){
+  if(activePage&&!activePage.isClosed())await activePage.screenshot({path:path.join(out,activeLabel+'-failure.png')}).catch(()=>{});
+  throw error;
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

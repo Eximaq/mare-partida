@@ -1,5 +1,5 @@
 'use strict';
-// Settings share the inventory frame while every preference remains accessible.
+// V4 settings retain their own frame and responsive navigator while every preference remains accessible.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -37,21 +37,25 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
     const state=()=>page.evaluate(()=>JSON.stringify({inventory:__characterGlassQA.game.inventory,equipment:__characterGlassQA.game.equipment,gold:__characterGlassQA.game.gold,attributes:__characterGlassQA.game.attributes}));
     const stable=await state();
     for(const [width,height] of sizes) {
-      await page.mouse.move(0,0);await page.setViewportSize({width,height});await open('inventory');
-      const box=await page.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;});
-      const inventory=await box.jsonValue();await box.dispose();await open('settings');
+      await page.mouse.move(0,0);await page.setViewportSize({width,height});await open('settings');
+      await page.evaluate(()=>document.fonts.ready);
+      const frame=await page.locator('#panelOverlay > .dialog').boundingBox();
       for(const section of ['general','audio','graphics','interface','accessibility','discord']) {
         await page.locator(section==='discord'?'[data-settings-tab=discord]':'[data-settings-card='+section+']').click();
         const rect=await page.locator('#panelOverlay > .dialog').boundingBox();
-        assert(Math.abs(rect.width-inventory.width)<2&&Math.abs(rect.height-inventory.height)<2,'inventory frame '+width+' '+section+' '+JSON.stringify({rect,inventory}));
+        assert(rect&&rect.width>0&&rect.height>0&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1,'settings frame fits viewport '+width+' '+section);
+        assert(['x','y','width','height'].every(key=>Math.abs(rect[key]-frame[key])<2),'settings frame remains stable across categories '+width+' '+section+' '+JSON.stringify({rect,frame}));
         await noOverflow();
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'scroll only inside options');
         assert.equal(await page.locator('.settings-nav svg').count(),6,'six crisp category SVGs');
         assert.equal(await page.locator('.settings-nav [aria-pressed=true]').count(),1,'one active category');
         assert(await page.locator('#dialogBody button').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderImageSource==='none')),'no legacy textures');
         const pane=page.locator('.settings-content');
+        const navigation=await page.locator('.settings-nav').boundingBox(),content=await pane.boundingBox();
+        assert(width>760?navigation.x+navigation.width<=content.x+1:navigation.y+navigation.height<=content.y+1,'V4 categories sit beside options, or above them on mobile '+width);
         assert(await pane.evaluate(e=>e.clientHeight>=130),'readable options area '+width);
         if(width>=768&&height>=700)assert(await pane.evaluate(e=>e.scrollHeight<=e.clientHeight+1),'no needless desktop/tablet scroll');
+        if(section==='interface')assert.deepEqual(await page.locator('.settings-shortcuts kbd').allTextContents(),['I','F','P','M','C'],'native keyboard shortcuts remain readable');
         if(section==='audio'||section==='general')await page.screenshot({path:path.join(out,'settings-'+section+'-'+width+'.png')});
         if(section==='audio') {
           await page.getByRole('slider',{name:'Volume dos efeitos'}).focus();await page.keyboard.press('ArrowRight');
@@ -66,6 +70,6 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       assert.equal(await page.getByRole('link',{name:'Entrar no Discord'}).getAttribute('href'),'https://discord.gg/uRnP79cp7h');
     }
     assert.equal(await state(),stable,'settings navigation leaves game state intact');
-    assert.deepEqual(errors,[]);console.log('PASS settings glass: all six categories, inventory parity, SVGs, keyboard volume and large text in eight viewports.');
+    assert.deepEqual(errors,[]);console.log('PASS settings V4: stable responsive frame, six categories, SVGs, keyboard shortcuts, keyboard volume and large text in eight viewports.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});

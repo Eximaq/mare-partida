@@ -67,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        family: [social, progression, adventures]
+        family: [social, progression, adventures, captain]
     env:
       MARE_QA_DIR: /tmp/rebrand-interactions
     steps:
@@ -89,6 +89,7 @@ jobs:
             social) scripts="social-online crew-online party-online market-online" ;;
             progression) scripts="forge-hd talents-glass" ;;
             adventures) scripts="contracts-board voyage-glass prison-glass dungeons-glass" ;;
+            captain) scripts="settings-glass profile-glass journal-glass" ;;
           esac
           failed=0
           for script in $scripts; do
