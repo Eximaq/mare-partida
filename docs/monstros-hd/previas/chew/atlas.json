@@ -1,0 +1,190 @@
+{
+  "id": "chew",
+  "level": 33,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "scale": 0.2727979274611399,
+  "normalizedVisibleHeight": 386,
+  "worldHeight": 105.3,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "fps": 0,
+      "loop": false,
+      "timeline": [
+        0
+      ],
+      "file": "idle.webp",
+      "framesPerDirection": 1,
+      "size": [
+        832,
+        1856
+      ],
+      "sha256": "82a95ea29dcb83b5354f956b077b30fa04fd8628c4abab62dace947ed31c051a"
+    },
+    "breathe": {
+      "fps": 5,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "file": "breathe.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "5ad7df9724dc6f4d9cef406c8cb55f7bb5840b9f43ee354821ccd3e048f70d61"
+    },
+    "walk": {
+      "fps": 24,
+      "loop": true,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "file": "walk.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "d4813bd7e3482cb0403d81207f74372622b06037bd0ebfe6684dc34f62ebc511"
+    },
+    "attack": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "impactFrame": 19,
+      "file": "attack.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "d77ab423b7454a04db7ee183551cc12f4b31a5a0d062bc5e67cc341ffe44c877"
+    },
+    "hurt": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "runtimeReactionSeconds": 0.18,
+      "file": "hurt.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "f4c6436f82c3fa3c5a812f4bfbc265eb64bc5d322d4cc9eae6fe910be65b9b0b"
+    }
+  },
+  "notes": {
+    "source": "assets/sprites-combat-v2/chew/metadata.json",
+    "effects": "Recorte apenas do corpo. Preservar os efeitos de impacto existentes, a aplicação imediata de dano e todos os tempos de combate ao integrar."
+  }
+}

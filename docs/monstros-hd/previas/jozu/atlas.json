@@ -1,0 +1,119 @@
+{
+  "id": "jozu",
+  "level": 176,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 153,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.3963730569948187,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "28693a23a2a3e50df5fcb4fb784ea7f92ffcdab7afc5ea40823f08b5f7e436d0"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "c93ef640a86d41cbee18b8cf817836b242db665a7e658bfcf0da8f39ba12ea03"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "62a26242cbec41f7423c80b5c60152de668b50e2982f7d23c5a8a8e947ca2fe3"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "38b3a81e6f4b1b144a301d6955fb844ed6650b3ef9d82d737517b24704960084",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "20c60cc2cf3182ad429790b9f766b94b22909ef949ed0a1830897633ddb8a6a7"
+    }
+  }
+}

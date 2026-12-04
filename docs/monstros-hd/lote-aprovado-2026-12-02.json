@@ -1,0 +1,181 @@
+{
+  "status": "arte-aprovada-sem-ativacao-runtime",
+  "actors": [
+    {
+      "id": "bananawani",
+      "scale": 75,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "buchi",
+      "scale": 145.125,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "cabaji",
+      "scale": 112.5,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "cesar",
+      "scale": 75,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "chew",
+      "scale": 105.3,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "cocox",
+      "scale": 72,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "doublefinger",
+      "scale": 105,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "gin",
+      "scale": 99.9,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "kuroobi",
+      "scale": 122.85,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "marinheiro",
+      "scale": 105,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "merry",
+      "scale": 96,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "mr3",
+      "scale": 112.5,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "pearl",
+      "scale": 132.3,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "puppu",
+      "scale": 110,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "sham",
+      "scale": 99.9,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    },
+    {
+      "id": "valentine",
+      "scale": 135,
+      "actions": {
+        "attack": "attack.webp",
+        "breathe": "breathe.webp",
+        "hurt": "hurt.webp",
+        "idle": "idle.webp",
+        "walk": "walk.webp"
+      }
+    }
+  ]
+}

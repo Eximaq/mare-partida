@@ -1,0 +1,205 @@
+{
+  "id": "urouge",
+  "level": 136,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    960,
+    576
+  ],
+  "anchor": [
+    480,
+    516
+  ],
+  "worldHeight": 125,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.3238341968911917,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        960,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "80e2b559c6c48b6839f5ff52f4af839a64e8de86bde27ae53cd092735f5550c2"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "2bc4b6467f0aeffdfba1c53ca4ac80d2f7c60490aeea1d8597fdccc5d7318077"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "975e74141ad92a04b35d81de35f64ac5972940f7fb82f7b316a318cffcbbb253"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "7fba6979a193db8624c6e5da875bfe80bb54e4a72b0a34aadc491d31083c16fc",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "slam-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cellByDirection": {
+          "south": 192,
+          "north": 192,
+          "west": 192,
+          "east": 192
+        },
+        "stride": 192,
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            1,
+            2
+          ],
+          "north": [
+            1,
+            2
+          ],
+          "west": [
+            1,
+            2
+          ],
+          "east": [
+            1,
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 123,
+          "north": 121,
+          "west": 123,
+          "east": 123
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "2c9f9ac5abe7ca17db9be09955afd511f2a5c4ea4c9ce5c35fc3c608067c02a4",
+        "layer": "behind",
+        "notes": "Efeito de apresenta\u00e7\u00e3o extra\u00eddo da arte original; sem alterar dura\u00e7\u00e3o, impacto, dano ou atributos.",
+        "normalizedOffsetByDirectionAndSlot": {
+          "south": {
+            "2": [
+              80,
+              0
+            ]
+          },
+          "west": {
+            "2": [
+              52,
+              0
+            ]
+          },
+          "east": {
+            "2": [
+              -52,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "cff45637bb7e3955acddc79641401d8b2af6b355f893d28fadd1c7bea162d6d2"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "buchi",
+  "level": 23,
+  "status": "visual-candidate",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "scale": 0.3759715025906736,
+  "normalizedVisibleHeight": 386,
+  "worldHeight": 145.125,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "fps": 0,
+      "loop": false,
+      "timeline": [
+        0
+      ],
+      "file": "idle.webp",
+      "framesPerDirection": 1,
+      "size": [
+        832,
+        1856
+      ],
+      "sha256": "8f5de07beacc70e20b230b31bbdec5f1d6b985cd8e822a258aabf07b8027c1f7"
+    },
+    "breathe": {
+      "fps": 5,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "file": "breathe.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "4bf0762a1b3725a99a88010e1881ff5586cff15d955fae862426c2002c3d5c2d"
+    },
+    "walk": {
+      "fps": 12,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        4,
+        4,
+        5
+      ],
+      "file": "walk.webp",
+      "framesPerDirection": 6,
+      "size": [
+        4992,
+        1856
+      ],
+      "sha256": "91ecc4d3d43c7693dd22d98452110beed0137a53b601fac8c48d03b97e836d7a"
+    },
+    "attack": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "impactFrame": 10,
+      "file": "attack.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "9fc5b6fb29372ed598eaced1840007dcc8d4bc1e70e2e76afdacee8198aa9758"
+    },
+    "hurt": {
+      "fps": 24,
+      "loop": false,
+      "timeline": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "runtimeReactionSeconds": 0.18,
+      "file": "hurt.webp",
+      "framesPerDirection": 4,
+      "size": [
+        3328,
+        1856
+      ],
+      "sha256": "1bb25d5234003995f7c8b0de742162152b27da889825fed587af81c7fafc603c"
+    }
+  },
+  "notes": {
+    "source": "assets/sprites-combat-v2/buchi/metadata.json",
+    "effects": "Recorte apenas do corpo. Preservar o arco de garras, a aplicação imediata de dano e todos os tempos de combate ao integrar."
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "id": "jabra",
+  "level": 104,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    960,
+    576
+  ],
+  "anchor": [
+    480,
+    516
+  ],
+  "worldHeight": 108,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.27979274611398963,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        960,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "465b4315237c79232891edaf7ecd5caef95b7834c0b1e507de5dc407ed767338"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "6bac2aae6e91e849851086cfc63c70ba3939c4ed4aaa14c0d025cac48de516fd"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "b6d22bef11c15b4d0811cd78eb457b1d5252f76b28bd9ceb59ba11fdbd2ef150"
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        3840,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 12,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "e579534f664f8840070bf6ba0b30d58639f541f0edd2e1f9c5d21b2484a4a5c7"
+    }
+  },
+  "attackSource": "jabra-zoan",
+  "notes": "A forma humana n\u00e3o tem ataque no jogo. O ataque continua associado \u00e0 forma Zoan; gatilho original de primeiro dano positivo."
+}
