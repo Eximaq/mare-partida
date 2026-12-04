@@ -6,6 +6,7 @@ import {mutateWorld,readWorld} from './world.js';
 import {readBattle} from './battle.js';
 import {weeklyInputs} from './weekly-boss.js';
 import {publicAttackPose,publicOutfit} from './peer-appearance.js';
+import {creditCrewElo,crewEloAvailable,type CrewEloCredit} from './crew-elo.js';
 
 const require=createRequire(import.meta.url);
 const W=require('../../../../kingdom-war.js'),simulation=require('../../../../kingdom-war-combat.cjs');
@@ -13,6 +14,7 @@ const attendanceMs=10000;
 type Command=Extract<CharacterCommand,{action:'war.execute'}>;
 type Person={id:string;name:string;level:number;classId:string;crew:string;joined:string;leader:string;crewName:string;tag:string;flag:string;faction:string;online:boolean;available:boolean;onlineUntil:number};
 type People=Record<string,Person>;
+type WarEloEvent=Omit<CrewEloCredit,'occurredAt'>&{at:number};
 
 export async function kingdomWarAvailable(c:PoolClient){
   return !!(await c.query("SELECT to_regclass('mare_game.kingdom_war_editions') present")).rows[0].present;
@@ -91,6 +93,19 @@ async function advance(c:PoolClient,war:any,now:number,persons:People){
   }
 }
 async function persist(c:PoolClient,war:any,finished:boolean){
+  const events:WarEloEvent[]=[...(war.elo?.events??[])];
+  if(events.length&&await crewEloAvailable(c)){
+    // Every caller already holds the edition lock. A stable crew order avoids
+    // opposite total-row acquisition order when several islands resolve at once.
+    events.sort((a,b)=>a.crewId.localeCompare(b.crewId)||a.at-b.at||a.sourceId.localeCompare(b.sourceId));
+    const pending:WarEloEvent[]=[];
+    for(const event of events){
+      const {at,...receipt}=event;
+      const result=await creditCrewElo(c,{...receipt,occurredAt:new Date(at)});
+      if(result.reason==='migration_unavailable')pending.push(event);
+    }
+    war.elo.events=pending;
+  }
   await c.query('UPDATE mare_game.kingdom_war_editions SET state=$2,updated_at=clock_timestamp() WHERE id=$1',[war.times.id,JSON.stringify(war)]);
   if(!finished&&war.phase==='finished'){
     for(const entry of war.ranking){
@@ -161,14 +176,21 @@ export async function tickKingdomWar(pool:Pool){
     await c.query('BEGIN');await c.query("SET LOCAL statement_timeout='3000ms'; SET LOCAL lock_timeout='100ms'");
     if(!await kingdomWarAvailable(c)){await c.query('ROLLBACK');return 0;}
     if(!(await c.query('SELECT pg_try_advisory_xact_lock(42109387) locked')).rows[0].locked){await c.query('ROLLBACK');return 0;}
-    const now=await clock(c),times=W.calendar(now);
-    const stale=(await c.query("SELECT state FROM mare_game.kingdom_war_editions WHERE id<>$1 AND state->>'phase'<>'finished' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",[times.id])).rows[0]?.state;
+    const now=await clock(c),times=W.calendar(now),eloReady=await crewEloAvailable(c);
+    const stale=(await c.query(`SELECT state FROM mare_game.kingdom_war_editions WHERE id<>$1
+      AND (state->>'phase'<>'finished' OR ($2::boolean AND jsonb_array_length(COALESCE(state#>'{elo,events}','[]'::jsonb))>0))
+      ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,[times.id,eloReady])).rows[0]?.state;
     const war=stale??await current(c,now,true);
-    if(!war||war.phase==='finished'){await c.query('COMMIT');return 0;}
+    if(!war){await c.query('COMMIT');return 0;}
+    if(war.phase==='finished'){
+      const pending=eloReady&&war.elo?.events?.length>0;
+      if(pending)await persist(c,war,true);
+      await c.query('COMMIT');return pending?1:0;
+    }
     if(war.phase==='prepare'&&now<war.times.start&&Object.keys(war.crews).length===0){await c.query('COMMIT');return 0;}
     const before=JSON.stringify(war);
     await advance(c,war,now,await people(c,war.times.id,Object.keys(war.crews),Object.keys(war.players),now));
-    const changed=JSON.stringify(war)!==before;
+    const changed=JSON.stringify(war)!==before||eloReady&&war.elo?.events?.length>0;
     if(changed)await persist(c,war,false);
     await c.query('COMMIT');return changed?1:0;
   }catch(error){

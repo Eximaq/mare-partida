@@ -13,6 +13,7 @@ const forge=require('../forge-system.js');
 const items=require('../item-catalog.js').create({forge,prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')});
 const contracts=require('../contract-system.js');
 const hierarchy=require('../hierarchy-system.js');
+const kingdomWar=require('../kingdom-war.js');
 const maps=require('../world-catalog.cjs').load();
 
 const appearance=require('../character-appearance.js');
@@ -86,6 +87,7 @@ function createGroup(payload){
       if(requestPath.endsWith('/online-state'))return reply(wire);
       if(requestPath.endsWith('/control')||requestPath.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
       if(requestPath.endsWith('/party'))return reply({party:null,invites:[]});
+      if(requestPath.endsWith('/kingdom-war')&&route.request().method()==='GET')return reply(kingdomWar.project(null,+now));
       if(requestPath==='/v1/crews/ranking')return reply({leaderboard:group?[{...group,rank:1,power:28470,captain:character.name}]:[]});
       if(requestPath==='/v1/hierarchy/ranking')return reply({leaderboard:[{player_id:character.id,name:character.name,faction:'pirate',class_id:'sword',tier:2,rank_title:wire.hierarchy.title,level:75,power:28470}]});
       if(requestPath.endsWith('/crew')){
@@ -93,7 +95,8 @@ function createGroup(payload){
         await firstRead;
         if(failRead){failRead=false;return reply({error:'crew_unavailable'},503);}
         search=requestUrl.searchParams.get('q');
-        return reply({crew:{serverNow:now,blockedUntil:null,group,listing:group?[]:listing,invites:[],applications:[],donation,coins,contribution:200},profession});
+        const includeListing=!group||requestUrl.searchParams.get('view')==='listing';
+        return reply({crew:{serverNow:now,blockedUntil:null,group,listing:includeListing?listing:[],invites:[],applications:[],donation,coins,contribution:200},profession});
       }
       if(requestPath.endsWith('/commands')){
         const command=route.request().postDataJSON();
@@ -307,6 +310,10 @@ function createGroup(payload){
     await page.locator('#closePanel').click();
     await open();
     await view.getByRole('heading',{name:'[GPO] Bando do Porto'}).waitFor();
+    await view.getByRole('button',{name:'Listagem de tripulações',exact:true}).click();
+    const directoryCard=view.locator('.crew-directory-card').filter({hasText:'Corsários do Norte'});
+    await directoryCard.locator('.crew-elo[data-elo="bronze"]').waitFor();
+    assert.equal(await directoryCard.locator('[data-crew-action="join"],[data-crew-action="apply"]').count(),0);
     assert.equal(await page.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-crew');
     assert.deepEqual(errors,[]);
     console.log('Tripulação no menu Social, carregamento, erro, busca, edição da bandeira, confirmação, evolução do casco, instalações, contratos, ranking, mobile e reabertura validados.');

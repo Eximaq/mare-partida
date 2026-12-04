@@ -129,6 +129,16 @@ GRANT INSERT(id,crew_id,character_id,sender_id,kind,expires_at),UPDATE(status) O
 GRANT INSERT(crew_id,character_id,request_id,kind,amount,facility,created_at) ON mare_game.crew_ledger TO mare_runtime;
 GRANT INSERT(id,crew_id,cycle,kind,capacity,target,reward_xp),UPDATE(progress,completed_at) ON mare_game.crew_missions TO mare_runtime;
 GRANT INSERT(crew_id,character_id,kind,event_id,mission_id) ON mare_game.crew_activity_events TO mare_runtime;
+GRANT SELECT, INSERT ON mare_game.crew_elo_totals TO mare_runtime;
+GRANT UPDATE(points,updated_at) ON mare_game.crew_elo_totals TO mare_runtime;
+GRANT SELECT, INSERT ON mare_game.crew_elo_ledger TO mare_runtime;
+
+-- Also provision runtimes created after the territorial-war migration.
+GRANT SELECT, INSERT ON mare_game.kingdom_war_editions,mare_game.kingdom_war_attendance,
+  mare_game.kingdom_war_departures,mare_game.kingdom_war_grants TO mare_runtime;
+GRANT UPDATE(state,updated_at) ON mare_game.kingdom_war_editions TO mare_runtime;
+GRANT UPDATE(seen_at,control_epoch) ON mare_game.kingdom_war_attendance TO mare_runtime;
+GRANT UPDATE(revoked_at,credited_hours) ON mare_game.kingdom_war_grants TO mare_runtime;
 
 -- The runtime may award profession XP, but it cannot change a profession or rewrite history.
 GRANT SELECT ON mare_game.character_professions,mare_game.profession_weeks,mare_game.profession_events,mare_game.profession_xp TO mare_runtime;

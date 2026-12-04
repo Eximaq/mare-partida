@@ -8,6 +8,7 @@ import {buyRankCFragment,claimContributionCoins,readContributionCoins} from './c
 import {creditCrewDonation,ensureCrewMissions,readCrewMissions} from './crew-activity.js';
 import {creditProfessionDonation,professionLevel,readCrewProfessionBenefits} from './crew-professions.js';
 import {effectiveProfession,professionIds,professions} from './crew-profession-rules.js';
+import {crewEloAvailable,readCrewEloPoints} from './crew-elo.js';
 import {
   crewAvailable,crewClock,crewDonation,crewMember,crewSummary,listCrews,lockCrew,readCrewIdentities,
   type CrewRecruitment,type CrewRole,type CrewRow,
@@ -368,7 +369,8 @@ async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:Cr
       kind:row.kind,amount:Number(row.amount),facility:row.facility,createdAt:row.created_at,characterName:row.name,
     }));
   const benefits=await readCrewProfessionBenefits(client,crew.id);
-  const summary=crewSummary(crew,members.length);
+  const points=await readCrewEloPoints(client,[crew.id]);
+  const summary=crewSummary({...crew,elo_points:points.get(crew.id)??'0'},members.length);
   const projects=crewFacilities.map(facility=>{
     const project=crewProject(facility,crew.facilities[facility],benefits.carpenter);
     if(project.nextLevel===null)return {...project,nextBenefit:null};
@@ -422,13 +424,16 @@ export async function readCrewPower(client:PoolClient,id:string,ownPower?:number
 
 export async function readCrewRankings(client:PoolClient) {
   await requireCrew(client);
+  const hasElo=await crewEloAvailable(client);
   const rows=(await client.query<CrewRow&{member_count:number;power:string;captain:string}>(`
-    SELECT g.*,count(m.character_id)::int member_count,COALESCE(sum(h.power),0)::text power,c.name captain
+    SELECT g.*,count(m.character_id)::int member_count,COALESCE(sum(h.power),0)::text power,c.name captain,
+      ${hasElo?'COALESCE(e.points,0)':'0::bigint'} elo_points
     FROM mare_game.crews g JOIN mare_game.characters c ON c.id=g.captain_id
     JOIN mare_game.crew_members m ON m.crew_id=g.id
     LEFT JOIN mare_game.character_hierarchy h ON h.character_id=m.character_id
+    ${hasElo?'LEFT JOIN mare_game.crew_elo_totals e ON e.crew_id=g.id':''}
     WHERE g.dissolved_at IS NULL
-    GROUP BY g.id,c.name ORDER BY COALESCE(sum(h.power),0) DESC,g.xp DESC,g.created_at,g.id LIMIT $1`,
+    GROUP BY g.id,c.name${hasElo?',e.points':''} ORDER BY elo_points DESC,g.created_at,g.id LIMIT $1`,
     [crewPolicy.rankLimit])).rows;
   return rows.map((row,index)=>({...crewSummary(row,row.member_count),rank:index+1,power:Number(row.power),captain:row.captain}));
 }

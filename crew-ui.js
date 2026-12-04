@@ -52,6 +52,27 @@
     if(!group?.tag)return escape(name);
     return '<span class="crew-identity">'+flag(group.flag)+'<span class="crew-tag">['+escape(group.tag)+']</span><span>'+escape(name)+'</span></span>';
   }
+  const eloNames={bronze:'Bronze',prata:'Prata',ouro:'Ouro',platina:'Platina',diamante:'Diamante',mestre:'Mestre dos Mares',lenda:'Lenda dos Mares'};
+  const initialElo={id:'bronze',points:0,minPoints:0,next:{id:'prata',minPoints:1000},currentPoints:0,pointsToNext:1000};
+  const eloValue=value=>Number.isSafeInteger(Number(value))&&Number(value)>=0?Number(value):0;
+  function crewElo(group){
+    return group?.elo&&Object.hasOwn(eloNames,group.elo.id)?group.elo:initialElo;
+  }
+  function eloBadge(group){
+    const elo=crewElo(group);
+    return '<span class="crew-elo" data-elo="'+elo.id+'"><img src="assets/ui/crew/elos/'+elo.id+'.png" width="28" height="28" alt="" draggable="false">'+
+      '<span class="crew-visually-hidden">Elo da tripulação: </span><span class="crew-elo-name">'+eloNames[elo.id]+'</span><span class="crew-elo-points">'+number(eloValue(elo.points))+' pontos</span></span>';
+  }
+  function eloDetail(group){
+    const elo=crewElo(group);
+    if(elo.id==='lenda')return '<p class="crew-elo-maximum">Elo máximo</p>';
+    if(!elo.next||!Object.hasOwn(eloNames,elo.next.id))return '';
+    const next=eloNames[elo.next.id],range=Math.max(0,eloValue(elo.next.minPoints)-eloValue(elo.minPoints));
+    return '<details class="crew-elo-detail" data-crew-elo-details><summary data-crew-elo-toggle>Progresso do elo</summary>'+
+      progress(eloValue(elo.currentPoints),range,0,'Progresso para '+next)+'<p>Faltam '+number(eloValue(elo.pointsToNext))+' pontos para '+next+'.</p>'+
+      '<small>Pontue na Guerra dos Reinos e nas missões coletivas da tripulação.</small>'+
+      '<small>Missões coletivas concedem até 500 pontos de elo por semana. O limite renova aos sábados, às 14h (Brasília).</small></details>';
+  }
   function progress(value,total,start=0,label='Progresso'){
     const current=Math.max(0,Number(value)-Number(start)),max=Math.max(0,Number(total)-Number(start));
     if(!max)return '';
@@ -78,7 +99,7 @@
   function ranking(list){
     if(!Array.isArray(list))return empty('Ranking de tripulações indisponível.');
     if(!list.length)return empty('Nenhuma tripulação classificada.');
-    return '<ol class="crew-rank-list">'+list.map(group=>'<li class="crew-row"><b class="crew-rank-place">'+number(group.rank)+'º</b>'+flag(group.flag)+'<div><strong>['+escape(group.tag)+'] '+escape(group.name)+'</strong><small>Capitão '+escape(group.captain)+' · Nv. '+number(group.level)+' · Casco '+number(group.shipStage)+' · '+number(group.memberCount)+'/'+number(group.capacity)+' membros</small></div><b>'+number(group.power)+' poder</b></li>').join('')+'</ol>';
+    return '<p class="crew-rank-caption">Classificação por pontos de elo</p><ol class="crew-rank-list">'+list.map(group=>'<li class="crew-row"><b class="crew-rank-place">'+number(group.rank)+'º</b>'+flag(group.flag)+'<div><div class="crew-name-line"><strong>['+escape(group.tag)+'] '+escape(group.name)+'</strong>'+eloBadge(group)+'</div><small>Capitão '+escape(group.captain)+' · Nv. '+number(group.level)+' · Casco '+number(group.shipStage)+' · '+number(group.memberCount)+'/'+number(group.capacity)+' membros</small></div><b class="crew-rank-power">'+number(group.power)+' poder</b></li>').join('')+'</ol>';
   }
 
   function vessel(group,art={},preview=false){
@@ -114,7 +135,12 @@
   function renderMissions(group,compact=false){
     const missions=(group.missions||[]).filter(mission=>!compact||!mission.completedAt).slice(0,compact?1:20);
     const tasks={kills:'Derrote monstros elegíveis',donations:'Contribua com Berry',bosses:'Vença chefes elegíveis'};
-    const cards=missions.map(mission=>'<article class="crew-mission"><strong>'+escape(mission.title)+'</strong><small>'+escape(tasks[mission.type]||'Missão coletiva')+'</small>'+progress(mission.progress,mission.target)+'<span>'+number(mission.xp)+' XP da tripulação · '+number(mission.coins||0)+' moedas por participante elegível'+(mission.completedAt?' · Creditado':' · Até '+escape(date(mission.endsAt)))+'</span></article>').join('');
+    const cards=missions.map(mission=>{
+      const eloReward=mission.completedAt
+        ?mission.eloAwarded==null?'':' · '+number(eloValue(mission.eloAwarded))+' pontos de elo creditados'
+        :mission.eloPoints==null?'':' · até '+number(eloValue(mission.eloPoints))+' pontos de elo ao concluir';
+      return '<article class="crew-mission"><strong>'+escape(mission.title)+'</strong><small>'+escape(tasks[mission.type]||'Missão coletiva')+'</small>'+progress(mission.progress,mission.target)+'<span>'+number(mission.xp)+' XP da tripulação · '+number(mission.coins||0)+' moedas por participante elegível'+eloReward+(mission.completedAt?' · Creditado':' · Até '+escape(date(mission.endsAt)))+'</span></article>';
+    }).join('');
     const future=compact?'':(group.futureMissions||[]).map(mission=>'<div class="crew-future"><b>'+escape(mission.title)+'</b><span>Expansão futura · '+number(mission.xp)+' XP da tripulação</span></div>').join('');
     return (cards||empty('Nenhuma missão ativa.'))+(future?'<details class="crew-secondary"><summary>Próximas missões</summary>'+future+'</details>':'');
   }
@@ -279,7 +305,8 @@
       const atCap=group.memberCount>=group.capacity;
       const description=policyText(group.policy)+' · '+group.memberCount+'/'+group.capacity+' vagas · Nv. '+group.minLevel+'+';
       const applied=outgoing.some(request=>request.crewId===group.id);
-      return '<article class="crew-directory-card">'+flag(group.flag)+'<div><strong>['+escape(group.tag)+'] '+escape(group.name)+'</strong><small>'+escape(description)+'</small></div>'+(crew.group?'':button(group.policy==='open'?'join':'apply',applied?'Pendente':atCap?'Lotada':group.policy==='open'?'Entrar':'Candidatar-se',group.id,applied||atCap||locked&&group.policy==='open','crew-primary'))+'</article>';
+      const action=crew.group?'':button(group.policy==='open'?'join':'apply',applied?'Pendente':atCap?'Lotada':group.policy==='open'?'Entrar':'Candidatar-se',group.id,applied||atCap||locked&&group.policy==='open','crew-primary');
+      return '<article class="crew-directory-card">'+flag(group.flag)+'<div><div class="crew-name-line"><strong>['+escape(group.tag)+'] '+escape(group.name)+'</strong>'+eloBadge(group)+'</div><small>'+escape(description)+'</small></div>'+action+'</article>';
     }).join('');
     return section('Listagem de tripulações','<form class="crew-form crew-inline-form" data-crew-form="search"><label>Buscar por nome ou sigla<input name="query" maxlength="32" value="'+escape(query)+'" autocomplete="off"></label><button type="submit" class="crew-button">Buscar</button></form><div class="crew-directory">'+(directory||empty('Nenhuma tripulação encontrada.'))+'</div>');
   }
@@ -302,8 +329,8 @@
     const onlineCount=members.filter(member=>member.online===true).length;
     const online=members.some(member=>typeof member.online==='boolean')?'<small class="crew-presence" data-online="'+(onlineCount>0)+'">'+number(onlineCount)+' online</small>':'';
     const header='<header class="crew-banner">'+flag(group.flag,'Bandeira da tripulação')+
-      '<div class="crew-banner-identity"><h2><span>['+escape(group.tag)+']</span> '+escape(group.name)+'</h2><small>Tripulação · Nv. '+number(group.level)+'</small>'+
-      progress(group.xp,group.nextLevelXp,group.levelStartXp,'XP da tripulação')+'</div>'+
+      '<div class="crew-banner-identity"><div class="crew-name-line"><h2><span>['+escape(group.tag)+']</span> '+escape(group.name)+'</h2>'+eloBadge(group)+'</div><small>Tripulação · Nv. '+number(group.level)+'</small>'+
+      progress(group.xp,group.nextLevelXp,group.levelStartXp,'XP da tripulação')+eloDetail(group)+'</div>'+
       '<div class="crew-banner-count"><b>'+number(group.memberCount)+' / '+number(group.capacity)+'</b><small>Membros</small>'+online+'</div></header>';
     let content;
     switch(view){
@@ -364,6 +391,7 @@
       if(!force&&html===lastPaint&&block())return;
       lastPaint=html;
       const previous=body.querySelector('.crew-window'),scroll=previous?.scrollTop||0;
+      const eloOpen=previous?.querySelector('[data-crew-elo-details]')?.open;
       const focused=previous?.contains(document.activeElement)?document.activeElement:null;
       const key=focused?.dataset.crewView||focused?.dataset.crewFacility;
       body.innerHTML=html;
@@ -373,6 +401,9 @@
         else artwork.addEventListener('load',()=>{artwork.hidden=false;},{once:true});
       }
       block().scrollTop=scroll;
+      const eloDetails=body.querySelector('[data-crew-elo-details]');
+      if(eloDetails&&eloOpen)eloDetails.open=true;
+      if(focused?.hasAttribute('data-crew-elo-toggle'))body.querySelector('[data-crew-elo-toggle]')?.focus({preventScroll:true});
       if(key)Array.from(body.querySelectorAll('[data-crew-view],[data-crew-facility]')).find(node=>(node.dataset.crewView||node.dataset.crewFacility)===key)?.focus({preventScroll:true});
       if(focused?.dataset.crewAction)Array.from(body.querySelectorAll('[data-crew-action]')).find(el=>el.dataset.crewAction===focused.dataset.crewAction&&el.dataset.value===focused.dataset.value)?.focus({preventScroll:true});
       if(view==='create'&&body.querySelector('[data-crew-form="create"]'))editor.mount(body);
