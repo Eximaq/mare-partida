@@ -114,8 +114,8 @@ await auditSymbols('.attribute-row>.studio-icon,.studio-derived-groups h4 img');
   const noScroll=async label=>assert(await body.evaluate(e=>e.scrollHeight<=e.clientHeight+1),label);
   if(width>1050){
    const dialog=await p.locator('#panelOverlay .dialog').boundingBox();
-   assert(dialog.width<=1321 && dialog.width<=width-16,'approved independent desktop width '+width);
-   assert(dialog.height>0 && dialog.height<=height-40,'content-sized desktop height stays inside the viewport '+height+' (got '+dialog.height+')');
+   assert(dialog.width<=1180 && dialog.width<=width-16,'inventory-standard desktop width '+width);
+   assert(dialog.height<=702 && dialog.height<=height-40,'inventory-standard desktop height '+height+' (got '+dialog.height+')');
    const cards=await p.locator('.studio-card').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().top));
    assert(cards.every(y=>y===cards[0]),'three aligned desktop columns '+width);
    await noScroll('all desktop status panels fit at '+width);

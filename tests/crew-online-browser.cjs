@@ -233,7 +233,7 @@ function createGroup(payload){
       for(const tab of ['overview','members','profession','missions','ship','treasury','store','recruitment']) {
         await view.locator('[data-crew-view="'+tab+'"]').click();
         const rect=await crewBox();
-        const expectedWidth=Math.min(1280,width-16);
+        const expectedWidth=Math.min(1200,width-16);
         assert(Math.abs(rect.width-expectedWidth)<2&&rect.height>0&&rect.height<=height-30,'V4 viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
         assert(rect.x>=7&&rect.x+rect.width<=width-7&&rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
         assert(await view.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'content fits '+width+' '+tab);

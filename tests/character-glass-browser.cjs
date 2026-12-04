@@ -1,5 +1,5 @@
 'use strict';
-// Isolated game session: independent V4 composition, reachable controls and transactional attributes.
+// Isolated game session: window parity, reachable controls and transactional attributes.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -53,10 +53,8 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       const character=await page.locator('#panelOverlay > .dialog').boundingBox();
       await page.screenshot({path:path.join(out,'character-'+width+'x'+height+'.png')});
       console.log(JSON.stringify({width,height,inventory,character}));
-      const expectedWidth=Math.min(1320,width-(width<=760?16:32));
-      assert(Math.abs(character.width-expectedWidth)<2,'character follows its approved independent width at '+width);
-      assert(character.height>0&&character.height<=height-(width<=760?20:28)+1,'character height fits its viewport at '+width);
-      assert(character.x>=0&&character.y>=0&&character.x+character.width<=width+1&&character.y+character.height<=height+1,'character frame stays inside the viewport at '+width);
+      assert(Math.abs(character.width-inventory.width)<2,'character width matches inventory at '+width);
+      assert(Math.abs(character.height-inventory.height)<2,'character height matches inventory at '+width);
       for(const section of ['identity','allocation','combat']) {
         await selectSection(section);
         await noOverflow();
@@ -166,6 +164,6 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await page.screenshot({path:path.join(out,'appearance-'+width+'.png')});
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS character glass: independent V4 composition in 8 viewports, 7 classes, build/manual allocation, cancellation, persistence, keyboard, reduced motion.');
+    console.log('PASS character glass: inventory size parity in 8 viewports, 7 classes, build/manual allocation, cancellation, persistence, keyboard, reduced motion.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});

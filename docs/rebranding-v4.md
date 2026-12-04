@@ -6,7 +6,7 @@ Implementação do `Kaizoku_Idle_Rebranding_Completo_V4.zip` e do suplemento Gue
 
 SHA256 do arquivo V4 aprovado: `6395b817f826b20e551af2eb463b8cbd68d04bed3890af86c55e0431525d4730`.
 Base da implementação: `392b6b38d3b4696b0731d32b1b2bb46a822f2b7d`.
-As versões selecionadas em `mapa_implementacao.json` prevalecem sobre estudos anteriores. O ZIP de referência não é empacotado no jogo. Na correção de fidelidade, somente os PNGs aprovados de Coby e BETA são incluídos para recorte das ilustrações por CSS; textos, preços e controles continuam sendo HTML funcional.
+As versões selecionadas em `mapa_implementacao.json` prevalecem sobre estudos anteriores. Os PNGs e o ZIP de referência não são empacotados no jogo.
 
 O escopo visual compreende vidro escuro, molduras douradas finas, títulos serifados, ornamentação náutica discreta e arte canônica do jogo. Conteúdo, ações e valores são HTML e dados reais; as propostas não são usadas como imagens de interface.
 
@@ -29,16 +29,14 @@ Os quatro arquivos são carregados por `index.html` e `ui-preview.html` e inclu�
 - O enquadramento de Talentos apresenta os 21 nós originais. Forja usa seis materiais de equipamento ou cinco pérolas conforme a operação existente, sem copiar números ilustrativos da arte.
 - Progresso de Impel Down contabiliza andares concluídos, enquanto a recompensa seguinte permanece separada. XP de profissão e XP creditado na semana não são confundidos.
 - Correio seleciona uma entrega para leitura local. Selecionar não marca, arquiva ou resgata mensagens automaticamente.
-- Coby e BETA usam as ilustrações das propostas selecionadas e controles nativos. Preços vêm da oferta atual. Nenhuma compra é realizada por abrir a janela.
-- A Forja perdeu o retrato e a coluna de Shimotsuki Kozaburo por solicitação posterior do proprietário. As regras expansíveis passaram para a área da operação; o espaço recuperado amplia seleção, comparação e ação.
-- O Jornal possui abas independentes Bem-vindo e Atualizações. A abertura permanece manual; ofertas encaminham aos destinos já existentes. Votação e preferência de abertura automática presentes no estudo visual foram omitidas, pois não possuem fluxo implementado. O histórico de XP profissional também não é exposto pela API atual.
+- Coby e BETA usam a arte existente como ilustração e controles nativos. Preços vêm da oferta atual. Nenhuma compra é realizada por abrir a janela.
 - Vagas de God Valley pertencem à sala selecionada; a quantidade de salas da edição é informativa. Moedas e recompensas de cada guerra permanecem distintas.
 - Funcionalidades ainda indisponíveis, como áreas públicas do Perfil, continuam mostrando o estado atual; não foram inventados serviços para preencher as imagens.
 - Em telas estreitas, colunas se empilham e o conteúdo pode rolar verticalmente, mantendo acesso aos controles.
 
 ## Cobertura das referências
 
-A tabela identifica o componente existente atendido; não comprova igualdade visual das 82 entradas. Os estilos acima completam a composição quando não é necessário alterar o renderer. Estudos de fluxo aproveitam os handlers e estados já implementados; não são novas regras de produto.
+A tabela identifica o componente existente atendido. Os estilos acima completam a composição quando não é necessário alterar o renderer. Estudos de fluxo aproveitam os handlers e estados já implementados; não são novas regras de produto.
 
 | ID | Referência selecionada | Componente / adaptação |
 | --- | --- | --- |
@@ -131,12 +129,10 @@ Os testes específicos de apresentação estão em `tests/rebrand-{progression,s
 
 A workflow `.github/workflows/rebrand-v4.yml` produz capturas de desktop e celular, executa interações e publica artefatos de QA. `tests/rebrand-v4-browser.cjs` serve a versão da base e a versão nova com os mesmos recursos e fixture, comparando a geometria e os estilos computados dos acessos permanentes. `tests/rebrand-wars-browser.cjs` usa os componentes reais e dados determinísticos de teste, sem conta online ou chamadas a serviços de produção.
 
-Essa comparação automatizada verifica regressões do jogo e preservação da HUD permanente. Ela não carrega os PNGs aprovados e não mede fidelidade às propostas. Na correção posterior ao PR #445, as referências selecionadas foram reabertas por família para confrontar hierarquia, composição, escala, arte e estados; capturas reais são usadas na revisão visual. Novos ornamentos sociais em SVG recriam silhuetas e não representam cópias exatas das pinturas aprovadas.
-
 Comandos de validação local:
 
 ```sh
-node --test tests/rebrand-*.test.cjs tests/captain-hd.test.cjs tests/player-hub.test.cjs tests/journal-welcome.test.cjs tests/ui-system.test.cjs
+node --test tests/rebrand-*.test.cjs tests/captain-hd.test.cjs tests/player-hub.test.cjs tests/ui-system.test.cjs
 node tests/rebrand-wars-browser.cjs --validate-fixtures
 python3 tools/build_pages.py --renderer-fixture
 git diff --check

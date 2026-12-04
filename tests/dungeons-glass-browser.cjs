@@ -22,7 +22,7 @@ const out=process.env.MARE_QA_DIR||'tmp/dungeons-glass';
    await p.setViewportSize({width,height});
    await open('dungeons');await p.evaluate(()=>document.fonts.ready);
    const dialog=await p.locator('#panelOverlay > .dialog').boundingBox();
-   assert(dialog.width<=1321&&dialog.height<=851,'Dungeon window fits the approved scene-and-roster composition at '+width);
+   assert(dialog.width<=1181&&dialog.height<=761,'Dungeon window follows its V4 maximum size at '+width);
    assert.equal(await p.locator('#panelOverlay > .dialog').evaluate(e=>getComputedStyle(e).borderImageSource),'none');
    assert(dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=width+1&&dialog.y+dialog.height<=height+1);
    assert.equal(await p.locator('[data-dungeon-select]').count(),18);
