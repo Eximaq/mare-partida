@@ -139,7 +139,7 @@
     const own = listing => Boolean(selfId() && (listing?.seller?.id === selfId()));
     const marketPrice = listing => listing.mode === 'direct' ? listing.directPrice : listing.buyNow ?? listing.minOffer;
     const draftReady = () => !pending && !!selectedRow() && canWrite();
-    const emptyHistory = (title,description,destination,label) => '<div class="market-empty-state"><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><h3>'+escape(title)+'</h3><p>'+escape(description)+'</p>'+button(label,'tab',destination,{primary:true})+'</div>';
+    const emptyHistory = (title,description,destination,label) => '<div class="market-empty-state"><img src="'+({offers:'assets/ui/hud-expedition/contract.png',sales:'assets/ui/boss-dungeons/reward-chest.png',purchases:'assets/ui/rebrand-v4/social/purchase-receipt.svg'}[view])+'" alt="" draggable="false"><h3>'+escape(title)+'</h3><p>'+escape(description)+'</p>'+button(label,'tab',destination,{primary:true})+'</div>';
     const itemDisclosure = (item,key) => '<details class="market-snapshot market-item-details" data-market-details="item:'+escape(key)+'"><summary>Detalhes do item</summary>'+itemFacts(item)+'</details>';
     function itemIdentity(item, qty, heading = 'strong') {
       const rarity = rarities[item?.rarity] || item?.rarity;
@@ -175,7 +175,7 @@
     function wallet() {
       const wallet = model?.wallet;
       return '<dl class="market-wallet">'+[
-        ['Berry disponível', wallet?.available],['Berry reservado', wallet?.reserved],['Valor a receber', wallet?.receivable],
+        ['Disponível', wallet?.available],['Reservado', wallet?.reserved],['A receber', wallet?.receivable],
       ].map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+(wallet ? money(value) : '—')+'</dd></div>').join('')+'</dl>';
     }
     function priceFacts(listing) {
@@ -224,8 +224,8 @@
       });
       return '<div class="market-workspace">'+renderFilters(true)+'<section class="market-frame market-results" aria-label="Ofertas do mercado">'+
         '<div class="market-mode-actions" aria-label="Modalidades">'+[['','Todos'],['direct','Venda direta'],['auction','Leilões']].map(([key,title])=>button(title,'mode',key,{pressed:(filters.market.mode||'')===key})).join('')+'</div>'+
-        priceLabel+(rows.join('') || blank('Nenhuma oferta com esses filtros.'))+pageControls()+'</section><aside class="market-frame market-inspect" aria-label="Detalhes do anúncio">'+
-        (row ? inspectListing(row) : blank('Selecione uma oferta para conferir o item e suas condições.'))+'</aside></div>';
+        priceLabel+(rows.join('') || '<div class="market-query-empty"><img src="assets/ui/location-banner/compass.png" alt="" draggable="false"><h3>Nenhuma oferta com esses filtros.</h3><p>Ajuste a busca ou limpe os filtros para explorar o mercado.</p></div>')+pageControls()+'</section><aside class="market-frame market-inspect" aria-label="Detalhes do anúncio">'+
+        (row ? inspectListing(row) : '<div class="market-inspect-empty"><h3>Detalhes do anúncio</h3>'+blank('Selecione uma oferta para conferir o item e suas condições.')+'</div>')+'</aside></div>';
     }
     function inspectListing(row) {
       const qty = quantity(row.item,row);
@@ -263,7 +263,7 @@
           blank('Escolha uma peça ou um lote na mochila para anunciar.'))+'</aside></div>';
     }
     function renderOffers() {
-      return '<section class="market-frame market-history"><h3>Propostas enviadas</h3><p class="market-muted">Ajuste ou retire propostas pendentes. O Berry fica reservado até a compra ou o encerramento da proposta.</p>'+
+      return '<section class="market-frame market-history"><h3>Propostas que você enviou</h3>'+
         (entries().map(offer=>{
           const listing=offer.listing, qty=quantity(listing.item, listing);
           return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4')+
@@ -275,7 +275,7 @@
               '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>Revisar valor</button></form>'+
               button('Retirar','withdraw',offer.id,{disabled:!canWrite()}) : '')+
             (offer.status==='accepted' ? button('Ver compra','purchase',listing.id) : '')+'</div></article>';
-        }).join('') || emptyHistory('Nenhuma proposta enviada','Encontre um leilão no mercado para negociar.','market','Explorar mercado'))+pageControls()+'</section>';
+        }).join('') || emptyHistory('Nenhuma proposta enviada','Encontre um leilão no mercado para negociar.','market','Explorar mercado'))+'<p class="market-history-note market-muted">O Berry fica reservado até a compra ou o encerramento da proposta.</p>'+pageControls()+'</section>';
     }
     function renderSales() {
       const sale = row => {

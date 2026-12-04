@@ -35,7 +35,7 @@ async function main(){
  click('[data-settings-card]',{settingsCard:'audio'});html=api.render('settings',snapshot);assert(html.includes('id="captain-detail-audio"'),'reselecting a category keeps its controls open');
  assert.equal((html.match(/class="settings-category"/g)||[]).length,6);assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
  assert(!html.includes('captain-gold-icon')&&!html.includes('<img'),'settings use original SVGs rather than raster sprites');
- api.render('journal',snapshot);await new Promise(resolve=>setImmediate(resolve));html=api.render('journal',snapshot);assert(html.includes('Actual &amp; &lt;news&gt;'));assert.equal(fetches,1,'one lazy feed request, no polling');
+ api.render('journal',snapshot);click('[data-journal-view]',{journalView:'updates'});api.render('journal',snapshot);await new Promise(resolve=>setImmediate(resolve));html=api.render('journal',snapshot);assert(html.includes('Actual &amp; &lt;news&gt;'));assert.equal(fetches,1,'one lazy feed request, no polling');
  click('[data-journal-tab]',{journalTab:'notice'});html=api.render('journal',snapshot);assert(html.includes('Nenhuma publicação'));assert.equal(fetches,1);
  for(const f of ['morgan-approved.png','icons.png','general-scene.png','audio-scene.png','graphics-scene.png','interface-scene.png','accessibility-scene.png']){const b=fs.readFileSync(path.join(__dirname,'../assets/ui/captain-hd',f));assert.equal(b.subarray(1,4).toString(),'PNG');}
  const gameCode=read('game.js');assert(gameCode.includes('lobby96.preview(c,player'));const portraitSource=gameCode.slice(gameCode.indexOf('  function drawProfilePortrait('),gameCode.indexOf('  // Prepare only the selected destination'));

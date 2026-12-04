@@ -79,7 +79,8 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    await trigger.click();
    await art.evaluate(img=>img.decode());
    const frame=await dialog.locator('.beta-supporter-portrait').boundingBox(),closeBox=await close.boundingBox();
-   assert.equal(await art.evaluate(el=>el.naturalWidth),1254);
+   assert.equal(await art.getAttribute('src'),'assets/ui/rebrand-v4/beta-approved.png');
+   assert.deepEqual(await art.evaluate(el=>({width:el.naturalWidth,height:el.naturalHeight})),{width:1536,height:1024});
    assert(frame.x>=0&&frame.x+frame.width<=width,'original Luffy illustration fits the dialog '+width);
    assert(closeBox.y+closeBox.height<=frame.y,'close outside artwork '+width);
    assert.equal(await dialog.locator('.beta-benefits-list li').count(),4,'four readable benefits');

@@ -56,8 +56,15 @@
     width: 1.1em;
     height: 1.1em;
     flex: none;
-    background: url('assets/ui/hud-nautical-v2/helm-crest.png') center / contain no-repeat;
+    background: var(--talent-class-art,url('assets/ui/talents/cutouts/talent_anchor.png')) center / contain no-repeat;
   }
+  & #dialogTitle[data-talent-class=sword] { --talent-class-art: url('assets/ui/talents/cutouts/talent_sword.png'); }
+  & #dialogTitle[data-talent-class=brawler] { --talent-class-art: url('assets/ui/talents/cutouts/talent_star.png'); }
+  & #dialogTitle[data-talent-class=gunner] { --talent-class-art: url('assets/ui/talents/cutouts/talent_eye.png'); }
+  & #dialogTitle[data-talent-class=rogue] { --talent-class-art: url('assets/ui/talents/cutouts/talent_boots.png'); }
+  & #dialogTitle[data-talent-class=cyborg] { --talent-class-art: url('assets/ui/talents/cutouts/talent_shield.png'); }
+  & #dialogTitle[data-talent-class=strategist] { --talent-class-art: url('assets/ui/talents/cutouts/talent_flame.png'); }
+  & #dialogTitle[data-talent-class=healer] { --talent-class-art: url('assets/ui/talents/cutouts/talent_heart.png'); }
   & .dialog-header .talent-heading { flex: none; margin: 0; padding: 0; border: 0; }
   & .talent-budget {
     display: flex;
@@ -150,11 +157,11 @@
   & .constellation-node .node-label {
     top: 118px;
     width: 190px;
-    font: 700 calc(11px / min(var(--talent-view-scale,1),.66))/1.12 var(--talent-type);
+    font: 700 var(--talent-label-size,22px)/var(--talent-label-line,26px) var(--talent-type);
     text-shadow: 0 1px 3px #000, 1px 0 #071421, -1px 0 #071421;
   }
   & .constellation-node:hover::after { box-shadow: 0 0 15px #e8a747a0; }
-  & .constellation-root strong { width: 190px; font: 700 calc(14px / var(--talent-view-scale,1))/1.1 var(--talent-type); }
+  & .constellation-root strong { width: 210px; font: 700 var(--talent-root-label-size,24px)/1.15 var(--talent-type); }
   & .constellation-root small { width: 210px; font: calc(11px / var(--talent-view-scale,1))/1.1 var(--talent-type); }
 
   & .talent-inspector {

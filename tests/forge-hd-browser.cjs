@@ -69,6 +69,13 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
   assert.ok(await p.locator('.dialog-header small').isHidden());
   assert.ok(!/Maré Partida/i.test(await p.locator('#panelOverlay').innerText()));
   assert.equal(await p.locator('[data-forge-tab][aria-selected=true]').count(),1);
+  assert.equal(await p.locator('.forge-npc,.forge-reference-sidebar').count(),0,'The operation uses the space released by the removed portrait');
+  if(tab!=='fusion'){
+   const rules=p.locator('.forge2-operation > .forge-rules');
+   assert.equal(await rules.count(),1,'The current operation retains its contextual rules');
+   await rules.locator('summary').click();assert.ok(await rules.locator('p').isVisible());
+   await rules.locator('summary').click();
+  }
   const overflow=await p.locator('.forge2-operation-content').evaluate(e=>e.scrollWidth-e.clientWidth);assert.ok(overflow<=2,JSON.stringify({width,height,tab,overflow}));
   const fields=await p.locator('#dialogBody input,#dialogBody .ui-select-trigger').evaluateAll(xs=>xs.map(e=>({frame:getComputedStyle(e).borderImageSource,font:getComputedStyle(e).fontFamily})));assert.ok(fields.every(x=>x.frame==='none'&&x.font.includes('Inter')),'Forge controls share the modern glass treatment');
   const legacy=await p.locator('#dialogBody img.item-icon').evaluateAll(xs=>xs.filter(i=>!i.getAttribute('src').includes('items-hd/')).map(i=>i.getAttribute('src')));assert.deepEqual(legacy,[]);
@@ -95,10 +102,11 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    const comparison=await p.locator('.forge2-operation .forge2-preview').boundingBox();
    const operation=await p.locator('.forge2-operation').boundingBox();
    assert.ok(comparison.x>=operation.x&&comparison.x+comparison.width<=operation.x+operation.width+1,'V4 comparison stays inside the upgrade operation');
+   assert.ok(comparison.width>=operation.width*.85,'The approved comparison spans the operation column');
    const selector=await p.locator('.forge2-selection').boundingBox();
    assert.ok(selector.x+selector.width<=operation.x,'Selection stays in the left column');
    await p.locator('.forge2-operation-content').evaluate(e=>e.scrollTop=0);
-   for(const selector of ['#panelOverlay > .dialog','.forge2-selection','.forge2-operation','.forge-reference-sidebar','.forge-hd-art']){
+   for(const selector of ['#panelOverlay > .dialog','.forge2-selection','.forge2-operation']){
     const frame=await p.locator(selector).evaluate(e=>({image:getComputedStyle(e).borderImageSource,width:parseFloat(getComputedStyle(e).borderTopWidth)}));
     assert.ok(frame.image==='none'&&frame.width<=1,selector+' uses thin glass borders: '+JSON.stringify(frame));
    }

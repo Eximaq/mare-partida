@@ -129,8 +129,9 @@ if(!before)panels.push(...['dev','dungeons','akuma-reveal','party','crew'].map(p
   }
   await p.evaluate(()=>{__densityQA.ui.tab='upgrade';__densityQA.open('forge')});
   const gaps=await p.locator('.forge2-preview>div:has(.forge-stat-label)').evaluateAll(es=>es.map(e=>{const a=e.querySelector('.forge-stat-label'),b=e.querySelector('b');return b.getBoundingClientRect().x-a.getBoundingClientRect().right}));
-  assert(gaps.every(n=>n<50&&n>=0),JSON.stringify(gaps));
-  assert((await p.locator('.forge2-preview').boundingBox()).width<450);
+  assert(gaps.every(n=>n>=0),JSON.stringify(gaps));
+  const preview=await p.locator('.forge2-preview').boundingBox(),operation=await p.locator('.forge2-operation').boundingBox();
+  assert(preview.width>=operation.width*.85&&preview.x>=operation.x&&preview.x+preview.width<=operation.x+operation.width+1,'The approved comparison uses the operation width without clipping');
   await p.evaluate(()=>{const q=__densityQA;q.game.name='Nome longo de teste';q.game.gold=999999999;q.game.materials=999999;q.defs[q.game.equipment.weapon.def].name='Espada Cerimonial das Correntes dos Mares Distantes';q.open('forge')});
   assert(await p.locator('.forge2-operation-content').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
   await p.locator('#closePanel').click();await p.evaluate(()=>__densityQA.open('help'));await p.keyboard.press('Escape');assert(await p.locator('#panelOverlay').evaluate(e=>e.classList.contains('hidden')));

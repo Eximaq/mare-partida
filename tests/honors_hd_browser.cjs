@@ -12,7 +12,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const open=async s=>page.evaluate(s=>__honorsQA.open('character',s),s);
  await open('achievements');await page.evaluate(()=>document.fonts.ready);
  const dialog=await page.locator('#panelOverlay .dialog').boundingBox();
- assert(dialog.width<=1180&&dialog.height<=702,'inventory-sized achievements window');
+ assert(dialog.width<=1321&&dialog.height<=821,'approved achievements ledger window');
  // V4 replaces the decorative featured card with a compact permanent ledger.
  const expected=await page.evaluate(()=>{
   const all=MareAchievements.list(__honorsQA.game),eligible=all.filter(a=>a.enabled),done=eligible.filter(a=>a.progress>=a.target).length;

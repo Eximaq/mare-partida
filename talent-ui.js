@@ -14,15 +14,17 @@
   // enlarging text into the next row when the overview is fitted.
   function presentation(width,height){
     const w=Math.max(1,width*.96),h=Math.max(1,height*.96),scale=h/HEIGHT;
-    const compact=Math.min(1,h/540),unit=v=>v/scale;
-    const gutter=(w<440?34:52)*compact,right=8*compact,column=(w-gutter-right)/3;
+    const compact=Math.min(1,h/620),unit=v=>v/scale;
+    const gutter=Math.max(w*.1,(w<440?34:52)*compact),right=Math.max(w*.05,8*compact),column=(w-gutter-right)/3;
     // Long exclusive names need a third line on phones; reserve it in the
     // special bands rather than letting the text spill into branch legends.
-    const labelLines=column>=180*compact?1:2,specialLabelLines=labelLines===1?1:3;
-    const reserved=100+5*(6+12*labelLines)+2*(6+12*specialLabelLines);
-    const icon=Math.min(44,Math.max(1,(h-reserved*compact)/8));
-    const columns=[0,1,2].map(i=>unit(gutter+column*(i+.5))),row=icon+(6+12*labelLines)*compact,specialRow=icon+(6+12*specialLabelLines)*compact,caption=18*compact,legend=28*compact;
-    let y=(h-(8*icon+reserved*compact))/2+8*compact;
+    const labelLines=column>=185*compact?1:2,specialLabelLines=labelLines===1?1:3;
+    const labelLine=16*compact,caption=10*compact,legend=(labelLines===1?30:40)*compact,padding=8*compact;
+    const rowText=2*compact+labelLine*labelLines,specialText=2*compact+labelLine*specialLabelLines,rootText=20*compact;
+    const reserved=padding*2+caption*2+legend+5*rowText+2*specialText+rootText;
+    const icon=Math.min(58*compact,Math.max(1,(h-reserved)/8));
+    const columns=[0,1,2].map(i=>unit(gutter+column*(i+.5))),row=icon+rowText,specialRow=icon+specialText;
+    let y=(h-(8*icon+reserved))/2+padding;
     const band=()=>{const top=y,center=y+caption+icon/2;y+=caption+specialRow;return {top:unit(top),height:unit(caption+specialRow),center:unit(center)};};
     const final=band(),legendTop=y;y+=legend;
     const common=[];for(const tier of [4,3,2]){common[tier]=unit(y+icon/2);y+=row;}
@@ -30,11 +32,11 @@
     return {
       width:unit(w),height:HEIGHT,columns,common,final,mid,rootY:unit(y+icon/2),
       gutter:unit(gutter),right:unit(right),legendTop:unit(legendTop),legendHeight:unit(legend),
-      iconSize:unit(icon),labelLines,specialLabelLines,labelWidth:unit(column-8*compact),labelOffset:unit(icon/2+4*compact),
-      labelFont:unit(11*compact),labelLine:unit(12*compact),legendFont:unit(10.5*compact),
-      captionFont:unit(11*compact),tierFont:unit(10*compact),rootFont:unit(12*compact),
-      rootLabelOffset:unit(icon/2+3*compact),rootLabelWidth:unit(Math.min(w-16*compact,180*compact)),
-      rankFont:unit(9*compact),rankHeight:unit(11*compact),rankWidth:unit(34*compact),rankOffset:unit(icon/2-9*compact),
+      iconSize:unit(icon),labelLines,specialLabelLines,labelWidth:unit(column-8*compact),labelOffset:unit(icon/2+compact),
+      labelFont:unit(14*compact),labelLine:unit(labelLine),legendFont:unit(14*compact),
+      captionFont:unit(14*compact),tierFont:unit(13*compact),rootFont:unit(16*compact),
+      rootLabelOffset:unit(icon/2+compact),rootLabelWidth:unit(Math.min(w-16*compact,210*compact)),
+      rankFont:unit(11*compact),rankHeight:unit(13*compact),rankWidth:unit(38*compact),rankOffset:unit(icon/2-12*compact),
       smallGap:unit(2*compact)
     };
   }
@@ -160,7 +162,8 @@
       const chosen=draft[item.kind==='mid'?'keystone':'ultimate'];req('Somente um exclusivo '+(item.kind==='mid'?'intermediário.':'final.'),!chosen||chosen===item.id);
     }
     if(!max)req('Custo: '+(item.kind==='final'?T.ULTIMATE_COST:1)+' PT.',T.totalEarned(game)-T.spent(draft)>=(item.kind==='final'?T.ULTIMATE_COST:1));
-    return {item,rank,savedRank,max,plan,requirements,changed:rank!==savedRank,branch:common?tree.branches[item.branch].name:'Especialização '+(item.kind==='mid'?'intermediária':'final'),tier:common?'Tier '+(item.tier+1):item.kind==='mid'?'Intermediário':'Final',bonus:common?bonusText(item,rank):rank?'Passiva ativa':'Não adquirido',savedBonus:common?bonusText(item,savedRank):savedRank?'Passiva ativa':'Não adquirido',nextBonus:common?bonusText(item,Math.min(item.maxLevel,rank+1)):item.description,description:common?'Aprimora '+item.name.replace(/ [IVX]+$/,'').toLowerCase()+' no combate.':item.description};
+    const next=common?tree.branches[item.branch].nodes[item.tier+1]:null,nextGate=next?.requires.find(r=>r.id===item.id);
+    return {item,rank,savedRank,max,plan,requirements,nextRequirement:nextGate?{level:nextGate.level,max:item.maxLevel}:null,changed:rank!==savedRank,branch:common?tree.branches[item.branch].name:'Especialização '+(item.kind==='mid'?'intermediária':'final'),tier:common?'Tier '+['I','II','III','IV','V'][item.tier]:item.kind==='mid'?'Intermediário':'Final',bonus:common?bonusText(item,rank):rank?'Passiva ativa':'Não adquirido',savedBonus:common?bonusText(item,savedRank):savedRank?'Passiva ativa':'Não adquirido',nextBonus:common?bonusText(item,Math.min(item.maxLevel,rank+1)):item.description,description:common?'Aprimora '+item.name.replace(/ [IVX]+$/,'').toLowerCase()+' no combate.':item.description};
   }
   function inspectorHTML(model,E,message){
     if(!model)return '<div class="talent-empty-detail"><img src="'+iconPath('anchor')+'" alt=""><h3>Trace seu caminho</h3><p>Selecione um talento para ver seu bônus total, níveis e requisitos.</p><small>Clique para investir. Shift + clique apenas inspeciona.</small></div>';
@@ -171,7 +174,8 @@
       ${m.max?'':`<p class="talent-invest-cost">Custo: <b>${n.kind==='final'?root.MareTalents.ULTIMATE_COST:1} PT</b></p>`}
       <button type="button" class="dialog-button talent-invest-button" data-talent-add="${n.id}" ${!m.plan.ok?'disabled':''}>${m.max?'Nível máximo':'Adicionar à prévia'}</button>
       ${!m.plan.ok&&!m.max&&m.plan.message!==message?`<p class="talent-reason">${E(m.plan.message)}</p>`:''}
-      <details class="talent-secondary-details talent-requirements"><summary>Requisitos e detalhes</summary><ul>${m.requirements.map(r=>`<li class="${r.met?'is-met':'is-missing'}"><span aria-hidden="true">${r.met?'✓':'•'}</span><span>${E(r.text)}</span><small>${r.met?'Atendido':'Pendente'}</small></li>`).join('')}</ul><p>${E(n.kind==='common'?root.MareTalents.describeNode(n):n.description)}</p></details>`;
+      <details class="talent-secondary-details talent-requirements"><summary>Requisitos e detalhes</summary><ul>${m.requirements.map(r=>`<li class="${r.met?'is-met':'is-missing'}"><span aria-hidden="true">${r.met?'✓':'•'}</span><span>${E(r.text)}</span><small>${r.met?'Atendido':'Pendente'}</small></li>`).join('')}</ul><p>${E(n.kind==='common'?root.MareTalents.describeNode(n):n.description)}</p></details>
+      ${m.nextRequirement?`<p class="talent-next-requirement"><span aria-hidden="true">»</span> Próximo nó: <strong>${m.nextRequirement.level}/${m.nextRequirement.max}</strong> neste talento.</p>`:''}`;
   }
 
   let renderedConfig=null;
@@ -183,11 +187,11 @@
     const config=configFor(game,draft);config.nodes.forEach(n=>n.selected=n.id===selected);renderedConfig=config;
     const button=(n,kind)=>{const p=positions[n.id],active=trained(n.id),visual=config.nodes.find(v=>v.id===n.id),allowed=visual.isUnlocked,normal=kind==='common';return `<button type="button" style="left:${p.x}px;top:${p.y}px" data-node-x="${p.x}" data-node-y="${p.y}" data-talent-select="${n.id}" class="constellation-node ${normal?'talent-node':kind==='final'?'talent-ultimate':'talent-keystone'} ${active?'is-trained is-chosen':''} ${allowed?'is-available':'is-locked'} ${visual.state==='max'?'is-max':''} ${selected===n.id?'is-selected':''}" data-node-state="${visual.state}" aria-pressed="${selected===n.id}" aria-label="${E(n.name)}. ${normal?(draft.nodes[n.id]||0)+' de 10 pontos':active?'Escolhido':kind==='final'?'Final, 3 PT':'Intermediário, 1 PT'}"><span class="node-disc" aria-hidden="true"></span><strong class="node-label">${E(n.name)}</strong></button>`;};
 
-    const className=root.MareCharacterCatalog?.classNames[game.classId]||tree.name,identity=classPresentation[game.classId],model=detailsFor(game,draft,selected);
+    const model=detailsFor(game,draft,selected);
     return `<section class="talent-window constellation-window talent-hd-window ${selected?'has-selection':''}">
-      <header class="talent-heading"><div class="talent-overview-summary"><b>${E(className)}</b><span>${T.spent(draft)} PT investidos</span><small>${T.commonSpent(draft)<T.KEYSTONE_GATE?"Próximo marco: "+T.KEYSTONE_GATE+" PT comuns":T.commonSpent(draft)<T.ULTIMATE_GATE?"Próximo marco: "+T.ULTIMATE_GATE+" PT comuns":"Marco final alcançado"}</small></div><div class="talent-budget"><img src="assets/ui/contracts-hd/monthly.png" alt=""><div><strong data-talent-points>${available} PT</strong><span>${T.branchCount(game.classId,draft)}/2 ramos · ${pending} PT na prévia</span><small>${game.level} de níveis + ${root.MareAchievements.bonus(game)} de conquistas</small></div></div></header>
+      <header class="talent-heading"><div class="talent-overview-summary"><span><strong data-talent-invested>${T.spent(draft)} PT</strong> ${T.spent(draft)===1?'investido':'investidos'}</span><small>${T.commonSpent(draft)<T.KEYSTONE_GATE?"Próximo marco: "+T.KEYSTONE_GATE+" PT comuns":T.commonSpent(draft)<T.ULTIMATE_GATE?"Próximo marco: "+T.ULTIMATE_GATE+" PT comuns":"Marco final alcançado"}</small></div><div class="talent-budget"><img src="assets/ui/contracts-hd/monthly.png" alt=""><div><span><strong data-talent-points>${available} PT</strong> disponíveis</span><span>${T.branchCount(game.classId,draft)}/2 ramos utilizados</span></div></div></header>
       <div class="talent-workspace constellation-workspace">
-      <section class="talent-tree-panel"><div class="constellation-toolbar"><span>Árvore da classe ${root.MareCharacterStudio?.help('Árvore de talentos','Clique para investir. Shift + clique apenas inspeciona. Arraste para percorrer a árvore; use a roda, os botões ou pinça para ampliar. Enquadrar mostra todos os talentos. A prévia só afeta o combate após confirmar.')||''}${selected?'<button type="button" data-talent-details>Detalhes</button>':''}</span><div><button type="button" data-tree-zoom="out" aria-label="Diminuir zoom">−</button><output data-tree-scale>100%</output><button type="button" data-tree-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-tree-zoom="fit">Enquadrar</button></div></div>
+      <section class="talent-tree-panel"><div class="constellation-toolbar"><span>Árvore de talentos ${root.MareCharacterStudio?.help('Árvore de talentos','Clique para investir. Shift + clique apenas inspeciona. Arraste para percorrer a árvore; use a roda, os botões ou pinça para ampliar. Enquadrar mostra todos os talentos. A prévia só afeta o combate após confirmar.')||''}${selected?'<button type="button" data-talent-details>Detalhes</button>':''}</span><div><button type="button" data-tree-zoom="out" aria-label="Diminuir zoom">−</button><output data-tree-scale>100%</output><button type="button" data-tree-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-tree-zoom="fit">Enquadrar</button></div></div>
       <div class="constellation-viewport" data-tree-class="${game.classId}" tabindex="0" aria-label="Árvore interativa. Arraste, use zoom ou navegue nos talentos com Tab."><div class="talent-sea" aria-hidden="true"></div><div class="constellation-canvas" style="width:${WIDTH}px;height:${HEIGHT}px"><div class="talent-special-band talent-special-final" aria-hidden="true"><b>Especial final · Escolha 1</b></div><div class="talent-special-band talent-special-mid" aria-hidden="true"><b>Especial intermediário · Escolha 1</b></div><div class="talent-branch-legend" aria-hidden="true">${tree.branches.map(b=>`<span>${E(b.name)}</span>`).join('')}</div><div class="talent-tier-labels" aria-hidden="true">${['I','II','III','IV','V'].map((tier,i)=>`<span data-talent-tier="${i}">Tier ${tier}</span>`).join('')}</div><canvas class="talent-tree-surface" width="${WIDTH}" height="${HEIGHT}" aria-hidden="true"></canvas><div class="constellation-root" style="left:${positions.root.x}px;top:${positions.root.y}px"><strong>Tronco central</strong><small>Fundação inata · Nível 1</small></div>${all.map(n=>button(n,'common')).join('')}${tree.keystones.map(n=>button(n,'mid')).join('')}${tree.ultimates.map(n=>button(n,'final')).join('')}</div></div></section>
       <aside class="talent-inspector">${selected?'<button type="button" data-talent-return>← Voltar à árvore</button>':''}${inspectorHTML(model,E,message)}<p class="talent-message" role="status">${E(message||(pending>0?'Confirme a prévia para aplicar os bônus.':''))}</p>${game.classId==='healer'?'<small class="talent-solo-note">Efeitos de grupo aguardam aliados reais.</small>':''}</aside></div>
       <footer class="talent-actions"><span>${T.spent(saved)} PT confirmados · ${pending} por confirmar</span><button type="button" class="dialog-button secondary" data-talent-cancel>Descartar prévia</button><button type="button" class="dialog-button" data-talent-confirm ${pending<=0?'disabled':''}>✓ Confirmar talentos</button><button type="button" class="talent-reset" data-talent-reset ${!canReset||T.spent(saved)===0?'disabled':''}>Redefinir no porto</button></footer></section>`;

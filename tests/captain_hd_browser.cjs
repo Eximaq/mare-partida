@@ -99,7 +99,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);await shot('profile-private');
  await page.evaluate(()=>{__captainQA.game.preferences.hideItems=false;__captainQA.update();});await page.waitForFunction(()=>document.querySelector('[data-profile-slot=weapon]'));
  for(const tab of ['wall','custom']){await page.locator('[data-profile-tab='+tab+']').click();assert((await page.locator('.captain-empty').textContent()).includes('em desenvolvimento'));}
- await open('journal');await page.waitForFunction(()=>document.querySelector('.captain-news-item'));
+ await open('journal');await page.locator('[data-journal-view="updates"]').click();await page.waitForFunction(()=>document.querySelector('.captain-news-item'));
  assert.equal(await page.locator('#dialogTitle').textContent(),'Jornal do Morgan');
  const feed=JSON.parse(fs.readFileSync(path.join(__dirname,'../journal-feed.json'),'utf8'));
  assert.equal(await page.locator('.captain-news-item').count(),feed.length);
