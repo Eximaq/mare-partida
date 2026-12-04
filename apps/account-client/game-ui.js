@@ -365,8 +365,12 @@
     dialog.setAttribute('aria-label', 'Benefícios para doadores do BETA');
     dialog.innerHTML = `<button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button>
       <div class="beta-art">
-        <img width="1254" height="1254" decoding="async" draggable="false" alt="Seja um doador do beta de Kaizoku Idle. Recompensas: Visual Completo do Luffy, 10 boosters de XP e 10 boosters de drop de uma hora cada, título exclusivo do beta e VIP por um mês.">
-        <button type="button" class="beta-donate" aria-label="Doar agora"></button>
+        <header class="v4-offer-header"><h2>Apoie o BETA</h2></header>
+        <h3 class="beta-banner">Apoie o Kaizoku Idle e ganhe recompensas!</h3>
+        <div class="beta-benefits"><figure><img data-src="assets/ui/rebrand-v4/luffy-portrait.webp" alt="Luffy com seu chapéu de palha"><figcaption>Visual Completo do Luffy</figcaption></figure>
+          <ul>${[['boost-xp','10 boosts de XP','1 hora cada'],['boost-drop','10 boosts de Drop','1 hora cada'],['title','Título: Membro da Era de Ouro','Exclusivo e permanente'],['vip','VIP por 30 dias','']].map(([icon,title,note])=>`<li><img loading="lazy" src="assets/ui/rebrand-v4/${icon}.webp" alt=""><span><strong>${title}</strong><small>${note}</small></span></li>`).join('')}</ul>
+        </div>
+        <footer><span data-beta-name></span><strong data-beta-price></strong><button type="button" class="beta-donate" aria-label="Doar agora">Doar agora</button></footer>
       </div>
       <section class="beta-checkout" hidden></section>
       <p class="beta-status" role="status"></p>`;
@@ -432,7 +436,9 @@
       donate.disabled=busy||billingEnabled&&!offer?.enabled;
       const name=character()?.name||'Personagem',cents=order?.amountCents??offer?.amountCents;
       const price=Number.isSafeInteger(cents)&&cents>0?money(cents):null;
-      status.textContent=!showDetails?(price?price+' · '+name:'Consultando o apoio…'):'';
+      art.querySelector('[data-beta-name]').textContent=name;
+      art.querySelector('[data-beta-price]').textContent=price||'';
+      status.textContent=!showDetails&&billingEnabled&&!price?'Consultando o apoio…':'';
       if(!showDetails||delivered)return;
       const labels={creating:'Preparando seu Pix',pending:'Pague com Pix',delivered:'Benefícios entregues',expired:'Pix expirado',review:'Pagamento em análise'};
       const heading=failed?'Não foi possível confirmar a situação':labels[order?.status]||(offer?.enabled?'Apoiar o beta':'Apoio indisponível');
@@ -484,7 +490,7 @@
     trigger.addEventListener('click',()=>{
       if(dialog.open||disposed)return;
       details=false;failed=false;offer=null;order=null;generation++;
-      if(!poster.hasAttribute('src'))poster.src='/online/art/beta-rewards.png';
+      if(!poster.hasAttribute('src'))poster.src=poster.dataset.src;
       releaseKeys?.();dialog.showModal();trigger.setAttribute('aria-expanded','true');render();if(billingEnabled)void load();else status.textContent='';
     });
     donate.addEventListener('click',()=>{if(!billingEnabled){status.textContent='A página de recarga será disponibilizada em breve.';return;}details=true;render();checkout.querySelector('h2')?.focus();});

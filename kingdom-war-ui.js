@@ -6,6 +6,14 @@
   const regions=[[0,15,14,89,-2],[1,49,13,91,-2],[2,84,14,87,-2],
     [3,15,43,94,0],[8,50,43,95,0],[4,84,43,97,-7],
     [5,15,75,102,0],[6,49,75,106,0],[7,84,75,103,-5]];
+  const coastBoxes=[[0,0,463,248],[475,0,1005,245],[1024,0,1536,249],[0,280,459,558],[458,257,1076,566],[1070,280,1536,556],[0,580,478,872],[477,580,1020,880],[1025,585,1536,885]];
+  const resultTime=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  function coastMask(id){
+    const n=regions.findIndex(([idx])=>W.islands[idx].id===id);
+    if(n<0)return '';
+    const [x,y,r,b]=coastBoxes[n];
+    return '<span class="war-coast" aria-hidden="true" style="left:'+x/1536*100+'%;top:'+y/1024*100+'%;width:'+(r-x)/1536*100+'%;height:'+(b-y)/1024*100+'%;--coast:url(assets/ui/war-v4/coast-'+n+'.png)"></span>';
+  }
   const shortNames={conomi:'Arlong Park','rare-animals':'Ilha dos Animais Raros'};
   const perkNames={defense:'defesa',hp:'vida máx.',drop:'mult. drop',attack:'ataque',energy:'energia máx.',combatXp:'XP de combate',skillDamage:'dano de habilidades'};
   const mapBenefit=i=>i.value>=1?i.value.toLocaleString('pt-BR')+' '+(i.benefit==='berry'?'Berry':'XP')+'/h':
@@ -62,9 +70,9 @@
     function paintClock(){
       if(!data)return;
       if(dialog.dataset.warPhase!==data.phase)dialog.dataset.warPhase=data.phase;
-      dialog.querySelector('[data-war-phase]').textContent=phases[data.phase];
-      const {times}=data,until={waiting:times.nextPrepare,prepare:times.start,open:times.cutoff,closing:times.finish,finished:times.nextPrepare}[data.phase];
-      dialog.querySelector('time').textContent=tempo(until);
+      dialog.querySelector('[data-war-phase]').textContent=phases[data.phase]??'Aguardando atualização';
+      const times=data.times??{},until={waiting:times.nextPrepare,prepare:times.start,open:times.cutoff,closing:times.finish,finished:times.nextPrepare}[data.phase];
+      dialog.querySelector('time').textContent=Number.isFinite(until)&&Number.isFinite(elapsed())?tempo(until):'—';
       for(const node of dialog.querySelectorAll('[data-war-until]'))node.textContent=tempo(+node.dataset.warUntil);
       if(data.arena)arena.querySelector('[data-war-arena-phase]').textContent=({loading:'Preparação',countdown:'Início em',fighting:'Em combate'}[data.arena.phase]??'')+' · '+tempo(data.arena.until);
     }
@@ -74,7 +82,7 @@
       const hash=JSON.stringify([selected,list.map(t=>[t.id,t.owner,t.confirmed,t.window,t.battle?.phase,t.frozen]),data.crews]);
       if(hash!==priorMap){
         priorMap=hash;
-        map.innerHTML=regions.map(([idx,x,y,pinY,ownerY])=>{
+        map.innerHTML=coastMask(selected)+regions.map(([idx,x,y,pinY,ownerY])=>{
           const i=W.islands[idx],state=list.find(t=>t.id===i.id),owner=crew(state?.owner);
           const stage=state?.battle?'contestada':state?.window?'garrison':owner?'dominated':'free';
           const phase={contestada:'Em disputa',garrison:'Guarnição',dominated:'Dominada',free:'Ilha livre'}[stage];
@@ -84,7 +92,7 @@
           const description=[i.name,perk,phase,crewName,factions[owner?.faction]].filter(Boolean).join(' · ');
           return '<button type="button" class="war-island" data-faction="'+faction+'" data-stage="'+stage+'" data-war-island="'+i.id+'" aria-pressed="'+(selected===i.id)+'" aria-label="'+esc(description)+'" style="--island-x:'+x+'%;--island-y:'+y+'%;--pin-y:'+pinY+'%;--owner-y:'+ownerY+'%">'+
             (owner?'<span class="war-owner" title="'+esc(crewName)+'"><img class="war-flag" src="assets/ui/faction-emblems/'+faction+'.png" alt="">'+flag(owner.flag)+(owner.tag?'<b class="war-owner-tag">'+esc(owner.tag)+'</b>':'')+'<b class="war-owner-name">'+esc(owner.name)+'</b></span>':'')+
-            '<span class="war-pin" aria-hidden="true"><span class="war-island-name">'+esc(name)+'</span><span class="war-island-perk">'+esc(perk)+'</span>'+
+            '<span class="war-pin" aria-hidden="true"><span class="war-island-name">'+esc(name)+'</span><span class="war-island-perk"><img alt="" src="assets/ui/war-v4/perk-'+i.benefit+'.webp">'+esc(perk)+'</span>'+
             (stage==='contestada'||stage==='garrison'?'<span class="war-island-state">'+esc(phase)+'</span>':'')+'</span></button>';
         }).join('');
       }
@@ -158,7 +166,7 @@
         const status=final?'Resultado definitivo':'Domínio atual';
         const rankRows=standings.map(c=>{
           const ally=crew(crew(c.id)?.ally),faction=factions[c.faction]??'';
-          return '<li><span class="war-placement">'+(final?c.rank+'º':'•')+'</span>'+flag(c.flag)+
+          return '<li>'+(final?'<span class="war-placement">'+c.rank+'º</span>':'')+flag(c.flag)+
             '<span class="war-crew-name"><b>'+esc((c.tag?'['+c.tag+'] ':'')+c.name)+'</b><small>'+esc(faction+(ally?' · Aliada: '+ally.name:''))+'</small></span>'+
             '<span class="war-held"><b>'+c.islands.length+'</b> '+(c.islands.length===1?'ilha':'ilhas')+
             '<small>'+esc(c.islands.map(label).join(', ')||'Sem domínio')+'</small></span></li>';
@@ -170,7 +178,7 @@
         const rankHtml='<div class="war-rank-layout"><section class="war-rank-table"><header><div><h3>Tripulações</h3><p>'+esc(status)+'</p></div>'+
           '<span>'+standings.length+(standings.length===1?' inscrita · ':' inscritas · ')+list.filter(i=>i.confirmed).length+'/9 ilhas em domínio</span></header>'+
           (rankRows?'<ol>'+rankRows+'</ol>':'<p>Nenhuma tripulação inscrita nesta edição.</p>')+
-          (final?'':'<p class="war-rank-note">Resultado definitivo às 14h34, horário de Brasília.</p>')+'</section>'+
+          (final||!Number.isFinite(data.times?.finish)?'':'<p class="war-rank-note">Resultado definitivo às '+resultTime.format(data.times.finish).replace(':','h')+', horário de Brasília.</p>')+'</section>'+
           '<aside class="war-rank-side"><h3>Benefícios territoriais</h3><ul class="war-benefits">'+W.islands.map(i=>'<li><b>'+esc(shortNames[i.id]??i.name)+'</b><span>'+esc(mapBenefit(i))+'</span></li>').join('')+'</ul>'+
           participation+(news?'<h3>Últimas ordens</h3><ul class="war-recent">'+news+'</ul>':'')+'</aside></div>';
         if(rankHtml!==priorRank){priorRank=rankHtml;result.innerHTML=rankHtml;}

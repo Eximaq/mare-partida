@@ -1,0 +1,72 @@
+/* Progression plates 055, 057-058 and 060-065. Changes apply only to these panels. */
+#app #panelOverlay.hud-density:is(.character-studio-mode:has(.studio-character),.achievements-hd-mode,.hierarchy-hd-mode,.haki-mastery-mode,.compendium-hd-mode) {
+ --progress-edge:#987540;--progress-line:#705b38;--progress-ink:#f9ebc8;--progress-pane:linear-gradient(146deg,#161c1d,#0c151b 76%,#141817);
+ & > .dialog{border:1px solid var(--progress-edge);border-radius:12px;background:linear-gradient(136deg,#171b19,#091015 72%);box-shadow:inset 0 0 0 3px #0a0f12,inset 0 0 0 4px #72542c75,0 12px 40px #0008}
+ & .dialog-header{border-bottom:1px solid var(--progress-edge);background-color:#101615}
+ & #dialogTitle{display:flex;align-items:center;gap:9px;font:700 clamp(18px,1.9vw,27px)/1.12 Georgia,Cambria,serif;color:var(--progress-ink)}
+ &:not(.sword-compendium-mode) #dialogTitle::before{display:inline-block;content:"";width:24px;height:25px;background:url(assets/ui/rebrand-v4/anchor.webp) center/contain no-repeat;flex:none}
+ & :is(.studio-card,.achievement-general,.achievement-budget,.achievement-featured,.achievement-entry,.hierarchy-intro,.hierarchy-promotion,.hierarchy-board,.hm-detail,.hm-tree-scroll,.comp-ranks,.comp-gallery,.comp-details,.sword-overview,.sword-ranks,.sword-gallery){border:1px solid var(--progress-line);border-image:none;border-radius:7px;background:var(--progress-pane);box-shadow:inset 0 0 0 2px #15181980}
+ & :is(.hierarchy-factions,.achievement-categories,.comp-type-tabs,.comp-ranks,.sword-ranks) button[aria-pressed=true]{border-color:#e8b654;box-shadow:inset 0 0 10px #a2793036,0 0 6px #d3962936}
+ & :is(.studio-card h3,.studio-card h4,.hierarchy-board h2,.achievement-general-heading h2,.hm-detail h2,.sword-gallery-header h3){color:var(--progress-ink);font-family:Georgia,Cambria,serif}
+}
+#app #panelOverlay.hud-density.character-studio-mode:has(.studio-character) {
+ & .attribute-row{border-block-end:1px solid #a47e4438}
+ & .attribute-budget{border-color:#aa8246;background:linear-gradient(95deg,#292a1f,#11191b);color:#ffe6a4}
+ & .studio-skills article + article,& .studio-derived-groups section + section{border-block-start:1px solid #886e4082}
+}
+#app #panelOverlay.hud-density.inventory-mode.pirate-hd:has([data-inv-tab=visual][aria-pressed=true]) {
+ & .op-topbar{border-bottom-color:#9d7d42}
+ & .op-body-grid > .op-panel{border:1px solid #846e47;border-radius:7px;background:linear-gradient(140deg,#141c20,#0c141b)}
+ & :is(.hd-panel-heading,.op-panel-head){color:#ffe8af;text-transform:none}
+ @media(min-width:1000px){& .op-body-grid{grid-template-columns:minmax(230px,1.04fr) minmax(300px,1.45fr) minmax(225px,1fr);gap:7px;align-items:stretch;align-content:stretch}}
+}
+#app #panelOverlay.hud-density.achievements-hd-mode {
+ & .achievement-entry{padding:6px 8px}
+ & .achievement-emblem{height:44px;width:44px}
+ & .achievement-entry .achievement-copy strong{color:#fff0c9;font-size:1.04em}
+ & .achievement-pt{color:#ffdf94;border-color:#aa7f3d;background:#211f18}
+ & .achievement-progress{border:1px solid #88734c;background:#091015}
+ & .achievement-progress i{background:linear-gradient(90deg,#96752d,#f8d36e)}
+}
+#app #panelOverlay.hud-density.haki-mastery-mode {
+ & .haki-disciplines>:is(article,.haki-reserve){border:1px solid #8c7042;background:linear-gradient(140deg,#182026,#0c141a)}
+ & .hm-node{border-color:color-mix(in srgb,var(--hm-accent) 54%,#756954);background:linear-gradient(125deg,#1c2224,#0a141a)}
+ & .hm-node[aria-pressed=true]{outline:1px solid var(--hm-accent);outline-offset:1px}
+ & .hm-tree-scroll{background:radial-gradient(ellipse at 50% 55%,#20202a,#0b131a 78%)}
+ & .hm-detail :is(.hm-effect,.hm-cost,.hm-requirements){border-color:#786542}
+}
+#app #panelOverlay.hud-density.compendium-hd-mode:not(.sword-compendium-mode) {
+ & .comp-type-tabs button{border-color:#79633d}
+ & .comp-fruit-card{background:linear-gradient(150deg,#20262a,#10171c)}
+ & .comp-fruit-card[aria-pressed=true]{border-color:#f0c566;box-shadow:inset 0 0 0 1px #c19040}
+ & .comp-ranks button{border-radius:4px}
+ & .comp-details h2{font-family:Georgia,serif;color:#ffeab9}
+}
+#app #panelOverlay.hud-density.sword-compendium-mode.compendium-hd-mode {
+ & .dialog-header{padding-left:62px;background:linear-gradient(90deg,#13191b 31%,#101517d9 63%,#18181b19),url(assets/ui/sword-compendium/yoru.webp) right 50% / 28% auto no-repeat #15191a}
+ & .sword-gallery-header{border-bottom:1px solid #775e37}
+ & .sword-ranks button,.sword-card{border-color:color-mix(in srgb,var(--sword-rank) 65%,#495158)}
+ & .sword-card-body h4{font-family:Georgia,serif;color:#ffdf91}
+ @media(min-width:1200px) and (min-height:650px){
+  &>.dialog{width:min(1650px,96vw);height:min(793px,91dvh);max-height:calc(100dvh - 20px)}
+  & .sword-card-body{padding:10px}
+ }
+}
+#app #panelOverlay.hud-density.hierarchy-hd-mode {
+ & .hierarchy-unlocked{background:transparent;border:0;padding:4px 6px}
+ & .hierarchy-board-status{color:#e6d9c4}
+ & .hierarchy-rank-row{background:linear-gradient(96deg,#1e201e99,#11191f);border:1px solid #8870468a;border-radius:6px}
+ & .hierarchy-rank-row.is-self{border-color:#d9ac55}
+ & .crew-hierarchy-ranking:has(>.crew-muted:only-child){display:grid;align-content:center;justify-items:center;flex:1;min-height:130px;color:#efe5cd}
+ & .crew-hierarchy-ranking:has(>.crew-muted:only-child)::before{content:"";display:block;width:clamp(134px,17vw,255px);aspect-ratio:440/238;background:url(assets/ui/rebrand-adventure/empty-ranking.webp) center/contain no-repeat;mix-blend-mode:lighten}
+ & .crew-hierarchy-ranking>.crew-muted:only-child{text-align:center;color:#f2e8d8}
+ @media(min-width:1000px){& .hierarchy-panel{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr)}}
+}
+@media(min-width:1360px) and (min-height:910px) and (max-aspect-ratio:17/10){
+ #app #panelOverlay.hud-density:is(.character-studio-mode:has(.studio-character),.achievements-hd-mode,.hierarchy-hd-mode,.haki-mastery-mode,.compendium-hd-mode:not(.sword-compendium-mode))>.dialog{zoom:1.19}
+ #app #panelOverlay.hud-density.inventory-mode.pirate-hd:has([data-inv-tab=visual][aria-pressed=true])>.dialog{zoom:1.2}
+}
+
+/* Visual has its own labelled header and close action. */
+#app #panelOverlay.hud-density.inventory-mode.pirate-hd:has([data-inv-tab=visual][aria-pressed=true])>.dialog>.dialog-header{display:none!important}
+#app #panelOverlay.hud-density.sword-compendium-mode #dialogTitle{padding-inline-start:48px}

@@ -79,7 +79,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.route('https://**/*',r=>r.abort());
     await page.route(url,async r=>{
       const response=await r.fetch(),html=await response.text();
-      const scripts='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
+      const scripts='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';
       await r.fulfill({response,body:html.includes('account-client/game-session.js')?html:html.replace(/<script defer src="game\.js/,scripts+'<script defer src="game.js')});
     });
     // Reach the real NPC interaction function without depending on camera coordinates.
@@ -128,7 +128,8 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert.equal(await page.locator('#mainMenu > [data-panel=market]').count(),0);
     await page.locator('#socialMenuTrigger').click();
     const menu=page.locator('#socialQuickMenu');
-    assert.equal(await menu.locator('[role=menuitem]').count(),6);
+    assert.equal(await menu.locator('[role=menuitem]').count(),7);
+    assert.equal(await menu.locator('[data-kairoseki-open]').count(),1);
     assert.equal(await menu.locator('[data-social-open=messages]').count(),0);
     assert.equal(await menu.locator('[data-social-open=trade]').count(),1);
     await menu.getByRole('menuitem',{name:/Mercado dos Mares/i}).waitFor();
@@ -237,9 +238,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.locator('.market-listing[data-market-id="'+listingId+'"]').click();
     await page.getByRole('button',{name:'Comprar',exact:true}).click();
     await confirm().click();
-    await page.waitForFunction(()=>MareGameSession.pending?.payload?.kind==='market_buy'&&!MareGameSession.busy&&!document.querySelector('.confirmation-overlay'));
-    await page.getByRole('button',{name:'Consultar operação'}).click();
-    await page.waitForFunction(()=>!MareGameSession.pending&&document.querySelector('.market-notice')?.textContent.includes('Operação consultada'));
+    await page.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy&&!document.querySelector('.confirmation-overlay'));
     const attempts=commands.filter(c=>c.payload?.kind==='market_buy');
     assert.equal(attempts.length,2);
     assert.equal(attempts[0].requestId,attempts[1].requestId,'Recovery replays the original idempotency key');

@@ -71,10 +71,16 @@
     const focused=body.contains(document.activeElement)?document.activeElement.dataset.kairosekiBuy:null;
     const currency=value=>`<span class="kairoseki-currency"><img src="${kairosekiIcon}" alt="Kairoseki"><strong>${value.toLocaleString('pt-BR')}</strong></span>`;
     const date=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
-    const cards=Object.entries(kairosekiOffers()).map(([id,offer])=>{
+    const offers=kairosekiOffers();
+    const summary={'xp-1h':'+50% de XP · Ative pela mochila','drop-1h':'Chance de saque em dobro · Ative pela mochila','change-class':'Troca de classe no Lobby','change-faction':'Troca de facção no Lobby','vip-7d':'+20% de XP · Ativação imediata','vip-30d':'+20% de XP · Ativação imediata'};
+    const cards=[['Boosts',['xp-1h','drop-1h']],['Consumíveis',['change-class','change-faction']],['VIP',['vip-7d','vip-30d']]].map(([category,ids])=>{
+      const entries=ids.map(id=>{
+      const offer=offers[id];
       const price=status.prices[id];if(!price)return '';
-      return `<article class="kairoseki-offer"><button type="button" class="kairoseki-offer-help" data-kairoseki-help="${id}" data-help-text="${escapeHTML(offer.hint)}" aria-label="Sobre ${offer.name}"><span aria-hidden="true">?</span></button><span class="kairoseki-offer-art"><img src="${offer.icon}" alt=""></span><h3>${offer.name}</h3>
+      return `<article class="kairoseki-offer"><button type="button" class="kairoseki-offer-help" data-kairoseki-help="${id}" data-help-text="${escapeHTML(offer.hint)}" aria-label="Sobre ${offer.name}"><span aria-hidden="true">?</span></button><span class="kairoseki-offer-art"><img src="${offer.icon}" alt=""></span><h3>${offer.name}</h3><small class="kairoseki-offer-summary">${summary[id]}</small>
         ${currency(price)}<button type="button" class="dialog-button" data-kairoseki-buy="${id}" aria-label="Comprar ${offer.name}" ${!canBuy||status.balance<BigInt(price)?'disabled':''}>Comprar</button></article>`;
+      }).join('');
+      return entries?`<section class="kairoseki-category"><h3>${category}</h3>${entries}</section>`:'';
     }).join('');
     const walletBalance=status.balance.toLocaleString('pt-BR');
     body.innerHTML=`<section class="kairoseki-store">
@@ -251,7 +257,7 @@
     if(action==='ready')payload={nonce:b.dataset.nonce,ready:b.dataset.ready==='true'};
     if(action==='start')payload={nonce:b.dataset.nonce};
     const send=async()=>{const ok=await onlineItemCommand('party.'+action,payload);if(ok&&action==='start')closePanel();else if(currentPanel==='party')renderPartyPanel();return ok;};
-    if(action==='leave'||action==='kick')showConfirmation(action==='leave'?'Sair do grupo?':'Remover membro?','A participação na atividade será encerrada e o personagem retornará ao porto. Recompensas pessoais pendentes serão preservadas.',send,action==='leave'?'SAIR':'REMOVER');else await send();
+    if(action==='leave'||action==='kick')showConfirmation(action==='leave'?'Sair do grupo?':'Remover membro?','A participação na atividade será encerrada e o personagem retornará ao porto. Recompensas pessoais pendentes serão preservadas.',send,action==='leave'?'SAIR':'REMOVER',true,null,'party-confirm-'+action);else await send();
   }
   const lobby96=MarePaperDoll96Lobby.create({search:location.search,onChange:()=>{if(game){renderPortrait();const inventoryPreview=$('inventorySprite');if(currentPanel==='inventory'&&inventoryPreview)drawInventoryAvatar(inventoryPreview,{force:true});if(currentPanel==='character'&&characterTab==='appearance')renderPanel();}}});
   let paperDollDebug=DEV_ACTIVE&&new URLSearchParams(location.search).get('paperDollDebug')==='1';
@@ -2520,7 +2526,15 @@
   }
   function bar(id,value,max){$(id).style.width=(clamp(value/max,0,1)*100).toFixed(1)+'%';}
 
-  function showHakiRequirements(){showConfirmation('Haki bloqueado','Requisitos: alcançar o nível 50 e consumir um Livro da Vontade. O livro está no baú de Don Krieg (nível 50) e tem 2,5% de chance em chefes de mundo aberto ou diários de nível 30 ou superior. Nível atual: '+game.level+'.',()=>{},'ENTENDI',false);}
+  function showHakiRequirements(){
+    const rules=MareHaki.rules;
+    showConfirmation('Haki bloqueado','Confira os requisitos antes de continuar.',()=>{},'ENTENDI',false,()=>({
+      requirements:[{label:'Nível '+rules.level,detail:'Seu nível: '+game.level,met:game.level>=rules.level},
+        {label:'Consumir um Livro da Vontade',met:!!game.has_haki_unlocked}],
+      result:'Baú de Don Krieg (nível '+rules.level+'). Também pode ser obtido em chefes de mundo aberto ou diários de nível '+rules.minBossLevel+' ou superior ('+(rules.bookChance*100).toLocaleString('pt-BR')+'%).',
+      resultLabel:'Onde obter o livro'
+    }),'haki-requirements-v4');
+  }
   function classSkillReason(){return MareCombatPolicy.classBlocked({transformed:!!game.zoanTransformed,genie:hoyaActive(),charging:!!session.jikiCharge,controlled:world.hero.talentControl?.remaining>0});}
   function updateSkillButtons(c){
     const fruit=MareAkuma.itemData(game.equipment?.akuma_no_mi,itemDefs),reason=classSkillReason();
@@ -3114,7 +3128,7 @@
 
   function inventoryTopbar(visual=false){
     return `<div class="op-topbar">
-      <div class="op-title-banner"><h2><img src="assets/ui/inventory-reference/title.png" alt="Inventário"></h2></div>
+      <div class="op-title-banner"><h2><img src="assets/ui/inventory-final/icons/bag.png" alt=""> Inventário</h2></div>
       <div class="op-top-actions"><kbd>[I]</kbd><button type="button" class="op-close" data-close-panel aria-label="Fechar inventário">${inventoryIcon('close')}</button></div>
       <nav class="op-section-nav" aria-label="Seções do inventário"><a href="#inventory-equipment" data-inv-section="equipment">${visual?'Visual':'Equipamentos'}</a><a href="#inventory-bag" data-inv-section="bag">${visual?'Coleção':'Mochila'}</a><a href="#inventory-detail" data-inv-section="detail">Detalhes</a></nav>
     </div>`;
@@ -3671,9 +3685,9 @@
     if(!result.ok){talentMessage=result.message;renderPanel();return false;}
     if(storeTalentChange(result.state)){talentDraft=JSON.parse(JSON.stringify(MareTalents.buildFor(game)));talentDraftSeq=game.talentSeq;talentMessage='Talentos aplicados. Os bônus passivos já estão ativos.';renderPanel();return true;}return false;
   }
-  function showConfirmation(title,message,accept,acceptLabel='RECOMEÇAR',danger=true,describe=null){
+  function showConfirmation(title,message,accept,acceptLabel='RECOMEÇAR',danger=true,describe=null,styleClass=''){
     if(document.querySelector('.confirmation-overlay'))return;
-    const prior=document.activeElement,overlay=document.createElement('div');overlay.className='confirmation-overlay';
+    const prior=document.activeElement,overlay=document.createElement('div');overlay.className='confirmation-overlay';if(styleClass)overlay.classList.add(styleClass);
     if(currentPanel==='kairoseki')overlay.classList.add('kairoseki-confirmation');
     for(const el of document.querySelectorAll('.toast.acquisition')){if(el.receipt)acquisitionBuffer.push({gains:[el.receipt]});el.remove();}
     let model=describe?.()||{result:message},busy=false,closed=false;
@@ -5685,6 +5699,7 @@ function applySceneHudLayout(){
   const cobyOffer=MareVisualCompleto.cobyOffer;
   let cobyBuying=false;
   const cobyPriceLabel=cobyOffer.price.toLocaleString('pt-BR')+' Berry';
+  $('cobyOfferPrice').textContent=cobyPriceLabel;
   cobyBuy.setAttribute('aria-label','Comprar Coby por '+cobyPriceLabel);
   function cobyFeedback(text,error=false){
     cobyStatus.textContent=text;cobyStatus.dataset.error=String(error);
