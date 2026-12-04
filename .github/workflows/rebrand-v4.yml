@@ -54,7 +54,7 @@ jobs:
           MARE_QA_DIR: /tmp/rebrand-v4/beta
         run: python3 tests/run_honors_hd_browser.py tests/beta-announcement-browser.cjs --offline
       - name: Guardar comparações e evidência visual
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
         with:
           name: rebranding-v4-visual
@@ -96,7 +96,7 @@ jobs:
           done
           exit "$failed"
       - name: Guardar capturas das interações
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
         with:
           name: rebranding-v4-${{ matrix.family }}
