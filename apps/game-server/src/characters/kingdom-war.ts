@@ -1,5 +1,8 @@
 import type {Pool,PoolClient} from 'pg';
 import {createRequire} from 'node:module';
+import {randomUUID} from 'node:crypto';
+import {sendOfficialMail} from './mail.js';
+import {commanderCoinIndex} from './hierarchy.js';
 import type {CharacterCommand,CharacterState} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {mutateWorld,readWorld} from './world.js';
@@ -170,6 +173,27 @@ export async function assertKingdomWarAllowed(c:PoolClient,id:string,action:stri
   if(activity&&p&&!p.withdrawn&&p.state!=='finished')throw new AuthFault(409,'war_activity_locked');
   if(identity&&Object.values(war.crews).some((c:any)=>c.leader===id&&(war.phase==='prepare'||c.valid)))throw new AuthFault(409,'war_identity_locked');
 }
+// The war is finalized and committed before mail can lock any characters.
+export async function settleKingdomWarParticipation(c:PoolClient){
+  const edition=(await c.query<{id:string;state:any}>(`SELECT id::text AS id,state FROM mare_game.kingdom_war_editions WHERE state->>'phase'='finished' AND NOT (state ? 'participationSettled') ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`
+  )).rows[0];
+  if(!edition)return 0;
+  const ids:string[]=W.rewardRecipients(edition.state),sourceId='kingdom-war:'+edition.id,rewardId='commander-coin';
+  const candidates=(await c.query<{id:string}>(`SELECT ch.id FROM mare_game.characters ch WHERE ch.id=ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM mare_game.social_mail m WHERE m.character_id=ch.id AND m.source='event' AND m.source_id=$2 AND m.reward_id=$3) ORDER BY ch.id LIMIT 12 FOR UPDATE OF ch SKIP LOCKED`,
+    [ids,sourceId,rewardId])).rows;
+  if(candidates.length){
+    const def=commanderCoinIndex(),qty=W.rules.participationCoins;
+    for(const {id} of candidates)await sendOfficialMail(c,id,{
+      source:'event',sourceId,rewardId,title:'Guerra dos Reinos · Moeda do Comandante',
+      message:'Você contribuiu nesta edição da Guerra dos Reinos. Resgate sua recompensa pelo Correio.',
+      makeAttachments:()=>[{id:randomUUID(),def,level:1,plus:0,rarity:'rare',locked:false,obtainedAt:Date.parse(edition.id),qty,origin:'Guerra dos Reinos'}],
+    });
+  }
+  const remaining=(await c.query(`SELECT EXISTS (SELECT 1 FROM mare_game.characters ch WHERE ch.id=ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM mare_game.social_mail m WHERE m.character_id=ch.id AND m.source='event' AND m.source_id=$2 AND m.reward_id=$3)) pending`,
+    [ids,sourceId,rewardId])).rows[0].pending;
+  if(!remaining)await c.query("UPDATE mare_game.kingdom_war_editions SET state = state || jsonb_build_object('participationSettled',true) WHERE id=$1",[edition.id]);
+  return candidates.length;
+}
 export async function tickKingdomWar(pool:Pool){
   const c=await pool.connect();
   try{
@@ -181,17 +205,20 @@ export async function tickKingdomWar(pool:Pool){
       AND (state->>'phase'<>'finished' OR ($2::boolean AND jsonb_array_length(COALESCE(state#>'{elo,events}','[]'::jsonb))>0))
       ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,[times.id,eloReady])).rows[0]?.state;
     const war=stale??await current(c,now,true);
-    if(!war){await c.query('COMMIT');return 0;}
-    if(war.phase==='finished'){
-      const pending=eloReady&&war.elo?.events?.length>0;
-      if(pending)await persist(c,war,true);
-      await c.query('COMMIT');return pending?1:0;
+    let changed=false;
+    if(war?.phase==='finished'){
+      changed=eloReady&&(war.elo?.events?.length??0)>0;
+      if(changed)await persist(c,war,true);
+    }else if(war&&(war.phase!=='prepare'||now>=war.times.start||Object.keys(war.crews).length>0)){
+      const before=JSON.stringify(war);
+      await advance(c,war,now,await people(c,war.times.id,Object.keys(war.crews),Object.keys(war.players),now));
+      changed=JSON.stringify(war)!==before||eloReady&&(war.elo?.events?.length??0)>0;
+      if(changed)await persist(c,war,false);
     }
-    if(war.phase==='prepare'&&now<war.times.start&&Object.keys(war.crews).length===0){await c.query('COMMIT');return 0;}
-    const before=JSON.stringify(war);
-    await advance(c,war,now,await people(c,war.times.id,Object.keys(war.crews),Object.keys(war.players),now));
-    const changed=JSON.stringify(war)!==before||eloReady&&war.elo?.events?.length>0;
-    if(changed)await persist(c,war,false);
+    await c.query('COMMIT');
+    // Release the simulation and Elo locks before locking mail recipients.
+    await c.query('BEGIN');await c.query("SET LOCAL statement_timeout='3000ms'; SET LOCAL lock_timeout='100ms'");
+    await settleKingdomWarParticipation(c);
     await c.query('COMMIT');return changed?1:0;
   }catch(error){
     await c.query('ROLLBACK');

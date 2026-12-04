@@ -4,7 +4,7 @@
 })(globalThis,function(){
   'use strict';
   const TZ='America/Sao_Paulo', DAY=86400000;
-  const rules=Object.freeze({preparation:15*60000,attackWindow:30*60000,extension:4*60000,team:12,territoryLimit:3,
+  const rules=Object.freeze({preparation:15*60000,attackWindow:30*60000,extension:4*60000,team:12,territoryLimit:3,participationCoins:1,
     travel:15000,garrison:90000,support:30000,disconnect:30000,loading:20000,countdown:5000,fight:120000,arena:'impel-down'});
   const islands=Object.freeze([
     ['dawn','Ilha Dawn','Berry por hora','berry',1000,'dawn'],
@@ -42,6 +42,14 @@
   const reject=(code)=>{throw Object.assign(new Error(code),{code});};
   const member=(war,id)=>war.players[id];
   const crew=(war,id)=>war.crews[id];
+  const participationActions=new Set(['damage','support','objective','defense']);
+  function participate(war,id,action){
+    const p=member(war,id);
+    if(!p||p.withdrawn||!participationActions.has(action))return;
+    const evidence=(p.participation??=[]);
+    if(!evidence.includes(action))evidence.push(action);
+  }
+  const rewardRecipients=war=>Object.values(war.players).filter(p=>p.participation?.length).map(p=>p.id);
   const names=(war,ids)=>ids.map(id=>member(war,id)).filter(Boolean);
   const matches=(p,state,id)=>p?.state===state&&p.at===id;
   const own=(war,ids,id)=>ids.some(pid=>member(war,pid)?.crew===id);
@@ -120,7 +128,7 @@
   }
   function windowFor(war,t,now,reason){t.window={reason,until:Math.min(now+rules.garrison,war.times.finish)};}
   function resolveWindow(war,t,now){
-    if(hasOwn(war,t)){hold(war,t,now);note(war,t,'confirmed',now,{crew:t.owner});}
+    if(hasOwn(war,t)){for(const p of defenders(war,t,true))participate(war,p.id,'defense');hold(war,t,now);note(war,t,'confirmed',now,{crew:t.owner});}
     else{
       closeControl(war,t,now);dropGarrison(war,t,now);t.owner=null;t.confirmed=null;
       note(war,t,'neutralized',now);
@@ -180,7 +188,7 @@
       const ready=ids=>ids.filter(id=>b.ready[id]&&member(war,id)?.offline===null&&!member(war,id).withdrawn);
       const attackers=ready(b.attackers), defendersReady=ready(b.defenders);
       if(!attackers.length){finishBattle(war,t,b.until,'no-attackers');return;}
-      if(!defendersReady.length){finishBattle(war,t,b.until,'attack');return;}
+      if(!defendersReady.length){for(const id of attackers)participate(war,id,'objective');finishBattle(war,t,b.until,'attack');return;}
       release(war,b.attackers.concat(b.defenders).filter(id=>!attackers.includes(id)&&!defendersReady.includes(id)),b.until);
       try{
         b.actors=combat.create(attackers,defendersReady,b.until,b.arena);b.preview=null;
@@ -198,6 +206,7 @@
         return offline===null||offline===undefined?Infinity:offline+rules.disconnect;
       });
     }catch(error){combat.onError?.(error,b.id);finishBattle(war,t,end,'technical');return;}
+    for(const [id,actions] of Object.entries(b.participation??{}))for(const action of actions)participate(war,id,action);
     const alive=ids=>ids.some(id=>b.actors[id]?.hp>0);
     const attack=alive(b.attackers),defense=alive(b.defenders);
     if(!attack||!defense||now>=b.until)finishBattle(war,t,end,attack&&!defense?'attack':'defend');
@@ -225,6 +234,7 @@
       t.queue.shift();
       release(war,q.members.filter(id=>!valid.includes(id)&&matches(member(war,id),'reserved',q.id)),now);
       if(!t.owner){
+        for(const id of valid)participate(war,id,'objective');
         t.owner=q.crew;windowFor(war,t,now,'capture');release(war,valid,now);
         note(war,t,'provisional',now,{crew:q.crew});return;
       }
@@ -415,7 +425,7 @@
     const viewPlayer=x=>({id:x.id,name:x.name,level:x.level,classId:x.classId,online:x.online,
       state:member(war,x.id)?.state??'unregistered',present:!!member(war,x.id)?.present,at:member(war,x.id)?.at,until:member(war,x.id)?.until});
     return {now,phase:war.phase,times:war.times,territories:islands,crews,me:{id:person?.id,crew:person?.crew,
-      leader:!!person?.leader&&person.leader===person.id&&(!c||c.leader===person.id),registered:!!c,selected:c?.selected,roster:c?.roster,player:p},
+      leader:!!person?.leader&&person.leader===person.id&&(!c||c.leader===person.id),registered:!!c,selected:c?.selected,roster:c?.roster,player:p},participationReward:{eligible:!!p?.participation?.length,delivered:!!p?.participation?.length&&war.participationSettled===true},
       roster:Object.values(people).filter(x=>x.crew&&x.crew===person?.crew).map(viewPlayer),
       offers:Object.entries(war.offers).filter(([,to])=>to===person?.crew).map(([from])=>from),
       support:Object.values(war.support).filter(s=>s.crew===person?.crew||crew(war,s.crew)?.ally===person?.crew),
@@ -425,5 +435,5 @@
       arena:t?.battle&&['loading','fighting'].includes(p.state)?{...combat.view(t.battle),ready:!!t.battle.ready[p.id]}:null,
       ranking:war.ranking,notes:war.notes.slice(-12)};
   }
-  return {rules,islands,calendar,create,advance,execute,project};
+  return {rules,islands,calendar,create,advance,execute,project,participate,rewardRecipients};
 });

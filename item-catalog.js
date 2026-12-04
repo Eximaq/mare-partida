@@ -1262,6 +1262,8 @@
     {id:'change-faction',name:'Mudar de Facção',kind:'change-faction',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/contracts-hd/change-faction.png',description:'Escolha outra facção no Lobby e preserve seu progresso.',tradable:false},
   );
   if(visuals?.cobyDefinition)itemDefs.push(visuals.cobyDefinition); // Append only: index 251.
+  const hierarchy=root.MareHierarchy||(typeof module!=='undefined'?require('./hierarchy-system.js'):null);
+  if(hierarchy)itemDefs.push(hierarchy.coin);
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;

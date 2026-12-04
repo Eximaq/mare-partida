@@ -1227,7 +1227,7 @@
     if(runtime&&g===game&&wolfAuraActive())stats.speed*=1+MareWolf.rules.attackSpeed;
     if(runtime&&g===game&&session?.rankA?.rankS?.jobs.some(j=>j.kind==='guraBuff'&&world.time<j.until)){stats.physical*=1.6;stats.elemental*=1.6;stats.attack*=1.6;stats.defense*=1.6;stats.magicDefense*=1.6;}
     if(runtime&&g===game&&MareRankA.roomActive(session?.rankA,world.time)){stats.physical*=1.3;stats.elemental*=1.3;stats.attack*=1.3;stats.defense*=1.3;stats.magicDefense*=1.3;stats.speed*=1.3;}
-    const finalStats=MareAttributeRules.finalize(stats);
+    const finalStats=MareAttributeRules.finalize(stats,ONLINE_GAME&&g===game?0:g.hierarchyTier);
     return ONLINE_GAME&&g===game?MareOnlineGameUI.derived(finalStats,ONLINE_GAME.data):finalStats;
   }
   function xpNeeded(level){if(ONLINE_GAME)return Number(ONLINE_GAME.data?.online?.progression?.xpForNextLevel||1);return MareCharacterCatalog.xpNeeded(level);}
@@ -2597,7 +2597,7 @@
     const daily=online?.contracts?.daily, claimed=new Set(game.claimed), prison=game.impelDown, dungeons=game.bossDungeons?.records;
     const contracts=questDefs.filter(q=>!claimed.has(q.id)&&questProgress(q)>=q.target).length+Number(!daily?.claimed&&MareContracts.dailyComplete(daily));
     const first=game.hunts?.areas?.[game.area];
-    notificationManager.update({attributes:game.attributePoints,talents:MareTalents.available(game),canBePromoted:MareHierarchy.next(game.hierarchyTier,game.level).state==='ready',
+    notificationManager.update({attributes:game.attributePoints,talents:MareTalents.available(game),canBePromoted:hierarchyPromotion().state==='ready',
       unclaimedAchievements:MareAchievements.list(game).filter(a=>a.ready).map(a=>a.id),forge:forgeNotice,contracts,
       prison:prison?MarePrison.milestones.filter(f=>f<=prison.cleared&&!prison.claimed.includes(f)).length:0,
       dungeons:Object.values(dungeons||{}).filter(r=>r.phase==='pending'&&r.reward).length,
@@ -2878,7 +2878,7 @@
   }
 
   // INVENTÁRIO V0.6 — layout RPG em três colunas, filtros e ações reais.
-  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='visual-completo')return 'visuals';if(['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
+  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
   function itemPower(item){if(!MareForge.isGear(item,itemDefs)&&!MareAkuma.isFruit(item,itemDefs))return 0;const slot=MareAkuma.isFruit(item,itemDefs)?'akuma_no_mi':itemBase(item).slot,before={...game,equipment:{...game.equipment,[slot]:null}},after={...game,equipment:{...game.equipment,[slot]:item}};return getDerived(after).power-getDerived(before).power;}
   function tooltipItem(item,inspection=null){
     if(!item)return null;
@@ -3374,6 +3374,10 @@
         ${potion?`<button type="button" class="op-action primary" data-inv-use-potion="${sel.potionKind}" ${full?'disabled':''}>USAR (${potion.key})</button>`:`<button type="button" class="op-action primary" data-panel="forge">ABRIR FORJA</button><button type="button" class="op-action secondary" disabled>ITEM DE MATERIAL</button>`}</div>`;
     }
     if(MareVisualCompleto.isVisual(sel.item,itemDefs))return visualItemDetail(sel.item);
+    if(itemBase(sel.item).kind==='commander-coin'){
+      const item=sel.item,def=itemBase(item);
+      return '<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-'+def.rarity+'">'+itemIcon(item.def,def.name)+'</div><div><h3>'+escapeHTML(def.name)+'</h3><small>Material negociável · '+MareInventoryBatch.quantity(item)+'</small></div></div><p>'+escapeHTML(def.description)+'</p><button type="button" class="op-action secondary" data-inv-lock="'+escapeHTML(item.id)+'">'+(item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</button></div>';
+    }
     if(itemBase(sel.item).kind==='weapon-fragment'){
       const def=itemBase(sel.item),type=def.id===MareForge.legendaryWeaponFragment.id?'formLegendaryWeapon':'formEpicWeapon';
       const recipe=MareForge.weaponRecipe(type),count=MareForge.weaponFragmentCount(game,recipe);
@@ -3524,7 +3528,7 @@
   function renderHierarchy(body){
     if(!hierarchyView)resetHierarchyView();
     const focused=document.activeElement;let restore=null;if(body.contains(focused)){if(focused.hasAttribute('data-hierarchy-crews'))restore='[data-hierarchy-crews]';else if(focused.hasAttribute('data-hierarchy-faction'))restore='[data-hierarchy-faction="'+focused.dataset.hierarchyFaction+'"]';else if(focused.hasAttribute('data-hierarchy-tier'))restore='[aria-label="'+focused.getAttribute('aria-label')+'"]';else for(const attr of ['data-hierarchy-scope','data-hierarchy-tier-select','data-hierarchy-promote','data-hierarchy-retry','data-hierarchy-current'])if(focused.hasAttribute(attr))restore='['+attr+']';}
-    body.innerHTML=MareHierarchyUI.render({game,view:{...hierarchyView,...(hierarchyView.scope==='crews'?{scope:'all',board:[],status:'loading'}:{}),busy:hierarchyPromoting||!!(ONLINE_GAME&&(!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)),syncing:hierarchySyncing},message:hierarchyMessage});
+    body.innerHTML=MareHierarchyUI.render({game,view:{...hierarchyView,promotion:hierarchyPromotion(),...(hierarchyView.scope==='crews'?{scope:'all',board:[],status:'loading'}:{}),busy:hierarchyPromoting||!!(ONLINE_GAME&&(!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)),syncing:hierarchySyncing},message:hierarchyMessage});
     if(crewAvailable()){
       const panel=body.querySelector('.hierarchy-board'),active=hierarchyView.scope==='crews';
       if(panel){
@@ -3552,11 +3556,12 @@
     }catch(error){hierarchyMessage=error.message;toast(hierarchyMessage,'danger');}
     finally{hierarchyPromoting=false;if(currentPanel==='character'&&characterTab==='hierarchy')renderPanel();}
   }
+  function hierarchyPromotion(){return ONLINE_GAME?.data?.online.hierarchy?.next??MareHierarchy.next(game.hierarchyTier,game.level);}
   function confirmHierarchy(){
     if(hierarchySyncing||hierarchyPromoting||hierarchyView?.faction!==game.factionId||hierarchyView.tier!==game.hierarchyTier)return;
-    const state=MareHierarchy.next(game.hierarchyTier,game.level);if(state.state!=='ready')return;
+    const state=hierarchyPromotion();if(state.state!=='ready')return;
     const faction=game.factionId,old=game.hierarchyTier;
-    showConfirmation('Confirmar promoção','Confira o título da sua facção.',()=>promoteHierarchy(old),'AVANÇAR DE CARGO',false,()=>{const current=MareHierarchy.next(game.hierarchyTier,game.level);return {title:'Promoção na Hierarquia',subject:{name:MareHierarchy.title(faction,old)},changes:[{name:'Patamar',before:old,after:state.target}],result:MareHierarchy.title(faction,state.target),success:'Promoção por requisito de nível. Não consome Berry ou materiais.',error:game.factionId!==faction||game.hierarchyTier!==old||current.state!=='ready'?'Os requisitos ou o personagem mudaram. Consulte a hierarquia novamente.':'',fingerprint:JSON.stringify([game.factionId,game.hierarchyTier,current.state,current.target])};});
+    showConfirmation('Confirmar promoção','Confira o título da sua facção.',()=>promoteHierarchy(old),'AVANÇAR DE CARGO',false,()=>{const current=hierarchyPromotion();return {title:'Promoção na Hierarquia',subject:{name:MareHierarchy.title(faction,old)},changes:[{name:'Patamar',before:old,after:state.target},...(state.cost?[{name:MareHierarchy.coin.name,before:state.owned,after:state.owned-state.cost}]:[])],result:MareHierarchy.title(faction,state.target),success:'Bônus permanente de atributos: +'+MareHierarchy.bonus(state.target)+'%.',error:game.factionId!==faction||game.hierarchyTier!==old||current.state!=='ready'?'Os requisitos ou o personagem mudaram. Consulte a hierarquia novamente.':'',fingerprint:JSON.stringify([game.factionId,game.hierarchyTier,current.state,current.target,current.owned,current.cost])};});
   }
   document.addEventListener('change',event=>{const el=event.target.closest?.('[data-hierarchy-tier-select]');if(el&&hierarchyView){const tier=Number(el.value);if(tier>=1&&tier<=8){hierarchyView.tier=tier;renderPanel();$('dialogBody').querySelector('[data-hierarchy-tier-select]')?.focus({preventScroll:true});}}});
   function honorsHeader(kind){

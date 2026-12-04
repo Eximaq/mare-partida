@@ -26,6 +26,7 @@ test('war transition and elo receipts commit together and survive competing tick
   W.advance(war,times.start+15000,people,combat);
   run('garrison',{territory:'dawn',members:[player.id]},times.start+15000);
   W.advance(war,times.start+30000,people,combat);run('confirm',{territory:'dawn'},times.start+30000);
+  W.participate(war,player.id,'damage');
   W.advance(war,times.cutoff,people,combat);
   const initial=JSON.stringify(war);
   await pool.query('INSERT INTO mare_game.kingdom_war_editions(id,state) VALUES($1,$2)',[times.id,initial]);
@@ -34,7 +35,9 @@ test('war transition and elo receipts commit together and survive competing tick
     BEGIN RAISE EXCEPTION 'elo_fixture_write_failure'; END $$;
     CREATE TRIGGER elo_fixture_failure BEFORE INSERT ON mare_game.crew_elo_ledger
     FOR EACH ROW EXECUTE FUNCTION mare_game.elo_fixture_failure();`);
+  const mailCount=async()=>Number((await pool.query("SELECT count(*) FROM mare_game.social_mail WHERE character_id=$1 AND source='event' AND source_id=$2 AND reward_id='commander-coin'",[player.id,'kingdom-war:'+times.id])).rows[0].count);
   await assert.rejects(tickKingdomWar(pool),/elo_fixture_write_failure/);
+  assert.equal(await mailCount(),0,'an uncommitted war must not send rewards');
   const rolledBack=(await pool.query('SELECT state FROM mare_game.kingdom_war_editions WHERE id=$1',[times.id])).rows[0].state;
   assert.equal(rolledBack.phase,'closing');
   assert.equal(rolledBack.elo.events.length,1);
@@ -46,6 +49,8 @@ test('war transition and elo receipts commit together and survive competing tick
   const finished=(await pool.query('SELECT state FROM mare_game.kingdom_war_editions WHERE id=$1',[times.id])).rows[0].state;
   assert.equal(finished.phase,'finished');
   assert.deepEqual(finished.elo.events,[]);
+  assert.equal(finished.participationSettled,true);
+  assert.equal(await mailCount(),1);
   const credits=(await pool.query('SELECT kind,points FROM mare_game.crew_elo_ledger WHERE crew_id=$1 ORDER BY kind',[crewId])).rows;
   assert.deepEqual(credits,[{kind:'conquest',points:75},{kind:'final_control',points:25}]);
 
@@ -53,6 +58,7 @@ test('war transition and elo receipts commit together and survive competing tick
   await tickKingdomWar(pool);
   assert.equal((await pool.query('SELECT points FROM mare_game.crew_elo_totals WHERE crew_id=$1',[crewId])).rows[0].points,'100');
   assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.crew_elo_ledger WHERE crew_id=$1',[crewId])).rows[0].n,2);
+  assert.equal(await mailCount(),1,'replaying the war cannot duplicate its mail');
 }));
 
 test('a finished edition preserves pending points until the elo migration becomes available',async()=>authDatabase(async({pool,service})=>{

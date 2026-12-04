@@ -27,6 +27,23 @@
   const afterFruit=skill.cd*(1-(stats.cooldownReduction||0));
   return cooldown(afterFruit,skill,stats)*(factionId==='government'?.92:1);
  }
- function finalize(stats){const d={...stats,speed:capAttackSpeed(stats.speed)};d.healthRegen=Math.max(0,d.healthRegen-(d.vitalityHealthRegen||0));d.vitalityHealthRegen=d.maxHP*(d.vitalityRegenRate||0);d.healthRegen+=d.vitalityHealthRegen;d.power=Math.round(d.attack*8+d.defense*5+d.maxHP*.22+d.maxEnergy*.1+d.crit*100+d.evasion*220+(d.penetration||0)*250+(d.accuracy||0)*450+(d.damageCooldownReduction||0)*100+d.healing*2+d.speed*100+d.healthRegen*10+d.energyRegen*10);return d;}
+ const hierarchyFields=['physical','elemental','attack','defense','magicDefense','maxHP','maxEnergy','speed',
+  'crit','evasion','accuracy','critMultiplier','healing','healingReceivedPercent','impactResistancePercent',
+  'energyRegen','protection','mitigation','regenBuff','moveSpeed','huntSpeed',
+  'penetration','magicPen','lifesteal','fruitLifesteal','damageReflection','energyEfficiency','fruitSpecialAttack',
+  'cooldownReduction','damageCooldownReduction','physicalDamageReduction'];
+ const hierarchyCaps={crit:.65,evasion:.75,accuracy:.99,maxHP:2147483647,protection:rules.protectionCap,
+  mitigation:1,impactResistancePercent:1,penetration:1,magicPen:1,energyEfficiency:1,cooldownReduction:1,
+  damageCooldownReduction:rules.damageCooldownCap,physicalDamageReduction:1};
+ function finalize(stats,tier=stats.hierarchyTier){
+  const {hierarchyTier:_tier,...d}=stats;
+  const H=root.MareHierarchy||(typeof module!=='undefined'?require('./hierarchy-system.js'):null);
+  const factor=1+(H?.bonus(tier)??0)/100;
+  if(factor!==1){
+   d.attributes=Object.fromEntries(Object.entries(d.attributes).map(([key,value])=>[key,value*factor]));
+   for(const key of hierarchyFields)if(Number.isFinite(d[key]))d[key]=Math.min(hierarchyCaps[key]??Infinity,d[key]*factor);
+   d.healthRegen=Math.max(0,d.healthRegen-(d.vitalityHealthRegen||0))*factor;d.vitalityHealthRegen=0;
+  }
+  d.speed=capAttackSpeed(d.speed);d.healthRegen=Math.max(0,d.healthRegen-(d.vitalityHealthRegen||0));d.vitalityHealthRegen=d.maxHP*(d.vitalityRegenRate||0);d.healthRegen+=d.vitalityHealthRegen;d.power=Math.round(d.attack*8+d.defense*5+d.maxHP*.22+d.maxEnergy*.1+d.crit*100+d.evasion*220+(d.penetration||0)*250+(d.accuracy||0)*450+(d.damageCooldownReduction||0)*100+d.healing*2+d.speed*100+d.healthRegen*10+d.energyRegen*10);return d;}
  const api={keys,rules,profiles,combatGrowth,dexterityCadence,maxBasicAttacks,scaledCombatGrowth,capAttackSpeed,basicAttackInterval,empty,bonuses,distribute,damageSkill,cooldown,classCooldown,finalize};root.MareAttributeRules=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

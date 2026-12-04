@@ -12,6 +12,12 @@ O servidor serializa o estado da edição numa transação por alteração. A fi
 
 A produção territorial acumula horas completas e é liquidada no acesso ao estado online. A saída da tripulação grava a hora da perda do benefício. O estado da edição, as batalhas e os períodos já creditados ficam persistidos no PostgreSQL. Se o simulador perder mais de cinco segundos de um combate, a convocação é anulada e a última posse confirmada é restaurada.
 
+## Recompensa de participação
+
+Cada edição entrega **1 Moeda do Comandante** por personagem elegível, pelo Correio. Contam dano que retira vida de um adversário, cura que recupera vida de um aliado, efeitos de suporte aplicados no combate, conquista executada e guarnição ativa na confirmação de uma ilha. As ações automáticas seguem os mesmos critérios. Presença, convocação sem ação e entrada na arena não bastam. A elegibilidade permanece no registro mesmo em caso de derrota, desconexão ou retirada posterior. O Correio usa edição e personagem como chave única. Uma mochila cheia adia o resgate da carta.
+
+A Guerra já registra domínio, tempo territorial e seus benefícios. A moeda negociável é separada das Moedas de Contribuição da Tripulação, obtidas pelas missões próprias de Tripulação. Esta entrega não altera esse saldo.
+
 ## Arte
 
 A pintura marítima de 1536 × 1024, gerada no ChatGPT Pro, reúne as nove ilhas no mesmo mar. Cada ilha tem seu botão independente e o nome na base da ilha e o benefício em verde luminoso logo abaixo. A posição de Loguetown no centro é estratégica. As artes e o mar estão separados dos controles de ilha. A interface reutiliza os emblemas de facção e as bandeiras das tripulações. Os padrões de conquista e leitura territorial foram estudados em [Lords of Kingdoms](https://play.google.com/store/apps/details?id=general.thankgames.com) e [Lords Mobile](https://apps.apple.com/us/app/lords-mobile-kingdom-wars/id1071976327). Para a revisão da HUD, foram consultados o [redesign de legibilidade de Anno 1800](https://news.ubisoft.com/en-gb/article/6xDLQxuay1FASfTGQyquJl/anno-1800-console-edition-accessibility-spotlight), os [marcadores contextuais de Sea of Thieves](https://www.seaofthieves.com/release-notes/2.0.15) e a [seleção de territórios em Guild Wars 2](https://www.guildwars2.com/en-gb/news/world-versus-world-guild-objective-claiming-deep-dive/).
