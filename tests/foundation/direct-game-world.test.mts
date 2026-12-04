@@ -8,6 +8,7 @@ const tick = source.slice(
   source.indexOf("  function tick(dt){"),
 );
 test("original world online tick applies no local combat, rewards or regeneration and fences duplicate/uncertain attacks", async () => {
+  let artReady = false;
   let moves = 0,
     posts = 0,
     reject: any;
@@ -46,12 +47,17 @@ test("original world online tick applies no local combat, rewards or regeneratio
     onlineUI: { error() {} },
     moveManually: () => moves++,
     classCombatController: () => null,
+    combatArtReady: () => artReady,
+    isGodValleyCombat: () => false,
   };
   runInNewContext(tick + ";globalThis.step=tickOnline;", box);
   box.step(0.1);
   assert.equal(posts, 0);
   assert.equal(moves, 0);
   client.controlled = true;
+  box.step(0.1);
+  assert.equal(posts, 0, "a missing pose cannot submit a basic attack");
+  artReady = true;
   box.step(0.1);
   box.step(0.1);
   assert.equal(posts, 1);

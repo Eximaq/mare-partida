@@ -53,6 +53,26 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(rebuilt).hexdigest(), digest)
             self.assertGreater(saved, len(shared) * 2)
 
+    def test_compact_pages_caps_only_the_duplicated_small_file_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / 'assets/ui'
+            target.mkdir(parents=True)
+            payload = bytes(40 * 1024)
+            for index in range(660):
+                (target / f'{index}.png').write_bytes(payload)
+            local = build_catalog(root)
+            compact = build_catalog(root, external_roots=('assets/sprites-combat-v2/',))
+            packed = lambda catalog: sum(size for path, size, _ in catalog['units']
+                                         if path.startswith('loading-packs/'))
+            self.assertGreater(packed(local), 24 * 1024 * 1024)
+            self.assertLessEqual(packed(compact), 24 * 1024 * 1024)
+            self.assertEqual(local['files'].keys(), compact['files'].keys())
+            units = [(root / path).read_bytes() for path, _, _ in compact['units']]
+            for path, (index, offset, size, _) in compact['files'].items():
+                self.assertEqual(units[index][offset:offset + size], payload)
+                self.assertEqual((root / path).read_bytes(), payload)
+
     def test_release_bytes_are_complete_and_versioned(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
