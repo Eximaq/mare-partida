@@ -103,11 +103,20 @@ async function verifyHeader(){
     const range=document.createRange();range.selectNodeContents(title);const text=[...range.getClientRects()];
     const close=bar.querySelector('.op-close').getBoundingClientRect();
     const inside=box=>box.width>0&&box.height>0&&box.left>=r.left-1&&box.right<=r.right+1&&box.top>=r.top-1&&box.bottom<=r.bottom+1;
+    // Decorative icons ignore pointer events. Enable hit testing only for this overlap check.
+    const pointerEvents=icon.style.pointerEvents;
+    let iconUncovered;
+    try{
+      icon.style.pointerEvents='auto';
+      iconUncovered=document.elementFromPoint(i.left+i.width/2,i.top+i.height/2)===icon;
+    }finally{
+      icon.style.pointerEvents=pointerEvents;
+    }
     return {title:title.textContent,source:icon.getAttribute('src'),iconLoaded:icon.complete&&icon.naturalWidth>0,
       frameFits:frame.left>=0&&frame.top>=0&&frame.right<=innerWidth+1&&frame.bottom<=innerHeight+1,
       barFits:r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1,
       iconFits:inside(i),titleFits:text.length>0&&text.every(t=>inside(t)&&t.left>=i.right-1&&t.right<=close.left-1),closeFits:inside(close),
-      iconUncovered:document.elementFromPoint(i.left+i.width/2,i.top+i.height/2)===icon};
+      iconUncovered};
   });
   assert.equal(header.title,'Inventário');assert.match(header.source,/assets\/ui\/inventory-reference\/bag\.png/);
   assert(header.iconLoaded&&header.frameFits&&header.barFits&&header.iconFits&&header.titleFits&&header.closeFits&&header.iconUncovered,'V4 title, native icon and close control remain visible inside the frame: '+JSON.stringify(header));
