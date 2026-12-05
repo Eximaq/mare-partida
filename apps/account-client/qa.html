@@ -75,10 +75,10 @@
                 name="password"
                 type="password"
                 autocomplete="current-password"
-                minlength="12"
+                aria-describedby="password-hint"
                 maxlength="128"
                 required
-              /><small>Use uma senha com pelo menos 12 caracteres.</small>
+              /><small id="password-hint" hidden>Use pelo menos 8 caracteres, com uma letra maiúscula e um número.</small>
             </div>
             <button class="primary" id="auth-submit" type="submit">
               Entrar
@@ -99,10 +99,12 @@
             name="new-password"
             type="password"
             autocomplete="new-password"
-            minlength="12"
+            minlength="8"
             maxlength="128"
+            pattern="(?=.*\p{Lu})(?=.*[0-9]).*"
+            aria-describedby="new-password-hint"
             required
-          /><button class="primary" type="submit">Salvar nova senha</button>
+          /><small id="new-password-hint">Use pelo menos 8 caracteres, com uma letra maiúscula e um número.</small><button class="primary" type="submit">Salvar nova senha</button>
         </form>
         <div id="signed-in" hidden>
           <div id="character" hidden>
