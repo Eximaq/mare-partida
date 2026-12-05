@@ -14,7 +14,7 @@
 
   // Class-specific templates preserve canonical talent IDs and saved investments.
   const iconPath=id=>'assets/ui/talents/cutouts/talent_'+id+'.png';
-  const specialIconPath=id=>'assets/ui/talents/special/'+id+'.png'+(id==='energyShield'?'?v=icon-identity-20261205':'');
+  const specialIconPath=id=>'assets/ui/talents/special/'+id+'.png';
   const statIconPaths=Object.freeze({"physical":"assets/ui/talents/cutouts/talent_sword.png","penetration":"assets/ui/icon-refresh-20261205/talent-penetration.png","crit":"assets/ui/icon-refresh-20261205/talent-crit.png","maxHP":"assets/ui/talents/cutouts/talent_heart.png","defense":"assets/ui/talents/cutouts/talent_shield.png","hpPct":"assets/ui/talents/cutouts/talent_heart.png","mitigation":"assets/ui/icon-refresh-20261205/talent-mitigation.png","lifesteal":"assets/ui/icon-refresh-20261205/talent-lifesteal.png","accuracy":"assets/ui/talents/cutouts/talent_eye.png","speed":"assets/ui/icon-refresh-20261205/talent-attackSpeed.png","energyRegen":"assets/ui/icon-refresh-20261205/talent-energyRegen.png","healthRegen":"assets/ui/icon-refresh-20261205/talent-healthRegen.png","moveSpeed":"assets/ui/talents/cutouts/talent_boots.png","critDamage":"assets/ui/icon-refresh-20261205/talent-critDamage.png","evasion":"assets/ui/icon-refresh-20261205/talent-evasion.png","range":"assets/ui/icon-refresh-20261205/talent-range.png","maxEnergy":"assets/ui/icon-refresh-20261205/talent-energy.png","rareChance":"assets/ui/icon-refresh-20261205/talent-rareChance.png","defPct":"assets/ui/talents/cutouts/talent_shield.png","aoe":"assets/ui/icon-refresh-20261205/talent-aoe.png","elemental":"assets/ui/talents/cutouts/talent_flame.png","magicPen":"assets/ui/icon-refresh-20261205/talent-magicPen.png","energyEfficiency":"assets/ui/icon-refresh-20261205/talent-energyEfficiency.png","energyPct":"assets/ui/icon-refresh-20261205/talent-energy.png","healing":"assets/ui/icon-refresh-20261205/talent-healing.png","shieldBonus":"assets/ui/icon-refresh-20261205/talent-shieldBonus.png","healingPct":"assets/ui/icon-refresh-20261205/talent-healing.png"});
   const statIconPath=stat=>statIconPaths[stat]||iconPath('star');
   const TALENT_TREE_CONFIG=Object.fromEntries(Object.entries(root.MareTalents.trees).map(([id,tree])=>{
@@ -49,10 +49,11 @@
   }
   const images=new Map();
   function getImage(path,repaint){
+    const source=path===specialIconPath('energyShield')?path+'?v=icon-identity-20261205':path;
     let entry=images.get(path);
     if(!entry){const image=new Image();entry={image,ready:false,callbacks:new Set()};images.set(path,entry);image.onload=()=>{
       if(typeof document!=='undefined'){const scratch=document.createElement('canvas');scratch.width=image.naturalWidth;scratch.height=image.naturalHeight;const scan=scratch.getContext('2d',{willReadFrequently:true});scan.drawImage(image,0,0);const pixels=scan.getImageData(0,0,scratch.width,scratch.height).data;let x0=scratch.width,y0=scratch.height,x1=-1,y1=-1;for(let y=0;y<scratch.height;y++)for(let x=0;x<scratch.width;x++)if(pixels[(y*scratch.width+x)*4+3]>8){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}if(x1>=0)image.talentBounds={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};}
-      entry.ready=true;for(const fn of entry.callbacks)fn();entry.callbacks.clear();};image.onerror=()=>{entry.retries=(entry.retries||0)+1;if(entry.retries<=2){image.src=path+(path.includes('?')?'&':'?')+'retry='+entry.retries;}else entry.callbacks.clear();};image.src=path;}
+      entry.ready=true;for(const fn of entry.callbacks)fn();entry.callbacks.clear();};image.onerror=()=>{entry.retries=(entry.retries||0)+1;if(entry.retries<=2){image.src=source+(source.includes('?')?'&':'?')+'retry='+entry.retries;}else entry.callbacks.clear();};image.src=source;}
     if(!entry.ready&&repaint)entry.callbacks.add(repaint);
     return entry.ready?entry.image:null;
   }
