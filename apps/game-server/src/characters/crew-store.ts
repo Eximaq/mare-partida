@@ -1,6 +1,6 @@
 import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
-import {crewCapacity,crewDonationPolicy,crewLevel,crewPolicy,type CrewFacilities} from './crew-config.js';
+import {crewCapacity,crewDonationPolicy,crewLevel,crewPolicy,type CrewFacilities,type CrewShipAppearance} from './crew-config.js';
 import {crewElo} from './crew-elo-rules.js';
 import {readCrewEloPoints} from './crew-elo.js';
 
@@ -9,7 +9,7 @@ export type CrewRecruitment='open'|'approval';
 export type CrewRow={
   id:string; name:string; tag:string; flag:string; captain_id:string;
   policy:CrewRecruitment; min_level:number; xp:string; treasury:string;
-  facilities:CrewFacilities; dissolved_at:Date|null; elo_points?:string;
+  facilities:CrewFacilities; dissolved_at:Date|null; elo_points?:string; ship_appearance?:CrewShipAppearance;
 };
 export type CrewMemberRow={character_id:string; crew_id:string; role:CrewRole; joined_at:Date};
 
@@ -44,7 +44,7 @@ export async function crewDonation(client:PoolClient,id:string,now:Date) {
 export function crewSummary(crew:CrewRow,memberCount:number) {
   const {id,name,tag,flag,policy,facilities}=crew;
   return {id,name,tag,flag,policy,minLevel:crew.min_level,captainId:crew.captain_id,
-    memberCount,capacity:crewCapacity(facilities),shipStage:facilities.hull,...crewLevel(Number(crew.xp)),
+    memberCount,capacity:crewCapacity(facilities),shipStage:facilities.hull,shipAppearance:crew.ship_appearance??'classic',...crewLevel(Number(crew.xp)),
     elo:crewElo(Number(crew.elo_points??0))};
 }
 

@@ -141,7 +141,7 @@
   }
   let partyCollapsed=innerHeight<700,partyCompactStamp=null,partyPanelStamp=null,partyPortraitRenderer=null,partyObservedPlan=null;
   let crewController=null,crewIdentity=null,crewIdentityPending=false,crewIdentityDue=0,crewIdentityRevision=0;
-  let crewProfession=null,crewProfessionStatus='idle',crewProfessionRequest=0;
+  let crewProfession=null,crewProfessionGroup=null,crewProfessionStatus='idle',crewProfessionRequest=0;
   const crewAsset=(name,stage)=>'assets/ui/crew/'+name+'-'+stage+'.png';
   const crewArt=Object.fromEntries(['infirmary','galley','command','workshop','navigation','warehouse','bunks'].map(name=>[name,{1:crewAsset(name,1),2:crewAsset(name,2)}]));
   crewArt.hull=Object.fromEntries([[55,6],[39.4,2.5],[37,1],[35.7,7],[32.4,9]].map(([flagX,flagY],i)=>[i+1,{src:crewAsset('hull',i+1),flagX,flagY}]));
@@ -190,13 +190,14 @@
         crewIdentityRevision++;
         const group=crew.group;
         updateCrewIdentity(group?{id:group.id,name:group.name,tag:group.tag,flag:group.flag}:null);
-        crewProfession=profession;crewProfessionStatus='ready';
+        crewProfession=profession;crewProfessionGroup=crew.group;crewProfessionStatus='ready';
       },
       onError:error=>({
         stale_version:'Seu personagem foi atualizado. Revise os dados e tente novamente.',
         crew_unavailable:'Tripulações estão temporariamente indisponíveis.',
         crew_coin_ineligible:'A missão ainda não concede moedas a este personagem.',
         crew_coin_insufficient:'Saldo de Moedas de Contribuição insuficiente.',
+        crew_shop_level_required:'Melhore o Armazém Comercial para o nível 3 para comprar este fragmento.',
         inventory_full:'Libere espaço na mochila para receber o fragmento.',
         crew_insufficient_gold:'Berry insuficiente para esta ação.',
         crew_vip_required:'Ative o VIP para criar uma tripulação.',
@@ -1528,13 +1529,24 @@
   function renderProfessionalContracts(body){
     const list=body.querySelector('.contracts-list');
     if(!list||contractPeriod!=='professional')return;
-    list.innerHTML=crewProfessionStatus==='ready'?MareCrewUI.contracts(crewProfession):
-      crewProfessionStatus==='error'?'<p role="status">Não foi possível consultar seus contratos. <button type="button" class="crew-button" data-profession-retry>Tentar novamente</button></p>':
-      '<p role="status">Consultando seus contratos…</p>';
+    if(crewProfessionStatus==='ready'){
+      MareCrewUI.bindContracts(list,{data:crewProfession,group:crewProfessionGroup,
+        canWrite:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
+        onChoose:profession=>{
+          const choice=crewProfession?.choices?.find(row=>row.id===profession);
+          if(!choice||crewProfession.profession||!ONLINE_GAME?.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
+          showConfirmation('Escolher profissão permanente?',choice.name+' será a profissão deste personagem.',async()=>{
+            if(await onlineItemCommand('crew.profession',{profession}))await loadProfessionalContracts();
+          },'Confirmar profissão',false,null,'crew-confirm-profession');
+        },
+      });
+      return;
+    }
+    list.innerHTML=crewProfessionStatus==='error'?'<p role="status">Não foi possível consultar seus contratos. <button type="button" class="crew-button" data-profession-retry>Tentar novamente</button></p>':'<p role="status">Consultando seus contratos…</p>';
   }
   async function loadProfessionalContracts(){
     const request=++crewProfessionRequest;crewProfessionStatus='loading';renderProfessionalContracts($('dialogBody'));
-    try{const {profession}=await ONLINE_GAME.api(crewRoute());if(request!==crewProfessionRequest)return;crewProfession=profession;crewProfessionStatus='ready';}
+    try{const {crew,profession}=await ONLINE_GAME.api(crewRoute());if(request!==crewProfessionRequest)return;crewProfession=profession;crewProfessionGroup=crew.group;crewProfessionStatus='ready';}
     catch{if(request!==crewProfessionRequest)return;crewProfessionStatus='error';}
     if(currentPanel==='contracts')renderProfessionalContracts($('dialogBody'));
   }

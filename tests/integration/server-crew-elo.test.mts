@@ -8,7 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import type pg from 'pg';
 import type {AuthService} from '../../apps/game-server/src/auth/service.js';
 import {creditCrewActivities,readCrew,readCrewIdentity,readCrewRankings} from '../../apps/game-server/src/characters/crew.js';
-import {crewMissionRules} from '../../apps/game-server/src/characters/crew-config.js';
+import {crewMissionRules,crewWeek} from '../../apps/game-server/src/characters/crew-config.js';
 import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
 import {authDatabase} from './auth-support.mjs';
 
@@ -122,18 +122,34 @@ test('migration preserves old crews and completed missions and can be applied ag
   const source=new URL('../../apps/game-server/migrations/',import.meta.url);
   const directory=await mkdtemp(join(tmpdir(),'mare-crew-elo-migrations-'));
   try{
-    for(const name of (await readdir(source)).filter(name=>name<'0097'))await copyFile(new URL(name,source),join(directory,name));
+    const migrations=(await readdir(source)).filter(name=>name.endsWith('.sql')).sort();
+    for(const name of migrations.filter(name=>name<'0097'))await copyFile(new URL(name,source),join(directory,name));
     await authDatabase(async({pool,service})=>{
       const crew=await crewFixture(service,pool);
       const event={characterId:crew.characterId,kind:'kills' as const,eventId:'legacy-complete',quantity:12*crewMissionRules.kills.perMember};
-      await transaction(pool,client=>creditCrewActivities(client,[event]));
+      // Seed the persisted pre-0097 state, rather than running today's mission
+      // catalogue (which has newer kinds) against a deliberately old schema.
+      const missionId=randomUUID(),earned=crewMissionRules.kills.xp;
+      await transaction(pool,async client=>{
+        const now=(await client.query<{now:Date}>('SELECT clock_timestamp() now')).rows[0]!.now;
+        await client.query(`INSERT INTO mare_game.crew_missions(id,crew_id,cycle,kind,capacity,target,progress,reward_xp,completed_at)
+          VALUES($1,$2,$3,'kills',12,$4,$4,$5,$6)`,[missionId,crew.id,crewWeek(now).cycle,event.quantity,earned,now]);
+        await client.query(`INSERT INTO mare_game.crew_activity_events(crew_id,character_id,kind,event_id,mission_id)
+          VALUES($1,$2,'kills',$3,$4)`,[crew.id,crew.characterId,event.eventId,missionId]);
+        await client.query('UPDATE mare_game.crews SET xp=$2 WHERE id=$1',[crew.id,earned]);
+      });
       const before=(await pool.query('SELECT * FROM mare_game.crews WHERE id=$1',[crew.id])).rows[0];
+      const completed=(await pool.query('SELECT * FROM mare_game.crew_missions WHERE id=$1',[missionId])).rows[0];
       assert.equal((await transaction(pool,client=>readCrew(client,crew.characterId))).group?.elo.points,0);
-      assert.deepEqual(await applyMigrations(pool),['0097_crew_elo.sql']);
+      assert.deepEqual(await applyMigrations(pool),migrations.filter(name=>name>='0097'));
       assert.deepEqual(await applyMigrations(pool),[]);
-      assert.deepEqual((await pool.query('SELECT * FROM mare_game.crews WHERE id=$1',[crew.id])).rows[0],before);
+      const after=(await pool.query('SELECT * FROM mare_game.crews WHERE id=$1',[crew.id])).rows[0];
+      assert.deepEqual(Object.fromEntries(Object.keys(before).map(key=>[key,after[key]])),before);
+      assert.equal(after.ship_appearance,'classic');
+      assert.deepEqual((await pool.query('SELECT * FROM mare_game.crew_missions WHERE id=$1',[missionId])).rows[0],completed);
       await transaction(pool,client=>creditCrewActivities(client,[event,{...event,eventId:'legacy-after-migration'}]));
-      assert.equal((await transaction(pool,client=>readCrew(client,crew.characterId))).group?.elo.points,0);
+      const replayed=(await transaction(pool,client=>readCrew(client,crew.characterId))).group!;
+      assert.equal(replayed.elo.points,0);assert.equal(replayed.xp,earned);
       const {creditCrewElo}=await import('../../apps/game-server/src/characters/crew-elo.js');
       await transaction(pool,client=>creditCrewElo(client,{crewId:crew.id,kind:'participation',sourceId:'new-war',editionId:'new-war'}));
       await pool.query(await readFile(new URL('0097_crew_elo.sql',source),'utf8'));

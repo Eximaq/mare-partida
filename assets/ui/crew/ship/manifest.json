@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "description": "Transparent exterior ship components; authored as one generated sprite atlas, mechanically cropped without repainting.",
+  "sourceSize": [
+    1402,
+    1122
+  ],
+  "files": {
+    "infirmary-1.webp": {
+      "width": 169,
+      "height": 138,
+      "sourceBounds": [
+        0,
+        0,
+        264,
+        216
+      ]
+    },
+    "infirmary-2.webp": {
+      "width": 184,
+      "height": 138,
+      "sourceBounds": [
+        264,
+        19,
+        527,
+        216
+      ]
+    },
+    "infirmary-3.webp": {
+      "width": 184,
+      "height": 138,
+      "sourceBounds": [
+        527,
+        9,
+        803,
+        216
+      ]
+    },
+    "infirmary-4.webp": {
+      "width": 192,
+      "height": 136,
+      "sourceBounds": [
+        803,
+        3,
+        1104,
+        216
+      ]
+    },
+    "infirmary-5.webp": {
+      "width": 192,
+      "height": 130,
+      "sourceBounds": [
+        1105,
+        15,
+        1402,
+        216
+      ]
+    },
+    "galley-1.webp": {
+      "width": 192,
+      "height": 132,
+      "sourceBounds": [
+        0,
+        216,
+        264,
+        398
+      ]
+    },
+    "galley-2.webp": {
+      "width": 192,
+      "height": 133,
+      "sourceBounds": [
+        265,
+        216,
+        527,
+        398
+      ]
+    },
+    "galley-3.webp": {
+      "width": 192,
+      "height": 127,
+      "sourceBounds": [
+        527,
+        216,
+        803,
+        398
+      ]
+    },
+    "galley-4.webp": {
+      "width": 192,
+      "height": 116,
+      "sourceBounds": [
+        803,
+        216,
+        1105,
+        398
+      ]
+    },
+    "galley-5.webp": {
+      "width": 192,
+      "height": 118,
+      "sourceBounds": [
+        1105,
+        216,
+        1402,
+        398
+      ]
+    },
+    "command-1.webp": {
+      "width": 183,
+      "height": 138,
+      "sourceBounds": [
+        0,
+        398,
+        264,
+        597
+      ]
+    },
+    "command-2.webp": {
+      "width": 182,
+      "height": 138,
+      "sourceBounds": [
+        264,
+        398,
+        527,
+        597
+      ]
+    },
+    "command-3.webp": {
+      "width": 191,
+      "height": 138,
+      "sourceBounds": [
+        527,
+        398,
+        803,
+        597
+      ]
+    },
+    "command-4.webp": {
+      "width": 192,
+      "height": 127,
+      "sourceBounds": [
+        803,
+        398,
+        1105,
+        597
+      ]
+    },
+    "command-5.webp": {
+      "width": 192,
+      "height": 129,
+      "sourceBounds": [
+        1105,
+        398,
+        1402,
+        597
+      ]
+    },
+    "workshop-1.webp": {
+      "width": 192,
+      "height": 129,
+      "sourceBounds": [
+        0,
+        597,
+        264,
+        775
+      ]
+    },
+    "workshop-2.webp": {
+      "width": 192,
+      "height": 130,
+      "sourceBounds": [
+        264,
+        597,
+        527,
+        775
+      ]
+    },
+    "workshop-3.webp": {
+      "width": 192,
+      "height": 124,
+      "sourceBounds": [
+        527,
+        597,
+        803,
+        775
+      ]
+    },
+    "workshop-4.webp": {
+      "width": 192,
+      "height": 113,
+      "sourceBounds": [
+        803,
+        597,
+        1105,
+        775
+      ]
+    },
+    "workshop-5.webp": {
+      "width": 192,
+      "height": 115,
+      "sourceBounds": [
+        1105,
+        597,
+        1401,
+        775
+      ]
+    },
+    "navigation-1.webp": {
+      "width": 192,
+      "height": 129,
+      "sourceBounds": [
+        0,
+        775,
+        264,
+        953
+      ]
+    },
+    "navigation-2.webp": {
+      "width": 192,
+      "height": 130,
+      "sourceBounds": [
+        264,
+        775,
+        527,
+        953
+      ]
+    },
+    "navigation-3.webp": {
+      "width": 192,
+      "height": 124,
+      "sourceBounds": [
+        527,
+        775,
+        803,
+        953
+      ]
+    },
+    "navigation-4.webp": {
+      "width": 192,
+      "height": 113,
+      "sourceBounds": [
+        803,
+        775,
+        1105,
+        953
+      ]
+    },
+    "navigation-5.webp": {
+      "width": 192,
+      "height": 115,
+      "sourceBounds": [
+        1105,
+        775,
+        1402,
+        953
+      ]
+    },
+    "warehouse-1.webp": {
+      "width": 192,
+      "height": 123,
+      "sourceBounds": [
+        0,
+        953,
+        264,
+        1122
+      ]
+    },
+    "warehouse-2.webp": {
+      "width": 192,
+      "height": 123,
+      "sourceBounds": [
+        264,
+        953,
+        527,
+        1122
+      ]
+    },
+    "warehouse-3.webp": {
+      "width": 192,
+      "height": 118,
+      "sourceBounds": [
+        527,
+        953,
+        803,
+        1122
+      ]
+    },
+    "warehouse-4.webp": {
+      "width": 192,
+      "height": 107,
+      "sourceBounds": [
+        803,
+        953,
+        1105,
+        1122
+      ]
+    },
+    "warehouse-5.webp": {
+      "width": 192,
+      "height": 109,
+      "sourceBounds": [
+        1105,
+        953,
+        1402,
+        1122
+      ]
+    }
+  }
+}

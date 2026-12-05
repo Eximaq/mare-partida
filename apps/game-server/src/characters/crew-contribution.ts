@@ -15,7 +15,7 @@ export async function readContributionCoins(client:PoolClient,id:string){
    FROM mare_game.crew_contribution_coins WHERE character_id=$1`,[id])).rows[0]!;
  const claims=(await client.query<Mission>(`
    SELECT m.id,m.cycle,m.kind FROM mare_game.crew_missions m
-   WHERE m.completed_at IS NOT NULL AND m.kind IN ('kills','bosses','donations')
+   WHERE m.completed_at IS NOT NULL AND m.kind IN ('kills','bosses','donations','kingdom-war')
      AND EXISTS (SELECT 1 FROM mare_game.crew_activity_events e WHERE e.character_id=$1 AND e.mission_id=m.id)
      AND NOT EXISTS (SELECT 1 FROM mare_game.crew_contribution_coins c
        WHERE c.character_id=$1 AND c.cycle=m.cycle AND c.mission_kind=m.kind)
@@ -26,7 +26,7 @@ export async function readContributionCoins(client:PoolClient,id:string){
 export async function claimContributionCoins(client:PoolClient,id:string,missionId:string){
  const mission=(await client.query<Mission>(`
    SELECT m.id,m.cycle,m.kind FROM mare_game.crew_missions m
-   WHERE m.id=$2 AND m.completed_at IS NOT NULL AND m.kind IN ('kills','bosses','donations')
+   WHERE m.id=$2 AND m.completed_at IS NOT NULL AND m.kind IN ('kills','bosses','donations','kingdom-war')
      AND EXISTS (SELECT 1 FROM mare_game.crew_activity_events e WHERE e.character_id=$1 AND e.mission_id=m.id)`,[id,missionId])).rows[0];
  if(!mission)throw new AuthFault(409,'crew_coin_ineligible');
  await client.query(`INSERT INTO mare_game.crew_contribution_coins(character_id,reference_id,amount,cycle,mission_kind)
