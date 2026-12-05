@@ -119,7 +119,11 @@ with sync_playwright() as p:
  old=saved(q);oldstats=q.evaluate('__mareDiagnostics().stats')
  q.evaluate("""()=>{window.compRealSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mare-partida-save-v1')throw Error('quota test');return window.compRealSet.call(this,k,v)}}""")
  q.locator('[data-fruit-register=akuma_tori_albatroz]').click()
- assert saved(q)==old and q.evaluate('__mareDiagnostics().stats')==oldstats
+ quota_save=saved(q);quota_stats=q.evaluate('__mareDiagnostics().stats')
+ assert quota_save==old and quota_stats==oldstats,{
+  'save':{key:{'before':old.get(key),'after':quota_save.get(key)} for key in sorted(set(old)|set(quota_save)) if old.get(key)!=quota_save.get(key)},
+  'stats':{key:{'before':oldstats.get(key),'after':quota_stats.get(key)} for key in sorted(set(oldstats)|set(quota_stats)) if oldstats.get(key)!=quota_stats.get(key)}
+ }
  q.evaluate('()=>{Storage.prototype.setItem=window.compRealSet}')
  q.clock.run_for(6000)
  # Stable selectors, no clipping at supported desktop/tablet/phone widths.

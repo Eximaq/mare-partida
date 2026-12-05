@@ -66,6 +66,7 @@ const fruitFiles = [
   "rank-s-data.js",
   "rank-s-rework-data.js",
   "rank-s-rework.js",
+  "rank-s-icon-art.js",
   "rank-s-system.js",
   "rank-a-data.js",
   "rank-a-expansion.js",
@@ -133,6 +134,20 @@ test('as doze artes Rank S são distintas e preservam os dados das habilidades',
   for (const fruit of Object.keys(rankFruits)) {
     assert.equal(withoutIcon(fruits.MareRankS.rules[fruit].skills), originalRankSkills[fruit],
       'Only icon_path may change: ' + fruit);
+  }
+  // The browser overlay must not alter the server's canonical skill records.
+  const serverRankS = require('../rank-s-system.js');
+  const serverRulesBefore = JSON.stringify(serverRankS.rules);
+  const serverExtensionBefore = globalThis.MareRankSReworkIcons;
+  require('../rank-s-icon-art.js');
+  assert.equal(globalThis.MareRankSReworkIcons, serverExtensionBefore);
+  assert.equal(JSON.stringify(serverRankS.rules), serverRulesBefore);
+  for (const [fruit, id] of Object.entries(rankFruits)) {
+    for (const key of ['1', '2', '3']) {
+      assert.equal(serverRankS.skill(id, key).icon_path,
+        'assets/akuma/' + fruit + '/skill-' + key + '.png',
+        'Server combat data keeps its original artwork path: ' + fruit + '/' + key);
+    }
   }
   const allSkills = fruits.MareAkuma.catalog.flatMap(fruit => fruits.MareAkuma.activeSkills(fruit.id));
   assert.equal(allSkills.length, 65);

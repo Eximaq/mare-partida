@@ -10,6 +10,9 @@ on:
       - 'haki-ui.js'
       - 'crew-ui.css'
       - 'rank-s-system.js'
+      - 'rank-s-icon-art.js'
+      - 'index.html'
+      - 'tools/build_pages.py'
       - 'item-art.js'
       - 'crew-ui.js'
       - 'crew-vessel.js'
@@ -68,9 +71,10 @@ jobs:
       - name: Sintaxe e regressões focadas de identidade
         run: |
           set -o pipefail
-          for file in talent-ui.js item-art.js rank-s-system.js crew-ui.js haki-ui.js game.js character-studio.js compendium-ui.js forge-ui.js creation-selection.js; do
+          for file in talent-ui.js item-art.js rank-s-icon-art.js rank-s-system.js crew-ui.js haki-ui.js game.js character-studio.js compendium-ui.js forge-ui.js creation-selection.js; do
             node --check "$file"
           done
+          node -e "console.log('Authoritative combat rules hash:', require('./world-battle.cjs').rulesHash); console.log('Authoritative world rules hash:', require('./world-catalog.cjs').load().rulesHash)"
           node --test --test-concurrency=1 \
             tests/icon-identity.test.cjs \
             tests/icon-reused-art.test.cjs \
