@@ -1,16 +1,97 @@
 import hashlib
+import json
 import random
+import shutil
+import subprocess
 import sys
 import zipfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from game_loading_catalog import build_catalog
+from game_loading_catalog import build_catalog, write_catalog
 
 
 class CatalogTest(unittest.TestCase):
+    def test_skypiea_pages_publication_keeps_art_versioned_and_metadata_local(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            sky_root = 'assets/skypiea/living-sky/'
+            sky_art = {
+                sky_root + name + '.png': bytes([index + 1]) * (64 * 1024)
+                for index, name in enumerate(('architecture', 'materials', 'objects',
+                                              'monuments', 'flora'))
+            }
+            existing_art = {'assets/sprites-combat-v2/existing.png': b'original' * 8192}
+            metadata = {
+                sky_root + 'atlas.json': json.dumps({'images': list(sky_art)}).encode(),
+                sky_root + 'assets.manifest.json': b'{"revision":"original-art"}',
+                sky_root + 'prompts.json': b'{"source":"original-generation"}',
+                'assets/skypiea/preview.png': b'local-preview',
+            }
+            originals = {**sky_art, **existing_art, **metadata}
+            for path, payload in originals.items():
+                target = repo / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+            subprocess.run(['git', 'init', '--quiet'], cwd=repo, check=True)
+            subprocess.run(['git', 'add', 'assets'], cwd=repo, check=True)
+            subprocess.run(['git', '-c', 'user.name=Catalogue test', '-c',
+                            'user.email=catalogue@example.invalid', '-c', 'commit.gpgsign=false',
+                            'commit', '--quiet', '-m', 'Original art fixture'], cwd=repo, check=True)
+            revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo).decode().strip()
+
+            def publish(name, asset_ref=None):
+                site = repo / name
+                shutil.copytree(repo / 'assets', site / 'assets')
+                for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+                    (site / page).write_text('<html lang="pt-BR"><body>Game</body></html>')
+                write_catalog(site, None, (), pages_asset_ref=asset_ref)
+                manifest = next(site.glob('game-content-*.json'))
+                return site, json.loads(manifest.read_text())
+
+            full_site, full = publish('full')
+            self.assertNotIn('assetBase', full)
+            self.assertEqual(set(full['files']), set(originals))
+            for path, payload in originals.items():
+                index, offset, size, _ = full['files'][path]
+                unit = full['units'][index]
+                self.assertEqual(len(unit), 3)
+                self.assertEqual((full_site / path).read_bytes(), payload)
+                self.assertEqual((full_site / unit[0]).read_bytes()[offset:offset + size], payload)
+
+            # Model the Pages size limit without allocating a gigabyte in the fixture.
+            # The original external family alone cannot bring this release under budget.
+            with patch('game_loading_catalog.PAGES_BUDGET', 100_000):
+                compact_site, compact = publish('compact', revision)
+            external = {**sky_art, **existing_art}
+            self.assertEqual({unit[0] for unit in compact['units']
+                              if len(unit) == 4 and unit[3]}, set(external))
+            self.assertEqual(compact['assetBase'],
+                             f'https://raw.githubusercontent.com/Eximaq/mare-partida/{revision}/')
+            self.assertEqual(set(compact['files']), set(full['files']))
+            for path, payload in external.items():
+                index, offset, size, mime = compact['files'][path]
+                self.assertEqual((offset, size, mime), (0, len(payload), 'image/png'))
+                self.assertEqual(compact['units'][index],
+                                 [path, len(payload), hashlib.sha256(payload).hexdigest(), True])
+                self.assertFalse((compact_site / path).exists())
+            for path, payload in metadata.items():
+                index, offset, size, _ = compact['files'][path]
+                unit = compact['units'][index]
+                self.assertEqual(len(unit), 3)
+                self.assertEqual((compact_site / path).read_bytes(), payload)
+                self.assertEqual((compact_site / unit[0]).read_bytes()[offset:offset + size], payload)
+            for path, payload in originals.items():
+                self.assertEqual((repo / path).read_bytes(), payload)
+            self.assertLess(sum(f.stat().st_size for f in compact_site.rglob('*') if f.is_file()),
+                            100_000)
+            for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+                self.assertIn('data-remote-game-assets', (compact_site / page).read_text())
+                self.assertNotIn('data-remote-game-assets', (full_site / page).read_text())
+
     def test_hd_transport_restores_the_exact_archives(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

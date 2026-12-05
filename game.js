@@ -2893,15 +2893,17 @@
     if(!zones[area]||game.level<zones[area].min)return;
     const id=area==='swamp'?'conchas':area==='beach'?'dawn':area,marineford=globalThis.MareMarinefordLiving?.has(id);
     const eniesLiving=/^enies-lobby(?:-0[1-5])?$/.test(id)&&globalThis.MareEniesLiving;
+    const skypieaLiving=globalThis.MareSkypieaLiving&&MareSkypiea.has(id);
     const eastBlue=globalThis.MareEastBlueLiving?.get(id);
     const sabaody=globalThis.MareSabaodyLiving?.has(id);
     if(id==='dawn')void MareEmberRenderer.prepareMonsters(['cesar']);
     if(MareLateArchipelago.has(id)){if(!sabaody&&!marineford&&!globalThis.MareThrillerLiving?.has(id))MareLateArchipelago.prepare(id);MareSpriteCombatV2.preload(MareLateArchipelago.worlds[id].spec.type);}
     if(MareEniesLobby.has(id)){if(!eniesLiving)MareEniesLobby.prepare();MareSpriteCombatV2.preload(MareEniesLobby.worlds[id].spec.type);}
-    if(MareSkypiea.has(id)){MareSkypiea.prepare();MareSpriteCombatV2.preload(MareSkypiea.worlds[id].spec.type);}
+    if(MareSkypiea.has(id)){if(!skypieaLiving)MareSkypiea.prepare();MareSpriteCombatV2.preload(MareSkypiea.worlds[id].spec.type);}
     if(id==='arlong'&&globalThis.MareArlongPark)void MareArlongPark.prepare().catch(()=>{});
     if(eastBlue)void eastBlue.prepare().catch(()=>{});
     else if(eniesLiving)void eniesLiving.prepare().catch(()=>{});
+    else if(skypieaLiving)void MareSkypieaLiving.prepare().catch(()=>{});
     else if(id==='baratie'&&globalThis.MareBaratieLiving)void MareBaratieLiving.prepare().catch(()=>{});
     else if(id==='syrup'&&globalThis.MareSyrupModular)void MareSyrupModular.prepare().catch(()=>{});
     else if(marineford)void MareMarinefordLiving.prepare().catch(()=>{});
@@ -2916,7 +2918,7 @@
     else if(MareNewIslands[id])MareNewIslands.prepare(id);
     else if(['orange','loguetown','conchas'].includes(id))MarePixelWorldMaps.prepare(id);
     for(const type of ({syrup:['sham','buchi'],baratie:['pearl','gin'],arlong:['chew','kuroobi'],orange:['mr3','cabaji'],loguetown:['marinheiro'],conchas:['helmeppo'],alabasta:['bananawani']})[id]||[])MareNewIslandArt.prepare(type);
-    if(!eastBlue&&!sabaody&&!marineford&&!eniesLiving&&(id!=='syrup'||!globalThis.MareSyrupModular))MareWorldDepth.regions(id);
+    if(!eastBlue&&!sabaody&&!marineford&&!eniesLiving&&!skypieaLiving&&(id!=='syrup'||!globalThis.MareSyrupModular))MareWorldDepth.regions(id);
   }
   function worldChange(area){if(ONLINE_GAME){openPanel('modes');return;}if(!zones[area])return;if(game.level<zones[area].min){toast('Você precisa alcançar o nível '+zones[area].min+'.','danger');return;}game.area=area;const island=MareArchipelago.byArea(area);if(island)game=MareAchievements.record(game,'islandVisited',island.id);game.hp=getDerived().maxHP;game.energy=getDerived().maxEnergy;enterHunt();toast('Você navegou até '+zones[area].name+'.','good');log('Nova região: '+zones[area].name,'good');saveGame();}
   function claimQuest(id){if(ONLINE_GAME){void onlineItemCommand('contract.claim',{contractId:id});return;}
@@ -4473,6 +4475,7 @@
     if(activeMap().id==='good-valley'&&globalThis.MareGoodValley){MareGoodValley.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor){MareLobbyHarbor.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(/^enies-lobby(?:-0[1-5])?$/.test(activeMap().id)&&globalThis.MareEniesLiving){MareEniesLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
+    if(globalThis.MareSkypieaLiving&&MareSkypiea.has(activeMap().id)){MareSkypieaLiving.ground(ctx,camera,W,H,world.time,ambientReduced()||document.hidden);return;}
     if(activeMap().id==='baratie'&&globalThis.MareBaratieLiving){MareBaratieLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(activeMap().id==='syrup'&&globalThis.MareSyrupModular){MareSyrupModular.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
     if(globalThis.MareMarinefordLiving?.has(activeMap().id)){MareMarinefordLiving.ground(ctx,camera,W,H,world.time,ambientReduced());return;}
@@ -4781,12 +4784,12 @@
     mask.clearRect(0,0,w,h);mask.save();mask.translate(-left,-top);drawPlayerSprite(mask,world.hero.x,world.hero.y,true);mask.restore();
     mask.save();mask.globalCompositeOperation='source-in';mask.fillStyle='#edfff6';mask.fillRect(0,0,w,h);mask.restore();
     cover.clearRect(0,0,w,h);cover.save();cover.translate(-left,-top);
-    for(const p of regions)if(MareWorld.occluded(world.hero,[p],height+32,w))harbor.prop(cover,p,world.time,ambientReduced()||(harbor===globalThis.MareSabaodyLiving&&document.hidden));
+    for(const p of regions)if(MareWorld.occluded(world.hero,[p],height+32,w))harbor.prop(cover,p,world.time,ambientReduced()||((harbor===globalThis.MareSabaodyLiving||harbor===globalThis.MareSkypieaLiving)&&document.hidden));
     cover.restore();mask.save();mask.globalCompositeOperation='destination-in';mask.drawImage(lobbySilhouetteCover,0,0);mask.restore();
     ctx.save();ctx.globalAlpha*=.48;ctx.imageSmoothingEnabled=false;ctx.drawImage(lobbySilhouetteMask,left,top);ctx.restore();
   }
   function drawForegroundLayer(actors){
-    const id=activeMap().id,modular=globalThis.MareEastBlueLiving?.get(id)||(id==='good-valley'?globalThis.MareGoodValley:id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:globalThis.MareSabaodyLiving?.has(id)&&MareSabaodyLiving.state()==='ready'?MareSabaodyLiving:null);
+    const id=activeMap().id,modular=globalThis.MareEastBlueLiving?.get(id)||(id==='good-valley'?globalThis.MareGoodValley:id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:globalThis.MareSkypieaLiving&&MareSkypiea.has(id)?MareSkypieaLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:globalThis.MareSabaodyLiving?.has(id)&&MareSabaodyLiving.state()==='ready'?MareSabaodyLiving:null);
     const height=combatVisualHeight(world.hero),regions=modular?modular.props():MareWorldDepth.regions(activeMap().id);
     if(world.hero.visible!==false&&session.respawn<=0&&MareWorld.occluded(world.hero,regions,height,Math.max(48,height))){
       if(modular)drawLobbyHarborSilhouette(modular,regions,height);
@@ -5035,7 +5038,7 @@
     ctx.restore();
   }
   function drawEntityLayer(peers){
-    const id=activeMap().id,modular=globalThis.MareEastBlueLiving?.get(id)||(id==='good-valley'?globalThis.MareGoodValley:id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:globalThis.MareSabaodyLiving?.has(id)&&MareSabaodyLiving.state()==='ready'?MareSabaodyLiving:null);
+    const id=activeMap().id,modular=globalThis.MareEastBlueLiving?.get(id)||(id==='good-valley'?globalThis.MareGoodValley:id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:globalThis.MareSkypieaLiving&&MareSkypiea.has(id)?MareSkypieaLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:globalThis.MareSabaodyLiving?.has(id)&&MareSabaodyLiving.state()==='ready'?MareSabaodyLiving:null);
     if(id==='rare')void globalThis.MareWorldWildlife?.prepare(activeMap());
     const actors=[world.hero,...peers,...world.mobs.filter(m=>scene==='hunt'&&m.alive),...(scene==='lobby'?npcs:[])].map(a=>({...a,visualHeight:a.visualHeight||(a===world.hero?combatVisualHeight(a):combatActorHeight(a)),visualWidth:a.visualWidth||Math.max(48,a===world.hero?combatVisualHeight(a):combatActorHeight(a))}));
     const toDraw=MareWorld.sortDepth([
@@ -5054,7 +5057,7 @@
       else if(item.kind==='online-peer')drawSharedLobbyPlayer(item.obj);
       else if(item.kind==='wildlife')MareWorldWildlife.drawActor(ctx,item.obj,camera,W,H);
       else if(item.kind==='quest-prop')MareQuestDungeonWorld.prop(ctx,item.obj,actors);
-      else if(item.kind==='modular-prop')modular.prop(ctx,item.obj,world.time,ambientReduced()||(modular===globalThis.MareSabaodyLiving&&document.hidden));
+      else if(item.kind==='modular-prop')modular.prop(ctx,item.obj,world.time,ambientReduced()||((modular===globalThis.MareSabaodyLiving||modular===globalThis.MareSkypieaLiving)&&document.hidden));
       else if(item.kind==='scenery')MareWorldDepth.draw(ctx,item.obj,actors);
       else if(item.kind==='hoya')drawHoyaGenie(item.obj);
       else if(item.kind==='npc')drawNPC(item.obj);
@@ -5075,6 +5078,7 @@
     if(id==='good-valley'&&globalThis.MareGoodValley){void MareGoodValley.prepare().catch(()=>{});return MareGoodValley.state();}
     if(id==='lobby'&&globalThis.MareLobbyHarbor){void MareLobbyHarbor.prepare().catch(()=>{});return MareLobbyHarbor.state();}
     if(/^enies-lobby(?:-0[1-5])?$/.test(id)&&globalThis.MareEniesLiving){void MareEniesLiving.prepare().catch(()=>{});return MareEniesLiving.state();}
+    if(globalThis.MareSkypieaLiving&&MareSkypiea.has(id)){void MareSkypieaLiving.prepare().catch(()=>{});return MareSkypieaLiving.state();}
     if(id==='baratie'&&globalThis.MareBaratieLiving){void MareBaratieLiving.prepare().catch(()=>{});return MareBaratieLiving.state();}
     if(id==='syrup'&&globalThis.MareSyrupModular){void MareSyrupModular.prepare().catch(()=>{});return MareSyrupModular.state();}
     if(globalThis.MareMarinefordLiving?.has(id)){void MareMarinefordLiving.prepare().catch(()=>{});return MareMarinefordLiving.state();}
@@ -5178,7 +5182,7 @@
     drawCombatVfx();
     if(globalThis.MareEastBlueLiving?.has(activeMap().id))MareEastBlueLiving.get(activeMap().id).foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='quest-dungeons'&&globalThis.MareBossArenaLiving)MareBossArenaLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());
-    if(MareSkypiea.has(activeMap().id))MareSkypiea.foreground(ctx,camera,W,H,world.time,ambientReduced());
+    if(MareSkypiea.has(activeMap().id))(globalThis.MareSkypieaLiving||MareSkypiea).foreground(ctx,camera,W,H,world.time,ambientReduced()||document.hidden);
     if(activeMap().id==='good-valley'&&globalThis.MareGoodValley)MareGoodValley.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(activeMap().id==='lobby'&&globalThis.MareLobbyHarbor)MareLobbyHarbor.foreground(ctx,camera,W,H,world.time,ambientReduced());
     if(/^enies-lobby(?:-0[1-5])?$/.test(activeMap().id)&&globalThis.MareEniesLiving)MareEniesLiving.foreground(ctx,camera,W,H,world.time,ambientReduced());

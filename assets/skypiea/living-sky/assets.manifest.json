@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "created": "2026-12-05",
+  "name": "Skypiea — Living Sky",
+  "authoring": "Original environmental artwork generated for the user-requested One Piece game setting; modular composition and animation authored in repository code.",
+  "provenance": {
+    "references": [
+      {
+        "url": "https://one-piece.com/anime/154/index.html",
+        "use": "Angel Beach: cloud ground and celestial settlement"
+      },
+      {
+        "url": "https://one-piece.com/anime/155/index.html",
+        "use": "Upper Yard and Waver"
+      },
+      {
+        "url": "https://one-piece.com/anime/174/index.html",
+        "use": "Shandora ruins under the clouds"
+      },
+      {
+        "url": "https://one-piece.com/anime/191/index.html",
+        "use": "Giant vine, golden bell and shell-powered Waver"
+      },
+      {
+        "url": "https://one-piece.com/character/Pagaya/index.html",
+        "use": "Dials and workshop objects"
+      }
+    ],
+    "externalImagePixelsImported": false,
+    "environmentArtReusedFromOtherMaps": false,
+    "sharedInfrastructure": [
+      "world-ambient-motion.js",
+      "existing Canvas depth/navigation APIs"
+    ],
+    "rights": "The package records its creation provenance. No CC0 or franchise ownership claim is made; One Piece names and setting belong to their respective rights holders."
+  },
+  "sprites": 24,
+  "materials": 4,
+  "files": [
+    {
+      "id": "architecture",
+      "file": "architecture.png",
+      "bytes": 2511300,
+      "sha256": "2b717c87786dc90b0f9c58eb9f8a568509b91671f943616bc906181c4eb54865",
+      "origin": "Original image generated for this Skypiea package with the built-in image generator",
+      "modifiedPixels": false
+    },
+    {
+      "id": "monuments",
+      "file": "monuments.png",
+      "bytes": 2608014,
+      "sha256": "35782487452f71aa11282c3ffcd19edca6c6bace04dc7c97d6af845a38906e9f",
+      "origin": "Original image generated for this Skypiea package with the built-in image generator",
+      "modifiedPixels": false
+    },
+    {
+      "id": "flora",
+      "file": "flora.png",
+      "bytes": 2776668,
+      "sha256": "0a61da7906d032c8e6a0fe997466b521a687c6c9b151de3077ffae7d689b5935",
+      "origin": "Original image generated for this Skypiea package with the built-in image generator",
+      "modifiedPixels": false
+    },
+    {
+      "id": "objects",
+      "file": "objects.png",
+      "bytes": 2112460,
+      "sha256": "4ea526166adcbf2ce6eaf59fd869544fa11a15fb2d8dd103058c6aee5ec45d1a",
+      "origin": "Original image generated for this Skypiea package with the built-in image generator",
+      "modifiedPixels": false
+    },
+    {
+      "id": "materials",
+      "file": "materials.png",
+      "bytes": 2346473,
+      "sha256": "0645b30dbb510f9f0265738c680f9b552cef645cabf0d7988e87e3bb011b4a19",
+      "origin": "Original image generated for this Skypiea package with the built-in image generator",
+      "modifiedPixels": false
+    }
+  ],
+  "prompts": "prompts.json",
+  "atlas": "atlas.json",
+  "runtime": [
+    "skypiea-living-data.js",
+    "skypiea-living.js"
+  ],
+  "physicalSource": "skypiea-map-data.js (unchanged)",
+  "scope": "Four existing destinations; presentation only, no migration, save or combat change."
+}
