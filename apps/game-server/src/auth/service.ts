@@ -6,7 +6,7 @@ import {readKingdomWar} from '../characters/kingdom-war.js';
 import {settleTerritoryProduction} from '../characters/kingdom-war-benefits.js';
 import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
-import {lockWeeklyBoss,weeklyBossAvailable} from '../characters/weekly-boss-store.js';
+import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
 import {lockGodValley,readGodValley} from '../characters/god-valley.js';
 import {readWeeklyBoss} from '../characters/weekly-boss.js';
 import {readCachedEventAnnouncements} from '../characters/event-announcements.js';
