@@ -79,7 +79,17 @@
       for (const b of document.querySelectorAll("[data-mode]"))
         b.setAttribute("aria-pressed", String(b === button));
       $("password-field").hidden = mode === "recover";
-      $("password").required = mode !== "recover";
+      const password = $("password");
+      const newPassword = $("new-password");
+      password.required = mode !== "recover";
+      if (mode === "signup") {
+        password.minLength = newPassword.minLength;
+        password.pattern = newPassword.pattern;
+      } else {
+        password.removeAttribute("minlength");
+        password.removeAttribute("pattern");
+      }
+      $("password-hint").hidden = mode !== "signup";
       $("password").autocomplete =
         mode === "signup" ? "new-password" : "current-password";
       $("panel-title").textContent = {
