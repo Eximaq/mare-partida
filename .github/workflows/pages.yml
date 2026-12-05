@@ -3,6 +3,7 @@ name: Publicar demonstracao no GitHub Pages
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -13,6 +14,7 @@ permissions:
 jobs:
   static-demo:
     name: Demonstração local do Pages
+    if: github.event.action != 'labeled' || github.event.label.name == 'preserve-evidence'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +41,19 @@ jobs:
         run: |
           python3 tests/run_honors_hd_browser.py tests/pages-local-browser.cjs --offline --dist
           node tests/loading_offline_browser.cjs
+      - name: Verificar avisos e HUD em desktop e celular
+        env:
+          NODE_PATH: ${{ runner.temp }}/pages-browser/node_modules
+          MARE_QA_DIR: ${{ runner.temp }}/event-announcements-qa
+        run: node tests/event-announcements-browser.cjs
+      - name: Guardar capturas dos avisos e da HUD
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-announcements-qa
+          path: ${{ runner.temp }}/event-announcements-qa
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Verificar limite de publicação do Pages
         if: github.ref == 'refs/heads/main'
         run: |

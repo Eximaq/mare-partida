@@ -50,7 +50,6 @@ export async function mutatePrison(client:PoolClient,id:string,input:CharacterCo
  }else{
   p=prepare(p,floor);
   if(input.action==='prison.enter'){
-   if(!P.canEnterAtLevel(floor,state.level))throw new AuthFault(409,'prison_level_required');
    if(b.prison)throw new AuthFault(409,'prison_already_active');
    await begin(client,id,state,p,b,w,now);await client.query('UPDATE mare_game.character_battles SET tick_at=$2,control_epoch=$3 WHERE character_id=$1',[id,now,input.control.epoch]);
   }else await save(client,id,p);
@@ -68,10 +67,9 @@ export async function completePrisonFloor(client:PoolClient,id:string,requestId:
 }
 export async function advancePrison(client:PoolClient,id:string,state:CharacterState,b:any,w:WorldSnapshot,now:Date){
  if(!b.prison)return false;
- const activeFloorBlocked=!P.canEnterAtLevel(b.prison.floor,state.level);
- if(!activeFloorBlocked&&(!b.prison.transitionAt||now.getTime()<b.prison.transitionAt))return false;
+ if(!b.prison.transitionAt||now.getTime()<b.prison.transitionAt)return false;
  const p=await readPrison(client,id);if(!p)throw new AuthFault(503,'prison_unavailable');
- if(activeFloorBlocked||p.cleared===P.FLOOR_COUNT||!P.canEnterAtLevel(p.cleared+1,state.level)){E.changeArea(b,null,now.getTime(),rng);Object.assign(w,{mapId:'lobby',area:null,position:{...maps().maps.lobby.spawn},path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});await storeWorld(client,id,w);await storeBattle(client,id,b);}
+ if(p.cleared===P.FLOOR_COUNT){E.changeArea(b,null,now.getTime(),rng);Object.assign(w,{mapId:'lobby',area:null,position:{...maps().maps.lobby.spawn},path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()});await storeWorld(client,id,w);await storeBattle(client,id,b);}
  else await begin(client,id,state,prepare(p,p.cleared+1),b,w,now);
  return true;
 }

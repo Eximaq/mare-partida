@@ -1,5 +1,7 @@
 # Akainu — evento semanal desativado por padrão
 
+> Histórico da infraestrutura e operação inicial. A abertura oficial manual descrita abaixo foi substituída pelo [calendário automático dos três almirantes](WEEKLY-BOSS-SCHEDULE.md). A configuração inicial aprovada, o teste privado e as proteções de recompensas permanecem. O código atual de loot usa 0,5% por categoria e bônus de 1 ponto percentual para os dez maiores danos elegíveis; o texto histórico de 1% abaixo não é a regra vigente.
+
 ## Estado de entrega
 
 A integração não cria Marineford, não altera tabelas de spawn público e não abre um evento no carregamento, reinício ou deploy. A configuração inicial é nula e não existe operador pré-cadastrado. O conteúdo oficial só abre por comando autenticado de um dos dois operadores, depois de Marineford estar registrado e de a configuração ser validada. Publicar o cliente não atualiza o servidor do colaborador.

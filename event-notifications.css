@@ -1,0 +1,113 @@
+/* Two quiet rows on desktop, one on mobile. More notices expand only by choice. */
+#app #eventAnnouncements {
+ position:fixed;
+ top:var(--event-announcements-top, calc(var(--menu-bottom, 88px) + 10px));
+ right:max(var(--hud-edge, 24px), env(safe-area-inset-right));
+ z-index:var(--rpg-z-hud, 20);
+ display:grid;
+ grid-template-columns:minmax(0, 1fr) auto;
+ align-items:start;
+ gap:6px;
+ width:min(610px, calc(100vw - var(--hud-profile, 336px) - 3 * var(--hud-edge, 24px)));
+ max-width:calc(100vw - 24px);
+ color:#f6ead3;
+ font-family:var(--kaizoku-interface, 'Alegreya Sans', sans-serif);
+ pointer-events:none;
+ box-sizing:border-box;
+}
+#app #eventAnnouncements[hidden],#app #eventAnnouncements [hidden] { display:none!important; }
+#app #eventAnnouncements * { box-sizing:border-box; }
+#eventAnnouncements .event-announcements-main { min-width:0; display:grid; gap:6px; }
+#eventAnnouncements .event-announcement {
+ display:grid;
+ grid-template-columns:32px minmax(0, 1fr) auto;
+ align-items:center;
+ gap:9px;
+ min-height:64px;
+ padding:8px 10px;
+ border:1px solid #98723a;
+ border-radius:8px;
+ background:linear-gradient(115deg, #1a1d20f2, #101316ed 75%);
+ box-shadow:inset 0 0 0 3px #ae844a15, 0 4px 12px #0003;
+ -webkit-backdrop-filter:blur(8px);
+ backdrop-filter:blur(8px);
+ animation:event-announcement-in 180ms ease-out both;
+}
+#eventAnnouncements .event-announcement-emblem {
+ display:grid;place-items:center;width:32px;height:36px;color:#e4ce96;
+}
+#eventAnnouncements .event-announcement-emblem svg { width:30px;height:30px; }
+#eventAnnouncements .event-announcement-copy { display:grid;gap:3px;min-width:0; }
+#eventAnnouncements .event-announcement-title {
+ color:#f6ead3;
+ font:600 clamp(14px, 1.05vw, 17px)/1.2 var(--kaizoku-heading, Georgia, serif);
+ overflow-wrap:anywhere;
+ text-wrap:balance;
+}
+#eventAnnouncements .event-announcement-label { color:#d6c398;font-size:15px;line-height:1.15;overflow-wrap:anywhere; }
+#eventAnnouncements .event-announcement[data-available=false] .event-announcement-label { color:#b9bec5; }
+#eventAnnouncements .event-announcement[data-available=false] .event-announcement-emblem { color:#b9bec5; }
+#app #eventAnnouncements button {
+ pointer-events:auto;
+ min-height:44px;
+ margin:0;
+ padding:7px 10px;
+ border:1px solid #98723a;
+ border-image:none;
+ border-radius:5px;
+ background:linear-gradient(#443723, #29251e);
+ color:#f6ead3;
+ font:600 16px/1.1 var(--kaizoku-interface, 'Alegreya Sans', sans-serif);
+ cursor:pointer;
+ touch-action:manipulation;
+ text-transform:none;
+ letter-spacing:normal;
+ box-shadow:none;
+ transition:background-color 120ms ease, border-color 120ms ease;
+}
+#app #eventAnnouncements button:hover { border-color:#e4ce96;background:#443b2d;color:#fff1d2; }
+#app #eventAnnouncements button:focus-visible { outline:2px solid #fff1d2;outline-offset:3px; }
+#app #eventAnnouncements .event-announcement-action { display:flex;align-items:center;justify-content:center;gap:8px; }
+#eventAnnouncements .event-announcement-arrow { color:#e4ce96;font-size:24px;line-height:1; }
+#app #eventAnnouncements .event-announcements-more { align-self:start;min-width:54px;padding:9px 7px;background:#141619ed; }
+#eventAnnouncements .event-announcements-overflow {
+ grid-column:1 / -1;
+ display:grid;gap:6px;
+ max-height:max(44px, calc(100dvh - var(--event-announcements-bottom, 200px) - 20px));
+ overflow:auto;
+ overscroll-behavior:contain;
+ pointer-events:auto;
+ padding:3px;
+ margin:-3px;
+ scrollbar-width:thin;
+ scrollbar-color:#98723a #141619;
+}
+#eventAnnouncements .event-announcements-live {
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;
+}
+@keyframes event-announcement-in { from { opacity:0;transform:translateY(-3px); } to { opacity:1;transform:translateY(0); } }
+@media (max-width: 760px), (max-width: 950px) and (max-height: 520px) {
+ #app #eventAnnouncements {
+  top:var(--event-announcements-top, calc(max(var(--profile-bottom, 150px), var(--menu-bottom, 208px)) + 8px));
+  left:max(8px, env(safe-area-inset-left));
+  right:max(8px, env(safe-area-inset-right));
+  width:auto;max-width:none;gap:4px;
+ }
+ #eventAnnouncements .event-announcement { grid-template-columns:24px minmax(0, 1fr) 44px;gap:6px;min-height:66px;padding:7px; }
+ #eventAnnouncements .event-announcement-emblem { width:24px;height:30px; }
+ #eventAnnouncements .event-announcement-emblem svg { width:24px;height:24px; }
+ #eventAnnouncements .event-announcement-title { font-size:14px;line-height:1.15; }
+ #eventAnnouncements .event-announcement-label { font-size:14px; }
+ #app #eventAnnouncements .event-announcement-action { width:44px;padding:6px; }
+ #eventAnnouncements .event-announcement-action-label { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+ #app #eventAnnouncements .event-announcements-more { font-size:14px;min-width:48px;max-width:68px;min-height:44px;padding:8px 5px; }
+ #eventAnnouncements .event-announcements-overflow { max-height:min(35dvh, max(44px, calc(100dvh - var(--event-announcements-bottom, 200px) - 20px))); }
+ /* Reserve room for the strip above the two small combat readouts. */
+ #app.hud-nautical:has(#eventAnnouncements:not([hidden])) :is(#targetHud, #huntXpTracker.hunt-xp-tracker) {
+  top:calc(var(--event-announcements-bottom, max(var(--profile-bottom, 150px), var(--menu-bottom, 208px))) + 8px);
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ #eventAnnouncements .event-announcement { animation:none; }
+ #app #eventAnnouncements button { transition:none; }
+}

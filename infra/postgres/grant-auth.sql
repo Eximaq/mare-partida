@@ -206,6 +206,9 @@ DO $$ BEGIN
    mare_game.weekly_boss_members,mare_game.weekly_boss_victories,mare_game.weekly_boss_entitlements,mare_game.weekly_boss_audit TO mare_runtime;
   GRANT UPDATE(revision,config) ON mare_game.weekly_boss_settings TO mare_runtime;
   GRANT INSERT(id,boss_id,mode,status,map_id,cycle_key,config,simulation,created_by,opened_at,closes_at,tick_at),UPDATE(status,simulation,tick_at,ended_at,version) ON mare_game.weekly_boss_events TO mare_runtime;
+  IF EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid='mare_game.weekly_boss_events'::regclass AND attname='occurrence_key' AND NOT attisdropped) THEN
+   GRANT INSERT(occurrence_key) ON mare_game.weekly_boss_events TO mare_runtime;
+  END IF;
   GRANT INSERT(character_id,event_id,last_seen,control_epoch,return_world,return_battle),UPDATE(last_seen,control_epoch),DELETE ON mare_game.weekly_boss_members TO mare_runtime;
   GRANT INSERT(event_id,character_id,damage,healing,combat_ms) ON mare_game.weekly_boss_victories TO mare_runtime;
   GRANT INSERT(character_id,cycle_key,event_id) ON mare_game.weekly_boss_entitlements TO mare_runtime;
@@ -215,6 +218,20 @@ DO $$ BEGIN
 END $$;
 
 GRANT SELECT, INSERT, UPDATE ON mare_game.character_attribute_builds TO mare_runtime;
+
+-- God Valley is also provisioned when the runtime role is created after its migration.
+DO $$ BEGIN
+ IF to_regclass('mare_game.god_valley_events') IS NOT NULL THEN
+  GRANT SELECT ON mare_game.god_valley_events,mare_game.god_valley_members,mare_game.god_valley_wallets,
+   mare_game.god_valley_rewards,mare_game.god_valley_purchases,mare_game.god_valley_consumptions TO mare_runtime;
+  GRANT INSERT(id,edition_id,room_index,state),UPDATE(state,tick_at,updated_at) ON mare_game.god_valley_events TO mare_runtime;
+  GRANT INSERT(event_id,edition_id,character_id,account_id,faction_id),UPDATE(last_seen,left_at),DELETE ON mare_game.god_valley_members TO mare_runtime;
+  GRANT INSERT(character_id,balance),UPDATE(balance,updated_at) ON mare_game.god_valley_wallets TO mare_runtime;
+  GRANT INSERT(event_id,edition_id,account_id,character_id,coins,detail) ON mare_game.god_valley_rewards TO mare_runtime;
+  GRANT INSERT(character_id,request_id,branch,cost,mail_id) ON mare_game.god_valley_purchases TO mare_runtime;
+  GRANT INSERT(event_id,character_id,step,health,energy) ON mare_game.god_valley_consumptions TO mare_runtime;
+ END IF;
+END $$;
 
 DO $$ BEGIN
   IF to_regclass('mare_game.port_chat_messages') IS NOT NULL THEN

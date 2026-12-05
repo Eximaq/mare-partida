@@ -1,0 +1,75 @@
+name: Eventos automáticos e Impel Down
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'apps/game-server/**'
+      - 'apps/account-client/game-session.js'
+      - '*event*'
+      - 'weekly-boss-*'
+      - 'prison-system.js'
+      - 'world-battle.cjs'
+      - 'notification-system.js'
+      - 'tests/**'
+      - '.github/workflows/event-schedule-hud.yml'
+
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Calendário, combate e sincronização do cliente
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/weekly-boss-schedule.test.mts
+          tests/foundation/weekly-boss-protocol.test.mts
+          tests/foundation/world-prison.test.mts
+          tests/foundation/prison-reference-balance.test.mts
+          tests/foundation/prison-client.test.mts
+          tests/foundation/direct-game.test.mts
+      - name: Avisos e progressão sem bloqueio por nível
+        run: >-
+          node --test tests/notification-system.test.cjs
+          tests/event-announcements.test.cjs tests/weekly-calendar-ui.test.cjs
+          tests/akainu-ui.test.cjs tests/event-hud.test.cjs tests/ui-mobile-preview.test.cjs tests/prison-*.test.cjs
+      - name: Ocorrências, recompensas, permissões e frames reais
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/integration/server-weekly-boss-schedule.test.mts
+          tests/integration/server-weekly-boss.test.mts
+          tests/integration/server-marineford-scene.test.mts
+          tests/integration/server-event-announcements.test.mts
+          tests/integration/server-prison.test.mts
+          tests/integration/server-impel-hd-scene.test.mts
+          tests/integration/server-frame.test.mts
+          tests/integration/server-game-client.test.mts

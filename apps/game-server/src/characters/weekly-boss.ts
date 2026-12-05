@@ -1,6 +1,8 @@
 import {displayTitles} from './display-titles.js';
 import {weeklyBossLootRules} from './weekly-boss-loot.js';
 import {readDailySwords,openDailySwords} from './daily-sword-event.js';
+import {openScheduledWeeklyBoss} from './weekly-boss-scheduler.js';
+import {publicWeeklyBossSchedule,type WeeklyBossId} from './weekly-boss-schedule.js';
 import type {PoolClient} from 'pg';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -79,14 +81,17 @@ export async function executeWeeklyBoss(c:PoolClient,id:string,input:WeeklyComma
    const config={...p.config,profile:A.validateProfile(D.balanceProfile(bossId,p.config.profile))};
    await c.query("UPDATE mare_game.weekly_boss_settings SET revision=revision+1,config=$1 WHERE boss_id='akainu'",[JSON.stringify(D.withProfile(settings.config,bossId,config))]);
    receipt={revision:settings.revision+1};await weeklyAudit(c,'configure',account,null,{revision:receipt.revision,bossId});
+  }else if(p.op==='activate'){
+   const row=await openScheduledWeeklyBoss(c,bossId as WeeklyBossId,settings.config,await now(c));
+   if(row.status!=='active')throw new AuthFault(409,'weekly_boss_occurrence_closed');
+   receipt={eventId:row.id};
   }else{
-   const test=p.op==='test',selected=slots[bossId];
+   const selected=slots[bossId];
    if(!selected?.balanceApproved)throw new AuthFault(409,'weekly_boss_config_required');
    const profile=A.validateProfile(D.balanceProfile(bossId,selected.profile));
-   const config={...(test?rehearsalConfig(profile):selected),profile,admiralId:bossId};
-   if(!test){try{R.canActivate(config,{map:navigation,bossId});}catch(e){throw new AuthFault(409,(e as Error).message);}}
-   const mode=test?'test':'official';let row=(await c.query("SELECT *,clock_timestamp() now FROM mare_game.weekly_boss_events WHERE boss_id='akainu' AND mode=$1 AND status='active' FOR UPDATE",[mode])).rows[0];
-   if(row&&(!test||row.config.admiralId!==bossId))throw new AuthFault(409,'weekly_boss_already_active');
+   const config={...rehearsalConfig(profile),profile,admiralId:bossId},mode='test';
+   let row=(await c.query("SELECT *,clock_timestamp() now FROM mare_game.weekly_boss_events WHERE boss_id='akainu' AND mode=$1 AND status='active' FOR UPDATE",[mode])).rows[0];
+   if(row&&row.config.admiralId!==bossId)throw new AuthFault(409,'weekly_boss_already_active');
    if(!row){
     const at=await now(c),key=randomUUID(),end=new Date(Math.min(at.getTime()+config.durationMinutes*60000,R.cycleEnd(at.getTime())));
     const boss=D.initialize(A.create({id:randomUUID(),x:config.spawn.x,y:config.spawn.y,profile:config.profile,now:at.getTime()}),bossId);boss.balanceVersion=E.balanceVersion;
@@ -94,7 +99,7 @@ export async function executeWeeklyBoss(c:PoolClient,id:string,input:WeeklyComma
     row=(await c.query("INSERT INTO mare_game.weekly_boss_events(id,mode,map_id,cycle_key,config,simulation,created_by,opened_at,closes_at,tick_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$8) RETURNING *",[key,mode,config.mapId,R.cycleKey(at.getTime()),JSON.stringify(config),JSON.stringify(room),account,at,end])).rows[0];
     await weeklyAudit(c,p.op,account,key,{mode,bossId});
    }
-   if(test)await join(c,id,row,input.control.epoch,state);receipt={eventId:row.id};
+   await join(c,id,row,input.control.epoch,state);receipt={eventId:row.id};
   }
  }else if(p.op==='join-swords'){
   const row=await openDailySwords(c,id);
@@ -133,10 +138,11 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
  const publicProfiles=D.profiles(context.settings_config);
  const admiralMinLevels=Object.fromEntries(D.ids.map((bossId:string)=>[bossId,publicProfiles[bossId]?1:null]));
  const legacyConfig=context.settings_config?.admiralsVersion===1?context.settings_config.legacyConfig:context.settings_config;
- const publicInfo={daily,lootRules:weeklyBossLootRules,recentOfficial,akainuMinLevel:admiralMinLevels.akainu??(legacyConfig?1:null),admiralMinLevels};
+ const schedule=publicWeeklyBossSchedule(context.now.getTime(),publicProfiles);
+ const publicInfo={daily,lootRules:weeklyBossLootRules,recentOfficial,akainuMinLevel:admiralMinLevels.akainu??(legacyConfig?1:null),admiralMinLevels,schedule};
  if(!context.can_manage&&!context.member&&!context.public_active)return {canManage:false,...publicInfo,events:[],current:null,peers:[],serverNow:null,rewardPendingCycle:context.cycle??null};
  const canManage=!!context.can_manage,at:Date=context.now;
- await c.query(`UPDATE mare_game.weekly_boss_members m SET last_seen=$2 FROM mare_game.character_control cc JOIN mare_game.app_sessions s ON s.id=cc.session_id JOIN mare_game.accounts a ON a.id=s.account_id WHERE m.character_id=$1 AND m.last_seen<$2-interval '2 seconds' AND cc.character_id=m.character_id AND cc.expires_at>$2 AND s.kind='play' AND s.revoked_at IS NULL AND s.expires_at>$2 AND s.idle_expires_at>$2 AND s.provider_valid_until>$2 AND s.account_epoch=a.auth_epoch AND s.id=$3`,[id,at,sessionId]);
+ await c.query(`UPDATE mare_game.weekly_boss_members m SET last_seen=$2 FROM mare_game.character_control cc JOIN mare_game.app_sessions s ON s.id=cc.session_id JOIN mare_game.accounts a ON a.id=s.account_id WHERE m.character_id=$1 AND m.last_seen<$2::timestamptz-interval '2 seconds' AND cc.character_id=m.character_id AND cc.expires_at>$2 AND s.kind='play' AND s.revoked_at IS NULL AND s.expires_at>$2 AND s.idle_expires_at>$2 AND s.provider_valid_until>$2 AND s.account_epoch=a.auth_epoch AND s.id=$3`,[id,at,sessionId]);
  const current=(await c.query('SELECT e.* FROM mare_game.weekly_boss_members m JOIN mare_game.weekly_boss_events e ON e.id=m.event_id WHERE m.character_id=$1',[id])).rows[0];
  const rows=(await c.query("SELECT id,boss_id,mode,map_id,status,version,opened_at,closes_at,config,simulation->'mobs'->0 boss,(SELECT count(*)::int FROM mare_game.weekly_boss_members WHERE event_id=e.id) members FROM mare_game.weekly_boss_events e WHERE boss_id='akainu' AND status='active' AND opened_at<=$1 AND closes_at>$1 AND (mode='official' OR $2) ORDER BY opened_at LIMIT 2",[at,canManage])).rows;
  const view=(r:any)=>{

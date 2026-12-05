@@ -30,7 +30,7 @@ await authDatabase(async f=>{
   await p.locator('#weeklyBossAdminMenu').click();
   const admin=p.locator('#weeklyBossAdminDialog');
   await admin.waitFor();
-  assert(await admin.locator('[data-weekly-op=activate]').isDisabled());
+  assert.equal(await admin.locator('[data-weekly-op=activate]').count(),0,'official starts are owned by the server calendar');
   assert(await admin.locator('[data-weekly-op=test]').isDisabled());
   await p.screenshot({path:resolve(out,'admin-closed.png')});
   await p.evaluate(async()=>{await MareGameSession.command('weeklyBoss.execute',{op:'configure',bossId:'akainu',revision:1,config:{mapId:'marineford',spawn:{x:600,y:600},entry:{x:790,y:600},maxPlayers:4,minLevel:1,durationMinutes:60,balanceApproved:true,profile:{hp:10000,attack:2,defense:0,magicDefense:0,speed:75,reach:65,attackSec:2,aoeCooldown:8,aoeRadius:120,aoeWindup:1,aoeMultiplier:1.6,level:50,leash:600}}});await MareGameSession.read();});

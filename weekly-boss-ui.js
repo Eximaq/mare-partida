@@ -13,6 +13,9 @@
  const stamp=value=>Date.parse(value??'');
  const span=(from,until)=>[from,until].filter(value=>Number.isFinite(stamp(value))).map(toTime).join(' – ');
  const days=Object.freeze({Mon:'Segunda-feira',Tue:'Terça-feira',Wed:'Quarta-feira',Thu:'Quinta-feira',Fri:'Sexta-feira',Sat:'Sábado',Sun:'Domingo'});
+ const calendarDays=Object.freeze(['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado']);
+ const scheduleEntry=(data,id)=>data?.schedule?.entries?.find(entry=>entry.bossId===id&&Number.isInteger(entry.weekday)&&entry.weekday>=0&&entry.weekday<=6&&Number.isInteger(entry.hour)&&entry.hour>=0&&entry.hour<24);
+ const scheduleLabel=entry=>entry?calendarDays[entry.weekday]+' · '+number.format(entry.hour)+'h':'Agenda indisponível';
  const admirals=Object.freeze([
   {id:'akainu',name:'Akainu',accent:'red',art:'assets/ui/weekly-boss/akainu.webp'},
   {id:'aokiji',name:'Aokiji',accent:'blue',art:'assets/ui/weekly-boss/aokiji.webp'},
@@ -39,8 +42,7 @@
   const boss=admirals.find(b=>b.id===selected)||admirals[0];
   const config=data.profiles?.[boss.id]??(!data.profiles&&boss.id==='akainu'?data.config:null);
   return {ready,admin,events,boss,config,current:data.current||null,canConfigure:ready&&admin,
-   canTest:ready&&admin&&!data.current&&(!data.profiles||config?.balanceApproved===true),
-   canActivate:ready&&admin&&data.marinefordReady===true&&config?.balanceApproved===true&&!events.some(official)};
+   canTest:ready&&admin&&!data.current&&(!data.profiles||config?.balanceApproved===true),schedule:scheduleEntry(data,boss.id)};
  }
 
  function permission(state,{current,maxPlayers,members,open}) {
@@ -66,10 +68,12 @@
    const active=eventLive(event,now);
    const yours=current?.mode==='official'&&knownAdmiral(current)===card.id;
    const ended=!!occurrence&&!active;
-   const manual=card.id==='akainu'||configuredLevel!=null;
-   const schedule=occurrence?.openedAt?weekday.format(new Date(occurrence.openedAt))+' · '+span(occurrence.openedAt,occurrence.endsAt):manual?'Abertura manual':'Sem programação';
-   return {...card,event,occurrence,active,ended,yours,schedule,
-    label:active?'Disponível agora':ended?'Encerrado':manual?'Aguardando abertura':'Sem data definida',
+   const entry=scheduleEntry(data,card.id);
+   const window=occurrence?.openedAt?weekday.format(new Date(occurrence.openedAt))+' · '+span(occurrence.openedAt,occurrence.endsAt):'';
+   const schedule=entry?scheduleLabel(entry):window||'Agenda indisponível';
+   const next=entry?.configured&&Number.isFinite(stamp(entry.nextStartsAt))?'Próxima abertura: '+date.format(new Date(entry.nextStartsAt))+' às '+toTime(entry.nextStartsAt):'';
+   return {...card,event,occurrence,active,ended,yours,schedule,window,next,
+    label:active?'Disponível agora':ended?'Encerrado':entry?(entry.configured?'Próxima abertura':'Em preparação'):'Agenda indisponível',
     status:active?'open':ended?'closed':'waiting',
     minLevel:event?.minLevel??recent?.minLevel??configuredLevel};
   });
@@ -107,7 +111,7 @@
  }
 
  function header(title,id,close,icon) {
-  return '<header class="event-header"><h2 id="'+id+'">'+(icon?'<img src="'+icon+'" alt="">':'')+title+'</h2><button class="event-close" type="button" '+close+' aria-label="Fechar">×</button></header>';
+  return '<header class="event-header"><h2 id="'+id+'">'+(icon?'<img src="'+icon+'" alt="" width="36" height="36">':'')+title+'</h2><button class="event-close" type="button" '+close+' aria-label="Fechar">×</button></header>';
  }
  function status(card) {
   return '<span class="event-state" data-status="'+card.status+'">'+escape(card.label)+'</span>';
@@ -151,13 +155,14 @@
  }
  function render(data,state,selected,now=Date.now()) {
   const m=weeklyModel(data,state,selected,now),c=m.card;
-  const facts=c.occurrence?.openedAt?escape(c.schedule)+' · Brasília':escape(c.schedule);
+  const facts=escape(c.schedule)+' · Brasília';
   return header('BOSS SEMANAL','weeklyBossTitle','data-weekly-close','assets/ui/modes/weekly-boss.svg')
    +'<div class="event-layout">'+cardsMarkup(m.cards,c.id,'data-weekly-preview')
    +'<section class="event-details" data-accent="'+c.accent+'">'+hero(c,c.id==='akainu'?'Marineford':'')
    +'<div class="event-details-content"><div class="event-summary">'+info(c,c.minLevel,c.event?.members,c.event?.maxPlayers)
-   +'<p class="event-schedule">'+facts+(c.active?' <span data-weekly-countdown="'+escape(c.event.endsAt)+'"></span>':'')+'</p></div>'
-   +(c.id==='akainu'?weeklyLoot(data?.lootRules):'')
+   +'<p class="event-schedule">'+facts+(c.active?' <span data-weekly-countdown="'+escape(c.event.endsAt)+'"></span>':'')+'</p>'
+   +(!c.active&&c.next?'<p class="event-next-opening">'+escape(c.next)+'</p>':'')+'</div>'
+   +weeklyLoot(data?.lootRules)
    +action(m.canLeave,m.canJoin,m.ready,'data-weekly-op="join" data-event="'+escape(c.event?.id)+'"','data-weekly-op="leave"',m.reason,m.canLeave?'Voltar ao porto':'Entrar no encontro')
    +'</div></section></div>';
  }
@@ -184,11 +189,11 @@
    +'<div class="event-admin-content"><p role="status" data-event-message></p><label>Almirante <select data-weekly-admiral'+d+'>'
    +admirals.map(b=>'<option value="'+escape(b.id)+'"'+(b.id===m.boss.id?' selected':'')+'>'+escape(b.name)+'</option>').join('')
    +'</select></label><div class="event-admin-actions">'
-   +'<button type="button" data-weekly-op="test"'+(m.canTest?'':' disabled')+'>Teste privado</button>'
-   +'<button type="button" data-weekly-op="activate"'+(m.canActivate?'':' disabled')+'>Abrir '+escape(m.boss.name)+' em Marineford</button></div>';
+   +'<button type="button" data-weekly-op="test"'+(m.canTest?'':' disabled')+'>Teste privado</button></div>'
+   +'<p class="event-admin-schedule">Abertura automática · '+escape(scheduleLabel(m.schedule))+' · Brasília</p>';
   if(!data.marinefordReady)html+='<p>Marineford indisponível.</p>';
   html+='<p>Cadência básica · 1,50 ataque/s</p>';
-  if(!m.config?.balanceApproved)html+='<p>Salve a configuração de '+escape(m.boss.name)+' antes de testar ou abrir.</p>';
+  if(!m.config?.balanceApproved)html+='<p>Salve a configuração de '+escape(m.boss.name)+' para habilitar os testes e a agenda automática.</p>';
   const balance=data.balance;
   if(balance)html+='<p>Vida '+number.format(balance.hp)+' · Defesa física '+number.format(balance.defense)
    +' · Defesa mágica '+number.format(balance.magicDefense)+' · Ataque-base '+number.format(100*balance.attackFraction)+'% da vida máxima do alvo.</p>';
@@ -355,13 +360,14 @@
   function read() {
    return session?.read().catch(()=>{});
   }
-  function open(dialog,quick,trigger) {
+  function open(dialog,quick,trigger,selected) {
    connect();
    quick?.classList.add('hidden');
    trigger?.setAttribute('aria-expanded','false');
    messages.delete(dialog);selection.delete(dialog);signatures.delete(dialog);
+   if(selected)selection.set(dialog,selected);
    if(dialog===admin)dirty=false;
-   dialog.showModal();
+   if(!dialog.open)dialog.showModal();
    refresh();
    nextRead=performance.now()+2500;
    if(timer===null)timer=root.setInterval(tick,500);
@@ -369,6 +375,8 @@
   }
   const modesTrigger=doc.getElementById('modesMenuTrigger');
   const captainTrigger=doc.getElementById('captainMenuTrigger');
+  API.openWeekly=bossId=>open(weekly,menu,modesTrigger,admirals.some(b=>b.id===bossId)?bossId:undefined);
+  API.openSwords=()=>open(swords,menu,modesTrigger);
   weeklyButton.addEventListener('click',()=>open(weekly,menu,modesTrigger));
   swordButton.addEventListener('click',()=>open(swords,menu,modesTrigger));
   adminButton.addEventListener('click',()=>{if(data()?.canManage)open(admin,captain,captainTrigger);});
@@ -383,6 +391,8 @@
    weekly_boss_map_unavailable:'Marineford indisponível.',weekly_boss_balance_required:'Revise o balanceamento antes da abertura.',
    weekly_boss_config_required:'Salve a configuração do almirante selecionado.',weekly_boss_config_invalid:'Confira a configuração.',weekly_boss_spawn_blocked:'Local ou alcance inválido.',
    weekly_boss_revision_conflict:'A configuração mudou. Atualize o painel.',
+   weekly_boss_scheduled_only:'Os bosses semanais abrem automaticamente no horário do calendário.',
+   weekly_boss_occurrence_closed:'Esta edição do boss semanal já foi encerrada.',
    combat_visual_unavailable:'A animação de combate ainda não está disponível.',
    control_required:'Retome o controle do personagem.',pending_command:'Aguarde a confirmação da operação.',weekly_boss_busy:'O evento está ocupado. Tente novamente.'};
   function publicEntry(dialog,payload) {
@@ -454,8 +464,6 @@
    if(button.hasAttribute('data-weekly-admin-close'))return admin.close();
    const op=button.dataset.weeklyOp,m=adminModel(data(),state(),selection.get(admin));
    if(!m.admin||!m.ready)return;
-   if(op==='activate'&&m.canActivate&&root.confirm('Abrir '+m.boss.name+' em Marineford?'))
-    void send(admin,{op,bossId:m.boss.id,revision:data().revision});
    if(op==='test'&&m.canTest)void send(admin,{op,bossId:m.boss.id},{close:true});
    if(op==='join')void send(admin,{op,eventId:button.dataset.event},{close:true});
    if(op==='leave')void send(admin,{op},{close:true});

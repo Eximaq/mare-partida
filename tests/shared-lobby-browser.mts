@@ -34,6 +34,14 @@ await authDatabase(async f=>{
   for(const page of [p,q])await page.locator('#gameLoading').waitFor({state:'hidden',timeout:90000});
   for(const page of [p,q])await page.waitForFunction(()=>globalThis.__mareDiagnostics?.().sharedLobby?.players.length===1,null,{timeout:15000});
   for(const page of [p,q])await page.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.draws>0,null,{timeout:90000});
+  // The welcome journal opens on entry and intentionally captures gameplay input.
+  for(const page of [p,q]){
+   const journal=page.locator('#panelOverlay[data-ui-panel="journal"]');
+   if(await journal.isVisible()){
+    await journal.locator('#closePanel').click();
+    await journal.waitFor({state:'hidden'});
+   }
+  }
   if(process.env.MARE_QA_DUNGEON_PARTY==='1'){
    const cmd=(page:any,action:string,payload={})=>page.evaluate(({action,payload}:any)=>MareGameSession.command(action,payload),{action,payload});
    const session=(page:any)=>page.evaluate(()=>({id:MareGameSession.data.character.id,online:MareGameSession.data.online}));

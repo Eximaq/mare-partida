@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {generate} from 'selfsigned';
 import {authDatabase} from './integration/auth-support.mjs';
+import {openScheduledFixture} from './integration/weekly-boss-schedule-support.mjs';
 import {createHttpServer} from '../apps/game-server/src/http.js';
 import {createAuthHandler} from '../apps/game-server/src/auth/routes.js';
 import {createDevGateway} from '../tools/dev-gateway.mjs';
@@ -28,8 +29,8 @@ const livingRoot='assets/marineford/living-headquarters/';
 const checksum=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const config={mapId:'marineford',spawn:{x:1536,y:1280},entry:{x:1536,y:1824},
   maxPlayers:4,minLevel:1,durationMinutes:15,balanceApproved:true,
-  profile:{speed:70,reach:65,attackSec:3,aoeCooldown:7,aoeWindup:1.2,level:180,leash:700}};
-const approved={...config,admiralId:'akainu',profile:{...config.profile,hp:300000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
+  profile:{speed:70,reach:65,aoeCooldown:7,aoeWindup:1.2,level:180,leash:700}};
+const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:300000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
 await mkdir(out,{recursive:true});
 
 await authDatabase(async f=>{
@@ -98,6 +99,11 @@ await authDatabase(async f=>{
       await page.locator('#login-submit').click();
       await page.waitForFunction(()=>globalThis.MareGameSession?.controlled&&MareGameSession.data?.online?.battle&&MareGameSession.data?.online?.weeklyBoss,null,{timeout:60000});
       await exactPlayer(page);
+      const journal=page.locator('#panelOverlay[data-ui-panel="journal"]');
+      if(await journal.isVisible()){
+        await journal.locator('#closePanel').click();
+        await journal.waitFor({state:'hidden'});
+      }
       results.viewports.push({email,viewport,dpr:await page.evaluate(()=>devicePixelRatio)});return page;
     }
     async function exactPlayer(page:any){
@@ -131,7 +137,7 @@ await authDatabase(async f=>{
     assert(await player.locator('#weeklyBossDialog [data-weekly-op=join]').isDisabled(),'ordinary player cannot join before activation');
     await player.locator('#weeklyBossDialog [data-weekly-close]').click();
     await openAdmin(admin);
-    assert(await admin.locator(adminPanel+' [data-weekly-op=activate]').isDisabled(),'null settings do not activate an official event');
+    assert.equal(await admin.locator(adminPanel+' [data-weekly-op=activate]').count(),0,'the server calendar opens official events');
     async function configureAdmiral(bossId:string){
       await openAdmin(admin);
       await admin.locator(adminPanel+' [data-weekly-admiral]').selectOption(bossId);
@@ -149,7 +155,8 @@ await authDatabase(async f=>{
       },bossId);
     }
     await configureAdmiral('akainu');
-    await clickCommand(admin,'activate',adminPanel+' [data-weekly-op=activate]','akainu');
+    await openScheduledFixture(f.pool,'akainu');
+    await admin.evaluate(()=>MareGameSession.read());
     await admin.waitForFunction(()=>MareGameSession.data.online.weeklyBoss.events.some((e:any)=>e.mode==='official'&&e.status==='active'));
     const event=await admin.evaluate(()=>MareGameSession.data.online.weeklyBoss.events.find((e:any)=>e.mode==='official'));
     assert.equal(event.mapId,'marineford');assert.equal(event.bossId,'akainu');assert.equal(event.boss.maxHp,300000);results.event={id:event.id,mode:event.mode,mapId:event.mapId};

@@ -1,0 +1,104 @@
+/* Approved nautical header proposal: local fonts, original ornament and existing palette. */
+@font-face {
+ font-family:'Kaizoku Cinzel';font-style:normal;font-weight:600;font-display:swap;
+ src:url('assets/ui/fonts/events/cinzel-600-latin.woff2') format('woff2');
+}
+@font-face {
+ font-family:'Kaizoku Barlow Semi Condensed';font-style:normal;font-weight:400;font-display:swap;
+ src:url('assets/ui/fonts/events/barlow-semi-condensed-400-latin.woff2') format('woff2');
+}
+@font-face {
+ font-family:'Kaizoku Barlow Semi Condensed';font-style:normal;font-weight:600;font-display:swap;
+ src:url('assets/ui/fonts/events/barlow-semi-condensed-600-latin.woff2') format('woff2');
+}
+:root {
+ --kaizoku-heading:'Kaizoku Cinzel', Georgia, serif;
+ --kaizoku-interface:'Kaizoku Barlow Semi Condensed', 'Alegreya Sans', sans-serif;
+}
+#app.hud-nautical, :is(.event-dialog, .gv-dialog) {
+ --hud-heading:var(--kaizoku-heading);
+ --hud-body:var(--kaizoku-interface);
+ --glass-type:var(--kaizoku-interface);
+ --event-heading:var(--kaizoku-heading);
+ --adv-title:var(--kaizoku-heading);
+ font-family:var(--kaizoku-interface);
+}
+:is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog {
+ --event-heading:var(--kaizoku-heading);
+ --glass-type:var(--kaizoku-interface);
+ font-family:var(--kaizoku-interface);
+}
+#app #panelOverlay {
+ --adv-title:var(--kaizoku-heading);
+ --progress-title:var(--kaizoku-heading);
+}
+#app #panelOverlay.hud-density > .dialog > .dialog-header,
+#app #panelOverlay.inventory-mode.pirate-hd .op-topbar,
+:is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog .event-header,
+.gv-dialog .gv-header {
+ min-height:60px;
+ padding:8px 14px 8px 18px;
+ gap:12px;
+ border-bottom:1px solid #98723a99;
+ background-color:#141619;
+ background-image:url('assets/ui/rebrand-adventure/header-compass.png'), linear-gradient(110deg, #29231b99, #141619 70%);
+ background-repeat:no-repeat;
+ background-size:min(32%, 310px) auto, 100% 100%;
+ background-position:70% center, center;
+ box-shadow:inset 0 1px 0 #e4ce961a;
+}
+#app #panelOverlay.hud-density > .dialog > .dialog-header #dialogTitle,
+#app #panelOverlay.inventory-mode.pirate-hd .op-title-banner h2,
+:is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog .event-header h2,
+.gv-dialog .gv-header h2 {
+ min-width:0;
+ color:#f6ead3;
+ font:600 clamp(20px, 1.7vw, 26px)/1.2 var(--kaizoku-heading);
+ letter-spacing:.01em;
+ overflow-wrap:anywhere;
+ text-wrap:balance;
+ text-shadow:0 1px 2px #0008;
+}
+:is(#weeklyBossDialog, #swordEventDialog).event-dialog .event-header h2 img {
+ flex:none;width:36px;height:36px;padding:5px;
+ border:1px solid #b58a4e;border-radius:50%;background:#11191d;
+ box-shadow:inset 0 0 0 2px #e4ce9622;
+}
+:is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog .event-close {
+ border-color:#98723a99;border-radius:5px;background:#141b1f;color:#e4ce96;min-width:44px;min-height:44px;
+}
+.event-dialog .event-card-content strong { font-family:var(--kaizoku-interface);font-weight:600;font-size:19px; }
+.event-dialog .event-card-content small { font-family:var(--kaizoku-interface);font-size:14px; }
+.event-dialog .event-card .event-state { font-family:var(--kaizoku-interface);font-size:12px; }
+.event-dialog .event-details-content { font-family:var(--kaizoku-interface);font-size:17px;line-height:1.35; }
+.event-dialog .event-next-opening { margin:4px 0 0;color:#c6c2b3;font-size:16px; }
+.event-dialog .event-admin-schedule { padding:10px 12px;border-left:2px solid #b58a4e;background:#b58a4e12;color:#e4ce96; }
+.kingdom-war .war-title h2 { font-family:var(--kaizoku-heading);font-weight:600; }
+.kingdom-war .war-title p { font-family:var(--kaizoku-interface);font-weight:600; }
+.event-dialog .event-schedule, #app.hud-nautical :is(#miniLevel, #miniPower, #miniHPText, #miniEnergyText, #miniXPText, #miniGold, #willpowerText) { font-variant-numeric:tabular-nums; }
+#app.hud-nautical :is(.dialog-header button, .op-topbar button), .event-dialog .event-header button, .gv-dialog .gv-header button { touch-action:manipulation; }
+@media (max-width: 760px) {
+ #app #panelOverlay.hud-density > .dialog > .dialog-header,
+ #app #panelOverlay.inventory-mode.pirate-hd .op-topbar,
+ :is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog .event-header,
+ .gv-dialog .gv-header { min-height:56px;padding:6px 10px;gap:8px;background-size:120px auto, 100% 100%;background-position:82% center, center; }
+ #app #panelOverlay.hud-density > .dialog > .dialog-header #dialogTitle,
+ #app #panelOverlay.inventory-mode.pirate-hd .op-title-banner h2,
+ :is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog .event-header h2,
+ .gv-dialog .gv-header h2 { font-size:20px; }
+ :is(#weeklyBossDialog, #swordEventDialog).event-dialog .event-header h2 img { width:32px;height:32px; }
+ .event-dialog .event-card-content strong { font-size:17px; }
+ .event-dialog .event-card-content small { font-size:13px; }
+}
+@media (max-width: 620px) {
+ /* The status stays in flow so longer calendar copy cannot cover an admiral's name. */
+ #weeklyBossDialog.event-dialog .event-card {
+  display:grid;grid-template-rows:auto 1fr;align-content:stretch;gap:8px;
+  min-height:112px;padding:6px;
+ }
+ #weeklyBossDialog.event-dialog .event-card-content { grid-row:2;align-self:end; }
+ #weeklyBossDialog.event-dialog .event-card .event-state {
+  position:static;grid-row:1;justify-self:start;max-width:100%;
+  font-size:10px;line-height:1.15;white-space:normal;
+ }
+}

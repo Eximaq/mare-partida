@@ -1,8 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {setTimeout as delay} from 'node:timers/promises';
 import {itemTradeRestriction} from '../../apps/game-server/src/characters/item-negotiability.js';
 import {authDatabase} from './auth-support.mjs';
+import {openScheduledFixture} from './weekly-boss-schedule-support.mjs';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
  const c=await f.service.createCharacter(login.token,{name:'Weekly '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
@@ -27,6 +29,33 @@ test('official activation rejects a blocked Marineford spawn even for an authori
  const a=await actor(f);await operator(f,a,1);const r=await a.event({op:'configure',revision:1,config});assert.equal(r.weeklyBoss.revision,2);
  await assert.rejects(a.event({op:'activate',revision:2}),{code:'weekly_boss_spawn_blocked'});
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_events')).rows[0].n,0);
+}));
+test('a scheduled browser fixture keeps the live clock and produces a real area attack',async()=>authDatabase(async f=>{
+ const a=await actor(f);await operator(f,a,1);
+ const settings={...config,spawn:{x:1536,y:1280},entry:{x:1536,y:1824},profile:{...config.profile,leash:700,aoeCooldown:7,aoeWindup:1.2}};
+ await a.event({op:'configure',bossId:'akainu',revision:1,config:settings});
+ const id=await openScheduledFixture(f.pool,'akainu');
+ const {rows:[event]}=await f.pool.query('SELECT *,clock_timestamp() now FROM mare_game.weekly_boss_events WHERE id=$1',[id]);
+ assert.equal(event.status,'active');
+ const boss=event.simulation.mobs[0],now=event.now.getTime();
+ for(const clock of ['nextPunchAt','nextAoeAt','nextSpecialAt']){
+  assert(boss[clock]>=now-2000&&boss[clock]<=now+7000,clock+' must follow the live fixture clock');
+ }
+ await a.event({op:'join',eventId:id});
+ const view=await a.read();view.battle.auto=false;view.battle.autoSkills=false;
+ await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,view.battle]);
+ await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=$3,path='[]',speed=0 WHERE character_id=$1",[a.c.id,boss.x,boss.y+80]);
+ const {tickWeeklyBosses}=await import('../../apps/game-server/src/characters/weekly-boss-worker.js');
+ const deadline=performance.now()+12000;let area:any=null;
+ while(performance.now()<deadline){
+  await delay(150);await tickWeeklyBosses(f.pool);
+  const current=(await f.pool.query('SELECT simulation FROM mare_game.weekly_boss_events WHERE id=$1',[id])).rows[0].simulation.mobs[0].action;
+  if(current?.kind==='aoe'&&current.impacted&&current.hitIds?.[a.c.id]){area=current;break;}
+ }
+ assert(area,'the authoritative worker must cast and resolve the real area attack under the live clock');
+ const after=await a.read();
+ assert.equal(after.battle.weeklyLastImpact,area.id,'the actor must process that same area impact');
+ assert(after.battle.hp<view.battle.hp,'the real combat pipeline must apply the area damage');
 }));
 test('two operators share one private test boss, public users cannot see it, cancel restores the original port',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f),outsider=await actor(f);await operator(f,a,1);await operator(f,b,2);
@@ -103,7 +132,7 @@ test('official Marineford combat persists loot outcomes only for credited partic
  await operator(f,a,1);
  const marineford={...config,spawn:{x:1536,y:1280},entry:{x:1536,y:1448}};
  await a.event({op:'configure',bossId:'kizaru',revision:1,config:marineford});
- const {weeklyBoss:{eventId:id}}=await a.event({op:'activate',bossId:'kizaru',revision:2});
+ const id=await openScheduledFixture(f.pool,'kizaru');
  for(const who of [a,b,observer])await who.event({op:'join',eventId:id});
  const {tickWeeklyBosses}=await import('../../apps/game-server/src/characters/weekly-boss-worker.js');
  const {rows:[{simulation:room}]}=await f.pool.query('SELECT simulation FROM mare_game.weekly_boss_events WHERE id=$1',[id]);
@@ -151,7 +180,7 @@ test('each of the three public admiral encounters admits ordinary players at lev
  let revision=1;
  for(const bossId of ['akainu','aokiji','kizaru']){
   await admin.event({op:'configure',bossId,revision,config:official});revision++;
-  const {weeklyBoss:{eventId}}=await admin.event({op:'activate',bossId,revision});
+  const eventId=await openScheduledFixture(f.pool,bossId);
   opened.add(eventId);
   for(const player of [a,b]){
    assert.equal((await player.read()).weeklyBoss.events[0].minLevel,1);

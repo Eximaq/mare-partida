@@ -263,6 +263,9 @@ function upgradeBalance(b){
 function upgradePreModularBalance(b){
  if(!b)return;
  applyCurrentEncounterBalance(b);
+ // The prior live release only needs the revised Impel attributes; keep every
+ // encounter identity, health fraction, cooldown and reward ledger in place.
+ if(b.rulesHash==='549bb1903c69d694b218e44f963cdb8cb0e3b830db9efde8b93e3ef45eb24f19'){b.rulesHash=rulesHash;return;}
  if(['343aa156aaefa501811062a36ed756ed84ff26bb00e580265965c5ed9fe5eb16','48356465e459716586317eade359179013312d1e10064108b84e6d1ec92f29a9'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  const previous=b.rulesHash;
  // Existing timers keep their remaining duration; the new balance applies on the next cast.

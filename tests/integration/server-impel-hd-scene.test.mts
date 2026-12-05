@@ -88,7 +88,8 @@ test(`Impel HD promotes ${release} weekly return snapshots without changing thei
  await applyMigrations(f.pool);
  const after=await rows(f.pool,'weekly_boss_members');
  for(const old of before)assert.deepEqual(after.find((r:any)=>r.character_id===old.character_id),old.return_world.rulesHash===priorWorld?{...old,return_world:{...old.return_world,rulesHash:W.rulesHash}}:old);
- assert.deepEqual(await rows(f.pool,'weekly_boss_events'),events);assert.deepEqual(await preserved(f.pool),saved);
+ assert.deepEqual(await rows(f.pool,'weekly_boss_events'),events.map((row:any)=>({...row,occurrence_key:null})),
+  'legacy rehearsals keep every saved field and receive no scheduled occurrence identity');assert.deepEqual(await preserved(f.pool),saved);
  // Restore the promoted snapshot through the same persisted world consumer used after leaving a rehearsal.
  const known=after.find((r:any)=>r.character_id===people[0].c.id),w=known.return_world;
  await f.pool.query('UPDATE mare_game.character_world SET rules_hash=$2,x=$3,y=$4,path=$5,speed=$6,direction=$7,started_at=$8,motion_until=$9 WHERE character_id=$1',

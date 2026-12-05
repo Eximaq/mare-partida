@@ -66,7 +66,7 @@ jobs:
           node-version-file: .node-version
       - name: Conferir terreno, encontros e contratos
         run: |
-          node --test tests/marineford-layout.test.cjs tests/marineford-scene-compat.test.cjs tests/marineford-prepared.test.cjs tests/late-archipelago.test.cjs tests/late-world-combat.test.cjs tests/weekly-boss-rules.test.cjs tests/world-depth.test.cjs
+          node --test --test-concurrency=1 tests/marineford-layout.test.cjs tests/marineford-scene-compat.test.cjs tests/marineford-prepared.test.cjs tests/late-archipelago.test.cjs tests/late-world-combat.test.cjs tests/weekly-boss-rules.test.cjs tests/world-depth.test.cjs
           node tools/audit_maps.cjs --map marineford --full
       - name: Preparar Chromium
         run: |

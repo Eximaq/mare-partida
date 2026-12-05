@@ -23,7 +23,7 @@ test('weekly consultation shows three admirals and only permits the live matchin
  assert.match(active.card.schedule,/20h – 21h/);
  for(const id of ['aokiji','kizaru']){
   const result=UI.model(data,ready,id,now);
-  assert.equal(result.card.label,'Sem data definida');
+  assert.equal(result.card.label,'Agenda indisponível');
   assert.equal(result.canJoin,false);
   assert.match(UI.render(data,ready,id,now),/data-weekly-op="join" data-event="" disabled/);
  }
@@ -56,12 +56,12 @@ test('admirals keep separate public schedules and operator approval',()=>{
  const informed=UI.renderAdmin(data,ready,'kizaru');
  assert.match(informed,/value="kizaru" selected/);
  assert.match(informed,/data-weekly-op="test">Teste privado/);
- assert.match(informed,/Abrir Kizaru em Marineford/);
+ assert.doesNotMatch(informed,/data-weekly-op="activate"/);
  const waiting=UI.renderAdmin(data,ready,'aokiji');
  assert.match(waiting,/value="aokiji" selected/);
  assert.match(waiting,/name="minLevel"[^>]*value="1"/);
  assert.match(waiting,/data-weekly-op="test" disabled/);
- assert.match(waiting,/data-weekly-op="activate" disabled/);
+ assert.doesNotMatch(waiting,/data-weekly-op="activate"/);
 });
 test('daily roster follows the real Brasília schedule and a defeated boss cannot be joined',()=>{
  const data={daily};

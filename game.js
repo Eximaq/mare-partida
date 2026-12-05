@@ -1473,14 +1473,11 @@
   }
 
   function enterImpelDown(floor){
-    if(!MarePrison.canEnterAtLevel(floor,game.level)){toast('O último andar exige nível '+MarePrison.minimumEntryLevel(floor)+'.','danger');return;}
     if(ONLINE_GAME){void onlineWorldCommand('prison.enter',{floor},true);return;}
     if(impelRun||dungeonRun||!MarePrison.canEnter(game,floor))return;
     const prepared=ensurePrisonEncounter(floor);if(!prepared){toast('Não foi possível salvar o encontro. Tente novamente.','danger');return;}impelRun=MarePrison.createRun({floor,catalog:monsterTypes,prepared:game.impelDown.encounter});scene='hunt';autoPlay=true;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();startImpelFloor();applySceneHudLayout();closePanel();updateUI();
   }
   function startImpelFloor(){
-    const floor=impelRun.currentFloor;
-    if(!MarePrison.canEnterAtLevel(floor,game.level)){toast('O último andar exige nível '+MarePrison.minimumEntryLevel(floor)+'.','danger');returnLobby();return false;}
     if(impelRun.phase==='idle'){
       const prepared=ensurePrisonEncounter(impelRun.currentFloor);
       if(!prepared){impelRun.preparationPending=true;toast('Não foi possível salvar o próximo encontro. Abra os andares para tentar novamente.','danger');return false;}
@@ -2751,6 +2748,12 @@
   }
   const notificationManager=MareNotifications.create();
   window.NotificationManager=notificationManager;
+  window.MareEventNotifications?.configure({onNavigate(destination,item){
+    if(destination==='weekly-boss')window.MareWeeklyBossUI?.openWeekly(item.bossId);
+    else if(destination==='sword-event')window.MareWeeklyBossUI?.openSwords();
+    else if(destination==='god-valley')window.MareGodValleyWarUI?.open();
+    else if(destination==='kingdom-war')window.MareKingdomWarUI?.open();
+  }});
   const notificationLabels=new WeakMap();
   function renderNotificationBadges(state,scope=document){
     for(const button of scope.querySelectorAll('[data-notification]')){
@@ -2796,6 +2799,8 @@
   }
   function updateNotifications(){
     const online=ONLINE_GAME?.data?.online, writable=ONLINE_GAME?ONLINE_GAME.available&&ONLINE_GAME.controlled&&!!online?.originalInventory:saveWriter.owner&&saveWriter.exclusive&&!suppressSave;
+    window.MareEventNotifications?.render(online?.eventAnnouncements??null);
+    const events=online?.eventAnnouncements?.badges;
     const equipped=Object.values(game.equipment).filter(item=>MareForge.isGear(item,itemDefs));
     const key=JSON.stringify([writable,game.gold,game.materials,equipped.map(i=>[i.id,i.level,i.plus,i.locked])]);
     if(key!==forgeNoticeKey){
@@ -2808,6 +2813,7 @@
       unclaimedAchievements:MareAchievements.list(game).filter(a=>a.ready).map(a=>a.id),forge:forgeNotice,contracts,
       prison:prison?MarePrison.milestones.filter(f=>f<=prison.cleared&&!prison.claimed.includes(f)).length:0,
       dungeons:Object.values(dungeons||{}).filter(r=>r.phase==='pending'&&r.reward).length,
+      weeklyBoss:events?.weeklyBoss,swordEvent:events?.swordEvent,godValley:events?.godValley,kingdomWar:events?.kingdomWar,
       hunt:Number(!!first?.bosses&&!first.firstRewardClaimed)});
   }
   function updateTargetHealth(target){
