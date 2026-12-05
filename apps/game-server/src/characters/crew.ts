@@ -3,7 +3,7 @@ import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
 import {crewCreationCost,spendKairoseki} from './kairoseki.js';
 import {assertSocialContactAllowed,readCrewMemberContacts} from './social-contacts.js';
-import {crewCapacity,crewFacilities,crewLevel,crewPolicy,crewProject,seaWar,type CrewFacility} from './crew-config.js';
+import {crewCapacity,crewFacilities,crewLevel,crewPolicy,crewProject,rankCFragmentWarehouseLevel,type CrewFacility,type CrewShipAppearance} from './crew-config.js';
 import {buyRankCFragment,claimContributionCoins,readContributionCoins} from './crew-contribution.js';
 import {creditCrewDonation,ensureCrewMissions,readCrewMissions} from './crew-activity.js';
 import {creditProfessionDonation,professionLevel,readCrewProfessionBenefits} from './crew-professions.js';
@@ -32,6 +32,7 @@ type CrewCommand = {
   | {action:'crew.claim-coins';payload:{missionId:string}}
   | {action:'crew.buy-fragment';payload:Record<string,never>}
   | {action:'crew.upgrade';payload:{facility:CrewFacility;expectedLevel:number}}
+  | {action:'crew.appearance';payload:{appearance:CrewShipAppearance}}
 );
 type CrewRequest={
   id:string;crew_id:string;character_id:string;sender_id:string;kind:'application'|'invitation';
@@ -219,10 +220,12 @@ export async function executeCrew(client:PoolClient,id:string,input:CrewCommand,
     case 'crew.claim-coins':
       await claimContributionCoins(client,id,input.payload.missionId);
       break;
-    case 'crew.buy-fragment':
-      await lockActorCrew(client,id);
+    case 'crew.buy-fragment': {
+      const {crew}=await lockActorCrew(client,id);
+      if(crew.facilities.warehouse<rankCFragmentWarehouseLevel)throw new AuthFault(409,'crew_shop_level_required');
       await buyRankCFragment(client,id,input.requestId);
       break;
+    }
     case 'crew.create':
       await createCrew(client,id,input);
       break;
@@ -312,6 +315,11 @@ export async function executeCrew(client:PoolClient,id:string,input:CrewCommand,
           assertCaptain(role);
           await upgrade(client,crew,id,input.requestId,input.payload.facility,input.payload.expectedLevel);
           break;
+        case 'crew.appearance':
+          assertCaptain(role);
+          if(!['classic','corsair','naval'].includes(input.payload.appearance))throw new AuthFault(400,'crew_invalid_appearance');
+          await client.query('UPDATE mare_game.crews SET ship_appearance=$2 WHERE id=$1',[crew.id,input.payload.appearance]);
+          break;
       }
     }
   }
@@ -377,6 +385,10 @@ async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:Cr
     if(facility==='hull')return {...project,nextBenefit:{
       kind:'capacity' as const,current:summary.capacity,next:crewCapacity({...crew.facilities,hull:project.nextLevel}),
     }};
+    if(facility==='warehouse')return {...project,nextBenefit:{
+      kind:'shop' as const,id:'rankC' as const,current:project.level>=rankCFragmentWarehouseLevel,
+      next:project.nextLevel>=rankCFragmentWarehouseLevel,requiredLevel:rankCFragmentWarehouseLevel,
+    }};
     const id=professionIds.find(id=>professions[id].facility===facility);
     if(!id)return {...project,nextBenefit:{kind:'none' as const}};
     const highest=members.reduce((level,member)=>member.profession?.id===id?Math.max(level,member.profession.level):level,0);
@@ -386,7 +398,8 @@ async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:Cr
     }};
   });
   return {...summary,xp:Number(crew.xp),treasury:Number(crew.treasury),role:crew.role,
-    facilities:crew.facilities,members,history,benefits,missions:await readCrewMissions(client,crew,now),futureMissions:[seaWar],
+    shop:{rankC:{requiredWarehouseLevel:rankCFragmentWarehouseLevel,warehouseLevel:crew.facilities.warehouse,unlocked:crew.facilities.warehouse>=rankCFragmentWarehouseLevel}},
+    facilities:crew.facilities,members,history,benefits,missions:await readCrewMissions(client,crew,now),futureMissions:[],
     projects};
 }
 

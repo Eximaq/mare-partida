@@ -10,6 +10,8 @@ import {readBattle} from './battle.js';
 import {weeklyInputs} from './weekly-boss.js';
 import {publicAttackPose,publicOutfit} from './peer-appearance.js';
 import {creditCrewElo,crewEloAvailable,type CrewEloCredit} from './crew-elo.js';
+import {creditCrewWarParticipation} from './crew-activity.js';
+import {creditProfessionKingdomWar} from './crew-professions.js';
 
 const require=createRequire(import.meta.url);
 const W=require('../../../../kingdom-war.js'),simulation=require('../../../../kingdom-war-combat.cjs');
@@ -179,7 +181,9 @@ export async function settleKingdomWarParticipation(c:PoolClient){
   )).rows[0];
   if(!edition)return 0;
   const ids:string[]=W.rewardRecipients(edition.state),sourceId='kingdom-war:'+edition.id,rewardId='commander-coin';
-  const candidates=(await c.query<{id:string}>(`SELECT ch.id FROM mare_game.characters ch WHERE ch.id=ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM mare_game.social_mail m WHERE m.character_id=ch.id AND m.source='event' AND m.source_id=$2 AND m.reward_id=$3) ORDER BY ch.id LIMIT 12 FOR UPDATE OF ch SKIP LOCKED`,
+  // Player commands acquire this advisory lock before crew/profession locks.
+  // Skip busy commands before taking character rows, keeping that same order.
+  const candidates=(await c.query<{id:string}>(`SELECT ch.id FROM mare_game.characters ch WHERE ch.id=ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM mare_game.social_mail m WHERE m.character_id=ch.id AND m.source='event' AND m.source_id=$2 AND m.reward_id=$3) AND pg_try_advisory_xact_lock(hashtextextended(ch.id::text,1296126533)) ORDER BY ch.id LIMIT 12 FOR UPDATE OF ch SKIP LOCKED`,
     [ids,sourceId,rewardId])).rows;
   if(candidates.length){
     const def=commanderCoinIndex(),qty=W.rules.participationCoins;
@@ -188,10 +192,20 @@ export async function settleKingdomWarParticipation(c:PoolClient){
       message:'Você contribuiu nesta edição da Guerra dos Reinos. Resgate sua recompensa pelo Correio.',
       makeAttachments:()=>[{id:randomUUID(),def,level:1,plus:0,rarity:'rare',locked:false,obtainedAt:Date.parse(edition.id),qty,origin:'Guerra dos Reinos'}],
     });
+    if(!edition.state.crewMissionSettled){
+      const endedAt=new Date(edition.state.times.finish);
+      const participants=candidates.flatMap(({id:characterId})=>{
+        const crewId=edition.state.players[characterId]?.crew;
+        const joinedAt=edition.state.crews[crewId]?.eligible?.[characterId];
+        return crewId&&joinedAt&&Date.parse(joinedAt)<=endedAt.getTime()?[{characterId,crewId}]:[];
+      });
+      await creditCrewWarParticipation(c,edition.id,endedAt,participants);
+      for(const {id} of candidates)await creditProfessionKingdomWar(c,id,edition.id,endedAt);
+    }
   }
   const remaining=(await c.query(`SELECT EXISTS (SELECT 1 FROM mare_game.characters ch WHERE ch.id=ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM mare_game.social_mail m WHERE m.character_id=ch.id AND m.source='event' AND m.source_id=$2 AND m.reward_id=$3)) pending`,
     [ids,sourceId,rewardId])).rows[0].pending;
-  if(!remaining)await c.query("UPDATE mare_game.kingdom_war_editions SET state = state || jsonb_build_object('participationSettled',true) WHERE id=$1",[edition.id]);
+  if(!remaining)await c.query("UPDATE mare_game.kingdom_war_editions SET state = state || jsonb_build_object('participationSettled',true,'crewMissionSettled',true) WHERE id=$1",[edition.id]);
   return candidates.length;
 }
 export async function tickKingdomWar(pool:Pool){

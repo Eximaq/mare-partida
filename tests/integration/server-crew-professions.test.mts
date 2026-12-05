@@ -76,7 +76,7 @@ test('server caps professional XP and applies the strongest offline specialist s
   const crew=await transaction(pool,c=>readCrew(c,a.id));
   const project=(facility:string)=>transaction(pool,async c=>(await readCrew(c,a.id)).group?.projects.find(p=>p.facility===facility));
   assert.deepEqual(crew.group?.projects.find(p=>p.facility==='hull')?.nextBenefit,{kind:'capacity',current:12,next:16});
-  assert.deepEqual(crew.group?.projects.find(p=>p.facility==='warehouse')?.nextBenefit,{kind:'none'});
+  assert.deepEqual(crew.group?.projects.find(p=>p.facility==='warehouse')?.nextBenefit,{kind:'shop',id:'rankC',current:false,next:false,requiredLevel:3});
   assert.deepEqual(crew.group?.projects.find(p=>p.facility==='infirmary')?.nextBenefit,{
     kind:'profession',id:'doctor',current:0,next:0,currentLevelCap:2,nextLevelCap:4,
   });

@@ -1,6 +1,8 @@
 export const crewFacilities = ['hull','infirmary','galley','command','workshop','navigation','warehouse'] as const;
 export type CrewFacility = typeof crewFacilities[number];
 export type CrewFacilities = Record<CrewFacility,number>;
+export type CrewShipAppearance='classic'|'corsair'|'naval';
+export const rankCFragmentWarehouseLevel=3;
 export const crewCapacities = [12,16,20,25,30] as const;
 export const crewProfessionMaxBenefits = {doctor:.15,command:.10,cook:.10,carpenter:.25,navigator:.25} as const;
 export const crewDonationPolicy = {dailyLimit:1000, periodSeconds:86400} as const;
@@ -24,9 +26,10 @@ export const crewPolicy = {
 } as const;
 
 export const crewMissionRules = {
-  kills:{title:'Caçada dos Mares', perMember:1000*10, xp:800, coins:40},
-  bosses:{title:'Bandeiras Conquistadas', perMember:2, xp:700, coins:35},
-  donations:{title:'Riqueza do Convés', perMember:3500, xp:450, coins:25},
+  kills:{title:'Caçada dos Mares',description:'(abates em caçadas solo ou Party; cada monstro conta uma vez por tripulação)',perMember:1000*10,xp:800,coins:40},
+  bosses:{title:'Bandeiras Conquistadas',description:'(chefes de caçadas e vitórias na Masmorra de Chefes; cada chefe conta uma vez por tripulação)',perMember:2,xp:700,coins:35},
+  donations:{title:'Riqueza do Convés',description:'(Berry doado pelos membros à tesouraria)',perMember:3500,xp:450,coins:25},
+  'kingdom-war':{title:'Guerra dos Reinos',description:'(cause dano, apoie aliados ou defenda/dispute território; cada edição conta uma vez por tripulação)',target:1,xp:200,coins:10},
 } as const;
 export const seaWar = {
   id:'sea-war', title:'Guerra dos Mares', active:false,
@@ -64,4 +67,5 @@ export function crewMonsterBerry(base:number,factionMultiplier:number,bonus=0) {
   return Math.round(base*factionMultiplier*(1+bonus));
 }
 
-export const rankCFragmentPrice=Object.values(crewMissionRules).reduce((total,mission)=>total+mission.coins,0);
+// Additional mission rewards must not silently increase the existing shop price.
+export const rankCFragmentPrice=100;

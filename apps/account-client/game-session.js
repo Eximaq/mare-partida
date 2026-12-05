@@ -136,6 +136,7 @@
       if(action==='crew.buy-fragment')return keys==='';
       if(action==='crew.donate')return keys==='amount'&&whole(p.amount,Number.MAX_SAFE_INTEGER);
       if(action==='crew.upgrade')return keys==='expectedLevel,facility'&&whole(p.expectedLevel,5)&&['hull','infirmary','galley','command','workshop','navigation','warehouse'].includes(p.facility);
+      if(action==='crew.appearance')return keys==='appearance'&&['classic','corsair','naval'].includes(p.appearance);
       if(action==='crew.profession')return keys==='profession'&&['doctor','command','cook','carpenter','navigator'].includes(p.profession);
       return false;
     }

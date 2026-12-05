@@ -16,7 +16,7 @@ type Floor=ReturnType<typeof professionalFloor>;
 type Target=NonNullable<ReturnType<typeof selectProfessionalTarget>>;
 type Spec={version:number;profession:ProfessionId;characterLevel:number;eligibleAreas:string[];prisonCleared:number;target:Target;floor:Floor;xp:Record<ObjectiveId,number>;targets:Partial<Record<ObjectiveId,number>>};
 type WeekRow={week_start:string;issued_at:Date;spec:Spec;progress:Partial<Record<ObjectiveId,number>>;material_count:number};
-type Event={id:string;kind:'kill'|'donation'|'prison'|'weekly-boss';amount?:number;floor?:number;area?:string|null;monster?:string;level?:number};
+type Event={id:string;kind:'kill'|'donation'|'prison'|'weekly-boss'|'kingdom-war';amount?:number;floor?:number;area?:string|null;monster?:string;level?:number};
 export type ProfessionKill={id:string;area:string|null;monster:{type:string;level:number}};
 
 const maxExperience=professionRules.xp[professionRules.xp.length-1]!,ms=1000;
@@ -37,7 +37,13 @@ async function getWeek(client:PoolClient,id:string,key:string){
 async function ensureWeek(client:PoolClient,id:string,selected:ChoiceRow,at:Date,excludeDonation=0){
  const period=professionWeek(at.getTime());
  const existing=await getWeek(client,id,period.key);
- if(existing)return existing;
+ if(existing){
+  if(period.key===professionWeek(selected.now.getTime()).key&&existing.spec.targets.war===undefined){
+   existing.spec={...existing.spec,targets:{...existing.spec.targets,war:1},xp:{...existing.spec.xp,war:professionRules.warXp}};
+   await client.query('UPDATE mare_game.profession_weeks SET spec=$3 WHERE character_id=$1 AND week_start=$2',[id,period.key,JSON.stringify(existing.spec)]);
+  }
+  return existing;
+ }
  // A delayed event can settle an issued week; it cannot create a new historical contract from today's equipment.
  if(period.key!==professionWeek(selected.now.getTime()).key||at<selected.chosen_at)return undefined;
  const state=await readCharacterState(client,id),fighter=await readFighter(client,id,state);
@@ -55,7 +61,8 @@ async function ensureWeek(client:PoolClient,id:string,selected:ChoiceRow,at:Date
  const trials=target.rate*professionRules.huntHours;
  const targets:Spec['targets']={hunt:Math.max(1,Math.ceil(trials*professionRules.huntFraction)),collection:collectionGoal(trials),prison:floor.kind==='floor'?1:Math.max(1,Math.ceil(target.rate*(professionRules.cycleHours-professionRules.huntHours)*.5))};
  if(donation>0)targets.donation=donation;
- const xp=professionRules.productionWeeklyBoss?professionRules.xpProfile.boss:professionRules.xpProfile.base;
+ const xp={...(professionRules.productionWeeklyBoss?professionRules.xpProfile.boss:professionRules.xpProfile.base),war:professionRules.warXp};
+ targets.war=1;
  if(xp.boss>0)targets.boss=3;
  const spec:Spec={version:professionRules.version,profession:selected.profession,characterLevel:state.level,eligibleAreas:eligibleProfessionAreas(state.level),prisonCleared,target,floor,xp,targets};
  // Clear the separate, non-tradable material pile. Historical counters and XP remain available.
@@ -84,6 +91,7 @@ function eventObjectives(event:Event,spec:Spec):ObjectiveId[]{
  if(event.kind==='donation')return ['donation'];
  if(event.kind==='prison')return spec.floor.kind==='floor'&&spec.floor.floor===event.floor?['prison']:[];
  if(event.kind==='weekly-boss')return spec.targets.boss?['boss']:[];
+ if(event.kind==='kingdom-war')return spec.targets.war?['war']:[];
  const objectives:ObjectiveId[]=[];
  if(spec.target.level===event.level&&event.area&&spec.eligibleAreas.includes(event.area)){
   objectives.push('hunt');
@@ -152,6 +160,9 @@ export async function creditProfessionPrison(client:PoolClient,id:string,runId:s
 export async function creditProfessionWeeklyBoss(client:PoolClient,id:string,victoryId:string,at?:Date){
  if(professionRules.productionWeeklyBoss)await credit(client,id,[{id:victoryId,kind:'weekly-boss'}],at);
 }
+export async function creditProfessionKingdomWar(client:PoolClient,id:string,editionId:string,at:Date){
+ await credit(client,id,[{id:editionId,kind:'kingdom-war'}],at);
+}
 
 export async function readProfession(client:PoolClient,id:string){
  if(!await available(client))return null;
@@ -169,16 +180,17 @@ export async function readProfession(client:PoolClient,id:string){
  const {spec,progress}=current,{target,floor}=spec,member=membership.rows[0]?.member===true;
  const quota=spec.targets.donation&&member?Math.max(0,crewDonationPolicy.dailyLimit-await donatedToday(client,id,selected.now)):null;
  const descriptions:Record<ObjectiveId,string>={
-  donation:member?'Doe Berry à tesouraria da sua tripulação.':'Entre em uma tripulação para fazer doações.',
-  hunt:`Derrote monstros de nível ${target.level} em mapas de caça acessíveis.`,
-  collection:`Derrote ${target.monsterName} em ${target.areaName} para recuperar ${selectedSpec.material.name}. Chance por abate: 10%.`,
-  prison:floor.kind==='floor'?`${floor.revisit?'Revisite':'Conclua'} o andar ${floor.floor} de Impel Down.`:`${floor.reason} Patrulhe ${target.areaName} e derrote ${target.monsterName}.`,
-  boss:'Conclua três vitórias elegíveis do Boss Semanal nesta semana.',
+  donation:member?'Doe Berry à tesouraria (somente doações efetivadas para sua tripulação).':'Entre em uma tripulação para fazer doações (Berry destinado à tesouraria).',
+  hunt:`Derrote monstros (nível ${target.level}, nos mapas de caça que você já liberou ao receber este contrato).`,
+  collection:`Recupere ${selectedSpec.material.name} (abates de ${target.monsterName} em ${target.areaName}; chance de 10% por abate).`,
+  prison:floor.kind==='floor'?`Conclua Impel Down (${floor.revisit?'revisite':'vença'} o andar ${floor.floor}).`:`Patrulhe ${target.areaName} (abates de ${target.monsterName}; ${floor.reason})`,
+  boss:'Conclua o Boss Semanal (três vitórias registradas pelo evento nesta semana).',
+  war:'Participe da Guerra dos Reinos (cause dano, apoie aliados ou defenda/dispute território; uma edição nesta semana).',
  };
  const earnedXp=credited.rows[0]!.total;
  const objectives=objectiveIds.filter(id=>spec.targets[id]!==undefined).map(id=>{
   const goal=spec.targets[id]!,count=progress[id]??0;
-  return {id,title:selectedSpec.titles[id],description:descriptions[id],progress:count,target:goal,xp:spec.xp[id],status:count>=goal?'complete':'active',available:id!=='donation'||member,
+  return {id,title:selectedSpec.titles[id],description:descriptions[id],progress:count,target:goal,xp:spec.xp[id],status:count>=goal?'complete':'active',available:!['donation','war'].includes(id)||member,optional:id==='war',
    ...(id==='collection'?{mapId:target.islandId,area:target.area,monster:target.monster,level:target.level,material:{...selectedSpec.material,quantity:current.material_count},dropChance:professionRules.collectChance,killsPerHour:target.rate}:{}),
    ...(id==='hunt'?{level:target.level}:{}),...(id==='prison'?{floor:floor.floor,revisit:floor.revisit}:{}),
    ...(id==='donation'?{dailyRemaining:quota,nextQuotaAt:new Date((Math.floor(selected.now.getTime()/(crewDonationPolicy.periodSeconds*ms))+1)*crewDonationPolicy.periodSeconds*ms).toISOString()}:{}),

@@ -1,0 +1,121 @@
+/* The ship is one static coordinate space. Facility images never affect layout. */
+.crew-ship-scene {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1.5;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 83%, #47605b14, transparent 61%);
+}
+.crew-ship-water {
+  position: absolute;
+  z-index: -1;
+  width: 104%;
+  height: 10%;
+  left: -2%;
+  bottom: -4%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #507c7136, #5c78661a 42%, transparent 71%);
+  box-shadow: 0 -1px 0 #bfd5bd0a;
+}
+.crew-ship-scene[data-stage="1"] .crew-ship-water {
+  bottom: 5%;
+  width: 80%;
+  left: 8%;
+}
+.crew-ship-vessel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: var(--ship-height);
+  width: auto;
+  aspect-ratio: var(--hull-ratio);
+  transform: translate(-50%, -50%);
+}
+@supports (height: 1cqw) {
+  .crew-ship-scene { container-type: size; }
+  .crew-ship-vessel { height: min(var(--ship-height), calc(100cqw * var(--ship-width-fit))); }
+}
+.crew-ship-body,
+.crew-ship-hull,
+.crew-ship-paint {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.crew-ship-hull,
+.crew-ship-paint {
+  image-rendering: pixelated;
+  object-fit: fill;
+}
+.crew-ship-body { filter: drop-shadow(0 7px 6px #050808a6); }
+.crew-ship-body[data-vessel-selected="true"] {
+  filter: drop-shadow(0 0 2px #dca746) drop-shadow(0 6px 6px #050808a6);
+}
+.crew-ship-paint { pointer-events: none; }
+.crew-ship-scene[data-appearance="corsair"] .crew-ship-paint-sails {
+  filter: sepia(.55) saturate(1.45) hue-rotate(322deg) brightness(.53);
+}
+.crew-ship-scene[data-appearance="corsair"] .crew-ship-paint-hull {
+  filter: saturate(.6) brightness(.74);
+}
+.crew-ship-scene[data-appearance="naval"] .crew-ship-paint-sails {
+  filter: saturate(.24) brightness(1.18);
+}
+.crew-ship-scene[data-appearance="naval"] .crew-ship-paint-hull {
+  filter: sepia(1) saturate(.7) hue-rotate(145deg) brightness(.82);
+}
+.crew-ship-installation {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -100%);
+  transform-origin: center bottom;
+  image-rendering: auto;
+  filter: drop-shadow(0 1px 1px #0c0909a6);
+}
+.crew-ship-installation[data-vessel-selected="true"] {
+  z-index: 2;
+  filter: drop-shadow(0 0 1px #ffe7aa) drop-shadow(0 0 4px #d0a24b);
+}
+.crew-ship-flag {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: 8%;
+  aspect-ratio: 1.4;
+  transform: translateY(-50%) skewY(-4deg);
+  transform-origin: left center;
+  clip-path: polygon(0 0, 100% 7%, 88% 49%, 100% 93%, 0 100%);
+  background: #191c1d;
+  box-shadow: inset 0 1px #efd3a380;
+}
+.crew-ship-flag img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+.crew-ship-sail-emblem {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  transform: translate(-50%, -50%) skewX(-5deg);
+  opacity: .82;
+  mix-blend-mode: multiply;
+  image-rendering: pixelated;
+}
+.crew-ship-scene[data-appearance="corsair"] .crew-ship-sail-emblem {
+  mix-blend-mode: normal;
+  opacity: .9;
+}
+.crew-ship-scene-compact .crew-ship-water { opacity: .55; }

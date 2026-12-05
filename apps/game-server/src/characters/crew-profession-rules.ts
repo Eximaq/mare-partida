@@ -4,7 +4,7 @@ import {crewDonationPolicy,crewProfessionMaxBenefits,crewWeek} from './crew-conf
 
 export const professionIds=['doctor','command','cook','carpenter','navigator'] as const;
 export type ProfessionId=(typeof professionIds)[number];
-export const objectiveIds=['donation','hunt','collection','prison','boss'] as const;
+export const objectiveIds=['donation','hunt','collection','prison','boss','war'] as const;
 export type ObjectiveId=(typeof objectiveIds)[number];
 type Choice={name:string;benefit:string;benefitEffect:string;maxBenefit:number;facility:string;material:{id:string;name:string;icon:string};titles:Record<ObjectiveId,string>};
 const material=(id:string,name:string)=>({id,name,icon:`assets/ui/crew/professional-${id}.png`});
@@ -14,17 +14,17 @@ const benefit=(id:ProfessionId,benefitEffect:string)=>{
  return {benefit:`Até ${prefix}${Math.round(maxBenefit*100)}% ${benefitEffect}`,benefitEffect,maxBenefit};
 };
 export const professions:Readonly<Record<ProfessionId,Choice>>=Object.freeze({
- doctor:{name:'Médico',...benefit('doctor','de vida recuperada por poções'),facility:'infirmary',material:material('surgery-manual-pages','Páginas do Manual de Cirurgia'),titles:{donation:'Fundo da Enfermaria',hunt:'Quarentena no Porto',collection:'O Manual Perdido',prison:'Plantão em Impel Down',boss:'Cirurgia de Emergência'}},
- command:{name:'Oficial de Comando',...benefit('command','de XP de combate'),facility:'command',material:material('sealed-operation-orders','Ordens de Operação Lacradas'),titles:{donation:'Fundo de Operações',hunt:'Ordem de Interceptação',collection:'Despachos Extraviados',prison:'Operação Impel Down',boss:'Ordem de Cerco'}},
- cook:{name:'Cozinheiro',...benefit('cook','de Vitalidade'),facility:'galley',material:material('cooking-recipes','Receitas de Cozinha'),titles:{donation:'Provisões da Semana',hunt:'Caçada do Refeitório',collection:'O Caderno do Chef',prison:'Rações para a Expedição',boss:'Banquete dos Vitoriosos'}},
- carpenter:{name:'Carpinteiro',...benefit('carpenter','de desconto em Berry nas obras'),facility:'workshop',material:material('shipwright-blueprints','Esboços de Carpintaria Naval'),titles:{donation:'Fundo de Reparos',hunt:'Defenda o Estaleiro',collection:'Projetos à Deriva',prison:'Escoras para Impel Down',boss:'Reparos de Emergência'}},
- navigator:{name:'Navegador',...benefit('navigator','de Berry obtidos de monstros'),facility:'navigation',material:material('nautical-chart-fragments','Fragmentos de Carta Náutica'),titles:{donation:'Fundo da Expedição',hunt:'Patrulha da Rota',collection:'Cartas ao Mar',prison:'Rota de Impel Down',boss:'Na Rota do Colosso'}},
+ doctor:{name:'Médico',...benefit('doctor','de vida recuperada por poções'),facility:'infirmary',material:material('surgery-manual-pages','Páginas do Manual de Cirurgia'),titles:{donation:'Fundo da Enfermaria',hunt:'Quarentena no Porto',collection:'O Manual Perdido',prison:'Plantão em Impel Down',boss:'Cirurgia de Emergência',war:'Guerra dos Reinos'}},
+ command:{name:'Oficial de Comando',...benefit('command','de XP de combate'),facility:'command',material:material('sealed-operation-orders','Ordens de Operação Lacradas'),titles:{donation:'Fundo de Operações',hunt:'Ordem de Interceptação',collection:'Despachos Extraviados',prison:'Operação Impel Down',boss:'Ordem de Cerco',war:'Guerra dos Reinos'}},
+ cook:{name:'Cozinheiro',...benefit('cook','de Vitalidade'),facility:'galley',material:material('cooking-recipes','Receitas de Cozinha'),titles:{donation:'Provisões da Semana',hunt:'Caçada do Refeitório',collection:'O Caderno do Chef',prison:'Rações para a Expedição',boss:'Banquete dos Vitoriosos',war:'Guerra dos Reinos'}},
+ carpenter:{name:'Carpinteiro',...benefit('carpenter','de desconto em Berry nas obras'),facility:'workshop',material:material('shipwright-blueprints','Esboços de Carpintaria Naval'),titles:{donation:'Fundo de Reparos',hunt:'Defenda o Estaleiro',collection:'Projetos à Deriva',prison:'Escoras para Impel Down',boss:'Reparos de Emergência',war:'Guerra dos Reinos'}},
+ navigator:{name:'Navegador',...benefit('navigator','de Berry obtidos de monstros'),facility:'navigation',material:material('nautical-chart-fragments','Fragmentos de Carta Náutica'),titles:{donation:'Fundo da Expedição',hunt:'Patrulha da Rota',collection:'Cartas ao Mar',prison:'Rota de Impel Down',boss:'Na Rota do Colosso',war:'Guerra dos Reinos'}},
 });
 const day=crewDonationPolicy.periodSeconds*1000;
 export const professionRules=Object.freeze({
  version:1,weeklyLimit:1000,xp:Object.freeze([0,400,1000,1800,2800,4000,5400,7000,8800,10800]),
  cycleHours:56,huntHours:42,collectChance:.1,completionChance:.8,huntFraction:.7,donationFraction:.7,
- floorCount:100,productionWeeklyBoss:false,
+ floorCount:100,productionWeeklyBoss:false,warXp:200,
  xpProfile:{base:{donation:150,hunt:250,collection:400,prison:200,boss:0},boss:{donation:120,hunt:200,collection:320,prison:160,boss:200}},
  // Provisional field-time factors. Under perfect play a cycle would have no travel interruptions or deaths.
  fieldEfficiency:{beach:.74,swamp:.61,orange:.62,rare:.65,syrup:.59,baratie:.59,arlong:.60,loguetown:.58,alabasta:.55,'skypiea-01':.55} as Record<string,number>,

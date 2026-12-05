@@ -7,17 +7,33 @@ on:
       - 'crew-ui.js'
       - 'crew-ui.css'
       - 'crew-flag.js'
+      - 'crew-vessel.js'
+      - 'crew-vessel.css'
+      - 'crew-workspace.css'
+      - 'contracts-board.js'
+      - 'rebrand-social.css'
+      - 'hud-glass.css'
+      - 'game.js'
+      - 'index.html'
+      - 'ui-preview.html'
       - 'hierarchy.css'
-      - 'assets/ui/crew/elos/**'
+      - 'assets/ui/crew/**'
       - 'kingdom-war.js'
       - 'kingdom-war-elo.test.cjs'
+      - 'apps/account-client/game-session.js'
+      - 'apps/game-server/src/characters/commands.ts'
       - 'apps/game-server/src/characters/crew*.ts'
       - 'apps/game-server/src/characters/kingdom-war.ts'
-      - 'apps/game-server/migrations/*_crew_elo.sql'
+      - 'apps/game-server/migrations/*crew*.sql'
+      - 'packages/shared/src/schemas/crew.ts'
+      - 'packages/shared/src/schemas/character-command.ts'
       - 'tests/crew-elo-*.cjs'
+      - 'tests/crew-vessel.test.cjs'
+      - 'tests/crew-workspace-browser.cjs'
       - 'tests/fixtures/crew-elo-preview.*'
       - 'tests/foundation/crew-elo.test.mts'
-      - 'tests/integration/server-crew-elo.test.mts'
+      - 'tests/integration/server-crew-*.test.mts'
+      - 'tests/integration/server-crews.test.mts'
       - 'tests/integration/server-kingdom-war-elo.test.mts'
       - 'package.json'
       - 'package-lock.json'
@@ -46,9 +62,12 @@ jobs:
       - name: Regras e componentes
         run: |
           node --check crew-ui.js
+          node --check crew-vessel.js
+          node --check tests/crew-vessel.test.cjs
+          node --check tests/crew-workspace-browser.cjs
           node --check tests/fixtures/crew-elo-preview.js
           node --check tests/crew-elo-browser.cjs
-          node --test tests/crew-elo-ui.test.cjs kingdom-war-elo.test.cjs
+          node --test tests/crew-elo-ui.test.cjs tests/crew-vessel.test.cjs kingdom-war-elo.test.cjs
           node --import tsx --test tests/foundation/crew-elo.test.mts
       - name: Cache Chromium
         uses: actions/cache@v4
@@ -63,11 +82,23 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/crew-elo-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-crew-elo-browser/node_modules" node tests/crew-elo-browser.cjs
+      - name: Profissões, contratos, loja e navio em desktop e celular
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/crew-workspace-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-crew-elo-browser/node_modules" node tests/crew-workspace-browser.cjs
       - name: Capturas e relatório dos elos
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
         with:
           name: crew-elo-capturas
           path: ${{ runner.temp }}/crew-elo-evidence/
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Capturas e relatório dos espaços da tripulação
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: crew-workspace-capturas
+          path: ${{ runner.temp }}/crew-workspace-evidence/
           if-no-files-found: warn
           retention-days: 3

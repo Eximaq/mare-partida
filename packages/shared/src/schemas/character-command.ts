@@ -26,7 +26,7 @@ const commandEnvelope = {
   control: renewControlSchema,
 };
 import {partyActions} from './party.js';
-import {crewActions,crewCreatePayload,crewFacilities,crewProfessions,crewRecruitmentPayload} from './crew.js';
+import {crewActions,crewAppearancePayload,crewCreatePayload,crewFacilities,crewProfessions,crewRecruitmentPayload} from './crew.js';
 const inviteTarget = z.union([z.strictObject({targetId:z.uuid()}),z.strictObject({name:z.string().trim().min(1).max(40)})]);
 const socialActions = ['friend.request','friend.respond','friend.cancel','friend.remove','contact.block','message.send','message.read',
  'mail.read','mail.claim','mail.claim-all','mail.archive','mail.archive-claimed',
@@ -78,6 +78,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('crew.dissolve'),payload:z.strictObject({confirmed:z.literal(true)})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.donate'),payload:z.strictObject({amount:z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.upgrade'),payload:z.strictObject({facility:z.enum(crewFacilities),expectedLevel:z.number().int().min(1).max(5)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('crew.appearance'),payload:crewAppearancePayload}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.claim-coins'),payload:z.strictObject({missionId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.buy-fragment'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.profession'),payload:z.strictObject({profession:z.enum(crewProfessions)})}),

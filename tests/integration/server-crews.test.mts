@@ -170,6 +170,7 @@ test('one week of personal crew claims buys one tradable Rank C fragment and pre
   await seedKairoseki(pool,captain.id,10,true);
   await captain.act('crew.create',{name:'Rota da Contribuição',tag:'MOED',flag,policy:'open',minLevel:1});
   const {id:crewId}=(await captain.crew()).group!;
+  await pool.query("UPDATE mare_game.crews SET facilities=jsonb_set(facilities,'{warehouse}','3') WHERE id=$1",[crewId]);
   await member.act('crew.join',{crewId});
   await member.act('items.initialize');
   await assert.rejects(member.act('crew.buy-fragment'),{code:'crew_coin_insufficient'});

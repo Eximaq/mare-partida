@@ -111,10 +111,12 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     assert.deepEqual(await page.evaluate(()=>crewEloQA.commands),[{action:'crew.apply',payload:{crewId:'crew-6'}}],'elo presentation retains the existing recruitment action');
     await show('HUD da tripulação',true);
     await page.getByRole('button',{name:'Missões coletivas',exact:true}).tap();
-    assert.match(await page.locator('.crew-mission').innerText(),/até 150 pontos de elo ao concluir/);
+    const mission=page.locator('[data-crew-mission-detail="mission-1"]');
+    assert.match(await mission.innerText(),/até 150 pontos de elo ao concluir/i);
     await page.evaluate(()=>crewEloQA.completeMission());
-    assert.match(await page.locator('.crew-mission').innerText(),/0 pontos de elo creditados/);
-    assert.doesNotMatch(await page.locator('.crew-mission').innerText(),/150 pontos de elo/);
+    await page.getByRole('button',{name:'Concluídas',exact:true}).tap();
+    assert.match(await mission.innerText(),/0 pontos de elo creditados/);
+    assert.doesNotMatch(await mission.innerText(),/150 pontos de elo/);
     reports.push({view:'Mission reward',preview:150,awarded:0});
     await page.evaluate(()=>crewEloQA.legend());
     const highest=await page.locator('.crew-banner').innerText();

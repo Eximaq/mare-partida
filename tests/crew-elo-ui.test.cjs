@@ -10,7 +10,7 @@ const group={id:'crew-test',name:'Marés do Norte',tag:'MDN',flag:'0'.repeat(102
 
 // Exercise the production controller; only its DOM container and transport are
 // substituted. The complete online crew payload follows the existing contract.
-async function renderCrew(crew,view='overview'){
+async function renderCrew(crew,view='overview',missionFilter='active'){
   const previous=global.document;
   global.document={activeElement:null,visibilityState:'visible'};
   const frame={scrollTop:0,contains:()=>false,querySelector:()=>null,setAttribute(){}};
@@ -20,8 +20,9 @@ async function renderCrew(crew,view='overview'){
   try{
     controller.open();
     await controller.refresh();
-    if(view!=='overview')listeners.click({target:{closest:()=>({dataset:{crewView:view},disabled:false})}});
+    if(view!=='overview')listeners.click({target:{closest:()=>({dataset:{crewView:view},disabled:false,focus(){}})}});
     if(view==='directory'&&crew.group)await controller.refresh();
+    if(view==='missions'&&missionFilter!=='active')listeners.click({target:{closest:()=>({dataset:{crewAction:'mission-filter',value:missionFilter},disabled:false})}});
     return body.innerHTML;
   }finally{
     controller.close();
@@ -101,13 +102,13 @@ test('player identities keep their crew tag without repeating the collective elo
 test('active collective missions disclose their server configured elo reward',async()=>{
   const mission={type:'kills',title:'Caçada dos Mares',target:120000,progress:27000,xp:800,coins:25,capacity:12,completedAt:null,endsAt:'2026-12-05T17:00:00Z',eloPoints:150,eloAwarded:null};
   const html=await renderCrew({group:{...group,elo:gold,missions:[mission]}},'missions');
-  assert.match(html,/até 150 pontos de elo ao concluir/,'the pending reward is a ceiling, not a guaranteed credit');
+  assert.match(html,/até 150 pontos de elo ao concluir/i,'the pending reward is a ceiling, not a guaranteed credit');
   assert.match(html,/800 XP da tripulação/,'crew level XP remains a separate reward');
 });
 
 test('completed missions show actual credited elo even when the weekly limit awarded zero',async()=>{
   const mission={type:'kills',title:'Caçada dos Mares',target:120000,progress:120000,xp:800,coins:25,capacity:12,completedAt:'2026-12-03T11:00:00Z',endsAt:'2026-12-05T17:00:00Z',eloPoints:150,eloAwarded:0};
-  const html=await renderCrew({group:{...group,elo:gold,missions:[mission]}},'missions');
+  const html=await renderCrew({group:{...group,elo:gold,missions:[mission]}},'missions','completed');
   assert.match(html,/0 pontos de elo creditados/);
   assert.doesNotMatch(html,/150 pontos de elo/,'the preview value must not be presented as an awarded reward');
 });

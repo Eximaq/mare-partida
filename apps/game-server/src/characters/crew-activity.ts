@@ -27,7 +27,7 @@ function crewMissionEntries(crew:CrewRow) {
   const capacity=crewCapacity(crew.facilities);
   return (Object.keys(crewMissionRules) as CrewMissionKind[]).map(kind=>{
     const rule=crewMissionRules[kind];
-    return {kind,capacity,target:capacity*rule.perMember,reward_xp:rule.xp};
+    return {kind,capacity,target:'target' in rule?rule.target:capacity*rule.perMember,reward_xp:rule.xp};
   });
 }
 
@@ -53,7 +53,7 @@ export async function readCrewMissions(client:PoolClient,crew:CrewRow,now:Date) 
     WHERE m.crew_id=$1 AND m.cycle=$2`,[crew.id,cycle])).rows;
   return crewMissionEntries(crew).map(rule=>{
     const row=stored.find(m=>m.kind===rule.kind);
-    return {id:row?.id??null,type:rule.kind,title:crewMissionRules[rule.kind].title,capacity:row?.capacity??rule.capacity,
+    return {id:row?.id??null,type:rule.kind,title:crewMissionRules[rule.kind].title,description:crewMissionRules[rule.kind].description,capacity:row?.capacity??rule.capacity,
       target:row?.target??rule.target,progress:row?.progress??0,xp:row?.reward_xp??rule.reward_xp,
       completedAt:row?.completed_at??null,coins:crewMissionRules[rule.kind].coins,endsAt,
       eloPoints:crewEloAwards.mission,eloAwarded:row?.elo_awarded??null};
@@ -129,4 +129,29 @@ export async function creditCrewActivities(client:PoolClient,events:readonly Cre
 
 export async function creditCrewActivity(client:PoolClient,characterId:string,kind:ActivityKind,eventId:string,quantity=1,occurredAt?:Date) {
   return creditCrewActivities(client,[{characterId,kind,eventId,quantity,...(occurredAt?{occurredAt}:{})}]);
+}
+
+// The finalized war owns the roster snapshot. Later departures must not redirect
+// its contribution to a new crew, or multiply one edition by its participants.
+export async function creditCrewWarParticipation(client:PoolClient,editionId:string,occurredAt:Date,participants:readonly {characterId:string;crewId:string}[]) {
+  if(!participants.length||!await crewAvailable(client))return;
+  const now=(await client.query<{now:Date}>('SELECT clock_timestamp() now')).rows[0]!.now;
+  if(!Number.isFinite(occurredAt.getTime())||occurredAt>now)return;
+  const groups=(await client.query<CrewRow>(
+    'SELECT * FROM mare_game.crews WHERE id=ANY($1::uuid[]) AND dissolved_at IS NULL ORDER BY id FOR UPDATE',
+    [[...new Set(participants.map(participant=>participant.crewId))]])).rows;
+  const {cycle}=crewWeek(occurredAt),currentCycle=crewWeek(now).cycle,eventPrefix='kingdom-war:'+editionId+':';
+  for(const crew of groups){
+    const ids=[...new Set(participants.filter(p=>p.crewId===crew.id).map(p=>p.characterId))].sort();
+    if(cycle===currentCycle)await ensureCrewMissions(client,crew,occurredAt);
+    await creditMission(client,crew,cycle,{kind:'kingdom-war',characterId:ids[0]!,eventId:eventPrefix+ids[0],occurredAt},now);
+    const credited=(await client.query<{mission_id:string}>(
+      "SELECT mission_id FROM mare_game.crew_activity_events WHERE crew_id=$1 AND kind='kingdom-war' AND left(event_id,length($2))=$2 LIMIT 1",[crew.id,eventPrefix])).rows[0];
+    if(!credited)continue;
+    // Participation receipts let every active member claim the same weekly
+    // mission's coins, while only the edition receipt advances crew XP/progress.
+    for(const id of ids)await client.query(`
+      INSERT INTO mare_game.crew_activity_events(crew_id,character_id,kind,event_id,mission_id)
+      VALUES($1,$2,'kingdom-war',$3,$4) ON CONFLICT DO NOTHING`,[crew.id,id,eventPrefix+id,credited.mission_id]);
+  }
 }

@@ -30,7 +30,7 @@ test('every command rejects injected authority, foreign character, absent CSRF a
   'crew.role':{memberId:randomUUID(),role:'officer'},'crew.transfer':{memberId:randomUUID()},'crew.kick':{memberId:randomUUID()},
   'crew.leave':{},'crew.dissolve':{confirmed:true},'crew.donate':{amount:100},'crew.upgrade':{facility:'hull',expectedLevel:1},
   'crew.profession':{profession:'navigator'},
-  'crew.claim-coins':{missionId:randomUUID()},'crew.buy-fragment':{},
+  'crew.claim-coins':{missionId:randomUUID()},'crew.buy-fragment':{},'crew.appearance':{appearance:'classic'},
   'weeklyBoss.execute':{op:'test'},
   'friend.request':{targetId:b.c.id},'friend.remove':{targetId:b.c.id},'friend.respond':{requestId:randomUUID(),accept:true},'friend.cancel':{requestId:randomUUID()},
   'contact.block':{targetId:b.c.id,blocked:true},'message.send':{targetId:b.c.id,body:'Olá'},'message.read':{targetId:b.c.id,throughId:'1'},
