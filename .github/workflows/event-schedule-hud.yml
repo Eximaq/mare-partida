@@ -61,7 +61,7 @@ jobs:
         run: >-
           node --test tests/notification-system.test.cjs
           tests/event-announcements.test.cjs tests/weekly-calendar-ui.test.cjs
-          tests/akainu-ui.test.cjs tests/event-hud.test.cjs tests/prison-*.test.cjs
+          tests/akainu-ui.test.cjs tests/event-hud.test.cjs tests/ui-mobile-preview.test.cjs tests/prison-*.test.cjs
       - name: Ocorrências, recompensas, permissões e frames reais
         run: >-
           node --import tsx --test --test-concurrency=1

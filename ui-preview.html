@@ -308,6 +308,7 @@
   <script defer src="combat-vfx.js"></script>
   <script defer src="map-player-hud.js"></script>
   <script defer src="notification-system.js"></script>
+  <script defer src="event-notifications.js"></script>
   <script defer src="bounty-system.js"></script>
   <script defer src="character-hud.js"></script>
   <script defer src="item-art.js"></script>
@@ -384,6 +385,10 @@
   <link rel="stylesheet" href="crew-workspace.css">
   <link rel="stylesheet" href="rebrand-character.css">
   <link rel="stylesheet" href="rebrand-progression.css">
+  <link rel="preload" href="assets/ui/fonts/events/cinzel-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/ui/fonts/events/barlow-semi-condensed-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hud-event-theme.css">
+  <link rel="stylesheet" href="event-notifications.css">
 </head>
 <body>
   <section id="gameLoading" aria-labelledby="loading-title" data-state="loading">
@@ -590,9 +595,9 @@
 <button type="button" role="menuitem" data-quick-mode="map"><img src="icones_menu_pirata/png/48/mapa.png" alt=""><span>Mapa do Arquipélago</span></button>
 <button type="button" role="menuitem" data-quick-mode="prison" data-notification="prison"><img src="assets/ui/modes/impel-down.svg" alt=""><span>Impel Down</span></button>
 <button type="button" role="menuitem" data-quick-mode="dungeons" data-notification="dungeons"><img src="assets/ui/contracts-hd/boss.png" alt=""><span>Masmorra de Chefes</span></button>
-<button type="button" role="menuitem" id="weeklyBossMenu" hidden><img src="assets/ui/modes/weekly-boss.svg" alt=""><span>Boss Semanal</span></button>
-<button type="button" role="menuitem" id="goodValleyMenu" data-good-valley-enter><img src="assets/good-valley/faction-coin.png" alt=""><span>God Valley</span></button>
-<button type="button" role="menuitem" id="swordEventMenu" hidden><img src="assets/ui/modes/seven-blades.svg" alt=""><span>Desafio das Sete Lâminas</span></button>
+<button type="button" role="menuitem" id="weeklyBossMenu" data-notification="weeklyBoss" hidden><img src="assets/ui/modes/weekly-boss.svg" alt=""><span>Boss Semanal</span></button>
+<button type="button" role="menuitem" id="goodValleyMenu" data-notification="godValley" data-good-valley-enter><img src="assets/good-valley/faction-coin.png" alt=""><span>God Valley</span></button>
+<button type="button" role="menuitem" id="swordEventMenu" data-notification="swordEvent" hidden><img src="assets/ui/modes/seven-blades.svg" alt=""><span>Desafio das Sete Lâminas</span></button>
 </div></div><button type="button" data-panel="contracts" data-notification="contracts" aria-label="Contratos" aria-keyshortcuts="C"><img src="assets/ui/nav-menu/contracts.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Contratos (C)</span></button><div class="character-menu-anchor captain-menu-anchor"><button type="button" id="captainMenuTrigger" data-panel="captain" data-captain-menu-trigger aria-label="Abrir Central do Navegante" aria-haspopup="menu" aria-expanded="false" aria-controls="captainQuickMenu"><img src="assets/ui/nav-menu/captain.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Configurações</span></button><div id="captainQuickMenu" class="character-quick-menu captain-quick-menu hidden" role="menu" aria-label="Central do Navegante"><button type="button" role="menuitem" data-captain-section="journal"><span class="character-section-glyph" aria-hidden="true">▤</span><span>Jornal do Morgan</span></button><button type="button" role="menuitem" data-captain-section="myprofile"><img src="icones_menu_pirata/png/48/personagem.png" alt="" draggable="false"><span>Meu Perfil</span></button><button type="button" role="menuitem" data-captain-section="settings"><img src="icones_menu_pirata/png/48/configuracoes.png" alt="" draggable="false"><span>Configurações</span></button></div></div></nav>
       <div class="action-panel" role="toolbar" aria-label="Habilidades e consumíveis">
         <button id="devLauncher" data-dev-open type="button" title="Laboratório temporário (F8)" aria-label="Abrir laboratório DEV (F8)">DEV</button>
