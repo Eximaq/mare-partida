@@ -5,18 +5,22 @@ const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
 const {chromium}=require('playwright');
+const {assertHudHeading,headingViewports}=require('./hud-heading-browser-asserts.cjs');
 const root=path.resolve(__dirname,'..');
 const out=process.env.MARE_QA_DIR||path.join(root,'tmp/event-announcements');
 const now=Date.parse('2026-12-07T00:00:00.000Z');
 const noticeDuration=10000;
 const sample={id:'akainu-sunday',eventType:'weekly-boss',bossId:'akainu',title:'Boss semanal — Akainu',phase:'active',openedAt:now,expiresAt:now+noticeDuration,destination:'weekly-boss',label:'Evento aberto em Marineford',actionLabel:'Ver evento',available:true};
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+// Keep every production stylesheet, in its real order and with its media query.
+// The RED test therefore exercises the old design, not a missing future file.
+const styles=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*>/gi)].map(match=>match[0]).join('\n');
 const fixture=`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kaizoku · ensaio de interface</title>
-<link rel="stylesheet" href="/weekly-boss-ui.css"><link rel="stylesheet" href="/hud-glass.css"><link rel="stylesheet" href="/rebrand-adventure.css"><link rel="stylesheet" href="/hud-event-theme.css"><link rel="stylesheet" href="/event-notifications.css">
-<style>body{margin:0;background:#07151e;color:#eee;font-family:sans-serif}#app{min-height:100dvh;--profile-bottom:170px;--menu-bottom:90px;--hud-edge:24px}#gameField{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#16434a88,#07151e),repeating-linear-gradient(0deg,transparent,transparent 63px,#ffffff04 64px)}#testControls{position:fixed;bottom:20px;left:20px;z-index:30}button{padding:10px}#weeklyPreview{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1000px,calc(100vw - 24px));max-height:86dvh;overflow:auto;margin:0}#testNavigation{display:none}</style>
+${styles}
+<style>body{margin:0;background:#07151e;color:#eee}#app{min-height:100dvh;--profile-bottom:170px;--menu-bottom:90px;--hud-edge:24px}#gameField{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#16434a88,#07151e),repeating-linear-gradient(0deg,transparent,transparent 63px,#ffffff04 64px)}#testControls{position:fixed;bottom:20px;left:20px;z-index:30}#testControls button{padding:10px}#testNavigation{display:none}</style>
 <div id="app" class="hud-nautical"><div id="gameField"></div><div id="testControls"><button id="focusSentinel">Continuar jogando</button></div></div>
-<div id="testNavigation"><button id="modesMenuTrigger">Modos</button><div id="modesQuickMenu"><button id="weeklyBossMenu">Boss</button><button id="swordEventMenu">Espadas</button></div><div id="captainQuickMenu"></div></div>
-<script src="/sword-compendium.js"></script><script src="/weekly-boss-ui.js"></script><script src="/event-notifications.js"></script></html>`;
+<div id="testNavigation"><button id="modesMenuTrigger">Modos</button><div id="modesQuickMenu"><button id="weeklyBossMenu">Boss</button><button id="swordEventMenu">Espadas</button><button id="goodValleyMenu">God Valley</button></div><div id="captainQuickMenu"></div></div>
+<script src="/sword-compendium.js"></script><script src="/weekly-boss-ui.js"></script><script src="/kingdom-war.js"></script><script src="/kingdom-war-ui.js"></script><script src="/god-valley-war-ui.js"></script><script src="/event-notifications.js"></script></html>`;
 const server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
  if(pathname==='/fixture'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(fixture);return;}
@@ -111,10 +115,9 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-event-more]').click();
   await page.evaluate(()=>document.fonts.ready);
   const fontsReady=await page.evaluate(async()=>{
-   await document.fonts.load('600 20px "Kaizoku Cinzel"');
    await document.fonts.load('400 16px "Kaizoku Barlow Semi Condensed"');
    await document.fonts.load('600 16px "Kaizoku Barlow Semi Condensed"');
-   return document.fonts.check('600 20px "Kaizoku Cinzel"')&&document.fonts.check('400 16px "Kaizoku Barlow Semi Condensed"')&&document.fonts.check('600 16px "Kaizoku Barlow Semi Condensed"');
+   return document.fonts.check('400 16px "Kaizoku Barlow Semi Condensed"')&&document.fonts.check('600 16px "Kaizoku Barlow Semi Condensed"');
   });
   assert.equal(fontsReady,true,'the production font files decode and load');
   assert.equal(await page.locator('#weeklyDamageHUD li').count(),10,'the real weekly ranking is populated');
@@ -170,9 +173,53 @@ const server=http.createServer((req,res)=>{
   await page.screenshot({path:path.join(out,'weekly-mobile.png'),animations:'disabled'});
   await page.setViewportSize({width:320,height:780});
   await verifyAdmiralNames();
+  for(const viewport of headingViewports){
+   await page.setViewportSize(viewport);
+   await assertHudHeading(page,{name:'boss-semanal',text:'BOSS SEMANAL',dialog:'#weeklyBossDialog',header:'#weeklyBossDialog .event-header',title:'#weeklyBossTitle',close:'#weeklyBossDialog .event-close',info:'#weeklyBossDialog .event-next-opening',out});
+  }
+  await page.locator('#weeklyBossDialog .event-close').click();
+  // The same real renderers cover the long title and the two independent war
+  // headers. Only the server boundary supplies fixed, read-only public state.
+  const war=require('../kingdom-war.js');
+  const warNow=Date.parse('2026-12-05T17:10:00Z');
+  const character={id:'heading-fixture',name:'Navegante',classId:'sword',factionId:'pirate'};
+  const warState=war.project(war.create(war.calendar(warNow)),warNow,character,{},null);
+  await page.evaluate(({now,character,warState})=>{
+   const session=MareGameSession;
+   session.data.character=character;
+   session.api=async url=>{
+    if(url!=='/v1/characters/'+character.id+'/kingdom-war')throw Error('Unexpected fixture request: '+url);
+    return warState;
+   };
+   session.data.online.weeklyBoss.daily={boss:'daily-mihawk',status:'waiting',minLevel:100,maxPlayers:16,members:0,serverNow:new Date(now).toISOString(),opensAt:'2026-12-07T23:00:00Z',endsAt:'2026-12-08T00:00:00Z'};
+   session.data.online.godValley={available:true,serverNow:new Date(now).toISOString(),coins:45,registered:false,registration:null,canRegister:false,dailyParticipationLocked:false,
+    event:null,policy:{maxPerFaction:5,maxParticipants:20,maxCoins:10,fragmentCost:30},
+    shop:[{branch:'observation',price:30,name:'Fragmento de Haki da Observação'},{branch:'armament',price:30,name:'Fragmento de Haki do Armamento'}],arena:null,reward:null};
+  },{now,character,warState});
+  for(const panel of [
+   {name:'sete-laminas',text:'Desafio das Sete Lâminas',dialog:'#swordEventDialog',header:'#swordEventDialog .event-header',title:'#swordEventTitle',close:'#swordEventDialog .event-close'},
+   {name:'god-valley-loja',text:'God Valley',dialog:'#godValleyDialog',header:'#godValleyDialog .gv-header',title:'#godValleyTitle',close:'#godValleyDialog .gv-close'},
+   {name:'guerra-dos-reinos',text:'East Blue',dialog:'.kingdom-war',header:'.kingdom-war .war-header',title:'#kingdomWarTitle',close:'.kingdom-war .war-close'},
+  ]){
+   await page.setViewportSize(headingViewports[0]);
+   if(panel.name==='sete-laminas')await page.evaluate(()=>MareWeeklyBossUI.openSwords());
+   else if(panel.name==='god-valley-loja'){
+    await page.evaluate(()=>MareGodValleyWarUI.open());
+    await page.locator('[data-god-valley-tab="shop"]').click();
+   }else{
+    await page.evaluate(()=>MareKingdomWarUI.open());
+    await page.locator('[data-war-island="loguetown"]').waitFor();
+   }
+   for(const viewport of headingViewports){
+    await page.setViewportSize(viewport);
+    await decodeVisibleImages();
+    await assertHudHeading(page,{...panel,out});
+   }
+   await page.locator(panel.close).click();
+  }
   assert.deepEqual(errors,[]);
   assert.deepEqual(missing,[],'all production scripts, fonts, styles and images must load');
-  console.log('PASS: expiry/reconnect, passive focus/navigation, closed state, simultaneous events, desktop/mobile, production weekly dialog.');
+  console.log('PASS: expiry/reconnect, passive focus/navigation, closed state, simultaneous events, production headings in four events at 1440/390/320.');
   console.log('Screenshots:',out);
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
