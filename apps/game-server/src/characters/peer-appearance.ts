@@ -39,17 +39,45 @@ export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,class
  const now=Date.parse(world.serverNow);
  const poses=[];
  for(const event of battle.events??[]){
-  if(!['attack','skill','fruitPose'].includes(event.type)||event.seq<=(battle.peerPoseFloor??0)||
+  if(!['attack','skill','fruitPose','fruit'].includes(event.type)||event.seq<=(battle.peerPoseFloor??0)||
      !Number.isFinite(event.startedAt)||!Number.isFinite(event.duration)||event.duration<=0||event.duration>10||
      event.startedAt+event.duration*1000<=now-1800||event.startedAt>now)continue;
   const skill=event.type==='skill'?classes[classId]?.skills[event.index]:null;
   const self=!!skill&&['heal','guard','blessing'].includes(skill.type);
   if((event.type==='skill'&&(!skill||!self&&!event.id))||!['front','back','left','right'].includes(event.direction))continue;
-  poses.push({startedAt:event.startedAt,duration:event.duration,direction:event.direction,weaponless:event.type==='fruitPose',...(skill?{skillIndex:event.index,self}:{})});
+  const zoanSkill=event.type==='fruit';
+  if(zoanSkill&&event.fruitId!==battle.fruit?.id)continue;
+  poses.push({...(zoanSkill?{fruitId:event.fruitId,special:true}:{}),startedAt:event.startedAt,duration:event.duration,direction:event.direction,weaponless:event.type==='fruitPose',...(skill?{skillIndex:event.index,self}:{})});
  }
  if(!poses.length&&(battle.events?.at(-1)?.seq??0)>(battle.peerPoseFloor??0)){
   const live=publicAttackPose(battle,world,classId);
   if(live)poses.push(live);
  }
  return poses.slice(-6);
+}
+
+/** Recent confirmed outcomes from the same clock as the shared attack poses. */
+export function publicPartyImpacts(battle:any,world:WorldSnapshot|null){
+ if(!world||!battle?.partyInstanceId)return [];
+ const now=Date.parse(world.serverNow);
+ return (battle.events??[]).filter((e:any)=>
+  (e.type==='damage'||e.type==='miss')&&typeof e.id==='string'&&
+  Number.isFinite(e.at)&&e.at>now-2000&&e.at<=now&&e.seq>(battle.peerPoseFloor??0)
+ ).slice(-8).map((e:any)=>({
+  seq:e.seq,type:e.type,id:e.id,amount:e.amount,critical:e.critical===true,at:e.at,attackSeq:e.attackSeq
+ }));
+}
+
+/** Presentation-only projection. No hit, cost, inventory or effect token is exposed. */
+export function publicBariBarriers(battle:any,world:WorldSnapshot|null){
+ if(!world||!battle||battle.area!==world.area||battle.hp<=0||battle.fruit?.id!=='akuma_bari_bari'||
+   (!battle.partyInstanceId&&!battle.weeklyBossInstanceId))return [];
+ const now=Date.parse(world.serverNow)/1000;
+ return (battle.fruit.advanced?.expansion?.jobs??[]).filter((job:any)=>
+  (job.kind==='bariPush'||job.kind==='bariCharge')&&
+  (typeof job.targetId==='string'||Number.isFinite(job.targetId))&&
+  [job.x,job.y,job.started,job.until,job.last].every(Number.isFinite)&&
+  job.started<=now&&now<job.until&&Array.isArray(job.direction)&&
+  job.direction.length===2&&job.direction.every(Number.isFinite)
+ ).slice(-2).map(({kind,x,y,started,until,last,hit,direction,targetId}:any)=>({kind,x,y,started,until,last,hit:hit===true,direction,targetId}));
 }

@@ -411,7 +411,7 @@ function create(area,stats,now,rng=Math.random){
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const live=m=>m?.alive&&m.hp>0&&!m.returning;
-function event(b,type,data={}){b.events.push({seq:++b.seq,type,...data});b.events=b.events.slice(-24);}
+function event(b,type,data={}){b.events.push({seq:++b.seq,type,...data});b.events=b.events.slice(-24);return b.seq;}
 function face(a,p){const dx=p.x-a.x,dy=p.y-a.y;a.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';a.emberFacing={left:'west',right:'east',front:'south',back:'north'}[a.direction];}
 function move(a,goal,speed,dt,nav){const old={x:a.x,y:a.y},route=nav.path(a,goal);nav.follow(a,route,speed,dt);a.moving=distance(old,a)>.01?1:0;if(a.moving)face(a,{x:a.x+(a.x-old.x),y:a.y+(a.y-old.y)});}
 function target(b){return b.mobs.find(m=>m.id===b.targetId&&live(m));}
@@ -466,7 +466,7 @@ function skill(b,index,c){
  if(!self&&(!m||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m)))return false;
  b.energy-=cost;b.cooldowns[index]=attributes.classCooldown(s,stats,c.factionId);
  const duration=Math.max(.2,1/stats.speed);if(m&&!self)face(c.hero,m);c.hero.moving=0;
- b.actionLockUntil=(c.now??0)+duration*1000;b.skillJob={index,targetId:m?.id??null,remaining:duration*.5,wear:self?null:startWear(c)};event(b,'skill',{index,duration,id:m?.id,startedAt:c.now??0,direction:c.hero.direction});return true;
+ b.actionLockUntil=(c.now??0)+duration*1000;b.skillJob={index,targetId:m?.id??null,remaining:duration*.5,wear:self?null:startWear(c)};b.skillJob.attackSeq=event(b,'skill',{index,duration,id:m?.id,startedAt:c.now??0,direction:c.hero.direction});return true;
 }
 function autoSkill(b,c,g,m){
  const f=fruits.state(b,c),e=f.effects,rt=fruits.decode(f.advanced),time=c.now/1000,jobs=[...(rt?.jobs||[]),...(rt?.expansion?.jobs||[]),...(rt?.rankS?.jobs||[])],active={};
@@ -516,9 +516,10 @@ function step(b,c){
   b.energy=Math.min(stats.maxEnergy,b.energy+TC.onKill(g,rt,stats));
   kills.push({id:m.id,area:b.area,monster:structuredClone(m),reward:hunt.rewards(b.area,m,c.level||1,rng())});event(b,'kill',{id:m.id});
  };
- function land(m,raw,now,slow=0,wear=null,physical){
+ function land(m,raw,now,slow=0,wear=null,physical,visual){
   if(!live(m)||m.hp<=0||m.isUntargetable||m.isInvulnerable||b.hp<=0||!Number.isFinite(raw)||raw<=0)return 0;H.touch(hakiGame(b),b.hakiRuntime);
   if(m.rankSFreezeUntil>now/1000){raw+=m.rankSFreezePower||0;m.rankSFreezeUntil=0;m.rankAStunUntil=0;m.rankSIceSlowUntil=now/1000+3;m.rankSIceHeavyAttackUntil=now/1000+3;}
+  const impact={id:m.id,at:now,...visual};
   if(c.pvp){
    if(c.pvp.received){
     c.pvp.hit(m,raw,slow,physical,{lifesteal:(stats.fruitLifesteal||0)+(b.fruit?.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)});
@@ -526,11 +527,11 @@ function step(b,c){
     c.pvp.hit(m,raw,slow,physical);
     if(stats.fruitLifesteal)b.hp=Math.min(stats.maxHP,b.hp+raw*stats.fruitLifesteal);
    }
-   event(b,'damage',{id:m.id,amount:raw});return raw;
+   event(b,'damage',{...impact,amount:raw});return raw;
   }
-  const amount=Math.min(m.hp,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=c.shared.actorId;m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
+  const hpBefore=m.hp,amount=Math.min(hpBefore,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=c.shared.actorId;m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
   if(stats.fruitLifesteal||b.fruit?.effects.wolfUntil>now/1000)b.hp=Math.min(stats.maxHP,b.hp+amount*((stats.fruitLifesteal||0)+(b.fruit.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)));
-  b.metrics.damage=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.damage+amount);event(b,'damage',{id:m.id,amount});if(m.hp<=0)kill(m,now);return amount;
+  b.metrics.damage=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.damage+amount);event(b,'damage',{...impact,amount,hpBefore,hpAfter:m.hp});if(m.hp<=0)kill(m,now);return amount;
  }
  function contact(passive,m){if(passive.heal>0)heal(passive.heal);if(passive.gold>0)talentSteals.push({spawnId:m.id,amount:passive.gold});}
  function actions(list){
@@ -548,21 +549,22 @@ function step(b,c){
  }
  function landed(m,amount,slow,meta){
   const offensiveDamage=m?(c.pvp?amount:Math.min(amount,m.hp/characters.monsterBalance.playerDamage)):0;
-  const actual=land(m,amount,now,slow,meta?.wear,meta? !meta.magic:undefined);if(!actual||!meta)return;
+  const actual=land(m,amount,now,slow,meta?.wear,meta? !meta.magic:undefined,meta?.visual);if(!actual||!meta)return;
   const hitStats=meta.stats,passive=TC.afterHit(g,rt,{target:m,...meta,damage:actual,offensiveDamage,random:rng});contact(passive,m);
   actions(U.after(g,rt.ultimate,{target:m,hero,...meta,damage:offensiveDamage,enemies:enemies(),clear,random:rng}));
   if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))b.projectiles.push(vfx.projectile('gunner',m,other.id,{damage:offensiveDamage*.5,secondary:true,origin:{x:m.x,y:m.y}}));
  }
- function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null){
+ function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null,attackSeq,skillIndex){
   if(!live(m)||b.hp<=0||distance(hero,m)>stats.range+(area?125:1)||!clear(hero,m))return;
   H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);if(b.hakiRuntime.active==='observation')b.hakiRuntime.eyeFX=.25;
-  if(damageType==='physical'&&!globalThis.MareRankC.marked(m,now)&&rng()>=characters.hitChance(stats.accuracy,m.evasion)){event(b,'miss',{id:m.id});return;}
+  const visual={attackSeq,skillIndex,source:basic?'basic':'class'};
+  if(damageType==='physical'&&!globalThis.MareRankC.marked(m,now)&&rng()>=characters.hitChance(stats.accuracy,m.evasion)){event(b,'miss',{id:m.id,at:now,...visual});return;}
   const magic=damageType==='elemental',prepared=TC.beforeHit(g,rt,{target:m,hero,stats,basic,magic,area:area||(basic&&U.selected(g)==='titan'),critical:rng()<stats.crit});
   const normalArmor=(magic?(m.magicDefense??m.defense):m.defense)*(m.hakiDebuff>0?.85:1);if(normalArmor>0)prepared.armor*=fruits.armor(m,magic,now/1000)/normalArmor;const basicMultiplier=basic?fruits.basicMultiplier(b):1;
   const amount=prepared.trueAmount==null?characters.damage(prepared.critMultiplier?{...stats,critMultiplier:prepared.critMultiplier}:stats,prepared.armor,{type:damageType,multiplier:multiplier*prepared.multiplier*basicMultiplier,variance:.9+rng()*.22,critical:prepared.critical}):prepared.trueAmount*basicMultiplier;
   const finalAmount=basic?amount:amount*(1+(c.skillBonus||0));
-  const projectile=!b.fruit?.transformed&&['gunner','cyborg','strategist','healer'].includes(classId),meta={stats,basic,magic,wear,critical:prepared.critical,projectile:projectile||U.selected(g)==='spatial'};
-  if(projectile){const kind=classId==='strategist'?'mage':classId;b.projectiles.push(vfx.projectile(kind,hero,m.id,{damage:finalAmount,slow,contact:meta}));event(b,'projectile',{id:m.id,kind,x:hero.x,y:hero.y});}
+  const projectile=!b.fruit?.transformed&&['gunner','cyborg','strategist','healer'].includes(classId),meta={stats,basic,magic,wear,critical:prepared.critical,visual:{...visual,critical:prepared.critical},projectile:projectile||U.selected(g)==='spatial'};
+  if(projectile){const kind=classId==='strategist'?'mage':classId;b.projectiles.push(vfx.projectile(kind,hero,m.id,{damage:finalAmount,slow,contact:meta}));event(b,'projectile',{id:m.id,kind,x:hero.x,y:hero.y,at:now,...visual});}
   else landed(m,finalAmount,slow,meta);
  }
  function die(){b.peerPoseFloor=b.seq;b.autoRoute=null;resetHaki(b);b.hp=0;b.respawn=c.pvp?.respawnSeconds??4.1;b.actionLockUntil=0;fruits.reset(b);b.pending=null;b.projectiles=[];b.skillJob=null;rt=TC.create();if(c.manualPath)c.manualPath.length=0;if(!c.shared)for(const other of enemies())behavior.disengage(other);event(b,'death');}
@@ -588,7 +590,7 @@ function step(b,c){
    }
   if(r.shieldTriggered)b.talentCooldowns.energyShieldUntil=now+U.internalCooldown(g,90000);
   const reflectedFruit=before>b.hp?fruitReaction.reflected+fruits.P.reflection(before-b.hp,b.fruit?.id,{physical})+(fruitReaction.bariMelee?(before-b.hp)*.2:0):0;
-  if((r.reflect||reflectedFruit)&&live(m)&&clear(hero,m))land(m,(r.reflect||0)+reflectedFruit,now);
+  if((r.reflect||reflectedFruit)&&live(m)&&clear(hero,m))land(m,(r.reflect||0)+reflectedFruit,now,0,null,undefined,{source:'reflection'});
   if(r.trigger==='immortal')b.talentCooldowns.immortalUntil=now+600000;
   if(r.trigger==='guardianAngel'){b.talentCooldowns.guardianUntil=now+600000;const restored=Math.max(0,stats.maxHP-b.hp);b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(restored)c.pvp?.healed?.(restored,{reason:'regen'});for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.talentControl={type:'stun',remaining:2};}
   if(r.trigger==='emp'){b.talentCooldowns.empUntil=now+45000;for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.empRemaining=10;}
@@ -600,7 +602,7 @@ function step(b,c){
  let left=c.dt,now=c.now-c.dt*1000;
  for(const impact of c.pvp?.impacts||[])if(Number.isFinite(impact.amount)&&impact.amount>0)damage(impact.source,1,{physical:impact.physical},impact.amount);
  while(left>1e-9){const dt=Math.min(.05,left);left-=dt;now+=dt*1000;H.tick(hakiGame(b),b.hakiRuntime,dt,{alive:b.hp>0,inHunt:!!b.area});stats=combatStats(b,{...c,now},rt);b.hp=Math.min(b.hp,stats.maxHP);b.energy=Math.min(b.energy,stats.maxEnergy);
-  fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount*(1+(c.skillBonus||0)),now,0,wear),heal:(amount)=>heal(amount,true,'fruit'),passiveHeal:amount=>c.pvp?.healed?.(amount,{reason:'regen'}),effect:data=>event(b,'fruit',data)});
+  fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount*(1+(c.skillBonus||0)),now,0,wear,undefined,{source:'fruit',fruitId:b.fruit?.id}),heal:(amount)=>heal(amount,true,'fruit'),passiveHeal:amount=>c.pvp?.healed?.(amount,{reason:'regen'}),effect:data=>event(b,'fruit',{at:now,...data})});
   actions(TC.tick(rt,dt,c.pvp?.talentTargets?c.pvp.talentTargets(enemies()):c.shared?enemies().filter(c.shared.owns):enemies()));
   if(b.hp>0)actions(U.tick(g,rt.ultimate,dt,{hero,stats,inCombat:!!b.area&&(rt.combatRemaining>0||!!target(b)),inHunt:!!b.area,enemies:enemies(),clear,move:(m,dx,dy)=>{const p={x:m.x+dx,y:m.y+dy},n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=1;i<=n;i++)if(!nav.walkable(m.x+dx*i/n,m.y+dy*i/n))return;if(clear(m,p))Object.assign(m,p);}}));
   b.cooldowns=b.cooldowns.map(n=>Math.max(0,n-dt));b.guard=Math.max(0,b.guard-dt);b.blessing=Math.max(0,b.blessing-dt);b.attackClock=Math.max(0,b.attackClock-dt);
@@ -641,12 +643,12 @@ function step(b,c){
    }
    else if(m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<stats.range*.45){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
    if(m&&!actionLocked&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){
-    const duration=attributes.basicAttackInterval(stats.speed);b.nextBasicAt=now+1000/attributes.maxBasicAttacks;face(hero,m);const clip=b.fruit?.transformed?zoan.attackTiming(b.fruit.id,hero.direction):null,ratio=clip?(clip.hitFrameRatio??(clip.impact_frame??Math.floor(clip.frames*.45))/clip.frames):.5;b.pending={targetId:m.id,remaining:duration*ratio,wear:startWear(c)};b.actionLockUntil=now+duration*1000;hero.moving=0;b.attackClock=duration;event(b,'attack',{id:m.id,duration,startedAt:now,direction:hero.direction});
+    const duration=attributes.basicAttackInterval(stats.speed);b.nextBasicAt=now+1000/attributes.maxBasicAttacks;face(hero,m);const clip=b.fruit?.transformed?zoan.attackTiming(b.fruit.id,hero.direction):null,ratio=clip?(clip.hitFrameRatio??(clip.impact_frame??Math.floor(clip.frames*.45))/clip.frames):.5;b.pending={targetId:m.id,remaining:duration*ratio,wear:startWear(c)};b.actionLockUntil=now+duration*1000;hero.moving=0;b.attackClock=duration;b.pending.attackSeq=event(b,'attack',{id:m.id,duration,startedAt:now,direction:hero.direction,impactRatio:ratio});
    }
   }
   if(b.pending){b.pending.remaining-=dt;if(b.pending.remaining<=0){const p=b.pending;b.pending=null;const t=b.mobs.find(m=>m.id===p.targetId);
    if(live(t)&&b.hp>0&&distance(hero,t)<=stats.range+1&&clear(hero,t)){
-    hit(t,1,type,now,false,0,true,p.wear);
+    hit(t,1,type,now,false,0,true,p.wear,p.attackSeq);
    }
   }}
   if(b.skillJob)b.skillJob.remaining=(b.skillJob.remaining||0)-dt;
@@ -657,14 +659,14 @@ function step(b,c){
     if(ally&&ally.b.hp/ally.stats.maxHP<b.hp/stats.maxHP)ally.b.hp=Math.min(ally.stats.maxHP,ally.b.hp+stats.healing);else heal(stats.healing);
    }
    if(s.type==='blessing'){b.guard=8;b.blessing=8;}
-   if(s.type==='strike')hit(t,s.multiplier,s.damageType||type,now,false,0,false,job.wear);
-   if(s.type==='area'&&live(t))for(const other of b.mobs.filter(live))if(distance(t,other)<125)hit(other,s.multiplier||1.55,s.damageType||type,now,true,s.element==='lightning'?4.5:0,false,job.wear);
+   if(s.type==='strike')hit(t,s.multiplier,s.damageType||type,now,false,0,false,job.wear,job.attackSeq,job.index);
+   if(s.type==='area'&&live(t))for(const other of b.mobs.filter(live))if(distance(t,other)<125)hit(other,s.multiplier||1.55,s.damageType||type,now,true,s.element==='lightning'?4.5:0,false,job.wear,job.attackSeq,job.index);
    if(s.type==='taunt'){b.guard=Math.max(b.guard,4);for(const other of b.mobs.filter(live))if(distance(hero,other)<=stats.range+125&&clear(hero,other)){
     if(c.shared){
      other.partyTaunt={targetId:c.shared.actorId,priorId:other.partyTaunt?.priorId??other.partyTargetId,until:now+5000};
      if(other.partyTargetId!==c.shared.actorId){other.telegraph=null;if(other.dungeonAttack)dungeonCombat.cancel(other);}
     }
-    hit(other,s.multiplier,type,now,true,0,false,job.wear);
+    hit(other,s.multiplier,type,now,true,0,false,job.wear,job.attackSeq,job.index);
    }}
   }
   for(const p of b.projectiles){const t=b.mobs.find(m=>m.id===p.targetId);vfx.step(p,dt,{target:t,origin:p.origin||hero,clear,valid:()=>b.hp>0&&live(t),onHit:()=>p.secondary?land(t,p.damage,now,p.slow):landed(t,p.damage,p.slow,p.contact)});}

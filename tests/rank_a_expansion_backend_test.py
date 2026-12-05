@@ -15,6 +15,26 @@ class ExpansionTest(unittest.TestCase):
  def test_barrier_wall_and_no_duplicate(self):
   self.equip('akuma_bari_bari');r=self.cast('1');self.now+=.3;self.assertEqual(self.hit(r,'initial')['damage'],350);self.assertEqual(self.hit(r,'wall')['damage'],100)
   with self.assertRaises(ValueError):self.hit(r,'wall')
+ def test_barriers_require_selected_target_and_keep_it_after_launch(self):
+  from rank_a_expansion import BARI_RANGE
+  self.equip('akuma_bari_bari')
+  for key in ['1','3']:
+   with self.assertRaises(ValueError):self.cast(key,target_id=None)
+   with self.assertRaises(ValueError):self.cast(key,enemies=[{'id':'m','x':-BARI_RANGE-.01,'y':0,'hp':1000}])
+  self.assertEqual(self.s.state('p')['cooldowns'],{})
+  for key,damage in [('1',350),('3',300)]:
+   p=BARI_RANGE/(2**.5);r=self.cast(key,enemies=[{'id':'m','x':-p,'y':-p,'hp':1000}])
+   self.now+=.6
+   with self.assertRaises(ValueError):self.hit(r,'initial',enemies=[])
+   token=r['effect']['token']
+   with self.assertRaises(ValueError):self.s.rank_a.impact('p',token,'beach',[{'id':'decoy','x':60,'y':0,'hp':1000}],'decoy','initial',{})
+   self.assertEqual(self.hit(r,'initial',enemies=[{'id':'m','x':-180,'y':-200,'hp':1000}])['damage'],damage)
+   with self.assertRaises(ValueError):self.hit(r,'initial')
+ def test_barrier_simulation_time_is_bounded_even_if_transport_is_delayed(self):
+  self.equip('akuma_bari_bari');r=self.cast('1');self.now+=2
+  with self.assertRaises(ValueError):self.hit(r,'initial',effect_age=.85)
+  with self.assertRaises(ValueError):self.hit(r,'initial',effect_age=.01)
+  self.assertEqual(self.hit(r,'initial',effect_age=.1)['damage'],350)
  def test_stacked_poison_and_absolute_corrosion(self):
   self.equip('akuma_doku_doku');r=self.cast('1');self.now+=1.8
   with self.assertRaises(ValueError):self.hit(r,'dot:severe:1')

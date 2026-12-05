@@ -2,13 +2,62 @@
 ((root)=>{
  if(typeof module!=='undefined')require('./combat-vfx-data.js');
  const data=root.MareCombatVfxData,images=new Map();
- function image(kind){const asset=data.effects[kind];if(!asset||typeof Image==='undefined')return null;if(!images.has(kind)){const im=new Image();im.src=asset.image;images.set(kind,im);}return images.get(kind);}
- function preload(){Object.keys(data.effects).forEach(image);}
+ const ends=Object.fromEntries(Object.entries(data.effects).map(([kind,effect])=>{
+  let elapsed=0;return [kind,[0,...effect.frames.map(frame=>elapsed+=frame.duration)]];
+ }));
+ let warmQueue=[],warmActive=0,warmScheduled=false;
+ function image(kind){
+  const asset=data.effects[kind];
+  if(!asset||typeof Image==='undefined')return null;
+  if(!images.has(asset.image)){
+   const im=new Image();
+   im.decoding='async';
+   images.set(asset.image,im);
+   im.src=asset.image;
+  }
+  return images.get(asset.image);
+ }
+ function pump(){
+  warmScheduled=false;
+  while(warmActive<3&&warmQueue.length){
+   const kind=warmQueue.shift();
+   if(images.has(data.effects[kind].image))continue;
+   const im=image(kind);
+   if(!im||im.complete||typeof im.decode!=='function')continue;
+   warmActive++;
+   im.decode().catch(()=>{}).finally(()=>{warmActive--;scheduleWarm();});
+  }
+ }
+ function scheduleWarm(){
+  if(warmScheduled||!warmQueue.length||warmActive>=3)return;
+  warmScheduled=true;
+  if(typeof root.requestIdleCallback==='function')root.requestIdleCallback(pump,{timeout:150});
+  else setTimeout(pump,0);
+ }
+ // Replace queued work when the loadout or the visible peers change. In-flight
+ // files can still be reused by later draws of the same atlas.
+ function preload(kinds=Object.keys(data.effects)){
+  if(typeof Image==='undefined')return;
+  warmQueue=[...new Set(kinds)].filter(kind=>data.effects[kind]&&!images.has(data.effects[kind].image));
+  scheduleWarm();
+ }
+ function ready(kind){const im=image(kind);return !!(im?.complete&&im.naturalWidth);}
+ function duration(kind,start=0,end=null){
+  const times=ends[kind];
+  if(!times)return 0;
+  const last=Math.min(times.length-1,(end??times.length-2)+1);
+  return Math.max(0,times[last]-(times[Math.max(0,start)]??times[last]));
+ }
  function frame(kind,elapsed,{start=0,end=null,loop=false,staticFrame=null}={}){
-  const effect=data.effects[kind];if(!effect||!Number.isFinite(elapsed)||elapsed<0)return null;
-  if(staticFrame!==null)return Math.max(0,Math.min(effect.frames.length-1,staticFrame));
-  const last=Math.min(effect.frames.length-1,end??effect.frames.length-1),first=Math.max(0,start),duration=effect.frames.slice(first,last+1).reduce((s,f)=>s+f.duration,0);if(!duration)return null;
-  let time=loop?elapsed%duration:elapsed;if(time>=duration)return null;for(let i=first;i<=last;i++){if(time<effect.frames[i].duration)return i;time-=effect.frames[i].duration;}return last;
+  const times=ends[kind];if(!times||!Number.isFinite(elapsed)||elapsed<0)return null;
+  if(staticFrame!==null)return Math.max(0,Math.min(times.length-2,staticFrame));
+  const span=duration(kind,start,end);if(!span)return null;
+  const first=Math.max(0,start),last=Math.min(times.length-2,end??times.length-2);
+  const time=times[first]+(loop?elapsed%span:elapsed);
+  if(time>=times[last+1])return null;
+  let low=first,high=last;
+  while(low<high){const mid=(low+high)>>1;if(time<times[mid+1])high=mid;else low=mid+1;}
+  return low;
  }
  function draw(c,kind,x,y,elapsed,{width=64,height=null,angle=0,...options}={}){const index=frame(kind,elapsed,options),im=image(kind);if(index===null||!im?.complete||!im.naturalWidth)return false;const f=data.effects[kind].frames[index],drawHeight=height??width*f.h/f.w;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);c.drawImage(im,f.x,f.y,f.w,f.h,-width/2,-drawHeight/2,width,drawHeight);c.restore();return true;}
  function classify({classId,fruitId,skillKey,category,exclusive=false,source='fruit',name='',damageType}={}){
@@ -25,7 +74,7 @@
  }
  function projectile(kind,origin,targetId,meta={}){if(!data.flightEnds[kind])throw Error('Invalid projectile kind');return {kind,mode:kind==='cyborg'?'beam':'projectile',x:origin.x,y:origin.y,origin:{...origin},targetId,phase:'flight',elapsed:0,age:0,angle:0,...meta};}
  function impactStart(kind){return data.impactStarts?.[kind]??data.flightEnds[kind]??0;}
- function impactDuration(p){return data.effects[p.kind].frames.slice(impactStart(p.kind)).reduce((sum,f)=>sum+f.duration,0);}
+ function impactDuration(p){return duration(p.kind,impactStart(p.kind));}
  function finishImpact(p,point){p.phase='impact';p.x=point.x;p.y=point.y;p.elapsed=0;p.playbackRate=data.impactPlaybackRate;p.finalFrameShown=false;}
  function beamGeometry(p,origin=p.origin){const dx=p.x-origin.x,dy=p.y-origin.y;return {x:(p.x+origin.x)/2,y:(p.y+origin.y)/2,width:Math.hypot(dx,dy),angle:Math.atan2(dy,dx)};}
  function step(p,dt,{target,origin=p.origin,clear=()=>true,valid=()=>true,authorize=()=>true,onHit=()=>{}}={}){
@@ -36,7 +85,7 @@
   }
   if(!valid(p)||!target||target.isUntargetable||target.isInvulnerable||p.age>data.maxFlight){p.phase='done';return;}
   // A dead target still receives the visual tail; never invoke another damage callback.
-  if(target.alive===false){finishImpact(p,target);return;}
+  if(target.alive===false){if(p.serverImpact)p.phase='waiting';else finishImpact(p,target);return;}
   if(p.mode==='beam'){p.x=target.x;p.y=target.y;p.angle=beamGeometry(p).angle;if(!clear(p.origin,target)){p.phase='done';return;}}
   if(p.phase==='waiting')return;
   let contact=false;
@@ -46,6 +95,7 @@
    if(!clear(p,next)){p.phase='done';return;}p.x=next.x;p.y=next.y;p.angle=Math.atan2(dy,dx);p.elapsed+=dt*1000;contact=d-amount<=data.hitRadius;
   }
   if(contact){
+   if(p.serverImpact){p.phase='waiting';return;}
    const accept=ok=>{if(ok===false||p.phase==='done'||!valid(p)){p.phase='done';return;}finishImpact(p,{x:p.x,y:p.y});if(target.alive!==false)onHit(p);};
    try{const result=authorize(p);if(result?.then){p.phase='waiting';result.then(accept).catch(()=>{p.phase='done';});}else accept(result);}catch{p.phase='done';}
   }
@@ -66,6 +116,5 @@
   const icons=[];if(entity.talentWear?.remaining>0||entity.zoanDefense?.remaining>0||entity.hakiDebuff>0||entity.empRemaining>0||entity.kobuDebuffUntil>epoch||extra.armorDown)icons.push('armorDown');if(extra.armorUp)icons.push('armorUp');if(extra.buff||entity.kobuBuffUntil>epoch||entity.horuSpeedUntil>epoch)icons.push('buff');return {cc:[...new Set(cc)],icons:[...new Set(icons)]};
  }
  function drawStatuses(c,box,status,now){status.icons.forEach((kind,i)=>draw(c,kind,box.iconX+i*21,box.iconY,0,{width:data.statusSize,staticFrame:0}));status.cc.forEach((kind,i)=>draw(c,kind,box.x+(i-(status.cc.length-1)/2)*28,box.ccY,now*1000,{width:data.ccSize,loop:true}));}
- if(typeof Image!=='undefined')preload();
- const api={data,frame,draw,preload,classify,projectile,impactStart,impactDuration,finishImpact,beamGeometry,step,drawProjectile,layout,statuses,drawStatuses};root.MareCombatVfx=api;if(typeof module!=='undefined')module.exports=api;
+ const api={data,frame,draw,preload,ready,duration,classify,projectile,impactStart,impactDuration,finishImpact,beamGeometry,step,drawProjectile,layout,statuses,drawStatuses};root.MareCombatVfx=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

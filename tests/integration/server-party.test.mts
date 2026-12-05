@@ -61,11 +61,18 @@ test('party frames publish fresh map appearance and keep the visual swing beyond
  assert.equal(swing.attackPose.direction,swing.world.direction);assert.equal(swing.attackPose.weaponless,false);
  const sampled=Date.parse(swing.world.serverNow);
  battle.actionLockUntil=sampled-100;
- battle.events=[{type:'attack',seq:battle.seq+1,id:battle.mobs[0].id,duration:.5,startedAt:sampled-600,direction:'right'}];
+ const targetId=battle.mobs[0].id;
+ const seq=battle.seq+1;
+ battle.seq+=2;
+ battle.events=[
+  {type:'attack',seq,id:targetId,duration:.5,startedAt:sampled-600,direction:'right'},
+  {type:'damage',seq:seq+1,id:targetId,attackSeq:seq,at:sampled-350,amount:35,critical:true,hpBefore:120,hpAfter:85}
+ ];
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[b.c.id,JSON.stringify(battle)]);
  const short=await getPeer();
  assert.equal(short.attackPose,null);
  assert.deepEqual(short.attackPoses,[{startedAt:sampled-600,duration:.5,direction:'right',weaponless:false}]);
+ assert.deepEqual(short.impacts,[{seq:seq+1,type:'damage',id:targetId,attackSeq:seq,at:sampled-350,amount:35,critical:true}]);
 }));
 async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);

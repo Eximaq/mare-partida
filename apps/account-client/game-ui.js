@@ -102,12 +102,41 @@
     return elapsed<duration?{duration,elapsed}:null;
   }
 
+  // The snapshot owns HP. This queue synchronizes presentation with the
+  // visual clock of the confirmed swing that released each strike or projectile.
+  function createImpactTimeline(){
+    const actions=new Map(),pending=[];
+    return {
+      remember(seq,serverEpoch,localTime){
+        actions.set(seq,{serverEpoch,localTime});
+        if(actions.size>24)actions.delete(actions.keys().next().value);
+      },
+      schedule(event,localTime){
+        const action=actions.get(event.attackSeq);
+        if(!action||!Number.isFinite(event.at))return false;
+        const due=action.localTime+(event.at-action.serverEpoch)/1000;
+        if(due<=localTime||due-localTime>3)return false;
+        if(!pending.some(q=>q.event.seq===event.seq))pending.push({event,due});
+        return true;
+      },
+      take(localTime){
+        const ready=[];
+        for(let i=pending.length-1;i>=0;i--)if(pending[i].due<=localTime)ready.push(pending.splice(i,1)[0]);
+        return ready.sort((a,b)=>a.due-b.due||a.event.seq-b.event.seq).map(q=>q.event);
+      },
+      hp(id,fallback){
+        const impact=pending.find(q=>q.event.type==='damage'&&q.event.id===id&&Number.isFinite(q.event.hpBefore));
+        return impact?.event.hpBefore??fallback;
+      }
+    };
+  }
+
   // Keep one monotonic playback clock per peer. Party frames arrive less often
   // than some swings last, so present the recent timeline on a short buffer.
   function createPeerAttackPresentation(delay=850){
-    let origin=null,joinedAt=0,lastReceived=null,lastSample=0,poses=[];
+    let origin=null,joinedAt=0,lastReceived=null,lastSample=0,poses=[],pending=new Map(),shown=0;
     return {
-      update(next,serverNow,received){
+      update(next,serverNow,received,impacts=[]){
         const epoch=Date.parse(serverNow);
         if(!Number.isFinite(epoch))return;
         if(lastReceived!==null&&received<lastReceived)return;
@@ -115,9 +144,22 @@
           origin=epoch-received;
           joinedAt=epoch;
           lastSample=epoch;
+          pending.clear();shown=impacts.reduce((max,e)=>Math.max(max,e.seq),0);
         }else origin=Math.max(origin,epoch-received);
         lastReceived=received;
         poses=(next||[]).filter(p=>p.startedAt+p.duration*1000>joinedAt);
+        for(const impact of impacts)if(impact.at>joinedAt&&impact.seq>shown)pending.set(impact.seq,impact);
+      },
+      takeImpacts(at){
+        if(origin===null||!pending.size)return [];
+        const now=Math.max(lastSample,at+origin-delay);
+        const ready=[];
+        for(const [seq,impact] of pending)if(impact.at<=now){
+          pending.delete(seq);
+          if(seq>shown&&impact.at>=now-1200)ready.push(impact);
+          shown=Math.max(shown,seq);
+        }
+        return ready;
       },
       upcoming(at){
         if(origin===null)return null;
@@ -150,28 +192,30 @@
   }
   // Polling can miss an entire cast. Use recent confirmed events to recover its direction and clip.
   const fruitPoseGraceMs=1800;
-  function fruitCastPose(b,epoch){
+  function fruitCastPose(b,epoch,{liveOnly=false}={}){
     const fruit=b.fruit;
     if(!fruit?.id||!(b.hp>0)||b.respawn>0)return null;
-    const pose=b.events?.findLast(e=>e.seq>(b.peerPoseFloor??0)&&
-      (e.type==='fruitPose'||e.type==='fruit'&&e.duration>0));
+    const latest=b.events?.findLast(e=>e.seq>(b.peerPoseFloor??0)&&
+      (liveOnly&&(e.type==='attack'||e.type==='skill')||e.type==='fruitPose'||e.type==='fruit'&&e.duration>0));
+    const pose=latest?.type==='fruitPose'||latest?.type==='fruit'?latest:null;
     if(Number.isFinite(pose?.duration)&&pose.duration>0&&pose.duration<=10&&(pose.fruitId||fruit.id)===fruit.id&&(pose.area??b.area)===b.area){
       const weaponless=pose.type==='fruitPose',end=pose.startedAt+pose.duration*1000;
-      if((weaponless||fruit.transformed)&&pose.startedAt<=epoch&&epoch<end+fruitPoseGraceMs&&
+      if((weaponless||fruit.transformed)&&pose.startedAt<=epoch&&epoch<end+(liveOnly?0:fruitPoseGraceMs)&&
           ['front','back','left','right'].includes(pose.direction)){
         return {fruitId:fruit.id,direction:pose.direction,startedAt:pose.startedAt,duration:pose.duration,weaponless};
       }
     }
     // A live pose is still usable while the game server is on the previous version.
     const cast=fruit.castVisual;
-    if(cast?.id===fruit.id&&cast.area===b.area&&cast.started<=epoch&&epoch<cast.until)
+    if(cast?.id===fruit.id&&cast.area===b.area&&cast.started<=epoch&&epoch<cast.until&&
+       (!latest||pose||cast.started>latest.startedAt))
       return {fruitId:fruit.id,direction:cast.direction,startedAt:cast.started,duration:(cast.until-cast.started)/1000,weaponless:true};
     return null;
   }
   function fruitTimeline(value,epoch,time){
     if(!value)return null;const shift=time-(epoch||Date.now())/1000;
     const times=new Set(['started','until','last','time','impact','launch','launched','finished','ready','next']);
-    const walk=(v,key='')=>{if(typeof v==='number')return v>1e8&&v<1e11&&(times.has(key)||key.endsWith('Until'))?v+shift:v;if(!v||typeof v!=='object')return v;if(v.serverSet)return new Set(v.serverSet.map(x=>walk(x)));if(v.serverMap)return new Map(v.serverMap.map(x=>[x[0],walk(x[1],'last')]));if(Array.isArray(v))return v.map(x=>walk(x));return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,k)]));};
+    const walk=(v,key='')=>{if(typeof v==='number')return v>1e8&&v<1e11&&(times.has(key)||(key.endsWith('Until')||key==='hanaStunFrom'))?v+shift:v;if(!v||typeof v!=='object')return v;if(v.serverSet)return new Set(v.serverSet.map(x=>walk(x)));if(v.serverMap)return new Map(v.serverMap.map(x=>[x[0],walk(x[1],'last')]));if(Array.isArray(v))return v.map(x=>walk(x));return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,k)]));};
     return walk(value);
   }
   function fruitView(b,time){const f=b?.fruit;return f?{...fruitTimeline(f,f.time,time),cooldowns:{...f.cooldowns}}:null;}
@@ -414,36 +458,38 @@
     position();
 
     const checkout=dialog.querySelector('.beta-checkout'),art=dialog.querySelector('.beta-art');
-    const billingEnabled=['1','eligible'].includes(document.documentElement.dataset.betaSupporter);
     const thanks=document.createElement('img');thanks.className='beta-delivered-art';thanks.width=1254;thanks.height=1254;thanks.alt='Obrigado pela sua doação! Você faz parte desta tripulação.';thanks.hidden=true;checkout.before(thanks);
     const donate=dialog.querySelector('.beta-donate');
     const endpoint='/v1/beta-supporter', money=cents=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
     const benefits='O pacote inclui o Visual Completo do Luffy, o título exclusivo e permanente Membro da Era de Ouro, 10 boosters de XP e 10 de drop de uma hora cada, e 30 dias de VIP. O visual do Luffy também pode ser obtido fora deste pacote.';
     const launch='No lançamento, você mantém o visual, o título, os boosters restantes e o tempo de VIP que ainda tiver.';
     let offer=null,order=null,lastMarkup=null;
-    let timer=0,generation=0,busy=false,creating=false,details=false,failed=false,disposed=false;
+    let timer=0,generation=0,busy=false,creating=false,details=false,failure='',disposed=false;
     const character=()=>client.data?.character;
     const shown=()=>dialog.open&&!document.hidden&&!disposed;
     const identity=()=>character()?.id;
     const action=(id,label)=>'<button type="button" class="dialog-button" data-beta-action="'+id+'">'+label+'</button>';
+    const validPrice=cents=>Number.isSafeInteger(cents)&&cents>0;
+    const canCreate=()=>offer?.enabled&&validPrice(offer.amountCents)&&(!order||order.status==='expired');
     function render(){
       const pending=order?.status==='pending';
-      const showDetails=details||!!order||failed||offer?.enabled===false;
+      const showDetails=details||!!order||!!failure||offer?.enabled===false;
       const delivered=order?.status==='delivered'&&order.characterId===identity();
       art.hidden=showDetails;checkout.hidden=!showDetails||delivered;thanks.hidden=!delivered;
       dialog.classList.toggle('beta-checkout-open',showDetails&&!delivered);
       if(delivered&&!thanks.hasAttribute('src'))thanks.src='/online/art/beta-thanks.png';
-      donate.disabled=busy||billingEnabled&&!offer?.enabled;
-      const name=character()?.name||'Personagem',cents=order?.amountCents??offer?.amountCents;
-      const price=Number.isSafeInteger(cents)&&cents>0?money(cents):null;
+      donate.disabled=busy||creating||!canCreate();
+      const name=character()?.name||'Personagem',cents=order?.status==='expired'?offer?.amountCents:order?.amountCents??offer?.amountCents;
+      const price=validPrice(cents)?money(cents):null;
       art.querySelector('[data-beta-name]').textContent=name;
       art.querySelector('[data-beta-price]').textContent=price||'';
-      status.textContent=!showDetails&&billingEnabled&&!price?'Consultando o apoio…':'';
+      status.textContent=creating?'Preparando seu Pix…':busy?'Consultando a situação…':'';
       if(!showDetails||delivered)return;
       const labels={creating:'Preparando seu Pix',pending:'Pague com Pix',delivered:'Benefícios entregues',expired:'Pix expirado',review:'Pagamento em análise'};
-      const heading=failed?'Não foi possível confirmar a situação':labels[order?.status]||(offer?.enabled?'Apoiar o beta':'Apoio indisponível');
+      const heading=creating?labels.creating:failure?'Não foi possível confirmar a situação':labels[order?.status]||(offer?.enabled?'Apoiar o beta':'Apoio indisponível');
       let html='<h2 tabindex="-1">'+heading+'</h2><p class="beta-character">'+escape(name)+(price?' · <strong>'+escape(price)+'</strong>':'')+'</p>';
-      if(failed){html+='<p>Confira a situação do pedido antes de tentar de novo.</p>'+action('refresh','Atualizar situação');}
+      if(creating){html+='<p>Aguarde a confirmação do serviço de pagamento.</p>';}
+      else if(failure){html+='<p>'+escape(failure)+'</p>'+action('refresh','Atualizar situação');}
       else if(order?.status==='review'){
         html+='<p>Aguarde a conferência deste pagamento antes de fazer outro Pix.</p>'+action('refresh','Atualizar situação');
       }else if(order?.status==='creating'){
@@ -454,31 +500,46 @@
         if(order.qrCode)html+='<label>Pix Copia e Cola<textarea rows="2" readonly>'+escape(order.qrCode)+'</textarea></label>'+action('copy','Copiar código Pix');
         if(!order.qrCode&&!png)html+='<p>O código ainda está sendo preparado.</p>';
         const end=Date.parse(order.expiresAt);if(Number.isFinite(end))html+='<p>Válido até '+escape(new Date(end).toLocaleString('pt-BR'))+'.</p>';
-        html+='<p>Depois de pagar no banco, volte aqui para acompanhar a entrega.</p>'+action('refresh','Atualizar situação');
+        html+='<p>Aguardando pagamento. Depois de pagar, acompanhe a entrega aqui.</p>'+action('refresh','Atualizar situação');
       }else if(offer?.enabled&&price){
         if(order?.status==='expired')html+='<p>O prazo do Pix anterior terminou. Você pode gerar um novo código.</p>';
         html+='<p>'+benefits+'</p><p>'+launch+'</p>'+action('create','Gerar Pix de '+escape(price));
       }else{html+='<p>As contribuições estão fechadas no momento.</p>'+action('refresh','Atualizar situação');}
       // Preserve focus and selected Pix text during identical status polls.
-      if(lastMarkup!==html){checkout.innerHTML=html;lastMarkup=html;}
+      if(lastMarkup!==html){
+        const hadFocus=checkout.contains(document.activeElement);
+        checkout.innerHTML=html;
+        lastMarkup=html;
+        if(hadFocus)checkout.querySelector('h2')?.focus({preventScroll:true});
+      }
       checkout.querySelectorAll('button').forEach(b=>{b.disabled=busy&&b.dataset.betaAction!=='copy';});
     }
     function schedule(){
       clearTimeout(timer);
-      if(shown()&&!failed&&['creating','pending'].includes(order?.status))timer=setTimeout(()=>load(),5000);
+      if(shown()&&!failure&&['creating','pending'].includes(order?.status))timer=setTimeout(()=>load(),5000);
     }
     async function load(post=false){
       if(!shown()||busy||creating)return;
+      if(post&&!canCreate())return;
       const gen=generation,id=identity();if(!id)return;
-      busy=true;failed=false;if(post)creating=true;clearTimeout(timer);render();
+      busy=true;failure='';if(post)creating=true;clearTimeout(timer);render();
       try{
         const data=post?await client.api(endpoint+'/order',{characterId:id}):await client.api(endpoint);
         if(gen!==generation||identity()!==id)return;
+        if(!data||(!post&&typeof data.enabled!=='boolean')||(post&&!data.order))throw Error('Invalid checkout response');
+        if(!post&&data.enabled&&(!data.order||data.order.status==='expired')&&!validPrice(data.amountCents))throw Error('Invalid offer amount');
         if(!post)offer=data;
         if(data.order&&data.order.characterId!==id)throw Error('Character changed');
         const before=order?.status;order=data.order||null;
         if(order?.status==='delivered'&&before!==order.status)void client.read(true).catch(()=>{});
-      }catch{if(gen===generation){failed=true;details=true;}}
+      }catch(error){if(gen===generation){
+        details=true;
+        failure=error.status===401||error.code==='session_expired'
+          ?'Entre novamente no jogo e consulte seu pedido.'
+          :post
+            ?'A resposta do Pix não chegou. Atualize a situação para recuperar a cobrança antes de tentar gerar outra.'
+            :'O serviço de pagamento não respondeu. Atualize a situação para tentar de novo.';
+      }}
       finally{
         if(post)creating=false;
         if(gen===generation){busy=false;render();schedule();}
@@ -489,11 +550,16 @@
     function hide(){generation++;busy=false;clearTimeout(timer);}
     trigger.addEventListener('click',()=>{
       if(dialog.open||disposed)return;
-      details=false;failed=false;offer=null;order=null;generation++;
+      details=false;failure='';offer=null;order=null;generation++;
       if(!poster.hasAttribute('src'))poster.src=poster.dataset.src;
-      releaseKeys?.();dialog.showModal();trigger.setAttribute('aria-expanded','true');render();if(billingEnabled)void load();else status.textContent='';
+      releaseKeys?.();dialog.showModal();trigger.setAttribute('aria-expanded','true');render();void load();
     });
-    donate.addEventListener('click',()=>{if(!billingEnabled){status.textContent='A página de recarga será disponibilizada em breve.';return;}details=true;render();checkout.querySelector('h2')?.focus();});
+    donate.addEventListener('click',()=>{
+      if(donate.disabled)return;
+      details=true;
+      void load(true);
+      checkout.querySelector('h2')?.focus({preventScroll:true});
+    });
     checkout.addEventListener('click',async event=>{
       const button=event.target.closest('[data-beta-action]');if(!button||button.disabled)return;
       if(button.dataset.betaAction==='refresh'){await load();return;}
@@ -566,7 +632,7 @@
     const betaMode=document.documentElement?.dataset?.betaSupporter;
     const attachBeta=()=>profile&&mountBetaAnnouncement(profile, [$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')], hooks.releaseKeys, client);
     let beta;
-    if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if(offer?.enabled)beta=attachBeta();}).catch(()=>{});
+    if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if(offer?.enabled||offer?.order)beta=attachBeta();}).catch(()=>{beta=attachBeta();});
     else if(betaMode!=='0')beta=attachBeta();
     root.addEventListener('pagehide',event=>event.persisted?beta?.suspend():beta?.dispose());
     let channelLabel;
@@ -890,6 +956,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
 })(globalThis);

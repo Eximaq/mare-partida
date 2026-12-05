@@ -216,7 +216,12 @@ export function createAuthHandler(options: {
         request.resume();
         if (!session) throw unauthorized();
         if(path === "/v1/hierarchy/ranking") {
-          if(request.headers["transfer-encoding"] || Number(request.headers["content-length"]??0)!==0 || [...url.searchParams.keys()].some(k=>k!=="faction") || url.searchParams.getAll("faction").length>1)throw new AuthFault(400,"invalid_request");
+          if(request.headers["transfer-encoding"] || Number(request.headers["content-length"]??0)!==0)throw new AuthFault(400,"invalid_request");
+          const keys=[...url.searchParams.keys()];
+          if(keys.length===1&&url.searchParams.get("view")==="self"){
+            reply(200,await service.hierarchyPosition(session));return;
+          }
+          if(keys.length>1||keys.some(k=>k!=="faction"))throw new AuthFault(400,"invalid_request");
           const faction=url.searchParams.has("faction")?parse(z.enum(["pirate","marine","revolutionary","government"]),url.searchParams.get("faction")):null;
           reply(200,await service.hierarchyRanking(session,faction));return;
         }

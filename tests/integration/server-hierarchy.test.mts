@@ -53,12 +53,19 @@ test('ranking is authenticated, strict, bounded, stable, public-only and uses cu
   assert.equal((await fetch(base+`/v1/characters/${a.c.id}/commands`,{method:'POST',headers:{...headers,'x-csrf-token':f.vault.csrf(a.login.token)},body:JSON.stringify({...intent,payload:{...intent.payload,power:999999}})})).status,400);
 
   for(const q of ['?faction=invalid','?ownerId=x','?limit=100','?faction=marine&faction=pirate'])assert.equal((await get(q)).status,400);
+  for(const q of ['?view=all','?view=self&faction=marine','?view=self&view=self'])assert.equal((await get(q)).status,400);
+  assert.equal((await get('?view=self','')).status,401);
+  assert.deepEqual((await get('?view=self')).body,{position:1});
   const all=await get();assert.equal(all.status,200);assert.equal(all.body.faction,null);assert.equal(all.body.leaderboard.length,2);assert.equal(all.body.leaderboard[0].player_id,a.c.id);
   assert.deepEqual(Object.keys(all.body.leaderboard[0]).sort(),['appearance96','classId','class_id','cosmetics','equipment','faction','factionId','hideHeadgear','id','level','name','player_id','portrait','power','rank_title','tier']);assert(all.body.leaderboard[0].power>0);
   assert.deepEqual(await get(),all);const marine=await get('?faction=marine');assert.equal(marine.body.leaderboard.length,1);assert.equal(marine.body.leaderboard[0].player_id,b.c.id);
   // Forging/equipping updates the projection in the same transaction; never accepts a submitted power.
   const before=all.body.leaderboard[0].power;await a.doit('attributes.allocate',{allocation:{strength:5,dexterity:0,vitality:0,intelligence:0,spirit:0}});assert((await get()).body.leaderboard[0].power>before);
   for(let i=0;i<10;i++)await actor(f);assert.equal((await get()).body.leaderboard.length,10);
+  await f.pool.query('UPDATE mare_game.character_hierarchy SET power=0 WHERE character_id=$1',[b.c.id]);
+  assert.deepEqual((await get('?view=self',b.login.token)).body,{position:12});
+  assert.deepEqual((await get('?view=self')).body,{position:1});
+
   await f.service.logout(a.login.token,'all');assert.equal((await get()).status,401);
  }finally{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
 }));
@@ -105,20 +112,29 @@ test('late promotions consume exact quantities and use highest rank without titl
  const stock=(await a.read()).originalInventory;
  await f.pool.query('UPDATE mare_game.character_hierarchy SET tier=5 WHERE character_id=$1',[a.c.id]);
  const def=commanderCoinIndex();
- const coin={id:randomUUID(),def,level:1,plus:0,rarity:'rare',locked:false,obtainedAt:0,qty:9};
+ const coin={id:randomUUID(),def,level:1,plus:0,rarity:'rare',locked:false,obtainedAt:0,qty:45};
  await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify([...stock.inventory,coin])]);
  const before=await a.read();
  assert.equal(before.hierarchy.bonusPercent,10);
- assert.equal(before.hierarchy.next.owned,9);
+ assert.equal(before.hierarchy.next.owned,45);
+ assert.equal(before.hierarchy.next.cost,15);
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify([...stock.inventory,{...coin,qty:14},{...coin,id:randomUUID(),qty:31,locked:true}])]);
+ const blocked=await a.read();
+ assert.equal(blocked.hierarchy.next.owned,14);
+ assert.equal(blocked.hierarchy.next.total,45);
+ await assert.rejects(a.doit('hierarchy.promote',{expectedTier:5}),{code:'hierarchy_items_required'});
+ assert.equal((await a.read()).hierarchy.tier,5);
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify([...stock.inventory,coin])]);
  const six=await a.input('hierarchy.promote',{expectedTier:5});
  await f.pool.query("CREATE FUNCTION mare_game.fail_paid_promotion() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture failure'; END $$; CREATE TRIGGER fail_paid_promotion BEFORE INSERT ON mare_game.hierarchy_promotions FOR EACH ROW EXECUTE FUNCTION mare_game.fail_paid_promotion()");
  await assert.rejects(a.send(six));
- assert.equal((await a.read()).hierarchy.next.owned,9);
+ assert.equal((await a.read()).hierarchy.next.owned,45);
  await f.pool.query('DROP TRIGGER fail_paid_promotion ON mare_game.hierarchy_promotions');
  assert.deepEqual(...await Promise.all([a.send(six),a.send(six)]));
  const mid=await a.read();
  assert.equal(mid.hierarchy.bonusPercent,15);
- assert.equal(mid.hierarchy.next.owned,6);
+ assert.equal(mid.hierarchy.next.owned,30);
+ assert.equal(mid.hierarchy.next.cost,30);
  await a.doit('hierarchy.promote',{expectedTier:6});
  const after=await a.read();
  assert.equal(after.hierarchy.bonusPercent,20);

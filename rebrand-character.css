@@ -13,16 +13,11 @@
 #app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop)) #dialogTitle,.v4-offer-header h2{margin:0;color:var(--v4-text);font:700 clamp(19px,2.1vw,30px)/1.15 var(--v4-display-serif, Georgia),serif}
 #app #panelOverlay.captain-hd-mode #dialogBody{background:transparent;padding:clamp(8px,1.2vw,18px)}
 #app #panelOverlay.captain-hd-mode :is(.captain-profile-banner,.captain-section,.captain-news-item,.captain-empty,.settings-nav,.settings-content){background:var(--v4-panel);border:1px solid #705a35;border-radius:8px;border-image:none;box-shadow:none}
-#app #panelOverlay.captain-hd-mode .captain-profile-banner{min-height:0;gap:14px;padding:10px 16px;grid-template-columns:auto 1fr auto}
-#app #panelOverlay.captain-hd-mode .captain-profile-avatar{width:clamp(58px,6vw,88px);height:clamp(60px,7vw,96px);border:1px solid #b39255;background:#192023;border-radius:5px}
 #app #panelOverlay.captain-hd-mode .captain-profile-avatar canvas{width:100%;height:100%;object-fit:contain}
-#app #panelOverlay.captain-hd-mode .captain-profile-name h2{font:700 clamp(20px,2.5vw,34px)/1.1 var(--v4-display-serif, Georgia),serif}
 #app #panelOverlay.captain-hd-mode :is(.captain-fact,.captain-equipment-card,.captain-setting-line,.settings-intro){background:#0e1518;border:1px solid #504633;border-radius:5px;border-image:none}
 #app #panelOverlay.captain-hd-mode .captain-tabs button{border:1px solid #826a41;border-radius:5px;background:#141818;color:#eee2c6}
 #app #panelOverlay.captain-hd-mode .captain-tabs :is([aria-pressed=true],.active){border-color:#eac173;background:linear-gradient(#624923,#382b19)}
 @media(min-width:850px){
- #app #panelOverlay.captain-hd-mode .captain-profile:has(.captain-rank-section){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
- #app #panelOverlay .captain-profile:has(.captain-rank-section)>:is(header,nav,.captain-section:first-of-type){grid-column:1/-1}
  #app #panelOverlay.captain-hd-mode .captain-equipment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 #app #panelOverlay .dialog:has(#profileAppearanceBlocked){height:auto;max-width:520px}
@@ -256,10 +251,6 @@
 .confirmation-guidance ul li::marker { color: #f8cf74; }
 .haki-requirements-v4 .confirmation-card footer button { min-height: max(44px, calc(72 * var(--haki-scale))); }
 @media (min-width: 1024px) {
-  #app #panelOverlay.captain-hd-mode .captain-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #app #panelOverlay.captain-hd-mode .captain-facts .captain-fact:last-child { grid-column: span 2; }
-  #app #panelOverlay.captain-hd-mode :is(.captain-rank-facts,.captain-combat-facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #app #panelOverlay.captain-hd-mode .captain-rank-facts > p { grid-column: 1/-1; }
   #cobyOfferDialog.coby-offer-dialog { width: min(1360px, 88.55vw); }
   #cobyOfferDialog .v4-offer-header { min-height: clamp(54px, 5vw, 76px); padding-inline: 21px; }
   #cobyOfferDialog .v4-offer-header h2 { font-size: clamp(27px, 2.6vw, 40px); padding-left: 46px; }
@@ -300,31 +291,6 @@
     font: 700 clamp(25px, 2.6vw, 40px)/1.2 var(--v4-display-serif, Georgia),serif;
     color: #fff1cd;
   }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-avatar {
-    width: clamp(84px, 10vw, 154px);
-    height: clamp(84px, 10vw, 154px);
-  }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-name h2 { font-size: clamp(27px, 2.9vw, 44px); }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-name > span { font-size: clamp(15px, 1.4vw, 21px); }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] :is(.captain-section, .captain-profile-banner) {
-    padding: clamp(8px, 1.05vw, 16px);
-    border: 1px solid #af8b4f;
-  }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-section-head {
-    margin-bottom: 8px;
-    border-bottom-color: #8c7148;
-  }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-section-head h3 { font-size: clamp(22px, 2.1vw, 32px); }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-section-head p { font-size: clamp(13px, 1.28vw, 19px); }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] #dialogBody .captain-fact {
-    min-height: clamp(53px, 5.1vw, 78px);
-    border-color: #896740;
-    padding-inline: clamp(9px, 1.25vw, 19px);
-  }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-fact .captain-icon { width: 34px; height: 34px; }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-fact small { font-size: clamp(13px, 1.21vw, 18px); }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-fact strong { font-size: clamp(17px, 1.67vw, 25px); }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-tabs button { min-height: 55px; font-size: clamp(15px, 1.45vw, 22px); }
   #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] .captain-settings {
     grid-template-columns: clamp(252px, 22vw, 338px) minmax(0, 1fr);
   }
@@ -354,7 +320,6 @@
   .haki-requirements-v4 .confirmation-guidance li + li { margin-top: 8px; }
   .confirmation-overlay.haki-requirements-v4 .confirmation-card > footer { padding: 15px 25px 24px; }
   #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=settings] > .dialog { translate: 0 -44px; }
-  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] > .dialog { translate: 0 -8px; }
 }
 #app #panelOverlay.hud-density.captain-hd-mode:is([data-ui-panel=myprofile], [data-ui-panel=settings]) {
   --glass-type: "Source Sans 3", "Segoe UI", sans-serif;

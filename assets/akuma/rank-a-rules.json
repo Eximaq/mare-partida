@@ -104,7 +104,7 @@
         "cost": 35,
         "cooldown": 14,
         "icon_path": "assets/akuma/bari/skill-1.png",
-        "description": "350% contusão em linha de 4 tiles; arrasto e +100% ao colidir, com stun de 1,5s.",
+        "description": "Alvo selecionado — alcance de 4 tiles. Causa 350% de dano físico, arrasta e aplica +100% de dano e atordoamento de 1,5 s ao colidir.",
         "damage_type": "physical"
       },
       {
@@ -122,10 +122,13 @@
         "cost": 40,
         "cooldown": 18,
         "icon_path": "assets/akuma/bari/skill-3.png",
-        "description": "Barreira de 4 tiles: 300% impacto total por vítima e silêncio durante o arrasto.",
+        "description": "Alvo selecionado — alcance de 4 tiles. Causa 300% de dano físico e silencia durante o arrasto.",
         "damage_type": "physical"
       }
-    ]
+    ],
+    "rangeTiles": 4,
+    "barrierSpeed": 640,
+    "barrierLifetime": 0.7
   },
   "doku": {
     "id": "akuma_doku_doku",

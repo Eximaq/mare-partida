@@ -10,7 +10,7 @@ const MareHierarchy=(()=>{
   };
   const lockedMessage='A promoção para o nível 8 aguarda um item futuro.';
   const coin=Object.freeze({id:'commander-coin',name:'Moeda do Comandante',kind:'commander-coin',slot:'material',rarity:'rare',fixedRarity:true,tradable:true,attack:0,defense:0,hp:0,icon_path:'assets/ui/items-hd/commander-coin.webp',description:'Obtida por participação efetiva na Guerra dos Reinos. Utilizada nas promoções da Hierarquia dos Mares para os níveis 6 e 7.'});
-  const costs=Object.freeze({6:3,7:6});
+  const costs=Object.freeze({6:15,7:30});
   const bonuses=Object.freeze([1,2,4,8,10,15,20,30]);
   const bonus=tier=>bonuses[tier-1]??0;
   const asset=(faction,tier)=>'assets/ui/hierarchy/'+faction+'-'+tier+'.png';

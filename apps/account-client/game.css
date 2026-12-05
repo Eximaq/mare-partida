@@ -105,20 +105,11 @@ body.online-game #devLauncher { display:none!important; }
 #betaAnnouncementDialog .beta-art { position: relative; width: 100%; aspect-ratio: 1; }
 #betaAnnouncementDialog .beta-art img { display: block; width: 100%; height: auto; image-rendering: auto; }
 #betaAnnouncementDialog .beta-donate {
-  /* The supplied poster is 1254×1254. The octagonal call to action is around x=246..1010, y=1040..1211. */
-  position: absolute;
-  inset: 82.94% 19.46% 3.43% 19.62%;
-  clip-path: polygon(8% 0, 92% 0, 100% 27%, 100% 73%, 92% 100%, 8% 100%, 0 73%, 0 27%);
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
   cursor: pointer;
   touch-action: manipulation;
 }
-#betaAnnouncementDialog .beta-donate:focus-visible { background: #fff0b92d; outline: 2px solid #fff0b9; outline-offset: -4px; }
+#betaAnnouncementDialog .beta-donate:disabled { cursor: wait; }
+#betaAnnouncementDialog .beta-donate:focus-visible { outline: 2px solid #fff0b9; outline-offset: 2px; }
 #betaAnnouncementDialog .beta-status {
   min-height: 16px;
   margin: 6px 0 0;
@@ -130,10 +121,10 @@ body.online-game #devLauncher { display:none!important; }
 #betaAnnouncementDialog { background:#17191ee8; border:1px solid #c2a36078; color:#f5ebd2; backdrop-filter:blur(12px); }
 #betaAnnouncementDialog :is(.beta-art,.beta-checkout,.beta-delivered-art)[hidden] { display:none; }
 #betaAnnouncementDialog .beta-delivered-art { display:block; width:100%; height:auto; object-fit:contain; image-rendering:auto; }
-#betaAnnouncementDialog.beta-checkout-open { width:min(25rem,calc(100dvw - 24px)); padding:16px; }
+#betaAnnouncementDialog.beta-checkout-open { box-sizing:border-box; width:min(25rem,calc(100dvw - 24px)); max-height:calc(100dvh - 24px); padding:16px; overflow:auto; }
 #betaAnnouncementDialog .beta-checkout { padding:4px; display:grid; gap:7px; }
 #betaAnnouncementDialog .beta-checkout h2 { margin:0; padding-inline-end:34px; font-size:1.16rem; }
 #betaAnnouncementDialog .beta-checkout p { margin:0; }
-#betaAnnouncementDialog .beta-qr { width:min(13rem,100%); height:auto; justify-self:center; background:white; }
+#betaAnnouncementDialog .beta-qr { width:min(13rem,100%); height:auto; justify-self:center; background:white; image-rendering:pixelated; }
 #betaAnnouncementDialog textarea { width:100%; }
 #betaAnnouncementDialog,#betaAnnouncementDialog button { cursor:url("/assets/ui/pirate-cursor.png") 2 2, auto; }

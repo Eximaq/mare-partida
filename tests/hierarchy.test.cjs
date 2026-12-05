@@ -31,14 +31,16 @@ test('ranking global desempata por patamar, nível e poder',()=>{
   assert.deepEqual(H.ranking(players).map(p=>p.player_id),['x','d','c','a','b']);
 });
 
-test('as duas promoções usam uma moeda e mantêm o requisito de nível',()=>{
-  assert.equal(H.next(5,134,3).state,'level');
-  assert.deepEqual([H.next(5,135,2).state,H.next(5,135,3).state],['items','ready']);
-  assert.deepEqual([H.next(6,170,5).state,H.next(6,170,6).state],['items','ready']);
+test('as promoções cobram 15 e 30 moedas e mantêm os requisitos de nível',()=>{
+  assert.equal(H.next(5,134,15).state,'level');
+  assert.equal(H.next(6,169,30).state,'level');
+  assert.deepEqual([H.next(5,135,14).state,H.next(5,135,15).state],['items','ready']);
+  assert.deepEqual([H.next(6,170,29).state,H.next(6,170,30).state],['items','ready']);
   assert.equal(H.next(7,200,99).state,'locked');
   const existing=H.migrate({factionId:'pirate',hierarchyTier:8});
   assert.equal(existing.hierarchyTier,8);
   assert.equal(H.bonus(8),30);
+  for(const tier of [6,7])assert.equal(H.migrate({factionId:'marine',hierarchyTier:tier}).hierarchyTier,tier);
 });
 
 test('aplica uma única escala final a atributos e conserva os tetos',()=>{

@@ -4,6 +4,14 @@
  const ids=['akuma_bari_bari','akuma_doku_doku','akuma_ito_ito'],EPS=1e-8;
  const has=id=>ids.includes(id),live=m=>m&&m.alive!==false&&m.hp>0&&!m.returning&&!m.isUntargetable&&!m.isInvulnerable;
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),A=()=>root.MareRankA;
+ const bariRules=()=>{
+  if(!root.MareRankAData&&typeof module!=='undefined')require('./rank-a-data.js');
+  return root.MareRankAData.rules.bari;
+ };
+ const mapData=()=>root.MareLobbyMapData||(typeof module!=='undefined'?require('./lobby-map-data.js'):null);
+ const bariRange=()=>bariRules().rangeTiles*mapData().tileSize;
+ const bariTargeted=(fruit,key)=>fruit===ids[0]&&['1','3'].includes(String(key));
+ const unit=(a,b,fallback)=>{const d=dist(a,b);return d>EPS?[(b.x-a.x)/d,(b.y-a.y)/d]:fallback;};
  const state=s=>s.expansion ||= {jobs:[],fields:[],dots:[],dome:null,seq:0};
  const attackBlocked=(m,t)=>(m.rankASilenceUntil||0)>t||(m.rankABlindUntil||0)>t;
  const dragged=(m,t)=>(m.rankADragUntil||0)>t;
@@ -14,13 +22,19 @@
  const parasiteFrame=age=>age<5?24:Math.min(28,25+Math.floor((age-5)/.083));
  function valid(s,c){
   if(!has(c.fruit)||!['1','2','3'].includes(String(c.key)))return false;
-  if(c.fruit==='akuma_bari_bari'||c.fruit==='akuma_doku_doku'&&c.key==='3'||c.fruit==='akuma_ito_ito'&&c.key==='3')return true;
+  if(bariTargeted(c.fruit,c.key)){
+   const t=c.target;
+   if(!live(t)||t.id==null||!c.enemies.includes(t))return false;
+   const distance=dist(c.hero,t);
+   return Number.isFinite(distance)&&(c.bariTargetId===t.id||distance<=bariRange()+EPS&&c.clear(c.hero,t));
+  }
+  if(c.fruit===ids[0]||c.fruit===ids[1]&&c.key==='3'||c.fruit===ids[2]&&c.key==='3')return true;
   if(c.fruit==='akuma_doku_doku'&&c.key==='2')return !c.target||live(c.target);
   return live(c.target)&&dist(c.hero,c.target)<=(c.fruit==='akuma_ito_ito'?320:256)&&c.clear(c.hero,c.target);
  }
  function emit(c,j,m,power,mult,magic=false,absolute=false,event='initial',dot=false){
   if(!live(m))return;const amount=dot?power:(c.damage||A().damage)(m,power,mult,magic,magic?j.magicPen:j.pen,absolute);
-  c.hit(m,amount,{kind:j.kind,token:j.token,wear:j.wear,eventKey:event,impactPoint:j.point,dot,ignoreAllMitigation:absolute,exclusive:true});
+  c.hit(m,amount,{kind:j.kind,token:j.token,wear:j.wear,eventKey:event,impactPoint:j.point,...(j.kind==='bariPush'||j.kind==='bariCharge'?{effectAge:j.last-j.started}:{}),dot,ignoreAllMitigation:absolute,exclusive:true});
  }
  function poison(e,j,m,now,kind,power,count,interval=1){
   if(kind==='bleed'){const old=e.dots.find(d=>d.cast===j.id&&d.targetId===m.id&&d.kind===kind);if(old){old.until=now+4;return;}}
@@ -36,26 +50,65 @@
   const kind=bari?(c.key==='1'?'bariPush':'bariCharge'):doku?({1:'hydra',2:'gasBomb',3:'redPoison'})[c.key]:({1:'tamaito',2:'parasite',3:'overheat'})[c.key],direction=A().direction(c.hero);
   const j={id:++e.seq,kind,started:now,origin:{x:c.hero.x,y:c.hero.y},point:c.target?{x:c.target.x,y:c.target.y}:{x:c.hero.x+direction[0]*192,y:c.hero.y+direction[1]*192},direction,targetId:c.target?.id,token:c.token,wear:c.wear,physical:c.stats.physical,elemental:c.stats.elemental,attack:c.stats.attack??c.stats.physical,pen:c.stats.penetration||0,magicPen:c.stats.magicPen||0,hits:new Set(),walls:new Set(),distance:0,next:0,shots:[]};
   if(kind==='gasBomb'){const d=dist(j.origin,j.point);if(d>192){j.point={x:j.origin.x+(j.point.x-j.origin.x)*192/d,y:j.origin.y+(j.point.y-j.origin.y)*192/d};}j.point=clipPoint(c,j.origin,j.point);j.duration=dist(j.origin,j.point)/640;}
-  if(kind==='bariPush'||kind==='bariCharge')j.limit=dist(j.origin,clipPoint(c,j.origin,{x:j.origin.x+direction[0]*256,y:j.origin.y+direction[1]*256}));
+  if(bari){
+   Object.assign(j,j.origin,{last:now,until:now+bariRules().barrierLifetime,range:bariRange()});
+   j.direction=unit(j,j.point,direction);
+  }
   if(kind==='redPoison')j.point={x:Math.floor(c.hero.x/64)*64+32,y:Math.floor(c.hero.y/64)*64+32};
   if(kind==='parasite'){c.target.rankAStunUntil=Math.max(c.target.rankAStunUntil||0,now+5);c.target.telegraph=null;c.target.moving=0;}
   e.jobs.push(j);if(e.jobs.length>32)e.jobs.shift();return true;
+ }
+ function stepBarrier(j,c,target){
+  if(!live(target)||!Number.isFinite(j.last)||!Number.isFinite(dist(j,target)))return false;
+  const now=Math.min(c.now,j.until),speed=bariRules().barrierSpeed;
+  let travel=Math.max(0,now-j.last)*speed;
+  j.last=now;
+  if(!j.hit){
+   const remaining=dist(j,target),advance=Math.min(remaining,travel);
+   j.direction=unit(j,target,j.direction);
+   const [dx,dy]=j.direction,point={x:j.x+dx*advance,y:j.y+dy*advance};
+   if(!c.clear(j,point))return false;
+   Object.assign(j,point);
+   j.distance+=advance;
+   if(remaining>advance+EPS)return c.now<j.until;
+   j.hit=true;
+   j.point=point;
+   emit(c,j,target,j.physical,j.kind==='bariPush'?3.5:3);
+   if(!live(target))return false;
+   j.dragRemaining=Math.max(0,j.range-j.distance);
+   travel-=advance;
+  }
+  if(j.dragRemaining>EPS){
+   const [dx,dy]=j.direction,advance=Math.min(travel,j.dragRemaining);
+   if(advance>EPS){
+    const moved=c.move?.(target,dx*advance,dy*advance)??0;
+    j.x=target.x;
+    j.y=target.y;
+    j.dragRemaining=Math.max(0,j.dragRemaining-advance);
+    if(moved+1<advance){
+     j.dragRemaining=0;
+     if(j.kind==='bariPush'){
+      emit(c,j,target,j.physical,1,false,false,'wall');
+      target.rankAStunUntil=Math.max(target.rankAStunUntil||0,c.now+1.5);
+      target.telegraph=null;
+     }
+    }
+   }
+   const ends=now+Math.min(j.until-now,j.dragRemaining/speed);
+   target.rankADragUntil=ends;
+   if(j.kind==='bariCharge'){
+    target.rankASilenceUntil=ends;
+    target.telegraph=null;
+   }
+  }
+  return c.now<j.until;
  }
  function step(s,c){
   const e=s.expansion;if(!e)return;
   if(e.dome&&!domeActive(s,c.now))e.dome=null;if(domeActive(s,c.now))cleanseControl(c.hero);
   e.jobs=e.jobs.filter(j=>{
    const age=c.now-j.started,m=c.enemies.find(m=>m.id===j.targetId);
-   if(j.kind==='bariPush'||j.kind==='bariCharge'){
-    const length=Math.min(j.limit,Math.max(0,age)*640),[dx,dy]=j.direction;
-    for(const target of c.enemies){if(!live(target))continue;const x=target.x-j.origin.x,y=target.y-j.origin.y,along=x*dx+y*dy,side=Math.abs(x*dy-y*dx);
-     if(!j.hits.has(target.id)&&along>=-EPS&&along<=length+EPS&&side<=48&&c.clear(j.origin,target)){j.hits.add(target.id);emit(c,j,target,j.physical,j.kind==='bariPush'?3.5:3);}
-     if(!j.hits.has(target.id)||!live(target))continue;
-     const alongNow=(target.x-j.origin.x)*dx+(target.y-j.origin.y)*dy,step=Math.max(0,length-alongNow);
-     if(step>EPS){const moved=c.move?c.move(target,dx*step,dy*step):0;if(moved+1<step&&!j.walls.has(target.id)&&j.kind==='bariPush'){j.walls.add(target.id);emit(c,j,target,j.physical,1,false,false,'wall');target.rankAStunUntil=Math.max(target.rankAStunUntil||0,c.now+1.5);target.telegraph=null;}}
-     target.rankADragUntil=j.started+.4;if(j.kind==='bariCharge'){target.rankASilenceUntil=j.started+.4;target.telegraph=null;}
-    }j.distance=length;return age<.4;
-   }
+   if(j.kind==='bariPush'||j.kind==='bariCharge')return stepBarrier(j,c,m);
    if(j.kind==='hydra'){
     if(!live(m))return false;if(!j.hit&&age+EPS>=.8){j.hit=true;emit(c,j,m,j.elemental,2.5,true);poison(e,j,m,c.now,'severe',j.attack*.2,5);m.rankAPoisonSlowUntil=Math.max(m.rankAPoisonSlowUntil||0,c.now+5);}return age<1.427;
    }
@@ -85,7 +138,7 @@
   e.dots=e.dots.filter(d=>{const target=c.enemies.find(m=>m.id===d.targetId);if(!live(target))return false;while(d.left>0&&d.next<=c.now+EPS&&d.next<=d.until+EPS){emit(c,d,target,d.power,1,true,true,'dot:'+d.kind+':'+(++d.tick),true);d.left--;d.next++;}return d.left>0;});
  }
  function clear(s,enemies){if(!s.expansion)return;s.expansion={jobs:[],dots:[],fields:[],dome:null,seq:0};for(const m of enemies)for(const key of ['rankASilenceUntil','rankADragUntil','rankABlindUntil','rankAPoisonSlowUntil'])delete m[key];}
- function draw(ctx,s,now,enemies,layer,paint,effects,hero,visual=null){
+ function draw(ctx,s,now,enemies,layer,paint,effects,hero,visual=null,clear=null){
   const e=s.expansion;if(!e)return;
   const f=(key,age,rate=1)=>Math.floor(Math.max(0,age)*1000*rate/83)%effects[key].frames.length;
   if(layer!=='back'&&domeActive(s,now)&&hero){ctx.save();ctx.globalAlpha=.38;paint(ctx,'bariDome',f('bariDome',now-e.dome.started),hero.x,hero.y-48,150,150);ctx.restore();}
@@ -106,7 +159,19 @@
     else if(j.kind==='tamaito'&&m&&layer!=='back'){for(const shot of j.shots){const d=dist(j.origin,m),a=now-shot.released;if(!shot.hit){const k=Math.min(1,a*1000/Math.max(1,d));visual(ctx,'ito','tamaito',Math.floor(a*60)%24,j.origin.x+(m.x-j.origin.x)*k,j.origin.y+(m.y-j.origin.y)*k-32,96,36,Math.atan2(m.y-j.origin.y,m.x-j.origin.x));}else if(a-d/1000>=0&&a-d/1000<.16)visual(ctx,'ito','tamaito-impact',Math.floor((a-d/1000)/.016),m.x,m.y-32);}}
     continue;
    }
-   if(j.kind==='bariPush'||j.kind==='bariCharge')paint(ctx,j.kind,Math.min(28,Math.floor(age/.7*29)),j.origin.x+dx*j.distance,j.origin.y+dy*j.distance-40,128,128,Math.atan2(dy,dx)+(j.kind==='bariCharge'?Math.PI/4:0));
+   if(j.kind==='bariPush'||j.kind==='bariCharge'){
+    if(!live(m)||!Number.isFinite(j.x)||now>=j.until)continue;
+    const frames=effects[j.kind].frames.length;
+    const frame=Math.min(frames-1,Math.floor(Math.max(0,age)/(j.until-j.started)*frames));
+    let x=j.x,y=j.y,angle=Math.atan2(dy,dx);
+    // The world snapshot owns hit and movement. Advance only the art between snapshots.
+    if(clear&&!j.hit&&now>j.last){
+     const [ax,ay]=unit(j,m,j.direction),advance=Math.min(dist(j,m),(now-j.last)*bariRules().barrierSpeed);
+     const point={x:x+ax*advance,y:y+ay*advance};
+     if(clear(j,point)){x=point.x;y=point.y;angle=Math.atan2(ay,ax);}
+    }
+    paint(ctx,j.kind,frame,x,y-40,128,128,angle+(j.kind==='bariCharge'?Math.PI/4:0));
+   }
    else if(j.kind==='hydra'&&m)paint(ctx,'hydra',Math.min(40,Math.floor(age/.8*23)),m.x-(dx<0?-60:60),m.y-64,164,156,0,dx<0);
    else if(j.kind==='gasBomb'){const p=Math.min(1,age/Math.max(.001,j.duration));paint(ctx,'gasBomb',j.hit?Math.min(32,8+Math.floor((now-j.impact)/.8*25)):Math.min(7,Math.floor(p*8)),j.origin.x+(j.point.x-j.origin.x)*p,j.origin.y+(j.point.y-j.origin.y)*p-32,88,82);}
    else if(j.kind==='redPoison'){const size=384*Math.min(1,age/.6);ctx.save();ctx.globalAlpha=.65;paint(ctx,'redPoison',f('redPoison',age),j.point.x,j.point.y-55,size,size);ctx.restore();}
@@ -117,5 +182,5 @@
   if(layer!=='front'){for(const field of e.fields){ctx.save();ctx.globalAlpha=.65;for(const p of field.tiles)paint(ctx,'poison',f('poison',now-field.started),p.x,p.y-12,64,64);ctx.restore();}}
   if(layer!=='back'){const targets=new Set(e.dots.filter(d=>d.kind!=='bleed').map(d=>d.targetId));for(const id of targets){const m=enemies.find(m=>m.id===id);if(m)paint(ctx,'poison',f('poison',now),m.x,m.y-28,48,48);}}
  }
- const api={has,state,valid,cast,step,clear,draw,protect,domeActive,attackBlocked,dragged,slowFactor,parasiteFrame,cleanseControl,attackTags};root.MareRankAExpansion=api;if(typeof module!=='undefined')module.exports=api;
+ const api={has,bariRange,bariTargeted,state,valid,cast,step,clear,draw,protect,domeActive,attackBlocked,dragged,slowFactor,parasiteFrame,cleanseControl,attackTags};root.MareRankAExpansion=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

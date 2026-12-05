@@ -55,11 +55,11 @@
   const button=(label,action,id='',opts={})=>'<button type="button" class="social-button'+(opts.primary?' social-primary':'')+'"'+attr('data-social-action',action)+attr('data-social-id',id)+(opts.disabled?' disabled':'')+(opts.title?attr('title',opts.title):'')+(opts.label?attr('aria-label',opts.label):'')+'>'+(opts.icon?friendIcon(opts.icon):tradeActionIcon[action]?tradeIcon(tradeActionIcon[action]):'')+esc(opts.icon&&opts.label?'':label)+'</button>';
   const blank=text=>'<p class="social-empty">'+esc(text)+'</p>';
   const sections = [
-    ['friends','Amigos','Solicitações e lista de amigos.'],
-    ['mail','Correio','Entregas e recompensas oficiais.'],
-    ['trade','Trocas','Negocie itens com outro jogador.'],
+    ['friends','Amigos'],
+    ['mail','Correio'],
+    ['trade','Trocas'],
   ];
-  const menu=()=>sections.map(([id,label,hint])=>'<button type="button" role="menuitem" data-social-open="'+id+'"><img src="'+icons[id]+'" alt="" draggable="false"><span><b>'+label.toUpperCase()+'</b><small>'+hint+'</small></span><span class="social-badge" data-social-badge="'+id+'" hidden></span></button>').join('');
+  const menu=()=>sections.map(([id,label])=>'<button type="button" role="menuitem" data-social-open="'+id+'"><img src="'+icons[id]+'" alt="" draggable="false"><span><b>'+label+'</b></span><span class="social-badge" data-social-badge="'+id+'" hidden></span></button>').join('');
   function portrait(p,source='social'){
     const target=source==='crew'?'data-crew-portrait':source==='hierarchy'?'data-hierarchy-portrait':'data-social-portrait';
     const initial=Array.from(p.name||'')[0]||'';
