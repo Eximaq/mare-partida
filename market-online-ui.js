@@ -185,6 +185,7 @@
       ]);
     }
     function wallet() {
+      if(view==='savings'||view==='bank')return '';
       const wallet = model?.wallet;
       if(view==='exchange')return '<dl class="market-wallet">'+
         [['Berry disponível',wallet?.available,'berry'],['Kairoseki disponível',model?.kairosekiAvailable,'kairoseki']]
@@ -670,7 +671,11 @@
       }
       if (action==='help') {help=!help; paint({keepScroll:true});body.querySelector('[data-market-action="help"]')?.focus({preventScroll:true});}
       if (action==='retry') void refresh();
-      if (action==='exchange-mode')changeFilters({...filters.exchange,exchangeMode:id});
+      if (action==='exchange-mode'&&filters.exchange.exchangeMode!==id){
+        exchangeDraft.offered=id==='buy'?'berry':'kairoseki';
+        exchangeDraft.give='';exchangeDraft.want='';
+        changeFilters({...filters.exchange,exchangeMode:id});
+      }
       if (action==='exchange-cancel'){
         const row=model?.ownOffers?.find(entry=>entry.id===id);
         if(row)confirm('Cancelar oferta','A reserva restante será devolvida à carteira.','CANCELAR OFERTA',
