@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const { chromium } = require('playwright');
+const {assertHudHeading, headingViewports} = require('./hud-heading-browser-asserts.cjs');
 
 async function verify() {
   const url = new URL(process.env.MARE_TEST_URL);
@@ -45,6 +47,25 @@ async function verify() {
     assert.equal(await confirmation.evaluate(el => getComputedStyle(el).borderImageSource), 'none');
     await confirmation.locator('[data-confirm-accept]').click();
     await page.locator('#startOverlay').waitFor({ state: 'hidden' });
+    // Use the real game windows and the built Pages cascade, including the
+    // inventory's separate heading. Capture the old design before a RED failure.
+    if (await page.locator('#panelOverlay').isVisible()) await page.locator('#closePanel').click();
+    const out = process.env.MARE_QA_DIR || path.join(__dirname, '../tmp/event-announcements');
+    for (const panel of [
+      {name:'personagem', text:'Personagem', header:'#panelOverlay .dialog-header', title:'#dialogTitle', close:'#closePanel'},
+      {name:'inventario', text:'Inventário', header:'#panelOverlay .op-topbar', title:'#panelOverlay .op-title-banner h2', close:'#panelOverlay [data-close-panel]'},
+    ]) {
+      if (panel.name === 'personagem') {
+        await page.locator('#characterMenuTrigger').click();
+        await page.locator('[data-character-section="status"]').click();
+      } else await page.locator('#mainMenu [data-panel="inventory"]').click();
+      for (const viewport of headingViewports) {
+        await page.setViewportSize(viewport);
+        await assertHudHeading(page, {...panel, dialog:'#panelOverlay > .dialog', out});
+      }
+      await page.locator(panel.close).click();
+    }
+    await page.setViewportSize(headingViewports[0]);
     await page.locator('#characterMenuTrigger').click();
     await page.locator('[data-character-section="hierarchy"]').click();
     await page.locator('.hierarchy-board-status').waitFor();
@@ -57,7 +78,7 @@ async function verify() {
     assert.equal(name, 'Nauta Local');
     assert.deepEqual(backendRequests, []);
     assert.deepEqual(pageErrors, []);
-    console.log('Pages local: criação, confirmação, hierarquia e save após recarga passaram sem acesso à API.');
+    console.log('Pages local: criação, cabeçalhos de personagem/inventário em 3 larguras, hierarquia e save após recarga passaram sem acesso à API.');
   } finally {
     await browser.close();
   }
