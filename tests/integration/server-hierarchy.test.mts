@@ -53,12 +53,19 @@ test('ranking is authenticated, strict, bounded, stable, public-only and uses cu
   assert.equal((await fetch(base+`/v1/characters/${a.c.id}/commands`,{method:'POST',headers:{...headers,'x-csrf-token':f.vault.csrf(a.login.token)},body:JSON.stringify({...intent,payload:{...intent.payload,power:999999}})})).status,400);
 
   for(const q of ['?faction=invalid','?ownerId=x','?limit=100','?faction=marine&faction=pirate'])assert.equal((await get(q)).status,400);
+  for(const q of ['?view=all','?view=self&faction=marine','?view=self&view=self'])assert.equal((await get(q)).status,400);
+  assert.equal((await get('?view=self','')).status,401);
+  assert.deepEqual((await get('?view=self')).body,{position:1});
   const all=await get();assert.equal(all.status,200);assert.equal(all.body.faction,null);assert.equal(all.body.leaderboard.length,2);assert.equal(all.body.leaderboard[0].player_id,a.c.id);
   assert.deepEqual(Object.keys(all.body.leaderboard[0]).sort(),['appearance96','classId','class_id','cosmetics','equipment','faction','factionId','hideHeadgear','id','level','name','player_id','portrait','power','rank_title','tier']);assert(all.body.leaderboard[0].power>0);
   assert.deepEqual(await get(),all);const marine=await get('?faction=marine');assert.equal(marine.body.leaderboard.length,1);assert.equal(marine.body.leaderboard[0].player_id,b.c.id);
   // Forging/equipping updates the projection in the same transaction; never accepts a submitted power.
   const before=all.body.leaderboard[0].power;await a.doit('attributes.allocate',{allocation:{strength:5,dexterity:0,vitality:0,intelligence:0,spirit:0}});assert((await get()).body.leaderboard[0].power>before);
   for(let i=0;i<10;i++)await actor(f);assert.equal((await get()).body.leaderboard.length,10);
+  await f.pool.query('UPDATE mare_game.character_hierarchy SET power=0 WHERE character_id=$1',[b.c.id]);
+  assert.deepEqual((await get('?view=self',b.login.token)).body,{position:12});
+  assert.deepEqual((await get('?view=self')).body,{position:1});
+
   await f.service.logout(a.login.token,'all');assert.equal((await get()).status,401);
  }finally{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
 }));

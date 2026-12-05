@@ -63,6 +63,12 @@ nome, facção, classe, nível, poder e patamar. O cliente online usa a mesma pr
 oficial da facção. Não recebe PNG/base64 nem expõe conta, e-mail, sessão, saldo,
 atributos ou inventário. O endpoint legado de sincronização não é usado online.
 
+`GET /v1/hierarchy/ranking?view=self` retorna a posição geral do personagem da
+sessão, inclusive fora do Top 10. Meu Perfil consulta essa posição ao abrir a
+Visão geral e oferece acesso à Hierarquia pelo próprio cartão. A ordenação é
+compartilhada com o ranking público. A consulta retorna apenas a posição e usa
+a conta autenticada para localizar o personagem.
+
 O poder do ranking é uma projeção dos atributos/equipamentos/talentos permanentes
 calculados pelo backend, atualizada na mesma transação das mutações e ao ler o
 próprio personagem. Buffs temporários não alteram a classificação. O nível vem

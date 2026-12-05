@@ -23,7 +23,7 @@ import {chatSuggestions,portMessages,readChatAttention,sendChatMessage,type Chan
 import {readLobby} from '../characters/lobby.js';
 import {initializeProfile,readProfile} from '../characters/profile.js';
 import {readFruits} from '../characters/fruits.js';
-import {readHierarchy,hierarchyRanking} from '../characters/hierarchy.js';
+import {readHierarchy,hierarchyRanking,hierarchyPosition} from '../characters/hierarchy.js';
 import {hakiView} from '../characters/haki.js';
 import {readDungeons,lifetimeGold} from '../characters/dungeons.js';
 import {readPrison} from '../characters/prison.js';
@@ -333,6 +333,7 @@ export class AuthService {
     });
   }
   async hierarchyRanking(token:string,faction:string|null){return this.withSession(token,"play",client=>hierarchyRanking(client,faction));}
+  async hierarchyPosition(token:string){return this.withSession(token,'play',(client,row)=>hierarchyPosition(client,row.account_id));}
   async marketState(token:string,id:string,query:MarketRead){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);

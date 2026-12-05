@@ -6,7 +6,7 @@
  const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced']};
  let prefs={...defaults},journal=[],journalState='idle',ctx=null,redraw=()=>{},setReducedFX=()=>{},drawPortrait=()=>false;
  let journalOwner=null,serverJournal=[],journalRequest=null,journalCursor=null,journalRefreshAt=0,journalArchived=false;
- let journalPage=null,journalReader=null;
+ let journalPage=null,journalReader=null,profileRanking=null;
  let selectedJournal='all',settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
  try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='largerText'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
@@ -131,7 +131,32 @@
  function field(label,value,i='',key=''){return '<div class="captain-fact">'+(i?icon(i):'')+'<div><small>'+E(label)+'</small><strong'+(key?' data-profile-value="'+key+'"':'')+'>'+E(value)+'</strong></div></div>';}
  const sectionHead=(title,note,i)=>'<header class="captain-section-head">'+icon(i)+'<h3>'+E(title)+'</h3>'+(note?'<p>'+E(note)+'</p>':'')+'</header>';
  function title(g){return ctx.title||root.MareHierarchy?.title?.(g.factionId,g.hierarchyTier)||'Aventureiro';}
- function metricValues(g,s){return {level:fmt(g.level),className:ctx.className||g.classId,power:fmt(s.power),play:ctx.online&&!g.onlineMetrics?'Não registrado':clock(g.totalPlay),created:date(g.created),title:title(g),bounty:ctx.bounty!=null?fmt(ctx.bounty)+' Berry':'—',kills:fmt(g.stats?.kills),damage:ctx.online&&!g.onlineMetrics?'Não registrado':fmt(g.stats?.damage),berry:fmt(g.stats?.goldEarned)};}
+ function metricValues(g,s){return {level:fmt(g.level),className:ctx.className||g.classId,power:fmt(s.power),play:ctx.online&&!g.onlineMetrics?'Não registrado':clock(g.totalPlay),created:date(g.created),title:title(g),bounty:ctx.bounty!=null?fmt(ctx.bounty)+' Berry':'—'};}
+ function rankingLabel(){
+  if(!ctx.online)return 'Só no online';
+  return profileRanking&&profileRanking.id===ctx.game.characterId?profileRanking.text:'Consultando…';
+ }
+ async function loadProfileRanking(){
+  const output=document.querySelector('[data-profile-ranking-value]');
+  const id=ctx.game.characterId;
+  if(!output||!ctx.online||!id||!root.MareGameSession?.api)return;
+  if(profileRanking?.id===id&&Date.now()<profileRanking.until)return;
+  const pending={id,text:'Consultando…',until:Infinity};
+  profileRanking=pending;
+  output.textContent=pending.text;
+  try{
+   const {position}=await root.MareGameSession.api('/v1/hierarchy/ranking?view=self');
+   pending.text=position===null?'Sem classificação':Number.isSafeInteger(position)&&position>0?'#'+fmt(position)+' geral':'Indisponível';
+  }catch{
+   pending.text='Indisponível';
+  }finally{
+   pending.until=Date.now()+30000;
+   if(profileRanking===pending&&ctx.game.characterId===id){
+    const current=document.querySelector('[data-profile-ranking-value]');
+    if(current)current.textContent=pending.text;
+   }
+  }
+ }
  function profileHTML(){
   const g=ctx.game,s=ctx.stats||{},m=metricValues(g,s),hidden=!!g.preferences?.hideItems;
   const options=g.displayTitles?.options??[];
@@ -168,9 +193,12 @@
    </header>
    <nav class="captain-tabs" aria-label="Seções do perfil">${[['overview','Visão geral','compass'],['gear','Equipamentos','gear'],['wall','Mural','bubble'],['custom','Personalizar','shirt']].map(([id,name,i])=>button(name,id,profileTab,i).replace('data-captain-tab','data-profile-tab')).join('')}</nav>`;
   if(profileTab==='overview')body+='<section class="captain-section captain-overview">'+sectionHead('Perfil do Aventureiro','','compass')+
-   '<div class="captain-facts">'+field('Bounty',m.bounty,'bag','bounty')+field('Tempo de jogo',m.play,'hourglass','play')+
-   field('Aventureiro desde',m.created,'calendar','created')+field('Monstros derrotados',m.kills,'flag','kills')+
-   field('Dano causado',m.damage,'attack','damage')+field('Berry recebidos',m.berry,'bag','berry')+'</div></section>';
+   '<div class="captain-facts">'+field('Nível',m.level,'crown','level')+field('Classe',m.className,'swords','className')+
+   field('Poder',m.power,'strength','power')+field('Tempo de jogo',m.play,'hourglass','play')+
+   field('Aventureiro desde',m.created,'calendar','created')+field('Título',m.title,'star','title')+
+   field('Bounty',m.bounty,'bag','bounty')+
+   '<button type="button" class="captain-fact captain-ranking-link" data-character-section="hierarchy">'+icon('flag')+
+   '<div><small>Ranking na Hierarquia</small><strong data-profile-ranking-value aria-live="polite">'+E(rankingLabel())+'</strong></div></button></div></section>';
   if(profileTab==='gear')body+='<section class="captain-section">'+sectionHead('Equipamentos atuais','Seus equipamentos, forjados em mares perigosos.','anchor')+(hidden?'<div class="captain-empty captain-private">'+icon('eye')+'<h3>Equipamentos ocultos</h3><p>A exibição está desativada nas preferências do inventário.</p></div>':'<div class="captain-equipment-grid">'+(ctx.equipment?.length?ctx.equipment.map(x=>'<'+(x.item?'button type="button"':'div')+' class="captain-equipment-card '+(x.item?'rarity-'+E(x.rarity):'is-empty')+'"'+(x.item?' data-profile-slot="'+E(x.key)+'" aria-label="'+E(x.slot+' · '+x.name)+'"':'')+'><span class="captain-equipment-art">'+(x.icon?'<img src="'+E(x.icon)+'" alt="" loading="lazy" decoding="async" draggable="false">':icon('gear'))+'</span><span class="captain-equipment-copy"><small>'+E(x.slot)+'</small><strong>'+E(x.name||'Vazio')+'</strong>'+(x.item?'<span>'+E(x.rarityName||'')+(x.gear?'':' · Nv. '+fmt(x.level))+(Number.isFinite(x.plus)?' · '+(x.plus>=0?'+':'')+x.plus:'')+'</span>':'<span>Nenhum item equipado</span>')+'</span></'+(x.item?'button':'div')+'>').join(''):'<p class="captain-muted">Nenhum equipamento selecionado.</p>')+'</div>')+'</section>';
   if(profileTab==='wall'||profileTab==='custom')body+='<div class="captain-empty" role="status">'+icon(profileTab==='wall'?'bubble':'shirt')+'<h3>'+(profileTab==='wall'?'Mural público':'Personalização pública')+'</h3><p>'+(profileTab==='wall'?'Mural público em desenvolvimento.':'Personalização pública do perfil em desenvolvimento.')+'</p></div>';
   return body+'</section>';
@@ -234,6 +262,7 @@
  function render(panel,snapshot){unmount();ctx={...snapshot,stamp:profileStamp(snapshot.game)};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
  function hydrate(panel){
   if(panel!=='myprofile')return;
+  void loadProfileRanking();
   const target=document.getElementById('captainProfilePortrait');if(!target)return;
   const started=Date.now();function paint(){portraitFrame=0;if(!target.isConnected)return;const ok=drawPortrait(target,!!ctx.game.preferences?.hideItems),state=document.getElementById('captainPortraitState');if(state){state.textContent=ok?'':'Carregando retrato…';state.hidden=!!ok;}
    if(!ok&&Date.now()-started<15000&&root.requestAnimationFrame)portraitFrame=root.requestAnimationFrame(paint);else if(!ok&&state)state.textContent='Retrato temporariamente indisponível.';

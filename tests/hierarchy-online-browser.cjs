@@ -52,6 +52,9 @@ projectRank();
   else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
   else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
   else if(url.pathname==='/v1/hierarchy/ranking'){
+   if(url.searchParams.get('view')==='self'){
+    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({position:1})});return;
+   }
    const faction=url.searchParams.get('faction');
    const sailors=[
     {player_id:character.id,name:character.name,faction:'pirate',class_id:'sword',tier:rank,level:wire.state.level,power:25400,portrait:''},
@@ -75,7 +78,15 @@ projectRank();
  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
  async function open(){await p.locator('#characterMenuTrigger').click();await p.locator('[data-character-section="hierarchy"]').click();await p.waitForSelector('[data-hierarchy-promote]');}
- await open();
+ await p.locator('#captainMenuTrigger').click();
+ await p.locator('[data-captain-section=myprofile]').click();
+ await p.waitForFunction(()=>document.querySelector('[data-profile-ranking-value]')?.textContent==='#1 geral');
+ const facts=p.locator('.captain-overview .captain-fact');
+ assert.equal(await facts.count(),8);
+ assert.deepEqual(await facts.locator('small').allTextContents(),
+  ['Nível','Classe','Poder','Tempo de jogo','Aventureiro desde','Título','Bounty','Ranking na Hierarquia']);
+ await p.locator('.captain-ranking-link').click();
+ await p.waitForSelector('[data-hierarchy-promote]');
  const promotion=p.locator('[data-hierarchy-promote]'),progress=p.locator('.hierarchy-wallet-progress');
  await p.waitForFunction(()=>document.querySelectorAll('.hierarchy-rank-row').length===2);
  assert.equal(await progress.innerText(),'4 / 15');
