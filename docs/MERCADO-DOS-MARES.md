@@ -91,3 +91,19 @@ O servidor divide as quantidades pelo máximo divisor comum para obter o menor l
 Por exemplo, 100 Kairoseki por 75.000 Berry permite lotes de 1 por 750. A oferta de 3 por 1.000 precisa ser negociada inteira.
 A publicação debita o saldo livre, o preenchimento parcial reduz a reserva no mesmo comando, e o cancelamento libera somente as unidades restantes.
 O câmbio usa a confirmação e os recibos do Mercado, sem cobrar taxa ou participar de Pix, recargas e comissão de indicação.
+
+## Poupança de Kairoseki e reserva do banco
+
+A migração `0110_kairoseki_savings.sql` habilita a poupança. Cada depósito de Kairoseki inteiro vira um lote com ciclo próprio de 168 horas.
+O servidor lança 4% exatos por ciclo vencido sobre o saldo ativo e conserva os resíduos decimais. Retiradas usam os lotes mais antigos
+primeiro, separam o saldo pendente do rendimento e são liquidadas pelo processamento periódico depois de 72 horas, mesmo com o jogador offline.
+A consulta do titular informa o saldo resgatável em unidades inteiras. O Banco do jogo exige a conta dev em `economy_developers`.
+
+Depósitos aumentam a reserva coletiva. Rendimento aumenta o devido ao titular. Ao solicitar retirada, o banco compromete o que estiver
+disponível. Na liquidação, usa a parcela comprometida e a reserva livre necessária e emite a diferença. Cada movimento mantém um registro
+administrativo separado. A reserva de uma retirada pendente fica protegida de recargas.
+
+A função SQL `credit_confirmed_kairoseki(payment_id,account_id,amount)` é o ponto de integração para o serviço financeiro original.
+O papel comum do jogo não recebe autorização para executá-la. O serviço externo precisa chamá-la dentro da confirmação verificada,
+em substituição ao crédito anterior e usando o ID estável do pagamento, com a reconciliação dos pedidos já entregues antes da troca.
+A migração do jogo, sozinha, não muda checkout, provedor, destinatário nem confirmações de recarga já em produção.

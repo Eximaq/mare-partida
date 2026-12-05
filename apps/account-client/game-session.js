@@ -104,6 +104,7 @@
       const amount=v=>whole(v,1000000000000), version=v=>whole(v,2147483647);
       const has=(name)=>Object.hasOwn(p,name);
       const shape=(required,optional=[])=>required.every(has)&&Object.keys(p).every(name=>required.includes(name)||optional.includes(name));
+      if(p.kind==='savings_deposit'||p.kind==='savings_withdraw')return keys==='amount,kind'&&amount(p.amount);
       if(p.kind==='exchange_publish')return shape(['kind','offered','berry','kairoseki'])&&['berry','kairoseki'].includes(p.offered)&&amount(p.berry)&&amount(p.kairoseki);
       if(p.kind==='exchange_accept')return shape(['kind','listingId','version','lots'])&&socialId(p.listingId)&&version(p.version)&&amount(p.lots);
       if(p.kind==='exchange_cancel')return shape(['kind','listingId','version'])&&socialId(p.listingId)&&version(p.version);

@@ -4,7 +4,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const count = new Intl.NumberFormat('pt-BR');
   const date = new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'});
-  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Minha Proposta', sales:'Minhas Vendas', purchases:'Minhas Compras', exchange:'Câmbio'};
+  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Minha Proposta', sales:'Minhas Vendas', purchases:'Minhas Compras', exchange:'Câmbio',savings:'Poupança',bank:'Banco do jogo'};
   const categories = {weapons:'Armas', armor:'Armaduras e vestimentas', accessories:'Acessórios', fruits:'Akuma no Mi', pearls:'Pérolas', consumables:'Consumíveis', materials:'Materiais', fragments:'Fragmentos', other:'Outros'};
   const slots = {weapon:'Arma', head:'Cabeça', coat:'Peitoral', gloves:'Mãos', legs:'Calça', boots:'Pés', cloak:'Capa', belt:'Cinto', necklace:'Colar', ring:'Anel', charm:'Acessório', akuma_no_mi:'Akuma no Mi', pearl:'Pérola'};
   const rarities = {common:'Comum', uncommon:'Incomum', rare:'Raro', epic:'Épico', legendary:'Lendário', supreme:'Supremo'};
@@ -16,6 +16,8 @@
   const origins = {native:'Nativa', basic:'Básica / fusão'};
   const saleFilters = {active:'Ativas', proposals:'Com propostas', sold:'Vendidas', cancelled:'Canceladas', expired:'Expiradas'};
   const errors = {
+    economy_developer_required:'A consulta do banco é exclusiva dos desenvolvedores.',
+    market_savings_insufficient:'A poupança não possui esse saldo resgatável.',
     market_kairoseki_insufficient:'O saldo disponível de Kairoseki é insuficiente.',
     market_exchange_own_offer:'Você não pode negociar a própria oferta.',
     market_exchange_active_limit:'O limite de anúncios de câmbio ativos foi atingido.',
@@ -68,6 +70,8 @@
     market_offer:'Proposta enviada. O valor fica reservado enquanto estiver pendente.',
     market_withdraw:'Proposta retirada. O saldo reservado voltou a ficar disponível.',
     market_reject:'Proposta recusada. A reserva do comprador foi liberada.',
+    savings_deposit:'Depósito concluído.',
+    savings_withdraw:'Retirada solicitada. Consulte a liberação na poupança.',
     exchange_publish:'Oferta publicada. A moeda oferecida foi reservada.',
     exchange_accept:'Câmbio concluído.',
     exchange_cancel:'Oferta cancelada. A reserva restante voltou para a carteira.',
@@ -125,7 +129,8 @@
     let view = 'market', visible = false, model = null, pending = false, writing = false, failed = false, notice = '';
     let revision = 0, page = 1, selected = null, purchaseListing = null, draft = {mode:'direct', quantity:'1', hours:'24'}, filters = defaultFilters();
     const exchangeDraft={offered:'berry',give:'',want:''};
-    let supportsExchange=false;
+    let supportsExchange=false,supportsSavings=false,canReadBank=false;
+    const tabAvailable=name=>name==='exchange'?supportsExchange:name==='savings'?supportsSavings:name==='bank'?canReadBank:true;
     let advanced = false, help = false, noticesOpen = false, timer, badgePending = false, activeFetch = 0;
     const canWrite = () => Boolean(options.available() && writable() && !writing);
     const entries = () => model?.entries ?? [];
@@ -237,6 +242,49 @@
         '<label class="market-field"><span data-exchange-want></span><input type="number" name="want" inputmode="numeric" data-exchange-draft min="1" max="'+maxBerry+'" value="'+escape(exchangeDraft.want)+'" required></label>'+
         '<p data-exchange-quote></p><button type="submit" class="market-button market-primary"'+(canWrite()?'':' disabled')+'>Revisar oferta</button></form>'+
         '<h3>Minhas ofertas</h3>'+((model.ownOffers??[]).map(row=>exchangeOffer(row,true)).join('')||blank('Você não tem ofertas ativas.'))+'</section></div>';
+    }
+    function fractionalUnits(value){
+      const [whole,fraction='']=String(value).split('.');
+      const integer=count.format(BigInt(whole));
+      return integer+(fraction.length?','+fraction.slice(0,6)+(fraction.length>6?'…':''):'')+' Kairoseki';
+    }
+    const bankDate=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
+    const bankTime=value=>Number.isFinite(Date.parse(value))?bankDate.format(new Date(value)):'—';
+    const metric=(name,value)=>'<div><dt>'+name+'</dt><dd>'+escape(value)+'</dd></div>';
+    function renderSavings(){
+      const {totals,withdrawals}=model;
+      const form=(action,label,max)=>'<section class="market-frame"><h3>'+label+'</h3><form class="market-publish-form" data-market-form="'+action+'">'+
+        field('amount','Quantidade de Kairoseki','',{type:'number',min:1,max,required:true})+
+        '<button type="submit" class="market-button market-primary"'+(canWrite()&&max>0?'':' disabled')+'>Revisar '+(action==='savings-deposit'?'depósito':'retirada')+'</button></form></section>';
+      return '<dl class="market-wallet market-bank-metrics">'+[
+        ['Saldo na carteira',totals.wallet],['Saldo total da poupança',totals.total],['Saldo que está rendendo',totals.active],['Em retirada',totals.pending],
+      ].map(([name,value])=>metric(name,fractionalUnits(value))).join('')+'</dl>'+
+      '<div class="market-frame"><strong>4% por semana</strong><p>Próximo rendimento: '+bankTime(totals.nextInterestAt)+' (Brasília)</p></div>'+
+      '<div class="market-workspace market-savings-actions">'+
+       form('savings-deposit','Depositar',Math.min(maxBerry,Number(totals.wallet)))+
+       form('savings-withdraw','Solicitar retirada',Math.min(maxBerry,Number(totals.withdrawable)))+'</div>'+
+      '<section class="market-frame"><h3>Minhas retiradas</h3><p>Disponível para solicitar: '+coin(totals.withdrawable,'kairoseki')+
+      '. Prazo: 72 horas corridas.</p>'+
+      (withdrawals.map(row=>'<article class="market-record"><strong>'+coin(row.amount,'kairoseki')+'</strong>'+
+       facts([['Solicitada em',bankTime(row.requestedAt)],['Situação',row.completedAt?'Concluída':'Em processamento'],
+        [row.completedAt?'Creditada em':'Liberação prevista',bankTime(row.completedAt??row.dueAt)]])+'</article>').join('')||
+       blank('Você ainda não solicitou retiradas.'))+'</section>';
+    }
+    function renderBank(){
+      const t=model.totals;
+      const names={deposit:'Depósito',interest:'Rendimento',withdraw_request:'Solicitação de retirada',withdrawal:'Retirada concluída',recharge:'Recarga confirmada'};
+      function metrics(title,columns){
+        return '<section class="market-frame"><h3>'+title+'</h3><dl class="market-wallet market-bank-metrics">'+
+          columns.map(([label,value])=>metric(label,fractionalUnits(value))).join('')+'</dl></section>';
+      }
+      return metrics('Obrigações aos poupadores',[['Poupanças ativas',t.active],['Rendimentos creditados',t.interest],['Retiradas pendentes',t.pending],['Total devido',t.due]])+
+       metrics('Reserva de Kairoseki',[['Reserva total',t.reserve],['Reserva comprometida',t.committed],['Reserva livre',t.free],
+        ['Usada em recargas',t.rechargeUsed],['Emissão para recargas',t.rechargeIssued],['Emissão para retiradas',t.withdrawIssued]])+
+       '<section class="market-frame"><h3>Histórico administrativo</h3>'+
+       (entries().map(row=>'<article class="market-record"><strong>'+escape(names[row.kind])+'</strong>'+
+        facts([['Data',bankTime(row.createdAt)],['Conta',row.accountId],['Valor',fractionalUnits(row.amount)],['Movimento da reserva',fractionalUnits(row.reserveDelta)],
+         ['Emissão',fractionalUnits(row.issued)],['Referência',row.paymentId??row.withdrawalId]])+'</article>').join('')||blank('Nenhuma movimentação registrada.'))+
+        pageControls()+'</section>';
     }
     function priceFacts(listing) {
       const qty = quantity(listing.item, listing);
@@ -407,9 +455,9 @@
       if (model && !selected && ['market','inventory'].includes(view) && entries().length) {
         selected = view==='market' ? String(entries()[0].id) : itemId(entries()[0]);
       }
-      const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases,exchange:renderExchange}[view]() : '';
+      const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases,exchange:renderExchange,savings:renderSavings,bank:renderBank}[view]() : '';
       body.innerHTML = '<section class="market-shell" data-market-view="'+escape(view)+'">'+wallet()+'<nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
-        Object.entries(tabs).filter(([key])=>key!=='exchange'||supportsExchange).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
+        Object.entries(tabs).filter(([key])=>tabAvailable(key)).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
         button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+
         '<p class="market-notice" role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+
         '<div class="market-scroll" aria-busy="'+(pending||writing)+'">'+(help?renderHelp():'')+renderNotices()+
@@ -444,6 +492,8 @@
         if (background && JSON.stringify(next) === JSON.stringify(model)) return;
         model = next;
         supportsExchange=next.exchangeAvailable===true;
+        supportsSavings=next.savingsAvailable===true;
+        canReadBank=next.bankAvailable===true;
         changed = true;
         if (exists(next.pending)) setBadge(next.pending);
         if (selected && !selectedRow()) selected=null;
@@ -481,7 +531,7 @@
       draft = {mode:'direct',quantity:'1',hours:String(model?.durations?.[0] || 24)};
     }
     function changeTab(next, listingId=null) {
-      if (!(next in tabs) || next==='exchange'&&!supportsExchange || (next===view && purchaseListing===listingId) || writing) return;
+      if (!(next in tabs) || !tabAvailable(next) || (next===view && purchaseListing===listingId) || writing) return;
       view=next; page=1; selected=null; purchaseListing=listingId; model=null; notice=''; advanced=false; resetDraft();
       paint();
       void refresh();
@@ -489,7 +539,7 @@
     function open() {
       if (visible) return;
       visible=true; revision++; page=1; selected=null; purchaseListing=null; model=null; notice=''; failed=false;
-      supportsExchange=false;view='market'; help=false; advanced=false; noticesOpen=false; filters=defaultFilters(); resetDraft();
+      supportsExchange=supportsSavings=canReadBank=false;view='market'; help=false; advanced=false; noticesOpen=false; filters=defaultFilters(); resetDraft();
       paint();
       void refresh();
       void refreshBadge();
@@ -659,6 +709,13 @@
       const id=form.dataset.marketId;
       if (form.dataset.marketForm==='filters') changeFilters(view==='market' ? {...values,mode:filters.market.mode} : values);
       if (form.dataset.marketForm==='publish') publish(form);
+      if (['savings-deposit','savings-withdraw'].includes(form.dataset.marketForm)&&validAmount(values.amount)){
+        const deposit=form.dataset.marketForm==='savings-deposit';
+        const amount=Number(values.amount);
+        confirm(deposit?'Confirmar depósito':'Solicitar retirada',deposit?'O valor sairá da carteira e começará um período de sete dias.':'O valor solicitado deixa de render e será creditado após 72 horas corridas.',
+          deposit?'DEPOSITAR':'SOLICITAR',{kind:deposit?'savings_deposit':'savings_withdraw',amount},
+          {result:count.format(amount)+' Kairoseki'});
+      }
       if (form.dataset.marketForm==='exchange-publish'){
         const payload=exchangeTotals();
         if(payload){

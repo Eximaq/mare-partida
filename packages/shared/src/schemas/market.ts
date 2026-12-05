@@ -22,12 +22,13 @@ export const marketPayloadSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('exchange_publish'), offered: z.enum(['berry','kairoseki']), berry, kairoseki:berry }),
   z.strictObject({ kind: z.literal('exchange_accept'), ...listing, lots:berry }),
   z.strictObject({ kind: z.literal('exchange_cancel'), ...listing }),
+  z.strictObject({ kind: z.enum(['savings_deposit','savings_withdraw']), amount:berry }),
 ]);
 export type MarketPayload = z.infer<typeof marketPayloadSchema>;
 
 const moneyReceipt=z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 export const marketReceiptSchema=z.strictObject({
-  kind:z.enum(['market_publish','market_buy','market_offer','market_withdraw','market_reject','market_accept','market_cancel','market_collect','market_collect_all','market_read_notices','exchange_publish','exchange_accept','exchange_cancel']),
+  kind:z.enum(['market_publish','market_buy','market_offer','market_withdraw','market_reject','market_accept','market_cancel','market_collect','market_collect_all','market_read_notices','exchange_publish','exchange_accept','exchange_cancel','savings_deposit','savings_withdraw']),
   listingId:z.uuid().optional(), proposalId:z.uuid().optional(), version:version.optional(), proposalVersion:version.optional(),
   status:z.enum(['active','sold','cancelled','expired','pending','accepted','withdrawn','rejected','closed']).optional(),
   mailId:z.uuid().optional(), gross:moneyReceipt.optional(), fee:moneyReceipt.optional(), net:moneyReceipt.optional(), collected:moneyReceipt.optional(),

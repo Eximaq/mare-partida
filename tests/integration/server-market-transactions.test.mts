@@ -242,8 +242,8 @@ test("only active reserves protect wallet headroom, and withdrawing returns ever
 
 test("the exchange escrows both currencies, uses exact lots and returns only the unfilled reservation",()=>
  authDatabase(async({service,pool})=>{
-  const seller=await actor(service,pool,"Vendedor",0);
-  const buyer=await actor(service,pool,"Comprador de Pedra",75000);
+  const seller=await actor(service,pool,"Vendedor de Cristal",0);
+  const buyer=await actor(service,pool,"Comprador de Cristal",75000);
   const rival=await actor(service,pool,"Outro Comprador",75000);
   async function stock(id:string,units:number){
    await pool.query(`INSERT INTO mare_game.account_kairoseki(account_id,balance)
@@ -287,4 +287,61 @@ test("the exchange escrows both currencies, uses exact lots and returns only the
   assert.equal(race.filter(result=>result.status==='fulfilled').length,1);
   assert.equal(await ka(buyer.id)+await ka(rival.id),44);
   assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.market_exchange_fills WHERE offer_id=$1',[last.listingId])).rows[0]!.n,1);
+ }));
+
+test("savings retains weekly residues, protects pending withdrawals and uses the free reserve first",()=>
+ authDatabase(async({service,pool})=>{
+  const depositor=await actor(service,pool,"Poupador",0), client=await actor(service,pool,"Recarga",0);
+  async function account(id:string){
+   return (await pool.query<{account_id:string}>('SELECT account_id FROM mare_game.characters WHERE id=$1',[id])).rows[0]!.account_id;
+  }
+  const owner=await account(depositor.id),payer=await account(client.id);
+  async function call(actorId:string,kind:string,amount:number){
+   return pool.query('SELECT mare_game.market_savings($1,$2::jsonb)',[actorId,JSON.stringify({kind,amount})]);
+  }
+  async function wallet(id:string){
+   return Number((await pool.query('SELECT balance FROM mare_game.account_kairoseki WHERE account_id=$1',[id])).rows[0]?.balance??0);
+  }
+  async function bank(){
+   const r=(await pool.query('SELECT reserve,committed FROM mare_game.kairoseki_bank WHERE singleton')).rows[0]!;
+   return [Number(r.reserve),Number(r.committed)];
+  }
+  async function active(){
+   return (await pool.query('SELECT trim_scale(sum(active))::text units FROM mare_game.savings_lots WHERE account_id=$1',[owner])).rows[0]!.units;
+  }
+  async function topup(id:string,units:number){
+   const row=(await pool.query('SELECT * FROM mare_game.credit_confirmed_kairoseki($1,$2,$3)',[id,payer,units])).rows[0]!;
+   return [Number(row.reserve_used),Number(row.issued)];
+  }
+  await pool.query('INSERT INTO mare_game.account_kairoseki(account_id,balance) VALUES($1,1000)',[owner]);
+  await call(depositor.id,'savings_deposit',1000);
+  assert.equal(await wallet(owner),0);
+  assert.deepEqual(await bank(),[1000,0]);
+  const lot=(await pool.query('SELECT id FROM mare_game.savings_lots WHERE account_id=$1',[owner])).rows[0]!.id;
+  await pool.query("UPDATE mare_game.savings_lots SET next_interest_at=clock_timestamp()-interval '1 minute' WHERE id=$1",[lot]);
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  assert.equal(await active(),'1040');
+  assert.deepEqual(await topup('recharge-sufficient',600),[600,0]);
+  assert.deepEqual(await topup('recharge-partial',700),[400,300]);
+  assert.deepEqual(await topup('recharge-empty',10),[0,10]);
+  assert.deepEqual(await topup('recharge-partial',700),[400,300]);
+  assert.equal(await wallet(payer),1310);
+  assert.equal(await active(),'1040');
+  await call(client.id,'savings_deposit',120);
+  await call(depositor.id,'savings_withdraw',400);
+  assert.deepEqual(await bank(),[120,120]);
+  assert.equal(await active(),'640');
+  assert.deepEqual(await topup('recharge-committed',20),[0,20]);
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  assert.equal(await wallet(owner),0);
+  await pool.query("UPDATE mare_game.savings_lots SET next_interest_at=clock_timestamp()-interval '1 minute' WHERE id=$1",[lot]);
+  await pool.query("UPDATE mare_game.savings_withdrawals SET due_at=clock_timestamp()-interval '1 minute' WHERE account_id=$1",[owner]);
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  assert.equal(await active(),'665.6');
+  assert.equal(await wallet(owner),400);
+  assert.deepEqual(await bank(),[0,0]);
+  const paid=(await pool.query('SELECT reserve_used,issued FROM mare_game.savings_withdrawals WHERE account_id=$1',[owner])).rows[0]!;
+  assert.deepEqual([Number(paid.reserve_used),Number(paid.issued)],[120,280]);
  }));

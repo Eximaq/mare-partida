@@ -18,7 +18,7 @@ const durations=[24,48,72];
 const searchKey=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR').trim();
 const decimal=(min:number,max:number)=>z.string().regex(/^[0-9]{1,13}$/).transform(Number).pipe(z.number().int().min(min).max(max));
 const filterSchema=z.strictObject({
-  view:z.enum(['badge','market','inventory','offers','sales','purchases','exchange']).default('market'),
+  view:z.enum(['badge','market','inventory','offers','sales','purchases','exchange','savings','bank']).default('market'),
   exchangeMode:z.enum(['buy','sell']).optional(),
   exchangeSort:z.enum(['rate','amount','newest']).optional(),
   q:z.string().trim().max(100).optional(),mode:z.enum(['direct','auction']).optional(),
@@ -56,6 +56,7 @@ export async function marketAvailable(client:Query){
 }
 export async function sweepMarket(client:Query){
   if(await marketAvailable(client))await client.query('SELECT mare_game.market_expire(20)');
+  if(await savingsAvailable(client))await client.query('SELECT mare_game.savings_sweep(20)');
 }
 export async function readMarketBadge(client:Query,id:string){
   const pending=(await client.query<{pending:number}>(`
@@ -158,13 +159,65 @@ async function readExchange(client:PoolClient,id:string,f:MarketRead){
     FROM mare_game.characters c LEFT JOIN mare_game.account_kairoseki k USING(account_id) WHERE c.id=$1`,[id]);
   return {entries:rows.slice(0,pageSize),hasMore:rows.length>pageSize,ownOffers:own,kairosekiAvailable:wallet?.kairoseki??'0'};
 }
-export async function readMarket(client:PoolClient,id:string,f:MarketRead){
+async function savingsAvailable(client:Query){
+  return (await client.query("SELECT to_regprocedure('mare_game.market_savings(uuid,jsonb)') IS NOT NULL enabled")).rows[0]?.enabled===true;
+}
+async function savingsState(client:PoolClient,id:string){
+  const {rows:[account]}=await client.query<{id:string}>('SELECT account_id id FROM mare_game.characters WHERE id=$1',[id]);
+  if(!account)throw new AuthFault(404,'market_character_missing');
+  const {rows:[totals]}=await client.query(`
+    SELECT coalesce((SELECT balance FROM mare_game.account_kairoseki WHERE account_id=$1),0)::text AS wallet,
+     coalesce((SELECT trim_scale(sum(active)) FROM mare_game.savings_lots WHERE account_id=$1),0)::text AS active,
+     coalesce((SELECT floor(sum(active)) FROM mare_game.savings_lots WHERE account_id=$1),0)::text AS withdrawable,
+     coalesce((SELECT sum(amount) FROM mare_game.savings_withdrawals WHERE account_id=$1 AND completed_at IS NULL),0)::text AS pending,
+     trim_scale(coalesce((SELECT sum(active) FROM mare_game.savings_lots WHERE account_id=$1),0)
+      +coalesce((SELECT sum(amount) FROM mare_game.savings_withdrawals WHERE account_id=$1 AND completed_at IS NULL),0))::text AS total,
+     (SELECT min(next_interest_at) FROM mare_game.savings_lots WHERE account_id=$1) AS "nextInterestAt",
+     statement_timestamp() AS "serverNow"
+  `,[account.id]);
+  const {rows:withdrawals}=await client.query(`
+    SELECT amount::text,requested_at AS "requestedAt",due_at AS "dueAt",completed_at AS "completedAt"
+    FROM mare_game.savings_withdrawals WHERE account_id=$1
+    ORDER BY (completed_at IS NULL) DESC,requested_at DESC,id DESC LIMIT 24
+  `,[account.id]);
+  return {totals,withdrawals};
+}
+async function bankState(client:PoolClient,page:number){
+  const {rows:[totals]}=await client.query(`
+    SELECT reserve::text,committed::text,(reserve-committed)::text AS free,
+     trim_scale(coalesce((SELECT sum(active) FROM mare_game.savings_lots),0))::text AS active,
+     coalesce((SELECT sum(amount) FROM mare_game.savings_withdrawals WHERE completed_at IS NULL),0)::text AS pending,
+     trim_scale(coalesce((SELECT sum(active) FROM mare_game.savings_lots),0)
+       +coalesce((SELECT sum(amount) FROM mare_game.savings_withdrawals WHERE completed_at IS NULL),0))::text AS due,
+     trim_scale(coalesce((SELECT sum(amount) FROM mare_game.kairoseki_bank_movements WHERE kind='interest'),0))::text AS interest,
+     coalesce((SELECT sum(-reserve_delta) FROM mare_game.kairoseki_bank_movements WHERE kind='recharge'),0)::text AS "rechargeUsed",
+     coalesce((SELECT sum(issued) FROM mare_game.kairoseki_bank_movements WHERE kind='recharge'),0)::text AS "rechargeIssued",
+     coalesce((SELECT sum(issued) FROM mare_game.kairoseki_bank_movements WHERE kind='withdrawal'),0)::text AS "withdrawIssued"
+    FROM mare_game.kairoseki_bank WHERE singleton
+  `);
+  const {rows}=await client.query(`SELECT account_id AS "accountId",kind,trim_scale(amount)::text AS amount,reserve_delta::text AS "reserveDelta",
+    issued::text,payment_id AS "paymentId",withdrawal_id AS "withdrawalId",created_at AS "createdAt"
+    FROM mare_game.kairoseki_bank_movements ORDER BY id DESC LIMIT $1 OFFSET $2`,[pageSize+1,(page-1)*pageSize]);
+  return {totals,entries:rows.slice(0,pageSize),hasMore:rows.length>pageSize};
+}
+export async function readMarket(client:PoolClient,id:string,f:MarketRead,developer=false){
   if(!await marketAvailable(client))throw new AuthFault(503,'market_unavailable');
   if(f.view==='badge')return readMarketBadge(client,id);
   const wallet=(await client.query<Wallet>('SELECT * FROM mare_game.market_balance($1)',[id])).rows[0]??{available:'0',reserved:'0',receivable:'0'};
   const offset=(f.page-1)*pageSize;
   const supportsExchange=await exchangeAvailable(client);
-  const base={wallet,feeBps:policy().feeBps,durations,page:f.page,exchangeAvailable:supportsExchange,notices:await noticeList(client,id,f.view)};
+  const supportsSavings=await savingsAvailable(client);
+  const base={wallet,feeBps:policy().feeBps,durations,page:f.page,exchangeAvailable:supportsExchange,
+    savingsAvailable:supportsSavings,bankAvailable:supportsSavings&&developer,notices:await noticeList(client,id,f.view)};
+  if(f.view==='bank'){
+    if(!developer)throw new AuthFault(403,'economy_developer_required');
+    if(!supportsSavings)throw new AuthFault(503,'market_unavailable');
+    return {...base,...await bankState(client,f.page)};
+  }
+  if(f.view==='savings'){
+    if(!supportsSavings)throw new AuthFault(503,'market_unavailable');
+    return {...base,...await savingsState(client,id)};
+  }
   if(f.view==='exchange'){
     if(!supportsExchange)throw new AuthFault(503,'market_unavailable');
     return {...base,...await readExchange(client,id,f)};
@@ -242,10 +295,12 @@ export async function executeMarket(client:PoolClient,id:string,input:Action){
   try{
     const exchange=payload.kind==='exchange_publish'||payload.kind==='exchange_accept'||payload.kind==='exchange_cancel';
     if(exchange&&!await exchangeAvailable(client))throw new AuthFault(503,'market_unavailable');
-    const result=(await client.query<{receipt:Record<string,unknown>}>(exchange
-      ? 'SELECT mare_game.market_exchange($1,$2::jsonb) receipt'
-      : 'SELECT mare_game.market_command($1,$2::jsonb,$3,$4,$5) receipt',
-      exchange?[id,JSON.stringify(data)]:[id,JSON.stringify(data),feeBps,listingLimit,publishInterval])).rows[0]!.receipt;
+    const savings=payload.kind==='savings_deposit'||payload.kind==='savings_withdraw';
+    if(savings&&!await savingsAvailable(client))throw new AuthFault(503,'market_unavailable');
+    const statement=savings?'SELECT mare_game.market_savings($1,$2::jsonb) receipt':
+      exchange?'SELECT mare_game.market_exchange($1,$2::jsonb) receipt':'SELECT mare_game.market_command($1,$2::jsonb,$3,$4,$5) receipt';
+    const result=(await client.query<{receipt:Record<string,unknown>}>(statement,
+      exchange||savings?[id,JSON.stringify(data)]:[id,JSON.stringify(data),feeBps,listingLimit,publishInterval])).rows[0]!.receipt;
     if(payload.kind!=='market_read_notices')await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
     return result;
   }catch(error){
