@@ -99,7 +99,7 @@
   const blank = text => '<p class="market-empty">'+escape(text)+'</p>';
   function select(name, label, values, selected, first, data = '') {
     const opts = Object.entries(values).map(([value, caption]) => '<option value="'+escape(value)+'"'+(String(selected) === value ? ' selected' : '')+'>'+escape(caption)+'</option>').join('');
-    return '<label class="market-field"><span>'+escape(label)+'</span><select name="'+name+'" '+data+'>'+(first ? '<option value="">'+escape(first)+'</option>' : '')+opts+'</select></label>';
+    return '<label class="market-field"><span>'+escape(label)+'</span><select name="'+name+'" aria-label="'+escape(label)+'" '+data+'>'+(first ? '<option value="">'+escape(first)+'</option>' : '')+opts+'</select></label>';
   }
   function field(name, label, value, opts = {}) {
     const {type='text', min, max, placeholder, required=false, data=''} = opts;
@@ -335,8 +335,10 @@
       const previous = document.activeElement;
       const action = previous?.dataset?.marketAction;
       const id = previous?.dataset?.marketId;
-      const field = previous?.name;
-      const form = previous?.closest('[data-market-form]')?.dataset.marketForm;
+      const input = previous?.closest('.ui-select')?.querySelector('select') ?? previous;
+      const field = input?.name;
+      const form = input?.closest('[data-market-form]')?.dataset.marketForm;
+      const tabScroll = body.querySelector('.market-tabs')?.scrollLeft ?? 0;
       const expanded = new Set([...body.querySelectorAll('[data-market-details][open]')].map(el=>el.dataset.marketDetails));
       const content = body.querySelector('.market-scroll');
       const scroll = keepScroll ? content?.scrollTop ?? 0 : 0;
@@ -355,6 +357,8 @@
       for (const detail of body.querySelectorAll('[data-market-details]')) {
         if (expanded.has(detail.dataset.marketDetails)) detail.open=true;
       }
+      global.MareUI?.upgrade(body);
+      body.querySelector('.market-tabs').scrollLeft = tabScroll;
       body.querySelector('.market-scroll').scrollTop = scroll;
       if (action) {
         [...body.querySelectorAll('[data-market-action]')].find(el=>el.dataset.marketAction===action && el.dataset.marketId===id)?.focus({preventScroll:true});
@@ -537,7 +541,12 @@
       const target=event.target.closest('[data-market-action]');
       if (!visible || !target || target.disabled) return;
       const {marketAction:action,marketId:id}=target.dataset;
-      if (action==='tab') {changeTab(id);body.querySelector('.market-tabs [aria-pressed=true]')?.focus({preventScroll:true});}
+      if (action==='tab') {
+        changeTab(id);
+        const active=body.querySelector('.market-tabs [data-market-action="tab"][aria-pressed=true]');
+        active?.scrollIntoView({block:'nearest',inline:'nearest'});
+        active?.focus({preventScroll:true});
+      }
       if (action==='help') {help=!help; paint({keepScroll:true});body.querySelector('[data-market-action="help"]')?.focus({preventScroll:true});}
       if (action==='retry') void refresh();
       if (action==='mode') changeFilters({...filters.market,mode:id});

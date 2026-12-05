@@ -82,14 +82,12 @@
 #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .dialog-header {background: url("assets/ui/social-v4/header-wind.webp") center / min(33%,350px) auto no-repeat,linear-gradient(105deg,#181a18,#0d1011);padding-inline-end:58px}
 #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] #dialogTitle::before {background:url("assets/ui/social-v4/market-coins.webp") center / contain no-repeat}
 #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .dialog-header small {display:none}
-#app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto}
 #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-tabs>.market-button {border-color:#91734480;background:linear-gradient(#222724,#141718);line-height:1.2}
 #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-tabs>.market-button[aria-pressed="true"] {border-color:#dcb15b;background:linear-gradient(#4e4328,#312817);color:#ffe8ab}
 #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-frame>h3,#app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-history-head>h3 {font:700 clamp(16px,1.25vw,20px)/1.2 Georgia,serif;color:#f1dfb6}
 #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-actions .market-primary:not(:disabled){border-color:#b08f4b;background:linear-gradient(#544326,#342916);color:#fff0c4}
 @media(max-width:560px){
  #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .dialog-header {background:linear-gradient(110deg,#1b1c19,#101214);padding-inline-end:6px}
- #app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 #app #panelOverlay.hud-density:is(.party-mode,.social-mode,.crew-mode)[data-ui-panel] .dialog-header small:first-child {display:none}

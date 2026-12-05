@@ -46,6 +46,16 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
    else if(url.pathname.endsWith('/commands')){
     const v=route.request().postDataJSON();sent.push(v);assert.equal(v.action,'contract.claim');assert.deepEqual(Object.keys(v.payload),['contractId']);
     if(v.payload.contractId==='daily-reward'){assert(contracts.dailyComplete(wire.contracts.daily));wire.contracts.daily.claimed=true;wire.state.version++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({})});}
+    const period=/^(daily|weekly)-mission-/.exec(v.payload.contractId)?.[1];
+    if(period){
+     const mission=wire.contracts[period].missions.find(q=>q.id===v.payload.contractId);
+     assert.equal(v.expectedVersion,wire.state.version);
+     assert(mission&&mission.current===mission.target&&!mission.claimed);
+     mission.claimed=true;
+     wire.state.experience=String(BigInt(wire.state.experience)+BigInt(mission.xp));
+     wire.state.version++;
+     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({})});
+    }
     const q=contracts.quests.find(q=>q.id===v.payload.contractId);assert(q);
     if(!receipts.has(v.requestId)){
      assert.equal(v.expectedVersion,wire.state.version);assert.equal(wire.contracts.progress[q.id],q.target);assert(!wire.contracts.claimed.includes(q.id));
@@ -73,6 +83,22 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   const boost=p.locator('.contracts-final img');assert.equal(await boost.evaluate(i=>i.decode().then(()=>i.naturalWidth)),128);
   await p.locator('[data-claim="daily-reward"]').click();await p.waitForFunction(()=>MareGameSession.data.online.contracts.daily?.claimed&&!MareGameSession.busy);
   assert.equal(await p.locator('[data-claim="daily-reward"]').count(),0);
+  const now=Date.now();
+  wire.contracts.weekly=contracts.weekly({cycle:contracts.week(now),level:2,classId:'sword'});
+  const missions=[['daily','daily-mission-impel'],['weekly','weekly-mission-swords']];
+  for(const [period,id] of missions){
+   const mission=contracts.periodMissions(period).find(q=>q.id===id);
+   wire.contracts[period].missions=[{...mission,current:mission.target}];
+  }
+  wire.state.version++;await p.evaluate(()=>MareGameSession.read(true));
+  for(const [period,id] of missions){
+   await p.locator(`[data-contract-period="${period}"]`).click();
+   const row=p.locator(`[data-contract-id="${id}"]`);
+   await row.locator('[data-claim]').click();
+   await p.waitForFunction(id=>document.querySelector('[data-contract-id="'+id+'"]')?.dataset.state==='claimed',id);
+   assert.equal(await row.locator('[data-claim]').count(),0);
+   assert.equal(sent.filter(command=>command.payload.contractId===id).length,1);
+  }
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'contracts-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'contracts-online-mobile.png')});
   await p.locator('[data-contract-period="professional"]').click();

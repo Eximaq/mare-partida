@@ -15,6 +15,23 @@ test('contract intent contains only a canonical ID, never progress, ownership or
  }
  for(const contractId of ['weekly','__proto__','crab\u0000',"crab' OR 1=1",'CRAB'])assert(!characterCommandSchema.safeParse({...command,payload:{contractId}}).success);
 });
+test('all individual daily and weekly mission claims pass both intent validators',()=>{
+ const client=require('../../apps/account-client/game-session.js');
+ const catalog=require('../../contract-system.js');
+ for(const period of ['daily','weekly']){
+  for(const {id} of catalog.periodMissions(period)){
+   const payload={contractId:id};
+   assert(client.validIntent(command.action,payload),id);
+   assert(characterCommandSchema.safeParse({...command,payload}).success,id);
+   assert(!client.validIntent(command.action,{...payload,xp:500}),id);
+  }
+ }
+ for(const contractId of ['daily-mission-admiral','monthly-mission-party','weekly-mission-unknown','weekly-mission-impel\n']){
+  const payload={contractId};
+  assert(!client.validIntent(command.action,payload),contractId);
+  assert(!characterCommandSchema.safeParse({...command,payload}).success,contractId);
+ }
+});
 test('authored common monsters have deterministic stats and a single older-map XP penalty',()=>{
  const E=require('../../world-battle.cjs'),C=require('../../character-system.js'),B=require('../../monster-behavior.js'),raw=require('../../monster-catalog.js'),rules=require('../../character-catalog.js');
  const atlas=require('../../archipelago.js');
