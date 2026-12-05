@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const {createHash} = require('node:crypto');
+const vm = require('node:vm');
+const {createHash, webcrypto} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -110,5 +111,102 @@ print(json.dumps(sorted(p.relative_to(scope['OUT']).as_posix() for p in scope['O
     }
   } finally {
     fs.rmSync(temporary, {recursive: true, force: true});
+  }
+});
+
+test('compact Pages keeps the five bastion PNGs at immutable URLs and the worker serves their verified bytes', async () => {
+  // The real split policy checks the actual committed asset paths and bytes.
+  // Its output must be a direct child of the repository for that Git check.
+  const out = fs.mkdtempSync(path.join(ROOT, 'tmp-kingdom-pages-'));
+  try {
+    const revision = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: ROOT, encoding: 'utf8'}).trim();
+    const metadata = art.assetPath + 'atlas.json';
+    for (const relative of [...runtime, ...pages, ...sheets, metadata]) {
+      const target = path.join(out, relative);
+      fs.mkdirSync(path.dirname(target), {recursive: true});
+      fs.copyFileSync(path.join(ROOT, relative), target);
+    }
+    const python = `import sys
+from pathlib import Path
+sys.path.insert(0,${JSON.stringify(path.join(ROOT, 'tools'))})
+from game_loading_catalog import write_catalog
+write_catalog(Path(${JSON.stringify(out)}),set(),[],pages_asset_ref=${JSON.stringify(revision)})`;
+    execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', python], {cwd: ROOT, encoding: 'utf8'});
+    const catalogFile = fs.readdirSync(out).find(name => /^game-content-[a-f0-9]{24}\.json$/.test(name));
+    assert.ok(catalogFile);
+    const raw = fs.readFileSync(path.join(out, catalogFile)), catalog = JSON.parse(raw);
+    assert.equal(catalogFile, `game-content-${digest(raw).slice(0, 24)}.json`);
+    assert.equal(catalog.assetBase, `https://raw.githubusercontent.com/Eximaq/mare-partida/${revision}/`);
+    assert.deepEqual(catalog.units.filter(unit => unit[3]).map(unit => unit[0]).sort(), [...sheets].sort());
+    for (const relative of sheets) {
+      const bytes = fs.readFileSync(path.join(ROOT, relative));
+      const [unit, offset, size, mime] = catalog.files[relative];
+      assert.deepEqual(catalog.units[unit], [relative, bytes.length, digest(bytes), true]);
+      assert.deepEqual([offset, size, mime], [0, bytes.length, 'image/png']);
+      assert.equal(fs.existsSync(path.join(out, relative)), false, `${relative} must leave the compact local payload`);
+    }
+    for (const relative of [...runtime, metadata]) {
+      assert.equal(digest(fs.readFileSync(path.join(out, relative))), digest(fs.readFileSync(path.join(ROOT, relative))),
+        `${relative} remains local and unchanged`);
+    }
+    for (const page of pages) {
+      const html = fs.readFileSync(path.join(out, page), 'utf8');
+      assert.ok(html.includes('data-remote-game-assets'));
+      assert.ok(html.includes(`data-game-content="${catalogFile}"`));
+    }
+
+    // Exercise the shipped worker's bind acknowledgment and Image-request path.
+    // Only HTTP and CacheStorage are supplied; URL selection, hash validation,
+    // retries and the response body all run in the production consumer.
+    const scope = 'https://eximaq.github.io/mare-partida/', handlers = {}, stores = new Map();
+    const requests = [], confirmations = [];
+    const context = vm.createContext({URL, Request, Response, Blob, TextDecoder, AbortSignal, crypto: webcrypto,
+      self: {registration: {scope}, location: {href: scope + 'game-content-worker.js?on-demand=1&release=' + catalogFile},
+        addEventListener(type, handler) { handlers[type] = handler; },
+        clients: {async matchAll() { return [{id: 'war-tab'}]; }}},
+      caches: {async open(name) {
+        if (!stores.has(name)) stores.set(name, new Map());
+        const data = stores.get(name), key = value => typeof value === 'string' ? value : value.url;
+        return {async match(value) { return data.get(key(value))?.clone(); },
+          async put(value, response) { data.set(key(value), response.clone()); },
+          async delete(value) { return data.delete(key(value)); },
+          async keys() { return [...data.keys()].map(url => new Request(url)); }};
+      }},
+      async fetch(value, options) {
+        const url = String(value);
+        if (url === scope + catalogFile) return new Response(raw, {headers: {'Content-Type': 'application/json'}});
+        assert.ok(url.startsWith(catalog.assetBase), 'remote images use the revision from the bound catalog');
+        const relative = url.slice(catalog.assetBase.length);
+        assert.ok(sheets.includes(relative), 'only the original five atlas paths are requested');
+        assert.equal(options.credentials, 'omit');
+        assert.equal(options.referrerPolicy, 'no-referrer');
+        requests.push({url, cache: options.cache});
+        // A bad first response must never reach the image consumer or its cache.
+        return new Response(requests.length === 1 ? Buffer.from('corrupt transport') : fs.readFileSync(path.join(ROOT, relative)));
+      }});
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'game-content-worker.js'), 'utf8'), context);
+    let binding;
+    handlers.message({data: {type: 'bind', catalog: catalogFile, onDemand: true}, source: {id: 'war-tab'},
+      ports: [{postMessage(value) { confirmations.push(value); }}], waitUntil(value) { binding = value; }});
+    await binding;
+    assert.deepEqual(confirmations, [true], 'the catalog is acknowledged before image preparation');
+    assert.equal(requests.length, 0, 'binding does not eagerly download the atlases');
+    async function imageResponse(relative) {
+      let pending;
+      handlers.fetch({request: new Request(scope + relative), clientId: 'war-tab', respondWith(value) { pending = value; }});
+      assert.ok(pending, 'the original same-origin Image URL is handled by the bound worker');
+      const response = await pending;
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('Content-Type'), 'image/png');
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), fs.readFileSync(path.join(ROOT, relative)));
+    }
+    for (const relative of sheets) await imageResponse(relative);
+    assert.equal(requests.length, 6, 'five images plus one integrity retry');
+    assert.equal(requests[0].url, catalog.assetBase + sheets[0]);
+    assert.deepEqual(requests.slice(0, 2).map(request => request.cache), ['force-cache', 'reload']);
+    await imageResponse(sheets[0]);
+    assert.equal(requests.length, 6, 'verified pixels are subsequently served from their content hash cache');
+  } finally {
+    fs.rmSync(out, {recursive: true, force: true});
   }
 });
