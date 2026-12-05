@@ -35,6 +35,11 @@ const server=http.createServer((req,res)=>{
  const errors=[],missing=[];fs.mkdirSync(out,{recursive:true});
  try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const headingErrors=[];
+  const verifyHeading=async panel=>{
+   try{await assertHudHeading(page,{...panel,out});}
+   catch(error){headingErrors.push(`${panel.name} at ${page.viewportSize().width}px: ${error.stack||error}`);}
+  };
   const decodeVisibleImages=()=>page.evaluate(async()=>{
    const visible=[...document.images].filter(img=>{
     const box=img.getBoundingClientRect();
@@ -175,7 +180,7 @@ const server=http.createServer((req,res)=>{
   await verifyAdmiralNames();
   for(const viewport of headingViewports){
    await page.setViewportSize(viewport);
-   await assertHudHeading(page,{name:'boss-semanal',text:'BOSS SEMANAL',dialog:'#weeklyBossDialog',header:'#weeklyBossDialog .event-header',title:'#weeklyBossTitle',close:'#weeklyBossDialog .event-close',info:'#weeklyBossDialog .event-next-opening',out});
+   await verifyHeading({name:'boss-semanal',text:'BOSS SEMANAL',dialog:'#weeklyBossDialog',header:'#weeklyBossDialog .event-header',title:'#weeklyBossTitle',close:'#weeklyBossDialog .event-close',info:'#weeklyBossDialog .event-next-opening'});
   }
   await page.locator('#weeklyBossDialog .event-close').click();
   // The same real renderers cover the long title and the two independent war
@@ -213,12 +218,13 @@ const server=http.createServer((req,res)=>{
    for(const viewport of headingViewports){
     await page.setViewportSize(viewport);
     await decodeVisibleImages();
-    await assertHudHeading(page,{...panel,out});
+    await verifyHeading(panel);
    }
    await page.locator(panel.close).click();
   }
   assert.deepEqual(errors,[]);
   assert.deepEqual(missing,[],'all production scripts, fonts, styles and images must load');
+  assert.deepEqual(headingErrors,[],'all event headings must pass; collect every viewport before reporting failures');
   console.log('PASS: expiry/reconnect, passive focus/navigation, closed state, simultaneous events, production headings in four events at 1440/390/320.');
   console.log('Screenshots:',out);
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
