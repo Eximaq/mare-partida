@@ -17,6 +17,16 @@ def tree(q):
  q.locator('#characterMenuTrigger').click();q.locator('[data-character-section=talents]').click()
  q.wait_for_function("document.querySelector('.talent-tree-surface').dataset.iconsReady==='true'")
 def scale(q):return int(q.locator('[data-tree-scale]').inner_text().replace('%',''))
+def assert_saved_unchanged(q,before,context):
+ after=saved(q)
+ changes={key:{'before':before.get(key),'after':after.get(key)}
+          for key in sorted(before.keys()|after.keys()) if before.get(key)!=after.get(key)}
+ assert after==before,context+': '+json.dumps(changes,ensure_ascii=False,sort_keys=True)
+def talent_snapshot(q):
+ state=saved(q)
+ return {'saved':{key:value for key,value in state.items() if key.startswith('talent')},
+         'available':q.evaluate('__mareDiagnostics().talentPoints'),
+         'selected':q.locator('[data-talent-select].is-selected').evaluate_all('nodes=>nodes.map(n=>n.dataset.talentSelect)')}
 def check_targets(q):
  dialog=q.locator('#panelOverlay .dialog').bounding_box()
  if q.viewport_size['width']>=1024:
@@ -59,8 +69,9 @@ with sync_playwright() as p:
    q.emulate_media(reduced_motion='no-preference')
    q.mouse.move(1,1)
    q.screenshot(path=str(OUT/'talentos-alto-mar-desktop.png'))
-  # Freeze idle regeneration/autosave while inspecting an uncommitted talent draft.
-  q.clock.pause_at(q.evaluate("Date.now()+100"))
+  # Freeze idle regeneration/autosave while inspecting a talent.
+  # Python clock timestamps use seconds; Date.now() returns milliseconds.
+  q.clock.pause_at(q.evaluate("(Date.now()+100)/1000"))
   before=saved(q)
   q.locator('[data-tree-zoom=fit]').click();assert scale(q)>=58
   check_targets(q)
@@ -68,12 +79,14 @@ with sync_playwright() as p:
   n.focus();n.click(modifiers=['Shift']);check_targets(q)
   assert q.locator('.constellation-node.is-selected').count()==1
   assert n.evaluate("(e)=>getComputedStyle(e,'::after').borderTopColor")!='rgba(0, 0, 0, 0)'
-  assert saved(q)==before,'Inspection must not persist talent changes'
+  assert_saved_unchanged(q,before,'Inspection must not persist talent changes')
   c.close()
  # All controls must clamp, including fit on a small viewport and wheel/keyboard.
- c,q=page_for(b,{**template,'level':100},touch=True);q.on('pageerror',lambda e:errors.append(str(e)));tree(q)
- q.clock.pause_at(q.evaluate("Date.now()+100"))
- before=saved(q);vp=q.locator('.constellation-viewport')
+ # A real unspent reserve makes this check sensitive to accidental investment.
+ c,q=page_for(b,{**template,'level':100,'talentLegacyBudget':2},touch=True);q.on('pageerror',lambda e:errors.append(str(e)));tree(q)
+ q.clock.pause_at(q.evaluate("(Date.now()+100)/1000"))
+ talents_before=talent_snapshot(q);vp=q.locator('.constellation-viewport')
+ assert talents_before['available']==2 and not talents_before['selected'],talents_before
  q.locator('[data-tree-zoom=fit]').click();assert scale(q)==58
  assert q.locator('[data-tree-zoom=out]').is_disabled()
  q.locator('[data-tree-zoom=in]').click();assert scale(q)>58
@@ -84,6 +97,7 @@ with sync_playwright() as p:
  r=vp.bounding_box();q.mouse.move(r['x']+20,r['y']+20)
  for _ in range(12):q.mouse.wheel(0,1000);q.clock.run_for(20)
  assert scale(q)==58
+ assert talent_snapshot(q)==talents_before,'Wheel/keyboard zoom must not spend or select a talent'
  # Genuine multi-touch pinch through Chrome's input dispatcher.
  session=c.new_cdp_session(q);x=r['x']+r['width']/2;y=r['y']+r['height']/2
  def points(d):return [{'x':x-d,'y':y,'id':1},{'x':x+d,'y':y,'id':2}]
@@ -91,14 +105,22 @@ with sync_playwright() as p:
  session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':points(9)})
  session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
  assert scale(q)==58
+ assert talent_snapshot(q)==talents_before,'Pinch must not spend or arm a talent through a synthetic click'
  vp.focus()
  for _ in range(20):q.keyboard.press('+')
  assert scale(q)==180 and q.locator('[data-tree-zoom=in]').is_disabled()
  q.locator('[data-tree-zoom=actual]').click();assert scale(q)==100
+ assert talent_snapshot(q)==talents_before,'Zoom controls must preserve the talent build and selection'
  # State changes never shift the target relative to its drawn icon.
+ # run_for above intentionally advances the live game and can cross its 7s
+ # autosave boundary. Compare the entire save only around the click itself,
+ # with the clock paused; talent/selection invariants cover all earlier gestures.
+ before=saved(q)
  n=q.locator('[data-talent-select=sword-0-0]');n.focus();n.click()
  check_targets(q);assert q.locator('.constellation-node.is-selected').count()==1
- assert saved(q)==before
+ assert_saved_unchanged(q,before,'First-click inspection must preserve the entire save')
+ assert q.evaluate('__mareDiagnostics().talentPoints')==2
+ assert q.locator('[data-talent-add]').is_enabled()
  for width,height in [(1920,1080),(1366,768),(1280,720),(393,852),(320,568)]:
   q.set_viewport_size(dict(width=width,height=height))
   if width<=760:
