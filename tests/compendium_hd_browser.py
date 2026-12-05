@@ -44,7 +44,8 @@ with sync_playwright() as p:
  target.hover()
  tip=q.locator('#gameTooltip')
  assert tip.is_visible() and 'zoan' in tip.inner_text().casefold() and 'supremo' in tip.inner_text().casefold()
- assert saved(q)==before
+ current=saved(q)
+ assert current==before,{key:{'before':before.get(key),'after':current.get(key)} for key in sorted(set(before)|set(current)) if before.get(key)!=current.get(key)}
  target.focus();assert tip.is_visible()
  box=tip.bounding_box();assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=1673 and box['y']+box['height']<=991
  select(q,'akuma_gura_gura');ready(q);q.mouse.move(1,1)
