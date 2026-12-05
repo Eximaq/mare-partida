@@ -115,6 +115,38 @@ arrive('dawn','beach');wire.battle.area='beach';
   if(effect)await p.waitForFunction(kind=>__fruitEffectsDrawn.has(kind),effect);
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.deepEqual(errors,[],f.id+skill.key);
  }
+ const start=Date.now(),battle=engine.create('beach',wire.combatPreview.stats,start,()=>.5);
+ const hero={...wire.world.position,direction:'right'},target=battle.mobs[0];
+ Object.assign(target,{x:hero.x+20,y:hero.y,anchorX:hero.x+20,anchorY:hero.y,hp:100000,maxHP:100000,speed:0,attack:0,evasion:0});
+ battle.mobs=[target];battle.targetId=target.id;battle.seq=wire.battle.seq;battle.autoSkills=false;
+ original.equipment.akuma_no_mi=null;refreshFighter();
+ const stats=wire.combatPreview.stats,combatContext={hero,nav:maps.navigation('dawn'),stats,baseStats:stats,classId:'sword',factionId:'pirate',rng:()=>.37};
+ wire.battle=battle;
+ await p.evaluate(()=>MareGameSession.load());
+ await p.evaluate(()=>{
+  window.__impactProof={hp:[]};
+  const draw=MareMapPlayerHud.drawEnemy;
+  MareMapPlayerHud.drawEnemy=(ctx,x,y,name,resources)=>{
+   if(resources.maxHP===100000)__impactProof.hp.push(resources.hp);
+   return draw(ctx,x,y,name,resources);
+  };
+ });
+ battle.auto=true;battle.attackClock=0;
+ let hit;
+ for(let i=1;i<=50&&!hit;i++){
+  engine.step(battle,{...combatContext,now:start+i*50,dt:.05});
+  hit=battle.events.find(e=>e.type==='damage'&&e.source==='basic');
+ }
+ assert(hit);
+ const swing=battle.events.find(e=>e.seq===hit.attackSeq);
+ assert.equal(swing.id,hit.id);
+ wire.world.serverNow=new Date(hit.at+250).toISOString();
+ await p.evaluate(()=>MareGameSession.load());
+ await p.waitForFunction(hp=>__impactProof.hp.includes(hp),hit.hpAfter);
+ const rendered=await p.evaluate(()=>__impactProof.hp);
+ assert(rendered.includes(hit.hpBefore));
+ assert(rendered.indexOf(hit.hpBefore)<rendered.indexOf(hit.hpAfter));
+ console.log('Map HP followed confirmed swing',JSON.stringify({before:hit.hpBefore,after:hit.hpAfter,amount:hit.amount,impactMs:hit.at-swing.startedAt}));
  assert.equal(releases.length,A.catalog.reduce((n,f)=>n+A.activeSkills(f.id).length,0));
  console.log('Released skills',releases.length,releases.join(' '));
  assert.equal(sent.length,4);assert.deepEqual(legacy,[]);assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-fruits');console.log('Fruit UI passed: owned compendium, original transform/skill controls, persisted cooldown and registration, late human cast, HD Zoan special, Hana and Horu effects, mobile, no legacy API or save writes. BFF fixture; no provider calls.');

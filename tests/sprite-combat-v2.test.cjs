@@ -46,7 +46,7 @@ test('Cocox keeps its HD attack through a pending resource, bounded retries and 
   MareMapPlayerHud:{drawEnemy(){hud.push('drawn');}},
   MareNewIslandArt:{monster(){throw Error('Cocox must not reach a legacy renderer');}},
   ctx:{save(){},restore(){},drawImage(image){drawn.push(image.url);}},
-  world:{time:5,target:null},enemyHudBox:()=>({})
+  world:{time:5,target:null},session:{},enemyHudBox:()=>({})
  });
  for(const file of ['sprite-combat-v2-data.js','sprite-combat-v2.js','rare-renderer.js'])vm.runInContext(read(file),context,{filename:file});
  const game=read('game.js');

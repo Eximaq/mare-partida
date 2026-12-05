@@ -10,8 +10,8 @@ Os IDs e as teclas vieram de `MareAkuma.catalog` e `MareAkuma.activeSkills`. Os 
 
 | Rank / ID | Habilidades liberadas | Forma / recursos | Canvas |
 | --- | --- | --- | --- |
-| E `akuma_kuku_kuku` | Banquete Relâmpago (1) | Comida e aura | — |
-| E `akuma_beri_beri` | Divisão Esférica (2) | Esferas e aura | — |
+| E `akuma_kuku_kuku` | Banquete Relâmpago (1) | Comida. Aura do catálogo sem desenho passivo | — |
+| E `akuma_beri_beri` | Divisão Esférica (2) | Esferas. Aura do catálogo sem desenho passivo | — |
 | E `akuma_tori_albatroz` | Plano de Alta Altitude (1) | Corpo Zoan e voo | — |
 | E `akuma_uma_uma` | Arrancada Galopante (2) | Corpo Zoan e arrancada | 2, clip HD de perfil |
 | E `akuma_inu_dachshund` | Mordida de Calcanhar (3) | Corpo Zoan e mordida | — |
@@ -42,7 +42,7 @@ Os IDs e as teclas vieram de `MareAkuma.catalog` e `MareAkuma.activeSkills`. Os 
 | S `akuma_tori_phoenix` | Phoenix Flame (1) · Chamas da Restauração (2) · Energia Flamejante (3) | Corpo Zoan, chamas e restauração | — |
 
 
-As fichas, descrições e bônus básicos ficam em [akuma-system.js](../akuma-system.js). Efeitos passivos de ataque, defesa e sustentação são calculados em [akuma-passives.js](../akuma-passives.js), [fruit-runtime.cjs](../fruit-runtime.cjs) e no runtime de cada família. Entre os efeitos exercitados pelo Node estão a cura passiva da Phoenix, a resistência da Beta, a reação da Supa, bônus da Ushi e do Lobo e o ataque básico físico durante a transformação. As teclas ausentes da tabela são indisponíveis no catálogo atual e ficam fora da contagem.
+As fichas, descrições e bônus básicos ficam em [akuma-system.js](../akuma-system.js). Efeitos passivos de ataque, defesa e sustentação são calculados em [akuma-passives.js](../akuma-passives.js), [fruit-runtime.cjs](../fruit-runtime.cjs) e no runtime de cada família. Entre os efeitos exercitados pelo Node estão a cura passiva da Phoenix, a resistência da Beta, a reação da Supa, bônus da Ushi e do Lobo e o ataque básico físico durante a transformação. As 117 referências diretas de ícone, aura e folha de habilidade do catálogo foram localizadas no checkout. Os testes de transição cobriram as nove Zoans e os testes de básicos verificaram os multiplicadores de cada rank. As teclas ausentes da tabela são indisponíveis no catálogo atual e ficam fora da contagem.
 
 ## Problemas isolados
 
@@ -89,7 +89,7 @@ O ganho medido foi a redução de arquivos solicitados. O heap JS não inclui a 
 ## Verificações e pendências
 
 - Chromium com respostas controladas do jogo nos roteiros `fruit-online-browser.cjs`, `rank_a_expansion_browser.cjs`, `beta-announcement-browser.cjs` e `hierarchy-online-browser.cjs`. Rank A também rodou com API de demonstração Python e SQLite local.
-- Unitários cobriram a correlação do golpe à confirmação, a deduplicação, a restauração da barra, os relógios de 30, 60 e 120 FPS e os limites de Bari. O cenário determinístico de impacto permitiu atraso inferior a um quadro entre o horário agendado e sua apresentação. Latência real depende da rede e não foi medida.
+- Unitários cobriram a correlação do golpe à confirmação, a deduplicação, a restauração da barra, os relógios de 30, 60 e 120 FPS e os limites de Bari. O cenário determinístico de impacto permitiu atraso inferior a um quadro entre o horário agendado e sua apresentação. No mapa com servidor controlado, entregamos ataque e impacto juntos 250 ms após o impacto. O canvas primeiro desenhou 100.000 HP e depois 99.912, refletindo 88 de dano confirmado. O impacto original ocorreu 300 ms após o início do ataque. Latência real depende da rede e não foi medida.
 - PostgreSQL local executou o serviço real com sessões distintas. A caçada compartilhada aplicou uma morte única, distribuiu XP, expôs a pose e o resultado confirmado e isolou grupos no mesmo mapa. A dungeon passou em execução isolada após uma falha intermitente na bateria. A reprodução do resultado remoto no canvas foi coberta pelo relógio em teste dirigido. Falta comparar os dois clientes no mesmo servidor online, em caçada e dungeon, com latência real.
 - As baterias de integração também encontraram duas falhas reproduzidas na base #449. A função com permissão restrita recebe `permission denied for table god_valley_members` e um teste histórico espera uma lista antiga de migrações. Os testes e as permissões permaneceram ativos.
 - Restam auditorias quadro a quadro nas habilidades sem marcação Canvas na tabela, nos ciclos de repouso, caminhada e ataque básico de cada transformação e nos efeitos especializados ainda não replicados visualmente para todos os colegas. A animação remota da Bari e os resultados da caçada foram validados no protocolo local. A emissão e confirmação de um Pix pelo provedor de produção dependem do ambiente oficial.
