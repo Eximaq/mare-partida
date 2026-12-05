@@ -604,6 +604,15 @@
       document.querySelectorAll('#mainMenu [aria-haspopup=menu][aria-expanded=true]').forEach(positionQuickMenu);
     });
   }
+  const modalSurface='#startOverlay,#panelOverlay,.confirmation-overlay,.ui-modal,[data-ui-modal]';
+  function affectsModals(record){
+    const target=record.target;
+    if(target.id==='gameLoading'||target.closest?.(modalSurface))return true;
+    if(record.type==='attributes')return record.attributeName==='data-ui-modal'||target.id==='floatingChat'||!!target.querySelector?.(modalSurface);
+    if(target===document.body||target.id==='app')return true;
+    return [...record.addedNodes,...record.removedNodes].some(node=>
+      node.matches?.(modalSurface)||node.id==='gameLoading'||node.querySelector?.(modalSurface+',#gameLoading'));
+  }
   let observedTop=null,noticeRoot=null;
   function syncModals(){
     if(activeSelect&&!activeSelect.select.isConnected)closeSelect();
@@ -620,8 +629,8 @@
   }
   function boot(){
     const panel=document.getElementById('panelOverlay');panel?.setAttribute('aria-labelledby','dialogTitle');
-    const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='attributes'){const select=r.target.closest?.('select');if(select){selectBindings.get(select)?.sync?.();if(select.disabled&&activeSelect?.select===select)closeSelect();}}}for(const r of records)if(r.type==='childList'){const select=r.target.closest?.('select');if(select&&activeSelect?.select===select)closeSelect();}for(const r of records)if(r.type==='childList')for(const n of r.addedNodes)if(n.nodeType===1&&n.closest('#panelOverlay,#startOverlay,.confirmation-overlay,.ui-modal'))upgrade(n.parentElement||n);syncModals();});
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','disabled','selected','data-ui-panel']});
+    const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='attributes'){const select=r.target.closest?.('select');if(select){selectBindings.get(select)?.sync?.();if(select.disabled&&activeSelect?.select===select)closeSelect();}}}for(const r of records)if(r.type==='childList'){const select=r.target.closest?.('select');if(select&&activeSelect?.select===select)closeSelect();}for(const r of records)if(r.type==='childList')for(const n of r.addedNodes)if(n.nodeType===1&&n.closest('#panelOverlay,#startOverlay,.confirmation-overlay,.ui-modal'))upgrade(n.parentElement||n);if(records.some(affectsModals))syncModals();});
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','disabled','selected','data-ui-panel','data-ui-modal']});
     upgrade(document.getElementById('startOverlay'));bindWindowDragging();syncModals();
     document.addEventListener('pointerdown',e=>{if(activeSelect&&!activeSelect.list.contains(e.target)&&!activeSelect.trigger.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();swallowSelectClick=true;closeSelect(true);}},true);
     document.addEventListener('click',e=>{if(swallowSelectClick){swallowSelectClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
