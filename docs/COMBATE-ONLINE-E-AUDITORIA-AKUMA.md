@@ -2,7 +2,9 @@
 
 ## Base e publicação
 
-A base é a `main` no merge `f216f1436`, que incorporou o PR #449. O `game.js` e o `rebrand-character.css` do espelho estático do GitHub Pages coincidiram com a base. A verificação do domínio principal `https://kaizokuidle2d.com.br/` encontrou um erro de validade do certificado neste ambiente. O espelho estático verifica os arquivos do cliente e a versão do servidor do domínio principal permanece por confirmar.
+A base deste PR é a `main` no merge `f216f1436`, que incorporou o PR #449. O [domínio do jogo](https://kaizokuidle2d.com.br/game) respondeu HTTP 200 na conferência final. O JavaScript servido anuncia a versão 1.3.0. As folhas `rebrand-character.css` e `rebrand-progression.css` e o módulo `hierarchy-system.js` coincidiram com a base.
+
+O `game.js` publicado tem SHA-256 abreviado `b43d157f6164958d`, enquanto a base tem `d9049be31867b355`. O cliente publicado em `/online/game-ui.js` tem `1178a365f8bed6ad`, contra `821d1c5e83a5ef0e` no código-fonte de conta. O GitHub Pages coincidiu com a base nos dois arquivos comparados, `game.js` e `rebrand-character.css`. O domínio principal usa uma composição própria, incluindo um agrupador de ofertas. O SHA do backend não é exposto nesses arquivos. Conservar essa composição exige integrar as mudanças à publicação online antes de substituir os arquivos servidos.
 
 ## Catálogo e cobertura
 
@@ -65,7 +67,7 @@ O inventário e as verificações direcionadas não identificaram uma folha ause
 - Checkout Pix com resposta controlada, em celular. [Pix de teste](evidencias-combate-hud/beta-pix-simulado-390.webp)
 - Hierarquia com requisitos, moedas disponíveis e bloqueadas, patente atual, próximo bônus e rankings. [Desktop](evidencias-hierarquia/desktop.webp) · [Celular](evidencias-hierarquia/celular.webp)
 
-O BETA havia mantido o atalho público, mas uma flag tornava a área de doação indisponível. Agora, a oferta devolvida pelo serviço decide se o jogador pode gerar ou recuperar a cobrança. O clique usa o POST já integrado e, se a resposta se perder, a consulta GET recupera a cobrança antes de nova tentativa. O fluxo do Chromium testou pedido em processamento, QR Code, valor, código copia e cola e estado. Foi testado em 1366, 844, 390 e 320 px. Serviço externo, credenciais, QR Code real e confirmação do provedor permanecem fora dessa verificação.
+Na main, uma flag local desativava a geração mesmo com o atalho disponível. Na versão servida pelo domínio principal, o renderizador do BETA ainda referencia `billingEnabled` sem declarar essa variável, na condição exibida antes do preço chegar. Esse caminho pode interromper a renderização já na abertura. Agora, a oferta devolvida pelo serviço decide se o jogador pode gerar ou recuperar a cobrança. O clique usa o POST já integrado e, se a resposta se perder, a consulta GET recupera a cobrança antes de nova tentativa. O fluxo do Chromium testou pedido em processamento, QR Code, valor, código copia e cola e estado. Foi testado em 1366, 844, 390 e 320 px. Em produção, a consulta sem sessão retornou HTTP 401, coerente com a rota autenticada. O envio ao provedor, o QR Code real e a confirmação do pagamento permanecem fora dessa verificação.
 
 Os custos anteriores eram 3 e 6. Agora a promoção 5→6 custa 15, e a 6→7 custa 30. O patamar 8 segue a tabela vigente. A Guerra dos Reinos entrega uma moeda negociável pelo correio por edição semanal e participação efetiva. Partindo do zero, resgatando uma moeda por semana e sem negociação, são 15 edições para o patamar 6 e mais 30 para o 7. O teste com PostgreSQL validou os dois débitos e a proteção de moedas bloqueadas.
 
