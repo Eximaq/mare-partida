@@ -1,6 +1,10 @@
-# Skypiea — mapa celestial em 4K
+# Skypiea — mapa celestial
 
-## Cenário atual — 27/11/2026
+## Cenário modular — 05/12/2026
+
+O cliente atual usa `skypiea-living-data.js`, `skypiea-living.js` e cinco folhas originais de `assets/skypiea/living-sky/`. Chão por materiais, 146 objetos independentes e ambiente animado substituem a pintura única na apresentação dos quatro destinos. Física, IDs, encontros e saves permanecem iguais. Consulte [Skypiea modular viva](SKYPIEA-MODULAR-VIVA.md) para integração, referências, procedência e verificação.
+
+## Pintura anterior preservada — 27/11/2026
 
 O proprietário autorizou a criação de um mapa novo para substituir o cenário dos quatro destinos existentes. A arte mostra uma ilha sobre o mar de nuvens, com caminhos de pedra em circuito, praça central, jardins, ruínas de Shandora, entrada alada, grandes cipós e sino dourado. A mesma imagem é usada no mundo, nos quatro cards e no fundo da seleção de Skypiea.
 
