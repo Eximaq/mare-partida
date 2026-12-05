@@ -14,12 +14,14 @@ import {awardWorldLoot,equipmentWear,persistEquipmentWear} from '../gameplay/inv
 import {digest} from '../auth/vault.js';
 import {weeklyRoster,storeWeeklyRoom,weeklyAudit} from './weekly-boss-store.js';
 import {leaveWeeklyBoss,weeklyInputs} from './weekly-boss.js';
+import {reconcileWeeklyBossSchedule} from './weekly-boss-scheduler.js';
 const require=createRequire(import.meta.url),S=require('../../../../weekly-boss-battle.cjs'),R=require('../../../../weekly-boss-rules.cjs'),A=require('../../../../akainu-combat.js'),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 /** The shared lane settles the encounter, eligibility and individual loot in one transaction. */
 export async function tickWeeklyBosses(pool:Pool,assignment?:SimulationPartition,maxBatchMs=Infinity){
  const shard=partition(assignment),budget=simulationBudget(maxBatchMs);
  if(!(await pool.query("SELECT to_regclass('mare_game.weekly_boss_events') present")).rows[0].present)return 0;
+ if(shard.index===0)await reconcileWeeklyBossSchedule(pool);
  const rows=(await pool.query(`SELECT id FROM mare_game.weekly_boss_events e WHERE mod(hashtextextended(id::text,34001)&2147483647,$2::bigint)=$1::bigint AND
  ((status='active' AND tick_at<clock_timestamp()-interval '100 milliseconds') OR (status<>'active' AND ended_at<clock_timestamp()-interval '1200 milliseconds' AND EXISTS(SELECT 1 FROM mare_game.weekly_boss_members WHERE event_id=e.id))) ORDER BY tick_at LIMIT 4`,[shard.index,shard.count])).rows;
  let failed=0;

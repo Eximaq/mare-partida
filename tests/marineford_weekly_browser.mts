@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {generate} from 'selfsigned';
 import {authDatabase} from './integration/auth-support.mjs';
+import {openScheduledFixture} from './integration/weekly-boss-schedule-support.mjs';
 import {createHttpServer} from '../apps/game-server/src/http.js';
 import {createAuthHandler} from '../apps/game-server/src/auth/routes.js';
 import {createDevGateway} from '../tools/dev-gateway.mjs';
@@ -131,7 +132,7 @@ await authDatabase(async f=>{
     assert(await player.locator('#weeklyBossDialog [data-weekly-op=join]').isDisabled(),'ordinary player cannot join before activation');
     await player.locator('#weeklyBossDialog [data-weekly-close]').click();
     await openAdmin(admin);
-    assert(await admin.locator(adminPanel+' [data-weekly-op=activate]').isDisabled(),'null settings do not activate an official event');
+    assert.equal(await admin.locator(adminPanel+' [data-weekly-op=activate]').count(),0,'the server calendar opens official events');
     async function configureAdmiral(bossId:string){
       await openAdmin(admin);
       await admin.locator(adminPanel+' [data-weekly-admiral]').selectOption(bossId);
@@ -149,7 +150,8 @@ await authDatabase(async f=>{
       },bossId);
     }
     await configureAdmiral('akainu');
-    await clickCommand(admin,'activate',adminPanel+' [data-weekly-op=activate]','akainu');
+    await openScheduledFixture(f.pool,'akainu');
+    await admin.evaluate(()=>MareGameSession.read());
     await admin.waitForFunction(()=>MareGameSession.data.online.weeklyBoss.events.some((e:any)=>e.mode==='official'&&e.status==='active'));
     const event=await admin.evaluate(()=>MareGameSession.data.online.weeklyBoss.events.find((e:any)=>e.mode==='official'));
     assert.equal(event.mapId,'marineford');assert.equal(event.bossId,'akainu');assert.equal(event.boss.maxHp,300000);results.event={id:event.id,mode:event.mode,mapId:event.mapId};

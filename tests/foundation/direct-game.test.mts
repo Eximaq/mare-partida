@@ -342,6 +342,18 @@ test('compact reads preserve static state, fall back on changed version and igno
  const old=fixture();await old.client.load();await old.client.readFrame();assert.equal(old.requests.filter(r=>r.path.endsWith('/frame')).length,0,'older server remains supported');
 });
 
+test('compact reads deliver public event changes without a character command or full refresh',async()=>{
+ const opening={serverNow:1000,items:[{id:'weekly-boss:fixture',title:'Akainu',destination:'weekly-boss',openedAt:1000,expiresAt:18001000}],badges:{weeklyBoss:1,swordEvent:0,godValley:0,kingdomWar:0}};
+ const framePatch:any={eventAnnouncements:opening},f=fixture({frameSupport:true,framePatch});
+ await f.client.load();await f.client.readFrame();
+ assert.deepEqual(f.client.data.online.eventAnnouncements,opening);
+ const closed={serverNow:18001000,items:[],badges:{weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0}};
+ framePatch.eventAnnouncements=closed;await f.client.readFrame();
+ assert.deepEqual(f.client.data.online.eventAnnouncements,closed);
+ assert.equal(f.requests.filter(r=>r.path.endsWith('/online-state')).length,1);
+ assert.equal(f.requests.filter(r=>r.path.endsWith('/commands')).length,0);
+});
+
 test('Party motion preserves public metadata and requires full refresh on roster changes',()=>{
  const {mergePartyMotion}=require('../../apps/account-client/game-session.js');
  const full={group:{id:'g',leaderId:'a',members:[{id:'a',name:'Captain',maxHp:100,appearance96:{hair:'fixture'}}]},invites:[{id:'invitation'}]};

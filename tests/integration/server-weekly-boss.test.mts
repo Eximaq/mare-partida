@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {itemTradeRestriction} from '../../apps/game-server/src/characters/item-negotiability.js';
 import {authDatabase} from './auth-support.mjs';
+import {openScheduledFixture} from './weekly-boss-schedule-support.mjs';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
  const c=await f.service.createCharacter(login.token,{name:'Weekly '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
@@ -103,7 +104,7 @@ test('official Marineford combat persists loot outcomes only for credited partic
  await operator(f,a,1);
  const marineford={...config,spawn:{x:1536,y:1280},entry:{x:1536,y:1448}};
  await a.event({op:'configure',bossId:'kizaru',revision:1,config:marineford});
- const {weeklyBoss:{eventId:id}}=await a.event({op:'activate',bossId:'kizaru',revision:2});
+ const id=await openScheduledFixture(f.pool,'kizaru');
  for(const who of [a,b,observer])await who.event({op:'join',eventId:id});
  const {tickWeeklyBosses}=await import('../../apps/game-server/src/characters/weekly-boss-worker.js');
  const {rows:[{simulation:room}]}=await f.pool.query('SELECT simulation FROM mare_game.weekly_boss_events WHERE id=$1',[id]);
@@ -151,7 +152,7 @@ test('each of the three public admiral encounters admits ordinary players at lev
  let revision=1;
  for(const bossId of ['akainu','aokiji','kizaru']){
   await admin.event({op:'configure',bossId,revision,config:official});revision++;
-  const {weeklyBoss:{eventId}}=await admin.event({op:'activate',bossId,revision});
+  const eventId=await openScheduledFixture(f.pool,bossId);
   opened.add(eventId);
   for(const player of [a,b]){
    assert.equal((await player.read()).weeklyBoss.events[0].minLevel,1);

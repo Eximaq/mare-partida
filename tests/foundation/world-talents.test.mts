@@ -72,10 +72,12 @@ test('ultimate attacks implement execution, artillery, marks and half-strength c
  const clone=fixture('rogue','poison','shadowClone');clone.hit();clone.step(.3);assert.equal(clone.b.mobs[0].hp,9933);assert.equal(clone.b.mobs[0].clonePoison.power,10);assert.equal(clone.b.talents.ultimate.delayed.length,0);
 });
 test('ultimate defensive hooks use persistent server clocks, bounded vision and real resource consumption',()=>{
- const skin=fixture('brawler',null,'armamentSkin');Object.assign(skin.b.mobs[0],{engaged:true,attackClock:0,reach:60});skin.step();assert.equal(skin.b.hp,1000);assert.equal(skin.b.talents.ultimate.vigor,165);assert.equal(skin.b.mobs[0].hp,9990);
+ // The shipped world attack multiplier makes this 100-attack fixture deal 136.
+ // Vigor absorbs it from 250; the reflected 25% deals 17 after monster resistance.
+ const skin=fixture('brawler',null,'armamentSkin');Object.assign(skin.b.mobs[0],{engaged:true,attackClock:0,reach:60});skin.step();assert.equal(skin.b.hp,1000);assert.equal(skin.b.talents.ultimate.vigorMax,250);assert.equal(skin.b.talents.ultimate.vigor,114);assert.equal(skin.b.mobs[0].hp,9983);
  const guardian=fixture('healer',null,'guardianAngel');guardian.b.hp=2;guardian.b.energy=0;Object.assign(guardian.b.mobs[0],{engaged:true,attackClock:0,reach:60,attack:100000});guardian.step();assert.equal(guardian.b.hp,1000);assert.equal(guardian.b.energy,1000);assert.equal(guardian.b.talentCooldowns.guardianUntil,601050);
  const emp=fixture('cyborg',null,'emp');emp.b.hp=550;Object.assign(emp.b.mobs[0],{engaged:true,attackClock:0,reach:60});emp.b.mobs.push({...structuredClone(emp.b.mobs[0]),id:'far',x:100000,attackClock:999});emp.step();assert.equal(emp.b.mobs[0].empRemaining,10);assert(!emp.b.mobs[1].empRemaining);assert.equal(emp.b.talentCooldowns.empUntil,46050);
- const mage=fixture('strategist',null,'archmage');mage.b.energy=40;Object.assign(mage.b.mobs[0],{engaged:true,attackClock:0,reach:60});mage.step();assert.equal(mage.b.energy,0);assert.equal(mage.b.hp,955);
+ const mage=fixture('strategist',null,'archmage');mage.b.energy=40;Object.assign(mage.b.mobs[0],{engaged:true,attackClock:0,reach:60});mage.step();assert.equal(mage.b.energy,0);assert.equal(mage.b.hp,904);
  const over=fixture('cyborg',null,'overclock');over.hit();const hpBefore=over.b.hp;over.step(1);assert(Math.abs(hpBefore-over.b.hp-10)<1e-7);assert.equal(engine.talentStats(over.b,over.context).speed,2);
 });
 test('camouflage, orbital fire, cataclysm and singularity survive snapshots and respect server geometry',()=>{

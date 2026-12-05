@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { originalItemSchema, originalInventorySchema, originalSlotSchema } from '../../packages/shared/src/schemas/original-inventory.js';
 import { getGameCatalog } from '../../apps/game-server/src/gameplay/catalog.js';
 
-test('the server accepts Coby at the appended catalog boundary and preserves owned instances across reload', () => {
+test('the server accepts the stable Coby index and preserves owned instances across reload', () => {
   const item = { id: 'owned-coby', def: 251, level: 1, plus: 0, locked: false, obtainedAt: 0,
     binding: 'character', boundToCharacter: '00000000-0000-4000-8000-000000000001' };
   assert.equal(originalItemSchema.safeParse(item).success, true);
-  for (const def of [-1, 251.5, 252]) assert.equal(originalItemSchema.safeParse({ ...item, def }).success, false, String(def));
+  for (const def of [-1, 251.5, getGameCatalog().items.length]) assert.equal(originalItemSchema.safeParse({ ...item, def }).success, false, String(def));
   const equipment = Object.fromEntries(originalSlotSchema.options.map(slot => [slot, null]));
   const backpack = { catalogId: 'original-game-v1', inventory: [item], equipment,
     potions: 0, materials: 0, forgeVersion: 5, forgeSeq: 0, forgeHistory: [] };

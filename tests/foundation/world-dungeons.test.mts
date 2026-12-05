@@ -16,7 +16,8 @@ test('all assigned dungeons use their original boss profile, spawn and persisten
 test('boss impact occurs once at its authored contact frame, survives JSON and cannot hit out of range',()=>{
  for(const id of D.catalog.map((d:any)=>d.id))for(const [direction,dx,dy] of [['south',0,40],['north',0,-40],['east',40,0],['west',-40,0]] as const){
   const f=setup(id),m=f.b.mobs[0];f.b.auto=false;m.attackClock=0;Object.assign(f.hero,{x:m.x+dx,y:m.y+dy});const before=f.b.hp;f.step(.05);assert(m.dungeonAttack);assert.equal(m.emberFacing,direction);assert.equal(f.b.hp,before);const at={x:m.x,y:m.y};
-  f.b.mobs=JSON.parse(JSON.stringify(f.b.mobs));for(let i=0;i<30&&f.b.mobs[0].dungeonAttack;i++){f.step(.05);assert.equal(f.b.mobs[0].x,at.x);assert.equal(f.b.mobs[0].y,at.y);}assert(f.b.hp<before);assert.equal(f.b.events.filter((e:any)=>e.type==='hurt').length,1);
+  // The boss may resume movement on the frame its authored attack finishes.
+  f.b.mobs=JSON.parse(JSON.stringify(f.b.mobs));for(let i=0;i<30&&f.b.mobs[0].dungeonAttack;i++){f.step(.05);if(f.b.mobs[0].dungeonAttack){assert.equal(f.b.mobs[0].x,at.x);assert.equal(f.b.mobs[0].y,at.y);}}assert.equal(f.b.mobs[0].dungeonAttack,null);assert(f.b.hp<before);assert.equal(f.b.events.filter((e:any)=>e.type==='hurt').length,1);
   f.b.mobs[0].attackClock=0;f.step(.05);assert(f.b.mobs[0].dungeonAttack);Object.assign(f.hero,{x:480,y:1440});const hp=f.b.hp;f.step(1);assert.equal(f.b.hp,hp);
  }
 });

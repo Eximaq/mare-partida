@@ -46,6 +46,7 @@
     const menu=doc.getElementById('modesQuickMenu'),trigger=doc.getElementById('modesMenuTrigger');
     if(!menu)return;
     const entry=doc.createElement('button');entry.type='button';entry.setAttribute('role','menuitem');entry.className='war-entry';
+    entry.dataset.notification='kingdomWar';
     entry.innerHTML='<img class="war-menu-icon" src="assets/ui/crew/command-2.png" alt=""><span>Guerra dos Reinos</span>';
     menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='event-dialog kingdom-war';dialog.setAttribute('aria-labelledby','kingdomWarTitle');
@@ -349,12 +350,14 @@
     root.setInterval(observeSession,1000);
     root.setInterval(tick,250);
     dialog.querySelector('.war-tabs').addEventListener('click',e=>{const tab=e.target.closest('[data-war-view]');if(tab)showView(tab.dataset.warView);});
-    entry.addEventListener('click',()=>{
+    const open=()=>{
       menu.classList.add('hidden');trigger?.setAttribute('aria-expanded','false');
-      message.textContent='';dialog.showModal();showView('map');refreshAfter=0;
+      message.textContent='';if(!dialog.open)dialog.showModal();showView('map');refreshAfter=0;
 
       tick();render();
-    });
+    };
+    root.MareKingdomWarUI={open};
+    entry.addEventListener('click',open);
     dialog.addEventListener('close',()=>{pauseArena();entry.focus();doll?.retainPeers?.(new Set());});
     doc.addEventListener('visibilitychange',()=>{if(doc.hidden)pauseArena();else{requestArenaFrame();void acknowledgeReady();}});
     arena.querySelector('[data-war-arena-camera]').addEventListener('click',()=>{cameraMode=cameraMode==='follow'?'overview':'follow';paintArenaStatus();requestArenaFrame();});

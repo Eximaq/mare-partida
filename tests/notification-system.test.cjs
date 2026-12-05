@@ -4,7 +4,7 @@ test('pending actions aggregate and select the first actionable character sectio
  const file=path.join(__dirname,'../notification-system.js');assert.ok(fs.existsSync(file),'notification manager is not implemented');
  const N=require(file),m=N.create();
  m.update({attributes:5,talents:2,canBePromoted:true,unclaimedAchievements:['level-0','kills-0']});
- assert.deepEqual(m.state,{status:5,talents:2,hierarchy:1,achievements:2,character:10,forge:0,contracts:0,prison:0,dungeons:0,hunt:0,modes:0});assert.equal(m.focus(),'status');
+ assert.deepEqual(m.state,{status:5,talents:2,hierarchy:1,achievements:2,character:10,forge:0,contracts:0,prison:0,dungeons:0,hunt:0,weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0,modes:0});assert.equal(m.focus(),'status');
  m.update({talents:2,canBePromoted:true,unclaimedAchievements:['level-0']});assert.equal(m.focus(),'talents');
  m.update({canBePromoted:true,unclaimedAchievements:['level-0']});assert.equal(m.focus(),'hierarchy');
  m.update({unclaimedAchievements:['level-0']});assert.equal(m.focus(),'achievements');
@@ -20,4 +20,26 @@ test('badge labels hide zero and negative counts and cap the visual label at 99+
  const N=require('../notification-system.js');
  for(const [n,want]of [[0,''],[-4,''],[1,'1'],[99,'99'],[100,'99+'],[500,'99+'],[NaN,''],[Infinity,'']])assert.equal(N.label(n),want);
  const m=N.create();m.update({attributes:-3,talents:NaN,canBePromoted:false});assert.equal(m.state.character,0);
+});
+
+test('public event availability contributes to its own tab and to Modes without consuming prison rewards',()=>{
+ const m=require('../notification-system.js').create();
+ const input={prison:2,dungeons:1,weeklyBoss:1,swordEvent:1,godValley:0,kingdomWar:1};
+ m.update(input);
+ assert.equal(m.state.weeklyBoss,1);
+ assert.equal(m.state.swordEvent,1);
+ assert.equal(m.state.kingdomWar,1);
+ assert.equal(m.state.modes,6);
+ assert.deepEqual(input,{prison:2,dungeons:1,weeklyBoss:1,swordEvent:1,godValley:0,kingdomWar:1});
+ m.update({prison:2,dungeons:1,weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0});
+ assert.equal(m.state.modes,3);
+ assert.equal(m.state.prison,2);
+});
+
+test('event counts ignore invalid values and cap their shared total safely',()=>{
+ const state=require('../notification-system.js').derive({weeklyBoss:-1,swordEvent:NaN,godValley:Infinity,kingdomWar:Number.MAX_SAFE_INTEGER,prison:8});
+ assert.equal(state.weeklyBoss,0);
+ assert.equal(state.swordEvent,0);
+ assert.equal(state.godValley,0);
+ assert.equal(state.modes,Number.MAX_SAFE_INTEGER);
 });

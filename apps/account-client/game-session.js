@@ -457,7 +457,7 @@
             }
             if(changed)originalInventory={...originalInventory,equipment};
           }
-          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null}};
+          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,eventAnnouncements:f.eventAnnouncements??null}};
           available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});

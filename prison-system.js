@@ -4,35 +4,44 @@
   const FLOOR_COUNT=100,VERSION=1,CAPACITY=120;
   const clone=value=>JSON.parse(JSON.stringify(value));
   const validFloor=floor=>Number.isInteger(floor)&&floor>=1&&floor<=FLOOR_COUNT;
-  const FINAL_FLOOR_LEVEL=200;
-  const minimumEntryLevel=floor=>floor===FLOOR_COUNT?FINAL_FLOOR_LEVEL:1;
-  const canEnterAtLevel=(floor,level=1)=>validFloor(floor)&&level>=minimumEntryLevel(floor);
   const milestones=Object.freeze(Array.from({length:FLOOR_COUNT},(_,i)=>i+1));
   const boxes=Object.freeze([1,2,3].map(level=>Object.freeze({
     name:`Caixa de Pérolas Nível ${level}`,kind:'pearl-box',boxLevel:level,
     slot:'consumable',stackLimit:99999,rarity:['common','uncommon','rare'][level-1],
     attack:0,defense:0,hp:0,symbol:'▣',icon_path:`assets/ui/items-hd/impel-pearl-box-${level}.webp`
   })));
-  const CURVE_REVISION=2;
+  const CURVE_REVISION=3;
   const characters=root.MareCharacters||(typeof module!=='undefined'?require('./character-system.js'):null);
   // Geometric growth between checkpoints. The floor controls strength;
   // a different enemy or the fifth-floor guardian never resets the curve.
-  const checkpoints=[
-    {floor:1,hp:370,atk:25,def:13,magicDefense:10},
-    {floor:25,hp:6200,atk:300,def:165,magicDefense:85},
-    {floor:50,hp:52000,atk:1900,def:880,magicDefense:620},
-    {floor:75,hp:330000,atk:10300,def:3950,magicDefense:2850},
-    {floor:100,hp:2620680,atk:326230,def:26670,magicDefense:20310},
+  // Approximate player-strength references, not level requirements. Gear and
+  // builds can overcome them; only sequential clears govern entry.
+  const combatCheckpoints=[
+    {floor:1,hp:389,atk:26},
+    {floor:10,hp:11000,atk:600},
+    {floor:30,hp:30000,atk:1250},
+    {floor:50,hp:100000,atk:3400},
+    {floor:75,hp:371167,atk:11148},
+    {floor:100,hp:3013782,atk:358853},
+  ];
+  const defenseCheckpoints=[
+    {floor:1,def:13,magicDefense:10},
+    {floor:25,def:165,magicDefense:85},
+    {floor:50,def:880,magicDefense:620},
+    {floor:75,def:3950,magicDefense:2850},
+    {floor:100,def:26670,magicDefense:20310},
   ];
   const geometric=(start,end,progress)=>start*(end/start)**progress;
   function floorStats(floor){
     if(!validFloor(floor))throw Error('Andar inválido');
-    const index=checkpoints.findIndex((point,i)=>i>0&&floor<=point.floor);
-    const start=checkpoints[index-1],end=checkpoints[index],progress=(floor-start.floor)/(end.floor-start.floor);
+    const index=defenseCheckpoints.findIndex((point,i)=>i>0&&floor<=point.floor);
+    const start=defenseCheckpoints[index-1],end=defenseCheckpoints[index],progress=(floor-start.floor)/(end.floor-start.floor);
+    const combatIndex=combatCheckpoints.findIndex((point,i)=>i>0&&floor<=point.floor);
+    const combatStart=combatCheckpoints[combatIndex-1],combatEnd=combatCheckpoints[combatIndex],combatProgress=(floor-combatStart.floor)/(combatEnd.floor-combatStart.floor);
     const lifeScale=(floor-1)/(FLOOR_COUNT-1);
     return {
-      hp:Math.round(geometric(start.hp,end.hp,progress)),
-      atk:Math.round(geometric(start.atk,end.atk,progress)),
+      hp:Math.round(geometric(combatStart.hp,combatEnd.hp,combatProgress)),
+      atk:Math.round(geometric(combatStart.atk,combatEnd.atk,combatProgress)),
       def:Math.round(geometric(start.def,end.def,progress)),
       magicDefense:Math.round(geometric(start.magicDefense,end.magicDefense,progress)),
       speed:geometric(112,176,lifeScale),
@@ -41,7 +50,7 @@
       attributePoints:characters.earned(floor)*characters.monsterBalance.attributeBudget
     };
   }
-  const multiplier=floor=>floorStats(floor).hp/checkpoints[0].hp;
+  const multiplier=floor=>floorStats(floor).hp/floorStats(1).hp;
   function scaleMonster(base,floor){
     if(![base.hp,base.atk,base.def].every(value=>Number.isFinite(value)&&value>=0))throw Error('Atributo inválido');
     return {...base,...floorStats(floor),impelCurveRevision:CURVE_REVISION};
@@ -155,7 +164,7 @@
   }
   function createSystem({available=false}={}){
     available=available===true;
-    const canEnter=(save,floor)=>available&&canEnterAtLevel(floor,save.level)&&floor===migrate(save).impelDown.cleared+1;
+    const canEnter=(save,floor)=>available&&validFloor(floor)&&floor===migrate(save).impelDown.cleared+1;
     function nextAction(save){
       const p=migrate(save).impelDown,floor=p.cleared+1;
       if(!canEnter(save,floor))return null;
@@ -187,6 +196,6 @@
     }
     return Object.freeze({available,canEnter,completeFloor,claimMilestone,nextAction});
   }
-  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,minimumEntryLevel,canEnterAtLevel,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
+  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
   root.MarePrison=Object.freeze(api);if(typeof module!=='undefined')module.exports=root.MarePrison;
 })(globalThis);

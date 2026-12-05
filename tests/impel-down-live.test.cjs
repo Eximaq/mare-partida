@@ -1,12 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),P=require('../prison-system.js');
 const catalog={bandit:{name:'Corsário',hp:100,atk:20,def:10,boss:false},spirit:{name:'Sentinela',hp:200,atk:30,def:20},boss:{name:'Guardião',hp:350,atk:50,def:30,boss:true}};
-test('live prison uses the floor curve and keeps the final level gate',()=>{
- assert.equal(P.minimumEntryLevel(99),1);assert.equal(P.minimumEntryLevel(100),200);
- assert(!P.canEnter({level:199,impelDown:{cleared:99}},100));assert(P.canEnter({level:200,impelDown:{cleared:99}},100));
+test('live prison uses the floor curve and permits its next floor regardless of character level',()=>{
+ assert(P.canEnter({level:1,impelDown:{cleared:99}},100));assert(P.canEnter({level:200,impelDown:{cleared:99}},100));
+ assert(!P.canEnter({level:200,impelDown:{cleared:98}},100));
  const first=P.scaleMonster(catalog.spirit,1),next=P.scaleMonster(catalog.bandit,2);
- assert.deepEqual([first.hp,first.atk,first.def,first.magicDefense],[370,25,13,10]);
- assert.deepEqual([next.hp,next.atk,next.def,next.magicDefense],[416,28,14,11]);
+ assert.deepEqual([first.hp,first.atk,first.def,first.magicDefense],[389,26,13,10]);
+ assert.deepEqual([next.hp,next.atk,next.def,next.magicDefense],[564,37,14,11]);
  assert.equal(catalog.bandit.hp,100);
  assert.equal(P.available,true);
 });

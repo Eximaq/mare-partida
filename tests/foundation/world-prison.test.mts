@@ -51,3 +51,17 @@ test('prison server applies the doubled damage once and upgrades a wounded fight
  assert.equal(m.attackSec,f.spec.attackSec);assert.equal(f.b.prison.spec.impelCurveRevision,P.CURVE_REVISION);
  const saved=structuredClone(f.b);E.upgradeBalance(f.b);assert.deepEqual(f.b,saved);
 });
+
+test('the previous live revision upgrades a wounded prison encounter without replaying its entry or healing to full',()=>{
+ const f=setup(50),m=f.b.mobs[0];
+ f.b.rulesHash='549bb1903c69d694b218e44f963cdb8cb0e3b830db9efde8b93e3ef45eb24f19';
+ Object.assign(f.b.prison.spec,{impelCurveRevision:2,hp:52000,atk:1900});
+ Object.assign(m,{impelCurveRevision:2,maxHP:52000,hp:13000,attack:1900});
+ const {id,x,y,prisonToken,attackClock}=m,energy=f.b.energy,cooldowns=[...f.b.cooldowns];
+ E.upgradeBalance(f.b);
+ assert.equal(f.b.rulesHash,E.rulesHash);
+ assert.deepEqual([m.hp,m.maxHP,m.attack],[25000,100000,3400]);
+ assert.deepEqual([m.id,m.x,m.y,m.prisonToken,m.attackClock],[id,x,y,prisonToken,attackClock]);
+ assert.equal(f.b.energy,energy);assert.deepEqual(f.b.cooldowns,cooldowns);
+ const saved=structuredClone(f.b);E.upgradeBalance(f.b);assert.deepEqual(f.b,saved);
+});

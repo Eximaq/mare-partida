@@ -304,7 +304,6 @@
 
     display_title_locked:'Este título ainda não foi conquistado.',
     prison_floor_locked:'Somente o próximo andar pode ser iniciado.',
-    prison_level_required:'O último andar de Impel Down exige nível 200.',
     prison_already_active:'Você já está em uma expedição de Impel Down.',
     prison_milestone_unavailable:'Este marco ainda não está disponível ou já foi resgatado.',
     box_unavailable:'Esta caixa não pode ser aberta.',

@@ -13,7 +13,8 @@ test('God Valley appends its two migrations after the deployed Commander Coin hi
  const plan=files.map(name=>({name,checksum:createHash('sha256').update(readMigration(name)).digest('hex')}));
  const deployed=plan.filter(row=>row.name.slice(0,4)<='0100');
  assert.equal(deployed.at(-1)?.name,'0100_commander_coin.sql');
- assert.deepEqual(pendingMigrations(plan,deployed).map(row=>row.name),['0101_good_valley_map.sql','0102_god_valley_war.sql']);
+ // Keep the immediate historical successors fixed while allowing additive releases.
+ assert.deepEqual(pendingMigrations(plan,deployed).slice(0,2).map(row=>row.name),['0101_good_valley_map.sql','0102_god_valley_war.sql']);
 });
 
 test('the Enies Lobby fingerprints lead through the additive migrations to shipped rules',()=>{

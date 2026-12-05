@@ -59,6 +59,38 @@ async function seedFloor(f:any,a:any,floor:number){
  await a.doit('prison.enter',{floor});
 }
 
+test('server entry and automatic ascent remain sequential without imposing any character level gate',async()=>authDatabase(async(f)=>{
+ const a=await actor(f.service);
+ await assert.rejects(a.doit('world.travel',{islandId:'impel-down'}),{code:'world_destination_unknown'});
+ for(const floor of [10,30,50,75,99]){
+  await seedFloor(f,a,floor);await kill(f,a);
+  const won=await a.read();assert.equal(won.prison.cleared,floor);assert(won.prison.claimed.includes(floor));
+  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{prison,transitionAt}',to_jsonb((extract(epoch from clock_timestamp())*1000-1)::bigint)),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id]);
+  await tickWorldBattles(f.pool);
+  const advanced=await a.read();assert.equal(advanced.world.mapId,'impel-down');assert.equal(advanced.battle.prison.floor,floor+1);
+  assert.equal(advanced.state.level,1);assert.equal(advanced.prison.cleared,floor);assert.deepEqual(advanced.originalInventory,won.originalInventory);
+  await a.doit('world.return');
+  await a.doit('prison.prepare',{floor:floor+1});
+  const prepared=(await a.read()).prison.encounter;
+  if(floor<99)await assert.rejects(a.doit('prison.enter',{floor:floor+2}),{code:'prison_floor_locked'});
+  await a.doit('prison.enter',{floor:floor+1});
+  const entered=await a.read();assert.equal(entered.battle.prison.floor,floor+1);assert.equal(entered.battle.mobs[0].id,prepared.spawnId);
+  await a.doit('world.return');
+ }
+}));
+
+test('a saved high-floor encounter remains playable for a low-level character without resetting progress',async()=>authDatabase(async(f)=>{
+ const a=await actor(f.service);await seedFloor(f,a,11);
+ const before=await a.read(),b=before.battle,m=b.mobs[0];
+ b.auto=false;b.autoSkills=false;m.attackClock=999;
+ await f.pool.query("UPDATE mare_game.character_battles SET simulation=$2,tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id,JSON.stringify(b)]);
+ await tickWorldBattles(f.pool);
+ const after=await a.read();assert.equal(after.world.mapId,'impel-down');assert.equal(after.battle.prison.floor,11);assert.equal(after.state.level,1);
+ assert.equal(after.prison.cleared,10);assert.deepEqual(after.prison,before.prison);
+ assert.deepEqual(after.originalInventory,before.originalInventory);
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.prison_floors WHERE character_id=$1',[a.c.id])).rows[0].n,0);
+}));
+
 test('worker victory credits a floor, one box and the weekly counter atomically',async()=>authDatabase(async(f)=>{
  const a=await actor(f.service);await seedFloor(f,a,5);const before=await a.read();await kill(f,a);let after=await a.read();assert.equal(after.prison.cleared,5);assert.deepEqual(after.prison.claimed,[5]);assert.equal(after.state.experience,before.state.experience);assert.equal(after.state.gold,before.state.gold);assert.deepEqual(after.contracts.progress,before.contracts.progress);const expectedDaily=structuredClone(before.contracts.daily);
  const mission=expectedDaily.missions.find((entry:any)=>entry.id==='daily-mission-impel');
@@ -86,13 +118,11 @@ test('receipt failure rolls back the entire prison victory, box, counters and mo
 test('floor ten unlocks the original achievement and floor 100 grants a level 3 box before exiting',async()=>authDatabase(async(f)=>{
  const a=await actor(f.service);await seedFloor(f,a,10);await kill(f,a);assert((await a.read()).achievements.entries.find((x:any)=>x.id==='floors-0').ready);await a.doit('achievement.claim',{achievementId:'floors-0'});assert.equal((await a.read()).talents.earned,1);
  await a.doit('world.return');
- await f.pool.query('UPDATE mare_game.character_progression SET level=199 WHERE character_id=$1',[a.c.id]);
  await seedFloor(f,a,99);await kill(f,a);
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{prison,transitionAt}',to_jsonb((extract(epoch from clock_timestamp())*1000-1)::bigint)),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id]);
  await tickWorldBattles(f.pool);
- assert.equal((await a.read()).world.mapId,'lobby');assert.equal((await a.read()).prison.cleared,99);
- await assert.rejects(a.doit('prison.enter',{floor:100}),{code:'prison_level_required'});
- await f.pool.query('UPDATE mare_game.character_progression SET level=200 WHERE character_id=$1',[a.c.id]);
+ assert.equal((await a.read()).battle.prison.floor,100);assert.equal((await a.read()).prison.cleared,99);assert.equal((await a.read()).state.level,1);
+ await a.doit('world.return');
  await a.doit('prison.enter',{floor:100});const before=await a.read();await kill(f,a);const last=await a.read();assert.equal(last.prison.cleared,100);assert.equal(last.originalInventory.inventory.length,before.originalInventory.inventory.length);
  const previousBox=before.originalInventory.inventory.find((i:any)=>i.id==='impel-milestone-99');assert(previousBox);
  const box=last.originalInventory.inventory.find((i:any)=>i.def===previousBox.def);

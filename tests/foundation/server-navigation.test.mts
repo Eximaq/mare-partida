@@ -17,9 +17,11 @@ test('server broad phase agrees with original exact collisions, LOS and paths on
   for(const p of [{x:NaN,y:0},{x:1e10,y:1e10},{x:-1,y:0}])assert.equal(fast.clear(map.spawn,p),old.clear(map.spawn,p));
  }assert(queries>=3000);
 });
-test('indexed and original navigation produce identical battle state under deterministic patrol and combat',()=>{
+test('indexed and original navigation produce identical battle state under deterministic patrol and combat',t=>{
  const stats=C.derive({classId:'sword',level:1,attributes:C.empty()},E.catalog.classes.sword,E.catalog.factions.pirate,{attack:0,defense:0,hp:0});
- for(const value of [0,.3,.5,.99]){const b=E.create('beach',stats,1000,()=>value),copy=structuredClone(b),hero={...world.maps.dawn.spawn},other={...hero};
+ // Neutral patrol uses the shared random source; combat uses the context RNG.
+ let value=0;t.mock.method(Math,'random',()=>value);
+ for(value of [0,.3,.5,.99]){const b=E.create('beach',stats,1000,()=>value),copy=structuredClone(b),hero={...world.maps.dawn.spawn},other={...hero};
   for(let i=1;i<=4;i++){const c={stats,classId:'sword',factionId:'pirate',level:1,now:1000+i*250,dt:.25,rng:()=>value};E.step(b,{...c,hero,nav:world.navigation('dawn')});E.step(copy,{...c,hero:other,nav:world.originalNavigation('dawn')});}
   assert.deepEqual(b,copy);assert.deepEqual(hero,other);
  }

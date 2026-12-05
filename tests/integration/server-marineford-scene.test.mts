@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {openScheduledFixture} from './weekly-boss-schedule-support.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -38,6 +39,11 @@ async function rows(pool:any,table:string){return (await pool.query(`SELECT to_j
 async function snapshot(pool:any,tables=economicTables){
  const result:any={};for(const table of tables)result[table]=await rows(pool,table);
  result.characters=(await pool.query('SELECT id,state_version::text FROM mare_game.characters ORDER BY id')).rows;return result;
+}
+function withAddedProgressionDefaults(before:any){
+ // These fixtures start before 0078 and then migrate to the current schema.
+ // Preserve every saved value while expecting the explicit later defaults.
+ return {...before,character_progression:before.character_progression.map((row:any)=>({...row,xp_boost_percent:100,drop_boost_until:null}))};
 }
 async function oldWorld(pool:any,id:string,map:string,hash=priorWorld){
  await pool.query(`UPDATE mare_game.character_world SET rules_hash=$2,map_id=$3,area=CASE WHEN $3='lobby' THEN NULL ELSE $3 END,x=3592,y=2792,path='[{"x":3608,"y":2792}]',speed=120,
@@ -85,7 +91,7 @@ test('Marineford migration reanchors all six hunts once and preserves old progre
   if(i<6){b.pending={targetId:b.mobs[0].id,remaining:.4};b.projectiles=[{x:3048,y:2408}];b.hunts.areas[map].kills=17;b.hunts.areas[map].respawns[b.mobs[1].spawnId]=Date.now()+600000;oldMobs(b.mobs);}
   originals.push(structuredClone(b));await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,b]);await oldWorld(f.pool,a.c.id,map,i===8?'f'.repeat(64):priorWorld);
  }
- const economic=await snapshot(f.pool),before=await rows(f.pool,'character_world');await applyMigrations(f.pool);
+ const economic=withAddedProgressionDefaults(await snapshot(f.pool)),before=await rows(f.pool,'character_world');await applyMigrations(f.pool);
  const unchanged=(await f.pool.query("SELECT * FROM mare_game.weekly_boss_settings WHERE boss_id='akainu'")).rows[0];assert.equal(unchanged.revision,5,'coordinates already matching the scene must keep their CAS revision');assert.deepEqual(unchanged.config,config(120));assert.equal(unchanged.map_geometry_version,1);
  const after=await rows(f.pool,'character_world');
  for(const old of before){const expected=structuredClone(old);if(old.rules_hash===priorWorld){expected.rules_hash=W.rulesHash;if(areas.includes(old.map_id))Object.assign(expected,{x:1536,y:1824,path:[],speed:0,motion_until:old.started_at});}assert.deepEqual(after.find((r:any)=>r.character_id===old.character_id),expected);}
@@ -105,7 +111,7 @@ test('official settings, live and occupied finished rooms migrate without changi
  const returns=[await legacyMember(f,people[0],active,'7e090041bb19f26696d9b145542265638a36b4b19f3ecb0796d7d5cc1491fdf4'),await legacyMember(f,people[1],active),await legacyMember(f,people[2],finished,'f'.repeat(64))];
  for(const a of people.slice(0,2))active.simulation.contributions[a.c.id]={damage:123,healing:45,combatMs:600,lastSeen:1000};
  await f.pool.query('UPDATE mare_game.weekly_boss_events SET simulation=$2 WHERE id=$1',[active.id,active.simulation]);
- const economic=await snapshot(f.pool);await applyMigrations(f.pool);
+ const economic=withAddedProgressionDefaults(await snapshot(f.pool));await applyMigrations(f.pool);
  const settings=(await f.pool.query("SELECT * FROM mare_game.weekly_boss_settings WHERE boss_id='akainu'")).rows[0];
  assert.equal(settings.revision,10);assert.equal(settings.map_geometry_version,1);assert.deepEqual(settings.config,config(48));R.canActivate(settings.config,{map:(id:string)=>W.navigation(id)});
  for(const old of [active,finished]){
@@ -115,7 +121,7 @@ test('official settings, live and occupied finished rooms migrate without changi
   for(const key of ['id','spawnId','hp','maxHP','alive','attackCount','nextPunchAt','nextAoeAt','profile'])assert.deepEqual(boss[key],old.simulation.mobs[0][key],key);
   for(const key of ['status','version','cycle_key','opened_at','closes_at','tick_at','ended_at','created_by'])assert.deepEqual(row[key],old[key],key);
  }
- const archivedAfter=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[archived.id])).rows[0];assert.deepEqual(archivedAfter,{...archived,map_geometry_version:null},'unoccupied archive stays historical');
+ const archivedAfter=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[archived.id])).rows[0];assert.deepEqual(archivedAfter,{...archived,map_geometry_version:null,occurrence_key:null},'unoccupied archive stays historical');
  for(const [i,a] of people.entries()){
   const member=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_members WHERE character_id=$1',[a.c.id])).rows[0];assert.deepEqual(member.return_world,i===2?returns[i]!.returnWorld:{...returns[i]!.returnWorld,rulesHash:W.rulesHash});assert.deepEqual(member.return_battle,returns[i]!.returnBattle);
   const current=await a.read();assert.deepEqual(current.world.position,config(i===2?120:48).entry);assert.equal(current.battle.rulesHash,E.rulesHash);assert.equal(current.battle.hp,43);assert.equal(current.battle.energy,37);
@@ -136,7 +142,7 @@ test('null settings remain disabled and replay never rewinds a new maximum-AoE e
  await a.event({op:'configure',revision:1,config:custom});const configured=await rows(f.pool,'weekly_boss_settings');
  await f.pool.query(await readFile(new URL(migration,source),'utf8'));assert.deepEqual(await rows(f.pool,'weekly_boss_settings'),configured,'a new operator edit keeps its CAS revision and coordinates');
  await assert.rejects(a.event({op:'activate',revision:1}),{code:'weekly_boss_revision_conflict'});
- const id=(await a.event({op:'activate',revision:2})).weeklyBoss.eventId;await a.event({op:'join',eventId:id});
+ const id=await openScheduledFixture(f.pool);await a.event({op:'join',eventId:id});
  const row=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[id])).rows[0];assert.equal(row.map_geometry_version,1,'new INSERT receives the schema default without extra runtime privilege');
  const boss=row.simulation.mobs[0];Object.assign(boss,{x:boss.x+24,hp:12345,action:{kind:'aoe',center:{x:boss.x+24,y:boss.y}},telegraph:{fixture:true}});
  await f.pool.query('UPDATE mare_game.weekly_boss_events SET simulation=$2 WHERE id=$1',[id,row.simulation]);
