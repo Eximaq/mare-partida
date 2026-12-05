@@ -32,20 +32,22 @@ refreshAchievements();
   await p.route('https://**/*',r=>r.abort());
   await p.route('**/v1/**',async route=>{
    const url=new URL(route.request().url());let body={};
+   if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+    return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
    if(url.pathname==='/v1/me')body={character};
    else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
    else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(url.pathname.endsWith('/commands')){
-    const v=route.request().postDataJSON();sent.push(v);assert(['achievement.claim','talents.commit','talents.reset'].includes(v.action));
+    const v=route.request().postDataJSON();sent.push(v);assert(['achievement.claim','talents.commit'].includes(v.action));
     if(!receipts.has(v.requestId)){
      assert.equal(v.expectedVersion,wire.state.version);
      if(v.action==='achievement.claim'){
       assert.deepEqual(v.payload,{achievementId:'level-0'});assert.equal(wire.achievements.bonus,0);wire.achievements.claimed.push('level-0');refreshAchievements();wire.talents.earned=6;wire.talents.available=6;
      }else{
-      assert.deepEqual(Object.keys(v.payload),v.action==='talents.commit'?['build']:[]);
-      const build=v.action==='talents.reset'?T.empty():v.payload.build;assert.equal(T.validate('sword',build,6,wire.talents.build),'');
+      assert.deepEqual(Object.keys(v.payload),['build']);
+      const build=v.payload.build;assert.equal(T.validate('sword',build,6,wire.talents.build),'');
       const spent=T.spent(build);Object.assign(wire.talents,{build,spent,available:6-spent});
      }
      wire.talents.revision++;wire.state.version++;receipts.add(v.requestId);
@@ -66,10 +68,15 @@ refreshAchievements();
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'achievements-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'achievements-online-mobile.png')});assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await p.setViewportSize({width:1366,height:900});await section('talents');await p.waitForSelector('[data-talent-select="sword-0-0"]');
-  for(let n=0;n<6;n++)await p.locator('[data-talent-select="sword-0-0"]').click();assert.equal(sent.length,2);
-  await p.locator('[data-talent-confirm]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>MareGameSession.data.online.talents.spent===6&&!MareGameSession.busy);assert.equal(wire.talents.available,0);
-  await p.locator('[data-talent-reset]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>MareGameSession.data.online.talents.spent===0&&!MareGameSession.busy);assert.equal(wire.talents.available,6);assert.equal(wire.achievements.bonus,1);
+  const talent=p.locator('[data-talent-select="sword-0-0"]');
+  for(let spent=1;spent<=6;spent++){
+   await talent.click();
+   assert.equal(sent.length,spent+1,'inspection alone does not spend a point');
+   await talent.click();
+   await p.waitForFunction(n=>MareGameSession.data.online.talents.spent===n&&!MareGameSession.busy,spent);
+  }
+  assert.equal(wire.talents.available,0);assert.equal(wire.achievements.bonus,1);
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-achievements');assert.deepEqual(errors,[]);
-  console.log('Online achievement UI passed: original journal, 18 authoritative/13 gated, one-time claim, lost-response replay after reload, additional talent point spent/reset, desktop/mobile and demo save preservation.');
+  console.log('Online achievement UI passed: original journal, 18 authoritative/13 gated, one-time claim, lost-response replay, bonus talent point spent, desktop/mobile and demo save preservation.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

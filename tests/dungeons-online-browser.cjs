@@ -31,6 +31,8 @@ const D=require('../boss-dungeon-system.js'),chest=maps.maps['quest-dungeons'].i
   await p.route('https://**/*',r=>r.abort());
   await p.route('**/v1/**',async route=>{
    const url=new URL(route.request().url());let body={};
+   if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+    return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
    if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};

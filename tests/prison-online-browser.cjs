@@ -30,6 +30,10 @@ const P=require('../prison-system.js');wire.prison=P.migrate({}).impelDown;wire.
   await p.route('https://**/*',r=>r.abort());
   await p.route('**/v1/**',async route=>{
    const url=new URL(route.request().url());let body={};
+   if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+    return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
+   if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')
+    return route.fulfill({status:404,json:{}});
    if(url.pathname==='/v1/me')body={character};
    else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
