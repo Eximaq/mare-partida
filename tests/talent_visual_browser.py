@@ -6,6 +6,12 @@ from polish_support import create,saved
 OUT=Path(os.environ.get('MARE_TALENT_EVIDENCE',str(Path(tempfile.gettempdir())/'mare-talent-visual-fix')))
 OUT.mkdir(parents=True,exist_ok=True)
 URL=os.environ.get('MARE_TEST_URL','http://127.0.0.1:8123/')
+CLOCK_PAUSE_MARGIN_SECONDS=10
+def pause_game_clock(q):
+ # Python clock timestamps use seconds. Leave headroom for commands queued on
+ # a busy runner, then take snapshots only after the public pause call completes.
+ deadline=q.evaluate('Date.now()/1000')+CLOCK_PAUSE_MARGIN_SECONDS
+ q.clock.pause_at(deadline)
 def page_for(browser,seed=None,size=(1366,768),touch=False):
  c=browser.new_context(viewport=dict(width=size[0],height=size[1]),has_touch=touch)
  c.route('**/__dev_version',lambda r:r.fulfill(body='stable'))
@@ -70,8 +76,7 @@ with sync_playwright() as p:
    q.mouse.move(1,1)
    q.screenshot(path=str(OUT/'talentos-alto-mar-desktop.png'))
   # Freeze idle regeneration/autosave while inspecting a talent.
-  # Python clock timestamps use seconds; Date.now() returns milliseconds.
-  q.clock.pause_at(q.evaluate("(Date.now()+100)/1000"))
+  pause_game_clock(q)
   before=saved(q)
   q.locator('[data-tree-zoom=fit]').click();assert scale(q)>=58
   check_targets(q)
@@ -84,7 +89,7 @@ with sync_playwright() as p:
  # All controls must clamp, including fit on a small viewport and wheel/keyboard.
  # A real unspent reserve makes this check sensitive to accidental investment.
  c,q=page_for(b,{**template,'level':100,'talentLegacyBudget':2},touch=True);q.on('pageerror',lambda e:errors.append(str(e)));tree(q)
- q.clock.pause_at(q.evaluate("(Date.now()+100)/1000"))
+ pause_game_clock(q)
  talents_before=talent_snapshot(q);vp=q.locator('.constellation-viewport')
  assert talents_before['available']==2 and not talents_before['selected'],talents_before
  q.locator('[data-tree-zoom=fit]').click();assert scale(q)==58
