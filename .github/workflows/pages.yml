@@ -38,6 +38,7 @@ jobs:
       - name: Jogar e recarregar o save pelo servidor estático
         env:
           NODE_PATH: ${{ runner.temp }}/pages-browser/node_modules
+          MARE_QA_DIR: ${{ runner.temp }}/event-announcements-qa
         run: |
           python3 tests/run_honors_hd_browser.py tests/pages-local-browser.cjs --offline --dist
           node tests/loading_offline_browser.cjs

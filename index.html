@@ -385,9 +385,10 @@
   <link rel="stylesheet" href="crew-workspace.css">
   <link rel="stylesheet" href="rebrand-character.css">
   <link rel="stylesheet" href="rebrand-progression.css">
-  <link rel="preload" href="assets/ui/fonts/events/cinzel-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/ui/fonts/events/bitter-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/ui/fonts/events/barlow-semi-condensed-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="hud-event-theme.css">
+  <link rel="stylesheet" href="hud-heading-theme.css">
   <link rel="stylesheet" href="event-notifications.css">
 </head>
 <body>
@@ -561,7 +562,7 @@
         <button type="button" data-hud="chat" aria-expanded="false" title="Canal (L)">▤ <span>Canal <kbd>L</kbd></span></button>
         <button type="button" data-hud="expedition" aria-expanded="false" title="Expedição (O)">⌁ <span>Caçada <kbd>O</kbd></span></button>
       </nav>
-      <aside class="left-panel side-panel" aria-label="Painel flutuante do personagem"><div class="floating-title"><span>◈ PERFIL & ATRIBUTOS</span><button type="button" data-close-window="status" aria-label="Fechar perfil">×</button></div>
+      <aside class="left-panel side-panel" aria-label="Painel flutuante do personagem"><div class="floating-title"><span>Perfil &amp; Atributos</span><button type="button" data-close-window="status" aria-label="Fechar perfil">×</button></div>
         <section class="hero-card panel-block">
           <div class="section-heading"><span>SEU AVENTUREIRO</span><span class="ornament">✣</span></div>
           <div class="hero-overview">
@@ -646,7 +647,7 @@
         </div>
       </section>
 
-      <aside class="right-panel side-panel" aria-label="Painel flutuante da expedição"><div class="floating-title"><span>◈ EXPEDIÇÃO & CONTRATOS</span><button type="button" data-close-window="expedition" aria-label="Fechar expedição">×</button></div>
+      <aside class="right-panel side-panel" aria-label="Painel flutuante da expedição"><div class="floating-title"><span>Expedição &amp; Contratos</span><button type="button" data-close-window="expedition" aria-label="Fechar expedição">×</button></div>
         <section class="panel-block expedition-card"><div class="section-heading"><span>Estatísticas</span></div><div class="expedition-badge"><span class="crossed-blades">⚔</span><div><small>STATUS DA EXPEDIÇÃO</small><strong id="expeditionState">CAÇANDO</strong></div><div class="expedition-since" id="sessionTimer">00:00</div></div><div class="expedition-grid"><div><small title="Inimigos derrotados no total do personagem">INIMIGOS</small><b id="killsCount">0</b></div><div><small title="Chefes derrotados no total do personagem">CHEFES</small><b id="bossCount">0</b></div><div><small title="Berry ganhos nesta sessão">BERRY GANHOS</small><b id="goldEarned">0</b></div><div><small title="Dano acumulado do personagem">DANO TOTAL</small><b id="damageTotal">0</b></div></div></section>
         <section class="panel-block rates-card"><div class="section-heading"><span>EFICIÊNCIA DE CAÇA</span><span class="micro-light">● AO VIVO</span></div><div class="rate-line"><div><span>EXPERIÊNCIA / H</span><b id="xpPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-line"><div><span>Berry / H</span><b id="goldPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-footnote">Projeção após 20 segundos de atividade.</div></section>
         <section class="panel-block quest-card"><div class="section-heading"><span>JORNADA E CONTRATOS</span><span class="contract-mark">◈</span></div><div id="questList" class="quest-list"></div></section>

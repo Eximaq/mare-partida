@@ -3157,8 +3157,8 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & > .dialog { width: min(var(--glass-window-width),100%); height: calc(var(--glass-window-limit) - 18px); max-height: calc(var(--glass-window-limit) - 18px); min-height: 0; padding: 0; border: 1px solid var(--glass-line); border-image: none; border-radius: 12px; background: var(--glass-surface); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: var(--glass-shadow); color: #f5f6f8; }
   & .dialog-header { min-height: 54px; padding: 4px 10px; gap: 8px; background: #ffffff03; border-bottom: 1px solid #ffffff18; }
   & .dialog-header small { display: none; }
-  & :is(#dialogTitle,#swordEventTitle) { margin: 0; color: var(--glass-gold); font: 700 18px/1.3 var(--glass-type); text-transform: none; letter-spacing: 0; text-shadow: none; }
-  & :is(#dialogTitle,#swordEventTitle)::before { width: 22px; height: 22px; }
+  & #dialogTitle { margin: 0; color: var(--glass-gold); font: 700 18px/1.3 var(--glass-type); text-transform: none; letter-spacing: 0; text-shadow: none; }
+  & #dialogTitle::before { width: 22px; height: 22px; }
   & :is(#closePanel,[data-sword-event-close]) { width: 44px; height: 44px; padding: 0; border: 0; border-image: none; border-radius: 8px; background: transparent; color: var(--glass-muted); font: 26px/1 var(--glass-type); }
   & :is(#dialogBody,.sword-event-body) { padding: 8px; min-height: 0; overflow: hidden; }
   & .boss-dungeon-layout { height: 100%; min-height: 0; grid-template-columns: minmax(220px,27%) minmax(0,1fr); gap: 8px; font: 400 13px/1.4 var(--glass-type); }
@@ -3213,7 +3213,7 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   @media (hover:hover) { & button:hover:not(:disabled) { border-color: var(--glass-gold); filter: none; } & :is(.dungeon-enter,#closePanel,[data-sword-event-close]):hover:not(:disabled) { background-color: #ffffff14; } }
   @media (max-width:1100px) { & .dungeon-rewards article { flex-direction: column; align-items: flex-start; gap: 4px; } }
   @media (max-width:760px) {
-    & :is(#dialogTitle,#swordEventTitle) { font-size: 17px; }
+    & #dialogTitle { font-size: 17px; }
     & :is(#dialogBody,.sword-event-body) { padding: 6px; }
     & .sword-event-body { overflow-y: auto; }
     & .sword-event-body .boss-dungeon-layout { min-height: 515px; }
