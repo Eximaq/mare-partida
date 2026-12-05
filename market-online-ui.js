@@ -89,7 +89,7 @@
   const feePercent = bps => count.format(Number(bps) / 100) + '%';
   const validAmount = value => /^[1-9]\d{0,14}$/.test(String(value ?? '')) && Number(value) <= maxBerry;
   const exists = value => value !== null && value !== undefined && value !== '';
-  const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><span><b>MERCADO DOS MARES</b><small>Compre, anuncie e negocie com outros jogadores.</small></span><span class="social-badge" data-market-badge hidden></span></button>';
+  const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><span><b>Mercado dos Mares</b></span><span class="social-badge" data-market-badge hidden></span></button>';
   const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{}});
   const modeOptions = {...modes, auction:'Leilões'};
   const rankOptions = Object.fromEntries(['E','D','C','B','A','S'].map(rank => [rank, 'Rank ' + rank]));

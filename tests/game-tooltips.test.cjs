@@ -35,4 +35,5 @@ assert.equal(Tooltip.cooldownLabel(.001),'1 s');
 assert.equal(Tooltip.cooldownLabel(8),'8 s');
 assert.equal(Tooltip.cooldownLabel(0),'Sem recarga');
 assert.equal(Tooltip.describe('Alcance de 1 tile; área de 3×3 tiles; raio de 2.4 tiles.'),'Alcance de 1 passo; área de 3×3 passos; raio de 2,4 passos.');
+assert.equal(Tooltip.describe('Alvo selecionado — alcance de 4 tiles.'),'Alvo selecionado — alcance de 4 tiles.');
 assert.match(Tooltip.itemHTML({name:'Fruta',description:'Avança 4 tiles em linha reta.'}),/Avança 4 passos em linha reta/);

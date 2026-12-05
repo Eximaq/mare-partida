@@ -9,25 +9,107 @@ const MareHierarchyUI=(()=>{
  function plate(f,t){const a=MareHierarchy.art(f,t);return `<div class="hierarchy-title-plate" data-faction="${f}" style="--rank-plaque:url('${a.plaque}')">${insignia(f,t)}<strong>${esc(MareHierarchy.title(f,t))}</strong></div>`;}
  function portrait(p){if(p.id&&p.appearance96)return globalThis.MareSocialUI?.portrait(p,'hierarchy')||'';const v=String(p.portrait||'');return /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.length<=50000?`<img src="${esc(v)}" alt="Retrato de ${esc(p.name)}" loading="lazy">`:`<span class="hierarchy-portrait-empty" title="Retrato ainda não sincronizado" aria-label="Retrato ainda não sincronizado">${emblem(Object.hasOwn(factions,p.faction)?p.faction:'pirate')}</span>`;}
  function row(p,i,self){return `<li class="hierarchy-rank-row rank-${i+1} ${p.player_id===self?'is-self':''}"><span class="hierarchy-place ${i<3?'is-medal':''}" style="--medal-x:${i*50}%">${i+1}</span><div class="hierarchy-portrait">${portrait(p)}</div><div class="hierarchy-row-copy"><strong>${globalThis.MareCrewUI?.identity(p.crew,p.name)??esc(p.name)}</strong><small>${esc(MareHierarchy.title(p.faction,p.tier))} · ${globalThis.MareUI?.factionLabel(p.faction)||esc(factions[p.faction]?.name||'')}</small><span>${esc(classNames[p.class_id]||'Aventureiro')} · Nv. ${Number(p.level)||1}</span></div><strong class="hierarchy-row-power">${Math.round(Number(p.power)||0).toLocaleString('pt-BR')}</strong></li>`;}
+ function playerSummary(game){
+  const {factionId,hierarchyTier,displayTitles}=game;
+  const title=MareHierarchy.title(factionId,hierarchyTier);
+  const displayed=displayTitles?.options?.find(option=>option.id===displayTitles.selected)?.label??title;
+  const factionLabel=globalThis.MareUI?.factionLabel(factionId)||esc(factions[factionId].name);
+  return `<section class="hierarchy-summary" aria-label="Resumo do personagem">
+   ${emblem(factionId)}
+   <div class="hierarchy-summary-main"><small>${esc(game.name)} · Nível ${Number(game.level)||1}</small>
+    <h2>${esc(title)}</h2><p>${factionLabel} <span aria-hidden="true">·</span> Patamar ${hierarchyTier}</p></div>
+   <div class="hierarchy-summary-bonus"><small>Bônus permanente</small><strong>+${MareHierarchy.bonus(hierarchyTier)}%</strong><span>nos atributos</span></div>
+   <div class="hierarchy-displayed-title"><span>Título exibido <b>${esc(displayed)}</b></span>
+    ${displayTitles?.options?.length>1?'<button type="button" data-profile-title>Trocar título</button>':''}</div>
+  </section>`;
+ }
+ function tierNavigator(faction,tier,game){
+  const own=faction===game.factionId,current=game.hierarchyTier;
+  const labels={current:'Atual',unlocked:'Desbloqueado',next:'Próximo',locked:'Bloqueado',browse:'Consulta'};
+  function rankState(entry){
+   if(!own)return 'browse';
+   if(entry===current)return 'current';
+   if(entry<current)return 'unlocked';
+   return entry===current+1&&entry!==8?'next':'locked';
+  }
+  return `<section class="hierarchy-track" aria-label="Progressão das patentes de ${esc(factions[faction].name)}">
+   <div class="hierarchy-track-heading"><h3>Patentes · ${esc(factions[faction].name)}</h3>
+    ${!own||tier!==current?'<button type="button" data-hierarchy-current>Minha patente</button>':''}</div>
+   <ol>${MareHierarchy.titles[faction].map((name,i)=>{
+    const target=i+1,state=rankState(target),marker=labels[state];
+    return `<li><button type="button" data-hierarchy-tier="${target}" data-rank-state="${state}" aria-label="Patamar ${target}: ${esc(name)} (${marker})" aria-pressed="${target===tier}" ${own&&target===current?'aria-current="step"':''}>
+     <span>${target}</span>${insignia(faction,target)}<small>${marker}</small>
+    </button></li>`;
+   }).join('')}</ol>
+   <label class="hierarchy-tier-select">Consultar por título
+    <select data-hierarchy-tier-select aria-label="Patamar de ${esc(factions[faction].name)}">${MareHierarchy.titles[faction].map((t,i)=>`<option value="${i+1}" ${tier===i+1?'selected':''}>${i+1} · ${esc(t)}</option>`).join('')}</select>
+   </label>
+  </section>`;
+ }
+ function requirements(game,tier,actual,up){
+  const base=MareHierarchy.levels[tier-1];
+  if(!actual){
+   const cost=MareHierarchy.costs[tier];
+   return `<section class="hierarchy-requirements"><h3>Requisitos da patente consultada</h3><p>Nível mínimo <strong>${base}</strong></p>
+    ${cost?`<p class="hierarchy-coin"><img src="${MareHierarchy.coin.icon_path}" alt="" width="32" height="32"> ${cost} Moedas do Comandante</p>`:''}
+    ${tier===8?`<p class="hierarchy-locked">${MareHierarchy.lockedMessage}</p>`:''}</section>`;
+  }
+  if(up.state==='max')return '';
+  const level=up.required,hasLevel=game.level>=level;
+  const available=Math.max(0,Number(up.owned)||0),total=Math.max(available,Number(up.total)||0);
+  const unavailable=total-available,missing=Math.max(0,up.cost-available);
+  return `<section class="hierarchy-requirements" aria-label="Requisitos para promoção"><h3>Requisitos para promoção</h3>
+   <div class="hierarchy-requirement-line"><strong>Nível ${level}</strong><span class="hierarchy-condition" data-met="${hasLevel}">${hasLevel?'✓ Cumprido':'Pendente'}</span></div>
+   <div class="hierarchy-progress" role="progressbar" aria-label="Progresso de nível para promoção" aria-valuemin="${base}" aria-valuemax="${level}" aria-valuenow="${Math.max(base,Math.min(level,game.level))}"><i style="width:${Math.round(MareHierarchy.progress(tier,game.level)*100)}%"></i></div>
+   ${up.cost?`<div class="hierarchy-requirement-line hierarchy-coin">
+    <img src="${MareHierarchy.coin.icon_path}" alt="" width="32" height="32">
+    <div class="hierarchy-coin-copy"><strong>Moedas do Comandante</strong><small>Disponíveis / custo</small></div>
+    <b class="hierarchy-wallet-progress">${available} / ${up.cost}</b>
+   </div><p class="hierarchy-coin-status"><span class="hierarchy-condition" data-met="${!missing}">${missing?`Faltam ${missing}`:'✓ Cumprido'}</span>
+    ${unavailable?`<small>${unavailable} ${unavailable===1?'indisponível (bloqueada ou reservada)':'indisponíveis (bloqueadas ou reservadas)'}</small>`:''}</p>`:''}
+   ${up.state==='locked'?`<p class="hierarchy-locked">${MareHierarchy.lockedMessage}</p>`:''}
+  </section>`;
+ }
+ function promotionReason(actual,up,view){
+  if(!actual)return 'Retorne à sua patente para promover.';
+  if(view.syncing)return 'Aguarde a validação do seu cargo.';
+  if(view.busy)return 'Aguarde a sincronização do personagem.';
+  switch(up.state){
+   case 'level':return `Alcance o nível ${up.required} para avançar.`;
+   case 'items':return 'Resgate ou adquira as moedas que faltam.';
+   case 'locked':return 'Esta promoção está bloqueada.';
+   case 'max':return 'Você alcançou a patente máxima.';
+   default:return '';
+  }
+ }
+ function factionNavigator(faction){
+  return `<nav class="hierarchy-factions" aria-label="Consultar facção">${Object.entries(factions).map(([id,f])=>`<button type="button" data-hierarchy-faction="${id}" aria-pressed="${id===faction}">${emblem(id)}<span>${globalThis.MareUI?.factionLabel(id)||esc(f.name)}</span></button>`).join('')}</nav>`;
+ }
  function render({game,view={},message=''}){
- const faction=Object.hasOwn(factions,view.faction)?view.faction:game.factionId,theme=factions[faction],own=faction===game.factionId,tier=Math.max(1,Math.min(8,view.tier||game.hierarchyTier)),actual=own&&tier===game.hierarchyTier,up=actual&&view.promotion?view.promotion:MareHierarchy.next(tier,game.level);
- const coins=actual?up.cost:MareHierarchy.costs[tier],owned=up.total??up.owned??0;
- const goal=up.target<=8?MareHierarchy.levels[up.target-1]:null,base=MareHierarchy.levels[tier-1],pct=Math.round(MareHierarchy.progress(tier,game.level)*100);
- const state=view.status||'idle',board=view.board||[];
- const boardTitle=view.scope==='all'?'Todos os Mares':theme.plural;
- return `<section class="hierarchy-panel" style="--hierarchy-accent:${theme.color}">
- <div class="hierarchy-main"><nav class="hierarchy-factions" aria-label="Consultar facção">${Object.entries(factions).map(([id,f])=>`<button type="button" data-hierarchy-faction="${id}" aria-pressed="${id===faction}">${emblem(id)}<span>${globalThis.MareUI?.factionLabel(id)||esc(f.name)}</span></button>`).join('')}</nav>
- <section class="hierarchy-intro honors-frame">${emblem(faction)}<div><h2>${globalThis.MareUI?.factionLabel(faction)||esc(theme.name)}</h2><p>${esc(theme.description)}</p></div></section>
- <section class="hierarchy-promotion honors-frame" data-consultation="${!actual}">
- <div class="hierarchy-unlocked"><div><strong>Maior patamar · ${game.hierarchyTier}</strong><b>Bônus permanente de atributos: +${MareHierarchy.bonus(game.hierarchyTier)}%</b><small>O bônus considera a maior hierarquia desbloqueada e permanece ativo independentemente do título exibido.</small></div>${actual&&up.target<=8?`<span>Próximo nível <b>+${MareHierarchy.bonus(up.target)}%</b></span>`:''}</div>
- <div class="hierarchy-title-pair"><section><h3>${actual?'SEU TÍTULO ATUAL':'PATAMAR CONSULTADO'}</h3>${plate(faction,tier)}<p>Patamar ${tier}${actual?' · Nível '+game.level:''}</p></section><span class="hierarchy-arrow" aria-hidden="true">»</span><section><h3>${actual?'PRÓXIMO TÍTULO':'PRÓXIMO PATAMAR'}</h3>${up.target<=8?plate(faction,up.target):'<div class="hierarchy-maximum">Patamar máximo</div>'}<p>${up.target<=8?'Patamar '+up.target:'Todos os patamares consultados'}</p></section></div>
- <nav class="hierarchy-tier-nav" aria-label="Consultar patamares"><button type="button" data-hierarchy-tier="${tier-1}" ${tier<=1?'disabled':''} aria-label="Patamar anterior">‹</button><label>Consultar patamar<select data-hierarchy-tier-select aria-label="Patamar de ${esc(theme.name)}">${MareHierarchy.titles[faction].map((t,i)=>`<option value="${i+1}" ${tier===i+1?'selected':''}>${i+1} · ${esc(t)}</option>`).join('')}</select></label><button type="button" data-hierarchy-tier="${tier+1}" ${tier>=8?'disabled':''} aria-label="Próximo patamar">›</button>${own&&!actual?'<button type="button" data-hierarchy-current>Seu título</button>':''}</nav>
- <section class="hierarchy-requirements"><h3>${actual?'REQUISITOS PARA PROMOÇÃO':'REQUISITOS DO PATAMAR'}</h3>${actual&&goal?`<p><strong>Nível ${goal}</strong> · Seu nível: ${game.level}<span>${game.level>=goal?'Nível atendido':'Nível pendente'}</span></p><div class="hierarchy-progress" role="progressbar" aria-label="Progresso de nível para promoção" aria-valuemin="${base}" aria-valuemax="${goal}" aria-valuenow="${Math.max(base,Math.min(goal,game.level))}"><i style="width:${pct}%"></i></div>`:`<p>Nível mínimo declarado: <strong>${base}</strong> · Patamar ${tier}</p>`}
- ${coins?`<p class="hierarchy-coin"><img src="${MareHierarchy.coin.icon_path}" alt="" width="34" height="34"><strong>${MareHierarchy.coin.name}</strong><span>${actual?`${owned} / `:''}${coins}${actual&&up.owned<owned?` · ${up.owned} disponíveis`:''}</span></p>`:''}
- ${(actual?up.target:tier)===8?`<p class="hierarchy-locked">${MareHierarchy.lockedMessage}</p>`:''}
- ${!actual?`<p class="hierarchy-consultation">${own?'Consulta de patamar. Retorne ao seu título para promover.':'Apenas consulta. Sua facção permanece '+esc(factions[game.factionId].name)+'.'}</p>`:''}
- </section><button type="button" class="honors-action promote" data-hierarchy-promote ${actual&&up.state==='ready'&&!view.busy&&!view.syncing?'':'disabled'}>${view.syncing?'VALIDANDO CARGO…':view.busy?'PROMOVENDO…':actual?(up.state==='max'?'PATAMAR MÁXIMO':'AVANÇAR DE CARGO'):'MODO DE CONSULTA'}</button><p class="honors-message" role="status">${esc(message)}</p>
- </section></div>
+  const faction=Object.hasOwn(factions,view.faction)?view.faction:game.factionId;
+  const theme=factions[faction],tier=Math.max(1,Math.min(8,view.tier||game.hierarchyTier));
+  const actual=faction===game.factionId&&tier===game.hierarchyTier;
+  const up=actual&&view.promotion?view.promotion:MareHierarchy.next(tier,game.level);
+  const state=view.status||'idle',board=view.board||[];
+  const boardTitle=view.scope==='all'?'Todos os Mares':theme.plural;
+  const enabled=actual&&up.state==='ready'&&!view.busy&&!view.syncing;
+  const reason=promotionReason(actual,up,view);
+  const actionLabel=view.syncing?'VALIDANDO CARGO…':view.busy?'AGUARDE…':actual?(up.state==='max'?'PATAMAR MÁXIMO':'AVANÇAR DE CARGO'):'MODO DE CONSULTA';
+  return `<section class="hierarchy-panel" style="--hierarchy-accent:${theme.color}">
+   <div class="hierarchy-main">${playerSummary(game)}
+    <section class="hierarchy-promotion honors-frame" data-consultation="${!actual}">
+     <div class="hierarchy-title-pair"><section><h3>${actual?'PATENTE ATUAL':'PATENTE CONSULTADA'}</h3>${plate(faction,tier)}<p>Patamar ${tier} · +${MareHierarchy.bonus(tier)}% de atributos</p></section>
+     <span class="hierarchy-arrow" aria-hidden="true">»</span>
+     <section><h3>PRÓXIMA PATENTE</h3>${up.target<=8?plate(faction,up.target):'<div class="hierarchy-maximum">Patamar máximo</div>'}
+      ${up.target<=8?`<p>Patamar ${up.target} · +${MareHierarchy.bonus(up.target)}% de atributos${up.state==='locked'?' (bloqueada)':''}</p>`:''}</section></div>
+     ${requirements(game,tier,actual,up)}
+     <button type="button" class="honors-action promote" data-hierarchy-promote ${enabled?'':'disabled'} ${reason?'aria-describedby="hierarchy-promotion-reason"':''}>${actionLabel}</button>
+     ${reason?`<p id="hierarchy-promotion-reason" class="hierarchy-promotion-reason">${esc(reason)}</p>`:''}
+     <p class="honors-message" role="status">${esc(message)}</p>
+    </section>
+    ${tierNavigator(faction,tier,game)}
+    ${factionNavigator(faction)}
+   </div>
  <aside class="hierarchy-board honors-frame"><header>${emblem(faction)}<h2>TOP 10 — ${esc(boardTitle)}</h2><button type="button" ${state==='local'?'hidden':''} data-hierarchy-scope="${view.scope==='all'?'faction':'all'}">${view.scope==='all'?'Ver facção':'Geral'}</button></header><div class="hierarchy-board-caption"><span>Classificação · Patamar, nível e poder</span><b>PODER</b></div>
  <ol class="hierarchy-ranking" aria-label="Ranking: ${esc(boardTitle)}">${state==='ready'?board.slice(0,10).map((p,i)=>row(p,i,game.hierarchyPlayerId)).join(''):''}</ol>
  ${state==='local'?'<p class="hierarchy-board-status" role="status">O ranking global está disponível no modo online.</p>':state==='loading'?'<p class="hierarchy-board-status" role="status">Consultando o ranking…</p>':state==='error'?'<div class="hierarchy-board-status" role="status"><strong>Ranking indisponível</strong><p>Não foi possível consultar o serviço. Nenhuma posição global foi confirmada.</p><button type="button" data-hierarchy-retry>Tentar novamente</button></div>':state==='ready'&&!board.length?'<p class="hierarchy-board-status">Nenhum jogador registrado nesta facção.</p>':''}

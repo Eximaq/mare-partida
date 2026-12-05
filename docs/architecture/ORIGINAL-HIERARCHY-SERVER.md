@@ -9,8 +9,45 @@ demonstração e seus saves não são importados nem modificados.
 `hierarchy.promote` aceita somente `expectedTier`. A sessão determina o dono;
 controlador, versão, CSRF, rate limit e recibo são verificados pelo protocolo
 comum. O backend consulta o nível persistido, avança exatamente um patamar e
-registra título, versão e recibo na mesma transação. Promoções2–5 exigem níveis
-20/50/75/100. O patamar 6 exige nível 135 e 3 Moedas do Comandante. O patamar 7 exige nível 170 e 6 moedas. São três e seis edições elegíveis, respectivamente, quando obtidas pelo evento. O patamar 8 aguarda um item futuro.
+registra título, versão e recibo na mesma transação. Promoções 2–5 exigem níveis
+20/50/75/100. A promoção para o patamar 6 exige nível 135 e 15 Moedas do Comandante. A promoção para o patamar 7 exige nível 170 e 30 moedas. O patamar 8 aguarda um item futuro.
+
+## Custos e estimativa de progressão
+
+| Promoção | Nível do personagem | Custo anterior | Custo atual | Edições elegíveis partindo do saldo zero |
+| --- | ---: | ---: | ---: | ---: |
+| Patamar 5 → 6 | 135 | 3 | 15 | 15 |
+| Patamar 6 → 7 | 170 | 6 | 30 | 30 |
+| Total das duas | | 9 | 45 | 45 |
+
+A Guerra dos Reinos começa aos sábados às 14h de Brasília e entrega uma moeda
+pelo Correio por edição e personagem que participe efetivamente. A estimativa
+considera presença nas atividades que dão direito à recompensa, resgate de todas
+as cartas, nenhuma moeda em estoque e nenhuma troca. Assim, são 45 oportunidades
+semanais consecutivas para as duas promoções. A 45ª edição ocorre 44 semanas
+depois da primeira edição elegível. A data exata da promoção também depende do
+nível exigido, da próxima edição em que o jogador puder participar e do resgate.
+Como a moeda é negociável, comprar ou receber moedas de outros jogadores pode
+reduzir o número de edições necessárias. A atualização altera somente a promoção
+futura. Patamares conquistados, títulos, bônus e saldos existentes são preservados.
+
+## Painel de Hierarquia
+
+O painel usa as insígnias e placas existentes. A patente e o bônus permanente
+aparecem no resumo, com o título selecionado para exibição em uma linha própria.
+A promoção mostra o patamar seguinte, os requisitos de nível e o saldo disponível
+sobre o custo. Moedas bloqueadas ou reservadas são informadas abaixo do saldo.
+A trilha distingue por texto as patentes desbloqueadas, atual, próxima e bloqueadas.
+O ranking por facção, o global e o das tripulações continuam no mesmo painel.
+
+As capturas no Chromium usam o cliente real e respostas controladas do servidor.
+O cenário tem 4 moedas disponíveis de um total de 15. As outras 11 estão
+bloqueadas e não habilitam a promoção.
+
+- [Desktop, 1366 × 900](../evidencias-hierarquia/desktop.webp)
+- [Celular, 393 × 852](../evidencias-hierarquia/celular.webp)
+
+## Contrato de servidor
 
 O servidor consome somente moedas desbloqueadas da mochila e livres de reserva de troca. O saldo, o patamar, a versão e o recibo são transacionais. O replay utiliza o recibo original.
 

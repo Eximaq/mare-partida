@@ -631,9 +631,9 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 #app.hud-nautical #mainMenu .character-menu-anchor:has(> .character-quick-menu:not(.hidden))::after { border-color: #a59153; background: #202225; }
 #app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] {
   position: relative;
-  min-height: 56px;
-  gap: 11px;
-  padding: 8px 32px 8px 10px;
+  min-height: 44px;
+  gap: 8px;
+  padding: 5px 32px 5px 8px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -644,8 +644,22 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
 #app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] img { width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 1px 2px #0005); }
 #app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] > span:not([class]),
 #app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] :is(b, strong) { font: 650 15px/1.25 var(--glass-type); }
-#app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] > span:not([class]) { min-width: 0; gap: 3px; color: inherit; }
-#app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] small { color: var(--glass-muted); font: 400 13px/1.35 var(--glass-type); }
+#app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem] > span:not([class]) {
+  min-width: 0;
+  color: inherit;
+  white-space: nowrap;
+}
+#app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem].is-locked::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 8px;
+  right: 12px;
+  top: calc(50% - 1px);
+  border: 1px solid var(--glass-gold);
+  border-radius: 2px;
+  box-shadow: 0 -5px 0 -2px var(--glass-surface), 0 -5px 0 -1px var(--glass-gold);
+}
 #app.hud-nautical #mainMenu .character-quick-menu button[role=menuitem]:is(:hover, :focus-visible, [aria-current=true]) {
   border-color: #d5bf7a70;
   background: #ffffff0c;
@@ -4038,10 +4052,10 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 
 /* The compass menu is also the destination of the M shortcut and navigation NPCs. */
 #app #mainMenu #modesQuickMenu button[role=menuitem] {
-  min-height: 46px; padding: 6px 45px 6px 8px; gap: 9px;
+  min-height: 44px; padding: 5px 38px 5px 8px; gap: 8px;
 }
 #app #mainMenu #modesQuickMenu button[role=menuitem] img {
-  box-sizing: border-box; width: 32px; height: 32px; flex: none; padding: 4px;
+  box-sizing: border-box; width: 28px; height: 28px; flex: none; padding: 3px;
   background: #ffffff08; border: 1px solid #e4ce963b; border-radius: 8px;
 }
 #app #mainMenu #modesQuickMenu button[role=menuitem]::after {

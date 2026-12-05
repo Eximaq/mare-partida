@@ -4,7 +4,7 @@ const E=require('../world-battle.cjs'),A=require('../akuma-system.js'),P=require
 function fixture(fruitId=null,classId='gunner'){
  const stats=C.derive({classId,level:30,attributes:C.empty()},catalog.classes[classId],catalog.factions.pirate,{attack:0,defense:0,hp:0});
  const b=E.create('beach',stats,1000,()=>.5),hero={x:100,y:100,direction:'front'},m={...b.mobs[0],id:'enemy',x:160,y:100,anchorX:160,anchorY:100,hp:1e6,maxHP:1e6,attack:0,speed:0,engaged:true,attackClock:99};b.mobs=[m];b.targetId=m.id;b.autoSkills=false;b.energy=1000;
- const nav={map:{spawn:{x:100,y:100},width:1000,height:1000},walkable:()=>true,projectileClear:()=>true,path:(_a,p)=>[{...p}],follow(a,path,speed,dt){if(path.length){const p=path[0],d=P.dist(a,p),n=Math.min(d,speed*dt);a.x+=(p.x-a.x)*n/(d||1);a.y+=(p.y-a.y)*n/(d||1);if(n===d)path.shift();}}};
+ const nav={map:{spawn:{x:100,y:100},width:1000,height:1000},walkable:()=>true,clear:()=>true,projectileClear:()=>true,move(actor,dx,dy){actor.x+=dx;actor.y+=dy;},path:(_a,p)=>[{...p}],follow(a,path,speed,dt){if(path.length){const p=path[0],d=P.dist(a,p),n=Math.min(d,speed*dt);a.x+=(p.x-a.x)*n/(d||1);a.y+=(p.y-a.y)*n/(d||1);if(n===d)path.shift();}}};
  let now=Date.now();const context=()=>({hero,nav,stats,baseStats:stats,fruitId,classId,factionId:'pirate',now,rng:()=>.5});const step=(dt=.05,extra={})=>{now+=dt*1000;return E.step(b,{...context(),dt,...extra});};return {b,hero,m,stats,nav,context,step,cast:key=>E.fruitCast(b,key,context())};
 }
 test('human fruit cast reserves once, faces target, freezes movement, hits at punch release and adds no basic punch',()=>{
@@ -24,6 +24,15 @@ test('automatic policy avoids living summons, active fields, overheals, walls an
  const h={x:0,y:0},m={x:60,y:0,hp:100,alive:true},c={hero:h,target:m,enemies:[m],hp:100,maxHP:100,active:{genie:true},clear:()=>true};
  assert(!P.useful(P.fruitMeta('akuma_hoya_hoya','1'),c));assert(!P.useful({kind:'heal'},c));assert(P.useful({kind:'heal'},{...c,allies:[{hp:20,maxHP:100,alive:true}]}));
  assert(!P.useful({kind:'damage',range:50},c));assert(!P.useful({kind:'damage',range:100},{...c,clear:()=>false}));assert(!P.useful(P.fruitMeta('akuma_yami_yami','2'),{...c,active:{blackHole:true}}));
+ const range=4*require('../lobby-map-data.js').tileSize;
+ for(const key of ['1','3']){
+  const skill=P.fruitMeta('akuma_bari_bari',key);
+  assert.equal(skill.range,range);
+  assert(P.useful(skill,{...c,target:{...m,x:range}}));
+  assert(!P.useful(skill,{...c,target:{...m,x:range+.01}}));
+  assert(!P.useful(skill,{...c,target:null}));
+  assert(!P.useful(skill,{...c,clear:()=>false}));
+ }
  const f=fixture('akuma_hoya_hoya');f.b.auto=true;f.b.autoSkills=true;for(let i=0;i<30;i++)f.step();assert(f.b.fruit.effects.genie);const ready=f.b.fruit.cooldowns['akuma_hoya_hoya:1'];f.b.fruit.cooldowns['akuma_hoya_hoya:1']=0;for(let i=0;i<20;i++)f.step();assert(f.b.fruit.effects.genie);assert.equal(f.b.fruit.cooldowns['akuma_hoya_hoya:1'],0);assert(ready>0);
 });
 test('ranged attacks hold voluntary movement through recovery but release before projectile arrival',()=>{

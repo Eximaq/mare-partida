@@ -1,3 +1,4 @@
+import {publicBariBarriers} from '../../apps/game-server/src/characters/peer-appearance.js';
 import {deriveOriginalFighter} from '../../apps/game-server/src/gameplay/character.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,6 +31,81 @@ test('server refuses fruit casts without range, energy, equipped fruit, or live 
  const f=fixture('akuma_mera_mera');f.b.energy=0;assert(!f.cast('1'));f.b.energy=1000;f.hero.x-=1000;assert(!f.cast('1'));f.hero.x+=1000;f.nav.projectileClear=()=>false;assert(!f.cast('1'));f.nav.projectileClear=()=>true;assert(f.cast('1'));
  f.step(.5);const saved=structuredClone(f.b.fruit.cooldowns);f.E.combatStats(f.b,{...f.context(),fruitId:null});f.E.combatStats(f.b,f.context());assert.deepEqual(f.b.fruit.cooldowns,saved);assert(!f.cast('1'));
  f.b.hp=0;assert(!f.cast('2'));assert(!f.E.fruitTransform(f.b,true,f.context()));
+});
+test('Bari acquires a target before charging energy or starting cooldown on the server',()=>{
+ for(const key of ['1','3']){
+  const f=fixture('akuma_bari_bari'),range=4*require('../../lobby-map-data.js').tileSize;
+  f.b.energy=1000;
+  Object.assign(f.m,{x:f.hero.x-range/Math.SQRT2,y:f.hero.y-range/Math.SQRT2});
+  f.b.targetId=null;
+  assert(!f.cast(key));
+  f.b.targetId=f.m.id;
+  f.m.x-=.01;
+  assert(!f.cast(key));
+  f.m.x+=.01;
+  f.nav.projectileClear=()=>false;
+  assert(!f.cast(key));
+  assert.equal(f.b.energy,1000);
+  assert.deepEqual(f.b.fruit.cooldowns,{});
+  f.nav.projectileClear=()=>true;
+  assert(f.cast(key));
+  assert.equal(f.b.energy,1000-A.activeSkill('akuma_bari_bari',key).cost);
+  assert.equal(f.b.fruit.job.bariTargetId,f.m.id);
+ }
+});
+test('Bari keeps the same target through wind-up, movement and JSON persistence',()=>{
+ for(const key of ['1','3']){
+  const f=fixture('akuma_bari_bari');
+  const decoy={...f.m,id:'decoy',x:f.hero.x+35};
+  f.b.mobs.push(decoy);
+  f.b.energy=1000;
+  assert(f.cast(key));
+  f.b.targetId=decoy.id;
+  Object.assign(f.m,{x:f.hero.x-170,y:f.hero.y+220});
+  f.step(.3);
+  assert.equal(f.b.fruit.advanced.expansion.jobs.length,1);
+  f.step(.1);
+  Object.assign(f.m,{x:f.hero.x-100,y:f.hero.y+255});
+  Object.assign(f.b,JSON.parse(JSON.stringify(f.b)));
+  const hp=f.b.mobs[0].hp;
+  for(let i=0;i<10;i++)f.step(.1);
+  assert(f.b.mobs[0].hp<hp);
+  assert.equal(f.b.mobs[1].hp,decoy.hp);
+ }
+});
+test('Bari cancels a projectile when the original target disappears',()=>{
+ for(const key of ['1','3']){
+  const f=fixture('akuma_bari_bari');
+  const decoy={...f.m,id:'decoy',x:f.hero.x+35};
+  f.b.mobs.push(decoy);
+  f.b.energy=1000;
+  Object.assign(f.m,{x:f.hero.x-170,y:f.hero.y+100});
+  assert(f.cast(key));
+  f.step(.3);
+  assert.equal(f.b.fruit.advanced.expansion.jobs.length,1);
+  f.b.mobs=[decoy];
+  f.b.targetId=decoy.id;
+  const hp=decoy.hp;
+  for(let i=0;i<10;i++)f.step(.1);
+  assert.equal(decoy.hp,hp);
+  assert.equal(f.b.fruit.advanced.expansion.jobs.length,0);
+ }
+});
+test('shared fights project bounded live Bari visuals without damage, inventory or effect details',()=>{
+ const f=fixture('akuma_bari_bari');
+ f.b.energy=1000;
+ f.b.partyInstanceId='group-1';
+ assert(f.cast('1'));
+ f.step(.3);
+ const w={area:f.b.area,serverNow:new Date(f.context().now).toISOString()} as any;
+ const j=f.b.fruit.advanced.expansion.jobs[0];
+ const expected={kind:'bariPush',x:j.x,y:j.y,started:j.started,until:j.until,last:j.last,hit:false,
+  direction:j.direction,targetId:f.m.id};
+ assert.deepEqual(publicBariBarriers(f.b,w),[expected]);
+ assert.deepEqual(publicBariBarriers(f.b,{...w,area:'other'}),[]);
+ assert.deepEqual(publicBariBarriers(f.b,{...w,serverNow:new Date((j.until+1)*1000).toISOString()}),[]);
+ assert.deepEqual(publicBariBarriers({...f.b,partyInstanceId:null},w),[]);
+ assert.deepEqual(publicBariBarriers(null,w),[]);
 });
 test('rank D and C retain their original casts, timelines, buffs and bounded serialized effects',()=>{
  for(const fruit of A.catalog.filter((x:any)=>['D','C'].includes(x.rank)))for(const skill of fruit.skills){const f=fixture(fruit.id);f.b.energy=1000;

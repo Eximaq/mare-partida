@@ -9,8 +9,8 @@
   function describe(value){
     return String(value??'')
       .replace(/no tile conjurado/gi,'na posição escolhida')
-      .replace(/(\d+(?:[.,]\d+)?(?:\s*[×x]\s*\d+(?:[.,]\d+)?)?)\s*tiles?\b(?:\s*\(\d+\s*px\))?/gi,(_,distance)=>
-        distance.replaceAll('.',',')+' '+(distance==='1'?'passo':'passos'))
+      .replace(/(Alvo selecionado — alcance de )?(\d+(?:[.,]\d+)?(?:\s*[×x]\s*\d+(?:[.,]\d+)?)?)\s*tiles?\b(?:\s*\(\d+\s*px\))?/gi,(match,target,distance)=>
+        target?match:distance.replaceAll('.',',')+' '+(distance==='1'?'passo':'passos'))
       .replace(/\bstun\b/gi,'atordoamento')
       .replace(/\bticks de sangramento\b/gi,'aplicações de sangramento');
   }
@@ -47,7 +47,7 @@
     return `<div class="game-tooltip-grid ${equipped?'with-comparison':''}">${details}${equippedDetails}</div>`;
   }
   function skillHTML(skill){
-    const description=escape(describe(skill.description)).replace(/(\d+(?:[.,]\d+)?(?:\s*(?:%|°|s\b|passos?\b))?)/gi,'<strong class="game-tip-number">$1</strong>');
+    const description=escape(describe(skill.description)).replace(/(\d+(?:[.,]\d+)?(?:\s*(?:%|°|s\b|passos?\b|tiles?\b))?)/gi,'<strong class="game-tip-number">$1</strong>');
     const tone=skill.damageType==='magic'?'magic':skill.damageType==='physical'?'physical':'';
     return `<section class="game-tip-skill ${tone}"><div class="game-tip-kicker">${skill.passive?'TALENTO PASSIVO':'HABILIDADE '+escape(skill.key||'')}</div><h3 class="game-tip-name">${escape(skill.name)}</h3><div class="game-tip-skill-meta">${skill.passive?'<span>Efeito permanente</span>':`<span>Recarga <b>${cooldownLabel(skill.cooldown)}</b></span><span>Custo <b>${skill.costText?escape(skill.costText):skill.cost?`${escape(Math.ceil(skill.cost))} ${escape(skill.resource||'Energia')}`:'Sem custo'}</b></span>`}</div><p>${description}</p></section>`;
   }

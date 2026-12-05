@@ -17,7 +17,7 @@ for(const file of ['index.html','ui-preview.html']){
   const entries=[...read(file).matchAll(/data-character-section="([^"]+)"/g)].map(match=>match[1]);
   assert.deepEqual(entries,sections,file+' preserves the seven direct character shortcuts in keyboard order');
 }
-assert.match(index,/<button[^>]*role="menuitem"[^>]*data-character-section="swords"[^>]*>[^]*?<span>Espadas<small>Compêndio de Espadas<\/small>/);
+assert.match(index,/<button[^>]*role="menuitem"[^>]*data-character-section="swords"[^>]*>[^]*?<span>Compêndio de Espadas<\/span>/);
 assert.doesNotMatch(source,/insertAdjacentHTML\('afterend',`<nav class="character-tabs"/,'old tab bar no longer injected');
 assert.doesNotMatch(source,/body\.innerHTML=`<section class="character-choice"/,'intermediate hub removed');
 assert.match(source,/function openPanel\(panel,characterSection=null\)/);
@@ -34,11 +34,11 @@ for(const pending of [0,4]){
   const classes=new Set(['hidden']),attributes={};let focused=0;
   const trigger={setAttribute:(k,v)=>attributes[k]=v,focus:()=>focused++};
   const menu={classList:{contains:k=>classes.has(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)},
-    querySelector:()=>({focus:()=>focused++,classList:{toggle:()=>{}}})};
+    querySelector:()=>({focus:()=>focused++,classList:{toggle:()=>{}},setAttribute:()=>{}})};
   const context={game:{},notificationManager:{state:{character:pending},focus:()=>{throw Error('Badge bypassed the menu')}},
     updateNotifications:()=>{},closeModesMenu:()=>{},closeCaptainMenu:()=>{},
     MareUI:{positionQuickMenu:button=>assert.equal(button,trigger)},document:{querySelector:()=>null},$:id=>({characterQuickMenu:menu,characterMenuTrigger:trigger,
-      panelOverlay:{classList:{contains:()=>true}},characterMenuHakiHint:{}}[id])};
+      panelOverlay:{classList:{contains:()=>true}}}[id])};
   vm.createContext(context);vm.runInContext(source.match(/  function toggleCharacterMenu\([^]*?\n  }/)[0],context);
   context.toggleCharacterMenu();assert.equal(classes.has('hidden'),false);
   assert.equal(attributes['aria-expanded'],'true');assert.equal(focused,1);

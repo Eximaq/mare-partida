@@ -1,7 +1,13 @@
 """Validation of additional Rank A casts and indexed, non-repeating impacts."""
 import json,math,uuid
 from pathlib import Path
-RULES=json.loads((Path(__file__).resolve().parents[1]/'assets/akuma/rank-a-rules.json').read_text(encoding='utf8'))
+ROOT=Path(__file__).resolve().parents[1]
+RULES=json.loads((ROOT/'assets/akuma/rank-a-rules.json').read_text(encoding='utf8'))
+LOBBY_MAP=json.JSONDecoder().raw_decode((ROOT/'lobby-map-data.js').read_text(encoding='utf8').split('const data=',1)[1])[0]
+BARI_RANGE=RULES['bari']['rangeTiles']*LOBBY_MAP['tileSize']
+BARI_SPEED=RULES['bari']['barrierSpeed']
+BARI_LIFETIME=RULES['bari']['barrierLifetime']
+BARI_IMPACT_TOLERANCE=.35
 IDS={RULES[k]['id']:k for k in ['bari','doku','ito']}
 def finite(v):return isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
 def live(m):return m and m.get('alive',True) and m.get('hp',1)>0 and all(finite(m.get(k)) for k in ['x','y'])
@@ -18,6 +24,9 @@ class RankAExpansionService:
   if not skill or not instance or not all(finite(v) and v>=0 for v in [energy,attack,ctx.get('special_attack')]) or not all(finite(v) for v in [x,y]) or ctx.get('controlled'):raise ValueError('Lançamento inválido')
   if not isinstance(direction,(list,tuple)) or len(direction)!=2 or not all(finite(v) for v in direction) or not .99<=math.hypot(*direction)<=1.01:raise ValueError('Direção inválida')
   origin={'x':x,'y':y};target=next((m for m in enemies if live(m) and str(m.get('id'))==str(ctx.get('target_id'))),None)
+  targeted_barrier=family=='bari' and key in ('1','3')
+  if targeted_barrier and (not target or target.get('id') is None or distance(origin,target)>BARI_RANGE+1e-8):
+   raise ValueError('Alvo fora de alcance')
   if family=='ito' and key in ('1','2') or family=='doku' and key=='1':
    if not target or distance(origin,target)>(320 if family=='ito' else 256):raise ValueError('Alvo fora de alcance')
   if store.state(p)['cooldowns'].get(fruit+':'+key,0)>now or energy<skill['cost']:raise ValueError('Recarga ou energia insuficiente')
@@ -54,10 +63,17 @@ class RankAExpansionService:
     power=hp*.05
    else:power=j['attack']*.2 if kind=='hydra' else j['physical']*.15
   elif kind in ('bariPush','bariCharge'):
-   x=m['x']-j['origin']['x'];y=m['y']-j['origin']['y'];dx,dy=j['direction'];along=x*dx+y*dy
-   if along<0 or along>258 or abs(x*dy-y*dx)>50 or event not in ('initial','wall') or event=='wall' and kind!='bariPush':raise ValueError('Fora da barreira')
+   if str(m.get('id'))!=str(j['target']) or event not in ('initial','wall') or event=='wall' and kind!='bariPush':
+    raise ValueError('Alvo ou impacto incompatível')
    if event=='wall' and (str(target_id),'initial') not in j['used']:raise ValueError('Colisão sem arrasto')
-   delay=max(0,(along-48)/640);mult=1 if event=='wall' else 3.5 if kind=='bariPush' else 3
+   effect_age=context.get('effect_age')
+   if effect_age is None:effect_age=min(age,BARI_LIFETIME) if age<=BARI_LIFETIME+BARI_IMPACT_TOLERANCE else age
+   if not finite(effect_age) or not 0<=effect_age<=BARI_LIFETIME+1e-8:raise ValueError('Vida útil da barreira excedida')
+   distance_travelled=distance(j['origin'],m)
+   if distance_travelled>BARI_SPEED*BARI_LIFETIME+1e-8:raise ValueError('Fora da trajetória da barreira')
+   delay=distance_travelled/BARI_SPEED
+   if effect_age+.035<delay:raise ValueError('Impacto antecipado na trajetória')
+   mult=1 if event=='wall' else 3.5 if kind=='bariPush' else 3
   elif kind=='hydra':
    if event!='initial' or str(m.get('id'))!=str(j['target']):raise ValueError('Alvo incorreto')
    delay=.8;mult=2.5

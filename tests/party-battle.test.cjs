@@ -25,3 +25,27 @@ test('a neutral monster moves once on shared terrain for four party members',()=
  assert.equal(m.engaged,false);
  assert.equal(m.attackCount,0);
 });
+
+test('a shared encounter correlates each confirmed hit to the attacker swing',()=>{
+ const a=actors(),nav=maps.navigation('dawn'),m=a[0].b.mobs[0];
+ const room={id:'room',area:'beach',kind:'hunt',mobs:[m],hunts:a[0].b.hunts};
+ Object.assign(m,{hp:2000,maxHP:2000,attack:0,attackClock:50,evasion:0,defense:0,speed:0});
+ for(const p of a){
+  Object.assign(p.hero,{x:m.x-20,y:m.y});
+  p.b.auto=true;p.b.autoSkills=false;p.b.attackClock=0;p.b.targetId=m.id;
+ }
+ for(let i=0;i<16;i++)P.step(room,a,{nav,now:1050+i*50,dt:.05,rng:()=>.5,populate:false});
+ let hp=2000;
+ for(const p of a){
+  const swing=p.b.events.find(e=>e.type==='attack');
+  const impact=p.b.events.find(e=>e.type==='damage');
+  assert(swing&&impact);
+  assert.equal(impact.attackSeq,swing.seq);
+  assert.equal(impact.id,swing.id);
+  assert(impact.at>swing.startedAt);
+  assert.equal(impact.hpBefore,hp);
+  assert.equal(impact.hpBefore-impact.hpAfter,impact.amount);
+  hp=impact.hpAfter;
+ }
+ assert.equal(m.hp,hp);
+});

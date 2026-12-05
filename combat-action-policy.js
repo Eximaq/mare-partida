@@ -11,11 +11,19 @@
   akuma_ushi_giraffe:{2:['buff',0,'ushi']},akuma_inu_wolf:{2:['buff',0,'wolf']},akuma_ushi_bison:{2:['protection',0,'bison']},
   akuma_kobu_kobu:{1:['buff',0,'revolution'],2:['damage',384,'deposition']},
   akuma_hoya_hoya:{1:['summon',0,'genie'],2:['buff',0,'genieBuff']},akuma_jiki_jiki:{1:['damage',256,'jikiCharge']},
-  akuma_mero_mero:{1:['damage',192],2:['damage',256],3:['damage',256]},akuma_ope_ope:{1:['buff',320,'room']},akuma_bari_bari:{1:['damage',256],2:['protection',0,'dome'],3:['damage',256]},
+  akuma_mero_mero:{1:['damage',192],2:['damage',256],3:['damage',256]},akuma_ope_ope:{1:['buff',320,'room']},akuma_bari_bari:{1:['damage'],2:['protection',0,'dome'],3:['damage']},
   akuma_doku_doku:{3:['damage',192,'redPoison']},akuma_yami_yami:{1:['damage',153.6],2:['damage',115.2,'blackHole'],3:['damage',154]},
   akuma_mera_mera:{1:['damage',320],2:['damage',256],3:['damage',448,'pillar']},akuma_gura_gura:{1:['damage',256],2:['damage',192],3:['buff',0,'guraBuff']},akuma_hie_hie:{1:['damage',320],2:['damage',384],3:['damage',192]},akuma_tori_phoenix:{1:['damage',128],3:['damage',320],2:['heal',320,'phoenixTotem']}
  };
- function fruitMeta(id,key){const r=fruitRules[id]?.[key]||['damage',({akuma_hana_hana:128,akuma_doru_doru:256,akuma_neko_leopard:192,akuma_ushi_giraffe:192,akuma_inu_wolf:256,akuma_ryu_ryu:256,akuma_mato_mato:384})[id]||384];return {kind:r[0],range:r[1],active:r[2],cleansesControl:cleansesControl(id,key),selfOnly:id==='akuma_horu_horu',healRange:r[0]==='heal'?r[1]:180,shape:id==='akuma_gura_gura'&&String(key)==='1'?'cone':null};}
+ function fruitMeta(id,key){
+  const r=fruitRules[id]?.[key]||['damage',({akuma_hana_hana:128,akuma_doru_doru:256,akuma_neko_leopard:192,akuma_ushi_giraffe:192,akuma_inu_wolf:256,akuma_ryu_ryu:256,akuma_mato_mato:384})[id]||384];
+  let range=r[1];
+  if(id==='akuma_bari_bari'&&['1','3'].includes(String(key))){
+   const expansion=root.MareRankAExpansion||(typeof module!=='undefined'?require('./rank-a-expansion.js'):null);
+   range=expansion.bariRange();
+  }
+  return {kind:r[0],range,active:r[2],cleansesControl:cleansesControl(id,key),selfOnly:id==='akuma_horu_horu',healRange:r[0]==='heal'?range:180,shape:id==='akuma_gura_gura'&&String(key)==='1'?'cone':null};
+ }
  function priority(meta,c){
   if(c.controlled&&meta.cleansesControl)return 0;
   if(c.active?.[meta.active])return null;

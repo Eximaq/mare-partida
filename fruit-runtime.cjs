@@ -62,7 +62,8 @@ function cast(b,key,c){
 function queue(b,f,key,c){
  const human=!A.isZoan(A.byId(f.id)),t=b.mobs.find(m=>m.id===b.targetId&&live(m));
  if(t){const dx=t.x-c.hero.x,dy=t.y-c.hero.y;c.hero.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';}
- f.job={id:f.id,key,wear:c.beginActionWear?.(),targetId:b.targetId,area:b.area,impactAt:c.now+(human?Policy.punch.impact*1000:0),...(c.point?{point:{...c.point}}:{})};
+ const bariTargetId=globalThis.MareRankAExpansion.bariTargeted(f.id,key)?t?.id:null;
+ f.job={id:f.id,key,wear:c.beginActionWear?.(),targetId:b.targetId,...(bariTargetId!=null?{bariTargetId}:{}),area:b.area,impactAt:c.now+(human?Policy.punch.impact*1000:0),...(c.point?{point:{...c.point}}:{})};
  if(human){
   const duration=Policy.punch.duration,direction=c.hero.direction;
   f.castVisual={id:f.id,key,area:b.area,started:c.now,until:c.now+duration*1000,direction};
@@ -77,6 +78,8 @@ function tick(b,c,dt,hooks){
  if(c.hero.talentControl?.remaining>0&&!Policy.cleansesControl(f.id,f.job?.key||f.castVisual?.key)){f.job=null;f.castVisual=null;b.actionLockUntil=0;b.peerPoseFloor=b.seq;}
  const ctx=context(b,c,f.job?.key||'1',hooks),now=ctx.now,rt=decode(f.advanced||R.create());
  if(f.job&&c.now>=(f.job.impactAt??0)){const j=f.job;f.job=null;const original=b.targetId;b.targetId=j.targetId;const castContext=context(b,{...c,point:j.point,actionWear:j.wear},j.key,hooks);b.targetId=original;
+  // The target was acquired at cast acceptance. It may move during the wind-up.
+  if(j.bariTargetId!=null&&j.bariTargetId===j.targetId)castContext.bariTargetId=j.bariTargetId;
   if(j.id===f.id&&(j.area??b.area)===b.area){
    const pose=shortZoanSkills.has(f.id)?{area:b.area,startedAt:c.now,duration:.75,direction:c.hero.direction}:{};
    hooks.effect?.({fruitId:f.id,key:j.key,x:c.hero.x,y:c.hero.y,...pose});
