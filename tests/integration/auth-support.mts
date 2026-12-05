@@ -17,13 +17,16 @@ export class FakeProvider implements AuthProvider {
   unavailable = false;
   users = new Map<string, { subject: string; sessionId: string }>();
   sessions = new Map<string, ProviderSession>();
+  private signupProofs = new Map<string,string|undefined>();
   async login(email: string, _password: string): Promise<ProviderSession> {
     let user = this.users.get(email);
     if (!user) {
       user = { subject: randomUUID(), sessionId: randomUUID() };
       this.users.set(email, user);
     }
+    const proof=this.signupProofs.get(email);
     const session = {
+      ...(proof ? {signupReferral:{email,proof}} : {}),
       provider: "test-provider",
       subject: user.subject,
       providerSessionId: randomUUID(),
@@ -46,11 +49,14 @@ export class FakeProvider implements AuthProvider {
     };
   }
   async start(
-    _kind: "signup" | "recovery",
+    kind: "signup" | "recovery",
     email: string,
     _password: string | undefined,
     _redirect: string,
+    signupReferralProof?: string,
   ) {
+    if (kind==="signup"&&!this.users.has(email)&&!this.signupProofs.has(email))
+      this.signupProofs.set(email,signupReferralProof);
     return { email };
   }
   async exchange(state: Record<string, string>, _code: string) {

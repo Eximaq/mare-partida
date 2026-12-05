@@ -7,7 +7,7 @@ export const providerSessionSchema = z.object({
   refreshToken: z.string().min(1).max(16384),
   expiresAt: z.number().finite().positive(),
 });
-export type ProviderSession = z.infer<typeof providerSessionSchema>;
+export type ProviderSession = z.infer<typeof providerSessionSchema> & {signupReferral?:{email:string;proof:string}};
 export interface AuthProvider {
   login(email: string, password: string): Promise<ProviderSession>;
   refresh(refreshToken: string): Promise<ProviderSession>;
@@ -16,6 +16,7 @@ export interface AuthProvider {
     email: string,
     password: string | undefined,
     redirect: string,
+    signupReferralProof?: string,
   ): Promise<Record<string, string>>;
   exchange(
     state: Record<string, string>,

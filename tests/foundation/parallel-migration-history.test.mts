@@ -118,3 +118,14 @@ test('the deployed Akainu name remains immutable while either parallel release i
     assert.throws(() => pendingMigrations(plan, sorted([...legacy, canonical])), /Migration history mismatch/);
   }
 });
+
+test('a deployed referral receipt is reused without replacing the Kingdom War migration',()=>{
+  const current=rows(['0107_friend_referrals.sql'])[0]!;
+  const historic={...current,name:'0096_friend_referrals.sql'};
+  const prior=plan.filter(row=>row.name<'0096');
+  const deployed=sorted([...prior,historic]);
+  assert.deepEqual(names(pendingMigrations(plan,deployed)),followupNames.filter(name=>name>='0096'&&name!==current.name));
+  assert.deepEqual(pendingMigrations(plan,sorted([...plan.filter(row=>row.name!==current.name),historic])),[]);
+  assert.throws(()=>pendingMigrations(plan,sorted([...prior,{...historic,checksum:'unknown'}])),/Migration history mismatch/);
+  assert.throws(()=>pendingMigrations(plan,sorted([...plan,historic])),/Migration history mismatch/);
+});

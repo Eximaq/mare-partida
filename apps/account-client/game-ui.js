@@ -388,39 +388,11 @@
     potion_insufficient: 'Você não possui poções.',
     invalid_server_state: "Não foi possível validar os dados do personagem.",
   };
-  function mountBetaAnnouncement(anchorProfile, neighbors, releaseKeys, client) {
-    const trigger = document.createElement('button');
-    trigger.id = 'betaAnnouncementToggle';
-    trigger.type = 'button';
-    trigger.setAttribute('aria-label', 'BETA — benefícios para doadores');
-    trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.setAttribute('aria-controls', 'betaAnnouncementDialog');
-    trigger.setAttribute('aria-expanded', 'false');
-    trigger.innerHTML = '<img src="/online/art/beta-button.png" alt="" width="2172" height="724" decoding="async" draggable="false">';
+  function mountOfferDock(anchorProfile,neighbors) {
     const dock = document.getElementById('cobyOfferDock') || document.createElement('div');
     const originalInlineStyle = dock.style.cssText;
     if(!dock.isConnected)anchorProfile.after(dock);
     dock.classList.add('beta-offer-dock');
-    dock.prepend(trigger);
-
-    const dialog = document.createElement('dialog');
-    dialog.id = 'betaAnnouncementDialog';
-    dialog.setAttribute('aria-label', 'Benefícios para doadores do BETA');
-    dialog.innerHTML = `<button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button>
-      <div class="beta-art">
-        <header class="v4-offer-header"><h2>Apoie o BETA</h2></header>
-        <h3 class="beta-banner">Apoie o Kaizoku Idle e ganhe recompensas!</h3>
-        <div class="beta-benefits"><figure><img data-src="assets/ui/rebrand-v4/luffy-portrait.webp" alt="Luffy com seu chapéu de palha"><figcaption>Visual Completo do Luffy</figcaption></figure>
-          <ul>${[['boost-xp','10 boosts de XP','1 hora cada'],['boost-drop','10 boosts de Drop','1 hora cada'],['title','Título: Membro da Era de Ouro','Exclusivo e permanente'],['vip','VIP por 30 dias','']].map(([icon,title,note])=>`<li><img loading="lazy" src="assets/ui/rebrand-v4/${icon}.webp" alt=""><span><strong>${title}</strong><small>${note}</small></span></li>`).join('')}</ul>
-        </div>
-        <footer><span data-beta-name></span><strong data-beta-price></strong><button type="button" class="beta-donate" aria-label="Doar agora">Doar agora</button></footer>
-      </div>
-      <section class="beta-checkout" hidden></section>
-      <p class="beta-status" role="status"></p>`;
-    document.body.append(dialog);
-    const poster = dialog.querySelector('.beta-art img');
-    const status = dialog.querySelector('.beta-status');
-
     const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     function position() {
       const anchor = anchorProfile.getBoundingClientRect(), size = dock.getBoundingClientRect();
@@ -455,6 +427,280 @@
     for (const el of [anchorProfile,dock,...neighbors]) if (el) observer.observe(el);
     window.addEventListener('resize', position, {passive:true});
     position();
+
+    return {dock,dispose(){
+      observer.disconnect();
+      window.removeEventListener('resize',position);
+      dock.classList.remove('beta-offer-dock','beta-unplaced');
+      dock.style.cssText=originalInlineStyle;
+      if(!dock.childElementCount)dock.remove();
+    }};
+  }
+  function mountReferrals(dock, releaseKeys, client) {
+    const rewards = [
+      {milestone:5, name:'VIP por 7 dias', icon:'assets/ui/character-hud/hd/vip-crown.webp', details:'Os sete dias são acrescentados ao VIP ativo.'},
+      {milestone:10, name:'20× Fragmento de Arma Épica Aleatória', icon:'assets/ui/items-hd/epic-weapon-fragment.png', details:'Use os fragmentos na Forja para formar a arma.'},
+      {milestone:20, name:'20× Fragmento de Akuma no Mi — Rank C', icon:'assets/quest-dungeons/akuma-fragment.png', details:'Use os fragmentos para formar uma fruta Rank C.'},
+    ];
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.id = 'referralToggle';
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.setAttribute('aria-controls','referralDialog');
+    trigger.innerHTML = '<span class="referral-label">Indicar</span><span class="hud-notification-badge referral-badge" aria-hidden="true" hidden></span>';
+    const badge = trigger.querySelector('.referral-badge');
+    dock.append(trigger);
+
+    const dialog = document.createElement('dialog');
+    dialog.id = 'referralDialog';
+    dialog.setAttribute('aria-labelledby','referralTitle');
+    dialog.innerHTML = `<header class="referral-heading">
+      <h2 id="referralTitle">Indique amigos e ganhe recompensas</h2>
+      <button class="referral-close" type="button" aria-label="Fechar indicações" autofocus>×</button>
+    </header>
+    <nav class="referral-tabs" aria-label="Indicações">
+      <button type="button" class="dialog-button" data-referral-view="links" aria-pressed="true">Indicar amigos</button>
+      <button type="button" class="dialog-button" data-referral-view="purchases" aria-pressed="false">Indicações e Compras</button>
+    </nav>
+    <section data-referral-pane="links">
+    <p>Compartilhe seu link. Seus amigos recebem um Boost de Drop de 1 hora ao se cadastrar, e você desbloqueia recompensas quando eles chegam ao nível 20.</p>
+    <label for="referralLink">Seu link de indicação</label>
+    <div class="referral-share">
+      <input id="referralLink" type="url" readonly>
+      <button type="button" class="dialog-button referral-copy" disabled>Copiar link</button>
+    </div>
+    <p class="referral-status" role="status"></p>
+    <dl class="referral-counts">
+      <div><dt>Amigos cadastrados</dt><dd data-count="registered">—</dd></div>
+      <div><dt>Amigos que atingiram o nível 20</dt><dd data-count="qualified">—</dd></div>
+    </dl>
+    <div class="referral-scale">
+      <div class="referral-track">
+        <progress max="20" value="0" aria-label="Amigos que atingiram o nível 20"></progress>
+        ${rewards.map(({milestone})=>`<span data-point="${milestone}" aria-hidden="true">${milestone}</span>`).join('')}
+      </div>
+    </div>
+    <ol class="referral-rewards">
+      ${rewards.map(({milestone,name,icon,details})=>`<li data-reward="${milestone}">
+        <img width="36" height="36" alt="" src="${icon}" title="${details}">
+        <strong>${name}</strong>
+        <span class="referral-reward-state">—</span>
+        <button type="button" class="dialog-button" hidden>Resgatar</button>
+      </li>`).join('')}
+    </ol></section>
+    <section class="referral-purchases" data-referral-pane="purchases" hidden>
+      <h3>Minhas indicações e compras</h3>
+      <strong data-referral-creator hidden>Criador de conteúdo</strong>
+      <p data-referral-purchases-status role="status"></p>
+      <div data-referral-purchases-results hidden>
+        <dl class="referral-counts referral-purchases-summary">
+          <div><dt>Porcentagem de comissão</dt><dd data-referral-rate></dd></div>
+          <div><dt>Valor a resgatar</dt><dd data-referral-balance></dd></div>
+        </dl>
+        <h4>Primeiras compras confirmadas</h4>
+        <p data-referral-empty hidden>Seus indicados ainda não possuem uma primeira compra confirmada.</p>
+        <table data-referral-purchases-table hidden><thead><tr><th>Jogador indicado</th><th>Valor da primeira compra</th></tr></thead><tbody></tbody></table>
+      </div>
+      <p>As comissões são resgatadas junto à administração todos os domingos.</p>
+    </section>`;
+    document.body.append(dialog);
+    const status = dialog.querySelector('.referral-status');
+    const link = dialog.querySelector('#referralLink');
+    const copy = dialog.querySelector('.referral-copy');
+    const track = dialog.querySelector('progress');
+    const registered = dialog.querySelector('[data-count="registered"]');
+    const qualified = dialog.querySelector('[data-count="qualified"]');
+    const milestones = rewards.map(({milestone})=>{
+      const card = dialog.querySelector('[data-reward="'+milestone+'"]');
+      return {milestone,card,label:card.querySelector('.referral-reward-state'),button:card.querySelector('button')};
+    });
+    const purchasePane=dialog.querySelector('[data-referral-pane="purchases"]');
+    const purchaseStatus=purchasePane.querySelector('[data-referral-purchases-status]');
+    const purchaseResult=purchasePane.querySelector('[data-referral-purchases-results]');
+    const creator=purchasePane.querySelector('[data-referral-creator]');
+    const table=purchasePane.querySelector('table'),rows=table.tBodies[0];
+    const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+    const reais=value=>{
+      const amount=BigInt(value);
+      return money.formatToParts(amount/100n).map(part=>part.type==='fraction'?String(amount%100n).padStart(2,'0'):part.value).join('');
+    };
+    let purchaseRequest=0;
+    async function refreshPurchases(){
+      const token=++purchaseRequest;
+      const character=client.data?.character?.id;
+      purchaseStatus.textContent='Consultando primeiras compras…';
+      purchaseResult.hidden=creator.hidden=true;
+      rows.replaceChildren();
+      const current=()=>token===purchaseRequest&&!disposed&&dialog.open&&!purchasePane.hidden&&client.data?.character?.id===character;
+      try{
+        const next=await client.api('/v1/referrals/purchases');
+        if(!current())return;
+        creator.hidden=!next.creator;
+        purchasePane.querySelector('[data-referral-rate]').textContent=next.commissionPercent+'%';
+        purchasePane.querySelector('[data-referral-balance]').textContent=reais(next.redeemableMinor);
+        table.hidden=next.firstPurchases.length===0;
+        purchasePane.querySelector('[data-referral-empty]').hidden=!table.hidden;
+        for(const purchase of next.firstPurchases){
+          const tr=rows.insertRow();
+          tr.insertCell().textContent=purchase.name;
+          tr.insertCell().textContent=reais(purchase.amountMinor);
+        }
+        purchaseStatus.textContent='';
+        purchaseResult.hidden=false;
+      }catch{
+        if(current())purchaseStatus.textContent='Histórico financeiro indisponível. Selecione a aba novamente para tentar.';
+      }
+    }
+    function chooseReferralView(view){
+      for(const button of dialog.querySelectorAll('[data-referral-view]'))
+        button.setAttribute('aria-pressed',String(button.dataset.referralView===view));
+      for(const pane of dialog.querySelectorAll('[data-referral-pane]'))
+        pane.hidden=pane.dataset.referralPane!==view;
+      if(view==='purchases')void refreshPurchases();
+      else purchaseRequest++;
+    }
+    dialog.querySelector('.referral-tabs').addEventListener('click',event=>{
+      const button=event.target.closest('[data-referral-view]');
+      if(button)chooseReferralView(button.dataset.referralView);
+    });
+    let progress, flight, claiming=false, disposed=false, characterId;
+    function render() {
+      link.value = progress?.link ?? '';
+      copy.disabled = !progress;
+      registered.textContent = progress?.registered ?? '—';
+      qualified.textContent = progress?.qualified ?? '—';
+      track.value = Math.min(progress?.qualified ?? 0,20);
+      let attention = false;
+      for (const {milestone,card,label,button} of milestones) {
+        const count = progress?.qualified ?? 0;
+        const claimed = progress?.claimed.includes(milestone);
+        const available = count>=milestone&&!claimed;
+        attention ||= available;
+        card.dataset.state = claimed?'claimed':available?'available':'progress';
+        const remaining = milestone-count;
+        label.textContent = claimed?'✓ Resgatado':available?'Disponível':progress
+          ? count+'/'+milestone+' · '+(remaining===1?'Falta 1':'Faltam '+remaining)
+          : '—';
+        button.hidden = !available;
+        button.disabled = claiming;
+      }
+      badge.hidden = !attention;
+      trigger.setAttribute('aria-label',attention?'Indicar — recompensa disponível':'Indicar');
+    }
+    function refresh() {
+      if (disposed||document.hidden||!client.data?.character) return;
+      if (flight) return flight;
+      const id = client.data.character.id;
+      flight = (async()=>{
+        try {
+          const next = await client.api('/v1/referrals');
+          if (disposed||client.data?.character?.id!==id) return;
+          progress = next;
+          if (status.dataset.loading==='true') status.textContent = '';
+          status.dataset.loading = 'false';
+          render();
+        } catch {
+          if (!disposed&&dialog.open&&status.dataset.loading==='true')
+            status.textContent = 'Não foi possível consultar as indicações. Tente novamente em instantes.';
+        }
+      })().finally(()=>{flight=undefined;});
+      return flight;
+    }
+    const unsubscribe = client.subscribe(()=>{
+      const next = client.data?.character?.id;
+      if (next===characterId) return;
+      characterId = next;
+      if(dialog.open&&!purchasePane.hidden)void refreshPurchases();
+      progress = undefined;
+      render();
+      void refresh();
+    });
+    trigger.addEventListener('click',()=>{
+      releaseKeys?.();
+      dialog.showModal();
+      chooseReferralView('links');
+      if (!progress) {
+        status.textContent = 'Consultando indicações…';
+        status.dataset.loading = 'true';
+      }
+      void refresh();
+    });
+    dialog.querySelector('.referral-close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{
+      purchaseRequest++;
+      status.textContent = '';
+      trigger.focus({preventScroll:true});
+    });
+    dialog.addEventListener('keydown',event=>event.stopPropagation());
+    copy.addEventListener('click',async()=>{
+      if (!link.value) return;
+      try {
+        await navigator.clipboard.writeText(link.value);
+        status.textContent = 'Link copiado!';
+      } catch {
+        link.focus();
+        link.select();
+        status.textContent = 'Link selecionado. Use Copiar no seu dispositivo.';
+      }
+    });
+    for (const {milestone,button} of milestones) button.addEventListener('click',async()=>{
+      if (claiming) return;
+      claiming = true;
+      status.textContent = 'Resgatando…';
+      render();
+      try {
+        await client.command('referral.claim',{milestone});
+        status.textContent = 'Recompensa resgatada!';
+      } catch (error) {
+        status.textContent = labels[error.code] || 'Não foi possível resgatar. Confira a sessão e tente novamente.';
+      } finally {
+        await flight;
+        await refresh();
+        claiming = false;
+        render();
+        if (dialog.open&&button.hidden) dialog.querySelector('.referral-close').focus({preventScroll:true});
+      }
+    });
+    const timer = setInterval(refresh,30000);
+    document.addEventListener('visibilitychange',refresh);
+    void refresh();
+    return ()=>{
+      disposed = true;
+      unsubscribe();
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange',refresh);
+      dialog.remove();
+      trigger.remove();
+    };
+  }
+  function mountBetaAnnouncement(dock, releaseKeys, client) {
+    const trigger = document.createElement('button');
+    trigger.id = 'betaAnnouncementToggle';
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label', 'BETA — benefícios para doadores');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', 'betaAnnouncementDialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<img src="/online/art/beta-button.png" alt="" width="2172" height="724" decoding="async" draggable="false">';
+    dock.prepend(trigger);
+
+    const dialog = document.createElement('dialog');
+    dialog.id = 'betaAnnouncementDialog';
+    dialog.setAttribute('aria-label', 'Benefícios para doadores do BETA');
+    dialog.innerHTML = `<button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button>
+      <div class="beta-art">
+        <header class="v4-offer-header"><h2>Apoie o BETA</h2></header>
+        <h3 class="beta-banner">Apoie o Kaizoku Idle e ganhe recompensas!</h3>
+        <div class="beta-benefits"><figure><img data-src="assets/ui/rebrand-v4/luffy-portrait.webp" alt="Luffy com seu chapéu de palha"><figcaption>Visual Completo do Luffy</figcaption></figure>
+          <ul>${[['boost-xp','10 boosts de XP','1 hora cada'],['boost-drop','10 boosts de Drop','1 hora cada'],['title','Título: Membro da Era de Ouro','Exclusivo e permanente'],['vip','VIP por 30 dias','']].map(([icon,title,note])=>`<li><img loading="lazy" src="assets/ui/rebrand-v4/${icon}.webp" alt=""><span><strong>${title}</strong><small>${note}</small></span></li>`).join('')}</ul>
+        </div>
+        <footer><span data-beta-name></span><strong data-beta-price></strong><button type="button" class="beta-donate" aria-label="Doar agora">Doar agora</button></footer>
+      </div>
+      <section class="beta-checkout" hidden></section>
+      <p class="beta-status" role="status"></p>`;
+    document.body.append(dialog);
+    const poster = dialog.querySelector('.beta-art img');
+    const status = dialog.querySelector('.beta-status');
 
     const checkout=dialog.querySelector('.beta-checkout'),art=dialog.querySelector('.beta-art');
     const thanks=document.createElement('img');thanks.className='beta-delivered-art';thanks.width=1254;thanks.height=1254;thanks.alt='Obrigado pela sua doação! Você faz parte desta tripulação.';thanks.hidden=true;checkout.before(thanks);
@@ -572,7 +818,7 @@
     dialog.querySelector('.beta-close').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{hide();trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});});
     document.addEventListener('visibilitychange',resume);window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);
-    return {suspend:hide,dispose(){disposed=true;hide();observer.disconnect();window.removeEventListener('resize',position);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();trigger.remove();dock.classList.remove('beta-offer-dock','beta-unplaced');dock.style.cssText=originalInlineStyle;if(!dock.childElementCount)dock.remove();}};
+    return {suspend:hide,dispose(){disposed=true;hide();window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);dialog.remove();trigger.remove();}};
   }
   function createGameRefresh(client,{hidden,now=()=>Date.now(),onError}){
     let flight=null,visibilityPending=false,disposed=false;
@@ -629,11 +875,19 @@
     meter.append(ping,stats);(document.getElementById('app')||document.body).append(meter);
     const profile = document.querySelector?.('.topbar.nautical-profile');
     const betaMode=document.documentElement?.dataset?.betaSupporter;
-    const attachBeta=()=>profile&&mountBetaAnnouncement(profile, [$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')], hooks.releaseKeys, client);
-    let beta;
-    if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if(offer?.enabled||offer?.order)beta=attachBeta();}).catch(()=>{beta=attachBeta();});
+    const offers=profile&&mountOfferDock(profile,[$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')]);
+    const disposeReferrals=offers&&mountReferrals(offers.dock,hooks.releaseKeys,client);
+    const attachBeta=()=>offers&&mountBetaAnnouncement(offers.dock,hooks.releaseKeys,client);
+    let beta,disposed=false;
+    if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if((offer?.enabled||offer?.order)&&!disposed)beta=attachBeta();}).catch(()=>{if(!disposed)beta=attachBeta();});
     else if(betaMode!=='0')beta=attachBeta();
-    root.addEventListener('pagehide',event=>event.persisted?beta?.suspend():beta?.dispose());
+    root.addEventListener('pagehide',event=>{
+      if(event.persisted){beta?.suspend();return;}
+      disposed=true;
+      beta?.dispose();
+      disposeReferrals?.();
+      offers?.dispose();
+    });
     let channelLabel;
     function renderChannel(){
       const channel=client.available && (!hooks.inLobby || hooks.inLobby()) && client.data?.online?.lobby?.channel;

@@ -3,6 +3,7 @@ import {clientAddress} from "../client-address.js";
 import { z } from "zod";
 import {
   loginSchema,
+  signupSchema,
   recoverSchema,
   resetSchema,
   logoutSchema,
@@ -146,6 +147,12 @@ export function createAuthHandler(options: {
         "/v1/auth/logout",
         "/v1/auth/rotate",
         "/v1/me",
+        "/v1/referrals",
+        "/v1/referrals/purchases",
+        "/v1/events/referral-report-access",
+        "/v1/events/referral-commissions",
+        "/v1/events/referral-commissions/update",
+        "/v1/events/referral-report",
         "/v1/hierarchy/ranking",
         "/v1/crews/ranking",
         "/v1/characters",
@@ -158,7 +165,8 @@ export function createAuthHandler(options: {
       const get =
         path === "/v1/auth/csrf" ||
         path === "/v1/auth/callback" ||
-        path === "/v1/me" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" ||
+        path === "/v1/me" || path === "/v1/referrals" || path === "/v1/referrals/purchases" ||
+        path === "/v1/events/referral-report-access" || path === "/v1/events/referral-commissions" || path === "/v1/events/referral-report" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" ||
         (!!match && !match[2]) || !!stateMatch;
       if (request.method !== (get ? "GET" : "POST")) {
         request.resume();
@@ -168,7 +176,7 @@ export function createAuthHandler(options: {
       }
       // Gameplay polling and movement share an IP behind the local gateway/NAT.
       // Reserve the original authentication budget instead of letting play traffic consume it.
-      const gameplay = path === "/v1/me" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" || path === "/v1/characters" || !!match || !!stateMatch || !!chatSend || !!commandMatch;
+      const gameplay = path === "/v1/me" || path === "/v1/referrals" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" || path === "/v1/characters" || path === "/v1/events/referral-report" || !!match || !!stateMatch || !!chatSend || !!commandMatch;
       await service.rateLimit((gameplay ? "game-ip:" : "ip:") + ip, gameplay ? 600 : 300, 60);
       const jar = cookies(request),
         session = jar.get(SESSION),
@@ -215,6 +223,28 @@ export function createAuthHandler(options: {
       if (get) {
         request.resume();
         if (!session) throw unauthorized();
+        if(path==='/v1/events/referral-report'){
+          if(request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0)throw new AuthFault(400,'invalid_request');
+          reply(200,await service.referralReport(session,url.searchParams));
+          return;
+        }
+        if(path==='/v1/referrals/purchases'||path==='/v1/events/referral-report-access'){
+          if(url.search||request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0)
+            throw new AuthFault(400,'invalid_request');
+          reply(200,path==='/v1/referrals/purchases'?await service.referralPurchases(session):await service.referralReportAccess(session));
+          return;
+        }
+        if(path==='/v1/events/referral-commissions'){
+          if([...url.searchParams.keys()].join()!=='inviter'||request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0)
+            throw new AuthFault(400,'invalid_request');
+          reply(200,await service.referralCommissions(session,parse(z.uuid(),url.searchParams.get('inviter'))));
+          return;
+        }
+        if (path === "/v1/referrals") {
+          if (url.search) throw new AuthFault(400,"invalid_request");
+          reply(200,await service.referralState(session));
+          return;
+        }
         if(path === "/v1/hierarchy/ranking") {
           if(request.headers["transfer-encoding"] || Number(request.headers["content-length"]??0)!==0)throw new AuthFault(400,"invalid_request");
           const keys=[...url.searchParams.keys()];
@@ -292,6 +322,17 @@ export function createAuthHandler(options: {
       )
         throw new AuthFault(403, "csrf_rejected");
       const value = await body(request);
+      if(path==='/v1/events/referral-commissions/update'){
+        if(!session)throw unauthorized();
+        if(url.search)throw new AuthFault(400,'invalid_request');
+        const operation=parse(z.discriminatedUnion('kind',[
+          z.strictObject({kind:z.literal('creator'),inviter:z.uuid(),enabled:z.boolean()}),
+          z.strictObject({kind:z.literal('settle'),inviter:z.uuid(),invitee:z.uuid(),
+            amountMinor:z.string().regex(/^[1-9]\\d{0,18}$/).refine(v=>BigInt(v)<=9223372036854775807n)}),
+        ]),value);
+        reply(200,await service.updateReferralCommission(session,operation));
+        return;
+      }
       if (path === "/v1/auth/login") {
         const credentials = parse(loginSchema, value);
         await service.rateLimit(
@@ -313,7 +354,7 @@ export function createAuthHandler(options: {
         const kind = path.endsWith("signup") ? "signup" : "recovery";
         const credentials =
           kind === "signup"
-            ? parse(loginSchema, value)
+            ? parse(signupSchema, value)
             : parse(recoverSchema, value);
         await service.rateLimit(
           "email-ip:" + ip,
@@ -328,6 +369,7 @@ export function createAuthHandler(options: {
             ? credentials.password
             : undefined,
           binding,
+          "ref" in credentials && typeof credentials.ref === "string" ? credentials.ref : undefined,
         );
         setCookie(response, FLOW, flow.token, 600);
         await new Promise((resolve) =>

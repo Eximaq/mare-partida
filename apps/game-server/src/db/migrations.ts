@@ -79,6 +79,17 @@ export function pendingMigrations<T extends Applied>(migrations: T[], applied: A
     plan = migrations.filter(row => row.name !== currentAkainu);
     history = applied.filter(row => row.name !== oldAkainu);
   }
+  // The referral branch used sequence 0096 before Kingdom War shipped to main.
+  // Treat the old receipt as the same migration only when the complete SQL matches.
+  const historicReferrals='0096_friend_referrals.sql', normalReferrals='0107_friend_referrals.sql';
+  const referralReceipt=history.find(row=>row.name===historicReferrals);
+  if(referralReceipt){
+    const current=plan.find(row=>row.name===normalReferrals);
+    if(!current||current.checksum!==referralReceipt.checksum||history.some(row=>row.name===normalReferrals))throw mismatch();
+    if(plan.some(row=>row.name<'0096'&&!history.some(appliedRow=>appliedRow.name===row.name)))throw mismatch();
+    plan=plan.filter(row=>row.name!==normalReferrals);
+    history=history.filter(row=>row.name!==historicReferrals);
+  }
   if (parallel) {
     // Each branch must still be a prefix of its own history. Missing map SQL
     // cannot hide behind an applied progression migration, or vice versa.

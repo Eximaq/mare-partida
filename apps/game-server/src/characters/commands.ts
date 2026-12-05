@@ -33,6 +33,7 @@ import { AuthFault } from "../auth/errors.js";
 import { digest } from "../auth/vault.js";
 import { readCharacterState } from "./state.js";
 import {buyKairosekiProduct} from './kairoseki-shop.js';
+import {claimReferral} from './referrals.js';
 import { beginJourney } from "./journey.js";
 import { mutateHunt } from "./hunt.js";
 import { mutateCombat } from "./combat.js";
@@ -103,6 +104,8 @@ export async function executeCharacterCommand(
   }
   if(isPartyAction(input.action))await mutateParty(client,characterId,input,state);
   switch(input.action){
+    case 'referral.claim':
+      await claimReferral(client,characterId,input.payload.milestone);break;
     case 'kairoseki.buy':
       await buyKairosekiProduct(client,characterId,input.payload.product);break;
     case 'crew.create': case 'crew.join': case 'crew.apply': case 'crew.invite': case 'crew.respond':
