@@ -1,0 +1,53 @@
+{
+  "id": "kingdom-war-bastion-original-v1",
+  "created": "2026-12-05",
+  "method": "OpenAI built-in image generation",
+  "sceneryReuse": false,
+  "sources": "Original project assets generated for this map; external references informed design only.",
+  "assets": [
+    {
+      "file": "details.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2290540,
+      "sha256": "0f8fbd83e4e9ce006349510ca815631e5b089f22c58fad18ed047315e249b96a",
+      "alpha": true
+    },
+    {
+      "file": "materials.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2588037,
+      "sha256": "7b1482b1a6aa5336b0be72649b4c261bfa75ba5f4e7053512ad872f76ff81803",
+      "alpha": false
+    },
+    {
+      "file": "nature.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2440045,
+      "sha256": "c9dee737b55cdb1f17c522e99eef6ee76d1c3cfa2c2afa6f2683820a90ad8acb",
+      "alpha": true
+    },
+    {
+      "file": "props.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2234481,
+      "sha256": "ea781e5cf6ff88dfd57684f1c9cef09e6b8ff8c0934373e12f0ee91199e63244",
+      "alpha": true
+    },
+    {
+      "file": "structures.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2628082,
+      "sha256": "7058c7dba119b575d1d78b2cbbb7f875027633160c481ad95a30bf5290fef3d8",
+      "alpha": true
+    }
+  ],
+  "sprites": 25,
+  "materials": 6,
+  "objects": 117,
+  "animatedObjects": 74
+}

@@ -54,14 +54,16 @@
       '<button type="button" data-war-view="map" aria-controls="kingdomWarMap" aria-pressed="true">Mapa</button>'+
       '<button type="button" data-war-view="ranking" aria-controls="kingdomWarRanking" aria-pressed="false">Classificação</button></nav>'+
       '<form method="dialog"><button class="war-close" aria-label="Fechar Guerra dos Reinos">×</button></form></div></header>'+
-      '<p class="war-message" role="status"></p><div id="kingdomWarMap"><section class="war-arena" hidden aria-label="Arena de Impel Down"><header><strong>Impel Down</strong><span data-war-arena-phase></span></header><canvas width="1088" height="672" aria-label="Combate da sua equipe"></canvas><div class="war-arena-teams"></div></section>'+
+      '<p class="war-message" role="status"></p><div id="kingdomWarMap"><section class="war-arena" hidden aria-label="Arena da Guerra dos Reinos"><header class="war-arena-heading"><div><strong data-war-arena-name>Arena da Guerra dos Reinos</strong><span data-war-arena-phase></span></div><div class="war-arena-controls" aria-label="Visualização da arena"><button type="button" data-war-arena-camera aria-pressed="false">Seguir personagem</button><button type="button" data-war-arena-motion aria-pressed="false">Pausar ambiente</button></div></header><p class="war-arena-status" data-war-arena-status role="status"></p><canvas width="1088" height="726" aria-label="Combate da sua equipe">Combate automático entre ataque e defesa. As equipes estão listadas abaixo.</canvas><div class="war-arena-teams"></div></section>'+
       '<div class="war-body"><div class="war-map" aria-label="Mapa estratégico de East Blue"></div><aside class="war-orders"></aside></div></div>'+
       '<section id="kingdomWarRanking" class="war-result" aria-label="Classificação e tripulações" hidden></section>';
     doc.body.append(dialog);
     const map=dialog.querySelector('.war-map'),orders=dialog.querySelector('.war-orders'),message=dialog.querySelector('.war-message'),result=dialog.querySelector('#kingdomWarRanking'),strategy=dialog.querySelector('#kingdomWarMap');
     const arena=dialog.querySelector('.war-arena'),canvas=arena.querySelector('canvas'),ctx=canvas.getContext('2d');
+    const presentation=root.MareKingdomWarPresentation?.create();
     let data=null,session=null,selected='loguetown',mode='',selectedIds=new Set(),sending=false,flight=null,received=0,refreshAfter=0,readyFor=null,openedArena=null,view='map',drawerExpanded=false;
     let priorMap='',priorOrders='',priorRank='',priorTeams='',doll=null,raf=0,portraitPainter=null,portraitRenderer=null,portraitFrame=0;
+    let preparingFor=null,cameraMode=root.matchMedia('(max-width: 600px)').matches?'follow':'overview',environmentPaused=false;
     const elapsed=()=>data?data.now+Math.max(0,performance.now()-received):0;
     const seconds=until=>Math.max(0,Math.ceil((until-elapsed())/1000));
     const tempo=until=>{const s=seconds(until);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');};
@@ -184,9 +186,11 @@
         if(rankHtml!==priorRank){priorRank=rankHtml;result.innerHTML=rankHtml;}
       }
       arena.hidden=!data.arena;
+      prepareArena();
+      paintArenaStatus();
       renderArenaTeams();
       refreshPortraits();
-      if(!raf&&data.arena&&view==='map')raf=requestAnimationFrame(drawArena);
+      requestArenaFrame();
       paintClock();
     }
     function avatar(p){
@@ -222,22 +226,67 @@
     }
     function showView(next){
       view=next;
+      if(view!=='map')pauseArena();
       strategy.hidden=view!=='map';result.hidden=view!=='ranking';
       for(const tab of dialog.querySelectorAll('[data-war-view]'))tab.setAttribute('aria-pressed',String(tab.dataset.warView===view));
       render();
     }
+    function requestArenaFrame(){
+      if(!raf&&dialog.open&&view==='map'&&data?.arena&&!doc.hidden)raf=requestAnimationFrame(drawArena);
+    }
+    function pauseArena(){
+      presentation?.pause(elapsed()/1000);
+      if(raf){cancelAnimationFrame(raf);raf=0;}
+    }
+    function paintArenaStatus(){
+      const active=data?.arena;if(!active)return;
+      const name=presentation?.name(active.mapId)??'Arena indisponível';
+      arena.querySelector('[data-war-arena-name]').textContent=name;
+      arena.setAttribute('aria-label','Arena de '+name);
+      canvas.setAttribute('aria-label',name+' · Combate automático da sua equipe');
+      const state=presentation?.state(active.mapId)??'unsupported';
+      const text=state==='ready'?'':state==='loading'?'Carregando o cenário da arena…':state==='failed'?'O cenário não carregou. Reabra o jogo para tentar novamente.':'Esta arena precisa de uma versão atualizada do jogo.';
+      const status=arena.querySelector('[data-war-arena-status]');
+      if(status.textContent!==text)status.textContent=text;
+      status.hidden=!text;
+      const camera=arena.querySelector('[data-war-arena-camera]'),motion=arena.querySelector('[data-war-arena-motion]');
+      camera.setAttribute('aria-pressed',String(cameraMode==='follow'));
+      motion.setAttribute('aria-pressed',String(environmentPaused));
+      camera.disabled=motion.disabled=state!=='ready';
+    }
+    function prepareArena(){
+      const active=data?.arena,s=session,id=s?.data?.character?.id;
+      if(!presentation)return;
+      if(!active){
+        // Start the art download while teams prepare, before the server's
+        // twenty-second arena loading window begins.
+        if(data?.phase==='prepare'||data?.phase==='open')void presentation.prepare(W.rules.arena);
+        return;
+      }
+      const target=active.id,mapId=active.mapId,key=target+':'+mapId;
+      if(preparingFor===key)return;
+      preparingFor=key;
+      void presentation.prepare(mapId).then(ready=>{
+        if(s!==session||s!==root.MareGameSession||id!==s.data?.character?.id||data?.arena?.id!==target||data.arena.mapId!==mapId)return;
+        paintArenaStatus();requestArenaFrame();
+        if(ready)void acknowledgeReady();
+      });
+    }
+    async function acknowledgeReady(){
+      const active=data?.arena;
+      if(!dialog.open||doc.hidden||!session?.controlled||session!==root.MareGameSession||active?.phase!=='loading'||active.ready||readyFor===active.id||sending||presentation?.state(active.mapId)!=='ready')return;
+      const target=active.id;readyFor=target;
+      if(!await send({op:'ready',target})&&readyFor===target)readyFor=null;
+    }
     function drawArena(){
       raf=0;
-      const active=data?.arena,stage=root.MareImpel;
-      if(!dialog.open||view!=='map'||!active||!stage)return;
-      const scale=canvas.width/stage.map.width;
-      ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,stage.map.width,stage.map.height);
-      if(stage.image?.complete&&stage.image.naturalWidth)ctx.drawImage(stage.image,0,0,stage.map.width,stage.map.height);
+      const active=data?.arena;
+      if(!dialog.open||view!=='map'||!active||doc.hidden)return;
       doll??=root.MarePaperDoll96Lobby?.create({onChange:()=>{}});
-      const visible=new Set();
-      for(const a of [...active.actors].sort((a,b)=>a.hero.y-b.hero.y)){
-        if(a.hp<=0)continue;
-        visible.add(active.id+':'+a.id);
+      const visible=new Set((active.actors??[]).filter(a=>a.hp>0).map(a=>active.id+':'+a.id));
+      presentation?.draw(ctx,active,elapsed()/1000,{width:canvas.width,height:canvas.height,
+        cssWidth:canvas.clientWidth||canvas.getBoundingClientRect().width||canvas.width,
+        mode:cameraMode,selfId:data.me?.id,paused:environmentPaused,drawActor:(ctx,a)=>{
         const {x,y,direction,moving}=a.hero,pose=a.pose,progress=pose?Math.max(0,Math.min(.99,(elapsed()-pose.startedAt)/(pose.duration*1000))):0;
         const action=pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):moving?'walk':'idle';
         const facing=({left:'west',right:'east',back:'north',front:'south'})[pose?.direction??direction];
@@ -248,30 +297,24 @@
         ctx.fillStyle=a.side==='attack'?'#ef8272':'#8dc1ff';ctx.fillRect(x-34,y-124,68*Math.min(1,a.hp/a.maxHP),7);
         ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#111';ctx.lineWidth=4;
         ctx.strokeText(a.name,x,y-132);ctx.fillText(a.name,x,y-132);
-      }
+      }});
       if(active.phase==='loading')for(const a of active.preview??[]){
         const id=active.id+':'+a.id;visible.add(id);
         doll?.drawPeer(ctx,{...a,id,preferences:{hideHeadgear:a.hideHeadgear}},{scene:'hunt',action:'idle',direction:'south',time:0,x:-1000,y:-1000});
       }
       doll?.retainPeers?.(visible);
-      raf=requestAnimationFrame(drawArena);
+      requestArenaFrame();
     }
     async function read(){
       const s=root.MareGameSession,id=s?.data?.character?.id;
       if(!id||flight)return;
-      if(session!==s){session=s;data=null;readyFor=null;}
+      if(session!==s){session=s;data=null;readyFor=null;preparingFor=null;}
       flight=s.api('/v1/characters/'+id+'/kingdom-war');
       try{
         const state=await flight;
         if(s!==root.MareGameSession||id!==s.data?.character?.id)return;
         data=state;received=performance.now();render();
-        if(dialog.open&&state.arena?.phase==='loading'&&!state.arena.ready&&readyFor!==state.arena.id&&!sending){
-          const image=root.MareImpel?.image;
-          if(image?.complete&&image.naturalWidth){
-            readyFor=state.arena.id;
-            if(!await send({op:'ready',target:readyFor}))readyFor=null;
-          }
-        }
+        await acknowledgeReady();
       }catch(error){if(dialog.open&&!data)message.textContent=errors[error.code]||'Entre no modo online para acompanhar a guerra.';}
       finally{flight=null;}
     }
@@ -300,7 +343,7 @@
       const s=root.MareGameSession,id=s?.data?.character?.id;
       if(!id){observed=null;return;}
       if(id===observed)return;
-      observed=id;data=null;readyFor=null;openedArena=null;refreshAfter=0;
+      pauseArena();observed=id;data=null;readyFor=null;openedArena=null;preparingFor=null;refreshAfter=0;
       void read();
     }
     root.setInterval(observeSession,1000);
@@ -312,7 +355,10 @@
 
       tick();render();
     });
-    dialog.addEventListener('close',()=>{entry.focus();doll?.retainPeers?.(new Set());});
+    dialog.addEventListener('close',()=>{pauseArena();entry.focus();doll?.retainPeers?.(new Set());});
+    doc.addEventListener('visibilitychange',()=>{if(doc.hidden)pauseArena();else{requestArenaFrame();void acknowledgeReady();}});
+    arena.querySelector('[data-war-arena-camera]').addEventListener('click',()=>{cameraMode=cameraMode==='follow'?'overview':'follow';paintArenaStatus();requestArenaFrame();});
+    arena.querySelector('[data-war-arena-motion]').addEventListener('click',()=>{environmentPaused=!environmentPaused;if(environmentPaused)presentation?.pause(elapsed()/1000);paintArenaStatus();requestArenaFrame();});
     map.addEventListener('contextmenu',e=>{const item=e.target.closest('[data-war-island]');if(item){e.preventDefault();selectIsland(item.dataset.warIsland);}});
     map.addEventListener('click',e=>{const item=e.target.closest('[data-war-island]');if(item)selectIsland(item.dataset.warIsland);});
     orders.addEventListener('change',e=>{

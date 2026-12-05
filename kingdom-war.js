@@ -5,7 +5,7 @@
   'use strict';
   const TZ='America/Sao_Paulo', DAY=86400000;
   const rules=Object.freeze({preparation:15*60000,attackWindow:30*60000,extension:4*60000,team:12,territoryLimit:3,participationCoins:1,
-    travel:15000,garrison:90000,support:30000,disconnect:30000,loading:20000,countdown:5000,fight:120000,arena:'impel-down'});
+    travel:15000,garrison:90000,support:30000,disconnect:30000,loading:20000,countdown:5000,fight:120000,arena:'kingdom-war-bastion'});
   const islands=Object.freeze([
     ['dawn','Ilha Dawn','Berry por hora','berry',1000,'dawn'],
     ['shells','Cidade das Conchas','Defesa','defense',0.05,'shells'],
