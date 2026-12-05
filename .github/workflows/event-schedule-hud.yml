@@ -70,5 +70,6 @@ jobs:
           tests/integration/server-marineford-scene.test.mts
           tests/integration/server-event-announcements.test.mts
           tests/integration/server-prison.test.mts
+          tests/integration/server-impel-hd-scene.test.mts
           tests/integration/server-frame.test.mts
           tests/integration/server-game-client.test.mts
