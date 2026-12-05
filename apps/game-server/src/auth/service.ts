@@ -387,7 +387,8 @@ export class AuthService {
   async marketState(token:string,id:string,query:MarketRead){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
-      return readMarket(client,id,query);
+      const developer=query.view!=='badge'&&await canManageEconomy(client,row.account_id);
+      return readMarket(client,id,query,developer);
     });
   }
   async portChat(token:string,id:string,ticket?:string,channel:Channel='all',focus?:string){

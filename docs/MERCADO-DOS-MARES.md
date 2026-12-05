@@ -67,8 +67,9 @@ comissão de jogadores. A HUD só mantém os controles de uso.
 
 ## MARKET-RMT
 
-Toda negociação usa exclusivamente Berry. Não existem pagamentos, saques ou
-conversão de moeda. Uma eventual operação em dinheiro real exige decisão
+Anúncios e propostas de itens são liquidados na moeda escolhida ao publicar. O
+câmbio entre jogadores movimenta apenas as duas carteiras internas. Recargas e pagamentos
+em reais seguem o serviço financeiro que já atende o jogo. Uma eventual operação em dinheiro real exige decisão
 separada sobre moeda, bens e saques, provedor, elegibilidade de conta,
 fraude, disputas, estornos, reembolsos e entrega, além de revisão jurídica,
 fiscal, comercial e de privacidade apropriada à operação.
@@ -81,3 +82,36 @@ a HUD real em Chromium com respostas controladas. Os cenários de compra e
 uso de poções também estão nos testes do inventário original. O projeto
 continua usando o backend existente; o preview estático não hospeda dados
 nem ativa o mercado por conta própria.
+
+## Câmbio entre jogadores
+
+A aba **Câmbio** fica disponível quando a migração `0109_market_exchange.sql` está aplicada.
+**Comprar Kairoseki** seleciona anúncios que reservam Kairoseki. **Vender Kairoseki** seleciona anúncios que reservam Berry.
+O servidor divide as quantidades pelo máximo divisor comum para obter o menor lote inteiro e usa os valores exatos da oferta nas duas carteiras.
+Por exemplo, 100 Kairoseki por 75.000 Berry permite lotes de 1 por 750. A oferta de 3 por 1.000 precisa ser negociada inteira.
+A publicação debita o saldo livre, o preenchimento parcial reduz a reserva no mesmo comando, e o cancelamento libera somente as unidades restantes.
+O câmbio usa a confirmação e os recibos do Mercado, sem cobrar taxa ou participar de Pix, recargas e comissão de indicação.
+
+## Poupança de Kairoseki e reserva do banco
+
+A migração `0110_kairoseki_savings.sql` habilita a poupança. Cada depósito de Kairoseki inteiro vira um lote com ciclo próprio de 168 horas.
+O servidor lança 4% exatos por ciclo vencido sobre o saldo ativo e conserva os resíduos decimais. Retiradas usam os lotes mais antigos
+primeiro, separam o saldo pendente do rendimento e são liquidadas pelo processamento periódico depois de 72 horas, mesmo com o jogador offline.
+A consulta do titular informa o saldo resgatável em unidades inteiras. O Banco do jogo exige a conta dev em `economy_developers`.
+
+Depósitos aumentam a reserva coletiva. Rendimento aumenta o devido ao titular. Ao solicitar retirada, o banco compromete o que estiver
+disponível. Na liquidação, usa a parcela comprometida e a reserva livre necessária e emite a diferença. Cada movimento mantém um registro
+administrativo separado. A reserva de uma retirada pendente fica protegida de recargas.
+
+A função SQL `credit_confirmed_kairoseki(payment_id,account_id,amount)` é o ponto de integração para o serviço financeiro original.
+O papel comum do jogo não recebe autorização para executá-la. O serviço externo precisa chamá-la dentro da confirmação verificada,
+em substituição ao crédito anterior e usando o ID estável do pagamento, com a reconciliação dos pedidos já entregues antes da troca.
+A migração do jogo, sozinha, não muda checkout, provedor, destinatário nem confirmações de recarga já em produção.
+
+## Moeda dos anúncios de itens
+
+A migração `0111_market_listing_currency.sql` atribui Berry aos anúncios e registros de comissão existentes.
+O formulário permite uma moeda fixa por anúncio. A mesma moeda identifica o preço, propostas, taxa, histórico e crédito em **Minhas Vendas**.
+Quando o filtro está em **Todas**, a ordenação de preço é feita por grupos de moeda, sem conversão automática. A taxa existente permanece
+congelada no anúncio e é arredondada para baixo em unidades inteiras da moeda escolhida. Estoque, vínculo, prazos e entrega por Correio
+continuam no fluxo de itens anterior.

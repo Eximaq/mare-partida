@@ -4,7 +4,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const count = new Intl.NumberFormat('pt-BR');
   const date = new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'});
-  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Minha Proposta', sales:'Minhas Vendas', purchases:'Minhas Compras'};
+  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Minha Proposta', sales:'Minhas Vendas', purchases:'Minhas Compras', exchange:'Câmbio',savings:'Poupança',bank:'Banco do jogo'};
   const categories = {weapons:'Armas', armor:'Armaduras e vestimentas', accessories:'Acessórios', fruits:'Akuma no Mi', pearls:'Pérolas', consumables:'Consumíveis', materials:'Materiais', fragments:'Fragmentos', other:'Outros'};
   const slots = {weapon:'Arma', head:'Cabeça', coat:'Peitoral', gloves:'Mãos', legs:'Calça', boots:'Pés', cloak:'Capa', belt:'Cinto', necklace:'Colar', ring:'Anel', charm:'Acessório', akuma_no_mi:'Akuma no Mi', pearl:'Pérola'};
   const rarities = {common:'Comum', uncommon:'Incomum', rare:'Raro', epic:'Épico', legendary:'Lendário', supreme:'Supremo'};
@@ -16,6 +16,11 @@
   const origins = {native:'Nativa', basic:'Básica / fusão'};
   const saleFilters = {active:'Ativas', proposals:'Com propostas', sold:'Vendidas', cancelled:'Canceladas', expired:'Expiradas'};
   const errors = {
+    economy_developer_required:'A consulta do banco é exclusiva dos desenvolvedores.',
+    market_savings_insufficient:'A poupança não possui esse saldo resgatável.',
+    market_kairoseki_insufficient:'O saldo disponível de Kairoseki é insuficiente.',
+    market_exchange_own_offer:'Você não pode negociar a própria oferta.',
+    market_exchange_active_limit:'O limite de anúncios de câmbio ativos foi atingido.',
     market_gold_insufficient:'O saldo disponível de Berry é insuficiente.',
     market_stale:'Os dados da negociação mudaram. Confira a versão atualizada.',
     market_listing_missing:'Este anúncio não está mais disponível.',
@@ -32,7 +37,7 @@
     market_buy_unavailable:'Este anúncio não tem compra imediata.',
     market_confirm_buy_now:'Confirme a compra imediata pelo preço anunciado.',
     market_proposal_limit:'O anúncio atingiu o limite de propostas pendentes.',
-    market_wallet_limit:'Sua carteira atingiu o limite de Berry.',
+    market_wallet_limit:'Sua carteira atingiu o limite desta moeda.',
     market_busy:'Outra operação está em andamento. Atualize e tente novamente.',
     market_unavailable:'O servidor ainda não disponibiliza o Mercado dos Mares.',
     market_own_listing:'Você já é dono do item anunciado.',
@@ -65,6 +70,11 @@
     market_offer:'Proposta enviada. O valor fica reservado enquanto estiver pendente.',
     market_withdraw:'Proposta retirada. O saldo reservado voltou a ficar disponível.',
     market_reject:'Proposta recusada. A reserva do comprador foi liberada.',
+    savings_deposit:'Depósito concluído.',
+    savings_withdraw:'Retirada solicitada. Consulte a liberação na poupança.',
+    exchange_publish:'Oferta publicada. A moeda oferecida foi reservada.',
+    exchange_accept:'Câmbio concluído.',
+    exchange_cancel:'Oferta cancelada. A reserva restante voltou para a carteira.',
     market_accept:'Venda concluída. O valor líquido está disponível em Minhas Vendas.',
     market_cancel:'Anúncio cancelado. Resgate o item devolvido no Correio.',
     market_collect:'Berry recebido.',
@@ -79,23 +89,24 @@
     listing_cancelled:'Anúncio cancelado. Resgate o item no Correio',
   };
   const maxBerry = 1_000_000_000_000;
-  const money = value => {
-    try { return count.format(BigInt(value ?? 0)) + ' Berry'; }
+  const currencyName = value => value==='kairoseki'?'Kairoseki':'Berry';
+  const money = (value,currency) => {
+    try { return count.format(BigInt(value ?? 0)) + ' '+currencyName(currency); }
     catch { return '—'; }
   };
-  const unit = (value, quantity) => new Intl.NumberFormat('pt-BR', {maximumFractionDigits:2}).format(Number(value) / quantity) + ' Berry/un.';
+  const unit = (value, quantity, currency) => new Intl.NumberFormat('pt-BR', {maximumFractionDigits:2}).format(Number(value) / quantity) + ' '+currencyName(currency)+'/un.';
   const dateText = value => value && Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : '—';
   const feeAmount = (gross, bps) => BigInt(gross) * BigInt(bps) / 10000n;
   const feePercent = bps => count.format(Number(bps) / 100) + '%';
   const validAmount = value => /^[1-9]\d{0,14}$/.test(String(value ?? '')) && Number(value) <= maxBerry;
   const exists = value => value !== null && value !== undefined && value !== '';
   const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><span><b>Mercado dos Mares</b></span><span class="social-badge" data-market-badge hidden></span></button>';
-  const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{}});
+  const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{},exchange:{exchangeMode:'buy',exchangeSort:'rate'}});
   const modeOptions = {...modes, auction:'Leilões'};
   const rankOptions = Object.fromEntries(['E','D','C','B','A','S'].map(rank => [rank, 'Rank ' + rank]));
   const classOptions = global.MareCharacterCatalog?.classNames||(typeof module!=='undefined'?require('./character-catalog.js').classNames:{});
-  const filterLabels = {q:'Busca', mode:'Modalidade', category:'Categoria', slot:'Slot', rarity:'Raridade', rank:'Rank', fruitType:'Tipo', minLevel:'Nível mín.', maxLevel:'Nível máx.', minPotential:'Potencial mín.', maxPotential:'Potencial máx.', minPrice:'Preço mín.', maxPrice:'Preço máx.', classId:'Classe', attribute:'Atributo', origin:'Origem'};
-  const filterOptions = {mode:modeOptions, category:categories, slot:slots, rarity:rarities, rank:rankOptions, fruitType:fruitTypes, classId:classOptions, attribute:attributes, origin:origins};
+  const filterLabels = {currency:'Moeda',q:'Busca', mode:'Modalidade', category:'Categoria', slot:'Slot', rarity:'Raridade', rank:'Rank', fruitType:'Tipo', minLevel:'Nível mín.', maxLevel:'Nível máx.', minPotential:'Potencial mín.', maxPotential:'Potencial máx.', minPrice:'Preço mín.', maxPrice:'Preço máx.', classId:'Classe', attribute:'Atributo', origin:'Origem'};
+  const filterOptions = {currency:{berry:'Berry',kairoseki:'Kairoseki'},mode:modeOptions, category:categories, slot:slots, rarity:rarities, rank:rankOptions, fruitType:fruitTypes, classId:classOptions, attribute:attributes, origin:origins};
   const blank = text => '<p class="market-empty">'+escape(text)+'</p>';
   function select(name, label, values, selected, first, data = '') {
     const opts = Object.entries(values).map(([value, caption]) => '<option value="'+escape(value)+'"'+(String(selected) === value ? ' selected' : '')+'>'+escape(caption)+'</option>').join('');
@@ -117,7 +128,10 @@
     const writable = options.controlled ?? options.canWrite;
     const selfId = options.selfId ?? (() => null);
     let view = 'market', visible = false, model = null, pending = false, writing = false, failed = false, notice = '';
-    let revision = 0, page = 1, selected = null, purchaseListing = null, draft = {mode:'direct', quantity:'1', hours:'24'}, filters = defaultFilters();
+    let revision = 0, page = 1, selected = null, purchaseListing = null, draft = {mode:'direct', currency:'berry', quantity:'1', hours:'24'}, filters = defaultFilters();
+    const exchangeDraft={offered:'berry',give:'',want:''};
+    let supportsExchange=false,supportsSavings=false,canReadBank=false;
+    const tabAvailable=name=>name==='exchange'?supportsExchange:name==='savings'?supportsSavings:name==='bank'?canReadBank:true;
     let advanced = false, help = false, noticesOpen = false, timer, badgePending = false, activeFetch = 0;
     const canWrite = () => Boolean(options.available() && writable() && !writing);
     const entries = () => model?.entries ?? [];
@@ -171,17 +185,117 @@
       ]);
     }
     function wallet() {
+      if(view==='savings'||view==='bank')return '';
       const wallet = model?.wallet;
-      return '<dl class="market-wallet">'+[
-        ['Berry disponível', wallet?.available],['Berry reservado', wallet?.reserved],['Valor a receber', wallet?.receivable],
-      ].map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+(wallet ? money(value) : '—')+'</dd></div>').join('')+'</dl>';
+      if(view==='exchange')return '<dl class="market-wallet">'+
+        [['Berry disponível',wallet?.available,'berry'],['Kairoseki disponível',model?.kairosekiAvailable,'kairoseki']]
+          .map(([name,value,currency])=>'<div><dt>'+name+'</dt><dd>'+(exists(value)?coin(value,currency):'—')+'</dd></div>').join('')+'</dl>';
+      const rows=[['Berry disponível',wallet?.available,'berry'],['Berry reservado',wallet?.reserved,'berry'],['Berry a receber',wallet?.receivable,'berry']];
+      if(model?.kairoseki)rows.push(['Kairoseki disponível',model.kairoseki.available,'kairoseki'],
+        ['Kairoseki reservado',model.kairoseki.reserved,'kairoseki'],['Kairoseki a receber',model.kairoseki.receivable,'kairoseki']);
+      return '<dl class="market-wallet">'+rows.map(([name,value,currency])=>'<div><dt>'+name+'</dt><dd>'+
+        (exists(value)?money(value,currency):'—')+'</dd></div>').join('')+'</dl>';
+    }
+    const currencyNames={berry:'Berry',kairoseki:'Kairoseki'};
+    const otherCurrency=currency=>currency==='berry'?'kairoseki':'berry';
+    const coin=(amount,currency)=>{
+      const icon=currency==='berry'?'assets/ui/boss-dungeons/berry-reward.png':'assets/ui/character-hud/hd/kairoseki.webp';
+      return '<span class="market-coin"><img width="16" height="16" alt="" src="'+icon+'"><b>'+count.format(BigInt(amount))+' '+currencyNames[currency]+'</b></span>';
+    };
+    const exchangeQuote=(berry,kairoseki)=>'1 Kairoseki = '+new Intl.NumberFormat('pt-BR',{maximumSignificantDigits:10}).format(Number(berry)/Number(kairoseki))+' Berry';
+    function exchangeTotals(){
+      const {offered,give,want}=exchangeDraft;
+      if(!validAmount(give)||!validAmount(want))return null;
+      const values={[offered]:Number(give),[otherCurrency(offered)]:Number(want)};
+      return {kind:'exchange_publish',offered,berry:values.berry,kairoseki:values.kairoseki};
+    }
+    function paintExchangeQuote(){
+      const form=body.querySelector('[data-market-form="exchange-publish"]');
+      if(!form)return;
+      const values=exchangeTotals(),offer=exchangeDraft.offered,want=otherCurrency(offer);
+      form.querySelector('[data-exchange-want]').textContent='Quantidade desejada em '+currencyNames[want];
+      form.querySelector('[data-exchange-quote]').innerHTML=values
+        ? '<strong>'+exchangeQuote(values.berry,values.kairoseki)+'</strong><p>Reserva '+coin(values[offer],offer)+' · Recebe '+coin(values[want],want)+'</p>'
+        : '<p>Informe as duas quantidades para ver a cotação.</p>';
+    }
+    function exchangeOffer(row,owned=false){
+      const {offered,id}=row,takes=otherCurrency(offered);
+      const perLot={berry:BigInt(row.berryPerLot),kairoseki:BigInt(row.kairosekiPerLot)};
+      const lots=BigInt(row.lotsRemaining);
+      const identity='<div><strong>'+escape(row.sellerName)+'</strong><small>'+exchangeQuote(perLot.berry,perLot.kairoseki)+'</small></div>';
+      const offer=owned?'<p>Reserva restante '+coin(perLot[offered]*lots,offered)+'</p>':
+       '<p>Disponível '+coin(perLot.kairoseki*lots,'kairoseki')+'</p><p>Por lote, você entrega '+coin(perLot[takes],takes)+' e recebe '+coin(perLot[offered],offered)+'</p>';
+      const action=owned ? button('Cancelar oferta','exchange-cancel',id,{disabled:!canWrite()}) :
+        row.own ? '<small>Sua oferta</small>' :
+        '<form class="market-offer-form" data-market-form="exchange-accept" data-market-id="'+escape(id)+'">'+
+        field('lots','Lotes',1,{type:'number',min:1,max:Number(lots),required:true})+
+        '<button class="market-button market-primary" type="submit"'+(canWrite()?'':' disabled')+'>Negociar</button></form>';
+      return '<article class="market-record market-exchange-row">'+identity+offer+action+'</article>';
+    }
+    function renderExchange(){
+      const f=filters.exchange;
+      return '<div class="market-mode-actions">'+button('Comprar Kairoseki','exchange-mode','buy',{pressed:f.exchangeMode==='buy'})+
+        button('Vender Kairoseki','exchange-mode','sell',{pressed:f.exchangeMode==='sell'})+'</div>'+
+        '<div class="market-workspace market-exchange"><section class="market-frame market-results"><h3>Ofertas de jogadores</h3>'+
+        select('exchangeSort','Ordenar ofertas',{rate:'Melhor cotação',amount:'Quantidade',newest:'Mais recentes'},f.exchangeSort,null,'data-exchange-sort')+
+        (entries().map(row=>exchangeOffer(row)).join('')||blank('Nenhuma oferta disponível neste modo.'))+pageControls()+
+        '</section><section class="market-frame market-inspect"><h3>Oferecer câmbio</h3>'+
+        '<form class="market-publish-form" data-market-form="exchange-publish">'+
+        select('offered','Eu ofereço',currencyNames,exchangeDraft.offered,null,'data-exchange-draft')+
+        field('give','Quantidade oferecida',exchangeDraft.give,{type:'number',min:1,max:maxBerry,required:true,data:'data-exchange-draft'})+
+        '<label class="market-field"><span data-exchange-want></span><input type="number" name="want" inputmode="numeric" data-exchange-draft min="1" max="'+maxBerry+'" value="'+escape(exchangeDraft.want)+'" required></label>'+
+        '<p data-exchange-quote></p><button type="submit" class="market-button market-primary"'+(canWrite()?'':' disabled')+'>Revisar oferta</button></form>'+
+        '<h3>Minhas ofertas</h3>'+((model.ownOffers??[]).map(row=>exchangeOffer(row,true)).join('')||blank('Você não tem ofertas ativas.'))+'</section></div>';
+    }
+    function fractionalUnits(value){
+      const [whole,fraction='']=String(value).split('.');
+      const integer=count.format(BigInt(whole));
+      return integer+(fraction.length?','+fraction.slice(0,6)+(fraction.length>6?'…':''):'')+' Kairoseki';
+    }
+    const bankDate=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
+    const bankTime=value=>Number.isFinite(Date.parse(value))?bankDate.format(new Date(value)):'—';
+    const metric=(name,value)=>'<div><dt>'+name+'</dt><dd>'+escape(value)+'</dd></div>';
+    function renderSavings(){
+      const {totals,withdrawals}=model;
+      const form=(action,label,max)=>'<section class="market-frame"><h3>'+label+'</h3><form class="market-publish-form" data-market-form="'+action+'">'+
+        field('amount','Quantidade de Kairoseki','',{type:'number',min:1,max,required:true})+
+        '<button type="submit" class="market-button market-primary"'+(canWrite()&&max>0?'':' disabled')+'>Revisar '+(action==='savings-deposit'?'depósito':'retirada')+'</button></form></section>';
+      return '<dl class="market-wallet market-bank-metrics">'+[
+        ['Saldo na carteira',totals.wallet],['Saldo total da poupança',totals.total],['Saldo que está rendendo',totals.active],['Em retirada',totals.pending],
+      ].map(([name,value])=>metric(name,fractionalUnits(value))).join('')+'</dl>'+
+      '<div class="market-frame"><strong>4% por semana</strong><p>Próximo rendimento: '+bankTime(totals.nextInterestAt)+' (Brasília)</p></div>'+
+      '<div class="market-workspace market-savings-actions">'+
+       form('savings-deposit','Depositar',Math.min(maxBerry,Number(totals.wallet)))+
+       form('savings-withdraw','Solicitar retirada',Math.min(maxBerry,Number(totals.withdrawable)))+'</div>'+
+      '<section class="market-frame"><h3>Minhas retiradas</h3><p>Disponível para solicitar: '+coin(totals.withdrawable,'kairoseki')+
+      '. Prazo: 72 horas corridas.</p>'+
+      (withdrawals.map(row=>'<article class="market-record"><strong>'+coin(row.amount,'kairoseki')+'</strong>'+
+       facts([['Solicitada em',bankTime(row.requestedAt)],['Situação',row.completedAt?'Concluída':'Em processamento'],
+        [row.completedAt?'Creditada em':'Liberação prevista',bankTime(row.completedAt??row.dueAt)]])+'</article>').join('')||
+       blank('Você ainda não solicitou retiradas.'))+'</section>';
+    }
+    function renderBank(){
+      const t=model.totals;
+      const names={deposit:'Depósito',interest:'Rendimento',withdraw_request:'Solicitação de retirada',withdrawal:'Retirada concluída',recharge:'Recarga confirmada'};
+      function metrics(title,columns){
+        return '<section class="market-frame"><h3>'+title+'</h3><dl class="market-wallet market-bank-metrics">'+
+          columns.map(([label,value])=>metric(label,fractionalUnits(value))).join('')+'</dl></section>';
+      }
+      return metrics('Obrigações aos poupadores',[['Poupanças ativas',t.active],['Rendimentos creditados',t.interest],['Retiradas pendentes',t.pending],['Total devido',t.due]])+
+       metrics('Reserva de Kairoseki',[['Reserva total',t.reserve],['Reserva comprometida',t.committed],['Reserva livre',t.free],
+        ['Usada em recargas',t.rechargeUsed],['Emissão para recargas',t.rechargeIssued],['Emissão para retiradas',t.withdrawIssued]])+
+       '<section class="market-frame"><h3>Histórico administrativo</h3>'+
+       (entries().map(row=>'<article class="market-record"><strong>'+escape(names[row.kind])+'</strong>'+
+        facts([['Data',bankTime(row.createdAt)],['Conta',row.accountId],['Valor',fractionalUnits(row.amount)],['Movimento da reserva',fractionalUnits(row.reserveDelta)],
+         ['Emissão',fractionalUnits(row.issued)],['Referência',row.paymentId??row.withdrawalId]])+'</article>').join('')||blank('Nenhuma movimentação registrada.'))+
+        pageControls()+'</section>';
     }
     function priceFacts(listing) {
       const qty = quantity(listing.item, listing);
-      if (listing.mode === 'direct') return facts([['Preço total',money(listing.directPrice)], ['Por unidade',qty > 1 ? unit(listing.directPrice,qty) : null]]);
-      return facts([['Proposta mínima',money(listing.minOffer)], ['Maior proposta válida',exists(listing.highestOffer)?money(listing.highestOffer):'Sem propostas'],
-        ['Compra imediata',exists(listing.buyNow) ? money(listing.buyNow) : 'Indisponível'],['Mínima por unidade', qty > 1 ? unit(listing.minOffer,qty) : null],
-        ['Compra imediata por unidade', qty > 1 && exists(listing.buyNow) ? unit(listing.buyNow,qty) : null]]);
+      if (listing.mode === 'direct') return facts([['Preço total',money(listing.directPrice,listing.currency)], ['Por unidade',qty > 1 ? unit(listing.directPrice,qty,listing.currency) : null]]);
+      return facts([['Proposta mínima',money(listing.minOffer,listing.currency)], ['Maior proposta válida',exists(listing.highestOffer)?money(listing.highestOffer,listing.currency):'Sem propostas'],
+        ['Compra imediata',exists(listing.buyNow) ? money(listing.buyNow,listing.currency) : 'Indisponível'],['Mínima por unidade', qty > 1 ? unit(listing.minOffer,qty,listing.currency) : null],
+        ['Compra imediata por unidade', qty > 1 && exists(listing.buyNow) ? unit(listing.buyNow,qty,listing.currency) : null]]);
     }
     function pageControls() {
       const current = model?.page ?? page;
@@ -199,6 +313,7 @@
         field('q','Nome do item',f.q,{type:'search',placeholder:'Buscar por nome…'})+
         filterSelect('category','Todas as categorias')+
         filterSelect('rarity','Todas as raridades')+
+        (isMarket&&model?.listingCurrencies?filterSelect('currency','Todas'):'')+
         select('sort','Ordenar',allowedSorts,f.sort)+
         '<details class="market-advanced"'+(advanced?' open':'')+'><summary>Filtros avançados</summary><div class="market-filter-extra">'+
         filterSelect('slot','Todos os slots')+filterSelect('rank','Todos os ranks')+filterSelect('fruitType','Todos os tipos')+
@@ -213,12 +328,12 @@
     function renderMarket() {
       const row = selectedRow();
       const priceLabel = ['price_asc','price_desc'].includes(filters.market.sort) ?
-        '<p class="market-muted">Preço por unidade. Nos leilões, usa a compra imediata ou, se não houver, a proposta mínima.</p>' : '';
+        '<p class="market-muted">Preço por unidade, agrupado por moeda. Nos leilões, usa a compra imediata ou, se não houver, a proposta mínima.</p>' : '';
       const rows = entries().map(listing=>{
         const qty = quantity(listing.item, listing);
         return '<button type="button" class="market-listing" data-market-action="select" data-market-id="'+escape(listing.id)+'" aria-pressed="'+(selected === String(listing.id))+'">'+
-          itemIdentity(listing.item,qty)+'<span class="market-listing-price"><small>'+escape(modes[listing.mode])+'</small><b>'+money(marketPrice(listing))+'</b>'+
-          (qty>1?'<small>'+unit(marketPrice(listing),qty)+'</small>':'')+'</span></button>';
+          itemIdentity(listing.item,qty)+'<span class="market-listing-price"><small>'+escape(modes[listing.mode])+'</small><b>'+money(marketPrice(listing),listing.currency)+'</b>'+
+          (qty>1?'<small>'+unit(marketPrice(listing),qty,listing.currency)+'</small>':'')+'</span></button>';
       });
       return '<div class="market-workspace">'+renderFilters(true)+'<section class="market-frame market-results" aria-label="Ofertas do mercado">'+
         '<div class="market-mode-actions" aria-label="Modalidades">'+[['','Todos'],['direct','Venda direta'],['auction','Leilões']].map(([key,title])=>button(title,'mode',key,{pressed:(filters.market.mode||'')===key})).join('')+'</div>'+
@@ -234,7 +349,7 @@
         (!own(row) && row.status === 'active' ? '<div class="market-actions">'+
           (buy ? button(row.mode === 'direct' ? 'Comprar' : 'Comprar agora','buy',row.id,{primary:true,disabled:!canWrite()}) : '')+
           '</div>'+(row.mode === 'auction' ? '<form data-market-form="offer" data-market-id="'+escape(row.id)+'" class="market-offer-form">'+
-            field('amount','Sua proposta (Berry)',pendingOwn?.amount,{type:'number',min:row.minOffer,max:maxBerry,required:true})+
+            field('amount','Sua proposta em '+currencyName(row.currency),pendingOwn?.amount,{type:'number',min:row.minOffer,max:maxBerry,required:true})+
             '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>'+(pendingOwn?'Atualizar proposta':'Revisar proposta')+'</button></form>' : '') : '')+itemFacts(row.item);
     }
     function renderInventory() {
@@ -252,10 +367,11 @@
         (item ? itemIdentity(item,quantity(item,selectedRow()))+
           '<form data-market-form="publish" class="market-publish-form">'+select('mode','Modalidade',modes,draft.mode,null,'data-market-draft')+
           select('hours','Duração',hours,draft.hours,null,'data-market-draft')+
+          (model?.listingCurrencies?select('currency','Moeda do anúncio',filterOptions.currency,draft.currency,null,'data-market-draft'):'')+
           (isStack(item) ? field('quantity','Quantidade do lote',draft.quantity,{type:'number',min:1,max:quantity(item,selectedRow()),required:true,data:'data-market-draft'}) : '')+
-          (draft.mode==='direct' ? field('price','Preço total em Berry',draft.price,{type:'number',min:1,max:maxBerry,required:true,data:'data-market-draft'}) :
-            field('minOffer','Proposta mínima em Berry',draft.minOffer,{type:'number',min:1,max:maxBerry,required:true,data:'data-market-draft'})+
-            field('buyNow','Compra imediata (opcional)',draft.buyNow,{type:'number',min:1,max:maxBerry,data:'data-market-draft'}))+
+          (draft.mode==='direct' ? field('price','Preço total em '+currencyName(draft.currency),draft.price,{type:'number',min:1,max:maxBerry,required:true,data:'data-market-draft'}) :
+            field('minOffer','Proposta mínima em '+currencyName(draft.currency),draft.minOffer,{type:'number',min:1,max:maxBerry,required:true,data:'data-market-draft'})+
+            field('buyNow','Compra imediata em '+currencyName(draft.currency)+' (opcional)',draft.buyNow,{type:'number',min:1,max:maxBerry,data:'data-market-draft'}))+
           '<p class="market-muted">Taxa de '+feePercent(fee())+' somente quando vender. O anúncio reserva a peça ou o lote inteiro.</p>'+
           '<button type="submit" class="market-button market-primary"'+(!draftReady()?' disabled':'')+'>Revisar anúncio</button></form><details class="market-snapshot" data-market-details="inventory:'+escape(selected)+'"><summary>Ficha do item</summary>'+itemFacts(item)+'</details>' :
           blank('Escolha uma peça ou um lote na mochila para anunciar.'))+'</aside></div>';
@@ -265,7 +381,7 @@
         (entries().map(offer=>{
           const listing=offer.listing, qty=quantity(listing.item, listing);
           return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4')+
-            facts([['Vendedor',listing.seller?.name], ['Valor oferecido',money(offer.amount)], ['Valor reservado',money(offer.reserved)],
+            facts([['Vendedor',listing.seller?.name], ['Valor oferecido',money(offer.amount,listing.currency)], ['Valor reservado',money(offer.reserved,listing.currency)],
               ['Enviada',dateText(offer.createdAt)],['Prazo',dateText(listing.expiresAt)],['Estado',offer.status==='closed' && listing.status==='cancelled' ? 'Encerrada por cancelamento' : states[offer.status]||offer.status]])+
             '<div class="market-actions">'+
             (offer.status==='pending'? '<form data-market-form="offer-update" data-market-id="'+escape(offer.id)+'" class="market-offer-form">'+
@@ -279,13 +395,13 @@
       const sale = row => {
         const current=row.sale;
         return current ? facts([['Vendida em',dateText(current.soldAt)],['Comprador',current.buyer?.name],
-          ['Preço efetivo',money(current.gross)],['Comissão',money(current.fee)],['Líquido',money(current.net)],
-          ['Recebido',current.collectedAt ? dateText(current.collectedAt) : null],['Pendente',current.collectedAt ? null : money(current.net)]])+
+          ['Preço efetivo',money(current.gross,current.currency)],['Comissão',money(current.fee,current.currency)],['Líquido',money(current.net,current.currency)],
+          ['Recebido',current.collectedAt ? dateText(current.collectedAt) : null],['Pendente',current.collectedAt ? null : money(current.net,current.currency)]])+
           (!current.collectedAt ? button('Receber','collect',current.id,{primary:true,disabled:!canWrite()}) : '') : '';
       };
       return '<section class="market-frame market-history"><header class="market-history-head"><h3>Seus anúncios e vendas</h3>'+
         '<form data-market-form="sale-filter">'+select('status','Estado do anúncio',saleFilters,filters.sales.status,'Todos','data-market-sale-filter')+'</form>'+
-        button('Receber tudo','collect-all','',{primary:true,disabled:!canWrite()||Number(model?.wallet?.receivable??0)<=0})+'</header>'+
+        button('Receber tudo','collect-all','',{primary:true,disabled:!canWrite()||!(Number(model?.wallet?.receivable??0)>0||Number(model?.kairoseki?.receivable??0)>0)})+'</header>'+
         (entries().map(row=>{
           const qty=quantity(row.item,row);
           const proposals=row.proposals||[];
@@ -295,7 +411,7 @@
             priceFacts(row)+sale(row)+
             (row.status==='active' ? button('Cancelar anúncio','cancel',row.id,{disabled:!canWrite()}) : '')+
             (proposals.length ? '<details class="market-proposals" data-market-details="proposals:'+escape(row.id)+'"><summary>Propostas recebidas ('+(row.status==='active'?waiting+' pendentes':proposals.length)+')</summary>'+
-              proposals.map(offer=>'<div><strong>'+escape(offer.buyer?.name)+' · '+money(offer.amount)+'</strong><small>'+escape(dateText(offer.createdAt)+' · '+(states[offer.status]||offer.status))+'</small>'+
+              proposals.map(offer=>'<div><strong>'+escape(offer.buyer?.name)+' · '+money(offer.amount,row.currency)+'</strong><small>'+escape(dateText(offer.createdAt)+' · '+(states[offer.status]||offer.status))+'</small>'+
               (row.status==='active'&&offer.status==='pending' ? '<span class="market-actions">'+button('Aceitar','accept',offer.id,{primary:true,disabled:!canWrite()})+button('Recusar','reject',offer.id,{disabled:!canWrite()})+'</span>' : '')+'</div>').join('')+'</details>' : '')+
             (row.mailId && !row.deliveredAt && ['cancelled','expired'].includes(row.status)?button('Resgatar devolução no Correio','mail',row.mailId):'')+
             '<details class="market-snapshot" data-market-details="listing:'+escape(row.id)+'"><summary>Ficha do item</summary>'+itemFacts(row.item)+'</details></article>';
@@ -307,7 +423,7 @@
         (entries().map(sale=>{
           const listing=sale.listing, qty=quantity(listing.item,listing);
           return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4')+
-            facts([['Vendedor',listing.seller?.name], ['Valor pago',money(sale.gross)], ['Por unidade',qty>1?unit(sale.gross,qty):null],
+            facts([['Vendedor',listing.seller?.name], ['Valor pago',money(sale.gross,sale.currency)], ['Por unidade',qty>1?unit(sale.gross,qty,sale.currency??listing.currency):null],
               ['Modalidade',modes[listing.mode]],['Data',dateText(sale.soldAt)],['Entrega',sale.deliveredAt ? 'Resgatada em '+dateText(sale.deliveredAt) : 'Aguardando resgate no Correio']])+
             (sale.deliveredAt ? '' : button('Abrir Correio','mail',sale.mailId,{primary:true}))+
             '<details class="market-snapshot" data-market-details="purchase:'+escape(sale.id)+'"><summary>Ficha na data da compra</summary>'+itemFacts(listing.item)+'</details></article>';
@@ -316,11 +432,11 @@
     function renderHelp() {
       return '<aside class="market-frame market-help"><h3>Como negociar</h3><ul>'+
         '<li><b>Venda direta</b> vende a peça ou o lote inteiro pelo preço anunciado.</li>'+
-        '<li><b>Leilões por propostas</b> reservam Berry enquanto a proposta está pendente. Você pode retirá-la, e o vendedor precisa aceitá-la para vender.</li>'+
+        '<li><b>Leilões por propostas</b> reservam a moeda do anúncio enquanto a proposta está pendente. Você pode retirá-la, e o vendedor precisa aceitá-la para vender.</li>'+
         '<li><b>Compra imediata</b> encerra o anúncio pelo preço informado. Propostas nesse valor ou acima abrem a confirmação de compra pelo preço anunciado.</li>'+
         '<li><b>Taxa</b> é fixada ao publicar e descontada do vendedor no fechamento da venda. O anúncio mostra a taxa vigente antes de confirmar.</li>'+
         '<li><b>Prazo e cancelamento</b> encerram as propostas e liberam as reservas. O item volta pelo Correio. O prazo não arremata automaticamente.</li>'+
-        '<li><b>Resgates</b> de itens ficam no Correio até caberem na mochila. O Berry líquido da venda fica em Minhas Vendas.</li>'+
+        '<li><b>Resgates</b> de itens ficam no Correio até caberem na mochila. O valor líquido da venda fica em Minhas Vendas na moeda do anúncio.</li>'+
         '<li><b>Itens indisponíveis</b> incluem os vinculados, reservados, equipados e bloqueados.</li></ul></aside>';
     }
     function renderNotices() {
@@ -345,9 +461,9 @@
       if (model && !selected && ['market','inventory'].includes(view) && entries().length) {
         selected = view==='market' ? String(entries()[0].id) : itemId(entries()[0]);
       }
-      const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases}[view]() : '';
+      const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases,exchange:renderExchange,savings:renderSavings,bank:renderBank}[view]() : '';
       body.innerHTML = '<section class="market-shell" data-market-view="'+escape(view)+'">'+wallet()+'<nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
-        Object.entries(tabs).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
+        Object.entries(tabs).filter(([key])=>tabAvailable(key)).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
         button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+
         '<p class="market-notice" role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+
         '<div class="market-scroll" aria-busy="'+(pending||writing)+'">'+(help?renderHelp():'')+renderNotices()+
@@ -357,6 +473,7 @@
       for (const detail of body.querySelectorAll('[data-market-details]')) {
         if (expanded.has(detail.dataset.marketDetails)) detail.open=true;
       }
+      paintExchangeQuote();
       global.MareUI?.upgrade(body);
       body.querySelector('.market-tabs').scrollLeft = tabScroll;
       body.querySelector('.market-scroll').scrollTop = scroll;
@@ -380,6 +497,9 @@
         if (background && pausedRefresh()) return;
         if (background && JSON.stringify(next) === JSON.stringify(model)) return;
         model = next;
+        supportsExchange=next.exchangeAvailable===true;
+        supportsSavings=next.savingsAvailable===true;
+        canReadBank=next.bankAvailable===true;
         changed = true;
         if (exists(next.pending)) setBadge(next.pending);
         if (selected && !selectedRow()) selected=null;
@@ -414,10 +534,10 @@
       finally { badgePending=false; }
     }
     function resetDraft() {
-      draft = {mode:'direct',quantity:'1',hours:String(model?.durations?.[0] || 24)};
+      draft = {mode:'direct',currency:'berry',quantity:'1',hours:String(model?.durations?.[0] || 24)};
     }
     function changeTab(next, listingId=null) {
-      if (!(next in tabs) || (next===view && purchaseListing===listingId) || writing) return;
+      if (!(next in tabs) || !tabAvailable(next) || (next===view && purchaseListing===listingId) || writing) return;
       view=next; page=1; selected=null; purchaseListing=listingId; model=null; notice=''; advanced=false; resetDraft();
       paint();
       void refresh();
@@ -425,7 +545,7 @@
     function open() {
       if (visible) return;
       visible=true; revision++; page=1; selected=null; purchaseListing=null; model=null; notice=''; failed=false;
-      view='market'; help=false; advanced=false; noticesOpen=false; filters=defaultFilters(); resetDraft();
+      supportsExchange=supportsSavings=canReadBank=false;view='market'; help=false; advanced=false; noticesOpen=false; filters=defaultFilters(); resetDraft();
       paint();
       void refresh();
       void refreshBadge();
@@ -445,9 +565,9 @@
         void refresh({background:true});
       },15000);
     }
-    function financialSummary(gross, bps) {
+    function financialSummary(gross, bps, currency) {
       const commission=feeAmount(gross,bps);
-      return 'Bruto '+money(gross)+' · taxa '+feePercent(bps)+' ('+money(commission)+') · líquido '+money(BigInt(gross)-commission)+'.';
+      return 'Bruto '+money(gross,currency)+' · taxa '+feePercent(bps)+' ('+money(commission,currency)+') · líquido '+money(BigInt(gross)-commission,currency)+'.';
     }
     async function execute(payload) {
       if (!canWrite()) return false;
@@ -459,6 +579,7 @@
         if (opening===revision && visible) {
           notice=success[payload.kind];
           if (payload.kind==='market_publish') {selected=null; resetDraft();}
+          if (payload.kind==='exchange_publish'){exchangeDraft.give='';exchangeDraft.want='';}
         }
         return true;
       } catch (error) {
@@ -488,7 +609,7 @@
       if (!validAmount(price)) return;
       confirm('Confirmar compra','Você vai comprar de '+listing.seller.name+'. O item será entregue pelo Correio.','COMPRAR',
         {kind:'market_buy',listingId:listing.id,version:listing.version,amount:Number(price)},
-        {item:listing.item,qty:quantity(listing.item,listing),result:'Total a pagar '+money(price)+'.'});
+        {item:listing.item,qty:quantity(listing.item,listing),result:'Total a pagar '+money(price,listing.currency)+'. '+financialSummary(price,fee(listing),listing.currency)});
     }
     function offer(listing, value, existing) {
       if (!listing || own(listing) || !validAmount(value) || Number(value)<Number(listing.minOffer)) return;
@@ -496,13 +617,14 @@
       const payload={kind:'market_offer', listingId:listing.id, version:listing.version, amount:Number(value)};
       if (existing) Object.assign(payload,{proposalId:existing.id,proposalVersion:existing.version});
       confirm(existing?'Revisar proposta':'Enviar proposta','O valor fica reservado enquanto a proposta estiver pendente.','CONFIRMAR PROPOSTA',payload,
-        {item:listing.item,qty:quantity(listing.item,listing),result:'Valor oferecido '+money(value)+'.'});
+        {item:listing.item,qty:quantity(listing.item,listing),result:'Valor oferecido '+money(value,listing.currency)+'.'});
     }
     function publish(form) {
       const row=selectedRow(),item=getItem(row);
       if (!item || !form.reportValidity()) return;
       const values=Object.fromEntries(new FormData(form));
       const payload={kind:'market_publish', itemId:itemId(row), mode:values.mode, quantity:Number(values.quantity||1), hours:Number(values.hours), feeBps:fee()};
+      if(model?.listingCurrencies)payload.currency=values.currency;
       const conditions=values.mode==='direct' ? values.price : values.minOffer;
       if (!validAmount(conditions)) return;
       if (payload.mode==='direct') payload.price=Number(conditions);
@@ -519,8 +641,8 @@
       }
       confirm('Publicar anúncio',modes[payload.mode]+' por '+payload.hours+' horas. O item ficará reservado.', 'PUBLICAR', payload, {
         item, qty:payload.quantity,
-        result:(payload.mode==='auction'?'Na proposta mínima · ':'')+financialSummary(conditions,fee())+
-          (payload.buyNow ? ' Compra imediata · '+financialSummary(payload.buyNow,fee()) : ''),
+        result:(payload.mode==='auction'?'Na proposta mínima · ':'')+financialSummary(conditions,fee(),payload.currency)+
+          (payload.buyNow ? ' Compra imediata · '+financialSummary(payload.buyNow,fee(),payload.currency) : ''),
       });
     }
     function actOnProposal(action, id) {
@@ -528,9 +650,9 @@
         entries().find(row=>row.proposals?.some(p=>String(p.id)===id));
       const proposal = action==='withdraw' ? entries().find(row=>String(row.id)===id) : listing?.proposals?.find(p=>String(p.id)===id);
       if (!listing || !proposal || proposal.status!=='pending') return;
-      const captions = {withdraw:['Retirar proposta','A reserva de Berry desta proposta será liberada.','RETIRAR'],accept:['Aceitar proposta','A venda será concluída para '+proposal.buyer?.name+'.','ACEITAR'],reject:['Recusar proposta','A reserva de Berry do comprador será liberada.','RECUSAR']};
+      const captions = {withdraw:['Retirar proposta','A reserva desta proposta será liberada na moeda do anúncio.','RETIRAR'],accept:['Aceitar proposta','A venda será concluída para '+proposal.buyer?.name+'.','ACEITAR'],reject:['Recusar proposta','A reserva do comprador será liberada na moeda do anúncio.','RECUSAR']};
       confirm(...captions[action],{kind:'market_'+action, listingId:listing.id, version:listing.version, proposalId:proposal.id, proposalVersion:proposal.version},
-        {item:listing.item,qty:quantity(listing.item,listing),result:action==='accept' ? financialSummary(proposal.amount,fee(listing)) : money(proposal.amount),danger:action!=='accept'});
+        {item:listing.item,qty:quantity(listing.item,listing),result:action==='accept' ? financialSummary(proposal.amount,fee(listing),listing.currency) : money(proposal.amount,listing.currency),danger:action!=='accept'});
     }
     function changeFilters(values) {
       filters[view]=Object.fromEntries(Object.entries(values).filter(([,value])=>exists(value)));
@@ -549,6 +671,16 @@
       }
       if (action==='help') {help=!help; paint({keepScroll:true});body.querySelector('[data-market-action="help"]')?.focus({preventScroll:true});}
       if (action==='retry') void refresh();
+      if (action==='exchange-mode'&&filters.exchange.exchangeMode!==id){
+        exchangeDraft.offered=id==='buy'?'berry':'kairoseki';
+        exchangeDraft.give='';exchangeDraft.want='';
+        changeFilters({...filters.exchange,exchangeMode:id});
+      }
+      if (action==='exchange-cancel'){
+        const row=model?.ownOffers?.find(entry=>entry.id===id);
+        if(row)confirm('Cancelar oferta','A reserva restante será devolvida à carteira.','CANCELAR OFERTA',
+          {kind:'exchange_cancel',listingId:id,version:row.version},{danger:true});
+      }
       if (action==='mode') changeFilters({...filters.market,mode:id});
       if (action==='reset-filters') changeFilters(defaultFilters()[view]);
       if (action==='next' || action==='prev') {page=(model?.page??page)+(action==='next'?1:-1); selected=null; void refresh();}
@@ -574,9 +706,12 @@
           {kind:'market_cancel',listingId:row.id,version:row.version},{item:row.item,qty:quantity(row.item,row),danger:true});
       }
       if (action==='collect' || action==='collect-all') {
-        const value=action==='collect' ? entries().find(row=>String(row.sale?.id)===id)?.sale?.net : model?.wallet?.receivable;
-        if (/^[1-9]\d*$/.test(String(value))) confirm('Receber Berry','O líquido será transferido para a sua carteira.','RECEBER',
-          action==='collect' ? {kind:'market_collect',saleId:id} : {kind:'market_collect_all'},{result:'Valor disponível '+money(value)+'.'});
+        const sale=action==='collect'?entries().find(row=>String(row.sale?.id)===id)?.sale:null;
+        const amounts=action==='collect'?[[sale?.net,sale?.currency]]:
+          [[model?.wallet?.receivable,'berry'],[model?.kairoseki?.receivable,'kairoseki']];
+        const receipt=amounts.filter(([amount])=>/^[1-9]\d*$/.test(String(amount))).map(([amount,currency])=>money(amount,currency));
+        if(receipt.length)confirm('Receber saldo de vendas','O líquido será transferido para a sua carteira na moeda de cada venda.','RECEBER',
+          action==='collect'?{kind:'market_collect',saleId:id}:{kind:'market_collect_all'},{result:'Valor disponível '+receipt.join(' · ')+'.'});
       }
     });
     body.addEventListener('submit', event=>{
@@ -588,6 +723,31 @@
       const id=form.dataset.marketId;
       if (form.dataset.marketForm==='filters') changeFilters(view==='market' ? {...values,mode:filters.market.mode} : values);
       if (form.dataset.marketForm==='publish') publish(form);
+      if (['savings-deposit','savings-withdraw'].includes(form.dataset.marketForm)&&validAmount(values.amount)){
+        const deposit=form.dataset.marketForm==='savings-deposit';
+        const amount=Number(values.amount);
+        confirm(deposit?'Confirmar depósito':'Solicitar retirada',deposit?'O valor sairá da carteira e começará um período de sete dias.':'O valor solicitado deixa de render e será creditado após 72 horas corridas.',
+          deposit?'DEPOSITAR':'SOLICITAR',{kind:deposit?'savings_deposit':'savings_withdraw',amount},
+          {result:count.format(amount)+' Kairoseki'});
+      }
+      if (form.dataset.marketForm==='exchange-publish'){
+        const payload=exchangeTotals();
+        if(payload){
+          const takes=otherCurrency(payload.offered);
+          confirm('Publicar oferta de câmbio','A moeda oferecida será reservada ao publicar.','PUBLICAR',payload,
+            {result:'Reserva '+count.format(payload[payload.offered])+' '+currencyNames[payload.offered]+' · Recebe '+count.format(payload[takes])+' '+currencyNames[takes]+' · '+exchangeQuote(payload.berry,payload.kairoseki)});
+        }
+      }
+      if (form.dataset.marketForm==='exchange-accept'){
+        const row=entries().find(entry=>entry.id===id),lots=Number(values.lots);
+        if(row&&!row.own&&validAmount(values.lots)&&lots<=Number(row.lotsRemaining)){
+          const total={berry:BigInt(row.berryPerLot)*BigInt(lots),kairoseki:BigInt(row.kairosekiPerLot)*BigInt(lots)};
+          const takes=otherCurrency(row.offered);
+          confirm('Confirmar câmbio','Ofertado por '+row.sellerName+'.','NEGOCIAR',
+            {kind:'exchange_accept',listingId:id,version:row.version,lots},
+            {result:'Você entrega '+count.format(total[takes])+' '+currencyNames[takes]+' e recebe '+count.format(total[row.offered])+' '+currencyNames[row.offered]+'.'});
+        }
+      }
       if (form.dataset.marketForm==='offer') {
         const listing=entries().find(row=>String(row.id)===id);
         offer(listing,values.amount,listing?.ownProposal ?? null);
@@ -599,15 +759,24 @@
     });
     body.addEventListener('input',event=>{
       if (visible && event.target.matches('input[data-market-draft]')) draft[event.target.name]=event.target.value;
+      if (visible && event.target.matches('input[data-exchange-draft]')){
+        exchangeDraft[event.target.name]=event.target.value;
+        paintExchangeQuote();
+      }
     });
     body.addEventListener('change',event=>{
       if (!visible) return;
       const target=event.target;
       if (target.matches('select[data-market-draft]')) {
         draft[target.name]=target.value;
-        if (target.name==='mode') paint({keepScroll:true});
+        if (target.name==='mode'||target.name==='currency') paint({keepScroll:true});
       }
       if (target.matches('select[data-market-sale-filter]')) changeFilters({status:target.value});
+      if (target.matches('select[data-exchange-sort]'))changeFilters({...filters.exchange,exchangeSort:target.value});
+      if (target.matches('select[data-exchange-draft]')){
+        exchangeDraft.offered=target.value;
+        paintExchangeQuote();
+      }
     });
     body.addEventListener('toggle',event=>{
       if (visible && event.target.isConnected && event.target.matches('.market-advanced')) advanced=event.target.open;

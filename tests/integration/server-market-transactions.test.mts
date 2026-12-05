@@ -239,3 +239,143 @@ test("only active reserves protect wallet headroom, and withdrawing returns ever
     assert.deepEqual(await balance(pool, buyer.id), [Number.MAX_SAFE_INTEGER, 0, 0]);
   })
 );
+
+test("the exchange escrows both currencies, uses exact lots and returns only the unfilled reservation",()=>
+ authDatabase(async({service,pool})=>{
+  const seller=await actor(service,pool,"Vendedor de Cristal",0);
+  const buyer=await actor(service,pool,"Comprador de Cristal",75000);
+  const rival=await actor(service,pool,"Outro Comprador",75000);
+  async function stock(id:string,units:number){
+   await pool.query(`INSERT INTO mare_game.account_kairoseki(account_id,balance)
+     SELECT account_id,$2 FROM mare_game.characters WHERE id=$1
+     ON CONFLICT(account_id) DO UPDATE SET balance=EXCLUDED.balance`,[id,units]);
+  }
+  async function ka(id:string){
+   return Number((await pool.query(`SELECT coalesce(k.balance,0) AS balance FROM mare_game.characters c
+     LEFT JOIN mare_game.account_kairoseki k USING(account_id) WHERE c.id=$1`,[id])).rows[0]!.balance);
+  }
+  async function trade(id:string,payload:object){
+   return (await pool.query<{receipt:MarketResult}>('SELECT mare_game.market_exchange($1,$2::jsonb) receipt',[id,JSON.stringify(payload)])).rows[0]!.receipt;
+  }
+  await stock(seller.id,100);
+  const offer=await trade(seller.id,{kind:'exchange_publish',offered:'kairoseki',berry:75000,kairoseki:100});
+  assert.equal(await ka(seller.id),0);
+  const accept={kind:'exchange_accept',listingId:offer.listingId,version:offer.version,lots:40};
+  await assert.rejects(trade(seller.id,accept),{message:'market_exchange_own_offer'});
+  const partial=await trade(buyer.id,accept);
+  assert.equal(partial.status,'active');
+  assert.equal(await ka(buyer.id),40);
+  assert.deepEqual(await balance(seller.id),[30000,0,0]);
+  assert.deepEqual(await balance(buyer.id),[45000,0,0]);
+  await assert.rejects(trade(buyer.id,accept),{message:'market_stale'});
+  const cancel={kind:'exchange_cancel',listingId:offer.listingId,version:partial.version};
+  await trade(seller.id,cancel);
+  assert.equal(await ka(seller.id),60);
+  await assert.rejects(trade(seller.id,cancel),{message:'market_stale'});
+  assert.equal(await ka(seller.id),60);
+  const wanted=await trade(buyer.id,{kind:'exchange_publish',offered:'berry',berry:1000,kairoseki:3});
+  assert.deepEqual(await balance(buyer.id),[44000,0,0]);
+  const indivisible={kind:'exchange_accept',listingId:wanted.listingId,version:wanted.version,lots:1};
+  await assert.rejects(trade(seller.id,{...indivisible,lots:2}),{message:'market_invalid_quantity'});
+  assert.equal((await trade(seller.id,indivisible)).status,'sold');
+  assert.equal(await ka(seller.id),57);
+  assert.equal(await ka(buyer.id),43);
+  assert.deepEqual(await balance(seller.id),[31000,0,0]);
+  const last=await trade(seller.id,{kind:'exchange_publish',offered:'kairoseki',berry:750,kairoseki:1});
+  const buyLast={...indivisible,listingId:last.listingId,version:last.version};
+  const race=await Promise.allSettled([trade(buyer.id,buyLast),trade(rival.id,buyLast)]);
+  assert.equal(race.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal(await ka(buyer.id)+await ka(rival.id),44);
+  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.market_exchange_fills WHERE offer_id=$1',[last.listingId])).rows[0]!.n,1);
+ }));
+
+test("savings retains weekly residues, protects pending withdrawals and uses the free reserve first",()=>
+ authDatabase(async({service,pool})=>{
+  const depositor=await actor(service,pool,"Poupador",0), client=await actor(service,pool,"Recarga",0);
+  async function account(id:string){
+   return (await pool.query<{account_id:string}>('SELECT account_id FROM mare_game.characters WHERE id=$1',[id])).rows[0]!.account_id;
+  }
+  const owner=await account(depositor.id),payer=await account(client.id);
+  async function call(actorId:string,kind:string,amount:number){
+   return pool.query('SELECT mare_game.market_savings($1,$2::jsonb)',[actorId,JSON.stringify({kind,amount})]);
+  }
+  async function wallet(id:string){
+   return Number((await pool.query('SELECT balance FROM mare_game.account_kairoseki WHERE account_id=$1',[id])).rows[0]?.balance??0);
+  }
+  async function bank(){
+   const r=(await pool.query('SELECT reserve,committed FROM mare_game.kairoseki_bank WHERE singleton')).rows[0]!;
+   return [Number(r.reserve),Number(r.committed)];
+  }
+  async function active(){
+   return (await pool.query('SELECT trim_scale(sum(active))::text units FROM mare_game.savings_lots WHERE account_id=$1',[owner])).rows[0]!.units;
+  }
+  async function topup(id:string,units:number){
+   const row=(await pool.query('SELECT * FROM mare_game.credit_confirmed_kairoseki($1,$2,$3)',[id,payer,units])).rows[0]!;
+   return [Number(row.reserve_used),Number(row.issued)];
+  }
+  await pool.query('INSERT INTO mare_game.account_kairoseki(account_id,balance) VALUES($1,1000)',[owner]);
+  await call(depositor.id,'savings_deposit',1000);
+  assert.equal(await wallet(owner),0);
+  assert.deepEqual(await bank(),[1000,0]);
+  const lot=(await pool.query('SELECT id FROM mare_game.savings_lots WHERE account_id=$1',[owner])).rows[0]!.id;
+  await pool.query("UPDATE mare_game.savings_lots SET next_interest_at=clock_timestamp()-interval '1 minute' WHERE id=$1",[lot]);
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  assert.equal(await active(),'1040');
+  assert.deepEqual(await topup('recharge-sufficient',600),[600,0]);
+  assert.deepEqual(await topup('recharge-partial',700),[400,300]);
+  assert.deepEqual(await topup('recharge-empty',10),[0,10]);
+  assert.deepEqual(await topup('recharge-partial',700),[400,300]);
+  assert.equal(await wallet(payer),1310);
+  assert.equal(await active(),'1040');
+  await call(client.id,'savings_deposit',120);
+  await call(depositor.id,'savings_withdraw',400);
+  assert.deepEqual(await bank(),[120,120]);
+  assert.equal(await active(),'640');
+  assert.deepEqual(await topup('recharge-committed',20),[0,20]);
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  assert.equal(await wallet(owner),0);
+  await pool.query("UPDATE mare_game.savings_lots SET next_interest_at=clock_timestamp()-interval '1 minute' WHERE id=$1",[lot]);
+  await pool.query("UPDATE mare_game.savings_withdrawals SET due_at=clock_timestamp()-interval '1 minute' WHERE account_id=$1",[owner]);
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  await pool.query('SELECT mare_game.savings_sweep(20)');
+  assert.equal(await active(),'665.6');
+  assert.equal(await wallet(owner),400);
+  assert.deepEqual(await bank(),[0,0]);
+  const paid=(await pool.query('SELECT reserve_used,issued FROM mare_game.savings_withdrawals WHERE account_id=$1',[owner])).rows[0]!;
+  assert.deepEqual([Number(paid.reserve_used),Number(paid.issued)],[120,280]);
+ }));
+
+test("item listings settle in their fixed denomination and older listings default to Berry",()=>
+ authDatabase(async({service,pool})=>{
+  const seller=await actor(service,pool,'Armeiro',0),buyer=await actor(service,pool,'Cliente',20000);
+  await pool.query(`INSERT INTO mare_game.account_kairoseki(account_id,balance)
+    SELECT account_id,1000 FROM mare_game.characters WHERE id=$1`,[buyer.id]);
+  async function ks(id:string){
+   return Number((await pool.query('SELECT available FROM mare_game.market_currency_wallet($1,$2)',[id,'kairoseki'])).rows[0]!.available);
+  }
+  const item=gear(),auctionItem=gear(),old=gear();
+  await setStock(pool,seller.id,[item,auctionItem,old]);
+  const direct=await publish(pool,seller.id,item,{mode:'direct',price:150,currency:'kairoseki'});
+  const legacy=await publish(pool,seller.id,old,{mode:'direct',price:500});
+  assert.equal((await pool.query('SELECT currency FROM mare_game.market_listings WHERE id=$1',[legacy.listingId])).rows[0]!.currency,'berry');
+  const purchase=await listingAction(pool,buyer.id,direct,'buy',{amount:150});
+  assert.equal(purchase.fee,15);
+  assert.equal(purchase.net,135);
+  assert.equal(await ks(buyer.id),850);
+  assert.deepEqual(await balance(buyer.id),[20000,0,0]);
+  assert.equal(await ks(seller.id),0);
+  await market(pool,seller.id,{kind:'market_collect',saleId:direct.listingId});
+  assert.equal(await ks(seller.id),135);
+  assert.deepEqual(await balance(seller.id),[0,0,0]);
+  await assert.rejects(listingAction(pool,buyer.id,direct,'buy',{amount:150}),{message:'market_listing_closed'});
+  const auction=await publish(pool,seller.id,auctionItem,{mode:'auction',minOffer:50,currency:'kairoseki'});
+  const proposal=await listingAction(pool,buyer.id,auction,'offer',{amount:80});
+  assert.equal(await ks(buyer.id),770);
+  await listingAction(pool,buyer.id,auction,'withdraw',proposalKey(proposal));
+  assert.equal(await ks(buyer.id),850);
+  await listingAction(pool,buyer.id,legacy,'buy',{amount:500});
+  await market(pool,seller.id,{kind:'market_collect_all'});
+  assert.equal(await ks(seller.id),135);
+  assert.deepEqual(await balance(seller.id),[450,0,0]);
+ }));
