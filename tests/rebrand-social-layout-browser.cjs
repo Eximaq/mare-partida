@@ -39,10 +39,26 @@ window.calls=[];window.fixture=async function(mode){controller?.close();body.inn
 };</script>`;
 function html(){return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+css.join('\n')+'<style>body{margin:0;background:#10212b}body::after{content:"Captura local de componente · dados demonstrativos";position:fixed;bottom:3px;left:12px;font:11px sans-serif;color:#a8bccb;pointer-events:none}</style>'+shell+scripts+'</html>';}
 const mime={'.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+let economyFixture=false,developerFixture=false;
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost');
  if(u.pathname==='/fixture/crew'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({crew,profession}));}
- if(u.pathname==='/fixture/market'){const view=u.searchParams.get('view'),q=u.searchParams.get('q')||'';res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({wallet:{available:40000,reserved:0,receivable:0},feeBps:1000,durations:[24,48,72],page:1,hasMore:false,pending:0,entries:view==='market'?listings.filter(x=>x.item.name.toLowerCase().includes(q.toLowerCase())):view==='inventory'?items:[]}));}
+ if(u.pathname==='/fixture/market'){
+  const view=u.searchParams.get('view'),q=u.searchParams.get('q')||'';
+  const model={wallet:{available:40000,reserved:0,receivable:0},feeBps:1000,durations:[24,48,72],page:1,hasMore:false,pending:0,
+    entries:view==='market'?listings.filter(x=>x.item.name.toLowerCase().includes(q.toLowerCase())):view==='inventory'?items:[]};
+  if(economyFixture){
+   Object.assign(model,{exchangeAvailable:true,savingsAvailable:true,bankAvailable:developerFixture,listingCurrencies:true,
+     kairoseki:{available:'1000',reserved:'0',receivable:'0'}});
+   if(view==='exchange')Object.assign(model,{kairosekiAvailable:'1000',ownOffers:[],
+    entries:[{id:'offer-1',offered:'kairoseki',berryPerLot:'750',kairosekiPerLot:'1',lotsRemaining:'50',sellerName:'Faroleiro',version:1,own:false}]});
+   if(view==='savings')Object.assign(model,{totals:{wallet:'1000',total:'1040',active:'640',pending:'400',withdrawable:'640',nextInterestAt:endAt},
+    withdrawals:[{amount:'400',requestedAt:now,dueAt:endAt,completedAt:null}]});
+   if(view==='bank')Object.assign(model,{totals:{active:'640',interest:'40',pending:'400',due:'1040',
+    reserve:'700',committed:'400',free:'300',rechargeUsed:'300',rechargeIssued:'0',withdrawIssued:'0'}});
+  }
+  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(model));
+ }
  if(u.pathname==='/'){res.setHeader('Content-Type','text/html');return res.end(html());}
  const file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end('Not found');}
@@ -95,6 +111,27 @@ async function geometry(page){return page.evaluate(()=>{
   await page.locator('.market-listing').nth(1).click();assert.equal(await page.locator('.market-listing[aria-pressed="true"]').getAttribute('data-market-id'),'listing-1');
   await page.locator('[data-market-form="filters"] input[name="q"]').fill('Mosquete');await page.locator('[data-market-form="filters"] button[type="submit"]').click();await page.waitForFunction(()=>document.querySelectorAll('.market-listing').length===2);assert.match(await page.locator('.market-listing').first().innerText(),/Mosquete/);
   await page.locator('[data-market-action="tab"][data-market-id="inventory"]').click();await page.locator('.market-publish-form').waitFor();g=await take('market-announce-'+width);if(width>=761){expect(g.filters.bottom<=g.results.y+2,'announce '+width+': filters must retain the existing top row');expect(g.results.right<=g.inspect.x+2,'announce '+width+': item/form columns changed');}
+ }
+ economyFixture=true;
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:844});
+  developerFixture=false;await page.evaluate(()=>fixture('market'));
+  await page.getByRole('button',{name:'Câmbio',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'Banco do jogo',exact:true}).count(),0);
+  const currency=page.getByRole('combobox',{name:/Eu ofereço/});
+  await currency.click();
+  const choices=page.getByRole('listbox',{name:'Eu ofereço'});
+  await choices.getByRole('option',{name:'Kairoseki',exact:true}).click();
+  await choices.waitFor({state:'hidden'});
+  assert.match(await currency.getAttribute('aria-label'),/Kairoseki/);
+  await page.getByText('Quantidade desejada em Berry',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Poupança',exact:true}).click();
+  await page.getByText('Em processamento',{exact:true}).waitFor();
+  developerFixture=true;await page.evaluate(()=>fixture('market'));
+  await page.getByRole('button',{name:'Banco do jogo',exact:true}).click();
+  await page.getByText('Reserva comprometida',{exact:true}).waitFor();
+  await page.locator('.market-tabs [data-market-id="inventory"]').click();
+  await page.getByRole('combobox',{name:/Moeda do anúncio/}).waitFor();
  }
  await page.setViewportSize({width:1440,height:950});await page.evaluate(()=>fixture('professional'));await page.locator('.crew-objective').last().waitFor();await take('contracts-professional-1440');assert.equal(await page.locator('.crew-objective').count(),4);
  await page.setViewportSize({width:390,height:844});const professional=await take('contracts-professional-390');expect(professional.dialog.right<=391&&professional.dialog.x>=-1&&professional.docWidth<=391&&professional.body.scroll<=professional.body.client+1&&professional.professional.scroll<=professional.professional.client+1,'professional 390: viewport or content overflow');
