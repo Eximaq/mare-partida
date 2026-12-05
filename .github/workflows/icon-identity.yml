@@ -12,6 +12,8 @@ on:
       - 'rank-s-system.js'
       - 'rank-s-icon-art.js'
       - 'index.html'
+      - 'ui-preview.html'
+      - 'bancada-hd.html'
       - 'tools/build_pages.py'
       - 'item-art.js'
       - 'crew-ui.js'

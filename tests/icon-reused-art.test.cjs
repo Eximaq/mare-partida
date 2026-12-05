@@ -12,14 +12,14 @@ const source = name => fs.readFileSync(path.join(repo, name), 'utf8');
 const assetFile = url => path.join(repo, url.split('?')[0]);
 const assetBytes = url => fs.readFileSync(assetFile(url)).toString('base64');
 
-function loadBrowser(names, beforeSource) {
+function loadBrowser(names, beforeSource, entry = 'index.html') {
   const selected = new Set(names);
-  const tags = [...source('index.html').matchAll(/<script\b([^>]*)\bsrc=["']([^"']+)["'][^>]*>/g)]
+  const tags = [...source(entry).matchAll(/<script\b([^>]*)\bsrc=["']([^"']+)["'][^>]*>/g)]
     .filter(match => selected.has(match[2]));
   const blocking = tags.filter(match => !/\bdefer\b/.test(match[1]));
   const deferred = tags.filter(match => /\bdefer\b/.test(match[1]));
   const order = [...blocking, ...deferred].map(match => match[2]);
-  assert.equal(order.length, names.length, 'Every selected module is loaded exactly once from index.html');
+  assert.equal(order.length, names.length, 'Every selected module is loaded exactly once from ' + entry);
   assert.equal(new Set(order).size, names.length);
   const context = vm.createContext({});
   for (const file of order) {
@@ -27,6 +27,15 @@ function loadBrowser(names, beforeSource) {
     vm.runInContext(source(file), context, {filename: file});
   }
   return {context, order};
+}
+
+function publishedRankSEntries() {
+  // The export names its HTML candidates literally and also publishes the portal.
+  const entries = new Set([...source('tools/build_pages.py').matchAll(/['"]([^'"]+\.html)['"]/g)]
+    .map(match => match[1]));
+  entries.add('portal/index.html');
+  return [...entries].filter(entry => fs.existsSync(path.join(repo, entry)) &&
+    /<script\b[^>]*\bsrc=["'](?:[^"']*\/)?rank-s-system\.js(?:[?#][^"']*)?["']/i.test(source(entry))).sort();
 }
 
 const classFiles = ['character-catalog.js', 'ultimate-system.js', 'talent-system.js', 'talent-ui.js', 'item-art.js'];
@@ -108,6 +117,8 @@ const fruits = loadBrowser(fruitFiles, (file, context) => {
     );
   }
 }).context;
+const previewFruits = loadBrowser(fruitFiles, undefined, 'ui-preview.html').context;
+const workbenchFruits = loadBrowser(fruitFiles.filter(name => name !== 'item-art.js'), undefined, 'bancada-hd.html').context;
 
 const rankFruits = {
   yami: 'akuma_yami_yami',
@@ -124,12 +135,18 @@ for (const [fruit, id] of Object.entries(rankFruits)) {
       const skill = fruits.MareAkuma.activeSkill(id, key);
       assert.ok(skill, 'The canonical fruit/skill identity is still available');
       assert.equal(skill.icon_path, expected);
+      assert.equal(previewFruits.MareAkuma.activeSkill(id, key).icon_path, expected,
+        'The published UI preview uses the same presentation overlay');
+      assert.equal(workbenchFruits.MareAkuma.activeSkill(id, key).icon_path, expected,
+        'The published HD workbench uses the same presentation overlay');
       assert.ok(fs.existsSync(assetFile(expected)), 'The selected skill artwork exists');
     });
   }
 }
 
 test('as doze artes Rank S são distintas e preservam os dados das habilidades', () => {
+  assert.deepEqual(publishedRankSEntries(), ['bancada-hd.html', 'index.html', 'ui-preview.html'],
+    'Every published Rank S entrypoint must have runtime icon coverage');
   assert.equal(new Set(rankPaths.map(assetBytes)).size, 12);
   for (const fruit of Object.keys(rankFruits)) {
     assert.equal(withoutIcon(fruits.MareRankS.rules[fruit].skills), originalRankSkills[fruit],

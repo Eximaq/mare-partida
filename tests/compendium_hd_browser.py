@@ -116,8 +116,9 @@ with sync_playwright() as p:
  assert 'Não' in q.locator('.comp-information').inner_text()
  # Storage failures must not give a copy or a permanent bonus.
  reset(q);q.locator('[data-compendium-query]').fill('Albatroz');ready(q)
- old=saved(q);oldstats=q.evaluate('__mareDiagnostics().stats')
+ # Block periodic saves before capturing the pre-registration reference.
  q.evaluate("""()=>{window.compRealSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mare-partida-save-v1')throw Error('quota test');return window.compRealSet.call(this,k,v)}}""")
+ old=saved(q);oldstats=q.evaluate('__mareDiagnostics().stats')
  q.locator('[data-fruit-register=akuma_tori_albatroz]').click()
  quota_save=saved(q);quota_stats=q.evaluate('__mareDiagnostics().stats')
  assert quota_save==old and quota_stats==oldstats,{
