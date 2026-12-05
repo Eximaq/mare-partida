@@ -29,8 +29,8 @@ const livingRoot='assets/marineford/living-headquarters/';
 const checksum=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 const config={mapId:'marineford',spawn:{x:1536,y:1280},entry:{x:1536,y:1824},
   maxPlayers:4,minLevel:1,durationMinutes:15,balanceApproved:true,
-  profile:{speed:70,reach:65,attackSec:3,aoeCooldown:7,aoeWindup:1.2,level:180,leash:700}};
-const approved={...config,admiralId:'akainu',profile:{...config.profile,hp:300000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
+  profile:{speed:70,reach:65,aoeCooldown:7,aoeWindup:1.2,level:180,leash:700}};
+const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:300000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
 await mkdir(out,{recursive:true});
 
 await authDatabase(async f=>{
