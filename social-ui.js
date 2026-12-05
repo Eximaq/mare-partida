@@ -298,12 +298,25 @@
       return '<button type="button" class="social-tile rarity-'+esc(detail.rarity||'common')+'"'+attr('data-social-item',key)+(action?attr('data-social-action',action)+attr('data-social-id',item.id)+(action==='offer-add'?' draggable="true"':''):'')+attr('aria-label',title)+attr('title',title)+'>'+
         (detail.icon?'<img'+attr('src',detail.icon)+' alt="" draggable="false" loading="lazy">':'<span aria-hidden="true">✦</span>')+(qty>1?'<small>×'+qty+'</small>':'')+(detail.binding?'<i aria-label="Vinculado">◆</i>':'')+'</button>';
     }
+    const hasServerUpdates=document.documentElement.hasAttribute('data-server-updates');
+    let releases=[],refreshUpdatesAfter=0,updatesError=false;
+    function releaseCards(){
+      if(updatesError&&!releases.length)return blank('Não foi possível carregar as notas.')+button('Tentar novamente','refresh');
+      if(!releases.length)return blank('Carregando notas…');
+      return '<div class="mail-list" tabindex="0" role="region" aria-label="Notas de atualização"><div class="mail-cards">'+releases.map(note=>
+        '<article class="social-letter"'+attr('data-release-id',note.id)+'><header><div class="mail-heading"><h3>'+esc(note.title)+'</h3><small>'+
+        esc(note.date.split('-').reverse().join('/'))+'</small></div></header><ul>'+note.changes.map(text=>'<li>'+esc(text)+'</li>').join('')+
+        '</ul></article>').join('')+'</div></div>';
+    }
     function mail(data){
       const current=mailTab==='pending';
       const envelope='<svg class="mail-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
       const tab=(label,id,selected)=>button(label,'mail-tab',id,{primary:selected}).replace('type="button"','type="button" aria-pressed="'+selected+'"');
-      return '<section class="mail-desk" aria-label="Entregas do Correio"><div class="mail-toolbar"><div class="mail-tabs" role="group" aria-label="Filtrar entregas">'+
-        tab('A resgatar · '+data.pending,'pending',current)+tab('Resgatadas','claimed',!current)+'</div>'+
+      const toolbar='<section class="mail-desk" aria-label="Entregas do Correio"><div class="mail-toolbar"><div class="mail-tabs" role="group" aria-label="Filtrar entregas">'+
+        tab(data?'A resgatar · '+data.pending:'A resgatar','pending',current)+tab('Resgatadas','claimed',mailTab==='claimed')+
+        (hasServerUpdates?tab('Atualizações do servidor','updates',mailTab==='updates'):'')+'</div>';
+      if(mailTab==='updates')return toolbar+'</div>'+releaseCards()+'</section>';
+      return toolbar+
         (current?button('Resgatar tudo','mail-claim-all','',{primary:true,disabled:!canWrite()||!data.pending}):button('Arquivar resgatadas','mail-archive-claimed','',{disabled:!canWrite()||!data.letters.length}))+'</div>'+
         '<p class="mail-hint">'+(current?'Suas recompensas e entregas oficiais. Selecione um item para ver os detalhes.':'Recompensas já recebidas. Arquivar organiza seu Correio sem remover os itens resgatados.')+'</p>'+
         '<div class="mail-list" tabindex="0" role="region" aria-label="Lista de entregas"><div class="mail-cards">'+
@@ -424,6 +437,7 @@
       if(view==='friends')o.profileMode?.(!!profile);
       const body=profile?publicProfile(profile):
         !online()?blank('Entre no servidor para usar este recurso.'):
+        view==='mail'&&mailTab==='updates'?mail(null):
         failed&&!model?blank('Não foi possível carregar os dados.')+button('Tentar novamente','refresh'):
         !model?blank('Carregando…'):{friends,messages,mail,trade}[view](model);
       const html='<div class="social-content"><p class="social-notice" role="status"'+(!statusText?' hidden':'')+'>'+esc(statusText)+'</p>'+body+'</div>';
@@ -434,6 +448,20 @@
       const epoch=viewEpoch, selected=view;
       panelPending=true;
       try{
+        if(selected==='mail'&&mailTab==='updates'){
+          if(Date.now()<refreshUpdatesAfter)return;
+          refreshUpdatesAfter=Date.now()+60000;
+          try{
+            const response=await fetch('/online/server-updates.json',{cache:'no-store'});
+            if(!response.ok)throw new Error('updates');
+            const notes=await response.json();
+            if(!Array.isArray(notes)||!notes.length||notes.some(n=>!n||typeof n.id!=='string'||typeof n.title!=='string'||
+              typeof n.date!=='string'||!Array.isArray(n.changes)||n.changes.some(c=>typeof c!=='string')))throw new Error('updates');
+            releases=notes;updatesError=false;
+          }catch{updatesError=true;}
+          if(epoch===viewEpoch)paint();
+          return;
+        }
         const query=selected==='mail'?{view:'mail',tab:mailTab}:selected==='trade'?{view:'trade'}:{view:'contacts',q:selected==='friends'?search:''};
         const data=await o.read(query);if(epoch!==viewEpoch)return;
         if(selected==='mail'&&mailPages.length){const seen=new Set(data.letters.map(l=>l.id));data.letters.push(...mailPages.flatMap(p=>p.letters).filter(l=>!seen.has(l.id)));data.nextCursor=mailPages.at(-1).nextCursor;}
@@ -676,7 +704,7 @@
       if(key==='profile'){openPublicProfile(p);return;}
       if(key==='profile-close'){closePublicProfile();return;}
       if(key==='trade-person'){o.openPanel('trade');open('trade',p);return;}
-      if(key==='refresh'){void refreshPanel();return;}
+      if(key==='refresh'){refreshUpdatesAfter=0;void refreshPanel();return;}
       if(key==='mail-tab'){mailTab=id;mailPages=[];model=null;viewEpoch++;paint();void refreshPanel();return;}
       if(key==='mail-more'){
         const epoch=viewEpoch;
