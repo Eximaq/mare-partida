@@ -162,6 +162,13 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    assert.equal(await dialog.locator('.beta-benefits li').count(),4);
    assert(await close.isVisible());
    await page.waitForFunction(()=>!document.querySelector('.beta-donate').disabled);
+   const offerLayout=await dialog.evaluate(el=>({
+    width:el.getBoundingClientRect().width,color:getComputedStyle(el).backgroundColor,
+    contentWidth:el.scrollWidth,viewportWidth:el.clientWidth,
+   }));
+   assert(offerLayout.width<=560,'compact Beta offer');
+   assert.match(offerLayout.color,/^rgba\(.*0\.[0-9]+\)$/);
+   assert(offerLayout.contentWidth<=offerLayout.viewportWidth+1,'offer fits without horizontal scrolling');
    const imgSize=await art.boundingBox();assert(imgSize.width>0&&imgSize.height>0);
    await donate.scrollIntoViewIfNeeded();
    const hit=await donate.boundingBox();assert(hit.x>=0&&hit.x+hit.width<=width+1&&hit.y>=0&&hit.y+hit.height<=height+1,'accessible donation button '+width);
@@ -192,6 +199,15 @@ const assets={'beta-button.png':'153e55362b6a208bd12f105c9de1c2ea8791855cd202c6f
    await trigger.click();
    await dialog.getByRole('heading',{name:'Pague com Pix'}).waitFor();
    assert.equal(creates,priorCreates+1,'reopening recovers the same order');
+   order={...order,status:'delivered',supporterTitle:'Apoiador'};
+   await dialog.getByRole('button',{name:'Atualizar situação'}).click();
+   await dialog.getByRole('heading',{name:'Apoio confirmado'}).waitFor();
+   const artwork=dialog.locator('.beta-delivered-art');
+   await artwork.evaluate(img=>img.decode());
+   const receipt=await dialog.boundingBox(),fullArt=await artwork.boundingBox();
+   assert(receipt.width<=352&&fullArt.width<=280,'receipt keeps the thank-you illustration compact');
+   assert(Math.abs(fullArt.width-fullArt.height)<2,'the entire thank-you illustration stays square');
+   assert.equal(creates,priorCreates+1,'showing the receipt never creates another order');
    await close.click();
    await dialog.waitFor({state:'hidden'});
   }
