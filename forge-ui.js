@@ -2,12 +2,7 @@
 /* One view, shared visual selection; mutations remain in MareForge.execute. */
 ((root)=>{
   const studioAttributes=['strength','dexterity','vitality','intelligence','spirit'];
-  const combatGlyphs=Object.freeze({
-    energy:{color:'#7fd9ff',path:'M14 1 4 14h6l-1 9 11-14h-7z'},
-    crit:{color:'#ffd581',path:'M12 2v4m0 12v4M2 12h4m12 0h4m-4 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM12 10v4m-2-2h4'},
-    attackSpeedPercent:{color:'#83debf',path:'M3 7h11m-7 5h10M3 17h11m1-14 6 9-6 9'},
-    critDamage:{color:'#ffae8d',path:'m12 2 2.2 6.6 6.5-2.9-3 6.3 4.3 4.9-6.7.1L12 23l-2.4-6-6.6.1 4.6-5-3.1-6.2 6.2 2.8z'}
-  });
+  const combatIcons=Object.freeze({energy:'energy',crit:'crit',attackSpeedPercent:'attackSpeed',critDamage:'critDamage'});
   function matchesFilters(item,def,filters){
     return (!filters.search||def.name.toLocaleLowerCase('pt-BR').includes(filters.search.toLocaleLowerCase('pt-BR')))
       &&(!filters.rarity||item.rarity===filters.rarity)&&(!filters.slot||def.slot===filters.slot)
@@ -20,10 +15,9 @@
     const F=root.MareForge,r=item?F.rarity[item.rarity]:null,definition=item?defs[item.def]:null;
     const uiGlyph=name=>{const source=['upgrade','imbue','fusion','reforge'].includes(name)?'assets/ui/forge-hd/'+name+'.png':'assets/ui/inventory-final/icons/'+name+'.png';return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';};
     const bonusGlyph=stat=>{
-      if(studioAttributes.includes(stat))return '<img class="forge-hd-icon" src="assets/ui/character-studio/attributes/'+stat+'.png" alt="" draggable="false">';
-      if(stat==='hp')return uiGlyph('heart');
-      const glyph=Object.hasOwn(combatGlyphs,stat)?combatGlyphs[stat]:null;
-      return glyph?'<svg class="forge-hd-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+glyph.path+'" fill="'+(stat==='energy'?glyph.color:'none')+'" stroke="'+glyph.color+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+      const source=studioAttributes.includes(stat)?'assets/ui/character-studio/attributes/'+stat+'.png?v=icon-identity-20261205':Object.hasOwn(combatIcons,stat)?'assets/ui/icon-refresh-20261205/talent-'+combatIcons[stat]+'.png':null;
+      if(source)return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';
+      return stat==='hp'?uiGlyph('heart'):'';
     };
     const emptySlot='<svg class="forge-hd-plus" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v22M5 16h22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
     const fusionArrow='<svg class="forge-hd-arrow" viewBox="0 0 48 40" aria-hidden="true"><path d="M17 3h14v17h10L24 37 7 20h10Z" fill="#e9b24a" stroke="#ffe1a1" stroke-width="2"/></svg>';

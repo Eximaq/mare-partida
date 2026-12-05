@@ -168,11 +168,7 @@
       creation:crewCreation,openPremium:()=>openPanel('kairoseki'),
       canWrite:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
       drawPortrait:drawContactPortrait,
-      classIcon:id=>{
-        if(!classes[id])return null;
-        const key=starterWeapon(id),item=itemDefs[key];
-        return MareItemArt.path(key,item)||item?.icon_path;
-      },
+      classIcon:profileClassIcon,
       contact:(member,action)=>Promise.resolve(socialUI?.openContact(member,action)).then(ok=>{
         if(ok&&action==='party')toast('Convite para grupo enviado.','good');
       }),
@@ -3539,6 +3535,10 @@
     if(name==='close')return '<img class="inv-ui-icon" src="assets/ui/inventory-reference/close.png" alt="" draggable="false">';
     if(name==='previous'||name==='next'){const d=name==='previous'?'m20 7-9 9 9 9':'m12 7 9 9-9 9';return '<svg class="inv-ui-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#f5d38a" stroke-width="3" stroke-linejoin="round"/></svg>';}
     if(!/^[a-z-]+$/.test(name))return '';
+    const attributes=['strength','dexterity','vitality','intelligence','spirit'];
+    const combat={energy:'energy',crit:'crit','attack-speed':'attackSpeed','crit-damage':'critDamage',accuracy:'accuracy',evasion:'evasion'};
+    const dedicated=attributes.includes(name)?'assets/ui/character-studio/attributes/'+name+'.png?v=icon-identity-20261205':combat[name]?name==='accuracy'?'assets/ui/character-studio/summary/precision.png':'assets/ui/icon-refresh-20261205/talent-'+combat[name]+'.png':null;
+    if(dedicated)return '<img class="inv-ui-icon inv-ui-'+name+'" src="'+dedicated+'" alt="" draggable="false">';
     const reference={equipment:'equipment',eye:'eye',shirt:'shirt',bag:'bag',lock:'lock',power:'power',heart:'heart',attack:'attack',equip:'attack',shield:'shield',anchor:'anchor',search:'search',forge:'hammer',strength:'strength',spirit:'spirit'};
     if(reference[name])return '<img class="inv-ui-icon inv-ui-'+name+'" src="assets/ui/inventory-reference/'+reference[name]+'.png" alt="" draggable="false">';
     const files={remove:'down'};
@@ -3547,9 +3547,9 @@
   }
   function inventoryHeading(title){return '<h3 class="hd-panel-heading">'+inventoryIcon('anchor')+'<span>'+escapeHTML(title)+'</span></h3>';}
   function inventoryItemStatRows(item){
-    const a=itemStats(item),intrinsic=Object.entries(a.attributes).filter(([,value])=>value>0).map(([key,value])=>({key,name:MareForge.names[key],icon:({vitality:'heart',strength:'strength',spirit:'spirit'})[key]||'attack',value}));
-    if(a.crit>0)intrinsic.push({key:'crit',name:'Chance crítica',icon:'attack',value:a.crit*100,percent:true});
-    for(const key of ['energy','attackSpeedPercent','critDamage'])if(a[key]>0)intrinsic.push({key,name:MareForge.names[key],icon:'attack',value:a[key]*(key==='energy'?1:100),percent:key!=='energy'});
+    const a=itemStats(item),intrinsic=Object.entries(a.attributes).filter(([,value])=>value>0).map(([key,value])=>({key,name:MareForge.names[key],icon:key,value}));
+    if(a.crit>0)intrinsic.push({key:'crit',name:'Chance crítica',icon:'crit',value:a.crit*100,percent:true});
+    for(const key of ['energy','attackSpeedPercent','critDamage'])if(a[key]>0)intrinsic.push({key,name:MareForge.names[key],icon:({energy:'energy',attackSpeedPercent:'attack-speed',critDamage:'crit-damage'})[key],value:a[key]*(key==='energy'?1:100),percent:key!=='energy'});
     const rows=MareUI.inventoryNumericRows([{key:'attack',name:'Ataque',icon:'attack',value:a.attack},{key:'defense',name:'Defesa',icon:'shield',value:a.defense},{key:'hp',name:'Vida',icon:'heart',value:a.hp},{key:'power',name:'Poder',icon:'power',value:itemPower(item)},...intrinsic]);
     return rows.length?'<div class="op-item-stats" role="list">'+rows.map(r=>'<div class="op-stat-row" role="listitem" data-item-stat="'+r.key+'">'+inventoryIcon(r.icon)+'<span>'+r.name+'</span><b>'+ (Number.isFinite(r.value)?r.percent?r.value.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':fmt(r.value):'<span title="Informação indisponível">—</span>')+'</b></div>').join('')+'</div>':'';
   }
@@ -3959,10 +3959,7 @@
     const list=body.querySelector('.prison-floor-scroll'),button=list?.querySelector('[aria-pressed=true]');
     if(button)list.scrollTop=Math.max(0,button.offsetTop-list.offsetTop-list.clientHeight*.35);
   }
-  function profileClassIcon(id){
-    const art=({sword:'sword',brawler:'star',gunner:'eye',rogue:'boots',cyborg:'shield',strategist:'flame',healer:'heart'})[id];
-    return art?'assets/ui/talents/cutouts/talent_'+art+'.png':null;
-  }
+  function profileClassIcon(id){return MareItemArt.classPath(id);}
   function renderPanel(){if(currentPanel==='lobby-channels'){void renderLobbyChannels();return;}if(currentPanel==='kairoseki'){renderKairosekiStore();return;}if(currentPanel==='market'){renderMarketPanel();return;}if(['friends','messages','mail','trade'].includes(currentPanel)){renderSocialPanel();return;}if(currentPanel==='crew'){renderCrewPanel();return;}if(currentPanel==='party'){renderPartyPanel();return;}if(ONLINE_GAME){if(currentPanel==='map'||currentPanel==='journal'||ONLINE_GAME.data?.online.originalInventory&&(['inventory','forge','shop'].includes(currentPanel)||(ONLINE_GAME.data.online.profile&&['myprofile','settings','help'].includes(currentPanel))||(ONLINE_GAME.data.online.battle&&currentPanel==='hunt')||(ONLINE_GAME.data.online.contracts&&currentPanel==='contracts')||(ONLINE_GAME.data.online.prison&&currentPanel==='prison')||(ONLINE_GAME.data.online.dungeons&&['dungeons','akuma-reveal'].includes(currentPanel))||(ONLINE_GAME.data.online.haki&&currentPanel==='haki')||(currentPanel==='character'&&((characterTab==='status'&&ONLINE_GAME.data.online.combatPreview?.rulesetId==='original-character-v1')||(characterTab==='talents'&&ONLINE_GAME.data.online.talents)||(characterTab==='achievements'&&ONLINE_GAME.data.online.achievements)||(characterTab==='hierarchy'&&ONLINE_GAME.data.online.hierarchy)||(characterTab==='akuma'&&ONLINE_GAME.data.online.fruits)||characterTab==='swords'||(characterTab==='appearance'&&ONLINE_GAME.data.online.profile))))){onlineUI?.close();}else{onlineUI?.open(currentPanel,characterTab);return;}}if(!currentPanel||!game)return;MareHakiUI.unmount();$('panelOverlay').classList.toggle('haki-mastery-mode',currentPanel==='haki');MarePlayerHub.unmount();$('panelOverlay').classList.toggle('captain-hd-mode',['journal','myprofile','settings'].includes(currentPanel));$('panelOverlay').dataset.uiPanel=currentPanel;$('panelOverlay').classList.toggle('honors-hd-mode',currentPanel==='character'&&['achievements','hierarchy'].includes(characterTab));$('panelOverlay').classList.toggle('achievements-hd-mode',currentPanel==='character'&&characterTab==='achievements');$('panelOverlay').classList.toggle('hierarchy-hd-mode',currentPanel==='character'&&characterTab==='hierarchy');if(!['achievements','hierarchy'].includes(characterTab)||currentPanel!=='character')$('honorsHeaderNote')?.remove();const body=$('dialogBody');$('panelOverlay').classList.toggle('boss-dungeons-mode',['dungeons','akuma-reveal'].includes(currentPanel));$('panelOverlay').classList.toggle('akuma-reveal-mode',currentPanel==='akuma-reveal');MareVoyageUI.unmount();$('panelOverlay').classList.toggle('voyage-hd-mode',['map','prison'].includes(currentPanel));if(!['map','prison'].includes(currentPanel)){$('expeditionBack')?.remove();}const isSwordCompendium=currentPanel==='character'&&characterTab==='swords';const isCompendium=currentPanel==='character'&&(characterTab==='akuma'||isSwordCompendium);$('panelOverlay').classList.toggle('sword-compendium-mode',isSwordCompendium);$('panelOverlay').classList.toggle('compendium-hd-mode',isCompendium);MareCompendium.unmount();const isTalents=currentPanel==='character'&&characterTab==='talents';$('panelOverlay').classList.toggle('talents-hd-mode',isTalents);if(!isTalents)MareTalentUI.unmount();$('panelOverlay').classList.toggle('forge-hd-mode',currentPanel==='forge');if(currentPanel!=='character')$('panelOverlay').classList.remove('character-studio-mode');$('panelOverlay').classList.toggle('contracts-mode',currentPanel==='contracts');$('panelOverlay').classList.toggle('character-mode',currentPanel==='character');$('panelOverlay').classList.toggle('voyage-mode',['map','prison'].includes(currentPanel));if(currentPanel!=='inventory'){$('panelOverlay').classList.remove('inventory-mode','pirate-hd');$('inventoryHeadMeta')?.classList.add('hidden');}const titles={haki:'Haki',journal:'Jornal do Morgan',myprofile:'Meu Perfil',settings:'Configurações',hunt:'Rota da caçada',dev:'Laboratório DEV',inventory:'Inventário',forge:'Forja das Correntes',character:'Personagem',modes:'Modos de jogo',prison:'Impel Down',dungeons:'Masmorra de Chefes','akuma-reveal':'Akuma formada',map:'Mapa do Arquipélago',contracts:'Quadro de Contratos',shop:'Mercador do Porto',help:'Guia do Navegante'};$('dialogTitle').textContent=titles[currentPanel]||currentPanel;const forgeBrand=$('dialogTitle').parentElement.querySelector('small');if(forgeBrand){if(currentPanel==='forge'){forgeBrand.dataset.originalBrand ||= forgeBrand.textContent;forgeBrand.textContent=forgeNpcName;}else if(forgeBrand.dataset.originalBrand)forgeBrand.textContent=forgeBrand.dataset.originalBrand;}if(currentPanel!=='map')$('voyageRegionTabs')?.remove();body.dataset.view=currentPanel;document.querySelectorAll('.bottom-nav [data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===currentPanel||(b.dataset.panel==='modes'&&['map','prison'].includes(currentPanel)))));
     if(['journal','myprofile','settings'].includes(currentPanel)){
       gameTooltip.hide();
@@ -5448,7 +5445,7 @@ function applySceneHudLayout(){
   }
   // Eventos de interface
   function renderCreationClass(){
-    const icons=Object.fromEntries(Object.keys(classes).map(id=>{const key=starterWeapon(id);return [id,MareItemArt.path(key,itemDefs[key])||itemDefs[key].icon_path];}));
+    const icons=Object.fromEntries(Object.keys(classes).map(id=>[id,profileClassIcon(id)]));
     const list=document.querySelector('#classStep .class-choices');if(!list.children.length)list.innerHTML=MareCreationSelection.list(classes,icons,selectedClass);
     for(const button of list.querySelectorAll('[data-class]')){const selected=button.dataset.class===selectedClass;button.classList.toggle('chosen',selected);button.setAttribute('aria-pressed',String(selected));}
     $('creationClassDetail').innerHTML=MareCreationSelection.detail(selectedClass,classes,icons);

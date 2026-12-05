@@ -557,7 +557,7 @@
       "file": "attributes/vitality.png",
       "width": 64,
       "height": 64,
-      "sha256": "0a0e2df03908f9f2334d6d78bc5899c817a6546f494aa1a310a1691a6068b2ca"
+      "sha256": "25bd3cce7900b10d5386485c845636ac084314d7c4d7beb8b260887f05ba37f4"
     },
     {
       "file": "controls/eyeColor.png",
@@ -726,7 +726,36 @@
       "width": 256,
       "height": 256,
       "sha256": "bc65e00391c5d3d0767c5989863b74d2ec5c568343b6e1a8895993d4c450c5b7"
+    },
+    {
+      "file": "summary/survival.png",
+      "width": 64,
+      "height": 64,
+      "sha256": "10914b6dce04c859604ed8da3c8d008a8989e071530d47776ef45fabab3d5c07"
+    },
+    {
+      "file": "summary/regeneration.png",
+      "width": 64,
+      "height": 64,
+      "sha256": "69904308ea69a7a128915a11ae19ec2b36ee8498901841d048e30d35b537e602"
     }
   ],
-  "iconRevision": "alpha-native-v1"
+  "iconRevision": "icon-identity-20261205",
+  "iconRefresh20261205": {
+    "date": "2026-12-05",
+    "manifest": "../icon-refresh-20261205/manifest.json",
+    "replaces": "attributes/vitality.png",
+    "previousIcon": "Red heart (alpha-native-v1)",
+    "reason": "Separate Vitality from Life, and regenerate summary symbols at their existing 64px contract.",
+    "summaryVariants": [
+      {
+        "file": "summary/survival.png",
+        "source": "assets/ui/inventory-reference/heart.png"
+      },
+      {
+        "file": "summary/regeneration.png",
+        "source": "docs/icon-audit-20261205/sources/talents9a.png"
+      }
+    ]
+  }
 }

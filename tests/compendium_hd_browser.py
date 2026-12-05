@@ -44,7 +44,8 @@ with sync_playwright() as p:
  target.hover()
  tip=q.locator('#gameTooltip')
  assert tip.is_visible() and 'zoan' in tip.inner_text().casefold() and 'supremo' in tip.inner_text().casefold()
- assert saved(q)==before
+ current=saved(q)
+ assert current==before,{key:{'before':before.get(key),'after':current.get(key)} for key in sorted(set(before)|set(current)) if before.get(key)!=current.get(key)}
  target.focus();assert tip.is_visible()
  box=tip.bounding_box();assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=1673 and box['y']+box['height']<=991
  select(q,'akuma_gura_gura');ready(q);q.mouse.move(1,1)
@@ -115,10 +116,15 @@ with sync_playwright() as p:
  assert 'Não' in q.locator('.comp-information').inner_text()
  # Storage failures must not give a copy or a permanent bonus.
  reset(q);q.locator('[data-compendium-query]').fill('Albatroz');ready(q)
- old=saved(q);oldstats=q.evaluate('__mareDiagnostics().stats')
+ # Block periodic saves before capturing the pre-registration reference.
  q.evaluate("""()=>{window.compRealSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mare-partida-save-v1')throw Error('quota test');return window.compRealSet.call(this,k,v)}}""")
+ old=saved(q);oldstats=q.evaluate('__mareDiagnostics().stats')
  q.locator('[data-fruit-register=akuma_tori_albatroz]').click()
- assert saved(q)==old and q.evaluate('__mareDiagnostics().stats')==oldstats
+ quota_save=saved(q);quota_stats=q.evaluate('__mareDiagnostics().stats')
+ assert quota_save==old and quota_stats==oldstats,{
+  'save':{key:{'before':old.get(key),'after':quota_save.get(key)} for key in sorted(set(old)|set(quota_save)) if old.get(key)!=quota_save.get(key)},
+  'stats':{key:{'before':oldstats.get(key),'after':quota_stats.get(key)} for key in sorted(set(oldstats)|set(quota_stats)) if oldstats.get(key)!=quota_stats.get(key)}
+ }
  q.evaluate('()=>{Storage.prototype.setItem=window.compRealSet}')
  q.clock.run_for(6000)
  # Stable selectors, no clipping at supported desktop/tablet/phone widths.

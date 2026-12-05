@@ -1,0 +1,109 @@
+name: Ícones — identidade, PNGs e catálogo
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'creation-selection.js'
+      - 'compendium-ui.js'
+      - 'character-studio.js'
+      - 'haki-ui.js'
+      - 'crew-ui.css'
+      - 'rank-s-system.js'
+      - 'rank-s-icon-art.js'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'bancada-hd.html'
+      - 'tools/build_pages.py'
+      - 'item-art.js'
+      - 'crew-ui.js'
+      - 'crew-vessel.js'
+      - 'crew-workspace.css'
+      - 'crew-vessel.css'
+      - 'talent-ui.js'
+      - 'talent-system.js'
+      - 'talent-combat.js'
+      - 'forge-ui.js'
+      - 'forge-system.js'
+      - 'ui-system.js'
+      - 'game.js'
+      - 'character-studio.css'
+      - 'assets/ui/icon-refresh-20261205/**'
+      - 'assets/ui/character-studio/**'
+      - 'assets/ui/talents/**'
+      - 'docs/icon-audit-20261205/**'
+      - 'tests/icon-identity.test.cjs'
+      - 'tests/icon-reused-art.test.cjs'
+      - 'tests/crew-icon-identity.test.cjs'
+      - 'tests/talent-system.test.cjs'
+      - 'tests/talent-hd.test.cjs'
+      - 'tests/talent-canvas.test.cjs'
+      - 'tests/forge-system.test.cjs'
+      - 'tools/icon_identity_review.py'
+      - '.github/workflows/icon-identity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  icon-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MARE_ICON_EVIDENCE: /tmp/mare-icon-identity
+    steps:
+      - uses: actions/checkout@v4
+      # The focused CommonJS tests use built-ins only. Production Node and its
+      # complete regression/build workflow remain configured independently.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar revisão de PNG e PDF
+        id: review_deps
+        run: |
+          mkdir -p "$MARE_ICON_EVIDENCE"
+          python -m pip install --disable-pip-version-check PyMuPDF==2.2 Pillow==13.0.0
+          python -m py_compile tools/icon_identity_review.py
+      - name: Sintaxe e regressões focadas de identidade
+        run: |
+          set -o pipefail
+          for file in talent-ui.js item-art.js rank-s-icon-art.js rank-s-system.js crew-ui.js haki-ui.js game.js character-studio.js compendium-ui.js forge-ui.js creation-selection.js; do
+            node --check "$file"
+          done
+          node -e "console.log('Authoritative combat rules hash:', require('./world-battle.cjs').rulesHash); console.log('Authoritative world rules hash:', require('./world-catalog.cjs').load().rulesHash)"
+          node --test --test-concurrency=1 \
+            tests/icon-identity.test.cjs \
+            tests/icon-reused-art.test.cjs \
+            tests/crew-icon-identity.test.cjs \
+            tests/talent-system.test.cjs \
+            tests/talent-hd.test.cjs \
+            tests/talent-canvas.test.cjs \
+            tests/forge-system.test.cjs \
+            2>&1 | tee "$MARE_ICON_EVIDENCE/node-tests.log"
+      - name: Validar arquivos reais e renderizar o catálogo
+        if: ${{ !cancelled() && steps.review_deps.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python tools/icon_identity_review.py \
+            --manifest assets/ui/icon-refresh-20261205/manifest.json \
+            --pdf docs/icon-audit-20261205/Kaizoku_Idle_Catalogo_Icones.pdf \
+            --expected-assets 34 \
+            --expected-pages 13 \
+            --expected-pdf-images 57 \
+            --render-pages 1 3 6 12 \
+            --output "$MARE_ICON_EVIDENCE" \
+            2>&1 | tee "$MARE_ICON_EVIDENCE/review.log"
+      - name: Evidências de identidade e catálogo
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon-identity-catalog-review
+          path: /tmp/mare-icon-identity/
+          if-no-files-found: warn
+          retention-days: 3

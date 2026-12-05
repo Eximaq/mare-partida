@@ -430,6 +430,9 @@
 .crew-member-class,.crew-profession-label { display: flex; align-items: center; gap: 5px; color: #ecdbb8; font-size: 14px; font-weight: 650; }
 .crew-emblem { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border: 1px solid #d1ac675c; border-radius: 6px; background: #7d59242b; color: #f3d38f; }
 .crew-emblem :is(img,svg) { width: 20px; height: 20px; object-fit: contain; }
+.crew-facility > span > .crew-glyph, .crew-ship-detail > h3 > .crew-glyph, #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-facility > span > .crew-glyph {
+  width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: middle; image-rendering: pixelated;
+max-height:none; }
 .crew-emblem[data-tone="nav"] { width: 27px; height: 27px; }
 .crew-emblem[data-tone="doctor"] { color: #b8f2d4; background: #316d5657; border-color: #78c7a272; }
 .crew-emblem[data-tone="navigator"] { color: #b0e1f2; background: #2e657757; border-color: #75c3de72; }
