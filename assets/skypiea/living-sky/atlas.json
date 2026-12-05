@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "sheets": {
+    "architecture": "architecture.png",
+    "monuments": "monuments.png",
+    "flora": "flora.png",
+    "objects": "objects.png",
+    "materials": "materials.png"
+  },
+  "frames": {
+    "angelHouse": {
+      "sheet": "architecture",
+      "rect": [
+        33,
+        5,
+        448,
+        503
+      ]
+    },
+    "dialWorkshop": {
+      "sheet": "architecture",
+      "rect": [
+        534,
+        9,
+        466,
+        472
+      ]
+    },
+    "cloudMarket": {
+      "sheet": "architecture",
+      "rect": [
+        1032,
+        15,
+        497,
+        483
+      ]
+    },
+    "gateLeft": {
+      "sheet": "architecture",
+      "rect": [
+        92,
+        518,
+        280,
+        473
+      ]
+    },
+    "gateRight": {
+      "sheet": "architecture",
+      "rect": [
+        637,
+        518,
+        281,
+        473
+      ]
+    },
+    "gateCrown": {
+      "sheet": "architecture",
+      "rect": [
+        1035,
+        609,
+        489,
+        253
+      ]
+    },
+    "sanctuary": {
+      "sheet": "monuments",
+      "rect": [
+        7,
+        106,
+        494,
+        329
+      ]
+    },
+    "belfry": {
+      "sheet": "monuments",
+      "rect": [
+        552,
+        7,
+        429,
+        476
+      ]
+    },
+    "bell": {
+      "sheet": "monuments",
+      "rect": [
+        1097,
+        20,
+        364,
+        452
+      ]
+    },
+    "column": {
+      "sheet": "monuments",
+      "rect": [
+        140,
+        525,
+        229,
+        483
+      ]
+    },
+    "brokenColumn": {
+      "sheet": "monuments",
+      "rect": [
+        597,
+        654,
+        342,
+        329
+      ]
+    },
+    "stele": {
+      "sheet": "monuments",
+      "rect": [
+        1094,
+        547,
+        385,
+        433
+      ]
+    },
+    "giantJack": {
+      "sheet": "flora",
+      "rect": [
+        50,
+        0,
+        462,
+        505
+      ]
+    },
+    "jungleTree": {
+      "sheet": "flora",
+      "rect": [
+        512,
+        6,
+        512,
+        494
+      ]
+    },
+    "cloudPalm": {
+      "sheet": "flora",
+      "rect": [
+        1024,
+        0,
+        459,
+        505
+      ]
+    },
+    "fern": {
+      "sheet": "flora",
+      "rect": [
+        15,
+        516,
+        497,
+        486
+      ]
+    },
+    "cloudLily": {
+      "sheet": "flora",
+      "rect": [
+        512,
+        528,
+        489,
+        466
+      ]
+    },
+    "rootRock": {
+      "sheet": "flora",
+      "rect": [
+        1038,
+        539,
+        450,
+        442
+      ]
+    },
+    "waver": {
+      "sheet": "objects",
+      "rect": [
+        77,
+        93,
+        398,
+        318
+      ]
+    },
+    "dialBench": {
+      "sheet": "objects",
+      "rect": [
+        530,
+        17,
+        470,
+        469
+      ]
+    },
+    "shellLamp": {
+      "sheet": "objects",
+      "rect": [
+        1190,
+        17,
+        207,
+        466
+      ]
+    },
+    "pennant": {
+      "sheet": "objects",
+      "rect": [
+        94,
+        517,
+        377,
+        483
+      ]
+    },
+    "cloudTuft": {
+      "sheet": "objects",
+      "rect": [
+        514,
+        638,
+        508,
+        252
+      ]
+    },
+    "brazier": {
+      "sheet": "objects",
+      "rect": [
+        1102,
+        601,
+        367,
+        346
+      ]
+    }
+  },
+  "materials": {
+    "cloud": [
+      0,
+      0,
+      627,
+      627
+    ],
+    "sea": [
+      627,
+      0,
+      627,
+      627
+    ],
+    "earth": [
+      0,
+      627,
+      627,
+      627
+    ],
+    "stone": [
+      627,
+      627,
+      627,
+      627
+    ]
+  }
+}

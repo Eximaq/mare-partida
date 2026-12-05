@@ -61,32 +61,39 @@ source=source.replace(hook,`  window.__skyQA={paused:true,stepping:false,
    const state=await page.evaluate(()=>{const q=__skyQA;q.stop();return {id:__mareDiagnostics().map.id,arrival:{x:q.world.hero.x,y:q.world.hero.y},mobs:q.world.mobs.map(m=>[m.spawnId,m.type,m.level]),routes:q.world.mobs.every(m=>q.nav().path(q.world.hero,m).length>0),outside:q.nav().walkable(64,64)};});
    assert.equal(state.id,id);assert.deepEqual(state.arrival,{x:534,y:2604},'real travel must arrive at the owner-marked entrance');assert.equal(state.mobs.length,6);assert(state.mobs.every(m=>m[0].startsWith(id+'-')&&m[1]===type&&m[2]===level));assert(state.routes);assert.equal(state.outside,false);
    if(id==='skypiea-01'){
-    phase='scaled scene rendering';
-    const pixels=await page.evaluate(()=>{
-     const S=MareSkypiea,checks=[],iw=S.image.naturalWidth,ih=S.image.naturalHeight;
-     // A fractional scale can place an output pixel centre exactly between
-     // source texel centres. Either adjacent texel is a valid nearest sample.
-     // Every other pixel must match its sole source texel exactly: no colour
-     // tolerance, softened edges or general allowance for differences.
-     const nearest=(v,limit)=>{const edge=Math.round(v);return (Math.abs(v-edge)<1e-8?[edge-1,edge]:[Math.floor(v)]).filter(n=>n>=0&&n<limit);};
-     for(const [x,y]of [[470,2325],[480,2520],[2220,1350],[3450,900]]){
-      const rendered=document.createElement('canvas'),original=document.createElement('canvas');rendered.width=180;rendered.height=120;
-      const sx=Math.max(0,Math.floor(x*iw/S.data.width)-1),sy=Math.max(0,Math.floor(y*ih/S.data.height)-1);
-      original.width=Math.min(iw-sx,Math.ceil((x+180)*iw/S.data.width)-sx+1);original.height=Math.min(ih-sy,Math.ceil((y+120)*ih/S.data.height)-sy+1);
-      const a=rendered.getContext('2d'),b=original.getContext('2d');a.translate(-x,-y);S.ground(a,{x,y},180,120);
-      b.drawImage(S.image,-sx,-sy); // Read native source pixels without scaling.
-      const actual=a.getImageData(0,0,180,120).data,want=b.getImageData(0,0,original.width,original.height).data;
-      let invalidSamples=0,tiePixels=0;
-      for(let dy=0;dy<120;dy++)for(let dx=0;dx<180;dx++){
-       const i=(dy*180+dx)*4,xs=nearest((x+dx+.5)*iw/S.data.width,iw),ys=nearest((y+dy+.5)*ih/S.data.height,ih);
-       tiePixels+=Number(xs.length>1||ys.length>1);
-       const matches=ys.some(py=>xs.some(px=>[0,1,2,3].every(c=>actual[i+c]===want[((py-sy)*original.width+px-sx)*4+c])));
-       invalidSamples+=Number(!matches);
-      }
-      checks.push({x,y,invalidSamples,tiePixels});
-     }return {natural:[S.image.naturalWidth,S.image.naturalHeight],declared:[S.data.imageWidth,S.data.imageHeight],zoom:__mareDiagnostics().camera.zoom,checks};
+    phase='modular scene rendering';
+    const pixels=await page.evaluate(async()=>{
+     const R=MareSkypieaLiving,S=MareSkypiea,seconds=__skyQA.world.time;
+     await R.prepare();
+     const draw=(x,y,time,reduced=false)=>{
+      const canvas=document.createElement('canvas');canvas.width=180;canvas.height=120;
+      const ctx=canvas.getContext('2d');ctx.translate(-x,-y);
+      R.ground(ctx,{x,y,width:180,height:120},180,120,time,reduced);
+      return ctx.getImageData(0,0,180,120).data;
+     };
+     const equal=(a,b)=>a.length===b.length&&a.every((value,i)=>value===b[i]);
+     const dry0=draw(2200,1400,seconds),sky0=draw(120,1880,seconds);
+     const dry1=draw(2200,1400,seconds+.7),sky1=draw(120,1880,seconds+.7);
+     const pose=R.snapshot().ambientTime,paused=draw(120,1880,seconds+8,true),later=draw(120,1880,seconds+20,true);
+     const pauseClock=R.snapshot().ambientTime,resumed=draw(120,1880,seconds,false);
+     const snapshot=R.snapshot(),floorPoints=[[534,2604],[1068,2190],[2304,1434]];
+     const sourceDepth=S.props.every(source=>R.props().some(p=>p.sourceId===source.id&&p.base===source.base));
+     // Leave the real renderer at the game's current time after the isolated
+     // phase probes. This neither advances simulation nor writes saved state.
+     draw(120,1880,seconds,false);
+     return {state:R.state(),sheets:snapshot.originalSheets,objects:R.props().length,
+      zoom:__mareDiagnostics().camera.zoom,dryStable:equal(dry0,dry1),cloudMoves:!equal(sky0,sky1),
+      pauseStable:equal(sky1,paused)&&equal(paused,later)&&equal(later,resumed),pauseClock:pose===pauseClock,
+      opaque:[dry0,sky0].every(data=>data.every((value,i)=>i%4!==3||value===255)),sourceDepth,
+      floors:floorPoints.map(([x,y])=>({x,y,floor:snapshot.floorAt(x,y),water:snapshot.waterAt(x,y)}))};
     });
-    assert.deepEqual(pixels.natural,pixels.declared);assert(pixels.natural[0]>=3072&&pixels.natural[1]>=2048,'the browser must load the HD source');assert.equal(pixels.zoom,1,'inspect the map at 100% game zoom');assert(pixels.checks.every(c=>c.invalidSamples===0),JSON.stringify(pixels));results.render=pixels;
+    assert.equal(pixels.state,'ready');assert(pixels.sheets>0,'original modular sheets must load');
+    assert.equal(pixels.zoom,1,'inspect the map at 100% game zoom');assert(pixels.objects>=27);
+    assert(pixels.dryStable&&pixels.cloudMoves&&pixels.opaque,JSON.stringify(pixels));
+    assert(pixels.pauseStable&&pixels.pauseClock,'environment pause must keep the current cloud pose');
+    assert(pixels.sourceDepth,'all original map objects must retain physical occlusion depth');
+    assert(pixels.floors.every(p=>p.floor&&!p.water),'the entrance and return dais must remain dry');
+    results.render=pixels;
     await shot('skypiea-new-arrival-desktop');
    }
    phase='combat '+id;await page.evaluate(()=>__skyQA.stage());await page.waitForFunction(()=>__mareDiagnostics().lobby96.visualState==='ready');await shot(id+'-combat');

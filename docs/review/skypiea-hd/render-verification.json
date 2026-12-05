@@ -1,0 +1,117 @@
+{
+  "renderer": "MareSkypieaLiving through @napi-rs/canvas",
+  "browserPlaytest": false,
+  "scope": "Production scene captures; no DOM HUD or multiplayer validation.",
+  "world": {
+    "width": 4608,
+    "height": 3072
+  },
+  "spawnWalkable": true,
+  "returnReachable": true,
+  "objects": 146,
+  "captures": [
+    {
+      "file": "Skypiea_Visao_Geral.jpg",
+      "width": 1536,
+      "height": 1024,
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "width": 4608,
+        "height": 3072,
+        "zoom": 0.3333333333333333
+      }
+    },
+    {
+      "file": "Skypiea_Shandora.png",
+      "width": 1366,
+      "height": 900,
+      "camera": {
+        "x": 2007,
+        "y": 0,
+        "width": 1366,
+        "height": 900,
+        "zoom": 1
+      }
+    },
+    {
+      "file": "Skypiea_Camera_Mobile.png",
+      "width": 393,
+      "height": 852,
+      "camera": {
+        "x": 337.5,
+        "y": 2178,
+        "width": 393,
+        "height": 852,
+        "zoom": 1
+      }
+    }
+  ],
+  "snapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 146,
+    "physicalObjects": 27,
+    "visibleObjects": 8,
+    "ambientTime": 8,
+    "paused": false,
+    "originalSheets": 5,
+    "cachedTerrainBytes": 56623104
+  },
+  "renderMs": 5322,
+  "video": {
+    "file": "Skypiea_Movimento.mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 20,
+    "duration": 8,
+    "sections": [
+      {
+        "name": "Chegada",
+        "camera": {
+          "x": 150,
+          "y": 1850,
+          "width": 1600,
+          "height": 900,
+          "zoom": 0.8
+        }
+      },
+      {
+        "name": "Upper Yard",
+        "camera": {
+          "x": 1504,
+          "y": 1100,
+          "width": 1600,
+          "height": 900,
+          "zoom": 0.8
+        }
+      },
+      {
+        "name": "Shandora",
+        "camera": {
+          "x": 2200,
+          "y": 600,
+          "width": 1600,
+          "height": 900,
+          "zoom": 0.8
+        }
+      },
+      {
+        "name": "Ilha completa",
+        "camera": {
+          "x": -426.6666666666665,
+          "y": 0,
+          "width": 5461.333333333333,
+          "height": 3072,
+          "zoom": 0.234375
+        }
+      }
+    ]
+  },
+  "focusedTests": {
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0
+  },
+  "authoritativeRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958"
+}
