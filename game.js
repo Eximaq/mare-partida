@@ -55,7 +55,7 @@
     return {
       'xp-1h':{name:xp.name,hint:'+50% de XP por 1h. Ative pela mochila. Não negociável.',icon:xp.icon_path},
       'drop-1h':{name:drop.name,hint:'Chance de saque em dobro nas caçadas por 1h. Ative pela mochila. Não negociável.',icon:drop.icon_path},
-      ...Object.fromEntries(['change-class','change-faction'].map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:item.icon_path}];})),
+      ...Object.fromEntries(['change-class','change-faction','reset-talents','reset-attributes'].map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:item.icon_path}];})),
       'vip-7d':{name:'VIP · 7 dias',hint:'+20% de XP por 7 dias. Ativação imediata e pessoal.',icon:vipIcon},
       'vip-30d':{name:'VIP · 30 dias',hint:'+20% de XP por 30 dias. Ativação imediata e pessoal.',icon:vipIcon},
     };
@@ -72,8 +72,8 @@
     const currency=value=>`<span class="kairoseki-currency"><img src="${kairosekiIcon}" alt="Kairoseki"><strong>${value.toLocaleString('pt-BR')}</strong></span>`;
     const date=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
     const offers=kairosekiOffers();
-    const summary={'xp-1h':'+50% de XP · Ative pela mochila','drop-1h':'Chance de saque em dobro · Ative pela mochila','change-class':'Troca de classe no Lobby','change-faction':'Troca de facção no Lobby','vip-7d':'+20% de XP · Ativação imediata','vip-30d':'+20% de XP · Ativação imediata'};
-    const cards=[['Boosts',['xp-1h','drop-1h']],['Consumíveis',['change-class','change-faction']],['VIP',['vip-7d','vip-30d']]].map(([category,ids])=>{
+    const summary={'xp-1h':'+50% de XP · Ative pela mochila','drop-1h':'Chance de saque em dobro · Ative pela mochila','change-class':'Troca de classe no Lobby','change-faction':'Troca de facção no Lobby','reset-talents':'Devolve os PT da classe atual · Use na mochila','reset-attributes':'Devolve todos os pontos investidos · Use na mochila','vip-7d':'+20% de XP · Ativação imediata','vip-30d':'+20% de XP · Ativação imediata'};
+    const cards=[['Boosts',['xp-1h','drop-1h']],['Consumíveis',['change-class','change-faction','reset-talents','reset-attributes']],['VIP',['vip-7d','vip-30d']]].map(([category,ids])=>{
       const entries=ids.map(id=>{
       const offer=offers[id];
       const price=status.prices[id];if(!price)return '';
@@ -97,9 +97,9 @@
     try{
       await ONLINE_GAME.command('kairoseki.buy',{product});
       syncOnlineGame();
-      toast(purchase.startsWith('change-')?'Consumível enviado à mochila.':purchase.endsWith('h')?'Boost enviado à mochila.':wasVip?'VIP renovado.':'VIP ativado.','good');
+      toast(purchase.startsWith('change-')||purchase.startsWith('reset-')?'Consumível enviado à mochila.':purchase.endsWith('h')?'Boost enviado à mochila.':wasVip?'VIP renovado.':'VIP ativado.','good');
     }catch(error){
-      const reason={kairoseki_insufficient:'Saldo de Kairoseki insuficiente.',inventory_full:'Libere espaço na mochila para receber o boost.'};
+      const reason={kairoseki_insufficient:'Saldo de Kairoseki insuficiente.',inventory_full:'Libere espaço na mochila para receber o item.'};
       toast(reason[error.code]||'Não foi possível confirmar a compra.', 'danger');
     }finally{
       if(currentPanel==='kairoseki')renderKairosekiStore(true);
@@ -426,6 +426,7 @@
   let contractPeriod='daily';
   const compendiumUI=MareCompendium.createState();
   let characterTab=null,talentDraft=null,selectedTalent=null,talentMessage='',talentDraftSeq=0,achievementCategory='all';
+  let talentSelection=null,talentCommitPending=false;
   const fruitEffectImages=new Map();
   function fruitEffectImage(path){
     if(!path)return null;
@@ -3098,7 +3099,7 @@
   }
 
   // INVENTÁRIO V0.6 — layout RPG em três colunas, filtros e ações reais.
-  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
+  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction','reset-talents','reset-attributes'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
   function itemPower(item){if(!MareForge.isGear(item,itemDefs)&&!MareAkuma.isFruit(item,itemDefs))return 0;const slot=MareAkuma.isFruit(item,itemDefs)?'akuma_no_mi':itemBase(item).slot,before={...game,equipment:{...game.equipment,[slot]:null}},after={...game,equipment:{...game.equipment,[slot]:item}};return getDerived(after).power-getDerived(before).power;}
   function tooltipItem(item,inspection=null){
     if(!item)return null;
@@ -3586,6 +3587,50 @@
     const def=itemBase(item),eq=hasEquipped(item),id=escapeHTML(item.id),classLabel=['visual_completo_luffy','visual_completo_coby'].includes(def.id)?'Todas as classes':'Exclusivo de Espadachim';
     return '<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon">'+itemIcon(item.def,def.name)+'</div><div><h3>'+escapeHTML(def.name)+'</h3><small>Visual Completo · '+classLabel+'</small></div></div><p class="op-cosmetic-scope">Cosmético — altera apenas a aparência</p><div class="op-detail-box"><p>'+escapeHTML(def.description)+'</p></div><div class="op-item-actions">'+(eq?'<button type="button" class="op-action primary" data-unequip="visual_completo" '+(game.inventory.length>=BAG_CAPACITY?'disabled':'')+'>RETIRAR</button>':'<button type="button" class="op-action primary" data-equip="'+id+'" '+(MareVisualCompleto.canEquip(game,def)?'':'disabled')+'>EQUIPAR</button>')+'<button type="button" class="op-action secondary" data-inv-lock="'+id+'">'+(item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</button></div></div>';
   }
+  function pointResetStatus(itemId){
+    const inPort=scene==='lobby'&&(!ONLINE_GAME||ONLINE_GAME.data?.online.world?.mapId==='lobby'&&ONLINE_GAME.data?.online.world?.area===null);
+    const plan=MarePointReset.inspect(game,itemId,itemDefs,{inPort});
+    let message=plan.message;
+    if(!message&&ONLINE_GAME&&(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending))message='Aguarde a sincronização do personagem.';
+    if(!message&&!ONLINE_GAME&&(suppressSave||!saveWriter.owner||!saveWriter.exclusive))message='Esta janela não pode salvar alterações no personagem.';
+    return {...plan,inPort,ok:!message,message,fingerprint:JSON.stringify([plan.fingerprint,message])};
+  }
+  function pointResetDetail(item){
+    const def=itemBase(item),plan=pointResetStatus(item.id),id=escapeHTML(item.id);
+    const effect=plan.talents?'PT a devolver':'Pontos a devolver';
+    return `<div class="op-detail-wrap op-point-reset-detail"><div class="op-detail-head"><div class="op-detail-icon rarity-${def.rarity}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(def.name)}</h3><small>Consumível · Quantidade: ${MareInventoryBatch.quantity(item)}</small></div></div><div class="op-detail-box"><p>${escapeHTML(def.description)}</p></div><div class="op-effect-list"><div><span>${effect}</span><b>${fmt(plan.refund||0)}</b></div><div><span>Consumo</span><b>1 item</b></div></div><p>Use no Lobby. Não negociável.</p>${plan.talents?'':'<p>A distribuição automática será desligada para você escolher a nova distribuição.</p>'}${plan.message?MareUI.notice({text:plan.message,tone:'info'}):''}<div class="op-item-actions"><button type="button" class="op-action primary" data-use-point-reset="${id}" ${plan.ok?'':'disabled'}>USAR ITEM</button><button type="button" class="op-action secondary" data-inv-lock="${id}" aria-pressed="${Boolean(item.locked)}">${item.locked?'DESBLOQUEAR':'BLOQUEAR'}</button></div></div>`;
+  }
+  function pointResetSummary(itemId){
+    const plan=pointResetStatus(itemId);
+    return {title:plan.definition?.name||'Redistribuir pontos',acceptLabel:'USAR 1 ITEM',
+      subject:{name:plan.definition?.name||'Item indisponível',icon:plan.definition?.icon_path},
+      costs:[{name:plan.definition?.name||'Consumível',icon:plan.definition?.icon_path,needed:1,available:plan.quantity||0,remaining:Math.max(0,(plan.quantity||0)-1)}],
+      changes:[{name:'Pontos investidos',before:plan.refund||0,after:0},{name:'Pontos disponíveis',before:plan.available||0,after:plan.total||0}],
+      result:plan.talents?'Todos os PT investidos nesta classe voltarão a ficar disponíveis.':'Todos os pontos de atributos investidos voltarão a ficar disponíveis.',
+      notice:plan.talents?'Consome uma unidade do item.':'Consome uma unidade do item e desliga a distribuição automática.',
+      error:plan.message,fingerprint:plan.fingerprint};
+  }
+  async function consumePointReset(itemId,fingerprint){
+    const plan=pointResetStatus(itemId);
+    if(!plan.ok||plan.fingerprint!==fingerprint){toast(plan.message||'Os dados mudaram. Confira novamente antes de usar.','danger');return false;}
+    if(ONLINE_GAME){if(!await onlineItemCommand(plan.action,{itemId}))return false;}
+    else{
+      const result=MarePointReset.consume(game,itemId,itemDefs,{inPort:plan.inPort,persist:next=>{
+        const derived=getDerived(next,null);next.hp=Math.min(next.hp,derived.maxHP);next.energy=Math.min(next.energy,derived.maxEnergy);
+        return persistDungeonState(next);
+      }});
+      if(!result.ok){toast(result.message,'danger');return false;}
+      game=result.state;
+    }
+    if(plan.talents){session.talents=MareTalentCombat.create();talentDraft=null;talentSelection=null;talentDraftSeq=game.talentSeq;}
+    else{attributeDraft=MareCharacters.empty();attributeBuildPreview=null;allocationMessage='Todos os pontos de atributos estão disponíveis para redistribuição.';}
+    updateUI();renderPanel();toast(plan.refund+(plan.talents?' PT devolvidos.':' pontos de atributos devolvidos.'),'good');return true;
+  }
+  function requestPointReset(itemId){
+    let quote=pointResetSummary(itemId);
+    if(quote.error){toast(quote.error,'danger');return;}
+    showConfirmation(quote.title,'Confira os pontos que serão devolvidos e o item consumido.',()=>consumePointReset(itemId,quote.fingerprint),'USAR 1 ITEM',false,()=>{quote=pointResetSummary(itemId);return quote;});
+  }
   function inventoryDetail(sel){
     if(!sel)return `<div class="op-detail-wrap op-detail-empty"><div class="op-detail-icon empty">${inventoryIcon('search')}</div><div><h3>Nenhum item selecionado</h3><small>Escolha um item da mochila ou um slot equipado.</small></div><p>Use os filtros centrais para localizar armas, armaduras, consumíveis e materiais.</p></div>`;
     if(sel.kind==='potion'||sel.kind==='material'){
@@ -3617,6 +3662,7 @@
       return '<div class="op-detail-wrap op-fragment-detail"><div class="op-detail-head"><div class="op-detail-icon rarity-'+def.rarity+'">'+itemIcon(sel.item.def,def.name)+'</div><div><h3>'+escapeHTML(def.name)+'</h3><small>Material · Rank '+def.rank+' · '+rarityNames[def.rarity]+'</small></div></div><dl class="op-fragment-facts"><div><dt>Quantidade nesta pilha</dt><dd>'+MareBossDungeons.quantity(sel.item)+'</dd></div><div><dt>Vínculo</dt><dd>'+(MareBossDungeons.bound(sel.item)?(own?'Este personagem':'Outro personagem'):'Sem vínculo')+'</dd></div></dl><p>Material de formação de Akuma no Mi.</p>'+(recipe?'<section class="op-detail-box"><h4>FORMAÇÃO · RANK '+recipe.rank+'</h4><dl class="op-fragment-facts"><div><dt>Fragmentos necessários</dt><dd>'+recipe.quantity+'</dd></div><div><dt>Disponíveis para consumo</dt><dd>'+count+'</dd></div></dl><p>Uma Akuma aleatória Rank '+recipe.resultRank+'. O resultado '+(formation.remaining?'será vinculado se algum fragmento consumido for vinculado.':formation.bound?'será vinculado ao personagem.':'será negociável.')+'</p><small>Pilhas bloqueadas ou de outro personagem não entram no consumo.</small></section>':'<p>Receita ainda não disponível para este rank.</p>')+(!own?'<p role="status">Este material não pode ser utilizado por este personagem.</p>':'')+'<div class="op-actions">'+(recipe?'<button type="button" class="op-action primary" data-form-rank="'+def.rank+'" data-form-akuma="'+game.bossDungeons.seq+'" '+(canForm?'':'disabled')+'>'+itemIcon(sel.item.def,def.name)+'<span>FORMAR AKUMA</span></button>':'')+(game.bossDungeons.reveal?'<button type="button" class="op-action" data-akuma-reveal-open>CONFERIR FRUTA FORMADA</button>':'')+'<button type="button" class="op-action secondary" data-inv-lock="'+escapeHTML(sel.item.id)+'">'+inventoryIcon(sel.item.locked?'unlock':'lock')+'<span>'+(sel.item.locked?'DESBLOQUEAR':'BLOQUEAR')+'</span></button></div></div>';
     }
     if(itemBase(sel.item).kind==='haki-fragment'){const def=itemBase(sel.item);return '<div class="op-detail-wrap"><h3>'+escapeHTML(def.name)+'</h3>'+MareHakiUI.icon('fragment-'+def.branch)+'<p>Material · Quantidade: '+MareHakiProgression.qty(sel.item)+'</p><p>'+escapeHTML(def.description)+'</p><button type="button" data-panel="haki">ABRIR HAKI</button><button type="button" data-inv-lock="'+escapeHTML(sel.item.id)+'">'+(sel.item.locked?'Desbloquear':'Bloquear')+'</button></div>';}
+    if(MarePointReset.isReset(itemBase(sel.item)))return pointResetDetail(sel.item);
     if(['change-class','change-faction'].includes(itemBase(sel.item).kind)){
       const {item}=sel,def=itemBase(item),byClass=def.kind==='change-class';
       const options=byClass?classes:factions,key=byClass?'classId':'factionId',current=game[key];
@@ -3812,8 +3858,10 @@
     if(characterTab==='hierarchy'){honorsHeader('hierarchy');renderHierarchy(body);return;}
     if(characterTab==='status'){renderCharacter(body);return;}
     if(characterTab==='talents'){
-      talentDraft=talentDraft||JSON.parse(JSON.stringify(MareTalents.buildFor(game)));
-      body.innerHTML=MareTalentUI.render({game,draft:talentDraft,selected:selectedTalent,message:talentMessage,escapeHTML,canReset:scene==='lobby'});MareTalentUI.mount(body);return;
+      if(!talentDraft||talentDraftSeq!==game.talentSeq)talentSelection=null;
+      talentDraft=JSON.parse(JSON.stringify(MareTalents.buildFor(game)));talentDraftSeq=game.talentSeq;
+      const busy=talentCommitPending||!!(ONLINE_GAME&&(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending));
+      body.innerHTML=MareTalentUI.render({game,draft:talentDraft,selected:selectedTalent,armed:talentSelection?.nodeId,busy,message:talentMessage,escapeHTML});MareTalentUI.mount(body);return;
     }
     if(characterTab==='swords'){
       const complete=new Set(game.inventory.filter(i=>!i.locked&&itemBase(i).kind==='sword-collection').map(i=>itemBase(i).swordId));
@@ -3843,6 +3891,32 @@
     const result=MareTalents.commit(game,command);
     if(!result.ok){talentMessage=result.message;renderPanel();return false;}
     if(storeTalentChange(result.state)){talentDraft=JSON.parse(JSON.stringify(MareTalents.buildFor(game)));talentDraftSeq=game.talentSeq;talentMessage='Talentos aplicados. Os bônus passivos já estão ativos.';renderPanel();return true;}return false;
+  }
+  async function activateTalent(nodeId,inspectOnly=false){
+    if(talentCommitPending)return false;
+    if(ONLINE_GAME&&(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)){talentSelection=null;return false;}
+    const saved=MareTalents.buildFor(game),plan=MareTalents.invest(game,saved,nodeId);
+    const armed=selectedTalent===nodeId&&talentSelection?.nodeId===nodeId&&talentSelection.classId===game.classId&&talentSelection.seq===game.talentSeq;
+    selectedTalent=nodeId;talentDraft=JSON.parse(JSON.stringify(saved));talentDraftSeq=game.talentSeq;
+    if(!plan.ok){talentSelection=null;talentMessage=plan.message;renderPanel();return false;}
+    const cost=MareTalents.spent(plan.build)-MareTalents.spent(saved);
+    if(inspectOnly||!armed){
+      talentSelection={nodeId,classId:game.classId,seq:game.talentSeq};
+      talentMessage='Confira o benefício. Clique novamente neste talento ou em Confirmar '+cost+' PT para aplicar.';
+      renderPanel();return false;
+    }
+    const command={classId:game.classId,expectedSeq:game.talentSeq,build:plan.build};
+    talentSelection=null;talentCommitPending=true;talentMessage='Confirmando talento…';renderPanel();
+    try{
+      const applied=await confirmTalents(command);
+      if(!applied&&talentMessage==='Confirmando talento…')talentMessage='Confirmação não concluída. Aguarde a sincronização e selecione o talento novamente.';
+      return applied;
+    }catch{
+      talentMessage='Não foi possível concluir a confirmação. Selecione o talento novamente após a sincronização.';return false;
+    }finally{
+      talentCommitPending=false;talentSelection=null;renderPanel();
+      if(currentPanel==='character'&&characterTab==='talents')$('dialogBody').querySelector(matchMedia('(max-width:760px)').matches?'[data-talent-add="'+nodeId+'"]':'[data-talent-select="'+nodeId+'"]')?.focus({preventScroll:true});
+    }
   }
   function showConfirmation(title,message,accept,acceptLabel='RECOMEÇAR',danger=true,describe=null,styleClass=''){
     if(document.querySelector('.confirmation-overlay'))return;
@@ -5571,6 +5645,11 @@ function applySceneHudLayout(){
   $('autoToggle').addEventListener('click',()=>{if(scene!=='hunt'||!game)return;if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.auto',{enabled:!ONLINE_GAME.data.online.battle.auto});return;}autoPlay=!autoPlay;if(autoPlay){travelPath=[];lobbyDestination=null;lobbyAction=null;pursuit.delete(world.hero);}toast(autoPlay?'Auto-caçada retomada.':'Auto-caçada pausada.');updateUI();});
   $('hakiKing').addEventListener('click',castHakiKing);
   for(const key of ['1','2','3'])$('skill'+key).addEventListener('click',()=>void useFruitSkill(true,key));for(const i of [0,1])$('classSkill'+(i+1)).addEventListener('click',()=>useSkill(i,true));$('zoanTransform').addEventListener('click',()=>void toggleZoanTransform());$('usePotion').addEventListener('click',()=>usePotion(true));$('useManaPotion').addEventListener('click',()=>usePotion(true,'mana'));
+  document.addEventListener('keydown',e=>{
+    if(e.repeat&&['Enter',' '].includes(e.key)&&e.target.closest('[data-talent-select],[data-talent-add]')){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  },true);
   document.addEventListener('click',e=>{
     const captainTrigger=e.target.closest('[data-captain-menu-trigger]');
     if(captainTrigger){toggleCaptainMenu();return;}
@@ -5667,11 +5746,8 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-character-tab]');if(b){if(b.dataset.characterTab==='haki'){openPanel('haki');return;}characterTab=b.dataset.characterTab;attributeDraft=MareCharacters.empty();talentDraft=null;selectedTalent=null;talentMessage='';talentDraftSeq=game.talentSeq;renderPanel();$('characterTabs')?.querySelector('[data-character-tab="'+characterTab+'"]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-achievement-category]');if(b){achievementCategory=b.dataset.achievementCategory;renderPanel();$('dialogBody').querySelector('[data-achievement-category="'+achievementCategory+'"]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-achievement-claim]');if(b&&!b.disabled){if(ONLINE_GAME){void claimOnlineAchievement(b.dataset.achievementClaim);return;}const result=MareAchievements.claim(game,b.dataset.achievementClaim,{power:getDerived(game,null).power});if(!result.ok){talentMessage=result.message;renderPanel();return;}if(storeTalentChange(result.state)){talentMessage='+'+result.points+' PT resgatados. A recompensa foi registrada no diário.';talentDraft=null;talentDraftSeq=game.talentSeq;MareTalentUI.refreshAchievements($('dialogBody'),game,talentMessage);const card=$('dialogBody').querySelector('[data-achievement-id="'+b.dataset.achievementClaim+'"]');if(card){card.tabIndex=-1;card.focus({preventScroll:true});}}return;}
-    b=e.target.closest('[data-talent-select]');if(b){selectedTalent=b.dataset.talentSelect;talentMessage='';if(!e.shiftKey){const plan=MareTalents.invest(game,talentDraft,selectedTalent);if(plan.ok){talentDraft=plan.build;talentMessage='Prévia atualizada. Confirme para aplicar.';}else talentMessage=plan.message;}renderPanel();if(matchMedia('(max-width:760px)').matches)$('dialogBody').querySelector('.talent-inspector')?.scrollIntoView({block:'nearest'});else $('dialogBody').querySelector('[data-talent-select="'+selectedTalent+'"]')?.focus({preventScroll:true});return;}
-    b=e.target.closest('[data-talent-add]');if(b&&!b.disabled){const plan=MareTalents.invest(game,talentDraft,b.dataset.talentAdd);if(plan.ok){talentDraft=plan.build;talentMessage='Prévia atualizada. Confirme para aplicar.';}else talentMessage=plan.message;renderPanel();const add=$('dialogBody').querySelector('[data-talent-add="'+b.dataset.talentAdd+'"]:not(:disabled)');add?.focus({preventScroll:true});return;}
-    if(e.target.closest('[data-talent-cancel]')){talentDraft=null;talentMessage='Prévia descartada. Seus pontos foram preservados.';renderPanel();return;}
-    if(e.target.closest('[data-talent-confirm]')){if(MareTalents.spent(talentDraft)<=MareTalents.spent(MareTalents.buildFor(game)))return;const command={classId:game.classId,expectedSeq:talentDraftSeq,build:JSON.parse(JSON.stringify(talentDraft))};showConfirmation('Aplicar talentos','Confira os nós alterados e as graduações previstas.',()=>confirmTalents(command),'APLICAR TALENTOS',false,()=>MareOperationSummary.talents(game,command));return;}
-    if(e.target.closest('[data-talent-reset]')){if(scene!=='lobby')return;const command={classId:game.classId,expectedSeq:game.talentSeq};showConfirmation('Redefinir talentos desta classe?','Todos os PT desta árvore voltarão a ficar disponíveis. Seus equipamentos, atributos e outras classes serão preservados.',async()=>{if(ONLINE_GAME){if(!await onlineItemCommand('talents.reset',{}))return false;talentDraft=null;talentDraftSeq=game.talentSeq;talentMessage='Pontos devolvidos pelo servidor.';renderPanel();return true;}if(scene==='lobby'&&storeTalentChange(MareTalents.reset(game))){session.talents=MareTalentCombat.create();talentDraft=null;talentDraftSeq=game.talentSeq;talentMessage='Pontos devolvidos para esta classe.';renderPanel();}},'REDEFINIR',false,()=>{const m=MareOperationSummary.talentReset(game,command);if(scene!=='lobby')m.error='Retorne ao porto para redefinir os talentos.';return m;});return;}
+    b=e.target.closest('[data-talent-select]');if(b&&!b.disabled){void activateTalent(b.dataset.talentSelect,e.shiftKey);if(matchMedia('(max-width:760px)').matches)$('dialogBody').querySelector('.talent-inspector')?.scrollIntoView({block:'nearest'});else $('dialogBody').querySelector('[data-talent-select="'+selectedTalent+'"]')?.focus({preventScroll:true});return;}
+    b=e.target.closest('[data-talent-add]');if(b&&!b.disabled){void activateTalent(b.dataset.talentAdd);$('dialogBody').querySelector('[data-talent-add="'+b.dataset.talentAdd+'"]:not(:disabled)')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-inventory-forge]');if(b&&!b.disabled){const item=getInventoryItem(b.dataset.inventoryForge);if(!MareForge.isGear(item,itemDefs))return;inventoryForgeReturn={ui:{...inventoryUI},selected:currentPanel==='inventory'?selectedItem:item.id,scroll:['.op-grid-wrap','.op-detail-content','.op-character-panel','.op-body-grid'].map(selector=>[selector,$('dialogBody').querySelector(selector)?.scrollTop||0])};forgeUI.itemId=item.id;forgeSlot=itemBase(item).slot;forgeUI.tab='upgrade';forgeUI.socket=0;forgeUI.filters={};forgeUI.page=0;forgeOutcome=null;openPanel('forge');return;}
     b=e.target.closest('[data-panel]');if(b){if(b.hasAttribute('data-modes-menu-trigger')||b.hasAttribute('data-character-menu-trigger'))return;openPanel(b.dataset.panel);if(b.id==='attributePointsHud'){characterTab='status';renderPanel();}return;}
     b=e.target.closest('[data-close-panel]');if(b){closePanel();return;}
@@ -5807,6 +5883,7 @@ function applySceneHudLayout(){
 
     b=e.target.closest('[data-haki-node]');if(b){hakiSelected=b.dataset.hakiNode;renderPanel();return;}
     b=e.target.closest('[data-haki-invest]');if(b&&!b.disabled&&!hakiInvesting){const id=b.dataset.hakiInvest,seq=Number(b.dataset.hakiSeq),node=MareHakiProgression.byId[id];showConfirmation('Confirmar graduação','Confira a graduação e os fragmentos deste ramo.',async()=>{if(hakiInvesting)return;hakiInvesting=true;try{if(ONLINE_GAME)return await onlineItemCommand('haki.invest',{nodeId:id,expectedSeq:seq});const r=MareHakiProgression.invest(game,id,seq,itemDefs,next=>{if(node.final)Object.assign(next,MareAchievements.record(next,'hakiUnlocked',node.branch));localStorage.setItem(STORAGE_KEY,JSON.stringify(next));return true;});if(r.ok){game=r.state;toast(r.message,'good');}else toast(r.message,'danger');renderPanel();updateUI();return r.ok;}finally{hakiInvesting=false;}},'INVESTIR',false,()=>MareOperationSummary.haki(game,id,seq,itemDefs));return;}
+    b=e.target.closest('[data-use-point-reset]');if(b){if(!b.disabled)requestPointReset(b.dataset.usePointReset);return;}
     b=e.target.closest('[data-use-xp-boost],[data-use-drop-boost]');
     if(b){
       if(b.disabled)return;

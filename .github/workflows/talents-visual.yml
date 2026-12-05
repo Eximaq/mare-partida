@@ -9,6 +9,14 @@ on:
       - 'tests/talents-glass-browser.cjs'
       - 'assets/ui/talents-hd/**'
       - 'tests/talent-hd.test.cjs'
+      - 'point-reset.js'
+      - 'inventory-batch.js'
+      - 'item-catalog.js'
+      - 'assets/ui/items/reset/**'
+      - 'tests/talent-two-clicks.test.cjs'
+      - 'tests/point-reset-consumables.test.cjs'
+      - 'tests/point-reset-ui.test.cjs'
+      - 'tests/point-reset-browser.cjs'
       - 'talent-system.js'
       - 'talent-combat.js'
       - 'ultimate-system.js'
@@ -38,7 +46,7 @@ concurrency:
 jobs:
   talents:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       MARE_TALENT_EVIDENCE: /tmp/mare-talent-visual
     steps:
@@ -61,11 +69,12 @@ jobs:
           bash tools/install_ci_chromium.sh python -m playwright
       - name: Validar talentos e pacote público
         run: |
-          node --test tests/talent-system.test.cjs tests/talent-canvas.test.cjs tests/talent-hd.test.cjs tests/achievements-ultimates.test.cjs tests/ui-system.test.cjs
+          node --test tests/talent-system.test.cjs tests/talent-canvas.test.cjs tests/talent-hd.test.cjs tests/talent-two-clicks.test.cjs tests/point-reset-consumables.test.cjs tests/point-reset-ui.test.cjs tests/achievements-ultimates.test.cjs tests/ui-system.test.cjs
           python tools/build_pages.py --renderer-fixture
           python -m http.server 8123 --bind 127.0.0.1 > /tmp/mare-talent-http.log 2>&1 &
           sleep 2
           MARE_TEST_URL=http://127.0.0.1:8123/ MARE_QA_DIR=/tmp/mare-talent-visual/online node tests/talents-online-browser.cjs
+          MARE_TEST_URL=http://127.0.0.1:8123/ MARE_QA_DIR=/tmp/mare-talent-visual/reset node tests/point-reset-browser.cjs
           MARE_TEST_URL=http://127.0.0.1:8123/ python -X utf8 tests/talent_canvas_browser.py
           MARE_TEST_URL=http://127.0.0.1:8123/dist/ python -X utf8 tests/talent_visual_browser.py
           MARE_TEST_URL=http://127.0.0.1:8123/dist/ MARE_QA_DIR=/tmp/mare-talent-visual/glass node tests/talents-glass-browser.cjs

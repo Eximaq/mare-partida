@@ -3,7 +3,7 @@ import type {PoolClient} from 'pg';
 import {createRequire} from 'node:module';
 import {characterStateSchema,appearanceSchema,preferencesSchema,type OriginalInventory} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
-import {attributeView} from './attributes.js';
+import {attributeView,hasAttributeResets} from './attributes.js';
 import {talentView} from './talents.js';
 import {fruitView} from './fruits.js';
 import {hakiView} from './haki.js';
@@ -28,6 +28,7 @@ export async function readPublicProfileInputs(c:PoolClient,id:string){
 async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializeProfile:boolean,includeCosmetics:boolean){
  const unique=[...new Set(ids)];if(unique.length>4)throw new RangeError('combat_batch_too_large');
  const result=new Map<string,CombatInputs>();if(!unique.length)return result;
+ const hasResets=await hasAttributeResets(c);
  const rows=(await c.query(`SELECT ch.id,ch.class_id,ch.faction_id,ch.state_version::float8 version,
  to_regclass('mare_game.kingdom_war_grants') IS NOT NULL territory_available,
  to_regclass('mare_game.character_professions') IS NOT NULL crew_benefits_available,
@@ -38,8 +39,8 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
  ${includeCosmetics?"to_jsonb(pr)->'cosmetics'->'equipped' cosmetics,":''}
  (SELECT jsonb_build_object('strength',coalesce(sum(strength),0),'dexterity',coalesce(sum(dexterity),0),
  'vitality',coalesce(sum(vitality),0),'intelligence',coalesce(sum(intelligence),0),'spirit',coalesce(sum(spirit),0))
- FROM mare_game.character_attribute_ledger WHERE character_id=ch.id) allocated,
- (SELECT request_id FROM mare_game.character_attribute_ledger WHERE character_id=ch.id ORDER BY version_before DESC LIMIT 1) last_request_id,
+ FROM mare_game.character_attribute_ledger WHERE character_id=ch.id${hasResets?' AND version_before>COALESCE(ar.version_before,-1)':''}) allocated,
+ ${hasResets?'COALESCE(':''}(SELECT request_id FROM mare_game.character_attribute_ledger WHERE character_id=ch.id${hasResets?' AND version_before>COALESCE(ar.version_before,-1)':''} ORDER BY version_before DESC LIMIT 1)${hasResets?',ar.request_id)':''} last_request_id,
  (SELECT coalesce(sum(points),0)::int FROM mare_game.achievement_claims WHERE character_id=ch.id) bonus,
  ARRAY(SELECT fruit_id FROM mare_game.fruit_registrations WHERE character_id=ch.id ORDER BY fruit_id) registered
  FROM mare_game.characters ch JOIN mare_game.character_progression p ON p.character_id=ch.id
@@ -49,6 +50,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
  LEFT JOIN mare_game.character_talents t ON t.character_id=ch.id
  LEFT JOIN mare_game.talent_legacy_allowances a ON a.character_id=ch.id
  LEFT JOIN mare_game.character_profile pr ON pr.character_id=ch.id
+ ${hasResets?'LEFT JOIN LATERAL (SELECT request_id,version_before FROM mare_game.character_attribute_resets WHERE character_id=ch.id ORDER BY version_before DESC LIMIT 1) ar ON true':''}
  WHERE ch.id=ANY($1::uuid[])`,[unique])).rows;
  const territorial=await territoryBenefits(c,unique,rows[0]?.territory_available===true);
  const benefits=await readCrewBenefitsForCharacters(c,unique,rows[0]?.crew_benefits_available===true);

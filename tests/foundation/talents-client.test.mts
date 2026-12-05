@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url),source=readFileSync(new URL('../../
 const session=require('../../apps/account-client/game-session.js');
 function extract(name:string){const m=new RegExp('  (?:async )?function '+name+'\\(').exec(source)!;assert(m);const rest=source.slice(m.index+m[0].length),next=rest.search(/\n  (?:async )?function /);return source.slice(m.index,m.index+m[0].length+next);}
 test('pending talent intents survive reload only when bounded and free of client authority fields',()=>{
- const b={nodes:{'sword-0-0':1},keystone:null,ultimate:null};assert(session.validIntent('talents.commit',{build:b}));assert(session.validIntent('talents.reset',{}));
+ const b={nodes:{'sword-0-0':1},keystone:null,ultimate:null};assert(session.validIntent('talents.commit',{build:b}));assert(session.validIntent('talents.reset',{itemId:'reset-token:1'}));assert(!session.validIntent('talents.reset',{}));
  for(const payload of [{build:b,points:999},{build:{...b,cooldowns:{}}},{build:{...b,nodes:{'sword-0-0':99}}},{build:{...b,nodes:[]}}])assert(!session.validIntent('talents.commit',payload));
 });
 test('online talent confirmation sends only the build and never writes a browser save',async()=>{

@@ -9,12 +9,16 @@ on:
       - 'apps/game-server/**'
       - 'apps/account-client/game-session.js'
       - '*event*'
+      - 'god-valley-*'
+      - 'assets/ui/war-v4/**'
+      - 'index.html'
       - 'weekly-boss-*'
       - 'prison-system.js'
       - 'world-battle.cjs'
       - 'notification-system.js'
       - 'tests/**'
       - '.github/workflows/event-schedule-hud.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -73,3 +77,37 @@ jobs:
           tests/integration/server-impel-hd-scene.test.mts
           tests/integration/server-frame.test.mts
           tests/integration/server-game-client.test.mts
+
+  god-valley-hover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-playwright-1.63.0
+      - name: Preparar navegador isolado
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mare-god-valley-browser" --ignore-scripts playwright@1.63.0
+          bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-god-valley-browser/node_modules/.bin/playwright"
+      - name: Inscrição e cancelamento visíveis ao passar o mouse
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/god-valley-hover-evidence
+          NODE_PATH: ${{ runner.temp }}/mare-god-valley-browser/node_modules
+        run: python tests/run_honors_hd_browser.py tests/god-valley-hover-browser.cjs --offline
+      - name: Capturas do hover de God Valley
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: god-valley-hover-capturas
+          path: ${{ runner.temp }}/god-valley-hover-evidence/
+          if-no-files-found: warn
+          retention-days: 3

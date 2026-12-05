@@ -1264,6 +1264,10 @@
   if(visuals?.cobyDefinition)itemDefs.push(visuals.cobyDefinition); // Append only: index 251.
   const hierarchy=root.MareHierarchy||(typeof module!=='undefined'?require('./hierarchy-system.js'):null);
   if(hierarchy)itemDefs.push(hierarchy.coin);
+  itemDefs.push(
+    {id:'reset-talents',name:'Redefinição de Talentos',kind:'reset-talents',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/items/reset/talent-reset.png',description:'Devolve todos os pontos investidos nos talentos da classe atual. Uso no Lobby. Consumido ao redefinir.',tradable:false},
+    {id:'reset-attributes',name:'Redistribuição de Atributos',kind:'reset-attributes',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/items/reset/attribute-reset.png',description:'Devolve todos os pontos de atributos investidos no personagem e desativa a distribuição automática. Uso no Lobby. Consumido ao redistribuir.',tradable:false},
+  ); // Append only: indices 253 and 254 preserve every existing saved definition.
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
