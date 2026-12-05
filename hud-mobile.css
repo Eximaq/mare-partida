@@ -376,7 +376,20 @@ body.chat-open #app.hud-nautical > #toastContainer { bottom: calc(100dvh - var(-
   & .op-inventory-shell[data-mobile-section=equipment] .op-panel:not(.op-character-panel),
   & .op-inventory-shell[data-mobile-section=bag] .op-panel:not(.op-bag-panel),
   & .op-inventory-shell[data-mobile-section=detail] .op-panel:not(.op-detail-panel) { display: none; }
+  /* Keep the selected detail panel inside the usable height. Its content
+     scrolls independently, so expanding item information preserves actions. */
+  & .op-inventory-shell[data-mobile-section=detail] .op-body-grid {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    overflow: hidden;
+  }
   & :is(.op-character-panel, .op-bag-panel, .op-detail-panel) { min-width: 0; max-height: none; }
+  & .op-inventory-shell[data-mobile-section=detail] .op-detail-panel {
+    align-self: stretch;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+  }
   & .op-character-panel .op-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
   & .op-panel-head { flex-wrap: wrap; gap: 5px; }
   & .op-tool-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; }

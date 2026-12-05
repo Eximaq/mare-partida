@@ -189,6 +189,8 @@
 }
 @media (max-width:760px) {
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window {padding:7px;max-height:calc(100dvh - 88px)}
+ /* Without shortcuts, remove their empty grid row and its gap above the banner. */
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window-layout:not(:has(>.crew-shortcuts)) {grid-template-areas:"content";grid-template-rows:auto}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-banner {gap:7px;padding:7px;flex-wrap:wrap}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-banner>.crew-flag {width:35px;height:35px;flex-basis:35px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-banner-identity {flex:1 1 calc(100% - 110px)}

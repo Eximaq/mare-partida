@@ -45,7 +45,10 @@ with sync_playwright() as p:
  tip=q.locator('#gameTooltip')
  assert tip.is_visible() and 'zoan' in tip.inner_text().casefold() and 'supremo' in tip.inner_text().casefold()
  current=saved(q)
- assert current==before,{key:{'before':before.get(key),'after':current.get(key)} for key in sorted(set(before)|set(current)) if before.get(key)!=current.get(key)}
+ # The live clock and periodic autosave keep counting playtime during navigation.
+ # All other save fields, including HP and energy, must remain unchanged.
+ assert {k:v for k,v in current.items() if k!='totalPlay'}=={k:v for k,v in before.items() if k!='totalPlay'},{key:{'before':before.get(key),'after':current.get(key)} for key in sorted(set(before)|set(current)) if key!='totalPlay' and before.get(key)!=current.get(key)}
+ assert current['totalPlay']>=before['totalPlay'],{'before':before['totalPlay'],'after':current['totalPlay']}
  target.focus();assert tip.is_visible()
  box=tip.bounding_box();assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=1673 and box['y']+box['height']<=991
  select(q,'akuma_gura_gura');ready(q);q.mouse.move(1,1)

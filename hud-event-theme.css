@@ -1,19 +1,15 @@
-/* Approved nautical header proposal: local fonts, original ornament and existing palette. */
+/* Screen typography: normal-width letters, real variable weights and local delivery. */
 @font-face {
- font-family:'Kaizoku Cinzel';font-style:normal;font-weight:600;font-display:swap;
- src:url('assets/ui/fonts/events/cinzel-600-latin.woff2') format('woff2');
-}
-@font-face {
- font-family:'Kaizoku Barlow Semi Condensed';font-style:normal;font-weight:400;font-display:swap;
- src:url('assets/ui/fonts/events/barlow-semi-condensed-400-latin.woff2') format('woff2');
-}
-@font-face {
- font-family:'Kaizoku Barlow Semi Condensed';font-style:normal;font-weight:600;font-display:swap;
- src:url('assets/ui/fonts/events/barlow-semi-condensed-600-latin.woff2') format('woff2');
+ font-family:'Kaizoku Inter';font-style:normal;font-weight:100 900;font-display:swap;
+ src:url('assets/ui/fonts/interface/InterVariable.woff2') format('woff2');
 }
 :root {
- --kaizoku-heading:'Kaizoku Cinzel', Georgia, serif;
- --kaizoku-interface:'Kaizoku Barlow Semi Condensed', 'Alegreya Sans', sans-serif;
+ --kaizoku-interface:'Kaizoku Inter', 'Segoe UI', system-ui, sans-serif;
+ --kaizoku-heading:var(--kaizoku-interface);
+ --glass-type:var(--kaizoku-interface);
+ --rpg-font:var(--kaizoku-interface);
+ --rpg-heading:var(--kaizoku-heading);
+ --helm-engraving:var(--kaizoku-heading);
 }
 #app.hud-nautical, :is(.event-dialog, .gv-dialog) {
  --hud-heading:var(--kaizoku-heading);
@@ -22,6 +18,7 @@
  --event-heading:var(--kaizoku-heading);
  --adv-title:var(--kaizoku-heading);
  font-family:var(--kaizoku-interface);
+ font-optical-sizing:auto;
 }
 :is(#weeklyBossDialog, #swordEventDialog, #weeklyBossAdminDialog).event-dialog {
  --event-heading:var(--kaizoku-heading);

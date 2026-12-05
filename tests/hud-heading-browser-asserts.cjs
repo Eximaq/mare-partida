@@ -25,10 +25,10 @@ async function assertHudHeading(page, {name, header, title, close, dialog, text,
       infoFonts = (await cdp.send('CSS.getPlatformFontsForNode', {nodeId:body.nodeId})).fonts;
     }
   } finally { await cdp.detach(); }
-  assert(fonts.some(font => font.isCustomFont && font.glyphCount > 0 && /bitter/i.test(font.familyName)),
-    `${name}: heading must render the local Bitter face; actual faces: ${JSON.stringify(fonts)}`);
-  if (info) assert(infoFonts.some(font => font.isCustomFont && font.glyphCount > 0 && /barlow/i.test(font.familyName)),
-    `${name}: informational copy keeps the local Barlow face: ${JSON.stringify(infoFonts)}`);
+  assert(fonts.some(font => font.isCustomFont && font.glyphCount > 0 && /inter/i.test(font.familyName)),
+    `${name}: heading must render the local Inter face; actual faces: ${JSON.stringify(fonts)}`);
+  if (info) assert(infoFonts.some(font => font.isCustomFont && font.glyphCount > 0 && /inter/i.test(font.familyName)),
+    `${name}: informational copy uses the local Inter face: ${JSON.stringify(infoFonts)}`);
   const result = await page.evaluate(({header, title, close, dialog}) => {
     const heading = document.querySelector(header), label = document.querySelector(title);
     const box = heading.getBoundingClientRect(), windowBox = document.querySelector(dialog).getBoundingClientRect();
@@ -63,7 +63,7 @@ async function assertHudHeading(page, {name, header, title, close, dialog, text,
       fits:windowBox.left >= -1 && windowBox.right <= innerWidth + 1 && heading.scrollWidth <= heading.clientWidth + 1,
     };
   }, {header, title, close, dialog});
-  assert.equal(result.weight, '600', `${name}: heading uses the approved 600 weight`);
+  assert.equal(result.weight, '700', `${name}: heading uses the readable 700 weight`);
   assert.equal(result.semantic, text, `${name}: visual capitals preserve the semantic label`);
   assert.equal(result.rendered, text.toLocaleUpperCase('pt-BR'), `${name}: title is visually uppercase`);
   assert(result.decorations.some(value => value.includes('assets/ui/headers/vela-de-bordo.svg')), `${name}: the approved sail must be visible in the heading`);
