@@ -186,6 +186,8 @@
     background:#0d232b; color:var(--ivory); border:1px solid var(--line); box-shadow:none;
   }
   & .op-origin-row :is(span,b), & .op-detail-box blockquote {color:#d2cbb9}
+  & .op-point-reset-detail .op-effect-list span {color:var(--ivory); font-size:12px; line-height:1.4}
+  & .op-point-reset-detail .op-effect-list b {white-space:nowrap}
   & .op-detail-head:has(.op-detail-icon[class*="rarity-"]) h3 {color:var(--gold)}
   & .op-detail-head:has(.rarity-rare) small {color:#89d9ff}
   & .op-detail-head:has(.rarity-epic) small {color:#dab0ff}

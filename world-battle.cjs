@@ -249,6 +249,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Point-reset consumables append to the catalog without changing combat rules.
+ // Recognize only the exact live predecessor; preserve its entire battle state.
+ if(b.rulesHash==='f152466e34364c8d16398e22fe56c45d2afd2109313ccda7eb404d436da97bbb'){b.rulesHash=rulesHash;return;}
  if(b.rulesHash==='542963b7bc8bdd8f26070ff2dab115e53d206ee4d894c5c66c674f1e4ea9fa34')b.rulesHash=rulesHash;
  const previous=b.rulesHash;
  if(previous===previousModularMapsHash){applyCurrentEncounterBalance(b);b.rulesHash=rulesHash;}

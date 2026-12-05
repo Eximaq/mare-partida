@@ -3,13 +3,32 @@ const rules=createRequire(import.meta.url)('../../../../attribute-rules.js');
 import type {PoolClient} from "pg";
 import {attributeAllocationSchema,attributeSnapshotSchema,attributeKeys,type AttributeValues,type CharacterState} from "@mare/shared";
 import {AuthFault} from "../auth/errors.js";
+import {readWorld} from './world.js';
+import {readBattle,storeBattle} from './battle.js';
+import {readFighter} from './fighter.js';
+import {assertPointResetIdle,consumePointReset} from './point-resets.js';
+
+const resetSchemaClients=new WeakSet<PoolClient>();
+export async function hasAttributeResets(client:PoolClient){
+  if(resetSchemaClients.has(client))return true;
+  const present=!!(await client.query("SELECT to_regclass('mare_game.character_attribute_resets') present")).rows[0].present;
+  if(present)resetSchemaClients.add(client);
+  return present;
+}
 
 export async function readAttributes(client:PoolClient,id:string,state:CharacterState) {
-  const row=(await client.query<AttributeValues&{last_request_id:string|null}>(`SELECT coalesce(sum(strength),0)::int strength,
+  const hasResets=await hasAttributeResets(client);
+  // Historical-schema rehearsal still reads the original positive-only ledger.
+  const reset=hasResets?'SELECT request_id,version_before FROM mare_game.character_attribute_resets WHERE character_id=$1 ORDER BY version_before DESC LIMIT 1':'SELECT NULL::uuid request_id,-1::bigint version_before';
+  const row=(await client.query<AttributeValues&{last_request_id:string|null}>(`WITH latest_reset AS (${reset}),
+    active_allocations AS (SELECT * FROM mare_game.character_attribute_ledger WHERE character_id=$1
+      AND version_before>COALESCE((SELECT version_before FROM latest_reset),-1)),
+    recent_requests AS (SELECT request_id,version_before FROM active_allocations UNION ALL SELECT request_id,version_before FROM latest_reset)
+    SELECT coalesce(sum(strength),0)::int strength,
     coalesce(sum(dexterity),0)::int dexterity,coalesce(sum(vitality),0)::int vitality,
     coalesce(sum(intelligence),0)::int intelligence,coalesce(sum(spirit),0)::int spirit,
-    (SELECT request_id FROM mare_game.character_attribute_ledger WHERE character_id=$1 ORDER BY version_before DESC LIMIT 1) last_request_id
-    FROM mare_game.character_attribute_ledger WHERE character_id=$1`,[id])).rows[0]!;
+    (SELECT request_id FROM recent_requests ORDER BY version_before DESC LIMIT 1) last_request_id
+    FROM active_allocations`,[id])).rows[0]!;
   const {last_request_id,...allocated}=row;return {...attributeView(allocated,last_request_id,state),build:await readAttributeBuild(client,id)};
 }
 export function attributeView(row:AttributeValues,lastRequestId:string|null,state:CharacterState){
@@ -29,6 +48,32 @@ export async function allocateAttributes(client:PoolClient,id:string,requestId:s
   await client.query(`INSERT INTO mare_game.character_attribute_ledger
     (character_id,request_id,version_before,strength,dexterity,vitality,intelligence,spirit) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
     [id,requestId,state.version,...attributeKeys.map(k=>allocation[k])]);
+  return readAttributes(client,id,state);
+}
+
+export async function resetAttributes(client:PoolClient,id:string,requestId:string,state:CharacterState,itemId:string){
+  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
+  if(!await hasAttributeResets(client))
+    throw new AuthFault(503,'attribute_reset_unavailable');
+  const world=await readWorld(client,id);
+  if(!world||world.mapId!=='lobby'||world.area!==null)throw new AuthFault(409,'attribute_reset_port_only');
+  const battle=await readBattle(client,id);if(!battle)throw new AuthFault(409,'battle_not_started');
+  assertPointResetIdle(battle);
+  const before=await readAttributes(client,id,state);
+  if(!before.spent)throw new AuthFault(409,'attribute_build_unchanged');
+  await consumePointReset(client,id,state,requestId,itemId,'reset-attributes');
+  await client.query(`INSERT INTO mare_game.character_attribute_resets
+    (character_id,request_id,version_before,item_id,allocated_before,refunded) VALUES($1,$2,$3,$4,$5,$6)`,
+    [id,requestId,state.version,itemId,JSON.stringify(before.allocated),before.spent]);
+  await client.query('UPDATE mare_game.character_attribute_builds SET automatic=false,credits=$2 WHERE character_id=$1',[id,JSON.stringify(rules.empty())]);
+  // Resetting a build is not a heal and must not erase absolute cooldowns.
+  battle.talents=null;await storeBattle(client,id,battle);
+  const fighter=await readFighter(client,id,state);
+  battle.hp=Math.min(battle.hp,fighter.maxHp);
+  if(fighter.rulesetId==='original-character-v1')battle.energy=Math.min(battle.energy,fighter.stats.maxEnergy);
+  await storeBattle(client,id,battle);
+  const changed=await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1 AND state_version=$2 RETURNING id',[id,state.version]);
+  if(!changed.rowCount)throw new AuthFault(409,'state_version_conflict');
   return readAttributes(client,id,state);
 }
 

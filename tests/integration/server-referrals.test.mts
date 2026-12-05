@@ -101,9 +101,13 @@ test('verified referrals qualify once per account and deliver the three mileston
       client.release();
     }
     assert.equal((await service.characterState(guest,first.id)).level,20);
-    await pool.query('UPDATE mare_game.character_progression SET level=21 WHERE character_id=$1',[first.id]);
-    await pool.query('UPDATE mare_game.character_progression SET level=19 WHERE character_id=$1',[first.id]);
     token=(await service.login(inviter,'fixture')).token;
+    assert.deepEqual(await read(token),{...initial,registered:1,qualified:0});
+    await pool.query('UPDATE mare_game.character_progression SET level=49 WHERE character_id=$1',[first.id]);
+    assert.equal((await read(token)).qualified,0);
+    await pool.query('UPDATE mare_game.character_progression SET level=50 WHERE character_id=$1',[first.id]);
+    await pool.query('UPDATE mare_game.character_progression SET level=51 WHERE character_id=$1',[first.id]);
+    await pool.query('UPDATE mare_game.character_progression SET level=49 WHERE character_id=$1',[first.id]);
     assert.deepEqual(await read(token),{...initial,registered:1,qualified:1});
 
     for(let i=1;i<20;i++){
@@ -111,7 +115,7 @@ test('verified referrals qualify once per account and deliver the three mileston
       const flow=await service.startFlow('signup','guest-'+i+'@example.invalid','Fixture password only',binding,code);
       const {token:guest}=await service.callback(flow.token,binding,'test-code');
       const {id}=await create(guest,'Marujo'+i);
-      await pool.query('UPDATE mare_game.character_progression SET level=20 WHERE character_id=$1',[id]);
+      await pool.query('UPDATE mare_game.character_progression SET level=50 WHERE character_id=$1',[id]);
       if([5,10,20].includes(i+1))assert.equal((await read(token)).qualified,i+1);
     }
     const active=await character(token,'Capitã');

@@ -8,6 +8,7 @@ import {talentSnapshotSchema,talentBuildSchema,type CharacterState,type Characte
 import {AuthFault} from '../auth/errors.js';
 import {readWorld} from './world.js';
 import {readBattle,storeBattle} from './battle.js';
+import {assertPointResetIdle,consumePointReset} from './point-resets.js';
 const require=createRequire(import.meta.url),T=require('../../../../talent-system.js');
 export const talentRulesHash=createHash('sha256').update(['talent-system.js','talent-combat.js','ultimate-system.js'].map(f=>readFileSync(new URL('../../../../'+f,import.meta.url),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
 export async function readTalents(client:PoolClient,id:string,state:CharacterState){
@@ -33,6 +34,8 @@ export async function mutateTalents(client:PoolClient,id:string,input:CharacterC
  if(input.action==='talents.reset'){
   if(w.area!==null||w.mapId!=='lobby')throw new AuthFault(409,'talent_reset_port_only');
   if(!before.spent)throw new AuthFault(409,'talent_build_unchanged');
+  assertPointResetIdle(b);
+  await consumePointReset(client,id,state,input.requestId,input.payload.itemId,'reset-talents');
   after=T.empty();b.talents=null; // Absolute cooldowns deliberately survive a reset.
  }else{
   const parsed=talentBuildSchema.safeParse(input.payload.build);if(!parsed.success)throw new AuthFault(400,'invalid_request');

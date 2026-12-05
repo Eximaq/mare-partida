@@ -53,7 +53,7 @@
 .gv-register strong{font-size:15px;font-variant-numeric:tabular-nums}
 .gv-register p{font-size:12px;line-height:1.4;color:var(--gv-muted);margin:5px 0 0;max-width:40ch}
 .gv-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:43px;padding:9px 16px;border:1px solid #d6b476;border-radius:6px;background:#d4af3729;color:#ffdfa5;font:700 13px/1.25 "Source Sans 3","Segoe UI",sans-serif;cursor:pointer}
-.gv-button:hover:not(:disabled){background:#d4af3740;border-color:#f3d69e}
+.gv-button:hover:not(:disabled){background-color:#d4af3740;border-color:#f3d69e}
 .gv-button:disabled{opacity:.55;cursor:not-allowed}
 .gv-button.gv-secondary{color:var(--gv-muted);background:#ffffff06;border-color:var(--gv-line)}
 .gv-reason{margin:0;color:#d6c7ac;font-size:12px;line-height:1.4}

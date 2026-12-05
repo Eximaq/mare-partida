@@ -35,6 +35,8 @@ GRANT INSERT (character_id,level,request_id,experience_total,version_before) ON 
 
 GRANT SELECT ON mare_game.character_attribute_ledger TO mare_runtime;
 GRANT INSERT (character_id,request_id,version_before,strength,dexterity,vitality,intelligence,spirit) ON mare_game.character_attribute_ledger TO mare_runtime;
+GRANT SELECT ON mare_game.character_attribute_resets TO mare_runtime;
+GRANT INSERT (character_id,request_id,version_before,item_id,allocated_before,refunded) ON mare_game.character_attribute_resets TO mare_runtime;
 
 GRANT SELECT ON mare_game.item_catalog,mare_game.character_inventory,mare_game.character_equipment,mare_game.inventory_ledger TO mare_runtime;
 GRANT INSERT (character_id,item_id,quantity) ON mare_game.character_inventory TO mare_runtime;

@@ -50,7 +50,7 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       await page.locator('[data-tree-zoom=fit]').click();
       const node=page.locator('[data-talent-select=sword-0-0]');await node.focus();await node.click({modifiers:['Shift']});
       assert(await page.locator('.talent-inspector').isVisible());
-      assert(await page.locator('[data-talent-confirm]').isVisible());
+      assert(await page.locator('[data-talent-add]').isVisible());
       await page.screenshot({path:path.join(out,'talents-'+width+'.png')});
       if(width<=760){await page.locator('[data-talent-return]').click();assert(await page.locator('.talent-tree-panel').isVisible());}
     }

@@ -265,8 +265,8 @@ test("the exchange escrows both currencies, uses exact lots and returns only the
   const partial=await trade(buyer.id,accept);
   assert.equal(partial.status,'active');
   assert.equal(await ka(buyer.id),40);
-  assert.deepEqual(await balance(seller.id),[30000,0,0]);
-  assert.deepEqual(await balance(buyer.id),[45000,0,0]);
+  assert.deepEqual(await balance(pool, seller.id),[30000,0,0]);
+  assert.deepEqual(await balance(pool, buyer.id),[45000,0,0]);
   await assert.rejects(trade(buyer.id,accept),{message:'market_stale'});
   const cancel={kind:'exchange_cancel',listingId:offer.listingId,version:partial.version};
   await trade(seller.id,cancel);
@@ -274,13 +274,13 @@ test("the exchange escrows both currencies, uses exact lots and returns only the
   await assert.rejects(trade(seller.id,cancel),{message:'market_stale'});
   assert.equal(await ka(seller.id),60);
   const wanted=await trade(buyer.id,{kind:'exchange_publish',offered:'berry',berry:1000,kairoseki:3});
-  assert.deepEqual(await balance(buyer.id),[44000,0,0]);
+  assert.deepEqual(await balance(pool, buyer.id),[44000,0,0]);
   const indivisible={kind:'exchange_accept',listingId:wanted.listingId,version:wanted.version,lots:1};
   await assert.rejects(trade(seller.id,{...indivisible,lots:2}),{message:'market_invalid_quantity'});
   assert.equal((await trade(seller.id,indivisible)).status,'sold');
   assert.equal(await ka(seller.id),57);
   assert.equal(await ka(buyer.id),43);
-  assert.deepEqual(await balance(seller.id),[31000,0,0]);
+  assert.deepEqual(await balance(pool, seller.id),[31000,0,0]);
   const last=await trade(seller.id,{kind:'exchange_publish',offered:'kairoseki',berry:750,kairoseki:1});
   const buyLast={...indivisible,listingId:last.listingId,version:last.version};
   const race=await Promise.allSettled([trade(buyer.id,buyLast),trade(rival.id,buyLast)]);
@@ -363,11 +363,11 @@ test("item listings settle in their fixed denomination and older listings defaul
   assert.equal(purchase.fee,15);
   assert.equal(purchase.net,135);
   assert.equal(await ks(buyer.id),850);
-  assert.deepEqual(await balance(buyer.id),[20000,0,0]);
+  assert.deepEqual(await balance(pool, buyer.id),[20000,0,0]);
   assert.equal(await ks(seller.id),0);
   await market(pool,seller.id,{kind:'market_collect',saleId:direct.listingId});
   assert.equal(await ks(seller.id),135);
-  assert.deepEqual(await balance(seller.id),[0,0,0]);
+  assert.deepEqual(await balance(pool, seller.id),[0,0,0]);
   await assert.rejects(listingAction(pool,buyer.id,direct,'buy',{amount:150}),{message:'market_listing_closed'});
   const auction=await publish(pool,seller.id,auctionItem,{mode:'auction',minOffer:50,currency:'kairoseki'});
   const proposal=await listingAction(pool,buyer.id,auction,'offer',{amount:80});
@@ -377,5 +377,5 @@ test("item listings settle in their fixed denomination and older listings defaul
   await listingAction(pool,buyer.id,legacy,'buy',{amount:500});
   await market(pool,seller.id,{kind:'market_collect_all'});
   assert.equal(await ks(seller.id),135);
-  assert.deepEqual(await balance(seller.id),[450,0,0]);
+  assert.deepEqual(await balance(pool, seller.id),[450,0,0]);
  }));

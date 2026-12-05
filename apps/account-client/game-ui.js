@@ -313,6 +313,9 @@
     talent_build_invalid:'A árvore não atende aos pontos ou requisitos confirmados pelo servidor.',
     talent_build_unchanged:'Essa árvore já está vazia ou não contém novos investimentos.',
     talent_reset_port_only:'Retorne ao porto para redefinir seus talentos.',
+    attribute_reset_port_only:'Retorne ao porto para redistribuir seus atributos.',
+    attribute_build_unchanged:'Não há pontos de atributos investidos. O item foi preservado.',
+    attribute_reset_unavailable:'A redistribuição de atributos está temporariamente indisponível.',
     talents_unavailable:'Os talentos estão temporariamente indisponíveis.',
     inventory: "Inventário",
     shop: "Mercador do Porto",
@@ -463,7 +466,7 @@
       <button type="button" class="dialog-button" data-referral-view="purchases" aria-pressed="false">Indicações e Compras</button>
     </nav>
     <section data-referral-pane="links">
-    <p>Compartilhe seu link. Seus amigos recebem um Boost de Drop de 1 hora ao se cadastrar, e você desbloqueia recompensas quando eles chegam ao nível 20.</p>
+    <p>Compartilhe seu link. Seus amigos recebem um Boost de Drop de 1 hora ao se cadastrar, e você desbloqueia recompensas quando eles chegam ao nível 50.</p>
     <label for="referralLink">Seu link de indicação</label>
     <div class="referral-share">
       <input id="referralLink" type="url" readonly>
@@ -472,11 +475,11 @@
     <p class="referral-status" role="status"></p>
     <dl class="referral-counts">
       <div><dt>Amigos cadastrados</dt><dd data-count="registered">—</dd></div>
-      <div><dt>Amigos que atingiram o nível 20</dt><dd data-count="qualified">—</dd></div>
+      <div><dt>Amigos que atingiram o nível 50</dt><dd data-count="qualified">—</dd></div>
     </dl>
     <div class="referral-scale">
       <div class="referral-track">
-        <progress max="20" value="0" aria-label="Amigos que atingiram o nível 20"></progress>
+        <progress max="20" value="0" aria-label="Amigos que atingiram o nível 50"></progress>
         ${rewards.map(({milestone})=>`<span data-point="${milestone}" aria-hidden="true">${milestone}</span>`).join('')}
       </div>
     </div>

@@ -1,14 +1,14 @@
 'use strict';
 ((root)=>{
- const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','drop-boost','change-class','change-faction','commander-coin']);
+ const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','drop-boost','change-class','change-faction','commander-coin','reset-talents','reset-attributes']);
  const quantity=item=>item?.quantity??item?.qty??1;
- const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin']);
+ const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin','reset-talents','reset-attributes']);
  const stackLimit=99999;
  const isStackable=def=>consumableKinds.has(def?.kind);
  function stackKey(item,defs){
   const def=defs[item.def];
   if(!isStackable(def))return null;
-  const {id,origin,obtainedAt,qty,rarity,...traits}=item;
+  const {id,origin,obtainedAt,qty,quantity,rarity,...traits}=item;
   return JSON.stringify({...Object.fromEntries(Object.entries(traits).sort(([a],[b])=>a.localeCompare(b))),rarity:rarity??def.rarity});
  }
  function compact(inventory,defs,reserved=new Set()){
@@ -19,7 +19,8 @@
    const previous=index===undefined?null:result[index];
    if(previous&&quantity(previous)+quantity(item)<=stackLimit){
     const origin=previous.origin===item.origin?previous.origin:defs[item.def].kind==='pearl-box'?'Impel Down':'Origens variadas';
-    result[index]={...previous,qty:quantity(previous)+quantity(item),...(origin?{origin}:{})};
+    const {quantity:legacyQuantity,...canonical}=previous;
+    result[index]={...canonical,qty:quantity(previous)+quantity(item),...(origin?{origin}:{})};
    }else{
     if(key!==null)indices.set(key,result.length);
     result.push(item);
@@ -32,7 +33,7 @@
   const item=inventory[index],available=quantity(item);
   if(!item||!Number.isSafeInteger(count)||count<1||count>available)return null;
   const result=inventory.slice(),left=available-count;
-  if(left)result[index]={...item,qty:left};
+  if(left){const {quantity:legacyQuantity,...canonical}=item;result[index]={...canonical,qty:left};}
   else result.splice(index,1);
   return result;
  }

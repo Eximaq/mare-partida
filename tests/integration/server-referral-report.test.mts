@@ -17,7 +17,7 @@ test('event staff see referral cohorts and confirmed orders from the official re
  await pool.query('INSERT INTO mare_game.weekly_boss_operators(account_id,slot) VALUES($1,1)',[owner!.id]);
  await pool.query('INSERT INTO mare_game.economy_developers(account_id) VALUES($1)',[owner!.id]);
  await pool.query("INSERT INTO mare_game.account_referrals(inviter_account_id,invited_account_id,registered_at) VALUES($1,$2,'2026-10-01'),($1,$3,'2026-10-02')",[owner!.id,buyer!.id,pending!.id]);
- await pool.query('UPDATE mare_game.character_progression SET level=20 WHERE character_id=$1',[pending!.ch.id]);
+ await pool.query('UPDATE mare_game.character_progression SET level=50 WHERE character_id=$1',[pending!.ch.id]);
  const server=createHttpServer({isReady:async()=>true,handle:createAuthHandler({service,vault,origin:'https://localhost:9443',cookieSeconds:3600})});
  server.listen(0,'127.0.0.1');await once(server,'listening');
  const base='http://127.0.0.1:'+(server.address() as {port:number}).port+'/v1/events/referral-report';

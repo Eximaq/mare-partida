@@ -39,6 +39,7 @@ jobs:
       - name: Indicações, migrações e economia em PostgreSQL
         run: |
           node --import tsx --test --test-concurrency=1 tests/foundation/parallel-migration-history.test.mts tests/foundation/original-contracts.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-point-resets.test.mts tests/integration/server-referral-level.test.mts
           node --import tsx --test --test-concurrency=1 tests/integration/server-referrals.test.mts tests/integration/server-referral-report.test.mts tests/integration/server-market-transactions.test.mts
       - run: node tools/server-completeness.mts
       - run: npm run test:foundation
@@ -106,13 +107,15 @@ jobs:
           assert(world.navigation('orange').walkable(world.maps.orange.spawn.x,world.maps.orange.spawn.y));
           assert.equal(battle.create('alabasta',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,10);
           assert(world.navigation('alabasta').walkable(world.maps.alabasta.spawn.x,world.maps.alabasta.spawn.y));
-          assert.equal(getGameCatalog().items.length, 253);
+          assert.equal(getGameCatalog().items.length, 255);
           assert.equal(getGameCatalog().items[246]?.id, 'visual_completo_luffy');
           assert.equal(getGameCatalog().items[251]?.id, 'visual_completo_coby');
           assert.equal(getGameCatalog().items[252]?.id, 'commander-coin');
+          assert.equal(getGameCatalog().items[253]?.id, 'reset-talents');
+          assert.equal(getGameCatalog().items[254]?.id, 'reset-attributes');
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
-          assert.equal(getGameCatalog().rulesHash, '79cabd8fa7bda4a24fb57f669510682901bcc241da85b866dfb69ecb7cf07fa5');
+          assert.equal(getGameCatalog().rulesHash, 'e8bcc3ed858b36ab05a266d02d5e6f845fae763774f5d6a27e44009f68beab09');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);

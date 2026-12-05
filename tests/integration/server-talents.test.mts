@@ -11,7 +11,7 @@ import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {authDatabase} from './auth-support.mjs';
+import {authDatabase,seedKairoseki} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
 import {awardWorldLoot} from '../../apps/game-server/src/gameplay/inventory.js';
@@ -27,11 +27,16 @@ async function actor(service:any,classId='sword'){
  return {login,c,read,input,send,doit,setLease:(v:any)=>lease=v};
 }
 const build=(nodes:Record<string,number>={},keystone:string|null=null,ultimate:string|null=null)=>({nodes,keystone,ultimate});
+async function buyReset(a:Awaited<ReturnType<typeof actor>>,pool:pg.Pool){
+ await seedKairoseki(pool,a.c.id,7);await a.doit('kairoseki.buy',{product:'reset-talents'});
+ return (await a.read()).originalInventory.inventory.find((item:any)=>item.def===253).id;
+}
 
 test('talent intents accept a bounded build and never supplied points, identity, stats or cooldowns',()=>{
  const envelope={requestId:randomUUID(),expectedVersion:0,control:{epoch:1,token:'x'.repeat(43)}};
  assert(characterCommandSchema.safeParse({...envelope,action:'talents.commit',payload:{build:build({'sword-0-0':1})}}).success);
- assert(characterCommandSchema.safeParse({...envelope,action:'talents.reset',payload:{}}).success);
+ assert(!characterCommandSchema.safeParse({...envelope,action:'talents.reset',payload:{}}).success);
+ assert(characterCommandSchema.safeParse({...envelope,action:'talents.reset',payload:{itemId:'owned-reset-token'}}).success);
  for(const key of ['level','points','gold','accountId','classId','ownerId','talentCooldowns','stats'])assert(!characterCommandSchema.safeParse({...envelope,action:'talents.commit',payload:{build:build(),[key]:999}}).success);
  for(const nodes of [{'sword-0-0':11},{'sword-0-0':-1},{'sword-0-0':.5},{'__proto__-0-0':1}])assert(!characterCommandSchema.safeParse({...envelope,action:'talents.commit',payload:{build:build(nodes)}}).success);
 });
@@ -63,13 +68,14 @@ test('server validates class, branches, bridge and exclusive choices against its
 
 test('reset is port-only, refunds only talent budget and preserves persistent cooldowns and old receipts',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service);await pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,1)',[a.c.id]);await a.doit('talents.commit',{build:build({'sword-0-0':1})});
+ const itemId=await buyReset(a,pool);
  await pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{talentCooldowns}','{\"immortalUntil\":9999999999999}') WHERE character_id=$1",[a.c.id]);
  await a.doit('world.travel',{islandId:'dawn'});
- await assert.rejects(a.doit('talents.reset'),{code:'talent_reset_port_only'});
- await a.doit('world.return');const before=await a.read(),request=await a.input('talents.reset');
+ await assert.rejects(a.doit('talents.reset',{itemId}),{code:'talent_reset_port_only'});
+ await a.doit('world.return');const before=await a.read(),request=await a.input('talents.reset',{itemId});
  const [x,y]=await Promise.all([a.send(request),a.send(request)]);assert.deepEqual(x,y);
  const after=await a.read();assert.equal(after.talents.spent,0);assert.equal(after.talents.available,1);assert.equal(after.talents.revision,2);
- assert.equal(after.battle.talentCooldowns.immortalUntil,9999999999999);assert.deepEqual(after.originalInventory,before.originalInventory);assert.deepEqual(after.attributes,before.attributes);assert.equal(after.state.gold,before.state.gold);
+ assert.equal(after.battle.talentCooldowns.immortalUntil,9999999999999);assert.deepEqual(after.originalInventory,{...before.originalInventory,inventory:before.originalInventory.inventory.filter((item:any)=>item.id!==itemId)});assert.deepEqual(after.attributes,before.attributes);assert.equal(after.state.gold,before.state.gold);
 }));
 
 test('the real worker applies an earned poison build and persists its damage across transactions',async()=>authDatabase(async({service,pool})=>{
@@ -107,7 +113,7 @@ test('HTTP talent writes reject foreign characters, extra authority, CSRF omissi
  try{
   const input=await a.input('talents.commit',{build:build({'sword-0-0':1})});assert.equal((await send(input,a.login.token,a.c.id,false)).status,403);
   for(const key of ['points','level','ownerId','accountId','characterId','cooldowns'])assert.equal((await send({...input,payload:{...input.payload,[key]:a.c.id}})).status,400);
-  for(const id of [a.c.id,randomUUID()])assert.deepEqual(await send(await b.input('talents.reset'),b.login.token,id),{status:404,body:{error:'character_not_found'}});
+  for(const id of [a.c.id,randomUUID()])assert.deepEqual(await send(await b.input('talents.reset',{itemId:'foreign-token'}),b.login.token,id),{status:404,body:{error:'character_not_found'}});
   assert.equal((await send(input)).status,200);
   a.setLease(await service.acquireControl(a.login.token,a.c.id,input.control.epoch));assert.deepEqual(await send(input),{status:409,body:{error:'control_conflict'}});
   await service.logout(a.login.token,'all');assert.equal((await send(input)).status,401);
@@ -118,7 +124,7 @@ test('HTTP talent writes reject foreign characters, extra authority, CSRF omissi
 test('different concurrent purchases cannot overspend, and persistence failure rolls back build, stats and receipt',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service);await pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,1)',[a.c.id]);const first=await a.input('talents.commit',{build:build({'sword-0-0':1})}),other={...first,requestId:randomUUID(),payload:{build:build({'sword-1-0':1})}};
  const results=await Promise.allSettled([a.send(first),a.send(other)]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal((await a.read()).talents.spent,1);
- await a.doit('talents.reset');const before=await a.read(),request=await a.input('talents.commit',{build:build({'sword-0-0':1})});
+ await a.doit('talents.reset',{itemId:await buyReset(a,pool)});const before=await a.read(),request=await a.input('talents.commit',{build:build({'sword-0-0':1})});
  await pool.query("CREATE FUNCTION mare_game.fail_talent_receipt() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture receipt failure'; END $$; CREATE TRIGGER fail_talent_receipt BEFORE INSERT ON mare_game.character_commands FOR EACH ROW EXECUTE FUNCTION mare_game.fail_talent_receipt()");
  await assert.rejects(a.send(request));assert.deepEqual((await a.read()).talents,before.talents);assert.deepEqual((await a.read()).state,before.state);
  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.character_talent_events WHERE request_id=$1',[request.requestId])).rows[0].n,0);
@@ -130,8 +136,10 @@ test('runtime role can commit and reset but cannot rewrite talent audit, identit
  try{
   await f.pool.query((await readFile(new URL('../../infra/postgres/grant-auth.sql',import.meta.url),'utf8')).replaceAll('mare_runtime',`"${role}"`));
   const url=new URL(f.pool.options.connectionString!);url.username=role;url.password=password;runtime=new pg.Pool({connectionString:url.toString(),max:2});
-  const service=new AuthService({pool:runtime,provider:f.provider,vault:f.vault,policy:{absoluteMs:3600000,idleMs:300000,recheckMs:60000},origin:'https://localhost:9443'}),a=await actor(service);await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,1)',[a.c.id]);
-  await a.doit('talents.commit',{build:build({'sword-0-0':1})});await a.doit('talents.reset');
+  const service=new AuthService({pool:runtime,provider:f.provider,vault:f.vault,policy:{absoluteMs:3600000,idleMs:300000,recheckMs:60000},origin:'https://localhost:9443'}),a=await actor(f.service);await f.pool.query('INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) VALUES($1,1)',[a.c.id]);
+  const itemId=await buyReset(a,f.pool);
+  await service.command(a.login.token,a.c.id,characterCommandSchema.parse(await a.input('talents.commit',{build:build({'sword-0-0':1})})));
+  await service.command(a.login.token,a.c.id,characterCommandSchema.parse(await a.input('talents.reset',{itemId})));
   for(const sql of ['UPDATE mare_game.talent_legacy_allowances SET budget=999','INSERT INTO mare_game.talent_legacy_allowances(character_id,budget) SELECT id,999 FROM mare_game.characters','DELETE FROM mare_game.character_talents','UPDATE mare_game.character_talents SET character_id=gen_random_uuid()',"UPDATE mare_game.character_talent_events SET earned=999",'DELETE FROM mare_game.character_talent_events','UPDATE mare_game.battle_talent_steals SET spawn_id=gen_random_uuid()','DELETE FROM mare_game.battle_talent_steals'])await assert.rejects(runtime.query(sql),{code:'42501'});
  }finally{await runtime?.end();await f.pool.query(`DROP OWNED BY "${role}"; DROP ROLE "${role}"`);}
 }));

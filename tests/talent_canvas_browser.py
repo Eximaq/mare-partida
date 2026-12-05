@@ -18,7 +18,10 @@ def click(q,id,inspect=False):
  n=q.locator('[data-talent-select="'+id+'"]');n.focus();n.click(modifiers=['Shift'] if inspect else [])
 def state(q,id):return q.locator('[data-talent-select="'+id+'"]').get_attribute('data-node-state')
 def confirm(q):
- q.locator('[data-talent-confirm]').click();q.locator('[data-confirm-accept]').click()
+ q.locator('[data-talent-add]').click()
+ assert q.locator('.confirmation-overlay').count()==0
+def invest(q,id):
+ click(q,id);click(q,id)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'))
  errors=[]
@@ -39,25 +42,30 @@ with sync_playwright() as p:
   assert q.evaluate("MareTalentUI.TALENT_TREE_CONFIG['"+cls+"'].nodes.length")==21
   a=cls+'-0-0';next=cls+'-0-1'
   assert state(q,next)=='locked'
-  click(q,next);assert '0 PT na prévia' in q.locator('.talent-budget').inner_text()
-  for i in range(4):click(q,a)
-  assert state(q,next)=='locked'
-  click(q,a);assert state(q,next)=='available'
-  assert q.evaluate("MareTalentUI.configFor({classId:'"+cls+"',level:30,talentBuilds:{}},{nodes:{'"+a+"':5},keystone:null,ultimate:null}).edges.some(e=>e.from==='"+a+"'&&e.to==='"+next+"'&&e.active)")
-  click(q,next,True);assert '5 PT na prévia' in q.locator('.talent-budget').inner_text()
-  for i in range(5):click(q,a)
-  assert state(q,a)=='max';click(q,a);assert '10 PT na prévia' in q.locator('.talent-budget').inner_text()
+  click(q,next);assert '0 PT aplicados' in q.locator('.talent-budget').inner_text()
+  click(q,a);assert '30 PT' in q.locator('[data-talent-points]').inner_text()
   assert not saved(q)['talentBuilds'][cls]['nodes']
-  confirm(q);assert saved(q)['talentBuilds'][cls]['nodes'][a]==10
+  click(q,a)
+  for i in range(3):invest(q,a)
+  assert state(q,next)=='locked'
+  invest(q,a);assert state(q,next)=='available'
+  assert q.evaluate("MareTalentUI.configFor({classId:'"+cls+"',level:30,talentBuilds:{}},{nodes:{'"+a+"':5},keystone:null,ultimate:null}).edges.some(e=>e.from==='"+a+"'&&e.to==='"+next+"'&&e.active)")
+  click(q,next,True);assert '5 PT aplicados' in q.locator('.talent-budget').inner_text()
+  for i in range(5):invest(q,a)
+  assert state(q,a)=='max';click(q,a);assert '10 PT aplicados' in q.locator('.talent-budget').inner_text()
+  assert saved(q)['talentBuilds'][cls]['nodes'][a]==10
   q.reload();q.wait_for_load_state('networkidle');tree(q);assert state(q,a)=='max'
   q.locator('[data-tree-zoom=fit]').click();q.screenshot(path=str(OUT/(cls+'-tree.png')))
   c.close()
- # A single earned point cannot be overspent; discard and persistence stay transactional.
+ # A single earned point is spent only after selection and cannot be overspent.
  c,q=checked(template);tree(q)
- click(q,'sword-0-0');click(q,'sword-0-0')
+ click(q,'sword-0-0');assert '1 PT' in q.locator('[data-talent-points]').inner_text()
+ click(q,'sword-0-0')
  assert '0 PT' in q.locator('[data-talent-points]').inner_text()
+ click(q,'sword-0-0')
  assert 'insuficientes' in q.locator('.talent-message').inner_text()
- q.locator('[data-talent-cancel]').click();assert '1 PT' in q.locator('[data-talent-points]').inner_text()
+ assert saved(q)['talentBuilds']['sword']['nodes']['sword-0-0']==1
+ assert q.locator('[data-talent-reset]').count()==0
  # Preserve old advanced ranks and independent class investments.
  seed=copy.deepcopy(template);seed.update(level=100,talentVersion=1)
  seed['talentBuilds']={cls:{'nodes':{cls+'-0-0':5,cls+'-0-1':5,cls+'-0-2':3},'keystone':None,'ultimate':None} for cls in ['sword','healer']}
@@ -86,20 +94,19 @@ with sync_playwright() as p:
  assert q.locator('.talent-tree-surface').evaluate('(e)=>e.width===MareTalentUI.WIDTH*2')
  assert q.evaluate("Promise.all(MareTalentUI.TALENT_TREE_CONFIG.sword.nodes.map(n=>new Promise(r=>{const i=new Image;i.onload=()=>r([256,512].includes(i.naturalWidth)&&i.naturalWidth===i.naturalHeight);i.src=n.icon}))).then(a=>a.every(Boolean))")
  c.close()
- # Touch and failed storage: preview is reversible and confirmation stays atomic.
+ # Touch selects first; a failed confirmation preserves every point.
  c=b.new_context(viewport=dict(width=393,height=852),has_touch=True,is_mobile=True)
  c.add_init_script("localStorage.setItem('mare-partida-save-v1',"+json.dumps(json.dumps(template))+")")
  q=c.new_page();q.on('pageerror',lambda e:errors.append(e.stack));q.goto(BASE_URL);q.wait_for_load_state('networkidle');tree(q)
  n=q.locator('[data-talent-select=sword-0-0]');n.focus();n.tap()
- assert '0 PT' in q.locator('[data-talent-points]').inner_text()
+ assert '1 PT' in q.locator('[data-talent-points]').inner_text()
  q.evaluate("()=>{window.realSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mare-partida-save-v1')throw Error('quota');return realSet.call(this,k,v)}}")
  confirm(q);assert not saved(q)['talentBuilds']['sword']['nodes']
- # Failed persistence keeps the shared confirmation open for review/retry.
- assert q.locator('.confirmation-overlay').is_visible()
- q.get_by_text('A operação não foi concluída. Confira o aviso e revise os dados.',exact=True).wait_for()
+ assert 'Nenhum ponto foi consumido' in q.locator('.talent-message').inner_text()
+ assert '1 PT' in q.locator('[data-talent-points]').inner_text()
  q.evaluate('()=>{Storage.prototype.setItem=window.realSet}')
- q.locator('[data-confirm-accept]').click()
- q.locator('.confirmation-overlay').wait_for(state='detached')
+ confirm(q);assert not saved(q)['talentBuilds']['sword']['nodes']
+ confirm(q)
  assert saved(q)['talentBuilds']['sword']['nodes']['sword-0-0']==1
  assert not errors,errors
  b.close()
