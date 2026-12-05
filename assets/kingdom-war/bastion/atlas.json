@@ -1,0 +1,424 @@
+{
+  "frames": {
+    "bastion": {
+      "sheet": "structures",
+      "rect": [
+        55,
+        8,
+        862,
+        509
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "gatehouse": {
+      "sheet": "structures",
+      "rect": [
+        1033,
+        36,
+        443,
+        468
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "balustrade": {
+      "sheet": "structures",
+      "rect": [
+        80,
+        642,
+        810,
+        315
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "watchtower": {
+      "sheet": "structures",
+      "rect": [
+        1106,
+        523,
+        291,
+        483
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "cannon": {
+      "sheet": "props",
+      "rect": [
+        72,
+        26,
+        377,
+        306
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "brazier": {
+      "sheet": "props",
+      "rect": [
+        635,
+        38,
+        262,
+        285
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "fire": {
+          "anchorNormalized": [
+            0.5,
+            0.25
+          ],
+          "widthNormalized": 0.5,
+          "heightNormalized": 0.48,
+          "frontRimCutNormalized": 0.36
+        }
+      },
+      "motion": "fire"
+    },
+    "mast": {
+      "sheet": "props",
+      "rect": [
+        1222,
+        6,
+        84,
+        330
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "lantern": {
+      "sheet": "props",
+      "rect": [
+        152,
+        347,
+        234,
+        325
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "effects": {
+        "glow": {
+          "anchorNormalized": [
+            0.72,
+            0.6
+          ]
+        }
+      },
+      "motion": "lantern"
+    },
+    "anchor": {
+      "sheet": "props",
+      "rect": [
+        572,
+        351,
+        379,
+        317
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "supplies": {
+      "sheet": "props",
+      "rect": [
+        1080,
+        358,
+        387,
+        307
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "longboat": {
+      "sheet": "props",
+      "rect": [
+        23,
+        742,
+        448,
+        222
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "boat"
+    },
+    "mooring": {
+      "sheet": "props",
+      "rect": [
+        551,
+        735,
+        433,
+        230
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "winch": {
+      "sheet": "props",
+      "rect": [
+        1099,
+        715,
+        420,
+        263
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "palm": {
+      "sheet": "nature",
+      "rect": [
+        31,
+        15,
+        425,
+        492
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "foliage"
+    },
+    "seagrapeTree": {
+      "sheet": "nature",
+      "rect": [
+        491,
+        32,
+        541,
+        461
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "foliage"
+    },
+    "seagrapeShrub": {
+      "sheet": "nature",
+      "rect": [
+        1046,
+        225,
+        458,
+        268
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "foliage"
+    },
+    "flowers": {
+      "sheet": "nature",
+      "rect": [
+        31,
+        630,
+        423,
+        331
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "foliage"
+    },
+    "succulent": {
+      "sheet": "nature",
+      "rect": [
+        522,
+        637,
+        443,
+        315
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "foliage"
+    },
+    "coastRock": {
+      "sheet": "nature",
+      "rect": [
+        1001,
+        630,
+        505,
+        335
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "flag": {
+      "sheet": "details",
+      "rect": [
+        41,
+        108,
+        452,
+        311
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "cloth"
+    },
+    "banner": {
+      "sheet": "details",
+      "rect": [
+        663,
+        23,
+        210,
+        465
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "anchor": "top",
+      "motion": "cloth"
+    },
+    "gull": {
+      "sheet": "details",
+      "rect": [
+        1013,
+        179,
+        513,
+        176
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "net": {
+      "sheet": "details",
+      "rect": [
+        48,
+        559,
+        426,
+        429
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "anchor": "top",
+      "motion": "cloth"
+    },
+    "planter": {
+      "sheet": "details",
+      "rect": [
+        529,
+        647,
+        470,
+        264
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ]
+    },
+    "skiff": {
+      "sheet": "details",
+      "rect": [
+        1037,
+        554,
+        476,
+        410
+      ],
+      "pivotNormalized": [
+        0.5,
+        1
+      ],
+      "motion": "boat"
+    }
+  },
+  "materials": {
+    "stone": {
+      "sheet": "materials",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "size": 384
+    },
+    "sand": {
+      "sheet": "materials",
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "size": 384
+    },
+    "grass": {
+      "sheet": "materials",
+      "rect": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "size": 256
+    },
+    "wood": {
+      "sheet": "materials",
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "size": 192
+    },
+    "water": {
+      "sheet": "materials",
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "size": 384
+    },
+    "trim": {
+      "sheet": "materials",
+      "rect": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "size": 192
+    }
+  }
+}

@@ -2,15 +2,23 @@
 const E=require('./world-battle.cjs');
 const maps=require('./world-catalog.cjs');
 const geometry=require('./impel-down-world.js');
+const bastion=require('./kingdom-war-map-data.js');
+const bastionNavigation=require('./kingdom-war-navigation.cjs');
 const {randomInt}=require('node:crypto');
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 const stepMs=50;
 const numeric=(p,key)=>Number.isFinite(p[key])?p[key]:0;
 function navigation(id){
+  if(id===bastion.id)return bastionNavigation.navigation();
   if(id!==geometry.map.id)throw Error('Arena não registrada: '+id);
   return maps.load().navigation(id);
 }
 function point(nav,side,index){
+  if(nav.map.id===bastion.id){
+    const p=bastion.spawnFor(side,index);
+    if(!nav.walkable(p.x,p.y))throw Error('Ponto de entrada indisponível');
+    return p;
+  }
   const {x,y}=side==='defend'?geometry.enemySpawn:geometry.map.spawn;
   const p=nav.nearest({x:x+(index%3-1)*38,y:y+(Math.floor(index/3)-1.5)*38});
   if(!p||!nav.walkable(p.x,p.y))throw Error('Ponto de entrada indisponível');

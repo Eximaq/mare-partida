@@ -1,0 +1,68 @@
+name: Guerra dos Reinos — arena original
+on:
+  pull_request:
+    branches: [main, feature/guerra-dos-reinos-east-blue]
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'kingdom-war*'
+      - 'world-ambient-motion.js'
+      - 'assets/kingdom-war/**'
+      - 'tests/kingdom-war*'
+      - 'tests/helpers/kingdom-war-render-harness.cjs'
+      - 'tests/world-ambient-motion.test.cjs'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.node-version'
+      - 'tools/install_ci_chromium.sh'
+      - '.github/workflows/kingdom-war-arena.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  kingdom-war-arena:
+    if: github.event.action != 'labeled' || github.event.label.name == 'preserve-evidence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Dependências do projeto
+        run: npm ci --ignore-scripts
+      - name: Contratos, apresentação e arte original
+        run: |
+          node --check kingdom-war-ui.js
+          node --check kingdom-war-presentation.js
+          node --check kingdom-war-arena.js
+          node --check tests/kingdom-war-arena-browser.cjs
+          node --test tests/kingdom-war-arena.test.cjs tests/kingdom-war-presentation.test.cjs tests/kingdom-war-render.test.cjs tests/kingdom-war-render-assets.test.cjs tests/world-ambient-motion.test.cjs tests/kingdom-war-pages.test.cjs
+      - name: Ferramentas de QA isoladas
+        run: npm install --prefix "$RUNNER_TEMP/mare-kingdom-war-browser" --ignore-scripts playwright@1.56.1 jsdom@31.0.1
+      - name: Integração DOM, readiness e troca de sessão
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node --test tests/kingdom-war-ui-arena.dom.cjs
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-playwright-1.56.1
+      - name: Preparar navegador isolado
+        run: bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-kingdom-war-browser/node_modules/.bin/playwright"
+      - name: Arena em desktop e celular com Canvas e PNGs reais
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-arena-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-arena-browser.cjs
+      - name: Capturas e relatório da arena
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: kingdom-war-arena-capturas
+          path: ${{ runner.temp }}/kingdom-war-arena-evidence/
+          if-no-files-found: warn
+          retention-days: 3

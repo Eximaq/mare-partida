@@ -107,6 +107,16 @@
 .war-avatar:has(canvas[data-ready=true])>span{visibility:hidden}
 .war-arena,.war-result{margin-bottom:10px;border:1px solid var(--war-line);border-radius:9px;background:#111919;overflow:hidden}
 .war-arena{padding:10px}.war-arena canvas:not([data-war-portrait]){display:block;width:100%;height:auto;background:#101719;margin-top:8px}
+.war-arena-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.war-arena-heading>div:first-child{display:grid;gap:4px;min-width:0}
+.war-arena-heading [data-war-arena-name]{color:var(--war-gold);font:700 clamp(17px,1.6vw,24px)/1.2 "Source Serif 4",Georgia,serif}
+.war-arena-heading [data-war-arena-phase]{color:var(--war-muted);font-size:13px;font-variant-numeric:tabular-nums}
+.war-arena-controls{display:flex;flex-wrap:wrap;gap:8px}
+.kingdom-war .war-arena-controls button{min-height:44px;padding:8px 12px;font-size:13px;line-height:1.2}
+.kingdom-war .war-arena-controls button[aria-pressed=true]{border-color:#e9c47d;background:#30433d;color:#ffe9b8}
+.kingdom-war .war-arena-controls button:focus-visible{outline:2px solid #fff0b7;outline-offset:3px}
+.war-arena-status{margin:8px 0 0;color:#f1dcad;font-size:14px;line-height:1.4}
+@media(max-width:600px){.war-arena-controls{width:100%}.kingdom-war .war-arena-controls button{flex:1;min-width:130px}}
 .war-arena-teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .war-arena-teams section{min-width:0;color:#ffc0b0;font-size:12px}.war-arena-teams section[data-side=defend]{color:#adceff}
 .war-arena-teams section div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
