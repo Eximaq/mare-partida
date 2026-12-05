@@ -343,11 +343,11 @@ test('compact reads preserve static state, fall back on changed version and igno
 });
 
 test('compact reads deliver public event changes without a character command or full refresh',async()=>{
- const opening={serverNow:1000,items:[{id:'weekly-boss:fixture',title:'Akainu',destination:'weekly-boss',openedAt:1000,expiresAt:18001000}],badges:{weeklyBoss:1,swordEvent:0,godValley:0,kingdomWar:0}};
+ const opening={serverNow:1000,items:[{id:'weekly-boss:fixture',title:'Akainu',destination:'weekly-boss',openedAt:1000,expiresAt:11000}],badges:{weeklyBoss:1,swordEvent:0,godValley:0,kingdomWar:0}};
  const framePatch:any={eventAnnouncements:opening},f=fixture({frameSupport:true,framePatch});
  await f.client.load();await f.client.readFrame();
  assert.deepEqual(f.client.data.online.eventAnnouncements,opening);
- const closed={serverNow:18001000,items:[],badges:{weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0}};
+ const closed={serverNow:11000,items:[],badges:{weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0}};
  framePatch.eventAnnouncements=closed;await f.client.readFrame();
  assert.deepEqual(f.client.data.online.eventAnnouncements,closed);
  assert.equal(f.requests.filter(r=>r.path.endsWith('/online-state')).length,1);

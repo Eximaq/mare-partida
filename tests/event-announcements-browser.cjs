@@ -8,8 +8,8 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const out=process.env.MARE_QA_DIR||path.join(root,'tmp/event-announcements');
 const now=Date.parse('2026-12-07T00:00:00.000Z');
-const fiveHours=5*60*60*1000;
-const sample={id:'akainu-sunday',eventType:'weekly-boss',bossId:'akainu',title:'Boss semanal — Akainu',phase:'active',openedAt:now,expiresAt:now+fiveHours,destination:'weekly-boss',label:'Evento aberto em Marineford',actionLabel:'Ver evento',available:true};
+const noticeDuration=10000;
+const sample={id:'akainu-sunday',eventType:'weekly-boss',bossId:'akainu',title:'Boss semanal — Akainu',phase:'active',openedAt:now,expiresAt:now+noticeDuration,destination:'weekly-boss',label:'Evento aberto em Marineford',actionLabel:'Ver evento',available:true};
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const fixture=`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kaizoku · ensaio de interface</title>
 <link rel="stylesheet" href="/weekly-boss-ui.css"><link rel="stylesheet" href="/hud-glass.css"><link rel="stylesheet" href="/rebrand-adventure.css"><link rel="stylesheet" href="/hud-event-theme.css"><link rel="stylesheet" href="/event-notifications.css">
@@ -31,6 +31,25 @@ const server=http.createServer((req,res)=>{
  const errors=[],missing=[];fs.mkdirSync(out,{recursive:true});
  try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const decodeVisibleImages=()=>page.evaluate(async()=>{
+   const visible=[...document.images].filter(img=>{
+    const box=img.getBoundingClientRect();
+    return box.width>0&&box.height>0&&box.bottom>0&&box.right>0&&box.top<innerHeight&&box.left<innerWidth;
+   });
+   await Promise.all(visible.map(img=>img.decode()));
+   if(visible.some(img=>!img.complete||img.naturalWidth===0))throw Error('A visible portrait has not loaded.');
+  });
+  const verifyAdmiralNames=async()=>{
+   const names=await page.locator('#weeklyBossDialog .event-card').evaluateAll(cards=>cards.map(card=>{
+    const strong=card.querySelector('.event-card-content strong'),range=document.createRange();
+    range.selectNodeContents(strong);
+    const name=range.getBoundingClientRect(),box=card.getBoundingClientRect(),badge=card.querySelector('.event-state').getBoundingClientRect();
+    return {name:strong.textContent,inside:name.width>0&&name.height>0&&name.left>=box.left&&name.right<=box.right&&name.top>=box.top&&name.bottom<=box.bottom,
+     unobstructed:!(name.left<badge.right&&name.right>badge.left&&name.top<badge.bottom&&name.bottom>badge.top)};
+   }));
+   assert.deepEqual(names.map(row=>row.name),['Akainu','Aokiji','Kizaru']);
+   assert(names.every(row=>row.inside&&row.unobstructed),'admiral names must be inside each card and clear of its badge: '+JSON.stringify(names));
+  };
   const verifyCombatSpace=async()=>{
    const overlaps=await page.evaluate(()=>{
     const strip=document.getElementById('eventAnnouncements').getBoundingClientRect();
@@ -57,11 +76,15 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await page.evaluate(()=>openedDestinations),[],'receiving a broadcast cannot navigate or enter an event');
   await page.locator('[data-event-announcement] button').click();
   assert.deepEqual(await page.evaluate(()=>openedDestinations),[{destination:'weekly-boss',id:'akainu-sunday'}]);
-  await page.clock.fastForward(fiveHours-1000);
+  await page.clock.fastForward(noticeDuration-1000);
   await page.evaluate(({notice,now})=>MareEventNotifications.render({serverNow:now,items:[notice]}),{notice:sample,now});
   await page.clock.fastForward(1001);
-  assert.equal(await page.locator('[data-event-announcement]').count(),0,'an unchanged server snapshot must not restart the five-hour timer');
-  const late=now+4*60*60*1000;
+  assert.equal(await page.locator('[data-event-announcement]').count(),0,'an unchanged server snapshot must not restart the ten-second timer');
+  await page.evaluate(({notice,now})=>MareEventNotifications.render({serverNow:now+10001,items:[notice]}),{notice:sample,now});
+  assert.equal(await page.locator('[data-event-announcement]').count(),0,'reconnecting after ten seconds cannot replay an opening');
+  // Freeze visual fixtures so image decoding cannot consume their six seconds remaining.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+60000)));
+  const late=now+4000;
   const events=[
    {...sample,id:'sword',eventType:'sword-event',destination:'sword-event',title:'Desafio das Sete Lâminas',label:'Desafio aberto na arena',openedAt:now+3},
    {...sample,id:'war',eventType:'kingdom-war',destination:'kingdom-war',title:'Guerra dos Reinos',phase:'prepare',label:'Preparação aberta no Bastião dos Reinos',openedAt:now+2},
@@ -96,6 +119,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(fontsReady,true,'the production font files decode and load');
   assert.equal(await page.locator('#weeklyDamageHUD li').count(),10,'the real weekly ranking is populated');
   await verifyCombatSpace();
+  await decodeVisibleImages();
   await page.screenshot({path:path.join(out,'events-desktop.png'),animations:'disabled'});
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>document.fonts.ready);
@@ -106,6 +130,7 @@ const server=http.createServer((req,res)=>{
   assert(bounds&&bounds.x>=0&&bounds.x+bounds.width<=390,'mobile notice fits the viewport');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'no horizontal overflow');
   await verifyCombatSpace();
+  await decodeVisibleImages();
   await page.screenshot({path:path.join(out,'events-mobile.png'),animations:'disabled'});
   await page.locator('[data-event-more]').click();
   await page.getByRole('button',{name:'Ver evento: Boss semanal — Akainu'}).click();
@@ -113,7 +138,7 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(({sample,late})=>MareEventNotifications.render({serverNow:late,items:[{...sample,id:'escaped',title:'<img src=x onerror=alert(1)>'}]}),{sample,late});
   assert.equal(await page.locator('#eventAnnouncements img').count(),0,'server copy is text, never injected HTML');
   assert.match(await page.locator('.event-announcement-title').textContent(),/<img/);
-  await page.evaluate(({late})=>MareEventNotifications.render({serverNow:late+3600001,items:[]}),{late});
+  await page.evaluate(({notice,now})=>MareEventNotifications.render({serverNow:now+10001,items:[notice]}),{notice:sample,now});
   assert.equal(await page.locator('#eventAnnouncements').isVisible(),false);
   // Render the production dialog from its real calendar/reward model, not a screenshot mock.
   await page.setViewportSize({width:1440,height:900});
@@ -134,11 +159,17 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#weeklyBossDialog [data-weekly-op="join"]').isDisabled(),true);
   assert.match(await page.locator('#weeklyBossDialog .event-hero h3').textContent(),/Aokiji/);
   assert.deepEqual(await page.evaluate(()=>detailCommands),[],'opening details cannot travel, register or enter a fight');
+  await decodeVisibleImages();
+  await verifyAdmiralNames();
   await page.screenshot({path:path.join(out,'weekly-desktop.png'),animations:'disabled'});
   await page.setViewportSize({width:390,height:844});
   const dialog=await page.locator('#weeklyBossDialog').boundingBox();
   assert(dialog&&dialog.x>=0&&dialog.x+dialog.width<=390,'the real weekly dialog fits mobile');
+  await decodeVisibleImages();
+  await verifyAdmiralNames();
   await page.screenshot({path:path.join(out,'weekly-mobile.png'),animations:'disabled'});
+  await page.setViewportSize({width:320,height:780});
+  await verifyAdmiralNames();
   assert.deepEqual(errors,[]);
   assert.deepEqual(missing,[],'all production scripts, fonts, styles and images must load');
   console.log('PASS: expiry/reconnect, passive focus/navigation, closed state, simultaneous events, desktop/mobile, production weekly dialog.');

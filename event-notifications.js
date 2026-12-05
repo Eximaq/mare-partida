@@ -1,4 +1,4 @@
-/* Public event availability is authored by the server, including the five-hour expiry. */
+/* Public event availability and the short announcement window are authored by the server. */
 (function(root){
  'use strict';
  const destinations=new Set(['weekly-boss','god-valley','sword-event','kingdom-war']);

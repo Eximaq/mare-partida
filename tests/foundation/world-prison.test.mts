@@ -60,7 +60,7 @@ test('the previous live revision upgrades a wounded prison encounter without rep
  const {id,x,y,prisonToken,attackClock}=m,energy=f.b.energy,cooldowns=[...f.b.cooldowns];
  E.upgradeBalance(f.b);
  assert.equal(f.b.rulesHash,E.rulesHash);
- assert.deepEqual([m.hp,m.maxHP,m.attack],[25000,100000,3400]);
+ assert.deepEqual([m.hp,m.maxHP,m.attack],[45000,180000,8500]);
  assert.deepEqual([m.id,m.x,m.y,m.prisonToken,m.attackClock],[id,x,y,prisonToken,attackClock]);
  assert.equal(f.b.energy,energy);assert.deepEqual(f.b.cooldowns,cooldowns);
  const saved=structuredClone(f.b);E.upgradeBalance(f.b);assert.deepEqual(f.b,saved);

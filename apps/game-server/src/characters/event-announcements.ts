@@ -5,20 +5,27 @@ const require=createRequire(import.meta.url);
 const swords=require('../../../../sword-compendium.js');
 const valley=require('../../../../god-valley-war-rules.cjs');
 const kingdoms=require('../../../../kingdom-war.js');
-export const announcementLifetimeMs=5*60*60*1000;
+export const announcementLifetimeMs=10_000;
 type Destination='weekly-boss'|'sword-event'|'god-valley'|'kingdom-war';
 type Announcement={id:string;eventType:Destination;bossId?:string;title:string;phase:string;
  openedAt:number;expiresAt:number;destination:Destination;label:string;actionLabel:string;available:boolean};
 export type EventAnnouncements={serverNow:number;items:Announcement[];
  badges:{weeklyBoss:number;swordEvent:number;godValley:number;kingdomWar:number}};
 
-const publicCache=new WeakMap<object,{until:number;clock:number|null;pending:Promise<EventAnnouncements>}>();
+const publicCache=new WeakMap<object,{until:number;sampledAt:number;clock:number|null;pending:Promise<EventAnnouncements>}>();
 /** One public read per pool/process per half second, shared by concurrent viewers.
  * A separate pool (including every test database) always has its own projection. */
 export async function readCachedEventAnnouncements(client:PoolClient,scope:object,knownTime?:Date){
  const monotonic=performance.now(),cached=publicCache.get(scope);
- if(cached&&monotonic<cached.until&&(!knownTime||cached.clock===null||Math.abs(knownTime.getTime()-cached.clock)<500))return cached.pending;
- const entry={until:monotonic+500,clock:knownTime?.getTime()??null,pending:null as unknown as Promise<EventAnnouncements>};
+ if(cached&&monotonic<cached.until&&(!knownTime||cached.clock===null||Math.abs(knownTime.getTime()-cached.clock)<500)){
+  const result=await cached.pending;
+  // A newly connected viewer must receive the current clock, not the cache's
+  // earlier clock, or a ten-second notice could briefly return after expiry.
+  const serverNow=Math.max(result.serverNow,knownTime?.getTime()??
+   result.serverNow+Math.max(0,Math.floor(performance.now()-cached.sampledAt)));
+  return {...result,serverNow,items:result.items.filter(item=>item.expiresAt>serverNow)};
+ }
+ const entry={until:monotonic+500,sampledAt:monotonic,clock:knownTime?.getTime()??null,pending:null as unknown as Promise<EventAnnouncements>};
  entry.pending=readEventAnnouncements(client,knownTime).then(result=>{entry.clock=result.serverNow;return result;}).catch(error=>{
   if(publicCache.get(scope)===entry)publicCache.delete(scope);
   throw error;
@@ -50,8 +57,8 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
   // The real occurrence is the identity. Private operator rehearsals never leave their panel.
   const events=(await client.query(`SELECT id,status,config->>'admiralId' AS admiral,opened_at,closes_at
    FROM mare_game.weekly_boss_events WHERE mode='official' AND map_id='marineford' AND opened_at<=$1
-   AND (opened_at>$1::timestamptz-interval '5 hours' OR (status='active' AND closes_at>$1))
-   ORDER BY opened_at,id`,[now])).rows;
+   AND (opened_at>$2 OR (status='active' AND closes_at>$1))
+   ORDER BY opened_at,id`,[now,new Date(ms-announcementLifetimeMs)])).rows;
   for(const event of events){
    const bossId=['akainu','aokiji','kizaru'].includes(event.admiral)?event.admiral:'akainu';
    const names:Record<string,string>={akainu:'Akainu',aokiji:'Aokiji',kizaru:'Kizaru'};
@@ -62,7 +69,7 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
     label:available?'Evento aberto em Marineford':phase==='won'?'Boss derrotado':phase==='cancelled'?'Evento cancelado':'Evento encerrado'},'weeklyBoss');
   }
   const opens:Date=clock.sword_opens,closes:Date=clock.sword_closes;
-  if(ms<opens.getTime()+announcementLifetimeMs){
+  if(ms<Math.max(closes.getTime(),opens.getTime()+announcementLifetimeMs)){
    const day=swords.day(opens);
    const event=(await client.query("SELECT status FROM mare_game.weekly_boss_events WHERE mode='official' AND map_id='arena-espadachins' AND cycle_key=$1",[day.key])).rows[0];
    const available=ms<closes.getTime()&&(!event||event.status==='active');
@@ -74,7 +81,7 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
  }
  if(clock.valley){
   const times=valley.calendar(ms);
-  if(ms>=times.registrationOpensAt&&ms<times.registrationOpensAt+announcementLifetimeMs){
+  if(ms>=times.registrationOpensAt&&ms<Math.max(times.endsAt,times.registrationOpensAt+announcementLifetimeMs)){
    // Aggregate every room, independently of the viewer's faction or membership.
    const rooms=(await client.query(`SELECT count(*) FILTER(WHERE state->>'phase'='active')::int AS active,
     count(*) FILTER(WHERE state->>'phase'='registration')::int AS pending,
@@ -91,7 +98,7 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
  }
  if(clock.kingdoms){
   const times=kingdoms.calendar(ms);
-  if(ms>=times.prepare&&ms<times.prepare+announcementLifetimeMs){
+  if(ms>=times.prepare&&ms<Math.max(times.finish,times.prepare+announcementLifetimeMs)){
    const stored=(await client.query("SELECT state->>'phase' AS phase FROM mare_game.kingdom_war_editions WHERE id=$1",[times.id])).rows[0];
    const phase=stored?.phase==='finished'||ms>=times.finish?'finished':ms<times.start?'prepare':
     !['open','closing'].includes(stored?.phase)?'starting':ms<times.cutoff?'open':'closing';

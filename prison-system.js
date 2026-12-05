@@ -18,9 +18,10 @@
   // builds can overcome them; only sequential clears govern entry.
   const combatCheckpoints=[
     {floor:1,hp:389,atk:26},
-    {floor:10,hp:11000,atk:600},
-    {floor:30,hp:30000,atk:1250},
-    {floor:50,hp:100000,atk:3400},
+    {floor:10,hp:16000,atk:950},
+    {floor:30,hp:55000,atk:2600},
+    {floor:50,hp:180000,atk:8500},
+    {floor:60,hp:240000,atk:10000},
     {floor:75,hp:371167,atk:11148},
     {floor:100,hp:3013782,atk:358853},
   ];

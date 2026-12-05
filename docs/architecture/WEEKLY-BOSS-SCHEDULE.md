@@ -8,7 +8,7 @@ Os encontros oficiais abrem pelo worker de simulação, usando o relógio Postgr
 | Aokiji | Terça-feira, 21h |
 | Kizaru | Quinta-feira, 21h |
 
-A duração continua sendo a configuração vigente de cada almirante. As cinco horas do aviso global não definem a duração da batalha. O calendário público acompanha `weeklyBoss.schedule`, com fuso, dia da semana, hora, próxima abertura, duração e estado da configuração de cada chefe.
+A duração continua sendo a configuração vigente de cada almirante. Os dez segundos do aviso global na abertura não definem a duração da batalha. O calendário público acompanha `weeklyBoss.schedule`, com fuso, dia da semana, hora, próxima abertura, duração e estado da configuração de cada chefe.
 
 ## Configuração e operação
 

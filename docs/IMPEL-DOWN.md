@@ -14,7 +14,7 @@ Apenas a sequência de vitórias controla a entrada. Mesmo o andar 100 pode ser 
 Conclusões anteriores, identidade dos encontros, recompensas já recebidas e prêmios pendentes permanecem salvos. Carregar um save não reinicia o progresso, não expulsa um personagem de um encontro por seu nível e não gera recompensas novamente.
 
 - Um adversário por andar, sorteado do catálogo existente de monstros comuns. Não há filtro pelo nível do jogador.
-- A força segue uma curva própria de Impel Down. HP e ataque usam interpolação geométrica entre os andares 1, 10, 30, 50, 75 e 100, arredondada uma única vez; trocar a espécie ou chegar a um chefe não reinicia a curva. Defesa física/mágica preservam os marcos anteriores 1, 25, 50, 75 e 100. Velocidade, precisão, intervalo de ataque e orçamento de atributos também preservam sua progressão anterior. A fórmula não aparece na HUD.
+- A força segue uma curva própria de Impel Down. HP e ataque usam interpolação geométrica entre os andares 1, 10, 30, 50, 60, 75 e 100, arredondada uma única vez; trocar a espécie ou chegar a um chefe não reinicia a curva. Defesa física/mágica preservam os marcos anteriores 1, 25, 50, 75 e 100. Velocidade, precisão, intervalo de ataque e orçamento de atributos também preservam sua progressão anterior. A fórmula não aparece na HUD.
 - Chefes nos andares 5, 10, 15…100. A função spawnImpelDownBoss é o ponto de substituição pelos IDs futuros; hoje reutiliza a arte de boss existente e atributos fortes do catálogo, explicitamente identificado como Guardião Provisório.
 - Atualização de28/10/2026: o inimigo se aproxima e ataca por iniciativa própria, mesmo sem receber dano. A neutralidade e o limite de perseguição das caçadas comuns não se aplicam ao duelo de Impel Down.
 - Jogador à esquerda (480,736), inimigo à direita (1744,736). O encontro usa navegação, alcance, animações, impactos, habilidades e controles reais da engine.
@@ -29,38 +29,47 @@ O combate reutiliza a cena hunt com um controlador independente. A região anter
 | Andar | HP anterior | HP novo | Ataque anterior | Ataque novo |
 |---|---:|---:|---:|---:|
 | 1 | 370 | 389 | 25 | 26 |
-| 10 | 1.065 | 11.000 | 63 | 600 |
-| 25 | 6.200 | 23.345 | 300 | 1.040 |
-| 30 | 9.487 | 30.000 | 434 | 1.250 |
-| 50 | 52.000 | 100.000 | 1.900 | 3.400 |
+| 10 | 1.065 | 16.000 | 63 | 950 |
+| 25 | 6.200 | 40.393 | 300 | 2.021 |
+| 30 | 9.487 | 55.000 | 434 | 2.600 |
+| 50 | 52.000 | 180.000 | 1.900 | 8.500 |
+| 60 | 108.895 | 240.000 | 3.736 | 10.000 |
 | 75 | 330.000 | 371.167 | 10.300 | 11.148 |
 | 100 | 2.620.680 | 3.013.782 | 326.230 | 358.853 |
 
-O reforço é maior nos primeiros e intermediários: a proposta inicial de acrescentar apenas 5–15% de vida e 3–10% de ataque ainda permitia ao perfil de nível 25 vencer o andar 30, longe da referência solicitada. A curva acima foi ajustada por combate, sem usar o nível como barreira. Nos 100 andares, HP e ataque crescem continuamente e nunca ficam abaixo da revisão anterior.
+O reforço é maior nos primeiros e intermediários: a proposta inicial de acrescentar apenas 5–15% de vida e 3–10% de ataque ainda permitia ao perfil de nível 25 vencer o andar 30, longe da referência solicitada. A primeira calibração seguinte não usava poções; a verificação com uso automático mostrou avanço excessivo nos trechos iniciais e intermediários e motivou o ajuste final acima, antes da publicação da revisão 3. Os andares 75–100 conservaram os valores daquela candidata. Nos 100 andares, HP e ataque crescem continuamente e nunca ficam abaixo da revisão anterior.
 
 Encontros salvos com revisão anterior mantêm a proporção de vida restante, identidade e recargas. Recarregar a revisão 3 não aplica o aumento novamente. O hash reconhecido da versão anterior é atualizado pelo motor; hashes desconhecidos continuam recusados.
 
-### Referências de força verificadas no motor
+### Referências de força com poções automáticas
 
-O diagnóstico usa o motor `world-battle.cjs`, navegação real de Impel Down, ataques e habilidades automáticos da classe. O perfil é da facção Pirata, com 55% dos pontos na prioridade da classe, 25% no atributo secundário e o restante em Vitalidade; utiliza equipamentos do catálogo no nível do personagem, a melhor raridade disponível até Raro por slot, potencial 40 e melhoria +3. Não recebe frutas, Haki, talentos, pérolas, bônus de tripulação ou poções. A escolha dos extras usa semente 422; cada duelo usa as sementes de combate 1, 2 e 3, sem ganhar nível durante a tentativa.
+O diagnóstico usa o mesmo `world-battle.cjs`, `enterPrison` e `step` do servidor, navegação real de Impel Down, ataques e habilidades automáticos da classe. O perfil é da facção Pirata, com 55% dos pontos na prioridade da classe, 25% no atributo secundário e o restante em Vitalidade; utiliza equipamentos do catálogo no nível do personagem, a melhor raridade disponível até Raro por slot, potencial 40 e melhoria +3. Não recebe frutas, Haki, talentos, pérolas nem bônus de tripulação. A escolha dos extras usa semente 422; cada duelo usa as sementes de combate 1, 2 e 3, sem ganhar nível durante a tentativa. São fixtures de comparação com equipamentos estáveis, não estatísticas da população de jogadores nem uma avaliação de todas as builds possíveis.
 
-As 84 tentativas da curva final produziram:
+As regras reais de `item-catalog.js` são preservadas: o automático começa desligado; ao ativá-lo, os limites iniciais são **40% de vida e 30% de energia**, ajustáveis entre 1 e 100. Cada poção recupera 25% do recurso máximo; cura recebida e médico podem aumentar a recuperação de vida, mas não recebem bônus nestes perfis. Vida e energia compartilham **3 segundos de recarga**, inclusive com o uso manual, e vida tem prioridade quando ambos precisam. A fixture desconta o consumo retornado pelo motor antes do tick seguinte, como o worker; o estoque não se renova durante a luta.
+
+Foram comparados estoques finitos de 20 poções de vida + 10 de energia, que custam **1.050 Berries**, e uma reserva de estresse de 100 + 50, que custa **5.250 Berries** pelo preço atual de 35 por unidade. A reserva maior distingue uma derrota por força do adversário de uma derrota por acabar o suprimento. O cenário de 70% de vida é uma escolha antecipada permitida na HUD, não uma afirmação sobre a preferência mais usada pelos jogadores. A energia permanece configurada em 30%.
+
+Na matriz final de **588 duelos**, as sete classes venceram os quatro marcos em **3/3 tentativas**, tanto com vida em 40% quanto em 70%. A tabela mostra quantas poções de vida cada vitória consumiu com o limite de 40%; nenhuma destas lutas isoladas precisou de poção de energia, pois começou com energia cheia e manteve sua regeneração real.
 
 | Classe | Nv. 25 / andar 10 | Nv. 50 / andar 30 | Nv. 100 / andar 50 | Nv. 150 / andar 75 |
 |---|---:|---:|---:|---:|
-| Espadachim | 2/3 vitórias | 3/3 | 3/3 | 0/3 |
-| Lutador | 3/3 | 3/3 | 3/3 | 3/3 |
-| Atirador | 3/3 | 2/3 | 3/3 | 0/3 |
-| Assassino | 3/3 | 3/3 | 3/3 | 3/3 |
-| Ciborgue | 3/3 | 3/3 | 3/3 | 3 tentativas ainda em combate aos 300 s |
-| Mago | 3/3 | 3/3 | 3/3 | 3/3 |
-| Curandeiro | 3/3 | 3/3 | 3/3 | 3/3 |
+| Espadachim | 7–9 | 13–14 | 13 | 6 |
+| Lutador | 3–4 | 3 | 0 | 0 |
+| Atirador | 5–6 | 13–14 | 11–14 | 7 |
+| Assassino | 5–6 | 8–10 | 6–8 | 1 |
+| Ciborgue | 0 | 0 | 0 | 0 |
+| Mago | 4–6 | 9 | 6–7 | 1–2 |
+| Curandeiro | 5–6 | 7 | 3 | 0 |
 
-Os 300 segundos são apenas o limite de observação do diagnóstico, não um cronômetro ou derrota impostos no jogo. As diferenças entre classes e builds são preservadas: os marcos não prometem vitória nem determinam um teto de andares.
+Nos marcos, o maior consumo observado com vida em 70% foi de 15 poções, portanto o estoque menor também é suficiente por luta. O Ciborgue de nível 150 levou 304,5–310,5 segundos para vencer o andar 75. Por isso, o diagnóstico final observa até 600 segundos por duelo e informa separadamente quando o combate continua; esse limite não vira cronômetro nem derrota no jogo.
 
-A regressão também compara dois Espadachins de **mesmo nível 25** no andar 15. O perfil acima perde nas três sementes; com equipamentos até Épico, potencial 70 e +7, vence nas três. Isso verifica que a dificuldade vem do adversário e pode ser superada por preparação, sem desbloqueio artificial por nível. Os perfis são fixtures reproduzíveis, não estatísticas da população de jogadores.
+O avanço além das referências continua possível. O Espadachim de nível 25 com equipamento de referência vence o andar 15 com 15–16 poções, mas perde o andar 20 nas três sementes com vida configurada em 40% e 70%, **ainda com 91–97 poções de vida disponíveis**. No mesmo nível, equipamentos até Épico, potencial 70 e +7 vencem o andar 20 nas três sementes, consumindo apenas 1–2 poções. O teste de regressão preserva tanto essa derrota com estoque restante quanto a vitória com melhor equipamento.
 
-Reproduzir o caso de referência: `node --import tsx --test tests/foundation/prison-reference-balance.test.mts`. A fixture `tests/fixtures/prison-reference.cjs` expõe os mesmos perfis e duelos para repetir a matriz de classes e andares.
+Outros exemplos mostram por que não há teto rígido: o Espadachim de nível 50 vence o andar 30, mas o 35 já é disputado (0/3 com vida em 40%; 1/3 com 70%). No nível 100, ele ainda pode vencer o 60 usando 24–26 poções; no nível 150, vence o 80 com 36–39, mas perde o 85 com estoque restante. Classes defensivas ou com cura podem ir mais longe em lutas demoradas. A curva não modifica as regras das poções para limitar esse preparo.
+
+Também foram verificadas **28 sequências de subida, somando 439 encontros**, com uma única reserva inicial de 100 + 50: andares 1–30 no nível 25, 25–50 no 50, 45–70 no 100 e 70–95 no 150, parando na primeira derrota ou no limite diagnóstico. `enterPrison` restaura a vida, mas **energia, recargas e estoque são herdados** do encontro anterior; o intervalo de transição também é simulado. Nessas sequências, Lutador, Ciborgue e Curandeiro no nível 25 usaram, respectivamente, 4, 14 e 3 poções de energia; Lutador e Ciborgue no nível 50 usaram 1 e 5. Isso confirma o consumo de energia no fluxo contínuo, mesmo quando um duelo iniciado com energia cheia não o exige. Esgotar a reserva em uma subida longa não é tratado como um limite de força do personagem.
+
+Reproduzir as regressões: `node --import tsx --test tests/foundation/prison-reference-balance.test.mts`. A matriz completa é gerada por `node tests/fixtures/prison-reference-report.cjs`; a subida contínua, por `node tests/fixtures/prison-reference-ascent.cjs`. Ambos emitem JSON por linha e usam as regras atuais do jogo.
 
 ## Mapa e colisões
 

@@ -4,7 +4,7 @@
 
 Boss semanal, God Valley, Desafio das Sete Lâminas e Guerra dos Reinos compartilham uma faixa de avisos passivos. Receber um aviso não abre diálogo, não muda o foco, não inscreve o personagem, não desloca o jogador e não reproduz som. O botão do aviso abre somente os detalhes do modo; os comandos normais continuam validando a entrada.
 
-Cada ocorrência mantém seu identificador, horário original de abertura e expiração em cinco horas. Entrar depois, reconectar ou reiniciar o servidor não concede outras cinco horas. Se o evento terminar ou for cancelado antes, o aviso mostra o estado atualizado até o prazo original; a duração do combate não é alterada.
+Cada ocorrência mantém seu identificador, horário original de abertura e expiração em **10 segundos**. O aviso aparece somente nessa janela da abertura. Quem chega quatro segundos depois vê os seis segundos restantes; quem entra ou reconecta depois do décimo segundo recebe apenas o indicador comum da aba, quando o modo ainda estiver disponível. Atualizar a tela ou reiniciar o servidor não cria uma nova janela. Se o evento terminar ou for cancelado nesses dez segundos, o aviso mostra o estado atualizado até o prazo original; a duração do combate não é alterada.
 
 No desktop aparecem até duas linhas; no celular, uma. O botão “Mais” permite consultar os demais eventos simultâneos. O indicador comum da aba continua refletindo a disponibilidade real do modo. Pendências de recompensas, Impel Down, masmorras e outros sistemas mantêm seus indicadores próprios.
 
@@ -17,7 +17,7 @@ No desktop aparecem até duas linhas; no celular, uma. O botão “Mais” permi
 | God Valley | Abertura das inscrições do calendário existente, às 17h30 | `god-valley:<data de Brasília>` |
 | Guerra dos Reinos | Preparação do calendário existente, sábado às 13h45 | `kingdom-war:<data da edição>` |
 
-O calendário usa `America/Sao_Paulo`, independentemente do fuso do navegador ou do host. Sete Lâminas mantém a ocorrência anterior depois da meia-noite até completar cinco horas. God Valley considera todas as salas da edição: uma sala cancelada não oculta outra em combate. God Valley e Guerra dos Reinos só anunciam combate em andamento depois de confirmado no estado persistido; um worker atrasado pode produzir “Aguardando início”. A disponibilidade de inscrição/preparação continua obedecendo ao calendário existente.
+O calendário usa `America/Sao_Paulo`, independentemente do fuso do navegador ou do host. A virada de dia não reapresenta avisos antigos. A mudança de inscrição/preparação para combate também não gera outro aviso: cada edição tem uma única janela de abertura. God Valley considera todas as salas da edição: uma sala cancelada não oculta outra em combate. O indicador comum de God Valley e Guerra dos Reinos só confirma combate disponível depois de verificar o estado persistido; a disponibilidade de inscrição/preparação continua obedecendo ao calendário existente.
 
 Ensaios administrativos em `mode='test'` nunca são publicados na faixa geral. O leitor consulta dados públicos, não cria instâncias, não altera presença e não distribui recompensas.
 
@@ -25,7 +25,7 @@ Ensaios administrativos em `mode='test'` nunca são publicados na faixa geral. O
 
 `eventAnnouncements` faz parte de `online-state` e dos frames compactos já utilizados pelo jogo. A publicação não depende de alterar a versão do personagem nem de o jogador participar da arena. Não há conexão ou polling adicional no navegador.
 
-O backend compartilha a projeção pública por pool de banco/processo por até 500 ms, incluindo leituras concorrentes. Pools diferentes têm caches separados. Falhas não ficam retidas no cache. Essa pequena janela limita leituras repetidas em função do número de jogadores; a identidade e a expiração absoluta de cada aviso permanecem inalteradas.
+O backend compartilha a projeção pública por pool de banco/processo por até 500 ms, incluindo leituras concorrentes. Pools diferentes têm caches separados. Falhas não ficam retidas no cache. No reaproveitamento, o relógio da resposta avança e os avisos expirados são filtrados, sem modificar o snapshot compartilhado nem consultar novamente o banco. Assim, um cache criado pouco antes do décimo segundo não reapresenta o aviso a quem chega depois. A identidade e a expiração absoluta de cada aviso permanecem inalteradas; os indicadores de disponibilidade têm duração independente.
 
 O frontend ancora `serverNow` em `performance.now()`. Reapresentar o mesmo snapshot não reinicia o relógio. A expiração também é conferida ao retornar à aba, e textos do servidor são inseridos como texto, sem interpretar HTML.
 

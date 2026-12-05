@@ -90,3 +90,15 @@
  .event-dialog .event-card-content strong { font-size:17px; }
  .event-dialog .event-card-content small { font-size:13px; }
 }
+@media (max-width: 620px) {
+ /* The status stays in flow so longer calendar copy cannot cover an admiral's name. */
+ #weeklyBossDialog.event-dialog .event-card {
+  display:grid;grid-template-rows:auto 1fr;align-content:stretch;gap:8px;
+  min-height:112px;padding:6px;
+ }
+ #weeklyBossDialog.event-dialog .event-card-content { grid-row:2;align-self:end; }
+ #weeklyBossDialog.event-dialog .event-card .event-state {
+  position:static;grid-row:1;justify-self:start;max-width:100%;
+  font-size:10px;line-height:1.15;white-space:normal;
+ }
+}

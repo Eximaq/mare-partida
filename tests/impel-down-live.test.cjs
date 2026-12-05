@@ -6,7 +6,7 @@ test('live prison uses the floor curve and permits its next floor regardless of 
  assert(!P.canEnter({level:200,impelDown:{cleared:98}},100));
  const first=P.scaleMonster(catalog.spirit,1),next=P.scaleMonster(catalog.bandit,2);
  assert.deepEqual([first.hp,first.atk,first.def,first.magicDefense],[389,26,13,10]);
- assert.deepEqual([next.hp,next.atk,next.def,next.magicDefense],[564,37,14,11]);
+ assert.deepEqual([next.hp,next.atk,next.def,next.magicDefense],[588,39,14,11]);
  assert.equal(catalog.bandit.hp,100);
  assert.equal(P.available,true);
 });
