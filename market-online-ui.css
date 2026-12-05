@@ -100,8 +100,18 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.market-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
-.market-tabs > .market-button { flex: 1; }
+.market-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bc9056 #0a1821;
+}
+.market-tabs > .market-button { flex: 1 0 auto; white-space: nowrap; }
+.market-tabs > .market-button:focus-visible { outline-offset: -2px; }
 .market-tabs > .market-button:last-child { flex: 0 0 35px; }
 #app #panelOverlay.market-mode .market-button {
   appearance: none;
@@ -248,8 +258,6 @@
   .market-workspace { grid-template-columns: minmax(0,1fr); }
   .market-inspect { grid-column: 1; }
   .market-wallet { font-size: 12px; }
-  .market-tabs > .market-button { flex: 1 1 25%; }
-  .market-tabs > .market-button:last-child { flex: 1 1 25%; }
   .market-filters form { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .market-filters form > :is(.market-advanced,.market-actions) { grid-column: 1 / -1; }
   .market-shell { font-size: 13px; }

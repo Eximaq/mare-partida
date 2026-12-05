@@ -72,6 +72,24 @@ async function geometry(page){return page.evaluate(()=>{
   await page.locator('.crew-nav [data-crew-view="recruitment"]').click();await page.locator('.crew-nav [data-crew-view="recruitment"][aria-pressed="true"]').waitFor();expect(await page.locator('.crew-nav [data-crew-view="recruitment"]').isVisible(),'crew '+width+': final tab unreachable');
   await page.evaluate(()=>fixture('market'));await page.locator('.market-listing').first().waitFor();g=await take('market-'+width);
   expect(g.dialog.right<=width+1&&g.dialog.x>=-1&&g.docWidth<=width+1,'market '+width+': viewport overflow');
+  const marketTabs=page.locator('.market-tabs');
+  assert(await marketTabs.evaluate(nav=>{
+   const rows=[...nav.children].map(tab=>tab.getBoundingClientRect().top);
+   return getComputedStyle(nav).overflowX==='auto'&&rows.every(top=>Math.abs(top-rows[0])<2);
+  }),`Market tabs stay in one scrollable row at ${width}px`);
+  const sort=page.locator('[data-market-form="filters"] .ui-select').filter({has:page.locator('select[name="sort"]')}).getByRole('combobox');
+  await sort.click();
+  const choices=page.getByRole('listbox',{name:'Ordenar'});
+  await choices.waitFor();
+  assert(await choices.evaluate(list=>{
+   const rect=list.getBoundingClientRect();
+   const background=getComputedStyle(list).backgroundColor;
+   return rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight&&background==='rgb(20, 22, 25)';
+  }),`In-game dropdown stays inside the viewport at ${width}px`);
+  await sort.press('ArrowDown');
+  assert(await sort.getAttribute('aria-activedescendant'));
+  await sort.press('Escape');
+  await choices.waitFor({state:'hidden'});
   if(width>=761){expect(g.filters.right<=g.results.x+2,'market '+width+': filters not left of offers');expect(Math.abs(g.filters.y-g.results.y)<2,'market '+width+': filters not aligned with offers');expect(g.results.w>g.filters.w,'market '+width+': offers narrower than filters');}
   if(width===1440)expect(g.results.w>g.inspect.w,'market 1440: detail wider than offers');
   await page.locator('.market-listing').nth(1).click();assert.equal(await page.locator('.market-listing[aria-pressed="true"]').getAttribute('data-market-id'),'listing-1');

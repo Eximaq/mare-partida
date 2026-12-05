@@ -2740,6 +2740,8 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .social-button:hover:enabled { filter:none; box-shadow:none; background:#ffffff14; border-color:currentColor; }
   & .social-button:disabled { opacity:.45; cursor:not-allowed; }
   & :is(input,.social-field input) { width:100%; min-width:0; max-width:none; min-height:36px; padding:7px 9px; border:1px solid #ffffff24; border-radius:7px; background:#0c0e1266; color:#f5f6f8; font:400 12px/1.4 var(--glass-type); }
+  & .market-field .ui-select-trigger { padding-right:26px; }
+  & .market-field .ui-select-trigger[aria-expanded=true] { border-color:var(--glass-gold); }
   & input::placeholder { color:#a6adb7; opacity:1; }
   & .social-field { display:block; margin-bottom:8px; color:var(--glass-muted); font:500 11px/1.4 var(--glass-type); }
   & .social-field input { display:block; margin-top:5px; }
@@ -2790,6 +2792,10 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .market-inspect { border-color:#d4af3745; background:#d4af3704; }
   & .market-filters form, & .market-filter-extra, & .market-publish-form { gap:10px; }
   & .market-field { gap:4px; font-size:11px; }
+  & > .ui-select-list { border-color:var(--glass-line); border-radius:8px; background:#141619; color:var(--market-ink); }
+  & > .ui-select-list .ui-select-option { border-radius:5px; font:500 14px/1.35 var(--glass-type); }
+  & > .ui-select-list .ui-select-option[aria-selected=true] { color:var(--glass-gold); border-color:var(--glass-line); background:#d4af371a; }
+  & > .ui-select-list .ui-select-option:is(.is-focused,:hover):not([aria-disabled=true]) { outline-color:var(--glass-gold); background:#ffffff12; }
   & .market-field :is(input,select,.ui-select-trigger) { width:100%; min-width:0; max-width:100%; min-height:36px; padding:7px 9px; border:1px solid #ffffff24; border-image:none; border-radius:7px; background:#0c0e1266; color:#e6e8ec; font:400 12px/1.4 var(--glass-type); box-shadow:none; text-shadow:none; }
   & input::placeholder { color:#a6adb7; opacity:1; }
   & .market-ranges { gap:8px; }
@@ -2836,7 +2842,6 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
     & .market-wallet { gap:5px; }
     & .market-wallet > div { padding:7px; flex-direction:column; align-items:start; }
     & .market-wallet dd { font-size:13px; }
-    & .market-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
     & .market-workspace { grid-template-columns:minmax(0,1fr); }
     & .market-inspect { grid-column:1; }
     & .market-filters form, & .market-filter-extra { grid-template-columns:repeat(2,minmax(0,1fr)); }
