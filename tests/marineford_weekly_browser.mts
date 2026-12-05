@@ -99,6 +99,11 @@ await authDatabase(async f=>{
       await page.locator('#login-submit').click();
       await page.waitForFunction(()=>globalThis.MareGameSession?.controlled&&MareGameSession.data?.online?.battle&&MareGameSession.data?.online?.weeklyBoss,null,{timeout:60000});
       await exactPlayer(page);
+      const journal=page.locator('#panelOverlay[data-ui-panel="journal"]');
+      if(await journal.isVisible()){
+        await journal.locator('#closePanel').click();
+        await journal.waitFor({state:'hidden'});
+      }
       results.viewports.push({email,viewport,dpr:await page.evaluate(()=>devicePixelRatio)});return page;
     }
     async function exactPlayer(page:any){
