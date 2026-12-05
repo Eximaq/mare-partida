@@ -1,0 +1,627 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-05",
+  "repository": "Eximaq/mare-partida",
+  "purpose": "Record observed failures before the icon identity refresh so subsequent CI can distinguish existing failures from regressions. These observations do not waive checks or demonstrate that the new patch passes.",
+  "base": {
+    "sha": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+    "url": "https://github.com/Eximaq/mare-partida/commit/64bc20e2e5bddcbc814a2326b64370c7c3436bd6"
+  },
+  "visual_run_source": {
+    "sha": "af0de0619e3393053e118af3591751c553bedaa4",
+    "url": "https://github.com/Eximaq/mare-partida/commit/af0de0619e3393053e118af3591751c553bedaa4",
+    "relation": "Head of PR #451, merged into the audited base.",
+    "comparison": {
+      "url": "https://github.com/Eximaq/mare-partida/compare/af0de0619e3393053e118af3591751c553bedaa4...64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "changed_files": 0,
+      "observation": "GitHub compare returned files: []; source trees are identical."
+    }
+  },
+  "core_checks": [
+    {
+      "workflow": "Testes essenciais",
+      "sha": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+      "run_id": 47477668114,
+      "job_id": 145540871076,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477668114/job/145540871076",
+      "conclusion": "failure",
+      "passed_steps": [
+        "JavaScript syntax",
+        "Codex context utility",
+        "Native index materialization",
+        "Full python3 tools/build_pages.py export"
+      ],
+      "failed_step": "Regressao de jogo",
+      "skipped_steps": [
+        "Verificar site estatico"
+      ],
+      "failed_file_count": 36,
+      "failed_files": [
+        "tests/akainu-combat.test.cjs",
+        "tests/attribute-rules.test.cjs",
+        "tests/boss-dungeons.test.cjs",
+        "tests/captain-hd.test.cjs",
+        "tests/character-status-avatar.test.cjs",
+        "tests/class-weapons-batch-1.test.cjs",
+        "tests/class-weapons-batch-2.test.cjs",
+        "tests/class-weapons-remaining.test.cjs",
+        "tests/coby-game-consumers.test.cjs",
+        "tests/east-blue-modular-render.test.cjs",
+        "tests/equipment-56.test.cjs",
+        "tests/equipment-durability.test.cjs",
+        "tests/haki-system.test.cjs",
+        "tests/hoya-system.test.cjs",
+        "tests/hud-standardization.test.cjs",
+        "tests/hud-telemetry-display.test.cjs",
+        "tests/map-physics-audit.test.cjs",
+        "tests/new-islands.test.cjs",
+        "tests/paper-doll-motion.test.cjs",
+        "tests/phoenix-hurt.test.cjs",
+        "tests/pr394-battle-branches.test.cjs",
+        "tests/progression-hud-balance.test.cjs",
+        "tests/rank-c-art.test.cjs",
+        "tests/render-hot-path.test.cjs",
+        "tests/rework-focus-glove-coverage.test.cjs",
+        "tests/rework-independent-lateral-appearance.test.cjs",
+        "tests/rework-lateral-boot-backing.test.cjs",
+        "tests/rework-pistol114-south-core.test.cjs",
+        "tests/rework-punch-coat172-sleeves.test.cjs",
+        "tests/rework-starter-coat.test.cjs",
+        "tests/rework-technology-south-gloves.test.cjs",
+        "tests/rework-world-submitted-head-fits.test.cjs",
+        "tests/skypiea-expansion.test.cjs",
+        "tests/sword-compendium.test.cjs",
+        "tests/visual-completo-luffy-game.test.cjs",
+        "tests/weekly-boss-battle.test.cjs"
+      ],
+      "failed_case_count": 44,
+      "failure_count_scope": "This job only: 37 named failing node:test cases plus 7 standalone test scripts that terminate with an uncaught error. The 44 observed failures occupy 36 distinct test files. Counts exclude foundation, browser, and other workflows.",
+      "failure_breakdown": {
+        "node_test": {
+          "failed_cases": 37,
+          "failed_file_count": 29
+        },
+        "standalone_scripts": {
+          "failed_scripts": 7,
+          "failed_file_count": 7,
+          "failed_files": [
+            "tests/captain-hd.test.cjs",
+            "tests/haki-system.test.cjs",
+            "tests/hoya-system.test.cjs",
+            "tests/new-islands.test.cjs",
+            "tests/phoenix-hurt.test.cjs",
+            "tests/rank-c-art.test.cjs",
+            "tests/rework-world-submitted-head-fits.test.cjs"
+          ]
+        }
+      },
+      "failure_records": [
+        {
+          "kind": "node:test case",
+          "test_location": "tests/akainu-combat.test.cjs:10:1",
+          "name": "a magma punch has windup, one hit, and recovery rather than per-frame damage",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 1\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/akainu-combat.test.cjs:10:202)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/attribute-rules.test.cjs:31:1",
+          "name": "the level-21 reference attack deals 300+ on normal gear and stronger defense mitigates it",
+          "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert(attacks[1]>=300&&attacks[0]>attacks[1]&&attacks[1]>attacks[2])\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/attribute-rules.test.cjs:38:2)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/boss-dungeons.test.cjs:38:1",
+          "name": "eighteen profiles preserve level and scale common attributes, with four early encounters calibrated",
+          "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert(p.attackSec>=baseProfile.attackSec/2.25)\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/boss-dungeons.test.cjs:42:68)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/character-status-avatar.test.cjs:30:1",
+          "name": "inventory centers and fits the equipped south world pose while status stays compact",
+          "error": "ReferenceError: MarePaperDoll96Lobby is not defined",
+          "evidence_excerpt": "  evalmachine.<anonymous>:20\n      const player=MarePaperDoll96Lobby.portraitPlayer(game.zoanTransformed?{...game,zoanTransformed:false}:game);\n                   ^\n  \n  ReferenceError: MarePaperDoll96Lobby is not defined\n      at drawEquippedPortrait (evalmachine.<anonymous>:20:18)\n      at drawCharacterStatusPreview (evalmachine.<anonymous>:16:21)\n      at evalmachine.<anonymous>:40:1\n      at Script.runInContext (node:vm:149:12)\n      at Object.runInContext (node:vm:301:6)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/character-status-avatar.test.cjs:53:6)\n      at async Test.run (node:internal/test_runner/test:1208:7)"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/class-weapons-batch-1.test.cjs:5:1",
+          "name": "five class armaments append after all 109 preserved definitions",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'b0da72fcc23b069fb8362ba2c0562002d145e47fdfef280874c4c452df08b633'\n  - '8e4e49378ed1472c1b08772088cf075ed8bba95ff7eefd54db77d76d9d155eb1'\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/class-weapons-batch-1.test.cjs:8:9)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/class-weapons-batch-1.test.cjs:12:1",
+          "name": "intrinsic attributes follow class, rarity and level once; rerolls preserve them",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   9.1,\n  +   15.399999999999999,\n  +   14,\n  +   23.099999999999998,\n  +   10.149999999999999\n  -   26,\n  -   44,\n  -   40,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/class-weapons-batch-2.test.cjs:3:1",
+          "name": "batch two appends five items without changing the first 114 identities",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '95594ca2cb94471f419bf8bde6c7827131b12829ff6009cce39d63e946b6b535'\n  - '1d896e9505b208ef67c5e136366c9df382c75d9e2a47761c601930ee8a7ba47d'\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/class-weapons-batch-2.test.cjs:5:9)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/class-weapons-remaining.test.cjs:4:1",
+          "name": "remaining ten append after 119 preserved definitions, completing 1/2/1 per class",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '20753f6476555b97023fadf64f9736f95655ba95715e10ea38d89b956946fbb6'\n  - 'b172f35fb110693df39235d593e3bd9e1d4c0e704b5a2e3867852d1458602c1b'\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/class-weapons-remaining.test.cjs:6:9)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/coby-game-consumers.test.cjs:9:1",
+          "name": "local Coby self skills keep the real class index, direction, clock and inventory label",
+          "error": "TypeError: box.classSkillArt is not a function",
+          "evidence_excerpt": "  TypeError: box.classSkillArt is not a function\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/coby-game-consumers.test.cjs:15:21)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/east-blue-modular-render.test.cjs:31:30",
+          "name": "conchas: game layers load without the demo hero and animate independently of actors",
+          "error": "ReferenceError: setTimeout is not defined",
+          "evidence_excerpt": "  ReferenceError: setTimeout is not defined\n      at prototypes/maps/conchas/world.js:104:45\n      at new Promise (<anonymous>)\n      at yieldPaint (prototypes/maps/conchas/world.js:104:24)\n      at prototypes/maps/conchas/world.js:142:19\n      at async east-blue-modular-world.js:28:9\n      at async TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/east-blue-modular-render.test.cjs:35:3)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\nCompact 32x32 grid, 64px cells and unchanged legacy maps: passed\nArrival and quay connected; water/lava blocked outside real bridge: passed\nAll seven districts reachable on foot in both directions: passed"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/equipment-56.test.cjs:6:1",
+          "name": "56 append-only universal definitions preserve every previous item and the source-path catalog order",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  253 !== 247\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/equipment-56.test.cjs:7:9)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 253,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/equipment-durability.test.cjs:82:1",
+          "name": "authoritative basics count after impact, cancel without hits, and miss without wear",
+          "error": "TypeError: nav.clear is not a function",
+          "evidence_excerpt": "  TypeError: nav.clear is not a function\n      at patrolTarget (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:34:11)\n      at Object.stepPatrol (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:44:19)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/world-battle.cjs:684:14)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:79:90)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:87:5)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/equipment-durability.test.cjs:101:1",
+          "name": "the authoritative projectile keeps the original item ID through serialization and swapping",
+          "error": "TypeError: nav.clear is not a function",
+          "evidence_excerpt": "  TypeError: nav.clear is not a function\n      at patrolTarget (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:34:11)\n      at Object.stepPatrol (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:44:19)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/world-battle.cjs:684:14)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:79:90)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:108:38)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/equipment-durability.test.cjs:114:1",
+          "name": "a class area cast that damages several targets charges a single wear unit",
+          "error": "TypeError: nav.clear is not a function",
+          "evidence_excerpt": "  TypeError: nav.clear is not a function\n      at patrolTarget (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:34:11)\n      at Object.stepPatrol (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:44:19)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/world-battle.cjs:684:14)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:79:90)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:122:38)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/equipment-durability.test.cjs:127:1",
+          "name": "fruit multi-hit and damage over time share the cast across serializations",
+          "error": "TypeError: nav.clear is not a function",
+          "evidence_excerpt": "  TypeError: nav.clear is not a function\n      at patrolTarget (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:34:11)\n      at Object.stepPatrol (/home/runner/work/mare-partida/mare-partida/monster-behavior.js:44:19)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/world-battle.cjs:684:14)\n      at Object.step (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:79:90)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/equipment-durability.test.cjs:133:20)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/equipment-durability.test.cjs:168:1",
+          "name": "ongoing Skypiea sessions survive the durability merge from either predecessor",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n  +   actionLockUntil: 0,\n      area: 'skypiea-01',\n  +   auto: false,\n  +   autoRoute: null,\n  +   haki: {\n  +     auto: null,\n  +     current: 100,\n  +     equipped: 'armament',"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/hud-standardization.test.cjs:12:1",
+          "name": "equipment fusion does not group distinct refinements or invent a guaranteed random extra",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 7\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/hud-standardization.test.cjs:12:390)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/hud-telemetry-display.test.cjs:7:1",
+          "name": "one compact HUD shows round-trip latency, FPS and the active lobby channel",
+          "error": "ReferenceError: clearTimeout is not defined",
+          "evidence_excerpt": "  ReferenceError: clearTimeout is not defined\n      at scheduleRefresh (evalmachine.<anonymous>:914:7)\n      at Object.mount (evalmachine.<anonymous>:921:5)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/hud-telemetry-display.test.cjs:15:28)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)\nHunt XP panel independent; Ctrl+wheel browser zoom blocked; zoom controls removed\nHunt: fixed regional levels, reachable sectors, economy/tiers, boss gates/respawn, unique rewards, migration and dodgeable/interrupted warnings passed"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/map-physics-audit.test.cjs:27:1",
+          "name": "Dawn keeps floor walkability independent of a solid object footprint",
+          "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(solid)\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/map-physics-audit.test.cjs:31:9)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/paper-doll-motion.test.cjs:50:1",
+          "name": "real attack clocks commit once at all render cadences, spikes and speed changes",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/paper-doll-motion.test.cjs:56:226)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/pr394-battle-branches.test.cjs:44:1",
+          "name": "HD branch hunt balance preserves wound ratios and in-flight attacks without moving the scene again",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  100 !== 222\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/pr394-battle-branches.test.cjs:52:9)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/progression-hud-balance.test.cjs:75:1",
+          "name": "César level five halves normal and amplified incoming hits once",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  100 !== 50\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/progression-hud-balance.test.cjs:80:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/progression-hud-balance.test.cjs:84:1",
+          "name": "world profiles use effective stats and persistent wounded enemies retain their proportion",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   100,\n  +   11.5,\n  -   222,\n  -   23,\n      20,\n  +   0.9090909090909091\n  -   1.45\n    ]"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/render-hot-path.test.cjs:5:1",
+          "name": "offscreen portal drawing is culled while an edge-overlapping label remains visible",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 1\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/render-hot-path.test.cjs:9:84)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 0,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/render-hot-path.test.cjs:98:1",
+          "name": "busy/control notifications retain status without reprojecting unchanged server data",
+          "error": "ReferenceError: MareCharacterAppearance is not defined",
+          "evidence_excerpt": "  evalmachine.<anonymous>:5\n        const previousHp=game.hp,previousAppearance=MareCharacterAppearance.read(game),previousFruit=MareAkuma.itemData(game.equipment.akuma_no_mi,itemDefs)?.id;\n                                                    ^\n  \n  ReferenceError: MareCharacterAppearance is not defined\n      at syncOnlineGame (evalmachine.<anonymous>:5:51)\n      at evalmachine.<anonymous>:1:1\n      at Script.runInContext (node:vm:149:12)\n      at Object.runInContext (node:vm:301:6)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/render-hot-path.test.cjs:103:93)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/rework-focus-glove-coverage.test.cjs:29:1",
+          "name": "all ten own materials fill only native hand gaps and retain their signed crop",
+          "error": "TypeError: Invalid URL",
+          "evidence_excerpt": "  TypeError: Invalid URL\n      at new URL (node:internal/url:819:25)\n      at Object.loadImage (/home/runner/work/mare-partida/mare-partida/node_modules/@napi-rs/canvas/load-image.js:47:16)\n      at async TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/rework-focus-glove-coverage.test.cjs:52:16)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    code: 'ERR_INVALID_URL',\n    input: '/home/runner/work/mare-partida/mare-partida/tools/rework-combat-wardrobe/assets/d32debde69936ca624e3c036bce48ef1b00c2d57dce267e345d34b34d18bdd74.png'\n  }"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/rework-independent-lateral-appearance.test.cjs:7:1",
+          "name": "removing a lateral punch coat leaves independently colored body and hair unchanged",
+          "error": "Error: v7-punch-west-drawn8-west:original:none:light:black:independent-slots:{\"coat\":{\"item\":137,\"quality\":\"hd\",\"source\":\"male-torso137-west-frozen-attack-native-candidate\"}}:test-omit-coat / 0: Invalid native punch reflection",
+          "evidence_excerpt": "  Error: v7-punch-west-drawn8-west:original:none:light:black:independent-slots:{\"coat\":{\"item\":137,\"quality\":\"hd\",\"source\":\"male-torso137-west-frozen-attack-native-candidate\"}}:test-omit-coat / 0: Invalid native punch reflection\n      at Object.prepareConfiguration (/home/runner/work/mare-partida/mare-partida/player-rework-native-hd.js:12274:38)\n      at async TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/rework-independent-lateral-appearance.test.cjs:34:12)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    asset: undefined,\n    [cause]: Error: Invalid native punch reflection\n        at Object.render (/home/runner/work/mare-partida/mare-partida/player-rework-base-hd.js:225:61)\n        at composeFrameNative (/home/runner/work/mare-partida/mare-partida/player-rework-native-hd.js:12121:656)\n        at composeFrame (/home/runner/work/mare-partida/mare-partida/player-rework-native-hd.js:11381:16)\n        at composeFrameNative (/home/runner/work/mare-partida/mare-partida/player-rework-native-hd.js:11705:12)\n        at composeFrame (/home/runner/work/mare-partida/mare-partida/player-rework-native-hd.js:11381:16)"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/rework-lateral-boot-backing.test.cjs:22:1",
+          "name": "lateral backing stays supported without changing the ankle, sole or saved foot targets",
+          "error": "AssertionError [ERR_ASSERTION]: backing regression: [\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,412\\n+ actual - expected\\n\\n  [\\n+   26,\\n+   9,\\n+   7,\\n-   199,\\n-   122,\\n-   19,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,413\\n+ actual - expected\\n\\n  [\\n+   246,\\n+   72,\\n+   143,\\n-   199,\\n-   122,\\n-   19,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,414\\n+ actual - expected\\n\\n  [\\n+   41,\\n+   15,\\n-   199,\\n-   122,\\n    19,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @216,427\\n+ actual - expected\\n\\n  [\\n+   81,\\n+   51,\\n+   33,\\n+   250\\n-   27,\\n-   12,\\n-   6,\\n-   245\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @246,458\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   23,\\n-   9,\\n-   6,\\n-   250\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @221,390\\n+ actual - expected\\n\\n  [\\n+   97,\\n+   62,\\n+   43,\\n-   25,\\n-   9,\\n-   6,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @215,398\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   11,\\n+   11,\\n-   28,\\n-   9,\\n-   6,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @263,450\\n+ actual - expected\\n\\n  [\\n+   28,\\n+   11,\\n-   37,\\n-   16,\\n    9,\\n+   250\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @207,439\\n+ actual - expected\\n\\n  [\\n+   29,\\n-   32,\\n    12,\\n+   7,\\n+   251\\n-   8,\\n-   229\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\"]",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: backing regression: [\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":0} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,412\\n+ actual - expected\\n\\n  [\\n+   26,\\n+   9,\\n+   7,\\n-   199,\\n-   122,\\n-   19,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,413\\n+ actual - expected\\n\\n  [\\n+   246,\\n+   72,\\n+   143,\\n-   199,\\n-   122,\\n-   19,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @268,414\\n+ actual - expected\\n\\n  [\\n+   41,\\n+   15,\\n-   199,\\n-   122,\\n    19,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @216,427\\n+ actual - expected\\n\\n  [\\n+   81,\\n+   51,\\n+   33,\\n+   250\\n-   27,\\n-   12,\\n-   6,\\n-   245\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F11 @246,458\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   23,\\n-   9,\\n-   6,\\n-   250\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @221,390\\n+ actual - expected\\n\\n  [\\n+   97,\\n+   62,\\n+   43,\\n-   25,\\n-   9,\\n-   6,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @215,398\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   11,\\n+   11,\\n-   28,\\n-   9,\\n-   6,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @263,450\\n+ actual - expected\\n\\n  [\\n+   28,\\n+   11,\\n-   37,\\n-   16,\\n    9,\\n+   250\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":183,\\\"legs\\\":182,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":0} F13 @207,439\\n+ actual - expected\\n\\n  [\\n+   29,\\n-   32,\\n    12,\\n+   7,\\n+   251\\n-   8,\\n-   229\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"masculino\\\",\\\"weapon\\\":null} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @270,414\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   15,\\n+   9,\\n-   32,\\n-   18,\\n-   12,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @268,419\\n+ actual - expected\\n\\n  [\\n+   27,\\n+   14,\\n-   28,\\n-   16,\\n    10,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @266,424\\n+ actual - expected\\n\\n  [\\n+   32,\\n+   18,\\n+   20,\\n-   29,\\n-   15,\\n-   9,\\n    255\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F11 @255,459\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   55,\\n-   33,\\n-   33,\\n-   253\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F13 @282,450\\n+ actual - expected\\n\\n  [\\n+   0,\\n+   0,\\n+   0,\\n+   0\\n-   29,\\n-   12,\\n-   9,\\n-   208\\n  ]\\n\",\"ankle/sole changed {\\\"boot\\\":176,\\\"legs\\\":175,\\\"gender\\\":\\\"feminino\\\",\\\"weapon\\\":null} F13 @199,444\\n+ actual - expected\\n\\n  [\\n+   29,\\n+   12,\\n-   26,\\n-   10,\\n    7,\\n+   205\\n-   246\\n  ]\\n\"]\n  + actual - expected\n  \n  + [\n  +   'ankle/sole changed {\"boot\":176,\"legs\":175,\"gender\":\"masculino\",\"weapon\":0} F11 @270,414\\n' +\n  +     '+ actual - expected\\n' +\n  +     '\\n' +\n  +     '  [\\n' +\n  +     '+   29,\\n' +\n  +     '+   15,\\n' +\n  +     '+   9,\\n' +\n  +     '-   32,\\n' +"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/rework-pistol114-south-core.test.cjs:9:1",
+          "name": "pistol 114 keeps each original coat waist during the raised recoil",
+          "error": "TypeError: Invalid URL",
+          "evidence_excerpt": "  TypeError: Invalid URL\n      at new URL (node:internal/url:819:25)\n      at Object.loadImage (/home/runner/work/mare-partida/mare-partida/node_modules/@napi-rs/canvas/load-image.js:47:16)\n      at async TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/rework-pistol114-south-core.test.cjs:14:81)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    code: 'ERR_INVALID_URL',\n    input: '/home/runner/work/mare-partida/mare-partida/tools/rework-combat-wardrobe/assets/8c743a3684fd310ba64dd3833ed2b5942a39a49b103a6842e5b6b4d10bddcbe1.png'\n  }"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/rework-punch-coat172-sleeves.test.cjs:12:1",
+          "name": "the shared lateral punch mounts the complete coat172 and reflects only its west clothing",
+          "error": "AssertionError [ERR_ASSERTION]: other registered punch garments remain unchanged",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: other registered punch garments remain unchanged\n  + actual - expected\n  \n  + [\n  +   'coat6-upper-sleeve-collar-core',\n  +   'coat6-upper-sleeve-collar-RIGHT-upper',\n  +   'coat6-lower-torso-core',\n  +   'coat6-lower-torso-hem'\n  + ]\n  - undefined\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/rework-punch-coat172-sleeves.test.cjs:50:10)"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/rework-starter-coat.test.cjs:246:1",
+          "name": "helmet 19 hides original and wavy hair independently of color and restores it when hidden",
+          "error": "AssertionError [ERR_ASSERTION]: masculino/original",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: masculino/original\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/rework-starter-coat.test.cjs:261:3)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/rework-technology-south-gloves.test.cjs:40:1",
+          "name": "all ten South gloves retain original RGBA and fill only signed hand alpha across twelve poses",
+          "error": "TypeError: Invalid URL",
+          "evidence_excerpt": "  TypeError: Invalid URL\n      at new URL (node:internal/url:819:25)\n      at Object.loadImage (/home/runner/work/mare-partida/mare-partida/node_modules/@napi-rs/canvas/load-image.js:47:16)\n      at async Promise.all (index 0)\n      at async TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/rework-technology-south-gloves.test.cjs:43:19)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    code: 'ERR_INVALID_URL',\n    input: '/home/runner/work/mare-partida/mare-partida/tools/rework-combat-wardrobe/assets/e90e38d3ef95d59c3e56561eeffc20f6abd972baf10d6a9ab1b204e6ce566437.png'\n  }\nclock start 67 310\nclock complete 67 466"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/skypiea-expansion.test.cjs:32:1",
+          "name": "new enemies use shared level progression and six separate, reachable encounter slots each",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      84,\n  +   28254,\n  +   790,\n  +   735,\n  +   115,\n  +   132\n  -   61979,\n  -   2356,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/sword-compendium.test.cjs:26:1",
+          "name": "the server can use one weekly rotation with independent rank rolls and exclusive closing time",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  0 !== 10\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/sword-compendium.test.cjs:33:9)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/visual-completo-luffy-game.test.cjs:88:1",
+          "name": "online skill events render all fourteen poses even while a native class controller is idle",
+          "error": "ReferenceError: presentReceivedSwing is not defined",
+          "evidence_excerpt": "  ReferenceError: presentReceivedSwing is not defined\n      at Object.syncOnlineBattle (evalmachine.<anonymous>:233:30)\n      at Object.onlineEvent (/home/runner/work/mare-partida/mare-partida/tests/visual-completo-luffy-game.test.cjs:52:89)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/visual-completo-luffy-game.test.cjs:90:90)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)\n"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/visual-completo-luffy-game.test.cjs:140:1",
+          "name": "a new online basic attack ends a self pose and carries no stale class skill index",
+          "error": "ReferenceError: presentReceivedSwing is not defined",
+          "evidence_excerpt": "  ReferenceError: presentReceivedSwing is not defined\n      at Object.syncOnlineBattle (evalmachine.<anonymous>:233:30)\n      at Object.onlineEvent (/home/runner/work/mare-partida/mare-partida/tests/visual-completo-luffy-game.test.cjs:52:89)\n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/visual-completo-luffy-game.test.cjs:141:38)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)"
+        },
+        {
+          "kind": "node:test case",
+          "test_location": "tests/weekly-boss-battle.test.cjs:14:1",
+          "name": "new weekly boss damage uses each defender max HP, not current HP or the legacy attack",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  156 !== 195\n  \n      at TestContext.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/weekly-boss-battle.test.cjs:29:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)\n      at Test.postRun (node:internal/test_runner/test:1330:19)\n      at Test.run (node:internal/test_runner/test:1258:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {\n    generatedMessage: true,"
+        },
+        {
+          "kind": "standalone test script error",
+          "test_location": "tests/captain-hd.test.cjs:19",
+          "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+          "evidence_excerpt": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(html.includes('98.189'))\n\n    at main (/home/runner/work/mare-partida/mare-partida/tests/captain-hd.test.cjs:19:125)\n    at Object.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/captain-hd.test.cjs:58:1)\n    at Module._compile (node:internal/modules/cjs/loader:1830:14)\n    at Object..js (node:internal/modules/cjs/loader:1961:10)\n    at Module.load (node:internal/modules/cjs/loader:1553:32)\n    at Module._load (node:internal/modules/cjs/loader:1355:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+        },
+        {
+          "kind": "standalone test script error",
+          "test_location": "tests/haki-system.test.cjs:31",
+          "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:",
+          "evidence_excerpt": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(H.drop({type:'boss',source:'world',level:30},()=>.049999))\n\n    at Object.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/haki-system.test.cjs:31:1)\n    at Module._compile (node:internal/modules/cjs/loader:1830:14)\n    at Object..js (node:internal/modules/cjs/loader:1961:10)\n    at Module.load (node:internal/modules/cjs/loader:1553:32)\n    at Module._load (node:internal/modules/cjs/loader:1355:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {"
+        },
+        {
+          "kind": "standalone test script error",
+          "test_location": "tests/hoya-system.test.cjs:6",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+          "evidence_excerpt": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 1\n\n    at Object.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/hoya-system.test.cjs:6:135)\n    at Module._compile (node:internal/modules/cjs/loader:1830:14)\n    at Object..js (node:internal/modules/cjs/loader:1961:10)\n    at Module.load (node:internal/modules/cjs/loader:1553:32)\n    at Module._load (node:internal/modules/cjs/loader:1355:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {"
+        },
+        {
+          "kind": "standalone test script error",
+          "test_location": "tests/new-islands.test.cjs:49",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+          "evidence_excerpt": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n+   'little-oars-jr': {\n+     aggro_radius: 390,\n+     area: 'marineford-03',\n+     attack_seconds: 2.1,\n+     behavior: 'reactive_homebound',\n+     boss: false,\n+     id: 'little-oars-jr',"
+        },
+        {
+          "kind": "standalone test script error",
+          "test_location": "tests/phoenix-hurt.test.cjs:35",
+          "error": "ReferenceError: $ is not defined",
+          "evidence_excerpt": "ReferenceError: $ is not defined\n    at evalmachine.<anonymous>:72:3\n    at Script.runInContext (node:vm:149:12)\n    at Object.runInContext (node:vm:301:6)\n    at Object.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/phoenix-hurt.test.cjs:35:4)\n    at Module._compile (node:internal/modules/cjs/loader:1830:14)\n    at Object..js (node:internal/modules/cjs/loader:1961:10)\n    at Module.load (node:internal/modules/cjs/loader:1553:32)\n    at Module._load (node:internal/modules/cjs/loader:1355:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n"
+        },
+        {
+          "kind": "standalone test script error",
+          "test_location": "tests/rank-c-art.test.cjs:9",
+          "error": "AssertionError [ERR_ASSERTION]: Horu healing effect is behind the character",
+          "evidence_excerpt": "AssertionError [ERR_ASSERTION]: Horu healing effect is behind the character\n    at Object.<anonymous> (/home/runner/work/mare-partida/mare-partida/tests/rank-c-art.test.cjs:9:166)\n    at Module._compile (node:internal/modules/cjs/loader:1830:14)\n    at Object..js (node:internal/modules/cjs/loader:1961:10)\n    at Module.load (node:internal/modules/cjs/loader:1553:32)\n    at Module._load (node:internal/modules/cjs/loader:1355:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,"
+        },
+        {
+          "kind": "standalone test script error",
+          "test_location": "tests/rework-world-submitted-head-fits.test.cjs:59",
+          "error": "AssertionError [ERR_ASSERTION]: male_headgear_user_adjustments_source-only_v1/wavy/18/south/idle exact source target skipped: male-idle-original-south-from-walk0:hair-wavy:none:light:black",
+          "evidence_excerpt": "AssertionError [ERR_ASSERTION]: male_headgear_user_adjustments_source-only_v1/wavy/18/south/idle exact source target skipped: male-idle-original-south-from-walk0:hair-wavy:none:light:black\n    at /home/runner/work/mare-partida/mare-partida/tests/rework-world-submitted-head-fits.test.cjs:59:5 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: undefined,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n✔ reads exact stored/deflate bytes 0 (4.212161ms)\n✔ reads exact stored/deflate bytes 8 (7.949499ms)\n✔ rejects wrong digest and invalid digest (0.461944ms)"
+        }
+      ],
+      "passed_talent_markers": [
+        "Canvas: seven trees, original IDs, prerequisites, budget, max ranks, legacy investments, hit tests, draw order and 96px transparent HD sampling passed.",
+        "Talent HD: seven classes, tight bounds, unchanged 21-node catalogs, true total bonuses, canonical exclusive descriptions, eligibility and pure inspection passed.",
+        "13 talent architecture and passive combat groups passed."
+      ]
+    },
+    {
+      "workflow": "Publicar demonstracao no GitHub Pages",
+      "sha": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+      "run_id": 47477668126,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477668126",
+      "conclusion": "success",
+      "passed_steps": [
+        "Static demo build",
+        "Published files and loading checks",
+        "Static browser play and reload",
+        "Pages package upload",
+        "Deployment"
+      ],
+      "scope": "Audited base only; does not validate or publish the icon refresh."
+    },
+    {
+      "workflow": "Authoritative server foundation",
+      "job": "foundation",
+      "sha": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+      "run_id": 47477668066,
+      "job_id": 145540871074,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477668066/job/145540871074",
+      "conclusion": "failure",
+      "passed_steps": [
+        "npm run build",
+        "npm run typecheck",
+        "server completeness"
+      ],
+      "failed_step": "npm run test:foundation",
+      "passed_cases": 292,
+      "failed_cases": 9,
+      "failed_files": [
+        "tests/foundation/coby-visual.test.mts",
+        "tests/foundation/current-game-catalog.test.mts",
+        "tests/foundation/enies-lobby-migration.test.mts",
+        "tests/foundation/reward-sprint.test.mts",
+        "tests/foundation/server-navigation.test.mts",
+        "tests/foundation/visual-completo.test.mts",
+        "tests/foundation/world-dungeons.test.mts",
+        "tests/foundation/world-talents.test.mts"
+      ],
+      "skipped_steps": [
+        "npm run test:rework-hd",
+        "npm run test:integration"
+      ]
+    },
+    {
+      "workflow": "Authoritative server foundation",
+      "job": "docker-smoke",
+      "sha": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+      "run_id": 47477668066,
+      "job_id": 145540870874,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477668066/job/145540870874",
+      "conclusion": "failure",
+      "failed_step": "Check container health, isolation and runtime privileges",
+      "error": "AssertionError: 253 !== 252"
+    }
+  ],
+  "visual_failures": [
+    {
+      "workflow": "Elos de tripulação — regras e interface",
+      "sha": "af0de0619e3393053e118af3591751c553bedaa4",
+      "run_id": 47477521710,
+      "job_id": 145540420513,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477521710/job/145540420513",
+      "test": "tests/crew-workspace-browser.cjs",
+      "case": "Crew navigation and full content stay accessible at 390px",
+      "passed_cases": 12,
+      "total_cases": 13,
+      "error": "Responsive layout issues: missions: whole-panel scroll 15px; body 0px",
+      "passed_before_failure": [
+        "Rules and components",
+        "Crew elo browser"
+      ],
+      "artifacts": [
+        "crew-elo-capturas",
+        "crew-workspace-capturas"
+      ]
+    },
+    {
+      "workflow": "Contratos — apresentação e resgates",
+      "sha": "af0de0619e3393053e118af3591751c553bedaa4",
+      "run_id": 47477522061,
+      "job_id": 145540421611,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477522061/job/145540421611",
+      "test": "tests/crew-online-browser.cjs",
+      "line": 198,
+      "error": "locator.waitFor: Timeout 30000ms exceeded while waiting for .crew-vessel-art:not([hidden])",
+      "passed_before_failure": [
+        "Contract unit tests",
+        "Renderer fixture build",
+        "contracts-board-browser.cjs",
+        "contracts-online-browser.cjs",
+        "contracts-glass-browser.cjs"
+      ],
+      "artifacts": [
+        "contratos-quadro-hd"
+      ]
+    },
+    {
+      "workflow": "Talentos — ícones, seleção e zoom",
+      "sha": "af0de0619e3393053e118af3591751c553bedaa4",
+      "run_id": 47477522063,
+      "job_id": 145540422718,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477522063/job/145540422718",
+      "test": "tests/talent_visual_browser.py",
+      "line": 28,
+      "error": "assert styles['wood'] failed",
+      "observed": {
+        "wood": false,
+        "center": 53.625,
+        "desktop": true,
+        "detail": null
+      },
+      "passed_before_failure": [
+        "Talent unit tests",
+        "Renderer fixture build",
+        "talents-online-browser.cjs",
+        "talent_canvas_browser.py"
+      ],
+      "canvas_observation": {
+        "seven_classes": true,
+        "responsive_sizes": 7,
+        "common_HD": 512,
+        "special_HD": 256,
+        "display": 96,
+        "errors": []
+      },
+      "skipped_after_failure": [
+        "talents-glass-browser.cjs"
+      ],
+      "artifacts": [
+        "talentos-icones-selecao-zoom"
+      ]
+    },
+    {
+      "workflow": "HUD de personagem — composição náutica",
+      "sha": "af0de0619e3393053e118af3591751c553bedaa4",
+      "run_id": 47477522000,
+      "job_id": 145540421186,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477522000/job/145540421186",
+      "test": "tests/hud-telemetry-display.test.cjs",
+      "line": 15,
+      "error": "ReferenceError: clearTimeout is not defined",
+      "failed_step": "Contratos e publicação estática",
+      "skipped_after_failure": [
+        "HUD em oito resoluções"
+      ],
+      "artifacts": [],
+      "note": "The upload step ran, but the intended browser capture step was skipped; no screenshot existence is claimed."
+    },
+    {
+      "workflow": "Inventory — responsive visual QA",
+      "sha": "af0de0619e3393053e118af3591751c553bedaa4",
+      "run_id": 47477521843,
+      "job_id": 145540420908,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477521843/job/145540420908",
+      "test": "tests/inventory-layout-browser.py",
+      "line": 25,
+      "error": "assert result['visibleColumns']==columns failed",
+      "observed": {
+        "grid": 0,
+        "wrap": 0,
+        "slotWidth": 0,
+        "slotHeight": 0,
+        "fillsHeight": false,
+        "gridGap": 0,
+        "rows": 7,
+        "lastRowGap": 0,
+        "iconFits": true,
+        "visibleColumns": 3,
+        "count": 42
+      },
+      "passed_before_failure": [
+        "Item art unit tests"
+      ],
+      "skipped_after_failure": [
+        "hud_responsive_browser.py",
+        "main-menu-reachability-browser.cjs",
+        "inventory-hd-browser.cjs"
+      ],
+      "artifacts": [
+        "inventario-layout-capturas"
+      ]
+    },
+    {
+      "workflow": "Authoritative server foundation",
+      "job": "shared-lobby-browser",
+      "sha": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+      "run_id": 47477668066,
+      "job_id": 145540871146,
+      "url": "https://github.com/Eximaq/mare-partida/actions/runs/47477668066/job/145540871146",
+      "test": "tests/shared-lobby-browser.mts",
+      "line": 162,
+      "error": "page.waitForFunction: Timeout 30000ms exceeded",
+      "passed_before_failure": [
+        "npm run build",
+        "python tools/build_pages.py",
+        "Two-session portrait and equipment observation reported before timeout"
+      ],
+      "skipped_after_failure": [
+        "online-walking-browser.mts",
+        "combat-targeted-browser.cjs",
+        "social-online-browser.cjs"
+      ],
+      "artifacts": [
+        "shared-lobby-browser-failure"
+      ]
+    }
+  ],
+  "evidence_notes": [
+    "Failure summaries were read from actual workflow job logs through the GitHub connector.",
+    "Artifact names record upload steps or logged uploads; screenshots have not been downloaded or visually inspected in this audit.",
+    "New icon tests and new visual output must be checked at the exact PR head SHA.",
+    "Do not weaken existing assertions or treat unrelated baseline failures as proof that the refresh is safe.",
+    "The original 29-file essential-test summary counted only node:test failure locations. A second pass over the same job log found seven additional standalone assert/error exits. All 44 records are enumerated in core_checks[0].failure_records; their union contains 36 distinct paths."
+  ]
+}

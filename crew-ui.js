@@ -9,25 +9,18 @@
   const roles={captain:'Capitão',officer:'Oficial',member:'Membro'};
   const classes=globalThis.MareCharacterCatalog?.classNames||(typeof module!=='undefined'?require('./character-catalog.js').classNames:{});
   const professions={doctor:'Médico',command:'Oficial de Comando',commander:'Oficial de Comando',cook:'Cozinheiro',carpenter:'Carpinteiro',navigator:'Navegador'};
+  const iconArt=id=>'<img class="crew-glyph" src="assets/ui/icon-refresh-20261205/'+id+'.png" width="96" height="96" alt="" draggable="false">';
   const facilities={
-    hull:['Casco e alojamentos','Capacidade de membros','⚓'],
-    infirmary:['Enfermaria','Potência das poções de cura','✚','doctor'],
-    galley:['Cozinha','Vitalidade da tripulação','♨','cook'],
-    command:['Cabine de comando','Experiência de combate','⚑','command'],
-    workshop:['Oficina','Desconto em obras','⚒','carpenter'],
-    navigation:['Sala de navegação','Berry de monstros','✧','navigator'],
-    warehouse:['Armazém comercial','Estrutura da loja','▣'],
+    hull:['Casco e alojamentos','Capacidade de membros',iconArt('facility-hull')],
+    infirmary:['Enfermaria','Potência das poções de cura',iconArt('facility-infirmary'),'doctor'],
+    galley:['Cozinha','Vitalidade da tripulação',iconArt('facility-galley'),'cook'],
+    command:['Cabine de comando','Experiência de combate',iconArt('facility-command'),'command'],
+    workshop:['Oficina','Desconto em obras',iconArt('facility-workshop'),'carpenter'],
+    navigation:['Sala de navegação','Berry de monstros',iconArt('facility-navigation'),'navigator'],
+    warehouse:['Armazém comercial','Estrutura da loja',iconArt('facility-warehouse')],
   };
   const facilityLabels={hull:'Casco',infirmary:'Enfermaria',galley:'Cozinha',command:'Comando',workshop:'Oficina',navigation:'Navegação',warehouse:'Armazém'};
-  const glyphs={
-    doctor:'<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>',
-    command:'<path d="M5 21V4h15l-4 4 4 4H5"/><path d="m8 17 4-2 4 2"/>',
-    cook:'<path d="M4 12h16a8 8 0 0 1-16 0Zm3 8h10m-9-12c-2-2 2-2 0-4m5 4c-2-2 2-2 0-4"/>',
-    carpenter:'<path d="m13 11-8 9-2-2 8-9m-1-3 4-4 6 6-4 4z"/>',
-    navigator:'<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/>',
-  };
-  const glyph=name=>'<svg class="crew-glyph" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+glyphs[name]+'</svg>';
-  const professionIcon=id=>{const key=id==='commander'?'command':id;return glyphs[key]?emblem(glyph(key),key):'';};
+  const professionIcon=id=>{const key=id==='commander'?'command':id;return Object.hasOwn(professions,key)?emblem(iconArt('profession-'+key),key):'';};
   const emblem=(content,tone='nav')=>'<span class="crew-emblem" data-tone="'+escape(tone)+'" aria-hidden="true">'+content+'</span>';
   const tabs=[
     ['overview','Visão geral'],['members','Membros'],['profession','Profissão'],
@@ -105,7 +98,7 @@
       progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'<small class="crew-profession-next">'+(data.nextLevelXp===null?'Nível máximo alcançado':'<b>'+number(Math.max(0,data.nextLevelXp-data.experience))+' XP</b> para o próximo nível')+'</small>'+
       (choice?.benefit?'<p class="crew-profession-potential">'+escape(choice.benefit)+'</p>':'')+'<small class="crew-profession-personal">A profissão e seu progresso acompanham o personagem ao sair da tripulação.</small></section>';
   }
-  const objectiveArt={donation:'assets/ui/inventory-final/berry.png',hunt:'assets/ui/inventory-final/icons/attack.png',prison:'assets/ui/modes/impel-down.svg',boss:'assets/ui/crew/tabs/missions.svg',war:'assets/ui/crew/tabs/missions.svg','kingdom-war':'assets/ui/crew/tabs/missions.svg'};
+  const objectiveArt={donation:'assets/ui/inventory-final/berry.png',hunt:'assets/ui/icon-refresh-20261205/objective-hunt.png',prison:'assets/ui/modes/impel-down.svg',boss:'assets/ui/icon-refresh-20261205/objective-boss.png',war:'assets/ui/icon-refresh-20261205/objective-war.png','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.png'};
   function contracts(data,{showSummary=true,selectedId,group=null,selection=null,canWrite=true,panel='contracts'}={}){
     if(!data)return empty('Profissão indisponível.');
     if(!data.profession)return renderProfessionSelection(data,canWrite,selection);
@@ -182,7 +175,7 @@
     donations:'Contribua com Berry (doações dos membros à tesouraria da tripulação).',
     'kingdom-war':'Participe da Guerra dos Reinos (cause dano, apoie aliados ou dispute e defenda território; cada edição conta uma vez por tripulação).',
   };
-  const missionArt={kills:'assets/ui/inventory-final/icons/attack.png',bosses:'assets/ui/crew/tabs/missions.svg',donations:'assets/ui/inventory-final/berry.png','kingdom-war':'assets/ui/crew/tabs/missions.svg'};
+  const missionArt={kills:'assets/ui/icon-refresh-20261205/objective-hunt.png',bosses:'assets/ui/icon-refresh-20261205/objective-boss.png',donations:'assets/ui/inventory-final/berry.png','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.png'};
   function missionList(group,filter='active'){
     return (group.missions||[]).filter(mission=>filter==='all'||(filter==='completed'?!!mission.completedAt:!mission.completedAt));
   }

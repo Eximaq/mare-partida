@@ -25,3 +25,22 @@ test('different talent effects have different icons; same effect units retain on
   const bytes=fs.readFileSync(asset);assert.equal(bytes.subarray(1,4).toString(),'PNG','Talent art must be PNG: '+node.id);
  }
 });
+
+function inventoryRenderedSources(source){
+ const from=source.indexOf("  function inventoryIcon(name){"),to=source.indexOf("  function inventoryHeading",from);
+ const fromRows=source.indexOf("  function inventoryItemStatRows(item){"),toRows=source.indexOf("  function inventoryComparisonData",fromRows);
+ if(from<0||to<0||fromRows<0||toRows<0)throw Error("Inventory functions missing");
+ const fixture={attributes:{strength:1,dexterity:2,vitality:3,intelligence:4,spirit:5},crit:.1,energy:20,attackSpeedPercent:.2,critDamage:.5,attack:10,defense:9,hp:100};
+ const names={strength:"Força",dexterity:"Destreza",vitality:"Vitalidade",intelligence:"Inteligência",spirit:"Espírito",energy:"Energia",attackSpeedPercent:"Velocidade de ataque",critDamage:"Dano crítico"};
+ const run=new Function("itemStats","itemPower","MareForge","MareUI","fmt",source.slice(from,to)+"\n"+source.slice(fromRows,toRows)+"\nreturn inventoryItemStatRows({});");
+ const html=run(()=>fixture,()=>123,{names},{inventoryNumericRows:rows=>rows},String),paths={};
+ for(const m of html.matchAll(/data-item-stat="([^"]+)"[\s\S]*?<img\b[^>]*\bsrc="([^"]+)"/g))paths[m[1]]=m[2];
+ return{html,paths};
+}
+test('inventory gives life, vitality and every combat statistic a distinct identity',()=>{
+ const result=inventoryRenderedSources(fs.readFileSync(path.join(root,'game.js'),'utf8'));
+ assert.equal(Object.keys(result.paths).length,13);
+ assert.equal(new Set(Object.values(result.paths)).size,13,'different statistics must not share an icon');
+ assert.notEqual(result.paths.hp,result.paths.vitality);
+ for(const source of Object.values(result.paths))assert.ok(fs.existsSync(path.join(root,source.split('?')[0])),source);
+});

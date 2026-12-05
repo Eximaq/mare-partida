@@ -13,13 +13,14 @@
   }
 
   // Class-specific templates preserve canonical talent IDs and saved investments.
-  const iconFor=stat=>/HP|hpPct|healing|health|lifesteal/.test(stat)?'heart':/def|mitig|shield/.test(stat)?'shield':/moveSpeed|evasion|speed/.test(stat)?'boots':/crit|accuracy|range/.test(stat)?'eye':/element|magic|energy|Energy|aoe/.test(stat)?'flame':/rare/.test(stat)?'fruit':'sword';
   const iconPath=id=>'assets/ui/talents/cutouts/talent_'+id+'.png';
-  const specialIconPath=id=>'assets/ui/talents/special/'+id+'.png';
+  const specialIconPath=id=>'assets/ui/talents/special/'+id+'.png'+(id==='energyShield'?'?v=icon-identity-20261205':'');
+  const statIconPaths=Object.freeze({"physical":"assets/ui/talents/cutouts/talent_sword.png","penetration":"assets/ui/icon-refresh-20261205/talent-penetration.png","crit":"assets/ui/icon-refresh-20261205/talent-crit.png","maxHP":"assets/ui/talents/cutouts/talent_heart.png","defense":"assets/ui/talents/cutouts/talent_shield.png","hpPct":"assets/ui/talents/cutouts/talent_heart.png","mitigation":"assets/ui/icon-refresh-20261205/talent-mitigation.png","lifesteal":"assets/ui/icon-refresh-20261205/talent-lifesteal.png","accuracy":"assets/ui/talents/cutouts/talent_eye.png","speed":"assets/ui/icon-refresh-20261205/talent-attackSpeed.png","energyRegen":"assets/ui/icon-refresh-20261205/talent-energyRegen.png","healthRegen":"assets/ui/icon-refresh-20261205/talent-healthRegen.png","moveSpeed":"assets/ui/talents/cutouts/talent_boots.png","critDamage":"assets/ui/icon-refresh-20261205/talent-critDamage.png","evasion":"assets/ui/icon-refresh-20261205/talent-evasion.png","range":"assets/ui/icon-refresh-20261205/talent-range.png","maxEnergy":"assets/ui/icon-refresh-20261205/talent-energy.png","rareChance":"assets/ui/icon-refresh-20261205/talent-rareChance.png","defPct":"assets/ui/talents/cutouts/talent_shield.png","aoe":"assets/ui/icon-refresh-20261205/talent-aoe.png","elemental":"assets/ui/talents/cutouts/talent_flame.png","magicPen":"assets/ui/icon-refresh-20261205/talent-magicPen.png","energyEfficiency":"assets/ui/icon-refresh-20261205/talent-energyEfficiency.png","energyPct":"assets/ui/icon-refresh-20261205/talent-energy.png","healing":"assets/ui/icon-refresh-20261205/talent-healing.png","shieldBonus":"assets/ui/icon-refresh-20261205/talent-shieldBonus.png","healingPct":"assets/ui/icon-refresh-20261205/talent-healing.png"});
+  const statIconPath=stat=>statIconPaths[stat]||iconPath('star');
   const TALENT_TREE_CONFIG=Object.fromEntries(Object.entries(root.MareTalents.trees).map(([id,tree])=>{
     const p=layout(tree);
     return [id,{classId:id,nodes:[
-      ...tree.branches.flatMap(b=>b.nodes.map(n=>({...n,type:n.stat,kind:'common',icon:iconPath(iconFor(n.stat)),maxLevel:n.maxRank,currentLevel:0,...p[n.id],requires:n.requires.map(r=>({...r})),gates:{keystone:n.tier>=2,branchLimit:2}}))),
+      ...tree.branches.flatMap(b=>b.nodes.map(n=>({...n,type:n.stat,kind:'common',icon:statIconPath(n.stat),maxLevel:n.maxRank,currentLevel:0,...p[n.id],requires:n.requires.map(r=>({...r})),gates:{keystone:n.tier>=2,branchLimit:2}}))),
       ...tree.keystones.map(n=>({...n,type:'special',kind:'mid',icon:specialIconPath(n.id),maxLevel:1,currentLevel:0,...p[n.id],requires:[],gates:{commonPoints:10,exclusive:'keystone'}})),
       ...tree.ultimates.map(n=>({...n,type:'ultimate',kind:'final',icon:specialIconPath(n.id),maxLevel:1,currentLevel:0,...p[n.id],requires:[],requiresAny:tree.branches.map(b=>({id:b.nodes[4].id,level:5})),gates:{commonPoints:50,keystone:true,exclusive:'ultimate'}}))
     ]}];
@@ -82,14 +83,15 @@
   }
   function hitTest(config,x,y){return config.nodes.find(n=>Math.abs(n.x-x)<=ICON_SIZE/2&&Math.abs(n.y-y)<=ICON_SIZE/2)||null;}
 
+  const classIconPath=id=>(root.MareItemArt||(typeof require==='function'?require('./item-art.js'):null))?.classPath(id)||'';
   const classPresentation={
-    sword:{icon:'sword',description:'Aprimore suas técnicas com a lâmina e desperte o verdadeiro caminho do espadachim.'},
-    brawler:{icon:'star',description:'Transforme disciplina e força bruta em golpes capazes de romper qualquer defesa.'},
-    gunner:{icon:'eye',description:'Domine a distância, encontre sua abertura e faça cada disparo contar.'},
-    rogue:{icon:'boots',description:'Mova-se entre as brechas da guarda e vença com precisão e agilidade.'},
-    cyborg:{icon:'shield',description:'Aprimore sua blindagem e seus sistemas para resistir e dominar a batalha.'},
-    strategist:{icon:'flame',description:'Conduza as forças elementais e transforme o campo de batalha a seu favor.'},
-    healer:{icon:'heart',description:'Fortaleça sua presença e mantenha acesa a esperança de seus companheiros.'}
+    sword:{description:'Aprimore suas técnicas com a lâmina e desperte o verdadeiro caminho do espadachim.'},
+    brawler:{description:'Transforme disciplina e força bruta em golpes capazes de romper qualquer defesa.'},
+    gunner:{description:'Domine a distância, encontre sua abertura e faça cada disparo contar.'},
+    rogue:{description:'Mova-se entre as brechas da guarda e vença com precisão e agilidade.'},
+    cyborg:{description:'Aprimore sua blindagem e seus sistemas para resistir e dominar a batalha.'},
+    strategist:{description:'Conduza as forças elementais e transforme o campo de batalha a seu favor.'},
+    healer:{description:'Fortaleça sua presença e mantenha acesa a esperança de seus companheiros.'}
   };
   const numeric=n=>Number(n.toFixed(2)).toLocaleString('pt-BR',{maximumFractionDigits:2});
   function bonusText(node,rank){
@@ -152,7 +154,7 @@
     ].join('');
     const className=root.MareCharacterCatalog?.classNames[game.classId]||tree.name,identity=classPresentation[game.classId],model=detailsFor(game,draft,selected);
     return `<section class="talent-window constellation-window talent-hd-window ${selected?'has-selection':''}">
-      <header class="talent-heading"><div class="talent-class-panel" title="${E(identity.description)}"><canvas class="talent-class-medallion" data-talent-medallion="${iconPath(identity.icon)}" width="512" height="512" role="img" aria-label="Emblema de ${E(className)}"></canvas><h2>${E(className)}</h2><p>${E(identity.description)}</p></div><div class="talent-budget"><img src="assets/ui/contracts-hd/monthly.png" alt=""><div><strong data-talent-points>${available} PT</strong><span>${T.branchCount(game.classId,draft)}/2 ramos · ${pending} PT na prévia</span><small>${T.totalEarned(game)} PT conquistados</small></div></div></header>
+      <header class="talent-heading"><div class="talent-class-panel" title="${E(identity.description)}"><canvas class="talent-class-medallion" data-talent-medallion="${classIconPath(game.classId)}" width="512" height="512" role="img" aria-label="Emblema de ${E(className)}"></canvas><h2>${E(className)}</h2><p>${E(identity.description)}</p></div><div class="talent-budget"><img src="assets/ui/contracts-hd/monthly.png" alt=""><div><strong data-talent-points>${available} PT</strong><span>${T.branchCount(game.classId,draft)}/2 ramos · ${pending} PT na prévia</span><small>${T.totalEarned(game)} PT conquistados</small></div></div></header>
       <div class="talent-workspace constellation-workspace">
       <section class="talent-tree-panel"><div class="constellation-toolbar"><span>Árvore da classe ${root.MareCharacterStudio?.help('Árvore de talentos','Clique para investir. Shift + clique apenas inspeciona. Arraste para percorrer a árvore; use a roda, os botões ou pinça para ampliar. O zoom mínimo é 58%. A prévia só afeta o combate após confirmar.')||''}${selected?'<button type="button" data-talent-details>Detalhes</button>':''}</span><div><button type="button" data-tree-zoom="out" aria-label="Diminuir zoom">−</button><output data-tree-scale>100%</output><button type="button" data-tree-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-tree-zoom="actual">96 px</button><button type="button" data-tree-zoom="fit">Visão geral</button><button type="button" data-tree-zoom="root">Tronco</button></div></div>
       <div class="constellation-viewport" data-tree-class="${game.classId}" tabindex="0" aria-label="Árvore interativa. Arraste, use zoom ou navegue nos talentos com Tab."><div class="talent-sea" aria-hidden="true"></div><div class="constellation-canvas" style="width:${WIDTH}px;height:${HEIGHT}px">${plaques}<canvas class="talent-tree-surface" width="${WIDTH}" height="${HEIGHT}" aria-hidden="true"></canvas><div class="constellation-root" style="left:${positions.root.x}px;top:${positions.root.y}px"><strong>Tronco central</strong><small>Fundação inata · Nível 1</small></div>${all.map(n=>button(n,'common')).join('')}${tree.keystones.map(n=>button(n,'mid')).join('')}${tree.ultimates.map(n=>button(n,'final')).join('')}</div></div></section>

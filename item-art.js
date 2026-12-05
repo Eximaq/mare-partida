@@ -10,5 +10,7 @@
  const source=def?.fruitId||(def?.kind==='haki-book'?'book':def?.kind==='pearl-box'?'pearl-box-'+def.boxLevel:def?.pearlId||def?.icon_path?.split('?')[0].split('/').pop().replace(/\.png$/,'')||String(key));
  return available.has(source)?'assets/ui/items-hd/'+source+'.png?v=20261031-refine':null;
  }
- const api=Object.freeze({keys:Object.freeze([...keys,...equipmentKeys,...appendedKeys]),path});root.MareItemArt=api;if(typeof module!=='undefined')module.exports=api;
+ const classKeys=Object.freeze({sword:'0',brawler:'2',gunner:'4',rogue:'12',cyborg:'14',strategist:'16',healer:'31'});
+ const classPath=id=>Object.hasOwn(classKeys,id)?path(classKeys[id]):null;
+ const api=Object.freeze({keys:Object.freeze([...keys,...equipmentKeys,...appendedKeys]),path,classPath});root.MareItemArt=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

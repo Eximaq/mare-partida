@@ -3,7 +3,8 @@
 ((root)=>{
  if(!root.MareRankSData&&typeof module!=='undefined')require('./rank-s-data.js');
  if(typeof module!=='undefined'){require('./rank-s-rework-data.js');require('./rank-s-rework.js');}
- for(const [fruit,icons]of Object.entries(root.MareRankSReworkIcons||{}))for(const skill of root.MareRankSData.rules[fruit].skills)skill.icon_path=icons[skill.key]||skill.icon_path;
+ const reworkIcons=root.MareRankSReworkIcons||Object.fromEntries(['yami','mera','gura','hie'].map(fruit=>[fruit,Object.fromEntries(root.MareRankSData.rules[fruit].skills.map(skill=>[skill.key,`assets/akuma/reworks/rank-s/icons/${fruit}-${skill.key}.png`]))]));
+ for(const [fruit,icons]of Object.entries(reworkIcons))for(const skill of root.MareRankSData.rules[fruit].skills)skill.icon_path=icons[skill.key]||skill.icon_path;
  Object.assign(root.MareRankSData.effects,root.MareRankSReworkData||{});
  for(const [name,keys] of Object.entries({hie:['hieBirdDirections'],gura:['guraFracture1','guraFracture2'],phoenix:['phoenixFlame']}))for(const key of keys)if(!root.MareRankSData.rules[name].effectKeys.includes(key))root.MareRankSData.rules[name].effectKeys.push(key);
  const {rules,effects}=root.MareRankSData,EPS=1e-8,images=new Map(),loads=new Map(),tileFrames=new Map();

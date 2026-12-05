@@ -1,0 +1,504 @@
+{
+  "date": "2026-12-05",
+  "base": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+  "roundTrip": "PNG encode/decode compared with in-memory RGBA; all exports preserved pixels.",
+  "assets": [
+    {
+      "id": "profession-doctor",
+      "size": 96,
+      "bytes": 20010,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 5,
+        "width": 87,
+        "height": 86,
+        "count": 5989
+      }
+    },
+    {
+      "id": "profession-command",
+      "size": 96,
+      "bytes": 18613,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 4,
+        "width": 88,
+        "height": 88,
+        "count": 5642
+      }
+    },
+    {
+      "id": "profession-cook",
+      "size": 96,
+      "bytes": 16070,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 5,
+        "width": 88,
+        "height": 85,
+        "count": 4876
+      }
+    },
+    {
+      "id": "profession-carpenter",
+      "size": 96,
+      "bytes": 17220,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 5,
+        "width": 88,
+        "height": 86,
+        "count": 5145
+      }
+    },
+    {
+      "id": "profession-navigator",
+      "size": 96,
+      "bytes": 18983,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 4,
+        "width": 88,
+        "height": 87,
+        "count": 5563
+      }
+    },
+    {
+      "id": "objective-boss",
+      "size": 96,
+      "bytes": 15694,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 6,
+        "width": 88,
+        "height": 84,
+        "count": 4771
+      }
+    },
+    {
+      "id": "objective-war",
+      "size": 96,
+      "bytes": 20489,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 8,
+        "width": 88,
+        "height": 80,
+        "count": 6198
+      }
+    },
+    {
+      "id": "objective-hunt",
+      "size": 96,
+      "bytes": 18852,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 7,
+        "width": 88,
+        "height": 82,
+        "count": 5658
+      }
+    },
+    {
+      "id": "facility-hull",
+      "size": 96,
+      "bytes": 18306,
+      "mismatch": 0,
+      "alpha": {
+        "x": 6,
+        "y": 4,
+        "width": 84,
+        "height": 88,
+        "count": 5414
+      }
+    },
+    {
+      "id": "facility-infirmary",
+      "size": 96,
+      "bytes": 18538,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 7,
+        "width": 88,
+        "height": 82,
+        "count": 5561
+      }
+    },
+    {
+      "id": "facility-galley",
+      "size": 96,
+      "bytes": 17519,
+      "mismatch": 0,
+      "alpha": {
+        "x": 10,
+        "y": 4,
+        "width": 74,
+        "height": 88,
+        "count": 5232
+      }
+    },
+    {
+      "id": "facility-command",
+      "size": 96,
+      "bytes": 18112,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 9,
+        "width": 87,
+        "height": 77,
+        "count": 5330
+      }
+    },
+    {
+      "id": "facility-workshop",
+      "size": 96,
+      "bytes": 17880,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 9,
+        "width": 88,
+        "height": 77,
+        "count": 5316
+      }
+    },
+    {
+      "id": "facility-navigation",
+      "size": 96,
+      "bytes": 17316,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 6,
+        "width": 88,
+        "height": 83,
+        "count": 4944
+      }
+    },
+    {
+      "id": "facility-warehouse",
+      "size": 96,
+      "bytes": 20135,
+      "mismatch": 0,
+      "alpha": {
+        "x": 4,
+        "y": 8,
+        "width": 88,
+        "height": 79,
+        "count": 5958
+      }
+    },
+    {
+      "id": "attribute-vitality",
+      "size": 64,
+      "bytes": 8942,
+      "mismatch": 0,
+      "alpha": {
+        "x": 3,
+        "y": 4,
+        "width": 58,
+        "height": 55,
+        "count": 2600
+      }
+    },
+    {
+      "id": "talent-penetration",
+      "size": 256,
+      "bytes": 127072,
+      "mismatch": 0,
+      "alpha": {
+        "x": 13,
+        "y": 11,
+        "width": 231,
+        "height": 233,
+        "count": 39454
+      }
+    },
+    {
+      "id": "talent-crit",
+      "size": 256,
+      "bytes": 125079,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 12,
+        "width": 234,
+        "height": 233,
+        "count": 40154
+      }
+    },
+    {
+      "id": "talent-mitigation",
+      "size": 256,
+      "bytes": 126841,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 233,
+        "height": 233,
+        "count": 39459
+      }
+    },
+    {
+      "id": "talent-lifesteal",
+      "size": 256,
+      "bytes": 125311,
+      "mismatch": 0,
+      "alpha": {
+        "x": 12,
+        "y": 11,
+        "width": 232,
+        "height": 232,
+        "count": 39868
+      }
+    },
+    {
+      "id": "talent-attackSpeed",
+      "size": 256,
+      "bytes": 126896,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 12,
+        "width": 234,
+        "height": 231,
+        "count": 39924
+      }
+    },
+    {
+      "id": "talent-energyRegen",
+      "size": 256,
+      "bytes": 125925,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 13,
+        "width": 233,
+        "height": 230,
+        "count": 39760
+      }
+    },
+    {
+      "id": "talent-healthRegen",
+      "size": 256,
+      "bytes": 127599,
+      "mismatch": 0,
+      "alpha": {
+        "x": 12,
+        "y": 13,
+        "width": 233,
+        "height": 231,
+        "count": 39778
+      }
+    },
+    {
+      "id": "talent-critDamage",
+      "size": 256,
+      "bytes": 127658,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 12,
+        "width": 234,
+        "height": 232,
+        "count": 39780
+      }
+    },
+    {
+      "id": "talent-evasion",
+      "size": 256,
+      "bytes": 121640,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 13,
+        "width": 233,
+        "height": 230,
+        "count": 39737
+      }
+    },
+    {
+      "id": "talent-range",
+      "size": 256,
+      "bytes": 120497,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 234,
+        "height": 233,
+        "count": 39912
+      }
+    },
+    {
+      "id": "talent-energy",
+      "size": 256,
+      "bytes": 124589,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 234,
+        "height": 232,
+        "count": 39930
+      }
+    },
+    {
+      "id": "talent-rareChance",
+      "size": 256,
+      "bytes": 129163,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 232,
+        "height": 233,
+        "count": 39719
+      }
+    },
+    {
+      "id": "talent-aoe",
+      "size": 256,
+      "bytes": 129841,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 233,
+        "height": 234,
+        "count": 40130
+      }
+    },
+    {
+      "id": "talent-magicPen",
+      "size": 256,
+      "bytes": 130034,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 234,
+        "height": 234,
+        "count": 40160
+      }
+    },
+    {
+      "id": "talent-energyEfficiency",
+      "size": 256,
+      "bytes": 126161,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 233,
+        "height": 232,
+        "count": 39926
+      }
+    },
+    {
+      "id": "talent-healing",
+      "size": 256,
+      "bytes": 130453,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 233,
+        "height": 233,
+        "count": 40228
+      }
+    },
+    {
+      "id": "talent-shieldBonus",
+      "size": 256,
+      "bytes": 129256,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 234,
+        "height": 233,
+        "count": 40227
+      }
+    },
+    {
+      "id": "special-energyShield",
+      "size": 256,
+      "bytes": 132455,
+      "mismatch": 0,
+      "alpha": {
+        "x": 11,
+        "y": 11,
+        "width": 234,
+        "height": 233,
+        "count": 40182
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "summary-survival",
+      "path": "assets/ui/character-studio/summary/survival.png",
+      "name": "Sobrevivência",
+      "source": "assets/ui/inventory-reference/heart.png",
+      "sourceRect": [
+        2,
+        2,
+        31,
+        28
+      ],
+      "reason": "64px derivative of existing life icon for character-studio contract.",
+      "width": 64,
+      "height": 64,
+      "bytes": 2449,
+      "sha256": "10914b6dce04c859604ed8da3c8d008a8989e071530d47776ef45fabab3d5c07"
+    },
+    {
+      "id": "summary-regeneration",
+      "path": "assets/ui/character-studio/summary/regeneration.png",
+      "name": "Regeneração",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceRect": [
+        25,
+        831,
+        385,
+        381
+      ],
+      "reason": "64px derivative of new health regeneration artwork.",
+      "width": 64,
+      "height": 64,
+      "bytes": 8341,
+      "sha256": "69904308ea69a7a128915a11ae19ec2b36ee8498901841d048e30d35b537e602"
+    }
+  ],
+  "pdf": {
+    "bytes": 5867708,
+    "objects": 138,
+    "pageCount": 13,
+    "softMasks": 48,
+    "winAnsiFonts": 3,
+    "sha256": "c1319f644905c68f628aecd120fecafebcaa309429ebbac2c1886112b7567cc6"
+  },
+  "zip": {
+    "bytes": 5320544,
+    "entries": 96,
+    "roundtripMismatches": 0,
+    "newGameArt": 34,
+    "newReviewArt": 34,
+    "existingArt": 20,
+    "variants": 2,
+    "sha256": "83b41dc6a7983ea7d941e7c9e3d5a4ca38788a9cd4e226d23dae2a345d3b8fbb"
+  },
+  "validationLimits": "Export checks only. Native Node, browser and independent PDF parser results are recorded in PR #452 and the icon-identity workflow."
+}

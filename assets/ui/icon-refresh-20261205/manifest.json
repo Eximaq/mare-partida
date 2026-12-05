@@ -1,0 +1,925 @@
+{
+  "version": 1,
+  "date": "2026-12-05",
+  "baseCommit": "64bc20e2e5bddcbc814a2326b64370c7c3436bd6",
+  "generator": "image_gen.imagegen",
+  "referenceStyle": "Artes já existentes no Kaizoku Idle: retratos de profissão, materiais náuticos e medalhões de talento.",
+  "referenceFiles": [
+    "assets/ui/crew/portraits/doctor.webp",
+    "assets/ui/crew/portraits/command.webp",
+    "assets/ui/crew/portraits/cook.webp",
+    "assets/ui/crew/portraits/carpenter.webp",
+    "assets/ui/crew/portraits/navigator.webp",
+    "assets/ui/talents/cutouts/talent_heart.png",
+    "assets/ui/talents/cutouts/talent_shield.png",
+    "assets/ui/talents/cutouts/talent_sword.png"
+  ],
+  "export": {
+    "colorMode": "RGBA8",
+    "transparent": true,
+    "resampling": "nearest-neighbor",
+    "dimensionsByConsumer": {
+      "profession-objective-facility": [
+        96,
+        96
+      ],
+      "talent": [
+        256,
+        256
+      ],
+      "character-studio": [
+        64,
+        64
+      ]
+    },
+    "reviewSize": [
+      192,
+      192
+    ],
+    "compression": "lossless DEFLATE",
+    "exportRoundtripRGBAChanges": 0
+  },
+  "assets": [
+    {
+      "id": "profession-doctor",
+      "name": "Médico",
+      "category": "Profissão",
+      "reason": "Bolsa médica de couro, placa turquesa e frasco. Substitui a cruz em SVG.",
+      "path": "assets/ui/icon-refresh-20261205/profession-doctor.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 0,
+      "sourceRect": [
+        24,
+        39,
+        271,
+        266
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "4db234603f40741445933265dd68ec857af81608963bd850d084e63ff169415f",
+      "bytes": 20010
+    },
+    {
+      "id": "profession-command",
+      "name": "Oficial de Comando",
+      "category": "Profissão",
+      "reason": "Bandeira vermelha e ordem lacrada. Substitui o glifo de bandeirola.",
+      "path": "assets/ui/icon-refresh-20261205/profession-command.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 1,
+      "sourceRect": [
+        322,
+        14,
+        293,
+        293
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "8d39d9b83220115b19a39d56c22535bd14e2960775fb468477cf7361b5532a03",
+      "bytes": 18613
+    },
+    {
+      "id": "profession-cook",
+      "name": "Cozinheiro",
+      "category": "Profissão",
+      "reason": "Frigideira com alimento e vapor. Substitui a tigela em SVG.",
+      "path": "assets/ui/icon-refresh-20261205/profession-cook.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 2,
+      "sourceRect": [
+        638,
+        22,
+        290,
+        280
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "5bd635af50e5a69a6d7020b9c49ef742299bf7bad9ffc593e24b380ce74855ae",
+      "bytes": 16070
+    },
+    {
+      "id": "profession-carpenter",
+      "name": "Carpinteiro",
+      "category": "Profissão",
+      "reason": "Martelo, esquadro e madeira. Substitui o desenho simples de martelo.",
+      "path": "assets/ui/icon-refresh-20261205/profession-carpenter.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 3,
+      "sourceRect": [
+        954,
+        30,
+        283,
+        275
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "00165163f2f7360e154c5c364071fe76baab5758c4a232735a4814674cea04b3",
+      "bytes": 17220
+    },
+    {
+      "id": "profession-navigator",
+      "name": "Navegador",
+      "category": "Profissão",
+      "reason": "Bússola de latão e carta. Substitui a bússola em SVG.",
+      "path": "assets/ui/icon-refresh-20261205/profession-navigator.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 4,
+      "sourceRect": [
+        11,
+        327,
+        293,
+        290
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "42d6938282faf64854981e51fa232353ec2e8bfc8ad9d440a8af54db58470d50",
+      "bytes": 18983
+    },
+    {
+      "id": "objective-boss",
+      "name": "Objetivo: chefe",
+      "category": "Objetivo",
+      "reason": "Caveira coroada. Diferencia chefes das missões de guerra.",
+      "path": "assets/ui/icon-refresh-20261205/objective-boss.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 5,
+      "sourceRect": [
+        321,
+        326,
+        297,
+        285
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "d0a7df3bac0db8837d1fb305e7fb59ffefb1a5eebcdeb098381a18e733810f59",
+      "bytes": 15694
+    },
+    {
+      "id": "objective-war",
+      "name": "Objetivo: Guerra dos Reinos",
+      "category": "Objetivo",
+      "reason": "Fortaleza com bandeiras opostas. Identifica participação na guerra.",
+      "path": "assets/ui/icon-refresh-20261205/objective-war.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 6,
+      "sourceRect": [
+        638,
+        346,
+        290,
+        263
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "8daf61e5fd16c7716c22c6a1b5739a83d7a6b28f9e07b07a14a9f516df0710a9",
+      "bytes": 20489
+    },
+    {
+      "id": "objective-hunt",
+      "name": "Objetivo: caçada",
+      "category": "Objetivo",
+      "reason": "Garras e emblema de caça. Diferencia objetivo de abates da estatística de ataque.",
+      "path": "assets/ui/icon-refresh-20261205/objective-hunt.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 7,
+      "sourceRect": [
+        952,
+        342,
+        288,
+        269
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "contracts-board.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "1485e7cff051a5153b10ef1a219cb69059af1a38660382ee4783371baed8c930",
+      "bytes": 18852
+    },
+    {
+      "id": "facility-hull",
+      "name": "Casco e alojamentos",
+      "category": "Instalação",
+      "reason": "Navio com casco e vela. Substitui o caractere de âncora.",
+      "path": "assets/ui/icon-refresh-20261205/facility-hull.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 8,
+      "sourceRect": [
+        21,
+        633,
+        278,
+        291
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "crew-ui.css"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "a8dcfca42bb9832c1e74996111df0a131d7219617b3f7941c4d20b0a1351f8c6",
+      "bytes": 18306
+    },
+    {
+      "id": "facility-infirmary",
+      "name": "Enfermaria",
+      "category": "Instalação",
+      "reason": "Leito naval. Diferente da bolsa médica da profissão.",
+      "path": "assets/ui/icon-refresh-20261205/facility-infirmary.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 9,
+      "sourceRect": [
+        327,
+        650,
+        291,
+        271
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "crew-ui.css"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "9d6251aae88cc0bf7d5813f0b261ba2e607132668ffadeca51ad47e4d9fbb307",
+      "bytes": 18538
+    },
+    {
+      "id": "facility-galley",
+      "name": "Cozinha",
+      "category": "Instalação",
+      "reason": "Fogão e caldeirão. Diferente da frigideira do Cozinheiro.",
+      "path": "assets/ui/icon-refresh-20261205/facility-galley.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 10,
+      "sourceRect": [
+        662,
+        635,
+        244,
+        286
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "crew-ui.css"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "51391ceb0819b42d151c600969876dc1e36a31b6998c1b84f10e3c559aa70a50",
+      "bytes": 17519
+    },
+    {
+      "id": "facility-command",
+      "name": "Cabine de comando",
+      "category": "Instalação",
+      "reason": "Mesa de planejamento. Diferente da bandeira do Oficial.",
+      "path": "assets/ui/icon-refresh-20261205/facility-command.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 11,
+      "sourceRect": [
+        946,
+        656,
+        296,
+        265
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "crew-ui.css"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "da635a463a324030cb223aac93a8bb5eb9913b766bd22d28c84a9f959311ae73",
+      "bytes": 18112
+    },
+    {
+      "id": "facility-workshop",
+      "name": "Oficina",
+      "category": "Instalação",
+      "reason": "Bancada e morsa. Diferente das ferramentas do Carpinteiro.",
+      "path": "assets/ui/icon-refresh-20261205/facility-workshop.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 12,
+      "sourceRect": [
+        13,
+        975,
+        292,
+        255
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "crew-ui.css"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "db64ecda60cbbaee6bae24d97bdafb780d173b8aaf191dd9110c1e70ea392b14",
+      "bytes": 17880
+    },
+    {
+      "id": "facility-navigation",
+      "name": "Sala de navegação",
+      "category": "Instalação",
+      "reason": "Globo e sextante. Diferente da bússola do Navegador.",
+      "path": "assets/ui/icon-refresh-20261205/facility-navigation.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 13,
+      "sourceRect": [
+        320,
+        952,
+        293,
+        278
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "crew-ui.css"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "21db50603b94ec50f6aeae21a20c3716e57a72e8bbb74bdbdb79cad76c982e9c",
+      "bytes": 17316
+    },
+    {
+      "id": "facility-warehouse",
+      "name": "Armazém comercial",
+      "category": "Instalação",
+      "reason": "Caixa, barril e corda. Substitui o quadrado genérico.",
+      "path": "assets/ui/icon-refresh-20261205/facility-warehouse.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 14,
+      "sourceRect": [
+        636,
+        965,
+        296,
+        267
+      ],
+      "width": 96,
+      "height": 96,
+      "consumers": [
+        "crew-ui.js",
+        "crew-ui.css"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "0992dfdd4eeddb9c0fc1cc9e4b58e0a5904fc411d8240fc0561103356f83e516",
+      "bytes": 20135
+    },
+    {
+      "id": "attribute-vitality",
+      "name": "Vitalidade",
+      "category": "Atributo",
+      "reason": "Torso robusto com vigor. Vida continua usando coração; Vitalidade tem identidade própria.",
+      "path": "assets/ui/character-studio/attributes/vitality.png",
+      "source": "docs/icon-audit-20261205/sources/crew16.png",
+      "sourceCell": 15,
+      "sourceRect": [
+        951,
+        960,
+        286,
+        270
+      ],
+      "width": 64,
+      "height": 64,
+      "consumers": [
+        "character-studio.js",
+        "creation-selection.js",
+        "forge-ui.js",
+        "game.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "25bd3cce7900b10d5386485c845636ac084314d7c4d7beb8b260887f05ba37f4",
+      "bytes": 8942
+    },
+    {
+      "id": "talent-penetration",
+      "name": "Penetração física",
+      "category": "Talento",
+      "reason": "Lança atravessando armadura. Antes compartilhava o ícone de dano físico.",
+      "path": "assets/ui/icon-refresh-20261205/talent-penetration.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 0,
+      "sourceRect": [
+        25,
+        20,
+        384,
+        384
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "95cb77be7422b85ecf99ea1d2ecac7ac3ec2bcef67af314a41f0788825b9b2d2",
+      "bytes": 127072
+    },
+    {
+      "id": "talent-crit",
+      "name": "Chance crítica",
+      "category": "Talento",
+      "reason": "Estrela de oportunidade e mira. Antes compartilhava o olho de precisão.",
+      "path": "assets/ui/icon-refresh-20261205/talent-crit.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 1,
+      "sourceRect": [
+        435,
+        21,
+        382,
+        382
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js",
+        "game.js",
+        "forge-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "d87f26e0afc5c12ae18f097336eabd0216fccea6f92d7b90741ad10fb0006871",
+      "bytes": 125079
+    },
+    {
+      "id": "talent-mitigation",
+      "name": "Mitigação de dano",
+      "category": "Talento",
+      "reason": "Placa amortecendo impactos. Antes compartilhava o escudo de defesa.",
+      "path": "assets/ui/icon-refresh-20261205/talent-mitigation.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 2,
+      "sourceRect": [
+        844,
+        21,
+        384,
+        383
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "3bd52409c942b2a30acbcc976ba08aae6ef69fcf7f9ce606e4c7d8cf365d3b3d",
+      "bytes": 126841
+    },
+    {
+      "id": "talent-lifesteal",
+      "name": "Roubo de vida",
+      "category": "Talento",
+      "reason": "Presas transferindo vida. Antes compartilhava o coração de vida máxima.",
+      "path": "assets/ui/icon-refresh-20261205/talent-lifesteal.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 3,
+      "sourceRect": [
+        25,
+        427,
+        384,
+        382
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "2f68c62af770be6b7a2395468a8141372f64fc60ab89efd6be7645a24b32b118",
+      "bytes": 125311
+    },
+    {
+      "id": "talent-attackSpeed",
+      "name": "Velocidade de ataque",
+      "category": "Talento",
+      "reason": "Lâminas com rastros. Antes compartilhava as botas de movimento.",
+      "path": "assets/ui/icon-refresh-20261205/talent-attackSpeed.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 4,
+      "sourceRect": [
+        435,
+        427,
+        383,
+        382
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js",
+        "game.js",
+        "forge-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "f1273bbae3dccb2c5e37c63cb7c5beff275a6aed8df69ff3ed7fc63d14e284ca",
+      "bytes": 126896
+    },
+    {
+      "id": "talent-energyRegen",
+      "name": "Regeneração de energia",
+      "category": "Talento",
+      "reason": "Cristal recarregado por bobina. Antes compartilhava a chama de dano elemental.",
+      "path": "assets/ui/icon-refresh-20261205/talent-energyRegen.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 5,
+      "sourceRect": [
+        844,
+        427,
+        385,
+        382
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "19d1f44c8f80047d72a7c49e984de880e56f973c819e0a453a227ea7f22e30af",
+      "bytes": 125925
+    },
+    {
+      "id": "talent-healthRegen",
+      "name": "Regeneração de vida",
+      "category": "Talento",
+      "reason": "Coração verde recuperado com folhas. Antes compartilhava vida máxima.",
+      "path": "assets/ui/icon-refresh-20261205/talent-healthRegen.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 6,
+      "sourceRect": [
+        25,
+        831,
+        385,
+        381
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js",
+        "character-studio.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "e44a0493da115ba56e5fd73835d59cde338489c5812568eb96af4776cfe684d7",
+      "bytes": 127599
+    },
+    {
+      "id": "talent-critDamage",
+      "name": "Dano crítico",
+      "category": "Talento",
+      "reason": "Corte em explosão. Antes compartilhava o olho de precisão e chance crítica.",
+      "path": "assets/ui/icon-refresh-20261205/talent-critDamage.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 7,
+      "sourceRect": [
+        435,
+        831,
+        383,
+        381
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js",
+        "game.js",
+        "forge-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "3716dd5c1a7e3026e73cde3857d883fa602607bb2837a37609939489de517bdf",
+      "bytes": 127658
+    },
+    {
+      "id": "talent-evasion",
+      "name": "Esquiva",
+      "category": "Talento",
+      "reason": "Silhueta desviando de projétil. Antes compartilhava as botas.",
+      "path": "assets/ui/icon-refresh-20261205/talent-evasion.png",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceCell": 8,
+      "sourceRect": [
+        844,
+        831,
+        385,
+        381
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js",
+        "game.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "7d8418e07515b0c9bfa6aaf7b2a1a267449034bb216f71787887c75071165822",
+      "bytes": 121640
+    },
+    {
+      "id": "talent-range",
+      "name": "Alcance",
+      "category": "Talento",
+      "reason": "Luneta apontada a alvo distante. Antes compartilhava o olho de precisão.",
+      "path": "assets/ui/icon-refresh-20261205/talent-range.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 0,
+      "sourceRect": [
+        23,
+        17,
+        387,
+        387
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "fb642016cf8b1c3759ac10ae84efba504531dfaaaa41c5adaca41cb01ec2c8d2",
+      "bytes": 120497
+    },
+    {
+      "id": "talent-energy",
+      "name": "Energia máxima",
+      "category": "Talento",
+      "reason": "Reservatório de energia azul. Antes compartilhava a chama elemental.",
+      "path": "assets/ui/icon-refresh-20261205/talent-energy.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 1,
+      "sourceRect": [
+        433,
+        18,
+        387,
+        386
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js",
+        "game.js",
+        "forge-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "7fe56a36e2d74dd9a2f1fa103b8b33175d7853b963a276a6bf98905b71e5f846",
+      "bytes": 124589
+    },
+    {
+      "id": "talent-rareChance",
+      "name": "Chance de saque raro",
+      "category": "Talento",
+      "reason": "Baú e gema violeta. Antes usava uma fruta, apesar de representar saque raro.",
+      "path": "assets/ui/icon-refresh-20261205/talent-rareChance.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 2,
+      "sourceRect": [
+        844,
+        18,
+        386,
+        387
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "09e7c63f1f2ac555d568ecad9cc001bbc405e73d3911a3e3804d23d2078fadfe",
+      "bytes": 129163
+    },
+    {
+      "id": "talent-aoe",
+      "name": "Área de efeito",
+      "category": "Talento",
+      "reason": "Explosão e anéis de alcance. Antes compartilhava a chama elemental.",
+      "path": "assets/ui/icon-refresh-20261205/talent-aoe.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 3,
+      "sourceRect": [
+        24,
+        424,
+        386,
+        387
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "76c6ec28709cc66f2d713eebab2c2614ec019d34e770be864126ea9bcfd5faa8",
+      "bytes": 129841
+    },
+    {
+      "id": "talent-magicPen",
+      "name": "Penetração mágica",
+      "category": "Talento",
+      "reason": "Raio violeta rompendo cristal. Antes compartilhava dano elemental.",
+      "path": "assets/ui/icon-refresh-20261205/talent-magicPen.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 4,
+      "sourceRect": [
+        433,
+        424,
+        387,
+        387
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "8fe302b2bbf3f399081c74fda4d502495c03d3ad784b3a0e424f8303dc1182a7",
+      "bytes": 130034
+    },
+    {
+      "id": "talent-energyEfficiency",
+      "name": "Eficiência de energia",
+      "category": "Talento",
+      "reason": "Engrenagem protegendo uma gota. Antes compartilhava a chama elemental.",
+      "path": "assets/ui/icon-refresh-20261205/talent-energyEfficiency.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 5,
+      "sourceRect": [
+        844,
+        425,
+        386,
+        386
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "4b4b34589591f58837458f6655e1a8d749cbe9094d2b9807dbe43bdf172657a7",
+      "bytes": 126161
+    },
+    {
+      "id": "talent-healing",
+      "name": "Potência de cura",
+      "category": "Talento",
+      "reason": "Mãos sustentando uma cruz verde. Antes compartilhava vida máxima.",
+      "path": "assets/ui/icon-refresh-20261205/talent-healing.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 6,
+      "sourceRect": [
+        23,
+        829,
+        387,
+        385
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "207a907ca1a4974fec131282e82e87548dba20c692fa9b49306fdf89be0d67a4",
+      "bytes": 130453
+    },
+    {
+      "id": "talent-shieldBonus",
+      "name": "Bônus de escudo",
+      "category": "Talento",
+      "reason": "Cúpula hexagonal protegendo aliado. Antes compartilhava defesa.",
+      "path": "assets/ui/icon-refresh-20261205/talent-shieldBonus.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 7,
+      "sourceRect": [
+        433,
+        829,
+        387,
+        386
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "2e14aa5a3e9182e18b5f13f7efe8f128e2660f4823756ee110d165263b4c2ed0",
+      "bytes": 129256
+    },
+    {
+      "id": "special-energyShield",
+      "name": "Escudo de Energia",
+      "category": "Talento especial",
+      "reason": "Braço mecânico projetando barreira. Substitui a composição com coração e letra K.",
+      "path": "assets/ui/talents/special/energyShield.png",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "sourceCell": 8,
+      "sourceRect": [
+        844,
+        829,
+        388,
+        386
+      ],
+      "width": 256,
+      "height": 256,
+      "consumers": [
+        "talent-ui.js",
+        "creation-selection.js"
+      ],
+      "origin": "AI-generated from user project art",
+      "status": "integrated",
+      "sha256": "0bc041c921dff230657de822232f9b1249e512bc2cef28743cfe6897bfa3f211",
+      "bytes": 132455
+    }
+  ],
+  "variants": [
+    {
+      "id": "summary-survival",
+      "path": "assets/ui/character-studio/summary/survival.png",
+      "name": "Sobrevivência",
+      "source": "assets/ui/inventory-reference/heart.png",
+      "sourceRect": [
+        2,
+        2,
+        31,
+        28
+      ],
+      "reason": "64px derivative of existing life icon for character-studio contract.",
+      "width": 64,
+      "height": 64,
+      "bytes": 2449,
+      "sha256": "10914b6dce04c859604ed8da3c8d008a8989e071530d47776ef45fabab3d5c07"
+    },
+    {
+      "id": "summary-regeneration",
+      "path": "assets/ui/character-studio/summary/regeneration.png",
+      "name": "Regeneração",
+      "source": "docs/icon-audit-20261205/sources/talents9a.png",
+      "sourceRect": [
+        25,
+        831,
+        385,
+        381
+      ],
+      "reason": "64px derivative of new health regeneration artwork.",
+      "width": 64,
+      "height": 64,
+      "bytes": 8341,
+      "sha256": "69904308ea69a7a128915a11ae19ec2b36ee8498901841d048e30d35b537e602"
+    }
+  ]
+}

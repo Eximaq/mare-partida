@@ -284,10 +284,19 @@
       "description": "Um golpe letal deixa 1 de vida e ativa escudo de 30% da vida máxima por 5 segundos. Recarga: 90 segundos, preservada ao recarregar.",
       "kind": "mid",
       "classId": "cyborg",
-      "subject": "a bright blue hexagonal energy shield protecting a red heart",
-      "jobId": "d7093259-c617-4d9c-84a1-68bb1a933b5a",
-      "assetId": "4c4d5039-30b1-5418-a30e-a582e747ae1f",
-      "file": "energyShield.png"
+      "subject": "Mechanical arm projecting an energy barrier",
+      "file": "energyShield.png",
+      "previousArtwork": {
+        "provider": "PixelLab",
+        "subject": "a bright blue hexagonal energy shield protecting a red heart",
+        "jobId": "d7093259-c617-4d9c-84a1-68bb1a933b5a",
+        "assetId": "4c4d5039-30b1-5418-a30e-a582e747ae1f"
+      },
+      "provider": "image_gen.imagegen",
+      "source": "docs/icon-audit-20261205/sources/talents9b.png",
+      "refreshManifest": "assets/ui/icon-refresh-20261205/manifest.json",
+      "date": "2026-12-05",
+      "sha256": "0bc041c921dff230657de822232f9b1249e512bc2cef28743cfe6897bfa3f211"
     },
     {
       "id": "unstable",
