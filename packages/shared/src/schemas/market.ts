@@ -8,7 +8,7 @@ const proposal = { ...listing, proposalId: z.uuid(), proposalVersion: version };
 
 export const marketPayloadSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('market_publish'), itemId: instanceIdSchema, quantity: z.number().int().min(1).max(99999),
-    mode: z.enum(['direct','auction']), feeBps: z.union([z.literal(1000),z.literal(1500)]).optional(), price: berry.optional(), minOffer: berry.optional(), buyNow: berry.optional(),
+    mode: z.enum(['direct','auction']), currency:z.enum(['berry','kairoseki']).optional(), feeBps: z.union([z.literal(1000),z.literal(1500)]).optional(), price: berry.optional(), minOffer: berry.optional(), buyNow: berry.optional(),
     hours: z.union([z.literal(24),z.literal(48),z.literal(72)]) }).refine(
     x=>x.mode==='direct' ? x.price!==undefined&&x.minOffer===undefined&&x.buyNow===undefined
       : x.price===undefined&&x.minOffer!==undefined&&(x.buyNow===undefined||x.buyNow>=x.minOffer)),
@@ -31,5 +31,5 @@ export const marketReceiptSchema=z.strictObject({
   kind:z.enum(['market_publish','market_buy','market_offer','market_withdraw','market_reject','market_accept','market_cancel','market_collect','market_collect_all','market_read_notices','exchange_publish','exchange_accept','exchange_cancel','savings_deposit','savings_withdraw']),
   listingId:z.uuid().optional(), proposalId:z.uuid().optional(), version:version.optional(), proposalVersion:version.optional(),
   status:z.enum(['active','sold','cancelled','expired','pending','accepted','withdrawn','rejected','closed']).optional(),
-  mailId:z.uuid().optional(), gross:moneyReceipt.optional(), fee:moneyReceipt.optional(), net:moneyReceipt.optional(), collected:moneyReceipt.optional(),
+  mailId:z.uuid().optional(), gross:moneyReceipt.optional(), fee:moneyReceipt.optional(), net:moneyReceipt.optional(), collected:moneyReceipt.optional(),collectedKairoseki:moneyReceipt.optional(),currency:z.enum(['berry','kairoseki']).optional(),
 });

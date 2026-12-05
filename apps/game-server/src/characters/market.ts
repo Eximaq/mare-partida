@@ -21,6 +21,7 @@ const filterSchema=z.strictObject({
   view:z.enum(['badge','market','inventory','offers','sales','purchases','exchange','savings','bank']).default('market'),
   exchangeMode:z.enum(['buy','sell']).optional(),
   exchangeSort:z.enum(['rate','amount','newest']).optional(),
+  currency:z.enum(['berry','kairoseki']).optional(),
   q:z.string().trim().max(100).optional(),mode:z.enum(['direct','auction']).optional(),
   category:z.enum(categories).optional(),slot:z.enum([...slots,'pearl','material','consumable']).optional(),
   rarity:z.enum(rarities).optional(),rank:z.enum(['E','D','C','B','A','S']).optional(),fruitType:z.enum(['paramecia','logia','zoan']).optional(),
@@ -47,6 +48,7 @@ export function parseMarketRead(params:URLSearchParams):MarketRead{
   if(!parsed.success||params.size!==Object.keys(raw).length)throw new AuthFault(400,'invalid_request');
   const f=parsed.data;
   if((f.exchangeMode||f.exchangeSort)&&f.view!=='exchange')throw new AuthFault(400,'invalid_request');
+  if(f.currency&&f.view!=='market')throw new AuthFault(400,'invalid_request');
   if(f.listingId&&f.view!=='purchases')throw new AuthFault(400,'invalid_request');
   if((f.minLevel??1)>(f.maxLevel??100)||(f.minPotential??0)>(f.maxPotential??100)||(f.minPrice??0)>(f.maxPrice??1e12))throw new AuthFault(400,'invalid_request');
   return f;
@@ -88,7 +90,7 @@ export function marketItemDetails(item:OriginalItemInstance){
 type Details=ReturnType<typeof marketItemDetails>;
 const money=(s:string|null)=>s===null?null:Number(s);
 type Listing={
-  id:string;version:number;mode:'direct'|'auction';status:string;seller_id:string;seller_name:string;
+  id:string;version:number;mode:'direct'|'auction';currency?:'berry'|'kairoseki';status:string;seller_id:string;seller_name:string;
   buyer_id:string|null;buyer_name:string|null;details:Details;quantity:number;price:string|null;min_offer:string|null;buy_now:string|null;
   best:string|null;fee_bps:number;created_at:Date;expires_at:Date;ended_at:Date|null;gross:string|null;fee:string|null;net:string|null;
   delivery_mail_id:string|null;collected_at:Date|null;delivered_at:Date|null;
@@ -97,8 +99,8 @@ type Offer={id:string;listing_id:string;version:number;amount:string;status:stri
 const offerView=(p:Offer)=>({id:p.id,version:p.version,amount:Number(p.amount),reserved:p.status==='pending'?Number(p.amount):0,
   status:p.status,createdAt:p.created_at,updatedAt:p.updated_at,buyer:{id:p.buyer_id,name:p.buyer_name}});
 const saleView=(l:Listing)=>({id:l.id,buyer:{id:l.buyer_id,name:l.buyer_name},gross:money(l.gross),fee:money(l.fee),net:money(l.net),
-  soldAt:l.ended_at,collectedAt:l.collected_at,mailId:l.delivery_mail_id,deliveredAt:l.delivered_at});
-const listingView=(l:Listing)=>({id:l.id,version:l.version,mode:l.mode,status:l.status,item:l.details,quantity:l.quantity,seller:{id:l.seller_id,name:l.seller_name},
+  currency:l.currency??'berry',soldAt:l.ended_at,collectedAt:l.collected_at,mailId:l.delivery_mail_id,deliveredAt:l.delivered_at});
+const listingView=(l:Listing)=>({id:l.id,version:l.version,mode:l.mode,currency:l.currency??'berry',status:l.status,item:l.details,quantity:l.quantity,seller:{id:l.seller_id,name:l.seller_name},
   directPrice:money(l.price),minOffer:money(l.min_offer),buyNow:money(l.buy_now),highestOffer:money(l.best),feeBps:l.fee_bps,
   createdAt:l.created_at,expiresAt:l.expires_at,endedAt:l.ended_at});
 const live='l.status=\'active\' AND l.expires_at>clock_timestamp()';
@@ -200,14 +202,20 @@ async function bankState(client:PoolClient,page:number){
     FROM mare_game.kairoseki_bank_movements ORDER BY id DESC LIMIT $1 OFFSET $2`,[pageSize+1,(page-1)*pageSize]);
   return {totals,entries:rows.slice(0,pageSize),hasMore:rows.length>pageSize};
 }
+async function listingCurrenciesAvailable(client:Query){
+  return (await client.query("SELECT to_regprocedure('mare_game.market_currency_wallet(uuid,text)') IS NOT NULL enabled")).rows[0]?.enabled===true;
+}
 export async function readMarket(client:PoolClient,id:string,f:MarketRead,developer=false){
   if(!await marketAvailable(client))throw new AuthFault(503,'market_unavailable');
   if(f.view==='badge')return readMarketBadge(client,id);
   const wallet=(await client.query<Wallet>('SELECT * FROM mare_game.market_balance($1)',[id])).rows[0]??{available:'0',reserved:'0',receivable:'0'};
   const offset=(f.page-1)*pageSize;
+  const listingCurrencies=await listingCurrenciesAvailable(client);
+  if(f.currency&&!listingCurrencies)throw new AuthFault(503,'market_unavailable');
+  const kairoseki=listingCurrencies?(await client.query<Wallet>("SELECT * FROM mare_game.market_currency_wallet($1,'kairoseki')",[id])).rows[0]:undefined;
   const supportsExchange=await exchangeAvailable(client);
   const supportsSavings=await savingsAvailable(client);
-  const base={wallet,feeBps:policy().feeBps,durations,page:f.page,exchangeAvailable:supportsExchange,
+  const base={wallet,kairoseki,listingCurrencies,feeBps:policy().feeBps,durations,page:f.page,exchangeAvailable:supportsExchange,
     savingsAvailable:supportsSavings,bankAvailable:supportsSavings&&developer,notices:await noticeList(client,id,f.view)};
   if(f.view==='bank'){
     if(!developer)throw new AuthFault(403,'economy_developer_required');
@@ -240,6 +248,7 @@ export async function readMarket(client:PoolClient,id:string,f:MarketRead,develo
   const where:string[]=[];
   if(f.view==='market'){
     where.push(live);
+    if(f.currency)where.push('l.currency='+bind(f.currency));
     if(f.q)where.push(`strpos(l.details->>'searchName',${bind(searchKey(f.q))})>0`);
     if(f.mode)where.push('l.mode='+bind(f.mode));
     for(const k of Object.keys(fieldMap) as (keyof typeof fieldMap)[])if(f[k]!==undefined)where.push(`l.details->>'${fieldMap[k]}'=${bind(f[k])}`);
@@ -258,7 +267,8 @@ export async function readMarket(client:PoolClient,id:string,f:MarketRead,develo
     where.push('l.buyer_id='+bind(id)+" AND l.status='sold'");
     if(f.listingId)where.push('l.id='+bind(f.listingId));
   }
-  const order=f.view==='purchases'?'l.ended_at DESC':f.view==='sales'?'l.created_at DESC':sqlOrder[f.sort];
+  const order=f.view==='purchases'?'l.ended_at DESC':f.view==='sales'?'l.created_at DESC':
+    (listingCurrencies&&!f.currency&&['price_asc','price_desc'].includes(f.sort)?'l.currency ASC, ':'')+sqlOrder[f.sort];
   const rows=(await client.query<Listing>(`SELECT ${listingFields} FROM mare_game.market_listings l ${listingJoins}
     WHERE ${where.join(' AND ')} ORDER BY ${order},l.id DESC LIMIT ${bind(pageSize+1)} OFFSET ${bind(offset)}`,args)).rows;
   if(f.view==='purchases')return paged(rows.map(l=>({...saleView(l),listing:listingView(l)})));
@@ -280,6 +290,7 @@ export async function executeMarket(client:PoolClient,id:string,input:Action){
   const payload=input.payload;
   let data:object=payload;
   if(payload.kind==='market_publish'){
+    if(payload.currency==='kairoseki'&&!await listingCurrenciesAvailable(client))throw new AuthFault(503,'market_unavailable');
     if(payload.feeBps!==undefined&&payload.feeBps!==policy().feeBps)throw new AuthFault(409,'market_fee_changed');
     const inventory=await readOriginalInventory(client,id);
     if(!inventory)throw new AuthFault(409,'market_inventory_missing');

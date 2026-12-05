@@ -110,9 +110,10 @@
       if(p.kind==='exchange_cancel')return shape(['kind','listingId','version'])&&socialId(p.listingId)&&version(p.version);
       if(p.kind==='market_publish'){
         const base=['kind','itemId','quantity','mode','hours'];
+        if(has('currency')&&!['berry','kairoseki'].includes(p.currency))return false;
         if(!instanceId(p.itemId)||!whole(p.quantity,99999)||![24,48,72].includes(p.hours)||(has('feeBps')&&![1000,1500].includes(p.feeBps)))return false;
-        if(p.mode==='direct')return shape([...base,'price'],['feeBps'])&&amount(p.price);
-        return p.mode==='auction'&&shape([...base,'minOffer'],['feeBps','buyNow'])&&amount(p.minOffer)&&(!has('buyNow')||amount(p.buyNow)&&p.buyNow>=p.minOffer);
+        if(p.mode==='direct')return shape([...base,'price'],['feeBps','currency'])&&amount(p.price);
+        return p.mode==='auction'&&shape([...base,'minOffer'],['feeBps','buyNow','currency'])&&amount(p.minOffer)&&(!has('buyNow')||amount(p.buyNow)&&p.buyNow>=p.minOffer);
       }
       if(p.kind==='market_collect_all')return keys==='kind';
       if(p.kind==='market_collect')return keys==='kind,saleId'&&socialId(p.saleId);

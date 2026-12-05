@@ -67,8 +67,8 @@ comissão de jogadores. A HUD só mantém os controles de uso.
 
 ## MARKET-RMT
 
-Anúncios e propostas de itens continuam liquidados em Berry. O câmbio entre
-jogadores movimenta apenas as duas carteiras internas. Recargas e pagamentos
+Anúncios e propostas de itens são liquidados na moeda escolhida ao publicar. O
+câmbio entre jogadores movimenta apenas as duas carteiras internas. Recargas e pagamentos
 em reais seguem o serviço financeiro que já atende o jogo. Uma eventual operação em dinheiro real exige decisão
 separada sobre moeda, bens e saques, provedor, elegibilidade de conta,
 fraude, disputas, estornos, reembolsos e entrega, além de revisão jurídica,
@@ -107,3 +107,11 @@ A função SQL `credit_confirmed_kairoseki(payment_id,account_id,amount)` é o p
 O papel comum do jogo não recebe autorização para executá-la. O serviço externo precisa chamá-la dentro da confirmação verificada,
 em substituição ao crédito anterior e usando o ID estável do pagamento, com a reconciliação dos pedidos já entregues antes da troca.
 A migração do jogo, sozinha, não muda checkout, provedor, destinatário nem confirmações de recarga já em produção.
+
+## Moeda dos anúncios de itens
+
+A migração `0111_market_listing_currency.sql` atribui Berry aos anúncios e registros de comissão existentes.
+O formulário permite uma moeda fixa por anúncio. A mesma moeda identifica o preço, propostas, taxa, histórico e crédito em **Minhas Vendas**.
+Quando o filtro está em **Todas**, a ordenação de preço é feita por grupos de moeda, sem conversão automática. A taxa existente permanece
+congelada no anúncio e é arredondada para baixo em unidades inteiras da moeda escolhida. Estoque, vínculo, prazos e entrega por Correio
+continuam no fluxo de itens anterior.

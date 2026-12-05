@@ -345,3 +345,37 @@ test("savings retains weekly residues, protects pending withdrawals and uses the
   const paid=(await pool.query('SELECT reserve_used,issued FROM mare_game.savings_withdrawals WHERE account_id=$1',[owner])).rows[0]!;
   assert.deepEqual([Number(paid.reserve_used),Number(paid.issued)],[120,280]);
  }));
+
+test("item listings settle in their fixed denomination and older listings default to Berry",()=>
+ authDatabase(async({service,pool})=>{
+  const seller=await actor(service,pool,'Armeiro',0),buyer=await actor(service,pool,'Cliente',20000);
+  await pool.query(`INSERT INTO mare_game.account_kairoseki(account_id,balance)
+    SELECT account_id,1000 FROM mare_game.characters WHERE id=$1`,[buyer.id]);
+  async function ks(id:string){
+   return Number((await pool.query('SELECT available FROM mare_game.market_currency_wallet($1,$2)',[id,'kairoseki'])).rows[0]!.available);
+  }
+  const item=gear(),auctionItem=gear(),old=gear();
+  await setStock(pool,seller.id,[item,auctionItem,old]);
+  const direct=await publish(pool,seller.id,item,{mode:'direct',price:150,currency:'kairoseki'});
+  const legacy=await publish(pool,seller.id,old,{mode:'direct',price:500});
+  assert.equal((await pool.query('SELECT currency FROM mare_game.market_listings WHERE id=$1',[legacy.listingId])).rows[0]!.currency,'berry');
+  const purchase=await listingAction(pool,buyer.id,direct,'buy',{amount:150});
+  assert.equal(purchase.fee,15);
+  assert.equal(purchase.net,135);
+  assert.equal(await ks(buyer.id),850);
+  assert.deepEqual(await balance(buyer.id),[20000,0,0]);
+  assert.equal(await ks(seller.id),0);
+  await market(pool,seller.id,{kind:'market_collect',saleId:direct.listingId});
+  assert.equal(await ks(seller.id),135);
+  assert.deepEqual(await balance(seller.id),[0,0,0]);
+  await assert.rejects(listingAction(pool,buyer.id,direct,'buy',{amount:150}),{message:'market_listing_closed'});
+  const auction=await publish(pool,seller.id,auctionItem,{mode:'auction',minOffer:50,currency:'kairoseki'});
+  const proposal=await listingAction(pool,buyer.id,auction,'offer',{amount:80});
+  assert.equal(await ks(buyer.id),770);
+  await listingAction(pool,buyer.id,auction,'withdraw',proposalKey(proposal));
+  assert.equal(await ks(buyer.id),850);
+  await listingAction(pool,buyer.id,legacy,'buy',{amount:500});
+  await market(pool,seller.id,{kind:'market_collect_all'});
+  assert.equal(await ks(seller.id),135);
+  assert.deepEqual(await balance(seller.id),[450,0,0]);
+ }));
