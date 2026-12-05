@@ -107,6 +107,17 @@ async function assertPanelFits(page,selector){
  const box=await page.evaluate(selector=>{const e=document.querySelector(selector),body=document.querySelector('#dialogBody'),w=document.querySelector('.crew-window');if(!e)return null;const a=e.getBoundingClientRect(),b=body.getBoundingClientRect();return {top:a.top,bottom:a.bottom,left:a.left,right:a.right,panelTop:b.top,panelBottom:b.bottom,panelLeft:b.left,panelRight:b.right,overflow:w?w.scrollHeight-w.clientHeight:0};},selector);
  assert(box&&box.top>=box.panelTop-1&&box.bottom<=box.panelBottom+1&&box.left>=box.panelLeft-1&&box.right<=box.panelRight+1&&box.overflow<=2,selector+' requires whole-panel scrolling: '+JSON.stringify(box));
 }
+async function assertContractsProfileFits(page){
+ const profile=page.locator('.contracts-list .crew-profession-summary');
+ await profile.locator('.crew-profession-portrait img').evaluate(img=>img.decode());
+ assert.match(await profile.innerText(),/Médico/);
+ assert.match(await profile.innerText(),/XP para o próximo nível/);
+ const visible=await profile.evaluate(card=>{
+   const list=card.closest('.contracts-list'),viewport=list.getBoundingClientRect(),box=card.getBoundingClientRect();
+   return box.top>=viewport.top-1&&box.bottom<=viewport.bottom+1&&box.left>=viewport.left-1&&box.right<=viewport.right+1;
+ });
+ assert(visible,'The entire profession summary must be visible without scrolling the contracts list');
+}
 async function fresh(page,options){await page.evaluate(options=>mount(options),options);if(options?.kind!=='professional')await page.locator('.crew-nav').waitFor();}
 (async()=>{
  fs.mkdirSync(out,{recursive:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -265,6 +276,13 @@ async function fresh(page,options){await page.evaluate(options=>mount(options),o
    assert.match(await page.locator('[data-professional-contract-detail]').innerText(),/andar 13/);
    await page.screenshot({path:path.join(out,'contracts-professional-'+width+'.png'),animations:'disabled'});
    const docWidth=await page.evaluate(()=>document.documentElement.scrollWidth);assert(docWidth<=width+1,'Professional contracts overflow the viewport');
+   if(width===390)await page.getByRole('button',{name:'Minha profissão',exact:true}).click();
+   await assertContractsProfileFits(page);
+   if(width===390){
+     await page.screenshot({path:path.join(out,'contracts-profession-profile-390.png'),animations:'disabled'});
+     await page.getByRole('button',{name:'Contratos',exact:true}).click();
+     assert.match(await page.locator('[data-professional-contract-detail]').innerText(),/andar 13/);
+   }
    await fresh(page,{professionChosen:false});await navigate(page,'profession');
    if(width===390){
      for(let i=0;i<4;i++)await page.locator('[data-crew-action="profession-next"]').click();
@@ -277,6 +295,14 @@ async function fresh(page,options){await page.evaluate(options=>mount(options),o
    await checkFit('.crew-profession-selection');
    layoutMetrics.push({width,view:'selection',cards:await page.evaluate(()=>[...document.querySelectorAll('.crew-profession-card')].map(card=>{const css=getComputedStyle(card),r=card.getBoundingClientRect(),img=card.querySelector('img'),s=getComputedStyle(img),copy=card.querySelector('.crew-profession-card-copy'),c=getComputedStyle(copy);return {width:r.width,height:r.height,minHeight:css.minHeight,maxHeight:css.maxHeight,overflow:css.overflow,img:{width:img.clientWidth,height:img.clientHeight,objectFit:s.objectFit,objectPosition:s.objectPosition,position:s.position},copy:{height:copy.clientHeight,scrollHeight:copy.scrollHeight,position:c.position,maxHeight:c.maxHeight,overflow:c.overflow}};}))});
    assert.deepEqual(layoutIssues,[],'Responsive layout issues');
+ });
+
+ await check('Professional summary stays readable at 1366 × 768',async()=>{
+   await page.setViewportSize({width:1366,height:768});
+   await fresh(page,{kind:'professional'});
+   await selectContract(page,'prison');
+   await assertContractsProfileFits(page);
+   await page.screenshot({path:path.join(out,'contracts-professional-1366.png'),animations:'disabled'});
  });
 
  fs.writeFileSync(path.join(out,'layout-metrics.json'),JSON.stringify(layoutMetrics,null,2));

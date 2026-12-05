@@ -19,6 +19,15 @@ const maps=require('../world-catalog.cjs').load();
 function arrive(mapId,area){wire.world={rulesetId:'original-world-v1',rulesHash:maps.rulesHash,mapId,area,position:{...maps.maps[mapId].spawn},path:[],speed:162.2,direction:'front',serverNow:new Date().toISOString(),motionUntil:new Date().toISOString()};}
 arrive('lobby',null);
 const engine=require('../world-battle.cjs');wire.battle=engine.create('beach',wire.combatPreview.stats,Date.now(),()=>.5);arrive('dawn','beach');
+const war=require('../kingdom-war.js');
+wire.crewAvailable=true;
+const profession={
+ profession:'doctor',level:2,experience:140,levelStartXp:100,nextLevelXp:250,
+ choices:[{id:'doctor',name:'Médico',benefit:'Até +15% de vida recuperada por poções'}],
+ week:{endAt:'2026-12-07T00:00:00Z',earnedXp:140,limit:1000,objectives:[
+  {id:'hunt',title:'Caçada Especial',description:'Derrote monstros de nível 8 em caçadas.',progress:3,target:10,xp:250,status:'active',available:true},
+ ]},
+};
 const contracts=require('../contract-system.js');wire.contracts={rulesetId:contracts.rulesetId,progress:Object.fromEntries(contracts.quests.map(q=>[q.id,q.id==='crab'?5:q.id==='bandit'?5:0])),claimed:[]};
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/contracts-online';fs.mkdirSync(out,{recursive:true});
@@ -31,6 +40,8 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
    if(url.pathname==='/v1/me')body={character};
    else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
+   else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')body=war.project(null,Date.now());
+   else if(url.pathname.endsWith('/crew')&&route.request().method()==='GET')body={crew:{group:null},profession};
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(url.pathname.endsWith('/commands')){
     const v=route.request().postDataJSON();sent.push(v);assert.equal(v.action,'contract.claim');assert.deepEqual(Object.keys(v.payload),['contractId']);
@@ -54,8 +65,8 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   await p.locator('[data-contract-id="crab"] [data-claim]').click();await p.waitForFunction(()=>MareGameSession.data.online.contracts.claimed.includes('crab')&&!MareGameSession.busy);
   assert.equal(await p.locator('[data-contract-id="crab"]').getAttribute('data-state'),'claimed');assert.equal(wire.state.gold,'205');assert.equal(sent.length,1);
   await p.locator('[data-contract-id="bandit"] [data-claim]').click();await p.waitForFunction(()=>MareGameSession.pending&&!MareGameSession.busy);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);
-  const lostRequest=sent.at(-1).requestId;await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await p.keyboard.press('c');
-  await p.locator('[data-online-action="resume"]').click();await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
+  const lostRequest=sent[1].requestId;await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await p.keyboard.press('c');
+  await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
   await p.locator('[data-contract-period="journey"]').click();assert.equal(sent.at(-1).requestId,lostRequest);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
   const daily=contracts.daily({cycle:Date.now(),level:2,classId:'sword'});wire.contracts.daily={...daily,objectives:daily.objectives.map(q=>({...q,current:q.target}))};wire.state.version++;
   await p.evaluate(()=>MareGameSession.read(true));await p.locator('[data-contract-period="daily"]').click();await p.waitForSelector('[data-contract-id="daily-combat"]');
@@ -64,6 +75,14 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   assert.equal(await p.locator('[data-claim="daily-reward"]').count(),0);
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'contracts-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'contracts-online-mobile.png')});
+  await p.locator('[data-contract-period="professional"]').click();
+  const board=p.locator('.contracts-professional');
+  assert.equal(await board.locator('.crew-objective:has([data-professional-contract="hunt"]) progress').getAttribute('value'),'3');
+  await board.getByRole('button',{name:'Minha profissão',exact:true}).click();
+  await board.getByText('Médico',{exact:true}).waitFor();
+  assert.equal(await board.locator('.crew-profession-summary progress').getAttribute('value'),'40');
+  await p.locator('[data-contract-period="journey"]').click();
+  assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-contracts');assert.deepEqual(errors,[]);
   console.log('Original contracts UI: legacy objectives, new daily cycle and PixelLab icon, server counters, single rewards, lost-response replay after reload, mobile and demo save isolation passed.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}

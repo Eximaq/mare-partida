@@ -91,29 +91,35 @@
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary {display:grid;gap:9px;align-content:start;min-width:0}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-portrait {height:clamp(155px,24dvh,235px);width:100%;overflow:hidden;border:1px solid #625537;border-radius:7px;background:radial-gradient(ellipse at 50% 65%,#3b4331,#151a17 75%)}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-portrait img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%;image-rendering:auto}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-label strong {font-size:21px;color:#f6e6b7}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-label strong {font-size:23px;color:#ffe6a7}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-label small {width:fit-content;padding:2px 7px;border:1px solid #8a713e;border-radius:4px;background:#3c3020;color:#ffdd92;font-size:13px;font-weight:700;line-height:1.2}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-next {font-size:13px;color:#efe1c1}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-next b {font-size:1.12em;color:#ffdd92}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-progress {display:grid!important;gap:3px!important}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-progress progress {width:100%}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody :is(.crew-profession-summary,.crew-contract-grid) .crew-progress small {color:#f5e8ce;font-size:13px;font-weight:650}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-grid [data-completed=true] .crew-progress small {color:#bbf0c6}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-potential {padding:9px;border:1px solid #625434;border-radius:6px;font-size:13px;color:#dfcfab}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-personal {font-size:11px!important;line-height:1.4}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective {gap:7px!important}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective>small {font-size:11px;color:#c9c3ad}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective .crew-benefit-summary {border:0;background:transparent;padding:2px 0}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective .crew-benefit-summary strong {font-size:19px;color:#efcf84}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective .crew-benefit-summary strong {font-size:22px;color:#bbf0c6}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective .crew-benefit-summary small {font-size:13px;color:#e4d9bd;line-height:1.3}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-solo {padding:12px;border:1px solid #625434;border-radius:7px;font-size:13px;background:#141b18}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-week-xp {font-size:12px;font-weight:700;color:#efd491;white-space:nowrap}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-week-xp {padding:4px 8px;border:1px solid #796137;border-radius:6px;background:#342b1b;color:#ffe0a0;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #app #panelOverlay .crew-contracts .crew-objective {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:7px;padding:10px;margin:0;border:1px solid #665a3b;border-radius:7px;background:linear-gradient(130deg,#1d241e,#121918);min-width:0}
 #app #panelOverlay .crew-contracts .crew-objective[data-selected=true] {border-color:#cea85f}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select {width:100%;border:0!important;border-radius:4px;padding:0!important;display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px 7px;align-items:center;text-align:left;background:transparent!important;color:#f5e4bc;font:inherit;cursor:pointer;min-height:44px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select strong {font:700 14px/1.2 var(--rpg-ui-reading,'Segoe UI',sans-serif)!important;min-width:0}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select strong {font:700 16px/1.2 var(--rpg-ui-reading,'Segoe UI',sans-serif)!important;color:#fff1d2;min-width:0}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select .crew-objective-icon {grid-row:1/3;grid-column:1;width:32px;height:32px;display:grid;place-items:center}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-objective-icon img {width:100%;height:100%;object-fit:contain}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select .crew-objective-xp {grid-column:2;text-align:left;font-size:12px;color:#dbc182}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-objective[data-completed=true] .crew-objective-xp {color:#a7d8af}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select .crew-objective-xp {grid-column:2;text-align:left;font-size:13px;font-weight:700;color:#f6ce80}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-objective[data-completed=true] .crew-objective-xp {color:#bbf0c6}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail {display:grid;gap:4px;padding:9px 10px;border:1px solid #6c5b37;border-radius:6px;background:#111817;min-height:70px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail strong {color:#ead3a4;font-size:13px}
-#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail p {font-size:12px;line-height:1.35;margin:0}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail strong {color:#ffe6a7;font-size:16px}
+#app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail p {color:#f1e7d3;font-size:13px;line-height:1.35;margin:0}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail small {font-size:11px}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-footer {display:flex;justify-content:space-between;align-items:center;gap:8px}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-footer>small {font-size:11px!important}
@@ -220,25 +226,27 @@
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary>h3 {display:none}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-portrait {grid-column:1;grid-row:1/5;height:95px;border-radius:6px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-label {grid-column:2}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-label strong {font-size:18px}
+ #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-label strong {font-size:20px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-label .crew-emblem {width:25px;height:25px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary>.crew-progress,
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary>small:not(.crew-profession-personal) {grid-column:2}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-progress {display:flex!important}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-progress small {font-size:10px}
+ #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-progress small {font-size:12px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-summary .crew-profession-potential {grid-column:2;font-size:11px;padding:3px 0;border:0}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-personal {grid-column:1/-1;font-size:10px!important}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective .crew-benefit-summary strong {font-size:15px}
+ #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective .crew-benefit-summary strong {font-size:17px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective h3 {font-size:14px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-collective>small {font-size:10px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-grid {grid-template-columns:minmax(0,1fr)}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-grid .crew-objective[data-selected=false] {display:none!important}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select .crew-objective-xp {font-size:11px}
+ #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select strong {font-size:15px!important}
+ #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-select .crew-objective-xp {font-size:12px}
+ #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-week-xp {font-size:12px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-footer {align-items:stretch;flex-direction:column;gap:6px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-footer>small {font-size:10px!important}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-footer .crew-contract-pager button {flex:1;min-height:34px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail {min-height:0;padding:8px}
- #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail p {font-size:12px}
+ #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-contract-detail strong {font-size:14px}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-choices,
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-selection .crew-choices {grid-template-columns:minmax(0,1fr)}
  #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-profession-card[aria-pressed=false] {display:none!important}

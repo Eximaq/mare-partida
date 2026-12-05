@@ -102,7 +102,7 @@
     const choice=data.choices?.find(row=>row.id===data.profession),title=choice?.name||professions[data.profession]||data.profession;
     const portrait=portraitProfessions.has(data.profession)?asset('assets/ui/crew/portraits/'+data.profession+'.webp'):'';
     return '<section class="crew-card crew-profession-summary"><h3>Sua profissão</h3><div class="crew-profession-portrait">'+portrait+'</div><div class="crew-profession-label">'+professionIcon(data.profession)+'<div><strong>'+escape(title)+'</strong><small>Nv. '+number(data.level)+'</small></div></div>'+
-      progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'<small>'+(data.nextLevelXp===null?'Nível máximo alcançado':number(Math.max(0,data.nextLevelXp-data.experience))+' XP para o próximo nível')+'</small>'+
+      progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'<small class="crew-profession-next">'+(data.nextLevelXp===null?'Nível máximo alcançado':'<b>'+number(Math.max(0,data.nextLevelXp-data.experience))+' XP</b> para o próximo nível')+'</small>'+
       (choice?.benefit?'<p class="crew-profession-potential">'+escape(choice.benefit)+'</p>':'')+'<small class="crew-profession-personal">A profissão e seu progresso acompanham o personagem ao sair da tripulação.</small></section>';
   }
   const objectiveArt={donation:'assets/ui/inventory-final/berry.png',hunt:'assets/ui/inventory-final/icons/attack.png',prison:'assets/ui/modes/impel-down.svg',boss:'assets/ui/crew/tabs/missions.svg',war:'assets/ui/crew/tabs/missions.svg','kingdom-war':'assets/ui/crew/tabs/missions.svg'};

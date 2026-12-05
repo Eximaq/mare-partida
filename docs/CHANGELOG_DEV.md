@@ -1,3 +1,9 @@
+## 5/12/2026 — Profissões no Quadro de Contratos (PR #451)
+
+O Quadro de Contratos deixa de empilhar o perfil profissional e a lista da semana no desktop. A regra de largura integral do painel antigo passa a valer apenas para o layout sem o perfil lateral. No celular, os controles Minha profissão e Contratos dão acesso aos dois painéis. Nível e XP ficam em destaque dourado, e o bônus ativo e contratos concluídos ganham contraste em verde. A alteração parte de `a2ff79591` e dispensa migração de dados.
+
+A comparação no Chromium reproduziu o recorte em 1440 × 950 e confirmou o cartão inteiro após a correção. A verificação também cobre o desktop em 1366 × 768 e o painel Minha profissão em 390 × 844. O teste com respostas controladas confirma que o Quadro carrega os dados profissionais e mantém os contratos da jornada após a troca de aba. A suíte de Elo confere a previsão de pontos nos detalhes das missões e o crédito efetivo em Concluídas.
+
 ## 4/12/2026 — Tipografia e panorama de God Valley no PR #449
 
 A fonte dos títulos, rótulos e contadores foi ajustada às referências das guerras e das quatro janelas de personagem revisadas. God Valley exibe mais da costa e dos acampamentos com um novo enquadramento do panorama disponível. Base da revisão `8026c754b`.
