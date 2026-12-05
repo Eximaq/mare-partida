@@ -1213,8 +1213,8 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
     min-height: 32px;
     padding: 0 0 6px;
     margin: 0 0 6px;
-    font: 650 13px/1.3 var(--glass-type);
-    letter-spacing: 0;
+    font: 700 14px/1.3 var(--glass-type);
+    letter-spacing: .015em;
     color: var(--glass-gold);
     border-color: var(--line);
   }
@@ -1361,16 +1361,32 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   & .op-pagination button { min-width: 32px; min-height: 32px; }
   & .op-bag-capacity b { font: 650 12px/1.3 var(--glass-type); }
   & .op-page-count { color: var(--glass-muted); font: 400 10px/1.3 var(--glass-type); }
-  & .op-detail-wrap { gap: 6px; font: 400 13px/1.45 var(--glass-type); }
+  & .op-detail-wrap { gap: 6px; font: 400 14px/1.4 var(--glass-type); text-shadow: none; }
   &.hud-density .op-detail-head, & .op-detail-head { grid-template-columns: 52px minmax(0,1fr); gap: 8px; padding-bottom: 8px; }
   &.hud-density .op-detail-icon, & .op-detail-icon { width: 52px; height: 52px; }
-  &.hud-density .op-detail-head h3, & .op-detail-head h3 { font: 650 16px/1.3 var(--glass-type); overflow-wrap: anywhere; }
-  & .op-detail-head small { font: 500 11px/1.4 var(--glass-type); }
+  &.hud-density .op-detail-head h3, & .op-detail-head h3 { font: 650 15px/1.3 var(--glass-type); overflow-wrap: anywhere; }
+  & .op-detail-head small { display: block; margin-top: 4px; font: 400 12px/1.4 var(--glass-type); }
   & .op-detail-box { background: transparent; border: 0; border-image: none; box-shadow: none; padding: 4px 0; }
   & .op-detail-box p, & .op-detail-box blockquote { color: var(--glass-muted); font: 400 12px/1.5 var(--glass-type); }
   & .op-detail-box h4 { margin-top: 6px; font-size: 12px; }
-  & .op-stat-row { min-height: 26px; padding: 4px 2px; background: transparent; font: 400 12px/1.4 var(--glass-type); }
-  & .op-stat-row b { font: 650 13px/1.4 var(--glass-type); }
+  /* A label and its value stay together. Two attributes fit even in a narrow
+     detail pane, without squeezing the type or hiding long names. */
+  & .op-item-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin: 0; }
+  & .op-stat-row {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 2px 6px;
+    align-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 3px 0;
+    background: transparent;
+    font: 500 14px/1.25 var(--glass-type);
+  }
+  & .op-stat-row > .inv-ui-icon { grid-column: 1; grid-row: 1 / 3; width: 18px; height: 18px; }
+  & .op-stat-row > span { grid-column: 2; min-width: 0; color: #cbd0d5; overflow-wrap: anywhere; }
+  & .op-stat-row > b { grid-column: 2; min-width: 0; font: 700 15px/1.25 var(--glass-type); font-variant-numeric: tabular-nums lining-nums; text-align: left; overflow-wrap: anywhere; }
+  & .op-detail-wrap .equipment-potential { height: 22px; margin: 2px 0; font: 600 12px/20px var(--glass-type); }
+  & .op-detail-wrap .equipment-potential > b { line-height: 20px; font-weight: 600; text-shadow: none; }
   & :is(.op-forge-details, .op-effect-list > div, .op-origin-row > div) { background: #ffffff04; border-color: var(--line); border-radius: 6px; }
   & .op-skill-row strong { font: 650 13px/1.4 var(--glass-type); }
   & .op-skill-row small { color: var(--glass-muted); font: 400 11px/1.4 var(--glass-type); }
@@ -1378,7 +1394,24 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   & .op-comparison[data-state=better] .op-comparison-plate { border-color: #65e99566; background: #65e9950a; }
   & .op-comparison[data-state=worse] .op-comparison-plate { border-color: #ff888d66; background: #ff888d0a; }
   & .op-comparison-plate :is(strong, small), & .op-comparison-deltas { font-family: var(--glass-type); }
-  &.hud-density .op-item-actions .op-action, & .op-item-actions .op-action { min-height: 40px; font: 600 12px/1.3 var(--glass-type); }
+  &.hud-density .op-item-actions .op-action,
+  &.hud-density .op-item-actions .op-action[data-sell],
+  & .op-item-actions .op-action,
+  & .op-item-actions .op-action[data-sell] {
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 6px;
+    height: auto;
+    min-height: 44px;
+    padding: 7px 6px;
+    font: 600 13px/1.3 var(--glass-type);
+  }
+  & .op-item-actions .op-action .inv-ui-icon { width: 20px; height: 20px; }
+  & .op-action .op-action-copy small { font: 400 12px/1.25 var(--glass-type); }
+  & .op-secondary-details { min-width: 0; border-top: 1px solid var(--line); }
+  & .op-secondary-details > summary { min-height: 40px; padding: 10px 0; color: var(--glass-muted); font: 500 13px/1.4 var(--glass-type); cursor: pointer; }
+  & .op-secondary-details > summary:focus-visible { outline: 2px solid var(--glass-gold); outline-offset: 2px; }
+  & .op-secondary-content { display: grid; min-width: 0; gap: 8px; padding-bottom: 4px; }
+  & .op-secondary-content .op-origin-row { margin: 0; }
   & .op-action { min-height: 40px; }
   & :is(b, .op-item-qty, .op-item-refine) { font-variant-numeric: tabular-nums; }
   & :is(button, input, select, a):focus-visible { outline: 2px solid var(--glass-gold); outline-offset: 2px; }
