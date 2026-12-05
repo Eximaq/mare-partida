@@ -134,11 +134,43 @@
  function metricValues(g,s){return {level:fmt(g.level),className:ctx.className||g.classId,power:fmt(s.power),play:ctx.online&&!g.onlineMetrics?'Não registrado':clock(g.totalPlay),created:date(g.created),title:title(g),bounty:ctx.bounty!=null?fmt(ctx.bounty)+' Berry':'—',kills:fmt(g.stats?.kills),damage:ctx.online&&!g.onlineMetrics?'Não registrado':fmt(g.stats?.damage),berry:fmt(g.stats?.goldEarned)};}
  function profileHTML(){
   const g=ctx.game,s=ctx.stats||{},m=metricValues(g,s),hidden=!!g.preferences?.hideItems;
-  let body='<section class="captain-profile"><header class="captain-profile-banner"><div class="captain-profile-avatar"><canvas id="captainProfilePortrait" width="256" height="256" aria-label="Aparência atual do personagem'+(hidden?', equipamentos ocultos':'')+'"></canvas><small id="captainPortraitState" role="status">Carregando retrato…</small></div><div class="captain-profile-name"><small'+(g.displayTitles?.options?.some(t=>t.id===g.displayTitles.selected&&t.gold)?' class="golden-display-title"':'')+'>'+E(title(g))+'</small><div class="captain-profile-faction">'+(root.MareUI?.factionLabel(g.factionId)||E(ctx.factionName||''))+'</div><h2>'+(root.MareCrewUI?.identity(ctx.crewIdentity,g.name)??E(g.name))+'</h2><span>'+(ctx.classIcon?'<img src="'+E(ctx.classIcon)+'" alt="" class="captain-class-icon">':'')+E(m.className)+' · Nv. <b data-profile-value="level">'+m.level+'</b></span>'+(g.displayTitles?.options?.length?'<button type="button" class="dialog-button" data-profile-title>Trocar título</button>':'')+'</div><div class="captain-profile-power">'+(ctx.factionIcon?'<img class="captain-faction-seal" src="'+E(ctx.factionIcon)+'" alt="'+E(ctx.factionName)+'">':'')+'<small>PODER</small><strong data-profile-value="power">'+m.power+'</strong></div></header>'+
-   '<nav class="captain-tabs" aria-label="Seções do perfil">'+[['overview','Visão geral','compass'],['gear','Equipamentos','gear'],['wall','Mural','bubble'],['custom','Personalizar','shirt']].map(([id,name,i])=>button(name,id,profileTab,i).replace('data-captain-tab','data-profile-tab')).join('')+'</nav>';
-  if(profileTab==='overview')body+='<section class="captain-section">'+sectionHead('Perfil do Aventureiro','Principais informações da sua jornada pelos mares.','compass')+'<div class="captain-facts">'+field('Nível',m.level,'crown','level')+field('Classe',m.className,'swords','className')+field('Poder',m.power,'strength','power')+field('Tempo de jogo',m.play,'hourglass','play')+field('Aventureiro desde',m.created,'calendar','created')+field('Título',m.title,'star','title')+field('Bounty',m.bounty,'bag','bounty')+'</div></section>'+
-   '<section class="captain-section captain-rank-section">'+sectionHead('Posição nos rankings','Posições globais por nível e poder ainda indisponíveis.','crown')+'<div class="captain-rank-facts">'+field('Ranking de nível','Indisponível','compass')+field('Ranking de poder','Indisponível','power')+'<p class="captain-muted">A Hierarquia dos Mares possui seu próprio Top 10 por cargo, nível e poder.</p></div></section>'+
-   '<section class="captain-section">'+sectionHead('Combate e progresso','Seu desempenho nas batalhas e avanços.','swords')+'<div class="captain-combat-facts">'+field('Monstros derrotados',m.kills,'flag','kills')+field('Dano causado',m.damage,'attack','damage')+field('Berry recebidos',m.berry,'bag','berry')+field('Duelos PvP','Indisponível','swords')+'</div></section>';
+  const options=g.displayTitles?.options??[];
+  const supporter=ctx.online&&options.some(option=>option.id==='beta-golden-age');
+  const golden=options.some(option=>option.id===g.displayTitles.selected&&option.gold);
+  const identity=root.MareCrewUI?.identity(ctx.crewIdentity,g.name)??E(g.name);
+  const faction=root.MareUI?.factionLabel(g.factionId)||E(ctx.factionName||'');
+  let body=`<section class="captain-profile">
+   <header class="captain-profile-banner">
+    <div class="captain-profile-portrait">
+     ${supporter?`<div class="captain-profile-supporter">${icon('crown')} Apoiador</div>`:''}
+     <div class="captain-profile-avatar">
+      <canvas id="captainProfilePortrait" width="256" height="256" aria-label="Aparência atual do personagem${hidden?', equipamentos ocultos':''}"></canvas>
+      <small id="captainPortraitState" role="status">Carregando retrato…</small>
+     </div>
+    </div>
+    <div class="captain-profile-name">
+     <h2>${identity}</h2>
+     <div class="captain-profile-faction">${faction}</div>
+     <div class="captain-profile-badges">
+      <span class="captain-profile-class">${ctx.classIcon?`<img src="${E(ctx.classIcon)}" alt="" class="captain-class-icon">`:''}${E(m.className)}</span>
+      <span class="captain-profile-level">Nv. <b data-profile-value="level">${E(m.level)}</b></span>
+     </div>
+    </div>
+    <div class="captain-profile-title">
+     <small>Título em uso</small>
+     <strong data-profile-value="title" class="${golden?'golden-display-title':''}">${E(m.title)}</strong>
+     ${options.length?'<button type="button" class="dialog-button" data-profile-title>Trocar título</button>':''}
+    </div>
+    <div class="captain-profile-power">
+     ${ctx.factionIcon?`<img class="captain-faction-seal" src="${E(ctx.factionIcon)}" alt="">`:''}
+     <small>PODER</small><strong data-profile-value="power">${E(m.power)}</strong>
+    </div>
+   </header>
+   <nav class="captain-tabs" aria-label="Seções do perfil">${[['overview','Visão geral','compass'],['gear','Equipamentos','gear'],['wall','Mural','bubble'],['custom','Personalizar','shirt']].map(([id,name,i])=>button(name,id,profileTab,i).replace('data-captain-tab','data-profile-tab')).join('')}</nav>`;
+  if(profileTab==='overview')body+='<section class="captain-section captain-overview">'+sectionHead('Perfil do Aventureiro','','compass')+
+   '<div class="captain-facts">'+field('Bounty',m.bounty,'bag','bounty')+field('Tempo de jogo',m.play,'hourglass','play')+
+   field('Aventureiro desde',m.created,'calendar','created')+field('Monstros derrotados',m.kills,'flag','kills')+
+   field('Dano causado',m.damage,'attack','damage')+field('Berry recebidos',m.berry,'bag','berry')+'</div></section>';
   if(profileTab==='gear')body+='<section class="captain-section">'+sectionHead('Equipamentos atuais','Seus equipamentos, forjados em mares perigosos.','anchor')+(hidden?'<div class="captain-empty captain-private">'+icon('eye')+'<h3>Equipamentos ocultos</h3><p>A exibição está desativada nas preferências do inventário.</p></div>':'<div class="captain-equipment-grid">'+(ctx.equipment?.length?ctx.equipment.map(x=>'<'+(x.item?'button type="button"':'div')+' class="captain-equipment-card '+(x.item?'rarity-'+E(x.rarity):'is-empty')+'"'+(x.item?' data-profile-slot="'+E(x.key)+'" aria-label="'+E(x.slot+' · '+x.name)+'"':'')+'><span class="captain-equipment-art">'+(x.icon?'<img src="'+E(x.icon)+'" alt="" loading="lazy" decoding="async" draggable="false">':icon('gear'))+'</span><span class="captain-equipment-copy"><small>'+E(x.slot)+'</small><strong>'+E(x.name||'Vazio')+'</strong>'+(x.item?'<span>'+E(x.rarityName||'')+(x.gear?'':' · Nv. '+fmt(x.level))+(Number.isFinite(x.plus)?' · '+(x.plus>=0?'+':'')+x.plus:'')+'</span>':'<span>Nenhum item equipado</span>')+'</span></'+(x.item?'button':'div')+'>').join(''):'<p class="captain-muted">Nenhum equipamento selecionado.</p>')+'</div>')+'</section>';
   if(profileTab==='wall'||profileTab==='custom')body+='<div class="captain-empty" role="status">'+icon(profileTab==='wall'?'bubble':'shirt')+'<h3>'+(profileTab==='wall'?'Mural público':'Personalização pública')+'</h3><p>'+(profileTab==='wall'?'Mural público em desenvolvimento.':'Personalização pública do perfil em desenvolvimento.')+'</p></div>';
   return body+'</section>';
@@ -198,7 +230,8 @@
    (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div><p class="settings-storage-note">Preferências de áudio e exibição salvas neste navegador.</p>')+'</section></section>';
  }
  function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
- function render(panel,snapshot){unmount();ctx={...snapshot,stamp:JSON.stringify([snapshot.game.equipment,snapshot.game.preferences?.hideItems,snapshot.game.appearance96,snapshot.game.paperDollLook,snapshot.game.zoanTransformed,snapshot.game.name,snapshot.game.classId,snapshot.game.factionId,snapshot.game.hierarchyTier])};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
+ const profileStamp=game=>JSON.stringify([game.equipment,game.preferences?.hideItems,game.appearance96,game.paperDollLook,game.zoanTransformed,game.name,game.classId,game.factionId,game.hierarchyTier,game.displayTitle,game.displayTitles]);
+ function render(panel,snapshot){unmount();ctx={...snapshot,stamp:profileStamp(snapshot.game)};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
  function hydrate(panel){
   if(panel!=='myprofile')return;
   const target=document.getElementById('captainProfilePortrait');if(!target)return;
@@ -210,7 +243,7 @@
   if(!document.querySelector('#dialogBody .captain-profile'))return;
   ctx={...ctx,game,stats,bounty};
   // Equipment/privacy/cosmetic changes rebuild via the game's existing panel, never persist this display.
-  const stamp=JSON.stringify([game.equipment,game.preferences?.hideItems,game.appearance96,game.paperDollLook,game.zoanTransformed,game.name,game.classId,game.factionId,game.hierarchyTier]);
+  const stamp=profileStamp(game);
   if(ctx.stamp!==undefined&&ctx.stamp!==stamp){redraw();return;}ctx.stamp=stamp;
   const m=metricValues(game,stats);for(const el of document.querySelectorAll('[data-profile-value]')){const v=m[el.dataset.profileValue];if(el.textContent!==v)el.textContent=v;}
  }

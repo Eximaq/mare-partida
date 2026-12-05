@@ -18,13 +18,27 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    for(const tab of ['overview','gear','wall','custom']){
     await p.locator('[data-profile-tab='+tab+']').click();
     const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();
-    assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-inventory.height)<2,'Profile matches inventory at '+width);
+    if(tab==='overview'){
+     assert(r.width<=880.5,'Overview stays compact');
+     if(width>=1280)assert(r.width<inventory.width&&r.height<inventory.height,'Overview is more compact than inventory');
+    }
     assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1);
     assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
+    assert(await p.locator('.dialog-header > div:first-child').evaluate(e=>{
+     const icon=getComputedStyle(e,'::before');
+     return (icon.content==='none'||icon.display==='none')&&parseFloat(getComputedStyle(e).paddingLeft)>=34;
+    }),'Header text has no overlaid icon');
     assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal overflow');
     assert.equal(await p.locator('[data-profile-tab='+tab+']').getAttribute('aria-pressed'),'true');
     const avatar=await p.locator('.captain-profile-avatar').boundingBox();assert(Math.abs(avatar.width-avatar.height)<2,'Portrait stays square');
-    if(tab==='overview'&&width>=1280)assert(await p.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'Desktop overview fits without scrolling');
+    const identity=await p.locator('.captain-profile-name').boundingBox();
+    assert(avatar.x+avatar.width<=identity.x,'Portrait does not overlap identity at '+width);
+    const faction=p.locator('.captain-profile-faction'),title=await p.locator('.captain-profile-title').boundingBox();
+    assert((await faction.boundingBox()).y>=(await p.locator('.captain-profile-name h2').boundingBox()).y);
+    assert(await faction.locator('.faction-label').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))>=16);
+    if(width>760)assert(title.x>=identity.x+identity.width,'Title uses the space beside the identity on desktop');
+    assert.equal(await p.locator('.captain-profile-supporter').count(),0,'Local profiles do not have a supporter badge');
+    if(tab==='overview'&&height>=720)assert(await p.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'Overview fits without scrolling at '+width);
     if(tab==='gear'){
      assert.equal(await p.locator('.captain-equipment-card').count(),12);
      const colors=await p.locator('[data-profile-slot]').evaluateAll(es=>es.map(e=>getComputedStyle(e).borderTopColor));assert(new Set(colors).size>=2,'Equipment rarities retain distinct borders');
@@ -42,6 +56,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await p.waitForSelector('.captain-private');assert.equal(await p.locator('[data-profile-slot]').count(),0);
   await p.evaluate(()=>{__profileQA.game.preferences.hideItems=false;__profileQA.update();});await p.waitForSelector('[data-profile-slot=weapon]');
   assert.equal(await p.evaluate(()=>JSON.stringify({eq:__profileQA.game.equipment,appearance:__profileQA.game.appearance96,attributes:__profileQA.game.attributes})),snapshot);
-  assert.deepEqual(errors,[]);console.log('PASS profile glass: four tabs at eight sizes, inventory geometry, square portrait, desktop overview without scroll, rarity borders and equipment privacy.');
+  assert.deepEqual(errors,[]);console.log('PASS profile glass: four tabs at eight sizes, compact overview, portrait alignment, responsive overview without scroll, rarity borders and equipment privacy.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

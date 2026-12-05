@@ -15,7 +15,7 @@ assert.equal(png.subarray(1,4).toString(),'PNG');
 assert.equal(png.readUInt32BE(16),48);assert.equal(png.readUInt32BE(20),48);
 assert.match(game,/function toggleCaptainMenu\(\)/);
 assert.match(game,/closeCaptainMenu\(true\)/);
-assert.match(game,/openPanel\(captainSection\.dataset\.captainSection\)/);
+assert.match(game,/if\(captainSection\)\{[\s\S]*?const section=captainSection\.dataset\.captainSection;[\s\S]*?openPanel\(section\)/);
 assert.match(game,/\['journal','myprofile','settings'\]/);
 assert.match(game,/MarePlayerHub\.hydrate\(currentPanel\)/);
 assert.match(audio,/setMuted,setVolume/);
@@ -36,7 +36,15 @@ const api=context.MarePlayerHub;assert.ok(api);
 api.configure({redraw:()=>{},setReducedFX:()=>{}});
 const profile=api.render('myprofile',{game:{name:'Capitão Teste',classId:'sword',level:36,created:1792500000000,totalPlay:181000,stats:{kills:21,damage:1500,goldEarned:900}},className:'Espadachim',factionName:'Pirata',stats:{power:2917},equipment:[]});
 assert.ok(profile.includes('Capitão Teste')&&profile.includes('2.917')&&profile.includes('36'));
-assert.ok(profile.includes('Indisponível')&&!profile.includes('#2.578'),'no invented online rankings');
+assert.ok(!profile.includes('Ranking de nível')&&!profile.includes('Duelos PvP'),'overview only includes available information');
+assert.equal((profile.match(/data-profile-value="level"/g)||[]).length,1);
+assert.deepEqual(Array.from(profile.matchAll(/data-profile-value="(bounty|play|created|kills|damage|berry)"/g),m=>m[1]),
+ ['bounty','play','created','kills','damage','berry']);
+const titles={selected:'hierarchy-1',options:[{id:'hierarchy-1',label:'Pirata Novato',gold:false},{id:'beta-golden-age',label:'Membro da Era de Ouro',gold:true}]};
+const withTitles=(displayTitles,online)=>api.render('myprofile',{online,title:'Pirata Novato',game:{name:'Capitão Teste',level:36,displayTitles}});
+assert.match(withTitles(titles,true),/captain-profile-supporter[\s\S]*?Apoiador[\s\S]*?captain-profile-avatar/,'supporter label sits above the portrait even when another title is selected');
+assert.doesNotMatch(withTitles({...titles,options:titles.options.slice(0,1)},true),/captain-profile-supporter/);
+assert.doesNotMatch(withTitles(titles,false),/captain-profile-supporter/);
 for(const online of [true,false]){
   listeners.click({target:{closest:s=>s==='[data-profile-tab]'?{dataset:{profileTab:'custom'}}:null}});
   const custom=api.render('myprofile',{game:{name:'Capitão Teste',classId:'sword',level:36},online});
