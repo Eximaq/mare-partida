@@ -1,14 +1,6 @@
-/* Approved window headings. Keep body/section typography in hud-event-theme.css. */
-@font-face {
-  font-family: 'Kaizoku Bitter';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('assets/ui/fonts/events/bitter-600-latin.woff2') format('woff2');
-}
-
+/* The sail and nautical palette carry the theme; headings keep a clear screen face. */
 :root {
-  --kaizoku-window-heading: 'Kaizoku Bitter', Georgia, serif;
+  --kaizoku-window-heading: var(--kaizoku-heading);
   --kaizoku-header-ink: #efe6d3;
   --kaizoku-header-gold: #c4a36a;
   --kaizoku-header-surface: linear-gradient(100deg, #17201e, #0b1112 74%);
@@ -75,14 +67,14 @@ body .ui-window-header > h2,
   padding: 0 0 0 var(--kaizoku-header-inset);
   background: none;
   color: var(--kaizoku-header-ink);
-  font: 600 clamp(20px, 1.7vw, 26px)/1.25 var(--kaizoku-window-heading);
-  letter-spacing: .02em;
+  font: 700 clamp(18px, 1.6vw, 23px)/1.25 var(--kaizoku-window-heading);
+  letter-spacing: .025em;
   text-align: left;
   text-transform: uppercase;
   text-wrap: balance;
   white-space: normal;
   overflow-wrap: anywhere;
-  text-shadow: 0 1px 2px #0008;
+  text-shadow: none;
 }
 
 /* One decorative SVG, tinted by the theme and kept out of the accessible name. */

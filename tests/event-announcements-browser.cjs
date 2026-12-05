@@ -120,9 +120,9 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-event-more]').click();
   await page.evaluate(()=>document.fonts.ready);
   const fontsReady=await page.evaluate(async()=>{
-   await document.fonts.load('400 16px "Kaizoku Barlow Semi Condensed"');
-   await document.fonts.load('600 16px "Kaizoku Barlow Semi Condensed"');
-   return document.fonts.check('400 16px "Kaizoku Barlow Semi Condensed"')&&document.fonts.check('600 16px "Kaizoku Barlow Semi Condensed"');
+   await document.fonts.load('400 16px "Kaizoku Inter"');
+   await document.fonts.load('700 16px "Kaizoku Inter"');
+   return document.fonts.check('400 16px "Kaizoku Inter"')&&document.fonts.check('700 16px "Kaizoku Inter"');
   });
   assert.equal(fontsReady,true,'the production font files decode and load');
   assert.equal(await page.locator('#weeklyDamageHUD li').count(),10,'the real weekly ranking is populated');
