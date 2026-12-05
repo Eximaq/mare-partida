@@ -39,6 +39,8 @@ Não há migração, mudança de índices, saves, níveis, XP, drops, respawns o
 
 `game.js` usa as novas camadas no carregamento, no chão, na fila de profundidade, na silhueta do jogador e na atmosfera. O estado `failed` informa falhas de assets. `index.html`, `ui-preview.html` e `tools/build_pages.py` incluem os módulos; o build já copia o diretório de assets.
 
+No pacote compacto do Pages, os cinco PNGs de `assets/skypiea/living-sky/` usam o mecanismo existente de imagens externas fixadas ao SHA do release. O catálogo conserva seus hashes e URLs originais; o worker verifica os bytes e mantém o cache. O atlas JSON continua local. O build completo conserva também os cinco PNGs locais. Essa separação elimina 12.354.915 bytes do pacote compacto sem recomprimir artes, apagar fontes ou aumentar o orçamento de 950 MB.
+
 `atlas.json`, `prompts.json`, `assets.manifest.json` e `asset-register.csv` documentam recortes, criação e hashes. Não há uma nova página HTML de demonstração: a integração é no cliente existente.
 
 ## Referências consultadas
@@ -70,3 +72,7 @@ Os testes do renderer exercitam Canvas real, 23.385 centros de piso, sobreposiç
 - O teste histórico `new enemies use shared level progression and complete manual sprite sets` já diverge da base `61fc30d`: espera estatísticas antigas de Shura. A divergência foi reproduzida com 68 blobs exatos da base. Nenhuma asserção ou regra de combate foi alterada para ocultar a falha. O workflow mantém esse teste e sua conclusão; sua posição após a verificação visual permite recolher as evidências da nova apresentação.
 
 O status de PR, checks e publicação deve ser consultado no commit correspondente; estas limitações locais não representam uma declaração de sucesso de CI ou deploy.
+
+### Evidência no GitHub
+
+A execução [47517436836](https://github.com/Eximaq/mare-partida/actions/runs/47517436836), no commit `0d567bb`, aprovou os 59 testes focados, o build completo e o ensaio Chromium em 1366 × 768 e 393 × 852. Os quatro destinos concluíram combate, retorno e reload; o resultado reportou zero erros JavaScript e zero recursos ausentes. A etapa histórica teve 13/14 testes aprovados e a mesma divergência de Shura descrita acima. Após o ajuste de tamanho, o workflow de Skypiea passou a ensaiar diretamente o pacote compacto do Pages e seus assets externos.

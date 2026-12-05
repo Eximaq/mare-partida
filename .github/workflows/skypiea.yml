@@ -12,6 +12,8 @@ on:
       - 'ui-preview.html'
       - 'world-ambient-motion.js'
       - 'tools/build_pages.py'
+      - 'tools/game_loading_catalog.py'
+      - 'tests/loading_catalog_test.py'
       - 'tools/render_skypiea_living.cjs'
       - '.github/workflows/skypiea.yml'
   push:
@@ -25,6 +27,8 @@ on:
       - 'ui-preview.html'
       - 'world-ambient-motion.js'
       - 'tools/build_pages.py'
+      - 'tools/game_loading_catalog.py'
+      - 'tests/loading_catalog_test.py'
       - 'tools/render_skypiea_living.cjs'
       - '.github/workflows/skypiea.yml'
   workflow_dispatch:
@@ -57,7 +61,11 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/skypiea-browser/node_modules
         run: node --test tests/skypiea-living.test.cjs tests/skypiea-living-integration.test.cjs tests/world-ambient-motion.test.cjs tests/enies-living-integration.test.cjs tests/baratie-living-integration.test.cjs tests/sabaody-living-integration.test.cjs tests/lobby-harbor-integration.test.cjs
       - name: Preparar a versão estática
-        run: python3 tools/build_pages.py --static-demo
+        env:
+          ASSET_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 tests/loading_catalog_test.py
+          python3 tools/build_pages.py --static-demo --pages-asset-ref "$ASSET_REF"
       - name: Conferir cenário, combate, retorno e save em computador e celular
         env:
           NODE_PATH: ${{ runner.temp }}/skypiea-browser/node_modules
