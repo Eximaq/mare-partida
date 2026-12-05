@@ -8,7 +8,27 @@ const MareHierarchyUI=(()=>{
  function insignia(f,t,extra=''){const a=MareHierarchy.art(f,t);return `<span class="rank-insignia ${extra}" data-rank-art="${f}:${t}" style="--rank-sheet:url('${a.sheet}');--rank-x:${a.x}%;--rank-y:${a.y}%" aria-hidden="true"></span>`;}
  function plate(f,t){const a=MareHierarchy.art(f,t);return `<div class="hierarchy-title-plate" data-faction="${f}" style="--rank-plaque:url('${a.plaque}')">${insignia(f,t)}<strong>${esc(MareHierarchy.title(f,t))}</strong></div>`;}
  function portrait(p){if(p.id&&p.appearance96)return globalThis.MareSocialUI?.portrait(p,'hierarchy')||'';const v=String(p.portrait||'');return /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.length<=50000?`<img src="${esc(v)}" alt="Retrato de ${esc(p.name)}" loading="lazy">`:`<span class="hierarchy-portrait-empty" title="Retrato ainda não sincronizado" aria-label="Retrato ainda não sincronizado">${emblem(Object.hasOwn(factions,p.faction)?p.faction:'pirate')}</span>`;}
- function row(p,i,self){return `<li class="hierarchy-rank-row rank-${i+1} ${p.player_id===self?'is-self':''}"><span class="hierarchy-place ${i<3?'is-medal':''}" style="--medal-x:${i*50}%">${i+1}</span><div class="hierarchy-portrait">${portrait(p)}</div><div class="hierarchy-row-copy"><strong>${globalThis.MareCrewUI?.identity(p.crew,p.name)??esc(p.name)}</strong><small>${esc(MareHierarchy.title(p.faction,p.tier))} · ${globalThis.MareUI?.factionLabel(p.faction)||esc(factions[p.faction]?.name||'')}</small><span>${esc(classNames[p.class_id]||'Aventureiro')} · Nv. ${Number(p.level)||1}</span></div><strong class="hierarchy-row-power">${Math.round(Number(p.power)||0).toLocaleString('pt-BR')}</strong></li>`;}
+ function row(player,index,self){
+  const {name,crew,faction,tier,class_id,level,power}=player;
+  const identity=globalThis.MareCrewUI?.identity(crew,name)??esc(name);
+  const factionName=factions[faction]?.name;
+  return `<li class="hierarchy-rank-row rank-${index+1} ${player.player_id===self?'is-self':''}">
+   <span class="hierarchy-place ${index<3?'is-medal':''}" style="--medal-x:${index*50}%">${index+1}</span>
+   <div class="hierarchy-portrait">${portrait(player)}</div>
+   <div class="hierarchy-row-copy">
+    <div class="hierarchy-row-heading">
+     <strong class="hierarchy-row-name">${identity}</strong>
+     <b class="hierarchy-row-title">${esc(MareHierarchy.title(faction,tier))}</b>
+    </div>
+    <div class="hierarchy-row-details">
+     ${factionName?`<strong class="faction-label" data-faction="${esc(faction)}">${esc(factionName)}</strong>`:''}
+     <span class="hierarchy-row-class">${esc(classNames[class_id]||'Aventureiro')}</span>
+     <b class="hierarchy-row-level">Nv.&nbsp;${Number(level)||1}</b>
+    </div>
+   </div>
+   <strong class="hierarchy-row-power">${Math.round(Number(power)||0).toLocaleString('pt-BR')}</strong>
+  </li>`;
+ }
  function playerSummary(game){
   const {factionId,hierarchyTier,displayTitles}=game;
   const title=MareHierarchy.title(factionId,hierarchyTier);

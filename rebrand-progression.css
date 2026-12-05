@@ -128,6 +128,27 @@
  & .hierarchy-tier-select { display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#ead8b8; }
  & .hierarchy-tier-select select { flex:1 1 160px;width:100%;min-width:0;min-height:34px;border:1px solid var(--hierarchy-line);border-radius:4px;background:#171b1f;color:#f6e9ce;font:inherit; }
  & .hierarchy-factions button { min-height:54px; }
+ & .hierarchy-row-heading, & .hierarchy-row-details {
+  display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:2px;
+ }
+ & .hierarchy-row-heading > * { min-width:0;overflow-wrap:anywhere; }
+ & .hierarchy-row-name { color:#fff4e2;font:750 15px/1.25 "Source Sans 3",var(--glass-type); }
+ & .hierarchy-row-name .crew-identity { display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%; }
+ & .hierarchy-row-name .crew-identity > span:last-child { color:inherit;font:inherit;overflow-wrap:anywhere; }
+ & .hierarchy-row-title { color:#f4d185;font:700 14px/1.25 "Source Serif 4",Georgia,serif; }
+ & .hierarchy-row-details { margin-top:4px;color:#e8e2d8;font:650 12px/1.3 "Source Sans 3",var(--glass-type); }
+ & .hierarchy-row-details .faction-label, & .hierarchy-row-details .hierarchy-row-class { display:inline;margin:0;color:inherit;font:inherit; }
+ & .hierarchy-row-details .faction-label[data-faction] { color:var(--faction-label-color,#e8e2d8); }
+ & .hierarchy-row-level {
+  padding:1px 5px;border:1px solid #c8a16061;border-radius:4px;color:#ffe4ab;
+  background:#c8a16019;font-variant-numeric:tabular-nums;white-space:nowrap;
+ }
+ @media(max-width:480px) {
+  & .hierarchy-rank-row { grid-template-columns:24px 30px minmax(0,1fr) auto;gap:6px;padding:6px; }
+  & .hierarchy-place { width:24px; }
+  & .hierarchy-portrait { width:30px;height:34px; }
+  & .hierarchy-row-power { font-size:14px; }
+ }
  & .hierarchy-board header { flex-wrap:wrap; }
  & .hierarchy-board header button { min-height:34px; }
  @media(min-width:761px) {
