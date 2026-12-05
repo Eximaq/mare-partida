@@ -49,6 +49,8 @@ jobs:
       MARE_QA_DIR: /tmp/mare-skypiea
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
