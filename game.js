@@ -3109,7 +3109,7 @@
     const slot=fruit?'akuma_no_mi':def.slot;
     const className=slot==='weapon'?classes[def.type]?.name||def.type:null;
     const pearl=def.kind==='pearl'?MareForge.pearlOf(item,itemDefs):null;
-    const binding=inspection?(inspection.bound?'Vinculado ao personagem':''):
+    const binding=item.binding==='account'?'Vinculado à conta':inspection?(inspection.bound?'Vinculado ao personagem':''):
       MareBossDungeons.bound(item)?(MareBossDungeons.owner(item,game)?'Vinculado a este personagem':'Vinculado a outro personagem'):'';
     const power=inspection?(Number.isFinite(inspection.power)?inspection.power:null):(fruit||gear?itemPower(item):null);
     const description=(gear?'':def.description)||(pearl?`Concede +${Math.round(pearl.percent*100)}% de ${MareForge.names[pearl.attribute]} ao ser instalada.`:def.kind==='pearl-box'?'Contém uma pérola para usar na forja.':def.kind==='haki-book'?'Livro necessário para despertar a Vontade.':'');
@@ -3629,7 +3629,7 @@
       const active=until>(shop?.now??(Date.parse(ONLINE_GAME?.data?.online.world?.serverNow||'')||Date.now()));
       const incompatible=active&&!drop&&(definition.boostPercent??100)!==((ONLINE_GAME?ONLINE_GAME.data?.online.contracts?.xpBoostPercent:game.xpBoostPercent)??100);
       const use=drop?'data-use-drop-boost':'data-use-xp-boost';
-      return `<div class="op-detail-wrap"><div class="op-detail-icon rarity-epic">${itemIcon(sel.item.def)}</div><h3>${definition.name}</h3><small>Quantidade: ${MareInventoryBatch.quantity(sel.item)}</small><p>${definition.description}</p>${!incompatible&&(!drop||ONLINE_GAME)?stackQuantityField(sel.item,'Quantos usar'):''}${definition.tradable===false?'<small>Não negociável</small>':''}<button type="button" class="op-action primary" ${use}="${escapeHTML(sel.item.id)}" ${incompatible||sel.item.locked||drop&&!ONLINE_GAME?'disabled':''}>${incompatible?'OUTRA INTENSIDADE ATIVA':active?'ACRESCENTAR TEMPO':'ATIVAR BOOST'}</button></div>`;
+      return `<div class="op-detail-wrap"><div class="op-detail-icon rarity-epic">${itemIcon(sel.item.def)}</div><h3>${definition.name}</h3><small>Quantidade: ${MareInventoryBatch.quantity(sel.item)}</small><p>${definition.description}</p>${!incompatible&&(!drop||ONLINE_GAME)?stackQuantityField(sel.item,'Quantos usar'):''}${sel.item.binding==='account'?'<small>Vinculado à conta · Não negociável</small>':definition.tradable===false?'<small>Não negociável</small>':''}<button type="button" class="op-action primary" ${use}="${escapeHTML(sel.item.id)}" ${incompatible||sel.item.locked||drop&&!ONLINE_GAME?'disabled':''}>${incompatible?'OUTRA INTENSIDADE ATIVA':active?'ACRESCENTAR TEMPO':'ATIVAR BOOST'}</button></div>`;
     }
     if(itemBase(sel.item).kind==='haki-book')return hakiBookDetail(sel.item);
     if(MareAkuma.isFruit(sel.item,itemDefs)){

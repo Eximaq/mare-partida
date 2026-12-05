@@ -69,7 +69,7 @@ export const originalItemSchema = z.strictObject({
   qty: z.number().int().min(1).max(99999).optional(),
   quantity: z.number().int().min(1).max(9999).optional(),
   rank: akumaRankSchema.optional(),
-  binding: z.literal('character').optional(),
+  binding: z.enum(['character','account']).optional(),
   boundToCharacter: z.uuid().optional(),
   sources: z.array(z.string().max(80)).max(9).optional(),
   type: z.literal('akuma_no_mi').optional(),
