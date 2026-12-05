@@ -239,3 +239,52 @@ test("only active reserves protect wallet headroom, and withdrawing returns ever
     assert.deepEqual(await balance(pool, buyer.id), [Number.MAX_SAFE_INTEGER, 0, 0]);
   })
 );
+
+test("the exchange escrows both currencies, uses exact lots and returns only the unfilled reservation",()=>
+ authDatabase(async({service,pool})=>{
+  const seller=await actor(service,pool,"Vendedor",0);
+  const buyer=await actor(service,pool,"Comprador de Pedra",75000);
+  const rival=await actor(service,pool,"Outro Comprador",75000);
+  async function stock(id:string,units:number){
+   await pool.query(`INSERT INTO mare_game.account_kairoseki(account_id,balance)
+     SELECT account_id,$2 FROM mare_game.characters WHERE id=$1
+     ON CONFLICT(account_id) DO UPDATE SET balance=EXCLUDED.balance`,[id,units]);
+  }
+  async function ka(id:string){
+   return Number((await pool.query(`SELECT coalesce(k.balance,0) AS balance FROM mare_game.characters c
+     LEFT JOIN mare_game.account_kairoseki k USING(account_id) WHERE c.id=$1`,[id])).rows[0]!.balance);
+  }
+  async function trade(id:string,payload:object){
+   return (await pool.query<{receipt:MarketResult}>('SELECT mare_game.market_exchange($1,$2::jsonb) receipt',[id,JSON.stringify(payload)])).rows[0]!.receipt;
+  }
+  await stock(seller.id,100);
+  const offer=await trade(seller.id,{kind:'exchange_publish',offered:'kairoseki',berry:75000,kairoseki:100});
+  assert.equal(await ka(seller.id),0);
+  const accept={kind:'exchange_accept',listingId:offer.listingId,version:offer.version,lots:40};
+  await assert.rejects(trade(seller.id,accept),{message:'market_exchange_own_offer'});
+  const partial=await trade(buyer.id,accept);
+  assert.equal(partial.status,'active');
+  assert.equal(await ka(buyer.id),40);
+  assert.deepEqual(await balance(seller.id),[30000,0,0]);
+  assert.deepEqual(await balance(buyer.id),[45000,0,0]);
+  await assert.rejects(trade(buyer.id,accept),{message:'market_stale'});
+  const cancel={kind:'exchange_cancel',listingId:offer.listingId,version:partial.version};
+  await trade(seller.id,cancel);
+  assert.equal(await ka(seller.id),60);
+  await assert.rejects(trade(seller.id,cancel),{message:'market_stale'});
+  assert.equal(await ka(seller.id),60);
+  const wanted=await trade(buyer.id,{kind:'exchange_publish',offered:'berry',berry:1000,kairoseki:3});
+  assert.deepEqual(await balance(buyer.id),[44000,0,0]);
+  const indivisible={kind:'exchange_accept',listingId:wanted.listingId,version:wanted.version,lots:1};
+  await assert.rejects(trade(seller.id,{...indivisible,lots:2}),{message:'market_invalid_quantity'});
+  assert.equal((await trade(seller.id,indivisible)).status,'sold');
+  assert.equal(await ka(seller.id),57);
+  assert.equal(await ka(buyer.id),43);
+  assert.deepEqual(await balance(seller.id),[31000,0,0]);
+  const last=await trade(seller.id,{kind:'exchange_publish',offered:'kairoseki',berry:750,kairoseki:1});
+  const buyLast={...indivisible,listingId:last.listingId,version:last.version};
+  const race=await Promise.allSettled([trade(buyer.id,buyLast),trade(rival.id,buyLast)]);
+  assert.equal(race.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal(await ka(buyer.id)+await ka(rival.id),44);
+  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.market_exchange_fills WHERE offer_id=$1',[last.listingId])).rows[0]!.n,1);
+ }));

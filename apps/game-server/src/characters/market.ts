@@ -18,7 +18,9 @@ const durations=[24,48,72];
 const searchKey=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR').trim();
 const decimal=(min:number,max:number)=>z.string().regex(/^[0-9]{1,13}$/).transform(Number).pipe(z.number().int().min(min).max(max));
 const filterSchema=z.strictObject({
-  view:z.enum(['badge','market','inventory','offers','sales','purchases']).default('market'),
+  view:z.enum(['badge','market','inventory','offers','sales','purchases','exchange']).default('market'),
+  exchangeMode:z.enum(['buy','sell']).optional(),
+  exchangeSort:z.enum(['rate','amount','newest']).optional(),
   q:z.string().trim().max(100).optional(),mode:z.enum(['direct','auction']).optional(),
   category:z.enum(categories).optional(),slot:z.enum([...slots,'pearl','material','consumable']).optional(),
   rarity:z.enum(rarities).optional(),rank:z.enum(['E','D','C','B','A','S']).optional(),fruitType:z.enum(['paramecia','logia','zoan']).optional(),
@@ -44,6 +46,7 @@ export function parseMarketRead(params:URLSearchParams):MarketRead{
   const parsed=filterSchema.safeParse(raw);
   if(!parsed.success||params.size!==Object.keys(raw).length)throw new AuthFault(400,'invalid_request');
   const f=parsed.data;
+  if((f.exchangeMode||f.exchangeSort)&&f.view!=='exchange')throw new AuthFault(400,'invalid_request');
   if(f.listingId&&f.view!=='purchases')throw new AuthFault(400,'invalid_request');
   if((f.minLevel??1)>(f.maxLevel??100)||(f.minPotential??0)>(f.maxPotential??100)||(f.minPrice??0)>(f.maxPrice??1e12))throw new AuthFault(400,'invalid_request');
   return f;
@@ -136,12 +139,36 @@ async function noticeList(client:Query,id:string,view:MarketRead['view']){
     FROM mare_game.market_notifications WHERE character_id=$1 AND kind=ANY($2::text[]) AND read_at IS NULL
     ORDER BY created_at DESC,id DESC LIMIT 30`,[id,kinds])).rows;
 }
+async function exchangeAvailable(client:Query){
+  return (await client.query("SELECT to_regprocedure('mare_game.market_exchange(uuid,jsonb)') IS NOT NULL enabled")).rows[0]?.enabled===true;
+}
+async function readExchange(client:PoolClient,id:string,f:MarketRead){
+  const offered=f.exchangeMode==='sell'?'berry':'kairoseki';
+  const rate='(o.berry_per_lot::numeric(60,28)/o.kairoseki_per_lot)';
+  const sort=f.exchangeSort==='newest'?'o.created_at DESC':f.exchangeSort==='amount'?'(o.kairoseki_per_lot*o.lots_remaining) DESC':
+    rate+(offered==='kairoseki'?' ASC':' DESC');
+  const select= `SELECT o.id, o.offered, o.berry_per_lot::text "berryPerLot",o.kairoseki_per_lot::text "kairosekiPerLot",
+    o.lots_remaining::text "lotsRemaining",o.version,c.name AS "sellerName",o.seller_account_id=actor.account_id AS own
+    FROM mare_game.market_exchange_offers o JOIN mare_game.characters c ON c.id=o.seller_character_id
+    JOIN mare_game.characters actor ON actor.id=$1 WHERE o.status='active'`;
+  const {rows}=await client.query(select+` AND o.offered=$2 ORDER BY ${sort},o.created_at DESC,o.id LIMIT $3 OFFSET $4`,
+    [id,offered,pageSize+1,(f.page-1)*pageSize]);
+  const own=(await client.query(select+' AND o.seller_account_id=actor.account_id ORDER BY o.created_at DESC,o.id',[id])).rows;
+  const {rows:[wallet]}=await client.query(`SELECT coalesce(k.balance,0)::text kairoseki
+    FROM mare_game.characters c LEFT JOIN mare_game.account_kairoseki k USING(account_id) WHERE c.id=$1`,[id]);
+  return {entries:rows.slice(0,pageSize),hasMore:rows.length>pageSize,ownOffers:own,kairosekiAvailable:wallet?.kairoseki??'0'};
+}
 export async function readMarket(client:PoolClient,id:string,f:MarketRead){
   if(!await marketAvailable(client))throw new AuthFault(503,'market_unavailable');
   if(f.view==='badge')return readMarketBadge(client,id);
   const wallet=(await client.query<Wallet>('SELECT * FROM mare_game.market_balance($1)',[id])).rows[0]??{available:'0',reserved:'0',receivable:'0'};
   const offset=(f.page-1)*pageSize;
-  const base={wallet,feeBps:policy().feeBps,durations,page:f.page,notices:await noticeList(client,id,f.view)};
+  const supportsExchange=await exchangeAvailable(client);
+  const base={wallet,feeBps:policy().feeBps,durations,page:f.page,exchangeAvailable:supportsExchange,notices:await noticeList(client,id,f.view)};
+  if(f.view==='exchange'){
+    if(!supportsExchange)throw new AuthFault(503,'market_unavailable');
+    return {...base,...await readExchange(client,id,f)};
+  }
   const paged=(entries:unknown[])=>({...base,hasMore:entries.length>pageSize,entries:entries.slice(0,pageSize)});
   if(f.view==='inventory'){
     const inventory=await readOriginalInventory(client,id),reserved=await getTradeReservations(client,id);
@@ -213,8 +240,12 @@ export async function executeMarket(client:PoolClient,id:string,input:Action){
   }
   const {feeBps,listingLimit,publishInterval}=policy();
   try{
-    const result=(await client.query<{receipt:Record<string,unknown>}>('SELECT mare_game.market_command($1,$2::jsonb,$3,$4,$5) receipt',
-      [id,JSON.stringify(data),feeBps,listingLimit,publishInterval])).rows[0]!.receipt;
+    const exchange=payload.kind==='exchange_publish'||payload.kind==='exchange_accept'||payload.kind==='exchange_cancel';
+    if(exchange&&!await exchangeAvailable(client))throw new AuthFault(503,'market_unavailable');
+    const result=(await client.query<{receipt:Record<string,unknown>}>(exchange
+      ? 'SELECT mare_game.market_exchange($1,$2::jsonb) receipt'
+      : 'SELECT mare_game.market_command($1,$2::jsonb,$3,$4,$5) receipt',
+      exchange?[id,JSON.stringify(data)]:[id,JSON.stringify(data),feeBps,listingLimit,publishInterval])).rows[0]!.receipt;
     if(payload.kind!=='market_read_notices')await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
     return result;
   }catch(error){

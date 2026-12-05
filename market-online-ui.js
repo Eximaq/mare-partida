@@ -4,7 +4,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const count = new Intl.NumberFormat('pt-BR');
   const date = new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'});
-  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Minha Proposta', sales:'Minhas Vendas', purchases:'Minhas Compras'};
+  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Minha Proposta', sales:'Minhas Vendas', purchases:'Minhas Compras', exchange:'Câmbio'};
   const categories = {weapons:'Armas', armor:'Armaduras e vestimentas', accessories:'Acessórios', fruits:'Akuma no Mi', pearls:'Pérolas', consumables:'Consumíveis', materials:'Materiais', fragments:'Fragmentos', other:'Outros'};
   const slots = {weapon:'Arma', head:'Cabeça', coat:'Peitoral', gloves:'Mãos', legs:'Calça', boots:'Pés', cloak:'Capa', belt:'Cinto', necklace:'Colar', ring:'Anel', charm:'Acessório', akuma_no_mi:'Akuma no Mi', pearl:'Pérola'};
   const rarities = {common:'Comum', uncommon:'Incomum', rare:'Raro', epic:'Épico', legendary:'Lendário', supreme:'Supremo'};
@@ -16,6 +16,9 @@
   const origins = {native:'Nativa', basic:'Básica / fusão'};
   const saleFilters = {active:'Ativas', proposals:'Com propostas', sold:'Vendidas', cancelled:'Canceladas', expired:'Expiradas'};
   const errors = {
+    market_kairoseki_insufficient:'O saldo disponível de Kairoseki é insuficiente.',
+    market_exchange_own_offer:'Você não pode negociar a própria oferta.',
+    market_exchange_active_limit:'O limite de anúncios de câmbio ativos foi atingido.',
     market_gold_insufficient:'O saldo disponível de Berry é insuficiente.',
     market_stale:'Os dados da negociação mudaram. Confira a versão atualizada.',
     market_listing_missing:'Este anúncio não está mais disponível.',
@@ -65,6 +68,9 @@
     market_offer:'Proposta enviada. O valor fica reservado enquanto estiver pendente.',
     market_withdraw:'Proposta retirada. O saldo reservado voltou a ficar disponível.',
     market_reject:'Proposta recusada. A reserva do comprador foi liberada.',
+    exchange_publish:'Oferta publicada. A moeda oferecida foi reservada.',
+    exchange_accept:'Câmbio concluído.',
+    exchange_cancel:'Oferta cancelada. A reserva restante voltou para a carteira.',
     market_accept:'Venda concluída. O valor líquido está disponível em Minhas Vendas.',
     market_cancel:'Anúncio cancelado. Resgate o item devolvido no Correio.',
     market_collect:'Berry recebido.',
@@ -90,7 +96,7 @@
   const validAmount = value => /^[1-9]\d{0,14}$/.test(String(value ?? '')) && Number(value) <= maxBerry;
   const exists = value => value !== null && value !== undefined && value !== '';
   const menu = () => '<button type="button" role="menuitem" data-market-open><img src="assets/ui/boss-dungeons/berry-reward.png" alt="" draggable="false"><span><b>Mercado dos Mares</b></span><span class="social-badge" data-market-badge hidden></span></button>';
-  const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{}});
+  const defaultFilters = () => ({market:{sort:'newest'}, inventory:{sort:'newest'}, sales:{},exchange:{exchangeMode:'buy',exchangeSort:'rate'}});
   const modeOptions = {...modes, auction:'Leilões'};
   const rankOptions = Object.fromEntries(['E','D','C','B','A','S'].map(rank => [rank, 'Rank ' + rank]));
   const classOptions = global.MareCharacterCatalog?.classNames||(typeof module!=='undefined'?require('./character-catalog.js').classNames:{});
@@ -118,6 +124,8 @@
     const selfId = options.selfId ?? (() => null);
     let view = 'market', visible = false, model = null, pending = false, writing = false, failed = false, notice = '';
     let revision = 0, page = 1, selected = null, purchaseListing = null, draft = {mode:'direct', quantity:'1', hours:'24'}, filters = defaultFilters();
+    const exchangeDraft={offered:'berry',give:'',want:''};
+    let supportsExchange=false;
     let advanced = false, help = false, noticesOpen = false, timer, badgePending = false, activeFetch = 0;
     const canWrite = () => Boolean(options.available() && writable() && !writing);
     const entries = () => model?.entries ?? [];
@@ -172,9 +180,63 @@
     }
     function wallet() {
       const wallet = model?.wallet;
+      if(view==='exchange')return '<dl class="market-wallet">'+
+        [['Berry disponível',wallet?.available,'berry'],['Kairoseki disponível',model?.kairosekiAvailable,'kairoseki']]
+          .map(([name,value,currency])=>'<div><dt>'+name+'</dt><dd>'+(exists(value)?coin(value,currency):'—')+'</dd></div>').join('')+'</dl>';
       return '<dl class="market-wallet">'+[
         ['Berry disponível', wallet?.available],['Berry reservado', wallet?.reserved],['Valor a receber', wallet?.receivable],
       ].map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+(wallet ? money(value) : '—')+'</dd></div>').join('')+'</dl>';
+    }
+    const currencyNames={berry:'Berry',kairoseki:'Kairoseki'};
+    const otherCurrency=currency=>currency==='berry'?'kairoseki':'berry';
+    const coin=(amount,currency)=>{
+      const icon=currency==='berry'?'assets/ui/boss-dungeons/berry-reward.png':'assets/ui/character-hud/hd/kairoseki.webp';
+      return '<span class="market-coin"><img width="16" height="16" alt="" src="'+icon+'"><b>'+count.format(BigInt(amount))+' '+currencyNames[currency]+'</b></span>';
+    };
+    const exchangeQuote=(berry,kairoseki)=>'1 Kairoseki = '+new Intl.NumberFormat('pt-BR',{maximumSignificantDigits:10}).format(Number(berry)/Number(kairoseki))+' Berry';
+    function exchangeTotals(){
+      const {offered,give,want}=exchangeDraft;
+      if(!validAmount(give)||!validAmount(want))return null;
+      const values={[offered]:Number(give),[otherCurrency(offered)]:Number(want)};
+      return {kind:'exchange_publish',offered,berry:values.berry,kairoseki:values.kairoseki};
+    }
+    function paintExchangeQuote(){
+      const form=body.querySelector('[data-market-form="exchange-publish"]');
+      if(!form)return;
+      const values=exchangeTotals(),offer=exchangeDraft.offered,want=otherCurrency(offer);
+      form.querySelector('[data-exchange-want]').textContent='Quantidade desejada em '+currencyNames[want];
+      form.querySelector('[data-exchange-quote]').innerHTML=values
+        ? '<strong>'+exchangeQuote(values.berry,values.kairoseki)+'</strong><p>Reserva '+coin(values[offer],offer)+' · Recebe '+coin(values[want],want)+'</p>'
+        : '<p>Informe as duas quantidades para ver a cotação.</p>';
+    }
+    function exchangeOffer(row,owned=false){
+      const {offered,id}=row,takes=otherCurrency(offered);
+      const perLot={berry:BigInt(row.berryPerLot),kairoseki:BigInt(row.kairosekiPerLot)};
+      const lots=BigInt(row.lotsRemaining);
+      const identity='<div><strong>'+escape(row.sellerName)+'</strong><small>'+exchangeQuote(perLot.berry,perLot.kairoseki)+'</small></div>';
+      const offer=owned?'<p>Reserva restante '+coin(perLot[offered]*lots,offered)+'</p>':
+       '<p>Disponível '+coin(perLot.kairoseki*lots,'kairoseki')+'</p><p>Por lote, você entrega '+coin(perLot[takes],takes)+' e recebe '+coin(perLot[offered],offered)+'</p>';
+      const action=owned ? button('Cancelar oferta','exchange-cancel',id,{disabled:!canWrite()}) :
+        row.own ? '<small>Sua oferta</small>' :
+        '<form class="market-offer-form" data-market-form="exchange-accept" data-market-id="'+escape(id)+'">'+
+        field('lots','Lotes',1,{type:'number',min:1,max:Number(lots),required:true})+
+        '<button class="market-button market-primary" type="submit"'+(canWrite()?'':' disabled')+'>Negociar</button></form>';
+      return '<article class="market-record market-exchange-row">'+identity+offer+action+'</article>';
+    }
+    function renderExchange(){
+      const f=filters.exchange;
+      return '<div class="market-mode-actions">'+button('Comprar Kairoseki','exchange-mode','buy',{pressed:f.exchangeMode==='buy'})+
+        button('Vender Kairoseki','exchange-mode','sell',{pressed:f.exchangeMode==='sell'})+'</div>'+
+        '<div class="market-workspace market-exchange"><section class="market-frame market-results"><h3>Ofertas de jogadores</h3>'+
+        select('exchangeSort','Ordenar ofertas',{rate:'Melhor cotação',amount:'Quantidade',newest:'Mais recentes'},f.exchangeSort,null,'data-exchange-sort')+
+        (entries().map(row=>exchangeOffer(row)).join('')||blank('Nenhuma oferta disponível neste modo.'))+pageControls()+
+        '</section><section class="market-frame market-inspect"><h3>Oferecer câmbio</h3>'+
+        '<form class="market-publish-form" data-market-form="exchange-publish">'+
+        select('offered','Eu ofereço',currencyNames,exchangeDraft.offered,null,'data-exchange-draft')+
+        field('give','Quantidade oferecida',exchangeDraft.give,{type:'number',min:1,max:maxBerry,required:true,data:'data-exchange-draft'})+
+        '<label class="market-field"><span data-exchange-want></span><input type="number" name="want" inputmode="numeric" data-exchange-draft min="1" max="'+maxBerry+'" value="'+escape(exchangeDraft.want)+'" required></label>'+
+        '<p data-exchange-quote></p><button type="submit" class="market-button market-primary"'+(canWrite()?'':' disabled')+'>Revisar oferta</button></form>'+
+        '<h3>Minhas ofertas</h3>'+((model.ownOffers??[]).map(row=>exchangeOffer(row,true)).join('')||blank('Você não tem ofertas ativas.'))+'</section></div>';
     }
     function priceFacts(listing) {
       const qty = quantity(listing.item, listing);
@@ -345,9 +407,9 @@
       if (model && !selected && ['market','inventory'].includes(view) && entries().length) {
         selected = view==='market' ? String(entries()[0].id) : itemId(entries()[0]);
       }
-      const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases}[view]() : '';
+      const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases,exchange:renderExchange}[view]() : '';
       body.innerHTML = '<section class="market-shell" data-market-view="'+escape(view)+'">'+wallet()+'<nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
-        Object.entries(tabs).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
+        Object.entries(tabs).filter(([key])=>key!=='exchange'||supportsExchange).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
         button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+
         '<p class="market-notice" role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+
         '<div class="market-scroll" aria-busy="'+(pending||writing)+'">'+(help?renderHelp():'')+renderNotices()+
@@ -357,6 +419,7 @@
       for (const detail of body.querySelectorAll('[data-market-details]')) {
         if (expanded.has(detail.dataset.marketDetails)) detail.open=true;
       }
+      paintExchangeQuote();
       global.MareUI?.upgrade(body);
       body.querySelector('.market-tabs').scrollLeft = tabScroll;
       body.querySelector('.market-scroll').scrollTop = scroll;
@@ -380,6 +443,7 @@
         if (background && pausedRefresh()) return;
         if (background && JSON.stringify(next) === JSON.stringify(model)) return;
         model = next;
+        supportsExchange=next.exchangeAvailable===true;
         changed = true;
         if (exists(next.pending)) setBadge(next.pending);
         if (selected && !selectedRow()) selected=null;
@@ -417,7 +481,7 @@
       draft = {mode:'direct',quantity:'1',hours:String(model?.durations?.[0] || 24)};
     }
     function changeTab(next, listingId=null) {
-      if (!(next in tabs) || (next===view && purchaseListing===listingId) || writing) return;
+      if (!(next in tabs) || next==='exchange'&&!supportsExchange || (next===view && purchaseListing===listingId) || writing) return;
       view=next; page=1; selected=null; purchaseListing=listingId; model=null; notice=''; advanced=false; resetDraft();
       paint();
       void refresh();
@@ -425,7 +489,7 @@
     function open() {
       if (visible) return;
       visible=true; revision++; page=1; selected=null; purchaseListing=null; model=null; notice=''; failed=false;
-      view='market'; help=false; advanced=false; noticesOpen=false; filters=defaultFilters(); resetDraft();
+      supportsExchange=false;view='market'; help=false; advanced=false; noticesOpen=false; filters=defaultFilters(); resetDraft();
       paint();
       void refresh();
       void refreshBadge();
@@ -459,6 +523,7 @@
         if (opening===revision && visible) {
           notice=success[payload.kind];
           if (payload.kind==='market_publish') {selected=null; resetDraft();}
+          if (payload.kind==='exchange_publish'){exchangeDraft.give='';exchangeDraft.want='';}
         }
         return true;
       } catch (error) {
@@ -549,6 +614,12 @@
       }
       if (action==='help') {help=!help; paint({keepScroll:true});body.querySelector('[data-market-action="help"]')?.focus({preventScroll:true});}
       if (action==='retry') void refresh();
+      if (action==='exchange-mode')changeFilters({...filters.exchange,exchangeMode:id});
+      if (action==='exchange-cancel'){
+        const row=model?.ownOffers?.find(entry=>entry.id===id);
+        if(row)confirm('Cancelar oferta','A reserva restante será devolvida à carteira.','CANCELAR OFERTA',
+          {kind:'exchange_cancel',listingId:id,version:row.version},{danger:true});
+      }
       if (action==='mode') changeFilters({...filters.market,mode:id});
       if (action==='reset-filters') changeFilters(defaultFilters()[view]);
       if (action==='next' || action==='prev') {page=(model?.page??page)+(action==='next'?1:-1); selected=null; void refresh();}
@@ -588,6 +659,24 @@
       const id=form.dataset.marketId;
       if (form.dataset.marketForm==='filters') changeFilters(view==='market' ? {...values,mode:filters.market.mode} : values);
       if (form.dataset.marketForm==='publish') publish(form);
+      if (form.dataset.marketForm==='exchange-publish'){
+        const payload=exchangeTotals();
+        if(payload){
+          const takes=otherCurrency(payload.offered);
+          confirm('Publicar oferta de câmbio','A moeda oferecida será reservada ao publicar.','PUBLICAR',payload,
+            {result:'Reserva '+count.format(payload[payload.offered])+' '+currencyNames[payload.offered]+' · Recebe '+count.format(payload[takes])+' '+currencyNames[takes]+' · '+exchangeQuote(payload.berry,payload.kairoseki)});
+        }
+      }
+      if (form.dataset.marketForm==='exchange-accept'){
+        const row=entries().find(entry=>entry.id===id),lots=Number(values.lots);
+        if(row&&!row.own&&validAmount(values.lots)&&lots<=Number(row.lotsRemaining)){
+          const total={berry:BigInt(row.berryPerLot)*BigInt(lots),kairoseki:BigInt(row.kairosekiPerLot)*BigInt(lots)};
+          const takes=otherCurrency(row.offered);
+          confirm('Confirmar câmbio','Ofertado por '+row.sellerName+'.','NEGOCIAR',
+            {kind:'exchange_accept',listingId:id,version:row.version,lots},
+            {result:'Você entrega '+count.format(total[takes])+' '+currencyNames[takes]+' e recebe '+count.format(total[row.offered])+' '+currencyNames[row.offered]+'.'});
+        }
+      }
       if (form.dataset.marketForm==='offer') {
         const listing=entries().find(row=>String(row.id)===id);
         offer(listing,values.amount,listing?.ownProposal ?? null);
@@ -599,6 +688,10 @@
     });
     body.addEventListener('input',event=>{
       if (visible && event.target.matches('input[data-market-draft]')) draft[event.target.name]=event.target.value;
+      if (visible && event.target.matches('input[data-exchange-draft]')){
+        exchangeDraft[event.target.name]=event.target.value;
+        paintExchangeQuote();
+      }
     });
     body.addEventListener('change',event=>{
       if (!visible) return;
@@ -608,6 +701,11 @@
         if (target.name==='mode') paint({keepScroll:true});
       }
       if (target.matches('select[data-market-sale-filter]')) changeFilters({status:target.value});
+      if (target.matches('select[data-exchange-sort]'))changeFilters({...filters.exchange,exchangeSort:target.value});
+      if (target.matches('select[data-exchange-draft]')){
+        exchangeDraft.offered=target.value;
+        paintExchangeQuote();
+      }
     });
     body.addEventListener('toggle',event=>{
       if (visible && event.target.isConnected && event.target.matches('.market-advanced')) advanced=event.target.open;

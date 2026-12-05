@@ -67,8 +67,9 @@ comissão de jogadores. A HUD só mantém os controles de uso.
 
 ## MARKET-RMT
 
-Toda negociação usa exclusivamente Berry. Não existem pagamentos, saques ou
-conversão de moeda. Uma eventual operação em dinheiro real exige decisão
+Anúncios e propostas de itens continuam liquidados em Berry. O câmbio entre
+jogadores movimenta apenas as duas carteiras internas. Recargas e pagamentos
+em reais seguem o serviço financeiro que já atende o jogo. Uma eventual operação em dinheiro real exige decisão
 separada sobre moeda, bens e saques, provedor, elegibilidade de conta,
 fraude, disputas, estornos, reembolsos e entrega, além de revisão jurídica,
 fiscal, comercial e de privacidade apropriada à operação.
@@ -81,3 +82,12 @@ a HUD real em Chromium com respostas controladas. Os cenários de compra e
 uso de poções também estão nos testes do inventário original. O projeto
 continua usando o backend existente; o preview estático não hospeda dados
 nem ativa o mercado por conta própria.
+
+## Câmbio entre jogadores
+
+A aba **Câmbio** fica disponível quando a migração `0109_market_exchange.sql` está aplicada.
+**Comprar Kairoseki** seleciona anúncios que reservam Kairoseki. **Vender Kairoseki** seleciona anúncios que reservam Berry.
+O servidor divide as quantidades pelo máximo divisor comum para obter o menor lote inteiro e usa os valores exatos da oferta nas duas carteiras.
+Por exemplo, 100 Kairoseki por 75.000 Berry permite lotes de 1 por 750. A oferta de 3 por 1.000 precisa ser negociada inteira.
+A publicação debita o saldo livre, o preenchimento parcial reduz a reserva no mesmo comando, e o cancelamento libera somente as unidades restantes.
+O câmbio usa a confirmação e os recibos do Mercado, sem cobrar taxa ou participar de Pix, recargas e comissão de indicação.
