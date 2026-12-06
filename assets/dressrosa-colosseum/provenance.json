@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "mapId": "dressrosa-colosseum",
+  "generator": "OpenAI image generation",
+  "process": "Artes produzidas para o mapa a partir da referência aprovada. PNGs gerados preservados; composição, recortes, materiais, profundidade e animação executados pelo renderizador do jogo.",
+  "styleReferences": [
+    "Mapas HD atuais do projeto: Dawn, Loguetown e Boss Arena",
+    "Imagem aprovada do Coliseu nesta tarefa"
+  ],
+  "externalReferences": [
+    {
+      "url": "https://onepiece.fandom.com/wiki/Corrida_Colosseum",
+      "purpose": "Organização do Coliseu: plataforma, fosso, pontes, arquibancadas e monitores"
+    },
+    {
+      "url": "https://one-piece.com/anime/o2665/index.html",
+      "purpose": "Referência oficial do episódio 636 e peixes do Coliseu"
+    }
+  ],
+  "runtimeAtlas": "../../dressrosa-colosseum-data.js",
+  "navigationSource": "../../dressrosa-colosseum-map-data.js",
+  "assets": [
+    {
+      "file": "source/approved-reference.png",
+      "usage": "reference",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 3198910,
+      "sha256": "71a624dc25526e0dc4e708c508c93df86200d23d7fd5fcd771696aaccf066bca",
+      "generationBrief": "Imagem conceitual aprovada pelo usuário: plataforma central elevada, fosso turquesa, quatro pontes, arquibancadas douradas e camarote com três monitores. Preservada como referência; não desenhada pelo runtime."
+    },
+    {
+      "file": "living-arena/architecture.png",
+      "usage": "runtime",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1583245,
+      "sha256": "d71bf16256a40495991134297c1e1fd060b33821ea43027da80940863429510e",
+      "generationBrief": "Extração da arquitetura fixa da referência aprovada, com mesma câmera e proporção 4:3. Remoção de plataforma, água, pontes e pessoas; arquibancadas vazias e abertura sul com transparência."
+    },
+    {
+      "file": "living-arena/materials.png",
+      "usage": "runtime",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2767823,
+      "sha256": "bf7ff8fba18a18075e47c8ab623817325975290e4ea281b6f8159251ba2f342b",
+      "generationBrief": "Atlas opaco 3x2 de células 512x512: piso de arena, água turquesa, alvenaria, pedra de borda, grade de ferro e pavimento de acesso. Ilustração HD, sem texto nem perspectiva de cena."
+    },
+    {
+      "file": "living-arena/props.png",
+      "usage": "runtime",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2197822,
+      "sha256": "3739941a943f618266454994f20e9c1c4b4c1da521f6fd4c8855131220ec33f8",
+      "generationBrief": "Atlas com pontes norte/sul e leste/oeste, grupos independentes de espectadores e silhuetas de peixes com chifres. Transparência revisada em uma segunda geração; recortes e animação definidos nos dados do mapa."
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "renderer": "MareDressrosaColosseumWorld / @napi-rs/canvas",
+  "world": {
+    "width": 3072,
+    "height": 2304
+  },
+  "actorHeight": 105,
+  "captures": [
+    {
+      "file": "overview.jpg",
+      "width": 1536,
+      "height": 1152
+    },
+    {
+      "file": "detail.png",
+      "width": 1366,
+      "height": 900
+    },
+    {
+      "file": "mobile.png",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "navigation": {
+    "engine": "MareWorld.Navigation",
+    "cell": 16,
+    "radius": 14,
+    "routes": [
+      {
+        "destination": "combat-center",
+        "waypoints": 1,
+        "reached": {
+          "x": 1536,
+          "y": 1179.9999999999845
+        }
+      },
+      {
+        "destination": "north",
+        "waypoints": 1,
+        "reached": {
+          "x": 1536,
+          "y": 496.00000000001023
+        }
+      },
+      {
+        "destination": "south",
+        "waypoints": 1,
+        "reached": {
+          "x": 1536,
+          "y": 2208
+        }
+      },
+      {
+        "destination": "west",
+        "waypoints": 4,
+        "reached": {
+          "x": 96.00000000000011,
+          "y": 1184.0000000000064
+        }
+      },
+      {
+        "destination": "east",
+        "waypoints": 4,
+        "reached": {
+          "x": 2976.000000000001,
+          "y": 1184.0000000000064
+        }
+      }
+    ],
+    "waterProbes": 4
+  },
+  "pixels": {
+    "waterChanges": 3190,
+    "floorChanges": 0,
+    "pausedChanges": 0,
+    "hiddenChanges": 0,
+    "reducedChanges": 0
+  },
+  "rendererSnapshot": {
+    "state": "ready",
+    "error": null,
+    "objects": 60,
+    "ambientTime": 2.4,
+    "paused": false,
+    "drawnProps": 2,
+    "cacheBuilds": 1,
+    "cacheBytes": 78318528,
+    "effectWidth": 391,
+    "effectHeight": 845
+  },
+  "browser": {
+    "executed": false,
+    "reason": "Canvas export only; run tests/dressrosa-colosseum-browser.cjs for the separate browser gate."
+  },
+  "scope": "Actual local Canvas renderer and navigation. No browser interaction, live combat or multiplayer is claimed.",
+  "video": {
+    "file": "motion.mp4",
+    "width": 1280,
+    "height": 960,
+    "fps": 20,
+    "seconds": 8,
+    "frames": 160,
+    "bytes": 2046836,
+    "origin": "Production renderer and current Luffy sprites; Canvas export, no audio."
+  }
+}
