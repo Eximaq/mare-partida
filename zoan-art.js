@@ -62,6 +62,16 @@
     'bison-front':{file:'casco-frente',w:160,h:128,cols:4,frames:16,fps:24,duration:30,loop:true,anchor:[80,112]},
     'bison-dust':{file:'investida-poeira',w:160,h:128,cols:4,frames:16,fps:24,duration:.67,loop:true,anchor:[80,112],directional:true}
   };
+  function preloadVfx(fruitId){
+    if(typeof Image!=='function')return Promise.resolve(false);
+    const kinds={akuma_uma_uma:['dust'],akuma_inu_dachshund:['bite'],akuma_neko_leopard:['leopard'],
+      akuma_ushi_giraffe:['giraffe-back','giraffe-front','giraffe-sweep'],akuma_ushi_bison:['bison-back','bison-front','bison-dust']}[fruitId]||[];
+    return Promise.all(kinds.map(kind=>{
+      const url=`assets/akuma/zoan/reworks/${reworks[kind].file}.png`;
+      if(!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}
+      return cache.get(url).decode?.().catch(()=>false);
+    }));
+  }
   function drawRework(c,kind,x,y,age,{direction='right',scale=1,index=0}={}){
     if(kind==='wolf-trail'){
       if(!Number.isFinite(age)||age<0)return false;c.save();c.translate(x,y);const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;c.rotate(angle);
@@ -105,6 +115,6 @@
     // Timing must stay available without requesting a retired actor sheet.
     return {frames:9,fps:12,impact_frame:4,loop:false};
   }
-  root.MareZoanArt={draw,drawVfx,drawRework,status,names,attackTiming};
+  root.MareZoanArt={draw,drawVfx,drawRework,preloadVfx,status,names,attackTiming};
   if(typeof module!=='undefined')module.exports=root.MareZoanArt;
 })(globalThis);

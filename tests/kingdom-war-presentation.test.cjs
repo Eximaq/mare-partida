@@ -93,3 +93,11 @@ test('unsupported or loading arenas clear a previous fight instead of painting a
   const result=p.draw(ctx,{...active(),mapId:'unknown'},1,{width:400,height:240});
   assert.equal(result.ready,false);assert.equal(result.status,'unsupported');assert.notDeepEqual(pixel(surface,20,20),[255,0,0,255]);
 });
+
+test('confirmed fruit effects paint behind and in front of actors in arena coordinates',()=>{
+ const order=[],surface=createCanvas(400,240),ctx=surface.getContext('2d');
+ const p=api().create({getStage:()=>stage({ground(){order.push('ground');},props:()=>[{base:100}],drawProp(){order.push('prop');},foreground(){order.push('foreground');}})});
+ p.draw(ctx,active([{id:'me',hp:10,hero:{x:100,y:150}}]),1,{width:400,height:240,
+  drawEffects(_ctx,layer,actors){order.push(layer);assert.equal(actors[0].id,'me');},drawActor(){order.push('actor');}});
+ assert.deepEqual(order,['ground','back','prop','actor','front','foreground']);
+});

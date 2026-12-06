@@ -37,7 +37,7 @@
  }
  function profiles(config){return config?.admiralsVersion===1&&config.profiles&&typeof config.profiles==='object'?config.profiles:{};}
  function withProfile(config,id,value){if(!valid(id))throw Error('weekly_admiral_invalid');return {admiralsVersion:1,profiles:{...profiles(config),[id]:value},legacyConfig:config?.admiralsVersion===1?config.legacyConfig??null:config??null};}
- function initialize(base,id){if(!valid(id))throw Error('weekly_admiral_invalid');return {...base,type:'weekly-'+id,name:roster[id].name,weeklyBossId:id,weeklyAdmiralVersion:1,nextSpecialAt:base.nextAoeAt+2500};}
+ function initialize(base,id){if(!valid(id))throw Error('weekly_admiral_invalid');return {...base,attackSec:interval,profile:{...base.profile,attackSec:interval},type:'weekly-'+id,name:roster[id].name,weeklyBossId:id,weeklyAdmiralVersion:1,nextSpecialAt:base.nextAoeAt+2500};}
  function turn(b,p){const dx=p.x-b.x,dy=p.y-b.y;if(!dx&&!dy)return;const d=Math.abs(dx)>Math.abs(dy)?dx<0?'west':'east':dy<0?'north':'south';b.emberFacing=d;b.direction={north:'back',east:'right',south:'front',west:'left'}[d];}
  function pause(b,now){b.action=null;b.telegraph=null;b.moving=0;b.attackAnim=0;b.nextPunchAt=now+900;b.nextAoeAt=Math.max(b.nextAoeAt||0,now+2000);b.nextSpecialAt=Math.max(b.nextSpecialAt||0,now+1500);}
  function move(b,to,nav,dt){const from=point(b);nav.follow(b,nav.path(b,to),b.speed*(b.slow>0?.55:1),dt);if(!b.returning&&distance(b,{x:b.anchorX,y:b.anchorY})>b.profile.leash+2)Object.assign(b,from);b.moving=distance(b,from)>.01?1:0;if(b.moving)turn(b,{x:2*b.x-from.x,y:2*b.y-from.y});}

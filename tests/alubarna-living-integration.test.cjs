@@ -96,6 +96,7 @@ function fixture(id){
     sharedLobbyPlayers:()=>[],drawBackground:no,drawMapTravelMarkers:no,drawHuntWarnings:no,drawTalentFields:no,
     isGodValleyCombat:()=>false,drawCombatVfx:no,drawEntityLayer:no,drawDungeonChestLabel:no,drawRankB:no,drawExpansion:no,drawJiki:no,drawForegroundLayer:no,
     ambientWeather:{draw:no},npcs:[]};
+  scope.drawSharedFruitEffects=vm.runInNewContext('('+gameFunction('drawSharedFruitEffects')+')',scope);
   return {scope,trace,living};
 }
 

@@ -1006,11 +1006,13 @@
         peer.prefetch=upcoming.startedAt;
         prepare(upcoming.weaponless?'attack-unarmed':'attack',directionOf(upcoming.direction),upcoming.weaponless);
       }
-      if(!peer.warmed.has(direction)){
-        peer.warmed.add(direction);
+      const combatScene=options.scene==='hunt'||options.scene==='battlefield';
+      const warmKey=(combatScene?'combat:':'')+direction;
+      if(!peer.warmed.has(warmKey)){
+        peer.warmed.add(warmKey);
         if(action!=='idle')prepare('idle',direction);
         if(action!=='walk')prepare('walk',direction);
-        if(options.scene==='hunt'&&action!=='attack')prepare('attack',direction);
+        if(combatScene&&action!=='attack')prepare('attack',direction);
         trimPeerPoses();
       }
       let entry=requested,drawOptions=exact;

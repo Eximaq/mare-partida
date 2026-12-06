@@ -3,11 +3,23 @@
 const A=require('./akuma-system.js'),P=require('./akuma-passives.js'),C=require('./character-system.js');
 const Policy=require('./combat-action-policy.js');
 const shortZoanSkills=new Set(['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund']);
-const R=globalThis.MareRankA,S=globalThis.MareRankS,L=require('./fruit-lower-runtime.cjs'),G=require('./fruit-summon-runtime.cjs');
+// Authored body clips for remote observers. These fields never gate a hit,
+// movement or cooldown; the existing fruit systems continue to own combat.
+function zoanCastPose(id,key,direction){
+ if(shortZoanSkills.has(id))return {action:id==='akuma_uma_uma'?'special':'attack',duration:.75};
+ if(id==='akuma_tori_phoenix'&&key==='1')return {action:'dash',duration:.7};
+ if(id==='akuma_ryu_ryu')return {action:globalThis.MareRyu.action(key),duration:globalThis.MareRyu.timing(key,direction).duration};
+ if(id==='akuma_ushi_giraffe'&&key==='1')return {action:'headbutt',duration:globalThis.MareUshi.rules.headbuttDuration};
+ if(id==='akuma_neko_leopard')return {action:key==='1'?'dash':'attack',duration:key==='1'?.75:globalThis.MareNeko.rules.comboDuration/1000};
+ if(id==='akuma_ushi_bison'&&key==='1')return {action:'dash',duration:.67};
+ if(id==='akuma_inu_wolf'&&key==='1')return {action:'charge',duration:globalThis.MareWolf.rules.chargeTimeout};
+ return null;
+}
+const R=globalThis.MareRankA,S=globalThis.MareRankS,L=require('./fruit-lower-runtime.cjs'),G=require('./fruit-summon-runtime.cjs'),Visual=require('./fruit-visuals.cjs'),LowerVisual=require('./fruit-lower-visuals.cjs');
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),live=m=>m?.alive&&m.hp>0&&!m.returning;
 const encode=v=>v instanceof Set?{serverSet:[...v].map(encode)}:v instanceof Map?{serverMap:[...v].map(encode)}:Array.isArray(v)?v.map(encode):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,encode(x)])):v;
 const decode=v=>v&&typeof v==='object'?(Array.isArray(v)?v.map(decode):v.serverSet?new Set(v.serverSet.map(decode)):v.serverMap?new Map(v.serverMap.map(decode)):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,decode(x)]))):v;
-function reset(b){const f=b.fruit;if(!f)return;R.clear(decode(f.advanced||R.create()),b.mobs);if(f.hpScale){b.hp/=f.hpScale;delete f.hpScale;}for(const m of b.mobs)for(const k of ['wolfBleed','hasMatoMark','matoMarkUntil','matoCharges','doruRootUntil','betaRootUntil','hanaStunFrom','hanaStunUntil','ryuStunUntil','bisonStunUntil','kobuDebuffUntil','zoanSlowUntil','zoanDefenseUntil'])delete m[k];f.job=null;f.castVisual=null;b.actionLockUntil=0;f.advanced=null;f.effects={};f.time=null;}
+function reset(b){const f=b.fruit;if(!f)return;R.clear(decode(f.advanced||R.create()),b.mobs);if(f.hpScale){b.hp/=f.hpScale;delete f.hpScale;}for(const m of b.mobs)for(const k of ['wolfBleed','hasMatoMark','matoMarkUntil','matoCharges','doruRootUntil','betaRootUntil','hanaStunFrom','hanaStunUntil','ryuStunUntil','bisonStunUntil','kobuDebuffUntil','zoanSlowUntil','zoanDefenseUntil'])delete m[k];f.job=null;f.castVisual=null;b.actionLockUntil=0;f.advanced=null;f.effects={};f.time=null;delete f.visualHistory;LowerVisual.clear(f,b.seq);}
 function state(b,c){
  const id=A.byId(c.fruitId)?.id||null;b.fruit??={id:null,transformed:false,cooldowns:{},effects:{},advanced:null,job:null,time:null};
  const f=b.fruit;if(f.id!==id){reset(b);f.id=id;f.transformed=!!id&&['akuma_neko_leopard','akuma_ushi_giraffe','akuma_inu_wolf','akuma_ushi_bison','akuma_ryu_ryu'].includes(id);}
@@ -81,7 +93,8 @@ function tick(b,c,dt,hooks){
   // The target was acquired at cast acceptance. It may move during the wind-up.
   if(j.bariTargetId!=null&&j.bariTargetId===j.targetId)castContext.bariTargetId=j.bariTargetId;
   if(j.id===f.id&&(j.area??b.area)===b.area){
-   const pose=shortZoanSkills.has(f.id)?{area:b.area,startedAt:c.now,duration:.75,direction:c.hero.direction}:{};
+   const clip=zoanCastPose(f.id,j.key,c.hero.direction);
+   const pose=clip?{area:b.area,startedAt:c.now,direction:c.hero.direction,...clip}:{};
    hooks.effect?.({fruitId:f.id,key:j.key,x:c.hero.x,y:c.hero.y,...pose});
    if(R.has(f.id)){R.cast(rt,castContext);if(rt.room&&!rt.room.realUntil)rt.room.realUntil=c.now+30250;}
    else if(G.valid(f,castContext))G.cast(f,castContext);
@@ -93,13 +106,23 @@ function tick(b,c,dt,hooks){
    else if(f.id==='akuma_inu_dachshund'){const m=b.mobs.filter(m=>live(m)&&distance(m,c.hero)<=130&&ctx.clear(c.hero,m)).sort((a,z)=>distance(a,c.hero)-distance(z,c.hero))[0];if(m){const d=Math.max(1,distance(m,c.hero));ctx.move(c.hero,(m.x-c.hero.x)/d*Math.max(0,d-35),(m.y-c.hero.y)/d*Math.max(0,d-35));m.zoanSlowUntil=m.zoanDefenseUntil=now+3;hooks.hit(m,C.damage(ctx.stats,armor(m,false,now),{type:'physical',multiplier:.85}),j.wear);}}
   }
  }
+ const priorAction=f.effects.action,visualBefore=R.has(f.id)?Visual.collect(rt):[],lowerBefore=LowerVisual.collect(f,true);
  if(R.has(f.id))R.step(rt,ctx);else {L.tick(f,ctx,dt);G.tick(f,ctx,dt);}
+ if(R.has(f.id))Visual.observe(f,visualBefore,rt,now,ctx.enemies);
+ if(priorAction?.kind==='wolf'){
+  const end=Number.isFinite(priorAction.finished)?priorAction.finished+4/12:f.effects.action!==priorAction?now:null;
+  if(end!==null){
+   const pose=b.events?.findLast(e=>e.type==='fruit'&&e.action==='charge'&&e.fruitId===f.id&&Math.abs(e.startedAt-priorAction.started*1000)<1);
+   if(pose)pose.duration=Math.min(pose.duration,Math.max(.001,end-priorAction.started));
+  }
+ }
  f.effects.food=(f.effects.food||[]).filter(food=>{if(food.ready<=now&&distance(food,c.hero)<25){hooks.heal(c.stats.maxHP*.15,true);return false;}return true;});
  if(f.id==='akuma_tori_phoenix'){f.effects.phoenixElapsed=(f.effects.phoenixElapsed||0)+dt;if(f.effects.phoenixElapsed>=10){f.effects.phoenixElapsed-=10;const before=b.hp;b.hp=Math.min(c.stats.maxHP,b.hp+c.stats.maxHP*.1);if(b.hp>before)hooks.passiveHeal?.(b.hp-before);b.energy=Math.min(c.stats.maxEnergy,b.energy+c.stats.maxEnergy*.1);}}
  const dash=f.effects.dash;if(dash){const amount=Math.min(dash.remaining,800*dt),moved=ctx.move(c.hero,dash.dx*amount,dash.dy*amount);dash.remaining-=amount;
   if(!dash.hit){const m=b.mobs.find(m=>live(m)&&distance(m,c.hero)<45&&ctx.clear(c.hero,m));if(m){dash.hit=true;hooks.hit(m,C.damage(ctx.stats,armor(m,false,now),{type:'physical',multiplier:.55}),dash.wear);ctx.move(m,dash.dx*45,dash.dy*45);}}
   if(dash.remaining<=0||moved<amount-.1)delete f.effects.dash;
  }
+ LowerVisual.observe(f,lowerBefore,ctx,now,b);
  f.advanced=encode(rt);if(JSON.stringify(f).length>250000)throw Error('fruit_runtime_limit');
 }
 function incoming(b,c,m,raw,original,physical=true){const f=state(b,c),now=c.now/1000,rt=decode(f.advanced),tags=R.attackTags(c.hero,m,{physical,reach:m.reach});

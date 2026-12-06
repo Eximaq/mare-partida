@@ -62,7 +62,7 @@ function fixture({harbor=true,mapId='baratie'}={}){
   vm.createContext(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{MareLateArchipelago:{has:()=>false},MareEniesLobby:{has:()=>false},MareSkypiea:{has:()=>false}});
-  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawWorld','prepareRegion'].map(name=>entry(name)).join('\n')+'\n'+entry('drawLobbyHarborSilhouette',true),box,{filename:'game-render-entrypoints.js'});
+  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','prepareRegion'].map(name=>entry(name)).join('\n')+'\n'+entry('drawLobbyHarborSilhouette',true),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,props,requested,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value,reject=false){artState=value;rejectPreparation=reject;},setMap(value){mapId=value;}};
 }

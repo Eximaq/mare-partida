@@ -23,7 +23,7 @@ function fixtureState() {
     id: i ? 'fighter-' + i : SELF, name: 'Combatente ' + (i + 1), side: i < 12 ? 'attack' : 'defend',
     classId: ['sword', 'gunner', 'healer', 'brawler'][i % 4], hp: 1000, maxHP: 1000, energy: 100, maxEnergy: 100, level: 100,
     hero: { x: i < 12 ? 512 : 1792, y: 650 + (i % 12) * 32, direction: i < 12 ? 'right' : 'left', moving: false },
-    pose: null, transformed: false, fruitId: null, appearance96: null, hideHeadgear: false
+    pose: null, attackPoses: [], transformed: false, fruitId: null, appearance96: null, hideHeadgear: false
   }));
   Object.assign(state, { phase: 'prepare', arena: null,
     crews: [{ id: 'attack-crew', name: 'Tripulação Atacante', tag: 'AT', faction: 'pirate', valid: true },
@@ -36,7 +36,9 @@ function fixtureState() {
 
 function fixtureHTML() {
   const data = JSON.stringify(fixtureState()).replace(/</g, '\\u003c');
-  const modules = ['world-ambient-motion.js', 'kingdom-war.js', 'kingdom-war-map-data.js', 'kingdom-war-art-data.js',
+  const modules = ['apps/account-client/game-ui.js', 'fruit-body-aura.js', 'rank-s-data.js', 'rank-s-rework-data.js', 'rank-s-rework.js', 'rank-s-system.js',
+    'rank-a-data.js', 'rank-a-expansion.js', 'paramecia-rework-manifest.js', 'paramecia-rework-data.js', 'rank-a-system.js',
+    'world-ambient-motion.js', 'kingdom-war.js', 'kingdom-war-map-data.js', 'kingdom-war-art-data.js',
     'kingdom-war-terrain.js', 'kingdom-war-arena.js', 'kingdom-war-presentation.js'];
   return '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>Guerra dos Reinos — QA local</title><link rel="icon" href="data:,">' +
@@ -45,10 +47,13 @@ function fixtureHTML() {
     modules.map(file => '<script src="/' + file + '"></script>').join('') +
     '<script>\n' +
     'const fixture = ' + data + ';\n' +
-    'window.kingdomWarQA = {commands: [], peers: new Set(), enterArena() { fixture.state.phase = "open"; fixture.state.arena = {id: "qa-arena-42", mapId: "kingdom-war-bastion", phase: "loading", until: ' + (NOW + 120000) + ', ready: false, actors: [], preview: fixture.actors}; }};\n' +
-    'window.MareGameSession = {controlled: true, data: {character: fixture.character}, async api(url) { if(url !== "/v1/characters/' + SELF + '/kingdom-war") throw Error("Unexpected fixture endpoint: " + url); return structuredClone(fixture.state); }, async command(action, payload) { if(action !== "war.execute" || payload.op !== "ready" || payload.target !== fixture.state.arena?.id) throw Error("Unexpected fixture command"); kingdomWarQA.commands.push({action, payload: structuredClone(payload)}); Object.assign(fixture.state.arena, {ready: true, phase: "fighting", actors: fixture.actors, preview: null}); }};\n' +
+    'window.kingdomWarQA = {commands: [], frames: [], peers: new Set(), auras: new Set(), enableAuras() {fixture.actors.forEach((actor,index)=>actor.fruitId=MareFruitBodyAura.ids[index%MareFruitBodyAura.ids.length]);}, move() {fixture.actors[0].hero.x += 64;}, cast() {const startedAt=' + NOW + '+performance.now(); fixture.actors[0].attackPoses=[{startedAt,duration:.25,direction:"back",weaponless:true}]; return startedAt;}, enterArena() { fixture.state.phase = "open"; fixture.state.arena = {id: "qa-arena-42", mapId: "kingdom-war-bastion", phase: "loading", until: ' + (NOW + 120000) + ', ready: false, actors: [], preview: fixture.actors}; }};\n' +
+    'const bodyAura=MareFruitBodyAura; window.MareFruitBodyAura={...bodyAura,draw(...args){const shown=bodyAura.draw(...args);if(shown)kingdomWarQA.auras.add(args[1]);return shown;}};\n' +
+    'kingdomWarQA.vfxImages=new Set(); const drawImage=CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const result=drawImage.call(this,image,...args);if(image?.src?.includes("/assets/akuma/"))kingdomWarQA.vfxImages.add(new URL(image.src).pathname);return result;};\n' +
+    'kingdomWarQA.enableEffects=async()=>{const ids=["akuma_mera_mera","akuma_bari_bari","akuma_ope_ope"];await Promise.all(ids.map(id=>MareRankA.preload(id)));const t=(' + NOW + '+performance.now())/1000;const empty=()=>({room:null,jobs:[],trails:[],expansion:{jobs:[],fields:[],dots:[],dome:null},rankS:{jobs:[],burns:[]}}); for(let i=0;i<3;i++){fixture.actors[i].fruitId=ids[i];fixture.actors[i].fruitVisual={fruitId:ids[i],advanced:empty()};}const mera=fixture.actors[0].fruitVisual.advanced.rankS,bari=fixture.actors[1].fruitVisual.advanced.expansion,ope=fixture.actors[2].fruitVisual.advanced;mera.jobs=[{visualId:"fire",kind:"fireFist",started:t,until:t+.8,duration:.8,x:760,y:650,direction:[1,0],origin:{x:576,y:650},hit:false},{visualId:"rain",kind:"fireRain",started:t,until:t+.25,duration:.25,direction:[1,0],origin:{x:576,y:650},shots:[{released:t,point:{x:850,y:750},top:400,hit:false}]}];bari.jobs=[{visualId:"barrier",kind:"bariPush",started:t,until:t+.75,duration:.75,last:t,x:740,y:820,direction:[1,0],origin:{x:512,y:682},hit:false,targetId:fixture.actors[12].id}];ope.room={visualId:"room",started:t,until:t+1.5,x:1050,y:900};return t;};\n' +
+    'window.MareGameSession = {controlled: true, data: {character: fixture.character}, async api(url) { if(url !== "/v1/characters/' + SELF + '/kingdom-war") throw Error("Unexpected fixture endpoint: " + url); fixture.state.now=' + NOW + '+performance.now(); if(fixture.state.arena)fixture.state.arena.serverNow=new Date(fixture.state.now).toISOString(); return structuredClone(fixture.state); }, async command(action, payload) { if(action !== "war.execute" || payload.op !== "ready" || payload.target !== fixture.state.arena?.id) throw Error("Unexpected fixture command"); kingdomWarQA.commands.push({action, payload: structuredClone(payload)}); Object.assign(fixture.state.arena, {ready: true, phase: "fighting", actors: fixture.actors, preview: null}); }};\n' +
     '// QA silhouettes exercise the real UI actor callback without loading unrelated avatar systems.\n' +
-    'window.MarePaperDoll96Lobby = {create: () => ({retainPeers() {}, drawPeer(ctx, peer, pose) { if(pose.x < 0) return true; kingdomWarQA.peers.add(peer.id); ctx.save(); ctx.fillStyle = peer.side === "attack" ? "#ef8272" : "#8dc1ff"; ctx.fillRect(pose.x - 16, pose.y - 80, 32, 80); ctx.beginPath(); ctx.arc(pose.x, pose.y - 94, 14, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return true; }})};\n' +
+    'window.MarePaperDoll96Lobby = {create: () => ({retainPeers() {}, drawPeer(ctx, peer, pose) { if(pose.x < 0) return true; kingdomWarQA.peers.add(peer.id); if(peer.id.endsWith("' + SELF + '")){kingdomWarQA.frames.push({action:pose.action,progress:pose.progress,x:pose.x,direction:pose.direction,clipStartedAt:pose.clipStartedAt}); if(kingdomWarQA.frames.length>240)kingdomWarQA.frames.shift();} ctx.save(); ctx.fillStyle = peer.side === "attack" ? "#ef8272" : "#8dc1ff"; ctx.fillRect(pose.x - 16, pose.y - 80, 32, 80); ctx.beginPath(); ctx.arc(pose.x, pose.y - 94, 14, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return true; }})};\n' +
     '</script><script src="/kingdom-war-ui.js"></script></body></html>';
 }
 
@@ -68,7 +73,7 @@ async function main() {
         if (pathname === '/__kingdom-war-qa') { res.writeHead(200, { 'content-type': mime['.html'] }); res.end(fixtureHTML()); return; }
         const file = path.resolve(repo, '.' + pathname), relative = path.relative(repo, file);
         if (!relative || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw Error('outside fixture');
-        const data = await fs.readFile(file);
+        const data = await fs.readFile(pathname === '/kingdom-war-ui.js' && process.env.MARE_KINGDOM_UI_SOURCE ? process.env.MARE_KINGDOM_UI_SOURCE : file);
         res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(data);
       } catch { res.writeHead(404); res.end('Not found'); }
     });
@@ -142,13 +147,38 @@ async function main() {
     desktop.releaseAssets(); await ready();
     await page.waitForFunction(() => kingdomWarQA.peers.size === 24);
     assert.equal(desktop.loaded.size, 5, 'all five original atlases load over the local server');
+    await page.evaluate(() => kingdomWarQA.move());
+    await page.waitForFunction(() => kingdomWarQA.frames.some(frame => frame.x > 512 && frame.x < 576 && frame.action === 'walk' && frame.progress === null));
+    await page.waitForFunction(() => kingdomWarQA.frames.at(-1)?.x === 576 && kingdomWarQA.frames.at(-1)?.action === 'idle');
+    const castAt = await page.evaluate(() => kingdomWarQA.cast());
+    await page.waitForFunction(start => kingdomWarQA.frames.filter(frame => frame.clipStartedAt === start && frame.action === 'attack-unarmed' && frame.direction === 'north' && frame.progress > 0 && frame.progress < 1).length >= 2, castAt);
+    await page.waitForFunction(() => kingdomWarQA.frames.at(-1)?.action === 'idle');
+    const clip = await page.evaluate(start => kingdomWarQA.frames.filter(frame => frame.clipStartedAt === start), castAt);
+    assert(clip.at(-1).progress > clip[0].progress, 'the confirmed cast advances across animation frames');
+    assert(clip.every((frame, index) => index === 0 || frame.progress >= clip[index - 1].progress), 'polls cannot restart the same swing');
+    await page.evaluate(() => kingdomWarQA.enableEffects());
+    await page.waitForFunction(() => ['fireFist.png','fireRain.png','power-aura-take-2.png','room.png'].every(name=>[...kingdomWarQA.vfxImages].some(file=>file.endsWith('/'+name))));
+    const fruitSheets = await page.evaluate(() => [...kingdomWarQA.vfxImages]);
+    surfaces.push({view:'confirmed fruit skills',families:['Mera','Bari','Ope'],drawnSheets:fruitSheets});
+    await page.screenshot({ path: path.join(output, 'arena-fruit-skills.png'), fullPage: true });
     const camera = page.getByRole('button', { name: 'Seguir personagem', exact: true });
     await camera.focus(); await page.keyboard.press('Enter');
     assert.equal(await camera.getAttribute('aria-pressed'), 'true', 'keyboard activates the camera toggle');
     assert(await camera.evaluate(node => node === document.activeElement), 'camera control keeps keyboard focus');
     await page.keyboard.press('Enter');
-    surfaces.push({ view: 'desktop', ...await fits('desktop'), originalAtlases: desktop.loaded.size, actors: 24, keyboard: true });
+    surfaces.push({ view: 'desktop', ...await fits('desktop'), originalAtlases: desktop.loaded.size, actors: 24, keyboard: true, smoothMovement: true, bufferedCastFrames: clip.length });
     await page.screenshot({ path: path.join(output, 'arena-desktop.png'), fullPage: true });
+    await page.evaluate(() => kingdomWarQA.enableAuras());
+    await page.waitForFunction(() => kingdomWarQA.auras.size === 6);
+    const auraFrames = await page.evaluate(() => new Promise(resolve => {
+      const samples=[];let last;
+      function frame(now){if(last!==undefined)samples.push(now-last);last=now;
+        if(samples.length<90)requestAnimationFrame(frame);
+        else {samples.sort((a,b)=>a-b);resolve({averageMs:samples.reduce((n,v)=>n+v,0)/samples.length,p95Ms:samples[Math.floor(samples.length*.95)],maxMs:samples.at(-1)});}}
+      requestAnimationFrame(frame);
+    }));
+    surfaces.push({view:'24 approved fruit auras', fruitKinds:6, ...auraFrames});
+    await page.screenshot({ path: path.join(output, 'arena-auras-desktop.png'), fullPage: true });
 
     const mobile = await open({ viewport: { width: 400, height: 844 }, isMobile: true, hasTouch: true });
     await page.evaluate(() => kingdomWarQA.enterArena()); await ready();

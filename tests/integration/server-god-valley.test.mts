@@ -70,6 +70,20 @@ async function transitionWithReaders(f:any,players:any[],tick:(pool:pg.Pool)=>Pr
  }finally{finished=true;await Promise.all(readers);await workerPool.end();}
 }
 
+function pauseGodValleyProjection(id:string){
+ let enter!:()=>void,release!:()=>void;
+ const entered=new Promise<void>(resolve=>{enter=resolve;}),waiting=new Promise<void>(resolve=>{release=resolve;});
+ const prototype=pg.Client.prototype as any,query=prototype.query;let once=true;
+ prototype.query=function(...args:any[]){
+  const result=query.apply(this,args),sql=typeof args[0]==='string'?args[0]:args[0]?.text;
+  if(once&&sql?.includes('daily_participation')&&args[1]?.[0]===id){
+   once=false;return Promise.resolve(result).then(async value=>{enter();await waiting;return value;});
+  }
+  return result;
+ };
+ return {entered,release:()=>release(),restore:()=>{release();prototype.query=query;}};
+}
+
 test('the fifth faction slot is atomic and a replay cannot occupy two slots',async()=>authDatabase(async f=>{
  const {createRequire}=await import('node:module'),R=createRequire(import.meta.url)('../../god-valley-war-rules.cjs');
  const when=R.calendar(Date.now()).startsAt-60000;
@@ -139,6 +153,24 @@ test('forty accounts form two isolated rooms with five per faction, partitioned 
  const ids=new Set(first.peers.map((p:any)=>p.id));assert(second.peers.every((p:any)=>!ids.has(p.id)));
  const positions=(peers:any[])=>peers.map(p=>`${p.factionId}:${p.world.position.x}:${p.world.position.y}`).sort();
  assert.deepEqual(positions(first.peers),positions(second.peers),'the same map coordinates are independent instances');
+ // Run an actual fruit cast in one persisted room, then observe through the
+ // authenticated frame endpoint. Identical coordinates never merge instances.
+ const require=createRequire(import.meta.url),engine=require('../../world-battle.cjs'),maps=require('../../world-catalog.cjs').load();
+ const visualRoom=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[rooms[0].id])).rows[0].state;
+ const caster=visualRoom.actors[players[0].c.id],castAt=Date.now()-300;
+ engine.cancel(caster.battle);caster.fruitId='akuma_doku_doku';caster.battle.energy=1000;
+ const castContext={...caster,baseStats:caster.stats,nav:maps.navigation('good-valley'),now:castAt,dt:.05,rng:()=>.5,
+  shared:{actorId:caster.id,owns:()=>false},pvp:{hit:()=>{}}};
+ assert.ok(engine.fruitCast(caster.battle,'3',castContext));
+ engine.step(caster.battle,{...castContext,now:castAt+300});
+ await f.pool.query('UPDATE mare_game.god_valley_events SET state=$2 WHERE id=$1',[rooms[0].id,JSON.stringify(visualRoom)]);
+ const visible=(await f.service.onlineFrame(players[0].login.token,players[0].c.id)).godValley;
+ const foreign=(await f.service.onlineFrame(players[20].login.token,players[20].c.id)).godValley;
+ assert.ok(visible);assert.ok(foreign);
+ const fruit=visible.peers.find((p:any)=>p.id===caster.id).fruitVisual;
+ assert.equal(fruit?.fruitId,'akuma_doku_doku');assert.ok(fruit.advanced.expansion.jobs.some((j:any)=>j.kind==='redPoison'));
+ assert.ok(foreign.peers.every((p:any)=>p.id!==caster.id&&!p.fruitVisual),'fruit visuals stay inside their authenticated room');
+ for(const key of ['token','wear','physical','elemental','power'])assert.ok(!JSON.stringify(fruit).includes('"'+key+'":'));
  await assert.rejects(players[0].send(await players[0].input('battle.target',{targetId:players[20].c.id})),{code:'battle_target_missing'});
  await players[4].send(await players[4].input('godValley.execute',{op:'leave'}));
  await assert.rejects(directRegister(f,players[4],when),{code:'god_valley_already_registered'});
@@ -194,8 +226,17 @@ test('twenty players start and settle under continuous polling, debit potions on
  await f.pool.query('UPDATE mare_game.game_inventory SET potions=5,mana_potions=0 WHERE character_id=$1',[id]);
  await f.pool.query(`UPDATE mare_game.character_profile SET preferences=preferences||'{"autoHealthPotion":true,"healthPotionPercent":70}'::jsonb WHERE character_id=$1`,[id]);
  await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[eventId,current]);
- const potionTick=await tickGodValley(f.pool);await tickGodValley(f.pool);
- assert.equal(potionTick,1);
+ const pause=pauseGodValleyProjection(id),reading=f.service.onlineFrame(players[0].login.token,id);
+ try{
+  await pause.entered;
+  assert.equal(await tickGodValley(f.pool),1,'a paused presentation snapshot cannot block a real God Valley potion transaction');
+  assert.equal((await f.pool.query('SELECT potions FROM mare_game.game_inventory WHERE character_id=$1',[id])).rows[0].potions,4,'the worker commits while presentation is still reading');
+  pause.release();
+  const frame=await reading;
+  assert.ok(frame.godValley);
+  assert.equal(frame.godValley.peers.find((p:any)=>p.id===id).hp,wounded.battle.hp,'the suspended frame retains one coherent room snapshot');
+ }finally{pause.restore();await reading.catch(()=>{});}
+ await tickGodValley(f.pool);
  assert.equal((await f.pool.query('SELECT potions FROM mare_game.game_inventory WHERE character_id=$1',[id])).rows[0].potions,4);
  assert.equal(Number((await f.pool.query('SELECT sum(health) n FROM mare_game.god_valley_consumptions WHERE event_id=$1 AND character_id=$2',[eventId,id])).rows[0].n),1);
  const state=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state,a=state.actors[id];

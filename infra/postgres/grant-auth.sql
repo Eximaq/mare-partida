@@ -199,6 +199,16 @@ BEGIN
 END
 $$;
 
+-- Inventory initialization consumes the one-time referral welcome receipt.
+-- Match the narrow 0107 read/delivery grants for roles created after migration;
+-- qualification, attribution and reward history remain owner/function-only.
+DO $$ BEGIN
+  IF to_regclass('mare_game.account_referrals') IS NOT NULL THEN
+    GRANT SELECT ON mare_game.account_referrals,mare_game.referral_claims TO mare_runtime;
+    GRANT UPDATE(welcome_delivered_at) ON mare_game.account_referrals TO mare_runtime;
+  END IF;
+END $$;
+
 GRANT SELECT, INSERT ON mare_game.crew_contribution_coins TO mare_runtime;
 GRANT SELECT, INSERT ON mare_game.weekly_boss_loot TO mare_runtime;
 -- Event operators are provisioned by the migration owner only, never by the client/runtime.

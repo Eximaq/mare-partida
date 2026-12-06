@@ -2,7 +2,16 @@
 // Cosmetic renderers only: never modify combat jobs, targets, or clocks.
 ((root)=>{
  const tails=new WeakMap();
- function observe(s,now){let list=tails.get(s);if(!list){list=new Map();tails.set(s,list);}if(s.time===null){list.clear();return;}for(const j of s.jobs)if(['phoenixDash','phoenixEnergy','phoenixTotem'].includes(j.kind))list.set(j.id,j);for(const [id,j]of list)if(now>j.started+j.duration+.5)list.delete(id);}
+ function observe(s,now){
+  let list=tails.get(s);if(!list){list=new Map();tails.set(s,list);}if(s.time===null){list.clear();return;}
+  const jobs=[...s.jobs,...(s.presentationTails||[])];
+  // Remote histories are authoritative even if cancel+recast happened between
+  // two polls. Local controllers keep the original post-job tail behavior.
+  if(Array.isArray(s.presentationTails)){const ids=new Set(jobs.map(j=>j.id));for(const id of list.keys())if(!ids.has(id))list.delete(id);}
+  for(const j of jobs)if(['phoenixDash','phoenixEnergy','phoenixTotem'].includes(j.kind))list.set(j.id,j);
+  for(const [id,j]of list)if(now>j.started+j.duration+.5)list.delete(id);
+ }
+
  function tail(c,s,now,enemies,layer,hero,paint,effects,tiles){if(s.time===null)return;for(const j of tails.get(s)?.values()||[]){if(s.jobs.includes(j)||now<j.started+j.duration)continue;if(j.kind==='phoenixTotem'){const age=now-j.started-7;if(layer!=='front'&&j.next===8&&age>=0&&age<.5){c.save();c.strokeStyle=`rgba(148,255,220,${.5*(1-age/.5)})`;c.lineWidth=4;c.beginPath();c.arc(j.origin.x,j.origin.y,320*(1-.08*age/.5),0,Math.PI*2);c.stroke();c.restore();}}else if(layer!=='back')draw(c,j,now-j.started,enemies,layer,hero,paint,effects,tiles);}}
  const clamp=x=>Math.max(0,Math.min(1,x));
  function feather(c,x,y,a,length,col,alpha=1){c.save();c.translate(x,y);c.rotate(a);c.globalAlpha*=alpha;c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.lineTo(-length*.22,-length*.35);c.lineTo(0,-length);c.lineTo(length*.2,-length*.5);c.closePath();c.fill();c.restore();}

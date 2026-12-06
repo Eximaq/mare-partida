@@ -8,7 +8,7 @@ import {sendOfficialMail} from './mail.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicPartyAttackPoses,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicPartyAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {activitySeenSql} from './activity-presence.js';
@@ -91,8 +91,8 @@ export async function lockGodValley(c:PoolClient,id:string,input?:{action:string
  return eventId??null;
 }
 
-async function touch(c:PoolClient,id:string,sessionId?:string){
- if(!sessionId)return;
+export async function touchGodValleyPresence(c:PoolClient,id:string,sessionId?:string){
+ if(!sessionId||!await godValleyAvailable(c))return;
  await c.query(`UPDATE mare_game.god_valley_members m SET last_seen=clock_timestamp()
   WHERE m.character_id=$1 AND m.left_at IS NULL AND m.last_seen<clock_timestamp()-interval '2 seconds'
   AND EXISTS(SELECT 1 FROM mare_game.god_valley_events e WHERE e.id=m.event_id AND e.state->>'phase' IN ('registration','active'))
@@ -299,13 +299,13 @@ function publicActor(actor:any,room:any,now:Date){
   hp:Math.max(0,actor.battle.hp),maxHp:actor.maxHp??actor.stats.maxHP,
   energy:Math.max(0,actor.battle.energy),maxEnergy:actor.maxEnergy??actor.stats.maxEnergy,connected:actor.connected!==false,
   world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId),action:pose?'attack':'idle',
-  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,
+  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),
   haki:actor.battle.hakiRuntime?{active:actor.battle.hakiRuntime.active,eyeFX:actor.battle.hakiRuntime.eyeFX,dodgeFX:actor.battle.hakiRuntime.dodgeFX,kingFX:actor.battle.hakiRuntime.kingFX,kingOrigin:actor.battle.hakiRuntime.kingOrigin}:null,
   respawnAt:actor.diedAt==null?null:actor.diedAt+R.policy.respawnSeconds*1000,protectedUntil:actor.protectedUntil??null};
 }
-export async function readGodValley(c:PoolClient,id:string,sessionId?:string){
+export async function readGodValley(c:PoolClient,id:string,sessionId?:string,options:{readOnly?:boolean}={}){
  if(!await godValleyAvailable(c))return null;
- await touch(c,id,sessionId);
+ if(!options.readOnly)await touchGodValleyPresence(c,id,sessionId);
  const context=(await c.query(`WITH today AS(SELECT 'god-valley:'||to_char(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') edition_id)
   SELECT clock_timestamp() AS now,ch.faction_id,COALESCE(wallet.balance,0) AS coins,
   e.id AS event_id,e.edition_id,e.room_index,e.state,m.faction_id AS registered_faction,m.left_at,

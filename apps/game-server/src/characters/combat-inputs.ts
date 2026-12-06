@@ -20,6 +20,11 @@ export async function readCombatInputs(c:PoolClient,ids:readonly string[],includ
  return loadCombatInputs(c,ids,true,includeCosmetics);
 }
 
+/** Authorized presentation snapshot: never initializes or repairs persisted data. */
+export async function readCombatProjectionInputs(c:PoolClient,ids:readonly string[],includeCosmetics=false){
+ return loadCombatInputs(c,ids,false,includeCosmetics);
+}
+
 /** Read-only inputs for a single target already authorized by the Social projection. */
 export async function readPublicProfileInputs(c:PoolClient,id:string){
  return (await loadCombatInputs(c,[id],false,true)).get(id);

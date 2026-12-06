@@ -73,7 +73,7 @@ function fixture({living=true,mapId='enies-lobby-01'}={}){
       worlds:Object.fromEntries(destinations.map(([id,type])=>[id,{spec:{type}}])),
       prepare(){requested.push('legacy-enies');}}
   });
-  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawWorld','prepareRegion','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
+  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','prepareRegion','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,requested,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value,reject=false){artState=value;rejectPreparation=reject;},setMap(value){mapId=value;}};
 }

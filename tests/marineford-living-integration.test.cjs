@@ -61,7 +61,7 @@ function fixture({enabled=true}={}){
   };
   if(enabled)box.MareMarinefordLiving=renderer;
   vm.createContext(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
-  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-marineford-entrypoints.js'});
+  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-marineford-entrypoints.js'});
   return {box,ctx,renderer,frozen,effects,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value,reject=false){artState=value;rejectPreparation=reject;},
     setMap(value){mapId=value;box.ONLINE_GAME=value==='marineford'?{data:{online:{battle:{weeklyBossInstanceId:'weekly-fixture',weeklyFrozenUntil:9000}}}}:null;}};

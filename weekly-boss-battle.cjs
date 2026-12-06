@@ -7,7 +7,7 @@ function step(room,actors,{nav,now,dt,rng}){
  if(!room?.id||!Array.isArray(room.mobs)||room.mobs.length!==1||room.mobs[0].source!=='weekly-boss')throw Error('weekly_boss_room_invalid');
  if(!Number.isFinite(now)||!Number.isFinite(dt)||dt<0||dt>1||typeof rng!=='function')throw RangeError('weekly_boss_step_invalid');
  const active=actors.filter(a=>a.connected===true&&a.b?.weeklyBossInstanceId===room.id);
- if(active.length>R.policy.maxPlayers||new Set(active.map(a=>a.id)).size!==active.length)throw Error('weekly_boss_roster_invalid');
+ if((!room.mobs[0].dailySwordBossId&&active.length>R.policy.maxPlayers)||new Set(active.map(a=>a.id)).size!==active.length)throw Error('weekly_boss_roster_invalid');
  const boss=room.mobs[0],results=new Map(active.map(a=>[a.id,{id:a.id,kills:[],hero:a.hero,potionsUsed:0,manaPotionsUsed:0,talentSteals:[]}]));
  room.contributions??={};
  for(const actor of active){

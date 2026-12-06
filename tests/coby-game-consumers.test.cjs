@@ -7,14 +7,15 @@ function declaration(name){const start=gameSource.indexOf('  function '+name+'('
 const actor=()=>({id:'coby-peer',characterId:'coby-owner',classId:'healer',area:'beach',hp:42.25,energy:17.5,appearance96:{gender:'masculino'},equipment:{weapon:{def:32,id:'staff'},visual_completo:{def:251,id:'coby'}}});
 
 test('local Coby self skills keep the real class index, direction, clock and inventory label',()=>{
- const player=actor(),box={game:player,world:{time:10.2,hero:{direction:'south'}},session:{classSkillPose:{area:'beach',classId:'healer',index:1,direction:'north',started:10,duration:.7}},
+ const player=actor(),box={game:player,world:{time:10,hero:{direction:'north'}},session:{},
   scene:'hunt',ONLINE_GAME:null,MareVisualCompletoRenderer:renderer,MareVisualCompleto:visuals,MareSpriteCombatV2:{hurtProgress:()=>null},fruitPunchPose:()=>null,
   classCombat:{basicAction:()=> 'attack'},combatDirection:()=> 'east',lobby96:{draw(_ctx,_player,options){return options;}},
   itemBase:item=>item.definition,hasEquipped:()=>false,escapeHTML:String,itemIcon:()=>'',BAG_CAPACITY:120};
- vm.createContext(box);vm.runInContext(['classSkillArt','drawPaperDoll','visualItemDetail'].map(declaration).join('\n'),box);
- const expected=box.classSkillArt(1,{type:'blessing'},null,null);
+ vm.createContext(box);vm.runInContext(['presentClassSkill','drawPaperDoll','visualItemDetail'].map(declaration).join('\n'),box);
+ box.presentClassSkill(1,{type:'blessing'},null,.7);box.world.time=10.2;
+ const expected=box.session.classSkillPose;
  assert.ok(expected,'self skill has a cosmetic presentation even without a combat controller');
- assert.equal(expected.skillIndex,1);assert.equal(expected.classId,'healer');
+ assert.equal(expected.index,1);assert.equal(expected.classId,'healer');
  const shown=box.drawPaperDoll({canvas:{}},0,0,'idle','south',0,null,null,null,true);
  assert.equal(shown.action,'skill');assert.equal(shown.skillIndex,1);assert.equal(shown.direction,'north');assert.equal(shown.timing.locked,true);
  assert.equal(renderer.pose(atlas,player,shown)?.action,'bless_healer_staff');
