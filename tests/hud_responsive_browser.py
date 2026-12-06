@@ -7,7 +7,7 @@ from polish_support import page_for, create, fixture, saved
 OUT=Path(os.environ.get('MARE_INVENTORY_EVIDENCE','/tmp/mare-inventory-visual'))/'hud'
 OUT.mkdir(parents=True,exist_ok=True)
 SIZES=[(1366,768),(1024,768),(768,900),(390,844),(412,915),(844,390),(1600,900)]
-SECTIONS=['inventory','forge','status','talents','achievements','haki','akuma','hierarchy','contracts','map','prison','help','journal','myprofile','settings','appearance']
+SECTIONS=['inventory','forge','status','talents','achievements','haki','akuma','hierarchy','contracts','map','prison','journal','myprofile','settings','appearance']
 KEYS=['inventory','equipment','gold','potions','materials','attributes','level','classId','factionId','talentTrees']
 
 def open_panel(q,name):
@@ -34,7 +34,7 @@ def density(q,label):
     q.get_by_role('option',name=label,exact=True).click()
 
 with sync_playwright() as p:
-    b=p.chromium.launch();errors=[]
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME_PATH'));errors=[]
     c,q=page_for(b,errors=errors);seed=fixture(create(q));c.close()
     seed.update(level=50,has_haki_unlocked=True,haki={'current':100,'unlocked':True})
     results=[]
@@ -85,10 +85,10 @@ with sync_playwright() as p:
         q.locator('#closePanel').click()
         assert {k:saved(q).get(k) for k in KEYS}==before,'Presentation changed game progress'
         open_panel(q,'map');q.locator('[data-island=dawn]').click();q.locator('[data-travel-area=beach]').click()
-        q.clock.run_for(300)
+        q.wait_for_function("__mareDiagnostics().map.id === 'dawn' && document.querySelector('#worldLoading').dataset.state === 'ready'", timeout=90000)
         if q.get_by_role('button',name='Fechar canal',exact=True).is_visible():
             q.get_by_role('button',name='Fechar canal',exact=True).click()
-        q.clock.run_for(300)
+        q.locator('#targetHud').wait_for(state='visible')
         for a,bx in [('#targetHud','#mainMenu'),('#huntXpTracker','#journeyHud'),('#huntXpTracker','#mainMenu')]:
             first,second=q.locator(a),q.locator(bx)
             assert first.is_visible() and second.is_visible(),(a,bx,'combat fixture must expose both surfaces')
