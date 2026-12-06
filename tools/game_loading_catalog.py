@@ -123,6 +123,9 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     paths.extend(root / path for path in extra_files)
     if roots == ROOTS and (root / 'journal-feed.json').exists():
         paths.append(root / 'journal-feed.json')
+    # The Coliseum stays available by URL, outside the first-install payload.
+    # Apply after extra_files as well so no build variant eagerly packs its art.
+    paths = [f for f in paths if not f.relative_to(root).as_posix().startswith('assets/dressrosa-colosseum/')]
     # Spend the small-file budget on the smallest files first to avoid thousands
     # of HTTP requests without duplicating large archives in the Pages export.
     small = set()

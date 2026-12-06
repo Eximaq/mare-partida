@@ -31,3 +31,4 @@ export * from './schemas/party.js';
 export * from './schemas/weekly-boss.js';
 
 export * from './schemas/god-valley.js';
+export * from './schemas/coliseu.js';

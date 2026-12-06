@@ -134,7 +134,8 @@ export function createAuthHandler(options: {
         /^\/v1\/characters\/([0-9a-f-]{36})(?:\/(control)(?:\/(renew))?)?$/.exec(
           path,
         );
-      const stateMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/(state|online-state|game-catalog|frame|kingdom-war|crew|social|port-chat|market|lobby-channels)$/.exec(path);
+      const stateMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/(state|online-state|game-catalog|frame|kingdom-war|coliseu|crew|social|port-chat|market|lobby-channels)$/.exec(path);
+      const coliseuMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/coliseu\/matches\/([0-9a-f-]{36})$/.exec(path);
       const chatSend = /^\/v1\/characters\/([0-9a-f-]{36})\/port-chat\/(send|read)$/.exec(path);
       const commandMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/commands$/.exec(path);
       const known = [
@@ -157,7 +158,7 @@ export function createAuthHandler(options: {
         "/v1/crews/ranking",
         "/v1/characters",
       ];
-      if (!known.includes(path) && !match && !stateMatch && !chatSend && !commandMatch) {
+      if (!known.includes(path) && !match && !stateMatch && !coliseuMatch && !chatSend && !commandMatch) {
         request.resume();
         reply(404, { error: "not_found" });
         return;
@@ -167,7 +168,7 @@ export function createAuthHandler(options: {
         path === "/v1/auth/callback" ||
         path === "/v1/me" || path === "/v1/referrals" || path === "/v1/referrals/purchases" ||
         path === "/v1/events/referral-report-access" || path === "/v1/events/referral-commissions" || path === "/v1/events/referral-report" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" ||
-        (!!match && !match[2]) || !!stateMatch;
+        (!!match && !match[2]) || !!stateMatch || !!coliseuMatch;
       if (request.method !== (get ? "GET" : "POST")) {
         request.resume();
         response.setHeader("Allow", get ? "GET" : "POST");
@@ -176,7 +177,7 @@ export function createAuthHandler(options: {
       }
       // Gameplay polling and movement share an IP behind the local gateway/NAT.
       // Reserve the original authentication budget instead of letting play traffic consume it.
-      const gameplay = path === "/v1/me" || path === "/v1/referrals" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" || path === "/v1/characters" || path === "/v1/events/referral-report" || !!match || !!stateMatch || !!chatSend || !!commandMatch;
+      const gameplay = path === "/v1/me" || path === "/v1/referrals" || path === "/v1/hierarchy/ranking" || path === "/v1/crews/ranking" || path === "/v1/characters" || path === "/v1/events/referral-report" || !!match || !!stateMatch || !!coliseuMatch || !!chatSend || !!commandMatch;
       await service.rateLimit((gameplay ? "game-ip:" : "ip:") + ip, gameplay ? 600 : 300, 60);
       const jar = cookies(request),
         session = jar.get(SESSION),
@@ -297,6 +298,16 @@ export function createAuthHandler(options: {
             after:after===undefined?undefined:parse(messageIdSchema,after),focus:focus===undefined?undefined:parse(messageIdSchema,focus),tab:tab===undefined?undefined:parse(z.enum(['pending','claimed']),tab),
             history:beforeAt&&beforeId?{at:parse(z.iso.datetime(),beforeAt),id:parse(z.uuid(),beforeId)}:undefined};
           reply(200,await service.socialState(session,parse(z.uuid(),stateMatch[1]),query));return;
+        }
+        if(coliseuMatch||stateMatch?.[2]==='coliseu'){
+          if(request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0)throw new AuthFault(400,'invalid_request');
+          if(coliseuMatch){
+            if(url.search)throw new AuthFault(400,'invalid_request');
+            reply(200,await service.coliseuReplay(session,parse(z.uuid(),coliseuMatch[1]),parse(z.uuid(),coliseuMatch[2])));return;
+          }
+          if([...url.searchParams.keys()].some(key=>key!=='faction')||url.searchParams.getAll('faction').length>1)throw new AuthFault(400,'invalid_request');
+          const faction=parse(z.enum(['all','pirate','marine','revolutionary','government']),url.searchParams.get('faction')??'all');
+          reply(200,await service.coliseu(session,parse(z.uuid(),stateMatch![1]),faction));return;
         }
         if (stateMatch) {
           if (url.search || request.headers["transfer-encoding"] || Number(request.headers["content-length"] ?? 0) !== 0)

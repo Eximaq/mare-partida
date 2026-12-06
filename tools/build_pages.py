@@ -39,6 +39,14 @@ web_files += ['world-surface-detail.js', 'world-wildlife.js']
 web_files += ['boss-arena-living-data.js', 'boss-arena-living-terrain.js', 'boss-arena-living.js']
 web_files += ['alubarna-living-data.js', 'alubarna-living-terrain.js', 'alubarna-living-world.js']
 web_files += ['seven-blades-data.js', 'seven-blades-terrain.js', 'seven-blades-world.js']
+dressrosa_colosseum_modules = ['dressrosa-colosseum.js', 'dressrosa-colosseum-map-data.js',
+                              'dressrosa-colosseum-data.js', 'dressrosa-colosseum-terrain.js',
+                              'dressrosa-colosseum-world.js']
+dressrosa_colosseum_assets = Path('assets/dressrosa-colosseum/living-arena')
+web_files += ['dressrosa-colosseum.js', 'dressrosa-colosseum-map-data.js',
+              'dressrosa-colosseum-data.js', 'dressrosa-colosseum-terrain.js',
+              'dressrosa-colosseum-world.js']
+web_files += ['coliseu-rules.js', 'coliseu-arena.js', 'coliseu-ui.js', 'coliseu.css']
 web_files += ['impel-down-living-data.js', 'impel-down-living-terrain.js', 'impel-down-living.js']
 web_files += ['baratie-living-data.js', 'baratie-living.js']
 web_files += ['enies-living-data.js', 'enies-living.js']
@@ -128,6 +136,12 @@ def version_asset(match):
             digest.update((ROOT / 'dungeon-boss-art-data.js').read_bytes())
             for image in sorted((ROOT / 'assets/sprites-combat-v2').rglob('*.png')):
                 digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
+        if relative == 'dressrosa-colosseum.js':
+            # The on-demand loader forwards its version to lazy modules and art.
+            for name in ['world-ambient-motion.js', *dressrosa_colosseum_modules[1:]]:
+                digest.update(name.encode() + b'\0' + (ROOT / name).read_bytes())
+            for image in sorted((ROOT / dressrosa_colosseum_assets).rglob('*.png')):
+                digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
         asset_versions[relative] = digest.hexdigest()[:16]
     version = asset_versions[relative]
     return f'{match.group(1)}{relative}?v={version}{match.group(3)}'
@@ -142,6 +156,9 @@ for page in ['index.html', 'ui-preview.html', 'bancada-hd.html']:
         html = html.replace('<html ', '<html data-runtime="static-demo" ', 1)
     html = re.sub(r'((?:src|href)=")([^"?]+)(")', version_asset, html)
     entry.write_text(html, encoding='utf-8')
+# The existing assets copy below also exports the arena's runtime art.
+if not (ROOT / dressrosa_colosseum_assets).is_dir():
+    raise SystemExit(f'Pasta necessária ausente: {dressrosa_colosseum_assets}')
 for folder in ['assets', 'icones_menu_pirata']:
     if not (ROOT/folder).is_dir():
         raise SystemExit(f'Pasta necessária ausente: {folder}')

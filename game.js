@@ -2103,6 +2103,7 @@
     if(kind)usePotion(false,kind);
   }
   function usePotion(manual=false,kind='health'){
+    if(window.MareColiseuUI?.combatLocked?.()){if(manual)toast('Poções não podem ser usadas no Coliseu.','danger');return false;}
     if(ONLINE_GAME){
       if(!ONLINE_GAME.busy&&!ONLINE_GAME.pending)void onlineItemCommand('potions.use',kind==='health'?{}:{kind});
       return false;
@@ -5642,7 +5643,7 @@ function applySceneHudLayout(){
       selectedItem=null;talentDraft=null;configureFactionVisual();renderPortrait();updateUI();renderPanel();toast('Personagem atualizado.','good');return true;
     },'Confirmar',false);
   });
-  $('autoToggle').addEventListener('click',()=>{if(scene!=='hunt'||!game)return;if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.auto',{enabled:!ONLINE_GAME.data.online.battle.auto});return;}autoPlay=!autoPlay;if(autoPlay){travelPath=[];lobbyDestination=null;lobbyAction=null;pursuit.delete(world.hero);}toast(autoPlay?'Auto-caçada retomada.':'Auto-caçada pausada.');updateUI();});
+  $('autoToggle').addEventListener('click',()=>{if(window.MareColiseuUI?.combatLocked?.()||scene!=='hunt'||!game)return;if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.auto',{enabled:!ONLINE_GAME.data.online.battle.auto});return;}autoPlay=!autoPlay;if(autoPlay){travelPath=[];lobbyDestination=null;lobbyAction=null;pursuit.delete(world.hero);}toast(autoPlay?'Auto-caçada retomada.':'Auto-caçada pausada.');updateUI();});
   $('hakiKing').addEventListener('click',castHakiKing);
   for(const key of ['1','2','3'])$('skill'+key).addEventListener('click',()=>void useFruitSkill(true,key));for(const i of [0,1])$('classSkill'+(i+1)).addEventListener('click',()=>useSkill(i,true));$('zoanTransform').addEventListener('click',()=>void toggleZoanTransform());$('usePotion').addEventListener('click',()=>usePotion(true));$('useManaPotion').addEventListener('click',()=>usePotion(true,'mana'));
   document.addEventListener('keydown',e=>{

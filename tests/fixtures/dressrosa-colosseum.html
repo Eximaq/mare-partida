@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificação isolada — Coliseu de Dressrosa</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#102c36; color:#fff1cc; font:14px system-ui,sans-serif; }
+    main { height:100%; display:grid; grid-template-rows:auto minmax(0,1fr); }
+    header { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px; background:#172d36; }
+    button { font:inherit; padding:6px 10px; color:inherit; background:#2c4952; border:1px solid #7d8d8d; border-radius:4px; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:default; }
+    button:focus-visible { outline:3px solid #e9cc83; outline-offset:2px; }
+    output { font-size:12px; }
+    canvas { display:block; width:100%; height:100%; min-height:0; touch-action:none; }
+  </style>
+  <script defer src="../../world-system.js"></script>
+  <script defer src="../../dressrosa-colosseum.js"></script>
+  <script defer src="../../prototypes/maps/boss-arena/assets/luffy/metadata.js"></script>
+  <script defer src="dressrosa-colosseum.js"></script>
+</head>
+<body>
+  <main>
+    <header aria-label="Controles de verificação">
+      <button id="load" type="button">Carregar mapa</button>
+      <button id="overview" type="button" disabled aria-pressed="false">Visão geral</button>
+      <button id="ambient" type="button" disabled aria-pressed="true">Ambiente</button>
+      <output id="status" role="status">Fixture isolada. Clique para andar; WASD ou setas.</output>
+    </header>
+    <canvas id="scene" tabindex="0" aria-label="Arena do Coliseu de Dressrosa"></canvas>
+  </main>
+</body>
+</html>

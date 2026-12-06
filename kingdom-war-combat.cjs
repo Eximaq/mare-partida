@@ -28,15 +28,17 @@ function checkArena(id){
   const nav=navigation(id);
   if(!nav.path(point(nav,'attack',0),point(nav,'defend',0)).length)throw Error('Entradas sem conexão');
 }
-function create(attackers,defenders,now,arena,inputs){
-  const nav=navigation(arena),actors={};
+function create(attackers,defenders,now,arena,inputs,options={}){
+  const nav=options.navigation??navigation(arena),actors={};
   for(const [side,ids]of [['attack',attackers],['defend',defenders]])for(const [index,id]of ids.entries()){
     const input=inputs[id];if(!input)throw Error('Personagem indisponível');
     const {stats}=input;
     if(!Number.isFinite(stats.maxHP)||stats.maxHP<=0||!Number.isFinite(stats.maxEnergy))throw Error('Atributos de combate indisponíveis');
     const battle=E.create(null,stats,now);
     battle.area=arena;battle.auto=true;battle.haki=structuredClone(input.haki);
-    actors[id]={id,side,...input,hero:point(nav,side,index),hp:stats.maxHP,energy:stats.maxEnergy,battle,control:{}};
+    const hero=(options.spawn??point)(nav,side,index);
+    if(!nav.walkable(hero.x,hero.y))throw Error('Ponto de entrada indisponível');
+    actors[id]={id,side,...input,hero,hp:stats.maxHP,energy:stats.maxEnergy,battle,control:{}};
   }
   return actors;
 }
@@ -47,9 +49,9 @@ function target(actor,at){
     defense:stats.defense,magicDefense:stats.magicDefense,evasion:stats.evasion,accuracy:stats.accuracy,
     source:'kingdom-war',type:['gunner','strategist','healer','cyborg'].includes(actor.classId)?'spirit':'fighter',reach:stats.range};
 }
-function step(match,end,disconnectAt,roll=rng){
+function step(match,end,disconnectAt,roll=rng,options={}){
   if(end-match.tick>5000)throw Error('Simulação interrompida por mais de 5 segundos');
-  const nav=navigation(match.arena),actors=Object.values(match.actors),participation=(match.participation??={});
+  const nav=options.navigation??navigation(match.arena),actors=Object.values(match.actors),participation=(match.participation??={});
   function record(id,action){
     const evidence=(participation[id]??=[]);
     if(!evidence.includes(action))evidence.push(action);

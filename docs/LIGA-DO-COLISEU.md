@@ -1,0 +1,215 @@
+# Liga do Coliseu
+
+PvP ranqueado individual com pareamento por elo e poder, adversários reais online
+ou offline e combate automático assistível no Coliseu de Dressrosa. A entrada
+fica em **Modos → Liga do Coliseu**, no jogo autenticado. A demonstração local
+não cria adversários, placares ou recompensas fictícias.
+
+## Fluxo
+
+1. O jogador retorna ao porto e abre a aba Arena.
+2. A HUD mostra seu retrato real, elo, divisão, progresso e desafios restantes.
+3. **Buscar adversário** envia somente a intenção de desafiar. O servidor escolhe
+   o oponente, lê os equipamentos, talentos, fruta e configuração de Haki e
+   congela as duas configurações para aquela luta.
+4. O servidor executa o combate de ambos automaticamente, usando o mesmo motor
+   de combate PvP das outras atividades e a navegação do mapa de Dressrosa.
+5. Desafio, resultado, pontos e reprodução são persistidos na mesma transação.
+   A HUD acompanha a sequência real de posições, ataques, habilidades e vida.
+6. A luta permanece disponível na aba Histórico. Pausa, velocidade, câmera e
+   repetição alteram somente a visualização.
+
+O defensor não precisa abrir o jogo nem sair da atividade em que está. A luta
+usa sua configuração persistida. **Somente quem inicia o desafio altera seus
+pontos, vitórias e cota diária.** Defender offline não provoca perdas repetidas
+de elo, consumo de poções ou alteração do personagem do oponente.
+
+Uma resposta de rede perdida é recuperada pelo protocolo de comandos existente,
+com o mesmo `requestId`. Fechar a HUD ou desconectar não cancela um desafio já
+confirmado. Falha antes da confirmação e ausência de oponente compatível não
+consomem desafio nem alteram os pontos.
+
+## Regras iniciais
+
+Os parâmetros ficam em `coliseu-rules.js`; o calendário fica em
+`mare_game.coliseu_settings`. São regras próprias do PvP: a progressão coletiva
+da tripulação continua independente.
+
+| Regra | Implementação |
+|---|---|
+| Cota | 10 desafios iniciados por personagem e por dia |
+| Renovação | Às 00h em UTC−3; não acumula desafios do dia anterior |
+| Vitória | +10 pontos |
+| Vitória sobre elo muito inferior | +5 quando o oponente tem pelo menos 400 pontos a menos |
+| Derrota | −10, limitada ao saldo existente; o total não fica negativo |
+| Empate | 0 pontos; o desafio é consumido |
+| Duração máxima | 90 segundos de combate; os dois vivos ao término resultam em empate |
+| Controle | Automático obrigatório para os dois personagens |
+| Poções | Bloqueadas no motor do Coliseu, nos comandos e na HUD |
+| Vida e energia iniciais | Restauradas para o duelo, sem alterar a vida do defensor no mundo |
+| Temporada inicial | 56 dias, com início em 06/12/2026 às 00h UTC−3 |
+| Reinício de temporada | Nova classificação a partir de Bronze V; resultados antigos preservados |
+
+A duração de oito semanas é a configuração inicial. Com dez desafios por dia,
+ela permite uma disputa pelos sete elos sem exigir uma temporada perfeita para
+chegar ao último. A primeira temporada encerra em **31/01/2027 às 00h UTC−3**.
+Depois que uma temporada é criada, alterar retroativamente sua âncora ou duração
+é rejeitado para proteger os pontos e as recompensas já registrados.
+
+### Pareamento e população pequena
+
+O pareamento considera configurações persistidas de personagens reais, sem
+depender da presença online e sem preencher a lista com bots. Personagens da
+mesma conta ficam fora do pareamento.
+
+O grupo preferencial tem diferença de até 400 pontos e relação de poder de até
+1,35 entre o mais forte e o mais fraco. Se não houver opção nesse grupo, a busca
+aceita até 800 pontos e relação de poder de 1,75. Dentro do grupo elegível, a
+proximidade de pontos é o sinal principal e o poder ajusta a escolha. Entre
+opções de qualidade próxima há sorteio feito pelo servidor.
+
+Os três adversários mais recentes são evitados quando há alternativa compatível.
+Uma população de apenas dois jogadores ainda pode jogar. Se nenhum personagem
+respeitar os limites, a HUD informa que não encontrou oponente e mantém a cota.
+Esses limites são deliberados: ampliar a população usando jogadores offline
+não significa aceitar qualquer diferença de força.
+
+### Sete elos
+
+Os nomes, emblemas e cores seguem os elos da tripulação. Cada divisão do Coliseu
+tem 100 pontos. Bronze começa em V; os seguintes começam em IV.
+
+| Elo | Divisões | Entrada |
+|---|---|---:|
+| Bronze | V → IV → III → II → I | 0 |
+| Prata | IV → III → II → I | 500 |
+| Ouro | IV → III → II → I | 900 |
+| Platina | IV → III → II → I | 1.300 |
+| Diamante | IV → III → II → I | 1.700 |
+| Mestre dos Mares | IV → III → II → I | 2.100 |
+| Lenda dos Mares | IV → III → II → I | 2.500 |
+
+Bronze I sobe diretamente para Prata IV. As derrotas também podem causar queda
+de divisão ou de elo. Lenda dos Mares I começa em 2.800 pontos; os pontos
+continuam subindo para desempatar o ranking, sem criar um oitavo elo.
+
+## As quatro abas
+
+**Arena:** retrato do personagem atual, elo central, barra de progresso,
+desafios restantes, botão de pareamento e explicação da pontuação. Durante uma
+luta, oferece acompanhar a reprodução, sem controles de combate manual.
+
+**Ranking:** Top 30, em páginas de dez jogadores. O único filtro é a facção:
+Todas, Pirata, Marinha, Exército Revolucionário e Governo Mundial. Não há
+retratos, pódio ou filtro por classe/elo. Cada linha mostra posição, nome,
+classe, nível, Hierarquia dos Mares, poder, elo, pontos e vitórias absolutas.
+Nome e hierarquia usam a cor da facção; o elo mantém sua própria cor. A linha
+do próprio jogador fica destacada abaixo da lista. O desempate usa vitórias,
+data de atualização e identificador para produzir uma ordem estável.
+O poder na lista é o registrado na última participação daquele personagem no
+Coliseu. O pareamento sempre recalcula a configuração atual antes de congelar a
+luta, independentemente desse valor mostrado na classificação.
+
+**Histórico:** os 30 desafios mais recentes de quem iniciou a luta, com data,
+adversário, poder, elo, resultado, variação de pontos e botão para assistir
+novamente. O conteúdo da reprodução é imutável: trocar equipamento depois não
+reescreve a luta anterior.
+
+Enquanto a luta estiver ativa e ainda não tiver sido assistida até o fim, a HUD
+mostra **Em andamento** e preserva o elo anterior. Uma reprodução concluída em
+2× revela seu resultado e mantém essa apresentação após recarregar a página,
+sem liberar outro desafio antes do prazo do servidor. Esse registro contém no
+máximo 30 IDs em `sessionStorage`, separado dos saves e sem armazenar resultados.
+
+**Recompensas:** catálogo por elo e resgate ao término da temporada. A recompensa
+é a do **elo final**, sem soma de todos os elos anteriores ou uso do maior elo
+temporário. É necessário ter disputado ao menos um desafio na temporada.
+
+| Elo final | Berry | Título | Skin |
+|---|---:|---|---|
+| Bronze | 25.000 | — | — |
+| Prata | 50.000 | — | — |
+| Ouro | 100.000 | — | — |
+| Platina | 200.000 | — | — |
+| Diamante | 350.000 | Gladiador de Diamante | Pendente |
+| Mestre dos Mares | 500.000 | Mestre do Coliseu | Pendente |
+| Lenda dos Mares | 750.000 | Lenda do Coliseu | Pendente |
+
+**As skins permanecem pendentes por decisão do proprietário nesta etapa.** Não
+há novo cosmético equipável, concessão de item ou dependência das artes geradas
+para estudos. O recibo de recompensa guarda `skin_pending` para preservar o
+direito da temporada enquanto os visuais não forem implementados. Berry e
+título têm resgate único e transacional. Os títulos usam o seletor de títulos
+existente do personagem.
+
+## Arquitetura e segurança do estado
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `coliseu-rules.js` | Pontuação, divisões, calendário, pareamento e catálogo de recompensas |
+| `coliseu-combat.cjs` | Simulação automática, navegação Dressrosa e sequência imutável de quadros |
+| `apps/game-server/src/characters/coliseu.ts` | Leitura autoritativa, desafios, cota, ranking, histórico e resgate |
+| `apps/game-server/migrations/0114_coliseu_ranked.sql` | Tabelas, índices, recibos e permissões restritas de runtime |
+| `packages/shared/src/schemas/coliseu.ts` | Intenções e recibos aceitos pelo protocolo |
+| `coliseu-ui.js` / `coliseu.css` | Abas, pareamento, retrato, tabelas e estados de conexão |
+| `coliseu-arena.js` | Reprodução Canvas, aparências reais, câmera e controles de visualização |
+| `dressrosa-colosseum*.js` | Mapa modular, geometria, navegação, materiais e arquitetura |
+
+As APIs `GET /v1/characters/:id/coliseu?faction=...` e
+`GET /v1/characters/:id/coliseu/matches/:matchId` exigem sessão e propriedade
+do personagem. O replay é acessível ao desafiante proprietário. Os comandos
+usam `action: "coliseu.execute"`, com `payload: {op: "challenge"}` ou
+`payload: {op: "claim", seasonId: "coliseu-N"}`. Não aceitam adversário,
+resultado, dano, pontos, relógio ou opção de poções fornecidos pelo cliente.
+
+O bloqueio de atividade dura o tempo do duelo confirmado. O worker de combate
+do mundo interrompe sua evolução nesse intervalo e ajusta seu relógio, evitando
+consumo de poções ou recuperação de tempo acumulado em uma caçada paralela.
+O defensor não recebe esse bloqueio. A aquisição de controle, a versão do estado,
+os recibos idempotentes e os bloqueios de conta/personagem seguem o protocolo
+autoritativo existente.
+
+O mapa é carregado sob demanda e não se torna um destino de exploração mundial.
+Sua plataforma, pontes, água e arquibancadas usam a geometria compartilhada
+descrita em [DRESSROSA-COLOSSEUM.md](DRESSROSA-COLOSSEUM.md). O pacote publicado
+versiona os módulos e fornece as artes, mantendo essas artes fora do download
+inicial do jogo. O módulo compartilhado usa extensão `.js` para que servidores
+estáticos e o gateway o sirvam com MIME JavaScript e cache versionado.
+
+## Verificação e implantação
+
+Os resultados observados, limites da evidência e falhas preexistentes comparadas
+com a `main` estão em [COLISEU-VALIDACAO.md](COLISEU-VALIDACAO.md).
+
+O workflow `.github/workflows/coliseu-ranked.yml` verifica regras, simulação,
+quota, protocolo HTTP, repetição, recompensas e HUDs desktop/celular. Comandos
+locais principais:
+
+```bash
+npm run build
+npm run typecheck
+node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs
+node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/docker-context.test.mts
+node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts
+python3 tools/build_pages.py
+node --test tests/coliseu-pages.cjs
+node tests/dressrosa-colosseum-browser.cjs
+COLISEU_DIST=1 node --import tsx tests/coliseu-arena-browser.cjs
+COLISEU_DIST=1 COLISEU_NATIVE=1 node --import tsx tests/coliseu-arena-browser.cjs
+node tests/coliseu-ui-browser.cjs
+```
+
+Integrações exigem `TEST_DATABASE_URL` para um PostgreSQL isolado; o helper cria
+e remove bancos descartáveis. Os testes de navegador exigem Playwright e
+Chromium, aceitam `CHROME_PATH` e salvam evidências fora do repositório usando
+`MARE_QA_DIR`. O teste de arena usa uma luta produzida pelo simulador autoritativo,
+no pacote publicado. A rodada normal cobre desktop e celular; a variante
+`COLISEU_NATIVE=1` verifica no desktop caminhada e ataque do personagem com
+aparência e equipamentos comuns. Os testes isolados de HUD exercitam respostas
+de API de teste identificadas.
+
+Para ativar em um servidor existente, aplicar as migrações com o procedimento
+normal do projeto, publicar o runtime que inclui os novos módulos e publicar o
+frontend correspondente. O novo módulo não fica funcional em produção apenas
+com a troca do HTML: ele depende da API e da migração 0114. As capturas locais,
+o build e o commit não são evidência de implantação pública.
