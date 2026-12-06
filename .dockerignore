@@ -115,6 +115,9 @@
 !kingdom-war-combat.cjs
 !kingdom-war-map-data.js
 !kingdom-war-navigation.cjs
+!coliseu-rules.js
+!coliseu-combat.cjs
+!dressrosa-colosseum-map-data.js
 !hunt-system.js
 !monster-behavior.js
 !monster-catalog.js

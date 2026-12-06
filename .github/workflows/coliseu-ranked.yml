@@ -1,0 +1,104 @@
+name: Liga do Coliseu — regras, servidor e HUD
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'coliseu*'
+      - 'dressrosa-colosseum*'
+      - 'assets/dressrosa-colosseum/**'
+      - 'kingdom-war-combat.cjs'
+      - 'apps/game-server/src/characters/coliseu.ts'
+      - 'apps/game-server/src/characters/battle.ts'
+      - 'apps/game-server/src/characters/commands.ts'
+      - 'apps/game-server/src/auth/**'
+      - 'apps/game-server/migrations/*coliseu*.sql'
+      - 'packages/shared/src/**'
+      - 'apps/account-client/game-session.js'
+      - 'apps/account-client/game-ui.js'
+      - 'game.js'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'tests/*coliseu*'
+      - 'tests/*dressrosa*'
+      - 'tests/fixtures/*coliseu*'
+      - 'tests/fixtures/*dressrosa*'
+      - 'tests/foundation/coliseu*'
+      - 'tests/foundation/docker-context.test.mts'
+      - 'tests/integration/server-coliseu*'
+      - 'tools/build_pages.py'
+      - 'tools/game_loading_catalog.py'
+      - 'infra/docker/game-server.Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/coliseu-ranked.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  coliseu:
+    if: github.event.action != 'labeled' || github.event.label.name == 'preserve-evidence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Pareamento, combate automático e contratos de publicação
+        run: |
+          node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs
+          node --test tests/dressrosa-colosseum-layout.test.cjs tests/dressrosa-colosseum-loader.test.cjs tests/dressrosa-colosseum-loading-catalog.test.cjs tests/dressrosa-colosseum-world.test.cjs tests/world-ambient-motion.test.cjs
+          node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/docker-context.test.mts
+      - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
+        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts
+      - name: Pacote publicado e carregamento sob demanda
+        run: |
+          python3 tools/build_pages.py
+          node --test tests/coliseu-pages.cjs
+      - name: Preparar navegador isolado
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mare-coliseu-browser" --ignore-scripts playwright@1.56.1
+          bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-coliseu-browser/node_modules/.bin/playwright"
+      - name: Dressrosa e luta em desktop e celular
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/coliseu-map-evidence
+        run: |
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node tests/dressrosa-colosseum-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-combat-evidence" node --import tsx tests/coliseu-arena-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 COLISEU_NATIVE=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-native-evidence" node --import tsx tests/coliseu-arena-browser.cjs
+      - name: HUD de Arena, Ranking, Histórico e Recompensas
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/coliseu-ui-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node tests/coliseu-ui-browser.cjs
+      - name: Capturas e relatórios
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: coliseu-evidence
+          path: |
+            ${{ runner.temp }}/coliseu-map-evidence/
+            ${{ runner.temp }}/coliseu-combat-evidence/
+            ${{ runner.temp }}/coliseu-native-evidence/
+            ${{ runner.temp }}/coliseu-ui-evidence/
+          if-no-files-found: warn
+          retention-days: 3

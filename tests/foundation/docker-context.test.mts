@@ -27,7 +27,7 @@ test('the shipped modules can load the authoritative catalog and battle runtime 
     mkdirSync(dirname(target),{recursive:true});copyFileSync(new URL(file,root),target);
    }
   }
-  const result=spawnSync(process.execPath,['-e',"require('./akuma-system.js');require('./world-catalog.cjs').load();require('./world-battle.cjs');require('./fruit-runtime.cjs');const war=require('./kingdom-war.js'),arena=require('./kingdom-war-combat.cjs');arena.checkArena(war.rules.arena);arena.checkArena('impel-down');"],{cwd:directory,encoding:'utf8'});
+  const result=spawnSync(process.execPath,['-e',"require('./akuma-system.js');require('./world-catalog.cjs').load();require('./world-battle.cjs');require('./fruit-runtime.cjs');const war=require('./kingdom-war.js'),arena=require('./kingdom-war-combat.cjs');arena.checkArena(war.rules.arena);arena.checkArena('impel-down');const coliseu=require('./coliseu-combat.cjs');if(!coliseu.navigation().walkable(1536,1180))throw Error('Coliseu navigation missing in shipped runtime');"],{cwd:directory,encoding:'utf8'});
   assert.equal(result.status,0,`Container runtime import failed: ${result.error?.message||result.stderr}`);
  }finally{rmSync(directory,{recursive:true,force:true});}
 });

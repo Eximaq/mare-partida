@@ -3,6 +3,7 @@ import {parseReferralReport,readReferralReport} from '../characters/referral-rep
 import {readReferrals,registerReferral} from '../characters/referral-store.js';
 import {referralCodeSchema} from '@mare/shared';
 import {readKingdomWar} from '../characters/kingdom-war.js';
+import {readColiseu,readColiseuReplay} from '../characters/coliseu.js';
 import {settleTerritoryProduction} from '../characters/kingdom-war-benefits.js';
 import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
@@ -459,6 +460,18 @@ export class AuthService {
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
       return readKingdomWar(client,id,row.id);
+    });
+  }
+  async coliseu(token:string,id:string,faction:'all'|'pirate'|'marine'|'revolutionary'|'government'='all'){
+    return this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id,true);
+      return readColiseu(client,id,faction);
+    });
+  }
+  async coliseuReplay(token:string,id:string,matchId:string){
+    return this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id);
+      return readColiseuReplay(client,id,matchId);
     });
   }
   async onlineState(token: string, id: string) {

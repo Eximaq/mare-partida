@@ -287,6 +287,7 @@
     };
   }
   const labels = {
+    coliseu_combat_locked:'Aguarde o término do combate do Coliseu para usar itens ou alterar seu personagem.',
     party_prison_individual:'Impel Down é uma atividade individual. Saia da Party para participar.',
     party_not_joined:'Você não está em uma Party.',party_already_joined:'Este personagem já participa de uma Party.',party_full:'O grupo já tem quatro membros.',party_leader_required:'Esta ação é exclusiva do líder.',party_self_invite:'Você não pode convidar a si mesmo.',party_player_unavailable:'Não encontrei um único personagem online com esse nome.',party_invite_missing:'Este convite não está disponível.',party_invite_expired:'Este convite expirou.',party_activity_active:'A atividade já começou. Aguarde o grupo encerrar.',party_member_busy:'Um membro está terminando outra ação. Tente novamente.',party_member_unavailable:'Todos precisam estar conectados, vivos e disponíveis.',party_member_in_dungeon:'Um membro precisa retornar da masmorra antes da preparação.',party_destination_locked:'O destino exige um nível que nem todos os membros possuem.',party_dungeon_already_completed:'Um membro já concluiu essa masmorra ou tem um baú pendente.',party_preparation_expired:'A preparação expirou. O líder pode preparar novamente.',party_not_ready:'Todos os membros precisam confirmar prontidão.',party_collective_navigation_required:'Use SOCIAL → Grupo para viajar juntos, ou saia da Party para voltar ao porto.',
 
@@ -329,6 +330,7 @@
     help: "Guia do Navegante",
   };
   const errors = {
+    coliseu_combat_locked:labels.coliseu_combat_locked,
     hierarchy_tier_conflict:'O cargo mudou. Consulte novamente antes de promover.',
     hierarchy_level_required:'Alcance o nível necessário para a próxima promoção.',
     hierarchy_locked:'A próxima promoção aguarda um item futuro.',

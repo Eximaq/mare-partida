@@ -1,0 +1,269 @@
+/* Liga do Coliseu: presentation of an immutable server replay. No combat inputs. */
+(function expose(root,factory){
+  const api=factory(root);
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.MareColiseuArena=api;
+})(globalThis,function(root){
+  'use strict';
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const finite=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
+  const direction=value=>({left:'west',right:'east',back:'north',front:'south'})[value]||value||'south';
+  const MAP_ID='dressrosa-colosseum';
+
+  function validateReplay(replay){
+    if(!replay||replay.mapId!==MAP_ID)throw Error('Mapa do combate indisponível.');
+    if(!Number.isFinite(replay.durationMs)||replay.durationMs<0||replay.durationMs>180000||
+      !Array.isArray(replay.frames)||!replay.frames.length||replay.frames.length>2000)
+      throw Error('Tempo ou quadros do combate inválidos.');
+    if(!Array.isArray(replay.actors)||replay.actors.length!==2||new Set(replay.actors.map(a=>a?.id)).size!==2)
+      throw Error('Personagens do combate indisponíveis.');
+    const ids=new Set(replay.actors.map(a=>a.id));
+    let previous=-1;
+    for(const frame of replay.frames){
+      if(!Number.isFinite(frame.atMs)||frame.atMs<=previous||frame.atMs<0||frame.atMs>replay.durationMs)
+        throw Error('Quadros do combate fora de ordem.');
+      if(!Array.isArray(frame.actors)||frame.actors.length!==2||new Set(frame.actors.map(a=>a?.id)).size!==2)
+        throw Error('Personagens do quadro indisponíveis.');
+      for(const actor of frame.actors){
+        if(!ids.has(actor?.id)||![actor.hp,actor.maxHP,actor.hero?.x,actor.hero?.y].every(Number.isFinite)||
+          actor.maxHP<=0||actor.hp<0||actor.hp>actor.maxHP||actor.hero.x<0||actor.hero.x>3072||actor.hero.y<0||actor.hero.y>2304)
+          throw Error('Personagem ou posição do combate inválidos.');
+      }
+      previous=frame.atMs;
+    }
+    if(replay.frames[0].atMs!==0||previous!==replay.durationMs)throw Error('Quadros do combate incompletos.');
+    return replay;
+  }
+
+  function relativeTime(replay,value,fallback){
+    if(!Number.isFinite(value))return fallback;
+    const epoch=Date.parse(replay.startedAt);
+    return Number.isFinite(epoch)&&value>=epoch?value-epoch:value;
+  }
+
+  function sampleReplay(replay,requestedMs){
+    const time=clamp(finite(requestedMs),0,replay.durationMs),frames=replay.frames;
+    let low=0,high=frames.length-1;
+    while(low<high){const mid=Math.ceil((low+high)/2);if(frames[mid].atMs<=time)low=mid;else high=mid-1;}
+    const a=frames[low],b=frames[Math.min(low+1,frames.length-1)],mix=b.atMs>a.atMs?(time-a.atMs)/(b.atMs-a.atMs):0;
+    const actors=a.actors.map(state=>{
+      const identity=replay.actors.find(actor=>actor.id===state.id),next=b.actors.find(actor=>actor.id===state.id);
+      const hero={...state.hero};
+      if(next&&state.hp>0){hero.x+=(next.hero.x-hero.x)*mix;hero.y+=(next.hero.y-hero.y)*mix;}
+      let pose=null;
+      if(state.pose){
+        const start=relativeTime(replay,state.pose.startedAt,a.atMs),duration=state.pose.duration*1000;
+        if(Number.isFinite(duration)&&duration>0&&time>=start&&time<start+duration)
+          pose={...state.pose,startedAt:start,progress:clamp((time-start)/duration,0,.999)};
+      }
+      return {...identity,...state,hero,pose};
+    });
+    const events=[];
+    for(let index=low;index>=0&&frames[index].atMs>=time-1200;index--){
+      for(const event of frames[index].events||[]){
+        const atMs=relativeTime(replay,event.atMs??event.at,frames[index].atMs);
+        if(atMs<=time&&atMs>=time-1100)events.push({...event,atMs,ageMs:time-atMs});
+      }
+    }
+    const complete=time>=replay.durationMs;
+    return {elapsedMs:time,durationMs:replay.durationMs,actors,events,complete,result:complete?replay.result:null};
+  }
+
+  function cameraFor(map,viewport,actors,mode='duel',focusProgress=1){
+    const width=Math.max(1,finite(viewport.width,1)),height=Math.max(1,finite(viewport.height,1));
+    const fit=Math.min(width/map.width,height/map.height);
+    let scale=fit,cx=map.width/2,cy=map.height/2;
+    if(mode!=='overview'&&actors.length){
+      const xs=actors.map(a=>a.hero.x),ys=actors.map(a=>a.hero.y);
+      const minX=Math.min(...xs)-180,maxX=Math.max(...xs)+180,minY=Math.min(...ys)-215,maxY=Math.max(...ys)+125;
+      cx=(minX+maxX)/2;cy=(minY+maxY)/2;
+      scale=Math.max(fit,Math.min(width/(maxX-minX),height/(maxY-minY),1.4*(viewport.pixelRatio||1)));
+      const focus=clamp(finite(focusProgress,1),0,1),ease=focus*focus*(3-2*focus);
+      scale=fit+(scale-fit)*ease;cx=map.width/2+(cx-map.width/2)*ease;cy=map.height/2+(cy-map.height/2)*ease;
+    }
+    const w=Math.min(map.width,width/scale),h=Math.min(map.height,height/scale);
+    const x=clamp(cx-w/2,0,map.width-w),y=clamp(cy-h/2,0,map.height-h);
+    return {x,y,width:w,height:h,scale,tx:(width-w*scale)/2-x*scale,ty:(height-h*scale)/2-y*scale};
+  }
+
+  function create(options={}){
+    const canvas=options.canvas,ctx=canvas?.getContext?.('2d');
+    if(!ctx)throw Error('Canvas do Coliseu indisponível.');
+    const document=options.document||root.document;
+    const requestFrame=options.requestFrame||root.requestAnimationFrame?.bind(root);
+    const cancelFrame=options.cancelFrame||root.cancelAnimationFrame?.bind(root);
+    const loadMap=options.loadMap||(()=>root.MareDressrosaColosseum?.load());
+    let battle=null,renderer=null,layout=null,doll=null,frameHandle=null,lastTime=null,elapsedMs=0,speed=1,camera='duel';
+    let ready=false,loading=false,playing=false,error=null,disposed=false,generation=0,ended=false,painted=0,notificationAt=-Infinity,introduction=true;
+    const snapshot=()=>({ready,loading,playing,error,elapsedMs,durationMs:battle?.durationMs||0,speed,camera,
+      battleId:battle?.id||null,complete:!!battle&&elapsedMs>=battle.durationMs,paintedActors:painted,
+      introduction:introduction&&camera==='duel'&&elapsedMs<Math.min(1600,(battle?.durationMs||0)*.2),
+      renderer:renderer?.snapshot?.()||null});
+    function notify(){options.onState?.(snapshot());}
+    function cancel(){if(frameHandle!=null)cancelFrame?.(frameHandle);frameHandle=null;lastTime=null;}
+    function request(){if(frameHandle==null&&!disposed&&ready&&playing&&requestFrame)frameHandle=requestFrame(tick);}
+    function size(){
+      const bounds=canvas.getBoundingClientRect?.(),ratio=clamp(finite(root.devicePixelRatio,1),1,2);
+      if(bounds?.width>0&&bounds?.height>0){
+        const width=Math.max(1,Math.round(bounds.width*ratio)),height=Math.max(1,Math.round(bounds.height*ratio));
+        if(canvas.width!==width)canvas.width=width;
+        if(canvas.height!==height)canvas.height=height;
+      }
+      return {width:canvas.width,height:canvas.height,pixelRatio:ratio};
+    }
+    function actorPlayer(actor){return {...actor,id:battle.id+':'+actor.id,zoanTransformed:!!actor.transformed,
+      preferences:{...actor.preferences,hideHeadgear:!!actor.hideHeadgear}};}
+    function paintActor(actor,sample){
+      if(options.drawActor)return options.drawActor(ctx,actor,sample)!==false;
+      const player=actorPlayer(actor),pose=actor.pose,hero=actor.hero;
+      const action=pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):hero.moving?'walk':'idle';
+      const facing=direction(pose?.direction||hero.direction),progress=pose?.progress||0;
+      const next=battle.frames.find(f=>f.atMs>sample.elapsedMs&&f.atMs<=sample.elapsedMs+700&&f.actors.some(a=>a.id===actor.id&&a.pose));
+      const upcoming=next?.actors.find(a=>a.id===actor.id)?.pose;
+      let drawn=false;
+      ctx.save();
+      if(actor.hp<=0)ctx.globalAlpha=.42;
+      if(actor.transformed&&actor.fruitId)drawn=!!root.MareZoanArt?.draw(ctx,actor.fruitId,hero.x,hero.y,
+        {action:pose?'attack':hero.moving?'walk':'idle',direction:pose?.direction||hero.direction,time:sample.elapsedMs/1000,progress:pose?progress:null});
+      if(!drawn)drawn=!!doll?.drawPeer(ctx,player,{scene:'hunt',action,direction:facing,time:sample.elapsedMs/1000,
+        progress:pose?progress:null,clipStartedAt:pose?.startedAt,weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,
+        skillIndex:pose?.skillIndex,classId:actor.classId,x:hero.x,y:hero.y,upcoming});
+      ctx.restore();
+      const color=({pirate:'#ff7979',marine:'#7abbff',revolutionary:'#78dca2',government:'#e9e7dc'})[actor.factionId]||'#e4ce96';
+      const other=sample.actors.find(a=>a.id!==actor.id),distance=other?Math.abs(hero.x-other.hero.x):Infinity;
+      const side=other&&(hero.x!==other.hero.x?hero.x<other.hero.x:sample.actors[0].id===actor.id)?-1:1;
+      const labelX=hero.x+(other&&Math.abs(hero.y-other.hero.y)<160?side*Math.max(0,(160-distance)/2):0);
+      ctx.save();ctx.fillStyle='#141619';ctx.fillRect(labelX-43,hero.y-134,86,7);
+      ctx.fillStyle=actor.hp>0?color:'#737984';ctx.fillRect(labelX-42,hero.y-133,84*clamp(actor.hp/actor.maxHP,0,1),5);
+      ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#101115';ctx.lineWidth=3;
+      ctx.fillStyle=color;ctx.strokeText(actor.name||'Gladiador',labelX,hero.y-143,140);ctx.fillText(actor.name||'Gladiador',labelX,hero.y-143,140);
+      if(!drawn||actor.hp<=0){const label=actor.hp<=0?'K.O.':'Carregando aparência';
+        ctx.font='bold 14px sans-serif';ctx.strokeText(label,hero.x,hero.y-30);ctx.fillText(label,hero.x,hero.y-30);}
+      ctx.restore();return drawn;
+    }
+    function paintImpacts(sample){
+      for(const event of sample.events){
+        const target=sample.actors.find(a=>a.id===(event.targetId||event.id));
+        const origin=sample.actors.find(a=>a.id===event.actorId);
+        const location=target?.hero||origin?.hero;
+        if(!location)continue;
+        const age=event.ageMs/1000,fade=clamp(1-age/1.1,0,1);
+        ctx.save();ctx.globalAlpha=fade;ctx.textAlign='center';
+        if(['damage','hit','heal','miss'].includes(event.type)){
+          const healing=event.type==='heal',value=Number.isFinite(event.amount)?Math.round(event.amount):null;
+          const label=event.type==='miss'?'Esquivou':value!=null?(healing?'+':'−')+value:'';
+          const other=target&&sample.actors.find(a=>a.id!==target.id),side=other&&location.x<other.hero.x?-1:1;
+          const textX=location.x+(other&&Math.abs(location.x-other.hero.x)<130?side*46:0);
+          if(label){ctx.font=(event.critical?'bold 24':'bold 20')+'px sans-serif';ctx.fillStyle=healing?'#99edb5':event.critical?'#ffd37c':'#fff0da';
+            ctx.strokeStyle='#192022';ctx.lineWidth=3;ctx.strokeText(label,textX,location.y-90-age*35);ctx.fillText(label,textX,location.y-90-age*35);}
+          if(!healing&&value>0&&origin){
+            const vfx=root.MareCombatVfx,kind=vfx?.classify({source:event.source==='fruit'?'fruit':'class',classId:origin.classId,
+              fruitId:event.fruitId||origin.fruitId,skillKey:event.skillKey,category:event.category,damageType:event.damageType});
+            if(kind)vfx.draw(ctx,kind,location.x,location.y-50,event.ageMs,{width:70});
+          }
+        }
+        if(event.type==='fruit'&&origin?.transformed)root.MareZoanArt?.drawVfx?.(ctx,origin.fruitId,location.x,location.y,
+          {time:age,scale:1.6,direction:event.direction||origin.hero.direction});
+        ctx.restore();
+      }
+    }
+    function draw(){
+      if(!ready||!battle||!renderer||disposed)return null;
+      const viewport=size(),sample=sampleReplay(battle,elapsedMs),introMs=Math.min(1600,battle.durationMs*.2);
+      const focus=introduction&&introMs>0?(elapsedMs/introMs-.4)/.6:1;
+      const cam=cameraFor(layout,viewport,sample.actors,camera,focus);
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);
+      ctx.fillStyle='#111c21';ctx.fillRect(0,0,viewport.width,viewport.height);
+      ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
+      renderer.ground(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
+      const entries=(renderer.props?.()||[]).map(prop=>({base:prop.base??prop.y+prop.h,prop}));
+      for(const actor of sample.actors)entries.push({base:actor.hero.y,actor});
+      entries.sort((a,b)=>a.base-b.base);painted=0;
+      for(const entry of entries){
+        if(entry.prop)renderer.prop(ctx,entry.prop,elapsedMs/1000,!playing);
+        else if(paintActor(entry.actor,sample))painted++;
+      }
+      paintImpacts(sample);
+      renderer.foreground?.(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);ctx.restore();
+      return sample;
+    }
+    function tick(now){
+      frameHandle=null;if(disposed||!playing||!ready)return;
+      if(document?.hidden){lastTime=null;request();return;}
+      if(lastTime!=null)elapsedMs=Math.min(battle.durationMs,elapsedMs+clamp(now-lastTime,0,500)*speed);
+      lastTime=now;draw();
+      if(elapsedMs>=battle.durationMs){playing=false;lastTime=null;notify();if(!ended){ended=true;options.onEnded?.(snapshot());}return;}
+      if(now-notificationAt>=100){notificationAt=now;notify();}
+      request();
+    }
+    async function load(replay){
+      if(disposed)throw Error('Visualizador do Coliseu descartado.');
+      validateReplay(replay);const token=++generation;
+      cancel();playing=false;ready=false;loading=true;error=null;elapsedMs=0;ended=false;painted=0;introduction=true;
+      renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());
+      battle=structuredClone(replay);notify();
+      let stage;
+      try{
+        const bundle=await loadMap();
+        if(!bundle?.layout||typeof bundle.createRenderer!=='function')throw Error('Mapa do Coliseu indisponível.');
+        if(disposed||generation!==token)return false;
+        stage=bundle.createRenderer();await stage.prepare();
+        if(disposed||generation!==token){stage.dispose?.();return false;}
+        if(!options.drawActor){
+          if(!root.MarePaperDoll96Lobby?.create)throw Error('Aparências dos personagens indisponíveis.');
+          doll??=root.MarePaperDoll96Lobby.create({onChange:()=>{if(ready&&!playing)draw();}});
+          await doll.ready;
+          for(const actor of battle.actors){
+            const initial=battle.frames[0].actors.find(a=>a.id===actor.id),player=actorPlayer({...actor,...initial,transformed:false});
+            const facing=direction(initial.hero.direction);
+            const clips=new Map([['idle:'+facing+':false:',{action:'idle',direction:facing}]]);
+            // This is a saved replay: its exact locomotion/attack poses are known
+            // before playback. Prepare them now so a short duel or a paused seek
+            // cannot hold an idle image while an authoritative attack is shown.
+            for(const frame of battle.frames){
+              const state=frame.actors.find(a=>a.id===actor.id);if(state.transformed)continue;
+              const pose=state.pose,options={action:pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):state.hero.moving?'walk':'idle',
+                direction:direction(pose?.direction||state.hero.direction),weaponless:!!pose?.weaponless,
+                freeHandPower:!!pose?.weaponless,...(pose?.skillIndex!=null?{skillIndex:pose.skillIndex}:{})};
+              const key=[options.action,options.direction,options.weaponless,options.skillIndex??''].join(':');
+              if(!clips.has(key))clips.set(key,options);
+            }
+            const fullVisual=root.MareVisualCompletoRenderer?.equipped(player);
+            for(const clip of clips.values()){
+              if(disposed||generation!==token){stage.dispose?.();return false;}
+              const prepared=fullVisual?await root.MareVisualCompletoRenderer.prepare(player,{...clip,consumer:'shared-lobby'}):
+                await doll.prepareVisual?.(player,{...clip,consumer:'world'});
+              if(!prepared)throw Error('Não foi possível preparar a aparência de '+(actor.name||'um personagem')+'.');
+            }
+            const hit=root.MareCombatVfx?.classify({source:'class',classId:actor.classId});
+            if(hit)root.MareCombatVfx.ready(hit);
+          }
+        }
+        if(disposed||generation!==token){stage.dispose?.();return false;}
+        renderer=stage;layout=bundle.layout;ready=true;loading=false;draw();notify();return true;
+      }catch(failure){
+        stage?.dispose?.();if(disposed||generation!==token)return false;
+        renderer=null;loading=false;error=failure?.message||'Não foi possível carregar o combate.';notify();throw failure;
+      }
+    }
+    function play(){if(!ready||disposed||elapsedMs>=battle.durationMs)return false;playing=true;lastTime=null;notify();request();return true;}
+    function pause(){playing=false;cancel();draw();notify();}
+    function seek(value){if(!ready||disposed)return;elapsedMs=clamp(finite(value),0,battle.durationMs);lastTime=null;ended=false;draw();notify();}
+    function setSpeed(value){if(value!==1&&value!==2)return;speed=value;lastTime=null;notify();}
+    function setCamera(value){if(!['duel','overview'].includes(value))return;camera=value;introduction=false;draw();notify();}
+    function visibility(){lastTime=null;}
+    function resize(){draw();}
+    const observer=typeof root.ResizeObserver==='function'?new root.ResizeObserver(resize):null;
+    observer?.observe(canvas);document?.addEventListener?.('visibilitychange',visibility);
+    if(!observer)root.addEventListener?.('resize',resize);
+    function dispose(){
+      if(disposed)return;disposed=true;generation++;cancel();playing=false;ready=false;loading=false;
+      observer?.disconnect();document?.removeEventListener?.('visibilitychange',visibility);root.removeEventListener?.('resize',resize);
+      renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());doll?.clearWorldVisual?.();doll=null;battle=null;
+      ctx.clearRect(0,0,canvas.width,canvas.height);notify();
+    }
+    return {load,play,pause,seek,setSpeed,setCamera,dispose,snapshot,draw};
+  }
+
+  return {validateReplay,sampleReplay,cameraFor,create};
+});

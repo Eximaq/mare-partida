@@ -112,6 +112,7 @@ export async function mutateBattle(client:PoolClient,id:string,input:CharacterCo
 // session -> account -> character, identical to authenticated commands/logout.
 export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition,maxBatchMs=Infinity){
  const shard=partition(assignment),budget=simulationBudget(maxBatchMs);let failed=0;
+ const coliseu=!!(await pool.query("SELECT to_regclass('mare_game.coliseu_matches') present")).rows[0].present;
  const candidates=(await pool.query(`SELECT b.character_id,c.session_id FROM mare_game.character_battles b
   JOIN mare_game.character_control c ON c.character_id=b.character_id JOIN mare_game.app_sessions s ON s.id=c.session_id
   JOIN mare_game.accounts a ON a.id=s.account_id WHERE c.expires_at>clock_timestamp() AND s.kind='play' AND s.revoked_at IS NULL
@@ -123,13 +124,20 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
   if(!session){await client.query('ROLLBACK');continue;}
   const account=await client.query('SELECT id FROM mare_game.accounts WHERE id=$1 FOR UPDATE SKIP LOCKED',[session.account_id]);
   if(!account.rowCount||!(await client.query('SELECT pg_try_advisory_xact_lock(hashtextextended($1,1296126533)) locked',[candidate.character_id])).rows[0].locked){await client.query('ROLLBACK');continue;}
-  const row=(await client.query(`SELECT b.simulation,b.tick_at,b.control_epoch,c.epoch,clock_timestamp() now FROM mare_game.character_battles b
+  const row=(await client.query(`SELECT b.simulation,b.tick_at,b.control_epoch,c.epoch,clock_timestamp() now,
+   ${coliseu?"(SELECT max(active_until) FROM mare_game.coliseu_matches WHERE challenger_id=b.character_id AND active_until>clock_timestamp())":"NULL::timestamptz"} coliseu_until FROM mare_game.character_battles b
    JOIN mare_game.character_control c ON c.character_id=b.character_id JOIN mare_game.app_sessions s ON s.id=c.session_id
    JOIN mare_game.accounts a ON a.id=s.account_id JOIN mare_game.characters ch ON ch.id=b.character_id AND ch.account_id=a.id
    WHERE b.character_id=$1 AND s.id=$2 AND c.expires_at>clock_timestamp() AND s.kind='play' AND s.revoked_at IS NULL
    AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.provider_valid_until>clock_timestamp() AND s.account_epoch=a.auth_epoch`,[candidate.character_id,session.id])).rows[0];
   if(!row){await client.query('ROLLBACK');continue;}
   const id=candidate.character_id,b=row.simulation,now:Date=row.now,elapsed=(now.getTime()-row.tick_at.getTime())/1000;
+  // Ranked combat has its own frozen simulation. Rebase the PVE clock to its
+  // end so background potion logic cannot run or catch up after playback.
+  if(row.coliseu_until){
+   await client.query('UPDATE mare_game.character_battles SET tick_at=$2 WHERE character_id=$1',[id,row.coliseu_until]);
+   await client.query('COMMIT');budget.commit();continue;
+  }
   if(b.partyInstanceId||b.weeklyBossInstanceId||b.godValleyInstanceId){await client.query('ROLLBACK');continue;}
   engine.upgradeBalance(b);
    if(elapsed<.1){await client.query('ROLLBACK');continue;}

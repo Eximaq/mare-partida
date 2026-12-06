@@ -40,6 +40,10 @@
     const keys = Object.keys(p).sort().join();
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
+    if(action==='coliseu.execute'){
+      if(p.op==='challenge')return keys==='op';
+      return p.op==='claim'&&keys==='op,seasonId'&&typeof p.seasonId==='string'&&/^coliseu-[1-9][0-9]{0,6}$/.test(p.seasonId);
+    }
     if(action==='godValley.execute'){
       if(['register','unregister','leave'].includes(p.op))return keys==='op';
       return p.op==='buy'&&keys==='branch,op'&&['armament','observation'].includes(p.branch);

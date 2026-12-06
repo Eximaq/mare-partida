@@ -24,6 +24,11 @@ export async function readCombatInputs(c:PoolClient,ids:readonly string[],includ
 export async function readPublicProfileInputs(c:PoolClient,id:string){
  return (await loadCombatInputs(c,[id],false,true)).get(id);
 }
+/** Bounded, read-only real-player snapshots selected by an authorized server
+ * matchmaking query. Never lazily creates a defender's profile. */
+export async function readPublicProfileInputsBatch(c:PoolClient,ids:readonly string[]){
+ return loadCombatInputs(c,ids,false,true);
+}
 
 async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializeProfile:boolean,includeCosmetics:boolean){
  const unique=[...new Set(ids)];if(unique.length>4)throw new RangeError('combat_batch_too_large');
@@ -72,8 +77,8 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
    return fighter.rulesetId==='original-character-v1'?Math.min(1000000000,Math.max(0,Math.floor(fighter.stats.power))):0;
   };
   const cosmetics=row.cosmetics==null?undefined:equippedCosmetics(row.cosmetics,preferences.hideItems);
-  result.set(row.id,{state,attributes,inventory,talents,fruits,preferences,appearance,cosmetics,crewAvailable:row.crew_benefits_available===true,socialAvailable:row.social_available===true,marketAvailable:row.market_available===true,crewBenefits,territory,permanentPower,fighter:(battle:any,legacyCadence=false,arena=false)=>{if(!inventory)throw new AuthFault(503,'original_inventory_required');return deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,inventory,talents.build,battle?runtime.load(battle):undefined,battle?hakiView(battle):undefined,fruits,battle,legacyCadence,crewBenefits.cook,arena?{}:territory,row.hierarchy_tier);}});
+  result.set(row.id,{hakiState:row.haki_state??{unlocked:false},state,attributes,inventory,talents,fruits,preferences,appearance,cosmetics,crewAvailable:row.crew_benefits_available===true,socialAvailable:row.social_available===true,marketAvailable:row.market_available===true,crewBenefits,territory,permanentPower,fighter:(battle:any,legacyCadence=false,arena=false)=>{if(!inventory)throw new AuthFault(503,'original_inventory_required');return deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,inventory,talents.build,battle?runtime.load(battle):undefined,battle?hakiView(battle):undefined,fruits,battle,legacyCadence,crewBenefits.cook,arena?{}:territory,row.hierarchy_tier);}});
  }
  if(initializeProfile&&result.size!==unique.length)throw new AuthFault(503,'character_state_unavailable');return result;
 }
-type CombatInputs={attributes:ReturnType<typeof attributeView>;fruits:ReturnType<typeof fruitView>;permanentPower:(withoutSlot?:keyof OriginalInventory['equipment'])=>number;state:ReturnType<typeof characterStateSchema.parse>;inventory:ReturnType<typeof originalInventoryView>;talents:ReturnType<typeof talentView>;preferences:ReturnType<typeof preferencesSchema.parse>;appearance:ReturnType<typeof appearanceSchema.parse>;cosmetics:CosmeticEquipment|undefined;crewAvailable:boolean;socialAvailable:boolean;marketAvailable:boolean;crewBenefits:Readonly<CrewBenefits>;territory:TerritoryBenefits;fighter:(battle:any,legacyCadence?:boolean,arena?:boolean)=>ReturnType<typeof deriveOriginalFighter>};
+type CombatInputs={hakiState:unknown;attributes:ReturnType<typeof attributeView>;fruits:ReturnType<typeof fruitView>;permanentPower:(withoutSlot?:keyof OriginalInventory['equipment'])=>number;state:ReturnType<typeof characterStateSchema.parse>;inventory:ReturnType<typeof originalInventoryView>;talents:ReturnType<typeof talentView>;preferences:ReturnType<typeof preferencesSchema.parse>;appearance:ReturnType<typeof appearanceSchema.parse>;cosmetics:CosmeticEquipment|undefined;crewAvailable:boolean;socialAvailable:boolean;marketAvailable:boolean;crewBenefits:Readonly<CrewBenefits>;territory:TerritoryBenefits;fighter:(battle:any,legacyCadence?:boolean,arena?:boolean)=>ReturnType<typeof deriveOriginalFighter>};

@@ -243,6 +243,18 @@ END $$;
 
 GRANT SELECT, INSERT, UPDATE ON mare_game.character_display_titles TO mare_runtime;
 GRANT SELECT ON mare_game.character_special_titles TO mare_runtime;
+-- Coliseu also works when the runtime role is provisioned after migration 0114.
+DO $$ BEGIN
+ IF to_regclass('mare_game.coliseu_matches') IS NOT NULL THEN
+  GRANT SELECT ON mare_game.coliseu_settings,mare_game.coliseu_seasons,mare_game.coliseu_entries,
+   mare_game.coliseu_daily,mare_game.coliseu_matches,mare_game.coliseu_reward_claims TO mare_runtime;
+  GRANT INSERT ON mare_game.coliseu_seasons,mare_game.coliseu_entries,mare_game.coliseu_daily,
+   mare_game.coliseu_matches,mare_game.coliseu_reward_claims TO mare_runtime;
+  GRANT UPDATE(points,wins,losses,draws,public_profile,updated_at) ON mare_game.coliseu_entries TO mare_runtime;
+  GRANT UPDATE(used) ON mare_game.coliseu_daily TO mare_runtime;
+  GRANT INSERT ON mare_game.character_special_titles TO mare_runtime;
+ END IF;
+END $$;
 GRANT SELECT, INSERT, UPDATE, DELETE ON mare_game.lobby_channel_members TO mare_runtime;
 GRANT SELECT, INSERT ON mare_game.crew_chat_messages TO mare_runtime;
 GRANT USAGE, SELECT ON SEQUENCE mare_game.crew_chat_messages_id_seq TO mare_runtime;
