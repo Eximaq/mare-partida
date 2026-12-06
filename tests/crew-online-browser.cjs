@@ -52,7 +52,7 @@ const profession={profession:'doctor',choices:[choice],level:4,experience:1950,l
 function createGroup(payload){
   return {...payload,id:crewId,role:'captain',captainId:character.id,memberCount:2,capacity:12,xp:610,level:2,
     levelStartXp:500,nextLevelXp:1500,treasury:12000,shipStage:1,
-    facilities:{hull:1,infirmary:1,galley:1,command:1,workshop:1,navigation:1,warehouse:1},
+    facilities:{hull:1,infirmary:1,galley:1,command:1,workshop:1,navigation:1,warehouse:3},
     members:[{...character,role:'captain',level:75,online:true,appearance96:appearance.defaults,equipment:{},power:28470,contribution:200,profession:{id:'doctor',level:4}},peer],
     history:[],benefits:{doctor:.03},projects:[
       {facility:'hull',level:1,nextLevel:2,cost:72000,baseCost:72000,requiredCrewLevel:2,nextBenefit:{kind:'capacity',current:12,next:16}},
@@ -195,7 +195,9 @@ function createGroup(payload){
     assert.equal(await view.locator('[data-crew-draw]').count(),0);
     assert.equal(await page.locator('#crewHudIdentity').innerText(),'[GPO]\nBando do Porto');
     await page.evaluate(()=>document.fonts.ready);
-    await view.locator('.crew-vessel-art:not([hidden])').waitFor();
+    const currentShip=view.locator('.crew-ship-scene[data-stage="1"] .crew-ship-hull');
+    await currentShip.waitFor();
+    await currentShip.evaluate(img=>img.decode());
     await page.screenshot({path:path.join(out,'tripulacao-geral.png')});
     const crewBox=()=>page.locator('#panelOverlay > .dialog').boundingBox();
     await view.getByRole('button',{name:'Membros',exact:true}).click();
@@ -224,7 +226,7 @@ function createGroup(payload){
     await page.keyboard.press('Escape');
     assert.equal(await memberDialog.isVisible(),false);
     assert.equal(await memberActions.evaluate(el=>el===document.activeElement),true);
-    // All crew views share the inventory frame; scrolling is contained to content.
+    // Crew views share their expanded frame and keep scrolling inside content.
     for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]) {
       await page.mouse.move(0,0);await page.setViewportSize({width,height});
       for(const tab of ['overview','members','profession','missions','ship','treasury','store','recruitment']) {
@@ -232,7 +234,7 @@ function createGroup(payload){
         const rect=await crewBox();
         const expectedWidth=Math.min(1060,width-16);
         const compactViewport=width<=760||(width<=950&&height<=520);
-        const expectedHeight=compactViewport?height-16:Math.min(720,height-40)-18;
+        const expectedHeight=compactViewport?height-16:Math.min(900,height-24)-18;
         assert(Math.abs(rect.width-expectedWidth)<2&&rect.height<=expectedHeight+2,'viewport frame '+width+' '+tab+' '+JSON.stringify(rect));
         assert(rect.y>=7&&rect.y+rect.height<=height-7,'viewport insets '+width+' '+tab+' '+JSON.stringify(rect));
         assert(await view.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'content fits '+width+' '+tab);
@@ -262,22 +264,27 @@ function createGroup(payload){
     assert.match(await view.locator('.crew-next-benefit').innerText(),/12 → 16 vagas/);
     assert.equal(shipSize.width,overviewSize.width,'Crew width stays fixed across views');
     assert(shipSize.height>0&&overviewSize.height>0,'Dialog fits each view');
-    await view.locator('.crew-ship-preview summary').click();
-    const nextShip=view.locator('.crew-ship-preview [data-stage="2"] .crew-vessel-art:not([hidden])');
+    const shipPreview=view.getByRole('group',{name:'Prévia da melhoria'});
+    await shipPreview.getByRole('button',{name:'Após a melhoria'}).click();
+    const nextShip=view.locator('.crew-ship-scene[data-stage="2"][data-preview="true"] .crew-ship-hull');
     await nextShip.waitFor();
     assert.match(await nextShip.getAttribute('src'),/hull-2\.png$/);
+    await nextShip.evaluate(img=>img.decode());
     await nextShip.scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(out,'tripulacao-proximo-casco.png')});
     await view.getByRole('button',{name:/Enfermaria/}).click();
     assert.match(await view.locator('.crew-next-benefit').innerText(),/3% → 6%\s+Limite da profissão: Nv\. 2 → 4/);
-    await view.locator('.crew-ship-preview summary').click();
-    assert.equal(await view.locator('.crew-ship-preview').getAttribute('open'),'');
-    assert.equal(await view.locator('.crew-cabin-comparison figure').count(),2);
+    await shipPreview.getByRole('button',{name:'Atual',exact:true}).click();
+    const infirmary=view.locator('.crew-ship-scene [data-vessel-layer="infirmary"]');
+    assert.equal(await infirmary.getAttribute('data-level'),'1');
+    await shipPreview.getByRole('button',{name:'Após a melhoria'}).click();
+    assert.equal(await infirmary.getAttribute('data-level'),'2');
+    await infirmary.evaluate(img=>img.decode());
     await page.screenshot({path:path.join(out,'tripulacao-instalacoes.png')});
     await view.getByRole('button',{name:'Profissão',exact:true}).click();
     await view.getByRole('heading',{name:'Contratos da semana'}).waitFor();
     await view.locator('.crew-profession-summary .crew-glyph').waitFor();
-    await view.getByText('Contribuição à Tripulação',{exact:true}).waitFor();
+    await view.getByRole('button',{name:/^Contribuição à Tripulação/}).waitFor();
     assert.equal(await view.getByRole('button',{name:/resgatar/i}).count(),0);
     await view.getByRole('button',{name:'Loja',exact:true}).click();
     const offer=view.locator('.crew-store-offer');
@@ -295,9 +302,12 @@ function createGroup(payload){
     assert.equal(await page.evaluate(()=>document.activeElement.id),'socialMenuTrigger');
     await page.keyboard.press('c');
     await page.locator('[data-contract-period="professional"]').click();
-    await page.locator('[data-contract-board]').getByText('Caçada Especial',{exact:true}).waitFor();
-    await page.locator('.contracts-professional .crew-cycle').waitFor();
-    assert.equal(await page.locator('.contracts-professional .contracts-art').isVisible(),false);
+    const professionalBoard=page.locator('.contracts-professional');
+    await professionalBoard.locator('[data-professional-contract-detail="donation"]').waitFor();
+    await professionalBoard.getByRole('button',{name:'Próximo',exact:true}).click();
+    assert.match(await professionalBoard.locator('[data-professional-contract-detail="hunt"]').innerText(),/Caçada Especial/);
+    assert.match(await professionalBoard.locator('.crew-contract-footer small').innerText(),/Renova em .+Limite de 1\.000 XP por semana/);
+    assert.equal(await professionalBoard.locator('.contracts-art').isVisible(),false);
     assert(await page.locator('.contracts-tabs').evaluate(element=>element.scrollWidth<=element.clientWidth+1));
     await page.screenshot({path:path.join(out,'tripulacao-contratos.png')});
     await page.locator('#closePanel').click();
@@ -310,7 +320,7 @@ function createGroup(payload){
     await page.locator('#closePanel').click();
     await open();
     await view.getByRole('heading',{name:'[GPO] Bando do Porto'}).waitFor();
-    await view.getByRole('button',{name:'Listagem de tripulações',exact:true}).click();
+    await view.getByRole('button',{name:'Buscar tripulações',exact:true}).click();
     const directoryCard=view.locator('.crew-directory-card').filter({hasText:'Corsários do Norte'});
     await directoryCard.locator('.crew-elo[data-elo="bronze"]').waitFor();
     assert.equal(await directoryCard.locator('[data-crew-action="join"],[data-crew-action="apply"]').count(),0);
