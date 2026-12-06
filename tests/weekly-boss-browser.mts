@@ -22,7 +22,12 @@ await authDatabase(async f=>{
   async function login(email:string){
    const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage();pages.push(p);p.on('pageerror',(e:any)=>errors.push(e.message));p.on('response',(r:any)=>{if(r.status()===404&&/weekly-boss|akainu/.test(r.url()))missing.push(r.url());});p.on('dialog',(d:any)=>d.accept());await p.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());
    await context.addInitScript(()=>{localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&src.includes('/assets/weekly-boss/admirals/')&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
-   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill(email);await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data?.online?.battle,null,{timeout:60000});await p.waitForFunction(()=>globalThis.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:60000});return p;
+   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill(email);await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data?.online?.battle,null,{timeout:60000});await p.waitForFunction(()=>globalThis.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:60000});
+   const journal=p.locator('#panelOverlay[data-ui-panel="journal"]');
+   await journal.waitFor();
+   await journal.locator('#closePanel').click();
+   await journal.waitFor({state:'hidden'});
+   return p;
   }
   const p=await login('owner@example.invalid'),q=await login('collaborator@example.invalid'),r=await login('player@example.invalid');
   await r.locator('#modesMenuTrigger').click();await r.locator('#weeklyBossMenu').click();assert(await r.locator('#weeklyBossDialog [data-weekly-op=join]').isDisabled());await r.locator('[data-weekly-close]').click();

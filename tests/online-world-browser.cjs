@@ -28,6 +28,8 @@ arrive('lobby',null);
   await p.route('https://**/*',route=>route.abort());
   await p.route('**/v1/**',async route=>{
    const pathname=new URL(route.request().url()).pathname;let body={};
+   if(pathname==='/v1/referrals'&&route.request().method()==='GET')
+    return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
    if(pathname==='/v1/me')body={character};
    else if(pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(pathname.endsWith('/online-state'))body=wire;
