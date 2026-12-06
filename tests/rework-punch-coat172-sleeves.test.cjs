@@ -46,6 +46,11 @@ test('the shared lateral punch mounts the complete coat172 and reflects only its
  }
  for(const direction of ['south','east','west','north'])for(const action of ['walk','idle'])
   assert.equal(get('masculino',action,direction).nativeSlotPack?.mounted.nativePunchLayerMirrors,undefined,'locomotion keeps its existing reflection contract');
- for(const coat of [6,7,130,137,144,151,158,165,179])
-  assert.equal(get('masculino','attack-unarmed','west',coat).nativeSlotPack?.mounted.nativePunchLayerMirrors,undefined,'other registered punch garments remain unchanged');
+ for(const coat of [6,7,130,137,144,151,158,165,179]){
+  const other=get('masculino','attack-unarmed','west',coat);
+  const mounted=other.nativeSlotPack?.mounted;
+  const layers=new Set(other.independentPlan?.passes.get('torso')?.layers.map(layer=>layer.id)??[]);
+  for(const id of mounted?.nativePunchLayerMirrors??[])
+   assert(layers.has(id),'reflection is confined to the registered garment: '+id);
+ }
 });

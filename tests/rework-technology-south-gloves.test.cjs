@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const h=require('./rework-audit-support.cjs');
-const load=require(h.path.join(h.ASSET_ROOT,'tools/rework-hd-test-loader.cjs')).create(h.ASSET_ROOT);
+const load=h.loadImage;
 const ready=h.ready();
 const IDs=[25,26,131,138,145,152,159,166,173,180];
 async function native(){

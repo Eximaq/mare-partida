@@ -12,7 +12,7 @@ import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js'
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {authDatabase,placeAtMerchant} from './auth-support.mjs';
+import {authDatabase,placeAtMerchant,seedKairoseki} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 async function actor(service:any,classId='sword'){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
@@ -39,7 +39,17 @@ test('achievement claims add talent points once, survive replay and reset withou
  const request=await a.input('achievement.claim',{achievementId:'level-0'});const results=await Promise.all([a.send(request),a.send(request)]);assert.deepEqual(results[0],results[1]);
  const after=await a.read();assert.equal(after.achievements.bonus,1);assert.equal(after.talents.earned,1);assert.equal(after.talents.revision,before.talents.revision+1);assert.equal(after.state.gold,before.state.gold);assert.equal(after.state.experience,before.state.experience);
  await assert.rejects(a.doit('achievement.claim',{achievementId:'level-0'}),{code:'achievement_already_claimed'});
- await a.doit('talents.commit',{build:{nodes:{'sword-0-0':1},keystone:null,ultimate:null}});await a.doit('talents.reset');assert.equal((await a.read()).talents.available,1);assert.deepEqual(await a.send(request),results[0]);
+ await a.doit('talents.commit',{build:{nodes:{'sword-0-0':1},keystone:null,ultimate:null}});
+ await seedKairoseki(pool,a.c.id,7);
+ await a.doit('kairoseki.buy',{product:'reset-talents'});
+ const reset=(await a.read()).originalInventory?.inventory.find((item:{def:number})=>item.def===253);
+ assert.ok(reset);
+ await a.doit('talents.reset',{itemId:reset.id});
+ const restored=await a.read();
+ assert.equal(restored.talents.available,1);
+ assert.equal(restored.state.gold,before.state.gold);
+ assert.equal(restored.state.experience,before.state.experience);
+ assert.deepEqual(await a.send(request),results[0]);
  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.achievement_claims')).rows[0].n,1);
 }));
 
@@ -130,13 +140,42 @@ test('migration reconstructs only authoritative receipts, visits and wealth with
  try{
   for(const name of (await readdir(source)).filter(n=>n<'0023'))await copyFile(new URL(name,source),join(dir,name));
   await authDatabase(async({service,pool})=>{
-   const a=await actor(service);await pool.query('UPDATE mare_game.character_progression SET level=100,gold=10000 WHERE character_id=$1',[a.c.id]);
-   for(const islandId of ['dawn','orange-town','orange-town','animais-raros'])await a.doit('world.travel',{islandId});await a.doit('world.return');
-   await a.doit('items.sell',{itemId:(await a.read()).originalInventory.inventory[0].id});await pool.query("INSERT INTO mare_game.contract_progress(character_id,contract_id,progress) VALUES($1,'bandit',5)",[a.c.id]);await a.doit('contract.claim',{contractId:'bandit'});
-   await pool.query('UPDATE mare_game.character_progression SET gold=0 WHERE character_id=$1',[a.c.id]);const before=await a.read();
-   const income=(await pool.query('SELECT COALESCE(sum(GREATEST(0,gold_delta)),0)::int n FROM mare_game.game_inventory_events WHERE character_id=$1',[a.c.id])).rows[0].n+125;
-   assert.deepEqual(await applyMigrations(pool),['0023_original_achievements.sql','0024_original_prison.sql','0025_original_dungeons.sql','0026_original_haki.sql','0027_original_hierarchy.sql','0028_original_fruits.sql','0029_original_profile.sql','0030_navigation_broadphase.sql','0031_navigation_terminal_edges.sql','0032_parties.sql','0033_navigation_memo.sql','0034_navigation_open_mask.sql','0035_skypiea_catalog.sql','0036_skypiea_map_refresh.sql','0037_achievement_only_talent_points.sql','0038_combat_action_compatibility.sql','0039_equipment_potential_compatibility.sql','0040_daily_contracts.sql', '0041_progression_hud_balance.sql', '0042_crews.sql', '0043_crew_professions.sql', '0044_social_contacts.sql', '0045_social_mail.sql', '0046_social_trade.sql', '0047_market.sql', '0048_merchant_potions.sql', '0049_market_wallet_grants.sql', '0050_character_xp_curve.sql', '0051_bounty_victories.sql', '0052_world_map_exports.sql', '0053_syrup_boundary.sql', '0054_akainu_weekly_boss.sql', '0055_prison_floor_rewards.sql', '0056_weekly_contracts.sql', '0057_crew_contribution_coins.sql', '0058_weekly_boss_loot.sql', '0059_boss_dungeon_rewards.sql','0060_attribute_builds.sql','0061_skypiea_multi_maps.sql','0062_enies_lobby.sql']);assert.deepEqual(await applyMigrations(pool),[]);const after=await a.read();assert.deepEqual(after.state,{...before.state,version:before.state.version+1,experience:"19036"});assert.deepEqual(after.originalInventory,{...before.originalInventory,manaPotions:0});assert.deepEqual(after.battle,before.battle);assert.deepEqual(after.talents,before.talents);
-   assert.deepEqual(after.achievements.records.islands,['animais-raros','dawn','orange-town']);assert.equal(after.achievements.records.coins,income);assert.equal(after.achievements.bonus,0);assert.equal(after.achievements.claimed.length,0);
+   const session=await service.login('historical-achiever@example.invalid','fixture');
+   const character=await service.createCharacter(session.token,{name:'Navegante',classId:'sword',factionId:'pirate'});
+   const id=character.id,hash='a'.repeat(64);
+   const receipt=async(result:object)=>{
+    const request=randomUUID();
+    await pool.query('INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4)',[id,request,hash,result]);
+    return request;
+   };
+   // The 0022 database predates today's online projections. Seed its actual
+   // receipt format and validate the backfill before applying any later migration.
+   for(const area of ['beach','orange','orange','rare'])await receipt({action:'world.travel',world:{area}});
+   await receipt({action:'world.preview',world:{area:'swamp'}});
+   const sale=await receipt({action:'items.sell'}),purchase=await receipt({action:'potions.buy'});
+   for(const [version,request,action,delta] of [[0,sale,'items.sell',62],[1,purchase,'potions.buy',-10]] as const)
+    await pool.query(`INSERT INTO mare_game.game_inventory_events
+      (character_id,request_id,version_before,action,rules_hash,before_hash,after_hash,gold_before,gold_delta,outcome)
+      VALUES($1,$2,$3,$4,$5,$5,$5,100,$6,'{}')`,[id,request,version,action,hash,delta]);
+   const contract=await receipt({action:'contract.claim'});
+   await pool.query(`INSERT INTO mare_game.contract_claims
+     (character_id,contract_id,request_id,version_before,experience_before,gold_before,experience_delta,gold_delta,rules_hash)
+     VALUES($1,'bandit',$2,2,0,0,10,125,$3)`,[id,contract,hash]);
+   await pool.query('UPDATE mare_game.character_progression SET level=100,gold=0 WHERE character_id=$1',[id]);
+   const snapshot=async()=>({
+    character:(await pool.query('SELECT * FROM mare_game.characters WHERE id=$1',[id])).rows,
+    progression:(await pool.query('SELECT * FROM mare_game.character_progression WHERE character_id=$1',[id])).rows,
+    receipts:(await pool.query('SELECT * FROM mare_game.character_commands WHERE character_id=$1 ORDER BY request_id',[id])).rows,
+   });
+   const before=await snapshot();
+   const migration='0023_original_achievements.sql';
+   await copyFile(new URL(migration,source),join(dir,migration));
+   assert.deepEqual(await applyMigrations(pool,dir),[migration]);
+   assert.deepEqual(await applyMigrations(pool,dir),[]);
+   assert.deepEqual(await snapshot(),before);
+   assert.deepEqual((await pool.query('SELECT island_id FROM mare_game.achievement_visits WHERE character_id=$1 ORDER BY island_id',[id])).rows.map(row=>row.island_id),['animais-raros','dawn','orange-town']);
+   assert.deepEqual((await pool.query('SELECT coins,kills,peak_power FROM mare_game.achievement_progress WHERE character_id=$1',[id])).rows,[{coins:187,kills:0,peak_power:0}]);
+   assert.equal((await pool.query('SELECT count(*)::int AS n FROM mare_game.achievement_claims WHERE character_id=$1',[id])).rows[0].n,0);
   },dir);
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-achievement-migrations-')));await rm(dir,{recursive:true,force:true});}
 });

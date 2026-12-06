@@ -1,20 +1,36 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {createRequire} from 'node:module';import {mkdir,readdir,copyFile} from 'node:fs/promises';import {join,resolve} from 'node:path';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {mkdtemp,rm} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {authDatabase} from './auth-support.mjs';import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
-const world=createRequire(import.meta.url)('../../world-catalog.cjs').load();
+import {copyMapMigrations} from './historical-map-migrations.mjs';
 test('mask acceleration upgrade preserves all state and only promotes the audited world hash once',async()=>{
- const directory=resolve('infra/local/capacity/migrations-'+randomUUID());await mkdir(directory,{recursive:true});
- for(const name of await readdir('apps/game-server/migrations'))if(/^\d{4}_.+\.sql$/.test(name)&&name.slice(0,4)<='0033')await copyFile(join('apps/game-server/migrations',name),join(directory,name));
- await authDatabase(async f=>{
-  const ids:string[]=[];for(let i=0;i<2;i++){const s=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(s.token,{name:'Upgrade '+i,classId:'sword',factionId:'pirate'}),lease=await f.service.acquireControl(s.token,c.id);await f.service.command(s.token,c.id,{requestId:randomUUID(),expectedVersion:0,control:lease,action:'world.initialize',payload:{}});ids.push(c.id);}
-  await f.pool.query('UPDATE mare_game.character_world SET rules_hash=$2 WHERE character_id=$1',[ids[0],'2a2da1585a641e586ade3e544c858a3e630af3f93691fd00a84e7434bb7ce27c']);
-  await f.pool.query('UPDATE mare_game.character_world SET rules_hash=$2 WHERE character_id=$1',[ids[1],'a'.repeat(64)]);
-  const read=async()=>({worlds:(await f.pool.query('SELECT character_id,x,y,path,speed,direction,started_at,motion_until FROM mare_game.character_world ORDER BY character_id')).rows,characters:(await f.pool.query('SELECT * FROM mare_game.characters ORDER BY id')).rows,progression:(await f.pool.query('SELECT character_id,level,experience,gold,level_start_experience FROM mare_game.character_progression ORDER BY character_id')).rows});
-  const before=await read();await applyMigrations(f.pool);
-  const hashes=(await f.pool.query('SELECT character_id,rules_hash FROM mare_game.character_world')).rows;
-  assert.equal(hashes.find(r=>r.character_id===ids[0]).rules_hash,world.rulesHash);assert.equal(hashes.find(r=>r.character_id===ids[1]).rules_hash,'a'.repeat(64));assert.deepEqual(await read(),before);
-  assert.equal((await f.pool.query("SELECT count(*)::int n FROM mare_game.character_progression WHERE xp_boost_until IS NOT NULL")).rows[0].n,0);
-  await applyMigrations(f.pool);assert.deepEqual(await read(),before);
- },directory);
+ const directory=await mkdtemp(join(tmpdir(),'mare-cycle-migration-'));
+ const source=new URL('../../apps/game-server/migrations/',import.meta.url);
+ try {
+  await copyMapMigrations(source,directory,'0000','0033');
+  await authDatabase(async f=>{
+   // Seed the historical position directly. Today's world command projects tables introduced after this migration.
+   const hashes=['2a2da1585a641e586ade3e544c858a3e630af3f93691fd00a84e7434bb7ce27c','a'.repeat(64)];
+   const ids:string[]=[];
+   for(const [index,hash] of hashes.entries()){
+    const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
+    const character=await f.service.createCharacter(login.token,{name:'Upgrade '+index,classId:'sword',factionId:'pirate'});
+    ids.push(character.id);
+    await f.pool.query(`INSERT INTO mare_game.character_world
+     (character_id,rules_hash,map_id,x,y,speed,started_at,motion_until)
+     VALUES($1,$2,'lobby',1000,800,160,now(),now())`,[character.id,hash]);
+   }
+   const read=async()=>({worlds:(await f.pool.query('SELECT character_id,x,y,path,speed,direction,started_at,motion_until FROM mare_game.character_world ORDER BY character_id')).rows,characters:(await f.pool.query('SELECT * FROM mare_game.characters ORDER BY id')).rows,progression:(await f.pool.query('SELECT character_id,level,experience,gold,level_start_experience FROM mare_game.character_progression ORDER BY character_id')).rows});
+   const before=await read();
+   await copyMapMigrations(source,directory,'0033','0034');
+   assert.deepEqual(await applyMigrations(f.pool,directory),['0034_navigation_open_mask.sql']);
+   const updated=(await f.pool.query('SELECT character_id,rules_hash FROM mare_game.character_world')).rows;
+   assert.equal(updated.find(r=>r.character_id===ids[0]).rules_hash,'65fb208ce5f01adaf0c10618c31efab2d7270e0fae5b44c35dae782ca8235189');assert.equal(updated.find(r=>r.character_id===ids[1]).rules_hash,hashes[1]);assert.deepEqual(await read(),before);
+   assert.equal((await f.pool.query(`SELECT count(*)::int n FROM information_schema.columns
+     WHERE table_schema='mare_game' AND table_name='character_progression' AND column_name='xp_boost_until'`)).rows[0].n,0);
+   assert.deepEqual(await applyMigrations(f.pool,directory),[]);assert.deepEqual(await read(),before);
+  },directory);
+ } finally {
+  await rm(directory,{recursive:true,force:true});
+ }
 });
 import {tickPartyBattles} from '../../apps/game-server/src/characters/party-worker.js';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';

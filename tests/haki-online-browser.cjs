@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const forge=require('../forge-system.js'),catalog=require('../item-catalog.js').create({forge,prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')});
 const chars=require('../character-system.js'),birth=require('../character-catalog.js').create({characters:chars});
+const kingdomWar=require('../kingdom-war.js');
 const make=(def,id)=>forge.normalizeItem({def,id,level:1,plus:0,rarity:'common',locked:false,obtainedAt:1},catalog.items,()=>0);
 const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',classId:'sword',factionId:'pirate'};
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
@@ -32,9 +33,12 @@ for(const branch of H.progression.ids)wire.originalInventory.inventory.push({...
  await p.route('https://**/*',r=>r.abort());
  await p.route('**/v1/**',async route=>{
   const url=new URL(route.request().url());let body={};
+  if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+   return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
   if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
   else if(url.pathname.endsWith('/game-catalog'))body=catalog;
   else if(url.pathname.endsWith('/online-state')){refreshFighter();wire.combatPreview.stats=H.stats(wire.combatPreview.stats,base(),wire.haki.runtime);body=wire;}
+  else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')body=kingdomWar.project(null,Date.now());
   else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
   else if(url.pathname.endsWith('/commands')){
    const v=route.request().postDataJSON();sent.push(v);assert(['haki.unlock','haki.invest','haki.configure','haki.toggle','haki.cast','world.travel','world.return'].includes(v.action));

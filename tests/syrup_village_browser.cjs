@@ -50,17 +50,23 @@ function instrument(source){
  fight(){const kills=game.stats.kills,hunts=game.hunts.areas.syrup.kills;autoPlay=true;autoSkills=false;
   let steps=0;for(;steps<600&&game.stats.kills===kills;steps++)this.step(.05);
   this.stop();saveGame();return {steps,kills:game.stats.kills-kills,hunts:game.hunts.areas.syrup.kills-hunts,respawns:{...game.hunts.areas.syrup.respawns}};},
- depthFixture(){const n=navigator(),probe=document.createElement('canvas');probe.width=48;probe.height=120;const c=probe.getContext('2d');let paintCalls=[];
+ depthFixture(modular=false){const n=navigator(),probe=document.createElement('canvas');probe.width=48;probe.height=120;const c=probe.getContext('2d');let paintCalls=[];
   const originalDraw=c.drawImage.bind(c);c.drawImage=function(image,...args){paintCalls.push({newScene:image===MareSyrup.prepare(),natural:[image.naturalWidth,image.naturalHeight],smooth:this.imageSmoothingEnabled,quality:this.imageSmoothingQuality});return originalDraw(image,...args);};
-  const covered=(r,p)=>{paintCalls=[];c.clearRect(0,0,48,120);c.save();c.translate(24-p.x,112-p.y);MareWorldDepth.draw(c,r,[{...p,visualHeight:74,visualWidth:74}]);c.restore();
+  const covered=(r,p)=>{
+   if(modular)MareSyrupModular.ground(c,{x:p.x-24,y:p.y-112,width:48,height:120},48,120,world.time,true);
+   paintCalls=[];c.clearRect(0,0,48,120);c.save();c.translate(24-p.x,112-p.y);
+   if(modular)MareSyrupModular.prop(c,r,world.time,true);
+   else MareWorldDepth.draw(c,r,[{...p,visualHeight:74,visualWidth:74}]);
+   c.restore();
    const pixels=c.getImageData(12,32,24,68).data;let count=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>0)count++;return count;};
-  for(const r of MareWorldDepth.regions('syrup').filter(r=>r.tall)){
+  for(const r of (modular?MareSyrupModular.props():MareWorldDepth.regions('syrup')).filter(r=>r.tall)){
    let behind=null,pixels=0;
    for(let y=r.base-8;y>Math.max(r.y+8,r.base-100)&&!behind;y-=8)for(let x=r.x+8;x<r.x+r.w-8&&!behind;x+=8){const p={x,y};
     if(n.walkable(x,y)&&MareWorld.occluded(p,[r],74,74)&&(pixels=covered(r,p))>40&&n.path(world.hero,p).length)behind=p;}
    if(!behind)continue;let front=null;
    for(let y=r.base+24;y<r.base+160&&!front;y+=8)for(let x=r.x-32;x<r.x+r.w+32&&!front;x+=8){const p={x,y};
     if(n.walkable(x,y)&&!MareWorld.occluded(p,[r],74,74)&&n.path(behind,p).length)front=p;}
+   if(front&&modular)return {id:r.id,behind,front,pixels,paintCalls:paintCalls.slice()};
    if(front){const behindCalls=paintCalls.slice();paintCalls=[];MareWorldDepth.draw(c,r,[]);const emptyDraws=paintCalls.length;
     paintCalls=[];MareWorldDepth.draw(c,r,[{...front,visualHeight:74,visualWidth:74}]);
     return {id:r.id,type:r.type,assetId:r.assetId||null,behind,front,pixels,paintCalls:behindCalls,emptyDraws,frontDraws:paintCalls.length};}
@@ -71,14 +77,14 @@ function instrument(source){
    camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');
   }finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const syrupDepthDraw=MareWorldDepth.draw;
- MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__syrupQA;
+ const syrupDepthDraw=MareSyrupModular.prop;
+ MareSyrupModular.prop=function(c,p,...rest){const q=window.__syrupQA;
   const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false}:null;if(event)q.events.push(event);
   let sample=null;
   if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
    const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
    if(w>0&&h>0){event.sample={x,y,w,h};sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}}
-  const drawn=syrupDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
+  const drawn=syrupDepthDraw.call(this,c,p,...rest);if(event)event.drawn=!!drawn;
   if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
    for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
    event.changedHeroPixels=changed;}
@@ -254,11 +260,16 @@ function assertWalk(w,label){
   await shot('syrup-pier-from-square');
 
   phase='scenery depth';await readyHero('before depth');
-  const depth=await page.evaluate(()=>__syrupQA.depthFixture());assert(depth.pixels>40,'the painted silhouette must visibly cover the behind fixture');
-  results.depth=depth;depth.frames=[];
-  assert.equal(depth.type,'syrup');assert.equal(depth.assetId,null);
-  assert(depth.paintCalls.length&&depth.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth&&call.quality==='high'),'occlusion must crop the new painting at full source detail');
-  assert.equal(depth.emptyDraws,0,'the painting must not be redrawn when no actor is behind it');assert.equal(depth.frontDraws,0,'a front actor must not receive an opaque scenery redraw');
+  const fallback=await page.evaluate(()=>__syrupQA.depthFixture());
+  assert(fallback.pixels>40,'the fallback silhouette must visibly cover the behind fixture');
+  assert.equal(fallback.type,'syrup');assert.equal(fallback.assetId,null);
+  assert(fallback.paintCalls.length&&fallback.paintCalls.every(call=>call.newScene&&call.natural[0]===paintedArt.width&&call.natural[1]===paintedArt.height&&call.smooth&&call.quality==='high'),'fallback occlusion must crop the painting at full source detail');
+  assert.equal(fallback.emptyDraws,0,'the fallback painting must not redraw with no actor behind it');
+  assert.equal(fallback.frontDraws,0,'a front actor must not receive an opaque fallback redraw');
+  assert.equal(await page.evaluate(()=>MareSyrupModular.state()),'ready');
+  const depth=await page.evaluate(()=>__syrupQA.depthFixture(true));
+  assert(depth.pixels>40&&depth.paintCalls.some(call=>!call.newScene),'the real frame uses modular scenery to cover an actor behind it');
+  results.fallbackDepth=fallback;results.depth=depth;depth.frames=[];
   for(const side of ['behind','front']){
    const route=await page.evaluate(point=>__syrupQA.walk(point),depth[side]);assertWalk(route,'depth '+side);
    await readyHero('depth '+side);

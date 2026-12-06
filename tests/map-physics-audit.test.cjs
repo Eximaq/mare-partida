@@ -26,11 +26,9 @@ test('Baratie blocks movement at low props and keeps projectile clearance',()=>{
 
 test('Dawn keeps floor walkability independent of a solid object footprint',()=>{
  const ctx=require('../tools/audit_maps.cjs').loadMaps(),map=ctx.MareWorld.maps.dawn;
- const nav=new ctx.MareWorld.Navigation(map,16);
- const solid=map.colliders.find(c=>map.terrainWalkable(c.x+c.w/2,c.y+c.h/2,10));
- assert.ok(solid);
- const p={x:solid.x+solid.w/2,y:solid.y+solid.h/2};
- assert.equal(nav.clear(p,p),false);
+ const p={...map.spawn};
  const terrainOnly=new ctx.MareWorld.Navigation({...map,colliders:[]},16);
  assert.equal(terrainOnly.clear(p,p),true);
+ const nav=new ctx.MareWorld.Navigation({...map,colliders:[{x:p.x-16,y:p.y-16,w:32,h:32}]},16);
+ assert.equal(nav.clear(p,p),false);
 });

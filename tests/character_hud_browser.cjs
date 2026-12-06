@@ -1,7 +1,24 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{chromium}=require('playwright');
 const base=process.env.MARE_TEST_URL||'http://127.0.0.1:8165/',out=process.env.MARE_QA_DIR||require('node:os').tmpdir();
-const hook="  window.__hudQA={get game(){return game},get world(){return world},updateUI,stats:getDerived,refresh(){updateUI();renderPortrait();drawWorld();presentWorld()},mapPortraitMatches(){const target=$('wantedPortrait'),worldBefore=lobby96.worldVisual()?.key;renderPortrait();const worldAfter=lobby96.worldVisual()?.key;const canvas=Object.assign(document.createElement('canvas'),{width:target.width,height:target.height});const drawn=lobby96.draw(canvas.getContext('2d'),game,{scene,action:'idle',direction:'south',time:0,x:canvas.width/2,y:canvas.height-12,worldView:true,consumer:'world'});return {drawn,identical:canvas.toDataURL()===target.toDataURL(),worldUnchanged:worldBefore===worldAfter}},portraitState(){renderPortrait();const s=lobby96.snapshot();return {last:[s.defaultHD?.last,s.nativeHD?.last].find(p=>p?.consumer==='wantedPortrait'&&p.state==='rendered')}},save:saveGame,enterHunt,returnLobby,openPanel,promote:promoteHierarchy,equipHead(){game.equipment.head=newItem(itemDefs[129]);updateUI();renderPortrait()}};\n  window.__mareDiagnostics=";
+const hook=`  window.__hudQA={get game(){return game},get world(){return world},updateUI,stats:getDerived,
+ refresh(){updateUI();renderPortrait();drawWorld();presentWorld()},
+ mapPortraitMatches(){
+  const target=$('wantedPortrait'),worldBefore=lobby96.worldVisual()?.key;
+  renderPortrait();
+  const canvas=Object.assign(document.createElement('canvas'),{width:target.width,height:target.height});
+  const player={...game,equipment:{...game.equipment}};
+  delete player.equipment.weapon;
+  const drawn=lobby96.drawWorldVisual(canvas.getContext('2d'),{
+   action:'idle',direction:'south',time:0,progress:0,scale:192/46,
+   x:canvas.width/2,y:canvas.height-12,consumer:'wantedPortrait'
+  },player,{publish:false});
+  return {drawn,identical:canvas.toDataURL()===target.toDataURL(),worldUnchanged:worldBefore===lobby96.worldVisual()?.key};
+ },
+ portraitState(){renderPortrait();const s=lobby96.snapshot();return {last:[s.defaultHD?.last,s.nativeHD?.last].find(p=>p?.consumer==='wantedPortrait'&&p.state==='rendered')}},
+ save:saveGame,enterHunt,returnLobby,openPanel,promote:promoteHierarchy,
+ equipHead(){game.equipment.head=newItem(itemDefs[129]);updateUI();renderPortrait()}
+ };\n  window.__mareDiagnostics=`;
 (async()=>{await fs.mkdir(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{
  const ctx=await browser.newContext({viewport:{width:1366,height:768}}),p=await ctx.newPage(),errors=[],missing=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&/character-hud|Alabasta/.test(r.url()))missing.push(r.url())});
@@ -72,7 +89,7 @@ const hook="  window.__hudQA={get game(){return game},get world(){return world},
   assert.equal(await p.evaluate(()=>JSON.stringify(__hudQA.game.equipment.head)),headBefore,'visual fallback must not remove the equipped helmet');assert.deepEqual(await p.evaluate(()=>__hudQA.stats()),appearanceStats,'cosmetic visibility must not affect gameplay stats');assert.equal(await p.evaluate(()=>MareHeadgear.hidden(__hudQA.game)),hide);
 
   const comparison=await p.evaluate(()=>__hudQA.mapPortraitMatches());
-  assert.deepEqual(comparison,{drawn:true,identical:true,worldUnchanged:true},'the HUD uses the actual South map frame');
+  assert.deepEqual(comparison,{drawn:true,identical:true,worldUnchanged:true},'the HUD renders the disarmed South pose without changing the world pose');
   await p.screenshot({path:path.join(out,'hud-appearance-'+gender+'-'+hide+'.png')});
  }
  for(const gender of ['masculino','feminino']){

@@ -243,7 +243,7 @@ test('female sword uses all six independent pants without replacing its weapon s
  }
 });
 
-test('helmet 19 hides original and wavy hair independently of color and restores it when hidden',async()=>{
+test('helmet 19 preserves visible male hair and covers female hair until removed',async()=>{
  const {make,cv}=require('./rework-integration-support.cjs'),api=make();
  await api.ready;
  const options={action:'idle',direction:'south',x:100,y:145};
@@ -258,8 +258,10 @@ test('helmet 19 hides original and wavy hair independently of color and restores
     return Buffer.from(ctx.getImageData(0,0,200,200).data);
    }finally{prepared.release();}
   };
-  assert((await render('pink',true)).equals(await render('silver',true)),gender+'/'+hairStyle);
+  const pink=await render('pink',true),silver=await render('silver',true);
+  assert.equal(pink.equals(silver),gender==='feminino',gender+'/'+hairStyle);
   assert(!(await render('pink',false)).equals(await render('silver',false)),gender+'/'+hairStyle);
+  if(gender==='masculino')assert(pink.equals(await render('pink',false)),'automatically hidden helmet preserves the male portrait');
  }
 });
 

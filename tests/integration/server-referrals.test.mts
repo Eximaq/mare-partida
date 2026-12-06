@@ -59,7 +59,7 @@ test('verified referrals qualify once per account and deliver the three mileston
     assert.equal(link.origin,origin);
     assert.equal(link.pathname,'/online/');
     const code=link.searchParams.get('ref')!;
-    assert.match(code,/^[a-f0-9]{32}$/);
+    assert.equal(code,'Capitã');
     await assert.rejects(captain.act('referral.claim',{milestone:5}),{code:'referral_not_qualified'});
     await signup(inviter,code);
     await provider.login('provider-only@example.invalid','fixture');

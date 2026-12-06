@@ -44,8 +44,12 @@ function instrument(source){
  approachReturn(){const r=activeMap().returnPoint,n=navigator();
   const p=[[96,0],[-96,0],[0,-96],[0,96]].map(([dx,dy])=>({x:r.x+dx,y:r.y+dy})).find(p=>n.walkable(p.x,p.y)&&n.clear(p,r)&&n.path(world.hero,p).length);
   if(!p)throw Error('No accessible return marker approach');return this.walk(p);},
- returnScreen(){this.snap();const p=activeMap().returnPoint,r=canvas.getBoundingClientRect(),s=camera.worldToScreen(p.x,p.y);
-  return {x:r.left+s.x*r.width/W,y:r.top+s.y*r.height/H};},
+ returnScreen(){this.snap();const p=activeMap().returnPoint,r=canvas.getBoundingClientRect(),offset=p.radius*.65;
+  const points=[[0,0],[0,-offset],[-offset,0],[offset,0],[0,offset]].map(([dx,dy])=>{
+   const s=camera.worldToScreen(p.x+dx,p.y+dy),x=r.left+s.x*r.width/W,y=r.top+s.y*r.height/H;
+   return {x,y,hitId:document.elementFromPoint(x,y)?.id};
+  });
+  return points.find(p=>p.hitId==='worldCanvas')||points[0];},
  stageCombat(){this.stop();const m=world.mobs.find(m=>m.alive&&m.hp>0);if(!m)throw Error('No live Arlong opponent');
   const n=navigator(),p=[[-48,0],[48,0],[0,48],[0,-48]].map(([dx,dy])=>({x:m.x+dx,y:m.y+dy})).find(p=>n.walkable(p.x,p.y)&&n.clear(p,m));
   if(!p)throw Error('No walkable combat fixture');Object.assign(world.hero,p);m.attackClock=10;this.snap();return m.spawnId;},
@@ -119,7 +123,7 @@ function assertWalk(w,label){
    await next.route('**/game.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:instrument(await response.text())});});
    return next;
   };
-  let context=await browser.newContext({viewport:{width:1366,height:768},deviceScaleFactor:1});page=await preparePage(context);
+  let context=await browser.newContext({viewport:{width:1366,height:768},deviceScaleFactor:1,serviceWorkers:'block'});page=await preparePage(context);
   const ready=()=>page.waitForFunction(()=>window.__arlongQA?.game&&__arlongQA.writer.owner&&__arlongQA.state()==='ready',null,{timeout:60000});
   const readyHero=async label=>{
    const before=await page.evaluate(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return {state:v?.state,displayed:v?.displayed||null,preparation:v?.preparation};});
@@ -157,6 +161,7 @@ function assertWalk(w,label){
    phase=label+' return';const approach=await page.evaluate(()=>__arlongQA.approachReturn());assertWalk(approach,label+' return approach');
    const point=await page.evaluate(()=>__arlongQA.returnScreen()),viewport=page.viewportSize();
    assert(point.x>=0&&point.x<viewport.width&&point.y>=0&&point.y<viewport.height,'the real return marker must be visible for clicking');
+   assert.equal(point.hitId,'worldCanvas',label+' return marker: '+JSON.stringify(point));
    await page.mouse.click(point.x,point.y);
    const returned=await page.evaluate(()=>{const q=__arlongQA;let steps=0;for(;steps<400&&__mareDiagnostics().map.id!=='lobby';steps++)q.step(.05,false);q.snap();return {map:__mareDiagnostics().map.id,steps};});
    assert.equal(returned.map,'lobby',label+' marker click must walk to the exit and return to the port');await ready();return returned;
@@ -284,12 +289,11 @@ function assertWalk(w,label){
   const combat=await page.evaluate(()=>__arlongQA.fight());assert(combat.kills>0&&combat.hunts===combat.kills,'combat must update both the general and Arlong hunt ledgers');assert(combat.respawns[opponent]>0,'the defeated stable slot must retain its respawn deadline');results.combat={opponent,...combat};
   phase='save reload';const saved=await page.evaluate(()=>{const q=__arlongQA;q.save();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.arlong.kills,respawns:{...q.game.hunts.areas.arlong.respawns}};});
   await page.reload({waitUntil:'domcontentloaded'});await ready();
-  await page.waitForFunction(()=>globalThis.MareArlongPark?.state()==='ready',null,{timeout:60000});
   const reloaded=await page.evaluate(()=>{const q=__arlongQA;q.stop();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.arlong.kills,respawns:{...q.game.hunts.areas.arlong.respawns}};});
   assert.deepEqual(reloaded,saved,'reload must retain the current area, kills and original slot deadlines');results.reload=true;
 
   phase='mobile DPR 2';const storageState=await context.storageState();await context.close();
-  context=await browser.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true,storageState});page=await preparePage(context);
+  context=await browser.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,isMobile:true,hasTouch:true,storageState,serviceWorkers:'block'});page=await preparePage(context);
   await page.goto(runtimeUrl,{waitUntil:'domcontentloaded'});await ready();
   assert.equal(await page.evaluate(()=>devicePixelRatio),2,'mobile must run at actual DPR 2, not only a smaller desktop viewport');
   const mobileSave=await page.evaluate(()=>{const q=__arlongQA;q.stop();return {area:q.game.area,kills:q.game.stats.kills,huntKills:q.game.hunts.areas.arlong.kills,respawns:{...q.game.hunts.areas.arlong.respawns}};});
@@ -308,7 +312,7 @@ function assertWalk(w,label){
   assert.deepEqual(results.mobile.screenshot,[786,1704],'the mobile evidence must contain the actual DPR 2 screenshot');
   await tour('mobile');results.mobileReturn=await returnByClick('mobile');
   phase='failed atlas fallback';
-  await page.route('**/'+modularAssets+'atlas.json',route=>route.abort('failed'));
+  await page.route(url=>url.pathname.endsWith('/'+modularAssets+'atlas.json'),route=>route.abort('failed'));
   await page.reload({waitUntil:'domcontentloaded'});await ready();await travel({fallback:true});
   const fallbackRoute=await page.evaluate(()=>__arlongQA.district('palacio'));assertWalk(fallbackRoute,'failed atlas fallback');
   results.fallback={frame:await page.evaluate(()=>__arlongQA.renderSources()),route:fallbackRoute,returnByClick:await returnByClick('fallback')};

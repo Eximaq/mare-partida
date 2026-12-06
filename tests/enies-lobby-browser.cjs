@@ -44,7 +44,7 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
   const openMap=async()=>{await page.locator('#mainMenu [data-panel=modes]').click();await page.locator('[data-quick-mode=map]').click();await page.locator('[data-voyage-region=enies-lobby]').click();};
   const travel=async(id,type)=>{
    await openMap();await page.locator('[data-island='+id+']').click();
-   await page.waitForFunction(type=>document.querySelector('[data-expedition-monster="'+type+'"]')?.dataset.ready==='true',type);
+   await page.locator('[data-monster-id="'+type+'"] [data-voyage-portrait]').evaluate(img=>img.decode());
    await page.locator('[data-travel-area='+id+']').click();
    await page.waitForFunction(({id,type})=>__mareDiagnostics().map.id===id&&__eniesQA.state()==='ready'&&MareSpriteCombatV2.status(type,'idle','south')==='ready',{id,type},{timeout:60000});
    await page.evaluate(()=>__eniesQA.stop());
@@ -62,7 +62,7 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
   await page.evaluate(()=>{__eniesQA.stop();__eniesQA.fixture(94);});await openMap();
   assert.equal(await page.locator('[data-island]').count(),5);
   await page.locator('[data-island=enies-lobby-01]').click();assert(await page.locator('[data-travel-area=enies-lobby-01]').isDisabled(),'below level95 cannot travel');
-  await page.waitForFunction(()=>document.querySelector('[data-expedition-monster=fukurou]')?.dataset.ready==='true');
+  await page.locator('[data-monster-id=fukurou] [data-voyage-portrait]').evaluate(img=>img.decode());
   await panelFits();await screenshot('enies-five-destinations');await page.locator('#closePanel').click();
   await page.evaluate(()=>__eniesQA.fixture(110,true));
   for(const [id,type,level]of cases){

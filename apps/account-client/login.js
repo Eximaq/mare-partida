@@ -6,7 +6,7 @@
     working = false;
   const params = new URL(location.href).searchParams;
   const referralKey = "mare-signup-referral";
-  const validReferral = value => /^[a-f0-9]{32}$/.test(value || "");
+  const validReferral = value => /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '_-]{0,39}(?:~[a-f0-9]{32})?$/u.test(value || "");
   const openedReferral = params.get("ref");
   let referral = validReferral(openedReferral) ? openedReferral : null;
   try {

@@ -46,10 +46,10 @@ lobby96.draw=function(ctx,p,o){const drawn=qaWorldDraw(ctx,p,o);if(o.consumer===
 assert(source.includes('  window.__mareDiagnostics='));const routed=source.replace('  window.__mareDiagnostics=',hook+'\n  window.__mareDiagnostics=').replace('function drawPaperDoll(c,x,y,action,direction,time,scale=null,progress=null,timing=null,worldView=false){','function drawPaperDoll(c,x,y,action,direction,time,scale=null,progress=null,timing=null,worldView=false){if(window.__nativeQAPose){action=__nativeQAPose.action;direction=__nativeQAPose.direction;progress=__nativeQAPose.progress;}');await route.fulfill({response,body:routed});});
 await page.route('**/paper-doll-96-lobby.js*',async route=>{
  const response=await route.fetch(),js=await response.text();
- const marker='const source=selectWorldHDOnly(nativeHD,weaponCatalog,snapshot,options);';
+ const marker='const source=selectWorldHDOnly(nativeHD,weaponCatalog,player,options);';
  assert(js.includes(marker),'Expected the world pose resolver');
  const capture=`if(source){const records=globalThis.__nativeWorldRecords??=new Map();
-  const held=snapshot.equipment?.weapon?.def,model=weaponCatalog.items.find(w=>w.itemId===held);
+  const held=player.equipment?.weapon?.def,model=weaponCatalog.items.find(w=>w.itemId===held);
   records.set(source.id,{body:source.body??source.base?.body,registeredAttack:model?.attackAction||(held!=null?nativeHD.attackActionFor?.(held):null),action:source.resolvedAction??source.action,direction:source.direction,
    weapon:source.slotRoutes?.weapon?.item??source.item??source.equipment?.weapon??source.plan?.item??null});}`;
  await route.fulfill({response,body:js.replace(marker,marker+capture)});

@@ -69,7 +69,13 @@ test('raising referral qualification to level 50 preserves historical qualificat
         rewards:(await pool.query('SELECT * FROM mare_game.account_kairoseki ORDER BY account_id')).rows,
       });
       const before=await snapshot();
-      assert.deepEqual(await applyMigrations(pool),[migration]);
+      assert.match(new URL((await service.referralState(owner.token)).link).searchParams.get('ref')!, /^[a-f0-9]{32}$/);
+      assert.deepEqual(await applyMigrations(pool),[
+        migration,
+        '0114_referral_alias.sql',
+        '0115_character_referral_aliases.sql',
+      ]);
+      assert.equal(new URL((await service.referralState(owner.token)).link).searchParams.get('ref'), 'Capitã');
       assert.deepEqual(await snapshot(),before,'qualification timestamps, claim receipts and delivered VIP remain unchanged');
       assert.deepEqual(await applyMigrations(pool),[]);
       await pool.query(await readFile(new URL(migration,source),'utf8'));

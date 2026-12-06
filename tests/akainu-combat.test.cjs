@@ -7,7 +7,21 @@ const actor=(id,x,y)=>({id,connected:true,hero:{x,y},b:{hp:1000},stats:{maxHP:10
 function boss(){assert.equal(typeof A.create,'function','Akainu combat has not been implemented');return A.create({id:'boss',x:300,y:300,profile,now:1000});}
 function step(b,actors,at,dt=.05){return A.step(b,actors,{nav,now:at,dt});}
 test('Akainu starts idle and never creates its own map spawn',()=>{const b=boss();assert.equal(b.source,'weekly-boss');assert.equal(b.hp,10000);assert.equal(b.action,null);assert.equal(step(b,[],1050).length,0);assert.equal(b.action,null);});
-test('a magma punch has windup, one hit, and recovery rather than per-frame damage',()=>{const b=boss(),a=actor('a',320,300);let hits=[];for(let t=1050;t<=2500;t+=50)hits.push(...step(b,[a],t));assert.equal(hits.length,1);assert.equal(hits[0].targetId,'a');assert.equal(hits[0].kind,'punch');assert.equal(b.hp,10000);});
+test('each magma punch has windup, one hit and recovery rather than per-frame damage',()=>{
+ const b=boss(),a=actor('a',320,300);
+ assert.deepEqual(step(b,[a],1050),[]);
+ const first={...b.action};
+ const hits=[];
+ for(let t=1100;t<=2500;t+=50){
+  for(const hit of step(b,[a],t))hits.push({...hit,at:t});
+ }
+ assert.equal(hits.length,2);
+ assert.equal(new Set(hits.map(hit=>hit.attackId)).size,2);
+ assert(hits.every(hit=>hit.targetId==='a'&&hit.kind==='punch'));
+ assert.equal(hits[0].at,first.impactAt);
+ assert(hits[1].at>first.endAt);
+ assert.equal(b.hp,10000);
+});
 test('an area cast warns before impact and hits each eligible nearby actor only once',()=>{const b=boss(),actors=[actor('a',320,300),actor('b',340,300),actor('far',700,700)];b.nextAoeAt=1000;assert.deepEqual(step(b,actors,1050),[]);assert.equal(b.action.kind,'aoe');assert.equal(b.telegraph.radius,120);let hits=[];for(let t=1100;t<=2600;t+=50)hits.push(...step(b,actors,t));assert.deepEqual(hits.map(h=>h.targetId).sort(),['a','b']);assert.equal(new Set(hits.map(h=>h.attackId)).size,1);});
 test('walking outside the fixed warning area avoids the AoE',()=>{const b=boss(),a=actor('a',320,300);b.nextAoeAt=1000;step(b,[a],1050);a.hero.x=600;let hits=[];for(let t=1100;t<=2400;t+=50)hits.push(...step(b,[a],t));assert.equal(hits.length,0);});
 test('dead, disconnected and obstructed actors cannot receive a hit',()=>{const b=boss(),a=actor('a',320,300);b.nextAoeAt=1000;step(b,[a],1050);a.connected=false;assert.equal(step(b,[a],2200).length,0);assert.equal(b.action,null);});

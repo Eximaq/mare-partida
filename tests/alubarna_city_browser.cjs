@@ -129,14 +129,14 @@ function instrument(source){
    camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');
   }finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const alubarnaDepthDraw=MareWorldDepth.draw;
- MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__alubarnaCityQA;
+ const alubarnaDepthDraw=MareAlubarnaLiving.prop;
+ MareAlubarnaLiving.prop=function(c,p,...rest){const q=window.__alubarnaCityQA;
   const event=q.tracking&&c===q.context?{kind:'scenery',id:p.id,drawn:false}:null;if(event)q.events.push(event);
   let sample=null;
   if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
    const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
    if(w>0&&h>0){event.sample={x,y,w,h};sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}}
-  const drawn=alubarnaDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
+  const drawn=alubarnaDepthDraw.call(this,c,p,...rest);if(event)event.drawn=!!drawn;
   if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
    for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
    event.changedHeroPixels=changed;}
@@ -302,6 +302,7 @@ function assertWalk(w,label){
    results.exactRoutes.push({id,source:{x,y},...route});
   }
   phase='scenery depth';await readyHero('before depth');
+  assert.equal(await page.evaluate(()=>MareAlubarnaLiving.state()),'ready','the real frame must use the modular arch');
   const depth=await page.evaluate(()=>__alubarnaCityQA.depthFixture());assert(depth.pixels>40,'the painted silhouette must visibly cover the behind fixture');
   results.depth=depth;depth.frames=[];
   assert.equal(depth.type,'alubarna-city');assert.equal(depth.assetId,null);

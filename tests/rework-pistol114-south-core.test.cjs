@@ -11,7 +11,7 @@ test('pistol 114 keeps each original coat waist during the raised recoil',async(
  for(const item of [6,7,130,137,144,151,158,165,172,179]){
   const q=await H.prepare({weapon:114,coat:item},'attack-firearm','south');
   const front=H.json('tools/rework-combat-wardrobe/index.json').southFusedClothes[114].items['torso'+item].phases[1].front;
-  const material=H.cv.createCanvas(640,640);material.getContext('2d').drawImage(await H.cv.loadImage(H.path.join(H.ASSET_ROOT,'tools/rework-combat-wardrobe/assets/'+front[0]+'.png')),front[1],front[2]);const mask=raw(material);
+  const material=H.cv.createCanvas(640,640);material.getContext('2d').drawImage(await H.loadImage('tools/rework-combat-wardrobe/assets/'+front[0]+'.png'),front[1],front[2]);const mask=raw(material);
   const saved=JSON.stringify(q.player),clock=JSON.stringify([q.source.fps,q.source.timeline]),reference=H.frame640(q.v,1),a=raw(reference);
   try{
    for(const f of [5,6,7]){

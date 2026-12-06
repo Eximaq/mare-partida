@@ -36,7 +36,12 @@ async function main(){
     if(slot==='weapon')assert.equal(legacy.slotRoutes[slot].source.split(':')[0],route.source.split(':')[0]);
     else assert.deepEqual(legacy.slotRoutes[slot],route);
    }
-   for(const [slot,id] of Object.entries(eq))assert.equal(r.slotRoutes[slot].item,id);
+   // The equipped helmet 19 is intentionally hidden on the male rig.
+   if(eq.head===19)assert.equal(r.slotRoutes.head,undefined,'the hidden helmet must not draw');
+   for(const [slot,id] of Object.entries(eq)){
+    if(slot==='head'&&id===19)continue;
+    assert.equal(r.slotRoutes[slot]?.item,id,slot+' must use its equipped art');
+   }
    const bundle=await api.prepareConfiguration([{player:p,options}],{resolve:()=>({player:p,options,source:r})});
    function draw(f){
     let c;assert(bundle.draw({save(){},restore(){},drawImage(v){c=v;}},p,{...options,progress:(f+.1)/clock}));
