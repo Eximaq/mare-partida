@@ -328,7 +328,7 @@ export function createAuthHandler(options: {
         const operation=parse(z.discriminatedUnion('kind',[
           z.strictObject({kind:z.literal('creator'),inviter:z.uuid(),enabled:z.boolean()}),
           z.strictObject({kind:z.literal('settle'),inviter:z.uuid(),invitee:z.uuid(),
-            amountMinor:z.string().regex(/^[1-9]\\d{0,18}$/).refine(v=>BigInt(v)<=9223372036854775807n)}),
+            amountMinor:z.string().regex(/^[1-9][0-9]{0,18}$/).refine(v=>BigInt(v)<=9223372036854775807n)}),
         ]),value);
         reply(200,await service.updateReferralCommission(session,operation));
         return;

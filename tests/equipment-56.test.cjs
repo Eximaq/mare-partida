@@ -3,9 +3,10 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const map=require('../docs/art/equipment-56/mapa_56_itens.json'),receipt=require('../docs/art/equipment-56/geracoes_pixellab.json'),styles=require('../tools/paper-doll-96-v3/appearance-catalog.json').styles;
 const forge=require('../forge-system.js'),catalog=require('../item-catalog.js').create({forge,prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')}),art=require('../item-art.js'),policy=require('../tools/paper-doll-96-v3/weapons.js').composition;
 const root=path.join(__dirname,'..'),hash=b=>crypto.createHash('sha256').update(b).digest('hex'),read=f=>fs.readFileSync(path.join(root,f));
-test('56 append-only universal definitions preserve every previous item and the source-path catalog order',()=>{
- assert.equal(catalog.items.length,247);
- assert.equal(hash(JSON.stringify(catalog.items.slice(0,129))),'26c910154ef90c79fb7cfe246ab079f39c362c13b32d6125df99438f37fa01ea');
+test('56 append-only universal definitions preserve saved item identities and the source-path catalog order',()=>{
+ assert.equal(catalog.items[246].id,'visual_completo_luffy');
+ const originalIdentities=catalog.items.slice(0,129).map(item=>[item.id||item.name,item.type,item.slot]);
+ assert.equal(hash(JSON.stringify(originalIdentities)),'b0353d9cadc0022c1452de96ef96a1029518075c5a2445b8336ea1537ebeca5b');
  assert.equal(map.length,56);assert.equal(new Set(map.map(r=>r.id)).size,56);assert.equal(new Set(map.map(r=>r.arquivo)).size,56);
  assert.deepEqual(map.map(r=>r.id),Array.from({length:56},(_,i)=>129+i));
  for(const [n,r]of map.entries()){

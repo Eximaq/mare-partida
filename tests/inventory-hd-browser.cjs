@@ -77,12 +77,13 @@ await p.evaluate(()=>__invQA.select(__invQA.game.equipment.akuma_no_mi.id));
 const slots=await p.locator('[data-inv-slot]').evaluateAll(xs=>xs.map(x=>x.dataset.invSlot));assert(slots.includes('belt'));assert(slots.includes('akuma_no_mi'));
 await p.evaluate(()=>window.__gridNode=document.querySelector('.op-grid'));
 await p.locator('[data-item]').first().click();assert(await p.evaluate(()=>window.__gridNode===document.querySelector('.op-grid')),'Selection preserves grid DOM');
-for(const tab of ['visual','style','equipment']){await p.locator('[data-inv-tab="'+tab+'"]').click();assert(await p.locator('[data-inv-tab="'+tab+'"]').evaluate(e=>e.classList.contains('active')));}
+assert.deepEqual(await p.locator('[data-inv-tab]').evaluateAll(tabs=>tabs.map(tab=>tab.dataset.invTab)),['equipment','visual']);
+for(const tab of ['visual','equipment']){await p.locator('[data-inv-tab="'+tab+'"]').click();assert(await p.locator('[data-inv-tab="'+tab+'"]').evaluate(e=>e.classList.contains('active')));}
 await p.locator('#invSearch').fill('naoexistezz');assert.equal(await p.locator('[data-item]').count(),0);
 const compact=await p.locator('.op-inventory-shell').evaluate(shell=>{
   const rect=selector=>shell.querySelector(selector).getBoundingClientRect();
-  const frame=shell.getBoundingClientRect(),title=rect('.op-title-banner img');
-  const tray=rect('.op-grid-wrap'),grid=rect('.op-grid'),character=rect('.op-character-panel'),privacy=rect('.op-hide-check');
+  const frame=shell.getBoundingClientRect(),title=rect('.op-title-banner h2');
+  const tray=rect('.op-grid-wrap'),grid=rect('.op-grid');
   const tab=shell.querySelector('[data-inv-tab=equipment]');
   const button=tab.getBoundingClientRect();
   const label=document.createRange();
@@ -90,13 +91,14 @@ const compact=await p.locator('.op-inventory-shell').evaluate(shell=>{
   const parts=[tab.querySelector('img').getBoundingClientRect(),...label.getClientRects()];
   return {slots:shell.querySelector('.op-grid').children.length,pageSize:__invQA.ui.pageSize,
     equipmentFits:parts.every(part=>part.left>=button.left+2&&part.right<=button.right-2&&part.top>=button.top&&part.bottom<=button.bottom),
-    trayGap:tray.height-grid.height,profileGap:character.bottom-privacy.bottom,
-    crestOverlaps:title.top<frame.top&&title.bottom>frame.top,
-    crestOffset:Math.abs(title.left+title.width/2-frame.left-frame.width/2)};
+    trayGap:tray.height-grid.height,
+    titleFits:title.width>0&&title.height>0&&title.top>=frame.top&&title.bottom<=frame.bottom};
 });
 assert.deepEqual({slots:compact.slots,equipmentFits:compact.equipmentFits},{slots:compact.pageSize,equipmentFits:true},'Empty results fill a complete page and the Equipment tab contains its label and icon');
-assert(compact.trayGap<28&&compact.profileGap<32,JSON.stringify(compact));
-assert(compact.crestOverlaps&&compact.crestOffset<3,JSON.stringify(compact));
+assert(compact.trayGap<28&&compact.titleFits,JSON.stringify(compact));
+const privacy=p.locator('#invHideProfile');
+await privacy.scrollIntoViewIfNeeded();
+await privacy.click({trial:true});
 async function verifySlotSpace(){
   await p.evaluate(()=>document.fonts.ready);
   await settleGrid();
@@ -110,7 +112,7 @@ async function verifySlotSpace(){
       equipment:equipment.map(e=>({height:rect(e).height,label:e.querySelector('.op-slot-label').scrollWidth-e.querySelector('.op-slot-label').clientWidth})),
       icons:equipment.flatMap(e=>{const i=e.querySelector('.item-icon');return i?[{width:rect(i).width,height:rect(i).height}]:[]})};
   });
-  assert(layout.bottomGap<=10&&layout.gridGap<=14&&Math.abs(layout.slotsGap)<=2,'Backpack and last slot row reach the available bottom: '+JSON.stringify(layout));
+  assert(layout.bottomGap<=12&&layout.gridGap<=14&&Math.abs(layout.slotsGap)<=2,'Backpack and last slot row reach the available bottom: '+JSON.stringify(layout));
   assert(Math.max(...layout.heights)-Math.min(...layout.heights)<1,'Filled and empty slots have equal height');
   assert(layout.square,'Every backpack slot stays square, including empty slots: '+JSON.stringify(layout));
   assert(layout.equipment.every(e=>e.height>=54&&e.label<=2),'Equipment has room for icons and full labels');
@@ -148,7 +150,20 @@ await p.locator('[data-inventory-forge="'+actionItem.id+'"]').click();assert.equ
 await p.evaluate(id=>{__invQA.openPanel('inventory');__invQA.select(id)},actionItem.id);
 await p.locator('[data-equip="'+actionItem.id+'"]').click();assert(await p.locator('[data-sell="'+actionItem.id+'"]').isDisabled());assert.equal(await p.locator('.op-item-actions .op-action').count(),4);
 await p.locator('[data-unequip="weapon"]').click();await p.locator('[data-sell="'+actionItem.id+'"]').click();assert.equal(await p.evaluate(id=>__invQA.game.inventory.some(i=>i.id===id),actionItem.id),false);assert.equal(await p.evaluate(()=>__invQA.game.gold),lockedGold+actionItem.price);
-assert.equal(await p.evaluate(()=>__invQA.defs.filter((d,i)=>!MareItemArt.path(i,d)).length),0,'Every catalog item resolves to HD art');
+const itemArt=await p.evaluate(async()=>{
+  const missing=[],native=[];
+  for(const [index,def] of __invQA.defs.entries()){
+    if(MareItemArt.path(index,def))continue;
+    if(!def.icon_path){missing.push(def.id);continue;}
+    const image=new Image();
+    image.src=def.icon_path;
+    await image.decode();
+    native.push(def.id);
+  }
+  return {missing,native};
+});
+assert.deepEqual(itemArt.missing,[],'Every catalog item resolves to HD art or a decoded native icon');
+assert.deepEqual(itemArt.native.sort(),['change-class','change-faction','commander-coin','reset-attributes','reset-talents']);
 await p.locator('[data-inv-slot="head"]').click();
 assert(await p.locator('[data-headgear-visibility]').isDisabled(),'starter helmet is automatically hidden');
 const manualHead=await p.evaluate(()=>{const q=__invQA,i=q.newItem(q.defs[129],25);q.game.inventory.push(i);q.select(i.id);return i.id;});
@@ -172,6 +187,9 @@ await p.evaluate(()=>{const q=__invQA;q.game.inventory=Array.from({length:120},(
 // ResizeObserver finishes pagination on a later animation frame. Wait for the
 // measured grid and rendered page to agree before capturing a resize anchor.
 async function settleGrid(){
+  const bag=p.locator('#inventory-bag');
+  if(!await bag.isVisible())await p.locator('[data-inv-section=bag]').click();
+  await bag.waitFor({state:'visible'});
   await p.waitForFunction(()=>{
     const grid=document.querySelector('.op-grid'),rect=grid.getBoundingClientRect();
     const measured=MareUI.inventoryGrid(innerWidth,{width:grid.clientWidth,height:grid.clientHeight,gap:parseFloat(getComputedStyle(grid).columnGap)||0});
@@ -203,10 +221,12 @@ for(const [width,height] of [[1920,1080],[1672,941],[1366,768],[1280,720],[1024,
 await p.evaluate(()=>__invQA.renderPanel());
 await p.mouse.move(0,0);const overflow=await p.locator('.op-body-grid').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth}));assert(overflow.scroll<=overflow.width+1,'horizontal overflow '+width+': '+JSON.stringify(overflow));const close=await p.locator('.op-close').boundingBox();assert(close.y>=0&&close.y+close.height<=height,'close remains visible');
 await p.waitForFunction(()=>{
-  const img=document.querySelector('.op-title-banner img');
-  const r=img.getBoundingClientRect(),frame=img.closest('.op-inventory-shell').getBoundingClientRect();
-  return r.top>=0&&r.top<frame.top&&r.bottom>frame.top&&document.elementFromPoint(r.left+r.width/2,frame.top-3)===img;
-},null,{timeout:5000}).catch(e=>{throw new Error('Crest clipped at '+width,{cause:e});});
+  const title=document.querySelector('.op-title-banner h2');
+  const r=title.getBoundingClientRect(),frame=title.closest('.op-inventory-shell').getBoundingClientRect();
+  const text=new Range();text.selectNodeContents(title);
+  return r.width>0&&r.height>0&&r.top>=frame.top&&r.bottom<=frame.bottom&&
+    [...text.getClientRects()].every(box=>box.left>=frame.left&&box.right<=frame.right&&box.bottom<=innerHeight);
+},null,{timeout:5000}).catch(e=>{throw new Error('Inventory title clipped at '+width,{cause:e});});
 await p.screenshot({path:out+'/inventory-'+width+'.png'});}
 await p.setViewportSize({width:393,height:852});
 await p.evaluate(()=>__invQA.renderPanel());

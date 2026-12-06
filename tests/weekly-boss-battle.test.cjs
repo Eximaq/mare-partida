@@ -24,7 +24,8 @@ test('new weekly boss damage uses each defender max HP, not current HP or the le
  for(let t=1050;t<=2400;t+=50)step(f,t);
  for(const [i,a] of f.actors.entries()){
   const max=E.combatStats(a.b,a).maxHP;
-  const expected=C.incoming({...E.combatStats(a.b,a),defense:0},max*.05,false,.975,{monster:boss});
+  // Weekly bosses use five percent of each defender's max HP, with the dungeon damage scale.
+  const expected=C.incoming({...E.combatStats(a.b,a),defense:0},max*.05*.8,false,.975,{monster:boss});
   assert.equal(a.b.events.filter(e=>e.type==='hurt').length,1);
   assert.equal(a.b.events.find(e=>e.type==='hurt').amount,expected);
  }

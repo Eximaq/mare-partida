@@ -38,8 +38,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.evaluate(()=>__hakiQA.open('haki'));
 
  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(500);
- const dialog=await page.locator('#panelOverlay .dialog').boundingBox();
- assert(dialog.width<=1180&&dialog.height<=702,'inventory-sized mastery window');
+ const dialog=await page.locator('#panelOverlay .dialog').evaluate(e=>{
+  const {x,y,right,bottom}=e.getBoundingClientRect();
+  return {width:e.offsetWidth,height:e.offsetHeight,fits:x>=0&&y>=0&&right<=innerWidth+1&&bottom<=innerHeight+1};
+ });
+ assert(dialog.width<=1180&&dialog.height<=702&&dialog.fits,'mastery fits inside the viewport at the current zoom');
  assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
  const colors=await page.locator('.hm-tree>.hm-branch').evaluateAll(es=>es.map(e=>getComputedStyle(e).getPropertyValue('--hm-accent').trim()));
  assert.equal(new Set(colors).size,3);

@@ -30,6 +30,10 @@ const P=require('../prison-system.js');wire.prison=P.migrate({}).impelDown;wire.
   await p.route('https://**/*',r=>r.abort());
   await p.route('**/v1/**',async route=>{
    const url=new URL(route.request().url());let body={};
+   if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+    return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
+   if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')
+    return route.fulfill({status:404,json:{}});
    if(url.pathname==='/v1/me')body={character};
    else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
@@ -41,13 +45,13 @@ const P=require('../prison-system.js');wire.prison=P.migrate({}).impelDown;wire.
      if(v.action==='prison.prepare'){assert.deepEqual(v.payload,{floor:5});const r=P.prepareEncounter({impelDown:wire.prison},5,engine.prisonCatalog,()=>0);assert(r.ok);wire.prison=r.state.impelDown;wire.prison.encounter.spawnId='22222222-2222-4222-8222-222222222222';}
      if(v.action==='prison.enter'){assert.deepEqual(v.payload,{floor:5});arrive('impel-down','impel-down');engine.enterPrison(wire.battle,P.resolveEncounter(wire.prison.encounter,engine.prisonCatalog),wire.combatPreview.stats,wire.world.position,{id:wire.prison.encounter.spawnId});}
      if(v.action==='world.return'){assert.deepEqual(v.payload,{});arrive('lobby',null);engine.changeArea(wire.battle,null,Date.now(),()=>0);}
-     if(v.action==='items.open-box'){assert.deepEqual(v.payload,{itemId:'impel-milestone-5'});const r=P.openBox(wire.originalInventory,v.payload.itemId,catalog.items,()=>0,1);assert(r.ok);wire.originalInventory.inventory=r.state.inventory;}
+     if(v.action==='items.open-box'){assert.deepEqual(v.payload,{itemId:'impel-milestone-5',quantity:1});const r=P.openBox(wire.originalInventory,v.payload.itemId,catalog.items,()=>0,1);assert(r.ok);wire.originalInventory.inventory=r.state.inventory;}
      wire.state.version++;receipts.add(v.requestId);
     }
    }else throw Error('Unexpected route '+url.pathname);
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   });
-  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await journal();
   await p.waitForFunction(()=>MareGameSession.data.online.prison.encounter&&!MareGameSession.busy);assert.equal(sent.length,1);await p.locator('[data-prison-enter]').click();
   await p.waitForFunction(()=>MareGameSession.data.online.world.mapId==='impel-down'&&window.__mareDiagnostics?.().map.navigation.ready&&!MareGameSession.busy);

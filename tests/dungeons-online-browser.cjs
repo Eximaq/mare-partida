@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const forge=require('../forge-system.js'),catalog=require('../item-catalog.js').create({forge,prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')});
 const chars=require('../character-system.js'),birth=require('../character-catalog.js').create({characters:chars});
+const war=require('../kingdom-war.js');
 const make=(def,id)=>forge.normalizeItem({def,id,level:1,plus:0,rarity:'common',locked:false,obtainedAt:1},catalog.items,()=>0);
 const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',classId:'sword',factionId:'pirate'};
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
@@ -31,8 +32,11 @@ const D=require('../boss-dungeon-system.js'),chest=maps.maps['quest-dungeons'].i
   await p.route('https://**/*',r=>r.abort());
   await p.route('**/v1/**',async route=>{
    const url=new URL(route.request().url());let body={};
+   if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+    return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
    if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
+   else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')body=war.project(null,Date.now());
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(url.pathname.endsWith('/commands')){
     const v=route.request().postDataJSON();sent.push(v);assert(['dungeon.enter','dungeon.claim','dungeon.craft','dungeon.acknowledge','world.return'].includes(v.action));
@@ -53,7 +57,7 @@ const D=require('../boss-dungeon-system.js'),chest=maps.maps['quest-dungeons'].i
    }else throw Error('Unexpected route '+url.pathname);
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   });
-  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
+  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script><link rel="stylesheet" href="/apps/account-client/game.css">';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
   for(const id of ['alvida','morgan']){
    await journal();await p.locator('[data-dungeon-select="'+id+'"]').click();assert.match(await p.locator('.dungeon-rewards').textContent(),/100 Berry/);await p.screenshot({path:path.join(out,'dungeons-journal-'+id+'.png')});

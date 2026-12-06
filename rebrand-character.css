@@ -1,7 +1,7 @@
 /* Internal character and commerce windows, based on the V4 selected plates. */
 :root{--v4-glass:linear-gradient(155deg,#121a1ceF,#101416fa 60%,#131716fa);--v4-edge:#aa8648;--v4-text:#fff0ce;--v4-dim:#d8c9aa;--v4-panel:#101619;--v4-frame:0 9px 36px #000b,inset 0 0 0 2px #181613}
 #app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop),:has(#profileAppearanceBlocked))>.dialog,
-#cobyOfferDialog,#betaAnnouncementDialog:not(.beta-checkout-open){
+#cobyOfferDialog{
  background:var(--v4-glass);border:1px solid var(--v4-edge);border-image:none;border-radius:12px;color:var(--v4-text);box-shadow:var(--v4-frame);backdrop-filter:blur(12px)
 }
 #app #panelOverlay:is(.captain-hd-mode,.character-studio-mode,.achievements-hd-mode,.hierarchy-hd-mode,.compendium-hd-mode,.haki-mastery-mode,.sword-compendium-mode,.inventory-mode:has([data-inv-tab=visual][aria-pressed=true]),:has(.merchant-shop),:has(#profileAppearanceBlocked)) .dialog-header,
@@ -34,9 +34,9 @@
 #potionSettingsForm .potion-settings-done{width:100%;background:linear-gradient(#66502d,#30271a);color:var(--v4-text)}
 #app .right-panel.side-panel{border:1px solid var(--v4-edge);border-radius:8px;background:var(--v4-glass);color:var(--v4-text)}
 #app .right-panel .floating-title{background:#121718;color:var(--v4-text);font:700 17px/1.25 var(--v4-display-serif, Georgia),serif;border-bottom:1px solid #a98b53}
-/* The two offers have distinct illustrations and use real buttons. */
-#cobyOfferDialog.coby-offer-dialog,#betaAnnouncementDialog:not(.beta-checkout-open){width:min(92vw,940px);max-width:calc(100vw - 16px);max-height:92dvh;padding:0;overflow:auto;background:#101719;color:#fff0ce}
-#cobyOfferDialog .v4-offer-header h2,#betaAnnouncementDialog .v4-offer-header h2{padding-left:32px;background:url(assets/ui/rebrand-v4/anchor.webp) left center/27px auto no-repeat}
+/* Coby offer. */
+#cobyOfferDialog.coby-offer-dialog{width:min(92vw,940px);max-width:calc(100vw - 16px);max-height:92dvh;padding:0;overflow:auto;background:#101719;color:#fff0ce}
+#cobyOfferDialog .v4-offer-header h2{padding-left:32px;background:url(assets/ui/rebrand-v4/anchor.webp) left center/27px auto no-repeat}
 #cobyOfferDialog #cobyOfferClose{position:static;min-width:32px;background:#171917;color:#ffe1a4;border:1px solid #bc9149;border-radius:5px}
 #cobyOfferDialog .coby-offer-art{width:auto;max-width:none;height:auto;aspect-ratio:auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:12px;margin:12px}
 #cobyOfferDialog #cobyOfferArt{display:block;width:100%;max-height:66dvh;height:100%;object-fit:contain;align-self:center}
@@ -44,25 +44,161 @@
 .coby-offer-details h3{font:700 clamp(29px,4vw,56px)/1 var(--v4-display-serif, Georgia),serif;margin:0}.coby-offer-details em{font:italic bold clamp(16px,2vw,25px) var(--v4-display-serif, Georgia),serif}
 .coby-offer-details ul{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;padding:0;list-style:none;margin:0}.coby-offer-details li{padding:4px 8px;border:1px solid #91723e;border-radius:6px;font-size:.84em}
 .coby-price{display:grid;gap:2px;padding:8px;border:1px solid #997538;border-radius:6px}.coby-price strong{font:700 clamp(18px,2.4vw,34px) var(--v4-display-serif, Georgia),serif}
-#cobyOfferDialog #cobyOfferBuy,#betaAnnouncementDialog .beta-art button.beta-donate{position:static;inset:auto;width:100%;height:auto;min-height:40px;opacity:1;border:1px solid #e7be71;border-radius:7px;background:linear-gradient(#977235,#644119 48%,#704d22);color:#fff1ce;font:700 clamp(18px,2vw,28px) var(--v4-display-serif, Georgia),serif}
-#cobyOfferDialog #cobyOfferBuy:disabled,#betaAnnouncementDialog .beta-donate:disabled{opacity:.55}
+#cobyOfferDialog #cobyOfferBuy{position:static;inset:auto;width:100%;height:auto;min-height:40px;opacity:1;border:1px solid #e7be71;border-radius:7px;background:linear-gradient(#977235,#644119 48%,#704d22);color:#fff1ce;font:700 clamp(18px,2vw,28px) var(--v4-display-serif, Georgia),serif}
+#cobyOfferDialog #cobyOfferBuy:disabled{opacity:.55}
 #cobyOfferStatus:empty{display:none}
-#betaAnnouncementDialog .beta-art{aspect-ratio:auto;padding:0 12px 12px;box-sizing:border-box}
-#betaAnnouncementDialog .beta-benefits{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);align-items:center;gap:16px}
-#betaAnnouncementDialog .beta-banner{text-align:center;padding:14px 13%;margin:0;background:url(assets/ui/rebrand-v4/sea-left.webp) left center/auto 100% no-repeat,url(assets/ui/rebrand-v4/sea-right.webp) right center/auto 100% no-repeat,#103f5c;color:#ffe5a6;text-shadow:0 2px 3px black;font:700 clamp(16px,2vw,28px) var(--v4-display-serif, Georgia),serif}
-#betaAnnouncementDialog .beta-benefits figure{margin:8px auto;text-align:center;font:bold 16px var(--v4-display-serif, Georgia),serif}
-#betaAnnouncementDialog .beta-benefits figure img{width:auto;max-width:100%;height:min(35dvh,290px);object-fit:contain;margin:auto}
-#betaAnnouncementDialog .beta-benefits ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px}
-#betaAnnouncementDialog .beta-benefits li{display:flex;gap:10px;align-items:center;padding:4px;border:1px solid #9f7e48;border-radius:6px;background:#10191d}
-#betaAnnouncementDialog .beta-benefits li img{width:clamp(32px,5vw,69px);height:auto}
-#betaAnnouncementDialog .beta-benefits li small{display:block}
-#betaAnnouncementDialog .beta-art footer{display:grid;grid-template-columns:1fr auto minmax(120px,34%);align-items:center;gap:1em;padding:8px;border-top:1px solid #a28048}
-@media(max-width:600px){
- #cobyOfferDialog .coby-offer-art{gap:5px;margin:6px;grid-template-columns:36% 1fr}
- #cobyOfferDialog .coby-offer-details{font-size:13px}
- #betaAnnouncementDialog .beta-art footer{grid-template-columns:1fr auto;gap:4px}
- #betaAnnouncementDialog .beta-art button.beta-donate{grid-column:1/-1}
- #betaAnnouncementDialog .beta-benefits{gap:5px}
+/* The Beta pass uses the same translucent material in every payment state. */
+#betaAnnouncementDialog[open] {
+  --beta-width: 35rem;
+  --beta-inset: clamp(12px, 2.5vw, 18px);
+  box-sizing: border-box;
+  width: min(var(--beta-width), calc(100dvw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  background: var(--glass-surface);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--glass-shadow);
+  color: #f0f2f5;
+  font: 400 14px/1.45 var(--glass-type);
+}
+#betaAnnouncementDialog[open]::backdrop { background: #05090e66; }
+#betaAnnouncementDialog[open].beta-checkout-open { --beta-width: 25rem; }
+#betaAnnouncementDialog[open]:has(.beta-receipt:not([hidden])) { --beta-width: 22rem; }
+
+#betaAnnouncementDialog[open] > .beta-close {
+  position: sticky;
+  z-index: 2;
+  top: 4px;
+  right: auto;
+  width: 44px;
+  height: 44px;
+  margin: 4px 4px -48px auto;
+  color: var(--glass-muted);
+  font: 26px/1 var(--glass-type);
+}
+#betaAnnouncementDialog[open] > .beta-close:hover { background: #ffffff12; }
+#betaAnnouncementDialog .beta-status:empty { display: none; }
+#betaAnnouncementDialog .beta-art { aspect-ratio: auto; }
+#betaAnnouncementDialog :is(.beta-art, .beta-receipt) > .v4-offer-header {
+  min-height: 52px;
+  padding: 8px 52px 8px var(--beta-inset);
+  border-color: var(--glass-line);
+  background: #ffffff05;
+}
+
+#betaAnnouncementDialog .beta-benefits {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: var(--beta-inset);
+  padding: var(--beta-inset);
+}
+#betaAnnouncementDialog .beta-benefits figure { margin: 0; text-align: center; }
+#betaAnnouncementDialog .beta-benefits figure img {
+  width: min(100%, 11rem);
+  height: auto;
+  border-radius: 8px;
+  margin: 0 auto;
+}
+#betaAnnouncementDialog .beta-benefits figcaption {
+  margin-top: 7px;
+  color: var(--glass-gold);
+  font-weight: 650;
+}
+#betaAnnouncementDialog .beta-benefits ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#betaAnnouncementDialog .beta-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 7px;
+  border: 1px solid var(--glass-line);
+  border-radius: 7px;
+  background: #ffffff06;
+  font-size: 13px;
+}
+#betaAnnouncementDialog .beta-benefits li img { flex: none; width: 34px; height: auto; }
+#betaAnnouncementDialog .beta-benefits li small { display: block; color: var(--glass-muted); }
+#betaAnnouncementDialog .beta-benefits li small:empty { display: none; }
+
+#betaAnnouncementDialog .beta-art footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(124px, .6fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px var(--beta-inset);
+  border-top: 1px solid var(--glass-line);
+  background: #ffffff04;
+}
+#betaAnnouncementDialog [data-beta-name] { overflow-wrap: anywhere; color: var(--glass-muted); }
+#betaAnnouncementDialog [data-beta-price] { color: var(--glass-gold); white-space: nowrap; }
+#betaAnnouncementDialog .beta-art button.beta-donate {
+  position: static;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #e9c97b;
+  border-radius: 7px;
+  background: linear-gradient(#ecd18e, #d7ad5c);
+  color: #24180a;
+  font: 700 14px/1.3 var(--glass-type);
+  text-shadow: none;
+}
+#betaAnnouncementDialog .beta-art button.beta-donate:disabled { opacity: .55; }
+
+#betaAnnouncementDialog .beta-checkout:not([hidden]) {
+  padding: 0 var(--beta-inset) var(--beta-inset);
+  gap: 9px;
+}
+#betaAnnouncementDialog .beta-checkout > h2 {
+  min-height: 52px;
+  margin: 0 calc(0px - var(--beta-inset));
+  padding: 14px 52px 12px calc(var(--beta-inset) + var(--kaizoku-header-inset, 32px));
+  border-bottom: 1px solid var(--glass-line);
+  background: #ffffff05;
+}
+#betaAnnouncementDialog .beta-checkout > h2::before { inset-inline-start: var(--beta-inset); }
+#betaAnnouncementDialog .beta-checkout .beta-qr { width: min(100%, 10rem); border-radius: 5px; }
+
+#betaAnnouncementDialog .beta-receipt figure {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: var(--beta-inset);
+  text-align: center;
+}
+#betaAnnouncementDialog .beta-delivered-art {
+  width: min(100%, 17.5rem, max(7rem, calc(100dvh - 132px)));
+  height: auto;
+  border-radius: 8px;
+}
+#betaAnnouncementDialog .beta-receipt figcaption { color: var(--glass-gold); font-weight: 650; }
+
+@media (max-width: 600px) {
+  #cobyOfferDialog .coby-offer-art{gap:5px;margin:6px;grid-template-columns:36% 1fr}
+  #cobyOfferDialog .coby-offer-details{font-size:13px}
+  #betaAnnouncementDialog .beta-benefits {
+    grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+    gap: 10px;
+  }
+  #betaAnnouncementDialog .beta-benefits figcaption { font-size: 12px; }
+  #betaAnnouncementDialog .beta-benefits li img { width: 28px; }
+  #betaAnnouncementDialog .beta-art footer { grid-template-columns: minmax(0, 1fr) auto; }
+  #betaAnnouncementDialog .beta-art button.beta-donate { grid-column: 1 / -1; }
 }
 
 #potionSettingsForm .potion-percent span{display:inline-flex;align-items:center;gap:4px}
@@ -449,6 +585,7 @@
 @media (min-width: 360px) and (max-width: 760px) {
   #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-gear .captain-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
     & button { flex: 1 0 auto; min-height: 40px; padding: 6px 4px; font-size: 13px; letter-spacing: 0; white-space: nowrap; }
     & .captain-icon { display: none; }
