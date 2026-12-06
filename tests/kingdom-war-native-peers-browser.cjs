@@ -17,15 +17,35 @@ async function html(){
  fixture.state.roster=fixture.actors.slice(0,2).map(a=>({...a,online:true,present:true,state:'fighting'}));
  fixture.state.me.roster=fixture.actors.slice(0,2).map(a=>a.id);
  fixture.state.phase='open';fixture.state.arena={id:'qa-native',mapId:'kingdom-war-bastion',phase:'fighting',until:1796490720000,ready:true,actors:fixture.actors,preview:null};
- kingdomWarQA.native=[];kingdomWarQA.forms=[];kingdomWarQA.dolls=[];kingdomWarQA.lowerImages=new Set();kingdomWarQA.splitFrames=0;
+ kingdomWarQA.native=[];kingdomWarQA.forms=[];kingdomWarQA.dolls=[];kingdomWarQA.lowerImages=new Set();kingdomWarQA.splitFrames=0;kingdomWarQA.trace=[];kingdomWarQA.longTasks=[];
+ performance.setResourceTimingBufferSize(1024);
+ new PerformanceObserver(list=>{for(const entry of list.getEntries())if(kingdomWarQA.longTasks.length<128)kingdomWarQA.longTasks.push({start:entry.startTime,duration:entry.duration});}).observe({type:'longtask'});
+ kingdomWarQA.resources=()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('.zip')).slice(0,48).map(e=>({path:new URL(e.name).pathname,start:e.startTime,duration:e.duration,bytes:e.transferSize}));
+ const trace=(event,value={})=>{if(kingdomWarQA.trace.length<256)kingdomWarQA.trace.push({at:performance.now(),event,...value});};
+ const createHD=MareReworkNativeHD.create;
+ MareReworkNativeHD.create=options=>{const hd=createHD(options),prepare=hd.prepareConfiguration;hd.prepareConfiguration=(poses,...args)=>{
+   const identity=poses.map(({player,options})=>({id:player.id,skin:player.appearance96?.skinColor,action:options.action,direction:options.direction})),started=performance.now();
+   trace('prepare-start',{poses:identity});const task=prepare.call(hd,poses,...args);
+   void task.then(bundle=>trace('prepare-end',{poses:identity,duration:performance.now()-started,coverage:bundle.coverage}),error=>trace('prepare-error',{poses:identity,duration:performance.now()-started,error:error.message}));return task;
+ };return hd;};
+ const createActors=MareKingdomWarPresentation.createActors;
+ MareKingdomWarPresentation.createActors=options=>{const presenter=createActors(options);if(!presenter)return presenter;const update=presenter.update;let previous;
+   presenter.update=(next,received,...args)=>{if(next!==previous){previous=next;trace('snapshot',{received,actors:next?.actors?.map(a=>({id:a.id,x:a.hero.x,y:a.hero.y}))});}return update.call(presenter,next,received,...args);};return presenter;
+ };
  const nativeImage=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const result=nativeImage.call(this,im,...args);if(im?.src?.includes('/assets/'))kingdomWarQA.lowerImages.add(new URL(im.src).pathname);return result;};
  const createNative=MarePaperDoll96Lobby.create;
- MarePaperDoll96Lobby.create=options=>{const doll=createNative(options),draw=doll.drawPeer;kingdomWarQA.dolls.push(doll);doll.drawPeer=(ctx,player,pose)=>{const shown=draw(ctx,player,pose);if(shown&&pose.x>=0){const visual=doll.peerVisual().displayed.find(v=>v.id===player.id);kingdomWarQA.native.push({id:player.id,action:pose.action,progress:pose.progress,x:pose.x,y:pose.y,...visual});if(kingdomWarQA.native.length>600)kingdomWarQA.native.shift();}return shown;};return doll;};
+ MarePaperDoll96Lobby.create=options=>{const doll=createNative(options),draw=doll.drawPeer,previous=new Map();let walkSamples=0;kingdomWarQA.dolls.push(doll);doll.drawPeer=(ctx,player,pose)=>{
+   const shown=draw(ctx,player,pose),visual=doll.peerVisual().displayed.find(v=>v.id===player.id);
+   if(pose.x>=0){const key=JSON.stringify([pose.action,pose.direction,shown,visual?.state,visual?.exact,visual?.coverage]);
+     if(previous.get(player.id)!==key||pose.action==='walk'&&walkSamples++<80){previous.set(player.id,key);trace('draw',{id:player.id,action:pose.action,direction:pose.direction,x:pose.x,y:pose.y,shown,...visual});}
+     if(shown){kingdomWarQA.native.push({id:player.id,action:pose.action,progress:pose.progress,x:pose.x,y:pose.y,...visual});if(kingdomWarQA.native.length>600)kingdomWarQA.native.shift();}
+   }return shown;
+ };return doll;};
  const drawZoan=MareZoanArt.draw;MareZoanArt.draw=(ctx,id,x,y,pose)=>{const shown=drawZoan(ctx,id,x,y,pose);if(shown){kingdomWarQA.forms.push({id,action:pose.action,progress:pose.progress});if(kingdomWarQA.forms.length>300)kingdomWarQA.forms.shift();}return shown;};
  const fruitBody=MarePeerFruitArt.drawBody;MarePeerFruitArt.drawBody=(c,v,a,body,...args)=>{let calls=0;const result=fruitBody(c,v,a,(...pose)=>{calls++;return body(...pose);},...args);if(result&&calls===0&&v?.fruitId==='akuma_beri_beri')kingdomWarQA.splitFrames++;return result;};
  kingdomWarQA.prepareLower=()=>{for(const [i,id]of ['akuma_doru_doru','akuma_beri_beri','akuma_hoya_hoya'].entries()){Object.assign(fixture.actors[i],{fruitId:id,transformed:false,attackPoses:[],fruitVisual:null});}kingdomWarQA.lowerImages.clear();};
  kingdomWarQA.castLower=()=>{const t=(Date.parse('2026-12-05T17:10:00Z')+performance.now())/1000-.2,base=(kind,until,fields={})=>({visualId:kind,kind,started:t,until:t+until,...fields});fixture.actors[0].fruitVisual={fruitId:'akuma_doru_doru',effects:{shots:[base('doru',1.2,{key:'1',x:900,y:730,dx:1,dy:0,phase:'flight',elapsed:200,samples:[{at:t,x:800,y:730,dx:1,dy:0,key:'1',phase:'flight',elapsed:0},{at:t+.2,x:900,y:730,dx:1,dy:0,key:'1',phase:'flight',elapsed:200}]})]}};fixture.actors[1].fruitVisual={fruitId:'akuma_beri_beri',effects:{buffs:[base('beri-separation',1.5)]}};fixture.actors[2].fruitVisual={fruitId:'akuma_hoya_hoya',effects:{genie:base('genie',10,{x:1320,y:840,direction:'left',scale:1,walking:0,attackRemaining:1.2,attackDuration:1.4,at:t+.2})}};};
- kingdomWarQA.moveNorth=()=>{fixture.actors[0].hero.y-=64;fixture.actors[1].hero.y-=64;};
+ kingdomWarQA.moveNorth=()=>{trace('move-north');fixture.actors[0].hero.y-=64;fixture.actors[1].hero.y-=64;};
  kingdomWarQA.shootNorth=()=>{const startedAt=Date.parse('2026-12-05T17:10:00Z')+performance.now();for(const actor of fixture.actors.slice(0,2))actor.attackPoses=[{startedAt,duration:2,direction:'back'}];fixture.actors[2].attackPoses=[{startedAt,duration:.7,direction:'back',special:true,fruitKey:'1',action:'dash'}];return startedAt;};
  `;
  return fixtureHTML().replace('<script>\nconst fixture =',modules.map(f=>'<script src="/'+f+'"></script>').join('')+'<script>\nconst fixture =')
@@ -53,8 +73,14 @@ async function main(){
   await page.waitForFunction(()=>kingdomWarQA.native.filter(v=>v.action==='idle'&&v.exact&&v.coverage?.some(c=>!c.source.startsWith('native96/'))).length>4&&kingdomWarQA.forms.some(v=>v.action==='idle'));
   const idle=await page.evaluate(()=>kingdomWarQA.native.filter(v=>v.action==='idle'&&v.exact).slice(-2));
   await page.screenshot({path:path.join(output,'native-idle.png'),fullPage:true});
+  // drawPeer already queued these six poses. Observe their real completion;
+  // an idle frame alone does not mean the full directional walk is prepared.
+  await page.waitForFunction(()=>fixture.actors.slice(0,2).every(actor=>['idle','walk','attack'].every(action=>
+    kingdomWarQA.trace.some(event=>event.event==='prepare-end'&&event.poses.some(pose=>pose.id===fixture.state.arena.id+':'+actor.id&&pose.action===action&&pose.direction==='north')&&
+      event.coverage?.length&&event.coverage.every(pose=>pose.frames>0&&!pose.omitted?.length&&!pose.unsupported?.length)))));
+  const prewarm=await page.evaluate(()=>({readyAt:performance.now(),completed:kingdomWarQA.trace.filter(event=>event.event==='prepare-end')}));
   await page.evaluate(()=>kingdomWarQA.moveNorth());
-  await page.waitForFunction(()=>kingdomWarQA.native.some(v=>v.action==='walk'&&v.exact&&v.y>786&&v.y<850));
+  await page.waitForFunction(()=>fixture.actors.slice(0,2).every(actor=>kingdomWarQA.native.some(v=>v.id===fixture.state.arena.id+':'+actor.id&&v.action==='walk'&&v.exact&&v.y>786&&v.y<850)));
   await page.screenshot({path:path.join(output,'native-walk.png'),fullPage:true});
   await page.waitForFunction(()=>kingdomWarQA.native.at(-1)?.action==='idle'&&kingdomWarQA.native.at(-1)?.y===786);
   await page.evaluate(()=>kingdomWarQA.shootNorth());
@@ -74,9 +100,9 @@ async function main(){
   await page.waitForFunction(()=>kingdomWarQA.native.some(v=>v.id==='qa-native:fighter-1'&&v.action==='idle'&&v.exact));
   const snapshots=await page.evaluate(()=>kingdomWarQA.dolls.map(d=>({state:d.snapshot().state,errors:d.snapshot().errors,peers:d.peerVisual()})));
   assert.deepEqual(errors,[],'no native browser exceptions or sprite errors');assert.deepEqual(requests,[],'all real native dependencies loaded');
-  await fs.writeFile(path.join(output,'report.json'),JSON.stringify({status:'passed',scope:'shipped War UI and native compositor; confirmed fixture transport; two male native appearances idle/walk/attack north, Phoenix idle/dash, Doru/Beri/Hoya with native bodies',idle,attackFrames:clips.length,lower,archives:[...archives],snapshots,errors,requests},null,2));
+  await fs.writeFile(path.join(output,'report.json'),JSON.stringify({status:'passed',scope:'shipped War UI and native compositor; confirmed fixture transport; two male native appearances idle/walk/attack north, Phoenix idle/dash, Doru/Beri/Hoya with native bodies',idle,prewarm,attackFrames:clips.length,lower,archives:[...archives],snapshots,errors,requests,...await page.evaluate(()=>({trace:kingdomWarQA.trace,longTasks:kingdomWarQA.longTasks,resources:kingdomWarQA.resources()}))},null,2));
   console.log(JSON.stringify({status:'passed',attackFrames:clips.length,archives:[...archives],output}));
- }catch(error){if(page){await page.screenshot({path:path.join(output,'failure.png'),fullPage:true}).catch(()=>{});await fs.writeFile(path.join(output,'failure.json'),JSON.stringify({error:error.stack,errors,requests,diagnostics:await page.evaluate(()=>({dolls:window.kingdomWarQA?.dolls?.map(d=>({snapshot:d.snapshot(),peers:d.peerVisual()})),native:window.kingdomWarQA?.native?.slice(-5),forms:window.kingdomWarQA?.forms?.slice(-5)})).catch(()=>null)},null,2));}throw error;}
+ }catch(error){if(page){await page.screenshot({path:path.join(output,'failure.png'),fullPage:true}).catch(()=>{});await fs.writeFile(path.join(output,'failure.json'),JSON.stringify({error:error.stack,errors,requests,diagnostics:await page.evaluate(()=>({dolls:window.kingdomWarQA?.dolls?.map(d=>({snapshot:d.snapshot(),peers:d.peerVisual()})),native:window.kingdomWarQA?.native?.slice(-5),forms:window.kingdomWarQA?.forms?.slice(-5),trace:window.kingdomWarQA?.trace,longTasks:window.kingdomWarQA?.longTasks,resources:window.kingdomWarQA?.resources?.()})).catch(()=>null)},null,2));}throw error;}
  finally{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));}
 }
 if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});

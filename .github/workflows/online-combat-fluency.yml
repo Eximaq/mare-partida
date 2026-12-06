@@ -84,6 +84,7 @@ jobs:
       - name: Sessões, concorrência, salas PVP e boss compartilhado em PostgreSQL
         run: >-
           node --import tsx --test --test-concurrency=1
+          tests/integration/server-world-warmup.test.mts
           tests/integration/server-online-frame-concurrency.test.mts
           tests/integration/server-frame-authorization.test.mts
           tests/integration/server-frame.test.mts

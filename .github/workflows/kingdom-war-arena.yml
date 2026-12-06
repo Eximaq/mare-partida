@@ -67,6 +67,7 @@ jobs:
           MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-arena-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-arena-browser.cjs
       - name: Preparar índices e pacote real do compositor nativo
+        id: native_bundle_build
         env:
           ASSET_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 tools/build_pages.py --static-demo --pages-asset-ref "$ASSET_REF"
@@ -75,6 +76,7 @@ jobs:
           MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-native-peers-browser.cjs
       - name: Recomposição exata dos nove quadros da espada sul
+        if: ${{ !cancelled() && steps.native_bundle_build.outcome == 'success' }}
         env:
           MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/rework-w0-source-over-browser.cjs
