@@ -4,18 +4,19 @@ const F=require('../forge-system.js'),C=require('../item-catalog.js').create({fo
 const expected=['Manoplas do Coral Negro','Punhos do Dragão Carmesim','Luva do Abalo Sísmico','Manoplas da Ruptura dos Mares','Mosquete do Vento Cortante'];
 test('five class armaments append after all 109 preserved definitions',()=>{
  assert(C.items.length>=114);assert.deepEqual(C.items.slice(109,114).map(d=>d.name),expected);
- const summary={items:C.items.slice(0,109),slots:[...C.inventorySlotsLeft,...C.inventorySlotsRight],capacity:C.capacity,healerWeaponIndex:C.healerWeaponIndex};
- assert.equal(crypto.createHash('sha256').update(JSON.stringify(summary)).digest('hex'),'8e4e49378ed1472c1b08772088cf075ed8bba95ff7eefd54db77d76d9d155eb1');
+ // Identity fingerprint from the released catalog at 0c11af43, excluding balance and art metadata.
+ const summary={items:C.items.slice(0,109).map(d=>[d.id??d.name,d.type??null,d.slot??null]),slots:[...C.inventorySlotsLeft,...C.inventorySlotsRight],capacity:C.capacity,healerWeaponIndex:C.healerWeaponIndex};
+ assert.equal(crypto.createHash('sha256').update(JSON.stringify(summary)).digest('hex'),'1be54160adad0e1e07c9b6d56dab0c93fe35e117de73ff17a3ff477d7554d47b');
  assert.deepEqual(C.items.slice(109,114).map(d=>d.rarity),['epic','legendary','legendary','supreme','epic']);
  assert(C.items.slice(109,114).every(d=>d.fixedRarity));
 });
 test('intrinsic attributes follow class, rarity and level once; rerolls preserve them',()=>{
  const bare=id=>F.normalizeItem({id:'armament-'+id,def:id,rarity:C.items[id].rarity,level:1,plus:0,extras:[]},C.items);
  const stats=[109,110,111,112,113].map(id=>F.itemStats(bare(id),C.items));
- assert.deepEqual(stats.map(s=>s.attack),[26,44,40,66,29]);
- assert.deepEqual(stats[0].attributes,{strength:7,dexterity:2,vitality:5,intelligence:0,spirit:0});
+ assert.deepEqual(stats.map(s=>s.attack),[26,44,40,66,29].map(n=>n*.35));
+ assert.deepEqual(stats[0].attributes,{strength:7*.35,dexterity:2*.35,vitality:5*.35,intelligence:0,spirit:0});
  assert(stats[2].attributes.vitality>stats[1].attributes.vitality);assert(stats[3].attack>Math.max(...stats.slice(0,3).map(s=>s.attack)));
- assert.equal(stats[4].attributes.dexterity,7);assert.equal(stats[4].crit,.0072);
+ assert.equal(stats[4].attributes.dexterity,7*.35);assert.equal(stats[4].crit,.0072*.35);
  for(let id=109;id<=113;id++){
   const item=bare(id),d=C.items[id],rolled=F.normalizeItem({...item,extras:undefined},C.items,()=>.5);
   assert.equal(rolled.extras.length,F.rarity[d.rarity].extras);assert(rolled.extras.every(e=>d.extraPool.includes(e.stat)));

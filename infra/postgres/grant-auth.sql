@@ -249,6 +249,10 @@ GRANT USAGE, SELECT ON SEQUENCE mare_game.crew_chat_messages_id_seq TO mare_runt
 
 -- Match the migration's narrow grants when provisioning a runtime after it ran.
 DO $$ BEGIN
+  IF to_regprocedure('mare_game.savings_sweep(integer)') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION mare_game.market_savings(uuid,jsonb),
+      mare_game.savings_sweep(integer) TO mare_runtime;
+  END IF;
   IF to_regclass('mare_game.account_referrals') IS NOT NULL THEN
     GRANT SELECT ON mare_game.account_referrals, mare_game.referral_claims TO mare_runtime;
     GRANT INSERT (invited_account_id, inviter_account_id) ON mare_game.account_referrals TO mare_runtime;

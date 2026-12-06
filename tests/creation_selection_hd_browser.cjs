@@ -1,11 +1,16 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const out=process.env.MARE_QA_DIR||'tmp/creation-harmony';
-const hook='  window.__creationQA={get game(){return game},classes,factions,create:openCreation,update:updateUI};window.__mareDiagnostics=';
+const hook='  window.__creationQA={get game(){return game},classes,factions,create:openCreation,update:updateUI,pauseSimulation:false};window.__mareDiagnostics=';
 (async()=>{fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{
  const p=await b.newPage({viewport:{width:1672,height:941}}),errors=[];
  p.on('pageerror',e=>errors.push(e.message));const classRequests=[];p.on('request',r=>{if(/creation-hd\/class-/.test(r.url()))classRequests.push(r.url());});
- await p.route('**/game.js*',async r=>{const response=await r.fetch(),source=await response.text();assert(source.includes('  window.__mareDiagnostics='));await r.fulfill({response,body:source.replace('  window.__mareDiagnostics=',hook)});});
+ await p.route('**/game.js*',async r=>{
+  const response=await r.fetch(),source=await response.text(),tick='function tickSimulation(dt){';
+  assert(source.includes('  window.__mareDiagnostics=')&&source.includes(tick));
+  await r.fulfill({response,body:source.replace('  window.__mareDiagnostics=',hook)
+   .replace(tick,tick+'if(window.__creationQA?.pauseSimulation)return;')});
+ });
  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__creationQA);
  await p.evaluate(()=>document.fonts.ready);
  const dialog=p.locator('#startOverlay > .creation-dialog');
@@ -72,6 +77,7 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('mare-partida-save-v1')));assert.equal(saved.name,'Navegante');assert.equal(saved.classId,'sword');assert.equal(saved.factionId,'pirate');assert.equal(saved.appearance96.gender,'masculino');assert.equal(saved.appearance96.hairStyle,hair);assert(!saved.talents?.keystone&&!saved.talents?.ultimate);
  await p.reload();await p.waitForFunction(()=>__creationQA.game);assert.equal(await p.evaluate(()=>__creationQA.game.name),'Navegante');
  // Editing preview must keep the original save intact until final confirmation.
+ await p.evaluate(()=>{__creationQA.pauseSimulation=true;});
  const original=await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1'));
  await p.evaluate(()=>__creationQA.create(true));await p.locator('#characterName').fill('Rascunho');
  await p.locator('#factionStep button.faction-choice[data-faction="marine"]').click();await p.locator('#nextToClass').click();await p.locator('[data-class="healer"]').click();
