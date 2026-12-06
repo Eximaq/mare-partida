@@ -52,6 +52,7 @@ function target(actor,at){
 function step(match,end,disconnectAt,roll=rng,options={}){
   if(end-match.tick>5000)throw Error('Simulação interrompida por mais de 5 segundos');
   const nav=options.navigation??navigation(match.arena),actors=Object.values(match.actors),participation=(match.participation??={});
+  for(const actor of actors)if(actor.battle.rulesHash!==E.rulesHash)E.upgradeBalance(actor.battle);
   function record(id,action){
     const evidence=(participation[id]??=[]);
     if(!evidence.includes(action))evidence.push(action);

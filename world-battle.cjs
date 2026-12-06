@@ -14,6 +14,8 @@ const catalog=require('./character-catalog.js').create({characters});
 require('./combat-vfx-data.js');const vfx=require('./combat-vfx.js');
 const Policy=require('./combat-action-policy.js');
 const {potionRules,potionRecovery,automaticPotion}=require('./item-catalog.js');
+// Every PvP adapter uses this outgoing boundary; PvE retains monsterDamage.
+const pvpDamageScale=.25;
 const sources=['sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
 const rulesHash=createHash('sha256').update(sources.map(f=>f+fs.readFileSync(path.join(__dirname,f),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
 const balanceVersion=characters.monsterBalance.version;
@@ -249,6 +251,8 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // PvP damage scaling does not change ongoing PvE encounters or their timers.
+ if(b.rulesHash==='7c488c5157959ffdfa0aec67e9c3ed8bc8512f947c123b15033fde6f17092d24'){b.rulesHash=rulesHash;return;}
  // Point-reset consumables append to the catalog without changing combat rules.
  // Recognize only the exact live predecessor; preserve its entire battle state.
  if(b.rulesHash==='f152466e34364c8d16398e22fe56c45d2afd2109313ccda7eb404d436da97bbb'){b.rulesHash=rulesHash;return;}
@@ -524,9 +528,15 @@ function step(b,c){
  };
  function land(m,raw,now,slow=0,wear=null,physical,visual){
   if(!live(m)||m.hp<=0||m.isUntargetable||m.isInvulnerable||b.hp<=0||!Number.isFinite(raw)||raw<=0)return 0;H.touch(hakiGame(b),b.hakiRuntime);
+  const reflectedDamage=c.pvp&&visual?.source==='reflection'?raw:0;
   if(m.rankSFreezeUntil>now/1000){raw+=m.rankSFreezePower||0;m.rankSFreezeUntil=0;m.rankAStunUntil=0;m.rankSIceSlowUntil=now/1000+3;m.rankSIceHeavyAttackUntil=now/1000+3;}
   const impact={id:m.id,at:now,...visual};
   if(c.pvp){
+   // Reflections are percentages of an impact already reduced here. Scaling
+   // them again would quarter the reflect ratio; independent counters still
+   // enter as normal attacks. Incoming queues must never apply another scale.
+   const scaled=Math.floor((raw-reflectedDamage)*pvpDamageScale);
+   raw=reflectedDamage?reflectedDamage+Math.max(0,scaled):Math.max(1,scaled);
    if(c.pvp.received){
     c.pvp.hit(m,raw,slow,physical,{lifesteal:(stats.fruitLifesteal||0)+(b.fruit?.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)});
    }else{

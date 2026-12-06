@@ -108,8 +108,8 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     pack_dir = root / 'loading-packs'
     pack_dir.mkdir(exist_ok=True)
     # Both builds retain the original files. Reserve Pages headroom for the
-    # combined event art and content index by limiting installation batches.
-    budget = (12 if external_roots else 36) * 1024 * 1024
+    # event/Coliseum art and content index by limiting duplicated small files.
+    budget = (1 if external_roots else 36) * 1024 * 1024
     def flush():
         if batch:
             digest = hashlib.sha256(batch).hexdigest()
@@ -123,9 +123,10 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     paths.extend(root / path for path in extra_files)
     if roots == ROOTS and (root / 'journal-feed.json').exists():
         paths.append(root / 'journal-feed.json')
-    # The Coliseum stays available by URL, outside the first-install payload.
-    # Apply after extra_files as well so no build variant eagerly packs its art.
-    paths = [f for f in paths if not f.relative_to(root).as_posix().startswith('assets/dressrosa-colosseum/')]
+    # Arena and league-only frames stay available by URL, outside the first
+    # installation payload. Apply after extra_files in every build variant.
+    coliseu_on_demand = ('assets/dressrosa-colosseum/', 'assets/ui/coliseu/')
+    paths = [f for f in paths if not f.relative_to(root).as_posix().startswith(coliseu_on_demand)]
     # Spend the small-file budget on the smallest files first to avoid thousands
     # of HTTP requests without duplicating large archives in the Pages export.
     small = set()

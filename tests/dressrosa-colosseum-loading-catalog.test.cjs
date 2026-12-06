@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 // Omitting the exclusion, or applying it before extra_files, would download the
 // dormant arena on every first installation despite its lazy JavaScript loader.
 for (const forceExtraFiles of [false, true]) {
-  test(`keeps arena art outside the initial content catalog${forceExtraFiles ? ' even through extra_files' : ''}`, () => {
+  test(`keeps arena art and league frames outside the initial content catalog${forceExtraFiles ? ' even through extra_files' : ''}`, () => {
     const program = `
 import json, sys, tempfile
 from pathlib import Path
@@ -21,11 +21,13 @@ with tempfile.TemporaryDirectory() as temp:
         'assets/dressrosa-colosseum/living-arena/props.png': b'ARENA_PROPS',
         'assets/dressrosa-colosseum/reference/arena.png': b'ARENA_REFERENCE',
     }
+    for tier in ['bronze', 'prata', 'ouro', 'platina', 'diamante', 'mestre', 'lenda']:
+        assets[f'assets/ui/coliseu/frames/{tier}.webp'] = ('LEAGUE_FRAME_' + tier).encode()
     for name, data in assets.items():
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    extra_files = tuple(name for name in assets if name.startswith('assets/dressrosa-colosseum/')) if sys.argv[1] == 'extras' else ()
+    extra_files = tuple(name for name in assets if name.startswith(('assets/dressrosa-colosseum/', 'assets/ui/coliseu/'))) if sys.argv[1] == 'extras' else ()
     catalog = build_catalog(root, extra_files=extra_files)
     payload = b''.join((root / unit[0]).read_bytes() for unit in catalog['units'])
     print(json.dumps({
@@ -41,7 +43,7 @@ with tempfile.TemporaryDirectory() as temp:
     assert.equal(result.status, 0, result.stderr);
     const catalog = JSON.parse(result.stdout);
     assert.deepEqual(catalog.files, ['assets/ui/loading/common.png']);
-    assert.equal(catalog.payload, 'COMMON', 'arena bytes must not leak into an installation pack');
+    assert.equal(catalog.payload, 'COMMON', 'arena and league frame bytes must not leak into an installation pack');
     assert.equal(catalog.bytes, 6);
     assert.equal(catalog.files_unchanged, true, 'direct asset URLs must remain available on disk');
   });

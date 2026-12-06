@@ -66,3 +66,52 @@ test('replay poses expire and never survive authoritative cancellation, death, o
  assert.ok(pose);assert.equal(pose.startedAt,next.startedAt-startedAt);assert.equal(pose.direction,'left');
  assert.equal('skillIndex' in pose,false);
 });
+
+test('real Zoan and advanced fruit replays expose authored clips and render-only timelines without changing combat',()=>{
+ for(const [fruitId,expectedClips] of [['akuma_neko_leopard',['dash','attack']],['akuma_ryu_ryu',['bite','tail']],['akuma_tori_phoenix',['dash']]] as const){
+  const inputs=fighters() as any;
+  for(const [id,input] of Object.entries(inputs) as [string,any][]){
+   input.fruitId=id==='challenger'?fruitId:'akuma_mera_mera';
+   Object.assign(input.stats,{maxHP:7000,maxEnergy:2000});input.baseStats=structuredClone(input.stats);
+  }
+  const original=structuredClone(inputs);
+  const replay=C.simulate('challenger','defender',inputs,{startedAt,rng:rng(),project:projectColiseuActor});
+  assert.deepEqual(inputs,original);
+  const views=replay.frames.flatMap((frame:any)=>frame.actors),clips=new Set(views.filter((a:any)=>a.id==='challenger').map((a:any)=>a.pose?.action));
+  for(const clip of expectedClips)assert.ok(clips.has(clip),`${fruitId} must retain ${clip}`);
+  const jobs=views.flatMap((a:any)=>a.fruitVisual?.advanced?.rankS?.jobs??[]),kinds=new Set(jobs.map((j:any)=>j.kind));
+  for(const kind of ['fireFist','fireRain','pillar'])assert.ok(kinds.has(kind),`Mera ${kind} must survive projection`);
+  if(fruitId==='akuma_tori_phoenix'){
+   for(const kind of ['phoenixDash','phoenixTotem','phoenixEnergy'])assert.ok(kinds.has(kind),kind);
+   const bare=C.simulate('challenger','defender',inputs,{startedAt,rng:rng()});
+   assert.deepEqual({...replay,frames:replay.frames.map((frame:any)=>({...frame,actors:frame.actors.map(({pose:_pose,fruitVisual:_visual,rankSFreezeUntil:_freeze,...actor}:any)=>actor)}))},bare,
+    'adding visual snapshots cannot change authoritative positions, hits, energy, winner, or timing');
+  }
+  assert.ok(jobs.length>10);
+  for(const frame of replay.frames)for(const a of frame.actors){
+   for(const job of a.fruitVisual?.advanced?.rankS?.jobs??[])assert.ok(job.started<=frame.atMs/1000+1e-6&&job.started>=0);
+  }
+ }
+});
+
+test('a real Hie replay stops showing ice when the freeze breaks even while its visual job survives',()=>{
+ const inputs=fighters() as any;
+ for(const [id,input] of Object.entries(inputs) as [string,any][]){
+  input.fruitId=id==='challenger'?'akuma_hie_hie':'akuma_mera_mera';
+  Object.assign(input.stats,{maxHP:7000,maxEnergy:2000});input.baseStats=structuredClone(input.stats);
+ }
+ const states=new Map<number,number>();
+ const replay=C.simulate('challenger','defender',inputs,{startedAt,rng:rng(),project:(actor:any,at:number,start:number)=>{
+  if(actor.id==='defender')states.set(at-start,actor.control.rankSFreezeUntil??0);
+  return projectColiseuActor(actor,at,start);
+ }});
+ const iceFrames=replay.frames.filter((frame:any)=>frame.actors.find((a:any)=>a.id==='challenger').fruitVisual?.advanced?.rankS?.jobs.some((job:any)=>job.kind==='hieFreeze'));
+ const frozen=iceFrames.filter((frame:any)=>states.get(frame.atMs)!>(startedAt+frame.atMs)/1000);
+ const broken=iceFrames.filter((frame:any)=>states.get(frame.atMs)===0);
+ assert.ok(frozen.length,'the real skill first freezes the opponent');
+ assert.ok(broken.length,'a subsequent real hit breaks the freeze before the five-second job ends');
+ for(const frame of [...frozen,...broken]){
+  const defender=frame.actors.find((a:any)=>a.id==='defender');
+  assert.equal(defender.rankSFreezeUntil,Math.max(0,states.get(frame.atMs)!-startedAt/1000),`freeze visual at ${frame.atMs}ms must follow authoritative target state`);
+ }
+});

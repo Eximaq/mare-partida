@@ -10,6 +10,31 @@
   const direction=value=>({left:'west',right:'east',back:'north',front:'south'})[value]||value||'south';
   const MAP_ID='dressrosa-colosseum';
 
+  function formFor(actor){
+    if(!actor.transformed)return null;
+    const key=root.MareSpriteCombatV2?.fruits?.[actor.fruitId],entry=root.MareSpriteCombatV2Data?.[key];
+    return key&&entry?{key,entry}:null;
+  }
+  function formScale(key,entry){
+    // These are the approved world proportions used by drawUpdatedZoan.
+    const base=key==='tori'?104/64:['uma','inu'].includes(key)?74/48:
+      key==='neko'?root.MareNeko?.visuals?.worldScale:
+      key==='ushi'?root.MareUshi?.visuals?.worldScale:
+      key==='wolf'?root.MareWolf?.visuals?.worldScale:
+      key==='bison'?(root.MareRankCExpansion?.rules?.bison?.visuals?.worldSize??64)/64:1;
+    return finite(base,1)*(entry.world_scale??1);
+  }
+  function actorAction(actor){
+    const pose=actor.pose;if(!pose)return actor.hero.moving?'walk':'idle';
+    if(pose.weaponless)return 'attack-unarmed';
+    if(pose.skillIndex!=null){
+      if(actor.classId==='sword'&&root.MareVisualCompletoRenderer?.skinId?.(actor)==='visual_completo_zoro')
+        return ({0:'specialTide',1:'specialHorizon'})[pose.skillIndex]||'attack';
+      return 'skill';
+    }
+    return 'attack';
+  }
+
   function validateReplay(replay){
     if(!replay||replay.mapId!==MAP_ID)throw Error('Mapa do combate indisponível.');
     if(!Number.isFinite(replay.durationMs)||replay.durationMs<0||replay.durationMs>180000||
@@ -53,8 +78,22 @@
       let pose=null;
       if(state.pose){
         const start=relativeTime(replay,state.pose.startedAt,a.atMs),duration=state.pose.duration*1000;
-        if(Number.isFinite(duration)&&duration>0&&time>=start&&time<start+duration)
-          pose={...state.pose,startedAt:start,progress:clamp((time-start)/duration,0,.999)};
+        if(Number.isFinite(duration)&&duration>0&&time>=start&&time<start+duration){
+          let progress=(time-start)/duration;
+          if(Number.isFinite(state.pose.progress)){
+            progress=state.pose.progress;
+            const following=next?.pose;
+            // Collision-timed Zoans pin their hit to the server's actual contact.
+            // Interpolate that progress only within the same recorded action.
+            if(following&&Number.isFinite(following.progress)&&
+              ['startedAt','duration','action','direction'].every(key=>following[key]===state.pose[key])){
+              const wrap=state.pose.special&&state.pose.fruitId==='akuma_neko_leopard'&&state.pose.action==='attack'&&following.progress<progress;
+              progress+=(following.progress+(wrap?1:0)-progress)*mix;
+              if(wrap)progress%=1;
+            }
+          }
+          pose={...state.pose,startedAt:start,progress:clamp(progress,0,.999)};
+        }
       }
       return {...identity,...state,hero,pose};
     });
@@ -75,9 +114,15 @@
     let scale=fit,cx=map.width/2,cy=map.height/2;
     if(mode!=='overview'&&actors.length){
       const xs=actors.map(a=>a.hero.x),ys=actors.map(a=>a.hero.y);
-      const minX=Math.min(...xs)-180,maxX=Math.max(...xs)+180,minY=Math.min(...ys)-215,maxY=Math.max(...ys)+125;
+      const centerX=(Math.min(...xs)+Math.max(...xs))/2;
+      const halfWidth=Math.max(360,(Math.max(...xs)-Math.min(...xs))/2+200);
+      const northEdge=(map.arena?.cy??map.combatCenter?.y??map.height*.512)-(map.arena?.ry??480);
+      const minX=centerX-halfWidth,maxX=centerX+halfWidth;
+      // Keep Dressrosa's north rim/bridge in the combat frame. Tight, actor-only
+      // bounds cropped every architectural reference as soon as melee started.
+      const minY=Math.min(Math.min(...ys)-260,northEdge-140),maxY=Math.max(...ys)+180;
       cx=(minX+maxX)/2;cy=(minY+maxY)/2;
-      scale=Math.max(fit,Math.min(width/(maxX-minX),height/(maxY-minY),1.4*(viewport.pixelRatio||1)));
+      scale=Math.max(fit,Math.min(width/(maxX-minX),height/(maxY-minY),.95*(viewport.pixelRatio||1)));
       const focus=clamp(finite(focusProgress,1),0,1),ease=focus*focus*(3-2*focus);
       scale=fit+(scale-fit)*ease;cx=map.width/2+(cx-map.width/2)*ease;cy=map.height/2+(cy-map.height/2)*ease;
     }
@@ -94,6 +139,7 @@
     const cancelFrame=options.cancelFrame||root.cancelAnimationFrame?.bind(root);
     const loadMap=options.loadMap||(()=>root.MareDressrosaColosseum?.load());
     let battle=null,renderer=null,layout=null,doll=null,frameHandle=null,lastTime=null,elapsedMs=0,speed=1,camera='duel';
+    const fruitStates=new Map();let fruitClock=-Infinity;
     let ready=false,loading=false,playing=false,error=null,disposed=false,generation=0,ended=false,painted=0,notificationAt=-Infinity,introduction=true;
     const snapshot=()=>({ready,loading,playing,error,elapsedMs,durationMs:battle?.durationMs||0,speed,camera,
       battleId:battle?.id||null,complete:!!battle&&elapsedMs>=battle.durationMs,paintedActors:painted,
@@ -115,33 +161,45 @@
       preferences:{...actor.preferences,hideHeadgear:!!actor.hideHeadgear}};}
     function paintActor(actor,sample){
       if(options.drawActor)return options.drawActor(ctx,actor,sample)!==false;
-      const player=actorPlayer(actor),pose=actor.pose,hero=actor.hero;
-      const action=pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):hero.moving?'walk':'idle';
+      const player=actorPlayer(actor),pose=actor.pose,hero=actor.hero,form=formFor(actor);
+      const action=actorAction(actor);
       const facing=direction(pose?.direction||hero.direction),progress=pose?.progress||0;
       const next=battle.frames.find(f=>f.atMs>sample.elapsedMs&&f.atMs<=sample.elapsedMs+700&&f.actors.some(a=>a.id===actor.id&&a.pose));
       const upcoming=next?.actors.find(a=>a.id===actor.id)?.pose;
-      let drawn=false;
+      const body=(context,x,y)=>{
+        if(form){
+          const {key,entry}=form,visual={action:pose?(pose.action||(pose.special&&key==='uma'?'special':'attack')):hero.moving?'walk':'idle',
+            direction:facing,time:sample.elapsedMs/1000,progress:pose?progress:null,hitRatio:pose?.hitRatio??null,
+            scale:formScale(key,entry),height:key==='ryu'?entry.worldHeight:null};
+          return !!root.MareSpriteCombatV2.draw(context,key,x,y,visual);
+        }
+        // A transformed actor must never flash a human fallback while loading.
+        if(actor.transformed)return false;
+        return !!doll?.drawPeer(context,player,{scene:'hunt',action,direction:facing,time:sample.elapsedMs/1000,
+          progress:pose?progress:null,clipStartedAt:pose?.startedAt,weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,
+          skillIndex:pose?.skillIndex,classId:actor.classId,x,y,upcoming});
+      };
       ctx.save();
       if(actor.hp<=0)ctx.globalAlpha=.42;
-      if(actor.transformed&&actor.fruitId)drawn=!!root.MareZoanArt?.draw(ctx,actor.fruitId,hero.x,hero.y,
-        {action:pose?'attack':hero.moving?'walk':'idle',direction:pose?.direction||hero.direction,time:sample.elapsedMs/1000,progress:pose?progress:null});
-      if(!drawn)drawn=!!doll?.drawPeer(ctx,player,{scene:'hunt',action,direction:facing,time:sample.elapsedMs/1000,
-        progress:pose?progress:null,clipStartedAt:pose?.startedAt,weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,
-        skillIndex:pose?.skillIndex,classId:actor.classId,x:hero.x,y:hero.y,upcoming});
+      const drawn=body(ctx,hero.x,hero.y),height=form?(form.entry.world_header_height||form.entry.worldHeight*(form.entry.world_scale??1)):96;
+      if(drawn&&actor.hp>0)root.MareFruitBodyAura?.draw(ctx,actor.fruitId,hero.x,hero.y,sample.elapsedMs/1000,
+        clamp(height/96,.65,2.5),body,{reduced:!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches});
       ctx.restore();
       const color=({pirate:'#ff7979',marine:'#7abbff',revolutionary:'#78dca2',government:'#e9e7dc'})[actor.factionId]||'#e4ce96';
       const other=sample.actors.find(a=>a.id!==actor.id),distance=other?Math.abs(hero.x-other.hero.x):Infinity;
       const side=other&&(hero.x!==other.hero.x?hero.x<other.hero.x:sample.actors[0].id===actor.id)?-1:1;
       const labelX=hero.x+(other&&Math.abs(hero.y-other.hero.y)<160?side*Math.max(0,(160-distance)/2):0);
-      ctx.save();ctx.fillStyle='#141619';ctx.fillRect(labelX-43,hero.y-134,86,7);
-      ctx.fillStyle=actor.hp>0?color:'#737984';ctx.fillRect(labelX-42,hero.y-133,84*clamp(actor.hp/actor.maxHP,0,1),5);
+      const barY=hero.y-Math.max(110,height)-24;
+      ctx.save();ctx.fillStyle='#141619';ctx.fillRect(labelX-43,barY,86,7);
+      ctx.fillStyle=actor.hp>0?color:'#737984';ctx.fillRect(labelX-42,barY+1,84*clamp(actor.hp/actor.maxHP,0,1),5);
       ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#101115';ctx.lineWidth=3;
-      ctx.fillStyle=color;ctx.strokeText(actor.name||'Gladiador',labelX,hero.y-143,140);ctx.fillText(actor.name||'Gladiador',labelX,hero.y-143,140);
+      ctx.fillStyle=color;ctx.strokeText(actor.name||'Gladiador',labelX,barY-9,140);ctx.fillText(actor.name||'Gladiador',labelX,barY-9,140);
       if(!drawn||actor.hp<=0){const label=actor.hp<=0?'K.O.':'Carregando aparência';
         ctx.font='bold 14px sans-serif';ctx.strokeText(label,hero.x,hero.y-30);ctx.fillText(label,hero.x,hero.y-30);}
       ctx.restore();return drawn;
     }
-    function paintImpacts(sample){
+    function paintImpacts(sample,scale=1){
+      const lanes=new Map();
       for(const event of sample.events){
         const target=sample.actors.find(a=>a.id===(event.targetId||event.id));
         const origin=sample.actors.find(a=>a.id===event.actorId);
@@ -152,30 +210,67 @@
         if(['damage','hit','heal','miss'].includes(event.type)){
           const healing=event.type==='heal',value=Number.isFinite(event.amount)?Math.round(event.amount):null;
           const label=event.type==='miss'?'Esquivou':value!=null?(healing?'+':'−')+value:'';
-          const other=target&&sample.actors.find(a=>a.id!==target.id),side=other&&location.x<other.hero.x?-1:1;
-          const textX=location.x+(other&&Math.abs(location.x-other.hero.x)<130?side*46:0);
-          if(label){ctx.font=(event.critical?'bold 24':'bold 20')+'px sans-serif';ctx.fillStyle=healing?'#99edb5':event.critical?'#ffd37c':'#fff0da';
-            ctx.strokeStyle='#192022';ctx.lineWidth=3;ctx.strokeText(label,textX,location.y-90-age*35);ctx.fillText(label,textX,location.y-90-age*35);}
+          const other=target&&sample.actors.find(a=>a.id!==target.id),side=other&&(location.x<other.hero.x||location.x===other.hero.x&&target===sample.actors[0])?-1:1;
+          if(label){
+            const laneKey=target?.id||origin?.id,lane=lanes.get(laneKey)||0;lanes.set(laneKey,lane+1);
+            const fontSize=clamp((event.critical?18:15)/scale,16,28),textY=location.y-70-age*35-lane*(fontSize+5);
+            ctx.font='bold '+fontSize+'px sans-serif';ctx.fillStyle=healing?'#99edb5':event.critical?'#ffd37c':'#fff0da';
+            const nameOffset=other&&Math.abs(location.y-other.hero.y)<160?Math.max(0,(160-Math.abs(location.x-other.hero.x))/2):0;
+            const textX=location.x+(other?side*(nameOffset+82+ctx.measureText(label).width/2):0);
+            ctx.strokeStyle='#192022';ctx.lineWidth=2;ctx.strokeText(label,textX,textY);ctx.fillText(label,textX,textY);
+          }
           if(!healing&&value>0&&origin){
             const vfx=root.MareCombatVfx,kind=vfx?.classify({source:event.source==='fruit'?'fruit':'class',classId:origin.classId,
               fruitId:event.fruitId||origin.fruitId,skillKey:event.skillKey,category:event.category,damageType:event.damageType});
             if(kind)vfx.draw(ctx,kind,location.x,location.y-50,event.ageMs,{width:70});
           }
         }
-        if(event.type==='fruit'&&origin?.transformed)root.MareZoanArt?.drawVfx?.(ctx,origin.fruitId,location.x,location.y,
+        if(event.type==='fruit'&&origin?.transformed&&['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund'].includes(origin.fruitId))
+          root.MareZoanArt?.drawVfx?.(ctx,origin.fruitId,location.x,location.y,
           {time:age,scale:1.6,direction:event.direction||origin.hero.direction});
         ctx.restore();
+      }
+    }
+    function fruitState(actor,now){
+      const current=actor.fruitVisual?.advanced;let cached=fruitStates.get(actor.id);
+      if(actor.hp<=0||cached&&cached.fruitId!==actor.fruitId){fruitStates.delete(actor.id);cached=null;}
+      if(actor.hp<=0)return null;
+      if(current?.rankS){
+        cached??={fruitId:actor.fruitId,rankS:{},tailUntil:0};
+        Object.assign(cached.rankS,current.rankS);
+        for(const job of current.rankS.jobs||[])if(['phoenixDash','phoenixEnergy','phoenixTotem'].includes(job.kind))
+          cached.tailUntil=Math.max(cached.tailUntil,finite(job.started)+finite(job.duration)+.5);
+        fruitStates.set(actor.id,cached);
+      }else if(cached&&now<=cached.tailUntil){
+        Object.assign(cached.rankS,{time:now,jobs:[],burns:[]});
+      }else {fruitStates.delete(actor.id);cached=null;}
+      // RankS stores the brief finishing art in a WeakMap. A stable visual-only
+      // shell preserves it across snapshots without retaining any combat jobs.
+      return current?{...current,...(cached?{rankS:cached.rankS}:{})}:
+        cached?{room:null,jobs:[],trails:[],rankS:cached.rankS}:null;
+    }
+    function paintFruitEffects(sample,layer){
+      const art=root.MareRankA;if(!art?.draw)return;
+      for(const actor of sample.actors){
+        const state=fruitState(actor,sample.elapsedMs/1000);if(!state)continue;
+        const enemies=sample.actors.filter(other=>other.id!==actor.id).map(other=>
+          ({id:other.id,...other.hero,hp:other.hp,maxHP:other.maxHP,alive:other.hp>0,rankSFreezeUntil:finite(other.rankSFreezeUntil)}));
+        // These are the server's visual-only jobs, already shifted to the replay
+        // clock. Rendering never calls cast/step or applies a hit a second time.
+        art.draw(ctx,state,sample.elapsedMs/1000,enemies,layer,actor.hero);
       }
     }
     function draw(){
       if(!ready||!battle||!renderer||disposed)return null;
       const viewport=size(),sample=sampleReplay(battle,elapsedMs),introMs=Math.min(1600,battle.durationMs*.2);
+      if(sample.elapsedMs<fruitClock)fruitStates.clear();fruitClock=sample.elapsedMs;
       const focus=introduction&&introMs>0?(elapsedMs/introMs-.4)/.6:1;
       const cam=cameraFor(layout,viewport,sample.actors,camera,focus);
       ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);
       ctx.fillStyle='#111c21';ctx.fillRect(0,0,viewport.width,viewport.height);
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       renderer.ground(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
+      paintFruitEffects(sample,'back');
       const entries=(renderer.props?.()||[]).map(prop=>({base:prop.base??prop.y+prop.h,prop}));
       for(const actor of sample.actors)entries.push({base:actor.hero.y,actor});
       entries.sort((a,b)=>a.base-b.base);painted=0;
@@ -183,7 +278,8 @@
         if(entry.prop)renderer.prop(ctx,entry.prop,elapsedMs/1000,!playing);
         else if(paintActor(entry.actor,sample))painted++;
       }
-      paintImpacts(sample);
+      paintFruitEffects(sample,'front');
+      paintImpacts(sample,cam.scale);
       renderer.foreground?.(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);ctx.restore();
       return sample;
     }
@@ -200,6 +296,7 @@
       if(disposed)throw Error('Visualizador do Coliseu descartado.');
       validateReplay(replay);const token=++generation;
       cancel();playing=false;ready=false;loading=true;error=null;elapsedMs=0;ended=false;painted=0;introduction=true;
+      fruitStates.clear();fruitClock=-Infinity;
       renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());
       battle=structuredClone(replay);notify();
       let stage;
@@ -209,20 +306,39 @@
         if(disposed||generation!==token)return false;
         stage=bundle.createRenderer();await stage.prepare();
         if(disposed||generation!==token){stage.dispose?.();return false;}
+        const effectFruits=new Set();
+        for(const frame of battle.frames)for(const actor of frame.actors)
+          if(actor.fruitVisual?.advanced&&actor.fruitId)effectFruits.add(actor.fruitId);
+        for(const fruitId of effectFruits){
+          if(!root.MareRankA?.has?.(fruitId)||!await root.MareRankA.preload(fruitId))
+            throw Error('Não foi possível preparar os efeitos da Akuma no Mi.');
+          if(disposed||generation!==token){stage.dispose?.();return false;}
+        }
         if(!options.drawActor){
-          if(!root.MarePaperDoll96Lobby?.create)throw Error('Aparências dos personagens indisponíveis.');
-          doll??=root.MarePaperDoll96Lobby.create({onChange:()=>{if(ready&&!playing)draw();}});
-          await doll.ready;
+          const forms=new Set();
+          for(const frame of battle.frames)for(const actor of frame.actors)if(actor.transformed){
+            const form=formFor(actor);
+            if(!form||!root.MareSpriteCombatV2?.prepare)throw Error('Transformação de Akuma no Mi indisponível.');
+            forms.add(form.key);
+          }
+          for(const key of forms){
+            if(!await root.MareSpriteCombatV2.prepare(key))throw Error('Não foi possível preparar a transformação de Akuma no Mi.');
+            if(disposed||generation!==token){stage.dispose?.();return false;}
+          }
+          if(battle.frames.some(frame=>frame.actors.some(actor=>!actor.transformed))){
+            if(!root.MarePaperDoll96Lobby?.create)throw Error('Aparências dos personagens indisponíveis.');
+            doll??=root.MarePaperDoll96Lobby.create({onChange:()=>{if(ready&&!playing)draw();}});
+            await doll.ready;
+          }
           for(const actor of battle.actors){
             const initial=battle.frames[0].actors.find(a=>a.id===actor.id),player=actorPlayer({...actor,...initial,transformed:false});
-            const facing=direction(initial.hero.direction);
-            const clips=new Map([['idle:'+facing+':false:',{action:'idle',direction:facing}]]);
+            const clips=new Map();
             // This is a saved replay: its exact locomotion/attack poses are known
             // before playback. Prepare them now so a short duel or a paused seek
             // cannot hold an idle image while an authoritative attack is shown.
             for(const frame of battle.frames){
               const state=frame.actors.find(a=>a.id===actor.id);if(state.transformed)continue;
-              const pose=state.pose,options={action:pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):state.hero.moving?'walk':'idle',
+              const pose=state.pose,options={action:actorAction({...actor,...state}),
                 direction:direction(pose?.direction||state.hero.direction),weaponless:!!pose?.weaponless,
                 freeHandPower:!!pose?.weaponless,...(pose?.skillIndex!=null?{skillIndex:pose.skillIndex}:{})};
               const key=[options.action,options.direction,options.weaponless,options.skillIndex??''].join(':');
@@ -260,6 +376,7 @@
       if(disposed)return;disposed=true;generation++;cancel();playing=false;ready=false;loading=false;
       observer?.disconnect();document?.removeEventListener?.('visibilitychange',visibility);root.removeEventListener?.('resize',resize);
       renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());doll?.clearWorldVisual?.();doll=null;battle=null;
+      fruitStates.clear();
       ctx.clearRect(0,0,canvas.width,canvas.height);notify();
     }
     return {load,play,pause,seek,setSpeed,setCamera,dispose,snapshot,draw};

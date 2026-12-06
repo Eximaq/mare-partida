@@ -83,7 +83,7 @@ test('basic attacks keep the original hit frame and credit only actual hostile d
   const a = f.room.actors['pirate-0'], victim = f.room.actors['marine-0'], friend = f.room.actors['pirate-1'];
   a.battle.auto = true;
   a.battle.targetId = victim.id;
-  a.stats.attack = 10000;
+  a.stats.physical = a.stats.attack = 10000;
   victim.battle.hp = victim.hp = 50;
   f.tick(50);
   assert(a.battle.pending, 'the attack should wait for the authored impact timing');
@@ -104,7 +104,7 @@ test('death waits fifteen seconds and returns to the correct base without wiping
   const f = fixture();
   f.isolate(['pirate-0', 'marine-0']);
   const a = f.room.actors['pirate-0'], victim = f.room.actors['marine-0'];
-  a.battle.auto = true; a.stats.attack = 10000; victim.battle.hp = victim.hp = 50;
+  a.battle.auto = true; a.stats.physical = a.stats.attack = 10000; victim.battle.hp = victim.hp = 50;
   f.tick(1000);
   const diedAt = victim.diedAt;
   assert(Number.isFinite(diedAt));
@@ -207,10 +207,10 @@ test('periodic talent, ultimate and fruit damage advance once and credit only th
     wolfBleed: {started: 0, nextTick: 1, attack: 100, sourceId},
   });
   f.tick(1000);
-  assert.equal(victim.battle.hp, 930, 'one second is 25 poison + 10 clone + 15 burn + 20 bleed');
-  assert.equal(attacker.metrics.damageDealt, 70);
+  assert.equal(victim.battle.hp, 984, 'PvP scales each tick once: floor(25/4) poison + floor(10/4) clone + floor(15/4) burn + 20/4 bleed');
+  assert.equal(attacker.metrics.damageDealt, 16);
   assert.equal(bystander.metrics.damageDealt, 0, 'observers must not tick or claim another player\'s damage');
-  assert.equal(victim.metrics.damageReceived, 70);
+  assert.equal(victim.metrics.damageReceived, 16);
   assert.equal(victim.control.wolfBleed.nextTick, 2);
   for (const key of ['talentPoison', 'clonePoison', 'ultimateBurn']) {
     assert(Math.abs(victim.control[key].remaining - 3) < 1e-9);
@@ -231,4 +231,18 @@ test('a real poison strike records its caster and survives the persisted room sn
   assert(f.room.actors[attacker.id].metrics.damageDealt > dealt);
   assert.equal(f.room.actors['pirate-1'].metrics.damageDealt, 0);
   assert.equal(f.room.actors[victim.id].control.talentPoison.sourceId, attacker.id);
+});
+
+test('persisted God Valley actors resume the audited live revision without losing wounds, metrics or potions', () => {
+  const f = fixture(); f.isolate(['pirate-0', 'marine-0']);
+  const actor = f.room.actors['pirate-0'];
+  actor.battle.rulesHash = '7c488c5157959ffdfa0aec67e9c3ed8bc8512f947c123b15033fde6f17092d24';
+  actor.hp = actor.battle.hp = 123; actor.energy = actor.battle.energy = 47;
+  actor.battle.cooldowns = [2, 4]; actor.metrics.damageDealt = 100; actor.potions = 3;
+  const before = structuredClone(actor);
+  f.C.step(f.room, f.room.tick, () => true, {nav, rng: () => 0.5});
+  assert.deepEqual(actor, {...before, battle: {...before.battle, rulesHash: E.rulesHash}});
+  assert.doesNotThrow(() => f.tick(50));
+  actor.battle.rulesHash = 'unknown';
+  assert.throws(() => f.tick(100), /battle_rules_changed/);
 });

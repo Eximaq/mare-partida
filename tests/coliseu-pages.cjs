@@ -20,8 +20,14 @@ for(const file of ['index.html','ui-preview.html']){
 for(const file of ['architecture.png','materials.png','props.png']){
   assert(fs.statSync(path.join(dist,'assets/dressrosa-colosseum/living-arena',file)).size>100000,`published arena art: ${file}`);
 }
+for(const tier of ['bronze','prata','ouro','platina','diamante','mestre','lenda']){
+  const relative='assets/ui/coliseu/frames/'+tier+'.webp';
+  assert.deepEqual(fs.readFileSync(path.join(dist,relative)),fs.readFileSync(path.resolve(__dirname,'..',relative)),`published tier frame: ${tier}`);
+}
+assert(!fs.existsSync(path.join(dist,'assets/ui/coliseu/source')),'original frame generation files stay in development');
 const catalogs=fs.readdirSync(dist).filter(file=>/^game-content-[a-f0-9]+\.json$/.test(file));
 assert.equal(catalogs.length,1,'one initial content manifest');
 const catalog=JSON.parse(fs.readFileSync(path.join(dist,catalogs[0]),'utf8'));
 assert(!Object.keys(catalog.files).some(file=>file.startsWith('assets/dressrosa-colosseum/')),'Dressrosa art stays on demand');
-console.log('Coliseu Pages: published scripts are versioned JavaScript; arena art present and excluded from initial installation.');
+assert(!Object.keys(catalog.files).some(file=>file.startsWith('assets/ui/coliseu/')),'league frames stay on demand');
+console.log('Coliseu Pages: versioned JavaScript and intact arena/frame art; on-demand resources excluded from initial installation.');

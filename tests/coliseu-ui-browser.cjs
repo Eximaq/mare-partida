@@ -14,7 +14,7 @@ const SELF='11111111-1111-4111-8111-111111111111',MATCH='22222222-2222-4222-8222
 const names=['Akagami','Aurora','Kuro','Atlas','Brasa','Lótus','Orion','Tora','Cobalto','Nox'];
 const factionIds=['pirate','marine','revolutionary','government'];
 const self={id:SELF,name:'Coruja',classId:'sword',factionId:'pirate',level:120,hierarchy:'Shichibukai',power:128450,points:1160,wins:172,losses:60,draws:0,elo:R.elo(1160),position:14,appearance96:{gender:'masculino'},equipment:{weapon:{def:0},visual_completo:{def:246}}};
-const ranking=Array.from({length:30},(_,i)=>({id:'player-'+i,name:names[i%10]+(i>9?' '+(i+1):''),classId:['sword','strategist','rogue','cyborg','brawler','healer','gunner'][i%7],factionId:factionIds[i%4],level:184-i,hierarchy:['Yonkou (Imperador)','Almirante','Chefe de Gabinete','Comandante Aegis Zero'][i%4],power:284350-i*6140,points:2890-i*60,wins:364-i*7,elo:R.elo(2890-i*60),position:i+1}));
+const ranking=Array.from({length:30},(_,i)=>({id:'player-'+i,name:names[i%10]+(i>9?' '+(i+1):''),classId:['sword','strategist','rogue','cyborg','brawler','healer','gunner'][i%7],factionId:factionIds[i%4],level:184-i,hierarchy:['Yonkou (Imperador)','Almirante','Chefe de Gabinete','Comandante Aegis Zero'][i%4],power:284350-i*6140,points:2890-i*60,wins:364-i*7,elo:R.elo(2890-i*60),position:i+1,appearance96:{gender:'masculino'},equipment:{weapon:{def:0},visual_completo:{def:i%2?251:246}}}));
 const state={serverNow:'2026-12-06T15:00:00Z',season:{id:'coliseu-1',name:'Temporada 1',startsAt:'2026-12-06T03:00:00Z',endsAt:'2027-01-31T03:00:00Z'},self,daily:{limit:10,used:2,remaining:8,resetsAt:'2026-12-07T03:00:00Z'},ranking,history:ranking.slice(0,10).map((opponent,i)=>({id:i?String(i):MATCH,createdAt:new Date(Date.parse('2026-12-06T14:00:00Z')-i*900000).toISOString(),opponent,result:i%3?'win':'loss',pointDelta:i%3?(i===4?5:10):-10,pointsAfter:1160,durationMs:12000})),rewards:R.rewards,pendingRewards:[],activeMatch:null,policy:R.policy};
 const portraitModules=['headgear-visibility.js','character-appearance.js','luffy-animation.js','visual-completo-luffy.js','coby-animation.js','visual-completo-coby.js','visual-completo-renderer.js','paper-doll-96-lobby.js','social-ui.js'];
 const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/ui-tokens.css"><link rel="stylesheet" href="/hud-event-theme.css"><link rel="stylesheet" href="/god-valley-war-ui.css"><link rel="stylesheet" href="/coliseu.css"><style>body{margin:0;background:#152125;font:16px sans-serif}#modesQuickMenu{padding:20px}button{cursor:pointer}</style>'+portraitModules.map(file=>'<script defer src="/'+file+'"></script>').join('')+'<script defer src="/coliseu-rules.js"></script><script defer src="/coliseu-ui.js"></script></head><body><button id="modesMenuTrigger">Modos</button><nav id="modesQuickMenu"></nav></body></html>';
@@ -29,10 +29,10 @@ async function run(){
     const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(({state,SELF,MATCH})=>{
-      window.__coliseuState=state;try{window.__coliseuState=JSON.parse(sessionStorage.getItem('qa-coliseu-state')||'null')||state;}catch{}window.__commands=[];window.__reads=[];window.__viewerLoads=[];window.__viewerPlayed=[];
-      window.MareGameSession={available:true,controlled:true,busy:false,pending:null,data:{character:{id:SELF}},subscribe(){return ()=>{};},
+      window.__settledCommands=0;window.__worldKeys=[];window.__worldPointer=0;window.addEventListener('keydown',e=>{if(['w','1','q'].includes(e.key))window.__worldKeys.push(e.key);});window.__coliseuState=state;try{window.__coliseuState=JSON.parse(sessionStorage.getItem('qa-coliseu-state')||'null')||state;}catch{}window.__commands=[];window.__reads=[];window.__viewerLoads=[];window.__viewerPlayed=[];
+      window.MareGameSession={available:true,controlled:true,busy:false,pending:null,data:{character:{id:SELF}},subscribe(fn){window.__notifySession=fn;return ()=>{};},
         async api(url){window.__reads.push(url);if(url.includes('/matches/')){const id=url.split('/').at(-1);if(window.__deferReplay===id)await new Promise(resolve=>window.__finishReplay=resolve);if(window.__replayFailure===id)throw Object.assign(Error('HTTP failure'),{code:'service_unavailable'});return {id,mapId:'dressrosa-colosseum',result:'win',pointDelta:10,durationMs:12000};}const faction=new URL(url,'https://qa.test').searchParams.get('faction'),snapshot=structuredClone(window.__coliseuState);return {...snapshot,ranking:snapshot.ranking.filter(p=>!faction||faction==='all'||p.factionId===faction).map((p,i)=>({...p,position:i+1}))};},
-        async command(action,payload){window.__commands.push({action,payload});if(window.__noOpponent)throw Object.assign(Error('no match'),{code:'coliseu_no_opponent'});await new Promise(resolve=>setTimeout(resolve,100));window.__coliseuState.daily={...state.daily,used:3,remaining:7};return {coliseu:{matchId:MATCH}};}};
+        async command(action,payload){window.__commands.push({action,payload});if(window.__noOpponent)throw Object.assign(Error('no match'),{code:'coliseu_no_opponent'});if(window.__deferCommand)await new Promise(resolve=>window.__finishCommand=resolve);else await new Promise(resolve=>setTimeout(resolve,100));window.__coliseuState.daily={...state.daily,used:3,remaining:7};window.__settledCommands++;return {coliseu:{matchId:MATCH}};}};
       window.MareColiseuArena={create(options){let battleId;const status={ready:false,loading:false,playing:false,elapsedMs:0,durationMs:12000,speed:1,camera:'duel'};window.__finishViewer=()=>{status.elapsedMs=status.durationMs;status.playing=false;options.onState(status);options.onEnded?.(status);};return {async load(battle){battleId=battle.id;window.__viewerLoads.push(battle.id);status.ready=true;options.onState(status);return true;},play(){window.__viewerPlayed.push(battleId);status.playing=true;options.onState(status);},pause(){status.playing=false;options.onState(status);},seek(ms){status.elapsedMs=ms;options.onState(status);},setSpeed(speed){status.speed=speed;options.onState(status);},setCamera(camera){status.camera=camera;options.onState(status);},dispose(){status.ready=false;status.playing=false;options.onState(status);}};}};
     },{state,SELF,MATCH});
     await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
@@ -48,7 +48,7 @@ async function run(){
     assert(await page.locator('[data-coliseu-portrait]').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)),'updated Coby portrait has visible pixels');
     for(const [tab,file] of [['ranking','ranking-desktop.png'],['history','historico-desktop.png'],['rewards','recompensas-desktop.png']]){
       await page.locator('[data-coliseu-tab="'+tab+'"]').click();
-      if(tab==='ranking'){assert.equal(await page.locator('.coliseu-table tbody tr').count(),10);assert.equal(await page.locator('.coliseu-table canvas').count(),0);assert.equal(await page.locator('[data-coliseu-faction]').count(),5);}
+      if(tab==='ranking'){assert.equal(await page.locator('.coliseu-table tbody tr').count(),10);assert.equal(await page.locator('.coliseu-table canvas').count(),10);assert.equal(await page.locator('.coliseu-self-rank canvas').count(),1);assert.equal(await page.locator('[data-coliseu-faction]').count(),5);}
       if(tab==='rewards'){assert.equal(await page.locator('.coliseu-reward').count(),7);assert.equal(await page.locator('.coliseu-skin-pending').count(),3);assert.equal(await page.locator('.coliseu-skin-preview').count(),0);}
       await page.locator('#coliseuDialog').screenshot({path:path.join(output,file)});
     }
@@ -57,18 +57,33 @@ async function run(){
     assert.equal(await page.locator('.coliseu-table tbody .coliseu-player-name:not([data-faction="marine"])').count(),0);
     await page.locator('[data-coliseu-tab="arena"]').click();
     await page.evaluate(()=>window.__noOpponent=true);await page.locator('.coliseu-primary').click();
-    await page.waitForFunction(()=>document.querySelector('.coliseu-message').textContent.includes('adversário compatível'));
+    await page.waitForFunction(()=>document.querySelector('[data-coliseu-search-message]').textContent.includes('adversário compatível'));
+    assert.equal(await page.locator('#coliseuDialog').evaluate(d=>d.open),false,'search closes the League immediately, including a failed search');
+    await page.locator('[data-coliseu-op="back"]:visible').click();
     assert.match(await page.locator('.coliseu-daily').innerText(),/8 \/ 10/);
-    await page.evaluate(()=>window.__noOpponent=false);
-    await page.locator('.coliseu-primary').dblclick();
+    await page.evaluate(()=>{window.__noOpponent=false;window.__deferCommand=true;});
+    await page.locator('.coliseu-primary').evaluate(button=>{button.click();button.click();});
+    await page.waitForFunction(()=>typeof window.__finishCommand==='function');
+    assert.equal(await page.locator('#coliseuDialog').evaluate(d=>d.open),false);
+    assert.equal(await page.locator('.coliseu-match-status').isVisible(),true);
+    assert.equal(await page.locator('[data-coliseu-search-label]').innerText(),'Procurando adversário');
+    const searchBox=await page.locator('.coliseu-match-status').boundingBox();assert(Math.abs(searchBox.x+searchBox.width/2-720)<2&&Math.abs(searchBox.y+searchBox.height/2-500)<2,'search indicator is centered over the game');
+    await page.screenshot({path:path.join(output,'busca-desktop.png')});
+    await page.evaluate(()=>document.getElementById('modesMenuTrigger').addEventListener('pointerdown',()=>window.__worldPointer++));
+    await page.mouse.click(15,10);await page.keyboard.press('w');
+    assert.equal(await page.evaluate(()=>window.__worldPointer),0,'search blocks pointer actions on the lobby underneath');
+    assert.deepEqual(await page.evaluate(()=>window.__worldKeys),[],'search never propagates combat or movement shortcuts to the world');
+    await page.evaluate(()=>{window.__deferCommand=false;window.__finishCommand();});
     await page.locator('.coliseu-viewer:not([hidden])').waitFor();
     await page.waitForFunction(()=>window.__viewerLoads.length===1);
     assert.equal(await page.evaluate(()=>window.__commands.length),2,'one failure plus one successful challenge; double click is not two attempts');
+    assert.equal(await page.locator('.coliseu-viewer').evaluate(el=>!el.closest('#coliseuDialog')),true,'battle occupies its own playfield outside the tabbed dialog');
+    const stageBox=await page.locator('.coliseu-viewer').boundingBox();assert.equal(stageBox.width,1440);assert.equal(stageBox.height,1000);
     const retainedCanvas=await page.locator('.coliseu-viewer canvas').evaluate(el=>{el.dataset.qaIdentity='persistent';return true;});assert(retainedCanvas);
-    await page.locator('[data-coliseu-op="back"]').click();
+    await page.locator('[data-coliseu-op="back"]:visible').click();
     await page.locator('[data-coliseu-tab="history"]').click();await page.locator('[data-coliseu-op="watch"]').first().click();
     assert.equal(await page.locator('.coliseu-viewer canvas').getAttribute('data-qa-identity'),'persistent');
-    await page.locator('[data-coliseu-op="back"]').click();
+    await page.locator('[data-coliseu-op="back"]:visible').click();
     // A second replay must never reuse the first fight while its request is
     // pending or failed. Recovery must load the explicitly requested opponent.
     await page.locator('[data-coliseu-tab="history"]').click();
@@ -77,16 +92,20 @@ async function run(){
     assert.equal(await page.locator('[data-coliseu-op="pause"]').isEnabled(),false,'previous replay is unavailable during a new request');
     assert.equal(await page.locator('.coliseu-viewer canvas').isVisible(),false,'previous fight is not displayed during loading');
     await page.evaluate(()=>window.__finishReplay());
-    await page.waitForFunction(()=>document.querySelector('[data-coliseu-view-status]').textContent.includes('Não foi possível'));
+    await page.waitForFunction(()=>document.querySelector('[data-coliseu-search-message]').textContent.includes('Não foi possível'));
     assert.equal(await page.locator('[data-coliseu-op="pause"]').isEnabled(),false,'failed replay cannot resume the previous fight');
     assert.equal(await page.locator('.coliseu-viewer canvas').isVisible(),false);
     await page.locator('[data-coliseu-op="pause"]').evaluate(b=>b.click());
     assert.equal(await page.evaluate(()=>window.__viewerPlayed.length),playedBefore);
-    await page.locator('[data-coliseu-op="back"]').click();await page.locator('[data-coliseu-tab="history"]').click();
+    await page.locator('[data-coliseu-op="back"]:visible').click();await page.locator('[data-coliseu-tab="history"]').click();
     await page.evaluate(()=>{window.__deferReplay=null;window.__replayFailure=null;});await page.locator('[data-match="1"]').click();
     await page.waitForFunction(()=>window.__viewerPlayed.at(-1)==='1');assert.equal(await page.locator('.coliseu-viewer canvas').isVisible(),true);
-    await page.locator('[data-coliseu-op="back"]').click();await page.locator('[data-coliseu-tab="ranking"]').click();
+    await page.locator('[data-coliseu-op="back"]:visible').click();await page.locator('[data-coliseu-tab="ranking"]').click();
     assert.match(await page.locator('.coliseu-self-rank').innerText(),/Sua posição geral · 14ª/);
+    const oldCountdown=await page.locator('[data-season-countdown]').innerText();assert.match(oldCountdown,/^\d{2,}D\d{2}:\d{2}:\d{2}$/);
+    await page.locator('.coliseu-table tbody tr').first().evaluate(row=>row.dataset.qaRetained='true');
+    await page.waitForFunction(before=>document.querySelector('[data-season-countdown]').textContent!==before,oldCountdown,{timeout:2500});
+    assert.equal(await page.locator('.coliseu-table tbody tr').first().getAttribute('data-qa-retained'),'true','second ticks preserve table rows and portraits');
     const help=page.getByRole('button',{name:'Sobre o poder no ranking'});
     await help.focus();await page.getByRole('tooltip').waitFor({state:'visible'});
     assert.match(await page.getByRole('tooltip').innerText(),/Poder registrado na última participação.*O pareamento usa o poder atual/s);
@@ -130,8 +149,33 @@ async function run(){
     await page.keyboard.press('Escape');assert.equal(await page.locator('#coliseuDialog').evaluate(el=>el.open),false);
     await page.waitForFunction(()=>document.activeElement.id==='modesMenuTrigger');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'modesMenuTrigger','closing the dialog restores focus to the visible menu trigger');
+    // Dismissing search never reopens a late receipt; the result stays in history.
+    await page.evaluate(()=>{window.__coliseuState.activeMatch=null;window.__deferCommand=true;window.__finishCommand=null;window.MareColiseuUI.open();});
+    await page.locator('.coliseu-primary:not(:disabled)').waitFor();
+    const beforeDismiss=await page.evaluate(()=>({loads:window.__viewerLoads.length,settled:window.__settledCommands}));
+    await page.locator('.coliseu-primary').click();await page.waitForFunction(()=>typeof window.__finishCommand==='function');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(()=>MareColiseuUI.isOpen()),false);
+    await page.evaluate(()=>{window.__deferCommand=false;window.__finishCommand();});
+    await page.waitForFunction(count=>window.__settledCommands>count,beforeDismiss.settled);
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
+    assert.equal(await page.evaluate(()=>window.__viewerLoads.length),beforeDismiss.loads);
+    assert.equal(await page.evaluate(()=>MareColiseuUI.isOpen()),false,'late challenge receipt cannot reopen dismissed presentation');
+    assert.equal(await page.locator('.coliseu-input-shield').isVisible(),false);
+    // Account changes are observed during a replay read even with the League closed.
+    await page.evaluate(()=>{window.MareColiseuUI.open();window.__deferReplay='1';window.__finishReplay=null;});
+    await page.locator('[data-coliseu-tab="history"]').click();await page.locator('[data-match="1"]').click();
+    await page.waitForFunction(()=>typeof window.__finishReplay==='function');
+    const beforeSwitch=await page.evaluate(()=>window.__viewerLoads.length);
+    await page.evaluate(()=>{window.MareGameSession.data={character:{id:'new-owner'}};window.__notifySession();window.__finishReplay();});
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
+    assert.equal(await page.evaluate(()=>window.__viewerLoads.length),beforeSwitch);
+    assert.equal(await page.evaluate(()=>MareColiseuUI.isOpen()),false);
+    assert.equal(await page.evaluate(()=>MareColiseuUI.combatLocked()),false,'stale account presentation leaves no input or combat lock');
+    assert.equal(await page.locator('.coliseu-input-shield').isVisible(),false);
+    await page.keyboard.press('w');assert.deepEqual(await page.evaluate(()=>window.__worldKeys),['w'],'world keyboard input is restored after leaving the presentation');
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({ok:true,viewports:['1440×1000','390×844'],checks:['tabs','server data','Top30 pagination','faction filter','global position','absolute wins','no portraits in ranking','pending skins','quota preserved on rejection','double-click','persistent viewer canvas','replay pending/error/retry','power tooltip keyboard/touch','active replay reload','watched result survives reload without unlocking challenge','keyboard','narrow viewport'],screenshots:output}));
+    console.log(JSON.stringify({ok:true,viewports:['1440×1000','390×844'],checks:['tabs','server data','Top30 pagination','faction filter','global position','absolute wins','real portraits beside ranking/history/self identities','server-time countdown without replacing rows','centered search closes tabs','search blocks lobby keyboard and pointer input','dismissed responses never reopen','account switch releases stage/input locks','full playfield outside tabbed dialog','pending skins','quota preserved on rejection','double-click','persistent viewer canvas','replay pending/error/retry','power tooltip keyboard/touch','active replay reload','watched result survives reload without unlocking challenge','keyboard','narrow viewport'],screenshots:output}));
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

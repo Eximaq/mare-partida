@@ -1,0 +1,116 @@
+{
+  "schema": "coliseu-frames-v1",
+  "createdAt": "2026-12-06",
+  "generator": "image_gen (built-in)",
+  "purpose": "Molduras decorativas dos elos da Liga do Coliseu; não são skins nem itens equipáveis.",
+  "render": {
+    "borderImageSlice": "24%",
+    "transparentCenter": true,
+    "load": "on-demand"
+  },
+  "prompt": "Moldura quadrada náutica em pixel art HD, vista frontal, quatro bordas conectadas e cantos ornamentados, centro e exterior transparentes, sem texto, sem emblema central; sete materiais conforme cada elo.",
+  "frames": [
+    {
+      "id": "bronze",
+      "file": "frames/bronze.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7d91fcf723f4edec04efc04fcbe1b65d74b7d84b933f458686715bf358450bae",
+      "description": "Bronze envelhecido, rebites e bússolas nos cantos.",
+      "source": {
+        "file": "source/bronze.png",
+        "sha256": "294ec45a9d8b110f602b0924ed9d79f824afd3c70facd8d89bb32469afd72713"
+      },
+      "rgbaSha256": "3ee44c249be510276b675e82ec5443c4f18b99dfe0bd5b9b092095aa94e6c4b5"
+    },
+    {
+      "id": "prata",
+      "file": "frames/prata.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "4139b0d69eb5334fb5f96254b544323dfe36a40756f801dccd755c8d95c6ada5",
+      "description": "Prata fria, borda dupla e pontas geométricas.",
+      "source": {
+        "file": "source/prata.png",
+        "sha256": "20cd86b8d2b3501cc83aa5c12781a3dc9f147f55f21a55ef098a58139d494d41"
+      },
+      "rgbaSha256": "12031e6b9a5957055bdc21ceaba70ce8660b5c91789a1c06fcd418c1978d1aae"
+    },
+    {
+      "id": "ouro",
+      "file": "frames/ouro.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "5fdb5660314c28e698d23d3f41897c87db425e7852d7df5cb1a36cf8fb2394f9",
+      "description": "Ouro, escudos e louros.",
+      "source": {
+        "file": "source/ouro.png",
+        "sha256": "89b3854b39221c3f18a5f2158acad354dcefe8b99c46ce935cf7f9852fae6157"
+      },
+      "rgbaSha256": "341d89b050b4c251ddc2d8f95578d7542f2f5eab4f290371f027f555430c005d"
+    },
+    {
+      "id": "platina",
+      "file": "frames/platina.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "15cfa6b0e9c0f5fd6aee7fa549b4c3ad4b5e2e04ab08b2581711e0737c59cb9f",
+      "description": "Platina, esmalte verde-mar e placas hexagonais.",
+      "source": {
+        "file": "source/platina.png",
+        "sha256": "3ab4b230a1483e2634a14a19f08b47247e4b0e8ea1acc77fae89d39b3c91f14c"
+      },
+      "rgbaSha256": "ed198aa0aad689ee9ae01a7c044cbc68cacc06b84ce4317d3a79a05d02a573de"
+    },
+    {
+      "id": "diamante",
+      "file": "frames/diamante.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "5eb1b15789d33a9c49054b3ddd7a7927ede662f5a6128fd9c0df172ff45c62e6",
+      "description": "Prata com cristal ciano e cantos facetados.",
+      "source": {
+        "file": "source/diamante.png",
+        "sha256": "26e0ca21a6ab236d42f438131bf50007108faeedd20e7e2812d36bada6c33f65"
+      },
+      "rgbaSha256": "1bb0b8c0270cb6cb7fffc064925523c54bb3351110bcc8c1473d46057acc0f24"
+    },
+    {
+      "id": "mestre",
+      "file": "frames/mestre.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "441afe7eff1ee37644b3b10fdbc35f9650999d8d5ad5cb1262406aa2d8296782",
+      "description": "Ouro com ametista, coroas e ondas.",
+      "source": {
+        "file": "source/mestre.png",
+        "sha256": "dfacaa7e02fbce2f05086bb4ac6f9a9565603ea15931322da3301fb2749dff8d"
+      },
+      "rgbaSha256": "eeffc20bdc6961447b1f0fba1431780962a5d093c5c0216e229fbff44b6196ab"
+    },
+    {
+      "id": "lenda",
+      "file": "frames/lenda.webp",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "38f3dec0a5f00020675b4678f97205f6bfb58b00800857701e415b9aea7d093b",
+      "description": "Ouro e marfim com coroas e louros.",
+      "source": {
+        "file": "source/lenda.png",
+        "sha256": "6c78a805c436d6a03040a631ad0eeac3a9d6567c225706d4b1e2d591b9546d87"
+      },
+      "rgbaSha256": "4211e3ca31b4ba7a4b335df8364e28bd7130dd72c519a6a637d066e622334143"
+    }
+  ],
+  "encoding": {
+    "pillow": "13.0.0",
+    "libwebp": "1.6.0",
+    "lossless": true,
+    "exact": true,
+    "quality": 100,
+    "method": 6,
+    "rgbaIdenticalToSource": true,
+    "sourceBytes": 7127686,
+    "runtimeBytes": 5065438
+  }
+}

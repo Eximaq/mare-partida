@@ -10,6 +10,7 @@ const http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,process.env.COLISEU_DIST==='1'?'../dist':'..');
 const nativeAppearance=process.env.COLISEU_NATIVE==='1';
+const fruitAppearance=process.env.COLISEU_FRUIT==='1';
 const output=process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-coliseu-arena');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.png':'image/png','.json':'application/json','.jpg':'image/jpeg','.webp':'image/webp'};
@@ -26,8 +27,15 @@ async function replay(){
     actors[0].appearance96=require('../character-appearance.js').normalize({});
     actors[0].equipment={weapon:{def:0},coat:{def:6},boots:{def:8}};
   }
+  if(fruitAppearance){
+    actors[0].fruitId='akuma_tori_phoenix';
+    actors[1].fruitId='akuma_mera_mera';
+  }
   const inputs=Object.fromEntries(actors.map(actor=>{
     const stats=characters.derive({classId:actor.classId,level:60},E.catalog.classes[actor.classId],E.catalog.factions[actor.factionId],forge.aggregate(actor.equipment,getGameCatalog().items));
+    // Keep the isolated visual fixture alive long enough to cover the full
+    // Phoenix special and Mera's unarmed cast; combat still uses production rules.
+    if(fruitAppearance){stats.maxHP=7000;stats.maxEnergy=2000;}
     return [actor.id,{...actor,level:60,stats,baseStats:structuredClone(stats),build:require('../talent-system.js').empty(),
       haki:{unlocked:false},preferences:{autoHealthPotion:true,autoManaPotion:true},potions:999}];
   }));
@@ -36,8 +44,8 @@ async function replay(){
     rng:()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),project:projectColiseuActor});
   assert(fight.frames.some(f=>f.actors.some(a=>a.pose)),'authoritative replay contains attack poses');
   assert(fight.frames.some(f=>f.events.some(e=>e.type==='damage')),'authoritative replay contains confirmed impacts');
-  const cast=fight.frames.find(f=>f.actors.some(a=>a.id===actors[0].id&&a.pose?.skillIndex!=null));
-  assert(cast,'the visual fixture reaches an authoritative class skill');
+  const cast=fight.frames.find(f=>f.actors.some(a=>a.id===actors[0].id&&(fruitAppearance?a.pose?.special:a.pose?.skillIndex!=null)));
+  assert(cast,'the visual fixture reaches an authoritative '+(fruitAppearance?'Zoan special':'class skill'));
   const start=cast.actors.find(a=>a.id===actors[0].id).pose;
   const follow=fight.frames.find(f=>f.atMs>=cast.atMs+200)?.actors.find(a=>a.id===actors[0].id);
   assert(follow?.hp>0&&follow.pose?.startedAt===start.startedAt,'the recorded skill remains visible across frames for its declared duration');
@@ -58,12 +66,23 @@ function html(battle){
     modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','character-system.js','character-catalog.js',
       'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','coliseu-arena.js'];
   }
+  if(fruitAppearance){
+    const source=require('node:fs').readFileSync(path.join(root,'index.html'),'utf8');
+    const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
+    const fruit=scripts.slice(scripts.indexOf('attribute-rules.js'),scripts.indexOf('sprite-combat-v2.js')+1);
+    modules=[...modules.filter(file=>file!=='coliseu-arena.js'),...fruit,'fruit-body-aura.js','coliseu-arena.js'];
+  }
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coliseu — teste visual local</title><link rel="icon" href="data:,">
   <style>*{box-sizing:border-box}body{margin:0;background:#080b10;color:#e9e3d7;font:15px system-ui,sans-serif;padding:16px}main{max-width:1180px;margin:auto;border:1px solid #b1904d;background:#13151bdc;border-radius:12px;overflow:hidden}header{padding:17px 22px;border-bottom:1px solid #b1904d66;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font:700 24px Georgia,serif;margin:0;color:#e4ce96}small{font-size:12px;color:#bbb8b2}canvas{display:block;width:100%;height:min(65vh,660px);background:#17252b}footer{padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}button{font:600 13px system-ui;color:#ead7a4;border:1px solid #9a7c46;background:#22212b;border-radius:5px;padding:10px 12px;cursor:pointer}button:focus-visible{outline:2px solid #fff8d4}#status{flex:1 0 190px;color:#c6c4bf;font-size:13px}.rule{font-size:12px;color:#aaa9a6;padding:0 16px 16px;margin:0}@media(max-width:500px){body{padding:8px}header{padding:14px;display:block}h1{font-size:20px}header small{display:block;margin-top:8px}canvas{height:54vh}footer{padding:10px}button{padding:10px}}
   </style><main><header><h1>Liga do Coliseu</h1><small>Coliseu de Dressrosa · Combate automático</small></header><canvas id="arena" aria-label="Reprodução do combate automático"></canvas><footer><span id="status" role="status">Preparando a arena…</span><button id="play">Assistir</button><button id="pause">Pausar reprodução</button><button id="speed">2×</button><button id="camera">Visão geral</button><button id="replay">Rever</button></footer><p class="rule">Reprodução local de teste. Os controles alteram somente a visualização.</p></main>
   ${modules.map(file=>'<script src="/'+file+'"></script>').join('')}
   <script>const battle=${JSON.stringify(battle).replace(/</g,'\\u003c')};
-  window.qa={ended:0,before:JSON.stringify(battle),battle};
+  window.qa={ended:0,before:JSON.stringify(battle),battle,formDraws:[],fruitLayers:[],auras:[]};
+  if(${fruitAppearance}){
+    const drawForm=MareSpriteCombatV2.draw;MareSpriteCombatV2.draw=(ctx,key,x,y,options)=>{const painted=drawForm(ctx,key,x,y,options);if(painted){qa.formDraws.push({key,action:options.action,direction:options.direction,progress:options.progress});if(qa.formDraws.length>80)qa.formDraws.shift();}return painted;};
+    const drawFruit=MareRankA.draw;MareRankA.draw=(ctx,state,time,enemies,layer,...rest)=>{const result=drawFruit(ctx,state,time,enemies,layer,...rest);qa.fruitLayers.push({layer,time,jobs:state.rankS?.jobs?.map(job=>job.kind)||[]});if(qa.fruitLayers.length>80)qa.fruitLayers.shift();return result;};
+    const aura=MareFruitBodyAura;window.MareFruitBodyAura={...aura,draw(ctx,id,x,y,time,...rest){const drawn=aura.draw(ctx,id,x,y,time,...rest);if(drawn){qa.auras.push({id,time});if(qa.auras.length>80)qa.auras.shift();}return drawn;}};
+  }
   const createDoll=MarePaperDoll96Lobby.create;MarePaperDoll96Lobby.create=options=>{const doll=createDoll(options);qa.doll=doll;return doll;};
   const status=document.querySelector('#status');
   const viewer=qa.viewer=MareColiseuArena.create({canvas:document.querySelector('#arena'),onState(s){qa.state=s;status.textContent=s.error||(s.loading?'Preparando a arena…':s.complete?({win:'Vitória',loss:'Derrota',draw:'Empate'}[battle.result])+' · '+battle.pointDelta+' pontos':(s.elapsedMs/1000).toFixed(1)+' / '+(s.durationMs/1000).toFixed(1)+' s');},onEnded(){qa.ended++;}});
@@ -138,10 +157,10 @@ async function main(){
         assert(walk.drawn&&walk.pixels>200&&walk.peer.exact,'normal actor paints real opaque walking pixels');
         views.push({nativeWalk:walk});
       }
-      await page.evaluate(()=>{
-        const cast=qa.battle.frames.find(f=>f.actors.some(a=>a.id==='qa-pirate'&&a.pose?.skillIndex!=null));
+      await page.evaluate(fruit=>{
+        const cast=qa.battle.frames.find(f=>f.actors.some(a=>a.id==='qa-pirate'&&(fruit?a.pose?.special:a.pose?.skillIndex!=null)));
         qa.viewer.seek(Math.min(qa.battle.durationMs-1,cast.atMs+200));qa.viewer.setCamera('duel');
-      });
+      },fruitAppearance);
       const poses=await page.evaluate(()=>({luffy:MareLuffyVisual.snapshot().last,coby:MareCobyVisual.snapshot().last}));
       assert(!poses.luffy?.held&&!poses.coby?.held,'recorded attack and walk clips must be prepared before playback');
       if(nativeAppearance){
@@ -154,11 +173,28 @@ async function main(){
         assert(native.coverage.every(c=>!c.omitted.length&&!c.unsupported.length),'the tested normal equipment has complete approved coverage');
         views.push({nativeActor:native,pixels:probe.pixels,appearance:battle.actors[0].appearance96,equipment:battle.actors[0].equipment});
       }
+      if(fruitAppearance){
+        const shown=await page.evaluate(()=>({forms:qa.formDraws,layers:qa.fruitLayers,auras:qa.auras,state:qa.viewer.snapshot(),
+          sample:MareColiseuArena.sampleReplay(qa.battle,qa.viewer.snapshot().elapsedMs)}));
+        assert.equal(shown.state.paintedActors,2,'both fruit users remain visible');
+        assert(shown.forms.some(draw=>draw.key==='phoenix'&&draw.action==='dash'&&draw.direction==='east'),'Phoenix Flame uses the authored directional special');
+        assert(shown.layers.some(draw=>draw.jobs.length&&draw.layer==='back')&&shown.layers.some(draw=>draw.jobs.length&&draw.layer==='front'),'recorded fruit effects draw in both depth layers');
+        assert(shown.auras.some(aura=>aura.id==='akuma_tori_phoenix')&&shown.auras.some(aura=>aura.id==='akuma_mera_mera'),'body auras follow both the Zoan and the human fruit user');
+        await page.screenshot({path:path.join(output,viewport.width<500?'fruit-special-mobile.png':'fruit-special-desktop.png')});
+        const punchAt=battle.frames.find(frame=>frame.actors.some(actor=>actor.id==='qa-marine'&&actor.pose?.weaponless));
+        assert(punchAt,'the Mera user has an authoritative unarmed fruit pose');
+        const unarmed=await page.evaluate(at=>{qa.viewer.seek(at+100);return {last:MareCobyVisual.snapshot().last,
+          sample:MareColiseuArena.sampleReplay(qa.battle,qa.viewer.snapshot().elapsedMs).actors.find(actor=>actor.id==='qa-marine')};},punchAt.atMs);
+        await fs.writeFile(path.join(output,'fruit-unarmed-state.json'),JSON.stringify(unarmed,null,2));
+        assert(unarmed.sample.pose?.weaponless&&unarmed.last?.action==='cast_palm_shared'&&unarmed.last.loadout==='brawler_bare'&&!unarmed.last.held,
+          'the fruit cast uses the authored free-hand palm with no held weapon');
+        views.push({fruitForms:shown.forms.slice(-4),fruitLayers:shown.layers.slice(-4),unarmed});
+      }
       await page.screenshot({path:path.join(output,viewport.width<500?'combat-mobile.png':'combat-desktop.png')});
       await page.locator('#camera').click();
       await page.screenshot({path:path.join(output,viewport.width<500?'overview-mobile.png':'overview-desktop.png')});
       await page.locator('#speed').click();await page.locator('#play').click();
-      await page.waitForFunction(()=>qa.ended===1,null,{timeout:10000});
+      await page.waitForFunction(()=>qa.ended===1,null,{timeout:Math.max(10000,Math.ceil(battle.durationMs/2)+5000)});
       assert.equal(await page.evaluate(()=>qa.before===JSON.stringify(qa.battle)),true,'server replay remains immutable');
       assert.equal(await page.evaluate(()=>qa.viewer.snapshot().elapsedMs),battle.durationMs);
       await page.locator('#replay').click();await page.waitForFunction(()=>qa.viewer.snapshot().elapsedMs>=200);
@@ -168,8 +204,8 @@ async function main(){
       await context.close();
     }
     assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
-    const report={status:'passed',browser:'Chromium',scope:'Real Dressrosa renderer, '+(nativeAppearance?'approved NativeHD default appearance with weapon0/coat6/boots8 and existing Coby':'existing Luffy/Coby')+' via Paper Doll, production coliseu-combat simulation and projectColiseuActor; isolated character inputs; no account API session',
-      publishedBuild:process.env.COLISEU_DIST==='1',nativeAppearance,elapsedSeconds:(Date.now()-started)/1000,replay:{durationMs:battle.durationMs,frames:battle.frames.length,result:battle.result},views,errors,failures};
+    const report={status:'passed',browser:'Chromium',scope:'Real Dressrosa renderer, '+(fruitAppearance?'current Phoenix sprite pack with body aura, advanced Phoenix/Mera effects and Coby free-hand cast':nativeAppearance?'approved NativeHD default appearance with weapon0/coat6/boots8 and existing Coby':'existing Luffy/Coby')+' via the production presentation stack, coliseu-combat simulation and projectColiseuActor; isolated character inputs; no account API session',
+      publishedBuild:process.env.COLISEU_DIST==='1',nativeAppearance,fruitAppearance,elapsedSeconds:(Date.now()-started)/1000,replay:{durationMs:battle.durationMs,frames:battle.frames.length,result:battle.result},views,errors,failures};
     await fs.writeFile(path.join(output,'browser-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
   }catch(error){await fs.writeFile(path.join(output,'failure.json'),JSON.stringify({error:String(error),errors,failures},null,2));throw error;}
   finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

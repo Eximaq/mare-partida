@@ -55,6 +55,12 @@ test('the shipped HUD and session recover a committed Coliseu response through a
   assert.equal(replay.id,matchId);assert.equal(replay.mapId,'dressrosa-colosseum');
   assert.equal(replay.automatic,true);assert.equal(replay.potionsAllowed,false);
   assert.equal(replay.actors.find((a:any)=>a.id!==id).id,other.id);
+  const ranked=controller.data.ranking.find((a:any)=>a.id===id),portrait=replay.actors.find((a:any)=>a.id===id);
+  assert.ok(ranked.appearance96,'the actual ranking response supplies the character portrait');
+  for(const key of ['appearance96','equipment','cosmetics','hideHeadgear'])assert.deepEqual(ranked[key],portrait[key],key);
+  const historical=controller.data.history[0].opponent,opponent=replay.actors.find((a:any)=>a.id===other.id);
+  for(const key of ['appearance96','equipment','cosmetics','hideHeadgear'])assert.deepEqual(historical[key],opponent[key],'history '+key);
+  for(const publicView of [ranked,historical])for(const key of ['inventory','accountId','owned','stats','baseStats'])assert.equal(Object.hasOwn(publicView,key),false,key);
   assert.ok(replay.frames.length>1);
   assert.equal(controller.combatLocked,true);
   await assert.rejects(client.command('potions.use',{}),{code:'coliseu_combat_locked'});

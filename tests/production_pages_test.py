@@ -36,6 +36,13 @@ class ProductionPages(unittest.TestCase):
         for name in ["contracts-hd/family-source.png","forge-hd/icons-source.png","inventory-final/icons-source.png","inventory-hd/source-kit.png"]:
             self.assertTrue((ROOT/"assets/ui"/name).is_file(),name)
             self.assertFalse((OUT/"assets/ui"/name).exists(),name)
+        dressrosa = Path('assets/dressrosa-colosseum')
+        self.assertTrue((ROOT/dressrosa/'source'/'approved-reference.png').is_file())
+        self.assertFalse((OUT/dressrosa/'source').exists())
+        for name in ['architecture.png', 'materials.png', 'props.png']:
+            atlas = dressrosa/'living-arena'/name
+            self.assertTrue((OUT/atlas).is_file(), name)
+            self.assertEqual((ROOT/atlas).read_bytes(), (OUT/atlas).read_bytes(), name)
     def test_isolated_art_reviews_stay_out_of_publication(self):
         for name in [
             'daily-sword-boss-preview.html', 'daily-sword-boss-preview.js',

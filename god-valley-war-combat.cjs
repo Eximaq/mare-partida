@@ -375,6 +375,7 @@ function step(room, end, connected = () => true, options = {}) {
   const until = Math.min(end, room.endsAt);
   if (until - room.tick > 5000) throw new Error('God Valley simulation delayed more than five seconds');
   const nav = navigation(options.nav), roll = options.rng || random;
+  for (const actor of Object.values(room.actors)) if (actor.battle.rulesHash !== E.rulesHash) E.upgradeBalance(actor.battle);
   while (room.tick + stepMs <= until) { room.tick += stepMs; tick(room, room.tick, connected, nav, roll); }
   return room;
 }
