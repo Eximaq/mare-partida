@@ -585,6 +585,7 @@
 @media (min-width: 360px) and (max-width: 760px) {
   #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel=myprofile] .captain-profile-gear .captain-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
     & button { flex: 1 0 auto; min-height: 40px; padding: 6px 4px; font-size: 13px; letter-spacing: 0; white-space: nowrap; }
     & .captain-icon { display: none; }
