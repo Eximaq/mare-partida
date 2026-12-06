@@ -9,7 +9,16 @@ from polish_support import page_for, create, fixture, saved
 OUT=Path(os.environ.get('MARE_INVENTORY_EVIDENCE','/tmp/mare-inventory-visual'))
 OUT.mkdir(parents=True,exist_ok=True)
 SIZES=[(1440,900,9),(1280,800,9),(1180,800,8),(1024,768,7),(768,900,7),(390,844,6),(360,800,5)]
+def show_section(page, section):
+    panel=page.locator(f'#inventory-{section}')
+    if not panel.is_visible():
+        tab=page.locator(f'#panelOverlay [data-inv-section="{section}"]')
+        tab.click()
+        assert tab.get_attribute('aria-current')=='true'
+    panel.wait_for(state='visible')
+
 def verify_grid(page, columns):
+    show_section(page, 'bag')
     page.clock.run_for(100)
     result=page.locator('#panelOverlay.inventory-mode .op-grid').evaluate("""e=>{
       const wrap=e.parentElement, item=e.querySelector('.op-item');
@@ -105,6 +114,7 @@ def verify_grid(page, columns):
 
 def verify_equipment_profile(page, viewport_width):
     """Validate actual slot geometry, readable labels, preserved clicks and mobile order."""
+    show_section(page, 'equipment')
     layout=page.evaluate("""() => {
       const core=document.querySelector('#panelOverlay.inventory-mode .op-character-core');
       const left=core.querySelector('.op-equip-side.left');
@@ -184,6 +194,7 @@ with sync_playwright() as p:
         q.locator('#mainMenu [data-panel=inventory]').click()
         r=verify_grid(q,columns)
         equipment=verify_equipment_profile(q,width)
+        show_section(q, 'bag')
         q.locator('.op-grid .op-item:not(.empty)').first.click()
         assert q.locator('.op-grid .op-item.selected').count()==1
         q.screenshot(path=str(OUT/f'inventory-{width}.png'),full_page=True)
@@ -197,6 +208,7 @@ with sync_playwright() as p:
     q.locator('.op-pagination [data-inv-page="1"]').first.click()
     first_item=q.locator('.op-grid [data-item]').first.get_attribute('data-item')
     q.set_viewport_size({'width':390,'height':844})
+    show_section(q, 'bag')
     q.wait_for_function("document.querySelectorAll('#panelOverlay .op-grid > .op-item').length===42")
     verify_grid(q,6)
     assert q.locator(f'.op-pagination [data-inv-page="{previous_page_size//42}"].active').count()==1
