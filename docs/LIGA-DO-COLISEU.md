@@ -11,11 +11,15 @@ não cria adversários, placares ou recompensas fictícias.
 2. A HUD mostra seu retrato real, elo, divisão, progresso e desafios restantes.
 3. **Buscar adversário** envia somente a intenção de desafiar. O servidor escolhe
    o oponente, lê os equipamentos, talentos, fruta e configuração de Haki e
-   congela as duas configurações para aquela luta.
+   congela as duas configurações para aquela luta. A janela da Liga se fecha
+   imediatamente e **Procurando adversário** fica centralizado sobre o jogo,
+   com os controles de fundo bloqueados durante a busca.
 4. O servidor executa o combate de ambos automaticamente, usando o mesmo motor
    de combate PvP das outras atividades e a navegação do mapa de Dressrosa.
 5. Desafio, resultado, pontos e reprodução são persistidos na mesma transação.
-   A HUD acompanha a sequência real de posições, ataques, habilidades e vida.
+   A visualização ocupa a tela fora da janela de abas, começa com a visão da
+   arena e aproxima a câmera mantendo a arquitetura de Dressrosa visível.
+   Ela acompanha a sequência real de posições, ataques, habilidades e vida.
 6. A luta permanece disponível na aba Histórico. Pausa, velocidade, câmera e
    repetição alteram somente a visualização.
 
@@ -47,6 +51,7 @@ da tripulação continua independente.
 | Controle | Automático obrigatório para os dois personagens |
 | Poções | Bloqueadas no motor do Coliseu, nos comandos e na HUD |
 | Vida e energia iniciais | Restauradas para o duelo, sem alterar a vida do defensor no mundo |
+| Escala ofensiva PvP | 25% do dano calculado, aplicada uma vez no motor compartilhado; inclui ataques, habilidades e dano periódico |
 | Temporada inicial | 56 dias, com início em 06/12/2026 às 00h UTC−3 |
 | Reinício de temporada | Nova classificação a partir de Bronze V; resultados antigos preservados |
 
@@ -55,6 +60,12 @@ ela permite uma disputa pelos sete elos sem exigir uma temporada perfeita para
 chegar ao último. A primeira temporada encerra em **31/01/2027 às 00h UTC−3**.
 Depois que uma temporada é criada, alterar retroativamente sua âncora ou duração
 é rejeitado para proteger os pontos e as recompensas já registrados.
+
+A redução de dano também vale para os outros consumidores do motor PvP, como
+Guerra dos Reinos e God Valley. Reflexos proporcionais preservam a porcentagem
+do dano já recebido; contra-ataques independentes passam pela redução normal.
+O dano PvE conserva suas regras. O limite de 90 segundos continua valendo, e
+frutas com alto dano concentrado ainda podem produzir duelos curtos.
 
 ### Pareamento e população pequena
 
@@ -95,13 +106,20 @@ continuam subindo para desempatar o ranking, sem criar um oitavo elo.
 
 ## As quatro abas
 
+Todas as abas compartilham o destaque da temporada e um contador no formato
+`11D11:02:03`, derivado de `endsAt` e do horário do servidor. O relógio atualiza
+a cada segundo sem reconstruir tabelas ou perder o foco. Ao encerrar, fica em
+`00D00:00:00`; a API continua sendo a autoridade sobre desafios e recompensas.
+
 **Arena:** retrato do personagem atual, elo central, barra de progresso,
-desafios restantes, botão de pareamento e explicação da pontuação. Durante uma
-luta, oferece acompanhar a reprodução, sem controles de combate manual.
+desafios restantes, botão de pareamento e explicação da pontuação. Títulos ficam
+centralizados nos painéis. A reprodução tem sua própria superfície, com pausa,
+velocidade, visão da arena, reinício e retorno à Liga.
 
 **Ranking:** Top 30, em páginas de dez jogadores. O único filtro é a facção:
 Todas, Pirata, Marinha, Exército Revolucionário e Governo Mundial. Não há
-retratos, pódio ou filtro por classe/elo. Cada linha mostra posição, nome,
+filtro por classe/elo. O retrato real fica à esquerda do nome em cada linha e
+na posição fixa do próprio jogador. Cada linha mostra posição, nome,
 classe, nível, Hierarquia dos Mares, poder, elo, pontos e vitórias absolutas.
 Nome e hierarquia usam a cor da facção; o elo mantém sua própria cor. A linha
 do próprio jogador fica destacada abaixo da lista. O desempate usa vitórias,
@@ -111,7 +129,7 @@ Coliseu. O pareamento sempre recalcula a configuração atual antes de congelar 
 luta, independentemente desse valor mostrado na classificação.
 
 **Histórico:** os 30 desafios mais recentes de quem iniciou a luta, com data,
-adversário, poder, elo, resultado, variação de pontos e botão para assistir
+retrato e nome do adversário, poder, elo, resultado, variação de pontos e botão para assistir
 novamente. O conteúdo da reprodução é imutável: trocar equipamento depois não
 reescreve a luta anterior.
 
@@ -123,7 +141,12 @@ máximo 30 IDs em `sessionStorage`, separado dos saves e sem armazenar resultado
 
 **Recompensas:** catálogo por elo e resgate ao término da temporada. A recompensa
 é a do **elo final**, sem soma de todos os elos anteriores ou uso do maior elo
-temporário. É necessário ter disputado ao menos um desafio na temporada.
+temporário. É necessário ter disputado ao menos um desafio na temporada. Os
+sete elos têm molduras náuticas próprias em `assets/ui/coliseu/frames/`, títulos
+centralizados e cartões de altura uniforme. As molduras são decoração da HUD;
+não representam as skins de recompensa que continuam pendentes.
+Os PNGs gerados ficam preservados em `assets/ui/coliseu/source/`; o runtime usa
+WebP sem perda, com igualdade RGBA verificada, economizando 28,9% nos arquivos.
 
 | Elo final | Berry | Título | Skin |
 |---|---:|---|---|
@@ -149,10 +172,12 @@ existente do personagem.
 | `coliseu-rules.js` | Pontuação, divisões, calendário, pareamento e catálogo de recompensas |
 | `coliseu-combat.cjs` | Simulação automática, navegação Dressrosa e sequência imutável de quadros |
 | `apps/game-server/src/characters/coliseu.ts` | Leitura autoritativa, desafios, cota, ranking, histórico e resgate |
+| `apps/game-server/src/characters/coliseu-presentation.ts` | Projeção pública de poses Zoan, ataques e efeitos visuais A/S, sem expor jobs de combate executáveis |
 | `apps/game-server/migrations/0114_coliseu_ranked.sql` | Tabelas, índices, recibos e permissões restritas de runtime |
 | `packages/shared/src/schemas/coliseu.ts` | Intenções e recibos aceitos pelo protocolo |
 | `coliseu-ui.js` / `coliseu.css` | Abas, pareamento, retrato, tabelas e estados de conexão |
 | `coliseu-arena.js` | Reprodução Canvas, aparências reais, câmera e controles de visualização |
+| `assets/ui/coliseu/manifest.json` | Proveniência e integridade das sete molduras geradas para a Liga |
 | `dressrosa-colosseum*.js` | Mapa modular, geometria, navegação, materiais e arquitetura |
 
 As APIs `GET /v1/characters/:id/coliseu?faction=...` e
@@ -169,12 +194,19 @@ O defensor não recebe esse bloqueio. A aquisição de controle, a versão do es
 os recibos idempotentes e os bloqueios de conta/personagem seguem o protocolo
 autoritativo existente.
 
-O mapa é carregado sob demanda e não se torna um destino de exploração mundial.
+O mapa e as molduras são carregados sob demanda e ficam fora do download
+inicial. A entrada na arena troca a superfície visual; não reescreve a posição
+persistida do personagem nem cria um destino de exploração mundial.
 Sua plataforma, pontes, água e arquibancadas usam a geometria compartilhada
 descrita em [DRESSROSA-COLOSSEUM.md](DRESSROSA-COLOSSEUM.md). O pacote publicado
 versiona os módulos e fornece as artes, mantendo essas artes fora do download
 inicial do jogo. O módulo compartilhado usa extensão `.js` para que servidores
 estáticos e o gateway o sirvam com MIME JavaScript e cache versionado.
+
+Antes de começar a reprodução, a arena prepara as poses e transformações
+presentes nos quadros. Escala, direção e tempo de impacto seguem as artes
+aprovadas. Efeitos de frutas são desenhados nas camadas anterior e posterior
+dos personagens; a apresentação não executa ataques nem recalcula resultados.
 
 ## Verificação e implantação
 
@@ -188,14 +220,16 @@ locais principais:
 ```bash
 npm run build
 npm run typecheck
-node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs
-node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/docker-context.test.mts
+node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
+node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/docker-context.test.mts
 node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts
 python3 tools/build_pages.py
 node --test tests/coliseu-pages.cjs
 node tests/dressrosa-colosseum-browser.cjs
 COLISEU_DIST=1 node --import tsx tests/coliseu-arena-browser.cjs
 COLISEU_DIST=1 COLISEU_NATIVE=1 node --import tsx tests/coliseu-arena-browser.cjs
+COLISEU_DIST=1 COLISEU_FRUIT=1 node --import tsx tests/coliseu-arena-browser.cjs
+COLISEU_DIST=1 MARE_COLISEU_REPLAY=/caminho/authoritative-replay.json node tests/coliseu-flow-browser.cjs
 node tests/coliseu-ui-browser.cjs
 ```
 
@@ -206,7 +240,11 @@ Chromium, aceitam `CHROME_PATH` e salvam evidências fora do repositório usando
 no pacote publicado. A rodada normal cobre desktop e celular; a variante
 `COLISEU_NATIVE=1` verifica no desktop caminhada e ataque do personagem com
 aparência e equipamentos comuns. Os testes isolados de HUD exercitam respostas
-de API de teste identificadas.
+de API de teste identificadas. `COLISEU_FRUIT=1` usa Phoenix e Mera para verificar
+transformação, pose especial, aura corporal e efeitos reais nos dois viewports.
+O gate `coliseu-flow-browser` reutiliza o JSON produzido por esse teste e conecta
+a HUD ao renderer real, verificando busca, abertura da arena, dimensionamento
+do Canvas, controles, Histórico e descarte ao sair.
 
 Para ativar em um servidor existente, aplicar as migrações com o procedimento
 normal do projeto, publicar o runtime que inclui os novos módulos e publicar o

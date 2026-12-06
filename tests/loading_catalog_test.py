@@ -147,7 +147,7 @@ class CatalogTest(unittest.TestCase):
             packed = lambda catalog: sum(size for path, size, _ in catalog['units']
                                          if path.startswith('loading-packs/'))
             self.assertGreater(packed(local), 24 * 1024 * 1024)
-            self.assertLessEqual(packed(compact), 12 * 1024 * 1024)
+            self.assertLessEqual(packed(compact), 1024 * 1024)
             self.assertEqual(local['files'].keys(), compact['files'].keys())
             units = [(root / path).read_bytes() for path, _, _ in compact['units']]
             for path, (index, offset, size, _) in compact['files'].items():

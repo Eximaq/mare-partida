@@ -139,3 +139,17 @@ test('unregistered arena IDs cannot run combat or silently select a fallback',()
   assert.throws(()=>Arena.checkArena('good-valley'),/Arena não registrada/);
   assert.throws(()=>Arena.create(['a'],['b'],1000,'unknown',inputs(['a','b'])),/Arena não registrada/);
 });
+
+test('persisted PvP actors upgrade the audited live signature without resetting the match',()=>{
+ const all=inputs(['attack','defend']),match={arena:id,tick:1000,actors:Arena.create(['attack'],['defend'],1000,id,all)};
+ for(const actor of Object.values(match.actors)){
+  actor.battle.rulesHash='7c488c5157959ffdfa0aec67e9c3ed8bc8512f947c123b15033fde6f17092d24';
+  actor.hp=actor.battle.hp=123;actor.energy=actor.battle.energy=47;actor.battle.cooldowns=[2,4];
+ }
+ const before=structuredClone(match.actors);
+ Arena.step(match,1000,()=>Infinity,seeded());
+ for(const [key,actor]of Object.entries(match.actors))assert.deepEqual(actor,{...before[key],battle:{...before[key].battle,rulesHash:E.rulesHash}});
+ assert.doesNotThrow(()=>Arena.step(match,1050,()=>Infinity,seeded()),'an in-progress match can continue after deployment');
+ const unknown=structuredClone(match);unknown.actors.attack.battle.rulesHash='unknown';
+ assert.throws(()=>Arena.step(unknown,1100,()=>Infinity,seeded()),/battle_rules_changed/);
+});

@@ -47,6 +47,19 @@ test('confirmed impacts and final defeated actor remain viewable at the exact se
   assert.equal(end.elapsedMs,1000);
 });
 
+test('recorded collision-timed Zoan progress interpolates within one special and never borrows the next action',()=>{
+  const source=replay();
+  source.frames[1].actors[0].pose={startedAt:500,duration:1,direction:'right',action:'charge',progress:.1,hitRatio:.5};
+  source.frames[2].actors[0].pose={startedAt:500,duration:1,direction:'right',action:'charge',progress:.7,hitRatio:.5};
+  assert.equal(V.sampleReplay(source,750).actors[0].pose.progress,.4);
+  assert.equal(V.sampleReplay(source,750).actors[0].pose.hitRatio,.5);
+  source.frames[2].actors[0].pose={startedAt:1000,duration:.5,direction:'right',action:'attack',progress:.9};
+  assert.equal(V.sampleReplay(source,750).actors[0].pose.progress,.1);
+  source.frames[1].actors[0].pose={startedAt:500,duration:1,direction:'right',action:'attack',special:true,fruitId:'akuma_neko_leopard',progress:.8};
+  source.frames[2].actors[0].pose={...source.frames[1].actors[0].pose,progress:.2};
+  assert(Math.abs(V.sampleReplay(source,750).actors[0].pose.progress)<1e-9,'Neko combo advances across its cycle boundary instead of playing backwards');
+});
+
 test('malformed replays cannot start playback or request another map', () => {
   assert.equal(typeof V.validateReplay,'function');
   assert.throws(()=>V.validateReplay({...replay(),mapId:'impel-down'}),/mapa/i);
@@ -139,6 +152,9 @@ test('confirmed fruit visual events receive the replay age and facing through th
     await viewer.load(battle);viewer.seek(700);
     assert.equal(calls.length,1);
     assert.deepEqual(calls[0],{id:'akuma_uma_uma',x:1450,y:1180,options:{time:.2,scale:1.6,direction:'right'}});
+    for(const frame of battle.frames)frame.actors[0].fruitId='akuma_tori_phoenix';
+    await viewer.load(battle);calls.length=0;viewer.seek(700);
+    assert.equal(calls.length,0,'advanced Zoans must not request retired generic skill sheets over their authored effects');
   }finally{viewer.dispose();globalThis.MareZoanArt=previous;}
 });
 
@@ -152,4 +168,186 @@ test('simultaneous damage labels remain separate when the two fighters meet in m
   try{await viewer.load(battle);viewer.seek(500);labels.sort((a,b)=>a.x-b.x);
     assert.equal(labels.length,2);assert(labels[0].x+labels[0].width/2<labels[1].x-labels[1].width/2,'confirmed damage numbers may not overlap');
   }finally{viewer.dispose();}
+});
+
+test('the duel framing retains a recognizable arena edge instead of filling the screen with floor',()=>{
+  const map={width:3072,height:2304,arena:{cx:1536,cy:1180,rx:1088,ry:480}},actors=replay().frames[1].actors;
+  for(const viewport of [{width:1366,height:760},{width:390,height:600}]){
+    const camera=V.cameraFor(map,viewport,actors,'duel',1);
+    assert(camera.y<700,'the northern platform edge at y=700 remains visible');
+    assert(camera.y+camera.height>=1360,'there is room below both actors and their effects');
+    for(const actor of actors){assert(actor.hero.x>camera.x&&actor.hero.x<camera.x+camera.width);}
+  }
+});
+
+async function withPresentation(overrides,run){
+  const saved=new Map(Object.keys(overrides).map(key=>[key,globalThis[key]]));
+  Object.assign(globalThis,overrides);
+  try{return await run();}finally{for(const [key,value] of saved){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+}
+
+test('transformed replay waits for the current Zoan sprite pack without requiring a human wardrobe',async()=>{
+  let finish,prepared=false;
+  const ready=new Promise(resolve=>{finish=()=>{prepared=true;resolve(true);};});
+  const battle=replay();
+  for(const frame of battle.frames)for(const actor of frame.actors)Object.assign(actor,{transformed:true,fruitId:'akuma_uma_uma'});
+  const h=controllerHarness({drawActor:null});
+  await withPresentation({MarePaperDoll96Lobby:null,
+    MareSpriteCombatV2Data:{uma:{legacyHeight:44,worldHeight:44,world_scale:2}},
+    MareSpriteCombatV2:{fruits:{akuma_uma_uma:'uma'},prepare:()=>ready,draw(ctx,key,x,y){if(!prepared)return false;ctx.fillRect(x-20,y-100,40,100);return true;}}},async()=>{
+    const viewer=V.create(h.options),loaded=viewer.load(battle);loaded.catch(()=>{});
+    try{
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(viewer.snapshot().ready,false,'unprepared forms cannot start a replay');
+      assert.equal(viewer.play(),false);
+      finish();assert.equal(await loaded,true);
+      assert.equal(viewer.snapshot().paintedActors,2);
+    }finally{finish();await loaded.catch(()=>{});viewer.dispose();}
+  });
+});
+
+test('the recorded Zoan special uses the approved larger form and its facing while its body aura follows the sprite',async()=>{
+  const draws=[],auras=[],battle=replay();
+  for(const frame of battle.frames)for(const actor of frame.actors)Object.assign(actor,{transformed:true,fruitId:'akuma_uma_uma'});
+  Object.assign(battle.frames[1].actors[0].pose,{special:true,action:'special',fruitId:'akuma_uma_uma',hitRatio:.6});
+  const h=controllerHarness({drawActor:null});
+  await withPresentation({MarePaperDoll96Lobby:null,
+    MareSpriteCombatV2Data:{uma:{legacyHeight:44,worldHeight:44,world_scale:2,world_header_height:136}},
+    MareSpriteCombatV2:{fruits:{akuma_uma_uma:'uma'},prepare:async()=>true,draw(ctx,key,x,y,options){draws.push({key,options});ctx.fillRect(x-20,y-100,40,100);return true;}},
+    MareFruitBodyAura:{draw(ctx,id,x,y,time,scale,body){auras.push({id,x,y,time,scale});return body(ctx,x,y);}}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);draws.length=0;auras.length=0;viewer.seek(700);
+      const special=draws.find(call=>call.options.action==='special');
+      assert(special,'the authoritative special cannot become a basic attack');
+      assert.equal(special.options.direction,'east');
+      assert.equal(special.options.progress,.5);
+      assert.equal(special.options.hitRatio,.6);
+      assert.equal(special.options.scale,74/48*2);
+      assert(auras.some(call=>call.id==='akuma_uma_uma'&&call.x===1450&&call.y===1180&&call.time===.7));
+    }finally{viewer.dispose();}
+  });
+});
+
+test('several impacts on one opponent are stacked without hiding another damage number',async()=>{
+  const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push({x,y});stroke(text,x,y,...rest);};
+  const battle=replay();battle.frames[1].events=[1,2,3].map(seq=>({seq,type:'damage',actorId:'a',targetId:'b',amount:100*seq,atMs:500}));
+  const viewer=V.create(h.options);
+  try{await viewer.load(battle);viewer.seek(500);
+    assert.equal(labels.length,3);
+    assert.equal(new Set(labels.map(label=>label.y)).size,3,'same-target damage cannot share the same baseline');
+  }finally{viewer.dispose();}
+});
+
+test('stacked melee damage remains outside the fighters nameplates as it rises',async()=>{
+  const h=controllerHarness({drawActor:null}),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
+  ctx.strokeText=(text,x,y,...rest)=>{if(['Coruja','Aurora'].includes(text)||text.startsWith('−'))
+    labels.push({text,x,y,width:Math.min(ctx.measureText(text).width,rest[0]??Infinity),height:Number(ctx.font.match(/([\d.]+)px/)[1])});stroke(text,x,y,...rest);};
+  const battle=replay();battle.frames[1].events=[1,2,3].map(seq=>({seq,type:'damage',actorId:'a',targetId:'b',amount:100*seq,atMs:500}));
+  await withPresentation({MarePaperDoll96Lobby:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,drawPeer:()=>true})}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);labels.length=0;viewer.seek(500);
+      for(const damage of labels.filter(label=>label.text.startsWith('−')))for(const name of labels.filter(label=>!label.text.startsWith('−'))){
+        const overlapY=damage.y-damage.height<name.y&&damage.y>name.y-name.height;
+        if(overlapY)assert(damage.x+damage.width/2<name.x-name.width/2||damage.x-damage.width/2>name.x+name.width/2,
+          damage.text+' must not cover '+name.text);
+      }
+    }finally{viewer.dispose();}
+  });
+});
+
+test('advanced fruit effects are prepared and rendered around the actors from recorded relative clocks only',async()=>{
+  const battle=replay(),phases=[],effects=[];
+  for(const frame of battle.frames)frame.actors[0].fruitId='akuma_tori_phoenix';
+  battle.frames[1].actors[0].fruitVisual={advanced:{room:null,jobs:[],trails:[],
+    rankS:{time:.5,jobs:[{kind:'phoenixDash',started:.5,duration:.97,origin:{x:1450,y:1180},direction:[1,0],targetId:'b',hit:true}],burns:[]}}};
+  const original=JSON.stringify(battle),h=controllerHarness({drawActor(){phases.push('actor');return true;}});
+  let prepared=false;
+  await withPresentation({MareRankA:{has:id=>id==='akuma_tori_phoenix',preload:async()=>{prepared=true;return true;},
+    cast(){throw Error('presentation cannot cast');},step(){throw Error('presentation cannot run damage');},
+    draw(ctx,state,now,enemies,layer,hero){phases.push(layer);effects.push({state,now,enemies,layer,hero});}}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);assert(prepared,'the first exclusive effect is ready before playback');
+      phases.length=0;viewer.seek(700);
+      assert.deepEqual(phases,['back','actor','actor','front']);
+      assert.equal(effects[0].now,.7);
+      assert.equal(effects[0].state.rankS.jobs[0].started,.5);
+      assert.deepEqual(effects[0].enemies.map(e=>({id:e.id,x:e.x,y:e.y})),[{id:'b',x:1550,y:1180}]);
+      assert.equal(effects[0].hero.x,1450);
+      assert.equal(JSON.stringify(battle),original);
+    }finally{viewer.dispose();}
+  });
+});
+
+test('Zoro prepares and plays his authored class special while a fruit punch temporarily hides the weapon',async()=>{
+  const battle=replay(),prepared=[],drawn=[];
+  battle.actors[0].equipment.visual_completo={def:187};
+  Object.assign(battle.frames[1].actors[0].pose,{skillIndex:0});
+  const h=controllerHarness({drawActor:null});
+  const full={skinId:p=>p.equipment?.visual_completo?.def===187?'visual_completo_zoro':null,
+    equipped:p=>p.equipment?.visual_completo?.def===187,prepare:async(p,options)=>{prepared.push(options.action);return true;}};
+  await withPresentation({MareVisualCompletoRenderer:full,
+    MarePaperDoll96Lobby:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,
+      drawPeer(ctx,p,options){drawn.push({id:p.id,options});ctx.fillRect(options.x,options.y-80,30,80);return true;}})}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);viewer.seek(700);
+      assert(prepared.includes('specialTide'),'the class-specific sheet is ready before the duel');
+      assert(drawn.some(call=>call.id==='duel-1:a'&&call.options.action==='specialTide'));
+      Object.assign(battle.frames[1].actors[0].pose,{weaponless:true});
+      await viewer.load(battle);drawn.length=0;viewer.seek(700);
+      assert(drawn.some(call=>call.id==='duel-1:a'&&call.options.action==='attack-unarmed'&&call.options.weaponless));
+      drawn.length=0;viewer.seek(1000);
+      assert(drawn.some(call=>call.id==='duel-1:a'&&call.options.action==='idle'&&!call.options.weaponless),'the weapon returns with the original facing after the cast');
+    }finally{viewer.dispose();}
+  });
+});
+
+test('Phoenix visual tails keep renderer identity after a job ends and cannot leak across a rewind',async()=>{
+  const battle=replay(),states=[],h=controllerHarness();
+  for(const frame of battle.frames)frame.actors[0].fruitId='akuma_tori_phoenix';
+  battle.frames[0].actors[0].fruitVisual={advanced:{room:null,jobs:[],trails:[],rankS:{time:0,
+    jobs:[{id:1,kind:'phoenixDash',started:0,duration:.4,origin:{x:1200,y:1180},direction:[1,0]}],burns:[]}}};
+  await withPresentation({MareRankA:{has:()=>true,preload:async()=>true,
+    draw(ctx,state,now,enemies,layer){if(layer==='front')states.push({rankS:state.rankS,jobs:state.rankS.jobs.slice(),now});}}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);const initial=states.at(-1).rankS;
+      viewer.seek(600);
+      assert.equal(states.at(-1).now,.6,'the renderer receives the short tail after the live job leaves the snapshot');
+      assert.strictEqual(states.at(-1).rankS,initial,'RankS tracks tail art by visual state identity');
+      assert.deepEqual(states.at(-1).jobs,[],'finished jobs are not replayed as live casts');
+      viewer.seek(0);
+      assert.notStrictEqual(states.at(-1).rankS,initial,'rewinding starts a fresh presentation state');
+      const count=states.length;viewer.seek(950);
+      assert.equal(states.length,count,'the expired visual tail must stop drawing');
+    }finally{viewer.dispose();}
+  });
+});
+
+test('the authored Hie freeze stops as soon as the server breaks it even while the visual job remains',async()=>{
+  const sandbox={};require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'../rank-s-rework.js'),'utf8'),sandbox);
+  const battle=replay(),painted=[],h=controllerHarness();
+  for(const frame of battle.frames){
+    frame.actors[0].fruitId='akuma_hie_hie';
+    frame.actors[0].fruitVisual={advanced:{room:null,jobs:[],trails:[],rankS:{time:frame.atMs/1000,
+      jobs:[{id:1,kind:'hieFreeze',targetId:'b',started:0,duration:3,origin:{x:1200,y:1180},direction:[1,0]}],burns:[]}}};
+    frame.actors[1].rankSFreezeUntil=frame.atMs<500?2:0;
+  }
+  await withPresentation({MareRankA:{has:()=>true,preload:async()=>true,
+    draw(ctx,state,now,enemies,layer,hero){
+      for(const job of state.rankS.jobs)sandbox.MareRankSRework.draw(ctx,job,now-job.started,enemies,layer,hero,
+        (ctx,key)=>painted.push(key),{},()=>[]);
+    }}},async()=>{
+    const viewer=V.create(h.options);
+    try{
+      await viewer.load(battle);painted.length=0;viewer.seek(100);
+      assert.deepEqual(painted,['hieFreeze'],'the active freeze paints its authored shell');
+      painted.length=0;viewer.seek(600);
+      assert.deepEqual(painted,[],'an explicit server break removes ice without waiting for the job timeout');
+    }finally{viewer.dispose();}
+  });
 });

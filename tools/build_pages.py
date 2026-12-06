@@ -168,6 +168,8 @@ for folder in ['assets', 'icones_menu_pirata']:
         'assets/ui/forge-hd/icons-source.png', 'assets/ui/inventory-final/controls-source.png',
         'assets/ui/inventory-final/icons-source.png', 'assets/ui/inventory-hd/controls-v2-source.png',
         'assets/ui/inventory-hd/frame-v2-source.png', 'assets/ui/inventory-hd/source-kit.png',
+        'assets/dressrosa-colosseum/source',
+        'assets/ui/coliseu/source',
     }
     # These old faction sheets and empty paper-doll manifests have no game
     # consumers. Keep source/history, and export only for explicit reviews.

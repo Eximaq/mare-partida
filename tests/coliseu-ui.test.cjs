@@ -25,7 +25,7 @@ test('arena shows server progression and remaining attempts; zero and pending at
   assert.match(UI.render('arena',data(),{session:{...session,controlled:false}}),/data-coliseu-op="challenge"[^>]*disabled/);
 });
 
-test('ranking uses only faction filters, integer wins and escaped text with no player portraits',()=>{
+test('ranking uses only faction filters, integer wins and a portrait beside each escaped identity',()=>{
   const state=data();state.ranking[0].name='<img src=x onerror=alert(1)>';
   const html=UI.render('ranking',state,{session,faction:'marine',page:1});
   assert.match(html,/data-coliseu-faction="marine"[^>]*aria-pressed="true"/);
@@ -33,7 +33,43 @@ test('ranking uses only faction filters, integer wins and escaped text with no p
   assert.match(html,/&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(html,/>351<\/td>/);assert.match(html,/128\.450/);
   assert.match(html,/data-faction="marine"/);
-  assert.doesNotMatch(html,/<canvas|onerror=alert\(1\)>|data-coliseu-class|data-coliseu-elo|\d+%/);
+  assert.doesNotMatch(html,/onerror=alert\(1\)>|data-coliseu-class|data-coliseu-elo|\d+%/);
+  assert.equal((html.match(/data-coliseu-portrait=/g)||[]).length,2,'ranking player and pinned self both have portraits');
+  assert.match(html,/data-coliseu-portrait="opponent"[\s\S]*class="coliseu-player-name"/);
+});
+
+test('season countdown carries days, hours, minutes and seconds without becoming negative',()=>{
+  assert.equal(typeof UI.countdown,'function','the live season clock must format its remaining server time');
+  const now=Date.parse('2026-12-06T15:00:00Z');
+  for(const [delta,want] of [[990123000,'11D11:02:03'],[86400000,'01D00:00:00'],[86399000,'00D23:59:59'],[1000,'00D00:00:01'],[1,'00D00:00:01'],[0,'00D00:00:00'],[-1000,'00D00:00:00']]){
+    assert.equal(UI.countdown(new Date(now+delta).toISOString(),now),want);
+  }
+  assert.equal(UI.countdown('invalid',now),'—');
+});
+
+test('season clock advances from the received server time instead of the device wall clock',async()=>{
+  let clock=2000;
+  const active={...session,api:async()=>data()},controller=UI.createController({session:()=>active,now:()=>clock});
+  await controller.read();
+  assert.equal(controller.serverTime,Date.parse('2026-12-06T15:00:00Z'));
+  clock=4500;
+  assert.equal(controller.serverTime,Date.parse('2026-12-06T15:00:02.500Z'));
+});
+
+test('switching accounts releases stale command state without allowing its reply into the new account',async()=>{
+  let firstReply,secondReply;
+  let active={...session,api:async()=>data(),command:()=>new Promise(resolve=>firstReply=resolve)};
+  const controller=UI.createController({session:()=>active});
+  await controller.read();const old=controller.challenge();
+  active={...session,data:{character:{id:'new-player'}},api:async()=>({...data(),self:{...player,id:'new-player'}}),command:()=>new Promise(resolve=>secondReply=resolve)};
+  controller.reset();await controller.read();
+  assert.equal(controller.sending,false,'the old account cannot keep the new account busy');
+  const next=controller.challenge();assert.equal(controller.sending,true);
+  firstReply({coliseu:{matchId:'old-match'}});assert.equal(await old,null);
+  assert.equal(controller.sending,true,'a late finally must not release the current command');
+  assert.equal(controller.data.self.id,'new-player');
+  secondReply({coliseu:{matchId:'new-match'}});assert.equal(await next,'new-match');
+  assert.equal(controller.sending,false);
 });
 
 test('history derives the balance from actual deltas and gives every match a replay action',()=>{

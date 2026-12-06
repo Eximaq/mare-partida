@@ -6,11 +6,14 @@ import {AuthFault} from '../auth/errors.js';
 import {readBattle} from './battle.js';
 import {readWorld} from './world.js';
 import {readPublicProfileInputs,readPublicProfileInputsBatch} from './combat-inputs.js';
-import {publicAttackPose,publicOutfit} from './peer-appearance.js';
+import {publicOutfit} from './peer-appearance.js';
+import {projectColiseuActor} from './coliseu-presentation.js';
+export {projectColiseuActor} from './coliseu-presentation.js';
 
 const require=createRequire(import.meta.url);
 const R=require('../../../../coliseu-rules.js'),C=require('../../../../coliseu-combat.cjs');
 const H=require('../../../../hierarchy-system.js');
+const appearance=require('../../../../character-appearance.js');
 type Command=Extract<CharacterCommand,{action:'coliseu.execute'}>;
 type Faction='all'|'pirate'|'marine'|'revolutionary'|'government';
 const supported=new WeakSet<PoolClient>();
@@ -44,6 +47,12 @@ function profile(who:any,input:any,points:number,fighter?:any){
   level:input?.state.level??who.level,hierarchy:H.title(who.faction_id,who.hierarchy_tier),hierarchyTier:who.hierarchy_tier,
   power:f?.stats?Math.max(0,Math.min(1000000000,Math.floor(f.stats.power))):0,points,elo:R.elo(points),
   ...(input?publicOutfit(input.appearance,input.preferences,input.inventory?.equipment,input.cosmetics):{})};
+}
+export function projectColiseuRanking(row:any){
+ const stored=row.public_profile??{};
+ return {id:row.character_id,position:row.position,name:row.name,classId:row.class_id,factionId:row.faction_id,level:row.level,
+  hierarchy:H.title(row.faction_id,row.hierarchy_tier),power:stored.power??0,points:row.rating,elo:R.elo(row.rating),wins:row.wins,losses:row.losses,draws:row.draws,
+  ...publicOutfit(stored.appearance96?appearance.normalize(stored.appearance96):undefined,{hideHeadgear:stored.hideHeadgear===true},stored.equipment,stored.cosmetics)};
 }
 async function active(c:PoolClient,id:string,now:Date){
  const row=(await c.query(`SELECT id,season_id,points_before::float8 points_before,created_at,active_until,duration_ms FROM mare_game.coliseu_matches
@@ -82,23 +91,6 @@ export async function chooseColiseuOpponent(self:any,loadPage:(offset:number,lim
   if(!page.hasMore)break;
  }
  return R.chooseOpponent(self,candidates,options);
-}
-export function projectColiseuActor(actor:any,at:number,start:number){
- let battle=actor.battle,direction=actor.hero.direction;
- const cast=battle?.fruit?.castVisual;
- if(!(cast?.area==='dressrosa-colosseum'&&cast.until>at&&cast.until>cast.started)){
-  const action=battle?.events?.findLast((e:any)=>e.type==='attack'||e.type==='skill');
-  if(!action||action.seq<=(battle.peerPoseFloor??0)||!Number.isFinite(action.startedAt)||
-     !Number.isFinite(action.duration)||action.duration<=0||action.duration>10||
-     at<action.startedAt||at>=action.startedAt+action.duration*1000||
-     !['front','back','left','right'].includes(action.direction))return {pose:null};
-  // Fruitless combat can clear its action lock before the authored swing ends.
-  // Replay presentation uses the recorded event clock without mutating combat.
-  battle={...battle,actionLockUntil:action.startedAt+action.duration*1000};
-  direction=action.direction;
- }
- const pose=publicAttackPose(battle,{area:'dressrosa-colosseum',direction,serverNow:new Date(at).toISOString()} as any,actor.classId);
- return {pose:pose?{...pose,startedAt:pose.startedAt-start}:null};
 }
 async function challenge(c:PoolClient,id:string,input:Command,state:CharacterState){
  const {now,season,day}=await context(c);
@@ -184,8 +176,7 @@ export async function readColiseu(c:PoolClient,id:string,faction:Faction='all'){
   LEFT JOIN mare_game.character_hierarchy h ON h.character_id=ch.id
   WHERE e.season_id=$1 AND ($2='all' OR ch.faction_id=$2) AND e.wins+e.losses+e.draws>0
   ORDER BY e.points DESC,e.wins DESC,e.updated_at,ch.id LIMIT 30`,[season.id,faction])).rows;
- const ranking=rows.map(row=>({id:row.character_id,position:row.position,name:row.name,classId:row.class_id,factionId:row.faction_id,level:row.level,
-  hierarchy:H.title(row.faction_id,row.hierarchy_tier),power:row.public_profile.power??0,points:row.rating,elo:R.elo(row.rating),wins:row.wins,losses:row.losses,draws:row.draws}));
+ const ranking=rows.map(projectColiseuRanking);
  const history=(await c.query(`SELECT id,created_at,opponent,result,point_delta,points_after::float8 points_after,duration_ms
   FROM mare_game.coliseu_matches WHERE challenger_id=$1 ORDER BY created_at DESC,id DESC LIMIT 30`,[id])).rows.map(row=>({id:row.id,createdAt:row.created_at.toISOString(),
   opponent:row.opponent,result:row.result,pointDelta:row.point_delta,pointsAfter:row.points_after,durationMs:row.duration_ms}));
