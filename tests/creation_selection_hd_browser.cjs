@@ -19,6 +19,10 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  const factions=['revolutionary','pirate','marine','government'],classes=['sword','brawler','gunner','rogue','cyborg','strategist','healer'];
  const factionChoices=p.locator('#factionStep button.faction-choice');
  assert.deepEqual(await factionChoices.evaluateAll(es=>es.map(e=>e.dataset.faction)),factions);
+ for(const id of ['government','government','pirate','marine','marine']){
+  await factionChoices.locator('[data-faction="'+id+'"].faction-label').click();
+  assert.deepEqual(await factionChoices.evaluateAll(cards=>cards.map(card=>card.querySelectorAll('.faction-art').length)),[1,1,1,1]);
+ }
  await p.locator('#characterName').fill('Navegante');
  for(const id of factions){
   await p.locator('#factionStep button.faction-choice[data-faction="'+id+'"]').click();
