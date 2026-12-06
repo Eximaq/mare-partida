@@ -73,7 +73,8 @@ const hook='  window.__creationQA={get game(){return game},classes,factions,crea
  await p.reload();await p.waitForFunction(()=>__creationQA.game);assert.equal(await p.evaluate(()=>__creationQA.game.name),'Navegante');
  // Editing preview must keep the original save intact until final confirmation.
  const original=await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1'));
- await p.evaluate(()=>__creationQA.create(true));await p.locator('#factionStep button.faction-choice[data-faction="marine"]').click();await p.locator('#nextToClass').click();await p.locator('[data-class="healer"]').click();
+ await p.evaluate(()=>__creationQA.create(true));await p.locator('#characterName').fill('Rascunho');
+ await p.locator('#factionStep button.faction-choice[data-faction="marine"]').click();await p.locator('#nextToClass').click();await p.locator('[data-class="healer"]').click();
  assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),original);
  await p.locator('#nextToAppearance').click();
  await p.locator('#creation-gender').selectOption('feminino');

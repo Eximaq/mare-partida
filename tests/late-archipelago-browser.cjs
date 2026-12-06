@@ -55,7 +55,7 @@ source=source.replace(hook,`  window.__lateQA={paused:true,stepping:false,
    phase='travel '+id;await openMap(region);
    assert.equal(await page.locator('[data-island]').count(),region==='marineford'?6:4);
    await page.locator('[data-island="'+id+'"]').click();
-   await page.waitForFunction(type=>document.querySelector('[data-expedition-monster="'+type+'"]')?.dataset.ready==='true',type);
+   await page.locator('[data-monster-id="'+type+'"] [data-voyage-portrait]').evaluate(img=>img.decode());
    await page.locator('[data-travel-area="'+id+'"]').click();
    await page.waitForFunction(({id,type})=>__mareDiagnostics().map.id===id&&__lateQA.state()==='ready'&&MareSpriteCombatV2.status(type,'idle','south')==='ready',{id,type},{timeout:60000});
    const state=await page.evaluate(()=>{__lateQA.stop();const q=__lateQA;return {map:__mareDiagnostics().map.id,walkable:q.nav().walkable(q.world.hero.x,q.world.hero.y),mobs:q.world.mobs.map(m=>[m.type,m.level])};});
