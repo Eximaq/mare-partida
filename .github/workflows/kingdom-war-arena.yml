@@ -10,9 +10,11 @@ on:
       - 'peer-fruit-art.js'
       - 'fruit-body-aura.js'
       - 'paper-doll-96-lobby.js'
+      - 'player-rework-weapon-native-hd.js'
       - 'assets/kingdom-war/**'
       - 'tests/kingdom-war*'
       - 'tests/helpers/kingdom-war-render-harness.cjs'
+      - 'tests/rework-w0-source-over-browser.cjs'
       - 'tests/world-ambient-motion.test.cjs'
       - 'index.html'
       - 'ui-preview.html'
@@ -72,6 +74,10 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-native-peers-browser.cjs
+      - name: Recomposição exata dos nove quadros da espada sul
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/rework-w0-source-over-browser.cjs
       - name: Capturas e relatório da arena
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
