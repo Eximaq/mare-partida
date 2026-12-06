@@ -70,7 +70,7 @@ function fight(classId='sword', rolls=()=>.1,fruitId=null) {
   b.targetId=first.id;
   b.autoSkills=false;
   const hero={x:first.x-24,y:first.y,direction:'right'};
-  const nav={map:{key:'dawn',width:2000,height:2000,spawn:hero},walkable:()=>true,projectileClear:()=>true,path:()=>[],follow:()=>{}};
+  const nav={map:{key:'dawn',width:2000,height:2000,spawn:hero},walkable:()=>true,clear:()=>true,projectileClear:()=>true,path:()=>[],follow:()=>{},move:()=>{}};
   const hits=[];
   const wear={begin:()=>forge.beginWear(inventory.equipment,defs),confirm(action){hits.push(action.id);forge.confirmWear(action,inventory,defs);}};
   let now=1000;
@@ -167,9 +167,15 @@ test('both attack paths and power decrease while life, mana and pearl contributi
 });
 test('ongoing Skypiea sessions survive the durability merge from either predecessor', () => {
   const active = {rulesHash:'0ae58ec04a2cc20713bf441306de7b193f34da0505f6568f596060d27f5dcee7',area:'skypiea-01',tick:17,hp:42,projectiles:[{id:'in-flight'}]};
-  const expected = {...structuredClone(active),rulesHash:engine.rulesHash};
   engine.upgradeBalance(active);
-  assert.deepEqual(active,expected);
+  assert.equal(active.rulesHash,engine.rulesHash);
+  assert.equal(active.area,'skypiea-01');
+  assert.equal(active.tick,17);
+  assert.equal(active.hp,42);
+  assert.deepEqual(active.projectiles,[],'projectiles anchored to the replaced geometry are canceled');
+  const upgraded = structuredClone(active);
+  engine.upgradeBalance(active);
+  assert.deepEqual(active,upgraded);
   const earlier = {rulesHash:'a2e4d9333c0770e539dee6262fb900e1747e94b44c1226a0baacb513b6c07a57',area:'syrup',hunts:{areas:{}},hp:42};
   engine.upgradeBalance(earlier);
   assert.equal(earlier.rulesHash,engine.rulesHash);

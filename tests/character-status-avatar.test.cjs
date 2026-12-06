@@ -6,6 +6,7 @@ const helpers=game.slice(game.indexOf('  function drawCharacterStatusPreview('),
 const lobby=fs.readFileSync(path.join(__dirname,'../paper-doll-96-lobby.js'),'utf8');
 const portraitStart=lobby.indexOf('    function drawWorldPortrait(');
 const portrait=lobby.slice(portraitStart,lobby.indexOf('    function height(',portraitStart));
+const projectPortrait=lobby.slice(lobby.indexOf('  function portraitPlayer('),lobby.indexOf('  function',lobby.indexOf('  function portraitPlayer(')+3));
 const O={action:'idle',direction:'south',consumer:'world',time:0,progress:0};
 function bounds(canvas,minAlpha=1){
  const {width:w,height:h}=canvas,v=canvas.getContext('2d').getImageData(0,0,w,h).data;
@@ -27,20 +28,21 @@ function referenceFit(source,preview){
  ctx.drawImage(source,left,top,width,height,Math.floor((w-width*scale)/2),Math.floor((h-height*scale)/2),width*scale,height*scale);
  return expected;
 }
-test('inventory centers and fits the equipped south world pose while status stays compact',async t=>{
+test('inventory centers and fits the unarmed south pose while preserving equipped items',async t=>{
  const api=make();await api.ready;
  for(const look of [{gender:'masculino',skinColor:'ebony'},{gender:'feminino',skinColor:'light'}]){
   const who=A.commit({classId:'swordsman',equipment:{weapon:{def:0}},zoanTransformed:true},look,()=>true),before=JSON.stringify(who);
-  const base={...who,zoanTransformed:false};
+  const base={...who,zoanTransformed:false,equipment:{...who.equipment}};
+  delete base.equipment.weapon;
   assert(await api.prepareStablePose(base,O));
   const bundle=await api.prepareConfiguration([{player:base,options:O}]);t.after(()=>bundle.release());
   const surface=cv.createCanvas(272,248),inventory=cv.createCanvas(272,280),old=cv.createCanvas(272,248),renders=[];
   surface.dataset={};Object.assign(inventory,{dataset:{},clientWidth:272,clientHeight:280});
   const env=vm.createContext({$:id=>id==='characterSprite'?surface:null,world:{hero:{direction:'east'},time:.375},inventory,
-   MareVisualCompletoRenderer:{equipped:()=>false},game:who,lobby96:{},nativeHD:api,inventoryPreview:null,
+   MareVisualCompletoRenderer:{equipped:()=>false},MarePaperDoll96Lobby:{},game:who,lobby96:{},nativeHD:api,inventoryPreview:null,
    drawWorldVisual(c,opt,avatar,{publish}){
     assert.equal(avatar.zoanTransformed,false);assert.deepEqual(avatar.appearance96,who.appearance96);
-    assert.deepEqual(avatar.equipment,who.equipment);assert.equal(opt.avatarZoom,opt.consumer==='inventory'?null:2);
+    assert.deepEqual(structuredClone(avatar.equipment),base.equipment);assert.equal(opt.avatarZoom,opt.consumer==='inventory'?null:2);
     assert.equal(opt.action,'idle');assert.equal(opt.direction,'south');assert.equal(opt.inventoryPresentation,true);assert.equal(publish,false);
     if(opt.consumer==='inventory'){assert.equal(opt.avatarWorldPose,false,'inventory uses the preview center');assert.equal(opt.time,.375,'equipment preview follows the map idle clock');assert.equal(opt.progress,null);}
     const drawn=bundle.draw(c,avatar,opt);
@@ -50,7 +52,7 @@ test('inventory centers and fits the equipped south world pose while status stay
     renders.push(last);return drawn;
    }});
   env.root=env;
-  vm.runInContext(portrait+'\nlobby96.drawWorldPortrait=drawWorldPortrait;\n'+helpers+'\ndrawCharacterStatusPreview();drawInventoryAvatar(inventory);',env);
+  vm.runInContext(projectPortrait+'\nMarePaperDoll96Lobby.portraitPlayer=portraitPlayer;\n'+portrait+'\nlobby96.drawWorldPortrait=drawWorldPortrait;\n'+helpers+'\ndrawCharacterStatusPreview();drawInventoryAvatar(inventory);',env);
   assert.equal(env.game.zoanTransformed,true);
   assert.deepEqual(renders.map(r=>r.consumer),['character-status','inventory']);
   assert.equal(renders[0].multiplier,2);

@@ -41,19 +41,23 @@ test('progression branch dungeon and official weekly boss enter the authored HD 
   assert.equal(b.pending,null);assert.equal(b.mobs[0].telegraph,null);
  }
 });
-test('HD branch hunt balance preserves wound ratios and in-flight attacks without moving the scene again',()=>{
+test('HD branch hunt balance preserves wounds and enemy identity while retiring spatial attacks on replaced Dawn geometry',()=>{
  const b=active('beach',hdHash);b.mobs=b.mobs.slice(0,3);
  for(const [i,m] of b.mobs.entries()){
   Object.assign(m,{x:m.x+17,y:m.y+9,maxHP:100,hp:i===1?0:25,alive:i!==1,attack:3,attackSec:4,attackClock:2,telegraph:i===2?{remaining:.4}:null});
   delete m.huntVersion;
  }
  const before=structuredClone(b);E.upgradeBalance(b);assert.equal(b.rulesHash,E.rulesHash);preservedProgress(b,before);
- // The first Dawn hunt profile is 222 HP / 17 attack / 0.8s after PR #393.
- assert.equal(b.mobs[0].maxHP,222);assert.equal(b.mobs[0].hp,56);assert.equal(b.mobs[0].attack,17);assert.equal(b.mobs[0].attackClock,.4);
+ // Upgrade to the currently authored Dawn profile while preserving the original wound and wind-up ratios.
+ const mob=b.mobs[0], authored=E.hunt.profile('beach',mob.district,mob.type,.5);
+ assert.equal(mob.maxHP,authored.maxHP);assert.equal(mob.hp,Math.ceil(authored.maxHP*.25));assert.equal(mob.attack,authored.attack);assert.equal(mob.attackClock,mob.attackSec*.5);
  assert.equal(b.mobs[1].hp,0);assert.equal(b.mobs[2].attackClock,2);assert.deepEqual(b.mobs[2].telegraph,{remaining:.4});
- for(const key of ['auto','targetId','pending','projectiles'])assert.deepEqual(b[key],before[key],key);
+ assert.equal(b.auto,false);
+ assert.equal(b.targetId,null);
+ assert.equal(b.pending,null);
+ assert.deepEqual(b.projectiles,[]);
  for(const [i,m] of b.mobs.entries()){
-  for(const key of ['x','y','anchorX','anchorY','district'])assert.equal(m[key],before.mobs[i][key],key);
+  assert.equal(m.id,before.mobs[i].id);
   assert.equal(m.huntVersion,E.hunt.profileVersion);
  }
  const once=structuredClone(b);E.upgradeBalance(b);assert.deepEqual(b,once,'balance scales wounds and clocks only once');

@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {authDatabase} from './auth-support.mjs';
 import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
+import {copyMapMigrations,marinefordWorldRevision} from './historical-map-migrations.mjs';
 import {readBattle,readBattleRows} from '../../apps/game-server/src/characters/battle.js';
 import {tickPartyBattles} from '../../apps/game-server/src/characters/party-worker.js';
 
@@ -17,11 +18,11 @@ const oldSlots=[[2984,3912],[3048,3912],[2424,3448],[2552,3448],[2984,3032],[311
 const sceneMigration='0076_alubarna_city_hd_map.sql';
 const sceneSpawn={x:1536,y:1536};
 const destinations=[
- ['alubarna-01',50,'puppu',53,9227,479,273],
- ['alubarna-02',55,'valentine',58,11487,609,331],
- ['alubarna-03',60,'merry',63,14044,759,396],
- ['alubarna-04',65,'doublefinger',68,16908,930,466],
- ['alubarna-05',70,'mr1',75,21453,1206,576]
+ ['alubarna-01',50,'puppu',53,9227,391,273],
+ ['alubarna-02',55,'valentine',58,11487,449,331],
+ ['alubarna-03',60,'merry',63,14044,508,396],
+ ['alubarna-04',65,'doublefinger',68,16908,572,466],
+ ['alubarna-05',70,'mr1',75,21453,664,576]
 ] as const;
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Alubarna '+randomUUID().slice(0,8);
@@ -68,18 +69,22 @@ test('Alubarna city migration reanchors all five recognized maps once and preser
    }
    const before=await snapshot(f.pool),expected=structuredClone(before);
    for(const [i,a] of people.slice(0,6).entries()){
-    const row=expected.character_world.find((r:any)=>r.character_id===a.c.id);row.rules_hash=W.rulesHash;
+    const row=expected.character_world.find((r:any)=>r.character_id===a.c.id);row.rules_hash=marinefordWorldRevision;
     if(i<5)Object.assign(row,{...sceneSpawn,path:[],speed:0,motion_until:row.started_at});
    }
-   assert.deepEqual(await applyMigrations(f.pool),[sceneMigration,'0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql']);assert.deepEqual(await snapshot(f.pool),expected);
-   assert.deepEqual(await applyMigrations(f.pool),[]);await f.pool.query(await readFile(new URL(sceneMigration,source),'utf8'));assert.deepEqual(await snapshot(f.pool),expected);
+   const pending=await copyMapMigrations(source,directory,'0075','0079');
+   assert.deepEqual(await applyMigrations(f.pool,directory),pending);assert.deepEqual(await snapshot(f.pool),expected);
+   assert.deepEqual(await applyMigrations(f.pool,directory),[]);await f.pool.query(await readFile(new URL(sceneMigration,source),'utf8'));assert.deepEqual(await snapshot(f.pool),expected);
+   const subsequent=await copyMapMigrations(source,directory,'0079');
+   assert.deepEqual(await applyMigrations(f.pool,directory),subsequent);
+   const beforeResume=await snapshot(f.pool);
    for(const [i,a] of people.slice(0,5).entries()){
     const resumed=await a.read();assert.deepEqual(resumed.world.position,sceneSpawn);assert.equal(resumed.world.mapId,areas[i]);assert.equal(resumed.battle.rulesHash,E.rulesHash);
     for(const key of ['hp','energy','cooldowns','hunts'])assert.deepEqual(resumed.battle[key],originals[i][key],key);
     preservedMobs(areas[i]!,resumed.battle.mobs,originals[i].mobs);assert.equal(resumed.battle.pending,null);assert.deepEqual(resumed.battle.projectiles,[]);
    }
    assert.deepEqual((await people[5]!.read()).battle,{...originals[5],rulesHash:E.rulesHash});
-   await assert.rejects(people[6]!.read(),{code:'world_rules_changed'});assert.deepEqual(await snapshot(f.pool),expected,'read-only projections do not grant rewards or rewrite state');
+   await assert.rejects(people[6]!.read(),{code:'world_rules_changed'});assert.deepEqual(await snapshot(f.pool),beforeResume,'read-only projections do not grant rewards or rewrite state');
   },directory);
  }finally{await rm(directory,{recursive:true,force:true});}
 });

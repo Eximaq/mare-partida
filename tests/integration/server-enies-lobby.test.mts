@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {authDatabase} from './auth-support.mjs';
 import {applyMigrations} from '../../apps/game-server/src/db/migrations.js';
+import {copyMapMigrations,marinefordWorldRevision} from './historical-map-migrations.mjs';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
 
 const require=createRequire(import.meta.url),dungeons=require('../../boss-dungeon-system.js'),world=require('../../world-catalog.cjs').load(),engine=require('../../world-battle.cjs');
@@ -152,8 +153,7 @@ test('migrations 0062–0078 preserve active saves and historical receipts, is i
    await f.pool.query('DROP TABLE mare_game.sword_collections');
    const before=await persisted(f.pool),expected=structuredClone(before);
    const migratedWorld=expected.character_world.find((r:any)=>r.character_id===a.c.id);
-   const historicWorldHash='a24fd0cc9dd735b8be11a4103dc358877599de95a45c8c0036b841c254e5f6c8';
-   Object.assign(migratedWorld,{rules_hash:historicWorldHash,x:1536,y:1824,path:[],speed:0,motion_until:migratedWorld.started_at});
+   Object.assign(migratedWorld,{rules_hash:marinefordWorldRevision,x:1536,y:1824,path:[],speed:0,motion_until:migratedWorld.started_at});
    expected.character_battles.find((r:any)=>r.character_id===a.c.id).simulation.rulesHash=lateBattle;
    const pending=['0062_enies_lobby.sql','0063_late_archipelago.sql','0064_sword_compendium.sql','0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
@@ -164,8 +164,7 @@ test('migrations 0062–0078 preserve active saves and historical receipts, is i
    await f.pool.query(await readFile(new URL('0063_late_archipelago.sql',source),'utf8'));
    assert.deepEqual(await persisted(f.pool),expected);
    // The historical result is correct at 0079. Bring it through the remaining migrations before using today's runtime.
-   const subsequent=(await readdir(source)).filter(name=>/^\d{4}_.+\.sql$/.test(name)&&name.slice(0,4)>'0079').sort();
-   for(const name of subsequent)await copyFile(new URL(name,source),join(directory,name));
+   const subsequent=await copyMapMigrations(source,directory,'0079');
    assert.deepEqual(await applyMigrations(f.pool,directory),subsequent);
    const resumed=await a.read();
    assert.equal(resumed.world.rulesHash,world.rulesHash);assert.equal(resumed.battle.rulesHash,engine.rulesHash);

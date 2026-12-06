@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {fileURLToPath,pathToFileURL}=require('node:url');
+const {resolveObjectURL}=require('node:buffer');
 const {createCanvas,Image}=require('@napi-rs/canvas');
 const rootDir=path.resolve(__dirname,'..');
 const maps=[['dawn','Dawn'],['conchas','Conchas'],['orange','Orange'],['rare','Rare']];
@@ -10,12 +11,18 @@ function context(){
   const requested=[];
   class LocalImage extends Image {
     set src(value){
+      if(String(value).startsWith('blob:')){
+        const blob=resolveObjectURL(value);
+        if(!blob){this.onerror?.(new Error('Unknown object URL'));return;}
+        blob.arrayBuffer().then(bytes=>{super.src=Buffer.from(bytes);}).catch(error=>this.onerror?.(error));
+        return;
+      }
       if(!String(value).startsWith('data:'))requested.push(String(value));
       super.src=String(value).startsWith('file:')?fileURLToPath(value):value;
     }
     get src(){return super.src;}
   }
-  const box={console,Image:LocalImage,URL,performance,
+  const box={console,Image:LocalImage,URL,performance,setTimeout,clearTimeout,
     document:{hidden:false,createElement:()=>createCanvas(1,1),currentScript:null}};
   vm.createContext(box);
   function load(file){box.document.currentScript={src:pathToFileURL(path.join(rootDir,file)).href};vm.runInContext(fs.readFileSync(path.join(rootDir,file),'utf8'),box,{filename:file});}

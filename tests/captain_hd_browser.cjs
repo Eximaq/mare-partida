@@ -29,7 +29,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    try{return paint(canvas,player);}finally{portraitCanvas=null;}
   };
  };`;
- const hook=observePortrait+'  window.__captainQA={get game(){return game},open:openPanel,close:closePanel,update:updateUI,save:saveGame,stats:getDerived,defs:itemDefs,newItem,portrait:renderPortrait,syncVfx:syncFruitVfx};window.__mareDiagnostics=';
+ const hook=observePortrait+'  window.__captainQA={get game(){return game},open:openPanel,close:closePanel,update:updateUI,save:saveGame,stats:getDerived,defs:itemDefs,newItem,portrait:renderPortrait,syncVfx:syncFruitVfx,bounty:playerBounty};window.__mareDiagnostics=';
  assert(source.includes('  window.__mareDiagnostics='));
  await page.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source.replace('  window.__mareDiagnostics=',hook)}));
  await page.goto(process.env.MARE_TEST_URL);await page.waitForFunction(()=>window.__captainQA);
@@ -60,8 +60,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.keyboard.press('Escape');
  await open('myprofile');
  await page.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);
- assert.equal(await page.locator('[data-profile-value=berry]').textContent(),'98.189','total earned, not balance');
- assert.equal(await page.locator('[data-profile-value=title]').textContent(),'Pirata Promissor');
+ assert.equal(await page.locator('[data-profile-value=bounty]').textContent(),await page.evaluate(()=>__captainQA.bounty().toLocaleString('pt-BR')+' Berry'),'profile shows canonical bounty');
+ assert.equal(await page.locator('[data-profile-value=berry]').count(),0,'wallet and lifetime earnings stay out of the profile');
+ assert.deepEqual(await page.locator('#dialogBody [data-profile-value=title]').allTextContents(),['Pirata Promissor','Pirata Promissor']);
  assert.equal(await page.locator('[data-profile-value=power]').first().textContent(),await page.evaluate(()=>Math.round(__captainQA.stats().power).toLocaleString('pt-BR')));
  const portraitRaster=await page.locator('#captainProfilePortrait').evaluate(c=>({width:c.width,height:c.height,opaque:[...c.getContext('2d').getImageData(0,0,c.width,c.height).data].some((v,i)=>i%4===3&&v)}));
  // The world and profile share diagnostics. Read the frame actually submitted to this canvas.
@@ -101,7 +102,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.waitForFunction(()=>document.querySelector('.captain-private'));
  assert.equal(await page.locator('[data-profile-slot]').count(),0);assert(await page.locator('#gameTooltip').evaluate(e=>e.classList.contains('hidden')),'a visible old tooltip must close when privacy changes');
  assert(!(await page.locator('#dialogBody').textContent()).includes(privateName));
- assert.equal(await page.locator('#dialogBody img[src*="items-hd"]').count(),0);
+ assert.equal(await page.locator('#dialogBody .captain-equipment-section img[src*="items-hd"]').count(),0);
  await page.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);await shot('profile-private');
  await page.evaluate(()=>{__captainQA.game.preferences.hideItems=false;__captainQA.update();});await page.waitForFunction(()=>document.querySelector('[data-profile-slot=weapon]'));
  for(const tab of ['wall','custom']){await page.locator('[data-profile-tab='+tab+']').click();assert((await page.locator('.captain-empty').textContent()).includes('em desenvolvimento'));}

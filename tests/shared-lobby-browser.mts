@@ -203,7 +203,10 @@ await authDatabase(async f=>{
       requestAnimationFrame(sample);
     })()`);
   }
-  await q.keyboard.down('ArrowRight');await q.waitForTimeout(4000);await q.keyboard.up('ArrowRight');await q.waitForTimeout(1400);
+  // Walk back across the same corridor used by the first movement check.
+  await q.keyboard.down('ArrowLeft');
+  try{await q.waitForTimeout(4000);}finally{await q.keyboard.up('ArrowLeft');}
+  await q.waitForTimeout(1400);
   for(const [page,remote] of [[p,true],[q,false]] as const){
     const frames=await page.evaluate('window.captureMovement=false; window.movementFrames');
     await writeFile(resolve(out,remote?'remote-motion.json':'own-motion.json'),JSON.stringify(frames));

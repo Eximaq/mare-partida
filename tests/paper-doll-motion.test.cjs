@@ -53,5 +53,5 @@ test('real attack clocks commit once at all render cadences, spikes and speed ch
   let stepped=0;while(c.locked()&&stepped++<1000){c.step(dt,{inCombat:true});}assert.equal(hits,1);assert(!c.locked());c.step(3);assert.equal(hits,1);
   c.play('attack',{attackSpeed:speed,onImpact:()=>hits++});c.reset();c.step(3);assert.equal(hits,1,'cancelled attacks never commit later');
  }
- let hits=0;const c=A.create({attack:{frames:4,fps:8,impact_frame:2,loop:false}});c.play('attack',{attackSpeed:1,onImpact:()=>hits++});c.step(.2);c.setAttackSpeed(8);assert.equal(c.snapshot().progress,.2);c.step(.045);assert.equal(hits,1);c.setAttackSpeed(.5);c.step(3);assert.equal(hits,1);
+ let hits=0;const c=A.create({attack:{frames:4,fps:8,impact_frame:2,loop:false}});c.play('attack',{attackSpeed:1,onImpact:()=>hits++});c.step(.2);c.setAttackSpeed(8);assert.equal(c.snapshot().progress,.2);c.step(.14);assert.equal(hits,0);c.step(.02);assert.equal(hits,1);c.setAttackSpeed(.5);c.step(3);assert.equal(hits,1);
 });
