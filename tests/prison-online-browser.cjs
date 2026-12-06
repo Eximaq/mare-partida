@@ -45,7 +45,7 @@ const P=require('../prison-system.js');wire.prison=P.migrate({}).impelDown;wire.
      if(v.action==='prison.prepare'){assert.deepEqual(v.payload,{floor:5});const r=P.prepareEncounter({impelDown:wire.prison},5,engine.prisonCatalog,()=>0);assert(r.ok);wire.prison=r.state.impelDown;wire.prison.encounter.spawnId='22222222-2222-4222-8222-222222222222';}
      if(v.action==='prison.enter'){assert.deepEqual(v.payload,{floor:5});arrive('impel-down','impel-down');engine.enterPrison(wire.battle,P.resolveEncounter(wire.prison.encounter,engine.prisonCatalog),wire.combatPreview.stats,wire.world.position,{id:wire.prison.encounter.spawnId});}
      if(v.action==='world.return'){assert.deepEqual(v.payload,{});arrive('lobby',null);engine.changeArea(wire.battle,null,Date.now(),()=>0);}
-     if(v.action==='items.open-box'){assert.deepEqual(v.payload,{itemId:'impel-milestone-5'});const r=P.openBox(wire.originalInventory,v.payload.itemId,catalog.items,()=>0,1);assert(r.ok);wire.originalInventory.inventory=r.state.inventory;}
+     if(v.action==='items.open-box'){assert.deepEqual(v.payload,{itemId:'impel-milestone-5',quantity:1});const r=P.openBox(wire.originalInventory,v.payload.itemId,catalog.items,()=>0,1);assert(r.ok);wire.originalInventory.inventory=r.state.inventory;}
      wire.state.version++;receipts.add(v.requestId);
     }
    }else throw Error('Unexpected route '+url.pathname);

@@ -111,7 +111,7 @@ jobs:
       - name: Conferir camadas, rotas, encontros e compatibilidade
         env:
           NODE_PATH: ${{ runner.temp }}/arlong-browser/node_modules
-        run: node --test tests/arlong-park*.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/world-depth.test.cjs tests/lobby-harbor-integration.test.cjs tests/world-ambient-motion.test.cjs
+        run: node --test --test-concurrency=1 tests/arlong-park*.test.cjs tests/arlong-scene-compat.test.cjs tests/loguetown-scene-compat.test.cjs tests/world-depth.test.cjs tests/lobby-harbor-integration.test.cjs tests/world-ambient-motion.test.cjs
       - name: Preparar a versão estática
         run: python3 tools/build_pages.py --static-demo
       - name: Conferir chegada, combate, retorno e reload no navegador
