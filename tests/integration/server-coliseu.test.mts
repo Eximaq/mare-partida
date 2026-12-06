@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {randomBytes, randomUUID} from 'node:crypto';
 import {authDatabase} from './auth-support.mjs';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
 import {once} from 'node:events';
@@ -150,9 +150,13 @@ test('a freshly provisioned limited runtime can match, read replays and claim ti
  const a=await actor(f);await actor(f,'marine');
  await f.pool.query("UPDATE mare_game.coliseu_settings SET season_anchor=clock_timestamp()-interval '57 days'");
  const role='coliseu_test_'+randomUUID().replaceAll('-','');
- await f.pool.query(`CREATE ROLE "${role}" LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
+ const password=randomBytes(32).toString('hex');
+ // Only generated hex is interpolated. CREATE ROLE does not bind passwords.
+ await f.pool.query(`CREATE ROLE "${role}" LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
  const grants=await readFile(new URL('../../infra/postgres/grant-auth.sql',import.meta.url),'utf8');
- const url=new URL(f.pool.options.connectionString!);url.username=role;
+ const url=new URL(f.pool.options.connectionString!);
+ url.username=role;
+ url.password=password;
  const runtime=new pg.Pool({connectionString:url.toString(),max:2});
  try{
   await f.pool.query(grants.replaceAll('mare_runtime','"'+role+'"'));

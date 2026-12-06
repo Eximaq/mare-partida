@@ -109,7 +109,9 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     pack_dir.mkdir(exist_ok=True)
     # Both builds retain the original files. Reserve Pages headroom for the
     # combined event art and content index by limiting installation batches.
-    budget = (12 if external_roots else 36) * 1024 * 1024
+    # Compact Pages also ships the on-demand Dressrosa atlases locally. Limit
+    # duplicate packing there to leave space for the maps' original bytes.
+    budget = (4 if external_roots else 36) * 1024 * 1024
     def flush():
         if batch:
             digest = hashlib.sha256(batch).hexdigest()

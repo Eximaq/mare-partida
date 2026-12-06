@@ -164,6 +164,7 @@ for folder in ['assets', 'icones_menu_pirata']:
         raise SystemExit(f'Pasta necessária ausente: {folder}')
     # Original generation sheets are development inputs, never runtime crops.
     generation_inputs = {
+        'assets/dressrosa-colosseum/source',
         'assets/ui/contracts-hd/family-source.png', 'assets/ui/contracts-hd/pilot-source.png',
         'assets/ui/forge-hd/icons-source.png', 'assets/ui/inventory-final/controls-source.png',
         'assets/ui/inventory-final/icons-source.png', 'assets/ui/inventory-hd/controls-v2-source.png',
