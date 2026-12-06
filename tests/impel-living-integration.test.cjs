@@ -55,7 +55,7 @@ function fixture({living=true}={}){
   vm.createContext(box);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../world-system.js'),'utf8'),box,{filename:'world-system.js'});
   Object.assign(box,{MareSkypiea:{has:()=>false},MareAlubarna:{worlds:{}},MareNewIslands:{},MarePixelWorldMaps:{}});
-  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
+  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value,reject=false){artState=value;rejectPreparation=reject;},setMap(value){mapId=value;}};
 }

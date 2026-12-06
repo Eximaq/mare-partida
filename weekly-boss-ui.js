@@ -146,7 +146,8 @@
  function info(card,minLevel,members,maxPlayers) {
   return '<div class="event-info">'+status(card)
    +(Number.isInteger(minLevel)?'<span>Nível '+number.format(minLevel)+'+</span>':'')
-   +(Number.isInteger(maxPlayers)?'<span>'+number.format(members??0)+' / '+number.format(maxPlayers)+' vagas</span>':'')
+   +(Number.isInteger(maxPlayers)?'<span>'+number.format(members??0)+' / '+number.format(maxPlayers)+' vagas</span>'
+    :Number.isInteger(members)?'<span>'+number.format(members)+(members===1?' participante':' participantes')+'</span>':'')
    +'</div>';
  }
  function action(canLeave,canJoin,ready,joinAttr,leaveAttr,reason,label) {

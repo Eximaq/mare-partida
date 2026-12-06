@@ -2277,11 +2277,11 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   for(const layer of [body,gear,oldFore])if(layer?.width!==w||layer.height!==h)throw Error('W0 signed plane missing');
   const get=(ctx)=>ctx.getImageData(0,0,w,h),temp=make(),z=temp.getContext('2d');
   const paint=img=>{z.clearRect(0,0,w,h);z.drawImage(img,0,0);return get(z);};
-  const fg=paint(oldFore),eqp=paint(gear),fore=make(),fc=fore.getContext('2d'),hilt=make(),hc=hilt.getContext('2d');
+  const bodyPixels=paint(body).data,fg=paint(oldFore),eqp=paint(gear),fore=make(),fc=fore.getContext('2d'),hilt=make(),hc=hilt.getContext('2d');
   const visibleHilt=case42F1OwnVisibleHilt;
   if(frame===visibleHilt.phase){
    if(pin.layers[2]!==visibleHilt.foreground||visibleHilt.points.length!==41)throw Error('W0 split visible lift ownership');
-   const hh=hc.createImageData(w,h),rawBody=paint(body).data;
+   const hh=hc.createImageData(w,h),rawBody=bodyPixels;
    for(const [x,y,R,G,B,A] of visibleHilt.points){
     const p=y*w+x,j=p*4;
     if(fg.data[j+3]!==A||rawBody[j+3]||[R,G,B].some((v,k)=>Math.abs(v-fg.data[j+k])*A/255>1.01))throw Error('W0 split hilt source');
@@ -2302,7 +2302,11 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    const aa=neutral.data[j+3],ab=live.data[j+3];
    if(cut[p]){if(ab!==0)throw Error('W0 original head cut changed');neutral.data.fill(0,j,j+4);continue;}
    const diff=Math.abs(aa-ab);maxA=Math.max(diff,maxA);
-   if(diff!==0)throw Error(JSON.stringify({tag:'W0 source-over alpha',frame,p,aa,ab}));
+   // Validate the signed planes exactly before correcting Canvas quantization.
+   // F1's hilt was partitioned out of fg; front restores its original alpha.
+   const sourceAlpha=Math.round(255-(255-bodyPixels[j+3])*(255-eqp.data[j+3])*(255-fg.data[j+3]-front[p])/65025);
+   if(sourceAlpha!==ab)throw Error(JSON.stringify({tag:'W0 source-over alpha',frame,p,aa:sourceAlpha,ab,canvasAlpha:aa}));
+   neutral.data[j+3]=sourceAlpha;
    if(aa===0)continue;
    for(let k=0;k<3;k++){
     const num=Math.abs(neutral.data[j+k]*aa-live.data[j+k]*ab)/255;maxPre=Math.max(maxPre,num);

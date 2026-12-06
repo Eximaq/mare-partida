@@ -6,9 +6,15 @@ on:
     paths:
       - 'kingdom-war*'
       - 'world-ambient-motion.js'
+      - 'apps/account-client/game-ui.js'
+      - 'peer-fruit-art.js'
+      - 'fruit-body-aura.js'
+      - 'paper-doll-96-lobby.js'
+      - 'player-rework-weapon-native-hd.js'
       - 'assets/kingdom-war/**'
       - 'tests/kingdom-war*'
       - 'tests/helpers/kingdom-war-render-harness.cjs'
+      - 'tests/rework-w0-source-over-browser.cjs'
       - 'tests/world-ambient-motion.test.cjs'
       - 'index.html'
       - 'ui-preview.html'
@@ -30,6 +36,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -58,11 +66,27 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-arena-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-arena-browser.cjs
+      - name: Preparar índices e pacote real do compositor nativo
+        id: native_bundle_build
+        env:
+          ASSET_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/build_pages.py --static-demo --pages-asset-ref "$ASSET_REF"
+      - name: Validar corpos, ataques e Akuma no Mi no compositor nativo
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-native-peers-browser.cjs
+      - name: Recomposição exata dos nove quadros da espada sul
+        if: ${{ !cancelled() && steps.native_bundle_build.outcome == 'success' }}
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/rework-w0-source-over-browser.cjs
       - name: Capturas e relatório da arena
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
         with:
           name: kingdom-war-arena-capturas
-          path: ${{ runner.temp }}/kingdom-war-arena-evidence/
+          path: |
+            ${{ runner.temp }}/kingdom-war-arena-evidence/
+            ${{ runner.temp }}/kingdom-war-native-evidence/
           if-no-files-found: warn
           retention-days: 3

@@ -92,6 +92,19 @@ test('daily roster follows the real Brasília schedule and a defeated boss canno
  assert.match(markup,/Fragmentos do Compêndio|resgate os fragmentos pelo Correio/);
 });
 
+test('unlimited Seven Blades shows participation without disabling entry or advertising a player ceiling',()=>{
+ const data={daily:{...daily,maxPlayers:null,members:40}};
+ assert.equal(UI.dailyModel(data,ready,undefined,now,Sword).canJoin,true);
+ const markup=UI.renderDaily(data,ready,undefined,now,Sword);
+ assert.match(markup,/>40 participantes<\//);
+ assert.doesNotMatch(markup,/40 \/|Arena lotada|data-sword-event-join disabled/);
+ const other=UI.renderDaily(data,ready,'daily-shiki',now,Sword);
+ assert.doesNotMatch(other,/>40 participantes<\//,'the count belongs only to the current occurrence');
+ const weekly=UI.render({events:[{...official,members:16}]},ready,undefined,now);
+ assert.match(weekly,/16 \/ 16 vagas/);
+ assert.equal(UI.model({events:[{...official,members:16}]},ready,undefined,now).canJoin,false);
+});
+
 test('weekly damage HUD is confined to the live official fight and displays at most ten names',()=>{
  const fighting={...ready,mapId:'marineford',weeklyInstanceId:official.id};
  const result={...official,boss:{hp:10},damageRanking:Array.from({length:12},(_,i)=>({name:i===0?'Nauta <3':'Nauta '+i,damage:2000-i}))};

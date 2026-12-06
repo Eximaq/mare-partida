@@ -29,6 +29,7 @@
 !haki-system.js
 !haki-progression.js
 !akuma-system.js
+!supa-art.js
 !neko-system.js
 !ushi-system.js
 !ushi-rules.js
@@ -137,6 +138,8 @@
 !hierarchy-system.js
 
 !fruit-runtime.cjs
+!fruit-visuals.cjs
+!fruit-lower-visuals.cjs
 !fruit-lower-runtime.cjs
 !fruit-summon-runtime.cjs
 

@@ -4,7 +4,7 @@ const source=fs.readFileSync(require.resolve('../game.js'),'utf8');
 const Animation=require('../combat-animation.js'),Characters=require('../character-system.js');
 const {classes}=require('../character-catalog.js').create({characters:Characters});
 const Vfx=require('../combat-vfx.js');
-const {attackVisualTiming,godValleyPresentation}=require('../apps/account-client/game-ui.js');
+const {attackVisualTiming,godValleyPresentation,createImpactTimeline}=require('../apps/account-client/game-ui.js');
 const skinRenderer=require('../visual-completo-renderer.js'),skinAtlas=require('../assets/skins/visual-completo/luffy/atlas.json');
 
 // Run the real game consumers without booting its unrelated browser application.
@@ -14,7 +14,7 @@ function declaration(name){
  const rest=source.slice(start+3),next=rest.search(/\n  (?:async )?function /);
  return next<0?source.slice(start):source.slice(start,start+3+next);
 }
-const consumers=['combatDirection','combatArtReady','classSkillArt','presentOnlineSwing','faceCombatTarget','captureWear','basicAttackIdentity','basicAttackPose','cancelBasicAttack','retimeAttack','syncBasicAttackVisual','stepBasicAttack','beginBasicAttack','restoreHero','useSkill','presentClassSkill','drawPaperDoll','drawPlayerSpriteBase','syncOnlineBattle','fruitPunchPose','actionLocked','classSkillReason','classSkillEffect','visualItemDetail'];
+const consumers=['combatDirection','combatArtReady','presentReceivedSwing','presentOnlineSwing','faceCombatTarget','captureWear','basicAttackIdentity','basicAttackPose','cancelBasicAttack','retimeAttack','syncBasicAttackVisual','stepBasicAttack','beginBasicAttack','restoreHero','useSkill','presentClassSkill','drawPaperDoll','drawPlayerSpriteBase','syncOnlineBattle','fruitPunchPose','actionLocked','classSkillReason','classSkillEffect','visualItemDetail'];
 function harness(classId='sword',{controller=true,skin='visual_completo_luffy',target=true}={}){
  const impacts=[],effects=[],draws=[],clock=Animation.create({attack:{frames:4,fps:8,impact_frame:2,loop:false},hurt:{frames:4,fps:8,impact_frame:1,loop:false}});
  const presentation={update(){},sample(){return {x:20,y:0};}};
@@ -33,7 +33,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   MareUltimates:{selected:()=>null,start:()=>({}),heal:()=>[]},MareTalentCombat:{create:()=>({}),chainHeal(){}},MareHaki:{start:()=>({})},
   MareVisualCompletoRenderer:{skinId:player=>player.zoanTransformed?null:skin,equipped:player=>!player.zoanTransformed&&!!skin},
   MareSpriteCombatV2:{hurtProgress:()=>box.reaction??null,hurt(){}},
-  MareOnlineGameUI:{createWorldPresentation:()=>presentation,fruitTimeline:m=>m,attackVisualTiming,godValleyPresentation},
+  MareOnlineGameUI:{createWorldPresentation:()=>presentation,fruitTimeline:m=>m,attackVisualTiming,godValleyPresentation,createImpactTimeline},
   lobby96:{combatVisualState:()=>box.artReady===false?'loading':'ready',walkPose:hero=>({moving:hero.walking>0,time:box.world.time}),draw(_ctx,_player,options){draws.push(options);return options;}},
   heroAttack(...args){impacts.push({target:args[0].id,multiplier:args[1],skill:args[2]?.name,commit:args[4]});return true;},
   livingMobs:()=>box.world.mobs.filter(m=>m.alive),chooseTarget:()=>target?one:null,combatLine:()=>true,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),

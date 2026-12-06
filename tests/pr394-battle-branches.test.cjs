@@ -68,10 +68,16 @@ test('the HD branch keeps active dungeon and weekly attacks at their already-upg
  const dungeon=active(null,hdHash),hero={};E.enterDungeon(dungeon,'alvida',{runId:'run',encounterId:'encounter',spawnId:'spawn',phase:'running'},stats,hero);
  dungeon.pending={targetId:dungeon.mobs[0].id,remaining:.4};dungeon.mobs[0].x+=17;dungeon.mobs[0].dungeonAttack={remaining:.4};
  const weekly=structuredClone(dungeon);delete weekly.dungeon;Object.assign(weekly,{area:'marineford',weeklyBossInstanceId:'event',weeklyBossTest:false});
- Object.assign(weekly.mobs[0],{source:'weekly-boss',weeklyBossId:'akainu',x:1580,y:1310,anchorX:1536,anchorY:1280,action:{kind:'aoe'}});
+ Object.assign(weekly.mobs[0],{source:'weekly-boss',weeklyBossId:'akainu',x:1580,y:1310,anchorX:1536,anchorY:1280,
+  action:{kind:'aoe',startedAt:now-200,impactAt:now+600,endAt:now+900},nextPunchAt:now+1100,attackClock:.375});
  const rehearsal=structuredClone(weekly);rehearsal.area='quest-dungeons';rehearsal.weeklyBossTest=true;
  for(const b of [dungeon,weekly,rehearsal]){
-  const expected={...structuredClone(b),rulesHash:E.rulesHash};E.upgradeBalance(b);assert.deepEqual(b,expected);
+  const expected={...structuredClone(b),rulesHash:E.rulesHash};
+  // Legacy Akainu schedules its own punches at 2000/3 ms. Only normalize that
+  // metadata; preserve its in-flight cast, next punch, clock and full state.
+  if(b!==dungeon)expected.mobs[0].attackSec=2/3;
+  E.upgradeBalance(b);assert.deepEqual(b,expected);
+  E.upgradeBalance(b);assert.deepEqual(b,expected,'reloading never reschedules a pending attack');
  }
 });
 test('unrecognized battle signatures cannot request either branch migration',()=>{

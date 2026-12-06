@@ -7,8 +7,8 @@ import {settleTerritoryProduction} from '../characters/kingdom-war-benefits.js';
 import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
 import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
-import {lockGodValley,readGodValley} from '../characters/god-valley.js';
-import {readWeeklyBoss} from '../characters/weekly-boss.js';
+import {lockGodValley,readGodValley,touchGodValleyPresence} from '../characters/god-valley.js';
+import {readWeeklyBoss,touchWeeklyBossPresence} from '../characters/weekly-boss.js';
 import {readCachedEventAnnouncements} from '../characters/event-announcements.js';
 import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocialContactBadge,readSocialProfile} from '../characters/social-contacts.js';
 import {readSocialMail,readSocialMailCount} from '../characters/mail.js';
@@ -17,7 +17,7 @@ import {marketAvailable,readMarket,readMarketBadge,sweepMarket,type MarketRead} 
 import {reapExpiredTrades,readTrade,readSocialTradeCount} from '../characters/trade.js';
 
 import {readCombatInputs} from '../characters/combat-inputs.js';
-import {readPartyMotion} from '../characters/party.js';
+import {readPartyMotion,touchPartyPresence} from '../characters/party.js';
 import {readParty} from '../characters/party.js';
 import {readCrew,readCrewIdentity,readCrewRankings} from '../characters/crew.js';
 import {readProfession} from '../characters/crew-professions.js';
@@ -103,11 +103,12 @@ export class AuthService {
   ) {}
   private async tx<T>(
     run: (client: PoolClient) => Promise<T | AuthFault>,
+    readOnly = false,
   ): Promise<T> {
     const client = await this.options.pool.connect();
     let result: T | AuthFault;
     try {
-      await client.query("BEGIN");
+      await client.query(readOnly ? "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY" : "BEGIN");
       await client.query(
         "SET LOCAL lock_timeout='3s'; SET LOCAL idle_in_transaction_session_timeout='10s'",
       );
@@ -442,18 +443,46 @@ export class AuthService {
     });
   }
   async crewRanking(token:string){return this.withSession(token,"play",async client=>({leaderboard:await readCrewRankings(client)}));}
-  /** Compact presentation snapshot under the same authorization/lock boundary as full state. */
+  private async assertFrameAuthorization(client:Pool|PoolClient,token:string,id:string,sessionId:string,accountId:string){
+    const valid=await client.query(`SELECT s.provider_valid_until>clock_timestamp() AS provider_fresh FROM mare_game.app_sessions s
+      JOIN mare_game.accounts a ON a.id=s.account_id AND a.auth_epoch=s.account_epoch
+      JOIN mare_game.characters ch ON ch.account_id=a.id AND ch.id=$3
+      WHERE s.id=$1 AND s.account_id=$4 AND s.token_hash=$2 AND s.kind='play'
+      AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()
+      AND s.idle_expires_at>clock_timestamp()`,
+      [sessionId,digest(token),id,accountId]);
+    if(!valid.rowCount)throw unauthorized();
+    return valid.rows[0].provider_fresh===true;
+  }
+  /** Authenticate and touch presence briefly, then read one coherent presentation
+   * snapshot without holding the session/character/room locks needed by combat. */
   async onlineFrame(token:string,id:string){
-    return this.withSession(token,'play',async(client,row)=>{
-      await this.owned(client,row.account_id,id,true);await lockParty(client,id);await lockWeeklyBoss(client,id);
-      const weeklyBoss=await readWeeklyBoss(client,id,row.id);
-      const godValley=await readGodValley(client,id,row.id);
-      const state=await readCharacterState(client,id),partyMotion=await readPartyMotion(client,id,row.id);
+    const authorization=await this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id);
+      await touchWeeklyBossPresence(client,id,row.id);
+      await touchGodValleyPresence(client,id,row.id);
+      await touchPartyPresence(client,id,row.id);
+      return {sessionId:row.id,accountId:row.account_id};
+    });
+    const frame=await this.tx(async client=>{
+      await this.assertFrameAuthorization(client,token,id,authorization.sessionId,authorization.accountId);
+      const weeklyBoss=await readWeeklyBoss(client,id,authorization.sessionId,{readOnly:true});
+      const godValley=await readGodValley(client,id,authorization.sessionId,{readOnly:true});
+      const state=await readCharacterState(client,id),partyMotion=await readPartyMotion(client,id,authorization.sessionId,{readOnly:true});
       const world=await readWorld(client,id),battle=await readBattle(client,id),lobby=await readLobby(client,id,world);
       const timing=(await client.query("SELECT clock_timestamp() now,tick_at FROM mare_game.character_battles WHERE character_id=$1",[id])).rows[0];
       const eventAnnouncements=await readCachedEventAnnouncements(client,this.options.pool,timing?.now);
       return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle,haki:battle?hakiView(battle):null,lobby,partyMotion,weeklyBoss,godValley,eventAnnouncements};
+    },true);
+    // This query must be outside the repeatable-read transaction: logout or an
+    // auth-epoch change during a slow projection invalidates its response.
+    const providerFresh=await this.assertFrameAuthorization(this.options.pool,token,id,authorization.sessionId,authorization.accountId);
+    // The provider deadline is a cache/recheck TTL, not session revocation.
+    // If it elapsed while reading, use the existing protected refresh path.
+    if(!providerFresh)await this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id);return true;
     });
+    return frame;
   }
   async kingdomWar(token:string,id:string){
     return this.withSession(token,'play',async(client,row)=>{

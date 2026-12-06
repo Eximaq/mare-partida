@@ -10,16 +10,17 @@ import type {CharacterCommand,CharacterState,WorldSnapshot} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,readWorlds,storeWorld} from './world.js';
-import {readCombatInputs} from './combat-inputs.js';
+import {readCombatInputs,readCombatProjectionInputs} from './combat-inputs.js';
 import {readHierarchyTiers} from './hierarchy.js';
-import {publicAttackPose,publicBariBarriers,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicBariBarriers,publicFruitVisual,publicRecentAttackPoses,publicRecentImpacts,publicOutfit} from './peer-appearance.js';
 import {lockPeer} from './party.js';
 import {weeklyBossAvailable,weeklyOperator,weeklyRoom,weeklyRoster,weeklyAudit,authorizeWeeklyBoss} from './weekly-boss-store.js';
 const require=createRequire(import.meta.url),A=require('../../../../akainu-combat.js'),D=require('../../../../weekly-admirals.js'),R=require('../../../../weekly-boss-rules.cjs'),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
 type WeeklyCommand=Extract<CharacterCommand,{action:'weeklyBoss.execute'}>;
 async function now(c:PoolClient):Promise<Date>{return (await c.query('SELECT clock_timestamp() now')).rows[0].now;}
-export async function weeklyInputs(c:PoolClient,ids:string[],includeCosmetics=false){
- const result=new Map<string,any>();for(let i=0;i<ids.length;i+=4)for(const [id,input]of await readCombatInputs(c,ids.slice(i,i+4),includeCosmetics))result.set(id,input);return result;
+export async function weeklyInputs(c:PoolClient,ids:string[],includeCosmetics=false,readOnly=false){
+ const read=readOnly?readCombatProjectionInputs:readCombatInputs;
+ const result=new Map<string,any>();for(let i=0;i<ids.length;i+=4)for(const [id,input]of await read(c,ids.slice(i,i+4),includeCosmetics))result.set(id,input);return result;
 }
 function navigation(id:string){return maps().maps[id]?maps().navigation(id):null;}
 function rehearsalConfig(profile:unknown){
@@ -56,7 +57,7 @@ async function join(c:PoolClient,id:string,row:any,epoch:number,state:CharacterS
  if(row.mode==='test'&&(await c.query('SELECT 1 FROM mare_game.party_members WHERE character_id=$1',[id])).rowCount)throw new AuthFault(409,'weekly_boss_test_leave_party');
  if(row.mode==='test'&&state.level<config.minLevel)throw new AuthFault(409,'weekly_boss_level_required');
  const members=(await c.query('SELECT count(*)::int n FROM mare_game.weekly_boss_members WHERE event_id=$1',[row.id])).rows[0].n;
- if(members>=config.maxPlayers)throw new AuthFault(409,'weekly_boss_full');
+ if(row.map_id!=='arena-espadachins'&&members>=config.maxPlayers)throw new AuthFault(409,'weekly_boss_full');
  if(row.boss_id==='akainu'&&Object.keys(row.simulation.contributions).length>=256&&!row.simulation.contributions[id])throw new AuthFault(409,'weekly_boss_full');
  const entry=config.entries?.[members%config.entries.length]??config.entry;
  const nav=navigation(row.map_id);if(!nav||!nav.walkable(entry.x,entry.y))throw new AuthFault(409,'weekly_boss_map_unavailable');
@@ -121,7 +122,11 @@ export async function executeWeeklyBoss(c:PoolClient,id:string,input:WeeklyComma
  if(p.op!=='leave')await bump(c,id);return receipt;
 }
 /** Read only public event information; heartbeat cannot prolong a revoked/stale lease. */
-export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
+export async function touchWeeklyBossPresence(c:PoolClient,id:string,sessionId:string,at?:Date){
+ if(!await weeklyBossAvailable(c))return;
+ await c.query(`UPDATE mare_game.weekly_boss_members m SET last_seen=COALESCE($3::timestamptz,clock_timestamp()) FROM mare_game.character_control cc JOIN mare_game.app_sessions s ON s.id=cc.session_id JOIN mare_game.accounts a ON a.id=s.account_id WHERE m.character_id=$1 AND m.last_seen<clock_timestamp()-interval '2 seconds' AND cc.character_id=m.character_id AND cc.expires_at>clock_timestamp() AND s.kind='play' AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.provider_valid_until>clock_timestamp() AND s.account_epoch=a.auth_epoch AND s.id=$2`,[id,sessionId,at??null]);
+}
+export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string,options:{readOnly?:boolean}={}){
  if(!await weeklyBossAvailable(c))return null;
  const context=(await c.query(`SELECT clock_timestamp() now,
  EXISTS(SELECT 1 FROM mare_game.weekly_boss_operators o JOIN mare_game.characters ch ON ch.account_id=o.account_id WHERE ch.id=$1) can_manage,
@@ -142,14 +147,14 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
  const publicInfo={daily,lootRules:weeklyBossLootRules,recentOfficial,akainuMinLevel:admiralMinLevels.akainu??(legacyConfig?1:null),admiralMinLevels,schedule};
  if(!context.can_manage&&!context.member&&!context.public_active)return {canManage:false,...publicInfo,events:[],current:null,peers:[],serverNow:null,rewardPendingCycle:context.cycle??null};
  const canManage=!!context.can_manage,at:Date=context.now;
- await c.query(`UPDATE mare_game.weekly_boss_members m SET last_seen=$2 FROM mare_game.character_control cc JOIN mare_game.app_sessions s ON s.id=cc.session_id JOIN mare_game.accounts a ON a.id=s.account_id WHERE m.character_id=$1 AND m.last_seen<$2::timestamptz-interval '2 seconds' AND cc.character_id=m.character_id AND cc.expires_at>$2 AND s.kind='play' AND s.revoked_at IS NULL AND s.expires_at>$2 AND s.idle_expires_at>$2 AND s.provider_valid_until>$2 AND s.account_epoch=a.auth_epoch AND s.id=$3`,[id,at,sessionId]);
- const current=(await c.query('SELECT e.* FROM mare_game.weekly_boss_members m JOIN mare_game.weekly_boss_events e ON e.id=m.event_id WHERE m.character_id=$1',[id])).rows[0];
+ if(!options.readOnly)await touchWeeklyBossPresence(c,id,sessionId,at);
+ const current=(await c.query('SELECT e.*,(SELECT count(*)::int FROM mare_game.weekly_boss_members roster WHERE roster.event_id=e.id) members FROM mare_game.weekly_boss_members m JOIN mare_game.weekly_boss_events e ON e.id=m.event_id WHERE m.character_id=$1',[id])).rows[0];
  const rows=(await c.query("SELECT id,boss_id,mode,map_id,status,version,opened_at,closes_at,config,simulation->'mobs'->0 boss,(SELECT count(*)::int FROM mare_game.weekly_boss_members WHERE event_id=e.id) members FROM mare_game.weekly_boss_events e WHERE boss_id='akainu' AND status='active' AND opened_at<=$1 AND closes_at>$1 AND (mode='official' OR $2) ORDER BY opened_at LIMIT 2",[at,canManage])).rows;
  const view=(r:any)=>{
   const boss=r.boss??r.simulation?.mobs?.[0];
   // The event row keeps its weekly family ID. The public card uses the selected admiral.
   const bossId=r.boss_id==='akainu'&&D.valid(r.config.admiralId)?r.config.admiralId:r.boss_id;
-  return {id:r.id,bossId,mode:r.mode,status:r.status,version:r.version,mapId:r.map_id,openedAt:r.opened_at.toISOString(),endsAt:r.closes_at.toISOString(),maxPlayers:r.config.maxPlayers,minLevel:r.mode==='test'?r.config.minLevel:1,members:r.members??0,boss:{name:boss?.name??D.roster[bossId]?.name??'Akainu',hp:Math.max(0,boss?.hp??0),maxHp:boss?.maxHP??0},rewardsConfigured:r.mode==='official'};
+  return {id:r.id,bossId,mode:r.mode,status:r.status,version:r.version,mapId:r.map_id,openedAt:r.opened_at.toISOString(),endsAt:r.closes_at.toISOString(),maxPlayers:r.map_id==='arena-espadachins'?null:r.config.maxPlayers,minLevel:r.mode==='test'?r.config.minLevel:1,members:r.members??0,boss:{name:boss?.name??D.roster[bossId]?.name??'Akainu',hp:Math.max(0,boss?.hp??0),maxHp:boss?.maxHP??0},rewardsConfigured:r.mode==='official'};
  };
  const settings=canManage?(await c.query("SELECT revision,config FROM mare_game.weekly_boss_settings WHERE boss_id='akainu'")).rows[0]:undefined;
  const profiles=settings?D.profiles(settings.config):null;
@@ -159,7 +164,7 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
  const peers:any[]=[];
  let damageRanking:{name:string;damage:number}[]=[];
  if(current){
-  const roster=(await weeklyRoster(c,current.id)).filter(m=>m.connected),ids=roster.map(m=>m.character_id),inputs=await weeklyInputs(c,ids,true),worlds=await readWorlds(c,ids,at),battles=await readBattleRows(c,ids),titles=await displayTitles(c,ids);
+  const roster=(await weeklyRoster(c,current.id)).filter(m=>m.connected),ids=roster.map(m=>m.character_id),inputs=await weeklyInputs(c,ids,true,options.readOnly),worlds=await readWorlds(c,ids,at),battles=await readBattleRows(c,ids),titles=await displayTitles(c,ids);
   const ranked:{id:string;damage:number}[]=current.mode==='official'&&current.map_id==='marineford'&&
    current.status==='active'&&current.closes_at>at&&current.simulation?.mobs?.[0]?.hp>0
    ?R.damageRanking(current.simulation.contributions):[];
@@ -172,7 +177,7 @@ export async function readWeeklyBoss(c:PoolClient,id:string,sessionId:string){
   const tiers=await readHierarchyTiers(c,ids);
   for(const m of roster){const input=inputs.get(m.character_id),b=battles.get(m.character_id)?.simulation,w=worlds.get(m.character_id);if(!input||!b||!w||b.weeklyBossInstanceId!==current.id)continue;const f=input.fighter(b),n=names.get(m.character_id);
    const attackPose=publicAttackPose(b,w,n.class_id);
-   peers.push({id:m.character_id,displayTitle:titles.get(m.character_id),name:n.name,classId:n.class_id,factionId:n.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:input.state.level,hp:Math.max(0,b.hp),maxHp:f.maxHp,connected:true,world:w,instanceId:current.id,...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b.fruit?.transformed===true,haki:b.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
+   peers.push({id:m.character_id,displayTitle:titles.get(m.character_id),name:n.name,classId:n.class_id,factionId:n.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:input.state.level,hp:Math.max(0,b.hp),maxHp:f.maxHp,connected:true,world:w,instanceId:current.id,...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,attackPoses:publicRecentAttackPoses(b,w,n.class_id),impacts:publicRecentImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b.fruit?.transformed===true,haki:b.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
   }
  }
  return {canManage,...publicInfo,events:rows.map(view),current:current?{...view(current),damageRanking}:null,peers,serverNow:at.toISOString(),rewardPendingCycle:rights?.cycle??null,...(settings?{revision:settings.revision,config:profiles?.akainu??null,profiles,defaults,balance:D.balance,marinefordReady:!!maps().maps.marineford}: {})};

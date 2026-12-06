@@ -6,23 +6,68 @@ import {createRequire} from 'node:module';
 import {authDatabase} from './integration/auth-support.mjs';
 import {createHttpServer} from '../apps/game-server/src/http.js';
 import {createAuthHandler} from '../apps/game-server/src/auth/routes.js';
+import {warmWorldCatalog} from '../apps/game-server/src/world-warmup.js';
 import {createDevGateway} from '../tools/dev-gateway.mjs';
 import {tickWeeklyBosses} from '../apps/game-server/src/characters/weekly-boss-worker.js';
 declare global {var MareGameSession:any;var __mareDiagnostics:any;var __weeklyTextureDraws:string[];}
 const require=createRequire(import.meta.url),{chromium}=require('playwright'),out=process.env.MARE_QA_DIR||'tmp/weekly-boss-browser';await mkdir(out,{recursive:true});
 await authDatabase(async f=>{
  for(const [email,name,slot]of [['owner@example.invalid','AlmiranteTeste',1],['collaborator@example.invalid','ColaboradorTeste',2],['player@example.invalid','JogadorTeste',0]] as const){const l=await f.service.login(email,'fixture');await f.service.createCharacter(l.token,{name,classId:'sword',factionId:'pirate'});if(slot)await f.pool.query('INSERT INTO mare_game.weekly_boss_operators(account_id,slot) VALUES($1,$2)',[(await f.service.me(l.token)).account.id,slot]);}
+ const errors:string[]=[],workerErrors:string[]=[],missing:string[]=[],diagnostics:Record<string,unknown>[]=[];let flight:Promise<unknown>|null=null;
+ const recordDiagnostic=(entry:Record<string,unknown>)=>{if(diagnostics.length===80)diagnostics.shift();diagnostics.push(entry);};
+ const diagnosticPath=(url:string)=>{try{return new URL(url).pathname.slice(0,240);}catch{return null;}};
+ function diagnoseService<T extends (...args:any[])=>Promise<unknown>>(phase:'me'|'onlineState',method:T):T{
+  return (async(...args:Parameters<T>)=>{
+   const started=performance.now();
+   try{return await method(...args);}catch(error){
+    const detail=error as {name?:unknown;code?:unknown}|null;
+    const name=typeof detail?.name==='string'&&/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(detail.name)?detail.name:'UnknownError';
+    const code=typeof detail?.code==='string'&&/^[A-Za-z0-9_]{1,80}$/.test(detail.code)?detail.code:null;
+    recordDiagnostic({kind:'service',phase,durationMs:Math.round(performance.now()-started),name,code});throw error;
+   }
+  }) as T;
+ }
+ f.service.me=diagnoseService('me',f.service.me.bind(f.service));
+ f.service.onlineState=diagnoseService('onlineState',f.service.onlineState.bind(f.service));
+ warmWorldCatalog();
  const handler=createAuthHandler({service:f.service,vault:f.vault,origin:'https://localhost:9445',cookieSeconds:3600}),api=createHttpServer({isReady:async()=>true,handle:handler});api.listen(0,'127.0.0.1');await once(api,'listening');
  const gateway=createDevGateway({key:await readFile('infra/local/localhost.key','utf8'),cert:await readFile('infra/local/localhost.crt','utf8'),staticRoot:resolve('dist'),onlineRoot:resolve('apps/account-client'),upstream:new URL(`http://127.0.0.1:${(api.address() as any).port}`)});gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');
- const errors:string[]=[],workerErrors:string[]=[],missing:string[]=[];let flight:Promise<unknown>|null=null;
  const timer=setInterval(()=>{if(!flight)flight=tickWeeklyBosses(f.pool).catch(e=>workerErrors.push(e.message)).finally(()=>{flight=null;});},120);
  let browser:any;const pages:any[]=[];
  try{
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox'],env:{...process.env,HOME:process.env.MARE_QA_BROWSER_HOME||process.env.HOME}});
   async function login(email:string){
    const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage();pages.push(p);p.on('pageerror',(e:any)=>errors.push(e.message));p.on('response',(r:any)=>{if(r.status()===404&&/weekly-boss|akainu/.test(r.url()))missing.push(r.url());});p.on('dialog',(d:any)=>d.accept());await p.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());
+   const page=pages.length-1,observedSnapshots=new Set<string>();
+   p.on('response',(response:any)=>{
+    const pathname=diagnosticPath(response.url());if(!pathname?.startsWith('/v1/'))return;
+    const statePath=/^\/v1\/characters\/([^/]+)\/online-state$/.exec(pathname);
+    if(response.status()===200&&(pathname==='/v1/me'||statePath)&&!observedSnapshots.has(pathname)){
+     observedSnapshots.add(pathname);
+     void response.json().then((body:any)=>{
+      const c=body?.character,s=body?.state;
+      const validity=pathname==='/v1/me'
+       ?{characterPresent:!!c,idValid:typeof c?.id==='string'&&/^[a-f0-9-]{36}$/.test(c.id),classValid:['sword','brawler','gunner','rogue','cyborg','strategist','healer'].includes(c?.classId),nameIsString:typeof c?.name==='string'}
+       :{statePresent:!!s,characterMatchesRequest:s?.characterId===statePath?.[1],versionValid:Number.isSafeInteger(s?.version)&&s.version>=0,levelValid:Number.isInteger(s?.level)&&s.level>=1&&s.level<=2147483647,goldValid:/^\d{1,19}$/.test(s?.gold),experienceValid:/^\d{1,19}$/.test(s?.experience)};
+      recordDiagnostic({kind:'api_validation',page,pathname,method:response.request().method(),status:200,validity});
+     }).catch(()=>recordDiagnostic({kind:'api_validation',page,pathname,status:200,code:'non_json_response'}));
+     return;
+    }
+    if(response.status()<400)return;
+    const entry={kind:'api',page,pathname,method:response.request().method(),status:response.status(),code:null as string|null};recordDiagnostic(entry);
+    void response.json().then((body:any)=>{entry.code=typeof body?.error==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(body.error)?body.error:'unclassified_error';}).catch(()=>{entry.code='non_json_error_response';});
+   });
+   p.on('requestfailed',(request:any)=>recordDiagnostic({kind:'requestfailed',page,pathname:diagnosticPath(request.url()),method:request.method(),code:request.failure()?.errorText?.match(/(?:net::)?ERR_[A-Z0-9_]+/)?.[0]||'request_failed'}));
+   p.on('console',(message:any)=>{
+    if(message.type()!=='error')return;
+    const text=message.text(),pathname=diagnosticPath(message.location().url||''),code=text.match(/\b(?:invalid_server_state|authentication_required|session_expired|session_changed|control_conflict|csrf_rejected|world_rules_changed|TypeError|SyntaxError|ReferenceError|TimeoutError|AbortError)\b/)?.[0];
+    const status=Number(text.match(/status of ([45]\d{2})\b/)?.[1]);
+    if(code||pathname?.startsWith('/v1/')||pathname==='/game.js'||pathname==='/online/game-session.js')recordDiagnostic({kind:'console',page,pathname,code:code||'console_error',...(Number.isFinite(status)?{status}: {})});
+   });
    await context.addInitScript(()=>{localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&src.includes('/assets/weekly-boss/admirals/')&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
-   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill(email);await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data?.online?.battle,null,{timeout:60000});await p.waitForFunction(()=>globalThis.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:60000});return p;
+   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill(email);await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data?.online?.battle,null,{timeout:60000});await p.waitForFunction(()=>globalThis.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:60000});
+   const journal=p.locator('#panelOverlay[data-ui-panel=journal]');
+   await journal.waitFor({state:'visible',timeout:10000});await p.locator('#closePanel').click();await journal.waitFor({state:'hidden'});return p;
   }
   const p=await login('owner@example.invalid'),q=await login('collaborator@example.invalid'),r=await login('player@example.invalid');
   await r.locator('#modesMenuTrigger').click();await r.locator('#weeklyBossMenu').click();assert(await r.locator('#weeklyBossDialog [data-weekly-op=join]').isDisabled());await r.locator('[data-weekly-close]').click();
@@ -67,6 +112,6 @@ await authDatabase(async f=>{
   for(const table of ['weekly_boss_victories','weekly_boss_entitlements'])assert.equal((await f.pool.query(`SELECT count(*)::int n FROM mare_game.${table}`)).rows[0].n,0);
   assert.deepEqual(errors,[]);assert.deepEqual(workerErrors,[]);assert.deepEqual(missing,[]);
   await writeFile(resolve(out,'report.json'),JSON.stringify({passed:true,accounts:3,sharedOperators:2,privateEvent:true,noPublicSpawn:true,noRewards:true,noMissingAssets:true,desktop:[1366,900],mobile:[390,844],resources,draws},null,2));console.log('::notice::Weekly browser passed: three real sessions, shared boss, private isolation, AoE, reconnect, cancellation, desktop/mobile and save sentinel.');
- }catch(error){for(let i=0;i<pages.length;i++){await pages[i].screenshot({path:resolve(out,`failure-${i}.png`)}).catch(()=>{});const diagnostic=await pages[i].evaluate(()=>({map:globalThis.__mareDiagnostics?.().map?.id,weekly:globalThis.MareGameSession?.data?.online?.weeklyBoss,draws:globalThis.__weeklyTextureDraws,body:document.body.innerText.slice(0,2500)})).catch(()=>null);console.log('Browser fixture state',i,JSON.stringify(diagnostic));}await writeFile(resolve(out,'failure.json'),JSON.stringify({error:String(error),errors,workerErrors,missing},null,2));console.log('::error::'+String(error));throw error;}
+ }catch(error){for(let i=0;i<pages.length;i++){await pages[i].screenshot({path:resolve(out,`failure-${i}.png`)}).catch(()=>{});const diagnostic=await pages[i].evaluate(()=>({map:globalThis.__mareDiagnostics?.().map?.id,weekly:globalThis.MareGameSession?.data?.online?.weeklyBoss,draws:globalThis.__weeklyTextureDraws,body:document.body.innerText.slice(0,2500)})).catch(()=>null);console.log('Browser fixture state',i,JSON.stringify(diagnostic));}await writeFile(resolve(out,'failure.json'),JSON.stringify({error:String(error),errors,workerErrors,missing,diagnostics},null,2));console.log('::error::'+String(error));throw error;}
  finally{clearInterval(timer);if(flight)await flight;await browser?.close();await new Promise<void>(r=>gateway.close(()=>r()));await new Promise<void>(r=>api.close(()=>r()));}
 });

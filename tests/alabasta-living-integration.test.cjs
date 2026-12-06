@@ -75,5 +75,6 @@ test('Alabasta foreground hook follows world actors using the same paused frame'
     MareAlabastaLiving:{foreground(c,cam,w,h,time,paused){called=true;assert.equal(time,27);assert.equal(paused,true);c.fillStyle='#339966';c.fillRect(20,20,10,10);}}
   };
   for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawCombatVfx','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])scope[name]=()=>{};
+  scope.drawSharedFruitEffects=gameFunction('drawSharedFruitEffects',scope);
   gameFunction('drawWorld',scope)();assert.equal(called,true);assert.deepEqual([...ctx.getImageData(25,25,1,1).data],[51,153,102,255]);
 });

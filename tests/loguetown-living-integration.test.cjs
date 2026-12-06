@@ -98,6 +98,7 @@ test('Loguetown foreground runs after world entities with the same frame time an
   };
   for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawCombatVfx',
     'drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])scope[name]=()=>{};
+  scope.drawSharedFruitEffects=gameFunction('drawSharedFruitEffects',scope);
   gameFunction('drawWorld',scope)();
   assert.deepEqual(Array.from(ctx.getImageData(25,25,1,1).data),[51,153,102,255]);
 });

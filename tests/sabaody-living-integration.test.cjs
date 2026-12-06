@@ -72,7 +72,7 @@ function fixture({present=true,state='ready',mapId='sabaody-01'}={}){
     MareNewIslandArt:{prepare:type=>requests.push('island-monster:'+type)},
     MareSkypiea:{has:()=>false},MareEniesLobby:{has:()=>false}
   });
-  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawWorld','drawLobbyHarborSilhouette','prepareRegion'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
+  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette','prepareRegion'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,requests,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value){status=value;},legacy(value){legacyStatus=value;},setMap(value){mapId=value;},
     motion(value,hidden=false){reduced=value;box.document.hidden=hidden;}};

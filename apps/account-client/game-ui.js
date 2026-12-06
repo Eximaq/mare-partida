@@ -136,6 +136,7 @@
   function createPeerAttackPresentation(delay=850){
     let origin=null,joinedAt=0,lastReceived=null,lastSample=0,poses=[],pending=new Map(),shown=0;
     return {
+      serverTime(at){return origin===null?null:Math.max(lastSample,at+origin-delay);},
       update(next,serverNow,received,impacts=[]){
         const epoch=Date.parse(serverNow);
         if(!Number.isFinite(epoch))return;
@@ -174,6 +175,48 @@
       },
     };
   }
+  // Reuse the swing clock for confirmed fruit artwork. Only positions between
+  // server samples are interpolated; hits, phases and lifetimes remain discrete.
+  function createPeerFruitPresentation(delay=850){
+    const clock=createPeerAttackPresentation(delay);let value=null,rankS=null;
+    return {
+      update(next,serverNow,received){if(!next||next.fruitId!==value?.fruitId)rankS=null;value=next;clock.update([],serverNow,received);},
+      sample(at){
+        const epoch=clock.serverTime(at);if((!value?.advanced&&!value?.effects)||epoch===null)return null;
+        clock.sample(at);const now=epoch/1000,source=value.advanced;
+        const active=item=>item&&Number.isFinite(item.started)&&Number.isFinite(item.until)&&item.started<=now&&now<(Number.isFinite(item.visualUntil)?item.visualUntil:item.until);
+        const sample=(item,lower=false)=>{
+          const {samples,...visual}=item;
+          if(!samples?.length)return visual;
+          const index=samples.findLastIndex(s=>s.at<=now);if(index<0)return null;
+          const left=samples[index],right=samples[index+1];
+          const shown=lower?{visualId:visual.visualId,kind:visual.kind,started:visual.started,until:visual.until,...left}:{...visual,...left};
+          if(right&&right.at>left.at&&now>=left.at&&now<right.at&&[left.x,left.y,right.x,right.y].every(Number.isFinite)){
+            const weight=(now-left.at)/(right.at-left.at);
+            shown.x=left.x+(right.x-left.x)*weight;shown.y=left.y+(right.y-left.y)*weight;
+          }
+          return shown;
+        };
+        const list=(items,lower=false)=>(items||[]).filter(active).map(item=>sample(item,lower)).filter(Boolean);
+        const result={fruitId:value.fruitId,now};
+        if(source)result.advanced={room:active(source.room)?sample(source.room):null,
+          jobs:list(source.jobs),trails:list(source.trails),
+          expansion:{dome:active(source.expansion?.dome)?sample(source.expansion.dome):null,
+            jobs:list(source.expansion?.jobs),fields:list(source.expansion?.fields),dots:list(source.expansion?.dots)},
+          rankS:rankS??={time:now,jobs:[],burns:[],presentationTails:[]}};
+        if(source){
+          const jobs=list(source.rankS?.jobs);
+          Object.assign(rankS,{time:now,jobs:jobs.filter(j=>now<j.until),burns:list(source.rankS?.burns),presentationTails:jobs.filter(j=>now>=j.until)});
+        }
+        if(value.effects){
+          result.effects={};
+          for(const key of ['shots','jobs','flags','buffs','actions','jikiShots','bursts','food','marks'])result.effects[key]=list(value.effects[key],true);
+          for(const key of ['jikiCharge','genie'])result.effects[key]=active(value.effects[key])?sample(value.effects[key],true):null;
+        }
+        return result;
+      }
+    };
+  }
   // Local render diagnostics only: no timer or network request per frame.
   function createFrameMeter(){
     let frames=[];
@@ -202,7 +245,8 @@
       const weaponless=pose.type==='fruitPose',end=pose.startedAt+pose.duration*1000;
       if((weaponless||fruit.transformed)&&pose.startedAt<=epoch&&epoch<end+(liveOnly?0:fruitPoseGraceMs)&&
           ['front','back','left','right'].includes(pose.direction)){
-        return {fruitId:fruit.id,direction:pose.direction,startedAt:pose.startedAt,duration:pose.duration,weaponless};
+        return {fruitId:fruit.id,direction:pose.direction,startedAt:pose.startedAt,duration:pose.duration,weaponless,
+          ...(pose.action?{action:pose.action}:{})};
       }
     }
     // A live pose is still usable while the game server is on the previous version.
@@ -214,7 +258,7 @@
   }
   function fruitTimeline(value,epoch,time){
     if(!value)return null;const shift=time-(epoch||Date.now())/1000;
-    const times=new Set(['started','until','last','time','impact','launch','launched','finished','ready','next']);
+    const times=new Set(['started','until','last','time','impact','launch','launched','released','finished','ready','next']);
     const walk=(v,key='')=>{if(typeof v==='number')return v>1e8&&v<1e11&&(times.has(key)||(key.endsWith('Until')||key==='hanaStunFrom'))?v+shift:v;if(!v||typeof v!=='object')return v;if(v.serverSet)return new Set(v.serverSet.map(x=>walk(x)));if(v.serverMap)return new Map(v.serverMap.map(x=>[x[0],walk(x[1],'last')]));if(Array.isArray(v))return v.map(x=>walk(x));return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,walk(x,k)]));};
     return walk(value);
   }
@@ -1212,6 +1256,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
 })(globalThis);

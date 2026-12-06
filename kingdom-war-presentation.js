@@ -7,6 +7,40 @@
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const alive=a=>a?.hp>0&&Number.isFinite(a.hero?.x)&&Number.isFinite(a.hero?.y);
   let legacySource,legacyStage;
+  // Only presentation is buffered. HP, eligibility and combat remain the server's
+  // latest snapshot; positions converge to confirmed points without extrapolation.
+  function createActors({ui=root.MareOnlineGameUI}={}){
+    if(!ui?.createWorldPresentation||!ui?.createPeerAttackPresentation)return null;
+    let snapshot=null,received=0,states=new Map();
+    return {
+      update(next,at,serverNow){
+        if(next===snapshot)return;
+        if(!next||next.id!==snapshot?.id||next.mapId!==snapshot?.mapId||at-received>2000)states.clear();
+        const epoch=Date.parse(next?.serverNow);
+        const stamp=Number.isFinite(epoch)?epoch:Number.isFinite(serverNow)?serverNow:0;
+        const iso=new Date(stamp).toISOString(),nextStates=new Map();
+        for(const actor of next?.actors??[]){
+          if(!Number.isFinite(actor.hero?.x)||!Number.isFinite(actor.hero?.y))continue;
+          const prior=states.get(actor.id);
+          const state=prior&&(prior.actor.hp>0)===(actor.hp>0)?prior:{movement:ui.createWorldPresentation(),attack:ui.createPeerAttackPresentation(),fruit:ui.createPeerFruitPresentation?.()};
+          state.actor=actor;
+          state.movement.update({mapId:next.mapId,position:{x:actor.hero.x,y:actor.hero.y},
+            direction:actor.hero.direction,path:[],speed:0,serverNow:iso,motionUntil:iso},at,{buffered:true});
+          const poses=actor.hp>0?(Array.isArray(actor.attackPoses)?actor.attackPoses:actor.pose?[actor.pose]:[]):[];
+          state.attack.update(poses,iso,at,actor.impacts);
+          state.fruit?.update(actor.hp>0?actor.fruitVisual:null,iso,at);
+          nextStates.set(actor.id,state);
+        }
+        states=nextStates;snapshot=next;received=at;
+      },
+      sample(at){
+        if(!snapshot||at-received>5000)return [];
+        return [...states.values()].map(({actor,movement,attack,fruit})=>({...actor,
+          hero:{...actor.hero,...movement.sample(at)},pose:actor.hp>0?attack.sample(at):null,
+          nextAttack:actor.hp>0?attack.upcoming(at):null,sampledFruit:actor.hp>0?fruit?.sample(at)??null:null}));
+      }
+    };
+  }
   function resolve(id){
     if(id==='kingdom-war-bastion')return root.MareKingdomWarArena??null;
     if(id!=='impel-down'||!root.MareImpel)return null;
@@ -59,6 +93,7 @@
       const secondsAmbient=clock.sample(seconds,!!view.paused);
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       s.ground(ctx,cam,cam.width,cam.height,secondsAmbient,!!view.paused);
+      view.drawEffects?.(ctx,'back',actors);
       const props=typeof s.props==='function'?s.props():s.props??[];
       const entries=props.map(p=>({base:p.base??p.y+p.h,object:p}));
       for(const actor of actors)entries.push({base:actor.hero.y,actor});
@@ -71,10 +106,11 @@
           if(p.x+160>=cam.x&&p.x-160<=cam.x+cam.width&&p.y+32>=cam.y&&p.y-260<=cam.y+cam.height)paint(ctx,e.actor,cam);
         }
       }
+      view.drawEffects?.(ctx,'front',actors);
       s.foreground?.(ctx,cam,cam.width,cam.height,secondsAmbient,!!view.paused);
       ctx.restore();return {ready:true,status,cam,actors:actors.length};
     }
     return {prepare,state,name,draw,pause};
   }
-  return {create,camera};
+  return {create,camera,createActors};
 });
