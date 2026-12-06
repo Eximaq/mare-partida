@@ -123,13 +123,21 @@ async function roster(c:PoolClient,eventId:string){
 /** Batch the session -> account -> character order. Bounded row-lock waiting
  * lets snapshot readers finish instead of requiring all participant accounts
  * to be idle simultaneously. Commands waiting for the room trigger retry. */
-async function lockMembers(c:PoolClient,members:any[]){
+async function lockMembers(c:PoolClient,members:any[],options:{transition?:boolean}={}){
  const sessions=[...new Set(members.map(m=>m.session_id).filter(Boolean))].sort();
  const accounts=[...new Set(members.map(m=>m.account_id))].sort();
  const ids=members.map(m=>m.character_id).sort();
+ // Full-state readers legitimately hold authorization locks for more than a
+ // combat tick. Only start/settle may wait longer for their member batch;
+ // keep this below PostgreSQL's ordinary 1 s deadlock probe so the worker
+ // yields to a command waiting on this room instead of extending the cycle.
+ if(options.transition)await c.query("SET LOCAL lock_timeout='750ms'");
  if(sessions.length&&(await c.query('SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[sessions])).rowCount!==sessions.length)throw new AuthFault(409,'party_member_busy');
  if(accounts.length&&(await c.query('SELECT id FROM mare_game.accounts WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[accounts])).rowCount!==accounts.length)throw new AuthFault(409,'party_member_busy');
  if(ids.length&&!(await c.query('SELECT bool_and(pg_try_advisory_xact_lock(hashtextextended(id,1296126533))) locked FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids])).rows[0].locked)throw new AuthFault(409,'party_member_busy');
+ // A failed acquisition aborts the transaction and tickGodValley rolls it
+ // back. On success restore the ordinary bound before simulation or writes.
+ if(options.transition)await c.query("SET LOCAL lock_timeout='100ms'");
 }
 
 export async function assertGodValleyAllowed(c:PoolClient,id:string,action:string){
@@ -358,7 +366,7 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  if(ready.length!==R.policy.capacityTotal||factions.some(f=>ready.filter(m=>m.faction_id===f).length!==R.policy.capacityPerFaction)||ready.some(m=>!m.connected||!m.available||m.current_faction_id!==m.faction_id)){
   room.phase='cancelled';room.cancelReason='god_valley_roster_incomplete';return;
  }
- await lockMembers(c,ready);
+ await lockMembers(c,ready,{transition:true});
  ready=(await roster(c,room.id)).filter(m=>!m.left_at);
  if(ready.length!==R.policy.capacityTotal||ready.some(m=>!m.connected||!m.available||m.current_faction_id!==m.faction_id)){
   room.phase='cancelled';room.cancelReason='god_valley_roster_incomplete';return;
@@ -440,7 +448,7 @@ async function advanceRoom(c:PoolClient,row:EventRow,now:Date){
    if(end-room.tick>1000){room.tick=end-200;for(const a of Object.values(room.actors) as any[]){const auto=a.battle.auto;E.cancel(a.battle);a.battle.auto=auto;}}
    C.step(room,end,(id:string)=>connected.get(id)===true,{nav:maps().navigation(mapId)});
    await consumePotions(c,room,members,now);
-   if(now.getTime()>=room.endsAt){await lockMembers(c,members.filter(m=>!m.left_at));await settle(c,room,now);}
+   if(now.getTime()>=room.endsAt){await lockMembers(c,members.filter(m=>!m.left_at),{transition:true});await settle(c,room,now);}
    else await projectActors(c,room,now);
   }
   await save(c,room,now);

@@ -58,16 +58,39 @@ async function directRegister(f:any,a:any,when:number,op='register'){
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
 }
 
-// Production simulation has its own small pool. Keep readers polling during a
-// bounded retry window, rather than treating a single busy tick as starvation.
+// Hold a real full-state reader beyond the worker's ordinary 100 ms lock wait.
+// Transitions must queue behind that reader and commit in the same attempt,
+// while the other nineteen readers keep polling on the application pool.
 async function transitionWithReaders(f:any,players:any[],tick:(pool:pg.Pool)=>Promise<number>){
  const workerPool=new pg.Pool({connectionString:f.pool.options.connectionString,max:2});
- let finished=false,transition=0;const deadline=Date.now()+5000;
- const readers=players.map(async p=>{while(!finished&&Date.now()<deadline){await p.read();await new Promise(resolve=>setTimeout(resolve,80));}});
+ const pause=pauseGodValleyProjection(players[0].c.id),prototype=pg.Client.prototype as any,query=prototype.query;
+ let finished=false,attempts=0,waitStarted=0,releasedAt=0,releaseTimer:ReturnType<typeof setTimeout>|undefined;
+ let notifyReleased!:()=>void;const released=new Promise<void>(resolve=>{notifyReleased=resolve;});
+ prototype.query=function(...args:any[]){
+  const result=query.apply(this,args),sql=typeof args[0]==='string'?args[0]:args[0]?.text;
+  if(sql==='SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE'){
+   attempts++;
+   if(attempts===1){
+    waitStarted=performance.now();
+    releaseTimer=setTimeout(()=>{releasedAt=performance.now();pause.release();notifyReleased();},250);
+   }
+  }
+  return result;
+ };
+ const reading=players[0].read();let readers:Promise<void>[]=[];
  try{
-  while(!transition&&Date.now()<deadline){transition=await tick(workerPool);if(!transition)await new Promise(resolve=>setTimeout(resolve,100));}
-  assert.equal(transition,1,'the room transition must finish while readers keep polling');
- }finally{finished=true;await Promise.all(readers);await workerPool.end();}
+  await pause.entered;const deadline=Date.now()+5000;
+  readers=players.slice(1).map(async p=>{while(!finished&&Date.now()<deadline){await p.read();await new Promise(resolve=>setTimeout(resolve,80));}});
+  const transition=await tick(workerPool);
+  assert.equal(attempts,1,'one transition acquires the member batch exactly once');
+  await released;
+  assert.ok(releasedAt-waitStarted>=200,'the full snapshot holds its session beyond the ordinary 100 ms wait');
+  assert.equal(transition,1,'the room transition must finish in one attempt while readers keep polling');
+  assert.ok(Date.now()<deadline,'the transition completes within the original polling window');
+ }finally{
+  finished=true;if(releaseTimer)clearTimeout(releaseTimer);pause.release();prototype.query=query;pause.restore();
+  await Promise.all([reading,...readers]);await workerPool.end();
+ }
 }
 
 function pauseGodValleyProjection(id:string){
@@ -82,6 +105,50 @@ function pauseGodValleyProjection(id:string){
   return result;
  };
  return {entered,release:()=>release(),restore:()=>{release();prototype.query=query;}};
+}
+
+// Exercise the opposite lock order with an actual authorized command: the
+// worker holds the room, while the command holds its session and account.
+async function transitionYieldsToCommand(f:any,player:any,eventId:string,tick:(pool:pg.Pool)=>Promise<number>){
+ const workerPool=new pg.Pool({connectionString:f.pool.options.connectionString,max:2}),input=await player.input('state.sync');
+ let roomEntered!:()=>void,resumeWorker!:()=>void,commandEntered!:()=>void;
+ const roomHeld=new Promise<void>(resolve=>{roomEntered=resolve;}),workerGate=new Promise<void>(resolve=>{resumeWorker=resolve;});
+ const commandReady=new Promise<void>(resolve=>{commandEntered=resolve;});
+ const prototype=pg.Client.prototype as any,query=prototype.query;let waitStarted=0,waitEnded=0,commandPid=0,lockError:string|undefined;
+ prototype.query=function(...args:any[]){
+  const sql=typeof args[0]==='string'?args[0]:args[0]?.text,result=query.apply(this,args);
+  if(sql==='SELECT id FROM mare_game.god_valley_events WHERE id=$1 FOR UPDATE'&&args[1]?.[0]===eventId){
+   commandPid=this.processID;commandEntered();
+  }
+  if(sql?.includes('FROM mare_game.god_valley_events')&&sql.includes('FOR UPDATE SKIP LOCKED')){
+   return Promise.resolve(result).then(async value=>{if(value.rows[0]?.id===eventId){roomEntered();await workerGate;}return value;});
+  }
+  if(sql==='SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE'){
+   waitStarted=performance.now();
+   return Promise.resolve(result).catch(error=>{waitEnded=performance.now();lockError=error.code;throw error;});
+  }
+  return result;
+ };
+ const ticking=tick(workerPool);let command:Promise<PromiseSettledResult<any>>|undefined;
+ try{
+  await roomHeld;command=Promise.resolve(player.send(input)).then(value=>({status:'fulfilled' as const,value}),reason=>({status:'rejected' as const,reason}));await commandReady;
+  const waiting=(await f.pool.query('SELECT wait_event_type FROM pg_stat_activity WHERE pid=$1',[commandPid])).rows[0];
+  assert.equal(waiting.wait_event_type,'Lock','the command already waits on the room before the worker requests its session');
+  await new Promise(resolve=>setTimeout(resolve,150));resumeWorker();
+  const advanced=await ticking,result=await command;
+  assert.equal(result.status,'fulfilled',`the player command must not become the deadlock victim (${result.status==='rejected'?result.reason.code:'none'})`);
+  assert.equal(advanced,0,'the room owner rolls back when a command holds a member session');
+  assert.ok(['55P03','40P01'].includes(lockError??''),'the real lock cycle has a retryable database result');
+  assert.ok(waitEnded-waitStarted<3000,'the worker yields before the command authorization lock bound');
+  const room=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state;
+  assert.equal(room.phase,'registration');assert.equal(Object.keys(room.actors??{}).length,0,'the aborted attempt publishes no actors');
+  assert.equal(Number((await f.pool.query('SELECT count(*) n FROM mare_game.god_valley_rewards WHERE event_id=$1',[eventId])).rows[0].n),0);
+  await player.send(input);
+  assert.equal(Number((await f.pool.query('SELECT count(*) n FROM mare_game.character_commands WHERE character_id=$1 AND request_id=$2',[player.c.id,input.requestId])).rows[0].n),1,'the command remains replay safe after the worker retries');
+ }finally{
+  resumeWorker();prototype.query=query;
+  await Promise.allSettled([ticking,...(command?[command]:[])]);await workerPool.end();
+ }
 }
 
 test('the fifth faction slot is atomic and a replay cannot occupy two slots',async()=>authDatabase(async f=>{
@@ -206,6 +273,7 @@ test('twenty players start and settle under continuous polling, debit potions on
  const room=record.state;room.startsAt=Date.now()-1000;room.endsAt=Date.now()+60000;
  await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[eventId,room]);
  await f.pool.query('UPDATE mare_game.god_valley_members SET last_seen=clock_timestamp()');
+ await transitionYieldsToCommand(f,players[0],eventId,tickGodValley);
  await transitionWithReaders(f,players,tickGodValley);
  const {rows:[started]}=await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId]);
  assert.equal(started.state.phase,'active');assert.equal(Object.keys(started.state.actors).length,20);
