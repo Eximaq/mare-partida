@@ -3514,13 +3514,25 @@
     MareKaizokuGuide.restoreInventoryScroll(body,scroll);
   }
   const mobileHud=matchMedia('(max-width: 760px), (max-width: 950px) and (max-height: 520px)');
+  const inventorySectionScroll=new Map();
   function showInventorySection(section,focus=false){
     const shell=$('dialogBody').querySelector('.op-inventory-shell');
     if(!shell)return;
-    if(mobileHud.matches&&shell.dataset.mobileSection!==section)shell.querySelector('.op-body-grid').scrollTop=0;
+    const previous=shell.dataset.mobileSection,grid=shell.querySelector('.op-body-grid');
+    const sectionNode=id=>shell.querySelector('#inventory-'+id);
+    if(mobileHud.matches&&previous&&previous!==section)inventorySectionScroll.set(previous,[grid.scrollTop,sectionNode(previous)?.scrollTop??0]);
     inventoryUI.mobileSection=section;
-    if(focus&&section==='detail'){const content=shell.querySelector('.op-detail-content');if(content)content.scrollTop=0;}
     shell.dataset.mobileSection=section;
+    if(mobileHud.matches&&previous!==section){
+      const [top,panelTop]=inventorySectionScroll.get(section)??[0,0];
+      grid.scrollTop=top;
+      const node=sectionNode(section);
+      if(node)node.scrollTop=panelTop;
+    }
+    if(focus&&section==='detail'){
+      const content=shell.querySelector('.op-detail-content');
+      if(content)content.scrollTop=0;
+    }
     for(const link of shell.querySelectorAll('[data-inv-section]')){
       if(mobileHud.matches&&link.dataset.invSection===section)link.setAttribute('aria-current','true');
       else link.removeAttribute('aria-current');
@@ -5519,6 +5531,9 @@ function applySceneHudLayout(){
   const guide=MareKaizokuGuide.mount({
     preferences:MarePlayerHub.getPreferences,
     save:MarePlayerHub.saveInterface,
+    helpDescription:(id,description)=>id==='haki'&&!game.has_haki_unlocked
+      ?'Alcance o nível '+MareHaki.rules.level+' e consuma um Livro da Vontade. O painel mostra Armamento, Observação e Haki do Rei.'
+      :description,
     syncModals:MareUI.syncModals,
     clearKeys:()=>keys.clear(),
     close:entry=>{if(currentPanel&&currentPanel===entry?.panel)closePanel();},

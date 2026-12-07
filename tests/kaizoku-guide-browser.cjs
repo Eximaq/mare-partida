@@ -87,7 +87,7 @@ async function exercise(browser,url,mobile){
     }
 
     if(mobile){
-      await page.setViewportSize(viewport);
+      await page.setViewportSize({width:360,height:640});
       await page.evaluate(()=>{
         const key='mare-partida-save-v1',save=JSON.parse(localStorage.getItem(key));
         const gear=save.inventory[0];
@@ -98,6 +98,8 @@ async function exercise(browser,url,mobile){
       await page.locator('#hudVisibilityToggle').waitFor({state:'visible',timeout:120000});
       await page.locator('#mainMenu [data-panel=inventory]').tap();
       await page.locator('[data-inv-section=bag]').tap();
+      const scrollRoom=await page.locator('.op-body-grid').evaluate(node=>node.scrollHeight-node.clientHeight);
+      if(scrollRoom<56)await page.setViewportSize({width:640,height:360});
       const item=page.locator('#inventory-bag [data-item]').nth(14);
       const details=page.locator('#inventory-detail');
       await item.scrollIntoViewIfNeeded();

@@ -37,14 +37,14 @@
     ['swords','Compêndio de Espadas','Consulte a coleção e confira os fragmentos necessários para formar cada espada.'],
     ['hierarchy','Hierarquia dos Mares','Veja os patamares e seus requisitos. Consulte o ranking da sua facção e, quando disponível, o de tripulações.'],
     ['myprofile','Meu Perfil','Use Visão geral, Equipamentos e Mural para consultar seu personagem. Em Personalizar, confira as opções de exibição.'],
-    ['forge','Forja das Correntes','Selecione um equipamento e confira custos e materiais em Aprimorar, Imbuir, Fusão, Reforja e nas operações disponíveis.'],
+    ['forge','Forja das Correntes','Use Aprimorar para subir o refino, Imbuir para aplicar pérolas, Fusão para combinar recursos, Reforja para alterar o equipamento, Desmontar para recuperar materiais e Reparar para restaurar a durabilidade. Confira a prévia de cada operação.'],
     ['contracts','Quadro de Contratos','Consulte as metas por período, acompanhe o progresso e resgate o que concluiu.'],
     ['professional','Missões Profissionais','Consulte os objetivos e as recompensas de cada profissão no Quadro de Contratos.'],
     ['prison','Impel Down','Consulte os andares, o inimigo e as recompensas. Complete a sequência para abrir o próximo andar.'],
     ['dungeons','Masmorra de Chefes','Selecione um chefe para conferir nível, requisitos e loot. Entre quando os requisitos estiverem atendidos.'],
     ['weekly','Boss Semanal','Confira o chefe, a janela do evento e a opção de participação quando disponível.'],
     ['blades','Desafio das Sete Lâminas','Consulte o desafio e seus requisitos. Use Entrar quando a participação estiver disponível.'],
-    ['valley','God Valley','Consulte a Guerra de Facções, os horários e a inscrição. Sua facção disputa os objetivos do campo de batalha.'],
+    ['valley','God Valley','Em Guerra de facções, consulte os horários, sua inscrição e a pontuação. Na Loja da facção, troque suas moedas pelos itens disponíveis.'],
     ['kingdom','Guerra dos Reinos','Consulte o mapa, a classificação e as recompensas. Sua tripulação disputa o controle das ilhas.'],
     ['coliseu','Liga do Coliseu','Inicie desafios na Arena e acompanhe Ranking, Recompensas e Histórico nas abas correspondentes.'],
     ['shop','Mercador do Porto','Confira o preço exibido em Berry e as opções de compra no mercador.'],
@@ -55,11 +55,11 @@
     ['messages','Mensagens','Abra uma conversa privada e use o histórico para localizar mensagens anteriores.'],
     ['mail','Correio','Abra as entregas recebidas e retire os itens disponíveis.'],
     ['trade','Trocas','Abra uma negociação, revise a oferta de ambos os jogadores e confirme quando estiver de acordo.'],
-    ['party','Grupo / Party','Consulte Membros, Convites e Aventura para montar um grupo e organizar atividades em equipe.'],
-    ['crew','Tripulação','Consulte sua tripulação, membros, missões e recursos disponíveis. Veja os requisitos de entrada ou criação se ainda estiver sem tripulação.'],
+    ['party','Grupo / Party','Em Equipe, gerencie o grupo. Em Convites, reveja os convites enviados e recebidos. Em Aventura, selecione um destino com o grupo.'],
+    ['crew','Tripulação','Em Visão geral, confira nível e elo. Use Membros e Recrutamento para consultar integrantes e candidaturas. Profissão e Missões coletivas mostram as atividades. Navio e instalações reúne as melhorias, Tesouraria mostra os recursos e Loja exibe os itens disponíveis.'],
     ['referral','Indicar','Acompanhe suas metas de indicação. Em Indicações e Compras, confira sua comissão, o saldo a resgatar e as primeiras compras confirmadas.'],
     ['journal','Jornal do Morgan','Leia as notícias e filtre por Eventos, Atualizações ou Avisos.'],
-    ['settings','Configurações','Ajuste Geral, Áudio, Gráficos, Interface e Acessibilidade. Em Interface, organize a HUD, restaure suas posições ou reveja o tutorial.'],
+    ['settings','Configurações','Em Geral, consulte idioma e sessão. Separe Música e Efeitos em Áudio, ajuste os efeitos em Gráficos, organize a HUD em Interface e controles e ajuste texto e movimento em Acessibilidade. Discord leva à comunidade.'],
     ['chat','Canal','Abra ou recolha o canal pelo botão Canal. Use a lista para ler mensagens anteriores e o campo inferior para enviar.'],
   ];
   function mount(actions){
@@ -89,7 +89,9 @@
       if(ui.hidden)return;
       const viewport=visualViewport;
       const left=viewport?.offsetLeft??0,top=viewport?.offsetTop??0;
-      const view={left,top,right:left+(viewport?.width??innerWidth),bottom:top+(viewport?.height??innerHeight)};
+      const style=getComputedStyle(ui);
+      const view={left:left+parseFloat(style.paddingLeft),top:top+parseFloat(style.paddingTop),
+        right:left+(viewport?.width??innerWidth)-parseFloat(style.paddingRight),bottom:top+(viewport?.height??innerHeight)-parseFloat(style.paddingBottom)};
       const target=findTarget();
       if(target!==observedTarget){
         if(observedTarget)resize.unobserve(observedTarget);
@@ -170,7 +172,7 @@
         for(const [id,name,description] of sections){
           const item=document.createElement('details');
           const label=document.createElement('summary'),text=document.createElement('p');
-          label.textContent=name;text.textContent=description;
+          label.textContent=name;text.textContent=actions.helpDescription(id,description);
           item.open=id===context;
           item.append(label,text);copy.append(item);
         }
@@ -201,7 +203,7 @@
       updateVisibility();
       button.focus({preventScroll:true});
     }
-    button.addEventListener('click',()=>setMinimized(!minimized));
+    button.addEventListener('click',event=>{event.stopPropagation();setMinimized(!minimized);});
     ui.addEventListener('click',event=>{
       const action=event.target.closest('[data-kaizoku-guide]')?.dataset.kaizokuGuide;
       if(action==='start')start();

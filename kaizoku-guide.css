@@ -52,6 +52,7 @@ html[data-mare-density=compact] #app:not([data-hud-state=minimized]) :is(
   position: fixed;
   inset: 0;
   z-index: 150;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   pointer-events: none;
 }
 .kaizoku-guide-ring {
@@ -187,14 +188,14 @@ html[data-mare-density=compact] #app:not([data-hud-state=minimized]) :is(
     display:flex;
     overflow:auto;
   }
-  #app #panelOverlay.inventory-mode.pirate-hd .op-detail-content :is(.op-stat-list,.op-effect-list) {
+  #app #panelOverlay.inventory-mode.pirate-hd .op-detail-content :is(.op-item-stats,.op-effect-list) {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:4px;
   }
 }
 @media (max-width: 420px) {
-  #app #panelOverlay.inventory-mode.pirate-hd .op-detail-content :is(.op-stat-list,.op-effect-list) {
+  #app #panelOverlay.inventory-mode.pirate-hd .op-detail-content :is(.op-item-stats,.op-effect-list) {
     grid-template-columns:minmax(0,1fr);
   }
 }
