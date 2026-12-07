@@ -334,9 +334,9 @@
       if(!show){if(help.matches(':popover-open'))help.hidePopover();return;}
       if(!button)return;
       if(!help.matches(':popover-open'))help.showPopover();
-      const anchor=button.getBoundingClientRect(),box=help.getBoundingClientRect();
-      help.style.left=Math.max(12,Math.min(anchor.left+(anchor.width-box.width)/2,root.innerWidth-box.width-12))+'px';
-      help.style.top=Math.max(12,anchor.bottom+box.height+20>root.innerHeight?anchor.top-box.height-8:anchor.bottom+8)+'px';
+      const anchor=button.getBoundingClientRect(),box=help.getBoundingClientRect(),scale=root.MareUI?.hudScaleFor?.(help)||1;
+      help.style.left=Math.max(12,Math.min(anchor.left+(anchor.width-box.width)/2,root.innerWidth-box.width-12))/scale+'px';
+      help.style.top=Math.max(12,anchor.bottom+box.height+20>root.innerHeight?anchor.top-box.height-8:anchor.bottom+8)/scale+'px';
     }
     function paintResult(battle){
       viewerPanel.querySelector('[data-coliseu-replay-result]').textContent=battle?({win:'Vitória',loss:'Derrota',draw:'Empate'}[battle.result]||'Combate concluído')+' · '+signed(battle.pointDelta)+' pontos':'';

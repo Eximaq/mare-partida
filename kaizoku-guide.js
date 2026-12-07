@@ -102,10 +102,11 @@
       const clipped=box&&{left:Math.max(view.left,box.left)-4,top:Math.max(view.top,box.top)-4,
         right:Math.min(view.right,box.right)+4,bottom:Math.min(view.bottom,box.bottom)+4};
       const area=clipped&&clipped.right>clipped.left&&clipped.bottom>clipped.top?clipped:null;
-      const geometry=cardPosition(view,area,card.offsetWidth,Math.min(card.scrollHeight,view.bottom-view.top-16));
-      card.style.left=geometry.x+'px';
-      card.style.top=geometry.y+'px';
-      card.style.maxHeight=geometry.maxHeight+'px';
+      const scale=root.MareUI?.hudScaleFor?.(card)||1;
+      const geometry=cardPosition(view,area,card.getBoundingClientRect().width,Math.min(card.scrollHeight*scale,view.bottom-view.top-16));
+      card.style.left=geometry.x/scale+'px';
+      card.style.top=geometry.y/scale+'px';
+      card.style.maxHeight=geometry.maxHeight/scale+'px';
       ring.hidden=!area||geometry.covered===true;
       if(area&&!ring.hidden)Object.assign(ring.style,{left:area.left+'px',top:area.top+'px',width:area.right-area.left+'px',height:area.bottom-area.top+'px'});
       ui.classList.toggle('has-highlight',!ring.hidden);
@@ -219,6 +220,7 @@
     },true);
     document.addEventListener('scroll',schedule,{capture:true,passive:true});
     root.addEventListener('resize',schedule,{passive:true});
+    root.addEventListener('mare-hud-scale-change',schedule);
     function updateViewport(){
       const height=visualViewport?.height??innerHeight;
       app.style.setProperty('--hud-viewport-height',height+'px');

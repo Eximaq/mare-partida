@@ -81,7 +81,34 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   const lostRequest=sent[1].requestId;await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await p.keyboard.press('c');
   await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
   await p.locator('[data-contract-period="journey"]').click();assert.equal(sent.at(-1).requestId,lostRequest);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
-  const daily=contracts.daily({cycle:Date.now(),level:2,classId:'sword'});wire.contracts.daily={...daily,objectives:daily.objectives.map(q=>({...q,current:q.target}))};wire.state.version++;
+  // One completed objective must lead the player to Daily even before the final reward unlocks.
+  const daily=contracts.daily({cycle:Date.now(),level:2,classId:'sword'});wire.contracts.daily={...daily,objectives:daily.objectives.map((q,i)=>({...q,current:i===0?q.target:0}))};wire.state.version++;
+  await p.evaluate(()=>MareGameSession.read(true));
+  assert.equal(await p.locator('[data-contract-period="daily"] .reward-pending-dot').count(),1);
+  assert.equal(await p.locator('[data-contract-period="weekly"] .reward-pending-dot').count(),0);
+  assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),false);
+  await p.locator('[data-contract-period="daily"]').click();
+  assert.equal(await p.locator('[data-contract-id="daily-combat"] .reward-pending-dot').getAttribute('aria-label'),'Objetivo concluído');
+  assert.equal(await p.locator('[data-contract-id="daily-berry"] .reward-pending-dot').count(),0);
+  assert.equal(await p.locator('[data-claim="daily-reward"]').count(),0);
+  assert(await p.locator('[data-contract-claim-all]').isDisabled());
+  await p.waitForFunction(()=>[...document.querySelectorAll('#panelOverlay img')].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:90000});
+  await p.evaluate(()=>document.fonts.ready);
+  for(const [width,height] of [[1366,900],[393,852]]){
+   await p.setViewportSize({width,height});
+   await p.mouse.move(1,1);
+   const marker=p.locator('[data-contract-period="daily"] .reward-pending-dot');
+   assert(await marker.isVisible());
+   const dot=await marker.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,background:s.backgroundColor,radius:s.borderRadius}});
+   assert(dot.width>=7&&dot.height>=7,JSON.stringify(dot));assert.equal(dot.background,'rgb(255, 59, 69)');assert.equal(dot.radius,'50%');
+   await p.screenshot({path:path.join(out,'contracts-completed-daily-'+width+'.png')});
+  }
+  await p.setViewportSize({width:1366,height:900});
+  wire.contracts.daily.objectives.forEach(q=>q.current=0);wire.state.version++;await p.evaluate(()=>MareGameSession.read(true));
+  assert.equal(await p.locator('[data-contract-period="daily"] .reward-pending-dot').count(),0,'a new cycle removes the previous completion marker');
+  assert.equal(await p.locator('[data-contract-id="daily-combat"] .reward-pending-dot').count(),0);
+  assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),true);
+  wire.contracts.daily.objectives.forEach(q=>q.current=q.target);wire.state.version++;
   await p.evaluate(()=>MareGameSession.read(true));await p.locator('[data-contract-period="daily"]').click();await p.waitForSelector('[data-contract-id="daily-combat"]');
   const boost=p.locator('.contracts-final img');assert.equal(await boost.evaluate(i=>i.decode().then(()=>i.naturalWidth)),128);
   await p.locator('[data-claim="daily-reward"]').click();await p.waitForFunction(()=>MareGameSession.data.online.contracts.daily?.claimed&&!MareGameSession.busy);

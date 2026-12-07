@@ -102,7 +102,7 @@
     if(ui.tab==='upgrade'&&item){const c=F.upgradeCost(item),max=item.plus>=F.refinement.max;
       const chance=Math.round(F.upgradeChance(item)*100);
       comparison=preview({...item,plus:max?item.plus:item.plus+1});
-      operation=`<div class="forge-upgrade-summary">${header}
+      operation=`<div class="forge-upgrade-summary"><div class="forge-upgrade-overview"><div class="forge-upgrade-item">${header}</div>
         <div class="forge2-refinement">
           <strong>+${item.plus} → ${max?'Máximo':`+${item.plus+1}`}</strong>
           <div class="forge-anvil-stage" aria-hidden="true">
@@ -120,12 +120,11 @@
             </div>
           </div>
         </div>
-        ${comparison}
-        ${max?'':costs(c)}
-        <div class="forge2-chance"><span>Chance de sucesso</span><strong>${max?'Máximo':chance+'%'}</strong></div>
-        ${max?'':`<progress class="forge-chance-meter" max="100" value="${chance}" aria-label="Chance de sucesso"></progress>`}
+        ${comparison}</div>
+        <footer class="forge-upgrade-actions"><div class="forge-upgrade-resources">${max?'':costs(c)}
+        <div class="forge2-chance"><span>Chance de sucesso</span><strong>${max?'Máximo':chance+'%'}</strong></div></div>
         ${!max&&chance<100?`<p class="forge2-risk">A falha consome os materiais e ${F.failedRefinement(item)===item.plus?'mantém':'volta para'} +${F.failedRefinement(item)}.</p>`:''}
-        ${action('upgrade','APRIMORAR EQUIPAMENTO',item.locked?'Desbloqueie este equipamento no inventário.':max?'Limite +20 atingido.':unavailable(c))}</div>`;
+        ${action('upgrade','APRIMORAR EQUIPAMENTO',item.locked?'Desbloqueie este equipamento no inventário.':max?'Limite +20 atingido.':unavailable(c))}</footer></div>`;
     }
     if(ui.tab==='imbue'&&item){const chosen=game.inventory.find(i=>i.id===ui.pearlItemId&&!i.locked),p=F.pearlOf(chosen,defs),free=Number.isInteger(ui.socket)&&ui.socket>=0&&ui.socket<r.sockets&&item.sockets[ui.socket]===null;
       operation=`${header}<div class="forge2-sockets">${item.sockets.map((id,i)=>{const p=F.pearlById[id],fee=p?F.removalCost(item,p):0;return `<section class="forge2-socket ${i===ui.socket?'selected':''}"><button type="button" data-forge-socket="${i}" aria-pressed="${i===ui.socket}">${p?icon(id,p.name):emptySlot}<span>Encaixe ${i+1}<b>${p?E(p.name):'Vazio'}</b></span></button>${p?action('remove','REMOVER · '+fmt(fee)+' Berry',item.locked?'Equipamento bloqueado':game.inventory.length>=120?'Mochila cheia':game.gold<fee?'Berry insuficientes':'',`data-forge-remove="${i}"`):''}</section>`;}).join('')||'<p class="forge2-empty-note">Comum não possui sockets. Selecione Incomum ou superior.</p>'}</div><div class="forge2-op-columns"><div><h4>Pérolas disponíveis</h4>${pearlGrid()}${p?`<p>${E(p.name)} · +${p.level*2}% ${F.names[p.attribute]}</p>`:''}${action('imbue','INSTALAR PÉROLA',item.locked?'Equipamento bloqueado':!free?'Selecione um encaixe livre':!p?'Selecione uma pérola':'')}</div>${free&&p?'<details class="forge2-imbue-preview"><summary>Prévia dos atributos e Poder</summary>'+preview({...item,sockets:item.sockets.map((id,i)=>i===ui.socket?p.id:id)})+'</details>':''}</div>`;
@@ -210,10 +209,11 @@
         `${extras(item.extras)}${action('reforge','REFORJAR TODOS',reason)}`}${reforgeChanges()}`;
     }
     const visible=result&&(result.type===ui.tab||ui.tab==='repair'&&result.type==='repairAll'||(ui.tab==='imbue'&&['imbue','remove'].includes(result.type))||(ui.tab==='fusion'&&['fuse','fuseEquipment'].includes(result.type))||(ui.tab==='reforge'&&result.type==='reforgeLine'));
-    return `<div class="forge-hd-workbench"><div class="forge2-shell" data-forge-view="${ui.tab}"><nav class="forge2-tabs" role="tablist" aria-label="Operações da forja">${[['upgrade','Aprimorar'],['imbue','Imbuir'],['fusion','Fusão'],['reforge','Reforja'],['dismantle','Desmontar'],['repair','Reparar']].map(([id,n])=>`<button type="button" role="tab" data-forge-tab="${id}" aria-selected="${ui.tab===id}" class="${ui.tab===id?'active':''}">${uiGlyph(id==='dismantle'?'bag':id==='repair'?'reforge':id)}<span>${n}</span></button>`).join('')}</nav><div class="forge2-layout"><aside class="forge2-selection">${left}</aside><section class="forge2-operation" role="tabpanel"><output id="forgeOperationResult" class="forge2-outcome ${visible?(result.success?'success':'failure'):''}" role="status" aria-live="polite">${visible?`<strong>${E(result.message)}</strong>${result.cost?`<span>Consumidos: ${fmt(result.cost.gold)} Berry${result.cost.materials?' e '+fmt(result.cost.materials)+' × '+F.itemFragment.name:''}.</span>`:''}`:''}</output><div class="forge2-operation-content">${operation||header}</div></section><aside class="forge-reference-sidebar">
+    const selection=ui.tab==='upgrade'?`<button type="button" class="forge-selection-toggle" data-forge-selection aria-expanded="${!!ui.selectionOpen}" aria-controls="forgeSelectionContent">${ui.selectionOpen?'Fechar equipamentos':'Trocar equipamento'}<span aria-hidden="true">${ui.selectionOpen?'−':'+'}</span></button><div id="forgeSelectionContent" class="forge-selection-content">${left}</div>`:left;
+    return `<div class="forge-hd-workbench"><div class="forge2-shell" data-forge-view="${ui.tab}" data-selection-open="${!!ui.selectionOpen}"><nav class="forge2-tabs" role="tablist" aria-label="Operações da forja">${[['upgrade','Aprimorar'],['imbue','Imbuir'],['fusion','Fusão'],['reforge','Reforja'],['dismantle','Desmontar'],['repair','Reparar']].map(([id,n])=>`<button type="button" role="tab" data-forge-tab="${id}" aria-selected="${ui.tab===id}" class="${ui.tab===id?'active':''}">${uiGlyph(id==='dismantle'?'bag':id==='repair'?'reforge':id)}<span>${n}</span></button>`).join('')}</nav><div class="forge2-layout"><aside class="forge2-selection">${selection}</aside><section class="forge2-operation" role="tabpanel"><output id="forgeOperationResult" class="forge2-outcome ${visible?(result.success?'success':'failure'):''}" role="status" aria-live="polite">${visible?`<strong>${E(result.message)}</strong>${result.cost?`<span>Consumidos: ${fmt(result.cost.gold)} Berry${result.cost.materials?' e '+fmt(result.cost.materials)+' × '+F.itemFragment.name:''}.</span>`:''}`:''}</output><div class="forge2-operation-content">${operation||header}</div></section>${ui.tab==='upgrade'?'':`<aside class="forge-reference-sidebar">
       <figure class="forge-hd-art"><img src="assets/ui/forge-reference/smith.png" alt="" draggable="false"><figcaption>Shimotsuki Kozaburo</figcaption></figure>
       ${ui.tab==='fusion'?'':`<details class="forge-rule-note"><summary>${({upgrade:'Regras do aprimoramento',imbue:'Como imbuir e remover',reforge:'Regras da reforja',dismantle:'Regras da desmontagem',repair:'Como reparar'})[ui.tab]}</summary><p>${({upgrade:'Selecione a peça e confira o custo, a chance e o resultado previsto antes de aprimorar.',imbue:'Escolha um encaixe livre e uma pérola. Para retirar uma pérola instalada, confira o custo de remoção.',reforge:'Escolha um atributo extra ou o conjunto de extras e confira o custo antes da troca.',dismantle:'Revise as peças selecionadas e os fragmentos que receberá. A desmontagem consome as peças.',repair:'Selecione o equipamento e confira a durabilidade e o custo de reparo.'})[ui.tab]}</p></details>`}
-    </aside></div></div></div>`;
+    </aside>`}</div></div></div>`;
   }
   root.MareForgeUI={render,dismantleCandidates,presentation:Object.freeze({prepareMs:400,revealMs:2400})};if(typeof module!=='undefined')module.exports=root.MareForgeUI;
 })(globalThis);

@@ -63,8 +63,8 @@
  @media(min-width:1000px){& .hierarchy-panel{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr)}}
 }
 @media(min-width:1360px) and (min-height:910px) and (max-aspect-ratio:17/10){
- #app #panelOverlay.hud-density:is(.character-studio-mode:has(.studio-character),.achievements-hd-mode,.hierarchy-hd-mode,.haki-mastery-mode,.compendium-hd-mode:not(.sword-compendium-mode))>.dialog{zoom:1.19}
- #app #panelOverlay.hud-density.inventory-mode.pirate-hd:has([data-inv-tab=visual][aria-pressed=true])>.dialog{zoom:1.2}
+ #app #panelOverlay.hud-density:is(.character-studio-mode:has(.studio-character),.achievements-hd-mode,.hierarchy-hd-mode,.haki-mastery-mode,.compendium-hd-mode:not(.sword-compendium-mode))>.dialog{zoom:calc(1.19 * var(--mare-hud-local-scale,var(--mare-hud-scale,1)))}
+ #app #panelOverlay.hud-density.inventory-mode.pirate-hd:has([data-inv-tab=visual][aria-pressed=true])>.dialog{zoom:calc(1.2 * var(--mare-hud-local-scale,var(--mare-hud-scale,1)))}
 }
 
 /* Visual has its own labelled header and close action. */

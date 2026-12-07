@@ -2,6 +2,7 @@
 // UI contract test only. PostgreSQL transactions/authorization are exercised by
 // server-original-inventory.test.mts. This fixture never contacts Supabase.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+const forgeOnly=process.argv.includes('--forge-only')||process.env.MARE_FORGE_ONLY==='1';
 const forge=require('../forge-system.js'),catalog=require('../item-catalog.js').create({forge,prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')});
 const chars=require('../character-system.js'),birth=require('../character-catalog.js').create({characters:chars});
 const make=(def,id)=>forge.normalizeItem({def,id,level:1,plus:0,rarity:'common',locked:false,obtainedAt:1},catalog.items,()=>0);
@@ -33,6 +34,8 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
    let body={};
    if(pathname==='/v1/me')body={character};
    else if(pathname==='/v1/auth/csrf')body={csrfToken:'ui-fixture-no-provider'};
+   else if(pathname==='/v1/referrals')body={registered:0,qualified:0,claimed:[],link:'https://example.invalid/referral'};
+   else if(pathname.endsWith('/kingdom-war')&&request.method()==='GET')body=require('../kingdom-war.js').project(null,Date.now());
    else if(pathname.endsWith('/online-state'))body=wire;
    else if(pathname.endsWith('/control')||pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(pathname.endsWith('/commands')){
@@ -81,6 +84,8 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   });
   await p.goto(process.env.MARE_TEST_URL);await p.locator('#gameLoading').waitFor({state:'hidden'});
   await p.waitForFunction(()=>window.MareGameSession?.controlled&&!document.body.classList.contains('online-session-loading'));
+  if(await p.locator('#kaizokuGuide').isVisible())await p.locator('[data-kaizoku-guide=skip]').click();
+  if(!forgeOnly){
   await p.waitForFunction(()=>document.querySelector('#miniKairoseki')?.textContent==='120');
   assert.equal(await p.locator('#miniGold').innerText(),'535');
   await p.waitForFunction(()=>document.querySelector('#hudKairoseki img')?.naturalWidth>0);
@@ -132,6 +137,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   await p.locator('#kairosekiShopMenu').click();
   assert.match(await p.locator('.kairoseki-store-status').innerText(),/VIP ativo/);
   await p.locator('#closePanel').click();
+  }
   await p.keyboard.press('i');await p.waitForSelector('#invSearch');
   await p.locator('[data-item="server-boots"]').click();await p.locator('[data-equip="server-boots"]').click();
   await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.equipment.boots?.id==='server-boots'&&!MareGameSession.busy);
@@ -143,28 +149,59 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   assert.equal(wire.state.gold,'35');assert.equal(wire.originalInventory.materials,1);
   assert.equal(await p.locator('[data-forge-tab="imbue"]').isEnabled(),true);
   await p.screenshot({path:path.join(out,'original-online-forge.png')});
-  // Revalidation never sends a changed intention; failed responses keep the dialog.
-  wire.state.gold='10000';wire.originalInventory.materials=100;wire.state.version++;await p.evaluate(()=>MareGameSession.read());
+  // A newer state refresh keeps the selected item and uses current resources/sequence
+  // with a single confirmation. A rejected command still keeps the dialog open.
+  wire.state.gold='100000';wire.originalInventory.materials=100;wire.state.version++;await p.evaluate(()=>MareGameSession.read());
   await p.locator('[data-forge-action="upgrade"]').click();const beforeStale=commands.length;
-  wire.state.version++;await p.evaluate(()=>MareGameSession.read());await p.locator('[data-confirm-accept]').click();
-  assert.equal(commands.length,beforeStale);assert.match(await p.locator('.confirmation-card').innerText(),/dados foram atualizados/i);await p.locator('[data-confirm-cancel]').click();
+  const selectedId=commands.at(-1).payload.operation.itemId;
+  const selected=Object.values(wire.originalInventory.equipment).find(item=>item?.id===selectedId);
+  const currentCost=forge.upgradeCost(selected),plusBeforeRefresh=selected.plus;
+  wire.state.gold='100017';wire.state.version++;wire.originalInventory.forgeSeq++;
+  const currentVersion=wire.state.version,currentSeq=wire.originalInventory.forgeSeq;
+  await p.evaluate(()=>MareGameSession.read());
+  await p.locator('[data-confirm-accept]').click();
+  await p.waitForFunction(seq=>!MareGameSession.busy&&MareGameSession.data.online.originalInventory.forgeSeq===seq,currentSeq+1,{timeout:10000});
+  await p.waitForSelector('.confirmation-overlay',{state:'detached'});
+  assert.equal(commands.length,beforeStale+1,'One click submits exactly one refreshed forge intent');
+  assert.equal(commands.at(-1).expectedVersion,currentVersion);
+  assert.deepEqual(commands.at(-1).payload.operation,{type:'upgrade',itemId:selectedId,expectedSeq:currentSeq});
+  assert.equal(wire.state.gold,String(100017-currentCost.gold),'The current wallet pays the actual cost once');
+  assert.equal(wire.originalInventory.materials,100-currentCost.materials);
+  assert.equal(Object.values(wire.originalInventory.equipment).find(item=>item?.id===selectedId).plus,plusBeforeRefresh+1);
   await p.locator('[data-forge-action="upgrade"]').click();rejectForge=true;const beforeReject=JSON.stringify(wire);
   await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>!MareGameSession.busy&&document.querySelector('[data-confirm-accept]')?.textContent!=='PROCESSANDO…');
   assert.equal(JSON.stringify(wire),beforeReject);assert.equal(await p.locator('.confirmation-overlay').count(),1);
   await p.screenshot({path:path.join(out,'online-confirmation-rejected.png')});await p.locator('[data-confirm-cancel]').click();
-  await p.locator('[data-forge-action="upgrade"]').click();slowForge=true;const beforeDouble=commands.length;
+  await p.locator('[data-forge-action="upgrade"]').click();slowForge=true;const beforeDouble=commands.length,seqBeforeDouble=wire.originalInventory.forgeSeq;
   await p.locator('[data-confirm-accept]').evaluate(b=>{b.click();b.click();});
-  await p.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.originalInventory.forgeSeq===2);
+  await p.waitForFunction(seq=>!MareGameSession.busy&&MareGameSession.data.online.originalInventory.forgeSeq===seq,seqBeforeDouble+1);
   assert.equal(commands.length,beforeDouble+1);await p.waitForSelector('.confirmation-overlay',{state:'detached'});
-  // Server applied the next request, but its reply was lost. Resume the SAME request.
-  await p.locator('[data-forge-action="upgrade"]').click();dropForge=true;await p.locator('[data-confirm-accept]').click();
+  // Server applied the next request, but its reply was lost. Automatic recovery
+  // replays the SAME request while the confirmation remains protected from edits.
+  await p.locator('[data-forge-action="upgrade"]').click();dropForge=true;const seqBeforeLost=wire.originalInventory.forgeSeq,beforeLost=commands.length;await p.locator('[data-confirm-accept]').click();
   await p.waitForFunction(()=>!MareGameSession.busy&&!!MareGameSession.pending);
-  assert.equal(wire.originalInventory.forgeSeq,3);const uncertain=JSON.stringify(wire),retained=commands.at(-1).requestId;
+  assert.equal(wire.originalInventory.forgeSeq,seqBeforeLost+1);const uncertain=JSON.stringify(wire),retained=commands.at(-1).requestId;
   assert.equal(await p.locator('[data-confirm-accept]').isDisabled(),true);
-  await p.screenshot({path:path.join(out,'online-confirmation-pending.png')});await p.locator('[data-confirm-cancel]').click();
-  await p.locator('[data-online-action="resume"]').click();await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
+  await p.screenshot({path:path.join(out,'online-confirmation-pending.png')});
+  await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
+  await p.waitForSelector('.confirmation-overlay',{state:'detached'});
+  assert.equal(commands.length,beforeLost+2,'A lost reply replays exactly the original request');
   assert.equal(JSON.stringify(wire),uncertain);assert.equal(commands.at(-1).requestId,retained);
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),null,'online actions must not create a demo save');
+  if(forgeOnly){
+    // New state data must still reject an actually unaffordable action.
+    await p.locator('[data-forge-action="upgrade"]').click();
+    wire.state.gold='0';wire.state.version++;await p.evaluate(()=>MareGameSession.read());
+    const beforeUnaffordable=commands.length;
+    await p.locator('[data-confirm-accept]').click();
+    assert.equal(commands.length,beforeUnaffordable,'Actual lack of resources never sends a forge intent');
+    assert.match(await p.locator('.confirmation-card').innerText(),/recursos insuficientes/i);
+    await p.locator('[data-confirm-cancel]').click();
+    assert.deepEqual(commands.map(c=>c.action),['items.equip','forge.execute','forge.execute','forge.execute','forge.execute','forge.execute','forge.execute']);
+    assert.deepEqual(errors,[]);
+    console.log('Online forge: single confirmation after newer version/wallet/sequence, same item, exact charge, rejection, duplicate clicks, lost-response replay and actual insufficient resources passed.');
+    await context.close();return;
+  }
   await p.keyboard.press('Escape');await p.locator('#attributePointsHud').click();
   await p.waitForSelector('[data-attribute-add="strength"]');
   await p.locator('[data-attribute-add="strength"]').click();await p.locator('#confirmAttributes').click();
@@ -185,7 +222,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   await p.waitForFunction(()=>{const c=document.getElementById('inventorySprite');return c&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0);},null,{timeout:90000});
   await p.evaluate(()=>document.fonts.ready);
   await p.screenshot({path:path.join(out,'original-online-inventory.png')});
-  assert.deepEqual(commands.map(c=>c.action),['kairoseki.buy','items.equip','forge.execute','forge.execute','forge.execute','forge.execute','forge.execute','attributes.allocate']);
+  assert.deepEqual(commands.map(c=>c.action),['kairoseki.buy','items.equip','forge.execute','forge.execute','forge.execute','forge.execute','forge.execute','forge.execute','attributes.allocate']);
   const scraps=[make(8,'salvage-a'),{...make(6,'salvage-b'),level:41}];
   wire.originalInventory.inventory.push(...scraps);
   wire.state.version++;await p.evaluate(()=>MareGameSession.read());
@@ -193,12 +230,12 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   await p.locator('[data-forge-tab="dismantle"]').click();
   for(const item of scraps)await p.locator('[data-forge-item="'+item.id+'"]').click();
   assert.match(await p.locator('.forge2-operation-content').innerText(),/^\+5\s+Fragmento de Item\b/);
-  const before=wire.originalInventory.materials;
+  const before=wire.originalInventory.materials,seqBeforeDismantle=wire.originalInventory.forgeSeq;
   await p.locator('[data-forge-action="dismantle"]').click();
   assert.match(await p.locator('.confirmation-card').innerText(),/Fragmento de Item/);
   await p.locator('[data-confirm-accept]').click();
-  await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.forgeSeq===4&&!MareGameSession.busy);
-  assert.deepEqual(commands.at(-1).payload.operation,{type:'dismantle',expectedSeq:3,itemIds:scraps.map(i=>i.id)});
+  await p.waitForFunction(seq=>MareGameSession.data.online.originalInventory.forgeSeq===seq&&!MareGameSession.busy,seqBeforeDismantle+1);
+  assert.deepEqual(commands.at(-1).payload.operation,{type:'dismantle',expectedSeq:seqBeforeDismantle,itemIds:scraps.map(i=>i.id)});
   assert.equal(wire.originalInventory.materials,before+5);
   assert(wire.originalInventory.inventory.every(i=>!scraps.some(s=>s.id===i.id)));
 

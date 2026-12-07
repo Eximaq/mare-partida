@@ -11,7 +11,10 @@
   const E=value=>root.MareUI.escape(value),number=value=>Number(value).toLocaleString('pt-BR');
   const image=(key,cls='')=>'<img class="contract-icon '+cls+'" src="'+artPath+key+'.png" alt="" draggable="false">';
   const pendingDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
-  const canClaimRow=row=>row.status==='ready'&&!row.gated&&(row.activity||!/^(daily|weekly)-/.test(row.id));
+  const completedDot=pendingDot.replaceAll('Recompensa disponível','Objetivo concluído');
+  const completedRow=row=>row.status==='ready'&&!row.gated;
+  const canClaimRow=row=>completedRow(row)&&(row.activity||!/^(daily|weekly)-/.test(row.id));
+  const rowNotification=row=>completedRow(row)?(canClaimRow(row)?pendingDot:completedDot):'';
   const cycleReady=cycle=>!!cycle&&!cycle.claimed&&cycle.objectives?.length>0&&cycle.objectives.every(q=>q.target>0&&q.current>=q.target);
   let claiming=false;
   function snapshot({quests=[],period='daily',progress=()=>0,claimed=[],daily=null,weekly=null},config=periodConfig){
@@ -37,6 +40,22 @@
     }
     return [...new Set([...ids,...rewards])];
   }
+  // Completed recurring objectives indicate their location before the whole cycle is claimable.
+  function notificationIds(data,period){
+    const periods=period?[period]:Object.keys(periodConfig),ids=[];
+    for(const key of periods){
+      if(!periodConfig[key])continue;
+      for(const row of snapshot({...data,period:key}).rows)if(completedRow(row))ids.push(row.id);
+      if((key==='daily'||key==='weekly')&&cycleReady(data[key]))ids.push(key+'-reward');
+    }
+    return [...new Set(ids)];
+  }
+  function periodNotification(data,period){return claimable(data,period).length?pendingDot:notificationIds(data,period).length?completedDot:'';}
+  function refreshNotification(parent,html){
+    const dot=parent.querySelector('.reward-pending-dot');
+    if(html){if(!dot)parent.insertAdjacentHTML('beforeend',html);else if(dot.outerHTML!==html)dot.outerHTML=html;}
+    else if(dot)dot.remove();
+  }
   async function claimAll({getData,claim}){
     if(claiming)return {busy:true,claimed:[],failed:null};
     claiming=true;const result={claimed:[],failed:null};
@@ -54,7 +73,7 @@
   }
   function stateLabel(status){return {claimed:'RECOMPENSA RECEBIDA',ready:'OBJETIVO CONCLUÍDO',ongoing:'EM ANDAMENTO',locked:'AGUARDA DESBLOQUEIO'}[status];}
   function card(row){
-    return '<article class="contract-card" data-contract-id="'+E(row.id)+'" data-state="'+row.status+'"><div class="contract-card-head"><div class="contract-emblem">'+image(row.icon)+'</div><div><h3>'+E(row.title)+(canClaimRow(row)?pendingDot:'')+'</h3><p>'+E(row.desc)+'</p></div></div><div class="contract-progress-row"><div class="contract-progress" role="progressbar" aria-label="Progresso de '+E(row.title)+'" aria-valuemin="0" aria-valuemax="'+row.target+'" aria-valuenow="'+row.current+'"><i style="width:'+(row.ratio*100)+'%"></i></div><b data-contract-count>'+number(row.current)+' / '+number(row.target)+'</b></div><div class="contract-card-foot"><div class="contract-rewards" aria-label="Recompensas">'+(Number.isFinite(row.gold)?'<span><img src="assets/ui/inventory-final/berry.png" alt="" draggable="false"><b>'+number(row.gold)+'</b> Berry</span>':'')+(Number.isFinite(row.xp)?'<span>'+image('xp')+'<b>'+number(row.xp)+'</b> XP</span>':'')+'</div><div class="contract-action">'+action(row)+'</div></div></article>';
+    return '<article class="contract-card" data-contract-id="'+E(row.id)+'" data-state="'+row.status+'"><div class="contract-card-head"><div class="contract-emblem">'+image(row.icon)+'</div><div><h3>'+E(row.title)+rowNotification(row)+'</h3><p>'+E(row.desc)+'</p></div></div><div class="contract-progress-row"><div class="contract-progress" role="progressbar" aria-label="Progresso de '+E(row.title)+'" aria-valuemin="0" aria-valuemax="'+row.target+'" aria-valuenow="'+row.current+'"><i style="width:'+(row.ratio*100)+'%"></i></div><b data-contract-count>'+number(row.current)+' / '+number(row.target)+'</b></div><div class="contract-card-foot"><div class="contract-rewards" aria-label="Recompensas">'+(Number.isFinite(row.gold)?'<span><img src="assets/ui/inventory-final/berry.png" alt="" draggable="false"><b>'+number(row.gold)+'</b> Berry</span>':'')+(Number.isFinite(row.xp)?'<span>'+image('xp')+'<b>'+number(row.xp)+'</b> XP</span>':'')+'</div><div class="contract-action">'+action(row)+'</div></div></article>';
   }
   function action(row){if(!row.activity&&/^(daily|weekly)-/.test(row.id))return '<span class="contract-state">'+stateLabel(row.status)+'</span>';return canClaimRow(row)?'<button type="button" class="contract-claim ui-button" data-claim="'+E(row.id)+'"'+(claiming?' disabled':'')+' aria-label="Resgatar recompensa de '+E(row.title)+'" title="Objetivo concluído · recompensa disponível">'+image('ready')+'<span>RESGATAR</span></button>':'<span class="contract-state">'+(row.claimed?image('received'):'')+stateLabel(row.status)+'</span>';}
   function claimAllLabel(count){return claiming?'Resgatando…':'Resgatar tudo'+(count?' ('+count+')':'');}
@@ -69,7 +88,7 @@
   }
   function render(data){
     const view=snapshot(data);
-    return '<section class="contracts-board ui-hd" data-contract-board data-contract-period-view="'+view.period+'"><div class="contracts-main"><nav class="contracts-tabs" aria-label="Período dos contratos">'+Object.entries(periodConfig).map(([key,c])=>'<button type="button" class="contract-tab ui-button" data-contract-period="'+key+'" aria-pressed="'+(key===view.period)+'">'+image(c.icon)+'<span>'+c.heading+'</span>'+(claimable(data,key).length?pendingDot:'')+'</button>').join('')+'</nav><div class="contracts-list" aria-label="Contratos '+E(view.category.label.toLowerCase())+'">'+listHTML(view,data)+'</div><footer class="contracts-footer"><div class="contracts-total"><div class="contracts-total-heading">'+image('progress')+'<h3 data-contract-summary-title>'+ (view.total?'Contratos concluídos':'Sem contratos disponíveis') +'</h3></div><div class="contract-progress-row"><div class="contract-progress" data-contract-total-bar role="progressbar" aria-label="Contratos concluídos na categoria" aria-valuemin="0" aria-valuemax="'+view.total+'" aria-valuenow="'+view.completed+'"><i style="width:'+(view.ratio*100)+'%"></i></div><b data-contract-total>'+view.completed+' / '+view.total+'</b></div></div><div class="contracts-final" aria-label="Recompensa final">'+finalReward(view,data)+'</div></footer></div><aside class="contracts-art" aria-hidden="true"><img src="assets/ui/rebrand-adventure/contracts-navigator.webp" alt="" draggable="false"></aside></section>';
+    return '<section class="contracts-board ui-hd" data-contract-board data-contract-period-view="'+view.period+'"><div class="contracts-main"><nav class="contracts-tabs" aria-label="Período dos contratos">'+Object.entries(periodConfig).map(([key,c])=>'<button type="button" class="contract-tab ui-button" data-contract-period="'+key+'" aria-pressed="'+(key===view.period)+'">'+image(c.icon)+'<span>'+c.heading+'</span>'+periodNotification(data,key)+'</button>').join('')+'</nav><div class="contracts-list" aria-label="Contratos '+E(view.category.label.toLowerCase())+'">'+listHTML(view,data)+'</div><footer class="contracts-footer"><div class="contracts-total"><div class="contracts-total-heading">'+image('progress')+'<h3 data-contract-summary-title>'+ (view.total?'Contratos concluídos':'Sem contratos disponíveis') +'</h3></div><div class="contract-progress-row"><div class="contract-progress" data-contract-total-bar role="progressbar" aria-label="Contratos concluídos na categoria" aria-valuemin="0" aria-valuemax="'+view.total+'" aria-valuenow="'+view.completed+'"><i style="width:'+(view.ratio*100)+'%"></i></div><b data-contract-total>'+view.completed+' / '+view.total+'</b></div></div><div class="contracts-final" aria-label="Recompensa final">'+finalReward(view,data)+'</div></footer></div><aside class="contracts-art" aria-hidden="true"><img src="assets/ui/rebrand-adventure/contracts-navigator.webp" alt="" draggable="false"></aside></section>';
   }
   const cached=new WeakMap();
   function refresh(body,data){
@@ -90,11 +109,10 @@
       if(counter.textContent!==count)counter.textContent=count;
       if(bar.getAttribute('aria-valuenow')!==String(row.current)){bar.setAttribute('aria-valuenow',row.current);bar.firstElementChild.style.width=(row.ratio*100)+'%';}
       if(el.dataset.state!==row.status){el.dataset.state=row.status;el.querySelector('.contract-action').innerHTML=action(row);}
-      const heading=el.querySelector('h3'),dot=heading.querySelector('.reward-pending-dot');
-      if(canClaimRow(row)&&!dot)heading.insertAdjacentHTML('beforeend',pendingDot);else if(!canClaimRow(row)&&dot)dot.remove();
+      refreshNotification(el.querySelector('h3'),rowNotification(row));
       const button=el.querySelector('[data-claim]');if(button&&button.disabled!==(claiming||!!data.blocked))button.disabled=claiming||!!data.blocked;
     }
-    for(const tab of board.querySelectorAll('[data-contract-period]')){const pressed=String(tab.dataset.contractPeriod===view.period);if(tab.getAttribute('aria-pressed')!==pressed)tab.setAttribute('aria-pressed',pressed);const dot=tab.querySelector('.reward-pending-dot'),ready=claimable(data,tab.dataset.contractPeriod).length>0;if(ready&&!dot)tab.insertAdjacentHTML('beforeend',pendingDot);else if(!ready&&dot)dot.remove();}
+    for(const tab of board.querySelectorAll('[data-contract-period]')){const pressed=String(tab.dataset.contractPeriod===view.period);if(tab.getAttribute('aria-pressed')!==pressed)tab.setAttribute('aria-pressed',pressed);refreshNotification(tab,periodNotification(data,tab.dataset.contractPeriod));}
     const all=board.querySelector('[data-contract-claim-all]');if(all){const count=claimable(data).length,label=claimAllLabel(count),disabled=claiming||!!data.blocked||!count;if(all.textContent!==label)all.textContent=label;if(all.disabled!==disabled)all.disabled=disabled;if(all.getAttribute('aria-busy')!==String(claiming))all.setAttribute('aria-busy',String(claiming));}
     for(const button of footer.querySelectorAll('[data-claim]'))if(button.disabled!==(claiming||!!data.blocked))button.disabled=claiming||!!data.blocked;
     const title=board.querySelector('[data-contract-summary-title]'),heading=view.total?'Contratos concluídos':'Sem contratos disponíveis';
@@ -103,6 +121,6 @@
     if(total.textContent!==count)total.textContent=count;
     const bar=board.querySelector('[data-contract-total-bar]');if(bar.getAttribute('aria-valuenow')!==String(view.completed)||bar.getAttribute('aria-valuemax')!==String(view.total)){bar.setAttribute('aria-valuenow',view.completed);bar.setAttribute('aria-valuemax',view.total);bar.firstElementChild.style.width=(view.ratio*100)+'%';}
   }
-  root.MareContractsBoard={periodConfig,snapshot,claimable,claimAll,render,refresh,get claiming(){return claiming;}};
+  root.MareContractsBoard={periodConfig,snapshot,claimable,notificationIds,claimAll,render,refresh,get claiming(){return claiming;}};
   if(typeof module!=='undefined')module.exports=root.MareContractsBoard;
 })(globalThis);

@@ -2840,7 +2840,7 @@
       forgeNoticeKey=key;forgeNotice=writable?equipped.filter(i=>{if(i.locked||i.plus>=MareForge.refinement.max)return false;const c=MareForge.upgradeCost(i);return game.gold>=c.gold&&game.materials>=c.materials;}).length:0;
     }
     const prison=game.impelDown, dungeons=game.bossDungeons?.records;
-    const contracts=MareContractsBoard.claimable(contractsBoardData()).length;
+    const contracts=MareContractsBoard.notificationIds(contractsBoardData()).length;
     const first=game.hunts?.areas?.[game.area];
     notificationManager.update({attributes:game.attributePoints,talents:MareTalents.available(game),canBePromoted:hierarchyPromotion().state==='ready',
       unclaimedAchievements:(game.onlineAchievements?.entries??MareAchievements.list(game)).filter(a=>a.enabled&&!a.claimed&&a.ready).map(a=>a.id),forge:forgeNotice,contracts,
@@ -4049,7 +4049,9 @@
       overlay.querySelector('[data-confirm-cancel]').onclick=close;
       overlay.querySelector('[data-confirm-accept]').onclick=async()=>{
         if(busy||closed)return;
-        if(describe){const fresh=describe();if(fresh.fingerprint!==model.fingerprint||fresh.error){model=fresh;paint('Os dados foram atualizados. Confira novamente antes de confirmar.');overlay.querySelector('[data-confirm-cancel]').focus();return;}}
+        // Revalidate the current operation once; ordinary background updates do not
+        // require another confirmation. Actual eligibility errors still stop it.
+        if(describe){model=describe();if(model.error){paint();overlay.querySelector('[data-confirm-cancel]').focus();return;}}
         busy=true;const card=overlay.querySelector('.confirmation-card');card.setAttribute('aria-busy','true');for(const b of card.querySelectorAll('button'))b.disabled=true;overlay.querySelector('[data-confirm-accept]').textContent='PROCESSANDO…';
         try{const result=await accept();busy=false;if(result===false){if(describe)model=describe();paint('A operação não foi concluída. Confira o aviso e revise os dados.');overlay.querySelector('[data-confirm-cancel]').focus();}else close();}
         catch(error){busy=false;paint('Não foi possível concluir a operação. Confira o estado antes de tentar novamente.');overlay.querySelector('[data-confirm-cancel]').focus();console.error('Falha na operação confirmada:',error);}
@@ -6028,11 +6030,12 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-unequip]');if(b){unequip(b.dataset.unequip);return;}
     b=e.target.closest('[data-sell]');if(b){sellItem(b.dataset.sell);return;}
     b=e.target.closest('[data-forge-tab]');if(b){forgeUI.tab=b.dataset.forgeTab;forgeUI.page=0;renderPanel();return;}
+    b=e.target.closest('[data-forge-selection]');if(b){forgeUI.selectionOpen=!forgeUI.selectionOpen;renderPanel();$('dialogBody').querySelector('[data-forge-selection]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-forge-fusion-mode]');if(b){forgeUI.fusionMode=b.dataset.forgeFusionMode;forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-forge-reforge-mode]');if(b){forgeUI.reforgeMode=b.dataset.forgeReforgeMode;forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-forge-item]');if(b){
       if(b.getAttribute('aria-disabled')==='true')return;
-      const id=b.dataset.forgeItem;
+      const id=b.dataset.forgeItem,closePicker=forgeUI.tab==='upgrade'&&forgeUI.selectionOpen;
       if(forgeUI.tab==='dismantle'){
         const item=game.inventory.find(entry=>entry.id===id);
         if(!MareForge.dismantleReturn(item,game,itemDefs))return;
@@ -6042,8 +6045,8 @@ function applySceneHudLayout(){
         return;
       }
       if(forgeUI.tab==='fusion'&&forgeUI.fusionMode==='equipment'){addFusionMaterial(id);return;}
-      else{forgeUI.itemId=id;forgeUI.socket=0;}
-      forgeOutcome=null;renderPanel();return;
+      else{forgeUI.itemId=id;forgeUI.socket=0;forgeUI.selectionOpen=false;}
+      forgeOutcome=null;renderPanel();if(closePicker)$('dialogBody').querySelector('[data-forge-selection]')?.focus({preventScroll:true});return;
     }
     b=e.target.closest('[data-forge-select-rarity]');if(b&&!b.disabled&&forgeUI.tab==='dismantle'){
       forgeUI.filters.rarity=b.dataset.forgeSelectRarity;
@@ -6071,7 +6074,14 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-forge-socket]');if(b){forgeUI.socket=Number(b.dataset.forgeSocket);renderPanel();return;}
     b=e.target.closest('[data-forge-action]');if(b&&!b.disabled){
       const item=forgeTarget(),command={type:b.dataset.forgeAction,itemId:b.dataset.forgeAction==='dismantle'?undefined:item?.id,expectedSeq:Number(b.dataset.forgeSeq),pearlItemId:forgeUI.pearlItemId,pearlId:forgeUI.fusionId,socket:b.dataset.forgeRemove!==undefined?Number(b.dataset.forgeRemove):forgeUI.socket,line:Number(b.dataset.forgeLine),itemIds:[...(b.dataset.forgeAction==='dismantle'?forgeUI.dismantleIds:b.dataset.forgeAction==='fuse'?forgeUI.pearlFusionIds:forgeUI.fusionIds)],slot:forgeUI.outputSlot};
-      const describe=()=>{const m=MareOperationSummary.forge(game,command,itemDefs);if(ONLINE_GAME){m.fingerprint=JSON.stringify([m.fingerprint,ONLINE_GAME.data?.online.state.version,ONLINE_GAME.available,ONLINE_GAME.controlled,ONLINE_GAME.busy,!!ONLINE_GAME.pending]);if(!ONLINE_GAME.available)m.error='Conexão interrompida. Aguardando reconexão.';else if(!ONLINE_GAME.controlled)m.error='Assuma o controle deste personagem antes de continuar.';else if(ONLINE_GAME.busy||ONLINE_GAME.pending)m.error='Aguardando a confirmação do servidor.';else if(ONLINE_GAME.data?.online.combat.status==='active')m.error='Conclua o combate antes de usar a Forja.';}return m;},summary=describe();
+      const ownerId=ONLINE_GAME?.data?.character?.id||game.characterId;
+      const describe=()=>{
+        command.expectedSeq=game.forgeSeq;
+        const m=MareOperationSummary.forge(game,command,itemDefs);
+        if(ownerId!==(ONLINE_GAME?.data?.character?.id||game.characterId))m.error='O personagem mudou. Abra a Forja deste personagem para continuar.';
+        else if(ONLINE_GAME){if(!ONLINE_GAME.available)m.error='Conexão interrompida. Aguardando reconexão.';else if(!ONLINE_GAME.controlled)m.error='Assuma o controle deste personagem antes de continuar.';else if(ONLINE_GAME.busy||ONLINE_GAME.pending)m.error='Aguardando a confirmação do servidor.';else if(ONLINE_GAME.data?.online.combat.status==='active')m.error='Conclua o combate antes de usar a Forja.';}
+        return m;
+      },summary=describe();
       showConfirmation(summary.title,command.type==='dismantle'?'Confira os equipamentos que serão destruídos e os fragmentos que você vai receber.':'Confira o equipamento e os recursos desta operação.',()=>{
         if(['repair','repairAll'].includes(command.type))command.quote=MareForge.repairPlan(game,command.type,command.itemId,itemDefs).items.map(({item,cost})=>({id:item.id,cost}));
         return runForgeOperation(command);

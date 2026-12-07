@@ -1,0 +1,24 @@
+/* Scale presentation surfaces, never the playfield or its pointer coordinates.
+   Descendants inherit the scale once, including popovers and notices moved into
+   another window; fullscreen backdrops remain at the real viewport size. */
+:where(
+  #app > :not(.dashboard,.overlay,#kaizokuGuide),
+  .dashboard > .hud-launcher,.dashboard > .side-panel,
+  .center-panel > :not(#gameFrame),
+  #gameFrame > :not(canvas,.world-vignette,#worldLoading,#worldRecovery),
+  #worldLoading > div,#worldRecovery > div,
+  .overlay > .dialog,.overlay > .creation-dialog,.overlay > .ui-window,
+  .confirmation-overlay > .confirmation-card,.forge-presentation,
+  body > dialog,#gameTooltip,.ui-select-list,.kaizoku-guide-card,
+  #godValleyWarHUD,#weeklyBossHUD,#weeklyDamageHUD,
+  .coliseu-stage-header,.coliseu-viewer > footer,.coliseu-match-status,
+  [data-hud-optional]
+) {
+  zoom: var(--mare-hud-local-scale,var(--mare-hud-scale,1));
+  & > * { --mare-hud-local-scale: 1; }
+}
+/* A percentage-width modal still needs a viewport cap inside a zoomed layout. */
+html[data-mare-hud-scale]:not([data-mare-hud-scale="100"]) :is(
+  .overlay > .dialog,.overlay > .creation-dialog,.overlay > .ui-window,
+  .confirmation-overlay > .confirmation-card,body > dialog
+) { max-inline-size: calc(100vw - 24px) !important; }
