@@ -81,6 +81,7 @@ jobs:
           tests/online-peer-raster-sharing.test.cjs
           tests/player-world-recovery.test.cjs
           tests/world-visual-async.test.cjs
+          tests/peer-position-probe.test.cjs
           tests/complete-skin-world-raster.test.cjs
           tests/online-zoan-presentation.test.cjs
           tests/online-fruit-effects-presentation.test.cjs

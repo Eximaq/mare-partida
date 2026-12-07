@@ -11,7 +11,7 @@ import {createDevGateway} from '../tools/dev-gateway.mjs';
 declare global {var MareGameSession:any;var __mareDiagnostics:any;}
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const {movementSteps}=require('./helpers/movement-samples.cjs');
-const {installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames}=require('./helpers/peer-visual-pixels.cjs');
+const {installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames,assertAppliedPeerPosition}=require('./helpers/peer-visual-pixels.cjs');
 const pixelProbeOptions={tracePreparation:process.env.MARE_QA_TRACE_PEER_PREPARATION==='1'};
 const out=process.env.MARE_QA_DIR||'tmp/shared-lobby-browser';await mkdir(out,{recursive:true});
 const movementRequests:any[]=[];
@@ -161,10 +161,20 @@ await authDatabase(async f=>{
   const southA={key:'a-idle',name:'Navegante',action:'idle',direction:'south',coat:6},southB={...southA,key:'b-idle',name:'Companheiro'};
   await Promise.all([armPeerComparison(p,q,southA),armPeerComparison(q,p,southB)]);
   const [aIdle,aRemote]=await comparePeerFrames(p,q,southA.key),[bIdle,bRemote]=await comparePeerFrames(q,p,southB.key);
-  const manifest=JSON.parse(await readFile('hd-position-approved.json','utf8'));
+  const manifestText=await readFile('hd-position-approved.json','utf8'),manifest=JSON.parse(manifestText);
+  const manifestSha256=createHash('sha256').update(manifestText).digest('hex');
   assert.equal(aRemote.revision,manifest.revision);assert.equal(bRemote.revision,manifest.revision);
   assert.equal(aIdle.weapon,0);assert.equal(bIdle.weapon,0);assert.notEqual(aIdle.pixels,bIdle.pixels,'viewers must show each player’s own appearance');
-  for(const page of [p,q])await page.waitForFunction(()=>['Navegante','Companheiro'].every(name=>(globalThis as any).appliedPeerPositions.some((a:any)=>a.name===name&&a.action==='idle'&&a.direction==='south')),null,{timeout:30000});
+  await writeFile(resolve(out,'applied-peer-positions-idle.json'),JSON.stringify(await Promise.all([p,q].map(page=>page.evaluate(()=>({
+   configured:(globalThis as any).appliedPeerPositions,counters:(globalThis as any).peerPositionCounters,
+   world:globalThis.__mareDiagnostics?.().lobby96?.worldVisual,peers:globalThis.__mareDiagnostics?.().sharedLobby?.displayed
+  })))),null,2));
+  // Configure names describe the original composer, while a shared raster may
+  // serve another actor or requested action. Prove the offsets on the bundle
+  // actually consumed by each exact world draw and its normalized pixel copy.
+  const appliedPositions=[['Navegante',aIdle],['Navegante',aRemote],['Companheiro',bIdle],['Companheiro',bRemote]]
+   .map(([name,frame])=>assertAppliedPeerPosition(frame,{name,revision:manifest.revision,manifestSha256}));
+  await writeFile(resolve(out,'approved-position-draws.json'),JSON.stringify({manifestSha256,revision:manifest.revision,draws:appliedPositions},null,2));
   const coatId=await p.evaluate(()=>globalThis.MareGameSession.data.online.originalInventory.equipment.coat.id);
   await armPeerComparison(p,q,{...southA,key:'a-coat-removed',coat:null});
   await p.evaluate(()=>globalThis.MareGameSession.command('items.unequip',{slot:'coat'}));
@@ -328,7 +338,11 @@ await authDatabase(async f=>{
      serverPosition:session?.data?.online?.world?.position,serverWorld:session?.data?.online?.world,
      worldVisual:d?.lobby96?.worldVisual,peerVisual:d?.sharedLobby?.displayed,
      pendingProbes:(globalThis as any).peerProbes,capturedProbes:Object.keys((globalThis as any).peerCaptures??{}),
-     probeDiagnostics:(globalThis as any).peerProbeDiagnostics,preparationEvents:(globalThis as any).peerPreparationEvents};
+     probeDiagnostics:(globalThis as any).peerProbeDiagnostics,preparationEvents:(globalThis as any).peerPreparationEvents,
+     appliedPeerPositions:(globalThis as any).appliedPeerPositions,positionCounters:(globalThis as any).peerPositionCounters,
+     capturedPositionProofs:Object.fromEntries(Object.entries((globalThis as any).peerCaptures??{}).map(([key,frame]:[string,any])=>[key,{
+      actorId:frame.actorId,actorName:frame.actorName,source:frame.source,action:frame.action,direction:frame.direction,positions:frame.positions
+     }]))};
    },undefined,{timeout:3000}).catch(()=>({unresponsive:true}));
    await writeFile(resolve(out,'failure-page-'+(i+1)+'.json'),JSON.stringify(state,null,2));
    await page.screenshot({path:resolve(out,i===0?'failure.png':'failure-page-'+(i+1)+'.png'),timeout:5000});
