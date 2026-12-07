@@ -2,13 +2,13 @@
 /* Central do Navegante: presentation only. Game rules, appearance and item data stay shared. */
 ((root)=>{
  const E=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const KEY='mare-partida-player-ui-v1',defaults={quality:'high',density:'standard',motion:'normal',largerText:false};
- const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced']};
+ const KEY='mare-partida-player-ui-v1',defaults={quality:'high',density:'standard',motion:'normal',largerText:false,hudMinimized:false,chatExpanded:null,tutorialStatus:''};
+ const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced'],tutorialStatus:['','complete','dismissed'],chatExpanded:[null,true,false]};
  let prefs={...defaults},journal=[],journalState='idle',ctx=null,redraw=()=>{},setReducedFX=()=>{},drawPortrait=()=>false;
  let journalOwner=null,serverJournal=[],journalRequest=null,journalCursor=null,journalRefreshAt=0,journalArchived=false;
  let journalPage=null,journalReader=null,profileRanking=null;
  let selectedJournal='all',settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
- try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='largerText'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
+ try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(typeof defaults[k]==='boolean'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
  const date=n=>Number(n)>0&&Number.isFinite(new Date(Number(n)).getTime())?new Date(Number(n)).toLocaleDateString('pt-BR'):'Não registrado';
  const clock=s=>s!==null&&s!==undefined&&Number.isFinite(Number(s))?Math.floor(Math.max(0,s)/3600)+' h '+Math.floor(Math.max(0,s)%3600/60)+' min':'Não registrado';
@@ -244,7 +244,7 @@
   if(id==='general')return '<div class="captain-settings-detail">'+settingFact('Idioma','Português (Brasil)','language')+settingFact('Conexão',ctx.online?'Online · sessão autenticada':'Jogo local · navegador','connection')+settingFact('Conta',ctx.online?'Autenticada':'Não disponível nesta versão','account')+(ctx.online?'<button type="button" data-online-action="logout">Sair da conta</button>':'<div class="captain-save-actions"><button type="button" data-export>Exportar save</button><button type="button" data-import>Importar save</button></div>')+'<p>'+(ctx.online?'Personagem persistido no servidor. Áudio e exibição são preferências deste navegador.':'Os saves continuam locais e independentes das preferências de interface.')+'</p></div>';
   if(id==='audio')return '<div class="captain-settings-detail">'+audioControls.map(c=>'<section class="settings-audio-channel">'+audioMarkup(a,c)+'</section>').join('')+'<p>Ajuste a trilha sem mudar o volume de passos, golpes e habilidades.</p></div>';
   if(id==='graphics')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Efeitos visuais</span>'+select('quality',[['high','Alta qualidade'],['low','Reduzidos']],prefs.quality)+'</label><p>Reduzir efeitos preserva a jogabilidade e simplifica efeitos ambientais.</p></div>';
-  if(id==='interface')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Densidade da HUD</span>'+select('density',[['standard','Padrão'],['compact','Compacta']],prefs.density)+'</label><p>Atalhos: I inventário · F forja · P personagem · M modos · C contratos.</p></div>';
+  if(id==='interface')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Densidade da HUD</span>'+select('density',[['standard','Completa'],['compact','Compacta']],prefs.density)+'</label><div class="hud-interface-actions"><button type="button" data-hud-organize>Organizar HUD</button><button type="button" data-hud-reset>Restaurar posição da HUD</button></div><p>Atalhos: I inventário · F forja · P personagem · M modos · C contratos.</p></div>';
   if(id==='accessibility')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Animações de interface</span>'+select('motion',[['normal','Normais'],['reduced','Reduzidas']],prefs.motion)+'</label><label class="captain-setting-line"><span>Textos maiores nos painéis</span><input type="checkbox" data-captain-larger '+(prefs.largerText?'checked':'')+'></label></div>';
   return '';
  }
@@ -255,7 +255,7 @@
   const nav=settingCards.map(([id,title])=>'<button type="button" class="settings-category" data-settings-card="'+id+'"'+(id==='general'?' data-settings-tab="geral"':'')+' aria-pressed="'+(active===id)+'" aria-expanded="'+(active===id)+'" aria-controls="settings-content">'+settingIcon(id)+'<span><strong>'+title+'</strong><em>'+E(summaries[id])+'</em></span></button>').join('')+
    '<button type="button" class="settings-category" data-settings-tab="discord" aria-pressed="'+(active==='discord')+'" aria-controls="settings-content">'+settingIcon('discord')+'<span><strong>Discord</strong><em>Comunidade do jogo</em></span></button>';
   return '<section class="captain-settings settings-glass"><nav class="settings-nav" aria-label="Categorias de configurações">'+nav+'</nav><section class="settings-content" id="settings-content" aria-labelledby="settings-category-title"><header class="settings-intro">'+settingIcon(active)+'<div><h3 id="settings-category-title">'+current[1]+'</h3><p>'+current[2]+'</p></div></header>'+
-   (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div><p class="settings-storage-note">Preferências de áudio e exibição salvas neste navegador.</p>')+'</section></section>';
+   (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div><p class="settings-storage-note">Preferências de áudio e exibição salvas neste navegador.</p>')+'<div class="hud-interface-actions"><button type="button" data-guide-replay>Rever tutorial</button><button type="button" data-guide-open>Ajuda por área</button></div></section></section>';
  }
  function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
  const profileStamp=game=>JSON.stringify([game.equipment,game.preferences?.hideItems,game.appearance96,game.paperDollLook,game.zoanTransformed,game.name,game.classId,game.factionId,game.hierarchyTier,game.displayTitle,game.displayTitles]);
@@ -310,5 +310,5 @@
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,welcomeHidden,getPreferences:()=>({...prefs})});
+ root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,welcomeHidden,getPreferences:()=>({...prefs}),saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
 })(globalThis);

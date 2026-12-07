@@ -1326,6 +1326,7 @@
     el.dataset.chatAt=String(t.getTime());box.append(el);
     while(box.children.length>90)box.firstElementChild.remove();
     if(follow)box.scrollTop=box.scrollHeight;
+    if(!ONLINE_GAME)box.dispatchEvent(new Event('scroll'));
   }
   function toast(text,type='normal'){let box=$('toastContainer'),el=document.createElement('div');el.className='toast '+type;el.textContent=text;box.appendChild(el);while(box.children.length>3)box.firstElementChild.remove();setTimeout(()=>el.remove(),3500);}
   const acquisitionBuffer=MareAcquisitionNotices.create();let acquisitionSerial=0,visibleAcquisition=null,lootTick=0;
@@ -2959,6 +2960,25 @@
     game=result.state;primePlayerWorldVisual();renderPanel();renderPortrait();updateUI();return true;
   }
   async function equipItem(id){if(ONLINE_GAME)return onlineItemCommand('items.equip',{itemId:id});let i=game.inventory.find(i=>i.id===id);if(MareVisualCompleto.isVisual(i,itemDefs))return commitVisual(MareVisualCompleto.equip(game,id,itemDefs));if(!MareBossDungeons.owner(i,game)){toast('Item vinculado a outro personagem.','danger');return;}const fruit=MareAkuma.isFruit(i,itemDefs);if(!fruit&&!MareForge.isGear(i,itemDefs))return;let def=itemBase(i),slot=fruit?'akuma_no_mi':def.slot;if(fruit&&!MareAkuma.itemData(i,itemDefs))return;if(fruit&&akumaBackend){try{await akumaRequest('equip',{fruit_id:i.fruitId});}catch(error){toast(error.message,'danger');return;}}if(slot==='weapon'&&def.type!==game.classId){toast('Essa arma não pertence ao seu estilo de combate.','danger');return;}let d=getDerived(),hpFraction=game.hp/d.maxHP;let previous=game.equipment[slot];game.inventory=game.inventory.filter(it=>it.id!==id);game.equipment[slot]=i;if(slot==='akuma_no_mi'){clearJiki();clearHoya();clearRankB();clearExpansion();cancelNekoAction();clearUshiState();clearWolfState();clearRyuState();game.zoanTransformed=['akuma_neko_leopard',MareUshi.rules.id,MareWolf.rules.id,MareRankCExpansion.rules.bison.id,MareRyu.rules.id].includes(i?.fruitId);session.zoanDash=null;}if(previous)game.inventory.push(previous);game.hp=Math.round(getDerived().maxHP*hpFraction);selectedItem=i.id;forgeUI.itemId=i.id;forgeOutcome=null;syncFruitVfx();recordEquipmentChange(d,slot,def.name+' equipado');toast(def.name+' equipado.','good');saveGame();renderPanel();updateUI();}
+  let equipping=null;
+  function syncEquipButton(){
+    if(equipping===null)return;
+    for(const button of $('dialogBody').querySelectorAll('[data-equip]')){
+      if(button.dataset.equip!==equipping)continue;
+      if(!button.disabled){button.disabled=true;button.dataset.equipBusy='';}
+    }
+  }
+  async function equipSelectedItem(id){
+    if(equipping!==null)return;
+    equipping=id;syncEquipButton();
+    try{await equipItem(id);}
+    finally{
+      equipping=null;
+      for(const button of $('dialogBody').querySelectorAll('[data-equip-busy]')){
+        delete button.dataset.equipBusy;button.disabled=false;
+      }
+    }
+  }
   async function unequip(slot){if(ONLINE_GAME)return onlineItemCommand('items.unequip',{slot});if(slot===MareVisualCompleto.slot)return commitVisual(MareVisualCompleto.unequip(game,itemDefs));let item=game.equipment[slot];if(!item||game.inventory.length>=BAG_CAPACITY)return;if(slot==='akuma_no_mi'&&akumaBackend){try{await akumaRequest('equip',{fruit_id:null});}catch(error){toast(error.message,'danger');return;}}let d=getDerived(),hpFraction=game.hp/d.maxHP;if(slot==='akuma_no_mi'){clearJiki();clearHoya();clearRankB();clearExpansion();}game.equipment[slot]=null;if(slot==='akuma_no_mi'){cancelNekoAction();clearUshiState();clearWolfState();clearRyuState();game.zoanTransformed=false;session.zoanDash=null;}game.inventory.unshift(item);game.hp=Math.round(getDerived().maxHP*hpFraction);selectedItem=item.id;if(slot==='akuma_no_mi')syncFruitVfx();recordEquipmentChange(d,slot,itemBase(item).name+' retirado');saveGame();renderPanel();updateUI();}
   function sellItem(id){if(ONLINE_GAME)return onlineItemCommand('items.sell',{itemId:id});const item=game.inventory.find(i=>i.id===id);if(!item||suppressSave||!saveWriter.owner||['visual-completo','pearl-box','sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(itemBase(item).kind)||!!MareInventoryBatch.reason(item,itemDefs,game.equipment))return;if(item.locked){toast('Destrave o item antes de vender.','danger');return;}const price=MareInventoryBatch.price(item)*MareInventoryBatch.quantity(item),next=observeAchievements({...game,inventory:game.inventory.filter(i=>i.id!==id),gold:game.gold+price,stats:{...game.stats,goldEarned:game.stats.goldEarned+price}});try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}catch{toast('Não foi possível salvar. O item e os Berry foram preservados.','danger');return;}game=next;selectedItem=null;rewardNotice({gold:price,eventId:'sale:'+game.characterId+':'+id});renderPanel();updateUI();}
   function forgeCost(item){return MareForge.upgradeCost(item);}
@@ -3435,11 +3455,13 @@
     }
   }
   function renderInventory(body){
+    const scroll=body.querySelector('.op-inventory-shell')?MareKaizokuGuide.inventoryScroll(body):null;
     const overlay=$('panelOverlay');overlay.classList.add('inventory-mode','pirate-hd');
     const headMeta=$('inventoryHeadMeta');if(headMeta)headMeta.classList.add('hidden');
     if(inventoryUI.tab==='visual'){
       renderVisualInventory(body);
       finishInventoryRender(body,false);
+      MareKaizokuGuide.restoreInventoryScroll(body,scroll);
       return;
     }
     const {pageSize:BAG_PER_PAGE}=inventoryGridLayout();
@@ -3489,6 +3511,7 @@
       </div>
     </div>`;
     finishInventoryRender(body,true);
+    MareKaizokuGuide.restoreInventoryScroll(body,scroll);
   }
   const mobileHud=matchMedia('(max-width: 760px), (max-width: 950px) and (max-height: 520px)');
   function showInventorySection(section,focus=false){
@@ -3496,6 +3519,7 @@
     if(!shell)return;
     if(mobileHud.matches&&shell.dataset.mobileSection!==section)shell.querySelector('.op-body-grid').scrollTop=0;
     inventoryUI.mobileSection=section;
+    if(focus&&section==='detail'){const content=shell.querySelector('.op-detail-content');if(content)content.scrollTop=0;}
     shell.dataset.mobileSection=section;
     for(const link of shell.querySelectorAll('[data-inv-section]')){
       if(mobileHud.matches&&link.dataset.invSection===section)link.setAttribute('aria-current','true');
@@ -3510,6 +3534,8 @@
   function finishInventoryRender(body,observeGrid){
     showInventorySection(inventoryUI.mobileSection);
     layoutInventoryDetail();
+    body.querySelector('.op-inventory-shell').toggleAttribute('data-visual-tab',inventoryUI.tab==='visual');
+    syncEquipButton();
     inventoryGridObserver?.disconnect();
     if(observeGrid){
       inventoryGridObserver=new ResizeObserver(scheduleInventoryGrid);
@@ -3522,7 +3548,7 @@
   function layoutInventoryDetail(){
     const wrap=$('inventory-detail')?.querySelector('.op-detail-wrap');if(!wrap)return;
     const content=document.createElement('div'),actions=document.createElement('footer');content.className='op-detail-content';actions.className='op-detail-actions';
-    for(const child of [...wrap.children]){if(child.matches('.op-detail-head'))continue;(child.matches('.op-action,.op-item-actions,.op-comparison,.op-bottom-actions,.op-sell-line')?actions:content).append(child);}
+    for(const child of [...wrap.children]){if(child.matches('.op-detail-head'))continue;(child.matches('.op-action,.op-item-actions,.op-bottom-actions,.op-sell-line')?actions:content).append(child);}
     wrap.append(content,actions);
     for(const button of actions.querySelectorAll('.op-action'))if(!button.querySelector('.inv-ui-icon')){const icon=button.hasAttribute('data-unequip')?'remove':button.hasAttribute('data-inv-lock')?(invSelected()?.item?.locked?'unlock':'lock'):button.hasAttribute('data-inv-use-potion')?'heart':button.hasAttribute('data-open-imbue')||button.dataset.panel==='forge'?'forge':'equip';button.insertAdjacentHTML('afterbegin',inventoryIcon(icon));}
     refreshInventoryComparison();MareUI.upgrade(wrap);
@@ -3540,6 +3566,7 @@
   function scheduleInventoryGrid(){
     cancelAnimationFrame(inventoryGridFrame);
     inventoryGridFrame=requestAnimationFrame(()=>{
+      if(guide.minimized())return;
       if(currentPanel!=='inventory'||inventoryUI.tab==='visual'||$('panelOverlay').classList.contains('hidden')){inventoryGridObserver?.disconnect();return;}
       if(inventoryUI.pageSize===inventoryGridLayout().pageSize)return;
       const active=document.activeElement,id=active?.id,start=active?.selectionStart,end=active?.selectionEnd;
@@ -5350,6 +5377,13 @@ $('gameFrame').appendChild(targetHud);
   chatWindow.innerHTML='<div class="floating-title"><span>◈ CANAL DO PORTO <small>· ANOTAÇÕES LOCAIS</small></span><button type="button" data-close-window="chat" aria-label="Fechar canal">×</button></div>';
   journal.parentNode.removeChild(journal);chatWindow.appendChild(journal);
   document.querySelector('.dashboard').appendChild(chatWindow);floating.chat=chatWindow;
+  if(!ONLINE_GAME){
+    const logNode=$('gameLog'),latest=document.createElement('button');
+    latest.type='button';latest.className='port-chat-latest';latest.textContent='Voltar às recentes';latest.hidden=true;
+    logNode.before(latest);
+    logNode.addEventListener('scroll',()=>{latest.hidden=logNode.scrollHeight-logNode.clientHeight-logNode.scrollTop<=32;},{passive:true});
+    latest.addEventListener('click',()=>{logNode.scrollTop=logNode.scrollHeight;});
+  }
   floating.status.id='floatingStatus';floating.expedition.id='floatingExpedition';
   const journey=document.createElement('section');journey.id='journeyHud';journey.className='journey-hud';
   journey.innerHTML='<button class="journey-heading" id="journeyToggle" aria-expanded="true">⌖ <span>Diário de bordo</span><span class="journey-chevron">−</span></button><div class="journey-content"><small id="journeyChapter">Contratos do porto</small><strong id="journeyTitle">Uma nova travessia</strong><div class="journey-track"><i id="journeyFill"></i></div><div class="journey-footer"><span id="journeyProgress">0 / 6</span><button id="journeyAction" data-panel="contracts">Ver contrato</button></div></div>';
@@ -5459,9 +5493,11 @@ $('gameFrame').appendChild(targetHud);
     if(chatButton){
       chatButton.classList.toggle('is-open',chatOpen);
       chatButton.setAttribute('aria-expanded',String(chatOpen));
+      chatButton.setAttribute('aria-label',chatOpen?'Recolher canal (L)':'Abrir canal (L)');
       if(kind==='chat'&&mobileHud.matches&&!open&&wasOpen&&el.contains(document.activeElement))chatButton.focus({preventScroll:true});
     }
     document.body.classList.toggle('chat-open',chatOpen);
+    if(open&&!wasOpen)MareUI.restoreWindows();
     if(kind==='chat'&&open&&!wasOpen){if(innerWidth<=640)window.MareCharacterHUD?.close();socialUI?.chatOpened();}
   }
 
@@ -5470,17 +5506,93 @@ function applySceneHudLayout(){
   window.MareCharacterHUD?.close();
   toggleFloating('status', false);
   toggleFloating('expedition', false);
-  toggleFloating('chat', window.innerWidth>=1000);
+  toggleFloating('chat',MarePlayerHub.getPreferences().chatExpanded??window.innerWidth>=1000);
   document.body.classList.toggle('hunt-hud-layout', inHunt);
   $('journeyHud').classList.toggle('hidden',scene==='battlefield');
   syncExpeditionLauncher();
+  queueMicrotask(()=>{if(guideReady)showGuideWhenReady();});
 }
 
   // Hand off to the requested window; closing it must reveal the playfield.
   floating.expedition.addEventListener('click',e=>{if(e.target.closest('[data-panel],#huntRoute'))toggleFloating('expedition',false);},true);
-  $('chatCornerToggle').addEventListener('click',()=>toggleFloating('chat'));
+  let guideReady=false;
+  const guide=MareKaizokuGuide.mount({
+    preferences:MarePlayerHub.getPreferences,
+    save:MarePlayerHub.saveInterface,
+    syncModals:MareUI.syncModals,
+    clearKeys:()=>keys.clear(),
+    close:entry=>{if(currentPanel&&currentPanel===entry?.panel)closePanel();},
+    autoOffer:()=>guideReady&&!!game&&scene==='lobby'&&!currentPanel&&!dungeonRun&&!impelRun&&
+      !document.querySelector('.confirmation-overlay')&&!window.MareColiseuUI?.combatLocked?.()&&
+      (!ONLINE_GAME||(ONLINE_GAME.controlled&&ONLINE_GAME.data?.online.world?.mapId==='lobby'&&ONLINE_GAME.data?.online.combat?.status!=='active')),
+    helpVisible:id=>{
+      if(['friends','messages','mail','trade'].includes(id))return socialAvailable();
+      if(id==='market')return marketAvailable();
+      if(id==='premium')return !!kairosekiStatus();
+      if(id==='crew'||id==='professional')return crewAvailable();
+      if(id==='party')return partyContext().available;
+      if(id==='weekly'||id==='blades')return !$(id==='weekly'?'weeklyBossMenu':'swordEventMenu').hidden;
+      if(['valley','kingdom','coliseu','referral'].includes(id))return !!ONLINE_GAME;
+      return true;
+    },
+    steps:()=>{
+      const island=MareKaizokuGuide.recommend(MareArchipelago,game.level);
+      const canShowHunt=scene==='hunt'&&!impelRun&&!dungeonRun;
+      return [
+        {id:'map',panel:'map',island,target:island?'[data-island="'+island.id+'"]':'#voyageRegionTabs',title:'Comece por aqui',
+          copy:'Use o **Mapa do Arquipélago** para encontrar XP e itens.'+(island?' Para seu nível, procure **'+island.name+'**.':' Confira os níveis de entrada das ilhas.')},
+        {id:'travel',panel:'map',island,target:'[data-travel-island]|#voyageRegionTabs',title:'Escolha seu destino',
+          copy:island?'Veja o nível de entrada, os inimigos e os drops. Quando estiver pronto, escolha **Viajar para '+island.name+'**.':'Selecione uma ilha para conferir os requisitos de viagem.'},
+        {panel:canShowHunt?null:'map',target:canShowHunt?'#autoToggle':'#dialogTitle',title:'Sua caçada',
+          copy:'Em uma ilha de caçada, use **AUTO-CAÇADA** para buscar inimigos. Acompanhe sua vida na barra de **HP**.'},
+        {panel:'inventory',target:'#inventory-bag [data-item]|#inventory-bag|#dialogTitle',title:'Equipe suas melhorias',
+          copy:'Selecione um item na **Mochila** para abrir **Detalhes**. Compare o poder e os atributos com o equipamento atual antes de escolher **Equipar**.'},
+        {panel:'myprofile',target:'[data-profile-tab="gear"]|#dialogTitle',title:'Conheça seu personagem',
+          copy:'Consulte seus equipamentos em **Meu Perfil**. Em **Personagem**, distribua os pontos de atributos disponíveis e confira a prévia antes de confirmar.'},
+        {panel:'forge',target:'.forge2-tabs button|#dialogTitle',title:'Fortaleça seus equipamentos',
+          copy:'Na **Forja das Correntes**, escolha o equipamento que quer melhorar. Confira os materiais e o custo antes de confirmar.'},
+        {panel:'contracts',target:'.contracts-tabs button|#dialogTitle',title:'Acompanhe seus objetivos',
+          copy:'Use o **Quadro de Contratos** para conferir metas, acompanhar o progresso e resgatar recompensas.'},
+        {target:'#hudVisibilityToggle',title:'Organize sua tela',
+          copy:'Use **↓** para recolher a HUD e **↑** para restaurá-la. O **Canal** tem seu próprio controle de abertura.'},
+      ];
+    },
+    navigate:entry=>{
+      if(!entry.panel){if(currentPanel)closePanel();return;}
+      if(currentPanel!==entry.panel)openPanel(entry.panel);
+      if(entry.island&&currentPanel==='map'){
+        voyageUI={region:entry.island.region,selected:entry.id==='travel'?entry.island.id:null};
+        renderPanel();
+      }
+      if(currentPanel==='inventory'&&inventoryUI.tab!=='visual')showInventorySection('bag');
+    },
+  });
+  const hudApp=$('app');
+  const hudOrganizer=$('hudLayoutDone');
+  for(const [id,label] of [['hudProfileBlock','perfil'],['mainMenu','menu principal'],['hudActionBlock','habilidades e consumíveis']]){
+    const handle=document.createElement('button');
+    handle.type='button';handle.className='hud-move-handle';handle.textContent='↕';
+    handle.setAttribute('aria-label','Mover '+label);
+    handle.setAttribute('aria-keyshortcuts','Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight');
+    $(id).append(handle);
+  }
+  function finishHudOrganization(){
+    delete hudApp.dataset.hudOrganizing;$('hudVisibilityToggle').focus({preventScroll:true});
+  }
+  hudOrganizer.addEventListener('click',finishHudOrganization);
+  $('hudVisibilityToggle').addEventListener('click',()=>{if(guide.minimized())delete hudApp.dataset.hudOrganizing;});
+  document.addEventListener('click',event=>{
+    const action=event.target.closest('[data-guide-open],[data-guide-replay],[data-hud-organize],[data-hud-reset]');
+    if(!action||!game)return;
+    if(action.hasAttribute('data-guide-replay')){closePanel();guide.start();}
+    if(action.hasAttribute('data-guide-open'))guide.directory(currentPanel==='character'?(characterTab==='status'?'character':characterTab):currentPanel);
+    if(action.hasAttribute('data-hud-reset')){MareUI.resetWindowPositions();toast('Posições da HUD restauradas.');}
+    if(action.hasAttribute('data-hud-organize')){closePanel();hudApp.dataset.hudOrganizing='';hudOrganizer.focus({preventScroll:true});}
+  });
+  const saveChatState=()=>MarePlayerHub.saveInterface({chatExpanded:floating.chat.classList.contains('hud-open')});
+  $('chatCornerToggle').addEventListener('click',()=>{toggleFloating('chat');saveChatState();});
   document.querySelectorAll('[data-hud]').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.hud==='status'?openPanel('character'):toggleFloating(btn.dataset.hud)));
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-close-window]');if(b)toggleFloating(b.dataset.closeWindow,false);});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-close-window]');if(b){toggleFloating(b.dataset.closeWindow,false);if(b.dataset.closeWindow==='chat')saveChatState();}});
   // Indicadores compactos mantêm informações críticas legíveis com as janelas fechadas.
   function updateBoostHud(premium){
     const online=ONLINE_GAME?.data?.online,contract=online?.contracts;
@@ -5651,7 +5763,7 @@ function applySceneHudLayout(){
     const d=getDerived(candidate,null);candidate.hp=Math.min(d.maxHP,Math.max(1,candidate.hp));candidate.energy=Math.min(d.maxEnergy,Math.max(0,candidate.energy));
     try{const saved=MareCharacterAppearance.commit(candidate,creationAppearanceDraft,next=>{if(DEV_ACTIVE)next.devSandbox=true;localStorage.setItem(STORAGE_KEY,JSON.stringify(next));return true;});if(!saved)return;game=saved;}
     catch{$('creationError').textContent='Não foi possível salvar. Suas escolhas continuam aqui; tente novamente.';return;}
-    startGame();
+    startGame();showGuideWhenReady();
   }
   $('createCharacter').addEventListener('click',()=>{if(creationStep!==3)return;showConfirmation('Pronto para partir?',$('characterName').value.trim()+' · '+classes[selectedClass].name+' · '+MareCharacterAppearance.choices.gender[creationAppearanceDraft.gender]+'. Sua aparência será salva com o personagem.',finishCreation,'COMEÇAR AVENTURA',false);});
   $('characterName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(creationStep===1)$('nextToClass').click();else if(creationStep===2)$('nextToAppearance').click();else $('createCharacter').click();}});
@@ -5823,7 +5935,7 @@ function applySceneHudLayout(){
       return;
     }
     b=e.target.closest('[data-fruit-register]');if(b){registerFruit(b.dataset.fruitRegister);return;}
-    b=e.target.closest('[data-equip]');if(b){equipItem(b.dataset.equip);return;}
+    b=e.target.closest('[data-equip]');if(b){if(!b.disabled)void equipSelectedItem(b.dataset.equip);return;}
     b=e.target.closest('[data-unequip]');if(b){unequip(b.dataset.unequip);return;}
     b=e.target.closest('[data-sell]');if(b){sellItem(b.dataset.sell);return;}
     b=e.target.closest('[data-forge-tab]');if(b){forgeUI.tab=b.dataset.forgeTab;forgeUI.page=0;renderPanel();return;}
@@ -6076,11 +6188,13 @@ function applySceneHudLayout(){
   });
 
   window.addEventListener('keydown',(e)=>{
-    if(cobyDialog.open||e.target===cobyTrigger&&[' ','Enter'].includes(e.key))return;
+    if(cobyDialog.open||e.target===cobyTrigger&&[' ','Enter'].includes(e.key)||e.target.closest('#kaizokuGuide')||([' ','Enter'].includes(e.key)&&e.target.closest('#hudVisibilityToggle,#hudLayoutDone,.hud-move-handle')))return;
     if(e.key==='F9'&&DEV_ACTIVE){e.preventDefault();paperDollDebug=!paperDollDebug;return;}
     if([' ','Enter'].includes(e.key)&&document.activeElement?.matches('[data-headgear-visibility]'))return;
     const isTyping=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable;
     if(e.key==='Escape'){
+      if(guide.minimized())return;
+      if(hudApp.hasAttribute('data-hud-organizing')){finishHudOrganization();return;}
       if(!$('socialQuickMenu').classList.contains('hidden')){e.preventDefault();$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');$('socialMenuTrigger').focus();return;}
       if(!$('startOverlay').classList.contains('hidden'))return;
       if(!$('characterQuickMenu').classList.contains('hidden')){e.preventDefault();closeCharacterMenu(true);return;}
@@ -6113,7 +6227,8 @@ function applySceneHudLayout(){
     if(isTyping||!game||!session||!$('startOverlay').classList.contains('hidden'))return;
     if(e.key==='F8'&&MareDev.ENABLED){e.preventDefault();openPanel('dev');return;}
     const k=e.key.toLowerCase();
-    if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&!currentPanel&&!activeQuickMenu){e.preventDefault();keys.add(k);if(scene==='hunt'&&autoPlay){autoPlay=false;updateUI();}return;}
+    if(guide.minimized()&&['i','m','p','f','c','l','o'].includes(k))return;
+    if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&(!currentPanel||guide.minimized())&&(!activeQuickMenu||guide.minimized())){e.preventDefault();keys.add(k);if(scene==='hunt'&&autoPlay){autoPlay=false;updateUI();}return;}
     if(['i','m','p','o','f','c','1','2','3','t','q',' '].includes(k))e.preventDefault();
     if(['h','j','k'].includes(k)){if(e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();if(e.repeat||currentPanel||document.querySelector('.confirmation-overlay'))return;if(k==='k')castHakiKing();else toggleHaki(k==='h'?'armament':'observation');return;}
     if(k==='i'){openPanel('inventory');return;}
@@ -6121,9 +6236,9 @@ function applySceneHudLayout(){
     if(k==='f'){openPanel('forge');return;}
     if(k==='c'){openPanel('contracts');return;}
     if(k==='p'){if(!currentPanel)toggleCharacterMenu();return;}
-    if(k==='l'){e.preventDefault();toggleFloating('chat');return;}
+    if(k==='l'){e.preventDefault();toggleFloating('chat');saveChatState();return;}
     if(k==='o'){toggleFloating('expedition');return;}
-    if(currentPanel)return;
+    if(currentPanel&&!guide.minimized())return;
     if(k==='t'){void toggleZoanTransform();return;}
     if(['1','2','3'].includes(k)){if(!e.repeat)void useFruitSkill(true,k);return;}
     if(k==='4'||k==='5'){if(!e.repeat)useSkill(Number(k)-4,true);return;}
@@ -6159,8 +6274,16 @@ function applySceneHudLayout(){
   const previous=loadGame();if(previous){game=previous;clearExpansion();let d=getDerived();game.hp=clamp(Number(game.hp)||1,0,d.maxHP);game.energy=clamp(Number(game.energy)||0,0,d.maxEnergy);startGame();toast('Bem-vindo de volta, '+game.name+'!','good');}else{$('startOverlay').classList.remove('hidden');openCreation();$('characterName').focus();}
   }
   loading?.finish();
+  function showGuideWhenReady(){
+    if(!game)return false;
+    $('hudVisibilityToggle').hidden=false;
+    MareUI.restoreWindows();
+    return guide.offer();
+  }
+  guideReady=true;
+  const guideOffered=showGuideWhenReady();
   const enteringCharacter=ONLINE_GAME?.data?.character;
-  if(enteringCharacter&&/^\/game\/?$/.test(location.pathname)&&ONLINE_GAME.controlled&&
+  if(!guideOffered&&!guide.minimized()&&enteringCharacter&&/^\/game\/?$/.test(location.pathname)&&ONLINE_GAME.controlled&&
     scene==='lobby'&&ONLINE_GAME.data.online.world?.mapId==='lobby'&&!currentPanel&&
     !MarePlayerHub.welcomeHidden(enteringCharacter.id)){
     openMorganJournal('welcome');
