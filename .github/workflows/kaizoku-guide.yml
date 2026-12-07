@@ -5,6 +5,9 @@ on:
       - 'kaizoku-guide.*'
       - 'tests/kaizoku-guide*'
       - '.github/workflows/kaizoku-guide.yml'
+concurrency:
+  group: kaizoku-guide-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

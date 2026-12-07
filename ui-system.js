@@ -520,10 +520,13 @@
 
   const windowHandles='.dialog-header,.creation-top,.ui-window-header,.confirmation-card > header,.forge-presentation-eyebrow,.op-topbar,.floating-title,#characterPoster .wanted-sheet,.hud-move-handle';
   const windowSurfaces='.dialog,.creation-dialog,.ui-window,.confirmation-card,.forge-presentation,#floatingChat,#floatingExpedition,#floatingStatus,#characterPoster,#hudProfileBlock,#mainMenu,#hudActionBlock';
-  const windowStorageKey='mare-partida-hud-positions-v1';
-  let panelPositions={};
-  try{const saved=JSON.parse(localStorage.getItem(windowStorageKey));if(saved&&typeof saved==='object')panelPositions=saved;}catch{}
+  let panelPositions={},positionsLoaded=false;
   let positionObserver;
+  function loadWindowPositions(){
+    if(positionsLoaded||!root.MarePlayerHub)return;
+    panelPositions=root.MarePlayerHub.readHudPositions();
+    positionsLoaded=true;
+  }
   let activeDrag=null,lastPanelKey=null;
   function arrangement(){
     if(!matchMedia('(max-width: 760px), (max-width: 950px) and (max-height: 520px)').matches)return 'desktop';
@@ -535,10 +538,10 @@
     return surface.id?arrangement()+'/block/'+surface.id:null;
   }
   function saveWindowPositions(){
-    try{localStorage.setItem(windowStorageKey,JSON.stringify(panelPositions));}catch{}
+    root.MarePlayerHub?.saveHudPositions(panelPositions);
   }
   function resetWindowPositions(){
-    panelPositions={};saveWindowPositions();
+    positionsLoaded=true;panelPositions={};saveWindowPositions();
     document.querySelectorAll(windowSurfaces).forEach(surface=>{surface.style.translate='';});
     lastPanelKey=null;syncWindowPosition();
   }
@@ -547,6 +550,7 @@
     return {x:Number.isFinite(x)?x:0,y:Number.isFinite(y)?y:0};
   }
   function windowPosition(surface){
+    loadWindowPositions();
     const key=windowKey(surface);
     const saved=key&&panelPositions[key];
     if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))return saved;
@@ -629,6 +633,7 @@
       moveSurfaces(dragStart(group?groupSurfaces():[surface]),direction[0]*16,direction[1]*16);saveWindowPositions();
     },true);
     const restore=()=>{
+      loadWindowPositions();
       document.querySelectorAll(windowSurfaces).forEach(surface=>{
         const key=windowKey(surface);
         if(!visible(surface)||(!surface.style.translate&&!panelPositions[key]))return;
