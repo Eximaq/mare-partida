@@ -8,7 +8,7 @@ import {sendOfficialMail} from './mail.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicPartyAttackPoses,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicPartyAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {activitySeenSql} from './activity-presence.js';
@@ -91,8 +91,8 @@ export async function lockGodValley(c:PoolClient,id:string,input?:{action:string
  return eventId??null;
 }
 
-async function touch(c:PoolClient,id:string,sessionId?:string){
- if(!sessionId)return;
+export async function touchGodValleyPresence(c:PoolClient,id:string,sessionId?:string){
+ if(!sessionId||!await godValleyAvailable(c))return;
  await c.query(`UPDATE mare_game.god_valley_members m SET last_seen=clock_timestamp()
   WHERE m.character_id=$1 AND m.left_at IS NULL AND m.last_seen<clock_timestamp()-interval '2 seconds'
   AND EXISTS(SELECT 1 FROM mare_game.god_valley_events e WHERE e.id=m.event_id AND e.state->>'phase' IN ('registration','active'))
@@ -123,13 +123,27 @@ async function roster(c:PoolClient,eventId:string){
 /** Batch the session -> account -> character order. Bounded row-lock waiting
  * lets snapshot readers finish instead of requiring all participant accounts
  * to be idle simultaneously. Commands waiting for the room trigger retry. */
-async function lockMembers(c:PoolClient,members:any[]){
+async function lockMembers(c:PoolClient,members:any[],options:{transition?:boolean}={}){
  const sessions=[...new Set(members.map(m=>m.session_id).filter(Boolean))].sort();
  const accounts=[...new Set(members.map(m=>m.account_id))].sort();
  const ids=members.map(m=>m.character_id).sort();
+ // Full-state readers legitimately hold authorization locks for more than a
+ // combat tick. Only start/settle may wait longer for their member batch;
+ // keep this below PostgreSQL's ordinary 1 s deadlock probe so the worker
+ // yields to a command waiting on this room instead of extending the cycle.
+ if(options.transition)await c.query("SET LOCAL lock_timeout='750ms'");
  if(sessions.length&&(await c.query('SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[sessions])).rowCount!==sessions.length)throw new AuthFault(409,'party_member_busy');
  if(accounts.length&&(await c.query('SELECT id FROM mare_game.accounts WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[accounts])).rowCount!==accounts.length)throw new AuthFault(409,'party_member_busy');
- if(ids.length&&!(await c.query('SELECT bool_and(pg_try_advisory_xact_lock(hashtextextended(id,1296126533))) locked FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids])).rows[0].locked)throw new AuthFault(409,'party_member_busy');
+ if(ids.length){
+  // A committing reader can release its authorization rows before PostgreSQL
+  // finishes releasing its transaction advisory locks. Transitions must queue
+  // for that final cleanup under the same bound instead of abandoning the room.
+  if(options.transition)await c.query('SELECT pg_advisory_xact_lock(hashtextextended(id,1296126533)) FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids]);
+  else if(!(await c.query('SELECT bool_and(pg_try_advisory_xact_lock(hashtextextended(id,1296126533))) locked FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids])).rows[0].locked)throw new AuthFault(409,'party_member_busy');
+ }
+ // A failed acquisition aborts the transaction and tickGodValley rolls it
+ // back. On success restore the ordinary bound before simulation or writes.
+ if(options.transition)await c.query("SET LOCAL lock_timeout='100ms'");
 }
 
 export async function assertGodValleyAllowed(c:PoolClient,id:string,action:string){
@@ -299,13 +313,13 @@ function publicActor(actor:any,room:any,now:Date){
   hp:Math.max(0,actor.battle.hp),maxHp:actor.maxHp??actor.stats.maxHP,
   energy:Math.max(0,actor.battle.energy),maxEnergy:actor.maxEnergy??actor.stats.maxEnergy,connected:actor.connected!==false,
   world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId),action:pose?'attack':'idle',
-  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,
+  fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),
   haki:actor.battle.hakiRuntime?{active:actor.battle.hakiRuntime.active,eyeFX:actor.battle.hakiRuntime.eyeFX,dodgeFX:actor.battle.hakiRuntime.dodgeFX,kingFX:actor.battle.hakiRuntime.kingFX,kingOrigin:actor.battle.hakiRuntime.kingOrigin}:null,
   respawnAt:actor.diedAt==null?null:actor.diedAt+R.policy.respawnSeconds*1000,protectedUntil:actor.protectedUntil??null};
 }
-export async function readGodValley(c:PoolClient,id:string,sessionId?:string){
+export async function readGodValley(c:PoolClient,id:string,sessionId?:string,options:{readOnly?:boolean}={}){
  if(!await godValleyAvailable(c))return null;
- await touch(c,id,sessionId);
+ if(!options.readOnly)await touchGodValleyPresence(c,id,sessionId);
  const context=(await c.query(`WITH today AS(SELECT 'god-valley:'||to_char(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') edition_id)
   SELECT clock_timestamp() AS now,ch.faction_id,COALESCE(wallet.balance,0) AS coins,
   e.id AS event_id,e.edition_id,e.room_index,e.state,m.faction_id AS registered_faction,m.left_at,
@@ -358,7 +372,7 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  if(ready.length!==R.policy.capacityTotal||factions.some(f=>ready.filter(m=>m.faction_id===f).length!==R.policy.capacityPerFaction)||ready.some(m=>!m.connected||!m.available||m.current_faction_id!==m.faction_id)){
   room.phase='cancelled';room.cancelReason='god_valley_roster_incomplete';return;
  }
- await lockMembers(c,ready);
+ await lockMembers(c,ready,{transition:true});
  ready=(await roster(c,room.id)).filter(m=>!m.left_at);
  if(ready.length!==R.policy.capacityTotal||ready.some(m=>!m.connected||!m.available||m.current_faction_id!==m.faction_id)){
   room.phase='cancelled';room.cancelReason='god_valley_roster_incomplete';return;
@@ -440,7 +454,7 @@ async function advanceRoom(c:PoolClient,row:EventRow,now:Date){
    if(end-room.tick>1000){room.tick=end-200;for(const a of Object.values(room.actors) as any[]){const auto=a.battle.auto;E.cancel(a.battle);a.battle.auto=auto;}}
    C.step(room,end,(id:string)=>connected.get(id)===true,{nav:maps().navigation(mapId)});
    await consumePotions(c,room,members,now);
-   if(now.getTime()>=room.endsAt){await lockMembers(c,members.filter(m=>!m.left_at));await settle(c,room,now);}
+   if(now.getTime()>=room.endsAt){await lockMembers(c,members.filter(m=>!m.left_at),{transition:true});await settle(c,room,now);}
    else await projectActors(c,room,now);
   }
   await save(c,room,now);

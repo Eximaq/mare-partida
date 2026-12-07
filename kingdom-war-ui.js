@@ -63,8 +63,10 @@
     const arena=dialog.querySelector('.war-arena'),canvas=arena.querySelector('canvas'),ctx=canvas.getContext('2d');
     const presentation=root.MareKingdomWarPresentation?.create();
     let data=null,session=null,selected='loguetown',mode='',selectedIds=new Set(),sending=false,flight=null,received=0,refreshAfter=0,readyFor=null,openedArena=null,view='map',drawerExpanded=false;
-    let priorMap='',priorOrders='',priorRank='',priorTeams='',doll=null,raf=0,portraitPainter=null,portraitRenderer=null,portraitFrame=0;
+    let priorMap='',priorOrders='',priorRank='',priorTeams='',doll=null,raf=0,portraitPainter=null,portraitRenderer=null,portraitFrame=0,actorPresentation=null;
     let preparingFor=null,cameraMode=root.matchMedia('(max-width: 600px)').matches?'follow':'overview',environmentPaused=false;
+    const warmedForms=new Set();
+    const reducedMotion=root.matchMedia('(prefers-reduced-motion: reduce)');
     const elapsed=()=>data?data.now+Math.max(0,performance.now()-received):0;
     const seconds=until=>Math.max(0,Math.ceil((until-elapsed())/1000));
     const tempo=until=>{const s=seconds(until);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');};
@@ -279,21 +281,48 @@
       const target=active.id;readyFor=target;
       if(!await send({op:'ready',target})&&readyFor===target)readyFor=null;
     }
+    function drawArenaFruitEffects(ctx,layer,actors){
+      if(!actors.some(a=>a.sampledFruit))return;
+      const targets=actors.map(a=>({...a,...a.hero,alive:a.hp>0}));
+      for(const actor of targets){
+        const visual=actor.sampledFruit;
+        if(visual&&actor.hp>0){
+          if(visual.advanced)root.MareRankA?.draw(ctx,visual.advanced,visual.now,targets,layer,actor);
+          root.MarePeerFruitArt?.draw(ctx,visual,actor,targets,layer);
+        }
+      }
+    }
     function drawArena(){
       raf=0;
       const active=data?.arena;
       if(!dialog.open||view!=='map'||!active||doc.hidden)return;
-      doll??=root.MarePaperDoll96Lobby?.create({onChange:()=>{}});
+      const now=performance.now(),seconds=elapsed()/1000;
+      doll??=root.MarePaperDoll96Lobby?.create({sharedLobby:true,onChange:()=>{}});
+      actorPresentation??=root.MareKingdomWarPresentation?.createActors?.();
+      actorPresentation?.update(active,received,data.now);
+      const shown=actorPresentation?{...active,actors:actorPresentation.sample(now)}:active;
       const visible=new Set((active.actors??[]).filter(a=>a.hp>0).map(a=>active.id+':'+a.id));
-      presentation?.draw(ctx,active,elapsed()/1000,{width:canvas.width,height:canvas.height,
+      presentation?.draw(ctx,shown,seconds,{width:canvas.width,height:canvas.height,
         cssWidth:canvas.clientWidth||canvas.getBoundingClientRect().width||canvas.width,
-        mode:cameraMode,selfId:data.me?.id,paused:environmentPaused,drawActor:(ctx,a)=>{
-        const {x,y,direction,moving}=a.hero,pose=a.pose,progress=pose?Math.max(0,Math.min(.99,(elapsed()-pose.startedAt)/(pose.duration*1000))):0;
+        mode:cameraMode,selfId:data.me?.id,paused:environmentPaused,drawEffects:drawArenaFruitEffects,drawActor:(ctx,a)=>{
+        const {x,y,direction,moving}=a.hero,age=a.pose?.elapsed??(seconds-(a.pose?.startedAt??0)/1000);
+        const pose=a.pose&&age>=0&&age<a.pose.duration?a.pose:null,progress=pose?Math.min(.999,age/pose.duration):null;
         const action=pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):moving?'walk':'idle';
-        const facing=({left:'west',right:'east',back:'north',front:'south'})[pose?.direction??direction];
+        const facing=({left:'west',right:'east',back:'north',front:'south'})[pose?.direction??direction]??(pose?.direction??direction);
         const peer={...a,id:active.id+':'+a.id,preferences:{hideHeadgear:a.hideHeadgear}};
-        const form=a.transformed&&root.MareZoanArt?.draw(ctx,a.fruitId,x,y,{action:pose?'attack':moving?'walk':'idle',direction:pose?.direction??direction,time:elapsed()/1000,progress:pose?progress:null});
-        if(!form)doll?.drawPeer(ctx,peer,{scene:'hunt',action,direction:facing,time:elapsed()/1000,progress,weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,skillIndex:pose?.skillIndex,classId:a.classId,x,y});
+        const formKey=root.MareSpriteCombatV2?.fruits[a.fruitId],formEntry=root.MareSpriteCombatV2Data?.[formKey];
+        const formScale=formKey==='tori'?104/64:['uma','inu'].includes(formKey)?74/48:formKey==='neko'?root.MareNeko.visuals.worldScale:formKey==='ushi'?root.MareUshi.visuals.worldScale:formKey==='wolf'?root.MareWolf.visuals.worldScale:formKey==='bison'?root.MareRankCExpansion.rules.bison.visuals.worldSize/64:1;
+        const baseBody=(c,bx,by)=>{
+          if(a.transformed&&formEntry&&root.MareZoanArt){
+            const visual={action:pose?(pose.action||(formKey==='uma'&&pose.special?'special':'attack')):moving?'walk':'idle',direction:pose?.direction??direction,time:pose?age:seconds,progress,scale:formScale*(formEntry.world_scale??1)};
+            return root.MareZoanArt.draw(c,a.fruitId,bx,by,visual)||visual.action!=='idle'&&
+              root.MareZoanArt.draw(c,a.fruitId,bx,by,{...visual,action:'idle',progress:null});
+          }
+          return doll?.drawPeer(c,peer,{scene:'hunt',action,direction:facing,time:pose?age:seconds,progress,weaponless:pose?.weaponless,freeHandPower:pose?.weaponless,skillIndex:pose?.skillIndex,classId:a.classId,upcoming:a.nextAttack,clipStartedAt:pose?.startedAt,x:bx,y:by});
+        };
+        const body=(c,bx,by)=>root.MarePeerFruitArt?root.MarePeerFruitArt.drawBody(c,a.sampledFruit,{...a,x,y},baseBody,bx,by):baseBody(c,bx,by);
+        const auraScale=a.transformed&&formEntry?Math.max(.65,Math.min(2.5,(formEntry.world_header_height||formEntry.worldHeight*(formEntry.world_scale||1)||96)/96)):1;
+        if(body(ctx,x,y)!==false)root.MareFruitBodyAura?.draw(ctx,a.fruitId,x,y,seconds,auraScale,body,{reduced:reducedMotion.matches});
         ctx.fillStyle='#0b1014';ctx.fillRect(x-34,y-124,68,7);
         ctx.fillStyle=a.side==='attack'?'#ef8272':'#8dc1ff';ctx.fillRect(x-34,y-124,68*Math.min(1,a.hp/a.maxHP),7);
         ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#111';ctx.lineWidth=4;
@@ -301,7 +330,7 @@
       }});
       if(active.phase==='loading')for(const a of active.preview??[]){
         const id=active.id+':'+a.id;visible.add(id);
-        doll?.drawPeer(ctx,{...a,id,preferences:{hideHeadgear:a.hideHeadgear}},{scene:'hunt',action:'idle',direction:'south',time:0,x:-1000,y:-1000});
+        doll?.drawPeer(ctx,{...a,id,preferences:{hideHeadgear:a.hideHeadgear}},{scene:'hunt',action:'idle',direction:a.side==='attack'?'east':'west',time:0,x:-1000,y:-1000});
       }
       doll?.retainPeers?.(visible);
       requestArenaFrame();
@@ -309,12 +338,23 @@
     async function read(){
       const s=root.MareGameSession,id=s?.data?.character?.id;
       if(!id||flight)return;
-      if(session!==s){session=s;data=null;readyFor=null;preparingFor=null;}
+      if(session!==s){session=s;data=null;readyFor=null;preparingFor=null;actorPresentation=null;}
       flight=s.api('/v1/characters/'+id+'/kingdom-war');
       try{
         const state=await flight;
         if(s!==root.MareGameSession||id!==s.data?.character?.id)return;
-        data=state;received=performance.now();render();
+        data=state;received=performance.now();
+        for(const actor of [...(state.arena?.actors??[]),...(state.arena?.preview??[])]){
+          const key=root.MareSpriteCombatV2?.fruits[actor.fruitId];
+          if(key&&!warmedForms.has(key)){warmedForms.add(key);root.MareSpriteCombatV2.preload(key);}
+          const effectKey='effects:'+actor.fruitId;
+          if(actor.fruitId&&!warmedForms.has(effectKey)){
+            warmedForms.add(effectKey);
+            if(root.MareRankA?.has(actor.fruitId))void root.MareRankA.preload(actor.fruitId);
+            void root.MarePeerFruitArt?.preload(actor.fruitId);
+          }
+        }
+        render();
         await acknowledgeReady();
       }catch(error){if(dialog.open&&!data)message.textContent=errors[error.code]||'Entre no modo online para acompanhar a guerra.';}
       finally{flight=null;}

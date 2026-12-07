@@ -10,6 +10,7 @@ import { Vault } from "./auth/vault.js";
 import { AuthService } from "./auth/service.js";
 import { createAuthHandler } from "./auth/routes.js";
 import { createHttpServer } from "./http.js";
+import { warmWorldCatalog } from "./world-warmup.js";
 
 async function main() {
   const config = readConfig(process.env);
@@ -71,6 +72,7 @@ async function main() {
       : {}),
   });
   try {
+    if (service) warmWorldCatalog();
     await simulations?.start();
     server.listen(config.port, config.host);
     await once(server, "listening");

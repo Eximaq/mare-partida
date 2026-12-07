@@ -32,6 +32,16 @@ test('server refuses fruit casts without range, energy, equipped fruit, or live 
  f.step(.5);const saved=structuredClone(f.b.fruit.cooldowns);f.E.combatStats(f.b,{...f.context(),fruitId:null});f.E.combatStats(f.b,f.context());assert.deepEqual(f.b.fruit.cooldowns,saved);assert(!f.cast('1'));
  f.b.hp=0;assert(!f.cast('2'));assert(!f.E.fruitTransform(f.b,true,f.context()));
 });
+test('cancelling a real Mato mark clears its persisted expiry and visual history while preserving cooldown',()=>{
+ const f=fixture('akuma_mato_mato');f.b.energy=1000;
+ assert.ok(f.cast('2'));f.step(.3);
+ assert.equal(f.m.hasMatoMark,true);assert.ok(f.m.matoMarkUntil>f.context().now);
+ const cooldowns=structuredClone(f.b.fruit.cooldowns);
+ f.E.cancel(f.b);
+ assert.equal(f.m.hasMatoMark,undefined);assert.equal(f.m.matoCharges,undefined);
+ assert.equal(f.m.matoMarkUntil,undefined,'cancel must retain the original complete target cleanup');
+ assert.equal(f.b.fruit.lowerHistory,undefined);assert.deepEqual(f.b.fruit.cooldowns,cooldowns);
+});
 test('Bari acquires a target before charging energy or starting cooldown on the server',()=>{
  for(const key of ['1','3']){
   const f=fixture('akuma_bari_bari'),range=4*require('../../lobby-map-data.js').tileSize;
@@ -176,14 +186,14 @@ test('confirmed fruit animations survive a late solo combat snapshot',()=>{
 });
 test('the server identifies the body animation for short Zoan skills at their actual release',()=>{
  const ui=require('../../apps/account-client/game-ui.js');
- for(const id of ['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund']){
+ for(const [id,action] of [['akuma_tori_albatroz','attack'],['akuma_uma_uma','special'],['akuma_inu_dachshund','attack']] as const){
   const f=fixture(id);
   assert(f.E.fruitTransform(f.b,true,f.context()));
   assert(f.cast(A.activeSkills(id)[0].key),id);
   assert.equal(ui.fruitCastPose(f.b,f.context().now),null,id);
   f.step(.05);
   const now=f.context().now;
-  assert.deepEqual(ui.fruitCastPose(f.b,now),{fruitId:id,direction:'right',startedAt:now,duration:.75,weaponless:false},id);
+  assert.deepEqual(ui.fruitCastPose(f.b,now),{fruitId:id,action,direction:'right',startedAt:now,duration:.75,weaponless:false},id);
   assert.equal(ui.fruitCastPose({...f.b,fruit:{...f.b.fruit,transformed:false}},now),null,id);
  }
 });

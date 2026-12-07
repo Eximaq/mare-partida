@@ -59,7 +59,7 @@ function fixture({living=true,mapId='quest-dungeons'}={}){
   if(living)box.MareBossArenaLiving=renderer;
   vm.createContext(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
-  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawWorld','drawLobbyHarborSilhouette','enterBossDungeon'].map(entry).join('\n'),box,{filename:'game-boss-arena-entrypoints.js'});
+  vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette','enterBossDungeon'].map(entry).join('\n'),box,{filename:'game-boss-arena-entrypoints.js'});
   return {box,ctx,renderer,props,requested,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value,reject=false){artState=value;rejectPreparation=reject;},setMap(value){mapId=value;}};
 }

@@ -267,7 +267,8 @@ function create({index={schema:'female-shared-base-v1',recoveredLayers:[]},baseI
   let helmetForeground;
   let nativeHelmetSnapshot;
   const preserveAtomicHelmet=r.atomic&&r.source.southBladeHead?.kind==='daggers'&&r.nativeHeadgear!=null;
-  const renderNative=(...args)=>{
+  const renderNative=(source,...rest)=>{
+   const args=[r.atomic?source:{...source,sharedFemaleIdentity:true},...rest];
    if(r.nativeHeadgear==null||!frontHairVisibility.get(parts.hairFront)&&!preserveAtomicHelmet)return renderSource(...args);
    const captured=nativeHelmetForeground(record,frame,snapshot=>{nativeHelmetSnapshot=snapshot;return renderSource(...args);});helmetForeground=captured.foreground;return captured.result;
   };

@@ -4,6 +4,13 @@ const assert=require('node:assert/strict');
 const {make,cv}=require('./rework-integration-support.cjs');
 const path=require('node:path');
 const root=process.env.HD_PUBLISHED_ROOT||path.resolve(__dirname,'..');
+// The historical outfit API and the current female world renderer have
+// separate contracts. Register current providers after checking old outfits.
+const loadWorldProviders=()=>{for(const file of ['player-rework-hair-anatomy-hd','player-rework-skin-hd',
+ 'player-rework-female-head-palette-data','player-rework-female-head-materials','player-rework-female-hair-parts-hd',
+ 'player-rework-female-shared-appearance-hd','player-rework-female-base-garment-hd','player-rework-female-body-skin-hd',
+ 'player-rework-female-atomic-north-hd','player-rework-female-atomic-weapon-hd','player-rework-female-signed-garment-hd',
+ 'player-rework-female-shared-base-hd'])require(path.join(root,file+'.js'));};
 const world=require(path.join(root,'paper-doll-96-lobby.js')),catalog=require(path.join(root,'tools/paper-doll-96-v3/weapons.json'));
 const look=require(path.join(root,'character-appearance.js'));
 
@@ -94,19 +101,26 @@ const sets=[
 ];
 
 test('boots 8/9 and gloves 25/26 preserve the original outfit and also draw from their own world layers',async()=>{
- const checked=new Set(),native=make();
- await native.ready;
+ const historical=make();
+ await historical.ready;
  for(const {body,equipment} of sets){
   const appearance96={gender:body,hairStyle:'original',skinColor:'original',hairColor:'original',eyeStyle:'original'};
   const player={appearance96,equipment};
   for(const action of ['idle','walk','attack-unarmed'])for(const direction of ['south','north','east','west']){
    const pose={action,direction,progress:.45,x:140,y:210};
-   const source=native.select(player,pose);
+   const source=historical.select(player,pose);
    const label=JSON.stringify({body,equipment,action,direction});
    assert.equal(source?.hdKind,'outfit',label);
    assert.deepEqual(source.equipment,equipment,label);
-   assert(await native.prepareStablePose(player,pose),label);
-   assert(native.draw(cv.createCanvas(280,240).getContext('2d'),player,pose),label);
+   assert(await historical.prepareStablePose(player,pose),label);
+   assert(historical.draw(cv.createCanvas(280,240).getContext('2d'),player,pose),label);
+  }
+ }
+ loadWorldProviders();
+ const checked=new Set(),native=make();await native.ready;
+ for(const {body,equipment}of sets){
+  for(const action of ['idle','walk','attack-unarmed'])for(const direction of ['south','north','east','west']){
+   const label=JSON.stringify({body,equipment,action,direction});
    const slot=[8,9].includes(equipment.boots)?'boots':'gloves';
    const unique=[body,slot,equipment[slot],action,direction].join('/');
    if(checked.has(unique))continue;

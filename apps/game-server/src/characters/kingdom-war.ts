@@ -3,12 +3,12 @@ import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
 import {sendOfficialMail} from './mail.js';
 import {commanderCoinIndex} from './hierarchy.js';
-import type {CharacterCommand,CharacterState} from '@mare/shared';
+import type {CharacterCommand,CharacterState,WorldSnapshot} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {mutateWorld,readWorld} from './world.js';
 import {readBattle} from './battle.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {creditCrewElo,crewEloAvailable,type CrewEloCredit} from './crew-elo.js';
 import {creditCrewWarParticipation} from './crew-activity.js';
 import {creditProfessionKingdomWar} from './crew-professions.js';
@@ -67,10 +67,16 @@ async function rosterOutfits(c:PoolClient,ids:string[]){
     row.character_id,publicOutfit(row.appearance,row.preferences,row.equipment,row.cosmetics),
   ]));
 }
-function arenaView(match:any){
-  const actors=Object.values(match.actors).map((a:any)=>({id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
-    hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:a.stats.maxHP,pose:publicAttackPose(a.battle,{area:match.arena,direction:a.hero.direction,serverNow:new Date(match.tick??0).toISOString()} as any,a.classId)}));
-  return {id:match.id,mapId:match.arena,phase:match.phase,until:match.until,actors,preview:match.preview};
+function arenaView(match:any,now:number){
+  const serverNow=new Date(match.tick??now).toISOString();
+  const actors=Object.values(match.actors).map((a:any)=>{
+    const world={area:match.arena,direction:a.hero.direction,serverNow} as WorldSnapshot;
+    return {id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
+      hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:a.stats.maxHP,
+      pose:publicAttackPose(a.battle,world,a.classId),attackPoses:publicRecentAttackPoses(a.battle,world,a.classId),
+      fruitVisual:publicFruitVisual(a.battle,world)};
+  });
+  return {id:match.id,mapId:match.arena,phase:match.phase,until:match.until,serverNow,actors,preview:match.preview};
 }
 async function advance(c:PoolClient,war:any,now:number,persons:People){
   const interested=new Set<string>();
@@ -132,7 +138,7 @@ export async function readKingdomWar(c:PoolClient,id:string,session:string){
   const war=await current(c,now,false);
   const mine=(await c.query('SELECT crew_id FROM mare_game.crew_members WHERE character_id=$1',[id])).rows[0]?.crew_id;
   const persons=await people(c,times.id,mine?[mine]:[],[id],now);
-  const view=W.project(war,now,persons[id],persons,{view:arenaView});
+  const view=W.project(war,now,persons[id],persons,{view:(match:any)=>arenaView(match,now)});
   const roster=(view.roster??[]).filter((p:any)=>p.present||view.me?.roster?.includes(p.id));
   if(roster.length){
     const outfits=await rosterOutfits(c,roster.map((p:any)=>p.id));

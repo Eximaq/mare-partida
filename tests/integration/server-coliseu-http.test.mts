@@ -68,6 +68,10 @@ test('the shipped HUD and session recover a committed Coliseu response through a
 
   const get=(path:string,token=login.token)=>fetch(base+path,{headers:token?{cookie:'__Host-mare_session='+token}:{}});
   assert.equal((await get('/v1/characters/'+id+'/coliseu?faction=marine')).status,200);
+  const opponentView=await get('/v1/characters/'+other.id+'/coliseu',visitor.token);
+  assert.equal(opponentView.status,200,'the second authenticated client reads its own Coliseu projection');
+  assert((await opponentView.json()).ranking.some((entry:any)=>entry.id===id),'both clients observe the committed ranking');
+  console.log('Authenticated HTTP clients',JSON.stringify({mode:'coliseu',clients:2,sharedRanking:true,rendered:false,asynchronousOpponent:true}));
   assert.equal((await get('/v1/characters/'+id+'/coliseu?faction=marine&faction=pirate')).status,400);
   assert.equal((await get('/v1/characters/'+id+'/coliseu?opponent='+other.id)).status,400);
   assert.equal((await get('/v1/characters/'+id+'/coliseu','')).status,401);

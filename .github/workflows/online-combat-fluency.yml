@@ -1,0 +1,134 @@
+name: Fluidez do combate online
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'apps/game-server/**'
+      - 'apps/account-client/game-ui.js'
+      - 'infra/postgres/grant-auth.sql'
+      - 'infra/docker/game-server.Dockerfile'
+      - '.dockerignore'
+      - '*battle*'
+      - '*fruit*'
+      - 'game.js'
+      - 'kingdom-war*'
+      - 'paper-doll-96-lobby.js'
+      - 'player-rework-*.js'
+      - 'visual-completo*.js'
+      - 'zoan-art.js'
+      - 'rank-s-rework.js'
+      - 'weekly-boss-ui.js'
+      - 'tests/**'
+      - '.github/workflows/online-combat-fluency.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  online-combat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Contratos, poses e compatibilidade do combate
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/pvp-zoan-presentation.test.mts
+          tests/foundation/docker-context.test.mts
+          tests/foundation/peer-fruit-visuals.test.mts
+          tests/foundation/peer-lower-fruit-visuals.test.mts
+          tests/foundation/fruit-runtime.test.mts
+          tests/foundation/fruit-client.test.mts
+          tests/foundation/god-valley-peer-poses.test.mts
+          tests/foundation/world-battle.test.mts
+          tests/foundation/weekly-boss-protocol.test.mts
+          tests/foundation/weekly-boss-schedule.test.mts
+      - name: Apresentação dos jogadores e participação sem teto nas Sete Lâminas
+        run: >-
+          node --test --test-concurrency=1
+          tests/online-animation-inventory.test.cjs
+          tests/online-animation-routes.test.cjs
+          tests/online-animation-raster.test.cjs
+          tests/online-zoan-raster.test.cjs
+          tests/online-peer-preload.test.cjs
+          tests/online-peer-raster-sharing.test.cjs
+          tests/player-world-recovery.test.cjs
+          tests/world-visual-async.test.cjs
+          tests/peer-position-probe.test.cjs
+          tests/complete-skin-world-raster.test.cjs
+          tests/online-zoan-presentation.test.cjs
+          tests/online-fruit-effects-presentation.test.cjs
+          tests/online-lower-fruit-art.test.cjs
+          tests/kingdom-war-online-animation.test.cjs
+          tests/kingdom-war-presentation.test.cjs
+          tests/god-valley-client-peers.test.cjs
+          tests/daily-sword-capacity.test.cjs
+          tests/online-presentation-compatibility.test.cjs
+          tests/event-hud.test.cjs
+          tests/weekly-calendar-ui.test.cjs
+          tests/weekly-journal-close-harness.test.cjs
+      - name: Gerar índices e recursos do compositor publicado
+        run: python3 tools/build_pages.py --static-demo
+      - name: Compor roupa, identidade feminina e armas com os PNGs reais
+        env:
+          HD_PUBLISHED_ROOT: dist
+          HD_ASSET_ROOT: dist
+        run: >-
+          node --expose-gc --test --test-concurrency=1
+          tests/online-weaponless-boots.test.cjs
+          tests/rework-female-w119-lateral.test.cjs
+          tests/online-female-native-material.test.cjs
+          tests/rework-cannon15-south-attack.cjs
+          tests/rework-arm117-south-attack.cjs
+          tests/rework-cannon15-carry-boundary.test.cjs
+      - name: Sessões, concorrência, salas PVP e boss compartilhado em PostgreSQL
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/integration/server-world-warmup.test.mts
+          tests/integration/server-online-frame-concurrency.test.mts
+          tests/integration/server-shared-projection-batch.test.mts
+          tests/integration/server-frame-authorization.test.mts
+          tests/integration/server-frame.test.mts
+          tests/integration/server-auth.test.mts
+          tests/integration/server-daily-sword-capacity.test.mts
+          tests/integration/server-pvp-animation.test.mts
+          tests/integration/server-war-poll-concurrency.test.mts
+          tests/integration/server-god-valley.test.mts
+          tests/integration/server-kingdom-war.test.mts
+          tests/integration/server-kingdom-war-elo.test.mts
+          tests/integration/server-coliseu.test.mts
+          tests/integration/server-coliseu-http.test.mts
+          tests/integration/server-weekly-boss.test.mts
+          tests/integration/server-weekly-boss-schedule.test.mts
+      - name: Bootstrap com permissões mínimas e preservação dos históricos
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/integration/server-party.test.mts
+          tests/integration/server-prison.test.mts

@@ -20,6 +20,13 @@ export async function readCombatInputs(c:PoolClient,ids:readonly string[],includ
  return loadCombatInputs(c,ids,true,includeCosmetics);
 }
 
+/** Authorized presentation snapshot: never initializes or repairs persisted data.
+ * Shared arenas use bounded reads larger than the four-member simulation batch;
+ * every result still belongs to the caller's existing read-only transaction. */
+export async function readCombatProjectionInputs(c:PoolClient,ids:readonly string[],includeCosmetics=false){
+ return loadCombatInputs(c,ids,false,includeCosmetics,32);
+}
+
 /** Read-only inputs for a single target already authorized by the Social projection. */
 export async function readPublicProfileInputs(c:PoolClient,id:string){
  return (await loadCombatInputs(c,[id],false,true)).get(id);
@@ -30,9 +37,13 @@ export async function readPublicProfileInputsBatch(c:PoolClient,ids:readonly str
  return loadCombatInputs(c,ids,false,true);
 }
 
-async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializeProfile:boolean,includeCosmetics:boolean){
- const unique=[...new Set(ids)];if(unique.length>4)throw new RangeError('combat_batch_too_large');
+async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializeProfile:boolean,includeCosmetics:boolean,maxBatchSize=4){
+ const unique=[...new Set(ids)];if(unique.length>maxBatchSize)throw new RangeError('combat_batch_too_large');
  const result=new Map<string,CombatInputs>();if(!unique.length)return result;
+ // These bounded presentation reads finish faster than PostgreSQL can compile
+ // their many joins when stale estimates enable JIT. Keep that cost out of the
+ // current snapshot only; COMMIT/ROLLBACK restores the pool connection setting.
+ if(!initializeProfile&&unique.length>4)await c.query('SET LOCAL jit=off');
  const hasResets=await hasAttributeResets(c);
  const rows=(await c.query(`SELECT ch.id,ch.class_id,ch.faction_id,ch.state_version::float8 version,
  to_regclass('mare_game.kingdom_war_grants') IS NOT NULL territory_available,

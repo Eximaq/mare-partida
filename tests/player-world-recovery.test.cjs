@@ -279,6 +279,37 @@ test('cold attacks during a turn use ready HD while their exact pose is queued',
  core.clearWorldVisual();
 });
 
+test('new background work waits for the requested pose without cancelling work already started',async()=>{
+ const {core,player,jobs,draw,ctx}=fixture();
+ core.primeWorldVisual(player,{direction:'south',actions:[{action:'attack',essential:true}]});
+ assert.equal(draw(),false);
+ await settle();
+ jobs[0].resolve(visual('south idle'));
+ await settle();
+ const background=jobs[1];
+ assert.deepEqual([background.requested.options.action,background.requested.options.direction],['attack','south']);
+ const east={action:'walk',direction:'east',time:.25};
+ assert.equal(draw(east),true);
+ await settle();
+ const foreground=jobs[2];
+ assert.deepEqual([foreground.requested.options.action,foreground.requested.options.direction],['walk','east']);
+ assert.equal(background.options.signal.aborted,false,'an in-flight background pose remains valid');
+ background.resolve(visual('south attack'));
+ await settle();
+ assert.equal(jobs.length,3,'another background attack must not start while the requested walk is unfinished');
+ assert.equal(draw(east),true);
+ assert.equal(ctx.frames.at(-1),'south idle','the ready actor remains visible during preparation');
+ assert.equal(core.worldVisual().displayed.exact,false);
+ foreground.resolve(visual('east walk'));
+ await settle();
+ assert.equal(draw(east),true);
+ assert.equal(core.worldVisual().displayed.exact,true);
+ assert.equal(ctx.frames.at(-1),'east walk');
+ assert.equal(jobs.length,4,'background preparation resumes when the requested pose finishes');
+ assert.equal(jobs[3].requested.options.action,'attack');
+ core.clearWorldVisual();
+});
+
 test('a prioritized fruit pose can prepare beside an unfinished background pose',async()=>{
  const {core,player,jobs}=fixture();
  const pose={action:'attack-unarmed',direction:'north',weaponless:true,prioritize:true};

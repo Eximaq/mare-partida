@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import {itemTradeRestriction} from '../../apps/game-server/src/characters/item-negotiability.js';
 import {authDatabase} from './auth-support.mjs';
+import {authHttpDatabase} from './online-http-support.mjs';
 import {openScheduledFixture} from './weekly-boss-schedule-support.mjs';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
@@ -57,7 +58,7 @@ test('a scheduled browser fixture keeps the live clock and produces a real area 
  assert.equal(after.battle.weeklyLastImpact,area.id,'the actor must process that same area impact');
  assert(after.battle.hp<view.battle.hp,'the real combat pipeline must apply the area damage');
 }));
-test('two operators share one private test boss, public users cannot see it, cancel restores the original port',async()=>authDatabase(async f=>{
+test('two operators share one private test boss, public users cannot see it, cancel restores the original port',async()=>authHttpDatabase(async f=>{
  const a=await actor(f),b=await actor(f),outsider=await actor(f);await operator(f,a,1);await operator(f,b,2);
  await assert.rejects(a.event({op:'test',bossId:'aokiji'}),{code:'weekly_boss_config_required'});
  await f.pool.query("UPDATE mare_game.weekly_boss_settings SET config=$1 WHERE boss_id='akainu'",[config]);
@@ -69,7 +70,7 @@ test('two operators share one private test boss, public users cannot see it, can
  await a.event({op:'cancel',eventId:id,version:1});for(const who of [a,b]){const v=await who.read();assert.equal(v.world.mapId,'lobby');assert.equal(v.battle.weeklyBossInstanceId,undefined);assert.equal(v.weeklyBoss.current,null);}
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_victories')).rows[0].n,0);
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_events')).rows[0].n,1);
-}));
+},'weekly'));
 test('operator authority and controller leases are checked before replaying administrative receipts',async()=>authDatabase(async f=>{
  const a=await actor(f),account=await operator(f,a,1);await a.event({op:'configure',bossId:'kizaru',revision:1,config});const command=await a.input('weeklyBoss.execute',{op:'test',bossId:'kizaru'});await a.send(command);
  await f.pool.query('DELETE FROM mare_game.weekly_boss_operators WHERE account_id=$1',[account]);await assert.rejects(a.send(command),{code:'weekly_boss_operator_required'});
@@ -194,7 +195,7 @@ test('each of the three public admiral encounters admits ordinary players at lev
  assert.equal(opened.size,3);
 }));
 
-test('two ordinary players share the Seven Blades arena only during its public window',async()=>authDatabase(async f=>{
+test('two ordinary players share the Seven Blades arena only during its public window',async()=>authHttpDatabase(async f=>{
  const [a,b]=await Promise.all([actor(f),actor(f)]);
  const {openDailySwords}=await import('../../apps/game-server/src/characters/daily-sword-event.js');
  const conn=await f.pool.connect();
@@ -217,4 +218,8 @@ test('two ordinary players share the Seven Blades arena only during its public w
   assert.equal(view.battle.weeklyBossInstanceId,id);
  }
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_members WHERE event_id=$1',[id])).rows[0].n,2);
-}));
+ const views=await Promise.all([a.read(),b.read()]);
+ for(const view of views)assert.deepEqual(view.weeklyBoss.peers.map((p:any)=>p.id).sort(),[a.c.id,b.c.id].sort());
+ await a.event({op:'leave'});assert.equal((await a.read()).weeklyBoss.current,null);
+ await a.event({op:'join',eventId:id});assert.equal((await a.read()).weeklyBoss.current.id,id);
+},'swords'));

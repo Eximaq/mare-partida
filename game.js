@@ -459,8 +459,12 @@
     const fruit=MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs);
     const data=MareCombatVfx.data;
     const kinds=new Set(['heal','stun','bind','armorDown','armorUp','buff']);
+    const forms=new Set();
     for(const fighter of [{classId:game?.classId,fruitId:fruit?.id},...peers]){
-      if(fighter.fruitId==='akuma_bari_bari')void MareRankA.preload(fighter.fruitId);
+      const form=MareSpriteCombatV2.fruits[fighter.fruitId];
+      if(form)forms.add(form);
+      if(fighter.fruitId&&MareRankA.has(fighter.fruitId))void MareRankA.preload(fighter.fruitId);
+      if(fighter.fruitId)void globalThis.MarePeerFruitArt?.preload(fighter.fruitId);
       const kind=data.classHits[fighter.classId];
       kinds.add(kind);kinds.add(data.beamEffects?.[kind]);
       for(const skill of data.classSkills[fighter.classId]||[])kinds.add(skill);
@@ -468,6 +472,7 @@
         kinds.add(MareCombatVfx.classify({fruitId:fighter.fruitId,skillKey:skill.key,name:skill.name}));
       }
     }
+    for(const form of forms)MareSpriteCombatV2.preload(form);
     MareCombatVfx.preload(kinds);
   }
   function syncFruitVfx(){
@@ -2309,6 +2314,10 @@
       session.fruitAction=null;
       session.onlineZoanSkill=null;
       session.onlineFruitPose=cast?{...cast,area:b.area,deadline:world.time+(cast.startedAt-epoch+MareOnlineGameUI.fruitPoseGraceMs)/1000+cast.duration}:null;
+    }else if(old.duration!==cast.duration){
+      old.duration=cast.duration;
+      old.deadline=world.time+(cast.startedAt-epoch+MareOnlineGameUI.fruitPoseGraceMs)/1000+cast.duration;
+      if(session.onlineZoanSkill)session.onlineZoanSkill.duration=cast.duration;
     }
     const f=MareOnlineGameUI.fruitView(b,world.time),e=f?.effects||{},ms=n=>n?Date.now()+(n-world.time)*1000:0;
     session.rankA=f?.advanced||null;session.rankAFruitId=f?.id;
@@ -2475,7 +2484,7 @@
       session.fruitAction={online:true,area:cast.area,fruit:cast.fruitId,direction:cast.direction,
         started:world.time,until:world.time+cast.duration,elapsed:0};
     }else{
-      const key=MareSpriteCombatV2.fruits[cast.fruitId],action=key==='uma'?'special':'attack';
+      const key=MareSpriteCombatV2.fruits[cast.fruitId],action=cast.action||(key==='uma'?'special':'attack');
       if(!game.zoanTransformed||MareSpriteCombatV2.status(key,action,cast.direction)!=='ready')return;
       session.onlineZoanSkill={action,started:world.time,duration:cast.duration,direction:cast.direction};
     }
@@ -5068,16 +5077,19 @@
     if(sharedLobbyFrame?.snapshot!==snapshot){
       const map=mapKey(),prior=sharedLobbyFrame?.instance===instance&&sharedLobbyFrame?.map===map?sharedLobbyFrame:null;
       const previous=new Map(prior?.players.map(p=>[p.id,p])||[]),received=performance.now();
-      sharedLobbyFrame={snapshot,map,instance,received,players:(snapshot.players||(snapshot.peers||snapshot.members).filter(p=>p.id!==ONLINE_GAME.data.character.id&&p.connected&&p.instanceId===instance&&p.world?.mapId===map)).slice(0,snapshot.limit??(scene==='battlefield'?20:16)).map(p=>{
-        const old=previous.get(p.id),gait=old?.gait||{};
+      const limit=snapshot===weekly&&weekly.current?.mapId==='arena-espadachins'&&weekly.current.maxPlayers===null?Infinity:snapshot.limit??(scene==='battlefield'?20:16);
+      sharedLobbyFrame={snapshot,map,instance,received,players:(snapshot.players||(snapshot.peers||snapshot.members).filter(p=>p.id!==ONLINE_GAME.data.character.id&&p.connected&&p.instanceId===instance&&p.world?.mapId===map)).slice(0,limit).map(p=>{
+        const previousPlayer=previous.get(p.id),old=previousPlayer&&(previousPlayer.hp>0)===(p.hp>0)?previousPlayer:null,gait=old?.gait||{};
         const attackTimeline=instance&&Array.isArray(p.attackPoses)?old?.attackTimeline||MareOnlineGameUI.createPeerAttackPresentation():null;
         attackTimeline?.update(p.attackPoses,p.world.serverNow,received,p.impacts);
+        const fruitPresentation=instance?old?.fruitPresentation||MareOnlineGameUI.createPeerFruitPresentation():null;
+        fruitPresentation?.update(p.hp>0?p.fruitVisual:null,p.world.serverNow,received);
         const presentation=old?.presentation||MareOnlineGameUI.createWorldPresentation({walk:true,route:(from,to)=>navigator().path(from,to)});presentation.update(p.world,received);
         const visualServerNow=Date.parse(p.world.serverNow);
         const bariVisual=p.bariBarriers?.length?{...MareRankA.create(),expansion:{
           jobs:MareOnlineGameUI.fruitTimeline(p.bariBarriers,visualServerNow,world.time),fields:[],dots:[]
         }}:null;
-        return {...p,presentation,gait,attackTimeline,visualServerNow,bariVisual};
+        return {...p,presentation,gait,attackTimeline,fruitPresentation,visualServerNow,bariVisual};
       })};
       const impactArtKey=sharedLobbyFrame.players.map(p=>p.classId+':'+(p.fruitId||'')).sort().join('|');
       sharedLobbyFrame.impactArtKey=impactArtKey;
@@ -5086,7 +5098,7 @@
     }
     const at=performance.now(),elapsed=at-sharedLobbyFrame.received;
     if(elapsed>5000){lobby96.retainPeers(noSharedPlayers);return [];} // Never keep ghosts indefinitely after connection loss.
-    for(const peer of sharedLobbyFrame.players)Object.assign(peer,peer.presentation.sample(at),{visualHeight:96,visualWidth:96,hakiVisualAge:elapsed/1000,sampledAttack:peer.attackTimeline?.sample(at),nextAttack:peer.attackTimeline?.upcoming(at)});
+    for(const peer of sharedLobbyFrame.players)Object.assign(peer,peer.presentation.sample(at),{visualHeight:96,visualWidth:96,hakiVisualAge:elapsed/1000,sampledAttack:peer.attackTimeline?.sample(at),nextAttack:peer.attackTimeline?.upcoming(at),sampledFruit:peer.fruitPresentation?.sample(at)});
     return sharedLobbyFrame.players;
   }
   function drawSharedLobbyPlayer(peer){
@@ -5103,9 +5115,10 @@
     const progress=attacking&&clock?Math.min(.999,elapsed/clock.duration):null;
     const skillIndex=attacking?clock?.skillIndex:null;
     const skillClip=skillIndex==null?null:classVisual?'skill':peer.classId==='sword'&&MareVisualCompletoRenderer.equipped(peer)?({'Corte de Maré':'specialTide','Arco do Horizonte':'specialHorizon'})[classes.sword.skills[skillIndex]?.name]:null;
-    const body=(c,x,y)=>entry?drawPeerForm(c,x,y):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,clipStartedAt:clock?.startedAt,x,y});
+    const baseBody=(c,x,y)=>entry?drawPeerForm(c,x,y):lobby96.drawPeer(c,peer,{scene,action:skillClip||action,direction,time,progress,weaponless,freeHandPower:weaponless,skillIndex,classId:peer.classId,upcoming:peer.nextAttack,clipStartedAt:clock?.startedAt,x,y});
+    const body=(c,x,y)=>globalThis.MarePeerFruitArt?MarePeerFruitArt.drawBody(c,peer.sampledFruit,peer,baseBody,x,y):baseBody(c,x,y);
     function drawPeerForm(c,x,y){
-      const visual={action:attacking?(key==='uma'&&clock?.special?'special':'attack'):action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null};
+      const visual={action:attacking?(clock?.action||(key==='uma'&&clock?.special?'special':'attack')):action,direction,time,progress,scale:zoanVisualScale(key)*(entry.world_scale??1),height:key==='ryu'?entry.worldHeight:null};
       return MareSpriteCombatV2.draw(c,key,x,y,visual)||visual.action!=='idle'&&
         MareSpriteCombatV2.draw(c,key,x,y,{...visual,action:'idle',progress:null});
     }
@@ -5118,6 +5131,19 @@
     const resources=isGodValleyCombat()?{hp:peer.hp,maxHP:peer.maxHp,energy:peer.energy??0,maxEnergy:peer.maxEnergy??1}:null;
     MareMapPlayerHud.draw(ctx,peer.x,peer.y-(resources?124:102),peer.name,resources,mapPlayerIdentity(peer,peer.crew||peer.crewIdentity));
     ctx.restore();
+  }
+  function drawSharedFruitEffects(peers,layer){
+    if(!peers.some(p=>p.sampledFruit||p.bariVisual))return;
+    const self={...world.hero,id:ONLINE_GAME?.data?.character?.id,hp:game.hp,alive:game.hp>0};
+    const targets=[...new Map([...world.mobs,...peers.map(p=>({...p,alive:p.hp>0})),self].map(p=>[p.id,p])).values()];
+    for(const peer of peers){
+      const visual=peer.sampledFruit;
+      if(visual&&peer.hp>0){
+        if(visual.advanced)MareRankA.draw(ctx,visual.advanced,visual.now,targets,layer,peer);
+        globalThis.MarePeerFruitArt?.draw(ctx,visual,peer,targets,layer);
+      }
+      else if(layer==='front'&&peer.bariVisual)MareRankA.draw(ctx,peer.bariVisual,world.time,targets,layer,peer,combatLine);
+    }
   }
   function drawEntityLayer(peers){
     const id=activeMap().id,modular=globalThis.MareEastBlueLiving?.get(id)||(id==='good-valley'?globalThis.MareGoodValley:id==='quest-dungeons'?globalThis.MareBossArenaLiving:id==='lobby'?globalThis.MareLobbyHarbor:/^enies-lobby(?:-0[1-5])?$/.test(id)?globalThis.MareEniesLiving:globalThis.MareSkypieaLiving&&MareSkypiea.has(id)?MareSkypieaLiving:id==='baratie'?globalThis.MareBaratieLiving:id==='syrup'?globalThis.MareSyrupModular:globalThis.MareMarinefordLiving?.has(id)?MareMarinefordLiving:id==='arlong'&&globalThis.MareArlongPark?.state()==='ready'?MareArlongPark:/^alubarna-0[1-5]$/.test(id)&&globalThis.MareAlubarnaLiving?.state()==='ready'?MareAlubarnaLiving:id==='arena-espadachins'?globalThis.MareSevenBlades:id==='impel-down'&&globalThis.MareImpelLiving?.state()==='ready'?MareImpelLiving:globalThis.MareSabaodyLiving?.has(id)&&MareSabaodyLiving.state()==='ready'?MareSabaodyLiving:null);
@@ -5244,11 +5270,9 @@
     if(state!=='ready'){ctx.fillStyle='#151217';ctx.fillRect(0,0,W,H);return;}
     drawWorld();drawPaperDollDiagnostics();
   }
-  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}const peers=sharedLobbyPlayers();camera.begin(ctx,activeMap());drawBackground();globalThis.MareWorldSurface?.draw(ctx,activeMap(),camera,W,H);drawMapTravelMarkers('back');drawHuntWarnings();drawTalentFields();if(scene==='lobby')drawTownActors();if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'||isGodValleyCombat()){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);drawDungeonChestLabel();
+  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}const peers=sharedLobbyPlayers();camera.begin(ctx,activeMap());drawBackground();globalThis.MareWorldSurface?.draw(ctx,activeMap(),camera,W,H);drawMapTravelMarkers('back');drawHuntWarnings();drawTalentFields();if(scene==='lobby')drawTownActors();if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'||isGodValleyCombat()){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawSharedFruitEffects(peers,'back');drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);drawDungeonChestLabel();
     if(session.rankA)MareRankA.draw(ctx,session.rankA,world.time,world.mobs,'front',world.hero,combatLine);
-    for(const peer of peers){
-      if(peer.bariVisual)MareRankA.draw(ctx,peer.bariVisual,world.time,world.mobs,'front',peer,combatLine);
-    }
+    drawSharedFruitEffects(peers,'front');
     drawRankB();
     drawExpansion();
     drawJiki();
