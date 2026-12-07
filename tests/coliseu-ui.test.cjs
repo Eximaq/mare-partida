@@ -203,6 +203,39 @@ test('no opponent failure retains the server quota and exposes a recoverable mes
   assert.equal(controller.data.daily.remaining,8);assert.match(controller.error,/adversário compatível/i);
 });
 
+test('claim all confirms each pending season once and excludes concurrent individual claims',async()=>{
+  const state=data();state.pendingRewards=[{seasonId:'coliseu-1',berry:100,claimed:false},{seasonId:'coliseu-2',berry:200,claimed:false},{seasonId:'coliseu-3',berry:300,claimed:true}];
+  let release,balance=0;const calls=[];
+  const active={...session,api:async()=>structuredClone(state),command:async(action,payload)=>{
+    calls.push(payload.seasonId);assert.equal(action,'coliseu.execute');
+    if(calls.length===1)await new Promise(resolve=>release=resolve);
+    const reward=state.pendingRewards.find(row=>row.seasonId===payload.seasonId);
+    assert(!reward.claimed);reward.claimed=true;balance+=reward.berry;
+    return {coliseu:{claimed:true}};
+  }};
+  const controller=UI.createController({session:()=>active});await controller.read();
+  assert.equal(typeof controller.claimAll,'function','all pending seasonal rewards need one action');
+  const first=controller.claimAll();assert.equal(controller.sending,true);
+  await controller.claimAll();await controller.claim('coliseu-2');assert.deepEqual(calls,['coliseu-1']);
+  release();await first;
+  assert.deepEqual(calls,['coliseu-1','coliseu-2']);assert.equal(balance,300);assert.equal(controller.sending,false);
+  await controller.claimAll();assert.equal(balance,300,'completed rewards are never granted twice');
+});
+
+test('claim all stops on failure and leaves later seasonal rewards available',async()=>{
+  const state=data();state.pendingRewards=[1,2,3].map(n=>({seasonId:'coliseu-'+n,claimed:false}));const calls=[];
+  const active={...session,api:async()=>structuredClone(state),command:async(action,payload)=>{
+    calls.push(payload.seasonId);
+    if(payload.seasonId==='coliseu-2')throw Object.assign(new Error('offline'),{code:'pending_command'});
+    state.pendingRewards.find(row=>row.seasonId===payload.seasonId).claimed=true;
+    return {coliseu:{claimed:true}};
+  }};
+  const controller=UI.createController({session:()=>active});await controller.read();
+  assert.equal(typeof controller.claimAll,'function');await controller.claimAll();
+  assert.deepEqual(calls,['coliseu-1','coliseu-2']);assert.equal(controller.data.pendingRewards[0].claimed,true);
+  assert.equal(controller.data.pendingRewards[2].claimed,false);assert.match(controller.error,/aguarde/i);assert.equal(controller.sending,false);
+});
+
 test('combat lock expires using elapsed server time even when the dialog is closed',async()=>{
   let clock=0;const state=data();state.activeMatch={id:MATCH,endsAt:'2026-12-06T15:00:10.000Z'};
   const active={...session,api:async()=>state};

@@ -294,6 +294,10 @@
 #app #panelOverlay.contracts-mode .dialog-body{display:flex;flex:1;min-width:0;min-height:0;padding:14px 8px 6px;overflow:hidden;font:18px/1.35 var(--rpg-font)}
 #app #panelOverlay.contracts-mode .contracts-board{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,360px);gap:18px;min-width:0;min-height:0;flex:1;color:#fbe5b6}
 #app #panelOverlay.contracts-mode .contracts-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;min-width:0;min-height:0}
+#app #panelOverlay.contracts-mode #dialogBody .adv-contract-heading{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#app #panelOverlay.contracts-mode .adv-contract-heading>div{min-width:0;flex:1}
+#app #panelOverlay.contracts-mode #dialogBody [data-contract-claim-all]{flex:none;white-space:nowrap;min-height:44px;margin-left:auto}
+#app #panelOverlay.contracts-mode .contract-card h3 .reward-pending-dot,#app #panelOverlay.contracts-mode .contracts-final h3 .reward-pending-dot{margin-left:7px}
 #app #panelOverlay.contracts-mode .contracts-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #app #panelOverlay.contracts-mode .contract-tab{min-width:0;min-height:64px;padding:4px 12px;display:flex;align-items:center;justify-content:center;gap:13px;border:9px solid transparent;border-image:var(--rpg-hd-secondary) 25 30 / 9px / 0 stretch;background:linear-gradient(#122e3c,#03111c);font:700 clamp(18px,1.65vw,26px)/1 var(--rpg-hd-heading);color:#ffe8ac;outline:0;box-shadow:inset 0 2px #7fb1c21a;text-shadow:0 1px #000;transition:none}
 #app #panelOverlay.contracts-mode .contract-tab[aria-pressed=true]{border-image-source:var(--rpg-hd-button);background:linear-gradient(#214b5d,#092733);outline:1px solid #f9d688;outline-offset:-5px;color:#fff0c5;filter:none;box-shadow:inset 0 0 12px #f6c86725}

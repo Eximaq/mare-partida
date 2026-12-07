@@ -54,5 +54,14 @@
     if(progress(state,a)<a.target)return {ok:false,message:'A meta ainda não foi alcançada.'};
     state.achievements.claimed.push(id);state.talentSeq=integer(g.talentSeq)+1;return {ok:true,state,points:a.points};
   }
-  const api={VERSION,catalog,categories,features,travelIds,migrate,observe,record,progress,bonus,list,claim};root.MareAchievements=api;if(typeof module!=='undefined')module.exports=api;
+  function claimAll(g,context={},flags=features){
+    let state=observe(g,context),count=0,points=0;
+    for(const a of list(state,flags).filter(a=>a.ready)){
+      const result=claim(state,a.id,context,flags);
+      if(!result.ok)return {ok:false,state:g,count:0,points:0,message:result.message};
+      state=result.state;count++;points+=result.points;
+    }
+    return {ok:true,state,count,points};
+  }
+  const api={VERSION,catalog,categories,features,travelIds,migrate,observe,record,progress,bonus,list,claim,claimAll};root.MareAchievements=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

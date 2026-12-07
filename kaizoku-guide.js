@@ -82,7 +82,7 @@
       frame=requestAnimationFrame(()=>{frame=0;position();});
     }
     function findTarget(){
-      return targetSelector.split('|').map(selector=>selector&&document.querySelector(selector))
+      return targetSelector.split('|').filter(Boolean).map(selector=>document.querySelector(selector))
         .find(node=>node?.getClientRects().length&&getComputedStyle(node).visibility==='visible');
     }
     function position(){

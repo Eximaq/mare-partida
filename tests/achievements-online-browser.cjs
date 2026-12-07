@@ -34,18 +34,19 @@ refreshAchievements();
    const url=new URL(route.request().url());let body={};
    if(url.pathname==='/v1/me')body={character};
    else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
+   else if(url.pathname==='/v1/referrals')return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'fixture_unavailable'})});
    else if(url.pathname.endsWith('/online-state'))body=wire;
    else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(url.pathname.endsWith('/commands')){
-    const v=route.request().postDataJSON();sent.push(v);assert(['achievement.claim','talents.commit','talents.reset'].includes(v.action));
+    const v=route.request().postDataJSON();sent.push(v);assert(['achievement.claim','talents.commit'].includes(v.action));
     if(!receipts.has(v.requestId)){
      assert.equal(v.expectedVersion,wire.state.version);
      if(v.action==='achievement.claim'){
       assert.deepEqual(v.payload,{achievementId:'level-0'});assert.equal(wire.achievements.bonus,0);wire.achievements.claimed.push('level-0');refreshAchievements();wire.talents.earned=6;wire.talents.available=6;
      }else{
-      assert.deepEqual(Object.keys(v.payload),v.action==='talents.commit'?['build']:[]);
-      const build=v.action==='talents.reset'?T.empty():v.payload.build;assert.equal(T.validate('sword',build,6,wire.talents.build),'');
+      assert.deepEqual(Object.keys(v.payload),['build']);
+      const build=v.payload.build;assert.equal(T.validate('sword',build,6,wire.talents.build),'');
       const spent=T.spent(build);Object.assign(wire.talents,{build,spent,available:6-spent});
      }
      wire.talents.revision++;wire.state.version++;receipts.add(v.requestId);
@@ -55,7 +56,9 @@ refreshAchievements();
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
   });
   await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
-  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await section('achievements');
+  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
+  if(await p.locator('#kaizokuGuide').isVisible())await p.locator('[data-kaizoku-guide=skip]').click();
+  await section('achievements');
   assert.equal(await p.locator('[data-achievement-id]').count(),31);assert.equal(await p.locator('[data-achievement-id][data-state=unavailable]').count(),13);
   assert.equal(await p.locator('[data-achievement-id=kills-0] [data-achievement-claim]').count(),0);
   assert.equal(await p.locator('[data-achievement-total]').textContent(),'1 / 18');
@@ -66,10 +69,15 @@ refreshAchievements();
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'achievements-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'achievements-online-mobile.png')});assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await p.setViewportSize({width:1366,height:900});await section('talents');await p.waitForSelector('[data-talent-select="sword-0-0"]');
-  for(let n=0;n<6;n++)await p.locator('[data-talent-select="sword-0-0"]').click();assert.equal(sent.length,2);
-  await p.locator('[data-talent-confirm]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>MareGameSession.data.online.talents.spent===6&&!MareGameSession.busy);assert.equal(wire.talents.available,0);
-  await p.locator('[data-talent-reset]').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>MareGameSession.data.online.talents.spent===0&&!MareGameSession.busy);assert.equal(wire.talents.available,6);assert.equal(wire.achievements.bonus,1);
+  for(let n=0;n<6;n++){
+   await p.locator('[data-talent-select="sword-0-0"]').click();assert.equal(sent.length,2+n);assert.equal(wire.talents.spent,n);assert.equal(wire.talents.available,6-n);
+   await p.locator('[data-talent-select="sword-0-0"]').click();await p.waitForFunction(spent=>MareGameSession.data.online.talents.spent===spent&&!MareGameSession.busy,n+1);
+   assert.equal(sent.length,3+n);assert.equal(wire.talents.spent,n+1);
+  }
+  assert.equal(wire.talents.available,0);assert.equal(wire.talents.earned,6);assert.equal(wire.achievements.bonus,1);
+  assert.equal(await p.locator('[data-talent-confirm]').count(),0);assert.equal(await p.locator('[data-talent-reset]').count(),0);
+  assert.equal(sent.filter(v=>v.action==='talents.commit').length,6);assert.equal(receipts.size,7);
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-achievements');assert.deepEqual(errors,[]);
-  console.log('Online achievement UI passed: original journal, 18 authoritative/13 gated, one-time claim, lost-response replay after reload, additional talent point spent/reset, desktop/mobile and demo save preservation.');
+  console.log('Online achievement UI passed: original journal, 18 authoritative/13 gated, one-time claim, lost-response replay after reload, six talent points spent through inspection/confirmation including the achievement bonus, no free reset, desktop/mobile and demo save preservation.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

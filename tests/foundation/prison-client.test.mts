@@ -17,11 +17,11 @@ test('pending prison/box intents cannot restore forged rewards, progress or iden
  assert(!session.validIntent('items.open-box',{itemId:'impel-milestone-5',reward:{def:1}}));
 });
 
-test('online prison and pearl-box UI send intentions without calling the offline economy or save paths',()=>{
- const sent:any[]=[],box:any={ONLINE_GAME:{},game:{level:1},MarePrison:require('../../prison-system.js'),toast(){},onlineWorldCommand(a:string,p:any){sent.push([a,p]);},onlineItemCommand(a:string,p:any){sent.push([a,p]);}};
- for(const name of ['enterImpelDown','claimImpelMilestone','openPearlBox'])runInNewContext(extract(name)+`;globalThis.${name}=${name};`,box);
+test('online prison and pearl-box UI send intentions without calling the offline economy or save paths',async()=>{
+ const sent:any[]=[],box:any={ONLINE_GAME:{available:true,controlled:true,busy:false,pending:null},impelRewardsClaiming:false,game:{level:1},MarePrison:require('../../prison-system.js'),toast(){},onlineWorldCommand(a:string,p:any){sent.push([a,p]);},async onlineItemCommand(a:string,p:any){sent.push([a,p]);return true;}};
+ for(const name of ['enterImpelDown','impelRewardsWritable','claimImpelMilestone','openPearlBox'])runInNewContext(extract(name)+`;globalThis.${name}=${name};`,box);
  box.enterImpelDown(100);
- box.enterImpelDown(5);box.claimImpelMilestone(5);box.openPearlBox('impel-milestone-5');
+ box.enterImpelDown(5);await box.claimImpelMilestone(5);box.openPearlBox('impel-milestone-5');
  assert.deepEqual(JSON.parse(JSON.stringify(sent)),[['prison.enter',{floor:100}],['prison.enter',{floor:5}],['prison.claim',{floor:5}],['items.open-box',{itemId:'impel-milestone-5'}]]);
 });
 

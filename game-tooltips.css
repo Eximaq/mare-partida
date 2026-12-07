@@ -7,6 +7,7 @@
 .game-tip-kicker{color:var(--rpg-muted);font-size:10px;font-weight:700;letter-spacing:.13em}
 .game-tip-name{margin:3px 0 0;font:700 14px/1.25 var(--rpg-heading);color:var(--rpg-accent);overflow-wrap:anywhere}
 .game-tip-name.rarity-common{color:var(--rpg-common)}.game-tip-name.rarity-uncommon{color:var(--rpg-uncommon)}.game-tip-name.rarity-rare{color:var(--rpg-rare)}.game-tip-name.rarity-epic{color:var(--rpg-epic)}.game-tip-name.rarity-legendary{color:var(--rpg-legendary)}.game-tip-name.rarity-supreme{color:var(--rpg-supreme)}
+.game-tip-name.game-tip-equipped-name{color:#67e8f9;text-shadow:0 0 8px #22d3ee66,0 1px 2px #000b}
 .game-tip-meta{margin:4px 0 8px;color:var(--rpg-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
 .game-tip-class{padding:3px 6px;border:1px solid;font-size:11px;font-weight:700}.game-tip-class.allowed{color:var(--rpg-success);border-color:#467e67;background:#17342b66}.game-tip-class.blocked{color:var(--rpg-error);border-color:#9e4657;background:#4b202d55}
 .game-tip-stats{display:grid;gap:3px;margin-top:9px}.game-tip-stats>div:not(.game-tip-muted),.game-tip-compare>div:not(.game-tip-muted){display:flex;gap:12px;justify-content:space-between}.game-tip-stats b{color:var(--rpg-text);font-variant-numeric:tabular-nums}

@@ -508,7 +508,7 @@
       <button class="referral-close" type="button" aria-label="Fechar indicações" autofocus>×</button>
     </header>
     <nav class="referral-tabs" aria-label="Indicações">
-      <button type="button" class="dialog-button" data-referral-view="links" aria-pressed="true">Indicar amigos</button>
+      <button type="button" class="dialog-button" data-referral-view="links" aria-pressed="true">Indicar amigos <span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível" hidden></span></button>
       <button type="button" class="dialog-button" data-referral-view="purchases" aria-pressed="false">Indicações e Compras</button>
     </nav>
     <section data-referral-pane="links">
@@ -532,11 +532,11 @@
     <ol class="referral-rewards">
       ${rewards.map(({milestone,name,icon,details})=>`<li data-reward="${milestone}">
         <img width="36" height="36" alt="" src="${icon}" title="${details}">
-        <strong>${name}</strong>
+        <strong>${name} <span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível" hidden></span></strong>
         <span class="referral-reward-state">—</span>
         <button type="button" class="dialog-button" hidden>Resgatar</button>
       </li>`).join('')}
-    </ol></section>
+    </ol><button type="button" class="dialog-button" data-referral-claim-all disabled>Resgatar tudo</button></section>
     <section class="referral-purchases" data-referral-pane="purchases" hidden>
       <h3>Minhas indicações e compras</h3>
       <strong data-referral-creator hidden>Criador de conteúdo</strong>
@@ -556,6 +556,8 @@
     const status = dialog.querySelector('.referral-status');
     const link = dialog.querySelector('#referralLink');
     const copy = dialog.querySelector('.referral-copy');
+    const claimAll = dialog.querySelector('[data-referral-claim-all]');
+    const rewardTabBadge = dialog.querySelector('[data-referral-view="links"] .reward-pending-dot');
     const track = dialog.querySelector('progress');
     const registered = dialog.querySelector('[data-count="registered"]');
     const qualified = dialog.querySelector('[data-count="qualified"]');
@@ -619,21 +621,25 @@
       registered.textContent = progress?.registered ?? '—';
       qualified.textContent = progress?.qualified ?? '—';
       track.value = Math.min(progress?.qualified ?? 0,20);
-      let attention = false;
+      let attention = false, pendingRewards = 0;
       for (const {milestone,card,label,button} of milestones) {
         const count = progress?.qualified ?? 0;
         const claimed = progress?.claimed.includes(milestone);
         const available = count>=milestone&&!claimed;
         attention ||= available;
+        if (available) pendingRewards++;
+        card.querySelector('.reward-pending-dot').hidden = !available;
         card.dataset.state = claimed?'claimed':available?'available':'progress';
         const remaining = milestone-count;
         label.textContent = claimed?'✓ Resgatado':available?'Disponível':progress
           ? count+'/'+milestone+' · '+(remaining===1?'Falta 1':'Faltam '+remaining)
           : '—';
         button.hidden = !available;
-        button.disabled = claiming;
+        button.disabled = claiming||!client.controlled||client.busy||!!client.pending;
       }
-      badge.hidden = !attention;
+      badge.hidden = rewardTabBadge.hidden = !attention;
+      claimAll.disabled = !pendingRewards||claiming||!client.controlled||client.busy||!!client.pending;
+      claimAll.textContent = claiming?'Resgatando…':'Resgatar tudo'+(pendingRewards?' ('+pendingRewards+')':'');
       trigger.setAttribute('aria-label',attention?'Indicar — recompensa disponível':'Indicar');
     }
     function refresh() {
@@ -648,16 +654,18 @@
           if (status.dataset.loading==='true') status.textContent = '';
           status.dataset.loading = 'false';
           render();
+          return true;
         } catch {
           if (!disposed&&dialog.open&&status.dataset.loading==='true')
             status.textContent = 'Não foi possível consultar as indicações. Tente novamente em instantes.';
+          return false;
         }
       })().finally(()=>{flight=undefined;});
       return flight;
     }
     const unsubscribe = client.subscribe(()=>{
       const next = client.data?.character?.id;
-      if (next===characterId) return;
+      if (next===characterId) {render();return;}
       characterId = next;
       if(dialog.open&&!purchasePane.hidden)void refreshPurchases();
       progress = undefined;
@@ -692,24 +700,39 @@
         status.textContent = 'Link selecionado. Use Copiar no seu dispositivo.';
       }
     });
-    for (const {milestone,button} of milestones) button.addEventListener('click',async()=>{
-      if (claiming) return;
+    async function claimRewards(ids,button){
+      if (claiming||disposed||!client.controlled||client.busy||client.pending||!ids.length) return;
+      const owner=client.data?.character?.id;
+      if(!owner)return;
       claiming = true;
       status.textContent = 'Resgatando…';
       render();
       try {
-        await client.command('referral.claim',{milestone});
-        status.textContent = 'Recompensa resgatada!';
+        for(const milestone of ids){
+          if(disposed||client.data?.character?.id!==owner)return;
+          if(!client.controlled||client.busy||client.pending){status.textContent='Resgate interrompido. As recompensas restantes continuam disponíveis.';return;}
+          if(!progress||progress.qualified<milestone||progress.claimed.includes(milestone))continue;
+          await client.command('referral.claim',{milestone});
+          if(disposed||client.data?.character?.id!==owner)break;
+          await flight;
+          if(!await refresh()){
+            status.textContent='Resgate confirmado. Atualize as indicações para conferir as recompensas restantes.';
+            return;
+          }
+        }
+        if(!disposed&&client.data?.character?.id===owner)status.textContent = 'Recompensas resgatadas!';
       } catch (error) {
-        status.textContent = labels[error.code] || 'Não foi possível resgatar. Confira a sessão e tente novamente.';
+        if(!disposed&&client.data?.character?.id===owner)status.textContent = labels[error.code] || 'Não foi possível resgatar tudo. As recompensas restantes continuam disponíveis.';
       } finally {
-        await flight;
-        await refresh();
         claiming = false;
-        render();
-        if (dialog.open&&button.hidden) dialog.querySelector('.referral-close').focus({preventScroll:true});
+        if(!disposed){
+          render();
+          if (dialog.open&&button.hidden) dialog.querySelector('.referral-close').focus({preventScroll:true});
+        }
       }
-    });
+    }
+    for (const {milestone,button} of milestones) button.addEventListener('click',()=>void claimRewards([milestone],button));
+    claimAll.addEventListener('click',()=>void claimRewards(milestones.filter(({milestone})=>progress&&progress.qualified>=milestone&&!progress.claimed.includes(milestone)).map(({milestone})=>milestone),claimAll));
     const timer = setInterval(refresh,30000);
     document.addEventListener('visibilitychange',refresh);
     void refresh();

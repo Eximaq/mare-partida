@@ -7,6 +7,8 @@ button:disabled{cursor:not-allowed;opacity:.5}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rpg-focus);outline-offset:3px}
 /* One intentional priority guard: hidden state must beat every layout. */
 .hidden,[hidden]{display:none!important}
+/* A pending reward marks its destination without tinting the whole card. */
+.reward-pending-dot{display:inline-block;flex:0 0 8px;width:8px;height:8px;min-width:8px;margin-inline-end:6px;border:1px solid #ff9d9d;border-radius:50%;background:#ff3b45;box-shadow:0 0 0 2px #300c11,0 0 6px #ff3b4555;vertical-align:middle;pointer-events:none}
 img.item-icon,.haki-icon,canvas{image-rendering:pixelated}
 input,select,textarea{max-width:100%;min-width:0;accent-color:var(--rpg-accent)}
 input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea,.ui-field{min-height:var(--rpg-field);padding:8px 10px;border:var(--rpg-border);border-radius:var(--rpg-radius-small);background:#1b282a;color:var(--rpg-text);font-size:var(--rpg-body);line-height:1.35}

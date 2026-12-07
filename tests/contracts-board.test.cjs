@@ -5,3 +5,55 @@ test('Progress counts completed contracts, not enemy totals, with received and r
 test('Empty periods never become completed and do not share Daily progress',()=>{for(const period of ['weekly','monthly']){const v=B.snapshot({quests,period,progress:()=>999,claimed:['crab','boss']});assert.deepEqual([v.total,v.completed,v.ratio,v.complete],[0,0,0,false]);assert.doesNotMatch(B.render({quests,period}),/data-claim=/)}});
 test('Repeated ids are counted once and progress stays bounded without writing to inputs',()=>{const v=B.snapshot({period:"journey",quests:[...quests,quests[0]],progress:()=>1000,claimed:['boss','boss']});assert.equal(v.total,3);assert.equal(v.completed,3);assert.equal(v.complete,true);assert(v.rows.every(q=>q.ratio===1));const n=B.snapshot({quests,period:"journey",progress:()=>-5});assert(n.rows.every(q=>q.current===0));});
 test('Markup escapes catalog text and never invents a final reward claim',()=>{const html=B.render({period:"journey",quests:[{...quests[0],title:'<script>alert(1)</script>'}],progress:()=>6});assert(html.includes('&lt;script&gt;'));assert(!html.includes('<script>'));assert(html.includes('A DEFINIR'));assert(!html.includes('data-claim-final'));});
+
+test('Claim all includes ready contracts in other tabs and each complete cycle only once',()=>{
+  require('../contract-system.js');
+  const mission={id:'weekly-mission-impel',title:'Impel Down',target:1,current:1,claimed:false};
+  const daily={claimed:false,objectives:[{id:'daily-combat',target:2,current:2},{id:'daily-berry',target:8,current:8}]};
+  const weekly={claimed:false,objectives:[{id:'weekly-combat',target:3,current:2}]};
+  const data={quests:[...quests,quests[1],mission,...daily.objectives,...weekly.objectives],period:'monthly',progress:q=>q.current??({crab:3,bandit:5,boss:1}[q.id]),claimed:['boss'],daily,weekly};
+  assert.equal(typeof B.claimable,'function','the board exposes the confirmed rewards available across periods');
+  assert.deepEqual(B.claimable(data),['weekly-mission-impel','bandit','daily-reward']);
+  const html=B.render(data);
+  assert.match(html,/<button[^>]*data-contract-claim-all[^>]*>Resgatar tudo \(3\)<\/button>/);
+  assert.match(html,/<button[^>]*data-contract-period="weekly"[^>]*>[\s\S]*?class="reward-pending-dot"/);
+  const journey=B.render({...data,period:'journey'}),card=id=>journey.match(new RegExp('<article[^>]*data-contract-id="'+id+'"[\\s\\S]*?<\\/article>'))[0];
+  assert.match(card('bandit'),/class="reward-pending-dot"/);
+  assert.doesNotMatch(card('boss'),/class="reward-pending-dot"/);
+  assert.doesNotMatch(card('crab'),/class="reward-pending-dot"/);
+  assert.deepEqual(B.claimable({...data,claimed:['boss','bandit'],daily:{...daily,claimed:true},quests:data.quests.map(q=>q===mission?{...q,claimed:true}:q)}),[]);
+  assert.deepEqual(B.claimable({quests:[{...mission,gated:true}],progress:()=>1}),[]);
+  assert.deepEqual(B.claimable({daily:{claimed:false,objectives:[]}}),[]);
+  assert.match(B.render({quests,progress:()=>0}),/data-contract-claim-all[^>]*disabled/);
+  assert.match(B.render({...data,blocked:true}),/data-contract-claim-all[^>]*disabled/);
+});
+
+test('Claim all waits for confirmed state, prevents a second batch, and skips rewards already received',async()=>{
+  assert.equal(typeof B.claimAll,'function','claim all is a guarded serial operation');
+  const data={quests,progress:()=>10,claimed:[]};let release;
+  const started=[];
+  const first=B.claimAll({getData:()=>data,claim:async id=>{
+    started.push(id);
+    if(id==='crab')await new Promise(resolve=>{release=resolve;});
+    data.claimed.push(id);
+    if(id==='crab')data.claimed.push('boss');
+    return true;
+  }});
+  assert.equal(B.claiming,true);assert.deepEqual(started,['crab']);
+  const duplicate=await B.claimAll({getData:()=>data,claim:()=>assert.fail('a second batch must not claim')});
+  assert.equal(duplicate.busy,true);release();
+  assert.deepEqual((await first).claimed,['crab','bandit']);
+  assert.deepEqual(started,['crab','bandit']);assert.equal(B.claiming,false);
+  assert.deepEqual((await B.claimAll({getData:()=>data,claim:()=>assert.fail('nothing is pending')})).claimed,[]);
+});
+
+test('A partial failure leaves the rest pending and a retry cannot pay confirmed rewards again',async()=>{
+  assert.equal(typeof B.claimAll,'function');
+  const data={quests,progress:()=>10,claimed:[]};
+  const first=await B.claimAll({getData:()=>data,claim:async id=>{if(id==='bandit')return false;data.claimed.push(id);return true;}});
+  assert.deepEqual(first.claimed,['crab']);assert.equal(first.failed,'bandit');assert.equal(B.claiming,false);
+  const retry=await B.claimAll({getData:()=>data,claim:async id=>{data.claimed.push(id);return true;}});
+  assert.deepEqual(retry.claimed,['bandit','boss']);assert.deepEqual(data.claimed,['crab','bandit','boss']);
+  const unconfirmed=await B.claimAll({getData:()=>({quests,progress:()=>10,claimed:[]}),claim:async()=>true});
+  assert.deepEqual(unconfirmed.claimed,[]);assert.equal(unconfirmed.failed,'crab');
+});
