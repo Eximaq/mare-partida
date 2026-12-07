@@ -4,17 +4,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const out=process.env.MARE_QA_DIR||'tmp/journal-glass';fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
  try{
-  const p=await browser.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  const p=await browser.newPage({serviceWorkers:'block'}),errors=[];p.on('pageerror',e=>errors.push(e.message));
   const source=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8').replace('  window.__mareDiagnostics=','  window.__journalQA={open:openPanel};window.__mareDiagnostics=');
   await p.route('**/game.js*',r=>r.fulfill({contentType:'application/javascript',body:source}));
   const feed=Array.from({length:18},(_,i)=>({id:'qa-'+i,type:['event','update','notice'][i%3],date:'14/11/2026',title:'Publicação de teste '+i,summary:'Conteúdo de validação das categorias e da leitura em telas pequenas. '.repeat(3)}));
-  await p.route('**/journal-feed.json',r=>r.fulfill({json:feed}));
+  await p.route(url=>url.pathname.endsWith('/journal-feed.json'),r=>r.fulfill({json:feed}));
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.__journalQA);
   await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
    await p.setViewportSize({width,height});await p.evaluate(()=>__journalQA.open('inventory'));
    const inventory=await(await p.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;})).jsonValue();
-   await p.evaluate(()=>__journalQA.open('journal'));await p.waitForSelector('.captain-news-item');await p.evaluate(()=>document.fonts.ready);
+   await p.evaluate(()=>__journalQA.open('journal'));
+   await p.waitForFunction(()=>document.querySelectorAll('.captain-news-item').length===18);
+   await p.evaluate(()=>document.fonts.ready);
    const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();
    assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-inventory.height)<2,'Journal matches inventory at '+width);
    assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1);

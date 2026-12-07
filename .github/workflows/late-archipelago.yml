@@ -131,7 +131,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - name: Os 14 destinos e os sete chefes
-        run: node --test tests/late-archipelago.test.cjs tests/late-world-combat.test.cjs tests/late-dungeon-bosses.test.cjs
+        run: node --test --test-concurrency=1 tests/late-archipelago.test.cjs tests/late-world-combat.test.cjs tests/late-dungeon-bosses.test.cjs
       - name: Snapshot com 37 visitas e cadeia de migrações
         run: node --import tsx --test tests/foundation/late-archipelago-schema.test.mts tests/foundation/enies-lobby-migration.test.mts
       - name: Preservação de saves e migração idempotente no PostgreSQL

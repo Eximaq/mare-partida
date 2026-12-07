@@ -49,6 +49,13 @@ async function progression(pool:any){
  result.characters=(await pool.query('SELECT id,state_version::text FROM mare_game.characters ORDER BY id')).rows;
  return result;
 }
+function withCurrentSchemaDefaults(state:any){
+ return {
+  ...state,
+  character_progression:state.character_progression.map((row:any)=>({...row,drop_boost_until:null,xp_boost_percent:100})),
+  social_mail:state.social_mail.map((row:any)=>({...row,journal_update_id:null})),
+ };
+}
 async function oldWorld(pool:any,id:string,map='quest-dungeons',hash=priorWorld){
  await pool.query(`UPDATE mare_game.character_world SET rules_hash=$2,map_id=$3,area=CASE WHEN $3='lobby' THEN NULL ELSE $3 END,x=1824,y=2144,path='[{"x":1840,"y":2128}]',speed=120,
  direction='left',started_at='2026-11-01T12:00:00Z',motion_until='2026-11-01T12:00:30Z' WHERE character_id=$1`,[id,hash,map]);
@@ -72,7 +79,7 @@ test('boss arena migration preserves dungeon victories, claims and other maps wh
   await oldWorld(f.pool,a.c.id);
  }
  await oldWorld(f.pool,other.c.id,'alubarna-01');await oldWorld(f.pool,claimed.c.id,'lobby');await oldWorld(f.pool,unknown.c.id,'quest-dungeons','f'.repeat(64));
- const before=await progression(f.pool),oldRows=await rows(f.pool,'character_world');
+ const before=withCurrentSchemaDefaults(await progression(f.pool)),oldRows=await rows(f.pool,'character_world');
  await applyMigrations(f.pool);
  const afterRows=await rows(f.pool,'character_world');
  for(const old of oldRows){
@@ -133,7 +140,7 @@ test('private rehearsal migration keeps shared boss health and restores compatib
   const active=(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[a.c.id])).rows[0].simulation;active.rulesHash=priorBattle;active.mobs=simulation.mobs;
   await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(active)]);await oldWorld(f.pool,a.c.id);
  }
- const economic=await progression(f.pool);await applyMigrations(f.pool);
+ const economic=withCurrentSchemaDefaults(await progression(f.pool));await applyMigrations(f.pool);
  for(const [i,a] of people.entries()){
   const row=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[events[i].id])).rows[0],boss=row.simulation.mobs[0],before=events[i];
   assert.deepEqual(row.config.entry,{x:1536,y:1824});assert.deepEqual(row.config.spawn,{x:1536,y:1644});assert.deepEqual(row.simulation.config,row.config);

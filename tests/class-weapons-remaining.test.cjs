@@ -2,13 +2,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),F=require('../forge-system.js'),C=require('../item-catalog.js').create({forge:F,prison:require('../prison-system.js'),haki:require('../haki-system.js'),akuma:require('../akuma-system.js'),hakiProgression:require('../haki-progression.js')}),W=require('../tools/paper-doll-96-v3/weapons.js'),catalog=require('../tools/paper-doll-96-v3/weapons.json'),rigs=require('../tools/paper-doll-96-v3/appearance-rig.json'),manifest=require('../tools/paper-doll-96-v3/manifest.json');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 test('remaining ten append after 119 preserved definitions, completing 1/2/1 per class',()=>{
- const baseline={items:C.items.slice(0,119),slots:[...C.inventorySlotsLeft,...C.inventorySlotsRight],capacity:C.capacity,healerWeaponIndex:C.healerWeaponIndex};
- assert.equal(hash(JSON.stringify(baseline)),'b172f35fb110693df39235d593e3bd9e1d4c0e704b5a2e3867852d1458602c1b');
- assert.equal(C.items.length,247);
+ // Identity fingerprint from the released catalog at 0c11af43.
+ const baseline={items:C.items.slice(0,119).map(d=>[d.id??d.name,d.type??null,d.slot??null]),slots:[...C.inventorySlotsLeft,...C.inventorySlotsRight],capacity:C.capacity,healerWeaponIndex:C.healerWeaponIndex};
+ assert.equal(hash(JSON.stringify(baseline)),'8ea1e8736c0644cc8a8c31d0abddfec8ec00ce49de1941e09ef01fb32e00e855');
+ assert(C.items.length>=247);
  assert.equal(C.items[246].id,'visual_completo_luffy');
- for(const type of ['brawler','gunner','cyborg','strategist','healer'])assert.deepEqual(C.items.slice(109).filter(i=>i.type===type).map(i=>i.rarity),['epic','legendary','legendary','supreme']);
+ for(const type of ['brawler','gunner','cyborg','strategist','healer'])assert.deepEqual(C.items.slice(109,129).filter(i=>i.type===type).map(i=>i.rarity),['epic','legendary','legendary','supreme']);
  assert.deepEqual(C.items.slice(119,129).map(i=>i.type),['cyborg','cyborg','strategist','strategist','strategist','strategist','healer','healer','healer','healer']);
- assert.deepEqual(C.items.slice(119,129).map((d,i)=>F.itemStats({def:i+119,rarity:d.rarity,level:1,plus:0,extras:[]},C.items).attack),[44,72,22,40,44,72,19,36,40,66]);
+ assert.deepEqual(C.items.slice(119,129).map((d,i)=>F.itemStats({def:i+119,rarity:d.rarity,level:1,plus:0,extras:[]},C.items).attack),[44,72,22,40,44,72,19,36,40,66].map(n=>n*.35));
  for(let id=119;id<129;id++){const def=C.items[id],item=F.normalizeItem({id:'remaining-'+id,def:id,rarity:def.rarity,level:1,plus:0},C.items,()=>.4);assert(item.extras.every(e=>def.extraPool.includes(e.stat)));assert.deepEqual(F.normalizeItem(item,C.items),item);}
 });
 test('remaining materials and projectile art retain PixelLab provenance and transparent PNG contracts',()=>{

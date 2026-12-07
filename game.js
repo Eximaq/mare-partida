@@ -5537,7 +5537,7 @@ function applySceneHudLayout(){
     $('creationClassDetail').innerHTML=MareCreationSelection.detail(selectedClass,classes,icons);
   }
   function renderCreationFaction(){
-    for(const button of document.querySelectorAll('#factionStep [data-faction]')){const id=button.dataset.faction;if(!button.dataset.creationArt){button.innerHTML=MareCreationSelection.factionCard(id,factions[id]);button.dataset.creationArt=id;}button.classList.toggle('chosen',id===selectedFaction);button.setAttribute('aria-pressed',String(id===selectedFaction));}
+    for(const button of document.querySelectorAll('#factionStep button.faction-choice[data-faction]')){const id=button.dataset.faction;if(!button.dataset.creationArt){button.innerHTML=MareCreationSelection.factionCard(id,factions[id]);button.dataset.creationArt=id;}button.classList.toggle('chosen',id===selectedFaction);button.setAttribute('aria-pressed',String(id===selectedFaction));}
     $('creationFactionSummary').innerHTML=MareCreationSelection.factionSummary(selectedFaction,factions[selectedFaction]);
   }
   function showCreationStep(step){
@@ -5583,13 +5583,12 @@ function applySceneHudLayout(){
   function openCreation(){
     creationLookDraft=MareCharacterAppearance.legacyLook(null);creationAppearanceDraft=MareCharacterAppearance.read(null);creationDirection='south';
     $('appearanceStep').querySelectorAll('[data-appearance-direction]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.appearanceDirection==='south')));
-    document.querySelectorAll('[data-faction]').forEach(btn=>btn.classList.toggle('chosen',btn.dataset.faction===selectedFaction));
     document.querySelectorAll('[data-class]').forEach(btn=>btn.classList.toggle('chosen',btn.dataset.class===selectedClass));
     $('createCharacter').innerHTML='CONFIRMAR E CONTINUAR <span>→</span>';
     syncNameCount();showCreationStep(1);$('startOverlay').classList.remove('hidden');
   }
   document.addEventListener('click',e=>{
-    const faction=e.target.closest('#factionStep [data-faction]');if(faction&&factions[faction.dataset.faction]){selectedFaction=faction.dataset.faction;renderCreationFaction();return;}
+    const faction=e.target.closest('#factionStep button.faction-choice[data-faction]');if(faction&&factions[faction.dataset.faction]){selectedFaction=faction.dataset.faction;renderCreationFaction();return;}
     const choice=e.target.closest('#classStep [data-class]');if(choice&&classes[choice.dataset.class]){selectedClass=choice.dataset.class;renderCreationClass();}
   });
   const nameSegmenter=new Intl.Segmenter('pt-BR',{granularity:'grapheme'});

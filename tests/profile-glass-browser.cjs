@@ -26,9 +26,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
     assert(await p.locator('.dialog-header > div:first-child').evaluate(e=>{
      const icon=getComputedStyle(e,'::before');
-     return (icon.content==='none'||icon.display==='none')&&parseFloat(getComputedStyle(e).paddingLeft)>=34;
+     const style=getComputedStyle(e);
+     const backgroundWidth=Number.parseFloat(style.backgroundSize);
+     return (icon.content==='none'||icon.display==='none')&&
+       (style.backgroundImage==='none'||Number.parseFloat(style.paddingLeft)>=backgroundWidth);
     }),'Header text has no overlaid icon');
-    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'No horizontal overflow');
+    const overflow=await p.locator('#dialogBody').evaluate(e=>{
+     const nav=e.querySelector('.captain-tabs');
+     return {body:{width:e.clientWidth,scrollWidth:e.scrollWidth},
+      tabs:{width:nav.clientWidth,scrollWidth:nav.scrollWidth}};
+    });
+    assert(overflow.body.scrollWidth<=overflow.body.width+1&&overflow.tabs.scrollWidth<=overflow.tabs.width+1,
+     `No horizontal overflow in ${tab} at ${width}x${height}: ${JSON.stringify(overflow)}`);
     assert.equal(await p.locator('[data-profile-tab='+tab+']').getAttribute('aria-pressed'),'true');
     const avatar=await p.locator('.captain-profile-avatar').boundingBox();assert(Math.abs(avatar.width-avatar.height)<2,'Portrait stays square');
     const identity=await p.locator('.captain-profile-name').boundingBox();

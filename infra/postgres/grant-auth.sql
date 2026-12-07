@@ -259,6 +259,21 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON mare_game.lobby_channel_members TO mare_
 GRANT SELECT, INSERT ON mare_game.crew_chat_messages TO mare_runtime;
 GRANT USAGE, SELECT ON SEQUENCE mare_game.crew_chat_messages_id_seq TO mare_runtime;
 
+-- Match the migration's narrow grants when provisioning a runtime after it ran.
+DO $$ BEGIN
+  IF to_regprocedure('mare_game.savings_sweep(integer)') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION mare_game.market_savings(uuid,jsonb),
+      mare_game.savings_sweep(integer) TO mare_runtime;
+  END IF;
+  IF to_regclass('mare_game.account_referrals') IS NOT NULL THEN
+    GRANT SELECT ON mare_game.account_referrals, mare_game.referral_claims TO mare_runtime;
+    GRANT INSERT (invited_account_id, inviter_account_id) ON mare_game.account_referrals TO mare_runtime;
+    GRANT UPDATE (welcome_delivered_at) ON mare_game.account_referrals TO mare_runtime;
+    GRANT INSERT (account_id, milestone) ON mare_game.referral_claims TO mare_runtime;
+    GRANT EXECUTE ON FUNCTION mare_game.claim_referral_vip(uuid) TO mare_runtime;
+  END IF;
+END $$;
+
 DO $$ BEGIN
   IF to_regclass('mare_game.kingdom_war_editions') IS NOT NULL THEN
     GRANT SELECT, INSERT ON mare_game.kingdom_war_editions,mare_game.kingdom_war_attendance,

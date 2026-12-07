@@ -695,7 +695,6 @@
     dialog.innerHTML = `<button type="button" class="beta-close" aria-label="Fechar divulgação do BETA" autofocus>×</button>
       <div class="beta-art">
         <header class="v4-offer-header"><h2>Apoie o BETA</h2></header>
-        <h3 class="beta-banner">Apoie o Kaizoku Idle e ganhe recompensas!</h3>
         <div class="beta-benefits"><figure><img data-src="assets/ui/rebrand-v4/luffy-portrait.webp" alt="Luffy com seu chapéu de palha"><figcaption>Visual Completo do Luffy</figcaption></figure>
           <ul>${[['boost-xp','10 boosts de XP','1 hora cada'],['boost-drop','10 boosts de Drop','1 hora cada'],['title','Título: Membro da Era de Ouro','Exclusivo e permanente'],['vip','VIP por 30 dias','']].map(([icon,title,note])=>`<li><img loading="lazy" src="assets/ui/rebrand-v4/${icon}.webp" alt=""><span><strong>${title}</strong><small>${note}</small></span></li>`).join('')}</ul>
         </div>
@@ -708,7 +707,14 @@
     const status = dialog.querySelector('.beta-status');
 
     const checkout=dialog.querySelector('.beta-checkout'),art=dialog.querySelector('.beta-art');
-    const thanks=document.createElement('img');thanks.className='beta-delivered-art';thanks.width=1254;thanks.height=1254;thanks.alt='Obrigado pela sua doação! Você faz parte desta tripulação.';thanks.hidden=true;checkout.before(thanks);
+    const receipt = document.createElement('section');
+    receipt.className = 'beta-receipt';
+    receipt.hidden = true;
+    receipt.innerHTML = `<header class="v4-offer-header"><h2>Apoio confirmado</h2></header>
+      <figure><img class="beta-delivered-art" width="1254" height="1254" alt="Obrigado pelo seu apoio. Você faz parte desta tripulação.">
+        <figcaption>Benefícios entregues ao personagem</figcaption></figure>`;
+    const thanks = receipt.querySelector('img');
+    checkout.before(receipt);
     const donate=dialog.querySelector('.beta-donate');
     const endpoint='/v1/beta-supporter', money=cents=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
     const benefits='O pacote inclui o Visual Completo do Luffy, o título exclusivo e permanente Membro da Era de Ouro, 10 boosters de XP e 10 de drop de uma hora cada, e 30 dias de VIP. O visual do Luffy também pode ser obtido fora deste pacote.';
@@ -725,7 +731,7 @@
       const pending=order?.status==='pending';
       const showDetails=details||!!order||!!failure||offer?.enabled===false;
       const delivered=order?.status==='delivered'&&order.characterId===identity();
-      art.hidden=showDetails;checkout.hidden=!showDetails||delivered;thanks.hidden=!delivered;
+      art.hidden=showDetails;checkout.hidden=!showDetails||delivered;receipt.hidden=!delivered;
       dialog.classList.toggle('beta-checkout-open',showDetails&&!delivered);
       if(delivered&&!thanks.hasAttribute('src'))thanks.src='/online/art/beta-thanks.png';
       donate.disabled=busy||creating||!canCreate();

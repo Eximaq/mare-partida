@@ -30,15 +30,18 @@ const A=require('../character-appearance.js');wire.profile={rulesetId:'original-
  await p.route('https://**/*',r=>r.abort());
  await p.route('**/v1/**',async route=>{
   const url=new URL(route.request().url());let body={};
+  if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+   return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
   if(url.pathname==='/v1/me')body={character:created?character:null};
   else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'fixture'};
+  else if(url.pathname==='/v1/hierarchy/ranking'&&url.searchParams.get('view')==='self'&&route.request().method()==='GET')body={position:1};
   else if(url.pathname==='/v1/characters'){assert(!created);const v=route.request().postDataJSON();assert.deepEqual(Object.keys(v).sort(),['appearance','classId','factionId','name']);character={...character,name:v.name,classId:v.classId,factionId:v.factionId};wire.profile.appearance=v.appearance;wire.profile.identity={name:v.name,classId:v.classId,factionId:v.factionId};created=true;body=character;}
   else if(url.pathname.endsWith('/online-state'))body=wire;
+  else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')body=require('../kingdom-war.js').project(null,now);
   else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
   else if(url.pathname.endsWith('/commands')){const v=route.request().postDataJSON();sent.push(v);assert.equal(v.expectedVersion,wire.state.version);assert(v.action.startsWith('profile.'));
    if(v.action==='profile.appearance')wire.profile.appearance=v.payload.appearance;
    if(v.action==='profile.preferences')Object.assign(wire.profile.preferences,v.payload);
-   if(v.action==='profile.identity'){Object.assign(character,{name:v.payload.name,classId:v.payload.classId,factionId:v.payload.factionId});wire.profile.identity={name:character.name,classId:character.classId,factionId:character.factionId};wire.profile.appearance=v.payload.appearance;}
    wire.state.version++;
   }else throw Error('Unexpected route '+url.pathname);
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
@@ -49,9 +52,14 @@ const A=require('../character-appearance.js');wire.profile={rulesetId:'original-
  await p.locator('#characterMenuTrigger').click();await p.locator('[data-character-section=status]').click();await p.getByRole('button',{name:'Personalizar aparência',exact:true}).click();await p.locator('#dialogBody select[data-appearance=hairColor]').selectOption('green');await p.locator('[data-appearance-apply]').click();await p.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.profile.appearance.hairColor==='green');
  await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled);assert.equal(await p.evaluate(()=>MareGameSession.data.online.profile.appearance.hairColor),'green');
  await p.keyboard.press('i');await p.locator('#invHideProfile').check();await p.waitForFunction(()=>!MareGameSession.busy&&MareGameSession.data.online.profile.preferences.hideItems);
- await p.keyboard.press('Escape');await p.locator('#captainMenuTrigger').click();await p.locator('[data-captain-section=myprofile]').click();assert.match(await p.locator('#dialogBody').textContent(),/Personagem salvo no servidor/);await p.screenshot({path:path.join(out,'profile-server.png')});
- await p.locator('[data-profile-tab=custom]').click();await p.locator('[data-profile-identity]').click();await p.locator('#characterName').fill('Novo Nome');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();await p.waitForFunction(()=>window.MareGameSession?.controlled&&MareGameSession.data.character.name==='Novo Nome');
- assert.equal(sent.filter(v=>v.action==='profile.identity').length,1);assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-profile');assert.deepEqual(errors,[]);
- console.log('Original online creation, appearance persistence, preferences, profile and identity edit passed. Isolated BFF fixture; PostgreSQL tests cover persistence and authority.');
+ await p.keyboard.press('Escape');await p.locator('#captainMenuTrigger').click();await p.locator('[data-captain-section=myprofile]').click();
+ assert.equal(await p.locator('.captain-profile-name h2').textContent(),character.name);
+ await p.waitForFunction(()=>document.querySelector('[data-profile-ranking-value]')?.textContent==='#1 geral');
+ await p.screenshot({path:path.join(out,'profile-server.png')});
+ await p.locator('[data-profile-tab=custom]').click();
+ assert.equal(await p.locator('[data-profile-identity]').count(),0,'the retired direct identity editor is unavailable');
+ assert.deepEqual(sent.map(v=>v.action),['profile.appearance','profile.preferences']);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-profile');assert.deepEqual(errors,[]);
+ console.log('Online creation, appearance persistence, preferences and profile passed. Isolated BFF fixture; PostgreSQL tests cover persistence and authority.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
