@@ -364,6 +364,7 @@
   <link rel="stylesheet" href="game-loading.css">
   <script defer src="game-loading.js"></script>
   <script defer src="fruit-body-aura.js"></script>
+  <script defer src="kaizoku-guide.js"></script>
   <script defer src="game.js"></script>
   <script defer src="audio-system.js"></script>
   <link rel="preload" href="assets/ui/navigator/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -400,6 +401,7 @@
   <link rel="stylesheet" href="hud-event-theme.css">
   <link rel="stylesheet" href="hud-heading-theme.css">
   <link rel="stylesheet" href="event-notifications.css">
+  <link rel="stylesheet" href="kaizoku-guide.css">
 </head>
 <body>
   <section id="gameLoading" aria-labelledby="loading-title" data-state="loading">
@@ -454,7 +456,7 @@
       <select id="factionInspectionDirection" aria-label="Direção dos sprites"><option value="south">Frente</option><option value="north">Costas</option><option value="west">Esquerda</option><option value="east">Direita</option></select>
       <button type="button" id="closeFactionPreview" aria-label="Fechar mostruário">×</button></div>
     </section>
-    <header class="topbar nautical-profile" aria-label="Perfil do aventureiro">
+    <header id="hudProfileBlock" class="topbar nautical-profile" aria-label="Perfil do aventureiro">
       <div class="hud-captain">
         <button type="button" id="characterPosterToggle" aria-controls="characterPoster" aria-expanded="false" aria-label="Expandir cartaz do personagem" title="Expandir cartaz do personagem"><img id="hudFactionEmblem" width="912" height="912" alt="" hidden></button>
         <div class="hud-identity">
@@ -610,7 +612,7 @@
 <button type="button" role="menuitem" id="goodValleyMenu" data-notification="godValley" data-good-valley-enter><img src="assets/good-valley/faction-coin.png" alt=""><span>God Valley</span></button>
 <button type="button" role="menuitem" id="swordEventMenu" data-notification="swordEvent" hidden><img src="assets/ui/modes/seven-blades.svg" alt=""><span>Desafio das Sete Lâminas</span></button>
 </div></div><button type="button" data-panel="contracts" data-notification="contracts" aria-label="Contratos" aria-keyshortcuts="C"><img src="assets/ui/nav-menu/contracts.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Contratos (C)</span></button><div class="character-menu-anchor captain-menu-anchor"><button type="button" id="captainMenuTrigger" data-panel="captain" data-captain-menu-trigger aria-label="Abrir Central do Navegante" aria-haspopup="menu" aria-expanded="false" aria-controls="captainQuickMenu"><img src="assets/ui/nav-menu/captain.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Configurações</span></button><div id="captainQuickMenu" class="character-quick-menu captain-quick-menu hidden" role="menu" aria-label="Central do Navegante"><button type="button" role="menuitem" data-captain-section="journal"><span class="character-section-glyph" aria-hidden="true">▤</span><span>Jornal do Morgan</span></button><button type="button" role="menuitem" data-captain-section="myprofile"><img src="icones_menu_pirata/png/48/personagem.png" alt="" draggable="false"><span>Meu Perfil</span></button><button type="button" role="menuitem" data-captain-section="settings"><img src="icones_menu_pirata/png/48/configuracoes.png" alt="" draggable="false"><span>Configurações</span></button></div></div></nav>
-      <div class="action-panel" role="toolbar" aria-label="Habilidades e consumíveis">
+      <div id="hudActionBlock" class="action-panel" role="toolbar" aria-label="Habilidades e consumíveis">
         <button id="devLauncher" data-dev-open type="button" title="Laboratório temporário (F8)" aria-label="Abrir laboratório DEV (F8)">DEV</button>
           <div id="appearanceAnimationStatus" class="appearance-animation-status" hidden>
             <button type="button" id="appearanceAnimationButton"><progress id="appearanceAnimationProgress" aria-hidden="true"></progress><span id="appearanceAnimationLabel" hidden></span></button>
@@ -665,10 +667,21 @@
         <div class="side-footer version-caption">KAIZOKU IDLE</div>
       </aside>
     </main>
-    <button id="chatCornerToggle" class="chat-corner-toggle" type="button" aria-label="Abrir canal local (L)" title="Canal local (L)"><img src="assets/ui/port-chat/helm.png" width="22" height="22" alt=""> <span>Canal</span> <kbd>L</kbd></button>
+    <button id="hudVisibilityToggle" type="button" aria-label="Minimizar interface" hidden><span aria-hidden="true">↓</span></button>
+    <button id="hudLayoutGroup" class="ui-button hud-move-handle" type="button" aria-label="Mover conjunto da HUD" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight">Mover HUD</button>
+    <button id="hudLayoutDone" class="ui-button" type="button">Concluir organização</button>
+    <section id="kaizokuGuide" aria-labelledby="kaizoku-guide-title" hidden>
+      <div class="kaizoku-guide-ring" aria-hidden="true" hidden></div>
+      <div class="kaizoku-guide-card">
+        <header><h2 id="kaizoku-guide-title" tabindex="-1"></h2><output aria-live="polite"></output><button type="button" data-kaizoku-guide="close" aria-label="Fechar tutorial">×</button></header>
+        <div class="kaizoku-guide-copy"></div>
+        <footer class="kaizoku-guide-options"><button type="button" data-kaizoku-guide="back">Voltar</button><button type="button" data-kaizoku-guide="next">Próximo</button><button type="button" data-kaizoku-guide="start">Começar</button><button type="button" data-kaizoku-guide="skip">Pular tutorial</button><button type="button" data-kaizoku-guide="directory">Ajuda por área</button></footer>
+      </div>
+    </section>
+    <button id="chatCornerToggle" aria-controls="floatingChat" aria-expanded="false" class="chat-corner-toggle" type="button" aria-label="Abrir canal local (L)" title="Canal local (L)"><img src="assets/ui/port-chat/helm.png" width="22" height="22" alt=""> <span>Canal</span> <kbd>L</kbd></button>
     <div id="toastContainer" class="toast-container"></div>
     <div id="lootNotices" class="loot-notices toast-container" aria-label="Itens recebidos"></div>
-    <div id="panelOverlay" class="overlay hidden hud-density" role="dialog" aria-modal="true" aria-label="Janela de jogo"><div class="dialog"><div class="dialog-header"><div><small>KAIZOKU IDLE · MENU</small><h2 id="dialogTitle">Inventário</h2></div><div id="inventoryHeadMeta" class="inv-header-meta hidden"></div><span id="crewContributionBalance" class="crew-header-wallet" title="Moedas de Contribuição" hidden></span><button id="closePanel" class="close-button" aria-label="Fechar janela">×</button></div><div id="dialogBody" class="dialog-body"></div></div></div>
+    <div id="panelOverlay" class="overlay hidden hud-density" role="dialog" aria-modal="true" aria-label="Janela de jogo"><div class="dialog"><div class="dialog-header"><div><small>KAIZOKU IDLE · MENU</small><h2 id="dialogTitle">Inventário</h2></div><div id="inventoryHeadMeta" class="inv-header-meta hidden"></div><span id="crewContributionBalance" class="crew-header-wallet" title="Moedas de Contribuição" hidden></span><button type="button" class="kaizoku-context-help" data-guide-open aria-label="Ajuda desta tela">?</button><button id="closePanel" class="close-button" aria-label="Fechar janela">×</button></div><div id="dialogBody" class="dialog-body"></div></div></div>
     <div id="startOverlay" class="overlay creation-overlay hud-density" role="dialog" aria-modal="true" aria-label="Criação de personagem">
       <div class="creation-dialog">
         <div class="creation-top">

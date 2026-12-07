@@ -42,8 +42,13 @@
     trigger.addEventListener('click',e=>{e.stopPropagation();if(activeSelect?.select===select)closeSelect();else show();});trigger.addEventListener('keydown',e=>{if(!activeSelect&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();e.stopPropagation();show();}});
   }}
   const modalBindings=new Map(),focusOrigins=new WeakMap();
-  const visible=el=>el&&!el.classList.contains('hidden')&&!el.hidden&&el.getClientRects().length>0;
-  const focusable=el=>[...el.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled):not([aria-hidden=true]),textarea:not(:disabled),a[href],[tabindex="0"]')].filter(e=>visible(e)&&!e.closest('[inert]'));
+  const visible=el=>el&&!el.classList.contains('hidden')&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility==='visible';
+  const focusable=el=>{
+    const selector='button:not(:disabled),input:not(:disabled),select:not(:disabled):not([aria-hidden=true]),textarea:not(:disabled),a[href],summary,[tabindex="0"]';
+    const nodes=[...el.querySelectorAll(selector)];
+    if(el.id==='panelOverlay')nodes.push(...document.querySelectorAll('#hudVisibilityToggle,#kaizokuGuide :is(button:not(:disabled),summary)'));
+    return nodes.filter(e=>visible(e)&&!e.closest('[inert]'));
+  };
   const topModal=()=>[...document.querySelectorAll('#startOverlay,#panelOverlay,.confirmation-overlay,[data-ui-modal]')].filter(visible).sort((a,b)=>(Number(getComputedStyle(a).zIndex)||0)-(Number(getComputedStyle(b).zIndex)||0)).at(-1);
   function rememberFocus(el){if(!visible(el)){let prior=document.activeElement;if(prior?.closest('#characterQuickMenu'))prior=document.getElementById('characterMenuTrigger');if(prior?.closest('#modesQuickMenu'))prior=document.getElementById('modesMenuTrigger');if(prior?.closest('#captainQuickMenu'))prior=document.getElementById('captainMenuTrigger');focusOrigins.set(el,prior);}}
   function restoreFocus(el){syncModals();const prior=focusOrigins.get(el);if(prior?.isConnected&&!prior.closest('.hidden'))prior.focus({preventScroll:true});focusOrigins.delete(el);}
@@ -513,24 +518,42 @@
     menu.style.setProperty('--quick-room',Math.max(54,(flipped?button.top:innerHeight-button.bottom)-18)+'px');
   }
 
-  const windowHandles='.dialog-header,.creation-top,.ui-window-header,.confirmation-card > header,.forge-presentation-eyebrow,.op-topbar,.floating-title,#characterPoster .wanted-sheet';
-  const windowSurfaces='.dialog,.creation-dialog,.ui-window,.confirmation-card,.forge-presentation,#floatingChat,#floatingExpedition,#floatingStatus,#characterPoster';
-  const panelPositions=new Map(),floatingPositions=new WeakMap();
+  const windowHandles='.dialog-header,.creation-top,.ui-window-header,.confirmation-card > header,.forge-presentation-eyebrow,.op-topbar,.floating-title,#characterPoster .wanted-sheet,.hud-move-handle';
+  const windowSurfaces='.dialog,.creation-dialog,.ui-window,.confirmation-card,.forge-presentation,#floatingChat,#floatingExpedition,#floatingStatus,#characterPoster,#hudProfileBlock,#mainMenu,#hudActionBlock';
+  let panelPositions={},positionsLoaded=false;
   let positionObserver;
+  function loadWindowPositions(){
+    if(positionsLoaded||!root.MarePlayerHub)return;
+    panelPositions=root.MarePlayerHub.readHudPositions();
+    positionsLoaded=true;
+  }
   let activeDrag=null,lastPanelKey=null;
+  function arrangement(){
+    if(!matchMedia('(max-width: 760px), (max-width: 950px) and (max-height: 520px)').matches)return 'desktop';
+    return matchMedia('(orientation: portrait)').matches?'portrait':'landscape';
+  }
   function windowKey(surface){
     const overlay=surface.parentElement;
-    if(overlay?.id!=='panelOverlay')return null;
-    return (overlay.dataset.uiPanel||'')+'/'+(overlay.querySelector('#dialogTitle')?.textContent||'');
+    if(overlay?.id==='panelOverlay')return arrangement()+'/panel/'+(overlay.dataset.uiPanel||'')+'/'+(overlay.querySelector('#dialogTitle')?.textContent||'');
+    return surface.id?arrangement()+'/block/'+surface.id:null;
+  }
+  function saveWindowPositions(){
+    root.MarePlayerHub?.saveHudPositions(panelPositions);
+  }
+  function resetWindowPositions(){
+    positionsLoaded=true;panelPositions={};saveWindowPositions();
+    document.querySelectorAll(windowSurfaces).forEach(surface=>{surface.style.translate='';});
+    lastPanelKey=null;syncWindowPosition();
   }
   function windowTranslation(surface){
     const [x,y]=getComputedStyle(surface).translate.split(/\s+/).map(parseFloat);
     return {x:Number.isFinite(x)?x:0,y:Number.isFinite(y)?y:0};
   }
   function windowPosition(surface){
+    loadWindowPositions();
     const key=windowKey(surface);
-    const saved=key?panelPositions.get(key):floatingPositions.get(surface);
-    if(saved)return saved;
+    const saved=key&&panelPositions[key];
+    if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))return saved;
     // The shared dialog may still carry the previous panel's inline position.
     // With no saved drag, use this panel's responsive stylesheet position.
     surface.style.translate='';
@@ -541,14 +564,19 @@
     const rect=surface.getBoundingClientRect();
     const left=rect.left-applied.x,top=rect.top-applied.y;
     const clamp=(value,min,max)=>Math.max(min,Math.min(value,Math.max(min,max)));
-    const position={x:clamp(x,-left,innerWidth-rect.width-left),y:clamp(y,-top,innerHeight-rect.height-top)};
+    const viewport=root.visualViewport,app=document.getElementById('app');
+    const css=app&&getComputedStyle(app);
+    const edge=name=>parseFloat(css?.getPropertyValue('--mobile-inset-'+name))||4;
+    const minX=(viewport?.offsetLeft??0)+edge('left'),minY=(viewport?.offsetTop??0)+edge('top');
+    const maxX=(viewport?.offsetLeft??0)+(viewport?.width??innerWidth)-edge('right');
+    const maxY=(viewport?.offsetTop??0)+(viewport?.height??innerHeight)-(parseFloat(css?.getPropertyValue('--mobile-bottom'))||4);
+    const position={x:clamp(x,minX-left,maxX-rect.width-left),y:clamp(y,minY-top,maxY-rect.height-top)};
     // Keep an explicit zero so returning to the origin does not reactivate a CSS offset.
     surface.style.translate=position.x+'px '+position.y+'px';
     if(remember){
       const key=windowKey(surface);
-      if(key||surface.id)positionObserver.observe(surface);
-      if(key)panelPositions.set(key,position);
-      else floatingPositions.set(surface,position);
+      positionObserver.observe(surface);
+      if(key)panelPositions[key]=position;
     }
   }
   function syncWindowPosition(){
@@ -559,6 +587,14 @@
     lastPanelKey=key;
     const {x,y}=windowPosition(surface);
     fitWindow(surface,x,y);
+  }
+  const groupBlocks='#hudProfileBlock,#mainMenu,#hudActionBlock';
+  const groupSurfaces=()=>Array.from(document.querySelectorAll(groupBlocks)).filter(visible);
+  function dragStart(surfaces){
+    return surfaces.map(surface=>({surface,...windowTranslation(surface)}));
+  }
+  function moveSurfaces(starts,dx,dy){
+    for(const {surface,x,y} of starts)fitWindow(surface,x+dx,y+dy,true);
   }
   function bindWindowDragging(){
     positionObserver=new ResizeObserver(entries=>{
@@ -571,49 +607,59 @@
     document.addEventListener('pointerdown',event=>{
       const handle=event.target.closest(windowHandles);
       const surface=handle?.closest(windowSurfaces);
-      if(!surface||!event.isPrimary||event.button!==0||event.target.closest('button,a,input,textarea,select,summary,[contenteditable]'))return;
-      if(handle.matches('.op-topbar')&&event.target.closest('nav'))return;
-      const {x,y}=windowTranslation(surface);
-      activeDrag={id:event.pointerId,handle,surface,x,y,startX:event.clientX,startY:event.clientY};
+      const group=handle?.id==='hudLayoutGroup';
+      if((!surface&&!group)||!event.isPrimary||event.button!==0)return;
+      if(!handle.matches('.hud-move-handle')&&event.target.closest('button,a,input,textarea,select,summary,[contenteditable]'))return;
+      if(handle.matches('.op-topbar')&&!event.target.closest('.op-title-banner'))return;
+      activeDrag={id:event.pointerId,starts:dragStart(group?groupSurfaces():[surface]),startX:event.clientX,startY:event.clientY};
       handle.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
     document.addEventListener('pointermove',event=>{
       if(activeDrag?.id!==event.pointerId)return;
-      const {surface,x,y,startX,startY}=activeDrag;
-      fitWindow(surface,x+event.clientX-startX,y+event.clientY-startY,true);
+      const {starts,startX,startY}=activeDrag;
+      moveSurfaces(starts,event.clientX-startX,event.clientY-startY);
     });
     for(const type of ['pointerup','pointercancel','lostpointercapture']){
-      document.addEventListener(type,event=>{if(activeDrag?.id===event.pointerId)activeDrag=null;});
+      document.addEventListener(type,event=>{if(activeDrag?.id===event.pointerId){activeDrag=null;saveWindowPositions();}});
     }
     document.addEventListener('keydown',event=>{
       if(!event.altKey||event.target.closest('input,textarea,select,[role=combobox],[contenteditable]'))return;
       const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
       const surface=event.target.closest(windowSurfaces);
-      if(!direction||!surface)return;
-      const {x,y}=windowTranslation(surface);
+      const group=event.target.id==='hudLayoutGroup';
+      if(!direction||(!surface&&!group))return;
       event.preventDefault();event.stopImmediatePropagation();
-      fitWindow(surface,x+direction[0]*16,y+direction[1]*16,true);
+      moveSurfaces(dragStart(group?groupSurfaces():[surface]),direction[0]*16,direction[1]*16);saveWindowPositions();
     },true);
-    addEventListener('resize',()=>{
+    const restore=()=>{
+      loadWindowPositions();
       document.querySelectorAll(windowSurfaces).forEach(surface=>{
-        if(!visible(surface)||!surface.style.translate)return;
+        const key=windowKey(surface);
+        if(!visible(surface)||(!surface.style.translate&&!panelPositions[key]))return;
         const {x,y}=windowPosition(surface);
         fitWindow(surface,x,y);
       });
       document.querySelectorAll('#mainMenu [aria-haspopup=menu][aria-expanded=true]').forEach(positionQuickMenu);
-    });
+    };
+    addEventListener('resize',restore);
+    root.visualViewport?.addEventListener('resize',restore);
+    restoreWindows=restore;
   }
-  let observedTop=null,noticeRoot=null;
+  let restoreWindows=()=>{},observedTop=null,noticeRoot=null;
   function syncModals(){
     if(activeSelect&&!activeSelect.select.isConnected)closeSelect();
     const top=topModal(),app=document.getElementById('app');if(!app)return;
-    const chat=document.getElementById('floatingChat'),fallback=innerWidth<=760&&chat?.classList.contains('hud-open')?chat:app;
+    const minimized=app.dataset.hudState==='minimized';
+    const chat=document.getElementById('floatingChat'),fallback=!minimized&&innerWidth<=760&&chat?.classList.contains('hud-open')?chat:app;
     const notices=document.getElementById('toastContainer')||noticeRoot,destination=top?.querySelector('.confirmation-card,.dialog,.ui-window')||fallback;
     if(notices)noticeRoot=notices;
     if(notices&&notices.parentElement!==destination)destination.append(notices);
     app.inert=document.getElementById('gameLoading')?.hidden===false||!!top&&(top.classList.contains('confirmation-overlay')||!app.contains(top));
-    for(const child of app.children)child.inert=!!top&&child!==top;
+    for(const child of app.children){
+      const auxiliary=top?.id==='panelOverlay'&&['hudVisibilityToggle','kaizokuGuide'].includes(child.id);
+      child.inert=!!top&&child!==top&&!auxiliary||minimized&&child.id==='panelOverlay';
+    }
     for(const el of document.querySelectorAll('.ui-modal'))el.inert=!!top&&el!==top;
     if(top&&top!==observedTop&&!top.contains(document.activeElement)){const target=focusable(top)[0];target?.focus({preventScroll:true});}
     observedTop=top;syncWindowPosition();
@@ -626,8 +672,13 @@
     document.addEventListener('pointerdown',e=>{if(activeSelect&&!activeSelect.list.contains(e.target)&&!activeSelect.trigger.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();swallowSelectClick=true;closeSelect(true);}},true);
     document.addEventListener('click',e=>{if(swallowSelectClick){swallowSelectClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
     addEventListener('resize',()=>closeSelect());document.addEventListener('scroll',e=>{if(activeSelect&&!activeSelect.list.contains(e.target))closeSelect();},true);
-    document.addEventListener('keydown',e=>{if(activeSelect){activeSelect.key(e);if(e.defaultPrevented)return;}const top=topModal();if(!top)return;if(e.key==='Tab'){const xs=focusable(top),first=xs[0],last=xs.at(-1);if(!xs.length){e.preventDefault();return;}if(e.shiftKey&&(document.activeElement===first||!top.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!top.contains(document.activeElement))){e.preventDefault();first.focus();}e.stopPropagation();}
-      if(e.key==='Escape'&&modalBindings.has(top)){e.preventDefault();e.stopImmediatePropagation();modalBindings.get(top)();}
+    document.addEventListener('keydown',e=>{if(activeSelect){activeSelect.key(e);if(e.defaultPrevented)return;}const top=topModal();if(!top)return;if(e.key==='Tab'){const xs=focusable(top),first=xs[0],last=xs.at(-1);
+      if(top.id==='panelOverlay'&&xs.includes(document.getElementById('hudVisibilityToggle'))){
+        const current=xs.indexOf(document.activeElement),delta=e.shiftKey?-1:1;
+        const index=current<0?(e.shiftKey?xs.length-1:0):(current+delta+xs.length)%xs.length;
+        e.preventDefault();e.stopPropagation();xs[index]?.focus();return;
+      }if(!xs.length){e.preventDefault();return;}if(e.shiftKey&&(document.activeElement===first||!xs.includes(document.activeElement)&&!top.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!xs.includes(document.activeElement)&&!top.contains(document.activeElement))){e.preventDefault();first.focus();}e.stopPropagation();}
+      if(e.key==='Escape'&&!e.target.closest('#kaizokuGuide')&&modalBindings.has(top)){e.preventDefault();e.stopImmediatePropagation();modalBindings.get(top)();}
     },true);
   }
   // Inventory is a visual layout only: never modify the 120-item save capacity.
@@ -657,7 +708,7 @@
   const factionText=id=>Object.hasOwn(root.MareCharacterCatalog?.factionNames||{},id)?root.MareCharacterCatalog.factionNames[id]:'';
   const factionLabel=id=>factionText(id)?'<strong class="faction-label" data-faction="'+escape(id)+'">'+factionText(id)+'</strong>':'';
   function setFactionLabel(element,id){if(element){element.classList.add('faction-label');element.dataset.faction=id;element.textContent=factionText(id);}}
-  root.MareUI={factionText,factionLabel,setFactionLabel,lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
+  root.MareUI={factionText,factionLabel,setFactionLabel,lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,restoreWindows:()=>restoreWindows(),resetWindowPositions,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
   if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();
   if(typeof module!=='undefined')module.exports=root.MareUI;
 })(globalThis);

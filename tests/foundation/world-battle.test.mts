@@ -32,6 +32,21 @@ test('all authored islands retain their spawn profiles; automatic hunt crosses r
  }
  assert(killed>=1,'the original automatic hunt must reach and defeat a live monster');
 });
+test('automatic hunt waits through a wave without enemies and targets the next respawn',()=>{
+ const f=fixture();
+ const monsters=f.engine.create('beach',f.stats,1000,()=>.5).mobs;
+ const respawns=f.b.hunts.areas.beach.respawns;
+ for(const mob of monsters)respawns[mob.spawnId]=60000;
+ respawns[f.m.spawnId]=1400;
+ f.b.auto=true;f.b.mobs=[];f.b.targetId=f.m.id;
+ f.step(.1);
+ assert.equal(f.b.auto,true);
+ assert.equal(f.b.targetId,null);
+ assert.equal(f.b.mobs.length,0);
+ for(let i=0;i<4;i++)f.step(.1);
+ assert.equal(f.b.auto,true);
+ assert.equal(f.b.targetId,f.b.mobs.find((mob:any)=>mob.spawnId===f.m.spawnId).id);
+});
 test('automatic hunt uses class skills and consumes only the server supplied potion stock',()=>{
  const f=fixture('brawler');f.b.auto=true;f.b.autoSkills=true;f.b.targetId=f.m.id;f.b.hp=f.stats.maxHP*.2;
  const result=f.engine.step(f.b,{hero:f.hero,nav:f.nav,stats:f.stats,classId:'brawler',factionId:'pirate',now:1250,dt:.25,rng:()=>.5,potions:1,preferences:{autoHealthPotion:true,healthPotionPercent:40}});
