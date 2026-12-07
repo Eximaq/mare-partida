@@ -52,7 +52,7 @@ source=source.replace(hook,`  window.__skyQA={paused:true,stepping:false,
    assert.equal(returned,'lobby','clicking the dais must walk to it and return to the port');await ready();
   };
   await page.goto(process.env.MARE_TEST_URL||'http://127.0.0.1:8174/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__skyQA);
-  await page.locator('#characterName').fill('Sky QA');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await ready();
+  await page.locator('#characterName').fill('Sky QA');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await ready();await page.locator('[data-kaizoku-guide=skip]').click();
   await openMap();await page.locator('[data-island=skypiea-01]').click();assert(await page.locator('[data-travel-area=skypiea-01]').isDisabled());await page.locator('#closePanel').click();
   await page.evaluate(()=>{__skyQA.stop();__skyQA.fixture(95);});
   for(const [id,type,level]of cases){

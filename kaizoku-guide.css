@@ -35,6 +35,18 @@ body:has(#app[data-hud-state=minimized]) :is(.confirmation-overlay,[data-hud-opt
   font: 700 18px/1 var(--glass-type);
   transition: transform 120ms ease;
 }
+/* The persistent HUD control needs its own touch area above narrow navigation
+   and beside window controls; both minimizing and closing remain available. */
+@media (max-width: 950px) {
+  #app.hud-nautical #mainMenu,
+  #app.hud-nautical:has(#onlinePerformance) #mainMenu {
+    top: calc(max(var(--mobile-edge,8px),env(safe-area-inset-top)) + 44px);
+  }
+  #app #panelOverlay.hud-density > .dialog > .dialog-header:has(#dialogTitle),
+  #app #panelOverlay.inventory-mode.pirate-hd .op-topbar {
+    padding-inline-end: calc(54px + env(safe-area-inset-right));
+  }
+}
 #app[data-hud-state=minimized] #hudVisibilityToggle > span { transform: translateY(-2px); }
 #app #hudVisibilityToggle[hidden],
 #kaizokuGuide[hidden],

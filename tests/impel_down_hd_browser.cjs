@@ -127,6 +127,7 @@ function checkModularDepth(events){
    assert(route.distance+2>=Math.hypot(route.before.x-goal.x,route.before.y-goal.y));results.routes.push({label,...route});};
   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__impelHDQA);
   await page.locator('#characterName').fill('Impel HD QA');await page.locator('#nextToClass').click();await page.locator('#nextToAppearance').click();await page.locator('#createCharacter').click();await page.locator('[data-confirm-accept]').click();await ready();
+  await page.locator('[data-kaizoku-guide=skip]').click();
   await page.evaluate(()=>__impelHDQA.fixture());results.desktopEntry=await enter();
   phase='modular desktop';results.modular.desktop=await checkLivingScene(page);
   phase='fallback native painting';results.painting=await checkPainting(page);

@@ -89,12 +89,15 @@ async function exercise(browser,url,mobile){
 
     if(mobile){
       await page.setViewportSize({width:360,height:640});
-      await page.evaluate(()=>{
+      const inventorySave=await page.evaluate(()=>{
         const key='mare-partida-save-v1',save=JSON.parse(localStorage.getItem(key));
         const gear=save.inventory[0];
         for(let i=0;i<43;i++)save.inventory.push({...gear,id:'qa-gear-'+i});
-        localStorage.setItem(key,JSON.stringify(save));
+        return save;
       });
+      // Seed at navigation startup: the live writer saves its current state
+      // during beforeunload, which would otherwise replace these extra items.
+      await page.addInitScript(save=>localStorage.setItem('mare-partida-save-v1',JSON.stringify(save)),inventorySave);
       await page.reload({waitUntil:'domcontentloaded'});
       await page.locator('#hudVisibilityToggle').waitFor({state:'visible',timeout:120000});
       await page.locator('#mainMenu [data-panel=inventory]').tap();
@@ -151,6 +154,14 @@ async function setDensity(page,label){
   const native=page.locator('[data-captain-setting=density]');
   const option=await native.locator('option').filter({hasText:label}).getAttribute('value');
   await native.selectOption(option,{force:true});
+  // The persistent control must work with a normal window open, and remain
+  // reachable while that window is hidden by the minimized HUD state.
+  const toggle=page.locator('#hudVisibilityToggle');
+  await toggle.click();
+  await page.locator('#panelOverlay').waitFor({state:'hidden'});
+  assert.equal(await toggle.getAttribute('aria-label'),'Restaurar interface');
+  await toggle.click();
+  await page.locator('#panelOverlay').waitFor({state:'visible'});
   await page.locator('#closePanel').click();
 }
 async function capture(page,state,width,height){
