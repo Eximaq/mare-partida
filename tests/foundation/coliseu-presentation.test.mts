@@ -75,6 +75,29 @@ test('a human fruit impact does not erase the remaining unarmed wind-down',()=>{
  assert.deepEqual(projectColiseuActor(a,start+1600,start).pose,{startedAt:1500,duration:.5,direction:'right',weaponless:false},'a newer authored attack replaces a lingering cast visual');
 });
 
+test('class actions without start events animate from wind-up through impact and stop at the lock boundary',()=>{
+ const a=actor('akuma_mera_mera'),b=a.battle as any;
+ b.fruit.transformed=false;
+ b.actionLockUntil=start+800;
+ b.pending={targetId:'defender',pose:{startedAt:start+300,duration:.5,direction:'left',impactRatio:.5}};
+ const windup=projectColiseuActor(a,start+400,start).pose;
+ assert.deepEqual(windup,{startedAt:300,duration:.5,direction:'left',weaponless:false,hitRatio:.5});
+ delete b.pending;
+ b.events.push({type:'damage',seq:1,at:start+550,id:'defender',amount:12,source:'basic'});
+ assert.deepEqual(projectColiseuActor(a,start+600,start,windup).pose,windup);
+ assert.equal(projectColiseuActor(a,start+800,start,windup).pose,null);
+
+ b.actionLockUntil=start+1550;
+ b.skillJob={targetId:'defender',pose:{index:1,startedAt:start+900,duration:.65,direction:'right'}};
+ const skill=projectColiseuActor(a,start+1000,start,windup).pose;
+ assert.deepEqual(skill,{startedAt:900,duration:.65,direction:'right',weaponless:false,skillIndex:1,self:false});
+ delete b.skillJob;
+ b.events.push({type:'miss',seq:2,at:start+1250,id:'defender',source:'class'});
+ assert.deepEqual(projectColiseuActor(a,start+1350,start,skill).pose,skill);
+ b.actionLockUntil=0;
+ assert.equal(projectColiseuActor(a,start+1400,start,skill).pose,null);
+});
+
 test('advanced fruit visuals contain only bounded render fields and use replay-relative seconds',()=>{
  const a=actor('akuma_mera_mera');a.battle.fruit.advanced={room:{x:64,y:64,started:seconds,until:seconds+30,realUntil:start+30000},
   jobs:[{kind:'gamma',started:seconds+1,duration:1.8,direction:[1,0],origin:{x:64,y:64},point:{x:80,y:64},targetId:'defender',power:9999,token:'secret',hitIds:new Set(['private'])}],
