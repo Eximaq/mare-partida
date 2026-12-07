@@ -193,9 +193,8 @@
       }catch(error){o.alert(errorMessage(error));}
       finally{inviteBusy=false;paintInvites();void pollBadge();}
     });
-    let inbox=[];
+    let inbox=[],inboxPending=false,inboxUnread=0,inboxUpdatedAt=0;
     function setBadges(next){
-      const was=Number(badges.unreadMessages)||0;
       badges=next;invitations=next.incomingInvites||[];paintInvites();
       for(const [key,name] of Object.entries(badgeKey)){
         const b=document.querySelector('[data-social-badge="'+key+'"]'),n=Number(next[name])||0;
@@ -211,7 +210,9 @@
       }
       const notice=document.querySelector('[data-social-attention]'),has=[...Object.values(badgeKey),'marketPending'].some(k=>Number(next[k])>0);
       if(notice)notice.hidden=!has;
-      if(was!==Number(next.unreadMessages)&&chat.classList.contains('hud-open')&&view!=='messages')void refreshInbox();
+      // Keep private notices current even while chat is closed. Periodic refresh
+      // also catches a read in another session offset by a new incoming message.
+      if(unread!==inboxUnread||unread>0&&Date.now()-inboxUpdatedAt>=15000)void refreshInbox();
     }
     async function pollBadge(){
       if(!online()||badgePending||document.hidden)return;
@@ -219,8 +220,14 @@
       try{setBadges(await o.read({view:'badge'}));}catch{}finally{badgePending=false;}
     }
     async function refreshInbox(){
-      if(!online())return;
-      try{const data=await o.read({view:'contacts'});remember(data);inbox=data.conversations||[];updateChatTabs();}catch{}
+      if(!online()||inboxPending)return;
+      inboxPending=true;
+      try{updateInbox(await o.read({view:'contacts'}));}catch{}finally{inboxPending=false;}
+    }
+    function updateInbox(data){
+      remember(data);inbox=data.conversations||[];
+      inboxUnread=inbox.reduce((total,c)=>total+(Number(c.unread)||0),0);inboxUpdatedAt=Date.now();
+      updateChatTabs();
     }
     function person(p){
       if(!p)return '';
@@ -438,7 +445,7 @@
         const query=selected==='mail'?{view:'mail',tab:mailTab}:selected==='trade'?{view:'trade'}:{view:'contacts',q:selected==='friends'?search:''};
         const data=await o.read(query);if(epoch!==viewEpoch)return;
         if(selected==='mail'&&mailPages.length){const seen=new Set(data.letters.map(l=>l.id));data.letters.push(...mailPages.flatMap(p=>p.letters).filter(l=>!seen.has(l.id)));data.nextCursor=mailPages.at(-1).nextCursor;}
-        if(selected==='friends'||selected==='messages'){remember(data);inbox=data.conversations||[];updateChatTabs();}
+        if(selected==='friends'||selected==='messages')updateInbox(data);
         if(selected==='trade'){
           const previous=model?.trade;
           if(data.trade?.ownLocked||previous?.id!==data.trade?.id||previous?.offerVersion!==data.trade?.offerVersion)slotEdit=null;
@@ -511,7 +518,13 @@
       }finally{mutating=false;paint();void pollBadge();void refreshPanel();}
     }
     function updateChatTabs(){
-      chat.dispatchEvent(new CustomEvent('mare-private-chat-notices',{detail:inbox.flatMap(({character,attention})=>attention?[{...attention,targetId:character.id,name:character.name,channel:'private'}]:[])}));
+      chat.dispatchEvent(new CustomEvent('mare-private-chat-notices',{detail:inbox.flatMap(({character,attention,lastMessage,unread})=>{
+        if(!character||!(unread>0)||character.blockedByYou||character.actions?.message==='contact_blocked')return [];
+        // The latest message may be our own reply while an older incoming
+        // message is still unread. Open that conversation without a false jump.
+        const notice=attention||{kind:'message',...(lastMessage?.senderId&&lastMessage.senderId!==self()?{id:lastMessage.id}:{})};
+        return [{...notice,targetId:character.id,name:character.name,channel:'private',count:Number(unread)}];
+      })}));
       const current=new Map(inbox.filter(c=>c.character).map(c=>[c.character.id,c]));
       if(target&&!current.has(target.id))current.set(target.id,{character:target,unread:0});
       for(const existing of bar.querySelectorAll('[data-private-tab]')){
@@ -619,7 +632,7 @@
       }
     }
     async function maybeRead(){
-      if(document.hidden||view||o.chatObscured()||!privateOn||!chat.classList.contains('hud-open')||!canWrite()||Date.now()<readWaitUntil)return;
+      if(document.hidden||view||o.chatObscured()||chat.closest('[data-hud-state="minimized"]')||!privateOn||!chat.classList.contains('hud-open')||!canWrite()||Date.now()<readWaitUntil)return;
       const box=threadNode.querySelector('.social-chat-log');
       if(!box||box.scrollHeight-box.clientHeight-box.scrollTop>35)return;
       const inbound=[...(thread?.messages||[])].reverse().find(m=>m.senderId!==self());

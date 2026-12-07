@@ -97,7 +97,9 @@
   const frame=frameAt(clip,{time,progress,hitRatio}),base=r.entry.clips.idle[r.facing]||r.entry.clips.idle.south;
   const b=base.bounds[0],extent=Math.max(b[2]-b[0],b[3]-b[1]);
   const reference=r.entry.idle_extent_ratio?extent/r.entry.idle_extent_ratio:b[3]-b[1];
-  let factor=(height??r.entry.legacyHeight*scale)/reference;
+  // A fixed directional calibration applies to every clip, preserving the native
+  // body size through attacks instead of resizing against each moving silhouette.
+  let factor=(height??r.entry.legacyHeight*scale)/reference*(r.entry.direction_scale?.[r.facing]??1);
   if(Number.isFinite(fit)&&fit>0)factor=Math.min(factor,fit/extent);
   const size=Math.round(clip.size*factor),foot=clip.anchor[1];
   c.save();c.imageSmoothingEnabled=false;if(flash)c.filter='brightness(1.5)';

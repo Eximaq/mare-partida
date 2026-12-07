@@ -182,6 +182,11 @@ body .ui-window-header > .ui-close {
   padding-block: 6px;
   background: var(--kaizoku-header-surface);
 }
+/* Keep the chat title aligned with its compact controls and leave room for messages. */
+#app.hud-nautical #floatingChat .floating-title {
+  min-height: 36px;
+  padding-block: 0;
+}
 #app.hud-nautical :is(#floatingStatus, #floatingExpedition, #floatingChat) .floating-title > span,
 .forge-presentation > .forge-presentation-eyebrow,
 #app #potionSettingsForm > strong {
