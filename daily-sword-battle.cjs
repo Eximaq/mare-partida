@@ -7,7 +7,7 @@ const {monsterProfile}=require('./character-system.js');
 const reference=require('./sabaody-monsters.js').catalog.kuma.normalCombat;
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const policy=Object.freeze({maxPlayers:16,minLevel:100,assumedPlayers:6,assumedDps:185,seconds:300,specialMultiplier:1.45});
+const policy=Object.freeze({maxPlayers:null,minLevel:100,assumedPlayers:6,assumedDps:185,seconds:300,specialMultiplier:1.45});
 function create({id,boss,x,y,now}){
  if(!Object.hasOwn(actors,boss))throw Error('daily_sword_unknown_boss');
  const base=monsterProfile(reference),level=reference.level;

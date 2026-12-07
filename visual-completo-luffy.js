@@ -29,6 +29,10 @@
  }
  let atlas=null,pending=null,error=null,last=null,retryAtlasAt=0,active=null,warming=null;
  const images=new Map(),requests=new Map(),retryAt=new Map();
+ // Preview originals and world rasters have separate ownership. Remote actors
+ // use the same authored world sampling as the local class warmup.
+ const worldImages=new Map(),retiredWorld=new WeakSet(),maxWorldBytes=32*1024*1024;
+ let worldBytes=0;
  const ownerOf=player=>player.characterId??player.id??null;
  const inWorld=consumer=>['world','world-silhouette','shared-lobby'].includes(consumer||'world');
  function report(problem){error=problem.message;console.error('[visual-completo-luffy]',error);}
@@ -59,6 +63,31 @@
   images.delete(key);images.set(key,image);
   while(images.size>maxImages)images.delete(images.keys().next().value);
  }
+ const rasterBytes=raster=>(raster.image.width||raster.image.naturalWidth||0)*(raster.image.height||raster.image.naturalHeight||0)*4;
+ function retireWorld(raster){
+  if(!raster||retiredWorld.has(raster)||[...worldImages.values()].includes(raster)||
+   [...(active?.images.values()||[])].includes(raster)||Object.values(active?.held||{}).some(visual=>visual?.raster===raster))return;
+  retiredWorld.add(raster);raster.image.close?.();
+ }
+ function rememberWorld(key,raster){
+  const previous=worldImages.get(key);
+  if(previous){worldImages.delete(key);worldBytes-=rasterBytes(previous);}
+  worldImages.set(key,raster);worldBytes+=rasterBytes(raster);
+  if(previous!==raster)retireWorld(previous);
+  // One unusually large registered atlas remains drawable. Current approved
+  // atlases are smaller than this budget; all other entries obey both bounds.
+  while(worldImages.size>maxImages||worldImages.size>1&&worldBytes>maxWorldBytes){
+   const [oldKey,old]=worldImages.entries().next().value;
+   worldImages.delete(oldKey);worldBytes-=rasterBytes(old);retireWorld(old);
+  }
+ }
+ function retirePlan(plan){
+  for(const raster of new Set([...(plan?.images.values()||[]),...Object.values(plan?.held||{}).map(visual=>visual?.raster)]))retireWorld(raster);
+ }
+ function hold(plan,kind,visual){
+  const previous=plan.held[kind]?.raster;plan.held[kind]=visual;
+  if(previous!==visual?.raster)retireWorld(previous);
+ }
  function viewSource(clip,direction){
   const e=clip.directions.east,w=clip.directions.west;
   // The supplied western strip is a pixel-exact mirror of the eastern one.
@@ -68,8 +97,8 @@
   return {key:clip.directions[mirrored?'east':direction].source,mirrored};
  }
  function sourceFor(key,full=false){
-  const original=images.get(key);
-  return full&&original?original:active?.images.get(key)||original;
+  const world=active?.images.get(key)||worldImages.get(key);
+  return full?images.get(key)||world:world;
  }
  async function worldRaster(image){
   if(typeof root.createImageBitmap==='function'&&image.naturalWidth%2===0&&image.naturalHeight%2===0){
@@ -81,14 +110,27 @@
   }
   return {image,ratio:1};
  }
- function loadSource(key,{background=false,full=false}={}){
-  const cached=full?images.get(key):background?active?.images.get(key):sourceFor(key);
-  if(cached){if(images.get(key)===cached)remember(key,cached);return Promise.resolve(true);}
+ function loadSource(key,{background=false,full=false,localWarm=false}={}){
+  const cached=full?images.get(key):sourceFor(key);
+  if(cached){
+   if(!full&&active?.keys.has(key)&&!active.images.has(key))active.images.set(key,cached);
+   if(images.get(key)===cached)remember(key,cached);
+   if(worldImages.get(key)===cached)rememberWorld(key,cached);
+   return Promise.resolve(true);
+  }
   const loading=requests.get(key);
   if(loading){
-   if(!background){loading.demand=true;loading.image.fetchPriority='high';}
+   if(!background)loading.image.fetchPriority='high';
    loading.full||=full;
-   return loading.task;
+   loading.cacheWorld||=!full&&!background&&!localWarm;
+   if(background||localWarm)return loading.task;
+   // A consumer can join after decode's continuation but before its finally.
+   // Confirm that consumer's raster, rather than only the earlier request.
+   return loading.task.then(ready=>{
+    if(!ready)return false;
+    if(full&&!images.has(key))remember(key,{image:loading.image,ratio:1});
+    return sourceFor(key,full)?true:loadSource(key,{full});
+   });
   }
   if(!atlas?.sources[key]||requests.size>=maxParallel||Date.now()<(retryAt.get(key)||0))return Promise.resolve(false);
   const source=atlas.sources[key],original=images.get(key),image=original?.image||new Image();
@@ -96,15 +138,16 @@
    image.fetchPriority=background?'low':'high';
    image.src=base+source.file+'?v='+source.sha256.slice(0,16);
   }
-  const request={image,full,demand:!background};
+  const request={image,full,cacheWorld:!full&&!background&&!localWarm};
   request.task=(original?Promise.resolve():image.decode()).then(async()=>{
    if(image.naturalWidth!==source.size[0]||image.naturalHeight!==source.size[1])throw Error('Dimensões incorretas: '+source.file);
-   if(active?.keys.has(key)&&!active.images.has(key)){
-    const raster=await worldRaster(image);
+   if(active?.keys.has(key)||request.cacheWorld){
+    const raster=sourceFor(key)||await worldRaster(image);
     if(active?.keys.has(key))active.images.set(key,raster);
-    else if(raster.image!==image)raster.image.close?.();
+    if(request.cacheWorld&&!active?.images.has(key))rememberWorld(key,raster);
+    retireWorld(raster);
    }
-   if(request.full||request.demand&&!active?.images.has(key))remember(key,{image,ratio:1});
+   if(request.full)remember(key,{image,ratio:1});
    retryAt.delete(key);if(!retryAt.size)error=null;return true;
   }).catch(problem=>{retryAt.set(key,Date.now()+3000);report(problem);return false;}).finally(()=>{
    requests.delete(key);warmNext();
@@ -119,8 +162,7 @@
  }
  function warmClass(player,direction='south'){
   if(!equipped(player)){
-   for(const {image} of active?.images.values()||[])image.close?.();
-   active=null;warming=null;return;
+   const previous=active;active=null;warming=null;retirePlan(previous);return;
   }
   if(!atlas){
    if(Date.now()<retryAtlasAt)return;
@@ -155,11 +197,9 @@
   active={owner,classId:player.classId,armed,keys:ordered,queue:[...ordered],started:previous?.owner===owner&&previous.started,
    images:new Map([...(previous?.images||[])].filter(([key])=>ordered.has(key))),
    held:previous?.owner===owner?previous.held:{}};
-  for(const [key,raster] of previous?.images||[]){
-   if(!ordered.has(key)&&raster!==active.held.armed?.raster&&raster!==active.held.bare?.raster)raster.image.close?.();
-  }
-  void loadSource(viewSource(idle.data,idle.direction).key);
-  if(bare)void loadSource(viewSource(bare,idle.direction).key);
+  retirePlan(previous);
+  void loadSource(viewSource(idle.data,idle.direction).key,{localWarm:true});
+  if(bare)void loadSource(viewSource(bare,idle.direction).key,{localWarm:true});
   warmNext();
  }
  function readyPose(p,full=false){
@@ -193,10 +233,10 @@
   const unarmed=input.freeHandPower||!input.weaponEquipped,kind=unarmed?'bare':'armed';
   if(plan&&!plan.started){
    // Seed both sides of the transition before presenting the skin in the world.
-   plan.held.bare=readyRest(input,'cast_palm_shared',requested.direction);
+   hold(plan,'bare',readyRest(input,'cast_palm_shared',requested.direction));
    if(plan.armed){
     const neutral=inputFor(player,{});
-    plan.held.armed=readyRest(neutral,'idle_'+animation.loadoutFor(atlas,neutral),requested.direction);
+    hold(plan,'armed',readyRest(neutral,'idle_'+animation.loadoutFor(atlas,neutral),requested.direction));
    }
    if(!plan.held.bare||plan.armed&&!plan.held.armed)return false;
    plan.started=true;
@@ -205,7 +245,8 @@
   if(!visual)return false;
   const {p,source,raster}=visual;
   if(images.get(source.key)===raster)remember(source.key,raster);
-  if(map&&plan)plan.held[kind]=visual;
+  if(map&&options.consumer==='shared-lobby')rememberWorld(source.key,raster);
+  if(map&&plan)hold(plan,kind,visual);
   let x=options.x||0,y=options.y||0;
   let scale=(map?worldHeight/p.bodyHeight:p.scale)*(options.scale==null?1:options.scale*46/96);
   const anchored=options.inventoryPresentation&&(options.avatarWorldPose||options.avatarZoom===null);
@@ -234,6 +275,7 @@
  }
  const api={itemDef,equipped,pose,draw,prepare,warmClass,worldReady,combatReady,worldHeight,snapshot:()=>({ready:!!atlas,error,last,
   cachedSources:images.size,maxCachedSources:maxImages,pendingSources:requests.size,
+  worldCachedSources:worldImages.size,maxWorldCachedSources:maxImages,worldBytes,maxWorldBytes,
   warm:active?{classId:active.classId,total:active.keys.size,ready:active.images.size}:null})};
  root.MareLuffyVisual=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

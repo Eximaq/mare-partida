@@ -35,7 +35,13 @@ export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:str
 
 /** Short presentation history for shared combat polling. Combat owns the hit and cooldown. */
 export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,classId:string){
- if(!world||!battle||battle.hp<=0||!battle.partyInstanceId&&!battle.godValleyInstanceId)return [];
+ if(!battle?.partyInstanceId&&!battle?.godValleyInstanceId)return [];
+ return publicRecentAttackPoses(battle,world,classId);
+}
+
+/** Reusable by isolated arenas and weekly rooms, including already persisted battles. */
+export function publicRecentAttackPoses(battle:any,world:WorldSnapshot|null,classId:string){
+ if(!world||!battle||battle.hp<=0)return [];
  const now=Date.parse(world.serverNow);
  const poses=[];
  for(const event of battle.events??[]){
@@ -47,7 +53,10 @@ export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,class
   if((event.type==='skill'&&(!skill||!self&&!event.id))||!['front','back','left','right'].includes(event.direction))continue;
   const zoanSkill=event.type==='fruit';
   if(zoanSkill&&event.fruitId!==battle.fruit?.id)continue;
-  poses.push({...(zoanSkill?{fruitId:event.fruitId,special:true}:{}),startedAt:event.startedAt,duration:event.duration,direction:event.direction,weaponless:event.type==='fruitPose',...(skill?{skillIndex:event.index,self}:{})});
+  const special=zoanSkill?{fruitId:event.fruitId,special:true,
+   ...(['1','2','3'].includes(event.key)?{fruitKey:event.key}:{}),
+   ...(['attack','special','dash','bite','tail','headbutt','charge'].includes(event.action)?{action:event.action}:{})}:{};
+  poses.push({...special,startedAt:event.startedAt,duration:event.duration,direction:event.direction,weaponless:event.type==='fruitPose',...(skill?{skillIndex:event.index,self}:{})});
  }
  if(!poses.length&&(battle.events?.at(-1)?.seq??0)>(battle.peerPoseFloor??0)){
   const live=publicAttackPose(battle,world,classId);
@@ -58,7 +67,12 @@ export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,class
 
 /** Recent confirmed outcomes from the same clock as the shared attack poses. */
 export function publicPartyImpacts(battle:any,world:WorldSnapshot|null){
- if(!world||!battle?.partyInstanceId)return [];
+ if(!battle?.partyInstanceId)return [];
+ return publicRecentImpacts(battle,world);
+}
+
+export function publicRecentImpacts(battle:any,world:WorldSnapshot|null){
+ if(!world||!battle)return [];
  const now=Date.parse(world.serverNow);
  return (battle.events??[]).filter((e:any)=>
   (e.type==='damage'||e.type==='miss')&&typeof e.id==='string'&&
@@ -80,4 +94,12 @@ export function publicBariBarriers(battle:any,world:WorldSnapshot|null){
   job.started<=now&&now<job.until&&Array.isArray(job.direction)&&
   job.direction.length===2&&job.direction.every(Number.isFinite)
  ).slice(-2).map(({kind,x,y,started,until,last,hit,direction,targetId}:any)=>({kind,x,y,started,until,last,hit:hit===true,direction,targetId}));
+}
+
+/** Public fruit art only. Private combat jobs never leave this projection. */
+export function publicFruitVisual(battle:any,world:WorldSnapshot|null){
+ if(!world||!battle||battle.hp<=0||battle.area!==world.area)return null;
+ const now=Date.parse(world.serverNow)/1000,advanced=require('../../../../fruit-visuals.cjs').view(battle.fruit,now);
+ const effects=require('../../../../fruit-lower-visuals.cjs').view(battle.fruit,now);
+ return advanced||effects?{fruitId:battle.fruit.id,...advanced,...(effects?{effects}:{})}:null;
 }

@@ -1,0 +1,561 @@
+{
+  "baselineCommit": "f7e658a434e8982234a55cfc2d76000df7bd9a32",
+  "method": "Main native renderer with original assets, 640x640 native RGBA, every authored state, light/black/blue original appearance",
+  "rows": [
+    {
+      "item": 15,
+      "classId": "cyborg",
+      "direction": "south",
+      "source": "cannon15-south-native-layers:own-joined-contact:light",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.0125,
+          "sha256": "59375f5454e3750e7aeb2313d0c5aec67322ac1c785a2a470625241998b28e7a"
+        },
+        {
+          "state": "1",
+          "progress": 0.1375,
+          "sha256": "3029ce3a5bb9780f7fbf74b25496605d43e7c7832c4749d548085371b1e31456"
+        },
+        {
+          "state": "2",
+          "progress": 0.2625,
+          "sha256": "0a5d0e458f8abf020adc38521f9ab44fc8b21358142c8359781b7c852958bd55"
+        },
+        {
+          "state": "3",
+          "progress": 0.3875,
+          "sha256": "3f2ba794d424cd685393efb2b4372d0b84a46dc1a3336ebb02e540d60704a21d"
+        },
+        {
+          "state": "4",
+          "progress": 0.5125,
+          "sha256": "d36fd5b29256f95226a0bf3d8550521eac0c474cad07aec92d870b3d12f1e816"
+        },
+        {
+          "state": "5",
+          "progress": 0.6375,
+          "sha256": "d5c06290006e9ba8b854245bc587d72ac7c881539eb7655fe3f1bc216e8de14c"
+        },
+        {
+          "state": "6",
+          "progress": 0.7625,
+          "sha256": "10581b7325b31763ec7fb6f94991702918d2e060ffd49643896614326cef1bd6"
+        },
+        {
+          "state": "7",
+          "progress": 0.8875,
+          "sha256": "d942bc74f45627ab8a9c58c1ba64e51376eb9b878696a5c7f783d300eb98c023"
+        }
+      ]
+    },
+    {
+      "item": 32,
+      "classId": "healer",
+      "direction": "east",
+      "source": "separable-male-focus-east-modular8-male-east-weapon32-coatnone:saved-own-side",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.0125,
+          "sha256": "ff2e9274175fccee878ec57f6d24e87ace2c5208ab776eb44ebff03beb3e16fd"
+        },
+        {
+          "state": "1",
+          "progress": 0.1375,
+          "sha256": "c8a33e6a32a06b8a76c9f88975fc4bd86f9988696ef2aff5841f522994f4ac34"
+        },
+        {
+          "state": "2",
+          "progress": 0.2625,
+          "sha256": "4301e088d47f443f44b879951651bc480649fda0f6fd63879ed41011179c459a"
+        },
+        {
+          "state": "3",
+          "progress": 0.3875,
+          "sha256": "e18e15ffd6ec077ba0076835aa8e8571bc0f18b227498c68e2838516d8ba0f8a"
+        },
+        {
+          "state": "4",
+          "progress": 0.5125,
+          "sha256": "079a864ad69e2c230adc080e2e76ec253cb37844e7a3910e5d28dbb657982b18"
+        },
+        {
+          "state": "5",
+          "progress": 0.6375,
+          "sha256": "521f0d88e200256cc81ea887fcea7bf94d1e535ebd544d6abe203691d91d1e08"
+        },
+        {
+          "state": "6",
+          "progress": 0.7625,
+          "sha256": "7b36534781a5b3fd4491472c1639699429030f426d7bec67527e50fda6d4fb06"
+        },
+        {
+          "state": "7",
+          "progress": 0.8875,
+          "sha256": "bf64128d58d314b9ec49366d194c29bcde41d54620db5b08b150eb184595f186"
+        }
+      ]
+    },
+    {
+      "item": 32,
+      "classId": "healer",
+      "direction": "west",
+      "source": "separable-male-focus-east-modular8-male-west-weapon32-coatnone:saved-own-side",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.0125,
+          "sha256": "1a8c8516378fe5f3ad8b3cae185b6c4de3f69ccd579d1198edc7fb55adf4c631"
+        },
+        {
+          "state": "1",
+          "progress": 0.1375,
+          "sha256": "aa1b95fa9febed7dee8c2d876db540b0b5fa9b3d599c7cda16b07db9b9f53188"
+        },
+        {
+          "state": "2",
+          "progress": 0.2625,
+          "sha256": "dfd5ec0a189cc07685171fb65c1e8fd1d5ef1584bd09bf1fb00f069a48ee43cb"
+        },
+        {
+          "state": "3",
+          "progress": 0.3875,
+          "sha256": "8713b96a8fd01ad3060f12db90d9b3a0080dcc4eb76351f7e1b2dc401e3476ed"
+        },
+        {
+          "state": "4",
+          "progress": 0.5125,
+          "sha256": "167160154f46d30f3d3ebbd7abb1bf6edff73db64c5f9cda36a78fe8d06baa2d"
+        },
+        {
+          "state": "5",
+          "progress": 0.6375,
+          "sha256": "1cbe70638ba23dad5dd77926f8f1908ff651e626f4c32d2d6c439d6d228257f0"
+        },
+        {
+          "state": "6",
+          "progress": 0.7625,
+          "sha256": "d97946d8c7295d052c3c6b9a4e295a7ad42e3c34834f74db0bbb6161407edb7c"
+        },
+        {
+          "state": "7",
+          "progress": 0.8875,
+          "sha256": "b2cd24a7aab4a084c71d1bdbf18f459b7b825fa69bab492c111fb2c33ed49070"
+        }
+      ]
+    },
+    {
+      "item": 71,
+      "classId": "rogue",
+      "direction": "south",
+      "source": "daggers71-south-native-original-source:owned-south-palette:light",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.011111111111111112,
+          "sha256": "1c00927c708cc5d328ab55c4ebfd8567e5f43aecf641f5d2b390eedf0260d3c8"
+        },
+        {
+          "state": "1",
+          "progress": 0.12222222222222223,
+          "sha256": "6c084c7133d4f14a7222f7fca13aae0bf362cc609c671408ec8573718f8968ab"
+        },
+        {
+          "state": "2",
+          "progress": 0.23333333333333334,
+          "sha256": "50707a08730aee8675801d157ccb9c866dbb99f78671d8947a4aa2dc08e1cca0"
+        },
+        {
+          "state": "3",
+          "progress": 0.34444444444444444,
+          "sha256": "0b19282292d96b894666c0ef9fd1b1b67fc5e8da92401c000e5447b413fbc81b"
+        },
+        {
+          "state": "4",
+          "progress": 0.4555555555555555,
+          "sha256": "826c5ff090dfd72e0e825e0a0f656c578ef36d884bf68d6c134b5f7bdc0075f3"
+        },
+        {
+          "state": "5",
+          "progress": 0.5666666666666667,
+          "sha256": "f919d58b23d2591e314065133ce61229327111bb29d8f86940bd921d3d9ef23e"
+        },
+        {
+          "state": "6",
+          "progress": 0.6777777777777777,
+          "sha256": "f3ba7258e0c189eb8d2292913258840bfbd4f8d75168626c865812adfa86e23d"
+        },
+        {
+          "state": "7",
+          "progress": 0.7888888888888889,
+          "sha256": "b9aa74830983f6a94cca40ef04052066d1f35077cc09e671c22024b4844e6eec"
+        },
+        {
+          "state": "8",
+          "progress": 0.8999999999999999,
+          "sha256": "115823a8fb6d02882c0ae03bfb593e9674febf80395ae8393dbd858a2fcbd1ad"
+        }
+      ]
+    },
+    {
+      "item": 72,
+      "classId": "rogue",
+      "direction": "south",
+      "source": "daggers72-south-native-original-source:owned-south-palette:light",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.011111111111111112,
+          "sha256": "bb899b9bce80ca97953bea13f05d89ce734096d247861bc38a7175b71a19e647"
+        },
+        {
+          "state": "1",
+          "progress": 0.12222222222222223,
+          "sha256": "a23c4006378452cbb58cca27406388ec0f92a7f53f4ac470869544c8aa86a279"
+        },
+        {
+          "state": "2",
+          "progress": 0.23333333333333334,
+          "sha256": "9fb29e310a4333e136abcbfea33da32d6e222b8a84a8b28ec9f979146bcd33ee"
+        },
+        {
+          "state": "3",
+          "progress": 0.34444444444444444,
+          "sha256": "ebe9d357a11f2845ec4c0b28a616e9046b6d7fd7a4018bcf52399dbbaf6a6073"
+        },
+        {
+          "state": "4",
+          "progress": 0.4555555555555555,
+          "sha256": "3ea577e1642c46dd4d9c740a5cb2466fff64f7a10b6970aa485bc8c54f7814cf"
+        },
+        {
+          "state": "5",
+          "progress": 0.5666666666666667,
+          "sha256": "d6efd402818f0dc571f6eb4d2b35ed8addc7983ef75ba7ca14b3b0e1233eff7e"
+        },
+        {
+          "state": "6",
+          "progress": 0.6777777777777777,
+          "sha256": "8988d7a6e12c89934a6cf0e4e72fe22b3281482783403cfe9222f45212d9f691"
+        },
+        {
+          "state": "7",
+          "progress": 0.7888888888888889,
+          "sha256": "896c1d6b83189e5612a41da543163af8dc7c1a547a522afe36bd63282fc57fd5"
+        },
+        {
+          "state": "8",
+          "progress": 0.8999999999999999,
+          "sha256": "1c4c3117d39850a294c79e73e0a3759a338e9e41655f96022a878920f06cf7ec"
+        }
+      ]
+    },
+    {
+      "item": 73,
+      "classId": "rogue",
+      "direction": "south",
+      "source": "daggers73-south-native-original-source:owned-south-palette:light",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.011111111111111112,
+          "sha256": "aa322543afc4b2d46639d16027e9220d58691a8227f96a3b947c9338b8ae7e44"
+        },
+        {
+          "state": "1",
+          "progress": 0.12222222222222223,
+          "sha256": "7c12036305f2fbbe0d0fa8a4646d50c3a32242e1a6a1b84b309a06e7d2310b61"
+        },
+        {
+          "state": "2",
+          "progress": 0.23333333333333334,
+          "sha256": "b7cebd408cecedfd55a581e4c826f5138ccc3ecf6fa01df190149eb020eb3b48"
+        },
+        {
+          "state": "3",
+          "progress": 0.34444444444444444,
+          "sha256": "48b9b0ecfcd396bc98c8d4e88ae69735583be6f014a981b50c04dc73a7266087"
+        },
+        {
+          "state": "4",
+          "progress": 0.4555555555555555,
+          "sha256": "acb6335b30fea581386b598965657daa5b39faf217bec44943cc46c55e6b7cc1"
+        },
+        {
+          "state": "5",
+          "progress": 0.5666666666666667,
+          "sha256": "20df6e52079d3f5b01f8bfa26362fceee06ddd0d8e8fbd2e00bb50ab6e69fbea"
+        },
+        {
+          "state": "6",
+          "progress": 0.6777777777777777,
+          "sha256": "0249efa29c5e5a964920e29b9dae7515359427fea4b224d1f1655c0acb5106e1"
+        },
+        {
+          "state": "7",
+          "progress": 0.7888888888888889,
+          "sha256": "15c31e388a71230fb7e80ddbd948e217bd94648b32b1520a3732a7aeefe0bc0d"
+        },
+        {
+          "state": "8",
+          "progress": 0.8999999999999999,
+          "sha256": "adb009504cf23b6de28e247ff3749bb29371b221e75f4601aae271971b171ed5"
+        }
+      ]
+    },
+    {
+      "item": 74,
+      "classId": "rogue",
+      "direction": "south",
+      "source": "daggers74-south-native-original-source:owned-south-palette:light",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.011111111111111112,
+          "sha256": "2a3644f09f7fd9b060593dbba1a245d180298a55b1485c1a750ca71fb56868d6"
+        },
+        {
+          "state": "1",
+          "progress": 0.12222222222222223,
+          "sha256": "a0af72016e62f57dd148c1c18aa524e98f63b17b2ab0532bf9df59b76b34f206"
+        },
+        {
+          "state": "2",
+          "progress": 0.23333333333333334,
+          "sha256": "81ff2101b1fded1e1435023cd3844c2718deb41155aed6140b5ddcdb9a251f12"
+        },
+        {
+          "state": "3",
+          "progress": 0.34444444444444444,
+          "sha256": "041f5ba325fbb853395a860ecc16fccf8b131bf5ef26a1c70f3016da9d3f1b30"
+        },
+        {
+          "state": "4",
+          "progress": 0.4555555555555555,
+          "sha256": "28be0ba38b4fe28af7568430bb945c020a83dceed505c09435a5a441b93ea728"
+        },
+        {
+          "state": "5",
+          "progress": 0.5666666666666667,
+          "sha256": "93966356a8bf8b455b3954789a3925c35f2686edf94bf4fe860bf4e5629cfbfa"
+        },
+        {
+          "state": "6",
+          "progress": 0.6777777777777777,
+          "sha256": "28447eb9630a4a9f47e0f20a2bb1597aafff8968243b2e38e7de834aefc1cd75"
+        },
+        {
+          "state": "7",
+          "progress": 0.7888888888888889,
+          "sha256": "460a46ec03b3207c87409676c5abd9a9e5df5f48665c4c467eddf34a99e59e20"
+        },
+        {
+          "state": "8",
+          "progress": 0.8999999999999999,
+          "sha256": "293dc7bfae3c739a1442af27ba5d447a33d2bffb70424ca1230c050f1e91cf57"
+        }
+      ]
+    },
+    {
+      "item": 112,
+      "classId": "brawler",
+      "direction": "south",
+      "source": "gauntlet112-south-native-layers:own-gear:light",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.0125,
+          "sha256": "496cd68fb891a91e12eaf03ec2698c52bdac8acee12b54a419dbcd6ccb882c13"
+        },
+        {
+          "state": "1",
+          "progress": 0.1375,
+          "sha256": "7301e3a1e89462b7b5e3e6660e7aa3b77ad149f9ab394356c86e160b9fbe23a6"
+        },
+        {
+          "state": "2",
+          "progress": 0.2625,
+          "sha256": "bde5357fdfde1530e8d7de27f3a4ad2da3d4cd2c9da995f016d8f57e014a4043"
+        },
+        {
+          "state": "3",
+          "progress": 0.3875,
+          "sha256": "2309a6a2f42970d84042e67053a24789a7c813171fec4152a5f63bf92ee25a69"
+        },
+        {
+          "state": "4",
+          "progress": 0.5125,
+          "sha256": "b25d1fb54f680e8ed72db0de3f02790fa428769c967525d659510175f2b90af7"
+        },
+        {
+          "state": "5",
+          "progress": 0.6375,
+          "sha256": "ffea03de2cee68d7b5404588d227a3d9d740405312fa7ea9b7ba1baf916250f4"
+        },
+        {
+          "state": "6",
+          "progress": 0.7625,
+          "sha256": "1f6c56cfd69f5dacad0c2b8fff63ab50c2cbdb25e3c48144d4a28237e9dd4606"
+        },
+        {
+          "state": "7",
+          "progress": 0.8875,
+          "sha256": "d592eb7e76df6d42aa8bdb152d84821d1ae51512b8c332e897dfc3ef33c21fa9"
+        }
+      ]
+    },
+    {
+      "item": 117,
+      "classId": "cyborg",
+      "direction": "south",
+      "source": "arm117-south-native-layers:own-joined-contact:light",
+      "fps": 12,
+      "timeline": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "frames": [
+        {
+          "state": "0",
+          "progress": 0.0125,
+          "sha256": "958cd6de81399a0f09640b7619fc5486a92adfebcfa2b901c85097ff80c70a6f"
+        },
+        {
+          "state": "1",
+          "progress": 0.1375,
+          "sha256": "9654abf3c9e5296dbb5ae9aa0abd60255dd4003ddbba1fcc043083eb418f64d7"
+        },
+        {
+          "state": "2",
+          "progress": 0.2625,
+          "sha256": "3683ab472cb962b6ac26ab0a2202e3e0ad6721d337c82b7171815d828bdcc39c"
+        },
+        {
+          "state": "3",
+          "progress": 0.3875,
+          "sha256": "42d3db68e0b131a2c2c18e9b4c2eaf3885ba284247cb7737079a392f58824aef"
+        },
+        {
+          "state": "4",
+          "progress": 0.5125,
+          "sha256": "e9fc9aa2c52561ed7492303c8ae0ee6be6d3cc822fbfead5d2b2f17320d156f0"
+        },
+        {
+          "state": "5",
+          "progress": 0.6375,
+          "sha256": "df1e0c3909b4519a36b946f65d4dc7ed7548dc1836e7f510229fa9390108ab2a"
+        },
+        {
+          "state": "6",
+          "progress": 0.7625,
+          "sha256": "184cb524c2871466f49290e683c27839a8703989a2b815da96902f57fd6d6a57"
+        },
+        {
+          "state": "7",
+          "progress": 0.8875,
+          "sha256": "54a81210c42de0623106aeac374900804bd3c32cb9bb0520bd1fd0ee0d29beba"
+        }
+      ]
+    }
+  ]
+}

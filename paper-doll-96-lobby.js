@@ -562,7 +562,10 @@
           const source=selectWorldHDOnly(nativeHD,weaponCatalog,player,options);
           if(!source)throw Object.assign(Error('Sem fonte HD: '+options.action+' / '+options.direction),{code:'no-hd-pose'});
           const plan=!entry.peer&&sameWorldIdentity(entry,worldPrime)?worldPrime:null;
-          const physical=plan&&nativeHD.bakedSourceKeyFor&&JSON.stringify([
+          // Player IDs and factions do not own the pixels. Peers may reuse a
+          // fully prepared source with the same appearance and adjustments.
+          // The existing byte budget and reference counts still own its lifetime.
+          const physical=(plan||entry.peer)&&nativeHD.bakedSourceKeyFor&&JSON.stringify([
             entry.revision,nativeHD.bakedSourceKeyFor(source,player,positions),options.direction,!!options.weaponless
           ]);
           const cached=physical&&worldRasters.get(physical);
@@ -1006,11 +1009,13 @@
         peer.prefetch=upcoming.startedAt;
         prepare(upcoming.weaponless?'attack-unarmed':'attack',directionOf(upcoming.direction),upcoming.weaponless);
       }
-      if(!peer.warmed.has(direction)){
-        peer.warmed.add(direction);
+      const combatScene=options.scene==='hunt'||options.scene==='battlefield';
+      const warmKey=(combatScene?'combat:':'')+direction;
+      if(!peer.warmed.has(warmKey)){
+        peer.warmed.add(warmKey);
         if(action!=='idle')prepare('idle',direction);
         if(action!=='walk')prepare('walk',direction);
-        if(options.scene==='hunt'&&action!=='attack')prepare('attack',direction);
+        if(combatScene&&action!=='attack')prepare('attack',direction);
         trimPeerPoses();
       }
       let entry=requested,drawOptions=exact;

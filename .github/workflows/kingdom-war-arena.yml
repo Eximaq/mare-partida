@@ -6,9 +6,21 @@ on:
     paths:
       - 'kingdom-war*'
       - 'world-ambient-motion.js'
+      - 'apps/account-client/game-ui.js'
+      - 'peer-fruit-art.js'
+      - 'fruit-body-aura.js'
+      - 'paper-doll-96-lobby.js'
+      - 'player-rework-native-hd.js'
+      - 'player-rework-weapon-native-hd.js'
+      - 'player-rework-weapon-carry-hd.js'
+      - 'player-rework-female-shared-base-hd.js'
       - 'assets/kingdom-war/**'
       - 'tests/kingdom-war*'
       - 'tests/helpers/kingdom-war-render-harness.cjs'
+      - 'tests/rework-w0-source-over-browser.cjs'
+      - 'tests/rework-owned-contact-observers-browser.cjs'
+      - 'tests/online-firearm-observers-browser.cjs'
+      - 'tests/helpers/online-firearm-fixture.cjs'
       - 'tests/world-ambient-motion.test.cjs'
       - 'index.html'
       - 'ui-preview.html'
@@ -30,6 +42,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -42,6 +56,7 @@ jobs:
           node --check kingdom-war-presentation.js
           node --check kingdom-war-arena.js
           node --check tests/kingdom-war-arena-browser.cjs
+          node --check tests/rework-owned-contact-observers-browser.cjs
           node --test --test-concurrency=1 tests/kingdom-war-arena.test.cjs tests/kingdom-war-presentation.test.cjs tests/kingdom-war-render.test.cjs tests/kingdom-war-render-assets.test.cjs tests/world-ambient-motion.test.cjs tests/kingdom-war-pages.test.cjs
       - name: Ferramentas de QA isoladas
         run: npm install --prefix "$RUNNER_TEMP/mare-kingdom-war-browser" --ignore-scripts playwright@1.56.1 jsdom@31.0.1
@@ -58,11 +73,33 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-arena-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-arena-browser.cjs
+      - name: Preparar índices e pacote real do compositor nativo
+        id: native_bundle_build
+        env:
+          ASSET_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/build_pages.py --static-demo --pages-asset-ref "$ASSET_REF"
+      - name: Validar corpos, ataques e Akuma no Mi no compositor nativo
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-native-peers-browser.cjs
+      - name: Recomposição exata dos nove quadros da espada sul
+        if: ${{ !cancelled() && steps.native_bundle_build.outcome == 'success' }}
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-native-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/rework-w0-source-over-browser.cjs
+      - name: Materiais autorais e identidade feminina em dois contextos Chromium
+        if: ${{ !cancelled() && steps.native_bundle_build.outcome == 'success' }}
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/owned-contact-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/rework-owned-contact-observers-browser.cjs
       - name: Capturas e relatório da arena
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
         with:
           name: kingdom-war-arena-capturas
-          path: ${{ runner.temp }}/kingdom-war-arena-evidence/
+          path: |
+            ${{ runner.temp }}/kingdom-war-arena-evidence/
+            ${{ runner.temp }}/kingdom-war-native-evidence/
+            ${{ runner.temp }}/owned-contact-evidence/
           if-no-files-found: warn
           retention-days: 3

@@ -5926,8 +5926,12 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   if(slot==='boots'){
    const source=outfitById.get(family+'-boots'+item+'-isolated-candidate');
    if(!source){
-    const known=selectMaleNorthPunchFittedBoot(naked,o,{boots:v},base)||
-     selectMaleSouthPunchFittedBoot(naked,o,{boots:v},base)||selectMaleLateralPunchFittedBoot(naked,o,{boots:v},base);
+    // This receiver is already the approved unarmed pose and naked contains
+    // only the requested boot. A hidden equipped weapon must not disqualify
+    // that clothing pass or make its cached result depend on request order.
+    const scoped={...o,action:'attack-unarmed',weaponless:false};
+    const known=selectMaleNorthPunchFittedBoot(naked,scoped,{boots:v},base)||
+     selectMaleSouthPunchFittedBoot(naked,scoped,{boots:v},base)||selectMaleLateralPunchFittedBoot(naked,scoped,{boots:v},base);
     if(!known)return null;
     const owned=known.pack.directions[dir].layers.slice(d.layers.length);
     if(!owned.length)return null;
@@ -6312,7 +6316,11 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   if(carry&&slot==='head'){
    const named=namedCarryHat(base,v.item,player);if(named)return named;
   }
-  const equipment=weapon?{[weapon.key]:weapon.value}:{},candidate=selectPose({...player,equipment:{...equipment,[v.key]:v.value}},o);
+  // Free-hand idle warming has already removed the weapon from this projection.
+  // Resolve its glove against the ordinary bare idle; the checks below still
+  // require the same body, material, rig and source-owned glove operation.
+  const candidateOptions=slot==='gloves'&&!weapon&&o.weaponless&&o.action==='idle'?{...o,weaponless:false}:o;
+  const equipment=weapon?{[weapon.key]:weapon.value}:{},candidate=selectPose({...player,equipment:{...equipment,[v.key]:v.value}},candidateOptions);
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const single=candidate?.appearanceAdapted||candidate?.unsupported?.length||candidate?.omitted?.length?null:candidate;
   if(base.hdKind==='female-equipment'){
@@ -6363,7 +6371,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
    return {source:nativeSlotRoute(single,v)?.source||single.gearOnlyRecord.id,head:{gearOnlyRecord:single.gearOnlyRecord}};
   }
   if(slot==='gloves'){
-   const own=strictOwnGlove(single)||strictOwnGlove(selectPose({...player,equipment:{[v.key]:v.value}},o));
+   const own=strictOwnGlove(single)||strictOwnGlove(selectPose({...player,equipment:{[v.key]:v.value}},candidateOptions));
    if(own){
     const source=own.base.pack,donor=source.directions[o.direction],dest=base.pack.directions[o.direction];
     const sameRig=same([source.frame,source.pivot,source.density,donor.rest,donor.poses],
@@ -9010,7 +9018,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
      p0.frame.width!==160||p0.frame.height!==160||p0.pivot.x!==80||p0.pivot.y!==128||
      JSON.stringify(dir.clip)!==JSON.stringify({frames:8,fps:12,loop:false,contactFrame:4})||
      JSON.stringify(dir.layers.map(l=>[l.id,l.depth,l.binding,l.frames||[l.source]]))!==JSON.stringify(authority.layers))return null;
-  return {...b,id:approved.id+':independent-w119-native-skin',item:119,hdKind:'weapon',ownW119SideNative:{base:b,approved},
+  return {...b,id:approved.id+':independent-w119-native-skin',item:119,hdKind:'weapon',ownW119SideNative:{base:b,approved,sharedFemaleHead:player.__femaleSharedReceiver===true},
    nativeCanvas:approved.nativeCanvas,logicalFrame:[160,160],pivot:approved.pivot,density:4,fps:approved.fps,timeline:approved.timeline,
    contactTick:approved.contactTick,states:approved.states.map(x=>({state:x.state})),resolvedAction:'attack-unarmed',
    slotRoutes:{weapon:{item:119,quality:'hd',source:approved.id}},equipment:{weapon:119},equipmentContract:{weapon:119},omitted:[]};
@@ -10741,6 +10749,11 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
   if(layers.length!==3||layers.some((l,i)=>l.id!==roles[i]||l.source!==certified.sources[i]||l.frames||
       l.binding.kind!=='rigid'||l.binding.a!=='NECK'||l.binding.b!=='NOSE')||
      ['NECK','NOSE'].some(k=>JSON.stringify(d.poses[frame][k])!==JSON.stringify(d.rest[k])))throw Error('Unverified W119 authored head rig');
+  // This receiver keeps the authored two-pixel head offset, but exposes its
+  // verified head pass to the shared female identity before drawing the metal.
+  // Male rendering retains the original independent pigment pass below.
+  if(r.ownW119SideNative.sharedFemaleHead)return composeFrame({...base,
+   id:base.id+':w119-shared-female-head',pack:shiftPunchHead(base.pack,r.direction,2)},frame,entry);
   const bodyPack={...base.pack,directions:{[r.direction]:{...d,layers:d.layers.filter(l=>!roles.includes(l.id))}}};
   const out=composeFrame({...base,id:base.id+':w119-head-separated',pack:bodyPack},frame,entry);
   const cel=makeCanvas(640,640),cx=cel.getContext('2d'),rankCanvas=makeCanvas(640,640),rx=rankCanvas.getContext('2d');

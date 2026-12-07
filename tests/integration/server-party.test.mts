@@ -36,7 +36,7 @@ async function activity(a:any,all:any[],kind='hunt',destination='dawn'){
 
 }
 
-test('party frames publish fresh map appearance and keep the visual swing beyond the hit',async()=>authDatabase(async f=>{
+test('party frames publish fresh appearance, completed attacks and confirmed fruit art',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f);
  await setFixtureVip(f.pool,b.c.id);
  const appearance={...(await b.read()).profile.appearance,hairColor:'green'};
@@ -68,11 +68,16 @@ test('party frames publish fresh map appearance and keep the visual swing beyond
   {type:'attack',seq,id:targetId,duration:.5,startedAt:sampled-600,direction:'right'},
   {type:'damage',seq:seq+1,id:targetId,attackSeq:seq,at:sampled-350,amount:35,critical:true,hpBefore:120,hpAfter:85}
  ];
+ battle.fruit={id:'akuma_beri_beri',time:sampled,effects:{invulnerableUntil:sampled/1000+1,wear:{privateItem:'not-public'}}};
  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[b.c.id,JSON.stringify(battle)]);
  const short=await getPeer();
  assert.equal(short.attackPose,null);
  assert.deepEqual(short.attackPoses,[{startedAt:sampled-600,duration:.5,direction:'right',weaponless:false}]);
  assert.deepEqual(short.impacts,[{seq:seq+1,type:'damage',id:targetId,attackSeq:seq,at:sampled-350,amount:35,critical:true}]);
+ assert.equal(short.fruitVisual?.fruitId,'akuma_beri_beri');
+ assert.equal(short.fruitVisual.effects.buffs.find((fx:any)=>fx.kind==='beri-separation').until,battle.fruit.effects.invulnerableUntil);
+ assert.ok(!JSON.stringify(short.fruitVisual).includes('not-public'));
+ assert.deepEqual((await f.pool.query("SELECT simulation->'fruit' fruit FROM mare_game.character_battles WHERE character_id=$1",[b.c.id])).rows[0].fruit,battle.fruit,'frame projection does not write visual state');
 }));
 async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);
@@ -164,6 +169,10 @@ test('least-privilege runtime can run a Party but cannot rewrite its death or XP
  try{await f.pool.query((await readFile(new URL('../../infra/postgres/grant-auth.sql',import.meta.url),'utf8')).replaceAll('mare_runtime','"'+role+'"'));const url=new URL(f.pool.options.connectionString!);url.username=role;url.password=password;pool=new pg.Pool({connectionString:url.toString(),max:8});
   const service=new AuthService({pool,provider:f.provider,vault:f.vault,policy:{absoluteMs:3600000,idleMs:300000,recheckMs:60000},origin:'https://localhost:9443'}),runtime={...f,pool,service},a=await actor(runtime),b=await actor(runtime);await a.doit('party.create');await join(a,b);await activity(a,[a,b]);await sharedKill({...f,pool},[a,b]);
   for(const sql of ['DELETE FROM mare_game.party_deaths','UPDATE mare_game.party_deaths SET killer_id=gen_random_uuid()','DELETE FROM mare_game.party_experience','UPDATE mare_game.party_experience SET amount=0'])await assert.rejects(pool.query(sql),{code:'42501'});
+  assert.equal((await pool.query("SELECT has_column_privilege(current_user,'mare_game.account_referrals','welcome_delivered_at','UPDATE') allowed")).rows[0].allowed,true);
+  for(const sql of ['DELETE FROM mare_game.account_referrals','UPDATE mare_game.account_referrals SET inviter_account_id=gen_random_uuid()',
+   'UPDATE mare_game.account_referrals SET qualified_at=clock_timestamp()',
+   'DELETE FROM mare_game.referral_claims','UPDATE mare_game.referral_claims SET milestone=10'])await assert.rejects(pool.query(sql),{code:'42501'});
  }finally{await pool?.end();await f.pool.query('DROP OWNED BY "'+role+'"; DROP ROLE "'+role+'"');}
 }));
 

@@ -1,0 +1,1655 @@
+{
+  "baselineCommit": "f7e658a434e8982234a55cfc2d76000df7bd9a32",
+  "providerSHA256": "6bb1441e7a74fe17455bb6ad3c7eab921e2559457dfab05364edf1a66d29b223",
+  "method": "Main renderer and original PNGs, 512x512 native RGBA, every authored South idle/walk state, both genders and eight palettes",
+  "rows": [
+    {
+      "gender": "masculino",
+      "skinColor": "porcelain",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "ef5646c4441a059ec8097f0c41443ffd34ecba22ab1617a51f517599e9966b10"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "porcelain",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "ef5646c4441a059ec8097f0c41443ffd34ecba22ab1617a51f517599e9966b10"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "1367af70d6dc3795e33c36a5b0bd21e44c69d85c11315e4370eaa15bc5b1ac11"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "9dd6c76b28b8c2f47323539835163519463de5cb0f5b5e984ae30ab242104f91"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "11735a157bb366848fca507d7cd3f24473c724f704cb1c05d758c7dd28dd4caf"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "fbaad0af4b2c2557d5eeda48947ad57b0443e9b4b46925d9d7864533df4ea4b6"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "be7fd811aba5080734a9625e2c7ce4c2264eb163a47443492d5094bb2bace853"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "6b5087408729642e1e748830cfa2f8f58f7e8c4e500384a6902fa9ec25d66034"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "ec682c5894377c1d0712b5b74565be4503acca9ecbe81e5e538ce4ad840276dc"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "7842c2d6e51b73a418a53d0e8e2d01d9c3b23db55469c07659ec86bac50961f8"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "6c89dc76f4f50bbb15e54d47b1b43577ba97e0de463a942def760b3c01f5b17f"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "554b7baef919e2d73780f9e0c9c6aedc81baa1310f23dfb39f3270d398aff407"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "ada8e9223ba6c224c6b09e5d5ac4b987b681040f78fbb66a07c6d6d1f498fde9"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "7aa2c32c5635026a1ff36aa950393e8b20d248571b85548271959c8b1b487235"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "d74652743637510676d13a36f44b0414939bf166d484a7499b9bf16c51ec61c3"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "61a6d23505eb7b4954b45bb872e1a03852f8d7203be78dc7eeb6e8154f186074"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "a50068e31ebfc08420751aeaebbdb4db652a876cbdd165c4a9c8084a47abb0bc"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "light",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "2a5b3d95fad9e8dc104c124ceb5fa9148d1d8f6fc235386b8efd1c4f0504e5b2"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "light",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "2a5b3d95fad9e8dc104c124ceb5fa9148d1d8f6fc235386b8efd1c4f0504e5b2"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "fdd75788876960955016cb4fa52906b00fae0f17f5852f1f0b8b00afc0984895"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "bfa29df91d6c2d4bc68917ef854b1524d2ba7302231ecb661f7fbfabd94c84df"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "b7ebc0dcac22ba941a1ccabd5ef3503a6be51c56e6992653a6544ddccd0868b3"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "8c4bf85596af53812afef2b7882f2426ceaf73873db1d3ad735bff1c0cc1b3d1"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "c92b7476c21d986152f79ef4974b2c8b5e493531d41698ffb7045d8c737648ad"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "4959f76cc2c6e03d7d938cbb745088e75598941f2b4be4159dd59474ec1fe5f1"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "01d94055b88a953e64fb888c0ebae7dde2d55bc5250ca0ec58c36be2adbc4d6d"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "388444ce676e0f4283c204dc490112caeadc17ed6bfe4fe599a09971cf3b5174"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "e88d4c41d4b232afdcd9b73867caf675747501ba9dd5e9a14b7a63337897f4dd"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "35c91ff40de98961fcfd6b455f3465d464284764657455168633ab4ef83bbca1"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "47a8abb76c56f1967970530cc13db7a5c740637a18e0b0f30db63e97057b00fb"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "d2b3c6c0fc4d5258f8aa41feb99a0fae55ec15cd2f6f16664dc0b223b9e7d398"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "a69f1ca451f63dd6c9b38affe1fae81abe77d0416c386bba608612b19eccb6ba"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "9229e0215a8bb025b77672cb55d682a4cdb126f425cd1f831e7a25fa488a6dec"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "0ed6bf564617ca4cd3a1b5d639610ff11b986a8f75cbd7e3288e99980571e250"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "warm",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "5e343449de886c7d15d4aa5334b75e060bd0da0d9d5753557d6c0a76aa840d56"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "warm",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "5e343449de886c7d15d4aa5334b75e060bd0da0d9d5753557d6c0a76aa840d56"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "50dcce1758fce3433b25e637efadb90a019fdb83deb42d40b890a8e3cb9420ff"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "18fb4dc2c33d351756ffbf1f36fe94519e21a77d29f4564212c7ba730f6a7e50"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "3d6acf7c03152cd847326a694e65e84078143266fc938ee8e88b2179c6730d56"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "a955285b0ff4cd0218ec281fbbbe2c2bf4b22471c60fcfb3afc419fc3c92e497"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "9eb5b650fa5581a8a5c04ebcc6e55e7c1ac3bdc869f905c24543f1d21153facc"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "6e7bbda7ff2e3a742c4206172508d29bc73da016c6bf47a22e3fec10822c9818"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "8dfb837b9959c2c3ced49f7df70327aaac8fdc091215b89574b8dd6ebe52707b"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "3da848c17351fc15361c659a4bd00dab867b9e881cd799e2099b98e3bb77e3e6"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "69eb8426809c6bf07e4ca75689b65516d618a9cffa15884d2bf93691662bee05"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "b8c824dcbfd678c6bfc6d74d7a6688819edc130809cc1af8d4b1d8bc28f4f8ea"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "510aefa1879009c803d6ad2a72d9624cc8325f936f8f1b9ce3818c339ff34eb1"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "c89c288e8cd990ed66906ccb59c95b3eaface1fc1869eba55cf2f41a327fd02d"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "13e5aa1b1533214a28e7ea9766306530a35fa5f1fa4d4edae58a6d6e173d1d43"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "d656d0466a5f3a7dc374d83a4f9b0a9d29376de7761c150eb9ad5c11e49e3d57"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "4197ec423839d9d0647da2d6452aca878df410a96450b63ca692eab92f146378"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "olive",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "860ac121b7d012173421307a43fbc5727c665d28712a38f254e9c330f3dc1045"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "olive",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "860ac121b7d012173421307a43fbc5727c665d28712a38f254e9c330f3dc1045"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "b726abce2e8383658d3b3ac8d71b5beda1010fa0d188424a6304e451c046d148"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "1544dcff01ef8ac5633cf11dac3d08d7c7ea478d991d0afc8bdd7812610b1a0d"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "a94d1c44304cd10fec900f560a3b8f81816dc2ccb3aeb5260056b6cc310acbfa"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "a6ffde49d5773dd90c4543357c8090388707009a1f27de3936ca05232d655f1e"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "12de50536f2e16ed8c2a6ded71b24becf194a309d3858202a3171bdc908416aa"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "c812be8e590fcdf8c17ed11fb9334dbdd2dcd3667c1a4983575d632a7d1096c8"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "87d05c1059a152bbf338ab6cb8879420f9e5e8cde33d27dee9e4776a5fc43d8a"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "a69fc5765128ddce9fc73bf5dc41f7c6ada8504aad703f7f938e8d62fd229c94"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "ddba6dd4b13902029987596687968944f4dc92f93100a056f1a8f5f6940741d9"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "d7f229e3eb36dd9210e38217e8d042ce4b557a78917ea9b2a41a64a380ee8619"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "2178d74366268b9aa485f11c86d916e3534b8e96ddadce7b7d0e3e58b0d0f5aa"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "6d2ac645ab90ed9a021f16420259e394eba80d886e2afeb50cf554641f82f67a"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "efa94ed89dafb2a8527ce209e124616f8558644d8333b6817ec2eb8b37ca9716"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "c35b86ab355c94cde6e37e9cdf5eb92054b5991a7916bf4fc8388a78111049f3"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "be487b7b262bdc674a2eac6dd27039269268142ad7de9b277adf47c887591b8a"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "copper",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "0d1216dc6d882ef2da1d324d4ece24589d1de9145cf022da059ee603cc2cdeeb"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "copper",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "0d1216dc6d882ef2da1d324d4ece24589d1de9145cf022da059ee603cc2cdeeb"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "8bcb49ff5a6e80183b2d4d4aa0213d37135cf71c42143c6ff45203d2bdae4702"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "d28ad0ccdbb99c651d27208070331505eea5c939ebfe93e899cb406a5548ee85"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "08d77584842e6c0d8ddcee065d099cc52e2bd0b6ad108bbf3fe25956d9b91bec"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "e20d670562d54fcfb8e3bd24a6749c46c33b5f62dcf5acc56df98777520af051"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "3a9fd36d4dcdb5f77c5bd3fbd899636fad8f3a1844f238abd7894d4170a7fb95"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "e859bdbca932367617c0903636da800b615bb36cc594177c634ca9dadc46f606"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "7d69045afe6b08acde403657a8d170adb7c511ac3ecd34a1f11eaf2d00faa5ee"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "8f4c65bf3574eb38109a30ea14c62a040ccddf514dd52ab997f3a7b26d93ec81"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "483a9438a7c1d4aeb99ec0b76f31f52ce8163314b9f1fc8d1e467d7893726d0c"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "4ab8399335e9a821c2d3c9fc578908c82a823ae8edf9e6927995adb50a402661"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "1e7f58c59d9a261c9907dbb9e59ea6433c480a025a73588d7b43e6506b1eac75"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "d1c0919fdddc288f93f1b63a2618eb48fb25965c5ef21e32507c4b5248b8c457"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "41c32a9d446143d02913e5fad15b5df90ec9624c17d9c030c50e16224bf677b1"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "e338385dd0613bbf6c2ca7906c473c0de6f0b0da8f460ff712e8f47716dce20b"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "b5fe94abcfe4e0402c3cbff617f3bd55481cced6ca0eb0ab4edae4db2dfae080"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "brown",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "ab222715d4794d3953b8fd153c18b3a94effe98ea7415e295e080dd5160699b3"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "brown",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "ab222715d4794d3953b8fd153c18b3a94effe98ea7415e295e080dd5160699b3"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "174bb34875ea175783174ddb0d61cfcf11d98c0767b920412c1b3c66c705f88e"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "3387d704ab916fc6c92105e2e0f70292afa29d355c2631db23a415d1608fe507"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "f2c04d283afadffdf35a4d3cc79e3ff437c2e50e4b0c34408258e26fe1721ed1"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "57a1473df6ed1bfcb8a600f0bb24231cde86c6f4ead3a5ae81a6c6bfe17574ee"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "172db057e54cd071ee1237e1de5e66f13694ed6050b644225dd2020503d61175"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "7d551e660b3f2ce8db7dc80b46dffd21ad1cd415575a314f619070aa412093d3"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "831a949ecaa860afed2990fd1c069b911abdacd496cdb5884d3376c654c3570b"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "64cb5b5b04d66517faf1faab9c137c289cf612bc5ef6987436042e1ac57817b8"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "f2844225a249d45751359b22bc3f28d1eadded84feb87c484ea8fc2688c34832"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "dd76d0e63969c5c5766becc9ea6656125a96b988fcb5110040114d70e11361b3"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "9502655a36d0e88b9729f042a35ab7df25625e864a9e75cc640ff26d1ce50bcc"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "e957bd525413bbb4b77c688dac81344eec9227a8984192391cdd2281ea4986d7"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "b537a180b137c09265cce44d5d1cdc930faf029044845778f36e30c24b2c041d"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "c4eb406b26e623f69eac4124d624b3552220467d16e3e8b4c44521531a358877"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "affba646d4aad1d110b531a93fce48a1b3dbd17d5c462357aa560a722ef3661c"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "dark",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "78827efacc1044b2f04c38cf7d3df7102ed66c9f87bb407112a88bc69808f105"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "dark",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "78827efacc1044b2f04c38cf7d3df7102ed66c9f87bb407112a88bc69808f105"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "2ca39a5cfe113dd1bcf7779e1745fb326b692661b46b3d039deebcd9cd71abce"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "3796dd66fa463bb9c0283cadc6b0c64f6a31b193b6243ae3c521bc082374f80a"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "8830c790e41a6d9f4891f408727aa3ea7c2e7ed0a4464e5c4fd92b5b8e676be2"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "ff8ed156eca39886245d56aa45d673b96ae1b64d573b9557989941c5f4fd5b66"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "3799b45968e0923fc0f62041abf68b5b6e7ec319f72d2585a38bdc81d489bfeb"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "af231d5a1de93aaa088c29607562532b63df06b09759971e6c6b7baf298b416c"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "1a6ca708c6eff65f60b9e7ff0d11923a26a0935c97f60b287b73c9526c8d60c9"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "73ab750d0ddeade3572f37898806fa9c1711d712de99554b0af7c8091e3d9c6c"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "28cbc46aca3634fc588b86d247b4a59f98fd10797c7499828a48eaaf2d1e45e7"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "75405ce13d3d0a18dcd40265aee51b30ef239f419ae714619d1da185a31453eb"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "78694ef3b94e4dbaa4d5bf41d9706cf92150aff7ed8d3392a8feebf3386e4f71"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "a8ead3842f44297531520d9a40571bbc98781af90309371e2eaeb4493cbf8e2d"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "810771a18790f40bdcfecdc2589478fffe0a37f82dc2d6fff0285528ebc7b5fe"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "cc3dc2d93cad46b5abbf698d0859ee81cfaeedeff86f54886103afd3a88f331e"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "540851684fcd553bce5f23e8dbb0590eabbcd4105eaa5ab96d9d59d3aa0e7837"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "ebony",
+      "action": "idle",
+      "source": "carry15-male-idle-original-south-from-walk0",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "36c6ed27a78f468dab171fc4d8ebb6139ca3eab25ace785b01d572d294445a54"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "masculino",
+      "skinColor": "ebony",
+      "action": "walk",
+      "source": "carry15-male-walk-south-r7",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "36c6ed27a78f468dab171fc4d8ebb6139ca3eab25ace785b01d572d294445a54"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "3722ed638a129f48157659ccd5ac26e7b2a34e5eefa7da62d73f49051ae9715f"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "bc231652415eda49c8bde4f98414a1dcef2f3b9b0574a47af6b1af2b62333161"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "507f3853e42122fbd20997845c09fbd4234bf2a32a5b5738dd9e4aaf12dcca2d"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "a927d6b9e61b1e5c8c1eb3be8b3670f4597059441e39b5032fe204ca3677943f"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "8f38749253461343dc719d6daf2325f003ef1f3bc4771051e3cbe1e190bcc87e"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "250d4df750cfa279ba2ec4cef4d8841c81436dcfede37a88cfac3a928a1c37cb"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "886e601d54758f8e1b015663702c10252d68c39d4352476ecd1362476fde8c40"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "7874e9430902fe3097bfee243778e7659b75f0c7e5c59f8e5da2ed1a4e2b2750"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "a89d48eae9478418e82afe5274d759ebac1386f875c80cb9edb2f43a10f0815f"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "9ce23f7aa1dfa6c7b1aa1cbc7a6b4ef8cd58fe2b8265f22222eb049bbd993471"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "35494f805c0976f66010cc5a680d7df65102a4e8836288f3bbc444a209675aaf"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "2ebfd7566c41da9bebc799f4d0f77096b3171f28946d10624b1bcc9f40e55f29"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "ea3646a46ef1144c1cbaa8a41cf56da60d3eb1e5a297165b8aaeb921604a1a59"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "f86671e79d169f0f33f07b9b6c25c37d50399309299510c4c9cdb8a80272484e"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "71f7d39ca9957ab21e8708a22f6a235a3c8dc7f5271bbe9023a3eacb507d3f9c"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "porcelain",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"porcelain\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "08536f1836967fd186906de3e76bdde6ee75030c7ef5470cd2979d156812cca6"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "porcelain",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"porcelain\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "08536f1836967fd186906de3e76bdde6ee75030c7ef5470cd2979d156812cca6"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "76c4ad4877b8703062beca222cd2b011fcb392b220011df1135c9333f193084f"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "62e82cb3e704b2779bc05cd84be7836b6d24d945c9f1dc5973128a18d2800e99"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "c2cb6b13309f7a6db9fa165920b0a52b7a9ff971ab05394d309580ef476a12e6"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "afe21be02c7b642ec40100c571e04ebd21003dd73066e668b7aa1d89f8773d6e"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "3a6dcfbaad31fde712ecf1afea0998a9dfdc6c39eb1be0c2e79946a257da42a7"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "44dd3a2d9b7db42b7d76eafb1631b9ec7e3bd0c211989a2f5aec4be293811ea8"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "363a0aa60a4eb504d5f6a92011d69ba499466bfe4b7044cfe0f9bfdf2098cc4c"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "a5da07baf2df055654188628df2de9d81f90c59eb653ece844d5599db59b372b"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "b21634c62a04c6963065f4949679df7c06e4fd763e4ca49d291ebb62e2e3c0cc"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "9162f8957665426671f4acca240f579cb56377b239a9c4b09faa2b8a5d7a6ed6"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "a3b0a5e867cf7b5e893fe82ee70c04a7aebf4a9e369d9114c5d7f6dac88c182b"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "e1013bca61858d98128b4afcfeee4264653925fbe0ac20c28ee1aacc176f64f9"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "923a3cf1c48513114794d234352d1a39a3febf01bdd7dfc1239f88ea99aec79a"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "2e8ed8623711cb23b2aa5bb3a7a7b120f5c59d6d37ea5282f2ff49e761041417"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "351f55640246c588fb29eabfe86fc9bb8b3dd34bc94fc162e17fa3d03de38d2d"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "light",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"light\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "cae06778364e3f70b5f99677e482207349cdd2fa9d758d6b4cbc1034403a3414"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "light",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"light\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "cae06778364e3f70b5f99677e482207349cdd2fa9d758d6b4cbc1034403a3414"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "5a3454acc25914f235b3c0bb13956a94c0edcdfb3178526dcce3269b8cdd4112"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "cd3859fb94ea733e33c83f5f96d5a16988d506caec9c4117e26d2b77953e1caf"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "e80249e2fbaf26a59cc4725c5c88efb56283a74878b8c0ede5c38aa9e0eb19b6"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "add197555f2d759c81fa0ebf6d1e95cc217b2e36bada277ef5148f806ca39a4b"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "8dc64ed4ceba47d30f2b2e69a9e18c48c75eb29ec76efb383a4734ab8fc7a621"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "7770e2976cfe7e39cc1dffa9c4d7a53399d354bd17c8c722c35ab045e2b613dd"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "1395bdc51c35137669ac187225ead6ce3d18d8f14d4d33dfc91f79e67a1204f3"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "38bf4d42c2e7d31e47ea5a3bbf8a77522ff47b8ae36b7c912c7da8e90155c6b6"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "3c64293844d00b4b7c7587057baf928201e8bf7d7e99b02162be57f807f56c45"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "4ecf16b8255eed2f389281363424716a83281ee367a60e63040dc5421953eeb9"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "4983b1045959e3aebca3e7a4f5a6c97bbd4c466b1cdfd6dfba524128b75711c3"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "e5d83a519247b796cae81ca60855d3b6ab76b3752dfa80203158f4544ff5da3d"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "45b2b6bef3b515906e99d96196162f15531e015dbe7094bb00f02e57796502db"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "a509a054d4abeb52998bef3a474fd3a4c46216bc40fe62641bb6f5009b24b41f"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "c2d7905a51a77b2ffd2d524b9f465476b098fde5e00bdb39039457c2b2edabb8"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "warm",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"warm\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "566b5df0417bc7f3df70951a60e9dead38755be09dae4338884fc5526e2e3e7f"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "warm",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"warm\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "566b5df0417bc7f3df70951a60e9dead38755be09dae4338884fc5526e2e3e7f"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "65d30561fc5b341b596a9cb3afc01811bd70a7a9374d37775c047d5f0b473a9e"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "bdcd7bb3566e9ad4a856ae990e3644d9e2ffc483031b81cd9f33ea9002d8a7d9"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "c60067597254b481cdb54a3b39f5cc513a71ed97bd7f05b16e082ebe7eb6ef6d"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "a5d2d6b45055796326f8ccb311149d51ddcca1385c7177890afb49967fc0d4e6"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "2a0030fb50be9fd6463b1ea0dd3ad8bad1b35307948b0d094d0ecb59406f54af"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "7b6ed480a19640a213fc26944d197639f84224f5897096c850f294e04d6d5efc"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "6dcb1ece65ee6d6eaf6c65d290d852918b35a2690dfd9f6d04bf1eaa0b9d27fb"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "ec82d880f08c4088bc453fde0892a37395471ee26bb343bb7c2eb6792f155c4e"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "6942e988287f5ccf43fa187d9eb87468829a9ae9d051d7a6d3853ca681286906"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "ff50ac2c6a4c5d88413ea7f8252f1f6b8420d7ef4035e0d27c1ee97714aea22d"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "8218dd8b59a08a8c27d171eda875aaf56c1556b2acde578361dedc24df5ca69c"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "c6897dc114b94748dc9f0f84eb3150ec861c2fb07900e7d2a8b2483f8201d855"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "6452932c609a1e42cbfa3e433bff300f14afe83da302dfdd383e32027d7d4231"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "9f43e4a8cd19d5db577bc1ac4cc7a7ad1aaacad5c4a3c4f31eadd710b8732bad"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "8e860346ebaeca206af3d6f5869e6d84aec49bd88ffaf772e17beee3d881f1ea"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "olive",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"olive\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "8cb43f65eb07dfcbc2b1efd1ce2e0eb06e3acf8d67daa9915e838009b8901590"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "olive",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"olive\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "8cb43f65eb07dfcbc2b1efd1ce2e0eb06e3acf8d67daa9915e838009b8901590"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "c12214011eb171c96d749e1730abb7389b3b9f4ac5099ec5f11c0d3a1e6c9ef4"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "c515efa8af23cbaaf558cdd9d44f0dbbdeb62c2b74b09b041b3356ead599d76c"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "8ace6c45f4e01a972bf4c32c4e6dfe405f8b2aeff1636ccbb70b4f65c0377709"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "1a870ba88dbb58d13dbbb30bfbe244870d2c9afc0bdd1c7facaf8cb0f5fc13f4"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "b302e3b3e57a57df8d89d823d939dac287f20d396912b3a540fb37bef3b5bc76"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "ccdaf12909e4ac2b6847eb71d7efa8145ddd01cfb7184fd49ec6f0ad00d22160"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "dd3317a65dc0bb67456a152f9db1732948aeb7d49781f3f961de8956a1e4ba75"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "9e911b0ea907032a2d27188bba173ff185452d6bc90df5c32bac2b8d9fdd3a14"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "44709c8c2ea39aa59fe111e9ef3075296e0e9b28bc7fff725a4e5c8b7e6545fb"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "01728b6b78393c84ba022f8c1675380f11e3ebfa800e9d61ae0da730e7c35807"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "1a3f39956a33d2edc1ed7506a0f8f128eff13aa4a5c78aabcbad4a1e944c0561"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "6ba43374e486e8f94c2d1c3f2b8624f6d838d352dfd949df9f0c49894a9ee024"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "34728f56d470b65bef44c17117ca36ba85ed9f9422a29d104ef961182afe72a2"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "b6689d14d0873b1d6ad46e1a910e8db3a9b7f4ace288f7b774436ecdf4333caf"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "db1e23d3e5cf2ceb1b99bdab96058e41d7ce0fb082b8017cf824066674588d2c"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "copper",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"copper\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "4a35950289a443e82eee82813f3c804eb2e08b2251b56d099f36f0f5fc9284f6"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "copper",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"copper\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "4a35950289a443e82eee82813f3c804eb2e08b2251b56d099f36f0f5fc9284f6"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "cdd541b495fa9d9718cb39ed335d044af7a34879af6409452cf75c1f638e9c2b"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "235547d37327ee23f700374c528dd8088ce01c6ec0b82e20083195fc4e81d9bc"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "0c54720f687f45f7d86bfa7b26b4d77d92b62c278526d5bb8ff5b7250f17a72b"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "e77385101c21ccfedc75192a88caa9feae89509668feece4726552f48e70b5ee"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "257b4e9604b2faa23d97f2aace3d38c2b3366624e8fb7c4a51099b5b605d9c33"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "ffaab54d7064542258f889d63809994801c0ca42a04abb283359159e8f1e62a1"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "84ad95b72d90d2f72bb0cff340aeb5015cf1880c1489f0b08eceafb84cc30369"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "632be03104d017a0ceb63867c9b508d76578351ed2653a89411c434ff29e0dba"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "1da78e5ee4838a4890718cbb34ba3a93ad1f3445560a736fcaf6a81fac65e629"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "95bbd293ff35f402409cbe326b2e00c781c7d6637e96cdaa792557d69e23c67f"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "78c25cc62e0c23028fc808ef69686c6aa65405989bbd1cb4d53df1e62759e0ed"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "1215a47855842e3f343c4f1ee1953971d99ab4f764304f3c56dc03a104753686"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "01e77c73b0d0cd2458bfc9b9a46822695c9aa6194e93431f69eaad0db4fee238"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "b445999a9e0cef090d06d259d98c74c2bffbd5e5c3538e4c535e4baa5ddaeb4b"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "d8cd48d389c00f1cc62b3588dc81fec696cf392b9aa559dae81475a5751ab29a"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "brown",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"brown\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "71f4eabfe719970bd3fa4420c68a733a7ce1314c5e35f0e44c2bae495106c4b7"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "brown",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"brown\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "71f4eabfe719970bd3fa4420c68a733a7ce1314c5e35f0e44c2bae495106c4b7"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "fdf890b916e72b43a3a038e52cba4c16e01559f3a41caadefea57638fbd9979e"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "ee8b85659a04cffc802d443c4862375f27a57a57d288579da51ac455235548d7"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "41be0059e483ad1e25a127c03a39579f2c11a1c7f191baac11c410190feb1ea5"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "553a1b70ec6e4a00a1455b3ea5f2e06b31a66882297237785d65a2ab608efac9"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "0b7f5c43f91c6781dfa3909e1a41d37a4d132ca350f14d1573b439718321ed24"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "86bb229ca53626b391809627ba19397816e6202f67b36093f799603fdec25bc2"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "73b741cf3c9cac8db87de4b8e4d06b3c8f116601cbed39f1ee11bed58140806b"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "55e4648558aaf62e7c0a6eca3270271d4376f32ade7b90739e1be76511ed6e94"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "ebf006565d6f1e8be03960e6b0d49ff47e21b66a2d38b9bee8a3927ca79721c1"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "b0c4a759a4603d7649768a4b6c17aaf6427fb4bead3d4717648b8e98d94bb726"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "f5b0137ac829874ebb034e619dcfe53b619aa7cb386f64e0ab6a26e73eb2a540"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "bde5b016227a038d5e00d58d2dbe3a19b2b827adaf43072161f4b6a2f5994f24"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "b495e37a8616acca2cf2a933b140cb80ba224d23f3112687479e26b10ec5149c"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "670e637adae11a09703287dd927927d8a4681abe9b5f208abe99f7ceb22e2686"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "170dbbb0c5ed6551a9b824b40df3a2439ee864d27be9cf24a9c90c562bfb69a5"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "dark",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"dark\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "ead0852763ae24483e945ae2055546437176db67fada3a14da8ca0bba6678bd4"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "dark",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"dark\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "ead0852763ae24483e945ae2055546437176db67fada3a14da8ca0bba6678bd4"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "3af98ffae6930de012eac31c07c5f2a62aa10e43e53d1d23ff24f45182f88ca9"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "6d42d1bfa8c3d9780602a4963969953c15e2ed7a6696a1bac801424d258d790d"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "cc05fb25b37597885acf482a603bf31ab21fa9ce39a6f2c0a2967e5301a3356a"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "520af11f8a3c4fea729baf4fb2c83eed33ff431a2ce337e9dae2b3a03d15d049"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "ce27dcddec508ab9bd01a63c57eefb06e4b1892071a993b3a7e9fd8885d760c3"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "9225bc99f5bcbffd56202bccab7c3c07afce5311d76c6b0a5bb7e00428a0a9e4"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "79c4c1e5ad528bd6a6b98a008cdf343891fe326599b1bb98c726a3c172e5a888"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "3f093a338a27c693f5a6027e013d4687d9620e94d97ba49f910a8da540ec1c14"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "c6587ce57ad67a641e6d3ab167b5095cd9cb5b5dab013ed819a76b92bbebda2c"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "cb0dea4911e9eea76bc28620117ed0526a5b993e0d20587fc715323896483140"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "fa30b472aeee1da0171330f499719e410b1104e58f7ad8347351d730ebe8a886"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "6c7bbf0a196fc6f421952fb664dc39f9d6ab4f20d907e318a9b525fcfecb1921"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "8854c9514abf74bb52b4bdfca140c668a65627caaf7ad49436109aad4066c23d"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "e0ae0c084cd7882ff76d8a63a387f5d0b4cc473d0deab5d093c5308c7ca39c72"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "013967a6b2fb0b3a2dfaa3831626b849dbbfccb9ed65f56e6c12fb2abfdb8cce"
+        }
+      ],
+      "fps": 16
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "ebony",
+      "action": "idle",
+      "source": "female-shared:carry15-male-idle-original-south-from-walk0:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"ebony\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.25,
+          "sha256": "10ee357fe44df241ae67407400d5370eeb40aac5a588ea45a9fca5102b89bec0"
+        }
+      ],
+      "fps": 1
+    },
+    {
+      "gender": "feminino",
+      "skinColor": "ebony",
+      "action": "walk",
+      "source": "female-shared:carry15-male-walk-south-r7:{\"hair\":\"original\",\"hairColor\":\"black\",\"eyeStyle\":\"original\",\"eyeColor\":\"blue\",\"skin\":\"ebony\"}",
+      "frames": [
+        {
+          "state": 0,
+          "progress": 0.015625,
+          "sha256": "10ee357fe44df241ae67407400d5370eeb40aac5a588ea45a9fca5102b89bec0"
+        },
+        {
+          "state": 1,
+          "progress": 0.078125,
+          "sha256": "6cf9cd500ace4ddf69242fd90527e9e13dabaaa7a089ff014bac04fe42ff38f7"
+        },
+        {
+          "state": 2,
+          "progress": 0.140625,
+          "sha256": "9cce9881272c6e59d9570ab59ba027ca31941dd464318d13ff04af9584545845"
+        },
+        {
+          "state": 3,
+          "progress": 0.203125,
+          "sha256": "9f80a6bfbdb09b5fd8714a98b78a8aea18d2f9e03bf9b0d4cf093a2de4078f24"
+        },
+        {
+          "state": 4,
+          "progress": 0.265625,
+          "sha256": "4582a4b50c80d2fc424fb2bdc3ca1f3ec3f28049e8c9ae691ebe35948ccb0ea9"
+        },
+        {
+          "state": 5,
+          "progress": 0.328125,
+          "sha256": "e3e56c4a4e6acba231b7f001e249ecef6f838bedba094ad7e3c42db043f5160a"
+        },
+        {
+          "state": 6,
+          "progress": 0.390625,
+          "sha256": "af492c51628a4381c115a1ec8e49ca97c8043502d69c0b9c4306c9458540b40d"
+        },
+        {
+          "state": 7,
+          "progress": 0.453125,
+          "sha256": "4f7d37a1cedee2aa6248bbbe8d3792ba3f7ff4b8700da22d26bf2300881b8cab"
+        },
+        {
+          "state": 8,
+          "progress": 0.515625,
+          "sha256": "86c594b9655a30a3b4102c7c9d4b99d91e5576c9a0b279246db9a8961acd4d61"
+        },
+        {
+          "state": 9,
+          "progress": 0.578125,
+          "sha256": "dbb323512a595bf3282edb8f39ee4f8fe11de329e96151b7fc2a56802f4c8c9c"
+        },
+        {
+          "state": 10,
+          "progress": 0.640625,
+          "sha256": "1259f9f98888996640a8b699114c9a9375ea28006d243c73b8be76b1dac10629"
+        },
+        {
+          "state": 11,
+          "progress": 0.703125,
+          "sha256": "12669e56f0688bbc0917af13ff24d8c6daf3cd44f3e6e844a69db35cfb8c0d1c"
+        },
+        {
+          "state": 12,
+          "progress": 0.765625,
+          "sha256": "ecf37b0a8c00ab5620dddee559e3770852dd0fe82bf5545b29c5cad9015d889a"
+        },
+        {
+          "state": 13,
+          "progress": 0.828125,
+          "sha256": "ab786c11bfcd550a8f98866d9b32238f7424ce3a9f83176966fe2d15ef70fe40"
+        },
+        {
+          "state": 14,
+          "progress": 0.890625,
+          "sha256": "3ff3670b916238c29363c71cadb9f77573b2642a1c8a7dc9ec0b7d91d7564250"
+        },
+        {
+          "state": 15,
+          "progress": 0.953125,
+          "sha256": "9cc130218f9817b6dd471e67ae244b8a29c3d980b88595866b34a84817e5c616"
+        }
+      ],
+      "fps": 16
+    }
+  ]
+}
