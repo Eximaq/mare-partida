@@ -13,6 +13,32 @@ function livePose(startedAt:number,duration:number,direction:string,at:number){
  return Number.isFinite(startedAt)&&Number.isFinite(duration)&&duration>0&&duration<=10&&
   directions.includes(direction)&&at>=startedAt&&at<startedAt+duration*1000;
 }
+type ReplayPose={startedAt:number,duration:number,direction:string,weaponless:boolean,special?:boolean,
+ skillIndex?:number,self?:boolean,hitRatio?:number};
+type PreviousFrame={pose?:ReplayPose|null,poseFloor:number};
+
+function classJobPose(battle:any,at:number,start:number,previous?:PreviousFrame):ReplayPose|null{
+ const lock=battle.actionLockUntil;
+ const fruitlessLockCleared=lock===0&&battle.fruit?.id===null;
+ if(!fruitlessLockCleared&&(!Number.isFinite(lock)||lock===battle.weeklyFrozenUntil))return null;
+ const matches=(startedAt:number,duration:number,direction:string)=>
+  livePose(startedAt,duration,direction,at)&&(fruitlessLockCleared||Math.abs(startedAt+duration*1000-lock)<1);
+ const action=battle.pending?.pose??battle.skillJob?.pose;
+ if(action&&matches(action.startedAt,action.duration,action.direction)){
+  const {startedAt,duration,direction,index,impactRatio}=action;
+  return {startedAt:startedAt-start,duration,direction,weaponless:false,
+   ...(index===undefined?{}:{skillIndex:index,self:false}),
+   ...(Number.isFinite(impactRatio)?{hitRatio:impactRatio}:{})};
+ }
+ // PvP can remove the pending job without emitting a start event. The fruit
+ // tick also clears the lock on fruitless actors, so honor the cancellation
+ // floor as well as the authored end when carrying that swing past contact.
+ const pose=previous?.pose;
+ if(pose&&!pose.weaponless&&!pose.special&&previous.poseFloor===(battle.peerPoseFloor??0)&&
+    matches(start+pose.startedAt,pose.duration,pose.direction))return pose;
+ return null;
+}
+
 function zoanPose(actor:any,at:number,start:number){
  const b=actor.battle,f=b.fruit,now=at/1000,a=f?.effects?.action;
  if(!f?.transformed)return null;
@@ -36,17 +62,19 @@ function zoanPose(actor:any,at:number,start:number){
  return {startedAt:active.started*1000-start,duration,direction,weaponless:false,fruitId:f.id,special:true,action,hitRatio,
   ...(progress===undefined?{}:{progress:clamp(progress)})};
 }
-function attackPose(actor:any,at:number,start:number):any{
+function attackPose(actor:any,at:number,start:number,previous?:PreviousFrame):any{
  const b=actor.battle;
  if(!b||b.hp<=0||b.area!=='dressrosa-colosseum')return null;
  const special=zoanPose(actor,at,start);if(special)return special;
  const action=b.events?.findLast((e:any)=>['attack','skill','fruitPose','fruit'].includes(e.type));
+ const locked=classJobPose(b,at,start,previous),lockedStart=locked?start+locked.startedAt:-Infinity;
  const cast=b.fruit?.castVisual;
- if(cast&&cast.id===b.fruit?.id&&cast.area===b.area&&livePose(cast.started,(cast.until-cast.started)/1000,cast.direction,at)&&
+ if(cast&&cast.started>=lockedStart&&cast.id===b.fruit?.id&&cast.area===b.area&&livePose(cast.started,(cast.until-cast.started)/1000,cast.direction,at)&&
     (!action||action.seq>(b.peerPoseFloor??0)&&((action.startedAt??action.at)<=cast.started||
      action.type==='fruit'&&action.fruitId===cast.id&&action.key===cast.key&&action.at<cast.until)))
   return {startedAt:cast.started-start,duration:(cast.until-cast.started)/1000,direction:cast.direction,weaponless:true};
- if(!action||action.seq<=(b.peerPoseFloor??0)||!livePose(action.startedAt,action.duration,action.direction,at))return null;
+ if(!action||action.seq<=(b.peerPoseFloor??0)||!livePose(action.startedAt,action.duration,action.direction,at))return locked;
+ if(locked&&action.startedAt<=lockedStart)return locked;
  if(action.type==='fruit')return action.fruitId===b.fruit?.id&&b.fruit.transformed&&shortZoans.includes(action.fruitId)
   ?{startedAt:action.startedAt-start,duration:action.duration,direction:action.direction,weaponless:false,fruitId:action.fruitId,special:true,action:action.fruitId==='akuma_uma_uma'?'special':'attack'}:null;
  if(action.type==='fruitPose')return {startedAt:action.startedAt-start,duration:action.duration,direction:action.direction,weaponless:true};
@@ -96,10 +124,10 @@ function advancedVisual(actor:any,at:number,start:number){
     !advanced.expansion?.fields.length&&!advanced.expansion?.dots.length&&!advanced.rankS?.jobs.length&&!advanced.rankS?.burns.length)return null;
  return {advanced};
 }
-export function projectColiseuActor(actor:any,at:number,start:number){
+export function projectColiseuActor(actor:any,at:number,start:number,previous?:PreviousFrame){
  const fruitVisual=advancedVisual(actor,at,start);
  // Hie's cosmetic job outlives a freeze broken by damage. Preserve explicit
  // zero: the legacy renderer treats an absent target deadline as still frozen.
  const freeze=actor.control?.rankSFreezeUntil,rankSFreezeUntil=Number.isFinite(freeze)?Math.max(0,freeze-start/1000):0;
- return {pose:attackPose(actor,at,start),rankSFreezeUntil,...(fruitVisual?{fruitVisual}:{})};
+ return {pose:attackPose(actor,at,start,previous),rankSFreezeUntil,...(fruitVisual?{fruitVisual}:{})};
 }
