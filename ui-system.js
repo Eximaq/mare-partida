@@ -206,9 +206,10 @@
       if(signature===noticeSignature)return;
       noticeSignature=signature;
       alerts.hidden=!notices.length;
-      alertToggle.textContent=notices.length+' '+(notices.length===1?'menção ou resposta não lida':'menções ou respostas não lidas');
+      alertToggle.textContent=notices.length+' '+(notices.length===1?'notificação não lida':'notificações não lidas');
       alertList.replaceChildren(...notices.map(message=>{
-        const action=make('button','port-chat-alert',(message.kind==='reply'?'Resposta':'Menção')+' de '+message.name+' · '+(message.channel==='crew'?'Tripulação':message.channel==='private'?'Privada':'Geral'));
+        const kind=message.kind==='reply'?'Resposta':message.kind==='message'?'Mensagem':'Menção';
+        const action=make('button','port-chat-alert',kind+' de '+message.name+' · '+(message.channel==='crew'?'Tripulação':message.channel==='private'?'Privada':'Geral')+(message.count>1?' · '+message.count+' não lidas':''));
         action.type='button';action.onclick=()=>{if(message.channel==='private'){alerts.open=false;chat.dispatchEvent(new CustomEvent('mare-private-chat-jump',{detail:message}));}else void showNotice(message);};return action;
       }));
     }

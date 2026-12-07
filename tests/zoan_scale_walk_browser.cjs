@@ -25,7 +25,11 @@ source=source.replace('  window.__mareDiagnostics=',`  window.__zoanScaleQA={pau
   if(['uma','tori','inu'].includes(key))for(const b of result.idle){assert.ok(b.barBottom<450-b.height,key+' overhead bar must stay above the enlarged sprite');assert.equal(b.logicalHeight,74,'visual resize cannot change projectile/body authority');}
   if(key==='uma')for(const b of result.idle)assert.ok(Math.abs(b.height-136)<=2,JSON.stringify(b));
   if(key==='tori')for(const b of result.idle)assert.ok(Math.abs(b.height-115)<=2,JSON.stringify(b));
-  if(key==='inu'){const extents=result.idle.map(b=>Math.max(b.width,b.height));assert.ok(Math.max(...extents)-Math.min(...extents)<=2,JSON.stringify(result.idle));for(const n of extents)assert.ok(Math.abs(n-111)<=2);}
+  if(key==='inu'){
+   const north=result.idle.find(b=>b.direction==='back'),south=result.idle.find(b=>b.direction==='front');
+   assert.ok(Math.abs(north.height-111)<=2&&Math.abs(south.height-111)<=2,'front/back keep their approved world size');
+   for(const side of result.idle.filter(b=>['left','right'].includes(b.direction)))assert.ok(side.height>=north.height*.8&&side.height<=north.height,'the lateral profile remains comparable to north without stretching its proportions');
+  }
   for(const f of result.frames){assert.ok(!f.url.includes('/idle-'),key+' stays in locomotion');if(key!=='wolf')assert.ok(f.frame>0,key+' omits source Idle frame 0');if(key==='ushi'&&f.direction==='back')assert.ok(f.frame<24,'omit frozen north tail');}
   rows.push({key,idle:result.idle});
  }

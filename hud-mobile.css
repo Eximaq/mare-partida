@@ -199,11 +199,11 @@
   max-height: calc(100dvh - var(--mobile-chat-bottom) - max(8px, env(safe-area-inset-top)));
 }
 #app.hud-nautical #floatingChat.hud-open:has(.social-thread:not([hidden])) { height: clamp(230px, 47dvh, 310px); }
-#app.hud-nautical #floatingChat .floating-title { flex: none; min-height: 44px; padding-block: 0; }
+#app.hud-nautical #floatingChat .floating-title { flex: none; min-height: 36px; padding-block: 0; }
 #app.hud-nautical #floatingChat .chat-tabs { padding-block: 2px; }
-#app.hud-nautical #floatingChat .chat-tabs button { height: 44px; min-height: 44px; }
-#app.hud-nautical #floatingChat :is(.floating-title button, .chat-compose button) { flex: none; width: 44px; height: 44px; }
-#app.hud-nautical #floatingChat .chat-compose input { min-height: 44px; font-size: 16px; }
+#app.hud-nautical #floatingChat .chat-tabs button { height: 36px; min-height: 36px; }
+#app.hud-nautical #floatingChat :is(.floating-title button, .chat-compose button) { flex: none; width: 36px; height: 36px; }
+#app.hud-nautical #floatingChat .chat-compose input { min-height: 36px; font-size: 16px; }
 #app.hud-nautical #floatingChat :is(.log-scroller, .social-chat-log) { overscroll-behavior: contain; }
 #app.hud-nautical #floatingChat.hud-open.mobile-chat-keyboard {
   bottom: calc(var(--mobile-keyboard-bottom) + 4px);

@@ -90,6 +90,7 @@ def main():
     playback = json.loads((OUT/'playback.json').read_text(encoding='utf8'))
     for key, entry in entries.items():
         if key in playback.get('world_scale', {}): entry['world_scale'] = playback['world_scale'][key]
+        if key in playback.get('direction_scale', {}): entry['direction_scale'] = playback['direction_scale'][key]
         if key in playback.get('match_profile_extent', []):
             b = entry['clips']['idle']['east']['bounds'][0]
             entry['idle_extent_ratio'] = max(b[2]-b[0],b[3]-b[1])/(b[3]-b[1])
@@ -144,7 +145,7 @@ def main():
             for direction in ['south','north','west','east']:
                 b = entry['clips']['idle'][direction]['bounds'][0]
                 ref = max(b[2]-b[0],b[3]-b[1])/entry['idle_extent_ratio'] if 'idle_extent_ratio' in entry else b[3]-b[1]
-                heights.append(target/ref*(b[3]-b[1]))
+                heights.append(target/ref*(b[3]-b[1])*entry.get('direction_scale', {}).get(direction, 1))
             entry['world_header_height'] = max(heights)
         (OUT/key/'metadata.json').write_text(json.dumps(entry,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     # Keep complete source metrics in per-character metadata; runtime needs only playback fields.

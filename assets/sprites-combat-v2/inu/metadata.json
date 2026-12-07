@@ -3324,5 +3324,9 @@
   },
   "monster": false,
   "worldHeight": 40,
-  "world_header_height": 111.24183006535948
+  "world_header_height": 111.24183006535948,
+  "direction_scale": {
+    "east": 1.5,
+    "west": 1.5
+  }
 }
