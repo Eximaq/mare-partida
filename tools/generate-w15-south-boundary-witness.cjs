@@ -29,11 +29,15 @@ async function generate({runtimeRoot=ROOT,assetsRoot=path.join(ROOT,'dist'),out,
  if(original.split(marker).length!==2)throw Error('W15 diagnostic capture point changed');
  const lookup='canonicalCannon15SouthBoundary(r,s,l,cannonSouthRaw,shaded,gear[0],patch,mask,makeCanvas)';
  if(original.split(lookup).length>2)throw Error('W15 canonical lookup is not unique');
+ const opaqueLookup='canonicalCyborgSouthOpaque(r,s,l,cannonSouthRaw,shaded,gear[0],patch,mask,cannonBoundary,makeCanvas)';
+ if(original.includes('function canonicalCyborgSouthOpaque(')&&original.split(opaqueLookup).length!==2)
+  throw Error('Cyborg opaque lookup changed; the witness must use the original Canvas composition');
  // Captured source/actual are produced by the original draw-and-clip operation.
- // Disable the later lookup only in this process, keeping every old source guard.
+ // Disable both later canonical paths only in this process. This keeps the
+ // original Canvas composition and every old source guard as the oracle.
  const captureName='__w15BoundaryWitnessCapture';
  const instrumented=original.replace(marker,marker+'\nif(r.item===15)globalThis.'+captureName+'(r,Number(s.state),l,patch,mask,source,actual,cannonSouthRaw,shaded,gear);')
-  .replace(lookup,'new Map()');
+  .replace(lookup,'new Map()').replace(opaqueLookup,'new Map()');
  const oldLoader=Module._extensions['.js'];
  Module._extensions['.js']=function(module,file){
   if(file===target)return module._compile(instrumented,file);

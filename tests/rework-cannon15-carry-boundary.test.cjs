@@ -99,7 +99,26 @@ test('W15 keeps its pixels and hardware/body ownership under the observed Chromi
  assert.equal(actual.planes.length,1);assert.deepEqual(quantized.counts,{clip:2,fill:1});
 });
 
-for(const kind of ['body','shorts','gear','crop','declared-source','source-bone','palette'])test('W15 carry rejects altered '+kind+' before canonicalizing the boundary',async()=>{
+test('W15 carry preserves its native frame and ownership under the observed Chromium141 source-over sample',async()=>{
+ const {source,images}=await carryFixture(),control=directRender(source,images),gear=images.get('tools/rework-weapon-layers-hd/'+source.plan.parts[0].joined15Sources[2]);
+ let observed=0;
+ const makeCanvas=(w,h)=>{
+  const canvas=cv.createCanvas(w,h),ctx=canvas.getContext('2d');if(w!==640||h!==640)return canvas;
+  const draw=ctx.drawImage.bind(ctx);
+  ctx.drawImage=(im,...args)=>{
+   const before=im===gear?[...ctx.getImageData(258,335,1,1).data]:null,result=draw(im,...args);
+   if(before&&JSON.stringify(before)==='[252,174,122,255]'){
+    const sample=ctx.getImageData(258,335,1,1);assert.deepEqual([...sample.data],[250,172,121,255]);
+    sample.data.set([250,171,120,255]);ctx.putImageData(sample,258,335);observed++;
+   }
+   return result;
+  };return canvas;
+ };
+ const actual=directRender(source,images,makeCanvas);
+ assert.equal(observed,1);assert.equal(actual.sha256,control.sha256);assert.deepEqual(actual.planes,control.planes);
+});
+
+for(const point of [[255,343],[258,335]])for(const kind of ['body','shorts','gear','crop','declared-source','source-bone','palette'])test('W15 carry rejects altered '+kind+' at '+point+' before canonicalizing the contact',async()=>{
  const fixture=await carryFixture(),source=structuredClone(fixture.source),part=source.plan.parts[0],images=new Map(fixture.images);
  let changed,appearanceAPI=global.MareAppearance96;
  try{
@@ -109,7 +128,7 @@ for(const kind of ['body','shorts','gear','crop','declared-source','source-bone'
   else{
    const url=kind==='crop'?part.source.url:part.joined15Sources[{body:0,shorts:1,gear:2}[kind]],key='tools/rework-weapon-layers-hd/'+url;
    changed=cv.createCanvas(640,640);const ctx=changed.getContext('2d');ctx.drawImage(images.get(key),0,0);
-   const sample=ctx.getImageData(255,343,1,1);sample.data[0]^=64;sample.data[3]=255;ctx.putImageData(sample,255,343);images.set(key,changed);
+    const sample=ctx.getImageData(...point,1,1);sample.data[0]^=64;sample.data[3]=255;ctx.putImageData(sample,...point);images.set(key,changed);
   }
   assert.throws(()=>directRender(source,images,cv.createCanvas,appearanceAPI),/W15 carry boundary|117 carry archive no longer matches|117 carry silhouette changed/);
  }finally{if(changed)changed.width=1;}

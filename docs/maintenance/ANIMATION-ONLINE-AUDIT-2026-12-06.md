@@ -6,9 +6,11 @@ Esta auditoria parte de `main` em `f7e658a434e8982234a55cfc2d76000df7bd9a32` e i
 
 Depois das medições de carga e do gate PostgreSQL de 59 testes, a branch incorporou o avanço da main para `7dda39a6e6e2aa513339e68c912ce0bd75c9cbee`, da PR #471, com os commits `1278cb16` e `dc1b500a`. Essa atualização altera três arquivos do Coliseu (`coliseu-presentation.ts`, `coliseu-combat.cjs` e seu teste de fundação), sem mudar os caminhos W4/Boss/Sete usados pelo runner. A baseline de carga permanece congelada em `f7e658a`; os números não são apresentados como nova medição posterior à atualização da main. O gate focado posterior passou em build e typecheck, nas sete assertivas de apresentação executadas contra os exports compilados e nos nove testes PostgreSQL de domínio/HTTP do Coliseu, sem skips. A cópia temporária do teste de apresentação alterou apenas três caminhos de importação, preservando todas as assertivas. `post-main471-coliseu-gate.json` e `.log` registram os comandos, resultados e hashes das fontes e do JavaScript compilado; as fontes relevantes permaneceram estáveis durante o gate. Não houve nova carga ou execução de renderer nessa verificação.
 
-Ambiente: Linux, Node 24.22.3, PostgreSQL 17.12 local e Chromium 158.0.8127.0 sem interface. O workflow usa PostgreSQL 18.6; a equivalência entre as versões depende da execução desse gate. Todas as contas, certificados, bancos e dados de carga são descartáveis. Não houve acesso à VPS nem tráfego de carga contra produção.
+Ambiente: Linux, Node 24.22.3, PostgreSQL 17.12 local e Chromium 158.0.8127.0 sem interface. A investigação posterior de CI também executou Chromium 141.0.7390.37. O workflow usa PostgreSQL 18.6; os resultados remotos devem ser associados ao commit efetivamente executado. Todas as contas, certificados, bancos e dados de carga são descartáveis. Não houve acesso à VPS nem tráfego de carga contra produção.
 
 Os relatórios de auditoria registram a revisão de base, alterações locais e hashes dos arquivos usados. As medições feitas antes do commit não devem ser interpretadas como medições do código limpo de `f7e658a`.
+
+A primeira publicação desta auditoria está no [PR #472](https://github.com/Eximaq/mare-partida/pull/472), em rascunho. O commit local de validação `4c7d062db4961dae66d83d08c6960d4bd3bdcae5` e o commit publicado `5d9f8b309a11204cee2543c65d8eb68b84bd6b90` têm a mesma árvore Git, `16de691eba09e9db4bd868c30fa3473274e791a4`; a diferença de SHA é de metadados da publicação. A primeira rodada de CI aprovou as 142 verificações de fundação do workflow de fluidez, as 113 regressões CJS, o gate publicado de 81 testes e o workflow completo do Coliseu. Porém, revelou uma divergência adicional de Canvas no Chromium 141, contenção na transição God Valley e uma captura de caminhada que não concluiu no shared-lobby. As causas e as correções posteriores estão descritas abaixo. Os GREEN locais não substituem o estado vermelho daquela primeira execução remota; a decisão de merge exige conferir os checks do novo commit publicado e resolver falhas novas, obrigatórias ou de relação incerta, conforme `AGENTS.md`.
 
 ### Como ler as classificações
 
@@ -46,6 +48,29 @@ Uma correção restrita ao harness mantém as assertivas de painel inicialmente 
 
 Esse resultado mede quantidade de composições evitadas; ele não é, sozinho, uma medição de FPS.
 
+### Caminhada fria: percurso e disputa com o preparo de fundo
+
+**Validada em execução — dois clientes autenticados com o jogo completo, Chromium 141.** O timeout da primeira comparação `walk/east` foi reproduzido. A tecla permaneceu pressionada por 90,98 s, mas o servidor aceitou apenas dois deslocamentos antes de o personagem alcançar um obstáculo. O preparo lateral terminou depois que a caminhada havia cessado; nenhum dos lados capturou a pose exata, portanto a comparação RGBA daquela etapa ainda nem tinha ocorrido.
+
+O harness mantém o primeiro gesto frio e, se a captura ainda não existir ao atingir o limite navegável, percorre novamente o trecho já atravessado. Ele não aquece a pose antes do gesto, não altera o timeout de 90 s e conserva a igualdade exata. A reconexão compara a direção autoritativa em que o ator efetivamente parou. Com apenas esse percurso corrigido, o agendamento anterior já passou na comparação visual e na reconexão; isso separa a limitação do percurso da latência fria real.
+
+A cronologia também demonstrou trabalho evitável: um segundo ataque de fundo começava enquanto a caminhada solicitada ainda era preparada. A guarda em `drainWorldPrime` impede iniciar novo trabalho de fundo durante a preparação prioritária e preserva o job que já começou. O teste unitário reproduziu quatro jobs onde deveriam existir três; depois da mudança, as duas suítes de recuperação/agendamento passaram em 14/14. Elas foram acrescentadas ao workflow de fluidez, cujo bloco CJS ampliado passou localmente em 127/127.
+
+| Medida fria, mesmo harness e recursos | Agendamento anterior | Com a guarda |
+| --- | ---: | ---: |
+| Duração do preparo local de `walk/east` | 4.821,3 ms | 3.597,4 ms |
+| Duração do preparo remoto de `walk/east` | 3.861,3 ms | 3.742,3 ms |
+| Captura local desde o primeiro keydown | 10.424,0 ms | 4.301,9 ms |
+| Captura remota desde o primeiro keydown | 4.252,7 ms | 4.121,6 ms |
+
+O preparo local caiu 1.223,9 ms, ou 25,4%, **neste único par**. No candidato, o ataque seguinte começou depois da conclusão da caminhada; a captura exata de ambos os lados ocorreu no primeiro gesto. Os sete PNGs normalizados de pose, roupas e reconexão permaneceram idênticos entre A e B. Screenshots do mapa inteiro têm posições finais diferentes e não são usados como prova de preservação da arte.
+
+O custo frio remanescente de aproximadamente 3,7 s continua sendo uma limitação. Este A/B usa o modo visual até a reconexão; atraso artificial, lease, taxa sustentada, viagem e logout pertencem ao gate completo posterior. O teste serviu apenas o arquivo de agendamento anterior/candidato em memória sobre o mesmo `dist`, com os hashes registrados. `shared-lobby-cold-walk-report.{json,md}` conserva a cronologia original, os comandos, o A/B e as limitações. A igualdade estática dos arquivos antigos de mapa/agendamento com a baseline não é chamada de reprodução dinâmica na baseline.
+
+**Validada em execução — gate integral posterior no pacote publicado.** O `shared-lobby-browser.mts` completo passou com duas contas autenticadas, HTTPS local, Node/PostgreSQL reais e Chromium 141, sem `VISUAL_ONLY`, trace de preparo ou substituição do módulo servido. Além dos pixels, roupas e posições, passaram caminhada, recuperação após falha de snapshot, reconexão, atraso artificial de 100 ms por pedido, retomada de controle expirado, 22 turnos de comandos com zero respostas 429, viagem/retorno, logout removendo o peer e preservação do save de demonstração. O código de saída foi 0; o tempo de parede, incluindo coleta, foi 143,23 s.
+
+Os 312 scripts publicados e as fontes críticas ficaram idênticos durante esse gate; o fingerprint do conjunto publicado é `ed88e438fd35e5b4876b4fe701e03af0ab183eb694bd357b2291848a98e1e59f`, com `assetRevision=native96-0425c2013b7f5ec4`. `shared-lobby-final-published-141/result.json`, `provenance.json`, séries de movimento, capturas e log externo conservam o resultado. A sequência integral desse lobby passou; o cenário distinto de três sessões no HUD do Boss continua sem aprovação.
+
 ### Botas em ações sem arma
 
 **Validada em execução — seleção e Canvas real.** Três provedores de botas rejeitavam a flag de arma oculta mesmo depois de o compositor isolar apenas a roupa sobre a pose desarmada. A primeira consulta podia gravar a omissão em cache, tornando o resultado dependente da ordem de carregamento.
@@ -58,7 +83,7 @@ O teste de navegador também expôs uma falha de preparo do repouso sem arma, ef
 
 **Validada em execução — reprodução no Chromium e regressões de cache.** A preparação local criava um raster de mundo com metade das dimensões do atlas, mas a consulta de um observador independente usava o atlas original. Mesmo com a mesma ação, fase, âncora e escala, a reamostragem resultava em contornos diferentes. O teste exigia igualdade de pixels e permaneceu falhando até a correção; não foi ampliada sua tolerância.
 
-Os dois consumidores agora obtêm a mesma representação de mundo já usada pelo personagem local. Cada skin conserva sua qualidade de reamostragem existente; os originais completos continuam disponíveis para inventário e retratos. A cache remota possui limites de 12 fontes e 32 MiB, com proteção das referências do plano local e da pose mantida durante transições. Esse limite é da cache remota, não de toda a memória do personagem. Os testes também verificam pedido de inventário durante resize, troca de plano, conclusão atrasada após desequipar e liberação única.
+Os dois consumidores agora obtêm a mesma representação de mundo já usada pelo personagem local. Cada skin conserva sua qualidade de reamostragem existente; os originais completos continuam disponíveis para inventário e retratos. Cada cache de rasters de mundo de Luffy/Coby possui orçamento de 12 fontes e 32 MiB, com proteção das referências do plano local e da pose mantida durante transições. Esse orçamento descreve a retenção do cache, não todas as imagens ainda referenciadas ou toda a memória do personagem. A exceção para manter um único atlas maior permanece; os atlases aprovados testados cabem no orçamento. Zoro não recebe esse mesmo limite. Os testes também verificam pedido de inventário durante resize, troca de plano, conclusão atrasada após desequipar e liberação única.
 
 ### Encerramento antecipado do histórico Phoenix
 
@@ -80,7 +105,7 @@ O teste novo das outras nove configurações de arma/direção passou em 27 caso
 
 **Validada em execução — diferença reproduzida entre Canvas Node e Chromium, sem alteração de PNGs.** Além do problema feminino, o recorte poligonal do ataque sul de W15 produzia valores diferentes em versões de Canvas. No vértice `(255,343)`, a referência original era `[65,36,29,255]`, enquanto a reconstrução neutra do Chromium era `[65,35,28,255]`. A guarda exata rejeitava também o corpo masculino. Não foi adotada uma tolerância genérica: ela aceitaria materiais diferentes e não preservaria necessariamente o resultado recolorido.
 
-A correção usa testemunhos finitos para os **214 pixels da máscara que cruzam a borda do polígono**, em oito fases. Antes de aplicar um resultado, verifica a autoridade, as fontes, o polígono, a máscara, a contagem e os valores RGBA do corpo original, arma, recorte e material atual. Todos os demais pixels mantêm a comparação anterior. O gerador lê as fontes reais e desativa somente a consulta a essa tabela em memória, para não gerar uma prova a partir dela mesma; as guardas antigas permanecem ativas durante a captura.
+A primeira correção usa testemunhos finitos para os **214 pixels da máscara que cruzam a borda do polígono**, em oito fases. Antes de aplicar um resultado, verifica a autoridade, as fontes, o polígono, a máscara, a contagem e os valores RGBA do corpo original, arma, recorte e material atual. Nessa etapa, os demais pixels mantinham a comparação anterior; a diferença opaca descoberta depois está detalhada na seção seguinte. O gerador lê as fontes reais e desativa a consulta à tabela em memória, para não gerar uma prova a partir dela mesma; as guardas antigas permanecem ativas durante a captura. Após a correção posterior, o gerador também desativa o helper escalar.
 
 Foram capturadas **190 configurações e 1.520 estados**, com oito peles nos dois corpos, dez cores de cabelo e seis cores de olhos nos controles descritos pelo gerador. A tabela final tem **1.571 materiais inequívocos**, preservando byte a byte as 1.509 entradas masculinas anteriores e acrescentando 62 materiais femininos. Não houve mudança de entrada na borda nas 144 comparações de cabelo nem nas 30 de olhos. Essas contagens representam a captura do material nessa região, não 1.520 sessões de jogo.
 
@@ -88,9 +113,23 @@ A regressão masculina compara **todos os pixels de 64 quadros** com a composiç
 
 O caminho de repouso/caminhada usa a mesma placa F0, mas mantém uma separação própria entre corpo e equipamento. A correção adicional conserva os 30 pixels de borda e sua cobertura alfa canônica, com 177 pares distintos de material/resultado. A equivalência com o estado0 do ataque foi provada em 240 comparações das oito peles. **Todos os 272 quadros de idle/walk nos dois corpos permaneceram idênticos à baseline**, incluindo os 16 estados de caminhada. O teste também verifica as duas superfícies de composição e rejeita sete adulterações.
 
-**Validada em execução — repetição Chromium após ambas as correções.** O gate final passou em **68/68 configurações e 544 comparações exatas**, sem erro de JavaScript nem recurso ausente, em 156,06 s. Foram 36 configurações de ataque, 16 de idle e 16 de caminhada, em dois contextos independentes. Idle e caminhada são preparados e desenhados explicitamente, para que a falha de um aquecimento assíncrono não fique escondida atrás de um ataque aprovado. A evidência está em `owned-contacts-browser-post-carry/report.json`.
+**Validada em execução — primeira repetição Chromium 158 após ambas as correções.** O gate passou em **68/68 configurações e 544 comparações exatas**, sem erro de JavaScript nem recurso ausente, em 156,06 s. Foram 36 configurações de ataque, 16 de idle e 16 de caminhada, em dois contextos independentes. Idle e caminhada são preparados e desenhados explicitamente, para que a falha de um aquecimento assíncrono não fique escondida atrás de um ataque aprovado. A evidência está em `owned-contacts-browser-post-carry/report.json`.
 
-O gate consolidado do build publicado passou em **81/81**, sem skips, em 52,15 s: 27 regressões de material feminino, sete de botas/luvas, seis de W119, o teste dos64 quadros completos de ataque W15 e 40 regressões de carry. Essas contagens de testes e de quadros são medidas distintas.
+O primeiro gate consolidado do build publicado passou em **81/81**, sem skips, em 52,15 s: 27 regressões de material feminino, sete de botas/luvas, seis de W119, o teste dos 64 quadros completos de ataque W15 e 40 regressões de carry. Essas contagens de testes e de quadros são medidas distintas.
+
+### Composição opaca de W15/W117 no Chromium 141
+
+**Validada em execução — reprodução fiel da falha de CI e correção adicional.** Fora da borda de W15, o Chromium 141 também quantizava de maneira diferente a sobreposição de equipamento parcialmente transparente sobre corpo opaco. No primeiro ponto observado, `(258,335)`, o patch autorado era `[250,172,121,255]` e a composição neutra retornava `[250,171,120,255]`. Foram isoladas 601 divergências desse tipo em W15. W117 apresentou a mesma causa em 5.676 pontos/estados; as outras 18 configurações de famílias investigadas passaram no diagnóstico, que continuou marcado como falha por W117.
+
+O helper canônico calcula cada canal como `round(equipamento * alpha / 255) + round(corpo * (255 - alpha) / 255)`, com arredondamento separado das parcelas. O caminho exige corpo original e material recolorido opacos, fonte/crop exatos e autoridade assinada. Em W15, exclui o interior da restauração e preserva a prioridade dos testemunhos da borda. As tabelas de **214 pontos no ataque e 30 no carry** e suas autoridades permanecem byte a byte iguais. A expansão provisória de witnesses foi descartada; não entrou no runtime nem se ampliou a tolerância.
+
+O auditor independente `tools/audit-cyborg-south-opaque.cjs` passou em **380 configurações, 3.040 estados e 2.308.120 pixels opacos**, com zero divergências. Ele captura a composição original antes da canonização e desativa os dois helpers somente em memória, mantendo as guardas antigas. A matriz cobre, para cada arma, dois corpos, oito peles e dez cabelos com olhos azuis, mais cinco outras cores de olhos nas peles light/porcelain/ebony com cabelo preto. Não representa o produto cartesiano completo de todas as aparências. Relatórios: `cyborg-south-opaque-reproducible.json` e `.log`.
+
+As regressões Node focadas passaram em **50/50**: W15 e W117 comparam todos os pixels de 64 quadros cada; carry conserva os 272 quadros e seus planos. Foram verificadas 32 recusas de adulterações de fontes, máscara ou autoridade, além de cores desconhecidas. A expectativa antiga que recusava olhos cinza foi corrigida somente depois de confirmar que as seis paletas publicadas já são aceitas pelo runtime original.
+
+Os gates finais passaram em **68 configurações e 544 pares exatos por navegador**, zero erros/404: Chromium 141 em 73,49 s e Chromium 158 em 152,52 s. São dois contextos independentes com compositor/PNGs reais e transporte de fixture. Os 544 quadros da rodada anterior do 158 e os 144 quadros das famílias que já passavam no diagnóstico 141 permaneceram idênticos. Os rasters finais diferem entre versões do Chromium, inclusive nas famílias não alteradas; igualdade dono/observador dentro de cada versão não significa igualdade entre motores. Os relatórios `owned-contacts-chromium141-scalar-isolated`, `owned-contacts-chromium158-scalar-isolated` e `cyborg141-scalar-browser-comparison.json` preservam essas distinções.
+
+**Validada em execução — build publicado posterior.** A revisão calculada de `player-pack.json` foi regenerada após a mudança do agendador; nenhuma imagem ou flag de aprovação foi alterada. O build passou e os cinco módulos conferidos têm hashes idênticos entre fonte e `dist`. O gate publicado final passou em **90/90**, sem skips, em 62,29 s: 27 testes de material feminino, sete de botas/luvas, seis de W119, os scripts de 64 quadros de W15 e W117 e 48 regressões de carry. `final-published-hd90.{json,log}` registra o resultado. A tentativa anterior perdeu a sessão antes do resumo e código de saída, sem asserção conclusiva, e permanece inconclusiva em `final-published-hd-interrupted.*`.
 
 
 ### Outros caminhos integrados
@@ -100,12 +139,24 @@ O gate consolidado do build publicado passou em **81/81**, sem skips, em 52,15 s
 | Projeção online e worker | Autenticação/presença em transação curta; projeção consistente `REPEATABLE READ READ ONLY`; autorização fresca antes da resposta | Testes PostgreSQL de progresso concorrente, revogação, expiração e tomada de controle |
 | Leitura de aparências em salas compartilhadas | Lotes de até 32 apenas para projeção de leitura; escrita e simulação conservam lotes de quatro. A leitura maior desliga JIT apenas na transação atual | RED com cinco execuções do SELECT principal para 17 jogadores; GREEN com uma. EXPLAIN e teste real de restauração da configuração após COMMIT |
 | Inicialização HTTP | Catálogo canônico preparado antes dos workers e de abrir a porta HTTP | Três testes do entrypoint compilado, incluindo falha de preparo |
-| God Valley | Preparo de cena de batalha e reinicialização da apresentação ao morrer/renascer; espera limitada nas transições de abertura/encerramento | Contas e salas reais em PostgreSQL, incluindo contenção e rollback limitado |
+| God Valley | Preparo de cena de batalha e reinicialização da apresentação ao morrer/renascer; espera limitada nas transições, incluindo a liberação final dos advisory locks | Contas e salas reais em PostgreSQL, incluindo contenção, corrida no COMMIT e rollback limitado |
 | Guerra dos Reinos | Interpolação das posições confirmadas, avanço de caminhada e histórico de ataques/efeitos | Testes de apresentação e concorrência com 24 participantes/observadores |
 | Zoans e frutas | Ação/duração visual das habilidades, manutenção da forma durante carga, efeitos e caudas com expiração/cancelamento | Regressões do motor e consumidores; a matriz detalha a modalidade visual |
 | Espada inicial W0 ao sul | Correção do arredondamento de alpha do Canvas a partir das camadas originais | Regressões de pixel e preparação das fontes, sem alteração dos PNGs |
 | Sete Lâminas | Remoção dos caminhos residuais de teto de 16 e contagem pública correta | Admissão e simulação de 17 contas comuns; configuração antiga também exercitada |
 | Bootstrap de banco | Concessões mínimas já previstas na migração de indicação para roles criadas posteriormente | Banco local com permissões reais; histórico de recompensas continua protegido |
+
+### Transições God Valley após a primeira execução de CI
+
+**Validada em execução — duas condições diferentes reproduzidas em PostgreSQL real.** A etapa remota inicial passou em 69/70 testes e falhou ao exigir que uma transição terminasse numa tentativa sob polling contínuo. A repetição local em um núcleo encontrou uma corrida de produto: o worker já havia adquirido as vinte sessões e vinte contas, mas `pg_try_advisory_xact_lock` ainda retornava falso. A inspeção de `pg_locks` e `pg_stat_activity` identificou o leitor terminando seu `COMMIT`; seus bloqueios de linhas estavam disponíveis antes de concluir a liberação do advisory.
+
+A abertura e o encerramento agora usam a aquisição advisory com espera, sob o mesmo `lock_timeout` de 750 ms já aplicado à transição. Ticks normais e poções conservam a tentativa imediata e o limite normal de 100 ms. A configuração de 100 ms é restaurada depois da aquisição bem-sucedida; uma falha provoca rollback integral. Não há retry automático dentro do tick. A regressão mantém um advisory real no cliente PostgreSQL após o COMMIT das linhas para ampliar a janela observada: o código publicado devolve zero, e a correção conclui a abertura e o encerramento com vinte atores e recibos únicos.
+
+A assinatura `55P03` das sessões tinha outra explicação demonstrada. A pausa de 250 ms do teste ficava no meio da projeção; depois dela ainda havia 75 consultas. Acrescentar 30 ms de latência controlada por resposta manteve a transação por 3.011 ms e reproduziu o mesmo timeout, já com a corrida advisory corrigida. Liberar a pausa não significava liberar o bloqueio. O helper agora retém o leitor imediatamente antes do COMMIT e verifica sua conclusão real dentro dos 750 ms. Os outros dezenove leitores continuam consultando o estado integral a cada 80 ms, e a exigência de uma tentativa permanece.
+
+Um caso separado segura a leitura além do limite e exige `55P03`, rollback sem estado parcial ou recompensa e progresso em uma nova chamada explícita após a liberação. O teste do ciclo entre comando e worker também passou: a instrumentação espera observar o estado real `Lock` no PostgreSQL, em vez de confundir o envio da query com o início de sua execução.
+
+**Validada em execução — gate local posterior:** três casos focados em um núcleo passaram em 18,65 s; a etapa completa de PostgreSQL do workflow, com os mesmos dezesseis arquivos e duas regressões adicionais, passou em **72/72**, sem skips, em 82,35 s. A etapa adicional de bootstrap, grupo e prisão passou em **24/24**, sem skips, em 31,34 s. Build e typecheck passaram. `ci-pr472-god-valley-diagnosis.{md,json}`, `ci-pr472-online-pg-corrected.{json,log}` e `ci-pr472-bootstrap-party-prison.{json,log}` registram resultados, comandos e hashes. Esses resultados locais não tornam verde o CI do head anterior `5d9f8b3`; cada head publicado precisa de sua própria verificação.
 
 ## Regras preservadas
 
@@ -122,6 +173,10 @@ Nenhum teto novo de participantes foi acrescentado. Sete Lâminas deixa de aplic
 **Validada em execução — primeira varredura integral de Canvas.** Os 92 itens produziram 2.208 configurações de peça/corpo/ação/direção. Houve 8.788 desenhos equipados e 4.800 controles sem a peça, totalizando 13.588 desenhos efetivos. Foram 997 configurações de armas renderizadas, 1.176 configurações de roupa com diferença visível de pixels e 24 ocultações previstas pela política. Onze configurações de nove armas femininas falharam durante a preparação, apesar de terem passado na seleção. Os 44 desenhos previstos para essas configurações não foram contados como executados.
 
 As falhas da primeira varredura são preservadas: W15 sul; W32 leste/oeste; W71–74 sul; W112 sul; W117 sul; W119 leste/oeste, todas em ataque feminino. Essa rodada é anterior às correções específicas subsequentes. As 736 caminhadas renderizadas apresentaram quatro rasters distintos; os 725 ataques que chegaram ao Canvas apresentaram dois a quatro, e o repouso permaneceu estático conforme a pose usada. A peça individual foi testada em um receptor de classe compatível; isso não demonstra todas as combinações peça/arma/classe.
+
+**Validada em execução — repetição integral das 42 armas após as correções locais.** Foram aprovadas 1.008 de 1.008 configurações e executados 4.032 desenhos, sem falha de preparação, configuração marcada ou erro fatal. Os 3.988 rasters que já existiam na primeira rodada permaneceram exatamente iguais; as onze configurações recuperadas acrescentaram os 44 desenhos anteriormente impedidos. O gate terminou com código 0 em 353,58 s, sobre o commit local limpo `4c7d062d`, com proveniência de fonte `5d26f15928332e10e122dcb8276c1cef95a7975548a17d0e28f0222541b9f76c`. As 336 caminhadas apresentaram quatro rasters distintos; os 336 ataques apresentaram dois a quatro, e os 336 repousos permaneceram estáticos. Essa repetição usa Canvas Node: não substitui a reprodução específica no Chromium 141 identificada depois pelo CI.
+
+As 50 peças de roupa conservam a proveniência da primeira varredura. Não se afirma que os 92 itens foram novamente desenhados no commit final. `animation-raster-post-fixes/report.json`, `matrix.csv`, `animation-raster-post-fixes-comparison.json` e `animation-post-fixes-evidence-manifest.json` registram os resultados e hashes; os relatórios originais com as onze falhas continuam preservados.
 
 O inventário inclui Luffy, Coby, Zoro, formas Zoan, efeitos, auras, monstros e chefes. A existência desses registros não equivale a comprovar toda ação especial em duas sessões online. As evidências de renderização e as lacunas são listadas separadamente nos artefatos.
 
@@ -141,7 +196,8 @@ Os seletores de apresentações especiais executaram 6.068 consultas: três Visu
 | Luffy e Coby, Mosquete, dois corpos, quatro direções | 16 | 96 | Passou, incluindo troca com conclusão assíncrona atrasada |
 | Zoro, quatro direções solicitadas e sete ações | 28 | 168 | Passou; o `hurt` resolve para o sul conforme o atlas aprovado |
 | Mosquete norte em viewport 390 × 844 | 1 | 6 | Passou |
-| Armas corrigidas e W15 idle/walk, após correção de carry | 68 | 544 | Passou; zero erros/ausências |
+| Armas corrigidas e W15 idle/walk, correção escalar no Chromium 141 | 68 | 544 | Passou; zero erros/ausências |
+| Mesma matriz no Chromium 158 | 68 | 544 | Passou; preservou os 544 quadros da rodada anterior |
 
 Cada caso compara dois ataques e as fases de 8%, 42% e 80%, ou as fases equivalentes das ações do Zoro. A matriz também verifica repetição, avanço da imagem, duplicação/ordem de snapshots e expiração. As oito roupas de risco exercitam pares entre peitorais 151/6, calças 21/22, botas 9/148 e luvas 25/26; não representam o produto cartesiano de todos os equipamentos. As cinco armas selecionam o mesmo loadout `gunner_rifle` nas skins, e o item 4 foi o representante desse loadout.
 
@@ -222,7 +278,7 @@ Evidências: `shared-gunner-baseline-final.json`, `shared-gunner-integrated-fina
 
 ## Sete Lâminas: 50 e 100 participantes com relógios alinhados
 
-**Validada em execução — admissão real, HTTP e PostgreSQL locais; falhou em sustentar combate neste ensaio.** Todos os participantes entraram pelo comando normal, com a arma inicial de Espadachim; nenhum foi injetado. O guard de pausa do produto e a mesma topologia de processo único foram preservados. A janela alvo foi de dez segundos; a duração efetiva, incluindo conclusão das requisições e do tick em voo, foi de 10,81/12,02 s.
+**Validada em execução — admissão real, HTTP e PostgreSQL locais; falhou em sustentar combate neste ensaio.** Todos os participantes entraram pelo comando normal, com a arma inicial de Espadachim; nenhum foi injetado. A primeira conta possui o papel de operador usado na montagem da fixture, mas ingressa pela mesma rota pública. O guard de pausa do produto e a mesma topologia de processo único foram preservados. A janela alvo foi de dez segundos; a duração efetiva, incluindo conclusão das requisições e do tick em voo, foi de 10,81/12,02 s.
 
 | Medida | 50 participantes | 100 participantes |
 | --- | ---: | ---: |
@@ -238,7 +294,7 @@ Evidências: `shared-gunner-baseline-final.json`, `shared-gunner-integrated-fina
 | Tráfego agregado | 3.900.705 bytes/s | 4.210.544 bytes/s |
 | Idade antes do alinhamento inicial | 433 ms | 801 ms |
 
-O alinhamento remove o atraso artificial acumulado durante a montagem; a falha de continuidade persiste nessa rodada. HTTP 200 e zero roster malformado não bastam para classificá-la como combate saudável. Os budgets e o critério de combate sustentado falharam; o runner terminou com código 2. CPU acima de 100% significa mais de um núcleo equivalente usado pelo processo do ensaio. A saturação observada não demonstra, por si, o limite dos workers separados da produção.
+O alinhamento remove o atraso artificial acumulado durante a montagem; a falha de continuidade persiste nessa rodada. Auto zero é a consulta ao fim da medição, não uma afirmação de inatividade durante toda a janela: com cinquenta participantes houve 143 respostas com pose e cinquenta inícios distintos de ataque. HTTP 200 e zero roster malformado não bastam para classificar o caso como combate saudável. Os budgets e o critério de combate sustentado falharam; o runner terminou com código 2. CPU acima de 100% significa mais de um núcleo equivalente usado pelo processo do ensaio. A saturação observada não demonstra, por si, o limite dos workers separados da produção.
 
 O resultado está em `shared-swords-aligned.json`. Seu runner SHA256 é `7c0a80c8dfdc5d34884472636ba07fdb658cc7cf6d7df15735b80ced976c4384`; a única mudança posterior para o runner do par Boss foi registrar `null` para arquivo ausente na proveniência. A montagem e o critério de combate sustentado são os mesmos.
 
@@ -252,43 +308,94 @@ O resultado está em `shared-swords-aligned.json`. Seu runner SHA256 é `7c0a80c
 
 ## Renderização: um Chromium com 1 a 100 entidades simuladas
 
-**Validada em execução — compositor e Canvas reais, personagens simulados em um único cliente.** Foram usados dois visuais repetidos, um contexto novo por população, janela fria de poses de dois segundos, iniciada **depois de `qa.ready`**, e janela aquecida de dois segundos após o preparo das fontes exatas. As duas versões usaram Chromium 158, o mesmo harness e tracing ligado. Há uma amostra por condição. Não são 100 navegadores, 100 aparências distintas nem um teste autenticado de capacidade. “Frio” aqui descreve a preparação inicial das poses após o core estar pronto; a janela exclui a carga e o parsing inicial de JavaScript e não mede a entrada no HUD. Não se afirma que o cache de arquivos do sistema operacional estava vazio.
+**Validada em execução — compositor e Canvas reais, personagens simulados em um único cliente.** A rodada final foi executada após as correções de carry e o sweep funcional de 42 armas. Usou o commit local `4c7d062db4961dae66d83d08c6960d4bd3bdcae5`, árvore `16de691eba09e9db4bd868c30fa3473274e791a4`, com checkout limpo no início. Os 49 hashes de scripts, harness e fixture no relatório conferem com esse commit; os seis hashes registrados antes da execução também coincidem. O commit publicado pela API pode ter outro SHA para a mesma árvore; a proveniência mantém o SHA realmente executado.
 
-Os valores seguintes são baseline → integração. “Todos exatos” é a primeira observação de todos os personagens no compositor exato, não tempo até interação do HUD. A janela aquecida só começa depois da estabilização do preparo.
+Essa é a última rodada RAF realizada, anterior às correções adicionais encontradas no CI e à guarda de agendamento. A medição posterior dessa guarda é o A/B de caminhada fria descrito acima. Os valores deste benchmark não foram renomeados como medições do novo head.
 
-| Entidades | Todos exatos (ms) | Início da janela aquecida (ms) | RAF p95 frio (ms) | Maior RAF frio (ms) |
+Foram usados dois visuais repetidos, um contexto novo por população, janela fria de poses de dois segundos iniciada **depois de `qa.ready`** e janela aquecida de dois segundos após o preparo das fontes exatas e a estabilização das preparações de fundo. Base e rodada final usaram Chromium 158, o mesmo loop de renderização e tracing ligado. Há uma amostra por condição. Não são 100 navegadores, 100 aparências distintas nem um teste autenticado de capacidade. A janela fria exclui a carga e o parsing inicial de JavaScript; a fixture não monta o HUD completo. Não se afirma que o cache de arquivos do sistema operacional estava vazio.
+
+Os valores seguintes são **base f7e658a → integração final pós-carry**. “Todos exatos” é a primeira observação de todos os personagens no compositor exato, não tempo até interação do HUD. A rodada intermediária anterior continua separada em seus relatórios originais.
+
+| Entidades | FPS frio | Todos exatos (ms) | Início da janela aquecida (ms) |
+| --- | ---: | ---: | ---: |
+| 1 | 25,50 → 20,67 | 1359,10 → 1655,50 | 2659,00 → 2922,10 |
+| 10 | 29,00 → 23,70 | 1672,10 → 2076,70 | 4822,00 → 5059,90 |
+| 25 | 25,72 → 29,22 | 1751,40 → 1860,70 | 6151,20 → 5810,50 |
+| 50 | 28,14 → 26,22 | 1820,60 → 1787,40 | 7953,70 → 8087,20 |
+| 100 | 25,79 → 24,41 | 2099,40 → 2021,50 | 11915,70 → 10921,10 |
+
+| Entidades | RAF frio p50 (ms) | RAF frio p95 (ms) | RAF frio p99 (ms) | Maior RAF frio (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| 1 | 1359,1 → 1308,5 | 2659,0 → 2908,5 | 149,9 → 149,9 | 216,7 → 200,0 |
-| 10 | 1672,1 → 2460,7 | 4822,0 → 6227,2 | 83,3 → 116,6 | 216,7 → 283,3 |
-| 25 | 1751,4 → 2108,8 | 6151,2 → 6025,3 | 150,1 → 149,9 | 199,9 → 250,1 |
-| 50 | 1820,6 → 1805,0 | 7953,7 → 7538,1 | 100,0 → 100,1 | 216,7 → 250,1 |
-| 100 | 2099,4 → 2122,7 | 11915,7 → 11305,6 | 133,2 → 100,0 | 266,7 → 416,7 |
+| 1 | 16,70 → 16,70 | 149,90 → 200,00 | 216,70 → 283,30 | 216,70 → 283,30 |
+| 10 | 16,70 → 16,70 | 83,30 → 133,30 | 216,70 → 300,00 | 216,70 → 300,00 |
+| 25 | 16,70 → 16,70 | 150,10 → 116,70 | 199,90 → 183,30 | 199,90 → 183,30 |
+| 50 | 16,70 → 16,70 | 100,00 → 133,30 | 216,70 → 199,90 | 216,70 → 199,90 |
+| 100 | 16,70 → 16,70 | 133,20 → 116,70 | 266,70 → 266,60 | 266,70 → 266,60 |
 
-| Entidades | FPS aquecido | RAF mediano (ms) | RAF p95 (ms) | RAF p99 (ms) | Maior RAF (ms) |
+| Entidades | FPS aquecido | RAF aquecido p50 (ms) | RAF aquecido p95 (ms) | RAF aquecido p99 (ms) | Maior RAF aquecido (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 60,0 → 59,5 | 16,7 → 16,7 | 16,7 → 16,7 | 16,8 → 16,8 | 16,8 → 33,4 |
-| 10 | 60,0 → 59,5 | 16,7 → 16,7 | 16,8 → 16,7 | 16,8 → 16,8 | 16,8 → 33,3 |
-| 25 | 60,0 → 58,5 | 16,7 → 16,7 | 16,8 → 16,8 | 16,8 → 33,4 | 16,8 → 33,4 |
-| 50 | 47,2 → 48,7 | 16,7 → 16,7 | 50,0 → 33,4 | 83,4 → 66,6 | 83,4 → 66,6 |
-| 100 | 23,6 → 24,6 | 50,0 → 49,9 | 66,7 → 66,7 | 83,4 → 83,4 | 83,4 → 83,4 |
+| 1 | 60,00 → 60,00 | 16,70 → 16,70 | 16,70 → 16,80 | 16,80 → 16,80 | 16,80 → 16,80 |
+| 10 | 60,01 → 60,00 | 16,70 → 16,70 | 16,80 → 16,80 | 16,80 → 16,80 | 16,80 → 16,80 |
+| 25 | 60,00 → 60,00 | 16,70 → 16,70 | 16,80 → 16,80 | 16,80 → 16,80 | 16,80 → 16,80 |
+| 50 | 47,22 → 45,74 | 16,70 → 16,70 | 50,00 → 50,00 | 83,40 → 66,70 | 83,40 → 66,70 |
+| 100 | 23,61 → 24,59 | 50,00 → 50,00 | 66,70 → 66,70 | 83,40 → 83,30 | 83,40 → 83,30 |
 
-O ganho funcional de compartilhar composições foi comprovado pelo teste de cache, mas esta amostra não demonstra melhora universal de fluidez. Com 50 entidades, o p95 aquecido caiu de 50 para 33,4 ms; com 100, permaneceu em 66,7 ms, e o p99 permaneceu em 83,4 ms. O primeiro preparo de dez entidades piorou de 1.672,1 para 2.460,7 ms. Com 100, o maior intervalo frio subiu de 266,7 para 416,7 ms. Esses resultados são mantidos, sem transformar um gate de ausência de erros em aprovação de desempenho.
+**A rodada final manteve aproximadamente 60 FPS aquecidos em 1/10/25 entidades. Com 50, foram 45,74 FPS e p95 de 50,00 ms; com 100, 24,59 FPS e p95 de 66,70 ms.** A base mediu 47,22 e 23,61 FPS nesses dois casos. O primeiro preparo de dez entidades levou 1.672,10 → 2.076,70 ms. Não houve melhora consistente do aquecimento, e a amostra única não permite atribuir diferenças pequenas ao patch. A comprovação funcional de compartilhamento do cache não é uma comprovação de melhora universal de fluidez.
 
-Como referência de leitura para uma apresentação próxima de 60 Hz, p95 de 33,4 ms e p99 de 50 ms são limites de avaliação desta amostra, não uma meta histórica atribuída ao projeto. Os casos aquecidos de 1/10/25 atendem a ambos; 50 ainda excede p99 e 100 excede os dois. Os percentis frios mostram que o preparo ainda produz pausas relevantes.
+Como referência de avaliação para uma apresentação próxima de 60 Hz, p95 de 33,4 ms e p99 de 50 ms são limites usados nesta análise, não metas históricas atribuídas ao projeto. Os casos aquecidos de 1/10/25 atendem a ambos; **50 e 100 excedem os dois na rodada final**. Os percentis frios também mostram pausas relevantes durante o preparo.
 
-As tarefas longas incluem o preparo inteiro de cada população: os totais da integração foram 13/35/34/67/94 tarefas e 1.269/3.216/2.913/5.141/9.893 ms, respectivamente. O CSV inclui medianas, p95, p99 e picos de RAF e desenho. **Não executada — medição de heap, RSS ou memória GPU neste benchmark.** Limites de cache e bytes transferidos não foram usados como substitutos de memória medida. O descarte foi verificado por referências e fechamentos nos testes focados, sem uma certificação de ausência de vazamento em sessão prolongada.
+O custo de draw abaixo cobre o loop síncrono de desenho de toda a população em JavaScript/Canvas; não mede toda a composição final do navegador.
 
-Foi detectado um timestamp inicial de RAF anterior ao início do contador em cada população. Os relatórios brutos foram preservados; `firearm-raf-comparison.json` recalcula os indicadores excluindo somente intervalos não positivos (um por caso). A regra usa percentil por posto mais próximo. Não houve nova execução para produzir esses números, e a janela aquecida não teve exclusões.
+| Entidades | Janela | Draw p50 (ms) | Draw p95 (ms) | Draw p99 (ms) | Maior draw (ms) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | Fria | 0,10 → 0,10 | 0,40 → 0,20 | 0,60 → 1,00 | 0,60 → 1,00 |
+| 1 | Aquecida | 0,10 → 0,10 | 0,20 → 0,20 | 0,90 → 0,20 | 3,90 → 0,20 |
+| 10 | Fria | 0,20 → 0,20 | 0,60 → 0,40 | 5,70 → 0,70 | 5,70 → 0,70 |
+| 10 | Aquecida | 0,30 → 0,20 | 0,50 → 0,40 | 0,90 → 0,50 | 9,30 → 0,60 |
+| 25 | Fria | 0,30 → 0,30 | 0,70 → 1,20 | 1,20 → 1,60 | 1,20 → 1,60 |
+| 25 | Aquecida | 0,50 → 0,50 | 0,90 → 0,70 | 1,20 → 1,10 | 1,40 → 1,20 |
+| 50 | Fria | 0,40 → 0,40 | 2,00 → 1,10 | 14,10 → 15,10 | 14,10 → 15,10 |
+| 50 | Aquecida | 0,80 → 0,90 | 1,30 → 1,40 | 3,70 → 1,70 | 3,70 → 1,70 |
+| 100 | Fria | 0,60 → 0,60 | 1,30 → 1,60 | 12,20 → 14,30 | 12,20 → 14,30 |
+| 100 | Aquecida | 1,50 → 1,40 | 2,30 → 2,10 | 2,30 → 3,60 | 2,30 → 3,60 |
+
+As tarefas longas incluem o período inteiro de preparo de cada população. Os timestamps disponíveis não permitem repartir com exatidão entre a janela fria e a aquecida.
+
+| Entidades | Tarefas longas | Soma (ms) | p50 (ms) | p95 (ms) | p99 (ms) | Máximo (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 11 → 10 | 1328,00 → 1605,00 | 117,00 → 121,00 | 234,00 → 308,00 | 234,00 → 308,00 | 234,00 → 308,00 |
+| 10 | 26 → 29 | 2065,00 → 2663,00 | 65,00 → 70,00 | 150,00 → 171,00 | 224,00 → 305,00 | 224,00 → 305,00 |
+| 25 | 33 → 34 | 2712,00 → 2754,00 | 66,00 → 68,00 | 186,00 → 166,00 | 210,00 → 207,00 | 210,00 → 207,00 |
+| 50 | 71 → 78 | 5658,00 → 6169,00 | 69,00 → 70,00 | 123,00 → 138,00 | 280,00 → 208,00 | 280,00 → 208,00 |
+| 100 | 94 → 94 | 10457,00 → 9468,00 | 101,00 → 96,00 | 217,00 → 195,00 | 399,00 → 319,00 | 399,00 → 319,00 |
+
+NavigationTiming foi coletado separadamente, após o loop da rodada final. Inclui carregamento e inicialização desta fixture, sem isolar parsing de JavaScript. A base não registrou esses campos, portanto não há comparação retrospectiva. Os campos ResourceTiming de bytes de scripts retornaram zero apesar dos scripts carregados; são **N/D como medida do tamanho transferido/decodificado**, não evidência de zero bytes.
+
+| Entidades | DOM interactive (ms) | DOMContentLoaded (ms) | Load (ms) | Bytes de scripts transferidos/decodificados |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 240,90 | 240,90 | 240,90 | N/D / N/D |
+| 10 | 137,20 | 137,20 | 137,30 | N/D / N/D |
+| 25 | 93,90 | 93,90 | 93,90 | N/D / N/D |
+| 50 | 114,60 | 114,70 | 114,70 | N/D / N/D |
+| 100 | 118,70 | 118,70 | 118,80 | N/D / N/D |
+
+**Memória: N/D — não foi executada medição de heap, RSS ou memória GPU neste benchmark.** Limites de cache e bytes transferidos não substituem memória medida. O descarte foi verificado por referências e fechamentos nos testes focados, sem certificação de ausência de vazamento em sessão prolongada.
+
+O timestamp inicial de RAF antecedeu o início do contador em cada população. Os dados brutos foram preservados; o comparador final exclui somente intervalos não positivos e o draw correspondente, com a mesma regra para base e integração. Na rodada final, foi uma exclusão fria por população e nenhuma exclusão aquecida. Os percentis usam posto mais próximo. Todas as populações desenharam cada entidade na janela aquecida, sem erros JavaScript ou recursos ausentes.
+
+Evidências da rodada final: `evidence/firearm-raf-post-carry/report.json`, `provenance.json` no mesmo diretório, screenshots e traces por população; comparação derivada em `evidence/firearm-raf-post-carry-comparison.{json,csv,md}`. O JSON derivado registra a conferência dos 49 hashes e o SHA-256 do relatório bruto. A base está em `evidence/firearm-raf-baseline/report.json`. A rodada intermediária e seu comparador permanecem intactos em `evidence/firearm-raf-integrated/report.json` e `evidence/firearm-raf-comparison.json`. Todos os processos locais desta rodada foram encerrados.
 
 ## Suíte geral e regressões focadas
 
 **Validada em execução.** A rodada completa de `npm test` passou nos 426 testes de fundação e em 462 dos 505 arquivos legados. O comando terminou com código 1. Os 43 arquivos que falharam foram executados individualmente no checkout de referência com os mesmos recursos rastreados: 41 também falharam na base. Os outros dois (`rework-authored-ordered-attacks` e `rework-female-walk-directions-world`) passaram tanto na base quanto na repetição separada do código integrado; a rodada inicial não registrou uma asserção conclusiva nesses dois casos.
 
-Isso não torna a suíte geral verde. A lista integral e os logs constam em `general-suite-comparison.json` e `.csv`. Algumas fixtures antigas não carregam os índices gerados ou os providers atuais do navegador; outras mantêm expectativas de balanceamento/catálogo que já falham em `main`. Não foram alteradas regras de combate para satisfazer essas expectativas.
+Isso não torna a suíte geral verde. A lista integral e os logs constam em `general-suite-comparison.json` e `.csv`. Algumas fixtures antigas não carregam os índices gerados ou os providers atuais do navegador; outras mantêm expectativas de balanceamento/catálogo que também falharam na referência `f7e658a`. Não foram alteradas regras de combate para satisfazer essas expectativas. Essa reprodução na referência não classifica automaticamente toda falha de CI na base atual como preexistente.
 
 A suíte completa foi iniciada antes das últimas correções de skins e repouso sem arma. A validação dessas mudanças pertence aos gates focados finais, e não é atribuída retroativamente àquela execução. Os consumidores de roupa executados em série contra o build completo passaram em 27 de 27 casos, sem skips: 21 de composição feminina, cinco das botas e um consumidor de botas/luvas atualizado para carregar os providers realmente presentes no jogo.
 
 O gate adicional de cabeças, cabelos e capacetes passou em 12 de 12 testes. Inclui espelhamento masculino, famílias femininas de capacete, 816 poses de cabelos nomeados, preservação da face, separação de paletas de pele/cabelo/íris e recusa de fontes sem comprovação. Isso amplia a cobertura dessas regras, sem transformar a paleta fixa da matriz principal em uma varredura de todas as cores.
+
+As vinte suítes CJS do workflow de fluidez, incluindo a regressão de prioridade da pose, passaram em **127/127** em 4,45 s. `final-cjs-127.{json,log}` conserva o comando e a proveniência. A adição posterior do script W117 à etapa HD não alterou o comando CJS executado.
 
 ## Reprodução
 
@@ -304,6 +411,8 @@ node --import tsx --test --test-concurrency=1 tests/integration/server-online-fr
 ```
 
 Os testes PostgreSQL exigem `TEST_DATABASE_URL` de um banco descartável autorizado e as migrações/roles de teste. Os auditores e runners acrescentados ficam em `tools/audit-online-animation-inventory.cjs`, `tools/audit-online-animation-routes.cjs`, `tools/load/shared-online-capacity.mts` e nos testes de navegador correspondentes. A configuração exata, os argumentos e os resultados da execução acompanham o pacote de evidências.
+
+O gate HD de 90 testes usa `HD_PUBLISHED_ROOT=dist HD_ASSET_ROOT=dist node --expose-gc --test --test-concurrency=1` com os seis arquivos indicados na etapa correspondente de `.github/workflows/online-combat-fluency.yml`. O auditor independente adicional pode ser reproduzido com `node --expose-gc tools/audit-cyborg-south-opaque.cjs --runtime-root . --assets-root dist --out /caminho/qa/cyborg-opaco.json`. A saída precisa apontar para um local gravável. Durante desenvolvimento, a ferramenta existente `python tools/player96_release.py --write` atualiza a assinatura calculada quando um módulo que a compõe muda; o build continua verificando-a.
 
 ### Gate PostgreSQL final e carga compartilhada
 

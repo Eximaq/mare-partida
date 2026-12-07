@@ -852,6 +852,14 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
   }
   return out;
  }
+ function cannon15CarryRestoreContains(pixel,path){
+  const x=pixel%640+.5,y=Math.floor(pixel/640)+.5;let inside=false;
+  for(let i=0,j=path.length-1;i<path.length;j=i++){
+   const [ax,ay]=path[i],[bx,by]=path[j];
+   if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+  }
+  return inside;
+ }
  function joinedCarryImage(source,part,images,ramp,api){
   const item=part.joined15Sources?15:117,expected=item===15?(part.joined15North?[2997,730]:part.joined15South?[307,51]:[2218,1444]):part.joined117South?[907,854]:[2148,1354];
   const [skin,shorts,gear]=(part.joined15Sources||part.joined117Sources).map(f=>images.get(weaponPrefix+f));
@@ -875,6 +883,7 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
   tc.drawImage(skin,0,0);finish();
   const old=tc.getImageData(0,0,dims,dims);
   const boundary=path?verifyCannon15CarryBoundary(part,orig.data,skinData.data,shortData.data,gearData.data,mask):null;
+  const rawSkin=path?skinData.data.slice():null;
   const tone=skinMaterials.mask(skinData.data,dims,'anatomy');
   skinData.data.set(api.recolor(skinData.data,tone,ramp));tc.putImageData(skinData,0,0);finish();
   const recolored=tc.getImageData(0,0,dims,dims).data;
@@ -884,11 +893,19 @@ function create(baseIndex,carryIndex,{vendor=root.ReworkAccessoryVendor,basePref
    support++;
    if(orig.data[i+3]!==old.data[i+3])throw Error('117 carry silhouette changed');
    const palettes=boundary?.get(i),witness=palettes?.find(row=>row[0]===carryRGBA(skinData.data,i));
+   // Keep the original premultiplied rounding outside the signed restore path.
+   // The boundary table above still defines clip coverage and ownership.
+   const opaque=path&&!palettes&&rawSkin[i+3]===255&&skinData.data[i+3]===255&&shortData.data[i+3]===0&&
+    !cannon15CarryRestoreContains(i/4,path),alpha=gearData.data[i+3],
+    compose=(base,k)=>Math.round(gearData.data[i+k]*alpha/255)+Math.round(base[i+k]*(255-alpha)/255);
    if(palettes){
     if(!witness||(witness[1]>>>24)!==orig.data[i+3])throw Error('Unverified W15 carry boundary material');
+   }else if(opaque){
+    if(orig.data[i+3]!==255||[0,1,2].some(k=>orig.data[i+k]!==compose(rawSkin,k)))throw Error('117 carry archive no longer matches');
    }else if([0,1,2].some(j=>Math.abs(orig.data[i+j]-old.data[i+j])>(path?0:2)))throw Error('117 carry archive no longer matches');
    if(!skinData.data[i+3]||shortData.data[i+3]===255||(gearData.data[i+3]===255&&!mask?.[i+3]))continue;
    if(witness){const value=witness[1];orig.data[i]=value&255;orig.data[i+1]=(value>>>8)&255;orig.data[i+2]=(value>>>16)&255;}
+   else if(opaque)for(let k=0;k<3;k++)orig.data[i+k]=compose(skinData.data,k);
    else for(let k=0;k<3;k++)orig.data[i+k]+=recolored[i+k]-old.data[i+k];
    owned++;
   }

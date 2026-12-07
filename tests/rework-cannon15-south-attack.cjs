@@ -17,6 +17,7 @@ for(const q of [player('light',{classId:'brawler'}),player('light',{equipment:{w
  assert(!api.select(q,opt)?.ownedCannon15SouthAttack);
 // The current saved-head contract supports all published eye palettes.
 for(const eyeColor of Object.keys(A.eyes))assert(api.select(player('light',{}, {eyeColor}),opt)?.ownedCannon15SouthAttack);
+for(const field of ['skinColor','hairColor','eyeColor'])assert(!api.select({...raw,appearance96:{...raw.appearance96,[field]:'unreviewed-color'}},opt)?.ownedCannon15SouthAttack);
 for(const o of [{action:'walk'},{weaponless:true},{consumer:'portrait'},{direction:'east'},{direction:'north'}])assert(!api.select(raw,{...opt,...o})?.ownedCannon15SouthAttack);
 const prefix='tools/rework-weapon-layers-hd/',files=new Map(await Promise.all(native.requiredFiles(own).map(async f=>[f,await load(f)])));
 const face=d.layers.find(l=>l.slot==='face'),MP=global.MareReworkModularOutfitsHD,ir=MP.southIrisSamples();
@@ -49,13 +50,34 @@ for(const tone of Object.keys(A.skins)){
  report[tone]=phases;assert.equal(JSON.stringify(actor),old);
  }finally{ready.release();}global.gc?.();
 }
-// The canonical boundary must never turn edited material, mask or geometry
+// Chromium141 first diverges outside the restore polygon at (258,335).
+// Simulate only that observed source-over readback, using the original PNGs
+// and renderer. The full-frame checks above independently preserve every
+// authored palette; the real Chromium observer test covers the engine itself.
+let observed141=0;
+const gear0=files.get(prefix+own.states[0].layers[0].ownCannon15Gear.url);
+const chromium141Canvas=(w,h)=>{
+ const c=makeCanvas(w,h),ctx=c.getContext('2d');if(w!==640||h!==640)return c;
+ const draw=ctx.drawImage.bind(ctx);
+ ctx.drawImage=(im,...args)=>{
+  const before=im===gear0?[...ctx.getImageData(258,335,1,1).data]:null,result=draw(im,...args);
+  if(before&&JSON.stringify(before)==='[252,174,122,255]'){
+   const sample=ctx.getImageData(258,335,1,1);assert.deepEqual([...sample.data],[250,172,121,255]);
+   sample.data.set([250,171,120,255]);ctx.putImageData(sample,258,335);observed141++;
+  }
+  return result;
+ };return c;
+};
+const control141=canvas(),actual141=canvas();
+native.render(control141.getContext('2d'),own,files,{frame:0});
+global.MareReworkWeaponNativeHD.create(idx,{vendor:V,makeCanvas:chromium141Canvas}).render(actual141.getContext('2d'),own,files,{frame:0});
+assert.equal(observed141,1);assert(pix(actual141).equals(pix(control141)),'Chromium141 source-over sample keeps the full native frame');
+control141.width=actual141.width=1;
+// The canonical contact must never turn edited material, mask or geometry
 // into accepted artwork. Alter real decoded inputs after the signed loader.
-const runtime=fs.readFileSync(p.resolve(process.env.HD_PUBLISHED_ROOT||p.dirname(__dirname),'player-rework-weapon-native-hd.js'),'utf8');
-const boundary=JSON.parse(runtime.match(/const cannon15SouthBoundaryWitness=(.+);\r?\n/)[1]);
-const pixel=boundary[0][0][0],offset=pixel*4;
 const corruptions=['body','gear','patch','mask','polygon','count'];
-for(const kind of corruptions){
+for(const pixel of [343*640+255,335*640+258])for(const kind of corruptions){
+ const offset=pixel*4;
  const r=structuredClone(own),l=r.states[0].layers[0],inputs=new Map(files),target=canvas();let changed;
  try{
   if(kind==='polygon')l.ownCannon15Restore[0][0]+=.25;
@@ -67,8 +89,8 @@ for(const kind of corruptions){
    const data=ctx.getImageData(0,0,640,640);data.data[offset]^=64;ctx.putImageData(data,0,0);inputs.set(key,changed);
   }
   assert.throws(()=>native.render(target.getContext('2d'),r,inputs,{frame:0}),
-   /W15 South boundary source differs|Unverified W15 South boundary authority/,kind+' stays rejected');
+   /W15 South boundary|cyborg South opaque|cyborg SOUTH/,kind+' stays rejected');
  }finally{target.width=1;if(changed)changed.width=1;}
 }
-console.log('PASS W15 SOUTH 64 saved frames, full ordered RGBA + exact iris/clock/skin/alpha; six source/geometry corruptions rejected',JSON.stringify(report));
+console.log('PASS W15 SOUTH 64 saved frames, full ordered RGBA + exact iris/clock/skin/alpha; observed Chromium141 source-over sample preserved; twelve source/geometry corruptions rejected',JSON.stringify(report));
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1506,6 +1506,51 @@ function create(index,{vendor=root.ReworkAccessoryVendor,prefix='tools/rework-we
    return out;
   }finally{tile.width=tile.height=1;}
  }
+ // The original opaque source-over pass rounds both premultiplied terms
+ // separately. Chromium 141 quantizes the destination term differently. Keep
+ // this scalar path limited to the two signed South contacts and outside the
+ // W15 restore polygon; the exact boundary witnesses still own partial cover.
+ function cannon15RestoreContains(pixel,polygon){
+  if(!polygon)return false;
+  const x=pixel%640+.5,y=Math.floor(pixel/640)+.5;let inside=false;
+  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+   const [ax,ay]=polygon[i],[bx,by]=polygon[j];
+   if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+  }
+  return inside;
+ }
+ function canonicalCyborgSouthOpaque(r,s,l,raw,shaded,gear,patch,mask,boundary,makeCanvas){
+  const cannon=r.ownedCannon15SouthAttack===true,arm=r.ownedArm117SouthAttack===true,
+   proof=cannon?cannon15SouthAttackAuthority:arm117SouthAttackAuthority,frame=Number(s.state),
+   pins=proof.frames[frame],equipment=cannon?l.ownCannon15Gear:l.ownArm117Gear;
+  if(cannon===arm||r.item!==(cannon?15:117)||r.direction!=='south'||!Number.isInteger(frame)||!pins||
+     r.sourceArchiveSHA256!==proof.sourceArchive||l.sha256!==pins[0]||l.url!=='assets/'+pins[0]+'.png'||
+     l.mask?.sha256!==pins[1]||l.mask.url!=='assets/'+pins[1]+'.png'||equipment?.url!=='assets/'+pins[2]+'.png'||
+     l.ownCannon15Count!==proof.counts[frame]||l.ownGauntlet112Gear||
+     (cannon?JSON.stringify(l.ownCannon15Restore)!==JSON.stringify(proof.restores[frame]):!!l.ownCannon15Restore)||
+     [raw,shaded,gear].some(im=>im.width!==640||im.height!==640))
+   throw Error('Unverified cyborg South opaque authority');
+  const points=[],out=new Map();let left=640,top=640,right=-1,bottom=-1;
+  for(let i=0;i<mask.length;i+=4)if(mask[i]&&!boundary?.has(i)&&!cannon15RestoreContains(i/4,l.ownCannon15Restore)){
+   const pixel=i/4,x=pixel%640,y=Math.floor(pixel/640);points.push(i);
+   left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+  }
+  if(!points.length)return out;
+  const w=right-left+1,h=bottom-top+1,tile=makeCanvas(w,h),tc=tile.getContext('2d'),
+   read=im=>{tc.clearRect(0,0,w,h);tc.drawImage(im,-left,-top);return tc.getImageData(0,0,w,h).data;};
+  try{
+   const neutral=read(raw),material=read(shaded),metal=read(gear);
+   for(const i of points){
+    const pixel=i/4,j=((Math.floor(pixel/640)-top)*w+pixel%640-left)*4;
+    if(neutral[j+3]!==255||material[j+3]!==255)continue;
+    const alpha=metal[j+3],compose=(base,k)=>Math.round(metal[j+k]*alpha/255)+Math.round(base[j+k]*(255-alpha)/255);
+    if(mask[i]!==255||patch[i+3]!==255||[0,1,2].some(k=>compose(neutral,k)!==patch[i+k]))
+     throw Error('Authored cyborg SOUTH opaque source no longer matches');
+    out.set(i,(compose(material,0)|compose(material,1)<<8|compose(material,2)<<16|255<<24)>>>0);
+   }
+   return out;
+  }finally{tile.width=tile.height=1;}
+ }
  const ownNorthW15Pins={"id":"cannon15-north-native-layers","sourceArchiveSHA256":"46c48bda7cb4c92fc2a0fc2bbe9ebab3f8a86b3d971dbabb8237b00adeafc3b1","timeline":["0","1","2","3","4","5","6","7"],"poses":[{"pose":0,"source":"f5482aa957130425b88d61515857d12c139058eefdb7389acb845acb889f1efa","mask":"da5b50165ccdd73d2deccff8bbf025ff864be0aa1d1d7651dda72413f69d1e12","base":"9a11a56a800ed3150aedc977c240821ce7e644be94065736933f9721f6885f97","new":"5273ec1f76374e19c924b92046f46a4f6f9c41fd0aa6d466b969b7d1f0a89357","detached":3,"matchingNative":2},{"pose":1,"source":"5f648c6deff90052225680a906fbc71ba2e1c3e3647cbf1eef6ec37dd0d01f3a","mask":"047d41024508c927d8b66366921bdc3d4c49a3ea86f1ac0f2245e157d9d080d9","base":"eebe26703d817b42082bb0a87755dae1add5303daae39016e31e595fe302ce4d","new":"162eb0bd5125a0a68be443fac0addae85c0712b085b65c13a26308c7023f8e75","detached":15,"matchingNative":3},{"pose":2,"source":"efa8cf29208863d02efc5c91fb0b8cb2f4dacb97c1195c2d5b714609286024c8","mask":"2cb461bf5da211bfb39278f1329a7d64dee9baa50211a55202b1a9fd8b8fd274","base":"443a426a01956892e6d26c74e4e5c6e788f5e3685c671fe8646042fcdf728a03","new":"8c458fe14aff4fd9434bc830bc787e6f184e36458dc81abb677b36b20b042ec9","detached":8,"matchingNative":32},{"pose":3,"source":"315fb6fc35d56c7f547051d22bea2101bdc098cf50ecdfa354bd504ff32177e4","mask":"4857968007ed656568953f2adb6319799591f5954c220e5788616169cdccfbfb","base":"acf14879bd873ba084eed990b5299c8ca12ef7accf4088d61d37927122949742","new":"52a4f1ee8e6c7c2f8a0e9645e313bcc98a6c8899357ec0d38511352d8071783b","detached":7,"matchingNative":6},{"pose":4,"source":"ba9e427683c058ec637366263548b97348b3a90347cc4af5a1c4e12eb4ce225f","mask":"2f4d8e0abfcd8dbafc05b97825c7f20cc653b8129defde8302608d5884654f84","base":"1a0f2561bf6ddfdbe6167ac07ce569c5fb107136e722d05b919d35c62dd440be","new":"1c1ebc2eac4171e04b5ed6d247f5084d4c5254aca4df4a65d6e6e2a283a0ed7c","detached":8,"matchingNative":8},{"pose":5,"source":"db630a6ed78d64af947e669ab19939c06fe640c8cb3b752bd7746ee58d00e95a","mask":"f83a1c53901223b524b8db1589a2490b591b112f5c5e439acb66e154460ca02b","base":"ea78b3bbe7da1935c45a4d39ae73d8ab13a84c811f54da142145093d9f5efb07","new":"d547b1769323cc06b6cf07f5d8d3eebadf813a2e9c324abd7d5469bf7a7abc09","detached":7,"matchingNative":25},{"pose":6,"source":"89346cc2e6e9ff846e6b0973c3ac15e049b942575fe08423f9f0054d9e68e202","mask":"a7c861c353cee7008788b9fbcbc7bd8f57aab4f3990420421f49b5c5ac09491f","base":"b072b3256a05b69c4a7f994c2f98503cf1ec968cd1ee710d7f8ebdd41b99a4fd","new":"2517ffff16b793ef2b8e9b48259ecacb5fb2851e23589472f5982713b57091a7","detached":11,"matchingNative":2},{"pose":7,"source":"71549d0aecfbbf6b76a6be3e935eec51e5194344753182b7c777eca515cce2a3","mask":"062f9bec54d945b5e5dc50cc7a1b87c8ebe6f1e850d44a426d185ce026e9c227","base":"fd2616f94952dca6049960e9847a46ab54bc8e72beca12ac2ab4dec23fad7659","new":"b03e2978e192a0e1ef67e069b5214e71771d6d2a0763492e6616f567fbc20676","detached":3,"matchingNative":3}]};
  function ownedCannon15NorthLayer(r,a,action,equipment){
   const p=ownNorthW15Pins,d=r?.basePack?.pack?.directions?.north;
@@ -3747,6 +3792,8 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
      }
      const cannonBoundary=r.ownedCannon15SouthAttack
       ?canonicalCannon15SouthBoundary(r,s,l,cannonSouthRaw,shaded,gear[0],patch,mask,makeCanvas):null;
+     const opaqueContact=r.ownedCannon15SouthAttack||r.ownedArm117SouthAttack
+      ?canonicalCyborgSouthOpaque(r,s,l,cannonSouthRaw,shaded,gear[0],patch,mask,cannonBoundary,makeCanvas):null;
      for(let i=0;i<mask.length;i+=4)if(mask[i]){
       if(r.gauntlet112SouthOwnAttack){
        const a=patch[i+3];
@@ -3761,6 +3808,10 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
       }else if(cannonBoundary?.has(i)){
        const rgba=cannonBoundary.get(i);
        patch.set([rgba&255,(rgba>>>8)&255,(rgba>>>16)&255,rgba>>>24],i);
+      }else if(opaqueContact?.has(i)){
+       if(actual[i+3]!==255)throw Error('Authored cyborg SOUTH opaque alpha changed');
+       const rgba=opaqueContact.get(i);
+       patch.set([rgba&255,(rgba>>>8)&255,(rgba>>>16)&255,255],i);
       }else{
        if([0,1,2,3].some(k=>patch[i+k]!==source[i+k])||patch[i+3]!==actual[i+3])throw Error('Authored cyborg SOUTH contact no longer matches');
        patch.set(actual.subarray(i,i+3),i);

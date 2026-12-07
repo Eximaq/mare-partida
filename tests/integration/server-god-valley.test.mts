@@ -59,12 +59,14 @@ async function directRegister(f:any,a:any,when:number,op='register'){
  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
 }
 
-// Hold a real full-state reader beyond the worker's ordinary 100 ms lock wait.
+// Hold a fully assembled snapshot at its real COMMIT boundary beyond the
+// worker's ordinary 100 ms lock wait. Pausing midway through the projection
+// would add its remaining SQL latency to the intended 250 ms lock window.
 // Transitions must queue behind that reader and commit in the same attempt,
 // while the other nineteen readers keep polling on the application pool.
 async function transitionWithReaders(f:any,players:any[],tick:(pool:pg.Pool)=>Promise<number>){
  const workerPool=new pg.Pool({connectionString:f.pool.options.connectionString,max:2});
- const pause=pauseGodValleyProjection(players[0].c.id),prototype=pg.Client.prototype as any,query=prototype.query;
+ const pause=pauseGodValleyCommit(players[0].c.id),prototype=pg.Client.prototype as any,query=prototype.query;
  let finished=false,attempts=0,waitStarted=0,releasedAt=0,releaseTimer:ReturnType<typeof setTimeout>|undefined;
  let notifyReleased!:()=>void;const released=new Promise<void>(resolve=>{notifyReleased=resolve;});
  prototype.query=function(...args:any[]){
@@ -80,18 +82,37 @@ async function transitionWithReaders(f:any,players:any[],tick:(pool:pg.Pool)=>Pr
  };
  const reading=players[0].read();let readers:Promise<void>[]=[];
  try{
-  await pause.entered;const deadline=Date.now()+5000;
+  await Promise.race([pause.entered,reading.then(()=>{throw new Error('the full snapshot must reach its COMMIT barrier');})]);
+  const deadline=Date.now()+5000;
   readers=players.slice(1).map(async p=>{while(!finished&&Date.now()<deadline){await p.read();await new Promise(resolve=>setTimeout(resolve,80));}});
   const transition=await tick(workerPool);
   assert.equal(attempts,1,'one transition acquires the member batch exactly once');
   await released;
   assert.ok(releasedAt-waitStarted>=200,'the full snapshot holds its session beyond the ordinary 100 ms wait');
+  await reading;
+  assert.ok(pause.committedAt()-waitStarted<750,'the paused snapshot actually commits within the transition lock bound');
   assert.equal(transition,1,'the room transition must finish in one attempt while readers keep polling');
   assert.ok(Date.now()<deadline,'the transition completes within the original polling window');
  }finally{
   finished=true;if(releaseTimer)clearTimeout(releaseTimer);pause.release();prototype.query=query;pause.restore();
   await Promise.all([reading,...readers]);await workerPool.end();
  }
+}
+
+function pauseGodValleyCommit(id:string){
+ let enter!:()=>void,release!:()=>void,reader:any,once=true,committedAt=0;
+ const entered=new Promise<void>(resolve=>{enter=resolve;}),waiting=new Promise<void>(resolve=>{release=resolve;});
+ const prototype=pg.Client.prototype as any,query=prototype.query;
+ prototype.query=function(...args:any[]){
+  const sql=typeof args[0]==='string'?args[0]:args[0]?.text;
+  if(once&&sql?.includes('daily_participation')&&args[1]?.[0]===id)reader=this;
+  if(once&&reader===this&&sql==='COMMIT'){
+   once=false;enter();const client=this;
+   return waiting.then(()=>query.apply(client,args)).then((result:any)=>{committedAt=performance.now();return result;});
+  }
+  return query.apply(this,args);
+ };
+ return {entered,release:()=>release(),committedAt:()=>committedAt,restore:()=>{release();prototype.query=query;}};
 }
 
 function pauseGodValleyProjection(id:string){
@@ -106,6 +127,47 @@ function pauseGodValleyProjection(id:string){
   return result;
  };
  return {entered,release:()=>release(),restore:()=>{release();prototype.query=query;}};
+}
+
+// PostgreSQL can make committed row versions available before it finishes
+// releasing transaction advisory locks. Retain the reader's same real lock
+// at session scope across COMMIT to extend that otherwise very short window;
+// no query result, authorization check or room operation is replaced.
+async function transitionAfterReaderCommit(f:any,player:any,tick:(pool:pg.Pool)=>Promise<number>){
+ const workerPool=new pg.Pool({connectionString:f.pool.options.connectionString,max:2});
+ const prototype=pg.Client.prototype as any,query=prototype.query;
+ let reader:any,held=false,attempts=0,waitStarted=0,releasedAt=0,timer:ReturnType<typeof setTimeout>|undefined;
+ let committed!:()=>void,release!:()=>void;
+ const rowsCommitted=new Promise<void>(resolve=>{committed=resolve;}),cleanup=new Promise<void>(resolve=>{release=resolve;});
+ prototype.query=function(...args:any[]){
+  const sql=typeof args[0]==='string'?args[0]:args[0]?.text;
+  if(sql?.includes('daily_participation')&&args[1]?.[0]===player.c.id)reader=this;
+  if(sql==='COMMIT'&&this===reader&&!held){
+   held=true;const client=this;
+   return (async()=>{
+    await query.call(client,'SELECT pg_advisory_lock(hashtextextended($1,1296126533))',[player.c.id]);
+    try{
+     const result=await query.apply(client,args);committed();await cleanup;return result;
+    }finally{await query.call(client,'SELECT pg_advisory_unlock(hashtextextended($1,1296126533))',[player.c.id]);}
+   })();
+  }
+  if(sql?.includes('FROM (SELECT unnest($1::text[]) id ORDER BY id) members')){
+   attempts++;waitStarted=performance.now();
+   timer=setTimeout(()=>{releasedAt=performance.now();release();},250);
+  }
+  return query.apply(this,args);
+ };
+ const reading=player.read();
+ try{
+  await Promise.race([rowsCommitted,reading.then(()=>{throw new Error('the reader must reach its real COMMIT barrier');})]);
+  const transition=await tick(workerPool);
+  assert.equal(attempts,1,'the transition requests its character batch once');
+  assert.equal(transition,1,'committed authorization rows with advisory cleanup pending cannot abandon the transition');
+  assert.ok(releasedAt-waitStarted>=200,'the PostgreSQL advisory lock remains held beyond an ordinary tick wait');
+ }finally{
+  release();if(timer)clearTimeout(timer);prototype.query=query;
+  await reading;await workerPool.end();
+ }
 }
 
 // Exercise the opposite lock order with an actual authorized command: the
@@ -133,7 +195,15 @@ async function transitionYieldsToCommand(f:any,player:any,eventId:string,tick:(p
  const ticking=tick(workerPool);let command:Promise<PromiseSettledResult<any>>|undefined;
  try{
   await roomHeld;command=Promise.resolve(player.send(input)).then(value=>({status:'fulfilled' as const,value}),reason=>({status:'rejected' as const,reason}));await commandReady;
-  const waiting=(await f.pool.query('SELECT wait_event_type FROM pg_stat_activity WHERE pid=$1',[commandPid])).rows[0];
+  // Enqueuing client.query does not mean the PostgreSQL backend has entered
+  // its lock wait yet. Observe that boundary before closing the real cycle;
+  // the command itself is sent exactly once.
+  let waiting:any;const waitDeadline=performance.now()+500;
+  do{
+   waiting=(await f.pool.query('SELECT wait_event_type FROM pg_stat_activity WHERE pid=$1',[commandPid])).rows[0];
+   if(waiting?.wait_event_type==='Lock')break;
+   await new Promise(resolve=>setTimeout(resolve,10));
+  }while(performance.now()<waitDeadline);
   assert.equal(waiting.wait_event_type,'Lock','the command already waits on the room before the worker requests its session');
   await new Promise(resolve=>setTimeout(resolve,150));resumeWorker();
   const advanced=await ticking,result=await command;
@@ -326,4 +396,69 @@ test('twenty players start and settle under continuous polling, debit potions on
  assert.deepEqual(receipt,[{coins:10}]);
  assert.equal((await f.pool.query("SELECT count(*)::int n FROM mare_game.character_world WHERE map_id='lobby'")).rows[0].n,20);
  assert.deepEqual((await f.pool.query('SELECT character_id,experience,gold FROM mare_game.character_progression ORDER BY character_id')).rows,before);
+}));
+
+test('room start and settlement wait for a reader advisory lock after authorization rows commit',async()=>authDatabase(async f=>{
+ const {createRequire}=await import('node:module'),R=createRequire(import.meta.url)('../../god-valley-war-rules.cjs');
+ const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
+ const when=R.calendar(Date.now()).startsAt-60000,players:any[]=[];
+ for(const faction of ['pirate','marine','revolutionary','government']){
+  const group=await Promise.all(Array.from({length:5},()=>actor(f,faction)));players.push(...group);
+  for(const a of group)await directRegister(f,a,when);
+ }
+ const event=(await f.pool.query('SELECT id,state FROM mare_game.god_valley_events')).rows[0];
+ event.state.startsAt=Date.now()-1000;event.state.endsAt=Date.now()+60000;
+ await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[event.id,event.state]);
+ await transitionAfterReaderCommit(f,players[0],tickGodValley);
+ const started=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[event.id])).rows[0].state;
+ assert.equal(started.phase,'active');assert.equal(Object.keys(started.actors).length,20);
+ started.endsAt=Date.now()-10;started.tick=started.endsAt-50;
+ await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[event.id,started]);
+ await transitionAfterReaderCommit(f,players[0],tickGodValley);
+ assert.equal((await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[event.id])).rows[0].state.phase,'finished');
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.god_valley_rewards WHERE event_id=$1',[event.id])).rows[0].n,20);
+ assert.equal((await f.pool.query("SELECT count(*)::int n FROM mare_game.character_world WHERE map_id='lobby'")).rows[0].n,20);
+}));
+
+test('a full reader beyond the transition lock bound causes rollback and the next attempt progresses after release',async()=>authDatabase(async f=>{
+ const {createRequire}=await import('node:module'),R=createRequire(import.meta.url)('../../god-valley-war-rules.cjs');
+ const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
+ const when=R.calendar(Date.now()).startsAt-60000,players:any[]=[];
+ for(const faction of ['pirate','marine','revolutionary','government']){
+  const group=await Promise.all(Array.from({length:5},()=>actor(f,faction)));players.push(...group);
+  for(const a of group)await directRegister(f,a,when);
+ }
+ const event=(await f.pool.query('SELECT id,state FROM mare_game.god_valley_events')).rows[0];
+ event.state.startsAt=Date.now()-1000;event.state.endsAt=Date.now()+60000;
+ await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[event.id,event.state]);
+ const workerPool=new pg.Pool({connectionString:f.pool.options.connectionString,max:2});
+ const pause=pauseGodValleyCommit(players[0].c.id),prototype=pg.Client.prototype as any,query=prototype.query;
+ let attempts=0,waitStarted=0,waitEnded=0,lockError:string|undefined;
+ prototype.query=function(...args:any[]){
+  const sql=typeof args[0]==='string'?args[0]:args[0]?.text,result=query.apply(this,args);
+  if(sql==='SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE'){
+   attempts++;waitStarted=performance.now();
+   return Promise.resolve(result).catch(error=>{waitEnded=performance.now();lockError=error.code;throw error;});
+  }
+  return result;
+ };
+ const reading=players[0].read();
+ try{
+  await Promise.race([pause.entered,reading.then(()=>{throw new Error('the full snapshot must reach its COMMIT barrier');})]);
+  assert.equal(await tickGodValley(workerPool),0,'an over-budget reader causes this attempt to roll back');
+  assert.equal(attempts,1,'the worker does not retry the room inside its aborted tick');
+  assert.equal(lockError,'55P03','PostgreSQL enforces the real bounded lock wait');
+  assert.ok(waitEnded-waitStarted>=650&&waitEnded-waitStarted<2000,'the transition preserves its 750 ms lock bound');
+  assert.equal(pause.committedAt(),0,'the reader still holds its authorization rows');
+  const unchanged=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[event.id])).rows[0].state;
+  assert.deepEqual(unchanged,event.state,'the aborted transition publishes no partial room state');
+  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.god_valley_rewards WHERE event_id=$1',[event.id])).rows[0].n,0);
+  pause.release();await reading;
+  assert.equal(await tickGodValley(workerPool),1,'one later attempt progresses after the reader commits');
+  const started=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[event.id])).rows[0].state;
+  assert.equal(started.phase,'active');assert.equal(Object.keys(started.actors).length,20);
+ }finally{
+  pause.release();prototype.query=query;pause.restore();
+  try{await reading;}finally{await workerPool.end();}
+ }
 }));

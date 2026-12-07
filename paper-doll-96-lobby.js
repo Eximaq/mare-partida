@@ -693,7 +693,8 @@
       if(plan!==worldPrime||!plan.queue.size)return;
       const foreground=plan.queue.get(worldRequest?.key)||plan.queue.get(plan.priority);
       const lane=foreground?'foreground':'running';
-      if(plan[lane])return;
+      // Finish the requested pose before starting another background composition.
+      if(plan[lane]||!foreground&&plan.foreground)return;
       const next=foreground||
         [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat&&entry.options.direction===plan.facing)||
         [...plan.queue.values()].find(entry=>plan.planned.get(entry.key)?.combat)||plan.queue.values().next().value;

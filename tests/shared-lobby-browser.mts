@@ -12,7 +12,29 @@ declare global {var MareGameSession:any;var __mareDiagnostics:any;}
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const {movementSteps}=require('./helpers/movement-samples.cjs');
 const {installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames}=require('./helpers/peer-visual-pixels.cjs');
+const pixelProbeOptions={tracePreparation:process.env.MARE_QA_TRACE_PEER_PREPARATION==='1'};
 const out=process.env.MARE_QA_DIR||'tmp/shared-lobby-browser';await mkdir(out,{recursive:true});
+const movementRequests:any[]=[];
+const movementInputs:any[]=[];
+function traceMovementRequests(page:any,side:string){
+ if(!pixelProbeOptions.tracePreparation)return;
+ const pending=new WeakMap<any,any>();
+ page.on('request',(request:any)=>{
+  if(!request.url().endsWith('/commands')||movementRequests.length>=500)return;
+  const command=request.postDataJSON();if(!command?.action?.startsWith('world.'))return;
+  const event={side,action:command.action,payload:command.payload,startedAt:Date.now()};
+  movementRequests.push(event);pending.set(request,event);
+ });
+ page.on('response',async(response:any)=>{
+  const event=pending.get(response.request());if(!event)return;
+  event.responseAt=Date.now();event.status=response.status();
+  const data=await response.json().catch(()=>null);event.finishedAt=Date.now();
+  const world=data?.world??data?.online?.world;
+  if(world)event.world={position:world.position,path:world.path,direction:world.direction,speed:world.speed,serverNow:world.serverNow,motionUntil:world.motionUntil};
+  if(data?.error)event.error=data.error;
+ });
+ page.on('requestfailed',(request:any)=>{const event=pending.get(request);if(event)Object.assign(event,{finishedAt:Date.now(),failure:request.failure()?.errorText});});
+}
 await authDatabase(async f=>{
  const handler=createAuthHandler({service:f.service,vault:f.vault,origin:'https://localhost:9445',cookieSeconds:3600});
  const api=createHttpServer({isReady:async()=>true,handle:handler});api.listen(0,'127.0.0.1');await once(api,'listening');
@@ -22,12 +44,14 @@ await authDatabase(async f=>{
  try{
   // Local Windows runs can pin only the generated loopback fixture certificate.
   const pin=process.env.MARE_QA_PIN_LOOPBACK_TLS?createHash('sha256').update(new X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64'):null;
-  gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:pin?[`--ignore-certificate-errors-spki-list=${pin}`]:[]});context=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(context);const p=await context.newPage();p.on('dialog',async(d:any)=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/Este personagem está sob controle/);await d.accept();});p.on('pageerror',(e:any)=>errors.push(e.stack||e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-final-acceptance'));
+  gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:pin?[`--ignore-certificate-errors-spki-list=${pin}`]:[]});context=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(context,pixelProbeOptions);const p=await context.newPage();p.on('dialog',async(d:any)=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/Este personagem está sob controle/);await d.accept();});p.on('pageerror',(e:any)=>errors.push(e.stack||e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-final-acceptance'));
   await p.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());
+  traceMovementRequests(p,'first-account');
   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill('acceptance@example.invalid');await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#classStep [data-class=sword]').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   await p.waitForFunction(()=>globalThis.MareGameSession?.data?.online?.battle&&globalThis.__mareDiagnostics?.().map.navigation.ready);await p.waitForFunction(()=>globalThis.__mareDiagnostics().lobby96.visualState==='ready',null,{timeout:90000});
-  const other=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(other);const q=await other.newPage();
+  const other=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(other,pixelProbeOptions);const q=await other.newPage();
   await q.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());q.on('pageerror',(e:any)=>errors.push(e.stack||e.message));
+  traceMovementRequests(q,'second-account');
   await q.goto('https://localhost:9445/online/');await q.locator('#email').fill('companion@example.invalid');await q.locator('#password').fill('Fixture password only 123');await q.locator('#login-submit').click();
   await q.locator('#characterName').fill('Companheiro');await q.locator('#nextToClass').click();await q.locator('#classStep [data-class=sword]').click();await q.locator('#nextToAppearance').click();await q.locator('#createCharacter').click();await q.locator('[data-confirm-accept]').click();
   await q.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data.online.battle);
@@ -162,8 +186,29 @@ await authDatabase(async f=>{
   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.characters')).rows[0].n,2);
   const before=await p.evaluate(()=>globalThis.__mareDiagnostics().sharedLobby.players[0]);
   assert.equal(before.name,'Companheiro');
+  const mapId=await q.evaluate(()=>MareGameSession.data.online.world.mapId);
+  const navigation=require('../world-catalog.cjs').load().navigation(mapId);
+  const eastLimit={x:before.x,y:before.y};navigation.move(eastLimit,navigation.map.width,0);
+  assert(eastLimit.x-before.x>80,'the first cold walk needs a reachable eastward stretch');
   await armPeerComparison(q,p,{...southB,key:'b-walking-east',action:'walk',direction:'east'});
+  if(pixelProbeOptions.tracePreparation)movementInputs.push({key:'ArrowRight',state:'down',at:Date.now()});
   await q.keyboard.down('ArrowRight');
+  let keepWalking=true,walkingKey='ArrowRight',walkingError:any;
+  const sustainWalk=(async()=>{
+   while(keepWalking){
+    await q.waitForTimeout(150);if(!keepWalking)break;
+    const hero=await q.evaluate(()=>globalThis.__mareDiagnostics().hero);
+    const next=walkingKey==='ArrowRight'&&hero.x>=eastLimit.x-6?'ArrowLeft':
+     walkingKey==='ArrowLeft'&&hero.x<=before.x+40?'ArrowRight':walkingKey;
+    if(next===walkingKey)continue;
+    // Preserve the first cold gesture, then reverse along the same corridor.
+    // Holding one direction against a collider cannot exercise a walk pose.
+    if(pixelProbeOptions.tracePreparation)movementInputs.push({key:walkingKey,state:'up',at:Date.now(),position:{x:hero.x,y:hero.y}});
+    await q.keyboard.up(walkingKey);walkingKey=next;
+    if(pixelProbeOptions.tracePreparation)movementInputs.push({key:walkingKey,state:'down',at:Date.now(),position:{x:hero.x,y:hero.y}});
+    await q.keyboard.down(walkingKey);
+   }
+  })().catch(error=>{walkingError=error;});
   try{
    // The world loop consumes held input when the previous server command settles.
    // Observe the same peer on the other account before ending the input.
@@ -173,12 +218,25 @@ await authDatabase(async f=>{
    },before,{timeout:30000});
    const [walking,observed]=await comparePeerFrames(q,p,'b-walking-east');
    assert.equal(observed.revision,manifest.revision);await writeFile(resolve(out,'b-walking-east.png'),Buffer.from(walking.pixels.split(',')[1],'base64'));
-  }finally{await q.keyboard.up('ArrowRight');}
+   await writeFile(resolve(out,'b-walking-east-diagnostics.json'),JSON.stringify(await Promise.all([q,p].map(page=>page.evaluate(()=>({
+    side:(globalThis as any).peerProbeDiagnostics['b-walking-east']?.side,
+    probe:(globalThis as any).peerProbeDiagnostics['b-walking-east'],world:MareGameSession.data.online.world,
+    preparationEvents:(globalThis as any).peerPreparationEvents
+   })))),null,2));
+  }finally{
+   keepWalking=false;await sustainWalk;
+   if(pixelProbeOptions.tracePreparation)movementInputs.push({key:walkingKey,state:'up',at:Date.now()});
+   await q.keyboard.up(walkingKey);
+  }
+  if(walkingError)throw walkingError;
+  await q.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  await q.waitForFunction(()=>MareGameSession.available&&!MareGameSession.busy&&!MareGameSession.pending&&MareGameSession.data.online.world.path.length===0);
+  const resumeDirection=await q.evaluate(()=>(globalThis as any).MarePaperDoll96Lobby.directionOf(MareGameSession.data.online.world.direction));
   await p.screenshot({path:resolve(out,'two-players-original-port.png')});console.log('two isolated accounts visible; authoritative movement rendered');
   await q.screenshot({path:resolve(out,'companion-view.png')});
   await p.route('**/online-state',(r:any)=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'fixture_unavailable'})}));
   await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===0);
-  await armPeerComparison(q,p,{...southB,key:'b-after-resume',direction:'east'});
+  await armPeerComparison(q,p,{...southB,key:'b-after-resume',direction:resumeDirection});
   await p.unroute('**/online-state');
   const [afterResume]=await comparePeerFrames(q,p,'b-after-resume');
   assert.equal(afterResume.appearance.hairColor,'green');
@@ -203,7 +261,8 @@ await authDatabase(async f=>{
       requestAnimationFrame(sample);
     })()`);
   }
-  await q.keyboard.down('ArrowRight');await q.waitForTimeout(4000);await q.keyboard.up('ArrowRight');await q.waitForTimeout(1400);
+  const movementKey=await q.evaluate(midpoint=>__mareDiagnostics().hero.x>midpoint?'ArrowLeft':'ArrowRight',(before.x+eastLimit.x)/2);
+  await q.keyboard.down(movementKey);await q.waitForTimeout(4000);await q.keyboard.up(movementKey);await q.waitForTimeout(1400);
   for(const [page,remote] of [[p,true],[q,false]] as const){
     const frames=await page.evaluate('window.captureMovement=false; window.movementFrames');
     await writeFile(resolve(out,remote?'remote-motion.json':'own-motion.json'),JSON.stringify(frames));
@@ -265,11 +324,18 @@ await authDatabase(async f=>{
      map:d?.map?.id,navigation:d?.map?.navigation,worldLoading:load?.getAttribute('data-state'),
      visualState:d?.lobby96?.visualState,renderer:d?.lobby96?.renderer,draws:d?.sharedLobby?.draws,
      peers:d?.sharedLobby?.players?.map((peer:{x:number;y:number})=>({x:peer.x,y:peer.y})),
-     hero:d?.hero&&{x:d.hero.x,y:d.hero.y},serverPosition:session?.data?.online?.world?.position};
+     hero:d?.hero&&{x:d.hero.x,y:d.hero.y,direction:d.hero.direction,walking:d.hero.walking,gait:d.hero.gait},
+     serverPosition:session?.data?.online?.world?.position,serverWorld:session?.data?.online?.world,
+     worldVisual:d?.lobby96?.worldVisual,peerVisual:d?.sharedLobby?.displayed,
+     pendingProbes:(globalThis as any).peerProbes,capturedProbes:Object.keys((globalThis as any).peerCaptures??{}),
+     probeDiagnostics:(globalThis as any).peerProbeDiagnostics,preparationEvents:(globalThis as any).peerPreparationEvents};
    },undefined,{timeout:3000}).catch(()=>({unresponsive:true}));
    await writeFile(resolve(out,'failure-page-'+(i+1)+'.json'),JSON.stringify(state,null,2));
    await page.screenshot({path:resolve(out,i===0?'failure.png':'failure-page-'+(i+1)+'.png'),timeout:5000});
   }));
   throw error;
- }finally{await context?.close();await browser?.close();gateway.closeAllConnections();api.closeAllConnections();await Promise.all([new Promise<void>(r=>gateway.close(()=>r())),new Promise<void>(r=>api.close(()=>r()))]);}
+ }finally{if(pixelProbeOptions.tracePreparation)await Promise.all([
+  writeFile(resolve(out,'movement-commands.json'),JSON.stringify(movementRequests,null,2)),
+  writeFile(resolve(out,'movement-inputs.json'),JSON.stringify(movementInputs,null,2))
+ ]);await context?.close();await browser?.close();gateway.closeAllConnections();api.closeAllConnections();await Promise.all([new Promise<void>(r=>gateway.close(()=>r())),new Promise<void>(r=>api.close(()=>r()))]);}
 });

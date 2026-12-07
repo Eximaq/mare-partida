@@ -79,6 +79,8 @@ jobs:
           tests/online-zoan-raster.test.cjs
           tests/online-peer-preload.test.cjs
           tests/online-peer-raster-sharing.test.cjs
+          tests/player-world-recovery.test.cjs
+          tests/world-visual-async.test.cjs
           tests/complete-skin-world-raster.test.cjs
           tests/online-zoan-presentation.test.cjs
           tests/online-fruit-effects-presentation.test.cjs
@@ -103,6 +105,7 @@ jobs:
           tests/rework-female-w119-lateral.test.cjs
           tests/online-female-native-material.test.cjs
           tests/rework-cannon15-south-attack.cjs
+          tests/rework-arm117-south-attack.cjs
           tests/rework-cannon15-carry-boundary.test.cjs
       - name: Sessões, concorrência, salas PVP e boss compartilhado em PostgreSQL
         run: >-

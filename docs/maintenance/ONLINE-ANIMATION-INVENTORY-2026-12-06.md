@@ -1,8 +1,10 @@
 # Inventário e validação de animações online — 6 de dezembro de 2026
 
+A reexecução após as correções passou as **42 armas, 1.008 configurações e 4.032 amostras RGBA**, sem falhas. As 3.988 amostras que já desenhavam na primeira rodada permaneceram idênticas; os 11 casos antes recusados acrescentaram 44 amostras. O primeiro sweep dos 92 itens, com seus erros e sua versão de código, permanece preservado.
+
 ## Proveniência e significado da evidência
 
-A referência Git usada para preparar o trabalho foi `f7e658a434e8982234a55cfc2d76000df7bd9a32`. Os resultados desta auditoria foram produzidos na árvore de trabalho com alterações locais; não são resultados do commit limpo. Os relatórios principais em JSON registram `executedState`, o estado do Git e os hashes dos arquivos inspecionados; os resultados de cada item conservam o fingerprint da execução. As verificações de regressão na árvore de referência são identificadas separadamente.
+A referência Git usada para preparar o trabalho foi `f7e658a434e8982234a55cfc2d76000df7bd9a32`. O inventário, a matriz de seleção e o primeiro sweep dos 92 itens foram produzidos na árvore de trabalho com alterações locais; não são resultados desse commit limpo. A reexecução final das 42 armas foi feita no commit limpo `4c7d062db4961dae66d83d08c6960d4bd3bdcae5`. Os relatórios principais em JSON registram `executedState`, o estado do Git e os hashes dos arquivos inspecionados; os resultados de cada item conservam o fingerprint da execução. As verificações de regressão na árvore de referência são identificadas separadamente.
 
 O catálogo, o seletor e o desenho respondem a perguntas diferentes. Uma entrada de catálogo demonstra que há metadados. Uma rota selecionada demonstra que o runtime declara uma composição possível. Um desenho com pixels demonstra execução naquele receptor, direção e fase. Nenhuma dessas verificações, isoladamente, demonstra aprovação artística, fluidez de uma sessão autenticada ou todas as combinações possíveis de equipamentos.
 
@@ -17,6 +19,7 @@ Esta documentação cobre os auditores de inventário, seleção e raster de equ
 | Seleção de equipamentos | 1.270 conjuntos; ambos os corpos; quatro direções; idle, idle sem arma, walk, attack e ataque sem arma |
 | Seleção de skins e Zoans | 3 skins, 9 transformações, armas de classe compatível e personagem sem arma; resolução real de ação, direção e frame |
 | Raster de equipamentos | Cada uma das 42 armas e 50 roupas isolada; ambos os corpos; quatro direções; idle/walk/attack; quatro amostras por configuração |
+| Reexecução após correções | Todas as 42 armas; as mesmas 1.008 configurações e quatro amostras; comparação com os rasters concluídos da primeira rodada |
 | Controle de roupas | Mesmo receptor sem equipamento, comparado em RGBA com a peça equipada |
 | Regressão das correções | Cache frio e aquecido, ordem das consultas, preservação do equipamento salvo e desenhos PNG/Canvas reais |
 
@@ -123,6 +126,23 @@ Essas falhas são o motivo de o comando de raster retornar status 1. Elas foram 
 
 O pico observado de um worker foi 1.728.839.680 bytes de RSS; um processo independente foi descartado após cada item. A duração total foi 19 min 17 s. Esses valores descrevem o auditor, sem equivalência com memória/FPS de um cliente do jogo.
 
+### Reexecução das 42 armas após as correções
+
+O sweep final executou as mesmas quatro fases nas duas anatomias, quatro direções e ações idle/walk/attack de **todas as 42 armas**, incluindo as que não tinham apresentado falhas. Foram **1.008 configurações e 4.032 amostras RGBA**, com todas as rotas preparadas e desenhadas, sem flags ou workers interrompidos. A árvore estava limpa no commit `4c7d062db4961dae66d83d08c6960d4bd3bdcae5`; o fingerprint do runtime/auditor foi `5d26f15928332e10e122dcb8276c1cef95a7975548a17d0e28f0222541b9f76c`.
+
+A comparação por item, corpo, ação, direção e fase encontrou **3.988/3.988 amostras comuns idênticas**. Nenhuma amostra concluída da primeira rodada mudou. As 11 configurações anteriormente recusadas produziram os 44 desenhos que faltavam. Essa comparação verifica os pixels efetivamente amostrados, sem estender o resultado às fases intermediárias que não foram desenhadas pelo sweep.
+
+| Ação | Configurações | Rasters distintos nas quatro amostras |
+|---|---:|---|
+| Idle | 336 | Uma pose em cada configuração |
+| Walk | 336 | Quatro em cada configuração |
+| Attack | 336 | Quatro em 286 configurações, três em 16 e dois em 34 |
+| **Total** | **1.008** | **4.032 amostras verificadas** |
+
+A execução começou às 00:56:34 e terminou às 01:02:27 de 7 de dezembro de 2026, horário de São Paulo: 353,584 segundos no total. O maior RSS de um worker foi 1.836.355.584 bytes. Esses números são custo da auditoria, sem equivalência com a medição de um cliente em sessão.
+
+O relatório está em `animation-raster-post-fixes/report.json`, a matriz em `animation-raster-post-fixes/matrix.csv` e a comparação em `animation-raster-post-fixes-comparison.json`. As 50 roupas conservam sua evidência da primeira rodada; elas não foram redesenhadas nesta reexecução de armas. Portanto, as duas etapas não devem ser apresentadas como um único sweep de 92 itens no commit final.
+
 ### Arquivos de evidência
 
 Os prefixos abaixo são relativos ao diretório de evidências indicado nos comandos de reprodução:
@@ -134,6 +154,8 @@ Os prefixos abaixo são relativos ao diretório de evidências indicado nos coma
 | `animation-routes-final.{json,csv}` | 50.800 seleções, equipamento visível, omissões e fonte escolhida |
 | `animation-raster/report.json` e `matrix.csv` | 2.208 configurações e evidência RGBA por fase |
 | `animation-raster/item-<id>.json` | Resultado completo e falhas preservadas de cada item |
+| `animation-raster-post-fixes/{report.json,matrix.csv,item-<id>.json}` | Reexecução das 42 armas no commit limpo: 1.008 configurações/4.032 amostras sem falhas |
+| `animation-raster-post-fixes-comparison.json` | Comparação exata das 3.988 amostras comuns e os 11 casos recuperados |
 | `weaponless-wardrobe-final.log` | Sete testes e 352 amostras de regressão das duas correções |
 | `animation-consumers-published-serial.log` | Consumidores publicados, 27/27 sem skips |
 | `animation-auditors-final-tests.log` | 14/14 testes dos três auditores, incluindo Phoenix pós-install |
@@ -156,6 +178,12 @@ node tools/audit-online-animation-raster.cjs --built-root dist --out-dir ../evid
 ```
 
 O raster inicia um processo por item, descarta seu cache ao terminar e grava `progress.json` e `item-<id>.json`. Criar `animation-raster/PAUSE` pausa entre itens; remover o arquivo retoma. `--resume` aceita resultados concluídos apenas quando o fingerprint corresponde. `--items 4,8` delimita uma reprodução. Um erro de desenho ou ausência de diferença visual é preservado como flag e faz o comando retornar status diferente de zero; a ferramenta não modifica arte para obter um resultado aprovado.
+
+A reexecução de todas as armas usa um diretório distinto para conservar a primeira rodada:
+
+```sh
+node tools/audit-online-animation-raster.cjs --built-root dist --items 0,1,2,3,4,5,12,13,14,15,16,17,31,32,67,68,69,70,71,72,73,74,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128 --out-dir ../evidence/animation-raster-post-fixes
+```
 
 `build_pages.py` materializa índices que não são JSONs rastreados no checkout, inclusive combat-wardrobe, female-dagger-wardrobe e sword-catalog. Omitir o build pode produzir falhas de preparação que não existem na distribuição. `materialize_native_indexes.py` isoladamente materializa somente o índice comprimido modular; ele não substitui o build completo.
 
@@ -200,6 +228,8 @@ node tools/generate-w15-south-carry-witness.cjs --assets-root dist --out ../evid
 ```
 
 Essa prova independente não substitui o gate dos 272 quadros RGBA de idle/walk nos dois corpos e oito peles, os testes de adulteração de insumos nem o navegador. Seus resultados posteriores são registrados separadamente da primeira rodada que descobriu o erro.
+
+Após o sweep final, o gerador portátil acima foi executado novamente no commit `4c7d062d`. Ele terminou com status 0 e reproduziu integralmente a tabela original, incluindo as 240 comparações com o ataque F0. A saída permanece separada em `w15-carry-witness-reproduced-final.json` e seus arquivos de detalhes/resumo, sem sobrescrever a captura original.
 
 ### Verificação Chromium posterior ao carry
 

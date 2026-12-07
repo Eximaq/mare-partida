@@ -134,7 +134,13 @@ async function lockMembers(c:PoolClient,members:any[],options:{transition?:boole
  if(options.transition)await c.query("SET LOCAL lock_timeout='750ms'");
  if(sessions.length&&(await c.query('SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[sessions])).rowCount!==sessions.length)throw new AuthFault(409,'party_member_busy');
  if(accounts.length&&(await c.query('SELECT id FROM mare_game.accounts WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[accounts])).rowCount!==accounts.length)throw new AuthFault(409,'party_member_busy');
- if(ids.length&&!(await c.query('SELECT bool_and(pg_try_advisory_xact_lock(hashtextextended(id,1296126533))) locked FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids])).rows[0].locked)throw new AuthFault(409,'party_member_busy');
+ if(ids.length){
+  // A committing reader can release its authorization rows before PostgreSQL
+  // finishes releasing its transaction advisory locks. Transitions must queue
+  // for that final cleanup under the same bound instead of abandoning the room.
+  if(options.transition)await c.query('SELECT pg_advisory_xact_lock(hashtextextended(id,1296126533)) FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids]);
+  else if(!(await c.query('SELECT bool_and(pg_try_advisory_xact_lock(hashtextextended(id,1296126533))) locked FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids])).rows[0].locked)throw new AuthFault(409,'party_member_busy');
+ }
  // A failed acquisition aborts the transaction and tickGodValley rolls it
  // back. On success restore the ordinary bound before simulation or writes.
  if(options.transition)await c.query("SET LOCAL lock_timeout='100ms'");
