@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "project": "Kaizoku Idle",
+  "purpose": "Shared end-of-battle presentation for Coliseu, God Valley and Guerra dos Reinos PvP",
+  "createdAt": "2026-12-07",
+  "sourceType": "original_ai_generated_art_with_programmatic_animation",
+  "sourceTool": "image_gen.imagegen (built-in)",
+  "thirdPartyArtworkIncluded": false,
+  "artDirection": "HD pixel-art nautical dark wood and antique gold; victory green, defeat ruby red",
+  "prompts": {
+    "victory": "Use case: stylized-concept\nAsset type: transparent game result title artwork, production-ready for an HD pixel-art nautical RPG called Kaizoku Idle.\nPrimary request: Create ONE exquisite wide victory emblem with the exact Portuguese word \"VITÓRIA\", a huge readable hero title. Every letter must be correct including the acute accent on Ó. This is a standalone game UI asset on genuinely transparent alpha, not a screenshot or mockup.\nStyle: polished HD pixel art, crisp stepped contours, carved dark wood, warm antique gold edging, emerald-green luminous face of serif block capitals. Broad elegant serif capitals, confident and easy to read even when scaled to 650px wide. Premium nautical fantasy game craft, no reference game logos.\nComposition: extra-wide 1536x672 or similar 2.3:1 horizontal canvas. The lettering spans about 80% of the canvas width in a horizontal central line. A restrained symmetrical dark-wood and antique-gold decorative support/ribbon just behind the lower half of the title. Small golden laurel sprigs at both sides and one tiny nautical star crest above the middle, no large badge. Entire artwork isolated with transparent negative space around outer edges, no rectangular panel, no opaque backdrop.\nLighting and palette: emerald title is visibly GREEN, bright edges #9af7a4 and medium green #2bba72, near-black deep wood #151b16, antique gold #bf985b. A few small warm-gold star glints may appear close to the title. Keep the green letters highly legible; light is concentrated on the central title, not a giant radial glow.\nText (verbatim): \"VITÓRIA\". Absolutely no other text, no subtitle, no numbers.\nConstraints: real transparency, full artwork contained inside safe margins, clean 2D frontal view, no scene, no people, no weapon silhouettes across letters, no skull, no blurry edges, no giant circular emblem, no heavy smoke. This will later be animated by code.",
+    "defeat": "Use case: stylized-concept\nAsset type: transparent game defeat title artwork, production-ready for an HD pixel-art nautical RPG called Kaizoku Idle.\nPrimary request: Create ONE exquisite wide defeat emblem with the exact Portuguese word \"DERROTA\", a huge readable hero title. Every letter must be correct. This is a standalone game UI asset on genuinely transparent alpha, not a screenshot or mockup.\nStyle: polished HD pixel art, crisp stepped contours, carved dark wood, aged muted antique gold edging, ruby-red illuminated face of serif block capitals. Broad elegant serif capitals, easy to read even when scaled to 650px wide. Premium nautical fantasy game craft with a somber melancholic mood, not horror.\nComposition: extra-wide 1536x672 or similar 2.3:1 horizontal canvas. The lettering spans about 80% of the canvas width in a horizontal central line. A restrained symmetrical weathered dark-wood and aged-gold support/ribbon behind the lower half of the title. Small dark tarnished laurel sprigs at both sides, one very small faded nautical star crest above the middle. Slight weathering and subdued fragments suggest a lost fight but the word remains perfectly intact and fully readable. Entire artwork isolated with transparent negative space around edges, no rectangular panel, no opaque backdrop.\nLighting and palette: title is visibly RED, deep ruby #cf5359 with restrained pale-red top edges #ef8b89, dark burgundy recesses, deep near-black wood #1c1318, muted aged gold #806343. Sorrowful subdued light, no celebration sparks, no intense explosive light.\nText (verbatim): \"DERROTA\". Absolutely no other text, no subtitle, no numbers.\nConstraints: real transparency, full artwork contained inside safe margins, clean 2D frontal view, no scene, no people, no gore, no skull, no huge badge, no blur or massive smoke. This will later be animated with gently falling ash by code."
+  },
+  "output": {
+    "width": 768,
+    "height": 336,
+    "frames": 60,
+    "framesPerSecond": 20,
+    "durationMs": 3000,
+    "repeatCount": 0,
+    "transparent": true,
+    "alphaMode": "binary GIF transparency, antialias colors matted against #080c10",
+    "stillAlphaMode": "RGBA",
+    "lastFrame": "Legible title remains visible",
+    "animationIntroMs": {
+      "victory": 400,
+      "defeat": 600
+    },
+    "renderer": "source/render-results.cjs",
+    "sourceOriginals": "source/originals/",
+    "notes": [
+      "GIF plays once; no NETSCAPE loop extension.",
+      "The game must darken the arena behind this transparent foreground.",
+      "Use the still PNG when prefers-reduced-motion is active.",
+      "Create a fresh decoded image instance per result to replay the once-only animation; object URLs can reuse cached bytes without another network request.",
+      "The shared renderer creates temporary frames under .frames; exclude that directory from production."
+    ]
+  },
+  "files": [
+    {
+      "name": "victory.gif",
+      "bytes": 1045788,
+      "sha256": "9243975d130894a14cb5e31bdf770cfff4a466ad5505fa0bbd785c3a05313c64"
+    },
+    {
+      "name": "defeat.gif",
+      "bytes": 1524468,
+      "sha256": "d21d2d3d2293f4856ad70d656821ed8f8863e64648a117dea26cd982ee2f1db5"
+    },
+    {
+      "name": "victory.png",
+      "use": "Reduced-motion still",
+      "bytes": 267430,
+      "sha256": "b86152e5a6f300a7cc7fb2a3f705bf1c1729543f5c4271e93572893385262d47"
+    },
+    {
+      "name": "defeat.png",
+      "use": "Reduced-motion still",
+      "bytes": 239446,
+      "sha256": "a2f21bb5a2e411ccc602a6cd548f293580e91ce4db9850197ef12ee743baa062"
+    },
+    {
+      "name": "source/originals/victory-source.png",
+      "width": 1894,
+      "height": 830,
+      "bytes": 1581643,
+      "sha256": "041f673d1b92209d3cd40142df46ced356ea15a65f24fbfadda92fd80b6bfaf1"
+    },
+    {
+      "name": "source/originals/defeat-source.png",
+      "width": 1894,
+      "height": 830,
+      "bytes": 1411487,
+      "sha256": "47043b89bbdfa0e8dbc0493d08c9acd71e546423c1cb2dd4a472381c8d94eb98"
+    }
+  ],
+  "referenceArticles": [
+    "https://playvalorant.com/en-gb/news/game-updates/preview-the-future-of-valorant-s-interface/",
+    "https://lolesports.com/en-US/news/summer-broadcast-updates-the-hud",
+    "https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/"
+  ],
+  "validation": [
+    "Exact Portuguese result text checked visually.",
+    "Animated midpoints and final composited GIF frames checked visually.",
+    "All 60 frame delays verified as 50 ms.",
+    "GIF canvas 768 by 336, 3 s total, alpha, and absence of loop extension verified.",
+    "Both animation exports below 1.8 MB."
+  ]
+}

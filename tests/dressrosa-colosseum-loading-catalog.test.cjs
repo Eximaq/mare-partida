@@ -20,6 +20,9 @@ with tempfile.TemporaryDirectory() as temp:
         'assets/dressrosa-colosseum/living-arena/materials.png': b'ARENA_MATERIALS',
         'assets/dressrosa-colosseum/living-arena/props.png': b'ARENA_PROPS',
         'assets/dressrosa-colosseum/reference/arena.png': b'ARENA_REFERENCE',
+        'assets/ui/pvp-results/victory.gif': b'PVP_VICTORY_ANIMATION',
+        'assets/ui/pvp-results/defeat.gif': b'PVP_DEFEAT_ANIMATION',
+        'assets/ui/pvp-results/victory.png': b'PVP_REDUCED_MOTION',
     }
     for tier in ['bronze', 'prata', 'ouro', 'platina', 'diamante', 'mestre', 'lenda']:
         assets[f'assets/ui/coliseu/frames/{tier}.webp'] = ('LEAGUE_FRAME_' + tier).encode()
@@ -27,7 +30,7 @@ with tempfile.TemporaryDirectory() as temp:
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-    extra_files = tuple(name for name in assets if name.startswith(('assets/dressrosa-colosseum/', 'assets/ui/coliseu/'))) if sys.argv[1] == 'extras' else ()
+    extra_files = tuple(name for name in assets if name.startswith(('assets/dressrosa-colosseum/', 'assets/ui/coliseu/', 'assets/ui/pvp-results/'))) if sys.argv[1] == 'extras' else ()
     catalog = build_catalog(root, extra_files=extra_files)
     payload = b''.join((root / unit[0]).read_bytes() for unit in catalog['units'])
     print(json.dumps({

@@ -2,6 +2,15 @@
 
 Acesse **Modos de Jogo → Guerra dos Reinos → East Blue** no jogo online. Durante a preparação, use **Entrar na preparação** com cada personagem e inscreva a tripulação com o capitão. A lista do capitão permite escolher o elenco e exibe os retratos dos participantes. A aba **Classificação** reúne a lista de tripulações, o domínio confirmado, as alianças e os benefícios. O painel abre a ilha por clique, clique direito ou toque. Em telas menores, a gaveta de detalhes abre ao selecionar uma ilha e pode ser recolhida. Durante um confronto, a arena aparece acima das ordens estratégicas.
 
+## Apresentação do resultado dos confrontos
+
+Cada batalha acompanhada pelo personagem apresenta vitória ou derrota somente
+depois do registro definitivo do servidor. O lado real do combatente determina
+o resultado, inclusive quando ele apoia uma tripulação aliada. A saída da arena
+ou a perda da vida, isoladamente, não define o vencedor. Confrontos anulados ou
+sem atacantes não disparam derrota, e consultar registros antigos não repete o
+efeito. A classificação final da edição continua disponível na aba existente.
+
 ## Operação
 
 O calendário usa `America/Sao_Paulo`. Em cada sábado, a preparação abre às 13h45, as ordens abrem às 14h, a fila fecha às 14h30 e a edição publica o resultado às 14h34. O identificador é a data do sábado em Brasília. A migração `0096_kingdom_war.sql` deve ser aplicada antes de ligar o servidor atualizado.

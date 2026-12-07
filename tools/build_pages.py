@@ -47,6 +47,7 @@ web_files += ['dressrosa-colosseum.js', 'dressrosa-colosseum-map-data.js',
               'dressrosa-colosseum-data.js', 'dressrosa-colosseum-terrain.js',
               'dressrosa-colosseum-world.js']
 web_files += ['coliseu-rules.js', 'coliseu-arena.js', 'coliseu-ui.js', 'coliseu.css']
+web_files += ['pvp-result.js', 'pvp-result-events.js', 'pvp-result.css']
 web_files += ['impel-down-living-data.js', 'impel-down-living-terrain.js', 'impel-down-living.js']
 web_files += ['baratie-living-data.js', 'baratie-living.js']
 web_files += ['enies-living-data.js', 'enies-living.js']
@@ -131,6 +132,10 @@ def version_asset(match):
         return match.group(0)
     if relative not in asset_versions:
         digest = hashlib.sha256(source.read_bytes())
+        if relative == 'pvp-result.js':
+            for image in sorted((ROOT / 'assets/ui/pvp-results').glob('*')):
+                if image.suffix in ('.gif', '.png'):
+                    digest.update(image.name.encode() + b'\0' + image.read_bytes())
         if relative == 'sprite-combat-v2.js':
             digest.update((ROOT / 'sprite-combat-v2-data.js').read_bytes())
             digest.update((ROOT / 'dungeon-boss-art-data.js').read_bytes())
@@ -170,6 +175,7 @@ for folder in ['assets', 'icones_menu_pirata']:
         'assets/ui/inventory-hd/frame-v2-source.png', 'assets/ui/inventory-hd/source-kit.png',
         'assets/dressrosa-colosseum/source',
         'assets/ui/coliseu/source',
+        'assets/ui/pvp-results/source',
     }
     # These old faction sheets and empty paper-doll manifests have no game
     # consumers. Keep source/history, and export only for explicit reviews.

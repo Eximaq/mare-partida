@@ -74,7 +74,7 @@ function html(battle){
   }
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coliseu — teste visual local</title><link rel="icon" href="data:,">
   <style>*{box-sizing:border-box}body{margin:0;background:#080b10;color:#e9e3d7;font:15px system-ui,sans-serif;padding:16px}main{max-width:1180px;margin:auto;border:1px solid #b1904d;background:#13151bdc;border-radius:12px;overflow:hidden}header{padding:17px 22px;border-bottom:1px solid #b1904d66;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font:700 24px Georgia,serif;margin:0;color:#e4ce96}small{font-size:12px;color:#bbb8b2}canvas{display:block;width:100%;height:min(65vh,660px);background:#17252b}footer{padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}button{font:600 13px system-ui;color:#ead7a4;border:1px solid #9a7c46;background:#22212b;border-radius:5px;padding:10px 12px;cursor:pointer}button:focus-visible{outline:2px solid #fff8d4}#status{flex:1 0 190px;color:#c6c4bf;font-size:13px}.rule{font-size:12px;color:#aaa9a6;padding:0 16px 16px;margin:0}@media(max-width:500px){body{padding:8px}header{padding:14px;display:block}h1{font-size:20px}header small{display:block;margin-top:8px}canvas{height:54vh}footer{padding:10px}button{padding:10px}}
-  </style><main><header><h1>Liga do Coliseu</h1><small>Coliseu de Dressrosa · Combate automático</small></header><canvas id="arena" aria-label="Reprodução do combate automático"></canvas><footer><span id="status" role="status">Preparando a arena…</span><button id="play">Assistir</button><button id="pause">Pausar reprodução</button><button id="speed">2×</button><button id="camera">Visão geral</button><button id="replay">Rever</button></footer><p class="rule">Reprodução local de teste. Os controles alteram somente a visualização.</p></main>
+  </style><main><header><h1>Liga do Coliseu</h1><small>Coliseu de Dressrosa · Combate automático</small></header><canvas id="arena" aria-label="Reprodução do combate automático"></canvas><footer><span id="status" role="status">Preparando a arena…</span><button id="play">Assistir</button><button id="pause">Pausar reprodução</button><button id="speed">2×</button><button id="replay">Rever</button></footer><p class="rule">Reprodução local de teste. Os controles alteram somente a visualização.</p></main>
   ${modules.map(file=>'<script src="/'+file+'"></script>').join('')}
   <script>const battle=${JSON.stringify(battle).replace(/</g,'\\u003c')};
   window.qa={ended:0,before:JSON.stringify(battle),battle,formDraws:[],fruitLayers:[],auras:[]};
@@ -88,7 +88,7 @@ function html(battle){
   const viewer=qa.viewer=MareColiseuArena.create({canvas:document.querySelector('#arena'),onState(s){qa.state=s;status.textContent=s.error||(s.loading?'Preparando a arena…':s.complete?({win:'Vitória',loss:'Derrota',draw:'Empate'}[battle.result])+' · '+battle.pointDelta+' pontos':(s.elapsedMs/1000).toFixed(1)+' / '+(s.durationMs/1000).toFixed(1)+' s');},onEnded(){qa.ended++;}});
   viewer.load(battle).then(()=>qa.loaded=true).catch(e=>{qa.error=e.message;status.textContent=e.message;});
   document.querySelector('#play').onclick=()=>viewer.play();document.querySelector('#pause').onclick=()=>viewer.pause();
-  document.querySelector('#speed').onclick=()=>viewer.setSpeed(2);document.querySelector('#camera').onclick=()=>viewer.setCamera(viewer.snapshot().camera==='duel'?'overview':'duel');
+  document.querySelector('#speed').onclick=()=>viewer.setSpeed(2);
   document.querySelector('#replay').onclick=()=>{viewer.seek(0);viewer.play();};</script></html>`;
 }
 
@@ -141,7 +141,7 @@ async function main(){
         canvas:document.querySelector('canvas').getBoundingClientRect().width}));
       assert(geometry.page<=geometry.width,'viewport has no horizontal overflow');
       assert(geometry.canvas>=300&&geometry.canvas<=viewport.width);
-      await page.screenshot({path:path.join(output,viewport.width<500?'introduction-mobile.png':'introduction-desktop.png')});
+      await page.screenshot({path:path.join(output,viewport.width<500?'combat-start-mobile.png':'combat-start-desktop.png')});
       await page.locator('#play').click();
       await page.waitForFunction(()=>qa.viewer.snapshot().elapsedMs>=400);
       await page.locator('#pause').click();
@@ -159,7 +159,7 @@ async function main(){
       }
       await page.evaluate(fruit=>{
         const cast=qa.battle.frames.find(f=>f.actors.some(a=>a.id==='qa-pirate'&&(fruit?a.pose?.special:a.pose?.skillIndex!=null)));
-        qa.viewer.seek(Math.min(qa.battle.durationMs-1,cast.atMs+200));qa.viewer.setCamera('duel');
+        qa.viewer.seek(Math.min(qa.battle.durationMs-1,cast.atMs+200));
       },fruitAppearance);
       const poses=await page.evaluate(()=>({luffy:MareLuffyVisual.snapshot().last,coby:MareCobyVisual.snapshot().last}));
       assert(!poses.luffy?.held&&!poses.coby?.held,'recorded attack and walk clips must be prepared before playback');
@@ -191,8 +191,6 @@ async function main(){
         views.push({fruitForms:shown.forms.slice(-4),fruitLayers:shown.layers.slice(-4),unarmed});
       }
       await page.screenshot({path:path.join(output,viewport.width<500?'combat-mobile.png':'combat-desktop.png')});
-      await page.locator('#camera').click();
-      await page.screenshot({path:path.join(output,viewport.width<500?'overview-mobile.png':'overview-desktop.png')});
       await page.locator('#speed').click();await page.locator('#play').click();
       await page.waitForFunction(()=>qa.ended===1,null,{timeout:Math.max(10000,Math.ceil(battle.durationMs/2)+5000)});
       assert.equal(await page.evaluate(()=>qa.before===JSON.stringify(qa.battle)),true,'server replay remains immutable');
@@ -200,7 +198,7 @@ async function main(){
       await page.locator('#replay').click();await page.waitForFunction(()=>qa.viewer.snapshot().elapsedMs>=200);
       await page.evaluate(()=>qa.viewer.dispose());
       assert.equal(await page.evaluate(()=>qa.viewer.snapshot().ready),false);
-      views.push({viewport,geometry,actualSprites:true,pause:true,speed:true,camera:true,replay:true,dispose:true});
+      views.push({viewport,geometry,actualSprites:true,pause:true,speed:true,combatCamera:true,replay:true,dispose:true});
       await context.close();
     }
     assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);

@@ -84,12 +84,26 @@ test('duel camera contains both participants and stays inside the Dressrosa worl
   assert(camera.scale>=.4,'characters stay legible while in melee');
 });
 
-test('the automatic camera introduction starts on the complete arena and approaches the duel without moving fighters',()=>{
+test('a close duel keeps readable sprites and both fighters on mobile at standard and retina density',()=>{
+  const map={width:3072,height:2304},actors=replay().frames[1].actors;
+  for(const pixelRatio of [1,2]){
+    const camera=V.cameraFor(map,{width:390*pixelRatio,height:734*pixelRatio,pixelRatio},actors);
+    assert(96*camera.scale/pixelRatio>=80,'human sprites occupy at least 80 CSS pixels while fighting close together');
+    for(const actor of actors){
+      assert(actor.hero.x-70>=camera.x&&actor.hero.x+70<=camera.x+camera.width,'each fighter has room to animate at both sides');
+      assert(actor.hero.y-160>=camera.y&&actor.hero.y+40<=camera.y+camera.height,'names and feet remain within the playfield');
+    }
+  }
+  const desktop=V.cameraFor(map,{width:1440,height:878},actors);
+  assert(96*desktop.scale>=140,'desktop presentation gives the duel more prominence than the empty floor');
+});
+
+test('the camera focuses the fighters from frame zero and cannot enter a panoramic mode',()=>{
   const map={width:3072,height:2304},viewport={width:1100,height:620},actors=replay().frames[1].actors;
-  const overview=V.cameraFor(map,viewport,actors,'overview'),start=V.cameraFor(map,viewport,actors,'duel',0);
-  assert.deepEqual(start,overview);
-  const middle=V.cameraFor(map,viewport,actors,'duel',.5),end=V.cameraFor(map,viewport,actors,'duel',1);
-  assert(start.scale<middle.scale&&middle.scale<end.scale);
+  const start=V.cameraFor(map,viewport,actors,'duel',0),end=V.cameraFor(map,viewport,actors,'duel',1);
+  assert.deepEqual(start,end,'the initial frame must already be at the combat scale');
+  assert.deepEqual(V.cameraFor(map,viewport,actors,'overview'),end,'legacy overview arguments cannot widen the camera');
+  assert(start.scale>=1,'melee sprites are never reduced below native size on desktop');
   assert.equal(actors[0].hero.x,1450);
 });
 
@@ -170,14 +184,23 @@ test('simultaneous damage labels remain separate when the two fighters meet in m
   }finally{viewer.dispose();}
 });
 
-test('the duel framing retains a recognizable arena edge instead of filling the screen with floor',()=>{
+test('combat framing favors the fighters and preserves headroom without reserving the distant rim',()=>{
   const map={width:3072,height:2304,arena:{cx:1536,cy:1180,rx:1088,ry:480}},actors=replay().frames[1].actors;
-  for(const viewport of [{width:1366,height:760},{width:390,height:600}]){
-    const camera=V.cameraFor(map,viewport,actors,'duel',1);
-    assert(camera.y<700,'the northern platform edge at y=700 remains visible');
-    assert(camera.y+camera.height>=1360,'there is room below both actors and their effects');
-    for(const actor of actors){assert(actor.hero.x>camera.x&&actor.hero.x<camera.x+camera.width);}
-  }
+  const camera=V.cameraFor(map,{width:1100,height:620},actors);
+  assert(camera.y>700,'the distant northern rim must not force a zoom out');
+  assert(camera.y<=980&&camera.y+camera.height>=1300,'there is room for sprites, names and effects');
+  for(const actor of actors)assert(actor.hero.x>camera.x&&actor.hero.x<camera.x+camera.width);
+});
+
+test('the battle HUD exposes only health already reached by the replay and clears on disposal',async()=>{
+  const h=controllerHarness(),viewer=V.create(h.options);
+  try{
+    await viewer.load(replay());viewer.seek(250);
+    assert.deepEqual(viewer.snapshot().fighters,[{id:'a',name:'Coruja',factionId:undefined,hp:100,maxHP:100},{id:'b',name:'Aurora',factionId:undefined,hp:100,maxHP:100}]);
+    viewer.seek(700);
+    assert.equal(viewer.snapshot().fighters[0].hp,75);
+    viewer.dispose();assert.deepEqual(viewer.snapshot().fighters,[]);
+  }finally{viewer.dispose();}
 });
 
 async function withPresentation(overrides,run){

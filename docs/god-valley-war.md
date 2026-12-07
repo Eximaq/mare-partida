@@ -2,6 +2,15 @@
 
 God Valley é um modo online com inscrição, combate entre jogadores, recompensa e loja controlados pelo servidor. Cada sala recebe **20 jogadores, cinco por facção**, e pode coexistir com outras salas da mesma edição diária. O nome exibido é **God Valley**; o identificador interno do mapa continua `good-valley`, preservando o mapa integrado no PR #438.
 
+## Apresentação do resultado
+
+Ao encerrar uma sala em que o personagem acompanhou o combate, a interface
+apresenta o resultado da sua facção com o efeito compartilhado de PvP.
+O placar final do servidor define o resultado: facções empatadas no maior
+placar positivo vencem, conforme a regra de recompensas; uma sala sem pontos
+tem resultado neutro. Mortes com renascimento, saída voluntária e cancelamento
+não disparam derrota. Consultar uma edição já encerrada não repete a animação.
+
 ## Funcionamento diário
 
 Todos os horários usam `America/Sao_Paulo` e o relógio do servidor.

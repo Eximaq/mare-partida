@@ -1,0 +1,53 @@
+/* Shared one-shot result: native top layer, above both arena and war dialogs. */
+dialog.pvp-result {
+  --pvp-accent:#8ff1a3;
+  --pvp-haze:#43cf7724;
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:24px;
+  border:0;
+  color:#f4efdc;
+  background:radial-gradient(ellipse at center,var(--pvp-haze),transparent 65%);
+  overflow:auto;
+  overscroll-behavior:contain;
+  text-align:center;
+  font-family:var(--kaizoku-body,'Noto Sans',sans-serif);
+}
+.pvp-result[open] { display:grid; place-items:center; }
+.pvp-result::backdrop { background:#02070bd9; animation:pvp-result-dim .3s ease-out both; }
+.pvp-result[data-outcome=loss] { --pvp-accent:#f87878; --pvp-haze:#9b23351f; }
+.pvp-result[data-outcome=loss]::backdrop { animation-duration:.45s; background:#030508e6; }
+.pvp-result[data-outcome=draw] { --pvp-accent:#dcc28c; --pvp-haze:#ac8b3c12; }
+.pvp-result-content { width:min(100%,1000px); margin:auto; animation:pvp-result-reveal .3s ease-out both; }
+.pvp-result-mode { margin:0 0 -10px; color:#d7c79f; font-size:clamp(13px,1.6vw,16px); font-weight:600; }
+.pvp-result-frame { position:relative; display:grid; place-items:center; width:100%; min-height:130px; aspect-ratio:16/7; }
+.pvp-result-art { display:block; grid-area:1/1; width:100%; height:auto; max-height:56dvh; object-fit:contain; visibility:hidden; }
+.pvp-result[data-art=ready] .pvp-result-art { visibility:visible; }
+.pvp-result h2 { grid-area:1/1; color:var(--pvp-accent); margin:0; font:900 clamp(42px,8.8vw,104px)/1.15 var(--kaizoku-heading,'Bitter',Georgia,serif); letter-spacing:.035em; text-shadow:0 3px 2px #000,0 0 35px var(--pvp-haze); }
+.pvp-result[data-art=ready] h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.pvp-result-detail { margin:-5px auto 22px; max-width:38em; color:#e4e2d8; font-size:clamp(14px,1.7vw,18px); line-height:1.4; overflow-wrap:anywhere; }
+.pvp-result .pvp-result-continue { min-width:144px; min-height:44px; padding:10px 27px; border:1px solid #b8a16c94; border-radius:4px; color:#f3e4c1; background:linear-gradient(#312a20d9,#141718e8); font:700 14px var(--kaizoku-body,'Noto Sans',sans-serif); cursor:pointer; }
+.pvp-result .pvp-result-continue:hover { border-color:#e0c27d; background:#453923; }
+.pvp-result .pvp-result-continue:focus-visible { outline:2px solid #f5df9f; outline-offset:4px; }
+@keyframes pvp-result-dim { from { opacity:0; } to { opacity:1; } }
+@keyframes pvp-result-reveal { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:600px) {
+  dialog.pvp-result { padding:18px 8px; }
+  .pvp-result-mode { margin-bottom:8px; }
+  .pvp-result-frame { min-height:150px; }
+  .pvp-result-detail { margin:12px 14px 24px; }
+}
+@media(max-height:500px) and (min-width:601px) {
+  dialog.pvp-result { padding:10px 20px; }
+  .pvp-result-frame { min-height:100px; max-height:58dvh; }
+  .pvp-result-detail { margin:2px auto 12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .pvp-result-content,.pvp-result::backdrop { animation:none; }
+}

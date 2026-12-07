@@ -105,12 +105,15 @@
   if(!menu||!doc.getElementById('goodValleyMenu'))return;
   const dialog=doc.createElement('dialog');dialog.id='godValleyDialog';dialog.className='gv-dialog';dialog.setAttribute('aria-labelledby','godValleyTitle');doc.body.append(dialog);
   const hud=doc.createElement('aside');hud.id='godValleyWarHUD';hud.hidden=true;hud.setAttribute('aria-label','Placar de God Valley');doc.body.append(hud);
-  let session=null,unsubscribe=null,tab='war',busy=false,message='',signature='',hudSignature='',timer=null,nextRead=0,serverAt=0,readAt=0,lastStamp=null;
+  let session=null,unsubscribe=null,tab='war',busy=false,message='',signature='',hudSignature='',timer=null,nextRead=0,serverAt=0,readAt=0,lastStamp=null,observedCharacter=null;
+  const resultTracker=root.MarePvpResultEvents?.createGodValleyTracker();
   const data=()=>session?.data?.online?.godValley??null;
   const state=()=>{const online=session?.data?.online,b=online?.battle;return {available:session?.available===true,controlled:session?.controlled===true,busy:busy||session?.busy,pending:!!session?.pending,factionId:online?.profile?.factionId??session?.data?.character?.factionId,mapId:online?.world?.mapId,hp:b?.hp,inEncounter:!!(b?.weeklyBossInstanceId||b?.partyInstanceId||b?.prison||b?.dungeon)};};
   const now=()=>serverAt?serverAt+performance.now()-readAt:Date.now();
   function countdowns(){for(const element of [dialog,hud].flatMap(parent=>[...parent.querySelectorAll('[data-god-valley-countdown]')])){const until=Date.parse(element.dataset.godValleyCountdown);if(!Number.isFinite(until))continue;const seconds=Math.max(0,Math.ceil((until-now())/1000));element.textContent='Encerra em '+Math.floor(seconds/60)+'min '+String(seconds%60).padStart(2,'0')+'s';}}
   function refresh(){
+   const character=session?.data?.character?.id;
+   if(observedCharacter!==character){root.MarePvpResult?.dismiss({host:dialog});observedCharacter=character;}
    const d=data(),s=state();if(d?.serverNow!==lastStamp&&Number.isFinite(Date.parse(d?.serverNow))){lastStamp=d.serverNow;serverAt=Date.parse(lastStamp);readAt=performance.now();}
    const hudHtml=combat(d,s);hud.hidden=!hudHtml;if(hudHtml!==hudSignature){hud.innerHTML=hudHtml;hudSignature=hudHtml;}
    if(dialog.open){const html=render(d,s,tab,now());if(html!==signature){const focus=doc.activeElement?.dataset,details=dialog.querySelector('details')?.open,scroll=dialog.scrollTop;dialog.dataset.view=tab;dialog.innerHTML=html;signature=html;dialog.scrollTop=scroll;if(details)dialog.querySelector('details')?.setAttribute('open','');if(focus){const selector=focus.godValleyTab?'[data-god-valley-tab="'+focus.godValleyTab+'"]':focus.godValleyBuy?'[data-god-valley-buy="'+focus.godValleyBuy+'"]':focus.godValleyOp?'[data-god-valley-op="'+focus.godValleyOp+'"]':null;if(selector)dialog.querySelector(selector)?.focus({preventScroll:true});}}
@@ -119,6 +122,8 @@
    countdowns();
    if((dialog.open||!hud.hidden)&&timer===null)timer=root.setInterval(tick,1000);
    if(!dialog.open&&hud.hidden&&timer!==null){root.clearInterval(timer);timer=null;}
+   const outcome=resultTracker?.update(d,character);
+   if(outcome)root.MarePvpResult?.show({...outcome,host:dialog});
   }
   function connect(){if(session===root.MareGameSession)return;unsubscribe?.();session=root.MareGameSession??null;lastStamp=null;serverAt=0;unsubscribe=session?.subscribe(refresh);refresh();}
   async function read(){try{await session?.read();}catch{if(dialog.open){message='Não foi possível atualizar. Confira a conexão.';refresh();}}}
@@ -137,11 +142,11 @@
   dialog.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled)return;if(button.hasAttribute('data-god-valley-close'))return dialog.close();if(button.dataset.godValleyTab){tab=button.dataset.godValleyTab;message='';refresh();dialog.querySelector('[data-god-valley-tab="'+tab+'"]')?.focus();return;}if(button.dataset.godValleyBuy)return void send({op:'buy',branch:button.dataset.godValleyBuy});if(button.dataset.godValleyOp)void send({op:button.dataset.godValleyOp});});
   dialog.addEventListener('keydown',event=>{if(!event.target.matches('[role="tab"]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();tab=event.key==='Home'?'war':event.key==='End'?'shop':tab==='war'?'shop':'war';refresh();dialog.querySelector('[data-god-valley-tab="'+tab+'"]')?.focus();});
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
-  dialog.addEventListener('close',()=>{refresh();trigger?.focus({preventScroll:true});});
+  dialog.addEventListener('close',()=>{root.MarePvpResult?.dismiss({host:dialog});refresh();trigger?.focus({preventScroll:true});});
   hud.addEventListener('click',event=>{if(event.target.closest('[data-god-valley-open]'))open();});
   trigger?.addEventListener('click',connect);
   doc.addEventListener('visibilitychange',()=>{if(!doc.hidden&&(dialog.open||!hud.hidden))void read();});
-  root.addEventListener('pagehide',()=>{if(timer!==null)root.clearInterval(timer);timer=null;unsubscribe?.();unsubscribe=null;session=null;});
+  root.addEventListener('pagehide',()=>{root.MarePvpResult?.dismiss({host:dialog});if(timer!==null)root.clearInterval(timer);timer=null;unsubscribe?.();unsubscribe=null;session=null;});
   root.addEventListener('pageshow',connect);connect();root.queueMicrotask(connect);
  }
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

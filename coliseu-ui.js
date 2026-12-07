@@ -196,9 +196,10 @@
         if(!current(ticket))return null;
         if(!recorded)throw new Error('missing replay');
         battle=recorded;
+        let resultsShown=0;
         const candidate=createViewer({onState:next=>{if(current(ticket))publish({viewer:next||{},complete:next?.elapsedMs<next?.durationMs?false:state.complete});},onEnded:()=>{
-          if(!current(ticket)||state.phase!=='watching'||state.complete)return;
-          publish({complete:true});onResult(recorded);
+          if(!current(ticket)||state.phase!=='watching'||state.complete||!state.viewer.ready||!Number.isFinite(state.viewer.durationMs)||state.viewer.durationMs<=0||!Number.isFinite(state.viewer.elapsedMs)||state.viewer.elapsedMs<state.viewer.durationMs)return;
+          publish({complete:true});onResult(recorded,{replay:resultsShown++>0});
         }});
         viewer=candidate;
         const loaded=await candidate.load(recorded);
@@ -240,11 +241,11 @@
       '<div class="coliseu-message" role="status" aria-live="polite" hidden></div><div class="coliseu-content" id="coliseuContent" role="tabpanel" aria-labelledby="coliseuTab-arena"></div>';
     const shield=doc.createElement('div');shield.className='coliseu-input-shield';shield.hidden=true;shield.setAttribute('aria-hidden','true');
     const viewerPanel=doc.createElement('section');viewerPanel.id='coliseuBattleStage';viewerPanel.className='coliseu-viewer coliseu-battle-stage';viewerPanel.hidden=true;viewerPanel.tabIndex=-1;viewerPanel.setAttribute('role','dialog');viewerPanel.setAttribute('aria-modal','true');viewerPanel.setAttribute('aria-label','Combate no Coliseu de Dressrosa');
-    viewerPanel.innerHTML='<header><h3>Coliseu de Dressrosa</h3><p data-coliseu-view-status role="status"></p>'+op('dismiss','×',' class="coliseu-stage-close" aria-label="Fechar visualização e voltar ao jogo"')+'</header><canvas width="1440" height="900" aria-label="Reprodução do combate do Coliseu">Acompanhe as barras de vida e o resultado do combate abaixo.</canvas><footer><p data-coliseu-replay-result aria-live="polite"></p><div class="coliseu-view-controls">'+op('pause','Pausar visualização')+op('speed','Velocidade 1×')+op('camera','Visão da arena')+op('restart','Rever do início')+op('back','Voltar à Liga')+'</div></footer>';
+    viewerPanel.innerHTML='<header class="coliseu-stage-header" aria-label="Coliseu de Dressrosa"><section class="coliseu-combatant" data-coliseu-fighter="0" aria-label="Seu personagem"></section><div class="coliseu-match-clock"><h3>Coliseu</h3><p data-coliseu-view-status role="timer" aria-live="off"></p></div><section class="coliseu-combatant is-rival" data-coliseu-fighter="1" aria-label="Adversário"></section>'+op('dismiss','×',' class="coliseu-stage-close" aria-label="Fechar visualização e voltar ao jogo"')+'</header><canvas width="1440" height="900" aria-label="Reprodução do combate do Coliseu">Acompanhe as barras de vida no topo e o resultado do combate abaixo.</canvas><footer><p data-coliseu-replay-result aria-live="polite"></p><div class="coliseu-view-controls">'+op('pause','Pausar',' aria-label="Pausar visualização"')+op('speed','1×',' aria-label="Alterar velocidade da visualização, atual 1 vez"')+op('restart','Rever',' aria-label="Rever combate do início"')+op('back','Voltar à Liga')+'</div></footer>';
     const status=doc.createElement('section');status.className='coliseu-match-status';status.hidden=true;status.setAttribute('role','dialog');status.setAttribute('aria-modal','true');status.setAttribute('aria-label','Busca de adversário');
     status.innerHTML=op('dismiss','×',' class="coliseu-status-close" aria-label="Fechar acompanhamento da busca"')+'<div role="status" aria-live="polite"><button type="button" class="coliseu-search-button" disabled tabindex="-1"><span class="coliseu-search-spinner" aria-hidden="true"></span><span data-coliseu-search-label>Procurando adversário</span></button><p data-coliseu-search-message></p></div>'+op('back','Voltar à Liga',' class="coliseu-status-return" hidden');
     doc.body.append(dialog,shield,viewerPanel,status);
-    const content=dialog.querySelector('.coliseu-content'),season=dialog.querySelector('[data-coliseu-season]'),message=dialog.querySelector('.coliseu-message'),canvas=viewerPanel.querySelector('canvas');
+    const content=dialog.querySelector('.coliseu-content'),season=dialog.querySelector('[data-coliseu-season]'),message=dialog.querySelector('.coliseu-message'),canvas=viewerPanel.querySelector(':scope > canvas');
     let tab='arena',faction='all',page=1,observed=null,observedSession=null,subscription=null,unsubscribe=null,poll=null,clockTick=null,portraitRenderer=null,portraitPainter=null,portraitFrame=0,lastMarkup='',lastPhase='idle';
     const portraitPending=new Set(),portraitReady=new Set();
     const viewedKey='mare-coliseu-viewed-v1';let revealedMatches=[];
@@ -256,8 +257,11 @@
     }
     const session=()=>root.MareGameSession;
     const controller=createController({onChange:paint});
-    const presentation=createPresentation({controller,session,createViewer:options=>root.MareColiseuArena.create({...options,canvas}),onState:paintPresentation,onResult:battle=>{
-      rememberResult(battle.id);paintResult(battle);void controller.read(faction);
+    const presentation=createPresentation({controller,session,createViewer:options=>root.MareColiseuArena.create({...options,canvas}),onState:paintPresentation,onResult:(battle,options)=>{
+      const replay=options.replay||revealedMatches.includes(battle.id);
+      rememberResult(battle.id);paintResult(battle);
+      root.MarePvpResult?.show({key:'coliseu:'+session()?.data?.character?.id+':'+battle.id,outcome:battle.result,mode:'Liga do Coliseu',detail:signed(battle.pointDelta)+' pontos',host:viewerPanel,replay});
+      void controller.read(faction);
     }});
     function paintSeason(){
       const current=controller.data?.season;season.hidden=!current;
@@ -280,15 +284,16 @@
       for(const button of dialog.querySelectorAll('[data-coliseu-faction]'))button.disabled=controller.sending;
     }
     function paintPortraits(){
-      if(!dialog.open||!controller.data||!root.MareSocialUI?.createPortraits||!root.MarePaperDoll96Lobby)return;
+      if((!dialog.open&&viewerPanel.hidden)||!root.MareSocialUI?.createPortraits||!root.MarePaperDoll96Lobby)return;
       const data=controller.data;
       portraitPainter??=root.MareSocialUI.createPortraits((ctx,player,{x,y})=>{
-        portraitRenderer??=root.MarePaperDoll96Lobby.create({sharedLobby:true,onChange:()=>{if(!portraitFrame&&dialog.open)portraitFrame=root.requestAnimationFrame(()=>{portraitFrame=0;paintPortraits();});}});
+        portraitRenderer??=root.MarePaperDoll96Lobby.create({sharedLobby:true,onChange:()=>{if(!portraitFrame&&(dialog.open||!viewerPanel.hidden))portraitFrame=root.requestAnimationFrame(()=>{portraitFrame=0;paintPortraits();});}});
         return portraitRenderer.draw(ctx,root.MarePaperDoll96Lobby.portraitPlayer({...player,preferences:{hideHeadgear:player.hideHeadgear}}),{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
       });
-      for(const target of content.querySelectorAll('[data-coliseu-portrait]')){
+      const targets=[...(dialog.open?content.querySelectorAll('[data-coliseu-portrait]'):[]),...(!viewerPanel.hidden?viewerPanel.querySelectorAll('[data-coliseu-portrait]'):[])];
+      for(const target of targets){
         const kind=target.dataset.portraitKind;
-        const p=kind==='history'?data.history?.find(r=>r.id===target.dataset.portraitMatch)?.opponent:kind==='ranking'?data.ranking?.find(r=>r.id===target.dataset.coliseuPortrait):data.self;
+        const p=kind==='battle'?presentation.battle?.actors?.find(actor=>actor.id===target.dataset.coliseuPortrait):kind==='history'?data?.history?.find(r=>r.id===target.dataset.portraitMatch)?.opponent:kind==='ranking'?data?.ranking?.find(r=>r.id===target.dataset.coliseuPortrait):data?.self;
         if(!p)continue;
         const actor=root.MarePaperDoll96Lobby.portraitPlayer({...p,preferences:{hideHeadgear:p.hideHeadgear}});
         const complete=root.MareVisualCompletoRenderer,key=JSON.stringify([actor.classId,actor.appearance96,actor.equipment,actor.cosmetics,actor.hideHeadgear]);
@@ -324,13 +329,31 @@
     }
     function paintViewer(state){
       canvas.classList.toggle('is-pending',!state?.ready);canvas.setAttribute('aria-hidden',String(!state?.ready));
-      const elapsed=whole(state?.elapsedMs/1000),duration=whole(state?.durationMs/1000);
-      viewerPanel.querySelector('[data-coliseu-view-status]').textContent=state?.error||elapsed+' / '+duration+' s';
-      viewerPanel.querySelector('[data-coliseu-op="pause"]').textContent=state?.playing?'Pausar visualização':'Continuar visualização';
-      viewerPanel.querySelector('[data-coliseu-op="speed"]').textContent='Velocidade '+(state?.speed||1)+'×';
-      viewerPanel.querySelector('[data-coliseu-op="camera"]').textContent=state?.introduction||state?.camera==='overview'?'Focar combate':'Visão da arena';
-      for(const b of viewerPanel.querySelectorAll('button'))if(!['back','dismiss'].includes(b.dataset.coliseuOp))b.disabled=!state?.ready;
+      const elapsed=whole(state?.elapsedMs/1000),duration=whole(state?.durationMs/1000),clock=viewerPanel.querySelector('[data-coliseu-view-status]');
+      const time=value=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+      clock.textContent=state?.error?'—':time(elapsed);clock.title=state?.error||time(elapsed)+' / '+time(duration);
+      clock.setAttribute('aria-label',state?.error||elapsed+' de '+duration+' segundos');
+      let portraitsChanged=false;
+      for(const [index,slot] of [...viewerPanel.querySelectorAll('[data-coliseu-fighter]')].entries()){
+        const fighter=state?.fighters?.[index];
+        if(!fighter){if(slot.dataset.fighterId){slot.replaceChildren();delete slot.dataset.fighterId;}continue;}
+        if(slot.dataset.fighterId!==fighter.id){
+          slot.dataset.fighterId=fighter.id;slot.innerHTML=portrait(fighter,'battle')+'<div class="coliseu-combatant-info"><strong data-fighter-name></strong><div class="coliseu-combatant-life" role="meter" aria-label="Vida" aria-valuemin="0"><i></i></div><small data-fighter-health></small></div>';portraitsChanged=true;
+        }
+        const name=slot.querySelector('[data-fighter-name]'),hp=slot.querySelector('.coliseu-combatant-life');
+        name.textContent=fighter.name;name.title=fighter.name;
+        hp.setAttribute('aria-valuemax',String(fighter.maxHP));hp.setAttribute('aria-valuenow',String(fighter.hp));hp.setAttribute('aria-label','Vida de '+fighter.name);
+        hp.querySelector('i').style.width=Math.max(0,Math.min(100,fighter.hp/fighter.maxHP*100))+'%';
+        slot.querySelector('[data-fighter-health]').textContent=fmt(fighter.hp)+' / '+fmt(fighter.maxHP);
+        slot.classList.toggle('is-defeated',fighter.hp<=0);
+      }
+      if(portraitsChanged||!viewerPanel.hidden&&viewerPanel.querySelector('[data-coliseu-portrait]:not([data-ready])'))paintPortraits();
+      const pause=viewerPanel.querySelector('[data-coliseu-op="pause"]'),speed=viewerPanel.querySelector('[data-coliseu-op="speed"]');
+      pause.textContent=state?.playing?'Pausar':'Continuar';pause.setAttribute('aria-label',pause.textContent+' visualização');
+      speed.textContent=(state?.speed||1)+'×';speed.setAttribute('aria-label','Alterar velocidade da visualização, atual '+(state?.speed||1)+' vezes');
+      for(const b of viewerPanel.querySelectorAll('[data-coliseu-op]'))if(!['back','dismiss'].includes(b.dataset.coliseuOp))b.disabled=!state?.ready;
     }
+
     function paintPresentation(next){
       const phase=next.phase,watching=phase==='watching',floating=['searching','loading','error'].includes(phase);
       if(phase!=='idle'&&dialog.open)dialog.close();
@@ -340,7 +363,8 @@
       status.querySelector('[data-coliseu-search-label]').textContent=phase==='searching'?'Procurando adversário':phase==='error'?'Desafio indisponível':'Entrando no Coliseu';
       status.querySelector('[data-coliseu-search-message]').textContent=next.error||'';
       status.querySelector('.coliseu-status-return').hidden=phase!=='error';
-      paintViewer(next.viewer);if(!next.complete)paintResult(null);
+      paintViewer(next.viewer);
+      if(!watching||!next.complete){paintResult(null);root.MarePvpResult?.dismiss({host:viewerPanel});}
       if(phase!==lastPhase){
         root.dispatchEvent(new Event('blur'));
         if(watching)viewerPanel.focus({preventScroll:true});
@@ -395,7 +419,6 @@
       if(operation==='claim')void controller.claim(b.dataset.season);
       if(operation==='pause'){if(viewerState.playing)viewer?.pause();else viewer?.play();}
       if(operation==='speed')viewer?.setSpeed(viewerState.speed===2?1:2);
-      if(operation==='camera')viewer?.setCamera(viewerState.introduction||viewerState.camera==='overview'?'duel':'overview');
       if(operation==='restart'){viewer?.seek(0);viewer?.play();}
       if(operation==='back')open();
       if(operation==='dismiss')close();
@@ -405,7 +428,7 @@
     // A focused control normally stops shortcuts at its surface. Capture also
     // covers focus restored to the document by the browser or another overlay.
     doc.addEventListener('keydown',event=>{
-      if(!presentation.active||viewerPanel.contains(event.target)||status.contains(event.target)||event.ctrlKey||event.metaKey||event.altKey||['F5','F12'].includes(event.key))return;
+      if(root.MarePvpResult?.isOpen()||!presentation.active||viewerPanel.contains(event.target)||status.contains(event.target)||event.ctrlKey||event.metaKey||event.altKey||['F5','F12'].includes(event.key))return;
       event.preventDefault();event.stopImmediatePropagation();
       if(event.key==='Escape'){close();return;}
       (viewerPanel.hidden?status:viewerPanel).querySelector('button:not(:disabled):not([hidden])')?.focus();

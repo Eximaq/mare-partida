@@ -67,3 +67,19 @@ test('restarting a completed visual replay hides its result until the end is rea
   callbacks.onState({ready:true,elapsedMs:0,durationMs:10000});
   assert.equal(view.state.complete,false,'the completed banner must not remain over a replay started from zero');
 });
+
+
+test('an early completion callback cannot reveal a result before the displayed replay finishes',async()=>{
+  const owner=session(),results=[];let callbacks;
+  const view=UI.createPresentation({session:()=>owner,controller:{replay:async()=>({id:'match',result:'win'})},onResult:(battle,options)=>results.push({battle,options}),createViewer:options=>{callbacks=options;return {load:async()=>true,play(){},dispose(){}};}});
+  await view.watch('match');callbacks.onState({ready:true,durationMs:10000});callbacks.onEnded();
+  assert.equal(results.length,0,'a missing playback clock cannot publish a result');
+  callbacks.onState({ready:true,elapsedMs:500,durationMs:10000});callbacks.onEnded();
+  assert.equal(results.length,0);assert.equal(view.state.complete,false);
+  callbacks.onState({ready:true,elapsedMs:10000,durationMs:10000});callbacks.onEnded();callbacks.onEnded();
+  assert.equal(results.length,1);assert.equal(results[0].options.replay,false);
+  callbacks.onState({ready:true,elapsedMs:0,durationMs:10000});
+  callbacks.onState({ready:true,elapsedMs:10000,durationMs:10000});callbacks.onEnded();
+  assert.equal(results.length,2);assert.equal(results[1].options.replay,true);
+  view.close();callbacks.onEnded();assert.equal(results.length,2);
+});
