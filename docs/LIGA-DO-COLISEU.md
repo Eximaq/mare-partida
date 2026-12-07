@@ -17,10 +17,13 @@ não cria adversários, placares ou recompensas fictícias.
 4. O servidor executa o combate de ambos automaticamente, usando o mesmo motor
    de combate PvP das outras atividades e a navegação do mapa de Dressrosa.
 5. Desafio, resultado, pontos e reprodução são persistidos na mesma transação.
-   A visualização ocupa a tela fora da janela de abas, começa com a visão da
-   arena e aproxima a câmera mantendo a arquitetura de Dressrosa visível.
+   A visualização ocupa a tela fora da janela de abas e começa com a câmera
+   próxima dos dois combatentes, sem panorama ou controle de ampliar o mapa.
    Ela acompanha a sequência real de posições, ataques, habilidades e vida.
-6. A luta permanece disponível na aba Histórico. Pausa, velocidade, câmera e
+   A barra superior reúne retratos, nomes, vida e cronômetro; os controles curtos
+   ficam no rodapé. Ao terminar a reprodução, vitória verde ou derrota vermelha
+   aparece sobre o cenário escurecido, com a animação compartilhada dos modos PvP.
+6. A luta permanece disponível na aba Histórico. Pausa, velocidade e
    repetição alteram somente a visualização.
 
 O defensor não precisa abrir o jogo nem sair da atividade em que está. A luta

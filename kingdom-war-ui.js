@@ -62,6 +62,7 @@
     const map=dialog.querySelector('.war-map'),orders=dialog.querySelector('.war-orders'),message=dialog.querySelector('.war-message'),result=dialog.querySelector('#kingdomWarRanking'),strategy=dialog.querySelector('#kingdomWarMap');
     const arena=dialog.querySelector('.war-arena'),canvas=arena.querySelector('canvas'),ctx=canvas.getContext('2d');
     const presentation=root.MareKingdomWarPresentation?.create();
+    const resultTracker=root.MarePvpResultEvents?.createKingdomWarTracker();
     let data=null,session=null,selected='loguetown',mode='',selectedIds=new Set(),sending=false,flight=null,received=0,refreshAfter=0,readyFor=null,openedArena=null,view='map',drawerExpanded=false;
     let priorMap='',priorOrders='',priorRank='',priorTeams='',doll=null,raf=0,portraitPainter=null,portraitRenderer=null,portraitFrame=0,actorPresentation=null;
     let preparingFor=null,cameraMode=root.matchMedia('(max-width: 600px)').matches?'follow':'overview',environmentPaused=false;
@@ -355,6 +356,8 @@
           }
         }
         render();
+        const outcome=resultTracker?.update(data,id);
+        if(outcome)root.MarePvpResult?.show({...outcome,host:dialog});
         await acknowledgeReady();
       }catch(error){if(dialog.open&&!data)message.textContent=errors[error.code]||'Entre no modo online para acompanhar a guerra.';}
       finally{flight=null;}
@@ -382,9 +385,9 @@
     let observed=null;
     function observeSession(){
       const s=root.MareGameSession,id=s?.data?.character?.id;
-      if(!id){observed=null;return;}
+      if(!id){if(observed)root.MarePvpResult?.dismiss({host:dialog});observed=null;resultTracker?.update(null,null);return;}
       if(id===observed)return;
-      pauseArena();observed=id;data=null;readyFor=null;openedArena=null;preparingFor=null;refreshAfter=0;
+      root.MarePvpResult?.dismiss({host:dialog});pauseArena();observed=id;data=null;readyFor=null;openedArena=null;preparingFor=null;refreshAfter=0;
       void read();
     }
     root.setInterval(observeSession,1000);
@@ -398,7 +401,7 @@
     };
     root.MareKingdomWarUI={open};
     entry.addEventListener('click',open);
-    dialog.addEventListener('close',()=>{pauseArena();entry.focus();doll?.retainPeers?.(new Set());});
+    dialog.addEventListener('close',()=>{root.MarePvpResult?.dismiss({host:dialog});pauseArena();entry.focus();doll?.retainPeers?.(new Set());});
     doc.addEventListener('visibilitychange',()=>{if(doc.hidden)pauseArena();else{requestArenaFrame();void acknowledgeReady();}});
     arena.querySelector('[data-war-arena-camera]').addEventListener('click',()=>{cameraMode=cameraMode==='follow'?'overview':'follow';paintArenaStatus();requestArenaFrame();});
     arena.querySelector('[data-war-arena-motion]').addEventListener('click',()=>{environmentPaused=!environmentPaused;if(environmentPaused)presentation?.pause(elapsed()/1000);paintArenaStatus();requestArenaFrame();});

@@ -108,24 +108,17 @@
     return {elapsedMs:time,durationMs:replay.durationMs,actors,events,complete,result:complete?replay.result:null};
   }
 
-  function cameraFor(map,viewport,actors,mode='duel',focusProgress=1){
+  function cameraFor(map,viewport,actors){
     const width=Math.max(1,finite(viewport.width,1)),height=Math.max(1,finite(viewport.height,1));
     const fit=Math.min(width/map.width,height/map.height);
-    let scale=fit,cx=map.width/2,cy=map.height/2;
-    if(mode!=='overview'&&actors.length){
-      const xs=actors.map(a=>a.hero.x),ys=actors.map(a=>a.hero.y);
-      const centerX=(Math.min(...xs)+Math.max(...xs))/2;
-      const halfWidth=Math.max(360,(Math.max(...xs)-Math.min(...xs))/2+200);
-      const northEdge=(map.arena?.cy??map.combatCenter?.y??map.height*.512)-(map.arena?.ry??480);
-      const minX=centerX-halfWidth,maxX=centerX+halfWidth;
-      // Keep Dressrosa's north rim/bridge in the combat frame. Tight, actor-only
-      // bounds cropped every architectural reference as soon as melee started.
-      const minY=Math.min(Math.min(...ys)-260,northEdge-140),maxY=Math.max(...ys)+180;
-      cx=(minX+maxX)/2;cy=(minY+maxY)/2;
-      scale=Math.max(fit,Math.min(width/(maxX-minX),height/(maxY-minY),.95*(viewport.pixelRatio||1)));
-      const focus=clamp(finite(focusProgress,1),0,1),ease=focus*focus*(3-2*focus);
-      scale=fit+(scale-fit)*ease;cx=map.width/2+(cx-map.width/2)*ease;cy=map.height/2+(cy-map.height/2)*ease;
-    }
+    const xs=actors.map(a=>a.hero.x),ys=actors.map(a=>a.hero.y);
+    // Follow the duel immediately. Distant architecture never dictates the zoom;
+    // the safety margin still includes both fighters, nameplates and effects.
+    const left=xs.length?Math.min(...xs):map.width/2,right=xs.length?Math.max(...xs):left;
+    const top=ys.length?Math.min(...ys):map.height/2,bottom=ys.length?Math.max(...ys):top;
+    const frameWidth=Math.max(420,right-left+240),frameHeight=Math.max(360,bottom-top+300);
+    const scale=Math.max(fit,Math.min(width/frameWidth,height/frameHeight,1.5*(viewport.pixelRatio||1)));
+    const cx=(left+right)/2,cy=(top+bottom)/2-40;
     const w=Math.min(map.width,width/scale),h=Math.min(map.height,height/scale);
     const x=clamp(cx-w/2,0,map.width-w),y=clamp(cy-h/2,0,map.height-h);
     return {x,y,width:w,height:h,scale,tx:(width-w*scale)/2-x*scale,ty:(height-h*scale)/2-y*scale};
@@ -138,12 +131,12 @@
     const requestFrame=options.requestFrame||root.requestAnimationFrame?.bind(root);
     const cancelFrame=options.cancelFrame||root.cancelAnimationFrame?.bind(root);
     const loadMap=options.loadMap||(()=>root.MareDressrosaColosseum?.load());
-    let battle=null,renderer=null,layout=null,doll=null,frameHandle=null,lastTime=null,elapsedMs=0,speed=1,camera='duel';
+    let battle=null,renderer=null,layout=null,doll=null,frameHandle=null,lastTime=null,elapsedMs=0,speed=1,lastSample=null;
     const fruitStates=new Map();let fruitClock=-Infinity;
-    let ready=false,loading=false,playing=false,error=null,disposed=false,generation=0,ended=false,painted=0,notificationAt=-Infinity,introduction=true;
-    const snapshot=()=>({ready,loading,playing,error,elapsedMs,durationMs:battle?.durationMs||0,speed,camera,
+    let ready=false,loading=false,playing=false,error=null,disposed=false,generation=0,ended=false,painted=0,notificationAt=-Infinity;
+    const snapshot=()=>({ready,loading,playing,error,elapsedMs,durationMs:battle?.durationMs||0,speed,
       battleId:battle?.id||null,complete:!!battle&&elapsedMs>=battle.durationMs,paintedActors:painted,
-      introduction:introduction&&camera==='duel'&&elapsedMs<Math.min(1600,(battle?.durationMs||0)*.2),
+      fighters:lastSample?.actors.map(({id,name,factionId,hp,maxHP})=>({id,name,factionId,hp,maxHP}))||[],
       renderer:renderer?.snapshot?.()||null});
     function notify(){options.onState?.(snapshot());}
     function cancel(){if(frameHandle!=null)cancelFrame?.(frameHandle);frameHandle=null;lastTime=null;}
@@ -262,10 +255,9 @@
     }
     function draw(){
       if(!ready||!battle||!renderer||disposed)return null;
-      const viewport=size(),sample=sampleReplay(battle,elapsedMs),introMs=Math.min(1600,battle.durationMs*.2);
+      const viewport=size(),sample=sampleReplay(battle,elapsedMs);lastSample=sample;
       if(sample.elapsedMs<fruitClock)fruitStates.clear();fruitClock=sample.elapsedMs;
-      const focus=introduction&&introMs>0?(elapsedMs/introMs-.4)/.6:1;
-      const cam=cameraFor(layout,viewport,sample.actors,camera,focus);
+      const cam=cameraFor(layout,viewport,sample.actors);
       ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);
       ctx.fillStyle='#111c21';ctx.fillRect(0,0,viewport.width,viewport.height);
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
@@ -295,7 +287,7 @@
     async function load(replay){
       if(disposed)throw Error('Visualizador do Coliseu descartado.');
       validateReplay(replay);const token=++generation;
-      cancel();playing=false;ready=false;loading=true;error=null;elapsedMs=0;ended=false;painted=0;introduction=true;
+      cancel();playing=false;ready=false;loading=true;error=null;elapsedMs=0;ended=false;painted=0;lastSample=null;
       fruitStates.clear();fruitClock=-Infinity;
       renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());
       battle=structuredClone(replay);notify();
@@ -366,7 +358,6 @@
     function pause(){playing=false;cancel();draw();notify();}
     function seek(value){if(!ready||disposed)return;elapsedMs=clamp(finite(value),0,battle.durationMs);lastTime=null;ended=false;draw();notify();}
     function setSpeed(value){if(value!==1&&value!==2)return;speed=value;lastTime=null;notify();}
-    function setCamera(value){if(!['duel','overview'].includes(value))return;camera=value;introduction=false;draw();notify();}
     function visibility(){lastTime=null;}
     function resize(){draw();}
     const observer=typeof root.ResizeObserver==='function'?new root.ResizeObserver(resize):null;
@@ -375,11 +366,11 @@
     function dispose(){
       if(disposed)return;disposed=true;generation++;cancel();playing=false;ready=false;loading=false;
       observer?.disconnect();document?.removeEventListener?.('visibilitychange',visibility);root.removeEventListener?.('resize',resize);
-      renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());doll?.clearWorldVisual?.();doll=null;battle=null;
+      renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());doll?.clearWorldVisual?.();doll=null;battle=null;lastSample=null;
       fruitStates.clear();
       ctx.clearRect(0,0,canvas.width,canvas.height);notify();
     }
-    return {load,play,pause,seek,setSpeed,setCamera,dispose,snapshot,draw};
+    return {load,play,pause,seek,setSpeed,dispose,snapshot,draw};
   }
 
   return {validateReplay,sampleReplay,cameraFor,create};

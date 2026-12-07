@@ -12,7 +12,7 @@ const rules=require('../coliseu-rules.js');
 const repo=path.resolve(__dirname,process.env.COLISEU_DIST==='1'?'../dist':'..');
 const output=path.resolve(process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-coliseu-flow'));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.cjs':'text/javascript; charset=utf-8',
-  '.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
+  '.css':'text/css; charset=utf-8','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.jpg':'image/jpeg','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
 
 function stateFor(battle){
   const [player,opponent]=battle.actors,points=battle.pointsBefore??0;
@@ -32,10 +32,10 @@ async function markup(){
   const modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','headgear-visibility.js','character-appearance.js',
     'luffy-animation.js','visual-completo-luffy.js','coby-animation.js','visual-completo-coby.js','visual-completo-renderer.js',
     'combat-vfx-data.js','combat-vfx.js','paper-doll-96-lobby.js','social-ui.js',...scripts.slice(start,end+1),
-    'fruit-body-aura.js','coliseu-arena.js','coliseu-ui.js'];
+    'fruit-body-aura.js','coliseu-arena.js','pvp-result.js','coliseu-ui.js'];
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Coliseu — integração local</title><link rel="icon" href="data:,">'+
-    ['ui-tokens.css','hud-event-theme.css','god-valley-war-ui.css','coliseu.css'].map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')+
+    ['ui-tokens.css','hud-event-theme.css','god-valley-war-ui.css','coliseu.css','pvp-result.css'].map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')+
     '<style>body{margin:0;background:#152125;color:#eadbb5;font:16px system-ui,sans-serif}#modesQuickMenu{padding:20px}button{cursor:pointer}</style>'+
     [...new Set(modules)].map(file=>'<script defer src="/'+file+'"></script>').join('')+
     '</head><body><button id="modesMenuTrigger">Modos</button><nav id="modesQuickMenu"></nav></body></html>';
@@ -100,13 +100,13 @@ async function main(){
       await page.evaluate(()=>__qa.releaseChallenge());
       await page.locator('.coliseu-viewer:not([hidden])').waitFor({timeout:60000});
       await page.waitForFunction(()=>{
-        const state=__qa.viewer?.snapshot(),canvas=document.querySelector('.coliseu-viewer canvas'),rect=canvas.getBoundingClientRect();
+        const state=__qa.viewer?.snapshot(),canvas=document.querySelector('.coliseu-viewer > canvas'),rect=canvas.getBoundingClientRect();
         return state?.ready&&state.paintedActors===2&&rect.width>300&&rect.height>250&&
           canvas.width===Math.round(rect.width)&&canvas.height===Math.round(rect.height);
       },null,{timeout:45000});
       assert.equal(await page.evaluate(()=>__qa.hiddenAtCreate),true,'the regression exercises loading the real canvas while its stage is hidden');
       const geometry=await page.locator('.coliseu-viewer').evaluate(stage=>{
-        const canvas=stage.querySelector('canvas'),r=stage.getBoundingClientRect(),c=canvas.getBoundingClientRect();
+        const canvas=stage.querySelector(':scope > canvas'),r=stage.getBoundingClientRect(),c=canvas.getBoundingClientRect();
         return {stage:{x:r.x,y:r.y,width:r.width,height:r.height},canvas:{width:c.width,height:c.height,pixels:[canvas.width,canvas.height]},
           outsideDialog:!stage.closest('#coliseuDialog'),overflow:document.documentElement.scrollWidth>innerWidth};
       });
@@ -118,14 +118,13 @@ async function main(){
       const special=await page.evaluate(()=>{
         const frame=__qa.battle.frames.find(frame=>frame.actors.some(actor=>actor.pose?.special||actor.pose?.skillIndex!=null));
         __qa.viewer.seek(Math.min(__qa.battle.durationMs-1,(frame?.atMs||0)+200));
-        __qa.viewer.setCamera('duel');return __qa.viewer.snapshot();
+        return __qa.viewer.snapshot();
       });
       assert.equal(special.paintedActors,2);
       await page.screenshot({path:path.join(output,'battle-'+suffix+'.png')});
-      await page.locator('[data-coliseu-op="camera"]:visible').click();
-      assert.equal(await page.evaluate(()=>__qa.viewer.snapshot().camera),'overview');
-      await page.locator('[data-coliseu-op="camera"]:visible').click();
-      assert.equal(await page.evaluate(()=>__qa.viewer.snapshot().camera),'duel');
+      assert.equal(await page.locator('[data-coliseu-op="camera"]').count(),0);
+      const fighterHealth=await page.locator('.coliseu-combatant-life').evaluateAll(elements=>elements.map(element=>Number(element.getAttribute('aria-valuenow'))));
+      assert.deepEqual(fighterHealth,special.fighters.map(fighter=>fighter.hp),'HUD health follows the displayed frame');
       await page.locator('[data-coliseu-op="speed"]:visible').click();
       assert.equal(await page.evaluate(()=>__qa.viewer.snapshot().speed),2);
       await page.locator('[data-coliseu-op="restart"]:visible').click();
@@ -135,14 +134,18 @@ async function main(){
       await page.locator('[data-coliseu-op="pause"]:visible').click();
       await page.waitForFunction(()=>__qa.viewer.snapshot().complete);
       assert.match(await page.locator('[data-coliseu-replay-result]').innerText(),/Vitória|Derrota|Empate/);
-      await page.locator('.coliseu-viewer canvas').evaluate(canvas=>canvas.dataset.qaPersistent='true');
+      assert.equal(await page.locator('[data-pvp-result]').isVisible(),true);
+      await page.screenshot({path:path.join(output,'result-'+suffix+'.png')});
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.coliseu-viewer').isVisible(),true,'dismissing the result preserves the replay stage');
+      await page.locator('.coliseu-viewer > canvas').evaluate(canvas=>canvas.dataset.qaPersistent='true');
       await page.locator('[data-coliseu-op="back"]:visible').click();
       assert.equal(await page.evaluate(()=>__qa.viewer.snapshot().ready),false,'return disposes the real renderer and its animation loop');
       assert.equal(await page.locator('#coliseuDialog').evaluate(dialog=>dialog.open),true);
       await page.locator('[data-coliseu-tab="history"]').click();
       await page.locator('[data-coliseu-op="watch"]').first().click();
       await page.waitForFunction(()=>__qa.creates===2&&__qa.viewer.snapshot().paintedActors===2);
-      assert.equal(await page.locator('.coliseu-viewer canvas').getAttribute('data-qa-persistent'),'true');
+      assert.equal(await page.locator('.coliseu-viewer > canvas').getAttribute('data-qa-persistent'),'true');
       assert.equal(await page.evaluate(()=>__qa.commands.length),1,'watching history never submits another challenge');
       await page.keyboard.press('Escape');
       assert.equal(await page.evaluate(()=>MareColiseuUI.isOpen()),false);

@@ -1,0 +1,7 @@
+asset_id,role,source_type,origin,license_or_rights,path,modifications,verification
+pvp-victory-source,Victory title art,AI generated,OpenAI image_gen built-in,Original generated for this project; no third-party game asset incorporated,source/originals/victory-source.png,None,Text and transparency visually checked
+pvp-defeat-source,Defeat title art,AI generated,OpenAI image_gen built-in,Original generated for this project; no third-party game asset incorporated,source/originals/defeat-source.png,None,Text and transparency visually checked
+pvp-victory-animation,Victory result GIF,Original animation,render-results.cjs,Project-created animation,victory.gif,Scaled title entrance; gold and green particles; light sweep; optimized binary alpha,60 frames; 3 seconds; once; 768x336; 1045788 bytes
+pvp-defeat-animation,Defeat result GIF,Original animation,render-results.cjs,Project-created animation,defeat.gif,Slow settling title; falling ash; restrained red fade; optimized binary alpha,60 frames; 3 seconds; once; 768x336; 1524468 bytes
+pvp-victory-still,Reduced motion victory,AI generated derivative,render-results.cjs,Same provenance as source,victory.png,Scaled for game display; full alpha,768x336 PNG
+pvp-defeat-still,Reduced motion defeat,AI generated derivative,render-results.cjs,Same provenance as source,defeat.png,Scaled for game display; full alpha,768x336 PNG

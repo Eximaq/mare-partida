@@ -33,7 +33,7 @@ async function run(){
       window.MareGameSession={available:true,controlled:true,busy:false,pending:null,data:{character:{id:SELF}},subscribe(fn){window.__notifySession=fn;return ()=>{};},
         async api(url){window.__reads.push(url);if(url.includes('/matches/')){const id=url.split('/').at(-1);if(window.__deferReplay===id)await new Promise(resolve=>window.__finishReplay=resolve);if(window.__replayFailure===id)throw Object.assign(Error('HTTP failure'),{code:'service_unavailable'});return {id,mapId:'dressrosa-colosseum',result:'win',pointDelta:10,durationMs:12000};}const faction=new URL(url,'https://qa.test').searchParams.get('faction'),snapshot=structuredClone(window.__coliseuState);return {...snapshot,ranking:snapshot.ranking.filter(p=>!faction||faction==='all'||p.factionId===faction).map((p,i)=>({...p,position:i+1}))};},
         async command(action,payload){window.__commands.push({action,payload});if(window.__noOpponent)throw Object.assign(Error('no match'),{code:'coliseu_no_opponent'});if(window.__deferCommand)await new Promise(resolve=>window.__finishCommand=resolve);else await new Promise(resolve=>setTimeout(resolve,100));window.__coliseuState.daily={...state.daily,used:3,remaining:7};window.__settledCommands++;return {coliseu:{matchId:MATCH}};}};
-      window.MareColiseuArena={create(options){let battleId;const status={ready:false,loading:false,playing:false,elapsedMs:0,durationMs:12000,speed:1,camera:'duel'};window.__finishViewer=()=>{status.elapsedMs=status.durationMs;status.playing=false;options.onState(status);options.onEnded?.(status);};return {async load(battle){battleId=battle.id;window.__viewerLoads.push(battle.id);status.ready=true;options.onState(status);return true;},play(){window.__viewerPlayed.push(battleId);status.playing=true;options.onState(status);},pause(){status.playing=false;options.onState(status);},seek(ms){status.elapsedMs=ms;options.onState(status);},setSpeed(speed){status.speed=speed;options.onState(status);},setCamera(camera){status.camera=camera;options.onState(status);},dispose(){status.ready=false;status.playing=false;options.onState(status);}};}};
+      window.MareColiseuArena={create(options){let battleId;const status={ready:false,loading:false,playing:false,elapsedMs:0,durationMs:12000,speed:1,fighters:[]};window.__finishViewer=()=>{status.elapsedMs=status.durationMs;status.playing=false;options.onState(status);options.onEnded?.(status);};return {async load(battle){battleId=battle.id;window.__viewerLoads.push(battle.id);status.ready=true;options.onState(status);return true;},play(){window.__viewerPlayed.push(battleId);status.playing=true;options.onState(status);},pause(){status.playing=false;options.onState(status);},seek(ms){status.elapsedMs=ms;options.onState(status);},setSpeed(speed){status.speed=speed;options.onState(status);},dispose(){status.ready=false;status.playing=false;options.onState(status);}};}};
     },{state,SELF,MATCH});
     await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
     await page.locator('#coliseuMenu').click();await page.locator('.coliseu-primary:not(:disabled)').waitFor();
@@ -79,10 +79,10 @@ async function run(){
     assert.equal(await page.evaluate(()=>window.__commands.length),2,'one failure plus one successful challenge; double click is not two attempts');
     assert.equal(await page.locator('.coliseu-viewer').evaluate(el=>!el.closest('#coliseuDialog')),true,'battle occupies its own playfield outside the tabbed dialog');
     const stageBox=await page.locator('.coliseu-viewer').boundingBox();assert.equal(stageBox.width,1440);assert.equal(stageBox.height,1000);
-    const retainedCanvas=await page.locator('.coliseu-viewer canvas').evaluate(el=>{el.dataset.qaIdentity='persistent';return true;});assert(retainedCanvas);
+    const retainedCanvas=await page.locator('.coliseu-viewer > canvas').evaluate(el=>{el.dataset.qaIdentity='persistent';return true;});assert(retainedCanvas);
     await page.locator('[data-coliseu-op="back"]:visible').click();
     await page.locator('[data-coliseu-tab="history"]').click();await page.locator('[data-coliseu-op="watch"]').first().click();
-    assert.equal(await page.locator('.coliseu-viewer canvas').getAttribute('data-qa-identity'),'persistent');
+    assert.equal(await page.locator('.coliseu-viewer > canvas').getAttribute('data-qa-identity'),'persistent');
     await page.locator('[data-coliseu-op="back"]:visible').click();
     // A second replay must never reuse the first fight while its request is
     // pending or failed. Recovery must load the explicitly requested opponent.
@@ -90,16 +90,16 @@ async function run(){
     const playedBefore=await page.evaluate(()=>{window.__deferReplay='1';window.__replayFailure='1';return window.__viewerPlayed.length;});
     await page.locator('[data-match="1"]').click();await page.waitForFunction(()=>typeof window.__finishReplay==='function');
     assert.equal(await page.locator('[data-coliseu-op="pause"]').isEnabled(),false,'previous replay is unavailable during a new request');
-    assert.equal(await page.locator('.coliseu-viewer canvas').isVisible(),false,'previous fight is not displayed during loading');
+    assert.equal(await page.locator('.coliseu-viewer > canvas').isVisible(),false,'previous fight is not displayed during loading');
     await page.evaluate(()=>window.__finishReplay());
     await page.waitForFunction(()=>document.querySelector('[data-coliseu-search-message]').textContent.includes('Não foi possível'));
     assert.equal(await page.locator('[data-coliseu-op="pause"]').isEnabled(),false,'failed replay cannot resume the previous fight');
-    assert.equal(await page.locator('.coliseu-viewer canvas').isVisible(),false);
+    assert.equal(await page.locator('.coliseu-viewer > canvas').isVisible(),false);
     await page.locator('[data-coliseu-op="pause"]').evaluate(b=>b.click());
     assert.equal(await page.evaluate(()=>window.__viewerPlayed.length),playedBefore);
     await page.locator('[data-coliseu-op="back"]:visible').click();await page.locator('[data-coliseu-tab="history"]').click();
     await page.evaluate(()=>{window.__deferReplay=null;window.__replayFailure=null;});await page.locator('[data-match="1"]').click();
-    await page.waitForFunction(()=>window.__viewerPlayed.at(-1)==='1');assert.equal(await page.locator('.coliseu-viewer canvas').isVisible(),true);
+    await page.waitForFunction(()=>window.__viewerPlayed.at(-1)==='1');assert.equal(await page.locator('.coliseu-viewer > canvas').isVisible(),true);
     await page.locator('[data-coliseu-op="back"]:visible').click();await page.locator('[data-coliseu-tab="ranking"]').click();
     assert.match(await page.locator('.coliseu-self-rank').innerText(),/Sua posição geral · 14ª/);
     const oldCountdown=await page.locator('[data-season-countdown]').innerText();assert.match(oldCountdown,/^\d{2,}D\d{2}:\d{2}:\d{2}$/);

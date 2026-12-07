@@ -8,6 +8,10 @@ on:
       - 'dressrosa-colosseum*'
       - 'assets/dressrosa-colosseum/**'
       - 'assets/ui/coliseu/**'
+      - 'assets/ui/pvp-results/**'
+      - 'pvp-result*'
+      - 'god-valley-war-ui.js'
+      - 'kingdom-war-ui.js'
       - 'kingdom-war-combat.cjs'
       - 'world-battle.cjs'
       - 'apps/game-server/src/characters/coliseu*.ts'
@@ -22,6 +26,7 @@ on:
       - 'index.html'
       - 'ui-preview.html'
       - 'tests/*coliseu*'
+      - 'tests/pvp-result*'
       - 'tests/pvp-damage-scale.test.cjs'
       - 'tests/*dressrosa*'
       - 'tests/fixtures/*coliseu*'
@@ -70,6 +75,7 @@ jobs:
       - name: Pareamento, combate automático e contratos de publicação
         run: |
           node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
+          node --test tests/pvp-result-events.test.cjs tests/pvp-result-assets.test.cjs
           node --test tests/dressrosa-colosseum-layout.test.cjs tests/dressrosa-colosseum-loader.test.cjs tests/dressrosa-colosseum-loading-catalog.test.cjs tests/dressrosa-colosseum-world.test.cjs tests/world-ambient-motion.test.cjs
           node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/docker-context.test.mts
       - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
@@ -80,7 +86,7 @@ jobs:
           node --test tests/coliseu-pages.cjs
       - name: Preparar navegador isolado
         run: |
-          npm install --prefix "$RUNNER_TEMP/mare-coliseu-browser" --ignore-scripts playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/mare-coliseu-browser" --ignore-scripts playwright@1.56.1 jsdom@26.1.0
           bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-coliseu-browser/node_modules/.bin/playwright"
       - name: Dressrosa e luta em desktop e celular
         env:
@@ -96,6 +102,10 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/coliseu-ui-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node tests/coliseu-ui-browser.cjs
+      - name: Resultados PvP, repetição e controle do modal
+        run: |
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node --test tests/pvp-result.dom.cjs tests/pvp-result-hooks.dom.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/pvp-result-evidence" node tests/pvp-result-browser.cjs
       - name: Capturas e relatórios
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
@@ -108,5 +118,6 @@ jobs:
             ${{ runner.temp }}/coliseu-fruit-evidence/
             ${{ runner.temp }}/coliseu-flow-evidence/
             ${{ runner.temp }}/coliseu-ui-evidence/
+            ${{ runner.temp }}/pvp-result-evidence/
           if-no-files-found: warn
           retention-days: 3
