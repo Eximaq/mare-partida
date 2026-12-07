@@ -84,18 +84,32 @@ test('class actions without start events animate from wind-up through impact and
  assert.deepEqual(windup,{startedAt:300,duration:.5,direction:'left',weaponless:false,hitRatio:.5});
  delete b.pending;
  b.events.push({type:'damage',seq:1,at:start+550,id:'defender',amount:12,source:'basic'});
- assert.deepEqual(projectColiseuActor(a,start+600,start,windup).pose,windup);
- assert.equal(projectColiseuActor(a,start+800,start,windup).pose,null);
+ assert.deepEqual(projectColiseuActor(a,start+600,start,{pose:windup,poseFloor:0}).pose,windup);
+ assert.equal(projectColiseuActor(a,start+800,start,{pose:windup,poseFloor:0}).pose,null);
 
  b.actionLockUntil=start+1550;
  b.skillJob={targetId:'defender',pose:{index:1,startedAt:start+900,duration:.65,direction:'right'}};
- const skill=projectColiseuActor(a,start+1000,start,windup).pose;
+ const skill=projectColiseuActor(a,start+1000,start,{pose:windup,poseFloor:0}).pose;
  assert.deepEqual(skill,{startedAt:900,duration:.65,direction:'right',weaponless:false,skillIndex:1,self:false});
  delete b.skillJob;
  b.events.push({type:'miss',seq:2,at:start+1250,id:'defender',source:'class'});
- assert.deepEqual(projectColiseuActor(a,start+1350,start,skill).pose,skill);
+ assert.deepEqual(projectColiseuActor(a,start+1350,start,{pose:skill,poseFloor:0}).pose,skill);
  b.actionLockUntil=0;
- assert.equal(projectColiseuActor(a,start+1400,start,skill).pose,null);
+ assert.equal(projectColiseuActor(a,start+1400,start,{pose:skill,poseFloor:0}).pose,null);
+});
+
+test('fruitless duel swings remain visible when the fruit tick clears the lock',()=>{
+ const a=actor(),b=a.battle as any;
+ b.fruit={id:null,transformed:false};
+ b.actionLockUntil=0;
+ b.pending={targetId:'defender',pose:{startedAt:start+300,duration:.5,direction:'right'}};
+ const pose=projectColiseuActor(a,start+400,start).pose;
+ assert.deepEqual(pose,{startedAt:300,duration:.5,direction:'right',weaponless:false});
+ delete b.pending;
+ b.events.push({type:'damage',seq:1,at:start+550,id:'defender',amount:12,source:'basic'});
+ assert.deepEqual(projectColiseuActor(a,start+600,start,{pose,poseFloor:0}).pose,pose);
+ b.peerPoseFloor=1;
+ assert.equal(projectColiseuActor(a,start+700,start,{pose,poseFloor:0}).pose,null);
 });
 
 test('advanced fruit visuals contain only bounded render fields and use replay-relative seconds',()=>{
