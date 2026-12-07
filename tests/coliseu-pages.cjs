@@ -4,9 +4,22 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
+const {execFileSync}=require('node:child_process');
+const repo=path.resolve(__dirname,'..');
 const dist=path.resolve(__dirname,'../dist');
+const indexHtml=fs.readFileSync(path.join(dist,'index.html'),'utf8');
+const resultAssetBase=indexHtml.match(/\bdata-pvp-result-assets="([^"]+)"/)?.[1]||null;
+const compact=/\bdata-remote-game-assets\b/.test(indexHtml);
+if(compact)assert.match(resultAssetBase||'',/^https:\/\/raw\.githubusercontent\.com\/Eximaq\/mare-partida\/[a-f0-9]{40}\/assets\/ui\/pvp-results\/$/,'compact result art uses an immutable source revision');
+else assert.equal(resultAssetBase,null,'the default build keeps same-origin result art');
+const resultRevision=resultAssetBase?.split('/')[5];
+const resultNames=['defeat.gif','defeat.png','victory.gif','victory.png'];
+const resultArt=new Map(resultNames.map(name=>[name,compact?
+  execFileSync('git',['show',resultRevision+':assets/ui/pvp-results/'+name],{cwd:repo,maxBuffer:16*1024*1024}):
+  fs.readFileSync(path.join(dist,'assets/ui/pvp-results',name))]));
 for(const file of ['index.html','ui-preview.html']){
   const html=fs.readFileSync(path.join(dist,file),'utf8');
+  assert.equal(html.match(/\bdata-pvp-result-assets="([^"]+)"/)?.[1]||null,resultAssetBase,`${file}: both public entries bind the same result art`);
   for(const script of ['coliseu-rules.js','coliseu-arena.js','coliseu-ui.js','dressrosa-colosseum.js','pvp-result.js','pvp-result-events.js']){
     const tag=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].find(match=>match[1].split('?')[0]===script);
     assert(tag,`${file} loads ${script}`);
@@ -15,8 +28,8 @@ for(const file of ['index.html','ui-preview.html']){
     const bytes=fs.readFileSync(path.join(dist,script));
     if(script!=='dressrosa-colosseum.js'){
       const digest=createHash('sha256').update(bytes);
-      if(script==='pvp-result.js')for(const name of ['defeat.gif','defeat.png','victory.gif','victory.png']){
-        digest.update(name+'\0').update(fs.readFileSync(path.join(dist,'assets/ui/pvp-results',name)));
+      if(script==='pvp-result.js')for(const name of resultNames){
+        digest.update(name+'\0').update(resultArt.get(name));
       }
       assert.equal(url.searchParams.get('v'),digest.digest('hex').slice(0,16),`${script} hash matches the published module and its result art`);
     }
@@ -37,9 +50,10 @@ for(const tier of ['bronze','prata','ouro','platina','diamante','mestre','lenda'
   assert.deepEqual(fs.readFileSync(path.join(dist,relative)),fs.readFileSync(path.resolve(__dirname,'..',relative)),`published tier frame: ${tier}`);
 }
 assert(!fs.existsSync(path.join(dist,'assets/ui/coliseu/source')),'original frame generation files stay in development');
-for(const name of ['defeat.gif','defeat.png','victory.gif','victory.png']){
+for(const name of resultNames){
   const relative='assets/ui/pvp-results/'+name;
-  assert.deepEqual(fs.readFileSync(path.join(dist,relative)),fs.readFileSync(path.resolve(__dirname,'..',relative)),`published result art: ${name}`);
+  if(compact)assert(!fs.existsSync(path.join(dist,relative)),`compact result art is remote: ${name}`);
+  assert.deepEqual(resultArt.get(name),fs.readFileSync(path.join(repo,relative)),`published result art: ${name}`);
 }
 assert(!fs.existsSync(path.join(dist,'assets/ui/pvp-results/source')),'result originals and renderer stay in development');
 const catalogs=fs.readdirSync(dist).filter(file=>/^game-content-[a-f0-9]+\.json$/.test(file));

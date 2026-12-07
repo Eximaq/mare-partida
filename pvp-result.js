@@ -9,13 +9,15 @@
     const value=JSON.parse(root.sessionStorage?.getItem(storageKey)||'[]');
     if(Array.isArray(value))seen=value.filter(key=>typeof key==='string'&&key.length<=256).slice(-limit);
   }catch{}
-  let assetBase='assets/ui/pvp-results/',version='';
+  let assetBase='assets/ui/pvp-results/',version='',loadBudget=4500;
   try{
     if(doc?.currentScript?.src){
       const script=new URL(doc.currentScript.src,doc.baseURI);
       assetBase=new URL('assets/ui/pvp-results/',script).href;
       version=script.search;
     }
+    const publishedBase=doc?.documentElement?.getAttribute('data-pvp-result-assets');
+    if(publishedBase){assetBase=new URL(publishedBase,doc.baseURI).href;loadBudget=15000;}
   }catch{}
   function remember(key){
     seen=[...seen.filter(value=>value!==key),key].slice(-limit);
@@ -91,8 +93,9 @@
           const url=root.URL.createObjectURL(blob);state.urls.push(url);image.src=url;
         }).catch(()=>{if(current===state)image.src=source;});
       }else image.src=source;
-      // A broken or very slow image must not leave the player trapped in a modal.
-      after(4500,()=>settledArt(false));
+      // Cold external art gets a bounded download window. Continue/Escape stay
+      // available throughout; playback time starts only after the image loads.
+      after(loadBudget,()=>settledArt(false));
       if(image.complete&&image.naturalWidth)settledArt(true);
     }
     return true;

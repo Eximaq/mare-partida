@@ -9,9 +9,11 @@ const path=require('node:path');
 const {JSDOM}=require('jsdom');
 const modulePath=path.join(__dirname,'..','pvp-result.js');
 
-function boot({reduced=false,saved={}}={}){
+function boot({reduced=false,saved={},assetBase,scriptUrl}={}){
   const dom=new JSDOM('<!doctype html><button id="origin">Combate</button><section id="stage"></section>',{url:'https://pvp-qa.invalid/',runScripts:'outside-only'});
   const w=dom.window,timers=new Map();let next=0;
+  if(assetBase)w.document.documentElement.setAttribute('data-pvp-result-assets',assetBase);
+  if(scriptUrl)Object.defineProperty(w.document,'currentScript',{value:{src:scriptUrl}});
   w.matchMedia=()=>({matches:reduced});
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
   w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
@@ -147,4 +149,29 @@ test('explicit repeat decodes a fresh GIF while reusing its downloaded bytes',as
   assert.notEqual(second,first,'a completed single-play GIF restarts from frame zero');
   assert.equal(requests,1,'replays do not download the same GIF again');
   h.api.dismiss();assert.deepEqual(revoked,[first,second]);
+});
+
+test('compact Pages loads both result variants from its immutable on-demand asset origin',t=>{
+  const assetBase='https://raw.githubusercontent.com/Eximaq/mare-partida/'+ 'a'.repeat(40)+'/assets/ui/pvp-results/';
+  for(const reduced of [false,true]){
+    const h=boot({reduced,assetBase,scriptUrl:'https://pvp-qa.invalid/pvp-result.js?v=1234567890abcdef'});
+    t.after(()=>h.dom.window.close());h.api.show({...h.data,outcome:'loss'});
+    const image=h.doc.querySelector('.pvp-result-art');
+    assert.equal(image.src,assetBase+'defeat.'+(reduced?'png':'gif')+'?v=1234567890abcdef');
+  }
+});
+
+test('a cold remote image can arrive after six seconds and still present the complete result',t=>{
+  const assetBase='https://raw.githubusercontent.com/Eximaq/mare-partida/'+'a'.repeat(40)+'/assets/ui/pvp-results/';
+  for(const reduced of [false,true]){
+    const h=boot({reduced,assetBase});t.after(()=>h.dom.window.close());h.api.show(h.data);
+    assert([...h.timers.values()].every(timer=>timer.ms<=15000),'remote loading remains bounded');
+    for(const [id,timer] of [...h.timers])if(timer.ms<=6000){h.timers.delete(id);timer.fn();}
+    const dialog=h.doc.querySelector('[data-pvp-result]');
+    assert(dialog?.open,'the result remains available while its remote art is arriving');
+    dialog.querySelector('img').dispatchEvent(new h.w.Event('load'));
+    assert.equal(dialog.dataset.art,'ready','a valid image is not discarded by a premature fallback');
+    assert([...h.timers.values()].some(timer=>timer.ms>=3000&&timer.ms<=4500),'the complete presentation runs after the image loads');
+    dialog.querySelector('button').click();assert.equal(h.api.isOpen(),false,'Continue stays immediate');
+  }
 });

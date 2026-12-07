@@ -177,5 +177,97 @@ class CatalogTest(unittest.TestCase):
             self.assertNotEqual(first, build_catalog(root))
 
 
+class PvpPagesTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.repo = Path(self.temporary.name)
+        self.prefix = 'assets/ui/pvp-results/'
+        self.images = {self.prefix + name: bytes([index + 1]) * 65536
+                       for index, name in enumerate(('victory.gif', 'victory.png',
+                                                     'defeat.gif', 'defeat.png'))}
+        self.retained = {self.prefix + 'manifest.json': b'{"source":"original-art"}',
+                         self.prefix + 'extra.png': b'keep-unregistered-images-local',
+                         'assets/ui/loading/common.png': b'common' * 100}
+        self.existing = 'assets/sprites-combat-v2/existing.png'
+        self.originals = {**self.images, **self.retained, self.existing: b'original' * 8192}
+        for name, payload in self.originals.items():
+            target = self.repo / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(payload)
+        subprocess.run(['git', 'init', '--quiet'], cwd=self.repo, check=True)
+        subprocess.run(['git', 'add', 'assets'], cwd=self.repo, check=True)
+        self.revision = self.commit('Original PvP art fixture')
+
+    def commit(self, message):
+        subprocess.run(['git', '-c', 'user.name=Catalogue test', '-c',
+                        'user.email=catalogue@example.invalid', '-c', 'commit.gpgsign=false',
+                        'commit', '--quiet', '-m', message], cwd=self.repo, check=True)
+        return subprocess.check_output(['git', 'rev-parse', 'HEAD'],
+                                       cwd=self.repo).decode().strip()
+
+    def site(self, name):
+        site = self.repo / name
+        shutil.copytree(self.repo / 'assets', site / 'assets')
+        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+            (site / page).write_text('<html lang="pt-BR"><body>Game</body></html>')
+        return site
+
+    def test_only_the_four_result_images_leave_compact_pages_without_entering_installation(self):
+        full_site = self.site('full')
+        write_catalog(full_site, None, ())
+        compact_site = self.site('compact')
+        # The regular external image alone is insufficient. These four result
+        # images must leave Pages without becoming part of the initial download.
+        with patch('game_loading_catalog.PAGES_BUDGET', 100_000):
+            write_catalog(compact_site, None, (), pages_asset_ref=self.revision)
+        for site in (full_site, compact_site):
+            catalog = json.loads(next(site.glob('game-content-*.json')).read_text())
+            self.assertFalse(any(name.startswith(self.prefix) for name in catalog['files']))
+            self.assertFalse(any(unit[0].startswith(self.prefix) for unit in catalog['units']))
+        for name, payload in self.images.items():
+            self.assertEqual((full_site / name).read_bytes(), payload)
+            self.assertFalse((compact_site / name).exists())
+            self.assertEqual((self.repo / name).read_bytes(), payload)
+        for name, payload in self.retained.items():
+            self.assertEqual((compact_site / name).read_bytes(), payload)
+        compact = json.loads(next(compact_site.glob('game-content-*.json')).read_text())
+        self.assertEqual([unit[0] for unit in compact['units'] if len(unit) == 4],
+                         [self.existing])
+        expected = ('data-pvp-result-assets="https://raw.githubusercontent.com/'
+                    f'Eximaq/mare-partida/{self.revision}/{self.prefix}"')
+        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+            self.assertIn(expected, (compact_site / page).read_text())
+            self.assertNotIn('data-pvp-result-assets', (full_site / page).read_text())
+        self.assertLess(sum(f.stat().st_size for f in compact_site.rglob('*') if f.is_file()),
+                        100_000)
+
+    def test_modified_result_art_cannot_bind_an_older_revision(self):
+        name = self.prefix + 'victory.gif'
+        (self.repo / name).write_bytes(b'new unpublished animation')
+        site = self.site('modified')
+        with self.assertRaises(subprocess.CalledProcessError):
+            write_catalog(site, None, (), pages_asset_ref=self.revision)
+        self.assertTrue((site / name).exists(), 'validation fails before removing any artwork')
+        self.assertNotIn('data-pvp-result-assets', (site / 'index.html').read_text())
+
+    def test_untracked_result_art_cannot_be_published_at_an_absent_remote_url(self):
+        name = self.prefix + 'defeat.png'
+        subprocess.run(['git', 'rm', '--cached', '--quiet', name], cwd=self.repo, check=True)
+        revision = self.commit('Leave one result image untracked')
+        site = self.site('untracked')
+        with self.assertRaisesRegex(ValueError, 'absent from the source revision'):
+            write_catalog(site, None, (), pages_asset_ref=revision)
+        self.assertTrue((site / name).exists())
+
+    def test_result_externalization_does_not_bypass_the_remaining_pages_budget(self):
+        site = self.site('oversized')
+        with patch('game_loading_catalog.PAGES_BUDGET', 100):
+            with self.assertRaisesRegex(ValueError, 'Compact Pages site exceeds 100 bytes'):
+                write_catalog(site, None, (), pages_asset_ref=self.revision)
+        self.assertTrue(all((site / name).exists() for name in self.images))
+        self.assertTrue((site / self.existing).exists())
+
+
 if __name__ == '__main__':
     unittest.main()

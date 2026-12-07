@@ -33,6 +33,12 @@ PAGES_EXTERNAL_ROOTS = (
     'tools/rework-base-hd/archives/', 'tools/rework-weapon-layers-hd/archives/',
     'tools/rework-modular-outfits-hd/archives/', 'tools/rework-female-shared-base/archives/',
 )
+# These result images are requested only after combat, outside the installation
+# catalogue. Keep metadata and any future files local unless explicitly listed.
+PAGES_ON_DEMAND_ROOTS = ('assets/ui/pvp-results/',)
+PAGES_ON_DEMAND_FILES = tuple(PAGES_ON_DEMAND_ROOTS[0] + name for name in (
+    'victory.gif', 'victory.png', 'defeat.gif', 'defeat.png',
+))
 PAGES_BUDGET = 950_000_000  # Leave room below the 1 GB limit for tar headers.
 EXTERNAL_TYPES = ('.png', '.webp', '.jpg', '.jpeg', '.gif', '.zip')
 
@@ -164,25 +170,30 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
 
 
 def split_pages_assets(root, manifest, revision):
-    """Leave originals in Git and serve them by immutable revision, verified by the browser."""
-    subprocess.run(['git', 'diff', '--quiet', revision, '--', *PAGES_EXTERNAL_ROOTS],
+    """Leave committed originals in Git and publish their immutable revision."""
+    remote_roots = (*PAGES_EXTERNAL_ROOTS, *PAGES_ON_DEMAND_ROOTS)
+    subprocess.run(['git', 'diff', '--quiet', revision, '--', *remote_roots],
                    cwd=root.parent, check=True)
     tracked = set(subprocess.check_output([
-        'git', 'ls-tree', '-r', '--name-only', '-z', revision, '--', *PAGES_EXTERNAL_ROOTS,
+        'git', 'ls-tree', '-r', '--name-only', '-z', revision, '--', *remote_roots,
     ], cwd=root.parent).decode('utf-8').split('\0'))
     external = [unit for unit in manifest['units'] if external_asset(unit[0], PAGES_EXTERNAL_ROOTS)]
+    on_demand = [(path, (root / path).stat().st_size) for path in PAGES_ON_DEMAND_FILES
+                 if (root / path).is_file()]
     if not external:
         raise ValueError('No external assets in the Pages catalogue')
-    for path, _, _ in external:
+    for path, *_ in [*external, *on_demand]:
         if path not in tracked:
             raise ValueError(f'Pages asset is absent from the source revision: {path}')
     total = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
-    removed = sum(unit[1] for unit in external)
+    removed = sum(unit[1] for unit in external) + sum(size for _, size in on_demand)
     if total - removed > PAGES_BUDGET:
         raise ValueError(f'Compact Pages site exceeds {PAGES_BUDGET} bytes: {total - removed}')
     for unit in external:
         (root / unit[0]).unlink()
         unit.append(True)
+    for path, _ in on_demand:
+        (root / path).unlink()
     manifest['assetBase'] = f'https://raw.githubusercontent.com/Eximaq/mare-partida/{revision}/'
     print(f'Pages: {total - removed:,} local bytes; {removed:,} original bytes on demand')
 
@@ -200,10 +211,12 @@ def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False
     (root / filename).write_bytes(data)
     fixture_attribute = ' data-renderer-fixture' if renderer_fixture else ''
     pages_attribute = ' data-remote-game-assets' if pages_asset_ref else ''
+    result_attribute = (f' data-pvp-result-assets="{manifest["assetBase"]}{PAGES_ON_DEMAND_ROOTS[0]}"'
+                        if pages_asset_ref else '')
     pages = ['index.html', 'ui-preview.html']
     if pages_asset_ref:
         pages.append('bancada-hd.html')
     for name in pages:
         html = root / name
         html.write_text(html.read_text(encoding='utf-8').replace(
-            '<html ', f'<html{fixture_attribute}{pages_attribute} data-game-content="{filename}" ', 1), encoding='utf-8')
+            '<html ', f'<html{fixture_attribute}{pages_attribute}{result_attribute} data-game-content="{filename}" ', 1), encoding='utf-8')

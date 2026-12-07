@@ -37,6 +37,11 @@ cada execução usa um novo Object URL para reiniciar a decodificação e o revo
 ao fechar. A versão do módulo inclui os hashes das artes no build de publicação.
 Falha na imagem mantém um título textual legível, com saída disponível.
 
+No build compacto do Pages, os quatro GIFs/PNGs são servidos diretamente pela
+revisão Git imutável indicada em `data-pvp-result-assets`, sem entrar na instalação
+inicial. O build completo mantém as mesmas artes locais. O limite de tamanho da
+publicação permanece inalterado.
+
 `prefers-reduced-motion` usa os PNGs estáticos e desliga as transições. O dialog
 protege o foco, limpa teclas de movimento e impede que clique/atalhos disparem
 controles do jogo atrás dele. Fechamento, troca de atividade e callbacks atrasados
