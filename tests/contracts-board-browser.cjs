@@ -7,6 +7,7 @@ await p.route('**/api/akuma/catalog',r=>r.fulfill({status:404,body:'{}'}));await
 await p.route('**/game.js*',async r=>{const a=await r.fetch();await r.fulfill({response:a,body:(await a.text()).replace('  window.__mareDiagnostics=','  window.__contractsQA={get game(){return game},defs:questDefs,openPanel,refresh:updateUI,claim:claimQuest};\n  window.__mareDiagnostics=').replaceAll('requestAnimationFrame(frame)','window.__testFrame=frame')})});
 await p.goto(process.env.MARE_TEST_URL||'http://127.0.0.1:8123/');await p.waitForFunction(()=>window.__contractsQA&&__mareDiagnostics().lobby96.state==='ready',null,{timeout:90000});
 await p.locator('#characterName').fill('Contratos QA');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
+await p.locator('[data-kaizoku-guide=skip]').click();
 await p.evaluate(()=>{const q=__contractsQA,g=q.game;g.level=20;g.stats.crab=3;g.stats.bandit=5;g.stats.boss=1;g.claimed=['boss'];g.hunts.areas.beach.kills=3;g.hunts.areas.beach.bosses=1;q.openPanel('contracts')});
 await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>[...document.querySelectorAll('#panelOverlay img')].every(i=>i.complete&&i.naturalWidth));
 assert.equal(await p.locator('[data-contract-id]').count(),2);
@@ -27,6 +28,20 @@ await p.locator('[data-contract-id="bandit"] [data-claim]').click();assert.equal
 const paid=await p.evaluate(()=>JSON.stringify(__contractsQA.game));await p.evaluate(()=>__contractsQA.claim('bandit'));assert.equal(await p.evaluate(()=>JSON.stringify(__contractsQA.game)),paid);
 await p.evaluate(()=>{const q=__contractsQA;for(const d of q.defs){if(d.area)q.game.hunts.areas[d.area][d.metric]=Math.max(q.game.hunts.areas[d.area][d.metric]||0,d.target);else q.game.stats[d.stat]=d.target;}q.refresh()});
 assert.equal(await p.locator('[data-contract-total]').innerText(),'10 / 10');assert.equal(await p.evaluate(()=>JSON.stringify(__contractsQA.game.inventory)),reward.inventory);assert.equal(await p.locator('[data-claim-final]').count(),0);assert(await p.getByText('A DEFINIR',{exact:true}).isVisible());
+// The bulk action reaches pending rewards in other tabs, survives a failed save, and pays each only once.
+await p.locator('[data-contract-period="monthly"]').click();
+const bulkBefore=await p.evaluate(()=>{const q=__contractsQA;return {gold:q.game.gold,claimed:[...q.game.claimed],reward:q.defs.filter(d=>!q.game.claimed.includes(d.id)).reduce((sum,d)=>sum+d.gold,0)}});
+assert(await p.locator('[data-contract-claim-all]').isVisible());
+assert.equal(await p.locator('[data-contract-period="journey"] .reward-pending-dot').count(),1);
+await p.evaluate(()=>{window.__originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='mare-partida-save-v1')throw Error('Fixture: storage unavailable');return __originalSetItem.call(this,key,value)};document.querySelector('[data-contract-claim-all]').click()});
+await p.waitForFunction(()=>!MareContractsBoard.claiming);
+assert.equal(await p.evaluate(()=>__contractsQA.game.gold),bulkBefore.gold);
+assert.deepEqual(await p.evaluate(()=>__contractsQA.game.claimed),bulkBefore.claimed);
+await p.evaluate(()=>{Storage.prototype.setItem=__originalSetItem;const button=document.querySelector('[data-contract-claim-all]');button.click();button.click()});
+await p.waitForFunction(()=>!MareContractsBoard.claiming&&document.querySelector('[data-contract-claim-all]')?.disabled);
+assert.equal(await p.evaluate(()=>__contractsQA.game.gold),bulkBefore.gold+bulkBefore.reward);
+assert.equal(await p.evaluate(()=>__contractsQA.game.claimed.length),10);
+assert.equal(await p.locator('[data-contract-board] .reward-pending-dot').count(),0);
 await p.locator('[data-contract-period="weekly"]').click();await p.keyboard.press('Escape');await p.keyboard.press('c');assert.equal(await p.locator('[data-contract-period="weekly"]').getAttribute('aria-pressed'),'true');await p.locator('[data-contract-period="journey"]').click();
 // Jornada claims persist across reload and recurring cycle rollover.
 await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.__contractsQA&&document.getElementById('startOverlay').classList.contains('hidden'));await p.keyboard.press('c');await p.locator('[data-contract-period="journey"]').click();assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
@@ -41,5 +56,5 @@ for(const [width,height] of [[1920,1080],[1672,940],[1366,768],[1280,720],[1024,
 }
 await p.setViewportSize({width:1672,height:940});await p.evaluate(()=>{const g=__contractsQA.game;g.stats.crab=3;g.stats.bandit=5;g.stats.boss=1;g.claimed=['boss'];for(const a of Object.values(g.hunts.areas)){a.kills=0;a.bosses=0}g.hunts.areas.beach.kills=3;g.hunts.areas.beach.bosses=1;__contractsQA.refresh()});await p.mouse.move(1,1);await p.waitForFunction(()=>document.getElementById('toastContainer').childElementCount===0,null,{timeout:5000});await p.screenshot({path:out+'/contracts-final.png'});
 console.log('Typography',await p.locator('#dialogTitle').evaluate(e=>getComputedStyle(e).fontFamily));
-assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);console.log('Contracts: real catalog/rewards, weekly ×7, Jornada, empty monthly, aggregate, claim once, progress refresh without rebuilding, no final prize, persistence across recurring cycle rollover, repeated opens, 9 viewports passed');
+assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);console.log('Contracts: real catalog/rewards, weekly ×7, Jornada, empty monthly, aggregate, claim once, claim-all across tabs, duplicate clicks, failed-save rollback, progress refresh without rebuilding, no final prize, persistence across recurring cycle rollover, repeated opens, 9 viewports passed');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

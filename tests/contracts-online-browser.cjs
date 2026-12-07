@@ -31,13 +31,14 @@ const profession={
 const contracts=require('../contract-system.js');wire.contracts={rulesetId:contracts.rulesetId,progress:Object.fromEntries(contracts.quests.map(q=>[q.id,q.id==='crab'?5:q.id==='bandit'?5:0])),claimed:[]};
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH}),out=process.env.MARE_QA_DIR||'tmp/contracts-online';fs.mkdirSync(out,{recursive:true});
- const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],receipts=new Set();let lost=false;
+ const context=await browser.newContext({viewport:{width:1366,height:900}}),p=await context.newPage(),errors=[],sent=[],receipts=new Set();let lost=false,failClaim=null;
  try{
   p.on('pageerror',e=>errors.push(e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-contracts'));
   await p.route('https://**/*',r=>r.abort());
   await p.route('**/v1/**',async route=>{
    const url=new URL(route.request().url());let body={};
    if(url.pathname==='/v1/me')body={character};
+   else if(url.pathname==='/v1/referrals')return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'fixture_unavailable'})});
    else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
    else if(url.pathname.endsWith('/online-state'))body=wire;
    else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')body=war.project(null,Date.now());
@@ -45,7 +46,8 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
    else if(url.pathname.endsWith('/control')||url.pathname.endsWith('/renew'))body={epoch:1,token:'x'.repeat(43)};
    else if(url.pathname.endsWith('/commands')){
     const v=route.request().postDataJSON();sent.push(v);assert.equal(v.action,'contract.claim');assert.deepEqual(Object.keys(v.payload),['contractId']);
-    if(v.payload.contractId==='daily-reward'){assert(contracts.dailyComplete(wire.contracts.daily));wire.contracts.daily.claimed=true;wire.state.version++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({})});}
+    if(v.payload.contractId===failClaim){failClaim=null;return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'inventory_full'})});}
+    if(v.payload.contractId==='daily-reward'||v.payload.contractId==='weekly-reward'){const cycle=wire.contracts[v.payload.contractId.split('-')[0]];assert(contracts.dailyComplete(cycle));assert(!cycle.claimed);assert.equal(v.expectedVersion,wire.state.version);cycle.claimed=true;wire.state.version++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({})});}
     const period=/^(daily|weekly)-mission-/.exec(v.payload.contractId)?.[1];
     if(period){
      const mission=wire.contracts[period].missions.find(q=>q.id===v.payload.contractId);
@@ -67,6 +69,7 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   });
   await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
   await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
+  if(await p.locator('#kaizokuGuide').isVisible())await p.locator('[data-kaizoku-guide=skip]').click();
   await p.locator('#gameLoading').waitFor({state:'hidden'});await p.keyboard.press('c');await p.waitForSelector('[data-contract-board]');await p.locator('[data-contract-period="journey"]').click();assert.equal(await p.locator('[data-contract-id]').count(),10);
   assert.equal(await p.locator('[data-contract-id="crab"] [data-contract-count]').innerText(),'5 / 6');assert.equal(await p.locator('[data-contract-id="crab"] [data-claim]').count(),0);
   for(const period of ['daily','weekly','monthly']){await p.locator(`[data-contract-period="${period}"]`).click();assert.equal(await p.locator('[data-contract-id]').count(),0);assert.equal(await p.locator('[data-contract-total]').innerText(),'0 / 0');}
@@ -99,6 +102,32 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
    assert.equal(await row.locator('[data-claim]').count(),0);
    assert.equal(sent.filter(command=>command.payload.contractId===id).length,1);
   }
+  // One click reaches other periods; duplicate clicks and a failed reward never repay confirmed contracts.
+  for(const [period,id] of [['daily','daily-mission-upgrade'],['weekly','weekly-mission-repair']]){
+   const mission=contracts.periodMissions(period).find(q=>q.id===id);
+   wire.contracts[period].missions.push({...mission,current:mission.target});
+  }
+  wire.contracts.progress.boss=1;
+  for(const q of wire.contracts.weekly.objectives)q.current=q.target;
+  wire.state.version++;await p.evaluate(()=>MareGameSession.read(true));
+  await p.locator('[data-contract-period="monthly"]').click();
+  assert(await p.locator('[data-contract-claim-all]').isVisible());
+  assert.equal(await p.locator('[data-contract-claim-all]').innerText(),'Resgatar tudo (4)');
+  for(const period of ['daily','weekly','journey'])assert.equal(await p.locator('[data-contract-period="'+period+'"] .reward-pending-dot').count(),1);
+  const start=sent.length;failClaim='weekly-reward';
+  await p.evaluate(()=>{const button=document.querySelector('[data-contract-claim-all]');button.click();button.click()});
+  await p.waitForFunction(()=>!MareContractsBoard.claiming&&!MareGameSession.busy);
+  assert.deepEqual(sent.slice(start).map(c=>c.payload.contractId),['daily-mission-upgrade','weekly-mission-repair','boss','weekly-reward']);
+  assert.equal(wire.contracts.weekly.claimed,false);
+  assert.equal(await p.locator('[data-contract-claim-all]').innerText(),'Resgatar tudo (1)');
+  assert.equal(await p.locator('[data-contract-period="daily"] .reward-pending-dot').count(),0);
+  assert.equal(await p.locator('[data-contract-period="weekly"] .reward-pending-dot').count(),1);
+  await p.locator('[data-contract-claim-all]').click();
+  await p.waitForFunction(()=>!MareContractsBoard.claiming&&MareGameSession.data.online.contracts.weekly.claimed);
+  assert.equal(sent.length,start+5);assert.equal(sent.at(-1).payload.contractId,'weekly-reward');
+  assert(await p.locator('[data-contract-claim-all]').isDisabled());
+  assert.equal(await p.locator('[data-contract-board] .reward-pending-dot').count(),0);
+  await p.locator('[data-contract-period="weekly"]').click();
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'contracts-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'contracts-online-mobile.png')});
   await p.locator('[data-contract-period="professional"]').click();
@@ -110,6 +139,6 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   await p.locator('[data-contract-period="journey"]').click();
   assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-contracts');assert.deepEqual(errors,[]);
-  console.log('Original contracts UI: legacy objectives, new daily cycle and PixelLab icon, server counters, single rewards, lost-response replay after reload, mobile and demo save isolation passed.');
+  console.log('Original contracts UI: legacy objectives, new daily cycle and PixelLab icon, server counters, single rewards, lost-response replay after reload, claim-all across periods, duplicate clicks, partial failure and safe retry, mobile and demo save isolation passed.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

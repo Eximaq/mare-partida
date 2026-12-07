@@ -52,6 +52,8 @@
   const portrait=(p,kind='self',match='')=>'<span class="coliseu-profile-face" aria-hidden="true"><span>'+esc(Array.from(p?.name||'?')[0])+'</span><canvas data-coliseu-portrait="'+esc(p?.id||'')+'" data-portrait-kind="'+kind+'"'+(match?' data-portrait-match="'+esc(match)+'"':'')+' width="96" height="104"></canvas></span>';
   const playerIdentity=(p,kind,match)=>'<div class="coliseu-player-identity">'+portrait(p,kind,match)+'<div>'+playerText(p)+'</div></div>';
   const op=(name,label,extra='',disabled=false)=>'<button type="button" data-coliseu-op="'+name+'"'+(disabled?' disabled':'')+extra+'>'+label+'</button>';
+  const rewardDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
+  const pendingRewards=data=>(data?.pendingRewards||[]).filter(reward=>!reward.claimed);
   const scoreRules=()=>'<p class="coliseu-score-rules"><span>Vitória <b class="is-positive">+10</b></span><span>Vitória contra elo muito inferior <b class="is-gold">+5</b></span><span>Derrota <b class="is-negative">−10</b></span></p>';
   const resultViewed=(data,options)=>!!data.activeMatch?.id&&!!options.revealedMatches?.includes(data.activeMatch.id);
   function presentedSelf(data,options){
@@ -115,11 +117,11 @@
       '<div class="coliseu-table-wrap" tabindex="0" role="region" aria-label="Seus últimos combates"><table class="coliseu-table coliseu-history-table"><thead><tr><th scope="col">Data / hora</th><th scope="col">Adversário</th><th scope="col">Poder</th><th scope="col">Elo</th><th scope="col">Resultado</th><th scope="col">Pontos</th><th scope="col"><span class="coliseu-sr-only">Reprodução</span></th></tr></thead><tbody>'+visible.map(row).join('')+'</tbody></table>'+(rows.length?'':'<p class="coliseu-empty">Seu primeiro desafio aparecerá aqui. Volte à Arena para encontrar um adversário.</p>')+'</div>'+scoreRules()+pagination(rows.length,page,'history');
   }
   function renderRewards(data,options){
-    const p=data.self,catalog=Array.isArray(data.rewards)?data.rewards:[],pending=data.pendingRewards||[];
+    const p=data.self,catalog=Array.isArray(data.rewards)?data.rewards:[],pending=pendingRewards(data),blocked=!!options.sending||!options.session?.controlled||!!options.session?.busy||!!options.session?.pending;
     return '<header class="coliseu-section-heading"><h3>Recompensas por elo</h3><p>Recompensa conforme o elo ao encerrar a temporada.</p></header><p class="coliseu-reward-current">'+(p?.resultPending?'Elo antes do combate: ':'Seu elo atual: ')+visibleElo(p)+'</p><div class="coliseu-rewards-grid">'+catalog.map(r=>{
       const id=tierId(r.eloId),exclusive=r.skinStatus==='pending'||!!r.titleId,current=p?.elo?.id===id;
       return '<article class="coliseu-reward coliseu-framed'+(exclusive?' is-exclusive':'')+(current?' is-current':'')+'" data-elo="'+id+'"><header><h4>'+tiers[id]+'</h4>'+badge({id})+(current?'<span class="coliseu-current-tag">Seu elo</span>':'')+'</header><p class="coliseu-reward-berry">'+fmt(r.berry)+' Berry</p>'+(r.titleId?'<p class="coliseu-reward-title"><span>Título exclusivo</span><strong>'+esc(r.titleName||titles[id])+'</strong></p>':'')+(r.skinStatus==='pending'?'<p class="coliseu-skin-pending"><strong>Skin exclusiva</strong><span>Pendente</span></p>':'')+'</article>';
-    }).join('')+'</div>'+(pending.length?'<section class="coliseu-pending-rewards"><h4>Recompensas para receber</h4>'+pending.map(r=>'<div><p>'+esc(r.seasonName||'Temporada concluída')+' · '+eloText(r.elo)+'<small>'+fmt(r.berry)+' Berry'+(r.skinId?' + skin e título exclusivos':'')+'</small></p>'+op('claim','Receber recompensa',' data-season="'+esc(r.seasonId)+'"',!!options.sending||!options.session?.controlled||r.claimed)+'</div>').join('')+'</section>':'<p class="coliseu-reward-note">Disponível ao encerrar a temporada. Apenas a recompensa do elo final é concedida.</p>');
+    }).join('')+'</div>'+(pending.length?'<section class="coliseu-pending-rewards"><h4>Recompensas para receber '+rewardDot+'</h4>'+op('claim-all',options.sending?'Resgatando…':'Resgatar tudo ('+pending.length+')',' class="coliseu-primary"',blocked)+pending.map(r=>'<div><p>'+rewardDot+esc(r.seasonName||'Temporada concluída')+' · '+eloText(r.elo)+'<small>'+fmt(r.berry)+' Berry'+(r.skinId?' + skin e título exclusivos':'')+'</small></p>'+op('claim','Receber recompensa',' data-season="'+esc(r.seasonId)+'"',blocked)+'</div>').join('')+'</section>':'<p class="coliseu-reward-note">Disponível ao encerrar a temporada. Apenas a recompensa do elo final é concedida.</p>');
   }
   function render(view,data,options={}){
     if(!options.session?.data?.character)return '<div class="coliseu-empty"><h3>A Liga espera por você</h3><p>Entre no modo online para disputar o Coliseu com outros jogadores.</p></div>';
@@ -147,13 +149,21 @@
     async function execute(payload){
       const s=session(),id=s?.data?.character?.id;
       if(sending||!id||!s.available||!s.controlled||s.busy||s.pending)return null;
+      const batch=Array.isArray(payload),queue=batch?payload:[payload];
+      if(!queue.length)return null;
       if(payload.op==='challenge'&&challengeState(data,s,false).disabled)return null;
       const version=++commandSerial;
       sending=true;error='';notify();
       try{
-        const receipt=await s.command('coliseu.execute',payload);
-        if(version!==commandSerial||!current(s,id))return null;
-        await read();
+        let receipt;
+        for(const intent of queue){
+          if(version!==commandSerial||!current(s,id)||!s.available||!s.controlled||s.busy||s.pending)return null;
+          if(batch&&!pendingRewards(data).some(reward=>reward.seasonId===intent.seasonId))continue;
+          receipt=await s.command('coliseu.execute',intent);
+          if(version!==commandSerial||!current(s,id))return null;
+          const refreshed=await read();
+          if(batch&&!refreshed)return null;
+        }
         return receipt?.coliseu||receipt?.result?.coliseu||null;
       }catch(e){if(version===commandSerial&&current(s,id))error=message(e);return null;}
       finally{if(version===commandSerial){sending=false;notify();}}
@@ -164,6 +174,7 @@
       get combatLocked(){return identity===session()?.data?.character?.id&&!!data?.activeMatch&&Date.parse(data.activeMatch.endsAt)>Date.parse(data.serverNow)+Math.max(0,now()-received);},
       read,challenge:async()=>{const result=await execute({op:'challenge'});return result?.matchId||null;},
       claim:seasonId=>execute({op:'claim',seasonId}),
+      claimAll:()=>execute([...new Set(pendingRewards(data).map(reward=>reward.seasonId))].map(seasonId=>({op:'claim',seasonId}))),
       async replay(id){const s=session(),owner=s?.data?.character?.id;if(!owner)return null;const replay=await s.api('/v1/characters/'+encodeURIComponent(owner)+'/coliseu/matches/'+encodeURIComponent(id));return current(s,owner)?replay:null;},
       reset(){++serial;++commandSerial;data=null;error='';reading=false;sending=false;identity=null;notify();}
     };
@@ -233,10 +244,10 @@
     const doc=root.document,menu=doc.getElementById('modesQuickMenu');
     if(!menu)return;
     const entry=doc.createElement('button');entry.type='button';entry.id='coliseuMenu';entry.setAttribute('role','menuitem');
-    entry.innerHTML='<img src="assets/ui/crew/elos/ouro.png" alt="" width="28" height="28"><span>Liga do Coliseu</span>';menu.append(entry);
+    entry.innerHTML='<img src="assets/ui/crew/elos/ouro.png" alt="" width="28" height="28"><span>Liga do Coliseu</span>'+rewardDot.replace('class="','hidden class="');menu.append(entry);
     const dialog=doc.createElement('dialog');dialog.className='coliseu-dialog';dialog.id='coliseuDialog';dialog.setAttribute('aria-labelledby','coliseuTitle');
     dialog.innerHTML='<header class="coliseu-header"><span>Kaizoku Idle</span><h2 id="coliseuTitle">Liga do Coliseu</h2><button type="button" data-coliseu-close aria-label="Fechar Liga do Coliseu">×</button></header>'+
-      '<nav class="coliseu-tabs" role="tablist" aria-label="Seções do Coliseu">'+[['arena','Arena'],['ranking','Ranking'],['history','Histórico'],['rewards','Recompensas']].map(([id,label],i)=>'<button type="button" role="tab" id="coliseuTab-'+id+'" data-coliseu-tab="'+id+'" aria-selected="'+!i+'" aria-controls="coliseuContent" tabindex="'+(i?-1:0)+'">'+label+'</button>').join('')+'</nav>'+
+      '<nav class="coliseu-tabs" role="tablist" aria-label="Seções do Coliseu">'+[['arena','Arena'],['ranking','Ranking'],['history','Histórico'],['rewards','Recompensas']].map(([id,label],i)=>'<button type="button" role="tab" id="coliseuTab-'+id+'" data-coliseu-tab="'+id+'" aria-selected="'+!i+'" aria-controls="coliseuContent" tabindex="'+(i?-1:0)+'">'+label+(id==='rewards'?rewardDot.replace('class="','hidden class="'):'')+'</button>').join('')+'</nav>'+
       '<div class="coliseu-season" data-coliseu-season hidden><div class="coliseu-season-copy"><strong data-season-name></strong><span data-season-deadline></span></div><div class="coliseu-season-clock"><span data-season-clock-label>Tempo restante</span><time data-season-countdown role="timer" aria-live="off">—</time></div></div>'+
       '<div class="coliseu-message" role="status" aria-live="polite" hidden></div><div class="coliseu-content" id="coliseuContent" role="tabpanel" aria-labelledby="coliseuTab-arena"></div>';
     const shield=doc.createElement('div');shield.className='coliseu-input-shield';shield.hidden=true;shield.setAttribute('aria-hidden','true');
@@ -275,6 +286,9 @@
       season.querySelector('[data-season-clock-label]').textContent=ended?'Temporada encerrada':'Tempo restante';
     }
     function paint(){
+      const rewardBadge=dialog.querySelector('[data-coliseu-tab="rewards"] .reward-pending-dot');
+      if(rewardBadge)rewardBadge.hidden=!pendingRewards(controller.data).length;
+      entry.querySelector('.reward-pending-dot').hidden=!pendingRewards(controller.data).length;
       if(!dialog.open)return;
       dialog.setAttribute('aria-busy',String(controller.reading||controller.sending));
       message.hidden=!controller.error;message.textContent=controller.error;paintSeason();
@@ -396,6 +410,11 @@
     }
     Object.assign(API,{open,close,combatLocked:()=>controller.combatLocked||controller.sending||presentation.blocking,isOpen:()=>dialog.open||presentation.active});
     entry.addEventListener('click',open);
+    doc.getElementById('modesMenuTrigger')?.addEventListener('click',()=>root.queueMicrotask(()=>{
+      if(menu.hidden||menu.classList.contains('hidden'))return;
+      refresh();
+      if(session()?.available&&!controller.reading&&!controller.sending)void controller.read(faction);
+    }));
     dialog.querySelector('[data-coliseu-close]').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{updateTimers();if(!presentation.active)doc.getElementById('modesMenuTrigger')?.focus();});
     dialog.addEventListener('keydown',event=>{
@@ -417,6 +436,7 @@
       if(operation==='challenge')void presentation.challenge();
       if(operation==='watch')void presentation.watch(b.dataset.match);
       if(operation==='claim')void controller.claim(b.dataset.season);
+      if(operation==='claim-all')void controller.claimAll();
       if(operation==='pause'){if(viewerState.playing)viewer?.pause();else viewer?.play();}
       if(operation==='speed')viewer?.setSpeed(viewerState.speed===2?1:2);
       if(operation==='restart'){viewer?.seek(0);viewer?.play();}

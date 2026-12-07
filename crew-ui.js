@@ -6,6 +6,7 @@
   const number=value=>{try{return BigInt(value??0).toLocaleString('pt-BR');}catch{return '0';}};
   const date=value=>value&&Number.isFinite(new Date(value).getTime())?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(value)):'—';
   const icon='<img src="assets/ui/inventory-final/icons/anchor.png" alt="" draggable="false">';
+  const rewardDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
   const roles={captain:'Capitão',officer:'Oficial',member:'Membro'};
   const classes=globalThis.MareCharacterCatalog?.classNames||(typeof module!=='undefined'?require('./character-catalog.js').classNames:{});
   const professions={doctor:'Médico',command:'Oficial de Comando',commander:'Oficial de Comando',cook:'Cozinheiro',carpenter:'Carpinteiro',navigator:'Navegador'};
@@ -184,11 +185,11 @@
     if(compact){const mission=missions[0];return mission?'<div class="crew-overview-mission">'+asset(missionArt[mission.type]||missionArt.kills)+'<div><strong>'+escape(mission.title)+'</strong>'+progress(mission.progress,mission.target)+'</div>'+button('missions-view','Ver missões')+'</div>':empty('Todas as missões do ciclo foram concluídas.');}
     const at=Math.max(0,Math.min(missions.length-1,index)),current=missions[at],page=Math.floor(at/3);
     const claims=new Set((coins?.claims||[]).map(row=>row.id));
-    const cards=missions.map((mission,i)=>'<article class="crew-mission" data-page-active="'+(Math.floor(i/3)===page)+'" data-selected="'+(i===at)+'" data-completed="'+!!mission.completedAt+'"><button class="crew-mission-select" type="button" data-crew-mission="'+escape(mission.id||mission.type)+'" aria-pressed="'+(i===at)+'">'+asset(missionArt[mission.type]||missionArt.kills)+'<strong>'+escape(mission.title)+'</strong><small>'+escape(missionDescriptions[mission.type]||mission.description||'Missão coletiva')+'</small><span class="crew-visually-hidden">Ver detalhes</span></button>'+progress(mission.progress,mission.target)+'<div class="crew-mission-rewards"><b>'+number(mission.xp)+' XP da tripulação</b>'+contributionAmount(mission.coins||0)+'</div><span class="crew-mission-status">'+(mission.completedAt?'Concluída':'Em andamento')+'</span></article>').join('');
-    const details=current?'<section class="crew-mission-detail" data-crew-mission-detail="'+escape(current.id||current.type)+'" aria-live="polite"><div><strong>'+escape(current.title)+'</strong><p>'+escape(missionDescriptions[current.type]||current.description||'')+'</p>'+progress(current.progress,current.target)+'<small>'+(current.type==='kills'?'Compartilhar XP sem realizar o abate não gera outro crédito. ':current.type==='bosses'?'Na Masmorra em Party, a vitória dos sobreviventes conta. Impel Down, Boss Semanal e Sete Lâminas não contam nesta missão. ':'')+'Só ações após entrar na tripulação contam.</small>'+
+    const cards=missions.map((mission,i)=>'<article class="crew-mission" data-page-active="'+(Math.floor(i/3)===page)+'" data-selected="'+(i===at)+'" data-completed="'+!!mission.completedAt+'"><button class="crew-mission-select" type="button" data-crew-mission="'+escape(mission.id||mission.type)+'" aria-pressed="'+(i===at)+'">'+asset(missionArt[mission.type]||missionArt.kills)+'<strong>'+escape(mission.title)+(claims.has(mission.id)?rewardDot:'')+'</strong><small>'+escape(missionDescriptions[mission.type]||mission.description||'Missão coletiva')+'</small><span class="crew-visually-hidden">Ver detalhes</span></button>'+progress(mission.progress,mission.target)+'<div class="crew-mission-rewards"><b>'+number(mission.xp)+' XP da tripulação</b>'+contributionAmount(mission.coins||0)+'</div><span class="crew-mission-status">'+(mission.completedAt?'Concluída':'Em andamento')+'</span></article>').join('');
+    const details=current?'<section class="crew-mission-detail" tabindex="0" aria-label="Detalhes da missão selecionada" data-crew-mission-detail="'+escape(current.id||current.type)+'" aria-live="polite"><div><strong>'+escape(current.title)+'</strong><p>'+escape(missionDescriptions[current.type]||current.description||'')+'</p>'+progress(current.progress,current.target)+'<small>'+(current.type==='kills'?'Compartilhar XP sem realizar o abate não gera outro crédito. ':current.type==='bosses'?'Na Masmorra em Party, a vitória dos sobreviventes conta. Impel Down, Boss Semanal e Sete Lâminas não contam nesta missão. ':'')+'Só ações após entrar na tripulação contam.</small>'+
       (current.eloPoints!=null?'<small>'+(current.completedAt?number(eloValue(current.eloAwarded))+' pontos de elo creditados':'Até '+number(eloValue(current.eloPoints))+' pontos de elo ao concluir')+'</small>':'')+'</div>'+
       (claims.has(current.id)?button('claim-coins','Resgatar moedas',current.id,!canWrite,'crew-primary'):current.completedAt?'<small>Moedas disponíveis para quem contribuiu para esta missão e ainda não resgatou neste ciclo.</small>':'<small>Até '+escape(date(current.endsAt))+'</small>')+'</section>':'';
-    return '<section class="crew-card crew-missions-workspace"><header class="crew-workspace-heading"><h3>Missões coletivas</h3><div class="crew-segmented" role="group" aria-label="Filtrar missões">'+['active','completed','all'].map(value=>'<button type="button" class="crew-button" data-crew-action="mission-filter" data-value="'+value+'" aria-pressed="'+(filter===value)+'">'+({active:'Em andamento',completed:'Concluídas',all:'Todas'})[value]+'</button>').join('')+'</div><small>Ciclo semanal</small></header><div class="crew-mission-grid">'+(cards||empty('Nenhuma missão nesta categoria.'))+'</div>'+details+'<footer class="crew-workspace-footer"><small>Moedas para participantes (membros que contribuíram para o objetivo da missão).</small><nav class="crew-mission-pager" aria-label="Páginas de missões">'+button('mission-prev','Anterior',null,at===0)+'<span class="crew-desktop-page">'+(missions.length?page+1:0)+' / '+Math.ceil(missions.length/3)+'</span><span class="crew-mobile-page">'+(missions.length?at+1:0)+' / '+missions.length+'</span>'+button('mission-next','Próxima',null,at>=missions.length-1)+'</nav></footer></section>';
+    return '<section class="crew-card crew-missions-workspace"><header class="crew-workspace-heading"><h3>Missões coletivas</h3><div class="crew-segmented" role="group" aria-label="Filtrar missões">'+['active','completed','all'].map(value=>'<button type="button" class="crew-button" data-crew-action="mission-filter" data-value="'+value+'" aria-pressed="'+(filter===value)+'">'+({active:'Em andamento',completed:'Concluídas',all:'Todas'})[value]+(claims.size&&value!=='active'?rewardDot:'')+'</button>').join('')+'</div>'+(claims.size?button('claim-all-coins','Resgatar tudo ('+claims.size+')',null,!canWrite,'crew-primary'):'<small>Ciclo semanal</small>')+'</header><div class="crew-mission-grid">'+(cards||empty('Nenhuma missão nesta categoria.'))+'</div>'+details+'<footer class="crew-workspace-footer"><small>Moedas para participantes (membros que contribuíram para o objetivo da missão).</small><nav class="crew-mission-pager" aria-label="Páginas de missões">'+button('mission-prev','Anterior',null,at===0)+'<span class="crew-desktop-page">'+(missions.length?page+1:0)+' / '+Math.ceil(missions.length/3)+'</span><span class="crew-mobile-page">'+(missions.length?at+1:0)+' / '+missions.length+'</span>'+button('mission-next','Próxima',null,at>=missions.length-1)+'</nav></footer></section>';
   }
   const benefitPercent=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
   function renderProjectBenefit(nextBenefit){
@@ -304,13 +305,13 @@
   function contributionAmount(value,label='Moedas de Contribuição'){
     return '<span class="crew-contribution-amount">'+asset('assets/ui/crew/contribution-coin.svg',label)+'<b>'+number(value)+'</b></span>';
   }
-  function contributionShop(crew,canBuy){
+  function contributionShop(crew,canBuy,canWrite=true){
     const coins=crew.coins;
     if(!coins)return '';
-    const claims=coins.claims.map(m=>'<div class="crew-row crew-store-reward"><div><strong>'+escape(m.title)+'</strong>'+
-      contributionAmount(m.coins)+'</div>'+button('claim-coins','Resgatar',m.id)+'</div>').join('');
-    const rewards=claims?'<section class="crew-store-rewards"><h4>Recompensas para resgatar</h4>'+claims+'</section>':'';
-    if(!canBuy)return claims?section('Recompensas para resgatar',claims):'';
+    const claims=coins.claims.map(m=>'<div class="crew-row crew-store-reward"><div><strong>'+escape(m.title)+rewardDot+'</strong>'+
+      contributionAmount(m.coins)+'</div>'+button('claim-coins','Resgatar',m.id,!canWrite)+'</div>').join('');
+    const rewards=claims?'<section class="crew-store-rewards"><h4>Recompensas para resgatar</h4>'+button('claim-all-coins','Resgatar tudo ('+coins.claims.length+')',null,!canWrite,'crew-primary')+claims+'</section>':'';
+    if(!canBuy)return rewards;
 
     const fragment=root.MareBossDungeons?.fragments.find(item=>item.rank==='C');
     const recipe=root.MareBossDungeons?.recipes.C;
@@ -362,7 +363,7 @@
     const outgoing=(crew.applications||[]).filter(request=>request.direction==='own');
     const journey='<nav class="crew-journey-actions" aria-label="Sua jornada"><button class="crew-button crew-primary" type="button" data-crew-view="create"'+disabled(locked)+'>Criar tripulação</button><button class="crew-button" type="button" data-crew-view="profession">Minha profissão</button></nav>';
     return '<div class="crew-panel-inner crew-directory-layout"><h3 class="crew-directory-status">Sem tripulação</h3>'+crewDirectory(crew,query,outgoing,locked)+section('Sua jornada',(block||empty('Busque uma tripulação ou funde a sua.'))+journey,'crew-directory-intro')+
-      contributionShop(crew,false)+section('Convites recebidos',requests(crew.invites,'invites',locked))+(outgoing.length?section('Minhas candidaturas',requests(outgoing,'outgoing')):'')+'</div>';
+      contributionShop(crew,false,canWrite)+section('Convites recebidos',requests(crew.invites,'invites',locked))+(outgoing.length?section('Minhas candidaturas',requests(outgoing,'outgoing')):'')+'</div>';
   }
   function bound(crew,profession,view,activeFacility,selfId,art,tools,query){
     const group=crew.group;
@@ -378,11 +379,11 @@
       case 'missions':content=renderMissions(group,{filter:tools.missionFilter,index:tools.missionIndex,coins:crew.coins,canWrite:tools.canWrite});break;
       case 'ship':content=renderShip(group,activeFacility,art,tools);break;
       case 'treasury':content=treasury(crew,group);break;
-      case 'store':content=contributionShop(crew,true);break;
+      case 'store':content=contributionShop(crew,true,tools.canWrite);break;
       case 'recruitment':content=recruitment(crew,group);break;
       default:content=renderOverview(crew,profession,art,tools);
     }
-    return header+'<div class="crew-layout" data-overview="'+(view==='overview')+'"><nav class="crew-nav" aria-label="Áreas da tripulação">'+tabs.map(([id,label,short])=>'<button type="button" data-crew-view="'+id+'" aria-label="'+escape(label)+'" aria-pressed="'+(view===id)+'">'+'<img class="crew-tab-art" src="assets/ui/crew/tabs/'+id+'.svg" width="26" height="26" alt="">'+escape(short||label)+'</button>').join('')+'</nav><div class="crew-panel-inner">'+content+'</div></div>';
+    return header+'<div class="crew-layout" data-overview="'+(view==='overview')+'"><nav class="crew-nav" aria-label="Áreas da tripulação">'+tabs.map(([id,label,short])=>'<button type="button" data-crew-view="'+id+'" aria-label="'+escape(label+(['missions','store'].includes(id)&&crew.coins?.claims?.length?' · recompensas disponíveis':''))+'" aria-pressed="'+(view===id)+'">'+'<img class="crew-tab-art" src="assets/ui/crew/tabs/'+id+'.svg" width="26" height="26" alt="">'+escape(short||label)+(['missions','store'].includes(id)&&crew.coins?.claims?.length?rewardDot:'')+'</button>').join('')+'</nav><div class="crew-panel-inner">'+content+'</div></div>';
   }
 
   function create({body,headerBalance,read,command,confirm,onData,onError,selfId=()=>null,available=()=>true,art={},classIcon=()=>null,drawPortrait,contact,canWrite=available,creation=()=>({allowed:false}),openPremium}){
@@ -393,7 +394,7 @@
     const resetDraft=()=>{draft={name:'',tag:'',policy:'open',minLevel:1};editor=flags.create();};
     resetDraft();
     const block=()=>body.querySelector('.crew-window');
-    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite(),group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel});
+    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite()&&!busy,group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel});
     function refreshPortraits(){
       if(!active||view!=='members'||!drawPortrait)return;
       const members=new Map((data?.crew.group?.members||[]).map(row=>[row.id,row]));
@@ -424,7 +425,7 @@
         phase==='loading'?section('Consultando o servidor','<p role="status">Verificando seu vínculo…</p>'):
         phase==='error'?section('Tripulações indisponíveis',empty('Não foi possível consultar o vínculo.')+button('retry','Tentar novamente')):
         '<div class="crew-window-layout">'+(data.crew.group||['overview','directory'].includes(view)?'':crewShortcuts(data.crew,view))+'<div class="crew-main">'+
-        (data.crew.group?bound(data.crew,data.profession,view,facility,selfId(),art,memberTools(),query):unbound(data.crew,data.profession,editor,view,draft,query,creation(),canWrite(),memberTools()))+'</div></div>';
+        (data.crew.group?bound(data.crew,data.profession,view,facility,selfId(),art,memberTools(),query):unbound(data.crew,data.profession,editor,view,draft,query,creation(),canWrite()&&!busy,memberTools()))+'</div></div>';
       const html='<div class="crew-window" data-crew-page="'+escape(view)+'" aria-busy="'+busy+'">'+(error?'<p class="crew-note" role="alert">'+escape(error)+'</p>':'')+markup+'</div>';
       if(!force&&html===lastPaint&&block())return;
       lastPaint=html;
@@ -503,6 +504,29 @@
       }finally{
         busy=false;
         block()?.setAttribute('aria-busy','false');
+        if(active)paint(true);
+      }
+    }
+    async function claimAllCoins(){
+      if(busy||!active||!available()||!canWrite())return;
+      const ids=[...new Set((data?.crew.coins?.claims||[]).map(row=>row.id))];
+      if(!ids.length)return;
+      const owner=selfId(),groupId=data?.crew.group?.id;
+      busy=true;error='';paint(true);
+      try{
+        for(const missionId of ids){
+          if(!active||!available()||!canWrite()||owner!==selfId()||groupId!==data?.crew.group?.id)break;
+          if(!data.crew.coins?.claims.some(row=>row.id===missionId))continue;
+          await command('crew.claim-coins',{missionId});
+          if(!active||owner!==selfId())break;
+          await refresh({showLoading:true});
+          if(phase!=='ready')break;
+        }
+      }catch(cause){
+        error=onError?.(cause)||'Não foi possível resgatar tudo. As recompensas restantes continuam disponíveis.';
+      }finally{
+        busy=false;
+        if(active)paint(true);
       }
     }
     function review(title,message,action,payload,label,risky=false){
@@ -597,7 +621,8 @@
         if(crewView==='directory'&&data?.crew.group)void refresh({showLoading:true});
         return;
       }
-      if(action==='claim-coins'){void send(action,{missionId:value});return;}
+      if(action==='claim-all-coins'){void claimAllCoins();return;}
+      if(action==='claim-coins'){if(canWrite())void send(action,{missionId:value});return;}
       if(action==='vip-store'){openPremium?.();return;}
       if(action==='buy-fragment'){if(!canWrite()||data?.crew.group?.shop?.rankC?.unlocked===false||Number(data?.crew.group?.facilities?.warehouse||1)<3)return;review('Comprar Fragmento de Akuma Rank C?',number(data.crew.coins.price)+' Moedas de Contribuição por 1 fragmento negociável.',action,{},'Comprar fragmento');return;}
       if(action==='retry'){void refresh({showLoading:true});return;}

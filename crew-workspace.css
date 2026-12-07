@@ -6,6 +6,8 @@
 #app #panelOverlay.hud-density.crew-mode[data-ui-panel] .crew-layout>.crew-panel-inner {grid-column:1;grid-row:2;gap:9px}
 #app #panelOverlay.hud-density.crew-mode[data-ui-panel] .crew-nav {position:static;padding:4px;gap:3px;background:linear-gradient(120deg,#20231f,#111617);border:1px solid #79613d;border-radius:8px}
 #app #panelOverlay.hud-density.crew-mode[data-ui-panel] .crew-nav>button {padding:8px 7px;min-height:39px;font-size:13px}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel] .crew-nav>button:has(.reward-pending-dot) {position:relative;padding-right:18px}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel] .crew-nav>button>.reward-pending-dot {position:absolute;right:4px;top:4px;margin:0}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-banner {display:flex;align-items:center;gap:15px;padding:10px 12px;border:1px solid #70603d;border-radius:8px;background:linear-gradient(115deg,#22241f,#111617);margin:0;min-width:0}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-banner>.crew-flag {width:48px;height:48px;flex:0 0 48px}
 #app #panelOverlay.hud-density:is(.crew-mode,.contracts-mode) #dialogBody .crew-window .crew-banner-identity {flex:1 1 200px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}
@@ -373,4 +375,11 @@
 }
 @media(max-width:760px) {
  #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window .crew-missions-workspace {padding:8px;gap:6px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] {display:flex;flex-direction:column;flex:1 1 0;height:auto;min-height:0;max-height:none;overflow:hidden}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] :is(.crew-window-layout,.crew-main) {display:flex;flex-direction:column;flex:1;min-height:0}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] .crew-layout {flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] .crew-panel-inner {height:100%;min-height:0;grid-template-rows:minmax(0,1fr);overflow:hidden}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] .crew-missions-workspace {height:100%;min-height:0;grid-template-rows:auto auto minmax(0,1fr) auto}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] .crew-mission-detail {min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] .crew-workspace-footer {grid-row:4}
 }

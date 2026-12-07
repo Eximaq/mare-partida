@@ -426,6 +426,7 @@
   let contractPeriod='daily';
   const compendiumUI=MareCompendium.createState();
   let characterTab=null,talentDraft=null,selectedTalent=null,talentMessage='',talentDraftSeq=0,achievementCategory='all';
+  let achievementClaimPending=false;
   let talentSelection=null,talentCommitPending=false;
   const fruitEffectImages=new Map();
   function fruitEffectImage(path){
@@ -1508,11 +1509,31 @@
     try{localStorage.setItem(STORAGE_KEY,JSON.stringify(result.state));}catch{toast('Não foi possível salvar a vitória. Abra os andares e tente salvar novamente.','danger');return false;}
     game=result.state;if(result.reward)rewardNotice({item:result.item,eventId:'milestone:'+game.characterId+':'+pending.floor});impelRun.pending=null;impelRun.transitionAt=world.time+.85;toast('Andar Concluído · '+pending.floor,'good');log('Impel Down · Andar '+pending.floor+' concluído.','good');if(result.rewardPending)toast('Caixa de Pérolas pendente. Libere espaço na mochila.');if(currentPanel==='prison')renderPanel();return true;
   }
-  function claimImpelMilestone(floor){
-    if(ONLINE_GAME){void onlineItemCommand('prison.claim',{floor});return;}
-    const result=MarePrison.claimMilestone(game,floor,itemDefs);if(!result.ok){toast(result.message,'danger');return;}
-    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(result.state));}catch{toast('Não foi possível salvar. A recompensa continua disponível.','danger');return;}
-    game=result.state;renderPanel();updateUI();rewardNotice({item:result.item,eventId:'milestone:'+game.characterId+':'+floor});
+  let impelRewardsClaiming=false;
+  function impelRewardsWritable(){return ONLINE_GAME?ONLINE_GAME.available&&ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending:!suppressSave&&saveWriter.owner;}
+  async function claimImpelMilestone(floor,{batch=false}={}){
+    if(impelRewardsClaiming&&!batch||!impelRewardsWritable())return false;
+    if(ONLINE_GAME)return onlineItemCommand('prison.claim',{floor});
+    const result=MarePrison.claimMilestone(game,floor,itemDefs);if(!result.ok){toast(result.message,'danger');return false;}
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(result.state));}catch{toast('Não foi possível salvar. A recompensa continua disponível.','danger');return false;}
+    game=result.state;renderPanel();updateUI();rewardNotice({item:result.item,eventId:'milestone:'+game.characterId+':'+floor});return true;
+  }
+  async function claimAllImpelRewards(){
+    if(impelRewardsClaiming||!game||!impelRewardsWritable())return;
+    const floors=MarePrison.milestones.filter(floor=>floor<=game.impelDown.cleared&&!game.impelDown.claimed.includes(floor));
+    if(!floors.length)return;
+    const characterId=ONLINE_GAME?.data?.character?.id||game.characterId;
+    let received=0;impelRewardsClaiming=true;
+    try{
+      if(currentPanel==='prison')renderPanel();
+      for(const floor of floors){
+        if((ONLINE_GAME?.data?.character?.id||game.characterId)!==characterId||!impelRewardsWritable())break;
+        if(game.impelDown.claimed.includes(floor))continue;
+        if(!await claimImpelMilestone(floor,{batch:true}))break;
+        received++;
+      }
+    }finally{impelRewardsClaiming=false;if(currentPanel==='prison')renderPanel();}
+    if(received)toast(received===1?'1 recompensa de Impel Down resgatada.':received+' recompensas de Impel Down resgatadas.','good');
   }
   function activateNPC(npc){lobbyAction=null;if(npc.kind==='dungeon-chest'){claimDungeonChest();return;}if(npc.kind==='return'){returnLobby();return;}if(npc.kind==='hunt')openPanel('modes');else openPanel(npc.kind);}
   function setAreaLabels(){let inLobby=scene==='lobby';let weekly=ONLINE_GAME?.data?.online.weeklyBoss?.current;let z=scene==='battlefield'?{name:'God Valley',sub:'Vale das Quatro Facções',label:'CAMPO DE BATALHA · QUATRO BASES'}:!inLobby&&weekly?{name:weekly.mapId==='arena-espadachins'?'Arena · '+weekly.boss.name:weekly.mode==='test'?(weekly.boss.name+' · Teste privado'):('Marineford · '+weekly.boss.name),sub:weekly.mapId==='arena-espadachins'?'Desafio das Sete Lâminas':weekly.mode==='test'?'Ensaio sem recompensas':'Boss semanal',label:'EVENTO · VIDA COMPARTILHADA'}:inLobby?{name:'Porto das Correntes',sub:'Refúgio dos Navegantes',label:'ÁREA SEGURA · CIDADE'}:dungeonRun?{name:'Masmorra · '+MareBossDungeons.byId[dungeonRun.id].name,sub:'Quest Dungeons',label:'CONCLUSÃO ÚNICA'}:impelRun?{name:'Impel Down',sub:'Andar '+impelRun.currentFloor,label:'DUELO · ANDAR '+impelRun.currentFloor}:zones[game.area];$('locationName').textContent=z.name;$('mapTitle').textContent=z.name.toUpperCase();$('overlayArea').textContent=z.sub.toUpperCase();$('sceneEyebrow').textContent=inLobby?'PORTO PRINCIPAL':scene==='battlefield'?'GOD VALLEY':'REGIÃO DE CAÇA';$('dangerRating').textContent=z.label;
@@ -1524,7 +1545,7 @@
   function contractsBoardData(){
     const {daily,weekly}=ONLINE_GAME?ONLINE_GAME.data?.online.contracts||{}:localRecurring();
     const activities=[...(daily?.missions||[]),...(weekly?.missions||[])].map(q=>q.minLevel>game.level?{...q,gated:true,desc:q.desc+' Disponível no nível '+q.minLevel+'.'}:q);
-    return {quests:[...activities,...(daily?.objectives||[]),...(weekly?.objectives||[]),...questDefs],period:contractPeriod,progress:q=>q.current??questProgress(q),claimed:game.claimed,daily,weekly};
+    return {quests:[...activities,...(daily?.objectives||[]),...(weekly?.objectives||[]),...questDefs],period:contractPeriod,progress:q=>q.current??questProgress(q),claimed:game.claimed,daily,weekly,blocked:ONLINE_GAME?(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||!!ONLINE_GAME.pending):suppressSave||!saveWriter.owner};
   }
   function renderProfessionalContracts(body){
     const list=body.querySelector('.contracts-list');
@@ -2818,11 +2839,11 @@
     if(key!==forgeNoticeKey){
       forgeNoticeKey=key;forgeNotice=writable?equipped.filter(i=>{if(i.locked||i.plus>=MareForge.refinement.max)return false;const c=MareForge.upgradeCost(i);return game.gold>=c.gold&&game.materials>=c.materials;}).length:0;
     }
-    const daily=online?.contracts?.daily, claimed=new Set(game.claimed), prison=game.impelDown, dungeons=game.bossDungeons?.records;
-    const contracts=questDefs.filter(q=>!claimed.has(q.id)&&questProgress(q)>=q.target).length+Number(!daily?.claimed&&MareContracts.dailyComplete(daily));
+    const prison=game.impelDown, dungeons=game.bossDungeons?.records;
+    const contracts=MareContractsBoard.claimable(contractsBoardData()).length;
     const first=game.hunts?.areas?.[game.area];
     notificationManager.update({attributes:game.attributePoints,talents:MareTalents.available(game),canBePromoted:hierarchyPromotion().state==='ready',
-      unclaimedAchievements:MareAchievements.list(game).filter(a=>a.ready).map(a=>a.id),forge:forgeNotice,contracts,
+      unclaimedAchievements:(game.onlineAchievements?.entries??MareAchievements.list(game)).filter(a=>a.enabled&&!a.claimed&&a.ready).map(a=>a.id),forge:forgeNotice,contracts,
       prison:prison?MarePrison.milestones.filter(f=>f<=prison.cleared&&!prison.claimed.includes(f)).length:0,
       dungeons:Object.values(dungeons||{}).filter(r=>r.phase==='pending'&&r.reward).length,
       weeklyBoss:events?.weeklyBoss,swordEvent:events?.swordEvent,godValley:events?.godValley,kingdomWar:events?.kingdomWar,
@@ -2939,19 +2960,38 @@
     if(!eastBlue&&!sabaody&&!marineford&&!eniesLiving&&!skypieaLiving&&(id!=='syrup'||!globalThis.MareSyrupModular))MareWorldDepth.regions(id);
   }
   function worldChange(area){if(ONLINE_GAME){openPanel('modes');return;}if(!zones[area])return;if(game.level<zones[area].min){toast('Você precisa alcançar o nível '+zones[area].min+'.','danger');return;}game.area=area;const island=MareArchipelago.byArea(area);if(island)game=MareAchievements.record(game,'islandVisited',island.id);game.hp=getDerived().maxHP;game.energy=getDerived().maxEnergy;enterHunt();toast('Você navegou até '+zones[area].name+'.','good');log('Nova região: '+zones[area].name,'good');saveGame();}
-  function claimQuest(id){if(ONLINE_GAME){void onlineItemCommand('contract.claim',{contractId:id});return;}
+  async function claimAllContracts(){
+    if(MareContractsBoard.claiming||contractsBoardData().blocked)return;
+    const owner=ONLINE_GAME?.data?.character?.id||game.characterId;
+    const operation=MareContractsBoard.claimAll({getData:contractsBoardData,claim:id=>owner===(ONLINE_GAME?.data?.character?.id||game.characterId)?claimQuest(id,true):false});
+    if(currentPanel==='contracts')refreshContractsBoard();
+    try{
+      const result=await operation,count=result.claimed.length;
+      if(result.failed)toast((count?count+' recompensa'+(count===1?'':'s')+' resgatada'+(count===1?'':'s')+'. ':'')+'O resgate foi interrompido. As recompensas restantes continuam disponíveis.','danger');
+      else if(count)toast(count+' recompensa'+(count===1?'':'s')+' resgatada'+(count===1?'':'s')+'.','good');
+    }finally{if(currentPanel==='contracts')renderPanel();updateUI();}
+  }
+  function claimQuest(id,fromBatch=false){
+    if(MareContractsBoard.claiming&&!fromBatch)return false;
+    if(ONLINE_GAME){if(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return false;return onlineItemCommand('contract.claim',{contractId:id});}
+    if(suppressSave||!saveWriter.owner)return false;
     if(id==='daily-reward'||id==='weekly-reward'){
       const weekly=id==='weekly-reward',period=weekly?'weekly':'daily',cycle=localRecurring()[period];
       const count=weekly?MareContracts.dailyRules.weeklyBoosts:MareContracts.dailyRules.dailyBoosts;
-      if(cycle.claimed||!MareContracts.dailyComplete(cycle)||suppressSave||!saveWriter.owner)return;
+      if(cycle.claimed||!MareContracts.dailyComplete(cycle))return false;
       const next=structuredClone(game);next.recurringContracts[period].claimed=true;
       const boost={...newItem(MareContracts.boost),qty:count,origin:weekly?'Missões semanais':'Missões diárias'};
       next.inventory=MareInventoryBatch.compact([...next.inventory,boost],itemDefs);
-      if(next.inventory.length>BAG_CAPACITY)return toast('Libere espaço na mochila.','danger');
-      if(persistDungeonState(next)){game=next;updateUI();renderPanel();}
-      return;
+      if(next.inventory.length>BAG_CAPACITY){toast('Libere espaço na mochila.','danger');return false;}
+      try{if(!persistDungeonState(next))return false;}catch(error){toast(error.message||'Não foi possível salvar. A recompensa continua disponível.','danger');return false;}
+      game=next;updateUI();renderPanel();return true;
     }
-    let q=questDefs.find(q=>q.id===id);if(!q||game.claimed.includes(id)||questProgress(q)<q.target)return;game.claimed.push(id);game.gold+=q.gold;gainXP(q.xp);session.gold+=q.gold;game.stats.goldEarned+=q.gold;log('Recompensa do contrato: '+q.title,'gold');if(saveGame())rewardNotice({gold:q.gold,xp:q.xp,eventId:'contract:'+game.characterId+':'+id});updateUI();}
+    const q=questDefs.find(q=>q.id===id);if(!q||game.claimed.includes(id)||questProgress(q)<q.target)return false;
+    const previous=game,previousXP=session.xp,previousGold=session.gold;game=structuredClone(game);
+    game.claimed.push(id);game.gold+=q.gold;gainXP(q.xp);session.gold+=q.gold;game.stats.goldEarned+=q.gold;
+    if(!saveGame()){game=previous;session.xp=previousXP;session.gold=previousGold;renderPortrait();updateUI();return false;}
+    log('Recompensa do contrato: '+q.title,'gold');rewardNotice({gold:q.gold,xp:q.xp,eventId:'contract:'+game.characterId+':'+id});updateUI();return true;
+  }
   function getInventoryItem(id){return game.inventory.find(i=>i.id===id)||Object.values(game.equipment).find(i=>i?.id===id)||null;}
   function hasEquipped(item){return Object.values(game.equipment).some(i=>i?.id===item?.id);}
   function commitVisual(result){
@@ -3919,12 +3959,42 @@
       return;
     }
     if(characterTab==='akuma'){MareCompendium.mount(body,{getGame:()=>game,state:compendiumUI,register:registerFruit,hideTooltip:()=>gameTooltip.hide(),capacity:BAG_CAPACITY});return;}
-    if(characterTab==='achievements'){honorsHeader('achievements');body.innerHTML=MareTalentUI.renderAchievements({game,escapeHTML,message:talentMessage,category:achievementCategory});return;}
+    if(characterTab==='achievements'){honorsHeader('achievements');body.innerHTML=MareTalentUI.renderAchievements({game,escapeHTML,message:talentMessage,category:achievementCategory,busy:achievementClaimPending||!!(ONLINE_GAME&&(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)),claimingAll:achievementClaimPending});return;}
     renderCharacter(body); // Acesso direto ao perfil, sem tela intermediária.
   }
   async function claimOnlineAchievement(achievementId){
     if(!await onlineItemCommand('achievement.claim',{achievementId}))return false;
     talentDraft=null;talentDraftSeq=game.talentSeq;talentMessage='Recompensa registrada pelo servidor. Os pontos já estão disponíveis nos talentos.';renderPanel();return true;
+  }
+  async function claimAllAchievements(){
+    if(!game||achievementClaimPending||ONLINE_GAME&&(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending))return;
+    if(!ONLINE_GAME&&(suppressSave||!saveWriter.owner))return;
+    const ids=MareAchievementUI.summary(game).all.filter(a=>a.ready).map(a=>a.id);
+    if(!ids.length)return;
+    achievementClaimPending=true;talentMessage='Resgatando recompensas de todas as categorias…';renderPanel();
+    let count=0,stopped=false;
+    const owner=ONLINE_GAME?.data?.character?.id;
+    try{
+      if(ONLINE_GAME){
+        for(const id of ids){
+          if(ONLINE_GAME.data?.character?.id!==owner||!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending){stopped=true;break;}
+          if(!MareAchievementUI.summary(game).all.some(a=>a.id===id&&a.ready))continue;
+          if(!await claimOnlineAchievement(id)||!MareAchievementUI.summary(game).all.some(a=>a.id===id&&a.claimed)){stopped=true;break;}
+          count++;
+        }
+        if(ONLINE_GAME.data?.character?.id===owner)talentMessage=(count?count+' conquista(s) resgatada(s). ':'')+(stopped?'O resgate foi interrompido. Confira a conexão e tente novamente para receber as restantes.':'Todos os pontos foram registrados nos talentos.');
+      }else{
+        const result=MareAchievements.claimAll(game,{power:getDerived(game,null).power});
+        if(!result.ok){talentMessage=result.message;return;}
+        if(!storeTalentChange(result.state))return;
+        count=result.count;talentDraft=null;talentDraftSeq=game.talentSeq;
+        talentMessage=count+' conquista(s) resgatada(s). +'+result.points+' PT disponíveis nos talentos.';
+      }
+    }finally{
+      achievementClaimPending=false;
+      if(currentPanel==='character'&&characterTab==='achievements'){renderPanel();$('dialogBody').querySelector('[data-achievement-claim-all]:not(:disabled),.achievement-list')?.focus({preventScroll:true});}
+      updateNotifications();
+    }
   }
   function storeTalentChange(next){
     if(ONLINE_GAME)return false;
@@ -4086,7 +4156,7 @@
     if(!enemy&&MarePrison.canEnter(game,floor)&&!impelRun){enemy=ensurePrisonEncounter(floor);preparationFailed=!enemy;}
     if(!enemy&&game.impelDown.lastEncounter?.floor===floor)enemy=MarePrison.resolveEncounter(game.impelDown.lastEncounter,monsterTypes);
     expeditionHeader();
-    body.innerHTML=MareVoyageUI.prison({system:MarePrison,game,floor,enemy,activeFloor:impelRun?.currentFloor,active:!!impelRun,pending:!!impelRun?.pending,preparationFailed:preparationFailed||!!impelRun?.preparationPending});
+    body.innerHTML=MareVoyageUI.prison({system:MarePrison,game,floor,enemy,activeFloor:impelRun?.currentFloor,active:!!impelRun,pending:!!impelRun?.pending,preparationFailed:preparationFailed||!!impelRun?.preparationPending,rewardsBusy:impelRewardsClaiming,canClaim:impelRewardsWritable()});
     MareVoyageUI.hydrate(body,drawExpeditionMonster);
     const list=body.querySelector('.prison-floor-scroll'),button=list?.querySelector('[aria-pressed=true]');
     if(button)list.scrollTop=Math.max(0,button.offsetTop-list.offsetTop-list.clientHeight*.35);
@@ -4129,7 +4199,7 @@
     }
     if(ONLINE_GAME?.data?.online.originalInventory){
       const blocked=!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||!!ONLINE_GAME.pending;
-      if(blocked)for(const b of body.querySelectorAll('[data-equip],[data-unequip],[data-sell],[data-inv-lock],[data-auto-equip],[data-buy-potion],[data-forge-action],[data-forge],[data-inv-use-potion],[data-batch=sell],[data-batch=lock],[data-batch=unlock],[data-build-preview],#attributeBuildProfile,#attributeAuto,[data-attribute-add],#confirmAttributes,[data-claim],[data-talent-add],[data-talent-confirm],[data-talent-reset],[data-achievement-claim],[data-prison-prepare],[data-prison-enter],[data-prison-claim],[data-open-pearl-box],[data-dungeon-enter],[data-form-akuma],[data-akuma-reveal-continue]'))b.disabled=true;
+      if(blocked)for(const b of body.querySelectorAll('[data-equip],[data-unequip],[data-sell],[data-inv-lock],[data-auto-equip],[data-buy-potion],[data-forge-action],[data-forge],[data-inv-use-potion],[data-batch=sell],[data-batch=lock],[data-batch=unlock],[data-build-preview],#attributeBuildProfile,#attributeAuto,[data-attribute-add],#confirmAttributes,[data-claim],[data-contract-claim-all],[data-talent-add],[data-talent-confirm],[data-talent-reset],[data-achievement-claim],[data-achievement-claim-all],[data-prison-prepare],[data-prison-enter],[data-prison-claim],[data-prison-claim-all],[data-open-pearl-box],[data-dungeon-enter],[data-form-akuma],[data-akuma-reveal-continue]'))b.disabled=true;
       if(!ONLINE_GAME.available||!ONLINE_GAME.controlled){
         const note=document.createElement('p');note.className='online-state-note';note.setAttribute('role','status');
         note.textContent=!ONLINE_GAME.available?'Conexão interrompida. As ações estão pausadas.':'Este personagem está sob controle de outra aba.';
@@ -5899,7 +5969,8 @@ function applySceneHudLayout(){
     if(e.target.closest('[data-hierarchy-promote]')){confirmHierarchy();return;}
     b=e.target.closest('[data-character-tab]');if(b){if(b.dataset.characterTab==='haki'){openPanel('haki');return;}characterTab=b.dataset.characterTab;attributeDraft=MareCharacters.empty();talentDraft=null;selectedTalent=null;talentMessage='';talentDraftSeq=game.talentSeq;renderPanel();$('characterTabs')?.querySelector('[data-character-tab="'+characterTab+'"]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-achievement-category]');if(b){achievementCategory=b.dataset.achievementCategory;renderPanel();$('dialogBody').querySelector('[data-achievement-category="'+achievementCategory+'"]')?.focus({preventScroll:true});return;}
-    b=e.target.closest('[data-achievement-claim]');if(b&&!b.disabled){if(ONLINE_GAME){void claimOnlineAchievement(b.dataset.achievementClaim);return;}const result=MareAchievements.claim(game,b.dataset.achievementClaim,{power:getDerived(game,null).power});if(!result.ok){talentMessage=result.message;renderPanel();return;}if(storeTalentChange(result.state)){talentMessage='+'+result.points+' PT resgatados. A recompensa foi registrada no diário.';talentDraft=null;talentDraftSeq=game.talentSeq;MareTalentUI.refreshAchievements($('dialogBody'),game,talentMessage);const card=$('dialogBody').querySelector('[data-achievement-id="'+b.dataset.achievementClaim+'"]');if(card){card.tabIndex=-1;card.focus({preventScroll:true});}}return;}
+    b=e.target.closest('[data-achievement-claim-all]');if(b&&!b.disabled){void claimAllAchievements();return;}
+    b=e.target.closest('[data-achievement-claim]');if(b&&!b.disabled&&!achievementClaimPending){if(ONLINE_GAME){void claimOnlineAchievement(b.dataset.achievementClaim);return;}const result=MareAchievements.claim(game,b.dataset.achievementClaim,{power:getDerived(game,null).power});if(!result.ok){talentMessage=result.message;renderPanel();return;}if(storeTalentChange(result.state)){talentMessage='+'+result.points+' PT resgatados. A recompensa foi registrada no diário.';talentDraft=null;talentDraftSeq=game.talentSeq;MareTalentUI.refreshAchievements($('dialogBody'),game,talentMessage);const card=$('dialogBody').querySelector('[data-achievement-id="'+b.dataset.achievementClaim+'"]');if(card){card.tabIndex=-1;card.focus({preventScroll:true});}}return;}
     b=e.target.closest('[data-talent-select]');if(b&&!b.disabled){void activateTalent(b.dataset.talentSelect,e.shiftKey);if(matchMedia('(max-width:760px)').matches)$('dialogBody').querySelector('.talent-inspector')?.scrollIntoView({block:'nearest'});else $('dialogBody').querySelector('[data-talent-select="'+selectedTalent+'"]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-talent-add]');if(b&&!b.disabled){void activateTalent(b.dataset.talentAdd);$('dialogBody').querySelector('[data-talent-add="'+b.dataset.talentAdd+'"]:not(:disabled)')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-inventory-forge]');if(b&&!b.disabled){const item=getInventoryItem(b.dataset.inventoryForge);if(!MareForge.isGear(item,itemDefs))return;inventoryForgeReturn={ui:{...inventoryUI},selected:currentPanel==='inventory'?selectedItem:item.id,scroll:['.op-grid-wrap','.op-detail-content','.op-character-panel','.op-body-grid'].map(selector=>[selector,$('dialogBody').querySelector(selector)?.scrollTop||0])};forgeUI.itemId=item.id;forgeSlot=itemBase(item).slot;forgeUI.tab='upgrade';forgeUI.socket=0;forgeUI.filters={};forgeUI.page=0;forgeOutcome=null;openPanel('forge');return;}
@@ -5908,7 +5979,8 @@ function applySceneHudLayout(){
 
     b=e.target.closest('[data-profession-retry]');if(b){void loadProfessionalContracts();return;}
     b=e.target.closest('[data-contract-period]');if(b){const period=b.dataset.contractPeriod;if(ONLINE_GAME&&(period==='professional'||contractPeriod==='professional')){contractPeriod=period;renderContractsPanel($('dialogBody'));$('dialogBody').querySelector('[data-contract-period="'+period+'"]')?.focus({preventScroll:true});if(period==='professional'&&crewProfessionStatus!=='loading')void loadProfessionalContracts();}else if(MareContractsBoard.periodConfig[period]){contractPeriod=period;refreshContractsBoard();}return;}
-    b=e.target.closest('[data-claim]');if(b){claimQuest(b.dataset.claim);return;}
+    b=e.target.closest('[data-contract-claim-all]');if(b){if(!b.disabled)void claimAllContracts();return;}
+    b=e.target.closest('[data-claim]');if(b){if(!b.disabled)void claimQuest(b.dataset.claim);return;}
     b=e.target.closest('[data-batch]');
     if(b){
       const action=b.dataset.batch;
@@ -6028,7 +6100,8 @@ function applySceneHudLayout(){
     if(e.target.closest('[data-prison-enter]')){enterImpelDown(prisonFloor);return;}
     if(e.target.closest('[data-prison-retry]')){persistImpelVictory();return;}
     if(e.target.closest('[data-prison-exit]')){returnLobby();return;}
-    b=e.target.closest('[data-prison-claim]');if(b){claimImpelMilestone(Number(b.dataset.prisonClaim));return;}
+    b=e.target.closest('[data-prison-claim-all]');if(b&&!b.disabled){void claimAllImpelRewards();return;}
+    b=e.target.closest('[data-prison-claim]');if(b&&!b.disabled){void claimImpelMilestone(Number(b.dataset.prisonClaim));return;}
     b=e.target.closest('[data-prison-step]');if(b&&currentPanel==='prison'&&!b.disabled){const floor=prisonFloor+Number(b.dataset.prisonStep);if(MarePrison.canInspect(game,floor)){prisonFloor=floor;renderPanel();$('dialogBody').querySelector('[data-prison-step="'+b.dataset.prisonStep+'"]:not(:disabled)')?.focus({preventScroll:true});}return;}
     b=e.target.closest('[data-voyage-region]');if(b){selectVoyageRegion(b.dataset.voyageRegion);return;}
     b=e.target.closest('[data-island]');if(b){const island=MareArchipelago.get(b.dataset.island);if(island&&island.region===voyageUI.region){voyageUI.selected=island.id;renderPanel();const card=$('dialogBody').querySelector('[data-island="'+island.id+'"]');if(matchMedia('(max-width:760px)').matches)$('dungeonName')?.focus();else card?.focus({preventScroll:true});}return;}

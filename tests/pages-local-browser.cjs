@@ -47,6 +47,7 @@ async function verify() {
     assert.equal(await confirmation.evaluate(el => getComputedStyle(el).borderImageSource), 'none');
     await confirmation.locator('[data-confirm-accept]').click();
     await page.locator('#startOverlay').waitFor({ state: 'hidden' });
+    await page.locator('[data-kaizoku-guide=skip]').click();
     // Use the real game windows and the built Pages cascade, including the
     // inventory's separate heading. Capture the old design before a RED failure.
     if (await page.locator('#panelOverlay').isVisible()) await page.locator('#closePanel').click();

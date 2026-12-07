@@ -225,3 +225,7 @@
 #app #panelOverlay.voyage-hd-mode .voyage-region-tabs{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
 #app #panelOverlay.voyage-hd-mode .voyage-region-tabs button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:700px){#app #panelOverlay.voyage-hd-mode .voyage-region-tabs button{min-width:max-content;padding:3px 10px}}
+
+#app #panelOverlay.voyage-hd-mode .prison-pending-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
+#app #panelOverlay.voyage-hd-mode .prison-pending-heading h3{margin:0}
+#app #panelOverlay.voyage-hd-mode [data-prison-claim-all]{min-height:44px;white-space:nowrap}

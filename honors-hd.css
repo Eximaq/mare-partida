@@ -334,7 +334,7 @@
   }
   & .achievement-categories .honors-icon { width: 23px; height: 23px; }
   & #closePanel,
-  & :is(.achievement-categories button, .achievement-action button) {
+  & :is(.achievement-categories button, .achievement-action button, .achievement-claim-toolbar button) {
     border: 5px solid transparent;
     border-image: var(--ach-plate) 12 fill / 5px stretch;
     background: none;
@@ -344,13 +344,13 @@
     transition: filter .16s ease, box-shadow .16s ease;
   }
   & #closePanel { font: 700 25px/1 Georgia, serif; }
-  & :is(.achievement-categories button, .achievement-action button) { min-height: 36px; padding: 1px 5px; }
-  & :is(.achievement-categories button[aria-pressed=true], .achievement-action button) { border-image-source: var(--ach-active); }
-  & :is(#closePanel, .achievement-categories button, .achievement-action button):hover:not(:disabled) {
+  & :is(.achievement-categories button, .achievement-action button, .achievement-claim-toolbar button) { min-height: 36px; padding: 1px 5px; }
+  & :is(.achievement-categories button[aria-pressed=true], .achievement-action button, .achievement-claim-toolbar button) { border-image-source: var(--ach-active); }
+  & :is(#closePanel, .achievement-categories button, .achievement-action button, .achievement-claim-toolbar button):hover:not(:disabled) {
     filter: brightness(1.22);
     box-shadow: 0 0 13px #ffb45265, inset 0 0 12px #ffcb5826;
   }
-  & :is(#closePanel, .achievement-categories button, .achievement-action button, .achievement-list):focus-visible {
+  & :is(#closePanel, .achievement-categories button, .achievement-action button, .achievement-claim-toolbar button, .achievement-list):focus-visible {
     outline: 2px solid #ffe4a0;
     outline-offset: -2px;
   }
@@ -383,10 +383,6 @@
     border-radius: 6px;
     background: linear-gradient(110deg, #0e3040, #071d2a);
     box-shadow: inset 0 1px #f5d69c14;
-  }
-  & .achievement-entry[data-state=ready] {
-    border-color: #c39652;
-    box-shadow: inset 2px 0 #d9a654, inset 0 1px #f5d69c32;
   }
   & .achievement-entry[data-state=unavailable] { background: #0a202d; }
   & .achievement-entry:focus { outline: 2px solid #ffe4a0; outline-offset: -2px; }
@@ -490,7 +486,7 @@
     & .achievement-categories button { font-size: 13px; }
   }
   @media (pointer: coarse) {
-    & :is(.achievement-categories button, .achievement-action button) { min-height: 44px; }
+    & :is(.achievement-categories button, .achievement-action button, .achievement-claim-toolbar button) { min-height: 44px; }
   }
 }
 
@@ -502,3 +498,10 @@
   #app #panelOverlay.hud-density.achievements-hd-mode .achievement-featured::before { animation: none; }
 }
 html[data-mare-motion='reduced'] #app #panelOverlay.hud-density.achievements-hd-mode .achievement-featured::before { animation: none; }
+
+/* Keep collection controls visible while the achievement list scrolls. */
+#panelOverlay.achievements-hd-mode .achievement-claim-toolbar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#panelOverlay.achievements-hd-mode .achievement-claim-toolbar .honors-message{min-width:0;flex:1;margin:0}
+#panelOverlay.achievements-hd-mode .achievement-claim-toolbar button{flex:none;min-height:40px;white-space:nowrap}
+#panelOverlay.achievements-hd-mode .achievement-categories .reward-pending-dot{margin-inline-end:0}
+@media(max-width:480px){#panelOverlay.achievements-hd-mode .achievement-claim-toolbar{flex-wrap:wrap}#panelOverlay.achievements-hd-mode .achievement-claim-toolbar button{min-height:44px;margin-inline-start:auto}}
