@@ -9,8 +9,11 @@ export const loginSchema = z.strictObject({
   email: emailSchema,
   password: passwordSchema,
 });
-export const referralCodeSchema = z.string().regex(/^[a-f0-9]{32}$/);
-export const signupSchema = loginSchema.extend({ref:referralCodeSchema.optional()});
+export const referralCodeSchema = z.string().regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} '_-]{0,39}(?:~[a-f0-9]{32})?$/u);
+export const signupSchema = loginSchema.extend({
+  password: passwordSchema,
+  ref: referralCodeSchema.optional(),
+});
 export const recoverSchema = z.strictObject({ email: emailSchema });
 export const resetSchema = z.strictObject({ password: passwordSchema });
 export const emptySchema = z.strictObject({});

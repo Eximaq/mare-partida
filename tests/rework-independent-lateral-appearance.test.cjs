@@ -27,8 +27,9 @@ test('removing a lateral punch coat leaves independently colored body and hair u
   // The active compositor reads its mounted pack and per-layer matrices.
   const bank=selected.nativeSlotPack;
   assert.equal(bank.mounted.pack,pack);assert.equal(coatLayers.length,ids.size);
-  without.nativeSlotPack={...bank,mounted:{...bank.mounted,pack:without.pack},
-   phaseTransforms:bank.phaseTransforms.filter(f=>!owner(f.layer))};
+  const mounted={...bank.mounted,pack:without.pack};
+  if(mounted.nativePunchLayerMirrors)mounted.nativePunchLayerMirrors=mounted.nativePunchLayerMirrors.filter(id=>!ids.has(id));
+  without.nativeSlotPack={...bank,mounted,phaseTransforms:bank.phaseTransforms.filter(f=>!owner(f.layer))};
   if(without.mirrorLayerIDs)without.mirrorLayerIDs=without.mirrorLayerIDs.filter(id=>!coatLayers.includes(id));
   const prepare=(player,source)=>rt.prepareConfiguration([{player,source,options}],{resolve:x=>x});
   const h1=await prepare(on,without);

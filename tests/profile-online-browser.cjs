@@ -30,6 +30,8 @@ const A=require('../character-appearance.js');wire.profile={rulesetId:'original-
  await p.route('https://**/*',r=>r.abort());
  await p.route('**/v1/**',async route=>{
   const url=new URL(route.request().url());let body={};
+  if(url.pathname==='/v1/referrals'&&route.request().method()==='GET')
+   return route.fulfill({status:503,json:{error:'referrals_unavailable'}});
   if(url.pathname==='/v1/me')body={character:created?character:null};
   else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'fixture'};
   else if(url.pathname==='/v1/characters'){assert(!created);const v=route.request().postDataJSON();assert.deepEqual(Object.keys(v).sort(),['appearance','classId','factionId','name']);character={...character,name:v.name,classId:v.classId,factionId:v.factionId};wire.profile.appearance=v.appearance;wire.profile.identity={name:v.name,classId:v.classId,factionId:v.factionId};created=true;body=character;}

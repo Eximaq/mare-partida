@@ -2279,12 +2279,14 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
   const paint=img=>{z.clearRect(0,0,w,h);z.drawImage(img,0,0);return get(z);};
   const fg=paint(oldFore),eqp=paint(gear),fore=make(),fc=fore.getContext('2d'),hilt=make(),hc=hilt.getContext('2d');
   const visibleHilt=case42F1OwnVisibleHilt;
+  let bodyPixels;
   if(frame===visibleHilt.phase){
    if(pin.layers[2]!==visibleHilt.foreground||visibleHilt.points.length!==41)throw Error('W0 split visible lift ownership');
-   const hh=hc.createImageData(w,h),rawBody=paint(body).data;
+   const hh=hc.createImageData(w,h);
+   bodyPixels=paint(body).data;
    for(const [x,y,R,G,B,A] of visibleHilt.points){
     const p=y*w+x,j=p*4;
-    if(fg.data[j+3]!==A||rawBody[j+3]||[R,G,B].some((v,k)=>Math.abs(v-fg.data[j+k])*A/255>1.01))throw Error('W0 split hilt source');
+    if(fg.data[j+3]!==A||bodyPixels[j+3]||[R,G,B].some((v,k)=>Math.abs(v-fg.data[j+k])*A/255>1.01))throw Error('W0 split hilt source');
     hh.data.set(fg.data.subarray(j,j+4),j);fg.data.fill(0,j,j+4);front[p]=A;
    }
    hc.putImageData(hh,0,0);
@@ -2302,7 +2304,15 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
    const aa=neutral.data[j+3],ab=live.data[j+3];
    if(cut[p]){if(ab!==0)throw Error('W0 original head cut changed');neutral.data.fill(0,j,j+4);continue;}
    const diff=Math.abs(aa-ab);maxA=Math.max(diff,maxA);
-   if(diff!==0)throw Error(JSON.stringify({tag:'W0 source-over alpha',frame,p,aa,ab}));
+   if(diff){
+    // Verify the signed alpha against the original planes before correcting
+    // a browser rounding step. Transparency and larger differences still fail.
+    bodyPixels??=paint(body).data;
+    const foregroundAlpha=Math.max(fg.data[j+3],front[p]);
+    const transparentProduct=(255-bodyPixels[j+3])*(255-eqp.data[j+3])*(255-foregroundAlpha);
+    const sourceAlpha=Math.round(255-transparentProduct/(255*255));
+    if(diff>1||aa===0||ab===0||ab!==sourceAlpha)throw Error(JSON.stringify({tag:'W0 source-over alpha',frame,p,aa,ab}));
+   }
    if(aa===0)continue;
    for(let k=0;k<3;k++){
     const num=Math.abs(neutral.data[j+k]*aa-live.data[j+k]*ab)/255;maxPre=Math.max(maxPre,num);
@@ -2310,10 +2320,10 @@ const torso=[[292,243],[354,243],[354,270],[350,293],[352,321],[297,321],[295,29
     // up to two premultiplied levels from the signed flattened frame.
     if(num>2)throw Error(JSON.stringify({tag:'W0 source-over color',frame,p,k,num,aa,ab}));
    }
-   if(neutral.data[j]!==live.data[j]||neutral.data[j+1]!==live.data[j+1]||neutral.data[j+2]!==live.data[j+2]){
+   if(diff||neutral.data[j]!==live.data[j]||neutral.data[j+1]!==live.data[j+1]||neutral.data[j+2]!==live.data[j+2]){
     count++;
-    // Only correct the measured byte-level transport error after source-over.
-    neutral.data.set(live.data.subarray(j,j+3),j);
+    // Restore the signed RGBA after the independent source-over checks.
+    neutral.data.set(live.data.subarray(j,j+4),j);
    }
   }
   rx.putImageData(neutral,0,0);

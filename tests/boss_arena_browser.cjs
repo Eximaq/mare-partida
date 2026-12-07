@@ -67,14 +67,15 @@ function instrument(source){
   try{canvas.width=W=activeMap().width;canvas.height=H=activeMap().height;ctx.imageSmoothingEnabled=false;camera.width=W;camera.height=H;camera.x=0;camera.y=0;drawWorld();return canvas.toDataURL('image/png');}
   finally{canvas.width=previous.width;canvas.height=previous.height;W=previous.W;H=previous.H;Object.assign(camera,previous.camera);ctx.imageSmoothingEnabled=false;this.snap();}}
  };
- const arenaDrawImage=ctx.drawImage.bind(ctx);ctx.drawImage=function(im,...args){const q=window.__arenaQA;if(q.tracking)q.draws.push({src:im.src||null,natural:[im.naturalWidth||im.width,im.naturalHeight||im.height],smooth:this.imageSmoothingEnabled});return arenaDrawImage(im,...args);};
- const arenaDepthDraw=MareWorldDepth.draw;MareWorldDepth.draw=function(c,p,actors,...rest){const q=window.__arenaQA;
-  const event=q.tracking&&c===ctx?{kind:'scenery',id:p.id,type:p.type,drawn:false}:null;if(event)q.events.push(event);
+ const arenaDrawImage=ctx.drawImage.bind(ctx);ctx.drawImage=function(im,...args){const q=window.__arenaQA;if(q.tracking)q.draws.push({src:im.src?.startsWith('data:')?'data:':im.src||null,natural:[im.naturalWidth||im.width,im.naturalHeight||im.height],smooth:this.imageSmoothingEnabled});return arenaDrawImage(im,...args);};
+ const arenaDepthDraw=MareBossArenaLiving.prop;MareBossArenaLiving.prop=function(c,p,...rest){const q=window.__arenaQA;
+  const firstDraw=q.draws.length;
+  const event=q.tracking&&c===ctx?{kind:'scenery',id:p.id,type:p.kind,drawn:false}:null;if(event)q.events.push(event);
   let sample=null;
   if(event&&p.id===q.depthTarget){const s=camera.worldToScreen(world.hero.x,world.hero.y),size=Math.ceil(combatVisualHeight(world.hero));
    const x=Math.max(0,Math.floor(s.x-size/2)),y=Math.max(0,Math.floor(s.y-size)),w=Math.min(size,W-x),h=Math.min(size,H-y);
    if(w>0&&h>0)sample={x,y,w,h,before:c.getImageData(x,y,w,h).data};}
-  const drawn=arenaDepthDraw.call(this,c,p,actors,...rest);if(event)event.drawn=!!drawn;
+  const drawn=arenaDepthDraw.call(this,c,p,...rest);if(event){event.drawn=!!drawn;event.images=q.draws.slice(firstDraw);}
   if(sample){const after=c.getImageData(sample.x,sample.y,sample.w,sample.h).data;let changed=0;
    for(let i=0;i<after.length;i+=4)if([0,1,2].some(channel=>Math.abs(after[i+channel]-sample.before[i+channel])>3))changed++;
    event.changedHeroPixels=changed;}
@@ -124,8 +125,9 @@ function assertWalk(route,label){
   const walkWorld=async(label,goal)=>{phase=label;const route=await page.evaluate(goal=>__arenaQA.walk(goal),goal);assertWalk(route,label);results.routes.push({label,...route});return route;};
   const chestFrame=async label=>{
    await readyHero(label);const actual=await page.evaluate(()=>__arenaQA.frame());
-   assert(actual.draws.some(x=>x.src&&new URL(x.src).pathname.endsWith('/'+chestSprite)),label+' renders the preserved independent chest sprite');
-   results.chestFrames.push({label,draws:actual.draws.filter(x=>x.src&&new URL(x.src).pathname.endsWith('/'+chestSprite)),events:actual.events.filter(e=>e.id===chestVisualId)});
+   const chest=actual.events.find(e=>e.id===chestVisualId&&e.type==='rewardChest');
+   assert(chest?.drawn&&chest.images.some(image=>image.natural[0]===434&&image.natural[1]===373),label+' draws the authored chest atlas sprite');
+   results.chestFrames.push({label,chest});
   };
   const claimByClick=async label=>{
    await walkWorld(label+' chest approach',{x:1536,y:660});await readyHero(label+' chest');await chestFrame(label+' pending chest');
@@ -193,7 +195,7 @@ function assertWalk(route,label){
    const frame=await page.evaluate(id=>__arenaQA.frame(id),id),heroIndex=frame.events.findIndex(e=>e.kind==='hero'),sceneryIndex=frame.events.findIndex(e=>e.id===id),scenery=frame.events[sceneryIndex];
    assert(heroIndex>=0&&sceneryIndex>heroIndex&&scenery.drawn,'painted structure occludes a hero walking behind it: '+id);
    assert(scenery.changedHeroPixels>10,'painted depth replaces visible body pixels: '+id);
-   assert(frame.draws.some(d=>d.src&&new URL(d.src).pathname.endsWith('/'+sourceFile)&&d.smooth===false),'depth retains native painting detail');
+   assert(scenery.images.some(image=>image.src==='data:'&&image.natural.every(size=>size>0)),'depth draws the decoded modular sprite');
    results.depth.push({id,heroIndex,sceneryIndex,...scenery});
   }
   await walkWorld('desktop boss approach',enemySpawn);await shot('boss-arena-combat');

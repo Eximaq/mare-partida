@@ -9,6 +9,7 @@ async function installPeerPixelProbe(context){
   window.peerProbes=[];
   window.peerCaptures={};
   window.appliedPeerPositions=[];
+  const observedPositions=new Set();
   let positions;
   Object.defineProperty(window,'MareHDPosition',{configurable:true,get:()=>positions,set(api){
    positions=api;
@@ -17,7 +18,14 @@ async function installPeerPixelProbe(context){
     const editor=session.call(this,record,player,options,...rest),configure=editor.configure;
     editor.configure=function(...args){
      const result=configure.apply(editor,args);
-     if(editor.moved&&window.appliedPeerPositions.length<2000)window.appliedPeerPositions.push({name:player.name,source:record.id,action:options.action,direction:options.direction});
+     if(editor.moved){
+      const position={name:player.name,source:record.id,action:options.action,direction:record.direction};
+      const key=JSON.stringify(position);
+      if(!observedPositions.has(key)){
+       observedPositions.add(key);
+       window.appliedPeerPositions.push(position);
+      }
+     }
      return result;
     };
     return editor;

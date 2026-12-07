@@ -49,7 +49,7 @@ test('all ten own materials fill only native hand gaps and retain their signed c
    samples.push({sha:row.gloves[item],key:'staff/'+row.pose,x:175,y:172});
   }
   for(const {sha,key,x=0,y=0}of samples){
-   const image=await h.cv.loadImage(h.path.join(h.ASSET_ROOT,'tools/rework-combat-wardrobe/assets',sha+'.png'));
+   const image=await h.loadImage('tools/rework-combat-wardrobe/assets/'+sha+'.png');
    const before=h.cv.createCanvas(image.width,image.height),bc=before.getContext('2d');bc.drawImage(image,0,0);
    const original=bc.getImageData(0,0,image.width,image.height).data;
    const filled=registry.fillFocusGloveGaps(image,key,x,y),after=filled.getContext?.('2d');

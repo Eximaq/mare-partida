@@ -11,8 +11,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.evaluate(()=>{const q=__honorsQA,g=q.game;g.level=43;g.stats.kills=2040;g.stats.goldEarned=100000;g.impelDown.cleared=8;q.update();});await page.evaluate(()=>__honorsQA.sync());
  const open=async s=>page.evaluate(s=>__honorsQA.open('character',s),s);
  await open('achievements');await page.evaluate(()=>document.fonts.ready);
- const dialog=await page.locator('#panelOverlay .dialog').boundingBox();
- assert(dialog.width<=1180&&dialog.height<=702,'inventory-sized achievements window');
+ const dialog=await page.locator('#panelOverlay .dialog').evaluate(e=>{
+  const {x,y,right,bottom}=e.getBoundingClientRect();
+  return {width:e.offsetWidth,height:e.offsetHeight,fits:x>=0&&y>=0&&right<=innerWidth+1&&bottom<=innerHeight+1};
+ });
+ assert(dialog.width<=1180&&dialog.height<=702&&dialog.fits,'achievements fits inside the viewport at the current zoom');
  const featured=page.locator('.achievement-featured');
  assert(await featured.evaluate(async e=>{
   const style=getComputedStyle(e,'::before'),asset=new Image();
@@ -81,7 +84,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   for(const s of ['achievements','hierarchy']){await open(s);if(s==='hierarchy'){await page.locator('[data-hierarchy-faction=government]').click();await page.locator('[data-hierarchy-tier-select]').selectOption('7');}await page.waitForTimeout(150);
    const layout=await page.evaluate(()=>{const b=document.querySelector('#dialogBody'),p=document.querySelector('.dialog'),r=document.querySelector('#closePanel').getBoundingClientRect();const rect=e=>e.getBoundingClientRect();
     const clips=[...b.querySelectorAll('.achievement-entry')].filter(e=>[...e.children].some(c=>rect(c).bottom>rect(e).bottom+1||rect(c).right>rect(e).right+1)).map(e=>e.dataset.achievementId);
-    return {overflow:b.scrollWidth>b.clientWidth+2,close:r.right>innerWidth||r.bottom>innerHeight,broken:[...document.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src),clips};});
+     const broken=[...document.querySelectorAll('img')].filter(i=>(i.currentSrc||i.getAttribute('src'))&&i.complete&&!i.naturalWidth).map(i=>i.currentSrc||i.src);
+     return {overflow:b.scrollWidth>b.clientWidth+2,close:r.right>innerWidth||r.bottom>innerHeight,broken,clips};});
    if(s==='achievements'){
     assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'only the list scrolls at '+width);
     assert(await page.locator('.achievement-list').evaluate(e=>e.clientHeight>80&&e.scrollWidth<=e.clientWidth+1),'readable achievement list at '+width);
@@ -110,7 +114,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  await page.unroute('**/api/hierarchy/ranking*');
  // Locked high tiers stay locked. This only alters the temporary test character.
  await page.evaluate(()=>{__honorsQA.game.level=200;__honorsQA.update();});await page.evaluate(()=>__honorsQA.sync());const playerId=await page.evaluate(()=>__honorsQA.game.hierarchyPlayerId);for(const expected_tier of [2,3,4])assert((await page.request.post(new URL('/api/hierarchy/promote',process.env.MARE_TEST_URL).href,{data:{player_id:playerId,expected_tier}})).ok());await page.evaluate(()=>__honorsQA.sync());assert.equal(await page.evaluate(()=>__honorsQA.game.hierarchyTier),5);
- await open('hierarchy');assert(await page.locator('[data-hierarchy-promote]').isDisabled());assert((await page.locator('.hierarchy-locked').textContent()).includes('itens especiais'));
+ await open('hierarchy');
+ const currentRank=page.locator('[data-hierarchy-current]');
+ if(await currentRank.isVisible())await currentRank.click();
+ assert(await page.locator('[data-hierarchy-promote]').isDisabled());
+ assert.equal(await page.locator('.hierarchy-wallet-progress').textContent(),'0 / 15');
+ await page.locator('[data-hierarchy-tier="8"]').click();
+ assert(await page.locator('[data-hierarchy-promote]').isDisabled());
+ assert.match(await page.locator('.hierarchy-locked').textContent(),/item futuro/);
  await page.evaluate(()=>__honorsQA.save());
  await page.reload();await page.locator('#gameLoading').waitFor({state:'hidden'});await page.waitForFunction(()=>window.__honorsQA&&__honorsQA.game);
  await open('achievements');assert.equal(await page.locator('[data-achievement-points]').textContent(),'1 PT');

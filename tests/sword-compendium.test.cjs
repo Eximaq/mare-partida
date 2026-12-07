@@ -30,7 +30,7 @@ test('the server can use one weekly rotation with independent rank rolls and exc
  assert.equal(S.day(new Date('2026-11-27T23:30:00Z')).boss,'daily-rayleigh');
  const reward=S.roll(()=>0);
  assert.equal(Object.values(reward).reduce((sum,n)=>sum+n,0),12);
- assert.equal(Object.values(S.roll(()=>.9999)).reduce((sum,n)=>sum+n,0),10);
+ assert.deepEqual(S.roll(()=>.9999),{},'each rank can miss its own roll');
 });
 
 test('upper ranks use their new activation thresholds and past activations stay active',()=>{

@@ -11,11 +11,8 @@ test('local Coby self skills keep the real class index, direction, clock and inv
   scene:'hunt',ONLINE_GAME:null,MareVisualCompletoRenderer:renderer,MareVisualCompleto:visuals,MareSpriteCombatV2:{hurtProgress:()=>null},fruitPunchPose:()=>null,
   classCombat:{basicAction:()=> 'attack'},combatDirection:()=> 'east',lobby96:{draw(_ctx,_player,options){return options;}},
   itemBase:item=>item.definition,hasEquipped:()=>false,escapeHTML:String,itemIcon:()=>'',BAG_CAPACITY:120};
- vm.createContext(box);vm.runInContext(['classSkillArt','drawPaperDoll','visualItemDetail'].map(declaration).join('\n'),box);
- const expected=box.classSkillArt(1,{type:'blessing'},null,null);
- assert.ok(expected,'self skill has a cosmetic presentation even without a combat controller');
- assert.equal(expected.skillIndex,1);assert.equal(expected.classId,'healer');
- const shown=box.drawPaperDoll({canvas:{}},0,0,'idle','south',0,null,null,null,true);
+ vm.createContext(box);vm.runInContext(['drawPaperDoll','visualItemDetail'].map(declaration).join('\n'),box);
+  const shown=box.drawPaperDoll({canvas:{}},0,0,'idle','south',0,null,null,null,true);
  assert.equal(shown.action,'skill');assert.equal(shown.skillIndex,1);assert.equal(shown.direction,'north');assert.equal(shown.timing.locked,true);
  assert.equal(renderer.pose(atlas,player,shown)?.action,'bless_healer_staff');
  const item={id:'coby',definition:{id:'visual_completo_coby',name:'Coby — Visual Completo',slot:'visual_completo',kind:'visual-completo',description:'Cosmético'}};

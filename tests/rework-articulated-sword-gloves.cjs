@@ -26,7 +26,12 @@ async function main(){
   async function pose(eq){
    const p={...player,equipment:Object.fromEntries(Object.entries(eq).map(([k,id])=>[k,{def:id}]))};
    const r=world.selectWorldHDOnly(api,catalog,p,options);assert.deepEqual(r.omitted||[],[]);
-   if(Object.keys(eq).length>1)for(const [k,v] of Object.entries(eq))assert.equal(r.slotRoutes[k].item,v);
+   // The equipped helmet 19 is intentionally hidden on the male rig.
+   if(eq.head===19)assert.equal(r.slotRoutes.head,undefined,'the hidden helmet must not draw');
+   if(Object.keys(eq).length>1)for(const [k,v] of Object.entries(eq)){
+    if(k==='head'&&v===19)continue;
+    assert.equal(r.slotRoutes[k]?.item,v,k+' must use its equipped art');
+   }
    const bundle=await api.prepareConfiguration([{player:p,options}],{resolve:()=>({player:p,options,source:r})});
    return {r,draw(f){let c;assert(bundle.draw({save(){},restore(){},drawImage(v){c=v;}},p,{...options,progress:(f+.1)/8}));const pad=(r.nativeCanvas[0]-640)/2;assert.equal(c.width,640+2*pad);
     const ctx=c.getContext('2d'),rgba=ctx.getImageData(0,0,c.width,c.height).data;
