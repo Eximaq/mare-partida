@@ -46,6 +46,7 @@ async function exercise(browser,url,mobile){
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
+    page.on('console',message=>{if(message.type()==='error'&&/bootstrap_failed|operação confirmada/.test(message.text()))console.error(message.text());});
     await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
     await page.locator('#gameLoading').waitFor({state:'hidden',timeout:120000});
     await page.locator('#characterName').fill('Capitao QA');
@@ -98,20 +99,22 @@ async function exercise(browser,url,mobile){
       await page.locator('#hudVisibilityToggle').waitFor({state:'visible',timeout:120000});
       await page.locator('#mainMenu [data-panel=inventory]').tap();
       await page.locator('[data-inv-section=bag]').tap();
-      const scrollRoom=await page.locator('.op-body-grid').evaluate(node=>node.scrollHeight-node.clientHeight);
+      const scrollable='.op-body-grid,.op-bag-panel,.op-grid-wrap';
+      const room=()=>page.locator(scrollable).evaluateAll(nodes=>Math.max(...nodes.map(node=>node.scrollHeight-node.clientHeight)));
+      const scrollRoom=await room();
       if(scrollRoom<56)await page.setViewportSize({width:640,height:360});
       const item=page.locator('#inventory-bag [data-item]').nth(14);
       const details=page.locator('#inventory-detail');
       await item.scrollIntoViewIfNeeded();
       const box=await item.boundingBox();
-      const before=await page.locator('.op-body-grid').evaluate(node=>node.scrollTop);
+      const before=await page.locator(scrollable).evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+node.scrollTop,0));
       const touch=await context.newCDPSession(page);
       const x=box.x+box.width/2,y=box.y+box.height/2;
       await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
       for(let offset=20;offset<=120;offset+=20)
         await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-offset}]});
       await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-      await page.waitForFunction(top=>document.querySelector('.op-body-grid').scrollTop>top,before);
+      await page.waitForFunction(({selector,top})=>Array.from(document.querySelectorAll(selector)).reduce((sum,node)=>sum+node.scrollTop,0)>top,{selector:scrollable,top:before});
       await details.waitFor({state:'hidden'});
       await item.tap();
       await details.waitFor({state:'visible'});

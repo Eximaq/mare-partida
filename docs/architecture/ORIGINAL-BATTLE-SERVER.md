@@ -40,9 +40,12 @@ e efeitos; não executa o dano/economia da demonstração.
 Cada transação trava sessão, conta e personagem na mesma ordem da autenticação.
 O worker não renova sessão, não chama o Supabase e exige sessão/controle válidos,
 epoch atual e validade da última verificação do provedor. Logout/takeover impedem
-novas ações do controlador antigo. Uma lacuna superior a 2s pausa as intenções e
-descarta ataques pendentes; não há compensação de farm offline. A simulação de
-uma passagem é limitada a 1s. Movimento manual não reinicia o relógio dos monstros.
+novas ações do controlador antigo. Uma lacuna superior a dois segundos descarta ações pendentes. A caçada em ilha,
+solo ou em grupo, mantém a escolha de Auto-caçada durante atrasos de até dois minutos
+com o mesmo controle válido. O próximo ciclo usa o relógio atual. Sem alvos vivos,
+a caçada espera o respawn e seleciona o alvo disponível, inclusive após limpar o alvo
+atual. Cada passagem simula no máximo um segundo. A pausa manual, a troca de controle
+e a regra de movimento manual continuam em vigor.
 
 A migração 0017 adiciona `character_battles` e `world_battle_rewards`, sem alterar
 linhas anteriores. Cada morte usa UUID de spawn criado pelo backend; a chave

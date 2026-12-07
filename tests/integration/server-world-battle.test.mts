@@ -71,6 +71,47 @@ test('worker advances only authorized server time, serializes kills and atomical
  await a.read();await a.read();assert.deepEqual((await pool.query('SELECT simulation,tick_at FROM mare_game.character_battles')).rows,snapshot,'GET never advances simulation');
  await service.logout(a.login.token,'all');await tick();assert.deepEqual((await pool.query('SELECT simulation,tick_at FROM mare_game.character_battles')).rows,snapshot);
 }));
+test('an online hunter keeps auto enabled through a brief worker delay and an empty spawn cycle',async()=>authDatabase(async({service,pool})=>{
+ const tick=()=>battle.tickWorldBattles(pool),a=await actor(service);
+ await a.send(await a.input('battle.start'));
+ await a.send(await a.input('world.travel',{islandId:'dawn'}));
+ await a.send(await a.input('battle.auto',{enabled:true}));
+ const before=await a.read(),sim=before.battle;
+ const respawns=sim.hunts.areas.beach.respawns;
+ const spawnId=sim.mobs[0].spawnId;
+ for(const mob of sim.mobs)respawns[mob.spawnId]=Date.now()+60000;
+ sim.targetId=sim.mobs[0].id;
+ sim.pending={targetId:sim.targetId,remaining:.01};
+ sim.mobs=[];
+ const write=(value:any,interval:string)=>pool.query(`UPDATE mare_game.character_battles
+  SET simulation=$2,tick_at=clock_timestamp()-$3::interval WHERE character_id=$1`,[a.c.id,JSON.stringify(value),interval]);
+ await write(sim,'4 seconds');
+ await tick();
+ let view=await a.read();
+ assert.equal(view.battle.auto,true);
+ assert.equal(view.battle.pending,null);
+ assert.equal(view.battle.targetId,null);
+ assert.equal(view.state.experience,before.state.experience);
+
+ await a.send(await a.input('battle.target',{targetId:null}));
+ await write((await a.read()).battle,'250 milliseconds');
+ await tick();
+ view=await a.read();
+ assert.equal(view.battle.auto,true);
+ assert.equal(view.battle.mobs.length,0);
+
+ view.battle.hunts.areas.beach.respawns[spawnId]=0;
+ await write(view.battle,'250 milliseconds');
+ await tick();
+ view=await a.read();
+ assert.equal(view.battle.auto,true);
+ assert.equal(view.battle.targetId,view.battle.mobs.find((mob:any)=>mob.spawnId===spawnId).id);
+
+ await a.send(await a.input('battle.auto',{enabled:false}));
+ await write((await a.read()).battle,'4 seconds');
+ await tick();
+ assert.equal((await a.read()).battle.auto,false);
+}));
 test('expired controller/provider and restart gaps never farm offline; reward write failure rolls back the whole tick',async()=>authDatabase(async({service,pool})=>{
  const tick=()=>(battle as any).tickWorldBattles(pool),a=await actor(service,'strategist');await a.send(await a.input('battle.start'));await a.send(await a.input('world.travel',{islandId:'dawn'}));await a.send(await a.input('battle.auto',{enabled:true}));
  await pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '1 hour'");await tick();let o=await a.read();assert.equal(o.battle.auto,false);assert.equal(o.state.experience,'0');

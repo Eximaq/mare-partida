@@ -5,7 +5,7 @@ import {randomInt,randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {presence,lockPeer,leavePartyActivity,refreshPartyLeader} from './party.js';
 import {storeRoom} from './party-store.js';
-import {readBattleRows,storeBattle} from './battle.js';
+import {readBattleRows,resetBattleTiming,storeBattle} from './battle.js';
 import {readCharacterState} from './state.js';
 import {readWorlds,storeWorld} from './world.js';
 import {readCombatInputs} from './combat-inputs.js';
@@ -58,9 +58,8 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    if(f.rulesetId!=='original-character-v1'||!w||w.mapId!==room.mapId)throw Error('party_world_mismatch');
    b.hp=Math.min(b.hp,f.maxHp);b.energy=Math.min(b.energy,f.stats.maxEnergy);
     E.upgradeBalance(b);if(b.rulesHash!==E.rulesHash)throw Error('party_rules_changed');
-    if(elapsed>2){E.cancel(b);E.resetHaki(b);}
-   const epoch=personal!.control_epoch;
-   if(Number(epoch)!==Number(m.epoch)){E.cancel(b);E.resetHaki(b);}
+   const epoch=personal!.control_epoch,sameControl=Number(epoch)===Number(m.epoch);
+   if(elapsed>2||!sameControl)resetBattleTiming(b,elapsed,sameControl,room.kind==='hunt');
    const inventory=input.inventory,build=input.talents.build;
    actors.push({id:m.character_id,connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,territory:input.territory,skillBonus:input.territory.skillDamage,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
   }

@@ -64,6 +64,14 @@ export async function pauseBattle(client:PoolClient,id:string,resumeEpoch:number
  const b=await readBattle(client,id);if(!b)return;const auto=resumeEpoch!==null&&b.auto;engine.cancel(b);b.auto=auto;engine.resetHaki(b);if(!b.partyInstanceId&&!b.weeklyBossInstanceId)for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b,false);
  await client.query('UPDATE mare_game.character_battles SET tick_at=clock_timestamp(),control_epoch=COALESCE($2,control_epoch) WHERE character_id=$1',[id,resumeEpoch]);
 }
+export function resetBattleTiming(b:any,elapsed:number,sameControl:boolean,isHunt=true){
+ // Recover scheduling delays within the ordinary two-minute control lease.
+ // No missed ticks are replayed, and stale control does not inherit auto.
+ const keepAuto=b.auto===true&&sameControl&&isHunt&&elapsed<=120&&!!engine.hunt.get(b.area);
+ engine.cancel(b);
+ engine.resetHaki(b);
+ b.auto=keepAuto;
+}
 export async function syncBattleWorld(client:PoolClient,id:string,area:string|null,now:number){
  const b=await readBattle(client,id);if(!b)return;
  if(b.area!==area)engine.changeArea(b,area,now,rng);else b.auto=false;
@@ -90,7 +98,7 @@ export async function mutateBattle(client:PoolClient,id:string,input:CharacterCo
   }else if(input.action==='battle.target'){
    const target=b.mobs.find((m:any)=>m.id===input.payload.targetId&&m.alive&&!m.returning);
    if(input.payload.targetId&&!target)throw new AuthFault(404,'battle_target_missing');
-   b.targetId=target?.id??null;b.auto=!!target;
+   b.targetId=target?.id??null;if(target)b.auto=true;
   }else if(input.action==='battle.skill'){
    const actor={...w.position,direction:w.direction};
    const wear=equipmentWear(await readOriginalInventory(client,id),id);
@@ -142,7 +150,8 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
   engine.upgradeBalance(b);
    if(elapsed<.1){await client.query('ROLLBACK');continue;}
   if(b.rulesHash!==engine.rulesHash)throw new AuthFault(503,'battle_rules_changed');
-  if(elapsed>2||row.control_epoch!==row.epoch){engine.cancel(b);engine.resetHaki(b);for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b);
+  const sameControl=row.control_epoch===row.epoch;
+   if(elapsed>2||!sameControl){resetBattleTiming(b,elapsed,sameControl);for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b);
    await client.query('UPDATE mare_game.character_battles SET tick_at=$2,control_epoch=$3 WHERE character_id=$1',[id,now,row.epoch]);await client.query('COMMIT');budget.commit();continue;}
   const dt=Math.min(1,elapsed),start=new Date(now.getTime()-dt*1000),w=await readWorld(client,id,start);
   if(!w||w.area!==b.area)throw new AuthFault(503,'battle_world_mismatch');
