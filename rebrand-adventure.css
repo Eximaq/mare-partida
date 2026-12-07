@@ -53,18 +53,6 @@
  @media(max-width:640px){& .talent-heading .talent-class-panel{display:none}}
 }
 #app #panelOverlay.hud-density.forge-hd-mode {
- @media(min-width:1101px){
-  & [data-forge-view=upgrade] .forge2-layout{grid-template-columns:minmax(180px,23%) minmax(0,1fr) minmax(145px,20%)}
-  & .forge-upgrade-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,max-content);align-content:start;gap:2px 6px}
-  & .forge-upgrade-summary>*{grid-column:1/-1}
-  & [data-forge-view=upgrade] .forge-upgrade-summary>.forge2-refinement{grid-column:1/-1;margin:0;padding:2px 0;min-height:0}
-  & .forge-upgrade-summary .forge-anvil-stage{height:66px}
-  & .forge-upgrade-summary>.forge2-preview{grid-column:1/-1;justify-self:stretch;width:100%;max-width:none;box-sizing:border-box;margin:0}
-  & .forge-upgrade-summary>.forge2-costs{grid-column:1}
-  & .forge-upgrade-summary>.forge2-chance{grid-column:2;align-self:center}
-  & .forge-upgrade-summary>.forge-chance-meter{height:4px}
-  & .forge-upgrade-summary>.forge2-preview>div>*{padding-block:3px}
- }
  & .forge2-shell :is(.forge2-selection,.forge2-operation,.forge-reference-sidebar){border-color:var(--adv-line);background:#1617199c}
  & .forge2-tabs [aria-selected=true]{background:linear-gradient(#554329,#2b251b);border-color:#d2a454;color:#ffe1a0}
  & .forge2-operation-content .forge2-preview{padding:4px 8px;background:#080a0c63;border:1px solid var(--adv-line);border-radius:6px}
@@ -174,9 +162,9 @@
 }
 /* The tall desktop references leave less of the map exposed around the dialogs. */
 @media(min-width:1380px) and (min-height:920px) and (max-aspect-ratio:17/10){
- #app #panelOverlay:is(.talents-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode,.inventory-mode)>.dialog{zoom:1.14}
- #app #panelOverlay.hud-density.forge-hd-mode>.dialog{zoom:1.18}
- #weeklyBossDialog.event-dialog,#swordEventDialog.event-dialog{zoom:1.38}
+ #app #panelOverlay:is(.talents-hd-mode,.contracts-mode,.voyage-hd-mode,.boss-dungeons-mode,.inventory-mode)>.dialog{zoom:calc(1.14 * var(--mare-hud-local-scale,var(--mare-hud-scale,1)))}
+ #app #panelOverlay.hud-density.forge-hd-mode>.dialog{zoom:calc(1.18 * var(--mare-hud-local-scale,var(--mare-hud-scale,1)))}
+ #weeklyBossDialog.event-dialog,#swordEventDialog.event-dialog{zoom:calc(1.38 * var(--mare-hud-local-scale,var(--mare-hud-scale,1)))}
  #weeklyBossDialog.event-dialog .event-hero{min-height:235px}
  #weeklyBossDialog.event-dialog .event-details-content{padding-block:12px 14px;gap:12px}
 }

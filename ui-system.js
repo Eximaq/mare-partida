@@ -22,6 +22,12 @@
     let settled=false;const state=ok=>{if(settled)return;settled=true;const wrapper=im.closest('.ui-art');if(wrapper){wrapper.dataset.artStatus=ok?'ready':'error';if(!ok){wrapper.setAttribute('role','img');wrapper.setAttribute('aria-label','Imagem indisponível: '+im.alt);}}else if(!ok){im.dataset.artStatus='error';const fallback=document.createElement('span');fallback.className='item-art-missing';fallback.setAttribute('role','img');fallback.setAttribute('aria-label','Imagem indisponível: '+im.alt);fallback.textContent='?';im.after(fallback);}if(!ok&&!missingImages.has(im.src)){missingImages.add(im.src);console.warn('Asset de interface indisponível:',im.getAttribute('src'));}};
     im.addEventListener('load',()=>state(true),{once:true});im.addEventListener('error',()=>state(false),{once:true});if(im.complete)state(im.naturalWidth>0);
   }}
+  // Pointer/viewport rectangles use screen pixels; CSS positions inside zoom use local pixels.
+  function hudScaleFor(element){
+    let scale=1;
+    for(let node=element;node;node=node.parentElement)scale*=Number(getComputedStyle(node).zoom)||1;
+    return scale;
+  }
   const selectBindings=new WeakMap();let activeSelect=null,selectSerial=0,swallowSelectClick=false;
   function closeSelect(restore=false){if(!activeSelect)return;const a=activeSelect;activeSelect=null;a.list.remove();a.trigger.setAttribute('aria-expanded','false');a.trigger.removeAttribute('aria-activedescendant');if(restore&&a.trigger.isConnected)a.trigger.focus({preventScroll:true});}
   function enhanceSelects(el){for(const select of el.querySelectorAll('select:not([multiple])')){
@@ -36,7 +42,7 @@
       options.forEach((o,i)=>{const row=document.createElement('div');row.id=id+'-'+i;row.className='ui-select-option';row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===select.selectedIndex));row.setAttribute('aria-disabled',String(!!disabled(i)));row.textContent=o.textContent;row.title=o.textContent;row.addEventListener('pointerdown',e=>e.preventDefault());row.addEventListener('click',e=>{e.stopPropagation();choose(i);});list.append(row);});
       function highlight(i){current=i;Array.from(list.children).forEach((r,n)=>r.classList.toggle('is-focused',n===i));trigger.setAttribute('aria-activedescendant',id+'-'+i);list.children[i]?.scrollIntoView({block:'nearest'});}
       function choose(i){if(select.disabled){closeSelect(true);return;}if(disabled(i))return;select.selectedIndex=i;closeSelect(true);sync();const scope=select.closest('#dialogBody,#startOverlay,[data-ui-modal]')||document.body,position=Array.from(scope.querySelectorAll('select')).indexOf(select),identity=Array.from(select.attributes).filter(a=>a.name==='name'||a.name.startsWith('data-')).map(a=>[a.name,a.value]);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));queueMicrotask(()=>{if(trigger.isConnected){trigger.focus({preventScroll:true});return;}const choices=Array.from((scope.isConnected?scope:document.body).querySelectorAll('select')),replacement=select.id?document.getElementById(select.id):identity.length?choices.find(x=>identity.every(([k,v])=>x.getAttribute(k)===v)):choices[position];selectBindings.get(replacement)?.trigger.focus({preventScroll:true});});}
-      const top=topModal(),z=top?Number(getComputedStyle(top).zIndex)||100:40;list.style.zIndex=String(z+2);(top||document.body).append(list);const r=trigger.getBoundingClientRect(),margin=8,spaceBelow=innerHeight-r.bottom-margin,spaceAbove=r.top-margin,above=spaceBelow<Math.min(list.scrollHeight,180)&&spaceAbove>spaceBelow,max=Math.max(48,Math.min(300,above?spaceAbove:spaceBelow));list.style.width=Math.min(Math.max(r.width,170),innerWidth-margin*2)+'px';list.style.maxHeight=max+'px';list.style.left=Math.max(margin,Math.min(r.left,innerWidth-list.offsetWidth-margin))+'px';list.style.top=(above?Math.max(margin,r.top-Math.min(list.scrollHeight,max)):r.bottom)+'px';
+      const top=topModal(),z=top?Number(getComputedStyle(top).zIndex)||100:40;list.style.zIndex=String(z+2);(top||document.body).append(list);const r=trigger.getBoundingClientRect(),scale=hudScaleFor(list),margin=8,spaceBelow=innerHeight-r.bottom-margin,spaceAbove=r.top-margin,above=spaceBelow<Math.min(list.scrollHeight*scale,180)&&spaceAbove>spaceBelow,max=Math.max(48,Math.min(300*scale,above?spaceAbove:spaceBelow));list.style.width=Math.min(Math.max(r.width,170*scale),innerWidth-margin*2)/scale+'px';list.style.maxHeight=max/scale+'px';list.style.left=Math.max(margin,Math.min(r.left,innerWidth-list.getBoundingClientRect().width-margin))/scale+'px';list.style.top=(above?Math.max(margin,r.top-Math.min(list.scrollHeight*scale,max)):r.bottom)/scale+'px';
       activeSelect={select,trigger,list,key(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeSelect(true);return;}if(e.key==='Tab'){closeSelect();return;}if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();let next=e.key==='Home'?0:e.key==='End'?options.length-1:current+(e.key==='ArrowDown'?1:-1),step=e.key==='ArrowUp'||e.key==='End'?-1:1;while(next>=0&&next<options.length&&disabled(next))next+=step;if(next>=0&&next<options.length)highlight(next);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();choose(current);return;}if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();const now=Date.now();search=now-searchAt>700?e.key:search+e.key;searchAt=now;const prefix=search.toLocaleLowerCase('pt-BR'),index=options.findIndex((o,i)=>!disabled(i)&&o.textContent.trim().toLocaleLowerCase('pt-BR').startsWith(prefix));if(index>=0)highlight(index);}}};trigger.setAttribute('aria-expanded','true');trigger.focus({preventScroll:true});highlight(current);
     }
     trigger.addEventListener('click',e=>{e.stopPropagation();if(activeSelect?.select===select)closeSelect();else show();});trigger.addEventListener('keydown',e=>{if(!activeSelect&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();e.stopPropagation();show();}});
@@ -462,8 +468,9 @@
           chat.classList.toggle('mobile-chat-keyboard',keyboard);
           chat.classList.toggle('mobile-chat-keyboard-short',keyboard&&viewport.height<140);
           if(keyboard){
-            chat.style.setProperty('--mobile-keyboard-bottom',Math.round(bottom)+'px');
-            chat.style.setProperty('--mobile-keyboard-height',Math.floor(viewport.height)+'px');
+            const scale=hudScaleFor(chat);
+            chat.style.setProperty('--mobile-keyboard-bottom',Math.round(bottom/scale)+'px');
+            chat.style.setProperty('--mobile-keyboard-height',Math.floor(viewport.height/scale)+'px');
           }else{
             chat.style.removeProperty('--mobile-keyboard-bottom');
             chat.style.removeProperty('--mobile-keyboard-height');
@@ -473,18 +480,20 @@
       for(const event of ['resize','scroll'])viewport.addEventListener(event,fitComposer,{passive:true});
       for(const event of ['focus','blur'])input.addEventListener(event,fitComposer);
       mobileHud.addEventListener('change',fitComposer);
+      addEventListener('mare-hud-scale-change',fitComposer);
     }
     function measure(){
       const r=document.querySelector('.topbar').getBoundingClientRect(),a=document.querySelector('.action-panel').getBoundingClientRect(),m=document.getElementById('mainMenu').getBoundingClientRect();
-      const style=document.documentElement.style;style.setProperty('--profile-bottom',Math.ceil(r.bottom)+'px');style.setProperty('--rpg-action-height',Math.ceil(a.height)+'px');style.setProperty('--menu-bottom',Math.ceil(m.bottom)+'px');style.setProperty('--journey-height',Math.ceil(journey.getBoundingClientRect().height)+'px');style.setProperty('--utilities-bottom',Math.ceil(utilities.getBoundingClientRect().bottom)+'px');style.setProperty('--target-height',Math.ceil(document.getElementById('targetHud').getBoundingClientRect().height)+'px');
+      const scale=hudScaleFor(document.querySelector('.topbar')),style=document.documentElement.style;style.setProperty('--profile-bottom',Math.ceil(r.bottom/scale)+'px');style.setProperty('--rpg-action-height',Math.ceil((a.height)/scale)+'px');style.setProperty('--menu-bottom',Math.ceil((m.bottom)/scale)+'px');style.setProperty('--journey-height',Math.ceil((journey.getBoundingClientRect().height)/scale)+'px');style.setProperty('--utilities-bottom',Math.ceil((utilities.getBoundingClientRect().bottom)/scale)+'px');style.setProperty('--target-height',Math.ceil((document.getElementById('targetHud').getBoundingClientRect().height)/scale)+'px');
       // Anchor the map to whichever port channel control is on screen.
       const channel=(chat.classList.contains('hud-open')?chat:chatToggle).getBoundingClientRect();
-      style.setProperty('--channel-top',channel.top+'px');
-      style.setProperty('--channel-left',channel.left+'px');
-      style.setProperty('--profile-right',Math.ceil(r.right)+'px');style.setProperty('--menu-left',Math.floor(m.left)+'px');style.setProperty('--journey-reserved-bottom',Math.ceil(innerHeight-journey.getBoundingClientRect().top)+'px');
+      style.setProperty('--channel-top',channel.top/scale+'px');
+      style.setProperty('--channel-left',channel.left/scale+'px');
+      style.setProperty('--profile-right',Math.ceil((r.right)/scale)+'px');style.setProperty('--menu-left',Math.floor(m.left/scale)+'px');style.setProperty('--journey-reserved-bottom',Math.ceil((innerHeight-journey.getBoundingClientRect().top)/scale)+'px');
     }
     const resize=new ResizeObserver(measure);for(const el of [document.querySelector('.topbar'),document.querySelector('.action-panel'),document.getElementById('mainMenu'),journey,utilities,chat,chatToggle,document.getElementById('targetHud')])resize.observe(el);
     addEventListener('resize',measure,{passive:true});
+    addEventListener('mare-hud-scale-change',measure);
     const observer=new MutationObserver(records=>{
       let changed=false;for(const r of records){if(r.target===log&&r.type==='childList'){changed=true;if(!chat.classList.contains('hud-open'))unread+=r.addedNodes.length;}}
       if(changed){filter();if(mobileHud.matches)updatePreview();}if(chat.classList.contains('hud-open'))unread=0;
@@ -509,13 +518,13 @@
     const menu=document.getElementById(trigger.getAttribute('aria-controls'));
     if(!menu||menu.classList.contains('hidden'))return;
     const button=trigger.getBoundingClientRect();
-    const width=menu.offsetWidth;
+    const scale=hudScaleFor(menu),width=menu.getBoundingClientRect().width;
     const center=(button.left+button.right)/2;
     const left=Math.max(8,Math.min(innerWidth-width-8,center-width/2));
-    menu.style.setProperty('--quick-shift',left+width/2-center+'px');
-    const flipped=innerHeight-button.bottom<Math.min(menu.scrollHeight+18,210)&&button.top>innerHeight-button.bottom;
+    menu.style.setProperty('--quick-shift',(left+width/2-center)/scale+'px');
+    const flipped=innerHeight-button.bottom<Math.min(menu.scrollHeight*scale+18,210)&&button.top>innerHeight-button.bottom;
     trigger.parentElement.classList.toggle('quick-above',flipped);
-    menu.style.setProperty('--quick-room',Math.max(54,(flipped?button.top:innerHeight-button.bottom)-18)+'px');
+    menu.style.setProperty('--quick-room',Math.max(54,(flipped?button.top:innerHeight-button.bottom)-18)/scale+'px');
   }
 
   const windowHandles='.dialog-header,.creation-top,.ui-window-header,.confirmation-card > header,.forge-presentation-eyebrow,.op-topbar,.floating-title,#characterPoster .wanted-sheet,.hud-move-handle';
@@ -560,9 +569,9 @@
     return windowTranslation(surface);
   }
   function fitWindow(surface,x,y,remember=false){
-    const applied=windowTranslation(surface);
+    const applied=windowTranslation(surface),scale=hudScaleFor(surface);
     const rect=surface.getBoundingClientRect();
-    const left=rect.left-applied.x,top=rect.top-applied.y;
+    const left=rect.left-applied.x*scale,top=rect.top-applied.y*scale;
     const clamp=(value,min,max)=>Math.max(min,Math.min(value,Math.max(min,max)));
     const viewport=root.visualViewport,app=document.getElementById('app');
     const css=app&&getComputedStyle(app);
@@ -570,7 +579,7 @@
     const minX=(viewport?.offsetLeft??0)+edge('left'),minY=(viewport?.offsetTop??0)+edge('top');
     const maxX=(viewport?.offsetLeft??0)+(viewport?.width??innerWidth)-edge('right');
     const maxY=(viewport?.offsetTop??0)+(viewport?.height??innerHeight)-(parseFloat(css?.getPropertyValue('--mobile-bottom'))||4);
-    const position={x:clamp(x,minX-left,maxX-rect.width-left),y:clamp(y,minY-top,maxY-rect.height-top)};
+    const position={x:clamp(x,(minX-left)/scale,(maxX-rect.width-left)/scale),y:clamp(y,(minY-top)/scale,(maxY-rect.height-top)/scale)};
     // Keep an explicit zero so returning to the origin does not reactivate a CSS offset.
     surface.style.translate=position.x+'px '+position.y+'px';
     if(remember){
@@ -594,7 +603,7 @@
     return surfaces.map(surface=>({surface,...windowTranslation(surface)}));
   }
   function moveSurfaces(starts,dx,dy){
-    for(const {surface,x,y} of starts)fitWindow(surface,x+dx,y+dy,true);
+    for(const {surface,x,y} of starts){const scale=hudScaleFor(surface);fitWindow(surface,x+dx/scale,y+dy/scale,true);}
   }
   function bindWindowDragging(){
     positionObserver=new ResizeObserver(entries=>{
@@ -643,6 +652,7 @@
       document.querySelectorAll('#mainMenu [aria-haspopup=menu][aria-expanded=true]').forEach(positionQuickMenu);
     };
     addEventListener('resize',restore);
+    addEventListener('mare-hud-scale-change',()=>{closeSelect();restore();});
     root.visualViewport?.addEventListener('resize',restore);
     restoreWindows=restore;
   }
@@ -708,7 +718,7 @@
   const factionText=id=>Object.hasOwn(root.MareCharacterCatalog?.factionNames||{},id)?root.MareCharacterCatalog.factionNames[id]:'';
   const factionLabel=id=>factionText(id)?'<strong class="faction-label" data-faction="'+escape(id)+'">'+factionText(id)+'</strong>':'';
   function setFactionLabel(element,id){if(element){element.classList.add('faction-label');element.dataset.faction=id;element.textContent=factionText(id);}}
-  root.MareUI={factionText,factionLabel,setFactionLabel,lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,restoreWindows:()=>restoreWindows(),resetWindowPositions,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
+  root.MareUI={hudScaleFor,factionText,factionLabel,setFactionLabel,lootSpace,escape,button,card,notice,empty,tabs,slot,window:windowHTML,createWindow,open,close,destroy,confirmation,art,inspectImages,rememberFocus,restoreFocus,bindModal,upgrade,mountHUD,mountPortChat,syncModals,restoreWindows:()=>restoreWindows(),resetWindowPositions,positionQuickMenu,inventoryGrid,inventoryPageAtResize,inventoryNumericRows,inventoryPowerState};
   if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();
   if(typeof module!=='undefined')module.exports=root.MareUI;
 })(globalThis);

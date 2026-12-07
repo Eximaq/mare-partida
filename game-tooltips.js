@@ -56,7 +56,7 @@
   function attach(resolve){
     const node=document.createElement('div');node.id='gameTooltip';node.className='game-tooltip hidden';node.setAttribute('role','tooltip');document.body.append(node);
     let target=null;
-    function place(x,y){const gap=16,margin=8;node.style.left='0px';node.style.top='0px';const box=node.getBoundingClientRect();let left=x+gap,top=y+gap;if(left+box.width>innerWidth-margin)left=x-box.width-gap;if(top+box.height>innerHeight-margin)top=y-box.height-gap;node.style.left=`${Math.max(margin,Math.min(left,innerWidth-box.width-margin))}px`;node.style.top=`${Math.max(margin,Math.min(top,innerHeight-box.height-margin))}px`;}
+    function place(x,y){const gap=16,margin=8,scale=root.MareUI?.hudScaleFor?.(node)||1;node.style.left='0px';node.style.top='0px';const box=node.getBoundingClientRect();let left=x+gap,top=y+gap;if(left+box.width>innerWidth-margin)left=x-box.width-gap;if(top+box.height>innerHeight-margin)top=y-box.height-gap;node.style.left=`${Math.max(margin,Math.min(left,innerWidth-box.width-margin))/scale}px`;node.style.top=`${Math.max(margin,Math.min(top,innerHeight-box.height-margin))/scale}px`;}
     function show(element,event){const data=resolve(element);if(!data){hide();return;}target=element;node.classList.toggle('game-tooltip-compact',data.kind==='help'&&data.compact===true);node.innerHTML=data.kind==='compendium'?compendiumHTML(data.fruit):data.kind==='help'?helpHTML(data):data.kind==='skill'?skillHTML(data.skill):itemHTML(data.item,data.equipped);node.classList.remove('hidden');root.MareUI?.inspectImages(node);element.setAttribute('aria-describedby','gameTooltip');const rect=element.getBoundingClientRect();place(event?.clientX??rect.right,event?.clientY??rect.top);}
     function hide(){if(target)target.removeAttribute('aria-describedby');target=null;node.classList.add('hidden');}
     const selector='[data-social-item], [data-profile-slot], [data-compendium-fruit], [data-studio-help], [data-kairoseki-help], [data-voyage-xp-help],[data-forge-piece], [data-item], [data-inv-slot], [data-talent-select], [data-haki-toggle], [data-haki-cast], #skill1, #skill2, #skill3, #classSkill1, #classSkill2, #zoanTransform';
@@ -81,6 +81,7 @@
       }
       hide();
     },true);
+    root.addEventListener?.('mare-hud-scale-change',()=>{if(target?.isConnected)show(target);});
     return {hide,refresh(){if(target?.isConnected)show(target);else hide();}};
   }
   root.MareTooltips={pearlsHTML,potentialHTML,filterCleanStats,describe,cooldownLabel,itemHTML,skillHTML,helpHTML,compendiumHTML,attach};

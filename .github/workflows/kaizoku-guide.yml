@@ -3,7 +3,20 @@ on:
   pull_request:
     paths:
       - 'kaizoku-guide.*'
+      - 'hud-scale.css'
+      - 'hud-glass.css'
+      - 'player-hub.*'
+      - 'ui-system.js'
+      - 'game-tooltips.js'
+      - 'coliseu-ui.js'
+      - 'game.js'
+      - 'forge-ui.js'
+      - 'rebrand-adventure.css'
       - 'tests/kaizoku-guide*'
+      - 'tests/hud-scale*'
+      - 'tests/coliseu-hud-scale-browser.cjs'
+      - 'tests/forge-upgrade-browser.cjs'
+      - 'tests/original-inventory-online-browser.cjs'
       - '.github/workflows/kaizoku-guide.yml'
 concurrency:
   group: kaizoku-guide-${{ github.ref }}
@@ -20,7 +33,7 @@ jobs:
         with:
           node-version: 24
       - name: Testes de regressão
-        run: node --test tests/ui-system.test.cjs tests/kaizoku-guide.test.cjs
+        run: node --test tests/ui-system.test.cjs tests/kaizoku-guide.test.cjs tests/hud-scale.test.cjs tests/forge-system.test.cjs
       - name: Montar a versão estática
         run: python3 tools/build_pages.py --static-demo
       - name: Preparar Chromium
@@ -29,6 +42,15 @@ jobs:
           bash tools/install_ci_chromium.sh "$RUNNER_TEMP/kaizoku-browser/node_modules/.bin/playwright"
       - name: Exercitar o tutorial, a HUD e o inventário
         run: NODE_PATH="$RUNNER_TEMP/kaizoku-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/kaizoku-hud" node tests/kaizoku-guide-browser.cjs
+      - name: Escala de HUD e aprimoramento com dados atualizados
+        env:
+          NODE_PATH: ${{ runner.temp }}/kaizoku-browser/node_modules
+          MARE_FORGE_EVIDENCE: ${{ runner.temp }}/kaizoku-hud/forge
+        run: |
+          node tests/hud-scale-browser.cjs
+          node tests/coliseu-hud-scale-browser.cjs
+          python tests/run_honors_hd_browser.py tests/forge-upgrade-browser.cjs --offline --dist
+          MARE_FORGE_ONLY=1 python tests/run_honors_hd_browser.py tests/original-inventory-online-browser.cjs --offline --dist
       - uses: actions/upload-artifact@v4
         if: always()
         with:

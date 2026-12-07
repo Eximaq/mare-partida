@@ -135,3 +135,12 @@
   & .captain-news-meta,& .captain-editorial-copy small{font-size:clamp(13px,1vw,16px)} & .captain-tag{font-size:clamp(13px,1.1vw,18px)}
  }
 }
+
+/* One scale preference applies to every HUD independently of density. */
+.settings-hud-scale { margin:16px 0; padding-block:14px; border-block:1px solid var(--glass-line,#8c724a); }
+.settings-hud-scale > label,.settings-hud-scale > div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.settings-hud-scale output { color:var(--glass-gold,#efd08b); font-weight:700; font-variant-numeric:tabular-nums; }
+.settings-hud-scale input[type=range] { display:block; width:100%; min-height:44px; margin:4px 0; accent-color:var(--glass-gold,#efd08b); }
+.settings-hud-scale button { min-height:40px; padding:6px 12px; }
+.settings-hud-scale > div > span { font-size:12px; color:var(--glass-muted,#c1c5c8); }
+.settings-hud-scale input:focus-visible { outline:2px solid var(--glass-gold,#efd08b); outline-offset:2px; }

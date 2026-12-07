@@ -180,7 +180,7 @@ html[data-mare-density=compact] #app:not([data-hud-state=minimized]) :is(
   #app #panelOverlay.inventory-mode.pirate-hd .op-grid-wrap { min-height: min-content; }
   #app #panelOverlay.inventory-mode.pirate-hd .op-detail-head { flex-shrink:0; }
   #app.hud-nautical #floatingChat.hud-open:focus-within {
-    bottom:calc(var(--hud-keyboard,0px) + max(6px,env(safe-area-inset-bottom)));
+    bottom:calc(var(--hud-keyboard,0px) / var(--mare-hud-scale,1) + max(6px,env(safe-area-inset-bottom) / var(--mare-hud-scale,1)));
     max-height:calc(var(--hud-viewport-height,100dvh) - 14px);
   }
   #app.hud-nautical #floatingChat .journal-block { min-height:0; flex:1 1 auto; }

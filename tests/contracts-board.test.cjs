@@ -6,6 +6,34 @@ test('Empty periods never become completed and do not share Daily progress',()=>
 test('Repeated ids are counted once and progress stays bounded without writing to inputs',()=>{const v=B.snapshot({period:"journey",quests:[...quests,quests[0]],progress:()=>1000,claimed:['boss','boss']});assert.equal(v.total,3);assert.equal(v.completed,3);assert.equal(v.complete,true);assert(v.rows.every(q=>q.ratio===1));const n=B.snapshot({quests,period:"journey",progress:()=>-5});assert(n.rows.every(q=>q.current===0));});
 test('Markup escapes catalog text and never invents a final reward claim',()=>{const html=B.render({period:"journey",quests:[{...quests[0],title:'<script>alert(1)</script>'}],progress:()=>6});assert(html.includes('&lt;script&gt;'));assert(!html.includes('<script>'));assert(html.includes('A DEFINIR'));assert(!html.includes('data-claim-final'));});
 
+test('A completed daily or weekly objective marks its own tab before the final reward is ready',()=>{
+  require('../contract-system.js');
+  for(const period of ['daily','weekly']){
+    const objectives=[{id:period+'-combat',title:'Monstros derrotados',target:2,current:2},{id:period+'-berry',title:'Berry coletado',target:8,current:3}];
+    const data={period,quests:objectives,progress:q=>q.current,[period]:{claimed:false,objectives}};
+    const html=B.render(data),tab=key=>html.match(new RegExp('<button[^>]*data-contract-period="'+key+'"[^>]*>[\\s\\S]*?<\\/button>'))[0];
+    const card=id=>html.match(new RegExp('<article[^>]*data-contract-id="'+id+'"[\\s\\S]*?<\\/article>'))[0];
+    assert.match(tab(period),/class="reward-pending-dot"/,'the completed objective must indicate its period');
+    assert.match(card(period+'-combat'),/aria-label="Objetivo concluído"/);
+    assert.doesNotMatch(card(period+'-berry'),/class="reward-pending-dot"/);
+    assert.doesNotMatch(tab(period==='daily'?'weekly':'daily'),/class="reward-pending-dot"/);
+    assert.deepEqual(B.claimable(data),[],'a completion marker must not unlock the cycle reward');
+    assert.match(html,/data-contract-claim-all[^>]*disabled/);
+    assert.deepEqual(B.notificationIds(data),[period+'-combat']);
+    assert.deepEqual(B.notificationIds({...data,[period]:{...data[period],claimed:true}}),[]);
+    assert.deepEqual(B.notificationIds({...data,progress:()=>0}),[],'a fresh cycle must not inherit the old notification');
+  }
+});
+
+test('Contract notification markers exclude claimed and locked missions and retain available final rewards',()=>{
+  const missions=[{id:'daily-mission-ready',title:'Pronta',target:1,current:1},{id:'daily-mission-claimed',title:'Recebida',target:1,current:1,claimed:true},{id:'daily-mission-locked',title:'Bloqueada',target:1,current:1,gated:true}];
+  const data={quests:missions,progress:q=>q.current,weekly:{claimed:false,objectives:[{id:'weekly-combat',target:3,current:3}]}};
+  assert.deepEqual(B.notificationIds(data),['daily-mission-ready','weekly-reward']);
+  assert.deepEqual(B.notificationIds(data,'daily'),['daily-mission-ready']);
+  assert.deepEqual(B.notificationIds(data,'monthly'),[]);
+  assert.deepEqual(B.notificationIds(data,'professional'),[]);
+});
+
 test('Claim all includes ready contracts in other tabs and each complete cycle only once',()=>{
   require('../contract-system.js');
   const mission={id:'weekly-mission-impel',title:'Impel Down',target:1,current:1,claimed:false};
