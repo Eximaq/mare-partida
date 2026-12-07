@@ -227,6 +227,24 @@ html[data-mare-motion=reduced] #app #hudVisibilityToggle > span { transition:non
 }
 #app[data-hud-organizing] #hudLayoutDone { font-size:11px; }
 #app #hudVisibilityToggle { right:max(4px,env(safe-area-inset-right)); }
-#app .kaizoku-context-help { min-width:44px; min-height:44px; }
+/* A small text shortcut, with an invisible touch target instead of button art. */
+#app #panelOverlay .kaizoku-context-help {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  border:0;
+  border-image:none;
+  background:none;
+  box-shadow:none;
+  text-shadow:none;
+  color:var(--glass-muted,#c1c5c8);
+  font:600 14px/1 var(--glass-type,system-ui,sans-serif);
+}
+#app #panelOverlay .kaizoku-context-help:is(:hover,:focus-visible) { color:var(--glass-gold,#efd08b); }
+#app #panelOverlay .kaizoku-context-help:focus-visible { outline:2px solid var(--glass-gold,#efd08b); outline-offset:-8px; }
 #app .op-detail-actions .op-item-actions { flex-wrap:wrap; }
 #app.hud-nautical #floatingChat .port-chat-latest { flex:none; }

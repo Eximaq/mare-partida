@@ -52,8 +52,9 @@ jobs:
           python tests/run_honors_hd_browser.py tests/forge-upgrade-browser.cjs --offline --dist
           MARE_FORGE_ONLY=1 python tests/run_honors_hd_browser.py tests/original-inventory-online-browser.cjs --offline --dist
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         with:
           name: kaizoku-hud-capturas
           path: ${{ runner.temp }}/kaizoku-hud
           if-no-files-found: ignore
+          retention-days: 3
