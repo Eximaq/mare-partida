@@ -22,6 +22,7 @@ COPY attribute-rules.js inventory-batch.js bounty-system.js character-appearance
 COPY paramecia-rework-data.js paramecia-rework-manifest.js rank-s-rework-data.js rank-s-rework.js supa-art.js ./
 COPY visual-completo.js ./
 COPY reward-items.js daily-login-system.js ./
+COPY equipment-sets.js ./
 COPY sword-compendium.js daily-sword-arena-data.js daily-sword-battle.cjs daily-sword-boss-combat.js daily-sword-boss-specials.json ./
 COPY akainu-combat.js weekly-admirals.js weekly-boss-rules.cjs weekly-boss-battle.cjs ./
 COPY east-blue-modular-map-data.js ./

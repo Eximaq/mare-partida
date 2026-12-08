@@ -1276,6 +1276,10 @@
     {id:'daily-equipment-box',name:'Caixa de Equipamento Aleatório',kind:'equipment-box',equipmentRarities:['common','uncommon','rare'],slot:'consumable',stackLimit:99999,rarity:'rare',attack:0,defense:0,hp:0,icon_path:'assets/ui/boss-dungeons/reward-chest.png',description:'Entrega um equipamento Comum, Incomum ou Raro no nível atual do personagem ao abrir.'},
     {id:'daily-epic-equipment-box',name:'Caixa de Equipamento Épico Aleatório',kind:'equipment-box',equipmentRarities:['epic'],slot:'consumable',stackLimit:99999,rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/boss-dungeons/reward-chest.png',description:'Entrega um equipamento Épico no nível atual do personagem ao abrir.'},
   ); // Append only: daily-login and forge consumables occupy indices 255–260.
+  const equipmentSets=root.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
+  for(const [id,set] of Object.entries(equipmentSets?.byCatalogId||{})){
+    if(equipmentSets.forItem(Number(id),itemDefs))itemDefs[id].setId=set.id;
+  }
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;

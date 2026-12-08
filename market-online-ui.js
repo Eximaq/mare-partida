@@ -96,6 +96,14 @@
   };
   const unit = (value, quantity, currency) => new Intl.NumberFormat('pt-BR', {maximumFractionDigits:2}).format(Number(value) / quantity) + ' '+currencyName(currency)+'/un.';
   const dateText = value => value && Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : '—';
+  const timeLeft = value => {
+    const end = Date.parse(value);
+    if (!Number.isFinite(end)) return '';
+    const minutes = Math.ceil((end - Date.now()) / 60000);
+    if (minutes <= 0) return 'Encerrado';
+    const hours = Math.floor(minutes / 60), days = Math.floor(hours / 24);
+    return days ? days+'d '+hours%24+'h' : hours ? hours+'h '+minutes%60+'m' : minutes+'m';
+  };
   const feeAmount = (gross, bps) => BigInt(gross) * BigInt(bps) / 10000n;
   const feePercent = bps => count.format(Number(bps) / 100) + '%';
   const validAmount = value => /^[1-9]\d{0,14}$/.test(String(value ?? '')) && Number(value) <= maxBerry;
@@ -331,13 +339,24 @@
         '<p class="market-muted">Preço por unidade, agrupado por moeda. Nos leilões, usa a compra imediata ou, se não houver, a proposta mínima.</p>' : '';
       const rows = entries().map(listing=>{
         const qty = quantity(listing.item, listing);
-        return '<button type="button" class="market-listing" data-market-action="select" data-market-id="'+escape(listing.id)+'" aria-pressed="'+(selected === String(listing.id))+'">'+
-          itemIdentity(listing.item,qty)+'<span class="market-listing-price"><small>'+escape(modes[listing.mode])+'</small><b>'+money(marketPrice(listing),listing.currency)+'</b>'+
-          (qty>1?'<small>'+unit(marketPrice(listing),qty,listing.currency)+'</small>':'')+'</span></button>';
+        const item = listing.item, rarity = item?.rarity || 'common';
+        const level = item?.level != null ? 'LV. '+item.level : item?.rank ? 'Rank '+item.rank : '';
+        const className = item?.classId ? options.className?.(item.classId) || classOptions[item.classId] : '';
+        const priceLabel = listing.mode === 'direct' ? 'Venda direta' : exists(listing.buyNow) ? 'Leilão · Compra imediata' : 'Leilão · Proposta mínima';
+        const remaining = timeLeft(listing.expiresAt);
+        return '<button type="button" class="market-listing market-card rarity-'+escape(rarity)+'" data-market-action="select" data-market-id="'+escape(listing.id)+'" data-market-currency="'+(listing.currency==='kairoseki'?'kairoseki':'berry')+'" aria-pressed="'+(selected === String(listing.id))+'">'+
+          '<span class="market-card-visual">'+(level?'<span class="market-card-level">'+escape(level)+'</span>':'')+
+          '<span class="market-item-art">'+itemIcon(item)+(qty>1?'<span class="market-card-quantity">×'+count.format(qty)+'</span>':'')+'</span></span>'+
+          '<span class="market-card-description"><strong class="market-item-title">'+escape(item?.name || 'Item')+'</strong>'+
+          '<span class="market-card-rarity">'+escape([rarities[rarity]||rarity,className||fruitTypes[String(item?.fruitType).toLowerCase()]].filter(Boolean).join(' · '))+'</span></span>'+
+          '<span class="market-listing-price"><small>'+escape(priceLabel)+'</small><b>'+money(marketPrice(listing),listing.currency)+'</b>'+
+          (qty>1?'<small class="market-card-unit">'+unit(marketPrice(listing),qty,listing.currency)+'</small>':'')+'</span>'+
+          '<span class="market-card-meta"><span class="market-card-seller" title="'+escape('Vendedor: '+(listing.seller?.name||'—'))+'">'+escape(listing.seller?.name||'—')+'</span>'+
+          (remaining?'<time datetime="'+escape(listing.expiresAt)+'" title="'+escape('Prazo: '+dateText(listing.expiresAt))+'">'+escape(remaining)+'</time>':'')+'</span></button>';
       });
       return '<div class="market-workspace">'+renderFilters(true)+'<section class="market-frame market-results" aria-label="Ofertas do mercado">'+
         '<div class="market-mode-actions" aria-label="Modalidades">'+[['','Todos'],['direct','Venda direta'],['auction','Leilões']].map(([key,title])=>button(title,'mode',key,{pressed:(filters.market.mode||'')===key})).join('')+'</div>'+
-        priceLabel+(rows.join('') || blank('Nenhuma oferta com esses filtros.'))+pageControls()+'</section><aside class="market-frame market-inspect" aria-label="Detalhes do anúncio">'+
+        priceLabel+(rows.length?'<div class="market-listing-grid">'+rows.join('')+'</div>':blank('Nenhuma oferta com esses filtros.'))+pageControls()+'</section><aside class="market-frame market-inspect" aria-label="Detalhes do anúncio">'+
         (row ? inspectListing(row) : blank('Selecione uma oferta para conferir o item e suas condições.'))+'</aside></div>';
     }
     function inspectListing(row) {
@@ -350,7 +369,7 @@
           (buy ? button(row.mode === 'direct' ? 'Comprar' : 'Comprar agora','buy',row.id,{primary:true,disabled:!canWrite()}) : '')+
           '</div>'+(row.mode === 'auction' ? '<form data-market-form="offer" data-market-id="'+escape(row.id)+'" class="market-offer-form">'+
             field('amount','Sua proposta em '+currencyName(row.currency),pendingOwn?.amount,{type:'number',min:row.minOffer,max:maxBerry,required:true})+
-            '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>'+(pendingOwn?'Atualizar proposta':'Revisar proposta')+'</button></form>' : '') : '')+itemFacts(row.item);
+            '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>'+(pendingOwn?'Atualizar proposta':'Revisar proposta')+'</button></form>' : '') : '')+itemFacts(row.item)+(options.setDetails?.(row.item)||'');
     }
     function renderInventory() {
       const item = getItem(selectedRow());

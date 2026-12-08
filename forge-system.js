@@ -216,6 +216,9 @@
   function aggregate(equipment,defs){
     const gear={attack:0,defense:0,hp:0,energy:0,crit:0,attackSpeedPercent:0,critDamage:0,attributes:Object.fromEntries(keys.map(k=>[k,0])),pearlPercent:Object.fromEntries(keys.map(k=>[k,0]))};
     for(const item of Object.values(equipment||{})){if(!isGear(item,defs))continue;const s=itemStats(item,defs);for(const k of ['attack','defense','hp','energy','crit','attackSpeedPercent','critDamage'])gear[k]+=s[k];for(const k of keys)gear.attributes[k]+=s.attributes[k];for(const id of item.sockets||[]){const p=pearlById[id];if(p)gear.pearlPercent[p.attribute]+=p.percent;}}
+    const sets=root.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
+    const setBonuses=sets?.aggregate(equipment,defs);
+    if(setBonuses&&Object.keys(setBonuses).length)gear.setBonuses=setBonuses;
     return gear;
   }
   const fragmentLevelFactor=item=>1000+15*(Math.max(1,int(item.level))-1);
