@@ -147,3 +147,28 @@ test('world advertises chase speed during auto and restores walking speed for ma
  const w=auto.world;await a.send(await a.input('world.move',w.position));const manual=await a.read();
  assert.equal(manual.battle.auto,false);assert.equal(manual.world.speed,manual.combatPreview.stats.moveSpeed);
 }));
+
+
+test('solo auto progresses without an interactive lease and stops on logout',async()=>authDatabase(async({service,pool})=>{
+ const a=await actor(service);
+ await a.send(await a.input('battle.start'));
+ await a.send(await a.input('world.travel',{islandId:'dawn'}));
+ await a.send(await a.input('battle.auto',{enabled:true}));
+ const stale=async()=>{
+   const {rows}=await pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '300 milliseconds' WHERE character_id=$1 RETURNING tick_at",[a.c.id]);
+   return rows[0].tick_at.getTime();
+ };
+ const lastTick=async()=>{
+   const {rows}=await pool.query("SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1",[a.c.id]);
+   return rows[0].tick_at.getTime();
+ };
+ await pool.query("UPDATE mare_game.character_control SET expires_at=clock_timestamp()-interval '10 minutes' WHERE character_id=$1",[a.c.id]);
+ const before=await stale();
+ await battle.tickWorldBattles(pool);
+ assert((await lastTick())>before);
+ assert.equal((await a.read()).battle.auto,true);
+ await service.logout(a.login.token,'local');
+ const after=await stale();
+ await battle.tickWorldBattles(pool);
+ assert.equal(await lastTick(),after);
+}));

@@ -49,6 +49,15 @@ async function main() {
       }, 10000)
     : undefined;
   revocations?.unref();
+  let refreshingHuntSessions = false;
+  const huntSessions = service ? setInterval(() => {
+    if (refreshingHuntSessions) return;
+    refreshingHuntSessions = true;
+    void service.refreshAutonomousHuntSessions()
+      .catch(() => console.error(JSON.stringify({event:"autonomous_hunt_auth_retry_pending"})))
+      .finally(() => { refreshingHuntSessions = false; });
+  }, 5000) : undefined;
+  huntSessions?.unref();
   let stopping = false;
   const simulations=service?createSimulationPool({databaseUrl:config.databaseUrl,counts:simulationSettings(process.env)}):undefined;
   const metrics=requestMetrics();
@@ -77,7 +86,10 @@ async function main() {
     server.listen(config.port, config.host);
     await once(server, "listening");
   } catch (error) {
-    clearInterval(revocations);clearInterval(reporter);await simulations?.stop();
+    clearInterval(revocations);
+    clearInterval(huntSessions);
+    clearInterval(reporter);
+    await simulations?.stop();
     await pool.end();
     throw error;
   }
@@ -93,6 +105,7 @@ async function main() {
     if (stopping) return;
     stopping = true;
     clearInterval(revocations);
+    clearInterval(huntSessions);
     clearInterval(reporter);
     const simulationStopped=simulations?.stop();
     const deadline = setTimeout(() => {

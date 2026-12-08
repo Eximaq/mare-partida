@@ -11,6 +11,7 @@ import {weeklyInputs} from './weekly-boss.js';
 import {publicAttackPose,publicPartyAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
+import {readEventWindow} from './extra-event-window.js';
 import {activitySeenSql} from './activity-presence.js';
 import {partition,type SimulationPartition} from '../simulation-partition.js';
 
@@ -75,7 +76,7 @@ export async function lockGodValley(c:PoolClient,id:string,input?:{action:string
  if(!await godValleyAvailable(c))return null;
  const current=await myEdition(c,id);let eventId=current?.id;
  if(input?.action==='godValley.execute'&&input.payload?.op==='register'){
-  const now=await clock(c),times=R.calendar(now.getTime());
+  const now=await clock(c),times=(await readEventWindow(c,'god-valley',now.getTime()));
   if(now.getTime()>=times.registrationOpensAt&&now.getTime()<times.startsAt){
    await lockEdition(c,times.id);
    if(!eventId){
@@ -158,7 +159,7 @@ export async function assertGodValleyAllowed(c:PoolClient,id:string,action:strin
 }
 
 async function register(c:PoolClient,id:string,state:CharacterState,now:Date){
- const times=R.calendar(now.getTime());
+ const times=(await readEventWindow(c,'god-valley',now.getTime()));
  if(now.getTime()<times.registrationOpensAt||now.getTime()>=times.startsAt)throw new AuthFault(409,'god_valley_registration_closed');
  await lockEdition(c,times.id);
  const existing=await myEdition(c,id);
@@ -258,7 +259,7 @@ export async function executeGodValley(c:PoolClient,id:string,input:Intent,state
  else if(input.payload.op==='leave')await leave(c,id,now);
  else throw new AuthFault(400,'invalid_request');
  const coins=(await c.query('SELECT balance FROM mare_game.god_valley_wallets WHERE character_id=$1',[id])).rows[0]?.balance??0;
- return {coins:Number(coins),eventId:(await myEdition(c,id))?.id??R.calendar(now.getTime()).id};
+ return {coins:Number(coins),eventId:(await myEdition(c,id))?.id??(await readEventWindow(c,'god-valley',now.getTime())).id};
 }
 
 /** Run the existing combat intents against the canonical player actor. Client
@@ -320,7 +321,8 @@ function publicActor(actor:any,room:any,now:Date){
 export async function readGodValley(c:PoolClient,id:string,sessionId?:string,options:{readOnly?:boolean}={}){
  if(!await godValleyAvailable(c))return null;
  if(!options.readOnly)await touchGodValleyPresence(c,id,sessionId);
- const context=(await c.query(`WITH today AS(SELECT 'god-valley:'||to_char(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') edition_id)
+ const now=await clock(c),times=await readEventWindow(c,'god-valley',now.getTime());
+ const context=(await c.query(`WITH today AS(SELECT $4::text edition_id)
   SELECT clock_timestamp() AS now,ch.faction_id,COALESCE(wallet.balance,0) AS coins,
   e.id AS event_id,e.edition_id,e.room_index,e.state,m.faction_id AS registered_faction,m.left_at,
   (SELECT COALESCE(max(room_index),0) FROM mare_game.god_valley_events WHERE edition_id=COALESCE(e.edition_id,today.edition_id)) room_count,
@@ -339,9 +341,8 @@ export async function readGodValley(c:PoolClient,id:string,sessionId?:string,opt
       WHERE seat.event_id=event.id AND seat.faction_id=ch.faction_id AND seat.left_at IS NULL)<$3) DESC,
     event.edition_id DESC,event.room_index LIMIT 1) e ON TRUE
   LEFT JOIN mare_game.god_valley_members m ON m.event_id=e.id AND m.character_id=ch.id
-  WHERE ch.id=$1`,[id,R.policy.capacityTotal,R.policy.capacityPerFaction])).rows[0];
+  WHERE ch.id=$1`,[id,R.policy.capacityTotal,R.policy.capacityPerFaction,times.id])).rows[0];
  if(!context)return null;
- const now:Date=context.now,times=R.calendar(now.getTime());
  const member=context.registered_faction?{faction_id:context.registered_faction,left_at:context.left_at}:null;
  let room=context.state;
  if(!member&&room?.phase==='registration'&&room.registeredCount>=R.policy.capacityTotal){

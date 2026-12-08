@@ -459,7 +459,7 @@ export function createAuthHandler(options: {
       const control = parse(controlSchema, value);
       reply(
         200,
-        await service.acquireControl(session, id, control.expectedEpoch),
+        await service.acquireControl(session, id, control.expectedEpoch, control.resume),
       );
     } catch (error) {
       request.resume();

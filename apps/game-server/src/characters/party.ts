@@ -15,14 +15,21 @@ import {readFighter} from './fighter.js';
 import {readCharacterState} from './state.js';
 import {mutateDungeon,readDungeons} from './dungeons.js';
 import {publicAttackPose,publicBariBarriers,publicFruitVisual,publicPartyAttackPoses,publicPartyImpacts,publicOutfit} from './peer-appearance.js';
-import {activitySeenSql} from './activity-presence.js';
+import {activitySeenSql,autonomousHuntSql} from './activity-presence.js';
 const require=createRequire(import.meta.url),P=require('../../../../party-rules.cjs'),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load,D=require('../../../../boss-dungeon-system.js');
 export const isPartyAction=(a:string)=>(partyActions as readonly string[]).includes(a);
-export async function presence(c:PoolClient,party:string,withOutfit=false){return (await c.query(`SELECT m.*,ch.name,ch.class_id,ch.faction_id,cc.epoch,cc.session_id,ch.account_id,
+export async function presence(c:PoolClient,party:string,withOutfit=false){
+ const auto=`(${autonomousHuntSql('b','cc')} AND b.simulation->>'partyInstanceId'=r.id::text)`;
+ const sessionValid=`s.kind='play' AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp()
+ AND s.provider_valid_until>clock_timestamp() AND s.account_epoch=a.auth_epoch`;
+ return (await c.query(`SELECT m.*,ch.name,ch.class_id,ch.faction_id,cc.epoch,cc.session_id,ch.account_id,
  ${withOutfit?"pr.appearance,pr.preferences,i.equipment,to_jsonb(pr)->'cosmetics'->'equipped' cosmetics,":''}
- ${activitySeenSql} AS activity_seen,
- ((${activitySeenSql})>clock_timestamp()-interval '10 seconds' AND cc.expires_at>clock_timestamp() AND s.kind='play' AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.provider_valid_until>clock_timestamp() AND s.account_epoch=a.auth_epoch) AS connected
+ CASE WHEN ${auto} AND ${sessionValid} THEN clock_timestamp() ELSE ${activitySeenSql} END AS activity_seen,
+ ((${auto} OR ((${activitySeenSql})>clock_timestamp()-interval '10 seconds' AND cc.expires_at>clock_timestamp()))
+ AND ${sessionValid}) AS connected
  FROM mare_game.party_members m JOIN mare_game.characters ch ON ch.id=m.character_id
+ LEFT JOIN mare_game.character_battles b ON b.character_id=m.character_id
+ LEFT JOIN mare_game.party_instances r ON r.party_id=m.party_id AND r.simulation->>'kind'='hunt' AND r.ended_at IS NULL
  ${withOutfit?'LEFT JOIN mare_game.character_profile pr ON pr.character_id=ch.id LEFT JOIN mare_game.game_inventory i ON i.character_id=ch.id':''}
  LEFT JOIN mare_game.character_control cc ON cc.character_id=ch.id LEFT JOIN mare_game.app_sessions s ON s.id=cc.session_id LEFT JOIN mare_game.accounts a ON a.id=ch.account_id WHERE m.party_id=$1 ORDER BY m.joined_at,m.character_id`,[party])).rows;}
 export async function lockPeer(c:PoolClient,m:any){
