@@ -46,7 +46,12 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
         assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'outer body must not scroll '+width);
         assert(await page.locator('.contracts-list').evaluate(e=>e.clientHeight>=80),'readable list '+width);
         assert(await page.locator('#dialogBody button').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderImageSource==='none')),'no legacy button textures');
-        assert(await page.locator('.contract-tab').evaluateAll(es=>es.every(e=>parseFloat(getComputedStyle(e).borderTopWidth)<=1&&getComputedStyle(e).fontFamily.includes('Inter'))),'thin modern tabs');
+        assert(await page.locator('.contract-tab').evaluateAll(tabs=>tabs.every(tab=>{
+          const style=getComputedStyle(tab);
+          // Chromium reports the snapped border width in local, zoom-adjusted pixels.
+          const screenWidth=parseFloat(style.borderTopWidth)*MareUI.hudScaleFor(tab);
+          return screenWidth<=1.01&&style.fontFamily.includes('Inter');
+        })),'thin modern tabs');
         assert(await page.locator('.contract-state').evaluateAll(es=>es.every(e=>getComputedStyle(e).color!=='rgb(18, 83, 75)')),'readable status contrast');
         if(period==='journey')await page.screenshot({path:path.join(out,'contracts-'+width+'.png')});
       }
