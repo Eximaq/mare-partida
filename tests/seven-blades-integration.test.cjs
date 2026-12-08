@@ -1,4 +1,5 @@
 'use strict';
+const installGamePvp=require('./helpers/game-pvp-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -65,7 +66,7 @@ function fixture({modular=true,mapId='arena-espadachins'}={}){
   };
   for(const name of ['drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawCombatVfx','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki'])box[name]=()=>{};
   if(modular)box.MareSevenBlades=renderer;
-  vm.createContext(box);
+  installGamePvp(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','mapArtState','presentWorld','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,loading,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
