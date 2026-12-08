@@ -24,13 +24,13 @@ test('cosmetic ownership persists separately from functional equipment and is pr
   const hat='east-blue-hat';
   await pool.query(`UPDATE mare_game.game_inventory SET inventory=(
     SELECT jsonb_agg(jsonb_set(equipment->'coat','{id}',to_jsonb('cosmetics-test-'||n)))
-    FROM generate_series(1,118) AS n
+    FROM generate_series(1,248) AS n
   ) || $2::jsonb WHERE character_id=$1`,[owner.id,JSON.stringify([
     {id:'legacy-visual',def:187,level:1,plus:0,locked:false,obtainedAt:1},
     {id:'bound-visual',def:187,level:1,plus:0,locked:false,obtainedAt:2,binding:'character',boundToCharacter:owner.id},
   ])]);
   const before=await owner.read();
-  assert.equal(before.originalInventory?.inventory.length,120);
+  assert.equal(before.originalInventory?.inventory.length,250);
   assert.deepEqual(before.cosmetics,{owned:[],equipped:{},demoClaimed:false});
   await assert.rejects(owner.act('cosmetics.equip',{cosmeticId:hat}),{code:'cosmetic_not_owned'});
   await assert.rejects(owner.act('cosmetics.equip',{cosmeticId:'not-in-catalog'}),{code:'cosmetic_unknown'});

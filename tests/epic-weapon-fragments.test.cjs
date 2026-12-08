@@ -15,7 +15,7 @@ test('level 50 Krieg chest grants one existing will book, survives migration and
  let s=D.migrate({...state(),inventory:[],level:50,bossDungeons:{version:2,seq:4,records:{krieg:{phase:'pending',ownerId:owner,runId:'old',reward:null}}}});
  assert.equal(s.bossDungeons.version,3);assert.equal(s.bossDungeons.seq,4);assert.deepEqual(D.migrate(s),s);assert.equal(s.bossDungeons.records.krieg.reward.itemId,'will-book');
  const opts={runId:'old',position:{x:0,y:0},chest:{x:0,y:0,radius:20},defs,applyXP:()=>{},commit:()=>true};
- const full={...s,inventory:Array.from({length:120},(_,i)=>({id:'full-'+i,def:0}))};assert(!D.claim(full,'krieg',opts).ok);assert.equal(full.bossDungeons.records.krieg.phase,'pending');
+ const full={...s,inventory:Array.from({length:250},(_,i)=>({id:'full-'+i,def:0}))};assert(!D.claim(full,'krieg',opts).ok);assert.equal(full.bossDungeons.records.krieg.phase,'pending');
  const result=D.claim(s,'krieg',opts);assert(result.ok);assert(result.returnToPort);assert.equal(result.state.inventory.length,1);assert.equal(defs[result.state.inventory[0].def].kind,'haki-book');assert.equal(result.state.gold,s.gold);assert(!D.claim(result.state,'krieg',opts).ok);
  require('../boss-dungeon-ui.js');const html=global.MareBossDungeonUI.render(s,'krieg',()=>100);assert(html.includes('Livro da Vontade'));assert(!html.includes('fragmentos'));
 });

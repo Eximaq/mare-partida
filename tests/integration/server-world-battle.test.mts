@@ -31,7 +31,7 @@ test('first victory claims once and preserves entitlement with a full bag; trave
  o.battle.hunts.areas.beach.bosses=1;o.battle.hunts.areas.beach.respawns['beach-cais-0']=Date.now()+30000;
  await pool.query('UPDATE mare_game.character_battles SET simulation=$1',[JSON.stringify(o.battle)]);
  const inventory=o.originalInventory.inventory;
- const full=Array.from({length:120},()=>({...inventory[0],id:randomUUID()}));await pool.query('UPDATE mare_game.game_inventory SET inventory=$1',[JSON.stringify(full)]);
+ const full=Array.from({length:250},()=>({...inventory[0],id:randomUUID()}));await pool.query('UPDATE mare_game.game_inventory SET inventory=$1',[JSON.stringify(full)]);
  await assert.rejects(a.send(await a.input('battle.first')),{code:'inventory_full'});assert.equal((await a.read()).battle.hunts.areas.beach.firstRewardClaimed,false);
  await pool.query('UPDATE mare_game.game_inventory SET inventory=$1',[JSON.stringify(inventory)]);
  const previousGold=BigInt(o.state.gold),first=await a.input('battle.first'),receipt=await a.send(first);assert.deepEqual(await a.send(first),receipt);

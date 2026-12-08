@@ -122,7 +122,7 @@ test('verified referrals qualify once per account and deliver the three mileston
     await setFixtureVip(pool,active.id);
     const before=(await service.onlineState(token,active.id)).kairosekiShop!.vipUntil;
     const stock=(await service.onlineState(token,active.id)).originalInventory!;
-    const fill=Array.from({length:120},()=>({...stock.inventory[0]!,id:randomUUID()}));
+    const fill=Array.from({length:250},()=>({...stock.inventory[0]!,id:randomUUID()}));
     await pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[active.id,JSON.stringify(fill)]);
     await assert.rejects(active.act('referral.claim',{milestone:10}),{code:'inventory_full'});
     assert.deepEqual((await read(token)).claimed,[]);

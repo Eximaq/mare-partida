@@ -12,7 +12,7 @@ const fragmentDef=items.findIndex(x=>x.kind==='haki-fragment');
 const gear=(extra:Partial<OriginalItemInstance>={}):OriginalItemInstance=>({
   id:randomUUID(),def:0,locked:false,level:40,plus:3,obtainedAt:1200,rarity:'epic',potential:75,
   baseStats:{attack:118,defense:3,hp:200},extras:[{stat:'dexterity',value:9}],
-  sockets:['pearl_for_1',null],reforgeAttempts:5,origin:'Ensaio de troca',...extra,
+  sockets:['pearl_for_1',null],socketBindings:[null,null],reforgeAttempts:5,origin:'Ensaio de troca',...extra,
 });
 
 async function actor(service:AuthService,name:string){
@@ -82,6 +82,7 @@ test('trade requires participant consent, invalidates earlier versions, guards i
   await assert.rejects(offer(a,tradeId,0,bound.id),{code:'trade_item_ineligible'});
   await assert.rejects(offer(a,tradeId,0,second.id),{code:'trade_item_ineligible'});
   await offer(a,tradeId,0,first.id);
+  await assert.rejects(a.act('items.store',{itemId:first.id}),{code:'trade_item_reserved'});
   await assert.rejects(a.act('items.sell',{itemId:first.id}),{code:'trade_item_reserved'});
   await assert.rejects(a.act('items.equip',{itemId:first.id}),{code:'trade_item_reserved'});
   await assert.rejects(a.act('forge.execute',{operation:{type:'upgrade',itemId:first.id,expectedSeq:0}}),{code:'trade_item_reserved'});

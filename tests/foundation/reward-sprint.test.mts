@@ -44,7 +44,7 @@ test('weekly boss retains separate B and Haki chances at their exact boundaries'
 
 test('one tradable Rank C goes to the existing Correio with a full bag',async()=>{
  const id=randomUUID(),killId=randomUUID(),letters=new Map<string,{id:string;attachments:unknown[]}>();
- const stock=Array.from({length:120},(_,i)=>({id:'bag-'+i,def:0,level:1,plus:0,locked:false,obtainedAt:0}));
+ const stock=Array.from({length:250},(_,i)=>({id:'bag-'+i,def:0,level:1,plus:0,locked:false,obtainedAt:0}));
  const equipment=Object.fromEntries(originalSlotSchema.options.map(slot=>[slot,null]));
  const client={query:async(sql:string,args:unknown[]=[]):Promise<{rows:unknown[];rowCount?:number}>=>{
   if(sql.includes('SELECT i.inventory'))return {rows:[{inventory:stock,equipment,materials:0,potions:0,forge_seq:0,forge_history:[]}]};
@@ -153,7 +153,7 @@ test('formation consumes exactly the recipe for E through S and preserves inacce
   const tradable=craft(separable);
   assert.equal(tradable.ok,true);
   assert.equal(itemTradeRestriction(tradable.item),null);
-  const noSpace={...save,inventory:[...Array.from({length:119},(_,i)=>stack('locked-'+i,1)).map(i=>({...i,locked:true})),stack('remaining',quantity+1)]};
+  const noSpace={...save,inventory:[...Array.from({length:249},(_,i)=>stack('locked-'+i,1)).map(i=>({...i,locked:true})),stack('remaining',quantity+1)]};
   assert.equal(craft(noSpace,{commit:()=>assert.fail('Não grava sem espaço de entrega')}).ok,false);
  }
 });
@@ -167,10 +167,10 @@ test('late dungeon rewards persist, stay atomic, and keep legendary synthesis se
   return D.defeat(running,id,{runId:'run',encounterId:'run:enemy'},()=>0,1,()=>.99).state;
  };
  const moria=won(base,'gecko-moria');
- const full={...moria,inventory:Array.from({length:119},(_,n)=>({id:'filler:'+n,def:0}))};
+ const full={...moria,inventory:Array.from({length:249},(_,n)=>({id:'filler:'+n,def:0}))};
  let calls=0;
  assert(!D.claim(full,'gecko-moria',{...options,commit:()=>{calls++;return true;}}).ok);
- assert.equal(calls,0);assert.equal(full.inventory.length,119);
+ assert.equal(calls,0);assert.equal(full.inventory.length,249);
  const claimed=D.claim(moria,'gecko-moria',options);
  assert(claimed.ok);assert.equal(claimed.state.inventory.length,2);
  assert(!D.claim(claimed.state,'gecko-moria',options).ok);

@@ -24,6 +24,8 @@ def fixture(template):
 def panel(q,key):
     if key=='character':
         q.locator('#characterMenuTrigger').click();q.locator('[data-character-section=status]').click();return
+    if key=='forge':
+        q.locator('#mainMenu [data-panel=utilities]').click();q.locator('[data-utility-open=forge]').click();return
     q.locator('.bottom-nav [data-panel="'+('modes' if key in ['map','prison'] else key)+'"]').click()
     if key in ['map','prison']:q.locator('[data-quick-mode="'+key+'"]').click()
 def close(q):q.locator('[data-close-panel]' if q.locator('#panelOverlay.inventory-mode').count() else '#closePanel').click()

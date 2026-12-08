@@ -29,7 +29,7 @@
   if(previous)inventory.push(previous);
   return {ok:true,state:{...player,inventory,equipment:{...player.equipment,[slot]:item}}};
  }
- function unequip(player,defs,capacity=120){
+ function unequip(player,defs,capacity=250){
   const item=player?.equipment?.[slot];
   if(!isVisual(item,defs))return {ok:false,error:'equipment_empty'};
   if(player.inventory.length>=capacity)return {ok:false,error:'inventory_full'};

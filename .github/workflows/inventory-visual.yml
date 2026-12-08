@@ -31,6 +31,11 @@ on:
       - 'tests/equipment-sets-browser.cjs'
       - 'tests/market-grid-browser.cjs'
       - 'inventory-batch.js'
+      - 'warehouse-system.js'
+      - 'utilities-ui.js'
+      - 'utilities.css'
+      - 'assets/ui/nav-menu/utilities.png'
+      - 'tests/utilities-browser.cjs'
       - 'reward-items.js'
       - 'daily-login*.js'
       - 'daily-login.css'
@@ -116,6 +121,14 @@ jobs:
           node tests/daily-login-ui-browser.cjs
           node tests/forge-boosters-browser.cjs
           node tests/forge-daily-flow-browser.cjs
+      - name: Utilidades e armazenamento persistente em desktop e celular
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/utilities
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/utilities-browser.cjs
       - name: Capturas e métricas de revisão
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4

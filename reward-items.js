@@ -1,7 +1,7 @@
 'use strict';
 /* Reward-box transactions shared by the offline game and authoritative inventory. */
 ((root)=>{
- const clone=value=>JSON.parse(JSON.stringify(value)),capacity=120;
+ const clone=value=>JSON.parse(JSON.stringify(value)),capacity=250;
  const batch=()=>root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
  const forge=()=>root.MareForge||(typeof require==='function'?require('./forge-system.js'):null);
  const isBox=def=>['berry-box','equipment-box'].includes(def?.kind);

@@ -23,14 +23,14 @@ test("server and original browser rules expose preserved original definitions an
   const previousRules = {
     items: c.items.slice(0,251),
     slots: server.slots,
-    capacity: c.capacity,
+    capacity: 120, // Reconstruct the historic snapshot before Utilities expanded the bag.
     healerWeaponIndex: c.healerWeaponIndex,
   };
   const previousRulesHash = "fbc444626872b8cac98651f494d920c47ab0ea46928c4baa8783cd6f41eed653";
   assert.equal(
     createHash("sha256").update(JSON.stringify(previousRules)).digest("hex"),
     previousRulesHash,
-    "Coby preserves all 251 definitions and catalog rules already on main ebd793c",
+    "all 251 historical definitions remain identical at the original snapshot capacity",
   );
   assert.equal(server.items[187]?.id,"visual_completo_zoro");
   assert.equal(server.items[187]?.requiredClass,"sword");
@@ -53,7 +53,7 @@ test("server and original browser rules expose preserved original definitions an
   assert.deepEqual(c.items.slice(103,109),require('../../boss-dungeon-system.js').fragments);
   assert.equal(server.items.filter((i) => i.type === "akuma_no_mi").length, 30);
   assert.equal(server.slots.length, 13);
-  assert.equal(server.capacity, 120);
+  assert.equal(server.capacity, 250);
   assert.equal(server.healerWeaponIndex, 31);
   for (const [i, item] of server.items.entries()) {
     const { defIndex, ...definition } = item;

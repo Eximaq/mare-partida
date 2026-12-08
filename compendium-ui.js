@@ -13,7 +13,7 @@
   const createState=()=>({type:'all',rank:'all',rarity:'all',query:'',sort:'rank',selected:null,info:false});
   const classification=f=>{const id=root.MareAkuma.rarityFor(f),r=root.MareForge.rarity[id];return {id,name:r.name,color:r.color};};
   const artwork=f=>root.MareItemArt.path(null,{fruitId:f.id})||f.icon_path;
-  function registration(game,f,capacity=120){
+  function registration(game,f,capacity=250){
     const registered=root.MareAkuma.registered(game).includes(f.id);
     const equipped=game?.equipment?.akuma_no_mi?.fruitId===f.id;
     const possessed=equipped||(game?.inventory||[]).some(i=>i.fruitId===f.id);
@@ -24,7 +24,7 @@
       label:registered?'REGISTRADA':!available?'INDISPONÍVEL':!space?'MOCHILA CHEIA':'REGISTRAR FRUTA',
       reason:registered?'Registro permanente, mesmo sem uma cópia na mochila.':!available?'Fruta ainda indisponível no catálogo atual.':!space?'Libere um espaço na mochila.':'O registro atual concede uma cópia quando você ainda não possui a fruta. Não há custo de Berry.'};
   }
-  function model(game,state,capacity=120){
+  function model(game,state,capacity=250){
     const A=root.MareAkuma,registered=new Set(A.registered(game)),catalog=A.catalog;
     const rows=catalog.filter(f=>(state.type==='all'||A.familyFor(f)===state.type)&&(state.rank==='all'||f.rank===state.rank)&&(state.rarity==='all'||classification(f).id===state.rarity)&&fold(f.name).includes(fold(state.query.trim())));
     const rankIndex=r=>A.ranks.indexOf(r);
@@ -91,7 +91,7 @@
     });images.set(src,promise);return promise;
   }
   let dispose=()=>{};
-  function mount(body,{getGame,state,register,hideTooltip=()=>{},capacity=120}){
+  function mount(body,{getGame,state,register,hideTooltip=()=>{},capacity=250}){
     dispose();let alive=true;const initial=model(getGame(),state,capacity);state.selected=initial.selected?.id||null;body.innerHTML=shell(state,initial);
     const heading=body.closest('.dialog')?.querySelector('.dialog-header');let subtitle=document.createElement('p');subtitle.className='comp-heading-subtitle';subtitle.textContent='Complete o compêndio e descubra o poder das frutas.';heading?.querySelector('div')?.append(subtitle);
     const grid=body.querySelector('[data-compendium-grid]'),details=body.querySelector('[data-compendium-details]');

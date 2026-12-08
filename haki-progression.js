@@ -64,7 +64,7 @@
   if(!ids.includes(b)||!Number.isSafeInteger(count)||count<1||count>MAX_STACK)return null;
   const g=clone(original),index=defs.findIndex(d=>d.kind==='haki-fragment'&&d.branch===b);if(index<0)return null;
   let left=count;for(const i of g.inventory){if(i.def!==index||i.locked)continue;const add=Math.min(MAX_STACK-qty(i),left);i.qty=qty(i)+add;left-=add;if(!left)break;}
-  if(left){if(g.inventory.length>=120)return null;const item=makeItem(defs[index]);item.qty=left;g.inventory.push(item);}return g;
+  if(left){if(g.inventory.length>=250)return null;const item=makeItem(defs[index]);item.qty=left;g.inventory.push(item);}return g;
  }
  function effects(g,b){
   const result={};if(!learned(g,b))return result;

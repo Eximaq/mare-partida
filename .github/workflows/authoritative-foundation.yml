@@ -120,7 +120,8 @@ jobs:
           assert.equal(getGameCatalog().items[254]?.id, 'reset-attributes');
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
-          assert.equal(getGameCatalog().rulesHash, '8e7b533a99ef1d084aca47a76ad1adf4c1ea227aeeebe00c9675c5eb0b356456');
+          assert.equal(getGameCatalog().capacity, 250);
+          assert.equal(getGameCatalog().rulesHash, '97725d94190137bb2d94f9eec7df4dea597d1880677654f3346eb1fea5974918');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);

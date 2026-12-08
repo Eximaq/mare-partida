@@ -22,14 +22,14 @@
     function grant(def,count=1,rarity=null,level=1,plus=0){
       if(!def||!number(count,1,25))return false;
       if(def.kind==='haki-fragment'){const next=H.progression.addFragments(g,def.branch,count,defs,d=>ctx.makeItem(d,1,null));if(!next)return false;Object.assign(g,next);return true;}
-      if(g.inventory.length+count>120)return false;
+      if(g.inventory.length+count>250)return false;
       for(let i=0;i<count;i++){const item=ctx.makeItem(def,level,rarity);if(!def.kind)item.plus=plus;item.origin='Laboratório DEV';g.inventory.push(item);}return true;
     }
     switch(command.type){
       case 'level':if(!number(command.level,1,200))return fail('Escolha um nível inteiro entre 1 e 200.');g.level=command.level;g.xp=0;break;
       case 'class':{
         if(!T.trees[command.classId])return fail('Classe inválida.');if(g.classId===command.classId)break;
-        if(g.equipment.weapon&&g.inventory.length>=120)return fail('Libere um espaço para guardar a arma atual.');
+        if(g.equipment.weapon&&g.inventory.length>=250)return fail('Libere um espaço para guardar a arma atual.');
         if(g.equipment.weapon)g.inventory.push(g.equipment.weapon);g.classId=command.classId;g.equipment.weapon=ctx.makeItem(defs[ctx.starterWeapon(command.classId)],1,null);break;
       }
       case 'supplies':g.gold=Math.min(1e9,g.gold+1000000);g.materials=Math.min(1e9,g.materials+10000);g.potions=Math.min(10000,g.potions+100);break;

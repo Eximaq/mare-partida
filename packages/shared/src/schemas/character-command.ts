@@ -13,7 +13,7 @@ import {battleActions,battleTargetSchema} from './battle.js';
 import {inventoryTradeSchema,inventorySnapshotSchema,equipmentItemSchema,equipmentSlotSchema} from "./inventory.js";
 import { z } from "zod";
 import {marketPayloadSchema,marketReceiptSchema} from "./market.js";
-import {akumaRankSchema,originalActionSchema,instanceIdSchema,originalSlotSchema,forgeOperationSchema} from './original-inventory.js';
+import {ORIGINAL_INVENTORY_CAPACITY,akumaRankSchema,originalActionSchema,instanceIdSchema,originalSlotSchema,forgeOperationSchema} from './original-inventory.js';
 import { renewControlSchema,characterIdentitySchema } from "./auth.js";
 import { characterStateSchema } from "./character-state.js";
 import { combatSnapshotSchema } from "./combat.js";
@@ -123,8 +123,8 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
   control: renewControlSchema,
   payload: z.strictObject({}),
 }), z.strictObject({...commandEnvelope,action:z.literal("attributes.allocate"),payload:z.strictObject({allocation:attributeAllocationSchema})}),
- z.strictObject({...commandEnvelope,action:z.literal('items.sell-batch'),payload:z.strictObject({items:z.array(z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(99999),unitPrice:z.number().int().min(0).max(1000000000)})).min(1).max(120)})}),
- z.strictObject({...commandEnvelope,action:z.literal('items.lock-batch'),payload:z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(120),locked:z.boolean()})}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.sell-batch'),payload:z.strictObject({items:z.array(z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(99999),unitPrice:z.number().int().min(0).max(1000000000)})).min(1).max(ORIGINAL_INVENTORY_CAPACITY)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.lock-batch'),payload:z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(ORIGINAL_INVENTORY_CAPACITY),locked:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal("attributes.build"),payload:z.strictObject({profile:attributeBuildProfileSchema,automatic:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal("attributes.distribute"),payload:z.strictObject({profile:attributeBuildProfileSchema,count:z.number().int().min(1).max(1000000)})}),
  z.strictObject({...commandEnvelope,action:z.enum(["inventory.buy","inventory.sell"]),payload:inventoryTradeSchema}),
@@ -135,6 +135,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('potions.buy'),payload:z.strictObject({kind:z.enum(['health','mana']).optional(),quantity:z.number().int().min(1).max(99).optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('potions.use'),payload:z.strictObject({kind:z.enum(['health','mana']).optional()})}),
  z.strictObject({...commandEnvelope,action:z.enum(['items.equip','items.sell']),payload:z.strictObject({itemId:instanceIdSchema})}),
+ z.strictObject({...commandEnvelope,action:z.enum(['items.store','items.withdraw']),payload:z.strictObject({itemId:instanceIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.unequip'),payload:z.strictObject({slot:originalSlotSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock'),payload:z.strictObject({itemId:instanceIdSchema,locked:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('forge.execute'),payload:z.strictObject({operation:forgeOperationSchema})}),
@@ -145,7 +146,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('battle.auto'),payload:z.strictObject({enabled:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('battle.target'),payload:z.strictObject({targetId:battleTargetSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('battle.skill'),payload:z.strictObject({index:z.number().int().min(0).max(1)})}),
- z.strictObject({...commandEnvelope,action:z.enum(['items.open-box','items.use-xp-boost','items.use-drop-boost']),payload:z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(120).optional()})}),
+ z.strictObject({...commandEnvelope,action:z.enum(['items.open-box','items.use-xp-boost','items.use-drop-boost']),payload:z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(ORIGINAL_INVENTORY_CAPACITY).optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('contract.claim'),payload:z.strictObject({contractId:contractClaimIdSchema})}),
 ]);
 export const characterCommandResultSchema = z.strictObject({

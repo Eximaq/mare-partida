@@ -19,7 +19,7 @@ assert.deepEqual(UI.model(game,{...state,query:'missing'}).ranks,model.ranks,'pr
 assert.equal(JSON.stringify(game),before,'render models cannot mutate player');
 const known=A.byId('akuma_kuku_kuku'),newFruit=A.byId('akuma_uma_uma');
 assert.equal(UI.registration(game,known).registered,true);assert.equal(UI.registration(game,known).possessed,false);assert(!UI.registration(game,known).eligible);
-const full={...game,inventory:Array.from({length:120},()=>({fruitId:'other'}))};
+const full={...game,inventory:Array.from({length:250},()=>({fruitId:'other'}))};
 assert(!UI.registration(full,newFruit).eligible);
 assert(UI.registration({...full,equipment:{akuma_no_mi:{fruitId:newFruit.id}}},newFruit).eligible,'owned fruit needs no extra slot');
 const reg=A.register(game,newFruit.id).state,repeat=A.register(reg,newFruit.id).state;

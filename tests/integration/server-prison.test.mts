@@ -103,11 +103,11 @@ test('worker victory credits a floor, one box and the weekly counter atomically'
 
 test('full bag preserves the floor reward entitlement; claim and box opening each apply only once under concurrency',async()=>authDatabase(async(f)=>{
  const a=await actor(f.service);await seedFloor(f,a,5);const o=await a.read(),item=o.originalInventory.inventory[0];
- await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:120},(_,i)=>({...item,id:'fixture-'+i})))]);
- await kill(f,a);let after=await a.read();assert.equal(after.prison.cleared,5);assert.deepEqual(after.prison.claimed,[]);assert.equal(after.originalInventory.inventory.length,120);await assert.rejects(a.doit('prison.claim',{floor:5}),{code:'inventory_full'});
- await a.doit('world.return');await a.doit('items.sell',{itemId:'fixture-0'});const claim=await a.input('prison.claim',{floor:5});assert.deepEqual(...await Promise.all([a.send(claim),a.send(claim)]));after=await a.read();assert.deepEqual(after.prison.claimed,[5]);assert.equal(after.originalInventory.inventory.length,120);
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:250},(_,i)=>({...item,id:'fixture-'+i})))]);
+ await kill(f,a);let after=await a.read();assert.equal(after.prison.cleared,5);assert.deepEqual(after.prison.claimed,[]);assert.equal(after.originalInventory.inventory.length,250);await assert.rejects(a.doit('prison.claim',{floor:5}),{code:'inventory_full'});
+ await a.doit('world.return');await a.doit('items.sell',{itemId:'fixture-0'});const claim=await a.input('prison.claim',{floor:5});assert.deepEqual(...await Promise.all([a.send(claim),a.send(claim)]));after=await a.read();assert.deepEqual(after.prison.claimed,[5]);assert.equal(after.originalInventory.inventory.length,250);
  const id='impel-milestone-5';await a.doit('items.lock',{itemId:id,locked:true});await assert.rejects(a.doit('items.open-box',{itemId:id}),{code:'item_protected'});await a.doit('items.lock',{itemId:id,locked:false});
- const open=await a.input('items.open-box',{itemId:id});assert.deepEqual(...await Promise.all([a.send(open),a.send(open)]));after=await a.read();assert.equal(after.originalInventory.inventory.length,120);assert(!after.originalInventory.inventory.some((i:any)=>i.id===id));assert.equal(after.originalInventory.inventory.filter((i:any)=>i.id==='pearl-from-'+id).length,1);await assert.rejects(a.doit('items.open-box',{itemId:id}),{code:'item_not_found'});
+ const open=await a.input('items.open-box',{itemId:id});assert.deepEqual(...await Promise.all([a.send(open),a.send(open)]));after=await a.read();assert.equal(after.originalInventory.inventory.length,250);assert(!after.originalInventory.inventory.some((i:any)=>i.id===id));assert.equal(after.originalInventory.inventory.filter((i:any)=>i.id==='pearl-from-'+id).length,1);await assert.rejects(a.doit('items.open-box',{itemId:id}),{code:'item_not_found'});
 }));
 
 test('receipt failure rolls back the entire prison victory, box, counters and monster death',async()=>authDatabase(async(f)=>{

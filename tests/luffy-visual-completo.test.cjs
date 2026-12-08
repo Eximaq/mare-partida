@@ -93,7 +93,7 @@ test('unowned, foreign-bound and full-inventory requests preserve ownership and 
  assert.deepEqual(foreign,foreignBefore);
  const equipped=visuals.equip({...empty,inventory:[luffy]},'luffy',defs);
  assert.equal(equipped.ok,true);
- const full={...equipped.state,inventory:Array.from({length:120},(_,i)=>item('filler-'+i,0))};
+ const full={...equipped.state,inventory:Array.from({length:250},(_,i)=>item('filler-'+i,0))};
  const fullBefore=structuredClone(full);
  assert.deepEqual(visuals.unequip(full,defs),{ok:false,error:'inventory_full'});
  assert.deepEqual(full,fullBefore);

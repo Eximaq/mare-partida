@@ -62,6 +62,8 @@ test('Rare island migration reanchors only recognized island saves and preserves
    const before=await snapshot(f.pool),expected=structuredClone(before);
    // Migration 0081 appends these defaults without changing earned progress.
    for(const row of expected.character_progression)Object.assign(row,{drop_boost_until:null,xp_boost_percent:100});
+   // Migration 0118 adds an empty warehouse; every prior inventory field stays intact.
+   for(const row of expected.game_inventory)row.warehouse=[];
    for(const a of people.slice(0,2))expected.character_world.find((r:any)=>r.character_id===a.c.id).rules_hash=W.rulesHash;
    const island=expected.character_world.find((r:any)=>r.character_id===people[0]!.c.id);Object.assign(island,{...sceneSpawn,path:[],speed:0,motion_until:island.started_at});
    // Follow the immutable HD migration through every released successor.

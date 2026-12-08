@@ -7,7 +7,7 @@ import {compactInventoryStacks,event,readOriginalInventory,validateInventoryItem
 import {readSwordCollection,routeSwordItems,storeSwordCollection} from './sword-collection-store.js';
 
 const pageSize=40;
-const inventoryCapacity=120;
+const inventoryCapacity=getGameCatalog().capacity;
 const inboxDelivery="archived_at IS NULL AND (journal_update_id IS NULL OR jsonb_array_length(attachments)>0)";
 type Source='dungeon'|'event'|'system'|'market';
 type OfficialReward={

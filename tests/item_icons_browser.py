@@ -30,7 +30,7 @@ with sync_playwright() as p:
         q.screenshot(path=str(OUT/f'inventory-{size[0]}.png'))
         q.locator('#invCategory').select_option('consumables');q.locator('[data-item=icon-61]').click();loaded(q)
         assert q.locator('#dialogBody .haki-icon').get_attribute('src').startswith('assets/ui/items-pixellab/book.png')
-        q.keyboard.press('Escape');q.locator('#mainMenu [data-panel=forge]').click();loaded(q)
+        q.keyboard.press('Escape');q.locator('#mainMenu [data-panel=utilities]').click();q.locator('[data-utility-open=forge]').click();loaded(q)
         q.locator('[data-forge-tab=imbue]').click();rows=loaded(q)
         assert len({r['key'] for r in rows if r['key'].startswith('pearl_')})==25
         q.screenshot(path=str(OUT/f'forge-{size[0]}.png'))
