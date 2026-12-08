@@ -1,4 +1,6 @@
 import { z } from "zod";
+export const ORIGINAL_INVENTORY_CAPACITY = 250;
+export const WAREHOUSE_CAPACITY = 300;
 export const originalSlotSchema = z.enum([
   "head",
   "necklace",
@@ -87,7 +89,9 @@ const equipment = z.strictObject(
 );
 export const originalInventorySchema = z.strictObject({
   catalogId: z.literal("original-game-v1"),
-  inventory: z.array(originalItemSchema).max(120),
+  inventory: z.array(originalItemSchema).max(ORIGINAL_INVENTORY_CAPACITY),
+  // Historical snapshots and immutable receipts predate personal storage.
+  warehouse: z.array(originalItemSchema).max(WAREHOUSE_CAPACITY).optional(),
   equipment,
   potions: count,
   manaPotions: count.optional(),
@@ -114,7 +118,7 @@ export const forgeOperationSchema = z.discriminatedUnion("type", [
   z.strictObject({
     ...revision,
     type: z.literal("dismantle"),
-    itemIds: z.array(instanceIdSchema).min(1).max(120).refine(ids=>new Set(ids).size===ids.length),
+    itemIds: z.array(instanceIdSchema).min(1).max(ORIGINAL_INVENTORY_CAPACITY).refine(ids=>new Set(ids).size===ids.length),
   }),
   z.strictObject({
     ...item,
@@ -146,6 +150,8 @@ export const originalActionSchema = z.enum([
   "items.equip",
   "items.unequip",
   "items.lock",
+  "items.store",
+  "items.withdraw",
   "items.sell",
   "items.sell-batch",
   "items.lock-batch",

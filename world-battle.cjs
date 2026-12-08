@@ -251,6 +251,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Utilities only expands storage. Resume the exact deployed predecessor,
+ // preserving targets, pending attacks, cooldowns, health and reward progress.
+ if(b.rulesHash==='bb95eb82d119e7e836007932c8aee691a0d26f1fb46faee590dd1013be5cfedd'){b.rulesHash=rulesHash;return;}
  // Equipment sets derive from current owned gear. Resume only the audited
  // main #480 predecessor; never refill resources or restart existing actions.
  if(b.rulesHash==='528ad64b7ed71f975ecd4805ccece680f1b828dbe3eedaf5e37045ba397ef95e'){b.rulesHash=rulesHash;return;}

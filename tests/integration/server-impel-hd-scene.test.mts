@@ -57,6 +57,8 @@ test(`Impel HD promotion from ${release} keeps saved positions, active encounter
    started_at='2026-11-01T12:00:00Z',motion_until='2026-11-01T12:00:30Z' WHERE character_id=$1`,[a.c.id,hash]);
  }
  const before=await rows(f.pool,'character_world'),saved=await preserved(f.pool);
+ // Migration 0118 adds empty storage without changing any prior inventory field.
+ for(const row of saved.game_inventory)row.warehouse=[];
  await applyMigrations(f.pool);
  const after=await rows(f.pool,'character_world');
  for(const old of before){
@@ -85,6 +87,7 @@ test(`Impel HD promotes ${release} weekly return snapshots without changing thei
   await f.pool.query('INSERT INTO mare_game.weekly_boss_members(character_id,event_id,control_epoch,return_world,return_battle) VALUES($1,$2,$3,$4,$5)',[a.c.id,event,a.lease.epoch,world,{...original.battle,rulesHash:priorBattle,hp:31,energy:19,cooldowns:[7,3]}]);
  }
  const before=await rows(f.pool,'weekly_boss_members'),saved=await preserved(f.pool),events=await rows(f.pool,'weekly_boss_events');
+ for(const row of saved.game_inventory)row.warehouse=[];
  await applyMigrations(f.pool);
  const after=await rows(f.pool,'weekly_boss_members');
  for(const old of before)assert.deepEqual(after.find((r:any)=>r.character_id===old.character_id),old.return_world.rulesHash===priorWorld?{...old,return_world:{...old.return_world,rulesHash:W.rulesHash}}:old);

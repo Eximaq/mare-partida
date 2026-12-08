@@ -1,7 +1,7 @@
 'use strict';
 /* Local pure transitions. Commit the entire resulting save once, before UI effects. */
 ((root)=>{
- const VERSION=3,CAPACITY=120,MAX_STACK=9999,clone=x=>JSON.parse(JSON.stringify(x));
+ const VERSION=3,CAPACITY=250,MAX_STACK=9999,clone=x=>JSON.parse(JSON.stringify(x));
  const ranks=['E','D','C','B','A','S'];
  const recipes=Object.freeze(Object.fromEntries(ranks.map(rank=>[rank,Object.freeze({rank,quantity:rank==='E'?10:20,resultRank:rank,random:true})])));
  const epicBoxPotential=70;

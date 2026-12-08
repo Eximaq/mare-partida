@@ -1,7 +1,7 @@
 'use strict';
 /* Impel Down progression and transactions shared by the live controller and UI. */
 ((root)=>{
-  const FLOOR_COUNT=100,VERSION=1,CAPACITY=120;
+  const FLOOR_COUNT=100,VERSION=1,CAPACITY=250;
   const clone=value=>JSON.parse(JSON.stringify(value));
   const validFloor=floor=>Number.isInteger(floor)&&floor>=1&&floor<=FLOOR_COUNT;
   const milestones=Object.freeze(Array.from({length:FLOOR_COUNT},(_,i)=>i+1));

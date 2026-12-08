@@ -57,15 +57,15 @@ test('only a nearby chest sends official mail and grants XP and Berry once',asyn
 
 test('a full bag permits sending mail; separate exact fragment stacks still craft one original Rank E fruit',async()=>authDatabase(async f=>{
  const a=await actor(f.service);await level(f,a);await a.doit('dungeon.enter',{dungeonId:'alvida'});await kill(f,a);await near(f,a);
- const original=(await a.read()).originalInventory,item=original.inventory[0];await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:120},(_,i)=>({...item,id:'fixture-'+i})))]);
+ const original=(await a.read()).originalInventory,item=original.inventory[0];await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:250},(_,i)=>({...item,id:'fixture-'+i})))]);
  const input=await a.input('dungeon.claim',{dungeonId:'alvida'}),results=await Promise.allSettled([a.send(input),a.send({...input,requestId:randomUUID()})]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
  assert.equal((await a.read()).world.mapId,'lobby');assert.equal((await redeem(a,'alvida')).mail.reason,'inventory_full');assert.equal((await inbox(f,a)).pending,1);
  await a.doit('items.sell',{itemId:'fixture-0'});await redeem(a,'alvida');
  await a.doit('dungeon.enter',{dungeonId:'morgan'});await kill(f,a);await near(f,a);await a.doit('dungeon.claim',{dungeonId:'morgan'});
  assert.equal((await redeem(a,'morgan')).mail.reason,'inventory_full');await a.doit('items.sell',{itemId:'fixture-1'});await redeem(a,'morgan');
- let o=await a.read(),fragments=o.originalInventory.inventory.filter((i:any)=>i.materialId==='akuma_fragment_e'),fragment=fragments[0];assert.equal(fragments.length,2);assert(fragments.every((item:any)=>item.quantity===5&&item.boundToCharacter===a.c.id));assert.equal(o.originalInventory.inventory.length,120);
+ let o=await a.read(),fragments=o.originalInventory.inventory.filter((i:any)=>i.materialId==='akuma_fragment_e'),fragment=fragments[0];assert.equal(fragments.length,2);assert(fragments.every((item:any)=>item.quantity===5&&item.boundToCharacter===a.c.id));assert.equal(o.originalInventory.inventory.length,250);
  await assert.rejects(a.doit('items.sell',{itemId:fragment.id}),{code:'item_protected'});await a.doit('items.lock',{itemId:fragment.id,locked:true});await assert.rejects(a.doit('dungeon.craft',{expectedSeq:(await a.read()).dungeons.seq}),{code:'dungeon_craft_unavailable'});await a.doit('items.lock',{itemId:fragment.id,locked:false});
- const craft=await a.input('dungeon.craft',{expectedSeq:(await a.read()).dungeons.seq});assert.deepEqual(...await Promise.all([a.send(craft),a.send(craft)]));o=await a.read();assert.equal(o.originalInventory.inventory.length,119);assert(!o.originalInventory.inventory.some((i:any)=>i.materialId==='akuma_fragment_e'));const fruit=o.originalInventory.inventory.find((i:any)=>i.type==='akuma_no_mi');assert(fruit);assert.equal(fruit.rank,'E');assert.equal(fruit.boundToCharacter,a.c.id);assert.equal(o.dungeons.reveal.itemId,fruit.id);assert.equal(require('../../akuma-system.js').byId(fruit.fruitId).rank,'E');
+ const craft=await a.input('dungeon.craft',{expectedSeq:(await a.read()).dungeons.seq});assert.deepEqual(...await Promise.all([a.send(craft),a.send(craft)]));o=await a.read();assert.equal(o.originalInventory.inventory.length,249);assert(!o.originalInventory.inventory.some((i:any)=>i.materialId==='akuma_fragment_e'));const fruit=o.originalInventory.inventory.find((i:any)=>i.type==='akuma_no_mi');assert(fruit);assert.equal(fruit.rank,'E');assert.equal(fruit.boundToCharacter,a.c.id);assert.equal(o.dungeons.reveal.itemId,fruit.id);assert.equal(require('../../akuma-system.js').byId(fruit.fruitId).rank,'E');
  await assert.rejects(a.doit('dungeon.craft',{expectedSeq:o.dungeons.seq}),{code:'dungeon_craft_unavailable'});await a.doit('dungeon.acknowledge',{itemId:fruit.id});assert.equal((await a.read()).dungeons.reveal,null);await assert.rejects(a.doit('dungeon.acknowledge',{itemId:fruit.id}),{code:'dungeon_reveal_unavailable'});
 }));
 
@@ -176,7 +176,7 @@ test('official event replay keeps exact attachments; bulk claim leaves a letter 
  await assert.rejects(b.doit('mail.claim',{mailId:bigId}),{code:'mail_not_found'});
  await assert.rejects(a.doit('mail.archive',{mailId:bigId}),{code:'mail_reward_pending'});
  await a.doit('mail.read',{mailId:bigId});assert.equal((await inbox(f,a)).unread,1);assert.deepEqual((await a.read()).originalInventory,stock);
- await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:119},(_,i)=>({...first,id:'fixture-'+i})))]);
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:249},(_,i)=>({...first,id:'fixture-'+i})))]);
  const request=await a.input('mail.claim-all'),bulk=await a.send(request);
  assert.deepEqual(bulk.mail,{claimed:[smallId],pending:[bigId],reason:'inventory_full'});
  assert.deepEqual(await a.send(request),bulk);

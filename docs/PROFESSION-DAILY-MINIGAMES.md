@@ -52,7 +52,7 @@ vem do personagem autenticado, nunca do payload.
 somente ações estritas, com até 256 entradas. Provas inválidas, incompletas, de
 outra profissão, de outro personagem ou de um dia anterior são rejeitadas.
 
-A migração `0118_profession_daily_minigames.sql` cria as tentativas e os recibos
+A migração `0119_profession_daily_minigames.sql` cria as tentativas e os recibos
 com unicidade por personagem/dia. O crédito profissional, a versão do personagem
 e o recibo pertencem à mesma transação. Repetições e envios concorrentes não
 duplicam a recompensa. A role runtime pode ler e inserir, sem reescrever esses
@@ -110,6 +110,6 @@ exato da publicação; isso preserva a qualidade e o orçamento do pacote. O bui
 online completo mantém os arquivos locais. A imagem Docker inclui o
 núcleo de replay; `.dockerignore` permite seu envio ao contexto de build.
 A publicação no Pages não atualiza o servidor online. Para ativar o prêmio
-online, é necessário aplicar a migração 0118 e executar a nova versão do servidor
+online, é necessário aplicar a migração 0119 e executar a nova versão do servidor
 no fluxo existente de atualização. Sem a migração, `daily.available` fica falso
 e a profissão anterior continua funcionando.

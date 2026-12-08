@@ -33,7 +33,7 @@
         && q.every(r=>r&&Object.keys(r).sort().join()==='cost,id'&&instanceId(r.id)&&Number.isSafeInteger(r.cost)&&r.cost>0&&r.cost<=1_000_000_000)
         && new Set(q.map(r=>r.id)).size===q.length;
     }
-    const batchSize=op.type==='dismantle'?[1,120]:op.type==='fuseEquipment'?[6,6]:[5,5];
+    const batchSize=op.type==='dismantle'?[1,250]:op.type==='fuseEquipment'?[6,6]:[5,5];
     return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
   function validProfessionDailyAction(action){
@@ -226,15 +226,15 @@
     if(['items.initialize','items.buy-coby'].includes(action))return keys==='';
     if(action==='attributes.build')return keys==='automatic,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&typeof p.automatic==='boolean';
     if(action==='attributes.distribute')return keys==='count,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&Number.isInteger(p.count)&&p.count>0&&p.count<=1000000;
-    if(action==='items.lock-batch')return keys==='itemIds,locked'&&typeof p.locked==='boolean'&&Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=120&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
-    if(action==='items.sell-batch')return keys==='items'&&Array.isArray(p.items)&&p.items.length>0&&p.items.length<=120&&new Set(p.items.map(i=>i?.itemId)).size===p.items.length&&p.items.every(i=>i&&Object.keys(i).sort().join()==='itemId,quantity,unitPrice'&&instanceId(i.itemId)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=99999&&Number.isInteger(i.unitPrice)&&i.unitPrice>=0&&i.unitPrice<=1000000000);
+    if(action==='items.lock-batch')return keys==='itemIds,locked'&&typeof p.locked==='boolean'&&Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
+    if(action==='items.sell-batch')return keys==='items'&&Array.isArray(p.items)&&p.items.length>0&&p.items.length<=250&&new Set(p.items.map(i=>i?.itemId)).size===p.items.length&&p.items.every(i=>i&&Object.keys(i).sort().join()==='itemId,quantity,unitPrice'&&instanceId(i.itemId)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=99999&&Number.isInteger(i.unitPrice)&&i.unitPrice>=0&&i.unitPrice<=1000000000);
     const potionKind=()=>!Object.hasOwn(p,'kind')||['health','mana'].includes(p.kind);
     if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=99);
     if(action==='potions.use')return ['', 'kind'].includes(keys)&&potionKind();
     if(action==='referral.claim')return keys==='milestone'&&[5,10,20].includes(p.milestone);
     if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','reset-talents','reset-attributes'].includes(p.product);
-    if(['items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=120)&&instanceId(p.itemId);
- if(['items.equip','items.sell'].includes(action))return keys==='itemId'&&instanceId(p.itemId);
+    if(['items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=250)&&instanceId(p.itemId);
+ if(['items.equip','items.sell','items.store','items.withdraw'].includes(action))return keys==='itemId'&&instanceId(p.itemId);
     if(action==='items.lock')return keys==='itemId,locked'&&instanceId(p.itemId)&&typeof p.locked==='boolean';
     if(action==='items.unequip')return keys==='slot'&&originalSlots.includes(p.slot);
     if(action==='forge.execute')return keys==='operation'&&validForge(p.operation);

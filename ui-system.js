@@ -689,7 +689,7 @@
       if(e.key==='Escape'&&!e.target.closest('#kaizokuGuide')&&modalBindings.has(top)){e.preventDefault();e.stopImmediatePropagation();modalBindings.get(top)();}
     },true);
   }
-  // Inventory is a visual layout only: never modify the 120-item save capacity.
+  // Inventory is a visual layout only: capacity is enforced by the inventory rules.
   const inventoryGrid=(viewportWidth,{width:gridWidth=0,height=0,gap=6}={})=>{
     const width=Number(viewportWidth)||0;
     const columns=width>1180?9:width>1024?8:width>760?7:width>=390?6:5;

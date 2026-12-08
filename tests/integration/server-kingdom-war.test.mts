@@ -89,7 +89,7 @@ test('participation is rewarded once by mail, regardless of outcome or disconnec
    control:{epoch:lease.epoch,token:lease.token},
  } as any);
  await command('items.initialize',{});
- const filler=Array.from({length:120},()=>({id:randomUUID(),def:8,level:1,plus:0,locked:false,obtainedAt:1}));
+ const filler=Array.from({length:250},()=>({id:randomUUID(),def:8,level:1,plus:0,locked:false,obtainedAt:1}));
  const fill=async(items:unknown[])=>pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[id,JSON.stringify(items)]);
  const mailId=rows.find(row=>row.character_id===id).id;
  await fill(filler);
@@ -104,6 +104,6 @@ test('participation is rewarded once by mail, regardless of outcome or disconnec
  const nextMail=(await pool.query("SELECT id FROM mare_game.social_mail WHERE character_id=$1 AND claimed_at IS NULL AND reward_id='commander-coin'",[id])).rows[0].id;
  await command('mail.claim',{mailId:nextMail});
  const inventory=(await service.onlineState(token,id)).originalInventory!.inventory;
- assert.equal(inventory.length,120);
+ assert.equal(inventory.length,250);
  assert.equal(inventory.find(item=>item.def===commanderCoinIndex())?.qty,2);
 }));

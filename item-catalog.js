@@ -46,7 +46,7 @@
   const slotNames = {head:'CABEÇA',necklace:'COLAR',coat:'PEITORAL',legs:'CALÇA',boots:'PÉS',weapon:'ARMA PRINCIPAL',cloak:'CAPA',gloves:'MÃOS',ring:'ANEL',belt:'CINTO',charm:'ACESSÓRIO',akuma_no_mi:'AKUMA NO MI'};
   const inventorySlotsLeft=['head','necklace','coat','legs','boots'];
   const inventorySlotsRight=['weapon','cloak','gloves','ring','belt','charm','akuma_no_mi'];
-  const BAG_CAPACITY=120;
+  const BAG_CAPACITY=250;
   // Novas categorias seguem o mesmo modelo de equipamento dos saves anteriores.
   itemDefs.push(
     {name:'Bandana das Correntes',slot:'head',attack:1,defense:2,hp:8,symbol:'♜',rarity:'common'},

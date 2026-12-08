@@ -16,7 +16,7 @@ export async function activateSword(client:PoolClient,id:string,state:CharacterS
  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(409,'state_version_exhausted');
  const inventory=complete?before.inventory.filter(item=>item.id!==complete.id):before.inventory;
  const extra=swordAttachments(next.excess,'Compêndio de Espadas');
- const available=Math.max(0,120-inventory.length);
+ const available=Math.max(0,getGameCatalog().capacity-inventory.length);
  const items=extra.slice(0,available),pending=extra.slice(available);
  if(complete||items.length){
   const after={...before,inventory:[...inventory,...items]};

@@ -126,13 +126,13 @@ test('compatible consumables share saved slots and active boosts consume only th
 
   await act('kairoseki.buy',{product:'xp-1h'});
   const first=(await find(247))[0]!;
-  const fill=Array.from({length:120-(await read()).originalInventory!.inventory.length},()=>raw(0,{rarity:'common'}));
+  const fill=Array.from({length:250-(await read()).originalInventory!.inventory.length},()=>raw(0,{rarity:'common'}));
   await pool.query('UPDATE mare_game.game_inventory SET inventory=inventory||$2::jsonb WHERE character_id=$1',[id,JSON.stringify(fill)]);
   await act('kairoseki.buy',{product:'xp-1h'});
   await act('kairoseki.buy',{product:'xp-1h'});
   const stack=await find(247);
   assert.equal(stack.length,1);assert.equal(stack[0]?.id,first.id);assert.equal(stack[0]?.qty,3);
-  assert.equal((await read()).originalInventory!.inventory.length,120);
+  assert.equal((await read()).originalInventory!.inventory.length,250);
   await assert.rejects(act('items.use-xp-boost',{itemId:first.id,quantity:4}),{code:'item_quantity_insufficient'});
   const use=await prepare('items.use-xp-boost',{itemId:first.id,quantity:2});
   assert.deepEqual(await send(use),await send(use));

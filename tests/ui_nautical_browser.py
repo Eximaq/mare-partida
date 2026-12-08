@@ -19,7 +19,10 @@ with sync_playwright() as p:
     def saved(q):return json.loads(q.evaluate('localStorage.getItem('+json.dumps(KEY)+')'))
     def page_birth(q):return q.evaluate('MareCharacters.birth[window.__mareDiagnostics().classId]')
     def diag(q):return q.evaluate('window.__mareDiagnostics()')
-    def panel(q,key):q.locator('.bottom-nav [data-panel="'+key+'"]').click();q.wait_for_timeout(20)
+    def panel(q,key):
+        q.locator('.bottom-nav [data-panel="'+('utilities' if key=='forge' else key)+'"]').click()
+        if key=='forge':q.locator('[data-utility-open=forge]').click()
+        q.wait_for_timeout(20)
     def close(q):q.locator('[data-close-panel]' if q.locator('.inventory-mode').count() else '#closePanel').click();assert q.locator('#panelOverlay').is_hidden()
     expected={'sword':[15,14,9,6,6],'brawler':[14,9,13,5,9],'gunner':[9,15,8,10,8],'rogue':[10,16,9,7,8],'cyborg':[11,6,17,8,8],'strategist':[5,8,8,17,12],'healer':[5,8,10,12,15]}
     for cls,values in expected.items():

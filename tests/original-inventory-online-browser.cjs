@@ -143,7 +143,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.equipment.boots?.id==='server-boots'&&!MareGameSession.busy);
   assert.equal(await p.locator('[data-unequip="boots"]').isEnabled(),true);
   await p.keyboard.press('Escape');assert.equal(await p.locator('#buyPotion').count(),0);
-  await p.keyboard.press('f');await p.waitForSelector('[data-forge-action="upgrade"]');
+  await p.keyboard.press('f');await p.locator('[data-utility-open="forge"]').click();await p.waitForSelector('[data-forge-action="upgrade"]');
   await p.locator('[data-forge-action="upgrade"]').click();await p.locator('[data-confirm-accept]').click();
   await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.forgeSeq===1&&!MareGameSession.busy);
   assert.equal(wire.state.gold,'35');assert.equal(wire.originalInventory.materials,1);
@@ -227,6 +227,7 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   wire.originalInventory.inventory.push(...scraps);
   wire.state.version++;await p.evaluate(()=>MareGameSession.read());
   await p.keyboard.press('Escape');await p.setViewportSize({width:390,height:844});await p.keyboard.press('f');
+  await p.locator('[data-utility-open="forge"]').click();
   await p.locator('[data-forge-tab="dismantle"]').click();
   for(const item of scraps)await p.locator('[data-forge-item="'+item.id+'"]').click();
   assert.match(await p.locator('.forge2-operation-content').innerText(),/^\+5\s+Fragmento de Item\b/);

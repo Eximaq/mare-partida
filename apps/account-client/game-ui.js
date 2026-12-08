@@ -295,6 +295,7 @@
       potions: 0,
       materials: 0,
       inventory: [],
+      warehouse: [],
       equipment: Object.fromEntries(
         Object.keys(base.equipment).map((k) => [k, null]),
       ),
@@ -302,7 +303,7 @@
       attributePoints: o.attributes.available,
       attributeBuild: o.attributes.build?structuredClone(o.attributes.build):null,
       stats: Object.fromEntries(Object.keys(base.stats).map((k) => [k, 0])),
-      ...(reuseInventory?{inventory:base.inventory,equipment:base.equipment,potions:base.potions,materials:base.materials}:o.originalInventory?structuredClone(o.originalInventory):{}),
+      ...(reuseInventory?{inventory:base.inventory,warehouse:base.warehouse||[],equipment:base.equipment,potions:base.potions,materials:base.materials}:o.originalInventory?structuredClone(o.originalInventory):{}),
       ...(o.battle?{hunts:structuredClone(o.battle.hunts),stats:{...Object.fromEntries(Object.keys(base.stats).map(k=>[k,0])),damage:o.battle.metrics?.damage??0,goldEarned:o.dungeonGoldEarned||0,kills:o.achievements?.kills??Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.kills,0),boss:Object.values(o.battle.hunts.areas).reduce((n,a)=>n+a.bosses,0)}}:{}),
     };
   }
@@ -363,7 +364,7 @@
     attribute_reset_unavailable:'A redistribuição de atributos está temporariamente indisponível.',
     talents_unavailable:'Os talentos estão temporariamente indisponíveis.',
     inventory: "Inventário",
-    shop: "Mercador do Porto",
+    shop: "Loja de Poções",
     character: "Personagem",
     modes: "Expedições",
     map: "Expedições",
@@ -429,6 +430,10 @@
     item_protected: 'Desbloqueie o item antes de vender ou modificar.',
     item_class_mismatch: 'Essa arma não pertence à sua classe.',
     inventory_full: 'Libere um espaço na mochila.',
+    warehouse_full: 'O armazém está cheio. Retire um item para liberar espaço.',
+    warehouse_unavailable: 'O armazém está temporariamente indisponível. Tente novamente em instantes.',
+    item_equipped: 'Retire o equipamento antes de guardá-lo.',
+    warehouse_duplicate_item: 'Não foi possível validar este item. Atualize o jogo e tente novamente.',
     potion_not_needed: 'A poção exige um personagem vivo com Vida ou Energia abaixo do máximo.',
     potion_cooldown: 'Aguarde a recarga de 5 segundos das poções.',
     merchant_out_of_range: 'Aproxime-se do Mercador Donquixote no porto.',

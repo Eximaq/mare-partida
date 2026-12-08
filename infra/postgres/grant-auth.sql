@@ -53,6 +53,9 @@ BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='mare_game' AND table_name='game_inventory' AND column_name='mana_potions') THEN
     GRANT UPDATE (mana_potions) ON mare_game.game_inventory TO mare_runtime;
   END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='mare_game' AND table_name='game_inventory' AND column_name='warehouse') THEN
+    GRANT UPDATE (warehouse) ON mare_game.game_inventory TO mare_runtime;
+  END IF;
 END $$;
 GRANT INSERT (character_id,request_id,version_before,action,rules_hash,before_hash,after_hash,gold_before,gold_delta,outcome) ON mare_game.game_inventory_events TO mare_runtime;
 
@@ -239,6 +242,9 @@ GRANT SELECT, INSERT, UPDATE ON mare_game.character_attribute_builds TO mare_run
 
 -- God Valley is also provisioned when the runtime role is created after its migration.
 DO $$ BEGIN
+ IF to_regclass('mare_game.extra_event_windows') IS NOT NULL THEN
+  GRANT SELECT, INSERT ON mare_game.extra_event_windows TO mare_runtime;
+ END IF;
  IF to_regclass('mare_game.god_valley_events') IS NOT NULL THEN
   GRANT SELECT ON mare_game.god_valley_events,mare_game.god_valley_members,mare_game.god_valley_wallets,
    mare_game.god_valley_rewards,mare_game.god_valley_purchases,mare_game.god_valley_consumptions TO mare_runtime;
@@ -283,13 +289,6 @@ DO $$ BEGIN
     GRANT UPDATE(seen_at,control_epoch) ON mare_game.kingdom_war_attendance TO mare_runtime;
     GRANT UPDATE(revoked_at,credited_hours) ON mare_game.kingdom_war_grants TO mare_runtime;
   END IF;
-END $$;
-
--- Match migration 0117 when the runtime role is provisioned afterwards.
-DO $$ BEGIN
- IF to_regclass('mare_game.extra_event_windows') IS NOT NULL THEN
-  GRANT SELECT,INSERT ON mare_game.extra_event_windows TO mare_runtime;
- END IF;
 END $$;
 
 -- Daily profession receipts and seeds stay immutable to the runtime role.

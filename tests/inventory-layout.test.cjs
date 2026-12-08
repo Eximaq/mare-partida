@@ -23,7 +23,7 @@ const gameplay=read('game.js');
 assert.match(gameplay,/MareUI\.inventoryGrid\(innerWidth,/,'game rendering follows measured layout tokens');
 assert.match(gameplay,/MareUI\.inventoryPageAtResize\(/,'page count migration on resize');
 assert.match(gameplay,/new ResizeObserver\(scheduleInventoryGrid\)/,'resize the page with the actual available panel space');
-assert.match(read('item-catalog.js'),/BAG_CAPACITY=120/,'preserve inventory storage capacity in canonical catalog');
+assert.match(read('item-catalog.js'),/BAG_CAPACITY=250/,'inventory capacity is 250 in the canonical catalog');
 assert.match(gameplay,/BAG_CAPACITY=catalog.capacity/,'game must consume the canonical capacity');
 
 const responsive=read('ui-responsive.css');

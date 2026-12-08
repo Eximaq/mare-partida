@@ -30,7 +30,7 @@ test('equip, replacement, reload and unequip preserve customization, gear and fr
  assert.equal(c.state.equipment.visual_completo,null);
  assert.equal(v.equip(state,'unowned',defs).ok,false);
  assert.equal(v.equip({...state,inventory:[{...one,def:0}]},'one',defs).ok,false);
- assert.equal(v.unequip({...a.state,inventory:Array.from({length:120},(_,i)=>({...two,id:'full'+i}))},defs).ok,false);
+ assert.equal(v.unequip({...a.state,inventory:Array.from({length:250},(_,i)=>({...two,id:'full'+i}))},defs).ok,false);
 });
 
 test('visual frames follow real contact progress and hurt presentation never changes facing',()=>{
