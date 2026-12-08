@@ -305,7 +305,14 @@
       const visible=new Set((active.actors??[]).filter(a=>a.hp>0).map(a=>active.id+':'+a.id));
       presentation?.draw(ctx,shown,seconds,{width:canvas.width,height:canvas.height,
         cssWidth:canvas.clientWidth||canvas.getBoundingClientRect().width||canvas.width,
-        mode:cameraMode,selfId:data.me?.id,paused:environmentPaused,drawEffects:drawArenaFruitEffects,drawActor:(ctx,a)=>{
+        mode:cameraMode,selfId:data.me?.id,paused:environmentPaused,drawEffects:(c,layer,actors)=>{
+          drawArenaFruitEffects(c,layer,actors);
+          const art=root.MareCombatVfx,ui=root.MareOnlineGameUI;
+          if(layer!=='front'||!art||!ui||!shown.actors.some(a=>a.impacts?.some(e=>e.type==='projectile')))return;
+          const targets=new Map(shown.actors.map(a=>[a.id,a]));
+          for(const a of shown.actors)if(a.combatTime!=null)
+            for(const p of ui.recordedProjectiles(a.impacts,targets,a.combatTime,{sourceId:a.id}))art.drawProjectile(c,p);
+        },drawActor:(ctx,a)=>{
         const {x,y,direction,moving}=a.hero,age=a.pose?.elapsed??(seconds-(a.pose?.startedAt??0)/1000);
         const pose=a.pose&&age>=0&&age<a.pose.duration?a.pose:null,progress=pose?Math.min(.999,age/pose.duration):null;
         const action=pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):moving?'walk':'idle';

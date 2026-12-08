@@ -26,7 +26,7 @@ function cleanInput(input){
 }
 function eventView(event,actorId,startedAt){
  const view={type:event.type,actorId,seq:event.seq};
- for(const key of ['amount','index','critical','x','y','fruitId','key','duration','direction','source','category','damageType','skillKey','name','weaponStyle'])
+ for(const key of ['amount','index','critical','x','y','fruitId','key','duration','direction','source','category','damageType','skillKey','name','weaponStyle','kind','attackSeq','skillIndex'])
   if(['number','string','boolean'].includes(typeof event[key]))view[key]=event[key];
  if(typeof event.id==='string')view.targetId=event.id;
  if(Number.isFinite(event.origin?.x)&&Number.isFinite(event.origin?.y))view.origin={x:event.origin.x,y:event.origin.y};

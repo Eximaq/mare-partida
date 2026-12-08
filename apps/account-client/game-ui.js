@@ -131,6 +131,80 @@
     };
   }
 
+ function onlineKind(event,classId){
+  const {data}=root.MareCombatVfx;
+  const skill=data.classSkills?.[classId]?.[event.skillIndex??event.index];
+  if(skill&&data.effects[skill]?.flightOnly)return skill;
+  return data.flightEnds[event.kind]?event.kind:data.classHits[classId];
+ }
+ function onlineFlight(p,target){
+  const {data}=root.MareCombatVfx;
+  return p.mode==='beam'?data.cyborgBeamWarmup:
+   Math.max(.12,Math.min(.85,Math.hypot(target.x-p.origin.x,target.y-p.origin.y)/data.projectileSpeed));
+ }
+ function setOnlineFlight(p,target,elapsed,duration){
+  const dx=target.x-p.origin.x,dy=target.y-p.origin.y,ratio=p.mode==='beam'?1:Math.min(1,elapsed/duration);
+  p.x=p.origin.x+dx*ratio;p.y=p.origin.y+dy*ratio;p.angle=Math.atan2(dy,dx);
+  p.elapsed=elapsed*1000;
+ }
+ function stepOnlineProjectile(p,dt,target){
+  const {data,step,finishImpact}=root.MareCombatVfx;
+  if(p.phase==='impact'){step(p,dt);return;}
+  if(p.phase==='done')return;
+  p.age+=dt;
+  const duration=p.onlineFlight??=onlineFlight(p,target);
+  setOnlineFlight(p,target,p.age,duration);
+  if(p.age<duration)return;
+  if(p.onlineOutcome==='damage')finishImpact(p,target);
+  else if(p.onlineOutcome==='miss'||p.age>=data.maxFlight)p.phase='done';
+  else p.phase='waiting';
+ }
+ function sameOnlineStrike(launch,hit){
+  if(Number.isInteger(launch.attackSeq)&&Number.isInteger(hit.attackSeq))return launch.attackSeq===hit.attackSeq;
+  return (launch.source==='basic'||launch.source==='class')&&launch.source===hit.source&&
+   (launch.skillIndex??launch.index)===(hit.skillIndex??hit.index);
+ }
+ function recordedProjectiles(events,actors,now,{timeKey='at',sourceId=null}={}){
+  if(!events?.length)return [];
+  const {data,projectile,finishImpact,impactDuration}=root.MareCombatVfx;
+  const results=[], pending=[], outcomes=new Map();
+  const ordered=events.filter(e=>Number.isFinite(e[timeKey])).sort((a,b)=>a[timeKey]-b[timeKey]||a.seq-b.seq);
+  for(const e of ordered){
+   if(e.type==='projectile'){pending.push(e);continue;}
+   if(!['damage','miss','hit'].includes(e.type))continue;
+   const index=pending.findIndex(shot=>(shot.actorId??sourceId)===(e.actorId??sourceId)&&
+    (shot.targetId??shot.id)===(e.targetId??e.id)&&e[timeKey]-shot[timeKey]<=data.maxFlight*1000&&sameOnlineStrike(shot,e));
+   if(index>=0)outcomes.set(pending.splice(index,1)[0],e);
+  }
+  for(const e of ordered){
+   if(e.type!=='projectile')continue;
+   const at=e[timeKey],elapsed=(now-at)/1000;
+   if(!Number.isFinite(elapsed)||elapsed<0||elapsed>data.maxFlight)continue;
+   const actorId=e.actorId??sourceId,source=actors.get(actorId),target=actors.get(e.targetId??e.id);
+   if(!source||!target)continue;
+   const from=source.hero??source,to=target.hero??target,kind=onlineKind(e,source.classId);
+   if(!data.flightEnds[kind])continue;
+   const origin={x:Number.isFinite(e.x)?e.x:from.x,y:(Number.isFinite(e.y)?e.y:from.y)-27};
+   const end={x:to.x,y:to.y-30};
+   if(![origin.x,origin.y,end.x,end.y].every(Number.isFinite))continue;
+   const p=projectile(kind,origin,target.id),duration=onlineFlight(p,end);
+   const outcome=outcomes.get(e);
+   const outcomeAge=outcome&&Number.isFinite(outcome[timeKey])?Math.max(duration,(outcome[timeKey]-at)/1000):Infinity;
+   p.age=elapsed;
+   if(elapsed>=outcomeAge){
+    if(outcome.type==='miss'||data.effects[kind].flightOnly)continue;
+    finishImpact(p,end);p.elapsed=(elapsed-outcomeAge)*1000*data.impactPlaybackRate;
+    if(p.elapsed>=impactDuration(p))continue;
+   }else{
+    if(!outcome&&elapsed>=duration+.15)continue;
+    setOnlineFlight(p,end,elapsed,duration);
+    if(elapsed>=duration)p.phase='waiting';
+   }
+   results.push(p);
+  }
+  return results;
+ }
+
   // Keep one monotonic playback clock per peer. Party frames arrive less often
   // than some swings last, so present the recent timeline on a short buffer.
   function createPeerAttackPresentation(delay=850){
@@ -1281,6 +1355,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
 })(globalThis);

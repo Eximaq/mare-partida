@@ -95,7 +95,16 @@
           pose={...state.pose,startedAt:start,progress:clamp(progress,0,.999)};
         }
       }
-      return {...identity,...state,hero,pose};
+      let fruitVisual=state.fruitVisual;
+      const effects=fruitVisual?.effects;
+      if(effects){
+        const positions=(lane)=>(effects[lane]??[]).map(shot=>{
+          const following=next?.fruitVisual?.effects?.[lane]?.find(v=>v.visualId===shot.visualId&&v.phase===shot.phase);
+          return following?{...shot,x:shot.x+(following.x-shot.x)*mix,y:shot.y+(following.y-shot.y)*mix}:shot;
+        });
+        fruitVisual={...fruitVisual,effects:{shots:positions('shots'),jikiShots:positions('jikiShots')}};
+      }
+      return {...identity,...state,hero,pose,...(fruitVisual?{fruitVisual}:{})};
     });
     const events=[];
     for(let index=low;index>=0&&frames[index].atMs>=time-1200;index--){
@@ -193,6 +202,11 @@
     }
     function paintImpacts(sample,scale=1){
       const lanes=new Map();
+      const vfx=root.MareCombatVfx;
+      if(vfx&&root.MareOnlineGameUI&&sample.events.some(e=>e.type==='projectile')){
+        const actors=new Map(sample.actors.map(a=>[a.id,a]));
+        for(const p of root.MareOnlineGameUI.recordedProjectiles(sample.events,actors,sample.elapsedMs,{timeKey:'atMs'}))vfx.drawProjectile(ctx,p);
+      }
       for(const event of sample.events){
         const target=sample.actors.find(a=>a.id===(event.targetId||event.id));
         const origin=sample.actors.find(a=>a.id===event.actorId);
@@ -215,7 +229,10 @@
           if(!healing&&value>0&&origin){
             const vfx=root.MareCombatVfx,kind=vfx?.classify({source:event.source==='fruit'?'fruit':'class',classId:origin.classId,
               fruitId:event.fruitId||origin.fruitId,skillKey:event.skillKey,category:event.category,damageType:event.damageType});
-            if(kind)vfx.draw(ctx,kind,location.x,location.y-50,event.ageMs,{width:70});
+            const flight=root.MareOnlineGameUI&&sample.events.some(shot=>shot.type==='projectile'&&
+              shot.actorId===event.actorId&&shot.targetId===event.targetId&&shot.atMs<=event.atMs&&
+              event.atMs-shot.atMs<=vfx.data.maxFlight*1000&&root.MareOnlineGameUI.sameOnlineStrike(shot,event));
+            if(kind&&!flight)vfx.draw(ctx,kind,location.x,location.y-50,event.ageMs,{width:70});
           }
         }
         if(event.type==='fruit'&&origin?.transformed&&['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund'].includes(origin.fruitId))
@@ -243,14 +260,16 @@
         cached?{room:null,jobs:[],trails:[],rankS:cached.rankS}:null;
     }
     function paintFruitEffects(sample,layer){
-      const art=root.MareRankA;if(!art?.draw)return;
+      const art=root.MareRankA,lower=root.MarePeerFruitArt;if(!art?.draw&&!lower?.draw)return;
       for(const actor of sample.actors){
-        const state=fruitState(actor,sample.elapsedMs/1000);if(!state)continue;
+        const state=fruitState(actor,sample.elapsedMs/1000),effects=actor.fruitVisual?.effects;
+        if(!state&&!effects)continue;
         const enemies=sample.actors.filter(other=>other.id!==actor.id).map(other=>
           ({id:other.id,...other.hero,hp:other.hp,maxHP:other.maxHP,alive:other.hp>0,rankSFreezeUntil:finite(other.rankSFreezeUntil)}));
         // These are the server's visual-only jobs, already shifted to the replay
         // clock. Rendering never calls cast/step or applies a hit a second time.
-        art.draw(ctx,state,sample.elapsedMs/1000,enemies,layer,actor.hero);
+        if(state)art?.draw(ctx,state,sample.elapsedMs/1000,enemies,layer,actor.hero);
+        if(effects)lower?.draw(ctx,{fruitId:actor.fruitId,now:sample.elapsedMs/1000,effects},actor.hero,enemies,layer);
       }
     }
     function draw(){
@@ -298,9 +317,12 @@
         if(disposed||generation!==token)return false;
         stage=bundle.createRenderer();await stage.prepare();
         if(disposed||generation!==token){stage.dispose?.();return false;}
-        const effectFruits=new Set();
-        for(const frame of battle.frames)for(const actor of frame.actors)
+        const effectFruits=new Set(),lowerFruits=new Set();
+        for(const frame of battle.frames)for(const actor of frame.actors){
           if(actor.fruitVisual?.advanced&&actor.fruitId)effectFruits.add(actor.fruitId);
+          if(actor.fruitVisual?.effects&&actor.fruitId)lowerFruits.add(actor.fruitId);
+        }
+        for(const fruitId of lowerFruits)root.MarePeerFruitArt?.preload?.(fruitId);
         for(const fruitId of effectFruits){
           if(!root.MareRankA?.has?.(fruitId)||!await root.MareRankA.preload(fruitId))
             throw Error('Não foi possível preparar os efeitos da Akuma no Mi.');
