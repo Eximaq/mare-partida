@@ -24,7 +24,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(254),
+  def: z.number().int().min(0).max(260),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -62,6 +62,7 @@ export const originalItemSchema = z.strictObject({
     .max(8)
     .optional(),
   sockets: z.array(z.string().max(80).nullable()).max(5).optional(),
+  socketBindings: z.array(z.uuid().nullable()).max(5).optional(),
   reforgeAttempts: count.optional(),
   forgeVersion: z.union([z.literal(4),z.literal(5)]).optional(),
   pearlId: z.string().max(80).optional(),
@@ -109,7 +110,7 @@ export const forgeOperationSchema = z.discriminatedUnion("type", [
   z.strictObject({...item,type:z.literal("repair"),quote:repairQuote.refine(rows=>rows.length===1)}),
   z.strictObject({...revision,type:z.literal("repairAll"),quote:repairQuote}),
   z.strictObject({...revision,type:z.enum(["formEpicWeapon","formLegendaryWeapon"])}),
-  z.strictObject({ ...item, type: z.literal("upgrade") }),
+  z.strictObject({ ...item, type: z.literal("upgrade"), successItemId: instanceIdSchema.optional(), protectionItemId: instanceIdSchema.optional() }),
   z.strictObject({
     ...revision,
     type: z.literal("dismantle"),

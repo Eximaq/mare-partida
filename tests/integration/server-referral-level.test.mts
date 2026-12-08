@@ -43,9 +43,12 @@ test('new referrals stay unqualified through level 49 and qualify once at a comm
 }));
 
 test('raising referral qualification to level 50 preserves historical qualifications and claimed rewards',async()=>{
+  const names=(await readdir(source)).filter(name=>name.endsWith('.sql')).sort();
+  const expectedMigrations=names.filter(name=>name>=migration);
+  assert.equal(expectedMigrations[0],migration,'the qualification migration must be the first pending migration');
   const directory=await mkdtemp(join(tmpdir(),'mare-referral-level-'));
   try{
-    for(const name of (await readdir(source)).filter(name=>name.endsWith('.sql')&&name<migration))
+    for(const name of names.filter(name=>name<migration))
       await copyFile(new URL(name,source),join(directory,name));
     await authDatabase(async({pool,service})=>{
       const create=async(name:string)=>{
@@ -69,7 +72,7 @@ test('raising referral qualification to level 50 preserves historical qualificat
         rewards:(await pool.query('SELECT * FROM mare_game.account_kairoseki ORDER BY account_id')).rows,
       });
       const before=await snapshot();
-      assert.deepEqual(await applyMigrations(pool),[migration]);
+      assert.deepEqual(await applyMigrations(pool),expectedMigrations);
       assert.deepEqual(await snapshot(),before,'qualification timestamps, claim receipts and delivered VIP remain unchanged');
       assert.deepEqual(await applyMigrations(pool),[]);
       await pool.query(await readFile(new URL(migration,source),'utf8'));

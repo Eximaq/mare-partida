@@ -691,14 +691,14 @@ test("original sockets and reforge charge original costs and preserve unaffected
     assert.equal(o.originalInventory.equipment.weapon.reforgeAttempts, 2);
   }));
 
-test("equipment and pearl fusion consume five owned instances with their original costs and outcomes", async () =>
+test("equipment fusion consumes six owned pieces and pearl fusion consumes five with their original costs and outcomes", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
-    const five = Array.from({ length: 5 }, () => gear()),
+    const six = Array.from({ length: 6 }, () => gear()),
       pearls = Array.from({ length: 5 }, pearl);
     await f.pool.query(
       "UPDATE mare_game.game_inventory SET inventory=$2::jsonb,materials=100 WHERE character_id=$1",
-      [f.c.id, JSON.stringify([...five, ...pearls])],
+      [f.c.id, JSON.stringify([...six, ...pearls])],
     );
     await f.pool.query(
       "UPDATE mare_game.character_progression SET gold=500 WHERE character_id=$1",
@@ -709,7 +709,7 @@ test("equipment and pearl fusion consume five owned instances with their origina
       {
         operation: {
           type: "fuseEquipment",
-          itemIds: five.map((x) => x.id),
+          itemIds: six.map((x) => x.id),
           slot: "weapon",
           expectedSeq: 0,
         },
@@ -720,7 +720,7 @@ test("equipment and pearl fusion consume five owned instances with their origina
     assert.equal((await f.send(fusion)).status, 200);
     let o = await f.read();
     assert.equal(o.state.gold, "337");
-    assert.equal(o.originalInventory.materials, 96);
+    assert.equal(o.originalInventory.materials, 88);
     const output = o.originalInventory.inventory.find((x: any) => !x.pearlId);
     assert.equal(output.rarity, "uncommon");
     assert.equal(output.def, 0);

@@ -24,6 +24,8 @@
 !inventory-batch.js
 !character-system.js
 !item-catalog.js
+!reward-items.js
+!daily-login-system.js
 !forge-system.js
 !prison-system.js
 !haki-system.js

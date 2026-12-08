@@ -126,7 +126,7 @@ test('floor ten unlocks the original achievement and floor 100 grants a level 3 
  await a.doit('prison.enter',{floor:100});const before=await a.read();await kill(f,a);const last=await a.read();assert.equal(last.prison.cleared,100);assert.equal(last.originalInventory.inventory.length,before.originalInventory.inventory.length);
  const previousBox=before.originalInventory.inventory.find((i:any)=>i.id==='impel-milestone-99');assert(previousBox);
  const box=last.originalInventory.inventory.find((i:any)=>i.def===previousBox.def);
- assert.equal(box.qty,(previousBox.qty??1)+1);assert.equal(box.boundToCharacter,undefined);
+ assert.equal(box.qty,(previousBox.qty??1)+1);assert.equal(box.binding,'character');assert.equal(box.boundToCharacter,a.c.id);
  assert(last.prison.claimed.includes(100));
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{prison,transitionAt}',to_jsonb((extract(epoch from clock_timestamp())*1000-1)::bigint)),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id]);await tickWorldBattles(f.pool);assert.equal((await a.read()).world.mapId,'lobby');assert(!(await a.read()).battle.prison);
 }));
@@ -189,7 +189,7 @@ test('prison migration preserves prior data and only upgrades the known engine h
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-prison-migrations-')));await rm(dir,{recursive:true,force:true});}
 });
 
-test('floors 14, 15, 29 and 30 persist the expected tradable boxes and pearls',async()=>authDatabase(async f=>{
+test('floors 14, 15, 29 and 30 persist the expected character-bound boxes and pearls',async()=>authDatabase(async f=>{
  const a=await actor(f.service);
  const catalog=(await import('../../apps/game-server/src/gameplay/catalog.js')).getGameCatalog().items;
  for(const [floor,expected] of [[14,1],[15,2],[29,2],[30,3]]){
@@ -199,7 +199,7 @@ test('floors 14, 15, 29 and 30 persist the expected tradable boxes and pearls',a
   const won=await a.read(),box=won.originalInventory.inventory.find((i:any)=>i.id===id);
   assert(won.prison.claimed.includes(floor));
   assert.equal(catalog[box.def]?.boxLevel,expected);
-  assert.equal(box.boundToCharacter,undefined);
+  assert.equal(box.binding,'character');assert.equal(box.boundToCharacter,a.c.id);
   const open=await a.input('items.open-box',{itemId:id});
   assert.deepEqual(...await Promise.all([a.send(open),a.send(open)]));
   const stock=(await a.read()).originalInventory.inventory;
@@ -207,7 +207,7 @@ test('floors 14, 15, 29 and 30 persist the expected tradable boxes and pearls',a
   const pearls=stock.filter((i:any)=>i.id==='pearl-from-'+id);
   assert.equal(pearls.length,1);
   assert.equal(Number(pearls[0].pearlId.split('_').at(-1)),expected);
-  assert.equal(pearls[0].boundToCharacter,undefined);
+  assert.equal(pearls[0].binding,'character');assert.equal(pearls[0].boundToCharacter,a.c.id);
   await a.doit('world.return');
  }
 }));

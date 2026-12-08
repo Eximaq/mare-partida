@@ -130,7 +130,7 @@ body.online-game #devLauncher { display:none!important; }
 #betaAnnouncementDialog,#betaAnnouncementDialog button { cursor:url("/assets/ui/pirate-cursor.png") 2 2, auto; }
 
 /* Match the compact companion button in the promotion dock. */
-#referralToggle {
+:is(#referralToggle,#dailyLoginToggle) {
   box-sizing: border-box;
   position: relative;
   display: inline-flex;
@@ -150,13 +150,13 @@ body.online-game #devLauncher { display:none!important; }
   cursor: pointer;
   touch-action: manipulation;
 }
-#referralToggle:is(:hover, :focus-visible) {
+:is(#referralToggle,#dailyLoginToggle):is(:hover, :focus-visible) {
   background-color: rgba(28, 33, 42, .96);
   border-color: #fde68ae6;
 }
-#referralToggle:active { background-color: #14181e; }
-#referralToggle:focus-visible, #referralDialog :focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
-#referralToggle .referral-badge {
+:is(#referralToggle,#dailyLoginToggle):active { background-color: #14181e; }
+:is(#referralToggle,#dailyLoginToggle):focus-visible, #referralDialog :focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
+:is(#referralToggle,#dailyLoginToggle) .referral-badge {
   position: absolute;
   top: 5px;
   right: 8px;
@@ -167,7 +167,7 @@ body.online-game #devLauncher { display:none!important; }
   box-shadow: 0 0 0 1px #14181e;
 }
 @media (max-width: 760px), (max-width: 950px) and (max-height: 520px) {
-  #referralToggle { font-size: 13px; }
+  :is(#referralToggle,#dailyLoginToggle) { font-size: 13px; }
 }
 #referralDialog {
   box-sizing: border-box;
@@ -344,7 +344,7 @@ body.online-game #devLauncher { display:none!important; }
   }
   .referral-track progress::-webkit-progress-value { transition: width 300ms ease-out; }
 }
-@media (max-width: 350px) { #referralToggle { font-size: .66rem; } }
+@media (max-width: 350px) { :is(#referralToggle,#dailyLoginToggle) { font-size: .66rem; } }
 
 .referral-tabs{display:flex;gap:.4rem;overflow-x:auto;margin:.6rem 0;scrollbar-width:thin}
 .referral-tabs .dialog-button{flex:1 0 auto;white-space:nowrap}

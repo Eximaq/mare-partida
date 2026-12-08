@@ -196,6 +196,12 @@ BEGIN
     GRANT EXECUTE ON FUNCTION mare_game.market_balance(uuid),mare_game.market_reward_wallet_offset(uuid),
       mare_game.market_expire(integer),mare_game.market_command(uuid,jsonb,integer,integer,integer) TO mare_runtime;
   END IF;
+  -- Mirror migration 0110 for runtime roles created after the migration ran.
+  -- Confirmed payment credit and internal savings helpers remain owner-only.
+  IF to_regprocedure('mare_game.savings_sweep(integer)') IS NOT NULL THEN
+    GRANT SELECT ON mare_game.savings_lots,mare_game.savings_withdrawals,mare_game.kairoseki_bank,mare_game.kairoseki_bank_movements TO mare_runtime;
+    GRANT EXECUTE ON FUNCTION mare_game.market_savings(uuid,jsonb),mare_game.savings_sweep(integer) TO mare_runtime;
+  END IF;
 END
 $$;
 
@@ -277,4 +283,14 @@ DO $$ BEGIN
     GRANT UPDATE(seen_at,control_epoch) ON mare_game.kingdom_war_attendance TO mare_runtime;
     GRANT UPDATE(revoked_at,credited_hours) ON mare_game.kingdom_war_grants TO mare_runtime;
   END IF;
+END $$;
+
+-- Daily login also works when runtime is provisioned after migration 0115.
+DO $$ BEGIN
+ IF to_regclass('mare_game.daily_login_days') IS NOT NULL THEN
+  GRANT SELECT ON mare_game.daily_login_presence,mare_game.daily_login_days,mare_game.daily_login_claims TO mare_runtime;
+  GRANT INSERT(character_id,control_epoch,seen_at),UPDATE(control_epoch,seen_at) ON mare_game.daily_login_presence TO mare_runtime;
+  GRANT INSERT(character_id,day_key,played_ms),UPDATE(played_ms) ON mare_game.daily_login_days TO mare_runtime;
+  GRANT INSERT(character_id,day_key,week_key,day_number,request_id,item_id,reward) ON mare_game.daily_login_claims TO mare_runtime;
+ END IF;
 END $$;
