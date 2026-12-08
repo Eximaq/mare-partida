@@ -1,9 +1,9 @@
 /* The playfield and its recovery/loading indicators are separate from HUD chrome. */
-#app[data-hud-state=minimized] > :not(.dashboard,#hudVisibilityToggle,#startOverlay,#panelOverlay),
+#app[data-hud-state=minimized] > :not(.dashboard,#hudSettingsShortcut,#startOverlay,#panelOverlay,#kaizokuGuide),
 #app[data-hud-state=minimized] > .dashboard > :not(.center-panel),
 #app[data-hud-state=minimized] .center-panel > :not(#gameFrame),
 #app[data-hud-state=minimized] #gameFrame > :not(#worldCanvas,#worldLoading,#worldRecovery,.world-vignette),
-#app[data-hud-state=minimized] #panelOverlay,
+#app[data-hud-state=minimized] #panelOverlay:not([data-ui-panel=settings]),
 body:has(#app[data-hud-state=minimized]) :is(.confirmation-overlay,[data-hud-optional],#gameTooltip) {
   visibility: hidden !important;
   pointer-events: none !important;
@@ -11,47 +11,26 @@ body:has(#app[data-hud-state=minimized]) :is(.confirmation-overlay,[data-hud-opt
 #app[data-hud-state=minimized] :is(.dashboard,.center-panel,#gameFrame,#worldCanvas) {
   visibility: visible;
 }
-#app #hudVisibilityToggle {
+#app #hudSettingsShortcut {
   position: fixed;
   z-index: 148;
-  inset: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) auto auto;
+  inset: auto max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) auto;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 0;
-  background: none;
   display: grid;
   place-items: center;
-  color: var(--glass-gold,#efd08b);
-}
-#app #hudVisibilityToggle > span {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
   background: var(--glass-surface,#181b22);
   border: 1px solid var(--glass-line,#b08e50);
   border-radius: 8px;
-  font: 700 18px/1 var(--glass-type);
-  transition: transform 120ms ease;
 }
-/* The persistent HUD control needs its own touch area above narrow navigation
-   and beside window controls; both minimizing and closing remain available. */
-@media (max-width: 950px) {
-  #app.hud-nautical #mainMenu,
-  #app.hud-nautical:has(#onlinePerformance) #mainMenu {
-    top: calc(max(var(--mobile-edge,8px),env(safe-area-inset-top)) + 44px);
-  }
-  #app #panelOverlay.hud-density > .dialog > .dialog-header:has(#dialogTitle),
-  #app #panelOverlay.inventory-mode.pirate-hd .op-topbar {
-    padding-inline-end: calc(54px + env(safe-area-inset-right));
-  }
-}
-#app[data-hud-state=minimized] #hudVisibilityToggle > span { transform: translateY(-2px); }
-#app #hudVisibilityToggle[hidden],
+#app #hudSettingsShortcut img { width: 27px; height: 27px; }
+#app #hudSettingsShortcut[hidden],
+#app[inert] #hudSettingsShortcut,
+#app #hudSettingsShortcut[inert],
 #kaizokuGuide[hidden],
 #kaizokuGuide [hidden] { display: none !important; }
-#app :is(#hudVisibilityToggle,#kaizokuGuide button,.hud-move-handle):focus-visible {
+#app :is(#hudSettingsShortcut,#kaizokuGuide button,.hud-move-handle):focus-visible {
   outline: 2px solid #f2d28b;
   outline-offset: 2px;
 }
@@ -211,11 +190,6 @@ html[data-mare-density=compact] #app:not([data-hud-state=minimized]) :is(
     grid-template-columns:minmax(0,1fr);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #app #hudVisibilityToggle > span { transition:none; }
-}
-html[data-mare-motion=reduced] #app #hudVisibilityToggle > span { transition:none; }
-
 #app[data-hud-organizing] #hudLayoutGroup {
   position:fixed;
   z-index:149;
@@ -226,7 +200,6 @@ html[data-mare-motion=reduced] #app #hudVisibilityToggle > span { transition:non
   padding-inline:8px;
 }
 #app[data-hud-organizing] #hudLayoutDone { font-size:11px; }
-#app #hudVisibilityToggle { right:max(4px,env(safe-area-inset-right)); }
 /* A small text shortcut, with an invisible touch target instead of button art. */
 #app #panelOverlay .kaizoku-context-help {
   display:grid;

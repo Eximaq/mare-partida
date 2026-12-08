@@ -52,12 +52,12 @@
   const focusable=el=>{
     const selector='button:not(:disabled),input:not(:disabled),select:not(:disabled):not([aria-hidden=true]),textarea:not(:disabled),a[href],summary,[tabindex="0"]';
     const nodes=[...el.querySelectorAll(selector)];
-    if(el.id==='panelOverlay')nodes.push(...document.querySelectorAll('#hudVisibilityToggle,#kaizokuGuide :is(button:not(:disabled),summary)'));
+    if(el.id==='panelOverlay')nodes.push(...document.querySelectorAll('#kaizokuGuide :is(button:not(:disabled),summary)'));
     return nodes.filter(e=>visible(e)&&!e.closest('[inert]'));
   };
   const topModal=()=>[...document.querySelectorAll('#startOverlay,#panelOverlay,.confirmation-overlay,[data-ui-modal]')].filter(visible).sort((a,b)=>(Number(getComputedStyle(a).zIndex)||0)-(Number(getComputedStyle(b).zIndex)||0)).at(-1);
   function rememberFocus(el){if(!visible(el)){let prior=document.activeElement;if(prior?.closest('#characterQuickMenu'))prior=document.getElementById('characterMenuTrigger');if(prior?.closest('#modesQuickMenu'))prior=document.getElementById('modesMenuTrigger');if(prior?.closest('#captainQuickMenu'))prior=document.getElementById('captainMenuTrigger');focusOrigins.set(el,prior);}}
-  function restoreFocus(el){syncModals();const prior=focusOrigins.get(el);if(prior?.isConnected&&!prior.closest('.hidden'))prior.focus({preventScroll:true});focusOrigins.delete(el);}
+  function restoreFocus(el){syncModals();const prior=focusOrigins.get(el);const target=prior?.id==='hudSettingsShortcut'&&prior.hidden?document.getElementById('captainMenuTrigger'):prior;if(visible(target))target.focus({preventScroll:true});focusOrigins.delete(el);}
   function bindModal(el,onClose){
     if(!modalBindings.has(el)&&el.classList.contains('ui-modal'))el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-ui-close]'))modalBindings.get(el)?.();});
     modalBindings.set(el,onClose);if(el.id==='panelOverlay')el.setAttribute('aria-labelledby','dialogTitle');
@@ -481,7 +481,6 @@
       for(const event of ['resize','scroll'])viewport.addEventListener(event,fitComposer,{passive:true});
       for(const event of ['focus','blur'])input.addEventListener(event,fitComposer);
       mobileHud.addEventListener('change',fitComposer);
-      addEventListener('mare-hud-scale-change',fitComposer);
     }
     function measure(){
       const r=document.querySelector('.topbar').getBoundingClientRect(),a=document.querySelector('.action-panel').getBoundingClientRect(),m=document.getElementById('mainMenu').getBoundingClientRect();
@@ -494,7 +493,6 @@
     }
     const resize=new ResizeObserver(measure);for(const el of [document.querySelector('.topbar'),document.querySelector('.action-panel'),document.getElementById('mainMenu'),journey,utilities,chat,chatToggle,document.getElementById('targetHud')])resize.observe(el);
     addEventListener('resize',measure,{passive:true});
-    addEventListener('mare-hud-scale-change',measure);
     const observer=new MutationObserver(records=>{
       let changed=false;for(const r of records){if(r.target===log&&r.type==='childList'){changed=true;if(!chat.classList.contains('hud-open'))unread+=r.addedNodes.length;}}
       if(changed){filter();if(mobileHud.matches)updatePreview();}if(chat.classList.contains('hud-open'))unread=0;
@@ -653,7 +651,6 @@
       document.querySelectorAll('#mainMenu [aria-haspopup=menu][aria-expanded=true]').forEach(positionQuickMenu);
     };
     addEventListener('resize',restore);
-    addEventListener('mare-hud-scale-change',()=>{closeSelect();restore();});
     root.visualViewport?.addEventListener('resize',restore);
     restoreWindows=restore;
   }
@@ -668,8 +665,8 @@
     if(notices&&notices.parentElement!==destination)destination.append(notices);
     app.inert=document.getElementById('gameLoading')?.hidden===false||!!top&&(top.classList.contains('confirmation-overlay')||!app.contains(top));
     for(const child of app.children){
-      const auxiliary=top?.id==='panelOverlay'&&['hudVisibilityToggle','kaizokuGuide'].includes(child.id);
-      child.inert=!!top&&child!==top&&!auxiliary||minimized&&child.id==='panelOverlay';
+      const auxiliary=top?.id==='panelOverlay'&&child.id==='kaizokuGuide';
+      child.inert=!!top&&child!==top&&!auxiliary||minimized&&child.id==='panelOverlay'&&child.dataset.uiPanel!=='settings';
     }
     for(const el of document.querySelectorAll('.ui-modal'))el.inert=!!top&&el!==top;
     if(top&&top!==observedTop&&!top.contains(document.activeElement)){const target=focusable(top)[0];target?.focus({preventScroll:true});}
@@ -684,7 +681,7 @@
     document.addEventListener('click',e=>{if(swallowSelectClick){swallowSelectClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
     addEventListener('resize',()=>closeSelect());document.addEventListener('scroll',e=>{if(activeSelect&&!activeSelect.list.contains(e.target))closeSelect();},true);
     document.addEventListener('keydown',e=>{if(activeSelect){activeSelect.key(e);if(e.defaultPrevented)return;}const top=topModal();if(!top)return;if(e.key==='Tab'){const xs=focusable(top),first=xs[0],last=xs.at(-1);
-      if(top.id==='panelOverlay'&&xs.includes(document.getElementById('hudVisibilityToggle'))){
+      if(top.id==='panelOverlay'&&xs.some(node=>node.closest('#kaizokuGuide'))){
         const current=xs.indexOf(document.activeElement),delta=e.shiftKey?-1:1;
         const index=current<0?(e.shiftKey?xs.length-1:0):(current+delta+xs.length)%xs.length;
         e.preventDefault();e.stopPropagation();xs[index]?.focus();return;

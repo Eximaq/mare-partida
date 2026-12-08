@@ -8,11 +8,28 @@ import {authDatabase,setFixtureVip} from './integration/auth-support.mjs';
 import {createHttpServer} from '../apps/game-server/src/http.js';
 import {createAuthHandler} from '../apps/game-server/src/auth/routes.js';
 import {createDevGateway} from '../tools/dev-gateway.mjs';
-declare global {var MareGameSession:any;var __mareDiagnostics:any;}
+declare global {var MareGameSession:any;var __mareDiagnostics:any;var __mareMotionSample:()=>{x:number};}
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const {movementSteps}=require('./helpers/movement-samples.cjs');
 const {installPeerPixelProbe,armPeerComparison,preparePeerFrames,comparePeerFrames,assertAppliedPeerPosition}=require('./helpers/peer-visual-pixels.cjs');
 const pixelProbeOptions={tracePreparation:process.env.MARE_QA_TRACE_PEER_PREPARATION==='1'};
+// Sample the pose already presented by the game. Asking for the full debug
+// snapshot each frame rebuilds unrelated diagnostics and samples the peers again.
+const motionHook=`window.__mareMotionSample=()=>{
+ const observedAt=performance.now();
+ const fresh=scene==='lobby'&&sharedLobbyFrame&&observedAt-sharedLobbyFrame.received<=5000;
+ const peer=fresh?sharedLobbyFrame.players[0]:null;
+ return {observedAt,heroSampledAt:world.hero.onlineSampledAt??null,
+  x:world.hero.x,y:world.hero.y,cx:camera.x,cy:camera.y,peer:peer?{x:peer.x,y:peer.y}:null};
+};`;
+const gameSource=await readFile(resolve(process.env.MARE_QA_STATIC_ROOT||'dist','game.js'),'utf8');
+const hookAnchor='  window.__mareDiagnostics=';
+assert.ok(gameSource.includes(hookAnchor),'motion probe has a stable injection point');
+const instrumentedGame=gameSource.replace(hookAnchor,motionHook+'\n'+hookAnchor);
+const installMotionProbe=(page:any)=>page.route('https://localhost:9445/game.js*',(route:any)=>route.fulfill({
+ contentType:'application/javascript',body:instrumentedGame
+}));
+
 const out=process.env.MARE_QA_DIR||'tmp/shared-lobby-browser';await mkdir(out,{recursive:true});
 const movementRequests:any[]=[];
 const movementInputs:any[]=[];
@@ -46,11 +63,13 @@ await authDatabase(async f=>{
   const pin=process.env.MARE_QA_PIN_LOOPBACK_TLS?createHash('sha256').update(new X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64'):null;
   gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:pin?[`--ignore-certificate-errors-spki-list=${pin}`]:[]});context=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(context,pixelProbeOptions);const p=await context.newPage();p.on('dialog',async(d:any)=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/Este personagem está sob controle/);await d.accept();});p.on('pageerror',(e:any)=>errors.push(e.stack||e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-final-acceptance'));
   await p.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());
+  await installMotionProbe(p);
   traceMovementRequests(p,'first-account');
   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill('acceptance@example.invalid');await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#classStep [data-class=sword]').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   await p.waitForFunction(()=>globalThis.MareGameSession?.data?.online?.battle&&globalThis.__mareDiagnostics?.().map.navigation.ready);await p.waitForFunction(()=>globalThis.__mareDiagnostics().lobby96.visualState==='ready',null,{timeout:90000});
   const other=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(other,pixelProbeOptions);const q=await other.newPage();
   await q.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());q.on('pageerror',(e:any)=>errors.push(e.stack||e.message));
+  await installMotionProbe(q);
   traceMovementRequests(q,'second-account');
   await q.goto('https://localhost:9445/online/');await q.locator('#email').fill('companion@example.invalid');await q.locator('#password').fill('Fixture password only 123');await q.locator('#login-submit').click();
   await q.locator('#characterName').fill('Companheiro');await q.locator('#nextToClass').click();await q.locator('#classStep [data-class=sword]').click();await q.locator('#nextToAppearance').click();await q.locator('#createCharacter').click();await q.locator('[data-confirm-accept]').click();
@@ -254,7 +273,9 @@ await authDatabase(async f=>{
   console.log('The observer recovered after a failed snapshot and drew the same actor after the connection resumed.');
   if(process.env.MARE_QA_VISUAL_ONLY){assert.deepEqual(errors,[]);return;}
   // Reproduce the original stutter with real requests delayed by 100 ms.
-  // Frame-normalized checks distinguish a position jump from a busy CI renderer.
+  // Use a game-sized desktop viewport for the two simultaneous renderers.
+  // The larger viewport and original art were exercised by the pixel checks above.
+  await Promise.all([p,q].map(page=>page.setViewportSize({width:960,height:640})));
   await q.waitForTimeout(1000);
   for(const page of [p,q]){
     await page.route('**/v1/**',async(r:any)=>{await new Promise(resolve=>setTimeout(resolve,100));await r.continue();});
@@ -262,23 +283,33 @@ await authDatabase(async f=>{
       window.movementFrames=[]; window.captureMovement=true;
       function sample(t){
         if(!window.captureMovement)return;
-        const d=window.__mareDiagnostics(),peer=d.sharedLobby.players[0];
         // RAF's nominal timestamp can precede this callback by a long task.
-        // Peer diagnostics sample performance.now(); own pose has its render clock.
-        window.movementFrames.push({t,observedAt:performance.now(),heroSampledAt:d.onlineSampledAt,x:d.hero.x,y:d.hero.y,cx:d.camera.x,cy:d.camera.y,peer:peer?{x:peer.x,y:peer.y}:null});
+        window.movementFrames.push({t,...window.__mareMotionSample()});
         requestAnimationFrame(sample);
       }
       requestAnimationFrame(sample);
     })()`);
   }
-  const movementKey=await q.evaluate(midpoint=>__mareDiagnostics().hero.x>midpoint?'ArrowLeft':'ArrowRight',(before.x+eastLimit.x)/2);
-  await q.keyboard.down(movementKey);await q.waitForTimeout(4000);await q.keyboard.up(movementKey);await q.waitForTimeout(1400);
-  for(const [page,remote] of [[p,true],[q,false]] as const){
+  const views=[[p,true],[q,false]] as const;
+  const minimumSteps=51;
+  const midpoint=(before.x+eastLimit.x)/2;
+  // Keep all samples. When a busy renderer provides too few regular frames in
+  // one leg, continue walking in the clear corridor before judging motion.
+  for(let leg=0;leg<4;leg++){
+    const key=await q.evaluate(mid=>__mareMotionSample().x>mid?'ArrowLeft':'ArrowRight',midpoint);
+    await q.keyboard.down(key);
+    try{await q.waitForTimeout(4000);}finally{await q.keyboard.up(key);}
+    await q.waitForTimeout(1400);
+    const counts=await Promise.all(views.map(async([page,remote])=>
+      movementSteps(await page.evaluate('window.movementFrames'),remote).length));
+    if(counts.every(count=>count>=minimumSteps))break;
+  }
+  for(const [page,remote] of views){
     const frames=await page.evaluate('window.captureMovement=false; window.movementFrames');
     await writeFile(resolve(out,remote?'remote-motion.json':'own-motion.json'),JSON.stringify(frames));
     assert.ok(frames.every((f:any)=>Number.isFinite(f.observedAt)&&Number.isFinite(f.heroSampledAt)),'motion samples include observation and rendered-pose clocks');
     const steps=movementSteps(frames,remote);
-    assert.ok(steps.length>50,'enough regular frames to evaluate motion');
+    assert.ok(steps.length>=minimumSteps,`enough regular frames to evaluate motion: ${steps.length}/${minimumSteps}`);
     const positions=frames.map((f:any)=>remote?f.peer?.x:f.x).filter(Number.isFinite);
     assert.ok(Math.max(...positions)-Math.min(...positions)>30,'walking must really occur');
     const speed=Math.max(...steps.map((s:any)=>s.speed)),camera=Math.max(...steps.map((s:any)=>s.camera));
@@ -317,7 +348,13 @@ await authDatabase(async f=>{
   await q.waitForFunction(()=>globalThis.MareGameSession.available&&!globalThis.MareGameSession.busy&&!globalThis.MareGameSession.pending);
   console.log('travel start');await q.evaluate(()=>globalThis.MareGameSession.command('world.travel',{islandId:'dawn'}));
   await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===0);
-  console.log('return start');await q.waitForFunction(()=>globalThis.MareGameSession.available&&!globalThis.MareGameSession.busy&&!globalThis.MareGameSession.pending);await q.evaluate(()=>globalThis.MareGameSession.command('world.return',{}));
+  console.log('return start');
+  await q.waitForFunction(()=>{
+    const session=globalThis.MareGameSession;
+    const mapReady=document.getElementById('worldLoading')?.dataset.state==='ready';
+    if(!mapReady||session.data?.online.world.mapId!=='dawn'||!session.available||!session.controlled||session.busy||session.pending)return false;
+    return session.command('world.return',{}).then(()=>true);
+  },null,{timeout:90000});
   await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===1);
   await q.evaluate(()=>globalThis.MareGameSession.logout());await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===0);
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-final-acceptance');

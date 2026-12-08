@@ -55,17 +55,13 @@ async function exercise(browser,url,mobile){
     await page.locator('#createCharacter').click();
     await page.locator('[data-confirm-accept]').click();
     const guide=page.locator('#kaizokuGuide');
-    const toggle=page.locator('#hudVisibilityToggle');
+    const shortcut=page.getByRole('button',{name:'Abrir configurações',exact:true});
     await guide.getByRole('button',{name:'Começar',exact:true}).click();
     await page.locator('[data-island=dawn]').waitFor({state:'visible'});
     await guide.getByRole('button',{name:'Próximo'}).click();
     await page.locator('[data-travel-island=dawn]').waitFor({state:'visible'});
-    await toggle.click();
-    await guide.waitFor({state:'hidden'});
-    await page.locator('#mainMenu').waitFor({state:'hidden'});
-    await page.locator('#worldCanvas').waitFor({state:'visible'});
-    await toggle.click();
-    await guide.getByText('2 de 8',{exact:true}).waitFor();
+    assert.equal(await shortcut.isVisible(),false);
+    assert.equal(await page.locator('#hudVisibilityToggle').count(),0);
     await guide.getByRole('button',{name:'Próximo'}).click();
     await guide.getByRole('button',{name:'Próximo'}).click();
     await page.locator('#inventory-bag').waitFor({state:'visible'});
@@ -77,12 +73,11 @@ async function exercise(browser,url,mobile){
       await capture(page,'completa',width,height);
       await setDensity(page,'Compacta');
       await capture(page,'compacta',width,height);
-      await toggle.click();
-      assert.equal(await toggle.getAttribute('aria-label'),'Restaurar interface');
+      await setHud(page,false);
       await page.locator('#mainMenu').waitFor({state:'hidden'});
       assert.equal(await page.locator('#worldCanvas').evaluate(node=>getComputedStyle(node).visibility),'visible');
       await capture(page,'minimizada',width,height);
-      await toggle.click();
+      await setHud(page,true);
       assert.equal(await page.locator('html').getAttribute('data-mare-density'),'compact');
       await setDensity(page,'Completa');
     }
@@ -99,7 +94,7 @@ async function exercise(browser,url,mobile){
       // during beforeunload, which would otherwise replace these extra items.
       await page.addInitScript(save=>localStorage.setItem('mare-partida-save-v1',JSON.stringify(save)),inventorySave);
       await page.reload({waitUntil:'domcontentloaded'});
-      await page.locator('#hudVisibilityToggle').waitFor({state:'visible',timeout:120000});
+      await page.locator('#mainMenu').waitFor({state:'visible',timeout:120000});
       await page.locator('#mainMenu [data-panel=inventory]').tap();
       await page.locator('[data-inv-section=bag]').tap();
       const scrollable='.op-body-grid,.op-bag-panel,.op-grid-wrap';
@@ -135,7 +130,7 @@ async function exercise(browser,url,mobile){
       await page.locator('#chatForm button[type=submit]').click();
       await page.locator('#gameLog').getByText('Anotação local: Teste do canal').waitFor();
       await page.locator('[data-close-window=chat]').click();
-      await toggle.click();await toggle.click();
+      await setHud(page,false);await setHud(page,true);
       assert.equal(await chat.getAttribute('aria-expanded'),'false');
     }else{
       await page.keyboard.press('i');
@@ -154,15 +149,28 @@ async function setDensity(page,label){
   const native=page.locator('[data-captain-setting=density]');
   const option=await native.locator('option').filter({hasText:label}).getAttribute('value');
   await native.selectOption(option,{force:true});
-  // The persistent control must work with a normal window open, and remain
-  // reachable while that window is hidden by the minimized HUD state.
-  const toggle=page.locator('#hudVisibilityToggle');
-  await toggle.click();
-  await page.locator('#panelOverlay').waitFor({state:'hidden'});
-  assert.equal(await toggle.getAttribute('aria-label'),'Restaurar interface');
-  await toggle.click();
-  await page.locator('#panelOverlay').waitFor({state:'visible'});
   await page.locator('#closePanel').click();
+}
+
+async function setHud(page,visible){
+  const shortcut=page.getByRole('button',{name:'Abrir configurações',exact:true});
+  if(visible){
+   await shortcut.click();
+  }else{
+   await page.locator('#captainMenuTrigger').click();
+   await page.locator('[data-captain-section=settings]').click();
+   await page.locator('[data-settings-card=interface]').click();
+  }
+  const checkbox=page.getByRole('checkbox',{name:'Mostrar HUD'});
+  await checkbox.setChecked(visible);
+  assert.equal(await checkbox.isChecked(),visible);
+  assert.equal(await page.locator('#panelOverlay').isVisible(),true);
+  assert.equal(await page.locator('#panelOverlay').evaluate(node=>node.inert),false);
+  if(visible) await page.locator('#closePanel').click();
+  else await page.keyboard.press('Escape');
+  await page.locator('#panelOverlay').waitFor({state:'hidden'});
+  assert.equal(await shortcut.isVisible(),!visible);
+  assert.equal(await page.locator('#mainMenu').isVisible(),visible);
 }
 async function capture(page,state,width,height){
   if(output)await page.screenshot({path:path.join(output,state+'-'+width+'x'+height+'.png')});

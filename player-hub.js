@@ -2,14 +2,13 @@
 /* Central do Navegante: presentation only. Game rules, appearance and item data stay shared. */
 ((root)=>{
  const E=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const KEY='mare-partida-player-ui-v1',defaults={quality:'high',density:'standard',hudScale:100,motion:'normal',largerText:false,hudMinimized:false,chatExpanded:null,tutorialStatus:'',hudPositions:{}};
+ const KEY='mare-partida-player-ui-v1',defaults={quality:'high',density:'standard',motion:'normal',largerText:false,hudMinimized:false,chatExpanded:null,tutorialStatus:'',hudPositions:{}};
  const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced'],tutorialStatus:['','complete','dismissed'],chatExpanded:[null,true,false]};
- const validHudScale=value=>typeof value==='number'&&Number.isFinite(value)&&value>=50&&value<=100;
  let prefs={...defaults},journal=[],journalState='idle',ctx=null,redraw=()=>{},setReducedFX=()=>{},drawPortrait=()=>false;
  let journalOwner=null,serverJournal=[],journalRequest=null,journalCursor=null,journalRefreshAt=0,journalArchived=false;
  let journalPage=null,journalReader=null,profileRanking=null;
  let selectedJournal='all',settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
- try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='hudScale'?validHudScale(raw[k]):k==='hudPositions'?raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k]):typeof defaults[k]==='boolean'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
+ try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='hudPositions'?raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k]):typeof defaults[k]==='boolean'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
  const date=n=>Number(n)>0&&Number.isFinite(new Date(Number(n)).getTime())?new Date(Number(n)).toLocaleDateString('pt-BR'):'Não registrado';
  const clock=s=>s!==null&&s!==undefined&&Number.isFinite(Number(s))?Math.floor(Math.max(0,s)/3600)+' h '+Math.floor(Math.max(0,s)%3600/60)+' min':'Não registrado';
@@ -24,12 +23,6 @@
  function icon(name){return art[name]?'<img class="captain-icon" src="'+art[name]+'" alt="" draggable="false">':'<span class="captain-icon captain-gold-icon" style="--ci-x:'+((cell[name]||0)%4)+';--ci-y:'+Math.floor((cell[name]||0)/4)+'" aria-hidden="true"></span>';}
  const button=(name,key,active,ico)=>'<button type="button" data-captain-tab="'+key+'" aria-pressed="'+(active===key)+'">'+(ico?icon(ico):'')+'<span>'+E(name)+'</span></button>';
  function apply(){document.documentElement.dataset.mareDensity=prefs.density;document.documentElement.dataset.mareMotion=prefs.motion;document.documentElement.dataset.mareText=prefs.largerText?'large':'regular';setReducedFX(prefs.quality==='low');
-  const element=document.documentElement,scale=String(prefs.hudScale/100);
-  if(element.dataset.mareHudScale!==String(prefs.hudScale)){
-   element.dataset.mareHudScale=String(prefs.hudScale);
-   element.style?.setProperty('--mare-hud-scale',scale);
-   root.dispatchEvent?.(new Event('mare-hud-scale-change'));
-  }
  }
  function store(){try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}apply();}
  function redrawJournal(){
@@ -252,20 +245,14 @@
   if(id==='general')return '<div class="captain-settings-detail">'+settingFact('Idioma','Português (Brasil)','language')+settingFact('Conexão',ctx.online?'Online · sessão autenticada':'Jogo local · navegador','connection')+settingFact('Conta',ctx.online?'Autenticada':'Não disponível nesta versão','account')+(ctx.online?'<button type="button" data-online-action="logout">Sair da conta</button>':'<div class="captain-save-actions"><button type="button" data-export>Exportar save</button><button type="button" data-import>Importar save</button></div>')+'<p>'+(ctx.online?'Personagem persistido no servidor. Áudio e exibição são preferências deste navegador.':'Os saves continuam locais e independentes das preferências de interface.')+'</p></div>';
   if(id==='audio')return '<div class="captain-settings-detail">'+audioControls.map(c=>'<section class="settings-audio-channel">'+audioMarkup(a,c)+'</section>').join('')+'<p>Ajuste a trilha sem mudar o volume de passos, golpes e habilidades.</p></div>';
   if(id==='graphics')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Efeitos visuais</span>'+select('quality',[['high','Alta qualidade'],['low','Reduzidos']],prefs.quality)+'</label><p>Reduzir efeitos preserva a jogabilidade e simplifica efeitos ambientais.</p></div>';
-  if(id==='interface')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Densidade da HUD</span>'+select('density',[['standard','Completa'],['compact','Compacta']],prefs.density)+'</label><section class="settings-hud-scale"><label for="captainHudScale">Tamanho de todas as HUDs <output id="captainHudScaleValue" for="captainHudScale">'+prefs.hudScale+'%</output></label><input id="captainHudScale" name="hudScale" type="range" autocomplete="off" min="50" max="100" step="5" value="'+prefs.hudScale+'" data-captain-hud-scale aria-describedby="hudScaleDescription" aria-valuetext="'+prefs.hudScale+' por cento"><div><span>50%</span><button type="button" data-hud-scale-reset>Restaurar 100%</button><span>100%</span></div><p id="hudScaleDescription">Reduz menus, painéis, barras, chat e avisos juntos. O tamanho é aplicado ao soltar o controle.</p></section><div class="hud-interface-actions"><button type="button" data-hud-organize>Organizar HUD</button><button type="button" data-hud-reset>Restaurar posição da HUD</button></div><p>Atalhos: I inventário · F forja · P personagem · M modos · C contratos.</p></div>';
+  if(id==='interface')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Densidade da HUD</span>'+select('density',[['standard','Completa'],['compact','Compacta']],prefs.density)+'</label><label class="captain-setting-line"><span>Mostrar HUD</span><input type="checkbox" data-captain-hud-visible '+(prefs.hudMinimized?'':'checked')+'></label><div class="hud-interface-actions"><button type="button" data-hud-organize>Organizar HUD</button><button type="button" data-hud-reset>Restaurar posição da HUD</button></div><p>Atalhos: I inventário · F forja · P personagem · M modos · C contratos.</p></div>';
   if(id==='accessibility')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Animações de interface</span>'+select('motion',[['normal','Normais'],['reduced','Reduzidas']],prefs.motion)+'</label><label class="captain-setting-line"><span>Textos maiores nos painéis</span><input type="checkbox" data-captain-larger '+(prefs.largerText?'checked':'')+'></label></div>';
   return '';
  }
- function syncHudScale(value=prefs.hudScale){
-  const slider=document.querySelector('[data-captain-hud-scale]'),output=document.getElementById('captainHudScaleValue');
-  if(slider){slider.value=String(value);slider.setAttribute('aria-valuetext',value+' por cento');}
-  if(output)output.textContent=value+'%';
-  const summary=document.querySelector('[data-settings-card=interface] em');
-  if(summary)summary.textContent=(prefs.density==='compact'?'HUD compacta':'HUD completa')+' · '+prefs.hudScale+'%';
- }
+ function selectInterfaceSettings(){settingsTab='geral';settingsExpanded='interface';}
  function settingsHTML(){
   const a=audioState(),active=settingsTab==='discord'?'discord':settingsExpanded||'general';
-  const summaries={general:ctx.online?'Sessão online':'Neste navegador',audio:audioSummary(a),graphics:prefs.quality==='high'?'Qualidade alta':'Efeitos reduzidos',interface:(prefs.density==='compact'?'HUD compacta':'HUD completa')+' · '+prefs.hudScale+'%',accessibility:prefs.largerText?'Textos ampliados':'Visualização padrão'};
+  const summaries={general:ctx.online?'Sessão online':'Neste navegador',audio:audioSummary(a),graphics:prefs.quality==='high'?'Qualidade alta':'Efeitos reduzidos',interface:prefs.density==='compact'?'HUD compacta':'HUD completa',accessibility:prefs.largerText?'Textos ampliados':'Visualização padrão'};
   const current=settingCards.find(([id])=>id===active)||['discord','Comunidade','Encontre outros capitães e acompanhe as novidades.'];
   const nav=settingCards.map(([id,title])=>'<button type="button" class="settings-category" data-settings-card="'+id+'"'+(id==='general'?' data-settings-tab="geral"':'')+' aria-pressed="'+(active===id)+'" aria-expanded="'+(active===id)+'" aria-controls="settings-content">'+settingIcon(id)+'<span><strong>'+title+'</strong><em>'+E(summaries[id])+'</em></span></button>').join('')+
    '<button type="button" class="settings-category" data-settings-tab="discord" aria-pressed="'+(active==='discord')+'" aria-controls="settings-content">'+settingIcon('discord')+'<span><strong>Discord</strong><em>Comunidade do jogo</em></span></button>';
@@ -294,7 +281,6 @@
  function configure(options={}){redraw=options.redraw||redraw;setReducedFX=options.setReducedFX||setReducedFX;drawPortrait=options.drawPortrait||drawPortrait;apply();}
  function focusedRedraw(selector){const body=document.getElementById('dialogBody'),scroll=body?.scrollTop;redraw();if(body)body.scrollTop=scroll||0;document.querySelector(selector)?.focus({preventScroll:true});}
  document.addEventListener('click',e=>{
-  if(e.target.closest('[data-hud-scale-reset]')){prefs.hudScale=100;store();syncHudScale();return;}
   const section=e.target.closest('[data-journal-page]');
   if(section){
    selectJournalPage(section.dataset.journalPage);
@@ -308,7 +294,6 @@
   const card=e.target.closest('[data-settings-card]');if(card){settingsTab='geral';settingsExpanded=card.dataset.settingsCard;focusedRedraw('[data-settings-card="'+card.dataset.settingsCard+'"]');}
  });
  document.addEventListener('change',e=>{
-  if(e.target.matches('[data-captain-hud-scale]')){const value=Number(e.target.value);if(validHudScale(value)){prefs.hudScale=value;store();}syncHudScale();return;}
   if(e.target.matches('[data-journal-optout]')){
    const id=ctx?.online&&root.MareGameSession?.data?.character?.id;
    if(id)try{
@@ -323,10 +308,9 @@
   if(e.target.matches('[data-captain-larger]')){prefs.largerText=e.target.checked;store();focusedRedraw('[data-captain-larger]');}
  });
  document.addEventListener('input',e=>{
-  if(e.target.matches('[data-captain-hud-scale]')){const value=Number(e.target.value);if(validHudScale(value))syncHudScale(value);return;}
   const channel=audioControls.find(c=>e.target.matches('[data-captain-'+c.range+']'));
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
+ root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
 })(globalThis);

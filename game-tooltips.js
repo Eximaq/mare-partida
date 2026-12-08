@@ -81,7 +81,6 @@
       }
       hide();
     },true);
-    root.addEventListener?.('mare-hud-scale-change',()=>{if(target?.isConnected)show(target);});
     return {hide,refresh(){if(target?.isConnected)show(target);else hide();}};
   }
   root.MareTooltips={pearlsHTML,potentialHTML,filterCleanStats,describe,cooldownLabel,itemHTML,skillHTML,helpHTML,compendiumHTML,attach};

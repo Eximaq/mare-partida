@@ -63,7 +63,7 @@
     ['chat','Canal','Abra ou recolha o canal pelo botão Canal. Use a lista para ler mensagens anteriores e o campo inferior para enviar.'],
   ];
   function mount(actions){
-    const app=document.getElementById('app'),button=document.getElementById('hudVisibilityToggle');
+    const app=document.getElementById('app'),settingsShortcut=document.getElementById('hudSettingsShortcut');
     const ui=document.getElementById('kaizokuGuide'),card=ui.querySelector('.kaizoku-guide-card');
     const ring=ui.querySelector('.kaizoku-guide-ring'),title=ui.querySelector('h2');
     const copy=ui.querySelector('.kaizoku-guide-copy'),count=ui.querySelector('output');
@@ -113,10 +113,8 @@
     }
     function updateVisibility(){
       app.dataset.hudState=minimized?'minimized':'visible';
-      button.setAttribute('aria-label',minimized?'Restaurar interface':'Minimizar interface');
-      button.title=button.getAttribute('aria-label');
-      button.querySelector('span').textContent=minimized?'↑':'↓';
-      ui.hidden=minimized||!mode;
+      settingsShortcut.hidden=!minimized;
+      ui.hidden=!mode||minimized&&mode!=='directory';
       actions.syncModals();
       schedule();
     }
@@ -158,7 +156,7 @@
       if(activeEntry)actions.close(activeEntry);
       updateVisibility();
       if(origin?.isConnected&&!origin.closest('[inert]'))origin.focus({preventScroll:true});
-      else button.focus({preventScroll:true});
+      else (minimized?settingsShortcut:document.getElementById('captainMenuTrigger'))?.focus({preventScroll:true});
       origin=null;
     }
     function render(context){
@@ -197,14 +195,12 @@
       updateVisibility();
     }
     function setMinimized(value){
+      if(minimized===value)return;
       minimized=value;
       actions.save({hudMinimized:value});
       actions.clearKeys();
-      if(value)document.activeElement?.blur();
       updateVisibility();
-      button.focus({preventScroll:true});
     }
-    button.addEventListener('click',event=>{event.stopPropagation();setMinimized(!minimized);});
     ui.addEventListener('click',event=>{
       const action=event.target.closest('[data-kaizoku-guide]')?.dataset.kaizokuGuide;
       if(action==='start')start();
@@ -220,7 +216,6 @@
     },true);
     document.addEventListener('scroll',schedule,{capture:true,passive:true});
     root.addEventListener('resize',schedule,{passive:true});
-    root.addEventListener('mare-hud-scale-change',schedule);
     function updateViewport(){
       const height=visualViewport?.height??innerHeight;
       app.style.setProperty('--hud-viewport-height',height+'px');
@@ -233,7 +228,7 @@
     new MutationObserver(schedule).observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-ui-panel']});
     updateViewport();
     updateVisibility();
-    return {offer,start,directory:showDirectory,active:()=>mode==='steps',minimized:()=>minimized};
+    return {offer,start,directory:showDirectory,active:()=>mode==='steps',minimized:()=>minimized,setMinimized};
   }
   const api={mount,recommend,cardPosition,inventoryScroll,restoreInventoryScroll};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

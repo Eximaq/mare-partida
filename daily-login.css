@@ -1,7 +1,7 @@
 /* Existing glass, gold and inventory silhouettes; the final day gets extra room. */
 #dailyLoginToggle { gap: 5px; }
 #dailyLoginToggle > img { width: 22px; height: 22px; flex: none; object-fit: contain; image-rendering: pixelated; }
-#dailyLoginToggle .referral-label { min-width: 0; }
+#dailyLoginToggle .referral-label { min-width: 0; white-space: nowrap; }
 #dailyLoginToggle .hud-notification-badge.referral-badge { background: #ef615b; }
 #dailyLoginDialog {
  box-sizing: border-box; width: min(900px,calc(100dvw - 24px)); max-height: calc(100dvh - 24px);
