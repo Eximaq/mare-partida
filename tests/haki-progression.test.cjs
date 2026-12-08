@@ -39,7 +39,7 @@ let stacks=grant(fresh(),'armament',P.MAX_STACK);stacks=grant(stacks,'armament',
 stacks.inventory[0].locked=true;assert.equal(P.quantity(stacks,'armament',defs),10);
 let locked=grant(fresh(),'observation');locked.inventory[0].locked=true;assert.match(P.error(locked,'perception',defs),/insuficientes/);assert.match(P.error(locked,'coating',defs),/insuficientes/);
 assert(!F.isGear(stacks.inventory[0],defs));assert.equal(F.normalizeItem({...stacks.inventory[0]},defs).qty,P.MAX_STACK);
-const maxBag=grant(fresh(),'armament',1);for(let i=1;i<120;i++)maxBag.inventory.push({id:'gear'+i,def:0});
+const maxBag=grant(fresh(),'armament',1);for(let i=1;i<250;i++)maxBag.inventory.push({id:'gear'+i,def:0});
 assert(grant(maxBag,'armament',3));assert.equal(grant(maxBag,'observation',3),null);
 const dev=D.copy(maxBag);const ctx={active:true,defs,makeItem:make};
 assert(!D.execute(maxBag,{type:'haki-fragments'},ctx).ok,'production cannot grant fragments');

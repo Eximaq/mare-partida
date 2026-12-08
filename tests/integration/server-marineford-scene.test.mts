@@ -43,7 +43,8 @@ async function snapshot(pool:any,tables=economicTables){
 function withAddedProgressionDefaults(before:any){
  // These fixtures start before 0078 and then migrate to the current schema.
  // Preserve every saved value while expecting the explicit later defaults.
- return {...before,character_progression:before.character_progression.map((row:any)=>({...row,xp_boost_percent:100,drop_boost_until:null}))};
+ return {...before,character_progression:before.character_progression.map((row:any)=>({...row,xp_boost_percent:100,drop_boost_until:null})),
+  game_inventory:before.game_inventory.map((row:any)=>({...row,warehouse:[]}))};
 }
 async function oldWorld(pool:any,id:string,map:string,hash=priorWorld){
  await pool.query(`UPDATE mare_game.character_world SET rules_hash=$2,map_id=$3,area=CASE WHEN $3='lobby' THEN NULL ELSE $3 END,x=3592,y=2792,path='[{"x":3608,"y":2792}]',speed=120,

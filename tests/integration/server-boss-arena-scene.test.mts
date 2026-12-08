@@ -73,6 +73,8 @@ test('boss arena migration preserves dungeon victories, claims and other maps wh
  }
  await oldWorld(f.pool,other.c.id,'alubarna-01');await oldWorld(f.pool,claimed.c.id,'lobby');await oldWorld(f.pool,unknown.c.id,'quest-dungeons','f'.repeat(64));
  const before=await progression(f.pool),oldRows=await rows(f.pool,'character_world');
+ // Migration 0118 adds empty storage without changing any prior inventory field.
+ for(const row of before.game_inventory)row.warehouse=[];
  await applyMigrations(f.pool);
  const afterRows=await rows(f.pool,'character_world');
  for(const old of oldRows){
@@ -133,7 +135,9 @@ test('private rehearsal migration keeps shared boss health and restores compatib
   const active=(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[a.c.id])).rows[0].simulation;active.rulesHash=priorBattle;active.mobs=simulation.mobs;
   await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(active)]);await oldWorld(f.pool,a.c.id);
  }
- const economic=await progression(f.pool);await applyMigrations(f.pool);
+ const economic=await progression(f.pool);
+ for(const row of economic.game_inventory)row.warehouse=[];
+ await applyMigrations(f.pool);
  for(const [i,a] of people.entries()){
   const row=(await f.pool.query('SELECT * FROM mare_game.weekly_boss_events WHERE id=$1',[events[i].id])).rows[0],boss=row.simulation.mobs[0],before=events[i];
   assert.deepEqual(row.config.entry,{x:1536,y:1824});assert.deepEqual(row.config.spawn,{x:1536,y:1644});assert.deepEqual(row.simulation.config,row.config);
