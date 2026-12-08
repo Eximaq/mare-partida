@@ -1,3 +1,4 @@
+import {autonomousHuntSql} from './activity-presence.js';
 import {weeklyRoom,storeWeeklyRoom} from './weekly-boss-store.js';
 import {partition,type SimulationPartition} from '../simulation-partition.js';
 import {simulationBudget} from '../simulation-budget.js';
@@ -123,7 +124,7 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
  const coliseu=!!(await pool.query("SELECT to_regclass('mare_game.coliseu_matches') present")).rows[0].present;
  const candidates=(await pool.query(`SELECT b.character_id,c.session_id FROM mare_game.character_battles b
   JOIN mare_game.character_control c ON c.character_id=b.character_id JOIN mare_game.app_sessions s ON s.id=c.session_id
-  JOIN mare_game.accounts a ON a.id=s.account_id WHERE c.expires_at>clock_timestamp() AND s.kind='play' AND s.revoked_at IS NULL
+  JOIN mare_game.accounts a ON a.id=s.account_id WHERE (c.expires_at>clock_timestamp() OR ${autonomousHuntSql('b','c')}) AND s.kind='play' AND s.revoked_at IS NULL
   AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.provider_valid_until>clock_timestamp()
   AND mod(hashtextextended(b.character_id::text,34001)&2147483647,$2::bigint)=$1::bigint AND NOT (b.simulation ? 'partyInstanceId') AND NOT (b.simulation ? 'weeklyBossInstanceId') AND NOT (b.simulation ? 'godValleyInstanceId') AND s.account_epoch=a.auth_epoch AND b.tick_at<clock_timestamp()-interval '100 milliseconds' ORDER BY b.tick_at LIMIT 32`,[shard.index,shard.count])).rows;
  for(const candidate of candidates){if(budget.exhausted())break;const client=await pool.connect();try{
@@ -136,7 +137,7 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
    ${coliseu?"(SELECT max(active_until) FROM mare_game.coliseu_matches WHERE challenger_id=b.character_id AND active_until>clock_timestamp())":"NULL::timestamptz"} coliseu_until FROM mare_game.character_battles b
    JOIN mare_game.character_control c ON c.character_id=b.character_id JOIN mare_game.app_sessions s ON s.id=c.session_id
    JOIN mare_game.accounts a ON a.id=s.account_id JOIN mare_game.characters ch ON ch.id=b.character_id AND ch.account_id=a.id
-   WHERE b.character_id=$1 AND s.id=$2 AND c.expires_at>clock_timestamp() AND s.kind='play' AND s.revoked_at IS NULL
+   WHERE b.character_id=$1 AND s.id=$2 AND (c.expires_at>clock_timestamp() OR ${autonomousHuntSql('b','c')}) AND s.kind='play' AND s.revoked_at IS NULL
    AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.provider_valid_until>clock_timestamp() AND s.account_epoch=a.auth_epoch`,[candidate.character_id,session.id])).rows[0];
   if(!row){await client.query('ROLLBACK');continue;}
   const id=candidate.character_id,b=row.simulation,now:Date=row.now,elapsed=(now.getTime()-row.tick_at.getTime())/1000;

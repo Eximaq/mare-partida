@@ -24,7 +24,7 @@ import {readCrew,readCrewIdentity,readCrewRankings} from '../characters/crew.js'
 import {readProfession} from '../characters/crew-professions.js';
 import {lockParty} from '../characters/party-store.js';
 import {ensureLobbyChannel,renewLobbyChannel,readLobbyChannels} from '../characters/lobby-channels.js';
-import {backgroundLeaseExpiry} from '../characters/activity-presence.js';
+import {autonomousHuntSql,backgroundLeaseExpiry} from '../characters/activity-presence.js';
 import {chatSuggestions,portMessages,readChatAttention,sendChatMessage,type Channel,type ChatSend} from '../characters/port-messages.js';
 import {readLobby} from '../characters/lobby.js';
 import {initializeProfile,readProfile} from '../characters/profile.js';
@@ -54,7 +54,7 @@ import {
   type AuthProvider,
   type ProviderSession,
 } from "./provider.js";
-import { digest, opaque, Vault } from "./vault.js";
+import { digest, equal, opaque, Vault } from "./vault.js";
 import type { SessionPolicy } from "./config.js";
 import { initializeCharacterState, readCharacterState } from "../characters/state.js";
 import { executeCharacterCommand } from "../characters/commands.js";
@@ -194,13 +194,21 @@ export class AuthService {
     kind: "play" | "recovery",
     run: (client: PoolClient, row: SessionRow) => Promise<T | AuthFault>,
   ): Promise<T> {
+    return this.withSessionHash(digest(token),kind,run);
+  }
+  private async withSessionHash<T>(
+    tokenHash: ReturnType<typeof digest>,
+    kind: "play" | "recovery",
+    run: (client: PoolClient, row: SessionRow) => Promise<T | AuthFault>,
+    background = false,
+  ): Promise<T> {
     const outcome = await this.tx<{ ok: true; value: T } | { ok: false; error: unknown }>(async (client) => {
       const row = (
         await client.query<SessionRow>(
           `SELECT s.*,s.created_at::text AS chat_login_at,clock_timestamp()::text AS chat_now,clock_timestamp() AS now FROM mare_game.app_sessions s
         JOIN mare_game.accounts a ON a.id=s.account_id AND a.auth_epoch=s.account_epoch
         WHERE s.token_hash=$1 FOR UPDATE OF s`,
-          [digest(token)],
+          [tokenHash],
         )
       ).rows[0];
       if (
@@ -211,7 +219,14 @@ export class AuthService {
         row.idle_expires_at <= row.now
       )
         return unauthorized();
-      if (row.provider_valid_until <= row.now) {
+      if (background) {
+        const stillHunting = await client.query(`SELECT 1 FROM mare_game.character_control c
+          JOIN mare_game.character_battles b ON b.character_id=c.character_id
+          WHERE c.session_id=$1 AND ${autonomousHuntSql('b','c')} LIMIT 1`,[row.id]);
+        if (!stillHunting.rowCount) return unauthorized();
+      }
+      const refreshAhead = background ? Math.min(30000, Math.floor(this.options.policy.recheckMs/4)) : 0;
+      if (row.provider_valid_until.getTime() <= row.now.getTime()+refreshAhead) {
         const previous = this.tokens(row);
         let refreshed: ProviderSession;
         try {
@@ -534,7 +549,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2,backgroundPresence:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(
@@ -604,12 +619,12 @@ export class AuthService {
       return readLobbyChannels(client,id);
     });
   }
-  async acquireControl(token: string, id: string, expectedEpoch?: number) {
+  async acquireControl(token: string, id: string, expectedEpoch?: number, resume?: {epoch:number;token:string}) {
     return this.withSession(token, "play", async (client, row) => {
       await this.owned(client, row.account_id, id, true);
       const current = (
-        await client.query<{ epoch: string; active: boolean; resume: boolean }>(
-          `SELECT c.epoch,(c.expires_at>clock_timestamp() AND s.revoked_at IS NULL
+        await client.query<{ epoch: string; session_id:string; token_hash:string; active: boolean; resume: boolean }>(
+          `SELECT c.epoch,c.session_id,c.token_hash,(c.expires_at>clock_timestamp() AND s.revoked_at IS NULL
       AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.account_epoch=a.auth_epoch) AS active,
       (c.session_id=$2 AND c.expires_at<=clock_timestamp()
         AND (${backgroundLeaseExpiry("c")})>clock_timestamp()-interval '60 seconds') AS resume
@@ -619,14 +634,20 @@ export class AuthService {
         )
       ).rows[0];
       const epoch = Number(current?.epoch ?? 0);
+      const ownsGrant = resume?.epoch===epoch && current?.session_id===row.id
+        && equal(current.token_hash,digest(resume.token));
       if (
-        (current?.active && expectedEpoch === undefined) ||
+        (current?.active && expectedEpoch === undefined && !ownsGrant) ||
         (expectedEpoch !== undefined && expectedEpoch !== epoch) ||
         epoch >= Number.MAX_SAFE_INTEGER
       )
         return new AuthFault(409, "control_conflict");
-      await stopWorld(client,id);
-      await pauseBattle(client,id,expectedEpoch===undefined&&current?.resume?epoch+1:null);
+      const resumedHunt = expectedEpoch===undefined && current
+        && await this.resumeAutonomousHunt(client,id,row.id,epoch);
+      if (!resumedHunt) {
+        await stopWorld(client,id);
+        await pauseBattle(client,id,expectedEpoch===undefined&&current?.resume?epoch+1:null);
+      }
       const control = opaque();
       await client.query(
         `INSERT INTO mare_game.character_control(character_id,session_id,token_hash,epoch,expires_at)
@@ -638,6 +659,16 @@ export class AuthService {
       await startDailyLoginPresence(client,id,epoch+1);
       return { epoch: epoch + 1, token: control, leaseSeconds: 120 };
     });
+  }
+  private async resumeAutonomousHunt(client: PoolClient, id: string, sessionId: string, epoch: number) {
+    if (!(await client.query("SELECT to_regclass('mare_game.character_battles') present")).rows[0].present)
+      return false;
+    const resumed = await client.query(`
+      UPDATE mare_game.character_battles b SET control_epoch=$4
+      FROM mare_game.character_control c
+      WHERE b.character_id=$1 AND c.character_id=b.character_id AND c.session_id=$2 AND c.epoch=$3
+      AND ${autonomousHuntSql('b','c')}`, [id, sessionId, epoch, epoch+1]);
+    return resumed.rowCount===1;
   }
   async renewControl(
     token: string,
@@ -788,6 +819,27 @@ export class AuthService {
       [this.options.vault.rateKey(key), seconds],
     );
     if (result.rows[0]!.count > limit) throw new AuthFault(429, "rate_limited");
+  }
+  async refreshAutonomousHuntSessions() {
+    const due = await this.options.pool.query<{ token_hash: ReturnType<typeof digest> }>(`
+      SELECT s.token_hash FROM mare_game.app_sessions s
+      JOIN mare_game.accounts a ON a.id=s.account_id AND a.auth_epoch=s.account_epoch
+      WHERE s.kind='play' AND s.revoked_at IS NULL AND s.idle_expires_at>clock_timestamp()
+      AND s.expires_at>clock_timestamp()
+      AND s.provider_valid_until<=clock_timestamp()+$1::int*interval '1 millisecond'
+      AND EXISTS (SELECT 1 FROM mare_game.character_control c
+        JOIN mare_game.character_battles b ON b.character_id=c.character_id
+        WHERE c.session_id=s.id AND ${autonomousHuntSql('b','c')})
+      ORDER BY s.provider_valid_until LIMIT 24`, [Math.min(30000,Math.floor(this.options.policy.recheckMs/4))]);
+    for (let i=0;i<due.rows.length;i+=4) {
+      const attempts=await Promise.allSettled(due.rows.slice(i,i+4).map(row=>
+        this.withSessionHash(row.token_hash,"play",async()=>undefined,true)));
+      if (attempts.some(attempt=>attempt.status==="rejected"
+        && !(attempt.reason instanceof AuthFault && attempt.reason.status===401))) {
+        console.error(JSON.stringify({event:"autonomous_hunt_auth_retry_pending"}));
+        break;
+      }
+    }
   }
   async drainRevocations() {
     for (let i = 0; i < 5; i++) {

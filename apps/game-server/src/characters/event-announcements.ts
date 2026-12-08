@@ -1,10 +1,9 @@
 import type {PoolClient} from 'pg';
+import {readEventWindow} from './extra-event-window.js';
 import {createRequire} from 'node:module';
 
 const require=createRequire(import.meta.url);
 const swords=require('../../../../sword-compendium.js');
-const valley=require('../../../../god-valley-war-rules.cjs');
-const kingdoms=require('../../../../kingdom-war.js');
 export const announcementLifetimeMs=10_000;
 type Destination='weekly-boss'|'sword-event'|'god-valley'|'kingdom-war';
 type Announcement={id:string;eventType:Destination;bossId?:string;title:string;phase:string;
@@ -80,7 +79,7 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
   }
  }
  if(clock.valley){
-  const times=valley.calendar(ms);
+  const times=await readEventWindow(client,'god-valley',ms);
   if(ms>=times.registrationOpensAt&&ms<Math.max(times.endsAt,times.registrationOpensAt+announcementLifetimeMs)){
    // Aggregate every room, independently of the viewer's faction or membership.
    const rooms=(await client.query(`SELECT count(*) FILTER(WHERE state->>'phase'='active')::int AS active,
@@ -97,7 +96,7 @@ export async function readEventAnnouncements(client:PoolClient,knownTime?:Date):
   }
  }
  if(clock.kingdoms){
-  const times=kingdoms.calendar(ms);
+  const times=await readEventWindow(client,'kingdom-war',ms);
   if(ms>=times.prepare&&ms<Math.max(times.finish,times.prepare+announcementLifetimeMs)){
    const stored=(await client.query("SELECT state->>'phase' AS phase FROM mare_game.kingdom_war_editions WHERE id=$1",[times.id])).rows[0];
    const phase=stored?.phase==='finished'||ms>=times.finish?'finished':ms<times.start?'prepare':

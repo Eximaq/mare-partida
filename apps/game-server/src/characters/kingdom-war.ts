@@ -1,4 +1,5 @@
 import type {Pool,PoolClient} from 'pg';
+import {readEventWindow} from './extra-event-window.js';
 import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
 import {sendOfficialMail} from './mail.js';
@@ -53,8 +54,7 @@ async function attendance(c:PoolClient,id:string,session:string,edition:string){
     SELECT $1,$2,epoch,clock_timestamp() FROM mare_game.character_control WHERE character_id=$2 AND session_id=$3 AND expires_at>clock_timestamp()
     ON CONFLICT(edition_id,character_id) DO UPDATE SET seen_at=EXCLUDED.seen_at,control_epoch=EXCLUDED.control_epoch`,[edition,id,session]);
 }
-async function current(c:PoolClient,now:number,lock:boolean){
-  const times=W.calendar(now);
+async function current(c:PoolClient,now:number,lock:boolean,times:any){
   if(lock&&now<times.finish)await c.query('INSERT INTO mare_game.kingdom_war_editions(id,state) VALUES($1,$2) ON CONFLICT DO NOTHING',[times.id,JSON.stringify(W.create(times))]);
   return (await c.query('SELECT state FROM mare_game.kingdom_war_editions WHERE id=$1'+(lock?' FOR UPDATE':''),[times.id])).rows[0]?.state??null;
 }
@@ -133,9 +133,9 @@ async function persist(c:PoolClient,war:any,finished:boolean){
 }
 export async function readKingdomWar(c:PoolClient,id:string,session:string){
   if(!await kingdomWarAvailable(c))throw new AuthFault(503,'war_unavailable');
-  const now=await clock(c),times=W.calendar(now);
+  const now=await clock(c),times=await readEventWindow(c,'kingdom-war',now);
   if(now<times.finish)await attendance(c,id,session,times.id);
-  const war=await current(c,now,false);
+  const war=await current(c,now,false,times);
   const mine=(await c.query('SELECT crew_id FROM mare_game.crew_members WHERE character_id=$1',[id])).rows[0]?.crew_id;
   const persons=await people(c,times.id,mine?[mine]:[],[id],now);
   const view=W.project(war,now,persons[id],persons,{view:(match:any)=>arenaView(match,now)});
@@ -148,9 +148,9 @@ export async function readKingdomWar(c:PoolClient,id:string,session:string){
 }
 export async function executeKingdomWar(c:PoolClient,id:string,session:string,input:Command,state:CharacterState){
   if(!await kingdomWarAvailable(c))throw new AuthFault(503,'war_unavailable');
-  const now=await clock(c),times=W.calendar(now);
+  const now=await clock(c),times=await readEventWindow(c,'kingdom-war',now);
   if(now>=times.finish)throw new AuthFault(409,'war_order_forbidden');
-  const war=await current(c,now,true),p=input.payload;
+  const war=await current(c,now,true,times),p=input.payload;
   if(p.op==='presence'&&now<times.start){
     const battle=await readBattle(c,id),world=await readWorld(c,id,new Date(now));
     if(!battle||!world||battle.hp<=0||battle.prison||battle.dungeon||battle.weeklyBossInstanceId||battle.partyInstanceId)throw new AuthFault(409,'war_leave_activity');
@@ -173,7 +173,7 @@ export async function assertKingdomWarAllowed(c:PoolClient,id:string,action:stri
   const activity=/^(coliseu\.|party\.|weeklyBoss\.|prison\.|dungeon\.|hunt\.|combat\.|haki\.)/.test(action)||
     ['world.travel','world.return','battle.first','battle.auto','battle.target','battle.skill','fruit.cast','fruit.transform','fruit.move','profile.change-class'].includes(action);
   if(!(identity||activity)||!await kingdomWarAvailable(c))return;
-  const now=await clock(c),times=W.calendar(now);
+  const now=await clock(c),times=await readEventWindow(c,'kingdom-war',now);
   if(now>=times.finish)return;
   const war=(await c.query('SELECT state FROM mare_game.kingdom_war_editions WHERE id=$1 FOR SHARE',[times.id])).rows[0]?.state;
   if(!war||war.phase==='finished')return;
@@ -220,11 +220,11 @@ export async function tickKingdomWar(pool:Pool){
     await c.query('BEGIN');await c.query("SET LOCAL statement_timeout='3000ms'; SET LOCAL lock_timeout='100ms'");
     if(!await kingdomWarAvailable(c)){await c.query('ROLLBACK');return 0;}
     if(!(await c.query('SELECT pg_try_advisory_xact_lock(42109387) locked')).rows[0].locked){await c.query('ROLLBACK');return 0;}
-    const now=await clock(c),times=W.calendar(now),eloReady=await crewEloAvailable(c);
+    const now=await clock(c),times=await readEventWindow(c,'kingdom-war',now),eloReady=await crewEloAvailable(c);
     const stale=(await c.query(`SELECT state FROM mare_game.kingdom_war_editions WHERE id<>$1
       AND (state->>'phase'<>'finished' OR ($2::boolean AND jsonb_array_length(COALESCE(state#>'{elo,events}','[]'::jsonb))>0))
       ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,[times.id,eloReady])).rows[0]?.state;
-    const war=stale??await current(c,now,true);
+    const war=stale??await current(c,now,true,times);
     let changed=false;
     if(war?.phase==='finished'){
       changed=eloReady&&(war.elo?.events?.length??0)>0;

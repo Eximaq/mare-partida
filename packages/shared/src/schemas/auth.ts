@@ -45,7 +45,12 @@ export const visibleNameLength=(name:string)=>[...nameSegmenter.segment(name.nor
 export const characterCreateSchema = characterIdentitySchema.extend({
   name:characterIdentitySchema.shape.name.refine(name=>visibleNameLength(name)<=12,'Use até 12 caracteres no nome.'),
 });
+const controlProof = z.strictObject({
+  epoch: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+});
 export const controlSchema = z.strictObject({
+  resume: controlProof.optional(),
   expectedEpoch: z
     .number()
     .int()
@@ -53,9 +58,7 @@ export const controlSchema = z.strictObject({
     .max(Number.MAX_SAFE_INTEGER)
     .optional(),
 });
-export const renewControlSchema = z.strictObject({
-  epoch: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
-  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+export const renewControlSchema = controlProof.extend({
   background: z.boolean().optional(),
 });
 export type CharacterCreate = z.infer<typeof characterCreateSchema>;

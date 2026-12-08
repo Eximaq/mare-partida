@@ -274,6 +274,7 @@
   function createSession({
     fetch,
     storage,
+    restoreGrant = false,
     uuid = () => root.crypto.randomUUID(),
     now = () => Date.now(),
     monotonic = () => root.performance.now(),
@@ -483,6 +484,15 @@
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});
       frameFlight=flight;return flight;
     }
+    const resumeKey="mare-autonomous-control-v1";
+    function savedGrant(id) {
+      try {
+        const saved=JSON.parse(storage.getItem(resumeKey));
+        if(saved?.id===id && Number.isSafeInteger(saved.epoch) && /^[A-Za-z0-9_-]{43}$/.test(saved.token))
+          return {epoch:saved.epoch,token:saved.token};
+      } catch {}
+      return null;
+    }
     let claiming=null;
     async function acquire(takeover=false){
       if(!data?.character)throw fault("character_required");
@@ -493,9 +503,15 @@
       const id=data.character.id;
       const flight=(async()=>{
         const current=takeover?await api(`/v1/characters/${id}`):null;
-        const lease=await api(`/v1/characters/${id}/control`,current?.control?{expectedEpoch:current.control.epoch}:{});
+        const resume=restoreGrant&&data.online.sync?.autonomousHunt===true?savedGrant(id):null;
+        const payload=current?.control?{expectedEpoch:current.control.epoch}:resume?{resume}:{};
+        const lease=await api(`/v1/characters/${id}/control`,payload);
         if(data?.character?.id!==id)throw fault("session_changed");
-        control=lease;scheduleRecovery();notify();return control;
+        control=lease;
+        if(data.online.sync?.autonomousHunt===true)try {
+          storage.setItem(resumeKey,JSON.stringify({id,epoch:lease.epoch,token:lease.token}));
+        } catch {}
+        scheduleRecovery();notify();return control;
       })().finally(()=>{if(claiming===flight)claiming=null;});
       claiming=flight;return flight;
     }
@@ -640,6 +656,7 @@
       },
       async logout() {
         await api("/v1/auth/logout", { scope: "local" });
+        try { storage.removeItem(resumeKey); } catch {}
         readVersion++;
         control = null;
         data = null;
@@ -656,6 +673,7 @@
     root.MareGameSession = createSession({
       fetch: root.fetch.bind(root),
       storage: root.sessionStorage,
+      restoreGrant: document.wasDiscarded===true || root.performance.getEntriesByType("navigation")[0]?.type==="reload",
     });
     document.body.classList.add("online-game", "online-session-loading");
   }
