@@ -46,6 +46,8 @@
  function position(){
   if(!region||region.hidden){app?.style.removeProperty('--event-announcements-bottom');return;}
   const style=root.getComputedStyle(app),box=region.getBoundingClientRect();
+  // The HUD rectangles are in viewport pixels; offsets are written in scaled CSS pixels.
+  const scale=Number(root.getComputedStyle(region).zoom)||1;
   const menu=parseFloat(style.getPropertyValue('--menu-bottom'))||(compact.matches?208:88);
   const profile=parseFloat(style.getPropertyValue('--profile-bottom'))||150;
   let top=compact.matches?Math.max(profile,menu)+8:menu+10;
@@ -54,11 +56,11 @@
    if(!hud)continue;
    if(layoutObserver&&!observed.has(hud)){layoutObserver.observe(hud);observed.add(hud);}
    const rect=hud.getBoundingClientRect();
-   if(!hud.hidden&&rect.height>0&&rect.right>box.left&&rect.left<box.right)top=Math.max(top,rect.bottom+8);
+   if(!hud.hidden&&rect.height>0&&rect.right>box.left&&rect.left<box.right)top=Math.max(top,rect.bottom/scale+8);
   }
   region.style.setProperty('--event-announcements-top',Math.ceil(top)+'px');
   // Only the passive rows reserve space; expanded notices are an intentional popover.
-  const height=Math.max(main.getBoundingClientRect().height,more.hidden?0:more.getBoundingClientRect().height);
+  const height=Math.max(main.getBoundingClientRect().height,more.hidden?0:more.getBoundingClientRect().height)/scale;
   app.style.setProperty('--event-announcements-bottom',Math.ceil(top+height)+'px');
  }
  function rowFor(item){
