@@ -263,6 +263,22 @@
       attributes.reduce((sum, k) => sum + p.allocation[k], 0) <= 2147483647
     );
   }
+  function applyWireFrame(previous, packet) {
+    if(packet.type==='frame')return packet.frame;
+    if(packet.type!=='frame_delta'||!previous)throw fault('invalid_server_state');
+    const apply=(base,patch)=>{
+      const next={...base,...patch.set};
+      for(const key of patch.remove)delete next[key];
+      return next;
+    };
+    const next=apply(previous,packet.frame);
+    if(packet.battle){
+      if(!previous.battle)throw fault('invalid_server_state');
+      next.battle=apply(previous.battle,packet.battle);
+    }
+    return next;
+  }
+
   function mergePartyMotion(full,motion){
     if(!motion)return full?null:full;
     if(!full||!!full.group!==!!motion.group)return null;
@@ -649,9 +665,9 @@
       },
     };
   }
-  root.MareGameSessionFactory = { createSession, validIntent, mergePartyMotion };
+  root.MareGameSessionFactory = { createSession, validIntent, mergePartyMotion, applyWireFrame };
   if (typeof module !== "undefined")
-    module.exports = { createSession, validIntent, mergePartyMotion };
+    module.exports = { createSession, validIntent, mergePartyMotion, applyWireFrame };
   if (typeof document !== "undefined") {
     root.MareGameSession = createSession({
       fetch: root.fetch.bind(root),
