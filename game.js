@@ -1216,7 +1216,7 @@
     game.fruitCooldowns ||= {};const effectiveCooldown=effectiveFruitCooldown(skill,fruit.id);game.fruitCooldowns[cooldownId]=Date.now()+effectiveCooldown*1000;session.fruitCooldown=effectiveCooldown;saveGame();updateUI();return true;
     }finally{castingSession.fruitCastPending=false;}
   }
-  const forgeUI={tab:'upgrade',itemId:null,pearlItemId:'',socket:0,fusionId:'pearl_for_1',fusionMode:'equipment',fusionIds:Array(MareForge.equipmentFusionCount).fill(null),pearlFusionIds:Array(5).fill(null),dismantleIds:[],pearlFilters:{},outputSlot:'weapon',reforgeMode:'line',filters:{},page:0,list:false};
+  const forgeUI={tab:'upgrade',itemId:null,successItemId:'',protectionItemId:'',pearlItemId:'',socket:0,fusionId:'pearl_for_1',fusionMode:'equipment',fusionIds:Array(MareForge.equipmentFusionCount).fill(null),pearlFusionIds:Array(5).fill(null),dismantleIds:[],pearlFilters:{},outputSlot:'weapon',reforgeMode:'line',filters:{},page:0,list:false};
   let forgeOutcome=null,forgeFusionStamp='';
   let inventoryFeedback=null,attributeSuccessUntil=0,forgeFeedback=null,rewardTimer=null;
   let factionShowcase=false,showcaseAction='idle',showcaseDirection='south';
@@ -2320,7 +2320,7 @@
         const def=itemDefs.indexOf(MareContracts.boost),item=confirmed.originalInventory?.inventory.find(i=>i.def===def);
         if(item)rewardNotice({item,quantity:count,eventId});
       }}
-      else if(action==='items.open-box'){const received=confirmed.originalInventory?.inventory.filter(i=>!priorIds.has(i.id));if(received?.length)noticeBoxLoot(received,eventId);}
+      else if(action==='items.open-box'){const received=confirmed.originalInventory?.inventory.filter(i=>!priorIds.has(i.id));if(received?.length)noticeBoxLoot(received,eventId);const gain=BigInt(confirmed.state.gold)-BigInt(priorGold);if(gain>0n)rewardNotice({gold:Number(gain),eventId});}
       else if(action==='items.sell'){const gain=BigInt(confirmed.state.gold)-BigInt(priorGold);if(gain>0n)rewardNotice({gold:Number(gain),eventId});}
       else if(action==='forge.execute'&&['fuse','fuseEquipment','formEpicWeapon','formLegendaryWeapon'].includes(payload.operation.type)&&confirmed.originalInventory.forgeHistory.at(-1)?.success){const received=confirmed.originalInventory.inventory.find(i=>!priorIds.has(i.id));if(received)rewardNotice({item:received,eventId});}
       renderPanel();return true;}
@@ -3046,6 +3046,7 @@
     let item=forgeTarget();if(item&&!MareForge.isGear(item,itemDefs))item=null;
     if(item){if(forgeUI.itemId!==item.id)forgeOutcome=null;forgeUI.itemId=item.id;forgeSlot=itemBase(item).slot;if(!Number.isInteger(forgeUI.socket)||forgeUI.socket<0||forgeUI.socket>=item.sockets.length)forgeUI.socket=Math.max(0,item.sockets.indexOf(null));}
     if(!game.inventory.some(i=>i.id===forgeUI.pearlItemId&&!i.locked))forgeUI.pearlItemId=game.inventory.find(i=>MareForge.isPearl(i,itemDefs)&&!i.locked)?.id||'';
+    for(const effect of ['success','protection']){const key=effect+'ItemId';if(forgeUI[key]&&!MareForge.boosterItems(game,effect,itemDefs).some(i=>i.id===forgeUI[key]))forgeUI[key]='';}
     for(const key of ['fusionIds','pearlFusionIds']){
       const seen=new Set();forgeUI[key]=Array.from({length:key==='fusionIds'?MareForge.equipmentFusionCount:5},(_,n)=>{const id=forgeUI[key][n],i=game.inventory.find(i=>i.id===id);if(!i||i.locked||seen.has(id)||(key==='fusionIds'?(!MareForge.isGear(i,itemDefs)||i.sockets.some(Boolean)):!MareForge.isPearl(i,itemDefs)))return null;seen.add(id);return id;});
     }
@@ -3063,7 +3064,7 @@
       finally{forgeOperationBusy=false;}
     }
     const beforeIds=new Set(game.inventory.map(i=>i.id)),stock=[...game.inventory,...Object.values(game.equipment).filter(Boolean)];
-    const ids=['fuse','fuseEquipment'].includes(command.type)?(command.itemIds||[]):[command.pearlItemId||command.itemId];
+    const ids=['fuse','fuseEquipment'].includes(command.type)?(command.itemIds||[]):[command.type==='imbue'?command.pearlItemId:command.itemId];
     const inputs=ids.map(id=>stock.find(i=>i.id===id)).filter(Boolean);
     const stage=document.createElement('div'),confirmation=document.querySelector('.confirmation-overlay');
     stage.className='forge-presentation-overlay';
@@ -3113,6 +3114,7 @@
       const fields={repair:['itemId','quote'],repairAll:['quote'],formEpicWeapon:[],formLegendaryWeapon:[],dismantle:['itemIds'],upgrade:['itemId'],imbue:['itemId','pearlItemId','socket'],remove:['itemId','socket'],fuse:['itemIds'],fuseEquipment:['itemIds','slot'],reforge:['itemId'],reforgeLine:['itemId','line']}[command.type];
       if(!fields)return;
       const operation=Object.fromEntries(['type','expectedSeq',...fields].map(k=>[k,command[k]]));
+      if(command.type==='upgrade')for(const key of ['successItemId','protectionItemId'])if(command[key])operation[key]=command[key];
       return onlineItemCommand('forge.execute',{operation}).then(async ok=>{
         if(ok){forgeOutcome=game.forgeHistory.at(-1);renderPanel();}
         else if(command.type==='dismantle'&&ONLINE_GAME.available&&!ONLINE_GAME.pending){
@@ -3149,10 +3151,28 @@
     if(!input)return 1;
     return input.reportValidity()&&Number.isSafeInteger(input.valueAsNumber)?input.valueAsNumber:null;
   }
+  function rewardConsumableDetail(item){
+    const def=itemBase(item),booster=def.kind==='forge-booster',quantity=MareInventoryBatch.quantity(item),bound=item.binding==='character'||!!item.boundToCharacter;
+    const usable=!item.locked&&MareBossDungeons.owner(item,game);
+    return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${def.rarity}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(def.name)}</h3><small>Consumível · Quantidade: ${quantity}</small></div></div><div class="op-detail-box"><p>${escapeHTML(def.description)}</p>${bound?'<p>Vinculado a este personagem · Não negociável</p>':''}${booster?'<p>Selecione este item no slot correspondente da aba Aprimorar. O consumo só acontece ao confirmar uma tentativa.</p>':''}</div>${booster?'':stackQuantityField(item,'Quantas abrir')}<button type="button" class="op-action primary" ${booster?'data-open-forge-booster':'data-open-reward-box'}="${escapeHTML(item.id)}" ${usable?'':'disabled'}>${booster?'USAR NA FORJA':quantity>1?'ABRIR CAIXAS':'ABRIR CAIXA'}</button><button type="button" class="op-action secondary" data-inv-lock="${escapeHTML(item.id)}">${item.locked?'DESBLOQUEAR':'BLOQUEAR'}</button><p class="op-sell-line">Origem: ${escapeHTML(item.origin||'Login Diário')}.</p></div>`;
+  }
+  function openRewardBox(id,quantity){
+    if(ONLINE_GAME)return onlineItemCommand('items.open-box',{itemId:id,quantity});
+    if(suppressSave||!saveWriter.owner)return false;
+    const result=MareRewardItems.openBox(game,id,itemDefs,Math.random,Date.now(),quantity);
+    if(!result.ok){toast(result.message,'danger');return false;}
+    if(!persistDungeonState(result.state))return false;
+    game=result.state;selectedItem=result.item?.id||game.inventory.find(i=>i.id===id)?.id||null;inventoryFeedback=null;
+    renderPanel();updateUI();
+    const eventId='reward-box:'+id+':'+game.gold+':'+(result.item?.id||MareInventoryBatch.quantity(game.inventory.find(i=>i.id===id)));
+    if(result.items.length)noticeBoxLoot(result.items,eventId);
+    if(result.goldReward)rewardNotice({gold:result.goldReward,eventId});
+    return true;
+  }
   function pearlBoxDetail(item){
     const def=itemBase(item),quantity=MareInventoryBatch.quantity(item);
     const quantityControl=stackQuantityField(item,'Quantas abrir');
-    return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${def.rarity}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(def.name)}</h3><small>Consumível · <span class="op-quantity">Quantidade: ${quantity}</span></small></div></div><div class="op-detail-box"><p>Contém uma Pérola Nível ${def.boxLevel}. O atributo é sorteado entre Força, Destreza, Vitalidade, Inteligência e Espírito, com 20% de chance para cada tipo.</p><p>Cada caixa aberta entrega uma pérola do mesmo nível.</p></div><p class="op-sell-line">Origem: ${escapeHTML(item.origin||'Impel Down')}.</p>${quantityControl}<button type="button" class="op-action primary" data-open-pearl-box="${escapeHTML(item.id)}" ${item.locked?'disabled':''}>${quantity>1?'ABRIR CAIXAS':'ABRIR CAIXA'}</button><button type="button" class="op-action secondary" data-inv-lock="${escapeHTML(item.id)}">${item.locked?'DESBLOQUEAR':'BLOQUEAR'}</button>${item.locked?'<p>Desbloqueie a caixa antes de abrir.</p>':''}</div>`;
+    return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${def.rarity}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(def.name)}</h3><small>Consumível · <span class="op-quantity">Quantidade: ${quantity}</span></small></div></div><div class="op-detail-box"><p>Contém uma Pérola Nível ${def.boxLevel}. O atributo é sorteado entre Força, Destreza, Vitalidade, Inteligência e Espírito, com 20% de chance para cada tipo.</p><p>Cada caixa aberta entrega uma pérola do mesmo nível, vinculada a este personagem.</p><p>Caixa vinculada ao personagem · Não negociável</p></div><p class="op-sell-line">Origem: ${escapeHTML(item.origin||'Impel Down')}.</p>${quantityControl}<button type="button" class="op-action primary" data-open-pearl-box="${escapeHTML(item.id)}" ${item.locked?'disabled':''}>${quantity>1?'ABRIR CAIXAS':'ABRIR CAIXA'}</button><button type="button" class="op-action secondary" data-inv-lock="${escapeHTML(item.id)}">${item.locked?'DESBLOQUEAR':'BLOQUEAR'}</button>${item.locked?'<p>Desbloqueie a caixa antes de abrir.</p>':''}</div>`;
   }
   function openPearlBox(id,quantity){
     if(ONLINE_GAME)return onlineItemCommand('items.open-box',{itemId:id,quantity});
@@ -3165,11 +3185,11 @@
     renderPanel();updateUI();noticeBoxLoot(result.items,'box:'+result.item.id);return true;
   }
   function pearlInventoryDetail(item){
-    const p=MareForge.pearlOf(item,itemDefs);return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${p.rarity}">${itemIcon(p.id,p.name)}</div><div><h3>${escapeHTML(p.name)}</h3><small>${rarityNames[p.rarity]} · Pérola · <span class="op-quantity">Quantidade: 1</span></small></div></div><div class="op-detail-box"><p>Concede +${p.level*2}% de ${MareForge.names[p.attribute]} quando instalada em um equipamento em uso. Os percentuais são somados antes de multiplicar o atributo total.</p><p>Multiplicador individual: ×${p.multiplier.toFixed(2)}.</p></div><button type="button" class="op-action primary" data-open-imbue="${escapeHTML(item.id)}">FORJA</button><button type="button" class="op-action secondary" data-inv-lock="${escapeHTML(item.id)}">${item.locked?'DESBLOQUEAR':'BLOQUEAR'}</button><p class="op-sell-line">Origem: ${escapeHTML(item.origin||'Estoque anterior ou fusão na forja')}.</p></div>`;
+    const p=MareForge.pearlOf(item,itemDefs);return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${p.rarity}">${itemIcon(p.id,p.name)}</div><div><h3>${escapeHTML(p.name)}</h3><small>${rarityNames[p.rarity]} · Pérola · <span class="op-quantity">Quantidade: 1</span></small></div></div><div class="op-detail-box"><p>Concede +${p.level*2}% de ${MareForge.names[p.attribute]} quando instalada em um equipamento em uso. Os percentuais são somados antes de multiplicar o atributo total.</p><p>Multiplicador individual: ×${p.multiplier.toFixed(2)}.</p>${MareBossDungeons.bound(item)?'<p>Vinculada a este personagem · Não negociável</p>':''}</div><button type="button" class="op-action primary" data-open-imbue="${escapeHTML(item.id)}">FORJA</button><button type="button" class="op-action secondary" data-inv-lock="${escapeHTML(item.id)}">${item.locked?'DESBLOQUEAR':'BLOQUEAR'}</button><p class="op-sell-line">Origem: ${escapeHTML(item.origin||'Estoque anterior ou fusão na forja')}.</p></div>`;
   }
 
   // INVENTÁRIO V0.6 — layout RPG em três colunas, filtros e ações reais.
-  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction','reset-talents','reset-attributes'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
+  function itemCategory(item){const def=itemBase(item),slot=def.slot;if(def.kind==='visual-completo')return 'visuals';if(slot==='material'||['sword-fragment','sword-collection','haki-fragment','akuma-fragment','weapon-fragment'].includes(def.kind))return 'materials';if(MareAkuma.isFruit(item,itemDefs))return 'fruits';if(['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','change-class','change-faction','reset-talents','reset-attributes','forge-booster','berry-box','equipment-box'].includes(def.kind))return 'consumables';return slot==='pearl'?'pearls':slot==='weapon'?'weapons':'armor';}
   function itemPower(item){if(!MareForge.isGear(item,itemDefs)&&!MareAkuma.isFruit(item,itemDefs))return 0;const slot=MareAkuma.isFruit(item,itemDefs)?'akuma_no_mi':itemBase(item).slot,before={...game,equipment:{...game.equipment,[slot]:null}},after={...game,equipment:{...game.equipment,[slot]:item}};return getDerived(after).power-getDerived(before).power;}
   function tooltipItem(item,inspection=null){
     if(!item)return null;
@@ -3181,7 +3201,7 @@
     const className=slot==='weapon'?classes[def.type]?.name||def.type:null;
     const pearl=def.kind==='pearl'?MareForge.pearlOf(item,itemDefs):null;
     const binding=item.binding==='account'?'Vinculado à conta':inspection?(inspection.bound?'Vinculado ao personagem':''):
-      MareBossDungeons.bound(item)?(MareBossDungeons.owner(item,game)?'Vinculado a este personagem':'Vinculado a outro personagem'):'';
+      MareBossDungeons.bound(item)?(MareBossDungeons.owner(item,game)?'Vinculado a este personagem':'Vinculado a outro personagem'):item.socketBindings?.some(Boolean)?'Pérola vinculada instalada · Remova para negociar':'';
     const power=inspection?(Number.isFinite(inspection.power)?inspection.power:null):(fruit||gear?itemPower(item):null);
     const description=(gear?'':def.description)||(pearl?`Concede +${Math.round(pearl.percent*100)}% de ${MareForge.names[pearl.attribute]} ao ser instalada.`:def.kind==='pearl-box'?'Contém uma pérola para usar na forja.':def.kind==='haki-book'?'Livro necessário para despertar a Vontade.':'');
     return {durability:MareForge.hasDurability(item,itemDefs)?MareForge.durabilityOf(item):undefined,sockets:gear?item.sockets:undefined,icon:MareItemArt.path(item.def,def)||def.icon_path,kind:def.kind,quantity:MareInventoryBatch.quantity(item),binding,name:gear?MareForge.gearName(item,itemDefs):def.name,gear,family:item.generation?.family,potential:gear?item.potential:undefined,typeName:slotNames[slot]?.toLocaleLowerCase('pt-BR')||'item',rarity:itemRarity(item),rarityName:rarityNames[itemRarity(item)],level:item.level||1,rank:fruitData?.rank||def.rank,className,allowed:!className||def.type===(inspection?.classId??game.classId),stats,power,description:description+(fruitData?.physicalDamageReduction?' Intangibilidade Logia: −30% de dano físico. Ataques com Haki anulam essa redução.':''),origin:item.origin||'',slot};
@@ -3771,6 +3791,7 @@
       const fruit=MareAkuma.itemData(sel.item,itemDefs),eq=hasEquipped(sel.item),stats=MareAkuma.bonusStats(sel.item,itemDefs);
       return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${itemRarity(sel.item)}">${itemIcon(sel.item.def,fruit?.name||'Akuma no Mi')}</div><div><h3>${escapeHTML(fruit?.name||'Akuma no Mi')}</h3><small>Rank ${escapeHTML(fruit?.rank||'?')} · ${rarityNames[itemRarity(sel.item)]} · ${fruit?.subtype|| (fruit?.family==='paramecia'?'Paramecia':'Akuma no Mi')}</small></div></div><div class="op-detail-box"><p>Fruta equipável por qualquer classe e rank.</p>${MareBossDungeons.bound(sel.item)?'<p>Vinculada a este personagem · Não negociável</p>':''}${fruit?.description&&fruit.description!==fruit.name+' Rank '+fruit.rank?`<p>${escapeHTML(MareTooltips.describe(fruit.description))}</p>`:''}${fruit?.physicalDamageReduction?'<p>Intangibilidade Logia: −30% de dano físico. Haki anula essa redução.</p>':''}${MareAkuma.activeSkills(fruit?.id).length?`<section class="op-active-skills"><h4>HABILIDADES ATIVAS</h4>${MareAkuma.activeSkills(fruit.id).map(skill=>`<article class="op-skill-row">${skill.icon_path?`<img src="${escapeHTML(skill.icon_path)}" alt="" loading="lazy">`:''}<div><strong>${escapeHTML(skill.name)}</strong><small>${skill.cost} Energia · ${MareTooltips.cooldownLabel(skill.cooldown)}</small>${skill.description&&skill.description!==skill.name?`<p>${escapeHTML(MareTooltips.describe(skill.description))}</p>`:''}</div></article>`).join('')}</section>`:''}${Object.values(stats).some(value=>value!==0)?'<h4>PASSIVAS</h4>':''}<div class="op-effect-list">${Object.entries(stats).filter(([,value])=>value!==0).map(([key,value])=>{const labels={...MareAkumaPassives.labels,healing_received_percent:'Cura recebida',max_hp_percent:'Vida máxima',impact_resistance_percent:'Resistência a impacto',move_speed_percent:'Velocidade de movimento',evasion_percent:'Esquiva',physical_defense_percent:'Defesa física'};return `<div><span>${escapeHTML(labels[key]||key.replace('bonus_','').replaceAll('_',' '))}</span><b>${Number.isFinite(value)?(value>0?'+':'')+((key.endsWith('_percent')||(key in MareAkumaPassives.labels&&MareAkumaPassives.percent(key)))?Math.round(value*100)+'%':value):'—'}</b></div>`;}).join('')}</div></div>${eq?`<button type="button" class="op-action primary" data-unequip="akuma_no_mi">RETIRAR</button>`:`<button type="button" class="op-action primary" data-equip="${escapeHTML(sel.item.id)}">EQUIPAR</button>`}</div>`;
     }
+    if(['forge-booster','berry-box','equipment-box'].includes(itemBase(sel.item).kind))return rewardConsumableDetail(sel.item);
     if(itemBase(sel.item).kind==='pearl-box')return pearlBoxDetail(sel.item);
     if(itemBase(sel.item).kind==='epic-equipment-box')return `<h3>${escapeHTML(MareBossDungeons.epicBox.name)}</h3><p>Um equipamento Épico · ${MareBossDungeons.bound(sel.item)?'Vinculado ao personagem':'Negociável'} · Nível ${sel.item.level} · Potencial ${MareBossDungeons.epicBoxPotential}%</p><button type="button" class="op-action primary" data-open-epic-box="${escapeHTML(sel.item.id)}" ${sel.item.locked?'disabled':''}>ABRIR CAIXA</button>`;
     if(MareForge.isPearl(sel.item,itemDefs))return pearlInventoryDetail(sel.item);
@@ -4201,7 +4222,7 @@
     }
     if(ONLINE_GAME?.data?.online.originalInventory){
       const blocked=!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||!!ONLINE_GAME.pending;
-      if(blocked)for(const b of body.querySelectorAll('[data-equip],[data-unequip],[data-sell],[data-inv-lock],[data-auto-equip],[data-buy-potion],[data-forge-action],[data-forge],[data-inv-use-potion],[data-batch=sell],[data-batch=lock],[data-batch=unlock],[data-build-preview],#attributeBuildProfile,#attributeAuto,[data-attribute-add],#confirmAttributes,[data-claim],[data-contract-claim-all],[data-talent-add],[data-talent-confirm],[data-talent-reset],[data-achievement-claim],[data-achievement-claim-all],[data-prison-prepare],[data-prison-enter],[data-prison-claim],[data-prison-claim-all],[data-open-pearl-box],[data-dungeon-enter],[data-form-akuma],[data-akuma-reveal-continue]'))b.disabled=true;
+      if(blocked)for(const b of body.querySelectorAll('[data-equip],[data-unequip],[data-sell],[data-inv-lock],[data-auto-equip],[data-buy-potion],[data-forge-action],[data-forge],[data-inv-use-potion],[data-batch=sell],[data-batch=lock],[data-batch=unlock],[data-build-preview],#attributeBuildProfile,#attributeAuto,[data-attribute-add],#confirmAttributes,[data-claim],[data-contract-claim-all],[data-talent-add],[data-talent-confirm],[data-talent-reset],[data-achievement-claim],[data-achievement-claim-all],[data-prison-prepare],[data-prison-enter],[data-prison-claim],[data-prison-claim-all],[data-open-pearl-box],[data-open-reward-box],[data-open-forge-booster],[data-dungeon-enter],[data-form-akuma],[data-akuma-reveal-continue]'))b.disabled=true;
       if(!ONLINE_GAME.available||!ONLINE_GAME.controlled){
         const note=document.createElement('p');note.className='online-state-note';note.setAttribute('role','status');
         note.textContent=!ONLINE_GAME.available?'Conexão interrompida. As ações estão pausadas.':'Este personagem está sob controle de outra aba.';
@@ -6029,6 +6050,12 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-equip]');if(b){if(!b.disabled)void equipSelectedItem(b.dataset.equip);return;}
     b=e.target.closest('[data-unequip]');if(b){unequip(b.dataset.unequip);return;}
     b=e.target.closest('[data-sell]');if(b){sellItem(b.dataset.sell);return;}
+    b=e.target.closest('[data-forge-booster]');if(b&&!b.disabled){
+      const effect=b.dataset.forgeBooster;if(!['success','protection'].includes(effect))return;
+      const key=effect+'ItemId',items=MareForge.boosterItems(game,effect,itemDefs);
+      forgeUI[key]=forgeUI[key]?'':(items.find(i=>i.binding==='character')||items[0])?.id||'';
+      forgeOutcome=null;renderPanel();$('dialogBody').querySelector('[data-forge-booster="'+effect+'"]')?.focus({preventScroll:true});return;
+    }
     b=e.target.closest('[data-forge-tab]');if(b){forgeUI.tab=b.dataset.forgeTab;forgeUI.page=0;renderPanel();return;}
     b=e.target.closest('[data-forge-selection]');if(b){forgeUI.selectionOpen=!forgeUI.selectionOpen;renderPanel();$('dialogBody').querySelector('[data-forge-selection]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-forge-fusion-mode]');if(b){forgeUI.fusionMode=b.dataset.forgeFusionMode;forgeOutcome=null;renderPanel();return;}
@@ -6074,6 +6101,7 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-forge-socket]');if(b){forgeUI.socket=Number(b.dataset.forgeSocket);renderPanel();return;}
     b=e.target.closest('[data-forge-action]');if(b&&!b.disabled){
       const item=forgeTarget(),command={type:b.dataset.forgeAction,itemId:b.dataset.forgeAction==='dismantle'?undefined:item?.id,expectedSeq:Number(b.dataset.forgeSeq),pearlItemId:forgeUI.pearlItemId,pearlId:forgeUI.fusionId,socket:b.dataset.forgeRemove!==undefined?Number(b.dataset.forgeRemove):forgeUI.socket,line:Number(b.dataset.forgeLine),itemIds:[...(b.dataset.forgeAction==='dismantle'?forgeUI.dismantleIds:b.dataset.forgeAction==='fuse'?forgeUI.pearlFusionIds:forgeUI.fusionIds)],slot:forgeUI.outputSlot};
+      if(command.type==='upgrade')for(const key of ['successItemId','protectionItemId'])if(forgeUI[key])command[key]=forgeUI[key];
       const ownerId=ONLINE_GAME?.data?.character?.id||game.characterId;
       const describe=()=>{
         command.expectedSeq=game.forgeSeq;
@@ -6141,6 +6169,12 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-haki-toggle]');if(b){toggleHaki(b.dataset.hakiToggle);return;}
     b=e.target.closest('[data-haki-cast]');if(b){castHakiKing();return;}
     b=e.target.closest('[data-open-epic-box]');if(b&&!b.disabled){const id=b.dataset.openEpicBox;showConfirmation('Abrir Caixa de Equipamento Épico?','A caixa concede um equipamento Épico vinculado com potencial 70%.',async()=>{if(ONLINE_GAME)return onlineItemCommand('items.open-box',{itemId:id});const result=MareBossDungeons.openEpicBox(game,id,itemDefs);if(!result.ok)return toast(result.message,'danger');if(!persistDungeonState(result.state))return;game=result.state;selectedItem=result.item.id;updateUI();renderPanel();},'ABRIR CAIXA');return;}
+    b=e.target.closest('[data-open-forge-booster]');if(b&&!b.disabled){const item=game.inventory.find(i=>i.id===b.dataset.openForgeBooster),def=item&&itemBase(item);if(def?.kind==='forge-booster'&&!item.locked&&MareBossDungeons.owner(item,game)){forgeUI.tab='upgrade';forgeUI[def.forgeEffect+'ItemId']=item.id;openPanel('forge');}return;}
+    b=e.target.closest('[data-open-reward-box]');if(b&&!b.disabled){
+      const id=b.dataset.openRewardBox,item=game.inventory.find(i=>i.id===id),def=item&&itemBase(item),quantity=selectedStackQuantity(b);
+      if(quantity!==null&&item&&!item.locked&&['berry-box','equipment-box'].includes(def.kind))showConfirmation(quantity===1?'Abrir '+def.name+'?':'Abrir '+quantity+' caixas?',def.description,()=>openRewardBox(id,quantity),'ABRIR',false);
+      return;
+    }
     b=e.target.closest('[data-open-pearl-box]');
     if(b&&!b.disabled){
       const id=b.dataset.openPearlBox,item=game.inventory.find(i=>i.id===id);
@@ -6290,7 +6324,7 @@ function applySceneHudLayout(){
   window.addEventListener('keydown',(e)=>{
     if(cobyDialog.open||e.target===cobyTrigger&&[' ','Enter'].includes(e.key)||e.target.closest('#kaizokuGuide')||([' ','Enter'].includes(e.key)&&e.target.closest('#hudVisibilityToggle,#hudLayoutDone,.hud-move-handle')))return;
     if(e.key==='F9'&&DEV_ACTIVE){e.preventDefault();paperDollDebug=!paperDollDebug;return;}
-    if([' ','Enter'].includes(e.key)&&document.activeElement?.matches('[data-headgear-visibility]'))return;
+    if([' ','Enter'].includes(e.key)&&document.activeElement?.matches('[data-headgear-visibility],[data-forge-booster],.forge-booster-help > summary'))return;
     const isTyping=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable;
     if(e.key==='Escape'){
       if(guide.minimized())return;

@@ -45,9 +45,19 @@
    m.title='Fusão de pérolas';m.acceptLabel='CONFIRMAR FUSÃO';const p=api.pearlFusion(s,c.itemIds,defs);if(p.error)m.error=p.error;else{m.subject={name:'Cinco pérolas selecionadas'};m.costs=p.items.map((x,n)=>({...item(x,defs),needed:1,available:1,remaining:0,detail:'Unidade '+(n+1)+(x.boundToCharacter?' · Vinculada':'')}));cost({gold:p.gold});m.chance=p.chance;m.result=p.next.name;m.success='Uma pérola do próximo nível será recebida.';m.failure='As cinco pérolas e os Berry são consumidos também em caso de falha.';}
   }else{
    target();if(!m.error){
-    if(c.type==='upgrade'){m.title='Aprimorar equipamento';m.acceptLabel='APRIMORAR';cost(api.upgradeCost(i));m.chance=api.upgradeChance(i);m.result='Refinamento +'+i.plus+' → +'+(i.plus+1);m.success='A peça recebe um nível de refinamento.';if(m.chance<1)m.failure='Os custos são consumidos. A peça '+(api.failedRefinement(i)===i.plus?'permanece em':'volta para')+' +'+api.failedRefinement(i)+'.';if(i.plus>=api.refinement.max)m.error='Este equipamento já atingiu o limite de refinamento.';}
+    if(c.type==='upgrade'){
+     m.title='Aprimorar equipamento';m.acceptLabel='APRIMORAR';cost(api.upgradeCost(i));
+     const boosters=api.boosterPlan(s,i,c,defs);
+     if(boosters.error)m.error=boosters.error;
+     m.chance=boosters.chance??api.upgradeChance(i);m.result='Refinamento +'+i.plus+' → +'+(i.plus+1);m.success='A peça recebe um nível de refinamento.';
+     for(const booster of boosters.consumed||[]){const available=api.boosterQuantity(booster);m.costs.push({...item(booster,defs),detail:booster.boundToCharacter?'Vinculado ao personagem':'Consumível da forja',needed:1,available,remaining:available-1});}
+     if(m.chance<1){const failurePlus=boosters.failurePlus??api.failedRefinement(i);m.failure='Os custos são consumidos. A peça '+(failurePlus===i.plus?'permanece em':'volta para')+' +'+failurePlus+(boosters.protection?' com a proteção da Âncora de Kairoseki':'')+'.';}
+     if(boosters.successItem)m.notice=boosters.protectionItem?'Sucesso garantido pela Estrela. A Âncora é preservada.':'Sucesso garantido pela Estrela de Laugh Tale.';
+     else if(boosters.protectionItem&&!boosters.protection)m.notice='A Âncora é preservada: este nível já não regride em caso de falha.';
+     if(i.plus>=api.refinement.max)m.error='Este equipamento já atingiu o limite de refinamento.';
+    }
     else if(c.type==='imbue'){
-     m.title='Instalar pérola';m.acceptLabel='INSTALAR PÉROLA';const pi=s.inventory.find(x=>x.id===c.pearlItemId),p=api.pearlOf(pi,defs);if(!p||pi.locked||!Number.isInteger(c.socket)||c.socket<0||c.socket>=api.rarity[i.rarity].sockets||i.sockets[c.socket])m.error='Selecione uma pérola desbloqueada e um encaixe vazio válido.';else{m.transfer=true;m.costs=[{...item(pi,defs),needed:1,available:1,remaining:0}];m.result='Encaixe '+(c.socket+1)+' · +'+Number((p.percent*100).toFixed(2))+'% '+api.names[p.attribute];m.success='A pérola é transferida da mochila para o equipamento. Não é destruída.';m.notice='Instalação gratuita. A remoção posterior custa Berry.';}
+     m.title='Instalar pérola';m.acceptLabel='INSTALAR PÉROLA';const pi=s.inventory.find(x=>x.id===c.pearlItemId),p=api.pearlOf(pi,defs);if(!p||pi.locked||pi.boundToCharacter&&pi.boundToCharacter!==s.characterId||!Number.isInteger(c.socket)||c.socket<0||c.socket>=api.rarity[i.rarity].sockets||i.sockets[c.socket])m.error='Selecione uma pérola desbloqueada deste personagem e um encaixe vazio válido.';else{m.transfer=true;m.costs=[{...item(pi,defs),needed:1,available:1,remaining:0}];m.result='Encaixe '+(c.socket+1)+' · +'+Number((p.percent*100).toFixed(2))+'% '+api.names[p.attribute];m.success='A pérola é transferida da mochila para o equipamento. Não é destruída.';m.notice='Instalação gratuita. A remoção posterior custa Berry.'+(pi.boundToCharacter?' O equipamento não pode ser negociado enquanto esta pérola estiver instalada.':'');}
     }else if(c.type==='remove'){
      m.title='Remover pérola';m.acceptLabel='REMOVER PÉROLA';const p=api.pearlById[i.sockets?.[c.socket]];if(!p)m.error='A pérola não está mais neste encaixe.';else{cost({gold:api.removalCost(i,p)});m.result=p.name+' → mochila';m.success='O encaixe '+(c.socket+1)+' fica vazio. A pérola é devolvida, sem destruição.';if(s.inventory.length>=api.CAPACITY)m.error='Mochila cheia. Libere um espaço para receber a pérola.';}
     }else if(['reforge','reforgeLine'].includes(c.type)){
@@ -68,7 +78,7 @@
   if(c.expectedSeq!==s.forgeSeq)m.error='A Forja mudou. Reabra a operação para conferir a seleção.';
   if(m.costs.some(x=>x.available<x.needed))m.error='Recursos insuficientes para esta operação.';
   if(!Number.isFinite(s.gold)||!Number.isFinite(s.materials))m.error='Saldo inválido. Nenhum recurso será consumido.';
-  return finish(m,{command:c,seq:s.forgeSeq,classId:s.classId,target:i,materials:(c.itemIds||[]).map(id=>find(s,id)),pearl:find(s,c.pearlItemId),gold:s.gold,fragmentBalance:s.materials,capacity:s.inventory.length,fragments:api.weaponRecipe(c.type)?api.weaponFragments(s,api.weaponRecipe(c.type)):undefined,error:m.error});
+  return finish(m,{command:c,seq:s.forgeSeq,classId:s.classId,target:i,materials:(c.itemIds||[]).map(id=>find(s,id)),pearl:find(s,c.pearlItemId),successItem:find(s,c.successItemId),protectionItem:find(s,c.protectionItemId),gold:s.gold,fragmentBalance:s.materials,capacity:s.inventory.length,fragments:api.weaponRecipe(c.type)?api.weaponFragments(s,api.weaponRecipe(c.type)):undefined,error:m.error});
  }
  function formation(s,seq,defs,catalog){
   const api=root.MareBossDungeons,r=api.recipes.E,stacks=s.inventory.filter(i=>i.materialId==='akuma_fragment_e'&&i.boundToCharacter===s.characterId&&!i.locked),available=api.count(s,r.rank),def=defs.find(d=>d.materialId==='akuma_fragment_e');

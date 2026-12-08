@@ -34,7 +34,7 @@ test("server and original browser rules expose preserved original definitions an
   );
   assert.equal(server.items[187]?.id,"visual_completo_zoro");
   assert.equal(server.items[187]?.requiredClass,"sword");
-  assert.equal(server.items.length, 255);
+  assert.equal(server.items.length, 261);
   assert.equal(server.items[246]?.id,"visual_completo_luffy");
   assert.equal(server.items[247]?.id,"kairoseki-xp-boost");
   assert.equal(server.items[248]?.id,"kairoseki-drop-boost");
@@ -44,6 +44,7 @@ test("server and original browser rules expose preserved original definitions an
   assert.equal(server.items[252]?.id,"commander-coin");
   assert.equal(server.items[253]?.id,"reset-talents");
   assert.equal(server.items[254]?.id,"reset-attributes");
+  assert.deepEqual(server.items.slice(255).map(item=>item.id),['laugh-tale-star','kairoseki-anchor','berry-box-small','berry-box-large','daily-equipment-box','daily-epic-equipment-box']);
   assert.equal(server.items[228]?.id,"sword-fragment-kibarachi");
   assert.equal(server.items[229]?.id,"legendary_weapon_fragment");
   assert.equal(server.items.filter(item=>item.kind==="sword-collection").length,16);

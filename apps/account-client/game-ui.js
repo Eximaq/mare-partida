@@ -949,6 +949,7 @@
     const betaMode=document.documentElement?.dataset?.betaSupporter;
     const offers=profile&&mountOfferDock(profile,[$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')]);
     const disposeReferrals=offers&&mountReferrals(offers.dock,hooks.releaseKeys,client);
+    const dailyLogin=offers&&root.MareDailyLoginUI?.mount(offers.dock,hooks.releaseKeys,client);
     const attachBeta=()=>offers&&mountBetaAnnouncement(offers.dock,hooks.releaseKeys,client);
     let beta,disposed=false;
     if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if((offer?.enabled||offer?.order)&&!disposed)beta=attachBeta();}).catch(()=>{if(!disposed)beta=attachBeta();});
@@ -958,6 +959,7 @@
       disposed=true;
       beta?.dispose();
       disposeReferrals?.();
+      dailyLogin?.dispose();
       offers?.dispose();
     });
     let channelLabel;

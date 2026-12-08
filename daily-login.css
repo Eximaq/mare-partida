@@ -1,0 +1,98 @@
+/* Existing glass, gold and inventory silhouettes; the final day gets extra room. */
+#dailyLoginToggle { gap: 5px; }
+#dailyLoginToggle > img { width: 22px; height: 22px; flex: none; object-fit: contain; image-rendering: pixelated; }
+#dailyLoginToggle .referral-label { min-width: 0; }
+#dailyLoginToggle .hud-notification-badge.referral-badge { background: #ef615b; }
+#dailyLoginDialog {
+ box-sizing: border-box; width: min(900px,calc(100dvw - 24px)); max-height: calc(100dvh - 24px);
+ padding: 0; overflow: hidden; border: 1px solid var(--glass-line,#a48742);
+ border-radius: 12px; color: var(--glass-text,#eee9dd); background: var(--glass-surface,rgba(14,18,19,.97));
+ box-shadow: var(--glass-shadow,0 18px 55px #000b); backdrop-filter: blur(12px);
+ font: 400 14px/1.45 var(--glass-type,Inter,system-ui,sans-serif); color-scheme: dark;
+}
+#dailyLoginDialog[open] { display: flex; flex-direction: column; }
+#dailyLoginDialog::backdrop { background: #06090c80; backdrop-filter: blur(2px); }
+.daily-login-heading { display: flex; align-items: center; justify-content: space-between; flex: none; gap: 12px; padding: 16px 20px 13px; border-bottom: 1px solid #a58b4738; }
+.daily-login-heading h2 { margin: 0; color: #e8d9ac; font: 750 23px/1.2 var(--kaizoku-window-heading,Inter,system-ui,sans-serif); letter-spacing: -.02em; }
+.daily-login-heading p { margin: 4px 0 0; font-size: 13px; color: #b7bdc0; }
+.daily-login-scroll { min-height: 0; padding: 14px 20px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.daily-login-week { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; color: #c2c4c5; font-size: 12px; }
+.daily-login-week b { color: #e8d9ac; font-variant-numeric: tabular-nums; }
+.daily-login-playtime { margin: 12px 0 16px; padding: 10px 13px; border: 1px solid #c2a05545; background: #05090b52; border-radius: 6px; }
+.daily-login-playtime > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+.daily-login-playtime strong { font-size: 14px; color: #edda9c; }
+.daily-login-playtime span { color: #e8e6de; font-size: 12px; font-variant-numeric: tabular-nums; }
+.daily-login-playtime progress { display: block; appearance: none; width: 100%; height: 7px; margin: 8px 0; overflow: hidden; border: 0; border-radius: 5px; background: #33352e; accent-color: #d4b15b; }
+.daily-login-playtime progress::-webkit-progress-bar { background: #33352e; }
+.daily-login-playtime progress::-webkit-progress-value { background: linear-gradient(90deg,#a47e38,#e6cc83); border-radius: 5px; }
+.daily-login-playtime progress::-moz-progress-bar { background: #d4b15b; }
+.daily-login-playtime p { margin: 0; font-size: 11px; color: #aeb8bb; }
+.daily-login-rewards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) minmax(174px,1.12fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.daily-login-card { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 10px 8px 8px; border: 1px solid #8d784a7d; border-radius: 7px; background: linear-gradient(145deg,#ffffff04,#00000026); text-align: center; }
+.daily-login-card > header { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; width: 100%; margin-bottom: 9px; }
+.daily-login-card > header strong { color: #ebd79c; font-size: 14px; }
+.daily-login-card > header span { color: #9ea9ad; font-size: 10px; }
+.daily-login-item { position: relative; display: grid; place-items: center; flex: none; width: 62px; height: 62px; padding: 4px; box-sizing: border-box; border: 2px solid #79796e; border-radius: 7px; background: #050a0cb8; box-shadow: inset 0 0 0 1px #0009; }
+.daily-login-item.rarity-uncommon { border-color: #6baf6b; }
+.daily-login-item.rarity-rare { border-color: #63b6e6; }
+.daily-login-item.rarity-epic { border-color: #b98ae3; }
+.daily-login-item.rarity-legendary { border-color: #e5ba5d; }
+.daily-login-item img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.daily-login-quantity { position: absolute; right: 3px; bottom: 0; font-size: 11px; font-weight: 800; color: #fff4cf; text-shadow: 0 1px 3px #000,0 0 4px #000; }
+.daily-login-check { display: none; position: absolute; inset: 0; place-items: center; color: #8ee3ad; background: #08170cb0; font-size: 35px; font-weight: 800; }
+.daily-login-card h3 { margin: 8px 0 3px; color: #f3eee2; font: 700 13px/1.28 var(--glass-type,Inter,system-ui,sans-serif); text-wrap: balance; }
+.daily-login-card p { margin: 0; color: #c5c9cb; font-size: 11px; line-height: 1.35; }
+.daily-login-card > small { margin: 4px 0 8px; color: #a6b0b6; font-size: 10px; }
+.daily-login-card > .daily-login-binding { color: #d6c18d; }
+.daily-login-state { width: 100%; margin-top: auto; padding-top: 7px; border-top: 1px solid #ffffff12; color: #99a4aa; font-size: 10px; font-weight: 650; }
+.daily-login-card[data-state=today],.daily-login-card[data-state=available] { border-color: #e4c471; box-shadow: inset 0 0 0 1px #d8b55c32; background: linear-gradient(150deg,#c5a14d15,#00000026); }
+.daily-login-card[data-state=today] .daily-login-state { color: #efd69a; }
+.daily-login-card[data-state=available] .daily-login-state { color: #8fe3b1; }
+.daily-login-card[data-state=claimed] { border-color: #5b8c6e; }
+.daily-login-card[data-state=claimed] .daily-login-check { display: grid; }
+.daily-login-card[data-state=claimed] .daily-login-state { color: #8ed6a7; }
+.daily-login-card[data-state=missed] .daily-login-item { filter: saturate(.3); opacity: .6; }
+.daily-login-finale { grid-column: 4; grid-row: 1 / span 2; justify-content: center; border-color: #a786cc; background: radial-gradient(ellipse at 50% 42%,#9d6fc12c,transparent 75%),#090c1352; }
+.daily-login-finale > header { position: absolute; top: 12px; left: 12px; width: calc(100% - 24px); }
+.daily-login-finale .daily-login-item { width: 110px; height: 110px; margin-top: 33px; }
+.daily-login-finale h3 { margin-top: 18px; font-size: 18px; color: #dec5f5; }
+.daily-login-finale p { margin-top: 5px; font-size: 12px; }
+.daily-login-finale > small { margin-top: 9px; }
+.daily-login-finale .daily-login-state { margin-top: auto; }
+.daily-login-rules { margin: 13px 0 0; color: #9facb2; font-size: 11px; line-height: 1.5; }
+.daily-login-footer { display: flex; align-items: center; justify-content: space-between; flex: none; gap: 12px; padding: 12px 20px; border-top: 1px solid #a58b4738; background: #080d0eb8; }
+.daily-login-footer p { margin: 0; color: #c6cccb; font-size: 12px; }
+#dailyLoginDialog .dialog-button { flex: none; min-height: 42px; margin: 0; padding: 10px 17px; border: 1px solid #d7ba69; border-image: none; border-radius: 6px; background: linear-gradient(#483e25,#2b281b); box-shadow: inset 0 0 0 1px #c9a85525; color: #ffebae; font: 700 13px/1.25 var(--glass-type,Inter,system-ui,sans-serif); text-transform: none; touch-action: manipulation; }
+#dailyLoginDialog .dialog-button:hover:not(:disabled) { background: #53462b; border-color: #ffe19a; }
+#dailyLoginDialog .dialog-button:disabled { border-color: #6b6d615c; background: #242820; color: #939d92; cursor: not-allowed; }
+#dailyLoginDialog :focus-visible { outline: 2px solid #f3d58f; outline-offset: 3px; }
+@media (max-width: 760px) {
+ #dailyLoginToggle { gap: 3px; padding-inline: 5px; }
+ #dailyLoginToggle > img { width: 18px; height: 18px; }
+ #dailyLoginToggle .referral-label { font-size: 11px; line-height: 1.1; }
+ .daily-login-heading { padding: 12px 14px 10px; }
+ .daily-login-heading h2 { font-size: 20px; }
+ .daily-login-scroll { padding: 12px 14px; }
+ .daily-login-rewards { grid-template-columns: repeat(3,minmax(0,1fr)); }
+ .daily-login-finale { grid-column: 1 / -1; grid-row: auto; display: grid; grid-template-columns: 82px minmax(0,1fr); column-gap: 12px; text-align: left; align-items: center; padding: 12px; }
+ .daily-login-finale > header { position: static; width: auto; grid-column: 1 / -1; }
+ .daily-login-finale .daily-login-item { grid-column: 1; grid-row: 2 / span 4; width: 78px; height: 78px; margin: 0; }
+ .daily-login-finale h3 { grid-column: 2; margin: 0 0 4px; font-size: 15px; }
+ .daily-login-finale p,.daily-login-finale > small,.daily-login-finale .daily-login-state { grid-column: 2; margin: 0; }
+ .daily-login-finale .daily-login-state { margin-top: 6px; }
+ .daily-login-footer { padding: 10px 14px; }
+}
+@media (max-width: 520px) {
+ #dailyLoginDialog { width: calc(100dvw - 16px); max-height: calc(100dvh - 16px); }
+ .daily-login-heading p { max-width: 240px; font-size: 11px; }
+ .daily-login-rewards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+ .daily-login-card { padding-inline: 8px; }
+ .daily-login-footer { align-items: stretch; flex-direction: column; gap: 8px; }
+ .daily-login-footer p { font-size: 11px; }
+ #dailyLoginDialog .dialog-button { width: 100%; min-height: 44px; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+ .daily-login-heading { padding-block: 6px; }
+ .daily-login-heading p { display: none; }
+ .daily-login-footer { padding-block: 7px; }
+}

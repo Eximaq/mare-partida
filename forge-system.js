@@ -156,7 +156,7 @@
   function normalizeItem(original,defs,random=null){
     const item=clone(original),def=defs[item.def];if(!def)return item;
     if(def.kind==='visual-completo'||def.type==='akuma_no_mi'||item.type==='akuma_no_mi')return item;
-    if(['pearl-box','epic-equipment-box','haki-book','haki-fragment','akuma-fragment','weapon-fragment','sword-fragment'].includes(def.kind))return item;
+    if(['pearl-box','epic-equipment-box','haki-book','haki-fragment','akuma-fragment','weapon-fragment','sword-fragment','forge-booster','berry-box','equipment-box'].includes(def.kind))return item;
     if(isPearl(item,defs)){const p=pearlOf(item,defs);if(p)item.pearlId=p.id;item.forgeVersion=VERSION;return item;}
     if(hasDurability(item,defs))item.durability=durabilityOf(item);
     const fixedRarityUpgrade=def.fixedRarity&&rarity[def.rarity]&&item.rarity!==def.rarity;
@@ -168,6 +168,7 @@
     if(!Array.isArray(item.sockets))item.sockets=Array(rarity[item.rarity].sockets).fill(null);
     // Never truncate saved sockets or reroll existing extras on load.
     while(item.sockets.length<rarity[item.rarity].sockets)item.sockets.push(null);
+    if(Array.isArray(item.socketBindings))while(item.socketBindings.length<item.sockets.length)item.socketBindings.push(null);
     if(!item.generation){item.potential=null;item.generation={version:0,family:'legacy',source:'legacy',nativeRarity:null};}
     item.reforgeAttempts=int(item.reforgeAttempts);item.forgeVersion=VERSION;return item;
   }
@@ -226,6 +227,28 @@
   }
   const upgradeChance=item=>refinement.chances[int(item.plus)]||0;
   const failedRefinement=item=>Math.max(0,int(item.plus)-(int(item.plus)>=5?1:0));
+  const boosterQuantity=item=>item?.quantity??item?.qty??1;
+  const ownsItem=(g,item)=>!!item&&(!item.boundToCharacter||item.boundToCharacter===g.characterId)&&
+    (item.binding!=='character'||!!item.boundToCharacter&&item.boundToCharacter===g.characterId);
+  function boosterItems(g,effect,defs){
+    return (g.inventory||[]).filter(i=>defs[i.def]?.kind==='forge-booster'&&defs[i.def].forgeEffect===effect&&
+      !i.locked&&!i.reserved&&!g.reservedItemIds?.includes(i.id)&&ownsItem(g,i)&&
+      Number.isSafeInteger(boosterQuantity(i))&&boosterQuantity(i)>0);
+  }
+  function boosterPlan(g,item,command,defs){
+    const selected={};
+    for(const [effect,key] of [['success','successItemId'],['protection','protectionItemId']]){
+      if(command[key]===undefined||command[key]==='')continue;
+      const found=boosterItems(g,effect,defs).find(i=>i.id===command[key]);
+      if(!found)return {error:effect==='success'?'A Estrela de Laugh Tale selecionada não está disponível.':'A Âncora de Kairoseki selecionada não está disponível.'};
+      selected[effect]=found;
+    }
+    const chance=selected.success?1:upgradeChance(item);
+    const protection=!!selected.protection&&chance<1&&failedRefinement(item)<item.plus;
+    return {successItem:selected.success||null,protectionItem:selected.protection||null,chance,
+      failurePlus:protection?item.plus:failedRefinement(item),protection,
+      consumed:[selected.success,protection?selected.protection:null].filter(Boolean)};
+  }
   function dismantleReturn(item,g,defs){
     if(!isGear(item,defs)||item.locked||item.reserved||g.reservedItemIds?.includes(item.id)
        ||item.dismantlable===false||defs[item.def].dismantlable===false
@@ -267,7 +290,7 @@
   function pearlFusion(g,ids,defs){
     if(!Array.isArray(ids)||ids.length!==5||new Set(ids).size!==5)return {error:'Preencha os cinco slots com unidades diferentes.'};
     const items=ids.map(id=>g.inventory.find(i=>i.id===id));
-    if(items.some(i=>!i||i.locked||!pearlOf(i,defs)))return {error:'Use somente pérolas da mochila e desbloqueadas.'};
+    if(items.some(i=>!i||i.locked||!ownsItem(g,i)||!pearlOf(i,defs)))return {error:'Use somente pérolas disponíveis deste personagem e desbloqueadas.'};
     const pearl=pearlOf(items[0],defs);
     if(items.some(i=>pearlOf(i,defs).id!==pearl.id))return {error:'As cinco pérolas precisam ter o mesmo atributo e nível.'};
     if(pearl.level>=5)return {error:'Nv.5 é o limite de fusão.'};
@@ -291,9 +314,9 @@
     const g=repairing?clone(original):migrate(original,defs),item=find(g,command.itemId);let result,cost;
     g.forgeSeq=int(g.forgeSeq);
     g.forgeHistory??=[];
-    const requireItem=()=>isGear(item,defs)&&!item.locked;
+    const requireItem=()=>isGear(item,defs)&&!item.locked&&ownsItem(g,item);
     function pay(price){if(!Object.values(price).every(n=>Number.isSafeInteger(n)&&n>=0))return false;if(!Number.isFinite(g.gold)||g.gold<price.gold||!Number.isFinite(g.materials)||g.materials<(price.materials||0))return false;g.gold-=price.gold;g.materials-=price.materials||0;return true;}
-    function pearlItem(id){const def=defs.findIndex(d=>d.pearlId===id);if(def<0)throw Error('Pérola ausente do catálogo');let suffix=0,newId;do{newId=`forge-${g.forgeSeq+1}-${suffix++}`;}while(find(g,newId));return {id:newId,def,pearlId:id,level:1,plus:0,locked:false,obtainedAt:int(now),forgeVersion:VERSION};}
+    function pearlItem(id,owner){const def=defs.findIndex(d=>d.pearlId===id);if(def<0)throw Error('Pérola ausente do catálogo');let suffix=0,newId;do{newId=`forge-${g.forgeSeq+1}-${suffix++}`;}while(find(g,newId));return {id:newId,def,pearlId:id,level:1,plus:0,locked:false,obtainedAt:int(now),forgeVersion:VERSION,...(owner?{binding:'character',boundToCharacter:owner}:{})};}
     try{
       if(repairing){
         const plan=repairPlan(g,type,command.itemId,defs);
@@ -321,22 +344,38 @@
         result={type,success:true,itemIds:[...ids],fragments:plan.total,
           message:plan.items.length+' equipamento(s) desmontado(s). Fragmento de Item recebido: '+plan.total+'.'};
       }else if(type==='upgrade'){
-        if(!requireItem()||item.plus>=refinement.max)return fail('Selecione um equipamento desbloqueado abaixo de +20.');cost=upgradeCost(item);if(!pay(cost))return fail('Recursos insuficientes.');const before=item.plus,success=before<refinement.guaranteed||draw(random)<upgradeChance(item);item.plus=success?before+1:failedRefinement(item);
-        result={type,success,before,after:item.plus,cost,message:success?`Aprimoramento concluído: +${item.plus}.`:before===item.plus?`Falha: equipamento preservado em +${item.plus}.`:`Falha: o aprimoramento voltou de +${before} para +${item.plus}.`};
+        if(!requireItem()||item.plus>=refinement.max)return fail('Selecione um equipamento desbloqueado abaixo de +20.');
+        const boosters=boosterPlan(g,item,command,defs);if(boosters.error)return fail(boosters.error);
+        cost=upgradeCost(item);if(!pay(cost))return fail('Recursos insuficientes.');
+        const before=item.plus,success=boosters.chance===1||draw(random)<boosters.chance;
+        item.plus=success?before+1:boosters.failurePlus;
+        for(const booster of boosters.consumed){
+          const left=boosterQuantity(booster)-1;
+          if(!left)g.inventory=g.inventory.filter(i=>i.id!==booster.id);
+          else{delete booster.quantity;booster.qty=left;}
+        }
+        result={type,success,before,after:item.plus,cost,chance:boosters.chance,
+          consumedBoosters:boosters.consumed.map(i=>({itemId:i.id,def:i.def,quantity:1})),protected:boosters.protection,
+          message:success?`Aprimoramento concluído: +${item.plus}.`:before===item.plus?`Falha: equipamento preservado em +${item.plus}${boosters.protection?' pela Âncora de Kairoseki':''}.`:`Falha: o aprimoramento voltou de +${before} para +${item.plus}.`};
       }else if(type==='imbue'){
         const pearl=g.inventory.find(i=>i.id===command.pearlItemId),p=pearlOf(pearl,defs),socket=command.socket;
         if(!requireItem()||!Number.isInteger(socket)||socket<0||socket>=rarity[item.rarity].sockets||item.sockets[socket]!==null)return fail('Escolha um socket livre.');
-        if(!p||pearl.locked)return fail('Escolha uma pérola disponível e desbloqueada.');
-        g.inventory=g.inventory.filter(i=>i.id!==pearl.id);item.sockets[socket]=p.id;result={type,success:true,message:`${p.name} instalada no socket ${socket+1}.`};
+        if(!p||pearl.locked||!ownsItem(g,pearl))return fail('Escolha uma pérola disponível deste personagem e desbloqueada.');
+        if(!Array.isArray(item.socketBindings))item.socketBindings=item.sockets.map(id=>id?g.characterId||null:null);
+        g.inventory=g.inventory.filter(i=>i.id!==pearl.id);item.sockets[socket]=p.id;
+        item.socketBindings[socket]=pearl.boundToCharacter||null;
+        result={type,success:true,message:`${p.name} instalada no socket ${socket+1}.`};
       }else if(type==='remove'){
         const socket=command.socket,p=pearlById[item?.sockets?.[socket]];
         if(!requireItem()||!Number.isInteger(socket)||socket<0||socket>=item.sockets.length||!p)return fail('Escolha um socket ocupado.');
+        const pearlOwner=Array.isArray(item.socketBindings)?item.socketBindings[socket]:g.characterId;
+        if(pearlOwner&&pearlOwner!==g.characterId)return fail('A pérola pertence a outro personagem.');
         if(g.inventory.length>=CAPACITY)return fail('Libere um espaço na mochila antes de remover a pérola.');cost={gold:removalCost(item,p)};if(!pay(cost))return fail('Berry insuficientes.');
-        g.inventory.push(pearlItem(p.id));item.sockets[socket]=null;result={type,success:true,cost,message:`${p.name} devolvida à mochila.`};
+        g.inventory.push(pearlItem(p.id,pearlOwner));item.sockets[socket]=null;if(item.socketBindings)item.socketBindings[socket]=null;result={type,success:true,cost,message:`${p.name} devolvida à mochila.`};
       }else if(type==='fuse'){
         const plan=pearlFusion(g,command.itemIds,defs);if(plan.error)return fail(plan.error);const p=plan.pearl;
         cost={gold:plan.gold};if(!pay(cost))return fail('Berry insuficientes.');const ids=new Set(command.itemIds);g.inventory=g.inventory.filter(i=>!ids.has(i.id));
-        const success=draw(random)<plan.chance,next=pearls.find(q=>q.attribute===p.attribute&&q.level===p.level+1);if(success)g.inventory.push(pearlItem(next.id));result={type,success,cost,message:success?`Fusão concluída: ${next.name}.`:'Fusão falhou. As cinco pérolas e os Berry foram consumidos.'};
+        const success=draw(random)<plan.chance,next=pearls.find(q=>q.attribute===p.attribute&&q.level===p.level+1),owner=plan.items.find(i=>i.boundToCharacter)?.boundToCharacter;if(success)g.inventory.push(pearlItem(next.id,owner));result={type,success,cost,message:success?`Fusão concluída: ${next.name}.`:'Fusão falhou. As cinco pérolas e os Berry foram consumidos.'};
       }else if(type==='fuseEquipment'){
         const plan=equipmentFusion(g,command.itemIds,command.slot,defs);if(plan.error)return fail(plan.error);cost=plan.cost;if(!pay(cost))return fail('Recursos insuficientes.');
         const ids=new Set(command.itemIds);g.inventory=g.inventory.filter(i=>!ids.has(i.id));let suffix=0,id;do{id=`forge-gear-${g.forgeSeq+1}-${suffix++}`;}while(find(g,id));
@@ -353,5 +392,5 @@
     }catch(error){return fail('A operação não foi concluída; nenhum recurso foi consumido.');}
   }
   function assertBudget(g){if(!Number.isFinite(g.gold)||!Number.isFinite(g.materials)||g.gold<0||g.materials<0||g.inventory.length>CAPACITY)throw Error('Saldo inválido');const ids=allGear(g).map(i=>i.id);if(new Set(ids).size!==ids.length)throw Error('IDs duplicados');}
-  const api={hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
+  const api={hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

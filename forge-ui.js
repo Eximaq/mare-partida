@@ -100,7 +100,21 @@
     const header=item?`<div class="forge2-item-head">${icon(item.def,definition.name)}<div><h3 style="color:${r.color}">${E(F.gearName(item,defs))}</h3><span style="color:${r.color}">${r.name} · ${item.locked?'Bloqueado':game.inventory.some(i=>i.id===item.id)?'Mochila':'Equipado'}</span></div></div>${root.MareTooltips.potentialHTML({...item,gear:true})}<div class="forge2-current"><span>${uiGlyph("attack")}<small>ATQ</small><b>${fmt(F.itemStats(item,defs).attack)}</b></span><span>${uiGlyph("shield")}<small>DEF</small><b>${fmt(F.itemStats(item,defs).defense)}</b></span><span>${uiGlyph("heart")}<small>VIDA</small><b>${fmt(F.itemStats(item,defs).hp)}</b></span><span>${uiGlyph("imbue")}<small>Encaixes</small><b>${item.sockets.filter(Boolean).length}/${item.sockets.length}</b></span></div>`:'<p class="forge2-empty-note">Selecione um equipamento no grid.</p>';
     let operation='',left=gearSelection,comparison='';
     if(ui.tab==='upgrade'&&item){const c=F.upgradeCost(item),max=item.plus>=F.refinement.max;
-      const chance=Math.round(F.upgradeChance(item)*100);
+      for(const [effect,key] of [['success','successItemId'],['protection','protectionItemId']])if(ui[key]&&!F.boosterItems(game,effect,defs).some(i=>i.id===ui[key]))ui[key]='';
+      const boosters=F.boosterPlan(game,item,ui,defs),chance=Math.round(boosters.chance*100);
+      const boosterSlot=(effect,key,fallback,benefit,description)=>{
+        const available=F.boosterItems(game,effect,defs),selected=available.find(i=>i.id===ui[key]),def=defs.find(d=>d.kind==='forge-booster'&&d.forgeEffect===effect),name=def?.name||fallback;
+        const stock=available.reduce((sum,i)=>sum+F.boosterQuantity(i),0),helpId='forge-booster-help-'+effect;
+        return `<div class="forge-upgrade-booster"><div class="forge-booster-frame">
+          <button type="button" class="forge2-tile forge-booster-slot ${selected?'selected':'empty'}" data-forge-booster="${effect}" aria-pressed="${!!selected}" aria-label="${E(name)}: ${selected?'remover da tentativa':stock?'adicionar à tentativa':'nenhuma unidade disponível'}" style="--item-rarity:${F.rarity[def?.rarity]?.color||'#d8c18a'}" ${!stock?'disabled':''}>
+            ${selected?icon(selected.def,name):emptySlot}${selected?'<span class="forge-booster-remove" aria-hidden="true">×</span>':''}
+          </button>
+          <details class="forge-booster-help"><summary aria-label="O que faz ${E(name)}?" aria-describedby="${helpId}">?</summary><div class="forge-booster-tooltip" id="${helpId}" role="tooltip"><strong>${E(name)}</strong><p>${E(description)}</p><p>${stock?'Clique no slot para adicionar ou remover.':'Obtenha este item no login diário.'}</p></div></details>
+        </div><div class="forge-booster-copy"><strong>${E(name)}</strong><span>${E(benefit)}</span><small>${stock?fmt(stock)+(stock===1?' disponível':' disponíveis'):'Sem unidades'}</small></div></div>`;
+      };
+      const boosterNotice=boosters.successItem?(boosters.protectionItem?'1 Estrela será consumida. Âncora preservada.':'1 Estrela será consumida nesta tentativa.'):
+        boosters.protection?'1 Âncora será consumida nesta tentativa.':boosters.protectionItem?'Âncora preservada: este nível não regride.':'O uso destes itens é opcional.';
+      const supplements=`<section class="forge-upgrade-supplements" aria-label="Itens de aprimoramento"><div class="forge-booster-slots">${boosterSlot('success','successItemId','Estrela de Laugh Tale','100% de sucesso','Garante 100% de chance de sucesso no aprimoramento. Uma unidade é consumida ao confirmar a tentativa.')}${boosterSlot('protection','protectionItemId','Âncora de Kairoseki','Protege o aprimoramento','Impede que uma falha reduza o aprimoramento atual. Uma unidade é consumida por tentativa protegida. Com a Estrela, a Âncora é preservada.')}</div><p class="forge-booster-note">${E(boosterNotice)}</p></section>`;
       comparison=preview({...item,plus:max?item.plus:item.plus+1});
       operation=`<div class="forge-upgrade-summary"><div class="forge-upgrade-overview"><div class="forge-upgrade-item">${header}</div>
         <div class="forge2-refinement">
@@ -120,10 +134,10 @@
             </div>
           </div>
         </div>
-        ${comparison}</div>
+        <div class="forge-upgrade-side">${comparison}${supplements}</div></div>
         <footer class="forge-upgrade-actions"><div class="forge-upgrade-resources">${max?'':costs(c)}
         <div class="forge2-chance"><span>Chance de sucesso</span><strong>${max?'Máximo':chance+'%'}</strong></div></div>
-        ${!max&&chance<100?`<p class="forge2-risk">A falha consome os materiais e ${F.failedRefinement(item)===item.plus?'mantém':'volta para'} +${F.failedRefinement(item)}.</p>`:''}
+        ${!max&&chance<100?`<p class="forge2-risk">A falha consome os materiais e ${boosters.failurePlus===item.plus?'mantém':'volta para'} +${boosters.failurePlus}${boosters.protection?' com a Âncora':''}.</p>`:''}
         ${action('upgrade','APRIMORAR EQUIPAMENTO',item.locked?'Desbloqueie este equipamento no inventário.':max?'Limite +20 atingido.':unavailable(c))}</footer></div>`;
     }
     if(ui.tab==='imbue'&&item){const chosen=game.inventory.find(i=>i.id===ui.pearlItemId&&!i.locked),p=F.pearlOf(chosen,defs),free=Number.isInteger(ui.socket)&&ui.socket>=0&&ui.socket<r.sockets&&item.sockets[ui.socket]===null;

@@ -33,6 +33,16 @@ test("login, control and journey work with minimum grants, with narrow economic 
       url.password = password;
       const runtime = new pg.Pool({ connectionString: url.toString(), max: 4 });
       try {
+        // Fresh runtime roles receive the same savings surface as roles that
+        // already existed during migration 0110, without raw economic writes.
+        assert.equal((await runtime.query('SELECT reserve::text FROM mare_game.kairoseki_bank WHERE singleton')).rows[0].reserve,'0');
+        assert.equal((await runtime.query('SELECT mare_game.savings_sweep(20) processed')).rows[0].processed,0);
+        await assert.rejects(runtime.query('SELECT mare_game.market_savings($1,$2)',[randomUUID(),JSON.stringify({kind:'invalid',amount:1})]),{message:'market_invalid_amount'});
+        for(const sql of ['UPDATE mare_game.kairoseki_bank SET reserve=1',
+          'DELETE FROM mare_game.savings_lots',
+          "SELECT mare_game.credit_confirmed_kairoseki('fixture',gen_random_uuid(),1)",
+          'SELECT mare_game.savings_accrue(gen_random_uuid(),clock_timestamp())',
+          'SELECT mare_game.savings_lock(gen_random_uuid())'])await assert.rejects(runtime.query(sql),{code:'42501'});
         const service = new AuthService({
           pool: runtime,
           provider,

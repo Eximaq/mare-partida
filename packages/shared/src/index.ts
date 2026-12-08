@@ -32,3 +32,4 @@ export * from './schemas/weekly-boss.js';
 
 export * from './schemas/god-valley.js';
 export * from './schemas/coliseu.js';
+export * from './schemas/daily-login.js';
