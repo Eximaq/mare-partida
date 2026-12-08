@@ -464,12 +464,14 @@
       const lanes = [anchor.left, Math.min(anchor.right, edge) - size.width, gutter, edge - size.width];
       const options = lanes.filter(left => left >= gutter && left < anchor.right)
         .map(left => belowObstacles(left, below)).sort((a, b) => a.top - b.top);
-      if (side.bottom <= anchor.bottom) options.unshift(side);
+      options.unshift(side);
       const fit = options.find(p => p.left >= gutter && p.top >= gutter && p.right <= edge && p.bottom <= floor);
       dock.classList.toggle('beta-unplaced', !fit);
       if (fit) {
-        dock.style.left = fit.left+'px';
-        dock.style.top = fit.top+'px';
+        // The collision checks use viewport pixels, while CSS offsets inherit HUD zoom.
+        const scale = globalThis.MareUI?.hudScaleFor(dock) || 1;
+        dock.style.left = fit.left / scale + 'px';
+        dock.style.top = fit.top / scale + 'px';
       }
     }
     const observer = new ResizeObserver(position);

@@ -66,10 +66,35 @@ const root=path.resolve(__dirname,'..');
    const listeners=new Set(),snapshot=MareDailyLogin.snapshot(Date.parse('2026-12-09T18:00:00Z'),[{dayKey:'2026-12-07',claimed:true},{dayKey:'2026-12-08',claimed:true},{dayKey:'2026-12-09',playedMs:10800000}]);
    window.__dailyClient={available:true,controlled:true,busy:false,pending:null,data:{character:{id:__rewardQA.game.characterId},online:{dailyLogin:snapshot}},subscribe(fn){listeners.add(fn);fn();return()=>listeners.delete(fn);},async read(){for(const fn of listeners)fn();},async api(){return {registered:0,qualified:0,claimed:[],link:'https://example.invalid/referral'};},async command(){throw Error('No live daily claims in visual QA');}};
    window.__rewardDock=__mountRewardDock(document.querySelector('.topbar.nautical-profile'),['mainMenu','targetHud','huntXpTracker','floatingChat','hudUtilities','chatCornerToggle','floatingExpedition','journeyToggle'].map(id=>document.getElementById(id)).concat([document.querySelector('.map-label'),document.querySelector('.action-panel')]));
+   const beta=document.createElement('button');
+   beta.id='betaAnnouncementToggle';
+   beta.textContent='Beta';
+   __rewardDock.dock.prepend(beta);
    window.__referralDispose=__mountReferrals(__rewardDock.dock,()=>{},__dailyClient);
    window.__loginUI=MareDailyLoginUI.mount(__rewardDock.dock,()=>{},__dailyClient);
   });
   await page.locator('#dailyLoginToggle').waitFor({state:'visible'});
+  const measureDock=()=>page.evaluate(()=>{
+   const profile=document.querySelector('.topbar.nautical-profile').getBoundingClientRect();
+   const dock=document.getElementById('cobyOfferDock').getBoundingClientRect();
+   const toggle=document.getElementById('dailyLoginToggle'),label=toggle.querySelector('.referral-label');
+   const text=document.createRange();text.selectNodeContents(label);
+   const textBox=text.getBoundingClientRect(),toggleBox=toggle.getBoundingClientRect();
+   return {profile:profile.toJSON(),dock:dock.toJSON(),
+    labelFits:text.getClientRects().length===1&&textBox.left>=toggleBox.left&&textBox.right<=toggleBox.right};
+  });
+  for(const [width,height] of [[1440,900],[390,844],[320,740],[844,390]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const {profile,dock,labelFits}=await measureDock();
+   const gap=4;
+   assert.ok(dock.left>=gap-1&&dock.right<=width-gap+1&&dock.top>=gap-1&&dock.bottom<=height-gap+1,
+    'offer buttons fit at '+width+': '+JSON.stringify(dock));
+   assert.ok(dock.left>=profile.right+gap-1||dock.top>=profile.bottom+gap-1,
+    'offer buttons leave a gap beside or below the portrait at '+width+': '+JSON.stringify({profile,dock}));
+   assert.ok(labelFits,'the daily-login label stays on one line inside its button at '+width);
+  }
+  await page.setViewportSize({width:1440,height:900});
   const top=await page.locator('#referralToggle').boundingBox(),below=await page.locator('#dailyLoginToggle').boundingBox();
   assert.ok(below.y>=top.y+top.height&&Math.abs(top.x-below.x)<1,'Daily login is immediately below Indicar in its real dock');
   assert.ok(Math.abs(top.width-below.width)<1&&Math.abs(top.height-below.height)<1,'Companion buttons share the existing dimensions');

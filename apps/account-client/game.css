@@ -57,6 +57,7 @@ body.online-game #devLauncher { display:none!important; }
   cursor: pointer;
   touch-action: manipulation;
 }
+#app.hud-nautical .coby-offer-dock.beta-offer-dock { gap: 4px; }
 .beta-offer-dock.beta-unplaced { visibility: hidden; }
 #betaAnnouncementToggle img {
   display: block;
@@ -68,11 +69,8 @@ body.online-game #devLauncher { display:none!important; }
 #betaAnnouncementToggle:focus-visible,
 #betaAnnouncementDialog .beta-close:focus-visible { outline: 2px solid #f7d28b; outline-offset: 2px; }
 @media (max-width: 760px) {
-  .beta-offer-dock { --promotion-width: 96px; }
+  .beta-offer-dock { --promotion-width: 104px; }
   #betaAnnouncementToggle { height: 32px; }
-}
-@media (max-width: 350px) {
-  .beta-offer-dock { --promotion-width: 72px; }
 }
 #betaAnnouncementDialog {
   --beta-art-size: min(860px, calc(100dvw - 24px), calc(100dvh - 90px));
