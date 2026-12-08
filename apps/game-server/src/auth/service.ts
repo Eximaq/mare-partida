@@ -37,6 +37,7 @@ import {readAchievements} from '../characters/achievements.js';
 import {readTalents} from '../characters/talents.js';
 import {readWorld,stopWorld} from '../characters/world.js';
 import {readContracts} from '../characters/contracts.js';
+import {heartbeatDailyLogin,readDailyLogin,startDailyLoginPresence} from '../characters/daily-login.js';
 import {readBattle,pauseBattle} from '../characters/battle.js';
 import {readOriginalInventory} from '../gameplay/inventory.js';
 import {getGameCatalog} from "../gameplay/catalog.js";
@@ -533,7 +534,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2,backgroundPresence:true}, ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2,backgroundPresence:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(
@@ -634,6 +635,7 @@ export class AuthService {
         [id, row.id, digest(control), epoch + 1],
       );
       await ensureLobbyChannel(client,id);
+      await startDailyLoginPresence(client,id,epoch+1);
       return { epoch: epoch + 1, token: control, leaseSeconds: 120 };
     });
   }
@@ -653,7 +655,8 @@ export class AuthService {
       );
       if (!result.rowCount) return new AuthFault(409, "control_conflict");
       if(control.background!==true)await renewLobbyChannel(client,id);
-      return { epoch: control.epoch, leaseSeconds: 120 };
+      const dailyLogin=await heartbeatDailyLogin(client,id,control.epoch);
+      return { epoch: control.epoch, leaseSeconds: 120, ...(dailyLogin?{dailyLogin}:{}) };
     });
   }
   async logout(token: string, scope: "local" | "all") {

@@ -251,6 +251,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Forge support items and bound Impel rewards preserve all combat state from
+ // main #477: no attack, cooldown, reward receipt or encounter is restarted.
+ if(b.rulesHash==='e381bc33173cd106bc6543b1d0ef6ae68043d30ba5cd84c7896c7ccd88ab2b94'){b.rulesHash=rulesHash;return;}
  // This release adds presentation metadata without changing combat rules.
  // Preserve the exact deployed #470 state, including in-flight attacks/receipts.
  if(b.rulesHash==='fe6754cb5f62e47b4942337244639b0c552de4036aad31824054df211f67464c'){b.rulesHash=rulesHash;return;}

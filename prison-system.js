@@ -126,10 +126,31 @@
       advance(){if(phase!=='cleared')return false;currentFloor++;enemy=null;phase=validFloor(currentFloor)?'idle':'complete';return true;}
     };
   }
-  function migrate(original){
+  // Only Impel supply is rebound. Historical pearls from other named sources
+  // remain untouched; socket metadata retains ownership while an item is worn.
+  function isPrisonReward(item,defs=[]){
+    const def=defs[item?.def],box=def?.kind==='pearl-box'||[58,59,60].includes(item?.def);
+    return !!item&&(box||((item.pearlId||def?.kind==='pearl')&&(/impel\s*down/i.test(item.origin||'')||/^pearl-from-impel-/.test(item.id||''))));
+  }
+  function bindPrisonItems(items,characterId,defs=[]){
+    if(!characterId||!Array.isArray(items))return items;
+    return items.map(item=>{
+      let next=item;
+      if(isPrisonReward(item,defs)&&!item.boundToCharacter)next={...next,binding:'character',boundToCharacter:characterId};
+      // Old sockets stored only a pearl ID. Current pearl supply comes from
+      // Impel; add provenance once, without binding the equipment itself.
+      if(item.sockets?.some(Boolean)&&!Array.isArray(item.socketBindings))next={...next,socketBindings:item.sockets.map(pearl=>pearl?characterId:null)};
+      return next;
+    });
+  }
+  function migrate(original,defs=[]){
     const save=clone(original),old=save.impelDown||{};
     const cleared=Number.isInteger(old.cleared)?Math.min(100,Math.max(0,old.cleared)):0;
     save.impelDown={...old,version:VERSION,cleared,claimed:[...new Set((Array.isArray(old.claimed)?old.claimed:[]).filter(f=>validFloor(f)&&f<=cleared))],options:{autoAdvance:old.options?.autoAdvance===true,pauseBeforeBoss:old.options?.pauseBeforeBoss!==false}};
+    if(save.characterId){
+      if(save.inventory)save.inventory=bindPrisonItems(save.inventory,save.characterId,defs);
+      if(save.equipment)save.equipment=Object.fromEntries(Object.entries(save.equipment).map(([slot,item])=>[slot,item?bindPrisonItems([item],save.characterId,defs)[0]:null]));
+    }
     return save;
   }
   // Existing pearls and fusion remain usable; only prison rewards create new supply.
@@ -143,6 +164,7 @@
     const item=original.inventory.find(i=>i.id===id),box=defs[item?.def];
     if(!item||box?.kind!=='pearl-box'||!boxes.some(b=>b.boxLevel===box.boxLevel))return fail('Caixa não encontrada.');
     if(item.locked)return fail('Desbloqueie a caixa antes de abrir.');
+    if(item.boundToCharacter&&item.boundToCharacter!==original.characterId||item.binding==='character'&&!item.boundToCharacter)return fail('Esta caixa pertence a outro personagem.');
     const total=batch().quantity(item);
     if(!Number.isSafeInteger(quantity)||quantity<1||quantity>total||quantity>CAPACITY)return fail('Quantidade inválida.');
     if(original.inventory.length+quantity-Number(total===quantity)>CAPACITY)return fail('Libere espaço na mochila para receber as pérolas.');
@@ -155,10 +177,11 @@
         const chosen=candidates[Math.floor(roll*candidates.length)],newId=item.qty===undefined?'pearl-from-'+id:'pearl-'+crypto.randomUUID();
         if(existing.has(newId))return fail('Identidade de recompensa duplicada.');
         existing.add(newId);
-        opened.push({id:newId,def:chosen.index,pearlId:chosen.pearlId,level:1,plus:0,locked:false,obtainedAt:now,origin:`${item.origin||'Impel Down'} · ${box.name}`});
+        const owner=item.boundToCharacter||original.characterId;
+        opened.push({id:newId,def:chosen.index,pearlId:chosen.pearlId,level:1,plus:0,locked:false,obtainedAt:now,origin:`${item.origin||'Impel Down'} · ${box.name}`,...(owner?{binding:'character',boundToCharacter:owner}:{})});
       }
-      const save=migrate(original),index=save.inventory.findIndex(i=>i.id===id);
-      const remaining=total>quantity?[{...item,qty:total-quantity}]:[];
+      const save=migrate(original,defs),index=save.inventory.findIndex(i=>i.id===id);
+      const remaining=total>quantity?[{...save.inventory[index],qty:total-quantity}]:[];
       save.inventory.splice(index,1,...remaining,...opened);
       return {ok:true,state:save,item:opened[0],items:opened,name:candidates.find(c=>c.index===opened[0].def).name};
     }catch{return fail('A caixa não foi aberta; nenhum item foi consumido.');}
@@ -177,7 +200,7 @@
       if(!reward||floor>p.cleared||p.claimed.includes(floor))return {ok:false,message:'Marco indisponível ou já recebido.'};
       const def=defs.findIndex(d=>d.kind==='pearl-box'&&d.boxLevel===reward.level),id=`impel-milestone-${floor}`;
       if(def<0||!Array.isArray(save.inventory)||!unique(save)||allItems(save).some(i=>i.id===id))return {ok:false,message:'Recompensa pendente. Confira o catálogo e o espaço na mochila.'};
-      const item={id,def,level:1,plus:0,locked:false,rarity:defs[def].rarity,origin:`Impel Down · Andar ${floor}`};
+      const item={id,def,level:1,plus:0,locked:false,rarity:defs[def].rarity,origin:`Impel Down · Andar ${floor}`,...(save.characterId?{binding:'character',boundToCharacter:save.characterId}:{})};
       const inventory=batch().compact([...save.inventory,item],defs,reserved);
       if(inventory.length>CAPACITY)return {ok:false,message:'Recompensa pendente. Confira o espaço na mochila.'};
       save.inventory=inventory;p.claimed.push(floor);
@@ -197,6 +220,6 @@
     }
     return Object.freeze({available,canEnter,completeFloor,claimMilestone,nextAction});
   }
-  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
+  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,isPrisonReward,bindPrisonItems,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
   root.MarePrison=Object.freeze(api);if(typeof module!=='undefined')module.exports=root.MarePrison;
 })(globalThis);

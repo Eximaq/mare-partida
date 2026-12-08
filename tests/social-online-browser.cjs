@@ -71,6 +71,7 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
       const request=new URL(r.request().url()),p=request.pathname,q=request.searchParams;
       const reply=body=>r.fulfill({json:body});
       if(p==='/v1/me')return reply({character:player});
+      if(p==='/v1/referrals')return reply({registered:0,qualified:0,claimed:[],link:new URL('/online/?ref='+'a'.repeat(32),url).href});
       if(p.endsWith('/auth/csrf'))return reply({csrfToken:'fixture'});
       if(p.endsWith('/online-state'))return reply(wire);
       if(p.endsWith('/control')||p.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});

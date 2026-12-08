@@ -1,8 +1,8 @@
 'use strict';
 ((root)=>{
- const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','drop-boost','change-class','change-faction','commander-coin','reset-talents','reset-attributes']);
+ const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','drop-boost','change-class','change-faction','commander-coin','reset-talents','reset-attributes','forge-booster','berry-box','equipment-box']);
  const quantity=item=>item?.quantity??item?.qty??1;
- const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin','reset-talents','reset-attributes']);
+ const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin','reset-talents','reset-attributes','forge-booster','berry-box','equipment-box']);
  const stackLimit=99999;
  const isStackable=def=>consumableKinds.has(def?.kind);
  function stackKey(item,defs){

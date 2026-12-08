@@ -25,6 +25,7 @@ import {claimAchievement,observeServerAchievements,permanentAchievementPower} fr
 import {mutateTalents} from './talents.js';
 import {isWorldAction,mutateWorld} from './world.js';
 import {claimContract} from './contracts.js';
+import {claimDailyLogin} from './daily-login.js';
 import {isBattleAction,mutateBattle,readBattle} from './battle.js';
 import {buyCobyVisual,isOriginalAction,mutateOriginalInventory} from '../gameplay/inventory.js';
 import {mutateInventory,readInventory} from "./inventory.js";
@@ -83,7 +84,7 @@ export async function executeCharacterCommand(
   if(party&&['world.travel','world.return','dungeon.enter'].includes(input.action)){
    const b=await readBattle(client,characterId);if(b?.partyInstanceId||input.action==='dungeon.enter')throw new AuthFault(409,'party_collective_navigation_required');
   }
-  let mail, market, weeklyBoss, godValley, coliseu;
+  let mail, market, weeklyBoss, godValley, coliseu, dailyLogin;
   if(input.action==='coliseu.execute'){coliseu=await executeColiseu(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='godValley.execute'){godValley=await executeGodValley(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   const valleyHandled=await mutateGodValleyCombat(client,characterId,input,state);
@@ -142,6 +143,7 @@ export async function executeCharacterCommand(
   if(input.action==='talents.commit'||input.action==='talents.reset'){await mutateTalents(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(!valleyHandled&&isBattleAction(input.action)){await mutateBattle(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='contract.claim'){await claimContract(client,characterId,input.requestId,state,input.payload.contractId);state=await readCharacterState(client,characterId);}
+  if(input.action==='dailyLogin.claim'){dailyLogin=await claimDailyLogin(client,characterId,input.requestId,state,input.control.epoch);state=await readCharacterState(client,characterId);}
   if(['journey.begin','hunt.begin','hunt.claim','combat.begin','combat.attack','combat.claim'].includes(input.action)&&await readBattle(client,characterId))throw new AuthFault(409,'battle_original_active');
   if (input.action === "journey.begin") {
     await beginJourney(client, characterId, input.requestId, state.version);
@@ -174,7 +176,7 @@ export async function executeCharacterCommand(
   // Exploration credit belongs to expedition islands. A neutral battlefield
   // has no hunt area and must not emit an unknown island achievement event.
   if(!coliseu&&!valleyHandled&&!godValley&&!weekly&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

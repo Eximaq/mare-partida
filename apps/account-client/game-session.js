@@ -25,7 +25,8 @@
   function validForge(op){
     if(!op||typeof op!=='object'||!Number.isSafeInteger(op.expectedSeq)||op.expectedSeq<0)return false;
     const fields={repair:['itemId','quote'],repairAll:['quote'],formEpicWeapon:[],formLegendaryWeapon:[],dismantle:['itemIds'],upgrade:['itemId'],imbue:['itemId','pearlItemId','socket'],remove:['itemId','socket'],fuse:['itemIds'],fuseEquipment:['itemIds','slot'],reforge:['itemId'],reforgeLine:['itemId','line']}[op.type];
-    if(!fields||Object.keys(op).sort().join()!==['type','expectedSeq',...fields].sort().join())return false;
+    const optional=op.type==='upgrade'?['successItemId','protectionItemId'].filter(key=>Object.hasOwn(op,key)):[];
+    if(!fields||Object.keys(op).sort().join()!==['type','expectedSeq',...fields,...optional].sort().join())return false;
     if(op.type==='repair'||op.type==='repairAll'){
       const q=op.quote;
       return (op.type==='repairAll'||instanceId(op.itemId)) && Array.isArray(q)&&q.length>=1&&q.length<=(op.type==='repair'?1:11)
@@ -33,11 +34,12 @@
         && new Set(q.map(r=>r.id)).size===q.length;
     }
     const batchSize=op.type==='dismantle'?[1,120]:op.type==='fuseEquipment'?[6,6]:[5,5];
-    return fields.every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
+    return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
   function validIntent(action, p) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return false;
     const keys = Object.keys(p).sort().join();
+    if(action==='dailyLogin.claim')return keys==='';
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
     if(action==='coliseu.execute'){
@@ -459,7 +461,8 @@
           // Economy, equipment, skills and derived stats change only through full state.
           const party=f.protocol===2?mergePartyMotion(original.online.party,f.partyMotion):f.party;
           const daily=original.online.contracts?.daily;
-          if(f.version!==original.online.state.version||(f.protocol===2&&!party)||(daily&&Date.parse(f.serverNow)>=daily.endsAt))return read(true);
+          const dailyLogin=original.online.dailyLogin;
+          if(f.version!==original.online.state.version||(f.protocol===2&&!party)||(daily&&Date.parse(f.serverNow)>=daily.endsAt)||(dailyLogin&&Date.parse(f.serverNow)>=dailyLogin.nextResetAt))return read(true);
           networkSample=measure.sample(networkSample,f.simulationAgeMs);
           let originalInventory=original.online.originalInventory;
           const condition=f.battle?.equipmentCondition;
@@ -615,9 +618,15 @@
           const current = control;
           if (!current) return acquire();
           try {
-            await api(`/v1/characters/${data.character.id}/control/renew`, {
+            const characterId=data.character.id;
+            const reply=await api(`/v1/characters/${characterId}/control/renew`, {
               epoch: current.epoch, token: current.token, ...presence,
             });
+            if(control===current&&data?.character.id===characterId&&reply.dailyLogin&&
+                reply.dailyLogin.serverNow>=(data.online.dailyLogin?.serverNow??0)){
+              data={...data,online:{...data.online,dailyLogin:reply.dailyLogin}};
+              notify();
+            }
           } catch (error) {
             if (control !== current || error.code !== "control_conflict") throw error;
             control = null;

@@ -4,11 +4,12 @@ import {getGameCatalog} from '../gameplay/catalog.js';
 
 const {items}=getGameCatalog();
 const batch=createRequire(import.meta.url)('../../../../inventory-batch.js');
+const prison=createRequire(import.meta.url)('../../../../prison-system.js');
 
 export function itemTradeRestriction(item:OriginalItemInstance):'locked'|'bound'|null{
   if(item.locked)return 'locked';
   const definition=items[item.def];
-  if(!definition||definition.tradable===false||item.binding||item.boundToCharacter)return 'bound';
+  if(!definition||definition.tradable===false||item.binding||item.boundToCharacter||item.socketBindings?.some(Boolean)||prison.isPrisonReward(item,items))return 'bound';
   return null;
 }
 export function itemTradeStackable(def:(typeof items)[number]|undefined):boolean{

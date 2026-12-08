@@ -29,6 +29,7 @@ const catalog = getGameCatalog(),
   defs = catalog.items;
 export const inventoryBatch=require('../../../../inventory-batch.js');
 const {potions,potionRules,potionRecovery}=require('../../../../item-catalog.js');
+const prison=require('../../../../prison-system.js'),rewardItems=require('../../../../reward-items.js');
 const merchant=require('../../../../lobby-world.js').npcs.donquixote;
 const hash = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");
@@ -89,6 +90,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
 export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(item.qty!==undefined&&!inventoryBatch.isStackable(defs[item.def])&&!['haki-fragment','sword-fragment'].includes(String(defs[item.def]?.kind)))throw new AuthFault(503,'original_inventory_unavailable');
   if(owner&&item.boundToCharacter&&item.boundToCharacter!==owner)throw new AuthFault(503,'original_inventory_unavailable');
+  if(item.socketBindings&&(item.socketBindings.length!==(item.sockets?.length??0)||item.socketBindings.some((binding,index)=>binding&&(!item.sockets?.[index]||owner&&binding!==owner))))throw new AuthFault(503,'original_inventory_unavailable');
   const def=defs[item.def];
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
@@ -132,8 +134,8 @@ export function originalInventoryView(row:any,id:string){
   return row
     ? valid({
         catalogId: catalog.catalogId,
-        inventory: row.inventory,
-        equipment: row.equipment,
+        inventory: prison.bindPrisonItems(row.inventory,id,defs),
+        equipment: row.equipment&&Object.fromEntries(Object.entries(row.equipment).map(([slot,item])=>[slot,item?prison.bindPrisonItems([item],id,defs)[0]:null])),
         materials: row.materials,
         potions: row.potions,
         ...(row.mana_potions==null?{}:{manaPotions:row.mana_potions}),
@@ -525,14 +527,17 @@ export async function mutateOriginalInventory(
       outcome={quantity,...(drop?{dropBoostUntil:updated.rows[0].until}:{xpBoostUntil:updated.rows[0].until})};
     } else if (input.action === "items.open-box") {
       const box=i.inventory.find(x=>x.id===input.payload.itemId);if(!box)throw new AuthFault(404,'item_not_found');
+      await assertEquipmentTransferReady(client,id,[box.id]);
       const quantity=input.payload.quantity??1;
-      if(quantity!==1&&defs[box.def]?.kind!=='pearl-box')throw new AuthFault(400,'invalid_request');
+      if(quantity!==1&&defs[box.def]?.kind!=='pearl-box'&&!rewardItems.isBox(defs[box.def]))throw new AuthFault(400,'invalid_request');
       if(defs[box.def]?.kind==='pearl-box'&&i.inventory.length+quantity-Number(quantity===(box.qty??1))>120)throw new AuthFault(409,'inventory_full');
-      const result=defs[box.def]?.kind==='epic-equipment-box'
-        ?require('../../../../boss-dungeon-system.js').openEpicBox({...i,characterId:id},box.id,defs,random,Date.now())
-        :require('../../../../prison-system.js').openBox(i,box.id,defs,random,Date.now(),quantity);
+      const boxState={...i,characterId:id,level:state.level,gold:0};
+      const result=rewardItems.isBox(defs[box.def])?rewardItems.openBox(boxState,box.id,defs,random,Date.now(),quantity)
+        :defs[box.def]?.kind==='epic-equipment-box'
+          ?require('../../../../boss-dungeon-system.js').openEpicBox(boxState,box.id,defs,random,Date.now())
+          :prison.openBox(boxState,box.id,defs,random,Date.now(),quantity);
       if(!result.ok)throw new AuthFault(409,box.locked?'item_protected':'box_unavailable');
-      i={...i,inventory:result.state.inventory};outcome={consumed:box.id,quantity,created:result.items?.map((item:OriginalItemInstance)=>item.id)??[result.item.id]};
+      i={...i,inventory:result.state.inventory};delta=BigInt(result.goldReward??0);outcome={consumed:box.id,quantity,goldReward:result.goldReward??0,created:result.items?.map((item:OriginalItemInstance)=>item.id)??[result.item.id]};
     } else if (input.action === "items.unequip") {
       const slot = input.payload.slot,
         item = i.equipment[slot];
