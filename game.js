@@ -1865,8 +1865,8 @@
     if(isNekoForm())session.nekoBasicUntil=world.time+world.hero.attackAnim;
     if(isUshiForm())session.ushiBasicUntil=world.time+world.hero.attackAnim;
   }
-  function isGodValleyCombat(){return scene==='battlefield'&&!!ONLINE_GAME?.data?.online.battle?.godValleyInstanceId;}
-  function isDuelCombat(){return !!ONLINE_GAME?.data?.online.battle?.duelInstanceId&&mapKey()==='dressrosa-colosseum';}
+  function isGodValleyCombat(){return scene==='battlefield'&&!!ONLINE_GAME?.data?.online?.battle?.godValleyInstanceId;}
+  function isDuelCombat(){return !!ONLINE_GAME?.data?.online?.battle?.duelInstanceId&&mapKey()==='dressrosa-colosseum';}
   function isOnlinePvpCombat(){return isGodValleyCombat()||isDuelCombat();}
   function duelBlocks(kind){const rules=globalThis.GameDuel?.controls(ONLINE_GAME?.data?.online);return !!(rules?.active&&(!rules.canAttack||kind==='akuma'&&!rules.allowAkuma||kind==='potion'&&!rules.allowPotions));}
   function manualDuelAttack(target=world.target){

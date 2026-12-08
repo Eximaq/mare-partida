@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {randomBytes,randomUUID} from 'node:crypto';
 import {once} from 'node:events';
 import {readFile} from 'node:fs/promises';
 import pg from 'pg';
@@ -276,13 +276,13 @@ test('duel migration reapplies without data changes and runtime grants keep cons
  const a=await actor(f),b=await actor(f);await a.command('duel.execute',{op:'invite',targetId:b.c.id,rules:{allowPotions:false,allowAkuma:true}});
  const {applyMigrations}=await import('../../apps/game-server/src/db/migrations.js');await applyMigrations(f.pool);
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.duel_invites')).rows[0].n,1);
- const role='duel_runtime_'+randomUUID().replaceAll('-','');let runtime:pg.Pool|undefined;
- await f.pool.query(`CREATE ROLE "${role}" LOGIN`);
+ const role='duel_runtime_'+randomUUID().replaceAll('-',''),password=randomBytes(32).toString('hex');let runtime:pg.Pool|undefined;
+ await f.pool.query(`CREATE ROLE "${role}" LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
  try{
   await f.pool.query((await readFile(new URL('../../infra/postgres/grant-auth.sql',import.meta.url),'utf8')).replaceAll('mare_runtime',`"${role}"`));
   const rights=(await f.pool.query("SELECT has_table_privilege($1,'mare_game.duel_consumptions','INSERT') can_insert,has_table_privilege($1,'mare_game.duel_consumptions','UPDATE') can_update,has_table_privilege($1,'mare_game.duel_consumptions','DELETE') can_delete",[role])).rows[0];
   assert.deepEqual(rights,{can_insert:true,can_update:false,can_delete:false});
-  const url=new URL(f.pool.options.connectionString!);url.username=role;
+  const url=new URL(f.pool.options.connectionString!);url.username=role;url.password=password;
   runtime=new pg.Pool({connectionString:url.toString(),max:4});
   const service=new AuthService({pool:runtime,provider:f.provider,vault:f.vault,policy:{absoluteMs:3600000,idleMs:300000,recheckMs:60000},origin:'https://localhost:9443'});
   const limited={...f,pool:runtime,service},one=await actor(limited),two=await actor(limited);

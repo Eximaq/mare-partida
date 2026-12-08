@@ -114,3 +114,60 @@ test('a confirmed self skill retains its complete-skin animation inside a manual
  assert.equal(visual.action,'skill');assert.equal(visual.skillIndex,0);assert.equal(visual.direction,'left');
  assert(visual.progress>0&&visual.progress<1);assert.equal(scope.game.hp,100);
 });
+
+function lifecyclePresentation(){
+ const vm=require('node:vm'),source=fs.readFileSync(require.resolve('../game.js'),'utf8');
+ const start=source.indexOf('  function updateRecoveryNotice('),end=source.indexOf('  function drawWorld(',start);
+ assert(start>=0&&end>start);
+ const loading={dataset:{state:'ready'},classList:{toggle(){}},querySelector:()=>({textContent:''})};
+ let frames=0;
+ const scope=require('./helpers/game-pvp-context.cjs')({
+  ONLINE_GAME:{data:null},scene:'lobby',game:null,session:null,
+  mapKey:()=>scope.ONLINE_GAME.data.online.world.mapId,mapArtState:()=>'ready',
+  $:()=>loading,ctx:{fillRect(){}},W:100,H:100,
+  drawWorld:()=>frames++,drawPaperDollDiagnostics(){},classCombatController:()=>null,
+  recoveryNotice:{hidden:true,dataset:{}},recoveryTitle:{},recoveryTimer:{textContent:''}
+ });
+ vm.runInContext(source.slice(start,end),scope);
+ return {scope,frames:()=>frames};
+}
+
+test('online presentation survives login and reset frames before a server snapshot exists',()=>{
+ const {scope,frames}=lifecyclePresentation();
+ const states=[
+  ['online login before the first snapshot',{data:{character:{id:SELF},online:null}}],
+  ['account reset',{data:null}],
+  ['character selection',{data:{character:null,online:null}}],
+  ['snapshot not yet assigned',{data:{character:{id:SELF}}}],
+  ['battle not yet assigned',{data:{character:{id:SELF},online:{}}}],
+  ['battle cleared',{data:{character:{id:SELF},online:{battle:null}}}],
+  ['offline presentation',null]
+ ];
+ for(const scene of ['lobby','battlefield'])for(const [label,client] of states){
+  scope.scene=scene;scope.ONLINE_GAME=client;
+  assert.equal(scope.isGodValleyCombat(),false,label);
+  assert.equal(scope.isDuelCombat(),false,label);
+  assert.equal(scope.isOnlinePvpCombat(),false,label);
+  scope.presentWorld();assert.equal(scope.recoveryNotice.hidden,true,label);
+ }
+ assert.equal(frames(),states.length*2,'the frame continues through each incomplete login/reset state');
+});
+
+test('PvP recovery clears on character reset and resumes only from the next authoritative arena',()=>{
+ const {scope,frames}=lifecyclePresentation();
+ scope.scene='battlefield';scope.game={id:SELF,area:'beach'};scope.session={respawn:2.8};
+ scope.ONLINE_GAME.data={character:{id:SELF},online:online()};
+ assert.equal(scope.isDuelCombat(),true);assert.equal(scope.isGodValleyCombat(),false);
+ scope.presentWorld();assert.equal(scope.recoveryNotice.hidden,false);assert.equal(scope.recoveryTimer.textContent,'3 s');
+ scope.game=null;scope.session=null;scope.ONLINE_GAME.data={character:{id:OTHER},online:null};
+ for(let frame=0;frame<3;frame++)scope.presentWorld();
+ assert.equal(scope.isOnlinePvpCombat(),false);assert.equal(scope.recoveryNotice.hidden,true);
+ scope.game={id:OTHER,area:'beach'};scope.session={respawn:0};scope.scene='lobby';
+ scope.ONLINE_GAME.data.online={world:{mapId:'lobby'},battle:{}};
+ scope.presentWorld();assert.equal(scope.isOnlinePvpCombat(),false);
+ scope.scene='battlefield';scope.session.respawn=1.6;
+ scope.ONLINE_GAME.data.online={world:{mapId:'good-valley'},battle:{godValleyInstanceId:'next-arena'}};
+ assert.equal(scope.isDuelCombat(),false);assert.equal(scope.isGodValleyCombat(),true);
+ scope.presentWorld();assert.equal(scope.recoveryNotice.hidden,false);assert.equal(scope.recoveryTimer.textContent,'2 s');
+ assert.equal(frames(),6);
+});
