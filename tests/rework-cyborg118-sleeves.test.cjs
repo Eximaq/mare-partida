@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
 const ROOT=process.env.REWORK_REPO_ROOT||path.resolve(__dirname,'..'),runtime=file=>require(path.join(ROOT,file));
-global.MareHDPosition=runtime('hd-position.js');const {make,cv}=runtime('tests/rework-integration-support.cjs');
+global.MareHDPosition=runtime('hd-position.js');const {make,cv}=require('./rework-integration-support.cjs');
 for(const file of ['player-rework-hair-anatomy-hd.js','player-rework-skin-hd.js','player-rework-sword0-checkpoint.js','player-rework-female-head-palette-data.js','player-rework-female-head-materials.js','player-rework-female-hair-parts-hd.js','player-rework-female-shared-appearance-hd.js','player-rework-female-base-garment-hd.js','player-rework-female-body-skin-hd.js','player-rework-female-atomic-north-hd.js','player-rework-female-atomic-weapon-hd.js','player-rework-female-signed-garment-hd.js','player-rework-female-shared-base-hd.js'])runtime(file);
-const HP=global.MareHDPosition,world=runtime('paper-doll-96-lobby.js'),weapons=runtime('tools/paper-doll-96-v3/weapons.json'),load=runtime('tools/rework-hd-test-loader.cjs').create(ROOT);
+const HP=global.MareHDPosition,world=runtime('paper-doll-96-lobby.js'),weapons=runtime('tools/paper-doll-96-v3/weapons.json'),load=require('../tools/rework-hd-test-loader.cjs').create(ROOT);
 const read=file=>{const p=[path.join(ROOT,file),path.join(ROOT,'dist',file)].find(p=>fs.existsSync(p)||fs.existsSync(p+'.gz'));if(!p)throw Error('Missing fixture '+file);return JSON.parse(fs.existsSync(p)?fs.readFileSync(p):zlib.gunzipSync(fs.readFileSync(p+'.gz')));};
 let create=make;if(process.env.REWORK_RUNTIME_FIXTURE){const Module=require('node:module'),file=path.join(ROOT,'player-rework-native-hd.js'),m=new Module(file,module);m.filename=file;m.paths=Module._nodeModulePaths(ROOT);m._compile(fs.readFileSync(process.env.REWORK_RUNTIME_FIXTURE,'utf8'),file);create=o=>m.exports.create(o);}
 const api=create({fetchJSON:async f=>read(f),loadImage:p=>load(p),makeCanvas:cv.createCanvas}),ready=(async()=>{await api.ready;await api.warmSwordCheckpoint();})();

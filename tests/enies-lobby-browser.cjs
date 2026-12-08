@@ -35,6 +35,10 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
  const errors=[],missing=[],results={destinations:[],bosses:[]};let phase='boot',page;
  try{
   const context=await browser.newContext({viewport:{width:1366,height:768}});page=await context.newPage();
+  await context.addInitScript(()=>{
+   const key='mare-partida-player-ui-v1';
+   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({tutorialStatus:'dismissed'}));
+  });
   page.setDefaultTimeout(30000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400&&/enies-lobby|fukurou|kalifa|jabra|blueno|kaku|rob-lucci|gecko-moria/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
@@ -42,9 +46,13 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
   const ready=()=>page.waitForFunction(()=>window.__eniesQA?.game&&__eniesQA.writer.owner&&__eniesQA.state()==='ready',null,{timeout:60000});
   const screenshot=name=>page.screenshot({path:path.join(out,name+'.png')});
   const openMap=async()=>{await page.locator('#mainMenu [data-panel=modes]').click();await page.locator('[data-quick-mode=map]').click();await page.locator('[data-voyage-region=enies-lobby]').click();};
+  const portraitReady=type=>page.waitForFunction(type=>{
+   const image=document.querySelector('[data-monster-id="'+type+'"] [data-voyage-portrait]');
+   return image?.complete&&image.naturalWidth>0&&!image.hidden;
+  },type);
   const travel=async(id,type)=>{
    await openMap();await page.locator('[data-island='+id+']').click();
-   await page.waitForFunction(type=>document.querySelector('[data-expedition-monster="'+type+'"]')?.dataset.ready==='true',type);
+   await portraitReady(type);
    await page.locator('[data-travel-area='+id+']').click();
    await page.waitForFunction(({id,type})=>__mareDiagnostics().map.id===id&&__eniesQA.state()==='ready'&&MareSpriteCombatV2.status(type,'idle','south')==='ready',{id,type},{timeout:60000});
    await page.evaluate(()=>__eniesQA.stop());
@@ -62,7 +70,7 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
   await page.evaluate(()=>{__eniesQA.stop();__eniesQA.fixture(94);});await openMap();
   assert.equal(await page.locator('[data-island]').count(),5);
   await page.locator('[data-island=enies-lobby-01]').click();assert(await page.locator('[data-travel-area=enies-lobby-01]').isDisabled(),'below level95 cannot travel');
-  await page.waitForFunction(()=>document.querySelector('[data-expedition-monster=fukurou]')?.dataset.ready==='true');
+  await portraitReady('fukurou');
   await panelFits();await screenshot('enies-five-destinations');await page.locator('#closePanel').click();
   await page.evaluate(()=>__eniesQA.fixture(110,true));
   for(const [id,type,level]of cases){

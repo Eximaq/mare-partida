@@ -69,8 +69,12 @@ await authDatabase(async f=>{
     const status=Number(text.match(/status of ([45]\d{2})\b/)?.[1]);
     if(code||pathname?.startsWith('/v1/')||pathname==='/game.js'||pathname==='/online/game-session.js')recordDiagnostic({kind:'console',page,pathname,code:code||'console_error',...(Number.isFinite(status)?{status}: {})});
    });
-   await context.addInitScript(()=>{localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&src.includes('/assets/weekly-boss/admirals/')&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
+   await context.addInitScript(()=>{localStorage.setItem('mare-partida-player-ui-v1',JSON.stringify({tutorialStatus:'dismissed'}));localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&src.includes('/assets/weekly-boss/admirals/')&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
    await p.goto('https://localhost:9445/online/');await p.locator('#email').fill(email);await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data?.online?.battle,null,{timeout:60000});await p.waitForFunction(()=>globalThis.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:visualTimeout});
+   if(!await p.locator('#panelOverlay[data-ui-panel=journal]').isVisible()){
+    await p.locator('#captainMenuTrigger').click();
+    await p.locator('[data-captain-section=journal]').click();
+   }
    await closeInitialJournal(p,{onRecovery:(state:Record<string,unknown>)=>{recordDiagnostic({kind:'journal_click_completion_recovered',page,state});console.log('Journal click completed in app despite automation timeout',page,JSON.stringify(state));}});return p;
   }
   const p=await login('owner@example.invalid'),q=await login('collaborator@example.invalid'),r=await login('player@example.invalid');

@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {fileURLToPath,pathToFileURL}=require('node:url');
+const {resolveObjectURL}=require('node:buffer');
 const {createCanvas,Image}=require('@napi-rs/canvas');
 const rootDir=path.resolve(__dirname,'..');
 const maps=[['dawn','Dawn'],['conchas','Conchas'],['orange','Orange'],['rare','Rare']];
@@ -10,12 +11,23 @@ function context(){
   const requested=[];
   class LocalImage extends Image {
     set src(value){
-      if(!String(value).startsWith('data:'))requested.push(String(value));
-      super.src=String(value).startsWith('file:')?fileURLToPath(value):value;
+      const url=String(value);
+      if(url.startsWith('blob:')){
+        this.blobRead=(async()=>{
+          const blob=resolveObjectURL(url);
+          assert.ok(blob,'generated render layer must reference a registered blob');
+          super.src=Buffer.from(await blob.arrayBuffer());
+        })();
+        return;
+      }
+      this.blobRead=undefined;
+      if(!url.startsWith('data:'))requested.push(url);
+      super.src=url.startsWith('file:')?fileURLToPath(value):value;
     }
     get src(){return super.src;}
+    async decode(){await this.blobRead;return super.decode();}
   }
-  const box={console,Image:LocalImage,URL,performance,
+  const box={console,Image:LocalImage,URL,performance,setTimeout,clearTimeout,
     document:{hidden:false,createElement:()=>createCanvas(1,1),currentScript:null}};
   vm.createContext(box);
   function load(file){box.document.currentScript={src:pathToFileURL(path.join(rootDir,file)).href};vm.runInContext(fs.readFileSync(path.join(rootDir,file),'utf8'),box,{filename:file});}

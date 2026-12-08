@@ -4,7 +4,7 @@ const ROOT=path.resolve(process.env.HD_PUBLISHED_ROOT||path.join(__dirname,'..')
 const ASSET_ROOT=path.resolve(process.env.HD_ASSET_ROOT||ROOT);
 const from=p=>require(path.join(ROOT,p));
 global.MareHDPosition=from('hd-position.js');
-const {make,cv}=from('tests/rework-integration-support.cjs');
+const {make,cv}=require('./rework-integration-support.cjs');
 for(const file of ['player-rework-hair-anatomy-hd.js','player-rework-skin-hd.js','player-rework-eye-styles-hd.js','player-rework-original-hair-helmets-hd.js','player-rework-sword0-checkpoint.js',
  'player-rework-female-head-palette-data.js','player-rework-female-head-materials.js','player-rework-female-hair-parts-hd.js',
  'player-rework-female-shared-appearance-hd.js','player-rework-female-base-garment-hd.js','player-rework-female-body-skin-hd.js',
