@@ -348,7 +348,13 @@ await authDatabase(async f=>{
   await q.waitForFunction(()=>globalThis.MareGameSession.available&&!globalThis.MareGameSession.busy&&!globalThis.MareGameSession.pending);
   console.log('travel start');await q.evaluate(()=>globalThis.MareGameSession.command('world.travel',{islandId:'dawn'}));
   await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===0);
-  console.log('return start');await q.waitForFunction(()=>globalThis.MareGameSession.available&&!globalThis.MareGameSession.busy&&!globalThis.MareGameSession.pending);await q.evaluate(()=>globalThis.MareGameSession.command('world.return',{}));
+  console.log('return start');
+  await q.waitForFunction(()=>{
+    const session=globalThis.MareGameSession;
+    const mapReady=document.getElementById('worldLoading')?.dataset.state==='ready';
+    if(!mapReady||session.data?.online.world.mapId!=='dawn'||!session.available||!session.controlled||session.busy||session.pending)return false;
+    return session.command('world.return',{}).then(()=>true);
+  },null,{timeout:90000});
   await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===1);
   await q.evaluate(()=>globalThis.MareGameSession.logout());await p.waitForFunction(()=>globalThis.__mareDiagnostics().sharedLobby.players.length===0);
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-final-acceptance');
