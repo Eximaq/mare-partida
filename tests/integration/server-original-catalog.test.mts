@@ -56,7 +56,7 @@ test("original catalog is complete, read-only and scoped by authenticated charac
       assert.equal(catalog.items[67].defIndex, 67);
       assert.equal(
         catalog.rulesHash,
-        "709ac2a64ac87edba8d2654c8c937eaa15fb17247c34807569fc85e81745043b",
+        "8e7b533a99ef1d084aca47a76ad1adf4c1ea227aeeebe00c9675c5eb0b356456",
       );
       assert.equal((await get(login.token, "?ownerId=forged")).status, 400);
       assert.equal((await get(login.token, "", "POST")).status, 405);

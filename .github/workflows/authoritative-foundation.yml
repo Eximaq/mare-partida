@@ -39,7 +39,7 @@ jobs:
       - name: Conjuntos e consumidores de atributos e combate
         run: |
           node --test tests/equipment-sets.test.cjs tests/character-system.test.cjs tests/forge-system.test.cjs
-          node --import tsx --test tests/foundation/equipment-sets-server.test.mts tests/foundation/original-character-rules.test.mts tests/foundation/world-battle.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts
+          node --import tsx --test tests/foundation/equipment-sets-server.test.mts tests/foundation/current-game-catalog.test.mts tests/foundation/original-character-rules.test.mts tests/foundation/world-battle.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts
           node --import tsx --test --test-concurrency=1 tests/integration/server-original-catalog.test.mts
       - name: Indicações, migrações e economia em PostgreSQL
         run: |
@@ -120,8 +120,7 @@ jobs:
           assert.equal(getGameCatalog().items[254]?.id, 'reset-attributes');
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
-          // The 56 canonical set pieces now expose their setId in the catalog.
-          assert.equal(getGameCatalog().rulesHash, '709ac2a64ac87edba8d2654c8c937eaa15fb17247c34807569fc85e81745043b');
+          assert.equal(getGameCatalog().rulesHash, '8e7b533a99ef1d084aca47a76ad1adf4c1ea227aeeebe00c9675c5eb0b356456');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);

@@ -25,7 +25,7 @@ Os bônus dos marcos são **cumulativos**. A tabela mostra o acréscimo de cada 
 
 Ataque aumenta as bases física e elemental; o personagem continua usando a base correspondente à sua classe. Percentuais de ataque e de dano do mesmo tipo são somados antes de aplicar o multiplicador. Por exemplo, Horizonte Final completo acrescenta 15% às bases física e elemental, além dos 5% de Vida máxima. Limites e arredondamentos finais do jogo permanecem em vigor. O bônus de crítico multiplica o multiplicador existente; não aumenta a chance de crítico. Cura também afeta a regeneração da bênção do curandeiro.
 
-Peças no inventário não contam. A associação usa o ID canônico do catálogo e o slot correto, ignorando um `setId` enviado na instância. Frutas, pérolas, aparências, slots errados e instâncias duplicadas não concedem bônus. Misturar famílias pode ativar os marcos correspondentes de mais de um conjunto.
+Peças no inventário não contam. A associação usa o ID canônico do catálogo e o slot correto, ignorando um `setId` enviado na instância. As famílias ficam nas regras compartilhadas; as definições e o hash do catálogo publicado permanecem idênticos. Frutas, pérolas, aparências, slots errados e instâncias duplicadas não concedem bônus. Misturar famílias pode ativar os marcos correspondentes de mais de um conjunto.
 
 ## Apresentação
 

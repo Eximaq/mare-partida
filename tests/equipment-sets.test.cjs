@@ -96,8 +96,7 @@ test('catalog membership survives quality changes and can identify market snapsh
   assert.equal(sets.forItem({def:152},{152:{slot:'weapon'}}),null);
   assert.equal(sets.forItem({def:246},defs),null);
   assert.equal(defs[152].name,'Manoplas da Autoridade');
-  assert.equal(defs[152].setId,'almirante-carmesim');
-  assert.equal(defs[1].setId,undefined);
+  assert(!defs.some(def=>Object.hasOwn(def,'setId')),'Set membership preserves the published catalog definitions');
   const rows=sets.progress(equipment([150,151,152,153]),defs),row=rows.find(x=>x.id==='almirante-carmesim');
   assert.equal(row.count,4);assert.equal(row.total,7);
   assert.deepEqual(row.bonuses.map(x=>[x.required,x.active]),[[2,true],[4,true],[7,false]]);
