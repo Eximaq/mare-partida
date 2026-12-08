@@ -9,13 +9,13 @@ const source = read('game.js');
 const css = read('character-menu.css');
 const build = read('tools/build_pages.py');
 new vm.Script(source, { filename:'game.js' });
-const sections = ['status','talents','achievements','haki','akuma','swords','hierarchy'];
+const sections = ['status','talents','achievements','haki','akuma','swords','hierarchy','profession'];
 assert.match(index,/id="characterMenuTrigger"[^>]*aria-expanded="false"/);
 assert.doesNotMatch(index,/id="characterMenuBrowse"/,'the icon is the only character menu trigger');
 assert.match(index,/id="characterQuickMenu"[^>]*class="character-quick-menu hidden"/);
 for(const file of ['index.html','ui-preview.html']){
   const entries=[...read(file).matchAll(/data-character-section="([^"]+)"/g)].map(match=>match[1]);
-  assert.deepEqual(entries,sections,file+' preserves the seven direct character shortcuts in keyboard order');
+  assert.deepEqual(entries,sections,file+' preserves the eight direct character shortcuts in keyboard order');
 }
 assert.match(index,/<button[^>]*role="menuitem"[^>]*data-character-section="swords"[^>]*>[^]*?<span>Compêndio de Espadas<\/span>/);
 assert.doesNotMatch(source,/insertAdjacentHTML\('afterend',`<nav class="character-tabs"/,'old tab bar no longer injected');
@@ -45,4 +45,4 @@ for(const pending of [0,4]){
   context.toggleCharacterMenu();assert.equal(classes.has('hidden'),true);
   assert.equal(attributes['aria-expanded'],'false');assert.equal(focused,2);
 }
-console.log('Character navigation: 7 direct entries, keyboard, no intermediate screen, stylesheet and build verified.');
+console.log('Character navigation: 8 direct entries, keyboard, no intermediate screen, stylesheet and build verified.');

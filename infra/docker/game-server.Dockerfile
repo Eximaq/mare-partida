@@ -21,7 +21,7 @@ COPY apps/game-server/migrations apps/game-server/migrations
 COPY attribute-rules.js inventory-batch.js bounty-system.js character-appearance.js cosmetics.js boss-dungeon-system.js character-catalog.js character-system.js item-catalog.js forge-system.js prison-system.js haki-system.js haki-progression.js akuma-system.js neko-system.js ushi-system.js ushi-rules.js ushi-art-data.js doru-system.js doru-data.js wolf-system.js wolf-data.js akuma-passives.js rank-c-system.js rank-c-data.js rank-c-expansion.js rank-c-expansion-data.js rank-b-system.js rank-b-data.js hoya-system.js hoya-data.js combat-animation.js jiki-system.js jiki-data.js ryu-system.js ryu-data.js rank-a-system.js rank-a-data.js rank-a-expansion.js rank-s-system.js rank-s-data.js ./
 COPY paramecia-rework-data.js paramecia-rework-manifest.js rank-s-rework-data.js rank-s-rework.js supa-art.js ./
 COPY visual-completo.js ./
-COPY reward-items.js daily-login-system.js ./
+COPY reward-items.js daily-login-system.js profession-daily-rules.js ./
 COPY equipment-sets.js ./
 COPY sword-compendium.js daily-sword-arena-data.js daily-sword-battle.cjs daily-sword-boss-combat.js daily-sword-boss-specials.json ./
 COPY akainu-combat.js weekly-admirals.js weekly-boss-rules.cjs weekly-boss-battle.cjs ./

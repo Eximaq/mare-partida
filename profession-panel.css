@@ -1,0 +1,101 @@
+/* Profession desk: approved Kaizoku glass, bronze trim and green actions. */
+#app #panelOverlay.profession-mode .dialog { width:min(1080px,calc(100vw - 28px)); max-width:1080px; }
+#app #panelOverlay.profession-mode #dialogBody { display:block; padding:18px; min-width:0; }
+#app #panelOverlay.hud-density.profession-mode > .dialog,
+#app #panelOverlay.hud-density.profession-mode #dialogBody { background:linear-gradient(145deg,#151819f7,#090d10fa); }
+.profession-panel { color:#ece4ce; font-family:var(--kaizoku-interface,'Kaizoku Inter','Segoe UI',sans-serif); width:100%; min-width:0; }
+.profession-panel *, .profession-panel *::before, .profession-panel *::after { box-sizing:border-box; }
+.profession-panel .crew-button { color:#efe6d3; border:1px solid #aa814570; border-radius:7px; background:linear-gradient(#25282a,#171a1b); }
+.profession-panel button { font:inherit; min-height:42px; cursor:pointer; }
+.profession-panel button:disabled { cursor:default; opacity:.55; }
+.profession-panel button:focus-visible { outline:3px solid #ffe4a1; outline-offset:3px; }
+.profession-overview { display:grid; grid-template-columns:260px minmax(0,1fr); gap:18px; align-items:start; }
+.profession-main { display:grid; gap:14px; min-width:0; }
+.profession-panel .crew-card { padding:16px; border:1px solid #aa814580; border-radius:12px; background:linear-gradient(145deg,#151819,#090d10); box-shadow:inset 0 1px #c2a15a22,0 6px 18px #0003; }
+.profession-panel .crew-card h3 { color:#efe6d3; font-size:18px; font-weight:700; text-transform:uppercase; margin:0 0 9px; }
+.profession-panel .crew-profession-summary { display:grid; gap:10px; }
+.profession-panel .crew-profession-summary h3 { margin:0; font-size:16px; color:#d8c9a5; }
+.profession-panel .crew-profession-portrait { width:100%; height:230px; overflow:hidden; border:1px solid #8b754c; border-radius:6px; background:#1b271f; }
+.profession-panel .crew-profession-portrait img { width:100%; height:100%; display:block; object-fit:cover; object-position:50% 17%; }
+.profession-panel .crew-profession-label { display:flex; gap:10px; align-items:center; }
+.profession-panel .crew-profession-label>div { display:grid; gap:3px; }
+.profession-panel .crew-profession-label strong { font-size:23px; line-height:1.12; color:#efe6d3; }
+.profession-panel .crew-profession-label small { font-size:14px; color:#d1e4c7; }
+.profession-panel .crew-progress { display:grid; gap:5px; }
+.profession-panel .crew-progress progress { width:100%; height:12px; accent-color:#b2d477; }
+.profession-panel .crew-progress small { color:#f7e5bb; font-size:14px; }
+.profession-panel .crew-profession-next { color:#eadbb9; font-size:14px; }
+.profession-panel .crew-profession-potential { margin:0; color:#bce5be; font-size:16px; line-height:1.35; }
+.profession-panel .crew-profession-personal { color:#bdc1ad; font-size:12px; line-height:1.35; }
+.profession-daily-card { border:1px solid #aa8145; border-radius:12px; overflow:hidden; background:linear-gradient(145deg,#151819,#090d10); box-shadow:0 8px 25px #0004,inset 0 1px #ffdf9044; }
+.profession-task-art { height:165px; position:relative; background:#203328; overflow:hidden; }
+.profession-task-art::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 45%,#151819); pointer-events:none; }
+.profession-task-art img { width:100%; height:100%; display:block; object-fit:cover; object-position:50% 45%; }
+.profession-task-content { padding:5px 24px 23px; display:grid; gap:10px; }
+.profession-task-content header { display:flex; gap:8px 16px; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+.profession-task-content h3 { margin:0; color:#efe6d3; font-family:inherit; font-size:23px; font-weight:700; text-transform:uppercase; }
+.profession-xp { color:#1e3023; background:#d9c078; padding:6px 10px; border:1px solid #ffdf97; border-radius:4px; font-size:16px; font-weight:700; white-space:nowrap; }
+.profession-task-content h4 { margin:4px 0 0; font-size:19px; color:#efe6d3; }
+.profession-task-content p { margin:0; font-size:15px; line-height:1.5; max-width:55ch; color:#dbe5cf; }
+.profession-task-content .profession-task-button { justify-self:start; display:flex; align-items:center; justify-content:center; gap:9px; min-width:230px; min-height:55px; margin:7px 0 3px; padding:6px 22px; border:1px solid #aa8145; border-bottom:3px solid #15291c; border-radius:8px; color:#fff1cd; background:linear-gradient(#365434,#1f3629); box-shadow:inset 0 1px #c5deb52b,0 4px 7px #0004; font-weight:700; font-size:17px; text-shadow:0 1px #07150e; }
+.profession-task-button img { width:35px; height:35px; object-fit:contain; }
+#app #panelOverlay.hud-density.profession-mode #dialogBody .profession-panel .profession-task-button { background:linear-gradient(#365434,#1f3629); color:#fff1cd; border:1px solid #aa8145; border-bottom:3px solid #15291c; border-radius:8px; min-height:55px; font-size:17px; font-weight:700; }
+.profession-task-content .profession-task-button:hover:not(:disabled) { filter:brightness(1.08); }
+.profession-task-content .profession-task-button:active:not(:disabled) { transform:translateY(1px); }
+.profession-task-content>small { display:block; color:#e4d7b2; font-size:14px; }
+.profession-task-content .profession-daily-note { color:#bccab8; font-size:12px; }
+.profession-completed { display:grid; gap:3px; padding:13px 16px; margin:5px 0; border:1px solid #7ca77a; background:#2b4730; border-radius:6px; color:#dbf4cb; }
+.profession-completed strong { font-size:22px; }.profession-completed span { font-size:16px; }
+.profession-solo { padding:12px 16px; margin:0; color:#c4cebc; font-size:14px; line-height:1.45; border-left:3px solid #8a7847; background:#111719; }
+.profession-panel .crew-benefit-summary { display:flex; gap:12px; align-items:center; }
+.profession-panel .crew-benefit-summary>div { display:grid; gap:5px; min-width:0; }
+.profession-panel .crew-benefit-summary strong { color:#c6edbb; font-size:21px; }
+.profession-panel .crew-benefit-summary small,.profession-collective>small { display:block; color:#c6cbb5; font-size:13px; line-height:1.35; }
+.profession-collective>small { margin-top:10px; }
+.profession-panel-notice { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:#ffe6b9; padding:11px 15px; margin:0 0 14px; background:#423b25; border:1px solid #8b7646; border-radius:6px; }
+.profession-empty { max-width:640px; margin:25px auto; padding:28px; text-align:center; background:linear-gradient(145deg,#151819,#090d10); border:1px solid #8f794e; border-radius:9px; }
+.profession-empty>img { width:70px; height:70px; }.profession-empty h3 { color:#ffe1a0; font-size:23px; font-weight:700; text-transform:uppercase; margin:10px 0; }
+.profession-empty p { font-size:18px; line-height:1.45; }.profession-empty>strong,.profession-empty>small { display:block; margin-top:12px; }
+.profession-empty>small { color:#bac6b6; font-size:14px; }
+.profession-panel .crew-profession-selection .crew-choices { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+.profession-panel .crew-profession-card { min-width:0; display:flex; flex-direction:column; padding:0; border:1px solid #786742; border-radius:7px; overflow:hidden; background:#12181b; color:#eddbac; text-align:center; }
+.profession-panel .crew-profession-card[aria-pressed=true] { outline:2px solid #e7c577; outline-offset:1px; background:#354734; }
+.profession-panel .crew-profession-card>img { width:100%; height:210px; object-fit:cover; object-position:50% 12%; }
+.profession-panel .crew-profession-card-copy { display:grid; gap:8px; padding:12px 7px; }
+.profession-panel .crew-profession-card-copy strong { display:flex; gap:5px; align-items:center; justify-content:center; font-size:16px; line-height:1.2; }
+.profession-panel .crew-profession-card-copy .crew-emblem { width:25px; height:25px; flex-shrink:0; }
+.profession-panel .crew-profession-card-copy>span { color:#bed5b4; font-size:14px; line-height:1.25; }
+.profession-panel .crew-profession-pager { display:none; }
+.profession-panel .crew-profession-confirm { display:flex; align-items:center; gap:18px; margin-top:18px; padding-top:14px; border-top:1px solid #675937; }
+.profession-panel .crew-profession-confirm>div { min-width:130px; display:grid; gap:5px; }
+.profession-panel .crew-profession-confirm .crew-emblem { display:none; }
+.profession-panel .crew-profession-confirm p { flex:1; margin:0; color:#f2dbb1; font-size:17px; }
+.profession-panel .crew-profession-confirm small { display:block; font-size:13px; color:#b9c5b0; }
+.profession-panel .crew-profession-confirm button { flex-shrink:0; }
+.profession-playing { padding:0; }
+#app #panelOverlay.profession-mode #dialogBody:has(.profession-playing) { padding:12px; }
+@media(max-width:760px),(max-height:520px){
+ #app #panelOverlay.profession-mode .dialog { width:calc(100vw - 12px); max-height:calc(100dvh - 12px); }
+ #app #panelOverlay.profession-mode #dialogBody { padding:10px; }
+ .profession-overview { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .profession-panel .crew-profession-summary { grid-template-columns:76px minmax(0,1fr); gap:5px 12px; padding:12px; }
+ .profession-panel .crew-profession-summary>h3 { display:none; }
+ .profession-panel .crew-profession-portrait { grid-column:1; grid-row:1/5; height:116px; }
+ .profession-panel .crew-profession-summary>div:not(.crew-profession-portrait),.profession-panel .crew-profession-next,.profession-panel .crew-profession-potential { grid-column:2; }
+ .profession-panel .crew-profession-summary .crew-profession-label strong { font-size:23px; }
+ .profession-panel .crew-profession-label .crew-emblem { display:none; }
+ .profession-panel .crew-profession-personal { grid-column:1/-1; margin-top:5px; }
+ .profession-task-art { height:116px; }.profession-task-content { padding:5px 16px 18px; }
+ .profession-task-content h3 { font-size:23px; }.profession-xp { font-size:14px; padding:5px 7px; }
+ .profession-task-content h4 { font-size:21px; }.profession-task-content p { font-size:16px; }
+ .profession-task-content .profession-task-button { width:100%; min-width:0; }
+ .profession-panel .crew-profession-selection .crew-choices { grid-template-columns:1fr; }
+ .profession-panel .crew-profession-card[aria-pressed=false] { display:none; }
+ .profession-panel .crew-profession-card { display:grid; grid-template-columns:105px minmax(0,1fr); }
+ .profession-panel .crew-profession-card>img { height:165px; }.profession-panel .crew-profession-card-copy { align-content:center; }
+ .profession-panel .crew-profession-pager { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; }
+ .profession-panel .crew-profession-confirm { flex-wrap:wrap; gap:9px; }
+ .profession-panel .crew-profession-confirm>div { display:none; }.profession-panel .crew-profession-confirm button { width:100%; }
+ .profession-empty { margin:10px auto; padding:18px; }
+}
+@media(prefers-reduced-motion:reduce){.profession-panel * { scroll-behavior:auto!important; transition:none!important; }}

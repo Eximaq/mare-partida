@@ -36,11 +36,27 @@
     const batchSize=op.type==='dismantle'?[1,250]:op.type==='fuseEquipment'?[6,6]:[5,5];
     return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
+  function validProfessionDailyAction(action){
+    if(!action||typeof action!=='object'||Array.isArray(action))return false;
+    const keys=Object.keys(action).sort().join();
+    const integer=(value,max)=>Number.isInteger(value)&&value>=0&&value<=max;
+    const item=value=>typeof value==='string'&&/^[a-z][a-z0-9-]{0,39}$/.test(value);
+    if(['seal','execute','serve','undo','confirm'].includes(action.type))return keys==='type';
+    if(action.type==='place')return keys==='item,slot,type'&&integer(action.slot,2)&&item(action.item);
+    if(action.type==='order')return keys==='order,type,unit'&&integer(action.unit,2)&&['advance','protect','retreat'].includes(action.order);
+    if(['ingredient','remove'].includes(action.type))return keys==='item,type'&&item(action.item);
+    if(action.type==='cook')return keys==='heat,type'&&integer(action.heat,100);
+    if(action.type==='fit')return keys==='piece,rotation,slot,type'&&integer(action.slot,2)&&item(action.piece)&&integer(action.rotation,3);
+    return action.type==='sail'&&keys==='cell,type'&&integer(action.cell,34);
+  }
   function validIntent(action, p) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return false;
     const keys = Object.keys(p).sort().join();
     if(action==='dailyLogin.claim')return keys==='';
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
+    if(action==='profession.daily.start')return keys==='';
+    if(action==='profession.daily.finish')return keys==='actions,attemptId'&&socialId(p.attemptId)
+      &&Array.isArray(p.actions)&&p.actions.length>=1&&p.actions.length<=256&&p.actions.every(validProfessionDailyAction);
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
     if(action==='coliseu.execute'){
       if(p.op==='challenge')return keys==='op';

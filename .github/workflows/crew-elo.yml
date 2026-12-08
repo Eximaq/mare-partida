@@ -10,6 +10,9 @@ on:
       - 'crew-vessel.js'
       - 'crew-vessel.css'
       - 'crew-workspace.css'
+      - 'profession-*.js'
+      - 'profession-*.css'
+      - 'notification-system.js'
       - 'contracts-board.js'
       - 'rebrand-social.css'
       - 'hud-glass.css'
@@ -18,20 +21,28 @@ on:
       - 'ui-preview.html'
       - 'hierarchy.css'
       - 'assets/ui/crew/**'
+      - 'assets/ui/profession-daily/**'
       - 'kingdom-war.js'
       - 'kingdom-war-elo.test.cjs'
       - 'apps/account-client/game-session.js'
       - 'apps/game-server/src/characters/commands.ts'
       - 'apps/game-server/src/characters/crew*.ts'
+      - 'apps/game-server/src/characters/profession-daily.ts'
       - 'apps/game-server/src/characters/kingdom-war.ts'
       - 'apps/game-server/migrations/*crew*.sql'
+      - 'apps/game-server/migrations/*profession*.sql'
       - 'packages/shared/src/schemas/crew.ts'
+      - 'packages/shared/src/schemas/profession-daily.ts'
       - 'packages/shared/src/schemas/character-command.ts'
       - 'tests/crew-elo-*.cjs'
       - 'tests/crew-vessel.test.cjs'
       - 'tests/crew-workspace-browser.cjs'
+      - 'tests/profession-*.cjs'
+      - 'tests/notification-system.test.cjs'
       - 'tests/fixtures/crew-elo-preview.*'
       - 'tests/foundation/crew-elo.test.mts'
+      - 'tests/foundation/profession-daily-command.test.mts'
+      - 'tests/integration/server-profession-daily.test.mts'
       - 'tests/integration/server-crew-*.test.mts'
       - 'tests/integration/server-crews.test.mts'
       - 'tests/integration/server-kingdom-war-elo.test.mts'
@@ -62,13 +73,18 @@ jobs:
       - name: Regras e componentes
         run: |
           node --check crew-ui.js
+          node --check profession-daily-rules.js
+          node --check profession-daily-ui.js
+          node --check profession-panel.js
           node --check crew-vessel.js
           node --check tests/crew-vessel.test.cjs
           node --check tests/crew-workspace-browser.cjs
           node --check tests/fixtures/crew-elo-preview.js
           node --check tests/crew-elo-browser.cjs
           node --test tests/crew-elo-ui.test.cjs tests/crew-vessel.test.cjs kingdom-war-elo.test.cjs
+          node --test tests/profession-daily-rules.test.cjs tests/notification-system.test.cjs
           node --import tsx --test tests/foundation/crew-elo.test.mts
+          node --import tsx --test tests/foundation/profession-daily-command.test.mts
       - name: Cache Chromium
         uses: actions/cache@v4
         with:
@@ -86,6 +102,13 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/crew-workspace-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-crew-elo-browser/node_modules" node tests/crew-workspace-browser.cjs
+      - name: Cinco minigames, tarefa diária e avisos na HUD
+        env:
+          NODE_PATH: ${{ runner.temp }}/mare-crew-elo-browser/node_modules
+        run: |
+          MARE_QA_DIR="$RUNNER_TEMP/profession-daily-evidence/minigames" node tests/profession-daily-ui-browser.cjs
+          MARE_QA_DIR="$RUNNER_TEMP/profession-daily-evidence/panel" node tests/profession-panel-browser.cjs
+          MARE_QA_DIR="$RUNNER_TEMP/profession-daily-evidence/character" node tests/profession-character-browser.cjs
       - name: Capturas e relatório dos elos
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
@@ -101,4 +124,12 @@ jobs:
           name: crew-workspace-capturas
           path: ${{ runner.temp }}/crew-workspace-evidence/
           if-no-files-found: warn
+          retention-days: 3
+      - name: Capturas dos minigames e da tarefa diária
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: profession-daily-capturas
+          path: ${{ runner.temp }}/profession-daily-evidence/
+          if-no-files-found: ignore
           retention-days: 3
