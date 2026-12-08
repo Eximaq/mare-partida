@@ -79,11 +79,13 @@
     const crit=cap(baseCrit+R.combatGrowth*(lvl*.001+b.crit+(gear.crit||0)),0,.65);
     const evasion=cap(baseEvasion+R.combatGrowth*(b.evasion+(gear.evasionPercent||0)),0,.45);
     const healing=(12+lvl*.8)*(1+b.healing),attack=r.magic?elemental:physical;
-    return R.finalize({critMultiplier:1.65+(gear.critDamage||0),attributes:a,preAttributes,pearlPercent:gear.pearlPercent||{},physical,elemental,attack,defense,maxHP,maxEnergy,speed,crit,evasion,range:c.range,
+    const stats={critMultiplier:1.65+(gear.critDamage||0),attributes:a,preAttributes,pearlPercent:gear.pearlPercent||{},physical,elemental,attack,defense,maxHP,maxEnergy,speed,crit,evasion,range:c.range,
       accuracy:Math.min(.99,.90+D*.0015*R.combatGrowth),healing,healingReceivedPercent:gear.healingReceivedPercent||0,impactResistancePercent:gear.impactResistancePercent||0,energyRegen:2.2*(1+b.energyRegen),spiritRegenBonus:b.energyRegen,spiritHealingBonus:b.healing,
       healthRegen:.9,vitalityRegenRate:b.vitalityRegen,damageCooldownReduction:b.damageCooldown,protection:cap((g.classId==='cyborg'?.38:.30)+b.protection,0,R.rules.protectionCap),
       mitigation:g.classId==='cyborg'?.12:0,regenBuff:1.5*(1+b.healing),
-      moveSpeed:((g.classId==='rogue'?180:158)+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0)),huntSpeed:(r.huntSpeed+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0))});
+      moveSpeed:((g.classId==='rogue'?180:158)+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0)),huntSpeed:(r.huntSpeed+Math.min(36,D*.3))*(1+(gear.moveSpeedPercent||0))};
+    const sets=globalThis.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
+    return R.finalize(gear.setBonuses&&sets?sets.applyStats(stats,gear.setBonuses,{magic:!!r.magic}):stats);
   }
 
   function damage(stats,armor,{type='physical',multiplier=1,variance=1,critical=false}={}){

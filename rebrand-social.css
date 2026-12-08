@@ -154,3 +154,42 @@ body:has(#panelOverlay:is(.market-mode,.party-mode,.crew-mode,.social-mode,[data
 .confirmation-overlay:is([class*="crew-confirm-"],[class*="party-confirm-"]) .confirmation-result {display:grid;grid-template-columns:clamp(42px,7vw,62px) minmax(0,1fr);align-items:center;column-gap:12px}
 .confirmation-overlay:is([class*="crew-confirm-"],[class*="party-confirm-"]) .confirmation-result h3 {display:none}
 .confirmation-overlay:is([class*="crew-confirm-"],[class*="party-confirm-"]) .confirmation-result::before {content:"";height:58px;background:var(--social-review-art) center/contain no-repeat}
+/* Market offers: scan artwork, level and price in the same position on every card. */
+#app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] {
+ & .market-listing-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,144px),1fr));gap:8px;align-items:stretch}
+ & .market-listing.market-card {--item-color:#bcc3cd;position:relative;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:0;margin:0;padding:8px 9px 7px;min-height:212px;border:1px solid color-mix(in srgb,var(--item-color) 48%,#15191b);border-top:2px solid var(--item-color);border-radius:6px;background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--item-color) 12%,transparent),transparent 60%),linear-gradient(#181b1e,#0d1013);text-align:center;overflow:hidden;touch-action:manipulation}
+ & .market-card.rarity-uncommon {--item-color:#88d4a5}
+ & .market-card.rarity-rare {--item-color:#82c5ef}
+ & .market-card.rarity-epic {--item-color:#cca5f0}
+ & .market-card.rarity-legendary {--item-color:#f5c87b}
+ & .market-card.rarity-supreme {--item-color:#f98b7c}
+ & .market-listing.market-card:hover {border-color:#d5bd85;background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--item-color) 18%,transparent),transparent 65%),#1b1e20}
+ & .market-listing.market-card[aria-pressed="true"] {border-color:#f1ce81;box-shadow:inset 0 0 0 1px #f1ce8170;background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--item-color) 19%,transparent),transparent 65%),#24231e}
+ & .market-listing.market-card:focus-visible {outline:2px solid #ffe5aa;outline-offset:2px}
+ & .market-card-visual {position:relative;display:grid;place-items:center;min-height:86px;padding:14px 0 8px}
+ & .market-card-level {position:absolute;top:0;right:0;padding:1px 4px;border:1px solid #ffffff23;border-radius:3px;background:#090d10;color:#e2e6e7;font-size:10px;font-weight:700;line-height:1.3}
+ & .market-card .market-item-art {position:relative;width:60px;height:60px;border-color:var(--item-color);border-radius:8px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--item-color) 16%,#12171c),#0b1015);box-shadow:inset 0 0 12px color-mix(in srgb,var(--item-color) 12%,transparent)}
+ & .market-card .market-item-art :is(img,.ui-art,.item-icon) {width:52px;height:52px;object-fit:contain;image-rendering:pixelated}
+ & .market-card-quantity {position:absolute;bottom:-4px;right:-5px;max-width:calc(100% + 20px);padding:1px 4px;border:1px solid #ffffff30;border-radius:3px;background:#111519;color:#eef0f3;font-size:10px;font-weight:700;overflow-wrap:anywhere}
+ & .market-card-description {display:flex;flex:1;flex-direction:column;gap:5px;padding:2px 0 9px;min-width:0}
+ & .market-card .market-item-title {display:block;min-height:2.7em;color:var(--item-color);font:700 12px/1.35 var(--glass-type);overflow-wrap:anywhere;text-wrap:balance}
+ & .market-card-rarity {display:block;color:#b0b6bb;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+ & .market-card .market-listing-price {display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:52px;margin:0 -9px;padding:7px 7px 6px;border-top:1px solid #ffffff18;background:#060a0e45;color:#f1d27d;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ & .market-card .market-listing-price small {display:block;color:#bbc0c5;font-size:10px;line-height:1.3}
+ & .market-card .market-listing-price b {display:block;font-size:13px;line-height:1.3}
+ & .market-card[data-market-currency="kairoseki"] .market-listing-price b {color:#8ad9ea}
+ & .market-card .market-listing-price .market-card-unit {color:#929da6;font-size:10px}
+ & .market-card-meta {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 -9px -7px;padding:5px 7px 6px;background:#060a0e45;color:#a1acb5;font-size:10px;line-height:1.3;text-align:left}
+ & .market-card-seller {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ & .market-card-meta time {flex:none;font-variant-numeric:tabular-nums}
+ @media (max-width:760px) {
+  & .market-shell[data-market-view="market"] .market-workspace {grid-template-columns:minmax(0,1fr)}
+  & .market-shell[data-market-view="market"] :is(.market-results,.market-inspect) {grid-column:1;grid-row:auto}
+ }
+ @media (max-width:480px) {
+  & .market-listing-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,124px),1fr));gap:7px}
+ }
+ @media (min-width:1001px) {
+  & .market-shell[data-market-view="market"] .market-inspect {position:sticky;top:0}
+ }
+}

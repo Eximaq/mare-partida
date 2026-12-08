@@ -8,6 +8,7 @@ const require=createRequire(import.meta.url),characters=require('../../../../cha
 const rules=require('../../../../character-catalog.js'),forge=require('../../../../forge-system.js');
 const catalog=rules.create({characters});
 const rulesHash=createHash('sha256').update(JSON.stringify(catalog)).update(getGameCatalog().rulesHash).update(readFileSync(new URL('../../../../attribute-rules.js',import.meta.url),'utf8').replaceAll('\r\n','\n'))
+  .update(readFileSync(new URL('../../../../equipment-sets.js',import.meta.url),'utf8').replaceAll('\r\n','\n'))
   .update(readFileSync(new URL('../../../../character-system.js',import.meta.url),'utf8').replaceAll('\r\n','\n')).digest('hex');
 export const xpNeeded:(level:number)=>number=rules.xpNeeded;
 export const previousXpNeeded:(level:number)=>number=rules.previousXpNeeded;

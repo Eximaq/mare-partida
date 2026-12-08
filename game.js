@@ -3204,7 +3204,8 @@
       MareBossDungeons.bound(item)?(MareBossDungeons.owner(item,game)?'Vinculado a este personagem':'Vinculado a outro personagem'):item.socketBindings?.some(Boolean)?'Pérola vinculada instalada · Remova para negociar':'';
     const power=inspection?(Number.isFinite(inspection.power)?inspection.power:null):(fruit||gear?itemPower(item):null);
     const description=(gear?'':def.description)||(pearl?`Concede +${Math.round(pearl.percent*100)}% de ${MareForge.names[pearl.attribute]} ao ser instalada.`:def.kind==='pearl-box'?'Contém uma pérola para usar na forja.':def.kind==='haki-book'?'Livro necessário para despertar a Vontade.':'');
-    return {durability:MareForge.hasDurability(item,itemDefs)?MareForge.durabilityOf(item):undefined,sockets:gear?item.sockets:undefined,icon:MareItemArt.path(item.def,def)||def.icon_path,kind:def.kind,quantity:MareInventoryBatch.quantity(item),binding,name:gear?MareForge.gearName(item,itemDefs):def.name,gear,family:item.generation?.family,potential:gear?item.potential:undefined,typeName:slotNames[slot]?.toLocaleLowerCase('pt-BR')||'item',rarity:itemRarity(item),rarityName:rarityNames[itemRarity(item)],level:item.level||1,rank:fruitData?.rank||def.rank,className,allowed:!className||def.type===(inspection?.classId??game.classId),stats,power,description:description+(fruitData?.physicalDamageReduction?' Intangibilidade Logia: −30% de dano físico. Ataques com Haki anulam essa redução.':''),origin:item.origin||'',slot};
+    const equipmentSet=gear?window.MareEquipmentSetsUI?.itemModel(item,inspection?(inspection.equipment??null):game.equipment,itemDefs):null;
+    return {durability:MareForge.hasDurability(item,itemDefs)?MareForge.durabilityOf(item):undefined,sockets:gear?item.sockets:undefined,icon:MareItemArt.path(item.def,def)||def.icon_path,kind:def.kind,quantity:MareInventoryBatch.quantity(item),binding,name:gear?MareForge.gearName(item,itemDefs):def.name,gear,family:item.generation?.family,potential:gear?item.potential:undefined,typeName:slotNames[slot]?.toLocaleLowerCase('pt-BR')||'item',rarity:itemRarity(item),rarityName:rarityNames[itemRarity(item)],level:item.level||1,rank:fruitData?.rank||def.rank,className,allowed:!className||def.type===(inspection?.classId??game.classId),stats,power,description:description+(fruitData?.physicalDamageReduction?' Intangibilidade Logia: −30% de dano físico. Ataques com Haki anulam essa redução.':''),origin:item.origin||'',slot,equipmentSet};
   }
   let backendFruitCatalog=null;
   function effectiveFruitCooldown(skill,id=MareAkuma.itemData(game.equipment?.akuma_no_mi,itemDefs)?.id){return MareAttributeRules.cooldown(MareAkumaPassives.cooldown(skill.cooldown,id),MareCombatPolicy.fruitMeta(id,skill.key),getDerived());}
@@ -3558,6 +3559,7 @@
             <div class="op-power-banner ${feedback?'power-updated':''}">${inventoryIcon('power')}<label>PODER TOTAL</label><b>${fmt(stats.power)}</b></div>
               <div class="op-stats-list"><div>${inventoryIcon('heart')}<span>Vida</span><b>${fmt(stats.maxHP)}</b></div><div>${inventoryIcon('attack')}<span>Ataque</span><b>${fmt(stats.attack)}</b></div><div>${inventoryIcon('shield')}<span>Defesa</span><b>${fmt(stats.defense)}</b></div></div>
           </div>
+          <div id="inventorySetSummary"></div>
           ${feedback?`<output class="op-equip-feedback" aria-live="polite">${escapeHTML(feedback.message)}<span>${statDeltaHtml(feedback.before,feedback.after)}</span></output>`:''}<div class="op-fruit-equipped">${invSlotHtml('akuma_no_mi')}<div><strong>AKUMA NO MI</strong><span>${escapeHTML(MareAkuma.itemData(game.equipment.akuma_no_mi,itemDefs)?.name||'Nenhuma fruta equipada')}</span></div></div>
           <label class="op-hide-check"><input type="checkbox" id="invHideProfile" ${game.preferences?.hideItems?'checked':''}><span>Ocultar itens no perfil</span></label>
         </section>
@@ -3679,12 +3681,31 @@
     return {...MareUI.inventoryPowerState({equipped,compatible,hasReference:!!reference,beforePower:before.power,afterPower:after?.power}),slot:def.slot,reference:reference?.id||null,deltas:after?[['attack','Ataque'],['defense','Defesa'],['maxHP','Vida']].map(([k,name])=>({name,value:after[k]-before[k]})).filter(r=>r.value!==0):[]};
   }
   function refreshInventoryComparison(){
+    refreshInventorySets();
     const node=$('invPowerComparison');if(currentPanel!=='inventory'||!node)return;
     const selected=invSelected(),data=selected?.kind==='gear'?inventoryComparisonData(selected.item):null;if(!data)return;
     const signature=JSON.stringify(data);if(node.dataset.signature===signature)return;
     const states={better:['MAIOR PODER QUE O EQUIPADO','up','Diferença de poder: +'+fmt(data.delta)],worse:['MENOR PODER QUE O EQUIPADO','down','Diferença de poder: '+fmt(data.delta)],equal:['MESMO PODER QUE O EQUIPADO','equal','Nenhuma alteração de poder.'],empty:['SLOT LIVRE','equipment','Sem item equipado neste slot.'],equipped:['EQUIPAMENTO EM USO','equipment','Este item já está equipado.'],incompatible:['ITEM INCOMPATÍVEL','lock','Requisitos de equipamento não atendidos.'],unavailable:['COMPARAÇÃO INDISPONÍVEL','equal','Aguarde as informações do equipamento.']};
     const [title,icon,detail]=states[data.state];node.dataset.state=data.state;node.dataset.signature=signature;
     node.innerHTML='<div class="op-comparison-plate">'+inventoryIcon(icon)+'<div><strong>'+title+'</strong><small>'+detail+'</small></div></div>'+(data.delta!==null&&data.deltas.length?'<div class="op-comparison-deltas">'+data.deltas.map(r=>'<span>'+r.name+' <b>'+(Number.isFinite(r.value)?(r.value>0?'+':'')+fmt(r.value):'—')+'</b></span>').join('')+'</div>':'');
+  }
+
+  function refreshInventorySets(){
+    const host=$('inventorySetSummary'),ui=window.MareEquipmentSetsUI;
+    if(currentPanel!=='inventory'||!host||!ui)return;
+    const signature=Object.entries(game.equipment||{}).map(([slot,item])=>slot+':'+(item?.def??'')+':'+(item?.id??'')).join('|');
+    if(host.dataset.equipment===signature)return;
+    const summaryOpen=host.querySelector('details')?.open,summaryFocused=document.activeElement===host.querySelector('summary');
+    host.innerHTML=ui.summary(game.equipment,itemDefs);host.dataset.equipment=signature;
+    if(summaryOpen&&host.querySelector('details'))host.querySelector('details').open=true;
+    if(summaryFocused)host.querySelector('summary')?.focus({preventScroll:true});
+    const block=$('inventory-detail')?.querySelector('[data-equipment-set]'),selected=invSelected();
+    if(block&&selected?.item){
+      const piecesOpen=block.querySelector('details')?.open;
+      block.outerHTML=ui.itemHTML(selected.item,game.equipment,itemDefs);
+      const pieces=$('inventory-detail')?.querySelector('.equipment-set-pieces');if(piecesOpen&&pieces)pieces.open=true;
+    }
+    gameTooltip.refresh();
   }
 
   function inventoryGearActions(item){
@@ -3799,7 +3820,8 @@
     const category = ({weapon:'Arma',head:'Armadura',necklace:'Acessório',coat:'Armadura',legs:'Armadura',boots:'Armadura',cloak:'Visual',gloves:'Armadura',ring:'Acessório',belt:'Acessório',charm:'Acessório'})[def.slot]||'Item';
     const comparison='<section id="invPowerComparison" class="op-comparison" role="status" aria-live="polite" aria-atomic="true"></section>';
     const information=`<details class="op-secondary-details"><summary>Pérolas, refino e origem</summary><div class="op-secondary-content">${MareTooltips.pearlsHTML(item)}${forgeItemDetails(item)}<div class="op-origin-row"><div><span>Valor de venda</span><b>${fmt(price)} Berry</b></div><div><span>Origem</span><b>${escapeHTML(item.origin||'Espólio de aventura')}</b></div></div></div></details>`;
-    return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${itemRarity(item)}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(MareForge.gearName(item,itemDefs))}</h3><small>${rarityNames[itemRarity(item)]} · ${category}${item.generation?.family==='basic'?' · Básico':''} · <span class="op-quantity">Quantidade: 1</span></small></div></div>${MareTooltips.potentialHTML({...item,gear:true})}<div class="op-detail-box">${inventoryItemStatRows(item)}</div>${comparison}${inventoryGearActions(item)}${information}</div>`;
+    const setDetails=window.MareEquipmentSetsUI?.itemHTML(item,game.equipment,itemDefs)||'';
+    return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${itemRarity(item)}">${itemIcon(item.def,def.name)}</div><div><h3>${escapeHTML(MareForge.gearName(item,itemDefs))}</h3><small>${rarityNames[itemRarity(item)]} · ${category}${item.generation?.family==='basic'?' · Básico':''} · <span class="op-quantity">Quantidade: 1</span></small></div></div>${MareTooltips.potentialHTML({...item,gear:true})}<div class="op-detail-box">${inventoryItemStatRows(item)}</div>${setDetails}${comparison}${inventoryGearActions(item)}${information}</div>`;
   }
   async function equipBest(){
     if(ONLINE_GAME){
@@ -5523,6 +5545,7 @@ $('gameFrame').appendChild(targetHud);
   marketUI=MareMarketUI.create({
     root:$('dialogBody'),available:marketAvailable,controlled:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
     selfId:()=>ONLINE_GAME?.data?.character?.id,className:id=>classes[id]?.name,
+    setDetails:item=>window.MareEquipmentSetsUI?.itemHTML(item,game?.equipment,itemDefs)||'',
     icon:(id,item)=>{const def=itemDefs[id];if(!def)return '';const src=MareItemArt.path(Number(id),def)||def.icon_path;return src?'<img src="'+escapeHTML(src)+'" alt="" draggable="false" loading="lazy">':itemIcon(def.slot,item.name);},
     fetch:(view,params)=>ONLINE_GAME.api('/v1/characters/'+encodeURIComponent(ONLINE_GAME.data.character.id)+'/market?'+new URLSearchParams(Object.entries({view,...params}).filter(([,value])=>value!==undefined&&value!==null&&value!==''))),
     command:async payload=>{const result=await ONLINE_GAME.command('market.execute',payload);syncOnlineGame();void socialUI?.refreshBadge();return result;},
@@ -5544,6 +5567,7 @@ $('gameFrame').appendChild(targetHud);
       const def=itemDefs[item?.def];
       if(!def)return [];
       const publicItem=items?.[key];
+      // Public appearance omits some equipment slots, so it cannot establish set progress.
       const detail=publicItem?.def===item.def?tooltipItem(publicItem,{classId,power:publicItem.power,bound:publicItem.bound}):null;
       return [{key,slot:slotNames[key]||key,name:detail?.name||def.name,icon:detail?.icon||MareItemArt.path(item.def,def)||def.icon_path,detail}];
     }),

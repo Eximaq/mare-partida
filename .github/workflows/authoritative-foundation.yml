@@ -36,6 +36,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Conjuntos e consumidores de atributos e combate
+        run: |
+          node --test tests/equipment-sets.test.cjs tests/character-system.test.cjs tests/forge-system.test.cjs
+          node --import tsx --test tests/foundation/equipment-sets-server.test.mts tests/foundation/current-game-catalog.test.mts tests/foundation/original-character-rules.test.mts tests/foundation/world-battle.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-original-catalog.test.mts
       - name: Indicações, migrações e economia em PostgreSQL
         run: |
           node --import tsx --test --test-concurrency=1 tests/foundation/parallel-migration-history.test.mts tests/foundation/original-contracts.test.mts
