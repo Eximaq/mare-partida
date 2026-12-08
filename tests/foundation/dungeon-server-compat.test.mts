@@ -9,7 +9,9 @@ test('a migrated battle can pause without losing its monsters or HP',async()=>{
   if(sql.startsWith('SELECT id,account_id'))return {rows:[{id:'session',account_id:'account'}]};
   if(sql.startsWith('SELECT id FROM mare_game.accounts'))return {rowCount:1,rows:[{id:'account'}]};
   if(sql.includes('pg_try_advisory_xact_lock'))return {rows:[{locked:true}]};
-  if(sql.startsWith('SELECT b.simulation'))return {rows:[{simulation:b,tick_at:new Date(1000),now:new Date(4000),control_epoch:1,epoch:1}]};
+  // Short delays preserve auto for the same controller; this pause fixture
+  // must exceed the existing 120-second scheduling recovery window.
+  if(sql.startsWith('SELECT b.simulation'))return {rows:[{simulation:b,tick_at:new Date(1000),now:new Date(122000),control_epoch:1,epoch:1}]};
   if(sql.startsWith('UPDATE mare_game.character_battles SET simulation=')){stored=JSON.parse(args[1]);return {rows:[]};}
   if(['BEGIN','COMMIT','ROLLBACK'].includes(sql)||sql.startsWith('SET LOCAL')||sql.startsWith('UPDATE mare_game.character_battles SET tick_at='))return {rows:[]};
   throw Error('Unexpected query: '+sql);

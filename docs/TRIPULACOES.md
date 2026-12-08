@@ -48,7 +48,7 @@ O preço em Berry usa o desconto ativo antes da obra e arredonda para cima. Por 
 | Boss Semanal, na terceira conclusão distinta | — | 200 |
 | Total máximo semanal | 1.000 | 1.000 |
 
-Os níveis profissionais 1–10 exigem, em XP acumulada: **0, 400, 1.000, 1.800, 2.800, 4.000, 5.400, 7.000, 8.800 e 10.800**. Dez ciclos completos entregam até 10.000 XP; o nível 10 exige pelo menos onze ciclos. A meta cheia de contribuição é 4.900 Berry (70% da cota semanal de 7.000), reduzida proporcionalmente na entrada tardia. Custos e parâmetros provisórios ficam em `crew-config.ts` e `crew-profession-rules.ts`. Consulte [a calibração das profissões](architecture/CREW-PROFESSION-CALIBRATION.md) para metas, taxas do simulador e projeções de 56 horas.
+Os níveis profissionais 1–10 exigem, em XP acumulada: **0, 400, 1.000, 1.800, 2.800, 4.000, 5.400, 7.000, 8.800 e 10.800**. Considerando apenas os contratos semanais, dez ciclos completos entregam até 10.000 XP; o nível 10 exige pelo menos onze ciclos. A [Tarefa Diária da profissão](PROFESSION-DAILY-MINIGAMES.md) acrescenta até 50 XP por dia fora desse teto semanal e permite antecipar a progressão, preservando o teto total de 10.800 XP. A meta cheia de contribuição é 4.900 Berry (70% da cota semanal de 7.000), reduzida proporcionalmente na entrada tardia. Custos e parâmetros provisórios ficam em `crew-config.ts` e `crew-profession-rules.ts`. Consulte [a calibração das profissões](architecture/CREW-PROFESSION-CALIBRATION.md) para metas, taxas do simulador e projeções de 56 horas.
 
 ## Arte
 

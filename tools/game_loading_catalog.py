@@ -23,6 +23,7 @@ ROOTS = ('assets', 'icones_menu_pirata', 'tools/paper-doll-96-v3', 'tools/rework
 
 
 PAGES_EXTERNAL_ROOTS = (
+    'assets/ui/profession-daily/scenes/',
     'assets/skins/visual-completo/luffy/atlases/',
     'assets/skins/visual-completo/coby/atlases/',
     'assets/skins/visual-completo/zoro/sources/',

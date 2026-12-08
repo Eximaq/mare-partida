@@ -285,6 +285,22 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- Match migration 0117 when the runtime role is provisioned afterwards.
+DO $$ BEGIN
+ IF to_regclass('mare_game.extra_event_windows') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.extra_event_windows TO mare_runtime;
+ END IF;
+END $$;
+
+-- Daily profession receipts and seeds stay immutable to the runtime role.
+DO $$ BEGIN
+ IF to_regclass('mare_game.profession_daily_attempts') IS NOT NULL THEN
+  GRANT SELECT ON mare_game.profession_daily_attempts,mare_game.profession_daily_claims TO mare_runtime;
+  GRANT INSERT(character_id,day_key,id,profession,seed,version,request_id,started_at) ON mare_game.profession_daily_attempts TO mare_runtime;
+  GRANT INSERT(character_id,day_key,attempt_id,profession,request_id,awarded_xp,score,actions,claimed_at) ON mare_game.profession_daily_claims TO mare_runtime;
+ END IF;
+END $$;
+
 -- Daily login also works when runtime is provisioned after migration 0115.
 DO $$ BEGIN
  IF to_regclass('mare_game.daily_login_days') IS NOT NULL THEN

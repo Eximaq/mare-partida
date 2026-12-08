@@ -11,6 +11,7 @@ import {mutateTrade,cancelBlockedTrade} from './trade.js';
 import {isPartyAction,mutateParty} from './party.js';
 import {executeCrew} from './crew.js';
 import {chooseProfession} from './crew-professions.js';
+import {executeProfessionDaily} from './profession-daily.js';
 import {lockParty} from './party-store.js';
 import {ensureLobbyChannel} from './lobby-channels.js';
 import {selectDisplayTitle} from './display-titles.js';
@@ -84,7 +85,7 @@ export async function executeCharacterCommand(
   if(party&&['world.travel','world.return','dungeon.enter'].includes(input.action)){
    const b=await readBattle(client,characterId);if(b?.partyInstanceId||input.action==='dungeon.enter')throw new AuthFault(409,'party_collective_navigation_required');
   }
-  let mail, market, weeklyBoss, godValley, coliseu, dailyLogin;
+  let mail, market, weeklyBoss, godValley, coliseu, dailyLogin, professionDaily;
   if(input.action==='coliseu.execute'){coliseu=await executeColiseu(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='godValley.execute'){godValley=await executeGodValley(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   const valleyHandled=await mutateGodValleyCombat(client,characterId,input,state);
@@ -108,6 +109,8 @@ export async function executeCharacterCommand(
   }
   if(isPartyAction(input.action))await mutateParty(client,characterId,input,state);
   switch(input.action){
+    case 'profession.daily.start': case 'profession.daily.finish':
+      professionDaily=await executeProfessionDaily(client,characterId,input,state);break;
     case 'referral.claim':
       await claimReferral(client,characterId,input.payload.milestone);break;
     case 'kairoseki.buy':
@@ -176,7 +179,7 @@ export async function executeCharacterCommand(
   // Exploration credit belongs to expedition islands. A neutral battlefield
   // has no hunt area and must not emit an unknown island achievement event.
   if(!coliseu&&!valleyHandled&&!godValley&&!weekly&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

@@ -4,7 +4,7 @@ test('pending actions aggregate and select the first actionable character sectio
  const file=path.join(__dirname,'../notification-system.js');assert.ok(fs.existsSync(file),'notification manager is not implemented');
  const N=require(file),m=N.create();
  m.update({attributes:5,talents:2,canBePromoted:true,unclaimedAchievements:['level-0','kills-0']});
- assert.deepEqual(m.state,{status:5,talents:2,hierarchy:1,achievements:2,character:10,forge:0,contracts:0,prison:0,dungeons:0,hunt:0,weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0,modes:0});assert.equal(m.focus(),'status');
+ assert.deepEqual(m.state,{status:5,talents:2,hierarchy:1,achievements:2,profession:0,character:10,forge:0,contracts:0,prison:0,dungeons:0,hunt:0,weeklyBoss:0,swordEvent:0,godValley:0,kingdomWar:0,modes:0});assert.equal(m.focus(),'status');
  m.update({talents:2,canBePromoted:true,unclaimedAchievements:['level-0']});assert.equal(m.focus(),'talents');
  m.update({canBePromoted:true,unclaimedAchievements:['level-0']});assert.equal(m.focus(),'hierarchy');
  m.update({unclaimedAchievements:['level-0']});assert.equal(m.focus(),'achievements');
@@ -42,4 +42,17 @@ test('event counts ignore invalid values and cap their shared total safely',()=>
  assert.equal(state.swordEvent,0);
  assert.equal(state.godValley,0);
  assert.equal(state.modes,Number.MAX_SAFE_INTEGER);
+});
+
+test('an unfinished profession daily task marks its own section and Character until server completion',()=>{
+ const m=require('../notification-system.js').create();
+ const daily={available:true,dayKey:'2026-12-08',serverNow:1796742000000,nextResetAt:1796785200000,rewardXp:50,completed:false,awardedXp:0,attempt:null};
+ m.update({attributes:2,professionDaily:daily});
+ assert.equal(m.state.profession,1);assert.equal(m.state.character,3);
+ m.update({professionDaily:daily});assert.equal(m.focus(),'profession');
+ m.update({professionDaily:{...daily,completed:true,awardedXp:50}});
+ assert.equal(m.state.profession,0);assert.equal(m.state.character,0);
+ m.update({professionDaily:{...daily,available:false}});assert.equal(m.state.profession,0);
+ m.update({});assert.equal(m.state.profession,0);
+ assert.equal(daily.completed,false,'Notification calculation does not award the task.');
 });

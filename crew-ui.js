@@ -676,6 +676,6 @@
     return {open,close,refresh,refreshPortraits};
   }
 
-  root.MareCrewUI={create,icon,identity,flag,contracts,bindContracts,ranking};
+  root.MareCrewUI={create,icon,identity,flag,contracts,bindContracts,professionProfile,benefitSummary,ranking};
   if(typeof module==='object')module.exports=root.MareCrewUI;
 })(globalThis);

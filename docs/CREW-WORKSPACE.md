@@ -24,6 +24,14 @@ As descrições de caçadas e chefes informam entre parênteses o nível, mapa o
 de encontro realmente aceito pela regra do servidor. Evitar a palavra isolada
 “elegível”, que não explica o objetivo ao jogador.
 
+## Tarefa diária da profissão
+
+**Personagem → Minha Profissão** reutiliza a escolha permanente e o progresso
+profissional, acrescentando um minigame diário específico de cada ofício. A
+conclusão dá 50 XP profissional além dos contratos semanais, respeita o teto do
+nível 10 e renova às 00h de Brasília. O servidor confirma o recibo antes de
+remover a pendência. Consulte [as regras e a integração dos cinco minigames](PROFESSION-DAILY-MINIGAMES.md).
+
 ## Navio
 
 `crew-vessel.js` compõe os cinco cascos existentes com seis instalações visuais

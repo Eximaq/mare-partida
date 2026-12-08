@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
+import {characterCommandSchema} from '@mare/shared';
 import {authDatabase,setFixtureVip} from './auth-support.mjs';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Party '+randomUUID().slice(0,8),c=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id);
@@ -202,7 +203,7 @@ test('background heartbeat keeps an active hunt present, and an expired lease re
  assert.equal(next.battle.partyInstanceId,instance);
  assert.equal(next.battle.auto,true);
  await f.service.renewControl(b.login.token,b.c.id,{...resumed,background:false});
- await f.service.command(b.login.token,b.c.id,{...await b.input('battle.auto',{enabled:false}),control:{epoch:resumed.epoch,token:resumed.token}});
+ await f.service.command(b.login.token,b.c.id,characterCommandSchema.parse({...await b.input('battle.auto',{enabled:false}),control:{epoch:resumed.epoch,token:resumed.token}}));
  await f.pool.query("UPDATE mare_game.party_members SET last_seen=clock_timestamp()-interval '11 seconds' WHERE character_id=$1",[b.c.id]);
  assert.equal((await peer()).connected,false,'foreground connection uses ordinary recent presence');
 }));
