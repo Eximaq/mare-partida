@@ -4164,7 +4164,7 @@
     if(button)list.scrollTop=Math.max(0,button.offsetTop-list.offsetTop-list.clientHeight*.35);
   }
   function profileClassIcon(id){return MareItemArt.classPath(id);}
-  function renderPanel(){if(currentPanel==='lobby-channels'){void renderLobbyChannels();return;}if(currentPanel==='kairoseki'){renderKairosekiStore();return;}if(currentPanel==='market'){renderMarketPanel();return;}if(['friends','messages','mail','trade'].includes(currentPanel)){renderSocialPanel();return;}if(currentPanel==='crew'){renderCrewPanel();return;}if(currentPanel==='party'){renderPartyPanel();return;}if(ONLINE_GAME){if(currentPanel==='map'||currentPanel==='journal'||ONLINE_GAME.data?.online.originalInventory&&(['inventory','forge','shop'].includes(currentPanel)||(ONLINE_GAME.data.online.profile&&['myprofile','settings','help'].includes(currentPanel))||(ONLINE_GAME.data.online.battle&&currentPanel==='hunt')||(ONLINE_GAME.data.online.contracts&&currentPanel==='contracts')||(ONLINE_GAME.data.online.prison&&currentPanel==='prison')||(ONLINE_GAME.data.online.dungeons&&['dungeons','akuma-reveal'].includes(currentPanel))||(ONLINE_GAME.data.online.haki&&currentPanel==='haki')||(currentPanel==='character'&&((characterTab==='status'&&ONLINE_GAME.data.online.combatPreview?.rulesetId==='original-character-v1')||(characterTab==='talents'&&ONLINE_GAME.data.online.talents)||(characterTab==='achievements'&&ONLINE_GAME.data.online.achievements)||(characterTab==='hierarchy'&&ONLINE_GAME.data.online.hierarchy)||(characterTab==='akuma'&&ONLINE_GAME.data.online.fruits)||characterTab==='swords'||(characterTab==='appearance'&&ONLINE_GAME.data.online.profile))))){onlineUI?.close();}else{onlineUI?.open(currentPanel,characterTab);return;}}if(!currentPanel||!game)return;MareHakiUI.unmount();$('panelOverlay').classList.toggle('haki-mastery-mode',currentPanel==='haki');MarePlayerHub.unmount();$('panelOverlay').classList.toggle('captain-hd-mode',['journal','myprofile','settings'].includes(currentPanel));$('panelOverlay').dataset.uiPanel=currentPanel;$('panelOverlay').classList.toggle('honors-hd-mode',currentPanel==='character'&&['achievements','hierarchy'].includes(characterTab));$('panelOverlay').classList.toggle('achievements-hd-mode',currentPanel==='character'&&characterTab==='achievements');$('panelOverlay').classList.toggle('hierarchy-hd-mode',currentPanel==='character'&&characterTab==='hierarchy');if(!['achievements','hierarchy'].includes(characterTab)||currentPanel!=='character')$('honorsHeaderNote')?.remove();const body=$('dialogBody');$('panelOverlay').classList.toggle('boss-dungeons-mode',['dungeons','akuma-reveal'].includes(currentPanel));$('panelOverlay').classList.toggle('akuma-reveal-mode',currentPanel==='akuma-reveal');MareVoyageUI.unmount();$('panelOverlay').classList.toggle('voyage-hd-mode',['map','prison'].includes(currentPanel));if(!['map','prison'].includes(currentPanel)){$('expeditionBack')?.remove();}const isSwordCompendium=currentPanel==='character'&&characterTab==='swords';const isCompendium=currentPanel==='character'&&(characterTab==='akuma'||isSwordCompendium);$('panelOverlay').classList.toggle('sword-compendium-mode',isSwordCompendium);$('panelOverlay').classList.toggle('compendium-hd-mode',isCompendium);MareCompendium.unmount();const isTalents=currentPanel==='character'&&characterTab==='talents';$('panelOverlay').classList.toggle('talents-hd-mode',isTalents);if(!isTalents)MareTalentUI.unmount();$('panelOverlay').classList.toggle('forge-hd-mode',currentPanel==='forge');if(currentPanel!=='character')$('panelOverlay').classList.remove('character-studio-mode');$('panelOverlay').classList.toggle('contracts-mode',currentPanel==='contracts');$('panelOverlay').classList.toggle('character-mode',currentPanel==='character');$('panelOverlay').classList.toggle('voyage-mode',['map','prison'].includes(currentPanel));if(currentPanel!=='inventory'){$('panelOverlay').classList.remove('inventory-mode','pirate-hd');$('inventoryHeadMeta')?.classList.add('hidden');}const titles={haki:'Haki',journal:'Jornal do Morgan',myprofile:'Meu Perfil',settings:'Configurações',hunt:'Rota da caçada',dev:'Laboratório DEV',inventory:'Inventário',forge:'Forja das Correntes',character:'Personagem',modes:'Modos de jogo',prison:'Impel Down',dungeons:'Masmorra de Chefes','akuma-reveal':'Akuma formada',map:'Mapa do Arquipélago',contracts:'Quadro de Contratos',shop:'Mercador do Porto',help:'Guia do Navegante'};$('dialogTitle').textContent=titles[currentPanel]||currentPanel;const forgeBrand=$('dialogTitle').parentElement.querySelector('small');if(forgeBrand){if(currentPanel==='forge'){forgeBrand.dataset.originalBrand ||= forgeBrand.textContent;forgeBrand.textContent=forgeNpcName;}else if(forgeBrand.dataset.originalBrand)forgeBrand.textContent=forgeBrand.dataset.originalBrand;}if(currentPanel!=='map')$('voyageRegionTabs')?.remove();body.dataset.view=currentPanel;document.querySelectorAll('.bottom-nav [data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===currentPanel||(b.dataset.panel==='modes'&&['map','prison'].includes(currentPanel)))));
+  function renderPanel(){if(currentPanel==='lobby-channels'){void renderLobbyChannels();return;}if(currentPanel==='kairoseki'){renderKairosekiStore();return;}if(currentPanel==='market'){renderMarketPanel();return;}if(['friends','messages','mail','trade'].includes(currentPanel)){renderSocialPanel();return;}if(currentPanel==='crew'){renderCrewPanel();return;}if(currentPanel==='party'){renderPartyPanel();return;}if(ONLINE_GAME){if(currentPanel==='map'||currentPanel==='journal'||currentPanel==='settings'||ONLINE_GAME.data?.online.originalInventory&&(['inventory','forge','shop'].includes(currentPanel)||(ONLINE_GAME.data.online.profile&&['myprofile','settings','help'].includes(currentPanel))||(ONLINE_GAME.data.online.battle&&currentPanel==='hunt')||(ONLINE_GAME.data.online.contracts&&currentPanel==='contracts')||(ONLINE_GAME.data.online.prison&&currentPanel==='prison')||(ONLINE_GAME.data.online.dungeons&&['dungeons','akuma-reveal'].includes(currentPanel))||(ONLINE_GAME.data.online.haki&&currentPanel==='haki')||(currentPanel==='character'&&((characterTab==='status'&&ONLINE_GAME.data.online.combatPreview?.rulesetId==='original-character-v1')||(characterTab==='talents'&&ONLINE_GAME.data.online.talents)||(characterTab==='achievements'&&ONLINE_GAME.data.online.achievements)||(characterTab==='hierarchy'&&ONLINE_GAME.data.online.hierarchy)||(characterTab==='akuma'&&ONLINE_GAME.data.online.fruits)||characterTab==='swords'||(characterTab==='appearance'&&ONLINE_GAME.data.online.profile))))){onlineUI?.close();}else{onlineUI?.open(currentPanel,characterTab);return;}}if(!currentPanel||!game)return;MareHakiUI.unmount();$('panelOverlay').classList.toggle('haki-mastery-mode',currentPanel==='haki');MarePlayerHub.unmount();$('panelOverlay').classList.toggle('captain-hd-mode',['journal','myprofile','settings'].includes(currentPanel));$('panelOverlay').dataset.uiPanel=currentPanel;$('panelOverlay').classList.toggle('honors-hd-mode',currentPanel==='character'&&['achievements','hierarchy'].includes(characterTab));$('panelOverlay').classList.toggle('achievements-hd-mode',currentPanel==='character'&&characterTab==='achievements');$('panelOverlay').classList.toggle('hierarchy-hd-mode',currentPanel==='character'&&characterTab==='hierarchy');if(!['achievements','hierarchy'].includes(characterTab)||currentPanel!=='character')$('honorsHeaderNote')?.remove();const body=$('dialogBody');$('panelOverlay').classList.toggle('boss-dungeons-mode',['dungeons','akuma-reveal'].includes(currentPanel));$('panelOverlay').classList.toggle('akuma-reveal-mode',currentPanel==='akuma-reveal');MareVoyageUI.unmount();$('panelOverlay').classList.toggle('voyage-hd-mode',['map','prison'].includes(currentPanel));if(!['map','prison'].includes(currentPanel)){$('expeditionBack')?.remove();}const isSwordCompendium=currentPanel==='character'&&characterTab==='swords';const isCompendium=currentPanel==='character'&&(characterTab==='akuma'||isSwordCompendium);$('panelOverlay').classList.toggle('sword-compendium-mode',isSwordCompendium);$('panelOverlay').classList.toggle('compendium-hd-mode',isCompendium);MareCompendium.unmount();const isTalents=currentPanel==='character'&&characterTab==='talents';$('panelOverlay').classList.toggle('talents-hd-mode',isTalents);if(!isTalents)MareTalentUI.unmount();$('panelOverlay').classList.toggle('forge-hd-mode',currentPanel==='forge');if(currentPanel!=='character')$('panelOverlay').classList.remove('character-studio-mode');$('panelOverlay').classList.toggle('contracts-mode',currentPanel==='contracts');$('panelOverlay').classList.toggle('character-mode',currentPanel==='character');$('panelOverlay').classList.toggle('voyage-mode',['map','prison'].includes(currentPanel));if(currentPanel!=='inventory'){$('panelOverlay').classList.remove('inventory-mode','pirate-hd');$('inventoryHeadMeta')?.classList.add('hidden');}const titles={haki:'Haki',journal:'Jornal do Morgan',myprofile:'Meu Perfil',settings:'Configurações',hunt:'Rota da caçada',dev:'Laboratório DEV',inventory:'Inventário',forge:'Forja das Correntes',character:'Personagem',modes:'Modos de jogo',prison:'Impel Down',dungeons:'Masmorra de Chefes','akuma-reveal':'Akuma formada',map:'Mapa do Arquipélago',contracts:'Quadro de Contratos',shop:'Mercador do Porto',help:'Guia do Navegante'};$('dialogTitle').textContent=titles[currentPanel]||currentPanel;const forgeBrand=$('dialogTitle').parentElement.querySelector('small');if(forgeBrand){if(currentPanel==='forge'){forgeBrand.dataset.originalBrand ||= forgeBrand.textContent;forgeBrand.textContent=forgeNpcName;}else if(forgeBrand.dataset.originalBrand)forgeBrand.textContent=forgeBrand.dataset.originalBrand;}if(currentPanel!=='map')$('voyageRegionTabs')?.remove();body.dataset.view=currentPanel;document.querySelectorAll('.bottom-nav [data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===currentPanel||(b.dataset.panel==='modes'&&['map','prison'].includes(currentPanel)))));
     if(['journal','myprofile','settings'].includes(currentPanel)){
       gameTooltip.hide();
       const g=game,s=getDerived(),className=classes[game.classId]?.name||game.classId;
@@ -5640,13 +5640,14 @@ function applySceneHudLayout(){
           copy:'Na **Forja das Correntes**, escolha o equipamento que quer melhorar. Confira os materiais e o custo antes de confirmar.'},
         {panel:'contracts',target:'.contracts-tabs button|#dialogTitle',title:'Acompanhe seus objetivos',
           copy:'Use o **Quadro de Contratos** para conferir metas, acompanhar o progresso e resgatar recompensas.'},
-        {target:'#hudVisibilityToggle',title:'Organize sua tela',
-          copy:'Use **↓** para recolher a HUD e **↑** para restaurá-la. O **Canal** tem seu próprio controle de abertura.'},
+        {panel:'settings',target:'[data-captain-hud-visible]|#dialogTitle',title:'Organize sua tela',
+          copy:'Em **Configurações → Interface e controles**, use **Mostrar HUD**. O **Canal** tem seu próprio controle de abertura.'},
       ];
     },
     navigate:entry=>{
       if(!entry.panel){if(currentPanel)closePanel();return;}
-      if(currentPanel!==entry.panel)openPanel(entry.panel);
+      if(entry.panel==='settings')MarePlayerHub.selectInterfaceSettings();
+      if(currentPanel!==entry.panel||entry.panel==='settings')openPanel(entry.panel);
       if(entry.island&&currentPanel==='map'){
         voyageUI={region:entry.island.region,selected:entry.id==='travel'?entry.island.id:null};
         renderPanel();
@@ -5664,10 +5665,20 @@ function applySceneHudLayout(){
     $(id).append(handle);
   }
   function finishHudOrganization(){
-    delete hudApp.dataset.hudOrganizing;$('hudVisibilityToggle').focus({preventScroll:true});
+    delete hudApp.dataset.hudOrganizing;$('captainMenuTrigger').focus({preventScroll:true});
   }
   hudOrganizer.addEventListener('click',finishHudOrganization);
-  $('hudVisibilityToggle').addEventListener('click',()=>{if(guide.minimized())delete hudApp.dataset.hudOrganizing;});
+  $('hudSettingsShortcut').addEventListener('click',()=>{
+    if(!game||!guide.minimized())return;
+    MarePlayerHub.selectInterfaceSettings();
+    openPanel('settings');
+    $('dialogBody').querySelector('[data-captain-hud-visible]')?.focus({preventScroll:true});
+  });
+  $('dialogBody').addEventListener('change',event=>{
+    if(!event.target.matches('[data-captain-hud-visible]'))return;
+    delete hudApp.dataset.hudOrganizing;
+    guide.setMinimized(!event.target.checked);
+  });
   document.addEventListener('click',event=>{
     const action=event.target.closest('[data-guide-open],[data-guide-replay],[data-hud-organize],[data-hud-reset]');
     if(!action||!game)return;
@@ -6288,12 +6299,12 @@ function applySceneHudLayout(){
   });
 
   window.addEventListener('keydown',(e)=>{
-    if(cobyDialog.open||e.target===cobyTrigger&&[' ','Enter'].includes(e.key)||e.target.closest('#kaizokuGuide')||([' ','Enter'].includes(e.key)&&e.target.closest('#hudVisibilityToggle,#hudLayoutDone,.hud-move-handle')))return;
+    if(cobyDialog.open||e.target===cobyTrigger&&[' ','Enter'].includes(e.key)||e.target.closest('#kaizokuGuide')||([' ','Enter'].includes(e.key)&&e.target.closest('#hudSettingsShortcut,#hudLayoutDone,.hud-move-handle')))return;
     if(e.key==='F9'&&DEV_ACTIVE){e.preventDefault();paperDollDebug=!paperDollDebug;return;}
     if([' ','Enter'].includes(e.key)&&document.activeElement?.matches('[data-headgear-visibility]'))return;
     const isTyping=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable;
     if(e.key==='Escape'){
-      if(guide.minimized())return;
+      if(guide.minimized()&&currentPanel!=='settings')return;
       if(hudApp.hasAttribute('data-hud-organizing')){finishHudOrganization();return;}
       if(!$('socialQuickMenu').classList.contains('hidden')){e.preventDefault();$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');$('socialMenuTrigger').focus();return;}
       if(!$('startOverlay').classList.contains('hidden'))return;
@@ -6376,7 +6387,6 @@ function applySceneHudLayout(){
   loading?.finish();
   function showGuideWhenReady(){
     if(!game)return false;
-    $('hudVisibilityToggle').hidden=false;
     MareUI.restoreWindows();
     return guide.offer();
   }
