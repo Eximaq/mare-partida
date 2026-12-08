@@ -52,11 +52,12 @@ test("original catalog is complete, read-only and scoped by authenticated charac
       assert.equal(catalog.items[254]?.id, 'reset-attributes');
       assert.deepEqual(catalog.items.slice(255).map((item:any)=>item.id),['laugh-tale-star','kairoseki-anchor','berry-box-small','berry-box-large','daily-equipment-box','daily-epic-equipment-box']);
       assert.equal(catalog.slots.length, 13);
+      assert.equal(catalog.capacity, 250);
       assert.equal(catalog.items[67].name, "Katana da Maelstrom");
       assert.equal(catalog.items[67].defIndex, 67);
       assert.equal(
         catalog.rulesHash,
-        "8e7b533a99ef1d084aca47a76ad1adf4c1ea227aeeebe00c9675c5eb0b356456",
+        "97725d94190137bb2d94f9eec7df4dea597d1880677654f3346eb1fea5974918",
       );
       assert.equal((await get(login.token, "?ownerId=forged")).status, 400);
       assert.equal((await get(login.token, "", "POST")).status, 405);

@@ -92,9 +92,9 @@ test('failed Haki inventory event rolls back book and unlock together, leaving t
 test('book drop is fixed5 percent for world bosses30+, no fragment grant and no capacity overflow',async()=>authDatabase(async f=>{
  const a=await actor(f.service),o=await a.read();
  for(const [type,source,level,roll,full,wanted] of [['boss',undefined,30,0,false,true],['boss','world',30,0,false,true],['boss','world',30,.05,false,false],['boss','world',29,0,false,false],['bandit','world',99,0,false,false],['boss','impel-down',99,0,false,false],['boss','boss-dungeon',99,0,false,false],['boss','world',30,0,true,false]] as const){
-  const c=await f.pool.connect();try{await c.query('BEGIN');if(full)await c.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:120},(_,i)=>({...o.originalInventory.inventory[0],id:'full-'+i})))]);
+  const c=await f.pool.connect();try{await c.query('BEGIN');if(full)await c.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:250},(_,i)=>({...o.originalInventory.inventory[0],id:'full-'+i})))]);
    await awardWorldLoot(c,a.c.id,randomUUID(),o.state,[{id:randomUUID(),area:'beach',monster:{type,source,level},reward:{xp:0,gold:0,materialChance:0,gearChance:0,potionChance:0,materials:0,potions:0}}],undefined,0,{rng:()=>roll});
-   const items=(await c.query('SELECT inventory FROM mare_game.game_inventory WHERE character_id=$1',[a.c.id])).rows[0].inventory;assert.equal(items.some((i:any)=>defs[i.def].kind==='haki-book'),wanted);assert(items.length<=120);assert(!items.some((i:any)=>defs[i.def].kind==='haki-fragment'));
+   const items=(await c.query('SELECT inventory FROM mare_game.game_inventory WHERE character_id=$1',[a.c.id])).rows[0].inventory;assert.equal(items.some((i:any)=>defs[i.def].kind==='haki-book'),wanted);assert(items.length<=250);assert(!items.some((i:any)=>defs[i.def].kind==='haki-fragment'));
   }finally{await c.query('ROLLBACK');c.release();}
  }
 }));

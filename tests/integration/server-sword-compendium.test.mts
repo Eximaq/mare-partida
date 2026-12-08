@@ -79,19 +79,19 @@ test('claiming fragments fills the sword counter with a full bag and activation 
   finally{c.release();}
  };
  const bag=(draft:any)=>(draft.originalInventory?.inventory??[]);
- const fillers=swordAttachments({nakiri:99999*120},'Teste');
+ const fillers=swordAttachments({nakiri:99999*250},'Teste');
  await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[id,JSON.stringify(fillers)]);
  const letter=await mail('first',18);
  await a.act('mail.claim',{mailId:letter});
  const before=await a.read();
- assert.equal(before.state.swords.bamboo.fragments,18);assert.equal(bag(before).length,120);
+ assert.equal(before.state.swords.bamboo.fragments,18);assert.equal(bag(before).length,250);
  await assert.rejects(a.act('swords.activate',{swordId:'bamboo'}),{code:'sword_activation_unavailable'});
  await a.act('mail.claim',{mailId:await mail('second',5)});
  assert.equal((await a.read()).state.swords.bamboo.fragments,23);
  const cmd=await a.command('swords.activate',{swordId:'bamboo'});
  assert.deepEqual(await a.send(cmd),await a.send(cmd));
  const activated=await a.read();
- assert.deepEqual(activated.state.swords.bamboo,{active:true,fragments:0});assert.equal(bag(activated).length,120);
+ assert.deepEqual(activated.state.swords.bamboo,{active:true,fragments:0});assert.equal(bag(activated).length,250);
  for(const attribute of ['strength','dexterity','vitality','intelligence','spirit']){
   assert(Math.abs(activated.combatPreview.total[attribute]-before.combatPreview.total[attribute]*1.005)<1e-9,attribute);
  }

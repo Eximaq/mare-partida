@@ -1,7 +1,7 @@
 'use strict';
 /* Pure, versioned forge transitions. RNG and expected revision are explicit inputs. */
 ((root)=>{
-  const VERSION=5,CAPACITY=120,keys=['strength','dexterity','vitality','intelligence','spirit'];
+  const VERSION=5,CAPACITY=250,keys=['strength','dexterity','vitality','intelligence','spirit'];
   const rarity=Object.freeze({common:{name:'Comum',color:'#9b968b',extras:1,sockets:0,mult:1},uncommon:{name:'Incomum',color:'#62ac7c',extras:2,sockets:1,mult:1.3},rare:{name:'Raro',color:'#65a7d6',extras:3,sockets:2,mult:1.7},epic:{name:'Épico',color:'#b182db',extras:4,sockets:3,mult:2.4},legendary:{name:'Lendário',color:'#e7c64c',extras:5,sockets:4,mult:4},supreme:{name:'Supremo',color:'#e66c62',extras:6,sockets:5,mult:6}});
   const names={strength:'Força',dexterity:'Destreza',vitality:'Vitalidade',intelligence:'Inteligência',spirit:'Espírito',hp:'Vida',energy:'Energia',crit:'Crítico',attackSpeedPercent:'Velocidade de ataque',critDamage:'Dano crítico'};
   const short={strength:'for',dexterity:'des',vitality:'vit',intelligence:'int',spirit:'esp'};

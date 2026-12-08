@@ -11,7 +11,10 @@ SECTIONS=['inventory','forge','status','talents','achievements','haki','akuma','
 KEYS=['inventory','equipment','gold','potions','materials','attributes','level','classId','factionId','talentTrees']
 
 def open_panel(q,name):
-    if name in ['journal','myprofile','settings']:
+    if name=='forge':
+        q.locator('#mainMenu [data-panel=utilities]').click()
+        q.locator('[data-utility-open=forge]').click()
+    elif name in ['journal','myprofile','settings']:
         q.locator('#captainMenuTrigger').click()
         q.locator('[data-captain-section='+name+']').click()
     elif name=='appearance':

@@ -52,7 +52,7 @@ test('Imbue consumes one pearl, only free sockets, equipped-only aggregation and
 test('Removal exact fee, insufficient gold/full bag protection and return without duplication',()=>{
  let g=seed();g.equipment.weapon.sockets[0]='pearl_esp_5';const fee=F.removalCost(g.equipment.weapon,F.pearlById.pearl_esp_5);assert.equal(fee,Math.ceil((20+10*4)*1.7*(1+5*.75)));
  const t=run(g,{type:'remove',itemId:'weapon',socket:0});assert(t.ok);assert.equal(t.state.gold,g.gold-fee);assert.equal(t.state.inventory.length,1);assert.equal(t.state.inventory[0].pearlId,'pearl_esp_5');assert.equal(t.state.equipment.weapon.sockets[0],null);
- assert(!run(t.state,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=fee-1;assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=100000;g.inventory=Array.from({length:120},(_,i)=>pearl('pearl_for_1',i));assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);
+ assert(!run(t.state,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=fee-1;assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);g.gold=100000;g.inventory=Array.from({length:250},(_,i)=>pearl('pearl_for_1',i));assert(!run(g,{type:'remove',itemId:'weapon',socket:0}).ok);
 });
 test('Four fusion tiers: exact probabilities, success/failure consume five and money, no Nv6 or locked inputs',()=>{
  for(let level=1;level<5;level++){
@@ -136,14 +136,14 @@ test('New material conversion, restricted dismantling, rates, costs and replay',
 test('Dismantling works at the inventory limit and every rarity uses its own level',()=>{
  const g=seed();g.characterId='owner';
  const yields=[2,5,10,20,35,60];
- g.inventory=Array.from({length:120},(_,index)=>F.normalizeItem({
+ g.inventory=Array.from({length:250},(_,index)=>F.normalizeItem({
   id:'salvage-'+index,def:0,level:index<6?41:1,rarity:Object.keys(F.rarity)[index%6],plus:20,
  },defs));
  const selected=g.inventory.slice(0,6).map(item=>item.id),plan=F.dismantlePlan(g,selected,defs);
  assert.deepEqual(plan.items.map(x=>x.fragments),yields.map(n=>Math.floor(n*1.6)));
  const done=run(g,{type:'dismantle',itemIds:selected});
  assert(done.ok);
- assert.equal(done.state.inventory.length,114);
+ assert.equal(done.state.inventory.length,244);
  assert.equal(done.state.materials,g.materials+plan.total);
  assert.equal(done.state.equipment.weapon.id,g.equipment.weapon.id);
  assert.equal(done.state.gold,g.gold);

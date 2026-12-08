@@ -47,9 +47,9 @@ test('equipment box output preserves owner binding and rejects locked, foreign a
  }
 });
 test('equipment batches reserve output space before consuming and allow one-for-one replacement',()=>{
- const g=seed();g.inventory=[box('daily-equipment-box',{qty:2}),...Array.from({length:119},(_,i)=>({id:'gear'+i,def:0,level:1,plus:0,locked:false,obtainedAt:1}))];
+ const g=seed();g.inventory=[box('daily-equipment-box',{qty:2}),...Array.from({length:249},(_,i)=>({id:'gear'+i,def:0,level:1,plus:0,locked:false,obtainedAt:1}))];
  assert.equal(open(g).ok,false);assert.equal(open(g,()=>0,2).ok,false);
- g.inventory[0].qty=1;const r=open(g);assert(r.ok);assert.equal(r.state.inventory.length,120);
+ g.inventory[0].qty=1;const r=open(g);assert(r.ok);assert.equal(r.state.inventory.length,250);
 });
 test('Impel milestones, opened pearls, and legacy inventory stay bound to the character',()=>{
  const g=seed();const reward=P.completeFloor(g,1,true,defs);assert(reward.ok);

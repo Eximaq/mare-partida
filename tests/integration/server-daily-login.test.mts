@@ -72,7 +72,7 @@ test('duplicate requests grant one reward; fresh same-day claims and foreign con
 test('inventory exhaustion and failed command receipts leave the reward available',()=>authDatabase(async({service,pool})=>{
   const a=await actor(service);await ready(pool,a.id);
   const before=await a.read(),stock=before.originalInventory.inventory;
-  const full=Array.from({length:120},(_,i)=>({...stock[0],id:'full-'+i}));
+  const full=Array.from({length:250},(_,i)=>({...stock[0],id:'full-'+i}));
   await pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.id,JSON.stringify(full)]);
   await assert.rejects(a.send(await a.input()),{code:'inventory_full'});assert.equal((await a.read()).dailyLogin.canClaim,true);
   await pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.id,JSON.stringify(stock)]);

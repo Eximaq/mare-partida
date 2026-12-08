@@ -249,7 +249,7 @@
     return {ready:issues.length===0,issues,message:issues.length?'Estas peças impedem o conjunto modular:':'Equipamento compatível com repouso, caminhada e ataque básico.'};
   }
   // A real DEV inventory transaction, never a cosmetic suppression of equipment.
-  function prepareEquipment(pack,player,{capacity=120,makeWeapon}={}){
+  function prepareEquipment(pack,player,{capacity=250,makeWeapon}={}){
     const fail=message=>({ok:false,message});
     if(player?.devSandbox!==true||pack?.reviewOnly!==true||pack?.productionEnabled!==false||!pack?.completeCategories)return fail('Preparação disponível somente no laboratório das sete classes.');
     const report=equipmentStatus(pack,player);

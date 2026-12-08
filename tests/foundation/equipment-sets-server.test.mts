@@ -78,3 +78,16 @@ test('the exact pre-set deployment resumes without changing health, cooldowns, t
   assert.equal(unknown.rulesHash,'f'.repeat(64),'unknown simulations still fail closed');
   assert.throws(()=>engine.step(unknown,{dt:0}),/battle_rules_changed/);
 });
+
+test('the warehouse capacity release resumes the deployed hunt without changing any combat state',()=>{
+  const f=fighter(inventory([129,130])),battle=engine.create('beach',f.stats,1000,()=>.5);
+  battle.rulesHash='bb95eb82d119e7e836007932c8aee691a0d26f1fb46faee590dd1013be5cfedd';
+  battle.hp=72.25;battle.energy=15.5;battle.auto=true;battle.cooldowns=[2.5,3.75];
+  battle.targetId=battle.mobs[0].id;battle.mobs[0].hp=13;
+  battle.hunts.areas.beach.kills=4;battle.hunts.areas.beach.respawns.fixture=25000;
+  const before=structuredClone(battle);
+  engine.upgradeBalance(battle);
+  assert.deepEqual(battle,{...before,rulesHash:engine.rulesHash});
+  engine.upgradeBalance(battle);
+  assert.deepEqual(battle,{...before,rulesHash:engine.rulesHash});
+});

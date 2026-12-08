@@ -37,10 +37,10 @@ test('Sequential victory only, one reward per first clear through floor 100',()=
  assert.equal(P.rewardFor(55).level,3);assert.equal(P.rewardFor(100).level,3);
 });
 test('Full bag keeps floor victory and pending milestone; retry grants exactly once',()=>{
- const active=P.createSystem({available:true}),g=seed();g.impelDown={cleared:4,claimed:[]};g.inventory=Array.from({length:120},(_,i)=>({id:'gear'+i,def:0}));
+ const active=P.createSystem({available:true}),g=seed();g.impelDown={cleared:4,claimed:[]};g.inventory=Array.from({length:250},(_,i)=>({id:'gear'+i,def:0}));
  const result=active.completeFloor(g,5,true,defs);assert(result.ok&&result.rewardPending);assert.equal(result.state.impelDown.cleared,5);assert.deepEqual(result.state.impelDown.claimed,[]);
  assert.equal(active.claimMilestone(result.state,5,defs).ok,false);result.state.inventory.pop();
- const grant=active.claimMilestone(result.state,5,defs);assert(grant.ok);assert.equal(grant.state.inventory.length,120);assert.equal(active.claimMilestone(grant.state,5,defs).ok,false);
+ const grant=active.claimMilestone(result.state,5,defs);assert(grant.ok);assert.equal(grant.state.inventory.length,250);assert.equal(active.claimMilestone(grant.state,5,defs).ok,false);
 });
 test('Box levels 1–3 draw all five matching pearl attributes and replace one item',()=>{
  for(const level of [1,2,3])for(let n=0;n<5;n++){
@@ -61,8 +61,8 @@ test('Locked/missing boxes, bad RNG, duplicate identities and missing catalog ca
  g.inventory.push({...g.inventory[0]});assert.equal(P.openBox(g,'box',defs).ok,false);
 });
 test('A full bag can open a box since it is a one-to-one replacement',()=>{
- const g=seed();g.inventory=Array.from({length:120},(_,n)=>({id:'id'+n,def:n===0?boxDef(1):0}));
- const r=P.openBox(g,'id0',defs,()=>.99999);assert(r.ok);assert.equal(r.state.inventory.length,120);assert.equal(r.item.pearlId,'pearl_esp_1');
+ const g=seed();g.inventory=Array.from({length:250},(_,n)=>({id:'id'+n,def:n===0?boxDef(1):0}));
+ const r=P.openBox(g,'id0',defs,()=>.99999);assert(r.ok);assert.equal(r.state.inventory.length,250);assert.equal(r.item.pearlId,'pearl_esp_1');
 });
 test('Consumable boxes give no equipment stats and cannot enter forge operations',()=>{
  const g=F.migrate(seed(),defs),box={id:'box',def:boxDef(1),level:1,locked:false};g.inventory=[box];

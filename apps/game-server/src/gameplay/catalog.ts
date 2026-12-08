@@ -45,7 +45,7 @@ const definitions = z
   .parse(JSON.parse(JSON.stringify(assembled.items)));
 if (
   new Set(slots).size !== 13 ||
-  assembled.capacity !== 120 ||
+  assembled.capacity !== 250 ||
   !Number.isInteger(assembled.healerWeaponIndex)
 )
   throw new Error("Invalid original catalog assembly");

@@ -35,7 +35,7 @@ test('Impel bulk claim stops on storage failure, preserves remaining rewards, an
 });
 
 test('Impel bulk claim leaves rewards pending when the inventory cannot accept them',async()=>{
- const box=controller();box.game.inventory=Array.from({length:120},(_,n)=>({id:'sword-'+n,def:0,level:1,rarity:'common'}));
+ const box=controller();box.game.inventory=Array.from({length:250},(_,n)=>({id:'sword-'+n,def:0,level:1,rarity:'common'}));
  const before=JSON.stringify(box.game);await box.claimAll();
  assert.equal(JSON.stringify(box.game),before);
  const readonly=controller();readonly.saveWriter.owner=false;await readonly.claimAll();await readonly.claimOne(1);

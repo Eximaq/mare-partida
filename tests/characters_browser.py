@@ -96,7 +96,7 @@ with sync_playwright() as p:
         page.locator('#closePanel').click()
     page.locator('[data-panel="inventory"]').first.click()
     assert page.locator('#panelOverlay').evaluate("el=>el.classList.contains('inventory-mode')")
-    page.locator('[data-close-panel]').click();page.locator('[data-panel="forge"]').first.click()
+    page.locator('[data-close-panel]').click();page.locator('#mainMenu [data-panel="utilities"]').click();page.locator('[data-utility-open="forge"]').click()
     gold=saved(page)['gold'];plus=saved(page)['equipment']['weapon']['plus']
     page.locator('[data-forge="weapon"]').click();page.locator('[data-confirm-accept]').click()
     forged=saved(page);assert forged['gold']<gold and forged['equipment']['weapon']['plus']==plus+1

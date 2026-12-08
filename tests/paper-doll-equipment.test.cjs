@@ -30,7 +30,7 @@ const r=R.prepareEquipment(pack,base,{makeWeapon:def=>(calls++,{id:'test',def})}
 assert(!R.prepareEquipment(pack,base,{makeWeapon:()=>({id:'bad',def:4})}).ok);
 assert(!R.prepareEquipment({...pack,productionEnabled:true},base).ok);
 assert(!R.prepareEquipment({...pack,completeCategories:false},base).ok);
-const full={...base,inventory:Array.from({length:120},(_,i)=>({id:'item'+i,def:i===0?0:8})),equipment:{weapon:{id:'wrong',def:1}}};
+const full={...base,inventory:Array.from({length:250},(_,i)=>({id:'item'+i,def:i===0?0:8})),equipment:{weapon:{id:'wrong',def:1}}};
 assert(R.prepareEquipment(pack,full).ok,'reuse frees capacity before returning old equipment');
 const report=R.equipmentStatus(pack,{...base,equipment:{boots:{id:'b',def:8}}});
 const defs=[];defs[8]={name:'<script>unsafe</script>'};const html=L.render(base,L.defaults,'',report,defs);
