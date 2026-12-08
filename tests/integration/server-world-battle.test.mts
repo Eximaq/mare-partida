@@ -112,7 +112,7 @@ test('an online hunter keeps auto enabled through a brief worker delay and an em
  await tick();
  assert.equal((await a.read()).battle.auto,false);
 }));
-test('expired controller/provider and restart gaps never farm offline; reward write failure rolls back the whole tick',async()=>authDatabase(async({service,pool})=>{
+test('expired provider or manual controller and restart gaps preserve rewards; failed reward writes roll back the tick',async()=>authDatabase(async({service,pool})=>{
  const tick=()=>(battle as any).tickWorldBattles(pool),a=await actor(service,'strategist');await a.send(await a.input('battle.start'));await a.send(await a.input('world.travel',{islandId:'dawn'}));await a.send(await a.input('battle.auto',{enabled:true}));
  await pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '1 hour'");await tick();let o=await a.read();assert.equal(o.battle.auto,false);assert.equal(o.state.experience,'0');
  const m=o.battle.mobs[0];await pool.query('UPDATE mare_game.character_world SET x=$2,y=$3 WHERE character_id=$1',[a.c.id,m.x-25,m.y]);
@@ -123,7 +123,13 @@ test('expired controller/provider and restart gaps never farm offline; reward wr
  assert.deepEqual((await pool.query('SELECT * FROM mare_game.character_battles')).rows,before);assert.equal((await a.read()).state.experience,'0');
  await pool.query('ALTER TABLE mare_game.world_battle_rewards DROP CONSTRAINT reject_reward_test');
  await pool.query("UPDATE mare_game.app_sessions SET provider_valid_until=clock_timestamp()-interval '1 second'");await tick();assert.deepEqual((await pool.query('SELECT * FROM mare_game.character_battles')).rows,before);
- await pool.query("UPDATE mare_game.app_sessions SET provider_valid_until=clock_timestamp()+interval '1 minute'");await pool.query("UPDATE mare_game.character_control SET expires_at=clock_timestamp()-interval '1 second'");await tick();assert.deepEqual((await pool.query('SELECT * FROM mare_game.character_battles')).rows,before);
+ await pool.query("UPDATE mare_game.app_sessions SET provider_valid_until=clock_timestamp()+interval '1 minute'");
+ // PR483 permits autonomous hunts after the browser lease expires. A manual
+ // battle still requires that lease; the dedicated solo-auto test below covers
+ // the complementary autonomous case without relaxing provider authorization.
+ await pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{auto}','false')");
+ const manualBefore=(await pool.query('SELECT * FROM mare_game.character_battles')).rows;
+ await pool.query("UPDATE mare_game.character_control SET expires_at=clock_timestamp()-interval '1 second'");await tick();assert.deepEqual((await pool.query('SELECT * FROM mare_game.character_battles')).rows,manualBefore);
 }));
 test('one invalid battle rolls back without starving another account in the worker batch',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service),b=await actor(service);

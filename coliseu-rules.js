@@ -50,7 +50,7 @@
  function season(now,anchor=Date.parse(policy.seasonAnchor),days=policy.seasonDays){
   if(!Number.isFinite(now)||!Number.isFinite(anchor)||!Number.isInteger(days)||days<1||days>365)throw new TypeError('coliseu_invalid_calendar');
   const number=Math.max(1,Math.floor((now-anchor)/(days*86400000))+1),start=anchor+(number-1)*days*86400000;
-  return {id:'coliseu-'+number,number,name:'Temporada '+number,startsAt:new Date(start).toISOString(),endsAt:new Date(start+days*86400000).toISOString(),open:now>=start};
+  return {id:'coliseu-'+number,number,name:number===1?'Temporada 1 - NOVA ERA - BETA TESTERS.':'Temporada '+number,startsAt:new Date(start).toISOString(),endsAt:new Date(start+days*86400000).toISOString(),open:now>=start};
  }
  function chooseOpponent(self,candidates,options={}){
   if(!Number.isFinite(self.power)||self.power<=0)return null;

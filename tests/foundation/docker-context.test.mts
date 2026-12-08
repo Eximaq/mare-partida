@@ -34,6 +34,8 @@ test('the shipped modules can load the authoritative catalog and battle runtime 
    arena.checkArena(war.rules.arena);arena.checkArena('impel-down');
    const coliseu=require('./coliseu-combat.cjs');
    if(!coliseu.navigation().walkable(1536,1180))throw Error('Coliseu navigation missing in shipped runtime');
+   const duel=require('./duel-combat.cjs');
+   if(!duel.navigation().walkable(1536,1180))throw Error('Duel navigation missing in shipped runtime');
    // Exercise lazy artwork metadata imports through actual server casts too:
    // loading the entry points alone cannot reveal a missing Supa dependency.
    const C=require('./character-system.js'),F=require('./forge-system.js'),V=require('./fruit-lower-visuals.cjs');

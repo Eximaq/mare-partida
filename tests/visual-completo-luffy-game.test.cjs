@@ -26,7 +26,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   session:{cooldowns:[0,0],skillEnergySpent:0,skillUses:[0,0],guard:0,blessing:0,respawn:0,talents:{combatRemaining:0}},
   world:{time:10,hero:{x:0,y:0,direction:'right',walking:0,attackAnim:0,combatSequence:0,combat:controller?clock:null},target:target?one:null,mobs:[one,two],fx:[]},
   ctx:{canvas:{id:'world'}},onlineBattleSnapshot:null,onlineBattleSeq:1,autoPlay:false,
-  getDerived:()=>stats,isGodValleyCombat:()=>false,classCombatController:()=>controller?clock:null,classCombat:{basicAction:()=> 'attack'},
+  getDerived:()=>stats,classCombatController:()=>controller?clock:null,classCombat:{basicAction:()=> 'attack'},
   MareCombatAnimation:Animation,MareAttributeRules:require('../attribute-rules.js'),MareForge:require('../forge-system.js'),MareCharacters:Characters,
   MareCombatPolicy:require('../combat-action-policy.js'),MareCombatVfx:Vfx,
   MareAkuma:{itemData:item=>item?.fruitId?{id:item.fruitId}:null},MareAkumaPassives:{cooldown:v=>v},
@@ -45,7 +45,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   itemBase:item=>item.definition,hasEquipped:item=>box.game.equipment.visual_completo?.id===item.id,escapeHTML:value=>String(value),itemIcon:()=>'',BAG_CAPACITY:120,
   MareVisualCompleto:require('../visual-completo.js')
  };
- vm.createContext(box);vm.runInContext(consumers.map(declaration).join('\n')+'\nglobalThis.render=()=>drawPlayerSpriteBase(ctx,0,0);',box);
+ require('./helpers/game-pvp-context.cjs')(box);vm.runInContext(consumers.map(declaration).join('\n')+'\nglobalThis.render=()=>drawPlayerSpriteBase(ctx,0,0);',box);
  function onlineEvent(event){
   const seq=(box.ONLINE_GAME?.data.online.battle.seq||1)+1;
   const battle={seq,mobs:[one,two],targetId:target?'one':null,events:[{seq,id:'one',...event}],auto:false,cooldowns:[3,4],guard:0,blessing:0,respawn:0};

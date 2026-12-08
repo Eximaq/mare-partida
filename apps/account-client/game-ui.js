@@ -308,6 +308,10 @@
     };
   }
   function derived(base, data) {
+    const duel=data.online.duel,battle=data.online.battle;
+    if(battle?.duelInstanceId&&duel?.arena?.id===battle.duelInstanceId&&duel.self?.id===data.character.id&&duel.self.stats){
+      const stats=duel.self.stats;return {...base,...structuredClone(stats),magicDefense:stats.defense};
+    }
     const f = !data.online.battle&&['active','won','lost'].includes(data.online.combat?.status)?data.online.combat.fighter??data.online.combatPreview:data.online.combatPreview;
     if(f.rulesetId==='original-character-v1'){
       const condition=data.online.battle?.equipmentCondition;
@@ -1030,7 +1034,7 @@
       client.busy ||
       !!client.pending;
     const message = (e) => {
-      const next=errors[e.code]||(!client.available?"Conexão interrompida. Aguardando reconexão.":"Não foi possível concluir a ação. Tente novamente.");
+      const next=errors[e.code]||root.GameDuel?.errors?.[e.code]||(!client.available?"Conexão interrompida. Aguardando reconexão.":"Não foi possível concluir a ação. Tente novamente.");
       if(next!==error)hooks.message(next);
       error=next;
       render();

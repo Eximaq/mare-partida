@@ -55,7 +55,7 @@ function fixture({enabled=true}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(enabled)box.MareSyrupModular=renderer;
-  vm.createContext(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
+  require('./helpers/game-pvp-context.cjs')(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value,reject=false){artState=value;rejectPreparation=reject;},setMap(value){mapId=value;}};
@@ -98,7 +98,7 @@ test('Syrup player silhouette follows new opaque objects and never repaints old 
 
 test('Syrup foreground stays in world coordinates and never leaks to another island',()=>{
   const f=fixture(),b=f.box;
-  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
   b.scene='lobby';b.sharedLobbyPlayers=()=>[];b.MareSkypiea={has:()=>false};b.ambientWeather={draw(){}};
   b.camera.begin=c=>{c.save();c.translate(3,4);};
   b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255]);

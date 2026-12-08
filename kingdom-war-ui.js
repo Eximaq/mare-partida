@@ -199,8 +199,8 @@
     }
     function avatar(p){
       const initial=Array.from(p.name??'')[0]??'';
-      return '<span class="war-avatar" aria-hidden="true"><span>'+esc(initial)+'</span>'+
-        '<canvas width="48" height="52" data-war-portrait="'+esc(p.id)+'"></canvas></span>';
+      return '<span class="war-avatar"'+(root.MareSocialUI?.playerMenuAttributes?.(p)||'')+'><span aria-hidden="true">'+esc(initial)+'</span>'+
+        '<canvas aria-hidden="true" width="48" height="52" data-war-portrait="'+esc(p.id)+'"></canvas></span>';
     }
     function refreshPortraits(){
       if(!dialog.open||view!=='map'||!root.MareSocialUI||!root.MarePaperDoll96Lobby)return;

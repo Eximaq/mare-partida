@@ -1,4 +1,5 @@
 'use strict';
+const installGamePvp=require('./helpers/game-pvp-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
@@ -7,6 +8,7 @@ const ROOT=path.resolve(__dirname,'..');
 const depthSource=fs.readFileSync(path.join(ROOT,'world-depth.js'),'utf8');
 const gameSource=fs.readFileSync(path.join(ROOT,'game.js'),'utf8');
 function gameFunction(name,scope){
+  installGamePvp(scope);
   const start=gameSource.indexOf('  function '+name+'(');
   assert(start>=0,name+' is available in the real game');
   const end=gameSource.indexOf('\n  }',start)+4;
@@ -96,7 +98,7 @@ test('Loguetown foreground runs after world entities with the same frame time an
       c.fillStyle='#339966';c.fillRect(20,20,10,10);
     }}
   };
-  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawCombatVfx',
+  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawCombatVfx',
     'drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])scope[name]=()=>{};
   scope.drawSharedFruitEffects=gameFunction('drawSharedFruitEffects',scope);
   gameFunction('drawWorld',scope)();

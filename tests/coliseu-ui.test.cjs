@@ -1,4 +1,5 @@
 'use strict';
+const installGamePvp=require('./helpers/game-pvp-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -253,6 +254,7 @@ test('main game potion consumers cannot send manual or automatic potion commands
   const source=fs.readFileSync(require.resolve('../game.js'),'utf8');
   const routine=source.slice(source.indexOf('  function usePotion('),source.indexOf('  let merchantPurchaseBusy='));
   const sent=[],context={window:{MareColiseuUI:{combatLocked:()=>true}},ONLINE_GAME:{busy:false,pending:null},onlineItemCommand:(...args)=>sent.push(args),toast(){}};
+  installGamePvp(context);
   vm.runInNewContext(routine+';usePotion(true,"health");usePotion(false,"mana");',context);
   assert.deepEqual(sent,[]);
   context.window.MareColiseuUI.combatLocked=()=>false;
@@ -268,6 +270,7 @@ test('main game auto toggle cannot turn off the Coliseu battle',()=>{
   const line=source.split('\n').find(s=>s.includes("$('autoToggle').addEventListener('click'"));
   let click;const sent=[];
   const context={$:()=>({addEventListener:(_event,fn)=>click=fn}),window:{MareColiseuUI:{combatLocked:()=>true}},scene:'hunt',game:{},ONLINE_GAME:{data:{online:{battle:{auto:true}}}},onlineWorldCommand:(...args)=>sent.push(args)};
+  installGamePvp(context);
   vm.runInNewContext(line,context);click();assert.deepEqual(sent,[]);
   context.window.MareColiseuUI.combatLocked=()=>false;click();assert.equal(sent.length,1);assert.equal(sent[0][0],'battle.auto');assert.equal(sent[0][1].enabled,false);
   context.window.MareColiseuUI={};click();assert.equal(sent.length,2,'ordinary auto toggles still work before the Coliseu dialog is mounted');

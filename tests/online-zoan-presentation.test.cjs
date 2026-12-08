@@ -18,13 +18,13 @@ test('the local online fruit adapter retains the server confirmed special animat
 test('remote Zoan attacks use the authored special instead of the generic basic attack',()=>{
  for(const [fruitId,key,action] of cases){
   const drawn=[],ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){}};
-  const scope={ctx,isGodValleyCombat:()=>true,MareVisualCompletoRenderer:{skinId:()=>null,equipped:()=>false},
+  const scope={ctx,ONLINE_GAME:{data:{online:{battle:{godValleyInstanceId:'valley-room'}}}},MareVisualCompletoRenderer:{skinId:()=>null,equipped:()=>false},
    MareAkuma:{byId:()=>({id:fruitId})},MareSpriteCombatV2:{fruits:{[fruitId]:key},draw(_ctx,_key,_x,_y,pose){drawn.push(pose);return true;}},
    MareSpriteCombatV2Data:{[key]:{world_scale:1,worldHeight:96}},zoanVisualScale:()=>1,
    world:{time:5},scene:'battlefield',mapKey:()=> 'good-valley',lobby96:{stepWalk:()=>({moving:false,time:0})},
    MareHakiArt:{presentation:()=>null,drawBack(){},draw(){}},MareFruitBodyAura:{draw(){}},
    MareMapPlayerHud:{draw(){}},mapPlayerIdentity:()=>({}),reducedFX:false};
-  vm.runInNewContext(declaration('drawSharedLobbyPlayer'),scope);
+  require('./helpers/game-pvp-context.cjs')(scope);vm.runInContext(declaration('drawSharedLobbyPlayer'),scope);
   scope.drawSharedLobbyPlayer({id:'remote',classId:'sword',fruitId,zoanTransformed:true,x:300,y:400,gait:{},hp:100,maxHp:100,
    attackTimeline:{},sampledAttack:{startedAt:1000,elapsed:.1,duration:.7,direction:'back',action,special:true},hakiVisualAge:0});
   assert.equal(drawn[0]?.action,action,fruitId+' '+action);
@@ -104,12 +104,12 @@ test('the war body consumer allows an approved Beri replacement without painting
 
 test('the God Valley body consumer uses the same approved replacement adapter',()=>{
  let replacements=0,native=0;const ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){}};
- const scope={ctx,isGodValleyCombat:()=>true,MareVisualCompletoRenderer:{skinId:()=>null,equipped:()=>false},MareAkuma:{byId:()=>({id:'akuma_beri_beri'})},
+ const scope={ctx,ONLINE_GAME:{data:{online:{battle:{godValleyInstanceId:'valley-room'}}}},MareVisualCompletoRenderer:{skinId:()=>null,equipped:()=>false},MareAkuma:{byId:()=>({id:'akuma_beri_beri'})},
   MareSpriteCombatV2:{fruits:{}},MareSpriteCombatV2Data:{},world:{time:5},scene:'battlefield',mapKey:()=> 'good-valley',
   lobby96:{stepWalk:()=>({moving:false,time:0}),drawPeer(){native++;return true;}},MareHakiArt:{presentation:()=>null,drawBack(){},draw(){}},
   MareFruitBodyAura:{draw(){}},MareMapPlayerHud:{draw(){}},mapPlayerIdentity:()=>({}),reducedFX:false,
   MarePeerFruitArt:{drawBody(){replacements++;return true;}}};
- vm.runInNewContext(declaration('drawSharedLobbyPlayer'),scope);
+ require('./helpers/game-pvp-context.cjs')(scope);vm.runInContext(declaration('drawSharedLobbyPlayer'),scope);
  scope.drawSharedLobbyPlayer({id:'remote',classId:'sword',fruitId:'akuma_beri_beri',x:300,y:400,gait:{},hp:100,maxHp:100,hakiVisualAge:0});
  assert.equal(replacements,1);assert.equal(native,0);
 });

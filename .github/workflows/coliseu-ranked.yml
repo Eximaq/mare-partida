@@ -5,6 +5,11 @@ on:
     types: [opened, synchronize, reopened, labeled]
     paths:
       - 'coliseu*'
+      - 'duel*'
+      - 'social-ui.js'
+      - 'hierarchy-ui.js'
+      - 'party-ui.js'
+      - 'paper-doll-96-lobby.js'
       - 'dressrosa-colosseum*'
       - 'assets/dressrosa-colosseum/**'
       - 'assets/ui/coliseu/**'
@@ -15,10 +20,13 @@ on:
       - 'kingdom-war-combat.cjs'
       - 'world-battle.cjs'
       - 'apps/game-server/src/characters/coliseu*.ts'
+      - 'apps/game-server/src/characters/duel.ts'
+      - 'apps/game-server/src/simulation-worker.ts'
       - 'apps/game-server/src/characters/battle.ts'
       - 'apps/game-server/src/characters/commands.ts'
       - 'apps/game-server/src/auth/**'
       - 'apps/game-server/migrations/*coliseu*.sql'
+      - 'apps/game-server/migrations/*duels*.sql'
       - 'packages/shared/src/**'
       - 'apps/account-client/game-session.js'
       - 'apps/account-client/game-ui.js'
@@ -26,14 +34,20 @@ on:
       - 'index.html'
       - 'ui-preview.html'
       - 'tests/*coliseu*'
+      - 'tests/*duel*'
+      - 'tests/player-portrait*'
+      - 'tests/helpers/game-pvp-context.cjs'
+      - 'tests/secondary-projectile-events.test.cjs'
       - 'tests/pvp-result*'
       - 'tests/pvp-damage-scale.test.cjs'
       - 'tests/*dressrosa*'
       - 'tests/fixtures/*coliseu*'
       - 'tests/fixtures/*dressrosa*'
       - 'tests/foundation/coliseu*'
+      - 'tests/foundation/duel*'
       - 'tests/foundation/docker-context.test.mts'
       - 'tests/integration/server-coliseu*'
+      - 'tests/integration/server-duel*'
       - 'tools/build_pages.py'
       - 'tools/game_loading_catalog.py'
       - 'infra/docker/game-server.Dockerfile'
@@ -75,11 +89,13 @@ jobs:
       - name: Pareamento, combate automático e contratos de publicação
         run: |
           node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
+          node --test tests/duel-combat.test.cjs tests/duel-client.test.cjs tests/duel-peer-combat.test.cjs tests/secondary-projectile-events.test.cjs
           node --test tests/pvp-result-events.test.cjs tests/pvp-result-assets.test.cjs
           node --test tests/dressrosa-colosseum-layout.test.cjs tests/dressrosa-colosseum-loader.test.cjs tests/dressrosa-colosseum-loading-catalog.test.cjs tests/dressrosa-colosseum-world.test.cjs tests/world-ambient-motion.test.cjs
           node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/docker-context.test.mts
+          node --import tsx --test tests/foundation/duel-protocol.test.mts
       - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
-        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-duel.test.mts
       - name: Pacote publicado e carregamento sob demanda
         run: |
           python3 tools/build_pages.py
@@ -102,6 +118,10 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/coliseu-ui-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node tests/coliseu-ui-browser.cjs
+      - name: Menu dos retratos e duelo manual na HUD real
+        run: |
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/duel-ui-evidence" node tests/player-portrait-menu-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" DUEL_DIST=1 MARE_QA_DIR="$RUNNER_TEMP/duel-game-evidence" node --import tsx tests/duel-game-browser.cjs
       - name: Resultados PvP, repetição e controle do modal
         run: |
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node --test tests/pvp-result.dom.cjs tests/pvp-result-hooks.dom.cjs
@@ -118,6 +138,8 @@ jobs:
             ${{ runner.temp }}/coliseu-fruit-evidence/
             ${{ runner.temp }}/coliseu-flow-evidence/
             ${{ runner.temp }}/coliseu-ui-evidence/
+            ${{ runner.temp }}/duel-ui-evidence/
+            ${{ runner.temp }}/duel-game-evidence/
             ${{ runner.temp }}/pvp-result-evidence/
           if-no-files-found: warn
           retention-days: 3

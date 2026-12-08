@@ -376,7 +376,8 @@
 
     function projectileOrigin(player,hero,pose={},scale=1){
       const direction=directionOf(pose.direction||hero.direction);
-      const bundle=player&&worldPoses.get(worldPoseKey(player,{action:pose.action||'attack',direction}))?.bundle;
+      const key=player&&worldPoseKey(player,{action:pose.action||'attack',direction});
+      const bundle=key&&(worldPoses.get(key)?.bundle||peerPoses.get(key)?.bundle);
       if(bundle?.projectileOrigin)return bundle.projectileOrigin(hero,{...pose,direction},scale);
 
       if(rework?.active&&!player?.zoanTransformed)return rework.projectileOrigin(player,hero,pose,scale);
