@@ -58,8 +58,8 @@
   const items=entries=>entries.map(([src,label,meta])=>`<li><img src="assets/${src}" width="24" height="24" alt=""><span>${label}${meta?'<small>'+meta+'</small>':''}</span></li>`).join('');
   const rewards=items([['ui/boss-dungeons/berry-reward.png','Berry'],['ui/contracts-hd/xp.png','Experiência']]);
   const drops=[['ui/inventory-final/icons/equipment.png','Equipamentos da classe'],['ui/items-hd/potion.png','Poções']];
-  if(fragmentRules&&enemies.some(e=>e.level>=fragmentRules.dMinLevel)){
-   const ranks=enemies.some(e=>e.level>=fragmentRules.cMinLevel)?'Ranks D e C':'Rank D';
+  if(fragmentRules&&enemies.some(e=>e.level>=fragmentRules.eMinLevel)){
+   const ranks=enemies.some(e=>e.level>=fragmentRules.cMinLevel)?'Ranks E, D e C':enemies.some(e=>e.level>=fragmentRules.dMinLevel)?'Ranks E e D':'Rank E';
    drops.push(['quest-dungeons/akuma-fragment.png','Fragmentos de Akuma',ranks]);
   }
   return `<header class="voyage-destination-header">

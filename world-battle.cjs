@@ -13,7 +13,7 @@ const talents=require('./talent-runtime.cjs'),{T,U,TC}=talents;
 const catalog=require('./character-catalog.js').create({characters});
 require('./combat-vfx-data.js');const vfx=require('./combat-vfx.js');
 const Policy=require('./combat-action-policy.js');
-const {potionRules,potionRecovery,automaticPotion}=require('./item-catalog.js');
+const {potionCooldownMs,potionRecovery,automaticPotion}=require('./item-catalog.js');
 // Every PvP adapter uses this outgoing boundary; PvE retains monsterDamage.
 const pvpDamageScale=.25;
 const sources=['sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','equipment-sets.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','fruit-visuals.cjs','fruit-lower-visuals.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
@@ -251,6 +251,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // The dungeon damage rule is applied at impact. Keep current encounters,
+ // pending hits and already-started potion deadlines from the deployed release.
+ if(b.rulesHash==='b18149ae6ce1f96e23d80342e6d80cb995e0405bb03e154d2a644ef059c2279e'){b.rulesHash=rulesHash;return;}
  // Forge transfer and XP trading restrictions keep the deployed 4ee12b77
  // encounter intact, including pending attacks, timers and reward receipts.
  if(b.rulesHash==='93adc3f46d2b5e0909b78a3bddf082e22e5be537a98270e024721cff9d9eae4a'){b.rulesHash=rulesHash;return;}
@@ -518,7 +521,7 @@ function applyBattlePotion(b,kind,max,now,healing=0,bonus=0){
  if(now<(b.potionReadyAt||0))return {error:'potion_cooldown'};
  const before=b[resource];
  b[resource]=Math.min(max,before+potionRecovery(max)*(1+healing)*(1+bonus));
- b.potionReadyAt=Math.ceil(now)+potionRules.cooldownMs;
+ b.potionReadyAt=Math.ceil(now)+potionCooldownMs(b.dungeon?'boss-dungeon':null);
  return {restored:b[resource]-before};
 }
 function step(b,c){
@@ -604,7 +607,7 @@ function step(b,c){
   if(b.hp<=0)return;
   const relative=warning?.weeklyRelative===true;
   if(relative)stats=combatStats(b,c,rt);
-  const attack=pvpAmount??characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier,m.source);
+  const attack=pvpAmount??characters.monsterAttackPower(relative?require('./weekly-admirals.js').attackAmount(stats.maxHP):m.attack*multiplier,m.source,m.level);
   if(relative&&!(attack>0))return;
   const genie=b.fruit?.effects.genie;if(genie){fruits.genieDamage(genie,now/1000,attack,physical);if(genie.hp<=0)delete b.fruit.effects.genie;return;}H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);
   if(!warning&&['world','impel-down'].includes(m.source)&&rng()>=characters.hitChance(m.accuracy,stats.evasion)){event(b,'dodge',{id:m.id});return;}

@@ -411,7 +411,7 @@ test("the merchant buys 9999 of each potion atomically and replays without a sec
     ]);
   }));
 
-test("Utilities sells potions away from the merchant and Mana keeps the shared three-second cooldown", async () =>
+test("Utilities sells potions away from the merchant and Mana keeps the shared nine-second cooldown", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     const purchase = f.body("potions.buy", {kind: "mana", quantity: 2}, 1);
@@ -536,7 +536,7 @@ test("automatic potions spend server stock once and share the manual cooldown", 
     assert.equal(view.originalInventory.manaPotions,2);
     const [row]=(await f.pool.query("SELECT tick_at,simulation FROM mare_game.character_battles WHERE character_id=$1",[f.c.id])).rows;
     const remaining=row.simulation.potionReadyAt-row.tick_at.getTime();
-    assert(remaining>=2000&&remaining<=3000,"elapsed worker substeps reduce the remaining cooldown");
+    assert(remaining>=8000&&remaining<=9000,"elapsed worker substeps reduce the remaining cooldown");
     assert.deepEqual(await f.send(f.body("potions.use",{kind:"mana"},view.state.version)),{status:409,body:{error:"potion_cooldown"}});
     view=await tick(true);
     assert.equal(view.originalInventory.potions,3);

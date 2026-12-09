@@ -421,7 +421,7 @@
     loguetown:{name:MareArchipelago.byArea('loguetown').name,sub:'Ruas de Loguetown',min:36,label:'RECOMENDADO · NV. 36–40',tint:'orange',mobs:['marinheiro']}
   };
   const monsterTypes=MareMonsterGameCatalog.create({monsters:MareMonsterCatalog,city:MareAlubarna,dungeons:MareBossDungeons});
-  const {potions,potionRules,potionRecovery,potionControls,automaticPotion}=MareItemCatalog;
+  const {potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion}=MareItemCatalog;
   const catalog=MareItemCatalog.create({forge:MareForge,prison:MarePrison,haki:MareHaki,akuma:MareAkuma,hakiProgression:MareHakiProgression});
   const itemDefs=catalog.items,slotNames=catalog.slotNames,inventorySlotsLeft=catalog.inventorySlotsLeft,inventorySlotsRight=catalog.inventorySlotsRight,BAG_CAPACITY=catalog.capacity,healerWeaponIndex=catalog.healerWeaponIndex;
   const rarityNames = Object.fromEntries(Object.entries(MareForge.rarity).map(([id,r])=>[id,r.name]));
@@ -885,7 +885,7 @@
     if(distance(before,g)>.01){g.walking=.15;const dx=g.x-before.x,dy=g.y-before.y;g.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';}
   }
   function receiveEnemyAttack(opponent,amount,source,physical=true,direct=false,reflected=false,damageType=null,avoidable=true){
-    amount=MareCharacters.monsterAttackPower(amount,source?.source);
+    amount=MareCharacters.monsterAttackPower(amount,source?.source,source?.level);
     if(opponent===world.hero)return takeDamage(amount,source,physical,direct,reflected,damageType,false,avoidable);
     if(!hoyaActive()||opponent!==session.genie)return;const g=opponent,s=MareHoya.stats(g,world.time),defense=physical?s.defense:s.magicDefense??s.defense;
     const damage=Math.max(1,Math.floor(amount*100/(100+defense*3)*(1-(s.mitigation||0))));const hpBefore=g.hp;g.hp=Math.max(0,g.hp-damage);MareSpriteCombatV2.hurt(g,hpBefore-g.hp,world.time,{protected:g.hp<=0});spawnVisual(g.x,g.y-80,'−'+damage,'#f79c90',14);
@@ -2149,15 +2149,20 @@
     const opened=!potionSettingsForm.hidden;
     showPotionSettings(false,opened);syncPotionHUD();
   });
+  function currentPotionCooldownMs(){return potionCooldownMs(dungeonRun?'boss-dungeon':null);}
+  function potionClockNow(){
+    const frame=ONLINE_GAME&&onlineWorldFrame,serverNow=frame&&Date.parse(frame.snapshot.serverNow);
+    return Number.isFinite(serverNow)?serverNow+Math.max(0,performance.now()-frame.received):Date.now();
+  }
   function syncPotionHUD(){
-    const remaining=Math.max(0,Math.ceil(((game.potionReadyAt||0)-Date.now())/1000));
+    const remaining=Math.max(0,Math.ceil(((game.potionReadyAt||0)-potionClockNow())/1000));
     potionSettings.classList.toggle('potion-auto-enabled',game.preferences?.autoHealthPotion===true||game.preferences?.autoManaPotion===true);
     for(const [kind,{key,caption}] of Object.entries(potionHUD)){
       const cooldown=remaining?remaining+'s':'';
       if(caption.textContent!==cooldown)caption.textContent=cooldown;
       caption.hidden=!remaining;
       key.classList.toggle('potion-recharging',remaining>0);
-      const title=potions[kind].name+' ('+potions[kind].key+') · '+(cooldown||'Recarga '+potionRules.cooldownMs/1000+'s');
+      const title=potions[kind].name+' ('+potions[kind].key+') · '+(cooldown||'Recarga '+currentPotionCooldownMs()/1000+'s');
       if(key.title!==title)key.title=title;
     }
   }
@@ -2179,7 +2184,7 @@
     if(game[mana?'energy':'hp']>=max){if(manual)toast(potion.resource+' já está no máximo.');return false;}
     if(Date.now()<(game.potionReadyAt||0)){if(manual)toast('Aguarde a recarga das poções.');return false;}
     game[potion.stock]--;
-    game.potionReadyAt=Date.now()+potionRules.cooldownMs;
+    game.potionReadyAt=Date.now()+currentPotionCooldownMs();
     const amount=potionRecovery(max);
     if(mana){
       const recovered=Math.min(max-game.energy,amount);
@@ -2252,7 +2257,7 @@
     showConfirmation('Comprar Medalha de Transferência','Confira o custo e a entrega na mochila.',purchaseTransferMedal,'COMPRAR',false,describe);
   }
   function potionDescription(potion){
-    return 'Restaura '+potionRules.restorePercent+'% de '+potion.resource.toLowerCase()+' máxima. Recarga de '+potionRules.cooldownMs/1000+'s.';
+    return 'Restaura '+potionRules.restorePercent+'% de '+potion.resource.toLowerCase()+' máxima. Recarga compartilhada de '+potionRules.cooldownMs/1000+'s; '+potionRules.dungeonCooldownMs/1000+'s na Masmorra de Chefes.';
   }
   function renderMerchantShop(body){
     const onlineReady=!ONLINE_GAME||ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending;
