@@ -6,6 +6,37 @@
   const titleFont='italic 700 12px "Segoe UI", system-ui, sans-serif';
   const levelFont='600 12px "Segoe UI", system-ui, sans-serif';
   const insignias=new Map();
+  const frames=new WeakMap();
+
+  // Reuse command slots and keep labels above scene lighting/clouds. Contexts
+  // remain independent (world, duel, replay), including each caller transform.
+  function beginFrame(context){
+    let frame=frames.get(context);
+    if(!frame){frame={active:false,count:0,commands:[]};frames.set(context,frame);}
+    frame.active=true;frame.count=0;
+  }
+  function defer(context,kind,args){
+    const frame=frames.get(context);if(!frame?.active)return false;
+    const command=frame.commands[frame.count]||(frame.commands[frame.count]={});frame.count++;
+    const matrix=context.getTransform();
+    command.kind=kind;command.args=args;command.a=matrix.a;command.b=matrix.b;command.c=matrix.c;command.d=matrix.d;command.e=matrix.e;command.f=matrix.f;
+    command.alpha=context.globalAlpha;command.filter=context.filter;return true;
+  }
+  function cancelFrame(context){
+    const frame=frames.get(context);if(!frame)return;
+    for(let i=0;i<frame.count;i++)frame.commands[i].args=null;
+    frame.active=false;frame.count=0;
+  }
+  function flush(context){
+    const frame=frames.get(context);if(!frame?.active)return;
+    frame.active=false;context.save();
+    try{for(let i=0;i<frame.count;i++){
+      const command=frame.commands[i];
+      context.setTransform(command.a,command.b,command.c,command.d,command.e,command.f);
+      context.globalAlpha=command.alpha;if(command.filter!==undefined)context.filter=command.filter;
+      api[command.kind](context,...command.args);command.args=null;
+    }}finally{context.restore();cancelFrame(context);}
+  }
 
   function measure(context,name){
     context.save();
@@ -68,6 +99,7 @@
   }
 
   function draw(context,x,baseline,name,resources,identity={}){
+    if(defer(context,'draw',[x,baseline,name,resources,identity]))return;
     const center=Math.round(x),y=Math.round(baseline);
     const hasLevel=Number.isInteger(identity.level)&&identity.level>0;
     const nameY=y-(hasLevel?14:0);
@@ -89,6 +121,7 @@
   }
 
   function drawEnemy(context,x,baseline,name,{hp,maxHP,width,boss=false,targeted=false}){
+    if(defer(context,'drawEnemy',[x,baseline,name,{hp,maxHP,width,boss,targeted}]))return;
     const center=Math.round(x),y=Math.round(baseline);
     const rim=targeted?'#f3ca80':boss?'#bd8b59':life.rim;
     context.save();
@@ -98,12 +131,13 @@
   }
 
   function drawNPCName(context,x,y,name){
+    if(defer(context,'drawNPCName',[x,y,name]))return;
     context.save();
     drawName(context,Math.round(x),Math.round(y),name,'#d27525');
     context.restore();
   }
 
-  const api={measure,draw,drawEnemy,drawNPCName};
+  const api={measure,draw,drawEnemy,drawNPCName,beginFrame,flush,cancelFrame};
   root.MareMapPlayerHud=api;
   if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

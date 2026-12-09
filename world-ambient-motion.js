@@ -10,6 +10,15 @@
   function hash(id){let h=2166136261;const s=String(id??'ambient');for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h=Math.imul(h^(h>>>16),0x85ebca6b);return (h^(h>>>13))>>>0;}
   const seed=id=>hash(id)/4294967296;
   const identity=p=>p.id??p.seed??`${p.x}:${p.y}:${p.w}:${p.h}`;
+  // The active world owns this persistent object; previews may keep the legacy
+  // independent breeze by leaving it unset. No timers or scenery state live here.
+  let sharedWind=null;
+  function setWind(conditions){sharedWind=conditions&&typeof conditions==='object'?conditions:null;}
+  function windDrive(seconds){
+    if(!sharedWind)return null;
+    const direction=clamp(finite(sharedWind.windX,1),-1,1),strength=clamp(finite(sharedWind.windStrength,1),0,1.5);
+    return direction*strength*(.68+.12*Math.sin(finite(sharedWind.time,seconds)*.52));
+  }
   function visible(x,y,w,h,camera,pad=0){
     if(!camera)return true;
     const cw=camera.width??camera.w,ch=camera.height??camera.h;
@@ -35,7 +44,8 @@
     const rate=clamp(finite(p.wind?.speed,1),.85,1.2);
     const gust=Math.sin(t*.42-finite(p.x)*.00035-finite(p.base,p.y)*.00015);
     const wave=.78*Math.sin(t*.9*rate*(.95+s*.1)+phase)+.12*Math.sin(t*1.65*rate+phase*.71)+.1*gust;
-    return amplitude*wave*(HINGE-clamp(relativeY,0,HINGE))/HINGE;
+    const drive=windDrive(t),motion=drive===null?wave:clamp(drive*.82+wave*.18*clamp(finite(sharedWind.windStrength,1),0,1),-1,1);
+    return amplitude*motion*(HINGE-clamp(relativeY,0,HINGE))/HINGE;
   }
   function foliage(ctx,image,rect,p,seconds,reduced=false){
     if(!image||!rect||!(p.w>0&&p.h>0))return 0;
@@ -58,7 +68,7 @@
     if(free===0)return {x:0,y:0};
     const t=reduced?0:finite(seconds),phase=seed(id)*TAU,amount=clamp(finite(amplitude,3),0,12);
     const wave=Math.sin(t*1.8-free*3.6+phase)*.8+Math.sin(t*2.65-free*5.1+phase)*.2;
-    const d=amount*free*free*wave;
+    const drive=windDrive(t),d=amount*free*free*(drive===null?wave:clamp(wave*.55+drive*.45,-1,1));
     return anchor==='top'?{x:d,y:0}:{x:0,y:d};
   }
   function cloth(ctx,image,rect,destination,seconds,options={}){
@@ -126,7 +136,8 @@
     ctx.save();
     for(let i=0;i<6;i++){
       const u=fract(t*.115+p+i/6),fade=Math.sin(Math.PI*u),radius=w*(.1+u*.28);
-      const xx=x+Math.sin(t*.4+i*.7)*w*u*.2+u*w*.35,yy=y-u*h;
+      const drift=sharedWind?clamp(finite(sharedWind.windX),-1,1)*(.15+.35*clamp(finite(sharedWind.windStrength),0,1.5)):.35;
+      const xx=x+Math.sin(t*.4+i*.7)*w*u*.2+u*w*drift,yy=y-u*h;
       const g=ctx.createRadialGradient(xx,yy,0,xx,yy,radius);
       g.addColorStop(0,`rgba(88,94,91,${.14*fade})`);g.addColorStop(1,'rgba(88,94,91,0)');
       ctx.fillStyle=g;ctx.fillRect(xx-radius,yy-radius,radius*2,radius*2);
@@ -141,7 +152,8 @@
     for(let i=0;i<count;i++){
       const p=seed(`${identity(zone)}:${i}`),u=fract(t*(.09+p*.025)+p);
       const length=Math.min(zone.w*.18,7+11*p),alpha=Math.sin(u*Math.PI)**2*.14*gust;
-      particles.push({x:zone.x+u*Math.max(0,zone.w-length),y:zone.y+zone.h*(.12+.76*fract(p*7.31)),length,alpha});
+      const travel=sharedWind&&finite(sharedWind.windX)<0?1-u:u;
+      particles.push({x:zone.x+travel*Math.max(0,zone.w-length),y:zone.y+zone.h*(.12+.76*fract(p*7.31)),length,alpha});
     }
     return particles;
   }
@@ -176,6 +188,6 @@
     }
     ctx.restore();return drawn;
   }
-  const api={createClock,foliageOffset,foliage,clothOffset,cloth,shipPose,fire,smoke,sandParticles,sand,sea};
+  const api={setWind,createClock,foliageOffset,foliage,clothOffset,cloth,shipPose,fire,smoke,sandParticles,sand,sea};
   root.MareAmbientMotion=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

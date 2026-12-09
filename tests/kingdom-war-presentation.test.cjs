@@ -99,5 +99,5 @@ test('confirmed fruit effects paint behind and in front of actors in arena coord
  const p=api().create({getStage:()=>stage({ground(){order.push('ground');},props:()=>[{base:100}],drawProp(){order.push('prop');},foreground(){order.push('foreground');}})});
  p.draw(ctx,active([{id:'me',hp:10,hero:{x:100,y:150}}]),1,{width:400,height:240,
   drawEffects(_ctx,layer,actors){order.push(layer);assert.equal(actors[0].id,'me');},drawActor(){order.push('actor');}});
- assert.deepEqual(order,['ground','back','prop','actor','front','foreground']);
+ assert.deepEqual(order,['ground','back','prop','actor','foreground','front']);
 });

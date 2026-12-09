@@ -45,6 +45,7 @@ test('Cocox keeps its HD attack through a pending resource, bounded retries and 
   MareCharacters:{monsterAttackVisualDuration:()=>.6},
   MareMapPlayerHud:{drawEnemy(){hud.push('drawn');}},
   MareNewIslandArt:{monster(){throw Error('Cocox must not reach a legacy renderer');}},
+  livingWorld:require('../world-detail-loader.js').createScene({root:{}}),
   ctx:{save(){},restore(){},drawImage(image){drawn.push(image.url);}},
   world:{time:5,target:null},session:{},enemyHudBox:()=>({})
  });
