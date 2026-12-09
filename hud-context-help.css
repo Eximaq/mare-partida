@@ -1,0 +1,44 @@
+/* A small red question mark; the existing HUD palette remains authoritative. */
+#app #panelOverlay.achievements-hd-mode:has(#achievementContextHelp) .kaizoku-context-help {display:none;}
+#app #panelOverlay.achievements-hd-mode #achievementContextHelp {display:flex;align-items:center;order:1;}
+#app #panelOverlay.achievements-hd-mode .dialog-header>.close-button {order:2;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger {
+  display:inline-grid;place-items:center;flex:none;position:relative;box-sizing:border-box;
+  min-width:32px;min-height:32px;width:32px;height:32px;margin:0 0 0 4px;padding:0;
+  border:0;border-image:none;border-radius:0;background:none;box-shadow:none;text-shadow:none;
+  color:#ef615b;font:700 13px/1 var(--glass-type,Inter,system-ui,sans-serif);
+  cursor:pointer;touch-action:manipulation;text-transform:none;letter-spacing:normal;transform:none;
+}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger>span {display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger:is(:hover,:focus-visible) {background:none;box-shadow:none;filter:none;color:#ef615b;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger:focus-visible {outline:2px solid currentColor;outline-offset:1px;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger[data-hud-help-skin=crew] {color:#f17878;}
+:is(#app #panelOverlay,body) #hudContextHelp.hud-help-popover {
+  position:fixed;inset:auto;margin:0;z-index:10000;box-sizing:border-box;
+  width:min(390px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+  padding:0;pointer-events:auto;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--glass-line,rgba(212,175,55,.35));border-image:none;border-radius:12px;
+  background:var(--glass-surface,rgba(20,22,25,.85));color:#f5f6f8;
+  font:500 13px/1.35 var(--glass-type,Inter,system-ui,sans-serif);box-shadow:var(--glass-shadow,0 6px 20px #0004);text-shadow:0 1px 2px #0008;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow-wrap:break-word;
+}
+:is(#app #panelOverlay,body) #hudContextHelp[hidden] {display:none!important;}
+:is(#app #panelOverlay,body) #hudContextHelp .game-tip-help {max-width:none;padding:14px 16px;}
+:is(#app #panelOverlay,body) #hudContextHelp .hud-help-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;}
+:is(#app #panelOverlay,body) #hudContextHelp .game-tip-name {flex:1;margin:0;font:700 15px/1.2 var(--glass-type,Inter,system-ui,sans-serif);}
+:is(#app #panelOverlay,body) #hudContextHelp [data-hud-help-close] {display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;padding:0;border:0;border-image:none;background:none;color:inherit;box-shadow:none;text-shadow:none;font:inherit;font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation;}
+:is(#app #panelOverlay,body) #hudContextHelp p {margin:0 0 10px;}
+:is(#app #panelOverlay,body) #hudContextHelp p:last-child {margin-bottom:0;}
+:is(#app #panelOverlay,body) #hudContextHelp dl {margin:0;}
+:is(#app #panelOverlay,body) #hudContextHelp dt {font-weight:700;margin-top:10px;}
+:is(#app #panelOverlay,body) #hudContextHelp dd {margin:2px 0 0;}
+:is(#app #panelOverlay,body) #hudContextHelp :focus-visible {outline:2px solid var(--glass-gold,#e4ce96);outline-offset:-2px;}
+:is(#app #panelOverlay,body) #hudContextHelp[data-skin=crew] {width:min(360px,calc(100vw - 24px));border-color:var(--hud-help-border,var(--glass-line));border-radius:8px;background:#141918;color:var(--hud-help-ink);font:13px/1.5 var(--hud-help-font,var(--glass-type));box-shadow:0 12px 25px #000b;text-shadow:none;}
+:is(#app #panelOverlay,body) #hudContextHelp[data-skin=crew] .game-tip-help {font:inherit;color:inherit;}
+:is(#app #panelOverlay,body) #hudContextHelp[data-skin=crew] .game-tip-name {color:var(--hud-help-heading);font:700 16px/1.25 var(--hud-help-font,var(--glass-type));}
+:is(#app #panelOverlay,body) #hudContextHelp[data-skin=crew] h4 {margin:0 0 4px;color:var(--hud-help-heading);font:650 13px/1.4 var(--hud-help-font,var(--glass-type));}
+:is(#app #panelOverlay,body) #hudContextHelp[data-skin=crew] .hud-help-copy>section {margin-top:14px;}
+@media(max-width:760px),(pointer:coarse) {
+  :is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger {min-width:50px;min-height:50px;width:50px;height:50px;}
+}
+@media(prefers-reduced-motion:reduce){.hud-help-trigger,.hud-help-popover{transition:none!important;}}

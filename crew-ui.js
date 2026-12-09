@@ -92,15 +92,17 @@
     return '<section class="crew-benefit-summary" data-profession-benefit="'+escape(id)+'">'+professionIcon(id)+'<div><strong>'+escape(compact?professions[id]+' · '+value:value+' '+effect)+'</strong>'+details+'</div>'+
       (source.level>cap?'<span class="crew-benefit-limit" title="Limitado pelo nível da instalação">'+(compact?'Limite Nv. '+cap:'Limitado pela instalação')+'</span>':'')+'</section>';
   }
-  function professionProfile(data){
+  const professionPersonalNote='A profissão e seu progresso acompanham o personagem ao sair da tripulação.';
+  const professionBenefitNote='Vale para todos os membros. O maior nível da profissão é aproveitado até o limite da instalação.';
+  function professionProfile(data,{showExplanations=true}={}){
     const choice=data.choices?.find(row=>row.id===data.profession),title=choice?.name||professions[data.profession]||data.profession;
     const portrait=portraitProfessions.has(data.profession)?asset('assets/ui/crew/portraits/'+data.profession+'.webp'):'';
     return '<section class="crew-card crew-profession-summary"><h3>Sua profissão</h3><div class="crew-profession-portrait">'+portrait+'</div><div class="crew-profession-label">'+professionIcon(data.profession)+'<div><strong>'+escape(title)+'</strong><small>Nv. '+number(data.level)+'</small></div></div>'+
       progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'<small class="crew-profession-next">'+(data.nextLevelXp===null?'Nível máximo alcançado':'<b>'+number(Math.max(0,data.nextLevelXp-data.experience))+' XP</b> para o próximo nível')+'</small>'+
-      (choice?.benefit?'<p class="crew-profession-potential">'+escape(choice.benefit)+'</p>':'')+'<small class="crew-profession-personal">A profissão e seu progresso acompanham o personagem ao sair da tripulação.</small></section>';
+      (showExplanations?(choice?.benefit?'<p class="crew-profession-potential">'+escape(choice.benefit)+'</p>':'')+'<small class="crew-profession-personal">'+professionPersonalNote+'</small>':'')+'</section>';
   }
   const objectiveArt={donation:'assets/ui/inventory-final/berry.png',hunt:'assets/ui/icon-refresh-20261205/objective-hunt.png',prison:'assets/ui/modes/impel-down.svg',boss:'assets/ui/icon-refresh-20261205/objective-boss.png',war:'assets/ui/icon-refresh-20261205/objective-war.png','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.png'};
-  function contracts(data,{showSummary=true,selectedId,group=null,selection=null,canWrite=true,panel='contracts'}={}){
+  function contracts(data,{showSummary=true,selectedId,group=null,selection=null,canWrite=true,panel='contracts',benefitHelp=false}={}){
     if(!data)return empty('Profissão indisponível.');
     if(!data.profession)return renderProfessionSelection(data,canWrite,selection);
     const week=data.week,choice=data.choices?.find(row=>row.id===data.profession),objectives=week?.objectives||[];
@@ -119,9 +121,12 @@
     const pager=objectives.length>1?'<nav class="crew-contract-pager" aria-label="Navegar pelos contratos">'+button('contract-prev','Anterior',null,index===0)+'<span>'+number(index+1)+' / '+number(objectives.length)+'</span>'+button('contract-next','Próximo',null,index===objectives.length-1)+'</nav>':'';
     const workspace='<section class="crew-card crew-profession-contracts"><header class="crew-workspace-heading"><h3>'+asset('assets/ui/crew/tabs/contracts.svg')+'Contratos da semana</h3>'+(week?'<span class="crew-week-xp">'+number(week.earnedXp)+' / '+number(week.limit)+' XP</span>':'')+'</header><div class="crew-contract-grid">'+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+'</div>'+detail+'<footer class="crew-contract-footer">'+(week?'<small>Renova em '+escape(date(week.endAt))+' · Limite de '+number(week.limit)+' XP por semana</small>':'')+pager+'</footer></section>';
     if(!showSummary)return '<div class="crew-contracts">'+workspace+'</div>';
-    const benefit=group?'<section class="crew-card crew-profession-collective"><h3>Benefício da tripulação</h3>'+benefitSummary(group,data.profession,choice)+'<small>Vale para todos os membros. O maior nível da profissão é aproveitado até o limite da instalação.</small></section>':'<p class="crew-profession-solo">Entre em uma tripulação para compartilhar o benefício. Seus contratos e sua profissão continuam pessoais.</p>';
+    const contextualHelp=benefitHelp&&!!group;
+    const helpTrigger='<button type="button" class="hud-help-trigger" data-hud-help="crew-profession-help" data-hud-help-skin="crew" aria-label="Entender o benefício da tripulação e o progresso da profissão" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button>';
+    const helpContent='<template id="crew-profession-help" data-hud-help-title="Como funciona o benefício"><section><h4>Benefício coletivo</h4><p>'+professionBenefitNote+'</p></section>'+(choice?.benefit?'<section><h4>Potencial da profissão</h4><p>'+escape(choice.benefit)+'</p></section>':'')+'<section><h4>Progresso pessoal</h4><p>'+professionPersonalNote+'</p></section></template>';
+    const benefit=group?'<section class="crew-card crew-profession-collective"><h3>Benefício da tripulação'+(contextualHelp?helpTrigger:'')+'</h3>'+benefitSummary(group,data.profession,choice)+(contextualHelp?helpContent:'<small>'+professionBenefitNote+'</small>')+'</section>':'<p class="crew-profession-solo">Entre em uma tripulação para compartilhar o benefício. Seus contratos e sua profissão continuam pessoais.</p>';
     const mobileNav='<nav class="crew-profession-mobile-nav crew-segmented" aria-label="Profissão e contratos">'+[['profile','Minha profissão'],['contracts','Contratos']].map(([id,label])=>'<button type="button" class="crew-button" data-crew-action="profession-panel" data-value="'+id+'" aria-pressed="'+(panel===id)+'">'+label+'</button>').join('')+'</nav>';
-    return '<div class="crew-contracts crew-professional-layout" data-profession-panel="'+panel+'">'+mobileNav+professionProfile(data)+'<div class="crew-professional-main">'+benefit+workspace+'</div></div>';
+    return '<div class="crew-contracts crew-professional-layout" data-profession-panel="'+panel+'">'+mobileNav+professionProfile(data,{showExplanations:!contextualHelp})+'<div class="crew-professional-main">'+benefit+workspace+'</div></div>';
   }
   const contractBindings=new WeakMap();
   function bindContracts(host,options){
@@ -183,13 +188,15 @@
   function renderMissions(group,{compact=false,filter='active',index=0,coins,canWrite=true}={}){
     const missions=missionList(group,compact?'active':filter);
     if(compact){const mission=missions[0];return mission?'<div class="crew-overview-mission">'+asset(missionArt[mission.type]||missionArt.kills)+'<div><strong>'+escape(mission.title)+'</strong>'+progress(mission.progress,mission.target)+'</div>'+button('missions-view','Ver missões')+'</div>':empty('Todas as missões do ciclo foram concluídas.');}
-    const at=Math.max(0,Math.min(missions.length-1,index)),current=missions[at],page=Math.floor(at/3);
+    const at=Math.max(0,Math.min(missions.length-1,index)),current=missions[at],page=Math.floor(at/3),pages=Math.ceil(missions.length/3);
     const claims=new Set((coins?.claims||[]).map(row=>row.id));
-    const cards=missions.map((mission,i)=>'<article class="crew-mission" data-page-active="'+(Math.floor(i/3)===page)+'" data-selected="'+(i===at)+'" data-completed="'+!!mission.completedAt+'"><button class="crew-mission-select" type="button" data-crew-mission="'+escape(mission.id||mission.type)+'" aria-pressed="'+(i===at)+'">'+asset(missionArt[mission.type]||missionArt.kills)+'<strong>'+escape(mission.title)+(claims.has(mission.id)?rewardDot:'')+'</strong><small>'+escape(missionDescriptions[mission.type]||mission.description||'Missão coletiva')+'</small><span class="crew-visually-hidden">Ver detalhes</span></button>'+progress(mission.progress,mission.target)+'<div class="crew-mission-rewards"><b>'+number(mission.xp)+' XP da tripulação</b>'+contributionAmount(mission.coins||0)+'</div><span class="crew-mission-status">'+(mission.completedAt?'Concluída':'Em andamento')+'</span></article>').join('');
-    const details=current?'<section class="crew-mission-detail" tabindex="0" aria-label="Detalhes da missão selecionada" data-crew-mission-detail="'+escape(current.id||current.type)+'" aria-live="polite"><div><strong>'+escape(current.title)+'</strong><p>'+escape(missionDescriptions[current.type]||current.description||'')+'</p>'+progress(current.progress,current.target)+'<small>'+(current.type==='kills'?'Compartilhar XP sem realizar o abate não gera outro crédito. ':current.type==='bosses'?'Na Masmorra em Party, a vitória dos sobreviventes conta. Impel Down, Boss Semanal e Sete Lâminas não contam nesta missão. ':'')+'Só ações após entrar na tripulação contam.</small>'+
-      (current.eloPoints!=null?'<small>'+(current.completedAt?number(eloValue(current.eloAwarded))+' pontos de elo creditados':'Até '+number(eloValue(current.eloPoints))+' pontos de elo ao concluir')+'</small>':'')+'</div>'+
+    const cards=missions.map((mission,i)=>'<article class="crew-mission" data-page-active="'+(Math.floor(i/3)===page)+'" data-selected="'+(i===at)+'" data-completed="'+!!mission.completedAt+'"><button class="crew-mission-select" type="button" data-crew-mission="'+escape(mission.id||mission.type)+'" aria-pressed="'+(i===at)+'">'+asset(missionArt[mission.type]||missionArt.kills)+'<strong>'+escape(mission.title)+(claims.has(mission.id)?rewardDot:'')+'</strong><span class="crew-visually-hidden">Ver detalhes</span></button>'+progress(mission.progress,mission.target)+(filter==='all'?'<span class="crew-mission-status">'+(mission.completedAt?'Concluída':'Em andamento')+'</span>':'')+'</article>').join('');
+    const details=current?'<section class="crew-mission-detail" tabindex="0" aria-label="Detalhes da missão selecionada" data-crew-mission-detail="'+escape(current.id||current.type)+'" aria-live="polite"><div><strong>'+escape(current.title)+'</strong><p>'+escape(missionDescriptions[current.type]||current.description||'')+'</p>'+
+      (current.eloPoints!=null?'<small>'+(current.completedAt?number(eloValue(current.eloAwarded))+' pontos de elo creditados':'Até '+number(eloValue(current.eloPoints))+' pontos de elo ao concluir')+'</small>':'')+
+      '<div class="crew-mission-rewards"><b>'+number(current.xp)+' XP da tripulação</b>'+contributionAmount(current.coins||0)+'</div><details class="crew-mission-rules" data-crew-mission-rules="'+escape(current.id||current.type)+'"><summary data-crew-mission-help>Regras de participação</summary><small>'+(current.type==='kills'?'Compartilhar XP sem realizar o abate não gera outro crédito. ':current.type==='bosses'?'Na Masmorra em Party, a vitória dos sobreviventes conta. Impel Down, Boss Semanal e Sete Lâminas não contam nesta missão. ':'')+'Só ações após entrar na tripulação contam.</small></details></div>'+
       (claims.has(current.id)?button('claim-coins','Resgatar moedas',current.id,!canWrite,'crew-primary'):current.completedAt?'<small>Moedas disponíveis para quem contribuiu para esta missão e ainda não resgatou neste ciclo.</small>':'<small>Até '+escape(date(current.endsAt))+'</small>')+'</section>':'';
-    return '<section class="crew-card crew-missions-workspace"><header class="crew-workspace-heading"><h3>Missões coletivas</h3><div class="crew-segmented" role="group" aria-label="Filtrar missões">'+['active','completed','all'].map(value=>'<button type="button" class="crew-button" data-crew-action="mission-filter" data-value="'+value+'" aria-pressed="'+(filter===value)+'">'+({active:'Em andamento',completed:'Concluídas',all:'Todas'})[value]+(claims.size&&value!=='active'?rewardDot:'')+'</button>').join('')+'</div>'+(claims.size?button('claim-all-coins','Resgatar tudo ('+claims.size+')',null,!canWrite,'crew-primary'):'<small>Ciclo semanal</small>')+'</header><div class="crew-mission-grid">'+(cards||empty('Nenhuma missão nesta categoria.'))+'</div>'+details+'<footer class="crew-workspace-footer"><small>Moedas para participantes (membros que contribuíram para o objetivo da missão).</small><nav class="crew-mission-pager" aria-label="Páginas de missões">'+button('mission-prev','Anterior',null,at===0)+'<span class="crew-desktop-page">'+(missions.length?page+1:0)+' / '+Math.ceil(missions.length/3)+'</span><span class="crew-mobile-page">'+(missions.length?at+1:0)+' / '+missions.length+'</span>'+button('mission-next','Próxima',null,at>=missions.length-1)+'</nav></footer></section>';
+    const pager=pages>1?'<nav class="crew-mission-pager" aria-label="Páginas de missões">'+button('mission-prev','Anterior',null,page===0)+'<span>'+(page+1)+' / '+pages+'</span>'+button('mission-next','Próxima',null,page>=pages-1)+'</nav>':'';
+    return '<section class="crew-card crew-missions-workspace"><header class="crew-workspace-heading"><h3>Missões coletivas</h3><div class="crew-segmented" role="group" aria-label="Filtrar missões">'+['active','completed','all'].map(value=>'<button type="button" class="crew-button" data-crew-action="mission-filter" data-value="'+value+'" aria-pressed="'+(filter===value)+'">'+({active:'Em andamento',completed:'Concluídas',all:'Todas'})[value]+(claims.size&&value!=='active'?rewardDot:'')+'</button>').join('')+'</div>'+(claims.size?button('claim-all-coins','Resgatar tudo ('+claims.size+')',null,!canWrite,'crew-primary'):'<small>Ciclo semanal</small>')+'</header><div class="crew-mission-grid">'+(cards||empty('Nenhuma missão nesta categoria.'))+'</div>'+details+'<footer class="crew-workspace-footer"><small>Moedas para participantes (membros que contribuíram para o objetivo da missão).</small>'+pager+'</footer></section>';
   }
   const benefitPercent=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
   function renderProjectBenefit(nextBenefit){
@@ -231,7 +238,7 @@
     return section('Escolha sua profissão','<p class="crew-choice-caption">Benefícios máximos para toda a tripulação</p><div class="crew-choices">'+choices+'</div>'+pager+detail,'crew-profession-selection');
   }
   function renderProfession(data,benefits,canWrite,tools={}){
-    return contracts(data,{group:tools.group,canWrite,selection:tools.professionSelection,selectedId:tools.contractId,panel:tools.professionPanel});
+    return contracts(data,{group:tools.group,canWrite,selection:tools.professionSelection,selectedId:tools.contractId,panel:tools.professionPanel,benefitHelp:true});
   }
   function renderOverview(crew,profession,art,tools){
     const group=crew.group,benefits=Object.keys(professions).filter(id=>id!=='commander').map(id=>benefitSummary(group,id,profession?.choices?.find(row=>row.id===id),true)).join('');
@@ -429,8 +436,9 @@
       const html='<div class="crew-window" data-crew-page="'+escape(view)+'" aria-busy="'+busy+'">'+(error?'<p class="crew-note" role="alert">'+escape(error)+'</p>':'')+markup+'</div>';
       if(!force&&html===lastPaint&&block())return;
       lastPaint=html;
-      const previous=body.querySelector('.crew-window'),scroll=previous?.scrollTop||0;
+      const previous=body.querySelector('.crew-window'),scroll=previous?.scrollTop||0,bodyScroll=body.scrollTop||0;
       const eloOpen=previous?.querySelector('[data-crew-elo-details]')?.open,appearanceOpen=previous?.querySelector('.crew-ship-appearances')?.open;
+      const missionRulesOpen=previous?.querySelector('.crew-mission-rules[open]')?.dataset.crewMissionRules;
       const focused=previous?.contains(document.activeElement)?document.activeElement:null;
       const key=focused?.dataset.crewView||focused?.dataset.crewFacility,contractFocus=focused?.dataset.professionalContract,missionFocus=focused?.dataset.crewMission;
       body.innerHTML=html;
@@ -440,9 +448,13 @@
         else artwork.addEventListener('load',()=>{artwork.hidden=false;},{once:true});
       }
       block().scrollTop=scroll;
+      body.scrollTop=bodyScroll;
       const eloDetails=body.querySelector('[data-crew-elo-details]');
       if(eloDetails&&eloOpen)eloDetails.open=true;
       if(appearanceOpen&&body.querySelector('.crew-ship-appearances'))body.querySelector('.crew-ship-appearances').open=true;
+      const missionRules=body.querySelector('.crew-mission-rules');
+      if(missionRules&&missionRules.dataset.crewMissionRules===missionRulesOpen)missionRules.open=true;
+      if(focused?.hasAttribute('data-crew-mission-help'))missionRules?.querySelector('summary')?.focus({preventScroll:true});
       if(focused?.hasAttribute('data-crew-elo-toggle'))body.querySelector('[data-crew-elo-toggle]')?.focus({preventScroll:true});
       if(key)Array.from(body.querySelectorAll('[data-crew-view],[data-crew-facility]')).find(node=>(node.dataset.crewView||node.dataset.crewFacility)===key)?.focus({preventScroll:true});
       if(focused?.dataset.crewAction)Array.from(body.querySelectorAll('[data-crew-action]')).find(el=>el.dataset.crewAction===focused.dataset.crewAction&&el.dataset.value===focused.dataset.value)?.focus({preventScroll:true});
@@ -454,6 +466,7 @@
         if(rect.left<box.left)nav.scrollLeft-=box.left-rect.left;else if(rect.right>box.right)nav.scrollLeft+=rect.right-box.right;
       }
       if(view==='create'&&body.querySelector('[data-crew-form="create"]'))editor.mount(body);
+      root.MareHudHelp?.refresh?.(body);
     }
     async function refresh({showLoading=false}={}){
       if(!active||!available()){if(active)paint(true);return;}
@@ -594,7 +607,7 @@
         const index=Math.max(0,rows.findIndex(row=>row.id===current));contractId=rows[Math.max(0,Math.min(rows.length-1,index+(action==='contract-next'?1:-1)))]?.id;paint(true);return;
       }
       if(action==='mission-filter'){missionFilter=['active','completed','all'].includes(value)?value:'active';missionIndex=0;paint(true);return;}
-      if(action==='mission-next'||action==='mission-prev'){const step=root.matchMedia?.('(max-width: 760px)').matches?1:3;missionIndex=Math.max(0,Math.min(missionList(data.crew.group,missionFilter).length-1,missionIndex+(action==='mission-next'?step:-step)));paint(true);return;}
+      if(action==='mission-next'||action==='mission-prev'){const page=Math.floor(missionIndex/3);missionIndex=Math.max(0,Math.min(missionList(data.crew.group,missionFilter).length-1,(page+(action==='mission-next'?1:-1))*3));paint(true);return;}
       if(action==='ship-preview'){shipPreview=value==='next'?'next':'current';paint(true);return;}
       if(action==='ship-appearance-preview'){if(['classic','corsair','naval'].includes(value)){shipAppearance=value;paint(true);}return;}
       if(action==='ship-appearance-apply'){if(canWrite()&&data?.crew.group?.role==='captain'&&shipAppearance&&shipAppearance!==(data.crew.group.shipAppearance||'classic'))void send('appearance',{appearance:shipAppearance});return;}
@@ -660,6 +673,7 @@
     }
     function close(){
       if(!active)return;
+      root.MareHudHelp?.close?.(body);
       closeMemberWindow();
       active=false;
       paintBalance();

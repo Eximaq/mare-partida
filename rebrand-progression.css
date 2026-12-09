@@ -21,12 +21,47 @@
  @media(min-width:1000px){& .op-body-grid{grid-template-columns:minmax(230px,1.04fr) minmax(300px,1.45fr) minmax(225px,1fr);gap:7px;align-items:stretch;align-content:stretch}}
 }
 #app #panelOverlay.hud-density.achievements-hd-mode {
+ & .achievement-summary{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ & .achievement-summary>section{padding:8px 10px}
+ & .achievement-budget{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;text-align:left;align-content:center;justify-content:normal}
+ & .achievement-budget>strong{grid-column:1;grid-row:1/span 2}
+ & .achievement-budget>span{grid-column:2;grid-row:1}
+ & .achievement-budget>[data-achievement-ready]{grid-column:2;grid-row:2}
+ & .achievement-claim-toolbar{grid-column:3;grid-row:1/span 2;display:flex;align-items:center;padding:0;margin:0}
+ & .achievement-budget>.honors-message{grid-column:1/-1;min-width:0;margin:4px 0 0;overflow-wrap:anywhere}
+ & .achievement-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:3px}
+ & .achievement-copy h3,& .achievement-copy p{grid-column:1/-1}
+ & .achievement-copy p{margin:0 0 3px}
+ & .achievement-copy .achievement-progress{grid-column:1;align-self:center;width:100%;margin:0}
+ & .achievement-count{grid-column:2;white-space:nowrap}
+ & .achievement-entry{min-height:88px}
  & .achievement-entry{padding:6px 8px}
  & .achievement-emblem{height:44px;width:44px}
  & .achievement-entry .achievement-copy strong{color:#fff0c9;font-size:1.04em}
  & .achievement-pt{color:#ffdf94;border-color:#aa7f3d;background:#211f18}
  & .achievement-progress{border:1px solid #88734c;background:#091015}
  & .achievement-progress i{background:linear-gradient(90deg,#96752d,#f8d36e)}
+ @media(max-width:760px){
+  & .achievement-summary{grid-template-columns:minmax(0,1fr);gap:6px}
+  & .achievement-general{padding:7px 9px}
+  & .achievement-general>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:4px}
+  & .achievement-general-heading{grid-column:1/-1;margin-bottom:0}
+  & .achievement-general .summary-bar{grid-column:1;align-self:center;margin:0}
+  & .achievement-general p{grid-column:2;margin:0}
+  & .achievement-budget{column-gap:8px;padding:7px 9px}
+  & .achievement-entry{grid-template-columns:34px minmax(0,1fr) 75px;gap:6px;min-height:96px}
+  & .achievement-emblem{width:34px;height:34px}
+  & .achievement-emblem .honors-icon{width:30px;height:30px}
+  & .achievement-copy p{line-height:1.35}
+ }
+ @media(max-width:350px){
+  & .achievement-budget{grid-template-columns:auto minmax(0,1fr)}
+  & .achievement-claim-toolbar{grid-column:1/-1;grid-row:3;margin-top:5px}
+  & .achievement-claim-toolbar button{width:100%}
+  & .achievement-general .summary-icon{display:none}
+  & .achievement-entry{grid-template-columns:minmax(0,1fr) 72px}
+  & .achievement-emblem{display:none}
+ }
 }
 #app #panelOverlay.hud-density.haki-mastery-mode {
  & .haki-disciplines>:is(article,.haki-reserve){border:1px solid #8c7042;background:linear-gradient(140deg,#182026,#0c141a)}
