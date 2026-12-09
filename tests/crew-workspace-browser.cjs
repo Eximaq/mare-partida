@@ -126,7 +126,52 @@ async function fresh(page,options){await page.evaluate(options=>mount(options),o
  try{
  const page=await browser.newPage({viewport:{width:1440,height:950}});page.setDefaultTimeout(4000);page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://**/*',r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/');
- const check=async(name,fn)=>{try{await fn();results.push({name,ok:true});}catch(e){results.push({name,ok:false,error:e.message});}};
+ const check=async(name,fn)=>{if(process.env.MARE_TEST_FILTER&&!new RegExp(process.env.MARE_TEST_FILTER,'i').test(name))return;try{await page.setViewportSize({width:1440,height:950});await fn();results.push({name,ok:true});}catch(e){results.push({name,ok:false,error:e.message});}};
+ await check('Collective missions show the complete selectable page on phones and keep rewards reachable',async()=>{
+   for(const width of [390,320]){
+     await page.setViewportSize({width,height:844});await fresh(page,{});await navigate(page,'missions');
+     assert.equal(await page.locator('.crew-mission:visible').count(),3,'all objectives on the current page must be directly selectable on phones');
+     assert.equal(await page.locator('.crew-mission-pager').count(),0,'three missions fit on one page');
+     assert.equal(await page.locator('.crew-nav>button:visible').count(),8,'all crew areas remain available');
+     assert.deepEqual(await page.locator('.crew-nav>button').evaluateAll(buttons=>buttons.filter(button=>button.scrollWidth>button.clientWidth+1).map(button=>button.textContent)),[],'tab labels remain readable without cutting a word');
+     await page.locator('[data-crew-mission="mission-bosses"]').click();
+     const detail=page.locator('[data-crew-mission-detail="mission-bosses"]');
+     assert.match(await detail.locator('.crew-mission-rewards').innerText(),/700 XP[\s\S]*35/);
+     assert.equal(await page.locator('.crew-mission-grid .crew-mission-rewards').count(),0,'rewards are read once in the selected detail');
+     const rules=detail.locator('.crew-mission-rules summary');await rules.focus();await rules.press('Enter');
+     assert.equal(await detail.locator('.crew-mission-rules').evaluate(node=>node.open),true);
+     assert.match(await detail.locator('.crew-mission-rules').innerText(),/Impel Down, Boss Semanal e Sete Lâminas não contam/);
+     const reach=await rules.evaluate(node=>{node.scrollIntoView({block:'nearest'});const r=node.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===node||node.contains(hit);});
+     assert.equal(reach,true,'rules must be reachable through the single window scroll');
+     const scrollBeforeRefresh=await page.evaluate(()=>{const body=document.querySelector('#dialogBody');body.scrollTop=body.scrollHeight;return body.scrollTop;});
+     await page.evaluate(async()=>{fixtureData.crew.group.xp+=1;await controller.refresh();});
+     assert.equal(await detail.locator('.crew-mission-rules').evaluate(node=>node.open),true,'an incoming crew update keeps the opened rules');
+     assert.equal(await page.locator('#dialogBody').evaluate(node=>node.scrollTop),scrollBeforeRefresh,'an incoming crew update keeps the reading position in the expanded detail');
+     assert.equal(await rules.evaluate(node=>document.activeElement===node),true,'keyboard focus stays on the opened help');
+     const internalScroll=await page.locator('.crew-window [class]').evaluateAll(nodes=>nodes.filter(node=>['auto','scroll'].includes(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+2).map(node=>node.className));
+     assert.deepEqual(internalScroll,[],'mission detail must not be clipped into a second scrolling pane');
+   }
+   await page.setViewportSize({width:1440,height:950});
+ });
+ await check('Collective mission filters keep pagination and reward commands intact',async()=>{
+   for(const width of [390,1440]){
+   await page.setViewportSize({width,height:844});await fresh(page,{});await navigate(page,'missions');const before=await page.evaluate(()=>fixtureState());
+   await page.locator('[data-crew-action="mission-filter"][data-value="all"]').click();
+   assert.equal(await page.locator('.crew-mission:visible').count(),3);
+   assert.equal(await page.locator('.crew-mission-pager').count(),1,'a fourth mission needs page navigation');
+   await page.locator('[data-crew-action="mission-next"]').click();
+   assert.equal(await page.locator('[data-crew-mission-detail]').getAttribute('data-crew-mission-detail'),'mission-war');
+   await page.locator('[data-crew-action="mission-prev"]').click();
+   assert.equal(await page.locator('[data-crew-mission-detail]').getAttribute('data-crew-mission-detail'),'mission-kills');
+   await page.locator('[data-crew-action="mission-filter"][data-value="completed"]').click();
+   assert.equal(await page.locator('[data-crew-mission-detail]').getAttribute('data-crew-mission-detail'),'mission-donations');
+   assert.match(await page.locator('.crew-mission-detail .crew-mission-rewards').innerText(),/450 XP[\s\S]*25/);
+   assert.deepEqual(await page.evaluate(()=>fixtureState()),before,'selection, filters and pages cannot mutate progress');
+   await page.locator('.crew-mission-detail [data-crew-action="claim-coins"]').click();
+   await page.waitForFunction(()=>sent.length===1);
+   assert.deepEqual(await page.evaluate(()=>sent),[{action:'crew.claim-coins',payload:{missionId:'mission-donations'}}]);
+   }
+ });
  await check('Rank C blocked at warehouse 2 despite enough contribution coins',async()=>{
    await fresh(page,{warehouse:2});await navigate(page,'store');
    const buy=page.locator('[data-crew-action="buy-fragment"]');await buy.waitFor();
@@ -205,12 +250,12 @@ async function fresh(page,options){await page.evaluate(options=>mount(options),o
    const detail=page.locator('[data-crew-mission-detail]');
    assert.match(await detail.innerText(),/Masmorra de Chefes/);
    assert.match(await detail.innerText(),/\([^)]*chefes[^)]*\)/iu);
-   assert.equal(await detail.locator('progress').getAttribute('value'),'5');
-   assert.equal(await detail.locator('progress').getAttribute('max'),'32');
+   assert.equal(await page.locator('.crew-mission[data-selected="true"] progress').getAttribute('value'),'5');
+   assert.equal(await page.locator('.crew-mission[data-selected="true"] progress').getAttribute('max'),'32');
    assert.deepEqual(await page.evaluate(()=>fixtureState()),before);
    await page.locator('[data-crew-mission="mission-war"]').click();
    assert.match(await detail.innerText(),/Guerra dos Reinos/);assert.match(await detail.innerText(),/\([^)]*(?:dano|território)[^)]*\)/iu);
-   assert.equal(await detail.locator('progress').getAttribute('max'),'1');
+   assert.equal(await page.locator('.crew-mission[data-selected="true"] progress').getAttribute('max'),'1');
    assert.deepEqual(await page.evaluate(()=>fixtureState()),before);
  });
  await check('Ship preview does not mutate facilities or send an upgrade command',async()=>{
@@ -262,8 +307,8 @@ async function fresh(page,options){await page.evaluate(options=>mount(options),o
      });
      layoutMetrics.push({width,view,...geometry});
      if(!(geometry.documentWidth<=width+1&&geometry.dialogLeft>=-1&&geometry.dialogRight<=width+1))layoutIssues.push(view+': HUD must fit the viewport horizontally');
-     if(!geometry.tabs.every(r=>Math.abs(r.y-geometry.tabs[0].y)<2))layoutIssues.push(view+': retain a horizontal tab row');
-     if(!(geometry.windowOverflow<=2&&geometry.bodyOverflow<=2))layoutIssues.push(view+': whole-panel scroll '+geometry.windowOverflow+'px; body '+geometry.bodyOverflow+'px');
+     if(view!=='missions'&&!geometry.tabs.every(r=>Math.abs(r.y-geometry.tabs[0].y)<2))layoutIssues.push(view+': retain a horizontal tab row');
+     if(view!=='missions'&&!(geometry.windowOverflow<=2&&geometry.bodyOverflow<=2))layoutIssues.push(view+': whole-panel scroll '+geometry.windowOverflow+'px; body '+geometry.bodyOverflow+'px');
      await page.screenshot({path:path.join(out,view+'-'+width+'.png'),animations:'disabled'});
      if(width===390){
        if(view==='overview'){await page.locator('[data-crew-action="overview-panel"][data-value="benefits"]').click();await checkFit('.crew-overview-benefits');await page.screenshot({path:path.join(out,'overview-benefits-390.png'),animations:'disabled'});}

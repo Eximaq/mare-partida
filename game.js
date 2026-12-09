@@ -1485,9 +1485,11 @@
   function renderBossDungeons(body){
     if(dungeonRun?.unsaved)persistBossVictory();
     const scroll=body.querySelector('.boss-dungeon-list')?.scrollTop||0,focused=document.activeElement?.closest('[data-dungeon-select]')?.dataset.dungeonSelect;
+    const pickerFocused=!!document.activeElement?.closest('.dungeon-picker');
     body.innerHTML=MareBossDungeonUI.render(game,selectedDungeon,MareCharacterCatalog.legacyXpNeeded,id=>monsterTypes[id]?.name||id,dungeonRun?.id);
     body.querySelector('.boss-dungeon-list').scrollTop=scroll;
-    if(focused&&MareBossDungeons.byId[focused])body.querySelector('[data-dungeon-select="'+focused+'"]').focus({preventScroll:true});
+    if(pickerFocused)queueMicrotask(()=>body.querySelector('[data-dungeon-picker]')?.focus({preventScroll:true}));
+    else if(focused&&MareBossDungeons.byId[focused])body.querySelector('[data-dungeon-select="'+focused+'"]').focus({preventScroll:true});
   }
   function drawDungeonChestLabel(){
     if(!dungeonRun)return;const c=MareQuestDungeonWorld.chest,state=MareBossDungeons.status(game,dungeonRun.id);if(state!=='pending')return;
@@ -6388,6 +6390,7 @@ function applySceneHudLayout(){
     b=e.target.closest('[data-import]');if(b){let input=$('saveImport');input.addEventListener('change',()=>{if(input.files[0])importSave(input.files[0]);},{once:true});input.click();return;}
     b=e.target.closest('[data-reset]');if(b){showConfirmation('Recomeçar aventura?','Seu personagem salvo neste navegador será apagado. Exporte o save em Configurações antes de continuar.',()=>{localStorage.removeItem(STORAGE_KEY);suppressSave=true;location.reload();});return;}
   });
+  $('dialogBody').addEventListener('change',e=>{if(currentPanel!=='dungeons'||!e.target.matches('[data-dungeon-picker]')||!Object.hasOwn(MareBossDungeons.byId,e.target.value))return;selectedDungeon=e.target.value;renderPanel();});
   $('dialogBody').addEventListener('change',e=>{if(ONLINE_GAME)return;const key=e.target.dataset.prisonOption;if(currentPanel!=='prison'||!['autoAdvance','pauseBeforeBoss'].includes(key))return;const next=MarePrison.migrate(game);next.impelDown.options[key]=e.target.checked;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));game=next;}catch{e.target.checked=game.impelDown.options[key];toast('Não foi possível salvar a preferência.','danger');}});
   $('dialogBody').addEventListener('error',e=>{if(e.target.matches('[data-monster-preview]')){const frame=e.target.closest('.dungeon-monster');frame.dataset.state='unavailable';frame.innerHTML=monsterUnavailable();}},true);
   let fusionDragToken='';
