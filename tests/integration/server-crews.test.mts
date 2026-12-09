@@ -44,7 +44,7 @@ async function actor(service:AuthService,pool:pg.Pool,name:string,factionId:'pir
   };
 }
 
-test('crew identity is immutable and recruitment revalidates roles and the two persisted entry blocks',()=>authDatabase(async({service,pool})=>{
+test('crew tag is immutable and recruitment revalidates roles and the two persisted entry blocks',()=>authDatabase(async({service,pool})=>{
   const leader=await actor(service,pool,'Capitã Azul');
   const applicant=await actor(service,pool,'Navegante','marine');
   const second=await actor(service,pool,'Capitão Sul');
@@ -60,7 +60,7 @@ test('crew identity is immutable and recruitment revalidates roles and the two p
   assert.equal((await applicant.crew('mArÉ   AZUL')).listing[0]!.id,crew.id);
   assert.equal((await applicant.crew('mar')).listing.length,1);
   await assert.rejects(second.act('crew.create',{...identity,name:'maré azul',tag:'BLUE'}),{code:'crew_identity_taken'});
-  await assert.rejects(pool.query("UPDATE mare_game.crews SET flag=repeat('2',1024) WHERE id=$1",[crew.id]),{code:'23514'});
+  await assert.rejects(pool.query("UPDATE mare_game.crews SET tag='NEW' WHERE id=$1",[crew.id]),{code:'23514'});
   await assert.rejects(applicant.act('crew.join',{crewId:crew.id}),{code:'crew_requires_approval'});
   await applicant.act('crew.apply',{crewId:crew.id});
   await applicant.act('crew.apply',{crewId:crew.id});

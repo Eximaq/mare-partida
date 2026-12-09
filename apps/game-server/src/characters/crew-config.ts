@@ -6,6 +6,7 @@ export const rankCFragmentWarehouseLevel=3;
 export const crewCapacities = [12,16,20,25,30] as const;
 export const crewProfessionMaxBenefits = {doctor:.15,command:.10,cook:.10,carpenter:.25,navigator:.25} as const;
 export const crewDonationPolicy = {dailyLimit:1000, periodSeconds:86400} as const;
+export const crewIdentityCosts = {rename:5,flag:5} as const;
 
 const day = crewDonationPolicy.periodSeconds*1000;
 const week = 7*day;

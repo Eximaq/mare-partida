@@ -3,7 +3,7 @@ import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
 import {crewCreationCost,spendKairoseki} from './kairoseki.js';
 import {assertSocialContactAllowed,readCrewMemberContacts} from './social-contacts.js';
-import {crewCapacity,crewFacilities,crewLevel,crewPolicy,crewProject,rankCFragmentWarehouseLevel,type CrewFacility,type CrewShipAppearance} from './crew-config.js';
+import {crewCapacity,crewFacilities,crewIdentityCosts,crewLevel,crewPolicy,crewProject,rankCFragmentWarehouseLevel,type CrewFacility,type CrewShipAppearance} from './crew-config.js';
 import {buyRankCFragment,claimContributionCoins,readContributionCoins} from './crew-contribution.js';
 import {creditCrewDonation,ensureCrewMissions,readCrewMissions} from './crew-activity.js';
 import {creditProfessionDonation,professionLevel,readCrewProfessionBenefits} from './crew-professions.js';
@@ -20,6 +20,8 @@ type CrewCommand = {
   requestId:string;
 } & (
   | {action:'crew.create';payload:{name:string;tag:string;flag:string;policy:CrewRecruitment;minLevel:number}}
+  | {action:'crew.rename';payload:{name:string}}
+  | {action:'crew.flag';payload:{flag:string}}
   | {action:'crew.join'|'crew.apply';payload:{crewId:string}}
   | {action:'crew.invite';payload:{name:string}|{targetId:string}}
   | {action:'crew.respond';payload:{requestId:string;accept:boolean}}
@@ -96,17 +98,49 @@ function assertOfficer(role:CrewRole) {
   if(role==='member')throw new AuthFault(403,'crew_officer_required');
 }
 
-function normalizeIdentity(payload:Extract<CrewCommand,{action:'crew.create'}>['payload']) {
-  const name=payload.name.normalize('NFC').trim().replace(/\s+/g,' ');
+function normalizeName(value:string) {
+  const name=value.normalize('NFC').trim().replace(/\s+/g,' ');
   const nameLength=[...name].length;
-  const tag=payload.tag.normalize('NFC').trim().toUpperCase();
-  const flag=payload.flag.toLowerCase();
   if(nameLength<crewPolicy.nameMin||nameLength>crewPolicy.nameMax||
-     !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’\-]*$/u.test(name)||
-     !/^[A-Z0-9]{2,6}$/.test(tag)||!/^[0-9a-f]{1024}$/.test(flag)||!/[1-9a-f]/.test(flag)) {
+     !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’\-]*$/u.test(name)) {
     throw new AuthFault(400,'crew_invalid_identity');
   }
-  return {name,nameKey:name.toLocaleLowerCase('pt-BR'),tag,flag};
+  return {name,nameKey:name.toLocaleLowerCase('pt-BR')};
+}
+
+function normalizeFlag(value:string) {
+  const flag=value.toLowerCase();
+  if(!/^[0-9a-f]{1024}$/.test(flag)||!/[1-9a-f]/.test(flag))throw new AuthFault(400,'crew_invalid_identity');
+  return flag;
+}
+
+function normalizeIdentity(payload:Extract<CrewCommand,{action:'crew.create'}>['payload']) {
+  const identity=normalizeName(payload.name),flag=normalizeFlag(payload.flag);
+  const tag=payload.tag.normalize('NFC').trim().toUpperCase();
+  if(!/^[A-Z0-9]{2,6}$/.test(tag))throw new AuthFault(400,'crew_invalid_identity');
+  return {...identity,tag,flag};
+}
+
+async function changeIdentity(client:PoolClient,crew:CrewRow,id:string,input:Extract<CrewCommand,{action:'crew.rename'|'crew.flag'}>) {
+  const rename=input.action==='crew.rename';
+  const identity=rename?normalizeName(input.payload.name):null;
+  const flag=input.action==='crew.flag'?normalizeFlag(input.payload.flag):null;
+  if(identity?.nameKey===crew.name.toLocaleLowerCase('pt-BR')||flag===crew.flag)throw new AuthFault(409,'crew_identity_unchanged');
+  // The surrounding command transaction includes the debit, row update and
+  // immutable request receipt. A unique-name conflict or any later failure
+  // rolls all three back together.
+  await spendKairoseki(client,id,rename?crewIdentityCosts.rename:crewIdentityCosts.flag);
+  try {
+    if(identity)await client.query('UPDATE mare_game.crews SET name=$2,name_key=$3 WHERE id=$1',[crew.id,identity.name,identity.nameKey]);
+    else await client.query('UPDATE mare_game.crews SET flag=$2 WHERE id=$1',[crew.id,flag]);
+  }catch(error){
+    const code=(error as {code?:string}).code;
+    if(code==='23505')throw new AuthFault(409,'crew_identity_taken');
+    // Older databases still forbid identity updates. Keep their rollout error
+    // actionable, while the command boundary restores any attempted debit.
+    if(code==='23514'||code==='42501')throw new AuthFault(503,'crew_identity_unavailable');
+    throw error;
+  }
 }
 
 async function createCrew(client:PoolClient,id:string,input:Extract<CrewCommand,{action:'crew.create'}>) {
@@ -250,6 +284,11 @@ export async function executeCrew(client:PoolClient,id:string,input:CrewCommand,
     default: {
       const {crew,role}=await lockActorCrew(client,id);
       switch(input.action) {
+        case 'crew.rename':
+        case 'crew.flag':
+          assertCaptain(role);
+          await changeIdentity(client,crew,id,input);
+          break;
         case 'crew.invite': {
           assertOfficer(role);
           const payload=input.payload,byId='targetId' in payload;
@@ -416,7 +455,7 @@ export async function readCrew(client:PoolClient,id:string,search='',includeList
   const membership=current?await crewMember(client,id):null;
   if(current&&(membership?.crew_id!==current.id||membership.role!==current.role))group=null;
   const requests=await readRequests(client,id,group?current:null);
-  return {serverNow,blockedUntil,group,listing:(!group||includeListing)?await listCrews(client,search):[],...requests,
+  return {serverNow,blockedUntil,identityCosts:crewIdentityCosts,group,listing:(!group||includeListing)?await listCrews(client,search):[],...requests,
     donation:await crewDonation(client,id,serverNow),coins:await readContributionCoins(client,id),contribution:group?.members.find(m=>m.id===id)?.contribution??0};
 }
 
