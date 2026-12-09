@@ -2,17 +2,17 @@
 #app #panelOverlay.achievements-hd-mode:has(#achievementContextHelp) .kaizoku-context-help {display:none;}
 #app #panelOverlay.achievements-hd-mode #achievementContextHelp {display:flex;align-items:center;order:1;}
 #app #panelOverlay.achievements-hd-mode .dialog-header>.close-button {order:2;}
-:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger {
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog, .event-dialog, .gv-dialog) .hud-help-trigger {
   display:inline-grid;place-items:center;flex:none;position:relative;box-sizing:border-box;
   min-width:32px;min-height:32px;width:32px;height:32px;margin:0 0 0 4px;padding:0;
   border:0;border-image:none;border-radius:0;background:none;box-shadow:none;text-shadow:none;
   color:#ef615b;font:700 13px/1 var(--glass-type,Inter,system-ui,sans-serif);
   cursor:pointer;touch-action:manipulation;text-transform:none;letter-spacing:normal;transform:none;
 }
-:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger>span {display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;}
-:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger:is(:hover,:focus-visible) {background:none;box-shadow:none;filter:none;color:#ef615b;}
-:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger:focus-visible {outline:2px solid currentColor;outline-offset:1px;}
-:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger[data-hud-help-skin=crew] {color:#f17878;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog, .event-dialog, .gv-dialog) .hud-help-trigger>span {display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog, .event-dialog, .gv-dialog) .hud-help-trigger:is(:hover,:focus-visible) {background:none;box-shadow:none;filter:none;color:#ef615b;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog, .event-dialog, .gv-dialog) .hud-help-trigger:focus-visible {outline:2px solid currentColor;outline-offset:1px;}
+:is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog, .event-dialog, .gv-dialog) .hud-help-trigger[data-hud-help-skin=crew] {color:#f17878;}
 :is(#app #panelOverlay,body) #hudContextHelp.hud-help-popover {
   position:fixed;inset:auto;margin:0;z-index:10000;box-sizing:border-box;
   width:min(390px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
@@ -39,6 +39,6 @@
 :is(#app #panelOverlay,body) #hudContextHelp[data-skin=crew] h4 {margin:0 0 4px;color:var(--hud-help-heading);font:650 13px/1.4 var(--hud-help-font,var(--glass-type));}
 :is(#app #panelOverlay,body) #hudContextHelp[data-skin=crew] .hud-help-copy>section {margin-top:14px;}
 @media(max-width:760px),(pointer:coarse) {
-  :is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog) .hud-help-trigger {min-width:50px;min-height:50px;width:50px;height:50px;}
+  :is(#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=profession] .crew-profession-collective, #app #panelOverlay.hud-density .dialog-header, #dailyLoginDialog, .event-dialog, .gv-dialog) .hud-help-trigger {min-width:50px;min-height:50px;width:50px;height:50px;}
 }
 @media(prefers-reduced-motion:reduce){.hud-help-trigger,.hud-help-popover{transition:none!important;}}

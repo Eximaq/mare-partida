@@ -16,6 +16,8 @@ async function actor(f:any,cls='sword'){
 }
 test('every command rejects injected authority, foreign character, absent CSRF and obsolete controller',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f),ids=['items.equip','items.sell','items.open-box','items.use-xp-boost','items.store','items.withdraw','fruit.register','haki.unlock','dungeon.acknowledge','attributes.reset','talents.reset'],empty=['state.sync','journey.begin','hunt.begin','hunt.claim','combat.begin','combat.attack','combat.claim','items.initialize','items.buy-coby','items.buy-transfer-medal','potions.buy','potions.use','world.initialize','world.stop','world.return','battle.start','battle.first','haki.cast','profession.daily.start','dailyLogin.claim'];
+ await f.pool.query("UPDATE mare_game.coliseu_settings SET season_anchor=clock_timestamp()-interval '1 day'");
+ const coliseu=await f.service.coliseu(a.login.token,a.c.id);
  const values:any=Object.fromEntries([...ids.map(k=>[k,{itemId:'fixture-owned-item'}]),...empty.map(k=>[k,{}])]);Object.assign(values,{
   'kairoseki.buy':{product:'vip-7d'},'items.use-drop-boost':{itemId:'fixture-owned-item'},
   'swords.activate':{swordId:'kibarachi'},'cosmetics.claim-demo':{},
@@ -24,7 +26,7 @@ test('every command rejects injected authority, foreign character, absent CSRF a
  Object.assign(values,{
   'attributes.build':{profile:'sword',automatic:false},'attributes.distribute':{profile:'sword',count:1},
   'profession.daily.finish':{attemptId:randomUUID(),actions:[{type:'seal'}]},
-  'coliseu.execute':{op:'challenge'},'godValley.execute':{op:'register'},'war.execute':{op:'presence'},
+  'coliseu.execute':{op:'challenge',hallId:coliseu.hall!.id,opponentId:coliseu.opponents[0]!.id},'godValley.execute':{op:'register'},'war.execute':{op:'presence'},
   'referral.claim':{milestone:5},'lobby.channel':{channelId:1},'profile.title':{titleId:'beta-golden-age'},
   'profile.change-class':{itemId:'fixture-owned-item',classId:'brawler'},'profile.change-faction':{itemId:'fixture-owned-item',factionId:'marine'},
   'items.lock-batch':{itemIds:['fixture-owned-item'],locked:true},'items.sell-batch':{items:[{itemId:'fixture-owned-item',quantity:1,unitPrice:1}]},

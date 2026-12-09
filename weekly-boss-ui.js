@@ -110,8 +110,11 @@
   return {cards,card,canLeave,reason,ready:isReady(state),canJoin:!!card?.active&&!reason&&isReady(state)};
  }
 
- function header(title,id,close,icon) {
-  return '<header class="event-header"><h2 id="'+id+'">'+(icon?'<img src="'+icon+'" alt="" width="36" height="36">':'')+title+'</h2><button class="event-close" type="button" '+close+' aria-label="Fechar">×</button></header>';
+ function help(id,title,copy) {
+  return '<button type="button" class="hud-help-trigger" data-hud-help="'+id+'" aria-label="'+title+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="'+id+'" data-hud-help-title="'+title+'">'+copy+'</template>';
+ }
+ function header(title,id,close,icon,guidance='') {
+  return '<header class="event-header"><h2 id="'+id+'">'+(icon?'<img src="'+icon+'" alt="" width="36" height="36">':'')+title+'</h2><div class="event-header-tools">'+guidance+'<button class="event-close" type="button" '+close+' aria-label="Fechar">×</button></div></header>';
  }
  function status(card) {
   return '<span class="event-state" data-status="'+card.status+'">'+escape(card.label)+'</span>';
@@ -119,7 +122,7 @@
  function cardsMarkup(cards,selected,selector) {
   return '<div class="event-roster" aria-label="Chefes"><h3 class="adv-list-title">'+(selector==='data-weekly-preview'?'Encontros':'Espadachins')+'</h3>'+cards.map(card=>
    '<button type="button" class="event-card" '+selector+'="'+escape(card.id)+'" data-accent="'+card.accent+'" data-status="'+card.status+'" aria-pressed="'+(card.id===selected)+'"'+(card.isToday?' aria-current="date"':'')+'>'
-   +'<img src="'+card.art+'" alt="" decoding="async"><span class="event-card-content"><strong>'+escape(card.name)+'</strong><small>'+escape(card.next&&card.isToday?'Hoje · '+card.next:card.next||card.schedule)+'</small></span>'+status(card)+'</button>'
+   +'<img src="'+card.art+'" alt="" decoding="async"><span class="event-card-content"><strong>'+escape(card.name)+'</strong><small>'+escape(card.active?(card.window||card.schedule):(card.next&&card.isToday?'Hoje · '+card.next:card.next||card.schedule))+'</small></span>'+status(card)+'</button>'
   ).join('')+'</div>';
  }
  function lootRow(image,label,odds) {
@@ -130,15 +133,14 @@
   const items=[r.rankBChance>0&&lootRow(root.MareItemArt?.path({id:106})||art.akuma,'Fragmento de Akuma no Mi · Rank B'),
    r.hakiChance*r.armamentShare>0&&lootRow(root.MareItemArt?.path({id:100})||art.armament,'Fragmento de Haki do Armamento'),
    r.hakiChance*(1-r.armamentShare)>0&&lootRow(root.MareItemArt?.path({id:101})||art.observation,'Fragmento de Haki da Observação')].filter(Boolean);
-  return items.length?'<section class="event-rewards"><h3>Recompensas possíveis</h3><ul>'+items.join('')
-   +'</ul><p>Sorteio individual por participante elegível. Entrega pelo Correio.</p></section>':'';
+  return items.length?'<section class="event-rewards"><h3>Recompensas possíveis</h3><ul>'+items.join('')+'</ul></section>':'';
  }
  function swordLoot(rules) {
   const ranks=Object.entries(rules?.ranks??{});
   if(!ranks.length)return '';
   return '<section class="event-rewards"><h3>Fragmentos do Compêndio</h3><ul>'
    +lootRow(root.MareItemArt?.path({id:189})||art.fragment,'Fragmentos de Espada','Ranks '+ranks[0][0]+'–'+ranks.at(-1)[0])
-   +'</ul><p>Cause dano ou cure um aliado. Após a vitória, resgate os fragmentos pelo Correio.</p></section>';
+   +'</ul></section>';
  }
  function hero(card,location) {
   return '<div class="event-hero"><img src="'+card.art+'" alt="" decoding="async"><div class="event-hero-text"><h3>'+escape(card.name)+'</h3>'+(location?'<span>'+location+'</span>':'')+'</div></div>';
@@ -156,20 +158,20 @@
  }
  function render(data,state,selected,now=Date.now()) {
   const m=weeklyModel(data,state,selected,now),c=m.card;
-  const facts=escape(c.schedule)+' · Brasília';
-  return header('BOSS SEMANAL','weeklyBossTitle','data-weekly-close','assets/ui/modes/weekly-boss.svg')
+  const facts=escape(c.active?(c.window||c.schedule):(c.next||c.schedule))+' · Brasília';
+  return header('BOSS SEMANAL','weeklyBossTitle','data-weekly-close','assets/ui/modes/weekly-boss.svg',help('weekly-boss-help','Como participar do Boss Semanal','<p>Entre pelo Porto das Correntes quando o encontro estiver disponível. Os horários seguem Brasília.</p><p>Sorteio individual por participante elegível. Entrega pelo Correio.</p>'))
    +'<div class="event-layout">'+cardsMarkup(m.cards,c.id,'data-weekly-preview')
    +'<section class="event-details" data-accent="'+c.accent+'">'+hero(c,c.id==='akainu'?'Marineford':'')
    +'<div class="event-details-content"><div class="event-summary">'+info(c,c.minLevel,c.event?.members,c.event?.maxPlayers)
    +'<p class="event-schedule">'+facts+(c.active?' <span data-weekly-countdown="'+escape(c.event.endsAt)+'"></span>':'')+'</p>'
-   +(!c.active&&c.next?'<p class="event-next-opening">'+escape(c.next)+'</p>':'')+'</div>'
+   +'</div>'
    +weeklyLoot(data?.lootRules)
    +action(m.canLeave,m.canJoin,m.ready,'data-weekly-op="join" data-event="'+escape(c.event?.id)+'"','data-weekly-op="leave"',m.reason,m.canLeave?'Voltar ao porto':'Entrar no encontro')
    +'</div></section></div>';
  }
  function renderDaily(data,state,selected,now=Date.now(),rules=root.MareSwordCompendium) {
   const m=dailyModel(data,state,selected,now,rules),c=m.card;
-  const title=header('Desafio das Sete Lâminas','swordEventTitle','data-sword-event-close','assets/ui/modes/seven-blades.svg');
+  const title=header('Desafio das Sete Lâminas','swordEventTitle','data-sword-event-close','assets/ui/modes/seven-blades.svg',help('sword-event-help','Como participar das Sete Lâminas','<p>Selecione um espadachim para consultar sua abertura. Entre pelo Porto das Correntes quando a arena estiver disponível.</p><p>Cause dano ou cure um aliado. Após a vitória, resgate os fragmentos pelo Correio. Os horários seguem Brasília.</p>'));
   if(!c)return title+'<p class="event-empty">A agenda está indisponível.</p>';
   const daily=data?.daily;
   const schedule=(c.next||c.schedule)+' · Brasília';
@@ -258,7 +260,7 @@
   doc.body.append(hud,ranking);
   const dialogs=[weekly,swords,admin];
   const selection=new Map(),signatures=new Map(),messages=new Map();
-  let session=null,unsubscribe,locked=false,dirty=false,referralOpen=false,referralAllowed=false,referralAccessGeneration=0,timer=null,nextRead=0,clock=0,clockAt=0,clockStamp=null;
+  let session=null,unsubscribe,locked=false,dirty=false,referralOpen=false,referralAllowed=false,referralAccessGeneration=0,timer=null,nextRead=0,clock=0,clockAt=0,clockStamp=null,combatHud=null;
   const data=()=>session?.data?.online?.weeklyBoss??null;
   const state=()=>{
    const online=session?.data?.online;
@@ -281,6 +283,27 @@
     if(reused){existing.delete(key(img));img.replaceWith(reused);}
    }
    dialog.replaceChildren(content);
+   root.MareHudHelp?.refresh?.(dialog);
+  }
+  function updateCombatHud(active,inside,bossId) {
+   hud.hidden=!active;
+   if(!active)return;
+   const b=active.boss||{},hp=Math.max(0,Number(b.hp)||0),max=Math.max(1,Number(b.maxHp)||1);
+   const portrait=inside&&Object.hasOwn(root.MareSwordCompendium?.bossNames??{},bossId)?swordPortrait(bossId):'';
+   const key=[active.id,b.name,inside,active.mode,portrait].join('\0');
+   if(combatHud?.key!==key){
+    hud.classList.toggle('sword-event-combat-hud',inside);
+    const title='<strong>'+escape(b.name)+' <small>'+(inside?'SETE LÂMINAS':active.mode==='test'?'TESTE PRIVADO':'BOSS SEMANAL')+'</small></strong>';
+    const life='<div class="weekly-life" role="progressbar" aria-label="Vida de '+escape(b.name)+'" aria-valuemin="0"><i></i></div><span data-boss-health></span>';
+    hud.innerHTML=portrait?'<img class="sword-event-combat-portrait" src="'+portrait+'" alt="" width="44" height="44"><div class="sword-event-combat-life">'+title+life+'</div>':title+life;
+    combatHud={key,bar:hud.querySelector('.weekly-life'),fill:hud.querySelector('.weekly-life i'),text:hud.querySelector('[data-boss-health]'),hp:null,max:null};
+   }
+   if(combatHud.hp===hp&&combatHud.max===max)return;
+   combatHud.fill.style.width=Math.min(100,hp/max*100)+'%';
+   combatHud.bar.setAttribute('aria-valuenow',String(Math.min(hp,max)));
+   combatHud.bar.setAttribute('aria-valuemax',String(max));
+   combatHud.text.textContent=number.format(hp)+' / '+number.format(max);
+   combatHud.hp=hp;combatHud.max=max;
   }
   function refresh() {
    const d=data(),s=state();
@@ -296,16 +319,7 @@
    const ranked=renderDamageRanking(active,s,now());
    ranking.hidden=!ranked;
    if(ranked!==signatures.get(ranking)){ranking.innerHTML=ranked;signatures.set(ranking,ranked);}
-   hud.hidden=!active;
-   hud.classList.toggle('sword-event-combat-hud',inside);
-   if(active){
-    const b=active.boss||{},hp=Math.max(0,Number(b.hp)||0),max=Math.max(1,Number(b.maxHp)||1);
-    const portrait=inside&&Object.hasOwn(root.MareSwordCompendium?.bossNames??{},d.daily?.boss)?'<img class="sword-event-combat-portrait" src="'+swordPortrait(d.daily.boss)+'" alt="">':'';
-    const title='<strong>'+escape(b.name)+' <small>'+(inside?'SETE LÂMINAS':active.mode==='test'?'TESTE PRIVADO':'BOSS SEMANAL')+'</small></strong>';
-    const life='<div class="weekly-life"><i style="width:'+Math.min(100,hp/max*100)+'%"></i></div><span>'+number.format(hp)+' / '+number.format(max)+'</span>';
-    const html=portrait?portrait+'<div class="sword-event-combat-life">'+title+life+'</div>':title+life;
-    if(html!==signatures.get(hud)){hud.innerHTML=html;signatures.set(hud,html);}
-   }
+   updateCombatHud(active,inside,d?.daily?.boss);
    for(const dialog of dialogs) {
     if(!dialog.open||dialog===admin&&referralOpen)continue;
     const html=dialog===weekly?render(d,s,selection.get(dialog),now())
@@ -377,6 +391,9 @@
    }
    if(!dialog.open)dialog.showModal();
    refresh();
+   // A reopened native dialog focuses its first button. Keep the contextual
+   // help from opening before the player has chosen to read it.
+   (dialog.querySelector('.event-card[aria-pressed="true"]')||dialog.querySelector('[data-weekly-admiral]')||dialog.querySelector('.event-close'))?.focus({preventScroll:true});
    nextRead=performance.now()+2500;
    if(timer===null)timer=root.setInterval(tick,500);
    read();
@@ -389,6 +406,7 @@
   swordButton.addEventListener('click',()=>open(swords,menu,modesTrigger));
   adminButton.addEventListener('click',()=>{if(data()?.canManage)open(admin,captain,captainTrigger);});
   for(const dialog of dialogs)dialog.addEventListener('close',()=>{
+   root.MareHudHelp?.close?.(dialog);
    if(dialog===admin){if(referralOpen)admin.replaceChildren();dirty=false;referralOpen=false;referralAccessGeneration++;referralAllowed=false;}
    if(!dialogs.some(d=>d.open)&&timer!==null){root.clearInterval(timer);timer=null;}
    (dialog===admin?captainTrigger:modesTrigger)?.focus();

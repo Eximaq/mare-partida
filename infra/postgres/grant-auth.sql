@@ -282,6 +282,10 @@ DO $$ BEGIN
   GRANT UPDATE(used) ON mare_game.coliseu_daily TO mare_runtime;
   GRANT INSERT ON mare_game.character_special_titles TO mare_runtime;
  END IF;
+ IF to_regclass('mare_game.coliseu_opponent_halls') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.coliseu_opponent_halls TO mare_runtime;
+  GRANT UPDATE(id,season_id,day,attempt,opponent_ids,created_at) ON mare_game.coliseu_opponent_halls TO mare_runtime;
+ END IF;
 END $$;
 GRANT SELECT, INSERT, UPDATE, DELETE ON mare_game.lobby_channel_members TO mare_runtime;
 GRANT SELECT, INSERT ON mare_game.crew_chat_messages TO mare_runtime;

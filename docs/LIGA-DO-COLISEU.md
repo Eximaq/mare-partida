@@ -8,12 +8,15 @@ não cria adversários, placares ou recompensas fictícias.
 ## Fluxo
 
 1. O jogador retorna ao porto e abre a aba Arena.
-2. A HUD mostra seu retrato real, elo, divisão, progresso e desafios restantes.
-3. **Buscar adversário** envia somente a intenção de desafiar. O servidor escolhe
-   o oponente, lê os equipamentos, talentos, fruta e configuração de Haki e
-   congela as duas configurações para aquela luta. A janela da Liga se fecha
-   imediatamente e **Procurando adversário** fica centralizado sobre o jogo,
-   com os controles de fundo bloqueados durante a busca.
+2. A HUD mostra seu retrato real, elo, divisão, progresso e desafios restantes
+   no formato **10 / 10**, além de um hall de até cinco adversários. Cada linha
+   mostra retrato, nome, classe, nível, poder, elo e o botão **Lutar**.
+3. O jogador escolhe um dos adversários oferecidos pelo servidor. O comando
+   envia o identificador do hall e o personagem escolhido. O servidor confirma
+   que essa oferta ainda é válida, lê equipamentos, talentos, fruta e Haki
+   atuais e congela as duas configurações para aquela luta. A janela da Liga
+   se fecha imediatamente e **Preparando combate** fica centralizado sobre o
+   jogo, com os controles de fundo bloqueados durante a confirmação.
 4. O servidor executa o combate de ambos automaticamente, usando o mesmo motor
    de combate PvP das outras atividades e a navegação do mapa de Dressrosa.
 5. Desafio, resultado, pontos e reprodução são persistidos na mesma transação.
@@ -77,16 +80,34 @@ depender da presença online e sem preencher a lista com bots. Personagens da
 mesma conta ficam fora do pareamento.
 
 O grupo preferencial tem diferença de até 400 pontos e relação de poder de até
-1,35 entre o mais forte e o mais fraco. Se não houver opção nesse grupo, a busca
-aceita até 800 pontos e relação de poder de 1,75. Dentro do grupo elegível, a
-proximidade de pontos é o sinal principal e o poder ajusta a escolha. Entre
-opções de qualidade próxima há sorteio feito pelo servidor.
+1,35 entre o mais forte e o mais fraco. Para completar até cinco vagas, o hall
+aceita diferença máxima de 800 pontos e relação de poder de 1,75. O grupo
+preferencial vem primeiro; dentro dele, a proximidade de pontos é o sinal
+principal e o poder ajusta a ordem. O servidor determina a lista; o jogador
+escolhe com quem lutar.
 
-Os três adversários mais recentes são evitados quando há alternativa compatível.
-Uma população de apenas dois jogadores ainda pode jogar. Se nenhum personagem
-respeitar os limites, a HUD informa que não encontrou oponente e mantém a cota.
+Os três adversários mais recentes têm menor prioridade dentro de cada faixa,
+sem retirar vagas de uma população pequena. Uma população de apenas dois
+jogadores ainda pode jogar. Se houver menos de cinco compatíveis, só os
+personagens reais disponíveis aparecem. Se nenhum respeitar os limites, a HUD
+informa a ausência de adversários e mantém a cota.
 Esses limites são deliberados: ampliar a população usando jogadores offline
 não significa aceitar qualquer diferença de força.
+
+A lista fica persistida por personagem, temporada, dia e número de desafios
+usados. Atualizar a página, reabrir a janela ou alternar o filtro do Ranking
+preserva as ofertas enquanto ao menos um adversário continua elegível. O hall
+renova após um desafio confirmado, na virada do dia ou da temporada. Se todos
+os adversários deixarem de ser elegíveis, a leitura autoritativa gera outra
+lista; não há botão de sorteio ou renovação livre. Uma lista vazia fica em cache
+por 30 segundos, medidos pelo relógio do servidor, e pode detectar novos
+personagens compatíveis na atualização seguinte ao prazo. Mudanças de dia,
+temporada ou tentativa renovam o hall independentemente desse cache.
+
+Os dados visíveis são atualizados, e a compatibilidade é conferida novamente
+ao clicar em **Lutar**. Um oponente que sair da faixa aparece indisponível.
+Hall antigo, alvo fora da lista, personagem da mesma conta e mudança de poder
+ou elo que ultrapasse os limites são rejeitados antes de consumir a tentativa.
 
 ### Sete elos
 
@@ -115,8 +136,8 @@ a cada segundo sem reconstruir tabelas ou perder o foco. Ao encerrar, fica em
 `00D00:00:00`; a API continua sendo a autoridade sobre desafios e recompensas.
 
 **Arena:** retrato do personagem atual, elo central, barra de progresso,
-desafios restantes, botão de pareamento e explicação da pontuação. Títulos ficam
-centralizados nos painéis. A reprodução tem sua própria superfície, com pausa,
+desafios restantes, cinco ofertas de adversários quando houver população
+compatível e explicação da pontuação. A reprodução tem sua própria superfície, com pausa,
 velocidade, visão da arena, reinício e retorno à Liga.
 
 **Ranking:** Top 30, em páginas de dez jogadores. O único filtro é a facção:
@@ -177,6 +198,7 @@ existente do personagem.
 | `apps/game-server/src/characters/coliseu.ts` | Leitura autoritativa, desafios, cota, ranking, histórico e resgate |
 | `apps/game-server/src/characters/coliseu-presentation.ts` | Projeção pública de poses Zoan, ataques e efeitos visuais A/S, sem expor jobs de combate executáveis |
 | `apps/game-server/migrations/0114_coliseu_ranked.sql` | Tabelas, índices, recibos e permissões restritas de runtime |
+| `apps/game-server/migrations/0124_coliseu_opponent_halls.sql` | Hall persistente por tentativa, identificadores de ofertas e permissões de runtime |
 | `packages/shared/src/schemas/coliseu.ts` | Intenções e recibos aceitos pelo protocolo |
 | `coliseu-ui.js` / `coliseu.css` | Abas, pareamento, retrato, tabelas e estados de conexão |
 | `coliseu-arena.js` | Reprodução Canvas, aparências reais, câmera e controles de visualização |
@@ -186,9 +208,11 @@ existente do personagem.
 As APIs `GET /v1/characters/:id/coliseu?faction=...` e
 `GET /v1/characters/:id/coliseu/matches/:matchId` exigem sessão e propriedade
 do personagem. O replay é acessível ao desafiante proprietário. Os comandos
-usam `action: "coliseu.execute"`, com `payload: {op: "challenge"}` ou
-`payload: {op: "claim", seasonId: "coliseu-N"}`. Não aceitam adversário,
-resultado, dano, pontos, relógio ou opção de poções fornecidos pelo cliente.
+usam `action: "coliseu.execute"`, com
+`payload: {op: "challenge", hallId: "UUID", opponentId: "UUID"}` ou
+`payload: {op: "claim", seasonId: "coliseu-N"}`. A seleção só é aceita quando
+o ID pertence ao hall emitido para aquele personagem e à tentativa atual.
+Não aceitam resultado, dano, pontos, relógio ou opção de poções do cliente.
 
 O bloqueio de atividade dura o tempo do duelo confirmado. O worker de combate
 do mundo interrompe sua evolução nesse intervalo e ajusta seu relógio, evitando
@@ -223,9 +247,9 @@ locais principais:
 ```bash
 npm run build
 npm run typecheck
-node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
+node --test tests/coliseu-rules.test.cjs tests/coliseu-hall.test.cjs tests/coliseu-hall-ui.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
 node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/docker-context.test.mts
-node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts
+node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-coliseu-hall.test.mts
 python3 tools/build_pages.py
 node --test tests/coliseu-pages.cjs
 node tests/dressrosa-colosseum-browser.cjs
@@ -246,11 +270,11 @@ aparência e equipamentos comuns. Os testes isolados de HUD exercitam respostas
 de API de teste identificadas. `COLISEU_FRUIT=1` usa Phoenix e Mera para verificar
 transformação, pose especial, aura corporal e efeitos reais nos dois viewports.
 O gate `coliseu-flow-browser` reutiliza o JSON produzido por esse teste e conecta
-a HUD ao renderer real, verificando busca, abertura da arena, dimensionamento
+a HUD ao renderer real, verificando seleção, abertura da arena, dimensionamento
 do Canvas, controles, Histórico e descarte ao sair.
 
 Para ativar em um servidor existente, aplicar as migrações com o procedimento
 normal do projeto, publicar o runtime que inclui os novos módulos e publicar o
 frontend correspondente. O novo módulo não fica funcional em produção apenas
-com a troca do HTML: ele depende da API e da migração 0114. As capturas locais,
+com a troca do HTML: ele depende da API e das migrações 0114 e 0124. As capturas locais,
 o build e o commit não são evidência de implantação pública.

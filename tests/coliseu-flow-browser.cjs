@@ -20,7 +20,7 @@ function stateFor(battle){
   const self={...player,level:60,hierarchy:'Gladiador',power:4503,points,wins:10,losses:2,draws:0,elo:rules.elo(points),position:1};
   const rival={...opponent,level:60,hierarchy:'Gladiador',power:4401,elo:rules.elo(points)};
   return {serverNow:battle.startedAt,season:{id:'coliseu-1',name:'Temporada 1',startsAt:'2026-12-06T03:00:00Z',endsAt:'2027-01-31T03:00:00Z'},
-    self,daily:{limit:10,used:0,remaining:10,resetsAt:'2026-12-07T03:00:00Z'},ranking:[self],
+    self,hall:{id:'44444444-4444-4444-8444-444444444444'},opponents:[rival],daily:{limit:10,used:0,remaining:10,resetsAt:'2026-12-07T03:00:00Z'},ranking:[self],
     history:[{id:battle.id,createdAt:battle.startedAt,opponent:rival,result:battle.result,pointDelta:battle.pointDelta,
       pointsAfter:battle.pointsAfter,durationMs:battle.durationMs}],rewards:rules.rewards,pendingRewards:[],activeMatch:null,policy:rules.policy};
 }
@@ -90,12 +90,12 @@ async function main(){
         };
       });
       await page.locator('#coliseuMenu').click();
-      await page.locator('.coliseu-primary:not(:disabled)').waitFor();
-      await page.locator('.coliseu-primary').click();
+      await page.locator('.coliseu-hall-fight:not(:disabled)').waitFor();
+      await page.locator('.coliseu-hall-fight').click();
       await page.waitForFunction(()=>typeof __qa.releaseChallenge==='function');
       assert.equal(await page.locator('#coliseuDialog').evaluate(dialog=>dialog.open),false);
       assert.equal(await page.locator('.coliseu-viewer').isVisible(),false);
-      assert.equal(await page.locator('[data-coliseu-search-label]').innerText(),'Procurando adversário');
+      assert.equal(await page.locator('[data-coliseu-search-label]').innerText(),'Preparando combate');
       const search=await page.locator('.coliseu-match-status').boundingBox();
       assert(Math.abs(search.x+search.width/2-viewport.width/2)<2&&Math.abs(search.y+search.height/2-viewport.height/2)<2,'search is centered before the server responds');
       const suffix=viewport.width<500?'mobile':'desktop';

@@ -21,3 +21,11 @@ test('candidate scanning stops after a bounded 256 entries and never invents an 
  },{random:()=>0});
  assert.equal(result,null);assert.deepEqual(calls,[0,64,128,192]);
 });
+test('the hall continues scanning until five preferred real rivals are offered',async()=>{
+ const hall=(domain as any).chooseColiseuHall;assert.equal(typeof hall,'function');
+ const calls:number[]=[];
+ const result=await hall(self,async(offset:number)=>{
+  calls.push(offset);return {hasMore:true,candidates:Array.from({length:offset===0?2:4},(_,i)=>({id:'rival-'+(offset+i),accountId:'account-'+(offset+i),points:1000,power:1000}))};
+ });
+ assert.equal(result.length,5);assert.deepEqual(calls,[0,64]);
+});
