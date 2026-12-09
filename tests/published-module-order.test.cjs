@@ -28,3 +28,20 @@ test('unloaded, duplicate and unordered module definitions cannot satisfy public
  assert.throws(()=>exportedModule(entry(rules,'<script async src="rules.js"></script>'),'MareColiseuRules'),/ordered deferred execution/);
  assert.throws(()=>exportedModule(entry(rules,'<script defer async src="rules.js"></script>'),'MareColiseuRules'),/cannot race/);
 });
+
+test('the NativeHD arena fixture requests production modules without excluded review tools',()=>{
+ const source=read('tests/coliseu-arena-browser.cjs');
+ const tree=require('acorn').parse(source,{ecmaVersion:'latest',sourceType:'script'});
+ const definition=tree.body.find(node=>node.type==='FunctionDeclaration'&&node.id.name==='html');
+ assert(definition,'the arena fixture exposes its document builder');
+ const html=require('node:vm').runInNewContext('('+source.slice(definition.start,definition.end)+')',{
+  require,path,assert,sourceRoot:path.resolve(__dirname,'..'),nativeAppearance:true,fruitAppearance:false,
+ });
+ const markup=html({actors:[]}),scripts=[...markup.matchAll(/<script\b[^>]*\bsrc="\/?([^"?]+)(?:\?[^\"]*)?"/g)].map(match=>match[1]);
+ for(const name of ['player-rework-native-hd.js','player-rework-base-hd.js','paper-doll-96-lobby.js']){
+  assert(scripts.includes(name),`the fixture retains required production module ${name}`);
+ }
+ for(const name of ['player-rework-test.js','player-rework-weapons.js','player-rework-accessory-pilot.js','player-rework-accessory-test.js']){
+  assert(!scripts.includes(name),`normal publication excludes review tool ${name}`);
+ }
+});

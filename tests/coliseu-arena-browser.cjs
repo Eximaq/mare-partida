@@ -63,8 +63,10 @@ function html(battle){
     // executes the published module bytes when COLISEU_DIST=1.
     const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
     const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
+    // Normal Pages omits these four review-only tools from both HTML and dist.
+    const reviewTools=new Set(['player-rework-test.js','player-rework-weapons.js','player-rework-accessory-pilot.js','player-rework-accessory-test.js']);
     const avatar=scripts.slice(scripts.indexOf('headgear-visibility.js'),scripts.indexOf('paper-doll-96-lobby.js')+1)
-      .filter(file=>file!=='character-studio.js');
+      .filter(file=>file!=='character-studio.js'&&!reviewTools.has(file));
     assert(avatar.includes('player-rework-native-hd.js'),'native gate uses the current production NativeHD stack');
     modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','character-system.js','character-catalog.js',
       'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','coliseu-arena.js'];
