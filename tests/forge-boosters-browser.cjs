@@ -15,10 +15,11 @@ const defs=[
 const E=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(m=>m[0]).join('\n');
 function fixture(url){
+ globalThis.innerWidth=Number(url.searchParams.get('width')||1366);globalThis.innerHeight=Number(url.searchParams.get('height')||768);
  const g=F.migrate({characterId:'owner',level:20,classId:'pistol',gold:1000000,materials:1000,equipment:{weapon:{id:'gear',def:0,level:20,plus:5,locked:false}},inventory:[{id:'star',def:1,qty:2,level:1,plus:0,locked:false},{id:'anchor',def:2,qty:2,level:1,plus:0,locked:false}]},defs);
  const ui={tab:'upgrade',...(url.searchParams.has('star')?{successItemId:'star'}:{}),...(url.searchParams.has('anchor')?{protectionItemId:'anchor'}:{})};
  const view=UI.render({game:g,defs,item:g.equipment.weapon,ui,derive:()=>({power:2791}),icon:(key,name)=>`<img class="item-icon" src="${key==='material'?'assets/ui/items-hd/material.png':defs[key]?.icon_path||''}" alt="${E(name)}">`,escapeHTML:E,fmt:x=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(x)});
- return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">${css}<style>body{margin:0;background:#10212a}</style></head><body><div id="app" class="app-shell hud-nautical"><div id="panelOverlay" class="overlay hud-density forge-hd-mode" role="dialog" aria-modal="true"><div class="dialog"><div class="dialog-header"><div><h2>Forja das Correntes</h2></div><button class="close-button">×</button></div><div id="dialogBody" class="dialog-body">${view}</div></div></div></div></body></html>`;
+ return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">${css}<style>body{margin:0;background:#10212a}</style></head><body><div id="app" class="app-shell hud-nautical"><div id="panelOverlay" class="overlay hud-density forge-hd-mode" role="dialog" aria-modal="true"><div class="dialog"><div class="dialog-header"><div><h2>Forja das Correntes</h2></div><button class="close-button">×</button></div><div id="dialogBody" class="dialog-body">${view}</div></div></div></div><script src="/ui-system.js"></script><script src="/hud-context-help.js"></script><script>MareUI.upgrade(document.getElementById('panelOverlay'));</script></body></html>`;
 }
 (async()=>{
  const server=http.createServer((request,response)=>{
@@ -37,14 +38,15 @@ function fixture(url){
   const url='http://127.0.0.1:'+server.address().port+'/fixture';
   await page.goto(url);
   assert.equal(await page.locator('[data-forge-booster]').count(),2,'two usable booster slots exist');
-  assert.equal(await page.locator('.forge-booster-help summary').count(),2,'empty slots have corner help');
+  assert.equal(await page.locator('.forge-booster-help[data-hud-help]').count(),2,'empty slots have corner help');
   assert.equal(await page.locator('.forge2-chance strong').innerText(),'62%');
   const help=page.locator('.forge-booster-help').first();
-  const corner=await help.locator('summary').boundingBox(),slot=await page.locator('[data-forge-booster=success]').boundingBox();
+  const corner=await help.boundingBox(),slot=await page.locator('[data-forge-booster=success]').boundingBox();
   assert.ok(corner.x+corner.width<=slot.x+slot.width+3&&corner.y+corner.height<=slot.y+27,'help stays small inside the slot corner');
-  await help.locator('summary').hover();assert.equal(await help.locator('[role=tooltip]').isVisible(),true,'hover reveals effect');
-  await help.locator('summary').click();assert.equal(await help.getAttribute('open'),'','click pins effect for touch');
-  assert.match(await help.locator('[role=tooltip]').innerText(),/Estrela de Laugh Tale[\s\S]*100%/);
+  await help.hover();assert.equal(await page.locator('#hudContextHelp').isVisible(),true,'hover reveals effect');
+  await help.click();assert.equal(await help.getAttribute('aria-expanded'),'true','click pins effect for touch');
+  assert.match(await page.locator('#hudContextHelp').innerText(),/Estrela de Laugh Tale[\s\S]*100%/);
+  await page.keyboard.press('Escape');
   await page.goto(url+'?star=1&anchor=1');
   assert.equal(await page.locator('.forge2-chance strong').innerText(),'100%');
   assert.equal(await page.locator('[data-forge-booster=success]').getAttribute('aria-pressed'),'true');
@@ -56,6 +58,7 @@ function fixture(url){
   assert.ok(Math.abs(supplements.x-preview.x)<2,'slots share the right preview column');
   for(const [width,height] of [[1366,768],[1024,768],[390,844],[360,640],[844,390]]){
    await page.setViewportSize({width,height});
+   await page.goto(url+'?anchor=1&width='+width+'&height='+height);
    const action=page.locator('[data-forge-action=upgrade]');
    const bounds=await action.boundingBox();
    assert.ok(bounds.y>=0&&bounds.y+bounds.height<=height,'upgrade button remains visible: '+width+'x'+height);

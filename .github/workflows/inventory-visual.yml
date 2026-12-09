@@ -38,6 +38,7 @@ on:
       - 'social-ui.js'
       - 'tests/mail-density-browser.cjs'
       - 'tests/forge-transfer-client-browser.cjs'
+      - 'tests/forge-layout-browser.cjs'
       - 'tests/equipment-sets-browser.cjs'
       - 'tests/market-grid-browser.cjs'
       - 'inventory-batch.js'
@@ -102,6 +103,14 @@ jobs:
           /tmp/mare-inventory-node/node_modules/.bin/playwright install chromium
       - name: Restaurar índices HD do transporte íntegro
         run: python tools/materialize_native_indexes.py
+      - name: Forja compacta e pérolas sem sobreposições
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/forge-layout
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/forge-layout-browser.cjs
       - name: Transferência da forja com inventário e confirmação no cliente
         if: ${{ !cancelled() }}
         env:
@@ -138,18 +147,19 @@ jobs:
           NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_TEST_URL=http://127.0.0.1:8123/ MARE_QA_DIR=/tmp/mare-inventory-visual/hd node tests/inventory-hd-browser.cjs
       - name: Consumíveis da forja e login diário no navegador
         # Report these independent regressions even when an older HUD check fails.
+        # Each fixture owns its server instead of relying on a skipped HUD step.
         # Earlier failures still fail the job; cancelled revisions stay cancelled.
         if: ${{ !cancelled() }}
         env:
           NODE_PATH: /tmp/mare-inventory-node/node_modules
-          MARE_TEST_URL: http://127.0.0.1:8123/
+          MARE_QA_DIR: /tmp/mare-inventory-visual/daily-flow
           MARE_FORGE_EVIDENCE: /tmp/mare-inventory-visual/forge-boosters
           MARE_REWARDS_EVIDENCE: /tmp/mare-inventory-visual/daily-rewards
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/daily-login-ui-browser.cjs
           node tests/forge-boosters-browser.cjs
-          node tests/forge-daily-flow-browser.cjs
+          python tests/run_honors_hd_browser.py tests/forge-daily-flow-browser.cjs --offline
       - name: Utilidades e armazenamento persistente em desktop e celular
         if: ${{ !cancelled() }}
         env:

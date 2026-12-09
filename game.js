@@ -3137,7 +3137,15 @@
     return {key,index:slot,id:item.id};
   }
   function addFusionMaterial(token,index=-1){const selection=fusionAddition(token,index);if(!selection)return false;forgeUI[selection.key][selection.index]=selection.id;forgeOutcome=null;renderPanel();return true;}
+  let forgeViewportKey='';
+  window.addEventListener('resize',()=>{
+    if(currentPanel!=='forge'||!game||forgeViewportKey===MareForgeUI.viewportKey())return;
+    const active=document.activeElement,id=active?.closest('#dialogBody')?active.id:'',selection=typeof active?.selectionStart==='number'?[active.selectionStart,active.selectionEnd]:null;
+    if(['forgeSearch','forgePearlSearch'].includes(id))forgeUI.selectionOpen=true;
+    renderPanel();const field=id&&$(id);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection);}
+  },{passive:true});
   function renderForge(body){
+    forgeViewportKey=MareForgeUI.viewportKey();
     let item=forgeTarget();if(item&&!MareForge.isGear(item,itemDefs))item=null;
     if(item){if(forgeUI.itemId!==item.id)forgeOutcome=null;forgeUI.itemId=item.id;forgeSlot=itemBase(item).slot;if(!Number.isInteger(forgeUI.socket)||forgeUI.socket<0||forgeUI.socket>=item.sockets.length)forgeUI.socket=Math.max(0,item.sockets.indexOf(null));}
     if(!game.inventory.some(i=>i.id===forgeUI.pearlItemId&&!i.locked))forgeUI.pearlItemId=game.inventory.find(i=>MareForge.isPearl(i,itemDefs)&&!i.locked)?.id||'';
@@ -6263,10 +6271,10 @@ function applySceneHudLayout(){
     }
     b=e.target.closest('[data-forge-selection]');if(b){forgeUI.selectionOpen=!forgeUI.selectionOpen;renderPanel();$('dialogBody').querySelector('[data-forge-selection]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-forge-fusion-mode]');if(b){forgeUI.fusionMode=b.dataset.forgeFusionMode;forgeOutcome=null;renderPanel();return;}
-    b=e.target.closest('[data-forge-reforge-mode]');if(b){forgeUI.reforgeMode=b.dataset.forgeReforgeMode;forgeOutcome=null;renderPanel();return;}
+    b=e.target.closest('[data-forge-reforge-mode]');if(b){forgeUI.reforgeMode=b.dataset.forgeReforgeMode;forgeUI.reforgePage=0;forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-forge-item]');if(b){
       if(b.getAttribute('aria-disabled')==='true')return;
-      const id=b.dataset.forgeItem,closePicker=forgeUI.tab==='upgrade'&&forgeUI.selectionOpen;
+      const id=b.dataset.forgeItem,closePicker=['upgrade','imbue','reforge','repair'].includes(forgeUI.tab)&&forgeUI.selectionOpen;
       if(forgeUI.tab==='transfer'){
         if(MareForgeUI.selectTransferItem(game,itemDefs,forgeUI,id)){
           forgeOutcome=null;renderPanel();
@@ -6283,7 +6291,7 @@ function applySceneHudLayout(){
         return;
       }
       if(forgeUI.tab==='fusion'&&forgeUI.fusionMode==='equipment'){addFusionMaterial(id);return;}
-      else{forgeUI.itemId=id;forgeUI.socket=0;forgeUI.selectionOpen=false;}
+      else{forgeUI.itemId=id;forgeUI.socket=0;forgeUI.reforgePage=0;forgeUI.selectionOpen=false;}
       forgeOutcome=null;renderPanel();if(closePicker)$('dialogBody').querySelector('[data-forge-selection]')?.focus({preventScroll:true});return;
     }
     b=e.target.closest('[data-forge-select-rarity]');if(b&&!b.disabled&&forgeUI.tab==='dismantle'){
@@ -6298,8 +6306,14 @@ function applySceneHudLayout(){
       forgeUI.dismantlePruned=false;renderPanel();return;
     }
     b=e.target.closest('[data-forge-dismantle-page]');if(b&&!b.disabled){forgeUI.dismantlePage+=Number(b.dataset.forgeDismantlePage);renderPanel();return;}
+    b=e.target.closest('[data-forge-reforge-page]');if(b&&!b.disabled){forgeUI.reforgePage=(forgeUI.reforgePage||0)+Number(b.dataset.forgeReforgePage);renderPanel();$('dialogBody').querySelector('[data-forge-reforge-page]:not([disabled])')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-forge-page]');if(b&&!b.disabled){forgeUI.page+=Number(b.dataset.forgePage);renderPanel();return;}
-    b=e.target.closest('[data-forge-list]');if(b){forgeUI.list=!forgeUI.list;renderPanel();return;}
+    b=e.target.closest('[data-forge-list]');if(b){forgeUI.list=!forgeUI.list;forgeUI.page=0;forgeUI.pearlPage=0;renderPanel();return;}
+    b=e.target.closest('[data-forge-pearl-page]');if(b&&!b.disabled){
+      const kind=b.dataset.forgePearlKind,key=kind==='imbue'?'imbuePage':'pearlPage';
+      forgeUI[key]=(forgeUI[key]||0)+Number(b.dataset.forgePearlPage);renderPanel();
+      $('dialogBody').querySelector('[data-forge-pearl-kind="'+kind+'"]:not([disabled])')?.focus({preventScroll:true});return;
+    }
     b=e.target.closest('[data-forge-clear]');if(b){forgeUI[fusionSlotKey()]=Array(5).fill(null);forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-fusion-slot-index]');if(b){forgeUI[fusionSlotKey()][Number(b.dataset.fusionSlotIndex)]=null;forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-forge-auto]');if(b){
@@ -6417,8 +6431,8 @@ function applySceneHudLayout(){
   $('dialogBody').addEventListener('dragleave',e=>{e.target.closest('[data-inv-slot="akuma_no_mi"]')?.classList.remove('fruit-drop-target');e.target.closest('[data-fusion-slot-index]')?.classList.remove('drop-valid','drop-invalid');});
   $('dialogBody').addEventListener('drop',e=>{const fruitSlot=e.target.closest('[data-inv-slot="akuma_no_mi"]');if(fruitSlot){e.preventDefault();fruitSlot.classList.remove('fruit-drop-target');const id=e.dataTransfer.getData('application/x-mare-fruit');if(id)equipItem(id);return;}const slot=e.target.closest('[data-fusion-slot-index]');if(!slot)return;e.preventDefault();slot.classList.remove('drop-valid','drop-invalid');const token=e.dataTransfer.getData('application/x-mare-fusion');addFusionMaterial(token,Number(slot.dataset.fusionSlotIndex));fusionDragToken='';});
   $('dialogBody').addEventListener('dragend',()=>{fusionDragToken='';document.querySelectorAll('.drop-valid,.drop-invalid').forEach(el=>el.classList.remove('drop-valid','drop-invalid'));});
-  $('dialogBody').addEventListener('change',e=>{if(e.target.id==='attributeBuildProfile'){if(e.target.value)void saveAttributeBuild(e.target.value,false);return;}if(e.target.id==='attributeAuto'){void saveAttributeBuild(game.attributeBuild.profile,e.target.checked);return;}if(e.target.matches('[data-forge-filter]')){forgeUI.filters[e.target.dataset.forgeFilter]=e.target.value;forgeUI.page=0;renderPanel();}if(e.target.matches('[data-forge-pearl-filter]')){forgeUI.pearlFilters[e.target.dataset.forgePearlFilter]=e.target.value;renderPanel();}if(e.target.id==='forgeOutputSlot'){forgeUI.outputSlot=e.target.value;renderPanel();}});
-  $('dialogBody').addEventListener('input',e=>{if(['forgeSearch','forgePearlSearch'].includes(e.target.id)){const id=e.target.id,pos=e.target.selectionStart;(id==='forgeSearch'?forgeUI.filters:forgeUI.pearlFilters).search=e.target.value;forgeUI.page=0;renderPanel();const input=$(id);input.focus();input.setSelectionRange(pos,pos);}});
+  $('dialogBody').addEventListener('change',e=>{if(e.target.id==='attributeBuildProfile'){if(e.target.value)void saveAttributeBuild(e.target.value,false);return;}if(e.target.id==='attributeAuto'){void saveAttributeBuild(game.attributeBuild.profile,e.target.checked);return;}if(e.target.matches('[data-forge-filter]')){forgeUI.filters[e.target.dataset.forgeFilter]=e.target.value;forgeUI.page=0;renderPanel();}if(e.target.matches('[data-forge-pearl-filter]')){forgeUI.pearlFilters[e.target.dataset.forgePearlFilter]=e.target.value;forgeUI.pearlPage=0;renderPanel();}if(e.target.id==='forgeOutputSlot'){forgeUI.outputSlot=e.target.value;renderPanel();}});
+  $('dialogBody').addEventListener('input',e=>{if(['forgeSearch','forgePearlSearch'].includes(e.target.id)){const id=e.target.id,pos=e.target.selectionStart;(id==='forgeSearch'?forgeUI.filters:forgeUI.pearlFilters).search=e.target.value;forgeUI.page=0;forgeUI.pearlPage=0;renderPanel();const input=$(id);input.focus();input.setSelectionRange(pos,pos);}});
   $('returnLobby').addEventListener('click',returnLobby);
   $('navLobby').addEventListener('click',()=>{if(scene!=='lobby')returnLobby();});
   $('navHunt').addEventListener('click',()=>openPanel('modes'));
