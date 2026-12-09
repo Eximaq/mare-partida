@@ -4,7 +4,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const count = new Intl.NumberFormat('pt-BR');
   const date = new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'});
-  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Minha Proposta', sales:'Minhas Vendas', purchases:'Minhas Compras', exchange:'Câmbio',savings:'Poupança',bank:'Banco do jogo'};
+  const tabs = {market:'Mercado', inventory:'Anunciar', offers:'Propostas', sales:'Vendas', purchases:'Compras', exchange:'Câmbio',savings:'Poupança',bank:'Banco do jogo'};
   const categories = {weapons:'Armas', armor:'Armaduras e vestimentas', accessories:'Acessórios', fruits:'Akuma no Mi', pearls:'Pérolas', consumables:'Consumíveis', materials:'Materiais', fragments:'Fragmentos', other:'Outros'};
   const slots = {weapon:'Arma', head:'Cabeça', coat:'Peitoral', gloves:'Mãos', legs:'Calça', boots:'Pés', cloak:'Capa', belt:'Cinto', necklace:'Colar', ring:'Anel', charm:'Acessório', akuma_no_mi:'Akuma no Mi', pearl:'Pérola'};
   const rarities = {common:'Comum', uncommon:'Incomum', rare:'Raro', epic:'Épico', legendary:'Lendário', supreme:'Supremo'};
@@ -75,9 +75,9 @@
     exchange_publish:'Oferta publicada. A moeda oferecida foi reservada.',
     exchange_accept:'Câmbio concluído.',
     exchange_cancel:'Oferta cancelada. A reserva restante voltou para a carteira.',
-    market_accept:'Venda concluída. O valor líquido está disponível em Minhas Vendas.',
+    market_accept:'Venda concluída. O valor líquido está disponível em Vendas.',
     market_cancel:'Anúncio cancelado. Resgate o item devolvido no Correio.',
-    market_collect:'Berry recebido.',
+    market_collect:'Valor da venda recebido.',
     market_collect_all:'Valores de venda recebidos.',
     market_read_notices:'Avisos marcados como lidos.',
   };
@@ -135,6 +135,7 @@
     const read = options.fetch ?? ((view, params) => options.read({view, ...params}));
     const writable = options.controlled ?? options.canWrite;
     const selfId = options.selfId ?? (() => null);
+    const previewItems = new Map();
     let view = 'market', visible = false, model = null, pending = false, writing = false, failed = false, notice = '';
     let revision = 0, page = 1, selected = null, purchaseListing = null, draft = {mode:'direct', currency:'berry', quantity:'1', hours:'24'}, filters = defaultFilters();
     const exchangeDraft={offered:'berry',give:'',want:''};
@@ -161,10 +162,38 @@
     const own = listing => Boolean(selfId() && (listing?.seller?.id === selfId()));
     const marketPrice = listing => listing.mode === 'direct' ? listing.directPrice : listing.buyNow ?? listing.minOffer;
     const draftReady = () => !pending && !!selectedRow() && canWrite();
-    function itemIdentity(item, qty, heading = 'strong') {
+    function previewAttribute(item, qty) {
+      const key = String(previewItems.size + 1);
+      previewItems.set(key, {item, qty});
+      return ' data-market-item="'+key+'"';
+    }
+    function tooltip(key) {
+      const entry = visible && previewItems.get(String(key));
+      if (!entry) return null;
+      const {item, qty} = entry;
+      const presentation = options.itemPresentation?.(item) || {};
+      const def = presentation.definition || {};
+      const gear = ['weapons','armor','accessories'].includes(item.category);
+      const className = item.classId ? options.className?.(item.classId) || classOptions[item.classId] || item.classId : null;
+      // Listing attributes are an authoritative snapshot. Never reconstruct them
+      // from catalog defaults or invent a power/comparison score for a sale.
+      return {kind:'item', item:{
+        name:gear ? 'LV. '+(item.level ?? 1)+' '+item.name+(item.upgrade ? ' +'+item.upgrade : '') : item.name,
+        icon:presentation.icon || def.icon_path, kind:def.kind, gear, family:item.origin,
+        rarity:item.rarity, rarityName:rarities[item.rarity] || item.rarity,
+        level:item.level ?? 1, rank:item.rank, quantity:qty,
+        typeName:slots[item.slot] || categories[item.category] || 'Item', slot:item.slot,
+        className, allowed:!item.classId || !presentation.classId || item.classId === presentation.classId,
+        potential:gear ? item.potential : undefined,
+        stats:item.attributes || {}, durability:Number.isFinite(item.durability) ? item.durability : undefined,
+        sockets:gear ? (item.pearls || []).map(pearl=>typeof pearl === 'object' ? pearl?.id ?? null : pearl) : undefined,
+        description:presentation.description || def.description || '', origin:item.originLabel || '', equipmentSet:presentation.equipmentSet,
+      }};
+    }
+    function itemIdentity(item, qty, heading = 'strong', preview = false) {
       const rarity = rarities[item?.rarity] || item?.rarity;
       const subline = [rarity, item?.rank ? 'Rank '+item.rank : '', fruitTypes[String(item?.fruitType).toLowerCase()], qty > 1 ? count.format(qty)+' un.' : ''].filter(Boolean).join(' · ');
-      return '<span class="market-identity"><span class="market-item-art rarity-'+escape(item?.rarity || 'common')+'">'+itemIcon(item)+'</span><span><'+heading+' class="market-item-title rarity-'+escape(item?.rarity || 'common')+'">'+escape(itemTitle(item))+'</'+heading+'><small>'+escape(subline)+'</small></span></span>';
+      return '<span class="market-identity"'+(preview ? previewAttribute(item,qty)+' tabindex="0" aria-label="'+escape('Atributos de '+item.name)+'"' : '')+'><span class="market-item-art rarity-'+escape(item?.rarity || 'common')+'">'+itemIcon(item)+'</span><span><'+heading+' class="market-item-title rarity-'+escape(item?.rarity || 'common')+'">'+escape(itemTitle(item))+'</'+heading+'><small>'+escape(subline)+'</small></span></span>';
     }
     const pairs = object => Array.isArray(object)
       ? object.map((a,i) => [a?.key ?? a?.attribute ?? String(i + 1), a?.value ?? a?.amount ?? a?.name ?? a])
@@ -181,7 +210,7 @@
       }).filter(Boolean);
       return facts([
         ['Categoria',categories[item.category] || item.category],
-        ['Slot', slots[item.slot]],
+        ['Tipo de peça', slots[item.slot]],
         ['Classe', className],
         ['Potencial', exists(item.potential) ? count.format(item.potential)+'%' : null],
         ['Aprimoramento', equipment && exists(item.upgrade) ? '+'+item.upgrade : null],
@@ -195,14 +224,14 @@
     function wallet() {
       if(view==='savings'||view==='bank')return '';
       const wallet = model?.wallet;
-      if(view==='exchange')return '<dl class="market-wallet">'+
-        [['Berry disponível',wallet?.available,'berry'],['Kairoseki disponível',model?.kairosekiAvailable,'kairoseki']]
-          .map(([name,value,currency])=>'<div><dt>'+name+'</dt><dd>'+(exists(value)?coin(value,currency):'—')+'</dd></div>').join('')+'</dl>';
-      const rows=[['Berry disponível',wallet?.available,'berry'],['Berry reservado',wallet?.reserved,'berry'],['Berry a receber',wallet?.receivable,'berry']];
-      if(model?.kairoseki)rows.push(['Kairoseki disponível',model.kairoseki.available,'kairoseki'],
-        ['Kairoseki reservado',model.kairoseki.reserved,'kairoseki'],['Kairoseki a receber',model.kairoseki.receivable,'kairoseki']);
-      return '<dl class="market-wallet">'+rows.map(([name,value,currency])=>'<div><dt>'+name+'</dt><dd>'+
-        (exists(value)?money(value,currency):'—')+'</dd></div>').join('')+'</dl>';
+      const available=[['Berry disponível',wallet?.available,'berry']];
+      if(view==='exchange'||model?.kairoseki)available.push(['Kairoseki disponível',view==='exchange'?model?.kairosekiAvailable:model.kairoseki.available,'kairoseki']);
+      const reserved=[['Berry reservado',wallet?.reserved,'berry'],['Berry a receber',wallet?.receivable,'berry'],
+        ['Kairoseki reservado',model?.kairoseki?.reserved,'kairoseki'],['Kairoseki a receber',model?.kairoseki?.receivable,'kairoseki']]
+        .filter(([,value])=>Number(value)>0);
+      const rows=values=>values.map(([name,value,currency])=>'<div><dt>'+name+'</dt><dd>'+ (exists(value)?coin(value,currency):'—')+'</dd></div>').join('');
+      return '<div class="market-wallet-bar"><span class="market-wallet-label">Saldo</span><dl class="market-wallet market-wallet-available">'+rows(available)+'</dl>'+
+        (reserved.length?'<details class="market-wallet-extra" data-market-details="wallet"><summary>Reservas e recebimentos</summary><dl class="market-wallet">'+rows(reserved)+'</dl></details>':'')+'</div>';
     }
     const currencyNames={berry:'Berry',kairoseki:'Kairoseki'};
     const otherCurrency=currency=>currency==='berry'?'kairoseki':'berry';
@@ -232,7 +261,7 @@
       const lots=BigInt(row.lotsRemaining);
       const identity='<div><strong>'+escape(row.sellerName)+'</strong><small>'+exchangeQuote(perLot.berry,perLot.kairoseki)+'</small></div>';
       const offer=owned?'<p>Reserva restante '+coin(perLot[offered]*lots,offered)+'</p>':
-       '<p>Disponível '+coin(perLot.kairoseki*lots,'kairoseki')+'</p><p>Por lote, você entrega '+coin(perLot[takes],takes)+' e recebe '+coin(perLot[offered],offered)+'</p>';
+       '<dl class="market-exchange-values"><div><dt>Você entrega por lote</dt><dd>'+coin(perLot[takes],takes)+'</dd></div><div><dt>Você recebe por lote</dt><dd>'+coin(perLot[offered],offered)+'</dd></div></dl><small>'+count.format(lots)+' '+(lots===1n?'lote disponível':'lotes disponíveis')+'</small>';
       const action=owned ? button('Cancelar oferta','exchange-cancel',id,{disabled:!canWrite()}) :
         row.own ? '<small>Sua oferta</small>' :
         '<form class="market-offer-form" data-market-form="exchange-accept" data-market-id="'+escape(id)+'">'+
@@ -316,20 +345,21 @@
       const allowedSorts = isMarket ? Object.fromEntries(Object.entries(sorts).filter(([key])=>!['quantity','category'].includes(key))) :
         Object.fromEntries(Object.entries(sorts).filter(([key])=>!['price_asc','price_desc','expiry'].includes(key)));
       const active = Object.entries(f).filter(([key,value])=>key !== 'sort' && exists(value));
-      return '<aside class="market-frame market-filters"><h3>'+(isMarket ? 'Pesquisar ofertas' : 'Mini inventário')+'</h3>'+
+      return '<aside class="market-frame market-filters" aria-label="'+(isMarket ? 'Pesquisar ofertas' : 'Filtrar mochila')+'">'+
         '<form data-market-form="filters">'+
         field('q','Nome do item',f.q,{type:'search',placeholder:'Buscar por nome…'})+
+        select('sort','Ordenar',allowedSorts,f.sort)+
+        '<details class="market-filter-options" data-market-details="filters"><summary>Filtros'+(active.length?' ('+active.length+')':'')+'</summary><div class="market-filter-basics">'+
         filterSelect('category','Todas as categorias')+
         filterSelect('rarity','Todas as raridades')+
         (isMarket&&model?.listingCurrencies?filterSelect('currency','Todas'):'')+
-        select('sort','Ordenar',allowedSorts,f.sort)+
         '<details class="market-advanced"'+(advanced?' open':'')+'><summary>Filtros avançados</summary><div class="market-filter-extra">'+
         filterSelect('slot','Todos os slots')+filterSelect('rank','Todos os ranks')+filterSelect('fruitType','Todos os tipos')+
         filterSelect('classId','Todas as classes')+filterSelect('attribute','Todos os atributos')+filterSelect('origin','Todas as origens')+
         '<div class="market-ranges">'+filterRange('minLevel',100,1)+filterRange('maxLevel',100,1)+filterRange('minPotential',100)+filterRange('maxPotential',100)+
-        (isMarket ? filterRange('minPrice',maxBerry)+filterRange('maxPrice',maxBerry) : '')+'</div></div></details>'+
-        '<div class="market-actions"><button type="submit" class="market-button market-primary">Aplicar filtros</button>'+button('Limpar filtros','reset-filters','',{disabled:!active.length && f.sort === 'newest'})+'</div></form>'+
-        (active.length ? '<p class="market-active"><b>Filtros ativos</b> '+active.map(([key,value])=>'<span>'+escape(filterLabels[key]+' · '+(filterOptions[key]?.[value]||value))+'</span>').join('')+'</p>' : '')+
+        (isMarket ? filterRange('minPrice',maxBerry)+filterRange('maxPrice',maxBerry) : '')+'</div></div></details></div></details>'+
+        '<div class="market-actions"><button type="submit" class="market-button market-primary">Aplicar filtros</button>'+(active.length || f.sort !== 'newest'?button('Limpar filtros','reset-filters'):'')+'</div></form>'+
+        (active.length ? '<p class="market-active" aria-label="Filtros ativos">'+active.map(([key,value])=>'<span>'+escape(filterLabels[key]+': '+(filterOptions[key]?.[value]||value))+'</span>').join('')+'</p>' : '')+
         (!isMarket ? '<p class="market-muted">Itens equipados, bloqueados, vinculados ou reservados ficam indisponíveis para anúncio.</p>' : '')+
         '</aside>';
     }
@@ -344,15 +374,15 @@
         const className = item?.classId ? options.className?.(item.classId) || classOptions[item.classId] : '';
         const priceLabel = listing.mode === 'direct' ? 'Venda direta' : exists(listing.buyNow) ? 'Leilão · Compra imediata' : 'Leilão · Proposta mínima';
         const remaining = timeLeft(listing.expiresAt);
-        return '<button type="button" class="market-listing market-card rarity-'+escape(rarity)+'" data-market-action="select" data-market-id="'+escape(listing.id)+'" data-market-currency="'+(listing.currency==='kairoseki'?'kairoseki':'berry')+'" aria-pressed="'+(selected === String(listing.id))+'">'+
+        return '<button type="button" class="market-listing market-card rarity-'+escape(rarity)+'" data-market-action="select" data-market-id="'+escape(listing.id)+'"'+previewAttribute(item,qty)+' data-market-currency="'+(listing.currency==='kairoseki'?'kairoseki':'berry')+'" aria-pressed="'+(selected === String(listing.id))+'">'+
           '<span class="market-card-visual">'+(level?'<span class="market-card-level">'+escape(level)+'</span>':'')+
           '<span class="market-item-art">'+itemIcon(item)+(qty>1?'<span class="market-card-quantity">×'+count.format(qty)+'</span>':'')+'</span></span>'+
           '<span class="market-card-description"><strong class="market-item-title">'+escape(item?.name || 'Item')+'</strong>'+
           '<span class="market-card-rarity">'+escape([rarities[rarity]||rarity,className||fruitTypes[String(item?.fruitType).toLowerCase()]].filter(Boolean).join(' · '))+'</span></span>'+
           '<span class="market-listing-price"><small>'+escape(priceLabel)+'</small><b>'+money(marketPrice(listing),listing.currency)+'</b>'+
           (qty>1?'<small class="market-card-unit">'+unit(marketPrice(listing),qty,listing.currency)+'</small>':'')+'</span>'+
-          '<span class="market-card-meta"><span class="market-card-seller" title="'+escape('Vendedor: '+(listing.seller?.name||'—'))+'">'+escape(listing.seller?.name||'—')+'</span>'+
-          (remaining?'<time datetime="'+escape(listing.expiresAt)+'" title="'+escape('Prazo: '+dateText(listing.expiresAt))+'">'+escape(remaining)+'</time>':'')+'</span></button>';
+          '<span class="market-card-meta"><span class="market-card-seller" aria-label="'+escape('Vendedor: '+(listing.seller?.name||'—'))+'">'+escape(listing.seller?.name||'—')+'</span>'+
+          (remaining?'<time datetime="'+escape(listing.expiresAt)+'" aria-label="'+escape('Prazo: '+dateText(listing.expiresAt))+'">'+escape(remaining)+'</time>':'')+'</span></button>';
       });
       return '<div class="market-workspace">'+renderFilters(true)+'<section class="market-frame market-results" aria-label="Ofertas do mercado">'+
         '<div class="market-mode-actions" aria-label="Modalidades">'+[['','Todos'],['direct','Venda direta'],['auction','Leilões']].map(([key,title])=>button(title,'mode',key,{pressed:(filters.market.mode||'')===key})).join('')+'</div>'+
@@ -364,7 +394,7 @@
       const buy = row.mode === 'direct' || exists(row.buyNow);
       const pendingOwn = row.ownProposal ?? null;
       return itemIdentity(row.item,qty,'h3')+facts([['Vendedor',row.seller?.name],['Prazo',dateText(row.expiresAt)]])+priceFacts(row)+
-        (own(row) ? '<p class="market-muted">Este é um dos seus anúncios.</p>'+button('Ver Minhas Vendas','tab','sales') : '')+
+        (own(row) ? '<p class="market-muted">Este é um dos seus anúncios.</p>'+button('Ver vendas','tab','sales') : '')+
         (!own(row) && row.status === 'active' ? '<div class="market-actions">'+
           (buy ? button(row.mode === 'direct' ? 'Comprar' : 'Comprar agora','buy',row.id,{primary:true,disabled:!canWrite()}) : '')+
           '</div>'+(row.mode === 'auction' ? '<form data-market-form="offer" data-market-id="'+escape(row.id)+'" class="market-offer-form">'+
@@ -376,7 +406,7 @@
       const hours = Object.fromEntries((model?.durations || [24,48,72]).map(value=>[value,value+' horas']));
       const rows = entries().map(row=>{
         const entry = getItem(row), id = itemId(row), qty = quantity(entry,row);
-        return '<button type="button" class="market-tile" data-market-action="select" data-market-id="'+escape(id)+'" aria-pressed="'+(selected===id)+'" title="'+escape(itemTitle(entry))+'">'+
+        return '<button type="button" class="market-tile" data-market-action="select" data-market-id="'+escape(id)+'"'+previewAttribute(entry,qty)+' aria-pressed="'+(selected===id)+'">'+
           itemIdentity(entry,qty)+'</button>';
       });
       return '<div class="market-workspace market-announcing">'+renderFilters(false)+
@@ -396,15 +426,15 @@
           blank('Escolha uma peça ou um lote na mochila para anunciar.'))+'</aside></div>';
     }
     function renderOffers() {
-      return '<section class="market-frame market-history"><h3>Propostas que você enviou</h3><p class="market-muted">Você pode retirar propostas pendentes ou ajustar o valor de uma delas. O saldo reservado só volta a ficar disponível quando a proposta é encerrada sem compra.</p>'+
+      return '<section class="market-frame market-history"><h3>Suas propostas</h3><p class="market-muted">O valor fica reservado enquanto a proposta estiver pendente. Retire ou revise o valor abaixo.</p>'+
         (entries().map(offer=>{
           const listing=offer.listing, qty=quantity(listing.item, listing);
-          return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4')+
+          return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4',true)+
             facts([['Vendedor',listing.seller?.name], ['Valor oferecido',money(offer.amount,listing.currency)], ['Valor reservado',money(offer.reserved,listing.currency)],
               ['Enviada',dateText(offer.createdAt)],['Prazo',dateText(listing.expiresAt)],['Estado',offer.status==='closed' && listing.status==='cancelled' ? 'Encerrada por cancelamento' : states[offer.status]||offer.status]])+
             '<div class="market-actions">'+
             (offer.status==='pending'? '<form data-market-form="offer-update" data-market-id="'+escape(offer.id)+'" class="market-offer-form">'+
-              field('amount','Novo valor (Berry)',offer.amount,{type:'number',min:listing.minOffer,max:maxBerry,required:true})+
+              field('amount','Novo valor ('+currencyName(listing.currency)+')',offer.amount,{type:'number',min:listing.minOffer,max:maxBerry,required:true})+
               '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>Revisar valor</button></form>'+
               button('Retirar','withdraw',offer.id,{disabled:!canWrite()}) : '')+
             (offer.status==='accepted' ? button('Ver compra','purchase',listing.id) : '')+'</div></article>';
@@ -425,7 +455,7 @@
           const qty=quantity(row.item,row);
           const proposals=row.proposals||[];
           const waiting=proposals.filter(offer=>offer.status==='pending').length;
-          return '<article class="market-record">'+itemIdentity(row.item,qty,'h4')+
+          return '<article class="market-record">'+itemIdentity(row.item,qty,'h4',true)+
             facts([['Modalidade',modes[row.mode]], ['Estado',states[row.status]||row.status], ['Publicado',dateText(row.createdAt)],['Prazo',dateText(row.expiresAt)]])+
             priceFacts(row)+sale(row)+
             (row.status==='active' ? button('Cancelar anúncio','cancel',row.id,{disabled:!canWrite()}) : '')+
@@ -441,7 +471,7 @@
         (purchaseListing ? button('Ver todas as compras','reset-purchase') : '')+
         (entries().map(sale=>{
           const listing=sale.listing, qty=quantity(listing.item,listing);
-          return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4')+
+          return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4',true)+
             facts([['Vendedor',listing.seller?.name], ['Valor pago',money(sale.gross,sale.currency)], ['Por unidade',qty>1?unit(sale.gross,qty,sale.currency??listing.currency):null],
               ['Modalidade',modes[listing.mode]],['Data',dateText(sale.soldAt)],['Entrega',sale.deliveredAt ? 'Resgatada em '+dateText(sale.deliveredAt) : 'Aguardando resgate no Correio']])+
             (sale.deliveredAt ? '' : button('Abrir Correio','mail',sale.mailId,{primary:true}))+
@@ -455,7 +485,7 @@
         '<li><b>Compra imediata</b> encerra o anúncio pelo preço informado. Propostas nesse valor ou acima abrem a confirmação de compra pelo preço anunciado.</li>'+
         '<li><b>Taxa</b> é fixada ao publicar e descontada do vendedor no fechamento da venda. O anúncio mostra a taxa vigente antes de confirmar.</li>'+
         '<li><b>Prazo e cancelamento</b> encerram as propostas e liberam as reservas. O item volta pelo Correio. O prazo não arremata automaticamente.</li>'+
-        '<li><b>Resgates</b> de itens ficam no Correio até caberem na mochila. O valor líquido da venda fica em Minhas Vendas na moeda do anúncio.</li>'+
+        '<li><b>Resgates</b> de itens ficam no Correio até caberem na mochila. O valor líquido da venda fica em Vendas na moeda do anúncio.</li>'+
         '<li><b>Itens indisponíveis</b> incluem os vinculados, reservados, equipados e bloqueados.</li></ul></aside>';
     }
     function renderNotices() {
@@ -467,6 +497,8 @@
     }
     function paint({keepScroll = false} = {}) {
       if (!visible) return;
+      options.onRender?.();
+      previewItems.clear();
       const previous = document.activeElement;
       const action = previous?.dataset?.marketAction;
       const id = previous?.dataset?.marketId;
@@ -481,9 +513,9 @@
         selected = view==='market' ? String(entries()[0].id) : itemId(entries()[0]);
       }
       const inner = model ? {market:renderMarket,inventory:renderInventory,offers:renderOffers,sales:renderSales,purchases:renderPurchases,exchange:renderExchange,savings:renderSavings,bank:renderBank}[view]() : '';
-      body.innerHTML = '<section class="market-shell" data-market-view="'+escape(view)+'">'+wallet()+'<nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
+      body.innerHTML = '<section class="market-shell" data-market-view="'+escape(view)+'"><nav class="market-tabs" aria-label="Abas do Mercado dos Mares">'+
         Object.entries(tabs).filter(([key])=>tabAvailable(key)).map(([key,label])=>button(label,'tab',key,{pressed:key===view})).join('')+
-        button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+
+        button('?','help','',{label:'Como funciona o mercado',pressed:help})+'</nav>'+wallet()+
         '<p class="market-notice" role="status"'+(!notice?' hidden':'')+'>'+escape(notice)+'</p>'+
         '<div class="market-scroll" aria-busy="'+(pending||writing)+'">'+(help?renderHelp():'')+renderNotices()+
         (!options.available() ? blank('Entre com um personagem online em um servidor com o Mercado dos Mares habilitado.') : !model ?
@@ -571,6 +603,7 @@
     }
     function close() {
       visible=false; revision++; activeFetch++; pending=false;
+      previewItems.clear(); options.onRender?.();
     }
     function pausedRefresh() {
       const focused=document.activeElement;
@@ -801,7 +834,7 @@
       if (visible && event.target.isConnected && event.target.matches('.market-advanced')) advanced=event.target.open;
       if (visible && event.target.isConnected && event.target.matches('.market-notices')) noticesOpen=event.target.open;
     },true);
-    return {open,close,start,setBadge,refreshBadge};
+    return {open,close,start,setBadge,refreshBadge,tooltip};
   }
   global.MareMarketUI={create,menu};
 })(globalThis);

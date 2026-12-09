@@ -15,19 +15,18 @@
    `<div class="sword-card-progress"><div><span>Fragmentos</span><strong>${count} / ${sword.required}</strong></div>
      <progress max="${sword.required}" value="${Math.min(count,sword.required)}" aria-label="Fragmentos de ${sword.name}"></progress></div>`;
   const canActivate=enough&&ready;
+  const action=unlocked?'':enough?`<button type="button" data-sword-activate="${sword.id}" aria-label="Ativar ${sword.name}"${canActivate?'':' disabled'}>
+    <span>${canActivate?'Ativar espada':'Aguarde…'}</span>
+   </button>`:`<span class="sword-card-hint">${online?`Faltam ${Math.max(0,sword.required-count)} fragmentos`:'Requer espada completa'}</span>`;
   return `<article class="sword-card" data-state="${state}">
    <div class="sword-card-art">
-    <span class="sword-card-rank" aria-hidden="true">${sword.rank}</span>
-    <img loading="lazy" decoding="async" src="${sword.image}" alt="">
+    <img loading="lazy" decoding="async" src="${sword.image}" alt="" width="128" height="128">
    </div>
    <div class="sword-card-body">
     <h3>${sword.name}</h3>
     <p class="sword-card-bonus"><strong>+${bonus(sword.bonus)}</strong> em cada atributo</p>
     ${progress}
-    ${unlocked?'':`<button type="button" data-sword-activate="${sword.id}"${canActivate?'':' disabled'}>
-     <img src="assets/ui/inventory-final/icons/${canActivate?'unlock':'lock'}.png" alt="" width="18" height="18">
-     <span>Ativar espada</span>
-    </button>`}
+    ${action}
    </div>
   </article>`;
  }
@@ -36,23 +35,21 @@
   const selectedRank=Object.hasOwn(S.ranks,rank)?rank:'E';
   const collected=swords=>swords.filter(sword=>collection[sword.id]?.active===true).length;
   const active=collected(S.catalog),swords=S.byRank[selectedRank];
-  const ranks=Object.keys(S.ranks).map(r=>`<button type="button" data-sword-rank="${r}" aria-pressed="${r===selectedRank}" style="--sword-rank:${rankColors[r]}">
-    <span class="sword-rank-letter" aria-hidden="true">${r}</span><span>Rank ${r}</span>
+  const available=swords.filter(sword=>collection[sword.id]?.active!==true&&(complete.has(sword.id)||(online&&(collection[sword.id]?.fragments??0)>=sword.required))).length;
+  const ranks=Object.keys(S.ranks).map(r=>`<button type="button" data-sword-rank="${r}" aria-pressed="${r===selectedRank}" aria-label="Rank ${r}: ${collected(S.byRank[r])} de ${S.byRank[r].length} ativadas" style="--sword-rank:${rankColors[r]}">
+    <span class="sword-rank-letter" aria-hidden="true">${r}</span>
     <small>${collected(S.byRank[r])} / ${S.byRank[r].length}</small>
   </button>`).join('');
   return `<section class="sword-compendium" aria-label="Compêndio de Espadas">
    <div class="sword-overview">
-    <div class="sword-overview-stat"><strong>${active} <small>/ ${S.catalog.length}</small></strong><span>Espadas ativadas</span></div>
-    <div class="sword-overview-stat"><strong>+${bonus(S.bonusUnits(collection))}</strong><span>Bônus em cada atributo</span></div>
-    <div class="sword-overview-progress">
-     <span>${online?'Ative com fragmentos ou com uma espada completa.':'Ative espadas completas obtidas em masmorras.'}</span>
-     <progress value="${active}" max="${S.catalog.length}" aria-label="Progresso da coleção"></progress>
-    </div>
+    <div class="sword-overview-stat"><strong>${active} <small>/ ${S.catalog.length}</small></strong><span>Espadas ativadas</span><progress value="${active}" max="${S.catalog.length}" aria-label="Progresso da coleção"></progress></div>
+    <div class="sword-overview-stat"><strong>+${bonus(S.bonusUnits(collection))}</strong><span>Em cada atributo</span></div>
+    <details class="sword-guide"><summary>Como funciona</summary><p>${online?'Junte os fragmentos exigidos ou obtenha a espada completa.':'Obtenha espadas completas nas masmorras.'} Ative a espada para somar o bônus à Força, Destreza, Vitalidade, Inteligência e Espírito. A ativação consome os fragmentos necessários ou a espada completa e mantém o bônus na coleção.</p></details>
    </div>
    <div class="sword-workspace">
-    <nav class="sword-ranks" aria-label="Filtrar por rank"><h3>Ranks</h3><div class="sword-rank-list">${ranks}</div></nav>
+    <nav class="sword-ranks" aria-label="Filtrar por rank"><div class="sword-rank-list">${ranks}</div></nav>
     <section class="sword-gallery" aria-labelledby="swordGalleryTitle" style="--sword-rank:${rankColors[selectedRank]}">
-     <header class="sword-gallery-header"><h3 id="swordGalleryTitle">Espadas · Rank ${selectedRank}</h3><span>${collected(swords)} / ${swords.length} ativadas</span></header>
+     <header class="sword-gallery-header"><h3 id="swordGalleryTitle">Rank ${selectedRank} <small>${swords.length} espadas</small></h3><span>${available?`${available} ${available===1?'pronta':'prontas'} para ativar`:`${collected(swords)} de ${swords.length} ativadas`}</span></header>
      <div class="sword-grid" tabindex="0" role="region" aria-label="Espadas do Rank ${selectedRank}">
       ${swords.map(sword=>card(sword,collection[sword.id],ready,complete.has(sword.id),online)).join('')}
      </div>

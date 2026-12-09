@@ -13,7 +13,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   for(const section of ['akuma','hierarchy']){
    await p.evaluate(s=>__collectionQA.open('character',s),section);await p.evaluate(()=>document.fonts.ready);
    const panel=p.locator('#panelOverlay > .dialog'),r=await panel.boundingBox();
-   assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-inventory.height)<2,section+' must match inventory at '+width);
+   if(section==='akuma')assert(Math.abs(r.width-inventory.width)<2&&Math.abs(r.height-inventory.height)<2,section+' must match inventory at '+width);
+   else assert(await p.locator('.hierarchy-main,.hierarchy-board').evaluateAll((columns,minWidth)=>columns.length===2&&columns.every(e=>e.getBoundingClientRect().width>=minWidth),Math.min(240,width-80)),'Hierarchy keeps readable content columns at '+width);
    assert(r.x>=0&&r.y>=0&&r.x+r.width<=width+1&&r.y+r.height<=height+1);assert.equal(await panel.evaluate(e=>getComputedStyle(e).borderImageSource),'none');
    assert(await p.locator('#dialogBody').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    if(section==='akuma'){
@@ -23,7 +24,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await p.waitForFunction(()=>[...document.querySelectorAll('[data-compendium-art]')].every(c=>c.dataset.artReady==='true'));
     const colors=await p.locator('[data-compendium-fruit]').evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).borderTopColor)).size);assert(colors>=4,'Rarity colors remain distinct');
    }else{
-    await p.locator('[data-hierarchy-faction=marine]').click();assert(await p.locator('[data-hierarchy-promote]').isDisabled());
+    await p.locator('[data-hierarchy-faction=marine]').click();assert.equal(await p.locator('[data-hierarchy-promote]').count(),0);assert(await p.locator('[data-hierarchy-current]').isEnabled());
     await p.locator('[data-hierarchy-tier-select]').selectOption('8');assert.match(await p.locator('.hierarchy-title-pair').innerText(),/Almirante de Frota/);
     await p.locator('[data-hierarchy-faction=pirate]').click();
    }
@@ -31,5 +32,5 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   }
  }
  assert.equal(await p.evaluate(()=>JSON.stringify({f:__collectionQA.game.factionId,t:__collectionQA.game.hierarchyTier,inventory:__collectionQA.game.inventory,registered:__collectionQA.game.akumaCompendium})),identity,'Read-only browsing must preserve character and collection');assert.deepEqual(errors,[]);
- console.log('PASS collection glass: both windows in eight viewports, inventory geometry, fruit search/art/rarities, faction/tier consultation and unchanged character.');
+ console.log('PASS collection glass: both windows in eight viewports, Akuma inventory geometry, readable hierarchy columns, fruit search/art/rarities, faction/tier consultation and unchanged character.');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -55,10 +55,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  assert.equal(await page.locator('#hudHierarchyTitle').textContent(),'Pirata Promissor');
  assert(await page.locator('[data-hierarchy-promote]').isDisabled());
  const permanent=await page.evaluate(()=>JSON.stringify({faction:__honorsQA.game.factionId,tier:__honorsQA.game.hierarchyTier,attributes:__honorsQA.game.attributes,equipment:__honorsQA.game.equipment,look:__honorsQA.game.characterAppearance}));
+ const currentRank=await page.evaluate(()=>({faction:__honorsQA.game.factionId,tier:__honorsQA.game.hierarchyTier}));
  const factions=['pirate','marine','revolutionary','government'];
  for(const f of factions){await page.locator('[data-hierarchy-faction="'+f+'"]').click();await page.waitForFunction(()=>!document.querySelector('.hierarchy-board-status')?.textContent.includes('Consultando'));
   assert.equal(await page.locator('.hierarchy-rank-row').count(),f==='pirate'?1:0);
-  for(let tier=1;tier<=8;tier++){await page.locator('[data-hierarchy-tier-select]').selectOption(String(tier));assert.equal(await page.locator('.hierarchy-title-pair [data-rank-art]').first().getAttribute('data-rank-art'),f+':'+tier);assert(await page.locator('.hierarchy-title-plate').evaluateAll(es=>es.every(e=>[...e.children].every(c=>{const a=c.getBoundingClientRect(),b=e.getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.right<=b.right+1}))),f+' title art fits '+tier);}
+  for(let tier=1;tier<=8;tier++){await page.locator('[data-hierarchy-tier-select]').selectOption(String(tier));const shownTier=f===currentRank.faction&&tier===currentRank.tier?tier+1:tier;assert.equal(await page.locator('.hierarchy-title-pair [data-rank-art]').first().getAttribute('data-rank-art'),f+':'+shownTier);assert(await page.locator('.hierarchy-title-plate').evaluateAll(es=>es.every(e=>[...e.children].every(c=>{const a=c.getBoundingClientRect(),b=e.getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.right<=b.right+1}))),f+' title art fits '+tier);}
   assert.equal(await page.evaluate(()=>JSON.stringify({faction:__honorsQA.game.factionId,tier:__honorsQA.game.hierarchyTier,attributes:__honorsQA.game.attributes,equipment:__honorsQA.game.equipment,look:__honorsQA.game.characterAppearance})),permanent);
  }
  // A delayed pirate response cannot overwrite the selected marine board.

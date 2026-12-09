@@ -13,8 +13,9 @@ const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '..');
 const out = process.env.MARE_QA_DIR || path.join(os.tmpdir(), 'market-grid-qa');
 const baseRef = process.env.MARE_GRID_BASE_REF;
+const baselineFiles = ['market-online-ui.js', 'market-online-ui.css', 'rebrand-social.css', 'game-tooltips.js'];
 const assetsRoot = path.resolve(process.env.MARE_ASSET_ROOT || path.join(root, 'assets'));
-const source = file => baseRef && ['market-online-ui.js', 'rebrand-social.css'].includes(file)
+const source = file => baseRef && baselineFiles.includes(file)
   ? execFileSync('git', ['show', `${baseRef}:${file}`], {cwd:root, encoding:'utf8'})
   : fs.readFileSync(path.join(root, file), 'utf8');
 const index = source('index.html');
@@ -52,21 +53,25 @@ const listings = examples.map(([id, catalogId, mode, currency, amount, buyNow]) 
   };
 });
 const icons = Object.fromEntries(examples.map(([, id]) => [id, catalog.items[id].icon_path]));
+const definitions = Object.fromEntries(examples.map(([, id]) => [id, {kind:catalog.items[id].kind,description:catalog.items[id].description}]));
 const shell = `<div id="app" class="app-shell hud-nautical">
   <div id="panelOverlay" class="overlay hud-density market-mode" data-ui-panel="market" role="dialog" aria-modal="true" aria-label="Mercado dos Mares">
     <div class="dialog"><div class="dialog-header"><div><small>KAIZOKU IDLE · MENU</small><h2 id="dialogTitle">Mercado dos Mares</h2></div><button id="closePanel" class="close-button" aria-label="Fechar janela">×</button></div><div id="dialogBody" class="dialog-body"></div></div>
   </div></div>`;
 const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${styles.join('\n')}</head><body>${shell}
-<script src="ui-system.js"></script><script src="market-online-ui.js"></script><script>
+<script src="ui-system.js"></script><script src="game-tooltips.js"></script><script src="market-online-ui.js"></script><script>
 window.marketWrites=[];window.marketConfirmations=[];window.marketReads=[];
 const icons=${JSON.stringify(icons)};
+const definitions=${JSON.stringify(definitions)};
 window.marketController=MareMarketUI.create({
   body:document.querySelector('#dialogBody'),available:()=>true,controlled:()=>true,selfId:()=> 'self',
   fetch:async(view,params={})=>{marketReads.push({view,params});const q=new URLSearchParams({view,...params});return (await fetch('/fixture/market?'+q)).json();},
   command:async payload=>{marketWrites.push(payload);},
   confirm:(model,accept)=>{marketConfirmations.push(model);},
+  itemPresentation:item=>({definition:definitions[item.catalogId],icon:icons[item.catalogId],classId:'sword'}),
+  onRender:()=>window.marketTip?.hide(),
   icon:id=>{const img=document.createElement('img');img.src=icons[id];img.alt='';img.draggable=false;return img.outerHTML;}
-});marketController.open();
+});window.marketTip=MareTooltips.attach(element=>marketController.tooltip?.(element.dataset.marketItem));marketController.open();
 </script></body></html>`;
 const mime = {'.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const missing = [];
@@ -93,7 +98,7 @@ const server = http.createServer((req, res) => {
     res.statusCode=404; return res.end('Not found');
   }
   res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
-  if (baseRef && ['market-online-ui.js', 'rebrand-social.css'].includes(relative)) return res.end(source(relative));
+  if (baseRef && baselineFiles.includes(relative)) return res.end(source(relative));
   fs.createReadStream(file).pipe(res);
 });
 
@@ -133,6 +138,21 @@ async function geometry(page) {
     const idle=() => page.waitForFunction(() => document.querySelector('.market-scroll')?.getAttribute('aria-busy') === 'false');
     await idle();
 
+    if (!baseRef) {
+    await selected('direct-berry').hover();
+    assert(await page.locator('#gameTooltip').isVisible(), 'Hovering a market offer opens the shared inventory item tooltip');
+    assert.match(await page.locator('#gameTooltip').textContent(), /Potencial 72%/, 'Quick inspection uses the listed instance potential');
+    assert.match(await page.locator('#gameTooltip .game-tip-stats').textContent(), /Defesa\s*\+4/, 'Quick inspection keeps authoritative listed attributes instead of recalculating catalog defaults');
+    assert.equal(await page.locator('#gameTooltip .game-tip-power').count(), 0, 'Missing listed power is not presented as an invented score');
+    await page.screenshot({path:path.join(out,'market-tooltip.png'),animations:'disabled'});
+    await page.keyboard.press('Escape');
+    assert(!(await page.locator('#gameTooltip').isVisible()), 'Escape dismisses quick inspection');
+    await selected('auction-berry').focus();
+    assert(await page.locator('#gameTooltip').isVisible(), 'Keyboard focus opens the same quick inspection');
+    await page.locator('.market-tabs button').first().focus();
+    assert(!(await page.locator('#gameTooltip').isVisible()), 'Leaving an item dismisses its tooltip');
+    }
+
     for (const [width,height] of [[1440,900],[1001,768],[760,900],[390,844],[320,700],[844,390]]) {
       await page.setViewportSize({width,height});
       await page.locator('.market-scroll').evaluate(el => el.scrollTop=0);
@@ -143,6 +163,7 @@ async function geometry(page) {
       assert(g.docWidth <= width+1 && g.scroll.overflow <= 1 && g.results.overflow <= 1,
         `Market cards cause horizontal overflow at ${width}px: ${JSON.stringify(g)}`);
       assert(g.cards.every(card => card.overflow <= 1), `Item name or price overflows a card at ${width}px: ${JSON.stringify(g.cards.filter(card => card.overflow>1))}`);
+      if (!baseRef) assert(await page.locator('.market-wallet-bar').evaluate(el=>el.scrollWidth<=el.clientWidth+1), `Wallet balances must fit without clipping at ${width}px`);
       assert(width < 390 || (g.cards.length >= 2 && Math.abs(g.cards[0].y-g.cards[1].y) <= 1 && g.cards[1].x >= g.cards[0].right-1),
         `Market must show cards side by side, not full-width horizontal listing rows (${width}px): ${JSON.stringify(g.cards.slice(0,2))}`);
     }
@@ -194,6 +215,11 @@ async function geometry(page) {
       await page.locator('.market-scroll').evaluate(el => el.scrollTop=0);
       if (width < 760) await page.locator('.market-results').evaluate(el => el.scrollIntoView({block:'start'}));
       await page.screenshot({path:path.join(out, `market-preview-${name}.png`),animations:'disabled'});
+      if (name === 'desktop' && !baseRef) {
+        await selected('direct-berry').hover();
+        await page.screenshot({path:path.join(out, 'market-preview-tooltip.png'),animations:'disabled'});
+        await page.mouse.move(0,0);
+      }
     }
     console.log(JSON.stringify({status:'passed',viewports:reports.map(r => `${r.width}x${r.height}`),screenshots:out,source:baseRef || 'working tree'}, null, 2));
   } finally {

@@ -3274,6 +3274,7 @@
     if(element.matches('[data-kairoseki-help],[data-voyage-xp-help]'))return {kind:'help',compact:true,description:element.dataset.helpText};
     if(element.hasAttribute('data-studio-help'))return {kind:'help',title:element.dataset.helpTitle,description:element.dataset.helpText};
     if(!game)return null;
+    if(currentPanel==='market'&&element.dataset.marketItem)return marketUI?.tooltip(element.dataset.marketItem);
     if(element.hasAttribute('data-compendium-fruit'))return {kind:'compendium',fruit:MareCompendium.tooltip(game,element.dataset.compendiumFruit)};
     if(element.matches('[data-talent-select]')&&$('panelOverlay').classList.contains('talents-hd-mode'))return null;
     if(element.matches('#skill1,#skill2,#skill3,#classSkill1,#classSkill2,#zoanTransform')){if(element.classList.contains('hidden'))return null;const skill=tooltipSkill(element);return skill?{kind:'skill',skill}:null;}
@@ -3819,7 +3820,7 @@
       return `<div class="op-detail-wrap"><div class="op-detail-head"><div class="op-detail-icon rarity-${potion?'uncommon':'common'}">${icon}</div><div><h3>${potion?.name||MareForge.itemFragment.name}</h3><small>${potion?'Incomum · Consumível':'Comum · Material vinculado'} · Quantidade: ${qty}</small></div></div>
         <div class="op-detail-box"><p>${potion?potionDescription(potion):MareForge.itemFragment.description}</p></div>
         <div class="op-effect-list"><div><span>Origem</span><b>${sel.potionKind==='mana'?'Mercador Donquixote':potion?'Caçada ou mercador':'Ruínas e contratos'}</b></div></div>
-        ${potion?`<button type="button" class="op-action primary" data-inv-use-potion="${sel.potionKind}" ${full?'disabled':''}>USAR (${potion.key})</button>`:`<button type="button" class="op-action primary" data-panel="forge">ABRIR FORJA</button><button type="button" class="op-action secondary" disabled>ITEM DE MATERIAL</button>`}</div>`;
+        ${potion?`<button type="button" class="op-action primary" data-inv-use-potion="${sel.potionKind}" ${full?'disabled':''}>USAR (${potion.key})</button>`:`<button type="button" class="op-action primary" data-panel="forge">ABRIR FORJA</button>`}</div>`;
     }
     if(MareVisualCompleto.isVisual(sel.item,itemDefs))return visualItemDetail(sel.item);
     if(itemBase(sel.item).kind==='commander-coin'){
@@ -5632,6 +5633,15 @@ $('gameFrame').appendChild(targetHud);
   marketUI=MareMarketUI.create({
     root:$('dialogBody'),available:marketAvailable,controlled:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
     selfId:()=>ONLINE_GAME?.data?.character?.id,className:id=>classes[id]?.name,
+    itemPresentation:item=>{
+      const def=itemDefs[item.catalogId];
+      const pearl=def?.kind==='pearl'?MareForge.pearlOf({def:item.catalogId},itemDefs):null;
+      return {definition:def,classId:game?.classId,
+        icon:MareItemArt.path(Number(item.catalogId),def)||def?.icon_path,
+        description:def?.description||(pearl?`Concede +${Math.round(pearl.percent*100)}% de ${MareForge.names[pearl.attribute]} ao ser instalada.`:def?.kind==='pearl-box'?'Contém uma pérola para usar na forja.':def?.kind==='haki-book'?'Livro necessário para despertar a Vontade.':''),
+        equipmentSet:window.MareEquipmentSetsUI?.itemModel(item,game?.equipment,itemDefs)};
+    },
+    onRender:()=>gameTooltip.hide(),
     setDetails:item=>window.MareEquipmentSetsUI?.itemHTML(item,game?.equipment,itemDefs)||'',
     icon:(id,item)=>{const def=itemDefs[id];if(!def)return '';const src=MareItemArt.path(Number(id),def)||def.icon_path;return src?'<img src="'+escapeHTML(src)+'" alt="" draggable="false" loading="lazy">':itemIcon(def.slot,item.name);},
     fetch:(view,params)=>ONLINE_GAME.api('/v1/characters/'+encodeURIComponent(ONLINE_GAME.data.character.id)+'/market?'+new URLSearchParams(Object.entries({view,...params}).filter(([,value])=>value!==undefined&&value!==null&&value!==''))),
@@ -6105,7 +6115,8 @@ function applySceneHudLayout(){
     if(e.target.closest('[data-hierarchy-current]')){
       if(hierarchyView.faction!==game.factionId)consultHierarchy(game.factionId);
       else{hierarchyView.tier=game.hierarchyTier;renderPanel();}
-      $('dialogBody').querySelector('[data-hierarchy-tier][aria-current="step"]')?.focus({preventScroll:true});
+      const currentTier=$('dialogBody').querySelector('[data-hierarchy-tier][aria-current="step"]');
+      (currentTier?.getClientRects().length?currentTier:$('dialogBody').querySelector('[data-hierarchy-faction="'+game.factionId+'"]'))?.focus({preventScroll:true});
       return;
     }
     b=e.target.closest('[data-hierarchy-crews]');if(b&&hierarchyView&&ONLINE_GAME){hierarchyView.scope=hierarchyView.scope==='crews'?'faction':'crews';void loadHierarchyRanking();return;}
