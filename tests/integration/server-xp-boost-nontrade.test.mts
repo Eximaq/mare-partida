@@ -6,12 +6,32 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {characterCommandSchema,type CharacterCommand,type OriginalItemInstance} from '@mare/shared';
+import pg from 'pg';
+import {AuthService} from '../../apps/game-server/src/auth/service.js';
 import {authDatabase,seedKairoseki} from './auth-support.mjs';
 import {parseMarketRead,marketItemDetails,executeMarket} from '../../apps/game-server/src/characters/market.js';
 
 const item=(def:number,extra:object={}):OriginalItemInstance=>({id:randomUUID(),def,level:1,plus:0,locked:false,obtainedAt:1,qty:2,rarity:'epic',...extra});
 const migrations=fileURLToPath(new URL('../../apps/game-server/migrations/',import.meta.url));
 const policyMigration='0120_xp_boost_nontrade.sql';
+
+async function asRuntime(f:Parameters<Parameters<typeof authDatabase>[0]>[0],run:(service:AuthService,pool:pg.Pool)=>Promise<void>){
+ const role='xp_runtime_'+randomUUID().replaceAll('-',''),password=randomUUID();
+ await f.pool.query(`CREATE ROLE "${role}" LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
+ let runtime:pg.Pool|undefined;
+ try{
+  await f.pool.query((await readFile(new URL('../../infra/postgres/grant-auth.sql',import.meta.url),'utf8')).replaceAll('mare_runtime',`"${role}"`));
+  const url=new URL(f.pool.options.connectionString!);url.username=role;url.password=password;
+  runtime=new pg.Pool({connectionString:url.toString(),max:4});
+  const service=new AuthService({pool:runtime,provider:f.provider,vault:f.vault,
+   policy:{absoluteMs:3600000,idleMs:300000,recheckMs:60000},origin:'https://localhost:9443'});
+  await run(service,runtime);
+ }finally{
+  await runtime?.end();
+  await f.pool.query(`DROP OWNED BY "${role}"`);
+  await f.pool.query(`DROP ROLE "${role}"`);
+ }
+}
 
 async function actor(service:any,pool:any){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
@@ -57,11 +77,39 @@ test('old XP boosts and new contract rewards cannot be listed, offered or sold, 
  assert.deepEqual((await b.read()).originalInventory.inventory,peerBefore);
 }));
 
+test('the deployed runtime grants allow ordinary purchases, offers and acceptance while XP stays nontradeable',()=>authDatabase(async f=>asRuntime(f,async(service,runtime)=>{
+ const a=await actor(service,f.pool),b=await actor(service,f.pool);
+ const direct=item(0,{qty:1}),auction=item(1,{qty:1}),boost=item(186);
+ await a.put([direct,auction,boost]);
+ const publish=async(stock:OriginalItemInstance,mode:string)=>(await f.pool.query(
+  'SELECT mare_game.market_command($1,$2::jsonb,1000,20,0) receipt',
+  [a.id,JSON.stringify({kind:'market_publish',itemId:stock.id,item:stock,details:marketItemDetails(stock),quantity:1,hours:24,mode,...(mode==='direct'?{price:100}:{minOffer:100})})],
+ )).rows[0].receipt;
+ const listing=await publish(direct,'direct'),sale=await b.act('market.execute',{kind:'market_buy',listingId:listing.listingId,version:1,amount:100});
+ assert.equal(sale.market.status,'sold');
+ const lot=await publish(auction,'auction');
+ const offer=await b.act('market.execute',{kind:'market_offer',listingId:lot.listingId,version:1,amount:200});
+ assert.ok(offer.market.proposalId);
+ const accepted=await a.act('market.execute',{kind:'market_accept',listingId:lot.listingId,version:1,
+  proposalId:offer.market.proposalId,proposalVersion:offer.market.proposalVersion});
+ assert.equal(accepted.market.status,'sold');
+ assert.equal((await b.read()).state.gold,'4700');
+ assert.equal((await f.pool.query("SELECT count(*)::int n FROM mare_game.social_mail WHERE character_id=$1 AND source='market'",[b.id])).rows[0].n,2);
+ const permissions=(await runtime.query("SELECT has_table_privilege(current_user,'mare_game.market_listings','SELECT') AS readable,has_table_privilege(current_user,'mare_game.market_listings','UPDATE') AS writable")).rows[0];
+ assert.deepEqual(permissions,{readable:true,writable:false},'ordinary trade must not require widening runtime grants');
+ await assert.rejects(a.act('market.execute',{kind:'market_publish',itemId:boost.id,quantity:1,mode:'direct',price:100,hours:24}),{code:'market_item_untradable'});
+ await assert.rejects(runtime.query('SELECT mare_game.market_command($1,$2::jsonb,1000,20,0)',
+  [a.id,JSON.stringify({kind:'market_publish',itemId:boost.id,item:boost,details:marketItemDetails(boost),quantity:1,hours:24,mode:'direct',price:100})]),{message:'market_item_untradable'});
+ assert.deepEqual((await a.read()).originalInventory.inventory,[boost]);
+ assert.equal((await b.read()).state.gold,'4700');
+})));
+
 test('XP migration returns legacy listings, refunds both currencies, releases trades and keeps old sales intact on repeat',async()=>{
  const previous=await mkdtemp(join(tmpdir(),'kaizoku-xp-before-'));
  try{
   for(const name of await readdir(migrations))if(name.endsWith('.sql')&&name<policyMigration)await copyFile(join(migrations,name),join(previous,name));
-  await authDatabase(async({service,pool})=>{
+  await authDatabase(async f=>{
+   const {service,pool}=f;
    const a=await actor(service,pool),b=await actor(service,pool);
    await seedKairoseki(pool,b.id,1000);
    const berry=item(186),kairoseki=item(247),reserved=item(186),sold=item(186);
@@ -79,11 +127,13 @@ test('XP migration returns legacy listings, refunds both currencies, releases tr
    await pool.query('INSERT INTO mare_game.social_trade_reservations(character_id,item_id,trade_id,quantity,item) VALUES($1,$2,$3,1,$4)',[a.id,reserved.id,trade,JSON.stringify(reserved)]);
    const inventoryBefore=(await pool.query('SELECT inventory FROM mare_game.game_inventory WHERE character_id=$1',[a.id])).rows[0].inventory;
    const historicalBefore=(await pool.query('SELECT * FROM mare_game.market_listings WHERE id=$1',[historical.listingId])).rows[0];
-   const client=await pool.connect();
-   try{
+   await asRuntime(f,async(_service,runtime)=>{
+    const client=await runtime.connect();
+    try{
     const offer=await b.prepare('market.execute',{kind:'market_offer',listingId:sales[0].listingId,version:1,amount:301,proposalId:offers[0].proposalId,proposalVersion:offers[0].proposalVersion});
     await assert.rejects(executeMarket(client,b.id,offer as Extract<CharacterCommand,{action:'market.execute'}>),{code:'market_item_untradable'},'runtime rechecks legacy escrow against the current catalog');
-   }finally{client.release();}
+    }finally{client.release();}
+   });
    let sql='';try{sql=await readFile(join(migrations,policyMigration),'utf8');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
    await pool.query(sql||'SELECT 1');
    const rows=(await pool.query('SELECT status,delivery_mail_id,item FROM mare_game.market_listings WHERE id=ANY($1::uuid[]) ORDER BY currency',[sales.map(row=>row.listingId)])).rows;

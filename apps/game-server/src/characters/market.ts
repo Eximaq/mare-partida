@@ -305,8 +305,10 @@ export async function executeMarket(client:PoolClient,id:string,input:Action){
   const {feeBps,listingLimit,publishInterval}=policy();
   try{
     if(payload.kind==='market_buy'||payload.kind==='market_offer'||payload.kind==='market_accept'){
+      // Item snapshots are immutable to runtime. market_command owns the row
+      // lock and SQL guards; this catalog check needs only the deployed SELECT grant.
       const listing=(await client.query<{item:OriginalItemInstance}>(
-        'SELECT item FROM mare_game.market_listings WHERE id=$1 FOR UPDATE NOWAIT',[payload.listingId],
+        'SELECT item FROM mare_game.market_listings WHERE id=$1',[payload.listingId],
       )).rows[0];
       if(listing&&items[listing.item.def]?.kind==='xp-boost')throw new AuthFault(409,'market_item_untradable');
     }
