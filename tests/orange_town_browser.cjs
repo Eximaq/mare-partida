@@ -5,6 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright');
 const {depthFixtureSource,depthTrackingSource,returnScreenSource,inspectModularScene}=require('./helpers/modular-map-browser.cjs');
+const {preparePostOnboarding}=require('./helpers/post-onboarding-browser.cjs');
 const root=path.resolve(__dirname,'..');
 const out=process.env.MARE_QA_DIR||path.join(root,'.maintenance-local/browser/orange-town');
 const originalArt=[
@@ -92,6 +93,7 @@ function assertWalk(w,label){
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],journeys:[],playerFrames:[]};
  try{
   const preparePage=async context=>{
+   await preparePostOnboarding(context);
    const next=await context.newPage();next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.message));
    next.on('response',r=>{if(r.status()>=400&&/prototypes\/maps|east-blue-modular|orange|map-depth\/objects|mr3|cabaji/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
    await next.addInitScript(()=>{

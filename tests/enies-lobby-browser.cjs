@@ -2,6 +2,7 @@
 // Focal browser integration test. Fixtures are injected only into this isolated page.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
+const {preparePostOnboarding}=require('./helpers/post-onboarding-browser.cjs');
 const root=path.resolve(__dirname,'..');
 const out=process.env.MARE_QA_DIR||path.join(root,'.maintenance-local/browser/enies-lobby');
 const url=process.env.MARE_TEST_URL||'http://127.0.0.1:8185/';
@@ -35,10 +36,7 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
  const errors=[],missing=[],results={destinations:[],bosses:[]};let phase='boot',page;
  try{
   const context=await browser.newContext({viewport:{width:1366,height:768}});page=await context.newPage();
-  await context.addInitScript(()=>{
-   const key='mare-partida-player-ui-v1';
-   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({tutorialStatus:'dismissed'}));
-  });
+  await preparePostOnboarding(context);
   page.setDefaultTimeout(30000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400&&/enies-lobby|fukurou|kalifa|jabra|blueno|kaku|rob-lucci|gecko-moria/.test(r.url()))missing.push({status:r.status(),url:r.url()});});

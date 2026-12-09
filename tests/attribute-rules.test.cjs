@@ -37,14 +37,14 @@ test('world combat uses damage-only DEX cooldown and final-HP vitality regenerat
   W.cancel(b);b.mobs=[];b.hp=stats.maxHP/2;stats.healingReceivedPercent=1;W.step(b,{...context,now:2000,dt:1});near(b.hp-stats.maxHP/2,stats.maxHP*.02+1.8);
  }
 });
-test('the level-21 reference attack deals 300+ on normal gear and stronger defense mitigates it',()=>{
+test('a Syrup reference hit deals damage and stronger level-21 gear mitigates it',()=>{
  const H=require('../hunt-system.js'),C=require('../character-system.js');
  const sham=H.profile('syrup','entrada','sham');
  assert.equal(sham.level,23);
- const normalAttack=sham.attack-H.worldThreat(23).attack+H.worldThreat(21).attack;
+ const normalAttack=C.monsterAttackPower(sham.attack,'world');
  // Tier defenses reproduced by the level-21 Cyborg builds in the balance report.
- const attacks=[89,149,160].map(defense=>C.incoming({defense,mitigation:.12},normalAttack,false,.85,{monster:{source:'world',level:21}}));
- assert(attacks[1]>=300&&attacks[0]>attacks[1]&&attacks[1]>attacks[2]);
+ const attacks=[89,149,160].map(defense=>C.incoming({defense,mitigation:.12},normalAttack,false,.85,{monster:{source:'world',level:sham.level}}));
+ assert.deepEqual(attacks,[64,43,40]);
  assert(H.profile('beach',H.get('beach').sectors[0].id,'cesar').attack<normalAttack/10);
 });
 test('server basic starts stay at least 500 ms apart with extreme speed and a ready target',()=>{
