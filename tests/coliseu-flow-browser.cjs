@@ -9,6 +9,7 @@ const os=require('node:os');
 const http=require('node:http');
 const {chromium}=require('playwright');
 const rules=require('../coliseu-rules.js');
+const sourceRoot=path.resolve(__dirname,'..');
 const repo=path.resolve(__dirname,process.env.COLISEU_DIST==='1'?'../dist':'..');
 const output=path.resolve(process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-coliseu-flow'));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.cjs':'text/javascript; charset=utf-8',
@@ -25,7 +26,9 @@ function stateFor(battle){
 }
 
 async function markup(){
-  const source=await fs.readFile(path.join(repo,'index.html'),'utf8');
+  // Select the isolated fixture's modules from the readable entry, while
+  // serving their actual published bytes from repo (dist in the CI gate).
+  const source=await fs.readFile(path.join(sourceRoot,'index.html'),'utf8');
   const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1].split('?')[0]);
   const start=scripts.indexOf('attribute-rules.js'),end=scripts.indexOf('sprite-combat-v2.js');
   assert(start>=0&&end>start,'the gate uses the current production fruit stack');

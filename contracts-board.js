@@ -9,12 +9,11 @@
   const missionIcons={boss:'boss','dawn-clear':'boss','daily-berry':'daily','daily-prison':'boss'};
   const artPath='assets/ui/contracts-hd/';
   const E=value=>root.MareUI.escape(value),number=value=>Number(value).toLocaleString('pt-BR');
-  const image=(key,cls='')=>'<img class="contract-icon '+cls+'" src="'+artPath+key+'.png" alt="" draggable="false">';
+  const image=(key,cls='')=>'<img class="contract-icon '+cls+'" src="'+(key==='xp-boost'?(root.MareItemArt?.path({id:186})||artPath+key+'.png'):artPath+key+'.png')+'" alt="" draggable="false">';
   const pendingDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
-  const completedDot=pendingDot.replaceAll('Recompensa disponível','Objetivo concluído');
   const completedRow=row=>row.status==='ready'&&!row.gated;
   const canClaimRow=row=>completedRow(row)&&(row.activity||!/^(daily|weekly)-/.test(row.id));
-  const rowNotification=row=>completedRow(row)?(canClaimRow(row)?pendingDot:completedDot):'';
+  const rowNotification=row=>canClaimRow(row)?pendingDot:'';
   const cycleReady=cycle=>!!cycle&&!cycle.claimed&&cycle.objectives?.length>0&&cycle.objectives.every(q=>q.target>0&&q.current>=q.target);
   let claiming=false;
   function snapshot({quests=[],period='daily',progress=()=>0,claimed=[],daily=null,weekly=null},config=periodConfig){
@@ -40,17 +39,9 @@
     }
     return [...new Set([...ids,...rewards])];
   }
-  // Completed recurring objectives indicate their location before the whole cycle is claimable.
-  function notificationIds(data,period){
-    const periods=period?[period]:Object.keys(periodConfig),ids=[];
-    for(const key of periods){
-      if(!periodConfig[key])continue;
-      for(const row of snapshot({...data,period:key}).rows)if(completedRow(row))ids.push(row.id);
-      if((key==='daily'||key==='weekly')&&cycleReady(data[key]))ids.push(key+'-reward');
-    }
-    return [...new Set(ids)];
-  }
-  function periodNotification(data,period){return claimable(data,period).length?pendingDot:notificationIds(data,period).length?completedDot:'';}
+  // Badges signal an actionable reward; partial cycle progress stays on its own card.
+  const notificationIds=(data,period)=>claimable(data,period);
+  function periodNotification(data,period){return notificationIds(data,period).length?pendingDot:'';}
   function refreshNotification(parent,html){
     const dot=parent.querySelector('.reward-pending-dot');
     if(html){if(!dot)parent.insertAdjacentHTML('beforeend',html);else if(dot.outerHTML!==html)dot.outerHTML=html;}

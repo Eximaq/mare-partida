@@ -19,7 +19,8 @@ const opener=js.slice(js.indexOf('function openPanel('),js.indexOf('function clo
 assert.ok(opener.indexOf("if(panel==='modes')")<opener.indexOf('if(ONLINE_GAME)'), 'the online keyboard shortcut reaches the same menu');
 assert.doesNotMatch(js,/function renderModes\(/,'no alternate game modes panel');
 assert.match(js,/openPanel\(quickMode\.dataset\.quickMode\)/);
-assert.match(js,/if\(k==='m'\)\{openPanel\('modes'\);return;\}/);
+// ui-shortcut-toggle.test.cjs exercises M through the real keyboard dispatcher,
+// including opening, closing, held keys, modifiers and confirmation dialogs.
 assert.match(js,/if\(b\.hasAttribute\('data-modes-menu-trigger'\)\|\|b\.hasAttribute\('data-character-menu-trigger'\)\)return/,'no duplicate handler opens modal');
 assert.match(js,/if\(!\$\('modesQuickMenu'\)\.classList\.contains\('hidden'\)\)/,'Esc closes Modes');
 assert.match(js,/const activeQuickMenu=/,'shared keyboard navigation');

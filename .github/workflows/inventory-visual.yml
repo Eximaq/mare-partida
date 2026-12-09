@@ -19,6 +19,7 @@ on:
       - 'forge-system.js'
       - 'forge-ui.js'
       - 'forge-reference.css'
+      - 'forge-transfer.css'
       - 'hud-glass.css'
       - 'operation-summary.js'
       - 'item-catalog.js'
@@ -28,6 +29,16 @@ on:
       - 'game-tooltips.js'
       - 'market-online-ui.js'
       - 'rebrand-social.css'
+      - 'hierarchy-ui.js'
+      - 'rebrand-progression.css'
+      - 'sword-compendium-ui.js'
+      - 'sword-compendium-ui.css'
+      - 'tests/hierarchy-readability-browser.cjs'
+      - 'tests/sword-compendium-density-browser.cjs'
+      - 'social-ui.js'
+      - 'tests/mail-density-browser.cjs'
+      - 'tests/forge-transfer-client-browser.cjs'
+      - 'tests/forge-layout-browser.cjs'
       - 'tests/equipment-sets-browser.cjs'
       - 'tests/market-grid-browser.cjs'
       - 'inventory-batch.js'
@@ -36,6 +47,7 @@ on:
       - 'utilities.css'
       - 'assets/ui/nav-menu/utilities.png'
       - 'tests/utilities-browser.cjs'
+      - 'tests/warehouse-batch-browser.cjs'
       - 'reward-items.js'
       - 'daily-login*.js'
       - 'daily-login.css'
@@ -50,6 +62,12 @@ on:
       - 'tests/forge-daily-flow-browser.cjs'
       - 'tests/item-art.test.cjs'
       - 'item-art.js'
+      - 'item-art-data.js'
+      - 'assets/ui/items-approved/**'
+      - 'tests/approved-item-art*.test.cjs'
+      - 'tests/inventory-item-art-browser.cjs'
+      - 'tools/build_item_art_registry.py'
+      - 'tools/export_approved_item_icons.py'
       - 'assets/ui/items-hd/**'
       - 'ui-components.css'
       - 'ui-tokens.css'
@@ -91,36 +109,64 @@ jobs:
           /tmp/mare-inventory-node/node_modules/.bin/playwright install chromium
       - name: Restaurar índices HD do transporte íntegro
         run: python tools/materialize_native_indexes.py
-      - name: Grade do mercado e bônus de conjuntos
+      - name: Forja compacta e pérolas sem sobreposições
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/forge-layout
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/forge-layout-browser.cjs
+      - name: Transferência da forja com inventário e confirmação no cliente
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/forge-transfer
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/forge-transfer-client-browser.cjs
+      - name: Correio compacto e ações de resgate no desktop e celular
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/mail-density
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/mail-density-browser.cjs
+      - name: Mercado, coleções, hierarquia e bônus de conjuntos
         env:
           NODE_PATH: /tmp/mare-inventory-node/node_modules
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           MARE_QA_DIR=/tmp/mare-inventory-visual/market-grid node tests/market-grid-browser.cjs
+          MARE_QA_DIR=/tmp/mare-inventory-visual/hierarchy node tests/hierarchy-readability-browser.cjs
+          MARE_QA_DIR=/tmp/mare-inventory-visual/sword-compendium node tests/sword-compendium-density-browser.cjs
           MARE_QA_DIR=/tmp/mare-inventory-visual/equipment-sets node tests/equipment-sets-browser.cjs
       - name: Inventário desktop, tablet e mobile
         run: |
           python -m http.server 8123 --bind 127.0.0.1 > /tmp/mare-inventory-http.log 2>&1 &
           sleep 2
-          node --test tests/item-art.test.cjs
+          node --test tests/item-art.test.cjs tests/approved-item-art.test.cjs tests/approved-item-art-consumers.test.cjs
+          NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_QA_DIR=/tmp/mare-inventory-visual/approved-items node tests/inventory-item-art-browser.cjs
           python -X utf8 tests/inventory-layout-browser.py
           python -X utf8 tests/hud_responsive_browser.py
           NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_TEST_URL=http://127.0.0.1:8123/ node tests/main-menu-reachability-browser.cjs
           NODE_PATH=/tmp/mare-inventory-node/node_modules MARE_TEST_URL=http://127.0.0.1:8123/ MARE_QA_DIR=/tmp/mare-inventory-visual/hd node tests/inventory-hd-browser.cjs
       - name: Consumíveis da forja e login diário no navegador
         # Report these independent regressions even when an older HUD check fails.
+        # Each fixture owns its server instead of relying on a skipped HUD step.
         # Earlier failures still fail the job; cancelled revisions stay cancelled.
         if: ${{ !cancelled() }}
         env:
           NODE_PATH: /tmp/mare-inventory-node/node_modules
-          MARE_TEST_URL: http://127.0.0.1:8123/
+          MARE_QA_DIR: /tmp/mare-inventory-visual/daily-flow
           MARE_FORGE_EVIDENCE: /tmp/mare-inventory-visual/forge-boosters
           MARE_REWARDS_EVIDENCE: /tmp/mare-inventory-visual/daily-rewards
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/daily-login-ui-browser.cjs
           node tests/forge-boosters-browser.cjs
-          node tests/forge-daily-flow-browser.cjs
+          python tests/run_honors_hd_browser.py tests/forge-daily-flow-browser.cjs --offline
       - name: Utilidades e armazenamento persistente em desktop e celular
         if: ${{ !cancelled() }}
         env:
@@ -129,6 +175,7 @@ jobs:
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/utilities-browser.cjs
+          node tests/warehouse-batch-browser.cjs
       - name: Capturas e métricas de revisão
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4

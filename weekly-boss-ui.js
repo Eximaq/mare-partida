@@ -127,9 +127,9 @@
  }
  function weeklyLoot(r) {
   if(!r)return '';
-  const items=[r.rankBChance>0&&lootRow(art.akuma,'Fragmento de Akuma no Mi · Rank B'),
-   r.hakiChance*r.armamentShare>0&&lootRow(art.armament,'Fragmento de Haki do Armamento'),
-   r.hakiChance*(1-r.armamentShare)>0&&lootRow(art.observation,'Fragmento de Haki da Observação')].filter(Boolean);
+  const items=[r.rankBChance>0&&lootRow(root.MareItemArt?.path({id:106})||art.akuma,'Fragmento de Akuma no Mi · Rank B'),
+   r.hakiChance*r.armamentShare>0&&lootRow(root.MareItemArt?.path({id:100})||art.armament,'Fragmento de Haki do Armamento'),
+   r.hakiChance*(1-r.armamentShare)>0&&lootRow(root.MareItemArt?.path({id:101})||art.observation,'Fragmento de Haki da Observação')].filter(Boolean);
   return items.length?'<section class="event-rewards"><h3>Recompensas possíveis</h3><ul>'+items.join('')
    +'</ul><p>Sorteio individual por participante elegível. Entrega pelo Correio.</p></section>':'';
  }
@@ -137,7 +137,7 @@
   const ranks=Object.entries(rules?.ranks??{});
   if(!ranks.length)return '';
   return '<section class="event-rewards"><h3>Fragmentos do Compêndio</h3><ul>'
-   +lootRow(art.fragment,'Fragmentos de Espada','Ranks '+ranks[0][0]+'–'+ranks.at(-1)[0])
+   +lootRow(root.MareItemArt?.path({id:189})||art.fragment,'Fragmentos de Espada','Ranks '+ranks[0][0]+'–'+ranks.at(-1)[0])
    +'</ul><p>Cause dano ou cure um aliado. Após a vitória, resgate os fragmentos pelo Correio.</p></section>';
  }
  function hero(card,location) {

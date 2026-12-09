@@ -5,6 +5,7 @@ import hashlib
 import re
 import json
 import argparse
+import subprocess
 from build_portal import version_portal_assets
 from player96_release import DATA as PLAYER96_DATA, MODULES as PLAYER96_MODULES, verify_release
 from materialize_native_indexes import materialize
@@ -14,6 +15,9 @@ parser.add_argument("--include-reviews", action="store_true", help="Also export 
 parser.add_argument('--static-demo', action='store_true', help='Build the standalone demo without optional development APIs')
 parser.add_argument('--renderer-fixture', action='store_true', help='Use a small install catalog for isolated renderer tests that intercept asset requests')
 parser.add_argument('--pages-asset-ref', help='Publish a compact Pages demo with exact HD assets read from this Git revision')
+optimization = parser.add_mutually_exclusive_group()
+optimization.add_argument('--optimize', action='store_true', help='Require minified runtime bundles (run npm ci first)')
+optimization.add_argument('--unoptimized', action='store_true', help='Keep individual readable scripts for profiling the baseline')
 args = parser.parse_args()
 if args.pages_asset_ref and (not args.static_demo or args.include_reviews or
                              not re.fullmatch(r'[0-9a-f]{40}', args.pages_asset_ref)):
@@ -29,13 +33,17 @@ if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir(parents=True)
 web_files = ['index.html', 'ui-preview.html', 'ui-art-direction.css', 'visual-completo.js', 'cosmetics.js', 'cosmetic-art.js', 'luffy-animation.js', 'visual-completo-luffy.js', 'coby-animation.js', 'visual-completo-coby.js', 'visual-completo-renderer.js', 'item-catalog.js', 'journal-feed.json', 'ui-tokens.css', 'ui-components.css', 'ui-finishing.css', 'nautical-windows.css', 'ui-nautical-assets.css', 'ui-hud.css', 'hud-zoom-expedition.css', 'ui-screens.css', 'ui-responsive.css', 'ui-system.js', 'operation-summary.js', 'acquisition-notices.js', 'game-tooltips.css', 'player-hub.css', 'creation-selection.css', 'creation-selection.js', 'gameplay-harmony.css', 'hud-nautical.css', 'captain-hd.css', 'hierarchy.css', 'styles.css', 'ui-nautical.css', 'audio-system.css', 'character-menu.css', 'modes-menu.css', 'inventory-compact.css', 'inventory-reference.css', 'forge-reference.css', 'character-status-nautical.css',
-             'inventory-batch.js', 'warehouse-system.js', 'utilities-ui.js', 'utilities.css', 'point-reset.js', 'attribute-rules.js', 'character-system.js', 'character-catalog.js', 'bounty-system.js', 'akuma-passives.js','rank-c-data.js','rank-c-system.js','rank-c-expansion-data.js','rank-c-expansion.js','rank-b-data.js','rank-b-system.js','hoya-data.js','hoya-system.js','jiki-data.js','jiki-system.js','ryu-data.js','ryu-system.js','combat-action-policy.js', 'akuma-system.js', 'neko-system.js', 'ushi-rules.js', 'ushi-art-data.js', 'ushi-system.js', 'doru-data.js', 'doru-system.js', 'wolf-data.js', 'wolf-system.js', 'supa-art.js', 'zoan-art.js', 'zoan-transition-data.js', 'zoan-transition.js', 'combat-animation.js', 'combat-registry.js', 'combat-assets.js', 'paper-doll.js', 'paper-doll-assets.js', 'paper-doll-review.js',
+             'inventory-batch.js', 'warehouse-system.js', 'loot-automation.js', 'loot-automation-ui.js', 'utilities-ui.js', 'utilities.css', 'point-reset.js', 'attribute-rules.js', 'character-system.js', 'character-catalog.js', 'bounty-system.js', 'akuma-passives.js','rank-c-data.js','rank-c-system.js','rank-c-expansion-data.js','rank-c-expansion.js','rank-b-data.js','rank-b-system.js','hoya-data.js','hoya-system.js','jiki-data.js','jiki-system.js','ryu-data.js','ryu-system.js','combat-action-policy.js', 'akuma-system.js', 'neko-system.js', 'ushi-rules.js', 'ushi-art-data.js', 'ushi-system.js', 'doru-data.js', 'doru-system.js', 'wolf-data.js', 'wolf-system.js', 'supa-art.js', 'zoan-art.js', 'zoan-transition-data.js', 'zoan-transition.js', 'combat-animation.js', 'combat-registry.js', 'combat-assets.js', 'paper-doll.js', 'paper-doll-assets.js', 'paper-doll-review.js',
              'faction-assets.js', 'faction-sprites.js', 'forge-system.js',
-             'forge-ui.js', 'game-tooltips.js', 'player-hub.js', 'hud-telemetry.js', 'notification-system.js', 'hierarchy-system.js', 'hierarchy-ui.js', 'combat-vfx-data.js', 'combat-vfx.js', 'class-weapon-vfx.js', 'fruit-body-aura.js', 'item-art.js', 'contract-system.js', 'contracts-board.js', 'game.js', 'audio-system.js', 'island-assets.js', 'island-world.js', 'lobby-map-data.js', 'lobby-world.js', 'impel-down-world.js', 'alabasta-map-data.js', 'alabasta-world.js', 'alubarna-map-data.js', 'alubarna-world.js', 'skypiea-map-data.js', 'skypiea-world.js', 'ambient-weather.js',
+             'forge-ui.js', 'game-tooltips.js', 'player-hub.js', 'hud-telemetry.js', 'notification-system.js', 'hierarchy-system.js', 'hierarchy-ui.js', 'combat-vfx-data.js', 'combat-vfx.js', 'class-weapon-vfx.js', 'fruit-body-aura.js', 'item-art-data.js', 'item-art.js', 'contract-system.js', 'contracts-board.js', 'game.js', 'audio-system.js', 'island-assets.js', 'island-world.js', 'lobby-map-data.js', 'lobby-world.js', 'impel-down-world.js', 'alabasta-map-data.js', 'alabasta-world.js', 'alubarna-map-data.js', 'alubarna-world.js', 'skypiea-map-data.js', 'skypiea-world.js', 'ambient-weather.js',
               'dawn-map-data.js', 'dawn-world.js', 'dawn-renderer.js', 'rare-world.js', 'rare-renderer.js', 'new-islands-data.js', 'new-islands-objects.js', 'new-islands.js', 'monster-catalog.js', 'monster-game-catalog.js', 'new-islands-art.js', 'pixellab-world-maps-data.js', 'conchas-pixellab-data.js', 'conchas-structures.js', 'pixellab-world-maps.js', 'world-system.js', 'world-depth.js', 'orange-world.js', 'conchas-world.js', 'conchas-renderer.js', 'terrain-autotile.js', 'orange-terrain.js', 'orange-renderer.js', 'ember-world.js', 'ember-renderer.js', 'archipelago.js', 'prison-system.js', 'haki-progression.js', 'haki-mastery.css', 'haki-system.js', 'haki-ui.js', 'haki-art.js', 'achievement-system.js', 'achievement-ui.js', 'honors-hd.css', 'ultimate-system.js', 'talent-system.js', 'talent-combat.js', 'talent-ui.js', 'talents-hd.css', 'compendium-ui.js', 'compendium-hd.css', 'voyage-ui.js', 'voyage-hd.css', 'dev-tools.js', 'hunt-system.js', 'monster-behavior.js']
 web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css','crew-vessel.js','crew-vessel.css','crew-workspace.css','social-ui.js','social-ui.css','market-online-ui.js','market-online-ui.css','map-player-hud.js','hud-glass.css','hud-mobile.css','rebrand-adventure.css','rebrand-social.css','rebrand-character.css', 'rebrand-progression.css']
 web_files += ['world-ambient-motion.js', 'lobby-harbor-data.js', 'lobby-harbor-terrain.js', 'lobby-harbor.js']
 web_files += ['world-surface-detail.js', 'world-wildlife.js']
+living_world_modules = ['world-detail-loader.js', 'world-environment-data.js', 'world-environment.js',
+                        'world-ambient-actions-data.js', 'world-ambient-actions.js', 'world-ambient-actors.js',
+                        'world-reactions.js', 'world-actor-expression.js', 'world-ambient-audio.js']
+web_files += ['world-surface-cache.js', *living_world_modules]
 web_files += ['boss-arena-living-data.js', 'boss-arena-living-terrain.js', 'boss-arena-living.js']
 web_files += ['alubarna-living-data.js', 'alubarna-living-terrain.js', 'alubarna-living-world.js']
 web_files += ['seven-blades-data.js', 'seven-blades-terrain.js', 'seven-blades-world.js']
@@ -76,12 +84,13 @@ web_files += ['rank-a-data.js', 'rank-a-expansion.js', 'rank-a-system.js', 'char
 web_files += ['sword-compendium.js','sword-compendium-ui.js','sword-compendium-ui.css','daily-sword-arena-data.js','sword-event-art.js']
 web_files += ['player-rework-female-head-palette-data.js', 'player-rework-female-head-materials.js', 'player-rework-female-hair-parts-hd.js', 'player-rework-female-shared-appearance-hd.js', 'player-rework-female-base-garment-hd.js', 'player-rework-female-body-skin-hd.js', 'player-rework-female-atomic-north-hd.js', 'player-rework-female-atomic-weapon-hd.js', 'player-rework-female-shared-base-hd.js']
 web_files += ['player-rework-female-signed-garment-hd.js']
-web_files += ['peer-fruit-art.js','kingdom-war.js','kingdom-war-map-data.js','kingdom-war-art-data.js','kingdom-war-terrain.js','kingdom-war-arena.js','kingdom-war-presentation.js','kingdom-war-ui.js','kingdom-war-ui.css']
+web_files += ['peer-fruit-art.js','kingdom-war.js','kingdom-war-map-data.js','kingdom-war-art-data.js','kingdom-war-terrain.js','kingdom-war-arena.js','kingdom-war-presentation.js','kingdom-war-voyages.js','kingdom-war-voyages.css','kingdom-war-ui.js','kingdom-war-ui.css']
 web_files += ['weekly-boss-ui.js','referral-report-ui.js','weekly-boss-ui.css','akainu-art-data.js','akainu-art.js','weekly-admirals.js','weekly-admiral-art.js']
 web_files += ['daily-login-system.js','daily-login-ui.js','daily-login.css','reward-items.js']
 web_files += ['profession-daily-rules.js','profession-daily-ui.js','profession-daily.css','profession-panel.js','profession-panel.css']
-web_files += ['equipment-sets.js','equipment-sets-ui.js','equipment-sets.css']
+web_files += ['equipment-sets.js','equipment-sets-ui.js','equipment-sets.css','forge-transfer.css']
 web_files += ['event-notifications.js','event-notifications.css','hud-event-theme.css','hud-heading-theme.css','kaizoku-guide.js','kaizoku-guide.css','hud-scale.css']
+web_files += ['hud-context-help.js','hud-context-help.css']
 web_files += ['thriller-monsters.js','thriller-sprites.js']
 web_files += ['enies-lobby-map-data.js','enies-lobby-world.js','enies-dungeon-art.js']
 web_files += ['late-archipelago-map-data.js','late-archipelago-world.js','sabaody-dungeon-art.js']
@@ -89,6 +98,7 @@ web_files += ['sabaody-monsters.js','sabaody-sprites.js','sabaody-rendering.js']
 web_files += ['marineford-monsters.js','marineford-sprites.js']
 web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','prepared-dungeon-boss-fx.js']
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
+web_files += ['player-rework-frame-cache.js']
 review_scripts = ('player-rework-test.js', 'player-rework-weapons.js',
                   'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js')
 if include_reviews:
@@ -144,6 +154,11 @@ def version_asset(match):
             digest.update((ROOT / 'dungeon-boss-art-data.js').read_bytes())
             for image in sorted((ROOT / 'assets/sprites-combat-v2').rglob('*.png')):
                 digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
+        if relative == 'world-detail-loader.js':
+            for name in living_world_modules[1:]:
+                digest.update(name.encode() + b'\0' + (ROOT / name).read_bytes())
+            for image in sorted((ROOT / 'assets/world-living').glob('*.webp')):
+                digest.update(image.name.encode() + b'\0' + image.read_bytes())
         if relative == 'dressrosa-colosseum.js':
             # The on-demand loader forwards its version to lazy modules and art.
             for name in ['world-ambient-motion.js', *dressrosa_colosseum_modules[1:]]:
@@ -167,6 +182,10 @@ for page in ['index.html', 'ui-preview.html', 'bancada-hd.html']:
 # The existing assets copy below also exports the arena's runtime art.
 if not (ROOT / dressrosa_colosseum_assets).is_dir():
     raise SystemExit(f'Pasta necessária ausente: {dressrosa_colosseum_assets}')
+# Old icon files remain source references for the approved character material
+# audits. They are not runtime item art and must not enter the installation pack.
+approved_item_manifest = json.loads((ROOT/'assets/ui/items-approved/manifest.json').read_text(encoding='utf-8'))
+retired_item_inputs = set(approved_item_manifest['retiredRuntimePaths'])
 for folder in ['assets', 'icones_menu_pirata']:
     if not (ROOT/folder).is_dir():
         raise SystemExit(f'Pasta necessária ausente: {folder}')
@@ -188,7 +207,7 @@ for folder in ['assets', 'icones_menu_pirata']:
     # Cocox now draws from the directional V2 sheets. The import inputs remain in source.
     retired_monster_inputs = {f'assets/rare-animals/cocox/{pose}.png' for pose in ('idle', 'run', 'attack')}
     def ignore_generation_inputs(directory, names):
-        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs
+        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs | retired_item_inputs
         return [name for name in names if (Path(directory)/name).relative_to(ROOT).as_posix() in excluded]
     ignored = None if include_reviews or folder != 'assets' else ignore_generation_inputs
     shutil.copytree(ROOT/folder, OUT/folder, ignore=ignored)
@@ -366,6 +385,18 @@ shutil.copy2(ROOT / 'apps/account-client/art/kaizoku-idle.webp', logo)
 for name in ['index.html', 'ui-preview.html']:
     entry = OUT / name
     entry.write_text(entry.read_text(encoding='utf-8').replace('apps/account-client/art/kaizoku-idle.webp', 'assets/ui/loading/kaizoku-idle.webp'), encoding='utf-8')
+if not args.unoptimized and (args.optimize or not args.renderer_fixture):
+    # Production npm installations have the pinned build tools. Preserve the
+    # dependency-free renderer fixtures; --optimize is the publication gate.
+    available = shutil.which('node') and subprocess.run(
+        ['node', '-e', "require.resolve('esbuild');require.resolve('acorn')"],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    if available:
+        subprocess.run(['node', str(ROOT/'tools/optimize_web_assets.cjs'), str(OUT)], cwd=ROOT, check=True)
+    elif args.optimize:
+        raise SystemExit('Runtime optimization requires npm ci before building.')
+    else:
+        print('Runtime kept readable: run npm ci, then rebuild with --optimize for publication.')
 write_catalog(OUT, {'player-pack.json', *PLAYER96_DATA, *PLAYER96_MODULES, *player96_release['resources']},
               art_paths, args.renderer_fixture, args.pages_asset_ref)
 

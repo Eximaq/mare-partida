@@ -76,13 +76,16 @@ function arenaView(match:any,now:number){
       pose:publicAttackPose(a.battle,world,a.classId),attackPoses:publicRecentAttackPoses(a.battle,world,a.classId),
       fruitVisual:publicFruitVisual(a.battle,world)};
   });
-  return {id:match.id,mapId:match.arena,phase:match.phase,until:match.until,serverNow,actors,preview:match.preview};
+  return {id:match.id,mapId:match.arena,phase:match.phase,startsAt:match.startsAt,until:match.until,serverNow,actors,preview:match.preview};
 }
 async function advance(c:PoolClient,war:any,now:number,persons:People){
   const interested=new Set<string>();
   for(const t of Object.values(war.islands) as any[]){
     const b=t.battle;
-    if(b?.phase==='loading'&&now>=b.until&&now<=war.times.finish)for(const id of [...b.attackers,...b.defenders])if(b.ready[id]&&persons[id]?.online)interested.add(id);
+    // Use this read's presence: advance reconciles reconnects before deciding
+    // readiness, so a persisted offline flag must not omit a fighter here.
+    if(W.battleStartTime(war,b,now,(id:string)=>persons[id]?.online===true)!==null&&now<=war.times.finish)
+      for(const id of [...b.attackers,...b.defenders])if(b.ready[id]&&persons[id]?.online)interested.add(id);
   }
   const inputs:Record<string,unknown>={};
   if(interested.size){
@@ -137,12 +140,22 @@ export async function readKingdomWar(c:PoolClient,id:string,session:string){
   if(now<times.finish)await attendance(c,id,session,times.id);
   const war=await current(c,now,false,times);
   const mine=(await c.query('SELECT crew_id FROM mare_game.crew_members WHERE character_id=$1',[id])).rows[0]?.crew_id;
-  const persons=await people(c,times.id,mine?[mine]:[],[id],now);
+  const visibleIds=Object.values(war?.players??{}).filter((p:any)=>!p.withdrawn&&
+    (p.state==='garrison'||p.journey&&p.journey.arrivesAt+5000>=now)).map((p:any)=>p.id as string);
+  const persons=await people(c,times.id,mine?[mine]:[],[...new Set([id,...visibleIds])],now);
+  // Resolve live identity at the read boundary. The persisted edition remains
+  // the battle snapshot, and finished editions keep their historical identity.
+  const crewIds=Object.keys(war?.crews??{});
+  if(war&&war.phase!=='finished'&&now<times.finish&&crewIds.length){
+    const identities=(await c.query('SELECT id,name,tag,flag FROM mare_game.crews WHERE id=ANY($1::uuid[])',[crewIds])).rows;
+    for(const {id:crewId,name,tag,flag} of identities)Object.assign(war.crews[crewId],{name,tag,flag});
+  }
   const view=W.project(war,now,persons[id],persons,{view:(match:any)=>arenaView(match,now)});
   const roster=(view.roster??[]).filter((p:any)=>p.present||view.me?.roster?.includes(p.id));
-  if(roster.length){
-    const outfits=await rosterOutfits(c,roster.map((p:any)=>p.id));
-    for(const p of roster)Object.assign(p,outfits.get(p.id),{factionId:persons[p.id]?.faction});
+  const portraits=roster.concat((view.islands??[]).flatMap((island:any)=>island.garrison??[]));
+  if(portraits.length){
+    const outfits=await rosterOutfits(c,[...new Set<string>(portraits.map((p:any)=>p.id))]);
+    for(const p of portraits)Object.assign(p,outfits.get(p.id),{factionId:persons[p.id]?.faction});
   }
   return view;
 }

@@ -20,6 +20,8 @@
     iconKey:'material',iconPath:'assets/ui/items-hd/material.png',
     description:'Obtido ao desmontar equipamentos. Utilizado para aprimorar itens na forja.'
   });
+  const transferMedal=Object.freeze({itemId:'transfer-medal',name:'Medalha de Transferência',price:50000,
+    iconPath:'assets/ui/items-hd/medalha-de-transferencia.png'});
   const fragmentYield=Object.freeze({common:2,uncommon:5,rare:10,epic:20,legendary:35,supreme:60});
   const fragmentCapacity=1_000_000_000;
   const refinementBonuses=[[0,0,0],[.012,.01,.01],[.025,.025,.025],[.04,.04,.04],[.055,.05,.05]];
@@ -141,13 +143,15 @@
   const weaponFragments=(g,recipe=weaponRecipes.formEpicWeapon)=>(g.inventory||[]).filter(i=>i.materialId===recipe.material.id&&!i.locked&&(!i.boundToCharacter||i.boundToCharacter===g.characterId));
   const weaponFragmentCount=(g,recipe)=>weaponFragments(g,recipe).reduce((n,i)=>n+int(i.quantity),0);
   const legendaryLootChance=()=>generationRules.normalGearChance*legendaryRarityWeight/normalRarityScale;
-  const mapFragmentRules=Object.freeze({dMinLevel:40,cMinLevel:100,dWeight:30,cWeight:15,scale:10000});
+  const mapFragmentRules=Object.freeze({eMinLevel:1,dMinLevel:40,cMinLevel:100,eWeight:50,dWeight:30,cWeight:15,scale:10000});
   function rollMapFragment(monster,random=Math.random,multiplier=1){
-    if(!worldMonsterAtLeast(monster,mapFragmentRules.dMinLevel))return null;
+    if(!worldMonsterAtLeast(monster,mapFragmentRules.eMinLevel))return null;
     const roll=draw(random);
-    const {dWeight,cWeight,scale}=mapFragmentRules;
-    if(roll<dWeight*multiplier/scale)return 'D';
-    if(worldMonsterAtLeast(monster,mapFragmentRules.cMinLevel)&&roll<(dWeight+cWeight)*multiplier/scale)return 'C';
+    const {eWeight,dWeight,cWeight,scale,dMinLevel,cMinLevel}=mapFragmentRules;
+    const d=worldMonsterAtLeast(monster,dMinLevel)?dWeight:0,c=worldMonsterAtLeast(monster,cMinLevel)?cWeight:0;
+    if(roll<d*multiplier/scale)return 'D';
+    if(roll<(d+c)*multiplier/scale)return 'C';
+    if(roll<(d+c+eWeight)*multiplier/scale)return 'E';
     return null;
   }
   function normalLoot(defs,level,region,random=Math.random,monster,multiplier=1){if(draw(random)>=generationRules.normalGearChance*multiplier)return null;const r=rollRarity(random,monster),pool=defs.map((d,def)=>({d,def})).filter(({d})=>!d.kind&&d.type!=='akuma_no_mi'&&d.rarity===r&&!d.unavailable);if(!pool.length)throw Error('Pool de equipamentos vazio: '+r);return {def:pool[Math.floor(draw(random)*pool.length)].def,rarity:r,level:lootLevel(level,region)};}
@@ -156,7 +160,7 @@
   function normalizeItem(original,defs,random=null){
     const item=clone(original),def=defs[item.def];if(!def)return item;
     if(def.kind==='visual-completo'||def.type==='akuma_no_mi'||item.type==='akuma_no_mi')return item;
-    if(['pearl-box','epic-equipment-box','haki-book','haki-fragment','akuma-fragment','weapon-fragment','sword-fragment','forge-booster','berry-box','equipment-box'].includes(def.kind))return item;
+    if(['pearl-box','epic-equipment-box','haki-book','haki-fragment','akuma-fragment','weapon-fragment','sword-fragment','forge-booster','forge-transfer','berry-box','equipment-box'].includes(def.kind))return item;
     if(isPearl(item,defs)){const p=pearlOf(item,defs);if(p)item.pearlId=p.id;item.forgeVersion=VERSION;return item;}
     if(hasDurability(item,defs))item.durability=durabilityOf(item);
     const fixedRarityUpgrade=def.fixedRarity&&rarity[def.rarity]&&item.rarity!==def.rarity;
@@ -233,6 +237,59 @@
   const boosterQuantity=item=>item?.quantity??item?.qty??1;
   const ownsItem=(g,item)=>!!item&&(!item.boundToCharacter||item.boundToCharacter===g.characterId)&&
     (item.binding!=='character'||!!item.boundToCharacter&&item.boundToCharacter===g.characterId);
+  const availableItem=(g,item)=>ownsItem(g,item)&&!item.locked&&!item.reserved&&!g.reservedItemIds?.includes(item.id);
+  function transferCost(item){
+    let gold=0;
+    for(let plus=0;plus<Math.min(refinement.max,int(item?.plus));plus++)gold+=upgradeCost({...item,plus}).gold;
+    return {gold};
+  }
+  function transferFamily(item,defs){
+    if(!isGear(item,defs))return null;
+    const def=defs[item.def];
+    if(!Object.hasOwn(repairWeights,def.slot))return null;
+    return def.slot==='weapon'?(def.type?'weapon:'+def.type:null):def.slot;
+  }
+  function transferMedals(g,defs){
+    return (g.inventory||[]).filter(item=>defs[item.def]?.id===transferMedal.itemId&&defs[item.def]?.kind==='forge-transfer'&&
+      availableItem(g,item)&&item.binding!=='account'&&Number.isSafeInteger(boosterQuantity(item))&&boosterQuantity(item)>0);
+  }
+  function transferPlan(g,sourceItemId,targetItemId,defs,medalItemId){
+    const source=find(g,sourceItemId),target=find(g,targetItemId),available=transferMedals(g,defs);
+    const medal=(medalItemId===undefined?available[0]:available.find(item=>item.id===medalItemId))||null;
+    const plan={source:source||null,target:target||null,medal,
+      cost:transferCost(source),
+      sourcePlus:int(source?.plus),targetPlus:int(target?.plus),sourceAfter:0,targetAfter:int(source?.plus)};
+    const fail=error=>({...plan,error});
+    if(!transferFamily(source,defs)||!availableItem(g,source)||source.binding==='account'||
+      !Number.isInteger(source.plus)||source.plus<1||source.plus>refinement.max)
+      return fail('Escolha um equipamento de origem disponível com fortalecimento acima de +0.');
+    if(!transferFamily(target,defs)||!availableItem(g,target)||target.binding==='account'||source.id===target.id)
+      return fail('Escolha outro equipamento disponível para receber o fortalecimento.');
+    if(transferFamily(source,defs)!==transferFamily(target,defs))return fail('Os equipamentos precisam ser da mesma família.');
+    if(!Number.isInteger(target.plus)||target.plus<0||target.plus>=source.plus)
+      return fail('O destino precisa ter fortalecimento menor que o da origem.');
+    if(!Number.isSafeInteger(plan.cost.gold)||plan.cost.gold<1)return fail('O custo de transferência está indisponível.');
+    if(!medal)return fail('É necessária uma Medalha de Transferência disponível na mochila.');
+    return {...plan,error:''};
+  }
+  function buyTransferMedal(original,defs,{now=Date.now(),createId}={}){
+    const fail=message=>({ok:false,message});
+    if(!original||!Array.isArray(original.inventory)||!Number.isSafeInteger(original.gold)||original.gold<transferMedal.price)
+      return fail('Berry insuficientes para comprar a Medalha de Transferência.');
+    const def=defs.findIndex(item=>item.id===transferMedal.itemId&&item.kind==='forge-transfer');
+    if(def<0)return fail('A Medalha de Transferência está indisponível.');
+    const batch=root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
+    if(!batch)return fail('A compra está indisponível.');
+    const g=clone(original),ids=new Set([...allGear(g),...(g.warehouse||[])].map(item=>item.id));
+    let suffix=0,id=createId?.();
+    if(createId&&(!id||ids.has(id)))return fail('A compra está indisponível.');
+    if(!createId)do{id='transfer-medal-'+int(now)+'-'+suffix++;}while(ids.has(id));
+    const item={id,def,level:1,plus:0,locked:false,obtainedAt:int(now),qty:1};
+    const inventory=batch.compact([...g.inventory,item],defs,new Set(g.reservedItemIds||[]));
+    if(inventory.length>CAPACITY)return fail('Libere um espaço na mochila.');
+    g.inventory=inventory;g.gold-=transferMedal.price;
+    return {ok:true,state:g,result:{itemId:transferMedal.itemId,quantity:1,unitPrice:transferMedal.price,cost:{gold:transferMedal.price}}};
+  }
   function boosterItems(g,effect,defs){
     return (g.inventory||[]).filter(i=>defs[i.def]?.kind==='forge-booster'&&defs[i.def].forgeEffect===effect&&
       !i.locked&&!i.reserved&&!g.reservedItemIds?.includes(i.id)&&ownsItem(g,i)&&
@@ -360,6 +417,21 @@
         result={type,success,before,after:item.plus,cost,chance:boosters.chance,
           consumedBoosters:boosters.consumed.map(i=>({itemId:i.id,def:i.def,quantity:1})),protected:boosters.protection,
           message:success?`Aprimoramento concluído: +${item.plus}.`:before===item.plus?`Falha: equipamento preservado em +${item.plus}${boosters.protection?' pela Âncora de Kairoseki':''}.`:`Falha: o aprimoramento voltou de +${before} para +${item.plus}.`};
+      }else if(type==='transfer'){
+        if(typeof command.medalItemId!=='string'||!command.medalItemId)return fail('Confira a Medalha de Transferência selecionada.');
+        const plan=transferPlan(g,command.itemId,command.targetItemId,defs,command.medalItemId);
+        if(plan.error)return fail(plan.error);
+        cost=plan.cost;if(!pay(cost))return fail('Berry insuficientes para a transferência.');
+        const {source,target,medal}=plan;
+        target.plus=source.plus;source.plus=0;
+        if(source.boundToCharacter||medal.boundToCharacter){target.binding='character';target.boundToCharacter=source.boundToCharacter||medal.boundToCharacter;}
+        const left=boosterQuantity(medal)-1;
+        if(!left)g.inventory=g.inventory.filter(item=>item.id!==medal.id);
+        else{delete medal.quantity;medal.qty=left;}
+        result={type,success:true,cost,sourceItemId:source.id,targetItemId:target.id,
+          sourceBefore:plan.sourcePlus,sourceAfter:0,targetBefore:plan.targetPlus,targetAfter:target.plus,
+          consumedMedal:{itemId:medal.id,def:medal.def,quantity:1},
+          message:`Fortalecimento +${target.plus} transferido. O equipamento de origem voltou a +0.`};
       }else if(type==='imbue'){
         const pearl=g.inventory.find(i=>i.id===command.pearlItemId),p=pearlOf(pearl,defs),socket=command.socket;
         if(!requireItem()||!Number.isInteger(socket)||socket<0||socket>=rarity[item.rarity].sockets||item.sockets[socket]!==null)return fail('Escolha um socket livre.');
@@ -395,5 +467,5 @@
     }catch(error){return fail('A operação não foi concluída; nenhum recurso foi consumido.');}
   }
   function assertBudget(g){if(!Number.isFinite(g.gold)||!Number.isFinite(g.materials)||g.gold<0||g.materials<0||g.inventory.length>CAPACITY)throw Error('Saldo inválido');const ids=allGear(g).map(i=>i.id);if(new Set(ids).size!==ids.length)throw Error('IDs duplicados');}
-  const api={hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
+  const api={transferMedal,transferMedals,transferFamily,transferPlan,transferCost,buyTransferMedal,hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

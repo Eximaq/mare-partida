@@ -435,7 +435,7 @@
     item_equipped: 'Retire o equipamento antes de guardá-lo.',
     warehouse_duplicate_item: 'Não foi possível validar este item. Atualize o jogo e tente novamente.',
     potion_not_needed: 'A poção exige um personagem vivo com Vida ou Energia abaixo do máximo.',
-    potion_cooldown: 'Aguarde a recarga de 5 segundos das poções.',
+    potion_cooldown: 'Aguarde a recarga indicada nas poções: 9 segundos, ou 15 na Masmorra de Chefes.',
     merchant_out_of_range: 'Aproxime-se do Mercador Donquixote no porto.',
     merchant_stock_unavailable: 'A Porção de Energia ainda não está disponível neste servidor.',
     inventory_stock_full: 'A pilha de itens já atingiu seu limite.',
@@ -495,8 +495,8 @@
   function mountReferrals(dock, releaseKeys, client) {
     const rewards = [
       {milestone:5, name:'VIP por 7 dias', icon:'assets/ui/character-hud/hd/vip-crown.webp', details:'Os sete dias são acrescentados ao VIP ativo.'},
-      {milestone:10, name:'20× Fragmento de Arma Épica Aleatória', icon:'assets/ui/items-hd/epic-weapon-fragment.png', details:'Use os fragmentos na Forja para formar a arma.'},
-      {milestone:20, name:'20× Fragmento de Akuma no Mi — Rank C', icon:'assets/quest-dungeons/akuma-fragment.png', details:'Use os fragmentos para formar uma fruta Rank C.'},
+      {milestone:10, name:'20× Fragmento de Arma Épica Aleatória', icon:root.MareItemArt?.path({id:185})||'assets/ui/items-hd/epic-weapon-fragment.png', details:'Use os fragmentos na Forja para formar a arma.'},
+      {milestone:20, name:'20× Fragmento de Akuma no Mi — Rank C', icon:root.MareItemArt?.path({id:105})||'assets/quest-dungeons/akuma-fragment.png', details:'Use os fragmentos para formar uma fruta Rank C.'},
     ];
     const trigger = document.createElement('button');
     trigger.type = 'button';

@@ -199,6 +199,12 @@ BEGIN
     GRANT EXECUTE ON FUNCTION mare_game.market_balance(uuid),mare_game.market_reward_wallet_offset(uuid),
       mare_game.market_expire(integer),mare_game.market_command(uuid,jsonb,integer,integer,integer) TO mare_runtime;
   END IF;
+  -- Mirror the read-only wallet grants from 0109/0111 when the runtime role is
+  -- created after migrations. Automatic sales must respect reserved Berry.
+  IF to_regprocedure('mare_game.market_currency_wallet(uuid,text)') IS NOT NULL THEN
+    GRANT SELECT ON mare_game.market_exchange_offers TO mare_runtime;
+    GRANT EXECUTE ON FUNCTION mare_game.market_currency_wallet(uuid,text),mare_game.exchange_berry_reserved(uuid) TO mare_runtime;
+  END IF;
   -- Mirror migration 0110 for runtime roles created after the migration ran.
   -- Confirmed payment credit and internal savings helpers remain owner-only.
   IF to_regprocedure('mare_game.savings_sweep(integer)') IS NOT NULL THEN

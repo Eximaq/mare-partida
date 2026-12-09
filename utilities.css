@@ -16,38 +16,54 @@
 #app #panelOverlay.hud-density.utilities-mode #closePanel { position:static; flex:none; width:32px; min-width:32px; height:32px; min-height:32px; padding:0; border:0; border-image:none; border-radius:5px; background:transparent; color:#c9c4b7; box-shadow:none; font:400 25px/1 var(--glass-type,Inter,system-ui,sans-serif); }
 #app #panelOverlay.hud-density.utilities-mode #dialogBody { background:transparent; }
 #panelOverlay.utilities-mode #dialogBody { overflow:auto; min-height:0; padding:20px; }
+#app #panelOverlay.hud-density.utilities-mode > .dialog:has(.utilities-shell) { width:min(640px,calc(100dvw - 28px)); }
+#app #panelOverlay.utilities-mode #dialogBody:has(> .utilities-shell) { padding:14px; }
 #app #panelOverlay.hud-density #utilitiesBack { flex:none; margin-left:auto; margin-right:10px; padding:7px 10px; border:1px solid var(--glass-line,#a48742); border-radius:5px; background:#11191b80; color:var(--glass-gold,#e4ce96); font:600 12px/1.25 var(--glass-type,Inter,system-ui,sans-serif); cursor:pointer; }
 #app #panelOverlay.hud-density #utilitiesBack:hover { background:#a4874225; }
 #app #panelOverlay.hud-density #utilitiesBack:focus-visible { outline:2px solid #efd18a; outline-offset:3px; }
 #app #panelOverlay.utilities-mode .utilities-shell,#app #panelOverlay.utilities-mode .warehouse-shell { font:400 14px/1.45 var(--glass-type,Inter,system-ui,sans-serif); color:#e8e9e8; }
+#app #panelOverlay.hud-density.utilities-mode > .dialog:has(.warehouse-shell) { width:min(1040px,calc(100dvw - 24px)); max-height:calc(100dvh - 28px); }
+#app #panelOverlay.hud-density.utilities-mode:has(.warehouse-shell) .dialog-header { min-height:52px; padding:10px 16px; }
+#app #panelOverlay.hud-density.utilities-mode #dialogBody:has(> .warehouse-shell) { padding:14px 16px 16px; }
+#app #panelOverlay.utilities-mode .warehouse-shell { display:grid; gap:12px; }
+#app #panelOverlay.utilities-mode .warehouse-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#app #panelOverlay.utilities-mode .warehouse-topline > .utilities-intro { margin:0; }
+#app #panelOverlay.utilities-mode .warehouse-help { position:relative; flex:none; }
+#app #panelOverlay.utilities-mode .warehouse-help summary { display:flex; align-items:center; cursor:pointer; white-space:nowrap; }
+#app #panelOverlay.utilities-mode .warehouse-help-content { position:absolute; top:100%; right:0; z-index:5; box-sizing:border-box; width:min(330px,70vw); padding:12px; border:1px solid var(--glass-line,#a48742); border-radius:6px; background:var(--glass-surface,rgba(20,22,25,.9)); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:var(--glass-shadow); }
+#app #panelOverlay.utilities-mode .warehouse-help-content .utilities-intro { margin:0 0 8px; }
+#app #panelOverlay.utilities-mode .warehouse-help-content .warehouse-note { margin:0; }
 #app #panelOverlay.utilities-mode .utilities-intro { margin:0 0 18px; color:var(--glass-muted,#b9bec5); font-size:13px; line-height:1.5; }
-#app #panelOverlay.utilities-mode .utilities-services { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-#app #panelOverlay.utilities-mode .utilities-service { display:flex; flex-direction:column; align-items:center; min-width:0; padding:24px 18px 16px; gap:18px; border:1px solid #bd9b5159; border-radius:8px; background:linear-gradient(145deg,#b5974a09,#00000024); color:#eee9dd; font-family:inherit; font-weight:400; letter-spacing:0; text-transform:none; text-align:center; cursor:pointer; }
+#app #panelOverlay.utilities-mode .utilities-services { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+#app #panelOverlay.utilities-mode .utilities-service { display:grid; grid-template-columns:52px minmax(0,1fr); align-items:center; min-width:0; min-height:92px; padding:12px 14px; gap:12px; border:1px solid #bd9b5159; border-radius:8px; background:linear-gradient(145deg,#b5974a09,#00000024); color:#eee9dd; font-family:inherit; font-weight:400; letter-spacing:0; text-transform:none; text-align:left; cursor:pointer; touch-action:manipulation; }
 #app #panelOverlay.utilities-mode .utilities-service:hover { border-color:#d4b46d; background:#ad8c3e17; }
 #app #panelOverlay.utilities-mode .utilities-service:focus-visible { outline:2px solid #f0d18c; outline-offset:3px; }
-#app #panelOverlay.utilities-mode .utilities-service-art { display:grid; place-items:center; width:80px; height:80px; }
-#app #panelOverlay.utilities-mode .utilities-service-art > img { display:block; width:76px; height:76px; object-fit:contain; }
-#app #panelOverlay.utilities-mode .utilities-service-art > .utilities-strip { width:70px; height:70px; object-fit:cover; object-position:left center; border-radius:7px; }
-#app #panelOverlay.utilities-mode .utilities-service-copy { display:flex; flex:1; flex-direction:column; align-items:center; gap:9px; }
-#app #panelOverlay.utilities-mode .utilities-service-copy > strong { color:var(--glass-gold,#e4ce96); font:750 19px/1.25 var(--kaizoku-window-heading,Inter,system-ui,sans-serif); }
+#app #panelOverlay.utilities-mode .utilities-service-art { display:grid; place-items:center; width:52px; height:52px; }
+#app #panelOverlay.utilities-mode .utilities-service-art > img { display:block; width:52px; height:52px; object-fit:contain; }
+#app #panelOverlay.utilities-mode .utilities-service-art > .utilities-strip { object-fit:cover; object-position:left center; border-radius:7px; }
+#app #panelOverlay.utilities-mode .utilities-service-copy { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:4px; }
+#app #panelOverlay.utilities-mode .utilities-service-copy > strong { color:var(--glass-gold,#e4ce96); font:750 18px/1.25 var(--kaizoku-window-heading,Inter,system-ui,sans-serif); }
 #app #panelOverlay.utilities-mode .utilities-service-copy > span { color:#bec4c7; font-size:13px; }
-#app #panelOverlay.utilities-mode .utilities-service-copy > small { margin-top:auto; padding-top:4px; color:#a69b7f; font-size:12px; font-variant-numeric:tabular-nums; }
-#app #panelOverlay.utilities-mode .utilities-service-action { align-self:stretch; padding:9px 12px; border:1px solid #c1a25b66; border-radius:5px; background:linear-gradient(#493e244d,#28251b80); color:#e9d49e; font-size:13px; font-weight:650; }
-#app #panelOverlay.utilities-mode .utilities-inventory-note { display:flex; justify-content:flex-end; gap:8px; margin:20px 0 0; padding-top:14px; border-top:1px solid #bfa15b26; color:#adb5ba; font-size:12px; }
-#app #panelOverlay.utilities-mode .utilities-inventory-note > span { margin-left:16px; }
+#app #panelOverlay.utilities-mode .utilities-service-copy > small { color:#b8b09b; font-size:12px; font-variant-numeric:tabular-nums; }
+#app #panelOverlay.utilities-mode .utilities-inventory-note { display:flex; justify-content:flex-end; gap:8px; margin:12px 0 0; padding-top:10px; border-top:1px solid #bfa15b26; color:#adb5ba; font-size:12px; }
 #app #panelOverlay.utilities-mode .utilities-inventory-note strong { color:#e4ce96; font-variant-numeric:tabular-nums; }
-#app #panelOverlay.utilities-mode .warehouse-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
-#app #panelOverlay.utilities-mode .warehouse-pane { min-width:0; padding:15px; border:1px solid #bd9b514a; border-radius:8px; background:#060b0e42; }
-#app #panelOverlay.utilities-mode .warehouse-pane-heading { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:12px; }
+#app #panelOverlay.utilities-mode .warehouse-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+#app #panelOverlay.utilities-mode .warehouse-pane { min-width:0; padding:12px; border:1px solid #bd9b514a; border-radius:8px; background:#060b0e42; }
+#app #panelOverlay.utilities-mode .warehouse-pane-heading { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:9px; }
 #app #panelOverlay.utilities-mode .warehouse-pane-heading h3 { margin:0; color:#ead7a2; font:700 18px/1.3 var(--kaizoku-window-heading,Inter,system-ui,sans-serif); }
 #app #panelOverlay.utilities-mode .warehouse-capacity { color:#a9b0b7; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #app #panelOverlay.utilities-mode .warehouse-capacity b { color:#e9e6db; }
 #app #panelOverlay.utilities-mode .warehouse-capacity.is-full b { color:#e9ad80; }
-#app #panelOverlay.utilities-mode .warehouse-search { display:block; margin-bottom:13px; }
+#app #panelOverlay.utilities-mode .warehouse-search { display:block; margin-bottom:9px; }
 #app #panelOverlay.utilities-mode .warehouse-search input { box-sizing:border-box; width:100%; min-height:38px; margin:0; padding:8px 11px; border:1px solid #bfa15b45; border-radius:5px; background:#060b0e80; color:#eee9dd; font:400 13px/1.4 var(--glass-type,Inter,system-ui,sans-serif); color-scheme:dark; }
 #app #panelOverlay.utilities-mode .warehouse-search input::placeholder { color:#96a0a8; opacity:1; }
-#app #panelOverlay.utilities-mode .warehouse-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
-#app #panelOverlay.utilities-mode .warehouse-item { position:relative; display:grid; place-items:center; box-sizing:border-box; width:100%; min-width:0; aspect-ratio:1; padding:5px; overflow:hidden; border:2px solid #8a8979; border-radius:5px; background:#070c11d9; box-shadow:inset 0 0 0 1px #0009; cursor:pointer; }
+#app #panelOverlay.utilities-mode .warehouse-select-tools { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+#app #panelOverlay.utilities-mode .warehouse-select-tools button,
+#app #panelOverlay.utilities-mode .warehouse-help summary { box-sizing:border-box; min-height:36px; padding:6px 9px; border:1px solid #aa8d4f52; border-radius:4px; background:#27251a80; color:#e4ce96; font:600 11px/1.3 var(--glass-type,Inter,system-ui,sans-serif); letter-spacing:0; text-transform:none; touch-action:manipulation; }
+#app #panelOverlay.utilities-mode .warehouse-select-tools button:disabled { color:#8f9892; border-color:#6d705b54; cursor:default; }
+#app #panelOverlay.utilities-mode .warehouse-check { position:absolute; left:3px; bottom:3px; display:grid; place-items:center; width:16px; height:16px; border-radius:3px; background:#e4ce96; color:#201d14; font:800 12px/1 system-ui; pointer-events:none; }
+#app #panelOverlay.utilities-mode .warehouse-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; }
+#app #panelOverlay.utilities-mode .warehouse-item { position:relative; display:grid; place-items:center; box-sizing:border-box; width:100%; min-width:0; aspect-ratio:1; padding:4px; overflow:hidden; border:2px solid #8a8979; border-radius:5px; background:#070c11d9; box-shadow:inset 0 0 0 1px #0009; cursor:pointer; }
 #app #panelOverlay.utilities-mode .warehouse-item > .item-icon { display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; image-rendering:pixelated; }
 #app #panelOverlay.utilities-mode .warehouse-item.rarity-uncommon { border-color:#649e68; }
 #app #panelOverlay.utilities-mode .warehouse-item.rarity-rare { border-color:#6caed7; }
@@ -65,11 +81,11 @@
 #app #panelOverlay.utilities-mode .warehouse-pagination > div { display:flex; align-items:center; gap:8px; flex:none; font-variant-numeric:tabular-nums; }
 #app #panelOverlay.utilities-mode .warehouse-pagination button { width:30px; height:30px; padding:0; border:1px solid #aa8d4f52; border-radius:4px; background:#27251a80; color:#e6ce8d; font:500 22px/1 system-ui; cursor:pointer; }
 #app #panelOverlay.utilities-mode .warehouse-pagination button:disabled { color:#676d70; border-color:#6a6d6133; cursor:default; }
-#app #panelOverlay.utilities-mode .warehouse-selection { display:flex; align-items:center; gap:12px; min-height:77px; margin-top:12px; padding-top:13px; border-top:1px solid #ba9e542d; }
+#app #panelOverlay.utilities-mode .warehouse-selection { display:flex; align-items:center; gap:10px; min-height:62px; margin-top:10px; padding-top:10px; border-top:1px solid #ba9e542d; }
 #app #panelOverlay.utilities-mode .warehouse-selection-copy { flex:1; display:flex; flex-direction:column; gap:5px; min-width:0; }
 #app #panelOverlay.utilities-mode .warehouse-selection-copy > strong { overflow-wrap:anywhere; color:#e9e4d8; font-size:13px; font-weight:650; }
 #app #panelOverlay.utilities-mode .warehouse-selection-copy > span { color:#aab2ba; font-size:11px; }
-#app #panelOverlay.utilities-mode .warehouse-transfer.dialog-button { flex:none; min-height:40px; margin:0; padding:9px 13px; border:1px solid #c7aa61; border-image:none; border-radius:5px; background:linear-gradient(#473c23,#29261a); color:#f1dea6; box-shadow:inset 0 0 0 1px #c9a85520; font:700 13px/1.2 var(--glass-type,Inter,system-ui,sans-serif); letter-spacing:0; text-transform:none; touch-action:manipulation; }
+#app #panelOverlay.utilities-mode .warehouse-transfer.dialog-button { flex:none; min-height:44px; margin:0; padding:9px 13px; border:1px solid #c7aa61; border-image:none; border-radius:5px; background:linear-gradient(#473c23,#29261a); color:#f1dea6; box-shadow:inset 0 0 0 1px #c9a85520; font:700 13px/1.2 var(--glass-type,Inter,system-ui,sans-serif); letter-spacing:0; text-transform:none; touch-action:manipulation; }
 #app #panelOverlay.utilities-mode .warehouse-transfer.dialog-button:hover:not(:disabled) { background:#53472b; border-color:#ebcb80; }
 #app #panelOverlay.utilities-mode .warehouse-transfer.dialog-button:disabled { background:#262922; border-color:#6d705b54; color:#8f9892; cursor:not-allowed; }
 #app #panelOverlay.utilities-mode .warehouse-shell :focus-visible { outline:2px solid #f1d38b; outline-offset:3px; }
@@ -78,29 +94,37 @@
 #app #panelOverlay.utilities-mode .warehouse-full { margin:8px 0 0; }
 @media(max-width:760px){
   #panelOverlay.utilities-mode #dialogBody { padding:14px; }
-  #app #panelOverlay.utilities-mode .utilities-services { grid-template-columns:1fr; gap:11px; }
-  #app #panelOverlay.utilities-mode .utilities-service { display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px 14px; padding:15px; text-align:left; }
-  #app #panelOverlay.utilities-mode .utilities-service-art { width:64px; height:64px; grid-row:1 / 3; }
-  #app #panelOverlay.utilities-mode .utilities-service-art > img,#app #panelOverlay.utilities-mode .utilities-service-art > .utilities-strip { width:60px; height:60px; }
-  #app #panelOverlay.utilities-mode .utilities-service-copy { align-items:flex-start; gap:5px; }
+  #app #panelOverlay.utilities-mode #dialogBody:has(> .utilities-shell) { padding:12px; }
+  #app #panelOverlay.utilities-mode .utilities-service { min-height:96px; padding:12px; }
   #app #panelOverlay.utilities-mode .utilities-service-copy > strong { font-size:17px; }
-  #app #panelOverlay.utilities-mode .utilities-service-copy > span { font-size:12px; }
-  #app #panelOverlay.utilities-mode .utilities-service-copy > small { padding-top:1px; font-size:11px; }
-  #app #panelOverlay.utilities-mode .utilities-service-action { grid-column:2; padding:7px 9px; text-align:center; font-size:12px; }
   #app #panelOverlay.utilities-mode .utilities-inventory-note { flex-wrap:wrap; justify-content:flex-start; }
-  #app #panelOverlay.utilities-mode .warehouse-columns { grid-template-columns:1fr; gap:16px; }
-  #app #panelOverlay.utilities-mode .warehouse-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
-  #app #panelOverlay.utilities-mode .warehouse-pane { padding:12px; }
+  #app #panelOverlay.hud-density.utilities-mode #dialogBody:has(> .warehouse-shell) { padding:12px; }
+  #app #panelOverlay.utilities-mode .warehouse-topline { align-items:flex-start; }
+  #app #panelOverlay.utilities-mode .warehouse-topline > .utilities-intro { max-width:180px; font-size:12px; }
+  #app #panelOverlay.utilities-mode .warehouse-select-tools button,#app #panelOverlay.utilities-mode .warehouse-help summary { min-height:50px; }
+  #app #panelOverlay.utilities-mode .warehouse-columns { grid-template-columns:1fr; gap:10px; }
+  #app #panelOverlay.utilities-mode .warehouse-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+  #app #panelOverlay.utilities-mode .warehouse-pane { padding:10px; }
   #app #panelOverlay.utilities-mode .warehouse-item { padding:3px; }
-  #app #panelOverlay.utilities-mode .warehouse-selection { min-height:65px; }
+  #app #panelOverlay.utilities-mode .warehouse-selection { min-height:0; flex-wrap:nowrap; }
+  #app #panelOverlay.utilities-mode .warehouse-transfer.dialog-button { flex:0 0 115px; padding:8px; }
+  #app #panelOverlay.utilities-mode [data-warehouse-action="deposit"] { width:auto; max-width:130px; }
   #app #panelOverlay.hud-density #utilitiesBack { margin-right:6px; font-size:11px; padding:7px; }
 }
 @media(max-width:400px){
-  #app #panelOverlay.utilities-mode .warehouse-grid { gap:5px; }
   #app #panelOverlay.utilities-mode .warehouse-search input { font-size:16px; }
-  #app #panelOverlay.utilities-mode .utilities-inventory-note > span { margin-left:0; }
-  #app #panelOverlay.utilities-mode .utilities-service { padding:12px; grid-template-columns:55px minmax(0,1fr); }
-  #app #panelOverlay.utilities-mode .utilities-service-art,#app #panelOverlay.utilities-mode .utilities-service-art > img,#app #panelOverlay.utilities-mode .utilities-service-art > .utilities-strip { width:52px; height:52px; }
+}
+@media(max-width:350px){
+  #app #panelOverlay.utilities-mode .warehouse-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  #app #panelOverlay.utilities-mode .warehouse-topline { display:block; }
+  #app #panelOverlay.utilities-mode .warehouse-help summary { width:max-content; margin-top:6px; }
+  #app #panelOverlay.utilities-mode .warehouse-selection { flex-wrap:wrap; }
+  #app #panelOverlay.utilities-mode .warehouse-transfer.dialog-button { width:100%; flex-basis:100%; max-width:none; }
+}
+@media(min-width:600px) and (max-height:520px){
+  #app #panelOverlay.utilities-mode .utilities-service { min-height:76px; padding:8px 12px; }
+  #app #panelOverlay.utilities-mode .utilities-service-copy { gap:2px; }
+  #app #panelOverlay.utilities-mode .utilities-service-copy > strong { font-size:17px; }
 }
 
 @media(max-width:520px){

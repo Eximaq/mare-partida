@@ -29,7 +29,7 @@ const commandEnvelope = {
   control: renewControlSchema,
 };
 import {partyActions} from './party.js';
-import {crewActions,crewAppearancePayload,crewCreatePayload,crewFacilities,crewProfessions,crewRecruitmentPayload} from './crew.js';
+import {crewActions,crewAppearancePayload,crewCreatePayload,crewFacilities,crewFlagPayload,crewProfessions,crewRecruitmentPayload,crewRenamePayload} from './crew.js';
 const inviteTarget = z.union([z.strictObject({targetId:z.uuid()}),z.strictObject({name:z.string().trim().min(1).max(40)})]);
 const socialActions = ['friend.request','friend.respond','friend.cancel','friend.remove','contact.block','message.send','message.read',
  'mail.read','mail.claim','mail.claim-all','mail.archive','mail.archive-claimed',
@@ -77,6 +77,8 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('trade.cancel'),payload:z.strictObject({tradeId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('market.execute'),payload:marketPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.create'),payload:crewCreatePayload}),
+ z.strictObject({...commandEnvelope,action:z.literal('crew.rename'),payload:crewRenamePayload}),
+ z.strictObject({...commandEnvelope,action:z.literal('crew.flag'),payload:crewFlagPayload}),
  z.strictObject({...commandEnvelope,action:z.enum(['crew.join','crew.apply']),payload:z.strictObject({crewId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.invite'),payload:inviteTarget}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.respond'),payload:z.strictObject({requestId:z.uuid(),accept:z.boolean()})}),
@@ -135,10 +137,15 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal("equipment.unequip"),payload:z.strictObject({slot:equipmentSlotSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.initialize'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.buy-coby'),payload:z.strictObject({})}),
- z.strictObject({...commandEnvelope,action:z.literal('potions.buy'),payload:z.strictObject({kind:z.enum(['health','mana']).optional(),quantity:z.number().int().min(1).max(99).optional()})}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.buy-transfer-medal'),payload:z.strictObject({})}),
+ z.strictObject({...commandEnvelope,action:z.literal('potions.buy'),payload:z.strictObject({kind:z.enum(['health','mana']).optional(),quantity:z.number().int().min(1).max(9999).optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('potions.use'),payload:z.strictObject({kind:z.enum(['health','mana']).optional()})}),
  z.strictObject({...commandEnvelope,action:z.enum(['items.equip','items.sell']),payload:z.strictObject({itemId:instanceIdSchema})}),
- z.strictObject({...commandEnvelope,action:z.enum(['items.store','items.withdraw']),payload:z.strictObject({itemId:instanceIdSchema})}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.store'),payload:z.union([
+  z.strictObject({itemId:instanceIdSchema}),
+  z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(ORIGINAL_INVENTORY_CAPACITY).refine(ids=>new Set(ids).size===ids.length)}),
+ ])}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.withdraw'),payload:z.strictObject({itemId:instanceIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.unequip'),payload:z.strictObject({slot:originalSlotSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock'),payload:z.strictObject({itemId:instanceIdSchema,locked:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('forge.execute'),payload:z.strictObject({operation:forgeOperationSchema})}),

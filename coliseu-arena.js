@@ -132,6 +132,8 @@
     const cancelFrame=options.cancelFrame||root.cancelAnimationFrame?.bind(root);
     const loadMap=options.loadMap||(()=>root.MareDressrosaColosseum?.load());
     let battle=null,renderer=null,layout=null,doll=null,frameHandle=null,lastTime=null,elapsedMs=0,speed=1,lastSample=null;
+    let living=null,environmentMap=null,lastEnvironmentSeconds=null;
+    const actorLabels=[];
     const fruitStates=new Map();let fruitClock=-Infinity;
     let ready=false,loading=false,playing=false,error=null,disposed=false,generation=0,ended=false,painted=0,notificationAt=-Infinity;
     const snapshot=()=>({ready,loading,playing,error,elapsedMs,durationMs:battle?.durationMs||0,speed,
@@ -178,6 +180,10 @@
       if(drawn&&actor.hp>0)root.MareFruitBodyAura?.draw(ctx,actor.fruitId,hero.x,hero.y,sample.elapsedMs/1000,
         clamp(height/96,.65,2.5),body,{reduced:!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches});
       ctx.restore();
+      actorLabels.push({actor,drawn,height});return drawn;
+    }
+    function paintActorLabel({actor,drawn,height},sample){
+      const hero=actor.hero;
       const color=({pirate:'#ff7979',marine:'#7abbff',revolutionary:'#78dca2',government:'#e9e7dc'})[actor.factionId]||'#e4ce96';
       const other=sample.actors.find(a=>a.id!==actor.id),distance=other?Math.abs(hero.x-other.hero.x):Infinity;
       const side=other&&(hero.x!==other.hero.x?hero.x<other.hero.x:sample.actors[0].id===actor.id)?-1:1;
@@ -189,7 +195,7 @@
       ctx.fillStyle=color;ctx.strokeText(actor.name||'Gladiador',labelX,barY-9,140);ctx.fillText(actor.name||'Gladiador',labelX,barY-9,140);
       if(!drawn||actor.hp<=0){const label=actor.hp<=0?'K.O.':'Carregando aparência';
         ctx.font='bold 14px sans-serif';ctx.strokeText(label,hero.x,hero.y-30);ctx.fillText(label,hero.x,hero.y-30);}
-      ctx.restore();return drawn;
+      ctx.restore();
     }
     function paintImpacts(sample,scale=1){
       const lanes=new Map();
@@ -258,21 +264,32 @@
       const viewport=size(),sample=sampleReplay(battle,elapsedMs);lastSample=sample;
       if(sample.elapsedMs<fruitClock)fruitStates.clear();fruitClock=sample.elapsedMs;
       const cam=cameraFor(layout,viewport,sample.actors);
+      const seconds=elapsedMs/1000,dt=lastEnvironmentSeconds===null?0:clamp(seconds-lastEnvironmentSeconds,0,.1);
+      lastEnvironmentSeconds=seconds;
+      living??=root.MareWorldDetailLoader?.createScene({audio:false,actors:false,wind:false});
+      living?.update(environmentMap,dt,{seconds,paused:!playing,hidden:!!document?.hidden,
+        reduced:!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,combat:true,quality:'low',
+        camera:cam,width:cam.width,height:cam.height,actorCount:sample.actors.length});
       ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);
       ctx.fillStyle='#111c21';ctx.fillRect(0,0,viewport.width,viewport.height);
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       renderer.ground(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
+      living?.ground(ctx,environmentMap,cam,cam.width,cam.height);
       paintFruitEffects(sample,'back');
       const entries=(renderer.props?.()||[]).map(prop=>({base:prop.base??prop.y+prop.h,prop}));
       for(const actor of sample.actors)entries.push({base:actor.hero.y,actor});
-      entries.sort((a,b)=>a.base-b.base);painted=0;
+      entries.sort((a,b)=>a.base-b.base);painted=0;actorLabels.length=0;
       for(const entry of entries){
         if(entry.prop)renderer.prop(ctx,entry.prop,elapsedMs/1000,!playing);
         else if(paintActor(entry.actor,sample))painted++;
       }
+      renderer.foreground?.(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
+      living?.lighting(ctx,environmentMap,cam,cam.width,cam.height);
+      living?.foreground(ctx,environmentMap,cam,cam.width,cam.height);
+      for(const label of actorLabels)paintActorLabel(label,sample);
       paintFruitEffects(sample,'front');
       paintImpacts(sample,cam.scale);
-      renderer.foreground?.(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);ctx.restore();
+      ctx.restore();living?.presented();
       return sample;
     }
     function tick(now){
@@ -288,6 +305,7 @@
       if(disposed)throw Error('Visualizador do Coliseu descartado.');
       validateReplay(replay);const token=++generation;
       cancel();playing=false;ready=false;loading=true;error=null;elapsedMs=0;ended=false;painted=0;lastSample=null;
+      lastEnvironmentSeconds=null;
       fruitStates.clear();fruitClock=-Infinity;
       renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());
       battle=structuredClone(replay);notify();
@@ -348,7 +366,7 @@
           }
         }
         if(disposed||generation!==token){stage.dispose?.();return false;}
-        renderer=stage;layout=bundle.layout;ready=true;loading=false;draw();notify();return true;
+        renderer=stage;layout=bundle.layout;environmentMap={...layout,id:MAP_ID};ready=true;loading=false;draw();notify();return true;
       }catch(failure){
         stage?.dispose?.();if(disposed||generation!==token)return false;
         renderer=null;loading=false;error=failure?.message||'Não foi possível carregar o combate.';notify();throw failure;
@@ -367,7 +385,7 @@
       if(disposed)return;disposed=true;generation++;cancel();playing=false;ready=false;loading=false;
       observer?.disconnect();document?.removeEventListener?.('visibilitychange',visibility);root.removeEventListener?.('resize',resize);
       renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());doll?.clearWorldVisual?.();doll=null;battle=null;lastSample=null;
-      fruitStates.clear();
+      fruitStates.clear();actorLabels.length=0;living?.dispose();living=null;environmentMap=null;
       ctx.clearRect(0,0,canvas.width,canvas.height);notify();
     }
     return {load,play,pause,seek,setSpeed,dispose,snapshot,draw};

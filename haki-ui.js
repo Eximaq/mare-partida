@@ -2,7 +2,8 @@
 ((root)=>{
  const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const P=()=>root.MareHakiProgression;
- const icon=id=>`<img class="haki-icon" src="${id==='book'?'assets/ui/items-hd/book.png?v=20261031-refine':'assets/haki/mastery/'+id+'.png'}" alt="" draggable="false">`;
+ const itemIds={book:61,'fragment-armament':100,'fragment-observation':101,'fragment-conqueror':102};
+ const icon=id=>{const legacy=id==='book'?'assets/ui/items-hd/book.png?v=20261031-refine':'assets/haki/mastery/'+id+'.png',source=Object.hasOwn(itemIds,id)?root.MareItemArt?.path({id:itemIds[id]})||legacy:legacy;return `<img class="haki-icon" src="${source}" alt="" draggable="false">`;};
  const labels={physicalBonus:'Ataque físico (passivo)',elementalBonus:'Ataque elemental (passivo)',defenseBonus:'Defesa (passivo)',penetrationBonus:'Penetração sobre a margem (passivo)',accuracyBonus:'Precisão sobre a margem (passivo)',evasionBonus:'Esquiva sobre a margem (passivo)',penetration:'Penetração física',defense:'Defesa',accuracy:'Precisão',evasion:'Esquiva',stun:'Atordoamento em comuns',bossReduction:'Redução ATQ/DEF de chefes',bossDuration:'Duração em chefes',radius:'Alcance'};
  const value=(key,n)=>key==='radius'?Math.round(n)+' px':['stun','bossDuration'].includes(key)?Number(n.toFixed(2))+' s':'+'+Number((n*100).toFixed(2))+(key.endsWith('Bonus')||key==='defense'||key==='bossReduction'?'%':' pp');
  const effectRows=(node,rank)=>Object.entries(node.effects).map(([key,n])=>`<li><span>${labels[key]}</span><b>${value(key,n*rank/node.max)}</b></li>`).join('');

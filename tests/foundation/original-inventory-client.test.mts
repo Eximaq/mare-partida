@@ -84,6 +84,8 @@ test("native online inventory projects only server instances and never aliases s
 test("client economic intents allow original actions and reject client-supplied prices, stats and RNG", () => {
   for (const [action, payload] of [
     ["items.initialize", {}],
+    ["items.buy-transfer-medal", {}],
+    ["forge.execute", {operation:{type:"transfer",itemId:"source",targetItemId:"target",medalItemId:"medal",expectedSeq:0}}],
     ["items.equip", { itemId: "server-instance" }],
     ["items.unequip", { slot: "boots" }],
     ["items.lock", { itemId: "server-instance", locked: true }],
@@ -106,7 +108,11 @@ test("client economic intents allow original actions and reject client-supplied 
     assert.equal(validIntent(action, payload), true);
   for (const [action, payload] of [
     ["potions.buy", { price: 0 }],
-    ["potions.buy", { kind: "mana", quantity: 100 }],
+    ["items.buy-transfer-medal", {price:0}],
+    ["items.buy-transfer-medal", {quantity:2}],
+    ["forge.execute", {operation:{type:"transfer",itemId:"source",targetItemId:"target",expectedSeq:0}}],
+    ["forge.execute", {operation:{type:"transfer",itemId:"source",targetItemId:"target",medalItemId:"medal",expectedSeq:0,cost:0}}],
+    ["potions.buy", { kind: "mana", quantity: 10000 }],
     ["potions.use", { kind: "mana", quantity: 2 }],
     ["items.equip", { itemId: "x", attack: 999 }],
     ["items.sell", { itemId: "x", ownerId: "other" }],

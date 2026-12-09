@@ -75,6 +75,48 @@ test('persistence failure leaves both containers unchanged',()=>{
   }
 });
 
+test('batch deposit moves every selected instance together and preserves the exact items after reload',()=>{
+  const W=warehouse(),state=seed();state.inventory.push(item('stack',{def:258,qty:42}),item('leave'));
+  const before=structuredClone(state);let saved,commits=0;
+  const result=W.transfer(state,'deposit',['bag','stack'],{commit:next=>{commits++;saved=JSON.stringify(next);}});
+  assert.equal(result.ok,true);assert.equal(commits,1);assert.deepEqual(state,before);
+  assert.deepEqual(result.state.inventory,[before.inventory[2]]);
+  assert.deepEqual(result.state.warehouse,before.inventory.slice(0,2));
+  assert.deepEqual(W.migrate(JSON.parse(saved)),result.state);
+  assert.equal(W.transfer(result.state,'deposit',['bag','stack']).ok,false);
+});
+
+test('batch deposit is atomic when capacity, any selected item or saving prevents the transfer',()=>{
+  const W=warehouse();
+  for(const [change,ids,error] of [
+    [state=>{state.warehouse=fillers(299,'stored');},['bag','second'],'warehouse_full'],
+    [()=>{},['bag','missing'],'item_not_found'],
+    [()=>{},['bag','equipped'],'item_equipped'],
+    [state=>{state.inventory[1].reserved=true;},['bag','second'],'trade_item_reserved'],
+    [state=>{state.inventory[1].boundToCharacter='other';},['bag','second'],'item_bound'],
+    [()=>{},['bag','bag'],'warehouse_duplicate_item'],
+    [()=>{},[],'invalid_command'],
+  ]){
+    const state=seed();state.inventory.push(item('second'));change(state);const before=structuredClone(state);let commits=0;
+    const result=W.transfer(state,'deposit',ids,{commit:()=>commits++});
+    assert.equal(result.error,error);assert.deepEqual(state,before);assert.equal(commits,0);
+  }
+  for(const commit of [()=>false,()=>{throw Error('quota');}]){
+    const state=seed();state.inventory.push(item('second'));const before=structuredClone(state);
+    const result=W.transfer(state,'deposit',['bag','second'],{commit});
+    assert.equal(result.error,'warehouse_save_failed');assert.deepEqual(state,before);
+  }
+});
+
+test('warehouse batch intent accepts unique IDs without client supplied quantities or item data',()=>{
+  assert.equal(validIntent('items.store',{itemIds:['one','two']}),true);
+  assert.equal(validIntent('items.store',{itemIds:Array.from({length:250},(_,n)=>'item-'+n)}),true);
+  for(const payload of [{itemIds:[]},{itemIds:['one','one']},{itemIds:['']},{itemIds:['one'],itemId:'one'},
+    {itemIds:['one'],quantity:2},{itemIds:['one'],capacity:999},{itemIds:Array.from({length:251},(_,n)=>'item-'+n)}]){
+    assert.equal(validIntent('items.store',payload),false);
+  }
+});
+
 test('warehouse intents accept owned item IDs only and reject forged quantities and contents',()=>{
   for(const action of ['items.store','items.withdraw']){
     assert.equal(validIntent(action,{itemId:'owned-item'}),true);
@@ -112,8 +154,10 @@ test('online warehouse handler submits an intent and never moves items before co
   vm.runInNewContext(source.slice(start,end)+';globalThis.transfer=transferWarehouseItem;',box);
   assert.equal(await box.transfer('deposit','bag'),false);assert.deepEqual(state,before);assert.equal(box.warehouseTransferBusy,false);
   assert.equal(calls.length,1);assert.equal(calls[0][0],'items.store');assert.equal(calls[0][1].itemId,'bag');
+  assert.equal(await box.transfer('deposit',['bag','second']),false);assert.deepEqual(state,before);
+  assert.equal(calls.length,2);assert.equal(calls[1][0],'items.store');assert.deepEqual(Array.from(calls[1][1].itemIds),['bag','second']);
   box.ONLINE_GAME.pending={requestId:'waiting'};
-  assert.equal(await box.transfer('deposit','bag'),false);assert.equal(calls.length,1);
+  assert.equal(await box.transfer('deposit','bag'),false);assert.equal(calls.length,2);
 });
 
 test('unequipping a visual can use inventory slots 121 through 250 but cannot overflow',()=>{

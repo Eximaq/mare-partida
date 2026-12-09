@@ -6,7 +6,8 @@
    health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:35,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
    mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:35,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
  });
- const potionRules=Object.freeze({restorePercent:25,cooldownMs:3000,maxPurchase:99,maxStock:1000000000,merchantReach:80});
+ const potionRules=Object.freeze({restorePercent:25,cooldownMs:9000,dungeonCooldownMs:15000,maxPurchase:9999,maxStock:1000000000,merchantReach:80});
+ const potionCooldownMs=mode=>mode==='boss-dungeon'?potionRules.dungeonCooldownMs:potionRules.cooldownMs;
  const potionRecovery=max=>Math.round(max*potionRules.restorePercent/100);
  const potionControls=Object.freeze({
    health:Object.freeze({enabled:'autoHealthPotion',percent:'healthPotionPercent',initial:40}),
@@ -1276,7 +1277,11 @@
     {id:'daily-equipment-box',name:'Caixa de Equipamento Aleatório',kind:'equipment-box',equipmentRarities:['common','uncommon','rare'],slot:'consumable',stackLimit:99999,rarity:'rare',attack:0,defense:0,hp:0,icon_path:'assets/ui/boss-dungeons/reward-chest.png',description:'Entrega um equipamento Comum, Incomum ou Raro no nível atual do personagem ao abrir.'},
     {id:'daily-epic-equipment-box',name:'Caixa de Equipamento Épico Aleatório',kind:'equipment-box',equipmentRarities:['epic'],slot:'consumable',stackLimit:99999,rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/boss-dungeons/reward-chest.png',description:'Entrega um equipamento Épico no nível atual do personagem ao abrir.'},
   ); // Append only: daily-login and forge consumables occupy indices 255–260.
+  itemDefs.push({id:MareForge.transferMedal.itemId,name:MareForge.transferMedal.name,kind:'forge-transfer',
+    slot:'consumable',stackLimit:99999,rarity:'rare',attack:0,defense:0,hp:0,
+    icon_path:MareForge.transferMedal.iconPath,
+    description:'Consumida para transferir o fortalecimento entre equipamentos da mesma família na Forja das Correntes. Uma medalha por transferência.'}); // Append only: index 261.
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
- const api={create,potions,potionRules,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
+ const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -22,9 +22,14 @@ const root=path.resolve(__dirname,'..');
    g.inventory=kinds.map(key=>({id:key,def:q.defs.findIndex(d=>d.id===key),qty:key.includes('star')||key.includes('anchor')?2:1,level:1,plus:0,locked:false,origin:'Login diário',...(key.includes('star')||key.includes('anchor')?{binding:'character',boundToCharacter:g.characterId}:{})}));
    q.ui.itemId=weapon.id;q.openPanel('forge');
   });
-  await page.locator('.forge-booster-help summary').first().focus();await page.keyboard.press('Space');
-  assert.equal(await page.locator('.forge-booster-help').first().getAttribute('open'),'','Space opens help in the real game');
-  await page.keyboard.press('Space');
+  const boosterHelp=page.locator('.forge-booster-help[data-hud-help]').first();
+  await boosterHelp.focus();await page.keyboard.press('Space');
+  assert.equal(await boosterHelp.getAttribute('aria-expanded'),'true','Space opens help in the real game');
+  assert.equal(await page.locator('#hudContextHelp').isVisible(),true,'Booster explanation is visible above the forge');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#hudContextHelp').isVisible(),false,'Escape closes only the explanation');
+  assert.equal(await boosterHelp.evaluate(e=>e===document.activeElement),true,'Closing help restores its trigger focus');
+  assert.equal(await page.locator('#panelOverlay').isVisible(),true,'The forge stays open after closing its help');
   await page.locator('[data-forge-booster=success]').focus();await page.keyboard.press('Space');
   assert.equal(await page.locator('[data-forge-booster=success]').getAttribute('aria-pressed'),'true','Space selects the consumable without a game shortcut');
   await page.locator('[data-forge-booster=protection]').click();
@@ -61,7 +66,7 @@ const root=path.resolve(__dirname,'..');
   // Use the actual referral and offer-dock functions, with transport isolated.
   const source=await fs.readFile(path.join(root,'apps/account-client/game-ui.js'),'utf8');
   const start=source.indexOf('  function mountOfferDock('),end=source.indexOf('  function mountBetaAnnouncement(',start);
-  await page.addScriptTag({content:'(()=>{const labels={};'+source.slice(start,end)+';window.__mountRewardDock=mountOfferDock;window.__mountReferrals=mountReferrals;})();'});
+  await page.addScriptTag({content:'(()=>{const root=globalThis,labels={};'+source.slice(start,end)+';window.__mountRewardDock=mountOfferDock;window.__mountReferrals=mountReferrals;})();'});
   await page.evaluate(()=>{
    const listeners=new Set(),snapshot=MareDailyLogin.snapshot(Date.parse('2026-12-09T18:00:00Z'),[{dayKey:'2026-12-07',claimed:true},{dayKey:'2026-12-08',claimed:true},{dayKey:'2026-12-09',playedMs:10800000}]);
    window.__dailyClient={available:true,controlled:true,busy:false,pending:null,data:{character:{id:__rewardQA.game.characterId},online:{dailyLogin:snapshot}},subscribe(fn){listeners.add(fn);fn();return()=>listeners.delete(fn);},async read(){for(const fn of listeners)fn();},async api(){return {registered:0,qualified:0,claimed:[],link:'https://example.invalid/referral'};},async command(){throw Error('No live daily claims in visual QA');}};

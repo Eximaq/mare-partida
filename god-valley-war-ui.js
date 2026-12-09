@@ -44,7 +44,7 @@
   else if(event?.status==='finished')reason='A edição de hoje foi encerrada.';
   else if(!registration)reason='Inscrições encerradas. Aguarde a próxima edição.';
   else if(!registered&&!serverAllowsRegistration)reason='Inscrição indisponível. Atualize a sala e tente novamente.';
-  const products=(data?.shop??[]).filter(p=>Object.hasOwn(assets,p?.branch)&&Number.isSafeInteger(p.price)&&p.price>0).map(p=>({...p,canBuy:allowed&&coins>=p.price,art:assets[p.branch]}));
+  const products=(data?.shop??[]).filter(p=>Object.hasOwn(assets,p?.branch)&&Number.isSafeInteger(p.price)&&p.price>0).map(p=>({...p,canBuy:allowed&&coins>=p.price,art:root.MareItemArt?.path({id:p.branch==='armament'?100:101})||assets[p.branch]}));
   return {available,event,roster,own,registered,coins,products,reason,limit,capacity,roomIndex,roomCount,roomLabel,total:roster.reduce((sum,f)=>sum+f.count,0),
    canRegister:allowed&&serverAllowsRegistration&&!dailyParticipationLocked&&registration&&!registered&&!participated&&!!own&&own.count<limit&&inLobby,
    canUnregister:allowed&&registration&&registered,

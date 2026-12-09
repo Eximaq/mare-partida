@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'voyage-ui.js'
+      - 'loot-automation.js'
+      - 'loot-automation-ui.js'
       - 'voyage-hd.css'
       - 'hud-glass.css'
       - 'archipelago.js'
@@ -16,6 +18,9 @@ on:
       - 'tools/build_pages.py'
       - 'assets/ui/voyage-hd/**'
       - 'tests/voyage*'
+      - 'tests/loot-automation*'
+      - 'tests/hunt-loot-client.test.cjs'
+      - 'tests/ui-shortcut-toggle.test.cjs'
       - 'tests/prison*'
       - 'tests/impel*'
       - '.github/workflows/voyage-hd.yml'
@@ -51,6 +56,10 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.56.1
           bash tools/install_ci_chromium.sh npx playwright
           mkdir -p "$MARE_QA_DIR"
+      - name: Filtros de saque e atalhos no navegador
+        run: |
+          node --test tests/loot-automation.test.cjs tests/hunt-loot-client.test.cjs tests/ui-shortcut-toggle.test.cjs
+          node tests/loot-automation-browser.cjs
       - name: Catálogo, encontros e componentes
         run: |
           node --test tests/archipelago.test.cjs tests/alubarna.test.cjs tests/prison-system.test.cjs tests/prison-encounter.test.cjs tests/impel-down-live.test.cjs tests/impel-down-map.test.cjs tests/voyage-ui.test.cjs tests/modes-quick-menu.test.cjs tests/ui-system.test.cjs tests/performance-map-loading.test.cjs tests/performance-preparation.test.cjs tests/current-player-sprites.test.cjs tests/current-player-release.test.cjs

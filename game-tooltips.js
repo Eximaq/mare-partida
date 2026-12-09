@@ -59,14 +59,14 @@
     function place(x,y){const gap=16,margin=8,scale=root.MareUI?.hudScaleFor?.(node)||1;node.style.left='0px';node.style.top='0px';const box=node.getBoundingClientRect();let left=x+gap,top=y+gap;if(left+box.width>innerWidth-margin)left=x-box.width-gap;if(top+box.height>innerHeight-margin)top=y-box.height-gap;node.style.left=`${Math.max(margin,Math.min(left,innerWidth-box.width-margin))/scale}px`;node.style.top=`${Math.max(margin,Math.min(top,innerHeight-box.height-margin))/scale}px`;}
     function show(element,event){const data=resolve(element);if(!data){hide();return;}target=element;node.classList.toggle('game-tooltip-compact',data.kind==='help'&&data.compact===true);node.innerHTML=data.kind==='compendium'?compendiumHTML(data.fruit):data.kind==='help'?helpHTML(data):data.kind==='skill'?skillHTML(data.skill):itemHTML(data.item,data.equipped);node.classList.remove('hidden');root.MareUI?.inspectImages(node);element.setAttribute('aria-describedby','gameTooltip');const rect=element.getBoundingClientRect();place(event?.clientX??rect.right,event?.clientY??rect.top);}
     function hide(){if(target)target.removeAttribute('aria-describedby');target=null;node.classList.add('hidden');}
-    const selector='[data-social-item], [data-profile-slot], [data-compendium-fruit], [data-studio-help], [data-kairoseki-help], [data-voyage-xp-help],[data-forge-piece], [data-item], [data-inv-slot], [data-talent-select], [data-haki-toggle], [data-haki-cast], #skill1, #skill2, #skill3, #classSkill1, #classSkill2, #zoanTransform';
+    const selector='[data-market-item], [data-social-item], [data-profile-slot], [data-compendium-fruit], [data-studio-help], [data-kairoseki-help], [data-voyage-xp-help],[data-forge-piece], [data-item], [data-inv-slot], [data-talent-select], [data-haki-toggle], [data-haki-cast], #skill1, #skill2, #skill3, #classSkill1, #classSkill2, #zoanTransform';
     document.addEventListener('pointerover',event=>{const element=event.target.closest?.(selector);if(element&&element!==target)show(element,event);});
     document.addEventListener('pointermove',event=>{if(target){if(!target.isConnected){hide();return;}place(event.clientX,event.clientY);}});
     document.addEventListener('pointerout',event=>{if(target&&event.target.closest?.(selector)===target&&!target.contains(event.relatedTarget))hide();});
     document.addEventListener('focusin',event=>{const element=event.target.closest?.(selector);if(element)show(element);});
     document.addEventListener('focusout',event=>{if(event.target===target)hide();});
     const touchDetails='[data-studio-help],[data-social-profile-item],[data-kairoseki-help],[data-voyage-xp-help],[data-forge-piece]';
-    window.addEventListener('keydown',event=>{if(event.key==='Escape'&&target?.matches(touchDetails)){hide();event.preventDefault();event.stopImmediatePropagation();}},true);
+    window.addEventListener('keydown',event=>{if(event.key==='Escape'&&target?.matches(touchDetails+', [data-market-item]')){hide();event.preventDefault();event.stopImmediatePropagation();}},true);
     document.addEventListener('click',event=>{const element=event.target.closest?.(touchDetails);if(element)show(element);else if(target?.matches(touchDetails))hide();});
     document.addEventListener('scroll',event=>{
       if(!target)return;

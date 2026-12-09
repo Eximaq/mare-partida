@@ -11,7 +11,7 @@ test('56 append-only universal definitions preserve every previous item and the 
  for(const [n,r]of map.entries()){
   const d=catalog.items[r.id];assert.equal(d.name,r.nome);assert.equal(d.slot,r.slot);assert.equal(d.rarity,r.raridadeJogo);assert.equal(d.fixedRarity,true);assert.equal(d.type,undefined,'universal, without a class restriction');assert.equal(d.setBonus,undefined);
   assert(r.arquivo.includes('/')&&r.referencia.file.endsWith(r.arquivo));assert.equal(hash(read(r.referencia.file)),r.referencia.sha256);assert.equal(hash(read(r.icone.file)),r.icone.sha256);
-  assert.equal(art.path(r.id,d).split('?')[0],r.icone.file);assert.equal(d.icon_path,r.icone.file);assert.equal(r.raridadeJogo,['rare','rare','rare','epic','epic','epic','legendary','supreme'][Math.floor(n/7)]);
+  assert.equal(art.path(r.id,d),`assets/ui/items-approved/item-${r.id}.png`);assert.equal(d.icon_path,r.icone.file);assert.equal(r.raridadeJogo,['rare','rare','rare','epic','epic','epic','legendary','supreme'][Math.floor(n/7)]);
   const item=forge.normalizeItem({id:'equipment56-'+r.id,def:r.id,rarity:r.raridadeJogo,level:1,plus:0},catalog.items,()=>.4);assert.deepEqual(forge.normalizeItem(JSON.parse(JSON.stringify(item)),catalog.items),item,'save/reload preserves native equipment fields');assert(forge.itemStats(item,catalog.items).hp>0);
  }
 });

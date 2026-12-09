@@ -60,9 +60,10 @@ test('Conchas reports the supplied XP rate with contextual help and keeps the tr
  assert.match(reduced,/data-reduced="true"[^>]*>.*data-voyage-xp-help[^>]*metade.*<strong>50%<\/strong>/);
  assert.match(U.voyage({...props,huntXpMultiplier:1}).body,/data-reduced="false"[^>]*>.*<strong>100%<\/strong>/);
  assert.doesNotMatch(U.voyage({...props,canTravel:false,huntXpMultiplier:1}).body,/data-voyage-xp-help/);
- assert.doesNotMatch(reduced,/Fragmentos de Akuma/);
- assert.match(U.voyage({...props,selected:A.get('loguetown')}).body,/Fragmentos de Akuma<small>Rank D</);
- assert.match(U.voyage({...props,selected:A.get('enies-lobby-02')}).body,/Fragmentos de Akuma<small>Ranks D e C</);
+ assert.match(reduced,/Fragmentos de Akuma<small>Rank E</);
+ assert.match(U.voyage({...props,selected:A.get('dawn')}).body,/Fragmentos de Akuma<small>Rank E</);
+ assert.match(U.voyage({...props,selected:A.get('loguetown')}).body,/Fragmentos de Akuma<small>Ranks E e D</);
+ assert.match(U.voyage({...props,selected:A.get('enies-lobby-02')}).body,/Fragmentos de Akuma<small>Ranks E, D e C</);
 });
 test('prison art and identity belong to the supplied confirmed encounter',()=>{
  const game={impelDown:{cleared:4,claimed:[]}};
