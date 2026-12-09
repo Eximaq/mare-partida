@@ -119,7 +119,7 @@ test('XP migration returns legacy listings, refunds both currencies, releases tr
    const historical=await publish(sold,'berry','direct');
    const completed=await command(b.id,{kind:'market_buy',listingId:historical.listingId,version:1,amount:100});
    const sales=[await publish(berry),await publish(kairoseki,'kairoseki')];
-   const offers=[];
+   const offers:Array<{proposalId:string;proposalVersion:number}>=[];
    for(const listing of sales)offers.push(await command(b.id,{kind:'market_offer',listingId:listing.listingId,version:1,amount:300}));
    const trade=randomUUID();
    await pool.query("INSERT INTO mare_game.social_trades(id,initiator_id,target_id,status,expires_at) VALUES($1,$2,$3,'active',clock_timestamp()+interval '5 minutes')",[trade,a.id,b.id]);
@@ -130,7 +130,7 @@ test('XP migration returns legacy listings, refunds both currencies, releases tr
    await asRuntime(f,async(_service,runtime)=>{
     const client=await runtime.connect();
     try{
-    const offer=await b.prepare('market.execute',{kind:'market_offer',listingId:sales[0].listingId,version:1,amount:301,proposalId:offers[0].proposalId,proposalVersion:offers[0].proposalVersion});
+    const offer=await b.prepare('market.execute',{kind:'market_offer',listingId:sales[0].listingId,version:1,amount:301,proposalId:offers[0]!.proposalId,proposalVersion:offers[0]!.proposalVersion});
     await assert.rejects(executeMarket(client,b.id,offer as Extract<CharacterCommand,{action:'market.execute'}>),{code:'market_item_untradable'},'runtime rechecks legacy escrow against the current catalog');
     }finally{client.release();}
    });
