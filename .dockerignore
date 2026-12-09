@@ -22,6 +22,7 @@
 !character-catalog.js
 !attribute-rules.js
 !inventory-batch.js
+!loot-automation.js
 !character-system.js
 !item-catalog.js
 !reward-items.js

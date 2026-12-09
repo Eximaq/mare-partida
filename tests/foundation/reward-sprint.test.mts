@@ -48,7 +48,10 @@ test('one tradable Rank C goes to the existing Correio with a full bag',async()=
  const equipment=Object.fromEntries(originalSlotSchema.options.map(slot=>[slot,null]));
  const client={query:async(sql:string,args:unknown[]=[]):Promise<{rows:unknown[];rowCount?:number}>=>{
   if(sql.includes('SELECT i.inventory'))return {rows:[{inventory:stock,equipment,materials:0,potions:0,forge_seq:0,forge_history:[]}]};
-  if(sql.includes('SELECT class_id,faction_id'))return {rows:[{class_id:'sword',faction_id:'pirate'}]};
+  if(sql==='SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1'){
+   assert.deepEqual(args,[id]);
+   return {rows:[{class_id:'sword',faction_id:'pirate',preferences:{}}]};
+  }
   if(sql.includes('to_regprocedure'))return {rows:[{present:false}]};
   if(sql.includes("to_regclass('mare_game.kingdom_war_grants')"))return {rows:[{present:false}]};
   if(sql.includes('false drop, false vip'))return {rows:[{xp:0,drop:false,vip:false}]};

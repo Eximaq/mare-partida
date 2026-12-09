@@ -202,6 +202,43 @@
 #app #panelOverlay.voyage-hd-mode .dungeon-details{overflow:hidden;box-sizing:border-box}
 #app #panelOverlay.voyage-hd-mode .voyage-detail-scroll{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:auto;padding-right:2px}
 #app #panelOverlay.voyage-hd-mode .dungeon-travel{margin-top:8px}
+/* Loot preferences share the destination footer and the existing potion gear. */
+#app #panelOverlay.voyage-hd-mode .voyage-destination-panel{position:relative}
+#app #panelOverlay.voyage-hd-mode .voyage-destination-actions{display:flex;align-items:stretch;gap:8px;flex:none;margin-top:8px;min-width:0}
+#app #panelOverlay.voyage-hd-mode .voyage-destination-actions .dungeon-travel{flex:1;min-width:0;width:auto;margin-top:0;overflow-wrap:anywhere}
+#app #panelOverlay.voyage-hd-mode .voyage-loot-toggle{position:relative;flex:0 0 48px;min-width:48px;min-height:48px;border:1px solid var(--rpg-brass);border-radius:5px;background:var(--rpg-recess);color:var(--rpg-paper);font:30px/1 'Segoe UI Symbol',sans-serif;box-shadow:var(--rpg-inset)}
+#app #panelOverlay.voyage-hd-mode .voyage-loot-toggle:hover,#app #panelOverlay.voyage-hd-mode .voyage-loot-toggle[aria-expanded=true]{background:var(--rpg-wood);border-color:var(--rpg-focus)}
+#app #panelOverlay.voyage-hd-mode .voyage-loot-toggle i{display:none;position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--rpg-success)}
+#app #panelOverlay.voyage-hd-mode .voyage-loot-toggle.is-active i{display:block}
+#app #panelOverlay.voyage-hd-mode .voyage-loot-settings{position:absolute;z-index:4;inset:8px 8px 70px;display:flex;flex-direction:column;gap:8px;margin:0;padding:12px;border:1px solid var(--rpg-brass);border-radius:6px;background:linear-gradient(#090a0bf5,#090a0bf5),var(--rpg-workshop-surface) center/512px;box-shadow:0 8px 30px #000a;font:16px/1.3 var(--exp-body);color:var(--rpg-text);text-align:left}
+#app #panelOverlay.voyage-hd-mode .voyage-loot-settings[hidden]{display:none}
+#app #panelOverlay.voyage-hd-mode .loot-settings-heading{display:flex;align-items:center;gap:8px;flex:none}
+#app #panelOverlay.voyage-hd-mode .loot-settings-heading h3{flex:1;margin:0;font-size:21px;line-height:1.12;text-transform:none;letter-spacing:0}
+#app #panelOverlay.voyage-hd-mode [data-loot-close]{flex:none;width:36px;min-height:36px;padding:0;border:1px solid var(--rpg-line);border-radius:4px;background:var(--rpg-recess);color:var(--rpg-text);font:25px/1 var(--exp-body)}
+#app #panelOverlay.voyage-hd-mode .loot-settings-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px}
+#app #panelOverlay.voyage-hd-mode .loot-settings-intro{margin:0 0 12px;color:var(--rpg-muted);font-size:15px}
+#app #panelOverlay.voyage-hd-mode .loot-settings-fields{margin:0;padding:0;border:0;min-width:0}
+#app #panelOverlay.voyage-hd-mode .loot-action-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:16px}
+#app #panelOverlay.voyage-hd-mode .loot-action-options label{display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:4px;border:1px solid var(--rpg-line);border-radius:4px;background:var(--rpg-recess);font-size:15px;cursor:pointer}
+#app #panelOverlay.voyage-hd-mode .loot-action-options label:has(:checked){border-color:var(--rpg-accent);background:var(--rpg-wood);color:var(--rpg-focus)}
+#app #panelOverlay.voyage-hd-mode .loot-settings-fields input:is([type=radio],[type=checkbox]){appearance:auto;accent-color:var(--rpg-accent);width:16px;height:16px;min-width:16px;margin:0;padding:0;box-shadow:none}
+#app #panelOverlay.voyage-hd-mode .loot-potential-label{display:block;font-weight:700;margin-bottom:6px}
+#app #panelOverlay.voyage-hd-mode .loot-potential-field{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#app #panelOverlay.voyage-hd-mode .loot-potential-field input{width:100px;min-height:42px;padding:6px 10px;border:1px solid var(--rpg-line);border-radius:4px;background:#151719;color:var(--rpg-text);font:20px/1 var(--exp-body);text-align:center}
+#app #panelOverlay.voyage-hd-mode #huntLootPotentialHelp{display:block;color:var(--rpg-muted);font-size:14px}
+#app #panelOverlay.voyage-hd-mode .loot-rarities{padding:0;margin:16px 0 0;border:0;min-width:0}
+#app #panelOverlay.voyage-hd-mode .loot-rarities legend{padding:0;margin-bottom:6px;font-weight:700}
+#app #panelOverlay.voyage-hd-mode .loot-rarities>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#app #panelOverlay.voyage-hd-mode .loot-rarity{display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 8px;border:1px solid #ffffff1a;border-radius:4px;cursor:pointer}
+#app #panelOverlay.voyage-hd-mode .loot-rarity span{border-left:3px solid var(--loot-rarity-color);padding-left:6px}
+#app #panelOverlay.voyage-hd-mode .loot-rarity:has(:checked){background:#ffffff0a;border-color:var(--rpg-line)}
+#app #panelOverlay.voyage-hd-mode .loot-settings-summary{margin:14px 0 8px;padding:9px 10px;border-left:2px solid var(--rpg-accent);background:#ffffff08;color:var(--rpg-paper);font-size:15px}
+#app #panelOverlay.voyage-hd-mode .loot-settings-note{margin:0;color:var(--rpg-muted);font-size:13px;line-height:1.4}
+#app #panelOverlay.voyage-hd-mode .loot-settings-status{margin:8px 0 0;color:var(--rpg-warning);font-size:14px}
+#app #panelOverlay.voyage-hd-mode .loot-settings-status:empty{display:none}
+#app #panelOverlay.voyage-hd-mode .loot-settings-save{flex:none;min-height:44px;font-size:18px}
+#app #panelOverlay.voyage-hd-mode .voyage-loot-settings :is(input,button):focus-visible{outline:2px solid var(--rpg-focus);outline-offset:2px}
+@media(max-width:700px){#app #panelOverlay.voyage-hd-mode .voyage-loot-settings{position:fixed;inset:12px;bottom:max(12px,env(safe-area-inset-bottom));max-height:calc(100dvh - 24px);font-size:16px}#app #panelOverlay.voyage-hd-mode .loot-settings-heading h3{font-size:23px}#app #panelOverlay.voyage-hd-mode .loot-rarity{min-height:42px}}
 #app #panelOverlay.voyage-hd-mode .voyage-adversary{flex:none}
 @media(max-width:700px){#app #panelOverlay.voyage-hd-mode .voyage-detail-scroll{overflow:visible;flex:none}}
 

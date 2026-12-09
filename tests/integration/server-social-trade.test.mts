@@ -83,6 +83,8 @@ test('trade requires participant consent, invalidates earlier versions, guards i
   await assert.rejects(offer(a,tradeId,0,second.id),{code:'trade_item_ineligible'});
   await offer(a,tradeId,0,first.id);
   await assert.rejects(a.act('items.store',{itemId:first.id}),{code:'trade_item_reserved'});
+  await assert.rejects(a.act('items.store',{itemIds:[blocked.id,first.id]}),{code:'trade_item_reserved'});
+  assert.deepEqual(await bag(pool,a.id),[first,bound,blocked],'a reserved item prevents every item in the batch from moving');
   await assert.rejects(a.act('items.sell',{itemId:first.id}),{code:'trade_item_reserved'});
   await assert.rejects(a.act('items.equip',{itemId:first.id}),{code:'trade_item_reserved'});
   await assert.rejects(a.act('forge.execute',{operation:{type:'upgrade',itemId:first.id,expectedSeq:0}}),{code:'trade_item_reserved'});

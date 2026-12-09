@@ -36,6 +36,7 @@ on:
       - 'utilities.css'
       - 'assets/ui/nav-menu/utilities.png'
       - 'tests/utilities-browser.cjs'
+      - 'tests/warehouse-batch-browser.cjs'
       - 'reward-items.js'
       - 'daily-login*.js'
       - 'daily-login.css'
@@ -129,6 +130,7 @@ jobs:
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/utilities-browser.cjs
+          node tests/warehouse-batch-browser.cjs
       - name: Capturas e métricas de revisão
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4

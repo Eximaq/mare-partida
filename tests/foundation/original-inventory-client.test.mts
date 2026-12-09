@@ -106,7 +106,7 @@ test("client economic intents allow original actions and reject client-supplied 
     assert.equal(validIntent(action, payload), true);
   for (const [action, payload] of [
     ["potions.buy", { price: 0 }],
-    ["potions.buy", { kind: "mana", quantity: 100 }],
+    ["potions.buy", { kind: "mana", quantity: 10000 }],
     ["potions.use", { kind: "mana", quantity: 2 }],
     ["items.equip", { itemId: "x", attack: 999 }],
     ["items.sell", { itemId: "x", ownerId: "other" }],

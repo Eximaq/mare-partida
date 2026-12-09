@@ -15,6 +15,8 @@ on:
       - 'tools/build_pages.py'
       - 'tests/*creation*'
       - 'tests/*harmony*'
+      - 'tests/character-quick-menu.test.cjs'
+      - 'tests/ui-shortcut-toggle.test.cjs'
       - 'tests/gameplay-feedback-glass-browser.cjs'
       - 'game-tooltips.*'
       - 'tests/original-inventory-online-browser.cjs'
@@ -71,7 +73,7 @@ jobs:
           mkdir -p "$MARE_QA_DIR"
       - name: Regras e pacote estático
         run: |
-          node --test tests/creation-selection.test.cjs tests/character-system.test.cjs tests/character-appearance.test.cjs tests/talent-system.test.cjs tests/character-quick-menu.test.cjs tests/notification-system.test.cjs
+          node --test tests/creation-selection.test.cjs tests/character-system.test.cjs tests/character-appearance.test.cjs tests/talent-system.test.cjs tests/character-quick-menu.test.cjs tests/ui-shortcut-toggle.test.cjs tests/notification-system.test.cjs
           python tools/build_pages.py --renderer-fixture
       - name: Criação e controles no preview publicado
         run: |
