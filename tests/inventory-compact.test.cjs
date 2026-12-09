@@ -12,6 +12,15 @@ const game=read('game.js');
 
 assert.ok(html.includes('<link rel="stylesheet" href="inventory-compact.css" />'),'UI must load new stylesheet');
 assert.ok(builder.includes("'inventory-compact.css'"),'Pages must publish the new stylesheet');
+for(const entry of ['index.html','ui-preview.html']){
+  const scripts=[...read(entry).matchAll(/<script\b[^>]*\bsrc="([^"?]+)(?:\?[^"]*)?"[^>]*>/g)];
+  const drag=scripts.findIndex(match=>match[1]==='inventory-drag.js'),boot=scripts.findIndex(match=>match[1]==='game.js');
+  assert.ok(drag>=0&&drag<boot,entry+' must load inventory gestures before the game uses them');
+  assert.equal(scripts.filter(match=>match[1]==='inventory-drag.js').length,1,entry+' must bind gestures only once');
+  assert.match(scripts[drag][0],/\bdefer\b/,'inventory gestures use ordered deferred execution');
+  assert.doesNotMatch(scripts[drag][0],/\basync\b/,'inventory gestures cannot race game initialization');
+}
+assert.ok(builder.includes("'inventory-drag.js'"),'Pages must publish the inventory gestures module');
 assert.match(css,/width:min\(1280px,calc\(100vw - 40px\)\)/,'desktop inventory width capped');
 assert.match(css,/height:min\(760px,calc\(100dvh - 40px\)\)/,'desktop inventory height capped');
 assert.match(css,/--bag-columns:9/,'desktop inventory uses nine columns');

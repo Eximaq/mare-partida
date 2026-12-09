@@ -3137,7 +3137,15 @@
     return {key,index:slot,id:item.id};
   }
   function addFusionMaterial(token,index=-1){const selection=fusionAddition(token,index);if(!selection)return false;forgeUI[selection.key][selection.index]=selection.id;forgeOutcome=null;renderPanel();return true;}
+  let forgeViewportKey='';
+  window.addEventListener('resize',()=>{
+    if(currentPanel!=='forge'||!game||forgeViewportKey===MareForgeUI.viewportKey())return;
+    const active=document.activeElement,id=active?.closest('#dialogBody')?active.id:'',selection=typeof active?.selectionStart==='number'?[active.selectionStart,active.selectionEnd]:null;
+    if(['forgeSearch','forgePearlSearch'].includes(id))forgeUI.selectionOpen=true;
+    renderPanel();const field=id&&$(id);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection);}
+  },{passive:true});
   function renderForge(body){
+    forgeViewportKey=MareForgeUI.viewportKey();
     let item=forgeTarget();if(item&&!MareForge.isGear(item,itemDefs))item=null;
     if(item){if(forgeUI.itemId!==item.id)forgeOutcome=null;forgeUI.itemId=item.id;forgeSlot=itemBase(item).slot;if(!Number.isInteger(forgeUI.socket)||forgeUI.socket<0||forgeUI.socket>=item.sockets.length)forgeUI.socket=Math.max(0,item.sockets.indexOf(null));}
     if(!game.inventory.some(i=>i.id===forgeUI.pearlItemId&&!i.locked))forgeUI.pearlItemId=game.inventory.find(i=>MareForge.isPearl(i,itemDefs)&&!i.locked)?.id||'';
@@ -3437,6 +3445,27 @@
     return item?{kind:'gear',item,id:item.id}:null;
   }
   const inventorySelection={active:false,ids:new Set()};
+  let inventoryDrag=null;
+  function inventoryDragAvailable(){
+    return currentPanel==='inventory'&&!inventorySelection.active&&equipping===null&&!document.querySelector('.confirmation-overlay')&&(ONLINE_GAME?
+      ONLINE_GAME.available&&ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending:!suppressSave&&saveWriter.owner);
+  }
+  function inventoryDragSource(button){
+    if(currentPanel!=='inventory'||inventorySelection.active)return null;
+    const slot=button.dataset.invSlot,id=button.dataset.item||(button.dataset.invVisualKind==='full'?button.dataset.invVisualId:null);
+    const item=slot?game.equipment[slot]:game.inventory.find(item=>item.id===id);
+    if(!item||!MareForge.isGear(item,itemDefs)&&!MareAkuma.isFruit(item,itemDefs)&&!MareVisualCompleto.isVisual(item,itemDefs))return null;
+    return {id:item.id,slot:itemBase(item).slot,from:slot?'equipment':'bag',item};
+  }
+  function inventoryDragValidation(source,action){
+    if(!inventoryDragAvailable())return 'Aguarde a sincronização do inventário.';
+    if(action==='unequip')return game.inventory.length>=BAG_CAPACITY?'Mochila cheia. Libere um espaço para retirar o item.':'';
+    if(!MareBossDungeons.owner(source.item,game))return 'Item vinculado a outro personagem.';
+    const def=itemBase(source.item);
+    if(def.slot==='weapon'&&def.type!==game.classId||MareVisualCompleto.isVisual(source.item,itemDefs)&&!MareVisualCompleto.canEquip(game,def))return 'Este item não é compatível com sua classe.';
+    if(MareAkuma.isFruit(source.item,itemDefs)&&!MareAkuma.itemData(source.item,itemDefs))return 'Esta fruta não está disponível.';
+    return '';
+  }
   function batchPlan(){return MareInventoryBatch.preview(game,[...inventorySelection.ids],itemDefs);}
   function batchSummary(){const p=batchPlan();return {...p,fingerprint:JSON.stringify([p.fingerprint,ONLINE_GAME?.data?.online.state.version]),costs:p.rows.map(r=>({name:r.name,needed:r.quantity,available:r.quantity,remaining:0,detail:r.unitPrice+' Berry/unidade · '+r.total+' Berry'})),result:p.total+' Berry serão creditados.',notice:'A seleção de uma pilha vende todas as unidades indicadas.'};}
   async function runBatch(action){const ids=[...inventorySelection.ids],plan=batchPlan();if(!ids.length)return false;
@@ -3638,7 +3667,7 @@
     const shown=all.slice(inventoryUI.page*BAG_PER_PAGE,(inventoryUI.page+1)*BAG_PER_PAGE);
     const slots=shown.map(entry=>{
       const selected=inventorySelection.active?inventorySelection.ids.has(entry.id):selectedItem===entry.id; const item=entry.item; const icon=invSymbol(entry);
-      return `<button class="op-item rarity-${entry.rarity} ${inventorySelection.active&&selected?'batch-selected':''} ${selected?'selected':''}" type="button" aria-pressed="${selected}" aria-label="${escapeHTML(entry.name)}${rarityNames[entry.rarity]?` · ${rarityNames[entry.rarity]}`:''}" id="bag-item-${escapeHTML(entry.id)}" data-item="${escapeHTML(entry.id)}" ${inventorySelection.active&&!item?'aria-disabled="true" title="Use os controles individuais deste item."':''} ${!inventorySelection.active&&item&&MareAkuma.isFruit(item,itemDefs)?'draggable="true" data-fruit-drag="'+escapeHTML(item.id)+'"':''}>${inventorySelection.active&&item?'<span class="batch-marker" aria-hidden="true">'+(selected?'✓':'')+'</span>':''}<span class="op-item-icon">${icon}</span>${item&&item.plus?`<span class="op-item-refine">+${item.plus}</span>`:''}${item&&item.locked?'<span class="op-item-lock" role="img" aria-label="Item bloqueado"></span>':''}${entry.qty>1?`<span class="op-item-qty">x${entry.qty}</span>`:''}</button>`;
+      return `<button class="op-item rarity-${entry.rarity} ${inventorySelection.active&&selected?'batch-selected':''} ${selected?'selected':''}" type="button" aria-pressed="${selected}" aria-label="${escapeHTML(entry.name)}${rarityNames[entry.rarity]?` · ${rarityNames[entry.rarity]}`:''}" id="bag-item-${escapeHTML(entry.id)}" data-item="${escapeHTML(entry.id)}" ${inventorySelection.active&&!item?'aria-disabled="true" title="Use os controles individuais deste item."':''} >${inventorySelection.active&&item?'<span class="batch-marker" aria-hidden="true">'+(selected?'✓':'')+'</span>':''}<span class="op-item-icon">${icon}</span>${item&&item.plus?`<span class="op-item-refine">+${item.plus}</span>`:''}${item&&item.locked?'<span class="op-item-lock" role="img" aria-label="Item bloqueado"></span>':''}${entry.qty>1?`<span class="op-item-qty">x${entry.qty}</span>`:''}</button>`;
     }).join('') + Array.from({length:BAG_PER_PAGE-shown.length},()=>'<span class="op-item empty" aria-hidden="true"></span>').join('');
     const sel=invSelected(); const detail=inventoryDetail(sel);
     const left=inventorySlotsLeft.map(invSlotHtml).join('')+'<span class="op-equip-spacer" aria-hidden="true"></span>'; const right=inventorySlotsRight.filter(slot=>slot!=='akuma_no_mi').map(invSlotHtml).join('');
@@ -3711,6 +3740,7 @@
     showInventorySection(inventoryUI.mobileSection);
     layoutInventoryDetail();
     body.querySelector('.op-inventory-shell').toggleAttribute('data-visual-tab',inventoryUI.tab==='visual');
+    inventoryDrag?.refresh();
     syncEquipButton();
     inventoryGridObserver?.disconnect();
     if(observeGrid){
@@ -4592,7 +4622,7 @@
     else if(panel==='character'){const attention=characterTab==='status'&&notificationManager.state.status>0?$('dialogBody').querySelector('[data-attribute-add]:not(:disabled)'):null;(attention||$('dialogBody').querySelector('button:not(:disabled),input:not(:disabled)'))?.focus({preventScroll:true});if(attention)attention.scrollIntoView({block:'nearest'});}
     else if(navigation.includes(panel)||['dev','hunt','utilities','warehouse'].includes(panel))$('dialogBody').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   }
-  function closePanel(){globalThis.MareHudHelp?.close();clearAchievementHelp();professionPanel?.close();$('panelOverlay').classList.remove('profession-mode');$('utilitiesBack')?.remove();$('panelOverlay').classList.remove('utilities-mode');marketUI?.close();$('panelOverlay').classList.remove('market-mode','compact-channel-picker');channelPickerRead++;socialUI?.close();crewController?.close();$('panelOverlay').classList.remove('party-mode','crew-mode','social-mode');onlineUI?.close();MareHakiUI.unmount();gameTooltip.hide();MarePlayerHub.unmount();$('panelOverlay').classList.remove('captain-hd-mode');hierarchyRankingAbort?.abort();hierarchyRequest++;$('honorsHeaderNote')?.remove();$('panelOverlay').classList.remove('honors-hd-mode','achievements-hd-mode','hierarchy-hd-mode');MareVoyageUI.unmount();$('expeditionBack')?.remove();$('panelOverlay').classList.remove('voyage-hd-mode');MareCompendium.unmount();$('panelOverlay').classList.remove('compendium-hd-mode','sword-compendium-mode');appearanceDraft=null;dollLookMessage='';closeCharacterMenu();closeModesMenu();closeCaptainMenu();MareTalentUI.unmount();$('characterTabs')?.remove();talentDraft=null;const wasNavigation=['modes','map','prison'].includes(currentPanel);$('voyageRegionTabs')?.remove();attributeDraft=MareCharacters.empty();allocationMessage="";currentPanel=null;document.querySelectorAll('.bottom-nav [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));$('panelOverlay').classList.add('hidden');$('panelOverlay').classList.remove('inventory-mode','character-mode','voyage-mode','modes-mode','contracts-mode','forge-hd-mode','character-studio-mode','talents-hd-mode');$('inventoryHeadMeta')?.classList.add('hidden');MareUI.restoreFocus($('panelOverlay'));if(wasNavigation)(mapReturnFocus?.isConnected&&!mapReturnFocus.closest('.hidden,[inert]')?mapReturnFocus:$('modesMenuTrigger'))?.focus({preventScroll:true});}
+  function closePanel(){inventoryDrag?.cancel();globalThis.MareHudHelp?.close();clearAchievementHelp();professionPanel?.close();$('panelOverlay').classList.remove('profession-mode');$('utilitiesBack')?.remove();$('panelOverlay').classList.remove('utilities-mode');marketUI?.close();$('panelOverlay').classList.remove('market-mode','compact-channel-picker');channelPickerRead++;socialUI?.close();crewController?.close();$('panelOverlay').classList.remove('party-mode','crew-mode','social-mode');onlineUI?.close();MareHakiUI.unmount();gameTooltip.hide();MarePlayerHub.unmount();$('panelOverlay').classList.remove('captain-hd-mode');hierarchyRankingAbort?.abort();hierarchyRequest++;$('honorsHeaderNote')?.remove();$('panelOverlay').classList.remove('honors-hd-mode','achievements-hd-mode','hierarchy-hd-mode');MareVoyageUI.unmount();$('expeditionBack')?.remove();$('panelOverlay').classList.remove('voyage-hd-mode');MareCompendium.unmount();$('panelOverlay').classList.remove('compendium-hd-mode','sword-compendium-mode');appearanceDraft=null;dollLookMessage='';closeCharacterMenu();closeModesMenu();closeCaptainMenu();MareTalentUI.unmount();$('characterTabs')?.remove();talentDraft=null;const wasNavigation=['modes','map','prison'].includes(currentPanel);$('voyageRegionTabs')?.remove();attributeDraft=MareCharacters.empty();allocationMessage="";currentPanel=null;document.querySelectorAll('.bottom-nav [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));$('panelOverlay').classList.add('hidden');$('panelOverlay').classList.remove('inventory-mode','character-mode','voyage-mode','modes-mode','contracts-mode','forge-hd-mode','character-studio-mode','talents-hd-mode');$('inventoryHeadMeta')?.classList.add('hidden');MareUI.restoreFocus($('panelOverlay'));if(wasNavigation)(mapReturnFocus?.isConnected&&!mapReturnFocus.closest('.hidden,[inert]')?mapReturnFocus:$('modesMenuTrigger'))?.focus({preventScroll:true});}
   function exportSave(){saveGame();const blob=new Blob([JSON.stringify(game,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DEV_ACTIVE?'mare-partida-DEV-save.json':'mare-partida-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
   function importSave(file){let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!classes[d.classId]||!Number.isInteger(d.level)||!d.equipment||typeof d.name!=='string')throw Error('Save inválido');if(d.level<1)throw Error('Nível inválido');if(!MareDev.canImport(d,DEV_ACTIVE)){toast('Save de laboratório só pode ser importado no modo DEV.','danger');return;}if(DEV_ACTIVE)d.devSandbox=true;preserveSave(localStorage.getItem(STORAGE_KEY),STORAGE_KEY+'-before-import');preserveSave(JSON.stringify(d),STORAGE_KEY+'-import-source');localStorage.setItem(STORAGE_KEY,JSON.stringify(MareAkuma.migrate(MareHaki.migrate(MareTalents.migrate(MarePrison.migrate(MareForge.migrate(MareCharacters.migrate(MareHunt.migrate(d)),itemDefs)))))));suppressSave=true;location.reload();}catch(err){toast('Arquivo de salvamento inválido.','danger');}};reader.readAsText(file);}
 
@@ -6263,10 +6293,10 @@ function applySceneHudLayout(){
     }
     b=e.target.closest('[data-forge-selection]');if(b){forgeUI.selectionOpen=!forgeUI.selectionOpen;renderPanel();$('dialogBody').querySelector('[data-forge-selection]')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-forge-fusion-mode]');if(b){forgeUI.fusionMode=b.dataset.forgeFusionMode;forgeOutcome=null;renderPanel();return;}
-    b=e.target.closest('[data-forge-reforge-mode]');if(b){forgeUI.reforgeMode=b.dataset.forgeReforgeMode;forgeOutcome=null;renderPanel();return;}
+    b=e.target.closest('[data-forge-reforge-mode]');if(b){forgeUI.reforgeMode=b.dataset.forgeReforgeMode;forgeUI.reforgePage=0;forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-forge-item]');if(b){
       if(b.getAttribute('aria-disabled')==='true')return;
-      const id=b.dataset.forgeItem,closePicker=forgeUI.tab==='upgrade'&&forgeUI.selectionOpen;
+      const id=b.dataset.forgeItem,closePicker=['upgrade','imbue','reforge','repair'].includes(forgeUI.tab)&&forgeUI.selectionOpen;
       if(forgeUI.tab==='transfer'){
         if(MareForgeUI.selectTransferItem(game,itemDefs,forgeUI,id)){
           forgeOutcome=null;renderPanel();
@@ -6283,7 +6313,7 @@ function applySceneHudLayout(){
         return;
       }
       if(forgeUI.tab==='fusion'&&forgeUI.fusionMode==='equipment'){addFusionMaterial(id);return;}
-      else{forgeUI.itemId=id;forgeUI.socket=0;forgeUI.selectionOpen=false;}
+      else{forgeUI.itemId=id;forgeUI.socket=0;forgeUI.reforgePage=0;forgeUI.selectionOpen=false;}
       forgeOutcome=null;renderPanel();if(closePicker)$('dialogBody').querySelector('[data-forge-selection]')?.focus({preventScroll:true});return;
     }
     b=e.target.closest('[data-forge-select-rarity]');if(b&&!b.disabled&&forgeUI.tab==='dismantle'){
@@ -6298,8 +6328,14 @@ function applySceneHudLayout(){
       forgeUI.dismantlePruned=false;renderPanel();return;
     }
     b=e.target.closest('[data-forge-dismantle-page]');if(b&&!b.disabled){forgeUI.dismantlePage+=Number(b.dataset.forgeDismantlePage);renderPanel();return;}
+    b=e.target.closest('[data-forge-reforge-page]');if(b&&!b.disabled){forgeUI.reforgePage=(forgeUI.reforgePage||0)+Number(b.dataset.forgeReforgePage);renderPanel();$('dialogBody').querySelector('[data-forge-reforge-page]:not([disabled])')?.focus({preventScroll:true});return;}
     b=e.target.closest('[data-forge-page]');if(b&&!b.disabled){forgeUI.page+=Number(b.dataset.forgePage);renderPanel();return;}
-    b=e.target.closest('[data-forge-list]');if(b){forgeUI.list=!forgeUI.list;renderPanel();return;}
+    b=e.target.closest('[data-forge-list]');if(b){forgeUI.list=!forgeUI.list;forgeUI.page=0;forgeUI.pearlPage=0;renderPanel();return;}
+    b=e.target.closest('[data-forge-pearl-page]');if(b&&!b.disabled){
+      const kind=b.dataset.forgePearlKind,key=kind==='imbue'?'imbuePage':'pearlPage';
+      forgeUI[key]=(forgeUI[key]||0)+Number(b.dataset.forgePearlPage);renderPanel();
+      $('dialogBody').querySelector('[data-forge-pearl-kind="'+kind+'"]:not([disabled])')?.focus({preventScroll:true});return;
+    }
     b=e.target.closest('[data-forge-clear]');if(b){forgeUI[fusionSlotKey()]=Array(5).fill(null);forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-fusion-slot-index]');if(b){forgeUI[fusionSlotKey()][Number(b.dataset.fusionSlotIndex)]=null;forgeOutcome=null;renderPanel();return;}
     b=e.target.closest('[data-forge-auto]');if(b){
@@ -6411,14 +6447,20 @@ function applySceneHudLayout(){
   $('dialogBody').addEventListener('change',e=>{if(currentPanel!=='dungeons'||!e.target.matches('[data-dungeon-picker]')||!Object.hasOwn(MareBossDungeons.byId,e.target.value))return;selectedDungeon=e.target.value;renderPanel();});
   $('dialogBody').addEventListener('change',e=>{if(ONLINE_GAME)return;const key=e.target.dataset.prisonOption;if(currentPanel!=='prison'||!['autoAdvance','pauseBeforeBoss'].includes(key))return;const next=MarePrison.migrate(game);next.impelDown.options[key]=e.target.checked;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));game=next;}catch{e.target.checked=game.impelDown.options[key];toast('Não foi possível salvar a preferência.','danger');}});
   $('dialogBody').addEventListener('error',e=>{if(e.target.matches('[data-monster-preview]')){const frame=e.target.closest('.dungeon-monster');frame.dataset.state='unavailable';frame.innerHTML=monsterUnavailable();}},true);
+  inventoryDrag=MareInventoryDrag.bind($('dialogBody'),{
+    sourceFor:inventoryDragSource,available:inventoryDragAvailable,validate:inventoryDragValidation,
+    onDrop:(source,action)=>action==='equip'?equipSelectedItem(source.id):unequip(source.slot),
+    showSection:section=>{if(mobileHud.matches)showInventorySection(section);},
+    onStart:()=>gameTooltip.hide(),onError:message=>toast(message,'danger')
+  });
   let fusionDragToken='';
-  $('dialogBody').addEventListener('dragstart',e=>{const fruit=e.target.closest('[data-fruit-drag]');if(fruit){e.dataTransfer.setData('application/x-mare-fruit',fruit.dataset.fruitDrag);e.dataTransfer.effectAllowed='move';return;}const tile=e.target.closest('[data-fusion-drag]');if(!tile)return;fusionDragToken=tile.dataset.fusionDrag;e.dataTransfer.setData('application/x-mare-fusion',fusionDragToken);e.dataTransfer.effectAllowed='copy';});
-  $('dialogBody').addEventListener('dragover',e=>{const fruitSlot=e.target.closest('[data-inv-slot="akuma_no_mi"]');if(fruitSlot){e.preventDefault();fruitSlot.classList.add('fruit-drop-target');e.dataTransfer.dropEffect='move';return;}const slot=e.target.closest('[data-fusion-slot-index]');if(!slot)return;e.preventDefault();const valid=!!fusionAddition(fusionDragToken,Number(slot.dataset.fusionSlotIndex));slot.classList.toggle('drop-valid',valid);slot.classList.toggle('drop-invalid',!valid);e.dataTransfer.dropEffect=valid?'copy':'none';});
-  $('dialogBody').addEventListener('dragleave',e=>{e.target.closest('[data-inv-slot="akuma_no_mi"]')?.classList.remove('fruit-drop-target');e.target.closest('[data-fusion-slot-index]')?.classList.remove('drop-valid','drop-invalid');});
-  $('dialogBody').addEventListener('drop',e=>{const fruitSlot=e.target.closest('[data-inv-slot="akuma_no_mi"]');if(fruitSlot){e.preventDefault();fruitSlot.classList.remove('fruit-drop-target');const id=e.dataTransfer.getData('application/x-mare-fruit');if(id)equipItem(id);return;}const slot=e.target.closest('[data-fusion-slot-index]');if(!slot)return;e.preventDefault();slot.classList.remove('drop-valid','drop-invalid');const token=e.dataTransfer.getData('application/x-mare-fusion');addFusionMaterial(token,Number(slot.dataset.fusionSlotIndex));fusionDragToken='';});
+  $('dialogBody').addEventListener('dragstart',e=>{const tile=e.target.closest('[data-fusion-drag]');if(!tile)return;fusionDragToken=tile.dataset.fusionDrag;e.dataTransfer.setData('application/x-mare-fusion',fusionDragToken);e.dataTransfer.effectAllowed='copy';});
+  $('dialogBody').addEventListener('dragover',e=>{const slot=e.target.closest('[data-fusion-slot-index]');if(!slot)return;e.preventDefault();const valid=!!fusionAddition(fusionDragToken,Number(slot.dataset.fusionSlotIndex));slot.classList.toggle('drop-valid',valid);slot.classList.toggle('drop-invalid',!valid);e.dataTransfer.dropEffect=valid?'copy':'none';});
+  $('dialogBody').addEventListener('dragleave',e=>{e.target.closest('[data-fusion-slot-index]')?.classList.remove('drop-valid','drop-invalid');});
+  $('dialogBody').addEventListener('drop',e=>{const slot=e.target.closest('[data-fusion-slot-index]');if(!slot)return;e.preventDefault();slot.classList.remove('drop-valid','drop-invalid');const token=e.dataTransfer.getData('application/x-mare-fusion');addFusionMaterial(token,Number(slot.dataset.fusionSlotIndex));fusionDragToken='';});
   $('dialogBody').addEventListener('dragend',()=>{fusionDragToken='';document.querySelectorAll('.drop-valid,.drop-invalid').forEach(el=>el.classList.remove('drop-valid','drop-invalid'));});
-  $('dialogBody').addEventListener('change',e=>{if(e.target.id==='attributeBuildProfile'){if(e.target.value)void saveAttributeBuild(e.target.value,false);return;}if(e.target.id==='attributeAuto'){void saveAttributeBuild(game.attributeBuild.profile,e.target.checked);return;}if(e.target.matches('[data-forge-filter]')){forgeUI.filters[e.target.dataset.forgeFilter]=e.target.value;forgeUI.page=0;renderPanel();}if(e.target.matches('[data-forge-pearl-filter]')){forgeUI.pearlFilters[e.target.dataset.forgePearlFilter]=e.target.value;renderPanel();}if(e.target.id==='forgeOutputSlot'){forgeUI.outputSlot=e.target.value;renderPanel();}});
-  $('dialogBody').addEventListener('input',e=>{if(['forgeSearch','forgePearlSearch'].includes(e.target.id)){const id=e.target.id,pos=e.target.selectionStart;(id==='forgeSearch'?forgeUI.filters:forgeUI.pearlFilters).search=e.target.value;forgeUI.page=0;renderPanel();const input=$(id);input.focus();input.setSelectionRange(pos,pos);}});
+  $('dialogBody').addEventListener('change',e=>{if(e.target.id==='attributeBuildProfile'){if(e.target.value)void saveAttributeBuild(e.target.value,false);return;}if(e.target.id==='attributeAuto'){void saveAttributeBuild(game.attributeBuild.profile,e.target.checked);return;}if(e.target.matches('[data-forge-filter]')){forgeUI.filters[e.target.dataset.forgeFilter]=e.target.value;forgeUI.page=0;renderPanel();}if(e.target.matches('[data-forge-pearl-filter]')){forgeUI.pearlFilters[e.target.dataset.forgePearlFilter]=e.target.value;forgeUI.pearlPage=0;renderPanel();}if(e.target.id==='forgeOutputSlot'){forgeUI.outputSlot=e.target.value;renderPanel();}});
+  $('dialogBody').addEventListener('input',e=>{if(['forgeSearch','forgePearlSearch'].includes(e.target.id)){const id=e.target.id,pos=e.target.selectionStart;(id==='forgeSearch'?forgeUI.filters:forgeUI.pearlFilters).search=e.target.value;forgeUI.page=0;forgeUI.pearlPage=0;renderPanel();const input=$(id);input.focus();input.setSelectionRange(pos,pos);}});
   $('returnLobby').addEventListener('click',returnLobby);
   $('navLobby').addEventListener('click',()=>{if(scene!=='lobby')returnLobby();});
   $('navHunt').addEventListener('click',()=>openPanel('modes'));

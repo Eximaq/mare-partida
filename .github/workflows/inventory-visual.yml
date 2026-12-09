@@ -15,6 +15,7 @@ on:
       - 'player-hub.css'
       - 'player-hub.js'
       - 'inventory-compact.css'
+      - 'inventory-drag.js'
       - 'inventory-reference.css'
       - 'forge-system.js'
       - 'forge-ui.js'
@@ -38,6 +39,8 @@ on:
       - 'social-ui.js'
       - 'tests/mail-density-browser.cjs'
       - 'tests/forge-transfer-client-browser.cjs'
+      - 'tests/forge-layout-browser.cjs'
+      - 'tests/inventory-drag-browser.cjs'
       - 'tests/equipment-sets-browser.cjs'
       - 'tests/market-grid-browser.cjs'
       - 'inventory-batch.js'
@@ -102,6 +105,22 @@ jobs:
           /tmp/mare-inventory-node/node_modules/.bin/playwright install chromium
       - name: Restaurar índices HD do transporte íntegro
         run: python tools/materialize_native_indexes.py
+      - name: Equipar e desequipar por arraste com mouse e toque
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/inventory-drag
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/inventory-drag-browser.cjs
+      - name: Forja compacta e pérolas sem sobreposições
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/forge-layout
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/forge-layout-browser.cjs
       - name: Transferência da forja com inventário e confirmação no cliente
         if: ${{ !cancelled() }}
         env:
