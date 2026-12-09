@@ -89,6 +89,25 @@ async function run() {
 
       await launcher.click();
       assert.match(await page.locator('#dialogTitle').innerText(), /Utilidades/i);
+      await page.keyboard.press('f');
+      assert(await page.locator('#panelOverlay').evaluate(node=>node.classList.contains('hidden')), 'F closes Utilities when already open');
+      await page.keyboard.press('f');
+      assert.match(await page.locator('#dialogTitle').innerText(), /Utilidades/i);
+      for (const [key,title] of [['i',/Inventário/i],['c',/Contratos/i]]) {
+        await page.keyboard.press(key);
+        assert.match(await page.locator('#dialogTitle').innerText(), title, key + ' opens its existing destination');
+        await page.keyboard.press(key);
+        assert(await page.locator('#panelOverlay').evaluate(node=>node.classList.contains('hidden')), key + ' closes that panel');
+      }
+      for (const [key,menu] of [['m','#modesQuickMenu'],['p','#characterQuickMenu']]) {
+        await page.keyboard.press(key);assert(await page.locator(menu).isVisible());
+        await page.keyboard.press(key);assert(!(await page.locator(menu).isVisible()), key + ' closes its menu');
+      }
+      await page.keyboard.press('p');
+      await page.locator('#characterQuickMenu [data-character-section="status"]').click();
+      await page.keyboard.press('p');
+      assert(await page.locator('#panelOverlay').evaluate(node=>node.classList.contains('hidden')), 'P closes the Character page');
+      await page.keyboard.press('f');
       for (const service of ['forge','shop','warehouse']) assert(await page.locator('[data-utility-open="' + service + '"]').isVisible());
       await fits(page, 'Utilities desktop');
       await capture(page, 'utilidades-desktop');

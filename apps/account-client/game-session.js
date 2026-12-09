@@ -22,6 +22,14 @@
   const cosmeticSlots=['head','coat','legs','gloves','boots','weapon'];
   const originalSlots=['head','necklace','coat','legs','boots','weapon','cloak','gloves','ring','belt','charm','akuma_no_mi','visual_completo'];
   const instanceId=v=>typeof v==='string'&&/^[a-zA-Z0-9:-]{1,80}$/.test(v);
+  function validHuntLoot(value){
+    return !!value&&typeof value==='object'&&!Array.isArray(value)
+      &&Object.keys(value).sort().join()==='action,minPotential,rarities'
+      &&['off','dismantle','sell'].includes(value.action)
+      &&Number.isInteger(value.minPotential)&&value.minPotential>=0&&value.minPotential<=100
+      &&Array.isArray(value.rarities)&&value.rarities.length<=6&&new Set(value.rarities).size===value.rarities.length
+      &&value.rarities.every(r=>['common','uncommon','rare','epic','legendary','supreme'].includes(r));
+  }
   function validForge(op){
     if(!op||typeof op!=='object'||!Number.isSafeInteger(op.expectedSeq)||op.expectedSeq<0)return false;
     const fields={repair:['itemId','quote'],repairAll:['quote'],formEpicWeapon:[],formLegendaryWeapon:[],dismantle:['itemIds'],upgrade:['itemId'],imbue:['itemId','pearlItemId','socket'],remove:['itemId','socket'],fuse:['itemIds'],fuseEquipment:['itemIds','slot'],reforge:['itemId'],reforgeLine:['itemId','line']}[op.type];
@@ -187,7 +195,7 @@
       const a=p.appearance,appearanceOK=a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).sort().join()==='eyeColor,eyeStyle,gender,hairColor,hairStyle,skinColor,skinStyle,version'&&a.version===1&&Object.entries(a).every(([k,v])=>k==='version'||typeof v==='string'&&/^[a-z-]{1,30}$/.test(v));
       return !!appearanceOK&&keys==='appearance';
     }
-    if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['healthPotionPercent','manaPotionPercent'].includes(k)?Number.isInteger(v)&&v>=1&&v<=100:['hideItems','hideHeadgear','autoHealthPotion','autoManaPotion'].includes(k)&&typeof v==='boolean');
+    if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='huntLoot'?validHuntLoot(v):k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['healthPotionPercent','manaPotionPercent'].includes(k)?Number.isInteger(v)&&v>=1&&v<=100:['hideItems','hideHeadgear','autoHealthPotion','autoManaPotion'].includes(k)&&typeof v==='boolean');
     if(action==='fruit.register')return keys==='itemId'&&typeof p.itemId==='string'&&p.itemId.length>0&&p.itemId.length<=80;
     if(action==='fruit.transform')return keys==='enabled'&&typeof p.enabled==='boolean';
     if(action==='fruit.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
@@ -229,11 +237,12 @@
     if(action==='items.lock-batch')return keys==='itemIds,locked'&&typeof p.locked==='boolean'&&Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
     if(action==='items.sell-batch')return keys==='items'&&Array.isArray(p.items)&&p.items.length>0&&p.items.length<=250&&new Set(p.items.map(i=>i?.itemId)).size===p.items.length&&p.items.every(i=>i&&Object.keys(i).sort().join()==='itemId,quantity,unitPrice'&&instanceId(i.itemId)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=99999&&Number.isInteger(i.unitPrice)&&i.unitPrice>=0&&i.unitPrice<=1000000000);
     const potionKind=()=>!Object.hasOwn(p,'kind')||['health','mana'].includes(p.kind);
-    if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=99);
+    if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=9999);
     if(action==='potions.use')return ['', 'kind'].includes(keys)&&potionKind();
     if(action==='referral.claim')return keys==='milestone'&&[5,10,20].includes(p.milestone);
     if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','reset-talents','reset-attributes'].includes(p.product);
     if(['items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=250)&&instanceId(p.itemId);
+    if(action==='items.store'&&keys==='itemIds')return Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
  if(['items.equip','items.sell','items.store','items.withdraw'].includes(action))return keys==='itemId'&&instanceId(p.itemId);
     if(action==='items.lock')return keys==='itemId,locked'&&instanceId(p.itemId)&&typeof p.locked==='boolean';
     if(action==='items.unequip')return keys==='slot'&&originalSlots.includes(p.slot);

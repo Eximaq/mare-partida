@@ -46,6 +46,10 @@
 #app #panelOverlay.utilities-mode .warehouse-search { display:block; margin-bottom:13px; }
 #app #panelOverlay.utilities-mode .warehouse-search input { box-sizing:border-box; width:100%; min-height:38px; margin:0; padding:8px 11px; border:1px solid #bfa15b45; border-radius:5px; background:#060b0e80; color:#eee9dd; font:400 13px/1.4 var(--glass-type,Inter,system-ui,sans-serif); color-scheme:dark; }
 #app #panelOverlay.utilities-mode .warehouse-search input::placeholder { color:#96a0a8; opacity:1; }
+#app #panelOverlay.utilities-mode .warehouse-select-tools { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:-3px 0 12px; }
+#app #panelOverlay.utilities-mode .warehouse-select-tools button { min-height:32px; padding:5px 8px; border:1px solid #aa8d4f52; border-radius:4px; background:#27251a80; color:#e4ce96; font:600 11px/1.3 var(--glass-type,Inter,system-ui,sans-serif); letter-spacing:0; text-transform:none; }
+#app #panelOverlay.utilities-mode .warehouse-select-tools button:disabled { color:#8f9892; border-color:#6d705b54; cursor:default; }
+#app #panelOverlay.utilities-mode .warehouse-check { position:absolute; left:3px; bottom:3px; display:grid; place-items:center; width:16px; height:16px; border-radius:3px; background:#e4ce96; color:#201d14; font:800 12px/1 system-ui; pointer-events:none; }
 #app #panelOverlay.utilities-mode .warehouse-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
 #app #panelOverlay.utilities-mode .warehouse-item { position:relative; display:grid; place-items:center; box-sizing:border-box; width:100%; min-width:0; aspect-ratio:1; padding:5px; overflow:hidden; border:2px solid #8a8979; border-radius:5px; background:#070c11d9; box-shadow:inset 0 0 0 1px #0009; cursor:pointer; }
 #app #panelOverlay.utilities-mode .warehouse-item > .item-icon { display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; image-rendering:pixelated; }
@@ -93,6 +97,8 @@
   #app #panelOverlay.utilities-mode .warehouse-pane { padding:12px; }
   #app #panelOverlay.utilities-mode .warehouse-item { padding:3px; }
   #app #panelOverlay.utilities-mode .warehouse-selection { min-height:65px; }
+  #app #panelOverlay.utilities-mode .warehouse-selection:has([data-warehouse-action="deposit"]) { flex-wrap:wrap; }
+  #app #panelOverlay.utilities-mode [data-warehouse-action="deposit"] { width:100%; }
   #app #panelOverlay.hud-density #utilitiesBack { margin-right:6px; font-size:11px; padding:7px; }
 }
 @media(max-width:400px){
