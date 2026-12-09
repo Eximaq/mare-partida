@@ -3,7 +3,7 @@
  * Atlas requests are deliberately deferred until the scene has been drawable. */
 'use strict';
 ((root)=>{
-  const TAU=Math.PI*2,scriptBase=typeof document==='undefined'?null:document.currentScript?.src;
+  const TAU=Math.PI*2,HUMAN_HEIGHT=105,scriptBase=typeof document==='undefined'?null:document.currentScript?.src;
   const finite=(v,f=0)=>Number.isFinite(v)?v:f;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function seed(value){let h=2166136261;for(const c of String(value))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return((h^(h>>>16))>>>0)/4294967296;}
@@ -42,11 +42,11 @@
     return town.indoor;
   }
   const roleArt={
-    porter:{row:0,y:0,height:205,base:202,top:3,anchor:136,worldHeight:74,frames:[0,1,2,3]},
-    waiter:{row:1,y:205,height:205,base:201,top:7,anchor:137,worldHeight:73,frames:[0,1,2,3]},
-    cook:{row:2,y:410,height:198,base:198,top:6,anchor:131,worldHeight:68,frames:[0,1,3,1,0,4]},
-    fisher:{row:3,y:615,height:204,base:194,top:6,anchor:130,worldHeight:68,frames:[0,1,3,0,4,0]},
-    vendor:{row:4,y:819,height:205,base:200,top:2,anchor:130,worldHeight:72,frames:[0,1,2,3,4,0]}
+    porter:{row:0,y:0,height:205,base:202,top:3,anchor:136,worldHeight:HUMAN_HEIGHT,frames:[0,1,2,3]},
+    waiter:{row:1,y:205,height:205,base:201,top:7,anchor:137,worldHeight:HUMAN_HEIGHT,frames:[0,1,2,3]},
+    cook:{row:2,y:410,height:198,base:198,top:6,anchor:131,worldHeight:HUMAN_HEIGHT,frames:[0,1,3,1,0,4]},
+    fisher:{row:3,y:615,height:204,base:194,top:6,anchor:130,worldHeight:HUMAN_HEIGHT,frames:[0,1,3,0,4,0]},
+    vendor:{row:4,y:819,height:205,base:200,top:2,anchor:130,worldHeight:HUMAN_HEIGHT,frames:[0,1,2,3,4,0]}
   };
   const services={
     luffy:{row:0,base:251,top:3,anchor:160,frames:[0,0,1,2,3,4,0],period:7.9},
@@ -55,7 +55,7 @@
     nami:{row:2,base:252,top:5,anchor:160,frames:[0,1,2,2,3,4,0],period:8.3},
     donquixote:{row:3,base:254,top:4,anchor:157,frames:[0,1,2,3,3,4,0],period:7.3}
   };
-  function visible(p,camera,w,h,pad=90){return !camera||(p.x+pad>=camera.x&&p.x-pad<=camera.x+w&&p.base+pad>=camera.y&&p.base-pad<=camera.y+h);}
+  function visible(p,camera,w,h,pad=160){return !camera||(p.x+pad>=camera.x&&p.x-pad<=camera.x+w&&p.base+pad>=camera.y&&p.base-pad<=camera.y+h);}
   function safeGround(map,x,y,npcs=[],radius=12){
     if(typeof map?.terrainWalkable!=='function'||x<radius||y<radius||x>map.width-radius||y>map.height-radius||!map.terrainWalkable(x,y,radius))return false;
     if((map.colliders||[]).some(c=>c.isSolid!==false&&c.blocksMovement!==false&&x>c.x-radius&&x<c.x+c.w+radius&&y>c.y-radius&&y<c.y+c.h+radius))return false;
@@ -88,7 +88,7 @@
         if(end===start&&routeClear(map,start,candidate,npcs))end=candidate;
       }
       occupied.push(start,end);const art=roleArt[job.role],id=map.id+':'+job.role+':'+index;
-      workers.push({id,kind:'worker',role:job.role,x:start.x,y:start.y,base:start.y,start,end,w:74,h:art.worldHeight,phase:seed(id)*7,elapsed:0,greeting:0,greetCooldown:0,frame:0,flip:false,blocksMovement:false,blocksProjectiles:false,decorative:true});
+      workers.push({id,kind:'worker',role:job.role,x:start.x,y:start.y,base:start.y,start,end,w:105,h:art.worldHeight,phase:seed(id)*7,elapsed:0,greeting:0,greetCooldown:0,frame:0,flip:false,moving:false,actionPose:null,stepIndex:-1,blocksMovement:false,blocksProjectiles:false,decorative:true});
     }
     if(p.bird){
       const goals=map.navigationGoals||[];
@@ -103,22 +103,56 @@
   function create(options={}){
     const base=options.scriptBase||scriptBase,images={workers:options.workerImage||null,services:options.serviceImage||null};
     const imageStates={workers:images.workers?'ready':'idle',services:images.services?'ready':'idle'};
-    const cache=new WeakMap(),npcCues=new Map(),clock=(root.MareAmbientMotion||(typeof require==='function'?require('./world-ambient-motion.js'):null))?.createClock();
-    let map=null,scene=null,time=0,lastTime=null,warm=0,hidden=false,reduced=false,paused=false,density=1,hero=null,camera=null,width=0,height=0,frameActors=[],fishSlots=[],fishKey='',waterEffects=[],drawn=0;
+    let cache=new WeakMap();const npcActions=new Map(),clock=(root.MareAmbientMotion||(typeof require==='function'?require('./world-ambient-motion.js'):null))?.createClock();
+    let map=null,scene=null,time=0,lastTime=null,warm=0,hidden=false,reduced=false,paused=false,density=1,hero=null,camera=null,width=0,height=0,frameActors=[],fishSlots=[],fishKey='',waterEffects=[],drawn=0,environment=null,disposed=false;
     const onEvent=typeof options.onEvent==='function'?options.onEvent:()=>{};
+    const actionData=options.actionData||root.MareAmbientActionData,actionApi=root.MareAmbientActions||(typeof require==='function'?require('./world-ambient-actions.js'):null);
+    const actions=actionData&&actionApi?.create({data:actionData,image:options.actionImage,scriptBase:base,loadImage:options.loadImage,Image:options.Image,onEvent});
     function assetUrl(name){
       const path='assets/world-living/'+(name==='workers'?'town-workers':'npc-services')+'-v1.webp';
       if(!base)return path;
       const url=new URL(path,base),version=new URL(base).searchParams.get('v');if(version)url.searchParams.set('v',version);return url.href;
     }
     function request(name){
-      if(imageStates[name]!=='idle'||warm<.3||hidden||density<=0)return;
+      if(disposed||imageStates[name]!=='idle'||warm<.3||hidden||density<=0)return;
       imageStates[name]='loading';
       const load=options.loadImage||((url)=>new Promise((resolve,reject)=>{
         const ImageClass=options.Image||root.Image;if(typeof ImageClass!=='function'){reject(new Error('image unavailable'));return;}
         const im=new ImageClass();im.decoding='async';im.onload=()=>resolve(im);im.onerror=reject;im.src=url;
       }));
-      Promise.resolve().then(()=>load(assetUrl(name))).then(image=>{if(!(image?.width||image?.naturalWidth))throw Error('empty image');images[name]=image;imageStates[name]='ready';}).catch(()=>{imageStates[name]='failed';});
+      Promise.resolve().then(()=>load(assetUrl(name))).then(image=>{if(disposed)return;if(!(image?.width||image?.naturalWidth))throw Error('empty image');images[name]=image;imageStates[name]='ready';}).catch(()=>{if(!disposed)imageStates[name]='failed';});
+    }
+    function requestActions(){if(actions&&warm>=.3&&!hidden&&!paused&&!reduced&&density>0&&actions.status()==='idle')void actions.prepare();}
+    function fishingTarget(a){
+      const water=environment?.waterAt;if(typeof water!=='function')return null;
+      if(a.waterMask===water&&(a.fishingTarget||time<(a.waterRetry||0)))return a.fishingTarget;
+      a.waterMask=water;a.fishingTarget=null;a.waterRetry=time+2;
+      for(const radius of [80,112,152,192,240,288,328])for(let i=0;i<16;i++){
+        const angle=i*TAU/16,x=a.start.x+Math.cos(angle)*radius,y=a.start.y+Math.sin(angle)*radius;
+        if(x<22||y<12||x>map.width-22||y>map.height-12)continue;
+        if([[0,0],[-22,0],[22,0],[0,-10],[0,10]].every(([dx,dy])=>water(x+dx,y+dy))){a.fishingTarget={x,y};return a.fishingTarget;}
+      }
+      return null;
+    }
+    function npcId(npc){return(map?.id||'preview')+':service:'+(npc.art||npc.sprite)+':'+npc.x+':'+npc.y;}
+    function updateServices(npcs,delta,stop){
+      for(const npc of npcs){
+        const data=services[npc?.art]||services[npc?.sprite];if(!data)continue;
+        const id=npcId(npc);let state=npcActions.get(id);
+        if(!state){state={actor:{id,x:npc.x,y:npc.y,base:npc.y,h:npc.visualHeight||HUMAN_HEIGHT,flip:false},pose:null,frame:0,elapsed:0,near:false,cueAt:-Infinity,cueFrame:-1};npcActions.set(id,state);}
+        const a=state.actor;if(!visible(a,camera,width,height))continue;
+        request('services');
+        if(!stop){state.elapsed+=delta;state.near=!!hero&&distance({x:a.x,y:a.base},hero)<125;}
+        if(reduced)state.near=false;
+        if(data.row===1&&actions?.has('smith')){
+          requestActions();state.pose=actions.update(id,'smith',delta,{actor:a,height:a.h,visible:true,reduced,paused:stop,allowStart:!state.near,environment});
+        }
+        const phase=((state.elapsed+seed(npc.art)*2.8)%data.period)/data.period;
+        state.frame=reduced?0:state.near?5:data.frames[Math.floor(phase*data.frames.length)];
+        // V1 has no registered tool contact. Its sparse cue is audio only.
+        if(data.row===1&&!state.pose&&!stop&&delta>0&&state.frame===2&&state.cueFrame!==2&&time-state.cueAt>1.3){state.cueAt=time;onEvent({kind:'hammer',x:a.x,y:a.base});}
+        state.cueFrame=state.frame;
+      }
     }
     function fishCandidates(){
       const spacing=192,left=Math.max(0,Math.floor((camera?.x||0)/spacing)),top=Math.max(0,Math.floor((camera?.y||0)/spacing));
@@ -132,27 +166,31 @@
       }
     }
     function update(nextMap,dt,opts={}){
-      hidden=!!opts.hidden||!!root.document?.hidden;reduced=!!opts.reduced;paused=!!opts.paused;density=clamp(finite(opts.density,1),0,1);hero=opts.hero||null;
+      if(disposed)return;
+      hidden=!!opts.hidden||!!root.document?.hidden;reduced=!!opts.reduced;paused=!!opts.paused;density=clamp(finite(opts.density,1),0,1);hero=opts.hero||null;environment=opts.environment||null;
       camera=opts.camera||null;width=finite(opts.width,camera?.width||nextMap?.width||0);height=finite(opts.height,camera?.height||nextMap?.height||0);
       const seconds=finite(opts.seconds,time+Math.max(0,finite(dt))),stop=hidden||reduced||paused||density===0;
       time=clock?clock.sample(seconds,stop):stop?time:seconds;
       const delta=stop||lastTime===null?0:Math.min(.1,Math.max(0,time-lastTime));lastTime=time;
       frameActors.length=0;waterEffects.length=0;drawn=0;
       if(!nextMap||!(nextMap.width>0&&nextMap.height>0))return;
-      if(nextMap!==map){map=nextMap;fishKey='';if(!cache.has(map))cache.set(map,buildScene(map,opts.npcs||[]));scene=cache.get(map);}
+      if(nextMap!==map){map=nextMap;fishKey='';actions?.reset();npcActions.clear();if(!cache.has(map))cache.set(map,buildScene(map,opts.npcs||[]));scene=cache.get(map);for(const a of scene.workers)a.actionPose=null;}
       if(hidden||density===0)return;
       warm+=Math.min(.1,Math.max(0,finite(dt)));
+      updateServices(opts.npcs||[],delta,stop);
       const maxWorkers=density<.5?2:5,maxBirds=density<.5?1:3;
       let workers=0,birds=0;
       for(const a of scene.workers){
         if(!visible(a,camera,width,height)||workers>=maxWorkers)continue;
-        request('workers');
+        request('workers');if(actions?.has(a.role))requestActions();
+        const acting=!!a.actionPose?.active;
         if(!stop){
           a.greetCooldown=Math.max(0,a.greetCooldown-delta);a.greeting=Math.max(0,a.greeting-delta);
-          if(hero&&a.greetCooldown===0&&distance({x:a.x,y:a.base},hero)<100){a.greeting=1.25;a.greetCooldown=7;onEvent({kind:'npc-greeting',x:a.x,y:a.base,role:a.role});}
-          if(a.greeting===0)a.elapsed+=delta;
+          if(!acting&&hero&&a.greetCooldown===0&&distance({x:a.x,y:a.base},hero)<100){a.greeting=1.25;a.greetCooldown=7;onEvent({kind:'npc-greeting',x:a.x,y:a.base,role:a.role});}
+          if(a.greeting===0&&!acting)a.elapsed+=delta;
         }
         const routeLength=distance(a.start,a.end),cycle=a.elapsed+a.phase;
+        a.moving=false;
         if(routeLength>0){
           const leg=routeLength/20,period=leg*2+5,p=cycle%period;
           let q=0,moving=false;
@@ -162,12 +200,22 @@
           else{q=1-(p-5-leg)/leg;moving=true;}
           a.x=a.start.x+(a.end.x-a.start.x)*q;a.base=a.start.y;a.y=a.base;
           a.flip=(a.end.x<a.start.x)!==(p>=5+leg);
+          a.moving=moving&&a.greeting===0;
           a.frame=moving?Math.floor(cycle*6)%4:4;
           if(!moving&&a.role==='porter'&&p<1.1)a.frame=5;
         }else{a.frame=roleArt[a.role].frames[Math.floor(cycle*1.8)%roleArt[a.role].frames.length];}
-        if(a.greeting>0&&!reduced)a.frame=5;
+        if(a.greeting>0&&!reduced){a.frame=a.role==='porter'?4:5;if(hero)a.flip=hero.x<a.x;}
         if(reduced)a.frame=0;
-        if(images.workers){frameActors.push(a);workers++;}
+        if(actions?.has(a.role)){
+          const target=a.role==='fisher'?fishingTarget(a):null;
+          if(target&&a.greeting===0)a.flip=target.x<a.x;
+          a.actionPose=actions.update(a.id,a.role,delta,{actor:a,height:HUMAN_HEIGHT,visible:true,reduced,paused:stop,allowStart:!a.moving&&a.greeting===0,target,environment});
+        }
+        if(a.moving&&!stop){
+          const step=Math.floor(cycle*3);
+          if(a.stepIndex!==step){a.stepIndex=step;onEvent({id:a.id+'/step/'+step,kind:'step',sourceId:a.id,action:'walk',cycle:Math.floor(cycle),event:step,x:a.x+(step%2?-6:6),y:a.base,base:a.base,direction:a.flip?-1:1,humanHeight:HUMAN_HEIGHT,duration:.35});}
+        }
+        if(images.workers||a.actionPose){frameActors.push(a);workers++;}
       }
       for(const a of scene.birds){
         if(typeof opts.environment?.skyAt==='function'&&!opts.environment.skyAt(a.home.x,a.home.y))continue;
@@ -219,10 +267,12 @@
       c.fillStyle=body;c.beginPath();c.arc(5,-10+peck,3,0,TAU);c.fill();c.fillStyle='#d4a659';c.beginPath();c.moveTo(7,-10+peck);c.lineTo(11,-9+peck);c.lineTo(7,-8+peck);c.fill();c.fillStyle='#192a35';c.fillRect(6,-11+peck,1,1);c.restore();
     }
     function draw(c,a,view=camera,w=width,h=height){
-      if(hidden||density===0||!a||!visible(a,view,w,h))return false;
-      if(a.kind==='worker'&&images.workers){
-        c.save();c.fillStyle='rgba(17,32,37,.16)';c.beginPath();c.ellipse(a.x,a.base-1,12,3.5,0,0,TAU);c.fill();c.restore();
-        drawAtlas(c,images.workers,a.frame,roleArt[a.role],a.x,a.base,a.h,a.flip);drawn++;return true;
+      if(disposed||hidden||density===0||!a||!visible(a,view,w,h))return false;
+      if(a.kind==='worker'&&(images.workers||a.actionPose)){
+        c.save();c.fillStyle='rgba(17,32,37,.16)';c.beginPath();c.ellipse(a.x,a.base-1,18,4.5,0,0,TAU);c.fill();c.restore();
+        if(a.actionPose&&(!a.moving||a.actionPose.active)&&(!a.greeting||a.actionPose.active)&&actions.draw(c,a.actionPose,a)){drawn++;return true;}
+        if(images.workers){drawAtlas(c,images.workers,a.frame,roleArt[a.role],a.x,a.base,a.h,a.flip);drawn++;return true;}
+        return false;
       }
       if(a.kind==='bird'){if(a.state==='takeoff')return false;drawBird(c,a);drawn++;return true;}
       if(a.kind==='fish'){
@@ -250,21 +300,17 @@
       return n;
     }
     function drawNPC(c,npc,sprite,bounds,opts={}){
-      const data=services[npc?.art]||services[npc?.sprite];if(!data||hidden||density===0)return false;
-      request('services');if(!images.services)return false;
-      const quiet=!!opts.reduced||reduced,t=map?time:finite(opts.time,time),near=!quiet&&(opts.hero||hero)&&distance({x:npc.x,y:npc.y},opts.hero||hero)<125;
-      const phase=((t+seed(npc.art)*2.8)%data.period)/data.period;
-      const frame=quiet?0:near?5:data.frames[Math.floor(phase*data.frames.length)];
-      if(data.row===1){
-        const cue=npcCues.get(npc.art)||{frame:-1,at:-Infinity};
-        if(!quiet&&!paused&&frame===2&&cue.frame!==2&&t-cue.at>1.3){cue.at=t;onEvent({kind:'hammer',x:npc.x,y:npc.y});}
-        cue.frame=frame;npcCues.set(npc.art,cue);
-      }
-      drawAtlas(c,images.services,frame,{...data,y:data.row*256,height:256},npc.x,npc.y,bounds?.height||npc.visualHeight||86,false);
+      const data=services[npc?.art]||services[npc?.sprite];if(!data||disposed||hidden||density===0)return false;
+      const state=npcActions.get(npcId(npc)),quiet=!!opts.reduced||reduced;
+      if(state?.pose&&(!quiet||!state.pose.active)&&(!state.near||state.pose.active)&&actions.draw(c,state.pose,state.actor))return true;
+      if(!images.services)return false;
+      const frame=quiet?0:state?.frame||0;
+      drawAtlas(c,images.services,frame,{...data,y:data.row*256,height:256},npc.x,npc.y,bounds?.height||npc.visualHeight||HUMAN_HEIGHT,false);
       return true;
     }
-    function snapshot(){return{map:map?.id||null,time,hidden,reduced,density,visible:frameActors.length,workers:frameActors.filter(a=>a.kind==='worker').length,birds:frameActors.filter(a=>a.kind==='bird').length,fish:frameActors.filter(a=>a.kind==='fish').length,water:waterEffects.length,drawn,assets:{...imageStates}};}
-    return{update,actors:()=>frameActors,draw,ground,foreground,drawNPC,snapshot};
+    function snapshot(){return{map:map?.id||null,time,hidden,reduced,density,visible:frameActors.length,workers:frameActors.filter(a=>a.kind==='worker').length,birds:frameActors.filter(a=>a.kind==='bird').length,fish:frameActors.filter(a=>a.kind==='fish').length,water:waterEffects.length,drawn,assets:{...imageStates,actions:actions?.status()||'unavailable'},actions:actions?.snapshot()||null};}
+    function dispose(){disposed=true;hidden=true;actions?.dispose();npcActions.clear();cache=new WeakMap();map=null;scene=null;frameActors.length=0;waterEffects.length=0;fishSlots.length=0;images.workers=null;images.services=null;imageStates.workers='disposed';imageStates.services='disposed';}
+    return{update,actors:()=>frameActors,draw,ground,foreground,drawNPC,snapshot,dispose};
   }
   root.MareAmbientActors={create};if(typeof module!=='undefined')module.exports=root.MareAmbientActors;
 })(globalThis);

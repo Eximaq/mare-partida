@@ -6,7 +6,26 @@ test('a living scene cannot start optional downloads before the first playable p
  const tasks=[],downloads=[],scope={},scene=api.createScene({root:scope,loaderOptions:{schedule:fn=>tasks.push(fn),loadScript:async url=>downloads.push(url)}}),map={id:'dawn',width:100,height:100};
  scene.update(map,.1,{seconds:0});assert.equal(tasks.length,0);assert.deepEqual(scene.actors(),[]);
  scene.presented();scene.presented();assert.equal(tasks.length,1);assert.equal(downloads.length,0);
- await tasks[0]();assert.equal(scene.snapshot().loading.state,'ready');assert.equal(downloads.length,5);
+ await tasks[0]();assert.equal(scene.snapshot().loading.state,'ready');assert.equal(downloads.length,8);
+});
+test('action contacts feed bounded reactions once, in world depth, after the scene has been prepared',()=>{
+ const order=[],effect={kind:'reaction',base:80},worker={kind:'worker',base:90},map={id:'dawn',width:200,height:200};
+ const scope={MareWorldReactions:{create:()=>({update:()=>order.push('reactions-update'),emit:e=>order.push(e.kind),effects:()=>[effect],ground:()=>order.push('reaction-ground'),draw:()=>order.push('reaction-draw'),lighting:()=>order.push('reaction-light'),dispose:()=>order.push('reaction-dispose')})},
+  MareAmbientActors:{create:opts=>({update:()=>{order.push('actors-update');opts.onEvent({kind:'hammer',action:'smith'});opts.onEvent({kind:'fish-splash'});},actors:()=>[worker],draw:()=>order.push('actor-draw'),dispose:()=>order.push('actor-dispose')})},
+  MareWorldAmbientAudio:{create:()=>({update:()=>{},cue:e=>order.push('audio-'+e.kind),dispose:()=>{}})}};
+ const scene=api.createScene({root:scope,loaderOptions:{schedule:()=>{},loadScript:async()=>{}}});
+ scene.presented();scene.update(map,.016,{seconds:1});
+ assert(order.indexOf('reactions-update')<order.indexOf('actors-update'));
+ assert.equal(order.filter(x=>x==='hammer').length,1);assert(!order.includes('fish-splash'),'legacy fish already own their ripple');
+ assert(order.includes('audio-splash'));assert(scene.actors().includes(effect));assert(scene.actors().includes(worker));
+ scene.ground({},map,{},200,200);scene.drawActor({},effect,{},200,200);scene.drawActor({},worker,{},200,200);scene.lighting({},map,{},200,200);
+ assert(order.includes('reaction-ground'));assert(order.includes('reaction-draw'));assert(order.includes('actor-draw'));assert(order.includes('reaction-light'));
+ scene.dispose();assert(order.includes('actor-dispose'));assert(order.includes('reaction-dispose'));
+});
+test('PvP scenes do not instantiate occupational actors or their reactions',()=>{
+ let created=0;const create=()=>{created++;return{};};
+ const scene=api.createScene({root:{MareWorldReactions:{create},MareAmbientActors:{create}},actors:false,audio:false,loaderOptions:{schedule:()=>{},loadScript:async()=>{}}});
+ scene.presented();scene.update({id:'arena',width:100,height:100},.016,{});assert.equal(created,0);assert.deepEqual(scene.actors(),[]);
 });
 test('late modules attach once and receive the same world state without changing readiness',async()=>{
  assert.equal(typeof api.createScene,'function');const calls=[],scope={};

@@ -10,6 +10,11 @@ test('world details start after the caller yields and concurrent requests share 
  await tasks.shift()();assert.equal(await first,true);assert.equal(loader.state(),'ready');
  assert(calls.length>2);assert(calls.every(url=>new URL(url).searchParams.get('v')==='revision-7'));
  assert(calls.indexOf('https://game.test/world-environment-data.js?v=revision-7')<calls.indexOf('https://game.test/world-environment.js?v=revision-7'));
+ for(const [before,after] of [['world-ambient-actions-data.js','world-ambient-actions.js'],['world-ambient-actions.js','world-ambient-actors.js'],['world-environment-data.js','world-reactions.js']]){
+  const a=calls.findIndex(url=>new URL(url).pathname.endsWith('/'+before));
+  const b=calls.findIndex(url=>new URL(url).pathname.endsWith('/'+after));
+  assert(a>=0&&b>a, before+' must finish before '+after);
+ }
  const count=calls.length;await loader.request();assert.equal(calls.length,count);
 });
 

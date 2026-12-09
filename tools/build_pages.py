@@ -41,7 +41,8 @@ web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css
 web_files += ['world-ambient-motion.js', 'lobby-harbor-data.js', 'lobby-harbor-terrain.js', 'lobby-harbor.js']
 web_files += ['world-surface-detail.js', 'world-wildlife.js']
 living_world_modules = ['world-detail-loader.js', 'world-environment-data.js', 'world-environment.js',
-                        'world-ambient-actors.js', 'world-actor-expression.js', 'world-ambient-audio.js']
+                        'world-ambient-actions-data.js', 'world-ambient-actions.js', 'world-ambient-actors.js',
+                        'world-reactions.js', 'world-actor-expression.js', 'world-ambient-audio.js']
 web_files += ['world-surface-cache.js', *living_world_modules]
 web_files += ['boss-arena-living-data.js', 'boss-arena-living-terrain.js', 'boss-arena-living.js']
 web_files += ['alubarna-living-data.js', 'alubarna-living-terrain.js', 'alubarna-living-world.js']
