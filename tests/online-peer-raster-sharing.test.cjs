@@ -5,13 +5,13 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
 
 // The real lobby owns scheduling, identity, references and eviction. This small
 // compositor double isolates those contracts from PNG decoding and canvas cost.
-async function fixture({deferred=false,byteSize=1024}={}){
- const builds=[],drawn=[],releases=[],waiting=[];
+async function fixture({deferred=false,byteSize=1024,sharedLobby=false}={}){
+ const builds=[],drawn=[],releases=[],waiting=[],persistent=[];
  const native={ready:Promise.resolve(),snapshot:()=>({}),height:()=>96,
   selectVisual:(player,o)=>({id:`${player.equipment.weapon.def}:${o.action}:${o.direction}`}),
   bakedSourceKeyFor:(r,player)=>JSON.stringify([r.id,player.appearance96]),
-  async prepareConfiguration([pose],{signal}){
-   const id=builds.length;builds.push(pose);
+  async prepareConfiguration([pose],{signal,persistFrames}){
+   const id=builds.length;builds.push(pose);persistent.push(persistFrames);
    if(deferred)await new Promise(resolve=>waiting.push(resolve));
    return {byteSize,coverage:[{...pose.options,source:'native-fixture',frames:3}],
     draw(_ctx,player,o){assert(!releases.includes(id),'released pixels must not be drawn');drawn.push({id,player:player.id,action:o.action});return true;},
@@ -19,9 +19,9 @@ async function fixture({deferred=false,byteSize=1024}={}){
   }};
  const root={MareHeadgear:{hidden:()=>false},MareReworkNativeHD:{create:()=>native}};
  const run=new Function('globalThis','URL','fetch','performance','AbortController','console',source+';return globalThis.MarePaperDoll96Lobby;');
- const lobby=run(root,class URL{},async()=>({ok:false}),performance,AbortController,{error(){}}).create({baseURL:'https://fixture.invalid/'});
+ const lobby=run(root,class URL{},async()=>({ok:false}),performance,AbortController,{error(){}}).create({baseURL:'https://fixture.invalid/',sharedLobby});
  await lobby.ready;
- return {lobby,builds,drawn,releases,waiting};
+ return {lobby,builds,drawn,releases,waiting,persistent};
 }
 const actor=(id,factionId='pirate',weapon=4)=>({id,classId:'gunner',factionId,appearance96:{gender:'masculino',skinColor:'light'},equipment:{weapon:{def:weapon}}});
 const pose={action:'attack',direction:'north',consumer:'world'};
@@ -36,6 +36,7 @@ test('different remote identities reuse the same immutable north rifle raster',a
  await Promise.all([first.promise,second.promise]);await settle();
  assert.equal(first.state,'ready');assert.equal(second.state,'ready');
  assert.equal(f.builds.length,3,'idle, walk and attack of the same source and appearance should each be composed once');
+ assert(f.persistent.every(value=>value===false),'remote poses must not enter persistent storage');
  f.drawn.length=0;
  assert(first.bundle.draw({},a,{...pose,progress:.4}));
  assert(second.bundle.draw({},b,{...pose,progress:.6}));
@@ -44,6 +45,16 @@ test('different remote identities reuse the same immutable north rifle raster',a
  f.lobby.clearWorldVisual();assert.equal(f.releases.length,0);
  assert(second.bundle.draw({},b,pose));
  f.lobby.retainPeers(new Set());assert.equal(f.releases.length,3);
+});
+
+test('only the main local world preparation opts into persistent rasters',async()=>{
+ for(const sharedLobby of [false,true]){
+  const f=await fixture({sharedLobby});
+  f.lobby.primeWorldVisual(actor('local'),{direction:'south'});await settle();
+  assert(f.persistent.length>0,'exercise the actual local preparation queue');
+  assert(f.persistent.every(value=>value===!sharedLobby));
+  f.lobby.clearWorldVisual();
+ }
 });
 
 test('a different rifle or appearance cannot borrow another player raster',async()=>{

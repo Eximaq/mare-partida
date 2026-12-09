@@ -603,7 +603,8 @@
           }
           else{
             bundle=await nativeHD.prepareConfiguration([pose],{signal,positions,bakePositions:true,
-              compactFrames:!!(plan||entry.peer),priority:entry===worldRequest,resolve:()=>({...pose,source})});
+              compactFrames:!!(plan||entry.peer),persistFrames:!!plan&&!sharedLobby,assetRevision,
+              priority:entry===worldRequest,resolve:()=>({...pose,source})});
             signal.throwIfAborted();
             if(physical&&bundle.byteSize>0&&bundle.byteSize<=worldRasterLimit&&!hasFailedSlot(bundle)&&
                 !bundle.coverage?.some(row=>row.omitted?.length||row.unsupported?.length)){

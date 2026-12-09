@@ -8,6 +8,7 @@ const path=require('node:path');
 const os=require('node:os');
 const http=require('node:http');
 const {chromium}=require('playwright');
+const sourceRoot=path.resolve(__dirname,'..');
 const root=path.resolve(__dirname,process.env.COLISEU_DIST==='1'?'../dist':'..');
 const nativeAppearance=process.env.COLISEU_NATIVE==='1';
 const fruitAppearance=process.env.COLISEU_FRUIT==='1';
@@ -58,7 +59,9 @@ function html(battle){
     'luffy-animation.js','visual-completo-luffy.js','coby-animation.js','visual-completo-coby.js','visual-completo-renderer.js',
     'combat-vfx-data.js','combat-vfx.js','paper-doll-96-lobby.js','coliseu-arena.js'];
   if(nativeAppearance){
-    const source=require('node:fs').readFileSync(path.join(root,'index.html'),'utf8');
+    // The readable entry declares the module list; the server below still
+    // executes the published module bytes when COLISEU_DIST=1.
+    const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
     const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
     const avatar=scripts.slice(scripts.indexOf('headgear-visibility.js'),scripts.indexOf('paper-doll-96-lobby.js')+1)
       .filter(file=>file!=='character-studio.js');
@@ -67,9 +70,11 @@ function html(battle){
       'faction-sprites.js','faction-assets.js','combat-animation.js','combat-registry.js','combat-assets.js',...avatar,'combat-vfx-data.js','combat-vfx.js','coliseu-arena.js'];
   }
   if(fruitAppearance){
-    const source=require('node:fs').readFileSync(path.join(root,'index.html'),'utf8');
+    const source=require('node:fs').readFileSync(path.join(sourceRoot,'index.html'),'utf8');
     const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-    const fruit=scripts.slice(scripts.indexOf('attribute-rules.js'),scripts.indexOf('sprite-combat-v2.js')+1);
+    const start=scripts.indexOf('attribute-rules.js'),end=scripts.indexOf('sprite-combat-v2.js');
+    assert(start>=0&&end>start,'fruit gate uses the current production fruit stack');
+    const fruit=scripts.slice(start,end+1);
     modules=[...modules.filter(file=>file!=='coliseu-arena.js'),...fruit,'fruit-body-aura.js','coliseu-arena.js'];
   }
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coliseu — teste visual local</title><link rel="icon" href="data:,">

@@ -85,6 +85,16 @@ test('native metadata travels compressed with exact source bytes and a content-a
     assert.equal(await fs.readFile(path.join(root,name),'utf8'),source);
     assert.equal(report.metadata[0].after,packed.length);
     assert.match(entry.url,/\.[a-f0-9]{16}\.json\.gz$/);
+    assert.match(context.MareNativeRuntimeRevision,/^native-runtime-[a-f0-9]{16}$/);
+    const before=context.MareNativeRuntimeRevision;
+    await fs.writeFile(path.join(root,'game.js'),'(function(root){root.gameReady="updated renderer";})(globalThis);');
+    await fs.writeFile(path.join(root,'index.html'),'<html><head><script defer src="game.js"></script></head></html>');
+    await optimize(root,{pages:['index.html']});
+    const changed=await fs.readFile(path.join(root,'index.html'),'utf8');
+    const newScript=changed.match(/src="(native-index-delivery[^"?]+)(?:\?[^"]*)?"/)[1];
+    vm.runInContext(await fs.readFile(path.join(root,newScript),'utf8'),context);
+    assert.notEqual(context.MareNativeRuntimeRevision,before,'changing code must invalidate persisted frames even when metadata is unchanged');
+    assert.equal(context.MareNativeIndexTransport[name].url,entry.url,'unchanged metadata keeps its own immutable address');
   }finally{await fs.rm(root,{recursive:true,force:true});}
 });
 
@@ -112,5 +122,23 @@ test('standalone asset loaders keep private build helpers out of the shared glob
     assert.equal(context.secondProvider.create(2).value,3);
     assert.equal(context.publishedName(),12);
     assert.equal(context.publishedName.name,'publishedName');
+  }finally{await fs.rm(root,{recursive:true,force:true});}
+});
+
+test('the main game keeps the established diagnostic instrumentation contract',async()=>{
+  const {optimize}=require('../tools/optimize_web_assets.cjs');
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'kaizoku-game-diagnostics-'));
+  const source='(function(){\n  let steps=0;\n  function tick(dt){steps+=dt;}\n  window.__mareDiagnostics=()=>steps;\n})();\n';
+  try{
+    await fs.writeFile(path.join(root,'game.js'),source);
+    await fs.writeFile(path.join(root,'index.html'),'<script defer src="game.js?v=original"></script>');
+    await optimize(root,{pages:['index.html']});
+    const published=await fs.readFile(path.join(root,'game.js'),'utf8');
+    assert.equal(published,source,'browser motion and map probes need the same lexical anchors and scope');
+    const instrumented=published.replace('  window.__mareDiagnostics=','  window.motionProbe=tick;\n  window.__mareDiagnostics=');
+    const context=vm.createContext({window:{}});vm.runInContext(instrumented,context);
+    context.window.motionProbe(2);
+    assert.equal(context.window.__mareDiagnostics(),2,'the existing probe must still control the real tick closure');
+    assert.match(await fs.readFile(path.join(root,'index.html'),'utf8'),/src="game\.js\?v=[a-f0-9]{16}"/);
   }finally{await fs.rm(root,{recursive:true,force:true});}
 });

@@ -45,6 +45,12 @@ async function optimize(directory,{pages=['index.html','ui-preview.html']}={}){
     const key=kind+':'+name;
     if(cache.has(key))return cache.get(key);
     const source=await fs.readFile(path.join(root,name),'utf8');
+    // Browser motion/map probes instrument this closure at stable source anchors.
+    // Preserve that existing diagnostic contract; version and gzip the file normally.
+    if(kind==='js'&&name==='game.js'){
+      const result={name,source,code:source,kind,privateScope:false,canGroup:false};
+      cache.set(key,result);return result;
+    }
     const privateScope=kind==='js'&&isolated(source);
     const transformed=await esbuild.transform(source,{loader:kind,minify:true,
       charset:'utf8',legalComments:'eof',treeShaking:false,
@@ -67,7 +73,7 @@ async function optimize(directory,{pages=['index.html','ui-preview.html']}={}){
       name=path.posix.join(path.posix.dirname(first.item.name),'runtime-'+digest(code)+'.'+kind);
     }
     await fs.writeFile(path.join(root,name),code);
-    written.set(name,Buffer.byteLength(code));
+    written.set(name,digest(code));
     // Retain the old asset version in the cache key too: some scripts forward
     // their own revision to dependent PNGs and on-demand modules.
     const revision=digest(code+'\0'+group.map(entry=>entry.url).join('\0'));
@@ -130,7 +136,12 @@ async function optimize(directory,{pages=['index.html','ui-preview.html']}={}){
     report.metadata.push({path:name,packed:url,before:source.length,after:packed.length});
   }
   if(Object.keys(transport).length){
-    const code='globalThis.MareNativeIndexTransport=Object.freeze('+JSON.stringify(transport)+');\n';
+    // A rendered-frame cache must change when any published renderer/provider
+    // changes, even when its input PNGs and JSONs are unchanged.
+    const scripts=[...written].filter(([name])=>name.endsWith('.js')).sort(([a],[b])=>a.localeCompare(b));
+    const revision='native-runtime-'+digest(JSON.stringify([scripts,transport]));
+    const code='globalThis.MareNativeRuntimeRevision='+JSON.stringify(revision)+';\n'+
+      'globalThis.MareNativeIndexTransport=Object.freeze('+JSON.stringify(transport)+');\n';
     const name='native-index-delivery.'+digest(code)+'.js';
     await fs.writeFile(path.join(root,name),code);
     for(const stats of report.pages){

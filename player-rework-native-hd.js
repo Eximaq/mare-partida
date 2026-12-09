@@ -12245,7 +12245,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=path=>fet
  }
  // A committed bundle owns rendered frame surfaces, outside the opportunistic
  // preview cache. Share decoded sources across all poses of one preparation.
- async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,positions=null,priority=false,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
+ async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,persistFrames=false,assetRevision=null,positions=null,priority=false,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
   await ready;
   if(state!=='ready')throw Error(error||'Índices HD indisponíveis');
   const sources=new Map(),routes=new Map(),decoded=new Map(),coverage=[],editors=new Map();
@@ -12269,6 +12269,24 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=path=>fet
     while(true){
      try{
       key=sourceKeyFor(r,player);
+      const completeSource=!unavailable.size&&!r.omitted?.length&&!resolved.omitted?.length&&!resolved.unsupported?.length;
+      const frameCache=persistFrames&&bake&&compactFrames&&completeSource?root.MareReworkFrameCache:null;
+      let persistentKey=null;
+      if(frameCache&&!sources.has(key)){
+       try{
+        const count=r.hdKind==='weapon'?r.timeline.length:r.pack.directions[r.direction].clip.frames;
+        if(Number.isSafeInteger(count)&&count>0&&count<=512){
+         persistentKey=await frameCache.key({baseURL,assetRevision,sourceKey:bakedSourceKeyFor(r,player,positions),
+          direction:options.direction,weaponless:!!options.weaponless,bake,compact:compactFrames});
+         if(persistentKey){
+          const expectedFrames=[...new Set(Array.from({length:count},(_,i)=>frameFor(r,{...options,progress:(i+.25)/count})))];
+          const restored=await frameCache.load(persistentKey,{makeCanvas,expectedFrames,signal});
+          if(restored){sources.set(key,restored.frames);editors.set(key,{diagnostics:restored.diagnostics});}
+          signal?.throwIfAborted();
+         }
+        }
+       }catch(cause){signal?.throwIfAborted();persistentKey=null;}
+      }
       if(!sources.has(key)){
        const frameCount=r.hdKind==='weapon'?r.timeline.length:r.pack.directions[r.direction].clip.frames;
        if(!Number.isSafeInteger(frameCount)||frameCount<1)throw Error('Clipe inválido: '+r.id);
@@ -12353,6 +12371,11 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=path=>fet
         }
        }
        if(bake&&compactFrames)await compactFramesForWorld(frames,signal,yieldWorld);
+       if(persistentKey&&completeSource){
+        // Encoding/storage starts after a paint opportunity. The complete pose
+        // is published immediately, even if browser storage is unavailable.
+        try{void frameCache.save(persistentKey,{frames,diagnostics:editors.get(key)?.diagnostics||[]}).catch(()=>{});}catch{}
+       }
       }
       break;
      }catch(e){
