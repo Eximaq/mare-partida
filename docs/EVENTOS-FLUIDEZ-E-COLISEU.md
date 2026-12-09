@@ -91,6 +91,12 @@ outros jogadores em cada quadro. Um snapshot novo invalida o cache imediatamente
 morte, troca de sala e desconexão continuam sendo consideradas. Os efeitos das
 habilidades e a quantidade de jogadores são preservados.
 
+No lobby que antecede a entrada, as posições dos outros jogadores são lidas em
+um lote pelo mesmo leitor autoritativo já usado individualmente. A ordem, o limite,
+os filtros de sessão e canal, a expiração do movimento e a exclusão de quem viaja
+durante a leitura permanecem iguais. O ajuste reduz consultas enquanto a sessão
+está ocupada, sem acrescentar cache nem ampliar a espera da transição do evento.
+
 A projeção pública inclui lançamentos válidos e seus metadados mínimos. O cliente
 mantém um voo perceptível quando lançamento e impacto chegam no mesmo snapshot;
 o dano continua sendo confirmado exclusivamente pelo servidor. Tiros cancelados
@@ -127,6 +133,14 @@ amostragens repetidas desse trecho**, não uma medição de FPS do jogo inteiro.
 O teste raster também verificou dezenove projéteis visíveis, sem eventos futuros
 ou expirados. Tempo de rede, dispositivos físicos e produção exigem observação
 no ambiente correspondente; os testes locais não afirmam desempenho global.
+
+No ensaio do lobby com vinte jogadores, PostgreSQL real e dois CPUs, as consultas
+de movimento por snapshot caíram de vinte para duas: uma do personagem e uma do
+lote de jogadores visíveis. O máximo observado de consultas do snapshot completo
+caiu de 106 para 88. A suíte de God Valley e projeção compartilhada passou onze
+testes, incluindo vinte e quarenta jogadores; um teste existente de JIT foi
+ignorado porque o PostgreSQL local não inclui esse recurso. O limite de espera
+de 750 ms e as assertivas de concorrência foram mantidos.
 
 Os workflows existentes incluem as novas regressões e mantêm os gates de
 publicação. Build de servidor, build estático, publicação no Pages e atualização
