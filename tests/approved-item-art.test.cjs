@@ -9,6 +9,27 @@ const catalog = require('../item-catalog.js').create({
   hakiProgression: require('../haki-progression.js'),
 });
 const approved = key => `assets/ui/items-approved/${key}.png`;
+const visualIcons = {
+  187:'assets/skins/visual-completo/zoro/icon-96.png',
+  246:'assets/skins/visual-completo/luffy/icon.png',
+  251:'assets/skins/visual-completo/coby/icon.png',
+};
+function gameRenderer(registry) {
+  const game = fs.readFileSync(require.resolve('../game.js'),'utf8');
+  const start = game.indexOf('  function itemIcon(');
+  const end = game.indexOf('\n  function drawCharacterStatusPreview',start);
+  const context = {itemDefs:catalog.items, potions:require('../item-catalog.js').potions,
+    window:{MareItemArt:registry}, MareForge:require('../forge-system.js'),
+    escapeHTML:require('../ui-system.js').escape, currentPanel:'inventory'};
+  vm.createContext(context);
+  vm.runInContext(game.slice(start,end)+'\n globalThis.renderItem = itemIcon;',context);
+  return context;
+}
+function assertPlaceholder(markup, label) {
+  assert.match(markup,/role="img"/,'Missing art keeps an accessible image placeholder');
+  assert.ok(markup.includes('aria-label="'+label+' · Imagem indisponível"'),markup);
+  assert.doesNotMatch(markup,/<img\b|\bsrc=|\burl\(|slot-item-animation/,'Unavailable art must not request a retired image or animation');
+}
 
 test('every non-cosmetic catalog item resolves to its own approved icon without mutating saved definitions', () => {
   const before = JSON.stringify(catalog.items);
@@ -71,19 +92,72 @@ test('legacy URLs and class selection resolve approved art without accepting unk
 });
 
 test('the actual game renderer uses the same approved art in every panel, including animated weapon slots', () => {
-  const game = fs.readFileSync(require.resolve('../game.js'),'utf8');
-  const start = game.indexOf('  function itemIcon(');
-  const end = game.indexOf('\n  function drawCharacterStatusPreview',start);
-  const context = {itemDefs:catalog.items, potions:require('../item-catalog.js').potions,
-    window:{MareItemArt:art}, MareForge:require('../forge-system.js'), escapeHTML:String, currentPanel:'inventory'};
-  vm.createContext(context);
-  vm.runInContext(game.slice(start,end)+'\n globalThis.renderItem = itemIcon;',context);
+  const context = gameRenderer(art), before = JSON.stringify(catalog.items);
+  const virtual = {potion:'virtual-potion','mana-potion':'virtual-mana-potion',material:'virtual-item-fragment'};
   for (const panel of ['inventory','warehouse','forge','market','character','shop']) {
     context.currentPanel=panel;
-    for (const index of [0,67,69,70,74,151,185,229,259,260,'potion','mana-potion','material']) {
+    for (const index of [...catalog.items.keys(),...Object.keys(virtual)]) {
       const markup=context.renderItem(index,'Item',true);
-      assert.ok(markup.includes('assets/ui/items-approved/'),`${panel}/${index}: ${markup}`);
+      const expected=visualIcons[index]||approved(virtual[index]||'item-'+index);
+      assert.equal(markup.match(/\bsrc="([^"]+)"/)?.[1],expected,`${panel}/${index}`);
       assert.ok(!markup.includes('slot-item-animation'),`${panel}/${index}`);
     }
   }
+  assert.equal(JSON.stringify(catalog.items),before);
+});
+
+test('missing item-art modules show accessible placeholders instead of every legacy catalog and potion fallback', () => {
+  const before=JSON.stringify(catalog.items);
+  for (const registry of [undefined,{}]) {
+    const context=gameRenderer(registry);
+    for (const index of [...catalog.items.keys(), 'potion','mana-potion','material','unregistered-item']) {
+      if (visualIcons[index]) continue;
+      assertPlaceholder(context.renderItem(index,'Item & "teste"',true),'Item &amp; &quot;teste&quot;');
+    }
+  }
+  assert.equal(JSON.stringify(catalog.items),before);
+});
+
+test('an incomplete real registry keeps known artwork and uses placeholders for missing identities', () => {
+  const registry=vm.createContext({MareItemArtData:{keys:['item-0'],aliases:{0:'item-0'},legacy:{}}});
+  vm.runInContext(fs.readFileSync(require.resolve('../item-art.js'),'utf8'),registry);
+  const context=gameRenderer(registry.MareItemArt);
+  assert.match(context.renderItem(0,'Espada',true),/src="assets\/ui\/items-approved\/item-0\.png"/);
+  for (const key of [1,67,'potion','mana-potion','material','unregistered-item']) {
+    assertPlaceholder(context.renderItem(key,'Item',true),'Item');
+  }
+});
+
+test('a stale art resolver cannot restore retired inventory artwork', () => {
+  const context=gameRenderer({path:()=> 'assets/ui/items-hd/0.png?v=20261031-refine'});
+  assertPlaceholder(context.renderItem(0,'Espada',true),'Espada');
+});
+
+test('full-character cosmetic portraits remain intact even without the item-art registry', () => {
+  for (const registry of [art,undefined,{}]) {
+    const context=gameRenderer(registry);
+    for (const [id,expected] of Object.entries(visualIcons)) {
+      assert.equal(context.renderItem(Number(id),'Visual Completo',true).match(/\bsrc="([^"]+)"/)?.[1],expected);
+    }
+  }
+});
+
+test('the actual transfer-medal purchase confirmation uses approved art without changing its fee or state', () => {
+  const source=fs.readFileSync(require.resolve('../game.js'),'utf8');
+  const start=source.indexOf('  function confirmTransferMedalPurchase(){');
+  const end=source.indexOf('\n  function potionDescription(',start);
+  const state={characterId:'captain',gold:50000,inventory:[],equipment:{},reservedItemIds:[]};
+  const before=JSON.stringify(state),catalogBefore=JSON.stringify(catalog.items);
+  let model,markup;
+  const context=vm.createContext({ONLINE_GAME:null,game:state,itemDefs:catalog.items,
+    MareForge:require('../forge-system.js'),MareItemArt:art,purchaseTransferMedal(){},
+    showConfirmation(title,message,accept,acceptLabel,danger,describe){
+      model=describe();markup=require('../ui-system.js').confirmation({title,message,acceptLabel,danger,model});
+    }});
+  vm.runInContext(source.slice(start,end)+'\nconfirmTransferMedalPurchase();',context);
+  assert.equal(model.subject.icon,'assets/ui/items-approved/item-261.png');
+  assert.match(markup,/src="assets\/ui\/items-approved\/item-261\.png"/);
+  assert.equal(model.costs[0].needed,50000);
+  assert.equal(JSON.stringify(state),before);
+  assert.equal(JSON.stringify(catalog.items),catalogBefore);
 });
