@@ -39,13 +39,13 @@ test('Pages exports the four modular environments with original bytes and no pre
 ROOT=pathlib.Path(${JSON.stringify(ROOT)})
 OUT=pathlib.Path(${JSON.stringify(out)})
 tree=ast.parse((ROOT/'tools/build_pages.py').read_text())
-names={'web_files','art_paths'}
+names={'web_files','art_paths','living_world_modules'}
 scope={'ROOT':ROOT,'OUT':OUT,'shutil':shutil}
 assigns=[n for n in tree.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(t,ast.Name) and t.id in names for t in (n.targets if isinstance(n,ast.Assign) else [n.target]))]
 exec(compile(ast.Module(body=assigns,type_ignores=[]),'pages-lists','exec'),scope)
 prefixes=tuple('prototypes/maps/'+name+'/' for name in ('dawn','conchas','orange','rare'))
 adapters=${JSON.stringify(adapters)}
-for name in names: scope[name]=[p for p in scope[name] if p in adapters or p.startswith(prefixes)]
+for name in ('web_files','art_paths'): scope[name]=[p for p in scope[name] if p in adapters or p.startswith(prefixes)]
 loops=[n for n in tree.body if isinstance(n,ast.For) and isinstance(n.iter,ast.Name) and n.iter.id in names]
 exec(compile(ast.Module(body=loops,type_ignores=[]),'pages-copy','exec'),scope)
 print(json.dumps(sorted(p.relative_to(OUT).as_posix() for p in OUT.rglob('*') if p.is_file())))`;
