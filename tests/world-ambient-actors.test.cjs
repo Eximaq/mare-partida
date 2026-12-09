@@ -129,21 +129,21 @@ test('atlases load after the playable frame, inherit asset version, and fail bac
 
 // A service gesture changes real poses while retaining the same interaction anchor.
 test('service NPC gestures and greetings animate without moving feet or changing click geometry',async()=>{
-  // The isolated sprite-preview consumer has no map clock; it supplies its time.
-  const api=await instance();
   for(const [art,width,height]of [['luffy',35,86],['ryuma',46,90],['nami',33,86],['donquixote',66,96]]){
+    const api=await instance(),map=catalog.maps.lobby;let stamp=0;
     const npc={art,x:140,y:160,visualWidth:width,visualHeight:height},before=JSON.stringify(npc),bounds={left:140-width/2,top:160-height,width,height};
-    const render=(time,reduced=false,hero={x:-500,y:-500})=>{
+    const render=(seconds,reduced=false,hero={x:-500,y:-500})=>{
+      for(let i=0;i<Math.ceil(seconds*30);i++){stamp+=1/30;step(api,map,stamp,{npcs:[npc],reduced,hero});}
       const c=createCanvas(280,200),ctx=c.getContext('2d');
-      assert.equal(api.drawNPC(ctx,npc,null,bounds,{time,reduced,hero}),true);
+      assert.equal(api.drawNPC(ctx,npc,null,bounds,{time:stamp,reduced,hero}),true);
       const data=ctx.getImageData(0,0,280,200).data;
       for(let y=163;y<200;y++)for(let x=0;x<280;x++)assert.equal(data[(y*280+x)*4+3],0,'feet descended below service anchor');
       return Buffer.from(data);
     };
-    const first=render(1),later=render(4.3);
+    const first=render(1),later=render(3.3);
     assert.notDeepEqual(first,later,art+': occupational gesture must change pixels');
-    assert.notDeepEqual(first,render(1,false,{x:145,y:155}),art+': approach needs a greeting');
-    assert.deepEqual(render(2,true),render(80,true));
+    assert.notDeepEqual(later,render(.1,false,{x:145,y:155}),art+': approach needs a greeting');
+    assert.deepEqual(render(.1,true),render(3,true));
     assert.equal(JSON.stringify(npc),before);
   }
 });
@@ -152,20 +152,20 @@ test('service NPC gestures and greetings animate without moving feet or changing
 test('NPC artwork freezes across paused world updates and resumes without catching up',async()=>{
   const api=await instance(),map=catalog.maps.lobby,npc={art:'nami',x:120,y:160,visualHeight:86};
   const render=time=>{const c=createCanvas(240,200);api.drawNPC(c.getContext('2d'),npc,null,{height:86},{time,hero:{x:-1000,y:-1000}});return createHash('sha256').update(c.getContext('2d').getImageData(0,0,240,200).data).digest('hex');};
-  step(api,map,1);step(api,map,3.2);const before=render(3.2);
-  step(api,map,120,{paused:true});assert.deepEqual(render(120),before);
-  step(api,map,121);assert.deepEqual(render(121),before);
-  step(api,map,124);assert.notDeepEqual(render(124),before);
+  for(let i=0;i<96;i++)step(api,map,i/30,{npcs:[npc]});const before=render(3.2);
+  step(api,map,120,{paused:true,npcs:[npc]});assert.deepEqual(render(120),before);
+  step(api,map,121,{npcs:[npc]});assert.deepEqual(render(121),before);
+  for(let i=1;i<=90;i++)step(api,map,121+i/30,{npcs:[npc]});assert.notDeepEqual(render(124),before);
 });
 
 // Drawing the same hammer frame many times must not replay its sound every frame.
-test('the smith emits a sparse hammer cue only when the strike pose starts',async()=>{
+test('the legacy smith emits an audio-only cue from update when the strike pose starts',async()=>{
   const events=[],api=await instance({onEvent:event=>events.push(event)}),ctx=createCanvas(200,200).getContext('2d');
-  const npc={art:'ryuma',x:100,y:150,visualWidth:46,visualHeight:90};
-  for(let i=0;i<900;i++)api.drawNPC(ctx,npc,null,{height:90},{time:i/60,hero:{x:-1000,y:-1000}});
+  const npc={art:'ryuma',x:100,y:150,visualWidth:46,visualHeight:90},map=catalog.maps.lobby;
+  for(let i=0;i<900;i++){step(api,map,i/60,{npcs:[npc]});api.drawNPC(ctx,npc,null,{height:90},{time:i/60,hero:{x:-1000,y:-1000}});}
   const strikes=events.filter(e=>e.kind==='hammer');assert.ok(strikes.length>=2&&strikes.length<=6);
-  for(const event of strikes)assert.deepEqual({x:event.x,y:event.y},{x:100,y:150});
+  for(const event of strikes){assert.deepEqual({x:event.x,y:event.y},{x:100,y:150});assert.equal(event.action,undefined,'old art has no registered VFX contact');}
   const count=events.length;
-  for(let i=0;i<300;i++)api.drawNPC(ctx,npc,null,{height:90},{time:20+i/60,reduced:true});
+  for(let i=0;i<300;i++){step(api,map,20+i/60,{npcs:[npc],reduced:true});api.drawNPC(ctx,npc,null,{height:90},{time:20+i/60,reduced:true});}
   assert.equal(events.length,count);
 });

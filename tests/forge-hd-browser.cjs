@@ -63,7 +63,7 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
  await p.setViewportSize({width,height});
  for(const tab of ['upgrade','imbue','fusion','reforge']){
   await p.locator('[data-forge-tab="'+tab+'"]').click();
-  if(tab==='imbue'){await p.locator('[data-forge-socket="1"]').click();await p.locator('[data-forge-pearl]').nth(15).click()}
+  if(tab==='imbue'){await p.locator('[data-forge-socket="1"]').click();await p.locator('[data-forge-pearl]').nth(5).click()}
   await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>[...document.querySelectorAll('#dialogBody img')].every(i=>i.complete&&i.naturalWidth));
   assert.equal(await p.locator('#dialogTitle').textContent(),'Forja das Correntes');
   assert.ok(await p.locator('.dialog-header small').isHidden());
@@ -80,12 +80,12 @@ for(const [width,height] of [[1920,1080],[1672,940],[1448,1086],[1366,768],[1280
    assert.ok(vertical<=2,JSON.stringify({width,height,tab,vertical}));
   }
   if(tab==='upgrade'&&width===768){
-   const operation=await p.locator('.forge2-operation').boundingBox(),comparison=await p.locator('.forge-upgrade-summary .forge2-preview').boundingBox(),action=await p.locator('[data-forge-action=upgrade]').boundingBox();
+   const operation=await p.locator('.forge2-operation').boundingBox(),comparison=await p.locator('.forge-upgrade-preview-toggle').boundingBox(),action=await p.locator('[data-forge-action=upgrade]').boundingBox();
    assert.ok(action.y+action.height<=operation.y+operation.height+1,'Tablet action stays inside its panel');
    assert.ok(comparison.y>=operation.y&&comparison.y+comparison.height<=action.y+1,'Tablet comparison precedes the action inside the operation');
   }
   const action=p.locator('.forge2-operation-content [data-forge-action]').last();await action.scrollIntoViewIfNeeded();const rect=await action.boundingBox();assert.ok(rect.y>=0&&rect.y+rect.height<=height+1,JSON.stringify({width,height,tab,rect}));
-  if(tab==='imbue'){await p.locator('.forge2-imbue-preview summary').click();assert.ok(await p.locator('.forge2-imbue-preview .forge2-preview').isVisible());await p.locator('.forge2-imbue-preview summary').click()}
+  if(tab==='imbue'){await p.locator('.forge-imbue-preview-toggle').click();assert.ok(await p.locator('#hudContextHelp .forge2-preview').isVisible());await p.keyboard.press('Escape')}
   if(width===1672&&tab==='upgrade'){
    const comparison=await p.locator('.forge-upgrade-summary .forge2-preview').boundingBox();
    const operation=await p.locator('.forge2-operation').boundingBox();
@@ -133,7 +133,7 @@ for(let i=0;i<5;i++)await p.locator('[data-forge-fusion-pearl=pearl_for_1]').cli
 assert.equal(await p.locator('.forge2-material-slot.filled').count(),5);assert.ok(await p.locator('[data-forge-action=fuse]').isEnabled());
 await p.locator('[data-forge-clear]').click();assert.equal(await p.locator('.forge2-material-slot.filled').count(),0);
 assert.equal(await snapshot(),before,'navigation must not consume materials or mutate gear');
-assert.equal(await p.locator('.forge-hd-art').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+assert.equal(await p.locator('.forge-hd-art,.forge-reference-sidebar').count(),0,'All forge tabs give the smith portrait space to their controls');
 
 
 await p.setViewportSize({width:1672,height:940});

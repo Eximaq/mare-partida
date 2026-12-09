@@ -3289,6 +3289,8 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .dungeon-drops { margin: 0; gap: 4px; }
   & .dungeon-drops img, & .expedition-icon { width: 20px; height: 20px; }
   & .dungeon-travel { flex: none; min-height: 44px; margin: 0; }
+  & .voyage-destination-actions .dungeon-travel { flex: 1 1 0; min-width: 0; width: auto; }
+  & .voyage-destination-actions .voyage-loot-toggle { flex-shrink: 0; }
   & .dungeon-travel:not(:disabled) { border-color: var(--map-gold); background: linear-gradient(#eacc8f,#b48b49); color: #211708; }
   & .voyage-destination-panel { gap: 10px; padding: 12px; background: linear-gradient(150deg,#ffffff08,#0b0c0e66); }
   & .voyage-destination-panel .voyage-detail-scroll { gap: 7px; padding-right: 3px; }

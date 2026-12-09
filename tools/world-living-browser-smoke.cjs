@@ -19,7 +19,7 @@ function fixture(){
   const w=canvas.width=innerWidth,h=canvas.height=innerHeight;
   camera.width=w;camera.height=h;camera.x=Math.max(0,Math.min(map.width-w,camera.x));camera.y=Math.max(0,Math.min(map.height-h,camera.y));
   const frame={seconds:time,frameMs:16,reduced:!!options.reduced,paused:!!options.paused,hidden:!!options.hidden,
-   hero:{x:npc.x+180,y:npc.y+130},npcs:[],camera,width:w,height:h,actorCount:4};
+   hero:{x:npc.x+180,y:npc.y+130},npcs:[npc],camera,width:w,height:h,actorCount:4};
   living.update(map,1/60,frame);weather.update(map.id,1/60,{...frame,environment:living.conditions()});
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#164c68';ctx.fillRect(0,0,w,h);ctx.translate(-camera.x,-camera.y);ctx.imageSmoothingEnabled=false;
   MareMapPlayerHud.beginFrame(ctx);renderer.ground(ctx,camera,w,h,time,options.paused||options.reduced);
@@ -29,7 +29,7 @@ function fixture(){
   for(const e of entries){
    if(e.p)renderer.prop(ctx,e.p,time,options.paused||options.reduced);
    else if(e.a)living.drawActor(ctx,e.a,camera,w,h);
-   else {living.drawNPC(ctx,npc,null,{left:npc.x-24,top:npc.y-86,width:48,height:86});MareMapPlayerHud.drawNPCName(ctx,npc.x,npc.y-93,'Nami · gesto em teste');}
+   else {living.drawNPC(ctx,npc,null,{left:npc.x-24,top:npc.y-105,width:48,height:105});MareMapPlayerHud.drawNPCName(ctx,npc.x,npc.y-112,'Kozaburo · ação e escala');}
   }
   renderer.foreground(ctx,camera,w,h,time,options.paused||options.reduced);
   weather.draw(ctx,camera,w,h);living.lighting(ctx,map,camera,w,h);living.foreground(ctx,map,camera,w,h);
@@ -40,7 +40,7 @@ function fixture(){
   living?.dispose();map=MareMapExports.build(id);renderer=id==='dawn'?MareEastBlueLiving.get(id):MareBaratieLiving;
   const start=performance.now();await renderer.prepare();const prepareMs=performance.now()-start;
   living=MareWorldDetailLoader.createScene({audio:false});weather=MareAmbientWeather.create();time=0;firstFrame=0;
-  const center=id==='dawn'?{x:1300,y:1330}:{x:1870,y:1070};camera={x:center.x-innerWidth/2,y:center.y-innerHeight/2};npc={id:'qa-nami',art:'nami',x:center.x,y:center.y,visualHeight:86,visualWidth:48};
+  const center=id==='dawn'?{x:1300,y:1330}:{x:1870,y:1070};camera={x:center.x-innerWidth/2,y:center.y-innerHeight/2};npc={id:'qa-smith',art:'ryuma',x:center.x,y:center.y,visualHeight:105,visualWidth:48};
   render();return{prepareMs,encodes,firstFrame};
  }
  async function advance(count=1,options={}){for(let i=0;i<count;i++){time+=1/60;render(options);await new Promise(requestAnimationFrame);}}
@@ -71,10 +71,10 @@ const server=http.createServer((req,res)=>{
     if(id==='dawn')assert(initial.prepareMs<5000,'Dawn preparation regressed: inspect unbounded filters on the full-map shadow surface');
     await page.waitForFunction(()=>qa.snapshot().scene.loading.state==='ready',null,{timeout:20000});
     await page.evaluate(()=>qa.advance(40));
-    await page.waitForFunction(()=>qa.snapshot().scene.actors.assets.services==='ready',null,{timeout:10000});
+    await page.waitForFunction(()=>qa.snapshot().scene.actors.assets.services==='ready'&&qa.snapshot().scene.actors.assets.actions==='ready',null,{timeout:10000});
     await page.evaluate(()=>qa.advance(2));const state=await page.evaluate(()=>qa.snapshot());
-    assert.equal(state.scene.environment.prepared,true);assert(state.scene.environment.cachePixels<=100000);
-    if(id==='dawn')for(const resource of state.resources.filter(r=>/world-(environment|ambient-actors|actor-expression|ambient-audio).*\.js/.test(r.name)))assert(resource.startTime>=state.firstFrame,'optional module requested before playable frame');
+    assert.equal(state.scene.actors.assets.actions,'ready');assert(state.scene.actors.actions.sources>=1);assert.equal(state.scene.environment.prepared,true);assert(state.scene.environment.cachePixels<=100000);
+    if(id==='dawn')for(const resource of state.resources.filter(r=>/(?:world-(?:environment|ambient-actions|ambient-actors|actor-expression|ambient-audio|reactions).*\.js|assets\/world-living\/.*\.webp)/.test(r.name)))assert(resource.startTime>=state.firstFrame,'optional module requested before playable frame');
     const before=await page.evaluate(()=>qa.pixels());await page.evaluate(()=>qa.advance(25));const moving=await page.evaluate(()=>qa.pixels());assert.notEqual(before,moving,'world details must animate');
     await page.evaluate(()=>qa.advance(1,{paused:true}));const paused=await page.evaluate(()=>qa.pixels());await page.evaluate(()=>qa.advance(15,{paused:true}));assert.equal(await page.evaluate(()=>qa.pixels()),paused,'paused scene must retain its pose');
     await page.screenshot({path:path.join(out,id+'-'+viewport.width+'.png')});
