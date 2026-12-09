@@ -263,6 +263,26 @@
     return walk(value);
   }
   function fruitView(b,time){const f=b?.fruit;return f?{...fruitTimeline(f,f.time,time),cooldowns:{...f.cooldowns}}:null;}
+  const motionSections = new Set(['world','battle','haki','party','lobby','weeklyBoss','godValley','eventAnnouncements']);
+  function isOnlineMotionOnly(previous, next) {
+    if(!previous || previous.character!==next?.character)return false;
+    const before=previous.online, after=next.online;
+    if(!before?.world||!after?.world||before.world.mapId!==after.world.mapId)return false;
+    if(Boolean(before.battle)!==Boolean(after.battle))return false;
+    if(['area','partyInstanceId','weeklyBossInstanceId','godValleyInstanceId'].some(key=>before.battle?.[key]!==after.battle?.[key]))return false;
+    return Object.keys(after).length===Object.keys(before).length &&
+      Object.keys(after).every(key=>Object.hasOwn(before,key)&&(motionSections.has(key)||before[key]===after[key]));
+  }
+
+  function createHudListWriter() {
+    const signatures=new WeakMap();
+    return (element, signature, render)=>{
+      if(signatures.get(element)===signature)return;
+      element.innerHTML=render();
+      signatures.set(element,signature);
+    };
+  }
+
   function project(base, data, previous = null) {
     const o = data.online,
       reuseInventory = o.originalInventory && o.originalInventory === previous?.online.originalInventory && data.character.id === previous.character.id,
@@ -1290,6 +1310,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, isOnlineMotionOnly, createHudListWriter, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, isOnlineMotionOnly, createHudListWriter, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
 })(globalThis);
