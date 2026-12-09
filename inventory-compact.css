@@ -185,13 +185,3 @@
 @media(pointer:coarse){#panelOverlay.inventory-mode .op-headgear-toggle{width:calc(44px / var(--mare-hud-scale,1));height:calc(44px / var(--mare-hud-scale,1))}}
 
 @media(hover:hover){#panelOverlay.inventory-mode .op-headgear-toggle:not(:disabled):hover{background:#3b4b5c;color:#fff0cb;border-color:#e8cc87}}
-
-/* Dragging reuses the inventory's existing slots, colors and click actions. */
-#app #panelOverlay.inventory-mode [data-inventory-draggable]{cursor:grab;-webkit-touch-callout:none}
-#app #panelOverlay.inventory-mode .op-inventory-shell .inventory-drag-source{opacity:.5}
-#app #panelOverlay.inventory-mode .op-inventory-shell .inventory-drop-valid{outline:2px solid #8bd5ac;outline-offset:-2px}
-#app #panelOverlay.inventory-mode .op-inventory-shell .inventory-drop-invalid{outline:2px solid #e5968f;outline-offset:-2px}
-body.inventory-is-dragging,body.inventory-is-dragging *,body.inventory-is-dragging #app #panelOverlay.inventory-mode *{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.inventory-drag-ghost{position:fixed;left:0;top:0;z-index:100000;display:grid;place-items:center;width:52px;height:52px;padding:4px;box-sizing:border-box;border:1px solid #e8c585;border-radius:6px;background:#10151ded;box-shadow:0 4px 14px #0009;pointer-events:none}
-.inventory-drag-ghost :is(.op-item-icon,.op-slot-icon,.item-icon){display:block;width:100%;height:100%;min-width:0;max-width:none;object-fit:contain;image-rendering:pixelated;pointer-events:none}
-.inventory-drag-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
