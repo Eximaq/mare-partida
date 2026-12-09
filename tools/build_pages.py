@@ -5,6 +5,7 @@ import hashlib
 import re
 import json
 import argparse
+import subprocess
 from build_portal import version_portal_assets
 from player96_release import DATA as PLAYER96_DATA, MODULES as PLAYER96_MODULES, verify_release
 from materialize_native_indexes import materialize
@@ -14,6 +15,9 @@ parser.add_argument("--include-reviews", action="store_true", help="Also export 
 parser.add_argument('--static-demo', action='store_true', help='Build the standalone demo without optional development APIs')
 parser.add_argument('--renderer-fixture', action='store_true', help='Use a small install catalog for isolated renderer tests that intercept asset requests')
 parser.add_argument('--pages-asset-ref', help='Publish a compact Pages demo with exact HD assets read from this Git revision')
+optimization = parser.add_mutually_exclusive_group()
+optimization.add_argument('--optimize', action='store_true', help='Require minified runtime bundles (run npm ci first)')
+optimization.add_argument('--unoptimized', action='store_true', help='Keep individual readable scripts for profiling the baseline')
 args = parser.parse_args()
 if args.pages_asset_ref and (not args.static_demo or args.include_reviews or
                              not re.fullmatch(r'[0-9a-f]{40}', args.pages_asset_ref)):
@@ -90,6 +94,7 @@ web_files += ['sabaody-monsters.js','sabaody-sprites.js','sabaody-rendering.js']
 web_files += ['marineford-monsters.js','marineford-sprites.js']
 web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','prepared-dungeon-boss-fx.js']
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
+web_files += ['player-rework-frame-cache.js']
 review_scripts = ('player-rework-test.js', 'player-rework-weapons.js',
                   'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js')
 if include_reviews:
@@ -367,6 +372,18 @@ shutil.copy2(ROOT / 'apps/account-client/art/kaizoku-idle.webp', logo)
 for name in ['index.html', 'ui-preview.html']:
     entry = OUT / name
     entry.write_text(entry.read_text(encoding='utf-8').replace('apps/account-client/art/kaizoku-idle.webp', 'assets/ui/loading/kaizoku-idle.webp'), encoding='utf-8')
+if not args.unoptimized and (args.optimize or not args.renderer_fixture):
+    # Production npm installations have the pinned build tools. Preserve the
+    # dependency-free renderer fixtures; --optimize is the publication gate.
+    available = shutil.which('node') and subprocess.run(
+        ['node', '-e', "require.resolve('esbuild');require.resolve('acorn')"],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    if available:
+        subprocess.run(['node', str(ROOT/'tools/optimize_web_assets.cjs'), str(OUT)], cwd=ROOT, check=True)
+    elif args.optimize:
+        raise SystemExit('Runtime optimization requires npm ci before building.')
+    else:
+        print('Runtime kept readable: run npm ci, then rebuild with --optimize for publication.')
 write_catalog(OUT, {'player-pack.json', *PLAYER96_DATA, *PLAYER96_MODULES, *player96_release['resources']},
               art_paths, args.renderer_fixture, args.pages_asset_ref)
 

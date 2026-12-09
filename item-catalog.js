@@ -6,7 +6,8 @@
    health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:35,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
    mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:35,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
  });
- const potionRules=Object.freeze({restorePercent:25,cooldownMs:3000,maxPurchase:9999,maxStock:1000000000,merchantReach:80});
+ const potionRules=Object.freeze({restorePercent:25,cooldownMs:9000,dungeonCooldownMs:15000,maxPurchase:9999,maxStock:1000000000,merchantReach:80});
+ const potionCooldownMs=mode=>mode==='boss-dungeon'?potionRules.dungeonCooldownMs:potionRules.cooldownMs;
  const potionRecovery=max=>Math.round(max*potionRules.restorePercent/100);
  const potionControls=Object.freeze({
    health:Object.freeze({enabled:'autoHealthPotion',percent:'healthPotionPercent',initial:40}),
@@ -1282,5 +1283,5 @@
     description:'Consumida para transferir o fortalecimento entre equipamentos da mesma família na Forja das Correntes. Uma medalha por transferência.'}); // Append only: index 261.
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
- const api={create,potions,potionRules,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
+ const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

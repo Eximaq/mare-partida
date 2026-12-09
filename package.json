@@ -10,6 +10,7 @@
     "packages/shared"
   ],
   "scripts": {
+    "build:client": "python3 tools/build_pages.py --optimize",
     "build": "npm run build -w @mare/shared && npm run build -w @mare/game-server",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run test:foundation && npm run test:legacy",
@@ -30,6 +31,8 @@
     "@napi-rs/canvas": "^0.1.100",
     "@types/node": "24.19.2",
     "@types/pg": "8.23.1",
+    "acorn": "^8.15.0",
+    "esbuild": "^0.28.2",
     "pngjs": "7.0.0",
     "selfsigned": "5.5.0",
     "tsx": "4.23.15",

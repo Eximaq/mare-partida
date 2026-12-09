@@ -285,6 +285,26 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await page.locator('#chatInput').press('Enter');
     await page.getByText('Vamos, tripulação!',{exact:true}).waitFor();
     assert(!commands.some(c=>c.action==='battle.skill'));
+    // Message arrival and the responsive chat layout settle independently.
+    // Keep the minimum reading area as the gate, without a fixed sleep.
+    try{
+      await page.waitForFunction(()=>document.querySelector('.social-chat-log')?.clientHeight>=76,{},{timeout:3000});
+    }catch(error){
+      const layout=await page.evaluate(()=>({
+        viewport:{width:innerWidth,height:innerHeight},fonts:document.fonts.status,
+        variables:document.documentElement.getAttribute('style'),
+        nodes:['#floatingChat','.floating-title','.chat-tabs','.port-chat-alerts','.journal-block','.social-thread','.social-thread>header','.social-chat-log','#chatForm'].map(selector=>{
+          const el=document.querySelector(selector);if(!el)return {selector,missing:true};
+          const style=getComputedStyle(el),box=el.getBoundingClientRect();
+          return {selector,hidden:el.hidden,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,
+            box:{x:box.x,y:box.y,width:box.width,height:box.height},height:style.height,minHeight:style.minHeight,
+            maxHeight:style.maxHeight,display:style.display,flex:style.flex,zoom:style.zoom,font:style.font};
+        })
+      }));
+      console.error('Private chat layout did not reach 76px within 3s:',JSON.stringify(layout));
+      await screenshot('03-mensagem-privada-layout-failure.png');
+      throw error;
+    }
     assert(await page.locator('.social-chat-log').evaluate(el=>el.clientHeight>=76),'Private chat needs room for more than one line');
     await screenshot('03-mensagem-privada.png');
     await page.locator('[data-chat-channel="system"]').click();

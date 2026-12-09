@@ -81,38 +81,57 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   const lostRequest=sent[1].requestId;await p.reload();await p.locator('#gameLoading').waitFor({state:'hidden'});await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);await p.keyboard.press('c');
   await p.waitForFunction(()=>!MareGameSession.pending&&!MareGameSession.busy);
   await p.locator('[data-contract-period="journey"]').click();assert.equal(sent.at(-1).requestId,lostRequest);assert.equal(wire.state.gold,'330');assert.equal(receipts.size,2);assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
-  // One completed objective must lead the player to Daily even before the final reward unlocks.
+  // Completed sub-objectives show progress, but only a claimable reward may notify the player.
   const daily=contracts.daily({cycle:Date.now(),level:2,classId:'sword'});wire.contracts.daily={...daily,objectives:daily.objectives.map((q,i)=>({...q,current:i===0?q.target:0}))};wire.state.version++;
+  const weekly=contracts.weekly({cycle:contracts.week(Date.now()),level:2,classId:'sword'});wire.contracts.weekly={...weekly,objectives:weekly.objectives.map((q,i)=>({...q,current:i===0?q.target:0}))};
   await p.evaluate(()=>MareGameSession.read(true));
-  assert.equal(await p.locator('[data-contract-period="daily"] .reward-pending-dot').count(),1);
-  assert.equal(await p.locator('[data-contract-period="weekly"] .reward-pending-dot').count(),0);
-  assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),false);
+  for(const period of ['daily','weekly']){
+   assert.equal(await p.locator(`[data-contract-period="${period}"] .reward-pending-dot`).count(),0);
+   await p.locator(`[data-contract-period="${period}"]`).click();
+   const row=p.locator(`[data-contract-id="${period}-combat"]`);
+   assert.equal(await row.getAttribute('data-state'),'ready');
+   assert.equal(await row.locator('.contract-state').innerText(),'OBJETIVO CONCLUÍDO');
+   assert.equal(await row.locator('.reward-pending-dot').count(),0);
+   assert.equal(await p.locator(`[data-contract-id="${period}-berry"] .reward-pending-dot`).count(),0);
+   assert.equal(await p.locator(`[data-claim="${period}-reward"]`).count(),0);
+   assert(await p.locator('[data-contract-claim-all]').isDisabled());
+  }
+  assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),true);
   await p.locator('[data-contract-period="daily"]').click();
-  assert.equal(await p.locator('[data-contract-id="daily-combat"] .reward-pending-dot').getAttribute('aria-label'),'Objetivo concluído');
-  assert.equal(await p.locator('[data-contract-id="daily-berry"] .reward-pending-dot').count(),0);
-  assert.equal(await p.locator('[data-claim="daily-reward"]').count(),0);
-  assert(await p.locator('[data-contract-claim-all]').isDisabled());
   await p.waitForFunction(()=>[...document.querySelectorAll('#panelOverlay img')].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:90000});
   await p.evaluate(()=>document.fonts.ready);
   for(const [width,height] of [[1366,900],[393,852]]){
    await p.setViewportSize({width,height});
    await p.mouse.move(1,1);
-   const marker=p.locator('[data-contract-period="daily"] .reward-pending-dot');
-   assert(await marker.isVisible());
-   const dot=await marker.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,background:s.backgroundColor,radius:s.borderRadius}});
-   assert(dot.width>=7&&dot.height>=7,JSON.stringify(dot));assert.equal(dot.background,'rgb(255, 59, 69)');assert.equal(dot.radius,'50%');
-   await p.screenshot({path:path.join(out,'contracts-completed-daily-'+width+'.png')});
+   assert.equal(await p.locator('[data-contract-board] .reward-pending-dot').count(),0);
+   assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),true);
+   await p.screenshot({path:path.join(out,'contracts-no-pending-'+width+'.png')});
   }
   await p.setViewportSize({width:1366,height:900});
   wire.contracts.daily.objectives.forEach(q=>q.current=0);wire.state.version++;await p.evaluate(()=>MareGameSession.read(true));
-  assert.equal(await p.locator('[data-contract-period="daily"] .reward-pending-dot').count(),0,'a new cycle removes the previous completion marker');
+  assert.equal(await p.locator('[data-contract-period="daily"] .reward-pending-dot').count(),0,'a new cycle has no reward to claim');
   assert.equal(await p.locator('[data-contract-id="daily-combat"] .reward-pending-dot').count(),0);
   assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),true);
   wire.contracts.daily.objectives.forEach(q=>q.current=q.target);wire.state.version++;
   await p.evaluate(()=>MareGameSession.read(true));await p.locator('[data-contract-period="daily"]').click();await p.waitForSelector('[data-contract-id="daily-combat"]');
+  assert.equal(await p.locator('[data-contract-period="weekly"] .reward-pending-dot').count(),0,'a partial weekly cycle is still not claimable');
+  assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),false);
+  assert.equal(await p.locator('[data-contract-id="daily-combat"] .reward-pending-dot').count(),0,'the final reward owns the notification');
+  assert.equal(await p.locator('.contracts-final .reward-pending-dot').getAttribute('aria-label'),'Recompensa disponível');
+  for(const [width,height] of [[1366,900],[393,852]]){
+   await p.setViewportSize({width,height});await p.mouse.move(1,1);
+   const marker=p.locator('[data-contract-period="daily"] .reward-pending-dot');
+   assert(await marker.isVisible());
+   const dot=await marker.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,background:s.backgroundColor,radius:s.borderRadius}});
+   assert(dot.width>=7&&dot.height>=7,JSON.stringify(dot));assert.equal(dot.background,'rgb(255, 59, 69)');assert.equal(dot.radius,'50%');
+   await p.screenshot({path:path.join(out,'contracts-claimable-daily-'+width+'.png')});
+  }
+  await p.setViewportSize({width:1366,height:900});
   const boost=p.locator('.contracts-final img');assert.equal(await boost.evaluate(i=>i.decode().then(()=>i.naturalWidth)),128);
   await p.locator('[data-claim="daily-reward"]').click();await p.waitForFunction(()=>MareGameSession.data.online.contracts.daily?.claimed&&!MareGameSession.busy);
   assert.equal(await p.locator('[data-claim="daily-reward"]').count(),0);
+  assert.equal(await p.locator('[data-contract-board] .reward-pending-dot').count(),0);
+  assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),true,'claiming Daily must not leave a ghost notification for partial Weekly progress');
   const now=Date.now();
   wire.contracts.weekly=contracts.weekly({cycle:contracts.week(now),level:2,classId:'sword'});
   const missions=[['daily','daily-mission-impel'],['weekly','weekly-mission-swords']];
@@ -154,6 +173,7 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   assert.equal(sent.length,start+5);assert.equal(sent.at(-1).payload.contractId,'weekly-reward');
   assert(await p.locator('[data-contract-claim-all]').isDisabled());
   assert.equal(await p.locator('[data-contract-board] .reward-pending-dot').count(),0);
+  assert.equal(await p.locator('#mainMenu [data-notification="contracts"] .hud-notification-badge').evaluate(e=>e.hidden),true);
   await p.locator('[data-contract-period="weekly"]').click();
   await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(out,'contracts-online-desktop.png')});
   await p.setViewportSize({width:393,height:852});await p.screenshot({path:path.join(out,'contracts-online-mobile.png')});
@@ -166,6 +186,6 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
   await p.locator('[data-contract-period="journey"]').click();
   assert.equal(await p.locator('[data-contract-id="bandit"]').getAttribute('data-state'),'claimed');
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-contracts');assert.deepEqual(errors,[]);
-  console.log('Original contracts UI: legacy objectives, new daily cycle and PixelLab icon, server counters, single rewards, lost-response replay after reload, claim-all across periods, duplicate clicks, partial failure and safe retry, mobile and demo save isolation passed.');
+  console.log('Original contracts UI: partial daily/weekly progress without ghost notifications, claimable reward badges, new daily cycle and PixelLab icon, server counters, single rewards, lost-response replay after reload, claim-all across periods, duplicate clicks, partial failure and safe retry, mobile and demo save isolation passed.');
  }catch(e){await p.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});console.error({pageErrors:errors,actions:sent.map(v=>v.action)});throw e;}finally{await context.close();await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

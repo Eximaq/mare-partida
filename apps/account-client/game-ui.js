@@ -435,7 +435,7 @@
     item_equipped: 'Retire o equipamento antes de guardá-lo.',
     warehouse_duplicate_item: 'Não foi possível validar este item. Atualize o jogo e tente novamente.',
     potion_not_needed: 'A poção exige um personagem vivo com Vida ou Energia abaixo do máximo.',
-    potion_cooldown: 'Aguarde a recarga de 5 segundos das poções.',
+    potion_cooldown: 'Aguarde a recarga indicada nas poções: 9 segundos, ou 15 na Masmorra de Chefes.',
     merchant_out_of_range: 'Aproxime-se do Mercador Donquixote no porto.',
     merchant_stock_unavailable: 'A Porção de Energia ainda não está disponível neste servidor.',
     inventory_stock_full: 'A pilha de itens já atingiu seu limite.',

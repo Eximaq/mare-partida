@@ -55,6 +55,30 @@ function archiveCache(fetchBytes){
  return {read,snapshot:()=>({archives:entries.size,pending:pending.size,residentBytes})};
 }
 const sharedArchives=archiveCache(fetchArchive);
+// PNGs are immutable source images. Share their validated decode between the
+// world, portraits and peers; each compositor still owns its painted canvases.
+const decodedImages=new Map(),pendingImages=new Map();
+const maxDecodedBytes=24*1024*1024;
+let decodedBytes=0;
+function sharedImage(key,load){
+ const cached=decodedImages.get(key);
+ if(cached){decodedImages.delete(key);decodedImages.set(key,cached);return Promise.resolve(cached.image);}
+ if(!pendingImages.has(key)){
+  const task=Promise.resolve().then(load).then(image=>{
+   const bytes=(image.naturalWidth||image.width)*(image.naturalHeight||image.height)*4;
+   if(Number.isSafeInteger(bytes)&&bytes>0&&bytes<=maxDecodedBytes){
+    decodedImages.set(key,{image,bytes});decodedBytes+=bytes;
+    while(decodedBytes>maxDecodedBytes||decodedImages.size>128){
+     const [oldest,entry]=decodedImages.entries().next().value;
+     decodedImages.delete(oldest);decodedBytes-=entry.bytes;
+    }
+   }
+   return image;
+  }).finally(()=>pendingImages.delete(key));
+  pendingImages.set(key,task);
+ }
+ return pendingImages.get(key);
+}
 function create(index,{baseURL=root.location?.href,prefix='tools/rework-base-hd/archives/',fetchBytes=fetchArchive,decode=decodePNG}={}){
  if(index?.schema!=='hd-source-archives-v1')throw Error('Invalid HD archive index');
  const cache=fetchBytes===fetchArchive?sharedArchives:archiveCache(fetchBytes);
@@ -64,9 +88,15 @@ function create(index,{baseURL=root.location?.href,prefix='tools/rework-base-hd/
   if(!source||!Number.isSafeInteger(source.bytes)||source.bytes<1)throw Error('Unknown HD source');
   const spec=archives.get(source.archive);
   if(!spec||!/^[a-zA-Z0-9_-]+\.zip$/.test(spec.file)||source.path!==sha+'.png')throw Error('Invalid HD archive path');
-  const bytes=await cache.read(new URL(prefix+spec.file,baseURL).href,spec,source);
-  if(bytes.length!==source.bytes||await hash(bytes)!==sha)throw Error('HD PNG integrity mismatch');
-  return decode(bytes);
+  const url=new URL(prefix+spec.file,baseURL).href;
+  const load=async()=>{
+   const bytes=await cache.read(url,spec,source);
+   if(bytes.length!==source.bytes||await hash(bytes)!==sha)throw Error('HD PNG integrity mismatch');
+   return decode(bytes);
+  };
+  // Custom loaders/decoders remain isolated for workbenches and verification.
+  return fetchBytes===fetchArchive&&decode===decodePNG
+   ?sharedImage(JSON.stringify([url,spec.sha256,spec.bytes,sha,source.bytes]),load):load();
  }
  return {load,snapshot:()=>({...cache.snapshot(),origin:'same-origin',integrity:'SHA256+CRC+PNG-SHA256'})};
 }

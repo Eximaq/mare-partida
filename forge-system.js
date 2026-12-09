@@ -143,13 +143,15 @@
   const weaponFragments=(g,recipe=weaponRecipes.formEpicWeapon)=>(g.inventory||[]).filter(i=>i.materialId===recipe.material.id&&!i.locked&&(!i.boundToCharacter||i.boundToCharacter===g.characterId));
   const weaponFragmentCount=(g,recipe)=>weaponFragments(g,recipe).reduce((n,i)=>n+int(i.quantity),0);
   const legendaryLootChance=()=>generationRules.normalGearChance*legendaryRarityWeight/normalRarityScale;
-  const mapFragmentRules=Object.freeze({dMinLevel:40,cMinLevel:100,dWeight:30,cWeight:15,scale:10000});
+  const mapFragmentRules=Object.freeze({eMinLevel:1,dMinLevel:40,cMinLevel:100,eWeight:50,dWeight:30,cWeight:15,scale:10000});
   function rollMapFragment(monster,random=Math.random,multiplier=1){
-    if(!worldMonsterAtLeast(monster,mapFragmentRules.dMinLevel))return null;
+    if(!worldMonsterAtLeast(monster,mapFragmentRules.eMinLevel))return null;
     const roll=draw(random);
-    const {dWeight,cWeight,scale}=mapFragmentRules;
-    if(roll<dWeight*multiplier/scale)return 'D';
-    if(worldMonsterAtLeast(monster,mapFragmentRules.cMinLevel)&&roll<(dWeight+cWeight)*multiplier/scale)return 'C';
+    const {eWeight,dWeight,cWeight,scale,dMinLevel,cMinLevel}=mapFragmentRules;
+    const d=worldMonsterAtLeast(monster,dMinLevel)?dWeight:0,c=worldMonsterAtLeast(monster,cMinLevel)?cWeight:0;
+    if(roll<d*multiplier/scale)return 'D';
+    if(roll<(d+c)*multiplier/scale)return 'C';
+    if(roll<(d+c+eWeight)*multiplier/scale)return 'E';
     return null;
   }
   function normalLoot(defs,level,region,random=Math.random,monster,multiplier=1){if(draw(random)>=generationRules.normalGearChance*multiplier)return null;const r=rollRarity(random,monster),pool=defs.map((d,def)=>({d,def})).filter(({d})=>!d.kind&&d.type!=='akuma_no_mi'&&d.rarity===r&&!d.unavailable);if(!pool.length)throw Error('Pool de equipamentos vazio: '+r);return {def:pool[Math.floor(draw(random)*pool.length)].def,rarity:r,level:lootLevel(level,region)};}

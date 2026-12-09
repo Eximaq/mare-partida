@@ -28,7 +28,7 @@ const require = createRequire(import.meta.url),
 const catalog = getGameCatalog(),
   defs = catalog.items;
 export const inventoryBatch=require('../../../../inventory-batch.js');
-const {potions,potionRules,potionRecovery}=require('../../../../item-catalog.js');
+const {potions,potionRules,potionCooldownMs,potionRecovery}=require('../../../../item-catalog.js');
 const prison=require('../../../../prison-system.js'),rewardItems=require('../../../../reward-items.js');
 const lootAutomation=require('../../../../loot-automation.js');
 const hash = (v: unknown) =>
@@ -620,7 +620,7 @@ export async function mutateOriginalInventory(
       const now:Date=(await client.query('SELECT clock_timestamp() now')).rows[0].now;
       const recentUse=async()=>!!(await client.query(
         "SELECT 1 FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='potions.use' AND occurred_at>$2::timestamptz LIMIT 1",
-        [id,new Date(now.getTime()-potionRules.cooldownMs)],
+        [id,new Date(now.getTime()-potionCooldownMs(battle?.dungeon?'boss-dungeon':null))],
       )).rowCount;
       if(battle){
         const fighter=await readFighter(client,id,state);

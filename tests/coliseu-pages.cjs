@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {execFileSync}=require('node:child_process');
+const {publishedScripts,exportedModule,assertBefore}=require('./helpers/published-module-order.cjs');
 const repo=path.resolve(__dirname,'..');
 const dist=path.resolve(__dirname,'../dist');
 const indexHtml=fs.readFileSync(path.join(dist,'index.html'),'utf8');
@@ -17,27 +18,43 @@ const resultNames=['defeat.gif','defeat.png','victory.gif','victory.png'];
 const resultArt=new Map(resultNames.map(name=>[name,compact?
   execFileSync('git',['show',resultRevision+':assets/ui/pvp-results/'+name],{cwd:repo,maxBuffer:16*1024*1024}):
   fs.readFileSync(path.join(dist,'assets/ui/pvp-results',name))]));
+const optimized=fs.existsSync(path.join(dist,'web-optimization.json'));
+const symbols={'coliseu-rules.js':'MareColiseuRules','coliseu-arena.js':'MareColiseuArena',
+  'coliseu-ui.js':'MareColiseuUI','dressrosa-colosseum.js':'MareDressrosaColosseum',
+  'pvp-result.js':'MarePvpResult','pvp-result-events.js':'MarePvpResultEvents',
+  'god-valley-war-ui.js':'MareGodValleyWarUI','kingdom-war-ui.js':'MareKingdomWarUI','game.js':'__mareDiagnostics'};
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16);
 for(const file of ['index.html','ui-preview.html']){
   const html=fs.readFileSync(path.join(dist,file),'utf8');
   assert.equal(html.match(/\bdata-pvp-result-assets="([^"]+)"/)?.[1]||null,resultAssetBase,`${file}: both public entries bind the same result art`);
+  const scripts=publishedScripts(html,name=>fs.readFileSync(path.join(dist,name),'utf8'));
+  const modules=Object.fromEntries(Object.entries(symbols).map(([name,symbol])=>[name,exportedModule(scripts,symbol)]));
   for(const script of ['coliseu-rules.js','coliseu-arena.js','coliseu-ui.js','dressrosa-colosseum.js','pvp-result.js','pvp-result-events.js']){
-    const tag=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].find(match=>match[1].split('?')[0]===script);
-    assert(tag,`${file} loads ${script}`);
-    const url=new URL(tag[1],'https://published.example/');
+    const published=modules[script].script,{url,code}=published;
     assert.match(url.searchParams.get('v')||'',/^[a-f0-9]{16}$/,`${file}: ${script} is cache-versioned`);
-    const bytes=fs.readFileSync(path.join(dist,script));
-    if(script!=='dressrosa-colosseum.js'){
-      const digest=createHash('sha256').update(bytes);
+    const bundle=published.name.match(/(?:^|\/)runtime-([a-f0-9]{16})\.js$/);
+    if(bundle){
+      assert.equal(bundle[1],digest(code),`${file}: the loaded bundle containing ${script} matches its content address`);
+    }else if(script!=='dressrosa-colosseum.js'){
+      assert.equal(published.name,script,`${script} retains its own URL when it is not bundled`);
+      const sourceDigest=createHash('sha256').update(fs.readFileSync(path.join(repo,script)));
       if(script==='pvp-result.js')for(const name of resultNames){
-        digest.update(name+'\0').update(resultArt.get(name));
+        sourceDigest.update(name+'\0').update(resultArt.get(name));
       }
-      assert.equal(url.searchParams.get('v'),digest.digest('hex').slice(0,16),`${script} hash matches the published module and its result art`);
+      const sourceVersion=sourceDigest.digest('hex').slice(0,16);
+      // Optimized singletons bind both their transmitted bytes and the source
+      // revision forwarded to dependent art. Readable builds retain that source hash.
+      const expected=optimized?digest(code+'\0'+script+'?v='+sourceVersion):sourceVersion;
+      assert.equal(url.searchParams.get('v'),expected,`${script} hash matches the published module and its result art`);
     }
   }
-  const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1].split('?')[0]);
+  for(const consumer of ['coliseu-arena.js','coliseu-ui.js']){
+    assertBefore(modules['coliseu-rules.js'],modules[consumer],`${file}: Coliseu rules load before ${consumer}`);
+  }
+  assertBefore(modules['coliseu-arena.js'],modules['coliseu-ui.js'],`${file}: the replay renderer loads before the Coliseu HUD`);
   for(const consumer of ['coliseu-ui.js','god-valley-war-ui.js','kingdom-war-ui.js','game.js']){
-    assert(scripts.indexOf('pvp-result.js')<scripts.indexOf(consumer),`${file}: result input protection loads before ${consumer}`);
-    assert(scripts.indexOf('pvp-result-events.js')<scripts.indexOf(consumer),`${file}: result trackers load before ${consumer}`);
+    assertBefore(modules['pvp-result.js'],modules[consumer],`${file}: result input protection loads before ${consumer}`);
+    assertBefore(modules['pvp-result-events.js'],modules[consumer],`${file}: result trackers load before ${consumer}`);
   }
   assert.match(html,/<link\b[^>]*href="pvp-result\.css\?v=[a-f0-9]{16}"/,`${file}: result styles are published with a version`);
   assert(!/<script\b[^>]*\bsrc="[^\"]*\.cjs(?:\?|\")/.test(html),`${file} cannot rely on a CommonJS extension with nosniff`);

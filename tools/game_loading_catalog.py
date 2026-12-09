@@ -24,6 +24,7 @@ ROOTS = ('assets', 'icones_menu_pirata', 'tools/paper-doll-96-v3', 'tools/rework
 
 PAGES_EXTERNAL_ROOTS = (
     'assets/ui/items-hd/medalha-de-transferencia.png',
+    'assets/ui/boss-dungeons/portraits/',
     'assets/ui/profession-daily/scenes/',
     'assets/skins/visual-completo/luffy/atlases/',
     'assets/skins/visual-completo/coby/atlases/',

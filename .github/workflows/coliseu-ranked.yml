@@ -28,6 +28,8 @@ on:
       - 'tests/*coliseu*'
       - 'tests/pvp-result*'
       - 'tests/pvp-damage-scale.test.cjs'
+      - 'tests/published-module-order.test.cjs'
+      - 'tests/helpers/published-module-order.cjs'
       - 'tests/*dressrosa*'
       - 'tests/fixtures/*coliseu*'
       - 'tests/fixtures/*dressrosa*'
@@ -35,6 +37,7 @@ on:
       - 'tests/foundation/docker-context.test.mts'
       - 'tests/integration/server-coliseu*'
       - 'tools/build_pages.py'
+      - 'tools/optimize_web_assets.cjs'
       - 'tools/game_loading_catalog.py'
       - 'infra/docker/game-server.Dockerfile'
       - '.dockerignore'
@@ -76,6 +79,7 @@ jobs:
         run: |
           node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
           node --test tests/pvp-result-events.test.cjs tests/pvp-result-assets.test.cjs
+          node --test tests/published-module-order.test.cjs
           node --test tests/dressrosa-colosseum-layout.test.cjs tests/dressrosa-colosseum-loader.test.cjs tests/dressrosa-colosseum-loading-catalog.test.cjs tests/dressrosa-colosseum-world.test.cjs tests/world-ambient-motion.test.cjs
           node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/docker-context.test.mts
       - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
