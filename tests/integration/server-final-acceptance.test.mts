@@ -25,6 +25,7 @@ test('every command rejects injected authority, foreign character, absent CSRF a
   'attributes.build':{profile:'sword',automatic:false},'attributes.distribute':{profile:'sword',count:1},
   'items.lock-batch':{itemIds:['fixture-owned-item'],locked:true},'items.sell-batch':{items:[{itemId:'fixture-owned-item',quantity:1,unitPrice:1}]},
   'crew.create':{name:'Maré Azul',tag:'MA',flag:'1'.repeat(1024),policy:'open',minLevel:1},
+  'crew.rename':{name:'Nova Maré'},'crew.flag':{flag:'2'.repeat(1024)},
   'crew.join':{crewId:randomUUID()},'crew.apply':{crewId:randomUUID()},'crew.invite':{name:'Navegante'},
   'crew.respond':{requestId:randomUUID(),accept:true},'crew.recruitment':{policy:'approval',minLevel:20},
   'crew.role':{memberId:randomUUID(),role:'officer'},'crew.transfer':{memberId:randomUUID()},'crew.kick':{memberId:randomUUID()},

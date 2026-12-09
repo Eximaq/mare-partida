@@ -160,6 +160,6 @@
     return {markup,mount,get value(){return encode(pixels);}};
   }
 
-  root.MareCrewFlag={create,dataUrl,empty,decode,encode,fill,line};
+  root.MareCrewFlag={create,dataUrl,empty,decode,encode,fill,line,palette:Object.freeze(PALETTE.slice())};
   if(typeof module==='object')module.exports=root.MareCrewFlag;
 })(globalThis);

@@ -143,6 +143,13 @@ export async function readKingdomWar(c:PoolClient,id:string,session:string){
   const visibleIds=Object.values(war?.players??{}).filter((p:any)=>!p.withdrawn&&
     (p.state==='garrison'||p.journey&&p.journey.arrivesAt+5000>=now)).map((p:any)=>p.id as string);
   const persons=await people(c,times.id,mine?[mine]:[],[...new Set([id,...visibleIds])],now);
+  // Resolve live identity at the read boundary. The persisted edition remains
+  // the battle snapshot, and finished editions keep their historical identity.
+  const crewIds=Object.keys(war?.crews??{});
+  if(war&&war.phase!=='finished'&&now<times.finish&&crewIds.length){
+    const identities=(await c.query('SELECT id,name,tag,flag FROM mare_game.crews WHERE id=ANY($1::uuid[])',[crewIds])).rows;
+    for(const {id:crewId,name,tag,flag} of identities)Object.assign(war.crews[crewId],{name,tag,flag});
+  }
   const view=W.project(war,now,persons[id],persons,{view:(match:any)=>arenaView(match,now)});
   const roster=(view.roster??[]).filter((p:any)=>p.present||view.me?.roster?.includes(p.id));
   const portraits=roster.concat((view.islands??[]).flatMap((island:any)=>island.garrison??[]));

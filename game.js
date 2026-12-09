@@ -179,7 +179,7 @@
     const overlay=$('panelOverlay'),body=$('dialogBody');
     overlay.classList.add('crew-mode');overlay.dataset.uiPanel='crew';body.dataset.view='crew';$('dialogTitle').textContent='Tripulação';
     crewController||=MareCrewUI.create({body,headerBalance:$('crewContributionBalance'),art:crewArt,
-      creation:crewCreation,openPremium:()=>openPanel('kairoseki'),
+      creation:crewCreation,premiumBalance:()=>kairosekiStatus()?.balance??null,openPremium:()=>openPanel('kairoseki'),
       canWrite:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
       drawPortrait:drawContactPortrait,
       classIcon:profileClassIcon,
@@ -217,6 +217,10 @@
         crew_insufficient_treasury:'Tesouraria insuficiente para iniciar a obra.',
         crew_donation_limit:'Essa doação ultrapassa o limite diário.',
         crew_identity_taken:'Já existe uma tripulação com esse nome ou essa sigla.',
+        crew_identity_unchanged:'Altere o nome ou a bandeira antes de confirmar. Nenhum Kairoseki foi cobrado.',
+        crew_invalid_identity:'Use um nome de 3 a 32 caracteres e uma bandeira com pelo menos um pixel desenhado.',
+        crew_identity_unavailable:'A edição da tripulação ainda não está disponível no servidor. Tente novamente após a atualização.',
+        crew_captain_required:'Somente o capitão pode realizar esta alteração.',
         control_conflict:'Assuma o controle do personagem nesta aba para continuar.',
         control_required:'Assuma o controle do personagem nesta aba para continuar.',
         character_version_conflict:'Seu personagem foi atualizado. Revise os dados e tente novamente.',

@@ -115,7 +115,7 @@ export async function executeCharacterCommand(
       await claimReferral(client,characterId,input.payload.milestone);break;
     case 'kairoseki.buy':
       await buyKairosekiProduct(client,characterId,input.payload.product);break;
-    case 'crew.create': case 'crew.join': case 'crew.apply': case 'crew.invite': case 'crew.respond':
+    case 'crew.create': case 'crew.rename': case 'crew.flag': case 'crew.join': case 'crew.apply': case 'crew.invite': case 'crew.respond':
     case 'crew.recruitment': case 'crew.role': case 'crew.transfer': case 'crew.kick': case 'crew.leave':
     case 'crew.dissolve': case 'crew.donate': case 'crew.upgrade': case 'crew.appearance': case 'crew.claim-coins': case 'crew.buy-fragment':
       await executeCrew(client,characterId,input,state);break;

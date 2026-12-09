@@ -105,6 +105,35 @@ test("game session owns identity and economic commands; it stores only intent an
   assert.equal(f.storage.size, 0);
 });
 
+test('crew identity edits reach the server as separate intents without client-supplied price or ownership', async () => {
+  const f=fixture();await f.client.load();await f.client.acquire();
+  await f.client.command('crew.rename',{name:'Maré do Horizonte'});
+  await f.client.command('crew.flag',{flag:'31'.repeat(512)});
+  const sent=f.requests.filter(r=>r.path.endsWith('/commands')).map(r=>JSON.parse(r.body));
+  assert.deepEqual(sent.map(({action,payload})=>({action,payload})),[
+    {action:'crew.rename',payload:{name:'Maré do Horizonte'}},
+    {action:'crew.flag',payload:{flag:'31'.repeat(512)}},
+  ]);
+  assert.notEqual(sent[0].requestId,sent[1].requestId);
+  assert.equal(f.storage.size,0);
+});
+
+test('crew identity edits reject injected costs, ownership, tags and malformed flags before any request', async () => {
+  const f=fixture();await f.client.load();await f.client.acquire();
+  const invalid:[string,object][]=[
+    ['crew.rename',{name:'Tripulação',cost:0}],
+    ['crew.rename',{name:'Tripulação',crewId:id}],
+    ['crew.rename',{name:'Tripulação',tag:'NOV'}],
+    ['crew.rename',{name:'  '}],
+    ['crew.flag',{flag:'3'.repeat(1023)}],
+    ['crew.flag',{flag:'g'.repeat(1024)}],
+    ['crew.flag',{flag:'3'.repeat(1024),cost:0}],
+  ];
+  for(const [action,payload] of invalid)await assert.rejects(f.client.command(action,payload),{code:'invalid_intent'});
+  assert.equal(f.requests.filter(r=>r.path.endsWith('/commands')).length,0);
+  assert.equal(f.storage.size,0);
+});
+
 test('combat dispatches immediately and still serializes pending intents',async()=>{
  const f=fixture();await f.client.load();await f.client.acquire();
  f.client.setCombatPreparation?.(()=>new Promise(()=>{}));

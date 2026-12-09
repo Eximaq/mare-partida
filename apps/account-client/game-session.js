@@ -160,6 +160,8 @@
       const whole=(v,max)=>Number.isSafeInteger(v)&&v>=1&&v<=max;
       const policy=['open','approval'].includes(p.policy)&&whole(p.minLevel,1000);
       if(action==='crew.create')return keys==='flag,minLevel,name,policy,tag'&&policy&&typeof p.name==='string'&&p.name.trim().length>=3&&p.name.length<=96&&typeof p.tag==='string'&&/^[a-z0-9]{2,6}$/i.test(p.tag.trim())&&typeof p.flag==='string'&&/^[0-9a-f]{1024}$/.test(p.flag);
+      if(action==='crew.rename')return keys==='name'&&typeof p.name==='string'&&p.name.trim().length>=3&&p.name.length<=96;
+      if(action==='crew.flag')return keys==='flag'&&typeof p.flag==='string'&&/^[0-9a-f]{1024}$/.test(p.flag);
       if(action==='crew.join'||action==='crew.apply')return keys==='crewId'&&uuid(p.crewId);
       if(action==='crew.respond')return keys==='accept,requestId'&&uuid(p.requestId)&&typeof p.accept==='boolean';
       if(action==='crew.recruitment')return keys==='minLevel,policy'&&policy;
