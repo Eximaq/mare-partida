@@ -1242,10 +1242,10 @@
   let impelRun=null,dungeonRun=null,selectedDungeon='alvida',dungeonCraftDraft=null;
   let scene = 'lobby', lobbyDestination = null, lobbyAction = null;
   const npcs = [
-    {name:'Luffy',x:340,y:206,kind:'hunt',art:'luffy',visualWidth:35,visualHeight:86},
-    {name:'Shimotsuki Kozaburo',x:660,y:404,kind:'forge',art:'ryuma',sprite:'shimotsuki-kozaburo',visualWidth:46,visualHeight:90},
-    {name:'Nami',x:660,y:206,kind:'contracts',art:'nami',visualWidth:33,visualHeight:86},
-    {name:'Donquixote',x:340,y:404,kind:'shop',art:'donquixote',visualWidth:66,visualHeight:96}
+    {name:'Luffy',x:340,y:206,kind:'hunt',art:'luffy',visualWidth:43,visualHeight:105},
+    {name:'Shimotsuki Kozaburo',x:660,y:404,kind:'forge',art:'ryuma',sprite:'shimotsuki-kozaburo',visualWidth:54,visualHeight:105},
+    {name:'Nami',x:660,y:206,kind:'contracts',art:'nami',visualWidth:40,visualHeight:105},
+    {name:'Donquixote',x:340,y:404,kind:'shop',art:'donquixote',visualWidth:72,visualHeight:105}
   ];
   for(const npc of npcs)Object.assign(npc,(globalThis.MareLobby?.npcs||MareIsland.npcs)[npc.art]);
   const forgeNpcName=npcs.find(npc=>npc.kind==='forge').name;

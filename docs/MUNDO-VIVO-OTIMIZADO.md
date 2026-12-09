@@ -4,6 +4,52 @@
 
 Dar atividade aos mapas sem colocar efeitos decorativos no caminho crítico da entrada ou alterar simulação, navegação, combate, saves e pontos de serviço. A implementação parte de `fc203f444f940920b2b333cd1411bd588d97dfe3` e reutiliza os cenários modulares e a renderização Canvas existentes.
 
+## Complemento: ações completas e escala humana
+
+Esta rodada complementa o PR #495 a partir da main `1de991f42f1a0e7a2e09061b0b7b798c0da0998c`. O objetivo é substituir gestos curtos das quatro atividades principais por desenhos articulados, mantendo o carregamento opcional.
+
+| Atividade | Sequência autoral | Consequência do contato |
+| --- | --- | --- |
+| Kozaburo | Inspeciona, arma o martelo, golpeia a bigorna, rebate e acomoda | Faíscas e clarão local no metal |
+| Pescador | Observa, percebe a mordida, fisga, recolhe, ergue a captura e lança | Linha ligada à vara, peixe e ondas em água validada |
+| Cozinheira | Prepara a panela, lança, acompanha, recebe, mexe e prova | Alimento em arco, vapor e brilho breve |
+| Carregador | Firma os pés, agacha, apoia, solta, agarra e levanta a caixa | Contato no chão; a rota fica parada durante a ação |
+
+São **32 poses desenhadas**, oito por ação, com tempos diferentes para antecipação, contato e recuperação. O repouso de 2–4 segundos varia entre personagens. A aproximação aguarda a conclusão de uma ação ativa antes de passar ao atendimento.
+
+Trabalhadores e serviços têm referência de **105 unidades de altura corporal**, a mesma do jogador humano padrão e do Luffy jogável. Antes, os trabalhadores mediam aproximadamente 68–74 unidades. A altura neutra de cada identidade determina a escala para o clipe inteiro; agachar não redimensiona o corpo. Pés e ferramentas usam registros próprios por pose. Posições dos serviços e colisões permanecem iguais; seus limites visuais e de seleção acompanham a nova altura.
+
+### Orçamento e integração
+
+- `world-ambient-actions-data.js`: retângulos, pés, contatos, duração e eventos de cada pose.
+- `world-ambient-actions.js`: relógio individual, repouso, eventos únicos, cache compartilhado e descarte seguro.
+- `world-reactions.js`: consequências dos contatos em três passes — chão, profundidade e luz — antes dos nomes/HUD.
+- `world-detail-loader.js`: solicita os módulos depois da primeira cena utilizável e preserva a ordem dos consumidores. O atlas só começa com atividade visível; falha mantém a arte anterior.
+
+O atlas novo, `occupational-actions-v2.webp`, tem **520.682 bytes**, 1536×1024 pixels e **6 MiB RGBA** decodificados. O carregamento padrão compartilha a imagem por URL e retém no máximo duas revisões. A proveniência e os prompts ficam em `assets/world-living/actions-provenance-v2.json`; `tools/pack_world_actions.py` reproduz o empacotamento com redução uniforme de 2:1.
+
+As reações não baixam imagens. Há até **24 efeitos compostos**, com teto reduzido para **8** em combate, cenas cheias ou quadros lentos. A máscara opcional reutilizada tem 192×64 pixels (**48 KiB RGBA**). Eventos fora da câmera são descartados; pausa, aba oculta e movimento reduzido suspendem a apresentação. A pesca mantém somente uma etapa ativa por fonte e valida o ponto de água e sua vizinhança.
+
+Os arquivos `assets/world-living/` continuam no catálogo para cache offline, mas ficam fora dos packs compartilhados da entrada. Isso impede que solicitar um ícone pequeno também transfira a animação opcional. Não há alteração de estado do servidor, combate, loot ou saves.
+
+### Validação desta rodada
+
+- **152 testes focados**, incluindo atores, ações, efeitos, mapas, profundidade, carregamento, áudio e consumidores PvP: zero falhas.
+- **14 testes do catálogo**: zero falhas; inclui isolamento dos bytes opcionais nos modos normal e compacto.
+- Build estático completo com `python tools/build_pages.py --static-demo`: aprovado. Neste ambiente, o build permaneceu legível porque esbuild/acorn não estão instalados; a minificação obrigatória continua no workflow de Pages.
+- Smoke Chromium usando **o diretório publicado `dist`**, Dawn e Baratie em 1366×768 e 390×844: novo atlas carregado após o primeiro quadro, pausa/movimento reduzido estáveis, zero erros de script ou arquivos ausentes.
+- HTML independente: sete mapas, quatro ações completas e comparação com uma pose original do avatar Luffy. Verificado em `file://`, rede offline, 1366×900, 390×844 e 844×390; todas as oito poses de cada ação apareceram, sem pedidos HTTP externos, rolagem lateral ou sobreposição dos rótulos. O arquivo incorpora as mesmas rotinas, com posições de bancada claramente separadas dos spawns dos mapas.
+
+Medição isolada em Chromium 158 headless, DPR 1, com as quatro ações a 105 px e suas reações: após 120 quadros de aquecimento e 480 amostras por viewport, a mediana de atualização mais submissão de desenho foi **0,115 ms**. O P95 foi **0,260 ms** em 1366×768 e **0,280 ms** em 390×844. Foram 13 contatos únicos, 13 aceitos e nenhuma duplicação em 10 segundos por viewport. O cronômetro exclui mapa, HUD, personagem do jogador e conclusão do compositor/GPU; não é o FPS total do jogo.
+
+Esses ensaios verificam a apresentação local. Um viewport de 390 px não equivale a medir o hardware de um celular, e não demonstra tempo de login/rede de produção.
+
+### Referências aplicadas
+
+[Mariel Cartwright — GDC, Fluid and Powerful Animation within Frame Restrictions](https://media.gdcvault.com/GDC2014/Presentations/Cartwright_Muriel_Animation_Bootcamp_Fluid.pdf) fundamentou a seleção de poses legíveis, antecipação, follow-through e tempos desiguais. [Jonathan Cooper — The 12 Principles of Animation in Video Games](https://www.gameanim.com/2019/05/15/the-12-principles-of-animation-in-video-games/) orientou transferência de peso e movimento articulado. A [sequência de pesca documentada pela Nintendo](https://play.nintendo.com/news-tips/tips-tricks/fishing-new-horizons-tips-and-tricks/) inspirou a relação entre gesto, linha, peixe e contato com a água. A estratégia de cache e superfícies pequenas segue as [recomendações de Canvas da MDN](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas).
+
+As seções seguintes registram a implementação e as medições da primeira rodada, preservadas como histórico de comparação.
+
 ## Apresentação
 
 - Luz diurna, variação gradual de horário e clima, sombras de nuvens em coordenadas do mundo e luzes locais. Perfis próprios para os destinos atuais; Enies mantém luz permanente e interiores não recebem clima externo. Cozinha e salão do Baratie usam seus polígonos reais de cobertura.

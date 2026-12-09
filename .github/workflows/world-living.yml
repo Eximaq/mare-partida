@@ -9,6 +9,10 @@ on:
       - 'world-surface-*.js'
       - 'world-detail-loader.js'
       - 'world-actor-expression.js'
+      - 'world-reactions.js'
+      - 'ui-preview.html'
+      - 'tools/game_loading_catalog.py'
+      - 'tests/loading_catalog_test.py'
       - 'coliseu-arena.js'
       - 'kingdom-war-presentation.js'
       - 'kingdom-war-ui.js'
@@ -44,6 +48,10 @@ on:
       - 'world-surface-*.js'
       - 'world-detail-loader.js'
       - 'world-actor-expression.js'
+      - 'world-reactions.js'
+      - 'ui-preview.html'
+      - 'tools/game_loading_catalog.py'
+      - 'tests/loading_catalog_test.py'
       - 'coliseu-arena.js'
       - 'kingdom-war-presentation.js'
       - 'kingdom-war-ui.js'
@@ -103,6 +111,8 @@ jobs:
           tests/environment-consumers.test.cjs
           tests/ambient-weather.test.cjs
           tests/world-ambient-motion.test.cjs
+          tests/world-ambient-actions.test.cjs
+          tests/world-reactions.test.cjs
           tests/world-ambient-actors.test.cjs
           tests/world-ambient-audio.test.cjs
           tests/world-detail-loader.test.cjs
@@ -117,6 +127,8 @@ jobs:
           tests/map-player-hud-layers.test.cjs
           tests/east-blue-cache-loading.test.cjs
           tests/east-blue-shadow-bounds.test.cjs
+      - name: Conferir isolamento dos atlas opcionais
+        run: python3 tests/loading_catalog_test.py CatalogTest.test_world_living_assets_stay_cacheable_without_joining_boot_packs -v
       - name: Conferir o pacote estático e seus recursos
         run: python3 tools/build_pages.py --static-demo
       - name: Renderizar mapas reais em computador e celular

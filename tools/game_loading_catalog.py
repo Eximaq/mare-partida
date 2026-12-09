@@ -140,7 +140,10 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     # of HTTP requests without duplicating large archives in the Pages export.
     small = set()
     for f in sorted(paths, key=lambda item: (item.stat().st_size, item)):
-        if external_asset(f.relative_to(root).as_posix(), external_roots):
+        relative = f.relative_to(root).as_posix()
+        # Keep optional scenery in the versioned cache, but as independent units:
+        # a boot icon sharing its pack must not download animation bytes early.
+        if relative.startswith('assets/world-living/') or external_asset(relative, external_roots):
             continue
         size = f.stat().st_size
         if size > 48 * 1024 or size > budget:

@@ -15,6 +15,39 @@ from game_loading_catalog import build_catalog, write_catalog
 
 
 class CatalogTest(unittest.TestCase):
+    def test_world_living_assets_stay_cacheable_without_joining_boot_packs(self):
+        # A boot icon must not download optional animation bytes through its pack.
+        boot = 'assets/ui/boot-icon.png'
+        optional = {
+            'assets/world-living/town-actions.webp': b'optional-worker-poses',
+            'assets/world-living/actions/fisher.png': b'optional-fishing-poses',
+            'assets/world-living/actions/frames.json': b'{"optional_frames":[0,1,2]}',
+        }
+        originals = {boot: b'boot-icon-pixels', **optional}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, payload in originals.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+            for external_roots in ((), ('assets/sprites-combat-v2/',)):
+                with self.subTest(compact=bool(external_roots)):
+                    catalog = build_catalog(root, external_roots=external_roots)
+                    self.assertEqual(set(catalog['files']), set(originals))
+                    boot_index = catalog['files'][boot][0]
+                    boot_bytes = (root / catalog['units'][boot_index][0]).read_bytes()
+                    self.assertIn(originals[boot], boot_bytes)
+                    for name, payload in optional.items():
+                        self.assertNotIn(payload, boot_bytes,
+                                         'Opening the boot icon fetched optional animation bytes')
+                        index, offset, size, mime = catalog['files'][name]
+                        expected_mime = ('application/json' if name.endswith('.json') else
+                                         'image/webp' if name.endswith('.webp') else 'image/png')
+                        self.assertEqual((offset, size, mime), (0, len(payload), expected_mime))
+                        self.assertEqual(catalog['units'][index],
+                                         [name, len(payload), hashlib.sha256(payload).hexdigest()])
+                        self.assertEqual((root / name).read_bytes(), payload)
+
     def test_transfer_medal_keeps_native_art_in_the_versioned_pages_transport(self):
         medal = 'assets/ui/items-hd/medalha-de-transferencia.png'
         metadata = 'assets/ui/items-hd/medalha-de-transferencia.provenance.json'
