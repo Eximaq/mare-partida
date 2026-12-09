@@ -47,6 +47,7 @@ projectRank();
  await p.route('**/v1/**',async route=>{
   const url=new URL(route.request().url());let body={};
   if(url.pathname==='/v1/me')body={character};else if(url.pathname==='/v1/auth/csrf')body={csrfToken:'local-fixture'};
+  else if(url.pathname==='/v1/referrals')return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'fixture_unavailable'})});
   else if(url.pathname.endsWith('/game-catalog'))body=catalog;
   else if(url.pathname.endsWith('/online-state'))body=wire;
   else if(url.pathname.endsWith('/kingdom-war')&&route.request().method()==='GET')return route.fulfill({status:404,contentType:'application/json',body:'{}'});
@@ -77,7 +78,9 @@ projectRank();
  });
  await p.route(process.env.MARE_TEST_URL,async route=>{const r=await route.fetch(),html=await r.text(),boot='<link rel="stylesheet" href="/apps/account-client/game.css"><script defer src="/apps/account-client/game-session.js"></script><script defer src="/apps/account-client/game-ui.js"></script>';await route.fulfill({response:r,body:html.replace(/<script defer src="game\.js/,boot+'<script defer src="game.js')});});
  await p.goto(process.env.MARE_TEST_URL);await p.waitForFunction(()=>window.MareGameSession?.controlled&&window.__mareDiagnostics?.().map.navigation.ready);
- async function open(){await p.locator('#characterMenuTrigger').click();await p.locator('[data-character-section="hierarchy"]').click();await p.waitForSelector('[data-hierarchy-promote]');}
+ async function skipGuide(){if(await p.locator('[data-kaizoku-guide=skip]').isVisible())await p.locator('[data-kaizoku-guide=skip]').click();}
+ async function open(){await skipGuide();await p.locator('#characterMenuTrigger').click();await p.locator('[data-character-section="hierarchy"]').click();await p.waitForSelector('[data-hierarchy-promote]');}
+ await skipGuide();
  await p.locator('#captainMenuTrigger').click();
  await p.locator('[data-captain-section=myprofile]').click();
  await p.waitForFunction(()=>document.querySelector('[data-profile-ranking-value]')?.textContent==='#1 geral');
@@ -120,10 +123,12 @@ projectRank();
  await p.locator('[data-hierarchy-faction="marine"]').click();
  await p.locator('[data-hierarchy-tier-select]').selectOption('8');
  assert.match(await p.locator('.hierarchy-promotion').innerText(),/Almirante de Frota/);
- assert(await promotion.isDisabled());
+ assert.equal(await promotion.count(),0,'Faction consultation replaces the inert promotion control with a return action');
+ assert(await p.locator('[data-hierarchy-current]').isEnabled());
  await p.locator('[data-hierarchy-current]').click();
  assert.equal(await p.locator('[data-hierarchy-faction=pirate]').getAttribute('aria-pressed'),'true');
  assert.equal(await progress.innerText(),'4 / 15');
+ assert(await p.evaluate(()=>{const e=document.activeElement;return e.getClientRects().length>0&&e.matches('[data-hierarchy-faction][aria-pressed="true"],[data-hierarchy-tier][aria-current="step"],.hierarchy-tier-select .ui-select-trigger');}),'Returning to the current rank restores visible keyboard focus in rank navigation on mobile');
  await p.locator('[data-hierarchy-scope="all"]').click();
  await p.waitForFunction(()=>document.querySelectorAll('.hierarchy-rank-row').length===3);
  await p.locator('[data-hierarchy-crews]').click();

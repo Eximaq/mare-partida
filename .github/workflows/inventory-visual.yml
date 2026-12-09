@@ -29,6 +29,12 @@ on:
       - 'game-tooltips.js'
       - 'market-online-ui.js'
       - 'rebrand-social.css'
+      - 'hierarchy-ui.js'
+      - 'rebrand-progression.css'
+      - 'sword-compendium-ui.js'
+      - 'sword-compendium-ui.css'
+      - 'tests/hierarchy-readability-browser.cjs'
+      - 'tests/sword-compendium-density-browser.cjs'
       - 'social-ui.js'
       - 'tests/mail-density-browser.cjs'
       - 'tests/forge-transfer-client-browser.cjs'
@@ -112,12 +118,14 @@ jobs:
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/mail-density-browser.cjs
-      - name: Grade do mercado e bônus de conjuntos
+      - name: Mercado, coleções, hierarquia e bônus de conjuntos
         env:
           NODE_PATH: /tmp/mare-inventory-node/node_modules
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           MARE_QA_DIR=/tmp/mare-inventory-visual/market-grid node tests/market-grid-browser.cjs
+          MARE_QA_DIR=/tmp/mare-inventory-visual/hierarchy node tests/hierarchy-readability-browser.cjs
+          MARE_QA_DIR=/tmp/mare-inventory-visual/sword-compendium node tests/sword-compendium-density-browser.cjs
           MARE_QA_DIR=/tmp/mare-inventory-visual/equipment-sets node tests/equipment-sets-browser.cjs
       - name: Inventário desktop, tablet e mobile
         run: |

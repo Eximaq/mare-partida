@@ -1,171 +1,138 @@
-/* Glass frame shared with the character menus. The gallery owns the scroll. */
+/* Collection catalogue: the shared heading and original sword art stay intact. */
 #app #panelOverlay.hud-density.compendium-hd-mode.sword-compendium-mode {
-  & > .dialog { width: min(1450px,100%); height: min(836px,calc(100dvh - 28px)); max-height: calc(100dvh - 28px); }
-  & .dialog-header {
-    min-height: 68px; padding: 8px 14px 8px 74px;
-    background: linear-gradient(90deg,#191b20 30%,#191b20 60%,#191b2090 83%,#191b2010),
-      url('assets/ui/sword-compendium/yoru.webp') right 48% / min(39%,430px) auto no-repeat #191b20;
+  & > .dialog {
+    width: min(1220px,100%); height: auto; min-height: 0;
+    max-height: calc(100dvh - 24px);
   }
-  & .dialog-header::before {
-    content: ''; left: 14px; top: 50%; width: 46px; height: 46px;
-    transform: translateY(-50%); border: 1px solid #e9ca821f; border-radius: 9px;
-    background: url('assets/ui/sword-compendium/yoru-fragment.webp') center/80% no-repeat #0f131c;
+  & #dialogBody { display: flex; min-height: 0; padding: 12px; overflow: hidden; }
+  & .sword-compendium {
+    display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; gap: 10px;
+    color: #eef0f4; font: 400 15px/1.35 var(--glass-type,"Source Sans 3",sans-serif);
   }
-  & #dialogTitle { font-size: clamp(21px,2.5vw,34px); font-weight: 760; }
-  & #dialogBody { padding: 12px; }
+  & .sword-compendium :is(h3,p) { margin: 0; }
+  & #dialogBody .sword-overview {
+    display: grid; grid-template-columns: auto auto minmax(0,1fr); align-items: center; gap: 12px 22px;
+    min-width: 0; padding: 0 2px 10px; flex: none;
+    border: 0; border-bottom: 1px solid #b699604d; border-radius: 0; background: none; box-shadow: none;
+  }
+  & .sword-overview-stat { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 0 8px; }
+  & .sword-overview-stat > strong { color: #f2d69b; font-size: 25px; font-weight: 700; line-height: 1.1; }
+  & .sword-overview-stat strong small { color: #dfd1b5; font-size: .62em; }
+  & .sword-overview-stat > span { color: #d7dce3; font-size: 14px; }
+  & .sword-overview-stat progress { grid-column: 1/-1; margin-top: 5px; height: 4px; --sword-progress-fill: #d3b777; }
+  & .sword-guide { min-width: 0; justify-self: end; color: #d7dce3; font-size: 14px; }
+  & .sword-guide summary { cursor: pointer; min-height: 44px; align-content: center; padding: 5px 8px; border-radius: 5px; color: #eed8ac; }
+  & .sword-guide[open] { grid-column: 1/-1; justify-self: stretch; padding: 0 8px 8px; background: #090f1480; border-radius: 6px; }
+  & .sword-guide[open] summary { padding-inline: 0; }
+  & .sword-guide p { max-width: 95ch; line-height: 1.45; }
+  & .sword-workspace { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+  & #dialogBody .sword-ranks { flex: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  & .sword-rank-list { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
   & #dialogBody .sword-rank-list button {
-    display: grid; grid-template-columns: 39px minmax(0,1fr);
-    align-items: center; gap: 2px 8px; min-height: 57px; padding: 6px 8px;
-    border-color: #e7c7872d; font-size: 13px; text-align: left; touch-action: manipulation;
+    display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; min-height: 48px;
+    padding: 5px 8px; border: 1px solid #b699604d; border-radius: 6px; background: #10171a;
+    color: #d7dce3; box-shadow: none; text-align: center; touch-action: manipulation;
   }
   & #dialogBody .sword-rank-list button[aria-pressed=true] {
-    border-color: var(--sword-rank); background: color-mix(in srgb,var(--sword-rank) 13%,#0f141b);
-    box-shadow: inset 3px 0 var(--sword-rank); color: #f5f6f8;
+    border-color: var(--sword-rank); background: color-mix(in srgb,var(--sword-rank) 14%,#10171a);
+    box-shadow: inset 0 -3px var(--sword-rank); color: #fff5df;
   }
-  & #dialogBody .sword-rank-list button:focus-visible { outline: 2px solid var(--glass-gold); outline-offset: -2px; }
+  & .sword-rank-letter { color: var(--sword-rank); font-size: 23px; font-weight: 700; line-height: 1; }
+  & .sword-rank-list small { color: #d7dce3; font-size: 13px; }
+  & #dialogBody .sword-gallery {
+    display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; padding: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  & .sword-gallery-header {
+    display: flex; flex: none; align-items: baseline; justify-content: space-between; gap: 4px 12px;
+    flex-wrap: wrap; padding: 1px 2px 8px; border: 0;
+  }
+  & #dialogBody .sword-gallery-header h3 { color: #f2d69b; font: 700 19px/1.3 var(--glass-type,"Source Sans 3",sans-serif); }
+  & .sword-gallery-header h3 small { padding-left: 9px; color: #b9c3ca; font-size: 13px; font-weight: 400; }
+  & .sword-gallery-header > span { color: #d1d9de; font-size: 13px; }
+  & .sword-grid {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: max-content;
+    gap: 8px; min-width: 0; min-height: 0; align-content: start; padding: 2px 2px 4px;
+    overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #aa9562be transparent;
+  }
+  & .sword-card {
+    display: grid; grid-template-columns: minmax(90px,32%) minmax(0,1fr); min-width: 0; overflow: hidden;
+    border: 1px solid color-mix(in srgb,var(--sword-rank) 34%,#252c2c); border-radius: 7px;
+    background: #11181d; box-shadow: none;
+  }
+  & .sword-card[data-state=ready] { border-color: #dfc17b; }
+  & .sword-card[data-state=active] { border-color: #6caa8a; }
+  & .sword-card-art {
+    position: relative; display: grid; place-items: center; min-width: 0; min-height: 132px;
+    background: radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sword-rank) 13%,#182128),#10161c 76%);
+    border-right: 1px solid #ffffff12;
+  }
+  & .sword-card-art img { display: block; width: 100%; height: 100%; max-height: 168px; object-fit: contain; image-rendering: auto; }
+  & .sword-card-body { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 12px 10px; overflow-wrap: anywhere; }
+  & #dialogBody .sword-card-body h3 { color: #f5dfae; font: 700 18px/1.2 var(--glass-type,"Source Sans 3",sans-serif); }
+  & .sword-card-bonus { color: #d0d8de; font-size: 13px; }
+  & .sword-card-bonus strong { color: #f2f5f5; font-size: 15px; }
+  & .sword-card-progress { display: grid; gap: 4px; margin-top: auto; color: #c5d0d6; font-size: 13px; }
+  & .sword-card-progress > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; }
+  & .sword-card-progress strong { color: #f1f3f6; }
+  & .sword-card-hint { color: #b7c2ca; font-size: 13px; }
+  & .sword-card-source { margin-top: auto; color: #f0d698; font-size: 13px; }
+  & .sword-card-state { display: flex; align-items: center; gap: 5px; margin-top: auto; color: #b3e6c7; font-size: 14px; font-weight: 650; }
   & #dialogBody [data-sword-activate] {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: 100%; min-height: 38px; padding: 5px 6px;
-    border: 1px solid #eaca80; background: linear-gradient(#f6d892,#dbad5b);
-    color: #231a0b; font-size: 13px; font-weight: 720; touch-action: manipulation;
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 6px 8px;
+    border: 1px solid #dbbd78; border-radius: 5px; background: linear-gradient(#f1d492,#d4ad60);
+    color: #231a0b; font: 700 14px/1.2 var(--glass-type,"Source Sans 3",sans-serif); touch-action: manipulation;
   }
-  & #dialogBody [data-sword-activate]:disabled {
-    opacity: 1; filter: none; border-color: #d5dae32b;
-    background: #ffffff0b; color: #b5bdc9;
+  & #dialogBody [data-sword-activate]:disabled { opacity: 1; filter: none; border-color: #d5dae32b; background: #ffffff0b; color: #bcc6cd; }
+  & :is(.sword-overview-stat strong,.sword-card-progress strong,.sword-gallery-header span,.sword-rank-list small) { font-variant-numeric: tabular-nums; }
+  & .sword-compendium progress {
+    display: block; width: 100%; height: 5px; appearance: none; overflow: hidden;
+    border: 0; border-radius: 9px; background: #2b3338; color: var(--sword-progress-fill,var(--sword-rank));
   }
-  & [data-sword-activate] img { image-rendering: auto; }
-  & [data-sword-activate]:disabled img { filter: grayscale(1); opacity: .8; }
+  & .sword-compendium progress::-webkit-progress-bar { background: #2b3338; }
+  & .sword-compendium progress::-webkit-progress-value { background: var(--sword-progress-fill,var(--sword-rank)); }
+  & .sword-compendium progress::-moz-progress-bar { background: var(--sword-progress-fill,var(--sword-rank)); }
+  & #dialogBody :is(button,summary,.sword-grid):focus-visible { outline: 2px solid #f2d69b; outline-offset: -2px; }
   @media (hover:hover) {
-    & #dialogBody [data-sword-activate]:hover:not(:disabled) { background: #ffe2a3; }
+    & #dialogBody .sword-rank-list button:hover { border-color: var(--sword-rank); background-color: #273136; }
+    & #dialogBody [data-sword-activate]:hover:not(:disabled) { background: #ffe1a1; }
+    & .sword-guide summary:hover { background: #ffffff0b; }
   }
+  @media (max-width:1080px) { & .sword-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
   @media (max-width:760px) {
-    & .dialog-header { min-height: 54px; padding: 4px 6px 4px 49px; gap: 4px; background-size: auto, min(52%,280px) auto; }
-    & .dialog-header::before { left: 8px; width: 33px; height: 33px; border-radius: 7px; }
-    & #dialogTitle { font-size: clamp(16px,4.7vw,23px); }
-    & #dialogBody { padding: 6px; }
-    & #dialogBody .sword-rank-list button { grid-template-columns: 25px minmax(0,1fr); min-height: 43px; gap: 1px 4px; padding: 4px; font-size: 11px; }
-    & #dialogBody [data-sword-activate] { min-height: 44px; font-size: 11px; gap: 4px; }
-    & [data-sword-activate] img { width: 15px; height: 15px; }
+    & > .dialog { max-height: calc(100dvh - 16px); }
+    & #dialogBody { padding: 8px; }
+    & .sword-compendium, & .sword-workspace { gap: 8px; }
+    & #dialogBody .sword-overview { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 4px 10px; padding-bottom: 6px; }
+    & .sword-overview-stat { grid-template-columns: minmax(0,1fr); gap: 1px; }
+    & .sword-overview-stat > strong { font-size: 23px; }
+    & .sword-overview-stat > span { font-size: 13px; }
+    & .sword-overview-stat progress { display: none; }
+    & .sword-guide { max-width: 85px; font-size: 12px; }
+    & .sword-guide summary { min-height: 50px; padding: 2px 0; }
+    & .sword-guide[open] { max-width: none; width: 100%; padding: 0 7px 7px; }
+    & .sword-rank-list { gap: 4px; }
+    & #dialogBody .sword-rank-list button { flex-direction: column; gap: 3px; padding: 5px 2px; min-height: 49px; }
+    & .sword-rank-letter { font-size: 20px; }
+    & .sword-rank-list small { font-size: 11px; }
+    & .sword-gallery-header { padding-bottom: 6px; }
+    & #dialogBody .sword-gallery-header h3 { font-size: 17px; }
+    & .sword-gallery-header h3 small, & .sword-gallery-header > span { font-size: 12px; }
+    & .sword-grid { grid-template-columns: minmax(0,1fr); gap: 7px; }
+    & .sword-card { grid-template-columns: minmax(84px,30%) minmax(0,1fr); }
+    & .sword-card-art { min-height: 126px; }
+    & .sword-card-body { gap: 6px; padding: 10px; }
+    & #dialogBody .sword-card-body h3 { font-size: 17px; }
+    & #dialogBody [data-sword-activate] { min-height: 50px; }
   }
-}
-.sword-compendium {
-  display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; min-height: 0;
-  color: #eef0f4; font: 400 14px/1.35 var(--glass-type,system-ui);
-}
-.sword-compendium :is(h3,p) { margin: 0; }
-.sword-overview, .sword-ranks, .sword-gallery {
-  min-width: 0; min-height: 0; border: 1px solid var(--glass-line,#b1984c5c);
-  border-radius: 10px; background: #0a0d12a8;
-}
-.sword-overview {
-  display: grid; grid-template-columns: auto auto minmax(0,1fr); align-items: center; gap: 16px;
-  padding: 10px 14px; background: linear-gradient(105deg,#b49a5b14,transparent 56%),#0a0d12a8;
-}
-.sword-overview-stat {
-  display: grid; gap: 1px; padding-right: 16px; border-right: 1px solid #e9ca8233;
-}
-.sword-overview-stat strong { color: var(--glass-gold,#f6dda8); font-size: 29px; font-weight: 760; line-height: 1.1; }
-.sword-overview-stat strong small { color: #d8c697; font-size: .7em; }
-.sword-overview-stat span { font-size: 13px; color: #d7dce3; }
-.sword-overview-progress {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 6px 14px; color: #c8cdd5; font-size: 13px;
-}
-.sword-overview-progress progress { flex: 0 1 190px; min-width: 72px; --sword-progress-fill: #e5c381; }
-.sword-workspace {
-  display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 10px; flex: 1; min-height: 0;
-}
-.sword-ranks { padding: 9px; overflow: auto; }
-.sword-ranks h3, .sword-gallery-header h3 { color: var(--glass-gold,#f6dda8); font-weight: 730; }
-.sword-ranks h3 { margin-bottom: 9px; font-size: 16px; }
-.sword-rank-list { display: grid; gap: 6px; }
-.sword-rank-letter {
-  grid-row: span 2; color: var(--sword-rank); font: 760 26px/1 var(--glass-type,system-ui); text-align: center;
-}
-.sword-rank-list small { color: #c4c9d1; font-size: 11px; }
-.sword-gallery { display: flex; flex-direction: column; padding: 10px 10px 8px; }
-.sword-gallery-header {
-  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px;
-  margin-bottom: 8px; padding: 0 2px 8px; border-bottom: 1px solid #ffffff1c;
-}
-.sword-gallery-header h3 { font-size: clamp(16px,1.6vw,24px); }
-.sword-gallery-header > span { color: #d0d5dd; font-size: 12px; white-space: nowrap; }
-.sword-ranks, .sword-grid { scrollbar-width: thin; scrollbar-color: #aa9562be transparent; }
-.sword-grid {
-  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); grid-auto-rows: max-content;
-  align-content: start; gap: 10px; min-height: 0; overflow: auto;
-  padding: 2px 3px 8px; overscroll-behavior: contain;
-}
-.sword-grid:focus-visible { outline: 2px solid var(--glass-gold); outline-offset: -2px; }
-.sword-card {
-  display: grid; grid-template-rows: auto 1fr; min-width: 0; overflow: hidden;
-  border: 1px solid color-mix(in srgb,var(--sword-rank) 69%,#151a23);
-  border-radius: 9px; background: #101319; box-shadow: 0 2px 5px #0005;
-}
-.sword-card[data-state="ready"] { border-color: #f2cd79; }
-.sword-card[data-state="active"] { border-color: #85c9ad; }
-.sword-card-art {
-  display: grid; place-items: center; position: relative; min-width: 0;
-  aspect-ratio: 1.08; border-bottom: 1px solid #ffffff20;
-  background: radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sword-rank) 16%,#151926),#131720 73%);
-}
-.sword-card-art img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: contain; image-rendering: auto; }
-.sword-card-rank {
-  position: absolute; top: 7px; left: 7px; z-index: 1; display: grid; place-items: center;
-  width: 28px; height: 28px; border: 1px solid currentColor; border-radius: 6px;
-  background: #0c1119ed; color: var(--sword-rank); font-size: 17px; font-weight: 760;
-}
-.sword-card-body {
-  display: flex; flex-direction: column; gap: 7px; padding: 9px;
-  overflow-wrap: anywhere;
-}
-.sword-card-body h3 { color: #f5d999; font: 740 17px/1.2 var(--glass-type,system-ui); }
-.sword-card-bonus { flex: 1; color: #d3d8e1; font-size: 12px; }
-.sword-card-bonus strong { color: #f5f6f8; }
-.sword-card-progress { display: grid; grid-template-rows: auto auto; gap: 4px; color: #cbd2dc; font-size: 11px; }
-.sword-card-progress div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1px 4px; }
-.sword-card-progress strong { color: #f1f3f6; }
-.sword-overview-stat strong, .sword-card-progress strong, .sword-gallery-header span, .sword-rank-list small { font-variant-numeric: tabular-nums; }
-.sword-compendium progress {
-  display: block; width: 100%; height: 7px; appearance: none;
-  border: 1px solid #a6b3c848; border-radius: 99px; background: #20262e; color: var(--sword-progress-fill,var(--sword-rank)); overflow: hidden;
-}
-.sword-compendium progress::-webkit-progress-bar { background: #20262e; }
-.sword-compendium progress::-webkit-progress-value { background: var(--sword-progress-fill,var(--sword-rank)); }
-.sword-compendium progress::-moz-progress-bar { background: var(--sword-progress-fill,var(--sword-rank)); }
-.sword-card-source, .sword-card-state { font-size: 11px; font-weight: 650; }
-.sword-card-source { color: #f5d999; }
-.sword-card-state {
-  display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px;
-  background: #5cbc8b18; color: #aee4cb; border: 1px solid #5cbc8b50; border-radius: 8px;
-}
-@media (max-width:1150px) { .sword-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
-@media (max-width:950px) { .sword-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-@media (max-width:760px) {
-  .sword-compendium, .sword-workspace { gap: 6px; }
-  .sword-overview { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 7px 8px; }
-  .sword-overview-stat { padding-right: 6px; }
-  .sword-overview-stat:nth-child(2) { border-right: 0; }
-  .sword-overview-stat strong { font-size: 23px; }
-  .sword-overview-stat span { font-size: 11px; }
-  .sword-overview-progress { grid-column: 1/-1; gap: 3px; flex-wrap: nowrap; font-size: 10px; }
-  .sword-overview-progress progress { flex: 0 1 65px; min-width: 0; }
-  .sword-workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
-  .sword-ranks { padding: 4px; }
-  .sword-ranks h3 { display: none; }
-  .sword-rank-list { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; }
-  .sword-rank-letter { font-size: 21px; }
-  .sword-rank-list small { font-size: 10px; }
-  .sword-gallery { padding: 6px 5px 4px; }
-  .sword-gallery-header { margin-bottom: 4px; padding-bottom: 4px; }
-  .sword-gallery-header > span { font-size: 11px; }
-  .sword-grid { gap: 6px; padding: 2px 2px 6px; }
-  .sword-card-body { gap: 5px; padding: 6px; }
-  .sword-card-body h3 { font-size: 14px; }
-  .sword-card-bonus { font-size: 11px; }
-  .sword-card-state { min-height: 44px; }
-}
-@media (max-width:570px) {
-  .sword-rank-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .sword-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  @media (max-height:520px) and (min-width:761px) {
+    & #dialogBody { padding: 6px 10px; }
+    & .sword-compendium, & .sword-workspace { gap: 5px; }
+    & #dialogBody .sword-overview { padding-bottom: 3px; }
+    & .sword-overview-stat > strong { font-size: 22px; }
+    & .sword-overview-stat > span { font-size: 13px; }
+    & .sword-overview-stat progress { display: none; }
+    & .sword-card-art { min-height: 120px; }
+    & .sword-gallery-header { padding-bottom: 4px; }
+  }
 }

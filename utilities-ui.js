@@ -6,25 +6,21 @@
   const rarityNames={common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário',supreme:'Supremo'};
   function renderHub(body,{game,inventoryCapacity=250,warehouseCapacity=300,potionIcon,onOpen}){
     body.innerHTML=`<div class="utilities-shell">
-      <p class="utilities-intro">Prepare seus equipamentos, reponha as poções e organize seus itens.</p>
-      <div class="utilities-services">
+      <div class="utilities-services" role="group" aria-label="Serviços disponíveis">
         <button type="button" class="utilities-service" data-utility-open="forge">
-          <span class="utilities-service-art"><img class="utilities-strip" src="assets/ui/nav-menu/forge.png" alt="" draggable="false"></span>
-          <span class="utilities-service-copy"><strong>Forja das Correntes</strong><span>Aprimore, repare e personalize seus equipamentos.</span><small>Shimotsuki Kozaburo</small></span>
-          <span class="utilities-service-action" aria-hidden="true">Abrir Forja</span>
+          <span class="utilities-service-art"><img class="utilities-strip" src="assets/ui/nav-menu/forge.png" width="52" height="52" alt="" draggable="false"></span>
+          <span class="utilities-service-copy"><strong>Forja das Correntes</strong><span>Aprimore, repare e personalize equipamentos.</span><small>Shimotsuki Kozaburo</small></span>
         </button>
         <button type="button" class="utilities-service" data-utility-open="shop">
-          <span class="utilities-service-art"><img src="${E(potionIcon)}" alt="" draggable="false"></span>
-          <span class="utilities-service-copy"><strong>Loja de Poções</strong><span>Poções de vida e energia para continuar sua jornada.</span><small>Donquixote</small></span>
-          <span class="utilities-service-action" aria-hidden="true">Abrir loja</span>
+          <span class="utilities-service-art"><img src="${E(potionIcon)}" width="52" height="52" alt="" draggable="false"></span>
+          <span class="utilities-service-copy"><strong>Loja de Poções</strong><span>Reponha suas poções de vida e energia.</span><small>Donquixote</small></span>
         </button>
         <button type="button" class="utilities-service" data-utility-open="warehouse">
-          <span class="utilities-service-art"><img src="assets/ui/icon-refresh-20261205/facility-warehouse.png" alt="" draggable="false"></span>
-          <span class="utilities-service-copy"><strong>Armazém</strong><span>Guarde seus itens e retire quando precisar.</span><small>${(game.warehouse||[]).length} / ${warehouseCapacity} espaços ocupados</small></span>
-          <span class="utilities-service-action" aria-hidden="true">Abrir armazém</span>
+          <span class="utilities-service-art"><img src="assets/ui/icon-refresh-20261205/facility-warehouse.png" width="52" height="52" alt="" draggable="false"></span>
+          <span class="utilities-service-copy"><strong>Armazém</strong><span>Guarde e retire seus itens.</span><small>${(game.warehouse||[]).length} / ${warehouseCapacity} espaços ocupados</small></span>
         </button>
       </div>
-      <p class="utilities-inventory-note">Inventário <strong>${game.inventory.length} / ${inventoryCapacity}</strong><span>Armazém <strong>${(game.warehouse||[]).length} / ${warehouseCapacity}</strong></span></p>
+      <p class="utilities-inventory-note">Inventário <strong>${game.inventory.length} / ${inventoryCapacity}</strong></p>
     </div>`;
     for(const button of body.querySelectorAll('[data-utility-open]'))button.onclick=()=>onOpen(button.dataset.utilityOpen);
   }

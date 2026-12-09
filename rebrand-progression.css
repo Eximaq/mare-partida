@@ -42,16 +42,6 @@
  & .comp-ranks button{border-radius:4px}
  & .comp-details h2{font-family:Georgia,serif;color:#ffeab9}
 }
-#app #panelOverlay.hud-density.sword-compendium-mode.compendium-hd-mode {
- & .dialog-header{padding-left:62px;background:linear-gradient(90deg,#13191b 31%,#101517d9 63%,#18181b19),url(assets/ui/sword-compendium/yoru.webp) right 50% / 28% auto no-repeat #15191a}
- & .sword-gallery-header{border-bottom:1px solid #775e37}
- & .sword-ranks button,.sword-card{border-color:color-mix(in srgb,var(--sword-rank) 65%,#495158)}
- & .sword-card-body h4{font-family:Georgia,serif;color:#ffdf91}
- @media(min-width:1200px) and (min-height:650px){
-  &>.dialog{width:min(1650px,96vw);height:min(793px,91dvh);max-height:calc(100dvh - 20px)}
-  & .sword-card-body{padding:10px}
- }
-}
 #app #panelOverlay.hud-density.hierarchy-hd-mode {
  & .hierarchy-unlocked{background:transparent;border:0;padding:4px 6px}
  & .hierarchy-board-status{color:#e6d9c4}
@@ -69,109 +59,134 @@
 
 /* Visual has its own labelled header and close action. */
 #app #panelOverlay.hud-density.inventory-mode.pirate-hd:has([data-inv-tab=visual][aria-pressed=true])>.dialog>.dialog-header{display:none!important}
-#app #panelOverlay.hud-density.sword-compendium-mode #dialogTitle{padding-inline-start:48px}
 
 #app #panelOverlay.hud-density.hierarchy-hd-mode #dialogBody {
- & .hierarchy-panel { --hierarchy-gold: #f2d69b; --hierarchy-line: #b699604d; --hierarchy-surface: #111619; font-family: "Source Sans 3",var(--glass-type); }
+ & .hierarchy-panel { --hierarchy-gold: #f2d69b; --hierarchy-line: #b699604d; --hierarchy-surface: #111619; font-family:var(--glass-type);grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);grid-template-rows:auto minmax(0,1fr);gap:10px; }
+ & .hierarchy-factions { grid-column:1/-1;gap:6px; }
+ & .hierarchy-factions button { flex-direction:row;min-height:46px;padding:6px 10px;gap:8px; }
+ & .hierarchy-factions .hierarchy-official { width:26px;height:26px;flex:none; }
+ & .hierarchy-factions .faction-label { font:600 12px/1.25 var(--glass-type);overflow-wrap:normal; }
  & .hierarchy-summary {
-  display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px 12px;align-items:center;
+  display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:7px 10px;align-items:center;
   padding:10px;border:1px solid #ad905e;border-radius:8px;flex:none;
   background:radial-gradient(ellipse at 0 0,#c8a86f24,transparent 80%),linear-gradient(140deg,#1e2225,#101519);
  }
- & .hierarchy-summary > .hierarchy-official { width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 3px #000); }
+ & .hierarchy-summary > .hierarchy-official { width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px #000); }
  & .hierarchy-summary-main { min-width:0; }
  & .hierarchy-summary-main small { display:block;color:#dfd1b5;font-size:13px;line-height:1.2; }
- & .hierarchy-summary-main h2 { color:#ffebbe;overflow-wrap:anywhere;font:700 clamp(22px,2.2vw,35px)/1.16 "Source Serif 4",Georgia,serif; }
- & .hierarchy-summary-main p { margin:3px 0 0;color:#f6eada; }
+ & .hierarchy-summary-main h2 { color:#ffebbe;overflow-wrap:break-word;font:700 clamp(20px,1.65vw,26px)/1.2 var(--kaizoku-heading,Georgia,serif); }
+ & .hierarchy-summary-main p { margin:3px 0 0;color:#f6eada;font-size:12px;line-height:1.4; }
  & .hierarchy-summary-bonus { display:grid;gap:0;min-width:85px;padding:3px 7px 3px 10px;text-align:center;border-left:1px solid var(--hierarchy-line); }
- & .hierarchy-summary-bonus strong { font-size:27px;font-variant-numeric:tabular-nums;line-height:1.1;color:#ffdf9b; }
+ & .hierarchy-summary-bonus strong { font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1;color:#ffdf9b; }
  & .hierarchy-summary-bonus :is(small,span) { color:#dfd1b5;font-size:11px; }
- & .hierarchy-displayed-title { grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--hierarchy-line);color:#dfd1b5; }
+ & .hierarchy-displayed-title { grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--hierarchy-line);color:#dfd1b5;font-size:12px; }
  & .hierarchy-displayed-title b { margin-inline-start:5px;color:#fff1d9; }
  & .hierarchy-displayed-title button { min-height:32px;font-size:12px;color:#ffe4af; }
- & .hierarchy-promotion { flex:none; }
- & .hierarchy-title-pair h3 { color:#dcc28a; }
+ & .hierarchy-promotion { flex:none;padding:10px;gap:8px; }
+ & .hierarchy-title-pair { grid-template-columns:minmax(0,1fr);gap:0; }
+ & .hierarchy-title-pair h3 { color:#dcc28a;font-size:12px;letter-spacing:0;text-transform:none; }
  & .hierarchy-title-pair .hierarchy-title-plate {
-  min-height:0;aspect-ratio:5/1;height:auto;
+  min-height:0;aspect-ratio:5/1;height:auto;width:100%;max-width:480px;margin-inline:auto;
   padding-block:0;padding-inline:var(--rank-text-left) var(--rank-text-right);
  }
  & .hierarchy-title-pair .hierarchy-title-plate > .rank-insignia { width:var(--rank-mark-size);height:auto; }
- & .hierarchy-title-pair .hierarchy-title-plate > strong { font-size:clamp(9px,7.8cqw,26px);line-height:1.05; }
+ & .hierarchy-title-pair .hierarchy-title-plate > strong { font-size:clamp(16px,7.8cqw,26px);line-height:1.05;overflow-wrap:normal; }
  & .hierarchy-title-pair p { font-size:12px;color:#e9decc; }
- & .hierarchy-requirements { padding:10px 12px;gap:6px;background:#0e1316; }
- & .hierarchy-requirements h3 { color:#ffe3ae;font:700 15px/1.3 "Source Sans 3",var(--glass-type); }
+ & .hierarchy-requirements { padding:8px 10px;gap:6px;background:#0e1316; }
+ & .hierarchy-requirements h3 { color:#ffe3ae;font:700 13px/1.3 var(--glass-type); }
  & .hierarchy-requirement-line { display:flex;align-items:center;justify-content:space-between;gap:8px; }
  & .hierarchy-condition { padding:2px 7px;border:1px solid #b69a634d;border-radius:4px;background:#74614225;color:#ffe0a5;font-size:11px;font-weight:700;white-space:nowrap; }
  & .hierarchy-condition[data-met=true] { border-color:#66b48659;background:#255d3b47;color:#afe4ba; }
  & .hierarchy-requirements .hierarchy-coin { justify-content:flex-start;flex-wrap:nowrap;border-top:1px solid var(--hierarchy-line);margin-top:4px;padding-top:6px; }
  & .hierarchy-coin-copy { min-width:0;line-height:1.25; }
  & .hierarchy-coin-copy small { display:block;font-size:11px;color:#dbcfb8; }
- & .hierarchy-wallet-progress { margin-inline-start:auto;font-size:22px;color:#ffdea0;white-space:nowrap;font-variant-numeric:tabular-nums; }
+ & .hierarchy-wallet-progress { margin-inline-start:auto;font-size:20px;color:#ffdea0;white-space:nowrap;font-variant-numeric:tabular-nums; }
  & .hierarchy-coin-status { display:flex;align-items:center;gap:7px 10px;flex-wrap:wrap; }
  & .hierarchy-coin-status > small { color:#decfb6;font-size:11px; }
  & .hierarchy-promotion-reason { margin:0;color:#e2c999;text-align:center;line-height:1.35; }
  & .hierarchy-promotion .honors-message:empty { display:none; }
- & .hierarchy-promotion .promote { min-height:42px; }
- & .hierarchy-track { border:1px solid var(--hierarchy-line);border-radius:8px;background:var(--hierarchy-surface);padding:10px; }
+ & .hierarchy-promotion .honors-action { min-height:42px;width:100%; }
+ & .hierarchy-track { border:1px solid var(--hierarchy-line);border-radius:8px;background:var(--hierarchy-surface);padding:8px;flex:none; }
  & .hierarchy-track-heading { display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap; }
- & .hierarchy-track-heading h3 { margin:0;color:var(--hierarchy-gold);font:700 15px/1.3 "Source Sans 3",var(--glass-type); }
- & .hierarchy-track-heading button { min-height:32px;padding:4px 8px;font-size:12px; }
- & .hierarchy-track ol { list-style:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0;padding:0; }
+ & .hierarchy-track ol { list-style:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0 0;padding:0; }
  & .hierarchy-track li { min-width:0; }
- & .hierarchy-track li button { position:relative;display:grid;place-items:center;width:100%;min-height:65px;padding:4px 1px;gap:1px;min-width:0;color:#e8d5b2;line-height:1; }
- & .hierarchy-track li button > span:first-child { font-size:11px;font-weight:700; }
- & .hierarchy-track li button > small { font-size:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.05; }
- & .hierarchy-track .rank-insignia { position:static;width:30px;height:30px;transform:none; }
+ & .hierarchy-track li button { position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:5px 2px;gap:3px;min-width:0;color:#e8d5b2;line-height:1; }
+ & .hierarchy-track li button > span:first-child { font-size:12px;font-weight:700; }
+ & .hierarchy-track .rank-insignia { position:static;width:24px;height:24px;transform:none; }
+ & .hierarchy-current-mark { position:absolute;right:2px;bottom:1px;font-size:11px; }
  & .hierarchy-track [data-rank-state=locked] .rank-insignia { opacity:.58;filter:grayscale(1); }
  & .hierarchy-track [aria-pressed=true] { border-color:#e8b654;box-shadow:inset 0 0 8px #d8aa4830; }
  & .hierarchy-track [aria-current=step] { color:#ffe5a6;font-weight:700; }
- & .hierarchy-tier-select { display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#ead8b8; }
+ & .hierarchy-tier-select { display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#ead8b8;width:100%; }
  & .hierarchy-tier-select select { flex:1 1 160px;width:100%;min-width:0;min-height:34px;border:1px solid var(--hierarchy-line);border-radius:4px;background:#171b1f;color:#f6e9ce;font:inherit; }
- & .hierarchy-factions button { min-height:54px; }
+ & .hierarchy-tier-select .ui-select { flex:1 1 170px;min-width:0; }
+ & .hierarchy-tier-select .ui-select-trigger { text-align:left;white-space:normal;line-height:1.3;padding-inline-end:28px; }
  & .hierarchy-row-heading, & .hierarchy-row-details {
   display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:2px;
  }
- & .hierarchy-row-heading > * { min-width:0;overflow-wrap:anywhere; }
- & .hierarchy-row-name { color:#fff4e2;font:750 15px/1.25 "Source Sans 3",var(--glass-type); }
+ & .hierarchy-row-heading > * { min-width:0;overflow-wrap:break-word; }
+ & .hierarchy-row-name { color:#fff4e2;font:700 14px/1.3 var(--glass-type); }
  & .hierarchy-row-name .crew-identity { display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%; }
  & .hierarchy-row-name .crew-identity > span:last-child { color:inherit;font:inherit;overflow-wrap:anywhere; }
- & .hierarchy-row-title { color:#f4d185;font:700 14px/1.25 "Source Serif 4",Georgia,serif; }
- & .hierarchy-row-details { margin-top:4px;color:#e8e2d8;font:650 12px/1.3 "Source Sans 3",var(--glass-type); }
+ & .hierarchy-row-title { color:#f4d185;font:600 13px/1.3 var(--glass-type); }
+ & .hierarchy-row-details { margin-top:3px;color:#e8e2d8;font:500 12px/1.3 var(--glass-type); }
  & .hierarchy-row-details .faction-label, & .hierarchy-row-details .hierarchy-row-class { display:inline;margin:0;color:inherit;font:inherit; }
  & .hierarchy-row-details .faction-label[data-faction] { color:var(--faction-label-color,#e8e2d8); }
  & .hierarchy-row-level {
   padding:1px 5px;border:1px solid #c8a16061;border-radius:4px;color:#ffe4ab;
   background:#c8a16019;font-variant-numeric:tabular-nums;white-space:nowrap;
  }
- @media(max-width:480px) {
-  & .hierarchy-rank-row { grid-template-columns:24px 30px minmax(0,1fr) auto;gap:6px;padding:6px; }
-  & .hierarchy-place { width:24px; }
-  & .hierarchy-portrait { width:30px;height:34px; }
-  & .hierarchy-row-power { font-size:14px; }
- }
+ & .hierarchy-rank-row { grid-template-columns:26px 38px minmax(0,1fr) auto;gap:7px;padding:8px; }
+ & .hierarchy-place { width:26px;height:32px;font-size:20px; }
+ & .hierarchy-portrait { width:38px;height:42px; }
+ & .hierarchy-row-power { font-size:16px;white-space:nowrap;overflow-wrap:normal; }
+ & .hierarchy-power-label { display:none; }
  & .hierarchy-board header { flex-wrap:wrap; }
  & .hierarchy-board header button { min-height:34px; }
+ & .hierarchy-board header h2 { font-size:17px;line-height:1.3; }
+ & .hierarchy-board header h2 > span { display:block;font:500 12px/1.3 var(--glass-type);color:#d7cbb5; }
+ & .hierarchy-board-caption { font-size:11px;gap:8px; }
+ & .hierarchy-row-copy :is(strong,span) { overflow-wrap:break-word; }
+ & :is(button,select):focus-visible { outline:2px solid #f2d69b;outline-offset:2px; }
  @media(min-width:761px) {
   & .hierarchy-main, & .hierarchy-promotion { gap:8px; }
   & .hierarchy-summary, & .hierarchy-track { padding:8px; }
  }
- @media(max-width:1250px) {
-  & .hierarchy-track ol { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ @media(max-width:920px) {
+  & { display:block;overflow-y:auto;overscroll-behavior:contain; }
+  & .hierarchy-panel { display:flex;flex-direction:column;gap:10px;height:auto; }
+  & .hierarchy-main { flex:none;overflow:visible;min-height:0; }
+  & .hierarchy-board { flex:none;min-height:0; }
+  & .hierarchy-ranking { max-height:none;overflow:visible;flex:none; }
  }
  @media(max-width:760px) {
   & .hierarchy-summary { grid-template-columns:42px minmax(0,1fr) auto;gap:6px 8px;padding:8px; }
   & .hierarchy-summary > .hierarchy-official { width:42px;height:42px; }
   & .hierarchy-summary-main small { font-size:12px; }
-  & .hierarchy-summary-main h2 { font-size:21px; }
+  & .hierarchy-summary-main h2 { font-size:20px; }
   & .hierarchy-summary-bonus { min-width:63px;padding:2px 0 2px 5px; }
   & .hierarchy-summary-bonus strong { font-size:21px; }
   & .hierarchy-summary-bonus :is(small,span) { font-size:10px; }
   & .hierarchy-displayed-title { padding-top:5px; }
-  & .hierarchy-title-pair p { font-size:11px;line-height:1.25; }
+  & .hierarchy-title-pair p { font-size:12px;line-height:1.3; }
   & .hierarchy-wallet-progress { font-size:19px; }
-  & .hierarchy-promotion .promote { min-height:44px; }
+  & .hierarchy-promotion .honors-action { min-height:44px; }
+  & :is(.hierarchy-displayed-title button,.hierarchy-board header button,.hierarchy-tier-select select,.hierarchy-tier-select .ui-select-trigger) { min-height:44px; }
+  & .hierarchy-track ol { display:none; }
+  & .hierarchy-factions button { min-height:44px;padding:6px;gap:6px; }
+  & .hierarchy-factions .hierarchy-official { width:24px;height:24px; }
+ }
+ @media(max-width:560px) {
+  & .hierarchy-rank-row { grid-template-columns:24px 34px minmax(0,1fr);gap:4px 7px;padding:8px; }
+  & .hierarchy-place { grid-row:1/3;width:24px; }
+  & .hierarchy-portrait { grid-row:1/3;width:34px;height:38px; }
+  & .hierarchy-row-power { grid-column:3;justify-self:start;display:flex;align-items:baseline;gap:6px;font-size:15px; }
+  & .hierarchy-power-label { display:inline;color:#d7cbb5;font-size:11px;font-weight:500; }
+  & .hierarchy-board-caption > b { display:none; }
  }
 }
+#app #panelOverlay.hud-density.hierarchy-hd-mode #honorsHeaderNote { display:none; }
+#app #panelOverlay.hud-density.hierarchy-hd-mode > .dialog { --glass-window-width:min(1280px,calc(100vw - 24px)); }
 @media(max-width:760px) {
  #app #panelOverlay.hud-density.hierarchy-hd-mode .dialog-header::after { display:none; }
 }
