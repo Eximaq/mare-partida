@@ -36,6 +36,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Contratos e integrações de caçada, armazém e poções
+        run: |
+          node --import tsx --test --test-concurrency=1 tests/foundation/loot-automation-contract.test.mts tests/foundation/warehouse-batch-schema.test.mts tests/foundation/potion-purchase-limit.test.mts tests/foundation/original-inventory-client.test.mts tests/foundation/profile-contract.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-loot-automation.test.mts tests/integration/server-original-inventory.test.mts tests/integration/server-social-trade.test.mts tests/integration/server-profile.test.mts
       - name: Conjuntos e consumidores de atributos e combate
         run: |
           node --test tests/equipment-sets.test.cjs tests/character-system.test.cjs tests/forge-system.test.cjs
