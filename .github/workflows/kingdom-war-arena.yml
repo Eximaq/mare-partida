@@ -54,14 +54,15 @@ jobs:
         run: |
           node --check kingdom-war-ui.js
           node --check kingdom-war-presentation.js
+          node --check kingdom-war-voyages.js
           node --check kingdom-war-arena.js
           node --check tests/kingdom-war-arena-browser.cjs
           node --check tests/rework-owned-contact-observers-browser.cjs
-          node --test --test-concurrency=1 tests/kingdom-war-arena.test.cjs tests/kingdom-war-presentation.test.cjs tests/kingdom-war-render.test.cjs tests/kingdom-war-render-assets.test.cjs tests/world-ambient-motion.test.cjs tests/kingdom-war-pages.test.cjs
+          node --test --test-concurrency=1 kingdom-war.test.cjs kingdom-war-elo.test.cjs tests/kingdom-war-flow.test.cjs tests/kingdom-war-voyages.test.cjs tests/kingdom-war-arena.test.cjs tests/kingdom-war-presentation.test.cjs tests/kingdom-war-render.test.cjs tests/kingdom-war-render-assets.test.cjs tests/world-ambient-motion.test.cjs tests/kingdom-war-pages.test.cjs
       - name: Ferramentas de QA isoladas
         run: npm install --prefix "$RUNNER_TEMP/mare-kingdom-war-browser" --ignore-scripts playwright@1.56.1 jsdom@31.0.1
       - name: Integração DOM, readiness e troca de sessão
-        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node --test tests/kingdom-war-ui-arena.dom.cjs
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node --test tests/kingdom-war-ui-arena.dom.cjs tests/kingdom-war-ui-strategy.dom.cjs tests/kingdom-war-voyages.dom.cjs
       - name: Cache Chromium
         uses: actions/cache@v4
         with:
