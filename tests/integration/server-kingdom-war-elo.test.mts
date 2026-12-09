@@ -23,9 +23,7 @@ test('war transition and elo receipts commit together and survive competing tick
   const run=(op:string,p:Record<string,unknown>,at:number)=>W.execute(war,at,person,{op,...p});
   run('register',{},times.prepare);run('presence',{},times.prepare);W.advance(war,times.start,people,combat);
   run('attack',{territory:'dawn',members:[player.id]},times.start);W.advance(war,times.start,people,combat);
-  W.advance(war,times.start+15000,people,combat);
-  run('garrison',{territory:'dawn',members:[player.id]},times.start+15000);
-  W.advance(war,times.start+30000,people,combat);run('confirm',{territory:'dawn'},times.start+30000);
+  W.advance(war,times.start+5000,people,combat);
   W.participate(war,player.id,'damage');
   W.advance(war,times.cutoff,people,combat);
   const initial=JSON.stringify(war);

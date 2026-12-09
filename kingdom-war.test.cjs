@@ -14,8 +14,8 @@ function fixture(rows){
 }
 function take(f,id,territory,now){
   f.run(id,'attack',{territory,members:[id]},now);f.tick(now);
-  f.tick(now+=W.rules.travel);f.run(id,'garrison',{territory,members:[id]},now);
-  f.tick(now+=W.rules.travel);f.run(id,'confirm',{territory},now);
+  f.tick(now+=W.rules.travel);
+  assert.equal(f.war.islands[territory].confirmed,f.people[id].crew);
   return now;
 }
 test('Saturday boundaries are evaluated in Brasília and all nine territories open neutral',()=>{
@@ -57,8 +57,8 @@ test('a crew cannot use the same actor twice and rival queues survive captures',
   f.tick(now=match.until);
   assert.equal(f.war.islands.dawn.owner,'b');
   assert.deepEqual(f.war.islands.dawn.queue.map(q=>q.crew),['c','d']);
-  f.tick(now+=15000);f.run('b','garrison',{territory:'dawn',members:['b']},now);
-  f.tick(now+=15000);f.run('b','confirm',{territory:'dawn'},now);f.tick(now);
+  f.tick(now+=W.rules.travel);f.run('b','garrison',{territory:'dawn',members:['b']},now);
+  f.tick(now+=W.rules.travel);
   assert.equal(f.war.islands.dawn.battle.crew,'c');
   assert.deepEqual(f.war.islands.dawn.queue.map(q=>q.crew),['d']);
 });
@@ -77,7 +77,7 @@ test('neutralization, separate islands and cutoff respect deadlines across seria
   W.advance(restarted,times.cutoff,f.people,f.combat);
   assert.ok(Object.values(restarted.islands).every(t=>t.queue.length===0));
   W.advance(restarted,times.finish,f.people,f.combat);
-  assert.deepEqual(restarted.ranking.map(r=>[r.id,r.rank,r.islands.length]),[['a',1,0],['b',2,0]]);
+  assert.deepEqual(restarted.ranking.map(r=>[r.id,r.rank,r.islands.length]),[['a',1,1],['b',2,1]]);
 });
 test('allied reservations enter a single queue only after both leaders accept',()=>{
   const f=fixture(['a','b','c'].map(id=>person(id,id)));
@@ -123,7 +123,7 @@ test('a crew may hold three islands including provisional occupations',()=>{
   f.tick(now);
   assert.deepEqual(Object.values(f.war.islands).filter(t=>t.owner==='a').map(t=>t.id),['dawn','shells','orange']);
   assert.equal(f.war.islands.syrup.owner,null);
-  assert.equal(f.war.players.p4.state,'returning');
+  assert.equal(f.war.players.p4.state,'available');
   assert.equal(f.war.notes.at(-1).reason,'island-limit');
   assert.throws(()=>f.run('a','attack',{territory:'loguetown',members:['a']},now),{code:'war_island_limit'});
 });
@@ -132,12 +132,8 @@ test('parallel attacks make a single reservation when two islands are already he
   const start=times.start;f.tick(start);
   for(const [pid,territory] of [['p1','dawn'],['p2','shells']])f.run('a','attack',{territory,members:[pid]},start);
   f.tick(start);
-  f.tick(start+15000);
-  for(const [pid,territory] of [['p1','dawn'],['p2','shells']])f.run('a','garrison',{territory,members:[pid]},start+15000);
-  f.tick(start+30000);
-  f.run('a','confirm',{territory:'dawn'},start+30000);
-  f.run('a','confirm',{territory:'shells'},start+30000);
-  let now=take(f,'b','syrup',start+30000);now=take(f,'c','rare-animals',now);
+  f.tick(start+W.rules.travel);
+  let now=take(f,'b','syrup',start+W.rules.travel);now=take(f,'c','rare-animals',now);
   f.run('a','attack',{territory:'syrup',members:['p3']},now);
   f.run('a','attack',{territory:'rare-animals',members:['p4']},now);
   f.tick(now);

@@ -10,8 +10,8 @@ const {execFileSync} = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const scripts = ['kingdom-war.js', 'kingdom-war-map-data.js', 'kingdom-war-art-data.js',
-  'kingdom-war-terrain.js', 'kingdom-war-arena.js', 'kingdom-war-presentation.js', 'kingdom-war-ui.js'];
-const runtime = [...scripts, 'kingdom-war-ui.css'];
+  'kingdom-war-terrain.js', 'kingdom-war-arena.js', 'kingdom-war-presentation.js', 'kingdom-war-voyages.js', 'kingdom-war-ui.js'];
+const runtime = [...scripts, 'kingdom-war-ui.css', 'kingdom-war-voyages.css'];
 const pages = ['index.html', 'ui-preview.html', 'bancada-hd.html'];
 const art = require('../kingdom-war-art-data.js');
 const sheets = Object.values(art.sheets).map(name => art.assetPath + name);

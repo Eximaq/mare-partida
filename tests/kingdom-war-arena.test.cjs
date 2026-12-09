@@ -30,10 +30,7 @@ function calledBattle(){
   W.advance(war,times.start,people,combat);
   run('defend','attack',{territory:'dawn',members:['defend']});
   W.advance(war,times.start,people,combat);
-  let now=times.start+15000;W.advance(war,now,people,combat);
-  run('defend','garrison',{territory:'dawn',members:['defend']},now);
-  now+=15000;W.advance(war,now,people,combat);
-  run('defend','confirm',{territory:'dawn'},now);
+  const now=times.start+5000;W.advance(war,now,people,combat);
   run('attack','attack',{territory:'dawn',members:['attack']},now);
   W.advance(war,now,people,combat);
   return {war,people,combat,run,now,battle:war.islands.dawn.battle};
@@ -123,14 +120,15 @@ test('the new arena also resolves asymmetric twelve-versus-one combat with the o
 
 test('an Impel Down loading snapshot keeps its legacy geometry after the default arena changes',()=>{
   const f=calledBattle();f.battle.arena='impel-down';
+  delete f.battle.startsAt;
   for(const who of ['attack','defend'])f.run(who,'ready',{target:f.battle.id},f.now+1);
   const restored=JSON.parse(JSON.stringify(f.war));
   W.advance(restored,f.battle.until,f.people,f.combat);
   const b=restored.islands.dawn.battle;
-  assert.equal(b.arena,'impel-down');assert.equal(b.phase,'countdown');
+  assert.equal(b.arena,'impel-down');assert.equal(b.phase,'fighting');
   assert.equal(b.actors.attack.hero.x,442);assert.equal(b.actors.defend.hero.x,1706);
   assert.equal(b.actors.attack.hero.y,679);assert.equal(b.actors.defend.hero.y,679);
-  const fightStart=b.until;W.advance(restored,fightStart+250,f.people,f.combat);
+  const fightStart=b.tick;W.advance(restored,fightStart+250,f.people,f.combat);
   assert.equal(b.phase,'fighting');assert.equal(b.arena,'impel-down');
   assert.ok(b.actors.attack.hero.x>=442);
 });

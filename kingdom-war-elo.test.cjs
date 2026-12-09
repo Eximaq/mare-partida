@@ -20,15 +20,14 @@ function fixture(rows){
 }
 function take(f,leader,territory,at,defender=leader){
   f.run(leader,'attack',{territory,members:[defender]},at);f.tick(at);
-  f.tick(at+=W.rules.travel);f.run(leader,'garrison',{territory,members:[defender]},at);
-  f.tick(at+=W.rules.travel);f.run(leader,'confirm',{territory},at);f.tick(at);
+  f.tick(at+=W.rules.travel);
   return at;
 }
 function readyFight(f,territory,now,ready){
   f.tick(now);
   const b=f.war.islands[territory].battle;
   for(const id of ready)f.run(id,'ready',{target:b.id},now+1);
-  f.tick(b.until);f.tick(b.until);
+  f.tick(b.startsAt??b.until);
   return b;
 }
 const events=(f,kind)=>(f.war.elo?.events??[]).filter(e=>e.kind===kind);
@@ -37,9 +36,8 @@ test('conquest points require a confirmed garrison and are emitted once after re
   const f=fixture([person('a')]);f.tick(times.start);
   f.run('a','attack',{territory:'dawn',members:['a']});f.tick(times.start);
   assert.equal(events(f,'conquest').length,0);
-  let now=times.start+15000;f.tick(now);f.run('a','garrison',{territory:'dawn',members:['a']},now);
-  f.tick(now+=15000);assert.equal(events(f,'conquest').length,0);
-  f.run('a','confirm',{territory:'dawn'},now);
+  f.tick(times.start+4999);assert.equal(events(f,'conquest').length,0);
+  let now=times.start+5000;f.tick(now);
   assert.deepEqual(events(f,'conquest').map(e=>[e.crewId,e.sourceId,e.editionId]),[['a','dawn','2026-12-05']]);
   f.run('a','withdraw',{territory:'dawn',members:['a']},now);f.tick(now);
   f.tick(now+=W.rules.garrison);assert.equal(f.war.islands.dawn.owner,null);
@@ -97,7 +95,7 @@ test('defending until timeout is a real victory and serializing never reissues i
 test('garrison participation counts 180 observed seconds once, without multiplying islands or members',()=>{
   const f=fixture([person('a'),person('p','a')]);f.tick(times.start);
   let now=take(f,'a','dawn',times.start);now=take(f,'a','orange',now,'p');
-  const began=times.start+30000;
+  const began=times.start+5000;
   for(let at=now+1000;at<began+180000;at+=1000)f.tick(at);
   assert.equal(events(f,'participation').length,0);
   f.tick(began+180000);
@@ -137,6 +135,8 @@ test('only final confirmed islands generate final-control receipts and finalize 
   const f=fixture([person('a'),person('p','a')]);f.tick(times.start);
   const now=take(f,'a','dawn',times.start);
   f.run('a','attack',{territory:'orange',members:['p']},now);f.tick(now);
+  f.people.p.online=false;f.people.p.onlineUntil=now;
+  f.tick(now+W.rules.garrison);
   f.tick(times.finish);
   assert.deepEqual(events(f,'final_control').map(e=>[e.crewId,e.sourceId]),[['a','dawn']]);
   f.tick(times.finish+1000);
