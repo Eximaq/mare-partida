@@ -44,20 +44,21 @@ test("original catalog is complete, read-only and scoped by authenticated charac
       assert.equal(response.status, 200);
       assert.equal(response.headers.get("cache-control"), "no-store");
       const catalog = await response.json();
-      assert.equal(catalog.items.length, 261);
+      assert.equal(catalog.items.length, 262);
       assert.equal(catalog.items[246]?.id, 'visual_completo_luffy');
       assert.equal(catalog.items[251]?.id, 'visual_completo_coby');
       assert.equal(catalog.items[252]?.id, 'commander-coin');
       assert.equal(catalog.items[253]?.id, 'reset-talents');
       assert.equal(catalog.items[254]?.id, 'reset-attributes');
-      assert.deepEqual(catalog.items.slice(255).map((item:any)=>item.id),['laugh-tale-star','kairoseki-anchor','berry-box-small','berry-box-large','daily-equipment-box','daily-epic-equipment-box']);
+      assert.deepEqual(catalog.items.slice(255,261).map((item:any)=>item.id),['laugh-tale-star','kairoseki-anchor','berry-box-small','berry-box-large','daily-equipment-box','daily-epic-equipment-box']);
+      assert.equal(catalog.items[261]?.id,'transfer-medal');
       assert.equal(catalog.slots.length, 13);
       assert.equal(catalog.capacity, 250);
       assert.equal(catalog.items[67].name, "Katana da Maelstrom");
       assert.equal(catalog.items[67].defIndex, 67);
       assert.equal(
         catalog.rulesHash,
-        "97725d94190137bb2d94f9eec7df4dea597d1880677654f3346eb1fea5974918",
+        "fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351",
       );
       assert.equal((await get(login.token, "?ownerId=forged")).status, 400);
       assert.equal((await get(login.token, "", "POST")).status, 405);

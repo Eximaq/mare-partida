@@ -17,7 +17,7 @@
   const progress=(game,q)=>q?.area?Math.max(game.hunts?.areas[q.area]?.[q.metric]||0,game.stats?.[q.id]||0):(game.stats?.[q?.stat]||0);
   const matching=kill=>quests.filter(q=>q.area?kill.area===q.area&&(q.metric==='kills'||kill.monster.type==='boss'):kill.monster.type===q.stat);
   const dailyRules=Object.freeze({hours:5,otherHours:.5,weeklyMultiplier:7,dailyBoosts:1,weeklyBoosts:2,dayMs:86400000,boostMs:3600000,xpMultiplier:2});
-  const boost=Object.freeze({name:'Boost de XP (1h)',kind:'xp-boost',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,symbol:'⌛',icon_path:'assets/ui/contracts-hd/xp-boost.png',description:'Duplica a XP do personagem durante uma hora real.'});
+  const boost=Object.freeze({name:'Boost de XP (1h)',kind:'xp-boost',slot:'consumable',rarity:'epic',attack:0,defense:0,hp:0,symbol:'⌛',icon_path:'assets/ui/contracts-hd/xp-boost.png',description:'Duplica a XP do personagem durante uma hora real.',tradable:false});
   // Live-engine hunt baselines in kills and Berry per hour.
   const huntRates=Object.freeze([
     {"min":1,"monster":1,"kills":468,"berry":14940,"byClass":{"sword":[468,14940],"brawler":[384,12108],"gunner":[576,17244],"rogue":[708,21972],"cyborg":[168,4992],"strategist":[660,20568],"healer":[288,8736]}},

@@ -15,6 +15,56 @@ from game_loading_catalog import build_catalog, write_catalog
 
 
 class CatalogTest(unittest.TestCase):
+    def test_transfer_medal_keeps_native_art_in_the_versioned_pages_transport(self):
+        medal = 'assets/ui/items-hd/medalha-de-transferencia.png'
+        metadata = 'assets/ui/items-hd/medalha-de-transferencia.provenance.json'
+        ordinary = 'assets/ui/items-hd/ordinary.png'
+        existing = 'assets/sprites-combat-v2/existing.png'
+        source = Path(__file__).resolve().parents[1]
+        originals = {medal: (source / medal).read_bytes(),
+                     metadata: (source / metadata).read_bytes(),
+                     ordinary: b'keep-other-inventory-icons-local',
+                     existing: b'original' * 8192}
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for name, data in originals.items():
+                target = repo / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            subprocess.run(['git', 'init', '--quiet'], cwd=repo, check=True)
+            subprocess.run(['git', 'add', 'assets'], cwd=repo, check=True)
+            subprocess.run(['git', '-c', 'user.name=Catalogue test', '-c',
+                            'user.email=catalogue@example.invalid', '-c', 'commit.gpgsign=false',
+                            'commit', '--quiet', '-m', 'Native transfer medal'], cwd=repo, check=True)
+            revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo).decode().strip()
+
+            def publish(name, asset_ref=None):
+                site = repo / name
+                shutil.copytree(repo / 'assets', site / 'assets')
+                for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+                    (site / page).write_text('<html lang="pt-BR"><body>Game</body></html>')
+                write_catalog(site, None, (), pages_asset_ref=asset_ref)
+                return site, json.loads(next(site.glob('game-content-*.json')).read_text())
+
+            full_site, full = publish('full')
+            with patch('game_loading_catalog.PAGES_BUDGET', 100_000):
+                compact_site, compact = publish('compact', revision)
+            self.assertEqual((full_site / medal).read_bytes(), originals[medal])
+            self.assertEqual((repo / medal).read_bytes(), originals[medal])
+            self.assertFalse((compact_site / medal).exists())
+            self.assertEqual(compact['assetBase'],
+                             f'https://raw.githubusercontent.com/Eximaq/mare-partida/{revision}/')
+            index, offset, size, mime = compact['files'][medal]
+            self.assertEqual((offset, size, mime), (0, len(originals[medal]), 'image/png'))
+            self.assertEqual(compact['units'][index],
+                             [medal, size, hashlib.sha256(originals[medal]).hexdigest(), True])
+            self.assertEqual(set(compact['files']), set(full['files']))
+            for name in (metadata, ordinary):
+                self.assertEqual((compact_site / name).read_bytes(), originals[name])
+                self.assertEqual(len(compact['units'][compact['files'][name][0]]), 3)
+            self.assertLess(sum(f.stat().st_size for f in compact_site.rglob('*') if f.is_file()),
+                            100_000)
+
     def test_skypiea_pages_publication_keeps_art_versioned_and_metadata_local(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

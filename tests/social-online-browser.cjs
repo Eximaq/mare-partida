@@ -326,8 +326,8 @@ const wire={combatPreview:{rulesetId:'original-character-v1',stats,maxHp:stats.m
     await page.locator('.social-letter').nth(8).waitFor();
     assert.equal(await page.locator('.social-letter').count(),9,'Pagination preserves previous deliveries');
     await page.locator('.mail-list').evaluate(el=>el.scrollTop=100);
-    await page.locator('[data-social-action=mail-read]').first().click();
-    await page.waitForFunction(()=>document.querySelector('.social-letter')?.dataset.mailState==='read');
+    await page.locator('.social-letter').nth(2).locator('[data-social-action=mail-read]').click();
+    await page.waitForFunction(()=>document.querySelectorAll('.social-letter')[2]?.dataset.mailState==='read');
     assert(await page.locator('.mail-list').evaluate(el=>el.scrollTop>=95),'Reading preserves the delivery list position');
     await page.locator('[data-social-action=mail-claim-all]').click();
     await page.getByText('Nenhuma recompensa pendente.',{exact:true}).waitFor();

@@ -251,6 +251,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Forge transfer and XP trading restrictions keep the deployed 4ee12b77
+ // encounter intact, including pending attacks, timers and reward receipts.
+ if(b.rulesHash==='93adc3f46d2b5e0909b78a3bddf082e22e5be537a98270e024721cff9d9eae4a'){b.rulesHash=rulesHash;return;}
  // Utilities only expands storage. Resume the exact deployed predecessor,
  // preserving targets, pending attacks, cooldowns, health and reward progress.
  if(b.rulesHash==='bb95eb82d119e7e836007932c8aee691a0d26f1fb46faee590dd1013be5cfedd'){b.rulesHash=rulesHash;return;}

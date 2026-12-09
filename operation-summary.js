@@ -8,6 +8,28 @@
  function finish(m,evidence){m.fingerprint=JSON.stringify(evidence);return m;}
  function forge(s,c,defs){
   const api=F(),i=find(s,c.itemId),m={title:'Confirmar operação',costs:[],changes:[],result:'',error:'',acceptLabel:'CONFIRMAR'},cost=price=>{if(price.gold>0)m.costs.push({name:'Berry',icon:moneyIcon,needed:price.gold,available:s.gold,remaining:s.gold-price.gold});if(price.materials>0)m.costs.push({name:api.itemFragment.name,icon:api.itemFragment.iconPath,needed:price.materials,available:s.materials,remaining:s.materials-price.materials});},target=()=>{if(!api.isGear(i,defs)||i.locked)m.error='Selecione um equipamento existente e desbloqueado.';else m.subject=item(i,defs);};
+  if(c.type==='transfer'){
+   const plan=api.transferPlan(s,c.itemId,c.targetItemId,defs,c.medalItemId);
+   m.title='Transferir fortalecimento';m.acceptLabel='TRANSFERIR';
+   if(plan.source)m.subject=item(plan.source,defs);
+   if(plan.error)m.error=plan.error;
+   cost(plan.cost);
+   const medal=plan.medal,available=medal?api.boosterQuantity(medal):0;
+   m.costs.push({name:api.transferMedal.name,icon:api.transferMedal.iconPath,needed:1,available,remaining:Math.max(0,available-1)});
+   if(plan.source&&plan.target){
+    m.changes=[{name:'Origem: '+api.gearName(plan.source,defs),before:'+'+plan.sourcePlus,after:'+0'},
+      {name:'Destino: '+api.gearName(plan.target,defs),before:'+'+plan.targetPlus,after:'+'+plan.sourcePlus}];
+    m.result='Fortalecimento +'+plan.sourcePlus+' no equipamento de destino.';
+    m.success='A origem volta a +0. O fortalecimento anterior do destino é substituído. As duas peças permanecem com suas pérolas, potencial e atributos extras.';
+   }
+   m.notice='Berry: soma dos aprimoramentos bem-sucedidos de +0 até o nível da origem. Falhas e tentativas repetidas não entram no custo.';
+   if(plan.source?.boundToCharacter||medal?.boundToCharacter)m.notice+=' O destino ficará vinculado a este personagem.';
+   if(c.expectedSeq!==s.forgeSeq)m.error='A Forja mudou. Reabra a operação para conferir a seleção.';
+   else if(s.gold<plan.cost.gold)m.error='Berry insuficientes para esta transferência.';
+   const terms=gear=>gear?[gear.id,gear.def,gear.level,gear.plus,gear.binding,gear.boundToCharacter]:null;
+   m.termsFingerprint=JSON.stringify([terms(plan.source),terms(plan.target),terms(medal),plan.cost]);
+   return finish(m,{command:c,seq:s.forgeSeq,source:plan.source,target:plan.target,medal,gold:s.gold,cost:plan.cost,error:m.error});
+  }
   if(c.type==='repair'||c.type==='repairAll'){
    const plan=api.repairPlan(s,c.type,c.itemId,defs);
    const format=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3});
