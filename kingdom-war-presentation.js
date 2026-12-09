@@ -37,7 +37,7 @@
         if(!snapshot||at-received>5000)return [];
         return [...states.values()].map(({actor,movement,attack,fruit})=>({...actor,
           hero:{...actor.hero,...movement.sample(at)},pose:actor.hp>0?attack.sample(at):null,
-          nextAttack:actor.hp>0?attack.upcoming(at):null,sampledFruit:actor.hp>0?fruit?.sample(at)??null:null}));
+          nextAttack:actor.hp>0?attack.upcoming(at):null,combatTime:attack.serverTime(at),sampledFruit:actor.hp>0?fruit?.sample(at)??null:null}));
       }
     };
   }

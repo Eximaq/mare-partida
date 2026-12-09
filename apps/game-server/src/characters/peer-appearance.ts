@@ -75,10 +75,14 @@ export function publicRecentImpacts(battle:any,world:WorldSnapshot|null){
  if(!world||!battle)return [];
  const now=Date.parse(world.serverNow);
  return (battle.events??[]).filter((e:any)=>
-  (e.type==='damage'||e.type==='miss')&&typeof e.id==='string'&&
+  (e.type==='damage'||e.type==='miss'||
+   e.type==='projectile'&&['gunner','mage','cyborg','healer'].includes(e.kind)&&Number.isFinite(e.x)&&Number.isFinite(e.y))&&typeof e.id==='string'&&
   Number.isFinite(e.at)&&e.at>now-2000&&e.at<=now&&e.seq>(battle.peerPoseFloor??0)
  ).slice(-8).map((e:any)=>({
-  seq:e.seq,type:e.type,id:e.id,amount:e.amount,critical:e.critical===true,at:e.at,attackSeq:e.attackSeq
+  seq:e.seq,type:e.type,id:e.id,amount:e.amount,critical:e.critical===true,at:e.at,attackSeq:e.attackSeq,
+  ...(['basic','class'].includes(e.source)?{source:e.source}:{}),
+  ...(Number.isInteger(e.skillIndex??e.index)?{skillIndex:e.skillIndex??e.index}:{}),
+  ...(e.type==='projectile'?{kind:e.kind,x:e.x,y:e.y}:{})
  }));
 }
 

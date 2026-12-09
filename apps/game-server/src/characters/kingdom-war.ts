@@ -9,7 +9,7 @@ import {AuthFault} from '../auth/errors.js';
 import {mutateWorld,readWorld} from './world.js';
 import {readBattle} from './battle.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicRecentAttackPoses,publicRecentImpacts,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {creditCrewElo,crewEloAvailable,type CrewEloCredit} from './crew-elo.js';
 import {creditCrewWarParticipation} from './crew-activity.js';
 import {creditProfessionKingdomWar} from './crew-professions.js';
@@ -74,7 +74,7 @@ function arenaView(match:any,now:number){
     return {id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
       hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:a.stats.maxHP,
       pose:publicAttackPose(a.battle,world,a.classId),attackPoses:publicRecentAttackPoses(a.battle,world,a.classId),
-      fruitVisual:publicFruitVisual(a.battle,world)};
+      impacts:publicRecentImpacts(a.battle,world),fruitVisual:publicFruitVisual(a.battle,world)};
   });
   return {id:match.id,mapId:match.arena,phase:match.phase,startsAt:match.startsAt,until:match.until,serverNow,actors,preview:match.preview};
 }

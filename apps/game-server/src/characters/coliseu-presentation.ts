@@ -124,8 +124,27 @@ function advancedVisual(actor:any,at:number,start:number){
     !advanced.expansion?.fields.length&&!advanced.expansion?.dots.length&&!advanced.rankS?.jobs.length&&!advanced.rankS?.burns.length)return null;
  return {advanced};
 }
+function lowerProjectiles(actor:any,at:number,start:number){
+ const fruit=actor.battle?.fruit;
+ if(!fruit?.id||fruit.id!==actor.fruitId||actor.battle.hp<=0)return null;
+ const effects=fruit.effects;
+ if(!effects?.shots?.length&&!effects?.jikiShots?.length)return null;
+ const {collect}=require('../../../../fruit-lower-visuals.cjs');
+ const records=collect(fruit).filter((r:any)=>r.lane==='shots'||r.lane==='jikiShots').slice(-16);
+ if(!records.length)return null;
+ const zero=start/1000;
+ const shots:any[]=[],jikiShots:any[]=[];
+ for(const {lane,effect}of records){
+  if(effect.started>at/1000||effect.until<=at/1000)continue;
+  const shot={...effect};
+  for(const key of ['started','until','launch','launched','rootUntil'])if(Number.isFinite(shot[key]))shot[key]-=zero;
+  (lane==='shots'?shots:jikiShots).push(shot);
+ }
+ return {shots,jikiShots};
+}
 export function projectColiseuActor(actor:any,at:number,start:number,previous?:PreviousFrame){
- const fruitVisual=advancedVisual(actor,at,start);
+ const advanced=advancedVisual(actor,at,start),effects=lowerProjectiles(actor,at,start);
+ const fruitVisual=effects?{...advanced,effects}:advanced;
  // Hie's cosmetic job outlives a freeze broken by damage. Preserve explicit
  // zero: the legacy renderer treats an absent target deadline as still frozen.
  const freeze=actor.control?.rankSFreezeUntil,rankSFreezeUntil=Number.isFinite(freeze)?Math.max(0,freeze-start/1000):0;
