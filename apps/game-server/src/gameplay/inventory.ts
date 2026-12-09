@@ -597,6 +597,13 @@ export async function mutateOriginalInventory(
       if (i.inventory.length >= catalog.capacity) throw new AuthFault(409, "inventory_full");
       i.equipment[slot] = null;
       i.inventory.unshift(item);
+    } else if (input.action === "items.buy-transfer-medal") {
+      if (BigInt(state.gold) > BigInt(Number.MAX_SAFE_INTEGER))throw new AuthFault(409,"original_currency_limit");
+      if (BigInt(state.gold) < BigInt(forge.transferMedal.price))throw new AuthFault(409,"gold_insufficient");
+      const result=forge.buyTransferMedal({...i,gold:Number(state.gold),reservedItemIds:[...await reservedInventoryItems(client,id)]},defs,{now:Date.now(),createId:randomUUID});
+      if(!result.ok)throw new AuthFault(409,"inventory_full");
+      const {gold,reservedItemIds,...next}=result.state;
+      i=valid(next,id);delta=BigInt(gold)-BigInt(state.gold);outcome=result.result;
     } else if (input.action === "potions.buy") {
       const {kind,quantity=1}=input.payload;
       const potion=potions[kind??'health'];
@@ -646,11 +653,13 @@ export async function mutateOriginalInventory(
         throw new AuthFault(409, "original_currency_limit");
       const operation=input.payload.operation;
       if(operation.type==="dismantle"||operation.type==="fuseEquipment")await assertEquipmentTransferReady(client,id,operation.itemIds);
+      if(operation.type==="transfer")await assertEquipmentTransferReady(client,id,[operation.itemId,operation.targetItemId]);
       const result = forge.execute(
         {
           ...i,
           gold: Number(state.gold),
           characterId:id,level:state.level,
+          ...(operation.type==='transfer'?{reservedItemIds:[...await reservedInventoryItems(client,id)]}:{}),
           classId: (
             await client.query(
               "SELECT class_id FROM mare_game.characters WHERE id=$1",
@@ -664,7 +673,7 @@ export async function mutateOriginalInventory(
         Date.now(),
       );
       if (!result.ok) throw new AuthFault(409, result.reason??"forge_operation_rejected");
-      const { gold, classId, characterId, level, ...next } = result.state;
+      const { gold, classId, characterId, level, reservedItemIds, ...next } = result.state;
       i = valid(next,id);
       delta = BigInt(gold) - BigInt(state.gold);
       outcome = result.result;

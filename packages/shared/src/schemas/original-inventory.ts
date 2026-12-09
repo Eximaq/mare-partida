@@ -26,7 +26,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(260),
+  def: z.number().int().min(0).max(261),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -115,6 +115,7 @@ export const forgeOperationSchema = z.discriminatedUnion("type", [
   z.strictObject({...revision,type:z.literal("repairAll"),quote:repairQuote}),
   z.strictObject({...revision,type:z.enum(["formEpicWeapon","formLegendaryWeapon"])}),
   z.strictObject({ ...item, type: z.literal("upgrade"), successItemId: instanceIdSchema.optional(), protectionItemId: instanceIdSchema.optional() }),
+  z.strictObject({ ...item, type: z.literal("transfer"), targetItemId: instanceIdSchema, medalItemId: instanceIdSchema }),
   z.strictObject({
     ...revision,
     type: z.literal("dismantle"),
@@ -147,6 +148,7 @@ export const forgeOperationSchema = z.discriminatedUnion("type", [
 ]);
 export const originalActionSchema = z.enum([
   "items.initialize",
+  "items.buy-transfer-medal",
   "items.equip",
   "items.unequip",
   "items.lock",

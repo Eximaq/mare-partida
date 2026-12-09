@@ -9,7 +9,7 @@ const prison=createRequire(import.meta.url)('../../../../prison-system.js');
 export function itemTradeRestriction(item:OriginalItemInstance):'locked'|'bound'|null{
   if(item.locked)return 'locked';
   const definition=items[item.def];
-  if(!definition||definition.tradable===false||item.binding||item.boundToCharacter||item.socketBindings?.some(Boolean)||prison.isPrisonReward(item,items))return 'bound';
+  if(!definition||definition.kind==='xp-boost'||definition.tradable===false||item.binding||item.boundToCharacter||item.socketBindings?.some(Boolean)||prison.isPrisonReward(item,items))return 'bound';
   return null;
 }
 export function itemTradeStackable(def:(typeof items)[number]|undefined):boolean{

@@ -21,7 +21,13 @@ test("server and original browser rules expose preserved original definitions an
   // Captured from unchanged main ebd793c before Coby was appended. Earlier
   // snapshots predate pearl-box icons (571e46d) and stacking (3d820c7).
   const previousRules = {
-    items: c.items.slice(0,251),
+    // Contract XP boosts became non-negotiable after this historical snapshot.
+    // Restore only that approved policy field; every persisted identity/stat is compared unchanged.
+    items: c.items.slice(0,251).map((item:any,index:number)=>{
+      if(![186,247,248].includes(index))return item;
+      const {tradable,...historic}=item;
+      return index===186?historic:{...historic,tradable}; // Shop spreads originally appended this key last.
+    }),
     slots: server.slots,
     capacity: 120, // Reconstruct the historic snapshot before Utilities expanded the bag.
     healerWeaponIndex: c.healerWeaponIndex,
@@ -34,7 +40,7 @@ test("server and original browser rules expose preserved original definitions an
   );
   assert.equal(server.items[187]?.id,"visual_completo_zoro");
   assert.equal(server.items[187]?.requiredClass,"sword");
-  assert.equal(server.items.length, 261);
+  assert.equal(server.items.length, 262);
   assert.equal(server.items[246]?.id,"visual_completo_luffy");
   assert.equal(server.items[247]?.id,"kairoseki-xp-boost");
   assert.equal(server.items[248]?.id,"kairoseki-drop-boost");
@@ -44,7 +50,8 @@ test("server and original browser rules expose preserved original definitions an
   assert.equal(server.items[252]?.id,"commander-coin");
   assert.equal(server.items[253]?.id,"reset-talents");
   assert.equal(server.items[254]?.id,"reset-attributes");
-  assert.deepEqual(server.items.slice(255).map(item=>item.id),['laugh-tale-star','kairoseki-anchor','berry-box-small','berry-box-large','daily-equipment-box','daily-epic-equipment-box']);
+  assert.deepEqual(server.items.slice(255,261).map(item=>item.id),['laugh-tale-star','kairoseki-anchor','berry-box-small','berry-box-large','daily-equipment-box','daily-epic-equipment-box']);
+  assert.equal(server.items[261]?.id,'transfer-medal');
   assert.equal(server.items[228]?.id,"sword-fragment-kibarachi");
   assert.equal(server.items[229]?.id,"legendary_weapon_fragment");
   assert.equal(server.items.filter(item=>item.kind==="sword-collection").length,16);
