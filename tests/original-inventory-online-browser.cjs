@@ -100,8 +100,9 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   }
   await p.setViewportSize({width:1366,height:768});
   assert.match(await p.locator('#hudVip img').evaluate(img=>getComputedStyle(img).filter),/grayscale\(1\)/);
-  await p.locator('#hudVip[data-active="false"]').click();
-  assert.match(await p.locator('#dialogTitle').innerText(),/Loja de Kairoseki/);
+  await p.locator('#hudKairoseki').focus();
+  await p.keyboard.press('Enter');
+  assert.match(await p.locator('#dialogTitle').innerText(),/Loja de Kairoseki/i);
   assert.deepEqual(await p.locator('.kairoseki-offer .kairoseki-currency strong').allTextContents(),['5','5','10','20']);
   assert.deepEqual((await p.locator('.kairoseki-offer h3').allTextContents()).slice(0,2),['Boost de XP (1h)','Boost de Drop (1h)']);
   assert.doesNotMatch(await p.locator('.kairoseki-store').innerText(),/tripulação|\+50% de XP/i);

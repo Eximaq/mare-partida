@@ -76,7 +76,7 @@ export function marketItemDetails(item:OriginalItemInstance){
   const rarity=(fruit?akuma.rarityFor(fruit):item.rarity??def.rarity??'common') as typeof rarities[number];
   const kind=String(def.kind??'');
   const category=fruit?'fruits':kind==='pearl'?'pearls':kind.endsWith('-fragment')?'fragments':
-    ['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','potion','forge-booster','berry-box','equipment-box'].includes(kind)?'consumables':(def.slot==='material'||kind.includes('material'))?'materials':
+    ['pearl-box','epic-equipment-box','haki-book','xp-boost','drop-boost','potion','forge-booster','forge-transfer','berry-box','equipment-box'].includes(kind)?'consumables':(def.slot==='material'||kind.includes('material'))?'materials':
     def.slot==='weapon'?'weapons':['necklace','ring','belt','charm'].includes(def.slot)?'accessories':gear?'armor':'other';
   const {attributes:core={},...stats}=gear?forge.itemStats(item,items):{attributes:fruit?akuma.bonusStats(item,items):{}};
   const attributes=Object.fromEntries(Object.entries({...core,...stats}).filter(([,value])=>typeof value==='number'&&value>0)) as Record<string,number>;
@@ -304,6 +304,14 @@ export async function executeMarket(client:PoolClient,id:string,input:Action){
   }
   const {feeBps,listingLimit,publishInterval}=policy();
   try{
+    if(payload.kind==='market_buy'||payload.kind==='market_offer'||payload.kind==='market_accept'){
+      // Item snapshots are immutable to runtime. market_command owns the row
+      // lock and SQL guards; this catalog check needs only the deployed SELECT grant.
+      const listing=(await client.query<{item:OriginalItemInstance}>(
+        'SELECT item FROM mare_game.market_listings WHERE id=$1',[payload.listingId],
+      )).rows[0];
+      if(listing&&items[listing.item.def]?.kind==='xp-boost')throw new AuthFault(409,'market_item_untradable');
+    }
     const exchange=payload.kind==='exchange_publish'||payload.kind==='exchange_accept'||payload.kind==='exchange_cancel';
     if(exchange&&!await exchangeAvailable(client))throw new AuthFault(503,'market_unavailable');
     const savings=payload.kind==='savings_deposit'||payload.kind==='savings_withdraw';

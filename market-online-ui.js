@@ -385,7 +385,7 @@
           (remaining?'<time datetime="'+escape(listing.expiresAt)+'" aria-label="'+escape('Prazo: '+dateText(listing.expiresAt))+'">'+escape(remaining)+'</time>':'')+'</span></button>';
       });
       return '<div class="market-workspace">'+renderFilters(true)+'<section class="market-frame market-results" aria-label="Ofertas do mercado">'+
-        '<div class="market-mode-actions" aria-label="Modalidades">'+[['','Todos'],['direct','Venda direta'],['auction','Leilões']].map(([key,title])=>button(title,'mode',key,{pressed:(filters.market.mode||'')===key})).join('')+'</div>'+
+        (options.officialOffer?.()||'')+'<div class="market-mode-actions" aria-label="Modalidades">'+[['','Todos'],['direct','Venda direta'],['auction','Leilões']].map(([key,title])=>button(title,'mode',key,{pressed:(filters.market.mode||'')===key})).join('')+'</div>'+
         priceLabel+(rows.length?'<div class="market-listing-grid">'+rows.join('')+'</div>':blank('Nenhuma oferta com esses filtros.'))+pageControls()+'</section><aside class="market-frame market-inspect" aria-label="Detalhes do anúncio">'+
         (row ? inspectListing(row) : blank('Selecione uma oferta para conferir o item e suas condições.'))+'</aside></div>';
     }
@@ -834,7 +834,7 @@
       if (visible && event.target.isConnected && event.target.matches('.market-advanced')) advanced=event.target.open;
       if (visible && event.target.isConnected && event.target.matches('.market-notices')) noticesOpen=event.target.open;
     },true);
-    return {open,close,start,setBadge,refreshBadge,tooltip};
+    return {open,close,start,setBadge,refreshBadge,refresh,tooltip};
   }
   global.MareMarketUI={create,menu};
 })(globalThis);

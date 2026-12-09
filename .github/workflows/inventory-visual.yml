@@ -19,6 +19,7 @@ on:
       - 'forge-system.js'
       - 'forge-ui.js'
       - 'forge-reference.css'
+      - 'forge-transfer.css'
       - 'hud-glass.css'
       - 'operation-summary.js'
       - 'item-catalog.js'
@@ -34,6 +35,9 @@ on:
       - 'sword-compendium-ui.css'
       - 'tests/hierarchy-readability-browser.cjs'
       - 'tests/sword-compendium-density-browser.cjs'
+      - 'social-ui.js'
+      - 'tests/mail-density-browser.cjs'
+      - 'tests/forge-transfer-client-browser.cjs'
       - 'tests/equipment-sets-browser.cjs'
       - 'tests/market-grid-browser.cjs'
       - 'inventory-batch.js'
@@ -98,6 +102,22 @@ jobs:
           /tmp/mare-inventory-node/node_modules/.bin/playwright install chromium
       - name: Restaurar índices HD do transporte íntegro
         run: python tools/materialize_native_indexes.py
+      - name: Transferência da forja com inventário e confirmação no cliente
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/forge-transfer
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/forge-transfer-client-browser.cjs
+      - name: Correio compacto e ações de resgate no desktop e celular
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/mail-density
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/mail-density-browser.cjs
       - name: Mercado, coleções, hierarquia e bônus de conjuntos
         env:
           NODE_PATH: /tmp/mare-inventory-node/node_modules
