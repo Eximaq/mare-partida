@@ -10,6 +10,8 @@ on:
       - 'character-hud.js'
       - 'honors-hd.css'
       - 'hud-glass.css'
+      - 'hud-context-help.*'
+      - 'tests/hud-context-help-browser.cjs'
       - 'tests/progression-glass-browser.cjs'
       - 'tests/collection-glass-browser.cjs'
       - 'talent-ui.js'
@@ -65,6 +67,7 @@ jobs:
           python tools/build_pages.py --renderer-fixture
       - name: Navegador e serviço temporário
         run: |
+          node tests/hud-context-help-browser.cjs
           python tests/run_honors_hd_browser.py tests/achievements-online-browser.cjs --offline
           python tests/run_honors_hd_browser.py tests/hierarchy-online-browser.cjs --dist --offline
           python tests/run_honors_hd_browser.py tests/fruit-online-browser.cjs --dist --offline

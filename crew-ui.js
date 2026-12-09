@@ -92,15 +92,17 @@
     return '<section class="crew-benefit-summary" data-profession-benefit="'+escape(id)+'">'+professionIcon(id)+'<div><strong>'+escape(compact?professions[id]+' · '+value:value+' '+effect)+'</strong>'+details+'</div>'+
       (source.level>cap?'<span class="crew-benefit-limit" title="Limitado pelo nível da instalação">'+(compact?'Limite Nv. '+cap:'Limitado pela instalação')+'</span>':'')+'</section>';
   }
-  function professionProfile(data){
+  const professionPersonalNote='A profissão e seu progresso acompanham o personagem ao sair da tripulação.';
+  const professionBenefitNote='Vale para todos os membros. O maior nível da profissão é aproveitado até o limite da instalação.';
+  function professionProfile(data,{showExplanations=true}={}){
     const choice=data.choices?.find(row=>row.id===data.profession),title=choice?.name||professions[data.profession]||data.profession;
     const portrait=portraitProfessions.has(data.profession)?asset('assets/ui/crew/portraits/'+data.profession+'.webp'):'';
     return '<section class="crew-card crew-profession-summary"><h3>Sua profissão</h3><div class="crew-profession-portrait">'+portrait+'</div><div class="crew-profession-label">'+professionIcon(data.profession)+'<div><strong>'+escape(title)+'</strong><small>Nv. '+number(data.level)+'</small></div></div>'+
       progress(data.experience,data.nextLevelXp,data.levelStartXp,'XP profissional')+'<small class="crew-profession-next">'+(data.nextLevelXp===null?'Nível máximo alcançado':'<b>'+number(Math.max(0,data.nextLevelXp-data.experience))+' XP</b> para o próximo nível')+'</small>'+
-      (choice?.benefit?'<p class="crew-profession-potential">'+escape(choice.benefit)+'</p>':'')+'<small class="crew-profession-personal">A profissão e seu progresso acompanham o personagem ao sair da tripulação.</small></section>';
+      (showExplanations?(choice?.benefit?'<p class="crew-profession-potential">'+escape(choice.benefit)+'</p>':'')+'<small class="crew-profession-personal">'+professionPersonalNote+'</small>':'')+'</section>';
   }
   const objectiveArt={donation:'assets/ui/inventory-final/berry.png',hunt:'assets/ui/icon-refresh-20261205/objective-hunt.png',prison:'assets/ui/modes/impel-down.svg',boss:'assets/ui/icon-refresh-20261205/objective-boss.png',war:'assets/ui/icon-refresh-20261205/objective-war.png','kingdom-war':'assets/ui/icon-refresh-20261205/objective-war.png'};
-  function contracts(data,{showSummary=true,selectedId,group=null,selection=null,canWrite=true,panel='contracts'}={}){
+  function contracts(data,{showSummary=true,selectedId,group=null,selection=null,canWrite=true,panel='contracts',benefitHelp=false}={}){
     if(!data)return empty('Profissão indisponível.');
     if(!data.profession)return renderProfessionSelection(data,canWrite,selection);
     const week=data.week,choice=data.choices?.find(row=>row.id===data.profession),objectives=week?.objectives||[];
@@ -119,9 +121,12 @@
     const pager=objectives.length>1?'<nav class="crew-contract-pager" aria-label="Navegar pelos contratos">'+button('contract-prev','Anterior',null,index===0)+'<span>'+number(index+1)+' / '+number(objectives.length)+'</span>'+button('contract-next','Próximo',null,index===objectives.length-1)+'</nav>':'';
     const workspace='<section class="crew-card crew-profession-contracts"><header class="crew-workspace-heading"><h3>'+asset('assets/ui/crew/tabs/contracts.svg')+'Contratos da semana</h3>'+(week?'<span class="crew-week-xp">'+number(week.earnedXp)+' / '+number(week.limit)+' XP</span>':'')+'</header><div class="crew-contract-grid">'+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+'</div>'+detail+'<footer class="crew-contract-footer">'+(week?'<small>Renova em '+escape(date(week.endAt))+' · Limite de '+number(week.limit)+' XP por semana</small>':'')+pager+'</footer></section>';
     if(!showSummary)return '<div class="crew-contracts">'+workspace+'</div>';
-    const benefit=group?'<section class="crew-card crew-profession-collective"><h3>Benefício da tripulação</h3>'+benefitSummary(group,data.profession,choice)+'<small>Vale para todos os membros. O maior nível da profissão é aproveitado até o limite da instalação.</small></section>':'<p class="crew-profession-solo">Entre em uma tripulação para compartilhar o benefício. Seus contratos e sua profissão continuam pessoais.</p>';
+    const contextualHelp=benefitHelp&&!!group;
+    const helpTrigger='<button type="button" class="hud-help-trigger" data-hud-help="crew-profession-help" data-hud-help-skin="crew" aria-label="Entender o benefício da tripulação e o progresso da profissão" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button>';
+    const helpContent='<template id="crew-profession-help" data-hud-help-title="Como funciona o benefício"><section><h4>Benefício coletivo</h4><p>'+professionBenefitNote+'</p></section>'+(choice?.benefit?'<section><h4>Potencial da profissão</h4><p>'+escape(choice.benefit)+'</p></section>':'')+'<section><h4>Progresso pessoal</h4><p>'+professionPersonalNote+'</p></section></template>';
+    const benefit=group?'<section class="crew-card crew-profession-collective"><h3>Benefício da tripulação'+(contextualHelp?helpTrigger:'')+'</h3>'+benefitSummary(group,data.profession,choice)+(contextualHelp?helpContent:'<small>'+professionBenefitNote+'</small>')+'</section>':'<p class="crew-profession-solo">Entre em uma tripulação para compartilhar o benefício. Seus contratos e sua profissão continuam pessoais.</p>';
     const mobileNav='<nav class="crew-profession-mobile-nav crew-segmented" aria-label="Profissão e contratos">'+[['profile','Minha profissão'],['contracts','Contratos']].map(([id,label])=>'<button type="button" class="crew-button" data-crew-action="profession-panel" data-value="'+id+'" aria-pressed="'+(panel===id)+'">'+label+'</button>').join('')+'</nav>';
-    return '<div class="crew-contracts crew-professional-layout" data-profession-panel="'+panel+'">'+mobileNav+professionProfile(data)+'<div class="crew-professional-main">'+benefit+workspace+'</div></div>';
+    return '<div class="crew-contracts crew-professional-layout" data-profession-panel="'+panel+'">'+mobileNav+professionProfile(data,{showExplanations:!contextualHelp})+'<div class="crew-professional-main">'+benefit+workspace+'</div></div>';
   }
   const contractBindings=new WeakMap();
   function bindContracts(host,options){
@@ -233,7 +238,7 @@
     return section('Escolha sua profissão','<p class="crew-choice-caption">Benefícios máximos para toda a tripulação</p><div class="crew-choices">'+choices+'</div>'+pager+detail,'crew-profession-selection');
   }
   function renderProfession(data,benefits,canWrite,tools={}){
-    return contracts(data,{group:tools.group,canWrite,selection:tools.professionSelection,selectedId:tools.contractId,panel:tools.professionPanel});
+    return contracts(data,{group:tools.group,canWrite,selection:tools.professionSelection,selectedId:tools.contractId,panel:tools.professionPanel,benefitHelp:true});
   }
   function renderOverview(crew,profession,art,tools){
     const group=crew.group,benefits=Object.keys(professions).filter(id=>id!=='commander').map(id=>benefitSummary(group,id,profession?.choices?.find(row=>row.id===id),true)).join('');
@@ -461,6 +466,7 @@
         if(rect.left<box.left)nav.scrollLeft-=box.left-rect.left;else if(rect.right>box.right)nav.scrollLeft+=rect.right-box.right;
       }
       if(view==='create'&&body.querySelector('[data-crew-form="create"]'))editor.mount(body);
+      root.MareHudHelp?.refresh?.(body);
     }
     async function refresh({showLoading=false}={}){
       if(!active||!available()){if(active)paint(true);return;}
@@ -667,6 +673,7 @@
     }
     function close(){
       if(!active)return;
+      root.MareHudHelp?.close?.(body);
       closeMemberWindow();
       active=false;
       paintBalance();
