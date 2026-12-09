@@ -2834,7 +2834,8 @@ body:has(#panelOverlay.talents-hd-mode:not(.hidden)) > #gameTooltip .game-tip-na
   & .mail-attachments { display:flex; flex-direction:column; gap:6px; }
   & .mail-attachments > span { font-size:11px; color:var(--glass-muted); }
   & .social-grid { gap:6px; }
-  & .social-tile { flex:none; width:40px; height:40px; aspect-ratio:1; padding:3px; border:1px solid var(--rarity-color,#8d929a); border-radius:6px; background:#0d101580; box-shadow:inset 0 0 8px color-mix(in srgb,var(--rarity-color,#8d929a) 12%,transparent); }
+  /* Compact item slots retain their square size after the shared button enhancement. */
+  & .social-tile { flex:none; width:40px; height:40px; min-height:0; aspect-ratio:1; padding:3px; border:1px solid var(--rarity-color,#8d929a); border-radius:6px; background:#0d101580; box-shadow:inset 0 0 8px color-mix(in srgb,var(--rarity-color,#8d929a) 12%,transparent); }
   & .mail-item-preview .social-tile { width:32px; height:32px; padding:2px; border-radius:5px; }
   & .social-tile:hover { box-shadow:0 0 0 1px var(--rarity-color,#e4ce96); background:#ffffff10; }
   & .social-tile small { color:white; padding:1px 2px; border-radius:3px; font:700 9px/1.2 var(--glass-type); background:#11151de6; }
