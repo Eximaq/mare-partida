@@ -58,9 +58,28 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
   await page.waitForFunction(()=>window.MareGameSession?.controlled&&!document.body.classList.contains('online-session-loading'));
   if(await page.locator('#kaizokuGuide').isVisible())await page.locator('[data-kaizoku-guide=skip]').click();
   await page.keyboard.press('i');await page.locator('.op-inventory-shell').waitFor();
+  // Keep a bounded, passive event history so a CI failure can distinguish a
+  // rejected/cancelled gesture, a replaced panel and a command still in flight.
+  await page.evaluate(()=>{
+   const events=[];let shell=document.querySelector('.op-inventory-shell'),renders=0;
+   const describe=node=>{const el=node?.closest?.('[data-item],[data-inv-slot]');return el?{item:el.dataset.item||null,slot:el.dataset.invSlot||null,inert:el.inert}:node?.tagName||null;};
+   const record=(type,detail={})=>{
+    const session=window.MareGameSession;
+    events.push({type,at:Math.round(performance.now()),renders,version:session?.data?.online?.state?.version,busy:session?.busy,pending:session?.pending?.action||null,ghost:!!document.querySelector('.inventory-drag-ghost'),...detail});
+    if(events.length>64)events.shift();
+   };
+   window.inventoryDragTrace={events,record};
+   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','dragstart'])window.addEventListener(type,event=>{
+    if(type==='pointermove'&&!event.buttons)return;
+    const point={x:Math.round(event.clientX),y:Math.round(event.clientY)};
+    record(type,{...point,pointer:event.pointerType,target:describe(event.target),hit:describe(document.elementFromPoint(point.x,point.y)),source:describe(document.querySelector('.inventory-drag-source'))});
+   },{capture:true,passive:true});
+   new MutationObserver(()=>{const next=document.querySelector('.op-inventory-shell');if(next!==shell){shell=next;renders++;record('shell-replaced');}}).observe(document.querySelector('#dialogBody'),{childList:true});
+   record('inventory-open');
+  });
   const bag=id=>page.locator('[data-item="'+id+'"]'),slot=id=>page.locator('[data-inv-slot="'+id+'"]');
   const center=async locator=>{await locator.waitFor({state:'visible'});return locator.evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});};
-  const settled=()=>page.waitForFunction(()=>!MareGameSession.busy&&!MareGameSession.pending);
+  const settled=()=>page.waitForFunction(()=>{const ready=!MareGameSession.busy&&!MareGameSession.pending;if(ready)window.inventoryDragTrace.record('transport-settled');return ready;});
   const read=async()=>{wire.state.version++;refreshFighter();await page.evaluate(()=>MareGameSession.read());};
   // First regression: a mouse drag must issue the normal equip intent, swap the
   // equipped sword back into the bag, and never mutate the confirmed state early.
@@ -159,7 +178,7 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({status:'passed',mouse:['equip','unequip','wrong-slot','wrong-class','cancel','escape','consumable','locked','fruit','pending','rejection','full-bag','changed-source'],touch:['section-drag','unequip','cancel','tap','native-swipe'],commands:commands.length,captures:out}));
  }catch(error){
-  console.error(await page.evaluate(()=>({section:document.querySelector('.op-inventory-shell')?.dataset.mobileSection,width:innerWidth,bag:[...document.querySelectorAll('[data-item]')].map(el=>el.dataset.item),busy:MareGameSession.busy,pending:MareGameSession.pending,ghost:!!document.querySelector('.inventory-drag-ghost')})));
+  console.error('INVENTORY_DRAG_FAILURE',JSON.stringify({commands:commands.map(({action,payload,expectedVersion})=>({action,payload,expectedVersion})),fixture:{version:wire.state.version,equipment:Object.fromEntries(Object.entries(wire.originalInventory.equipment).map(([slot,item])=>[slot,item?.id||null]))},client:await page.evaluate(()=>({section:document.querySelector('.op-inventory-shell')?.dataset.mobileSection,width:innerWidth,bag:[...document.querySelectorAll('[data-item]')].map(el=>el.dataset.item),busy:MareGameSession.busy,pending:MareGameSession.pending,ghost:!!document.querySelector('.inventory-drag-ghost'),events:window.inventoryDragTrace?.events||[]}))}));
   await page.screenshot({path:path.join(out,'failed.png')});throw error;
  }finally{releasePending?.();await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
