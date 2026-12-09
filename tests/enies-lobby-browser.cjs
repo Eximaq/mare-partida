@@ -132,7 +132,7 @@ source=source.replace(hook,`  window.__eniesQA={paused:true,stepping:false,
   await page.locator('[data-island=enies-lobby-05]').click();await panelFits();await page.locator('[data-travel-area=enies-lobby-05]').click();
   await page.waitForFunction(()=>__mareDiagnostics().map.id==='enies-lobby-05'&&__eniesQA.state()==='ready');
   await page.evaluate(()=>__eniesQA.stage());await screenshot('enies-mobile-player-and-kaku');
-  await page.evaluate(()=>{__eniesQA.back();__eniesQA.open('dungeons');});await page.locator('[data-dungeon-select=gecko-moria]').click();await panelFits();await screenshot('enies-mobile-bosses');
+  await page.evaluate(()=>{__eniesQA.back();__eniesQA.open('dungeons');});await page.locator('[data-dungeon-picker]').selectOption('gecko-moria');await panelFits();await screenshot('enies-mobile-bosses');
   results.viewports=['1366x768','393x852'];assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
   fs.writeFileSync(path.join(out,'enies-browser-results.json'),JSON.stringify({...results,errors,missing},null,2)+'\n');
   console.log(JSON.stringify({...results,errors,missing}));
