@@ -2259,7 +2259,7 @@
       let error=preview.ok?'':preview.message;
       if(ownerId!==(ONLINE_GAME?.data?.character?.id||game?.characterId))error='O personagem mudou. Abra o mercado novamente.';
       else if(ONLINE_GAME&&(!ONLINE_GAME.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending))error='Aguarde a conexão e o controle do personagem para comprar.';
-      return {title:'Comprar Medalha de Transferência',subject:{name:offer.name,icon:offer.iconPath},costs:[{name:'Berry',needed:offer.price,available:game.gold,remaining:game.gold-offer.price}],result:'1 Medalha de Transferência na mochila.',error,fingerprint:JSON.stringify([ownerId,game.gold,game.inventory,game.reservedItemIds,error])};
+      return {title:'Comprar Medalha de Transferência',subject:{name:offer.name,icon:MareItemArt.path({id:261})},costs:[{name:'Berry',needed:offer.price,available:game.gold,remaining:game.gold-offer.price}],result:'1 Medalha de Transferência na mochila.',error,fingerprint:JSON.stringify([ownerId,game.gold,game.inventory,game.reservedItemIds,error])};
     };
     showConfirmation('Comprar Medalha de Transferência','Confira o custo e a entrega na mochila.',purchaseTransferMedal,'COMPRAR',false,describe);
   }
@@ -3399,17 +3399,11 @@
 
   function itemIcon(key,name='',animatedSlot=false){
     const potion=key===potions.health.id?potions.health:key===potions.mana.id?potions.mana:null;
-    const def=itemDefs[key];
-    const hd=window.MareItemArt?.path(key,potion||def);
-    if(hd)return `<img class="item-icon item-icon-hd" src="${escapeHTML(hd)}" alt="${escapeHTML(name||potion?.name||def?.name||'Item')}" draggable="false" decoding="async">`;
-    if(potion)return `<img class="item-icon item-icon-hd" src="${potion.icon}" alt="${escapeHTML(name||potion.name)}" draggable="false">`;
-    if(animatedSlot&&def?.slotAnimation){const animation=def.slotAnimation,className=/^[a-z0-9-]+$/.test(animation.className)?animation.className:'slot-item-animation',style="--slot-sprite-sheet:url('"+escapeHTML(animation.spriteSheet)+"');--slot-sprite-size:"+(animation.columns*100)+"% "+(animation.rows*100)+"%;--slot-sprite-duration:"+animation.duration+"s";return '<span class="item-icon slot-item-animation '+className+'" style="'+style+'" role="img" aria-label="'+escapeHTML(name||def.name)+'"></span>';}
-    if(def?.icon_path)return `<img class="item-icon ${def.slot==='weapon'&&def.type==='sword'?'sword-weapon-art':''} ${def.slot==='weapon'&&def.type==='rogue'?'rogue-weapon-art':''}" src="${escapeHTML(def.icon_path)}" alt="${escapeHTML(name||def.name)}" draggable="false">`;
-    if(def?.type==='akuma_no_mi')return '<span aria-hidden="true">✦</span>';
-    const pearl=MareForge.pearlById[key]||MareForge.pearlById[def?.pearlId];
-    const artKey=def?.kind==='haki-book'?'book':def?.kind==='pearl-box'?'pearl-box-'+def.boxLevel:pearl?pearl.id:key;
-    const src=`assets/ui/items-pixellab/${artKey}.png?v=20261020`;
-    return `<img class="item-icon" src="${src}" alt="${escapeHTML(name||pearl?.name||def?.name||'')}" draggable="false">`;
+    const def=itemDefs[key],cosmetic=def?.kind==='visual-completo',label=name||potion?.name||def?.name||'Item';
+    const hd=cosmetic?def.icon_path:window.MareItemArt?.path?.(key,potion||def);
+    // Missing or stale registries must never restore retired item images or slot animations.
+    if(typeof hd==='string'&&(cosmetic||hd.startsWith('assets/ui/items-approved/')))return `<img class="item-icon item-icon-hd" src="${escapeHTML(hd)}" alt="${escapeHTML(label)}" draggable="false" decoding="async">`;
+    return `<svg class="item-icon" viewBox="0 0 64 64" role="img" aria-label="${escapeHTML(label+' · Imagem indisponível')}"><path d="M32 12 52 32 32 52 12 32Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
   }
   function drawCharacterStatusPreview(){
     const canvas=$('characterSprite');
