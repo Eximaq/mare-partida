@@ -26,7 +26,7 @@
   }
   function render({game,defs,item,ui,result,derive,icon,escapeHTML:E,fmt}){
     const F=root.MareForge,r=item?F.rarity[item.rarity]:null,definition=item?defs[item.def]:null;
-    const uiGlyph=name=>{const source=name==='transfer'?'assets/ui/items-hd/medalha-de-transferencia.png':['upgrade','imbue','fusion','reforge'].includes(name)?'assets/ui/forge-hd/'+name+'.png':'assets/ui/inventory-final/icons/'+name+'.png';return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';};
+    const uiGlyph=name=>{const source=name==='transfer'?(root.MareItemArt?.path({id:261})||'assets/ui/items-hd/medalha-de-transferencia.png'):['upgrade','imbue','fusion','reforge'].includes(name)?'assets/ui/forge-hd/'+name+'.png':'assets/ui/inventory-final/icons/'+name+'.png';return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';};
     const bonusGlyph=stat=>{
       const source=studioAttributes.includes(stat)?'assets/ui/character-studio/attributes/'+stat+'.png?v=icon-identity-20261205':Object.hasOwn(combatIcons,stat)?'assets/ui/icon-refresh-20261205/talent-'+combatIcons[stat]+'.png':null;
       if(source)return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';
@@ -167,7 +167,7 @@
         ${bonuses?`<div class="forge-transfer-bonuses" aria-label="Bônus de fortalecimento transferidos">${[['Ataque',bonuses[0]],['Defesa',bonuses[1]],['Vida',bonuses[2]]].map(([label,value])=>`<span>${label}<b>+${percent(value)}</b></span>`).join('')}</div>`:''}
         <p class="forge-transfer-note">A origem volta para +0. O destino recebe o fortalecimento da origem, sem somar os dois. Pérolas, potencial e atributos extras permanecem em cada peça.</p>
         <footer class="forge-transfer-footer"><div class="forge-transfer-costs">${transferSource?costs(plan.cost):'<p>Selecione a origem para consultar o custo.</p>'}
-          <section class="forge-transfer-medal" aria-label="Medalha necessária"><img src="assets/ui/items-hd/medalha-de-transferencia.png" alt="" width="48" height="48"><span><b>1 Medalha de Transferência</b><small>${fmt(medals)} ${medals===1?'disponível':'disponíveis'}</small></span><button type="button" data-transfer-medal-store>Mercado dos Mares</button></section></div>
+          <section class="forge-transfer-medal" aria-label="Medalha necessária"><img src="${root.MareItemArt?.path({id:261})||'assets/ui/items-hd/medalha-de-transferencia.png'}" alt="" width="48" height="48"><span><b>1 Medalha de Transferência</b><small>${fmt(medals)} ${medals===1?'disponível':'disponíveis'}</small></span><button type="button" data-transfer-medal-store>Mercado dos Mares</button></section></div>
           <p class="forge-transfer-estimate">Custo em Berry: soma dos aprimoramentos bem-sucedidos até o nível da origem. Falhas não entram no cálculo.</p>
           ${transferSource?.boundToCharacter||plan.medal?.boundToCharacter?'<p class="forge-transfer-note">O destino ficará vinculado a este personagem.</p>':''}
           ${action('transfer','TRANSFERIR FORTALECIMENTO',plan.error||unavailable(plan.cost))}

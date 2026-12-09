@@ -69,7 +69,7 @@ const MareHierarchyUI=(()=>{
   if(!actual){
    const cost=MareHierarchy.costs[tier];
    return `<section class="hierarchy-requirements"><h3>Requisitos da patente consultada</h3><p>Nível mínimo <strong>${base}</strong></p>
-    ${cost?`<p class="hierarchy-coin"><img src="${MareHierarchy.coin.icon_path}" alt="" width="32" height="32"> ${cost} Moedas do Comandante</p>`:''}
+      ${cost?`<p class="hierarchy-coin"><img src="${globalThis.MareItemArt?.path({id:252})||MareHierarchy.coin.icon_path}" alt="" width="32" height="32"> ${cost} Moedas do Comandante</p>`:''}
     ${tier===8?`<p class="hierarchy-locked">${MareHierarchy.lockedMessage}</p>`:''}</section>`;
   }
   if(up.state==='max')return '';
@@ -80,7 +80,7 @@ const MareHierarchyUI=(()=>{
    <div class="hierarchy-requirement-line"><strong>Nível ${level}</strong><span class="hierarchy-condition" data-met="${hasLevel}">${hasLevel?'✓ Cumprido':'Pendente'}</span></div>
    <div class="hierarchy-progress" role="progressbar" aria-label="Progresso de nível para promoção" aria-valuemin="${base}" aria-valuemax="${level}" aria-valuenow="${Math.max(base,Math.min(level,game.level))}"><i style="width:${Math.round(MareHierarchy.progress(tier,game.level)*100)}%"></i></div>
    ${up.cost?`<div class="hierarchy-requirement-line hierarchy-coin">
-    <img src="${MareHierarchy.coin.icon_path}" alt="" width="32" height="32">
+       <img src="${globalThis.MareItemArt?.path({id:252})||MareHierarchy.coin.icon_path}" alt="" width="32" height="32">
     <div class="hierarchy-coin-copy"><strong>Moedas do Comandante</strong><small>Disponíveis / custo</small></div>
     <b class="hierarchy-wallet-progress">${available} / ${up.cost}</b>
    </div><p class="hierarchy-coin-status"><span class="hierarchy-condition" data-met="${!missing}">${missing?`Faltam ${missing}`:'✓ Cumprido'}</span>

@@ -55,12 +55,12 @@
   const help=xp<1
    ?'Seu nível já liberou uma caçada mais avançada. Nesta ilha anterior, você recebe metade da experiência base dos abates.'
    :'Esta ilha rende a experiência base completa. Quando seu nível liberar uma caçada mais avançada, os mapas anteriores passam a render metade.';
-  const items=entries=>entries.map(([src,label,meta])=>`<li><img src="assets/${src}" width="24" height="24" alt=""><span>${label}${meta?'<small>'+meta+'</small>':''}</span></li>`).join('');
+  const items=entries=>entries.map(([src,label,meta,key])=>`<li><img src="${key&&root.MareItemArt?.path(key)||'assets/'+src}" width="24" height="24" alt=""><span>${label}${meta?'<small>'+meta+'</small>':''}</span></li>`).join('');
   const rewards=items([['ui/boss-dungeons/berry-reward.png','Berry'],['ui/contracts-hd/xp.png','Experiência']]);
-  const drops=[['ui/inventory-final/icons/equipment.png','Equipamentos da classe'],['ui/items-hd/potion.png','Poções']];
+  const drops=[['ui/inventory-final/icons/equipment.png','Equipamentos da classe'],['ui/items-hd/potion.png','Poções',null,'virtual-potion']];
   if(fragmentRules&&enemies.some(e=>e.level>=fragmentRules.eMinLevel)){
    const ranks=enemies.some(e=>e.level>=fragmentRules.cMinLevel)?'Ranks E, D e C':enemies.some(e=>e.level>=fragmentRules.dMinLevel)?'Ranks E e D':'Rank E';
-   drops.push(['quest-dungeons/akuma-fragment.png','Fragmentos de Akuma',ranks]);
+   drops.push(['quest-dungeons/akuma-fragment.png','Fragmentos de Akuma',ranks,'item-103']);
   }
   return `<header class="voyage-destination-header">
    <div><span class="voyage-destination-region">${E(region.name)}</span>${backToIslands}</div>
@@ -98,7 +98,7 @@
   const pendingFloors=P.milestones.filter(f=>f<=p.cleared&&!claimed.has(f));
   const pendingDot='<i class="reward-pending-dot" aria-hidden="true"></i>',claimDisabled=rewardsBusy||!canClaim;
   const prize=f=>P.boxes[P.rewardFor(f).level-1];
-  const rewardIcon=box=>`<img src="${E(box.icon_path)}" alt="" width="36" height="36" decoding="async">`;
+  const rewardIcon=box=>`<img src="${E(root.MareItemArt?.pathForLegacy(box.icon_path)||box.icon_path)}" alt="" width="36" height="36" decoding="async">`;
   const rewards=pendingFloors.length?`<section class="prison-pending expedition-panel" aria-labelledby="prisonPending" aria-busy="${rewardsBusy}"><div class="prison-pending-heading"><h3 id="prisonPending">${pendingDot}Recompensas pendentes <span>${pendingFloors.length}</span></h3><button type="button" data-prison-claim-all ${claimDisabled?'disabled':''}>${rewardsBusy?'Resgatando…':'Resgatar tudo ('+pendingFloors.length+')'}</button></div><div class="prison-pending-list">${pendingFloors.map(f=>{const box=prize(f);return `<article>${rewardIcon(box)}<span><b>Andar ${f} ${pendingDot}</b><small>${E(box.name)}</small></span><button type="button" data-prison-claim="${f}" aria-label="Resgatar recompensa do andar ${f}" ${claimDisabled?'disabled':''}>Resgatar</button></article>`;}).join('')}</div></section>`:'';
   return `<section class="prison-window">
    ${rewards}

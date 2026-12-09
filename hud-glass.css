@@ -1169,8 +1169,8 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   #app.hud-nautical #floatingExpedition { max-height: min(620px, calc(100dvh - 24px)); }
 }
 
-/* Inventory: glass chrome around the existing equipment, bag and item actions.
-   Rarity artwork, color tokens and item animations remain on occupied slots. */
+/* Inventory: glass chrome around equipment, bag and item actions.
+   Approved item art shares a full rarity surface in the bag and equipment. */
 #app #panelOverlay.inventory-mode.pirate-hd {
   --inventory-limit: var(--glass-window-limit);
   --rpg-font: var(--glass-type);
@@ -1369,6 +1369,82 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   & :is(.op-grid > .op-item:not(.empty), .op-equip-slot.filled, .op-detail-icon[class*="rarity-"]) { border-radius: 7px; }
   & :is(.op-item.selected, .op-equip-slot.selected) { outline: 2px solid #f5f6f8ba; outline-offset: 2px; }
   & :is(.op-item-qty, .op-item-refine, .op-slot-refine) { background: #080c12cc; border-radius: 3px; color: #fff; font: 700 10px/1.2 var(--glass-type); }
+  /* The transparent PNG already gives the artwork its approved 90% occupancy.
+     Render that canvas at 100%; rarity belongs to the item instance and fills
+     the entire square. Cosmetics retain their separate portrait treatment. */
+  & .op-inventory-shell:not([data-inv-view=visual]) {
+    & .rarity-common { --item-rim: #9aaba9; --item-fill: #30383b; }
+    & .rarity-uncommon { --item-rim: #65e995; --item-fill: #123f25; }
+    & .rarity-rare { --item-rim: #67caff; --item-fill: #0b3659; }
+    & .rarity-epic { --item-rim: #c18dff; --item-fill: #382052; }
+    & .rarity-legendary { --item-rim: #ffd076; --item-fill: #614111; }
+    & .rarity-supreme { --item-rim: #ff2538; --item-fill: #700b16; }
+    & :is(.op-grid > .op-item:not(.empty), .op-equip-slot.filled, .op-detail-icon[class*="rarity-"]) {
+      padding: 0;
+      border: 2px solid var(--item-rim, #9aaba9);
+      border-image: none;
+      background: var(--item-fill, #30383b);
+      box-shadow: inset 0 0 0 1px #ffffff10, 0 0 5px var(--inv-slot-spill, #8eafad23);
+    }
+    & :is(.op-grid > .op-item:not(.empty), .op-equip-slot.filled)::before,
+    & :is(.op-grid > .op-item:not(.empty), .op-equip-slot.filled)::after {
+      content: none;
+      display: none;
+    }
+    & .op-equip-side .op-equip-slot {
+      --equipment-slot-size: clamp(54px, calc((100dvh - 396px) / 6), 60px);
+      flex: none;
+      align-self: center;
+      width: var(--equipment-slot-size);
+      height: var(--equipment-slot-size);
+      min-height: var(--equipment-slot-size);
+      max-width: 100%;
+      aspect-ratio: 1;
+      padding: 0;
+      margin: 0 0 16px;
+      overflow: visible;
+    }
+    & .op-equip-side .op-slot-label {
+      position: absolute;
+      inset: calc(100% + 4px) auto auto 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      max-width: none;
+      min-height: 12px;
+      margin: 0;
+      line-height: 12px;
+    }
+    & .op-equip-slot .op-slot-frame,
+    & .op-equip-slot .op-slot-icon {
+      flex: none;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+    }
+    & :is(.op-item-icon, .op-detail-icon) { min-width: 0; min-height: 0; }
+    & :is(.op-equip-slot .op-slot-icon, .op-item-icon, .op-detail-icon) .item-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      object-fit: contain;
+      object-position: center;
+      image-rendering: pixelated;
+    }
+    & :is(.op-item-refine, .op-slot-refine) { inset: 2px auto auto 2px; padding: 1px 3px; z-index: 3; }
+    & .op-item-qty { inset: auto 2px 2px auto; padding: 1px 3px; z-index: 3; }
+    & .op-item-lock { inset: 2px 2px auto auto; width: 14px; height: 14px; z-index: 3; }
+    @media (max-width: 400px) {
+      & :is(.op-item-refine, .op-item-qty) { padding-inline: 2px; font-size: 9px; }
+      & .op-item .op-item-lock { width: 12px; height: 12px; }
+    }
+  }
   & .op-pagination { gap: 4px; min-height: 36px; padding-top: 6px; }
   & .op-pagination button { min-width: 32px; min-height: 32px; }
   & .op-bag-capacity b { font: 650 12px/1.3 var(--glass-type); }
@@ -1441,6 +1517,9 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
     & .op-grid > .op-item { height: auto; aspect-ratio: 1; align-self: start; }
   }
   @media (min-width: 1101px) {
+    /* On a tall desktop the labeled squares and character summary fit in the
+       available window, instead of adding a needless inner scrollbar. */
+    &:not(:has([data-inv-view=visual])) { --inventory-limit: min(880px, calc(100dvh - 40px)); }
     & :is(.op-character-panel, .op-detail-panel) { grid-column: auto; }
     & .op-panel { max-height: calc(var(--inventory-limit) - 74px); }
   }

@@ -495,8 +495,8 @@
   function mountReferrals(dock, releaseKeys, client) {
     const rewards = [
       {milestone:5, name:'VIP por 7 dias', icon:'assets/ui/character-hud/hd/vip-crown.webp', details:'Os sete dias são acrescentados ao VIP ativo.'},
-      {milestone:10, name:'20× Fragmento de Arma Épica Aleatória', icon:'assets/ui/items-hd/epic-weapon-fragment.png', details:'Use os fragmentos na Forja para formar a arma.'},
-      {milestone:20, name:'20× Fragmento de Akuma no Mi — Rank C', icon:'assets/quest-dungeons/akuma-fragment.png', details:'Use os fragmentos para formar uma fruta Rank C.'},
+      {milestone:10, name:'20× Fragmento de Arma Épica Aleatória', icon:root.MareItemArt?.path({id:185})||'assets/ui/items-hd/epic-weapon-fragment.png', details:'Use os fragmentos na Forja para formar a arma.'},
+      {milestone:20, name:'20× Fragmento de Akuma no Mi — Rank C', icon:root.MareItemArt?.path({id:105})||'assets/quest-dungeons/akuma-fragment.png', details:'Use os fragmentos para formar uma fruta Rank C.'},
     ];
     const trigger = document.createElement('button');
     trigger.type = 'button';

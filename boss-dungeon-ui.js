@@ -18,10 +18,10 @@
    const weapon=[root.MareForge?.weaponFragment,root.MareForge?.legendaryWeaponFragment].find(f=>f?.materialId===item.materialId&&item.materialId);
    const sword=root.MareSwordCompendium?.completeDefinitions.find(def=>def.id===item.itemId);
    const binding=item.boundToCharacter?'Vinculado ao personagem':'Negociável';
-   if(fruit||weapon){const def=fruit||weapon;rows.push([def.icon_path,item.quantity+' × '+def.name,binding]);}
-   else if(item.itemId===S.epicBox.id)rows.push([S.epicBox.icon_path,S.epicBox.name,'Potencial '+S.epicBoxPotential+'% · '+(item.boundToCharacter?'Vinculada ao personagem':binding)]);
-   else if(item.itemId==='will-book')rows.push(['assets/ui/items-hd/book.png','Livro da Vontade','Despertar do Haki · '+binding]);
-   else if(sword||item.swordRank)rows.push([sword?.icon_path??'assets/ui/boss-dungeons/crossed-swords.png',sword?.name??'Espada completa aleatória','Compêndio · Rank '+(sword?.rank??item.swordRank)+' · '+binding]);
+   if(fruit||weapon){const def=fruit||weapon,id=fruit?{E:103,D:104,C:105,B:106,A:107,S:108}[fruit.rank]:weapon.id==='legendary_weapon_fragment'?229:185;rows.push([root.MareItemArt?.path({id})||def.icon_path,item.quantity+' × '+def.name,binding]);}
+   else if(item.itemId===S.epicBox.id)rows.push([root.MareItemArt?.path({id:188})||S.epicBox.icon_path,S.epicBox.name,'Potencial '+S.epicBoxPotential+'% · '+(item.boundToCharacter?'Vinculada ao personagem':binding)]);
+   else if(item.itemId==='will-book')rows.push([root.MareItemArt?.path({id:61})||'assets/ui/items-hd/book.png','Livro da Vontade','Despertar do Haki · '+binding]);
+   else if(sword||item.swordRank)rows.push([sword?(root.MareItemArt?.path('compendium-'+sword.swordId)||sword.icon_path):'assets/ui/boss-dungeons/crossed-swords.png',sword?.name??'Espada completa aleatória','Compêndio · Rank '+(sword?.rank??item.swordRank)+' · '+binding]);
   }
   const rewardHTML=!reward?'<p>Recompensas em definição. A vitória será preservada até a configuração da recompensa.</p>':'<div>'+rows.map(([icon,title,note])=>'<article><img src="'+e(icon)+'" width="128" height="128" alt=""><div><strong>'+e(title)+'</strong><span>'+e(note)+'</span></div></article>').join('')+'</div>';
   const states=S.catalog.map(b=>({boss:b,state:S.status(game,b.id)}));
@@ -37,6 +37,6 @@
    '<div class="dungeon-detail-content"><div class="dungeon-information"><section class="dungeon-rewards"><h3>ITENS DA RECOMPENSA</h3>'+rewardHTML+'</section><p class="dungeon-description dungeon-chest-note">Recolha a recompensa no baú da arena após vencer o chefe.</p><details class="dungeon-rules"><summary>Regras do confronto</summary><p class="dungeon-description">'+descriptions[d.id]+'</p><p class="dungeon-description">Se cair ou sair antes da vitória, você poderá tentar novamente.</p></details></div>'+
    '<footer class="dungeon-entry-footer"><div class="dungeon-entry-summary dungeon-state"><span>'+labels[state]+'</span><span>Seu nível: '+e(game.level)+'</span></div>'+(stateMessage?'<p class="dungeon-state" role="status">'+stateMessage+'</p>':'')+'<button type="button" class="dungeon-enter" data-dungeon-enter="'+d.id+'" '+(disabled?'disabled':'')+'>'+(active===d.id?'VOLTAR À ARENA':state==='pending'?(reward?'RECUPERAR RECOMPENSA NO MAPA':'VOLTAR À ARENA'):state==='claimed'?'CONCLUÍDA':'ENTRAR NA MASMORRA')+'</button></footer></div></article></section>';
  }
- function reveal(record,fruit){return '<section class="dungeon-reveal"><small>AKUMA FORMADA</small><img src="'+e(fruit.icon_path)+'" alt="'+e(fruit.name)+'"><h2>'+e(fruit.name)+'</h2><strong>Rank '+e(record.rank)+'</strong><p>'+(record.boundToCharacter?'Vinculada a este personagem':'Negociável')+'</p><p>A fruta foi adicionada à mochila.</p><button type="button" data-akuma-reveal-continue="'+e(record.itemId)+'">CONTINUAR</button></section>';}
+ function reveal(record,fruit){return '<section class="dungeon-reveal"><small>AKUMA FORMADA</small><img src="'+e(root.MareItemArt?.path(null,{fruitId:fruit.id})||fruit.icon_path)+'" alt="'+e(fruit.name)+'"><h2>'+e(fruit.name)+'</h2><strong>Rank '+e(record.rank)+'</strong><p>'+(record.boundToCharacter?'Vinculada a este personagem':'Negociável')+'</p><p>A fruta foi adicionada à mochila.</p><button type="button" data-akuma-reveal-continue="'+e(record.itemId)+'">CONTINUAR</button></section>';}
  root.MareBossDungeonUI={render,reveal,illustrations};
 })(globalThis);

@@ -53,9 +53,9 @@
     const boost=(id)=>itemDefs.find(item=>item.id===id);
     const xp=boost('kairoseki-xp-boost'),drop=boost('kairoseki-drop-boost');
     return {
-      'xp-1h':{name:xp.name,hint:'+50% de XP por 1h. Ative pela mochila. Não negociável.',icon:xp.icon_path},
-      'drop-1h':{name:drop.name,hint:'Chance de saque em dobro nas caçadas por 1h. Ative pela mochila. Não negociável.',icon:drop.icon_path},
-      ...Object.fromEntries(['change-class','change-faction','reset-talents','reset-attributes'].map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:item.icon_path}];})),
+      'xp-1h':{name:xp.name,hint:'+50% de XP por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,xp)},
+      'drop-1h':{name:drop.name,hint:'Chance de saque em dobro nas caçadas por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,drop)},
+      ...Object.fromEntries(['change-class','change-faction','reset-talents','reset-attributes'].map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:MareItemArt.path(null,item)}];})),
       'vip-7d':{name:'VIP · 7 dias',hint:'+20% de XP por 7 dias. Ativação imediata e pessoal.',icon:vipIcon},
       'vip-30d':{name:'VIP · 30 dias',hint:'+20% de XP por 30 dias. Ativação imediata e pessoal.',icon:vipIcon},
     };
@@ -2972,7 +2972,7 @@
     updateSkillButtons(c);
     const zoan=equippedZoan(),transformButton=$('zoanTransform');
     transformButton.classList.toggle('hidden',!zoan);transformButton.classList.toggle('active',!!game.zoanTransformed);transformButton.setAttribute('aria-pressed',String(!!game.zoanTransformed));
-    if(zoan){const icon=$('zoanTransformIcon'),src=zoan.icon_path;if(icon.dataset.src!==src){icon.dataset.src=src;icon.innerHTML=`<img src="${src}" alt="" draggable="false">`;}transformButton.setAttribute('aria-label',(game.zoanTransformed?'Retornar à forma humana':'Transformar em '+zoan.name)+' (T)');transformButton.removeAttribute('title');}
+    if(zoan){const icon=$('zoanTransformIcon'),src=MareItemArt.path(null,{fruitId:zoan.id})||zoan.icon_path;if(icon.dataset.src!==src){icon.dataset.src=src;icon.innerHTML=`<img src="${src}" alt="" draggable="false">`;}transformButton.setAttribute('aria-label',(game.zoanTransformed?'Retornar à forma humana':'Transformar em '+zoan.name)+' (T)');transformButton.removeAttribute('title');}
 
     syncExpeditionLauncher();
     $('xpPerHour').textContent=scene==='hunt'&&session.elapsed>=20?fmt(session.xp/session.elapsed*3600):'—';$('goldPerHour').textContent=scene==='hunt'&&session.elapsed>=20?fmt(session.gold/session.elapsed*3600):'—';$('questList').innerHTML=questDefs.map(q=>{let count=clamp(questProgress(q),0,q.target),done=game.claimed.includes(q.id),ready=count>=q.target&&!done;return `<div class="quest"><div class="quest-title"><span>${escapeHTML(q.title)}</span><b>${done?'CONCLUÍDO':count+' / '+q.target}</b></div><div class="quest-desc">${escapeHTML(q.desc)}</div><div class="progress-track"><i style="width:${count/q.target*100}%"></i></div>${ready?`<button data-claim="${q.id}">RESGATAR ${q.gold} ✦ + ${q.xp} XP</button>`:''}</div>`;}).join('');
@@ -3387,10 +3387,10 @@
 
   function itemIcon(key,name='',animatedSlot=false){
     const potion=key===potions.health.id?potions.health:key===potions.mana.id?potions.mana:null;
-    if(potion)return `<img class="item-icon item-icon-hd" src="${potion.icon}" alt="${escapeHTML(name||potion.name)}" draggable="false">`;
     const def=itemDefs[key];
-    const hd=['inventory','warehouse','forge'].includes(currentPanel)&&window.MareItemArt?.path(key,def);
-    if(hd)return `<img class="item-icon item-icon-hd" src="${escapeHTML(hd)}" alt="${escapeHTML(name||def?.name||'Item')}" draggable="false" decoding="async">`;
+    const hd=window.MareItemArt?.path(key,potion||def);
+    if(hd)return `<img class="item-icon item-icon-hd" src="${escapeHTML(hd)}" alt="${escapeHTML(name||potion?.name||def?.name||'Item')}" draggable="false" decoding="async">`;
+    if(potion)return `<img class="item-icon item-icon-hd" src="${potion.icon}" alt="${escapeHTML(name||potion.name)}" draggable="false">`;
     if(animatedSlot&&def?.slotAnimation){const animation=def.slotAnimation,className=/^[a-z0-9-]+$/.test(animation.className)?animation.className:'slot-item-animation',style="--slot-sprite-sheet:url('"+escapeHTML(animation.spriteSheet)+"');--slot-sprite-size:"+(animation.columns*100)+"% "+(animation.rows*100)+"%;--slot-sprite-duration:"+animation.duration+"s";return '<span class="item-icon slot-item-animation '+className+'" style="'+style+'" role="img" aria-label="'+escapeHTML(name||def.name)+'"></span>';}
     if(def?.icon_path)return `<img class="item-icon ${def.slot==='weapon'&&def.type==='sword'?'sword-weapon-art':''} ${def.slot==='weapon'&&def.type==='rogue'?'rogue-weapon-art':''}" src="${escapeHTML(def.icon_path)}" alt="${escapeHTML(name||def.name)}" draggable="false">`;
     if(def?.type==='akuma_no_mi')return '<span aria-hidden="true">✦</span>';
@@ -3835,8 +3835,8 @@
   function pointResetSummary(itemId){
     const plan=pointResetStatus(itemId);
     return {title:plan.definition?.name||'Redistribuir pontos',acceptLabel:'USAR 1 ITEM',
-      subject:{name:plan.definition?.name||'Item indisponível',icon:plan.definition?.icon_path},
-      costs:[{name:plan.definition?.name||'Consumível',icon:plan.definition?.icon_path,needed:1,available:plan.quantity||0,remaining:Math.max(0,(plan.quantity||0)-1)}],
+      subject:{name:plan.definition?.name||'Item indisponível',icon:MareItemArt.path(null,plan.definition)||plan.definition?.icon_path},
+      costs:[{name:plan.definition?.name||'Consumível',icon:MareItemArt.path(null,plan.definition)||plan.definition?.icon_path,needed:1,available:plan.quantity||0,remaining:Math.max(0,(plan.quantity||0)-1)}],
       changes:[{name:'Pontos investidos',before:plan.refund||0,after:0},{name:'Pontos disponíveis',before:plan.available||0,after:plan.total||0}],
       result:plan.talents?'Todos os PT investidos nesta classe voltarão a ficar disponíveis.':'Todos os pontos de atributos investidos voltarão a ficar disponíveis.',
       notice:plan.talents?'Consome uma unidade do item.':'Consome uma unidade do item e desliga a distribuição automática.',
@@ -4331,7 +4331,7 @@
   function profileClassIcon(id){return MareItemArt.classPath(id);}
   const warehouseUI=MareUtilitiesUI.createState();
   function renderUtilities(body){
-    MareUtilitiesUI.renderHub(body,{game,inventoryCapacity:BAG_CAPACITY,warehouseCapacity:MareWarehouse.capacity,potionIcon:potions.health.icon,onOpen:openPanel});
+    MareUtilitiesUI.renderHub(body,{game,inventoryCapacity:BAG_CAPACITY,warehouseCapacity:MareWarehouse.capacity,potionIcon:MareItemArt.path('potion'),onOpen:openPanel});
   }
   function renderWarehouse(body){
     const available=!ONLINE_GAME||Array.isArray(ONLINE_GAME.data?.online.originalInventory?.warehouse);
