@@ -324,7 +324,7 @@
     const recipe=root.MareBossDungeons?.recipes.C;
     const gate=crew.group?.shop?.rankC,warehouse=Number(gate?.warehouseLevel??crew.group?.facilities?.warehouse??1),required=Number(gate?.requiredWarehouseLevel)||3;
     const unlocked=gate?gate.unlocked===true:warehouse>=required;
-    const offer=fragment&&recipe?'<article class="crew-store-offer"><div class="crew-store-item-art">'+asset(fragment.icon_path)+'</div>'+
+    const offer=fragment&&recipe?'<article class="crew-store-offer"><div class="crew-store-item-art">'+asset(root.MareItemArt?.path({id:105})||fragment.icon_path)+'</div>'+
       '<strong class="crew-store-item-name">'+escape(fragment.name)+'</strong>'+
       '<p>1 unidade negociável. Junte '+number(recipe.quantity)+' para fabricar uma Akuma no Mi de Rank C.</p>'+
       '<div class="crew-store-price">'+contributionAmount(coins.price)+'</div>'+

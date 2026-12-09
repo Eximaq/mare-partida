@@ -27,7 +27,7 @@
   }
   function render({game,defs,item,ui,result,derive,icon,escapeHTML:E,fmt}){
     const F=root.MareForge,r=item?F.rarity[item.rarity]:null,definition=item?defs[item.def]:null;
-    const uiGlyph=name=>{const source=name==='transfer'?'assets/ui/items-hd/medalha-de-transferencia.png':['upgrade','imbue','fusion','reforge'].includes(name)?'assets/ui/forge-hd/'+name+'.png':'assets/ui/inventory-final/icons/'+name+'.png';return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';};
+    const uiGlyph=name=>{const source=name==='transfer'?(root.MareItemArt?.path({id:261})||'assets/ui/items-hd/medalha-de-transferencia.png'):['upgrade','imbue','fusion','reforge'].includes(name)?'assets/ui/forge-hd/'+name+'.png':'assets/ui/inventory-final/icons/'+name+'.png';return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';};
     const bonusGlyph=stat=>{
       const source=studioAttributes.includes(stat)?'assets/ui/character-studio/attributes/'+stat+'.png?v=icon-identity-20261205':Object.hasOwn(combatIcons,stat)?'assets/ui/icon-refresh-20261205/talent-'+combatIcons[stat]+'.png':null;
       if(source)return '<img class="forge-hd-icon" src="'+source+'" alt="" draggable="false">';
@@ -181,7 +181,7 @@
         <div class="forge-transfer-pair">${slot('source','Origem',transferSource,0)}<span class="forge-transfer-arrow" aria-hidden="true">→</span>${slot('target','Destino',transferTarget,transferSource?.plus||0)}</div>
         ${bonuses?`<div class="forge-transfer-bonuses" aria-label="Bônus de fortalecimento transferidos">${[['Ataque',bonuses[0]],['Defesa',bonuses[1]],['Vida',bonuses[2]]].map(([label,value])=>`<span>${label}<b>+${percent(value)}</b></span>`).join('')}</div>`:''}
         <footer class="forge-transfer-footer"><div class="forge-transfer-costs">${transferSource?costs(plan.cost):'<p>Selecione a origem para consultar o custo.</p>'}
-          <button type="button" class="forge-transfer-medal" data-transfer-medal-store aria-label="1 Medalha de Transferência necessária. Abrir Mercado dos Mares"><img src="assets/ui/items-hd/medalha-de-transferencia.png" alt="" width="48" height="48"><span><b>1 Medalha de Transferência</b><small>${fmt(medals)} ${medals===1?'disponível':'disponíveis'} · <u>Mercado</u></small></span></button></div>
+          <button type="button" class="forge-transfer-medal" data-transfer-medal-store aria-label="1 Medalha de Transferência necessária. Abrir Mercado dos Mares"><img src="${root.MareItemArt?.path({id:261})||'assets/ui/items-hd/medalha-de-transferencia.png'}" alt="" width="48" height="48"><span><b>1 Medalha de Transferência</b><small>${fmt(medals)} ${medals===1?'disponível':'disponíveis'} · <u>Mercado</u></small></span></button></div>
           <p class="forge-transfer-estimate">Berry: só aprimoramentos bem-sucedidos.</p>
           ${transferSource?.boundToCharacter||plan.medal?.boundToCharacter?'<p class="forge-transfer-note">O destino ficará vinculado a este personagem.</p>':''}
           ${action('transfer','Transferir',plan.error||unavailable(plan.cost))}

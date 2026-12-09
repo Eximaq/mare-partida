@@ -9,7 +9,7 @@
   const missionIcons={boss:'boss','dawn-clear':'boss','daily-berry':'daily','daily-prison':'boss'};
   const artPath='assets/ui/contracts-hd/';
   const E=value=>root.MareUI.escape(value),number=value=>Number(value).toLocaleString('pt-BR');
-  const image=(key,cls='')=>'<img class="contract-icon '+cls+'" src="'+artPath+key+'.png" alt="" draggable="false">';
+  const image=(key,cls='')=>'<img class="contract-icon '+cls+'" src="'+(key==='xp-boost'?(root.MareItemArt?.path({id:186})||artPath+key+'.png'):artPath+key+'.png')+'" alt="" draggable="false">';
   const pendingDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
   const completedRow=row=>row.status==='ready'&&!row.gated;
   const canClaimRow=row=>completedRow(row)&&(row.activity||!/^(daily|weekly)-/.test(row.id));

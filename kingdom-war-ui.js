@@ -243,7 +243,7 @@
         const news=(data.notes??[]).slice(-5).reverse().map(n=>'<li>'+esc(label(n.island)+' · '+(notices[n.reason]??n.reason))+'</li>').join('');
         const coin=root.MareHierarchy?.coin,reward=data.participationReward;
         const rewardLine=reward?.delivered?'Enviada ao Correio':reward?.eligible?'Participação confirmada':'Por participação efetiva';
-        const participation=coin?'<section class="war-reward-panel"><h3>Recompensa de participação</h3><div class="war-coin"><img src="'+esc(coin.icon_path)+'" alt="" width="34" height="34"><span><b>'+W.rules.participationCoins+' × '+esc(coin.name)+'</b><small>'+rewardLine+'</small></span></div></section>':'';
+        const participation=coin?'<section class="war-reward-panel"><h3>Recompensa de participação</h3><div class="war-coin"><img src="'+esc(root.MareItemArt?.path({id:252})||coin.icon_path)+'" alt="" width="34" height="34"><span><b>'+W.rules.participationCoins+' × '+esc(coin.name)+'</b><small>'+rewardLine+'</small></span></div></section>':'';
         const rankHtml='<div class="war-rank-layout"><section class="war-rank-table"><header><div><h3>Tripulações</h3><p>'+esc(status)+'</p></div>'+
           '<span>'+standings.length+(standings.length===1?' inscrita · ':' inscritas · ')+list.filter(i=>i.confirmed).length+'/9 ilhas em domínio</span></header>'+
           (rankRows?'<ol>'+rankRows+'</ol>':'<p>Nenhuma tripulação inscrita nesta edição.</p>')+

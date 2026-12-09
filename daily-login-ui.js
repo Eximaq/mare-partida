@@ -4,12 +4,12 @@
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  const weekday=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
  const details={
-  'laugh-tale-star':{name:'Estrela de Laugh Tale',detail:'100% de sucesso no aprimoramento.',icon:'laugh-tale-star',rarity:'legendary'},
-  'kairoseki-anchor':{name:'Âncora de Kairoseki',detail:'Protege o aprimoramento em caso de falha.',icon:'kairoseki-anchor',rarity:'epic'},
-  'berry-box-small':{name:'Caixa de Berry',detail:'1.000 a 25.000 Berry',icon:'berry-box-small',rarity:'uncommon'},
-  'berry-box-large':{name:'Caixa de Berry',detail:'2.000 a 35.000 Berry',icon:'berry-box-large',rarity:'rare'},
-  'daily-equipment-box':{name:'Caixa de Equipamento',detail:'Comum, Incomum ou Raro',rarity:'rare'},
-  'daily-epic-equipment-box':{name:'Caixa de Equipamento Épico',detail:'Um equipamento aleatório Épico',rarity:'epic'},
+  'laugh-tale-star':{catalogId:255,name:'Estrela de Laugh Tale',detail:'100% de sucesso no aprimoramento.',icon:'laugh-tale-star',rarity:'legendary'},
+  'kairoseki-anchor':{catalogId:256,name:'Âncora de Kairoseki',detail:'Protege o aprimoramento em caso de falha.',icon:'kairoseki-anchor',rarity:'epic'},
+  'berry-box-small':{catalogId:257,name:'Caixa de Berry',detail:'1.000 a 25.000 Berry',icon:'berry-box-small',rarity:'uncommon'},
+  'berry-box-large':{catalogId:258,name:'Caixa de Berry',detail:'2.000 a 35.000 Berry',icon:'berry-box-large',rarity:'rare'},
+  'daily-equipment-box':{catalogId:259,name:'Caixa de Equipamento',detail:'Comum, Incomum ou Raro',rarity:'rare'},
+  'daily-epic-equipment-box':{catalogId:260,name:'Caixa de Equipamento Épico',detail:'Um equipamento aleatório Épico',rarity:'epic'},
  };
  const time=seconds=>{
   const n=Math.max(0,Math.floor(Number(seconds)||0));
@@ -32,7 +32,7 @@
    '<div class="daily-login-scroll"><div class="daily-login-week"><span data-login-week>Recompensas semanais</span><span>Próximo dia em <b data-login-reset>—</b></span><span class="daily-login-expiry">Recompensas não resgatadas expiram à meia-noite de Brasília.</span></div>'+
    '<section class="daily-login-playtime" aria-label="Tempo de jogo de hoje"><div><strong id="dailyLoginRequirement">Jogue 3 horas hoje</strong><span data-login-played>00:00:00 / 03:00:00</span></div><progress max="10800" value="0" aria-label="Tempo de jogo confirmado hoje"></progress></section>'+
    '<ol class="daily-login-rewards" aria-label="Recompensas de segunda a domingo">'+rules.rewards.map(reward=>{
-    const d=details[reward.itemId],equipment=!d.icon,icon=d.icon?'assets/ui/items-hd/'+d.icon+'.png':'assets/ui/boss-dungeons/reward-chest.png';
+    const d=details[reward.itemId],equipment=!d.icon,icon=root.MareItemArt?.path({id:d.catalogId})||(d.icon?'assets/ui/items-hd/'+d.icon+'.png':'assets/ui/boss-dungeons/reward-chest.png');
     const visibleDetail=reward.itemId.startsWith('berry-box-')||reward.itemId==='daily-equipment-box';
     return '<li class="daily-login-card'+(reward.day===7?' daily-login-finale':'')+'" data-login-day="'+reward.day+'" data-state="locked"><header><strong>Dia '+reward.day+'</strong><span>'+weekday[reward.day-1]+'</span></header><div class="daily-login-item rarity-'+d.rarity+'"><img src="'+icon+'" width="96" height="96" alt="" draggable="false"><span class="daily-login-quantity">×1</span><span class="daily-login-check" aria-hidden="true">✓</span></div><h3>'+escape(d.name)+'</h3>'+(visibleDetail?'<p>'+escape(d.detail)+'</p>':'')+(reward.bound||equipment?'<small'+(reward.bound?' class="daily-login-binding"':'')+'>'+escape(extra(reward))+'</small>':'')+'<span class="daily-login-state" data-login-card-state>Aguardando o dia</span></li>';
    }).join('')+'</ol></div>'+

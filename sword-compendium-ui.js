@@ -20,7 +20,7 @@
    </button>`:`<span class="sword-card-hint">${online?`Faltam ${Math.max(0,sword.required-count)} fragmentos`:'Requer espada completa'}</span>`;
   return `<article class="sword-card" data-state="${state}">
    <div class="sword-card-art">
-    <img loading="lazy" decoding="async" src="${sword.image}" alt="" width="128" height="128">
+    <img loading="lazy" decoding="async" src="${root.MareItemArt?.path('compendium-'+sword.id)||sword.image}" alt="" width="128" height="128">
    </div>
    <div class="sword-card-body">
     <h3>${sword.name}</h3>
