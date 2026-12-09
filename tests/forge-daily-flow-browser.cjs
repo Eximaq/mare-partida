@@ -66,7 +66,7 @@ const root=path.resolve(__dirname,'..');
   // Use the actual referral and offer-dock functions, with transport isolated.
   const source=await fs.readFile(path.join(root,'apps/account-client/game-ui.js'),'utf8');
   const start=source.indexOf('  function mountOfferDock('),end=source.indexOf('  function mountBetaAnnouncement(',start);
-  await page.addScriptTag({content:'(()=>{const labels={};'+source.slice(start,end)+';window.__mountRewardDock=mountOfferDock;window.__mountReferrals=mountReferrals;})();'});
+  await page.addScriptTag({content:'(()=>{const root=globalThis,labels={};'+source.slice(start,end)+';window.__mountRewardDock=mountOfferDock;window.__mountReferrals=mountReferrals;})();'});
   await page.evaluate(()=>{
    const listeners=new Set(),snapshot=MareDailyLogin.snapshot(Date.parse('2026-12-09T18:00:00Z'),[{dayKey:'2026-12-07',claimed:true},{dayKey:'2026-12-08',claimed:true},{dayKey:'2026-12-09',playedMs:10800000}]);
    window.__dailyClient={available:true,controlled:true,busy:false,pending:null,data:{character:{id:__rewardQA.game.characterId},online:{dailyLogin:snapshot}},subscribe(fn){listeners.add(fn);fn();return()=>listeners.delete(fn);},async read(){for(const fn of listeners)fn();},async api(){return {registered:0,qualified:0,claimed:[],link:'https://example.invalid/referral'};},async command(){throw Error('No live daily claims in visual QA');}};

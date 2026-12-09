@@ -18,7 +18,7 @@ const css=['ui-tokens.css','ui-components.css','apps/account-client/game.css'].m
     for(const viewport of [{width:1365,height:900},{width:390,height:844}]){
       const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',error=>errors.push(error.message));
       await page.setContent('<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body><div id="dock"></div></body></html>');
-      await page.addScriptTag({content:'const labels={};'+panel});
+      await page.addScriptTag({content:'const root=globalThis,labels={};'+panel});
       async function mount(failAt=null,hold=true){
         await page.evaluate(({failAt,hold})=>{
           window.disposeReferrals?.();
