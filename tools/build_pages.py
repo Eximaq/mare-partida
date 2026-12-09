@@ -40,6 +40,9 @@ web_files = ['index.html', 'ui-preview.html', 'ui-art-direction.css', 'visual-co
 web_files += ['party-ui.js','party.css','crew-flag.js','crew-ui.js','crew-ui.css','crew-vessel.js','crew-vessel.css','crew-workspace.css','social-ui.js','social-ui.css','market-online-ui.js','market-online-ui.css','map-player-hud.js','hud-glass.css','hud-mobile.css','rebrand-adventure.css','rebrand-social.css','rebrand-character.css', 'rebrand-progression.css']
 web_files += ['world-ambient-motion.js', 'lobby-harbor-data.js', 'lobby-harbor-terrain.js', 'lobby-harbor.js']
 web_files += ['world-surface-detail.js', 'world-wildlife.js']
+living_world_modules = ['world-detail-loader.js', 'world-environment-data.js', 'world-environment.js',
+                        'world-ambient-actors.js', 'world-actor-expression.js', 'world-ambient-audio.js']
+web_files += ['world-surface-cache.js', *living_world_modules]
 web_files += ['boss-arena-living-data.js', 'boss-arena-living-terrain.js', 'boss-arena-living.js']
 web_files += ['alubarna-living-data.js', 'alubarna-living-terrain.js', 'alubarna-living-world.js']
 web_files += ['seven-blades-data.js', 'seven-blades-terrain.js', 'seven-blades-world.js']
@@ -150,6 +153,11 @@ def version_asset(match):
             digest.update((ROOT / 'dungeon-boss-art-data.js').read_bytes())
             for image in sorted((ROOT / 'assets/sprites-combat-v2').rglob('*.png')):
                 digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
+        if relative == 'world-detail-loader.js':
+            for name in living_world_modules[1:]:
+                digest.update(name.encode() + b'\0' + (ROOT / name).read_bytes())
+            for image in sorted((ROOT / 'assets/world-living').glob('*.webp')):
+                digest.update(image.name.encode() + b'\0' + image.read_bytes())
         if relative == 'dressrosa-colosseum.js':
             # The on-demand loader forwards its version to lazy modules and art.
             for name in ['world-ambient-motion.js', *dressrosa_colosseum_modules[1:]]:

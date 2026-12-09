@@ -105,7 +105,10 @@
     for(const p of M.objects){if(p.water)continue;
       if(shadowSprites[p.kind]){
         const tree=/^tree/.test(p.kind),sh=shadowSprites[p.kind];
-        c.save();c.globalAlpha=p.vegetation?.08:tree?.1:.12;c.filter='blur(4px)';
+        // Keep the soft filter local instead of rasterizing the full world once
+        // per prop. The margin includes the shear and four blur radii.
+        c.save();c.beginPath();c.rect(visualX(p)-16,p.base-18,p.w+p.h*.28+32,p.h*(tree?.19:.11)+32);c.clip();
+        c.globalAlpha=p.vegetation?.08:tree?.1:.12;c.filter='blur(4px)';
         c.translate(visualX(p)+p.w/2,p.base-2);c.transform(1,0,-.28,-(tree?.19:.11),0,0);
         if(p.flip)c.scale(-1,1);c.drawImage(sh,-p.w/2,0,p.w,-p.h);c.restore();
       }
@@ -116,23 +119,37 @@
       }
     }
   }
-  async function freezeSurface(surface){
-    return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Falha no cache de terreno'));im.src=surface.toDataURL('image/png');});
+  async function freezeSurface(surface,releaseSource=true){
+    if(root.MareWorldSurfaceCache)return root.MareWorldSurfaceCache.freeze(surface,{releaseSource});
+    // Standalone previews also avoid encode/decode. Once prepared, these canvases
+    // are never painted again and remain valid drawImage sources on older browsers.
+    if(typeof root.createImageBitmap!=='function')return surface;
+    try{
+      const image=await root.createImageBitmap(surface);
+      if(releaseSource&&image!==surface){surface.width=1;surface.height=1;}
+      return image;
+    }catch{return surface;}
   }
   async function init(options={}){if(ready)return;if(loadPromise)return loadPromise;loadPromise=(async()=>{
     if(typeof document==='undefined')return;
     const embedded=root.ORANGE_EMBEDDED_ASSETS||{};
-    await Promise.all(Object.entries(M.assets).filter(([name])=>options.includeHero!==false||!/^luffy/i.test(name)).map(([name,url])=>new Promise((resolve,reject)=>{
-      const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=embedded[name]||(options.resolveAsset?options.resolveAsset(url,name):url);
-    })));
+    await Promise.all(Object.entries(M.assets).filter(([name])=>options.includeHero!==false||!/^luffy/i.test(name)).map(async([name,url])=>{
+      const source=embedded[name]||(options.resolveAsset?options.resolveAsset(url,name):url);
+      images[name]=await(root.MareWorldSurfaceCache?root.MareWorldSurfaceCache.load(source):new Promise((resolve,reject)=>{
+        const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Não foi possível carregar '+url));im.src=source;
+      }));
+    }));
     if(options.includeHero!==false&&!root.DawnLuffyMetadata)throw new Error('Metadados da skin Luffy ausentes.');
     shadows=canvas(M.width,M.height);createSprites();makeGround();
-    // Immutable image caches avoid copying live canvases during water distortion.
-    [groundImage,shadowImage,waterTexture,foamTexture]=await Promise.all([ground,shadows,waterTexture,foamTexture].map(freezeSurface));
-    for(const name of Object.keys(sprites))sprites[name]=await freezeSurface(sprites[name]);
+    // Independent snapshots avoid a PNG round trip and serial sprite decoding.
+    const live=options.includeHero===false;
+    [groundImage,shadowImage,waterTexture,foamTexture]=await Promise.all([
+      freezeSurface(ground,live),freezeSurface(shadows,live),freezeSurface(waterTexture),freezeSurface(foamTexture)
+    ]);
+    await Promise.all(Object.keys(sprites).map(async name=>{sprites[name]=await freezeSurface(sprites[name]);}));
     if(options.includeHero===false){
       // The live game owns its character and needs only immutable scene layers.
-      ground.width=1;shadows.width=1;images={};
+      images={};
       for(const key of Object.keys(shadowSprites)){shadowSprites[key].width=1;delete shadowSprites[key];}
     }
     ready=true;

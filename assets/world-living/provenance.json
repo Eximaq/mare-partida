@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "created": "2026-12-09",
+  "purpose": "Client-only animated service NPCs and ambient town workers for Kaizoku Idle",
+  "generator": "Built-in image_gen.imagegen",
+  "authorization": "Project owner authorized the living-world implementation, new animations and optimization in the active session.",
+  "runtimeEncoding": {
+    "dimensions": [768, 512],
+    "resampling": "Nearest neighbor, exactly half of the generated 1536x1024 atlas dimensions",
+    "format": "WebP",
+    "quality": 92,
+    "alphaQuality": 100,
+    "method": 6,
+    "alpha": "Real transparency; no generated backdrop is composited into the game",
+    "loading": "Deferred until after a drawable game scene; independent of critical character and map readiness"
+  },
+  "assets": [
+    {
+      "file": "npc-services-v1.webp",
+      "bytes": 185800,
+      "generatedOutput": "exec-0a4b9726-d435-41a6-9c67-287799b2eab5.png",
+      "layout": "6 columns, 4 rows; anchors and source regions in world-ambient-actors.js",
+      "references": [
+        "assets/npcs/luffy-map.png",
+        "assets/npcs/shimotsuki-kozaburo-map.png",
+        "assets/npcs/nami-map.png",
+        "assets/npcs/donquixote-map.png"
+      ],
+      "referenceRevision": "fc203f444f940920b2b333cd1411bd588d97dfe3",
+      "prompt": "Use case: identity-preserve. Asset type: production animation spritesheet for Kaizoku Idle 2D nautical RPG. Edit the four provided original NPC sprites into one transparent 1536x1024 atlas with EXACTLY 6 equally spaced columns and EXACTLY 4 equally spaced rows, each invisible cell 256x256. Each source character occupies its own row, ordered exactly as references: row 1 Luffy, row 2 elderly Shimotsuki Kozaburo, row 3 Nami, row 4 Donquixote. Preserve their exact approved appearance, outfit, hair, proportions and crisp outlined detailed 2D pixel-friendly anime game art. Every cell shows one COMPLETE full-body character, same scale within its row, centered at x=128 of the cell, feet on y=238 of the cell, maximum sprite height 206px, generous transparent margin, no ground, no cast shadow, no scenery, no text, no labels, no grid lines. Front/south view for all cells. Legs and feet stay planted identically across each row. Columns 1-5 are keyframes of one simple occupational or character gesture, column 6 a friendly brief attentive greeting with eyes toward viewer. Row1 Luffy: neutral, right hand approaches straw hat, tilts brim, hand returns, neutral; column6 grin and small open hand greeting. Row2 Kozaburo: neutral with small smith hammer in hand, raises hammer at elbow, lowers hammer to waist working position, inspects hammer, neutral; column6 short respectful nod. Row3 Nami: neutral holding a small rolled map instead of long staff, unrolls map at waist, reads, points at map, rerolls; column6 looks up to viewer and offers map. Row4 Donquixote: neutral with small purple glass potion flask in right hand, lifts flask, inspects at chest, gently offers flask forward, returns flask; column6 playful open handed service greeting. These are real changes in arms, wrists, elbows, head and held props, NOT bouncing an unchanged image. Keep every pose contained in its own cell and avoid overlap. Maintain consistent character identity and stable body scale, correct hands, no duplicates, no weapon strike, no effects. Background must be real alpha transparency. The final deliverable is the complete 24-frame sheet.",
+      "review": "Inspected generated alpha, all 24 frames, and runtime drawNPC at actual 86-96px heights over dark, cream, sand and water-colored backgrounds. Kept original interaction bounds and foot anchors. The source artwork is a generated derivative of the existing project characters."
+    },
+    {
+      "file": "town-workers-v1.webp",
+      "bytes": 166090,
+      "generatedOutput": "exec-2f55cfcb-f6d7-4470-9838-46d8ce92b983.png",
+      "layout": "6 columns, 5 rows; porter, waiter, cook, fisher, vendor",
+      "references": [],
+      "prompt": "Use case: stylized-concept. Asset type: finished animation spritesheet atlas for a detailed 2D top-down pirate town RPG. Create ONE 1536x1024 RGBA image on genuine fully transparent alpha background with EXACTLY 6 columns by EXACTLY 5 rows, invisible equal cells 256px wide and 204.8px high. 30 complete isolated sprites, no text, no lines, no scenery, no shadows. Each character's feet at 194px within its row cell, height about 174px, center x=128. Crisp dark outlines, warm harmonious colors, detailed anime RPG pixel-friendly sprites as used in classic 2D pirate adventure games. Not chibi, readable mature adult proportions, slight top-down 3/4 front view. Make 5 ORIGINAL everyday nautical NPCs with distinct clothing and consistent faces across their entire row. Row1 dockworker / marine porter: adult man in ivory sailor shirt, navy trousers, blue headscarf, brown boots, holding wooden cargo crate against waist, facing three-quarter right. Columns1-4 a natural walk cycle with four different foot positions, crate and torso stable, column5 standing resting with crate and column6 one knee bent while placing crate down. Row2 waiter: adult man with dark short hair, white rolled sleeve shirt, dark vest, navy trousers and brown shoes, carrying brass tray with three mugs, facing three-quarter right. Columns1-4 natural walking cycle, column5 presenting tray, column6 greeting with free hand. Row3 cook: stocky adult woman with white chef cap, white apron, warm red shirt, brown trousers, holding small pan at waist, facing front. Columns1-4 stirring and tossing food with real elbow/wrist changes, column5 tasting with spoon, column6 greeting. Row4 fisher: older adult man with straw fisher hat, teal shirt, tan shorts, sandals, holding short wooden fishing rod pointing to the right, three-quarter right view. Columns1-4 different phases raise rod, cast, hold, reel; column5 inspecting small fish; column6 greeting. Keep fishing rod within cell boundaries. Row5 marketplace vendor: adult woman with auburn tied hair, cream blouse, mustard waistcoat and sage skirt, front view. Columns1-4 arranging small basket of fruit with different hand movements, column5 presenting an orange, column6 greeting. Require stable scale and identity within rows, correct anatomy, varied actual articulation, detailed face and clothing, all feet visible and grounded on consistent baseline. Transparent gutters around every cell. No famous characters, no branding. Finished atlas, not concept page.",
+      "review": "Inspected all rows; source regions and foot baselines measured from alpha. The high rod-cast cell that reaches its row boundary is deliberately unused; the fisher uses the other intact cast/reel poses. Decorative workers have no server entities, collision, dialogue rewards or interaction ownership."
+    }
+  ],
+  "proceduralEffects": "Small fish, perched birds, flight wings, water rings and splashes are Canvas geometry, consistent with the pre-existing world-wildlife implementation; they are not represented as generated bitmap art."
+}

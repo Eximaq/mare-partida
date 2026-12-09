@@ -383,7 +383,7 @@
       const visible=new Set((active.actors??[]).filter(a=>a.hp>0).map(a=>active.id+':'+a.id));
       presentation?.draw(ctx,shown,seconds,{width:canvas.width,height:canvas.height,
         cssWidth:canvas.clientWidth||canvas.getBoundingClientRect().width||canvas.width,
-        mode:cameraMode,selfId:data.me?.id,paused:environmentPaused,drawEffects:drawArenaFruitEffects,drawActor:(ctx,a)=>{
+        mode:cameraMode,selfId:data.me?.id,paused:environmentPaused,reduced:reducedMotion.matches,drawEffects:drawArenaFruitEffects,drawActor:(ctx,a)=>{
         const {x,y,direction,moving}=a.hero,age=a.pose?.elapsed??(seconds-(a.pose?.startedAt??0)/1000);
         const pose=a.pose&&age>=0&&age<a.pose.duration?a.pose:null,progress=pose?Math.min(.999,age/pose.duration):null;
         const action=pose?(pose.weaponless?'attack-unarmed':pose.skillIndex!=null?'skill':'attack'):moving?'walk':'idle';
@@ -402,6 +402,8 @@
         const body=(c,bx,by)=>root.MarePeerFruitArt?root.MarePeerFruitArt.drawBody(c,a.sampledFruit,{...a,x,y},baseBody,bx,by):baseBody(c,bx,by);
         const auraScale=a.transformed&&formEntry?Math.max(.65,Math.min(2.5,(formEntry.world_header_height||formEntry.worldHeight*(formEntry.world_scale||1)||96)/96)):1;
         if(body(ctx,x,y)!==false)root.MareFruitBodyAura?.draw(ctx,a.fruitId,x,y,seconds,auraScale,body,{reduced:reducedMotion.matches});
+      },drawLabels:(ctx,a)=>{
+        const {x,y}=a.hero;
         ctx.fillStyle='#0b1014';ctx.fillRect(x-34,y-124,68,7);
         ctx.fillStyle=a.side==='attack'?'#ef8272':'#8dc1ff';ctx.fillRect(x-34,y-124,68*Math.min(1,a.hp/a.maxHP),7);
         ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#111';ctx.lineWidth=4;
@@ -479,7 +481,7 @@
     };
     root.MareKingdomWarUI={open};
     entry.addEventListener('click',open);
-    dialog.addEventListener('close',()=>{root.MarePvpResult?.dismiss({host:dialog});pauseArena();voyages?.pause();entry.focus();doll?.retainPeers?.(new Set());});
+    dialog.addEventListener('close',()=>{root.MarePvpResult?.dismiss({host:dialog});pauseArena();presentation?.dispose?.();voyages?.pause();entry.focus();doll?.retainPeers?.(new Set());});
     doc.addEventListener('visibilitychange',()=>{if(doc.hidden){pauseArena();voyages?.pause();}else{if(dialog.open&&view==='map')voyages?.resume();requestArenaFrame();void acknowledgeReady();}});
     arena.querySelector('[data-war-arena-camera]').addEventListener('click',()=>{cameraMode=cameraMode==='follow'?'overview':'follow';paintArenaStatus();requestArenaFrame();});
     arena.querySelector('[data-war-arena-motion]').addEventListener('click',()=>{environmentPaused=!environmentPaused;if(environmentPaused)presentation?.pause(elapsed()/1000);paintArenaStatus();requestArenaFrame();});

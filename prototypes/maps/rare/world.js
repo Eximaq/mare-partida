@@ -59,19 +59,28 @@
   function clipWater(c){c.beginPath();c.rect(0,0,M.width,M.height);for(const [i,[x,y]]of M.land.entries())i?c.lineTo(x,y):c.moveTo(x,y);c.closePath();c.clip('evenodd');c.beginPath();c.rect(0,0,M.width,M.height);c.rect(M.pier.x-3,M.pier.y-3,M.pier.w+6,M.pier.h+6);c.clip('evenodd');}
   // Foliage draws the same cutout repeatedly. Immutable images avoid retaining
   // a fresh snapshot of a live canvas for every strip, object and frame.
-  function freezeSurface(surface){
-    return new Promise((resolve,reject)=>{
-      const image=new Image();image.onload=()=>{surface.width=1;surface.height=1;resolve(image);};
-      image.onerror=()=>reject(new Error('Falha ao preparar o cache visual da ilha.'));
-      image.src=surface.toDataURL('image/png');
-    });
+  async function freezeSurface(surface,releaseSource=true){
+    if(root.MareWorldSurfaceCache)return root.MareWorldSurfaceCache.freeze(surface,{releaseSource});
+    // Standalone previews also avoid encode/decode. Once prepared, these canvases
+    // are never painted again and remain valid drawImage sources on older browsers.
+    if(typeof root.createImageBitmap!=='function')return surface;
+    try{
+      const image=await root.createImageBitmap(surface);
+      if(releaseSource&&image!==surface){surface.width=1;surface.height=1;}
+      return image;
+    }catch{return surface;}
   }
   async function init(options={}){
     if(ready)return;if(loadPromise)return loadPromise;
     loadPromise=(async()=>{
       if(typeof document==='undefined')throw new Error('Canvas do navegador necessário para inicializar a arte.');
       const embedded=root.RARE_EMBEDDED_ASSETS||{};
-      await Promise.all(Object.entries(M.assets).filter(([key])=>options.includeHero!==false||!/^luffy/i.test(key)).map(([key,url])=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{images[key]=im;resolve();};im.onerror=()=>reject(new Error('Falha ao carregar '+url));im.src=embedded[key]||(options.resolveAsset?options.resolveAsset(url,key):url);})));
+      await Promise.all(Object.entries(M.assets).filter(([key])=>options.includeHero!==false||!/^luffy/i.test(key)).map(async([key,url])=>{
+        const source=embedded[key]||(options.resolveAsset?options.resolveAsset(url,key):url);
+        images[key]=await(root.MareWorldSurfaceCache?root.MareWorldSurfaceCache.load(source):new Promise((resolve,reject)=>{
+          const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Falha ao carregar '+url));im.src=source;
+        }));
+      }));
       for(const [kind,info]of Object.entries(M.atlas)){
         const [sx,sy,sw,sh]=info.rect,im=canvas(sw,sh),c=im.getContext('2d');c.drawImage(images[info.sheet],sx,sy,sw,sh,0,0,sw,sh);sprites[kind]=im;
       }
@@ -81,8 +90,8 @@
         const g=sc.createRadialGradient(cx,p.base,1,cx,p.base,rx);g.addColorStop(0,p.vegetation?'#173c2d16':'#173c2d31');g.addColorStop(1,'#173c2d00');
         sc.save();sc.translate(cx,p.base);sc.scale(1,ry/rx);sc.translate(-cx,-p.base);sc.fillStyle=g;sc.fillRect(cx-rx,p.base-rx,rx*2,rx*2);sc.restore();
       }
-      ground=await freezeSurface(ground);shadows=await freezeSurface(shadows);
-      for(const kind of Object.keys(sprites))sprites[kind]=await freezeSurface(sprites[kind]);
+      [ground,shadows]=await Promise.all([freezeSurface(ground),freezeSurface(shadows)]);
+      await Promise.all(Object.keys(sprites).map(async kind=>{sprites[kind]=await freezeSurface(sprites[kind]);}));
       if(options.includeHero===false)for(const key of Object.keys(images))delete images[key];
       ready=true;
     })();return loadPromise;

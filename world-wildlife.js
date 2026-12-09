@@ -88,12 +88,21 @@
         im.onerror=()=>{status='failed';resolve(false);};im.src=scriptBase?new URL(ASSET,scriptBase).href:ASSET;
       });return pending;
     }
-    function actors(map,seconds,paused=false){
-      const t=sample(seconds,paused);if(map?.id!=='rare'||status!=='ready')return [];
+    function actors(map,seconds,paused=false,interaction={}){
+      const t=sample(seconds,paused),density=finite(interaction.density,1);if(map?.id!=='rare'||status!=='ready'||density<=0)return [];
       if(!cache.has(map))cache.set(map,placements(map));
-      return cache.get(map).map(p=>{const s=species[p.species],cycle=t*.46+p.phase,feeding=Math.max(0,Math.sin(cycle));
-        return {...p,pose:{head:-(.035+feeding*.16)+Math.sin(t*3.2+p.phase)*.012,tail:Math.sin(t*.8+p.phase)*.028,
-          chew:feeding*(.55+.45*Math.sin(t*4.7+p.phase)),claw:!!s.claw}};});
+      const camera=interaction.camera,vw=interaction.width??camera?.width??camera?.w,vh=interaction.height??camera?.height??camera?.h;
+      const actors=[];
+      for(const p of cache.get(map)){
+        if(camera&&vw>0&&vh>0&&(p.x+p.w+8<camera.x||p.x-8>camera.x+vw||p.y+p.h+8<camera.y||p.y-8>camera.y+vh))continue;
+        if(actors.length>=(density<.5?2:5))break;
+        const s=species[p.species],cycle=t*.46+p.phase,feeding=Math.max(0,Math.sin(cycle));
+        const proximity=!paused&&!media?.matches&&interaction.hero?Math.hypot(interaction.hero.x-p.cx,interaction.hero.y-p.base):Infinity;
+        const attention=Math.max(0,Math.min(1,(145-proximity)/50)),head=-(.035+feeding*.16)+Math.sin(t*3.2+p.phase)*.012;
+        actors.push({...p,pose:{head:head*(1-attention)-.015*attention,tail:Math.sin(t*.8+p.phase)*.028*(1-attention*.7),
+          chew:feeding*(.55+.45*Math.sin(t*4.7+p.phase))*(1-attention),claw:!!s.claw,alert:attention>0}});
+      }
+      return actors;
     }
     function drawActor(c,p,camera,w,h){
       const im=sprites.get(p?.species),s=species[p?.species];if(!im||!s||!p.pose)return false;
@@ -110,7 +119,7 @@
         if(food){const mx=s.mouth[0]*p.w,my=s.mouth[1]*p.h;c.save();c.translate(mx,my);c.rotate(-.3);c.fillStyle='#8aaf48';c.beginPath();c.ellipse(-3,1,5,1.8+p.pose.chew*.35,0,0,TAU);c.fill();c.strokeStyle='#385d30';c.lineWidth=.6;c.beginPath();c.moveTo(-7,1);c.lineTo(1,1);c.stroke();c.restore();}c.restore();
       }
       if(im.tail)movingPart(im.tail,s.tailPivot,p.pose.tail,false);
-      movingPart(im.head,s.pivot,s.claw?-p.pose.head:p.pose.head,!s.claw);
+      movingPart(im.head,s.pivot,s.claw?-p.pose.head:p.pose.head,!s.claw&&!p.pose.alert);
       c.restore();return true;
     }
     function foreground(c,map,camera,w,h,seconds,paused=false){
