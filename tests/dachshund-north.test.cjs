@@ -7,17 +7,21 @@ const root = path.resolve(__dirname,'..');
 const catalog=fs.readFileSync(path.join(root,'sprite-combat-v2-data.js'),'utf8');
 const renderer=fs.readFileSync(path.join(root,'sprite-combat-v2.js'),'utf8');
 const dirs=['north','south','east','west'];
-test('Dachshund fits its unchanged side-view height using a stable resting reference', ()=>{
+test('Dachshund lateral footprint is smaller without changing the north/south scale', ()=>{
   const ctx=vm.createContext({});
   vm.runInContext(catalog,ctx);
   const inu=ctx.MareSpriteCombatV2Data.inu;
-  assert.equal(inu.direction_scale.east,1.5);
-  assert.equal(inu.direction_scale.west,1.5);
-  const heights=dirs.map(d=>{
+  const size = (d) => {
     const [x,y,r,b]=inu.clips.idle[d].bounds[0];
-    return (b-y)/Math.max(r-x,b-y)*inu.direction_scale[d];
-  });
-  assert.ok(Math.max(...heights)-Math.min(...heights)<1e-5);
+    const factor = inu.legacyHeight*(74/48)*inu.idle_extent_ratio
+      / Math.max(r-x,b-y)*inu.direction_scale[d];
+    return {width:(r-x)*factor,height:(b-y)*factor};
+  };
+  assert.equal(inu.direction_scale.north,.845238);
+  assert.equal(inu.direction_scale.south,.845238);
+  assert.deepEqual(size('east'),size('west'));
+  assert.ok(size('east').width<=112 && size('east').width>=108,
+    'the side view must not span the old 167 px footprint');
   for (const d of dirs) {
     assert.equal(inu.logical_attack[d].frames,9);
     assert.equal(inu.logical_attack[d].fps,12);
@@ -52,6 +56,20 @@ test('North attack has a braced bite and recovery without snapping sideways or c
   const draw=[];
   const c={save(){},restore(){},drawImage(...args){draw.push(args)}};
   for (let i=0;i<=32;i++) assert.ok(api.draw(c,'inu',100,100,{action:'attack',direction:'back',progress:i/32,hitRatio:basicHit,scale:74/48}));
-  assert.ok(files.every(f=>f.endsWith('/attack-north.png')));
+  assert.ok(files.every(f=>f===clip.image));
   assert.equal(new Set(draw.map(x=>x.slice(5).join(','))).size,1);
+});
+
+test('North bite has no extra silhouette popping out on the right of the rear plate', ()=>{
+  const {PNG}=require('pngjs');
+  const ctx=vm.createContext({});
+  vm.runInContext(catalog,ctx);
+  const clip=ctx.MareSpriteCombatV2Data.inu.clips.attack.north;
+  const atlas=PNG.sync.read(fs.readFileSync(path.join(root,clip.image)));
+  for(let frame=0;frame<29;frame++) {
+    let fringe=0;
+    for(let y=118;y<=139;y++)for(let x=130;x<192;x++)
+      if(atlas.data[(y*atlas.width+frame*192+x)*4+3]>127)fringe++;
+    assert.equal(fringe,0,`unexpected right-side protrusion in F${frame}`);
+  }
 });
