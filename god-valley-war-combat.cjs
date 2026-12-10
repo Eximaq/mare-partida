@@ -6,6 +6,7 @@ const geometry = require('./good-valley-map-data.js');
 const R = require('./god-valley-war-rules.cjs');
 const actionPolicy = require('./combat-action-policy.js');
 const H = require('./haki-system.js');
+const fruitRules = require('./fruit-runtime.cjs').R;
 const {randomInt} = require('node:crypto');
 const stepMs = 50;
 const random = () => randomInt(0, 0x100000000) / 0x100000000;
@@ -147,6 +148,56 @@ function syncHeroEffects(actor) {
   for (const key of Object.keys(actor.hero)) if (effects.test(key) && !Object.hasOwn(actor.control, key)) delete actor.hero[key];
   for (const [key, value] of Object.entries(actor.control)) if (effects.test(key)) actor.hero[key] = structuredClone(value);
 }
+function controlled(actor, now) {
+  const h = actor.hero, t = now / 1000;
+  return h.talentControl?.remaining > 0 || h.stunRemaining > 0 || h.rankAStunUntil > t || h.petrifiedUntil > t || h.rankSFreezeUntil > t ||
+    h.bisonStunUntil > t || h.ryuStunUntil > t || h.hanaStunFrom <= t && h.hanaStunUntil > t ||
+    h.stunUntil > now || h.frozenUntil > now || h.isStunned || h.isFrozen;
+}
+function immobilized(actor, now) {
+  const h = actor.hero;
+  return controlled(actor, now) || fruitRules.dragged(h, now / 1000) || h.doruRootUntil > now / 1000 || h.betaRootUntil > now / 1000 || h.rootUntil > now || h.isRooted || h.isImmobilized;
+}
+const attackBlocked = (actor, now) => fruitRules.attackBlocked(actor.hero, now / 1000) || fruitRules.dragged(actor.hero, now / 1000);
+function movementContext(context, actor, now) {
+  const h = actor.hero, t = now / 1000, factor = fruitRules.slowFactor(h, t) * (h.zoanSlowUntil > t ? .7 : 1) *
+    (h.slow > 0 ? .55 : 1) * (h.talentSlow?.remaining > 0 ? Math.max(0, 1 - h.talentSlow.percent) : 1);
+  const huntFactor = h.slow > 0 || h.rankSIceSlowUntil > t ? .65 : 1;
+  if (!(factor < 1) && huntFactor === 1) return context;
+  const slowed = stats => ({...stats, moveSpeed: stats.moveSpeed * factor, huntSpeed: stats.huntSpeed * huntFactor});
+  return {...context, stats: slowed(context.stats), ...(context.baseStats ? {baseStats: slowed(context.baseStats)} : {})};
+}
+// Presentation may consume only an already accepted route, for a short lease
+// anchored to simulation time. Reading a stale room never renews that lease.
+function motion(room, id) {
+  const source = room?.actors?.[id], now = room?.tick, idle = {path: [], speed: 0, until: Number.isFinite(now) ? now : 0};
+  if (!source || !Number.isFinite(now) || room.phase !== 'active' || now < room.startsAt || now >= room.endsAt ||
+      source.battle.hp <= 0 || source.connected === false || source.leftAt != null || source.withdrawn || source.motionDiscontinuity) return idle;
+  const actor = structuredClone(source), b = actor.battle;
+  syncHeroEffects(actor);
+  if (immobilized(actor, now) || b.weeklyFrozenUntil > now || b.fruit?.effects.genie || b.fruit?.effects.action || b.fruit?.effects.dash) return idle;
+  const manual = actor.manualPath?.length > 0;
+  if (manual && actor.manualStart > now) return idle;
+  const auto = !manual && b.auto && b.autoRoute?.path?.length > 0 && !b.pending && !b.skillJob && !b.fruit?.job && !(b.actionLockUntil > now);
+  combatStats(actor, now);
+  const context = movementContext({...actor, now}, actor, now), stats = E.combatStats(b, context);
+  const speed = Math.min(500, positive(auto ? stats.huntSpeed : stats.moveSpeed));
+  if (!speed) return idle;
+  const accepted = manual ? actor.manualPath : auto ? b.autoRoute.path : [];
+  if (!accepted.length) return Number.isFinite(actor.manualStart) || actor.walkedAt === now ? {path: [], speed, until: now} : idle;
+  const path = [], nav = navigation(); let from = actor.hero;
+  for (const p of accepted.slice(0, 128)) {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !nav.clear(from, p)) break;
+    path.push({x: p.x, y: p.y}); from = p;
+  }
+  if (!path.length) return idle;
+  let until = Math.min(now + 500, room.endsAt);
+  if (b.fruit?.job) { if (!(b.fruit.job.impactAt > now)) return idle; until = Math.min(until, b.fruit.job.impactAt); }
+  for (const deadline of [b.fruit?.effects.horuSpeedUntil, b.fruit?.effects.altitudeUntil,
+    actor.hero.hanaStunUntil > actor.hero.hanaStunFrom ? actor.hero.hanaStunFrom : null])
+    if (Number.isFinite(deadline) && deadline * 1000 > now) until = Math.min(until, deadline * 1000);
+  return {path, speed, until};
+}
 function applyEffect(actor, key, value, prior, sourceId) {
   if (value === undefined) delete actor.control[key];
   else if (key === 'matoCharges' && Number.isFinite(prior) && value < prior) actor.control[key] = Math.max(0, positive(actor.control[key]) + value - prior);
@@ -226,6 +277,7 @@ function respawn(actor, nav, now) {
   actor.battle.autoRoute = null;
   actor.battle.warFormReady = false;
   actor.control = {};
+  actor.manualPath = []; delete actor.manualStart; actor.motionDiscontinuity = true;
   actor.metrics.pvpWounds = 0;
   actor.diedAt = null;
   actor.protectedUntil = now + R.policy.spawnProtectionSeconds * 1000;
@@ -235,7 +287,8 @@ function respawn(actor, nav, now) {
   actor.battle.events.push({type: 'respawn', seq: ++actor.battle.seq});
   actor.battle.events = actor.battle.events.slice(-24);
 }
-function tick(room, now, connected, nav, roll) {
+function tick(room, now, connected, nav, roll, elapsed = stepMs) {
+  const dt = elapsed / 1000;
   const actors = Object.values(room.actors);
   for (const a of actors) {
     a.connected = !!connected(a.id) && !a.leftAt;
@@ -244,8 +297,8 @@ function tick(room, now, connected, nav, roll) {
       a.battle.respawn = Math.max(0, (a.diedAt + R.policy.respawnSeconds * 1000 - now) / 1000);
       if (a.connected && !a.battle.respawn) respawn(a, nav, now);
     }
-    for (const key of ['slow', 'hakiDebuff', 'empRemaining', 'stunRemaining']) if (a.control[key] > 0) a.control[key] = Math.max(0, a.control[key] - stepMs / 1000);
-    for (const key of targetTimers) if (a.control[key]?.remaining > 0) a.control[key].remaining = Math.max(0, a.control[key].remaining - stepMs / 1000);
+    for (const key of ['slow', 'hakiDebuff', 'empRemaining', 'stunRemaining']) if (a.control[key] > 0) a.control[key] = Math.max(0, a.control[key] - dt);
+    for (const key of targetTimers) if (a.control[key]?.remaining > 0) a.control[key].remaining = Math.max(0, a.control[key].remaining - dt);
     syncHeroEffects(a);
     breakProtectionForAction(a);
   }
@@ -301,11 +354,20 @@ function tick(room, now, connected, nav, roll) {
     if (provoked?.until > now && b.mobs.some(m => m.id === provoked.targetId)) b.targetId = provoked.targetId;
     const allies = alive.filter(other => other.factionId === a.factionId && other.id !== a.id).map(other => ({id: other.id, b: {hp: views.get(other.id).hp}, hero: {...other.hero}, stats: {...contextualStats.get(other.id)}}));
     const ownAuto = b.auto;
-    if (a.control.talentControl?.remaining > 0 || a.control.rankAStunUntil > now / 1000) b.auto = false;
-    const slowed = a.control.slow > 0 || a.control.rankSIceSlowUntil > now / 1000;
-    const context = {...a, combatMode: 'pvp', stats: slowed ? {...a.stats, huntSpeed: a.stats.huntSpeed * 0.65} : a.stats,
-      now, dt: stepMs / 1000, nav, rng: roll, allies,
-      shared: {actorId: a.id, owns: () => false}, pvp: hooks(a, impacts)};
+    const cannotMove = immobilized(a, now), manual = !!a.manualPath?.length;
+    if (controlled(a, now) || attackBlocked(a, now)) {
+      b.auto = false;
+      const fruitJob = b.fruit?.job && !actionPolicy.cleansesControl(a.fruitId, String(b.fruit.job.key));
+      if (b.pending || b.skillJob || fruitJob) b.peerPoseFloor = b.seq;
+      b.pending = null; b.skillJob = null;
+      if (fruitJob) { b.fruit.job = null; b.fruit.castVisual = null; }
+    }
+    const context = movementContext({...a, combatMode: 'pvp', stats: a.stats,
+      now, dt, nav, rng: roll, allies, manualMovementDuringActions: true, manualPath: cannotMove ? [] : a.manualPath,
+      shared: {actorId: a.id, owns: () => false}, pvp: {...hooks(a, impacts),
+        // The manual route owns the whole tick, including arrival. Automatic
+        // attacks stay enabled, but cannot add chase or kiting movement.
+        position: () => manual || cannotMove}}, a, now);
     if (now >= (b.warHakiAt || 0)) {
       b.warHakiAt = now + 1000;
       if (b.haki?.unlocked) {
@@ -315,7 +377,20 @@ function tick(room, now, connected, nav, roll) {
       }
     }
     if (!b.warFormReady) { b.warFormReady = true; if (a.fruitId) E.fruitTransform(b, true, context); }
+    const ownedMotion = !!(b.fruit?.effects.genie || b.fruit?.effects.action || b.fruit?.effects.dash);
+    let expectedWalk = null;
+    if (b.fruit?.job && (b.fruit.job.impactAt ?? 0) <= now) {
+      expectedWalk = {x: a.hero.x, y: a.hero.y};
+      if (!ownedMotion && !(b.weeklyFrozenUntil > now) && context.manualPath?.length && now >= (a.manualStart || 0))
+        nav.follow(expectedWalk, context.manualPath.map(p => ({...p})), E.combatStats(b, context).moveSpeed, Math.min(dt, (now - (a.manualStart || 0)) / 1000));
+    }
     const result = E.step(b, context);
+    const dx = a.hero.x - priorHero.x, dy = a.hero.y - priorHero.y;
+    if (Math.hypot(dx, dy) > .01) {
+      a.hero.moving = 1; a.walkedAt = now;
+      if (ownedMotion || b.fruit?.effects.action || b.fruit?.effects.dash || expectedWalk && Math.hypot(a.hero.x - expectedWalk.x, a.hero.y - expectedWalk.y) > .01)
+        a.motionDiscontinuity = true;
+    }
     breakProtectionForAction(a);
     persistTargetEffects(room, [{...a.hero, id: a.id}], [{...priorHero, id: a.id}], now);
     b.auto = ownAuto;
@@ -387,7 +462,10 @@ function tick(room, now, connected, nav, roll) {
     const push = pushes.get(a.id);
     if (push && a.battle.hp > 0) {
       const next = {x: a.hero.x + push.x, y: a.hero.y + push.y};
-      if (nav.walkable(next.x, next.y) && nav.projectileClear(a.hero, next)) Object.assign(a.hero, next);
+      if (nav.walkable(next.x, next.y) && nav.projectileClear(a.hero, next)) {
+        if (Math.hypot(push.x, push.y) > .01) a.motionDiscontinuity = true;
+        Object.assign(a.hero, next);
+      }
     }
     combatStats(a, now);
     a.battle.mobs = [];
@@ -402,8 +480,9 @@ function step(room, end, connected = () => true, options = {}) {
   for (const actor of Object.values(room.actors)) {
     if (actor.battle.rulesHash !== E.rulesHash) E.upgradeBalance(actor.battle);
     combatStats(actor, room.tick);
+    if (until > room.tick) actor.motionDiscontinuity = false;
   }
-  while (room.tick + stepMs <= until) { room.tick += stepMs; tick(room, room.tick, connected, nav, roll); }
+  while (room.tick < until) { const elapsed = Math.min(stepMs, until - room.tick); room.tick += elapsed; tick(room, room.tick, connected, nav, roll, elapsed); }
   return room;
 }
-module.exports = {create, step, targets, persistTargetEffects, breakProtectionForAction, combatStats};
+module.exports = {create, step, targets, persistTargetEffects, breakProtectionForAction, combatStats, motion, controlled, immobilized, attackBlocked};

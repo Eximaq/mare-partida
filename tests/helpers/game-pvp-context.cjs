@@ -15,10 +15,12 @@ const helpers=['isGodValleyCombat','isDuelCombat','isOnlinePvpCombat','duelBlock
  'duelPeerTargets','drawDuelPeerEffects','drawDuelPeerProjectiles'].map(declaration).join('\n');
 // Extracted consumers share the production dispatch predicates and real duel
 // terms. Only absent online state defaults to an ordinary offline fixture.
-module.exports=function installGamePvp(scope){
+module.exports=function installGamePvp(scope,{movement=false}={}){
  if(!Object.hasOwn(scope,'ONLINE_GAME'))scope.ONLINE_GAME=null;
+ if(movement&&!Object.hasOwn(scope,'onlinePvpMovement'))scope.onlinePvpMovement=null;
  scope.GameDuel=GameDuel;
  if(!vm.isContext(scope))vm.createContext(scope);
  vm.runInContext(helpers,scope,{filename:'game-pvp-helpers.js'});
+ if(movement)vm.runInContext(['onlinePvpMovementContext','flushOnlinePvpMovement'].map(declaration).join('\n'),scope,{filename:'game-pvp-movement-helpers.js'});
  return scope;
 };

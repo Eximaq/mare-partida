@@ -46,6 +46,13 @@ import { mutateCombat } from "./combat.js";
 
 import {allocateAttributes,configureAttributeBuild,distributeAttributes,readAttributes,resetAttributes} from "./attributes.js";
 
+export function commandRatePolicy(action:string,social:boolean,duelRoom:string|null,godValleyRoom:string|null){
+  const duel=!!duelRoom||action==='duel.execute';
+  const godValley=!duel&&!social&&!!godValleyRoom&&['world.move','world.stop','battle.auto','battle.target','battle.skill',
+    'fruit.cast','fruit.transform','fruit.move','haki.toggle','haki.cast'].includes(action);
+  return {limit:duel||godValley?360:60,duel,godValley};
+}
+
 // Caller holds the account and character locks after authenticating and checking ownership.
 export async function executeCharacterCommand(
   client: PoolClient, characterId: string, sessionId: string, input: CharacterCommand,
@@ -73,7 +80,7 @@ export async function executeCharacterCommand(
   }
   const duelRoom=await assertDuelAllowed(client,characterId,input.action,input.payload);
   await assertKingdomWarAllowed(client,characterId,input.action);
-  await assertGodValleyAllowed(client,characterId,input.action);
+  const godValleyRoom=await assertGodValleyAllowed(client,characterId,input.action);
   await assertColiseuAllowed(client,characterId,input.action);
   const cosmetic=isCosmeticCommand(input);
   const party=social?null:await lockParty(client,characterId);
@@ -82,10 +89,13 @@ export async function executeCharacterCommand(
   let state = await readCharacterState(client, characterId);
   if (!social && state.version !== input.expectedVersion) throw new AuthFault(409, "state_version_conflict");
   // Keep immutable receipts for replay; bound request rate, not a player's lifetime.
+  // Realtime walking/steering has its own bounded arena budget. Its receipts
+  // cannot exhaust ordinary actions after the player returns to exploration.
+  const rate=commandRatePolicy(input.action,social,duelRoom,godValleyRoom);
   const budget = (await client.query<{recent:number}>(
-    "SELECT count(*)::int AS recent FROM mare_game.character_commands WHERE character_id=$1 AND created_at>clock_timestamp()-interval '60 seconds' AND result->>'action' NOT IN ('battle.reward','war.reward') AND ((result->>'action') ~ '^(friend|contact|message|mail|trade|market)[.]')=$2 AND (result ? 'duel')=$3",[characterId,social,!!duelRoom||input.action==='duel.execute']
+    "SELECT count(*)::int AS recent FROM mare_game.character_commands WHERE character_id=$1 AND created_at>clock_timestamp()-interval '60 seconds' AND result->>'action' NOT IN ('battle.reward','war.reward') AND ((result->>'action') ~ '^(friend|contact|message|mail|trade|market)[.]')=$2 AND (result ? 'duel')=$3 AND (COALESCE(result#>>'{godValley,eventId}','')<>'' AND (result->>'action') ~ '^(world|battle|fruit|haki)[.]')=$4",[characterId,social,rate.duel,rate.godValley]
   )).rows[0]!;
-  if (budget.recent >= (duelRoom||input.action==='duel.execute'?360:60)) throw new AuthFault(429, "command_rate_limited");
+  if (budget.recent >= rate.limit) throw new AuthFault(429, "command_rate_limited");
   if(party&&['prison.prepare','prison.enter'].includes(input.action))throw new AuthFault(409,'party_prison_individual');
   if(party&&['world.travel','world.return','dungeon.enter'].includes(input.action)){
    const b=await readBattle(client,characterId);if(b?.partyInstanceId||input.action==='dungeon.enter')throw new AuthFault(409,'party_collective_navigation_required');
@@ -97,6 +107,7 @@ export async function executeCharacterCommand(
   if(input.action==='godValley.execute'){godValley=await executeGodValley(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   const duelHandled=await mutateDuelCombat(client,characterId,input,state);
   const valleyHandled=duelHandled||await mutateGodValleyCombat(client,characterId,input,state);
+  if(rate.godValley&&godValleyRoom&&valleyHandled)godValley={eventId:godValleyRoom};
   if(valleyHandled)state=await readCharacterState(client,characterId);
   if(weekly){
    const room=await weeklyRoom(client,weekly);

@@ -82,9 +82,19 @@ function step(match,end,disconnectAt,roll=rng,options={}){
     const active=actors.filter(a=>a.hp>0);
     if(!active.some(a=>a.side==='attack')||!active.some(a=>a.side==='defend'))return;
     const contextualStats=new Map(active.map(a=>[a.id,combatStats(a,now)]));
-    const views=new Map(active.map(a=>[a.id,target(a,contextualStats.get(a.id))])), impacts=new Map(), heals=new Map(), pushes=new Map(), effects=[];
+    const ownControls=options.controlEffect?new Map():null;
+    if(ownControls)for(const actor of active){
+      const snapshot=new Map(),hero=actor.hero;
+      for(const key of new Set([...Object.keys(hero),...Object.keys(actor.control)]))if(options.controlEffect(key)){
+        if(Object.hasOwn(actor.control,key))hero[key]=structuredClone(actor.control[key]);else delete hero[key];
+        snapshot.set(key,JSON.stringify(hero[key]));
+      }
+      ownControls.set(actor.id,snapshot);
+    }
+    const views=new Map(active.map(a=>[a.id,target(a,contextualStats.get(a.id))])), impacts=new Map(), heals=new Map(), pushes=new Map(), effects=[],selfEffects=[];
     for(const actor of active){
       const {battle,hero}=actor;
+      const ownControl=ownControls?.get(actor.id);
       hero.moving=0;hero.talentControl=actor.control.talentControl;
       battle.mobs=active.filter(a=>a.side!==actor.side).map(a=>structuredClone(views.get(a.id)));
       const provoked=actor.control.partyTaunt;
@@ -111,7 +121,10 @@ function step(match,end,disconnectAt,roll=rng,options={}){
       const stats=slowed?{...actor.stats,huntSpeed:actor.stats.huntSpeed*.65}:actor.stats;
       const blocked=actor.control.talentControl?.remaining>0||actor.control.rankAStunUntil>now/1000;
       battle.auto=!blocked;
-      E.step(battle,{...actor,combatMode:'pvp',stats,now,dt:.05,nav,rng:roll,allies,shared:{actorId:actor.id,owns:()=>false},pvp:{hit}});
+      E.step(battle,{...actor,combatMode:'pvp',stats,now,dt:.05,nav,rng:roll,allies,shared:{actorId:actor.id,owns:()=>false},
+        pvp:{hit,...(options.position?{position:state=>options.position({...state,actor})}:{})}});
+      if(ownControl)for(const key of new Set([...ownControl.keys(),...Object.keys(hero)]))if(options.controlEffect(key)&&JSON.stringify(hero[key])!==ownControl.get(key))
+        selfEffects.push({id:actor.id,key,present:Object.hasOwn(hero,key),value:hero[key]});
       for(const ally of allies){
         const prior=views.get(ally.id),saved=heals.get(ally.id)||0;
         const healed=Math.min(ally.b.hp-prior.hp,prior.maxHP-prior.hp-saved);
@@ -120,12 +133,18 @@ function step(match,end,disconnectAt,roll=rng,options={}){
       for(const m of battle.mobs){
         const prior=views.get(m.id);
         if(m.x!==prior.x||m.y!==prior.y){const p=pushes.get(m.id)??{x:0,y:0};pushes.set(m.id,{x:p.x+m.x-prior.x,y:p.y+m.y-prior.y});}
-        for(const key of Object.keys(m))if(effectNames.test(key)&&JSON.stringify(m[key])!==JSON.stringify(prior[key])){effects.push({id:m.id,key,value:m[key]});if(m[key])record(actor.id,'support');}
+        for(const key of Object.keys(m))if((effectNames.test(key)||options.controlEffect?.(key))&&JSON.stringify(m[key])!==JSON.stringify(prior[key])){effects.push({id:m.id,key,value:m[key]});if(m[key])record(actor.id,'support');}
       }
     }
     for(const {id,key,value}of effects){
       const control=match.actors[id].control;
       control[key]=typeof value==='number'&&value>0?Math.max(control[key]||0,value):value;
+    }
+    // An opted-in self cleanse resolves after incoming controls in this tick.
+    // Preserve explicit zero/false and deletion instead of restoring stale roots.
+    for(const {id,key,present,value}of selfEffects){
+      const control=match.actors[id].control;
+      if(present)control[key]=value;else delete control[key];
     }
     const counters=new Map();
     function damage(actor,incoming,hit){
@@ -148,6 +167,7 @@ function step(match,end,disconnectAt,roll=rng,options={}){
       }
       combatStats(actor,now);battle.mobs=[];
     }
+    options.afterStep?.({actors:active,previous:views,nav,now});
   }
 }
 module.exports={checkArena,create,step,combatStats};

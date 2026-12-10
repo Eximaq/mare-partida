@@ -4,6 +4,7 @@ const {randomInt}=require('node:crypto');
 const layout=require('./dressrosa-colosseum-map-data.js');
 const {indexedNavigation}=require('./server-navigation.cjs');
 const engine=require('./kingdom-war-combat.cjs');
+const tactics=require('./coliseu-ai.cjs');
 const {policy}=require('./coliseu-rules.js');
 let arena;
 function navigation(){
@@ -58,7 +59,8 @@ function simulate(challengerId,defenderId,inputs,options={}){
  }
  capture();
  while(match.tick-startedAt<policy.durationMs&&actors[challengerId].hp>0&&actors[defenderId].hp>0){
-  engine.step(match,Math.min(startedAt+policy.durationMs,match.tick+policy.frameMs),()=>Infinity,roll,{navigation:nav});
+  engine.step(match,Math.min(startedAt+policy.durationMs,match.tick+policy.frameMs),()=>Infinity,roll,
+   {navigation:nav,position:tactics.position,afterStep:tactics.separate,controlEffect:tactics.controlEffect});
   capture();
  }
  const alive=Object.values(actors).filter(a=>a.hp>0),winnerId=alive.length===1?alive[0].id:null;

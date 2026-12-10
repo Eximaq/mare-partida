@@ -254,8 +254,12 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
- // Inventory limits and level-gated gear are derived from current owned items.
- // Resume main #507 without resetting live health, hunts or pending actions.
+ // Exact current main and the published manual-duel branch keep their live
+ // resources and pending actions when receiving the realtime PvP adapters.
+ if(['f714d6ebd9c37b9767839c0c98268559a611824e888501282342bd7ca9ac3518',
+  '147a3dc36320981b0faebda8d1e98e2839ec3a80c6f30c091a0ad63aea20766d'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
+ // Ranked positioning is opt-in. Preserve all live PvE and other PvP state
+ // from the exact main release preceding the new optional movement hook.
  if(b.rulesHash==='018214cd6b065b8c5f1a03111b3ed7ee18821c441ea8a53e6734d7affc1795aa'){b.rulesHash=rulesHash;return;}
  // The approved regional event appends catalog entries and a separate arena.
  // Existing encounters retain HP, timers, identities and reward receipts.
@@ -708,6 +712,10 @@ function step(b,c){
  for(const impact of c.pvp?.impacts||[])if(Number.isFinite(impact.amount)&&impact.amount>0)damage(impact.source,1,{physical:impact.physical},impact.amount);
  while(left>1e-9){const dt=Math.min(.05,left);left-=dt;now+=dt*1000;H.tick(hakiGame(b),b.hakiRuntime,dt,{alive:b.hp>0,inHunt:!!b.area});stats=combatStats(b,{...c,now},rt);b.hp=Math.min(b.hp,stats.maxHP);b.energy=Math.min(b.energy,stats.maxEnergy);
   retainBasicCadence(b,c,stats,now);
+  // Manual duels separate locomotion from attack recovery. Authored dashes,
+  // summons and teleports still own their entire tick, including its last frame.
+  const freeMovement=c.manualMovementDuringActions===true,
+   priorMotion=freeMovement?{x:hero.x,y:hero.y,owned:!!(b.fruit?.effects.genie||b.fruit?.effects.action||b.fruit?.effects.dash)}:null;
   fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount*(1+(c.skillBonus||0)),now,0,wear,undefined,{source:'fruit',fruitId:b.fruit?.id}),heal:(amount)=>heal(amount,true,'fruit'),passiveHeal:amount=>c.pvp?.healed?.(amount,{reason:'regen'}),effect:data=>event(b,'fruit',{at:now,...data})});
   actions(TC.tick(rt,dt,c.pvp?.talentTargets?c.pvp.talentTargets(enemies()):c.shared?enemies().filter(c.shared.owns):enemies()));
   if(b.hp>0)actions(U.tick(g,rt.ultimate,dt,{hero,stats,inCombat:!!b.area&&(rt.combatRemaining>0||!!target(b)),inHunt:!!b.area,enemies:enemies(),statusTargets:b.chroniclesInstanceId&&c.shared?enemies().filter(c.shared.owns):enemies(),clear,move:(m,dx,dy)=>{const p={x:m.x+dx,y:m.y+dy},n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=1;i<=n;i++)if(!nav.walkable(m.x+dx*i/n,m.y+dy*i/n))return;if(clear(m,p))Object.assign(m,p);}}));
@@ -716,7 +724,10 @@ function step(b,c){
   else if(b.hp<=0){b.respawn=Math.max(0,b.respawn-dt);if(b.respawn<=1e-8){b.respawn=0;b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(c.shared){Object.assign(hero,nav.map.spawn);}else if(b.prison){const m=b.mobs[0],auto=b.auto;enterPrison(b,b.prison.spec,stats,hero,{id:m.id,stolen:m.talentStolen||0});b.auto=auto;rt=talents.load(b);}else if(b.dungeon){const m=b.mobs[0],auto=b.auto;enterDungeon(b,b.dungeon.id,b.dungeon.record,stats,hero,{stolen:m?.talentStolen||0});b.auto=auto;rt=talents.load(b);}else Object.assign(hero,nav.map.spawn);b.targetId=null;event(b,'respawn');}}
   else{const flat=(stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0);const regeneration=dt*(flat*(1+(stats.healingReceivedPercent||0))+(stats.vitalityHealthRegen||0)),nominalAmount=dt*(flat+(stats.vitalityHealthRegen||0));heal(regeneration,true,'regen',{dt,nominalAmount});b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);}
   if(!c.shared)populate(b,now,rng,hero);
-  if(!(b.weeklyFrozenUntil>now)&&!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&!b.fruit?.job&&!b.fruit?.effects.genie&&!b.fruit?.effects.action&&!b.fruit?.effects.dash&&c.manualPath?.length&&b.hp>0&&now>=(c.manualStart||0))nav.follow(hero,c.manualPath,stats.moveSpeed,Math.min(dt,(now-(c.manualStart||0))/1000));
+  const actionAllowsMovement=freeMovement||!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&!b.fruit?.job,
+   movementOwned=b.fruit?.effects.genie||b.fruit?.effects.action||b.fruit?.effects.dash||
+    freeMovement&&(priorMotion.owned||hero.x!==priorMotion.x||hero.y!==priorMotion.y);
+  if(!(b.weeklyFrozenUntil>now)&&actionAllowsMovement&&!movementOwned&&c.manualPath?.length&&b.hp>0&&now>=(c.manualStart||0))nav.follow(hero,c.manualPath,stats.moveSpeed,Math.min(dt,(now-(c.manualStart||0))/1000));
   const fruitBusy=!!(b.fruit?.job||b.fruit?.effects.action||b.fruit?.effects.dash||b.fruit?.effects.jikiCharge||b.fruit?.effects.genie);if(fruitBusy){b.pending=null;b.skillJob=null;}
   let m=target(b);
   if(b.auto&&b.hp>0&&b.area&&!b.fruit?.effects.action&&!b.fruit?.effects.dash&&!b.fruit?.effects.jikiCharge&&b.autoSkills&&!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&now>=(b.nextSkillDecision||0)){
@@ -738,10 +749,11 @@ function step(b,c){
   if(b.auto&&b.hp>0&&b.area&&!fruitBusy){
    if(!m){m=b.mobs.filter(m=>live(m)&&!(b.unreachableUntil?.[m.id]>now)).sort((a,z)=>distance(hero,a)-distance(hero,z))[0];b.targetId=m?.id??null;}
    const actionLocked=!!(b.pending||b.skillJob||b.fruit?.job||(b.actionLockUntil||0)>now);
+   const positioned=!!m&&c.pvp?.position?.({battle:b,hero,target:m,stats,nav,now,dt,actionLocked})===true;
    const warningDanger=(w,p)=>Array.isArray(w.shapes)?w.shapes.some(shape=>require('./chronicles-battle.cjs').contains(shape,p)):hunt.danger(w,p);
    const warnings=b.mobs.filter(live).map(m=>m.telegraph).filter(Boolean),danger=warnings.some(w=>warningDanger(w,hero));
-   if(!actionLocked&&danger){let goal;for(const r of [90,170,240]){for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:hero.x+Math.cos(a)*r,y:hero.y+Math.sin(a)*r};if(nav.walkable(p.x,p.y)&&!warnings.some(w=>warningDanger(w,p))){goal=p;break;}}if(goal)break;}if(goal)move(hero,goal,stats.huntSpeed,dt,nav);}
-   else if(m&&!actionLocked&&(distance(hero,m)>stats.range-8||!clear(hero,m))){
+   if(!positioned&&!actionLocked&&danger){let goal;for(const r of [90,170,240]){for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:hero.x+Math.cos(a)*r,y:hero.y+Math.sin(a)*r};if(nav.walkable(p.x,p.y)&&!warnings.some(w=>warningDanger(w,p))){goal=p;break;}}if(goal)break;}if(goal)move(hero,goal,stats.huntSpeed,dt,nav);}
+   else if(!positioned&&m&&!actionLocked&&(distance(hero,m)>stats.range-8||!clear(hero,m))){
     if(b.autoRoute?.target!==m.id||distance(b.autoRoute.goal,m)>20||!b.autoRoute.path.length)b.autoRoute={target:m.id,goal:{x:m.x,y:m.y},path:nav.path(hero,m)};
     const {path}=b.autoRoute,previous={x:hero.x,y:hero.y};
     if(path.length&&!(b.weeklyFrozenUntil>now))nav.follow(hero,path,stats.huntSpeed,dt);
@@ -749,7 +761,7 @@ function step(b,c){
     if(hero.moving)face(hero,{x:hero.x*2-previous.x,y:hero.y*2-previous.y});
     else{b.autoRoute=null;b.unreachableUntil??={};for(const id of Object.keys(b.unreachableUntil))if(b.unreachableUntil[id]<=now)delete b.unreachableUntil[id];b.unreachableUntil[m.id]=now+5000;b.targetId=null;m=null;}
    }
-   else if(m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<classBalance.kiteDistance(stats,m,c)){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
+   else if(!positioned&&m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<classBalance.kiteDistance(stats,m,c)){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
    if(m&&!actionLocked&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){
     const duration=attributes.basicAttackInterval(stats.speed),pvp=classBalance.isPvp(c),readyAt=b.pvpBasicCadence?.readyAt;
     // Preserve at most the last substep's remainder for uninterrupted PvP

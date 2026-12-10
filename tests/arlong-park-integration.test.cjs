@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -55,7 +55,7 @@ function fixture({present=true,state='ready',mapId='arlong'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(present)box.MareArlongPark=renderer;
-  installGamePvp(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),

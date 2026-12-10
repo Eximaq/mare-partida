@@ -100,6 +100,8 @@ for(const allowed of [false,true])test('potion terms '+allowed+' control automat
  f.a.battle.hp=100;f.a.battle.energy=1;f.step(50);
  assert.equal(f.a.consumedPotions.health,allowed?1:0);assert.equal(f.a.battle.hp,allowed?2600:100);
  assert.equal(f.a.potions,1,'input stock is not decremented a second time');f.step(3000);
+ assert.equal(f.a.consumedPotions.energy,0,'mana waits for the shared nine-second potion cooldown');
+ f.step(5000);f.step(1000);
  assert.equal(f.a.consumedPotions.health,allowed?1:0);assert.equal(f.a.consumedPotions.energy,allowed?1:0);
  assert.equal(D.context(f.match,'a',f.match.tick).potions,0);assert.equal(f.a.battle.auto,false);
 });
@@ -137,4 +139,93 @@ test('a projectile reflected into a frozen caster consumes its frozen state only
  for(let i=0;i<10&&f.a.control.rankSFreezeUntil>0;i++)f.step(50);
  assert.equal(f.a.control.rankSFreezeUntil,0);const hp=f.a.hp;assert.ok(hp<10000);
  f.step(1000);assert.equal(f.a.hp,hp,'already-consumed freeze cannot burst on a later tick');
+});
+
+function walkingFixture(options){
+ const f=fixture(options);f.a.stats.moveSpeed=f.a.baseStats.moveSpeed=120;return f;
+}
+test('a manual strike keeps the selected destination and walks during its wind-up',()=>{
+ const f=walkingFixture(),origin={...f.a.hero};
+ assert.deepEqual(f.act('world.move',{x:origin.x,y:origin.y+150}),{ok:true});
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});
+ f.step(100);
+ assert.equal(f.a.hero.y,origin.y+12,'120 pixels/second must continue during the attack');
+ assert.equal(f.a.hero.moving,1);assert.ok(f.a.battle.pending);assert.equal(f.b.hp,10000);
+ const destination=f.a.manualPath.at(-1);assert.deepEqual([destination.x,destination.y],[origin.x,origin.y+150]);
+});
+for(const kind of ['basic','class','fruit'])test('a moving duel '+kind+' accepts redirection without bypassing its cooldown or impact',()=>{
+ const f=walkingFixture({fruitId:kind==='fruit'?'akuma_mera_mera':null}),origin={...f.a.hero};
+ f.act('battle.target',{targetId:'b'});
+ const command=kind==='basic'?['duel.execute',{op:'attack',targetId:'b'}]:kind==='class'?['battle.skill',{index:0}]:['fruit.cast',{key:'1'}];
+ assert.deepEqual(f.act(...command),{ok:true});const energy=f.a.battle.energy;
+ assert.deepEqual(f.act('world.move',{x:origin.x,y:origin.y+150}),{ok:true});f.step(100);
+ assert.equal(f.a.hero.y,origin.y+12);assert.equal(f.b.hp,10000);
+ assert.deepEqual(f.act('world.move',{x:origin.x,y:origin.y-150}),{ok:true});f.step(100);
+ assert.equal(f.a.hero.y,origin.y);assert.ok(f.act(...command).error,'walking cannot reset the active action');
+ assert.equal(f.a.battle.energy,energy);assert.equal(f.a.battle.auto,false);assert.equal(f.a.battle.autoSkills,false);
+ f.step(1200);assert.ok(f.b.hp<10000,'the accepted action still resolves against an in-range target');
+});
+test('movement continues through a fruit recovery without replaying damage or resetting its cooldown',()=>{
+ const f=walkingFixture({fruitId:'akuma_mera_mera'}),origin={...f.a.hero};
+ f.act('battle.target',{targetId:'b'});assert.deepEqual(f.act('fruit.cast',{key:'1'}),{ok:true});
+ f.step(300);assert.equal(f.a.battle.fruit.job,null);assert.ok(f.a.battle.actionLockUntil>f.match.tick);
+ const cooldowns=structuredClone(f.a.battle.fruit.cooldowns),energy=f.a.battle.energy;
+ f.act('world.move',{x:origin.x,y:origin.y+100});f.step(100);
+ assert.equal(f.a.hero.y,origin.y+12);assert.deepEqual(f.a.battle.fruit.cooldowns,cooldowns);
+ assert.equal(f.a.battle.energy,energy);assert.ok(f.act('fruit.cast',{key:'1'}).error);
+ assert.equal(f.a.battle.events.filter(e=>e.type==='fruitPose').length,1);
+});
+test('both duel participants move during simultaneous attacks without waiting for each other',()=>{
+ const f=walkingFixture(),a={...f.a.hero},b={...f.b.hero};f.b.stats.moveSpeed=f.b.baseStats.moveSpeed=120;
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'a'},'b'),{ok:true});
+ f.act('world.move',{x:a.x,y:a.y+100});f.act('world.move',{x:b.x,y:b.y+100},'b');f.step(100);
+ assert.equal(f.a.hero.y,a.y+12);assert.equal(f.b.hero.y,b.y+12);
+ assert.ok(f.a.battle.pending);assert.ok(f.b.battle.pending);assert.equal(f.a.hp,10000);assert.equal(f.b.hp,10000);
+});
+test('manual stop halts walking while the accepted strike resolves once',()=>{
+ const f=walkingFixture(),origin={...f.a.hero};f.act('duel.execute',{op:'attack',targetId:'b'});
+ f.act('world.move',{x:origin.x,y:origin.y+150});f.step(100);assert.equal(f.a.hero.y,origin.y+12);
+ assert.deepEqual(f.act('world.stop'),{ok:true});f.step(700);
+ assert.equal(f.a.hero.y,origin.y+12);assert.equal(f.a.hero.moving,0);assert.equal(f.b.hp,9899);
+ assert.equal(f.a.battle.events.filter(e=>e.type==='damage').length,1);
+});
+test('leaving melee range while winding up does not create a remote hit',()=>{
+ const f=walkingFixture({gap:40});f.a.stats.range=f.a.baseStats.range=45;
+ const origin={...f.a.hero};f.act('duel.execute',{op:'attack',targetId:'b'});
+ f.act('world.move',{x:origin.x-150,y:origin.y});f.step(600);
+ assert.equal(f.a.hero.x,origin.x-72);assert.equal(f.b.hp,10000);
+ assert.equal(f.a.battle.events.some(e=>e.type==='damage'),false);
+});
+for(const control of ['root','stun','freeze'])test('a duel '+control+' still stops an existing walking command during a strike',()=>{
+ const f=walkingFixture(),origin={...f.a.hero};f.act('duel.execute',{op:'attack',targetId:'b'});
+ f.act('world.move',{x:origin.x,y:origin.y+150});f.step(100);assert.equal(f.a.hero.y,origin.y+12);
+ f.a.control[control==='root'?'rootUntil':control==='stun'?'stunUntil':'frozenUntil']=f.match.tick+300;
+ f.step(200);assert.equal(f.a.hero.y,origin.y+12);
+ assert.ok(f.act('world.move',{x:origin.x,y:origin.y-150}).error);
+ f.step(150);assert.ok(f.a.hero.y>origin.y+12,'the retained destination resumes after control expires');
+});
+test('a fruit dash owns the whole finishing tick and cannot add a second walk step',()=>{
+ const f=walkingFixture({fruitId:'akuma_uma_uma',gap:1000}),origin={...f.a.hero};
+ assert.deepEqual(f.act('fruit.transform',{enabled:true}),{ok:true});
+ f.act('battle.target',{targetId:'b'});f.act('world.move',{x:origin.x,y:origin.y+200});
+ assert.deepEqual(f.act('fruit.cast',{key:'2'}),{ok:true});f.step(350);
+ assert.equal(f.a.battle.fruit.effects.dash,undefined);
+ assert.equal(f.a.hero.x,origin.x+256,'the authored dash travels exactly its own distance');
+ assert.equal(f.a.hero.y,origin.y,'normal walking cannot be added on the dash completion tick');
+ f.step(50);assert.ok(f.a.hero.y>origin.y,'the queued destination resumes on the next tick');
+});
+test('the shared engine retains its original attack movement lock outside manual duels',()=>{
+ const f=walkingFixture(),origin={...f.a.hero};f.act('duel.execute',{op:'attack',targetId:'b'});
+ f.act('world.move',{x:origin.x,y:origin.y+150});const c=D.context(f.match,'a',f.match.tick+100);
+ delete c.manualMovementDuringActions;
+ E.step(f.a.battle,{...c,dt:.1,rng:()=>.5});
+ assert.equal(f.a.hero.y,origin.y);assert.ok(f.a.battle.pending);assert.ok(f.a.manualPath.length);
+});
+test('a stationary Jiki charge retains its existing ability to walk without releasing the charge',()=>{
+ const f=walkingFixture({fruitId:'akuma_jiki_jiki'}),origin={...f.a.hero};
+ f.act('battle.target',{targetId:'b'});assert.deepEqual(f.act('fruit.cast',{key:'1'}),{ok:true});f.step(600);
+ assert.ok(f.a.battle.fruit.effects.jikiCharge);
+ f.act('world.move',{x:origin.x,y:origin.y+100});f.step(100);
+ assert.equal(f.a.hero.y,origin.y+12);assert.ok(f.a.battle.fruit.effects.jikiCharge);
 });

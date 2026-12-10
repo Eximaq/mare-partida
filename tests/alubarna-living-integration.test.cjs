@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
@@ -75,7 +75,7 @@ function gameFunction(name){
   assert(end>=0,'game function '+name+' has a complete body');
   return tail.slice(0,end+4).trim();
 }
-function invoke(name,scope,args=[]){installGamePvp(scope);return vm.runInNewContext('('+gameFunction(name)+')',scope,{filename:'game.js:'+name})(...args);}
+function invoke(name,scope,args=[]){installGameRender(scope);return vm.runInNewContext('('+gameFunction(name)+')',scope,{filename:'game.js:'+name})(...args);}
 function fixture(id){
   require('../world-system.js');
   const trace=[],ctx={save(){},restore(){},fillRect(){},drawImage(){}},camera={x:50,y:60,begin(){}};

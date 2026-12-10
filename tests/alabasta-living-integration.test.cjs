@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {createCanvas}=require('@napi-rs/canvas');
@@ -7,7 +7,7 @@ const ROOT=path.resolve(__dirname,'..');
 const gameSource=fs.readFileSync(path.join(ROOT,'game.js'),'utf8');
 const depthSource=fs.readFileSync(path.join(ROOT,'world-depth.js'),'utf8');
 function gameFunction(name,scope){
-  installGamePvp(scope);
+  installGameRender(scope);
   const start=gameSource.indexOf('  function '+name+'('),end=gameSource.indexOf('\n  }',start)+4;
   assert(start>=0,'real game function '+name);
   return vm.runInNewContext('('+gameSource.slice(start,end)+')',scope);

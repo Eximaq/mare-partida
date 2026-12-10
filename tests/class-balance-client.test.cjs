@@ -46,7 +46,8 @@ function fixture(classId){
     killMob(){throw Error('fixture target must survive');},toast(){},syncBasicAttackVisual(){},
     lobby96:{projectileOrigin:()=>null},launchCombatProjectile:(_kind,_from,_to,impact)=>impact(),
     rand:(min,max)=>(min+max)/2,Math:Object.assign(Object.create(Math),{random:()=>.5})};
-  vm.runInNewContext(functions.join('\n'),box);
+  require('./helpers/game-pvp-context.cjs')(box);
+  vm.runInContext(functions.join('\n'),box);
   return {box,fighter,game,mob,session};
 }
 

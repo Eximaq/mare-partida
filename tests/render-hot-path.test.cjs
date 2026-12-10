@@ -78,6 +78,7 @@ test('an interrupted online NPC approach replans once after the server stops and
   lobbyAction:npc,lobbyDestination:destination,activateNPC:a=>opened.push(a),
   onlineWorldCommand:(...args)=>moves.push(args),
  });
+ require('./helpers/game-pvp-context.cjs')(c,{movement:true});
  vm.runInContext(fn('tickOnlineWorld'),c);
  vm.runInContext('tickOnlineWorld()',c);
  assert.deepEqual(moves,[]);
@@ -102,6 +103,7 @@ test('busy/control notifications retain status without reprojecting unchanged se
   MareHudTelemetry:{syncRewards(){}},MareCharacterAppearance:require('../character-appearance.js'),MareAkuma:{itemData:()=>null},notifyCompletedMissions(){},onlineEncounterId:null,ONLINE_GAME:{data:{online:{state:{version:1,gold:'8'},battle:{},combat:{}}},available:true,controlled:true},onlineProjectionSnapshot:null,
   MareOnlineGameUI:{project(g){projections++;return g;}},applyOnlineEquipment(){},syncOnlineWorld(){},syncOnlineBattle(){},updateUI(){updates++;},scene:'lobby',currentPanel:null,onlineInventoryStamp:null,
   $:id=>nodes[id]??=( {} )});
+ require('./helpers/game-pvp-context.cjs')(c,{movement:true});
  vm.runInContext(fn('syncOnlineGame'),c);for(let i=0;i<4;i++){c.ONLINE_GAME.busy=!!(i%2);vm.runInContext('syncOnlineGame()',c);}
  assert.equal(projections,1);assert.equal(updates,1);
  c.ONLINE_GAME.available=false;vm.runInContext('syncOnlineGame()',c);assert.equal(nodes.combatState.textContent,'CONEXÃO INTERROMPIDA');

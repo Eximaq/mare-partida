@@ -66,7 +66,7 @@ function fixture({present=true,state='ready',mapId='sabaody-01'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(present)box.MareSabaodyLiving=renderer;
-  require('./helpers/game-pvp-context.cjs')(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
+  require('./helpers/game-render-context.cjs')(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{
     MareLateArchipelago:{worlds:late,has:id=>Object.hasOwn(late,id),prepare:id=>requests.push('late-map:'+id)},
     MareSpriteCombatV2:{preload:type=>requests.push('monster:'+type)},
