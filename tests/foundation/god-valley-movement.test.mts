@@ -59,11 +59,12 @@ test('redirecting God Valley movement preserves the accepted attack, cooldown an
  assert.equal(f.a.battle.auto,false);assert.equal(f.a.autoEnabled,false);assert.equal(f.a.battle.targetId,f.b.id);
 });
 
-test('targeting preserves manual travel and cannot add automatic chase movement in the same frame',async()=>{
+test('clicking a hostile player replaces the old route and immediately pursues that player',async()=>{
  const f=fixture();const start={x:f.a.hero.x,y:f.a.hero.y};f.walk();Object.assign(f.b.hero,{x:start.x,y:start.y+350});
- const route=structuredClone(f.a.manualPath);await f.act('battle.target',{targetId:f.b.id});
- assert.deepEqual(structuredClone(f.a.manualPath),route);assert.equal(f.a.battle.auto,true);assert.equal(f.a.autoEnabled,true);
- f.step(100);near(f.a.hero.x-start.x,12);near(f.a.hero.y,start.y);
+ await f.act('battle.target',{targetId:f.b.id});
+ assert.equal(f.a.manualPath.length,0);assert.equal(f.a.battle.auto,true);assert.equal(f.a.autoEnabled,true);
+ assert.ok(f.worlds.get(f.a.id).path.length,'the accepted click already exposes its server route');
+ f.step(100);near(f.a.hero.x,start.x);near(f.a.hero.y-start.y,9);
 });
 
 test('God Valley class and fruit casts preserve free travel without resetting their costs',async()=>{
@@ -126,11 +127,20 @@ test('controlled, disconnected and respawning God Valley players have no movemen
  }
 });
 
-test('manual arrival owns its final tick and preserves the selected automatic pursuit for the next tick',async()=>{
+test('a new manual route after targeting owns its final tick before automatic pursuit resumes',async()=>{
  const f=fixture();Object.assign(f.b.hero,{x:1603,y:1800});f.walk(f.a,{x:1603,y:1500});
- await f.act('battle.target',{targetId:f.b.id});f.step(50);near(f.a.hero.x,1603);near(f.a.hero.y,1500);
+ await f.act('battle.target',{targetId:f.b.id});f.walk(f.a,{x:1603,y:1500});f.step(50);near(f.a.hero.x,1603);near(f.a.hero.y,1500);
  assert.equal(f.a.manualPath.length,0);assert.equal(f.a.battle.auto,true);
  f.step(50);near(Math.hypot(f.a.hero.x-1603,f.a.hero.y-1500),4.5);
+});
+
+test('a command catch-up publishes every affected actor once and saves the final God Valley room once',async()=>{
+ const f=fixture();f.walk();f.walk(f.b);f.now+=125;
+ await f.act('world.move',{x:f.a.hero.x+15,y:f.a.hero.y+200});
+ assert.equal(f.saves.length,1);assert.equal(f.worlds.size,20);
+ assert.equal(f.queries.filter((sql:string)=>sql.startsWith('UPDATE mare_game.character_battles b')).length,1);
+ assert.equal(f.queries.filter((sql:string)=>sql.startsWith('UPDATE mare_game.character_world w')).length,1);
+ near(f.worlds.get(f.b.id).position.x,1650);
 });
 
 test('manual and automatic snapshots use the same debuff speed as their authoritative tick',async()=>{

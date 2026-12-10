@@ -8,6 +8,7 @@ import {authDatabase} from './auth-support.mjs';
 import {createHttpServer} from '../../apps/game-server/src/http.js';
 import {createAuthHandler} from '../../apps/game-server/src/auth/routes.js';
 import {AuthService} from '../../apps/game-server/src/auth/service.js';
+import {characterCommandResultSchema} from '@mare/shared';
 
 async function actor(f:any,classId='sword'){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
@@ -35,6 +36,57 @@ async function start(f:any,a:any,b:any,rules={allowPotions:true,allowAkuma:true}
  assert.equal(await tickDuels(f.pool),1);
  assert.equal((await a.read()).duel.arena.phase,'active');return id;
 }
+
+test('a duel input publishes both final actor projections once instead of writing a pre-command frame',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f),id=await start(f,a,b);
+ await f.pool.query(`CREATE TABLE mare_game.pvp_projection_writes(kind text);
+  CREATE FUNCTION mare_game.count_pvp_projection_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+   INSERT INTO mare_game.pvp_projection_writes VALUES(TG_TABLE_NAME); RETURN NEW; END $$;
+  CREATE TRIGGER count_duel_battle AFTER UPDATE ON mare_game.character_battles FOR EACH ROW EXECUTE FUNCTION mare_game.count_pvp_projection_write();
+  CREATE TRIGGER count_duel_world AFTER UPDATE ON mare_game.character_world FOR EACH ROW EXECUTE FUNCTION mare_game.count_pvp_projection_write();
+  CREATE TRIGGER count_duel_room AFTER UPDATE ON mare_game.duel_matches FOR EACH ROW EXECUTE FUNCTION mare_game.count_pvp_projection_write();`);
+ const room=await stored(f,id),hero=room.actors[a.c.id].hero;
+ await a.command('world.move',{x:hero.x,y:hero.y+80});
+ const writes=Object.fromEntries((await f.pool.query('SELECT kind,count(*)::int n FROM mare_game.pvp_projection_writes GROUP BY kind')).rows.map(r=>[r.kind,r.n]));
+ assert.deepEqual(writes,{character_battles:2,character_world:2,duel_matches:1});
+ const after=await stored(f,id);assert.ok(after.actors[a.c.id].manualPath.length);
+ assert.equal((await a.read()).world.path.at(-1)?.y,hero.y+80);
+}));
+
+test('active duel rooms are advanced within the next 50ms worker cycle',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f),id=await start(f,a,b),{tickDuels}=await import('../../apps/game-server/src/characters/duel.js');
+ await f.pool.query("UPDATE mare_game.duel_matches SET state=jsonb_set(state,'{tick}',to_jsonb((extract(epoch FROM clock_timestamp())*1000-70)::float8)),tick_at=clock_timestamp()-interval '70 milliseconds' WHERE id=$1",[id]);
+ assert.equal(await tickDuels(f.pool),1);
+}));
+
+test('an active duel worker yields its room immediately when a player session is busy',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f),id=await start(f,a,b),{tickDuels}=await import('../../apps/game-server/src/characters/duel.js');
+ await alter(f,id,()=>{});const blocker=await f.pool.connect();
+ try{
+  await blocker.query('BEGIN');await blocker.query('SELECT s.id FROM mare_game.app_sessions s JOIN mare_game.character_control c ON c.session_id=s.id WHERE c.character_id=$1 FOR UPDATE OF s',[a.c.id]);
+  const began=performance.now();assert.equal(await tickDuels(f.pool),0);
+  assert.ok(performance.now()-began<150,'a busy session must not impose the old 250ms lock wait');
+ }finally{await blocker.query('ROLLBACK');blocker.release();}
+ assert.equal(await tickDuels(f.pool),1,'the room can progress as soon as the session is free');
+}));
+
+test('realtime duel receipts mark only safe active input and preserve old replay after automatic potion reconciliation',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f),id=await start(f,a,b),room=await stored(f,id),hero=room.actors[a.c.id].hero;
+ const first=await a.input('world.move',{x:hero.x,y:hero.y+80}),receipt=await a.send(first);
+ assert.deepEqual(receipt.realtime,{mode:'duel',roomId:id});assert.equal(receipt.state.version,first.expectedVersion+1);
+ assert.deepEqual(await a.send(first),receipt);
+ const {realtime:_,...old}=receipt;assert.deepEqual(characterCommandResultSchema.parse(old),old);
+ await f.pool.query('UPDATE mare_game.character_commands SET result=$2 WHERE character_id=$1 AND request_id=$3',[a.c.id,JSON.stringify(old),first.requestId]);
+ assert.deepEqual(await a.send(first),old,'an old immutable receipt does not acquire a realtime marker on replay');
+ await a.command('profile.preferences',{autoHealthPotion:true,healthPotionPercent:90});
+ const stock=(await a.read()).originalInventory.potions;
+ await alter(f,id,current=>{current.tick=Date.now()-250;current.actors[a.c.id].battle.hp=1;});
+ const consuming=await a.input('battle.target',{targetId:b.c.id}),paid=await a.send(consuming);
+ assert.equal(paid.realtime,undefined);assert.equal(paid.state.version,consuming.expectedVersion+2);
+ assert.equal((await a.read()).originalInventory.potions,stock-1);assert.deepEqual(await a.send(consuming),paid);
+ const sync=await a.command('state.sync');assert.equal(sync.realtime,undefined);
+ const leave=await a.command('duel.execute',{op:'leave'});assert.equal(leave.realtime,undefined);
+}));
 
 test('duel invitations expose exact terms only to the two participants and replay exactly once',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f),other=await actor(f);
@@ -178,7 +230,10 @@ test('duel locks serialize simultaneous player inputs without waiting for each o
 test('a lethal pending impact commits both returns before a late command can mutate PvE',async()=>authDatabase(async f=>{
  const a=await actor(f),b=await actor(f),before=await b.read(),id=await start(f,a,b);
  await alter(f,id,room=>{room.actors[a.c.id].battle.hp=0;room.tick=Date.now()-250;});
- await b.command('world.move',{x:0,y:0});
+ const input=await b.input('world.move',{x:0,y:0}),receipt=await b.send(input);
+ assert.equal(receipt.duel.matchId,id,'the immutable duel reference alone does not mean the duel remains active');
+ assert.equal(receipt.realtime,undefined,'a terminal catch-up requires full reconciliation');
+ assert.deepEqual(await b.send(input),receipt);
  const state=await b.read();assert.equal(state.duel.result.result,'win');assert.equal(state.duel.result.reason,'defeat');
  assert.equal(state.duel.arena,null);assert.equal(state.world.mapId,before.world.mapId);assert.deepEqual(state.world.position,before.world.position);
  assert.equal((await a.read()).duel.arena,null);

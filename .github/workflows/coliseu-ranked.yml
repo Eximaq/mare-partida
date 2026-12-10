@@ -26,6 +26,8 @@ on:
       - 'apps/game-server/src/characters/chronicles.ts'
       - 'apps/game-server/src/db/migrations.ts'
       - 'apps/game-server/src/simulation-worker.ts'
+      - 'apps/game-server/src/simulation-pool.ts'
+      - 'apps/game-server/src/tick-lane.ts'
       - 'apps/game-server/src/characters/battle.ts'
       - 'apps/game-server/src/characters/commands.ts'
       - 'apps/game-server/src/auth/**'
@@ -41,6 +43,8 @@ on:
       - 'tests/*duel*'
       - 'tests/*god-valley*'
       - 'tests/pvp-runtime-continuity.test.cjs'
+      - 'tests/pvp-session-latency.test.cjs'
+      - 'tests/pvp-movement-prediction.test.cjs'
       - 'tests/player-portrait*'
       - 'tests/helpers/game-pvp-context.cjs'
       - 'tests/helpers/game-render-context.cjs'
@@ -56,10 +60,12 @@ on:
       - 'tests/foundation/duel*'
       - 'tests/foundation/god-valley-movement.test.mts'
       - 'tests/foundation/pvp-command-budget.test.mts'
+      - 'tests/foundation/pvp-worker-latency.test.mts'
       - 'tests/foundation/docker-context.test.mts'
       - 'tests/integration/server-coliseu*'
       - 'tests/integration/server-duel*'
       - 'tests/integration/server-god-valley*'
+      - 'tests/integration/server-pvp-worker-latency.test.mts'
       - 'tests/integration/server-chronicles*'
       - 'tools/build_pages.py'
       - 'tools/optimize_web_assets.cjs'
@@ -120,8 +126,12 @@ jobs:
           node --import tsx --test tests/foundation/duel-protocol.test.mts tests/foundation/duel-migrations.test.mts tests/foundation/duel-chronicles-exclusion.test.mts
           node --import tsx --test tests/foundation/god-valley-movement.test.mts
           node --import tsx --test tests/foundation/pvp-command-budget.test.mts
+      - name: Resposta de comandos, movimento e workers PvP
+        run: |
+          node --test tests/pvp-session-latency.test.cjs tests/pvp-movement-prediction.test.cjs
+          node --import tsx --test tests/foundation/pvp-worker-latency.test.mts
       - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
-        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-coliseu-hall.test.mts tests/integration/server-duel.test.mts tests/integration/server-god-valley.test.mts tests/integration/server-chronicles.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-coliseu-hall.test.mts tests/integration/server-duel.test.mts tests/integration/server-god-valley.test.mts tests/integration/server-chronicles.test.mts tests/integration/server-pvp-worker-latency.test.mts
       - name: Pacote publicado e carregamento sob demanda
         run: |
           python3 tools/build_pages.py
@@ -147,6 +157,7 @@ jobs:
       - name: Menu dos retratos e duelo manual na HUD real
         run: |
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/duel-ui-evidence" node tests/player-portrait-menu-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/duel-controls-evidence" node tests/duel-direct-controls-browser.cjs
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" DUEL_DIST=1 MARE_QA_DIR="$RUNNER_TEMP/duel-game-evidence" node --import tsx tests/duel-game-browser.cjs
       - name: Resultados PvP, repetição e controle do modal
         run: |
@@ -165,6 +176,7 @@ jobs:
             ${{ runner.temp }}/coliseu-flow-evidence/
             ${{ runner.temp }}/coliseu-ui-evidence/
             ${{ runner.temp }}/duel-ui-evidence/
+            ${{ runner.temp }}/duel-controls-evidence/
             ${{ runner.temp }}/duel-game-evidence/
             ${{ runner.temp }}/pvp-result-evidence/
           if-no-files-found: warn

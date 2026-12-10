@@ -21,6 +21,6 @@ module.exports=function installGamePvp(scope,{movement=false}={}){
  scope.GameDuel=GameDuel;
  if(!vm.isContext(scope))vm.createContext(scope);
  vm.runInContext(helpers,scope,{filename:'game-pvp-helpers.js'});
- if(movement)vm.runInContext(['onlinePvpMovementContext','flushOnlinePvpMovement'].map(declaration).join('\n'),scope,{filename:'game-pvp-movement-helpers.js'});
+ if(movement)vm.runInContext(['onlinePvpMovementContext','onlinePvpTargetValid','flushOnlinePvpMovement'].map(declaration).join('\n'),scope,{filename:'game-pvp-movement-helpers.js'});
  return scope;
 };

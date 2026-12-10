@@ -20,15 +20,16 @@ const declarations=[
  block('  function syncOnlineGame(','  function tickOnline('),
 ].join('\n');
 
-async function fixture({duel=true,valley=false,locked=false}={}){
+async function fixture({duel=true,valley=false,locked=false,prediction=false}={}){
  if(valley)duel=false;
  const character={id:SELF,name:'Navegante',classId:'sword',factionId:'pirate'},saved=new Map(),commands=[],waiting=[],frames=[],errors=[];
- let seq=0,failRead=false;
+ let seq=0,failRead=false,clock=1000;
  const mapId=duel?'dressrosa-colosseum':valley?'good-valley':'beach';
  const world={mapId,area:mapId,position:{x:400,y:500},path:[],speed:100,direction:'right',serverNow:AT,motionUntil:AT};
+ const peer={id:OTHER,name:'Rival',classId:'sword',factionId:'marine',level:50,hp:100,maxHp:100,connected:true,instanceId:ROOM,world:{...world,position:{x:600,y:500}}};
  const online={state:{characterId:SELF,version:7,level:50,gold:'0',experience:'0'},sync:{protocol:2},party:{group:null,invites:[]},lobby:null,world,battle:{hp:100,duelInstanceId:duel?ROOM:null,godValleyInstanceId:valley?ROOM:null},
-  godValley:valley?{available:true,event:{id:ROOM,status:'active'},registered:true,arena:{id:ROOM,mapId,editionId:'valley-test'}}:null,
-  duel:duel?{available:true,arena:{id:ROOM,mapId:world.mapId,phase:'active',selfId:SELF,opponentId:OTHER,rules:{allowPotions:true,allowAkuma:true}}}:null};
+  godValley:valley?{available:true,serverNow:AT,event:{id:ROOM,status:'active'},registered:true,arena:{id:ROOM,mapId,editionId:'valley-test'},peers:[peer,{...peer,id:NEXT}]}:null,
+  duel:duel?{available:true,arena:{id:ROOM,mapId:world.mapId,phase:'active',selfId:SELF,opponentId:OTHER,rules:{allowPotions:true,allowAkuma:true}},peers:[peer]}:null};
  const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
  const client=createSession({storage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)},
   uuid:()=>`44444444-4444-4444-8444-${String(++seq).padStart(12,'0')}`,now:()=>Date.parse(AT),monotonic:()=>1000,
@@ -46,12 +47,12 @@ async function fixture({duel=true,valley=false,locked=false}={}){
    throw Error('Unexpected HTTP request: '+url);
   }});
  await client.load();await client.acquire();
- const presentation=UI.createWorldPresentation();presentation.update(world,1000);
+ const presentation=UI.createWorldPresentation(prediction?{walk:true,predict:true,route:(_from,to)=>[{...to}]}:{});presentation.update(world,1000);
  const scope={ONLINE_GAME:client,MareOnlineGameUI:UI,GameDuel,game:null,session:{},keys:new Set(),currentPanel:null,
   onlineUI:{error(error){errors.push(error.code);}},onlineAttackWorking:false,onlineEncounterId:null,onlineProjectionSnapshot:null,
-  world:{hero:{...world.position},time:1},scene:duel||valley?'battlefield':'hunt',lobbyAction:null,lobbyDestination:null,
-  document:{hidden:false},performance:{now:()=>1000},actionLocked:()=>locked,mapKey:()=>client.data?.online.world?.mapId,
-  getDerived:()=>({moveSpeed:100}),navigator:()=>({move(target,dx,dy){target.x+=dx;target.y+=dy;}}),
+  world:{hero:{...world.position},time:1,target:null,mobs:[{id:OTHER,x:600,y:500,alive:true,hp:100},{id:NEXT,x:650,y:500,alive:true,hp:100}]},scene:duel||valley?'battlefield':'hunt',lobbyAction:null,lobbyDestination:null,
+  document:{hidden:false},performance:{now:()=>clock},actionLocked:()=>locked,mapKey:()=>client.data?.online.world?.mapId,
+  getDerived:()=>({moveSpeed:100,range:60}),navigator:()=>({move(target,dx,dy){target.x+=dx;target.y+=dy;}}),
   frame:{snapshot:world,received:1000,presentation},closePanel(){},distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)};
  vm.createContext(scope);vm.runInContext(declarations+'\nonlineWorldFrame=frame;',scope);
  client.subscribe(()=>scope.syncOnlineGame());
@@ -64,7 +65,7 @@ async function fixture({duel=true,valley=false,locked=false}={}){
   online.state.version=version;pending.resolve(reply({error:code},code==='command_rate_limited'?429:409));await turn();
  }
  async function finishFrame(index=0,change=()=>{}){const frame=frames[index];assert.ok(frame);change(frame.body);frame.resolve(reply(frame.body));await turn();}
- return {scope,client,commands,online,character,finish,reject,finishFrame,errors,failRead(value){failRead=value;}};
+ return {scope,client,commands,online,character,finish,reject,finishFrame,errors,advance(ms){clock+=ms;scope.tickOnlineWorld();},failRead(value){failRead=value;}};
 }
 
 test('duel arrow input still submits movement while an attack pose is active',async()=>{
@@ -81,8 +82,7 @@ test('ordinary world combat retains its existing attack movement lock',async()=>
 test('duel clicks keep only the newest destination until the active command confirms',async()=>{
  const f=await fixture();const attack=f.scope.onlineWorldCommand('duel.execute',{op:'attack',targetId:OTHER});await turn();
  assert.equal(f.scope.walkTo({x:600,y:500}),true);assert.equal(f.scope.walkTo({x:500,y:600}),true);
- await f.scope.onlineWorldCommand('duel.execute',{op:'attack',targetId:OTHER});
- assert.equal(f.commands.length,1,'neither movement nor a second attack races the in-flight command');
+ assert.equal(f.commands.length,1,'new movement does not race the in-flight command');
  await f.finish();await attack;
  assert.equal(f.commands.length,2,'the latest movement is submitted automatically after confirmation');
  assert.equal(f.commands[1].action,'world.move');assert.deepEqual(f.commands[1].payload,{x:500,y:600});
@@ -275,4 +275,101 @@ for(const code of ['world_destination_blocked','battle_controlled','command_rate
 test('PvP movement does not retry '+code,async()=>{
  const f=await fixture({valley:true}),sent=f.scope.onlineWorldCommand('world.move',{x:650,y:550});await turn();await f.reject(0,code);await sent;
  assert.equal(f.commands.length,1);assert.deepEqual(f.errors,[code]);
+});
+
+test('a rival click during movement sends one queued duel attack after the receipt',async()=>{
+ const f=await fixture(),moving=f.scope.onlineWorldCommand('world.move',{x:700,y:500});await turn();
+ for(let click=0;click<20;click++)await f.scope.onlineWorldCommand('duel.execute',{op:'attack',targetId:OTHER});
+ assert.equal(f.scope.world.target?.id,OTHER,'the chosen rival is highlighted before any network reply');
+ assert.equal(f.scope.world.mobs[0].hp,100,'selection cannot predict damage');
+ assert.equal(f.commands.length,1,'clicks do not create parallel commands or a growing attack backlog');
+ await f.finish();await moving;
+ assert.equal(f.commands.length,2,'the latest rival click survives the movement confirmation');
+ assert.equal(f.commands[1].action,'duel.execute');assert.deepEqual(f.commands[1].payload,{op:'attack',targetId:OTHER});
+ assert.deepEqual(f.commands.map(c=>c.expectedVersion),[7,8]);
+ await f.finish(1);assert.equal(f.commands.length,2,'one queued intent cannot replay twenty attacks');
+});
+
+test('a newer duel attack supersedes a queued ground destination',async()=>{
+ const f=await fixture(),skill=f.client.command('battle.skill',{index:0});await turn();
+ f.scope.walkTo({x:500,y:700});await f.scope.onlineWorldCommand('duel.execute',{op:'attack',targetId:OTHER});
+ await f.finish();await skill;
+ assert.equal(f.commands.length,2);assert.equal(f.commands[1].action,'duel.execute');await f.finish(1);
+});
+
+for(const action of ['world.move','world.stop'])test('a newer '+action+' cancels an unsent duel attack',async()=>{
+ const f=await fixture(),skill=f.client.command('battle.skill',{index:0});await turn();
+ await f.scope.onlineWorldCommand('duel.execute',{op:'attack',targetId:OTHER});
+ await f.scope.onlineWorldCommand(action,action==='world.move'?{x:450,y:700}:{});
+ assert.equal(f.scope.world.target,null,'a new manual movement clears the local target highlight');
+ await f.finish();await skill;assert.equal(f.commands.length,2);assert.equal(f.commands[1].action,action);
+ await f.finish(1);assert.equal(f.commands.length,2);
+});
+
+test('God Valley keeps the latest enemy target while a skill is in flight',async()=>{
+ const f=await fixture({valley:true}),skill=f.client.command('battle.skill',{index:0});await turn();
+ await f.scope.onlineWorldCommand('battle.target',{targetId:OTHER});
+ await f.scope.onlineWorldCommand('battle.target',{targetId:NEXT});
+ await f.finish();await skill;assert.equal(f.commands.length,2);
+ assert.equal(f.commands[1].action,'battle.target');assert.deepEqual(f.commands[1].payload,{targetId:NEXT});
+ await f.finish(1);assert.equal(f.commands.length,2);
+});
+
+for(const valley of [false,true])for(const change of ['death','room','hidden','target-death','target-disconnect','control'])
+test(`${valley?'God Valley target':'Duelo attack'} queued input cannot survive ${change}`,async()=>{
+ const f=await fixture({valley}),skill=f.client.command('battle.skill',{index:0});await turn();
+ await f.scope.onlineWorldCommand(valley?'battle.target':'duel.execute',valley?{targetId:OTHER}:{op:'attack',targetId:OTHER});
+ const arena=valley?f.online.godValley:f.online.duel;
+ if(change==='death')f.online.battle.hp=0;
+ if(change==='room'){arena.arena.id=NEXT;f.online.battle[valley?'godValleyInstanceId':'duelInstanceId']=NEXT;}
+ if(change==='hidden')f.scope.document.hidden=true;
+ if(change==='target-death')arena.peers[0].hp=0;
+ if(change==='target-disconnect')arena.peers[0].connected=false;
+ if(change==='control'){
+  // The session itself revokes the lease on a rejected command.
+  const rejected=assert.rejects(skill,{code:'control_conflict'});await f.reject(0,'control_conflict');await rejected;
+  assert.equal(f.client.controlled,false);await f.client.acquire();f.scope.syncOnlineGame();await turn();
+ }else{await f.client.read(true);await f.finish();await skill;}
+ assert.equal(f.commands.length,1,'the queued click belongs only to the current live target and controller');
+});
+
+test('a friendly or protected God Valley target never replaces the valid queued enemy',async()=>{
+ const f=await fixture({valley:true}),skill=f.client.command('battle.skill',{index:0});await turn();
+ await f.scope.onlineWorldCommand('battle.target',{targetId:OTHER});
+ f.online.godValley.peers[1].factionId='pirate';await f.client.read(true);
+ await f.scope.onlineWorldCommand('battle.target',{targetId:NEXT});
+ f.online.godValley.peers[1].factionId='marine';f.online.godValley.peers[1].protectedUntil=Date.parse(AT)+5000;await f.client.read(true);
+ await f.scope.onlineWorldCommand('battle.target',{targetId:NEXT});
+ await f.finish();await skill;assert.equal(f.commands.length,2);
+ assert.deepEqual(f.commands[1].payload,{targetId:OTHER});await f.finish(1);
+});
+
+test('actual PvP movement dispatch starts its local pose before HTTP confirms it',async()=>{
+ const f=await fixture({prediction:true}),sent=f.scope.onlineWorldCommand('world.move',{x:700,y:500});await turn();
+ f.advance(16);assert.equal(f.scope.world.hero.x,401.6,'the first visual frame responds before any receipt');
+ assert.equal(f.client.data.online.world.position.x,400,'only the presentation has moved');
+ await f.finish();await sent;f.advance(16);assert(f.scope.world.hero.x>401.6,'the receipt does not revert to the old snapshot');
+});
+
+test('queued stop freezes predicted PvP movement before the server can reply',async()=>{
+ const f=await fixture({prediction:true}),sent=f.scope.onlineWorldCommand('world.move',{x:700,y:500});await turn();
+ f.advance(80);assert.equal(f.scope.world.hero.x,408);
+ await f.scope.onlineWorldCommand('world.stop');f.advance(80);assert.equal(f.scope.world.hero.x,408);
+ await f.finish();await sent;assert.equal(f.commands[1].action,'world.stop');await f.finish(1);
+});
+
+test('known crowd control does not start a local movement prediction',async()=>{
+ const f=await fixture({prediction:true});f.scope.world.hero.talentControl={type:'stun',remaining:2};
+ const sent=f.scope.onlineWorldCommand('world.move',{x:700,y:500});await turn();f.advance(100);
+ assert.equal(f.scope.world.hero.x,400);await f.reject(0,'battle_controlled');await sent;
+ assert.equal(f.scope.world.hero.x,400);
+});
+
+test('clicking a distant rival starts visual approach immediately without predicting a hit',async()=>{
+ const f=await fixture({prediction:true}),sent=f.scope.onlineWorldCommand('duel.execute',{op:'attack',targetId:OTHER});await turn();
+ f.advance(16);assert.equal(f.scope.world.hero.x,401.6);
+ assert.equal(f.scope.world.target.id,OTHER);assert.equal(f.scope.world.target.hp,100);
+ assert.deepEqual(f.commands[0].payload,{op:'attack',targetId:OTHER},'only target intent crosses the HTTP boundary');
+ assert.equal(f.client.data.online.world.position.x,400);
+ await f.finish();await sent;
 });

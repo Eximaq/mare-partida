@@ -18,6 +18,60 @@ function fixture({classId='sword',fruitId=null,opponentFruit=null,rules={allowAk
  const drain=()=>{for(let i=0;i<50&&(a.battle.pending||a.battle.skillJob||a.battle.fruit?.job||a.battle.projectiles.length);i++)step();};
  return {match,inputs,a,b,step,act,drain};
 }
+test('one manual click approaches a distant opponent and resolves only one strike',()=>{
+ const f=fixture({gap:240}),origin=f.a.hero.x;
+ f.a.stats.range=f.a.baseStats.range=45;f.a.stats.moveSpeed=f.a.baseStats.moveSpeed=120;
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});
+ assert.equal(f.a.battle.pending,null);assert.ok(D.motion(f.match,'a').path.length);
+ f.step(100);assert.ok(f.a.hero.x>origin);assert.equal(f.b.hp,10000);
+ f.step(3900);assert.equal(f.b.hp,9899);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
+ assert.equal(f.a.battle.auto,false);assert.equal(f.a.battle.autoSkills,false);
+ assert.ok(Math.abs(f.b.hero.x-f.a.hero.x)>20,'approach stops at weapon range, not inside its opponent');
+ const at=f.a.hero.x;f.step(3000);assert.equal(f.a.hero.x,at);assert.equal(f.b.hp,9899);
+});
+for(const action of ['world.move','world.stop','battle.target'])test('a later '+action+' replaces a pending click approach',()=>{
+ const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});f.step(100);
+ const at={x:f.a.hero.x,y:f.a.hero.y},payload=action==='world.move'?{x:at.x,y:at.y+80}:action==='battle.target'?{targetId:'b'}:{};
+ assert.deepEqual(f.act(action,payload),{ok:true});f.step(4000);
+ assert.equal(f.b.hp,10000);assert.equal(f.a.battle.events.some(e=>e.type==='attack'),false);
+ assert.equal(f.a.hero.x,at.x);
+});
+test('a click approach follows a moving opponent at the authored speed',()=>{
+ const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;f.a.stats.moveSpeed=f.a.baseStats.moveSpeed=120;
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});f.step(300);
+ f.b.hero.x+=70;f.b.hero.y+=40;const start={...f.a.hero};f.step(50);
+ assert.ok(Math.hypot(f.a.hero.x-start.x,f.a.hero.y-start.y)<=6.001,'no teleport while retargeting');
+ f.step(3900);assert.equal(f.b.hp,9899);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
+});
+test('approaching cannot bypass a pending strike cooldown or borrow elapsed wind-up time',()=>{
+ const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;f.a.stats.moveSpeed=f.a.baseStats.moveSpeed=500;
+ f.a.battle.nextBasicAt=f.match.tick+1000;
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});f.step(500);
+ assert.equal(f.a.battle.events.some(e=>e.type==='attack'),false);assert.equal(f.b.hp,10000);
+ f.step(500);const pose=f.a.battle.events.find(e=>e.type==='attack');assert.equal(pose.startedAt,101000);
+ assert.equal(f.a.battle.pending.remaining,.5);f.step(450);assert.equal(f.b.hp,10000);
+ f.drain();assert.equal(f.b.hp,9899);f.step(2000);assert.equal(f.a.battle.events.filter(e=>e.type==='attack').length,1);
+});
+test('a click approach follows arena corners instead of crossing blocked geometry',()=>{
+ const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;
+ Object.assign(f.a.hero,{x:1256,y:1270});Object.assign(f.b.hero,{x:1536,y:2200});
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});assert.ok(f.a.manualPath.length>1);
+ let prior={...f.a.hero};
+ for(let i=0;i<50;i++){
+  f.step(50);assert.equal(D.navigation().walkable(f.a.hero.x,f.a.hero.y),true);
+  assert.equal(D.navigation().clear(prior,f.a.hero),true);prior={...f.a.hero};
+ }
+ assert.equal(f.b.hp,10000,'a distant enemy cannot be damaged through the arena wall');
+});
+for(const condition of ['death','stun','freeze'])test('a pending click never attacks through '+condition,()=>{
+ const f=fixture({gap:240});f.a.stats.range=f.a.baseStats.range=45;
+ assert.deepEqual(f.act('duel.execute',{op:'attack',targetId:'b'}),{ok:true});f.step(100);
+ if(condition==='death')f.b.battle.hp=0;
+ else f.a.control=condition==='stun'?{stunRemaining:2}:{rankSFreezeUntil:104};
+ const at={x:f.a.hero.x,y:f.a.hero.y};f.step(1000);
+ assert.equal(f.a.battle.events.some(e=>e.type==='attack'),false);assert.deepEqual({x:f.a.hero.x,y:f.a.hero.y},at);
+});
 test('a duel never starts, pursues, transforms or casts without player intent, including stale auto preferences',()=>{
  const f=fixture({fruitId:'akuma_inu_dachshund'}),before=structuredClone(f.inputs),origin={...f.a.hero},hp=f.b.hp;
  f.a.battle.auto=f.a.battle.autoSkills=true;f.a.battle.haki.auto='armament';f.a.battle.targetId='b';

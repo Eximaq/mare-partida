@@ -89,6 +89,29 @@ function movementContext(c,actor,now){
  return {...c,stats:{...c.stats,moveSpeed:c.stats.moveSpeed*factor},
   ...(c.baseStats?{baseStats:{...c.baseStats,moveSpeed:c.baseStats.moveSpeed*factor}}:{})};
 }
+function cancelApproach(actor){
+ if(!actor.manualAttack)return;
+ delete actor.manualAttack;actor.manualPath=[];delete actor.manualStart;actor.hero.moving=0;
+}
+// One explicit click owns one approach and one strike. It never enables the
+// automatic decision loop or chooses another opponent after that strike.
+function updateApproach(match,actor,now,nav){
+ const intent=actor.manualAttack;if(!intent)return;
+ const target=match.actors[intent.targetId];
+ if(actor.battle.hp<=0||!target||target.battle.hp<=0||actor.battle.targetId!==intent.targetId||controlled(actor,now)||attackBlocked(actor,now)){
+  cancelApproach(actor);return;
+ }
+ if(immobilized(actor,now))return;
+ const stats=E.combatStats(actor.battle,{...actor,now}),point=target.hero;
+ if(Math.hypot(actor.hero.x-point.x,actor.hero.y-point.y)<=stats.range&&nav.projectileClear(actor.hero,point)){
+  actor.manualPath=[];delete actor.manualStart;return;
+ }
+ if(!actor.manualPath?.length||Math.hypot(intent.goal.x-point.x,intent.goal.y-point.y)>20){
+  const path=nav.path(actor.hero,point);
+  if(!path.length){cancelApproach(actor);return;}
+  actor.manualPath=path;actor.manualStart=now;intent.goal={x:point.x,y:point.y};
+ }
+}
 // A short presentation lease for the accepted walking route. It never advances
 // combat, chooses a destination or renews itself when an old room is read.
 function motion(match,id){
@@ -133,11 +156,16 @@ function act(match,id,command,now){
  else if((isAttack||['battle.skill','fruit.cast','haki.cast'].includes(action))&&attackBlocked(actor,now)&&!cleanse)error='battle_controlled';
  else if(isAttack){
   const targetId=payload.targetId??b.targetId;
-  if(!b.mobs.some(m=>m.id===targetId&&m.alive))error='battle_target_missing';
-  else {b.targetId=targetId;if(!E.attack(b,c))error='battle_attack_unavailable';}
+  const target=b.mobs.find(m=>m.id===targetId&&m.alive);
+  if(!target)error='battle_target_missing';
+  else if(Math.hypot(actor.hero.x-target.x,actor.hero.y-target.y)>c.stats.range||!c.nav.projectileClear(actor.hero,target)){
+   const path=immobilized(actor,now)?[]:c.nav.path(actor.hero,target);
+   if(!path.length)error='battle_attack_unavailable';
+   else {b.targetId=targetId;actor.manualPath=path;actor.manualStart=now;actor.manualAttack={targetId,goal:{x:target.x,y:target.y}};}
+  }else {b.targetId=targetId;if(!E.attack(b,c))error='battle_attack_unavailable';else cancelApproach(actor);}
  }else if(action==='battle.target'){
   if(payload.targetId&&!b.mobs.some(m=>m.id===payload.targetId&&m.alive))error='battle_target_missing';
-  else b.targetId=payload.targetId??null;
+  else {cancelApproach(actor);b.targetId=payload.targetId??null;}
  }else if(action==='battle.auto')b.auto=false;
  else if(action==='battle.skill'){if(!E.skill(b,payload.index,c))error='battle_skill_unavailable';}
  else if(action==='fruit.cast'){if(!E.fruitCast(b,payload.key,{...c,point:payload.point}))error='fruit_cast_unavailable';}
@@ -154,9 +182,10 @@ function act(match,id,command,now){
  }else if(action==='world.move'){
   if(immobilized(actor,now)||!c.nav.walkable(payload.x,payload.y))error='world_destination_blocked';
   else {const route=c.nav.path(actor.hero,payload);if(!route.length&&Math.hypot(actor.hero.x-payload.x,actor.hero.y-payload.y)>1)error='world_destination_blocked';
-   else {actor.manualPath=route;actor.manualStart=now;}}
- }else if(action==='world.stop'){actor.manualPath=[];delete actor.manualStart;actor.hero.moving=0;}
+   else {cancelApproach(actor);actor.manualPath=route;actor.manualStart=now;}}
+ }else if(action==='world.stop'){cancelApproach(actor);actor.manualPath=[];delete actor.manualStart;actor.hero.moving=0;}
  else error='duel_action_unavailable';
+ if(!error&&['battle.skill','fruit.cast','fruit.transform','haki.cast'].includes(action))cancelApproach(actor);
  effects.persistTargetEffects(match,b.mobs,before,now,id);
  effects.persistTargetEffects(match,[{...actor.hero,id}],[{...priorHero,id}],now,id);
  b.mobs=[];actor.hp=b.hp;actor.energy=b.energy;enforceRules(match,actor);
@@ -180,7 +209,7 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
    for(const key of targetTimers)if(a.control[key]?.remaining>0)a.control[key].remaining=Math.max(0,a.control[key].remaining-dt);
    synchronizeControl(a);
   }
-  if(actors.some(a=>a.battle.hp<=0))break;
+  if(actors.some(a=>a.battle.hp<=0)){for(const a of actors)cancelApproach(a);break;}
   const views=new Map(actors.map(a=>[a.id,view(a,now)])),impacts=new Map(),pushes=new Map();
   const hooks=(a,queue)=>({
    respawnSeconds:86400,
@@ -195,6 +224,7 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
    }
   });
   for(const a of actors){
+   updateApproach(match,a,now,nav);
    const b=a.battle,c=context(match,a.id,now),priorHero=structuredClone(a.hero);
    b.mobs=actors.filter(other=>other.id!==a.id).map(other=>structuredClone(views.get(other.id)));
    const before=structuredClone(b.mobs);
@@ -214,6 +244,9 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
      nav.follow(expectedWalk,c.manualPath.map(p=>({...p})),E.combatStats(b,movement).moveSpeed,Math.min(dt,(now-(c.manualStart||0))/1000));
    }
    const result=E.step(b,{...movement,dt,rng:roll,pvp:hooks(a,impacts)});
+   // The tick has already elapsed. Start the accepted strike at its end so a
+   // new wind-up cannot consume time that passed before it began.
+   if(a.manualAttack&&!controlled(a,now)&&!attackBlocked(a,now)&&E.attack(b,{...movement,now}))cancelApproach(a);
    a.consumedPotions.health+=result.potionsUsed||0;a.consumedPotions.energy+=result.manaPotionsUsed||0;
    effects.persistTargetEffects(match,[{...a.hero,id:a.id}],[{...priorHero,id:a.id}],now,a.id);
    for(const m of b.mobs){
@@ -259,7 +292,7 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
    }}
    a.hp=a.battle.hp;a.energy=a.battle.energy;a.battle.mobs=[];enforceRules(match,a);
   }
-  if(actors.some(a=>a.battle.hp<=0))break;
+  if(actors.some(a=>a.battle.hp<=0)){for(const a of actors)cancelApproach(a);break;}
  }
  return match;
 }

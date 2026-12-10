@@ -86,13 +86,14 @@ async function people(c:PoolClient,ids:string[]){
 /** Worker authorization locks are bounded because a command may hold its own
  * session while waiting for this room. Command catch-up already holds its caller
  * authorization and never waits for the peer's session/account in reverse order. */
-async function lockPeople(c:PoolClient,rows:any[],lockAuth=true){
+async function lockPeople(c:PoolClient,rows:any[],lockAuth=true,immediate=false){
  const sessions=[...new Set(rows.map(m=>m.session_id).filter(Boolean))].sort(),accounts=[...new Set(rows.map(m=>m.account_id))].sort();
  const ids=rows.map(m=>m.character_id).sort();
  if(lockAuth){
   await c.query("SET LOCAL lock_timeout='250ms'");
-  if(sessions.length&&(await c.query('SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[sessions])).rowCount!==sessions.length)throw new AuthFault(409,'duel_player_busy');
-  if(accounts.length&&(await c.query('SELECT id FROM mare_game.accounts WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[accounts])).rowCount!==accounts.length)throw new AuthFault(409,'duel_player_busy');
+  const wait=immediate?' NOWAIT':'';
+  if(sessions.length&&(await c.query('SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE'+wait,[sessions])).rowCount!==sessions.length)throw new AuthFault(409,'duel_player_busy');
+  if(accounts.length&&(await c.query('SELECT id FROM mare_game.accounts WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE'+wait,[accounts])).rowCount!==accounts.length)throw new AuthFault(409,'duel_player_busy');
  }
  if(ids.length&&!(await c.query('SELECT bool_and(pg_try_advisory_xact_lock(hashtextextended(id,1296126533))) locked FROM (SELECT unnest($1::text[]) id ORDER BY id) members',[ids])).rows[0].locked)throw new AuthFault(409,'duel_player_busy');
  if((await c.query('SELECT id FROM mare_game.characters WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE SKIP LOCKED',[ids])).rowCount!==ids.length)throw new AuthFault(409,'duel_player_busy');
@@ -163,11 +164,22 @@ function worldFor(actor:any,now:Date,room:any):WorldSnapshot{
   path:motion.path,speed:motion.speed,direction:position.direction,serverNow:now.toISOString(),motionUntil:new Date(motion.until).toISOString()};
 }
 async function project(c:PoolClient,room:any,now:Date){
- for(const actor of Object.values(room.actors) as any[]){
+ const rows=(Object.values(room.actors) as any[]).map(actor=>{
   const b=structuredClone(actor.battle);b.mobs=[];b.area=mapId;b.duelInstanceId=room.id;b.auto=false;b.autoSkills=false;
-  await storeBattle(c,actor.id,b,false);await storeWorld(c,actor.id,worldFor(actor,now,room));
-  await c.query('UPDATE mare_game.character_battles SET tick_at=$2 WHERE character_id=$1',[actor.id,now]);
- }
+  return {id:actor.id,battle:b,world:worldFor(actor,now,room)};
+ });
+ if(!rows.length)return;
+ const data=JSON.stringify(rows);
+ // The room lock covers both actors. Publish the complete accepted boundary
+ // in two batches instead of three round-trips per participant.
+ if((await c.query(`UPDATE mare_game.character_battles b SET simulation=v.battle,tick_at=$2
+  FROM jsonb_to_recordset($1::jsonb) AS v(id uuid,battle jsonb,world jsonb) WHERE b.character_id=v.id`,[data,now])).rowCount!==rows.length)
+  throw new AuthFault(503,'duel_projection_missing');
+ if((await c.query(`UPDATE mare_game.character_world w SET rules_hash=v.world->>'rulesHash',map_id='dressrosa-colosseum',area=NULL,
+  x=(v.world#>>'{position,x}')::float8,y=(v.world#>>'{position,y}')::float8,path=COALESCE(v.world->'path','[]'),
+  speed=COALESCE((v.world->>'speed')::float8,0),direction=v.world->>'direction',started_at=$2,motion_until=(v.world->>'motionUntil')::timestamptz
+  FROM jsonb_to_recordset($1::jsonb) AS v(id uuid,battle jsonb,world jsonb) WHERE w.character_id=v.id`,[data,now])).rowCount!==rows.length)
+  throw new AuthFault(503,'duel_projection_missing');
 }
 async function consume(c:PoolClient,room:any){
  for(const actor of Object.values(room.actors) as any[]){
@@ -221,10 +233,12 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  room.returns=returns;room.phase='countdown';room.startsAt=now.getTime()+countdownMs;room.endsAt=room.startsAt+durationMs;
  await project(c,room,now);await bump(c,ids);await save(c,room,now);
 }
-async function advance(c:PoolClient,row:Row,now:Date,lockAuth=true){
+async function advance(c:PoolClient,row:Row,now:Date,lockAuth=true,publish=true){
  const room=row.state;if(room.phase==='finished')return;
  const ids=[room.challengerId,room.opponentId];let rows=await people(c,ids);
- await lockPeople(c,rows,lockAuth);rows=await people(c,ids);
+ // An active worker yields to a waiting command immediately. It must not
+ // retain the room for 250ms while that command owns its session.
+ await lockPeople(c,rows,lockAuth,room.phase==='active');rows=await people(c,ids);
  if(room.phase==='preparing'){await start(c,room,now,rows);return;}
  const deadlines=new Map(rows.map(m=>[m.character_id,m.authorized?new Date(m.last_seen).getTime()+graceMs:now.getTime()]));
  const disconnected=ids.filter(id=>(deadlines.get(id)??0)<=now.getTime());
@@ -237,13 +251,13 @@ async function advance(c:PoolClient,row:Row,now:Date,lockAuth=true){
  const alive=ids.filter(id=>room.actors[id].battle.hp>0);
  if(alive.length<2){await finish(c,room,now,'defeat',alive[0]??null);return;}
  if(now.getTime()>=room.endsAt){await finish(c,room,now,'timeout');return;}
- await project(c,room,now);await save(c,room,now);
+ if(publish){await project(c,room,now);await save(c,room,now);}
 }
 
 export async function mutateDuelCombat(c:PoolClient,id:string,input:Intent,_state:CharacterState):Promise<boolean>{
  if(!combatActions.has(input.action)&&!(input.action==='duel.execute'&&input.payload.op==='attack')||!await duelAvailable(c))return false;
  const row=await mine(c,id);if(!row)return false;
- const now=await clock(c);await advance(c,row,now,false);
+ const now=await clock(c);await advance(c,row,now,false,false);
  // A prior projectile may have ended the room during catch-up. Commit that
  // result; never fall through to PvE or roll it back because the new tap is late.
  if(row.state.phase==='finished')return true;
@@ -305,7 +319,7 @@ export async function readDuel(c:PoolClient,id:string,sessionId?:string,options:
   arena:room?{id:room.id,mapId,phase:room.phase,startsAt:new Date(room.startsAt).toISOString(),endsAt:new Date(room.endsAt).toISOString(),rules:room.rules,selfId:id,opponentId:room.challengerId===id?room.opponentId:room.challengerId}:null,
   self:stats?{id,stats}:null,peers,result};
 }
-/** Shared room locks partition independent duels across existing workers. */
+/** Shared room locks partition independent duels across dedicated PvP workers. */
 export async function tickDuels(pool:Pool,assignment?:SimulationPartition,budgetMs=Infinity){
  const shard=partition(assignment),began=Date.now(),visited:string[]=[],c=await pool.connect();let completed=0;
  try{
@@ -314,7 +328,7 @@ export async function tickDuels(pool:Pool,assignment?:SimulationPartition,budget
    try{
     await c.query('BEGIN');await c.query("SET LOCAL statement_timeout='5000ms'; SET LOCAL lock_timeout='250ms'");
     const row=(await c.query(`SELECT id,state,tick_at FROM mare_game.duel_matches WHERE ended_at IS NULL
-     AND tick_at<clock_timestamp()-interval '200 milliseconds' AND NOT(id=ANY($3::uuid[]))
+     AND tick_at<clock_timestamp()-interval '40 milliseconds' AND NOT(id=ANY($3::uuid[]))
      AND mod(hashtextextended(id::text,438100)&2147483647,$2::bigint)=$1::bigint ORDER BY tick_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`,[shard.index,shard.count,visited])).rows[0] as Row|undefined;
     if(!row){await c.query('COMMIT');break;}visited.push(row.id);
     await advance(c,row,await clock(c));await c.query('COMMIT');completed++;

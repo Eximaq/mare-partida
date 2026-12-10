@@ -600,6 +600,66 @@ test('command catch-up can debit a waiting peer potion without session-room dead
  assert.equal(after.actors[second.c.id].consumedPotions.health,1);assert.equal(after.actors[second.c.id].paidPotions.health,1);
 }));
 
+test('God Valley frames refresh only the owner combat stats after transform, fruit buff and Haki without a full state read',async()=>authDatabase(async f=>{
+ const {createRequire}=await import('node:module'),require=createRequire(import.meta.url),R=require('../../god-valley-war-rules.cjs');
+ const E=require('../../world-battle.cjs'),H=require('../../haki-system.js');
+ const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
+ const when=R.calendar(Date.now()).startsAt-60000,players:any[]=[];
+ for(const faction of ['pirate','marine','revolutionary','government']){
+  const group=await Promise.all(Array.from({length:5},(_,index)=>actor(f,faction,index===0?'gunner':'sword')));players.push(...group);
+ }
+ const player=players[0],plain=await player.read(),defs=(await f.service.gameCatalog(player.login.token,player.c.id)).items;
+ const def=defs.findIndex((item:any)=>item.fruitId==='akuma_tori_albatroz');assert.ok(def>=0);
+ const fruit={...plain.originalInventory.inventory[0],id:randomUUID(),def,type:'akuma_no_mi',fruitId:'akuma_tori_albatroz',binding:'character',boundToCharacter:player.c.id};
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=inventory||$2::jsonb WHERE character_id=$1',[player.c.id,JSON.stringify([fruit])]);
+ await player.send(await player.input('items.equip',{itemId:fruit.id}));
+ const haki=H.migrate({has_haki_unlocked:true,haki:{mastery:{...H.progression.empty(),completedVersions:{armament:H.progression.VERSION}}}}).haki;
+ await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{haki}',$2::jsonb) WHERE character_id=$1",[player.c.id,JSON.stringify(haki)]);
+ for(const participant of players)await directRegister(f,participant,when);
+ const eventId=(await f.pool.query('SELECT event_id FROM mare_game.god_valley_members WHERE character_id=$1',[player.c.id])).rows[0].event_id;
+ const stored=async()=>(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state;
+ const room=await stored();room.startsAt=Date.now()-1000;room.endsAt=Date.now()+60000;
+ await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[eventId,room]);
+ await f.pool.query('UPDATE mare_game.god_valley_members SET last_seen=clock_timestamp()');
+ assert.equal(await tickGodValley(f.pool),1);
+ const active=await stored();
+ for(const fighter of Object.values(active.actors) as any[]){fighter.autoEnabled=false;fighter.battle.auto=false;fighter.battle.autoSkills=false;fighter.protectedUntil=Date.now()+60000;}
+ await f.pool.query('UPDATE mare_game.god_valley_events SET state=$2 WHERE id=$1',[eventId,active]);
+ const frame=async(participant=player)=>{
+  const before=await stored(),queries:string[]=[],prototype=pg.Client.prototype as any,query=prototype.query;
+  prototype.query=function(...args:any[]){queries.push(typeof args[0]==='string'?args[0]:args[0]?.text??'');return query.apply(this,args);};
+  let result:any;
+  try{result=await f.service.onlineFrame(participant.login.token,participant.c.id);}finally{prototype.query=query;}
+  assert.ok(queries.includes('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY'));
+  // Lobby peers legitimately join equipment for appearances after leaving.
+  if(result.godValley.arena)assert.equal(queries.some(sql=>sql.includes('mare_game.game_inventory')),false,'combat frames do not read full inventory to refresh combat stats');
+  assert.deepEqual(await stored(),before,'reading current stats cannot advance or persist the room');
+  return result;
+ };
+ const send=(view:any,action:string,payload:any)=>player.send({requestId:randomUUID(),expectedVersion:view.version,action,payload,control:{epoch:player.lease.epoch,token:player.lease.token}});
+ const before=await frame();assert.ok(before.godValley.self,'the active owner needs authoritative combat stats in the lightweight frame');
+ assert.equal(before.godValley.self.id,player.c.id);assert.ok(before.godValley.self.stats.range>65);
+ const transformedReceipt=await send(before,'fruit.transform',{enabled:true});
+ assert.deepEqual(transformedReceipt.realtime,{mode:'god-valley',roomId:eventId});
+ const transformed=await frame();assert.equal(transformed.version,transformedReceipt.state.version);assert.equal(transformed.godValley.self.stats.range,65);
+ assert.equal(transformed.battle.fruit.transformed,true);
+ const hakiReceipt=await send(transformed,'haki.toggle',{branch:'armament'});
+ assert.deepEqual(hakiReceipt.realtime,{mode:'god-valley',roomId:eventId});
+ const armed=await frame();assert.equal(armed.haki.runtime.active,'armament');
+ assert.ok(armed.godValley.self.stats.defense>transformed.godValley.self.stats.defense);
+ assert.ok(armed.godValley.self.stats.penetration>transformed.godValley.self.stats.penetration);
+ const castReceipt=await send(armed,'fruit.cast',{key:'1'});assert.deepEqual(castReceipt.realtime,{mode:'god-valley',roomId:eventId});
+ const pending=await frame();await send(pending,'world.stop',{}); // A real catch-up applies the accepted Zoan buff.
+ const buffed=await frame(),persisted=await stored(),self=persisted.actors[player.c.id];
+ assert.ok(buffed.godValley.self.stats.moveSpeed>armed.godValley.self.stats.moveSpeed);
+ assert.deepEqual(buffed.godValley.self.stats,E.combatStats(self.battle,{...self,combatMode:'pvp',now:persisted.tick}));
+ const peer=await frame(players[1]);assert.equal(peer.godValley.self.id,players[1].c.id);
+ assert.ok(peer.godValley.peers.every((participant:any)=>!('stats' in participant)&&!('baseStats' in participant)),'other players never receive the owner private stat block');
+ await assert.rejects(f.service.onlineFrame(players[1].login.token,player.c.id));
+ await send(buffed,'godValley.execute',{op:'leave'});
+ const left=await frame();assert.equal(left.godValley.arena,null);assert.equal(left.godValley.self,null);
+}));
+
 test('God Valley admits the 61st and 360th combat commands, rejects the 361st, and leaves the ordinary 60-command budget intact',async()=>authDatabase(async f=>{
  const {createRequire}=await import('node:module'),require=createRequire(import.meta.url),R=require('../../god-valley-war-rules.cjs');
  const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
@@ -624,6 +684,7 @@ test('God Valley admits the 61st and 360th combat commands, rejects the 361st, a
  const hero=active.actors[player.c.id].hero,point={x:hero.x,y:hero.y};
  const first=await player.input('world.move',point),firstReceipt=await player.send(first);
  assert.deepEqual(firstReceipt.godValley,{eventId},'a real accepted combat receipt identifies its arena bucket');
+ assert.deepEqual(firstReceipt.realtime,{mode:'god-valley',roomId:eventId});
  await seedMovementReceipts(f,player,first,firstReceipt,59);
  const sixtyFirst=await player.input('world.move',point),sixtyFirstReceipt=await player.send(sixtyFirst);
  assert.deepEqual(sixtyFirstReceipt.godValley,{eventId});
@@ -638,6 +699,7 @@ test('God Valley admits the 61st and 360th combat commands, rejects the 361st, a
  const returned=await player.read();assert.equal(returned.world.mapId,'lobby');assert.equal(returned.godValley.arena,null);
  const outside=await player.input('world.stop'),outsideReceipt=await player.send(outside);
  assert.equal(outsideReceipt.godValley,undefined,'ordinary movement after leaving cannot retain the arena bucket');
+ assert.equal(outsideReceipt.realtime,undefined);
  const recent=Number((await f.pool.query("SELECT count(*) n FROM mare_game.character_commands WHERE character_id=$1 AND created_at>clock_timestamp()-interval '60 seconds'",[player.c.id])).rows[0].n);
  const ordinary=recent-360;assert.ok(ordinary>0&&ordinary<60);
  await seedMovementReceipts(f,player,outside,outsideReceipt,59-ordinary);
