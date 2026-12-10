@@ -36,3 +36,4 @@ export * from './schemas/daily-login.js';
 export * from './schemas/profession-daily.js';
 
 export * from './schemas/chronicles.js';
+export * from './schemas/pets.js';

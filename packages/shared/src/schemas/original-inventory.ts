@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {petFragmentDefinitions,petFragmentMaterialSchema,petFragmentSpeciesSchema} from './pets.js';
 export const ORIGINAL_INVENTORY_CAPACITY = 250;
 export const WAREHOUSE_CAPACITY = 300;
 export const originalSlotSchema = z.enum([
@@ -26,7 +27,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(275),
+  def: z.number().int().min(0).max(281),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -68,7 +69,8 @@ export const originalItemSchema = z.strictObject({
   reforgeAttempts: count.optional(),
   forgeVersion: z.union([z.literal(4),z.literal(5)]).optional(),
   pearlId: z.string().max(80).optional(),
-  materialId: z.enum(['akuma_fragment_e','akuma_fragment_d','akuma_fragment_c','akuma_fragment_b','akuma_fragment_a','akuma_fragment_s','epic_weapon_fragment','legendary_weapon_fragment']).optional(),
+  materialId: z.union([z.enum(['akuma_fragment_e','akuma_fragment_d','akuma_fragment_c','akuma_fragment_b','akuma_fragment_a','akuma_fragment_s','epic_weapon_fragment','legendary_weapon_fragment']),petFragmentMaterialSchema]).optional(),
+  petSpecies:petFragmentSpeciesSchema.optional(),
   qty: z.number().int().min(1).max(99999).optional(),
   quantity: z.number().int().min(1).max(9999).optional(),
   rank: akumaRankSchema.optional(),
@@ -79,6 +81,10 @@ export const originalItemSchema = z.strictObject({
   fruitId: z.string().regex(/^[a-z0-9_]{1,60}$/).optional(),
   origin: z.string().max(120).optional(),
 }).superRefine((item,ctx)=>{
+  if(item.def>=276&&item.def<=281){
+    if(!item.petSpecies||petFragmentDefinitions[item.petSpecies]!==item.def||item.materialId!=='pet_fragment_'+item.petSpecies||item.binding!=='character'||!item.boundToCharacter||!item.qty||item.quantity!==undefined)
+      ctx.addIssue({code:'custom',message:'Invalid character-bound pet fragment'});
+  }else if(item.petSpecies!==undefined||item.materialId?.startsWith('pet_fragment_'))ctx.addIssue({code:'custom',message:'Pet fragment metadata requires a pet fragment definition'});
   if(item.def>=262&&item.def<=275&&(item.rarity!=='legendary'||item.quantity!==undefined||!item.qty||item.qty>9999||item.binding||item.boundToCharacter))
     ctx.addIssue({code:'custom',message:'Invalid Chronicles item stack'});
 });

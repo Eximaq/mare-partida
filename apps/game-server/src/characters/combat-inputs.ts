@@ -9,6 +9,7 @@ import {fruitView} from './fruits.js';
 import {hakiView} from './haki.js';
 import {readProfile} from './profile.js';
 import {equippedCosmetics,type CosmeticEquipment} from './cosmetics.js';
+import {readEquippedPets} from './pets.js';
 import {originalInventoryView} from '../gameplay/inventory.js';
 import {deriveOriginalFighter} from '../gameplay/character.js';
 import {noCrewBenefits,readCrewBenefitsForCharacters,type CrewBenefits} from './crew-benefits.js';
@@ -70,6 +71,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
  WHERE ch.id=ANY($1::uuid[])`,[unique])).rows;
  const territorial=await territoryBenefits(c,unique,rows[0]?.territory_available===true);
  const benefits=await readCrewBenefitsForCharacters(c,unique,rows[0]?.crew_benefits_available===true);
+ const equippedPets=await readEquippedPets(c,unique);
  for(const row of rows){
   if(!row.preferences&&!initializeProfile)continue;
   const state=characterStateSchema.parse({characterId:row.id,version:row.version,level:row.level,experience:row.experience,gold:row.gold,...(row.swords==null?{}:{swords:row.swords})});
@@ -80,6 +82,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
   const preferences=preferencesSchema.parse(row.preferences??fallback?.preferences),appearance=appearanceSchema.parse(row.appearance??fallback?.appearance);
   const territory=territorial.get(row.id)??{};
   const crewBenefits=benefits.get(row.id)??noCrewBenefits;
+  const equippedPetId=equippedPets.get(row.id)??null;
   const permanentPower=(withoutSlot?:keyof OriginalInventory['equipment'])=>{
    if(!inventory)return 0;
    const stock=withoutSlot?{...inventory,equipment:{...inventory.equipment,[withoutSlot]:null}}:inventory;
@@ -88,8 +91,8 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
    return fighter.rulesetId==='original-character-v1'?Math.min(1000000000,Math.max(0,Math.floor(fighter.stats.power))):0;
   };
   const cosmetics=row.cosmetics==null?undefined:equippedCosmetics(row.cosmetics,preferences.hideItems);
-  result.set(row.id,{hakiState:row.haki_state??{unlocked:false},state,attributes,inventory,talents,fruits,preferences,appearance,cosmetics,crewAvailable:row.crew_benefits_available===true,socialAvailable:row.social_available===true,marketAvailable:row.market_available===true,crewBenefits,territory,permanentPower,fighter:(battle:any,legacyCadence=false,arena=false)=>{if(!inventory)throw new AuthFault(503,'original_inventory_required');return deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,inventory,talents.build,battle?runtime.load(battle):undefined,battle?hakiView(battle):undefined,fruits,battle,legacyCadence,crewBenefits.cook,arena?{}:territory,row.hierarchy_tier);}});
+  result.set(row.id,{equippedPetId,hakiState:row.haki_state??{unlocked:false},state,attributes,inventory,talents,fruits,preferences,appearance,cosmetics,crewAvailable:row.crew_benefits_available===true,socialAvailable:row.social_available===true,marketAvailable:row.market_available===true,crewBenefits,territory,permanentPower,fighter:(battle:any,legacyCadence=false,arena=false)=>{if(!inventory)throw new AuthFault(503,'original_inventory_required');return deriveOriginalFighter(row.class_id,row.faction_id,state,attributes.allocated,inventory,talents.build,battle?runtime.load(battle):undefined,battle?hakiView(battle):undefined,fruits,battle,legacyCadence,crewBenefits.cook,arena?{}:territory,row.hierarchy_tier,{petId:equippedPetId,pvp:arena});}});
  }
  if(initializeProfile&&result.size!==unique.length)throw new AuthFault(503,'character_state_unavailable');return result;
 }
-type CombatInputs={hakiState:unknown;attributes:ReturnType<typeof attributeView>;fruits:ReturnType<typeof fruitView>;permanentPower:(withoutSlot?:keyof OriginalInventory['equipment'])=>number;state:ReturnType<typeof characterStateSchema.parse>;inventory:ReturnType<typeof originalInventoryView>;talents:ReturnType<typeof talentView>;preferences:ReturnType<typeof preferencesSchema.parse>;appearance:ReturnType<typeof appearanceSchema.parse>;cosmetics:CosmeticEquipment|undefined;crewAvailable:boolean;socialAvailable:boolean;marketAvailable:boolean;crewBenefits:Readonly<CrewBenefits>;territory:TerritoryBenefits;fighter:(battle:any,legacyCadence?:boolean,arena?:boolean)=>ReturnType<typeof deriveOriginalFighter>};
+type CombatInputs={equippedPetId:string|null;hakiState:unknown;attributes:ReturnType<typeof attributeView>;fruits:ReturnType<typeof fruitView>;permanentPower:(withoutSlot?:keyof OriginalInventory['equipment'])=>number;state:ReturnType<typeof characterStateSchema.parse>;inventory:ReturnType<typeof originalInventoryView>;talents:ReturnType<typeof talentView>;preferences:ReturnType<typeof preferencesSchema.parse>;appearance:ReturnType<typeof appearanceSchema.parse>;cosmetics:CosmeticEquipment|undefined;crewAvailable:boolean;socialAvailable:boolean;marketAvailable:boolean;crewBenefits:Readonly<CrewBenefits>;territory:TerritoryBenefits;fighter:(battle:any,legacyCadence?:boolean,arena?:boolean)=>ReturnType<typeof deriveOriginalFighter>};

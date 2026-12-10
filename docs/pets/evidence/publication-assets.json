@@ -1,0 +1,276 @@
+{
+  "scope": "New pet assets only; verified originals hydrated for local QA are excluded from the change inventory",
+  "referencePullRequest": 518,
+  "referenceCommit": "0f0ba434c19891fdcff174c31e3eb7fbbe608437",
+  "newAssetCount": 41,
+  "unchangedHydratedOriginalAssetCount": 278,
+  "hydratedOriginalAssetMismatches": [],
+  "otherUntrackedAssetPathsMissingFromReferenceIndex": [],
+  "buildReview": {
+    "serverRuntimeAdded": [
+      "pet-rules.js",
+      "pet-rules.cjs"
+    ],
+    "publicClientModulesAdded": [
+      "pet-rules.js",
+      "pet-renderer.js",
+      "pet-ui.js",
+      "pet-hd.css"
+    ],
+    "existingApprovedNativeSheetsExportedByReference": 30,
+    "nativeSpriteOriginalsModified": false,
+    "worldAndNativeAnimationTreesRemainOnDemand": true,
+    "qaEvidenceExportedByDefaultGameBuild": false,
+    "automaticDeployOrMergeAdded": false,
+    "connectedCaptureBootMatchesDevGateway": true
+  },
+  "assets": [
+    {
+      "path": "assets/pets/icons/chouchou.png",
+      "bytes": 8869,
+      "sha256": "782919bb2d497576e15f27db43add94122108d6f38e3f0e4902e1d53617c26e4",
+      "gitBlobSha1": "51d24f762cb11def521fc130d2f399991461d84b"
+    },
+    {
+      "path": "assets/pets/icons/den_den_mushi.png",
+      "bytes": 8704,
+      "sha256": "7400299f463844b0c32529d9aef9be00e66e2bcb8a0911817af212f4360589c7",
+      "gitBlobSha1": "fd37cc0ee8ce5774d2cc28bf5eb8e83f7d1b84bf"
+    },
+    {
+      "path": "assets/pets/icons/gonbe.png",
+      "bytes": 9213,
+      "sha256": "2d5280f667c91053dd2e2bd3854abb5ccab0483150c717e682c5095b89caf245",
+      "gitBlobSha1": "f9b37cf2a617a722f9b5f9247adca9cfbc120d27"
+    },
+    {
+      "path": "assets/pets/icons/hattori.png",
+      "bytes": 7580,
+      "sha256": "28fadca603547a2b48188b528c6ad21ec5421194c6383c864db0d68cb601352d",
+      "gitBlobSha1": "23aaefcd0dd1f28b689d607ec400599f3f79b8c7"
+    },
+    {
+      "path": "assets/pets/icons/karoo.png",
+      "bytes": 9325,
+      "sha256": "2b2a2f98c91371bf541d807f997687d2f74ad585234751403fe61d67cbcbdd8c",
+      "gitBlobSha1": "87f1aa4e19be01c5a8dbfe4401f843ee1f814a2b"
+    },
+    {
+      "path": "assets/pets/icons/komachiyo.png",
+      "bytes": 17482,
+      "sha256": "85cea40b9adea58ca5414eadf6a49bae1807a1568b2a8765f00bb2aa18ed1460",
+      "gitBlobSha1": "04d52a142330d18a32c42a5a4ec43436bd6f8345"
+    },
+    {
+      "path": "assets/pets/icons/kung_fu_dugong.png",
+      "bytes": 12109,
+      "sha256": "d93bca42d6f07ba021bb713c7431b55ddc6cba153f64105e59c11817b7f18ba8",
+      "gitBlobSha1": "59f2f02a3f39637fa128cb609c89a63c479b9951"
+    },
+    {
+      "path": "assets/pets/icons/onimaru.png",
+      "bytes": 8638,
+      "sha256": "bcf9966b4b50c41f05613557048bad44466133666954d3a396c206d340029b8e",
+      "gitBlobSha1": "be1fce6f5a359b9825acda1fa17531c205302d94"
+    },
+    {
+      "path": "assets/pets/icons/salome.png",
+      "bytes": 10666,
+      "sha256": "350815f9ad712abd0467423c908047dc22dab48920832ea4dc7b99fde5610ab9",
+      "gitBlobSha1": "120d2db2859ffa136e85fa8d4fee874bf1d4ce2b"
+    },
+    {
+      "path": "assets/pets/icons/suu.png",
+      "bytes": 9793,
+      "sha256": "64ee851fb1ef1a57c1e540dc959923794f13918b374e6127a9591d45d2d5e7f1",
+      "gitBlobSha1": "9c76c05500849083b452609db9173e5d203299cc"
+    },
+    {
+      "path": "assets/pets/world/chouchou-gesture.webp",
+      "bytes": 48248,
+      "sha256": "0b8a7ee77a9e739b0744c35e70f951507087acaaaa772a380303879749da2824",
+      "gitBlobSha1": "402717f9a5b0681217ca595f30488c44fad65930"
+    },
+    {
+      "path": "assets/pets/world/chouchou-idle.webp",
+      "bytes": 16314,
+      "sha256": "dcbb38768b5f5e92575bc6a264e69ee325b1558a42797806b077bc2841a8fe31",
+      "gitBlobSha1": "17641074367a31f991dd63eb9ab3c71c22b688d8"
+    },
+    {
+      "path": "assets/pets/world/chouchou-move.webp",
+      "bytes": 48610,
+      "sha256": "c6c2655a7e7fd89a4a12a517af74f9ea7a6aa0be82e412811329ef50d7f3fe05",
+      "gitBlobSha1": "74f7e7f69dc833d00811b8ac77d469924a3c4434"
+    },
+    {
+      "path": "assets/pets/world/den_den_mushi-gesture.webp",
+      "bytes": 286842,
+      "sha256": "4c5182eb44ab2f4b0f8a0de4d857267701ef73b46d9937dd75aef83cb6c624dd",
+      "gitBlobSha1": "f533a1a4ca45ce71df35932e69b25b41dd6dee70"
+    },
+    {
+      "path": "assets/pets/world/den_den_mushi-idle.webp",
+      "bytes": 170570,
+      "sha256": "143e96acca6dce6f27a55104d0fa68319494d4a3d480c8f68ad8fb262fc08cc7",
+      "gitBlobSha1": "7d1a8d1aeb8caf23926e7dc048f3e9b20bb21e26"
+    },
+    {
+      "path": "assets/pets/world/den_den_mushi-move.webp",
+      "bytes": 96672,
+      "sha256": "4c3923e5fcd8a87114f8bdec7cd5996e0553421b84278ed66a327f71ce7c2bbd",
+      "gitBlobSha1": "c9e0b1a0adcfa915234b644cf28246ee0388259e"
+    },
+    {
+      "path": "assets/pets/world/gonbe-gesture.webp",
+      "bytes": 49242,
+      "sha256": "98afc0bc2ea6ee87a24e83a3a8a4cdf075fec1f723db1972bf7e3b2b448beb57",
+      "gitBlobSha1": "4d659a70805b1d9a9e7b9ffdbb8b692a7acf62a5"
+    },
+    {
+      "path": "assets/pets/world/gonbe-idle.webp",
+      "bytes": 21316,
+      "sha256": "d50809b02b69c7d5451681f2c4a63f815021ca215d03c464d9fac1a25a081d4d",
+      "gitBlobSha1": "37d3cb74c1e15a693b5a27947fb98c50d2c1aebb"
+    },
+    {
+      "path": "assets/pets/world/gonbe-move.webp",
+      "bytes": 57782,
+      "sha256": "6c58e2cedf6efcafbd2f2b19149f799b28f29ae1707a4ffc4bfcdbe6a0b06e1d",
+      "gitBlobSha1": "139a8332f029b43aa3628ab50e43b1f86f5e09ab"
+    },
+    {
+      "path": "assets/pets/world/hattori-gesture.webp",
+      "bytes": 25074,
+      "sha256": "728edaee1cae79217cd2f6ac89a96593ff67a552df1d634deebeda5f6dc36129",
+      "gitBlobSha1": "7d456b2151b27bb0a2893ffcf241aeae3e4031c8"
+    },
+    {
+      "path": "assets/pets/world/hattori-idle.webp",
+      "bytes": 39072,
+      "sha256": "76b31bb5ce41f7565a6ec1685e89706829cb7ebb489ba770b1e6dd678c395d75",
+      "gitBlobSha1": "4d149d19b41b5df7fc3c57f198a4bf9e281b5ddd"
+    },
+    {
+      "path": "assets/pets/world/hattori-move.webp",
+      "bytes": 26758,
+      "sha256": "bc39f07a00d417d515d29dcebfb0370c5a56dec318647f122b6ceb1073646ee9",
+      "gitBlobSha1": "1e20509be60da381f6cbb9788309716c4d28a85f"
+    },
+    {
+      "path": "assets/pets/world/karoo-gesture.webp",
+      "bytes": 49068,
+      "sha256": "e32a2248a7a087d35356bd7107a4b282b1b0defe17a7eabf4efe45bf53ce1fe7",
+      "gitBlobSha1": "98b0be83e6303b060f438d6dc421d6ed2fc0f9a9"
+    },
+    {
+      "path": "assets/pets/world/karoo-idle.webp",
+      "bytes": 192268,
+      "sha256": "7753b99159f1bfc6e88b234734178fb2c31d3ae2dc1f9015a264a402ab3aa34c",
+      "gitBlobSha1": "f736025d373cb77f18ae409a61e51cdbc936b7ab"
+    },
+    {
+      "path": "assets/pets/world/karoo-move.webp",
+      "bytes": 44472,
+      "sha256": "00900c26f37ed3c842af0436e9d6f29970ac7c8bff72bcff79c13db084118c0a",
+      "gitBlobSha1": "c4f5ad0ad41614413aa8c799dc409f6b96d7ddef"
+    },
+    {
+      "path": "assets/pets/world/komachiyo-gesture.webp",
+      "bytes": 117402,
+      "sha256": "f7450bf8941a7f7175613fc8f0087fd411d0496ff36623c3a585ae6074fe89cc",
+      "gitBlobSha1": "645e3279c5490ad9994a9baaf140f60d86e63c08"
+    },
+    {
+      "path": "assets/pets/world/komachiyo-idle.webp",
+      "bytes": 448122,
+      "sha256": "599d3e7e6aa17f5dfaf8a827d0a0c0f6ba2f98d8fd369283c8ea193d32049b24",
+      "gitBlobSha1": "ea0e03867f69708de06dd972bae32e6f47e0f05a"
+    },
+    {
+      "path": "assets/pets/world/komachiyo-move.webp",
+      "bytes": 112882,
+      "sha256": "42e15f65f5374910a068718cb75d1184d5337fd058defda5858058bdf9201800",
+      "gitBlobSha1": "0303e21f2940a74280747eec7f6e6168a0848ec9"
+    },
+    {
+      "path": "assets/pets/world/kung_fu_dugong-gesture.webp",
+      "bytes": 234562,
+      "sha256": "fce2cccceae39feef27883fea332b1f476c1071a5a3aa6cd2b4e4dc771f96061",
+      "gitBlobSha1": "06cd3accd165267aa217684aab8eca6560b6e558"
+    },
+    {
+      "path": "assets/pets/world/kung_fu_dugong-idle.webp",
+      "bytes": 85778,
+      "sha256": "4d03d116bd46c21776fa291f2d6ef4bb3de3c3eedc73a3c89d4c090ecd7eb7c5",
+      "gitBlobSha1": "96352169ae3f67d79222d2efc08173ca48880f04"
+    },
+    {
+      "path": "assets/pets/world/kung_fu_dugong-move.webp",
+      "bytes": 203666,
+      "sha256": "0b48e0415427f669dc1b79a6f16775d7160ac721b474845e3e07e90ab87ae38a",
+      "gitBlobSha1": "5ee7754c26463c02e5fa1759d503c95af2f55f1a"
+    },
+    {
+      "path": "assets/pets/world/manifest.json",
+      "bytes": 82520,
+      "sha256": "38c08df2a6f825b10a1b4271e6d98f2c84d2f939a5b8d7956b26b5de22ea908e",
+      "gitBlobSha1": "66b27ba5d68a983630e75786c7ba0e5a5b4ec26d"
+    },
+    {
+      "path": "assets/pets/world/onimaru-gesture.webp",
+      "bytes": 61994,
+      "sha256": "e71227f8312ae43c975b249bf18073ebc961db7e9ec4a97e9892a91bffa4e5af",
+      "gitBlobSha1": "f4be3213d1ba258386fef23de9938ba7de33e763"
+    },
+    {
+      "path": "assets/pets/world/onimaru-idle.webp",
+      "bytes": 40666,
+      "sha256": "28c853723014de7ba8f6ef879699319e6d215850eccc28f2a5b167c2c7a468c3",
+      "gitBlobSha1": "4b152e5aff76de4e748c83da72dcc921cc44ce3c"
+    },
+    {
+      "path": "assets/pets/world/onimaru-move.webp",
+      "bytes": 60176,
+      "sha256": "a61b1237500a729748a6e7aca1645d8bf000db910893b6b9bdc6c9ce3ea00557",
+      "gitBlobSha1": "a11b5d5ace5d64ce4767ed8ef4c5f33ee467ff8e"
+    },
+    {
+      "path": "assets/pets/world/salome-gesture.webp",
+      "bytes": 53574,
+      "sha256": "7d830c18e99491c48f4bd64a483e154bf42da2a2508db2324927d2110dd1372b",
+      "gitBlobSha1": "72049a59421cecf95e7dbd4a180d90e2a63a1266"
+    },
+    {
+      "path": "assets/pets/world/salome-idle.webp",
+      "bytes": 216544,
+      "sha256": "6efae601b60f78f56e96805a4971a71053de0b102ecdb30c8bc5819e553e2db0",
+      "gitBlobSha1": "9567671f1f0f40027271fb4e0d6a466fa7bfcee4"
+    },
+    {
+      "path": "assets/pets/world/salome-move.webp",
+      "bytes": 47034,
+      "sha256": "9f1ac5a4cdb9a3eb1443b165d713348a19a62e70d4ded2dfb83cfcce3e04716f",
+      "gitBlobSha1": "500361196482188912d558291f65c34320931a17"
+    },
+    {
+      "path": "assets/pets/world/suu-gesture.webp",
+      "bytes": 34830,
+      "sha256": "f64ad612cd6e058adbdb3a2787f0645023547a07b952c95ab6d8bcc0d0430d77",
+      "gitBlobSha1": "20d47bf66391b973ee2e92cd85d43b1454d407f3"
+    },
+    {
+      "path": "assets/pets/world/suu-idle.webp",
+      "bytes": 22706,
+      "sha256": "bd5b818e7c42a7f4e9fe4d7607f08ce05c5fb87380cced1efc77eef1af5054c9",
+      "gitBlobSha1": "467e5d592abb1752d05ce757964cc8b92c72487a"
+    },
+    {
+      "path": "assets/pets/world/suu-move.webp",
+      "bytes": 31972,
+      "sha256": "76451405fe04eedca2ed6391137ebe2d2e2151665e732158f86eb79855d6cdaf",
+      "gitBlobSha1": "1de7f4c2cd44c475188759211a046e3b7f3e0847"
+    }
+  ],
+  "unchangedHydratedAccountClientArtCount": 1
+}

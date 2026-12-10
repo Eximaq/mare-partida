@@ -94,6 +94,12 @@ web_files += ['event-notifications.js','event-notifications.css','hud-event-them
 web_files += ['hud-context-help.js','hud-context-help.css']
 web_files += ['social-compact.css','trade-compact.css','expedition-compact.css','hud-clarity.css']
 web_files += ['profile-customization.css','private-chat.css','display-title-ui.js']
+web_files += ['pet-rules.js','pet-renderer.js','pet-ui.js','pet-hd.css','prototypes/pets-hd/manifest.json']
+# HUD previews use the approved native atlases. Compact world derivatives and
+# icons are exported by the assets copy below; the review page stays private.
+pet_art_manifest = json.loads((ROOT/'prototypes/pets-hd/manifest.json').read_text(encoding='utf-8'))
+web_files += sorted({'prototypes/pets-hd/'+clip['file']
+                     for pet in pet_art_manifest['pets'] for clip in pet['clips'].values()})
 web_files += ['thriller-monsters.js','thriller-sprites.js']
 web_files += ['enies-lobby-map-data.js','enies-lobby-world.js','enies-dungeon-art.js']
 web_files += ['late-archipelago-map-data.js','late-archipelago-world.js','sabaody-dungeon-art.js']
@@ -163,6 +169,14 @@ def version_asset(match):
                 digest.update(name.encode() + b'\0' + (ROOT / name).read_bytes())
             for image in sorted((ROOT / 'assets/world-living').glob('*.webp')):
                 digest.update(image.name.encode() + b'\0' + image.read_bytes())
+        if relative == 'pet-renderer.js':
+            # The renderer forwards this stable revision to its manifests and
+            # atlases. Artwork-only updates must invalidate those URLs too.
+            pet_sources = [ROOT / 'prototypes/pets-hd/manifest.json',
+                           *sorted((ROOT / 'prototypes/pets-hd/sprites').glob('*.webp')),
+                           *sorted((ROOT / 'assets/pets/world').glob('*'))]
+            for source in pet_sources:
+                digest.update(source.relative_to(ROOT).as_posix().encode() + b'\0' + source.read_bytes())
         if relative == 'dressrosa-colosseum.js':
             # The on-demand loader forwards its version to lazy modules and art.
             for name in ['world-ambient-motion.js', *dressrosa_colosseum_modules[1:]]:

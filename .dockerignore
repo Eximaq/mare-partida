@@ -31,6 +31,8 @@
 !profession-daily-rules.js
 !forge-system.js
 !equipment-sets.js
+!pet-rules.js
+!pet-rules.cjs
 !prison-system.js
 !haki-system.js
 !haki-progression.js

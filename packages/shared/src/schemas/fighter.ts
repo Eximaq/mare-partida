@@ -2,6 +2,7 @@ import { z } from "zod";
 import { inventorySnapshotSchema } from "./inventory.js";
 import { characterCreateSchema } from "./auth.js";
 import { attributeValuesSchema } from "./attributes.js";
+import {petIdSchema} from './pets.js';
 const total = z.number().int().min(0).max(2147483647);
 const legacyFighterSchema = z
   .strictObject({
@@ -29,6 +30,7 @@ const legacyFighterSchema = z
 const scalar=z.number().finite().min(0).max(Number.MAX_SAFE_INTEGER);
 const totals=z.strictObject({strength:scalar,dexterity:scalar,vitality:scalar,intelligence:scalar,spirit:scalar});
 export const originalCharacterStatsSchema=z.strictObject({
+  equippedPetId:petIdSchema.optional(),petPassiveEnabled:z.boolean().optional(),
   attributes:totals,preAttributes:totals,pearlPercent:totals.partial(),hierarchyTier:z.number().int().min(1).max(8).optional(),
   physical:scalar,elemental:scalar,attack:scalar,defense:scalar,maxHP:z.number().min(30).max(2147483647),
   maxEnergy:scalar,speed:z.number().positive().max(6),crit:z.number().min(0).max(.65),evasion:z.number().min(0).max(.75),
@@ -40,6 +42,7 @@ export const originalCharacterStatsSchema=z.strictObject({
   regenBuff:scalar,moveSpeed:scalar,huntSpeed:scalar,power:scalar,
 });
 export const originalFighterSchema=z.strictObject({
+  equippedPetId:petIdSchema.optional(),
   rulesetId:z.literal("original-character-v1"),rulesHash:z.string().regex(/^[a-f0-9]{64}$/),
   classId:characterCreateSchema.shape.classId,factionId:characterCreateSchema.shape.factionId,
   level:z.number().int().min(1).max(2147483647),sourceVersion:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),

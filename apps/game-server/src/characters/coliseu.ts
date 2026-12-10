@@ -47,13 +47,13 @@ function profile(who:any,input:any,points:number,fighter?:any){
  return {id:who.id,name:who.name,classId:f?.classId??who.class_id,factionId:f?.factionId??who.faction_id,
   level:input?.state.level??who.level,hierarchy:H.title(who.faction_id,who.hierarchy_tier),hierarchyTier:who.hierarchy_tier,
   power:f?.stats?Math.max(0,Math.min(1000000000,Math.floor(f.stats.power))):0,points,elo:R.elo(points),
-  ...(input?publicOutfit(input.appearance,input.preferences,input.inventory?.equipment,input.cosmetics):{})};
+  ...(input?publicOutfit(input.appearance,input.preferences,input.inventory?.equipment,input.cosmetics,input.equippedPetId):{})};
 }
 export function projectColiseuRanking(row:any){
  const stored=row.public_profile??{};
  return {id:row.character_id,position:row.position,name:row.name,classId:row.class_id,factionId:row.faction_id,level:row.level,
   hierarchy:H.title(row.faction_id,row.hierarchy_tier),power:stored.power??0,points:row.rating,elo:R.elo(row.rating),wins:row.wins,losses:row.losses,draws:row.draws,
-  ...publicOutfit(stored.appearance96?appearance.normalize(stored.appearance96):undefined,{hideHeadgear:stored.hideHeadgear===true},stored.equipment,stored.cosmetics)};
+  ...publicOutfit(stored.appearance96?appearance.normalize(stored.appearance96):undefined,{hideHeadgear:stored.hideHeadgear===true},stored.equipment,stored.cosmetics,stored.equippedPetId)};
 }
 async function active(c:PoolClient,id:string,now:Date){
  const row=(await c.query(`SELECT id,season_id,points_before::float8 points_before,created_at,active_until,duration_ms FROM mare_game.coliseu_matches

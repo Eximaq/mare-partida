@@ -132,14 +132,14 @@
     const cancelFrame=options.cancelFrame||root.cancelAnimationFrame?.bind(root);
     const loadMap=options.loadMap||(()=>root.MareDressrosaColosseum?.load());
     let battle=null,renderer=null,layout=null,doll=null,frameHandle=null,lastTime=null,elapsedMs=0,speed=1,lastSample=null;
-    let living=null,environmentMap=null,lastEnvironmentSeconds=null;
+    let living=null,environmentMap=null,lastEnvironmentSeconds=null,petScene=null;
     const actorLabels=[];
     const fruitStates=new Map();let fruitClock=-Infinity;
     let ready=false,loading=false,playing=false,error=null,disposed=false,generation=0,ended=false,painted=0,notificationAt=-Infinity;
     const snapshot=()=>({ready,loading,playing,error,elapsedMs,durationMs:battle?.durationMs||0,speed,
       battleId:battle?.id||null,complete:!!battle&&elapsedMs>=battle.durationMs,paintedActors:painted,
       fighters:lastSample?.actors.map(({id,name,factionId,hp,maxHP})=>({id,name,factionId,hp,maxHP}))||[],
-      renderer:renderer?.snapshot?.()||null});
+      renderer:renderer?.snapshot?.()||null,pets:petScene?.snapshot()??null});
     function notify(){options.onState?.(snapshot());}
     function cancel(){if(frameHandle!=null)cancelFrame?.(frameHandle);frameHandle=null;lastTime=null;}
     function request(){if(frameHandle==null&&!disposed&&ready&&playing&&requestFrame)frameHandle=requestFrame(tick);}
@@ -278,9 +278,13 @@
       paintFruitEffects(sample,'back');
       const entries=(renderer.props?.()||[]).map(prop=>({base:prop.base??prop.y+prop.h,prop}));
       for(const actor of sample.actors)entries.push({base:actor.hero.y,actor});
+      petScene??=(options.petRenderer??root.MarePetRenderer)?.createScene();
+      for(const entry of petScene?.actors(sample.actors,seconds,{mapId:MAP_ID,instanceId:battle.id,camera:cam,width:cam.width,height:cam.height,hidden:!!document?.hidden})??[])
+        entries.push({base:entry.y,pet:entry.obj});
       entries.sort((a,b)=>a.base-b.base);painted=0;actorLabels.length=0;
       for(const entry of entries){
         if(entry.prop)renderer.prop(ctx,entry.prop,elapsedMs/1000,!playing);
+        else if(entry.pet)petScene.draw(ctx,entry.pet);
         else if(paintActor(entry.actor,sample))painted++;
       }
       renderer.foreground?.(ctx,cam,cam.width,cam.height,elapsedMs/1000,!playing);
@@ -305,7 +309,7 @@
       if(disposed)throw Error('Visualizador do Coliseu descartado.');
       validateReplay(replay);const token=++generation;
       cancel();playing=false;ready=false;loading=true;error=null;elapsedMs=0;ended=false;painted=0;lastSample=null;
-      lastEnvironmentSeconds=null;
+      lastEnvironmentSeconds=null;petScene?.clear();
       fruitStates.clear();fruitClock=-Infinity;
       renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());
       battle=structuredClone(replay);notify();
@@ -315,6 +319,9 @@
         if(!bundle?.layout||typeof bundle.createRenderer!=='function')throw Error('Mapa do Coliseu indisponível.');
         if(disposed||generation!==token)return false;
         stage=bundle.createRenderer();await stage.prepare();
+        if(disposed||generation!==token){stage.dispose?.();return false;}
+        const petArt=options.petRenderer??root.MarePetRenderer;
+        if(petArt)await Promise.all([...new Set(battle.actors.map(actor=>actor.equippedPetId).filter(Boolean))].map(id=>petArt.prepare(id,{world:true,move:true})));
         if(disposed||generation!==token){stage.dispose?.();return false;}
         const effectFruits=new Set();
         for(const frame of battle.frames)for(const actor of frame.actors)
@@ -385,7 +392,7 @@
       if(disposed)return;disposed=true;generation++;cancel();playing=false;ready=false;loading=false;
       observer?.disconnect();document?.removeEventListener?.('visibilitychange',visibility);root.removeEventListener?.('resize',resize);
       renderer?.dispose?.();renderer=null;doll?.retainPeers?.(new Set());doll?.clearWorldVisual?.();doll=null;battle=null;lastSample=null;
-      fruitStates.clear();actorLabels.length=0;living?.dispose();living=null;environmentMap=null;
+      fruitStates.clear();actorLabels.length=0;living?.dispose();living=null;environmentMap=null;petScene?.clear();petScene=null;
       ctx.clearRect(0,0,canvas.width,canvas.height);notify();
     }
     return {load,play,pause,seek,setSpeed,dispose,snapshot,draw};

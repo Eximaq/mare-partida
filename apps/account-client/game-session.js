@@ -60,6 +60,12 @@
   function validIntent(action, p) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return false;
     const keys = Object.keys(p).sort().join();
+    if(action==='pet.unequip')return keys==='';
+    if(action==='pet.equip'||action==='pet.unlock'){
+      const rules=typeof module!=='undefined'&&module.exports?require('../../pet-rules.js'):root.MarePetRules;
+      const pet=keys==='petId'&&typeof p.petId==='string'&&rules?.byId(p.petId);
+      return !!pet&&(action==='pet.equip'||pet.unlock.kind!=='vip_purchase');
+    }
     if(action==='dailyLogin.claim')return keys==='';
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
     if(action==='chronicles.execute'){

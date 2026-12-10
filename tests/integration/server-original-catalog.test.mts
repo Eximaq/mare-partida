@@ -44,7 +44,13 @@ test("original catalog is complete, read-only and scoped by authenticated charac
       assert.equal(response.status, 200);
       assert.equal(response.headers.get("cache-control"), "no-store");
       const catalog = await response.json();
-      assert.equal(catalog.items.length, 262);
+      // 262 predated the already merged Chronicles definitions 262–275.
+      // This release appends six pet fragment definitions at 276–281.
+      assert.equal(catalog.items.length, 282);
+      assert.deepEqual(catalog.items.slice(276).map((item:any)=>item.id),[
+        'pet_fragment_gonbe','pet_fragment_karoo','pet_fragment_kung_fu_dugong',
+        'pet_fragment_salome','pet_fragment_komachiyo','pet_fragment_onimaru',
+      ]);
       assert.equal(catalog.items[246]?.id, 'visual_completo_luffy');
       assert.equal(catalog.items[251]?.id, 'visual_completo_coby');
       assert.equal(catalog.items[252]?.id, 'commander-coin');
@@ -58,7 +64,7 @@ test("original catalog is complete, read-only and scoped by authenticated charac
       assert.equal(catalog.items[67].defIndex, 67);
       assert.equal(
         catalog.rulesHash,
-        "fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351",
+        "3db68e6284ba4f61fb923ad4b1a383bf19dd4225d0f1b6f6eada0d35d5e843ca",
       );
       assert.equal((await get(login.token, "?ownerId=forged")).status, 400);
       assert.equal((await get(login.token, "", "POST")).status, 405);

@@ -70,7 +70,7 @@
   }
   function create(options={}){
     const getStage=options.getStage??resolve,pending=new Map(),errors=new Set(),clock=motion.createClock();
-    const visibleActors=[];let living=null,lastEnvironmentSeconds=null;
+    const visibleActors=[];let living=null,lastEnvironmentSeconds=null,petScene=null;
     function state(id){
       const s=getStage(id);
       return !s?'unsupported':errors.has(id)?'failed':s.state?.()??'loading';
@@ -106,11 +106,15 @@
       const props=typeof s.props==='function'?s.props():s.props??[];
       const entries=props.map(p=>({base:p.base??p.y+p.h,object:p}));
       for(const actor of actors)entries.push({base:actor.hero.y,actor});
+      petScene??=(options.petRenderer??root.MarePetRenderer)?.createScene();
+      for(const entry of petScene?.actors(actors,seconds,{mapId:id,instanceId:arena.id,camera:cam,width:cam.width,height:cam.height,hidden})??[])
+        entries.push({base:entry.y,pet:entry.obj});
       entries.sort((a,b)=>a.base-b.base);
       const paint=view.drawActor??options.drawActor,paintLabels=view.drawLabels??options.drawLabels;
       visibleActors.length=0;
       for(const e of entries){
         if(e.object)(s.drawProp??s.prop)?.call(s,ctx,e.object,secondsAmbient,!!view.paused);
+        else if(e.pet)petScene.draw(ctx,e.pet);
         else{
           const p=e.actor.hero;
           if(p.x+160>=cam.x&&p.x-160<=cam.x+cam.width&&p.y+32>=cam.y&&p.y-260<=cam.y+cam.height){
@@ -127,7 +131,7 @@
     }
     // The UI keeps this controller and its prepared stage when the dialog closes.
     // Release only optional scene resources; the next ready draw can reopen it.
-    function dispose(){living?.dispose();living=null;lastEnvironmentSeconds=null;visibleActors.length=0;}
+    function dispose(){living?.dispose();living=null;petScene?.clear();petScene=null;lastEnvironmentSeconds=null;visibleActors.length=0;}
     return {prepare,state,name,draw,pause,dispose};
   }
   return {create,camera,createActors};

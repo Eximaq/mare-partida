@@ -40,7 +40,15 @@ test("server and original browser rules expose preserved original definitions an
   );
   assert.equal(server.items[187]?.id,"visual_completo_zoro");
   assert.equal(server.items[187]?.requiredClass,"sword");
-  assert.equal(server.items.length, 276);
+  assert.equal(server.items.length, 282);
+  assert.deepEqual(server.items.slice(276).map(item=>[item.id,item.petSpecies,item.binding,item.tradable]),[
+    ['pet_fragment_gonbe','gonbe','character',false],
+    ['pet_fragment_karoo','karoo','character',false],
+    ['pet_fragment_kung_fu_dugong','kung_fu_dugong','character',false],
+    ['pet_fragment_salome','salome','character',false],
+    ['pet_fragment_komachiyo','komachiyo','character',false],
+    ['pet_fragment_onimaru','onimaru','character',false],
+  ]);
   assert.equal(server.items[246]?.id,"visual_completo_luffy");
   assert.equal(server.items[247]?.id,"kairoseki-xp-boost");
   assert.equal(server.items[248]?.id,"kairoseki-drop-boost");

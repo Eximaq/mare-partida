@@ -4,6 +4,7 @@ import {readWorlds} from './world.js';
 import {displayTitles} from './display-titles.js';
 import {lobbyCapacity,readLobbyChannels} from './lobby-channels.js';
 import {publicOutfit} from './peer-appearance.js';
+import {readEquippedPets} from './pets.js';
 const limit=lobbyCapacity-1;
 /** Public visual projection only. No client position, private inventory or account/session identifier. */
 export async function readLobby(client:PoolClient,id:string,world:WorldSnapshot|null){
@@ -29,12 +30,13 @@ export async function readLobby(client:PoolClient,id:string,world:WorldSnapshot|
  ORDER BY c.id LIMIT $3`,[id,world.rulesHash,limit+1,...(channel?[channel.id]:[])])).rows;
  const titles=await displayTitles(client,rows.map(row=>row.id));
  const visible=rows.slice(0,limit),positions=await readWorlds(client,visible.map(row=>row.id));
+ const pets=await readEquippedPets(client,visible.map(row=>row.id));
  for(const row of visible){
   const motion=positions.get(row.id);
   // A travel committed between the roster query and the position query must not leak a hunt.
   if(motion?.mapId!=='lobby')continue;
   const displayTitle=titles.get(row.id);
-  players.push({id:row.id,name:row.name,classId:row.class_id,factionId:row.faction_id,hierarchyTier:row.hierarchy_tier,...(displayTitle?{displayTitle}:{}),...publicOutfit(row.appearance,row.preferences,row.equipment,row.cosmetics),...(row.crew_tag?{crew:{tag:row.crew_tag,flag:row.crew_flag}}:{}),world:motion});
+  players.push({id:row.id,name:row.name,classId:row.class_id,factionId:row.faction_id,hierarchyTier:row.hierarchy_tier,...(displayTitle?{displayTitle}:{}),...publicOutfit(row.appearance,row.preferences,row.equipment,row.cosmetics,pets.get(row.id)??null),...(row.crew_tag?{crew:{tag:row.crew_tag,flag:row.crew_flag}}:{}),world:motion});
  }
  return {players,limit,truncated:rows.length>limit,...(channel?{channel}:{})};
 }

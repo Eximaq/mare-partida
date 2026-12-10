@@ -4,17 +4,22 @@ import {equippedCosmetics} from './cosmetics.js';
 
 const require=createRequire(import.meta.url);
 const projectileVisuals=require('../../../../projectile-visuals.cjs');
+const petRules=require('../../../../pet-rules.js');
 const classes=require('../../../../character-catalog.js').create({characters:require('../../../../character-system.js')}).classes;
 const visibleSlots=['weapon','head','coat','cloak','gloves','legs','boots','visual_completo'] as const;
 type ProjectilePresentation={events:any[];poses:any[]};
 
-export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null,items:Record<string,{def?:number}|null>|null,cosmetics:unknown){
+export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null,items:Record<string,{def?:number}|null>|null,cosmetics:unknown,equippedPetId?:string|null){
  const equipment:Record<string,{def:number}>={};
  if(!preferences?.hideItems)for(const slot of visibleSlots){
   const item=items?.[slot];if(typeof item?.def==='number'&&Number.isInteger(item.def))equipment[slot]={def:item.def};
  }
- return {appearance96:appearance,hideHeadgear:!!preferences?.hideHeadgear,equipment,...(cosmetics!=null?{cosmetics:equippedCosmetics(cosmetics,!!preferences?.hideItems)}:{})};
+ return {appearance96:appearance,hideHeadgear:!!preferences?.hideHeadgear,equipment,...(cosmetics!=null?{cosmetics:equippedCosmetics(cosmetics,!!preferences?.hideItems)}:{}),
+  ...(equippedPetId===undefined?{}:{equippedPetId:petRules.byId(equippedPetId)?equippedPetId:null})};
 }
+
+/** A follower never advertises the location of an owner concealed by combat. */
+export function publicPetVisibility(battle:any){return battle?.talents?.ultimate?.hidden===true?{petHidden:true}:{};}
 
 /** Presentation only. The end of a swing is independent of its impact job. */
 export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:string,projectiles?:ProjectilePresentation){

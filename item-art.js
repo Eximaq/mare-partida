@@ -22,6 +22,13 @@
    }
    // Full-character cosmetics were explicitly excluded from this item-art approval.
    if(def?.kind==='visual-completo')return def.icon_path||null;
+   // Species-bound materials reuse their approved PR 518 icon. Resolve only
+   // the six configured fragment identities, never a caller-provided URL.
+   if(def?.kind==='pet-fragment'||typeof key==='string'&&key.startsWith('pet_fragment_')){
+     const pets=root.MarePetRules||(typeof require==='function'?require('./pet-rules.js'):null);
+     const id=def?.kind==='pet-fragment'?def.id:key;
+     return pets?.catalog.find(pet=>pet.fragmentId===id)?.icon||null;
+   }
    const exact=canonical(key);
    if(exact)return file(exact);
    for(const identity of [def?.def,def?.catalogId,def?.id,def?.fruitId,def?.pearlId]){

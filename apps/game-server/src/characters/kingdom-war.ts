@@ -1,3 +1,4 @@
+import {readEquippedPets} from './pets.js';
 import type {Pool,PoolClient} from 'pg';
 import {readEventWindow} from './extra-event-window.js';
 import {createRequire} from 'node:module';
@@ -9,7 +10,7 @@ import {AuthFault} from '../auth/errors.js';
 import {mutateWorld,readWorld} from './world.js';
 import {readBattle} from './battle.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
+import {publicPetVisibility,publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {creditCrewElo,crewEloAvailable,type CrewEloCredit} from './crew-elo.js';
 import {creditCrewWarParticipation} from './crew-activity.js';
 import {creditProfessionKingdomWar} from './crew-professions.js';
@@ -64,8 +65,9 @@ async function rosterOutfits(c:PoolClient,ids:string[]){
   const rows=(await c.query(`SELECT p.character_id,p.appearance,p.preferences,p.cosmetics->'equipped' AS cosmetics,i.equipment
     FROM mare_game.character_profile p LEFT JOIN mare_game.game_inventory i USING(character_id)
     WHERE p.character_id=ANY($1::uuid[])`,[ids])).rows;
+  const pets=await readEquippedPets(c,ids);
   return new Map<string,ReturnType<typeof publicOutfit>>(rows.map(row=>[
-    row.character_id,publicOutfit(row.appearance,row.preferences,row.equipment,row.cosmetics),
+    row.character_id,publicOutfit(row.appearance,row.preferences,row.equipment,row.cosmetics,pets.get(row.character_id)??null),
   ]));
 }
 function arenaView(match:any,now:number){
@@ -73,7 +75,7 @@ function arenaView(match:any,now:number){
   const actors=Object.values(match.actors).map((a:any)=>{
     const stats=simulation.combatStats(a,match.tick??now);
     const world={area:match.arena,direction:a.hero.direction,serverNow} as WorldSnapshot;
-    return {id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
+    return {id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,...publicPetVisibility(a.battle),
       hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:stats.maxHP,
       pose:publicAttackPose(a.battle,world,a.classId),attackPoses:publicRecentAttackPoses(a.battle,world,a.classId),
       fruitVisual:publicFruitVisual(a.battle,world)};
@@ -96,7 +98,7 @@ async function advance(c:PoolClient,war:any,now:number,persons:People){
       const prior=await readBattle(c,id),f=input.fighter(null,false,true);
       if(f.rulesetId!=='original-character-v1')continue;
       inputs[id]={name:persons[id]!.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,
-        build:input.talents.build,haki:prior?.haki??{unlocked:false},outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics)};
+        build:input.talents.build,haki:prior?.haki??{unlocked:false},outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics,input.equippedPetId)};
     }
   }
   W.advance(war,now,persons,{...simulation,create:(a:string[],d:string[],n:number,arena:string)=>simulation.create(a,d,n,arena,inputs),
@@ -105,7 +107,7 @@ async function advance(c:PoolClient,war:any,now:number,persons:People){
     const b=t.battle;if(!b||b.phase!=='loading'||b.preview)continue;
     b.preview=[];
     for(const [id,input]of await weeklyInputs(c,[...b.attackers,...b.defenders],true))if(input.inventory)
-      b.preview.push({id,name:persons[id]?.name,classId:persons[id]?.classId,factionId:persons[id]?.faction,side:b.attackers.includes(id)?'attack':'defend',...publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics)});
+      b.preview.push({id,name:persons[id]?.name,classId:persons[id]?.classId,factionId:persons[id]?.faction,side:b.attackers.includes(id)?'attack':'defend',...publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics,input.equippedPetId)});
   }
 }
 async function persist(c:PoolClient,war:any,finished:boolean){

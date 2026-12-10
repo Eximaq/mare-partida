@@ -501,6 +501,12 @@
     help: "Guia do Navegante",
   };
   const errors = {
+    pet_state_unavailable:'A coleção de mascotes está temporariamente indisponível. Tente novamente em instantes.',
+    pet_requirements_unmet:'Os objetivos mudaram. Confira o nível, o poder permanente e dois dos três objetivos complementares.',
+    pet_fragments_insufficient:'São necessários 20 fragmentos da mesma espécie, desbloqueados e disponíveis na mochila.',
+    pet_vip_purchase_required:'Chouchou é obtido por uma compra confirmada de VIP.',
+    pet_not_unlocked:'Desbloqueie este mascote antes de equipá-lo.',
+    pet_unknown:'Este mascote não está disponível no catálogo.',
     coliseu_combat_locked:labels.coliseu_combat_locked,
     hierarchy_tier_conflict:'O cargo mudou. Consulte novamente antes de promover.',
     hierarchy_level_required:'Alcance o nível necessário para a próxima promoção.',

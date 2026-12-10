@@ -1,5 +1,10 @@
 # Kaizoku Idle: pets HD, revisão 3
 
+> Integração no mesmo PR #518: o sistema funcional está documentado em
+> [Sistema de mascotes](../../docs/pets/README.md). Os atlas deste diretório
+> foram preservados. O texto abaixo registra o escopo da etapa de arte aprovada;
+> regras, obtenção e IDs funcionais são definidos por `pet-rules.js`.
+
 Catálogo visual, não um sistema de pets. Não altera o cliente principal, saves, servidor, economia nem regras de obtenção. Abra `preview.html` neste diretório após obter os arquivos.
 
 | ID estável | Nome visível | Rank | Ação característica |

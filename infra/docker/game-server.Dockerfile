@@ -24,6 +24,7 @@ COPY paramecia-rework-data.js paramecia-rework-manifest.js rank-s-rework-data.js
 COPY visual-completo.js ./
 COPY reward-items.js daily-login-system.js profession-daily-rules.js ./
 COPY equipment-sets.js ./
+COPY pet-rules.js pet-rules.cjs ./
 COPY sword-compendium.js daily-sword-arena-data.js daily-sword-battle.cjs daily-sword-boss-combat.js daily-sword-boss-specials.json ./
 COPY akainu-combat.js weekly-admirals.js weekly-boss-rules.cjs weekly-boss-battle.cjs ./
 COPY chronicles-rules.cjs chronicles-rules.js chronicles-battle.cjs chronicles-world.js ./
