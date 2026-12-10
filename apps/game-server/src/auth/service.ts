@@ -32,6 +32,7 @@ import {autonomousHuntSql,backgroundLeaseExpiry} from '../characters/activity-pr
 import {chatSuggestions,portMessages,readChatAttention,sendChatMessage,type Channel,type ChatSend} from '../characters/port-messages.js';
 import {readLobby} from '../characters/lobby.js';
 import {initializeProfile,readProfile} from '../characters/profile.js';
+import {reserveCharacterName} from '../characters/character-names.js';
 import {readFruits} from '../characters/fruits.js';
 import {readHierarchy,hierarchyRanking,hierarchyPosition} from '../characters/hierarchy.js';
 import {hakiView} from '../characters/haki.js';
@@ -590,6 +591,8 @@ export class AuthService {
   }
   async createCharacter(token: string, input: CharacterCreate) {
     return this.withSession(token, "play", async (client, row) => {
+      const existing=(await client.query('SELECT id FROM mare_game.characters WHERE account_id=$1',[row.account_id])).rows[0];
+      if(!existing)await reserveCharacterName(client,input.name);
       const created = await client.query(
         `INSERT INTO mare_game.characters(id,account_id,name,class_id,faction_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id) DO NOTHING RETURNING id`,
         [

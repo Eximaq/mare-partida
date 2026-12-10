@@ -44,3 +44,15 @@ test('the authoritative monster impact applies Onimaru fifteen percent once and 
  assert.equal(2000-pet.hp,Math.floor(damage*.85));
  assert.equal(pet.events.find(e=>e.type==='hurt').amount,2000-pet.hp);
 });
+
+test('pets preserve in-flight encounters from both sides of the daily prison integration',()=>{
+ for(const rulesHash of [
+  '3dc557cce5f8f5f995a4c49c0d7f6c015416ff1e00b5020321c2d5374dce8082',
+  'b7a0ce17bf68a888e4aef65b5bedde4b14d2c37ccc4a6c6085d4f8945ff6205b',
+ ]){
+  const state={rulesHash,hp:91,mobs:[{id:'active',hp:13}],cooldowns:[2,0],projectiles:[{targetId:'active'}]};
+  const expected={...structuredClone(state),rulesHash:E.rulesHash};
+  E.upgradeBalance(state);
+  assert.deepEqual(state,expected);
+ }
+});

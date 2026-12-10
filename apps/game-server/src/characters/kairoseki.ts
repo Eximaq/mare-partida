@@ -2,6 +2,7 @@ import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
 
 export const crewCreationCost = 10;
+export const characterRenameCost = 5;
 export const kairosekiProducts = {
   'xp-1h': {price:5, item:'kairoseki-xp-boost'},
   'drop-1h': {price:5, item:'kairoseki-drop-boost'},
@@ -45,7 +46,7 @@ export async function readKairoseki(client:PoolClient,accountId:string,id:string
     ...(shop&&wallet?{kairosekiShop:{
       vipUntil:Number(wallet.vip_until),dropBoostUntil:Number(wallet.drop_until),serverNow:Number(wallet.now),
       crewCreationCost,
-      prices:Object.fromEntries(Object.entries(kairosekiProducts).map(([product,{price}])=>[product,price])),
+      prices:{...Object.fromEntries(Object.entries(kairosekiProducts).map(([product,{price}])=>[product,price])),'change-name':characterRenameCost},
     }}:{}),
   };
 }

@@ -111,7 +111,7 @@ WITH receipts AS MATERIALIZED (
  INSERT INTO mare_game.account_pet_entitlement_sources(account_id,source_key,product_id,origin,character_id,request_id,evidence,created_by,created_at)
  SELECT account_id,'kairoseki:'||character_id::text||':'||request_id::text,product,'vip_purchase',character_id,request_id,
   'Verified legacy command SHA-256: '||request_hash||'; expectedVersion='||(version_after-1)::text,
-  'migration:0135_pets',created_at FROM verified
+  'migration:0137_pets',created_at FROM verified
  ON CONFLICT(account_id,source_key) DO NOTHING RETURNING account_id
 )
 UPDATE mare_game.characters SET state_version=state_version+1

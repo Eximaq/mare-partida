@@ -16,7 +16,7 @@ import {inventoryTradeSchema,inventorySnapshotSchema,equipmentItemSchema,equipme
 import { z } from "zod";
 import {marketPayloadSchema,marketReceiptSchema} from "./market.js";
 import {ORIGINAL_INVENTORY_CAPACITY,akumaRankSchema,originalActionSchema,instanceIdSchema,originalSlotSchema,forgeOperationSchema} from './original-inventory.js';
-import { renewControlSchema,characterIdentitySchema } from "./auth.js";
+import { renewControlSchema,characterIdentitySchema,characterCreateSchema } from "./auth.js";
 import { characterStateSchema } from "./character-state.js";
 import { combatSnapshotSchema } from "./combat.js";
 
@@ -54,6 +54,7 @@ const warPayload=z.strictObject({
 export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.enum(['pet.unlock','pet.equip']),payload:z.strictObject({petId:petIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('pet.unequip'),payload:z.strictObject({})}),
+ z.strictObject({...commandEnvelope,action:z.literal('profile.rename'),payload:z.strictObject({name:characterCreateSchema.shape.name})}),
  z.strictObject({...commandEnvelope,action:z.literal('chronicles.execute'),payload:chroniclesPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.start'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.step'),payload:professionDailyStepSchema}),
@@ -172,7 +173,7 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
 ]);
 export const characterCommandResultSchema = z.strictObject({
   requestId: z.uuid(),
-  action: z.enum(["pet.unlock","pet.equip","pet.unequip","chronicles.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.change-class','profile.change-faction']),
+  action: z.enum(["pet.unlock","pet.equip","pet.unequip","chronicles.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.rename','profile.change-class','profile.change-faction']),
   pets:petSnapshotSchema.optional(),
   professionDaily:professionDailySnapshotSchema.optional(),
   dailyLogin:dailyLoginSnapshotSchema.optional(),

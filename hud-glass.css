@@ -292,6 +292,19 @@ body > #gameTooltip.game-tooltip,
 body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(100vw - 16px)); padding: 8px 10px; font: 550 12px/1.4 var(--glass-type); }
 .game-tooltip-compact p { margin: 0; }
 .kairoseki-store-note { margin: 0; color: #cbb98f; font-size: 11px; }
+.kairoseki-rename-offer { display: grid; grid-template-columns: 32px minmax(0,1fr) auto auto; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #f0d79526; border-radius: 9px; background: #0b0d10a8; }
+.kairoseki-rename-offer > div { min-width: 0; }
+.kairoseki-rename-offer h3 { margin: 0; font-size: 14px; color: #f5f2e9; }
+.kairoseki-rename-offer small { color: var(--glass-muted); font-size: 11px; }
+.kairoseki-nickname { width: min(100%,460px); margin: auto; padding: 12px 4px; }
+.kairoseki-nickname p { margin: 0; line-height: 1.45; }
+.kairoseki-nickname label { color: #f5f2e9; font-weight: 700; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-nickname input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--glass-line); border-image: none; border-radius: 7px; color: #f5f2e9; background: #0b0d10a8; font: inherit; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-nickname input:focus-visible { outline: 2px solid #e9c97b; outline-offset: 2px; }
+.kairoseki-nickname #nicknameHint, .kairoseki-nickname-balance { color: var(--glass-muted); font-size: 12px; }
+.kairoseki-nickname #nicknameError { min-height: 1.45em; color: #ff989b; font-size: 13px; }
+.kairoseki-nickname footer { display: flex; justify-content: space-between; gap: 8px; }
+@media (max-width: 420px) { .kairoseki-rename-offer { grid-template-columns: minmax(0,1fr) auto auto; gap: 6px; padding: 8px; } .kairoseki-rename-offer > img { display: none; } .kairoseki-rename-offer h3 { font-size: 13px; } }
 .kairoseki-confirmation.confirmation-overlay { background: #0009; }
 .kairoseki-confirmation .confirmation-card {
   width: min(370px,100%); padding: 18px; border: 1px solid var(--glass-line); border-image: none;
@@ -1370,6 +1383,7 @@ body > #gameTooltip.game-tooltip.game-tooltip-compact { width: min(218px, calc(1
   & .batch-heading .hud-help-trigger { display: inline-grid; place-items: center; flex: none; min-width: 24px; min-height: 25px; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; color: #ef615b; font: 700 12px/1 var(--glass-type); touch-action: manipulation; }
   & .batch-heading .hud-help-trigger:focus-visible { outline: 2px solid #ef615b; outline-offset: 1px; }
   & .batch-actions { border-top: 1px solid #ffffff17; padding-top: 3px; }
+  & .batch-sale-limit { margin: 3px 0 0; color: #ffb0a9; font-size: 12px; line-height: 1.4; }
   & .batch-button[data-batch=sell]:enabled { margin-left: auto; color: #ffe4a0; border-color: #cba75b80; background: #a577232b; }
   & .batch-button:hover:enabled { border-color: #cfba7e9e; background: #ffffff16; color: #fff5da; }
   & .batch-button:focus-visible { outline: 2px solid var(--glass-gold); outline-offset: 1px; }

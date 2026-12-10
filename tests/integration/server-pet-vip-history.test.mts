@@ -26,13 +26,13 @@ test('migration recognizes only exact historical VIP receipt hashes, excludes ot
  const seven=await legacyBuyer('vip-7d'),thirty=await legacyBuyer('vip-30d'),boost=await legacyBuyer('xp-1h'),wrongVersion=await legacyBuyer('vip-7d','version'),unknown=await legacyBuyer('vip-30d','hash');
  const unlocked=async(a:any)=>(await service.petsState(a.login.token,a.id)).pets?.entries.find((p:any)=>p.id==='chouchou')?.unlocked;
  for(const a of [seven,thirty,boost,wrongVersion,unknown])assert.equal(await unlocked(a),false);
- const migration=await readFile(new URL('../../apps/game-server/migrations/0135_pets.sql',import.meta.url),'utf8');
+ const migration=await readFile(new URL('../../apps/game-server/migrations/0137_pets.sql',import.meta.url),'utf8');
  await pool.query(migration);
  for(const a of [seven,thirty]){
   assert.equal(await unlocked(a),true,'only a verified VIP product hash provides historical purchase evidence');
   const source=(await pool.query('SELECT * FROM mare_game.account_pet_entitlement_sources WHERE account_id=$1',[a.accountId])).rows[0];
   assert.equal(source.product_id,a.product);assert.equal(source.source_key,'kairoseki:'+a.id+':'+a.requestId);
-  assert.equal(source.origin,'vip_purchase');assert.equal(source.created_by,'migration:0135_pets');assert.match(source.evidence,/SHA-256/);
+  assert.equal(source.origin,'vip_purchase');assert.equal(source.created_by,'migration:0137_pets');assert.match(source.evidence,/SHA-256/);
  }
  for(const a of [boost,wrongVersion,unknown])assert.equal(await unlocked(a),false);
  const client=await pool.connect();

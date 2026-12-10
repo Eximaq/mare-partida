@@ -255,8 +255,10 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
- // Pet equipment is separate state; retain health, enemies and pending impacts
- // from the exact PR518 predecessor while deriving its current passive afresh.
+ // Preserve live encounters from either side of the pets / daily prison merge.
+ if(b.rulesHash==='3dc557cce5f8f5f995a4c49c0d7f6c015416ff1e00b5020321c2d5374dce8082'||
+    b.rulesHash==='b7a0ce17bf68a888e4aef65b5bedde4b14d2c37ccc4a6c6085d4f8945ff6205b'){b.rulesHash=rulesHash;return;}
+ // Common predecessor of the two releases.
  if(b.rulesHash==='53803e0fdfffe17cc64522ff6765fb8ceac5593dc341bc91e3f4e56d6a6511f4'){b.rulesHash=rulesHash;return;}
  // Party tactics and loot configuration keep the live encounter, equipment,
  // health and pending impacts from this exact predecessor intact.
@@ -635,6 +637,9 @@ function step(b,c){
   }
  }
  function landed(m,amount,slow,meta){
+  if(meta?.focusDamage!=null&&TC.focusReady(g,rt,m,stats)){
+   amount=meta.focusDamage;meta={...meta,critical:true,visual:{...meta.visual,critical:true}};
+  }
   const offensiveDamage=m?(c.pvp?amount:Math.min(amount,m.hp/characters.monsterBalance.playerDamage)):0;
   const actual=land(m,amount,now,slow,meta?.wear,meta? !meta.magic:undefined,meta?.visual);if(!actual||!meta)return;
   const hitStats=meta.stats,passive=TC.afterHit(g,rt,{target:m,...meta,damage:actual,offensiveDamage,random:rng,actorId:chroniclesActorId});contact(passive,m);
@@ -646,11 +651,16 @@ function step(b,c){
   H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);if(b.hakiRuntime.active==='observation')b.hakiRuntime.eyeFX=.25;
   const visual={attackSeq,skillIndex,source:basic?'basic':'class'},attackStats=classBalance.classAttackStats(stats,c,b);
   if((damageType==='physical'||classBalance.isPvp(c))&&!globalThis.MareRankC.marked(m,now)&&rng()>=characters.hitChance(stats.accuracy,m.evasion)){event(b,'miss',{id:m.id,at:now,...visual});return;}
-  const magic=damageType==='elemental',prepared=TC.beforeHit(g,rt,{target:m,hero,stats:attackStats,basic,magic,area:area||(basic&&U.selected(g)==='titan'),critical:rng()<stats.crit});
+  const magic=damageType==='elemental',prepared=TC.beforeHit(g,rt,{target:m,hero,stats:attackStats,basic,magic,area:area||(basic&&U.selected(g)==='titan'),critical:rng()<stats.crit,deferFocus:true});
   const normalArmor=(magic?(m.magicDefense??m.defense):m.defense)*(m.hakiDebuff>0?.85:1);if(normalArmor>0)prepared.armor*=fruits.armor(m,magic,now/1000)/normalArmor;const basicMultiplier=basic?fruits.basicMultiplier(b):1;
-  const amount=prepared.trueAmount==null?characters.damage(prepared.critMultiplier?{...attackStats,critMultiplier:prepared.critMultiplier}:attackStats,prepared.armor,{type:damageType,multiplier:multiplier*prepared.multiplier*basicMultiplier,variance:.9+rng()*.22,critical:prepared.critical,armorCoefficient:classBalance.isPvp(c)?classBalance.rules.pvpArmorCoefficient:undefined}):prepared.trueAmount*basicMultiplier;
-  const finalAmount=classBalance.classDamage(basic?amount:amount*(1+(c.skillBonus||0)),c,visual.source,b);
-  const projectile=!b.fruit?.transformed&&['gunner','cyborg','strategist','healer'].includes(classId),meta={stats,basic,magic,wear,critical:prepared.critical,visual:{...visual,critical:prepared.critical},projectile:projectile||U.selected(g)==='spatial'};
+  const damageStats=prepared.critMultiplier?{...attackStats,critMultiplier:prepared.critMultiplier}:attackStats;
+  const damageOptions={type:damageType,multiplier:multiplier*prepared.multiplier*basicMultiplier,variance:prepared.trueAmount==null?.9+rng()*.22:1,critical:prepared.critical,armorCoefficient:classBalance.isPvp(c)?classBalance.rules.pvpArmorCoefficient:undefined};
+  const amount=prepared.trueAmount==null?characters.damage(damageStats,prepared.armor,damageOptions):prepared.trueAmount*basicMultiplier;
+  const classAmount=value=>classBalance.classDamage(basic?value:value*(1+(c.skillBonus||0)),c,visual.source,b),finalAmount=classAmount(amount);
+  // Keep both outcomes with the projectile: eligibility is checked at contact,
+  // so walls, immunity, concurrent shots and a worker reload cannot spend Focus early.
+  const focusDamage=T.keystone(g)==='focus'&&!prepared.critical&&prepared.trueAmount==null?classAmount(characters.damage(damageStats,prepared.armor,{...damageOptions,critical:true})):null;
+  const projectile=!b.fruit?.transformed&&['gunner','cyborg','strategist','healer'].includes(classId),meta={stats,basic,magic,wear,critical:prepared.critical,visual:{...visual,critical:prepared.critical},projectile:projectile||U.selected(g)==='spatial',...(focusDamage!=null?{focusDamage}:{})};
   if(projectile){const kind=classId==='strategist'?'mage':classId;b.projectiles.push(vfx.projectile(kind,hero,m.id,{damage:finalAmount,slow,contact:meta}));event(b,'projectile',{id:m.id,kind,x:hero.x,y:hero.y,at:now,...visual});}
   else landed(m,finalAmount,slow,meta);
  }

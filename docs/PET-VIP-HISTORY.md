@@ -6,9 +6,9 @@ Chouchou pertence à conta. Cada compra confirmada de `vip-7d` ou `vip-30d` na l
 
 Antes desta integração, `spend_kairoseki` apenas atualizava saldo e `vip_until`. O comando `kairoseki.buy` não gravava o produto em texto no recibo, mas preservava o hash SHA-256 da intenção e a versão resultante. O formato auditado no código anterior é `JSON.stringify(["kairoseki.buy", expectedVersion, {product}])`; uma compra bem-sucedida incrementa a versão exatamente uma vez. O payload é estrito e contém apenas `product`.
 
-A migração `0135_pets.sql` verifica separadamente os candidatos `vip-7d` e `vip-30d` contra esse hash. Exige identidade do personagem, ID do recibo, versão numérica válida e correspondência criptográfica exata do produto com a versão anterior. Recibos de outros produtos, hashes desconhecidos e versões incompatíveis não qualificam. Não se tenta recuperar arbitrariamente a intenção: compara-se a assinatura de duas mensagens conhecidas com a evidência imutável persistida pelo servidor.
+A migração `0137_pets.sql` verifica separadamente os candidatos `vip-7d` e `vip-30d` contra esse hash. Exige identidade do personagem, ID do recibo, versão numérica válida e correspondência criptográfica exata do produto com a versão anterior. Recibos de outros produtos, hashes desconhecidos e versões incompatíveis não qualificam. Não se tenta recuperar arbitrariamente a intenção: compara-se a assinatura de duas mensagens conhecidas com a evidência imutável persistida pelo servidor.
 
-As compras comprovadas recebem uma origem `vip_purchase` identificada pelo recibo exato, com produto, hash, data original e responsável `migration:0135_pets`. A migração invalida as versões dos personagens das contas contempladas. A varredura ocorre uma vez na migração; leituras, frames e ticks não percorrem o histórico de comandos. Reexecutar a migração não duplica origens nem reativa uma compra revogada.
+As compras comprovadas recebem uma origem `vip_purchase` identificada pelo recibo exato, com produto, hash, data original e responsável `migration:0137_pets`. A migração invalida as versões dos personagens das contas contempladas. A varredura ocorre uma vez na migração; leituras, frames e ticks não percorrem o histórico de comandos. Reexecutar a migração não duplica origens nem reativa uma compra revogada.
 
 ## Casos em que o histórico ainda é insuficiente
 

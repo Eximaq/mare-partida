@@ -100,7 +100,7 @@ e recuperação de resposta perdida.
 - [pet-rules.js](../../pet-rules.js): catálogo, requisitos e derivação central de efeitos; adaptador CommonJS em `pet-rules.cjs`.
 - [pets.ts](../../apps/game-server/src/characters/pets.ts): propriedade, objetivos, fragmentos, contexto e equipamento autoritativos.
 - [pet-rewards.ts](../../apps/game-server/src/characters/pet-rewards.ts): frações de recompensa e adição sobre a base elegível individual.
-- [0135_pets.sql](../../apps/game-server/migrations/0135_pets.sql): coleção, equipamento, auditoria, origens de VIP, revogações e frações; migração aditiva.
+- [0137_pets.sql](../../apps/game-server/migrations/0137_pets.sql): coleção, equipamento, auditoria, origens de VIP, revogações e frações; migração aditiva.
 - [pet-ui.js](../../pet-ui.js) e [pet-hd.css](../../pet-hd.css): coleção, filtros, detalhes, ações e estados do servidor.
 - [pet-renderer.js](../../pet-renderer.js): acompanhamento visual, cache, animações e integração com a ordenação por profundidade.
 
@@ -169,7 +169,7 @@ o builder permaneceu intacto e o `dist` parcial não foi apresentado como
 pacote validado. A seleção e a inclusão dos assets de mascotes foram verificadas
 pelos testes de distribuição e pelo navegador.
 
-Para a futura instalação, executar a migração 0135 com o procedimento normal
+Para a futura instalação, executar a migração 0137 com o procedimento normal
 do projeto antes de ativar cliente/servidor deste commit. Os grants estão no
 arquivo de migração e em `infra/postgres/grant-auth.sql`. O PR não executa essa
 operação automaticamente. Revisar os checks do commit exato antes de qualquer

@@ -7,14 +7,14 @@
   const proc=(rt,id)=>{rt.procs[id]=(rt.procs[id]||0)+1;};
   const face={north:[0,-1],south:[0,1],east:[1,0],west:[-1,0]};
   function behind(hero,target){const f=face[target.emberFacing]||[0,1],dx=hero.x-target.x,dy=hero.y-target.y,len=Math.hypot(dx,dy);return len>0&&(dx*f[0]+dy*f[1])/len<-.5;}
-  function beforeHit(g,rt,{target,hero,stats,basic,magic,area,critical}){
+  const focusReady=(g,rt,target,stats)=>key(g)==='focus'&&g.hp>=stats.maxHP&&!rt.seen.has(target.id);
+  function beforeHit(g,rt,{target,hero,stats,basic,magic,area,critical,deferFocus=false}){
     const k=key(g);rt.combatRemaining=6;
     if(rt.targetId!==target.id){rt.combo=0;rt.targetId=target.id;}
     if(k==='growing'&&basic)rt.combo=Math.min(8,rt.combo+1);
     let multiplier=(area?1+stats.aoeBonus:1)*(k==='growing'&&basic?1+rt.combo*.04:1);
     if(k==='longshot')multiplier*=1+Math.min(.3,distance(hero,target)/180*.3);
-    if(k==='focus'&&g.hp>=stats.maxHP&&!rt.seen.has(target.id))critical=true;
-    rt.seen.add(target.id);
+    if(!deferFocus&&focusReady(g,rt,target,stats))critical=true;
     let trueAmount=null;
     if(k==='backstab'&&!rt.backstabbed.has(target.id)&&behind(hero,target)){rt.backstabbed.add(target.id);trueAmount=Math.floor(stats.physical*1.5);proc(rt,k);}
     const final=U.before(g,rt.ultimate,{basic,magic,critical});critical=final.critical;multiplier*=final.multiplier;
@@ -23,6 +23,8 @@
     return {multiplier,critical,armor,trueAmount,critMultiplier:final.critMultiplier};
   }
   function afterHit(g,rt,{target,stats,basic,magic,projectile,critical,damage,offensiveDamage=damage,contactScale=1,fromClone=false,random=Math.random,actorId=null}){
+    // A missed or obstructed projectile never spends the first actual hit.
+    if(damage>0)rt.seen.add(target.id);
     const k=key(g),result={heal:damage*Math.max(0,(stats.lifesteal||0)-(stats.fruitLifesteal||0)),gold:0,pierce:false,notice:''};
     if(k==='fury'&&g.hp<stats.maxHP*.3)result.heal+=damage*.12;if(U.selected(g)==='immortal'&&rt.ultimate.immortal>0)result.heal+=damage*.6;
     if(basic&&k==='concussion'&&random()<.15){target.talentControl={type:'stun',remaining:1};result.notice='ATORDOADO';proc(rt,k);}
@@ -79,5 +81,5 @@
     const remaining=immune?0:Math.max(0,duration)*(reduced?.5:1);if(['stun','freeze'].includes(type))recipient.talentControl={type,remaining};return remaining;
   }
   const snapshot=rt=>({adaptive:rt.adaptive,combo:rt.combo,shield:rt.shield,bloodlust:rt.bloodlust,queued:rt.queue.length,ultimate:{vigor:rt.ultimate.vigor,vigorMax:rt.ultimate.vigorMax,immortal:rt.ultimate.immortal,hidden:rt.ultimate.hidden,shots:rt.ultimate.shots,holyHP:rt.ultimate.holyHP,holyAttack:rt.ultimate.holyAttack,fields:rt.ultimate.fields.map(f=>({...f})),ricochets:rt.ultimate.ricochets.length,procs:{...rt.ultimate.procs}},procs:{...rt.procs}});
-  const api={create,beforeHit,afterHit,onKill,receive,tick,piercingTargets,rarity,behind,chainHeal,auraRecipients,applyControl,snapshot};root.MareTalentCombat=api;if(typeof module!=='undefined')module.exports=api;
+  const api={create,beforeHit,focusReady,afterHit,onKill,receive,tick,piercingTargets,rarity,behind,chainHeal,auraRecipients,applyControl,snapshot};root.MareTalentCombat=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
