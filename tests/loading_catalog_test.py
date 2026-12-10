@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import json
 import random
@@ -300,6 +301,45 @@ class BossPortraitPagesTest(unittest.TestCase):
         for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
             (site / page).write_text('<html lang="pt-BR"><script defer src="boss-dungeon-ui.js"></script></html>')
         return site
+
+    def test_compact_hd_indexes_are_local_and_restore_the_exact_original_bytes(self):
+        full, compact = self.site('full'), self.site('compact')
+        path = 'tools/rework-modular-outfits-hd/index.json'
+        original = b'{"parts":"' + b'abcd' * 270000 + b'"}'
+        # The optimized renderer already publishes this exact transport.
+        version = hashlib.sha256(original).hexdigest()[:16]
+        transport = path.replace('.json', f'.{version}.json.gz')
+        for site in (full, compact):
+            (site / path).parent.mkdir(parents=True)
+            (site / transport).write_bytes(gzip.compress(original, mtime=0))
+            (site / path).write_bytes(original)
+        write_catalog(full, None, ())
+        self.assertEqual((full / path).read_bytes(), original)
+        self.assertNotIn('gzip', json.loads(next(full.glob('game-content-*.json')).read_bytes()))
+        with patch('game_loading_catalog.PAGES_BUDGET', 100_000):
+            write_catalog(compact, None, (), pages_asset_ref=self.revision)
+        catalog = json.loads(next(compact.glob('game-content-*.json')).read_bytes())
+        self.assertEqual(set(catalog['gzip']), {path})
+        packed = catalog['gzip'][path]
+        self.assertEqual(packed, transport)
+        self.assertFalse((compact / path).exists())
+        self.assertEqual(gzip.decompress((compact / packed).read_bytes()), original)
+        index = catalog['files'][path][0]
+        self.assertEqual(catalog['units'][index], [path, len(original), hashlib.sha256(original).hexdigest()])
+        self.assertEqual((compact / 'tools/rework-base-hd/index.json').read_bytes(),
+                         self.retained['tools/rework-base-hd/index.json'])
+
+    def test_compact_rejects_a_mismatched_transport_before_removing_any_files(self):
+        site = self.site('bad-transport')
+        path = 'tools/rework-base-hd/index.json'
+        original = b' ' * (1024 * 1024) + b'{}'
+        (site / path).write_bytes(original)
+        version = hashlib.sha256(original).hexdigest()[:16]
+        (site / path.replace('.json', f'.{version}.json.gz')).write_bytes(gzip.compress(b'{}'))
+        with self.assertRaisesRegex(ValueError, 'HD index mismatch'):
+            write_catalog(site, None, (), pages_asset_ref=self.revision)
+        self.assertEqual((site / path).read_bytes(), original)
+        self.assertTrue((site / self.existing).exists())
 
     def test_portraits_use_exact_revision_bytes_and_preserve_direct_consumers_under_budget(self):
         full_site, compact_site = self.site('full'), self.site('compact')

@@ -13,6 +13,13 @@ const cases=[['thriller-bark-01',114,117,'absalom'],['thriller-bark-02',118,121,
 const coordinates=[[1889,3198],[1889,2852],[1896,1798],[2951,2281],[932,3279],[1163,2085]];
 const supports=id=>id==='thriller-bark'||cases.some(([key])=>id===key);
 function gameFunction(name,scope){
+  scope.MareChroniclesWorld = require('../chronicles-world.js');
+  if (name === 'drawWorld') {
+    // Preview has no online encounter, floating player labels or ambient actors.
+    scope.ONLINE_GAME = null;
+    scope.MareMapPlayerHud = {beginFrame(){},flush(){}};
+    scope.livingWorld = {ground(){},lighting(){},foreground(){}};
+  }
   const start=gameSource.indexOf('  function '+name+'(');assert(start>=0,name+' must be available in the actual game');
   const end=gameSource.indexOf('\n  }',start)+4;
   return vm.runInNewContext('('+gameSource.slice(start,end)+')',scope);
@@ -168,7 +175,7 @@ test('both HTML entry points execute a complete live scene dependency chain for 
 });
 
 test('the actual Pages builder exports every script required by the live scene',()=>{
-  const program="import ast,json\np=ast.parse(open('tools/build_pages.py',encoding='utf8').read())\nnodes=[n for n in p.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(x,ast.Name) and x.id=='web_files' for x in (n.targets if isinstance(n,ast.Assign) else [n.target]))]\nscope={}\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'builder-exports','exec'),scope)\nprint(json.dumps(scope['web_files']))";
+  const program="import ast,json\np=ast.parse(open('tools/build_pages.py',encoding='utf8').read())\nnodes=[n for n in p.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(x,ast.Name) and x.id in ('web_files','living_world_modules') for x in (n.targets if isinstance(n,ast.Assign) else [n.target]))]\nscope={}\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'builder-exports','exec'),scope)\nprint(json.dumps(scope['web_files']))";
   const exported=JSON.parse(execFileSync(process.platform==='win32'?'python':'python3',['-c',program],{cwd:ROOT,encoding:'utf8'}));
   for(const file of files){assert(exported.includes(file),file+' must be packaged');assert(fs.statSync(path.join(ROOT,file)).isFile());}
 });

@@ -4,6 +4,18 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist'
 class ProductionPages(unittest.TestCase):
+    def test_pet_atlases_are_available_without_installing_them_at_boot(self):
+        native = Path('prototypes/pets-hd')
+        world = Path('assets/pets/world')
+        manifest = json.loads((OUT/native/'manifest.json').read_bytes())
+        sprites = {native/clip['file'] for pet in manifest['pets'] for clip in pet['clips'].values()}
+        self.assertEqual(len(sprites), 30)
+        catalog = json.loads(next(OUT.glob('game-content-*.json')).read_bytes())
+        for relative in sprites | {path.relative_to(ROOT) for path in (ROOT/world).glob('*.webp')}:
+            self.assertEqual((OUT/relative).read_bytes(), (ROOT/relative).read_bytes(), relative)
+            self.assertNotIn(relative.as_posix(), catalog['files'])
+        self.assertFalse((OUT/native/'preview.html').exists())
+
     def test_occupational_actions_are_published_only_through_optional_loader(self):
         modules=['world-ambient-actions-data.js','world-ambient-actions.js','world-reactions.js']
         for name in modules:

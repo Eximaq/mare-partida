@@ -95,11 +95,6 @@ web_files += ['hud-context-help.js','hud-context-help.css']
 web_files += ['social-compact.css','trade-compact.css','expedition-compact.css','hud-clarity.css']
 web_files += ['profile-customization.css','private-chat.css','display-title-ui.js']
 web_files += ['pet-rules.js','pet-renderer.js','pet-ui.js','pet-hd.css','prototypes/pets-hd/manifest.json']
-# HUD previews use the approved native atlases. Compact world derivatives and
-# icons are exported by the assets copy below; the review page stays private.
-pet_art_manifest = json.loads((ROOT/'prototypes/pets-hd/manifest.json').read_text(encoding='utf-8'))
-web_files += sorted({'prototypes/pets-hd/'+clip['file']
-                     for pet in pet_art_manifest['pets'] for clip in pet['clips'].values()})
 web_files += ['thriller-monsters.js','thriller-sprites.js']
 web_files += ['enies-lobby-map-data.js','enies-lobby-world.js','enies-dungeon-art.js']
 web_files += ['late-archipelago-map-data.js','late-archipelago-world.js','sabaody-dungeon-art.js']
@@ -260,6 +255,11 @@ art_paths += [
     'prototypes/maps/rare/assets/rare-flora.png',
     'prototypes/maps/rare/assets/rare-landmarks.png',
 ]
+# Ship only the native atlas files referenced by the HUD. Treat them as art,
+# independent of the runtime script list. The catalogue keeps them on demand.
+pet_art_manifest = json.loads((ROOT/'prototypes/pets-hd/manifest.json').read_text(encoding='utf-8'))
+art_paths.extend(sorted({'prototypes/pets-hd/'+clip['file']
+                         for pet in pet_art_manifest['pets'] for clip in pet['clips'].values()}))
 for relative in art_paths:
     source = ROOT/relative
     if not source.is_file():

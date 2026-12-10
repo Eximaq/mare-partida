@@ -1,5 +1,6 @@
 """Index the public game payload and coalesce small objects for first installation."""
 from collections import Counter, defaultdict
+import gzip
 import hashlib
 import json
 import struct
@@ -195,15 +196,36 @@ def split_pages_assets(root, manifest, revision):
             raise ValueError(f'Pages asset is absent from the source revision: {path}')
     total = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
     removed = sum(unit[1] for unit in external) + sum(size for _, size in on_demand)
-    if total - removed > PAGES_BUDGET:
-        raise ValueError(f'Compact Pages site exceeds {PAGES_BUDGET} bytes: {total - removed}')
+    # Compact Pages waits for its worker before the renderer starts. Keep the HD
+    # indexes on this origin and verify the same JSON bytes as the full build.
+    packed = {}
+    savings = 0
+    for path, size, digest in manifest['units']:
+        if size < 1024 * 1024 or not path.endswith('/index.json') or path.rsplit('/', 1)[0] not in HD_ROOTS:
+            continue
+        # Reuse optimize_web_assets.cjs output; never publish a second gzip.
+        target = path[:-5] + f'.{digest[:16]}.json.gz'
+        if not (root / target).is_file():
+            continue
+        with gzip.open(root / target, 'rb') as stream:
+            if hashlib.sha256(stream.read(size + 1)).hexdigest() != digest:
+                raise ValueError(f'HD index mismatch: {path}')
+        packed[path] = target
+        savings += size
+    local = total - removed - savings
+    if local > PAGES_BUDGET:
+        raise ValueError(f'Compact Pages site exceeds {PAGES_BUDGET} bytes: {local}')
+    if packed:
+        manifest['gzip'] = packed
+        for path in packed:
+            (root / path).unlink()
     for unit in external:
         (root / unit[0]).unlink()
         unit.append(True)
     for path, _ in on_demand:
         (root / path).unlink()
     manifest['assetBase'] = f'https://raw.githubusercontent.com/Eximaq/mare-partida/{revision}/'
-    print(f'Pages: {total - removed:,} local bytes; {removed:,} original bytes on demand')
+    print(f'Pages: {local:,} local bytes; {savings:,} saved by gzip; {removed:,} original bytes on demand')
 
 
 def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False, pages_asset_ref=None):

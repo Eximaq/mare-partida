@@ -124,8 +124,8 @@ async function storedUnit(cache, hash) {
   if (blob) return new Response(blob);
   return cache?.match(byteKey(hash)).catch(() => undefined);
 }
-async function download(path, hash, cache = 'no-cache', assetBase) {
-  const source = new URL(assetBase ? path.split('/').map(encodeURIComponent).join('/') : path, assetBase || scope);
+async function download(path, hash, cache = 'no-cache', assetBase, gzipPath) {
+  const source = new URL(assetBase ? path.split('/').map(encodeURIComponent).join('/') : (gzipPath || path), assetBase || scope);
   if (!assetBase) source.searchParams.set('install', hash.slice(0, 16));
   const response = await fetch(source, {
     cache: assetBase && cache === 'no-cache' ? 'force-cache' : cache,
@@ -133,6 +133,10 @@ async function download(path, hash, cache = 'no-cache', assetBase) {
     signal: AbortSignal.timeout(45000),
   });
   if (!response.ok) throw Error('content_unit_unavailable');
+  // fetch already decodes HTTP gzip, while static Pages may serve a raw .gz.
+  if (gzipPath && !/\bgzip\b/i.test(response.headers.get('Content-Encoding') || '')) {
+    return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
   return response.arrayBuffer();
 }
 async function restorePatch(manifest, [_, size, hash], cache) {
@@ -187,14 +191,15 @@ function transfer(action) {
 function requestUnit(manifest, unit, cache) {
   const [path, size, hash, external] = unit;
   const assetBase = external ? manifest.assetBase : undefined;
+  const gzipPath = !external && manifest.gzip?.[path];
   if (outstanding.has(hash)) return outstanding.get(hash);
   const pending = transfer(async () => {
     const verify = async buffer => buffer?.byteLength === size && await digestOf(buffer) === hash;
     let buffer = await restorePatch(manifest, unit, cache).catch(() => null);
     if (!await verify(buffer)) {
-      buffer = await download(path, hash, 'no-cache', assetBase).catch(() => null);
+      buffer = await download(path, hash, 'no-cache', assetBase, gzipPath).catch(() => null);
       if (!await verify(buffer)) {
-        buffer = await download(path, hash, 'reload', assetBase);
+        buffer = await download(path, hash, 'reload', assetBase, gzipPath);
         if (!await verify(buffer)) throw Error('content_unit_mismatch');
       }
     }
