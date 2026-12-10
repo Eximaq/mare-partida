@@ -170,4 +170,3 @@ function getConfig() {return structuredClone(config);}
 function fixtures(options = {}) {return classIds.map(classId => fighter(classId, classId, options));}
 
 module.exports = {classIds, fighter, fixtures, getConfig, config, describeEquipment, rng, SOURCE_ROOT, maxPlus: Forge.refinement.max};
-

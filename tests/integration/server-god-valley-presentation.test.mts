@@ -14,7 +14,7 @@ test('authenticated frame and full state project legacy God Valley resources wit
   const lease=await f.service.acquireControl(login.token,character.id);
   let version=0;
   for(const action of ['items.initialize','world.initialize','battle.start'] as const){
-   const result=await f.service.command(login.token,character.id,{requestId:randomUUID(),expectedVersion:version,action,payload:{},control:lease});
+   const result=await f.service.command(login.token,character.id,{requestId:randomUUID(),expectedVersion:version,action,payload:{},control:{epoch:lease.epoch,token:lease.token}});
    version=result.state.version;
   }
   return {id:character.id,token:login.token,classId};
