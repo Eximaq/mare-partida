@@ -1,0 +1,778 @@
+{
+  "schemaVersion": 1,
+  "collection": "Kaizoku Idle — Poneglyphs e materiais dos guardiões",
+  "status": "pending-art-approval",
+  "approved": false,
+  "productionEnabled": false,
+  "reference": {
+    "iconsPr": 498,
+    "bossesPr": 505,
+    "referenceCommit": "1ca2b7f3a09a51a9ce14e2b4751429134b0981b3"
+  },
+  "generation": {
+    "method": "built-in image_gen",
+    "individualImages": 14,
+    "originalsPreserved": true,
+    "prompts": "art-source/regional-relics/art-direction.json"
+  },
+  "sourceAvailability": {
+    "originals": "delivery-archive",
+    "archive": "kaizoku_poneglyphs_guardioes_e_arena.zip",
+    "repositoryContains": "PNG/WebP128, WebP512, prompts, manifests and exporters",
+    "reproduction": "Extract the delivery archive at repository root before exporting from originals."
+  },
+  "export": {
+    "catalogCanvas": [
+      128,
+      128
+    ],
+    "maximumContentDimension": 114,
+    "resampling": "nearest-neighbor",
+    "alphaBoundsThreshold": 8,
+    "originalAlphaUnchanged": true,
+    "embeddedFrame": false,
+    "rarityHandledByInventory": true,
+    "webp": "lossless RGBA, pixel-identical to PNG at the same size"
+  },
+  "integration": {
+    "catalogIdsAssigned": false,
+    "runtimeRegistered": false,
+    "note": "Art-only review package. Append catalogue IDs and connect MareItemArt after visual approval and gameplay implementation."
+  },
+  "items": [
+    {
+      "id": "poneglyph-aurora",
+      "name": "Poneglyph da Aurora",
+      "kind": "poneglyph",
+      "region": "East Blue",
+      "guardian": "Benn Beckman",
+      "guardianId": "benn-beckman",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        33,
+        18,
+        1220,
+        1238
+      ],
+      "iconVisibleBounds": [
+        8,
+        7,
+        119,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/poneglyph-aurora.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2254049,
+        "sha256": "50521863680308bca4bba177a644791be22192fbcac319ed54d79efcd9f253bd"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/poneglyph-aurora.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 33482,
+        "sha256": "c9dc68ad5dc4109a56a603d9a1b5e7afeb7faaaba601889f1c91817a32bcdf9c"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/poneglyph-aurora.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 25486,
+        "sha256": "8ab3710176e290c5fc8ae15b5e975a9d12d3b0ec18b02a9268395b9d18e3941a"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/poneglyph-aurora.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 292354,
+        "sha256": "6d2ae62e9ca32a0f507b5b4577d90a169425de7830db9f5e55357304f2014732"
+      }
+    },
+    {
+      "id": "poneglyph-pluton",
+      "name": "Poneglyph de Pluton",
+      "kind": "poneglyph",
+      "region": "Alabasta",
+      "guardian": "Bon Clay",
+      "guardianId": "bon-clay",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        50,
+        33,
+        1206,
+        1225
+      ],
+      "iconVisibleBounds": [
+        8,
+        7,
+        119,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/poneglyph-pluton.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2072145,
+        "sha256": "cd8f1c31b269b5b6a40431c564875809f221ea72f385ac3fabb4d698cfa7e9d8"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/poneglyph-pluton.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 31114,
+        "sha256": "ad67f15a2cb430b4790487373f8654a6826d49ba8c1b61c3bdcd66e2c277d168"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/poneglyph-pluton.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 23084,
+        "sha256": "bde162f4795293c5d45ff8c31164b02ac8a5e7cff10655f2a7a8542f6749a53b"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/poneglyph-pluton.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 265714,
+        "sha256": "e7830272dd09788c8d7091b4f5c4b65caf38e87005da223b8e80691c99aa1393"
+      }
+    },
+    {
+      "id": "poneglyph-poseidon",
+      "name": "Poneglyph de Poseidon",
+      "kind": "poneglyph",
+      "region": "Skypiea",
+      "guardian": "Enel",
+      "guardianId": "enel",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        31,
+        23,
+        1216,
+        1232
+      ],
+      "iconVisibleBounds": [
+        8,
+        7,
+        120,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/poneglyph-poseidon.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2311392,
+        "sha256": "437841d0b86c65fd7eba379548a8ac659e4435e2ecc07ad942896baef3491384"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/poneglyph-poseidon.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 32332,
+        "sha256": "76659e89e14db2d7d2ebbe194681f71c160c5d610680ca920c02e6d867f866bc"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/poneglyph-poseidon.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 24778,
+        "sha256": "491b442f68528c96cb9a50f76eaad12da3136791d9252985cef79f099abad962"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/poneglyph-poseidon.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 292926,
+        "sha256": "933a810b06815eeda7ca471bb721b02fed67e2643d2a4e74e02b8330f1bbacca"
+      }
+    },
+    {
+      "id": "poneglyph-justica-silenciada",
+      "name": "Poneglyph da Justiça Silenciada",
+      "kind": "poneglyph",
+      "region": "Enies Lobby",
+      "guardian": "Franky",
+      "guardianId": "franky",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        39,
+        18,
+        1216,
+        1229
+      ],
+      "iconVisibleBounds": [
+        8,
+        7,
+        119,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/poneglyph-justica-silenciada.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 2032036,
+        "sha256": "d7a88baafb6cbd07851b74f3286f3c25cb41dd32fbf34a6b7e377f882d44b31d"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/poneglyph-justica-silenciada.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 30711,
+        "sha256": "0faf22ea340afc2e0d83120f855ba5db4607cea6ac30b819d9a01c2fe74df711"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/poneglyph-justica-silenciada.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 21774,
+        "sha256": "38885b258b796894c4698e6f1b167353cc720a1c5741c704c398a1c93d323b54"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/poneglyph-justica-silenciada.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 249624,
+        "sha256": "ec5dc4a38e2e4c6408a5a0a03142f33c031ca0431e3f61d5f0fe8e6c520af722"
+      }
+    },
+    {
+      "id": "poneglyph-almas-perdidas",
+      "name": "Poneglyph das Almas Perdidas",
+      "kind": "poneglyph",
+      "region": "Thriller Bark",
+      "guardian": "Brook",
+      "guardianId": "brook",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        58,
+        66,
+        1201,
+        1208
+      ],
+      "iconVisibleBounds": [
+        7,
+        7,
+        121,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/poneglyph-almas-perdidas.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1696363,
+        "sha256": "cdf36aa23ee9bb268d168f800ebc5045b54d0ab3bb1ba1d5c3b6b12a99070453"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/poneglyph-almas-perdidas.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 30040,
+        "sha256": "2ffff9480f37ee501600540cd97f1143abe0f46a20085ed22408187f46266fcb"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/poneglyph-almas-perdidas.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 22602,
+        "sha256": "3efd5fce1b2abc92bdd38b395a7832f2b3373055abc7cb5f8c243766eed56772"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/poneglyph-almas-perdidas.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 244138,
+        "sha256": "db3777b204099b487582520f0eeeb7e0c5045016bae46d224acd68f4ac0ad4b2"
+      }
+    },
+    {
+      "id": "poneglyph-correntes-partidas",
+      "name": "Poneglyph das Correntes Partidas",
+      "kind": "poneglyph",
+      "region": "Sabaody",
+      "guardian": "Eustass Kid",
+      "guardianId": "eustass-kid",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        34,
+        26,
+        1216,
+        1237
+      ],
+      "iconVisibleBounds": [
+        8,
+        7,
+        119,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/poneglyph-correntes-partidas.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1847611,
+        "sha256": "7ad56b6043bfc6ad78da683893b0e69f6efaa81a3e27900379b1cb4d7a4f2984"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/poneglyph-correntes-partidas.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 32471,
+        "sha256": "97393a81dfcc04a8b57dccbf2e3a57e3711afa09381fc870a1740c1d1d69540d"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/poneglyph-correntes-partidas.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 23506,
+        "sha256": "ccc4b45cdc1367277594efb76ecb6c7483b69bbf07cbcd4214aa2cec8e0d2777"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/poneglyph-correntes-partidas.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 256420,
+        "sha256": "4eb8b38b3a64b795865a73e244ed27907aa5888de09485794f91ccb40460b311"
+      }
+    },
+    {
+      "id": "poneglyph-vontade-herdada",
+      "name": "Poneglyph da Vontade Herdada",
+      "kind": "poneglyph",
+      "region": "Marineford",
+      "guardian": "Marco",
+      "guardianId": "marco",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        38,
+        16,
+        1218,
+        1241
+      ],
+      "iconVisibleBounds": [
+        9,
+        7,
+        119,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/poneglyph-vontade-herdada.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1872816,
+        "sha256": "cff06a62b59b5a8c724a268cbc5679113931e6219a9e0deaa8f75b384f16b1e8"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/poneglyph-vontade-herdada.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 30066,
+        "sha256": "b89597a24c2e1cd6a912a3b01643f353fc0804f60b8c6ae8e1564f2aed643f0b"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/poneglyph-vontade-herdada.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 21848,
+        "sha256": "5401035841fdcb1726a996f4b4ffbf431ac98ffaf61f99f0c88f58e3ad75b649"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/poneglyph-vontade-herdada.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 244680,
+        "sha256": "5ee97762c0e77216220fb18578b01e8079af9e534cb61a56e91bf26e3a850013"
+      }
+    },
+    {
+      "id": "material-capsula-haki-ruivo",
+      "name": "Cápsula do Haki do Ruivo",
+      "kind": "material",
+      "region": "East Blue",
+      "guardian": "Benn Beckman",
+      "guardianId": "benn-beckman",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        43,
+        58,
+        1224,
+        1234
+      ],
+      "iconVisibleBounds": [
+        7,
+        7,
+        121,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/material-capsula-haki-ruivo.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 984501,
+        "sha256": "a5f98ae973d2307258d1137f8ebf7c3d335de3185e4b47908e006f8f60bf337b"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/material-capsula-haki-ruivo.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 18037,
+        "sha256": "b6d9f98af568b4f9e6db6657ee12f5993f1ec11ecc7726451b25ebc28d58cb14"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/material-capsula-haki-ruivo.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 13464,
+        "sha256": "f333e7463633685621f2cf5141d9a2c300823a9e0089b5ffa5b956eb51d2b19a"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/material-capsula-haki-ruivo.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 135972,
+        "sha256": "d3adc1f63fff51706ea00075884d91fd312f5cc2e3215563f3c92ffff4d57e0b"
+      }
+    },
+    {
+      "id": "material-insignia-okama-kenpo",
+      "name": "Insígnia do Okama Kenpo",
+      "kind": "material",
+      "region": "Alabasta",
+      "guardian": "Bon Clay",
+      "guardianId": "bon-clay",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        46,
+        16,
+        1218,
+        1243
+      ],
+      "iconVisibleBounds": [
+        9,
+        7,
+        118,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/material-insignia-okama-kenpo.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1457840,
+        "sha256": "09d61c0be81e8eef9ec0839190f603e1102569a4f950ee05f8e53cb6e0c55873"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/material-insignia-okama-kenpo.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 25116,
+        "sha256": "d5281539240ac229dee0bef9fea9643ce0c947f9aa82a6a65ed20d3e17e07202"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/material-insignia-okama-kenpo.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 20916,
+        "sha256": "ede04af885e023e385376706e3600793c2a8039a5433f20721f4eb7dd730fe0e"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/material-insignia-okama-kenpo.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 213178,
+        "sha256": "cc60c16378896c91f342e85c4d59470b9ae0700d2f23f86032b6343dbf2fb0eb"
+      }
+    },
+    {
+      "id": "material-fragmento-tambor-divino",
+      "name": "Fragmento do Tambor Divino",
+      "kind": "material",
+      "region": "Skypiea",
+      "guardian": "Enel",
+      "guardianId": "enel",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        73,
+        64,
+        1147,
+        1197
+      ],
+      "iconVisibleBounds": [
+        10,
+        7,
+        118,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/material-fragmento-tambor-divino.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1293618,
+        "sha256": "2a1299c828c64e8e487b8bf71fe8ee28ed7deb75a612f4dc9b6f49242fc87d1e"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/material-fragmento-tambor-divino.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 25339,
+        "sha256": "8a2b10ab3f8a77775bf2dade5ec274568a99aa50b9d29e679b583a49213659b5"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/material-fragmento-tambor-divino.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 20164,
+        "sha256": "4fc15716b3ef4aa2ae6b4c5f7c3f096037baf3764a9dbfa88fb8715db81dd989"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/material-fragmento-tambor-divino.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 206398,
+        "sha256": "85370eca552f12cb8341dc408b23c6abe63869d990d8efa9a7961fb65452e5fc"
+      }
+    },
+    {
+      "id": "material-nucleo-energia-ciborgue",
+      "name": "Núcleo de Energia Ciborgue",
+      "kind": "material",
+      "region": "Enies Lobby",
+      "guardian": "Franky",
+      "guardianId": "franky",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        33,
+        34,
+        1234,
+        1229
+      ],
+      "iconVisibleBounds": [
+        7,
+        7,
+        121,
+        120
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/material-nucleo-energia-ciborgue.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1458887,
+        "sha256": "0d0a16fb9656a5c4aae2849de36c46018276467e574c58e340bbc0d7be447d87"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/material-nucleo-energia-ciborgue.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 27286,
+        "sha256": "5bb6517851a2fc559721c19eaa6debad2641c28f84f2e7b5d085d6f33098b057"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/material-nucleo-energia-ciborgue.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 20826,
+        "sha256": "5625ae04078d0f9a28f55143df58fdf60b7e09fc66ba75f338cf204e7de9aec9"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/material-nucleo-energia-ciborgue.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 210852,
+        "sha256": "742e814e949657cb28f98bebc28af3c1739d5dd938abb68f70803d535f3d8f68"
+      }
+    },
+    {
+      "id": "material-essencia-alma-errante",
+      "name": "Essência da Alma Errante",
+      "kind": "material",
+      "region": "Thriller Bark",
+      "guardian": "Brook",
+      "guardianId": "brook",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        120,
+        5,
+        1129,
+        1250
+      ],
+      "iconVisibleBounds": [
+        18,
+        7,
+        110,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/material-essencia-alma-errante.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1026601,
+        "sha256": "b47dd85548fa4d63da2f0d0873035c92b6efd20d783a50934aeb28d72a676b56"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/material-essencia-alma-errante.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 17284,
+        "sha256": "0843a3bac5ddc391fa2c1f0a38470f86f870b9d90d31a0b5249e114ccddca96e"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/material-essencia-alma-errante.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 14870,
+        "sha256": "24a691479b54f55e0aa352bca699ed71d8b333db94fe45625a2cd05b2bf29bab"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/material-essencia-alma-errante.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 142438,
+        "sha256": "7d65015ae56e801e9c1f6c62d363065469c349dd17056d63f18dabae087d2369"
+      }
+    },
+    {
+      "id": "material-nucleo-magnetico",
+      "name": "Núcleo Magnético",
+      "kind": "material",
+      "region": "Sabaody",
+      "guardian": "Eustass Kid",
+      "guardianId": "eustass-kid",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        41,
+        18,
+        1206,
+        1237
+      ],
+      "iconVisibleBounds": [
+        9,
+        7,
+        118,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/material-nucleo-magnetico.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 1730829,
+        "sha256": "153e072976735a66af3f9147806fe4b9e249c5583612b012edd435109d9faa5f"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/material-nucleo-magnetico.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 27115,
+        "sha256": "b1778550b7adc41f9909c56ff959a1bff1a88682714939f3b757824a27e3dd61"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/material-nucleo-magnetico.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 21266,
+        "sha256": "cfd53266f7ba375397e976b1bc415624e6ad04411c0ef317a854ec2fc35dd763"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/material-nucleo-magnetico.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 233606,
+        "sha256": "a11a2bda7922eccd54d53c847987742cba82ddc997a81a4b51b7f79459906339"
+      }
+    },
+    {
+      "id": "material-pena-fenix",
+      "name": "Pena da Fênix",
+      "kind": "material",
+      "region": "Marineford",
+      "guardian": "Marco",
+      "guardianId": "marco",
+      "rarity": "legendary",
+      "rarityLabel": "Lendária",
+      "approved": false,
+      "productionEnabled": false,
+      "sourceVisibleBounds": [
+        35,
+        15,
+        1237,
+        1240
+      ],
+      "iconVisibleBounds": [
+        8,
+        7,
+        120,
+        121
+      ],
+      "original": {
+        "path": "art-source/regional-relics/originals/material-pena-fenix.png",
+        "width": 1254,
+        "height": 1254,
+        "bytes": 944653,
+        "sha256": "c0cdbec957b10fd91493b1b77fa94a0baa53ff8660d7b8017e9f8af73629aa85"
+      },
+      "icon": {
+        "path": "assets/ui/regional-relics/material-pena-fenix.png",
+        "width": 128,
+        "height": 128,
+        "bytes": 16181,
+        "sha256": "c52af0f02e4a5bf378468ce03a0b51c883153953a041be541321e876b93f1bbe"
+      },
+      "losslessAlternative": {
+        "path": "assets/ui/regional-relics/material-pena-fenix.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 13854,
+        "sha256": "ea5f0ef2d3c45b5b3ac205ecdeeb49506bb281561da39b1764d32ea96f62411c"
+      },
+      "detailPreview": {
+        "path": "art-source/regional-relics/hd512/material-pena-fenix.webp",
+        "width": 512,
+        "height": 512,
+        "bytes": 140512,
+        "sha256": "d0b6c27b1b4ff4e4f09c2748590a03405e46c362ac4de1270df02ed3eafa46c6"
+      }
+    }
+  ],
+  "totals": {
+    "original": 22983341,
+    "icon": 376574,
+    "losslessAlternative": 288438,
+    "detailPreview": 3128812
+  }
+}
