@@ -3,8 +3,10 @@
 ## Comportamento
 
 - O primeiro clique/toque em um talento seleciona e mostra o bônus atual, o próximo bônus e o custo, sem reservar nem gastar PT.
-- Uma segunda ativação do mesmo talento, ou o botão de confirmação do inspetor, aplica o custo real imediatamente. Não há confirmação global adicional.
-- Cada nova aplicação exige uma nova seleção e confirmação. Trocar de nó, de classe ou de revisão invalida a confirmação anterior.
+- Uma segunda ativação do mesmo talento, ou o botão do inspetor, adiciona o custo real à prévia. Cada ponto adicional exige uma nova seleção. Nenhum bônus, save ou comando é aplicado durante a montagem.
+- A árvore e o inspetor mostram níveis e efeitos na prévia; o saldo desconta os pontos reservados. “Revisar prévia” lista todas as diferenças. “Confirmar prévia” aplica a árvore inteira em um único `talents.commit`.
+- É possível remover somente pontos ainda na prévia. Dependências devem ser removidas antes de seus pré-requisitos. “Descartar”, fechar a janela ou sair da aba descartam a distribuição temporária sem alterar pontos aplicados.
+- Trocar de nó conserva o rascunho. Trocar de personagem, classe, revisão, orçamento ou árvore aplicada invalida a prévia; atualizações comuns de combate não a alteram.
 - Um comando pendente bloqueia novos gastos até a reconciliação. O servidor conserva o recibo por `requestId`.
 
 | Item | ID / índice append-only | Preço | Efeito ao consumir uma unidade |

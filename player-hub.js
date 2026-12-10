@@ -191,7 +191,9 @@
   const banner=profileBanner(g.preferences?.profileBanner);
   const options=g.displayTitles?.options??[];
   const supporter=ctx.online&&options.some(option=>option.id==='beta-golden-age');
-  const golden=options.some(option=>option.id===g.displayTitles.selected&&option.gold);
+  const selectedTitle=g.displayTitle||options.find(option=>option.id===g.displayTitles.selected);
+  const titleIcon=root.MareDisplayTitleUI?.icon(selectedTitle||(!options.length?{id:'hierarchy-'+g.hierarchyTier}:null),g.factionId)||'';
+  const golden=!!selectedTitle?.gold;
   const identity=root.MareCrewUI?.identity(ctx.crewIdentity,g.name)??E(g.name);
   const faction=root.MareUI?.factionLabel(g.factionId)||E(ctx.factionName||'');
   let body=`<section class="captain-profile${['gear','custom'].includes(profileTab)?' captain-profile-gear':''}${profileTab==='custom'?' captain-profile-custom':''}">
@@ -213,7 +215,7 @@
     </div>
     <div class="captain-profile-title">
      <small>Título em uso</small>
-     <strong data-profile-value="title" class="${golden?'golden-display-title':''}">${E(m.title)}</strong>
+     <span class="profile-title-display">${titleIcon}<strong data-profile-value="title" class="${golden?'golden-display-title':''}">${E(m.title)}</strong></span>
      ${options.length?'<button type="button" class="dialog-button" data-profile-title>Trocar título</button>':''}
     </div>
     <div class="captain-profile-power">
