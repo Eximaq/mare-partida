@@ -134,7 +134,7 @@
     let tradeTarget=null,tradeHistory=[],tradeOutcome=null,profile=null,slotEdit=null,inventorySearch='',inventoryCategory='all',inventoryRarity='all',inventorySort='recent',tradeName='';
     let openedTradeOwner=null,tradeObservationEpoch=0;
     const openedTradeIds=new Set();
-    let profileRequest=0,profilePhase='idle';
+    let profileRequest=0,profilePhase='idle',profileTab='gear',profileTitlePage=0;
     const people=new Map(),tileItems=new Map(),dismissedTabs=new Set();
     const chat=o.chat,bar=chat.querySelector('.chat-tabs'),log=chat.querySelector('#gameLog'),input=chat.querySelector('#chatInput');
     const threadNode=document.createElement('section');threadNode.className='social-thread';threadNode.hidden=true;log.before(threadNode);
@@ -143,7 +143,10 @@
     privateSuggestion.type='button';privateSuggestion.className='port-chat-suggestions port-chat-suggestion';privateSuggestion.hidden=true;
     composer.before(privateQuote,privateSuggestion);
     let quoteMessage=null,mentionTag='',wantedFocus=null;
-    const localInput={placeholder:input.placeholder,maxLength:input.maxLength};
+    const localInput={placeholder:input.placeholder,maxLength:input.maxLength,label:input.getAttribute('aria-label'),sendLabel:composer.querySelector('button')?.getAttribute('aria-label')};
+    const privateViews=new Map();
+    let privateOwner=o.selfId(),privateSwitchSaved=false;
+    const privateReplyIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-6 6 6 6M3 11h10a7 7 0 0 1 7 7"/></svg>';
     const online=()=>o.available();
     const canWrite=()=>o.canWrite()&&!mutating;
     const self=()=>o.selfId();
@@ -242,9 +245,16 @@
       }catch{}finally{badgePending=false;}
     }
     async function refreshInbox(){
-      if(!online()||inboxPending)return;
+      const owner=self();
+      if(!online()||!owner||inboxPending)return;
+      if(privateOwner!==owner)resetPrivateSession();
       inboxPending=true;
-      try{updateInbox(await o.read({view:'contacts'}));}catch{}finally{inboxPending=false;}
+      try{
+        const data=await o.read({view:'contacts'});
+        if(privateOwner!==self())resetPrivateSession();
+        if(owner!==self()||!online())return;
+        updateInbox(data);
+      }catch{}finally{inboxPending=false;}
     }
     function updateInbox(data){
       remember(data);inbox=data.conversations||[];
@@ -275,31 +285,37 @@
       }
       const info=p.publicProfile, faction=o.faction(p.factionId),classIcon=o.profileClassIcon?.(p.classId);
       const tag=p.crew?.tag?'<span class="social-profile-guild" title="Sigla da tripulação">['+esc(p.crew.tag)+']</span>':'';
-      const badge=faction||info?.title?'<span class="social-profile-faction">'+
-        (faction?'<img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>'):'')+
-        (faction&&info?.title?'<span>—</span>':'')+
-        (info?.title?'<strong class="social-profile-title">'+esc(info.title)+'</strong>':'')+'</span>':'';
+      const titleOptions=Array.isArray(info?.titles?.options)?info.titles.options.filter(item=>typeof item?.id==='string'&&typeof item?.label==='string'):[];
+      const selectedTitle=titleOptions.find(item=>item.id===info?.titles?.selected);
+      const banner=['ocean','ember','forest'].includes(info?.bannerId)?info.bannerId:'ocean';
+      const badge=faction?'<span class="social-profile-faction"><img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="" width="18" height="18">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>')+'</span>':'';
+      const activeTitle=info?.title?'<div class="social-profile-active-title"><small>Título em uso</small><strong class="social-profile-title'+(selectedTitle?.gold?' golden-display-title':'')+'">'+esc(info.title)+'</strong></div>':'';
       const bounty=typeof info?.bounty==='string'&&/^\d+$/.test(info.bounty)?profileNumber.format(BigInt(info.bounty)):null;
       const metrics='<dl class="social-profile-metrics">'+
         (Number.isFinite(info?.power)?'<div class="social-profile-power"><dt>Poder</dt><dd>'+profileNumber.format(info.power)+'</dd></div>':'')+
         '<div class="social-profile-bounty"><dt>Recompensa</dt><dd>'+
         (bounty==null?'<small role="status">'+(profilePhase==='loading'?'Consultando…':'Indisponível')+'</small>':
           '<img src="assets/ui/inventory-final/berry.png" alt=""><span>'+bounty+' Berry</span>')+'</dd></div></dl>';
-      const portraitHeader='<header class="social-profile-banner">'+portrait(p)+'<div class="social-profile-identity">'+
+      const portraitHeader='<header class="social-profile-banner" data-profile-banner="'+banner+'">'+portrait(p)+'<div class="social-profile-identity">'+
         '<h3><span>'+esc(p.name)+'</span> '+tag+'</h3><span class="social-profile-class">'+
         (classIcon?'<img src="'+esc(classIcon)+'" alt="">':'')+esc(o.className(p.classId))+' · Nv. '+esc(p.level)+'</span>'+
-        badge+'<span class="social-profile-presence'+(p.online?' social-online':'')+'">'+esc(status(p))+'</span></div>'+metrics+'</header>';
+        badge+activeTitle+'<span class="social-profile-presence'+(p.online?' social-online':'')+'">'+esc(status(p))+'</span></div>'+metrics+'</header>';
       const gear=info?.equipmentHidden?[]:o.profileEquipment?.(p.equipment,info?.items,p.classId)||[];
       const gearSection=info?.equipmentHidden?'<p class="social-profile-gear-note">Equipamentos ocultos.</p>':
-        gear.length?'<section class="social-profile-gear"><h4>Equipamentos visíveis</h4><ul>'+gear.map(item=>{
-          const content=(item.icon?'<img src="'+esc(item.icon)+'" alt="">':'')+'<span><small>'+esc(item.slot)+'</small><strong>'+esc(item.name)+'</strong></span>';
+        gear.length?'<section class="social-profile-gear" aria-label="Equipamentos visíveis"><ul>'+gear.map(item=>{
+          const content=(item.icon?'<img src="'+esc(item.icon)+'" alt="" width="36" height="36" decoding="async">':'')+'<span><small>'+esc(item.slot)+'</small><strong>'+esc(item.name)+'</strong></span>';
           if(!item.detail)return '<li><div class="social-profile-item">'+content+'</div></li>';
           const key='profile:'+item.key;
           tileItems.set(key,{profileDetail:item.detail});
           return '<li><button type="button" class="social-profile-item" data-social-profile-item'+attr('data-social-item',key)+'>'+content+'</button></li>';
-        }).join('')+'</ul></section>':'';
+        }).join('')+'</ul></section>':blank(profilePhase==='loading'?'Consultando equipamentos…':'Nenhum equipamento visível.');
+      const pageCount=Math.max(1,Math.ceil(titleOptions.length/6));
+      profileTitlePage=Math.min(profileTitlePage,pageCount-1);
+      const titleSection='<section class="social-profile-titles" aria-label="Títulos do personagem">'+(titleOptions.length?'<ul>'+titleOptions.slice(profileTitlePage*6,(profileTitlePage+1)*6).map(item=>'<li data-public-title="'+esc(item.id)+'"'+(item.id===info?.titles?.selected?' class="is-active"':'')+'><span class="social-title-mark" aria-hidden="true">'+(item.id===info?.titles?.selected?'✓':'◇')+'</span><strong'+(item.gold?' class="golden-display-title"':'')+'>'+esc(item.label)+'</strong><small>'+(item.id===info?.titles?.selected?'Em uso':'Desbloqueado')+'</small></li>').join('')+'</ul>':blank(profilePhase==='loading'?'Consultando títulos…':'Nenhum título público disponível.'))+(pageCount>1?'<nav class="social-title-pagination" aria-label="Páginas de títulos">'+button('Anterior','profile-titles-page',String(profileTitlePage-1),{disabled:profileTitlePage===0})+'<span role="status">'+(profileTitlePage+1)+' / '+pageCount+'</span>'+button('Próxima','profile-titles-page',String(profileTitlePage+1),{disabled:profileTitlePage+1>=pageCount})+'</nav>':'')+'</section>';
+      const tabs='<nav class="social-profile-tabs" aria-label="Seções do perfil">'+[['gear','Equipamentos'],['titles','Títulos']].map(([id,label])=>'<button type="button" class="social-button" data-social-action="profile-tab" data-social-id="'+id+'" aria-pressed="'+(profileTab===id)+'" aria-controls="social-profile-section">'+label+'</button>').join('')+'</nav>';
+      const retry=profilePhase==='error'?'<div class="social-profile-retry" role="status">Não foi possível atualizar o perfil. '+button('Tentar novamente','profile-retry',p.id)+'</div>':'';
       return '<section class="social-public-profile" data-social-profile="'+esc(p.id)+'" aria-label="Perfil do personagem">'+
-        portraitHeader+gearSection+'<footer>'+contactActions(p,{showProfile:false})+button('Voltar','profile-close')+'</footer></section>';
+        portraitHeader+tabs+'<div id="social-profile-section">'+(profileTab==='titles'?titleSection:gearSection)+'</div>'+retry+'<footer>'+contactActions(p,{showProfile:false})+button('Voltar','profile-close')+'</footer></section>';
     }
     const line=(p,content)=>'<article class="social-line">'+person(p)+content+'</article>';
     const group=(title,content)=>'<section class="social-group"><h3>'+esc(title)+'</h3>'+content+'</section>';
@@ -508,10 +524,12 @@
       ++profileRequest;
       profile=null;
       profilePhase='idle';
+      profileTab='gear';profileTitlePage=0;
     }
     function openPublicProfile(person){
       if(!person||!online())return false;
       if(view!=='friends')o.openPanel('friends');
+      if(profile?.id!==person.id){profileTab='gear';profileTitlePage=0;}
       profile=person;
       profilePhase='loading';
       const request=++profileRequest;
@@ -578,8 +596,10 @@
         if(dismissedTabs.has(id)&&!unread)continue;
         let b=[...bar.querySelectorAll('[data-private-tab]')].find(el=>el.dataset.privateTab===id);
         if(!b){b=document.createElement('button');b.type='button';b.dataset.privateTab=id;bar.append(b);}
-        const title='Privado · '+character.name+(unread?' ('+unread+')':'');
-        if(b.textContent!==title){b.textContent=title;b.title=title;}
+        const title=character.name+(unread?' ('+unread+')':'');
+        if(b.textContent!==title)b.textContent=title;
+        b.title='Mensagem privada · '+character.name;
+        b.setAttribute('aria-label','Mensagem privada com '+character.name+(unread?' · '+unread+' não lidas':''));
         b.setAttribute('aria-pressed',String(privateOn&&id===target?.id));
       }
     }
@@ -624,35 +644,70 @@
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();privateSuggestion.hidden=true;}
       if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();selectPrivateMention();}
     });
-    function chatPaint({older=false,initial=false}={}){
+    function chatPaint({older=false,initial=false,restored=null}={}){
       if(!privateOn||!target)return;
       const stream=threadNode.querySelector('.social-chat-log'),prevTop=stream?.scrollTop??0,prevHeight=stream?.scrollHeight??0;
       const atEnd=!stream||prevHeight-stream.clientHeight-prevTop<35;
       const last=thread?.messages||[];
-      const html='<header>'+person(target)+'<details class="social-thread-menu"><summary>Ações</summary>'+contactActions(target,{trade:false})+'</details>'+button('×','private-close',target.id,{label:'Fechar conversa',title:'Fechar conversa'})+'</header>'+
-        '<div class="social-chat-log" role="log" aria-live="polite">'+(oldestAvailable?button('Mensagens anteriores','private-more'):'')+
-        (last.map(m=>'<article data-private-message="'+esc(m.id)+'" class="'+(m.senderId===self()?'social-self':m.replyTo?.authorId===self()||m.mentionTarget?'port-chat-addressed':'')+'"><b>'+esc(m.senderId===self()?o.selfName():target.name)+'</b> <time>'+esc(stamp(m.sentAt))+'</time>'+(m.replyTo?'<small class="port-chat-reference">↪ '+esc(m.replyTo.name?m.replyTo.name+' · '+m.replyTo.snippet:'Mensagem indisponível')+'</small>':'')+'<p>'+esc(m.body)+'</p>'+(!target.actions?.message&&!target.blockedByYou?button('↩','private-reply',m.id,{label:'Responder à mensagem',title:'Responder'}):'')+'</article>').join('')||blank(thread?'Nenhuma mensagem nesta conversa.':'Carregando conversa…'))+'</div>';
-      if(threadNode.dataset.markup!==html){
-        const actionsOpen=threadNode.querySelector('details')?.open;
-        threadNode.dataset.markup=html;threadNode.innerHTML=html;refreshPortraits(threadNode);
-        if(actionsOpen)threadNode.querySelector('details').open=true;
-        const box=threadNode.querySelector('.social-chat-log');
-        box.scrollTop=older?prevTop+box.scrollHeight-prevHeight:initial||atEnd?box.scrollHeight:prevTop;
-      }
-      updateChatTabs();
       const writable=!target.actions?.message&&!target.blockedByYou;
+      const headerHTML='<button type="button" class="private-chat-person" data-social-action="profile"'+attr('data-social-id',target.id)+attr('aria-label','Ver perfil de '+target.name)+'>'+portrait(target)+'<span><strong>'+esc(target.name)+'</strong><small'+(target.online?' class="social-online"':'')+attr('title',status(target))+'>'+esc(target.online?'Online':'Offline')+'</small></span></button>'+
+        '<details class="social-thread-menu"><summary'+attr('aria-label','Ações da conversa com '+target.name)+' title="Ações da conversa">⋯</summary>'+contactActions(target,{trade:false})+'</details>'+button('×','private-close',target.id,{label:'Fechar conversa',title:'Fechar conversa'});
+      let header=threadNode.querySelector(':scope > header'),box=stream;
+      if(!header){header=document.createElement('header');threadNode.prepend(header);}
+      if(header.dataset.markup!==headerHTML){
+        const active=document.activeElement,focused=header.contains(active),action=active?.dataset.socialAction,id=active?.dataset.socialId,summary=active?.matches('summary');
+        const opened=header.querySelector('details')?.open;
+        header.dataset.markup=headerHTML;header.innerHTML=headerHTML;
+        if(opened)header.querySelector('details').open=true;
+        refreshPortraits(header);
+        if(focused){const next=summary?header.querySelector('summary'):[...header.querySelectorAll('[data-social-action]')].find(el=>el.dataset.socialAction===action&&el.dataset.socialId===id);next?.focus({preventScroll:true});}
+      }
+      if(!box){box=document.createElement('div');box.className='social-chat-log';box.setAttribute('role','log');box.setAttribute('aria-live','polite');box.setAttribute('aria-relevant','additions text');threadNode.append(box);}
+      box.setAttribute('aria-label','Conversa privada com '+target.name);
+      // Keep unchanged rows mounted: arriving messages must not replace a
+      // focused reply control or reset selection while the player is reading.
+      const entries=[];
+      if(oldestAvailable)entries.push(['older','div',button('Mensagens anteriores','private-more')]);
+      for(let i=0;i<last.length;i++){
+        const m=last[i],previous=last[i-1],date=new Date(m.sentAt),valid=Number.isFinite(+date),day=valid?date.toLocaleDateString('pt-BR'):'';
+        const sameDay=previous&&new Date(previous.sentAt).toLocaleDateString('pt-BR')===day;
+        if(!sameDay)entries.push(['day:'+m.id,'div','<span>'+esc(day||'Data indisponível')+'</span>','private-chat-day']);
+        const own=m.senderId===self(),continued=previous&&previous.senderId===m.senderId&&sameDay&&+date-+new Date(previous.sentAt)<300000;
+        const clock=valid?date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
+        const html=(!continued?'<b class="private-message-author">'+esc(own?'Você':target.name)+'</b>':'')+(m.replyTo?'<small class="port-chat-reference">↪ '+esc(m.replyTo.name?m.replyTo.name+' · '+m.replyTo.snippet:'Mensagem indisponível')+'</small>':'')+'<p>'+esc(m.body)+'</p><footer><time'+(valid?attr('datetime',date.toISOString()):'')+attr('title',stamp(m.sentAt))+'>'+esc(clock)+'</time>'+(writable?button('','private-reply',m.id,{label:'Responder à mensagem',title:'Responder'}).replace('</button>',privateReplyIcon+'</button>'):'')+'</footer>';
+        entries.push(['message:'+m.id,'article',html,(own?'social-self':m.replyTo?.authorId===self()||m.mentionTarget?'port-chat-addressed':'')+(continued?' private-message-continuation':''),String(m.id)]);
+      }
+      if(!last.length)entries.push(['empty','div',blank(thread?'Nenhuma mensagem nesta conversa.':'Carregando conversa…')]);
+      const existing=new Map([...box.children].map(node=>[node.dataset.privateKey,node]));let cursor=box.firstElementChild;
+      for(const [key,tag,html,className='',messageId] of entries){
+        let node=existing.get(key);existing.delete(key);
+        if(!node){node=document.createElement(tag);node.dataset.privateKey=key;}
+        if(node.className!==className)node.className=className;
+        if(messageId)node.dataset.privateMessage=messageId;
+        if(node.dataset.markup!==html){node.dataset.markup=html;node.innerHTML=html;}
+        if(node!==cursor)box.insertBefore(node,cursor);else cursor=cursor.nextElementSibling;
+      }
+      for(const node of existing.values())node.remove();
+      if(restored){
+        const anchor=restored.trimmed&&[...box.querySelectorAll('[data-private-message]')].find(el=>el.dataset.privateMessage===restored.anchor);
+        box.scrollTop=restored.atEnd?box.scrollHeight:anchor?anchor.offsetTop-restored.anchorOffset:restored.top;
+      }else box.scrollTop=older?prevTop+box.scrollHeight-prevHeight:initial||atEnd?box.scrollHeight:prevTop;
+      updateChatTabs();
       input.placeholder=writable?'Mensagem privada para '+target.name+'…':explain(target.actions?.message);
+      input.setAttribute('aria-label','Mensagem privada para '+target.name);
       input.disabled=!writable;
       chat.querySelector('#chatForm button').disabled=!writable;
+      chat.querySelector('#chatForm button').setAttribute('aria-label','Enviar mensagem privada');
     }
     async function refreshThread({older=false,initial=false,focus}={}){
-      if(!online()||!privateOn||!target||document.hidden||!chat.classList.contains('hud-open'))return;
+      if(!online()||privateOwner!==self()||!privateOn||!target||document.hidden||!chat.classList.contains('hud-open'))return;
       if(threadPending){if(focus)wantedFocus=focus;return;}
-      const epoch=threadEpoch, id=target.id;
+      const epoch=threadEpoch, id=target.id,owner=privateOwner;
       threadPending=true;
       try{
         const previous=thread?.messages||[],first=previous[0]?.id, last=previous.at(-1)?.id;
         const data=await o.read({view:'messages',target:id,...(focus?{focus}:older&&first?{before:first}:!initial&&last?{after:last}:{})});
+        if(owner!==self()){if(privateOwner!==self())resetPrivateSession();return;}
         if(epoch!==threadEpoch)return;
         if(data.character){target=data.character;people.set(id,target);}
         const rows=older?[...data.messages,...previous]:initial?data.messages:[...previous,...data.messages];
@@ -676,7 +731,7 @@
       }
     }
     async function maybeRead(){
-      if(document.hidden||view||o.chatObscured()||chat.closest('[data-hud-state="minimized"]')||!privateOn||!chat.classList.contains('hud-open')||!canWrite()||Date.now()<readWaitUntil)return;
+      if(privateOwner!==self()||document.hidden||view||o.chatObscured()||chat.closest('[data-hud-state="minimized"]')||!privateOn||!chat.classList.contains('hud-open')||!canWrite()||Date.now()<readWaitUntil)return;
       const box=threadNode.querySelector('.social-chat-log');
       if(!box||box.scrollHeight-box.clientHeight-box.scrollTop>35)return;
       const inbound=[...(thread?.messages||[])].reverse().find(m=>m.senderId!==self());
@@ -687,21 +742,53 @@
         void refreshInbox();
       }
     }
+    function rememberPrivateView(){
+      if(!privateOn||!target||privateOwner!==self())return;
+      const box=threadNode.querySelector('.social-chat-log'),top=box?.scrollTop||0,atEnd=!box||box.scrollHeight-box.clientHeight-top<35;
+      const anchor=[...(box?.querySelectorAll('[data-private-message]')||[])].find(node=>node.offsetTop+node.offsetHeight>=top);
+      const messages=thread?.messages||[],index=Math.max(0,messages.findIndex(m=>String(m.id)===anchor?.dataset.privateMessage));
+      const start=atEnd?Math.max(0,messages.length-300):Math.max(0,Math.min(index-40,messages.length-300));
+      privateViews.delete(target.id);
+      privateViews.set(target.id,{thread:thread?{...thread,messages:messages.slice(start,start+300)}:null,oldest:oldestAvailable||start>0,read:readThrough,text:input.value,start:input.selectionStart,end:input.selectionEnd,reply:quoteMessage,mention:mentionTag,top,atEnd,trimmed:start>0,anchor:anchor?.dataset.privateMessage,anchorOffset:anchor?anchor.offsetTop-top:0});
+      while(privateViews.size>8)privateViews.delete(privateViews.keys().next().value);
+    }
+    function resetPrivateSession(){
+      privateOwner=null;localChannel();privateViews.clear();target=null;thread=null;readThrough=null;oldestAvailable=false;
+      threadNode.replaceChildren();inbox=[];inboxUnread=0;inboxUpdatedAt=0;
+      dismissedTabs.clear();updateChatTabs();
+      for(const tab of bar.querySelectorAll('[data-private-tab]'))tab.remove();
+      privateOwner=self();
+    }
     function privateOpen(p,focus){
       if(!p)return;
       o.openChat();
-      if(!privateOn||target?.id!==p.id){input.value='';target=p;thread=null;readThrough=null;threadEpoch++;oldestAvailable=false;setPrivateReply(null);mentionTag='';wantedFocus=null;}
+      if(privateOwner!==self())resetPrivateSession();
+      let restored=null;
+      if(!privateOn||target?.id!==p.id){
+        if(!privateSwitchSaved)rememberPrivateView();
+        restored=privateViews.get(p.id);privateViews.delete(p.id);
+        target=p;thread=restored?.thread||null;readThrough=restored?.read||null;threadEpoch++;oldestAvailable=!!restored?.oldest;wantedFocus=null;
+        input.value=restored?.text||'';mentionTag=restored?.mention||'';setPrivateReply(restored?.reply||null);privateSuggestion.hidden=true;
+        if(restored?.start!=null)input.setSelectionRange(restored.start,restored.end);
+        threadNode.replaceChildren();
+      }
       chat.dispatchEvent(new Event('mare-private-chat-open'));
       dismissedTabs.delete(p.id);privateOn=true;log.hidden=true;threadNode.hidden=false;input.maxLength=500;
       for(const b of bar.querySelectorAll('[data-chat-channel]'))b.setAttribute('aria-pressed','false');
-      chatPaint();
+      chatPaint({restored});
       bar.querySelector('[data-private-tab][aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
       void refreshThread({initial:!!focus||!thread,focus});if(!focus)input.focus({preventScroll:true});
     }
     function localChannel(){
       if(!privateOn)return;
+      if(!privateSwitchSaved)rememberPrivateView();
       privateOn=false;setPrivateReply(null);mentionTag='';wantedFocus=null;privateSuggestion.hidden=true;threadEpoch++;threadNode.hidden=true;log.hidden=false;input.value='';input.disabled=false;input.placeholder=localInput.placeholder;input.maxLength=localInput.maxLength;chat.querySelector('#chatForm button').disabled=false;updateChatTabs();
+      input.setAttribute('aria-label',localInput.label||localInput.placeholder);
+      composer.querySelector('button').setAttribute('aria-label',localInput.sendLabel||'Enviar mensagem');
     }
+    // Port chat uses this same composer and clears it in its own bubbling
+    // handler. Snapshot the private draft before any channel listener runs.
+    bar.addEventListener('click',e=>{if(!e.target.closest('[data-private-tab],[data-chat-channel]'))return;rememberPrivateView();privateSwitchSaved=true;queueMicrotask(()=>{privateSwitchSaved=false;});},true);
     bar.addEventListener('click',e=>{
       const b=e.target.closest('[data-private-tab]');if(b){const p=people.get(b.dataset.privateTab);if(p)privateOpen(p);}
       else if(e.target.closest('[data-chat-channel]'))localChannel();
@@ -710,12 +797,16 @@
     threadNode.addEventListener('scroll',()=>{void maybeRead();},true);
     function submitChat(){
       if(!privateOn)return false;
+      if(privateOwner!==self()){resetPrivateSession();return true;}
       const body=input.value.trim(),id=target?.id;
       if(body&&id){
-        const replyTo=quoteMessage?.id,offset=mentionTag?body.indexOf(mentionTag):-1;
+        const owner=privateOwner,replyTo=quoteMessage?.id,offset=mentionTag?body.indexOf(mentionTag):-1;
         const mentionTarget=offset>=0&&!/[\p{L}\p{N}_-]/u.test(body[offset+mentionTag.length]||'');
         void send('message.send',{targetId:id,body,...(replyTo?{replyTo}:{}),...(mentionTarget?{mentionTarget}:{})},{quiet:true}).then(ok=>{
-          if(ok&&privateOn&&id===target?.id){
+          if(!ok||owner!==privateOwner||owner!==self())return;
+          const saved=privateViews.get(id);
+          if(saved){if(saved.text.trim()===body){saved.text='';saved.mention='';saved.start=saved.end=0;}if(saved.reply?.id===replyTo)saved.reply=null;}
+          if(privateOn&&id===target?.id){
             if(input.value.trim()===body){input.value='';mentionTag='';}
             if(quoteMessage?.id===replyTo)setPrivateReply(null);
             void refreshThread();
@@ -728,11 +819,14 @@
       const b=e.target.closest('[data-social-action]');if(!b||b.disabled)return;
       const key=b.dataset.socialAction,id=b.dataset.socialId,p=profile?.id===id?profile:people.get(id);
       if(key==='private'){privateOpen(p);return;}
-      if(key==='private-close'){dismissedTabs.add(id);target=null;thread=null;bar.querySelector('[data-chat-channel="all"]').click();return;}
+      if(key==='private-close'){dismissedTabs.add(id);bar.querySelector('[data-chat-channel="all"]').click();target=null;thread=null;updateChatTabs();return;}
       if(key==='private-more'){void refreshThread({older:true});return;}
       if(key==='private-reply'){const message=thread?.messages.find(m=>String(m.id)===id);if(message){setPrivateReply(message);input.focus();}return;}
       if(key==='profile'){openPublicProfile(p);return;}
       if(key==='profile-close'){closePublicProfile();return;}
+      if(key==='profile-retry'){openPublicProfile(profile);return;}
+      if(key==='profile-tab'&&profile&&['gear','titles'].includes(id)){profileTab=id;paint();o.body.querySelector('[data-social-action="profile-tab"][data-social-id="'+id+'"]')?.focus({preventScroll:true});return;}
+      if(key==='profile-titles-page'&&profile){const page=Number(id),count=profile.publicProfile?.titles?.options?.length||0;if(Number.isSafeInteger(page)&&page>=0&&page<Math.ceil(count/6)){profileTitlePage=page;paint();o.body.querySelector('.social-profile-tabs [data-social-id="titles"]')?.focus({preventScroll:true});}return;}
       if(key==='trade-person'){o.openPanel('trade');open('trade',p);return;}
       if(key==='refresh'){void refreshPanel();return;}
       if(key==='mail-tab'){mailTab=id;mailPages=[];mailExpanded='';model=null;viewEpoch++;paint();void refreshPanel();return;}
@@ -829,6 +923,7 @@
         if(view)void refreshPanel();
       });
       timer=setInterval(()=>{
+        if(privateOwner!==self())resetPrivateSession();
         if(!online()){inviteTray.hidden=true;inviteStamp='';return;}
         if(document.hidden)return;
         paintInvites();

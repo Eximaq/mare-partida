@@ -336,7 +336,15 @@
     const offset=phoneMenuInset?Math.max(0,phoneMenuInset+combatVisualHeight(world.hero)+60-H/2):0;
     return offset?{x:focus.x,y:focus.y-offset}:focus;
   }
+  function isArchipelagoHunt(){
+    const battle=ONLINE_GAME?.data?.online.battle;
+    return scene==='hunt'&&!impelRun&&!dungeonRun&&!!MareHunt.get(game?.area)&&!battle?.weeklyBossInstanceId&&!battle?.godValleyInstanceId&&!battle?.chroniclesInstanceId&&!battle?.duelInstanceId&&!battle?.crewExpeditionInstanceId;
+  }
   function walkTo(point,action=null){
+    if(autoPlay&&isArchipelagoHunt()){
+      if(action?.kind==='return'){returnLobby();return true;}
+      toast('Desative a caçada automática para caminhar.');return false;
+    }
     if(ONLINE_GAME?.data?.online.world){
       if(!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return false;
       lobbyAction=action;lobbyDestination=point;void onlineWorldCommand('world.move',{x:point.x,y:point.y});return true;
@@ -359,6 +367,7 @@
     if(entity===world.hero&&betaEquipped())MareRankB.followGlide(entity,route.path,speed,Math.min(dt,Math.max(1,dist-range)/speed),nav);else nav.follow(entity,route.path,speed,Math.min(dt,Math.max(1,dist-range)/speed));return true;
   }
   function moveManually(dt){
+    if(autoPlay&&isArchipelagoHunt())return false;
     if(hoyaActive())return false;
     if(ryuSkillActive()||wolfSkillActive()||bisonSkillActive())return true;
     if(world.hero.talentControl?.remaining>0||nekoSkillActive()||ushiSkillActive())return false;
@@ -441,7 +450,7 @@
   let game = null, session = null, world = { mobs:[],fx:[],projectiles:[],decor:[],time:0,hero:{x:612,y:286,facing:1,attackAnim:0,walking:0}, target:null,spawnClock:0,bossCooldown:0,nextID:1 };
   let selectedClass = 'sword', selectedFaction = 'pirate', currentPanel = null, selectedItem = null, forgeSlot = 'weapon', lastTime = 0, renderUIClock = 0, saveClock = 0, tickClock = 0;
   let hakiSelected='coating',hakiInvesting=false;
-  let autoPlay = true, autoSkills = true, reducedFX = false;
+  let autoPlay = true, archipelagoAutoPlay = true, autoSkills = true, reducedFX = false;
   let attributeDraft=MareCharacters.empty(),attributeQuantity=1,allocationMessage="";
   let hierarchyBackend=false,hierarchyMessage='',hierarchyView=null,hierarchyRequest=0,hierarchyRankingAbort=null,hierarchyRankingNextAt=0,hierarchyPromoting=false,hierarchyMutation=0,hierarchySyncing=false,hierarchySyncSeq=0;
   let dollLookMessage='',creationLookDraft=MareCharacterAppearance.legacyLook(null),creationAppearanceDraft=MareCharacterAppearance.read(null),appearanceDraft=null,creationDirection='south',profileDirection='south',creationStep=1;
@@ -1389,7 +1398,7 @@
   function initializeSession(){session?.fruitAction?.resolve?.(false);clearRankA();if(session)for(const p of session.combatProjectiles||[])p.phase='done';clearJiki();clearHoya();clearRankB();clearExpansion();clearRankC();clearWolfState();clearRyuState();clearUshiState();clearSupaProtection();travelPath=[];keys.clear();rejectedTargets.clear();pursuit=new WeakMap();session={haki:MareHaki.start(),talents:MareTalentCombat.create(),start:performance.now()/1000,elapsed:0,xp:0,gold:0,recentLoot:[],cooldowns:[0,0,0],fruitCooldown:0,fruitInvulnerable:0,fruitBurst:0,guard:0,blessing:0,skillUses:[0,0,0],skillEnergySpent:0,healingDone:0,respawn:0,spent:0,attackClock:0,lastHit:0,heroKOs:0,bossNotice:0};world={mobs:[],corpses:[],food:[],fx:[],projectiles:[],decor:[],time:0,hero:{x:scene==='lobby'?540:580,y:scene==='lobby'?338:313,facing:1,attackAnim:0,walking:0,visible:true},target:null,spawnClock:0,bossCooldown:0,nextID:Math.floor(Date.now()%1000000)};Object.assign(world.hero,scene==='battlefield'?MareGoodValleyData.spawnForFaction(game.factionId)||activeMap().spawn:activeMap().spawn,{direction:'front'});syncZoanTransition();camera.update(world.hero,activeMap(),0,true);if(!ONLINE_GAME&&scene==='hunt')for(let i=0;i<7;i++)spawnMob();}
   function startGame(){
     scene='lobby';initializeSession();primePlayerWorldVisual();syncFruitVfx();if(!ONLINE_GAME){void initAkumaBackend();void syncHierarchy();}$('startOverlay').classList.add('hidden');autoPlay=true;autoSkills=true;setAreaLabels();configureFactionVisual();applySceneHudLayout();updateUI();renderPortrait();log('Bem-vindo ao Porto das Correntes.','good');log('Converse com os NPCs ou inicie sua expedição.');saveGame();}
-  function enterHunt(){if(ONLINE_GAME){openPanel(ONLINE_GAME.data?.online.world?'map':'modes');return;}if(!game)return;if(dungeonRun?.unsaved&&!persistBossVictory())return;dungeonRun=null;prepareRegion(game.area);if(impelRun?.pending&&!persistImpelVictory())return;impelRun=null;factionShowcase=false;document.body.classList.remove('faction-showcase-open');$('factionInspection')?.classList.add('hidden');scene='hunt';autoPlay=true;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();session.attackClock=0;world.target=null;setAreaLabels();applySceneHudLayout();closePanel();updateUI();toast('Expedição iniciada: '+zones[game.area].name,'good');log('Você partiu para '+zones[game.area].name+'.','gold');saveGame();}
+  function enterHunt(){if(ONLINE_GAME){openPanel(ONLINE_GAME.data?.online.world?'map':'modes');return;}if(!game)return;if(dungeonRun?.unsaved&&!persistBossVictory())return;dungeonRun=null;prepareRegion(game.area);if(impelRun?.pending&&!persistImpelVictory())return;impelRun=null;factionShowcase=false;document.body.classList.remove('faction-showcase-open');$('factionInspection')?.classList.add('hidden');scene='hunt';autoPlay=archipelagoAutoPlay;autoSkills=true;lobbyDestination=null;lobbyAction=null;initializeSession();session.attackClock=0;world.target=null;setAreaLabels();applySceneHudLayout();closePanel();updateUI();toast('Expedição iniciada: '+zones[game.area].name,'good');log('Você partiu para '+zones[game.area].name+'.','gold');saveGame();}
   function enterGoodValley(){if(!game)return;closeModesMenu();globalThis.MareGodValleyWarUI?.open();}
   function returnLobby(){if(ONLINE_GAME?.data?.online.battle?.chroniclesInstanceId){const encounter=ONLINE_GAME.data.online.chronicles?.encounter;if(encounter?.status==='active')void globalThis.MareChroniclesUI?.active?.challenge(encounter.guardianId);else void onlineWorldCommand('chronicles.execute',{op:'return'},true);return;}if(ONLINE_GAME?.data?.online.battle?.godValleyInstanceId){void onlineWorldCommand('godValley.execute',{op:'leave'},true);return;}if(ONLINE_GAME?.data?.online.world){void onlineWorldCommand(ONLINE_GAME.data.online.battle?.weeklyBossInstanceId?'weeklyBoss.execute':'world.return',ONLINE_GAME.data.online.battle?.weeklyBossInstanceId?{op:'leave'}:{},true);return;}if(!game)return;if(dungeonRun?.unsaved&&!persistBossVictory())return;dungeonRun=null;if(impelRun?.pending&&!persistImpelVictory())return;impelRun=null;scene='lobby';lobbyDestination=null;lobbyAction=null;initializeSession();setAreaLabels();applySceneHudLayout();closePanel();updateUI();toast('Você retornou ao Porto das Correntes.','good');log('De volta ao porto. Seus espólios foram preservados.','good');saveGame();}
 
@@ -2390,8 +2399,9 @@
     if(visual.direction==='left')world.hero.facing=-1;if(visual.direction==='right')world.hero.facing=1;
     if(!ONLINE_GAME.controlled){keys.clear();lobbyAction=null;return;}
     if(actionLocked()){onlineMoveKeys='';onlineNextMove=0;return;}
-    const dx=currentPanel?0:Number(keys.has('arrowright'))-Number(keys.has('arrowleft'));
-    const dy=currentPanel?0:Number(keys.has('arrowdown'))-Number(keys.has('arrowup'));
+    const walkingBlocked=currentPanel||autoPlay&&isArchipelagoHunt();
+    const dx=walkingBlocked?0:Number(keys.has('arrowright'))-Number(keys.has('arrowleft'));
+    const dy=walkingBlocked?0:Number(keys.has('arrowdown'))-Number(keys.has('arrowup'));
     const signature=dx+','+dy,now=performance.now();
     if(!ONLINE_GAME.busy&&!ONLINE_GAME.pending&&!onlineMoveWorking&&(signature!==onlineMoveKeys||(dx||dy)&&now>=onlineNextMove)){
       const previous=onlineMoveKeys;onlineMoveKeys=signature;onlineNextMove=now+2200;
@@ -4711,8 +4721,21 @@
   function exportSave(){saveGame();const blob=new Blob([JSON.stringify(game,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DEV_ACTIVE?'mare-partida-DEV-save.json':'mare-partida-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
   function importSave(file){let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!classes[d.classId]||!Number.isInteger(d.level)||!d.equipment||typeof d.name!=='string')throw Error('Save inválido');if(d.level<1)throw Error('Nível inválido');if(!MareDev.canImport(d,DEV_ACTIVE)){toast('Save de laboratório só pode ser importado no modo DEV.','danger');return;}if(DEV_ACTIVE)d.devSandbox=true;preserveSave(localStorage.getItem(STORAGE_KEY),STORAGE_KEY+'-before-import');preserveSave(JSON.stringify(d),STORAGE_KEY+'-import-source');localStorage.setItem(STORAGE_KEY,JSON.stringify(MareAkuma.migrate(MareHaki.migrate(MareTalents.migrate(MarePrison.migrate(MareForge.migrate(MareCharacters.migrate(MareHunt.migrate(d)),itemDefs)))))));suppressSave=true;location.reload();}catch(err){toast('Arquivo de salvamento inválido.','danger');}};reader.readAsText(file);}
 
+  async function setProfileBanner(id){
+    if(!game||!['ocean','ember','forest'].includes(id))return false;
+    const owner=game.characterId||game;
+    if(ONLINE_GAME){
+      const saved=await onlineItemCommand('profile.preferences',{profileBanner:id});
+      return !!saved&&(game?.characterId||game)===owner;
+    }
+    const previous=game.preferences;
+    game.preferences={...previous,profileBanner:id};
+    const saved=saveGame()===true;
+    if(!saved&&(game?.characterId||game)===owner)game.preferences=previous;
+    return saved;
+  }
   MareUI.bindModal($('panelOverlay'),closePanel);
-  MarePlayerHub.configure({redraw:()=>{if(['journal','myprofile','settings'].includes(currentPanel))renderPanel();},setReducedFX:on=>{reducedFX=!!on;},drawPortrait:drawProfilePortrait});
+  MarePlayerHub.configure({redraw:()=>{if(['journal','myprofile','settings'].includes(currentPanel))renderPanel();},setReducedFX:on=>{reducedFX=!!on;},drawPortrait:drawProfilePortrait,setProfileBanner});
   for(const query of ['(max-width:1180px)','(max-width:760px)'])matchMedia(query).addEventListener('change',()=>{if(currentPanel==='inventory')renderPanel();});
 
   // Cenas 0.3: cenários originais proceduralmente desenhados e armazenados em cache.
@@ -6224,7 +6247,7 @@ function applySceneHudLayout(){
       selectedItem=null;talentDraft=null;configureFactionVisual();renderPortrait();updateUI();renderPanel();toast('Personagem atualizado.','good');return true;
     },'Confirmar',false);
   });
-  $('autoToggle').addEventListener('click',()=>{if(window.MareColiseuUI?.combatLocked?.()||scene!=='hunt'||!game)return;if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.auto',{enabled:!ONLINE_GAME.data.online.battle.auto});return;}autoPlay=!autoPlay;if(autoPlay){travelPath=[];lobbyDestination=null;lobbyAction=null;pursuit.delete(world.hero);}toast(autoPlay?'Auto-caçada retomada.':'Auto-caçada pausada.');updateUI();});
+  $('autoToggle').addEventListener('click',()=>{if(window.MareColiseuUI?.combatLocked?.()||scene!=='hunt'||!game)return;if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.auto',{enabled:!ONLINE_GAME.data.online.battle.auto});return;}autoPlay=!autoPlay;if(isArchipelagoHunt())archipelagoAutoPlay=autoPlay;if(autoPlay){travelPath=[];lobbyDestination=null;lobbyAction=null;pursuit.delete(world.hero);}toast(autoPlay?'Auto-caçada retomada.':'Auto-caçada pausada.');updateUI();});
   $('hakiKing').addEventListener('click',castHakiKing);
   for(const key of ['1','2','3'])$('skill'+key).addEventListener('click',()=>void useFruitSkill(true,key));for(const i of [0,1])$('classSkill'+(i+1)).addEventListener('click',()=>useSkill(i,true));$('zoanTransform').addEventListener('click',()=>void toggleZoanTransform());$('usePotion').addEventListener('click',()=>usePotion(true));$('useManaPotion').addEventListener('click',()=>usePotion(true,'mana'));
   document.addEventListener('keydown',e=>{
@@ -6696,7 +6719,7 @@ function applySceneHudLayout(){
     if(['orange','loguetown','alabasta'].includes(activeMap().id)&&Math.hypot(x-activeMap().returnPoint.x,y-activeMap().returnPoint.y)<42){walkTo({...activeMap().returnPoint},{...activeMap().returnPoint,kind:'return'});return;}
     if(activeMap().id==='embers'&&Math.hypot(x-MareEmber.returnPoint.x,y-MareEmber.returnPoint.y)<42){walkTo({...MareEmber.returnPoint},{...MareEmber.returnPoint,kind:'return'});return;}
     const target=livingMobs().find(m=>m.source==='god-valley'?Math.abs(m.x-x)<28&&y>=m.y-100&&y<=m.y+8:monsterPointerHit(m,x,y));
-    if(target){if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.target',{targetId:target.id});return;}world.target=target;autoPlay=true;travelPath=[];lobbyDestination=null;rejectedTargets.delete(target.id);updateUI();return;}
+    if(target){if(ONLINE_GAME?.data?.online.battle){void onlineWorldCommand('battle.target',{targetId:target.id});return;}world.target=target;autoPlay=true;if(isArchipelagoHunt())archipelagoAutoPlay=true;travelPath=[];lobbyDestination=null;rejectedTargets.delete(target.id);updateUI();return;}
     walkTo(point);
   });
 
@@ -6750,7 +6773,7 @@ function applySceneHudLayout(){
       if(k==='l'){toggleFloating('chat');saveChatState();return;}
       if(k==='o'){toggleFloating('expedition');return;}
     }
-    if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&(!currentPanel||guide.minimized())&&(!activeQuickMenu||guide.minimized())){e.preventDefault();keys.add(k);if(scene==='hunt'&&autoPlay){autoPlay=false;updateUI();}return;}
+    if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&(!currentPanel||guide.minimized())&&(!activeQuickMenu||guide.minimized())){e.preventDefault();if(autoPlay&&isArchipelagoHunt())return;keys.add(k);if(scene==='hunt'&&autoPlay){autoPlay=false;updateUI();}return;}
     if(['i','m','p','o','f','c','1','2','3','t','q',' '].includes(k))e.preventDefault();
     if(['h','j','k'].includes(k)){if(e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();if(e.repeat||currentPanel||document.querySelector('.confirmation-overlay'))return;if(k==='k')castHakiKing();else toggleHaki(k==='h'?'armament':'observation');return;}
     if(currentPanel&&!guide.minimized())return;

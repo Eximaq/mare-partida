@@ -2,12 +2,12 @@ import {containsChatMention} from './port-messages.js';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import type {PoolClient} from 'pg';
-import type {OriginalItemInstance} from '@mare/shared';
+import {profileBannerSchema,type ProfileBanner,type OriginalItemInstance} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {crewCapacity,type CrewFacilities} from './crew-config.js';
 import {readPublicBounty} from './bounty.js';
 import {readPublicProfileInputs} from './combat-inputs.js';
-import {displayTitles} from './display-titles.js';
+import {readDisplayTitles} from './display-titles.js';
 import {publicOutfit} from './peer-appearance.js';
 
 const require=createRequire(import.meta.url);
@@ -209,7 +209,7 @@ export async function executeSocialContact(client:PoolClient,id:string,input:Soc
 type PersonRow = {
   id:string; name:string; class_id:string; faction_id:string; level:number;
   hierarchy_tier:number|null; hierarchy_power:number|null;
-  appearance:unknown; preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null;
+  appearance:unknown; preferences:{hideHeadgear?:boolean;hideItems?:boolean;profileBanner?:string}|null;
   equipment:Record<string,{def?:number}|null>|null; cosmetics:unknown;
   crew_tag:string|null; crew_flag:string|null; crew_id:string|null;
   party_id:string|null; party_unavailable:boolean; crew_entry_blocked:boolean;
@@ -274,6 +274,7 @@ function projectPublicItem(item:OriginalItemInstance,power:number|null) {
 
 function projectPerson(person:PersonRow,actor:ActorInvites,friendOrConversation:boolean,detail?:{
   bounty:string|null;items:Partial<Record<PublicSlot,ReturnType<typeof projectPublicItem>>>;
+  bannerId:ProfileBanner;titles:{selected:string;options:{id:string;label:string;gold:boolean}[]};
 }) {
   const blocked=person.blocked_by_you||person.blocked_by_them;
   return {
@@ -452,12 +453,14 @@ export async function readSocialProfile(client:PoolClient,id:string,targetId:str
     const item=equipment[slot];
     if(item)items[slot]=projectPublicItem(item,slot==='visual_completo'||power===null?null:power-inputs.permanentPower(slot));
   }
-  const selectedTitle=(await displayTitles(client,[target])).get(target);
+  const titles=(await readDisplayTitles(client,[target])).get(target)??{selected:'',options:[]};
+  const selectedTitle=titles.options.find(title=>title.id===titles.selected);
+  const bannerId=profileBannerSchema.safeParse(inputs?.preferences.profileBanner??person.preferences?.profileBanner).data??'ocean';
   const friendship=(await client.query("SELECT status FROM mare_game.social_friend_requests WHERE character_low=$1 AND character_high=$2 AND status IN('pending','accepted') LIMIT 1",pair(id,target))).rows[0];
   const character=projectPerson({
     ...person,equipment:equipment??person.equipment,cosmetics:inputs?.cosmetics??person.cosmetics,hierarchy_power:power??person.hierarchy_power,
     preferences:{...person.preferences,hideItems},
-  },actor,canMessage,{bounty,items});
+  },actor,canMessage,{bounty,items,bannerId,titles});
   if(selectedTitle&&character.publicProfile)character.publicProfile.title=selectedTitle.label;
   return {character:{...character,displayTitle:selectedTitle,actions:{...character.actions,friend:friendship?.status==='accepted'?'friend_exists':friendship?'friend_request_pending':null}}};
 }

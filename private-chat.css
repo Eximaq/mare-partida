@@ -1,0 +1,246 @@
+/* Private conversations keep the existing glass shell; only history scrolls. */
+#app.hud-nautical #floatingChat.hud-open:has(.social-thread:not([hidden])) {
+  width: min(500px, calc(100vw - 24px));
+  height: clamp(340px, 43vh, 430px);
+  max-height: calc(100dvh - 220px);
+}
+#app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) > .chat-tabs {
+  /* The scroll viewport must end before the close control. Padding alone
+     lets overflowing contact names paint underneath its fixed position. */
+  margin-right: 40px;
+  padding-right: 6px;
+}
+#app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) .journal-block {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+  padding: 0 8px 8px;
+}
+#app.hud-nautical #floatingChat .social-thread {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  color: #eef0f3;
+  font: 400 13px/1.45 var(--glass-type);
+}
+#app.hud-nautical #floatingChat .social-thread > header {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-bottom: 1px solid #ffffff14;
+}
+#app.hud-nautical #floatingChat .private-chat-person {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-shadow: none;
+}
+#app.hud-nautical #floatingChat .private-chat-person .contact-face {
+  flex: none;
+  width: 34px;
+  height: 36px;
+  border-color: var(--glass-line);
+}
+#app.hud-nautical #floatingChat .private-chat-person > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+#app.hud-nautical #floatingChat .private-chat-person strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f3f4f6;
+  font: 650 14px/1.25 var(--glass-type);
+}
+#app.hud-nautical #floatingChat .private-chat-person small {
+  color: var(--glass-muted);
+  font: 500 11px/1.25 var(--glass-type);
+}
+#app.hud-nautical #floatingChat .private-chat-person .social-online { color: #9de3c6; }
+#app.hud-nautical #floatingChat .social-thread-menu { position: static; flex: none; }
+#app.hud-nautical #floatingChat .social-thread-menu summary,
+#app.hud-nautical #floatingChat .social-thread > header > .social-button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--glass-muted);
+  font: 600 24px/1 var(--glass-type);
+  list-style: none;
+  cursor: pointer;
+}
+#app.hud-nautical #floatingChat .social-thread-menu summary::-webkit-details-marker { display: none; }
+#app.hud-nautical #floatingChat .social-thread-menu[open] .social-actions {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% - 1px) 0 auto auto;
+  display: flex;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  background: #171a20;
+  box-shadow: 0 6px 14px #0006;
+}
+#app.hud-nautical #floatingChat .social-thread-menu [data-social-action="private"] { display: none; }
+#app.hud-nautical #floatingChat .social-thread-menu .social-button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+#app.hud-nautical #floatingChat .social-chat-log {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  padding: 6px 3px 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8f805f #ffffff05;
+}
+#app.hud-nautical #floatingChat .private-chat-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0;
+  color: var(--glass-muted);
+  font: 500 10px/1.3 var(--glass-type);
+  text-align: center;
+}
+#app.hud-nautical #floatingChat .private-chat-day::before,
+#app.hud-nautical #floatingChat .private-chat-day::after { content: ""; flex: 1; border-top: 1px solid #ffffff0c; }
+#app.hud-nautical #floatingChat .social-chat-log article {
+  width: fit-content;
+  max-width: 88%;
+  box-sizing: border-box;
+  margin: 7px auto 0 0;
+  padding: 7px 9px 4px;
+  border: 1px solid #ffffff15;
+  border-radius: 8px 8px 8px 3px;
+  background: #ffffff07;
+  color: #eef0f3;
+  font: 400 13px/1.45 var(--glass-type);
+  overflow-wrap: anywhere;
+}
+#app.hud-nautical #floatingChat .social-chat-log article.social-self {
+  margin-left: auto;
+  margin-right: 0;
+  border-color: #d4af373d;
+  border-radius: 8px 8px 3px 8px;
+  background: #d4af3712;
+}
+#app.hud-nautical #floatingChat .social-chat-log article.private-message-continuation { margin-top: 3px; }
+#app.hud-nautical #floatingChat .private-message-author {
+  display: block;
+  margin-bottom: 3px;
+  color: #d7e4e6;
+  font: 650 11px/1.3 var(--glass-type);
+}
+#app.hud-nautical #floatingChat .social-self .private-message-author { color: var(--glass-gold); }
+#app.hud-nautical #floatingChat .social-chat-log article p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#app.hud-nautical #floatingChat .social-chat-log article footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-height: 22px;
+  margin-top: 2px;
+}
+#app.hud-nautical #floatingChat .social-chat-log time { color: var(--glass-muted); font: 500 10px/1.2 var(--glass-type); font-variant-numeric: tabular-nums; }
+#app.hud-nautical #floatingChat .social-chat-log [data-social-action="private-reply"] {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b9bec5;
+  font: 500 17px/1 var(--glass-type);
+}
+#app.hud-nautical #floatingChat .social-chat-log [data-social-action="private-more"] {
+  display: block;
+  margin: 0 auto 6px;
+  min-height: 32px;
+  border-color: #ffffff16;
+  background: #ffffff04;
+  font-size: 12px;
+}
+#app.hud-nautical #floatingChat .social-chat-log .port-chat-reference {
+  display: block;
+  margin: 3px 0 5px;
+  padding: 4px 6px;
+  border-left: 2px solid var(--glass-line);
+  border-radius: 3px;
+  background: #0002;
+  color: #c4cbd1;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+#app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) .chat-compose {
+  flex: none;
+  margin-top: 5px;
+  padding-top: 6px;
+}
+#app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) .chat-compose input { min-height: 38px; font-size: 13px; }
+#app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) .chat-compose button { width: 38px; min-height: 38px; }
+#app.hud-nautical #floatingChat .social-thread :is(button,summary):focus-visible { outline: 2px solid var(--glass-gold); outline-offset: -2px; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  #app.hud-nautical #floatingChat.hud-open:has(.social-thread:not([hidden])) {
+    width: min(500px, calc(100vw - 16px));
+    height: min(400px, 48dvh);
+    max-height: calc(100dvh - 220px);
+  }
+  #app.hud-nautical #floatingChat .social-thread > header { gap: 3px; min-height: 48px; }
+  #app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) > .chat-tabs { margin-right: 52px; }
+  #app.hud-nautical #floatingChat .social-thread-menu summary,
+  #app.hud-nautical #floatingChat .social-thread > header > .social-button,
+  #app.hud-nautical #floatingChat .social-thread-menu .social-button { min-width: 44px; min-height: 44px; height: 44px; }
+  #app.hud-nautical #floatingChat .social-chat-log [data-social-action="private-reply"] { width: 36px; min-height: 32px; height: 32px; }
+  #app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) .chat-compose :is(input,button) { min-height: 44px; height: 44px; }
+  #app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) .chat-compose input { font-size: 16px; }
+}
+@media (max-width: 950px) and (max-height: 520px) {
+  #app.hud-nautical #floatingChat:has(.social-thread:not([hidden])) > .chat-tabs { margin-right: 52px; }
+  #app.hud-nautical #floatingChat.hud-open:has(.social-thread:not([hidden])):not(.mobile-chat-keyboard) {
+    width: min(440px, 58vw);
+    height: calc(100dvh - 96px);
+    max-height: calc(100dvh - 96px);
+  }
+}
+#app.hud-nautical #floatingChat.hud-open.mobile-chat-keyboard:has(.social-thread:not([hidden])) {
+  bottom: calc(var(--mobile-keyboard-bottom, 0px) + 4px);
+  height: min(400px, max(0px, calc(var(--mobile-keyboard-height, 100dvh) - 8px)));
+  max-height: max(0px, calc(var(--mobile-keyboard-height, 100dvh) - 8px));
+}

@@ -5,6 +5,8 @@ export const huntLootPreferencesSchema=z.strictObject({
  minPotential:z.number().int().min(0).max(100),
  rarities:z.array(z.enum(['common','uncommon','rare','epic','legendary','supreme'])).max(6).refine(values=>new Set(values).size===values.length),
 });
-export const preferencesSchema=z.strictObject({hideItems:z.boolean(),hideHeadgear:z.boolean(),healThreshold:z.number().finite().min(.25).max(.9),autoHealthPotion:z.boolean().optional(),autoManaPotion:z.boolean().optional(),healthPotionPercent:z.number().int().min(1).max(100).optional(),manaPotionPercent:z.number().int().min(1).max(100).optional(),huntLoot:huntLootPreferencesSchema.optional()});
+export const profileBannerSchema=z.enum(['ocean','ember','forest']);
+export type ProfileBanner=z.infer<typeof profileBannerSchema>;
+export const preferencesSchema=z.strictObject({hideItems:z.boolean(),hideHeadgear:z.boolean(),healThreshold:z.number().finite().min(.25).max(.9),autoHealthPotion:z.boolean().optional(),autoManaPotion:z.boolean().optional(),healthPotionPercent:z.number().int().min(1).max(100).optional(),manaPotionPercent:z.number().int().min(1).max(100).optional(),huntLoot:huntLootPreferencesSchema.optional(),profileBanner:profileBannerSchema.optional()});
 export const preferencePatchSchema=preferencesSchema.partial().refine(v=>Object.keys(v).length>0);
 export type Appearance= z.infer<typeof appearanceSchema>;

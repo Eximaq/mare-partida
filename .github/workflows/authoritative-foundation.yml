@@ -36,6 +36,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Continuidade das mensagens privadas e personalização dos perfis
+        env:
+          NODE_PATH: ${{ runner.temp }}/profile-dom/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/profile-dom" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+          node --test tests/private-chat-continuity.dom.cjs tests/profile-personalization.dom.cjs
       - name: Trocas persistentes e recompensas da expedição
         run: |
           node --test tests/expedition-rewards.test.cjs tests/expedition-telemetry.test.cjs

@@ -127,7 +127,7 @@ test('an online hunter keeps auto enabled through a brief worker delay and an em
 }));
 test('expired manual control or provider and restart gaps block rewards; reward write failure rolls back the whole tick',async()=>authDatabase(async({service,pool})=>{
  const tick=()=>(battle as any).tickWorldBattles(pool),a=await actor(service,'strategist');await a.send(await a.input('battle.start'));await a.send(await a.input('world.travel',{islandId:'dawn'}));await a.send(await a.input('battle.auto',{enabled:true}));
- await pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '1 hour'");await tick();let o=await a.read();assert.equal(o.battle.auto,false);assert.equal(o.state.experience,'0');
+ await pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '1 hour'");await tick();let o=await a.read();assert.equal(o.battle.auto,true,'rebasing a valid hunt preserves the toggle without granting missed rewards');assert.equal(o.state.experience,'0');
  const m=o.battle.mobs[0];await pool.query('UPDATE mare_game.character_world SET x=$2,y=$3 WHERE character_id=$1',[a.c.id,m.x-25,m.y]);
  await a.send(await a.input('battle.target',{targetId:m.id}));o=await a.read();o.battle.mobs[0].hp=1;o.battle.mobs[0].patrolClock=100;o.battle.pending={targetId:m.id,remaining:.01};o.battle.attackClock=1;
  await pool.query("UPDATE mare_game.character_battles SET simulation=$1,tick_at=clock_timestamp()-interval '250 milliseconds'",[JSON.stringify(o.battle)]);
@@ -157,13 +157,16 @@ test('one invalid battle rolls back without starving another account in the work
 }));
 
 
-test('world advertises chase speed during auto and restores walking speed for manual input',async()=>authDatabase(async({service,pool})=>{
+test('world advertises chase speed during auto and restores walking speed after the explicit stop',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service);await a.send(await a.input('battle.start'));await a.send(await a.input('world.travel',{islandId:'dawn'}));
  await a.send(await a.input('battle.auto',{enabled:true}));
  await pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '250 milliseconds' WHERE character_id=$1",[a.c.id]);
  await battle.tickWorldBattles(pool);const auto=await a.read();
  assert.equal(auto.world.speed,auto.combatPreview.stats.huntSpeed,'presentation must receive the actual authoritative chase speed');
- const w=auto.world;await a.send(await a.input('world.move',w.position));const manual=await a.read();
+ const w=auto.world;await a.send(await a.input('world.move',w.position));
+ assert.equal((await a.read()).battle.auto,true,'a navigation packet cannot change the toggle');
+ await a.send(await a.input('battle.auto',{enabled:false}));
+ await a.send(await a.input('world.move',w.position));const manual=await a.read();
  assert.equal(manual.battle.auto,false);assert.equal(manual.world.speed,manual.combatPreview.stats.moveSpeed);
 }));
 
