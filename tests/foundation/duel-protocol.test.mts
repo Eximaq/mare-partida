@@ -4,6 +4,14 @@ import {randomUUID} from 'node:crypto';
 import {characterCommandSchema,characterCommandResultSchema} from '../../packages/shared/src/schemas/character-command.js';
 
 const envelope=()=>({requestId:randomUUID(),expectedVersion:0,control:{epoch:1,token:'a'.repeat(43)},action:'duel.execute'});
+test('movement may carry only an optional player selection, never combat values',()=>{
+ for(const action of ['world.move','world.stop']){
+  const point=action==='world.move'?{x:500,y:700}:{};
+  for(const targetId of [randomUUID(),null])assert.equal(characterCommandSchema.safeParse({...envelope(),action,payload:{...point,targetId}}).success,true);
+  for(const injected of [{targetId:42},{targetId:'outsider'},{targetId:randomUUID(),damage:999},{targetId:randomUUID(),auto:true}])
+   assert.equal(characterCommandSchema.safeParse({...envelope(),action,payload:{...point,...injected}}).success,false);
+ }
+});
 test('duel intents accept only server-owned rules and explicit manual actions',()=>{
  for(const allowPotions of [false,true])for(const allowAkuma of [false,true]){
   const input={...envelope(),payload:{op:'invite',targetId:randomUUID(),rules:{allowPotions,allowAkuma}}};

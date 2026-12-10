@@ -302,9 +302,10 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
  if(input.action==='battle.auto'){
   if(b.hp<=0)throw new AuthFault(409,'battle_unavailable');b.auto=input.payload.enabled;actor.autoEnabled=b.auto;if(b.auto){actor.manualPath=[];delete actor.manualStart;}
  }else if(input.action==='battle.target'){
-  const target=b.mobs.find((m:any)=>m.id===input.payload.targetId&&m.alive);
+  const target=b.mobs.find((m:any)=>m.id===input.payload.targetId&&m.alive&&room.actors[m.id]?.connected!==false);
   if(input.payload.targetId&&!target)throw new AuthFault(404,'battle_target_missing');
-  b.targetId=target?.id??null;b.auto=!!target;actor.autoEnabled=b.auto;b.autoRoute=null;
+  b.targetId=target?.id??null;actor.targetLocked=true;b.auto=!!target;actor.autoEnabled=b.auto;b.autoRoute=null;
+  if(target&&b.unreachableUntil)delete b.unreachableUntil[target.id];
   // Clicking an enemy replaces the previous destination. Publish its accepted
   // pursuit route now so the next frame need not wait for a worker decision.
   actor.manualPath=[];delete actor.manualStart;delete actor.walkedAt;
@@ -331,6 +332,15 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
   const path=nav.path(actor.hero,p);if(!path.length&&Math.hypot(actor.hero.x-p.x,actor.hero.y-p.y)>1)throw new AuthFault(409,'world_destination_blocked');
   b.auto=false;b.autoRoute=null;actor.autoEnabled=false;actor.manualPath=path;actor.manualSpeed=stats.moveSpeed;actor.manualStart=now.getTime();
  }else if(input.action==='world.stop'){actor.manualPath=[];delete actor.manualStart;delete actor.walkedAt;b.auto=false;b.autoRoute=null;actor.autoEnabled=false;}
+ if(['world.move','world.stop'].includes(input.action)){
+  // A vanished/invalid target must not reject a valid escape movement. Only a
+  // live hostile participant may replace the current selection; no damage or
+  // autonomous pursuit is attached to this optional field.
+  if(Object.hasOwn(input.payload,'targetId')&&(input.payload.targetId===null||b.mobs.some((m:any)=>m.id===input.payload.targetId&&m.alive&&room.actors[m.id]?.connected!==false))){
+   b.targetId=input.payload.targetId;actor.targetLocked=true;
+  }
+  if(b.targetId)actor.targetLocked=true;
+ }
  C.persistTargetEffects(room,b.mobs,beforeTargets,now.getTime(),actor.id);C.breakProtectionForAction(actor);
  b.mobs=[];await projectActors(c,room,now);await save(c,room,now);await bump(c,id);return true;
 }

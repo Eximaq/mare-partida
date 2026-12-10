@@ -297,13 +297,70 @@ test('a newer duel attack supersedes a queued ground destination',async()=>{
  assert.equal(f.commands.length,2);assert.equal(f.commands[1].action,'duel.execute');await f.finish(1);
 });
 
-for(const action of ['world.move','world.stop'])test('a newer '+action+' cancels an unsent duel attack',async()=>{
+for(const action of ['world.move','world.stop'])test('a newer '+action+' replaces an unsent duel attack while preserving its selected target',async()=>{
  const f=await fixture(),skill=f.client.command('battle.skill',{index:0});await turn();
  await f.scope.onlineWorldCommand('duel.execute',{op:'attack',targetId:OTHER});
  await f.scope.onlineWorldCommand(action,action==='world.move'?{x:450,y:700}:{});
- assert.equal(f.scope.world.target,null,'a new manual movement clears the local target highlight');
+ assert.equal(f.scope.world.target?.id,OTHER,'manual movement keeps the selected target highlighted');
  await f.finish();await skill;assert.equal(f.commands.length,2);assert.equal(f.commands[1].action,action);
+ assert.equal(f.commands[1].payload.targetId,OTHER,'the latest movement carries an unsent selection without an extra request');
  await f.finish(1);assert.equal(f.commands.length,2);
+});
+
+for(const valley of [false,true])for(const action of ['world.move','world.stop'])
+test(`${valley?'God Valley':'Duelo'} retains the confirmed target during ${action}`,async()=>{
+ const f=await fixture({valley});f.online.battle.targetId=OTHER;await f.client.read(true);
+ f.scope.world.target=f.scope.world.mobs.find(m=>m.id===OTHER);
+ const sent=f.scope.onlineWorldCommand(action,action==='world.move'?{x:450,y:700}:{});await turn();
+ assert.equal(f.scope.world.target?.id,OTHER,'movement is independent from the selected opponent');
+ assert.equal(Object.hasOwn(f.commands[0].payload,'targetId'),false,'an already confirmed selection needs no redundant payload');
+ await f.finish();await sent;assert.equal(f.scope.world.target?.id,OTHER);
+});
+
+test('the latest God Valley selection survives an intervening stale frame before movement sends it',async()=>{
+ const f=await fixture({valley:true}),skill=f.client.command('battle.skill',{index:0});await turn();
+ await f.scope.onlineWorldCommand('battle.target',{targetId:OTHER});
+ await f.scope.onlineWorldCommand('battle.target',{targetId:NEXT});
+ const stale=f.client.readFrame();await turn();await f.finishFrame();await stale;
+ f.scope.walkTo({x:450,y:700});assert.equal(f.scope.world.target?.id,NEXT);
+ await f.finish();await skill;assert.equal(f.commands.length,2);
+ assert.equal(f.commands[1].action,'world.move');assert.deepEqual(f.commands[1].payload,{x:450,y:700,targetId:NEXT});
+ await f.finish(1);assert.equal(f.commands.length,2,'selection and walking are accepted in one round trip');
+});
+
+test('an older target receipt cannot overwrite a newer chosen player',async()=>{
+ const f=await fixture({valley:true}),first=f.scope.onlineWorldCommand('battle.target',{targetId:OTHER});await turn();
+ await f.scope.onlineWorldCommand('battle.target',{targetId:NEXT});
+ f.online.battle.targetId=OTHER;await f.finish();await first;
+ assert.equal(f.scope.world.target?.id,NEXT);assert.equal(f.commands[1].payload.targetId,NEXT);
+ f.online.battle.targetId=NEXT;await f.finish(1);assert.equal(f.scope.world.target?.id,NEXT);
+});
+
+test('a rejected target selection restores the last confirmed opponent',async()=>{
+ const f=await fixture({valley:true});f.online.battle.targetId=OTHER;await f.client.read(true);
+ const sent=f.scope.onlineWorldCommand('battle.target',{targetId:NEXT});await turn();
+ assert.equal(f.scope.world.target?.id,NEXT);await f.reject(0,'battle_target_missing');await sent;
+ assert.equal(f.scope.world.target?.id,OTHER);assert.deepEqual(f.errors,['battle_target_missing']);
+});
+
+test('a selection carried by movement survives one version retry without resuming an attack',async()=>{
+ const f=await fixture({valley:true}),skill=f.client.command('battle.skill',{index:0});await turn();
+ await f.scope.onlineWorldCommand('battle.target',{targetId:OTHER});f.scope.walkTo({x:450,y:700});
+ await f.finish();await skill;await f.reject(1,'state_version_conflict',21);await turn();
+ assert.equal(f.commands.length,3);assert.equal(f.commands[2].action,'world.move');
+ assert.deepEqual(f.commands[2].payload,{x:450,y:700,targetId:OTHER});assert.equal(f.commands[2].expectedVersion,21);
+ f.online.battle.targetId=OTHER;await f.finish(2);assert.equal(f.scope.world.target?.id,OTHER);
+});
+
+for(const change of ['death','target-death','target-disconnect','room'])
+test('a selected PvP target is cleared on '+change,async()=>{
+ const f=await fixture({valley:true}),sent=f.scope.onlineWorldCommand('battle.target',{targetId:OTHER});await turn();
+ if(change==='death')f.online.battle.hp=0;
+ if(change==='target-death')f.online.godValley.peers[0].hp=0;
+ if(change==='target-disconnect')f.online.godValley.peers[0].connected=false;
+ if(change==='room'){f.online.battle.godValleyInstanceId=NEXT;f.online.godValley.arena.id=NEXT;}
+ await f.client.read(true);assert.equal(f.scope.world.target,null);
+ await f.finish();await sent;assert.equal(f.scope.world.target,null);
 });
 
 test('God Valley keeps the latest enemy target while a skill is in flight',async()=>{

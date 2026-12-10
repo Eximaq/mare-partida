@@ -15,12 +15,16 @@ God Valley também descartava golpes e projéteis aceitos ao receber `world.move
 - Dash, salto, teleporte e invocação controlam seu próprio deslocamento. O último frame de um dash não recebe um segundo passo da caminhada. Uma mudança instantânea de posição não é desenhada como uma corrida até o destino anterior.
 - No Duelo, clicar no adversário ou usar Espaço envia uma ordem manual de ataque, sem abrir o menu de atacar/desistir. Fora do alcance, o personagem se aproxima e tenta um único golpe ao chegar; respeita controles, alvo vivo, linha de visão e recarga. A seleção isolada por `battle.target` não inicia ataque, e `auto`/`autoSkills` permanecem desligados.
 - Em God Valley, clicar num inimigo envia `battle.target`, cancela o destino anterior e ativa a aproximação e o combate automático contra esse alvo. Não exige um segundo comando `battle.auto`. Um movimento manual posterior substitui essa perseguição.
+- A seleção permanece ao caminhar ou parar nos dois modos. Clicar novamente no mesmo jogador retoma a aproximação/ataque existente; clicar em outro inimigo troca a seleção. Uma mira vermelha estática aparece acima do nome e do título, sem asset novo, animação ou requisição de rede.
+- Depois de selecionar manualmente em God Valley, perder o alvo por morte, desconexão, saída ou proteção encerra a perseguição sem escolher outro jogador. Um alvo apenas sem caminho continua selecionado; a navegação limita novas tentativas e um novo clique permite tentar novamente. Habilidades de controle, como provocação, conservam suas regras de combate.
 
 A opção `manualMovementDuringActions` é fornecida pelos adaptadores de PvP ao motor compartilhado. A navegação comum de PvE conserva seu comportamento. God Valley continua com 20 participantes, quatro facções e cinco personagens por facção; seleção de inimigos, dano aliado, pontuação, respawn e distribuição de recompensas seguem as regras existentes.
 
 ## Entrada e apresentação do cliente
 
-Enquanto um comando está em andamento, o cliente guarda somente a última intenção ainda não enviada de movimento, parada, alvo ou ataque manual do Duelo. Um clique no chão substitui uma aproximação pendente e um clique no adversário substitui o destino pendente. A sessão atribui `requestId` e versão apenas no envio; não acumula uma lista de cliques. Troca de personagem/sala, fase inativa, morte, perda de controle ou aba oculta descartam a intenção.
+Enquanto um comando está em andamento, o cliente guarda somente a última intenção ainda não enviada de movimento, parada, alvo ou ataque manual do Duelo. Um clique no chão substitui uma aproximação pendente e um clique no adversário substitui o destino pendente. A seleção é independente: se o clique no inimigo ainda não chegou ao servidor, `world.move` ou `world.stop` transporta seu `targetId` opcional no mesmo comando, sem adicionar espera por outra resposta. Os handlers PvP aceitam apenas inimigos válidos da sala e não iniciam ataque por esse campo. Se o alvo deixou de ser válido durante a viagem, o movimento de fuga continua válido. As rotas de PvE não usam esse campo.
+
+A sessão atribui `requestId` e versão apenas no envio; não acumula uma lista de cliques. A apresentação conserva a seleção mais recente durante respostas pendentes e retorna à projeção autoritativa depois da confirmação ou rejeição. Troca de personagem/sala, fase inativa, morte, perda de controle ou aba oculta descartam a intenção.
 
 A locomoção local começa visualmente na entrada, usando a navegação e a velocidade conhecidas, com predição limitada a 300 ms. O próximo estado autoritativo confirma ou corrige a apresentação. Rejeição, controles e mudança de contexto interrompem a predição. Essa antecipação não aplica dano, gasta recursos nem confirma um acerto.
 
@@ -74,6 +78,8 @@ node --import tsx --test tests/foundation/duel-migrations.test.mts tests/foundat
 node --import tsx --test tests/foundation/duel-protocol.test.mts tests/foundation/pvp-worker-latency.test.mts
 node --test tests/duel-movement-client.test.cjs
 node --test tests/pvp-session-latency.test.cjs tests/pvp-movement-prediction.test.cjs
+node --test tests/pvp-target-hud.test.cjs
+CHROME_PATH=/caminho/do/chromium node tests/pvp-target-browser.cjs
 ```
 
 O conjunto de God Valley exercita 20 atores reais simultaneamente, movimento durante ataques básicos, classes e frutas, troca de destino, prioridade manual sobre perseguição, controles, velocidade com debuffs, dash, teleporte, chegada, parada, morte durante catch-up e consumo de poção de um parceiro. Os testes de movimento usam navegação e combate reais; o teste do handler fornece leituras de banco controladas e não substitui uma execução em PostgreSQL.

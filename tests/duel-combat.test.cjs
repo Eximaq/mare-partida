@@ -18,6 +18,19 @@ function fixture({classId='sword',fruitId=null,opponentFruit=null,rules={allowAk
  const drain=()=>{for(let i=0;i<50&&(a.battle.pending||a.battle.skillJob||a.battle.fruit?.job||a.battle.projectiles.length);i++)step();};
  return {match,inputs,a,b,step,act,drain};
 }
+for(const action of ['world.move','world.stop'])test('duel movement can preserve a newly selected opponent without starting an attack: '+action,()=>{
+ const f=fixture(),x=f.a.hero.x,y=f.a.hero.y;
+ assert.deepEqual(f.act(action,action==='world.move'?{x,y:y+80,targetId:'b'}:{targetId:'b'}),{ok:true});
+ assert.equal(f.a.battle.targetId,'b');f.step(1000);
+ assert.equal(f.b.hp,10000);assert.equal(f.a.battle.events.some(e=>e.type==='attack'),false);
+ assert.equal(f.a.battle.auto,false);assert.equal(f.a.battle.autoSkills,false);
+ assert.equal(f.a.hero.x,x);assert.equal(f.a.hero.y,action==='world.move'?y+80:y);
+});
+test('an obsolete or forged target cannot prevent accepted duel movement or acquire an outsider',()=>{
+ const f=fixture(),at={x:f.a.hero.x,y:f.a.hero.y};
+ assert.deepEqual(f.act('world.move',{x:at.x,y:at.y+80,targetId:'outsider'}),{ok:true});
+ assert.equal(f.a.battle.targetId,null);f.step(1000);assert.equal(f.a.hero.y,at.y+80);
+});
 test('one manual click approaches a distant opponent and resolves only one strike',()=>{
  const f=fixture({gap:240}),origin=f.a.hero.x;
  f.a.stats.range=f.a.baseStats.range=45;f.a.stats.moveSpeed=f.a.baseStats.moveSpeed=120;

@@ -18,9 +18,10 @@ const helpers=['isGodValleyCombat','isDuelCombat','isOnlinePvpCombat','duelBlock
 module.exports=function installGamePvp(scope,{movement=false}={}){
  if(!Object.hasOwn(scope,'ONLINE_GAME'))scope.ONLINE_GAME=null;
  if(movement&&!Object.hasOwn(scope,'onlinePvpMovement'))scope.onlinePvpMovement=null;
+ if(movement&&!Object.hasOwn(scope,'onlinePvpSelection'))scope.onlinePvpSelection=null;
  scope.GameDuel=GameDuel;
  if(!vm.isContext(scope))vm.createContext(scope);
  vm.runInContext(helpers,scope,{filename:'game-pvp-helpers.js'});
- if(movement)vm.runInContext(['onlinePvpMovementContext','onlinePvpTargetValid','flushOnlinePvpMovement'].map(declaration).join('\n'),scope,{filename:'game-pvp-movement-helpers.js'});
+ if(movement)vm.runInContext(['onlinePvpMovementContext','onlinePvpTargetValid','syncOnlinePvpSelection','flushOnlinePvpMovement'].map(declaration).join('\n'),scope,{filename:'game-pvp-movement-helpers.js'});
  return scope;
 };
