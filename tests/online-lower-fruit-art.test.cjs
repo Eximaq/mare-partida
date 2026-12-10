@@ -37,6 +37,7 @@ const cases=[
  ['Jiki impact','akuma_jiki_jiki','bursts',effect('jiki-impact',.1,{x:250,y:220,projectile:'mass'}),/jiki/],
  ['Uma dust','akuma_uma_uma','bursts',effect('zoan-vfx',.2,{x:250,y:220}),/poeira/],
  ['Dachshund bite','akuma_inu_dachshund','bursts',effect('zoan-vfx',.2,{x:250,y:220}),/mordida/],
+ ['Neko confirmed claws','akuma_neko_leopard','bursts',effect('neko-slash',.075,{x:330,y:240,targetId:'target',point:target}),/leopard/],
  ['Albatroz wind','akuma_tori_albatroz','bursts',effect('zoan-vfx',.2,{x:250,y:220}),null],
  ['Kuku food','akuma_kuku_kuku','food',effect('food',.2,{x:250,y:220,ready:S-.2}),/kuku/],
  ['Mato mark','akuma_mato_mato','marks',effect('mato-mark',.4,{targetId:'target',point:target,charges:3}),/mato/],

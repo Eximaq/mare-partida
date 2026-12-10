@@ -92,7 +92,7 @@ test('trade requires participant consent, invalidates earlier versions, guards i
   await stock(pool,a.id,[first,bound,blocked]);
   await stock(pool,b.id,[second]);
   await pool.query('UPDATE mare_game.game_inventory SET materials=100 WHERE character_id=$1',[a.id]);
-  await pool.query('UPDATE mare_game.character_progression SET gold=100000 WHERE character_id=$1',[a.id]);
+  await pool.query('UPDATE mare_game.character_progression SET gold=100000,level=$2 WHERE character_id=$1',[a.id,first.level]);
   const inviteRow=await invite(a,b);
   const tradeId=inviteRow.id;
   assert(await b.trades().then(v=>v.trade?.id===tradeId));

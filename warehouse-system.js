@@ -17,7 +17,7 @@
   function migrate(state){
     return {...state,warehouse:Array.isArray(state?.warehouse)?state.warehouse:[]};
   }
-  function transfer(state,direction,selection,{commit}={}){
+  function transfer(state,direction,selection,{commit,defs}={}){
     const ids=Array.isArray(selection)?selection:[selection];
     if(!['deposit','withdraw'].includes(direction)||!ids.length||ids.length>(direction==='deposit'?inventoryCapacity:1)||ids.some(id=>typeof id!=='string'||!id)||!Array.isArray(state?.inventory))return fail('invalid_command');
     if(new Set(ids).size!==ids.length)return fail('warehouse_duplicate_item');
@@ -34,8 +34,10 @@
       if(item.boundToCharacter&&item.boundToCharacter!==current.characterId)return fail('item_bound');
       items.push(item);
     }
-    if(current[target].length+items.length>(target==='warehouse'?capacity:inventoryCapacity))return fail(target==='warehouse'?'warehouse_full':'inventory_full');
-    const selected=new Set(ids),next={...current,[source]:current[source].filter(entry=>!selected.has(entry.id)),[target]:[...items,...current[target]]};
+    const batch=root.MareInventoryBatch||(typeof require==='function'?require('./inventory-batch.js'):null);
+    const incoming=[...items,...current[target]],packed=defs&&batch?batch.compact(incoming,defs):incoming;
+    if(packed.length>(target==='warehouse'?capacity:inventoryCapacity))return fail(target==='warehouse'?'warehouse_full':'inventory_full');
+    const selected=new Set(ids),next={...current,[source]:current[source].filter(entry=>!selected.has(entry.id)),[target]:packed};
     if(commit){try{if(commit(next)===false)return fail('warehouse_save_failed');}catch{return fail('warehouse_save_failed');}}
     return {ok:true,state:next,item:items[0],items};
   }

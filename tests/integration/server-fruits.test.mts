@@ -46,7 +46,8 @@ test('all30 equipped fruit passives match the original formulas and permanent co
  const a=await actor(f,'strategist');
  // Equipment/registration are distinct server intents, no client calculated bonuses.
  for(const fruit of A.catalog){const id=await seed(f,a,fruit.id);await a.doit('fruit.register',{itemId:id});await a.doit('items.equip',{itemId:id});const o=await a.read(),gear=A.applyGear(F.aggregate(o.originalInventory.equipment,defs),o.originalInventory.equipment.akuma_no_mi,defs);gear.akumaRegistered=o.fruits.registered.length;
-  const expected=require('../../attribute-rules.js').finalize(P.apply(C.derive({classId:'strategist',level:o.state.level,attributes:o.attributes.allocated},birth.classes.strategist,birth.factions.pirate,gear),fruit.id,{magic:true,healer:false}));
+  // A fresh online character starts at hierarchy tier one, including its 1% bonus.
+  const expected=require('../../attribute-rules.js').finalize(P.apply(C.derive({classId:'strategist',level:o.state.level,attributes:o.attributes.allocated},birth.classes.strategist,birth.factions.pirate,gear),fruit.id,{magic:true,healer:false}),1);
   for(const k of ['physical','elemental','maxHP','defense','power'])assert.equal(o.combatPreview.stats[k],expected[k],fruit.id+':'+k);
   // Avoid unrelated rate limits in this disposable fixture, never in the live game.
   await f.pool.query("UPDATE mare_game.character_commands SET created_at=created_at-interval '1 minute' WHERE character_id=$1",[a.c.id]);
@@ -82,13 +83,33 @@ test('least privilege runtime can register fruit but cannot rewrite immutable le
 }));
 test('fruit migration changes only known battle hash, preserving stock, state and unknown simulations',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'mare-fruit-migrations-')),source=new URL('../../apps/game-server/migrations/',import.meta.url);
- try{for(const name of (await readdir(source)).filter(n=>n<'0028'))await copyFile(new URL(name,source),join(dir,name));
-  await authDatabase(async f=>{
-   const a=await actor(f),b=await actor(f);for(const v of [a,b]){await v.doit('world.initialize');await v.doit('battle.start');}
-   const before=await a.read();await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)) WHERE character_id=$1",[a.c.id,'dda97ea842c4df922f59eecda3fa8ea09c62d915ed74fc2033af719a12df52ce']);
-   await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{rulesHash}',to_jsonb('unknown-version'::text)) WHERE character_id=$1",[b.c.id]);
-   assert.deepEqual(await applyMigrations(f.pool),['0028_original_fruits.sql','0029_original_profile.sql','0030_navigation_broadphase.sql','0031_navigation_terminal_edges.sql','0032_parties.sql','0033_navigation_memo.sql','0034_navigation_open_mask.sql','0035_skypiea_catalog.sql','0036_skypiea_map_refresh.sql','0037_achievement_only_talent_points.sql','0038_combat_action_compatibility.sql','0039_equipment_potential_compatibility.sql','0040_daily_contracts.sql', '0041_progression_hud_balance.sql', '0042_crews.sql', '0043_crew_professions.sql', '0044_social_contacts.sql', '0045_social_mail.sql', '0046_social_trade.sql', '0047_market.sql', '0048_merchant_potions.sql', '0049_market_wallet_grants.sql', '0050_character_xp_curve.sql', '0051_bounty_victories.sql', '0052_world_map_exports.sql', '0053_syrup_boundary.sql', '0054_akainu_weekly_boss.sql', '0055_prison_floor_rewards.sql', '0056_weekly_contracts.sql', '0057_crew_contribution_coins.sql', '0058_weekly_boss_loot.sql', '0059_boss_dungeon_rewards.sql','0060_attribute_builds.sql','0061_skypiea_multi_maps.sql','0062_enies_lobby.sql']);assert.deepEqual(await applyMigrations(f.pool),[]);const after=await a.read();assert.deepEqual(after.state,before.state);assert.deepEqual(after.originalInventory,{...before.originalInventory,manaPotions:0});assert.deepEqual(after.battle,before.battle);assert.deepEqual(after.fruits.registered,[]);
-   assert.equal((await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[b.c.id])).rows[0].simulation.rulesHash,'unknown-version');await assert.rejects(b.doit('battle.auto',{enabled:true}),{code:'battle_rules_changed'});
+ try{
+  for(const name of (await readdir(source)).filter(n=>n<'0028'))await copyFile(new URL(name,source),join(dir,name));
+  await authDatabase(async({pool})=>{
+   const previous='dda97ea842c4df922f59eecda3fa8ea09c62d915ed74fc2033af719a12df52ce';
+   const upgraded='47658838c992adc1806a80fb64660ce809e05cac44569cdab2caecddbd8394b5';
+   const ids=[randomUUID(),randomUUID()],simulation={version:1,hp:71,energy:22,mobs:[{hp:13}],potionReadyAt:4000};
+   for(const [i,id] of ids.entries()){
+    await pool.query("INSERT INTO mare_game.accounts(id,provider,subject) VALUES($1::uuid,'fixture',$1::uuid::text)",[id]);
+    await pool.query("INSERT INTO mare_game.characters(id,account_id,name,class_id,faction_id,state_version) VALUES($1,$1,'Nauta','sword','pirate',3)",[id]);
+    await pool.query('INSERT INTO mare_game.character_progression(character_id,level,experience,gold) VALUES($1,7,85,90)',[id]);
+    await pool.query("INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$1,$2,'{}')",[id,'a'.repeat(64)]);
+    await pool.query(`INSERT INTO mare_game.game_inventory(character_id,inventory,equipment,materials,potions,forge_seq,forge_history,alpha_snapshot,initialized_request_id)
+     VALUES($1,'[{"id":"fixture-owned","def":0,"level":1,"plus":0,"locked":true}]','{}',12,7,5,'[]','{}',$1)`,[id]);
+    await pool.query('INSERT INTO mare_game.character_battles(character_id,simulation,control_epoch) VALUES($1,$2,1)',
+     [id,JSON.stringify({...simulation,rulesHash:i===0?previous:'unknown-version'})]);
+   }
+   const snapshot=async()=> (await pool.query(`SELECT ch.id,to_jsonb(ch) AS character_state,to_jsonb(p) progression,to_jsonb(i) inventory,to_jsonb(b) battle
+    FROM mare_game.characters ch JOIN mare_game.character_progression p ON p.character_id=ch.id
+    JOIN mare_game.game_inventory i ON i.character_id=ch.id JOIN mare_game.character_battles b ON b.character_id=ch.id ORDER BY ch.id`)).rows;
+   const before=await snapshot(),migration='0028_original_fruits.sql';
+   await copyFile(new URL(migration,source),join(dir,migration));
+   assert.deepEqual(await applyMigrations(pool,dir),[migration]);
+   const after=await snapshot();
+   assert.deepEqual(after,before.map(row=>row.id===ids[0]?{...row,battle:{...row.battle,simulation:{...row.battle.simulation,rulesHash:upgraded}}}:row));
+   assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.fruit_registrations')).rows[0].n,0);
+   assert.deepEqual(await applyMigrations(pool,dir),[]);
+   assert.deepEqual(await snapshot(),after);
   },dir);
  }finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert(resolve(dir).startsWith(join(resolve(tmpdir()),'mare-fruit-migrations-')));await rm(dir,{recursive:true,force:true});}
 });

@@ -1,5 +1,6 @@
 'use strict';
 ((root)=>{
+ const artCache=root.MareFruitArtCache||(typeof require==='function'?require('./fruit-art-cache.js'):null);
  if(typeof module!=='undefined')require('./rank-b-data.js');
  const reworks=root.MareParameciaReworks||(typeof require==='function'?require('./paramecia-rework-data.js'):null);reworks?.apply('rankB',root.MareRankBData);
  const {rules,effects}=root.MareRankBData,images=new Map();
@@ -9,7 +10,7 @@
  const chokeLead=effects.choke.frames.slice(0,rules.hana.holdFrame-1).reduce((n,f)=>n+f.duration,0),chokeEnd=effects.choke.duration+rules.hana.holdDuration-effects.choke.frames[rules.hana.holdFrame-1].duration;
  function frame(kind,elapsed,loop=false){const fx=effects[kind];let t=Math.max(0,elapsed);if(kind==='choke'){if(t>=chokeEnd)return null;if(t>=chokeLead&&t<chokeLead+rules.hana.holdDuration)return fx.frames[rules.hana.holdFrame-1];if(t>=chokeLead+rules.hana.holdDuration)t-=rules.hana.holdDuration-fx.frames[rules.hana.holdFrame-1].duration;}else if(loop)t%=fx.duration;else if(t>=fx.duration)return null;for(const f of fx.frames){if(t<f.duration)return f;t-=f.duration;}return null;}
  function due(job,elapsed){const times=job.kind==='punch'?Array.from({length:4},(_,i)=>effects.punch.duration*(i+1)/4):Array.from({length:5},(_,i)=>chokeLead+(i+1)*1000),hits=[];job.next ||= 0;while(job.next<times.length&&elapsed+1e-6>=times[job.next])hits.push(job.next++);return hits;}
- function image(url){if(!images.has(url)){const im=new Image();im.src=url;images.set(url,im);}return images.get(url);}
+ function image(url){if(artCache)return artCache.image(url);if(!images.has(url)){const im=new Image();im.src=url;images.set(url,im);}return images.get(url);}
  function preload(){for(const fx of Object.values(effects))image(fx.image);}
  function draw(c,kind,x,y,elapsed,{width=64,height=width,loop=false}={}){const legacy=frame(kind,elapsed,loop),f=legacy&&reworks.frame(effects[kind],legacy,elapsed,loop?'loop':'once',kind),im=image(effects[kind].image);if(!f||!im.complete||!im.naturalWidth)return false;c.save();c.imageSmoothingEnabled=false;c.drawImage(im,f.x,f.y,f.w,f.h,Math.round(x-width/2),Math.round(y-height/2),width,height);c.restore();return true;}
  function drawLegs(c,entity,elapsed){const v=rules.beta.legVfx,f=frame('slime',elapsed,true),base=(effects.slime.rework?114/128:v.foot/f.h)*v.height;return draw(c,'slime',entity.x,entity.y+v.baseOffset-base+v.height/2,elapsed,{width:v.width,height:v.height,loop:true});}

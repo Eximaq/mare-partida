@@ -2,7 +2,7 @@ import {createRequire} from 'node:module';
 import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
-import {readOriginalInventory,writeInventory} from '../gameplay/inventory.js';
+import {readOriginalInventory,writeInventory,reservedInventoryItems} from '../gameplay/inventory.js';
 import {crewMissionRules,rankCFragmentPrice,type CrewMissionKind} from './crew-config.js';
 const fragments=createRequire(import.meta.url)('../../../../boss-dungeon-system.js');
 type Mission={id:string;cycle:number;kind:CrewMissionKind};
@@ -38,7 +38,7 @@ export async function buyRankCFragment(client:PoolClient,id:string,requestId:str
  if(balance<rankCFragmentPrice)throw new AuthFault(409,'crew_coin_insufficient');
  const inventory=await readOriginalInventory(client,id);
  if(!inventory)throw new AuthFault(409,'original_inventory_unavailable');
- const item=fragments.addTradeableFragment(inventory.inventory,getGameCatalog().items,'C','Loja da Tripulação',()=>requestId);
+ const item=fragments.addTradeableFragment(inventory.inventory,getGameCatalog().items,'C','Loja da Tripulação',()=>requestId,Date.now(),await reservedInventoryItems(client,id));
  if(!item)throw new AuthFault(409,'inventory_full');
  await writeInventory(client,id,inventory);
  await client.query('INSERT INTO mare_game.crew_contribution_coins(character_id,reference_id,amount) VALUES($1,$2,$3)',[id,requestId,-rankCFragmentPrice]);

@@ -39,6 +39,7 @@ test('the Enies Lobby fingerprints lead through the additive migrations to shipp
  const modular=readMigration('0094_east_blue_modular_maps.sql');
  const goodValley=readMigration('0101_good_valley_map.sql');
  const originEscape=readMigration('0125_navigation_origin_escape.sql');
+ const chronicles=readMigration('0130_chronicles.sql');
  const world=require('../../world-catalog.cjs').load(),battle=require('../../world-battle.cjs');
  const previousWorld=previous.match(/SET rules_hash='([a-f0-9]{64})'/)?.[1];
  const previousBattle=previous.match(/to_jsonb\('([a-f0-9]{64})'::text\)/)?.[1];
@@ -87,7 +88,9 @@ test('the Enies Lobby fingerprints lead through the additive migrations to shipp
  assert(modularWorld&&goodValley.includes("WHERE rules_hash='"+modularWorld+"'"),'Recognize saved modular East Blue worlds before adding Good Valley');
  const goodValleyWorld=goodValley.match(/SET rules_hash='([a-f0-9]{64})'/)?.[1];
  assert(goodValleyWorld&&originEscape.includes("WHERE rules_hash='"+goodValleyWorld+"'"),'Recognize saved Good Valley worlds before the navigation correction');
- assert(originEscape.includes("SET rules_hash='"+world.rulesHash+"'"),'Migration must promote saved worlds to the shipped catalog hash');
+ const originEscapeWorld=originEscape.match(/SET rules_hash='([a-f0-9]{64})'/)?.[1];
+ assert(originEscapeWorld&&chronicles.includes("WHERE rules_hash='"+originEscapeWorld+"'"),'Recognize saved navigation-corrected worlds before adding Chronicles');
+ assert(chronicles.includes("SET rules_hash='"+world.rulesHash+"'"),'Migration must promote saved worlds to the shipped catalog hash');
  const savedBattle={rulesHash:lateBattle,hp:17,pending:{targetId:'fixture',remaining:.3}};
  battle.upgradeBalance(savedBattle);
  assert.deepEqual(savedBattle,{rulesHash:battle.rulesHash,hp:17,pending:{targetId:'fixture',remaining:.3}},'Runtime must promote saved battles and preserve the active attack');

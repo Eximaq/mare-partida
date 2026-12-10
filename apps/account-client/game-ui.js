@@ -297,6 +297,25 @@
       },
     };
   }
+  // The owner's snapshot contains the same bounded presentation history as a
+  // peer. Missing history means an older server; an empty history means clear.
+  function advancedFruitHistory(battle){
+    const fruit=battle?.fruit;
+    if(!fruit?.id||battle.hp<=0||battle.respawn>0||!Array.isArray(fruit.visualHistory))return null;
+    const advanced={room:null,jobs:[],trails:[],expansion:{dome:null,jobs:[],fields:[],dots:[]},rankS:{jobs:[],burns:[]}};
+    for(const record of fruit.visualHistory.slice(-48)){
+      const effect=record?.effect,lane=record?.lane;
+      if(!effect||!Number.isFinite(effect.started)||!Number.isFinite(effect.until))continue;
+      if(lane==='room')advanced.room=effect;
+      else if(lane==='dome')advanced.expansion.dome=effect;
+      else if(lane==='expansionJobs')advanced.expansion.jobs.push(effect);
+      else if(lane==='rankSJobs')advanced.rankS.jobs.push(effect);
+      else if(lane==='burns')advanced.rankS.burns.push(effect);
+      else if(lane==='fields'||lane==='dots')advanced.expansion[lane].push(effect);
+      else if(lane==='jobs'||lane==='trails')advanced[lane].push(effect);
+    }
+    return {fruitId:fruit.id,advanced};
+  }
   // Reuse the swing clock for confirmed fruit artwork. Only positions between
   // server samples are interpolated; hits, phases and lifetimes remain discrete.
   function createPeerFruitPresentation(delay=850){
@@ -1427,6 +1446,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, advancedFruitHistory, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, advancedFruitHistory, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation };
 })(globalThis);

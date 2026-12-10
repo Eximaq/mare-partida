@@ -254,7 +254,11 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
- // Daily prison progress and additive gunner talents preserve the live encounter.
+ // Reconcile the exact main and Akuma release snapshots without clearing
+ // in-flight Focus metadata, fruit recasts or daily prison encounter state.
+ if(['b7a0ce17bf68a888e4aef65b5bedde4b14d2c37ccc4a6c6085d4f8945ff6205b','d5a7673dee8f2c3db821e78741df2779dabee6dc5b5fb6a7bf77ac85601084b6'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
+ // Daily prison progress, gunner talents and Akuma fixes preserve every live
+ // encounter, resource, cooldown and receipt from the verified predecessor.
  if(b.rulesHash==='53803e0fdfffe17cc64522ff6765fb8ceac5593dc341bc91e3f4e56d6a6511f4'){b.rulesHash=rulesHash;return;}
  // Party tactics and loot configuration keep the live encounter, equipment,
  // health and pending impacts from this exact predecessor intact.

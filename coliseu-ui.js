@@ -168,6 +168,13 @@
           if(batch&&!pendingRewards(data).some(reward=>reward.seasonId===intent.seasonId))continue;
           receipt=await s.command('coliseu.execute',intent);
           if(version!==commandSerial||!current(s,id))return null;
+          if(intent.op==='challenge'&&(receipt?.coliseu||receipt?.result?.coliseu)?.matchId){
+            // The confirmed match can load while the hall/ranking reconciles.
+            // Keep another challenge disabled even if that read is slow or fails.
+            data={...data,canChallenge:false,challengeBlockedReason:'coliseu_match_in_progress'};
+            void read();
+            return receipt.coliseu||receipt.result.coliseu;
+          }
           const refreshed=await read();
           if(batch&&!refreshed)return null;
         }

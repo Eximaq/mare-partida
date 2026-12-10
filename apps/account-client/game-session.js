@@ -591,6 +591,11 @@
         }
         if(intent!==pending)return;
         // The write receipt is definitive even if refreshing the snapshot fails.
+        // Coliseu can fetch its immutable replay immediately. Keep busy until
+        // reconciliation completes so no write uses the previous state version.
+        const matchId=(receipt?.coliseu||receipt?.result?.coliseu)?.matchId;
+        if(intent.action==='coliseu.execute'&&intent.payload.op==='challenge'&&
+            typeof matchId==='string'&&/^[a-f0-9-]{36}$/.test(matchId))finishIntent(receipt);
         await read(!intent.action.startsWith("profile.change-")).catch(()=>{});
         if(intent===pending)finishIntent(receipt);
         return receipt;
@@ -653,7 +658,7 @@
       acquire,
       async command(action, payload = {}) {
         if (!validIntent(action, payload)) throw fault("invalid_intent");
-        if (pending) throw fault("pending_command");
+        if (pending || busy) throw fault("pending_command");
         if (!available || !control || !data?.character)
           throw fault("control_required");
         const intent = {

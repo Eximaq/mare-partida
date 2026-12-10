@@ -50,11 +50,17 @@ test('the shipped HUD and session recover a committed Coliseu response through a
   assert.ok(matchId,controller.error||'HUD must receive a usable match ID from the real command receipt');
   assert.equal(lost,true);assert.equal(posts,2,'recovery resubmits the same intent once');
   assert.equal(client.pending,null);
-  assert.equal(controller.data.daily.used,1);assert.equal(controller.data.daily.remaining,9);
   const replay=await controller.replay(matchId);
   assert.equal(replay.id,matchId);assert.equal(replay.mapId,'dressrosa-colosseum');
   assert.equal(replay.automatic,true);assert.equal(replay.potionsAllowed,false);
   assert.equal(replay.actors.find((a:any)=>a.id!==id).id,other.id);
+  // The confirmed replay is available before the independent panel and owned
+  // state refreshes finish. Assert quota after those authoritative reads settle.
+  await controller.read();
+  const settledBy=Date.now()+5000;
+  while(client.busy&&Date.now()<settledBy)await new Promise(resolve=>setTimeout(resolve,10));
+  assert.equal(client.busy,false,'state reconciliation releases the command lane');
+  assert.equal(controller.data.daily.used,1);assert.equal(controller.data.daily.remaining,9);
   const ranked=controller.data.ranking.find((a:any)=>a.id===id),portrait=replay.actors.find((a:any)=>a.id===id);
   assert.ok(ranked.appearance96,'the actual ranking response supplies the character portrait');
   for(const key of ['appearance96','equipment','cosmetics','hideHeadgear'])assert.deepEqual(ranked[key],portrait[key],key);

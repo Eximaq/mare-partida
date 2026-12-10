@@ -4,7 +4,7 @@
 const historySeconds=1.8,maxSamples=40,maxEffects=48,maxBytes=24576;
 const allowed={
  akuma_doru_doru:['doru'],akuma_mato_mato:['mato','mato-mark'],akuma_horu_horu:['horu','horuSpeed','horu-heal'],
- akuma_supa_supa:['supa','supa-slash'],akuma_beri_beri:['beri-separation'],akuma_neko_leopard:['neko-dash','neko-combo'],
+ akuma_supa_supa:['supa','supa-slash'],akuma_beri_beri:['beri-separation'],akuma_neko_leopard:['neko-dash','neko-combo','neko-slash'],
  akuma_ushi_giraffe:['ushi'],akuma_inu_wolf:['wolf'],akuma_ushi_bison:['bison'],akuma_ryu_ryu:['ryu'],
  akuma_bomu_bomu:['bomu','bomu-impact'],akuma_kobu_kobu:['revolution','deposition','kobu'],
  akuma_hana_hana:['punch','choke'],akuma_beta_beta:['root','beta-burst'],
@@ -13,7 +13,7 @@ const allowed={
 };
 const lanes={shots:['doru','mato','bomu'],jobs:['root','punch','choke'],flags:['revolution','deposition'],
  buffs:['supa','horu','horuSpeed','ushi','wolf','bison','kobu','altitude','beri-separation'],actions:['neko-dash','neko-combo','ushi','wolf','bison','ryu'],
- jikiShots:['mass','rocket'],bursts:['supa-slash','horu-heal','beta-burst','bomu-impact','jiki-impact','zoan-vfx'],
+ jikiShots:['mass','rocket'],bursts:['supa-slash','horu-heal','beta-burst','bomu-impact','jiki-impact','zoan-vfx','neko-slash'],
  food:['food'],marks:['mato-mark'],jikiCharge:['jiki-charge'],genie:['genie']};
 // Internal controllers mix epoch milliseconds and seconds. Public lifetimes
 // below are normalized to seconds; both source units must pass validation.
@@ -99,6 +99,7 @@ function collect(f,capture=false){
  return out;
 }
 function burstDuration(kind,event){
+ if(kind==='neko-slash')return .15; // Existing leopard rework contact, not the body action.
  if(kind==='supa-slash')return require('./supa-art.js').animations.slash.duration/1000;
  if(kind==='horu-heal'){const r=require('./rank-c-system.js');return r.effects.heal.duration/r.rules.horu.healPlaybackRate/1000;}
  if(kind==='beta-burst')return require('./rank-b-system.js').effects.burst.duration/1000;
@@ -113,7 +114,7 @@ function burstDuration(kind,event){
  return event.fruitId==='akuma_tori_albatroz'?5:.75;
 }
 function eventKind(e){
- if(['horu-heal','bomu-impact','jiki-impact'].includes(e.kind))return e.kind;
+ if(['horu-heal','bomu-impact','jiki-impact','neko-slash'].includes(e.kind))return e.kind;
  if(e.fruitId==='akuma_supa_supa'&&e.key==='1')return 'supa-slash';
  if(e.fruitId==='akuma_beta_beta'&&e.key==='1')return 'beta-burst';
  if(['akuma_uma_uma','akuma_tori_albatroz','akuma_inu_dachshund'].includes(e.fruitId))return 'zoan-vfx';
@@ -168,7 +169,14 @@ function observe(f,before,ctx,now,battle){
   }
   v.samples=samples;old.set(key,r);
  }
- for(const e of battle?.events||[]){
+ for(const event of battle?.events||[]){
+  let e=event;
+  // Neko's body pose can finish between polls. Its already-confirmed damage
+  // event is the contact signal; never infer extra claw hits from a cast.
+  if(f.id==='akuma_neko_leopard'&&e.type==='damage'&&e.source==='fruit'&&e.fruitId===f.id&&e.amount>0){
+   const target=(ctx.enemies||[]).find(m=>m.id===e.id),where=point(target);if(!where)continue;
+   e={type:'fruit',fruitId:f.id,kind:'neko-slash',seq:e.seq,at:e.at,targetId:e.id,...where,point:where};
+  }
   if(e.type!=='fruit'||e.fruitId!==f.id||e.seq<=(f.lowerVisualSeq??battle.peerPoseFloor??0)||!point(e))continue;
   const started=(e.at??e.startedAt)/1000,kind=eventKind(e);if(!kind||!finite(started)||started>now||started<now-historySeconds)continue;
   const r=effect(f.id,'bursts',kind,e,started,started+burstDuration(kind,e),e.seq);if(!r)continue;

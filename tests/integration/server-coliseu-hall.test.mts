@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {authDatabase} from './auth-support.mjs';
+import {readColiseu} from '../../apps/game-server/src/characters/coliseu.js';
+import {readPublicProfileInputsBatch} from '../../apps/game-server/src/characters/combat-inputs.js';
 
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
@@ -16,6 +18,29 @@ async function players(f:any,count:number){
  await f.pool.query("UPDATE mare_game.coliseu_settings SET season_anchor=clock_timestamp()-interval '1 day'");
  const result=[];for(let i=0;i<count;i++)result.push(await actor(f));return result;
 }
+
+test('a populated hall loads thirty-three real rivals in at most three profile queries',async()=>authDatabase(async f=>{
+ const [a,...rivals]=await players(f,34),client=await f.pool.connect(),batches:number[]=[];
+ const counted={query:(...args:any[])=>{
+  if(typeof args[0]==='string'&&args[0].includes('to_jsonb(i) inventory'))batches.push(args[1][0].length);
+  return (client.query as any)(...args);
+ }} as any;
+ try{
+  await client.query('BEGIN');
+  const view=await readColiseu(counted,a!.id);
+  assert.equal(view.opponents.length,5);
+  for(const opponent of view.opponents){
+   assert(rivals.some(r=>r.id===opponent.id));
+   assert.equal((opponent as any).accountId,undefined);
+   assert.equal((opponent as any).fighter,undefined);
+  }
+  assert(batches.length<=3,`opening the hall repeated the full profile query ${batches.length} times: ${batches}`);
+  assert(batches.every(size=>size<=32));
+  const fresh=await readColiseu(counted,a!.id);
+  assert.deepEqual(fresh.opponents,view.opponents,'batching preserves the persisted five offers');
+  await assert.rejects(readPublicProfileInputsBatch(counted,rivals.map(r=>r.id)),{message:'combat_batch_too_large'});
+ }finally{await client.query('ROLLBACK');client.release();}
+}));
 
 test('a persisted hall survives refresh and selecting its fourth offline rival debits exactly one challenge',async()=>authDatabase(async f=>{
  const [a,...others]=await players(f,7),first:any=await a!.view();

@@ -25,11 +25,14 @@ import {foughtEncounter,recordActivity,recordContractKills,recordDailyProgress} 
 import {creditCrewActivities,crewHuntEvents} from './crew-activity.js';
 import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
 import {creditProfessionKills} from './crew-professions.js';
-const require=createRequire(import.meta.url),engine=require('../../../../world-battle.cjs'),talentRuntime=require('../../../../talent-runtime.cjs'),maps=require('../../../../world-catalog.cjs').load;
+const require=createRequire(import.meta.url),engine=require('../../../../world-battle.cjs'),talentRuntime=require('../../../../talent-runtime.cjs'),maps=require('../../../../world-catalog.cjs').load,prison=require('../../../../prison-system.js');
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 export const isBattleAction=(action:string)=>(battleActions as readonly string[]).includes(action);
 export function isArchipelagoHunt(b:any){
  return !!b&&!!engine.hunt.get(b.area)&&!b.prison&&!b.dungeon&&!b.weeklyBossInstanceId&&!b.godValleyInstanceId&&!b.chroniclesInstanceId&&!b.duelInstanceId&&!b.crewExpeditionInstanceId;
+}
+function isPrisonHunt(b:any){
+ return !!b?.prison&&b.area==='impel-down'&&prison.validFloor(b.prison.floor)&&!b.dungeon&&!b.partyInstanceId&&!b.weeklyBossInstanceId&&!b.godValleyInstanceId&&!b.chroniclesInstanceId&&!b.duelInstanceId&&!b.crewExpeditionInstanceId;
 }
 function upgradeBattleProjection(b:any){
  engine.upgradeBalance(b);
@@ -86,8 +89,9 @@ export async function pauseBattle(client:PoolClient,id:string,resumeEpoch:number
 }
 export function resetBattleTiming(b:any,elapsed:number,sameControl:boolean,isHunt=true){
  // The caller already revalidates the owning session. Rebase any missed time
- // without replaying it or changing an authorized archipelago hunt's choice.
- const keepAuto=b.auto===true&&sameControl&&isHunt&&Number.isFinite(elapsed)&&elapsed>=0&&isArchipelagoHunt(b);
+ // without replaying it or changing an authorized PvE hunt's choice. Impel
+ // uses the same worker; a scheduling stall must not leave its floor paused.
+ const keepAuto=b.auto===true&&sameControl&&isHunt&&Number.isFinite(elapsed)&&elapsed>=0&&(isArchipelagoHunt(b)||isPrisonHunt(b));
  engine.cancel(b);
  engine.resetHaki(b);
  b.auto=keepAuto;
