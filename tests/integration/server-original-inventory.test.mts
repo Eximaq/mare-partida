@@ -945,6 +945,42 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
     );
   }));
 
+test("equipment level is checked against persisted progression and a rejected equip preserves the inventory", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body("items.initialize"))).status,200);
+    const higher={...gear(0),level:2},equal=gear(8);
+    await f.pool.query("UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1",[f.c.id,JSON.stringify([higher,equal])]);
+    const before=await f.read();
+    assert.deepEqual(await f.send(f.body('items.equip',{itemId:higher.id},1)),
+      {status:409,body:{error:'item_level_required'}});
+    const denied=await f.read();
+    assert.deepEqual([denied.state,denied.originalInventory],[before.state,before.originalInventory]);
+    assert.equal((await f.send(f.body('items.equip',{itemId:equal.id},1))).status,200);
+    await f.pool.query('UPDATE mare_game.character_progression SET level=2 WHERE character_id=$1',[f.c.id]);
+    assert.equal((await f.send(f.body('items.equip',{itemId:higher.id},2))).status,200);
+    const equipped=await f.read();
+    assert.equal(equipped.originalInventory.equipment.weapon.id,higher.id);
+    assert.equal(equipped.originalInventory.equipment.boots.id,equal.id);
+  }));
+
+test("batch sale accepts fifty records including whole stacks and rejects fifty-one atomically", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body('items.initialize'))).status,200);
+    const book={id:randomUUID(),def:defs.findIndex(d=>d.kind==='haki-book'),level:1,plus:0,locked:false,obtainedAt:1,qty:80};
+    const stock=[book,...Array.from({length:50},()=>gear())];
+    await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[f.c.id,JSON.stringify(stock)]);
+    const before=await f.read(),items=stock.map(item=>({itemId:item.id,quantity:'qty' in item?item.qty:1,unitPrice:21}));
+    assert.deepEqual(await f.send(f.body('items.sell-batch',{items},1)),
+      {status:409,body:{error:'inventory_sale_limit'}});
+    const denied=await f.read();
+    assert.deepEqual([denied.state,denied.originalInventory],[before.state,before.originalInventory]);
+    assert.equal((await f.send(f.body('items.sell-batch',{items:items.slice(0,50)},1))).status,200);
+    const sold=await f.read();
+    assert.equal(sold.originalInventory.inventory.length,1);
+    assert.equal(sold.originalInventory.inventory[0].id,stock[50]!.id);
+    assert.equal(BigInt(sold.state.gold)-BigInt(before.state.gold),2709n);
+  }));
+
 test("a full original bag permits a swap, rejects unequip and enforces class compatibility", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
