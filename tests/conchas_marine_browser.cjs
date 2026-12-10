@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright');
+const {preparePostOnboarding}=require('./helpers/post-onboarding-browser.cjs');
 const {depthFixtureSource,depthTrackingSource,returnScreenSource,inspectModularScene}=require('./helpers/modular-map-browser.cjs');
 const root=path.resolve(__dirname,'..');
 const out=process.env.MARE_QA_DIR||path.join(root,'.maintenance-local/browser/conchas-marine');
@@ -81,13 +82,13 @@ function assertWalk(w,label){
  let page,phase='boot';const errors=[],missing=[],results={viewports:[],journeys:[],playerFrames:[]};
  try{
   const preparePage=async context=>{
-   const next=await context.newPage();next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.message));
+   const next=await context.newPage();next.setDefaultTimeout(30000);next.on('pageerror',e=>errors.push(e.stack||e.message));
    next.on('response',r=>{if(r.status()>=400&&/prototypes\/maps|east-blue-modular|conchas|map-depth\/objects|helmeppo/.test(r.url()))missing.push({status:r.status(),url:r.url()});});
    // Read the actual served build; a stale dist must fail without borrowing checkout code.
    await next.route('**/game.js*',async route=>{const response=await route.fetch();await route.fulfill({response,body:instrument(await response.text())});});
    return next;
   };
-  let context=await browser.newContext({viewport:{width:1366,height:768},deviceScaleFactor:1});page=await preparePage(context);
+  let context=await browser.newContext({viewport:{width:1366,height:768},deviceScaleFactor:1});await preparePostOnboarding(context);page=await preparePage(context);
   const ready=()=>page.waitForFunction(()=>window.__conchasQA?.game&&__conchasQA.writer.owner&&__conchasQA.state()==='ready',null,{timeout:60000});
   const readyHero=async label=>{
    const before=await page.evaluate(()=>{const v=__mareDiagnostics().lobby96.worldVisual;return {state:v?.state,displayed:v?.displayed||null,preparation:v?.preparation};});

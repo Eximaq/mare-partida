@@ -21,6 +21,7 @@
 !bounty-system.js
 !character-catalog.js
 !attribute-rules.js
+!combat-balance.js
 !inventory-batch.js
 !loot-automation.js
 !character-system.js
@@ -183,6 +184,10 @@
 !weekly-admirals.js
 !weekly-boss-rules.cjs
 !weekly-boss-battle.cjs
+!chronicles-rules.cjs
+!chronicles-rules.js
+!chronicles-battle.cjs
+!chronicles-world.js
 
 !paramecia-rework-data.js
 !paramecia-rework-manifest.js

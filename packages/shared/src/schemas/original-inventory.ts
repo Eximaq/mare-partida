@@ -26,7 +26,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(261),
+  def: z.number().int().min(0).max(275),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -78,6 +78,9 @@ export const originalItemSchema = z.strictObject({
   type: z.literal('akuma_no_mi').optional(),
   fruitId: z.string().regex(/^[a-z0-9_]{1,60}$/).optional(),
   origin: z.string().max(120).optional(),
+}).superRefine((item,ctx)=>{
+  if(item.def>=262&&item.def<=275&&(item.rarity!=='legendary'||item.quantity!==undefined||!item.qty||item.qty>9999||item.binding||item.boundToCharacter))
+    ctx.addIssue({code:'custom',message:'Invalid Chronicles item stack'});
 });
 const equipment = z.strictObject(
   Object.fromEntries(
@@ -155,6 +158,8 @@ export const originalActionSchema = z.enum([
   "items.store",
   "items.withdraw",
   "items.sell",
+  "items.split",
+  "items.merge",
   "items.sell-batch",
   "items.lock-batch",
   "items.open-box",

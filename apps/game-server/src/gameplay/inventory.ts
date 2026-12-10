@@ -46,6 +46,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  const saleLimit=automateLoot&&lootSettings.action==='sell'&&kills.length
   ?9007199254740991n-BigInt((await client.query("SELECT reserved::text FROM mare_game.market_currency_wallet($1,'berry')",[id])).rows[0].reserved)
   :maxGold;
+ const poneglyphDrops:{spawnId:string;def:number;mailbox:boolean}[]=[];
  const automatedLoot:{spawnId:string;itemId:string;def:number;level:number;rarity:string;potential:number;action:'sell'|'dismantle';gold:number;materials:number}[]=[];
  const T=require('../../../../talent-system.js'),U=require('../../../../ultimate-system.js'),g={classId:identity.class_id,talentBuilds:{[identity.class_id]:passives.build||T.empty()}},underworld=U.selected(g)==='underworld',lootMultiplier=underworld?2:1,rareChance=Math.min(.5,(T.bonuses(g).rareChance||0)+(T.keystone(g)==='lightHands'?.2:0));
  const battle=require('../../../../world-battle.cjs'),xpBySpawn=new Map<string,bigint>();
@@ -97,6 +98,15 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   }
   if(random()<Math.min(1,r.potionChance*lootMultiplier*dropMultiplier))after.potions=Math.min(1000000000,after.potions+r.potions);
   if(require('../../../../haki-system.js').drop({...k.monster,source:k.monster.source??'world'},random,dropMultiplier)){const def=defs.findIndex(d=>d.kind==='haki-book');if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');const item=make(def,1,'epic',battle.hunt.get(k.area).name);const packed=await compactInventoryStacks(client,id,[...after.inventory,item]);if(packed.length<=catalog.capacity)after.inventory=packed;}
+  const poneglyphDef=require('../../../../chronicles-rules.cjs').rollPoneglyph({area:k.area,source:k.monster.source??'world',dropMultiplier},random);
+  if(poneglyphDef!==null){
+   const item:OriginalItemInstance={id:randomUUID(),def:poneglyphDef,level:1,plus:0,locked:false,rarity:'legendary',obtainedAt:Date.now(),qty:1,origin:'Caçada · '+battle.hunt.get(k.area).name};
+   const packed=await compactInventoryStacks(client,id,[...after.inventory,item]),mailbox=packed.length>catalog.capacity;
+   if(mailbox)await sendOfficialMail(client,id,{source:'event',sourceId:k.id,rewardId:'chronicles-poneglyph',
+    title:defs[poneglyphDef]!.name,message:'Sua mochila estava cheia. O Poneglyph da caçada aguarda no Correio.',makeAttachments:()=>[item]});
+   else after.inventory=packed;
+   poneglyphDrops.push({spawnId:k.id,def:poneglyphDef,mailbox});
+  }
 
  }
  if(passives.grant){after.inventory=await compactInventoryStacks(client,id,[...after.inventory,passives.grant]);if(after.inventory.length>catalog.capacity)throw new AuthFault(409,'inventory_full');}
@@ -105,7 +115,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  await writeInventory(client,id,after);
  if(manaPotionsUsed)await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,after.manaPotions]);
  await client.query('UPDATE mare_game.character_progression SET gold=gold+$2,experience=experience+$3 WHERE character_id=$1',[id,gold.toString(),xp.toString()]);
- await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,manaPotionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],underworld,rareChance,...(automatedLoot.length?{lootAutomation:automatedLoot}:{})});
+ await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,manaPotionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],underworld,rareChance,...(poneglyphDrops.length?{poneglyphDrops}:{}),...(automatedLoot.length?{lootAutomation:automatedLoot}:{})});
  const dismantled=automatedLoot.filter(item=>item.action==='dismantle').length;
  if(dismantled)await recordActivity(client,id,'dismantle',requestId,dismantled);
  return {xp,gold,xpBySpawn};
@@ -115,6 +125,7 @@ export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(owner&&item.boundToCharacter&&item.boundToCharacter!==owner)throw new AuthFault(503,'original_inventory_unavailable');
   if(item.socketBindings&&(item.socketBindings.length!==(item.sockets?.length??0)||item.socketBindings.some((binding,index)=>binding&&(!item.sockets?.[index]||owner&&binding!==owner))))throw new AuthFault(503,'original_inventory_unavailable');
   const def=defs[item.def];
+  if(inventoryBatch.isStackable(def)&&inventoryBatch.quantity(item)>inventoryBatch.stackLimitFor(def))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
@@ -502,6 +513,17 @@ export async function mutateOriginalInventory(
       destination.unshift(...selected);
       const moved=selected.map(item=>({itemId:item.id,quantity:inventoryBatch.quantity(item)}));
       outcome='itemIds' in input.payload?{items:moved}:moved[0];
+    }else if(input.action==='items.split'||input.action==='items.merge'){
+      const itemId=input.payload.itemId;
+      const count=input.action==='items.split'?input.payload.quantity:0;
+      const targetId=input.action==='items.merge'?input.payload.targetId:undefined;
+      const newId=count?'split:'+randomUUID():null;
+      const next:typeof i.inventory|null=inventoryBatch.restack(i.inventory,defs,itemId,count,newId,await reservedInventoryItems(client,id),catalog.capacity,targetId);
+      if(!next)throw new AuthFault(409,count&&i.inventory.length>=catalog.capacity?'inventory_full':'inventory_preview_changed');
+      const changed=i.inventory.filter(old=>!next.includes(old)).map(old=>old.id);
+      await assertEquipmentTransferReady(client,id,changed);
+      i.inventory=next;
+      outcome={itemId,quantity:count,changed,...(newId?{newId}:{})};
     }else if(input.action==='items.sell-batch'){
       const idsToSell=input.payload.items.map(row=>row.itemId);
       await assertEquipmentTransferReady(client,id,idsToSell);
@@ -620,7 +642,7 @@ export async function mutateOriginalInventory(
       const now:Date=(await client.query('SELECT clock_timestamp() now')).rows[0].now;
       const recentUse=async()=>!!(await client.query(
         "SELECT 1 FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='potions.use' AND occurred_at>$2::timestamptz LIMIT 1",
-        [id,new Date(now.getTime()-potionCooldownMs(battle?.dungeon?'boss-dungeon':null))],
+        [id,new Date(now.getTime()-(battle?.chroniclesInstanceId?15000:potionCooldownMs(battle?.dungeon?'boss-dungeon':null)))],
       )).rowCount;
       if(battle){
         const fighter=await readFighter(client,id,state);
@@ -690,7 +712,7 @@ export async function mutateOriginalInventory(
     i!.inventory.unshift({id:randomUUID(),def,level:1,plus:0,locked:false,rarity:'epic',binding:'account',origin:'Indicação de amigos',obtainedAt:Date.now()});
   }
   const gold = BigInt(state.gold);
-  await persistInventoryTransition(client,id,state,i!,delta,{compact:input.action!=='items.store'&&input.action!=='items.withdraw'});
+  await persistInventoryTransition(client,id,state,i!,delta,{compact:input.action!=='items.store'&&input.action!=='items.withdraw'&&input.action!=='items.split'&&input.action!=='items.merge'});
   if(i!.manaPotions!==before?.manaPotions)
     await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,i!.manaPotions]);
   await event(

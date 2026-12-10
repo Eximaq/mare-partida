@@ -103,6 +103,8 @@
   <script defer src="enies-lobby-world.js"></script>
   <script defer src="late-archipelago-world.js"></script>
   <script defer src="good-valley-map-data.js"></script>
+  <script defer src="chronicles-rules.js"></script>
+  <script defer src="chronicles-world.js"></script>
   <script defer src="world-system.js"></script>
   <script defer src="world-depth.js"></script>
   <script defer src="world-ambient-motion.js"></script>
@@ -176,7 +178,9 @@
   <script defer src="sabaody-living-terrain.js"></script>
   <script defer src="sabaody-living.js"></script>
   <script defer src="inventory-batch.js"></script>
+  <script defer src="inventory-controls.js"></script>
   <script defer src="attribute-rules.js"></script>
+  <script defer src="combat-balance.js"></script>
   <script defer src="equipment-sets.js"></script>
   <script defer src="equipment-sets-ui.js"></script>
   <script defer src="character-system.js"></script>
@@ -349,6 +353,8 @@
   <script defer src="weekly-admiral-art.js"></script>
   <script defer src="referral-report-ui.js"></script>
   <script defer src="weekly-boss-ui.js"></script>
+  <script defer src="chronicles-art.js"></script>
+  <script defer src="chronicles-ui.js"></script>
   <link rel="stylesheet" href="pvp-result.css">
   <script defer src="pvp-result.js"></script>
   <script defer src="pvp-result-events.js"></script>
@@ -436,6 +442,11 @@
   <link rel="stylesheet" href="profession-daily.css">
   <link rel="stylesheet" href="profession-panel.css">
   <link rel="stylesheet" href="forge-transfer.css">
+  <link rel="stylesheet" href="social-compact.css">
+  <link rel="stylesheet" href="trade-compact.css">
+  <link rel="stylesheet" href="expedition-compact.css">
+  <link rel="stylesheet" href="hud-clarity.css">
+  <link rel="stylesheet" href="chronicles.css">
 </head>
 <body>
   <section id="gameLoading" aria-labelledby="loading-title" data-state="loading">
@@ -693,12 +704,16 @@
         </div>
       </section>
 
-      <aside class="right-panel side-panel" aria-label="Painel flutuante da expedição"><div class="floating-title"><span>Expedição &amp; Contratos</span><button type="button" data-close-window="expedition" aria-label="Fechar expedição">×</button></div>
-        <section class="panel-block expedition-card"><div class="section-heading"><span>Estatísticas</span></div><div class="expedition-badge"><span class="crossed-blades">⚔</span><div><small>STATUS DA EXPEDIÇÃO</small><strong id="expeditionState">CAÇANDO</strong></div><div class="expedition-since" id="sessionTimer">00:00</div></div><div class="expedition-grid"><div><small title="Inimigos derrotados no total do personagem">INIMIGOS</small><b id="killsCount">0</b></div><div><small title="Chefes derrotados no total do personagem">CHEFES</small><b id="bossCount">0</b></div><div><small title="Berry ganhos nesta sessão">BERRY GANHOS</small><b id="goldEarned">0</b></div><div><small title="Dano acumulado do personagem">DANO TOTAL</small><b id="damageTotal">0</b></div></div></section>
-        <section class="panel-block rates-card"><div class="section-heading"><span>EFICIÊNCIA DE CAÇA</span><span class="micro-light">● AO VIVO</span></div><div class="rate-line"><div><span>EXPERIÊNCIA / H</span><b id="xpPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-line"><div><span>Berry / H</span><b id="goldPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-footnote">Projeção após 20 segundos de atividade.</div></section>
-        <section class="panel-block quest-card"><div class="section-heading"><span>JORNADA E CONTRATOS</span><span class="contract-mark">◈</span></div><div id="questList" class="quest-list"></div></section>
-        <section class="panel-block loot-card"><div class="section-heading"><span>ÚLTIMOS ESPÓLIOS</span><button class="text-button" data-panel="inventory">ABRIR BOLSA ↗</button></div><div id="lootList" class="loot-list"><div class="empty-note">Sua próxima descoberta aparecerá aqui.</div></div></section>
-        <div class="side-footer version-caption">KAIZOKU IDLE</div>
+      <aside class="right-panel side-panel" aria-label="Rota de Expedição">
+        <div class="floating-title"><span>Expedição</span><button type="button" class="hud-help-trigger" data-hud-help="expeditionHelp" aria-label="Entenda as estatísticas da expedição" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" data-close-window="expedition" aria-label="Fechar expedição">×</button></div>
+        <template id="expeditionHelp" data-hud-help-title="Estatísticas da expedição"><p>Berry ganhos e as médias por hora acompanham esta sessão de caçada. Em grupo, consideram o início da atividade. Recarregar o jogo inicia uma nova sessão individual.</p><p>Os ganhos online vêm das recompensas confirmadas pelo servidor, incluindo a venda automática dos espólios. Compras, trocas e vendas manuais não entram nessa conta. As médias aparecem após 20 segundos.</p><p>Inimigos, chefes e dano mostram os totais registrados do personagem. Os três espólios mais recentes aparecem aqui; os itens guardados ficam no Inventário.</p></template>
+        <section class="panel-block expedition-card">
+          <div class="expedition-badge"><strong id="expeditionState">CAÇANDO</strong><time class="expedition-since" id="sessionTimer" aria-label="Tempo de caçada">00:00</time></div>
+          <div class="expedition-grid"><div><small>Berry ganhos</small><b id="goldEarned">0</b></div><div><small>Dano total</small><b id="damageTotal">0</b></div><div><small>Inimigos</small><b id="killsCount">0</b></div><div><small>Chefes</small><b id="bossCount">0</b></div></div>
+        </section>
+        <section class="panel-block rates-card" aria-label="Rendimento da caçada"><div class="rate-line"><div><span>XP/h</span><b id="xpPerHour">—</b></div></div><div class="rate-line"><div><span>Berry/h</span><b id="goldPerHour">—</b></div></div></section>
+        <section class="panel-block loot-card"><div class="section-heading"><span>Espólios recentes</span><button type="button" class="text-button" data-panel="inventory">Inventário</button></div><div id="lootList" class="loot-list"><div class="empty-note">Nenhum item nesta caçada.</div></div></section>
+        <div class="expedition-actions"></div>
       </aside>
     </main>
     <button id="hudSettingsShortcut" type="button" aria-label="Abrir configurações" aria-haspopup="dialog" aria-controls="panelOverlay" hidden>
@@ -773,4 +788,5 @@
   </dialog>
 </body>
 </html>
+
 

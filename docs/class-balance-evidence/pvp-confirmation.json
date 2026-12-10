@@ -1,0 +1,530 @@
+{
+  "phase": "independent confirmation; no parameter adjustment permitted",
+  "complete": true,
+  "fights": 2652,
+  "intervalNotes": {
+    "wilson": "95% interval for binary wins, with draws retained in n; not a score interval",
+    "gearStudent": "Score = mean of equal-weight gear means; two-sided Student t with gearCount-1 degrees of freedom (df11 for12 gears), sample SD of those means; no gear CI for a single canonical loadout"
+  },
+  "seedOverlapWithTraining": [],
+  "batches": {
+    "pvp40-canonical": {
+      "source": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "options": {
+        "mode": "pvp",
+        "loadouts": [
+          {
+            "level": 40,
+            "equipmentLevel": 40
+          }
+        ],
+        "classes": [
+          "sword",
+          "brawler",
+          "gunner",
+          "rogue",
+          "cyborg",
+          "strategist",
+          "healer"
+        ],
+        "areas": "latest",
+        "seconds": 30,
+        "potential": 50,
+        "plus": 0,
+        "attributesMode": "profile",
+        "gearSeeds": [
+          "kaizoku-lv40-v1"
+        ],
+        "pvpGearSeeds": [
+          "kaizoku-lv40-v1"
+        ],
+        "potions": true,
+        "seeds": 1,
+        "repetitions": 25,
+        "mirrors": 5,
+        "seedBase": 914700,
+        "pvpSeedBase": 742700,
+        "output": "/tmp/class-balance-final-confirm/pvp40-canonical.json"
+      },
+      "all": {
+        "n": 1120,
+        "timeouts": 0,
+        "doubleKO": 17,
+        "draws": 17,
+        "drawRatePct": 1.5178571428571428,
+        "duration": {
+          "mean": 28.18232142857135,
+          "median": 27.6,
+          "p10": 18.2,
+          "p90": 41.31,
+          "min": 15.6,
+          "max": 55.4
+        },
+        "challengerWins": 566,
+        "defenderWins": 537
+      },
+      "nonMirror": {
+        "n": 1050,
+        "timeouts": 0,
+        "doubleKO": 13,
+        "draws": 13,
+        "drawRatePct": 1.2380952380952381,
+        "duration": {
+          "mean": 28.083428571428506,
+          "median": 27.7,
+          "p10": 18.68,
+          "p90": 40.8,
+          "min": 15.9,
+          "max": 49.6
+        },
+        "challengerWins": 541,
+        "defenderWins": 496
+      },
+      "mirrorPopulation": {
+        "n": 70,
+        "timeouts": 0,
+        "doubleKO": 4,
+        "draws": 4,
+        "drawRatePct": 5.714285714285714,
+        "duration": {
+          "mean": 29.665714285714277,
+          "median": 23.45,
+          "p10": 17.5,
+          "p90": 51.24,
+          "min": 15.6,
+          "max": 55.4
+        },
+        "challengerWins": 25,
+        "defenderWins": 41
+      },
+      "classesOutside45to55": [
+        {
+          "classId": "healer",
+          "scorePct": 43,
+          "n": 300
+        }
+      ],
+      "classesOutside40to60": [],
+      "pairsOutside35to65": [
+        {
+          "a": "sword",
+          "b": "brawler",
+          "n": 50,
+          "aScore": 23,
+          "wins": 11,
+          "draws": 1,
+          "winRateWilson95": [
+            12.753915970214418,
+            35.24154958125367
+          ]
+        },
+        {
+          "a": "sword",
+          "b": "cyborg",
+          "n": 50,
+          "aScore": 76,
+          "wins": 38,
+          "draws": 0,
+          "winRateWilson95": [
+            62.58731624205708,
+            85.70260860300827
+          ]
+        },
+        {
+          "a": "brawler",
+          "b": "gunner",
+          "n": 50,
+          "aScore": 30,
+          "wins": 15,
+          "draws": 0,
+          "winRateWilson95": [
+            19.10355350088095,
+            43.750350464453405
+          ]
+        },
+        {
+          "a": "brawler",
+          "b": "healer",
+          "n": 50,
+          "aScore": 72,
+          "wins": 35,
+          "draws": 2,
+          "winRateWilson95": [
+            56.249649535546595,
+            80.89644649911905
+          ]
+        },
+        {
+          "a": "gunner",
+          "b": "strategist",
+          "n": 50,
+          "aScore": 78,
+          "wins": 39,
+          "draws": 0,
+          "winRateWilson95": [
+            64.75845041874634,
+            87.24608402978559
+          ]
+        }
+      ],
+      "pairsZeroOrHundred": [],
+      "mirrorsWithDrawRateAbove15": [
+        {
+          "classId": "sword",
+          "n": 10,
+          "drawRatePct": 20,
+          "timeouts": 0,
+          "doubleKO": 2
+        },
+        {
+          "classId": "gunner",
+          "n": 10,
+          "drawRatePct": 20,
+          "timeouts": 0,
+          "doubleKO": 2
+        }
+      ],
+      "sourceEvidence": {
+        "runId": "ca48189565d4ccd36e4fa332e1c2e15119a90a75d5e3499ccfe6048c7e1659fd",
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "policySha256": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "sourceBefore": "0eb220f4df6bc0c38752bc145116d9a2e7b37ad82c22778587ba787e6bbf9dbd",
+        "sourceAfter": "0eb220f4df6bc0c38752bc145116d9a2e7b37ad82c22778587ba787e6bbf9dbd",
+        "sourceFiles": 301,
+        "sourceStable": true,
+        "policyOverrides": false
+      }
+    },
+    "pvp40-new-gears": {
+      "source": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "options": {
+        "mode": "pvp",
+        "loadouts": [
+          {
+            "level": 40,
+            "equipmentLevel": 40
+          }
+        ],
+        "classes": [
+          "sword",
+          "brawler",
+          "gunner",
+          "rogue",
+          "cyborg",
+          "strategist",
+          "healer"
+        ],
+        "areas": "latest",
+        "seconds": 30,
+        "potential": 50,
+        "plus": 0,
+        "attributesMode": "profile",
+        "gearSeeds": [
+          "verify-balance-01",
+          "verify-balance-02",
+          "verify-balance-03",
+          "verify-balance-04",
+          "verify-balance-05",
+          "verify-balance-06",
+          "verify-balance-07",
+          "verify-balance-08",
+          "verify-balance-09",
+          "verify-balance-10",
+          "verify-balance-11",
+          "verify-balance-12"
+        ],
+        "pvpGearSeeds": [
+          "verify-balance-01",
+          "verify-balance-02",
+          "verify-balance-03",
+          "verify-balance-04",
+          "verify-balance-05",
+          "verify-balance-06",
+          "verify-balance-07",
+          "verify-balance-08",
+          "verify-balance-09",
+          "verify-balance-10",
+          "verify-balance-11",
+          "verify-balance-12"
+        ],
+        "potions": true,
+        "seeds": 1,
+        "repetitions": 3,
+        "mirrors": 0,
+        "seedBase": 914700,
+        "pvpSeedBase": 742800,
+        "output": "/tmp/class-balance-final-confirm/pvp40-new-gears.json"
+      },
+      "all": {
+        "n": 1512,
+        "timeouts": 0,
+        "doubleKO": 4,
+        "draws": 4,
+        "drawRatePct": 0.26455026455026454,
+        "duration": {
+          "mean": 28.74603174603171,
+          "median": 28.4,
+          "p10": 19,
+          "p90": 41.69000000000001,
+          "min": 14.9,
+          "max": 52.5
+        },
+        "challengerWins": 733,
+        "defenderWins": 775
+      },
+      "nonMirror": {
+        "n": 1512,
+        "timeouts": 0,
+        "doubleKO": 4,
+        "draws": 4,
+        "drawRatePct": 0.26455026455026454,
+        "duration": {
+          "mean": 28.74603174603171,
+          "median": 28.4,
+          "p10": 19,
+          "p90": 41.69000000000001,
+          "min": 14.9,
+          "max": 52.5
+        },
+        "challengerWins": 733,
+        "defenderWins": 775
+      },
+      "mirrorPopulation": {
+        "n": 0,
+        "timeouts": 0,
+        "doubleKO": 0,
+        "draws": 0,
+        "drawRatePct": null,
+        "duration": {
+          "mean": null,
+          "median": null,
+          "p10": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "challengerWins": 0,
+        "defenderWins": 0
+      },
+      "classesOutside45to55": [
+        {
+          "classId": "rogue",
+          "scorePct": 43.98148148148148,
+          "n": 432
+        },
+        {
+          "classId": "healer",
+          "scorePct": 44.907407407407405,
+          "n": 432
+        }
+      ],
+      "classesOutside40to60": [],
+      "pairsOutside35to65": [
+        {
+          "a": "brawler",
+          "b": "cyborg",
+          "n": 72,
+          "aScore": 34.02777777777778,
+          "wins": 24,
+          "draws": 1,
+          "winRateWilson95": [
+            23.534643443153787,
+            44.820395643394804
+          ]
+        },
+        {
+          "a": "brawler",
+          "b": "healer",
+          "n": 72,
+          "aScore": 65.97222222222223,
+          "wins": 47,
+          "draws": 1,
+          "winRateWilson95": [
+            53.76130384560558,
+            75.24657699172488
+          ]
+        },
+        {
+          "a": "gunner",
+          "b": "strategist",
+          "n": 72,
+          "aScore": 66.66666666666667,
+          "wins": 48,
+          "draws": 0,
+          "winRateWilson95": [
+            55.179604356605196,
+            76.4653565568462
+          ]
+        },
+        {
+          "a": "gunner",
+          "b": "healer",
+          "n": 72,
+          "aScore": 30.555555555555557,
+          "wins": 22,
+          "draws": 0,
+          "winRateWilson95": [
+            21.126630975195265,
+            41.95424795911143
+          ]
+        },
+        {
+          "a": "rogue",
+          "b": "cyborg",
+          "n": 72,
+          "aScore": 29.166666666666668,
+          "wins": 21,
+          "draws": 0,
+          "winRateWilson95": [
+            19.93805618883669,
+            40.50574266934906
+          ]
+        },
+        {
+          "a": "cyborg",
+          "b": "strategist",
+          "n": 72,
+          "aScore": 31.944444444444443,
+          "wins": 23,
+          "draws": 0,
+          "winRateWilson95": [
+            22.325610278261976,
+            43.392348732165665
+          ]
+        }
+      ],
+      "pairsZeroOrHundred": [],
+      "mirrorsWithDrawRateAbove15": [],
+      "sourceEvidence": {
+        "runId": "3a007880259d9b1c05a690b6cea4541fa7f3c5f4c05d405525c6fac44f578a5b",
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "policySha256": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "sourceBefore": "0eb220f4df6bc0c38752bc145116d9a2e7b37ad82c22778587ba787e6bbf9dbd",
+        "sourceAfter": "0eb220f4df6bc0c38752bc145116d9a2e7b37ad82c22778587ba787e6bbf9dbd",
+        "sourceFiles": 301,
+        "sourceStable": true,
+        "policyOverrides": false
+      }
+    },
+    "cyborg20-mirrors": {
+      "source": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "options": {
+        "mode": "pvp",
+        "loadouts": [
+          {
+            "level": 20,
+            "equipmentLevel": 20
+          }
+        ],
+        "classes": [
+          "cyborg"
+        ],
+        "areas": "latest",
+        "seconds": 30,
+        "potential": 50,
+        "plus": 0,
+        "attributesMode": "profile",
+        "gearSeeds": [
+          "kaizoku-lv40-v1"
+        ],
+        "pvpGearSeeds": [
+          "kaizoku-lv40-v1"
+        ],
+        "potions": true,
+        "seeds": 1,
+        "repetitions": 1,
+        "mirrors": 10,
+        "seedBase": 914700,
+        "pvpSeedBase": 742900,
+        "output": "/tmp/class-balance-final-confirm/cyborg20-mirrors.json"
+      },
+      "all": {
+        "n": 20,
+        "timeouts": 0,
+        "doubleKO": 1,
+        "draws": 1,
+        "drawRatePct": 5,
+        "duration": {
+          "mean": 76.45499999999998,
+          "median": 75.6,
+          "p10": 72.25,
+          "p90": 80.8,
+          "min": 71.8,
+          "max": 84.9
+        },
+        "challengerWins": 9,
+        "defenderWins": 10
+      },
+      "nonMirror": {
+        "n": 0,
+        "timeouts": 0,
+        "doubleKO": 0,
+        "draws": 0,
+        "drawRatePct": null,
+        "duration": {
+          "mean": null,
+          "median": null,
+          "p10": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "challengerWins": 0,
+        "defenderWins": 0
+      },
+      "mirrorPopulation": {
+        "n": 20,
+        "timeouts": 0,
+        "doubleKO": 1,
+        "draws": 1,
+        "drawRatePct": 5,
+        "duration": {
+          "mean": 76.45499999999998,
+          "median": 75.6,
+          "p10": 72.25,
+          "p90": 80.8,
+          "min": 71.8,
+          "max": 84.9
+        },
+        "challengerWins": 9,
+        "defenderWins": 10
+      },
+      "classesOutside45to55": [],
+      "classesOutside40to60": [],
+      "pairsOutside35to65": [],
+      "pairsZeroOrHundred": [],
+      "mirrorsWithDrawRateAbove15": [],
+      "sourceEvidence": {
+        "runId": "d87383bbb37fa9a634e457da1c9adca08952400f4ef56f6b586f511e6f3e0b27",
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "policySha256": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "sourceBefore": "0eb220f4df6bc0c38752bc145116d9a2e7b37ad82c22778587ba787e6bbf9dbd",
+        "sourceAfter": "0eb220f4df6bc0c38752bc145116d9a2e7b37ad82c22778587ba787e6bbf9dbd",
+        "sourceFiles": 301,
+        "sourceStable": true,
+        "policyOverrides": false
+      }
+    }
+  }
+}

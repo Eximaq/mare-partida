@@ -434,7 +434,10 @@
     if(f.rulesetId==='original-character-v1'){
       const condition=data.online.battle?.equipmentCondition;
       const stats=condition&&condition.version===data.online.state?.version&&condition.forgeSeq===data.online.originalInventory?.forgeSeq&&condition.stats?condition.stats:f.stats;
-      return {...base,...structuredClone(stats),magicDefense:stats.defense};
+      const balance=root.MareCombatBalance||(typeof require==='function'?require('../../combat-balance.js'):null);
+      const contextual=balance.combatStats(stats,{classId:f.classId,level:f.level,
+        combatMode:data.online.battle?.godValleyInstanceId?'pvp':'pve'},data.online.battle);
+      return {...base,...structuredClone(contextual),magicDefense:contextual.defense};
     }
     return {
       ...base,
@@ -557,7 +560,7 @@
     item_equipped: 'Retire o equipamento antes de guardá-lo.',
     warehouse_duplicate_item: 'Não foi possível validar este item. Atualize o jogo e tente novamente.',
     potion_not_needed: 'A poção exige um personagem vivo com Vida ou Energia abaixo do máximo.',
-    potion_cooldown: 'Aguarde a recarga indicada nas poções: 9 segundos, ou 15 na Masmorra de Chefes.',
+    potion_cooldown: 'Aguarde a recarga indicada nas poções: 9 segundos, ou 15 na Masmorra de Chefes e nas Crônicas do Século Perdido.',
     merchant_out_of_range: 'Aproxime-se do Mercador Donquixote no porto.',
     merchant_stock_unavailable: 'A Porção de Energia ainda não está disponível neste servidor.',
     inventory_stock_full: 'A pilha de itens já atingiu seu limite.',
@@ -1079,6 +1082,7 @@
     const offers=profile&&mountOfferDock(profile,[$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')]);
     const disposeReferrals=offers&&mountReferrals(offers.dock,hooks.releaseKeys,client);
     const dailyLogin=offers&&root.MareDailyLoginUI?.mount(offers.dock,hooks.releaseKeys,client);
+    const chronicles=root.MareChroniclesUI?.mount(client,hooks);
     const attachBeta=()=>offers&&mountBetaAnnouncement(offers.dock,hooks.releaseKeys,client);
     let beta,disposed=false;
     if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if((offer?.enabled||offer?.order)&&!disposed)beta=attachBeta();}).catch(()=>{if(!disposed)beta=attachBeta();});
@@ -1089,6 +1093,7 @@
       beta?.dispose();
       disposeReferrals?.();
       dailyLogin?.dispose();
+      chronicles?.dispose();
       offers?.dispose();
     });
     let channelLabel;
@@ -1403,6 +1408,12 @@
       run,
     };
   }
+  function chroniclesPeers(online,selfId){
+    const snapshot=online?.chronicles,encounter=snapshot?.encounter,id=online?.battle?.chroniclesInstanceId;
+    if(!id||encounter?.id!==id)return [];
+    const members=new Set((encounter.members||[]).map(member=>member.id));
+    return (snapshot.players||snapshot.peers||[]).filter(peer=>peer.id!==selfId&&members.has(peer.id)&&peer.connected&&peer.instanceId===id&&peer.world?.mapId==='santuario-poneglyphs').slice(0,3);
+  }
   function godValleyPresentation(online,selfId,factionId){
     const arena=online?.godValley?.arena,id=online?.battle?.godValleyInstanceId;
     if(!arena||!id||arena.id!==id)return null;
@@ -1412,6 +1423,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation };
 })(globalThis);

@@ -9,6 +9,7 @@ const make=(def,id)=>forge.normalizeItem({def,id,level:1,plus:0,rarity:'common',
 const character={id:'11111111-1111-4111-8111-111111111111',name:'Navegante',classId:'sword',factionId:'pirate'};
 const allocated={strength:0,dexterity:0,vitality:0,intelligence:0,spirit:0};
 const original={catalogId:'original-game-v1',inventory:[make(8,'server-boots')],equipment:Object.fromEntries([...catalog.inventorySlotsLeft,...catalog.inventorySlotsRight].map(k=>[k,null])),potions:4,manaPotions:2,materials:11,forgeVersion:4,forgeSeq:0,forgeHistory:[]};
+if(process.env.MARE_BAG_INTERACTIONS==='1')original.inventory.push({id:'books',def:catalog.items.findIndex(i=>i.kind==='haki-book'),qty:9,locked:false,plus:0,level:1,obtainedAt:1});
 original.equipment.weapon=make(0,'server-weapon');original.equipment.coat=make(6,'server-coat');
 const wire={state:{characterId:character.id,version:1,level:2,experience:'80',gold:'535'},originalInventory:original,inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:5},progression:{xpIntoLevel:'0',xpForNextLevel:'80'},journey:{started:false},hunt:{status:'locked'},combat:{status:'locked',playerHp:65,playerMaxHp:65},combatPreview:{maxHp:65,attackMin:19,armor:4,cooldownMs:1860,total:{strength:15,dexterity:14,vitality:9,intelligence:6,spirit:6}}};
 function refreshFighter(){
@@ -60,6 +61,10 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
      const until=wire.kairosekiShop.serverNow+3_600_000;
      if(xp)wire.contracts={rulesetId:'original-contracts-v1',progress:{},claimed:[],xpBoostUntil:until,xpBoostPercent:50};
      else wire.kairosekiShop.dropBoostUntil=until;
+    }else if(input.action==='items.split'||input.action==='items.merge'){
+     const {itemId,quantity,targetId}=input.payload;
+     const bag=require('../inventory-batch.js').restack(wire.originalInventory.inventory,catalog.items,itemId,quantity??0,'split:qa',new Set(),250,targetId);
+     assert.ok(bag);wire.originalInventory.inventory=bag;
     }else if(input.action==='items.equip'){
      assert.deepEqual(Object.keys(input.payload),['itemId']);const item=wire.originalInventory.inventory.find(i=>i.id===input.payload.itemId);assert(item);
      const slot=catalog.items[item.def].slot,old=wire.originalInventory.equipment[slot];wire.originalInventory.inventory=wire.originalInventory.inventory.filter(i=>i.id!==item.id);wire.originalInventory.equipment[slot]=item;if(old)wire.originalInventory.inventory.push(old);
@@ -140,6 +145,30 @@ wire.kairosekiShop={vipUntil:0,dropBoostUntil:0,serverNow:Date.now(),crewCreatio
   await p.locator('#closePanel').click();
   }
   await p.keyboard.press('i');await p.waitForSelector('#invSearch');
+  if(process.env.MARE_BAG_INTERACTIONS==='1'){
+    const boots=p.locator('[data-item="server-boots"]');
+    await boots.click({button:'right'});
+    await p.locator('.kz-item-menu').waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await boots.isVisible(),true);
+    await boots.click({modifiers:['Control']});
+    await p.locator('[data-batch="dismantle"]').click();
+    await p.locator('[data-forge-action="dismantle"]').waitFor();
+    assert.equal(commands.length,0,'loading a preview must never dismantle');
+    await p.keyboard.press('Escape');await p.keyboard.press('i');
+    const books=p.locator('[data-item="books"]');
+    await books.focus();await p.keyboard.press('Shift+F10');
+    await p.locator('.kz-item-menu input').fill('4');
+    await p.locator('.kz-item-menu button').filter({hasText:'Dividir pilha'}).click();
+    const part=p.locator('[data-item="split:qa"]');await part.waitFor();
+    assert.deepEqual(wire.originalInventory.inventory.filter(i=>i.qty).map(i=>i.qty),[5,4]);
+    await part.dragTo(books);await part.waitFor({state:'detached'});
+    assert.equal(wire.originalInventory.inventory.find(i=>i.id==='books').qty,9);
+    await boots.dragTo(p.locator('[data-inv-slot="boots"]'));
+    await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.equipment.boots?.id==='server-boots'&&!MareGameSession.busy);
+    assert.deepEqual(commands.map(i=>i.action),['items.split','items.merge','items.equip']);assert.deepEqual(errors,[]);
+    console.log('BAG_FORGE_DRAG_OK');await context.close();return;
+  }
   await p.locator('[data-item="server-boots"]').click();await p.locator('[data-equip="server-boots"]').click();
   await p.waitForFunction(()=>MareGameSession.data.online.originalInventory.equipment.boots?.id==='server-boots'&&!MareGameSession.busy);
   assert.equal(await p.locator('[data-unequip="boots"]').isEnabled(),true);

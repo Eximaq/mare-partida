@@ -48,10 +48,14 @@ test('HD branch hunt balance preserves wound ratios and in-flight attacks withou
   delete m.huntVersion;
  }
  const before=structuredClone(b);E.upgradeBalance(b);assert.equal(b.rulesHash,E.rulesHash);preservedProgress(b,before);
- // The first Dawn hunt profile is 222 HP / 17 attack / 0.8s after PR #393.
- assert.equal(b.mobs[0].maxHP,222);assert.equal(b.mobs[0].hp,56);assert.equal(b.mobs[0].attack,17);assert.equal(b.mobs[0].attackClock,.4);
+  // The old branch is projected to today's profile; balance can evolve without
+  // making this save-migration test pin combat numbers to a retired patch.
+  const profile=E.hunt.profile('beach','cais','cesar');
+  assert.equal(b.mobs[0].maxHP,profile.maxHP);assert.equal(b.mobs[0].hp,Math.ceil(profile.maxHP*.25));assert.equal(b.mobs[0].attack,profile.attack);assert.equal(b.mobs[0].attackClock,2*profile.attackSec/4);
  assert.equal(b.mobs[1].hp,0);assert.equal(b.mobs[2].attackClock,2);assert.deepEqual(b.mobs[2].telegraph,{remaining:.4});
- for(const key of ['auto','targetId','pending','projectiles'])assert.deepEqual(b[key],before[key],key);
+  // Dawn geometry migration intentionally disengages the active fight while
+  // keeping the migrated save and encounter progress intact.
+  assert.equal(b.auto,false);assert.equal(b.targetId,null);assert.equal(b.pending,null);assert.deepEqual(b.projectiles,[]);
  for(const [i,m] of b.mobs.entries()){
   for(const key of ['x','y','anchorX','anchorY','district'])assert.equal(m[key],before.mobs[i][key],key);
   assert.equal(m.huntVersion,E.hunt.profileVersion);

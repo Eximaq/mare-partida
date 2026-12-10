@@ -73,6 +73,12 @@
     const keys = Object.keys(p).sort().join();
     if(action==='dailyLogin.claim')return keys==='';
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
+    if(action==='chronicles.execute'){
+      if(p.op==='prepare')return keys==='guardianId,op'&&['benn-beckman','bon-clay','enel','franky','brook','eustass-kid','marco'].includes(p.guardianId);
+      if(p.op==='ready')return keys==='nonce,op,ready'&&socialId(p.nonce)&&typeof p.ready==='boolean';
+      if(p.op==='start')return keys==='nonce,op'&&socialId(p.nonce);
+      return ['leave','return'].includes(p.op)&&keys==='op';
+    }
     if(action==='profession.daily.start')return keys==='';
     if(action==='profession.daily.finish')return keys==='actions,attemptId'&&socialId(p.attemptId)
       &&Array.isArray(p.actions)&&p.actions.length>=1&&p.actions.length<=256&&p.actions.every(validProfessionDailyAction);
@@ -256,6 +262,8 @@
     if(['items.initialize','items.buy-coby','items.buy-transfer-medal'].includes(action))return keys==='';
     if(action==='attributes.build')return keys==='automatic,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&typeof p.automatic==='boolean';
     if(action==='attributes.distribute')return keys==='count,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&Number.isInteger(p.count)&&p.count>0&&p.count<=1000000;
+    if(action==='items.split')return keys==='itemId,quantity'&&instanceId(p.itemId)&&Number.isSafeInteger(p.quantity)&&p.quantity>0&&p.quantity<99999;
+    if(action==='items.merge')return instanceId(p.itemId)&&(keys==='itemId'||keys==='itemId,targetId'&&instanceId(p.targetId)&&p.targetId!==p.itemId);
     if(action==='items.lock-batch')return keys==='itemIds,locked'&&typeof p.locked==='boolean'&&Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
     if(action==='items.sell-batch')return keys==='items'&&Array.isArray(p.items)&&p.items.length>0&&p.items.length<=250&&new Set(p.items.map(i=>i?.itemId)).size===p.items.length&&p.items.every(i=>i&&Object.keys(i).sort().join()==='itemId,quantity,unitPrice'&&instanceId(i.itemId)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=99999&&Number.isInteger(i.unitPrice)&&i.unitPrice>=0&&i.unitPrice<=1000000000);
     const potionKind=()=>!Object.hasOwn(p,'kind')||['health','mana'].includes(p.kind);
@@ -525,7 +533,7 @@
             }
             if(changed)originalInventory={...originalInventory,equipment};
           }
-          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,eventAnnouncements:f.eventAnnouncements??null}};
+          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,chronicles:f.chronicles??null,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,eventAnnouncements:f.eventAnnouncements??null}};
           available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});

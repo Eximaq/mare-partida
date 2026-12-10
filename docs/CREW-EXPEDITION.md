@@ -90,10 +90,12 @@ consumo de poções, projeção pública e liquidação. O worker mantém o mund
 original congelado enquanto a tentativa está ativa, sem caçada, regeneração
 ou poções paralelas. O retorno preserva os recursos do mundo e restaura a opção
 de caçada anterior sem compensar o período com um avanço acumulado.
-Uma party não pode levar um desafiante ativo para outra instância. Participação
-na Guerra dos Reinos ou inscrição em God Valley deve ser encerrada antes de
-começar a expedição; acompanhar ou abandonar uma tentativa existente continua
-permitido para recuperar estados antigos.
+Uma party não pode levar um desafiante ativo para outra instância. Preparação
+ou combate de Crônicas, participação na Guerra dos Reinos ou inscrição em God
+Valley devem ser encerrados antes de começar a expedição. Crônicas também
+revalida cada integrante antes de consumir o Poneglyph e transferir a party.
+Acompanhar ou abandonar uma tentativa existente continua permitido para
+recuperar estados antigos.
 
 Moedas, estoque, XP, versão do personagem e recibos são confirmados na mesma
 transação. O bloqueio da tripulação serializa a produção diária das profissões;
@@ -123,7 +125,7 @@ arquivos estáticos, isoladamente, não ativa a expedição online.
    `npm run build`, com a versão de Node indicada em `.node-version`.
 3. Execute o migrador normal do ambiente (`npm run db:migrate`, com a
    configuração já existente do servidor). Ele deve aplicar
-   **`0125_crew_expedition.sql`**. A migração é aditiva e pode ser reaplicada
+   **`0132_crew_expedition.sql`**. A migração é aditiva e pode ser reaplicada
    pelo mecanismo idempotente existente sem apagar progresso.
 4. Para instalações Docker, utilize o Dockerfile atualizado: ele inclui o
    combate, o mapa e a geometria do Rei no pacote do servidor. O provisionamento

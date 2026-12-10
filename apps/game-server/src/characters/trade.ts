@@ -329,12 +329,20 @@ function projectTrade(row:TradeRow,id:string,reservations:Reservation[]){
 
 const partnerJoin='JOIN mare_game.characters peer ON peer.id=CASE WHEN t.initiator_id=$1 THEN t.target_id ELSE t.initiator_id END';
 
+export async function readSocialTradeBadge(client:PoolClient,id:string){
+  if(!await tradeAvailable(client))return {tradeInvites:0,activeTradeId:null};
+  const row=(await client.query<{total:number;active_id:string|null}>(`
+    SELECT count(*) FILTER (WHERE target_id=$1 AND status='pending')::int total,
+      max(id::text) FILTER (WHERE status='active') active_id
+    FROM mare_game.social_trades
+    WHERE (initiator_id=$1 OR target_id=$1) AND status IN ('pending','active')
+      AND expires_at>clock_timestamp()
+  `,[id])).rows[0]!;
+  return {tradeInvites:row.total,activeTradeId:row.active_id};
+}
+
 export async function readSocialTradeCount(client:PoolClient,id:string){
-  if(!await tradeAvailable(client))return 0;
-  return (await client.query<{total:number}>(`
-    SELECT count(*)::int total FROM mare_game.social_trades
-    WHERE target_id=$1 AND status='pending' AND expires_at>clock_timestamp()
-  `,[id])).rows[0]!.total;
+  return (await readSocialTradeBadge(client,id)).tradeInvites;
 }
 
 export async function readTrade(client:PoolClient,id:string,before?:{at:string;id:string}){

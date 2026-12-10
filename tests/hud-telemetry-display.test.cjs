@@ -21,9 +21,10 @@ test('one compact HUD shows round-trip latency, FPS and the active lobby channel
   assert.equal(meter.attrs['aria-label'], '93 ms · — FPS');
   client.realtime={connected:true,rttMs:36.8,ageMs:80,intervalMs:756};
   tick();assert.equal(meter.children[0].textContent,'93 ms','WebSocket echo does not replace the HTTP response sample');
-  client.network.rttMs=36.8;
+  client.network.rttMs=36.8;client.network.ageMs=80;
   tick();assert.equal(meter.children[0].textContent,'37 ms');
-  client.network.ageMs=6000; tick();assert.equal(meter.children[0].textContent,'— ms');
+  client.network.ageMs=5001;tick();assert.equal(meter.children[0].textContent,'— ms');
+  client.network.ageMs=80;tick();assert.equal(meter.children[0].textContent,'37 ms');
   client.network.rttMs=92.7;client.network.ageMs=120;
   client.realtime.connected=false;tick();assert.equal(meter.children[0].textContent,'93 ms');
   client.data.online.lobby={channel:{id:2,occupancy:3,capacity:24}};

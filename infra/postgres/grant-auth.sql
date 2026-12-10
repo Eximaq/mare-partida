@@ -157,6 +157,11 @@ GRANT INSERT (character_id,week_start,objective,amount) ON mare_game.profession_
 GRANT SELECT ON mare_game.social_mail TO mare_runtime;
 GRANT INSERT (character_id,source,source_id,reward_id,title,message,attachments), UPDATE (read_at,claimed_at,claimed_request_id,archived_at) ON mare_game.social_mail TO mare_runtime;
 DO $$ BEGIN
+ IF to_regclass('mare_game.staff_broadcasts') IS NOT NULL THEN
+  GRANT EXECUTE ON FUNCTION mare_game.publish_staff_broadcast(uuid,uuid,text,text) TO mare_runtime;
+  GRANT SELECT ON mare_game.staff_broadcasts,mare_game.staff_patch_reads TO mare_runtime;
+  GRANT INSERT(character_id,broadcast_id) ON mare_game.staff_patch_reads TO mare_runtime;
+ END IF;
  IF to_regclass('mare_game.journal_updates') IS NOT NULL THEN
   GRANT SELECT ON mare_game.journal_updates TO mare_runtime;
  END IF;
@@ -320,7 +325,7 @@ DO $$ BEGIN
  END IF;
 END $$;
 
--- Expedition tables for runtime roles provisioned after migration 0125.
+-- Expedition tables for runtime roles provisioned after migration 0132.
 DO $$ BEGIN
   IF to_regclass('mare_game.crew_expedition_runs') IS NOT NULL THEN
     GRANT SELECT ON mare_game.crew_ship_materials,mare_game.crew_expedition_runs,mare_game.crew_expedition_xp_ledger,mare_game.crew_ship_material_ledger,mare_game.crew_supply_purchases TO mare_runtime;
@@ -331,4 +336,14 @@ DO $$ BEGIN
     GRANT INSERT(crew_id,character_id,source_id,profession,kind,amount) ON mare_game.crew_ship_material_ledger TO mare_runtime;
     GRANT INSERT(character_id,request_id,item_id,week_key,cost) ON mare_game.crew_supply_purchases TO mare_runtime;
   END IF;
+END $$;
+
+-- Private Chronicles use the same runtime and immutable inventory/command journals.
+DO $$ BEGIN
+ IF to_regclass('mare_game.chronicles_encounters') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.chronicles_encounters,mare_game.chronicles_members TO mare_runtime;
+  GRANT UPDATE(status,started_at,ended_at,tick_at,simulation) ON mare_game.chronicles_encounters TO mare_runtime;
+  GRANT UPDATE(ready,last_seen,control_epoch,consumed_at,consumed_item_id,return_world,departed_at,returned_at,rewarded_at,reward_request_id,result)
+   ON mare_game.chronicles_members TO mare_runtime;
+ END IF;
 END $$;

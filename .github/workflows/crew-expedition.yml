@@ -15,7 +15,7 @@ on:
       - 'apps/game-server/src/characters/god-valley.ts'
       - 'apps/game-server/src/auth/service.ts'
       - 'apps/account-client/game-session.js'
-      - 'apps/game-server/migrations/0125_crew_expedition.sql'
+      - 'apps/game-server/migrations/0132_crew_expedition.sql'
       - 'packages/shared/src/schemas/crew.ts'
       - 'packages/shared/src/schemas/character-command.ts'
       - 'infra/docker/game-server.Dockerfile'

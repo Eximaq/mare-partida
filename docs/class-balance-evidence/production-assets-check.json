@@ -1,0 +1,46 @@
+{
+  "checkedAtUtc": "2026-12-10T04:18:50.778183+00:00",
+  "scope": "Two exact public asset GETs only; no login, catalogue fetch or production change. Matching Git blob SHA includes file length and full content. No inference about other catalogue paths.",
+  "results": [
+    {
+      "url": "https://kaizokuidle2d.com.br/assets/skins/visual-completo/luffy/atlases/attack_brawler_bare/east.png",
+      "expectedGitBlobSha1": "e894fb12ec9d3aac50395259cd9cd1490d388005",
+      "expectedBytes": 922640,
+      "maxBytes": 8388608,
+      "requestTimeoutSeconds": 20,
+      "status": 200,
+      "finalUrl": "https://kaizokuidle2d.com.br/assets/skins/visual-completo/luffy/atlases/attack_brawler_bare/east.png",
+      "contentType": "image/png",
+      "declaredContentLength": "922640",
+      "accessControlAllowOrigin": null,
+      "cacheControl": "private, no-store",
+      "bytes": 922640,
+      "sha256": "395472df82fd272ab293c7dab9b30d342dd2dbe00942e3004d283f476c630ec9",
+      "gitBlobSha1": "e894fb12ec9d3aac50395259cd9cd1490d388005",
+      "expectedBlobMatches": true,
+      "expectedSizeMatches": true,
+      "magicHex": "89504e470d0a1a0a0000000d",
+      "elapsedSeconds": 10.356
+    },
+    {
+      "url": "https://kaizokuidle2d.com.br/tools/rework-base-hd/archives/male-idle-south-0.zip",
+      "expectedGitBlobSha1": "ca07a259cafe916bf9a23641a8903ad72d406889",
+      "expectedBytes": null,
+      "maxBytes": 8388608,
+      "requestTimeoutSeconds": 20,
+      "status": 200,
+      "finalUrl": "https://kaizokuidle2d.com.br/tools/rework-base-hd/archives/male-idle-south-0.zip",
+      "contentType": "application/zip",
+      "declaredContentLength": "337223",
+      "accessControlAllowOrigin": null,
+      "cacheControl": "private, no-store",
+      "bytes": 337223,
+      "sha256": "98ac7ba20bbd17a8ec6120bde2fbf5b4626ebdf769973942135142d240c863e2",
+      "gitBlobSha1": "ca07a259cafe916bf9a23641a8903ad72d406889",
+      "expectedBlobMatches": true,
+      "expectedSizeMatches": null,
+      "magicHex": "504b03041400000000000000",
+      "elapsedSeconds": 10.19
+    }
+  ]
+}

@@ -63,6 +63,7 @@
   // Visual existence is independent of walking/physics. A '.' is absent only in
   // native terrain metadata; dark tiles, walls and water remain real content.
   if(globalThis.MareQuestDungeonWorld)maps['quest-dungeons']=MareQuestDungeonWorld.map;
+  if(globalThis.MareChroniclesWorld)maps[MareChroniclesWorld.MAP_ID]=MareChroniclesWorld.map;
   globalThis.MareMapExports?.install(maps);
   globalThis.MareLateArchipelago?.install(maps);
   if(globalThis.MareEniesLobby)for(const [id,w] of Object.entries(MareEniesLobby.worlds))maps[id]=w.map;
@@ -244,7 +245,10 @@
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
           if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy,ni=ny*this.cols+nx;
           if(nx<0||ny<0||nx>=this.cols||ny>=this.rows||closed[ni]||!this.grid[ni])continue;
-          if(dx&&dy&&(!this.grid[y*this.cols+nx]||!this.grid[ny*this.cols+x]))continue;
+          // A walkable actor can occupy a cell with a blocked center. Its first
+          // edge uses the exact position below; all later grid edges keep the
+          // corner restriction between their centers.
+          if(dx&&dy&&!(id===sid&&!this.grid[sid])&&(!this.grid[y*this.cols+nx]||!this.grid[ny*this.cols+x]))continue;
           const from=id===sid?start:{x:(x+.5)*this.cell,y:(y+.5)*this.cell};
           const to=ni===eid?end:{x:(nx+.5)*this.cell,y:(ny+.5)*this.cell};
           if(!this.clear(from,to))continue;

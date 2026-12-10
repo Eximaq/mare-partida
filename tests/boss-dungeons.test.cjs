@@ -39,8 +39,9 @@ test('eighteen profiles preserve level and scale common attributes, with four ea
  const C=require('../character-system.js');assert.deepEqual(S.catalog.map(d=>d.level),[10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180]);assert.equal(new Set(S.catalog.map(d=>d.monster)).size,18);
  const tuned={alvida:[3185,351,238,101],morgan:[4206,704,432,169],buggy:[8522,1150,778,300],kuro:[10390,1687,743,281]};
  for(const d of S.catalog){const p=S.combatProfile(d.id),baseProfile=d.normalCombat,normal=C.monsterProfile(baseProfile),fields=['maxHP','attack','defense','magicDefense'];assert.equal(p.attributePoints,C.earned(d.level)*3);
- if(tuned[d.id]){assert.deepEqual(fields.map(k=>p[k]),tuned[d.id]);assert(p.attackSec>=baseProfile.attackSec/2.25);}
- else{for(const k of fields)assert(Math.abs(p[k]-normal[k]*7.5)<=4,k);assert.equal(p.attackSec,baseProfile.attackSec/2.25);}
+ if(tuned[d.id]){assert.deepEqual(fields.map(k=>p[k]),tuned[d.id]);}
+ else{for(const k of fields)assert(Math.abs(p[k]-normal[k]*7.5)<=4,k);}
+ assert.equal(p.attackSec,C.monsterAttackInterval);
  assert.equal(p.speed,baseProfile.speed*2);for(const k of ['level','reach','aggro'])assert.equal(p[k],baseProfile[k]);assert.equal(S.status(base(d.level-1),d.id),'locked');assert.equal(S.status(base(d.level),d.id),'available');}
 });
 test('the complete dungeon catalog has configured rewards',()=>{assert.equal(S.catalog.length,18);assert(S.catalog.every(d=>d.rewardConfigured));});

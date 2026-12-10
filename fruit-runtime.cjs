@@ -2,6 +2,7 @@
 // Server adapter. Only equipped server inventory selects rules; clients send a key.
 const A=require('./akuma-system.js'),P=require('./akuma-passives.js'),C=require('./character-system.js');
 const Policy=require('./combat-action-policy.js');
+const Balance=require('./combat-balance.js');
 const shortZoanSkills=new Set(['akuma_tori_albatroz','akuma_uma_uma','akuma_inu_dachshund']);
 // Authored body clips for remote observers. These fields never gate a hit,
 // movement or cooldown; the existing fruit systems continue to own combat.
@@ -49,7 +50,14 @@ function context(b,c,key,hooks={}){
   manualPath:c.manualPath,point:c.point,classId:c.classId,map:nav.map,haki:b.hakiRuntime?.active,armor:(m,magic)=>armor(m,magic,now),scaleHp:n=>{b.hp*=n;},view:{x:Math.max(0,Math.min(hero.x-480,nav.map.width-960)),y:Math.max(0,Math.min(hero.y-285,nav.map.height-570)),width:960,height:570},
   clear:(a,z)=>nav.projectileClear(a,z),walkable:p=>nav.walkable(p.x,p.y),path:(a,z)=>nav.path(a,z),move:(m,dx,dy)=>move(nav,m,dx,dy),
   damage:(m,power,mult,magic,pen,absolute)=>R.damage({...m,defense:armor(m,false,now),magicDefense:armor(m,true,now)},power,mult,magic,pen,absolute),
-  ...hooks,wear:c.actionWear,healArea:(point,radius,ratio)=>{if(distance(hero,point)<=radius&&nav.projectileClear(point,hero))hooks.heal?.(c.stats.maxHP*ratio,true);for(const a of c.allies||[])if(a.b.hp>0&&distance(a.hero,point)<=radius&&nav.projectileClear(point,a.hero))a.b.hp=Math.min(a.stats.maxHP,a.b.hp+a.stats.maxHP*ratio);},hit:(m,amount,flags)=>hooks.hit?.(m,amount,flags?.wear??c.actionWear),heal:ratio=>hooks.heal?.(c.stats.maxHP*ratio,true),cancelHero(){b.pending=null;b.skillJob=null;b.projectiles=[];if(c.manualPath)c.manualPath.length=0;for(const m of b.mobs)m.telegraph=null;},onSwap(){b.pending=null;if(c.manualPath)c.manualPath.length=0;}};
+  ...hooks,wear:c.actionWear,healArea:(point,radius,ratio)=>{
+   if(distance(hero,point)<=radius&&nav.projectileClear(point,hero))hooks.heal?.(c.stats.maxHP*ratio,true);
+   for(const a of c.allies||[])if(a.b.hp>0&&distance(a.hero,point)<=radius&&nav.projectileClear(point,a.hero)){
+    const amount=Balance.healingAmount(a.stats.maxHP*ratio,c,a.stats,{kind:'fruit',ignoreEfficiency:true}),before=a.b.hp;
+    a.b.hp=Math.min(a.stats.maxHP,a.b.hp+amount);
+    if(a.b.hp>before)c.pvp?.healed?.(a.b.hp-before,{reason:'fruit',targetId:a.id});
+   }
+  },hit:(m,amount,flags)=>hooks.hit?.(m,amount,flags?.wear??c.actionWear),heal:ratio=>hooks.heal?.(c.stats.maxHP*ratio,true),cancelHero(){b.pending=null;b.skillJob=null;b.projectiles=[];if(c.manualPath)c.manualPath.length=0;for(const m of b.mobs)m.telegraph=null;},onSwap(){b.pending=null;if(c.manualPath)c.manualPath.length=0;}};
 }
 function valid(b,c,key){
  const f=state(b,c),skill=A.activeSkill(f.id,key),ctx=context(b,c,key),target=ctx.target;
@@ -117,7 +125,7 @@ function tick(b,c,dt,hooks){
   }
  }
  f.effects.food=(f.effects.food||[]).filter(food=>{if(food.ready<=now&&distance(food,c.hero)<25){hooks.heal(c.stats.maxHP*.15,true);return false;}return true;});
- if(f.id==='akuma_tori_phoenix'){f.effects.phoenixElapsed=(f.effects.phoenixElapsed||0)+dt;if(f.effects.phoenixElapsed>=10){f.effects.phoenixElapsed-=10;const before=b.hp;b.hp=Math.min(c.stats.maxHP,b.hp+c.stats.maxHP*.1);if(b.hp>before)hooks.passiveHeal?.(b.hp-before);b.energy=Math.min(c.stats.maxEnergy,b.energy+c.stats.maxEnergy*.1);}}
+ if(f.id==='akuma_tori_phoenix'){f.effects.phoenixElapsed=(f.effects.phoenixElapsed||0)+dt;if(f.effects.phoenixElapsed>=10){f.effects.phoenixElapsed-=10;const before=b.hp,amount=Balance.healingAmount(c.stats.maxHP*.1,c,c.stats,{kind:'fruit',ignoreEfficiency:true});b.hp=Math.min(c.stats.maxHP,b.hp+amount);if(b.hp>before)hooks.passiveHeal?.(b.hp-before);b.energy=Math.min(c.stats.maxEnergy,b.energy+c.stats.maxEnergy*.1);}}
  const dash=f.effects.dash;if(dash){const amount=Math.min(dash.remaining,800*dt),moved=ctx.move(c.hero,dash.dx*amount,dash.dy*amount);dash.remaining-=amount;
   if(!dash.hit){const m=b.mobs.find(m=>live(m)&&distance(m,c.hero)<45&&ctx.clear(c.hero,m));if(m){dash.hit=true;hooks.hit(m,C.damage(ctx.stats,armor(m,false,now),{type:'physical',multiplier:.55}),dash.wear);ctx.move(m,dash.dx*45,dash.dy*45);}}
   if(dash.remaining<=0||moved<amount-.1)delete f.effects.dash;

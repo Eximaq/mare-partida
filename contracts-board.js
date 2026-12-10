@@ -62,20 +62,23 @@
       return result;
     }finally{claiming=false;}
   }
-  function stateLabel(status){return {claimed:'RECOMPENSA RECEBIDA',ready:'OBJETIVO CONCLUÍDO',ongoing:'EM ANDAMENTO',locked:'AGUARDA DESBLOQUEIO'}[status];}
+  function stateLabel(status){return {claimed:'Resgatado',ready:'Concluído',ongoing:'Em andamento',locked:'Bloqueado'}[status];}
   function card(row){
     return '<article class="contract-card" data-contract-id="'+E(row.id)+'" data-state="'+row.status+'"><div class="contract-card-head"><div class="contract-emblem">'+image(row.icon)+'</div><div><h3>'+E(row.title)+rowNotification(row)+'</h3><p>'+E(row.desc)+'</p></div></div><div class="contract-progress-row"><div class="contract-progress" role="progressbar" aria-label="Progresso de '+E(row.title)+'" aria-valuemin="0" aria-valuemax="'+row.target+'" aria-valuenow="'+row.current+'"><i style="width:'+(row.ratio*100)+'%"></i></div><b data-contract-count>'+number(row.current)+' / '+number(row.target)+'</b></div><div class="contract-card-foot"><div class="contract-rewards" aria-label="Recompensas">'+(Number.isFinite(row.gold)?'<span><img src="assets/ui/inventory-final/berry.png" alt="" draggable="false"><b>'+number(row.gold)+'</b> Berry</span>':'')+(Number.isFinite(row.xp)?'<span>'+image('xp')+'<b>'+number(row.xp)+'</b> XP</span>':'')+'</div><div class="contract-action">'+action(row)+'</div></div></article>';
   }
   function action(row){if(!row.activity&&/^(daily|weekly)-/.test(row.id))return '<span class="contract-state">'+stateLabel(row.status)+'</span>';return canClaimRow(row)?'<button type="button" class="contract-claim ui-button" data-claim="'+E(row.id)+'"'+(claiming?' disabled':'')+' aria-label="Resgatar recompensa de '+E(row.title)+'" title="Objetivo concluído · recompensa disponível">'+image('ready')+'<span>RESGATAR</span></button>':'<span class="contract-state">'+(row.claimed?image('received'):'')+stateLabel(row.status)+'</span>';}
   function claimAllLabel(count){return claiming?'Resgatando…':'Resgatar tudo'+(count?' ('+count+')':'');}
-  function listHeading(view,data){const count=claimable(data).length;return '<div class="adv-contract-heading"><div><h3>Contratos '+E(view.category.label.toLowerCase())+'</h3><small>'+view.rows.length+(view.rows.length===1?' contrato':' contratos')+'</small></div><button type="button" class="contract-claim ui-button" data-contract-claim-all title="Resgatar recompensas disponíveis em todas as abas" aria-busy="'+claiming+'"'+(claiming||data.blocked||!count?' disabled':'')+'>'+claimAllLabel(count)+'</button></div>';}
+  function help(){
+    return '<button type="button" class="hud-help-trigger" data-hud-help="contracts-help" aria-label="Sobre os contratos" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="contracts-help" data-hud-help-title="Contratos"><p>Resgatar tudo recolhe as recompensas disponíveis de todas as abas. O progresso e as recompensas de cada objetivo aparecem no cartão.</p><p>Os contratos diários reiniciam às 00h UTC; os semanais, na segunda-feira às 00h UTC. A recompensa final aparece apenas nas categorias que a oferecem.</p></template>';
+  }
+  function listHeading(view,data){const count=claimable(data).length;return '<div class="adv-contract-heading"><div><h3>Contratos '+E(view.category.label.toLowerCase())+help()+'</h3><small>'+view.rows.length+(view.rows.length===1?' contrato':' contratos')+'</small></div><button type="button" class="contract-claim ui-button" data-contract-claim-all title="Resgatar recompensas disponíveis em todas as abas" aria-busy="'+claiming+'"'+(claiming||data.blocked||!count?' disabled':'')+'>'+claimAllLabel(count)+'</button></div>';}
   function listHTML(view,data){return listHeading(view,data)+(view.rows.length?view.rows.map(card).join(''):'<div class="contracts-empty">'+(view.period==='monthly'?'<img class="contract-icon calendar-illustration" src="assets/ui/rebrand-adventure/contracts-calendar.png" alt="">':image(view.category.icon))+'<h3>Nenhum contrato '+(view.period==='weekly'?'semanal':view.period==='monthly'?'mensal':view.period==='journey'?'da jornada':'diário')+' disponível</h3><p>Volte mais tarde para consultar novos contratos.</p></div>');}
   function finalReward(view,data){
     const weekly=view.period==='weekly',daily=weekly?data.weekly:view.period==='daily'?data.daily:null;
-    if(!daily)return '<div class="contracts-final-slot">'+image('mystery')+'</div><div><h3>RECOMPENSA FINAL</h3><strong>A DEFINIR</strong></div>';
+    if(!daily)return '';
     const complete=cycleReady(daily);
     return '<div class="contracts-final-slot">'+image('xp-boost')+'</div><div><h3>'+(weekly?root.MareContracts.dailyRules.weeklyBoosts+'× ':'')+'BOOST DE XP (1h)'+(complete?pendingDot:'')+'</h3>'+
-      (daily.claimed?'<strong>RECOMPENSA RECEBIDA</strong>':complete?'<button class="contract-claim ui-button" type="button" data-claim="'+view.period+'-reward"'+(claiming||data.blocked?' disabled':'')+'>RESGATAR</button>':'<strong>Conclua os objetivos</strong>')+'<small>'+(weekly?'Reinício na segunda-feira, às 00h UTC':'Reinício às 00h UTC')+'</small></div>';
+      (daily.claimed?'<strong>RECOMPENSA RECEBIDA</strong>':complete?'<button class="contract-claim ui-button" type="button" data-claim="'+view.period+'-reward"'+(claiming||data.blocked?' disabled':'')+'>RESGATAR</button>':'<strong>Conclua os objetivos</strong>')+'</div>';
   }
   function render(data){
     const view=snapshot(data);
@@ -87,6 +90,7 @@
     const view=snapshot(data),list=board.querySelector('.contracts-list');
     const reward=finalReward(view,data),footer=board.querySelector('.contracts-final');
     if(footer.innerHTML!==reward)footer.innerHTML=reward;
+    if(footer.hidden!==!reward)footer.hidden=!reward;
     const layoutKey=JSON.stringify([view.period,view.rows.map(q=>[q.id,q.title,q.desc,q.target,q.gold,q.xp,q.icon])]);
     let state=cached.get(board);
     if(!state||state.key!==layoutKey){const sameInitial=!state&&board.dataset.contractPeriodView===view.period;
@@ -110,6 +114,7 @@
     if(title.textContent!==heading)title.textContent=heading;
     const total=board.querySelector('[data-contract-total]'),count=view.completed+' / '+view.total;
     if(total.textContent!==count)total.textContent=count;
+    root.MareHudHelp?.refresh(board);
     const bar=board.querySelector('[data-contract-total-bar]');if(bar.getAttribute('aria-valuenow')!==String(view.completed)||bar.getAttribute('aria-valuemax')!==String(view.total)){bar.setAttribute('aria-valuenow',view.completed);bar.setAttribute('aria-valuemax',view.total);bar.firstElementChild.style.width=(view.ratio*100)+'%';}
   }
   root.MareContractsBoard={periodConfig,snapshot,claimable,notificationIds,claimAll,render,refresh,get claiming(){return claiming;}};

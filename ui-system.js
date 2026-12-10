@@ -238,9 +238,47 @@
       history=false;returnLatest.hidden=true;
     }
     returnLatest.onclick=()=>{resetHistory();void refresh();};
+    let noticeOwner=null,patchId=null,announced=new Set(),toastTimer=0,noticeRoot=null,patchButton=null,alertBox=null;
+    function clearBroadcasts(){
+      clearTimeout(toastTimer);noticeRoot?.remove();noticeRoot=patchButton=alertBox=null;
+      noticeOwner=null;patchId=null;announced.clear();
+      document.querySelector('[data-captain-section="journal"]')?.classList.remove('has-staff-patch');
+    }
+    function displayBroadcasts(id,items){
+      if(noticeOwner!==id){if(noticeOwner)clearBroadcasts();noticeOwner=id;}
+      if(!items.length&&!patchId)return;
+      if(!noticeRoot){
+        noticeRoot=make('aside','staff-news');
+        noticeRoot.setAttribute('aria-label','Comunicados da equipe');
+        alertBox=make('div','staff-news-alert');alertBox.hidden=true;
+        alertBox.setAttribute('role','status');
+        patchButton=make('button','staff-news-button','Novo patch · Ver no Jornal');
+        patchButton.type='button';patchButton.hidden=true;
+        patchButton.onclick=()=>window.dispatchEvent(new CustomEvent('mare-open-patch'));
+        noticeRoot.append(alertBox,patchButton);document.body.append(noticeRoot);
+      }
+      const patch=items.find(x=>x.kind==='patch');
+      if(patch?.id!==patchId&&patch)window.MarePlayerHub?.invalidateJournal?.();
+      patchId=patch?.id??null;
+      patchButton.hidden=!patchId;
+      document.querySelector('[data-captain-section="journal"]')?.classList.toggle('has-staff-patch',!!patchId);
+      const fresh=items.filter(x=>x.kind==='alert'&&!announced.has(x.id));
+      announced=new Set(items.map(x=>x.id));
+      if(fresh.length){
+        clearTimeout(toastTimer);
+        alertBox.replaceChildren(make('strong','','Aviso da equipe'),make('span','',fresh[0].body));
+        const close=make('button','','×');close.type='button';close.setAttribute('aria-label','Fechar aviso');
+        close.onclick=()=>{alertBox.hidden=true;};alertBox.append(close);alertBox.hidden=false;
+        toastTimer=setTimeout(()=>{alertBox.hidden=true;},14000);
+      }
+    }
+    window.addEventListener('mare-patch-read',e=>{
+      if(patchId===e.detail&&noticeOwner===actor())displayBroadcasts(noticeOwner,[...announced].map(id=>({id})));
+    });
     let nextPreviewRead=0;
     async function refresh(){
       const id=actor(),current=active(),channel=current||'all',open=chat.classList.contains('hud-open');
+      if(noticeOwner&&id!==noticeOwner)clearBroadcasts();
       if(id!==owner||(current&&current!==shownChannel)){
         clear();retry=null;member=false;owner=id;shownChannel=current;nextPreviewRead=0;resetHistory();
         if(current)setup(current);
@@ -251,8 +289,9 @@
       nextPreviewRead=now+7500;
       reading=true;
       try{
-        const {messages,available,notices=[]}=await session.api(url(id,channel));
+        const {messages,available,notices=[],broadcasts=[]}=await session.api(url(id,channel));
         if(id!==actor())return;
+        displayBroadcasts(id,broadcasts);
         publicNotices=notices;showNotices();
         if(!current||current!==active())return;
         if(channel==='crew'){member=available===true;setup(channel);}
@@ -334,9 +373,11 @@
         retry=null;
         if(input.value.trim()===body){input.value='';selectedMentions.clear();}
         if(draftReply?.id===replyTo||String(draftReply?.id)===replyTo)setReply(null);
-        closeSuggestions();resetHistory();notice('');void refresh();
+        closeSuggestions();resetHistory();notice(/^\/(aviso|patch)\s/i.test(body)?'Comunicado publicado.':'');void refresh();
       }catch(error){
         if(id!==actor()||channel!==active())return;
+        if(error.code==='staff_forbidden'){notice('Apenas ADM e DEV podem enviar avisos.');return;}
+        if(/^\/(aviso|patch)\b/i.test(body)&&error.code==='invalid_request'){notice('Use o Geral, sem resposta ou menções. Exemplo de uso: /aviso Evento em 5 minutos.');return;}
         if(error.code==='crew_chat_membership_required'){member=false;clear();setup(channel);notice('Entre em uma tripulação para conversar.');}
         else if(error.code==='chat_reply_unavailable')notice('A mensagem original não está mais disponível.');
         else if(error.code==='chat_mention_unavailable')notice('Uma menção ficou indisponível. Selecione o personagem novamente.');
@@ -401,23 +442,18 @@
     action.append(document.getElementById('hakiQuickCast'));
     const controls=document.createElement('div');controls.className='journey-controls';
     controls.append(document.getElementById('autoToggle'));
-    const expedition=document.getElementById('floatingExpedition'),summary=journey.querySelector('.journey-content');
-    summary.classList.add('journey-summary');expedition.querySelector('.floating-title').after(summary);
+    const expedition=document.getElementById('floatingExpedition');
     expedition.setAttribute('role','dialog');expedition.setAttribute('aria-modal','false');
     const expeditionTitle=expedition.querySelector('.floating-title>span');expeditionTitle.id='expeditionWindowTitle';expeditionTitle.textContent='Expedição';expedition.setAttribute('aria-labelledby',expeditionTitle.id);
     journey.querySelector('.journey-heading').after(controls);
-    expedition.querySelector('.journey-footer').append(document.getElementById('huntRoute'));
+    expedition.querySelector('.expedition-actions').append(document.getElementById('huntRoute'));
     document.getElementById('journeyToggle').firstChild.textContent='';
     document.getElementById('journeyToggle').querySelector('span:not(.journey-chevron)').textContent='Expedição';
     const launcher=document.getElementById('journeyToggle');launcher.setAttribute('aria-keyshortcuts','O');launcher.setAttribute('aria-controls','floatingExpedition');launcher.setAttribute('aria-expanded','false');launcher.querySelector('.journey-chevron').textContent='O';
-    const reward=document.createElement('span');reward.className='journey-reward';reward.textContent='◆';reward.hidden=true;reward.setAttribute('aria-hidden','true');launcher.append(reward);
-    const rewardObserver=new MutationObserver(()=>{
-      const ready=document.getElementById('journeyAction').hasAttribute('data-claim')||document.getElementById('journeyProgress').textContent==='Baú disponível';
-      reward.hidden=!ready;launcher.setAttribute('aria-label',ready?'Expedição: recompensa disponível (O)':'Expedição (O)');
-    });
-    rewardObserver.observe(summary,{childList:true,subtree:true,attributes:true,attributeFilter:['data-claim']});
+    launcher.setAttribute('aria-label','Expedição (O)');
     const chat=document.getElementById('floatingChat'),log=document.getElementById('gameLog');
-    chat.querySelector('.floating-title>span').textContent='Canal do Porto';
+    chat.setAttribute('aria-label','Chat');
+    chat.querySelector('.floating-title>span').textContent='';
     const xpHeading=document.querySelector('#huntXpTracker .hunt-xp-top span');
     if(xpHeading){xpHeading.textContent='XP/h';xpHeading.title='Experiência por hora';}
     const tabBar=document.createElement('nav');tabBar.className='chat-tabs';tabBar.setAttribute('aria-label','Mensagens locais');
@@ -663,6 +699,10 @@
     const notices=document.getElementById('toastContainer')||noticeRoot,destination=top?.querySelector('.confirmation-card,.dialog,.ui-window')||fallback;
     if(notices)noticeRoot=notices;
     if(notices&&notices.parentElement!==destination)destination.append(notices);
+    const invites=app.querySelector('.incoming-activity-invites'),inviteHost=top?.id==='panelOverlay'?top:app;
+    // Invitations belong to the active HUD's focus scope. Keeping the tray as
+    // an app sibling made its visible Accept button inert behind every HUD.
+    if(invites&&invites.parentElement!==inviteHost){inviteHost.append(invites);invites.inert=false;}
     app.inert=document.getElementById('gameLoading')?.hidden===false||!!top&&(top.classList.contains('confirmation-overlay')||!app.contains(top));
     for(const child of app.children){
       const auxiliary=top?.id==='panelOverlay'&&child.id==='kaizokuGuide';
@@ -720,3 +760,4 @@
   if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();
   if(typeof module!=='undefined')module.exports=root.MareUI;
 })(globalThis);
+

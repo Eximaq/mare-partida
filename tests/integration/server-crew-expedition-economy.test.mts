@@ -167,7 +167,7 @@ test('migration replay preserves progress and late runtime provisioning can sett
     });
     assert.equal(result!.run!.materials,10);
     const before=(await pool.query('SELECT * FROM mare_game.crew_ship_materials WHERE crew_id=$1',[a.crewId])).rows;
-    const migration=await readFile(new URL('../../apps/game-server/migrations/0125_crew_expedition.sql',import.meta.url),'utf8');
+    const migration=await readFile(new URL('../../apps/game-server/migrations/0132_crew_expedition.sql',import.meta.url),'utf8');
     await pool.query(migration);await pool.query(migration);
     assert.deepEqual((await pool.query('SELECT * FROM mare_game.crew_ship_materials WHERE crew_id=$1',[a.crewId])).rows,before);
     const grants=(await pool.query("SELECT has_table_privilege($1,'mare_game.crew_expedition_runs','DELETE') can_delete,has_column_privilege($1,'mare_game.crew_expedition_runs','character_id','UPDATE') can_reassign",[role])).rows[0];
@@ -246,4 +246,95 @@ test('God Valley registration blocks expedition entry until cancellation and per
   await pool.query("UPDATE mare_game.god_valley_events SET state=jsonb_set(state,'{phase}','\"active\"') WHERE id=$1",[member.event_id]);
   assert.equal((await a.act('crew.expedition',{op:'advance',encounterId:run.id})).crewExpedition!.run!.status,'active');
   assert.equal((await a.act('crew.expedition',{op:'leave',encounterId:run.id})).crewExpedition!.run!.status,'abandoned');
+}));
+
+async function chroniclesParty(service:AuthService,pool:pg.Pool){
+  const a=await leader(service,pool,'Cap Cron'),b=await actor(service,pool,'Mar Cron');
+  await b.act('crew.join',{crewId:a.crewId});
+  await pool.query('UPDATE mare_game.character_progression SET level=40 WHERE character_id=ANY($1::uuid[])',[[a.id,b.id]]);
+  for(const who of [a,b])await pool.query('UPDATE mare_game.game_inventory SET inventory=inventory||$2::jsonb WHERE character_id=$1',
+    [who.id,JSON.stringify([{id:randomUUID(),def:262,level:1,plus:0,locked:false,obtainedAt:1,rarity:'legendary',qty:2}])]);
+  await a.act('party.create');await a.act('party.invite',{name:'Mar Cron'});
+  const invite=(await pool.query("SELECT id FROM mare_game.party_invites WHERE target_id=$1 AND status='pending'",[b.id])).rows[0];
+  await b.act('party.respond',{inviteId:invite.id,accept:true});
+  await service.onlineState(a.token,a.id);await service.onlineState(b.token,b.id);
+  return {a,b};
+}
+async function readyChronicles(pool:pg.Pool,a:Awaited<ReturnType<typeof actor>>,b:Awaited<ReturnType<typeof actor>>){
+  await a.act('chronicles.execute',{op:'prepare',guardianId:'benn-beckman'});
+  const room=(await pool.query("SELECT id,nonce FROM mare_game.chronicles_encounters WHERE leader_id=$1 AND status='preparing'",[a.id])).rows[0];
+  for(const who of [a,b])await who.act('chronicles.execute',{op:'ready',nonce:room.nonce,ready:true});
+  return room;
+}
+async function keysRemaining(pool:pg.Pool,ids:string[]){
+  return (await pool.query(`SELECT i.character_id,COALESCE(sum(CASE WHEN (item->>'def')::int=262 THEN COALESCE((item->>'qty')::int,1) ELSE 0 END),0)::int quantity
+    FROM mare_game.game_inventory i CROSS JOIN LATERAL jsonb_array_elements(i.inventory) item
+    WHERE i.character_id=ANY($1::uuid[]) GROUP BY i.character_id ORDER BY i.character_id`,[ids])).rows.map(row=>row.quantity);
+}
+async function legacyExpeditionDuringPreparation(pool:pg.Pool,b:Awaited<ReturnType<typeof actor>>,room:{id:string}){
+  // Recreate a pre-fix overlap without disabling receipt guards. This unconsumed
+  // preparation row is removed and restored only by the isolated admin fixture.
+  const member=(await pool.query('DELETE FROM mare_game.chronicles_members WHERE encounter_id=$1 AND character_id=$2 AND consumed_at IS NULL RETURNING *',[room.id,b.id])).rows[0];
+  assert.ok(member);
+  const begun=await b.act('crew.expedition',{op:'begin'});
+  await pool.query('INSERT INTO mare_game.chronicles_members(encounter_id,character_id,ready,control_epoch,last_seen) VALUES($1,$2,$3,$4,clock_timestamp())',
+    [room.id,b.id,member.ready,member.control_epoch]);
+  return begun.crewExpedition!.run!;
+}
+
+for(const status of ['preparing','active'] as const)test('Chronicles '+status+' reserves the member before expedition entry without spending a daily attempt',()=>authDatabase(async({service,pool})=>{
+  const {a,b}=await chroniclesParty(service,pool),room=await readyChronicles(pool,a,b);
+  if(status==='active')await a.act('chronicles.execute',{op:'start',nonce:room.nonce});
+  const before=(await service.characterState(b.token,b.id)).version,keys=await keysRemaining(pool,[a.id,b.id]);
+  await assert.rejects(b.act('crew.expedition',{op:'begin'}),{code:'chronicles_leave_required'});
+  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.crew_expedition_runs WHERE character_id=$1',[b.id])).rows[0].n,0);
+  assert.equal((await service.characterState(b.token,b.id)).version,before);
+  assert.deepEqual(await keysRemaining(pool,[a.id,b.id]),keys);
+  await b.act('chronicles.execute',{op:'leave'});
+  assert.equal((await b.act('crew.expedition',{op:'begin'})).crewExpedition!.run!.status,'active');
+}));
+
+test('Chronicles preparation cannot reserve a peer already fighting the Sea King',()=>authDatabase(async({service,pool})=>{
+  const {a,b}=await chroniclesParty(service,pool),begun=await b.act('crew.expedition',{op:'begin'}),run=begun.crewExpedition!.run!;
+  await assert.rejects(a.act('chronicles.execute',{op:'prepare',guardianId:'benn-beckman'}),{code:'chronicles_member_unavailable'});
+  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.chronicles_encounters')).rows[0].n,0);
+  assert.deepEqual(await keysRemaining(pool,[a.id,b.id]),[2,2]);
+  assert.equal((await pool.query('SELECT status FROM mare_game.crew_expedition_runs WHERE id=$1',[run.id])).rows[0].status,'active');
+  assert.equal((await pool.query('SELECT map_id FROM mare_game.character_world WHERE character_id=$1',[b.id])).rows[0].map_id,'lobby');
+  await b.act('crew.expedition',{op:'leave',encounterId:run.id});
+  await a.act('chronicles.execute',{op:'prepare',guardianId:'benn-beckman'});
+}));
+
+test('Chronicles start rechecks a ready peer expedition under its locks before consuming keys or moving anyone',()=>authDatabase(async({service,pool})=>{
+  const {a,b}=await chroniclesParty(service,pool),room=await readyChronicles(pool,a,b);
+  const run=await legacyExpeditionDuringPreparation(pool,b,room);
+  const versions=(await pool.query('SELECT id,state_version FROM mare_game.characters WHERE id=ANY($1::uuid[]) ORDER BY id',[[a.id,b.id]])).rows;
+  await assert.rejects(a.act('chronicles.execute',{op:'start',nonce:room.nonce}),{code:'chronicles_member_unavailable'});
+  assert.deepEqual((await pool.query('SELECT id,state_version FROM mare_game.characters WHERE id=ANY($1::uuid[]) ORDER BY id',[[a.id,b.id]])).rows,versions);
+  assert.deepEqual(await keysRemaining(pool,[a.id,b.id]),[2,2]);
+  assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.chronicles_members WHERE consumed_at IS NOT NULL')).rows[0].n,0);
+  assert.equal((await pool.query('SELECT status FROM mare_game.chronicles_encounters WHERE id=$1',[room.id])).rows[0].status,'preparing');
+  assert.equal((await pool.query('SELECT map_id FROM mare_game.character_world WHERE character_id=$1',[b.id])).rows[0].map_id,'lobby');
+  assert.equal((await pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[b.id])).rows[0].simulation.chroniclesInstanceId,undefined);
+  assert.equal((await b.act('crew.expedition',{op:'advance',encounterId:run.id})).crewExpedition!.run!.status,'active');
+  await b.act('crew.expedition',{op:'leave',encounterId:run.id});
+  await a.act('chronicles.execute',{op:'start',nonce:room.nonce});
+  assert.deepEqual(await keysRemaining(pool,[a.id,b.id]),[1,1]);
+}));
+
+test('Legacy active Chronicles membership does not strand expedition advance or leave',()=>authDatabase(async({service,pool})=>{
+  const {a,b}=await chroniclesParty(service,pool),room=await readyChronicles(pool,a,b);
+  const run=await legacyExpeditionDuringPreparation(pool,b,room);
+  // Materialize the historical double-active state using an actual Chronicles
+  // start, then restore the isolated attempt without changing any receipt.
+  await pool.query("UPDATE mare_game.crew_expedition_runs SET status='abandoned',completed_at=clock_timestamp() WHERE id=$1",[run.id]);
+  await a.act('chronicles.execute',{op:'start',nonce:room.nonce});
+  await pool.query("UPDATE mare_game.crew_expedition_runs SET status='active',completed_at=NULL WHERE id=$1",[run.id]);
+  assert.equal((await b.act('crew.expedition',{op:'advance',encounterId:run.id})).crewExpedition!.run!.status,'active');
+  const left=await b.act('crew.expedition',{op:'leave',encounterId:run.id});
+  assert.equal(left.crewExpedition!.run!.status,'abandoned');
+  assert.equal(left.crewExpedition!.run!.coins,0);
+  assert.equal((await pool.query('SELECT map_id FROM mare_game.character_world WHERE character_id=$1',[b.id])).rows[0].map_id,'santuario-poneglyphs');
+  assert.equal((await pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[b.id])).rows[0].simulation.chroniclesInstanceId,room.id);
+  assert.deepEqual(await keysRemaining(pool,[a.id,b.id]),[1,1]);
 }));

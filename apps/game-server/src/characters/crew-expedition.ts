@@ -11,6 +11,7 @@ import {readPublicProfileInputs} from './combat-inputs.js';
 import {publicOutfit} from './peer-appearance.js';
 import {crewMember,lockCrew} from './crew-store.js';
 import {crewExpeditionCoins,crewExpeditionPolicy,crewMaterialProfessions,type CrewMaterialProfession} from './crew-config.js';
+import {chroniclesMembership} from './chronicles-store.js';
 
 const require=createRequire(import.meta.url);
 const calendar=require('../../../../daily-login-system.js').calendar;
@@ -64,6 +65,7 @@ async function begin(c:PoolClient,id:string){
     throw new AuthFault(409,'crew_expedition_in_progress');
   if((await c.query('SELECT 1 FROM mare_game.crew_expedition_runs WHERE character_id=$1 AND day_key=$2::date',[id,day.dayKey])).rowCount)
     throw new AuthFault(409,'crew_expedition_daily_limit');
+  if(await chroniclesMembership(c,id))throw new AuthFault(409,'chronicles_leave_required');
   const member=await crewMember(c,id);
   if(!member)throw new AuthFault(409,'crew_not_joined');
   const crew=await lockCrew(c,member.crew_id);
