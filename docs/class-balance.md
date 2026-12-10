@@ -92,3 +92,5 @@ Os testes de comportamento cobrem também cura de aliados, Fênix, Mera, efeitos
 A política é incluída no pacote estático e na imagem do servidor. Não exige reset de atributos/equipamentos. A correção de navegação inclui uma migração restrita da assinatura de mundo, preservando posições, rotas, tempos, controles e retornos salvos do boss semanal. A publicação do Pages atualiza a demonstração estática; o jogo online só usa as novas regras após o servidor executar esta versão com as migrações aplicadas. O benchmark é uma ferramenta de desenvolvimento, sem rotas de administração ou acesso a contas reais.
 
 As medições e seus limites estão em [class-balance-evidence](class-balance-evidence/README.md), com agregados em CSV. As verificações da versão final também acompanham a descrição do PR.
+
+A atualização futura do servidor está detalhada em [PR-503-ATUALIZACAO-SERVIDOR.md](PR-503-ATUALIZACAO-SERVIDOR.md), conforme a instrução de manter este PR aberto e pendente.
