@@ -291,6 +291,12 @@ DO $$ BEGIN
   GRANT SELECT,INSERT ON mare_game.coliseu_opponent_halls TO mare_runtime;
   GRANT UPDATE(id,season_id,day,attempt,opponent_ids,created_at) ON mare_game.coliseu_opponent_halls TO mare_runtime;
  END IF;
+ IF to_regclass('mare_game.duel_matches') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.duel_matches,mare_game.duel_invites,mare_game.duel_members,mare_game.duel_consumptions TO mare_runtime;
+  GRANT UPDATE(state,tick_at,updated_at,ended_at) ON mare_game.duel_matches TO mare_runtime;
+  GRANT UPDATE(status,match_id) ON mare_game.duel_invites TO mare_runtime;
+  GRANT UPDATE(last_seen),DELETE ON mare_game.duel_members TO mare_runtime;
+ END IF;
 END $$;
 GRANT SELECT, INSERT, UPDATE, DELETE ON mare_game.lobby_channel_members TO mare_runtime;
 GRANT SELECT, INSERT ON mare_game.crew_chat_messages TO mare_runtime;

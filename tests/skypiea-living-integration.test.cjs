@@ -66,7 +66,7 @@ function fixture({living=true,mapId='skypiea-01'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(living)box.MareSkypieaLiving=renderer;
-  vm.createContext(box);
+  require('./helpers/game-pvp-context.cjs')(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{
     MareLateArchipelago:{has:()=>false},MareEniesLobby:{has:()=>false},
@@ -149,7 +149,7 @@ test('Skypiea scenery does not add a silhouette to an invisible or respawning he
 test('Skypiea foreground uses world coordinates before camera restore on every destination',()=>{
   for(const id of maps){
     const f=fixture({mapId:id}),b=f.box;
-    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
     b.sharedLobbyPlayers=()=>[];b.ambientWeather={draw(){}};b.camera.begin=c=>{c.save();c.translate(3,4);};
     b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255],id);
     f.ctx.fillStyle='#aabbcc';f.ctx.fillRect(0,0,1,1);
@@ -180,7 +180,7 @@ test('Skypiea keeps clock and motion preference consistent through ground, depth
     const covered=f.pixel(20,12);
     assert(covered[0]>100&&covered[1]>120&&covered[2]>200,'silhouette shares the paused pose');
     const b=f.box;
-    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
     b.sharedLobbyPlayers=()=>[];b.ambientWeather={draw(){}};b.camera.begin=c=>{c.save();c.translate(3,4);};
     f.ctx.clearRect(0,0,64,64);b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255]);
   }

@@ -4493,8 +4493,10 @@ body > #gameTooltip { font: 500 13px/1.35 var(--glass-type); }
 }
 .player-social-popover {
   position:fixed; z-index:2100; width:min(14rem, calc(100vw - 16px)); max-height:calc(100dvh - 16px);
-  overflow:auto; padding:7px; display:grid; gap:3px;
+  overflow:auto; padding:7px; display:grid; gap:3px; margin:0; inset:auto; box-sizing:border-box;
 }
+[data-player-menu-id] { cursor:context-menu; }
+[data-player-menu-id]:focus-visible { outline:2px solid var(--glass-gold,#e5bd70); outline-offset:3px; }
 .player-social-heading { color:#f3d799; padding:6px 7px; overflow-wrap:anywhere; }
 .player-social-popover > small { padding:4px 7px; color:#ecc7a3; }
 .player-social-popover > small:empty { display:none; }

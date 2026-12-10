@@ -1,4 +1,5 @@
 'use strict';
+const installGamePvp=require('./helpers/game-pvp-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const gameSource=fs.readFileSync(require.resolve('../game.js'),'utf8');
 const renderer=require('../visual-completo-renderer.js'),visuals=require('../visual-completo.js');
@@ -11,7 +12,7 @@ test('local Coby self skills keep the real class index, direction, clock and inv
   scene:'hunt',ONLINE_GAME:null,MareVisualCompletoRenderer:renderer,MareVisualCompleto:visuals,MareSpriteCombatV2:{hurtProgress:()=>null},fruitPunchPose:()=>null,
   classCombat:{basicAction:()=> 'attack'},combatDirection:()=> 'east',lobby96:{draw(_ctx,_player,options){return options;}},
   itemBase:item=>item.definition,hasEquipped:()=>false,escapeHTML:String,itemIcon:()=>'',BAG_CAPACITY:120};
- vm.createContext(box);vm.runInContext(['presentClassSkill','drawPaperDoll','visualItemDetail'].map(declaration).join('\n'),box);
+ installGamePvp(box);vm.runInContext(['presentClassSkill','drawPaperDoll','visualItemDetail'].map(declaration).join('\n'),box);
  box.presentClassSkill(1,{type:'blessing'},null,.7);box.world.time=10.2;
  const expected=box.session.classSkillPose;
  assert.ok(expected,'self skill has a cosmetic presentation even without a combat controller');
@@ -27,10 +28,10 @@ test('local Coby self skills keep the real class index, direction, clock and inv
 
 test('remote Coby self casts use the replicated skill index instead of falling back to idle',()=>{
  const draws=[],ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){}};
- const box={ctx,isGodValleyCombat:()=>false,MareVisualCompletoRenderer:renderer,MareAkuma:{byId:()=>null},MareSpriteCombatV2:{fruits:{}},MareSpriteCombatV2Data:{},world:{time:4},scene:'lobby',mapKey:()=> 'lobby',
+ const box={ctx,MareVisualCompletoRenderer:renderer,MareAkuma:{byId:()=>null},MareSpriteCombatV2:{fruits:{}},MareSpriteCombatV2Data:{},world:{time:4},scene:'lobby',mapKey:()=> 'lobby',
   lobby96:{stepWalk:()=>({moving:false,time:0}),drawPeer(_ctx,_peer,opts){draws.push(opts);return true;}},
   MareHakiArt:{presentation:()=>null,drawBack(){},draw(){}},MareFruitBodyAura:{draw(){}},MareMapPlayerHud:{draw(){}},mapPlayerIdentity:()=>({}),reducedFX:false};
- vm.createContext(box);vm.runInContext(declaration('drawSharedLobbyPlayer'),box);
+ installGamePvp(box);vm.runInContext(declaration('drawSharedLobbyPlayer'),box);
  const peer={...actor(),x:10,y:20,direction:'south',gait:{},attackTimeline:{},sampledAttack:{elapsed:.2,duration:.7,self:true,skillIndex:1,direction:'north'},hakiVisualAge:0};
  box.drawSharedLobbyPlayer(peer);
  assert.equal(draws.length,1);assert.equal(draws[0].action,'skill');assert.equal(draws[0].skillIndex,1);assert.equal(draws[0].direction,'north');

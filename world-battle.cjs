@@ -270,6 +270,9 @@ function upgradeBalance(b){
  // Forge transfer and XP trading restrictions keep the deployed 4ee12b77
  // encounter intact, including pending attacks, timers and reward receipts.
  if(b.rulesHash==='93adc3f46d2b5e0909b78a3bddf082e22e5be537a98270e024721cff9d9eae4a'){b.rulesHash=rulesHash;return;}
+ // Manual duels reuse the deployed attack pipeline and confirmed visual events.
+ // Preserve the exact equipment-set/profession main state, including receipts.
+ if(b.rulesHash==='c1995229603f9d71f6dbb157d8533b99213562f212caf4af14b7dcd57c6c5345'){b.rulesHash=rulesHash;return;}
  // Utilities only expands storage. Resume the exact deployed predecessor,
  // preserving targets, pending attacks, cooldowns, health and reward progress.
  if(b.rulesHash==='bb95eb82d119e7e836007932c8aee691a0d26f1fb46faee590dd1013be5cfedd'){b.rulesHash=rulesHash;return;}
@@ -507,6 +510,26 @@ function pendingWearIds(b){
  const confirmed=new Set(b.wearConfirmed||[]);
  return new Set(activeWearActions(b).filter(action=>!confirmed.has(action.id)).flatMap(action=>action.ids));
 }
+function beginBasicAttack(b,c,m,stats){
+ const now=c.now,hero=c.hero,duration=attributes.basicAttackInterval(stats.speed);
+ b.nextBasicAt=now+1000/attributes.maxBasicAttacks;face(hero,m);
+ const clip=b.fruit?.transformed?zoan.attackTiming(b.fruit.id,hero.direction):null;
+ const ratio=clip?(clip.hitFrameRatio??(clip.impact_frame??Math.floor(clip.frames*.45))/clip.frames):.5;
+ b.pending={targetId:m.id,remaining:duration*ratio,wear:startWear(c)};
+ b.actionLockUntil=now+duration*1000;hero.moving=0;b.attackClock=duration;
+ b.pending.attackSeq=event(b,'attack',{id:m.id,duration,startedAt:now,direction:hero.direction,impactRatio:ratio});
+ return true;
+}
+// An explicit attack uses the same wind-up, pose and impact as automatic PvE,
+// but never enables target acquisition, movement or a repeating attack loop.
+function attack(b,c){
+ const now=c.now,stats=combatStats(b,c),m=target(b),effects=b.fruit?.effects;
+ if(!Number.isFinite(now)||!m||!b.area||b.hp<=0||b.respawn>0||b.pending||b.skillJob||b.fruit?.job||
+  effects?.action||effects?.dash||effects?.jikiCharge||effects?.genie||c.hero.talentControl?.remaining>0||
+  b.weeklyFrozenUntil>now||(b.actionLockUntil||0)>now||b.attackClock>0||now<(b.nextBasicAt??0)||
+  distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m))return false;
+ return beginBasicAttack(b,c,m,stats);
+}
 function skill(b,index,c){
  const g=talents.game(b,c),stats=combatStats(b,c,c.runtime),s=classSkill(c.classId,index,c),cost=U.selected(g)==='archmage'?0:(s?.cost||0)*(1-(stats.energyEfficiency||0)),m=target(b),self=['guard','heal','blessing'].includes(s?.type);
  if(b.pending||(b.actionLockUntil||0)>(c.now??0)||b.fruit?.effects.genie||b.fruit?.effects.jikiCharge||b.fruit?.transformed||!s||!b.area||b.hp<=0||c.hero.talentControl?.remaining>0||b.skillJob||b.cooldowns[index]>0||b.energy<cost)return false;
@@ -609,6 +632,11 @@ function step(b,c){
   if(m.hp<=0)kill(m,now);return amount;
  }
  function contact(passive,m){if(passive.heal>0)heal(passive.heal,false,'lifesteal');if(passive.gold>0)talentSteals.push({spawnId:m.id,amount:passive.gold});}
+ function secondaryProjectile(from,m,amount){
+  const attackSeq=b.seq+1,visual={attackSeq,source:'talent'};
+  b.projectiles.push(vfx.projectile('gunner',from,m.id,{damage:amount,secondary:true,origin:{x:from.x,y:from.y},visual}));
+  event(b,'projectile',{id:m.id,kind:'gunner',x:from.x,y:from.y,at:now,...visual});
+ }
  function actions(list){
   for(const action of list){
    if(action.delay>0){rt.ultimate.delayed.push(action);continue;}
@@ -617,7 +645,7 @@ function step(b,c){
    if(!live(action.target)||b.hp<=0)continue;
    if(!clear(action.from||hero,action.target))continue;
    const amount=['artillery','empathy'].includes(action.kind)?characters.damage({...stats,elemental:action.amount},action.target.empRemaining>0?0:(action.target.magicDefense??action.target.defense),{type:'elemental'}):action.amount;
-   if(action.from){b.projectiles.push(vfx.projectile('gunner',action.from,action.target.id,{damage:amount,secondary:true,origin:action.from}));continue;}
+   if(action.from){secondaryProjectile(action.from,action.target,amount);continue;}
    const actual=land(action.target,amount,now,0,null,undefined,undefined,action.ownerId);
    if(action.kind==='clone')contact(TC.afterHit(g,rt,{target:action.target,...action.contact,damage:actual,contactScale:.5,fromClone:true,random:rng,actorId:chroniclesActorId}),action.target);
   }
@@ -627,7 +655,7 @@ function step(b,c){
   const actual=land(m,amount,now,slow,meta?.wear,meta? !meta.magic:undefined,meta?.visual);if(!actual||!meta)return;
   const hitStats=meta.stats,passive=TC.afterHit(g,rt,{target:m,...meta,damage:actual,offensiveDamage,random:rng,actorId:chroniclesActorId});contact(passive,m);
   actions(U.after(g,rt.ultimate,{target:m,hero,...meta,damage:offensiveDamage,enemies:enemies(),clear,random:rng,actorId:chroniclesActorId}));
-  if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))b.projectiles.push(vfx.projectile('gunner',m,other.id,{damage:offensiveDamage*.5,secondary:true,origin:{x:m.x,y:m.y}}));
+  if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))secondaryProjectile(m,other,offensiveDamage*.5);
  }
  function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null,attackSeq,skillIndex){
   if(!live(m)||b.hp<=0||distance(hero,m)>stats.range+(area?125:1+classBalance.impactTolerance(c))||!clear(hero,m))return;
@@ -737,16 +765,19 @@ function step(b,c){
    }
   }}
   if(b.skillJob)b.skillJob.remaining=(b.skillJob.remaining||0)-dt;
-  if(b.skillJob&&b.skillJob.remaining<=0&&b.hp>0){const job=b.skillJob;b.skillJob=null;const s=classSkill(classId,job.index,c),t=b.mobs.find(m=>m.id===job.targetId);
-   if(s.type==='guard'){b.guard=7;heal(Math.round(stats.maxHP*(classId==='cyborg'?.12:.18)+stats.healing*.25),false,'skill',{kind:'guard'});}
+  if(b.skillJob&&b.skillJob.remaining<=0&&b.hp>0){const job=b.skillJob;b.skillJob=null;const s=classSkill(classId,job.index,c),t=b.mobs.find(m=>m.id===job.targetId);let selfEffect=false;
+   if(s.type==='guard'){b.guard=7;heal(Math.round(stats.maxHP*(classId==='cyborg'?.12:.18)+stats.healing*.25),false,'skill',{kind:'guard'});selfEffect=true;}
    if(s.type==='heal'){
     const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(hero,a.hero)<=180&&clear(hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
     const amount=classBalance.restoration(stats,c);
     if(ally&&ally.b.hp/ally.stats.maxHP<b.hp/stats.maxHP){const before=ally.b.hp;ally.b.hp=Math.min(ally.stats.maxHP,ally.b.hp+classBalance.healingAmount(amount,c,ally.stats,{kind:'class-heal'}));if(ally.b.hp>before)c.pvp?.healed?.(ally.b.hp-before,{reason:'skill',targetId:ally.id});}
-    else heal(amount,false,'skill',{kind:'class-heal'});
+    else {const before=b.hp;heal(amount,false,'skill',{kind:'class-heal'});selfEffect=b.hp>before;}
     if(classId==='healer'&&!classBalance.isPvp(c)&&live(t))hit(t,classBalance.rules.healerPveStrike,'elemental',now,false,0,false,job.wear,job.attackSeq,job.index);
    }
-   if(s.type==='blessing'){b.guard=8;b.blessing=8;}
+   if(s.type==='blessing'){b.guard=8;b.blessing=8;selfEffect=true;}
+   // Remote presentation follows confirmed resolution, never the accepted
+   // wind-up: interrupted healing/shielding must not display a false effect.
+   if(selfEffect&&typeof c.shared?.actorId==='string')event(b,'skillEffect',{at:now,id:c.shared.actorId,attackSeq:job.attackSeq,skillIndex:job.index,source:'class'});
    if(s.type==='strike')hit(t,s.multiplier,s.damageType||type,now,false,0,false,job.wear,job.attackSeq,job.index);
    if(s.type==='area'&&live(t))for(const other of b.mobs.filter(live))if(distance(t,other)<125)hit(other,s.multiplier||1.55,s.damageType||type,now,true,s.element==='lightning'?4.5:0,false,job.wear,job.attackSeq,job.index);
    if(s.type==='taunt'){b.guard=Math.max(b.guard,4);for(const other of b.mobs.filter(live))if(distance(hero,other)<=stats.range+125&&clear(hero,other)){
@@ -757,7 +788,7 @@ function step(b,c){
     hit(other,s.multiplier,type,now,true,0,false,job.wear,job.attackSeq,job.index);
    }}
   }
-  for(const p of b.projectiles){const t=b.mobs.find(m=>m.id===p.targetId);vfx.step(p,dt,{target:t,origin:p.origin||hero,clear,valid:()=>b.hp>0&&live(t),onHit:()=>p.secondary?land(t,p.damage,now,p.slow):landed(t,p.damage,p.slow,p.contact)});}
+  for(const p of b.projectiles){const t=b.mobs.find(m=>m.id===p.targetId);vfx.step(p,dt,{target:t,origin:p.origin||hero,clear,valid:()=>b.hp>0&&live(t),onHit:()=>p.secondary?land(t,p.damage,now,p.slow,null,undefined,p.visual):landed(t,p.damage,p.slow,p.contact)});}
   b.projectiles=b.projectiles.filter(p=>p.phase!=='done');if(b.projectiles.length>1024)throw Error('battle_projectile_limit');
   for(const enemy of b.mobs.filter(m=>m.alive)){
    if(b.weeklyBossInstanceId&&enemy.source==='weekly-boss'||b.chroniclesInstanceId&&enemy.source==='chronicles')continue;
@@ -836,4 +867,4 @@ function step(b,c){
  talents.save(b,rt);return {kills,hero,potionsUsed,manaPotionsUsed,talentSteals};
 }
 function fruitCast(b,key,c){const accepted=fruits.cast(b,key,{...c,stats:combatStats(b,c),beginActionWear:()=>startWear(c),recordPose:pose=>event(b,'fruitPose',pose)});if(accepted)resetBasicCadence(b);return accepted;}
-module.exports={applyBattlePotion,pendingWearIds,balanceVersion,previousBalanceHash,previousHuntProgressionHash,populate,fruitCast,fruitTransform:fruits.transform,resetFruit:fruits.reset,hakiGame,resetHaki,hakiCast,hakiToggle,combatStats,enterDungeon,enterPrison,prisonCatalog,worldMonsterCatalog,create,step,skill,cancel,changeArea,upgradeBalance,upgradeHuntProfiles,reanchorSkypieaMobs,reanchorLoguetownMobs,reanchorArlongMobs,reanchorBaratieMobs,reanchorSyrupMobs,reanchorRareMobs,reanchorDawnMobs,reanchorConchasMobs,reanchorOrangeMobs,reanchorAlabastaMobs,reanchorAlubarnaMobs,reanchorMarinefordMobs,disengage:behavior.disengage,rulesHash,catalog,hunt,talentStats:talents.stats};
+module.exports={attack,applyBattlePotion,pendingWearIds,balanceVersion,previousBalanceHash,previousHuntProgressionHash,populate,fruitCast,fruitTransform:fruits.transform,resetFruit:fruits.reset,hakiGame,resetHaki,hakiCast,hakiToggle,combatStats,enterDungeon,enterPrison,prisonCatalog,worldMonsterCatalog,create,step,skill,cancel,changeArea,upgradeBalance,upgradeHuntProfiles,reanchorSkypieaMobs,reanchorLoguetownMobs,reanchorArlongMobs,reanchorBaratieMobs,reanchorSyrupMobs,reanchorRareMobs,reanchorDawnMobs,reanchorConchasMobs,reanchorOrangeMobs,reanchorAlabastaMobs,reanchorAlubarnaMobs,reanchorMarinefordMobs,disengage:behavior.disengage,rulesHash,catalog,hunt,talentStats:talents.stats};
