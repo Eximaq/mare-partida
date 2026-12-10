@@ -159,7 +159,6 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
-      MARE_QA_ROOT: ${{ runner.temp }}/character-services-daily
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -222,6 +221,7 @@ jobs:
       - name: Exercise desktop and narrow layouts
         env:
           NODE_PATH: ${{ runner.temp }}/character-services-browser/node_modules
+          MARE_QA_ROOT: ${{ runner.temp }}/character-services-daily
         run: |
           MARE_QA_DIR="$MARE_QA_ROOT/nickname" node tests/character-rename-browser.cjs
           MARE_QA_DIR="$MARE_QA_ROOT/gunner" node tests/gunner-talents-browser.cjs
