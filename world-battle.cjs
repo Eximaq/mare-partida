@@ -254,6 +254,8 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Persistent PvP selection preserves the already published live simulation.
+ if(b.rulesHash==='0e82b0547b4581f8b582a3b708b724643bca8ed544f927877df19a14f377e3ce'){b.rulesHash=rulesHash;return;}
  // Exact current main and the published manual-duel branch keep their live
  // resources and pending actions when receiving the realtime PvP adapters.
  if(['f714d6ebd9c37b9767839c0c98268559a611824e888501282342bd7ca9ac3518',
@@ -747,19 +749,19 @@ function step(b,c){
    }
   }
   if(b.auto&&b.hp>0&&b.area&&!fruitBusy){
-   if(!m){m=b.mobs.filter(m=>live(m)&&!(b.unreachableUntil?.[m.id]>now)).sort((a,z)=>distance(hero,a)-distance(hero,z))[0];b.targetId=m?.id??null;}
+   if(!m&&!c.pvp?.lockTarget){m=b.mobs.filter(m=>live(m)&&!(b.unreachableUntil?.[m.id]>now)).sort((a,z)=>distance(hero,a)-distance(hero,z))[0];b.targetId=m?.id??null;}
    const actionLocked=!!(b.pending||b.skillJob||b.fruit?.job||(b.actionLockUntil||0)>now);
    const positioned=!!m&&c.pvp?.position?.({battle:b,hero,target:m,stats,nav,now,dt,actionLocked})===true;
    const warningDanger=(w,p)=>Array.isArray(w.shapes)?w.shapes.some(shape=>require('./chronicles-battle.cjs').contains(shape,p)):hunt.danger(w,p);
    const warnings=b.mobs.filter(live).map(m=>m.telegraph).filter(Boolean),danger=warnings.some(w=>warningDanger(w,hero));
    if(!positioned&&!actionLocked&&danger){let goal;for(const r of [90,170,240]){for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:hero.x+Math.cos(a)*r,y:hero.y+Math.sin(a)*r};if(nav.walkable(p.x,p.y)&&!warnings.some(w=>warningDanger(w,p))){goal=p;break;}}if(goal)break;}if(goal)move(hero,goal,stats.huntSpeed,dt,nav);}
-   else if(!positioned&&m&&!actionLocked&&(distance(hero,m)>stats.range-8||!clear(hero,m))){
+   else if(!positioned&&m&&!actionLocked&&(!c.pvp?.lockTarget||!(b.unreachableUntil?.[m.id]>now))&&(distance(hero,m)>stats.range-8||!clear(hero,m))){
     if(b.autoRoute?.target!==m.id||distance(b.autoRoute.goal,m)>20||!b.autoRoute.path.length)b.autoRoute={target:m.id,goal:{x:m.x,y:m.y},path:nav.path(hero,m)};
     const {path}=b.autoRoute,previous={x:hero.x,y:hero.y};
     if(path.length&&!(b.weeklyFrozenUntil>now))nav.follow(hero,path,stats.huntSpeed,dt);
     hero.moving=distance(previous,hero)>.01?1:0;
     if(hero.moving)face(hero,{x:hero.x*2-previous.x,y:hero.y*2-previous.y});
-    else{b.autoRoute=null;b.unreachableUntil??={};for(const id of Object.keys(b.unreachableUntil))if(b.unreachableUntil[id]<=now)delete b.unreachableUntil[id];b.unreachableUntil[m.id]=now+5000;b.targetId=null;m=null;}
+    else{b.autoRoute=null;b.unreachableUntil??={};for(const id of Object.keys(b.unreachableUntil))if(b.unreachableUntil[id]<=now)delete b.unreachableUntil[id];b.unreachableUntil[m.id]=now+5000;if(!c.pvp?.lockTarget)b.targetId=null;m=null;}
    }
    else if(!positioned&&m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<classBalance.kiteDistance(stats,m,c)){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
    if(m&&!actionLocked&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){

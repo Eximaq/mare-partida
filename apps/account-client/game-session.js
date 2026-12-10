@@ -243,8 +243,9 @@
     if(action==='battle.auto')return keys==='enabled'&&typeof p.enabled==='boolean';
     if(action==='battle.target')return keys==='targetId'&&(p.targetId===null||typeof p.targetId==='string'&&/^[a-f0-9-]{36}$/.test(p.targetId));
     if(action==='battle.skill')return keys==='index'&&Number.isInteger(p.index)&&p.index>=0&&p.index<=1;
-    if(['world.initialize','world.stop','world.return'].includes(action))return keys==='';
-    if(action==='world.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
+    if(['world.initialize','world.return'].includes(action))return keys==='';
+    if(action==='world.stop')return keys===''||keys==='targetId'&&(p.targetId===null||socialId(p.targetId));
+    if(action==='world.move')return (keys==='x,y'||keys==='targetId,x,y'&&(p.targetId===null||socialId(p.targetId)))&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
     if(action==='world.travel')return keys==='islandId'&&typeof p.islandId==='string'&&/^[a-z0-9-]{1,40}$/.test(p.islandId);
     if(['items.initialize','items.buy-coby','items.buy-transfer-medal'].includes(action))return keys==='';
     if(action==='attributes.build')return keys==='automatic,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&typeof p.automatic==='boolean';

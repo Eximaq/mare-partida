@@ -19,7 +19,7 @@
   } else {
     void loading?.prepare();
   }
-  let onlineWorldFrame=null,onlineMoveKeys='',onlineNextMove=0,onlineMoveWorking=false,onlinePvpMovement=null,onlinePvpInputSeq=0;
+  let onlineWorldFrame=null,onlineMoveKeys='',onlineNextMove=0,onlineMoveWorking=false,onlinePvpMovement=null,onlinePvpInputSeq=0,onlinePvpSelection=null;
   let onlineUI=null,onlineAttackWorking=false,onlineEncounterId=null,onlineInventoryStamp=null,inventoryProjection=null,inventoryViewKey=null;
   const classCombat=MareCombatRegistry.create({sprites:MareFactionSprites,animation:MareCombatAnimation,loadVisuals:false});
   const DEV_ACTIVE=!ONLINE_GAME&&MareDev.active(location.search);
@@ -2390,6 +2390,14 @@
       :MareOnlineGameUI.godValleyPresentation(data.online,data.character.id,data.character.factionId);
     return !!view?.targets.some(target=>target.id===payload.targetId);
   }
+  function syncOnlinePvpSelection(){
+    const context=onlinePvpMovementContext(),battle=ONLINE_GAME?.data?.online?.battle;
+    if(onlinePvpSelection&&(onlinePvpSelection.context!==context||!onlinePvpTargetValid('battle.target',{targetId:onlinePvpSelection.id})||
+      onlinePvpSelection.accepted&&onlinePvpSelection.snapshot!==battle))onlinePvpSelection=null;
+    if(!context){if(isOnlinePvpCombat())world.target=null;return;}
+    const id=onlinePvpSelection?onlinePvpSelection.id:battle.targetId;
+    world.target=id&&onlinePvpTargetValid('battle.target',{targetId:id})?world.mobs?.find(target=>target.id===id&&target.alive&&!target.returning)||null:null;
+  }
   function onlinePvpPredictionBlocked(){
     const effects=ONLINE_GAME?.data?.online?.battle?.fruit?.effects,hero=world.hero,now=Date.now();
     return !onlinePvpMovementContext()||!!(effects?.action||effects?.dash||effects?.jikiCharge||
@@ -2398,11 +2406,21 @@
   }
   function flushOnlinePvpMovement(){
     if(!onlinePvpMovement)return;
-    if(onlinePvpMovement.context!==onlinePvpMovementContext()||!onlinePvpTargetValid(onlinePvpMovement.action,onlinePvpMovement.payload)){
+    if(onlinePvpMovement.context!==onlinePvpMovementContext()){
       onlinePvpMovement.presentation?.cancelPrediction?.(performance.now());onlinePvpMovement=null;return;
     }
     if(onlineMoveWorking||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
+    syncOnlinePvpSelection();
+    if(!onlinePvpTargetValid(onlinePvpMovement.action,onlinePvpMovement.payload)){
+      onlinePvpMovement.presentation?.cancelPrediction?.(performance.now());onlinePvpMovement=null;return;
+    }
     const intent=onlinePvpMovement;onlinePvpMovement=null;
+    // A destination can replace an unsent attack without losing selection.
+    // Piggyback only that unconfirmed target, with no extra network round trip.
+    if(['world.move','world.stop'].includes(intent.action)&&onlinePvpSelection&&!onlinePvpSelection.accepted&&
+      ONLINE_GAME.data.online.battle.targetId!==onlinePvpSelection.id){
+      intent.payload.targetId=onlinePvpSelection.id;intent.selection=onlinePvpSelection;
+    }
     return sendOnlineWorldCommand(intent.action,intent.payload,intent.close,intent);
   }
   async function onlineWorldCommand(action,payload={},close=false){
@@ -2410,11 +2428,15 @@
       const context=onlinePvpMovementContext();if(!context){onlinePvpMovement=null;return;}
       if(!onlinePvpTargetValid(action,payload))return;
       // One slot for the latest destination or opponent, never a backlog of
-      // clicks. A new ground click cancels an unsent chase and vice versa.
+      // clicks. Ground input cancels pursuit while preserving the chosen target.
       // The session assigns its version and request ID only when sent.
       const presentation=onlineWorldFrame?.presentation,token=++onlinePvpInputSeq;
       onlinePvpMovement={context,action,payload:{...payload},close,retry:0,presentation,token};
-      world.target=payload.targetId?world.mobs?.find(target=>target.id===payload.targetId)||null:null;
+      if(action==='battle.target'||action==='duel.execute'){
+        onlinePvpSelection={context,id:payload.targetId??null,accepted:false,snapshot:null};
+        onlinePvpMovement.selection=onlinePvpSelection;
+      }
+      syncOnlinePvpSelection();
       if(payload.targetId){lobbyAction=null;lobbyDestination=null;}
       if(action==='world.move'||action==='world.stop')presentation?.predict?.(action==='world.move'?payload:null,performance.now(),{
         token,speed:getDerived().moveSpeed,blocked:onlinePvpPredictionBlocked()});
@@ -2428,7 +2450,11 @@
   }
   async function sendOnlineWorldCommand(action,payload,close,intent=null){
     onlineMoveWorking=true;
-    try{await ONLINE_GAME.command(action,payload);intent?.presentation?.settlePrediction?.(intent.token,performance.now(),{accepted:true});if(close)closePanel();}
+    try{
+      await ONLINE_GAME.command(action,payload);
+      if(intent?.selection&&onlinePvpSelection===intent.selection){onlinePvpSelection.accepted=true;onlinePvpSelection.snapshot=ONLINE_GAME.data?.online?.battle;}
+      intent?.presentation?.settlePrediction?.(intent.token,performance.now(),{accepted:true});if(close)closePanel();
+    }
     catch(error){
       // The session has already reloaded the conflicting version. Retry a
       // still-valid movement once, with a fresh receipt; newer input wins.
@@ -2436,10 +2462,11 @@
         if(!onlinePvpMovement)onlinePvpMovement={...intent,retry:1};
         return;
       }
+      if(intent?.selection&&onlinePvpSelection===intent.selection&&(!onlinePvpMovement||!['world.move','world.stop'].includes(onlinePvpMovement.action)))onlinePvpSelection=null;
       intent?.presentation?.settlePrediction?.(intent.token,performance.now(),{accepted:false});
       if(!onlinePvpMovement){lobbyAction=null;lobbyDestination=null;}onlineUI?.error(error);
     }
-    finally{onlineMoveWorking=false;void flushOnlinePvpMovement();}
+    finally{onlineMoveWorking=false;syncOnlinePvpSelection();void flushOnlinePvpMovement();}
   }
   function syncOnlineWorld(){
     const w=ONLINE_GAME.data?.online.world;if(!w)return;
@@ -2577,7 +2604,8 @@
       const actor=Object.assign(old||{},{...MareOnlineGameUI.fruitTimeline(m,b.fruit?.time,world.time),emberElapsed:visualClock||0,x:old?.alive===m.alive?old.x:pose.x,y:old?.alive===m.alive?old.y:pose.y,source:m.source||'world',name:b.prison||b.dungeon||b.weeklyBossInstanceId||b.godValleyInstanceId||b.duelInstanceId||b.chroniclesInstanceId?m.name:m.type==='boss'?MareHunt.get(b.area)?.boss:skin?.name||monsterTypes[m.type]?.name,skin:skin?.id,hit:old?.alive===m.alive?old.hit||0:0,onlinePresentation:presentation});
       if(m.source==='weekly-boss'&&!m.weeklyAdmiralVersion&&!m.type.startsWith('daily-'))globalThis.KaizokuAkainuArt?.observe(actor,oldHp);return actor;
     });
-    world.target=world.mobs.find(m=>m.id===b.targetId&&m.alive&&!m.returning)||null;
+    if(isOnlinePvpCombat())syncOnlinePvpSelection();
+    else world.target=world.mobs.find(m=>m.id===b.targetId&&m.alive&&!m.returning)||null;
     session.talents={...MareTalentCombat.create(),...(b.talents?structuredClone(b.talents):{}),ultimate:{...MareUltimates.start(),...(b.talents?.ultimate?structuredClone(b.talents.ultimate):{})}};
     session.haki=structuredClone(ONLINE_GAME.data.online.haki?.runtime||MareHaki.start());session.hakiVisualReceived=world.time;
     syncOnlineFruit(b);
@@ -2772,6 +2800,7 @@
     return JSON.stringify([currentPanel,repairCondition,potionState&&game.hp>=potionState.maxHP,potionState&&game.energy>=potionState.maxEnergy,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
   }
   function syncOnlineGame(){
+    syncOnlinePvpSelection();
     void flushOnlinePvpMovement();
     if(!game||!session||!ONLINE_GAME.data)return;
     const c=ONLINE_GAME.data.online.combat;
@@ -5657,7 +5686,9 @@
     MareHakiArt.draw(ctx,haki,peer,world.time,reducedFX,null,hakiScale);
     if(scene==='hunt'&&peer.frozenUntil)globalThis.MareWeeklyAdmiralArt?.frozen(ctx,peer,96,peer.frozenUntil);
     const resources=isOnlinePvpCombat()?{hp:peer.hp,maxHP:peer.maxHp,energy:peer.energy??0,maxEnergy:peer.maxEnergy??1}:null;
-    MareMapPlayerHud.draw(ctx,peer.x,peer.y-(resources?124:102),peer.name,resources,mapPlayerIdentity(peer,peer.crew||peer.crewIdentity));
+    const identity=mapPlayerIdentity(peer,peer.crew||peer.crewIdentity);
+    identity.targeted=!!resources&&world.target?.id===peer.id&&peer.hp>0;
+    MareMapPlayerHud.draw(ctx,peer.x,peer.y-(resources?124:102),peer.name,resources,identity);
     ctx.restore();
   }
   function warmDuelPeerClips(peer){

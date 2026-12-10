@@ -10,6 +10,7 @@ on:
       - 'hierarchy-ui.js'
       - 'party-ui.js'
       - 'paper-doll-96-lobby.js'
+      - 'map-player-hud.js'
       - 'dressrosa-colosseum*'
       - 'assets/dressrosa-colosseum/**'
       - 'assets/ui/coliseu/**'
@@ -45,6 +46,7 @@ on:
       - 'tests/pvp-runtime-continuity.test.cjs'
       - 'tests/pvp-session-latency.test.cjs'
       - 'tests/pvp-movement-prediction.test.cjs'
+      - 'tests/pvp-target*'
       - 'tests/player-portrait*'
       - 'tests/helpers/game-pvp-context.cjs'
       - 'tests/helpers/game-render-context.cjs'
@@ -129,6 +131,7 @@ jobs:
       - name: Resposta de comandos, movimento e workers PvP
         run: |
           node --test tests/pvp-session-latency.test.cjs tests/pvp-movement-prediction.test.cjs
+          node --test tests/pvp-target-hud.test.cjs
           node --import tsx --test tests/foundation/pvp-worker-latency.test.mts
       - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
         run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-coliseu-hall.test.mts tests/integration/server-duel.test.mts tests/integration/server-god-valley.test.mts tests/integration/server-chronicles.test.mts tests/integration/server-pvp-worker-latency.test.mts
@@ -158,6 +161,7 @@ jobs:
         run: |
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/duel-ui-evidence" node tests/player-portrait-menu-browser.cjs
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/duel-controls-evidence" node tests/duel-direct-controls-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/pvp-target-evidence" node tests/pvp-target-browser.cjs
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" DUEL_DIST=1 MARE_QA_DIR="$RUNNER_TEMP/duel-game-evidence" node --import tsx tests/duel-game-browser.cjs
       - name: Resultados PvP, repetição e controle do modal
         run: |

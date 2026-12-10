@@ -350,6 +350,9 @@ function tick(room, now, connected, nav, roll, elapsed = stepMs) {
       return target;
     });
     if (!a.connected) continue;
+    if (a.targetLocked && !b.mobs.some(m => m.id === b.targetId && room.actors[m.id]?.connected !== false)) {
+      b.targetId = null; b.auto = false; b.autoRoute = null; a.autoEnabled = false;
+    }
     const provoked = a.control.partyTaunt;
     if (provoked?.until > now && b.mobs.some(m => m.id === provoked.targetId)) b.targetId = provoked.targetId;
     const allies = alive.filter(other => other.factionId === a.factionId && other.id !== a.id).map(other => ({id: other.id, b: {hp: views.get(other.id).hp}, hero: {...other.hero}, stats: {...contextualStats.get(other.id)}}));
@@ -364,7 +367,7 @@ function tick(room, now, connected, nav, roll, elapsed = stepMs) {
     }
     const context = movementContext({...a, combatMode: 'pvp', stats: a.stats,
       now, dt, nav, rng: roll, allies, manualMovementDuringActions: true, manualPath: cannotMove ? [] : a.manualPath,
-      shared: {actorId: a.id, owns: () => false}, pvp: {...hooks(a, impacts),
+      shared: {actorId: a.id, owns: () => false}, pvp: {...hooks(a, impacts), lockTarget: !!a.targetLocked,
         // The manual route owns the whole tick, including arrival. Automatic
         // attacks stay enabled, but cannot add chase or kiting movement.
         position: () => manual || cannotMove}}, a, now);

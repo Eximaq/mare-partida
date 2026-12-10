@@ -67,6 +67,42 @@ test('clicking a hostile player replaces the old route and immediately pursues t
  f.step(100);near(f.a.hero.x,start.x);near(f.a.hero.y-start.y,9);
 });
 
+for(const action of ['world.move','world.stop'])test('God Valley accepts selection with free movement without resuming chase: '+action,async()=>{
+ const f=fixture(),start={x:f.a.hero.x,y:f.a.hero.y};
+ await f.act(action,action==='world.move'?{x:start.x,y:start.y+80,targetId:f.b.id}:{targetId:f.b.id});
+ assert.equal(f.a.battle.targetId,f.b.id);assert.equal(f.a.battle.auto,false);assert.equal(f.a.autoEnabled,false);
+ f.step(100);near(f.a.hero.x,start.x);near(f.a.hero.y,start.y+(action==='world.move'?12:0));
+ assert.equal(f.a.battle.targetId,f.b.id);assert.equal(f.a.battle.events.some((e:any)=>e.type==='attack'),false);
+});
+
+test('God Valley never switches a selected enemy to a third player after the target dies',async()=>{
+ const f=fixture(),other=f.room.actors.revolutionary0;
+ Object.assign(other.hero,{x:f.a.hero.x+25,y:f.a.hero.y});
+ await f.act('battle.target',{targetId:f.b.id});f.b.battle.hp=0;f.step(100);
+ assert.equal(f.a.battle.targetId,null);assert.equal(f.a.battle.auto,false);assert.equal(f.a.autoEnabled,false);
+ assert.equal(f.a.battle.events.some((e:any)=>e.type==='attack'&&e.id===other.id),false);
+});
+
+test('an unreachable selected God Valley enemy stays selected instead of choosing someone else',async()=>{
+ const f=fixture();Object.assign(f.b.hero,{x:f.a.hero.x+600,y:f.a.hero.y});
+ await f.act('battle.target',{targetId:f.b.id});
+ f.a.battle.autoRoute=null;
+ const blocked=Object.create(nav);blocked.map={...nav.map,segmentBlocked:()=>true};blocked.path=()=>[];
+ C.step(f.room,f.room.tick+50,()=>true,{rng:()=>.5,nav:blocked});
+ assert.equal(f.a.battle.targetId,f.b.id);
+});
+
+for(const invalid of ['friendly','dead','protected','disconnected','outsider'])
+test('invalid '+invalid+' target cannot block God Valley movement or replace the selected enemy',async()=>{
+ const f=fixture(),start={x:f.a.hero.x,y:f.a.hero.y};f.a.battle.targetId=f.b.id;
+ const other=f.room.actors[invalid==='friendly'?'pirate1':'revolutionary0'];
+ if(invalid==='dead')other.battle.hp=0;
+ if(invalid==='protected')other.protectedUntil=f.now+1000;
+ if(invalid==='disconnected')other.connected=false;
+ await f.act('world.move',{x:start.x,y:start.y+80,targetId:invalid==='outsider'?'missing':other.id});
+ assert.equal(f.a.battle.targetId,f.b.id);f.step(50);near(f.a.hero.y,start.y+6);
+});
+
 test('God Valley class and fruit casts preserve free travel without resetting their costs',async()=>{
  for(const fruit of [false,true]){
   const f=fixture();f.walk();f.a.battle.targetId=f.b.id;

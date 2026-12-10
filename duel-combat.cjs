@@ -185,6 +185,11 @@ function act(match,id,command,now){
    else {cancelApproach(actor);actor.manualPath=route;actor.manualStart=now;}}
  }else if(action==='world.stop'){cancelApproach(actor);actor.manualPath=[];delete actor.manualStart;actor.hero.moving=0;}
  else error='duel_action_unavailable';
+ // Selection can accompany the latest movement when it superseded an unsent
+ // attack click. It never starts a strike or restores the cancelled approach.
+ if(!error&&['world.move','world.stop'].includes(action)&&Object.hasOwn(payload,'targetId')){
+  if(payload.targetId===null||b.mobs.some(m=>m.id===payload.targetId&&m.alive))b.targetId=payload.targetId;
+ }
  if(!error&&['battle.skill','fruit.cast','fruit.transform','haki.cast'].includes(action))cancelApproach(actor);
  effects.persistTargetEffects(match,b.mobs,before,now,id);
  effects.persistTargetEffects(match,[{...actor.hero,id}],[{...priorHero,id}],now,id);
