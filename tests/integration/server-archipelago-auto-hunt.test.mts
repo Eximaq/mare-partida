@@ -1,0 +1,80 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {authDatabase} from './auth-support.mjs';
+import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
+
+async function actor(service:any){
+ const login=await service.login(randomUUID()+'@example.invalid','fixture');
+ const c=await service.createCharacter(login.token,{name:'Hunter',classId:'sword',factionId:'pirate'});
+ const control=await service.acquireControl(login.token,c.id);
+ const read=()=>service.onlineState(login.token,c.id);
+ const send=async(action:string,payload={})=>service.command(login.token,c.id,{requestId:randomUUID(),action,payload,expectedVersion:(await read()).state.version,control:{epoch:control.epoch,token:control.token}});
+ for(const action of ['items.initialize','world.initialize','battle.start'])await send(action);
+ await send('world.travel',{islandId:'dawn'});
+ return {id:c.id,read,send};
+}
+test('only the auto toggle releases automatic movement to ground clicks and stop packets',async()=>authDatabase(async({service,pool})=>{
+ const a=await actor(service);
+ await a.send('battle.auto',{enabled:true});
+ const before=await a.read(),m=before.battle.mobs[0];
+ before.battle.targetId=m.id;before.battle.pending={targetId:m.id,remaining:.1};
+ await pool.query('UPDATE mare_game.character_battles SET simulation=$2 WHERE character_id=$1',[a.id,JSON.stringify(before.battle)]);
+ await a.send('world.move',before.world.position);
+ await a.send('world.stop');
+ let view=await a.read();
+ assert.equal(view.battle.auto,true);
+ assert.equal(view.battle.targetId,m.id);
+ assert.deepEqual(view.battle.pending,before.battle.pending);
+ assert.deepEqual(view.world.path,[]);
+ assert.equal(view.state.gold,before.state.gold);
+ assert.equal(view.state.experience,before.state.experience);
+ await pool.query("UPDATE mare_game.character_battles SET simulation=simulation-'pending' WHERE character_id=$1",[a.id]);
+ await a.send('battle.auto',{enabled:false});
+ await a.send('world.move',before.world.position);
+ view=await a.read();
+ assert.equal(view.battle.auto,false);
+ assert.equal(view.world.speed,view.combatPreview.stats.moveSpeed);
+}));
+test('the chosen automatic mode returns with the archipelago and stays off after an explicit stop',async()=>authDatabase(async({service})=>{
+ const a=await actor(service);
+ await a.send('battle.auto',{enabled:true});
+ await a.send('world.travel',{islandId:'dawn'});
+ assert.equal((await a.read()).battle.auto,true);
+ await a.send('world.return');
+ assert.equal((await a.read()).battle.auto,false,'no hunt runs in the port');
+ await a.send('world.travel',{islandId:'dawn'});
+ assert.equal((await a.read()).battle.auto,true);
+ await a.send('battle.auto',{enabled:false});
+ await a.send('world.return');
+ await a.send('world.travel',{islandId:'dawn'});
+ assert.equal((await a.read()).battle.auto,false);
+}));
+test('a stalled worker rebases authorized hunting without crediting the missing hour',async()=>authDatabase(async({service,pool})=>{
+ const a=await actor(service);
+ await a.send('battle.auto',{enabled:true});
+ const before=await a.read();
+ await pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '1 hour' WHERE character_id=$1",[a.id]);
+ await tickWorldBattles(pool);
+ const after=await a.read();
+ assert.equal(after.battle.auto,true);
+ assert.equal(after.state.gold,before.state.gold);
+ assert.equal(after.state.experience,before.state.experience);
+ assert.deepEqual(after.battle.rewardTotals,before.battle.rewardTotals);
+ assert.equal(after.battle.hp,before.battle.hp);
+ assert.equal((await pool.query('SELECT count(*)::int n FROM mare_game.world_battle_rewards')).rows[0].n,0);
+}));
+test('the existing resurrection countdown resumes an enabled hunt without another click',async()=>authDatabase(async({service,pool})=>{
+ const a=await actor(service);
+ await a.send('battle.auto',{enabled:true});
+ const before=await a.read();
+ Object.assign(before.battle,{hp:0,respawn:.1,targetId:null,pending:null});
+ await pool.query("UPDATE mare_game.character_battles SET simulation=$2,tick_at=clock_timestamp()-interval '250 milliseconds' WHERE character_id=$1",[a.id,JSON.stringify(before.battle)]);
+ await tickWorldBattles(pool);
+ const after=await a.read();
+ assert.equal(after.battle.auto,true);
+ assert.equal(after.battle.respawn,0);
+ assert(after.battle.hp>0);
+ assert(after.battle.events.some((event:any)=>event.type==='respawn'));
+ assert(after.battle.targetId,'automatic pursuit finds a living target after resurrection');
+}));

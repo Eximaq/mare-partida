@@ -8,6 +8,9 @@
  let journalOwner=null,serverJournal=[],journalRequest=null,journalCursor=null,journalRefreshAt=0,journalArchived=false;
  let journalPage=null,journalReader=null,profileRanking=null;
  let selectedJournal='all',settingsTab='geral',settingsExpanded='',profileTab='overview',portraitFrame=0;
+ const profileBanners=[{id:'ocean',label:'Azul'},{id:'ember',label:'Vermelho'},{id:'forest',label:'Verde'}];
+ const profileBanner=id=>profileBanners.some(banner=>banner.id===id)?id:'ocean';
+ let setProfileBanner=async()=>false,bannerRequest=null,bannerOwner=null,bannerStatus='';
  try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')for(const k of Object.keys(defaults))if(k==='hudPositions'?raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k]):typeof defaults[k]==='boolean'?typeof raw[k]==='boolean':values[k]?.includes(raw[k]))prefs[k]=raw[k];}catch(_){}
  const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('pt-BR'):'Não registrado';
  const date=n=>Number(n)>0&&Number.isFinite(new Date(Number(n)).getTime())?new Date(Number(n)).toLocaleDateString('pt-BR'):'Não registrado';
@@ -183,13 +186,16 @@
  }
  function profileHTML(){
   const g=ctx.game,s=ctx.stats||{},m=metricValues(g,s),hidden=!!g.preferences?.hideItems;
+  const owner=g.characterId||g;
+  if(bannerOwner!==owner){bannerOwner=owner;bannerStatus='';bannerRequest=null;}
+  const banner=profileBanner(g.preferences?.profileBanner);
   const options=g.displayTitles?.options??[];
   const supporter=ctx.online&&options.some(option=>option.id==='beta-golden-age');
   const golden=options.some(option=>option.id===g.displayTitles.selected&&option.gold);
   const identity=root.MareCrewUI?.identity(ctx.crewIdentity,g.name)??E(g.name);
   const faction=root.MareUI?.factionLabel(g.factionId)||E(ctx.factionName||'');
-  let body=`<section class="captain-profile${profileTab==='gear'?' captain-profile-gear':''}">
-   <header class="captain-profile-banner">
+  let body=`<section class="captain-profile${['gear','custom'].includes(profileTab)?' captain-profile-gear':''}${profileTab==='custom'?' captain-profile-custom':''}">
+   <header class="captain-profile-banner" data-profile-banner="${banner}">
     <div class="captain-profile-portrait">
      ${supporter?`<div class="captain-profile-supporter">${icon('crown')} Apoiador</div>`:''}
      <div class="captain-profile-avatar">
@@ -224,7 +230,8 @@
    '<button type="button" class="captain-fact captain-ranking-link" data-character-section="hierarchy">'+icon('flag')+
    '<div><small>Ranking na Hierarquia</small><strong data-profile-ranking-value aria-live="polite">'+E(rankingLabel())+'</strong></div></button></div></section>';
   if(profileTab==='gear')body+='<section class="captain-section captain-equipment-section">'+sectionHead('Equipamentos atuais','','anchor')+(hidden?'<div class="captain-empty captain-private">'+icon('eye')+'<h3>Equipamentos ocultos</h3><p>A exibição está desativada nas preferências do inventário.</p></div>':'<div class="captain-equipment-grid">'+(ctx.equipment?.length?ctx.equipment.map(x=>'<'+(x.item?'button type="button"':'div')+' class="captain-equipment-card '+(x.item?'rarity-'+E(x.rarity):'is-empty')+'"'+(x.item?' data-profile-slot="'+E(x.key)+'" aria-label="'+E(x.slot+' · '+x.name+' · '+(x.rarityName||'')+(!x.gear&&Number.isFinite(x.plus)&&x.plus!==0?' · '+(x.plus>0?'+':'')+x.plus:''))+'"':'')+'><span class="captain-equipment-art">'+(x.icon?'<img src="'+E(x.icon)+'" alt="" width="40" height="40" loading="lazy" decoding="async" draggable="false">':icon('gear'))+'</span><span class="captain-equipment-copy"><span class="captain-equipment-meta"><small>'+E(x.slot)+'</small>'+(x.item?'<span class="captain-equipment-rarity">'+E(x.rarityName||'')+'</span>':'')+'</span><strong>'+E(x.name||'Vazio')+'</strong>'+((x.item&&!x.gear)?'<span class="captain-equipment-refine">Nv. '+fmt(x.level)+(Number.isFinite(x.plus)&&x.plus!==0?' · '+(x.plus>0?'+':'')+x.plus:'')+'</span>':'')+'</span></'+(x.item?'button':'div')+'>').join(''):'<p class="captain-muted">Nenhum equipamento selecionado.</p>')+'</div>')+'</section>';
-  if(profileTab==='wall'||profileTab==='custom')body+='<div class="captain-empty" role="status">'+icon(profileTab==='wall'?'bubble':'shirt')+'<h3>'+(profileTab==='wall'?'Mural público':'Personalização pública')+'</h3><p>'+(profileTab==='wall'?'Mural público em desenvolvimento.':'Personalização pública do perfil em desenvolvimento.')+'</p></div>';
+  if(profileTab==='wall')body+='<div class="captain-empty" role="status">'+icon('bubble')+'<h3>Mural público</h3><p>Mural público em desenvolvimento.</p></div>';
+  if(profileTab==='custom')body+='<section class="profile-banner-settings" aria-labelledby="profile-banner-heading"><header><div><h3 id="profile-banner-heading">Banner do perfil</h3><p>A cor aparece no seu perfil para todos os jogadores.</p></div></header><div class="profile-banner-choices" aria-label="Cor do banner">'+profileBanners.map(choice=>'<button type="button" class="profile-banner-choice" data-profile-banner-choice="'+choice.id+'" data-profile-banner="'+choice.id+'" aria-label="Usar banner '+choice.label.toLocaleLowerCase('pt-BR')+'" aria-pressed="'+(choice.id===banner)+'"'+(bannerRequest?' disabled':'')+'><span class="profile-banner-swatch" aria-hidden="true"></span><span><strong>'+choice.label+'</strong><small>'+(choice.id===banner?'Em uso':'Selecionar')+'</small></span>'+(choice.id===banner?'<span class="profile-banner-check" aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div><p class="profile-banner-status" data-profile-banner-status role="status" aria-live="polite">'+E(bannerRequest?'Salvando banner…':bannerStatus)+'</p></section>';
   return body+'</section>';
  }
  // Original vector line icons, scoped to Settings; gameplay and item artwork stay unchanged.
@@ -293,7 +300,7 @@
    (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div>')+'<div class="hud-interface-actions"><button type="button" data-guide-replay>Rever tutorial</button><button type="button" data-guide-open>Ajuda por área</button></div></section></section>';
  }
  function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
- const profileStamp=game=>JSON.stringify([game.equipment,game.preferences?.hideItems,game.appearance96,game.paperDollLook,game.zoanTransformed,game.name,game.classId,game.factionId,game.hierarchyTier,game.displayTitle,game.displayTitles]);
+ const profileStamp=game=>JSON.stringify([game.equipment,game.preferences?.hideItems,game.preferences?.profileBanner,game.appearance96,game.paperDollLook,game.zoanTransformed,game.name,game.classId,game.factionId,game.hierarchyTier,game.displayTitle,game.displayTitles]);
  function render(panel,snapshot){unmount();ctx={...snapshot,stamp:profileStamp(snapshot.game)};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
  function hydrate(panel){
   root.MareHudHelp?.refresh(document.getElementById('dialogBody'));
@@ -312,9 +319,28 @@
   if(ctx.stamp!==undefined&&ctx.stamp!==stamp){redraw();return;}ctx.stamp=stamp;
   const m=metricValues(game,stats);for(const el of document.querySelectorAll('[data-profile-value]')){const v=m[el.dataset.profileValue];if(el.textContent!==v)el.textContent=v;}
  }
- function configure(options={}){redraw=options.redraw||redraw;setReducedFX=options.setReducedFX||setReducedFX;drawPortrait=options.drawPortrait||drawPortrait;apply();}
+ function configure(options={}){redraw=options.redraw||redraw;setReducedFX=options.setReducedFX||setReducedFX;drawPortrait=options.drawPortrait||drawPortrait;setProfileBanner=options.setProfileBanner||setProfileBanner;apply();}
  function focusedRedraw(selector){const body=document.getElementById('dialogBody'),scroll=body?.scrollTop;redraw();if(body)body.scrollTop=scroll||0;document.querySelector(selector)?.focus({preventScroll:true});}
+ async function chooseProfileBanner(id){
+  if(!ctx?.game||bannerRequest||!profileBanners.some(banner=>banner.id===id)||profileBanner(ctx.game.preferences?.profileBanner)===id)return;
+  const owner=ctx.game.characterId||ctx.game,request={owner};
+  bannerRequest=request;bannerStatus='';
+  const selector='[data-profile-banner-choice="'+id+'"]';
+  focusedRedraw(selector);
+  try{
+   const saved=await setProfileBanner(id);
+   if(bannerRequest===request&&bannerOwner===owner)bannerStatus=saved?'Banner salvo.':'Não foi possível salvar. Tente novamente.';
+  }catch{
+   if(bannerRequest===request&&bannerOwner===owner)bannerStatus='Não foi possível salvar. Tente novamente.';
+  }finally{
+   if(bannerRequest===request){
+    bannerRequest=null;
+    if(bannerOwner===owner&&document.querySelector('#dialogBody .captain-profile'))focusedRedraw(selector);
+   }
+  }
+ }
  document.addEventListener('click',e=>{
+  const banner=e.target.closest('[data-profile-banner-choice]');if(banner){if(!banner.disabled)void chooseProfileBanner(banner.dataset.profileBannerChoice);return;}
   const section=e.target.closest('[data-journal-page]');
   if(section){
    selectJournalPage(section.dataset.journalPage);

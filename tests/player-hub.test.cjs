@@ -49,7 +49,6 @@ assert.doesNotMatch(withTitles(titles,false),/captain-profile-supporter/);
 for(const online of [true,false]){
   listeners.click({target:{closest:s=>s==='[data-profile-tab]'?{dataset:{profileTab:'custom'}}:null}});
   const custom=api.render('myprofile',{game:{name:'Capitão Teste',classId:'sword',level:36},online});
-  assert.match(custom,/class="captain-empty"[^>]*>[\s\S]*?<h3>[^<]+<\/h3><p>[^<]+<\/p>/,'Personalizar must render a titled explanation in both online and local sessions');
   assert.doesNotMatch(custom,/data-profile-edit|data-profile-consumable/,'the empty state must not restore class or faction editing');
 }
 const settings=api.render('settings',{game:{}});assert.ok(settings.includes('data-settings-card="audio"'));
@@ -57,3 +56,4 @@ listeners.click({target:{closest:s=>s==='[data-settings-card]'?{dataset:{setting
 assert.ok(api.render('settings',{game:{}}).includes('aria-label="Densidade da HUD"'),'preference must have a readable Portuguese label');
 assert.ok(css.includes('@media(max-width:760px)'));
 console.log('Central do Navegante: navegação, PNG, save local, perfil verdadeiro, configurações e publicação OK');
+

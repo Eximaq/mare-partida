@@ -3,7 +3,7 @@ import type {PoolClient} from 'pg';
 import {worldActions,worldSnapshotSchema,type CharacterCommand,type CharacterState,type WorldSnapshot} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {readFighter} from './fighter.js';
-import {syncBattleWorld,readBattle} from './battle.js';
+import {syncBattleWorld,readBattle,isArchipelagoHunt} from './battle.js';
 const require=createRequire(import.meta.url),catalog=require('../../../../world-catalog.cjs').load;
 type Point={x:number;y:number};
 type Row={rules_hash:string;map_id:string;area:string|null;x:number;y:number;path:Point[];speed:number;direction:WorldSnapshot['direction'];started_at:Date;motion_until:Date};
@@ -53,15 +53,22 @@ export async function mutateWorld(client:PoolClient,id:string,input:CharacterCom
   const mapId=destination?.mapId??'lobby',nav=rules.navigation(mapId),position=destination?destination.spawn:{...nav.map.spawn};
   if(!position||!nav.walkable(position.x,position.y))throw new AuthFault(503,'world_spawn_blocked');
   w={rulesetId:'original-world-v1',rulesHash:rules.rulesHash,mapId,area:destination?.area??null,position,path:[],speed:0,direction:'front',serverNow:now.toISOString(),motionUntil:now.toISOString()};
- }else if(input.action==='world.move'){
-  const battle=await readBattle(client,id);if(battle&&(battle.pending||battle.skillJob||battle.fruit?.job||(battle.actionLockUntil||0)>now.getTime()))throw new AuthFault(409,'battle_action_locked');
-  const nav=rules.navigation(w!.mapId),goal=input.payload;if(!nav.walkable(goal.x,goal.y))throw new AuthFault(409,'world_destination_blocked');
-  const path:Point[]=nav.path(w!.position,goal);if(!path.length||path.length>128)throw new AuthFault(409,'world_route_unavailable');
-  const fighter=await readFighter(client,id,state);const speed=fighter.rulesetId==='original-character-v1'?fighter.stats.moveSpeed:150;
-  const lease=(await client.query<{until:Date}>(`SELECT least(c.expires_at,s.expires_at,s.idle_expires_at,$2::timestamptz+interval '120 seconds') AS until
-   FROM mare_game.character_control c JOIN mare_game.app_sessions s ON s.id=c.session_id WHERE c.character_id=$1`,[id,now])).rows[0]!;
-  w={...w!,path,speed,serverNow:now.toISOString(),motionUntil:lease.until.toISOString()};
- }else{w={...w!,path:[],serverNow:now.toISOString(),motionUntil:now.toISOString()};}
+ }else{
+  const battle=await readBattle(client,id);
+  // Ground clicks and key-release stop packets cannot cancel an active hunt.
+  // They still pass the authenticated command/receipt boundary below.
+  if(battle?.auto&&isArchipelagoHunt(battle)){
+   w={...w!,path:[],serverNow:now.toISOString(),motionUntil:now.toISOString()};
+  }else if(input.action==='world.move'){
+   if(battle&&(battle.pending||battle.skillJob||battle.fruit?.job||(battle.actionLockUntil||0)>now.getTime()))throw new AuthFault(409,'battle_action_locked');
+   const nav=rules.navigation(w!.mapId),goal=input.payload;if(!nav.walkable(goal.x,goal.y))throw new AuthFault(409,'world_destination_blocked');
+   const path:Point[]=nav.path(w!.position,goal);if(!path.length||path.length>128)throw new AuthFault(409,'world_route_unavailable');
+   const fighter=await readFighter(client,id,state);const speed=fighter.rulesetId==='original-character-v1'?fighter.stats.moveSpeed:150;
+   const lease=(await client.query<{until:Date}>(`SELECT least(c.expires_at,s.expires_at,s.idle_expires_at,$2::timestamptz+interval '120 seconds') AS until
+    FROM mare_game.character_control c JOIN mare_game.app_sessions s ON s.id=c.session_id WHERE c.character_id=$1`,[id,now])).rows[0]!;
+   w={...w!,path,speed,serverNow:now.toISOString(),motionUntil:lease.until.toISOString()};
+  }else{w={...w!,path:[],serverNow:now.toISOString(),motionUntil:now.toISOString()};}
+ }
  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
  await store(client,id,worldSnapshotSchema.parse(w));
  if(['world.initialize','world.travel','world.return'].includes(input.action))await ensureLobbyChannel(client,id);

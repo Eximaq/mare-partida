@@ -28,6 +28,9 @@ import {creditProfessionKills} from './crew-professions.js';
 const require=createRequire(import.meta.url),engine=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 export const isBattleAction=(action:string)=>(battleActions as readonly string[]).includes(action);
+export function isArchipelagoHunt(b:any){
+ return !!b&&!!engine.hunt.get(b.area)&&!b.prison&&!b.dungeon&&!b.weeklyBossInstanceId&&!b.godValleyInstanceId&&!b.chroniclesInstanceId&&!b.duelInstanceId&&!b.crewExpeditionInstanceId;
+}
 function upgradeBattleProjection(b:any){
  engine.upgradeBalance(b);
  // A personal row may already carry the new signature while the canonical
@@ -76,17 +79,21 @@ export async function pauseBattle(client:PoolClient,id:string,resumeEpoch:number
  await client.query('UPDATE mare_game.character_battles SET tick_at=clock_timestamp(),control_epoch=COALESCE($2,control_epoch) WHERE character_id=$1',[id,resumeEpoch]);
 }
 export function resetBattleTiming(b:any,elapsed:number,sameControl:boolean,isHunt=true){
- // Recover scheduling delays within the ordinary two-minute control lease.
- // No missed ticks are replayed, and stale control does not inherit auto.
- const keepAuto=b.auto===true&&sameControl&&isHunt&&elapsed<=120&&!!engine.hunt.get(b.area);
+ // The caller already revalidates the owning session. Rebase any missed time
+ // without replaying it or changing an authorized archipelago hunt's choice.
+ const keepAuto=b.auto===true&&sameControl&&isHunt&&Number.isFinite(elapsed)&&elapsed>=0&&isArchipelagoHunt(b);
  engine.cancel(b);
  engine.resetHaki(b);
  b.auto=keepAuto;
 }
 export async function syncBattleWorld(client:PoolClient,id:string,area:string|null,now:number){
  const b=await readBattle(client,id);if(!b)return;
- if(b.area!==area)engine.changeArea(b,area,now,rng);else b.auto=false;
- // Manual movement cancels player intent, never rewinds the monsters' clock.
+ const wasHunt=isArchipelagoHunt(b);
+ if(wasHunt)b.archipelagoAuto=b.auto===true;
+ if(b.area!==area)engine.changeArea(b,area,now,rng);else if(!wasHunt)b.auto=false;
+ // Keep the choice while visiting the port; only the archipelago may resume it.
+ if(isArchipelagoHunt(b))b.auto=b.archipelagoAuto===true;
+ // Navigation never rewinds monster clocks or changes the auto toggle.
  await storeBattle(client,id,b);
 }
 export async function mutateBattle(client:PoolClient,id:string,input:CharacterCommand,state:CharacterState){
@@ -106,10 +113,11 @@ export async function mutateBattle(client:PoolClient,id:string,input:CharacterCo
   if(input.action==='battle.auto'){
    if(input.payload.enabled&&(!b.area||b.hp<=0))throw new AuthFault(409,'battle_unavailable');
    if(!input.payload.enabled)b.auto=false;else b.auto=true;
+   if(isArchipelagoHunt(b))b.archipelagoAuto=b.auto;
   }else if(input.action==='battle.target'){
    const target=b.mobs.find((m:any)=>m.id===input.payload.targetId&&m.alive&&!m.returning);
    if(input.payload.targetId&&!target)throw new AuthFault(404,'battle_target_missing');
-   b.targetId=target?.id??null;if(target)b.auto=true;
+   b.targetId=target?.id??null;if(target){b.auto=true;if(isArchipelagoHunt(b))b.archipelagoAuto=true;}
   }else if(input.action==='battle.skill'){
    const actor={...w.position,direction:w.direction};
    const wear=equipmentWear(await readOriginalInventory(client,id),id);

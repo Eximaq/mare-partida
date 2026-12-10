@@ -43,7 +43,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
      assert.equal(await p.locator('.captain-equipment-card').count(),12);
      const colors=await p.locator('[data-profile-slot]').evaluateAll(es=>es.map(e=>getComputedStyle(e).borderTopColor));assert(new Set(colors).size>=2,'Equipment rarities retain distinct borders');
     }
-    if(tab==='wall'||tab==='custom')assert.match(await p.locator('.captain-empty').innerText(),/em desenvolvimento/);
+    if(tab==='wall')assert.match(await p.locator('.captain-empty').innerText(),/em desenvolvimento/);
+    if(tab==='custom'){
+     await p.locator('[data-profile-banner-choice=forest]').click();
+     await p.waitForFunction(()=>document.querySelector('.captain-profile-banner').dataset.profileBanner==='forest');
+     assert.equal(await p.locator('[data-profile-banner-choice=forest]').getAttribute('aria-pressed'),'true');
+    }
     if(tab==='overview'||tab==='gear'){
      await p.waitForFunction(()=>document.querySelector('#captainPortraitState')?.hidden);
      const portrait=await p.locator('#captainProfilePortrait').boundingBox();
@@ -59,3 +64,4 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.deepEqual(errors,[]);console.log('PASS profile glass: four tabs at eight sizes, compact overview, portrait alignment, responsive overview without scroll, rarity borders and equipment privacy.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+

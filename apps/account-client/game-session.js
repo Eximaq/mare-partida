@@ -203,7 +203,7 @@
       const a=p.appearance,appearanceOK=a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).sort().join()==='eyeColor,eyeStyle,gender,hairColor,hairStyle,skinColor,skinStyle,version'&&a.version===1&&Object.entries(a).every(([k,v])=>k==='version'||typeof v==='string'&&/^[a-z-]{1,30}$/.test(v));
       return !!appearanceOK&&keys==='appearance';
     }
-    if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='huntLoot'?validHuntLoot(v):k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['healthPotionPercent','manaPotionPercent'].includes(k)?Number.isInteger(v)&&v>=1&&v<=100:['hideItems','hideHeadgear','autoHealthPotion','autoManaPotion'].includes(k)&&typeof v==='boolean');
+    if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='profileBanner'?['ocean','ember','forest'].includes(v):k==='huntLoot'?validHuntLoot(v):k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['healthPotionPercent','manaPotionPercent'].includes(k)?Number.isInteger(v)&&v>=1&&v<=100:['hideItems','hideHeadgear','autoHealthPotion','autoManaPotion'].includes(k)&&typeof v==='boolean');
     if(action==='fruit.register')return keys==='itemId'&&typeof p.itemId==='string'&&p.itemId.length>0&&p.itemId.length<=80;
     if(action==='fruit.transform')return keys==='enabled'&&typeof p.enabled==='boolean';
     if(action==='fruit.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);

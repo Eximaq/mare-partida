@@ -49,6 +49,13 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/pages-browser/node_modules
           MARE_QA_DIR: ${{ runner.temp }}/event-announcements-qa
         run: node tests/event-announcements-browser.cjs
+      - name: Verificar perfis e mensagens privadas
+        env:
+          NODE_PATH: ${{ runner.temp }}/pages-browser/node_modules
+          MARE_QA_DIR: ${{ runner.temp }}/event-announcements-qa
+        run: |
+          node tests/profile-personalization-browser.cjs
+          node tests/private-chat-browser.cjs
       - name: Guardar capturas dos avisos e da HUD
         if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
         uses: actions/upload-artifact@v4
@@ -90,3 +97,4 @@ jobs:
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
+
