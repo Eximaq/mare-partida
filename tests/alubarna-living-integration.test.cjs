@@ -1,4 +1,5 @@
 'use strict';
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
@@ -74,7 +75,7 @@ function gameFunction(name){
   assert(end>=0,'game function '+name+' has a complete body');
   return tail.slice(0,end+4).trim();
 }
-function invoke(name,scope,args=[]){return vm.runInNewContext('('+gameFunction(name)+')',scope,{filename:'game.js:'+name})(...args);}
+function invoke(name,scope,args=[]){installGameRender(scope);return vm.runInNewContext('('+gameFunction(name)+')',scope,{filename:'game.js:'+name})(...args);}
 function fixture(id){
   require('../world-system.js');
   const trace=[],ctx={save(){},restore(){},fillRect(){},drawImage(){}},camera={x:50,y:60,begin(){}};
@@ -94,7 +95,7 @@ function fixture(id){
     drawHeroLayer(){trace.push(['hero']);},drawLobbyHarborSilhouette(renderer,regions){trace.push(['silhouette',renderer===living,regions.length]);},
     playerMapHudBox:()=>({nameY:0}),getDerived:()=>({maxHP:100,maxEnergy:100}),MareMapPlayerHud:{draw:no,beginFrame:no,flush:no},livingWorld:{conditions:()=>null,actors:()=>[],ground:no,lighting:no,foreground:no},mapPlayerIdentity:no,crewIdentity:null,
     sharedLobbyPlayers:()=>[],drawBackground:no,drawMapTravelMarkers:no,drawHuntWarnings:no,drawTalentFields:no,
-    isGodValleyCombat:()=>false,drawCombatVfx:no,drawEntityLayer:no,drawDungeonChestLabel:no,drawRankB:no,drawExpansion:no,drawJiki:no,drawForegroundLayer:no,
+    drawCombatVfx:no,drawEntityLayer:no,drawDungeonChestLabel:no,drawRankB:no,drawExpansion:no,drawJiki:no,drawForegroundLayer:no,
     ambientWeather:{draw:no},npcs:[]};
   scope.drawSharedFruitEffects=vm.runInNewContext('('+gameFunction('drawSharedFruitEffects')+')',scope);
   return {scope,trace,living};

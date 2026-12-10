@@ -15,6 +15,7 @@ async function fixture({deferred=false,byteSize=1024,sharedLobby=false}={}){
    if(deferred)await new Promise(resolve=>waiting.push(resolve));
    return {byteSize,coverage:[{...pose.options,source:'native-fixture',frames:3}],
     draw(_ctx,player,o){assert(!releases.includes(id),'released pixels must not be drawn');drawn.push({id,player:player.id,action:o.action});return true;},
+    projectileOrigin(hero,o,scale){return {x:hero.x+pose.player.equipment.weapon.def*scale,y:hero.y-39*scale,direction:o.direction};},
     release(){assert(!releases.includes(id),'a shared raster must be released once');releases.push(id);}};
   }};
  const root={MareHeadgear:{hidden:()=>false},MareReworkNativeHD:{create:()=>native}};
@@ -64,6 +65,14 @@ test('a different rifle or appearance cannot borrow another player raster',async
  entries.forEach((e,i)=>assert(e.bundle.draw({},[a,b,c][i],pose)));
  assert.equal(new Set(f.drawn.map(x=>x.id)).size,3);
  f.lobby.retainPeers(new Set());f.lobby.clearWorldVisual();assert.equal(f.releases.length,9);
+});
+
+test('a remote rifle emits from its own prepared muzzle without a matching local pose',async()=>{
+ const f=await fixture(),peer=actor('rival','marine',115),entry=request(f,peer);
+ await entry.promise;await settle();
+ const hero={x:800,y:500,direction:'back'};
+ assert.deepEqual(f.lobby.projectileOrigin(peer,hero,{action:'attack',direction:'back'},2),{x:1030,y:422,direction:'north'});
+ assert.equal(f.lobby.projectileOrigin(actor('not-ready','marine',4),hero,pose),null,'an unprepared different rifle must not borrow the rival muzzle');
 });
 
 test('an obsolete remote preparation cannot publish or retain a raster after departure',async()=>{

@@ -2,6 +2,7 @@ import {tickChroniclesBattles} from './characters/chronicles-worker.js';
 import {tickKingdomWar} from './characters/kingdom-war.js';
 import {tickWeeklyBosses} from './characters/weekly-boss-worker.js';
 import {tickGodValley} from './characters/god-valley.js';
+import {tickDuels} from './characters/duel.js';
 import {parentPort,workerData} from 'node:worker_threads';
 import {createRequire} from 'node:module';
 import {createPool} from './db/pool.js';
@@ -16,7 +17,7 @@ const shard=partition({index,count}),pool=createPool(databaseUrl,2);
 const lane=createTickLane(kind,async()=>{
  if(kind==='solo')return tickWorldBattles(pool,shard,200);
  return (await tickChroniclesBattles(pool,shard,150))+(await tickPartyBattles(pool,shard,150))+(await tickWeeklyBosses(pool,shard,150))
-   +(await tickGodValley(pool,shard,150))+(index===0?await tickKingdomWar(pool):0);
+   +(await tickGodValley(pool,shard,150))+(await tickDuels(pool,shard,150))+(index===0?await tickKingdomWar(pool):0);
 });
 let stopped=false,ready=false;
 const heartbeat=setInterval(()=>parentPort!.postMessage({type:'heartbeat'}),1000);

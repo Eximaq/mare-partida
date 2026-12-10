@@ -60,10 +60,16 @@
     ['trade','Trocas'],
   ];
   const menu=()=>sections.map(([id,label])=>'<button type="button" role="menuitem" data-social-open="'+id+'"><img src="'+icons[id]+'" alt="" draggable="false"><span><b>'+label+'</b></span><span class="social-badge" data-social-badge="'+id+'" hidden></span></button>').join('');
+  function playerMenuAttributes(player,{focusable=true}={}){
+    const id=player?.id||player?.player_id;
+    if(typeof id!=='string'||!id||id===root.MareGameSession?.data?.character?.id)return '';
+    return attr('data-player-menu-id',id)+attr('data-player-menu-name',player.name||'Jogador')+
+      (focusable?' role="button" tabindex="0" aria-haspopup="dialog"'+attr('aria-label','Ações de '+(player.name||'jogador')):'');
+  }
   function portrait(p,source='social'){
     const target=source==='crew'?'data-crew-portrait':source==='hierarchy'?'data-hierarchy-portrait':'data-social-portrait';
     const initial=Array.from(p.name||'')[0]||'';
-    return '<span class="contact-face" aria-hidden="true"><span>'+esc(initial)+'</span><canvas width="48" height="52" '+target+'="'+esc(p.id)+'"></canvas></span>';
+    return '<span class="contact-face"'+playerMenuAttributes(p)+'><span aria-hidden="true">'+esc(initial)+'</span><canvas aria-hidden="true" width="48" height="52" '+target+'="'+esc(p.id)+'"></canvas></span>';
   }
   // A transparent silhouette in the front-facing idle pose establishes where
   // the head actually begins, independently of source margins and foot pivots.
@@ -848,6 +854,15 @@
     return {open,close,start,submitChat,openContact,refreshBadge:pollBadge,chatOpened(){if(online()){void refreshInbox();if(privateOn)void refreshThread();}},
       findItem:key=>tileItems.get(key),refreshPortraits(){refreshPortraits(o.body);refreshPortraits(threadNode);}};
   }
-  root.MareSocialUI={menu,create,errorMessage,tabs,portrait,createPortraits};
+  root.MareSocialUI={menu,create,errorMessage,tabs,portrait,createPortraits,playerMenuAttributes};
+  function portraitMenu(event){
+    if(event.type==='keydown'&&!(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey||event.key==='Enter'||event.key===' '))return;
+    const anchor=event.target.closest?.('[data-player-menu-id]'),id=anchor?.dataset.playerMenuId;
+    if(!id||id===root.MareGameSession?.data?.character?.id)return;
+    event.preventDefault();event.stopPropagation();
+    root.document.dispatchEvent(new CustomEvent('mare-player-menu',{detail:{id,name:anchor.dataset.playerMenuName,anchor}}));
+  }
+  root.document?.addEventListener('contextmenu',portraitMenu);
+  root.document?.addEventListener('keydown',portraitMenu);
 })(globalThis);
 

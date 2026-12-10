@@ -8,8 +8,8 @@ const defaultDirectory = fileURLToPath(new URL('../../migrations/', import.meta.
 type Migration = { name: string; sql: string; checksum: string };
 type Applied = { name: string; checksum: string };
 
-// Both deployed branches used 0067-0069. These exact files are the only allowed
-// sequence collisions; their original names and SQL remain migration identity.
+// Published branches share 0067-0069 and 0120. Only these exact files may share
+// a sequence; their original names and SQL remain immutable migration identity.
 const parallelReleaseChecksums: Record<string, string> = {
   '0067_loguetown_hd_map.sql': '91971b44ba0ee7da3b598b297a167ac74ef73d9ff56739ad9a2f813127f1863a',
   '0067_world_progression.sql': '3d8e96dc76085862ac072904e341ba4e5bdf8f6516be1ab9125bc6358ae0fcfd',
@@ -17,8 +17,11 @@ const parallelReleaseChecksums: Record<string, string> = {
   '0068_dungeon_reward_catalog.sql': 'c8bf4d804ee955aa66050c36da4ee6e9f5807513eb846a2d2893e83e96174ea8',
   '0069_baratie_hd_map.sql': '8086d924451f19121519255136a97db9f0de82e4c90bf22032ee9028060939f6',
   '0069_timed_progression.sql': '2f2f039f7305466a3688a28f70d451a230ff62db0e8a5f2e64965dd68b209f7a',
+  '0120_manual_duels.sql': 'abfbb7727e54332dd8616319e3463c8e40ac989e401b2fb34d904d8e74925103',
+  '0120_xp_boost_nontrade.sql': '4dc94fba307d94bc7db035f232361064fc7a82db6b4dd9eee7043e895f4ad251',
 };
 const parallelProgression = new Set(['0067_world_progression.sql', '0068_dungeon_reward_catalog.sql', '0069_timed_progression.sql']);
+const parallelDuel = '0120_manual_duels.sql';
 const mismatch = () => new Error('Migration history mismatch; restore matching files or add a new migration');
 
 function validateSequenceNumbers(migrations: Applied[]): boolean {
@@ -93,12 +96,20 @@ export function pendingMigrations<T extends Applied>(migrations: T[], applied: A
   if (parallel) {
     // Each branch must still be a prefix of its own history. Missing map SQL
     // cannot hide behind an applied progression migration, or vice versa.
-    const mapPlan = plan.filter(row => !parallelProgression.has(row.name));
-    const mapHistory = history.filter(row => !parallelProgression.has(row.name));
+    const mapPlan = plan.filter(row => !parallelProgression.has(row.name) && row.name !== parallelDuel);
+    const mapHistory = history.filter(row => !parallelProgression.has(row.name) && row.name !== parallelDuel);
     const progressionPlan = plan.filter(row => parallelProgression.has(row.name));
     const progressionHistory = history.filter(row => parallelProgression.has(row.name));
+    const duelPlan = plan.filter(row => row.name === parallelDuel);
+    const duelHistory = history.filter(row => row.name === parallelDuel);
     verifyPrefix(mapPlan, mapHistory);
     verifyPrefix(progressionPlan, progressionHistory);
+    verifyPrefix(duelPlan, duelHistory);
+    // The live duel branch and main share every migration before 0120. A main
+    // database may add duels later, while a duel database retains its old receipt.
+    // Neither direction may conceal a missing shared prerequisite.
+    if (duelHistory.length && plan.some(row => row.name < '0120' &&
+        !history.some(appliedRow => appliedRow.name === row.name))) throw mismatch();
     const commonCount = mapPlan.filter(row => row.name < '0067').length;
     if ((progressionHistory.length && mapHistory.length < commonCount) ||
         (mapHistory.some(row => row.name > '0078_marineford_hd_map.sql') && progressionHistory.length !== progressionPlan.length)) throw mismatch();

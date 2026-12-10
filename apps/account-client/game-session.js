@@ -68,6 +68,13 @@
       if(p.op==='start')return keys==='nonce,op'&&socialId(p.nonce);
       return ['leave','return'].includes(p.op)&&keys==='op';
     }
+    if(action==='duel.execute'){
+      if(p.op==='invite')return keys==='op,rules,targetId'&&socialId(p.targetId)&&!!p.rules&&typeof p.rules==='object'&&!Array.isArray(p.rules)&&Object.keys(p.rules).sort().join()==='allowAkuma,allowPotions'&&typeof p.rules.allowAkuma==='boolean'&&typeof p.rules.allowPotions==='boolean';
+      if(p.op==='respond')return keys==='accept,inviteId,op'&&socialId(p.inviteId)&&typeof p.accept==='boolean';
+      if(p.op==='cancel')return keys==='inviteId,op'&&socialId(p.inviteId);
+      if(p.op==='attack')return keys==='op,targetId'&&socialId(p.targetId);
+      return p.op==='leave'&&keys==='op';
+    }
     if(action==='profession.daily.start')return keys==='';
     if(action==='profession.daily.finish')return keys==='actions,attemptId'&&socialId(p.attemptId)
       &&Array.isArray(p.actions)&&p.actions.length>=1&&p.actions.length<=256&&p.actions.every(validProfessionDailyAction);
@@ -513,7 +520,7 @@
             }
             if(changed)originalInventory={...originalInventory,equipment};
           }
-          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,chronicles:f.chronicles??null,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,eventAnnouncements:f.eventAnnouncements??null}};
+          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,chronicles:f.chronicles??null,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,duel:f.duel??null,eventAnnouncements:f.eventAnnouncements??null}};
           available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});

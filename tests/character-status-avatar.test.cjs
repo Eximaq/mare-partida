@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),test=require('node:test');
 const {make,cv}=require('./rework-integration-support.cjs'),A=require('../character-appearance.js');
+const Portrait=require('../paper-doll-96-lobby.js');
 const game=fs.readFileSync(path.join(__dirname,'../game.js'),'utf8');
 const helpers=game.slice(game.indexOf('  function drawCharacterStatusPreview('),game.indexOf('  function invSymbol('));
 const lobby=fs.readFileSync(path.join(__dirname,'../paper-doll-96-lobby.js'),'utf8');
@@ -28,11 +29,13 @@ function referenceFit(source,preview){
  ctx.drawImage(source,left,top,width,height,Math.floor((w-width*scale)/2),Math.floor((h-height*scale)/2),width*scale,height*scale);
  return expected;
 }
-test('inventory centers and fits the equipped south world pose while status stays compact',async t=>{
+test('inventory centers and fits the canonical south portrait while status stays compact',async t=>{
  const api=make();await api.ready;
  for(const look of [{gender:'masculino',skinColor:'ebony'},{gender:'feminino',skinColor:'light'}]){
   const who=A.commit({classId:'swordsman',equipment:{weapon:{def:0},coat:{def:6}},zoanTransformed:true},look,()=>true),before=JSON.stringify(who);
   const base=lobbyAPI.portraitPlayer({...who,zoanTransformed:false});
+  assert.equal(base.equipment.weapon,undefined,'the portrait omits the weapon');
+  assert.equal(who.equipment.weapon.def,0,'the equipped weapon remains on the character');
   assert(await api.prepareStablePose(base,O));
   const bundle=await api.prepareConfiguration([{player:base,options:O}]);t.after(()=>bundle.release());
   const surface=cv.createCanvas(272,248),inventory=cv.createCanvas(272,280),old=cv.createCanvas(272,248),renders=[];
