@@ -1,0 +1,74 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaizoku Idle | Rei dos Mares</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091720;color:#fbedd0;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:clamp(12px,4vw,36px)}p{color:#bed3d6;margin:.35rem 0 1rem}h1{font:700 clamp(30px,6vw,55px) Georgia;margin:.3rem 0}small{letter-spacing:.18em;color:#dec88c}canvas{display:block;width:100%;aspect-ratio:1180/620;background:#103245;border-radius:14px;border:1px solid #8b7548;touch-action:manipulation}button,select{padding:.65rem;border:1px solid #a88f57;color:#fff1ce;background:#183445;border-radius:7px;font:inherit}button{cursor:pointer}button:disabled{opacity:.55}label{display:inline-flex;align-items:center;gap:.4rem}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin-top:.9rem}#status{min-height:2.6em}
+</style>
+<main><small>KAIZOKU IDLE · PRÉVIA DE ENCONTRO</small><h1>Rei dos Mares</h1><p>O corpo fica ancorado. Escolha um tile dourado: na investida, o focinho chega ao centro do tile antes de recuar.</p>
+<canvas id="stage" width="1180" height="620" aria-label="Prévia do Rei dos Mares e dos tiles que ele consegue atacar"></canvas>
+<div class="controls"><label for="target">Tile <select id="target"></select></label><button id="cast">Investir</button><button id="pause" aria-pressed="false">Pausar</button></div>
+<p id="status" role="status">Carregando os quadros…</p><p>Altura do sprite: 352 px sem zoom. O boneco de referência mede 105 px. Esta prévia não altera o jogo.</p></main>
+<script src="../../assets/monsters/sea-king/encounter.cjs"></script>
+<script src="../../assets/monsters/sea-king/neck-rig.cjs"></script>
+<script>
+(async()=>{
+const cv=document.querySelector('#stage'),c=cv.getContext('2d'), status=document.querySelector('#status');
+const select=document.querySelector('#target'),button=document.querySelector('#cast'),pause=document.querySelector('#pause');
+const R=KaizokuSeaKing, Rig=KaizokuSeaKingRig, origin={x:590,y:410}, W=cv.width,H=cv.height;
+const asset='../../assets/monsters/sea-king/';
+const manifest=await fetch(asset+'atlas.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const {width:w,height:h,pivot}=manifest.cell;
+const cache=new Map(), attacks=new Map();
+let face='east', active, time=0, last=performance.now(), stopped=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function load(name){
+  if(!cache.has(name)) cache.set(name,new Promise((yes,no)=>{const im=new Image();im.onload=()=>yes(im);im.onerror=no;im.src=asset+name;}).catch(e=>{cache.delete(name);throw e;}));
+  return cache.get(name);
+}
+for(let x=-6;x<=6;x++)for(let y=-2;y<=2;y++){
+ const a=R.plan(origin,{x:origin.x+x*64,y:origin.y+y*64}); if(!a)continue;
+ const key=x+','+y;attacks.set(key,a);select.add(new Option((x<0?'Oeste':'Leste')+' '+Math.abs(x)+' · '+(y===0?'linha central':(y<0?'Norte ':'Sul ')+Math.abs(y)),key));
+}
+select.value='5,1';
+const idle=await load(manifest.idle.src);
+function sprite(im,n,facing){
+ c.save();c.translate(origin.x,origin.y);if(facing==='west')c.scale(-1,1);c.imageSmoothingEnabled=false;
+ c.drawImage(im,(n%4)*w,Math.floor(n/4)*h,w,h,-pivot.x,-pivot.y,w,h);c.restore();
+}
+function pauseLabel(){pause.setAttribute('aria-pressed',String(stopped));pause.textContent=stopped?'Retomar':'Pausar';}
+pauseLabel();pause.onclick=()=>{stopped=!stopped;pauseLabel();};
+function cast(a){
+ if(!a||active)return;
+ button.disabled=true;face=a.facing;active={a,start:time,hit:false};stopped=false;pauseLabel();
+ status.textContent='Preparando investida no tile '+a.cell.x+', '+a.cell.y+'.';
+}
+button.onclick=()=>cast(attacks.get(select.value));
+cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height,p=R.tileAt(origin,{x,y}),key=p.x+','+p.y;if(attacks.has(key)){select.value=key;cast(attacks.get(key));}});
+function circle(x,y,r,color,ratio=1){c.fillStyle=color;c.beginPath();c.ellipse(x,y,r,r*ratio,0,0,7);c.fill();}
+function draw(now){
+ if(!stopped)time+=Math.max(0,now-last);last=now;
+ const a=active?.a, age=active?time-active.start:0;
+ if(active&&!active.hit&&age>=a.impactMs){active.hit=true;status.textContent='Impacto no tile '+a.cell.x+', '+a.cell.y+'.';}
+ if(active&&age>=a.durationMs){active=null;button.disabled=false;}
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#122a3e');g.addColorStop(1,'#1b5762');c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let i=0;i<45;i++){const x=(i*233)%W,y=230+(i*41)%(H-235);c.fillStyle=i%3===0?'#90d4cf22':'#90d4cf11';c.fillRect(x,y,14+(i*11)%73,2);}
+ for(let x=-8;x<=8;x++)for(let y=-2;y<=2;y++){
+  const X=origin.x+x*64,Y=origin.y+y*64,key=x+','+y;c.strokeStyle=attacks.has(key)?'#e4bc6480':'#b0d3d12f';
+  c.strokeRect(X-31,Y-31,62,62);
+  if(active&&x===a.cell.x&&y===a.cell.y){
+   c.fillStyle=active.hit?'#ffe28466':'#dd974d44';c.fillRect(X-30,Y-30,60,60);
+   if(active.hit)circle(X,Y,24,'#ffe292aa',.55);
+  }
+ }
+ circle(origin.x,origin.y,188,'#09202c66',.19);
+ const n=active?R.frameAt(age):null;
+ if(active&&n!=null)Rig.draw(c,idle,a,age);
+ else sprite(idle,Math.floor(time/110)%8,face);
+ const refX=115,refY=563;
+ circle(refX,refY,20,'#081c29',.35);
+ c.fillStyle='#213443';c.fillRect(refX-10,refY-36,8,36);c.fillRect(refX+2,refY-36,8,36);c.fillStyle='#c89052';c.fillRect(refX-14,refY-76,28,43);c.fillStyle='#edc59b';c.fillRect(refX-11,refY-99,22,23);c.fillStyle='#2c3946';c.fillRect(refX-12,refY-105,24,12);
+ c.fillStyle='#ffefd1';c.font='16px system-ui';c.fillText('105 px',refX-25,refY+23);
+ requestAnimationFrame(draw);
+}
+status.textContent='Pronto. Escolha um dos '+attacks.size+' tiles.';
+requestAnimationFrame(draw);
+})().catch(()=>{document.querySelector('#status').textContent='Não foi possível carregar a prévia. Use a versão HTML independente ou sirva a pasta pelo navegador.';});
+</script>
