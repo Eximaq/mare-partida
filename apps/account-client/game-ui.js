@@ -519,6 +519,7 @@
     battle_unavailable:'Entre em uma ilha e aguarde seu personagem renascer para caçar.',
     xp_boost_active:'Já existe um Boost de XP de outra intensidade ativo neste personagem.',
     profile_identity_unchanged:'Escolha uma opção diferente da atual.',
+    character_name_taken:'Este nick já está em uso. Escolha outro nome.',
     drop_boost_active:'Já há um Boost de Drop ativo neste personagem.',
     contract_incomplete:'O objetivo deste contrato ainda não foi concluído.',
     contract_already_claimed:'A recompensa deste contrato já foi recebida.',

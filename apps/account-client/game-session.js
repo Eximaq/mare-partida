@@ -202,6 +202,11 @@
     if(action==='cosmetics.unequip')return keys==='slot'&&cosmeticSlots.includes(p.slot);
     if(action==='lobby.channel')return keys==='channelId'&&Number.isInteger(p.channelId)&&p.channelId>=1&&p.channelId<=4096;
     if(action==='profile.title')return keys==='titleId'&&typeof p.titleId==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(p.titleId);
+    if(action==='profile.rename'){
+      if(keys!=='name'||typeof p.name!=='string')return false;
+      const name=p.name.normalize('NFC').trim();
+      return name.length>0&&name.length<=40&&/^[\p{L}\p{N}][\p{L}\p{M}\p{N} '\-]*$/u.test(name)&&[...new Intl.Segmenter('pt-BR',{granularity:'grapheme'}).segment(name)].length<=12;
+    }
     if(action==='profile.change-class')return keys==='classId,itemId'&&instanceId(p.itemId)&&classes.includes(p.classId);
     if(action==='profile.change-faction')return keys==='factionId,itemId'&&instanceId(p.itemId)&&['pirate','marine','revolutionary','government'].includes(p.factionId);
     if(action==='profile.appearance'){
@@ -226,7 +231,7 @@
     if(['prison.prepare','prison.enter','prison.claim'].includes(action))return keys==='floor'&&Number.isInteger(p.floor)&&p.floor>=1&&p.floor<=100;
     if(action==='talents.reset'||action==='attributes.reset')return keys==='itemId'&&instanceId(p.itemId);
     if(action==='talents.commit'){
-      const b=p.build;return keys==='build'&&b&&typeof b==='object'&&!Array.isArray(b)&&Object.keys(b).sort().join()==='keystone,nodes,ultimate'&&b.nodes&&typeof b.nodes==='object'&&!Array.isArray(b.nodes)&&Object.keys(b.nodes).length<=15&&Object.entries(b.nodes).every(([id,n])=>/^(sword|brawler|gunner|rogue|cyborg|strategist|healer)-[0-2]-[0-4]$/.test(id)&&Number.isInteger(n)&&n>=0&&n<=10)&&[b.keystone,b.ultimate].every(v=>v===null||typeof v==='string'&&/^[a-zA-Z]{1,32}$/.test(v));
+      const b=p.build;return keys==='build'&&b&&typeof b==='object'&&!Array.isArray(b)&&Object.keys(b).sort().join()==='keystone,nodes,ultimate'&&b.nodes&&typeof b.nodes==='object'&&!Array.isArray(b.nodes)&&Object.keys(b.nodes).length<=16&&Object.entries(b.nodes).every(([id,n])=>/^(?:(sword|brawler|gunner|rogue|cyborg|strategist|healer)-[0-2]-[0-4]|gunner-2-5)$/.test(id)&&Number.isInteger(n)&&n>=0&&n<=10)&&[b.keystone,b.ultimate].every(v=>v===null||typeof v==='string'&&/^[a-zA-Z]{1,32}$/.test(v));
     }
     if(action==='achievement.claim')return keys==='achievementId'&&["kills-0", "kills-1", "kills-2", "kills-3", "floors-0", "floors-1", "floors-2", "floors-3", "coins-0", "coins-1", "coins-2", "level-0", "level-1", "level-2", "level-3", "level-4", "power-0", "power-1", "power-2", "power-3", "power-4", "fruits-0", "fruits-1", "awakenings-0", "observation-0", "armament-0", "conqueror-0", "hakiMastery-0", "islands-0", "fastTravel-0", "bounties-0"].includes(p.achievementId);
     if(action==='contract.claim'){
@@ -466,7 +471,7 @@
         control = null;
         if(pending)finishIntent(undefined,fault("session_changed"),{keepSaved:true});
       }
-      data = { character: me.character ?? null, online };
+      data = { character: me.character&&online?.profile?.identity ? {...me.character,...online.profile.identity} : me.character ?? null, online };
       available = true;
       if (!pending && me.character) {
         try {
