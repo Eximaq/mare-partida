@@ -5,12 +5,14 @@
   const TAU=Math.PI*2;
   function polygon(c,points,begin=true){if(begin)c.beginPath();points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();}
   function clipFloor(c,source){c.beginPath();for(const points of source.walkableAreas)polygon(c,points,false);c.clip();}
-  function build(source,sheets,createCanvas,frames={}){
-    const surface=createCanvas(source.width,source.height),c=surface.getContext('2d'),textures=[],styles={};
+  function build(source,sheets,createCanvas,frames={},region=null){
+    const surface=createCanvas(region?.w??source.width,region?.h??source.height),c=surface.getContext('2d'),textures=region?.textures||[],styles={};
+    if(region)c.translate(-region.x,-region.y);
     c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     const sizes={sandstonePaving:176,sand:420,royalMosaic:256,terraceStone:192,gardenSoil:160,water:100};
     const defaults=['sandstonePaving','sand','royalMosaic','terraceStone','gardenSoil','water'];
     for(const [i,kind]of defaults.entries()){
+      if(textures[i]){styles[kind]=c.createPattern(textures[i],'repeat');continue;}
       const frame=frames[kind]||{sheet:'materials',rect:[i%3*sheets.materials.width/3,Math.floor(i/3)*sheets.materials.height/2,sheets.materials.width/3,sheets.materials.height/2]},im=sheets[frame.sheet];
       const [x,y,w,h]=frame.rect,unit=sizes[kind],tile=createCanvas(unit*2,unit*2),t=tile.getContext('2d');
       t.imageSmoothingEnabled=true;t.imageSmoothingQuality='high';const inset=Math.min(3,w*.01,h*.01);

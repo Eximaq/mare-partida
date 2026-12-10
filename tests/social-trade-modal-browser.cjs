@@ -26,16 +26,18 @@ const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content
     await page.goto('https://kaizoku.test/');
     await page.addScriptTag({path: path.join(root, 'ui-system.js')});
     await page.addScriptTag({path: path.join(root, 'hud-context-help.js')});
+    await page.addScriptTag({path: path.join(root, 'inventory-controls.js')});
     await page.addScriptTag({path: path.join(root, 'social-ui.js')});
     await page.evaluate(() => {
       const overlay = document.getElementById('panelOverlay'), body = document.getElementById('dialogBody');
+      MareInventoryControls.mount({body,bag:()=>[]});
       window.fixture = {pending: true, active: false, accepted: 0};
       const trade = () => window.fixture.active ? {id:'browser-trade',status:'active',initiatorId:'sender',targetId:'receiver',partnerName:'Navegante A',offerVersion:0,ownItems:[],peerItems:[],ownLocked:false,peerLocked:false,ownConfirmed:false,peerConfirmed:false} : null;
       window.social = MareSocialUI.create({
         body, chat: document.getElementById('chat'), available:()=>true, canWrite:()=>true, selfId:()=> 'receiver', selfName:()=> 'Navegante B',
         className:()=>'', faction:()=>'', item:item=>item, category:()=> 'materials', draw(){}, alert(){}, mailReceived(){},
-        read:async ({view}) => view === 'badge' ? {activeTradeId: fixture.active?'browser-trade':null, incomingInvites: fixture.pending?[{id:'browser-trade',kind:'trade',name:'Navegante A'}]:[]} : {trade:trade(),invites:[],history:[],eligibleItems:[]},
-        command:async(action,payload)=>{if(action==='trade.respond'&&payload.accept){fixture.pending=false;fixture.active=true;fixture.accepted++;}return {};},
+        read:async ({view}) => view === 'badge' ? {activeTradeId: fixture.active?'browser-trade':null, incomingInvites: fixture.pending?[{id:'browser-trade',kind:'trade',name:'Navegante A'}]:[]} : {trade:trade(),invites:[],history:[],eligibleItems:[{id:'stack',name:'Livro',qty:9,level:1,rarity:'common'},{id:'second',name:'Livro B',qty:2,level:1,rarity:'common'}]},
+        command:async(action,payload)=>{if(action==='trade.offer')fixture.submitted=payload;if(action==='trade.respond'&&payload.accept){fixture.pending=false;fixture.active=true;fixture.accepted++;}return {};},
         openPanel:()=>{overlay.classList.add('social-mode');overlay.dataset.uiPanel='social-trade';body.dataset.view='social-trade';document.getElementById('dialogTitle').textContent='Trocas';overlay.classList.remove('hidden');social.open('trade');},
       });
       document.getElementById('closePanel').onclick=()=>{social.close();overlay.classList.add('hidden');};
@@ -56,6 +58,26 @@ const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content
     assert.match(await page.locator('#hudContextHelp').innerText(), /só ocorre depois que os dois confirmam/);
     await page.keyboard.press('Escape');
     await page.screenshot({path:path.join(out, 'trade-active-desktop.png')});
+    await page.locator('#socialInventorySearch').fill('');
+    const offer=page.locator('[data-social-action="offer-add"][data-social-id="stack"]');
+    await offer.click({button:'right',timeout:4500});
+    await page.locator('.kz-item-menu button').first().click({timeout:3000});
+    for(const [choice,qty] of [['half','4'],['all','9'],['one','1']]){
+      await page.locator('[data-trade-qty="'+choice+'"]').click({timeout:3000});
+      assert.equal(await page.locator('#socialTradeQuantity').inputValue(),qty);
+    }
+    await page.locator('[data-social-action="offer-close"]').click();
+    await page.locator('[data-social-action="offer-select"]').click();
+    await offer.click();await page.locator('[data-social-id="second"]').click();
+    assert.equal(await page.locator('.trade-stock [aria-pressed=true]').count(),2);
+    assert.equal(await page.evaluate(()=>fixture.submitted),undefined);
+    await page.locator('[data-social-action="offer-review"]').click();
+    await page.locator('[data-trade-qty="half"]').click();
+    await page.locator('.trade-quantity .social-primary').click();
+    await page.waitForFunction(()=>fixture.submitted?.quantity===4,null,{timeout:3500});
+    assert.equal(await page.evaluate(()=>fixture.submitted.itemId),'stack');
+    assert.equal(await page.locator('.trade-stock [aria-pressed=true]').count(),1);
+    await page.locator('[data-social-action="offer-select"]').click();
     // Confirmations still own focus and block the game and incoming invite tray.
     await page.evaluate(() => {
       fixture.pending=true;

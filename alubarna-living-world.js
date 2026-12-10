@@ -14,7 +14,9 @@
     let status='loading',pending=null,error=null,objects=[],frames={},terrain=null,viewport=null,drawn=0,ambientTime=0,paused=false,manualPause=false;
     const url=file=>scriptBase?new URL(D.assetPath+file,scriptBase).href:D.assetPath+file;
     function loadImage(file){return new Promise((resolve,reject)=>{const image=new ImageClass();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Arte de Alubarna indisponível: '+file));image.src=root.ALUBARNA_EMBEDDED?.images?.[file]||url(file);});}
-    function freezeSurface(surface){return new Promise((resolve,reject)=>{const image=new ImageClass();image.onload=()=>{surface.width=1;surface.height=1;resolve(image);};image.onerror=()=>reject(new Error('Falha ao congelar o cache de Alubarna.'));image.src=surface.toDataURL('image/png');});}
+    function freezeSurface(surface){
+      if(root.MareWorldSurfaceCache?.freeze)return root.MareWorldSurfaceCache.freeze(surface,{releaseSource:true});
+      return new Promise((resolve,reject)=>{const image=new ImageClass();image.onload=()=>{surface.width=1;surface.height=1;resolve(image);};image.onerror=()=>reject(new Error('Falha ao congelar o cache de Alubarna.'));image.src=surface.toDataURL('image/png');});}
     function time(seconds,reduced=false){paused=manualPause||!!reduced||!!doc?.hidden||!!media?.matches;ambientTime=clock.sample(Number.isFinite(seconds)?seconds:ambientTime,paused);return ambientTime;}
     function visible(p,pad=0){return !viewport||p.x+p.w+pad>=viewport.x&&p.y+p.h+pad>=viewport.y&&p.x-pad<=viewport.x+viewport.width&&p.y-pad<=viewport.y+viewport.height;}
     function cutPart(kind,canvas,part,animation,anchor){
@@ -34,7 +36,10 @@
       return canvas;
     }
     async function prepare(){
-      if(pending)return pending;
+      if(pending){
+        if(terrain?.layer&&source.spawn&&!terrain.layer.size())terrain.layer.warm(source.spawn.x-640,source.spawn.y-360,1280,720);
+        return pending;
+      }
       pending=(async()=>{
         if(!D||!T||!A||!source||typeof ImageClass!=='function')throw new Error('Módulos do cenário de Alubarna incompletos.');
         let atlas=options.atlas||root.ALUBARNA_EMBEDDED?.atlas;
@@ -61,20 +66,40 @@
             c.drawImage(p.sprite,p.x,p.y,p.w,p.h);p.sprite=await freezeSurface(canvas);p.rasterOrigin={x,y};
           }
         }
-        terrain=T.build(source,sheets,makeCanvas,frames);
-        const c=terrain.ground.getContext('2d');
+        function shade(surface){
+        const c=surface.getContext('2d');
         for(const p of objects.filter(p=>!p.sourceId)){
           c.fillStyle=p.low?'#6c604817':'#6c604825';c.beginPath();c.ellipse(p.cx+3,p.base+1,p.w*(p.foliage?.23:.32),p.low?3:p.foliage?8:5,0,0,TAU);c.fill();
         }
-        terrain.ground=await freezeSurface(terrain.ground);
-        for(const texture of terrain.textures||[]){texture.width=1;texture.height=1;}terrain.textures=[];
+        return surface;
+        }
+        // A full 27 MiB floor has the lowest draw cost on desktops. On constrained
+        // devices keep just the viewport plus a small warm margin.
+        const limited=options.tiled??(root.navigator?.deviceMemory<=4||root.matchMedia?.('(pointer:coarse)')?.matches);
+        if(limited&&root.MareWorldSurfaceCache?.tiles){
+          const textures=[];
+          const layer=root.MareWorldSurfaceCache.tiles({width:source.width,height:source.height,size:512,pad:8,capacity:12,
+            make:(x,y,w,h)=>shade(T.build(source,sheets,makeCanvas,frames,{x,y,w,h,textures}).ground)});
+          if(source.spawn)layer.warm(source.spawn.x-640,source.spawn.y-360,1280,720);
+          terrain={layer,clipFloor:c=>T.clipFloor(c,source),release(){
+            layer.release();
+            for(const texture of textures){texture.width=1;texture.height=1;}
+            textures.length=0;
+          }};
+        }else{
+          terrain=T.build(source,sheets,makeCanvas,frames);
+          terrain.ground=await freezeSurface(shade(terrain.ground));
+          for(const texture of terrain.textures||[]){texture.width=1;texture.height=1;}terrain.textures=[];
+        }
+        // The cutouts own their pixels. Only the ground material is needed to rebuild tiles.
+        for(const key of Object.keys(sheets))if(key!=='materials'&& ![...materials].some(k=>frames[k]?.sheet===key))delete sheets[key];
         status='ready';return api;
       })().catch(e=>{status='failed';error=e.message;throw e;});return pending;
     }
     function ground(c,camera,w,h,seconds=0,reduced=false){
       if(status!=='ready')return false;time(seconds,reduced);viewport={x:camera.x,y:camera.y,width:camera.width||w,height:camera.height||h};drawn=0;
       const x=Math.max(0,Math.floor(camera.x)),y=Math.max(0,Math.floor(camera.y)),rw=Math.min(source.width-x,Math.ceil(camera.x+viewport.width+2)-x),rh=Math.min(source.height-y,Math.ceil(camera.y+viewport.height+2)-y);
-      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(rw>0&&rh>0)c.drawImage(terrain.ground,x,y,rw,rh,x,y,rw,rh);c.restore();return true;
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(rw>0&&rh>0){if(terrain.layer)terrain.layer.draw(c,x,y,rw,rh);else c.drawImage(terrain.ground,x,y,rw,rh,x,y,rw,rh);}c.restore();return true;
     }
     function water(c,p,t){
       const effect=p.frame.effects?.water;if(!effect)return;
@@ -105,8 +130,8 @@
       if(status!=='ready')return false;const t=time(seconds,reduced),view={x:camera.x,y:camera.y,width:camera.width||w,height:camera.height||h};
       c.save();terrain.clipFloor(c);A.sand(c,D.sandZones,t,view);c.restore();return true;
     }
-    const api={prepare,state:()=>status,props:()=>objects,ground,prop,drawProp:prop,foreground,setPaused(value){manualPause=!!value;},
-      snapshot:()=>({state:status,error,objects:objects.length,physicalObjects:objects.filter(p=>p.sourceId).length,sourceGroups:new Set(objects.filter(p=>p.sourceId).map(p=>p.sourceId)).size,collisionBases:objects.flatMap(p=>p.feet||[]).length,visibleObjects:drawn,trees:objects.filter(p=>p.foliage).length,plants:objects.filter(p=>p.vegetation).length,clothObjects:objects.filter(p=>p.frame?.effects?.cloth).length,fireObjects:objects.filter(p=>p.frame?.effects?.fire).length,waterObjects:objects.filter(p=>p.frame?.effects?.water).length,ambientTime,paused,world:{width:source?.width,height:source?.height}})};
+    const api={prepare,releaseTerrain(){terrain?.release?.();},state:()=>status,props:()=>objects,ground,prop,drawProp:prop,foreground,setPaused(value){manualPause=!!value;},
+      snapshot:()=>({state:status,error,terrainTiles:terrain?.layer?.size()||0,objects:objects.length,physicalObjects:objects.filter(p=>p.sourceId).length,sourceGroups:new Set(objects.filter(p=>p.sourceId).map(p=>p.sourceId)).size,collisionBases:objects.flatMap(p=>p.feet||[]).length,visibleObjects:drawn,trees:objects.filter(p=>p.foliage).length,plants:objects.filter(p=>p.vegetation).length,clothObjects:objects.filter(p=>p.frame?.effects?.cloth).length,fireObjects:objects.filter(p=>p.frame?.effects?.fire).length,waterObjects:objects.filter(p=>p.frame?.effects?.water).length,ambientTime,paused,world:{width:source?.width,height:source?.height}})};
     return api;
   }
   const api=create();api.create=create;root.MareAlubarnaLiving=api;if(typeof module!=='undefined')module.exports=api;

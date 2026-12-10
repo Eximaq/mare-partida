@@ -158,6 +158,8 @@ export const originalActionSchema = z.enum([
   "items.store",
   "items.withdraw",
   "items.sell",
+  "items.split",
+  "items.merge",
   "items.sell-batch",
   "items.lock-batch",
   "items.open-box",

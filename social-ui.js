@@ -320,12 +320,17 @@
       return group('Conversas privadas',data.conversations.map(({character:p,lastMessage,unread})=>line(p,'<div class="social-message-summary"><small>'+esc(stamp(lastMessage?.sentAt))+'</small><span>'+esc(lastMessage?.body||'')+'</span></div>'+
         button(unread?'Abrir · '+unread+' não lidas':'Abrir conversa','private',p.id,{primary:unread>0}))).join('')||blank('Nenhuma conversa. Abra uma mensagem privada pela lista de Amigos.'));
     }
+    // Local shortlist only. Every quantity still has to be reviewed and applied
+    // against the current offer version. Selecting never reserves an item.
+    const tradeSelection=new Set();
+    let selectingOffers=false;
+    function clearSelection(){tradeSelection.clear();selectingOffers=false;slotEdit=null;}
     function tile(entry,action,scope){
       const item=entry.item||entry, qty=entry.quantity??item.qty??item.quantity??1, detail=o.item(item);
       if(!detail)return '';
       const key=scope+':'+item.id;tileItems.set(key,{item,qty});
       const title=detail.name+' · LV '+(detail.level||1)+(qty>1?' ×'+qty:'');
-      return '<button type="button" class="social-tile rarity-'+esc(detail.rarity||'common')+'"'+attr('data-social-item',key)+(action?attr('data-social-action',action)+attr('data-social-id',item.id)+(action==='offer-add'?' draggable="true"':''):'')+attr('aria-label',title)+attr('title',title)+'>'+
+      return '<button type="button" class="social-tile rarity-'+esc(detail.rarity||'common')+'"'+attr('data-social-item',key)+(action?attr('data-social-action',action)+attr('data-social-id',item.id)+(action==='offer-add'?(selectingOffers?attr('aria-pressed',String(tradeSelection.has(item.id))):' draggable="true"'):''):'')+attr('aria-label',title)+attr('title',title)+'>'+
         (detail.icon?'<img'+attr('src',detail.icon)+' alt="" draggable="false" loading="lazy">':'<span aria-hidden="true">✦</span>')+(qty>1?'<small>×'+qty+'</small>':'')+(detail.binding?'<i aria-label="Vinculado">◆</i>':'')+'</button>';
     }
     function mail(data){
@@ -375,6 +380,7 @@
       const edit=slotEdit&&!t?.ownLocked?'<form class="social-tools trade-quantity" data-social-form="quantity">'+
         '<label for="socialTradeQuantity">Quantidade <strong>'+esc(o.item(slotEdit.item)?.name)+'</strong></label>'+
         '<input id="socialTradeQuantity" name="quantity" type="number" min="0" max="'+slotEdit.max+'" required value="'+slotEdit.value+'">'+
+        (slotEdit.max>1?'<span class="trade-amounts"><button type="button" data-trade-qty="one">1</button><button type="button" data-trade-qty="half">Metade</button><button type="button" data-trade-qty="all">Tudo</button></span>':'')+
         '<button class="social-button social-primary"'+(!canWrite()?' disabled':'')+'>Aplicar</button>'+button('Fechar','offer-close')+
         (t.ownItems.some(row=>row.item.id===slotEdit.item.id)?'<small>Use 0 para retirar o item.</small>':'')+'</form>':'';
       const selects=(id,label,options,value)=>'<label class="social-field">'+esc(label)+' <select id="'+id+'" data-social-filter="'+id+'">'+options.map(([k,label])=>'<option value="'+k+'"'+(k===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
@@ -416,7 +422,9 @@
         (n===current?' aria-current="step"':n<current?' class="trade-step-done"':'')+
         '><span class="trade-step-icon">'+tradeIcon(n<current?'check':['bag','lock','exchange'][n])+'</span>'+label+'</li>').join('');
       const inventory='<section class="social-inventory trade-stock"><header><h3>Seu inventário negociável</h3><small>'+
-        items.length+(items.length===1?' opção':' opções')+'</small></header><div class="social-tools trade-filters">'+
+        items.length+(items.length===1?' opção':' opções')+'</small>'+
+        (!t.ownLocked?'<span class="trade-pick">'+button(selectingOffers?'Sair':'Selecionar','offer-select')+
+          (tradeSelection.size?button('Revisar ('+tradeSelection.size+')','offer-review'):'')+'</span>':'')+'</header><div class="social-tools trade-filters">'+
         '<label class="social-field">Buscar <input id="socialInventorySearch" type="search" data-social-filter="inventory" maxlength="40" placeholder="Nome do item" value="'+esc(inventorySearch)+'"></label>'+
         selects('socialCategory','Tipo',[['all','Tudo'],['weapons','Armas'],['armor','Armaduras'],['fruits','Akuma no Mi'],['consumables','Consumíveis'],['materials','Materiais'],['pearls','Pérolas']],inventoryCategory)+
         selects('socialRarity','Raridade',[['all','Todas'],['common','Comum'],['uncommon','Incomum'],['rare','Raro'],['epic','Épico'],['legendary','Lendário'],['supreme','Supremo']],inventoryRarity)+
@@ -482,6 +490,8 @@
         if(selected==='friends'||selected==='messages')updateInbox(data);
         if(selected==='trade'){
           const previous=model?.trade;
+          if(data.trade?.ownLocked||data.trade?.status!=='active'||previous?.id!==data.trade?.id)clearSelection();
+          for(const id of tradeSelection)if(!data.eligibleItems?.some(i=>i.id===id))tradeSelection.delete(id);
           if(data.trade?.ownLocked||previous?.id!==data.trade?.id||previous?.offerVersion!==data.trade?.offerVersion)slotEdit=null;
           if(data.trade?.status==='active'){tradeOutcome=null;observeActiveTrade(data.trade.id);}
           else if(previous&&![data.trade,...(data.invites||[])].some(invite=>invite?.id===previous.id)){
@@ -528,11 +538,11 @@
       void refreshPanel();
     }
     function open(id,personToTrade){
-      if(view!==id){view=id;viewEpoch++;model=null;clearPublicProfile();statusText='';failed=false;mailPages=[];mailExpanded='';tradeHistory=[];tradeTarget=null;tradeOutcome=null;signature='';}
+      if(view!==id){clearSelection();view=id;viewEpoch++;model=null;clearPublicProfile();statusText='';failed=false;mailPages=[];mailExpanded='';tradeHistory=[];tradeTarget=null;tradeOutcome=null;signature='';}
       if(personToTrade){tradeName=personToTrade.name;tradeTarget=personToTrade;}
       paint();void refreshPanel();
     }
-    function close(){if(view){view='';viewEpoch++;model=null;clearPublicProfile();signature='';tileItems.clear();}}
+    function close(){clearSelection();if(view){view='';viewEpoch++;model=null;clearPublicProfile();signature='';tileItems.clear();}}
     async function send(action,payload,{quiet=false}={}){
       if(!canWrite())return false;
       mutating=true;if(!quiet)statusText='';paint();
@@ -744,6 +754,24 @@
       }
       if(key==='offer-close'){slotEdit=null;paint();return;}
       const t=model?.trade;
+      if(t&&!t.ownLocked&&t.status==='active'&&!mutating){
+        if(key==='offer-select'){
+          if(selectingOffers)clearSelection();else{selectingOffers=true;slotEdit=null;}
+          paint();return;
+        }
+        if(key==='offer-add'&&(selectingOffers||e.ctrlKey||e.metaKey)){
+          selectingOffers=true;slotEdit=null;
+          if(tradeSelection.has(id))tradeSelection.delete(id);else tradeSelection.add(id);
+          paint();return;
+        }
+        if(key==='offer-review'){
+          const item=model.eligibleItems.find(row=>row.id===tradeSelection.values().next().value);
+          if(!item)return;
+          const offered=t.ownItems.find(row=>row.item.id===item.id);
+          slotEdit={item,max:item.qty??item.quantity??1,value:offered?.quantity??1,version:t.offerVersion};
+          paint();document.getElementById('socialTradeQuantity')?.focus();return;
+        }
+      }
       if(['offer-add','offer-edit'].includes(key)&&t&&!t.ownLocked){
         const item=tileItems.get((key==='offer-add'?'eligible':'own')+':'+id);if(!item)return;
         slotEdit={item:item.item,max:item.item.qty??item.item.quantity??1,value:key==='offer-edit'?item.qty:1,version:t.offerVersion};
@@ -766,7 +794,13 @@
       if(form.dataset.socialForm==='friends'){search=String(data.get('q')||'').trim();viewEpoch++;void refreshPanel();return;}
       if(form.dataset.socialForm==='trade'&&name){tradeName=name;void send('trade.invite',tradeTarget?.name===name?{targetId:tradeTarget.id}:{name});return;}
       if(form.dataset.socialForm==='quantity'&&slotEdit&&model?.trade){const quantity=Number(data.get('quantity')),edit=slotEdit;if(Number.isSafeInteger(quantity)&&quantity>=0&&quantity<=edit.max){
-        slotEdit=null;void send('trade.offer',{tradeId:model.trade.id,expectedOfferVersion:edit.version,itemId:edit.item.id,quantity});
+        if(!canWrite()||edit.version!==model.trade.offerVersion||model.trade.ownLocked)return;
+        const tradeId=model.trade.id,epoch=viewEpoch;
+        slotEdit=null;void send('trade.offer',{tradeId,expectedOfferVersion:edit.version,itemId:edit.item.id,quantity}).then(ok=>{
+          if(!ok||epoch!==viewEpoch||tradeId!==model?.trade?.id||!tradeSelection.delete(edit.item.id))return;
+          if(!tradeSelection.size)selectingOffers=false;
+          paint();
+        });
       }}
     }
     function filter(e){
