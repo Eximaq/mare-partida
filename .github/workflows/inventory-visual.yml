@@ -28,6 +28,11 @@ on:
       - 'equipment-sets.css'
       - 'game-tooltips.js'
       - 'market-online-ui.js'
+      - 'market-online-ui.css'
+      - 'market-secondary.css'
+      - 'tests/market-operations-browser.cjs'
+      - 'tests/rebrand-social-layout-browser.cjs'
+      - 'tests/helpers/market-operations-fixture.js'
       - 'rebrand-social.css'
       - 'hierarchy-ui.js'
       - 'rebrand-progression.css'
@@ -36,6 +41,9 @@ on:
       - 'tests/hierarchy-readability-browser.cjs'
       - 'tests/sword-compendium-density-browser.cjs'
       - 'social-ui.js'
+      - 'social-ui.css'
+      - 'social-compact.css'
+      - 'tests/friends-layout-browser.cjs'
       - 'tests/mail-density-browser.cjs'
       - 'tests/forge-transfer-client-browser.cjs'
       - 'tests/forge-layout-browser.cjs'
@@ -133,6 +141,23 @@ jobs:
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/mail-density-browser.cjs
+      - name: Amigos sem sobreposição de identidade e ações
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/friends-layout
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/friends-layout-browser.cjs
+      - name: Propostas, vendas, compras, câmbio e poupança
+        if: ${{ !cancelled() }}
+        env:
+          NODE_PATH: /tmp/mare-inventory-node/node_modules
+          MARE_QA_DIR: /tmp/mare-inventory-visual/market-operations
+        run: |
+          export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/market-operations-browser.cjs
+          MARE_QA_DIR=/tmp/mare-inventory-visual/market-layout node tests/rebrand-social-layout-browser.cjs
       - name: Mercado, coleções, hierarquia e bônus de conjuntos
         env:
           NODE_PATH: /tmp/mare-inventory-node/node_modules

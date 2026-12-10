@@ -83,6 +83,20 @@ async function geometry(page){return page.evaluate(()=>{
  await page.goto(url);await page.evaluate(()=>document.fonts.ready);
  const take=async(name)=>{await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});const g=await geometry(page);metrics.push({name,...g});return g;};
  const expect=(condition,message)=>{if(!condition)violations.push(message);};
+ const assertSecondaryForm=async(formSelector,summarySelector,label)=>{
+  const widths=await page.locator(formSelector).evaluate((form,selector)=>{
+   const width=element=>element.getBoundingClientRect().width;
+   const summary=selector?form.querySelector(selector):null;
+   return {form:width(form),fields:[...form.querySelectorAll(':scope>.market-field')].map(width),
+    summary:summary?width(summary):null,
+    values:summary?[...summary.querySelectorAll('.market-operation-amount')].map(width):[]};
+  },summarySelector);
+  assert(widths.form>150,`${label}: form is too narrow ${JSON.stringify(widths)}`);
+  if(summarySelector)assert(widths.summary>=widths.form*.95,`${label}: summary inherited half a form column ${JSON.stringify(widths)}`);
+  assert(widths.fields.length>0&&widths.fields.every(width=>width>=widths.form*.95),`${label}: secondary form fields must use one full column ${JSON.stringify(widths)}`);
+  assert(widths.values.every(width=>width>=Math.min(96,widths.form*.35)),`${label}: currency values are too narrow to read ${JSON.stringify(widths)}`);
+  metrics.push({name:label,widths});
+ };
  for(const width of [1440,900,390]){
   await page.setViewportSize({width,height:width===390?844:950});await page.evaluate(()=>fixture('crew'));await page.locator('.crew-nav').waitFor();
   let g=await take('crew-overview-'+width);expect(g.buttons.every(r=>Math.abs(r.y-g.buttons[0].y)<2),'crew '+width+': tabs are not a horizontal row');expect(g.content.y>=g.nav.bottom-2,'crew '+width+': content not below tabs');expect(g.dialog.right<=width+1&&g.dialog.x>=-1&&g.docWidth<=width+1,'crew '+width+': viewport overflow');
@@ -120,14 +134,31 @@ async function geometry(page){return page.evaluate(()=>{
   developerFixture=false;await page.evaluate(()=>fixture('market'));
   await page.getByRole('button',{name:'Câmbio',exact:true}).click();
   assert.equal(await page.getByRole('button',{name:'Banco do jogo',exact:true}).count(),0);
-  const currency=page.getByRole('combobox',{name:/Eu ofereço/});
+  await page.locator('[data-market-action="exchange-select"]').first().click();
+  await page.locator('[data-market-form="exchange-accept"]').waitFor();
+  await assertSecondaryForm('[data-market-form="exchange-accept"]','.market-exchange-total','selected exchange '+width);
+  await take('market-exchange-selected-'+width);
+  const back=page.locator('[data-market-action="exchange-back"]');
+  if(await back.isVisible())await back.click();
+  await page.getByRole('button',{name:'Criar oferta',exact:true}).click();
+  const currency=page.getByRole('combobox',{name:/Você oferece/});
   await currency.click();
-  const choices=page.getByRole('listbox',{name:'Eu ofereço'});
+  const choices=page.getByRole('listbox',{name:'Você oferece'});
   await choices.getByRole('option',{name:'Kairoseki',exact:true}).click();
   await choices.waitFor({state:'hidden'});
   assert.match(await currency.getAttribute('aria-label'),/Kairoseki/);
   await page.getByText('Quantidade desejada em Berry',{exact:true}).waitFor();
+  const publish=page.locator('[data-market-form="exchange-publish"]');
+  await publish.locator('[name="give"]').fill('40');
+  await publish.locator('[name="want"]').fill('750000');
+  await assertSecondaryForm('[data-market-form="exchange-publish"]','[data-exchange-quote]','create exchange '+width);
+  await take('market-exchange-create-'+width);
   await page.getByRole('button',{name:'Poupança',exact:true}).click();
+  await page.locator('.market-savings-view').waitFor();
+  await assertSecondaryForm('[data-market-form="savings-deposit"]',null,'savings deposit '+width);
+  await take('market-savings-balance-'+width);
+  const withdrawals=page.getByRole('button',{name:'Retiradas',exact:true});
+  if(await withdrawals.isVisible())await withdrawals.click();
   await page.getByText('Em processamento',{exact:true}).waitFor();
   developerFixture=true;await page.evaluate(()=>fixture('market'));
   await page.getByRole('button',{name:'Banco do jogo',exact:true}).click();

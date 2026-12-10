@@ -139,6 +139,53 @@
     let view = 'market', visible = false, model = null, pending = false, writing = false, failed = false, notice = '';
     let revision = 0, page = 1, selected = null, purchaseListing = null, draft = {mode:'direct', currency:'berry', quantity:'1', hours:'24'}, filters = defaultFilters();
     const exchangeDraft={offered:'berry',give:'',want:''};
+    let operationsOffset=0, operationsRestoreLast=false;
+    let exchangePanel='trade', exchangeSelected=null, savingsAction='deposit', savingsSection='balance';
+    const operationLimit=()=>{
+      const width=global.innerWidth??1440,height=global.innerHeight??900;
+      if(view==='savings')return height<800?1:2;
+      if(view==='sales'||view==='exchange')return width<=640?1:height<800?2:3;
+      return width<=640?(height<740?1:2):width<=1000?(height<780?2:3):height<800?3:4;
+    };
+    let resizeTimer,lastOperationLimit=operationLimit();
+    const operationRows=(rows=entries())=>rows.slice(operationsOffset,operationsOffset+operationLimit());
+    const statePill=(text,tone='quiet')=>'<span class="market-operation-state" data-tone="'+tone+'">'+escape(text)+'</span>';
+    const operationHelp=(text)=>'<details class="market-operation-help"><summary aria-label="Ajuda desta seção">?</summary><p>'+escape(text)+'</p></details>';
+    const bankIcon=(kind)=>{
+      const paths={balance:'assets/ui/rebrand-v4/requirement-chest.webp',growth:'assets/ui/inventory-final/icons/up.png',pending:'assets/ui/inventory-final/icons/lock.png',cycle:'assets/ui/contracts-hd/weekly.png',deposit:'assets/ui/character-hud/hd/kairoseki.webp',withdraw:'assets/ui/inventory-final/icons/down.png'};
+      return '<img class="market-bank-icon" src="'+paths[kind]+'" width="20" height="20" alt="" aria-hidden="true">';
+    };
+    const operationDetails=(key,content,label='Detalhes')=>'<details class="market-operation-details" data-market-details="'+escape(key)+'"><summary>'+escape(label)+'</summary><div>'+content+'</div></details>';
+    const operationAmount=(value,currency,label)=>'<div class="market-operation-amount"><small>'+escape(label)+'</small>'+coin(value,currency)+'</div>';
+    function operationIdentity(item,qty,subline){
+      const gear=['weapons','armor','accessories'].includes(item.category);
+      const name=(gear&&item.level!=null?'LV. '+item.level+' ':'')+item.name;
+      return '<div class="market-operation-identity">'+
+        '<span class="market-item-art rarity-'+escape(item.rarity||'common')+'"'+previewAttribute(item,qty)+' tabindex="0" aria-label="'+escape('Atributos de '+item.name)+'">'+itemIcon(item)+'</span>'+
+        '<div><h4 class="market-item-title rarity-'+escape(item.rarity||'common')+'">'+escape(name)+'</h4>'+
+        '<small>'+escape([rarities[item.rarity],qty>1?count.format(qty)+' un.':'',subline].filter(Boolean).join(' · '))+'</small></div></div>';
+    }
+    function operationPaging(rows=entries(),local=false){
+      if(!rows.length)return '';
+      const previous=operationsOffset>0||(!local&&(model?.page??page)>1);
+      const next=operationsOffset+operationLimit()<rows.length||(!local&&model?.hasMore);
+      if(!previous&&!next)return '';
+      const base=local?0:((model?.page??page)-1)*24;
+      return '<nav class="market-operation-paging" aria-label="Paginação">'+
+        '<span>Mostrando '+count.format(base+operationsOffset+1)+'–'+count.format(base+Math.min(rows.length,operationsOffset+operationLimit()))+'</span><div>'+
+        button('Anterior','operation-prev','',{disabled:pending||writing||!previous})+button('Próximo','operation-next','',{disabled:pending||writing||!next})+'</div></nav>';
+    }
+    function selectedExchange(){return entries().find(row=>String(row.id)===String(exchangeSelected))??null;}
+    function paintExchangeTotal(){
+      const row=selectedExchange(),form=body.querySelector('[data-market-form="exchange-accept"]');
+      if(!row||!form)return;
+      const raw=form.elements.lots.value;
+      const valid=validAmount(raw)&&BigInt(raw)<=BigInt(row.lotsRemaining);
+      const totals=form.querySelector('[data-exchange-total]');
+      if(totals)totals.innerHTML=valid?operationAmount(BigInt(row[otherCurrency(row.offered)+'PerLot'])*BigInt(raw),otherCurrency(row.offered),'Você entrega')+
+        operationAmount(BigInt(row[row.offered+'PerLot'])*BigInt(raw),row.offered,'Você recebe'):'<p class="market-muted">Escolha de 1 a '+count.format(row.lotsRemaining)+' lotes.</p>';
+      const submit=form.querySelector('button[type="submit"]');if(submit)submit.disabled=!valid||!canWrite();
+    }
     let supportsExchange=false,supportsSavings=false,canReadBank=false;
     const tabAvailable=name=>name==='exchange'?supportsExchange:name==='savings'?supportsSavings:name==='bank'?canReadBank:true;
     let advanced = false, help = false, noticesOpen = false, timer, badgePending = false, activeFetch = 0;
@@ -236,8 +283,9 @@
     const currencyNames={berry:'Berry',kairoseki:'Kairoseki'};
     const otherCurrency=currency=>currency==='berry'?'kairoseki':'berry';
     const coin=(amount,currency)=>{
+      currency=currency==='kairoseki'?'kairoseki':'berry';
       const icon=currency==='berry'?'assets/ui/boss-dungeons/berry-reward.png':'assets/ui/character-hud/hd/kairoseki.webp';
-      return '<span class="market-coin"><img width="16" height="16" alt="" src="'+icon+'"><b>'+count.format(BigInt(amount))+' '+currencyNames[currency]+'</b></span>';
+      return '<span class="market-coin" data-market-currency="'+escape(currency)+'"><img width="16" height="16" alt="" src="'+icon+'"><b>'+count.format(BigInt(amount))+' '+currencyNames[currency]+'</b></span>';
     };
     const exchangeQuote=(berry,kairoseki)=>'1 Kairoseki = '+new Intl.NumberFormat('pt-BR',{maximumSignificantDigits:10}).format(Number(berry)/Number(kairoseki))+' Berry';
     function exchangeTotals(){
@@ -255,34 +303,52 @@
         ? '<strong>'+exchangeQuote(values.berry,values.kairoseki)+'</strong><p>Reserva '+coin(values[offer],offer)+' · Recebe '+coin(values[want],want)+'</p>'
         : '<p>Informe as duas quantidades para ver a cotação.</p>';
     }
+
     function exchangeOffer(row,owned=false){
-      const {offered,id}=row,takes=otherCurrency(offered);
+      const gives=row.offered,takes=otherCurrency(gives),lots=BigInt(row.lotsRemaining);
       const perLot={berry:BigInt(row.berryPerLot),kairoseki:BigInt(row.kairosekiPerLot)};
-      const lots=BigInt(row.lotsRemaining);
-      const identity='<div><strong>'+escape(row.sellerName)+'</strong><small>'+exchangeQuote(perLot.berry,perLot.kairoseki)+'</small></div>';
-      const offer=owned?'<p>Reserva restante '+coin(perLot[offered]*lots,offered)+'</p>':
-       '<dl class="market-exchange-values"><div><dt>Você entrega por lote</dt><dd>'+coin(perLot[takes],takes)+'</dd></div><div><dt>Você recebe por lote</dt><dd>'+coin(perLot[offered],offered)+'</dd></div></dl><small>'+count.format(lots)+' '+(lots===1n?'lote disponível':'lotes disponíveis')+'</small>';
-      const action=owned ? button('Cancelar oferta','exchange-cancel',id,{disabled:!canWrite()}) :
-        row.own ? '<small>Sua oferta</small>' :
-        '<form class="market-offer-form" data-market-form="exchange-accept" data-market-id="'+escape(id)+'">'+
-        field('lots','Lotes',1,{type:'number',min:1,max:Number(lots),required:true})+
-        '<button class="market-button market-primary" type="submit"'+(canWrite()?'':' disabled')+'>Negociar</button></form>';
-      return '<article class="market-record market-exchange-row">'+identity+offer+action+'</article>';
+      return '<article class="market-operation-row market-exchange-offer'+(String(row.id)===String(exchangeSelected)?' is-selected':'')+'">'+
+        '<div class="market-exchange-person"><strong>'+escape(row.sellerName)+'</strong><small>'+escape(exchangeQuote(perLot.berry,perLot.kairoseki))+'</small></div>'+
+        '<div class="market-operation-amount"><small>'+(owned?'Reserva restante':'Disponível')+'</small>'+coin(perLot[gives]*lots,gives)+'</div>'+
+        '<div class="market-operation-status">'+statePill(owned?'Sua oferta':count.format(lots)+' '+(lots===1n?'lote':'lotes'),owned?'blue':'quiet')+
+        '<small>'+escape(money(perLot[gives],gives))+' por lote</small></div>'+
+        '<div class="market-operation-actions">'+(owned?button('Cancelar','exchange-cancel',row.id,{disabled:!canWrite()}):
+          row.own?statePill('Sua oferta','blue'):button('Selecionar','exchange-select',row.id,{pressed:String(row.id)===String(exchangeSelected),label:'Selecionar oferta de '+row.sellerName}))+'</div></article>';
     }
     function renderExchange(){
       const f=filters.exchange;
-      return '<div class="market-mode-actions">'+button('Comprar Kairoseki','exchange-mode','buy',{pressed:f.exchangeMode==='buy'})+
-        button('Vender Kairoseki','exchange-mode','sell',{pressed:f.exchangeMode==='sell'})+'</div>'+
-        '<div class="market-workspace market-exchange"><section class="market-frame market-results"><h3>Ofertas de jogadores</h3>'+
-        select('exchangeSort','Ordenar ofertas',{rate:'Melhor cotação',amount:'Quantidade',newest:'Mais recentes'},f.exchangeSort,null,'data-exchange-sort')+
-        (entries().map(row=>exchangeOffer(row)).join('')||blank('Nenhuma oferta disponível neste modo.'))+pageControls()+
-        '</section><section class="market-frame market-inspect"><h3>Oferecer câmbio</h3>'+
-        '<form class="market-publish-form" data-market-form="exchange-publish">'+
-        select('offered','Eu ofereço',currencyNames,exchangeDraft.offered,null,'data-exchange-draft')+
-        field('give','Quantidade oferecida',exchangeDraft.give,{type:'number',min:1,max:maxBerry,required:true,data:'data-exchange-draft'})+
-        '<label class="market-field"><span data-exchange-want></span><input type="number" name="want" inputmode="numeric" data-exchange-draft min="1" max="'+maxBerry+'" value="'+escape(exchangeDraft.want)+'" required></label>'+
-        '<p data-exchange-quote></p><button type="submit" class="market-button market-primary"'+(canWrite()?'':' disabled')+'>Revisar oferta</button></form>'+
-        '<h3>Minhas ofertas</h3>'+((model.ownOffers??[]).map(row=>exchangeOffer(row,true)).join('')||blank('Você não tem ofertas ativas.'))+'</section></div>';
+      if(exchangeSelected&&!entries().some(row=>String(row.id)===String(exchangeSelected)))exchangeSelected=null;
+      const active=selectedExchange(), ownRows=model.ownOffers??[];
+      let sidebar;
+      if(exchangePanel==='create'){
+        sidebar='<header class="market-operation-head"><h3>Criar oferta</h3>'+operationHelp('Você define as duas quantidades. A moeda oferecida fica reservada até a negociação ou o cancelamento.')+'</header>'+
+          '<form class="market-publish-form" data-market-form="exchange-publish">'+
+          select('offered','Você oferece',currencyNames,exchangeDraft.offered,null,'data-exchange-draft')+
+          field('give','Quantidade oferecida',exchangeDraft.give,{type:'number',min:1,max:maxBerry,required:true,data:'data-exchange-draft'})+
+          '<label class="market-field"><span data-exchange-want></span><input type="number" name="want" inputmode="numeric" data-exchange-draft min="1" max="'+maxBerry+'" value="'+escape(exchangeDraft.want)+'" required></label>'+
+          '<div data-exchange-quote></div><button type="submit" class="market-button market-primary"'+(canWrite()?'':' disabled')+'>Revisar oferta</button></form>';
+      }else if(active&&!active.own){
+        sidebar='<header class="market-operation-head"><h3>Sua negociação</h3>'+operationHelp('A quantidade é medida em lotes. Confira os totais das duas moedas antes de confirmar a troca.')+'</header>'+
+          '<p class="market-operation-subtitle">Oferta de <b>'+escape(active.sellerName)+'</b></p>'+
+          '<p class="market-exchange-rate">'+escape(exchangeQuote(active.berryPerLot,active.kairosekiPerLot))+'</p>'+
+          '<form class="market-publish-form" data-market-form="exchange-accept" data-market-id="'+escape(active.id)+'">'+
+          field('lots','Lotes',1,{type:'number',min:1,max:Number(active.lotsRemaining),required:true,data:'data-exchange-lots'})+
+          '<small class="market-muted">Cada lote: '+escape(money(active.berryPerLot,'berry'))+' ⇄ '+escape(money(active.kairosekiPerLot,'kairoseki'))+'</small>'+
+          '<div class="market-exchange-total" data-exchange-total></div><button type="submit" class="market-button market-primary"'+(canWrite()?'':' disabled')+'>Revisar câmbio</button></form>';
+      }else{
+        sidebar='<div class="market-operation-placeholder"><span aria-hidden="true">⇄</span><h3>Escolha uma oferta</h3><p>Veja os lotes e confira quanto você entrega e recebe.</p></div>';
+      }
+      return '<header class="market-operation-head"><div><h3>Câmbio entre jogadores</h3></div>'+operationHelp('Comprar Kairoseki usa Berry. Vender Kairoseki recebe Berry. As trocas acontecem entre jogadores, por lotes inteiros. Não há cotação fixa.')+'</header>'+
+        '<div class="market-operation-toolbar"><div class="market-mode-actions">'+button('Comprar Kairoseki','exchange-mode','buy',{pressed:f.exchangeMode==='buy'})+
+        button('Vender Kairoseki','exchange-mode','sell',{pressed:f.exchangeMode==='sell'})+'</div><div class="market-mode-actions">'+
+        button('Ofertas','exchange-panel','trade',{pressed:exchangePanel==='trade'})+button('Criar oferta','exchange-panel','create',{pressed:exchangePanel==='create'})+
+        button('Minhas ofertas','exchange-panel','own',{pressed:exchangePanel==='own'})+'</div></div>'+
+        (exchangePanel==='own'?'<section class="market-operation-list"><header class="market-operation-list-head"><h4>Suas ofertas ativas</h4><span>'+ownRows.length+' ofertas</span></header>'+
+          (operationRows(ownRows).map(row=>exchangeOffer(row,true)).join('')||blank('Você ainda não publicou ofertas de câmbio.'))+operationPaging(ownRows,true)+'</section>':
+          '<div class="market-operation-workspace" data-exchange-detail="'+(exchangePanel==='create'?'create':active?'trade':'empty')+'"><section class="market-operation-list"><header class="market-operation-list-head"><h4>Ofertas disponíveis</h4>'+
+          select('exchangeSort','Ordenar',{rate:'Melhor cotação',amount:'Quantidade',newest:'Mais recentes'},f.exchangeSort,null,'data-exchange-sort')+'</header>'+
+          (operationRows().map(row=>exchangeOffer(row)).join('')||blank('Nenhuma oferta disponível neste modo.'))+operationPaging()+'</section>'+
+          '<aside class="market-operation-side">'+button('Voltar às ofertas','exchange-back')+sidebar+'</aside></div>');
     }
     function fractionalUnits(value){
       const [whole,fraction='']=String(value).split('.');
@@ -292,24 +358,28 @@
     const bankDate=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
     const bankTime=value=>Number.isFinite(Date.parse(value))?bankDate.format(new Date(value)):'—';
     const metric=(name,value)=>'<div><dt>'+name+'</dt><dd>'+escape(value)+'</dd></div>';
+
     function renderSavings(){
-      const {totals,withdrawals}=model;
-      const form=(action,label,max)=>'<section class="market-frame"><h3>'+label+'</h3><form class="market-publish-form" data-market-form="'+action+'">'+
-        field('amount','Quantidade de Kairoseki','',{type:'number',min:1,max,required:true})+
-        '<button type="submit" class="market-button market-primary"'+(canWrite()&&max>0?'':' disabled')+'>Revisar '+(action==='savings-deposit'?'depósito':'retirada')+'</button></form></section>';
-      return '<dl class="market-wallet market-bank-metrics">'+[
-        ['Saldo na carteira',totals.wallet],['Saldo total da poupança',totals.total],['Saldo que está rendendo',totals.active],['Em retirada',totals.pending],
-      ].map(([name,value])=>metric(name,fractionalUnits(value))).join('')+'</dl>'+
-      '<div class="market-frame"><strong>4% por semana</strong><p>Próximo rendimento: '+bankTime(totals.nextInterestAt)+' (Brasília)</p></div>'+
-      '<div class="market-workspace market-savings-actions">'+
-       form('savings-deposit','Depositar',Math.min(maxBerry,Number(totals.wallet)))+
-       form('savings-withdraw','Solicitar retirada',Math.min(maxBerry,Number(totals.withdrawable)))+'</div>'+
-      '<section class="market-frame"><h3>Minhas retiradas</h3><p>Disponível para solicitar: '+coin(totals.withdrawable,'kairoseki')+
-      '. Prazo: 72 horas corridas.</p>'+
-      (withdrawals.map(row=>'<article class="market-record"><strong>'+coin(row.amount,'kairoseki')+'</strong>'+
-       facts([['Solicitada em',bankTime(row.requestedAt)],['Situação',row.completedAt?'Concluída':'Em processamento'],
-        [row.completedAt?'Creditada em':'Liberação prevista',bankTime(row.completedAt??row.dueAt)]])+'</article>').join('')||
-       blank('Você ainda não solicitou retiradas.'))+'</section>';
+      const {totals,withdrawals}=model,deposit=savingsAction==='deposit';
+      const max=Math.min(maxBerry,Number(deposit?totals.wallet:totals.withdrawable));
+      const action=deposit?'savings-deposit':'savings-withdraw';
+      const chronological=withdrawals??[];
+      return '<div class="market-savings-view" data-savings-section="'+savingsSection+'"><div class="market-savings-navigation">'+button('Saldo e ações','savings-section','balance',{pressed:savingsSection==='balance'})+button('Retiradas','savings-section','withdrawals',{pressed:savingsSection==='withdrawals'})+'</div><header class="market-operation-head"><div><h3>Sua poupança</h3></div>'+operationHelp('Cada depósito rende 4% a cada 7 dias. Ao solicitar uma retirada, o valor deixa de render e volta à carteira após 72 horas corridas. Frações de Kairoseki permanecem na poupança.')+'</header>'+
+        '<div class="market-savings-overview"><section class="market-savings-balance"><div class="market-operation-eyeline"><span class="market-bank-label">'+bankIcon('balance')+'Saldo da poupança</span>'+statePill('4% por semana','positive')+'</div>'+
+        '<strong class="market-savings-total">'+escape(fractionalUnits(totals.total))+'</strong><dl class="market-savings-breakdown">'+
+        metric(bankIcon('growth')+'Rendendo',fractionalUnits(totals.active))+metric(bankIcon('pending')+'Em retirada',fractionalUnits(totals.pending))+'</dl>'+
+        '<p class="market-savings-next"><span class="market-bank-label">'+bankIcon('cycle')+'Próximo rendimento</span><b>'+bankTime(totals.nextInterestAt)+'</b><small>Horário de Brasília</small></p></section>'+
+        '<section class="market-operation-side market-savings-form"><div class="market-mode-actions">'+button('Depositar','savings-mode','deposit',{pressed:deposit}).replace('>Depositar</button>','>'+bankIcon('deposit')+'Depositar</button>')+
+        button('Retirar','savings-mode','withdraw',{pressed:!deposit}).replace('>Retirar</button>','>'+bankIcon('withdraw')+'Retirar</button>')+'</div>'+
+        '<div class="market-savings-available"><span>'+(deposit?'Na carteira':'Disponível para solicitar')+'</span>'+coin(deposit?totals.wallet:totals.withdrawable,'kairoseki')+'</div>'+
+        '<form class="market-publish-form" data-market-form="'+action+'">'+field('amount','Quantidade de Kairoseki','',{type:'number',min:1,max,required:true})+
+        '<p class="market-savings-rule">'+(deposit?'Primeiro rendimento em 7 dias.':'Crédito na carteira em 72 horas corridas.')+'</p>'+
+        '<button type="submit" class="market-button market-primary"'+(canWrite()&&max>0?'':' disabled')+'>Revisar '+(deposit?'depósito':'retirada')+'</button></form></section></div>'+
+        '<section class="market-operation-list market-savings-withdrawals"><header class="market-operation-list-head"><h4>Suas retiradas</h4><span>Últimas solicitações</span></header>'+
+        (operationRows(chronological).map(row=>'<article class="market-operation-row"><div class="market-operation-amount">'+coin(row.amount,'kairoseki')+'<small>Solicitada em '+bankTime(row.requestedAt)+'</small></div>'+
+          '<div class="market-operation-status">'+statePill(row.completedAt?'Creditada':'Em processamento',row.completedAt?'positive':'blue')+'</div>'+
+          '<div class="market-withdrawal-time"><small>'+(row.completedAt?'Na carteira desde':'Liberação prevista')+'</small><b>'+bankTime(row.completedAt??row.dueAt)+'</b></div></article>').join('')||
+         blank('Nenhuma retirada solicitada. Seus Kairoseki continuam rendendo.'))+operationPaging(chronological,true)+'</section></div>';
     }
     function renderBank(){
       const t=model.totals;
@@ -425,58 +495,65 @@
           '<button type="submit" class="market-button market-primary"'+(!draftReady()?' disabled':'')+'>Revisar anúncio</button></form><details class="market-snapshot" data-market-details="inventory:'+escape(selected)+'"><summary>Ficha do item</summary>'+itemFacts(item)+'</details>' :
           blank('Escolha uma peça ou um lote na mochila para anunciar.'))+'</aside></div>';
     }
+
     function renderOffers() {
-      return '<section class="market-frame market-history"><h3>Suas propostas</h3><p class="market-muted">O valor fica reservado enquanto a proposta estiver pendente. Retire ou revise o valor abaixo.</p>'+
-        (entries().map(offer=>{
-          const listing=offer.listing, qty=quantity(listing.item, listing);
-          return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4',true)+
-            facts([['Vendedor',listing.seller?.name], ['Valor oferecido',money(offer.amount,listing.currency)], ['Valor reservado',money(offer.reserved,listing.currency)],
-              ['Enviada',dateText(offer.createdAt)],['Prazo',dateText(listing.expiresAt)],['Estado',offer.status==='closed' && listing.status==='cancelled' ? 'Encerrada por cancelamento' : states[offer.status]||offer.status]])+
-            '<div class="market-actions">'+
-            (offer.status==='pending'? '<form data-market-form="offer-update" data-market-id="'+escape(offer.id)+'" class="market-offer-form">'+
-              field('amount','Novo valor ('+currencyName(listing.currency)+')',offer.amount,{type:'number',min:listing.minOffer,max:maxBerry,required:true})+
-              '<button class="market-button" type="submit"'+(!canWrite()?' disabled':'')+'>Revisar valor</button></form>'+
-              button('Retirar','withdraw',offer.id,{disabled:!canWrite()}) : '')+
-            (offer.status==='accepted' ? button('Ver compra','purchase',listing.id) : '')+'</div></article>';
-        }).join('') || blank('Você ainda não enviou propostas.')+button('Explorar mercado','tab','market'))+pageControls()+'</section>';
+      return '<section class="market-operations"><header class="market-operation-head"><div><h3>Propostas enviadas</h3></div>'+operationHelp('Enquanto a proposta está pendente, o valor fica reservado na moeda do anúncio. Você pode alterar ou retirar a proposta. As propostas recebidas pelos seus anúncios ficam em Vendas.')+'</header>'+
+        '<div class="market-operation-list">'+(operationRows().map(offer=>{
+          const listing=offer.listing,qty=quantity(listing.item,listing),pendingOffer=offer.status==='pending';
+          const status=pendingOffer?'Aguardando vendedor':offer.status==='accepted'?'Aceita':offer.status==='closed'&&listing.status==='cancelled'?'Anúncio cancelado':states[offer.status]||offer.status;
+          const edit=pendingOffer?'<form data-market-form="offer-update" data-market-id="'+escape(offer.id)+'" class="market-operation-edit">'+field('amount','Novo valor ('+currencyName(listing.currency)+')',offer.amount,{type:'number',min:listing.minOffer,max:maxBerry,required:true})+
+            '<button class="market-button market-primary" type="submit"'+(!canWrite()?' disabled':'')+'>Revisar valor</button></form>':'';
+          return '<article class="market-operation-row">'+operationIdentity(listing.item,qty,listing.seller?.name)+
+            operationAmount(offer.amount,listing.currency,'Sua oferta')+
+            '<div class="market-operation-status">'+statePill(status,pendingOffer?'gold':offer.status==='accepted'?'positive':'quiet')+
+            (pendingOffer?'<small>Encerra em '+escape(timeLeft(listing.expiresAt))+'</small>':'')+'</div>'+
+            '<div class="market-operation-actions">'+(pendingOffer?button('Alterar valor','operation-detail','offer:'+offer.id)+button('Retirar','withdraw',offer.id,{disabled:!canWrite()}):
+              offer.status==='accepted'?button('Ver compra','purchase',listing.id,{primary:true}):'')+'</div>'+
+            operationDetails('offer:'+offer.id,edit+facts([['Valor reservado',money(offer.reserved,listing.currency)],['Enviada em',dateText(offer.createdAt)],['Prazo',dateText(listing.expiresAt)]])+itemFacts(listing.item))+'</article>';
+        }).join('')||blank('Você ainda não enviou propostas.')+button('Explorar mercado','tab','market'))+operationPaging()+'</div></section>';
     }
+
     function renderSales() {
-      const sale = row => {
-        const current=row.sale;
-        return current ? facts([['Vendida em',dateText(current.soldAt)],['Comprador',current.buyer?.name],
-          ['Preço efetivo',money(current.gross,current.currency)],['Comissão',money(current.fee,current.currency)],['Líquido',money(current.net,current.currency)],
-          ['Recebido',current.collectedAt ? dateText(current.collectedAt) : null],['Pendente',current.collectedAt ? null : money(current.net,current.currency)]])+
-          (!current.collectedAt ? button('Receber','collect',current.id,{primary:true,disabled:!canWrite()}) : '') : '';
-      };
-      return '<section class="market-frame market-history"><header class="market-history-head"><h3>Seus anúncios e vendas</h3>'+
-        '<form data-market-form="sale-filter">'+select('status','Estado do anúncio',saleFilters,filters.sales.status,'Todos','data-market-sale-filter')+'</form>'+
-        button('Receber tudo','collect-all','',{primary:true,disabled:!canWrite()||!(Number(model?.wallet?.receivable??0)>0||Number(model?.kairoseki?.receivable??0)>0)})+'</header>'+
-        (entries().map(row=>{
-          const qty=quantity(row.item,row);
-          const proposals=row.proposals||[];
-          const waiting=proposals.filter(offer=>offer.status==='pending').length;
-          return '<article class="market-record">'+itemIdentity(row.item,qty,'h4',true)+
-            facts([['Modalidade',modes[row.mode]], ['Estado',states[row.status]||row.status], ['Publicado',dateText(row.createdAt)],['Prazo',dateText(row.expiresAt)]])+
-            priceFacts(row)+sale(row)+
-            (row.status==='active' ? button('Cancelar anúncio','cancel',row.id,{disabled:!canWrite()}) : '')+
-            (proposals.length ? '<details class="market-proposals" data-market-details="proposals:'+escape(row.id)+'"><summary>Propostas recebidas ('+(row.status==='active'?waiting+' pendentes':proposals.length)+')</summary>'+
-              proposals.map(offer=>'<div><strong>'+escape(offer.buyer?.name)+' · '+money(offer.amount,row.currency)+'</strong><small>'+escape(dateText(offer.createdAt)+' · '+(states[offer.status]||offer.status))+'</small>'+
-              (row.status==='active'&&offer.status==='pending' ? '<span class="market-actions">'+button('Aceitar','accept',offer.id,{primary:true,disabled:!canWrite()})+button('Recusar','reject',offer.id,{disabled:!canWrite()})+'</span>' : '')+'</div>').join('')+'</details>' : '')+
-            (row.mailId && !row.deliveredAt && ['cancelled','expired'].includes(row.status)?button('Resgatar devolução no Correio','mail',row.mailId):'')+
-            '<details class="market-snapshot" data-market-details="listing:'+escape(row.id)+'"><summary>Ficha do item</summary>'+itemFacts(row.item)+'</details></article>';
-        }).join('') || blank('Nenhum anúncio neste estado.')+button('Anunciar item','tab','inventory'))+pageControls()+'</section>';
+      const receivable=[[model?.wallet?.receivable,'berry'],[model?.kairoseki?.receivable,'kairoseki']].filter(([value])=>Number(value)>0);
+      return '<section class="market-operations"><header class="market-operation-head"><div><h3>Anúncios e vendas</h3></div><form class="market-sales-filter" data-market-form="sale-filter">'+select('status','Situação',saleFilters,filters.sales.status,'Todos','data-market-sale-filter')+'</form>'+operationHelp('As propostas recebidas aparecem no anúncio correspondente. O vendedor confirma qual aceita. A taxa é descontada no fechamento. Você recebe o valor líquido na moeda do anúncio.')+'</header>'+
+        '<div class="market-sales-receivable"><div><small>A receber</small><strong>'+(receivable.length?receivable.map(([value,currency])=>coin(value,currency)).join(''):'Nenhum valor pendente')+'</strong></div>'+
+        button('Receber tudo','collect-all','',{primary:true,disabled:!canWrite()||!receivable.length})+'</div>'+
+
+        '<div class="market-operation-list">'+(operationRows().map(row=>{
+          const qty=quantity(row.item,row),sale=row.sale,proposals=row.proposals||[],waiting=proposals.filter(offer=>offer.status==='pending').length;
+          const status=sale?(sale.collectedAt?'Recebido':'A receber'):states[row.status]||row.status;
+          const active=row.status==='active';
+          const amount=sale?sale.net:row.mode==='direct'?row.directPrice:row.minOffer;
+          let action='';
+          if(sale&&!sale.collectedAt)action=button('Receber','collect',sale.id,{primary:true,disabled:!canWrite()});
+          else if(active&&waiting)action=button('Ver '+waiting+' proposta'+(waiting>1?'s':''),'operation-detail','sale:'+row.id,{primary:true});
+          else if(active)action=button('Cancelar','cancel',row.id,{disabled:!canWrite()});
+          else if(row.mailId&&!row.deliveredAt&&['cancelled','expired'].includes(row.status))action=button('Abrir Correio','mail',row.mailId,{primary:true});
+          const received=proposals.length?'<section class="market-received-offers"><h4>Propostas recebidas</h4>'+proposals.map(offer=>{
+            const live=active&&offer.status==='pending',net=BigInt(offer.amount)-feeAmount(offer.amount,fee(row));
+            return '<div><span><strong>'+escape(offer.buyer?.name)+'</strong><small>'+escape(states[offer.status]||offer.status)+'</small></span>'+operationAmount(offer.amount,row.currency,'Proposta')+
+            operationAmount(net,row.currency,'Você recebe')+'<span class="market-operation-actions">'+(live?button('Aceitar','accept',offer.id,{primary:true,disabled:!canWrite()})+button('Recusar','reject',offer.id,{disabled:!canWrite()}):'')+'</span></div>';
+          }).join('')+'</section>':'';
+          const saleFacts=sale?facts([['Comprador',sale.buyer?.name],['Valor bruto',money(sale.gross,sale.currency)],['Comissão',money(sale.fee,sale.currency)],['Valor líquido',money(sale.net,sale.currency)],['Vendida em',dateText(sale.soldAt)],['Recebido em',sale.collectedAt?dateText(sale.collectedAt):null]]):'';
+          return '<article class="market-operation-row">'+operationIdentity(row.item,qty,sale?sale.buyer?.name:modes[row.mode])+
+            operationAmount(amount,sale?.currency??row.currency,sale?'Valor líquido':row.mode==='auction'?'A partir de':'Preço')+
+            '<div class="market-operation-status">'+statePill(status,sale?(sale.collectedAt?'positive':'gold'):active?'blue':'quiet')+(active?'<small>Encerra em '+escape(timeLeft(row.expiresAt))+'</small>':'')+'</div>'+
+            '<div class="market-operation-actions">'+action+'</div>'+operationDetails('sale:'+row.id,received+saleFacts+
+              facts([['Modalidade',modes[row.mode]],['Publicado em',dateText(row.createdAt)],['Prazo',dateText(row.expiresAt)],['Taxa',feePercent(fee(row))]])+
+              (active?priceFacts(row):'')+itemFacts(row.item)+(active&&waiting?button('Cancelar anúncio','cancel',row.id,{disabled:!canWrite()}):''))+'</article>';
+        }).join('')||blank('Nenhum anúncio neste estado.')+button('Anunciar item','tab','inventory'))+operationPaging()+'</div></section>';
     }
+
     function renderPurchases() {
-      return '<section class="market-frame market-history"><h3>Seu histórico de compras</h3>'+
-        (purchaseListing ? button('Ver todas as compras','reset-purchase') : '')+
-        (entries().map(sale=>{
-          const listing=sale.listing, qty=quantity(listing.item,listing);
-          return '<article class="market-record">'+itemIdentity(listing.item,qty,'h4',true)+
-            facts([['Vendedor',listing.seller?.name], ['Valor pago',money(sale.gross,sale.currency)], ['Por unidade',qty>1?unit(sale.gross,qty,sale.currency??listing.currency):null],
-              ['Modalidade',modes[listing.mode]],['Data',dateText(sale.soldAt)],['Entrega',sale.deliveredAt ? 'Resgatada em '+dateText(sale.deliveredAt) : 'Aguardando resgate no Correio']])+
-            (sale.deliveredAt ? '' : button('Abrir Correio','mail',sale.mailId,{primary:true}))+
-            '<details class="market-snapshot" data-market-details="purchase:'+escape(sale.id)+'"><summary>Ficha na data da compra</summary>'+itemFacts(listing.item)+'</details></article>';
-        }).join('') || blank('Você ainda não concluiu nenhuma compra.')+button('Explorar mercado','tab','market'))+pageControls()+'</section>';
+      return '<section class="market-operations"><header class="market-operation-head"><div><h3>Suas compras</h3></div>'+operationHelp('Compras são entregues pelo Correio. O item pode ser resgatado quando houver espaço na mochila. Os detalhes preservam a ficha do item na data da compra.')+'</header>'+
+        (purchaseListing?button('Ver todas as compras','reset-purchase'):'')+'<div class="market-operation-list">'+(operationRows().map(sale=>{
+          const listing=sale.listing,qty=quantity(listing.item,listing);
+          return '<article class="market-operation-row">'+operationIdentity(listing.item,qty,listing.seller?.name)+operationAmount(sale.gross,sale.currency??listing.currency,'Valor pago')+
+            '<div class="market-operation-status">'+statePill(sale.deliveredAt?'Resgatado':'No Correio',sale.deliveredAt?'positive':'gold')+'<small>'+escape(dateText(sale.soldAt))+'</small></div>'+
+            '<div class="market-operation-actions">'+(sale.deliveredAt?'':button('Abrir Correio','mail',sale.mailId,{primary:true}))+'</div>'+
+            operationDetails('purchase:'+sale.id,facts([['Vendedor',listing.seller?.name],['Por unidade',qty>1?unit(sale.gross,qty,sale.currency??listing.currency):null],['Modalidade',modes[listing.mode]],['Comprada em',dateText(sale.soldAt)],['Resgatada em',sale.deliveredAt?dateText(sale.deliveredAt):null]])+
+            '<h4>Ficha na data da compra</h4>'+itemFacts(listing.item))+'</article>';
+        }).join('')||blank('Você ainda não concluiu nenhuma compra.')+button('Explorar mercado','tab','market'))+operationPaging()+'</div></section>';
     }
     function renderHelp() {
       return '<aside class="market-frame market-help"><h3>Como negociar</h3><ul>'+
@@ -497,6 +574,7 @@
     }
     function paint({keepScroll = false} = {}) {
       if (!visible) return;
+      lastOperationLimit=operationLimit();
       options.onRender?.();
       previewItems.clear();
       const previous = document.activeElement;
@@ -525,6 +603,7 @@
         if (expanded.has(detail.dataset.marketDetails)) detail.open=true;
       }
       paintExchangeQuote();
+      paintExchangeTotal();
       global.MareUI?.upgrade(body);
       body.querySelector('.market-tabs').scrollLeft = tabScroll;
       body.querySelector('.market-scroll').scrollTop = scroll;
@@ -548,6 +627,9 @@
         if (background && pausedRefresh()) return;
         if (background && JSON.stringify(next) === JSON.stringify(model)) return;
         model = next;
+        if(operationsRestoreLast){operationsOffset=Math.floor(Math.max(0,(next.entries?.length??0)-1)/operationLimit())*operationLimit();operationsRestoreLast=false;}
+        const visibleRows=view==='savings'?next.withdrawals??[]:view==='exchange'&&exchangePanel==='own'?next.ownOffers??[]:next.entries??[];
+        if(operationsOffset>=visibleRows.length)operationsOffset=Math.floor(Math.max(0,visibleRows.length-1)/operationLimit())*operationLimit();
         supportsExchange=next.exchangeAvailable===true;
         supportsSavings=next.savingsAvailable===true;
         canReadBank=next.bankAvailable===true;
@@ -589,12 +671,15 @@
     }
     function changeTab(next, listingId=null) {
       if (!(next in tabs) || !tabAvailable(next) || (next===view && purchaseListing===listingId) || writing) return;
+      if(['offers','sales','purchases','exchange','savings'].includes(next))help=false;
+      operationsOffset=0;operationsRestoreLast=false;exchangeSelected=null;exchangePanel='trade';savingsAction='deposit';savingsSection='balance';
       view=next; page=1; selected=null; purchaseListing=listingId; model=null; notice=''; advanced=false; resetDraft();
       paint();
       void refresh();
     }
     function open() {
       if (visible) return;
+      operationsOffset=0;operationsRestoreLast=false;exchangeSelected=null;exchangePanel='trade';savingsAction='deposit';savingsSection='balance';
       visible=true; revision++; page=1; selected=null; purchaseListing=null; model=null; notice=''; failed=false;
       supportsExchange=supportsSavings=canReadBank=false;view='market'; help=false; advanced=false; noticesOpen=false; filters=defaultFilters(); resetDraft();
       paint();
@@ -708,7 +793,7 @@
     }
     function changeFilters(values) {
       filters[view]=Object.fromEntries(Object.entries(values).filter(([,value])=>exists(value)));
-      page=1; selected=null;
+      page=1; selected=null;operationsOffset=0;operationsRestoreLast=false;exchangeSelected=null;
       void refresh();
     }
     body.addEventListener('click', event=>{
@@ -721,9 +806,29 @@
         active?.scrollIntoView({block:'nearest',inline:'nearest'});
         active?.focus({preventScroll:true});
       }
+      if(action==='operation-detail'){
+        const detail=[...body.querySelectorAll('[data-market-details]')].find(node=>node.dataset.marketDetails===id);
+        if(detail){detail.open=!detail.open;if(detail.open)detail.querySelector('input,button,summary')?.focus({preventScroll:true});}
+      }
+      if(action==='operation-next'||action==='operation-prev'){
+        if(pending||writing)return;
+        const local=view==='savings'||(view==='exchange'&&exchangePanel==='own');
+        const rows=view==='savings'?model.withdrawals??[]:view==='exchange'&&exchangePanel==='own'?model.ownOffers??[]:entries();
+        if(action==='operation-next'){
+          if(operationsOffset+lastOperationLimit<rows.length){operationsOffset+=lastOperationLimit;paint();}
+          else if(!local&&model?.hasMore){page=(model.page??page)+1;operationsOffset=0;void refresh();}
+        }else if(operationsOffset>0){operationsOffset=Math.max(0,operationsOffset-lastOperationLimit);paint();}
+        else if(!local&&(model?.page??page)>1){page=(model.page??page)-1;operationsRestoreLast=true;void refresh();}
+      }
+      if(action==='exchange-back'){exchangePanel='trade';exchangeSelected=null;paint({keepScroll:true});}
+      if(action==='savings-section'){savingsSection=id;operationsOffset=0;paint({keepScroll:true});}
+      if(action==='exchange-select'){exchangeSelected=id;exchangePanel='trade';paint({keepScroll:true});body.querySelector('[data-market-form="exchange-accept"] input')?.focus({preventScroll:true});}
+      if(action==='exchange-panel'){exchangePanel=id;operationsOffset=0;paint({keepScroll:true});}
+      if(action==='savings-mode'){savingsAction=id;paint({keepScroll:true});}
       if (action==='help') {help=!help; paint({keepScroll:true});body.querySelector('[data-market-action="help"]')?.focus({preventScroll:true});}
       if (action==='retry') void refresh();
       if (action==='exchange-mode'&&filters.exchange.exchangeMode!==id){
+        exchangePanel='trade';exchangeSelected=null;
         exchangeDraft.offered=id==='buy'?'berry':'kairoseki';
         exchangeDraft.give='';exchangeDraft.want='';
         changeFilters({...filters.exchange,exchangeMode:id});
@@ -765,6 +870,21 @@
         if(receipt.length)confirm('Receber saldo de vendas','O líquido será transferido para a sua carteira na moeda de cada venda.','RECEBER',
           action==='collect'?{kind:'market_collect',saleId:id}:{kind:'market_collect_all'},{result:'Valor disponível '+receipt.join(' · ')+'.'});
       }
+    });
+    body.addEventListener('keydown',event=>{
+      if(event.key!=='Escape')return;
+      const help=body.querySelector('.market-operation-help[open]');
+      if(help){event.preventDefault();event.stopPropagation();help.open=false;help.querySelector('summary')?.focus({preventScroll:true});}
+    });
+    global.addEventListener?.('resize',()=>{
+      clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(()=>{
+        const limit=operationLimit();
+        if(!visible||!['offers','sales','purchases','exchange','savings'].includes(view)||limit===lastOperationLimit)return;
+        if(body.contains(document.activeElement)&&document.activeElement?.matches('input,select'))return;
+        lastOperationLimit=limit;operationsOffset=Math.floor(operationsOffset/limit)*limit;
+        paint({keepScroll:true});
+      },100);
     });
     body.addEventListener('submit', event=>{
       if (!visible) return;
@@ -811,6 +931,7 @@
     });
     body.addEventListener('input',event=>{
       if (visible && event.target.matches('input[data-market-draft]')) draft[event.target.name]=event.target.value;
+      if(visible&&event.target.matches('[data-exchange-lots]'))paintExchangeTotal();
       if (visible && event.target.matches('input[data-exchange-draft]')){
         exchangeDraft[event.target.name]=event.target.value;
         paintExchangeQuote();
