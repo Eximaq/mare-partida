@@ -1,11 +1,12 @@
 import {Worker,type WorkerOptions} from 'node:worker_threads';
-type Counts={solo:number;party:number};
-export function simulationSettings(env:NodeJS.ProcessEnv):Counts{
+type Counts={solo:number;party:number;pvp?:number};
+export function simulationSettings(env:NodeJS.ProcessEnv){
  const read=(key:string,fallback:number,max:number)=>{const raw=env[key]??String(fallback);if(!/^\d+$/.test(raw))throw Error('Invalid simulation configuration');const n=Number(raw);if(n<1||n>max)throw Error('Invalid simulation configuration');return n;};
- return {solo:read('SIMULATION_SOLO_WORKERS',2,6),party:read('SIMULATION_PARTY_WORKERS',1,2)};
+ return {solo:read('SIMULATION_SOLO_WORKERS',2,6),party:read('SIMULATION_PARTY_WORKERS',1,2),pvp:read('SIMULATION_PVP_WORKERS',1,2)};
 }
 export function createSimulationPool(options:{databaseUrl:string;counts:Counts;workerUrl?:URL;restartDelayMs?:number;now?:()=>number;spawn?:(url:URL,options:WorkerOptions)=>Worker}){
- const counts=simulationSettings({SIMULATION_SOLO_WORKERS:String(options.counts.solo),SIMULATION_PARTY_WORKERS:String(options.counts.party)});
+ const counts=simulationSettings({SIMULATION_SOLO_WORKERS:String(options.counts.solo),SIMULATION_PARTY_WORKERS:String(options.counts.party),
+  ...(options.counts.pvp==null?{}:{SIMULATION_PVP_WORKERS:String(options.counts.pvp)})});
  const now=options.now??Date.now;
  const slots=Object.entries(counts).flatMap(([kind,count])=>Array.from({length:count},(_,index)=>({kind,index,count,worker:null as Worker|null,ready:false,terminating:false,timer:undefined as NodeJS.Timeout|undefined,attempt:0,launched:0,lastSeen:0,metrics:null as Record<string,number>|null})));
  let started=false,stopped=false,restarts=0,exits=0,stopping:Promise<void>|undefined,watchdog:NodeJS.Timeout|undefined;

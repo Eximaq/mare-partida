@@ -36,8 +36,8 @@ test('real workers use minimum grants, recover after crash and stop without chan
    };
    await wait(async()=> (await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at>original,'A real worker advances the battle');
    await owned[0]!.terminate();await wait(async()=>{
-    assert(owned.length<=4,'Only one replacement worker may be created');
-    return owned.length===4&&workers.healthy();
+    assert(owned.length<=5,'Only one replacement worker may be created');
+    return owned.length===5&&workers.healthy();
    },'Replacement loads the world catalog and becomes healthy',30000);assert.equal(workers.report().restarts,1);
    await f.service.logout(s.token,'all');await new Promise(r=>setTimeout(r,400));const ended=(await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at;
    await new Promise(r=>setTimeout(r,500));assert.equal((await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at.getTime(),ended.getTime(),'revoked sessions must not advance');

@@ -169,6 +169,9 @@ export const characterCommandResultSchema = z.strictObject({
   requestId: z.uuid(),
   action: z.enum(["chronicles.execute","duel.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.change-class','profile.change-faction']),
   duel:duelReceiptSchema.optional(),
+  // Server acknowledgement of one active arena input. Older immutable receipts
+  // omit it and continue through full reconciliation.
+  realtime:z.strictObject({mode:z.enum(['duel','god-valley']),roomId:z.string().min(1).max(40)}).optional(),
   professionDaily:professionDailySnapshotSchema.optional(),
   dailyLogin:dailyLoginSnapshotSchema.optional(),
   coliseu:coliseuReceiptSchema.optional(),

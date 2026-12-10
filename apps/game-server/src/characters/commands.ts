@@ -199,7 +199,29 @@ export async function executeCharacterCommand(
   // Exploration credit belongs to expedition islands. A neutral battlefield
   // has no hunt area and must not emit an unknown island achievement event.
   if(!duel&&!coliseu&&!valleyHandled&&!godValley&&!weekly&&!chronicle&&input.action!=='chronicles.execute'&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(chronicles ? {chronicles} : {}), ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  let realtime:CharacterCommandResult['realtime'];
+  const roomId=duelHandled?duelRoom:godValleyRoom;
+  if(valleyHandled&&roomId&&roomId.length<=40&&state.version===input.expectedVersion+1){
+    // A receipt may still name the old duel when catch-up already ended it.
+    // Only the final active projection can authorize the lightweight client
+    // acknowledgement. Extra versions (for example potion debits) need a full
+    // snapshot so inventory and other state cannot silently remain stale.
+    const membership=duelHandled
+      ? `SELECT 1 FROM mare_game.duel_members m JOIN mare_game.duel_matches r ON r.id=m.match_id
+          WHERE m.character_id=$1 AND r.id=$2::uuid AND r.ended_at IS NULL AND r.state->>'phase'='active'
+          AND (r.state->>'endsAt')::float8>extract(epoch FROM clock_timestamp())*1000`
+      : `SELECT 1 FROM mare_game.god_valley_members m JOIN mare_game.god_valley_events r ON r.id=m.event_id
+          WHERE m.character_id=$1 AND r.id=$2 AND m.left_at IS NULL AND r.state->>'phase'='active'
+          AND (r.state->>'endsAt')::float8>extract(epoch FROM clock_timestamp())*1000`;
+    const projection=(await client.query(`SELECT b.simulation->>($3::text)=$2
+        AND COALESCE((b.simulation->>'hp')::float8,0)>0
+        AND COALESCE((b.simulation->>'respawn')::float8,0)<=0
+        AND EXISTS(${membership}) AS active
+      FROM mare_game.character_battles b WHERE b.character_id=$1`,
+      [characterId,roomId,duelHandled?'duelInstanceId':'godValleyInstanceId'])).rows[0];
+    if(projection?.active===true)realtime={mode:duelHandled?'duel':'god-valley',roomId};
+  }
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(realtime ? {realtime} : {}), ...(chronicles ? {chronicles} : {}), ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

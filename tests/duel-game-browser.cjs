@@ -104,6 +104,10 @@ async function main(){
  const count=action=>accepted.filter(c=>c.action===action).length,attacks=()=>accepted.filter(c=>c.action==='duel.execute'&&c.payload.op==='attack').length;
  const expect=async(predicate,message)=>{const until=Date.now()+15000;while(!predicate()){if(Date.now()>until)throw Error(message);await new Promise(resolve=>setTimeout(resolve,25));}};
  const load=async()=>{await page.evaluate(async()=>{await MareGameSession.load(true);});};
+ const clickRival=async()=>{
+  const point=await page.evaluate(peerId=>{const d=__mareDiagnostics(),m=d.mobs.find(m=>m.id===peerId),r=document.getElementById('worldCanvas').getBoundingClientRect();return {x:r.x+(m.x-Math.round(d.camera.x))*r.width/d.camera.width,y:r.y+(m.y-42-Math.round(d.camera.y))*r.height/d.camera.height};},PEER);
+  await page.mouse.click(point.x,point.y);
+ };
  const releaseFocus=async()=>{await page.waitForFunction(()=>MareGameSession.available&&MareGameSession.controlled&&!MareGameSession.busy&&!MareGameSession.pending);await page.evaluate(()=>{document.activeElement?.blur?.();return new Promise(resolve=>requestAnimationFrame(resolve));});};
  const combatReady=async label=>{
   const began=Date.now(),b=room.actors[SELF].battle;
@@ -154,14 +158,14 @@ async function main(){
    await page.evaluate(()=>document.getElementById('autoToggle').dispatchEvent(new MouseEvent('click',{bubbles:true})));
    assert(!commands.slice(before).some(c=>c.action==='battle.auto'&&c.payload.enabled),'auto is blocked even for dispatched button events');
    assert.equal(await page.locator('#skill1').isDisabled(),!allowAkuma);assert.equal(await page.locator('#usePotion').isDisabled(),!allowPotions);
-   let n=attacks();await combatReady('manual button');await page.locator('[data-duel-attack]').click();await expect(()=>attacks()===n+1,'manual attack button');
+   assert.equal(await page.locator('[data-duel-attack]').count(),0,'combat has no intermediate Attack HUD');
+   let n=attacks();await combatReady('direct rival click');await clickRival();await expect(()=>attacks()===n+1,'a direct rival click starts the attack');
    await expect(()=>room.actors[SELF].battle.attackClock<=0&&room.actors[SELF].battle.actionLockUntil<=Date.now(),'attack did not complete');
    n=attacks();await combatReady('Space');await page.keyboard.press('Space');await expect(()=>attacks()===n+1,'Space manual attack');
    await page.evaluate(()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:' ',repeat:true,bubbles:true})));await new Promise(resolve=>setTimeout(resolve,850));assert.equal(attacks(),n+1,'holding Space must not repeat attacks');
    await expect(()=>room.actors[SELF].battle.attackClock<=0&&room.actors[SELF].battle.actionLockUntil<=Date.now(),'attack animation still locked');
    await combatReady('rival click');
-   const targetPoint=await page.evaluate(peerId=>{const d=__mareDiagnostics(),m=d.mobs.find(m=>m.id===peerId),r=document.getElementById('worldCanvas').getBoundingClientRect();return {x:r.x+(m.x-Math.round(d.camera.x))*r.width/d.camera.width,y:r.y+(m.y-42-Math.round(d.camera.y))*r.height/d.camera.height};},PEER);
-   n=attacks();await page.mouse.click(targetPoint.x,targetPoint.y);await expect(()=>attacks()===n+1,'clicking the actual rival submits an attack');
+   n=attacks();await clickRival();await expect(()=>attacks()===n+1,'clicking the actual rival submits an attack');
    await expect(()=>room.actors[SELF].battle.actionLockUntil<=Date.now(),'canvas attack animation still locked');
    const skillCount=count('battle.skill');await combatReady('class shortcut');await page.keyboard.press('4');await expect(()=>count('battle.skill')===skillCount+1,'class skill remains available in all terms');await expect(()=>room.actors[SELF].battle.actionLockUntil<=Date.now(),'class animation still locked');
    const fruitCount=count('fruit.cast');

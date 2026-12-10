@@ -328,6 +328,7 @@
       available = false,
       renewing = null,
       readVersion = 0;
+    let fullReadVersion=0;
     let networkSample=null;
     let recoveryTimer=null, recoveryDelay=500, completion=null, recoveredError=null;
     function finishIntent(receipt,error,{keepSaved=false}={}){
@@ -443,6 +444,7 @@
     }
     async function read(snapshotOnly=false) {
       const revision = ++readVersion;
+      fullReadVersion++;
       let me, online;
       try {
         me = snapshotOnly&&data?.character ? {character:data.character} : await api("/v1/me");
@@ -491,23 +493,37 @@
       notify();
       return data;
     }
-    let frameFlight=null;
+    let frameFlight=null,commandReadFlight=null;
     async function readFrame(){
+      // A complete command reconciliation owns the next state/version. Polling
+      // joins it instead of invalidating it with a partial or discarded frame.
+      if(commandReadFlight)return commandReadFlight;
       if(![1,2].includes(data?.online?.sync?.protocol))return read(true);
       if(frameFlight)return frameFlight;
       const flight=(async()=>{
-        const original=data,revision=++readVersion,measure=beginStateRead();
+        const original=data,revision=++readVersion,fullRevision=fullReadVersion,measure=beginStateRead();
         try{
           const f=await api(`/v1/characters/${original.character.id}/frame`,undefined,measure.headers);
-          if(revision!==readVersion||data!==original)return;
-          if(![1,2].includes(f.protocol)||f.protocol!==original.online.sync.protocol||f.characterId!==original.character.id||!Number.isSafeInteger(f.version)||f.version<0||!Number.isFinite(Date.parse(f.serverNow))||!('world' in f)||!('battle' in f)||!('lobby' in f)||!(f.protocol===2?'partyMotion' in f:'party' in f))throw fault('invalid_server_state');
-          // Economy, equipment, skills and derived stats change only through full state.
-          const party=f.protocol===2?mergePartyMotion(original.online.party,f.partyMotion):f.party;
-          const daily=original.online.contracts?.daily;
-          const dailyLogin=original.online.dailyLogin;
-          if(f.version!==original.online.state.version||(f.protocol===2&&!party)||(daily&&Date.parse(f.serverNow)>=daily.endsAt)||(dailyLogin&&Date.parse(f.serverNow)>=dailyLogin.nextResetAt))return read(true);
+          if(fullRevision!==fullReadVersion||data?.character?.id!==original.character.id)return;
+          const current=data;
+          if(![1,2].includes(f.protocol)||f.protocol!==current.online.sync.protocol||f.characterId!==current.character.id||!Number.isSafeInteger(f.version)||f.version<0||!Number.isFinite(Date.parse(f.serverNow))||!('world' in f)||!('battle' in f)||!('lobby' in f)||!(f.protocol===2?'partyMotion' in f:'party' in f))throw fault('invalid_server_state');
+          // A receipt can arrive after this request started. Reconcile against
+          // its current version, so sustained input cannot starve valid frames.
+          if(f.version<current.online.state.version||Date.parse(f.world?.serverNow)<Date.parse(current.online.world?.serverNow))return;
+          // Persistent inventory/build changes require full state. Active arena
+          // frames also carry their own current combat attributes in self.stats.
+          const party=f.protocol===2?mergePartyMotion(current.online.party,f.partyMotion):f.party;
+          const daily=current.online.contracts?.daily;
+          const dailyLogin=current.online.dailyLogin;
+          if(f.version!==current.online.state.version&&busy&&pending){
+            const room=realtimeIntentRoom(pending),nextRoom=realtimeIntentRoom(pending,f,current.character.id);
+            // A frame may see the committed input before its HTTP receipt arrives.
+            // Let that receipt reconcile the version instead of racing a full read.
+            if(room&&nextRoom?.kind===room.kind&&nextRoom.id===room.id)return;
+          }
+          if(f.version!==current.online.state.version||(f.protocol===2&&!party)||(daily&&Date.parse(f.serverNow)>=daily.endsAt)||(dailyLogin&&Date.parse(f.serverNow)>=dailyLogin.nextResetAt))return read(true);
           networkSample=measure.sample(networkSample,f.simulationAgeMs);
-          let originalInventory=original.online.originalInventory;
+          let originalInventory=current.online.originalInventory;
           const condition=f.battle?.equipmentCondition;
           if(originalInventory&&condition?.forgeSeq===originalInventory.forgeSeq&&condition.values){
             const equipment={...originalInventory.equipment};
@@ -520,7 +536,7 @@
             }
             if(changed)originalInventory={...originalInventory,equipment};
           }
-          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,chronicles:f.chronicles??null,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,duel:f.duel??null,eventAnnouncements:f.eventAnnouncements??null}};
+          data={character:current.character,online:{...current.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??current.online.haki,lobby:f.lobby,party,chronicles:f.chronicles??null,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,duel:f.duel??null,eventAnnouncements:f.eventAnnouncements??null}};
           available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});
@@ -557,10 +573,45 @@
       })().finally(()=>{if(claiming===flight)claiming=null;});
       claiming=flight;return flight;
     }
+    function realtimeIntentRoom(intent,online=data?.online,id=data?.character?.id){
+      const battle=online?.battle;
+      const action=intent.action;
+      const transient=['world.move','world.stop','battle.target','battle.skill','battle.auto','fruit.cast','fruit.transform','fruit.move','haki.toggle','haki.cast'].includes(action)
+        ||action==='duel.execute'&&intent.payload.op==='attack';
+      if(!transient||id!==intent.characterId||!(battle?.hp>0)||battle.respawn>0)return null;
+      const duel=online.duel?.arena,valley=online.godValley;
+      if(battle.duelInstanceId&&duel?.phase==='active'&&duel.selfId===id&&duel.id===battle.duelInstanceId)
+        return {kind:'duel',id:duel.id};
+      if(battle.godValleyInstanceId&&valley?.event?.status==='active'&&online.world?.mapId==='good-valley'
+        &&valley.arena?.id===battle.godValleyInstanceId)return {kind:'valley',id:valley.arena.id};
+      return null;
+    }
+    function acceptRealtimeReceipt(intent,receipt){
+      const online=data?.online,room=realtimeIntentRoom(intent);
+      if(!room||receipt?.requestId!==intent.requestId||receipt.action!==intent.action)return false;
+      if(room.kind==='duel'?receipt.duel?.matchId!==room.id:receipt.godValley?.eventId!==room.id)return false;
+      if(receipt.realtime?.mode!==(room.kind==='duel'?'duel':'god-valley')||receipt.realtime?.roomId!==room.id)return false;
+      try{validate({character:data.character},{state:receipt.state});}catch{return false;}
+      if(receipt.state.version!==intent.expectedVersion+1||receipt.state.version<online.state.version)return false;
+      // The authenticated receipt supplies the version for the next input. A
+      // lightweight frame reconciles movement/combat independently; inventory and
+      // other complete-state commands keep their existing synchronous refresh.
+      readVersion++;
+      data={...data,online:{...online,state:receipt.state}};
+      available=true;
+      return true;
+    }
+    function reconcileCommand(intent){
+      const flight=read(!intent.action.startsWith('profile.change-')).finally(()=>{
+        if(commandReadFlight===flight)commandReadFlight=null;
+      });
+      commandReadFlight=flight;return flight;
+    }
     async function send(intent,{recovering=false}={}){
       if(busy||intent!==pending||!available||!control||data?.character?.id!==intent.characterId)return;
       busy=true;
       notify();
+      let refreshCombat=false;
       try{
         const lease=control;
         let receipt;
@@ -576,7 +627,7 @@
           const retry=transport||error.status===408||error.code==="csrf_rejected"||
             (recovering&&["control_conflict","command_rate_limited"].includes(error.code));
           if(!retry){
-            await read(!intent.action.startsWith("profile.change-")).catch(()=>{});
+            await reconcileCommand(intent).catch(()=>{});
             if(intent===pending){
               if(recovering&&!completion)recoveredError=error;
               finishIntent(undefined,error);
@@ -587,14 +638,17 @@
           return;
         }
         if(intent!==pending)return;
-        // The write receipt is definitive even if refreshing the snapshot fails.
-        await read(!intent.action.startsWith("profile.change-")).catch(()=>{});
+        // Combat input is ready at the write receipt, not after another full
+        // profile/inventory read. Reject old reads before releasing the next input.
+        refreshCombat=acceptRealtimeReceipt(intent,receipt);
+        if(!refreshCombat)await reconcileCommand(intent).catch(()=>{});
         if(intent===pending)finishIntent(receipt);
         return receipt;
       }finally{
         busy=false;
         scheduleRecovery();
         notify();
+        if(refreshCombat)void readFrame().catch(()=>{});
       }
     }
     let recoveringFlight=null;

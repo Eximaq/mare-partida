@@ -10,7 +10,7 @@
   duel_invite_missing:'Este convite não está mais disponível.',duel_invite_expired:'O convite expirou. Envie um novo convite.',
   duel_invite_not_found:'Este convite não está mais disponível.',duel_contact_blocked:'Não é possível convidar um contato bloqueado.',
   duel_not_active:'O duelo já terminou ou ainda não começou.',duel_not_fighting:'Aguarde a contagem regressiva para lutar.',
-  duel_countdown:'Aguarde a contagem regressiva para lutar.',duel_manual_only:'O duelo é manual. Clique no adversário ou use o botão Atacar.',
+  duel_countdown:'Aguarde a contagem regressiva para lutar.',duel_manual_only:'O duelo é manual. Clique no adversário ou pressione Espaço.',
   duel_potions_disabled:'Este duelo foi combinado sem poções.',duel_akuma_disabled:'As habilidades de Akuma no Mi estão bloqueadas neste duelo.',
   duel_action_locked:'Conclua ou abandone o duelo antes de realizar esta ação.',duel_combat_locked:'Conclua ou abandone o duelo antes de realizar esta ação.',
   duel_rate_limited:'Aguarde um pouco antes de enviar outro convite.',duel_target_invalid:'Selecione o adversário deste duelo.',
@@ -112,7 +112,7 @@
    const noticeHtml=cards.join('')+(feedback&&!dialog.open&&!(c.active&&mobile.matches)?'<p class="duel-feedback" role="status">'+esc(feedback)+'</p>':'');notices.hidden=!noticeHtml;
    if(noticeStamp!==noticeHtml){const focused=doc.activeElement?.dataset,position=notices.scrollTop;notices.innerHTML=noticeHtml;noticeStamp=noticeHtml;notices.scrollTop=position;
     if(focused)for(const key of ['duelAccept','duelDecline','duelCancel'])if(focused[key])notices.querySelector('[data-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(focused[key])+'"]')?.focus({preventScroll:true});}
-   const hudHtml=c.active?'<div class="duel-hud-title"><strong>Duelo do Coliseu</strong><span>'+(arena?.phase==='preparing'?'Preparando arena':arena?.phase==='countdown'?'<b data-duel-clock="start" data-duel-until="'+esc(arena.startsAt)+'"></b>':'<b data-duel-clock="end" data-duel-until="'+esc(arena?.endsAt)+'"></b>')+'</span></div><div class="duel-terms">'+ruleSummary(arena?.rules)+'</div><p>'+(opponent?'Contra '+esc(opponent.name):'Aguardando o adversário')+'</p><div class="duel-hud-actions"><button type="button" class="duel-primary" data-duel-attack'+(!c.canAttack||locked?' disabled':'')+'>Atacar <kbd>Espaço</kbd></button><button type="button" data-duel-leave'+(locked?' disabled':'')+'>Desistir</button></div><small>Clique para mover · 1–3 Akuma · 4–5 Classe</small>'+(mobile.matches&&feedback&&!dialog.open?'<p class="duel-hud-feedback" role="status">'+esc(feedback)+'</p>':''):'';
+   const hudHtml=c.active?'<div class="duel-hud-identity" title="'+(arena?.rules?.allowPotions?'Com poções':'Sem poções')+' · '+(arena?.rules?.allowAkuma?'Com Akuma no Mi':'Sem Akuma no Mi')+'"><strong>Duelo</strong><span>'+(opponent?esc(opponent.name):'Aguardando adversário')+'</span></div><span class="duel-hud-clock">'+(arena?.phase==='preparing'?'Preparando':arena?.phase==='countdown'?'<b data-duel-clock="start" data-duel-until="'+esc(arena.startsAt)+'"></b>':'<b data-duel-clock="end" data-duel-until="'+esc(arena?.endsAt)+'"></b>')+'</span><button type="button" class="duel-hud-exit" data-duel-leave aria-label="Sair do duelo" title="Sair do duelo"'+(locked?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h9"/></svg></button>'+(mobile.matches&&feedback&&!dialog.open?'<p class="duel-hud-feedback" role="status">'+esc(feedback)+'</p>':''):'';
    hud.hidden=!hudHtml;if(hudHtml!==hudStamp){hud.innerHTML=hudHtml;hudStamp=hudHtml;}
    doc.body.classList.toggle('duel-active',c.active);
    if(dialog.open&&dialog.dataset.mode==='invite'){const note=dialog.querySelector('[data-duel-message]');if(note)note.textContent=feedback;
@@ -157,9 +157,8 @@
    if(button.dataset.duelCancel)void send({op:'cancel',inviteId:button.dataset.duelCancel});
   });
   hud.addEventListener('click',event=>{
-   if(event.target.closest('[data-duel-attack]'))API.attack();
    if(event.target.closest('[data-duel-leave]')){hooks.releaseKeys?.();dialog.dataset.mode='leave';returnFocus=event.target;
-    dialog.innerHTML='<header><h2 id="duelTitle">Desistir do duelo?</h2><button type="button" data-duel-close aria-label="Fechar">×</button></header><p>Seu adversário vencerá este duelo.</p><footer><button type="button" data-duel-close>Continuar lutando</button><button type="button" class="duel-primary" data-duel-confirm-leave>Desistir</button></footer>';
+    dialog.innerHTML='<header><h2 id="duelTitle">Sair do duelo?</h2><button type="button" data-duel-close aria-label="Fechar">×</button></header><p>Seu adversário vencerá este duelo.</p><footer><button type="button" data-duel-close>Continuar lutando</button><button type="button" class="duel-primary" data-duel-confirm-leave>Sair do duelo</button></footer>';
     dialog.showModal();dialog.querySelector('footer [data-duel-close]')?.focus();
    }
   });
