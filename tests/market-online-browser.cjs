@@ -204,10 +204,11 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await submitAndWait('market_offer','Proposta enviada');
     assert.equal(cmd('market_offer').amount,2800);
     await tab('Propostas').click();
-    await page.locator('.market-record').first().waitFor();
-    assert.match(await page.locator('.market-record').textContent(),/2\.800 Berry/);
+    await page.locator('.market-operation-row').first().waitFor();
+    assert.match(await page.locator('.market-operation-row').textContent(),/2\.800 Berry/);
     await screenshot('03-minha-proposta.png');
-    await page.locator('.market-record [name=amount]').fill('3000');
+    await page.getByRole('button',{name:'Alterar valor',exact:true}).click();
+    await page.locator('[data-market-form="offer-update"] [name=amount]').fill('3000');
     await page.getByRole('button',{name:'Revisar valor'}).click();
     await submitAndWait('market_offer','Proposta enviada');
     assert.equal(commands.filter(c=>c.payload?.kind==='market_offer').at(-1).payload.proposalVersion,1);
@@ -224,7 +225,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await submitAndWait('market_publish','Anúncio publicado');
     assert.equal(cmd('market_publish').itemId,'dev-sabre');
     await tab('Vendas').click();
-    await page.locator('.market-proposals summary').click();
+    await page.getByRole('button',{name:'Ver 1 proposta',exact:true}).click();
     await screenshot('05-minhas-vendas.png');
     await page.locator('.market-notices summary').click();
     await page.getByRole('button',{name:'Marcar como lidos'}).click();

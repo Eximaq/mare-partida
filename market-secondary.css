@@ -1,0 +1,281 @@
+/* Secondary Market tabs. Keep Mercado and Anunciar in their approved stylesheet scope. */
+#app #panelOverlay.hud-density.market-mode[data-ui-panel="market"] .market-shell:is([data-market-view="offers"],[data-market-view="sales"],[data-market-view="purchases"],[data-market-view="exchange"],[data-market-view="savings"]) {
+  --operation-ink:#efe6d3;
+  --operation-muted:#abb6b9;
+  --operation-line:#c4a36a32;
+  color:var(--operation-ink);
+  font-family:var(--glass-type,Inter,system-ui,sans-serif);
+  font-size:14px;
+  gap:10px;
+
+  & .market-tabs {gap:4px;padding:3px;border-radius:7px;background:#0a1012;border:1px solid #c4a36a2e;}
+  & .market-tabs>.market-button {min-height:40px;border-color:transparent;background:transparent;font-size:13px;}
+  & .market-tabs>.market-button[aria-pressed="true"] {background:#3b3425;border-color:#b5975f80;color:#ffe2a3;box-shadow:inset 0 -2px #e6bc68;}
+  & .market-tabs [data-market-action="help"] {display:none;}
+  & .market-scroll {padding:0 2px 2px;scrollbar-gutter:stable;}
+  & .market-wallet-bar {min-height:28px;padding:0 2px;}
+  & .market-wallet-available .market-coin {gap:6px;}
+  & .market-wallet-available .market-coin b {font-size:13px;}
+  & .market-wallet-extra summary {font-size:12px;}
+  & .market-coin {display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:normal;}
+  & .market-coin b {font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.35;}
+  & .market-coin img {width:18px;height:18px;object-fit:contain;}
+  & .market-button {min-height:38px;border-color:#8c744c8c;border-radius:6px;padding:8px 11px;font:600 13px/1.2 var(--glass-type,Inter,system-ui,sans-serif);}
+  & .market-button:not(.market-primary):not([aria-pressed="true"]) {background:#1d2424;color:#e1e4df;}
+  & .market-button.market-primary:not(:disabled) {border-color:#8d9b5d;background:linear-gradient(#365434,#233c2b);color:#f0f2d6;}
+  & .market-button[aria-pressed="true"] {color:#ffe2a3;border-color:#b59960;background:#393627;box-shadow:inset 0 -2px #d3b467;}
+  & .market-button[data-market-action="withdraw"],& .market-button[data-market-action="reject"],& .market-button[data-market-action="cancel"],& .market-button[data-market-action="exchange-cancel"] {background:transparent;border-color:#71524b;color:#deb2a4;}
+  & .market-button:disabled {opacity:.42;}
+  & :is(button,input,select,summary,[tabindex]):focus-visible {outline:2px solid #f1ce81;outline-offset:3px;}
+  & :is(input,select) {min-height:40px;width:100%;min-width:0;padding:8px 10px;background:#0e1517;border:1px solid #a48b625e;border-radius:5px;color:#efe6d3;font:500 14px/1.2 var(--glass-type,Inter,system-ui,sans-serif);color-scheme:dark;}
+  & .market-field {gap:6px;font-size:12px;color:#c5cbca;}
+  & .market-field .ui-select-trigger {min-height:40px;}
+
+  & .market-operation-head {display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:2px 0 12px;}
+  & .market-operation-head h3 {margin:0;font:700 20px/1.25 var(--glass-type,Inter,system-ui,sans-serif);color:#efe6d3;text-transform:none;letter-spacing:0;}
+  & .market-operation-subtitle {margin:5px 0 0;color:var(--operation-muted);font-size:13px;line-height:1.45;}
+  & .market-operation-head>div {min-width:0;}
+  & .market-operation-help {position:relative;flex:none;align-self:start;z-index:4;}
+  & .market-operation-help summary {display:grid;place-items:center;width:34px;height:34px;list-style:none;cursor:help;color:#ef615b;font-weight:800;font-size:14px;}
+  & .market-operation-help summary::-webkit-details-marker {display:none;}
+  & .market-operation-help summary::before {content:"";position:absolute;width:19px;height:19px;border:1px solid currentColor;border-radius:50%;}
+  & .market-operation-help[open]>p {position:absolute;right:0;top:36px;width:min(315px,calc(100vw - 80px));margin:0;padding:14px 16px;background:#232b2b;border:1px solid #9c8155;border-radius:7px;box-shadow:0 10px 32px #0008;color:#e7e8df;font-size:13px;line-height:1.6;}
+  & .market-operation-list {min-width:0;border:1px solid var(--operation-line);border-radius:8px;overflow:clip;background:#0f1618b8;}
+  & .market-operation-list-head {display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;min-height:45px;margin:0;padding:11px 15px;border-bottom:1px solid #ffffff0c;}
+  & .market-operation-list-head h4 {margin:0;color:#d7dbd4;font-size:14px;font-weight:650;}
+  & .market-operation-list-head>span {color:#abb6b9;font-size:12px;}
+  & .market-operation-list-head :is(form,.market-field) {display:flex;align-items:center;gap:9px;min-width:0;}
+  & .market-operation-list-head select {min-width:145px;max-width:185px;min-height:34px;font-size:12px;padding:6px 8px;}
+  & .market-operation-list-head .market-field>span {white-space:nowrap;}
+  & .market-operation-row {display:grid;grid-template-columns:minmax(205px,1.45fr) minmax(130px,.8fr) minmax(138px,.85fr) minmax(150px,auto);gap:3px 16px;align-items:center;min-width:0;padding:10px 16px 4px;border-bottom:1px solid #ffffff0b;background:transparent;}
+  & .market-operation-row:last-of-type {border-bottom:0;}
+  & .market-operation-row:nth-of-type(even) {background:#ffffff02;}
+  & .market-operation-identity {display:flex;align-items:center;gap:12px;min-width:0;}
+  & .market-operation-identity>div {min-width:0;}
+  & .market-operation-identity h4 {font:650 14px/1.35 var(--glass-type,Inter,system-ui,sans-serif);margin:0 0 4px;text-transform:none;letter-spacing:0;overflow-wrap:anywhere;}
+  & .market-operation-identity small {display:block;color:var(--operation-muted);font-size:11.5px;line-height:1.45;overflow-wrap:anywhere;}
+  & .market-item-art {flex:none;display:grid;place-items:center;width:46px;height:46px;padding:3px;background:#11191b;border:1px solid #bb98594f;border-radius:6px;}
+  & .market-item-art img {width:40px;height:40px;object-fit:contain;image-rendering:pixelated;}
+  & .rarity-uncommon {--item-color:#88d4a5;}
+  & .rarity-rare {--item-color:#82c5ef;}
+  & .rarity-epic {--item-color:#cca5f0;}
+  & .rarity-legendary {--item-color:#f5c87b;}
+  & .rarity-supreme {--item-color:#f98b7c;}
+  & .market-item-art[class*="rarity-"] {border-color:color-mix(in srgb,var(--item-color,#bcc3cd) 55%,transparent);}
+  & .market-operation-amount {display:flex;flex-direction:column;gap:4px;min-width:0;}
+  & .market-operation-amount>small {display:block;color:var(--operation-muted);font-size:11.5px;line-height:1.4;}
+  & .market-operation-amount .market-coin {color:#f1ce81;}
+  & .market-operation-amount .market-coin[data-market-currency="kairoseki"] {color:#8ad9ea;}
+  & .market-operation-amount .market-coin b {font-size:15px;font-weight:650;}
+  & .market-operation-status {display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;}
+  & .market-operation-status>small {color:#acb6b9;font-size:11.5px;line-height:1.35;overflow-wrap:anywhere;}
+  & .market-operation-state {display:inline-flex;align-items:center;gap:6px;max-width:100%;width:fit-content;color:#b8c3c5;font-size:12px;font-weight:600;line-height:1.4;}
+  & .market-operation-state::before {content:"";flex:none;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.75;}
+  & .market-operation-state[data-tone="gold"] {color:#e6c382;}
+  & .market-operation-state[data-tone="positive"] {color:#94ce9e;}
+  & .market-operation-state[data-tone="blue"] {color:#91c4dc;}
+  & .market-operation-actions {display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;flex-wrap:wrap;}
+  & .market-operation-actions>.market-button {font-size:12px;white-space:normal;}
+  & .market-operation-details {grid-column:1/-1;margin:0;min-width:0;}
+  & .market-operation-details>summary {width:fit-content;min-height:24px;display:flex;align-items:center;gap:7px;list-style:none;padding:3px 0;color:#b9c1bd;font-size:11px;cursor:pointer;}
+  & .market-operation-details>summary::before {content:"+";color:#c8aa73;font-size:15px;line-height:1;}
+  & .market-operation-details[open]>summary::before {content:"−";}
+  & .market-operation-details>summary::-webkit-details-marker {display:none;}
+  & .market-operation-details[open]>div {margin-top:7px;padding:14px;border:1px solid #b5996330;border-radius:6px;background:#192124;}
+  & .market-operation-details .market-facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 22px;margin:12px 0;}
+  & .market-operation-details .market-facts>div {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid #ffffff0b;}
+  & .market-operation-details .market-facts dt {color:#a9b7b8;}
+  & .market-operation-details .market-facts dd {margin:0;overflow-wrap:anywhere;}
+  & .market-operation-edit {display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid #ffffff12;}
+  & .market-operation-edit>.market-field {flex:1;max-width:290px;min-width:150px;}
+  & .market-operation-paging {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:8px 15px;border-top:1px solid var(--operation-line);}
+  & .market-operation-paging>span {color:#aebabc;font-size:12px;}
+  & .market-operation-paging>div {display:flex;gap:6px;}
+  & .market-operation-paging .market-button {min-height:32px;padding:6px 11px;font-size:12px;background:transparent;}
+  & .market-empty {padding:28px 20px;color:#bbc5c4;font-size:14px;line-height:1.6;}
+  & .market-sales-receivable {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 18px;margin-bottom:14px;border:1px solid #9a844d63;border-radius:8px;background:linear-gradient(115deg,#3a342248,#1a231e44);}
+  & .market-sales-filter {margin-left:auto;}
+  & .market-sales-filter .market-field {display:flex;align-items:center;gap:8px;}
+  & .market-sales-filter select {max-width:170px;min-height:36px;}
+  & .market-sales-receivable>div {display:flex;align-items:center;gap:22px;min-width:0;}
+  & .market-sales-receivable small {color:#cbc9b4;font-size:12px;}
+  & .market-sales-receivable strong {display:flex;flex-wrap:wrap;gap:8px 22px;font-size:17px;font-weight:600;}
+  & .market-sales-receivable .market-coin {color:#f1ce81;}
+  & .market-sales-receivable .market-coin[data-market-currency="kairoseki"] {color:#8ad9ea;}
+  & .market-received-offers {margin-bottom:14px;}
+  & .market-received-offers>h4 {font-size:14px;margin:0 0 8px;}
+  & .market-received-offers>div {display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff12;}
+  & .market-received-offers>div>span:first-child {display:flex;flex-direction:column;gap:4px;}
+  & .market-received-offers small {font-size:12px;color:#acb9b9;}
+  & .market-operation-toolbar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 14px;}
+  & .market-operation-toolbar .market-mode-actions {margin:0;gap:5px;}
+  & .market-operation-workspace {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;}
+  & .market-operation-side {min-width:0;background:#17201f;border:1px solid #b99b6060;border-radius:8px;padding:18px;}
+  & .market-operation-side>[data-market-action="exchange-back"] {display:none;}
+  & .market-savings-navigation {display:none;}
+  & .market-operation-side .market-operation-head {margin-bottom:14px;}
+  & .market-operation-side h3 {font-size:17px;}
+  & .market-publish-form {gap:15px;}
+  & .market-exchange-offer {grid-template-columns:minmax(140px,1fr) minmax(155px,auto) 93px;gap:4px 9px;padding:12px 14px;}
+  & .market-exchange-offer.is-selected {background:#aa975c12;box-shadow:inset 3px 0 #ccb46f;}
+  & .market-exchange-person {display:flex;flex-direction:column;gap:5px;min-width:0;}
+  & .market-exchange-person strong {font-size:14px;overflow-wrap:anywhere;}
+  & .market-exchange-person small {font-size:11.5px;color:#bbc6c6;overflow-wrap:anywhere;}
+  & .market-exchange-offer>.market-operation-status {grid-column:1/3;grid-row:2;flex-direction:row;align-items:center;gap:12px;}
+  & .market-exchange-offer>.market-operation-actions {grid-column:3;grid-row:1/3;}
+  & .market-exchange-offer .market-operation-amount .market-coin b {font-size:13px;}
+  & .market-exchange-rate {margin:12px 0;padding:11px 0;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14;font-size:14px;color:#f1ce81;font-weight:600;}
+  & .market-exchange-total {display:grid;gap:14px;padding:14px;background:#101818;border:1px solid #ffffff10;border-radius:6px;}
+  & .market-exchange-total .market-operation-amount .market-coin b {font-size:17px;}
+  & [data-exchange-quote] {display:flex;flex-direction:column;gap:7px;min-width:0;padding:11px;background:#0f1718;border:1px solid #ffffff12;border-radius:5px;font-size:12px;line-height:1.5;}
+  & [data-exchange-quote]>strong {color:#f1ce81;}
+  & [data-exchange-quote] .market-coin {font-size:12px;}
+  & .market-operation-placeholder {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:235px;gap:14px;text-align:center;}
+  & .market-operation-placeholder>span {font-size:44px;font-weight:400;color:#c8ad7099;line-height:1;}
+  & .market-operation-placeholder h3 {margin:0;font-size:16px;color:#e3e7db;}
+  & .market-operation-placeholder p {font-size:13px;line-height:1.6;color:#aebcbd;max-width:24ch;}
+  & .market-savings-overview {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:16px;margin-bottom:20px;}
+  & .market-savings-balance {padding:22px;background:linear-gradient(120deg,#18302b99,#182222);border:1px solid #c4a36a55;border-radius:8px;}
+  & .market-bank-icon {display:inline-block;flex:none;width:20px;height:20px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;}
+  & .market-bank-label {display:inline-flex;align-items:center;gap:7px;}
+  & .market-operation-eyeline .market-bank-icon {width:24px;height:24px;}
+  & .market-savings-breakdown dt {display:flex;align-items:center;gap:7px;}
+  & .market-savings-next .market-bank-icon {width:17px;height:17px;}
+  & .market-savings-form [data-market-action="savings-mode"] {display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+  & .market-savings-form [data-market-action="savings-mode"] .market-bank-icon {width:18px;height:18px;}
+  & .market-operation-eyeline {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#c8d0c6;font-size:13px;}
+  & .market-savings-total {display:block;margin:15px 0 23px;font-size:clamp(22px,2.4vw,34px);font-weight:650;line-height:1.2;color:#9bd6df;letter-spacing:-.02em;overflow-wrap:anywhere;}
+  & .market-savings-breakdown {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 20px;}
+  & .market-savings-breakdown>div {display:flex;flex-direction:column;gap:5px;min-width:0;}
+  & .market-savings-breakdown dt {font-size:12px;color:#aebfba;}
+  & .market-savings-breakdown dd {font-size:17px;font-weight:550;color:#e2e9dc;margin:0;overflow-wrap:anywhere;}
+  & .market-savings-next {display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 14px;border-top:1px solid #ffffff15;padding-top:14px;font-size:12px;color:#afbfba;}
+  & .market-savings-next b {color:#dedcca;font-size:13px;font-weight:550;}
+  & .market-savings-next small {width:100%;font-size:11px;color:#9aafaa;}
+  & .market-savings-form .market-mode-actions {display:flex;gap:4px;margin:0 0 14px;padding:3px;border-radius:6px;border:1px solid #9b895144;background:#0e1718;}
+  & .market-savings-form .market-mode-actions>.market-button {flex:1;border-color:transparent;}
+  & .market-savings-available {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 15px;font-size:12px;color:#b8c6c5;}
+  & .market-savings-available .market-coin {color:#8ad9ea;font-size:13px;}
+  & .market-savings-form .market-publish-form {gap:11px;}
+  & .market-savings-rule {font-size:12px;line-height:1.45;color:#c5c1a9;}
+  & .market-savings-withdrawals .market-operation-row {grid-template-columns:1.2fr 1fr 1fr;padding:13px 16px;}
+  & .market-withdrawal-time {display:flex;flex-direction:column;gap:4px;min-width:0;}
+  & .market-withdrawal-time small {font-size:11.5px;color:#aeb9b8;}
+  & .market-withdrawal-time b {font-weight:500;font-size:13px;color:#d8dfd9;}
+
+  @media (max-width:1100px) {
+    & .market-operation-row {grid-template-columns:minmax(190px,1.3fr) minmax(120px,.8fr) minmax(120px,.8fr) minmax(125px,auto);gap:4px 10px;padding-inline:12px;}
+    & .market-operation-actions {max-width:150px;}
+    & .market-operation-actions>.market-button {flex-grow:1;}
+    & .market-operation-workspace {grid-template-columns:minmax(0,1fr) 270px;gap:10px;}
+    & .market-operation-side {padding:14px;}
+    & .market-exchange-offer {grid-template-columns:minmax(110px,1fr) minmax(120px,1fr) 80px;}
+    & .market-exchange-offer .market-button {padding-inline:8px;font-size:11.5px;}
+  }
+  @media (max-width:820px) {
+    & .market-operation-row:not(.market-exchange-offer) {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px 12px;}
+    & .market-operation-row:not(.market-exchange-offer)>.market-operation-amount {align-items:flex-end;text-align:right;}
+    & .market-operation-status {align-self:center;}
+    & .market-operation-actions {justify-self:end;max-width:none;}
+    & .market-operation-actions>.market-button {flex-grow:0;}
+    & .market-operation-details .market-facts {grid-template-columns:repeat(2,minmax(0,1fr));}
+    & .market-operation-workspace {grid-template-columns:minmax(0,1fr);}
+    & .market-operation-placeholder {min-height:110px;gap:8px;}
+    & .market-operation-placeholder>span {font-size:28px;}
+    & .market-operation-placeholder p {max-width:40ch;}
+    & .market-savings-overview {grid-template-columns:minmax(0,1fr) minmax(250px,1fr);gap:10px;}
+    & .market-savings-balance {padding:16px;}
+    & .market-savings-withdrawals .market-operation-row {grid-template-columns:1fr 1fr;}
+    & .market-savings-withdrawals .market-operation-row>.market-operation-amount {align-items:start;text-align:left;}
+    & .market-withdrawal-time {grid-column:1/-1;flex-direction:row;justify-content:space-between;}
+  }
+  @media (max-width:640px) {
+    gap:7px;
+    & .market-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;overflow:visible;}
+    & .market-tabs>.market-button {min-width:0;min-height:40px;padding:7px 4px;font-size:11.5px;}
+    & .market-wallet-bar {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
+    & .market-wallet-label {display:none;}
+    & .market-wallet-extra {grid-column:1;justify-self:end;}
+    & .market-wallet-available {gap:4px 12px;}
+    & .market-wallet-available .market-coin b {font-size:12px;}
+    & .market-wallet-extra {font-size:11px;}
+    & .market-wallet-extra summary {padding:3px 0;font-size:11px;}
+    & .market-operation-head {margin:8px 0 12px;gap:6px;}
+    & .market-operation-head h3 {font-size:18px;}
+    & .market-operation-subtitle {font-size:12px;line-height:1.4;}
+    & .market-operation-help summary {width:36px;height:36px;}
+    & .market-button {min-height:42px;padding:8px 10px;}
+    & .market-operation-row {padding:12px 11px 3px;}
+    & .market-operation-row:not(.market-exchange-offer) {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;}
+    & .market-operation-identity {grid-column:1/-1;gap:10px;}
+    & .market-operation-identity h4 {font-size:14px;}
+    & .market-operation-identity small {font-size:12px;}
+    & .market-operation-row:not(.market-exchange-offer)>.market-operation-amount {align-items:start;text-align:left;}
+    & .market-operation-amount .market-coin b {font-size:14px;}
+    & .market-operation-status {align-self:center;}
+    & .market-operation-status>small {font-size:11px;}
+    & .market-operation-actions {grid-column:1/-1;grid-row:3;justify-content:flex-end;justify-self:stretch;padding-left:64px;}
+    & .market-operation-actions>.market-button {font-size:12px;min-height:40px;}
+    & .market-operation-details>summary {font-size:12px;min-height:32px;}
+    & .market-operation-details:not([open]) {grid-row:3;grid-column:1/-1;width:60px;align-self:center;z-index:1;}
+    & .market-operation-details[open] {grid-row:4;}
+    & .market-operation-details[open]>div {padding:10px;}
+    & .market-operation-details .market-facts {grid-template-columns:minmax(0,1fr);}
+    & .market-operation-paging {padding:9px 10px;gap:8px;}
+    & .market-operation-paging>span {font-size:11px;}
+    & .market-operation-paging .market-button {min-height:40px;padding:7px 9px;}
+    & .market-operation-list-head {padding:10px;gap:8px;}
+    & .market-operation-list-head h4 {font-size:13px;}
+    & .market-operation-list-head .market-field>span {display:none;}
+    & .market-operation-list-head select {min-width:130px;max-width:150px;min-height:40px;font-size:12px;}
+    & .market-sales-receivable {padding:12px;gap:10px;}
+    & .market-sales-receivable>div {align-items:start;flex-direction:column;gap:7px;}
+    & .market-sales-receivable strong {font-size:14px;gap:6px 12px;}
+    & .market-sales-receivable>.market-button {font-size:12px;flex:none;}
+    & .market-sales-filter .market-field>span {display:none;}
+    & .market-sales-filter select {max-width:110px;padding-inline:6px;font-size:12px;}
+    & .market-received-offers>div {grid-template-columns:1fr 1fr;gap:9px;}
+    & .market-received-offers>div>span:first-child {grid-column:1/-1;}
+    & .market-received-offers .market-operation-actions {grid-column:1/-1;padding-left:0;}
+    & .market-operation-toolbar {gap:9px;margin-bottom:10px;}
+    & .market-operation-toolbar>.market-mode-actions {display:flex;flex:1 0 100%;gap:5px;}
+    & .market-operation-toolbar>.market-mode-actions>.market-button {flex:1;padding:8px 5px;font-size:12px;}
+    & .market-exchange-offer {grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px;gap:10px;}
+    & .market-exchange-offer>.market-operation-amount {align-items:flex-end;text-align:right;}
+    & .market-exchange-offer>.market-operation-status {grid-column:1;grid-row:2;flex-direction:column;align-items:start;gap:3px;}
+    & .market-exchange-offer>.market-operation-actions {grid-column:2;grid-row:2;justify-self:end;padding-left:0;}
+    & .market-operation-side {padding:16px;}
+    & .market-operation-workspace[data-exchange-detail="empty"]>.market-operation-side {display:none;}
+    & .market-operation-workspace:is([data-exchange-detail="trade"],[data-exchange-detail="create"])>.market-operation-list {display:none;}
+    & .market-operation-workspace[data-exchange-detail="trade"]>.market-operation-side>.market-operation-head {display:none;}
+    & .market-exchange-total {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;}
+    &:has(.market-operation-workspace:is([data-exchange-detail="trade"],[data-exchange-detail="create"])) .market-operation-toolbar {display:none;}
+    & .market-operation-side>[data-market-action="exchange-back"] {display:block;margin-bottom:12px;font-size:12px;min-height:36px;background:transparent;}
+    & .market-savings-navigation {display:flex;gap:5px;margin:3px 0 10px;}
+    & .market-savings-navigation>.market-button {flex:1;}
+    & .market-savings-view[data-savings-section="balance"] .market-savings-withdrawals {display:none;}
+    & .market-savings-view[data-savings-section="balance"] .market-savings-overview {margin-bottom:0;}
+    & .market-savings-view[data-savings-section="withdrawals"] .market-savings-overview {display:none;}
+    & .market-savings-overview {grid-template-columns:minmax(0,1fr);margin-bottom:14px;}
+    & .market-savings-total {font-size:27px;margin:12px 0 18px;}
+    & .market-savings-breakdown {gap:12px;margin-bottom:14px;}
+    & .market-savings-breakdown dd {font-size:16px;}
+    & .market-savings-next {gap:6px;}
+    & .market-savings-view .market-operation-head {margin-block:6px 10px;}
+    & .market-savings-view .market-savings-balance {padding:12px 14px;}
+    & .market-savings-view .market-savings-total {margin:7px 0 10px;font-size:24px;}
+    & .market-savings-view .market-savings-breakdown {margin-bottom:10px;}
+    & .market-savings-view .market-savings-next {padding-top:9px;}
+    & .market-savings-view .market-savings-next small {display:none;}
+    & .market-savings-view .market-savings-form {padding:10px 14px;}
+    & .market-savings-view .market-savings-form .market-mode-actions {margin-bottom:10px;}
+    & .market-savings-view .market-savings-available {margin-bottom:10px;}
+    & .market-savings-view .market-savings-form .market-publish-form {gap:7px;}
+    & .market-savings-view .market-savings-overview {gap:8px;}
+    & .market-savings-withdrawals .market-operation-row {padding:12px;}
+    & .market-savings-withdrawals .market-operation-amount .market-coin b {font-size:14px;}
+  }
+  @media (prefers-reduced-motion:reduce) {
+    & .market-operation-row,& .market-operation-side {transition:none;animation:none;}
+  }
+}
