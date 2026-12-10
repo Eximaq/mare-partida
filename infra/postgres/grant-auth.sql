@@ -96,8 +96,8 @@ GRANT INSERT(character_id,achievement_id,request_id,points,progress,version_befo
 
 GRANT SELECT ON mare_game.character_prison,mare_game.prison_floors,mare_game.prison_milestones TO mare_runtime;
 GRANT INSERT(character_id,state),UPDATE(state) ON mare_game.character_prison TO mare_runtime;
-GRANT INSERT(character_id,floor,spawn_id,request_id,monster,rules_hash) ON mare_game.prison_floors TO mare_runtime;
-GRANT INSERT(character_id,floor,request_id,item_id) ON mare_game.prison_milestones TO mare_runtime;
+GRANT INSERT(character_id,floor,spawn_id,request_id,monster,rules_hash,cycle_day) ON mare_game.prison_floors TO mare_runtime;
+GRANT INSERT(character_id,floor,request_id,item_id,cycle_day) ON mare_game.prison_milestones TO mare_runtime;
 
 GRANT SELECT ON mare_game.character_dungeons,mare_game.dungeon_victories,mare_game.dungeon_claims TO mare_runtime;
 GRANT INSERT(character_id,state),UPDATE(state) ON mare_game.character_dungeons TO mare_runtime;

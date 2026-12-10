@@ -83,3 +83,26 @@ test('Impel reward controls show pending locations and become unavailable while 
  const complete=UI.prison({system:P,game:{...game,impelDown:{cleared:3,claimed:[1,2,3]}},floor:4,enemy:null});
  assert.doesNotMatch(complete,/data-prison-claim-all|reward-pending-dot/);
 });
+
+test('Impel bulk claim collects separate daily boxes from the same floor locally',async()=>{
+ const box=controller();Object.assign(box.game.impelDown,{cleared:40,day:'2026-12-10',dailyStart:30,dailyCleared:29,claimed:[],pendingClaims:[{floor:40,day:'2026-12-08'},{floor:40,day:'2026-12-09'}]});
+ await box.claimAll();assert.deepEqual(P.pendingFloors(box.game),[]);
+ assert.equal(box.game.inventory.reduce((n,i)=>n+(i.qty??1),0),2);
+ await box.claimAll();assert.equal(box.game.inventory.reduce((n,i)=>n+(i.qty??1),0),2);
+});
+
+test('Impel online bulk claim follows each refreshed receipt of a repeated floor',async()=>{
+ const box=controller({online:true}),sent=[];
+ Object.assign(box.game.impelDown,{cleared:40,day:'2026-12-10',dailyStart:30,dailyCleared:29,claimed:[],pendingClaimsAuthoritative:true,pendingClaims:[{floor:40,day:'2026-12-08',quantity:2}]});
+ box.onlineItemCommand=async(_action,{floor})=>{
+  sent.push(floor);await Promise.resolve();box.game.impelDown.pendingClaims=sent.length===1?[{floor:40,day:'2026-12-09'}]:[];return true;
+ };
+ await Promise.all([box.claimAll(),box.claimAll()]);assert.deepEqual(sent,[40,40]);assert.deepEqual(P.pendingFloors(box.game),[]);
+});
+
+test('Impel UI counts boxes across days and shows a historic pending reward ahead of today claimed',()=>{
+ const game={impelDown:{cleared:40,day:'2026-12-10',dailyStart:30,dailyCleared:40,claimed:[40],pendingClaimsAuthoritative:true,pendingClaims:[{floor:40,day:'2026-12-08',quantity:2}]}};
+ const html=UI.prison({system:P,game,floor:40,enemy:null});
+ assert.match(html,/Resgatar tudo \(2\)/);assert.match(html,/2× Caixa de Pérolas/);
+ assert.match(html,/<article data-prison-milestone="40" data-status="pending">/);
+});

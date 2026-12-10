@@ -17,7 +17,7 @@ import {authDatabase} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 async function actor(service:any,classId='sword'){
  const login=await service.login(randomUUID()+'@example.invalid','fixture');
- const c=await service.createCharacter(login.token,{name:'Talents',classId,factionId:'pirate'});
+ const c=await service.createCharacter(login.token,{name:'Prison '+randomUUID().slice(0,8),classId,factionId:'pirate'});
  let lease=await service.acquireControl(login.token,c.id);
  const read=()=>service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
@@ -96,9 +96,9 @@ test('worker victory credits a floor, one box and the weekly counter atomically'
  const mission=expectedDaily.missions.find((entry:any)=>entry.id==='daily-mission-impel');
  assert(mission);mission.current=1;
  assert.deepEqual(after.contracts.daily,expectedDaily);assert.equal(after.contracts.weekly.objectives[0].current,before.contracts.weekly.objectives[0].current+1);assert.deepEqual(after.battle.hunts,before.battle.hunts);assert.equal(after.achievements.kills,before.achievements.kills+1);
- assert.equal(after.originalInventory.inventory.filter((i:any)=>i.id==='impel-milestone-5').length,1);assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.prison_floors')).rows[0].n,1);
+ assert.equal(after.originalInventory.inventory.filter((i:any)=>i.id==='impel-milestone-5-'+after.prison.day).length,1);assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.prison_floors')).rows[0].n,1);
  await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{prison,transitionAt}',to_jsonb((extract(epoch from clock_timestamp())*1000-1)::bigint)),tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id]);assert((await tickWorldBattles(f.pool))>=1);
- after=await a.read();assert.equal(after.battle.prison.floor,6);assert.equal(after.battle.mobs.length,1);assert.equal(after.prison.cleared,5);assert.equal(after.originalInventory.inventory.filter((i:any)=>i.id==='impel-milestone-5').length,1);assert.equal(after.world.position.x,480);
+ after=await a.read();assert.equal(after.battle.prison.floor,6);assert.equal(after.battle.mobs.length,1);assert.equal(after.prison.cleared,5);assert.equal(after.originalInventory.inventory.filter((i:any)=>i.id==='impel-milestone-5-'+after.prison.day).length,1);assert.equal(after.world.position.x,480);
 }));
 
 test('full bag preserves the floor reward entitlement; claim and box opening each apply only once under concurrency',async()=>authDatabase(async(f)=>{
@@ -106,7 +106,7 @@ test('full bag preserves the floor reward entitlement; claim and box opening eac
  await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2 WHERE character_id=$1',[a.c.id,JSON.stringify(Array.from({length:250},(_,i)=>({...item,id:'fixture-'+i})))]);
  await kill(f,a);let after=await a.read();assert.equal(after.prison.cleared,5);assert.deepEqual(after.prison.claimed,[]);assert.equal(after.originalInventory.inventory.length,250);await assert.rejects(a.doit('prison.claim',{floor:5}),{code:'inventory_full'});
  await a.doit('world.return');await a.doit('items.sell',{itemId:'fixture-0'});const claim=await a.input('prison.claim',{floor:5});assert.deepEqual(...await Promise.all([a.send(claim),a.send(claim)]));after=await a.read();assert.deepEqual(after.prison.claimed,[5]);assert.equal(after.originalInventory.inventory.length,250);
- const id='impel-milestone-5';await a.doit('items.lock',{itemId:id,locked:true});await assert.rejects(a.doit('items.open-box',{itemId:id}),{code:'item_protected'});await a.doit('items.lock',{itemId:id,locked:false});
+ const id='impel-milestone-5-'+after.prison.day;await a.doit('items.lock',{itemId:id,locked:true});await assert.rejects(a.doit('items.open-box',{itemId:id}),{code:'item_protected'});await a.doit('items.lock',{itemId:id,locked:false});
  const open=await a.input('items.open-box',{itemId:id});assert.deepEqual(...await Promise.all([a.send(open),a.send(open)]));after=await a.read();assert.equal(after.originalInventory.inventory.length,250);assert(!after.originalInventory.inventory.some((i:any)=>i.id===id));assert.equal(after.originalInventory.inventory.filter((i:any)=>i.id==='pearl-from-'+id).length,1);await assert.rejects(a.doit('items.open-box',{itemId:id}),{code:'item_not_found'});
 }));
 
@@ -124,7 +124,7 @@ test('floor ten unlocks the original achievement and floor 100 grants a level 3 
  assert.equal((await a.read()).battle.prison.floor,100);assert.equal((await a.read()).prison.cleared,99);assert.equal((await a.read()).state.level,1);
  await a.doit('world.return');
  await a.doit('prison.enter',{floor:100});const before=await a.read();await kill(f,a);const last=await a.read();assert.equal(last.prison.cleared,100);assert.equal(last.originalInventory.inventory.length,before.originalInventory.inventory.length);
- const previousBox=before.originalInventory.inventory.find((i:any)=>i.id==='impel-milestone-99');assert(previousBox);
+ const previousBox=before.originalInventory.inventory.find((i:any)=>i.id==='impel-milestone-99-'+before.prison.day);assert(previousBox);
  const box=last.originalInventory.inventory.find((i:any)=>i.def===previousBox.def);
  assert.equal(box.qty,(previousBox.qty??1)+1);assert.equal(box.binding,'character');assert.equal(box.boundToCharacter,a.c.id);
  assert(last.prison.claimed.includes(100));
@@ -195,8 +195,7 @@ test('floors 14, 15, 29 and 30 persist the expected character-bound boxes and pe
  for(const [floor,expected] of [[14,1],[15,2],[29,2],[30,3]]){
   await seedFloor(f,a,floor!);
   await kill(f,a);
-  const id='impel-milestone-'+floor;
-  const won=await a.read(),box=won.originalInventory.inventory.find((i:any)=>i.id===id);
+  const won=await a.read(),id='impel-milestone-'+floor+'-'+won.prison.day,box=won.originalInventory.inventory.find((i:any)=>i.id===id);
   assert(won.prison.claimed.includes(floor));
   assert.equal(catalog[box.def]?.boxLevel,expected);
   assert.equal(box.binding,'character');assert.equal(box.boundToCharacter,a.c.id);

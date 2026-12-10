@@ -89,7 +89,7 @@
   // A single next-floor identity is persisted. No stats, rewards or battle state are granted.
   function prepareEncounter(original,floor,catalog,random=Math.random){
     const save=migrate(original);
-    if(!validFloor(floor)||floor!==save.impelDown.cleared+1)return {ok:false,message:'Somente o próximo andar pode ser preparado.'};
+    if(!validFloor(floor)||floor!==progress(save.impelDown)+1)return {ok:false,message:'Somente o próximo andar pode ser preparado.'};
     const existing=resolveEncounter(save.impelDown.encounter,catalog);
     if(existing?.floor===floor)return {ok:true,state:save,enemy:existing,changed:false};
     try{
@@ -147,11 +147,38 @@
     const save=clone(original),old=save.impelDown||{};
     const cleared=Number.isInteger(old.cleared)?Math.min(100,Math.max(0,old.cleared)):0;
     save.impelDown={...old,version:VERSION,cleared,claimed:[...new Set((Array.isArray(old.claimed)?old.claimed:[]).filter(f=>validFloor(f)&&f<=cleared))],options:{autoAdvance:old.options?.autoAdvance===true,pauseBeforeBoss:old.options?.pauseBeforeBoss!==false}};
+    if(Number.isInteger(old.dailyCleared))save.impelDown.dailyCleared=Math.max(0,Math.min(cleared,old.dailyCleared));
     if(save.characterId){
       if(save.inventory)save.inventory=bindPrisonItems(save.inventory,save.characterId,defs);
       if(save.warehouse)save.warehouse=bindPrisonItems(save.warehouse,save.characterId,defs);
       if(save.equipment)save.equipment=Object.fromEntries(Object.entries(save.equipment).map(([slot,item])=>[slot,item?bindPrisonItems([item],save.characterId,defs)[0]:null]));
     }
+    return save;
+  }
+  const progress=p=>Number.isInteger(p?.dailyCleared)?p.dailyCleared:(p?.cleared||0);
+  const dailyFloor=p=>Math.max(1,(p?.cleared||0)-10);
+  const dayAt=now=>new Date(Number(now)-3*60*60*1000).toISOString().slice(0,10);
+  function pendingRewards(original){
+    const p=migrate(original).impelDown,start=p.dailyStart||1,counts=new Map(),days=new Set();
+    const add=(floor,quantity)=>counts.set(floor,(counts.get(floor)||0)+quantity);
+    for(const entry of p.pendingClaims||[]){
+      const key=entry.floor+':'+entry.day;if(days.has(key))continue;days.add(key);
+      add(entry.floor,entry.quantity||1);
+    }
+    // Online receipts are authoritative. Legacy progress may describe floors
+    // cleared before today's cycle, so it must not invent an extra daily box.
+    if(!p.pendingClaimsAuthoritative)for(const floor of milestones)if(floor>=start&&floor<=progress(p)&&!p.claimed.includes(floor)&&!days.has(floor+':'+p.day))add(floor,1);
+    return [...counts].sort(([a],[b])=>a-b).map(([floor,quantity])=>({floor,quantity}));
+  }
+  const pendingFloors=original=>pendingRewards(original).map(entry=>entry.floor);
+  function refreshDaily(original,now=Date.now(),{active=false}={}){
+    const save=migrate(original),p=save.impelDown,day=dayAt(now);
+    if(!p.day){p.day=day;p.dailyCleared=p.cleared;p.dailyStart=1;return save;}
+    if(day<=p.day||active)return save;
+    const pending=[...(p.pendingClaims||[])];
+    for(const floor of milestones)if(floor>=(p.dailyStart||1)&&floor<=progress(p)&&!p.claimed.includes(floor)&&!pending.some(entry=>entry.floor===floor&&entry.day===p.day))pending.push({floor,day:p.day});
+    p.pendingClaims=pending;p.day=day;p.dailyStart=dailyFloor(p);p.dailyCleared=p.dailyStart-1;p.claimed=[];
+    delete p.encounter;delete p.lastEncounter;
     return save;
   }
   // Existing pearls and fusion remain usable; only prison rewards create new supply.
@@ -189,38 +216,44 @@
   }
   function createSystem({available=false}={}){
     available=available===true;
-    const canEnter=(save,floor)=>available&&validFloor(floor)&&floor===migrate(save).impelDown.cleared+1;
+    const canEnter=(save,floor)=>available&&validFloor(floor)&&floor===progress(migrate(save).impelDown)+1;
     function nextAction(save){
-      const p=migrate(save).impelDown,floor=p.cleared+1;
+      const p=migrate(save).impelDown,floor=progress(p)+1;
       if(!canEnter(save,floor))return null;
       return {floor,autoEnter:p.options.autoAdvance&&!(p.options.pauseBeforeBoss&&isBossFloor(floor))};
     }
-    function claimMilestone(original,floor,defs,reserved){
+    function claimMilestone(original,floor,defs,reserved,requestedDay){
       if(!available)return {ok:false,message:'Impel Down está temporariamente indisponível.'};
       const save=migrate(original),p=save.impelDown,reward=rewardFor(floor);
-      if(!reward||floor>p.cleared||p.claimed.includes(floor))return {ok:false,message:'Marco indisponível ou já recebido.'};
-      const def=defs.findIndex(d=>d.kind==='pearl-box'&&d.boxLevel===reward.level),id=`impel-milestone-${floor}`;
+      const pending=(p.pendingClaims||[]).find(entry=>entry.floor===floor&&(requestedDay===undefined||entry.day===requestedDay));
+      // A worker victory explicitly supplies its cycle while creating the new
+      // completion receipt; ordinary online claims require an existing receipt.
+      const current=(!p.pendingClaimsAuthoritative||requestedDay!==undefined)&&floor>=(p.dailyStart||1)&&floor<=progress(p)&&!p.claimed.includes(floor)&&(requestedDay===undefined||requestedDay===(p.day??null));
+      if(!reward||!pending&&!current)return {ok:false,message:'Marco indisponível ou já recebido.'};
+      const claimDay=pending?.day??p.day??null;
+      const def=defs.findIndex(d=>d.kind==='pearl-box'&&d.boxLevel===reward.level),id=`impel-milestone-${floor}${claimDay?'-'+claimDay:''}`;
       if(def<0||!Array.isArray(save.inventory)||!unique(save)||allItems(save).some(i=>i.id===id))return {ok:false,message:'Recompensa pendente. Confira o catálogo e o espaço na mochila.'};
       const item={id,def,level:1,plus:0,locked:false,rarity:defs[def].rarity,origin:`Impel Down · Andar ${floor}`,...(save.characterId?{binding:'character',boundToCharacter:save.characterId}:{})};
       const inventory=batch().compact([...save.inventory,item],defs,reserved);
       if(inventory.length>CAPACITY)return {ok:false,message:'Recompensa pendente. Confira o espaço na mochila.'};
-      save.inventory=inventory;p.claimed.push(floor);
-      return {ok:true,state:save,reward,item};
+      save.inventory=inventory;if(claimDay===(p.day??null)&&!p.claimed.includes(floor))p.claimed.push(floor);
+      if(pending)p.pendingClaims=p.pendingClaims.filter(entry=>entry!==pending);
+      return {ok:true,state:save,reward,item,claimDay};
     }
     function completeFloor(original,floor,victory,defs,reserved){
       if(!canEnter(original,floor)||victory!==true)return {ok:false,message:'Vitória sequencial necessária; sistema pode estar indisponível.'};
-      const save=migrate(original);save.impelDown.cleared=floor;
+      const save=migrate(original);save.impelDown.cleared=Math.max(save.impelDown.cleared,floor);if(save.impelDown.day)save.impelDown.dailyCleared=floor;
       if(save.impelDown.encounter?.floor===floor){
         save.impelDown.lastEncounter={...save.impelDown.encounter};delete save.impelDown.encounter;
       }
       if(rewardFor(floor)){
-        const grant=claimMilestone(save,floor,defs,reserved);
+        const grant=claimMilestone(save,floor,defs,reserved,save.impelDown.day??null);
         return grant.ok?{...grant,next:nextAction(grant.state)}:{ok:true,state:save,rewardPending:true,next:nextAction(save)};
       }
       return {ok:true,state:save,next:nextAction(save)};
     }
     return Object.freeze({available,canEnter,completeFloor,claimMilestone,nextAction});
   }
-  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,isPrisonReward,bindPrisonItems,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
+  const api={VERSION,FLOOR_COUNT,CURVE_REVISION,progress,dailyFloor,dayAt,refreshDaily,pendingRewards,pendingFloors,prepareEncounter,resolveEncounter,rollEncounter,commonPool,spawnImpelDownBoss,createRun,boxes,milestones,validFloor,multiplier,scaleMonster,rewardFor,isBossFloor,unlockedThrough,canInspect,floorDetails,isPrisonReward,bindPrisonItems,migrate,canDrop,openBox,createSystem,...createSystem({available:true})};
   root.MarePrison=Object.freeze(api);if(typeof module!=='undefined')module.exports=root.MarePrison;
 })(globalThis);

@@ -18,7 +18,7 @@
     parry:{name:'Aparar Perfeito',description:'12% de chance de anular um ataque físico e contra-atacar com 100% do dano físico base, respeitando alcance e obstáculos.'},
     longshot:{name:'Tiro de Longo Alcance',description:'Dano aumenta com a distância: até 30% de bônus a 180 pixels ou mais.'},
     pierce:{name:'Munição Perfurante',description:'Projéteis têm 30% de chance de atingir até 2 inimigos atrás do alvo, com 50% do dano e respeitando obstáculos.'},
-    focus:{name:'Foco Extremo',description:'Com 100% de vida, o primeiro acerto em cada inimigo é sempre crítico.'},
+    focus:{name:'Foco Extremo',description:'Com 100% de vida no impacto, o primeiro acerto em cada inimigo é sempre crítico. Erros e projéteis bloqueados não consomem o efeito.'},
     poison:{name:'Lâminas Envenenadas',description:'Acertos aplicam veneno: 20% do dano físico base por segundo durante 4 segundos. Reaplicar renova; não acumula.'},
     lightHands:{name:'Mãos Leves',description:'Chance relativa de equipamentos raros ou melhores +20%. Críticos têm 15% de chance de roubar 2 Berry, até 6 por inimigo. Não cria Gemas ou Pérolas.'},
     backstab:{name:'Golpe Furtivo',description:'O primeiro acerto pelas costas em cada inimigo causa 150% do dano físico base como dano verdadeiro.'},
@@ -43,6 +43,8 @@
     healer:{name:'Suporte',branches:[['Devoção',[['healing',2],['shieldBonus',.01],['energyEfficiency',.003],['healingPct',.01],['maxEnergy',2]]],['Presença',[['maxHP',8],['healthRegen',.08],['mitigation',.003],['hpPct',.005],['energyRegen',.06]]],['Peregrinação',utility]],keystones:['chain','rejuvenation','intervention']}
   };
   const trees=Object.fromEntries(Object.entries(themes).map(([classId,t])=>[classId,{classId,name:t.name,branches:t.branches.map(([name,stats],b)=>({id:classId+'-branch-'+b,name,nodes:stats.map(([stat,value],tier)=>({id:classId+'-'+b+'-'+tier,branch:b,tier,stat,value,maxRank:MAX_RANK,requires:tier?[{id:classId+'-'+b+'-'+(tier-1),level:5}]:[],name:statNames[stat]+' '+['I','II','III','IV','V'][tier]}))})),ultimates:U.trees[classId],keystones:t.keystones.map(id=>({id,...effects[id]}))}]));
+  // Optional Arsenal entry. Existing node IDs, investments and tier-V gates stay intact.
+  trees.gunner.branches[2].nodes.push({id:'gunner-2-5',branch:2,tier:0,stat:'lifesteal',value:.005,maxRank:MAX_RANK,requires:[],name:'Roubo de Vida',optional:true});
   const getTree=id=>trees[id]||null;
   const nodes=classId=>getTree(classId)?.branches.flatMap(b=>b.nodes)||[];
   const commonSpent=build=>Object.values(build?.nodes||{}).reduce((sum,n)=>sum+integer(n),0);
@@ -63,7 +65,7 @@
   }
   function normalize(classId,build,budget){
     const result=empty(),tree=getTree(classId);let remaining=budget;
-    for(const b of tree.branches)for(const n of b.nodes){const rank=Math.min(MAX_RANK,integer(build?.nodes?.[n.id]),remaining);if(rank&&branchCount(classId,result)>=2&&!b.nodes.some(node=>result.nodes[node.id]>0))break;if(n.requires.some(req=>(result.nodes[req.id]||0)<req.level))break;if(rank){result.nodes[n.id]=rank;remaining-=rank;}}
+    for(const b of tree.branches)for(const n of b.nodes){const rank=Math.min(MAX_RANK,integer(build?.nodes?.[n.id]),remaining);if(rank&&branchCount(classId,result)>=2&&!b.nodes.some(node=>result.nodes[node.id]>0))break;if(n.requires.some(req=>(result.nodes[req.id]||0)<req.level))continue;if(rank){result.nodes[n.id]=rank;remaining-=rank;}}
     if(remaining&&tree.keystones.some(k=>k.id===build?.keystone)&&spent(result)>=KEYSTONE_GATE)result.keystone=build.keystone;
     if(remaining>=ULTIMATE_COST+Number(!!result.keystone)&&tree.ultimates.some(u=>u.id===build?.ultimate)&&!validate(classId,{...result,ultimate:build.ultimate},budget,result))result.ultimate=build.ultimate;
     return result;
