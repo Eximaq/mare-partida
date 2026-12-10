@@ -47,9 +47,17 @@
           "uniqueFramesByDirection": [
             24,
             23,
-            24,
+            4,
             24
-          ]
+          ],
+          "keyPoseFrames": {
+            "2": [
+              0,
+              6,
+              12,
+              18
+            ]
+          }
         },
         "gesture": {
           "file": "sprites/chouchou-gesture.webp",
@@ -60,9 +68,18 @@
           "uniqueFramesByDirection": [
             27,
             26,
-            29,
+            4,
             29
-          ]
+          ],
+          "keyPoseFrames": {
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
         }
       },
       "keyPoseContrast": [
@@ -243,11 +260,37 @@
           "rowsPerDirection": 3,
           "loop": true,
           "uniqueFramesByDirection": [
-            10,
-            10,
-            11,
-            11
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "1": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "2": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "3": [
+              0,
+              4,
+              9,
+              14
+            ]
+          }
         },
         "gesture": {
           "file": "sprites/hattori-gesture.webp",
@@ -256,11 +299,41 @@
           "rowsPerDirection": 5,
           "loop": false,
           "uniqueFramesByDirection": [
-            26,
-            26,
-            27,
-            27
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
         }
       },
       "keyPoseContrast": [
@@ -309,11 +382,37 @@
           "rowsPerDirection": 3,
           "loop": true,
           "uniqueFramesByDirection": [
-            20,
-            20,
-            20,
-            20
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              5,
+              10,
+              15
+            ],
+            "1": [
+              0,
+              5,
+              10,
+              15
+            ],
+            "2": [
+              0,
+              5,
+              10,
+              15
+            ],
+            "3": [
+              0,
+              5,
+              10,
+              15
+            ]
+          }
         },
         "gesture": {
           "file": "sprites/suu-gesture.webp",
@@ -322,11 +421,41 @@
           "rowsPerDirection": 5,
           "loop": false,
           "uniqueFramesByDirection": [
-            27,
-            26,
-            28,
-            28
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
         }
       },
       "keyPoseContrast": [
@@ -375,11 +504,37 @@
           "rowsPerDirection": 3,
           "loop": true,
           "uniqueFramesByDirection": [
-            18,
-            18,
-            18,
-            18
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "1": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "2": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "3": [
+              0,
+              4,
+              9,
+              14
+            ]
+          }
         },
         "gesture": {
           "file": "sprites/karoo-gesture.webp",
@@ -388,11 +543,41 @@
           "rowsPerDirection": 5,
           "loop": false,
           "uniqueFramesByDirection": [
-            28,
-            29,
-            29,
-            28
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
         }
       },
       "keyPoseContrast": [
@@ -507,11 +692,37 @@
           "rowsPerDirection": 4,
           "loop": true,
           "uniqueFramesByDirection": [
-            17,
-            17,
-            16,
-            17
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "1": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "2": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "3": [
+              0,
+              7,
+              14,
+              21
+            ]
+          }
         },
         "gesture": {
           "file": "sprites/salome-gesture.webp",
@@ -520,11 +731,41 @@
           "rowsPerDirection": 5,
           "loop": false,
           "uniqueFramesByDirection": [
-            28,
-            28,
-            29,
-            29
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
         }
       },
       "keyPoseContrast": [
@@ -573,11 +814,37 @@
           "rowsPerDirection": 4,
           "loop": true,
           "uniqueFramesByDirection": [
-            28,
-            28,
-            28,
-            28
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "1": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "2": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "3": [
+              0,
+              7,
+              14,
+              21
+            ]
+          }
         },
         "gesture": {
           "file": "sprites/komachiyo-gesture.webp",
@@ -586,11 +853,41 @@
           "rowsPerDirection": 5,
           "loop": false,
           "uniqueFramesByDirection": [
-            28,
-            26,
-            27,
-            29
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
         }
       },
       "keyPoseContrast": [
@@ -639,11 +936,37 @@
           "rowsPerDirection": 4,
           "loop": true,
           "uniqueFramesByDirection": [
-            24,
-            25,
-            25,
-            25
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              12,
+              19
+            ],
+            "1": [
+              0,
+              6,
+              12,
+              19
+            ],
+            "2": [
+              0,
+              6,
+              12,
+              19
+            ],
+            "3": [
+              0,
+              6,
+              12,
+              19
+            ]
+          }
         },
         "gesture": {
           "file": "sprites/onimaru-gesture.webp",
@@ -652,11 +975,41 @@
           "rowsPerDirection": 5,
           "loop": false,
           "uniqueFramesByDirection": [
-            28,
-            26,
-            30,
-            30
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
         }
       },
       "keyPoseContrast": [
@@ -691,5 +1044,49 @@
     "komachiyo": "Komachiyo",
     "onimaru": "Onimaru"
   },
-  "animationRevision": 2
+  "animationRevision": 3,
+  "revisionNotes": {
+    "method": "Pivô único. Poses-chave integrais, sem deformação de faixa, interpolação ou dissolução nos clipes revisados.",
+    "scope": {
+      "chouchou": [
+        "east"
+      ],
+      "hattori": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "suu": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "karoo": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "salome": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "komachiyo": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "onimaru": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ]
+    }
+  }
 }

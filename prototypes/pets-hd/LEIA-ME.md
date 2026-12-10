@@ -1,4 +1,4 @@
-# Kaizoku Idle: pets HD, revisão 2
+# Kaizoku Idle: pets HD, revisão 3
 
 Catálogo visual, não um sistema de pets. Não altera o cliente principal, saves, servidor, economia nem regras de obtenção. Abra `preview.html` neste diretório após obter os arquivos.
 
@@ -30,3 +30,10 @@ O mapa `namesById` em `manifest.json` é a ligação estável de ID, nome, rank 
 Em ambiente com Python + Pillow: `python verify.py .` a partir deste diretório. O verificador lê as imagens em vez de confiar só nos metadados e confere nomes/IDs, recortes, pose distinta nos quadros centrais e volta ao idle.
 
 Fan art de One Piece para avaliação de assets. Os personagens pertencem aos seus respectivos titulares.
+
+### Correção dos quadros intermediários
+
+- Chouchou: Leste no deslocamento e no gesto.
+- Hattori, Suu, Karoo, Salome, Komachiyo e Onimaru: deslocamento e gesto em Sul, Norte, Leste e Oeste.
+- Nos clipes corrigidos, mantêm-se desenhos integrais de contato, passagem, preparação, ação e recuperação. Não há mistura ou deformação entre poses. As listas `clips[action].keyPoseFrames` marcam as trocas de desenho, sem mudar os índices, a leitura do atlas ou o pivô.
+- Os dez repousos, nomes, IDs, ranks e clipes não apontados foram preservados. Esta revisão continua sem integração no jogo.
