@@ -90,7 +90,7 @@ const contracts=require('../contract-system.js');wire.contracts={rulesetId:contr
    await p.locator(`[data-contract-period="${period}"]`).click();
    const row=p.locator(`[data-contract-id="${period}-combat"]`);
    assert.equal(await row.getAttribute('data-state'),'ready');
-   assert.equal(await row.locator('.contract-state').innerText(),'OBJETIVO CONCLUÍDO');
+   assert.equal(await row.locator('.contract-state').innerText(),'Concluído');
    assert.equal(await row.locator('.reward-pending-dot').count(),0);
    assert.equal(await p.locator(`[data-contract-id="${period}-berry"] .reward-pending-dot`).count(),0);
    assert.equal(await p.locator(`[data-claim="${period}-reward"]`).count(),0);
