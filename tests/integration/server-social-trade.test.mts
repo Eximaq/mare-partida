@@ -64,6 +64,28 @@ const lock=(a:Actor,tradeId:string,expectedOfferVersion:number,locked=true)=>
 const confirm=(a:Actor,tradeId:string,expectedOfferVersion:number)=>
   a.act('trade.confirm',{tradeId,expectedOfferVersion});
 
+test('social badges expose only the participants active exchange and clear it on cancellation or expiry',()=>authDatabase(async({service,pool})=>{
+  const a=await actor(service,'Remetente Visível'),b=await actor(service,'Destinatário Visível'),third=await actor(service,'Outro Visitante');
+  const badge=async(who:Actor)=>await who.heartbeat() as {activeTradeId:string|null;tradeInvites:number;incomingInvites:{id:string;kind:string}[]};
+  assert.equal((await badge(a)).activeTradeId,null);
+  const pending=await invite(a,b);
+  const waiting=await badge(b);
+  assert.equal(waiting.activeTradeId,null);
+  assert.equal(waiting.tradeInvites,1);
+  assert(waiting.incomingInvites.some(i=>i.kind==='trade'&&i.id===pending.id));
+  await b.act('trade.respond',{tradeId:pending.id,accept:true});
+  assert.equal((await badge(a)).activeTradeId,pending.id);
+  assert.equal((await badge(b)).activeTradeId,pending.id);
+  assert.equal((await badge(third)).activeTradeId,null);
+  await a.act('trade.cancel',{tradeId:pending.id});
+  assert.equal((await badge(a)).activeTradeId,null);
+  assert.equal((await badge(b)).activeTradeId,null);
+  const expiring=await start(a,b);
+  await pool.query("UPDATE mare_game.social_trades SET expires_at=created_at+interval '1 millisecond' WHERE id=$1",[expiring]);
+  assert.equal((await badge(a)).activeTradeId,null);
+  assert.equal((await badge(b)).activeTradeId,null);
+}));
+
 test('trade requires participant consent, invalidates earlier versions, guards inventory and records one exact exchange',()=>authDatabase(async({service,pool})=>{
   const a=await actor(service,'Ofertante'),b=await actor(service,'Convidado'),third=await actor(service,'Observador');
   const first=gear(),second=gear({potential:83}),bound=gear({binding:'character',boundToCharacter:a.id}),blocked=gear({locked:true});

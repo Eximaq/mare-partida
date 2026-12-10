@@ -1,0 +1,51 @@
+/* Trade keeps the approved glass palette and grows only for an active offer. */
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] > .dialog {
+  width:min(820px,calc(100vw - 24px));height:auto;min-height:0;
+  max-height:min(var(--glass-window-limit,100dvh),calc(100dvh - 24px));
+}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] > .dialog:has(.trade-desk-idle) {
+  width:min(520px,calc(100vw - 24px));
+}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] #dialogBody {
+  flex:0 1 auto;min-height:0;padding:10px 12px;
+}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .social-content {
+  flex:0 1 auto;min-height:0;
+}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .social-content:has(.trade-desk-active) {overflow:hidden;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-desk {gap:8px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-lobby {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--glass-muted,#b9bec5);
+}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-invite-form {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:10px;
+}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-invite-form > label {grid-column:1 / -1;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-invite-form > input {min-width:0;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-invitations {margin:0;padding:0;border:0;background:none;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-invite {gap:7px;padding:9px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-invite > div:first-child {flex-basis:145px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-history {padding-top:5px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-workspace {flex:0 1 auto;gap:8px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-steps li {min-height:32px;padding:4px 6px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .social-offer {min-height:104px;padding:9px;gap:6px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-stock {min-height:0;padding:9px;flex:0 0 auto;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-filters {margin-top:7px;gap:7px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .social-bag-grid {margin-top:7px;max-height:150px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-actions {padding-top:8px;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-links {align-items:center;justify-content:space-between;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .hud-help-trigger {
+  display:inline-grid;place-items:center;flex:none;width:32px;min-width:32px;height:32px;min-height:32px;
+  padding:0;margin:0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;text-shadow:none;
+  color:#ef615b;font:700 13px/1 var(--glass-type,Inter,system-ui,sans-serif);cursor:pointer;touch-action:manipulation;
+}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .hud-help-trigger > span {display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;}
+#app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .hud-help-trigger:focus-visible {outline:2px solid currentColor;outline-offset:1px;}
+@media(max-width:760px) {
+  #app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] > .dialog,
+  #app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] > .dialog:has(.trade-desk-idle) {width:min(520px,calc(100vw - 16px));max-height:calc(100dvh - 16px);}
+  #app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] #dialogBody {padding:8px;}
+  #app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .social-offer {min-height:104px;}
+  #app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .hud-help-trigger {width:44px;min-width:44px;height:44px;min-height:44px;}
+  #app #panelOverlay.social-mode.hud-density[data-ui-panel="social-trade"] .trade-invite-form > .social-button {max-width:120px;}
+}

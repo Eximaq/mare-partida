@@ -1,0 +1,171 @@
+/* Compact refinements of the existing nautical glass HUD. */
+#app.hud-nautical #hudProfileBlock .hud-identity {
+  align-items: stretch;
+  gap: 5px;
+  text-align: center;
+}
+#app.hud-nautical #hudProfileBlock :is(#hudPlayerName,#hudHierarchyTitle,#hudFactionName) {
+  position: static;
+  width: 100%;
+  margin: 0;
+  transform: none;
+  text-align: center;
+  line-height: 1.25;
+}
+#app.hud-nautical #hudProfileBlock #hudFactionName { padding-top: 1px; }
+
+/* Keep the close control beside the channels; the former title band is gone. */
+#app.hud-nautical #floatingChat > .floating-title {
+  position: absolute;
+  inset: 3px 4px auto auto;
+  z-index: 2;
+  width: auto;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#app.hud-nautical #floatingChat > .floating-title > span,
+#app.hud-nautical #floatingChat .journal-block > .section-heading { display: none; }
+#app.hud-nautical #floatingChat > .chat-tabs {
+  padding: 4px 42px 4px 6px;
+  min-height: 36px;
+  border-bottom: 1px solid #ffffff14;
+}
+#app.hud-nautical #floatingChat .journal-block { min-height: 0; flex: 1; }
+#app.hud-nautical #floatingChat :is(.log-scroller,.social-chat-log) { min-height: 0; }
+@media (min-width: 951px) {
+  #app.hud-nautical { --hud-chat: clamp(380px,32vw,500px); }
+  #app.hud-nautical #floatingChat,
+  #app.hud-nautical #floatingChat.hud-open:has(.social-thread:not([hidden])) {
+    width: var(--hud-chat);
+    height: clamp(270px,35vh,340px);
+    max-height: calc(100dvh - 220px);
+  }
+  #app.hud-nautical #floatingChat :is(.log-line,.port-chat-line,.social-chat-log article) {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #app.hud-nautical #floatingChat :is(.chat-tabs button,.chat-compose input) { font-size: 12px; }
+}
+@media (max-width: 950px) {
+  #app.hud-nautical #floatingChat > .floating-title { height: 36px; }
+  #app.hud-nautical #floatingChat > .chat-tabs { padding-right: 46px; }
+  #app.hud-nautical #hudProfileBlock .hud-identity { gap: 3px; }
+}
+
+/* Settings: one category, its controls and contextual help. */
+#app #panelOverlay.hud-density[data-ui-panel]:is([data-ui-panel="settings"],[data-ui-panel="kairoseki"],[data-ui-panel="shop"],[data-ui-panel="contracts"]) #dialogBody button.hud-help-trigger {
+  display: inline-grid; place-items: center; flex: none; box-sizing: border-box;
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px; margin: 0; padding: 0;
+  border: 0; border-image: none; border-radius: 0; background: none; box-shadow: none;
+  color: #ef615b; font: 700 13px/1 var(--glass-type,Inter,system-ui,sans-serif);
+  text-shadow: none; letter-spacing: normal; text-transform: none; transform: none; cursor: help;
+}
+#app #panelOverlay.hud-density[data-ui-panel]:is([data-ui-panel="settings"],[data-ui-panel="kairoseki"],[data-ui-panel="shop"],[data-ui-panel="contracts"]) #dialogBody button.hud-help-trigger > span {
+  display: grid; place-items: center; width: 17px; height: 17px;
+  border: 1px solid currentColor; border-radius: 50%;
+}
+#app #panelOverlay.hud-density[data-ui-panel]:is([data-ui-panel="settings"],[data-ui-panel="kairoseki"],[data-ui-panel="shop"],[data-ui-panel="contracts"]) #dialogBody button.hud-help-trigger:is(:hover,:focus-visible) {
+  color: #ef615b; background: none; box-shadow: none; filter: none;
+}
+#app #panelOverlay.hud-density[data-ui-panel]:is([data-ui-panel="settings"],[data-ui-panel="kairoseki"],[data-ui-panel="shop"],[data-ui-panel="contracts"]) #dialogBody button.hud-help-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media (pointer: coarse) {
+  #app #panelOverlay.hud-density[data-ui-panel]:is([data-ui-panel="settings"],[data-ui-panel="kairoseki"],[data-ui-panel="shop"],[data-ui-panel="contracts"]) #dialogBody button.hud-help-trigger { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+}
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] > .dialog {
+  width: min(790px,100%);
+  height: auto;
+  max-height: calc(100dvh - 32px);
+}
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] #dialogBody { flex: 0 1 auto; overflow: auto; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .captain-settings {
+  height: auto;
+  grid-template-columns: 160px minmax(0,1fr);
+  grid-template-rows: auto;
+  gap: 10px;
+}
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-nav { overflow: visible; align-self: start; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] #dialogBody .settings-category {
+  min-height: 44px;
+  padding: 8px;
+  gap: 8px;
+  font: 600 13px/1.35 var(--glass-type,Inter,system-ui,sans-serif);
+}
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-category em { display: none; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-content { padding: 14px; overflow: visible; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-intro { gap: 9px; padding-bottom: 10px; margin-bottom: 12px; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-intro > div { flex: 1; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] #dialogBody #settings-category-title { margin: 0; font: 700 18px/1.3 var(--glass-type,Inter,system-ui,sans-serif); }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] #dialogBody .settings-category strong { font: inherit; overflow-wrap: anywhere; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-intro > .settings-icon { width: 22px; height: 22px; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] :is(.captain-fact,.captain-setting-line) { min-height: 52px; padding: 9px 11px; gap: 10px; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .captain-settings-detail { gap: 8px; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-audio-channel { padding: 2px 10px; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-audio-channel .captain-setting-line { min-height: 36px; padding: 5px 0; }
+#app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-content > .hud-interface-actions { margin-top: 14px; padding-top: 10px; border-top: 1px solid #ffffff14; }
+
+/* Shop groups retain their palette and prices, with equal-height product rows. */
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] > .dialog { width: min(980px,100%); height: auto; max-height: calc(100dvh - 32px); }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offers { grid-template-columns: 1fr 2fr 1fr; align-items: start; gap: 6px; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-category { grid-template-rows: auto; grid-auto-rows: auto; align-content: start; padding: 5px; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-category:nth-child(2) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-category > h3 { grid-column: 1/-1; font-size: 16px; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer {
+  grid-template-rows: 42px minmax(36px,auto) minmax(30px,auto) auto auto;
+  gap: 4px;
+  padding: 9px 7px 7px;
+}
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer > .hud-help-trigger { position: absolute; inset: 2px 2px auto auto; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer-art { width: 44px; height: 42px; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer-art img { width: 36px; height: 36px; }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer h3 { align-self: center; font: 700 14px/1.25 var(--rpg-font); }
+#app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer-summary { font-size: 12px; line-height: 1.25; }
+
+#app #panelOverlay.hud-density[data-ui-panel="shop"] > .dialog { width: min(710px,100%); height: auto; max-height: calc(100dvh - 32px); }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] #dialogBody { min-height: 0; overflow: auto; }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-catalog { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-item { min-height: 0; margin: 0; padding: 12px; }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] #dialogBody .merchant-item-heading { grid-column: 2; }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] #dialogBody .merchant-item-summary { grid-column: 2; font-size: 12px; line-height: 1.4; }
+.merchant-item-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.merchant-item-heading h3 { margin: 5px 0; }
+.merchant-item-summary { display: grid; gap: 4px; margin: 4px 0 10px; }
+.merchant-item-summary > span { color: var(--rpg-muted); font-size: 12px; }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-order-controls { gap: 8px; }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-market-link { margin-top: 10px; padding: 8px 10px; }
+#app #panelOverlay.hud-density[data-ui-panel="shop"] .market-forge-offer { margin-top: 10px; padding: 10px; }
+
+/* Contracts retain the approved board and Nami, without empty reward placeholders. */
+#app #panelOverlay.contracts-mode .adv-contract-heading h3 { display: flex; align-items: center; gap: 5px; }
+#app #panelOverlay.contracts-mode .contracts-footer:has(.contracts-final:empty) { grid-template-columns: minmax(0,1fr); }
+#app #panelOverlay.contracts-mode .contracts-final:empty { display: none; }
+#app #panelOverlay.contracts-mode .contract-state { text-transform: none; }
+
+#godValleyDialog.gv-compact .gv-register { justify-content: flex-end; min-height: 46px; }
+#godValleyDialog.gv-compact .gv-header .hud-help-trigger { flex: none; }
+#godValleyDialog.gv-compact #hudContextHelp .gv-help-copy dl { margin: 10px 0; }
+#godValleyDialog.gv-compact #hudContextHelp .gv-help-copy dl > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 5px 0; border-bottom: 1px solid #ffffff14; }
+:is(#app #panelOverlay,body) #hudContextHelp .gv-help-copy :is(dt,dd) { margin: 0; }
+
+@media (max-width: 800px) {
+  #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offers { grid-template-columns: minmax(0,1fr); }
+  #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-category { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #app #panelOverlay.hud-density[data-ui-panel="kairoseki"] .kairoseki-offer { grid-template-rows: 36px minmax(32px,auto) auto auto auto; }
+}
+@media (max-width: 760px) {
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .captain-settings { grid-template-columns: minmax(0,1fr); }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] #dialogBody .settings-category { min-height: 52px; flex-direction: column; justify-content: center; gap: 3px; padding: 5px 3px; }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .settings-content { padding: 10px; }
+  #app #panelOverlay.hud-density.captain-hd-mode[data-ui-panel="settings"] .captain-setting-line { min-height: 44px; }
+}
+@media (max-width: 460px) {
+  #app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-catalog { grid-template-columns: minmax(0,1fr); }
+  #app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-item { display: grid; grid-template-columns: 42px minmax(0,1fr); column-gap: 9px; padding: 9px; }
+  #app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-item > .item-icon { grid-row: 1/3; }
+  #app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-item-heading { grid-column: 2; }
+  #app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-item-summary { grid-column: 2; margin-bottom: 6px; }
+  #app #panelOverlay.hud-density[data-ui-panel="shop"] .merchant-order-controls { grid-column: 1/-1; }
+}

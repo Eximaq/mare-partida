@@ -33,11 +33,16 @@ test('first victory claims once and preserves entitlement with a full bag; trave
  const inventory=o.originalInventory.inventory;
  const full=Array.from({length:250},()=>({...inventory[0],id:randomUUID()}));await pool.query('UPDATE mare_game.game_inventory SET inventory=$1',[JSON.stringify(full)]);
  await assert.rejects(a.send(await a.input('battle.first')),{code:'inventory_full'});assert.equal((await a.read()).battle.hunts.areas.beach.firstRewardClaimed,false);
+ assert.deepEqual((await a.read()).battle.rewardTotals,o.battle.rewardTotals,'a rejected reward cannot advance expedition totals');
  await pool.query('UPDATE mare_game.game_inventory SET inventory=$1',[JSON.stringify(inventory)]);
  const previousGold=BigInt(o.state.gold),first=await a.input('battle.first'),receipt=await a.send(first);assert.deepEqual(await a.send(first),receipt);
  o=await a.read();assert.equal(BigInt(o.state.gold),previousGold+300n);assert.equal(o.originalInventory.inventory.length,inventory.length+1);assert.equal(o.battle.hunts.areas.beach.firstRewardClaimed,true);
+ const rewardTotals=o.battle.rewardTotals;
+ assert.deepEqual(rewardTotals,{gold:'300',xp:'0',lastRequestId:first.requestId},'the replayed first reward is counted once');
  await assert.rejects(a.send(await a.input('battle.first')),{code:'battle_first_unavailable'});
- await a.send(await a.input('world.return'));await a.send(await a.input('world.travel',{islandId:'dawn'}));o=await a.read();assert.equal(o.battle.mobs.some((m:any)=>m.spawnId==='beach-cais-0'),false);assert.equal(o.battle.hunts.areas.beach.firstRewardClaimed,true);
+ await a.send(await a.input('world.return'));assert.deepEqual((await a.read()).battle.rewardTotals,rewardTotals);
+ await a.send(await a.input('world.travel',{islandId:'dawn'}));o=await a.read();assert.equal(o.battle.mobs.some((m:any)=>m.spawnId==='beach-cais-0'),false);assert.equal(o.battle.hunts.areas.beach.firstRewardClaimed,true);
+ assert.deepEqual(o.battle.rewardTotals,rewardTotals,'travel preserves the authoritative reward cursor');
 }));
 test('skills, potions and equipment obey living battle state without a second HP wallet',async()=>authDatabase(async({service,pool})=>{
  const a=await actor(service);await a.send(await a.input('battle.start'));await a.send(await a.input('world.travel',{islandId:'dawn'}));let o=await a.read();
@@ -66,7 +71,15 @@ test('worker advances only authorized server time, serializes kills and atomical
  assert.equal(after.originalInventory.equipment.weapon.durability,99999);
  assert.equal(after.battle.equipmentCondition.values[worn.id],99999);
  assert(BigInt(after.state.experience)>BigInt(o.state.experience));assert(BigInt(after.state.gold)>BigInt(o.state.gold));
+ const rewardTotals=after.battle.rewardTotals;
+ assert.equal(rewardTotals.gold,(BigInt(after.state.gold)-BigInt(o.state.gold)).toString());
+ assert.equal(rewardTotals.xp,(BigInt(after.state.experience)-BigInt(o.state.experience)).toString());
+ assert.equal(rewardTotals.lastRequestId,(await pool.query('SELECT request_id FROM mare_game.world_battle_rewards WHERE character_id=$1',[a.c.id])).rows[0].request_id);
+ assert.deepEqual((await service.onlineFrame(a.login.token,a.c.id)).battle.rewardTotals,rewardTotals,'the lightweight frame publishes the same committed totals');
  const xp=after.state.experience;await tick();assert.equal((await a.read()).state.experience,xp);assert.equal((await a.read()).contracts.progress['dawn-patrol'],1);
+ assert.deepEqual((await a.read()).battle.rewardTotals,rewardTotals,'repeating the worker cannot count the same reward twice');
+ await pool.query('UPDATE mare_game.character_progression SET gold=gold+17 WHERE character_id=$1',[a.c.id]);
+ assert.deepEqual((await a.read()).battle.rewardTotals,rewardTotals,'unrelated wallet credits are not expedition rewards');
  const snapshot=(await pool.query('SELECT simulation,tick_at FROM mare_game.character_battles')).rows;
  await a.read();await a.read();assert.deepEqual((await pool.query('SELECT simulation,tick_at FROM mare_game.character_battles')).rows,snapshot,'GET never advances simulation');
  await service.logout(a.login.token,'all');await tick();assert.deepEqual((await pool.query('SELECT simulation,tick_at FROM mare_game.character_battles')).rows,snapshot);
@@ -121,6 +134,7 @@ test('expired manual control or provider and restart gaps block rewards; reward 
  const before=(await pool.query('SELECT * FROM mare_game.character_battles')).rows;
  await pool.query('ALTER TABLE mare_game.world_battle_rewards ADD CONSTRAINT reject_reward_test CHECK(false) NOT VALID');await assert.rejects(tick());
  assert.deepEqual((await pool.query('SELECT * FROM mare_game.character_battles')).rows,before);assert.equal((await a.read()).state.experience,'0');
+ assert.deepEqual((await a.read()).battle.rewardTotals,o.battle.rewardTotals,'a rolled-back reward cannot leave a HUD credit behind');
  await pool.query('ALTER TABLE mare_game.world_battle_rewards DROP CONSTRAINT reject_reward_test');
  await pool.query("UPDATE mare_game.app_sessions SET provider_valid_until=clock_timestamp()-interval '1 second'");await tick();assert.deepEqual((await pool.query('SELECT * FROM mare_game.character_battles')).rows,before);
  await pool.query("UPDATE mare_game.app_sessions SET provider_valid_until=clock_timestamp()+interval '1 minute'");
