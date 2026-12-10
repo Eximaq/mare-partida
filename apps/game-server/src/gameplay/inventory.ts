@@ -23,6 +23,7 @@ import { AuthFault } from "../auth/errors.js";
 import {readBattle,storeBattle} from '../characters/battle.js';
 import {readFighter} from '../characters/fighter.js';
 import {readCharacterCrewBenefits} from '../characters/crew-benefits.js';
+import {readCharacterState} from '../characters/state.js';
 const require = createRequire(import.meta.url),
   forge = require("../../../../forge-system.js");
 const catalog = getGameCatalog(),
@@ -184,7 +185,8 @@ export function originalInventoryView(row:any,id:string){
 export async function readOriginalGear(client: PoolClient, id: string) {
   const inventory = await readOriginalInventory(client, id);
   if (!inventory) return undefined;
-  const gear = forge.aggregate(inventory.equipment, defs);
+  const state = await readCharacterState(client,id);
+  const gear = forge.aggregate(inventory.equipment, defs, state.level);
   // The alpha encounter still has its own versioned combat formula. Its gear
   // inputs now come from the same owned instances; no second equipment wallet.
   return {
@@ -525,6 +527,7 @@ export async function mutateOriginalInventory(
       i.inventory=next;
       outcome={itemId,quantity:count,changed,...(newId?{newId}:{})};
     }else if(input.action==='items.sell-batch'){
+      if(input.payload.items.length>inventoryBatch.maxSaleItems)throw new AuthFault(409,'inventory_sale_limit');
       const idsToSell=input.payload.items.map(row=>row.itemId);
       await assertEquipmentTransferReady(client,id,idsToSell);
       const rules=require('../../../../inventory-batch.js'),plan=rules.preview(i,idsToSell,defs);
@@ -560,6 +563,8 @@ export async function mutateOriginalInventory(
           throw new AuthFault(409, "item_already_equipped");
         if (!forge.isGear(item, defs)&&def.type!=='akuma_no_mi'&&def.kind!=='visual-completo')
           throw new AuthFault(409, "item_not_equippable");
+        if (!forge.meetsLevelRequirement(item,defs,state.level))
+          throw new AuthFault(409,"item_level_required");
         const cls = (
           await client.query(
             "SELECT class_id FROM mare_game.characters WHERE id=$1",

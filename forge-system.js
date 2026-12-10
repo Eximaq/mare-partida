@@ -46,6 +46,13 @@
   const rollRarity=(random=Math.random,monster)=>rarityFromRoll(range(1,normalRarityScale,random),monster);
   function seeded(text){let n=2166136261;for(const c of String(text))n=Math.imul(n^c.charCodeAt(0),16777619);return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
   const isGear=(item,defs)=>!!item&&!!defs[item.def]&&!defs[item.def].kind&&defs[item.def].type!=='akuma_no_mi'&&item.type!=='akuma_no_mi'&&!item.pearlId;
+  const requiredLevel=(item,defs)=>isGear(item,defs)?Math.max(1,int(item.level)):1;
+  const meetsLevelRequirement=(item,defs,level)=>!isGear(item,defs)||Math.max(1,int(level))>=requiredLevel(item,defs);
+  function equipmentForLevel(equipment,defs,level){
+    // Keep persisted instances in their slots, including when the bag is full.
+    // Only the effective view is filtered, so a level-up restores their bonuses.
+    return Object.fromEntries(Object.entries(equipment||{}).map(([slot,item])=>[slot,meetsLevelRequirement(item,defs,level)?item:null]));
+  }
   const hitsPerPercent = 1000;
   const maxDurability = 100 * hitsPerPercent;
   const repairWeights = Object.freeze({weapon:25,coat:18,legs:12,head:10,gloves:8,boots:8,cloak:6,belt:4,necklace:3,ring:3,charm:3});
@@ -217,7 +224,8 @@
     for(const key of Object.keys(zero))if(key!=='attributes')result[key]*=equipmentStatFactor;
     return result;
   }
-  function aggregate(equipment,defs){
+  function aggregate(equipment,defs,level){
+    if(level!==undefined)equipment=equipmentForLevel(equipment,defs,level);
     const gear={attack:0,defense:0,hp:0,energy:0,crit:0,attackSpeedPercent:0,critDamage:0,attributes:Object.fromEntries(keys.map(k=>[k,0])),pearlPercent:Object.fromEntries(keys.map(k=>[k,0]))};
     for(const item of Object.values(equipment||{})){if(!isGear(item,defs))continue;const s=itemStats(item,defs);for(const k of ['attack','defense','hp','energy','crit','attackSpeedPercent','critDamage'])gear[k]+=s[k];for(const k of keys)gear.attributes[k]+=s.attributes[k];for(const id of item.sockets||[]){const p=pearlById[id];if(p)gear.pearlPercent[p.attribute]+=p.percent;}}
     const sets=root.MareEquipmentSets||(typeof module!=='undefined'?require('./equipment-sets.js'):null);
@@ -467,5 +475,5 @@
     }catch(error){return fail('A operação não foi concluída; nenhum recurso foi consumido.');}
   }
   function assertBudget(g){if(!Number.isFinite(g.gold)||!Number.isFinite(g.materials)||g.gold<0||g.materials<0||g.inventory.length>CAPACITY)throw Error('Saldo inválido');const ids=allGear(g).map(i=>i.id);if(new Set(ids).size!==ids.length)throw Error('IDs duplicados');}
-  const api={transferMedal,transferMedals,transferFamily,transferPlan,transferCost,buyTransferMedal,hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
+  const api={transferMedal,transferMedals,transferFamily,transferPlan,transferCost,buyTransferMedal,hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,requiredLevel,meetsLevelRequirement,equipmentForLevel,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

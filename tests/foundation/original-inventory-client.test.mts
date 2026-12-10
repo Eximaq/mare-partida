@@ -128,7 +128,8 @@ test("client economic intents allow original actions and reject client-supplied 
 });
 test("original online buttons submit intentions without running offline gold, item or forge mutations", async () => {
   const calls: any[] = [],
-    game = { gold: 85, potions: 5, inventory: [], equipment: {}, forgeSeq: 0 };
+    game = { level: 1, gold: 85, potions: 5, inventory: [{id: "server-instance", def: 0, level: 1, plus: 0, locked: false}], equipment: {}, forgeSeq: 0 };
+  const before = structuredClone(game);
   const box: any = {
     toast() {},
     saveGame() {},
@@ -140,11 +141,13 @@ test("original online buttons submit intentions without running offline gold, it
     },
     ONLINE_GAME: { enabled: true },
     game,
+    itemDefs: [{name: "Botas", slot: "boots"}],
     onlineItemCommand: async (a: string, p: any) => {
       calls.push([a, JSON.parse(JSON.stringify(p))]);
       return false;
     },
     MareForge: {
+      ...require("../../forge-system.js"),
       execute() {
         throw Error("offline RNG must not run");
       },
@@ -181,13 +184,7 @@ test("original online buttons submit intentions without running offline gold, it
       "forge.execute",
     ],
   );
-  assert.deepEqual(game, {
-    gold: 85,
-    potions: 5,
-    inventory: [],
-    equipment: {},
-    forgeSeq: 0,
-  });
+  assert.deepEqual(game, before);
 });
 test("native forge dialog projects its shared UI fields into the strict operation contract", async () => {
   let sent: any;

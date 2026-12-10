@@ -554,6 +554,8 @@
     item_not_found: 'Este item não está disponível no seu inventário.',
     item_protected: 'Desbloqueie o item antes de vender ou modificar.',
     item_class_mismatch: 'Essa arma não pertence à sua classe.',
+    item_level_required: 'Seu nível é insuficiente para usar este equipamento.',
+    inventory_sale_limit: 'É possível vender até 50 itens por vez.',
     inventory_full: 'Libere um espaço na mochila.',
     warehouse_full: 'O armazém está cheio. Retire um item para liberar espaço.',
     warehouse_unavailable: 'O armazém está temporariamente indisponível. Tente novamente em instantes.',
@@ -1254,7 +1256,7 @@
       if (panel === "help")
         return (
           head +
-          "<p>Use WASD ou clique no chão para caminhar. Use os NPCs e menus para abrir caçadas, inventário, mercador e personagem. As ações confirmadas permanecem salvas no servidor.</p><p>Presença de outros jogadores, habilidades, frutas e mapas adicionais ainda estão em desenvolvimento.</p>"
+          "<p>Use as setas ou clique no chão para caminhar. Use os NPCs e menus para abrir caçadas, inventário, mercador e personagem. As ações confirmadas permanecem salvas no servidor.</p><p>Presença de outros jogadores, habilidades, frutas e mapas adicionais ainda estão em desenvolvimento.</p>"
         );
       return (
         head + "<p>Este recurso ainda não está disponível no modo online.</p>"

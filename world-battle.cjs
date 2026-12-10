@@ -254,6 +254,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Inventory limits and level-gated gear are derived from current owned items.
+ // Resume main #507 without resetting live health, hunts or pending actions.
+ if(b.rulesHash==='018214cd6b065b8c5f1a03111b3ed7ee18821c441ea8a53e6734d7affc1795aa'){b.rulesHash=rulesHash;return;}
  // The approved regional event appends catalog entries and a separate arena.
  // Existing encounters retain HP, timers, identities and reward receipts.
  if(b.rulesHash==='778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb'){b.rulesHash=rulesHash;return;}
