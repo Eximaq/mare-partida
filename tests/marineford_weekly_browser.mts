@@ -30,7 +30,7 @@ const checksum=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('he
 const config={mapId:'marineford',spawn:{x:1536,y:1280},entry:{x:1536,y:1824},
   maxPlayers:4,minLevel:1,durationMinutes:15,balanceApproved:true,
   profile:{speed:70,reach:65,aoeCooldown:7,aoeWindup:1.2,level:180,leash:700}};
-const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:300000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
+const approved={...config,admiralId:'akainu',profile:{...config.profile,attackSec:require('../character-system.js').monsterAttackInterval,hp:1000000,attack:1,defense:4500,magicDefense:1650,aoeRadius:217.6,aoeMultiplier:1}};
 await mkdir(out,{recursive:true});
 
 await authDatabase(async f=>{
@@ -159,7 +159,7 @@ await authDatabase(async f=>{
     await admin.evaluate(()=>MareGameSession.read());
     await admin.waitForFunction(()=>MareGameSession.data.online.weeklyBoss.events.some((e:any)=>e.mode==='official'&&e.status==='active'));
     const event=await admin.evaluate(()=>MareGameSession.data.online.weeklyBoss.events.find((e:any)=>e.mode==='official'));
-    assert.equal(event.mapId,'marineford');assert.equal(event.bossId,'akainu');assert.equal(event.boss.maxHp,300000);results.event={id:event.id,mode:event.mode,mapId:event.mapId};
+    assert.equal(event.mapId,'marineford');assert.equal(event.bossId,'akainu');assert.equal(event.boss.maxHp,1000000);results.event={id:event.id,mode:event.mode,mapId:event.mapId};
     const persisted=(await f.pool.query('SELECT mode,map_id,config,status FROM mare_game.weekly_boss_events WHERE id=$1',[event.id])).rows[0];
     assert.equal(persisted.mode,'official');assert.equal(persisted.map_id,'marineford');assert.equal(persisted.status,'active');assert.deepEqual(persisted.config,approved);
     await admin.locator(adminPanel+' [data-weekly-admin-close]').click();

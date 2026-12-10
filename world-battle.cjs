@@ -252,6 +252,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // The crew encounter is private and event HP applies to new spawns. Keep
+ // all live encounters, potion deadlines and rewards from main 0e9b3922.
+ if(b.rulesHash==='e07bc3273bfb4b36015bf76d40a3b96bfaee8ead67fa4f29ae8aa2ea06d0a808'){b.rulesHash=rulesHash;return;}
  // The bounded God Valley visual history does not change this live ruleset.
  if(b.rulesHash==='8c1a00f0d5e307447845cd83ea6c2ff9c0a80826fe69426b6b9c49b54dc1e8d4'){b.rulesHash=rulesHash;return;}
  // The dungeon damage rule is applied at impact. Keep current encounters,
@@ -428,7 +431,7 @@ function combatStats(b,c,rt){return require('./attribute-rules.js').finalize(fru
 function hakiCast(b,c){return H.cast(hakiGame(b),b.hakiRuntime,c.hero,b.mobs,{alive:b.hp>0,inHunt:!!b.area,now:c.now,clear:(a,z)=>c.nav.projectileClear(a,z)});}
 function hakiToggle(b,id){return H.toggle(hakiGame(b),b.hakiRuntime,id,{alive:b.hp>0,inHunt:!!b.area});}
 function populate(b,now,rng,hero){
- if(!b.area||b.prison||b.dungeon)return;
+ if(!b.area||b.prison||b.dungeon||b.crewExpeditionVersion===1)return;
  const ledger=b.hunts.areas[b.area];
  b.mobs=b.mobs.filter(m=>m.alive||m.corpseUntil>now);
  const slots=behavior.ready(b.area,b.mobs,ledger.respawns,now);
@@ -567,7 +570,8 @@ function step(b,c){
    }
    event(b,'damage',{...impact,amount:raw});return raw;
   }
-  const hpBefore=m.hp,amount=Math.min(hpBefore,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=c.shared.actorId;m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
+  const immortal=b.crewExpeditionVersion===1&&m.source==='crew-expedition';
+  const hpBefore=m.hp,amount=immortal?characters.monsterDamage(raw):Math.min(hpBefore,characters.monsterDamage(raw));behavior.hurt(m);if(c.shared&&!m.partyTargetId)m.partyTargetId=c.shared.actorId;if(!immortal)m.hp-=amount;if(amount>0){cp9.recordHit(m,now/1000);sabaody.recordHit(m,amount,now/1000);resolveWear(b,c,wear);}if(slow)m.slow=slow;
   if(stats.fruitLifesteal||b.fruit?.effects.wolfUntil>now/1000)b.hp=Math.min(stats.maxHP,b.hp+amount*((stats.fruitLifesteal||0)+(b.fruit.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)));
   b.metrics.damage=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.damage+amount);event(b,'damage',{...impact,amount,hpBefore,hpAfter:m.hp});if(m.hp<=0)kill(m,now);return amount;
  }
@@ -710,6 +714,7 @@ function step(b,c){
   for(const p of b.projectiles){const t=b.mobs.find(m=>m.id===p.targetId);vfx.step(p,dt,{target:t,origin:p.origin||hero,clear,valid:()=>b.hp>0&&live(t),onHit:()=>p.secondary?land(t,p.damage,now,p.slow):landed(t,p.damage,p.slow,p.contact)});}
   b.projectiles=b.projectiles.filter(p=>p.phase!=='done');if(b.projectiles.length>1024)throw Error('battle_projectile_limit');
   for(const enemy of b.mobs.filter(m=>m.alive)){
+   if(b.crewExpeditionVersion===1&&enemy.source==='crew-expedition')continue;
    if(b.weeklyBossInstanceId&&enemy.source==='weekly-boss')continue;
    if(c.shared&&!c.shared.owns(enemy)&&!c.shared.patrol?.(enemy))continue;
    const focus=b.fruit?.effects.genie||hero;
@@ -762,6 +767,12 @@ function step(b,c){
   if(!origin||distance(hero,origin)>(aoe?action.radius:source.reach+10)||!clear(origin,hero))continue;
   b.weeklyLastImpact=impact.attackId;
   damage(source,aoe?source.profile.aoeMultiplier:1,source.dailySwordBossId?{}:{damageType:'magma',groundTrap:aoe});
+ }
+ // This private impact is supplied by the server's expedition clock. HTTP
+ // commands never accept damage, victim identities or impact timestamps.
+ if(b.crewExpeditionVersion===1&&c.expeditionImpact&&c.expeditionImpact.id!==b.expeditionLastImpact){
+  const source=b.mobs.find(m=>m.source==='crew-expedition'&&m.alive);
+  if(source&&b.hp>0){b.expeditionLastImpact=c.expeditionImpact.id;damage(source,1,{elemental:true,damageType:'wave'});}
  }
  stats=combatStats(b,{...c,now},rt);b.hp=Math.min(b.hp,stats.maxHP);b.energy=Math.min(b.energy,stats.maxEnergy);
  if(b.wearConfirmed?.length){

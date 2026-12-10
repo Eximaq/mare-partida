@@ -1,4 +1,5 @@
 import {autonomousHuntSql} from './activity-presence.js';
+import {advanceCrewExpedition} from './crew-expedition.js';
 import {weeklyRoom,storeWeeklyRoom} from './weekly-boss-store.js';
 import {partition,type SimulationPartition} from '../simulation-partition.js';
 import {simulationBudget} from '../simulation-budget.js';
@@ -122,6 +123,7 @@ export async function mutateBattle(client:PoolClient,id:string,input:CharacterCo
 export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition,maxBatchMs=Infinity){
  const shard=partition(assignment),budget=simulationBudget(maxBatchMs);let failed=0;
  const coliseu=!!(await pool.query("SELECT to_regclass('mare_game.coliseu_matches') present")).rows[0].present;
+ const crewExpedition=!!(await pool.query("SELECT to_regclass('mare_game.crew_expedition_runs') present")).rows[0].present;
  const candidates=(await pool.query(`SELECT b.character_id,c.session_id FROM mare_game.character_battles b
   JOIN mare_game.character_control c ON c.character_id=b.character_id JOIN mare_game.app_sessions s ON s.id=c.session_id
   JOIN mare_game.accounts a ON a.id=s.account_id WHERE (c.expires_at>clock_timestamp() OR ${autonomousHuntSql('b','c')}) AND s.kind='play' AND s.revoked_at IS NULL
@@ -134,6 +136,7 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
   const account=await client.query('SELECT id FROM mare_game.accounts WHERE id=$1 FOR UPDATE SKIP LOCKED',[session.account_id]);
   if(!account.rowCount||!(await client.query('SELECT pg_try_advisory_xact_lock(hashtextextended($1,1296126533)) locked',[candidate.character_id])).rows[0].locked){await client.query('ROLLBACK');continue;}
   const row=(await client.query(`SELECT b.simulation,b.tick_at,b.control_epoch,c.epoch,clock_timestamp() now,
+   ${crewExpedition?"EXISTS(SELECT 1 FROM mare_game.crew_expedition_runs WHERE character_id=b.character_id AND status='active')":"false"} crew_expedition_active,
    ${coliseu?"(SELECT max(active_until) FROM mare_game.coliseu_matches WHERE challenger_id=b.character_id AND active_until>clock_timestamp())":"NULL::timestamptz"} coliseu_until FROM mare_game.character_battles b
    JOIN mare_game.character_control c ON c.character_id=b.character_id JOIN mare_game.app_sessions s ON s.id=c.session_id
    JOIN mare_game.accounts a ON a.id=s.account_id JOIN mare_game.characters ch ON ch.id=b.character_id AND ch.account_id=a.id
@@ -141,6 +144,13 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
    AND s.expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp() AND s.provider_valid_until>clock_timestamp() AND s.account_epoch=a.auth_epoch`,[candidate.character_id,session.id])).rows[0];
   if(!row){await client.query('ROLLBACK');continue;}
   const id=candidate.character_id,b=row.simulation,now:Date=row.now,elapsed=(now.getTime()-row.tick_at.getTime())/1000;
+  if(row.crew_expedition_active){
+   await advanceCrewExpedition(client,id,{now,project:false});
+   // This isolated simulation owns potion usage. Never advance PVE or catch
+   // up its clock when the player returns from the expedition.
+   await client.query("UPDATE mare_game.character_battles SET tick_at=$2::timestamptz+interval '650 milliseconds' WHERE character_id=$1",[id,now]);
+   await client.query('COMMIT');budget.commit();continue;
+  }
   // Ranked combat has its own frozen simulation. Rebase the PVE clock to its
   // end so background potion logic cannot run or catch up after playback.
   if(row.coliseu_until){

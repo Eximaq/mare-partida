@@ -140,13 +140,13 @@ test('official Marineford combat persists loot outcomes only for credited partic
  const mob=room.mobs[0];
  assert.deepEqual((await a.read()).weeklyBoss.current.damageRanking,[]);
  mob.hp=1;mob.nextPunchAt=Date.now()+1e8;mob.nextAoeAt=Date.now()+1e8;
- assert.equal(mob.maxHP,300000);
+ assert.equal(mob.maxHP,1000000);
  // Official eligibility requires 0.1% of the boss’s maximum HP, not its remaining HP.
- room.contributions[a.c.id]={damage:350,healing:0,combatMs:11000};
- room.contributions[b.c.id]={damage:500,healing:0,combatMs:11000};
- room.contributions[observer.c.id]={damage:299,healing:0,combatMs:11000};
+ room.contributions[a.c.id]={damage:1250,healing:0,combatMs:11000};
+ room.contributions[b.c.id]={damage:1500,healing:0,combatMs:11000};
+ room.contributions[observer.c.id]={damage:999,healing:0,combatMs:11000};
  await f.pool.query('UPDATE mare_game.weekly_boss_events SET simulation=$2 WHERE id=$1',[id,room]);
- const expectedRanking=[{name:b.c.name,damage:500},{name:a.c.name,damage:350},{name:observer.c.name,damage:299}];
+ const expectedRanking=[{name:b.c.name,damage:1500},{name:a.c.name,damage:1250},{name:observer.c.name,damage:999}];
  assert.deepEqual((await a.read()).weeklyBoss.current.damageRanking,expectedRanking);
  assert.deepEqual((await f.service.onlineFrame(a.login.token,a.c.id)).weeklyBoss?.current?.damageRanking,expectedRanking);
  for(const who of [a,b]){

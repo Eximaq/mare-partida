@@ -319,3 +319,16 @@ DO $$ BEGIN
   GRANT INSERT(character_id,day_key,week_key,day_number,request_id,item_id,reward) ON mare_game.daily_login_claims TO mare_runtime;
  END IF;
 END $$;
+
+-- Expedition tables for runtime roles provisioned after migration 0125.
+DO $$ BEGIN
+  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='mare_runtime') AND to_regclass('mare_game.crew_expedition_runs') IS NOT NULL THEN
+    GRANT SELECT ON mare_game.crew_ship_materials,mare_game.crew_expedition_runs,mare_game.crew_expedition_xp_ledger,mare_game.crew_ship_material_ledger,mare_game.crew_supply_purchases TO mare_runtime;
+    GRANT INSERT(crew_id,profession,amount),UPDATE(amount) ON mare_game.crew_ship_materials TO mare_runtime;
+    GRANT INSERT(id,character_id,crew_id,day_key,profession,started_at,ends_at,advanced_at,state,return_context),
+      UPDATE(advanced_at,status,state,damage,coins,crew_xp,material_amount,completed_at,settled_at) ON mare_game.crew_expedition_runs TO mare_runtime;
+    GRANT INSERT(crew_id,character_id,source_id,day_key,profession,amount) ON mare_game.crew_expedition_xp_ledger TO mare_runtime;
+    GRANT INSERT(crew_id,character_id,source_id,profession,kind,amount) ON mare_game.crew_ship_material_ledger TO mare_runtime;
+    GRANT INSERT(character_id,request_id,item_id,week_key,cost) ON mare_game.crew_supply_purchases TO mare_runtime;
+  END IF;
+END $$;

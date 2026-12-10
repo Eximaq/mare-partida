@@ -21,6 +21,7 @@ import {readCombatInputs} from '../characters/combat-inputs.js';
 import {readPartyMotion,touchPartyPresence} from '../characters/party.js';
 import {readParty} from '../characters/party.js';
 import {readCrew,readCrewIdentity,readCrewRankings} from '../characters/crew.js';
+import {advanceCrewExpedition,readCrewExpedition} from '../characters/crew-expedition.js';
 import {readProfession} from '../characters/crew-professions.js';
 import {lockParty} from '../characters/party-store.js';
 import {ensureLobbyChannel,renewLobbyChannel,readLobbyChannels} from '../characters/lobby-channels.js';
@@ -456,7 +457,9 @@ export class AuthService {
     return this.withSession(token,"play",async(client,row)=>{
       await this.owned(client,row.account_id,id,!identityOnly);
       if(identityOnly)return {identity:await readCrewIdentity(client,id)};
-      return {crew:await readCrew(client,id,search,includeListing),profession:await readProfession(client,id)};
+      await advanceCrewExpedition(client,id,{project:false});
+      const crew=await readCrew(client,id,search,includeListing);
+      return {crew,profession:await readProfession(client,id),crewExpedition:crew.expedition};
     });
   }
   async crewRanking(token:string){return this.withSession(token,"play",async client=>({leaderboard:await readCrewRankings(client)}));}
@@ -523,6 +526,8 @@ export class AuthService {
     return this.withSession(token, "play", async (client, row) => {
       await this.owned(client, row.account_id, id,true);
       await settleTerritoryProduction(client,id);
+      await advanceCrewExpedition(client,id,{project:false});
+      const crewExpedition=await readCrewExpedition(client,id);
       const state = await readCharacterState(client, id);
       await lockParty(client,id);await lockWeeklyBoss(client,id);
       const weeklyBoss=await readWeeklyBoss(client,id,row.id);
@@ -549,7 +554,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, crewExpedition,dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(

@@ -57,6 +57,17 @@
     if(action.type==='fit')return keys==='piece,rotation,slot,type'&&integer(action.slot,2)&&item(action.piece)&&integer(action.rotation,3);
     return action.type==='sail'&&keys==='cell,type'&&integer(action.cell,34);
   }
+  function validCrewExpeditionCommand(command){
+    if(!command||typeof command!=='object'||Array.isArray(command))return false;
+    const keys=Object.keys(command).sort().join();
+    if(['auto','transform'].includes(command.type))return keys==='enabled,type'&&typeof command.enabled==='boolean';
+    if(['target','haki'].includes(command.type))return keys==='type';
+    if(command.type==='move')return keys==='type,x,y'&&[command.x,command.y].every(value=>Number.isFinite(value)&&value>=0&&value<=4096);
+    if(command.type==='skill')return keys==='index,type'&&[0,1].includes(command.index);
+    if(command.type==='fruit')return keys==='key,type'&&['1','2','3'].includes(command.key);
+    if(command.type==='haki-toggle')return keys==='branch,type'&&['armament','observation'].includes(command.branch);
+    return command.type==='potion'&&keys==='kind,type'&&['health','mana'].includes(command.kind);
+  }
   function validIntent(action, p) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return false;
     const keys = Object.keys(p).sort().join();
@@ -171,6 +182,15 @@
       if(action==='crew.dissolve')return keys==='confirmed'&&p.confirmed===true;
       if(action==='crew.claim-coins')return keys==='missionId'&&uuid(p.missionId);
       if(action==='crew.buy-fragment')return keys==='';
+      if(action==='crew.buy-supply')return keys==='itemId'&&['laugh-tale-star','kairoseki-anchor'].includes(p.itemId);
+      if(action==='crew.expedition'){
+        if(p.op==='begin')return keys==='op';
+        // Match the shared UUID schema and keep rewards/state server-owned.
+        const encounter=typeof p.encounterId==='string'&&/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/.test(p.encounterId);
+        if(!encounter)return false;
+        if(p.op==='leave')return keys==='encounterId,op';
+        return p.op==='advance'&&(keys==='encounterId,op'||keys==='command,encounterId,op'&&(p.command===undefined||validCrewExpeditionCommand(p.command)));
+      }
       if(action==='crew.donate')return keys==='amount'&&whole(p.amount,Number.MAX_SAFE_INTEGER);
       if(action==='crew.upgrade')return keys==='expectedLevel,facility'&&whole(p.expectedLevel,5)&&['hull','infirmary','galley','command','workshop','navigation','warehouse'].includes(p.facility);
       if(action==='crew.appearance')return keys==='appearance'&&['classic','corsair','naval'].includes(p.appearance);

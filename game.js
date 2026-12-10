@@ -141,6 +141,31 @@
   }
   let partyCollapsed=innerHeight<700,partyCompactStamp=null,partyPanelStamp=null,partyPortraitRenderer=null,partyObservedPlan=null;
   let crewController=null,crewIdentity=null,crewIdentityPending=false,crewIdentityDue=0,crewIdentityRevision=0;
+  let crewArena=null,crewArenaObservedRun=null;
+  async function prepareCrewExpedition(){
+    const id=ONLINE_GAME?.data?.character?.id;
+    if(!id||!ONLINE_GAME.controlled)throw Object.assign(new Error('control_required'),{code:'control_required'});
+    const fruit=MareAkuma.itemData(game.equipment?.akuma_no_mi,itemDefs);
+    await MareCrewExpeditionRenderer.preload({...game,id,appearance96:MareCharacterAppearance.read(game),
+      fruitId:fruit?.id||null,canTransform:MareAkuma.isZoan(fruit),hideHeadgear:!!game.preferences?.hideHeadgear});
+    if(id!==ONLINE_GAME.data?.character?.id||!ONLINE_GAME.controlled)
+      throw Object.assign(new Error('control_conflict'),{code:'control_conflict'});
+  }
+  async function openCrewExpedition(expedition){
+    if(!expedition?.run?.snapshot||!ONLINE_GAME)return;
+    crewArenaObservedRun=expedition.run.id;closePanel();
+    crewArena||=MareCrewExpeditionArena.create({
+      canWrite:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
+      command:async(action,payload)=>{const receipt=await ONLINE_GAME.command(action,payload);syncOnlineGame();return receipt;},
+      onClose:()=>{if(ONLINE_GAME?.available)openPanel('crew');}
+    });
+    try{await crewArena.open(expedition);}catch{crewArena.close();toast('Não foi possível abrir a arena. Retome a tentativa pela Tripulação.','danger');}
+  }
+  function observeCrewExpedition(){
+    const expedition=ONLINE_GAME?.data?.online?.crewExpedition;
+    if(expedition?.status==='active'&&expedition.run?.id!==crewArenaObservedRun&&ONLINE_GAME?.controlled&&!crewArena?.opened)
+      void openCrewExpedition(expedition);
+  }
   let crewProfession=null,crewProfessionGroup=null,crewProfessionStatus='idle',crewProfessionRequest=0;
   let professionPanel=null;
   function getProfessionPanel(){
@@ -182,6 +207,8 @@
       creation:crewCreation,premiumBalance:()=>kairosekiStatus()?.balance??null,openPremium:()=>openPanel('kairoseki'),
       canWrite:()=>!!ONLINE_GAME?.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending,
       drawPortrait:drawContactPortrait,
+      prepareExpedition:prepareCrewExpedition,
+      onExpedition:expedition=>void openCrewExpedition(expedition),
       classIcon:profileClassIcon,
       contact:(member,action)=>Promise.resolve(socialUI?.openContact(member,action)).then(ok=>{
         if(ok&&action==='party')toast('Convite para grupo enviado.','good');
@@ -209,7 +236,19 @@
         crew_coin_ineligible:'A missão ainda não concede moedas a este personagem.',
         crew_coin_insufficient:'Saldo de Moedas de Contribuição insuficiente.',
         crew_shop_level_required:'Melhore o Armazém Comercial para o nível 3 para comprar este fragmento.',
-        inventory_full:'Libere espaço na mochila para receber o fragmento.',
+        crew_expedition_unavailable:'A expedição está temporariamente indisponível. Tente novamente após atualizar a tripulação.',
+        crew_expedition_daily_limit:'Você já usou a tentativa de hoje. A próxima fica disponível às 00h de Brasília.',
+        crew_expedition_in_progress:'Você já tem um desafio em andamento. Use Retomar desafio.',
+        crew_expedition_profession_required:'Escolha uma profissão para participar da expedição.',
+        crew_expedition_combat_locked:'Conclua o combate atual antes de iniciar outra atividade.',
+        war_activity_locked:'Saia da Guerra dos Reinos antes de iniciar a expedição.',
+        god_valley_leave_required:'Saia de God Valley ou cancele a inscrição antes de iniciar a expedição.',
+        crew_expedition_fighter_unavailable:'Atualize os dados do personagem e tente novamente.',
+        crew_expedition_missing:'Esta tentativa não está disponível para o personagem atual.',
+        crew_insufficient_materials:'Faltam materiais no estoque do navio para essa obra.',
+        crew_supply_weekly_limit:'Você já comprou esse suprimento nesta semana.',
+        crew_not_joined:'Entre em uma tripulação para participar.',
+        inventory_full:'Libere espaço na mochila para receber o item.',
         crew_insufficient_gold:'Berry insuficiente para esta ação.',
         crew_vip_required:'Ative o VIP para criar uma tripulação.',
         kairoseki_insufficient:'Saldo de Kairoseki insuficiente.',
@@ -1497,10 +1536,10 @@
     else if(focused&&MareBossDungeons.byId[focused])body.querySelector('[data-dungeon-select="'+focused+'"]').focus({preventScroll:true});
   }
   function drawDungeonChestLabel(){
-    if(!dungeonRun)return;const c=MareQuestDungeonWorld.chest,state=MareBossDungeons.status(game,dungeonRun.id);if(state!=='pending')return;
-    ctx.save();ctx.font='bold 14px Georgia';ctx.textAlign='center';const text='Clique para receber sua recompensa.',w=ctx.measureText(text).width+20;
-    const x=c.bounds.x+c.bounds.w/2,y=c.bounds.y-32;
-    ctx.fillStyle='#171014ee';ctx.fillRect(x-w/2,y,w,26);ctx.strokeStyle='#d3ab58';ctx.strokeRect(x-w/2,y,w,26);ctx.fillStyle='#ffe3a0';ctx.fillText(text,x,y+18);ctx.restore();
+    if(!dungeonRun)return;
+    MareBossDungeonUI.drawChestGuide(ctx,{mapId:activeMap().id,run:dungeonRun,
+      record:game.bossDungeons?.records?.[dungeonRun.id],chest:MareQuestDungeonWorld.chest,
+      hero:world.hero,camera,width:W,height:H});
   }
 
   function enterImpelDown(floor){
@@ -2692,6 +2731,7 @@
     $('goldAmount').textContent=BigInt(ONLINE_GAME.data.online.state.gold).toLocaleString('pt-BR');
     $('combatState').textContent=!ONLINE_GAME.available?'CONEXÃO INTERROMPIDA':!ONLINE_GAME.controlled?'SEM CONTROLE NESTA ABA':scene==='lobby'?'PORTO SEGURO':scene==='battlefield'?(session.respawn>0?'RENASCENDO · GOD VALLEY':autoPlay?'GUERRA DE FACÇÕES':'GUERRA · COMBATE PAUSADO'):ONLINE_GAME.data.online.battle?(session.respawn>0?'RENASCENDO':autoPlay?'CAÇADA ONLINE':'CAÇADA PAUSADA'):c.status==='won'?'VITÓRIA':c.status==='lost'?'DERROTA':c.status==='claimed'?'PRÊMIO RECEBIDO':c.status==='active'?'COMBATE ONLINE':'EXPLORANDO';
     $('saveDot').title='Progresso confirmado pelo servidor';
+    if(guideReady)observeCrewExpedition();
   }
   function tickOnline(dt){
     if(!game||!session||document.hidden||!ONLINE_GAME.available||!ONLINE_GAME.data)return;
@@ -5885,7 +5925,7 @@ function applySceneHudLayout(){
     syncModals:MareUI.syncModals,
     clearKeys:()=>keys.clear(),
     close:entry=>{if(currentPanel&&currentPanel===entry?.panel)closePanel();},
-    autoOffer:()=>guideReady&&!!game&&scene==='lobby'&&!currentPanel&&!dungeonRun&&!impelRun&&
+    autoOffer:()=>guideReady&&!!game&&scene==='lobby'&&!currentPanel&&!dungeonRun&&!impelRun&&!crewArena?.opened&&
       !document.querySelector('.confirmation-overlay')&&!window.MareColiseuUI?.combatLocked?.()&&
       (!ONLINE_GAME||(ONLINE_GAME.controlled&&ONLINE_GAME.data?.online.world?.mapId==='lobby'&&ONLINE_GAME.data?.online.combat?.status!=='active')),
     helpVisible:id=>{
@@ -6710,10 +6750,11 @@ function applySceneHudLayout(){
     return guide.offer();
   }
   guideReady=true;
-  const guideOffered=showGuideWhenReady();
+  observeCrewExpedition();
+  const guideOffered=crewArena?.opened?false:showGuideWhenReady();
   const enteringCharacter=ONLINE_GAME?.data?.character;
   if(!guideOffered&&!guide.minimized()&&enteringCharacter&&/^\/game\/?$/.test(location.pathname)&&ONLINE_GAME.controlled&&
-    scene==='lobby'&&ONLINE_GAME.data.online.world?.mapId==='lobby'&&!currentPanel&&
+    scene==='lobby'&&ONLINE_GAME.data.online.world?.mapId==='lobby'&&!currentPanel&&!crewArena?.opened&&
     !MarePlayerHub.welcomeHidden(enteringCharacter.id)){
     openMorganJournal('welcome');
   }

@@ -15,7 +15,7 @@ test('weekly impacts use each defender max HP and the current 0.80 attack factor
  const D=require('../weekly-admirals.js'),f=fixture();
  f.room.mobs=[D.initialize(A.create({id:'boss',x:300,y:300,profile:D.balanceProfile('kizaru'),now:1000}),'kizaru')];
  const boss=f.room.mobs[0];boss.attack=999999;boss.nextAoeAt=1000;
- assert.equal(boss.maxHP,300000);
+ assert.equal(boss.maxHP,1000000);
  const base=[4000,10000];
  for(const [i,a] of f.actors.entries()){
   a.stats={...a.stats,maxHP:base[i],mitigation:0,defense:0,magicDefense:0,impactResistancePercent:0};

@@ -3,8 +3,10 @@ import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
 import {crewCreationCost,spendKairoseki} from './kairoseki.js';
 import {assertSocialContactAllowed,readCrewMemberContacts} from './social-contacts.js';
-import {crewCapacity,crewFacilities,crewIdentityCosts,crewLevel,crewPolicy,crewProject,rankCFragmentWarehouseLevel,type CrewFacility,type CrewShipAppearance} from './crew-config.js';
-import {buyRankCFragment,claimContributionCoins,readContributionCoins} from './crew-contribution.js';
+import {crewCapacity,crewFacilities,crewIdentityCosts,crewLevel,crewMaterialRequirements,crewPolicy,crewProject,rankCFragmentWarehouseLevel,type CrewFacility,type CrewShipAppearance,type CrewSupplyId} from './crew-config.js';
+import {buyCrewSupply,buyRankCFragment,claimContributionCoins,readContributionCoins,readCrewSupplies} from './crew-contribution.js';
+import {readCrewMaterials,spendCrewMaterials} from './crew-materials.js';
+import {readCrewExpedition} from './crew-expedition.js';
 import {creditCrewDonation,ensureCrewMissions,readCrewMissions} from './crew-activity.js';
 import {creditProfessionDonation,professionLevel,readCrewProfessionBenefits} from './crew-professions.js';
 import {effectiveProfession,professionIds,professions} from './crew-profession-rules.js';
@@ -33,6 +35,7 @@ type CrewCommand = {
   | {action:'crew.donate';payload:{amount:number}}
   | {action:'crew.claim-coins';payload:{missionId:string}}
   | {action:'crew.buy-fragment';payload:Record<string,never>}
+  | {action:'crew.buy-supply';payload:{itemId:CrewSupplyId}}
   | {action:'crew.upgrade';payload:{facility:CrewFacility;expectedLevel:number}}
   | {action:'crew.appearance';payload:{appearance:CrewShipAppearance}}
 );
@@ -236,6 +239,7 @@ async function upgrade(client:PoolClient,crew:CrewRow,id:string,requestId:string
   }
   if(crewLevel(Number(crew.xp)).level<project.requiredCrewLevel)throw new AuthFault(409,'crew_project_level_required');
   if(Number(crew.treasury)<project.cost)throw new AuthFault(409,'crew_insufficient_treasury');
+  await spendCrewMaterials(client,crew.id,id,requestId,crewMaterialRequirements(facility,level));
   // Anchor the week's target before increasing capacity, even if nobody has contributed yet.
   if(facility==='hull')await ensureCrewMissions(client,crew,await crewClock(client));
   await client.query(`
@@ -258,6 +262,11 @@ export async function executeCrew(client:PoolClient,id:string,input:CrewCommand,
       const {crew}=await lockActorCrew(client,id);
       if(crew.facilities.warehouse<rankCFragmentWarehouseLevel)throw new AuthFault(409,'crew_shop_level_required');
       await buyRankCFragment(client,id,input.requestId);
+      break;
+    }
+    case 'crew.buy-supply': {
+      await lockActorCrew(client,id);
+      await buyCrewSupply(client,id,input.requestId,input.payload.itemId);
       break;
     }
     case 'crew.create':
@@ -383,7 +392,7 @@ async function readRequests(client:PoolClient,id:string,group:Pick<CrewRow,'id'>
   return {invites:rows.filter(r=>r.kind==='invitation'),applications:rows.filter(r=>r.kind==='application')};
 }
 
-async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:CrewRole},now:Date) {
+async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:CrewRole},now:Date,dayKey:string) {
   const rows=(await client.query<MemberViewRow>(`
     SELECT ch.id,ch.name,ch.class_id,ch.faction_id,p.level,m.role,COALESCE(h.power,0) power,
       pr.profession,pr.experience,COALESCE(gifts.amount,0)::text contribution
@@ -418,8 +427,11 @@ async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:Cr
   const benefits=await readCrewProfessionBenefits(client,crew.id);
   const points=await readCrewEloPoints(client,[crew.id]);
   const summary=crewSummary({...crew,elo_points:points.get(crew.id)??'0'},members.length);
+  const materials=await readCrewMaterials(client,crew.id,dayKey);
   const projects=crewFacilities.map(facility=>{
-    const project=crewProject(facility,crew.facilities[facility],benefits.carpenter);
+    const project={...crewProject(facility,crew.facilities[facility],benefits.carpenter),
+      materials:crewMaterialRequirements(facility,crew.facilities[facility]).map(requirement=>({...requirement,
+        available:materials.find(row=>row.profession===requirement.profession)?.amount??0}))};
     if(project.nextLevel===null)return {...project,nextBenefit:null};
     if(facility==='hull')return {...project,nextBenefit:{
       kind:'capacity' as const,current:summary.capacity,next:crewCapacity({...crew.facilities,hull:project.nextLevel}),
@@ -439,7 +451,7 @@ async function readGroup(client:PoolClient,viewerId:string,crew:CrewRow&{role:Cr
   return {...summary,xp:Number(crew.xp),treasury:Number(crew.treasury),role:crew.role,
     shop:{rankC:{requiredWarehouseLevel:rankCFragmentWarehouseLevel,warehouseLevel:crew.facilities.warehouse,unlocked:crew.facilities.warehouse>=rankCFragmentWarehouseLevel}},
     facilities:crew.facilities,members,history,benefits,missions:await readCrewMissions(client,crew,now),futureMissions:[],
-    projects};
+    projects,materials,supplies:await readCrewSupplies(client,viewerId,now)};
 }
 
 export async function readCrew(client:PoolClient,id:string,search='',includeListing=false) {
@@ -450,13 +462,14 @@ export async function readCrew(client:PoolClient,id:string,search='',includeList
   const serverNow=await crewClock(client);
   const blockedUntil=(await client.query<{until_at:Date}>(
     'SELECT until_at FROM mare_game.crew_entry_blocks WHERE character_id=$1 AND until_at>$2',[id,serverNow])).rows[0]?.until_at??null;
-  let group=current?await readGroup(client,id,current,serverNow):null;
+  const expedition=await readCrewExpedition(client,id,serverNow);
+  let group=current?await readGroup(client,id,current,serverNow,expedition.dayKey):null;
   // Drop a roster or inbox read if the viewer's membership changed during assembly.
   const membership=current?await crewMember(client,id):null;
   if(current&&(membership?.crew_id!==current.id||membership.role!==current.role))group=null;
   const requests=await readRequests(client,id,group?current:null);
   return {serverNow,blockedUntil,identityCosts:crewIdentityCosts,group,listing:(!group||includeListing)?await listCrews(client,search):[],...requests,
-    donation:await crewDonation(client,id,serverNow),coins:await readContributionCoins(client,id),contribution:group?.members.find(m=>m.id===id)?.contribution??0};
+    expedition,donation:await crewDonation(client,id,serverNow),coins:await readContributionCoins(client,id),contribution:group?.members.find(m=>m.id===id)?.contribution??0};
 }
 
 export async function readCrewIdentity(client:PoolClient,id:string) {

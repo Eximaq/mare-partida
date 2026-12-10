@@ -28,6 +28,8 @@ COPY akainu-combat.js weekly-admirals.js weekly-boss-rules.cjs weekly-boss-battl
 COPY east-blue-modular-map-data.js ./
 COPY kingdom-war.js kingdom-war-combat.cjs kingdom-war-map-data.js kingdom-war-navigation.cjs ./
 COPY coliseu-rules.js coliseu-combat.cjs dressrosa-colosseum-map-data.js ./
+COPY crew-expedition-combat.cjs crew-expedition-map.js ./
+COPY assets/monsters/sea-king/encounter.cjs assets/monsters/sea-king/encounter.cjs
 COPY good-valley-map-data.js god-valley-war-rules.cjs god-valley-war-combat.cjs ./
 COPY prototypes/maps/dawn/map-data.js prototypes/maps/dawn/map-data.js
 COPY prototypes/maps/conchas/map-data.js prototypes/maps/conchas/map-data.js

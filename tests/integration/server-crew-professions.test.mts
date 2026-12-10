@@ -115,6 +115,7 @@ test('ship work debits the quoted tripled price and uses the Carpenter level bef
   await specialist.act('crew.profession',{profession:'carpenter'});
   await pool.query('UPDATE mare_game.character_professions SET experience=10800 WHERE character_id=$1',[specialist.id]);
   await pool.query('UPDATE mare_game.crews SET xp=22500,treasury=34199 WHERE id=$1',[id]);
+  await pool.query("INSERT INTO mare_game.crew_ship_materials(crew_id,profession,amount) SELECT $1,unnest(ARRAY['doctor','command','cook','carpenter','navigator']),40",[id]);
 
   const before=(await crew()).group!;
   assert.equal(before.benefits.carpenter,.05);

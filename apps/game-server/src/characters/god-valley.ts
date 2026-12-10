@@ -148,9 +148,13 @@ async function lockMembers(c:PoolClient,members:any[],options:{transition?:boole
  if(options.transition)await c.query("SET LOCAL lock_timeout='100ms'");
 }
 
-export async function assertGodValleyAllowed(c:PoolClient,id:string,action:string){
+export async function assertGodValleyAllowed(c:PoolClient,id:string,action:string,operation?:string){
+ // Existing attempts remain recoverable even if an old overlapping membership exists.
+ if(action==='crew.expedition'&&operation!=='begin')return;
  if(!await godValleyAvailable(c))return;
  const row=await myEdition(c,id);if(!row)return;
+ // Registration can be promoted by the worker, so it already reserves the player.
+ if(action==='crew.expedition')throw new AuthFault(409,'god_valley_leave_required');
  if(['profile.change-faction','profile.change-class'].includes(action))throw new AuthFault(409,'god_valley_registration_locked');
  if(row.state.phase!=='active')return;
  const allowed=new Set(['state.sync','godValley.execute','world.move','world.stop','battle.auto','battle.target','battle.skill',
