@@ -8,7 +8,7 @@ import {sendOfficialMail} from './mail.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicPartyAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {readEventWindow} from './extra-event-window.js';
@@ -19,6 +19,7 @@ const require=createRequire(import.meta.url);
 const R=require('../../../../god-valley-war-rules.cjs');
 const C=require('../../../../god-valley-war-combat.cjs');
 const E=require('../../../../world-battle.cjs');
+const projectileVisuals=require('../../../../projectile-visuals.cjs');
 const H=require('../../../../haki-system.js');
 const maps=require('../../../../world-catalog.cjs').load;
 const factions=['pirate','marine','revolutionary','government'];
@@ -308,12 +309,13 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
 }
 
 function publicActor(actor:any,room:any,now:Date){
- const w=worldFor(actor,now),poseWorld={...w,area:mapId},pose=publicAttackPose(actor.battle,poseWorld,actor.classId);
+ const w=worldFor(actor,now),poseWorld={...w,area:mapId},projectiles=projectileVisuals.view(actor.battle,now.getTime());
+ const pose=publicAttackPose(actor.battle,poseWorld,actor.classId,projectiles);
  return {id:actor.id,name:actor.name,classId:actor.classId,factionId:actor.factionId,level:actor.level,
   ...actor.outfit,displayTitle:actor.displayTitle,hierarchyTier:actor.hierarchyTier??null,
   hp:Math.max(0,actor.battle.hp),maxHp:actor.maxHp??actor.stats.maxHP,
   energy:Math.max(0,actor.battle.energy),maxEnergy:actor.maxEnergy??actor.stats.maxEnergy,connected:actor.connected!==false,
-  world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId),action:pose?'attack':'idle',
+  world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId,projectiles),impacts:publicRecentImpacts(actor.battle,poseWorld,projectiles),action:pose?'attack':'idle',
   fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),
   haki:actor.battle.hakiRuntime?{active:actor.battle.hakiRuntime.active,eyeFX:actor.battle.hakiRuntime.eyeFX,dodgeFX:actor.battle.hakiRuntime.dodgeFX,kingFX:actor.battle.hakiRuntime.kingFX,kingOrigin:actor.battle.hakiRuntime.kingOrigin}:null,
   respawnAt:actor.diedAt==null?null:actor.diedAt+R.policy.respawnSeconds*1000,protectedUntil:actor.protectedUntil??null};

@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
+const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const W = require('../kingdom-war.js');
 const NOW = Date.parse('2026-12-05T17:10:00Z');
 const ROOT = path.resolve(__dirname, '..');
@@ -43,7 +44,13 @@ async function boot(initial = snapshot()) {
   w.requestAnimationFrame = () => 1; w.cancelAnimationFrame = () => {};
   w.HTMLElement.prototype.scrollIntoView = function () {};
   w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
-  w.HTMLCanvasElement.prototype.getContext = () => ({});
+  const surfaces = new WeakMap();
+  const surface = canvas => {
+    if (!surfaces.has(canvas)) surfaces.set(canvas, createCanvas(canvas.width, canvas.height));
+    return surfaces.get(canvas);
+  };
+  w.HTMLCanvasElement.prototype.getContext = function () { return surface(this).getContext('2d'); };
+  w.HTMLCanvasElement.prototype.toDataURL = function () { return surface(this).toDataURL('image/png'); };
   w.MareKingdomWar = W;
   w.MareKingdomWarPresentation = { create: () => ({
     name: () => 'Bastião dos Reinos', state: () => 'ready', prepare: async () => true, pause() {}
@@ -55,6 +62,8 @@ async function boot(initial = snapshot()) {
     async api() { return { ...structuredClone(state), now: initial.now + clock }; },
     async command(action, payload) { commands.push({ action, payload: structuredClone(payload) }); }
   };
+  w.eval(fs.readFileSync(path.join(ROOT, 'crew-flag.js'), 'utf8'));
+  w.eval(fs.readFileSync(path.join(ROOT, 'crew-vessel.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(ROOT, 'kingdom-war-ui.js'), 'utf8'));
   const flush = async () => { await new Promise(resolve => setImmediate(resolve)); assert.deepEqual(failures, []); };
   const click = async selector => { const element = d.querySelector(selector); assert.ok(element, selector); element.click(); await flush(); return element; };
@@ -164,4 +173,64 @@ test('automatic incoming defense shows its arrival time without presenting the f
   island.garrison = [{ ...state.roster[0], crew: 'crew-one', online: true }];
   await h.poll(state);
   assert.equal(h.d.querySelector('.war-deadline'), null, 'an installed own defender is ready to confirm, not waiting for the deadline');
+});
+
+test('choosing across roster pages keeps selections and removes an unavailable member on a hidden page', async t => {
+  const state = snapshot();
+  state.roster = Array.from({ length: 12 }, (_, i) => ({ ...state.roster[0], id: 'member-' + i, name: 'Navegante ' + i }));
+  state.me.roster = state.roster.map(p => p.id);
+  const h = await boot(state); t.after(h.close);
+  await h.click('[data-war-op="select-attack"]');
+  assert.equal(h.d.querySelectorAll('[name="war-member"]').length, 6, 'the formation fits without a scrolling roster');
+  await h.click('[name="war-member"][value="member-0"]');
+  await h.click('[data-war-op="roster-next"]');
+  await h.click('[name="war-member"][value="member-7"]');
+  state.roster[0].state = 'garrison'; state.roster[0].at = 'dawn';
+  await h.poll(state);
+  assert.equal(h.d.querySelector('[name="war-member"][value="member-7"]').checked, true);
+  assert.equal(h.d.querySelector('[data-war-selection-count]').textContent, '1/12');
+  assert.equal(h.d.querySelector('[name="war-member"][value="member-0"]'), null, 'polling must preserve the current page');
+  await h.click('[data-war-op="apply"]');
+  assert.deepEqual(h.commands[0].payload.members, ['member-7'], 'a defender on a hidden page cannot join the attack');
+});
+
+test('select all considers every roster page while leaving installed defenders unavailable', async t => {
+  const state = snapshot();
+  state.roster = Array.from({ length: 12 }, (_, i) => ({ ...state.roster[0], id: 'member-' + i, name: 'Navegante ' + i,
+    state: i === 9 ? 'garrison' : 'available', at: i === 9 ? 'dawn' : null }));
+  state.me.roster = state.roster.map(p => p.id);
+  const h = await boot(state); t.after(h.close);
+  await h.click('[data-war-op="select-attack"]');
+  await h.click('[data-war-op="select-all"]');
+  assert.equal(h.d.querySelector('[data-war-selection-count]').textContent, '11/12');
+  await h.click('[data-war-op="roster-next"]');
+  assert.equal(h.d.querySelector('[name="war-member"][value="member-9"]').disabled, true);
+  assert.equal(h.d.querySelector('[name="war-member"][value="member-11"]').checked, true);
+  await h.click('[data-war-op="apply"]');
+  assert.deepEqual(h.commands[0].payload.members, ['member-0','member-1','member-2','member-3','member-4','member-5','member-6','member-7','member-8','member-10','member-11']);
+});
+
+test('a territory update preserves other island controls and shows the owner faction as visible text', async t => {
+  const state = snapshot(), h = await boot(state); t.after(h.close);
+  const dawn = h.d.querySelector('[data-war-island="dawn"]');
+  const sixis = h.d.querySelector('[data-war-island="sixis"]');
+  Object.assign(state.islands.find(i => i.id === 'sixis'), { owner: 'crew-two', confirmed: 'crew-two' });
+  await h.poll(state);
+  assert.equal(h.d.querySelector('[data-war-island="dawn"]'), dawn, 'unrelated status changes must not replace map controls');
+  assert.equal(h.d.querySelector('[data-war-island="sixis"]'), sixis, 'ownership updates preserve the focusable island');
+  assert.match(sixis.textContent, /Guardiões/);
+  assert.match(sixis.querySelector('.war-owner-faction').textContent, /Marinha/);
+});
+
+test('island flags preserve the crew editor palette and its thirty-two-pixel grid', async t => {
+  const state = snapshot();
+  state.crews[0].flag = '3'.repeat(1024);
+  Object.assign(state.islands.find(i => i.id === 'dawn'), { owner: 'crew-one', confirmed: 'crew-one' });
+  const h = await boot(state); t.after(h.close);
+  const image = h.d.querySelector('[data-war-island="dawn"] img[data-war-crew-flag]');
+  assert.ok(image, 'territory identity must use the shared crew flag image');
+  const decoded = await loadImage(image.src);
+  assert.equal(decoded.width, 32); assert.equal(decoded.height, 32);
+  const canvas = createCanvas(32, 32), ctx = canvas.getContext('2d'); ctx.drawImage(decoded, 0, 0);
+  assert.deepEqual([...ctx.getImageData(31, 31, 1, 1).data], [181, 45, 56, 255], 'palette index 3 is carmine, not an RGBA quartet');
 });

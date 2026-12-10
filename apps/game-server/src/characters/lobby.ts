@@ -1,6 +1,6 @@
 import type {PoolClient} from 'pg';
 import type {WorldSnapshot} from '@mare/shared';
-import {readWorld} from './world.js';
+import {readWorlds} from './world.js';
 import {displayTitles} from './display-titles.js';
 import {lobbyCapacity,readLobbyChannels} from './lobby-channels.js';
 import {publicOutfit} from './peer-appearance.js';
@@ -28,8 +28,9 @@ export async function readLobby(client:PoolClient,id:string,world:WorldSnapshot|
  AND s.provider_valid_until>clock_timestamp() AND s.account_epoch=a.auth_epoch
  ORDER BY c.id LIMIT $3`,[id,world.rulesHash,limit+1,...(channel?[channel.id]:[])])).rows;
  const titles=await displayTitles(client,rows.map(row=>row.id));
- for(const row of rows.slice(0,limit)){
-  const motion=await readWorld(client,row.id);
+ const visible=rows.slice(0,limit),positions=await readWorlds(client,visible.map(row=>row.id));
+ for(const row of visible){
+  const motion=positions.get(row.id);
   // A travel committed between the roster query and the position query must not leak a hunt.
   if(motion?.mapId!=='lobby')continue;
   const displayTitle=titles.get(row.id);

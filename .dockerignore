@@ -148,6 +148,7 @@
 !fruit-runtime.cjs
 !fruit-visuals.cjs
 !fruit-lower-visuals.cjs
+!projectile-visuals.cjs
 !fruit-lower-runtime.cjs
 !fruit-summon-runtime.cjs
 

@@ -180,7 +180,7 @@ const server=http.createServer((req,res)=>{
   await verifyAdmiralNames();
   for(const viewport of headingViewports){
    await page.setViewportSize(viewport);
-   await verifyHeading({name:'boss-semanal',text:'BOSS SEMANAL',dialog:'#weeklyBossDialog',header:'#weeklyBossDialog .event-header',title:'#weeklyBossTitle',close:'#weeklyBossDialog .event-close',info:'#weeklyBossDialog .event-next-opening'});
+   await verifyHeading({name:'boss-semanal',text:'BOSS SEMANAL',dialog:'#weeklyBossDialog',header:'#weeklyBossDialog .event-header',title:'#weeklyBossTitle',close:'#weeklyBossDialog .event-close',info:'#weeklyBossDialog .event-schedule'});
   }
   await page.locator('#weeklyBossDialog .event-close').click();
   // The same real renderers cover the long title and the two independent war

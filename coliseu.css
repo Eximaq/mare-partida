@@ -100,6 +100,48 @@
 .coliseu-how { max-width:790px; margin:14px auto 0; color:#c4c7c7; font-size:13px; }
 .coliseu-how summary { cursor:pointer; text-align:center; color:#e2cb92; font-weight:700; }
 .coliseu-how p { margin:12px 0 0; }
+/* Five opponents stay together with the existing brass and black-glass HUD. */
+.coliseu-hall-overview { grid-template-columns:minmax(0,1.2fr) minmax(230px,1fr) minmax(145px,.6fr); gap:12px; padding-bottom:12px; }
+.coliseu-hall-overview :is(.coliseu-profile,.coliseu-daily,.coliseu-current-elo) { min-height:130px; }
+.coliseu-hall-overview :is(.coliseu-profile h3,.coliseu-daily h3) { min-height:28px; padding:5px 9px; font-size:11px; }
+.coliseu-hall-overview .coliseu-profile-body { padding:10px; gap:10px; }
+.coliseu-hall-overview .coliseu-profile-face { width:48px; height:55px; flex-basis:48px; }
+.coliseu-hall-overview .coliseu-player-name { font-size:18px; }
+.coliseu-hall-overview .coliseu-profile p { margin:4px 0 0; }
+.coliseu-hall-overview .coliseu-profile small { font-size:11px; }
+.coliseu-hall-overview .coliseu-current-elo { padding:10px 18px; }
+.coliseu-hall-overview .coliseu-elo-badge.is-large { width:34px; height:34px; margin:0; }
+.coliseu-hall-overview .coliseu-current-elo > .coliseu-elo { font-size:18px; }
+.coliseu-hall-overview .coliseu-kicker { display:none; }
+.coliseu-hall-overview .coliseu-progress-caption { margin-top:1px; font-size:12px; }
+.coliseu-hall-overview .coliseu-progress { margin:5px 0; height:8px; }
+.coliseu-hall-overview .coliseu-current-elo > small { font-size:11px; }
+.coliseu-hall-overview .coliseu-daily .coliseu-duel-mark { display:none; }
+.coliseu-hall-overview .coliseu-daily strong { font-size:30px; margin-top:10px; }
+.coliseu-hall-overview .coliseu-daily small { padding:4px 6px 7px; font-size:11px; }
+.coliseu-hall-overview .coliseu-rating-pending { min-height:70px; font-size:18px; }
+.coliseu-opponent-hall > header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:2px 2px 8px; }
+.coliseu-opponent-hall h3 { color:var(--coliseu-gold); font-size:18px; }
+.coliseu-opponent-hall > header > span { color:var(--coliseu-muted); font-size:12px; }
+.coliseu-hall-list { border:1px solid var(--coliseu-line); border-radius:5px; overflow:hidden; background:#101614c9; }
+.coliseu-hall-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(250px,.85fr) 92px; align-items:center; gap:16px; min-height:62px; padding:6px 12px; }
+.coliseu-hall-row + .coliseu-hall-row { border-top:1px solid #b7955233; }
+.coliseu-hall-row:nth-child(even) { background:#d9bc7010; }
+.coliseu-hall-row .coliseu-profile-face { width:42px; height:48px; flex-basis:42px; }
+.coliseu-hall-row .coliseu-player-name { font-size:17px; }
+.coliseu-hall-row .coliseu-player-details { font-size:11px; }
+.coliseu-hall-stats { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.coliseu-hall-rating { min-width:0; }
+.coliseu-hall-rating .coliseu-elo { font-size:14px; line-height:1.2; display:block; }
+.coliseu-hall-rating small { color:var(--coliseu-muted); display:block; font-size:11px; }
+.coliseu-hall-power { text-align:right; font-variant-numeric:tabular-nums; }
+.coliseu-hall-power span { display:block; color:var(--coliseu-muted); font-size:10px; }
+.coliseu-hall-power strong { color:var(--coliseu-ivory); font-size:18px; }
+.coliseu-dialog .coliseu-hall-fight { min-width:78px; min-height:42px; padding:8px 12px; color:#fff1ce; font-weight:700; border:1px solid transparent; border-image:var(--coliseu-control-selected) 12 fill / 5px / 0 stretch; background:#594023; }
+.coliseu-hall-status { padding:7px 3px; color:var(--coliseu-muted); font-size:12px; text-align:center; }
+.coliseu-hall-empty { display:flex; align-items:center; justify-content:center; gap:12px; padding:30px 12px; border:1px solid var(--coliseu-line); color:var(--coliseu-muted); }
+.coliseu-dialog[data-view=arena] .coliseu-season { min-height:64px; margin-bottom:12px; padding:8px 16px; }
+.coliseu-dialog[data-view=arena] .coliseu-how { margin-top:8px; }
 .coliseu-factions { display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:0 0 10px; }
 .coliseu-factions button { font-size:12px; padding:9px 12px; border-radius:4px; min-height:38px; }
 .coliseu-factions [aria-pressed=true] { background:linear-gradient(#483e25,#2b281b); border-color:#d7ba69; color:#ffebae; box-shadow:inset 0 -2px #c7a050; }
@@ -357,5 +399,56 @@ body.coliseu-presentation-open { overflow:hidden; }
   .coliseu-season-copy:before { width:40px; height:40px; }
   .coliseu-season-clock time { font-size:24px; }
   .coliseu-dialog :is(button,summary,a) { scroll-margin-top:72px; }
+}
+@media(min-width:661px) and (max-width:920px){
+  .coliseu-hall-overview { grid-template-columns:minmax(0,1fr) minmax(190px,.9fr) 138px; gap:8px; }
+  .coliseu-hall-overview .coliseu-current-elo { grid-column:auto; grid-row:auto; }
+  .coliseu-hall-overview .coliseu-daily { display:flex; padding-bottom:0; }
+  .coliseu-hall-row { grid-template-columns:minmax(0,1fr) minmax(210px,.8fr) 82px; gap:10px; padding-inline:9px; }
+}
+@media(max-width:660px){
+  .coliseu-dialog[data-view=arena] .coliseu-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+  .coliseu-dialog[data-view=arena] .coliseu-tabs [role=tab] { font-size:11px; padding:7px 3px; }
+  .coliseu-dialog[data-view=arena] .coliseu-season { min-height:55px; padding:7px 10px; margin-bottom:8px; }
+  .coliseu-dialog[data-view=arena] .coliseu-season-copy strong { font-size:13px; }
+  .coliseu-dialog[data-view=arena] .coliseu-season-clock time { font-size:19px; }
+  .coliseu-hall-overview { grid-template-columns:minmax(0,1fr) 95px; gap:6px; padding-bottom:9px; }
+  .coliseu-hall-overview :is(.coliseu-profile,.coliseu-daily,.coliseu-current-elo) { min-height:0; }
+  .coliseu-hall-overview .coliseu-profile h3 { display:none; }
+  .coliseu-hall-overview .coliseu-profile-body { gap:7px; padding:6px; }
+  .coliseu-hall-overview .coliseu-profile-face { flex-basis:39px; width:39px; height:46px; }
+  .coliseu-hall-overview .coliseu-player-name { font-size:15px; }
+  .coliseu-hall-overview .coliseu-player-details { font-size:10px; }
+  .coliseu-hall-overview .coliseu-profile p { font-size:11px; margin:2px 0; }
+  .coliseu-hall-overview .coliseu-profile-body > div > small { font-size:10px; }
+  .coliseu-hall-overview .coliseu-daily { grid-column:2; grid-row:1; display:flex; flex-direction:column; justify-content:center; padding:5px; gap:0; }
+  .coliseu-hall-overview .coliseu-daily h3 { width:auto; padding:0; font-size:10px; min-height:0; text-align:center; }
+  .coliseu-hall-overview .coliseu-daily strong { margin:2px 0; font-size:23px; }
+  .coliseu-hall-overview .coliseu-daily small { padding:0; text-align:center; font-size:9px; }
+  .coliseu-hall-overview .coliseu-current-elo { grid-column:1/-1; grid-row:2; width:100%; padding:7px 14px; display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:1px 7px; text-align:left; }
+  .coliseu-hall-overview .coliseu-current-elo:before { border-image-width:13px; }
+  .coliseu-hall-overview .coliseu-elo-badge.is-large { grid-column:1; grid-row:1/4; }
+  .coliseu-hall-overview .coliseu-current-elo > .coliseu-elo { grid-column:2; grid-row:1; font-size:14px; }
+  .coliseu-hall-overview .coliseu-progress-caption { grid-column:3; grid-row:1; font-size:10px; white-space:nowrap; }
+  .coliseu-hall-overview .coliseu-progress { grid-column:2/4; grid-row:2; width:100%; max-width:none; margin:3px 0; }
+  .coliseu-hall-overview .coliseu-current-elo > small { grid-column:2/4; grid-row:3; font-size:9px; }
+  .coliseu-hall-overview .coliseu-result-pending { grid-column:1/-1; margin:2px 0; font-size:10px; }
+  .coliseu-opponent-hall > header { gap:6px; padding-bottom:6px; }
+  .coliseu-opponent-hall h3 { font-size:16px; }
+  .coliseu-opponent-hall > header > span { font-size:10px; }
+  .coliseu-hall-row { grid-template-columns:minmax(0,1fr) 65px; min-height:73px; gap:3px 8px; padding:5px 8px; }
+  .coliseu-hall-row .coliseu-player-identity { grid-column:1; grid-row:1; gap:7px; }
+  .coliseu-hall-row .coliseu-profile-face { flex-basis:35px; width:35px; height:40px; }
+  .coliseu-hall-row .coliseu-player-name { font-size:14px; }
+  .coliseu-hall-row .coliseu-player-details { font-size:10px; }
+  .coliseu-hall-stats { grid-column:1; grid-row:2; gap:8px; }
+  .coliseu-hall-rating .coliseu-elo { font-size:11px; }
+  .coliseu-hall-rating small { display:none; }
+  .coliseu-hall-power span { display:inline; margin-right:4px; font-size:9px; }
+  .coliseu-hall-power strong { font-size:12px; }
+  .coliseu-dialog .coliseu-hall-fight { grid-column:2; grid-row:1/3; min-width:0; min-height:40px; padding:8px 5px; font-size:12px; }
+  .coliseu-dialog[data-view=arena] .coliseu-score-rules { gap:4px 9px; padding:7px 0; font-size:10px; }
+  .coliseu-dialog[data-view=arena] .coliseu-score-rules b { font-size:12px; }
+  .coliseu-hall-empty { flex-direction:column; text-align:center; }
 }
 @media(prefers-reduced-motion:reduce){ .coliseu-search-spinner { animation:none; } }

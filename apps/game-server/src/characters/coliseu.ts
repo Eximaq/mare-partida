@@ -1,6 +1,6 @@
 import type {PoolClient} from 'pg';
 import {createRequire} from 'node:module';
-import {randomInt,randomUUID} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import {coliseuPayloadSchema,type CharacterCommand,type CharacterState} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {readBattle} from './battle.js';
@@ -14,6 +14,7 @@ const require=createRequire(import.meta.url);
 const R=require('../../../../coliseu-rules.js'),C=require('../../../../coliseu-combat.cjs');
 const H=require('../../../../hierarchy-system.js');
 const appearance=require('../../../../character-appearance.js');
+const emptyHallTtlMs=30000;
 type Command=Extract<CharacterCommand,{action:'coliseu.execute'}>;
 type Faction='all'|'pirate'|'marine'|'revolutionary'|'government';
 const supported=new WeakSet<PoolClient>();
@@ -92,17 +93,25 @@ export async function chooseColiseuOpponent(self:any,loadPage:(offset:number,lim
  }
  return R.chooseOpponent(self,candidates,options);
 }
-async function challenge(c:PoolClient,id:string,input:Command,state:CharacterState){
- const {now,season,day}=await context(c);
- if(!season.open)throw new AuthFault(409,'coliseu_season_not_started');
- if(await active(c,id,now))throw new AuthFault(409,'coliseu_match_in_progress');
- const daily=(await c.query('SELECT used FROM mare_game.coliseu_daily WHERE character_id=$1 AND day=$2',[id,day.key])).rows[0]?.used??0;
- if(daily>=R.policy.dailyChallenges)throw new AuthFault(409,'coliseu_daily_limit');
- const battle=await readBattle(c,id),world=await readWorld(c,id,now);
- if(!battle||!world||world.mapId!=='lobby'||battle.area!==null||battle.hp<=0||battle.partyInstanceId||battle.weeklyBossInstanceId||battle.godValleyInstanceId||battle.prison||battle.dungeon)
-  throw new AuthFault(409,'coliseu_return_to_port');
- const own=await entry(c,id,season.id),who=await identity(c,id),mine=frozenFighter(who,await readPublicProfileInputs(c,id),own.points);
- if(!mine)throw new AuthFault(409,'coliseu_fighter_unavailable');
+export async function chooseColiseuHall(self:any,loadPage:(offset:number,limit:number)=>Promise<{candidates:any[];hasMore:boolean}>,options:any={}){
+ const candidates:any[]=[],recent=new Set(options.recentIds??[]);
+ for(let offset=0;offset<256;offset+=64){
+  const page=await loadPage(offset,64);candidates.push(...page.candidates);
+  const hall=R.opponentHall(self,candidates,options);
+  if(hall.length===5&&hall.every((p:any)=>!recent.has(p.id)&&Math.abs(p.points-self.points)<=R.policy.preferredEloGap&&Math.max(p.power/self.power,self.power/p.power)<=R.policy.preferredPowerRatio))return hall;
+  if(!page.hasMore)break;
+ }
+ return R.opponentHall(self,candidates,options);
+}
+async function loadCandidates(c:PoolClient,rows:any[]){
+ const candidates:any[]=[];
+ for(let n=0;n<rows.length;n+=4){
+  const group=rows.slice(n,n+4),loaded=await readPublicProfileInputsBatch(c,group.map(r=>r.id));
+  for(const row of group){const fighter=frozenFighter(row,loaded.get(row.id),row.points);if(fighter)candidates.push({...fighter.public,accountId:row.account_id,fighter});}
+ }
+ return candidates;
+}
+async function issueHall(c:PoolClient,id:string,mine:any,seasonId:string){
  const rows=(await c.query(`SELECT ch.id,ch.account_id,ch.name,ch.class_id,ch.faction_id,p.level,coalesce(h.tier,1) hierarchy_tier,
   coalesce(e.points,0)::float8 points FROM mare_game.characters ch
   JOIN mare_game.character_progression p ON p.character_id=ch.id
@@ -111,17 +120,68 @@ async function challenge(c:PoolClient,id:string,input:Command,state:CharacterSta
   LEFT JOIN mare_game.character_hierarchy h ON h.character_id=ch.id
   LEFT JOIN mare_game.coliseu_entries e ON e.character_id=ch.id AND e.season_id=$3
   WHERE ch.id<>$1 AND ch.account_id<>$2 AND abs(coalesce(e.points,0)-$4::bigint)<=$6
-  ORDER BY abs(coalesce(e.points,0)-$4::bigint),abs(p.level-$5),ch.id LIMIT 256`,[id,who.account_id,season.id,own.points,state.level,R.policy.maxEloGap])).rows;
+  ORDER BY abs(coalesce(e.points,0)-$4::bigint),abs(p.level-$5),ch.id LIMIT 256`,[id,mine.who.account_id,seasonId,mine.public.points,mine.public.level,R.policy.maxEloGap])).rows;
  const recent=(await c.query('SELECT defender_id FROM mare_game.coliseu_matches WHERE challenger_id=$1 ORDER BY created_at DESC,id DESC LIMIT 3',[id])).rows.map(r=>r.defender_id);
- const selected=await chooseColiseuOpponent({...mine.public,accountId:who.account_id},async(offset,limit)=>{
-  const page=rows.slice(offset,offset+limit),candidates:any[]=[];
-  for(let n=0;n<page.length;n+=4){
-   const group=page.slice(n,n+4),loaded=await readPublicProfileInputsBatch(c,group.map(r=>r.id));
-   for(const row of group){const fighter=frozenFighter(row,loaded.get(row.id),row.points);if(fighter)candidates.push({...fighter.public,accountId:row.account_id,fighter});}
-  }
-  return {candidates,hasMore:offset+limit<rows.length};
- },{recentIds:recent,random:()=>randomInt(0,4294967296)/4294967296});
- if(!selected)throw new AuthFault(409,'coliseu_no_opponent');
+ return chooseColiseuHall({...mine.public,accountId:mine.who.account_id},async(offset,limit)=>({
+  candidates:await loadCandidates(c,rows.slice(offset,offset+limit)),hasMore:offset+limit<rows.length,
+ }),{recentIds:recent});
+}
+async function storedHall(c:PoolClient,id:string){
+ return (await c.query('SELECT id,season_id,day::text AS "day",attempt,opponent_ids,created_at FROM mare_game.coliseu_opponent_halls WHERE character_id=$1',[id])).rows[0];
+}
+function currentHall(hall:any,seasonId:string,day:string,used:number){
+ return !!hall&&hall.season_id===seasonId&&hall.day===day&&hall.attempt===used;
+}
+async function hallCandidates(c:PoolClient,ids:string[],seasonId:string){
+ if(!ids.length)return [];
+ const rows=(await c.query(`SELECT ch.id,ch.account_id,ch.name,ch.class_id,ch.faction_id,p.level,coalesce(h.tier,1) hierarchy_tier,
+  coalesce(e.points,0)::float8 points FROM mare_game.characters ch JOIN mare_game.character_progression p ON p.character_id=ch.id
+  LEFT JOIN mare_game.character_hierarchy h ON h.character_id=ch.id
+  LEFT JOIN mare_game.coliseu_entries e ON e.character_id=ch.id AND e.season_id=$2
+  WHERE ch.id=ANY($1::uuid[])`,[ids,seasonId])).rows;
+ const loaded=new Map((await loadCandidates(c,rows)).map(p=>[p.id,p]));
+ return ids.flatMap(id=>loaded.has(id)?[loaded.get(id)]:[]);
+}
+function compatible(mine:any,other:any){
+ return R.opponentHall({...mine.public,accountId:mine.who.account_id},[other]).length===1;
+}
+async function readHall(c:PoolClient,id:string,mine:any,seasonId:string,day:string,used:number,now:Date){
+ let hall=await storedHall(c,id),candidates:any[]=[];
+ const current=currentHall(hall,seasonId,day,used);
+ // Empty populations must not scan up to 256 builds and rewrite a hall on
+ // every HUD poll. Day, season and attempt changes bypass this short cache.
+ if(current&&!hall.opponent_ids.length&&now.getTime()-hall.created_at.getTime()<emptyHallTtlMs)
+  return {hall:{id:hall.id},opponents:[]};
+ if(current)candidates=await hallCandidates(c,hall.opponent_ids,seasonId);
+ if(!current||!candidates.some(p=>compatible(mine,p))){
+  candidates=await issueHall(c,id,mine,seasonId);
+  // Reads already hold the character command lock. Preserve every offered ID
+  // while any rival is eligible; renew only an exhausted/unusable selection.
+  hall={id:randomUUID(),season_id:seasonId,day,attempt:used,opponent_ids:candidates.map(p=>p.id)};
+  await c.query(`INSERT INTO mare_game.coliseu_opponent_halls(character_id,id,season_id,day,attempt,opponent_ids,created_at)
+   VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(character_id) DO UPDATE SET id=EXCLUDED.id,season_id=EXCLUDED.season_id,
+   day=EXCLUDED.day,attempt=EXCLUDED.attempt,opponent_ids=EXCLUDED.opponent_ids,created_at=EXCLUDED.created_at`,[id,hall.id,seasonId,day,used,hall.opponent_ids,now]);
+ }
+ return {hall:{id:hall.id},opponents:candidates.map(p=>({...p.fighter.public,available:compatible(mine,p)}))};
+}
+async function challenge(c:PoolClient,id:string,input:Command,_state:CharacterState){
+ if(input.payload.op!=='challenge')throw new AuthFault(400,'invalid_request');
+ const {now,season,day}=await context(c);
+ if(!season.open)throw new AuthFault(409,'coliseu_season_not_started');
+ if(await active(c,id,now))throw new AuthFault(409,'coliseu_match_in_progress');
+ const daily=(await c.query('SELECT used FROM mare_game.coliseu_daily WHERE character_id=$1 AND day=$2',[id,day.key])).rows[0]?.used??0;
+ if(daily>=R.policy.dailyChallenges)throw new AuthFault(409,'coliseu_daily_limit');
+ const battle=await readBattle(c,id),world=await readWorld(c,id,now);
+ if(!battle||!world||world.mapId!=='lobby'||battle.area!==null||battle.hp<=0||battle.partyInstanceId||battle.weeklyBossInstanceId||battle.godValleyInstanceId||battle.prison||battle.dungeon)
+  throw new AuthFault(409,'coliseu_return_to_port');
+ const hall=await storedHall(c,id);
+ if(!currentHall(hall,season.id,day.key,daily)||hall.id!==input.payload.hallId)throw new AuthFault(409,'coliseu_hall_changed');
+ if(!hall.opponent_ids.length)throw new AuthFault(409,'coliseu_no_opponent');
+ if(!hall.opponent_ids.includes(input.payload.opponentId))throw new AuthFault(409,'coliseu_opponent_unavailable');
+ const own=await entry(c,id,season.id),who=await identity(c,id),mine=frozenFighter(who,await readPublicProfileInputs(c,id),own.points);
+ if(!mine)throw new AuthFault(409,'coliseu_fighter_unavailable');
+ const selected=(await hallCandidates(c,[input.payload.opponentId],season.id))[0];
+ if(!selected||!compatible(mine,selected))throw new AuthFault(409,'coliseu_opponent_unavailable');
  const other=selected.fighter,matchId=randomUUID();
  const replay=C.simulate(id,other.who.id,{[id]:mine.combat,[other.who.id]:other.combat},{startedAt:now.getTime(),project:projectColiseuActor});
  const score=R.applyScore(own.points,replay.result,other.public.points),endsAt=new Date(now.getTime()+replay.durationMs);
@@ -166,7 +226,7 @@ export async function executeColiseu(c:PoolClient,id:string,input:Command,state:
 export async function readColiseu(c:PoolClient,id:string,faction:Faction='all'){
  if(!['all','pirate','marine','revolutionary','government'].includes(faction))throw new AuthFault(400,'invalid_request');
  const {now,season,day}=await context(c),who=await identity(c,id),own=await entry(c,id,season.id);
- const loaded=await readPublicProfileInputs(c,id),self={...profile(who,loaded,own.points),wins:own.wins,losses:own.losses,draws:own.draws};
+ const loaded=await readPublicProfileInputs(c,id),mine=frozenFighter(who,loaded,own.points),self={...(mine?.public??profile(who,loaded,own.points)),wins:own.wins,losses:own.losses,draws:own.draws};
  const position=(await c.query(`SELECT position FROM (SELECT character_id,row_number() OVER(ORDER BY points DESC,wins DESC,updated_at,character_id)::int position
   FROM mare_game.coliseu_entries WHERE season_id=$1 AND wins+losses+draws>0) ranks WHERE character_id=$2`,[season.id,id])).rows[0]?.position??null;
  const rows=(await c.query(`SELECT e.*,e.points::float8 rating,ch.name,ch.class_id,ch.faction_id,p.level,coalesce(h.tier,1) hierarchy_tier,
@@ -188,9 +248,10 @@ export async function readColiseu(c:PoolClient,id:string,faction:Faction='all'){
   claimed:!!row.claimed_at,claimedAt:row.claimed_at?.toISOString()??null,skinPending:row.skin_pending??false}));
  const activeMatch=await active(c,id,now),battle=await readBattle(c,id),world=await readWorld(c,id,now);
  const atPort=!!battle&&world?.mapId==='lobby'&&battle.area===null&&battle.hp>0&&!battle.partyInstanceId&&!battle.weeklyBossInstanceId&&!battle.godValleyInstanceId&&!battle.prison&&!battle.dungeon;
- const blockedReason=!season.open?'coliseu_season_not_started':activeMatch?'coliseu_match_in_progress':used>=10?'coliseu_daily_limit':!atPort?'coliseu_return_to_port':null;
+ const offers=mine&&season.open?await readHall(c,id,mine,season.id,day.key,used,now):{hall:null,opponents:[]};
+ const blockedReason=!season.open?'coliseu_season_not_started':activeMatch?'coliseu_match_in_progress':used>=10?'coliseu_daily_limit':!atPort?'coliseu_return_to_port':!mine?'coliseu_fighter_unavailable':!offers.opponents.some(p=>p.available)?'coliseu_no_opponent':null;
  return {serverNow:now.toISOString(),season,self:{...self,position,lastMatchId:history[0]?.id??null},daily:{limit:10,used,remaining:10-used,resetsAt:day.resetsAt},
-  ranking,history,rewards:R.rewards,pendingRewards:rewardHistory.filter(row=>!row.claimed),rewardHistory,activeMatch,canChallenge:blockedReason===null,challengeBlockedReason:blockedReason,policy:R.policy};
+  ...offers,ranking,history,rewards:R.rewards,pendingRewards:rewardHistory.filter(row=>!row.claimed),rewardHistory,activeMatch,canChallenge:blockedReason===null,challengeBlockedReason:blockedReason,policy:R.policy};
 }
 export async function readColiseuReplay(c:PoolClient,id:string,matchId:string){
  if(!await coliseuAvailable(c))throw new AuthFault(503,'coliseu_unavailable');

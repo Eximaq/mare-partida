@@ -67,7 +67,7 @@
       &&Array.isArray(p.actions)&&p.actions.length>=1&&p.actions.length<=256&&p.actions.every(validProfessionDailyAction);
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
     if(action==='coliseu.execute'){
-      if(p.op==='challenge')return keys==='op';
+      if(p.op==='challenge')return keys==='hallId,op,opponentId'&&socialId(p.hallId)&&socialId(p.opponentId);
       return p.op==='claim'&&keys==='op,seasonId'&&typeof p.seasonId==='string'&&/^coliseu-[1-9][0-9]{0,6}$/.test(p.seasonId);
     }
     if(action==='godValley.execute'){
