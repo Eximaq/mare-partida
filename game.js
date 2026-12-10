@@ -19,7 +19,7 @@
   } else {
     void loading?.prepare();
   }
-  let onlineWorldFrame=null,onlineMoveKeys='',onlineNextMove=0,onlineMoveWorking=false;
+  let onlineWorldFrame=null,onlineMoveKeys='',onlineNextMove=0,onlineMoveWorking=false,onlinePvpMovement=null;
   let onlineUI=null,onlineAttackWorking=false,onlineEncounterId=null,onlineInventoryStamp=null,inventoryProjection=null,inventoryViewKey=null;
   const classCombat=MareCombatRegistry.create({sprites:MareFactionSprites,animation:MareCombatAnimation,loadVisuals:false});
   const DEV_ACTIVE=!ONLINE_GAME&&MareDev.active(location.search);
@@ -339,7 +339,8 @@
   }
   function walkTo(point,action=null){
     if(ONLINE_GAME?.data?.online.world){
-      if(!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return false;
+      if(!ONLINE_GAME.controlled||(ONLINE_GAME.busy||ONLINE_GAME.pending)&&!onlinePvpMovementContext())return false;
+      if(onlinePvpMovementContext()){onlineMoveKeys='';onlineNextMove=0;}
       lobbyAction=action;lobbyDestination=point;void onlineWorldCommand('world.move',{x:point.x,y:point.y});return true;
     }
     const path=navigator().path(world.hero,point);
@@ -2367,12 +2368,51 @@
     scene='hunt';game.area='beach';autoPlay=true;autoSkills=false;lobbyDestination=null;lobbyAction=null;travelPath=[];onlineEncounterId=null;
     initializeSession();prepareRegion('beach');applySceneHudLayout();setAreaLabels();syncOnlineGame();closePanel();
   }
+  function onlinePvpMovementContext(){
+    const data=ONLINE_GAME?.data,online=data?.online,id=data?.character?.id,battle=online?.battle;
+    if(!ONLINE_GAME?.available||!ONLINE_GAME.controlled||document.hidden||session?.genie||!id||!(battle?.hp>0)||battle.respawn>0)return null;
+    if(isDuelCombat()){
+      const arena=online.duel?.arena;
+      return arena?.selfId===id&&arena.id===battle.duelInstanceId&&arena.phase==='active'?'duel:'+id+':'+arena.id:null;
+    }
+    if(isGodValleyCombat()){
+      const valley=online.godValley,arena=valley?.arena;
+      return online.world?.mapId==='good-valley'&&arena?.id===battle.godValleyInstanceId&&valley.event?.status==='active'
+        ?'valley:'+id+':'+arena.id:null;
+    }
+    return null;
+  }
+  function flushOnlinePvpMovement(){
+    if(!onlinePvpMovement)return;
+    if(onlinePvpMovement.context!==onlinePvpMovementContext()){onlinePvpMovement=null;return;}
+    if(onlineMoveWorking||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
+    const move=onlinePvpMovement;onlinePvpMovement=null;
+    return sendOnlineWorldCommand(move.action,move.payload,move.close,move);
+  }
   async function onlineWorldCommand(action,payload={},close=false){
+    if(isOnlinePvpCombat()&&(action==='world.move'||action==='world.stop')){
+      const context=onlinePvpMovementContext();if(!context){onlinePvpMovement=null;return;}
+      // Only the most recent movement intent waits. The session creates its
+      // request ID and expected version after the previous receipt arrives.
+      onlinePvpMovement={context,action,payload:{...payload},close,retry:0};
+      return flushOnlinePvpMovement();
+    }
     if(onlineMoveWorking||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending)return;
+    return sendOnlineWorldCommand(action,payload,close);
+  }
+  async function sendOnlineWorldCommand(action,payload,close,movement=null){
     onlineMoveWorking=true;
     try{await ONLINE_GAME.command(action,payload);if(close)closePanel();}
-    catch(error){lobbyAction=null;lobbyDestination=null;onlineUI?.error(error);}
-    finally{onlineMoveWorking=false;}
+    catch(error){
+      // The session has already reloaded the conflicting version. Retry a
+      // still-valid movement once, with a fresh receipt; newer input wins.
+      if(error.code==='state_version_conflict'&&movement?.retry===0&&movement.context===onlinePvpMovementContext()){
+        if(!onlinePvpMovement)onlinePvpMovement={...movement,retry:1};
+        return;
+      }
+      if(!onlinePvpMovement){lobbyAction=null;lobbyDestination=null;}onlineUI?.error(error);
+    }
+    finally{onlineMoveWorking=false;void flushOnlinePvpMovement();}
   }
   function syncOnlineWorld(){
     const w=ONLINE_GAME.data?.online.world;if(!w)return;
@@ -2406,17 +2446,19 @@
     const sampledAt=performance.now(),visual=onlineWorldFrame.presentation.sample(sampledAt);
     Object.assign(world.hero,{x:visual.x,y:visual.y,direction:visual.direction,walking:visual.moving?.2:0,onlineSampledAt:sampledAt});
     if(visual.direction==='left')world.hero.facing=-1;if(visual.direction==='right')world.hero.facing=1;
-    if(!ONLINE_GAME.controlled){keys.clear();lobbyAction=null;return;}
-    if(actionLocked()){onlineMoveKeys='';onlineNextMove=0;return;}
+    if(!ONLINE_GAME.controlled){keys.clear();lobbyAction=null;onlinePvpMovement=null;return;}
+    const pvpMovement=!!onlinePvpMovementContext();
+    if(actionLocked()&&!pvpMovement){onlineMoveKeys='';onlineNextMove=0;return;}
     const dx=currentPanel?0:Number(keys.has('arrowright'))-Number(keys.has('arrowleft'));
     const dy=currentPanel?0:Number(keys.has('arrowdown'))-Number(keys.has('arrowup'));
     const signature=dx+','+dy,now=performance.now();
-    if(!ONLINE_GAME.busy&&!ONLINE_GAME.pending&&!onlineMoveWorking&&(signature!==onlineMoveKeys||(dx||dy)&&now>=onlineNextMove)){
+    if((pvpMovement||!ONLINE_GAME.busy&&!ONLINE_GAME.pending&&!onlineMoveWorking)&&(signature!==onlineMoveKeys||(dx||dy)&&now>=onlineNextMove)){
       const previous=onlineMoveKeys;onlineMoveKeys=signature;onlineNextMove=now+2200;
       if(dx||dy){lobbyAction=null;lobbyDestination=null;const actor=session.genie||pose,target={x:actor.x,y:actor.y},length=Math.hypot(dx,dy),distance=getDerived().moveSpeed*2.5;
         navigator().move(target,dx/length*distance,dy/length*distance);if(Math.hypot(target.x-actor.x,target.y-actor.y)>1)void onlineWorldCommand(session.genie?'fruit.move':'world.move',target);
       }else if(previous&&previous!=='0,0')void onlineWorldCommand(session.genie?'fruit.move':'world.stop',session.genie?{x:session.genie.x,y:session.genie.y}:{});
     }
+    void flushOnlinePvpMovement();
     if(pose.moving||!lobbyAction||!lobbyDestination)return;
     const action=lobbyAction,destination=lobbyDestination;
     if(distance(pose,destination)<5){
@@ -2702,6 +2744,7 @@
     return JSON.stringify([currentPanel,repairCondition,potionState&&game.hp>=potionState.maxHP,potionState&&game.energy>=potionState.maxEnergy,ONLINE_GAME.busy,!!ONLINE_GAME.pending,ONLINE_GAME.controlled,ONLINE_GAME.available])+revision;
   }
   function syncOnlineGame(){
+    void flushOnlinePvpMovement();
     if(!game||!session||!ONLINE_GAME.data)return;
     const c=ONLINE_GAME.data.online.combat;
     if(onlineProjectionSnapshot!==ONLINE_GAME.data){
@@ -3046,7 +3089,7 @@
         tracker.setAttribute('aria-label','XP por hora '+(telemetry.rate===null?'calculando':fmt(telemetry.rate))+'; tempo de caçada '+telemetry.duration+'; XP obtido '+fmt(telemetry.earned));
       }
     }
-    updateHuntHUD();updateHakiHUD();if(!ONLINE_GAME&&currentPanel==='contracts')refreshContractsBoard();if(!ONLINE_GAME&&currentPanel==='inventory')refreshInventoryComparison();if(currentPanel==='haki')MareHakiUI.refresh($('dialogBody'),game,session.haki,{inHunt:scene==='hunt',alive:game.hp>0&&session.respawn<=0,defs:itemDefs});game=observeAchievements();updateNotifications();if(!ONLINE_GAME&&characterTab==='achievements'&&currentPanel==='character')MareTalentUI.refreshAchievements($('dialogBody'),game);updateTalentResource();if(currentPanel==='forge'&&forgeUI.tab==='fusion'&&forgeFusionStamp!==fusionInventoryStamp())renderPanel();let derived=getDerived(),c=classes[game.classId];$('heroLevel').textContent=game.level;$('heroClass').textContent=c.name.toUpperCase();configureFactionVisual();$('heroName').textContent=game.name;$('heroPower').textContent=fmt(derived.power);$('hpText').textContent=fmt(game.hp)+' / '+fmt(derived.maxHP);$('energyText').textContent=fmt(game.energy)+' / '+fmt(derived.maxEnergy);$('xpText').textContent=fmt(game.xp)+' / '+fmt(xpNeeded(game.level));bar('hpFill',game.hp,derived.maxHP);bar('energyFill',game.energy,derived.maxEnergy);bar('xpFill',game.xp,xpNeeded(game.level));$('goldAmount').textContent=fmt(game.gold);$('statAttack').textContent=fmt(derived.attack);$('statDefense').textContent=fmt(derived.defense);$('statCrit').textContent=Math.round(derived.crit*100)+'%';$('statSpeed').textContent=derived.speed.toFixed(2)+'/s';$('sessionTimer').textContent=telemetry.duration;$('killsCount').textContent=fmt(game.stats.kills);$('bossCount').textContent=fmt(game.stats.boss);$('goldEarned').textContent=fmt(telemetry.gold);$('damageTotal').textContent=fmt(game.stats.damage);$('expeditionState').textContent=scene==='lobby'?'NO PORTO':scene==='battlefield'?(isGodValleyCombat()?'PVP DE FACÇÕES':'EXPLORANDO'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇANDO':'EM PAUSA';$('potionCount').textContent=game.potions;const manaStock=game.manaPotions||0;$('manaPotionCount').textContent=manaStock;syncPotionHUD();$('autoLabel').textContent=autoPlay?'ATIVADA':'PAUSADA';$('autoToggle').classList.toggle('active',autoPlay);$('autoToggle').disabled=scene!=='hunt';$('autoToggle').classList.toggle('hidden',scene!=='hunt');$('combatState').innerHTML='<i class="pulse-dot '+(autoPlay?'':'paused')+'"></i>'+(scene==='lobby'?'PORTO SEGURO':scene==='battlefield'?'GOD VALLEY':session.respawn>0?'RENASCENDO':autoPlay?'CAÇADA AUTOMÁTICA':'CAÇADA PAUSADA');$('targetHint').textContent=scene==='lobby'?'NPCS · MISSÕES · FORJA · EXPEDIÇÕES':scene==='battlefield'?(isGodValleyCombat()?'PVP DE FACÇÕES · SELECIONE UM INIMIGO':'QUATRO BASES · PRAÇA CENTRAL · ROTAS LATERAIS'):world.target?.alive?'ALVO: '+monsterName(world.target).toUpperCase():'PROCURANDO ALVO...';
+    updateHuntHUD();updateHakiHUD();if(!ONLINE_GAME&&currentPanel==='contracts')refreshContractsBoard();if(!ONLINE_GAME&&currentPanel==='inventory')refreshInventoryComparison();if(currentPanel==='haki')MareHakiUI.refresh($('dialogBody'),game,session.haki,{inHunt:scene==='hunt',alive:game.hp>0&&session.respawn<=0,defs:itemDefs});game=observeAchievements();updateNotifications();if(!ONLINE_GAME&&characterTab==='achievements'&&currentPanel==='character')MareTalentUI.refreshAchievements($('dialogBody'),game);updateTalentResource();if(currentPanel==='forge'&&forgeUI.tab==='fusion'&&forgeFusionStamp!==fusionInventoryStamp())renderPanel();let derived=getDerived(),c=classes[game.classId];$('heroLevel').textContent=game.level;$('heroClass').textContent=c.name.toUpperCase();configureFactionVisual();$('heroName').textContent=game.name;$('heroPower').textContent=fmt(derived.power);$('hpText').textContent=fmt(game.hp)+' / '+fmt(derived.maxHP);$('energyText').textContent=fmt(game.energy)+' / '+fmt(derived.maxEnergy);$('xpText').textContent=fmt(game.xp)+' / '+fmt(xpNeeded(game.level));bar('hpFill',game.hp,derived.maxHP);bar('energyFill',game.energy,derived.maxEnergy);bar('xpFill',game.xp,xpNeeded(game.level));$('goldAmount').textContent=fmt(game.gold);$('statAttack').textContent=fmt(derived.attack);$('statDefense').textContent=fmt(derived.defense);$('statCrit').textContent=Math.round(derived.crit*100)+'%';$('statSpeed').textContent=derived.speed.toFixed(2)+'/s';$('sessionTimer').textContent=telemetry.duration;$('killsCount').textContent=fmt(game.stats.kills);$('bossCount').textContent=fmt(game.stats.boss);$('goldEarned').textContent=fmt(telemetry.gold);$('damageTotal').textContent=fmt(game.stats.damage);$('expeditionState').textContent=scene==='lobby'?'NO PORTO':scene==='battlefield'?(isDuelCombat()?'DUELO MANUAL':isGodValleyCombat()?'PVP DE FACÇÕES':'EXPLORANDO'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇANDO':'EM PAUSA';$('potionCount').textContent=game.potions;const manaStock=game.manaPotions||0;$('manaPotionCount').textContent=manaStock;syncPotionHUD();$('autoLabel').textContent=autoPlay?'ATIVADA':'PAUSADA';$('autoToggle').classList.toggle('active',autoPlay);$('autoToggle').disabled=scene!=='hunt';$('autoToggle').classList.toggle('hidden',scene!=='hunt');$('combatState').innerHTML='<i class="pulse-dot '+(autoPlay?'':'paused')+'"></i>'+(scene==='lobby'?'PORTO SEGURO':scene==='battlefield'?(isDuelCombat()?'DUELO MANUAL':'GOD VALLEY'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇADA AUTOMÁTICA':'CAÇADA PAUSADA');$('targetHint').textContent=scene==='lobby'?'NPCS · MISSÕES · FORJA · EXPEDIÇÕES':scene==='battlefield'?(isDuelCombat()?'DUELO · ATAQUES MANUAIS':isGodValleyCombat()?'PVP DE FACÇÕES · SELECIONE UM INIMIGO':'QUATRO BASES · PRAÇA CENTRAL · ROTAS LATERAIS'):world.target?.alive?'ALVO: '+monsterName(world.target).toUpperCase():'PROCURANDO ALVO...';
     const hasTarget=(scene==='hunt'||isOnlinePvpCombat())&&world.target?.alive;
     $('targetHud').classList.toggle('hidden',!hasTarget);
     if(scene==='hunt'||isOnlinePvpCombat()){
@@ -6842,10 +6885,10 @@ function applySceneHudLayout(){
   });
   globalThis.GameDuel?.configure({drawPortrait:drawContactPortrait,releaseKeys:()=>keys.clear(),attack:()=>manualDuelAttack()});
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-  window.addEventListener('blur',()=>keys.clear());
+  window.addEventListener('blur',()=>{keys.clear();onlinePvpMovement=null;});
   let hiddenAt=0;
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){keys.clear();if(!ONLINE_GAME)hiddenAt=Date.now();saveGame();}
+    if(document.hidden){keys.clear();onlinePvpMovement=null;if(!ONLINE_GAME)hiddenAt=Date.now();saveGame();}
     else {if(hiddenAt&&game&&session){const seconds=Math.min(45,(Date.now()-hiddenAt)/1000);for(let left=seconds;left>0;left-=.06)tick(Math.min(.06,left));hiddenAt=0;}lastTime=performance.now();updateUI();}
   });
   window.addEventListener('beforeunload',()=>saveGame());

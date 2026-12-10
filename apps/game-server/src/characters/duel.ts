@@ -14,6 +14,7 @@ import {hakiView} from './haki.js';
 import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
+import {chroniclesMembership} from './chronicles-store.js';
 import {partition,type SimulationPartition} from '../simulation-partition.js';
 
 const require=createRequire(import.meta.url),E=require('../../../../world-battle.cjs');
@@ -98,8 +99,10 @@ async function lockPeople(c:PoolClient,rows:any[],lockAuth=true){
 }
 async function eligible(c:PoolClient,id:string,allowedMatch?:string){
  const member=await mine(c,id);if(member&&member.id!==allowedMatch)throw new AuthFault(409,'duel_already_joined');
+ // A preparation reserves the player before its battle projection is created.
+ if(await chroniclesMembership(c,id))throw new AuthFault(409,'duel_player_unavailable');
  const b=await readBattle(c,id),w=await readWorld(c,id);
- if(!b||!w||b.hp<=0||b.partyInstanceId||b.weeklyBossInstanceId||b.godValleyInstanceId||b.prison||b.dungeon||w.mapId==='impel-down')throw new AuthFault(409,'duel_player_unavailable');
+ if(!b||!w||b.hp<=0||b.partyInstanceId||b.weeklyBossInstanceId||b.godValleyInstanceId||b.chroniclesInstanceId||b.prison||b.dungeon||w.mapId==='impel-down')throw new AuthFault(409,'duel_player_unavailable');
  await assertColiseuAllowed(c,id,'duel.execute');await assertKingdomWarAllowed(c,id,'coliseu.execute');
  if((await c.query(`SELECT 1 FROM mare_game.god_valley_members m JOIN mare_game.god_valley_events e ON e.id=m.event_id
   WHERE m.character_id=$1 AND m.left_at IS NULL AND e.state->>'phase' IN ('registration','active') LIMIT 1`,[id])).rowCount)throw new AuthFault(409,'duel_player_unavailable');
@@ -150,14 +153,19 @@ export async function executeDuel(c:PoolClient,id:string,input:Intent,_state:Cha
  await bump(c,[id]);return {inviteId:invite.id,matchId};
 }
 
-function worldFor(actor:any,now:Date):WorldSnapshot{
- return {rulesetId:'original-world-v1',rulesHash:maps().rulesHash,mapId,area:null,position:{x:actor.hero.x,y:actor.hero.y},
-  path:[],speed:0,direction:actor.hero.direction??'front',serverNow:now.toISOString(),motionUntil:now.toISOString()};
+function worldFor(actor:any,now:Date,room:any):WorldSnapshot{
+ const motion=combat().motion(room,actor.id),position={x:actor.hero.x,y:actor.hero.y,direction:actor.hero.direction??'front'},at=now.getTime();
+ // Persisted worlds and peer reads share the same anchor. Sample a copy once;
+ // readWorld can then advance only the remaining lease, never the room itself.
+ combat().navigation().follow(position,motion.path,motion.speed,Math.max(0,Math.min(at,motion.until)-(room?.tick??at))/1000);
+ if(at>=motion.until)motion.path.length=0;
+ return {rulesetId:'original-world-v1',rulesHash:maps().rulesHash,mapId,area:null,position:{x:position.x,y:position.y},
+  path:motion.path,speed:motion.speed,direction:position.direction,serverNow:now.toISOString(),motionUntil:new Date(motion.until).toISOString()};
 }
 async function project(c:PoolClient,room:any,now:Date){
  for(const actor of Object.values(room.actors) as any[]){
   const b=structuredClone(actor.battle);b.mobs=[];b.area=mapId;b.duelInstanceId=room.id;b.auto=false;b.autoSkills=false;
-  await storeBattle(c,actor.id,b,false);await storeWorld(c,actor.id,worldFor(actor,now));
+  await storeBattle(c,actor.id,b,false);await storeWorld(c,actor.id,worldFor(actor,now,room));
   await c.query('UPDATE mare_game.character_battles SET tick_at=$2 WHERE character_id=$1',[actor.id,now]);
  }
 }
@@ -270,7 +278,7 @@ function visualProjectiles(b:any){return (b.projectiles??[]).slice(-64).map((p:a
  if(['basic','class','talent'].includes(visual?.source))result.source=visual.source;return result;
 });}
 function publicActor(actor:any,room:any,now:Date){
- const world={...worldFor(actor,now),area:mapId},b=actor.battle,context=combat().context(room,actor.id,now.getTime()),stats=context.stats;
+ const world={...worldFor(actor,now,room),area:mapId},b=actor.battle,context=combat().context(room,actor.id,now.getTime()),stats=context.stats;
  b.mobs=[];const pose=publicAttackPose(b,world,actor.classId);
  return {id:actor.id,name:actor.name,classId:actor.classId,factionId:actor.factionId,level:actor.level,...actor.outfit,
   displayTitle:actor.displayTitle,hierarchyTier:actor.hierarchyTier??null,hp:Math.max(0,b.hp),maxHp:stats.maxHP,energy:Math.max(0,b.energy),maxEnergy:stats.maxEnergy,

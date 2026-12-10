@@ -44,7 +44,7 @@ async function serve(){
 async function main(){
  const pub=await import('../apps/game-server/src/characters/peer-appearance.ts');
  let room=null,version=1,incoming=[],outgoing=[],result=null,round=0;
- const commands=[],accepted=[],rejected=[],errors=[],missing=[],httpErrors=[],unexpected=[],records=[],readiness=[];
+ const commands=[],accepted=[],rejected=[],errors=[],missing=[],httpErrors=[],unexpected=[],records=[],readiness=[],navigation=[];
  const lobbyBattle=E.create(null,stats,Date.now(),()=>.5);lobbyBattle.auto=false;
  const world=(actor,now,mapId=layout.id)=>({rulesetId:'original-world-v1',rulesHash:maps.rulesHash,mapId,area:null,position:{x:actor.hero.x,y:actor.hero.y},path:[],speed:162.2,direction:actor.hero.direction,serverNow:new Date(now).toISOString(),motionUntil:new Date(now).toISOString()});
  // Use the actual private-data whitelist and peer projection without adding a
@@ -66,7 +66,7 @@ async function main(){
  function duel(now){return {available:true,serverNow:new Date(now).toISOString(),incoming,outgoing,result,self:room?{id:SELF,stats:D.context(room,SELF,now).stats}:null,arena:room?{id:room.id,mapId:layout.id,phase:room.phase,startsAt:new Date(room.startsAt).toISOString(),endsAt:new Date(room.endsAt).toISOString(),rules:room.rules,selfId:SELF,opponentId:PEER}:null,peers:room?Object.values(room.actors).map(a=>publicPeer(a,now)):[]};}
  function wire(){
   advance();const now=Date.now(),actor=room?.actors[SELF],battle=structuredClone(actor?.battle||lobbyBattle);battle.mobs=[];battle.auto=false;battle.autoSkills=false;
-  const w=actor?projectors.worldFor(actor,new Date(now)):world({hero:{...maps.maps.lobby.spawn,direction:'front'}},now,'lobby');
+  const w=actor?projectors.worldFor(actor,new Date(now),room):world({hero:{...maps.maps.lobby.spawn,direction:'front'}},now,'lobby');
   return {state:{characterId:SELF,version,level:80,experience:'80',gold:'120'},originalInventory:{catalogId:'original-game-v1',inventory:[],warehouse:[],equipment,potions:40-(actor?.consumedPotions.health||0),manaPotions:40-(actor?.consumedPotions.energy||0),materials:3,forgeVersion:4,forgeSeq:0,forgeHistory:[]},
    inventory:{items:[],equipped:{weapon:null,armor:null}},itemCatalog:[],attributes:{allocated,available:0},progression:{xpIntoLevel:'80',xpForNextLevel:'500'},
    profile:{rulesetId:'original-profile-v1',identity:character,appearance:appearance.defaults,preferences,createdAt:'2026-12-06T12:00:00Z'},
@@ -91,7 +91,7 @@ async function main(){
     assert(room.rules.allowPotions,'forbidden potion must not leave the browser');const actor=room.actors[SELF],kind=payload.kind==='mana'?'mana':'health';
     const applied=E.applyBattlePotion(actor.battle,kind,kind==='mana'?stats.maxEnergy:stats.maxHP,Date.now(),0,0);if(applied.error)return route.fulfill({status:409,json:{error:applied.error}});
     actor.consumedPotions[kind==='mana'?'energy':'health']++;actor.hp=actor.battle.hp;actor.energy=actor.battle.energy;
-   }else{assert(room,'combat commands require the fixture arena');const at=Date.now(),b=room.actors[SELF].battle,before={at,tick:room.tick,attackClock:b.attackClock,actionLockUntil:b.actionLockUntil,nextBasicAt:b.nextBasicAt,pending:b.pending,skillJob:b.skillJob,cooldowns:[...b.cooldowns],targetId:b.targetId,energy:b.energy};const actionResult=D.act(room,SELF,command,at);if(actionResult.error){rejected.push({action,payload,error:actionResult.error,before});return route.fulfill({status:409,json:{error:actionResult.error}});}}
+   }else{assert(room,'combat commands require the fixture arena');const at=Date.now(),b=room.actors[SELF].battle,before={at,tick:room.tick,attackClock:b.attackClock,actionLockUntil:b.actionLockUntil,nextBasicAt:b.nextBasicAt,pending:b.pending,skillJob:b.skillJob,cooldowns:[...b.cooldowns],targetId:b.targetId,energy:b.energy};const actionResult=D.act(room,SELF,command,at);if(actionResult.error){rejected.push({action,payload,error:actionResult.error,before});return route.fulfill({status:409,json:{error:actionResult.error}});}if(['world.move','world.stop'].includes(action))navigation.push({action,at,duringAction:!!before.pending||!!before.skillJob||before.actionLockUntil>at});}
    accepted.push(command);version++;
   }else if(p.endsWith('/referrals'))body={registered:0,qualified:0,claimed:[],link:null};
   else if(p.endsWith('/kingdom-war'))body=require('../kingdom-war.js').project(null,Date.now(),character,{},null);
@@ -172,6 +172,25 @@ async function main(){
    else{await page.evaluate(()=>document.getElementById('usePotion').dispatchEvent(new MouseEvent('click',{bubbles:true})));await releaseFocus();await page.keyboard.press('q');await page.keyboard.press('e');assert.equal(count('potions.use'),potionCount,'disabled potions cannot leave the browser');}
    records.push({allowPotions,allowAkuma,manualAttacks:attacks(),classSkills:count('battle.skill'),fruitCasts:count('fruit.cast'),potions:count('potions.use')});console.log('PASS rules: '+JSON.stringify(records.at(-1)));
   }
+  await combatReady('walking during a manual attack');
+  const movementStart=navigation.length,attackStart=attacks(),origin={...room.actors[SELF].hero};
+  // Actual keyboard handlers in one event turn: the arrow arrives while the
+  // attack receipt is pending, then the session must send only fresh movement.
+  await page.evaluate(()=>{
+   for(const [type,key] of [['keydown',' '],['keyup',' '],['keydown','ArrowDown']])document.body.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true}));
+  });
+  await expect(()=>attacks()===attackStart+1&&navigation.slice(movementStart).some(m=>m.action==='world.move'),'movement follows the pending manual attack');
+  assert(navigation.slice(movementStart).some(m=>m.action==='world.move'&&m.duringAction),'movement must be accepted while attack preparation/recovery is active');
+  await expect(()=>room.actors[SELF].hero.y>origin.y+5,'the authoritative actor walks during the strike');
+  const walking=await page.evaluate(()=>new Promise(resolve=>{
+   const samples=[],started=performance.now();function sample(at){const d=__mareDiagnostics();samples.push({at,x:d.hero.x,y:d.hero.y,walkable:d.walkable});if(at-started>=160)resolve(samples);else requestAnimationFrame(sample);}requestAnimationFrame(sample);
+  }));
+  assert(walking.some((p,i)=>i&&p.y>walking[i-1].y),'the displayed hero moves between server responses');
+  assert(walking.every(p=>p.walkable),'walking stays on navigable ground');
+  await page.evaluate(()=>document.body.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowDown',bubbles:true})));
+  await expect(()=>navigation.slice(movementStart).some(m=>m.action==='world.stop'),'releasing the arrow sends stop');
+  assert.equal(attacks(),attackStart+1,'navigation cannot enqueue repeated attacks');
+  records.push({manualMovement:{commands:navigation.slice(movementStart),samples:walking}});
   Object.assign(room.actors[SELF].hero,{x:1536,y:1110});Object.assign(room.actors[PEER].hero,{x:1536,y:1270,direction:'back'});await load();
   await page.waitForFunction(id=>__duelQA.native.some(v=>v.id===id&&v.direction==='north'),PEER,{timeout:90000});await page.waitForFunction(()=>GameDuel.controls(MareGameSession.data.online).canAttack);
   room.actors[PEER].battle.attackClock=0;room.actors[PEER].battle.actionLockUntil=0;await page.evaluate(()=>{__duelQA.projectiles=[];__duelQA.fruit=[];__duelQA.images=[];});

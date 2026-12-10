@@ -125,7 +125,7 @@ function lifecyclePresentation(){
   ONLINE_GAME:{data:null},scene:'lobby',game:null,session:null,
   mapKey:()=>scope.ONLINE_GAME.data.online.world.mapId,mapArtState:()=>'ready',
   $:()=>loading,ctx:{fillRect(){}},W:100,H:100,
-  drawWorld:()=>frames++,drawPaperDollDiagnostics(){},classCombatController:()=>null,
+  drawWorld:()=>frames++,drawPaperDollDiagnostics(){},livingWorld:{presented(){}},classCombatController:()=>null,
   recoveryNotice:{hidden:true,dataset:{}},recoveryTitle:{},recoveryTimer:{textContent:''}
  });
  vm.runInContext(source.slice(start,end),scope);

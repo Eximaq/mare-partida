@@ -2,6 +2,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const V=require('../combat-vfx.js'), UI=require('../apps/account-client/game-ui.js');
+const installGamePvp=require('./helpers/game-pvp-context.cjs');
 
 test('online projectile remains visible when launch and damage arrive in the same snapshot',()=>{
  const source=fs.readFileSync(require.resolve('../game.js'),'utf8');
@@ -74,14 +75,14 @@ test('the deployed server’s launch without a swing ID still pairs with its aut
 
 function liveProjectile(outcome){
  const source=fs.readFileSync(require.resolve('../game.js'),'utf8'),start=source.indexOf('  function stepCombatVfx('),end=source.indexOf('\n  function combatStatus(',start);
- const target={id:'enemy',x:80,y:27,alive:true,hp:100},game={area:'good-valley',hp:100,equipment:{}},session={combatProjectiles:[],respawn:0},battle={peerPoseFloor:0};
+ const target={id:'enemy',x:80,y:27,alive:true,hp:100},game={area:'good-valley',hp:100,equipment:{}},session={combatProjectiles:[],respawn:0},battle={peerPoseFloor:0,godValleyInstanceId:'fixture-gv'};
  const world={time:2,mobs:[target]},shown=[];
  const shot=V.projectile('gunner',{x:0,y:0},target.id,{target,session,area:game.area,identity:'weapon',equippedFruitId:null,born:1,serverImpact:true,attackSeq:7,launchSeq:8,
   ...(outcome?{onlineOutcome:outcome,outcomeEvent:{type:outcome,amount:40}}:{})});
  session.combatProjectiles.push(shot);
  const scope={game,world,session,scene:'battlefield',ONLINE_GAME:{data:{online:{battle}}},MareCombatVfx:V,MareOnlineGameUI:UI,
-  isGodValleyCombat:()=>scope.scene==='battlefield',basicAttackIdentity:()=> 'weapon',combatChest:t=>({x:t.x,y:t.y-27}),showOnlineDamage:e=>shown.push(e.type)};
- vm.runInNewContext(source.slice(start,end)+';globalThis.step=stepCombatVfx;',scope);
+  mapKey:()=>game.area,basicAttackIdentity:()=> 'weapon',combatChest:t=>({x:t.x,y:t.y-27}),showOnlineDamage:e=>shown.push(e.type)};
+ installGamePvp(scope);vm.runInContext(source.slice(start,end)+';globalThis.step=stepCombatVfx;',scope);
  return {game,session,battle,shot,shown,scope,step:dt=>scope.step(dt)};
 }
 
@@ -129,9 +130,9 @@ test('remote damage numbers wait for the projectile flight and survive another i
  const peer={id:'shooter',classId:'gunner',x:0,y:30,impacts:[launch,hit],attackTimeline:timeline};
  timeline.update([],new Date(at).toISOString(),at,peer.impacts);
  const shown=[],scope={world:{time:0,hero:{x:0,y:30},mobs:[target],target},game:{classId:'gunner',hp:100},session:{},lastTime:at,
-  ONLINE_GAME:{data:{character:{id:'self'}}},MareOnlineGameUI:UI,performance:{now:()=>at},presentOnlineFruitPose(){},stepBasicAttack(){},stepCombatVfx(){},
-  sharedLobbyPlayers:()=>[peer],isGodValleyCombat:()=>true,updateTargetHealth(){},spawnVisual:(_x,_y,text)=>shown.push(text),fmt:String};
- vm.runInNewContext(source.slice(start,end)+';globalThis.step=tickOnlineBattle;',scope);
+  ONLINE_GAME:{data:{character:{id:'self'},online:{battle:{godValleyInstanceId:'fixture-gv'}}}},scene:'battlefield',mapKey:()=> 'good-valley',MareOnlineGameUI:UI,performance:{now:()=>at},presentOnlineFruitPose(){},stepBasicAttack(){},stepCombatVfx(){},
+  sharedLobbyPlayers:()=>[peer],updateTargetHealth(){},spawnVisual:(_x,_y,text)=>shown.push(text),fmt:String};
+ installGamePvp(scope);vm.runInContext(source.slice(start,end)+';globalThis.step=tickOnlineBattle;',scope);
  scope.step(.01);assert.equal(UI.recordedProjectiles(peer.impacts,new Map([[peer.id,peer],[target.id,target]]),at,{sourceId:peer.id})[0].phase,'flight');
  assert.deepEqual(shown,[],'the number cannot precede the still-flying projectile');
  at=1060;scope.lastTime=at;peer.impacts.push({seq:3,type:'damage',id:target.id,at:1050,attackSeq:8,source:'basic',amount:5});

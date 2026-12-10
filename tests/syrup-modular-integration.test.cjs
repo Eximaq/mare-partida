@@ -55,7 +55,7 @@ function fixture({enabled=true}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(enabled)box.MareSyrupModular=renderer;
-  require('./helpers/game-pvp-context.cjs')(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
+  require('./helpers/game-render-context.cjs')(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
     state(value,reject=false){artState=value;rejectPreparation=reject;},setMap(value){mapId=value;}};

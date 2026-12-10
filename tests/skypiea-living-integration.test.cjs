@@ -66,7 +66,7 @@ function fixture({living=true,mapId='skypiea-01'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(living)box.MareSkypieaLiving=renderer;
-  require('./helpers/game-pvp-context.cjs')(box);
+  require('./helpers/game-render-context.cjs')(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{
     MareLateArchipelago:{has:()=>false},MareEniesLobby:{has:()=>false},

@@ -44,16 +44,19 @@ async function stone(c:PoolClient,id:string,guardianId:string){
 export function assertChroniclesAllowed(room:any,action:string){
  if(!room||/^(friend|contact|message|mail)\./.test(action))return;
  if(room.status==='preparing'){
-  if(action.startsWith('party.')||['weeklyBoss.execute','godValley.execute','war.execute','coliseu.execute'].includes(action))throw new AuthFault(409,'chronicles_leave_required');
+  if(action.startsWith('party.')||['weeklyBoss.execute','godValley.execute','war.execute','coliseu.execute','duel.execute'].includes(action))throw new AuthFault(409,'chronicles_leave_required');
   return;
  }
  if(!combatActions.has(action))throw new AuthFault(409,'chronicles_leave_required');
  if(room.status!=='active'&&!['chronicles.execute','state.sync','profile.preferences'].includes(action))throw new AuthFault(409,'chronicles_encounter_finished');
 }
 async function participant(c:PoolClient,m:any,guardian:any,encounterId?:string,allowMissingStone=false){
+ // Party admission must also honor a peer's accepted duel before its first tick.
+ if((await c.query("SELECT to_regclass('mare_game.duel_members') present")).rows[0].present&&
+  (await c.query('SELECT 1 FROM mare_game.duel_members WHERE character_id=$1',[m.character_id])).rowCount)throw new AuthFault(409,'chronicles_member_unavailable');
  const id=m.character_id,state=await readCharacterState(c,id),b=await readBattle(c,id),w=await readWorld(c,id);
  const existing=await chroniclesMembership(c,id);
- if(!m.connected||!b||!w||b.hp<=0||b.partyInstanceId||b.weeklyBossInstanceId||b.godValleyInstanceId||b.prison||b.dungeon||w.mapId==='impel-down'||existing&&existing.encounter_id!==encounterId)
+ if(!m.connected||!b||!w||b.hp<=0||b.partyInstanceId||b.weeklyBossInstanceId||b.godValleyInstanceId||b.duelInstanceId||b.prison||b.dungeon||w.mapId==='impel-down'||existing&&existing.encounter_id!==encounterId)
   throw new AuthFault(409,'chronicles_member_unavailable');
  await assertKingdomWarAllowed(c,id,'chronicles.execute');await assertGodValleyAllowed(c,id,'chronicles.execute');await assertColiseuAllowed(c,id,'chronicles.execute');
  const owned=await stone(c,id,guardian.id);

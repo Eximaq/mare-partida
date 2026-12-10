@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -61,7 +61,7 @@ function fixture({harbor=true,mapId='baratie'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(harbor)box.MareBaratieLiving=renderer;
-  installGamePvp(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{MareLateArchipelago:{has:()=>false},MareEniesLobby:{has:()=>false},MareSkypiea:{has:()=>false}});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','prepareRegion'].map(name=>entry(name)).join('\n')+'\n'+entry('drawLobbyHarborSilhouette',true),box,{filename:'game-render-entrypoints.js'});
