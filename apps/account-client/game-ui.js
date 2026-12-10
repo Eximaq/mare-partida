@@ -434,7 +434,10 @@
     if(f.rulesetId==='original-character-v1'){
       const condition=data.online.battle?.equipmentCondition;
       const stats=condition&&condition.version===data.online.state?.version&&condition.forgeSeq===data.online.originalInventory?.forgeSeq&&condition.stats?condition.stats:f.stats;
-      return {...base,...structuredClone(stats),magicDefense:stats.defense};
+      const balance=root.MareCombatBalance||(typeof require==='function'?require('../../combat-balance.js'):null);
+      const contextual=balance.combatStats(stats,{classId:f.classId,level:f.level,
+        combatMode:data.online.battle?.godValleyInstanceId?'pvp':'pve'},data.online.battle);
+      return {...base,...structuredClone(contextual),magicDefense:contextual.defense};
     }
     return {
       ...base,

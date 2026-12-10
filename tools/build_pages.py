@@ -100,6 +100,7 @@ web_files += ['marineford-monsters.js','marineford-sprites.js']
 web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','prepared-dungeon-boss-fx.js']
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
 web_files += ['player-rework-frame-cache.js']
+web_files += ['combat-balance.js']
 review_scripts = ('player-rework-test.js', 'player-rework-weapons.js',
                   'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js')
 if include_reviews:

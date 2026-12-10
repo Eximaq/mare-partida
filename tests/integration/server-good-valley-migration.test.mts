@@ -8,6 +8,7 @@ import {readWorlds} from '../../apps/game-server/src/characters/world.js';
 
 const require=createRequire(import.meta.url),rules=require('../../world-catalog.cjs').load();
 const previous='98ff72670e18197a4cf309336da876b204b0c166bb59af56e1ba51e12a77f15e';
+const promoted='6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958';
 const migration=new URL('../../apps/game-server/migrations/0101_good_valley_map.sql',import.meta.url);
 
 test('Good Valley promotes the known world signature once and preserves all saved routes and return snapshots',async()=>authDatabase(async({pool})=>{
@@ -33,14 +34,17 @@ test('Good Valley promotes the known world signature once and preserves all save
   const worlds=async()=>(await pool.query('SELECT * FROM mare_game.character_world ORDER BY character_id')).rows;
   const returns=async()=>(await pool.query('SELECT * FROM mare_game.weekly_boss_members ORDER BY character_id')).rows;
   const before=await worlds(),beforeReturns=await returns(),sql=await readFile(migration,'utf8');
-  const expected=before.map(row=>({...row,rules_hash:row.rules_hash===previous?rules.rulesHash:row.rules_hash}));
+  const expected=before.map(row=>({...row,rules_hash:row.rules_hash===previous?promoted:row.rules_hash}));
   const expectedReturns=beforeReturns.map(row=>({...row,return_world:{...row.return_world,
-    rulesHash:row.return_world.rulesHash===previous?rules.rulesHash:row.return_world.rulesHash}}));
+    rulesHash:row.return_world.rulesHash===previous?promoted:row.return_world.rulesHash}}));
   await pool.query(sql);
   assert.deepEqual(await worlds(),expected,'map, coordinates, path, speed and clocks survive the additive map');
-  assert.deepEqual(await returns(),expectedReturns,'a later event exit must restore the same route with the current signature');
+  assert.deepEqual(await returns(),expectedReturns,'a later event exit must restore the same route with the Good Valley signature');
   await pool.query(sql);
   assert.deepEqual(await worlds(),expected);assert.deepEqual(await returns(),expectedReturns);
+  // The historical map migration retains its original target; the later
+  // navigation migration promotes that exact signature to the current reader.
+  await pool.query(await readFile(new URL('../../apps/game-server/migrations/0125_navigation_origin_escape.sql',import.meta.url),'utf8'));
   const client=await pool.connect();try{
     const restored=await readWorlds(client,fixtures.filter(f=>f.hash===previous).map(f=>f.id));
     assert.equal(restored.size,5,'the server resumes each migrated map');

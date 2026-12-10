@@ -1,0 +1,25 @@
+{
+  "baseline_commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+  "baseline": {
+    "files": 565,
+    "pass": 98
+  },
+  "implementation": {
+    "files": 572,
+    "pass": 106
+  },
+  "complete": true,
+  "regressions": [],
+  "fixed": [
+    "attribute-rules.test.cjs"
+  ],
+  "added": {
+    "class-balance-benchmark.test.cjs": "PASS",
+    "class-balance-client.test.cjs": "PASS",
+    "class-balance-runtime.test.cjs": "PASS",
+    "elemental-progression.test.cjs": "PASS",
+    "pvp-basic-cadence.test.cjs": "PASS",
+    "pvp-context.test.cjs": "PASS",
+    "pvp-progression.test.cjs": "PASS"
+  }
+}

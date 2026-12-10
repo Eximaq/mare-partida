@@ -1307,7 +1307,7 @@
     if(runtime&&g===game&&session?.rankA?.rankS?.jobs.some(j=>j.kind==='guraBuff'&&world.time<j.until)){stats.physical*=1.6;stats.elemental*=1.6;stats.attack*=1.6;stats.defense*=1.6;stats.magicDefense*=1.6;}
     if(runtime&&g===game&&MareRankA.roomActive(session?.rankA,world.time)){stats.physical*=1.3;stats.elemental*=1.3;stats.attack*=1.3;stats.defense*=1.3;stats.magicDefense*=1.3;stats.speed*=1.3;}
     const finalStats=MareAttributeRules.finalize(stats,ONLINE_GAME&&g===game?0:g.hierarchyTier);
-    return ONLINE_GAME&&g===game?MareOnlineGameUI.derived(finalStats,ONLINE_GAME.data):finalStats;
+    return ONLINE_GAME&&g===game?MareOnlineGameUI.derived(finalStats,ONLINE_GAME.data):MareCombatBalance.combatStats(finalStats,{classId:g.classId,level:g.level,combatMode:'pve'},g===game?session:null);
   }
   function xpNeeded(level){if(ONLINE_GAME)return Number(ONLINE_GAME.data?.online?.progression?.xpForNextLevel||1);return MareCharacterCatalog.xpNeeded(level);}
   let bountySnapshot,bountyCheck=0,bountyCharacter;
@@ -1929,11 +1929,14 @@
     MareHaki.touch(game,session.haki);s=getDerived();if(session.haki.active==='observation')session.haki.eyeFX=.25;
     if(session.talents.targetId!==m.id){session.talents.targetId=m.id;session.talents.combo=0;}
     const zoan=!!(game.zoanTransformed&&equippedZoan()),elemental=MareCharacters.roles[game.classId].magic;
+    const balanceContext={classId:game.classId,level:game.level,combatMode:'pve'},balanceState={blessing:session.blessing,fruit:{transformed:zoan}},canonicalStats=s;
+    s=MareCombatBalance.classAttackStats(s,balanceContext,balanceState);
     const type=skill?.damageType||(elemental?'elemental':'physical');
     if(type==='physical'&&!MareRankC.marked(m)&&Math.random()>=MareCharacters.hitChance(s.accuracy,m.evasion)){spawnVisual(m.x,m.y-40,'ERROU','#cec4a6',11);return true;}
     const rt=session.talents,ultimate=MareUltimates.selected(game),passiveArea=area||(!skill&&ultimate==='titan'),prepared=MareTalentCombat.beforeHit(game,rt,{target:m,hero:world.hero,stats:s,basic:!skill,magic:type==='elemental',area:passiveArea,critical:Math.random()<s.crit});
     const basicMultiplier=skill?1:MareAkuma.zoanBasicMultiplier(equippedZoan(),zoan);
-    const crit=prepared.critical,raw=prepared.trueAmount==null?MareCharacters.damage(prepared.critMultiplier?{...s,critMultiplier:prepared.critMultiplier}:s,prepared.armor,{type,multiplier:mult*prepared.multiplier*basicMultiplier,variance:rand(.90,1.12),critical:crit}):prepared.trueAmount*basicMultiplier;
+    const crit=prepared.critical,amount=prepared.trueAmount==null?MareCharacters.damage(prepared.critMultiplier?{...s,critMultiplier:prepared.critMultiplier}:s,prepared.armor,{type,multiplier:mult*prepared.multiplier*basicMultiplier,variance:rand(.90,1.12),critical:crit}):prepared.trueAmount*basicMultiplier;
+    const raw=MareCombatBalance.classDamage(amount,balanceContext,skill?'class':'basic',balanceState);
     if(!commit)world.hero.attackAnim=zoan?.75:.22;
     const color=skill?.element==='fire'?'#ff995b':skill?.element==='lightning'?'#dac2ff':elemental?'#70d9f1':classes[game.classId].color;
     const land=()=>{
@@ -1943,9 +1946,9 @@
     const offensiveDamage=Math.min(amount,m.hp/MareCharacters.monsterBalance.playerDamage);
     const actual=outputDamage(m,amount,crit,{source:'class',classId:game.classId,category:!zoan&&skill&&['impactoAncora','pontoFraco','corteMare'].includes(classSkillEffect(skill))?classSkillEffect(skill):zoan?MareCombatVfx.classify({fruitId:equippedZoan()?.id}):null,exclusive:!zoan&&!!MareCombatVfx.data.flightEnds[MareCombatVfx.data.classHits[game.classId]]},wear);
     if(actual>0&&!skill&&type==='physical')playOrangeSfx('espada-acerto');
-    const passive=MareTalentCombat.afterHit(game,rt,{target:m,stats:s,basic:!skill,magic:type==='elemental',projectile:['gunner','cyborg','strategist','healer'].includes(game.classId),critical:crit,damage:actual,offensiveDamage});
+    const passive=MareTalentCombat.afterHit(game,rt,{target:m,stats:canonicalStats,basic:!skill,magic:type==='elemental',projectile:['gunner','cyborg','strategist','healer'].includes(game.classId),critical:crit,damage:actual,offensiveDamage});
     applyTalentContact(passive,m);
-    applyUltimateActions(MareUltimates.after(game,rt.ultimate,{target:m,hero:world.hero,stats:s,damage:offensiveDamage,basic:!skill,magic:type==='elemental',critical:crit,projectile:['gunner','cyborg','strategist','healer'].includes(game.classId)||ultimate==='spatial',enemies:livingMobs(),clear:(a,b)=>combatLine(a,b)}));
+    applyUltimateActions(MareUltimates.after(game,rt.ultimate,{target:m,hero:world.hero,stats:canonicalStats,damage:offensiveDamage,basic:!skill,magic:type==='elemental',critical:crit,projectile:['gunner','cyborg','strategist','healer'].includes(game.classId)||ultimate==='spatial',enemies:livingMobs(),clear:(a,b)=>combatLine(a,b)}));
 
     if(passive.notice&&m.alive)spawnVisual(m.x,m.y-65,passive.notice,'#a7d5a4',10);
     if(passive.pierce)for(const other of MareTalentCombat.piercingTargets(world.hero,m,livingMobs(),s.range+125)){if(!combatLine(m,other))continue;const hit=()=>outputDamage(other,offensiveDamage*.5,false,{source:'class',classId:game.classId,exclusive:true});launchCombatProjectile(MareCombatVfx.data.classHits[game.classId] in MareCombatVfx.data.flightEnds?MareCombatVfx.data.classHits[game.classId]:'gunner',combatChest(m),other,hit);}
@@ -1989,29 +1992,31 @@
     if(scene!=='hunt'||!game||!session||world.hero.talentControl?.remaining>0||session.respawn>0)return false;
     const controller=classCombatController();if(controller?.locked()||game.classId==='brawler'&&i===0&&basicAttackPose())return false;
     const skill=classes[game.classId].skills[i];if(!skill)return false;
+    const balanceContext={classId:game.classId,level:game.level,combatMode:'pve'},tunedSkill=MareCombatBalance.classSkill(skill,balanceContext);
     const m=world.target?.alive?world.target:chooseTarget(),d=getDerived();
     const self=['guard','heal','blessing'].includes(skill.type);
     const energyCost=MareUltimates.selected(game)==='archmage'?0:skill.cost*(1-d.energyEfficiency);
     if(session.cooldowns[i]>0||game.energy<energyCost){if(manual)toast('Habilidade indisponível: cooldown ou energia.');return false;}
     if((skill.type==='heal'&&game.hp>=d.maxHP&&!(MareUltimates.selected(game)==='eternalBlessing'&&(session.talents.combatRemaining>0||world.target?.alive)))||(skill.type==='blessing'&&session.blessing>0)){if(manual)toast('Você já está com vida cheia ou proteção ativa.');return false;}
     if(!self&&(!m||distance(world.hero,m)>d.range||!combatLine(world.hero,m))){if(manual)toast('Não há alvo ao alcance.');return false;}
-    const wear=self?null:captureWear();
+    const restorativeStrike=game.classId==='healer'&&skill.type==='heal'&&m;
+    const wear=!self||restorativeStrike?captureWear():null;
     const impact=()=>{
       if(scene!=='hunt'||game.hp<=0||session.respawn>0)return;
       if(skill.damageType==='elemental')playOrangeSfx('magia-fogo');
-      if(skill.type==='strike')heroAttack(m,skill.multiplier,skill,false,true,wear);
+      if(skill.type==='strike')heroAttack(m,tunedSkill.multiplier,skill,false,true,wear);
       if(skill.type==='guard'){session.guard=7;const effect=classSkillEffect(skill)||'heal',healed=restoreHero(Math.round(d.maxHP*(game.classId==='cyborg'?.12:.18)+d.healing*.25),{effect});if(effect!=='heal'&&!healed)emitCombatVfx(effect,world.hero);}
-      if(skill.type==='heal'){const healed=restoreHero(d.healing,{effect:classSkillEffect(skill)||'heal'});session.healingDone=(session.healingDone||0)+healed;const self={id:'hero',x:world.hero.x,y:world.hero.y,hp:game.hp,maxHP:d.maxHP};MareTalentCombat.chainHeal(game,[self],self,healed);}
+      if(skill.type==='heal'){const healed=restoreHero(MareCombatBalance.restoration(d,balanceContext),{effect:classSkillEffect(skill)||'heal'});session.healingDone=(session.healingDone||0)+healed;const self={id:'hero',x:world.hero.x,y:world.hero.y,hp:game.hp,maxHP:d.maxHP};MareTalentCombat.chainHeal(game,[self],self,healed);if(game.classId==='healer'&&m?.alive)heroAttack(m,MareCombatBalance.rules.healerPveStrike,skill,false,true,wear);}
       if(skill.type==='blessing'){session.guard=8;session.blessing=8;emitCombatVfx(classSkillEffect(skill)||'heal',world.hero);}
       if(skill.type==='taunt'){
         session.guard=Math.max(session.guard,4);
         for(const other of livingMobs().filter(other=>distance(world.hero,other)<=d.range+125&&combatLine(world.hero,other))){
-          other.taunt={targetId:'hero',remaining:5};heroAttack(other,skill.multiplier,skill,true,true,wear);
+          other.taunt={targetId:'hero',remaining:5};heroAttack(other,tunedSkill.multiplier,skill,true,true,wear);
         }
         const effect=classSkillEffect(skill);if(effect)emitCombatVfx(effect,world.hero);
       }
       if(skill.type==='area'){
-        for(const other of livingMobs().filter(other=>distance(m,other)<125))heroAttack(other,skill.multiplier||1.55,skill,true,true,wear);
+        for(const other of livingMobs().filter(other=>distance(m,other)<125))heroAttack(other,tunedSkill.multiplier||1.55,skill,true,true,wear);
         const effect=classSkillEffect(skill);if(effect)emitCombatVfx(effect,game.classId==='rogue'?world.hero:m);
       }
     };
