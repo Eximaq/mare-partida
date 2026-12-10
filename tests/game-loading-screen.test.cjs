@@ -79,3 +79,37 @@ test('unavailable artwork and optional worker do not prevent finishing the origi
   const remote = boot({ remote: true, worker: false });
   assert.equal(remote.box.MareGameLoading.remoteAssets, true);assert.equal(await remote.box.MareGameLoading.prepare(), false);
 });
+
+const decorationEnd = source.indexOf("})(typeof globalThis");
+const decorationSource = source.slice(0, source.indexOf("\n", decorationEnd));
+
+async function setup({reduced=false}={}){
+ const frames=new Map();let next=0,draws=0;
+ const ctx=new Proxy({createLinearGradient(){return {addColorStop(){}}},createRadialGradient(){return {addColorStop(){}}},drawImage(){draws++;}},
+  {get(obj,key){return obj[key]||(()=>{});}});
+ const canvas={width:300,height:150,isConnected:true,getContext:()=>ctx};
+ const box={Image:class{width=1440;height=810;set src(v){queueMicrotask(()=>this.onload());}},document:{hidden:false},
+  innerWidth:1868,innerHeight:920,devicePixelRatio:1.25,matchMedia:()=>({matches:reduced,addEventListener(){},removeEventListener(){}}),
+  addEventListener(){},removeEventListener(){},requestAnimationFrame(fn){frames.set(++next,fn);return next;},cancelAnimationFrame(id){frames.delete(id);}};
+ vm.runInNewContext(decorationSource,box);
+ const art=await box.KaizokuLoadingBackground.create({canvas,assets:{ocean:'ocean.webp',ship:'ship.webp'}});
+ return {art,canvas,frames,draws:()=>draws,paint(){
+  assert.equal(frames.size,1);
+  const [[id,fn]]=frames;frames.delete(id);fn(100);
+ }};
+}
+test('decorative artwork does not paint before the loader starts',async()=>{
+ const f=await setup();
+ assert.equal(f.draws(),0);
+ f.art.start();f.paint();assert(f.draws()>0);
+});
+test('loading canvas has a bounded backing store and releases it on completion',async()=>{
+ const f=await setup();f.art.start();f.paint();
+ assert(f.canvas.width*f.canvas.height<=1440*810);
+ const at=f.draws();f.art.destroy();
+ assert.equal(f.canvas.width*f.canvas.height,1);assert.equal(f.frames.size,0);assert.equal(f.draws(),at);
+});
+test('reduced motion paints once and schedules no animation loop',async()=>{
+ const f=await setup({reduced:true});f.art.start();f.paint();
+ assert(f.draws()>0);assert.equal(f.frames.size,0);
+});
