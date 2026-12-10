@@ -135,3 +135,91 @@
   #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-roster>.party-empty::before {display:none;}
   #app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-class-medallion {display:none;}
 }
+
+/* Party identity and management reuse the existing glass, portrait crop and select controls. */
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-member,
+#app #partyCompact .party-member {
+  display:flex;flex-wrap:nowrap;align-items:center;gap:9px;
+  min-height:72px;padding:7px 8px;border:1px solid #ffffff25;border-left:3px solid var(--party-role-color);
+  border-radius:7px;background:#0b0e12b8;opacity:1;
+}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member[data-party-role="tank"] {--party-role-color:#8dcfff;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member[data-party-role="mage"] {--party-role-color:#d5a5ff;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member[data-party-role="support"] {--party-role-color:#8be2b0;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member[data-party-role="dps"] {--party-role-color:#ffb193;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-portrait {
+  position:relative;display:grid;place-items:center;flex:none;width:48px;height:54px;
+  border:1px solid #d2c09b70;border-radius:6px;background:#29343e;color:#e9e4d5;font:700 18px/1 var(--glass-type);
+}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-portrait canvas,
+#app #partyCompact .party-portrait canvas {
+  position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:5px;
+  image-rendering:pixelated;opacity:0;
+}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-portrait canvas[data-ready="true"],
+#app #partyCompact .party-portrait canvas[data-ready="true"] {opacity:1;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-portrait:has(canvas[data-ready="true"])>span {visibility:hidden;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-portrait .party-faction {
+  position:absolute;right:-4px;bottom:-3px;display:block;width:16px;height:16px;object-fit:contain;
+  border-radius:50%;background:#101316;border:1px solid #e0c99280;
+}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-member-info,
+#app #partyCompact .party-member-info {flex:1;min-width:0;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member-heading {display:flex;align-items:center;gap:6px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-member-heading strong,
+#app #partyCompact .party-member-heading strong {display:block;flex:1;min-width:0;margin:0;color:#fff9ec;font:700 14px/1.25 var(--glass-type);overflow-wrap:anywhere;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-captain {color:#f5d37e;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-role,
+#app #partyCompact .party-role {flex:none;color:var(--party-role-color);font:700 11px/1.3 var(--glass-type);white-space:nowrap;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member-stats {display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px;margin-top:3px;color:#c5ced8;font:500 11px/1.3 var(--glass-type);font-variant-numeric:tabular-nums;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member-stats b {color:#f5f7fa;font-weight:700;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member-class {color:#cbd2dd;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-life,
+#app #partyCompact .party-life {height:6px;margin:5px 0 4px;border:0;border-radius:5px;background:#271a20;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-life i {display:block;height:100%;background:linear-gradient(90deg,#3ca86e,#a0e7aa);}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-member-footer {display:flex;justify-content:space-between;align-items:center;gap:5px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean [data-party-hp],
+#app #partyCompact [data-party-hp] {display:block;margin:0;color:#f0f3f7;font:600 11px/1.3 var(--glass-type);font-variant-numeric:tabular-nums;white-space:nowrap;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-status,
+#app #partyCompact .party-status {max-width:none;color:#9de3c6;font:650 10px/1.3 var(--glass-type);text-align:right;}
+#app :is(#panelOverlay.party-mode,#partyCompact) .party-offline .party-status {color:#ddbea8;}
+#app #partyCompact {width:min(286px,calc(100vw - 24px));max-width:none;}
+#app #partyCompact .party-compact-members {display:grid;gap:5px;max-height:none;overflow:visible;padding:5px 7px 7px;}
+#app #partyCompact .party-member {min-height:73px;padding:6px;gap:7px;}
+#app #partyCompact .party-member-heading strong {font-size:13px;}
+#app #partyCompact .party-compact-title {min-height:38px;font-size:12px;}
+#app #partyCompact [data-party-open] {min-height:34px;margin-top:2px;font-size:12px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-management {padding:8px 10px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-management-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-management-heading h3 {margin:0;font-size:14px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-role-list {display:grid;gap:5px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-role-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,132px);align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #ffffff12;color:#f3f5f7;font-size:13px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-role-row>span {min-width:0;overflow-wrap:anywhere;font-weight:650;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-tactics-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-tactics-fields>label {min-width:0;color:#dce2e9;font-size:12px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-management :is(select,.ui-select-trigger) {margin:0;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-tactics-fields .ui-select {margin-top:5px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-auto-follow {display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #ffffff20;color:#f1f5f7;font-size:13px;cursor:pointer;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-auto-follow input[type="checkbox"] {display:block;flex:none;width:20px;height:20px;min-width:20px;min-height:20px;margin:0;padding:0;accent-color:#b3d9b2;cursor:pointer;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-auto-follow span {min-width:0;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-auto-follow small {display:block;margin-top:2px;color:#c0cbd4;font-size:11px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-management-note {min-height:15px;margin:0;color:#bfc9d4;font:400 11px/1.4 var(--glass-type);}
+@media(max-width:600px) {
+  #app #partyCompact {width:min(266px,calc(100vw - 24px));max-width:none;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary>div {grid-column:1/-1;flex-wrap:nowrap;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary h3 {font-size:13px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary>b {font-size:11px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-tabs {gap:1px;padding:2px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-tabs button {min-width:0;padding:5px 3px;font-size:11px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-member {gap:7px;padding:7px 6px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-tactics-fields {gap:6px;}
+}
+@media(max-width:360px) {
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-member-class {display:none;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-management {padding:6px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-role-row {grid-template-columns:minmax(0,1fr) 100px;gap:6px;}
+}
+@media(max-height:650px) {
+  #app #partyCompact .party-compact-members {max-height:calc(100dvh - var(--journey-reserved-bottom,102px) - var(--party-tracker-height,0px) - 82px);overflow-y:auto;}
+}

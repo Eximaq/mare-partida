@@ -2,6 +2,7 @@
 /* Central do Navegante: presentation only. Game rules, appearance and item data stay shared. */
 ((root)=>{
  const E=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const discordUrl='https://discord.gg/uRnP79cp7h';
  const KEY='mare-partida-player-ui-v1',defaults={quality:'high',density:'standard',motion:'normal',largerText:false,hudMinimized:false,chatExpanded:null,tutorialStatus:'',hudPositions:{}};
  const values={quality:['high','low'],density:['standard','compact'],motion:['normal','reduced'],tutorialStatus:['','complete','dismissed'],chatExpanded:[null,true,false]};
  let prefs={...defaults},journal=[],journalState='idle',ctx=null,redraw=()=>{},setReducedFX=()=>{},drawPortrait=()=>false;
@@ -141,7 +142,7 @@
    '<ul><li>7 dias · 10 Kairoseki</li><li>30 dias · 20 Kairoseki</li></ul><details><summary>Vantagens no porto</summary><p>Enquanto o VIP estiver ativo, você pode mudar sua aparência e fundar uma tripulação pagando a taxa de fundação.</p></details></section></div>'+
    '<div class="journal-votes"><a href="https://topidle.com/jogo/kaizoku-idle-2d-18a28a?votar=1&amp;playerIdentifier='+encodeURIComponent(id)+'" target="_blank" rel="noopener noreferrer">Votar no TopIdle ↗</a><a href="https://idlescore.com/votar/kaizoku-idle-2d?player='+encodeURIComponent(id)+'" target="_blank" rel="noopener noreferrer">Votar no IdleScore ↗</a><p>Receba um booster de +50% de XP por 1 hora no Correio.</p></div></article>';
 
-  return '<div class="journal-window"><nav class="journal-sections" aria-label="Seções do Jornal">'+navigation+'<a class="journal-discord" href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Discord ↗</a></nav>'+
+  return '<div class="journal-window"><nav class="journal-sections" aria-label="Seções do Jornal">'+navigation+'<a class="journal-discord" href="'+discordUrl+'" target="_blank" rel="noopener noreferrer">Discord ↗</a></nav>'+
    (journalPage==='welcome'?welcome:journalHTML())+
    '<label class="journal-optout"><input type="checkbox" data-journal-optout'+(welcomeHidden(id)?' checked':'')+'> Não mostrar novamente ao entrar</label></div>';
  }
@@ -297,7 +298,7 @@
   const nav=settingCards.map(([id,title])=>'<button type="button" class="settings-category" data-settings-card="'+id+'"'+(id==='general'?' data-settings-tab="geral"':'')+' aria-pressed="'+(active===id)+'" aria-expanded="'+(active===id)+'" aria-controls="settings-content">'+settingIcon(id)+'<span><strong>'+title+'</strong></span></button>').join('')+
    '<button type="button" class="settings-category" data-settings-tab="discord" aria-pressed="'+(active==='discord')+'" aria-controls="settings-content">'+settingIcon('discord')+'<span><strong>Discord</strong><em>Comunidade do jogo</em></span></button>';
   return '<section class="captain-settings settings-glass"><nav class="settings-nav" aria-label="Categorias de configurações">'+nav+'</nav><section class="settings-content" id="settings-content" aria-labelledby="settings-category-title"><header class="settings-intro">'+settingIcon(active)+'<div><h3 id="settings-category-title">'+current[1]+'</h3></div>'+settingHelp(active,current[1])+'</header>'+
-   (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div>')+'<div class="hud-interface-actions"><button type="button" data-guide-replay>Rever tutorial</button><button type="button" data-guide-open>Ajuda por área</button></div></section></section>';
+   (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="'+discordUrl+'" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div>')+'<div class="hud-interface-actions"><button type="button" data-guide-replay>Rever tutorial</button><button type="button" data-guide-open>Ajuda por área</button></div></section></section>';
  }
  function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
  const profileStamp=game=>JSON.stringify([game.equipment,game.preferences?.hideItems,game.preferences?.profileBanner,game.appearance96,game.paperDollLook,game.zoanTransformed,game.name,game.classId,game.factionId,game.hierarchyTier,game.displayTitle,game.displayTitles]);
@@ -372,6 +373,6 @@
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,invalidateJournal,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
+ root.MarePlayerHub=Object.freeze({discordUrl,configure,render,hydrate,refresh,unmount,invalidateJournal,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
 })(globalThis);
 

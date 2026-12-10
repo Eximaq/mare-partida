@@ -126,20 +126,20 @@
       advance(){if(phase!=='cleared')return false;currentFloor++;enemy=null;phase=validFloor(currentFloor)?'idle':'complete';return true;}
     };
   }
-  // Only Impel supply is rebound. Historical pearls from other named sources
-  // remain untouched; socket metadata retains ownership while an item is worn.
+  const pearlRules=()=>root.MareForge||(typeof require==='function'?require('./forge-system.js'):null);
+  // Low-level Impel supply keeps its owner; level 4+ pearls are negotiable.
   function isPrisonReward(item,defs=[]){
     const def=defs[item?.def],box=def?.kind==='pearl-box'||[58,59,60].includes(item?.def);
-    return !!item&&(box||((item.pearlId||def?.kind==='pearl')&&(/impel\s*down/i.test(item.origin||'')||/^pearl-from-impel-/.test(item.id||''))));
+    return !!item&&(box||((item.pearlId||def?.kind==='pearl')&&!pearlRules()?.isTradablePearl(def?.pearlId)&&(/impel\s*down/i.test(item.origin||'')||/^pearl-from-impel-/.test(item.id||''))));
   }
   function bindPrisonItems(items,characterId,defs=[]){
     if(!characterId||!Array.isArray(items))return items;
     return items.map(item=>{
-      let next=item;
-      if(isPrisonReward(item,defs)&&!item.boundToCharacter)next={...next,binding:'character',boundToCharacter:characterId};
+      let next=pearlRules()?.releasePearlBindings(item,defs)||item;
+      if(isPrisonReward(next,defs)&&!next.boundToCharacter)next={...next,binding:'character',boundToCharacter:characterId};
       // Old sockets stored only a pearl ID. Current pearl supply comes from
       // Impel; add provenance once, without binding the equipment itself.
-      if(item.sockets?.some(Boolean)&&!Array.isArray(item.socketBindings))next={...next,socketBindings:item.sockets.map(pearl=>pearl?characterId:null)};
+      if(item.sockets?.some(Boolean)&&!Array.isArray(item.socketBindings))next={...next,socketBindings:item.sockets.map(pearl=>pearl&&!pearlRules()?.isTradablePearl(pearl)?characterId:null)};
       return next;
     });
   }
@@ -149,6 +149,7 @@
     save.impelDown={...old,version:VERSION,cleared,claimed:[...new Set((Array.isArray(old.claimed)?old.claimed:[]).filter(f=>validFloor(f)&&f<=cleared))],options:{autoAdvance:old.options?.autoAdvance===true,pauseBeforeBoss:old.options?.pauseBeforeBoss!==false}};
     if(save.characterId){
       if(save.inventory)save.inventory=bindPrisonItems(save.inventory,save.characterId,defs);
+      if(save.warehouse)save.warehouse=bindPrisonItems(save.warehouse,save.characterId,defs);
       if(save.equipment)save.equipment=Object.fromEntries(Object.entries(save.equipment).map(([slot,item])=>[slot,item?bindPrisonItems([item],save.characterId,defs)[0]:null]));
     }
     return save;

@@ -187,9 +187,12 @@
     }
     if(action.startsWith('party.')){
       const uuid=v=>typeof v==='string'&&/^[0-9a-f-]{36}$/.test(v);
-      if(['party.create','party.leave'].includes(action))return keys==='';
+      if(['party.create','party.leave','party.rejoin'].includes(action))return keys==='';
       if(action==='party.respond')return keys==='accept,inviteId'&&uuid(p.inviteId)&&typeof p.accept==='boolean';
       if(['party.promote','party.kick'].includes(action))return keys==='memberId'&&uuid(p.memberId);
+      if(action==='party.member')return keys==='memberId,role'&&uuid(p.memberId)&&['tank','mage','support','dps'].includes(p.role);
+      if(action==='party.preferences')return keys==='autoFollow'&&typeof p.autoFollow==='boolean';
+      if(action==='party.configure')return ['targetPolicy','lootMemberId','lootMemberId,targetPolicy'].includes(keys)&&(!Object.hasOwn(p,'targetPolicy')||['varied','same','lowest_hp'].includes(p.targetPolicy))&&(!Object.hasOwn(p,'lootMemberId')||p.lootMemberId===null||uuid(p.lootMemberId));
       if(action==='party.prepare')return keys==='destination,kind'&&['hunt','dungeon'].includes(p.kind)&&typeof p.destination==='string'&&/^[a-z0-9-]{1,40}$/.test(p.destination);
       if(action==='party.ready')return keys==='nonce,ready'&&uuid(p.nonce)&&typeof p.ready==='boolean';
       if(action==='party.start')return keys==='nonce'&&uuid(p.nonce);return false;

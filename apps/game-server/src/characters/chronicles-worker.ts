@@ -30,7 +30,8 @@ export async function tickChroniclesBattles(pool:Pool,assignment?:SimulationPart
   const c=await pool.connect();
   try{
    await c.query('BEGIN');await c.query("SET LOCAL statement_timeout='5000ms'; SET LOCAL lock_timeout='100ms'");
-   if(candidate.party_id&&!(await c.query('SELECT id FROM mare_game.parties WHERE id=$1 FOR UPDATE SKIP LOCKED',[candidate.party_id])).rowCount){await c.query('ROLLBACK');continue;}
+   const party=candidate.party_id?(await c.query('SELECT id,leader_id,target_policy FROM mare_game.parties WHERE id=$1 FOR UPDATE SKIP LOCKED',[candidate.party_id])).rows[0]:null;
+   if(candidate.party_id&&!party){await c.query('ROLLBACK');continue;}
    const row=(await c.query("SELECT *,clock_timestamp() now FROM mare_game.chronicles_encounters WHERE id=$1 AND status IN ('preparing','active') FOR UPDATE SKIP LOCKED",[candidate.id])).rows[0];
    if(!row){await c.query('ROLLBACK');continue;}
    let roster=(await chroniclesRoster(c,row.id)).filter(m=>!m.returned_at);
@@ -42,6 +43,8 @@ export async function tickChroniclesBattles(pool:Pool,assignment?:SimulationPart
     await c.query('COMMIT');budget.commit();continue;
    }
    const room=row.simulation,now=row.now.getTime(),elapsed=Math.max(0,(now-row.tick_at.getTime())/1000);
+   const roles=new Map<string,string>(party?(await c.query('SELECT character_id,role FROM mare_game.party_members WHERE party_id=$1',[party.id])).rows.map(m=>[m.character_id,m.role] as const):[]);
+   if(party){room.targetPolicy=party.target_policy??'varied';room.leaderId=party.leader_id;}
    const battles=await readBattleRows(c,roster.map(m=>m.character_id));
    const connected=roster.filter(m=>m.connected&&battles.get(m.character_id)?.simulation.chroniclesInstanceId===row.id).map(m=>m.character_id);
    const inputs=await readCombatInputs(c,connected),worlds=await readWorlds(c,connected,new Date(now-Math.min(1,elapsed)*1000)),actors:any[]=[],attached:any[]=[];
@@ -59,7 +62,7 @@ export async function tickChroniclesBattles(pool:Pool,assignment?:SimulationPart
     if(!w||w.mapId!==W.MAP_ID||f.rulesetId!=='original-character-v1'||b.rulesHash!==E.rulesHash)throw Error('chronicles_world_mismatch');
     b.mobs=room.mobs;b.hp=Math.min(b.hp,f.maxHp);b.energy=Math.min(b.energy,f.stats.maxEnergy);
     if(elapsed>2||Number(member.control_epoch)!==Number(member.epoch)){const auto=b.auto;E.cancel(b);E.resetHaki(b);b.auto=auto;S.pause(room,now);}
-    actors.push({id:member.character_id,connected:true,lastSeen:Math.min(now,new Date(member.activity_seen).getTime()),instanceId:row.id,
+    actors.push({id:member.character_id,role:roles.get(member.character_id)??'dps',connected:true,lastSeen:Math.min(now,new Date(member.activity_seen).getTime()),instanceId:row.id,
      b,state,f,w,inventory:input.inventory,wear:equipmentWear(input.inventory,member.character_id),hero:{...w.position,direction:w.direction},
      stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,classId:f.classId,factionId:f.factionId,level:state.level,
      preferences:input.preferences,potions:input.inventory?.potions??0,manaPotions:input.inventory?.manaPotions??0,

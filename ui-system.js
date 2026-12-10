@@ -438,6 +438,13 @@
     // All fixed HUD surfaces share one stacking context, independent of canvas wrappers.
     for(const el of [document.getElementById('mainMenu'),document.querySelector('.action-panel'),document.getElementById('floatingChat'),journey,document.querySelector('.world-command'),document.getElementById('targetHud'),document.getElementById('floatingExpedition'),document.getElementById('floatingStatus')])if(el)app.append(el);
     const location=document.querySelector('.location-heading');if(location)app.append(location);
+    if(location&&root.MarePlayerHub?.discordUrl){
+      const discord=document.createElement('a');discord.className='chat-discord-link';
+      discord.href=root.MarePlayerHub.discordUrl;discord.target='_blank';discord.rel='noopener noreferrer';
+      discord.title='Discord do Kaizoku Idle (abre em nova aba)';discord.setAttribute('aria-label',discord.title);
+      discord.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52c-.21.38-.46.89-.63 1.29a18.4 18.4 0 0 0-5.43 0c-.18-.4-.43-.91-.64-1.29a19.9 19.9 0 0 0-4.89 1.52C.75 8.94-.09 13.4.33 17.8a20 20 0 0 0 6 3.03c.49-.66.92-1.36 1.29-2.1-.71-.27-1.39-.6-2.03-.98l.5-.39a14.2 14.2 0 0 0 11.82 0l.5.39c-.64.38-1.32.71-2.03.98.37.74.8 1.44 1.29 2.1a19.9 19.9 0 0 0 6-3.03c.5-5.1-.84-9.52-3.35-13.43ZM8.02 15.11c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42 2.17 1.1 2.15 2.42c0 1.33-.95 2.42-2.15 2.42Zm7.96 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42 2.17 1.1 2.15 2.42c0 1.33-.95 2.42-2.15 2.42Z"/></svg>';
+      app.append(discord);
+    }
     const powerLabel=document.querySelector('.profile-power>span');powerLabel.textContent='Poder';powerLabel.title='Poder de combate';
     action.append(document.getElementById('hakiQuickCast'));
     const controls=document.createElement('div');controls.className='journey-controls';
@@ -525,9 +532,11 @@
       const channel=(chat.classList.contains('hud-open')?chat:chatToggle).getBoundingClientRect();
       style.setProperty('--channel-top',channel.top/scale+'px');
       style.setProperty('--channel-left',channel.left/scale+'px');
+      if(location)style.setProperty('--location-width',location.getBoundingClientRect().width/scale+'px');
       style.setProperty('--profile-right',Math.ceil((r.right)/scale)+'px');style.setProperty('--menu-left',Math.floor(m.left/scale)+'px');style.setProperty('--journey-reserved-bottom',Math.ceil((innerHeight-journey.getBoundingClientRect().top)/scale)+'px');
     }
     const resize=new ResizeObserver(measure);for(const el of [document.querySelector('.topbar'),document.querySelector('.action-panel'),document.getElementById('mainMenu'),journey,utilities,chat,chatToggle,document.getElementById('targetHud')])resize.observe(el);
+    if(location)resize.observe(location);
     addEventListener('resize',measure,{passive:true});
     const observer=new MutationObserver(records=>{
       let changed=false;for(const r of records){if(r.target===log&&r.type==='childList'){changed=true;if(!chat.classList.contains('hud-open'))unread+=r.addedNodes.length;}}
@@ -537,7 +546,7 @@
     });
     observer.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});measure();
   }
-  const lootHud=':is(.topbar,.hud-launcher,.location-heading,.action-panel,#mainMenu,.character-quick-menu,.floating-window,.floating-chat,#chatCornerToggle,#targetHud,.utility-tray,#huntXpTracker,#journeyHud,#partyCompact,#worldRecovery > div,#worldLoading,#toastContainer,.boss-banner,.world-hint,.world-command,#npcTooltip,#devLauncher)';
+  const lootHud=':is(.topbar,.hud-launcher,.location-heading,.chat-discord-link,.action-panel,#mainMenu,.character-quick-menu,.floating-window,.floating-chat,#chatCornerToggle,#targetHud,.utility-tray,#huntXpTracker,#journeyHud,#partyCompact,#worldRecovery > div,#worldLoading,#toastContainer,.boss-banner,.world-hint,.world-command,#npcTooltip,#devLauncher)';
   function lootSpace(lane){
     if(topModal()||document.hidden)return false;
     const a=lane.getBoundingClientRect();

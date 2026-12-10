@@ -7,6 +7,18 @@
   const short={strength:'for',dexterity:'des',vitality:'vit',intelligence:'int',spirit:'esp'};
   const pearls=Object.freeze(keys.flatMap(attribute=>Array.from({length:5},(_,i)=>Object.freeze({id:`pearl_${short[attribute]}_${i+1}`,name:`Pérola de ${names[attribute]} Nv.${i+1}`,attribute,level:i+1,percent:(i+1)*.02,multiplier:1+(i+1)*.02,rarity:['common','uncommon','rare','epic','legendary'][i]}))));
   const pearlById=Object.fromEntries(pearls.map(p=>[p.id,p]));
+  const isTradablePearl=id=>Number(pearlById[id]?.level)>=4;
+  function releasePearlBindings(item,defs=[]){
+    if(!item)return item;
+    let next=item;
+    const def=defs[item.def];
+    if(def?.kind==='pearl'&&isTradablePearl(def.pearlId)&&(item.binding||item.boundToCharacter)){
+      next={...item};delete next.binding;delete next.boundToCharacter;
+    }
+    if(Array.isArray(item.socketBindings)&&item.socketBindings.some((owner,index)=>owner&&isTradablePearl(item.sockets?.[index])))
+      next={...next,socketBindings:item.socketBindings.map((owner,index)=>isTradablePearl(item.sockets?.[index])?null:owner)};
+    return next;
+  }
   const refinement=Object.freeze({
     max:20,
     guaranteed:1,
@@ -165,7 +177,7 @@
   function gearName(item,defs){const d=defs[item?.def];return isGear(item,defs)?'LV. '+item.level+' '+d.name+(item.plus?' +'+item.plus:''):d?.name||'Item';}
 
   function normalizeItem(original,defs,random=null){
-    const item=clone(original),def=defs[item.def];if(!def)return item;
+    const item=clone(releasePearlBindings(original,defs)),def=defs[item.def];if(!def)return item;
     if(def.kind==='visual-completo'||def.type==='akuma_no_mi'||item.type==='akuma_no_mi')return item;
     if(['pearl-box','epic-equipment-box','haki-book','haki-fragment','akuma-fragment','weapon-fragment','sword-fragment','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material'].includes(def.kind))return item;
     if(isPearl(item,defs)){const p=pearlOf(item,defs);if(p)item.pearlId=p.id;item.forgeVersion=VERSION;return item;}
@@ -384,7 +396,7 @@
     g.forgeHistory??=[];
     const requireItem=()=>isGear(item,defs)&&!item.locked&&ownsItem(g,item);
     function pay(price){if(!Object.values(price).every(n=>Number.isSafeInteger(n)&&n>=0))return false;if(!Number.isFinite(g.gold)||g.gold<price.gold||!Number.isFinite(g.materials)||g.materials<(price.materials||0))return false;g.gold-=price.gold;g.materials-=price.materials||0;return true;}
-    function pearlItem(id,owner){const def=defs.findIndex(d=>d.pearlId===id);if(def<0)throw Error('Pérola ausente do catálogo');let suffix=0,newId;do{newId=`forge-${g.forgeSeq+1}-${suffix++}`;}while(find(g,newId));return {id:newId,def,pearlId:id,level:1,plus:0,locked:false,obtainedAt:int(now),forgeVersion:VERSION,...(owner?{binding:'character',boundToCharacter:owner}:{})};}
+    function pearlItem(id,owner){const def=defs.findIndex(d=>d.pearlId===id);if(def<0)throw Error('Pérola ausente do catálogo');let suffix=0,newId;do{newId=`forge-${g.forgeSeq+1}-${suffix++}`;}while(find(g,newId));return {id:newId,def,pearlId:id,level:1,plus:0,locked:false,obtainedAt:int(now),forgeVersion:VERSION,...(owner&&!isTradablePearl(id)?{binding:'character',boundToCharacter:owner}:{})};}
     try{
       if(repairing){
         const plan=repairPlan(g,type,command.itemId,defs);
@@ -446,12 +458,12 @@
         if(!p||pearl.locked||!ownsItem(g,pearl))return fail('Escolha uma pérola disponível deste personagem e desbloqueada.');
         if(!Array.isArray(item.socketBindings))item.socketBindings=item.sockets.map(id=>id?g.characterId||null:null);
         g.inventory=g.inventory.filter(i=>i.id!==pearl.id);item.sockets[socket]=p.id;
-        item.socketBindings[socket]=pearl.boundToCharacter||null;
+        item.socketBindings[socket]=isTradablePearl(p.id)?null:pearl.boundToCharacter||null;
         result={type,success:true,message:`${p.name} instalada no socket ${socket+1}.`};
       }else if(type==='remove'){
         const socket=command.socket,p=pearlById[item?.sockets?.[socket]];
         if(!requireItem()||!Number.isInteger(socket)||socket<0||socket>=item.sockets.length||!p)return fail('Escolha um socket ocupado.');
-        const pearlOwner=Array.isArray(item.socketBindings)?item.socketBindings[socket]:g.characterId;
+        const pearlOwner=isTradablePearl(p.id)?null:Array.isArray(item.socketBindings)?item.socketBindings[socket]:g.characterId;
         if(pearlOwner&&pearlOwner!==g.characterId)return fail('A pérola pertence a outro personagem.');
         if(g.inventory.length>=CAPACITY)return fail('Libere um espaço na mochila antes de remover a pérola.');cost={gold:removalCost(item,p)};if(!pay(cost))return fail('Berry insuficientes.');
         g.inventory.push(pearlItem(p.id,pearlOwner));item.sockets[socket]=null;if(item.socketBindings)item.socketBindings[socket]=null;result={type,success:true,cost,message:`${p.name} devolvida à mochila.`};
@@ -475,5 +487,5 @@
     }catch(error){return fail('A operação não foi concluída; nenhum recurso foi consumido.');}
   }
   function assertBudget(g){if(!Number.isFinite(g.gold)||!Number.isFinite(g.materials)||g.gold<0||g.materials<0||g.inventory.length>CAPACITY)throw Error('Saldo inválido');const ids=allGear(g).map(i=>i.id);if(new Set(ids).size!==ids.length)throw Error('IDs duplicados');}
-  const api={transferMedal,transferMedals,transferFamily,transferPlan,transferCost,buyTransferMedal,hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,requiredLevel,meetsLevelRequirement,equipmentForLevel,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
+  const api={transferMedal,transferMedals,transferFamily,transferPlan,transferCost,buyTransferMedal,hitsPerPercent,maxDurability,durabilityOf,hasDurability,efficiency,repairCost,repairPlan,beginWear,confirmWear,itemFragment,fragmentYield,dismantleReturn,dismantlePlan,failedRefinement,boosterQuantity,boosterItems,boosterPlan,refinementBonus,weaponFragment,legendaryWeaponFragment,weaponRecipe,weaponFragmentCount,weaponFragments,weaponPool,epicWeaponPool,normalLoot,rollMapFragment,mapFragmentRules,legendaryLootMinLevel,legendaryLootChance,generationRules,generateItem,rollPotential,potentialProbabilities,lootLevel,gearName,VERSION,CAPACITY,isTradablePearl,releasePearlBindings,refinement,equipmentFusion,equipmentFusionCount,pearlFusion,rarity,names,keys,pearls,pearlById,fusion,isGear,requiredLevel,meetsLevelRequirement,equipmentForLevel,isPearl,pearlOf,normalizeItem,migrate,itemStats,aggregate,rarityFromRoll,rollRarity,rollExtras,extraRange,upgradeCost,upgradeChance,removalCost,reforgeCost,execute,equipmentStatFactor};root.MareForge=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

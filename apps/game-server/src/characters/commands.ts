@@ -10,7 +10,7 @@ import {executeMarket} from './market.js';
 import {executeSocialMail} from './mail.js';
 import {activateSword} from './sword-collection.js';
 import {mutateTrade,cancelBlockedTrade} from './trade.js';
-import {isPartyAction,mutateParty} from './party.js';
+import {isPartyAction,mutateParty,mutatePartyWorld} from './party.js';
 import {executeCrew} from './crew.js';
 import {chooseProfession} from './crew-professions.js';
 import {executeProfessionDaily} from './profession-daily.js';
@@ -85,9 +85,7 @@ export async function executeCharacterCommand(
   )).rows[0]!;
   if (budget.recent >= 60) throw new AuthFault(429, "command_rate_limited");
   if(party&&['prison.prepare','prison.enter'].includes(input.action))throw new AuthFault(409,'party_prison_individual');
-  if(party&&['world.travel','world.return','dungeon.enter'].includes(input.action)){
-   const b=await readBattle(client,characterId);if(b?.partyInstanceId||input.action==='dungeon.enter')throw new AuthFault(409,'party_collective_navigation_required');
-  }
+  if(party&&input.action==='dungeon.enter')throw new AuthFault(409,'party_collective_navigation_required');
   let mail, market, weeklyBoss, godValley, coliseu, dailyLogin, professionDaily, chronicles;
   if(input.action==='coliseu.execute'){coliseu=await executeColiseu(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='godValley.execute'){godValley=await executeGodValley(client,characterId,input,state);state=await readCharacterState(client,characterId);}
@@ -163,7 +161,7 @@ export async function executeCharacterCommand(
   if(input.action==='items.buy-coby'){await buyCobyVisual(client,characterId,state);state=await readCharacterState(client,characterId);}
   if(isOriginalAction(input.action)){await mutateOriginalInventory(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   let world;
-  if(!valleyHandled&&isWorldAction(input.action)){world=await mutateWorld(client,characterId,input,state);state=await readCharacterState(client,characterId);}
+  if(!valleyHandled&&isWorldAction(input.action)){world=await mutatePartyWorld(client,characterId,input,state)??await mutateWorld(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   let combat;
   if (input.action === "combat.begin" || input.action === "combat.attack" || input.action === "combat.claim") {
     combat = await mutateCombat(client, characterId, input.requestId, input.action, state);

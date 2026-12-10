@@ -40,6 +40,43 @@ async function settle(f:any,id:string,contributions:any,random:()=>number){
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 }
 
+test('Chronicles worker reads the Party support assignment and heals through real navigable movement',async()=>authDatabase(async f=>{
+ const leader=await actor(f,40),support=await actor(f,40,'healer');await party(leader,support);
+ await leader.doit('party.member',{memberId:support.id,role:'support'});
+ await leader.doit('party.configure',{targetPolicy:'same'});
+ const encounter=await start(leader,[support]);
+ const row=(await f.pool.query('SELECT simulation FROM mare_game.chronicles_encounters WHERE id=$1',[encounter.id])).rows[0];
+ const boss=row.simulation.mobs[0];boss.speed=0;boss.chronicles.nextBasic=Date.now()+60000;
+ for(const key of Object.keys(boss.chronicles.cooldowns))boss.chronicles.cooldowns[key]=Date.now()+60000;
+ await f.pool.query('UPDATE mare_game.chronicles_encounters SET simulation=$2::jsonb WHERE id=$1',[encounter.id,JSON.stringify(row.simulation)]);
+ for(const who of [leader,support]){
+  const b=(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[who.id])).rows[0].simulation;
+  b.auto=who===support;b.autoSkills=true;b.attackClock=100;b.pending=null;b.skillJob=null;b.actionLockUntil=0;delete b.nextSkillDecision;
+  if(who===leader)b.hp=20;
+  await f.pool.query('UPDATE mare_game.character_battles SET simulation=$2::jsonb WHERE character_id=$1',[who.id,JSON.stringify(b)]);
+  await f.pool.query("UPDATE mare_game.character_world SET x=$2,y=680,path='[]',speed=0 WHERE character_id=$1",[who.id,who===support?660:930]);
+ }
+ await f.pool.query("UPDATE mare_game.chronicles_encounters SET tick_at=clock_timestamp()-interval '200 milliseconds' WHERE id=$1",[encounter.id]);
+ await tickChroniclesBattles(f.pool);
+ const world=(await f.pool.query('SELECT x,y FROM mare_game.character_world WHERE character_id=$1',[support.id])).rows[0];
+ assert(world.x>660,'support must approach the Party ally before spending the window on an unrelated buff');
+ assert(require('../../chronicles-world.js').isWalkable(world.x,world.y));
+ // Keep the server clock monotonic through the approach and the real heal
+ // windup; repeatedly backdating tick_at would overlap action deadlines.
+ for(let i=0;i<24;i++){
+  await new Promise(resolve=>setTimeout(resolve,150));
+  await tickChroniclesBattles(f.pool);
+  const progress=(await f.pool.query('SELECT simulation FROM mare_game.chronicles_encounters WHERE id=$1',[encounter.id])).rows[0].simulation;
+  if(progress.contributions[support.id]?.healing>0)break;
+ }
+ const healed=(await f.pool.query('SELECT simulation FROM mare_game.character_battles WHERE character_id=$1',[leader.id])).rows[0].simulation;
+ const updated=(await f.pool.query('SELECT simulation FROM mare_game.chronicles_encounters WHERE id=$1',[encounter.id])).rows[0].simulation;
+ assert(healed.hp>20);
+ const supportState=(await f.pool.query('SELECT b.simulation,w.x,w.y FROM mare_game.character_battles b JOIN mare_game.character_world w USING(character_id) WHERE b.character_id=$1',[support.id])).rows[0];
+ assert(updated.contributions[support.id].healing>0,JSON.stringify({x:supportState.x,y:supportState.y,energy:supportState.simulation.energy,cooldowns:supportState.simulation.cooldowns,skill:supportState.simulation.skillJob?.index,remaining:supportState.simulation.skillJob?.remaining,nextDecision:supportState.simulation.nextSkillDecision-Date.now(),actionLock:supportState.simulation.actionLockUntil-Date.now()}));
+ for(const who of [leader,support])assert.equal(quantity(await who.read()),1,'tactics must not consume another entrance item');
+}));
+
 test('Chronicles gates solo at guardian+20 and consumes only on an idempotent successful start',async()=>authDatabase(async f=>{
  const tooLow=await actor(f,59);await assert.rejects(prepare(tooLow),{code:'chronicles_party_required'});assert.equal(quantity(await tooLow.read()),2);
  const a=await actor(f),p=await prepare(a);assert.equal(quantity(await a.read()),2);
@@ -216,28 +253,33 @@ test('A participant absent at victory does not receive rewards, even with earlie
 }));
 
 test('The additive migration follows main 0129, preserves data, and upgrades only the audited world signature',async()=>{
- const directory=await mkdtemp(join(tmpdir(),'chronicles-before-'));
+ const directory=await mkdtemp(join(tmpdir(),'chronicles-before-')),upgraded=await mkdtemp(join(tmpdir(),'chronicles-after-'));
  try{
   const migrations=fileURLToPath(new URL('../../apps/game-server/migrations/',import.meta.url));
-  for(const name of await readdir(migrations))if(name.endsWith('.sql')&&name<'0130_'&&!name.endsWith('_chronicles.sql'))await copyFile(join(migrations,name),join(directory,name));
+  // Exercise this historical 0129 -> Chronicles upgrade in isolation; newer
+  // independent features have their own migration/rollback fixtures.
+  for(const name of await readdir(migrations))if(name.endsWith('.sql')){
+   if(name<'0130_')await copyFile(join(migrations,name),join(directory,name));
+   if(name<'0132_')await copyFile(join(migrations,name),join(upgraded,name));
+  }
   await authDatabase(async f=>{
    assert.deepEqual((await f.pool.query('SELECT name FROM mare_meta.schema_migrations ORDER BY name DESC LIMIT 2')).rows.map(r=>r.name),['0129_staff_broadcasts.sql','0128_market_wallet_legacy_writers.sql']);
    const a=await actor(f),other=await actor(f),before=(await f.pool.query('SELECT character_id,inventory,equipment FROM mare_game.game_inventory ORDER BY character_id')).rows;
    const progress=(await f.pool.query('SELECT * FROM mare_game.character_progression ORDER BY character_id')).rows;
    await f.pool.query("UPDATE mare_game.character_world SET rules_hash='297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a' WHERE character_id=$1",[a.id]);
    await f.pool.query("UPDATE mare_game.character_world SET rules_hash=repeat('f',64) WHERE character_id=$1",[other.id]);
-   assert.deepEqual(await applyMigrations(f.pool),['0130_chronicles.sql','0131_manual_stacks.sql']);
+   assert.deepEqual(await applyMigrations(f.pool,upgraded),['0130_chronicles.sql','0131_manual_stacks.sql']);
    const actionCheck=(await f.pool.query("SELECT pg_get_expr(conbin,conrelid) AS rule,convalidated FROM pg_constraint WHERE conrelid='mare_game.game_inventory_events'::regclass AND conname='game_inventory_events_action_check'")).rows[0];
    assert.equal(actionCheck.convalidated,true);
    for(const action of ['chronicles.consume','chronicles.victory','items.split','items.merge','items.sell-batch'])assert.ok(actionCheck.rule.includes("'"+action+"'"),action);
-   assert.deepEqual(await applyMigrations(f.pool),[]);
+   assert.deepEqual(await applyMigrations(f.pool,upgraded),[]);
    const hashes=(await f.pool.query('SELECT character_id,rules_hash FROM mare_game.character_world')).rows;
    assert.equal(hashes.find(r=>r.character_id===a.id)!.rules_hash,require('../../world-catalog.cjs').load().rulesHash);
    assert.equal(hashes.find(r=>r.character_id===other.id)!.rules_hash,'f'.repeat(64));
    assert.deepEqual((await f.pool.query('SELECT character_id,inventory,equipment FROM mare_game.game_inventory ORDER BY character_id')).rows,before);
    assert.deepEqual((await f.pool.query('SELECT * FROM mare_game.character_progression ORDER BY character_id')).rows,progress);
   },directory);
- }finally{await rm(directory,{recursive:true,force:true});}
+ }finally{await Promise.all([rm(directory,{recursive:true,force:true}),rm(upgraded,{recursive:true,force:true})]);}
 });
 
 test('A newly provisioned runtime can start and settle Chronicles but cannot reset consumption or reward receipts',async()=>authDatabase(async f=>{

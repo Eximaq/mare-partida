@@ -122,6 +122,7 @@
           socialUI?.refreshPortraits();
           crewController?.refreshPortraits();
           refreshHierarchyPortraits();
+          drawPartyPortraits();
         });
       }});
       if(person.zoanTransformed&&person===game){
@@ -140,7 +141,7 @@
     body.dataset.view='social-'+currentPanel;$('dialogTitle').textContent=MareSocialUI.tabs[currentPanel];
     socialUI.open(currentPanel);
   }
-  let partyCollapsed=innerHeight<700,partyCompactStamp=null,partyPanelStamp=null,partyPortraitRenderer=null,partyObservedPlan=null;
+  let partyCollapsed=innerHeight<700,partyCompactStamp=null,partyPanelStamp=null,partyObservedPlan=null;
   let crewController=null,crewIdentity=null,crewIdentityPending=false,crewIdentityDue=0,crewIdentityRevision=0;
   let crewProfession=null,crewProfessionGroup=null,crewProfessionStatus='idle',crewProfessionRequest=0;
   let professionPanel=null;
@@ -238,7 +239,7 @@
   function renderPartyPanel(){
     const plan=ONLINE_GAME?.data?.online.party?.group?.preparation;if(plan?.nonce!==partyObservedPlan){partyObservedPlan=plan?.nonce;if(plan){partyDestination.kind=plan.kind;partyDestination[plan.kind==='hunt'?'huntId':'dungeonId']=plan.destination;if(plan.kind==='hunt')partyDestination.region=MareArchipelago.get(plan.destination)?.region||'east-blue';}}
     const overlay=$('panelOverlay');overlay.classList.add('party-mode');overlay.dataset.uiPanel='party';$('dialogTitle').textContent='Grupo de Caçada';
-    const draft={};for(const n of $('dialogBody').querySelectorAll('input,select'))if(n.id)draft[n.id]=n.value;
+    const draft={};for(const n of $('dialogBody').querySelectorAll('input:not([data-party-setting]),select:not([data-party-setting])'))if(n.id)draft[n.id]=n.value;
     const paneScroll=Object.fromEntries([...$('dialogBody').querySelectorAll('.party-pane,.party-members')].map(n=>[n.id||'party-members',n.scrollTop]));
     const gridScroll=$('dialogBody').querySelector('.party-destination-grid')?.scrollTop||0;
     $('dialogBody').innerHTML=MarePartyUI.render(ONLINE_GAME?.data?.online.party,partyContext());
@@ -248,18 +249,20 @@
   }
   function drawPartyPortraits(){
     const members=ONLINE_GAME?.data?.online.party?.group?.members;if(!members?.length)return;
-    partyPortraitRenderer??=MarePaperDoll96Lobby.create({search:location.search,sharedLobby:true});
-    for(const canvas of document.querySelectorAll('canvas[data-party-portrait]')){const m=members.find(m=>m.id===canvas.dataset.partyPortrait);if(!m)continue;const c=canvas.getContext('2d');c.clearRect(0,0,80,96);partyPortraitRenderer.draw(c,MarePaperDoll96Lobby.portraitPlayer(m),{scene:'lobby',action:'idle',direction:'south',time:world.time,x:40,y:93,scale:1.65,consumer:'party-portrait'});}
+    for(const canvas of document.querySelectorAll('canvas[data-party-portrait]')){
+      if(canvas.closest('[hidden],.hidden'))continue;
+      const member=members.find(m=>m.id===canvas.dataset.partyPortrait);if(member)drawContactPortrait(canvas,member);
+    }
   }
   function updatePartyUI(){
     const data=ONLINE_GAME?.available?ONLINE_GAME.data?.online.party:null,g=data?.group,node=$('partyCompact');if(!node)return;
     node.hidden=!g;
-    const summary=g&&JSON.stringify({id:g.id,leader:g.leaderId,plan:g.preparation,members:g.members.map(m=>({id:m.id,name:m.name,crewIdentity:m.crewIdentity,level:m.level,power:m.power,classId:m.classId,factionId:m.factionId,connected:m.connected,ready:m.ready})),activity:g.activity});
+    const summary=g&&JSON.stringify({id:g.id,leader:g.leaderId,plan:g.preparation,targetPolicy:g.targetPolicy,lootMemberId:g.lootMemberId,members:g.members.map(m=>({id:m.id,name:m.name,crewIdentity:m.crewIdentity,level:m.level,power:m.power,maxHp:m.maxHp,classId:m.classId,factionId:m.factionId,connected:m.connected,ready:m.ready,role:m.role,autoFollow:m.autoFollow,inActivity:m.inActivity})),activity:g.activity});
     if(partyCompactStamp!==summary){partyCompactStamp=summary;node.innerHTML=MarePartyUI.compact(g,partyCollapsed);}
-    if(g)for(const m of g.members){const row=node.querySelector('[data-party-member="'+m.id+'"]');if(row){row.querySelector('.party-life i').style.width=Math.max(0,Math.min(100,m.hp/m.maxHp*100))+'%';row.querySelector('[data-party-hp]').textContent=fmt(m.hp)+' / '+fmt(m.maxHp)+' HP · Poder '+fmt(m.power);}}
+    if(g)for(const m of g.members){const row=node.querySelector('[data-party-member="'+m.id+'"]');if(row){row.querySelector('.party-life i').style.width=Math.max(0,Math.min(100,m.hp/m.maxHp*100))+'%';row.querySelector('[data-party-hp]').textContent=fmt(m.hp)+' / '+fmt(m.maxHp)+' HP';row.querySelector('.party-life').setAttribute('aria-valuenow',Math.max(0,Math.min(m.hp,m.maxHp)));}}
     const badge=$('socialMenuTrigger')?.querySelector('.party-invite-badge'),pending=data?.invites.filter(i=>i.target_id===ONLINE_GAME.data.character.id&&i.status==='pending').length||0;if(badge){badge.hidden=!pending;badge.textContent=pending;}
     const tracker=$('huntXpTracker');document.documentElement.style.setProperty('--party-tracker-height',tracker&&!tracker.hidden?Math.ceil(tracker.getBoundingClientRect().height)+'px':'0px');
-    const panelStamp=JSON.stringify([summary,data?.invites,ONLINE_GAME?.available,ONLINE_GAME?.busy,ONLINE_GAME?.controlled]);
+    const panelStamp=JSON.stringify([summary,data?.invites,ONLINE_GAME?.available,ONLINE_GAME?.busy,!!ONLINE_GAME?.pending,ONLINE_GAME?.controlled]);
     if(currentPanel==='party'&&partyPanelStamp!==panelStamp&&!document.activeElement?.matches('#dialogBody input,#dialogBody select')){partyPanelStamp=panelStamp;renderPartyPanel();}
     if(currentPanel==='party'&&g)for(const m of g.members){const row=$('dialogBody').querySelector('[data-party-member="'+m.id+'"]');if(row){row.querySelector('.party-life i').style.width=Math.max(0,Math.min(100,m.hp/m.maxHp*100))+'%';row.querySelector('[data-party-hp]').textContent=fmt(m.hp)+' / '+fmt(m.maxHp)+' HP';}}
     drawPartyPortraits();
@@ -273,8 +276,16 @@
     if(action==='prepare'){const kind=partyDestination.kind;payload={kind,destination:kind==='hunt'?partyDestination.huntId:partyDestination.dungeonId};}
     if(action==='ready')payload={nonce:b.dataset.nonce,ready:b.dataset.ready==='true'};
     if(action==='start')payload={nonce:b.dataset.nonce};
-    const send=async()=>{const ok=await onlineItemCommand('party.'+action,payload);if(ok&&action==='start')closePanel();else if(currentPanel==='party')renderPartyPanel();return ok;};
+    const send=async()=>{const ok=await onlineItemCommand('party.'+action,payload);if(ok&&['start','rejoin'].includes(action))closePanel();else if(currentPanel==='party')renderPartyPanel();return ok;};
     if(action==='leave'||action==='kick')showConfirmation(action==='leave'?'Sair do grupo?':'Remover membro?','A participação na atividade será encerrada e o personagem retornará ao porto. Recompensas pessoais pendentes serão preservadas.',send,action==='leave'?'SAIR':'REMOVER',true,null,'party-confirm-'+action);else await send();
+  }
+  async function handlePartySetting(control){
+    const intent=MarePartyUI.changeIntent(control);if(!intent)return;
+    if(!ONLINE_GAME?.available||!ONLINE_GAME.controlled||ONLINE_GAME.busy||ONLINE_GAME.pending){if(currentPanel==='party')renderPartyPanel();return;}
+    const focusId=control.id;
+    for(const node of $('dialogBody').querySelectorAll('[data-party-setting]'))node.disabled=true;
+    const ok=await onlineItemCommand(intent.action,intent.payload);
+    if(currentPanel==='party'){renderPartyPanel();const status=$('dialogBody').querySelector('.party-management-note');if(status)status.textContent=ok?'Alteração salva.':'Não foi possível alterar. Tente novamente.';$(focusId)?.focus({preventScroll:true});}
   }
   const lobby96=MarePaperDoll96Lobby.create({search:location.search,onChange:()=>{if(game){renderPortrait();const inventoryPreview=$('inventorySprite');if(currentPanel==='inventory'&&inventoryPreview)drawInventoryAvatar(inventoryPreview,{force:true});if(currentPanel==='character'&&characterTab==='appearance')renderPanel();}}});
   let paperDollDebug=DEV_ACTIVE&&new URLSearchParams(location.search).get('paperDollDebug')==='1';
@@ -3023,7 +3034,7 @@
   }
 
   function updateUI(){if(!game||!session)return;updatePartyUI();
-    const partyBattle=ONLINE_GAME?.data?.online.battle,partyHunt=ONLINE_GAME?.data?.online.party?.group?.activity?.kind==='hunt';
+    const partyBattle=ONLINE_GAME?.data?.online.battle,partyActivity=ONLINE_GAME?.data?.online.party?.group?.activity,partyHunt=partyActivity?.kind==='hunt'&&!!partyBattle?.partyInstanceId&&partyBattle.partyInstanceId===partyActivity.id;
     // Online rewards continue in background tabs; only this display uses wall time.
     const telemetry=MareHudTelemetry.stats({scene,elapsed:partyHunt?Math.max(0,(Date.now()-partyBattle.partyStartedAt)/1000):ONLINE_GAME?Math.max(0,performance.now()/1000-session.start):session.elapsed,xp:partyHunt?partyBattle.partyXpReceived||0:session.xp,gold:partyHunt?Number(partyBattle.partyGoldReceived??session.gold):session.gold,levelXP:game.xp,neededXP:xpNeeded(game.level)});
     const tracker=$('huntXpTracker');
@@ -3031,7 +3042,7 @@
       tracker.hidden=!telemetry.active;
       if(telemetry.active){
         $('huntXpTime').textContent=telemetry.duration;
-        $('huntXpRate').textContent=telemetry.rate===null?'Calculando…':fmt(telemetry.rate)+(ONLINE_GAME?.data?.online.party?.group?.activity?.kind==='hunt'?' · Party':'');
+        $('huntXpRate').textContent=telemetry.rate===null?'Calculando…':fmt(telemetry.rate)+(partyHunt?' · Party':'');
         $('huntXpEarned').textContent=fmt(telemetry.earned)+' XP';
         $('huntXpProgress').style.width=(telemetry.progress*100).toFixed(1)+'%';
         $('huntXpLevel').textContent='Próximo nível: '+fmt(game.xp)+' / '+fmt(xpNeeded(game.level))+' XP';
@@ -5928,7 +5939,8 @@ $('gameFrame').appendChild(targetHud);
   });
   const compactParty=document.createElement('section');compactParty.id='partyCompact';compactParty.hidden=true;compactParty.setAttribute('aria-label','Membros do grupo');$('app').append(compactParty);
   $('socialMenuTrigger').addEventListener('click',e=>{e.stopPropagation();const open=$('socialQuickMenu').classList.contains('hidden');closeCharacterMenu();closeModesMenu();closeCaptainMenu();$('socialQuickMenu').classList.toggle('hidden',!open);e.currentTarget.setAttribute('aria-expanded',String(open));if(open){MareUI.positionQuickMenu(e.currentTarget);$('socialQuickMenu').querySelector('button').focus({preventScroll:true});}});
-  document.addEventListener('click',e=>{if(!socialAnchor.contains(e.target)){$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');}if(e.target.closest('[data-party-open],[data-crew-open]')){$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');openPanel(e.target.closest('[data-crew-open]')?'crew':'party');}if(e.target.closest('[data-party-collapse]')){partyCollapsed=!partyCollapsed;partyCompactStamp=null;updatePartyUI();}const view=e.target.closest('[data-party-view]');if(view&&currentPanel==='party'&&['members','invites','adventure'].includes(view.dataset.partyView)){partyDestination.view=view.dataset.partyView;renderPartyPanel();$('dialogBody').querySelector('[data-party-view="'+partyDestination.view+'"]')?.focus({preventScroll:true});}const choice=e.target.closest('[data-party-kind],[data-party-region],[data-party-destination]');if(choice&&!choice.disabled&&currentPanel==='party'){if(choice.dataset.partyKind)partyDestination.kind=choice.dataset.partyKind;if(choice.dataset.partyRegion){partyDestination.region=choice.dataset.partyRegion;const first=MareArchipelago.islands.find(i=>i.region===partyDestination.region);if(first)partyDestination.huntId=first.id;}if(choice.dataset.partyDestination){partyDestination.kind=choice.dataset.kind;partyDestination[choice.dataset.kind==='hunt'?'huntId':'dungeonId']=choice.dataset.partyDestination;}const scroll=$('dialogBody').querySelector('.party-destination-grid')?.scrollTop||0;renderPartyPanel();const grid=$('dialogBody').querySelector('.party-destination-grid');if(grid)grid.scrollTop=scroll;const focus=$('dialogBody').querySelector('[data-party-destination="'+choice.dataset.partyDestination+'"], [data-party-kind="'+choice.dataset.partyKind+'"], [data-party-region="'+choice.dataset.partyRegion+'"]');focus?.focus({preventScroll:true});}const b=e.target.closest('[data-party-action],[data-party-respond]');if(b&&!b.disabled)void handlePartyAction(b);});
+  document.addEventListener('click',e=>{if(!socialAnchor.contains(e.target)){$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');}if(e.target.closest('[data-party-open],[data-crew-open]')){$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');openPanel(e.target.closest('[data-crew-open]')?'crew':'party');}if(e.target.closest('[data-party-collapse]')){partyCollapsed=!partyCollapsed;partyCompactStamp=null;updatePartyUI();}const view=e.target.closest('[data-party-view]');if(view&&currentPanel==='party'&&['members','invites','adventure','management'].includes(view.dataset.partyView)){partyDestination.view=view.dataset.partyView;renderPartyPanel();$('dialogBody').querySelector('[data-party-view="'+partyDestination.view+'"]')?.focus({preventScroll:true});}const choice=e.target.closest('[data-party-kind],[data-party-region],[data-party-destination]');if(choice&&!choice.disabled&&currentPanel==='party'){if(choice.dataset.partyKind)partyDestination.kind=choice.dataset.partyKind;if(choice.dataset.partyRegion){partyDestination.region=choice.dataset.partyRegion;const first=MareArchipelago.islands.find(i=>i.region===partyDestination.region);if(first)partyDestination.huntId=first.id;}if(choice.dataset.partyDestination){partyDestination.kind=choice.dataset.kind;partyDestination[choice.dataset.kind==='hunt'?'huntId':'dungeonId']=choice.dataset.partyDestination;}const scroll=$('dialogBody').querySelector('.party-destination-grid')?.scrollTop||0;renderPartyPanel();const grid=$('dialogBody').querySelector('.party-destination-grid');if(grid)grid.scrollTop=scroll;const focus=$('dialogBody').querySelector('[data-party-destination="'+choice.dataset.partyDestination+'"], [data-party-kind="'+choice.dataset.partyKind+'"], [data-party-region="'+choice.dataset.partyRegion+'"]');focus?.focus({preventScroll:true});}const b=e.target.closest('[data-party-action],[data-party-respond]');if(b&&!b.disabled)void handlePartyAction(b);});
+  document.addEventListener('change',e=>{const control=e.target.closest('[data-party-setting]');if(control&&currentPanel==='party')void handlePartySetting(control);});
   $('journeyToggle').addEventListener('click',()=>toggleFloating('expedition'));
   let expeditionReturnFocus=null;
 
