@@ -88,7 +88,7 @@ function fixture(id){
     game:{level:100},session:{respawn:0},scene:'audit',activeMap:()=>({id}),mapKey:()=>id,ambientReduced:()=>true,
     MareAlubarnaLiving:living,MareMapExports:{get:()=>({}),ground(){trace.push(['old-ground']);},prepare(){trace.push(['old-prepare']);return {complete:true,naturalWidth:1448};}},
     MareWorldDepth:{regions:()=>[],state:()=> 'ready',draw:no,silhouette(){trace.push(['old-silhouette']);}},
-    MareAlubarnaCity:{state:()=> 'ready'},MareAlubarna:{worlds:{}},MareLateArchipelago:off,MareEniesLobby:off,MareSkypiea:off,
+    MareAlubarnaCity:{state:()=> 'ready'},MareAlubarna:{worlds:{}},MareLateArchipelago:off,MareEniesLobby:off,MareSkypiea:off,MareChroniclesWorld:require('../chronicles-world.js'),
     zones:Object.fromEntries(specs.map(([key,min])=>[key,{min}])),MareWorld:{sortDepth:globalThis.MareWorld.sortDepth,occluded:()=>true},
     combatVisualHeight:()=>96,combatActorHeight:()=>96,hoyaActive:()=>false,dungeonRun:null,ONLINE_GAME:null,
     drawHeroLayer(){trace.push(['hero']);},drawLobbyHarborSilhouette(renderer,regions){trace.push(['silhouette',renderer===living,regions.length]);},

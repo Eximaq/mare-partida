@@ -34,12 +34,12 @@
     const dx=first.x-hero.x,dy=first.y-hero.y,len=Math.hypot(dx,dy);if(!len)return [];
     return enemies.filter(m=>live(m)&&m!==first).filter(m=>{const along=((m.x-hero.x)*dx+(m.y-hero.y)*dy)/len,off=Math.abs((m.x-hero.x)*dy-(m.y-hero.y)*dx)/len;return along>0&&along<=range&&off<=28;});
   }
-  function after(g,rt,{target,hero,stats,damage,basic,magic,critical,projectile,enemies,clear=()=>true,random=Math.random}){
+  function after(g,rt,{target,hero,stats,damage,basic,magic,critical,projectile,enemies,clear=()=>true,random=Math.random,actorId=null}){
     const u=selected(g),actions=[];rt.hitTargets.add(target.id);
     const add=(m,amount,kind=u)=>{if(live(m)&&clear(hero,m))actions.push({target:m,amount,kind});};
     if(basic&&u==='titan')for(const m of enemies.filter(m=>m!==target&&distance(m,target)<=100))add(m,damage);
     if(basic&&u==='asura'){add(target,damage*.3);actions.at(-1)&&(actions.at(-1).delay=.12);add(target,damage*.3);actions.at(-1)&&(actions.at(-1).delay=.24);}
-    if(basic&&u==='execution'&&live(target)&&random()<.05)add(target,target.type==='boss'?target.maxHP*.1:target.hp);
+    if(basic&&u==='execution'&&live(target)&&random()<.05)add(target,target.type==='boss'||target.source==='chronicles'&&target.boss===true?target.maxHP*.1:target.hp);
     if(basic&&u==='spatial')for(const m of connected(hero,target,enemies,stats.range))add(m,damage);
     if(basic&&u==='artillery'&&++rt.shots%5===0)for(const m of enemies.filter(m=>distance(m,target)<=150))add(m,stats.attack*4);
     if(projectile&&u==='ricochet')rt.ricochets.push({from:{x:target.x,y:target.y},lastId:target.id,amount:damage*.85,clock:.12});
@@ -48,7 +48,7 @@
     if(basic&&u==='orbital'){count(rt,u);rt.fields.push({kind:'burnLine',from:{x:hero.x,y:hero.y},to:{x:target.x,y:target.y},remaining:4,clock:0,power:stats.attack*.35});}
     if(basic&&u==='cataclysm'&&live(target)){
       const status=['burn','stun','freeze'][Math.min(2,Math.floor(random()*3))];
-      if(status==='burn')target.ultimateBurn={remaining:4,clock:0,power:stats.elemental*.3};else target.talentControl={type:status,remaining:1.5};
+      if(status==='burn')target.ultimateBurn={remaining:4,clock:0,power:stats.elemental*.3,...(target.source==='chronicles'?{ownerId:actorId}: {})};else target.talentControl={type:status,remaining:1.5};
       actions.push({visualOnly:true,target,kind:['meteor','lightning','ice'][rt.cycle]});
     }
     if(magic&&critical&&u==='singularity'){count(rt,u);rt.fields.push({kind:'gravity',x:target.x,y:target.y,remaining:2,radius:180});}
@@ -75,7 +75,7 @@
     if(u!=='empathy'||effective<=0)return [];
     const result=enemies.filter(m=>live(m)&&rt.attackers.has(m.id)&&distance(hero,m)<=500&&clear(hero,m)).map(target=>{const total=(rt.empathyBuffer.get(target.id)||0)+effective*.5,amount=Math.floor(total);rt.empathyBuffer.set(target.id,total-amount);return {target,amount,kind:'empathy'};}).filter(a=>a.amount>0);if(result.length)count(rt,'empathy');return result;
   }
-  function tick(g,rt,dt,{hero,stats,inCombat,inHunt=inCombat,enemies=[],clear=()=>true,move=()=>{}}){
+  function tick(g,rt,dt,{hero,stats,inCombat,inHunt=inCombat,enemies=[],statusTargets=enemies,clear=()=>true,move=()=>{}}){
     const u=selected(g),actions=[];
     rt.immortal=Math.max(0,rt.immortal-dt);
     const moved=rt.lastX===null||Math.hypot(hero.x-rt.lastX,hero.y-rt.lastY)>.05;rt.lastX=hero.x;rt.lastY=hero.y;
@@ -85,9 +85,9 @@
     if(!inCombat){rt.holyHP=0;rt.holyAttack=0;rt.hitTargets.clear();rt.attackers.clear();rt.empathyBuffer.clear();}
     for(const a of rt.delayed)a.delay-=dt;actions.push(...rt.delayed.filter(a=>a.delay<=0));rt.delayed=rt.delayed.filter(a=>a.delay>0);
     for(const b of rt.ricochets){b.clock-=dt;if(b.clock>0)continue;const next=enemies.filter(m=>live(m)&&m.id!==b.lastId&&distance(b.from,m)<=160&&clear(b.from,m)).sort((a,c)=>distance(b.from,a)-distance(b.from,c))[0];if(!next){b.done=true;continue;}actions.push({target:next,amount:b.amount,kind:'ricochet',from:b.from});count(rt,'ricochet');b.from={x:next.x,y:next.y};b.lastId=next.id;b.amount*=.85;b.clock+=.12;}rt.ricochets=rt.ricochets.filter(b=>!b.done);
-    for(const m of enemies){
+    for(const m of statusTargets){
       if(m.empRemaining>0)m.empRemaining=Math.max(0,m.empRemaining-dt);
-      const p=m.ultimateBurn;if(p?.remaining>0){p.clock+=Math.min(dt,p.remaining);p.remaining=Math.max(0,p.remaining-dt);if(p.clock+1e-9>=1){const n=Math.floor(p.clock+1e-9);p.clock=Math.max(0,p.clock-n);actions.push({target:m,amount:p.power*n,kind:'burn'});}}
+      const p=m.ultimateBurn;if(p?.remaining>0){p.clock+=Math.min(dt,p.remaining);p.remaining=Math.max(0,p.remaining-dt);if(p.clock+1e-9>=1){const n=Math.floor(p.clock+1e-9);p.clock=Math.max(0,p.clock-n);actions.push({target:m,amount:p.power*n,kind:'burn',...(m.source==='chronicles'?{ownerId:p.ownerId??null}: {})});}}
     }
     for(const f of rt.fields){
       const active=Math.min(dt,f.remaining);f.remaining-=dt;

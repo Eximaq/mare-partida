@@ -37,3 +37,10 @@ test('inventory render key ignores unrelated revisions but includes locks, quant
   const old=ui.signature(s);m();assert.notEqual(ui.signature(s),old);
  }
 });
+
+test('manual stacking respects the lower per-definition limits of regional rewards',()=>{
+ const materials=[{kind:'guardian-material',stackLimit:10}];
+ const second={...unit,id:'split:two',qty:2};
+ assert.equal(batch.restack([unit,second],materials,unit.id,0,null,new Set(),10),null);
+ assert.equal(batch.restack([unit,{...second,qty:1}],materials,unit.id,0,null,new Set(),10)[0].qty,10);
+});

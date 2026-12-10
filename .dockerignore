@@ -182,6 +182,10 @@
 !weekly-admirals.js
 !weekly-boss-rules.cjs
 !weekly-boss-battle.cjs
+!chronicles-rules.cjs
+!chronicles-rules.js
+!chronicles-battle.cjs
+!chronicles-world.js
 
 !paramecia-rework-data.js
 !paramecia-rework-manifest.js

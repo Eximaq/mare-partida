@@ -5,7 +5,7 @@
  const available=new Set(data.keys);
  const base='assets/ui/items-approved/';
  const normalize=value=>typeof value==='string'?value.split(/[?#]/)[0].replace(/^\.\//,''):'';
- const file=key=>key?base+key+'.png':null;
+ const file=key=>key?(data.paths?.[key]||base+key+'.png'):null;
  function canonical(value){
    if(value===undefined||value===null)return null;
    const key=String(value);
