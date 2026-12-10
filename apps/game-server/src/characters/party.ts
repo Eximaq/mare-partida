@@ -1,3 +1,4 @@
+import {chroniclesAvailable} from './chronicles-store.js';
 import {displayTitles} from './display-titles.js';
 import {readCombatInputs} from './combat-inputs.js';
 import {readCrewIdentities} from './crew-store.js';
@@ -38,7 +39,7 @@ export async function lockPeer(c:PoolClient,m:any){
 }
 async function assertDestination(c:PoolClient,m:any,p:any){
  const s=await readCharacterState(c,m.character_id),b=await readBattle(c,m.character_id),w=await readWorld(c,m.character_id);
- if(!m.connected||!b||!w||b.hp<=0||b.weeklyBossInstanceId||b.godValleyInstanceId||b.prison||w.mapId==='impel-down')throw new AuthFault(409,'party_member_unavailable');
+ if(!m.connected||!b||!w||b.hp<=0||b.weeklyBossInstanceId||b.godValleyInstanceId||b.chroniclesInstanceId||b.prison||w.mapId==='impel-down')throw new AuthFault(409,'party_member_unavailable');
  if(b.dungeon)throw new AuthFault(409,'party_member_in_dungeon');
  const spec=p.kind==='hunt'?maps().islands.find((x:any)=>x.id===p.destination):D.byId[p.destination];
  if(!spec||s.level<(spec.minLevel??spec.level))throw new AuthFault(409,'party_destination_locked');
@@ -76,6 +77,7 @@ export async function mutateParty(c:PoolClient,id:string,input:CharacterCommand,
   if(p.accept){
    await assertSocialContactAllowed(c,invite.sender_id,id);
    if(party||await membership(c,id))throw new AuthFault(409,'party_already_joined');
+   if(await chroniclesAvailable(c)&&(await c.query("SELECT 1 FROM mare_game.chronicles_encounters WHERE party_id=$1 AND status IN ('preparing','active')",[invite.party_id])).rowCount)throw new AuthFault(409,'chronicles_leave_required');
    const roster=await presence(c,invite.party_id),g=(await c.query('SELECT * FROM mare_game.parties WHERE id=$1',[invite.party_id])).rows[0];
    if(!g||g.closed_at||roster.length>=P.policy.capacity)throw new AuthFault(409,'party_full');
    if((await c.query('SELECT id FROM mare_game.party_instances WHERE party_id=$1 AND ended_at IS NULL',[g.id])).rowCount)throw new AuthFault(409,'party_activity_active');
@@ -144,8 +146,9 @@ export async function readPartyMotion(c:PoolClient,id:string,sessionId?:string,o
  const ids=roster.map(m=>m.character_id),battles=await readBattleRows(c,ids),worlds=await readWorlds(c,ids),titles=await displayTitles(c,ids);
  for(const m of roster){
   const b=battles.get(m.character_id)?.simulation,w=worlds.get(m.character_id)??null;
+  if(b?.chroniclesInstanceId&&b.chroniclesInstanceId!==battles.get(id)?.simulation.chroniclesInstanceId)continue;
   const attackPose=publicAttackPose(b,w,m.class_id);
-  members.push({id:m.character_id,displayTitle:titles.get(m.character_id),name:m.name,classId:m.class_id,factionId:m.faction_id,hp:Math.max(0,b?.hp??0),connected:m.connected===true,ready:g.preparation?.ready[m.character_id]===true,world:w,...publicOutfit(m.appearance,m.preferences,m.equipment,m.cosmetics??{}),attackPose,attackPoses:publicPartyAttackPoses(b,w,m.class_id),impacts:publicPartyImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',instanceId:b?.partyInstanceId??null,fruitId:m.equipment?.akuma_no_mi?.fruitId??b?.fruit?.id??null,zoanTransformed:b?.fruit?.transformed===true,haki:b?.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
+  members.push({id:m.character_id,displayTitle:titles.get(m.character_id),name:m.name,classId:m.class_id,factionId:m.faction_id,hp:Math.max(0,b?.hp??0),connected:m.connected===true,ready:g.preparation?.ready[m.character_id]===true,world:w,...publicOutfit(m.appearance,m.preferences,m.equipment,m.cosmetics??{}),attackPose,attackPoses:publicPartyAttackPoses(b,w,m.class_id),impacts:publicPartyImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',instanceId:b?.chroniclesInstanceId??b?.partyInstanceId??null,fruitId:m.equipment?.akuma_no_mi?.fruitId??b?.fruit?.id??null,zoanTransformed:b?.fruit?.transformed===true,haki:b?.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
  }
  const instance=await readPartyActivity(c,group);
  return {group:{id:g.id,leaderId:g.leader_id,preparation:g.preparation?.expires>Date.now()?g.preparation:null,members,activity:instance}};
@@ -164,8 +167,9 @@ export async function readParty(c:PoolClient,id:string,sessionId?:string){
  for(const m of roster){
   const input=inputs.get(m.character_id)!,{state}=input,b=battles.get(m.character_id)?.simulation,w=worlds.get(m.character_id)??null;
   const f=input.inventory?input.fighter(b):await readFighter(c,m.character_id,state);
+  if(b?.chroniclesInstanceId&&b.chroniclesInstanceId!==battles.get(id)?.simulation.chroniclesInstanceId)continue;
   const attackPose=publicAttackPose(b,w,m.class_id);
-  members.push({id:m.character_id,displayTitle:titles.get(m.character_id),name:m.name,crewIdentity:identities.get(m.character_id)??null,classId:m.class_id,factionId:m.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:state.level,power:f.rulesetId==='original-character-v1'?f.stats.power:0,hp:Math.max(0,Math.min(b?.hp??f.maxHp,f.maxHp)),maxHp:f.maxHp,connected:m.connected===true,ready:g.preparation?.ready[m.character_id]===true,world:w,...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,attackPoses:publicPartyAttackPoses(b,w,m.class_id),impacts:publicPartyImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',instanceId:b?.partyInstanceId??null,fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b?.fruit?.transformed===true,haki:b?.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
+  members.push({id:m.character_id,displayTitle:titles.get(m.character_id),name:m.name,crewIdentity:identities.get(m.character_id)??null,classId:m.class_id,factionId:m.faction_id,hierarchyTier:tiers.get(m.character_id)??null,level:state.level,power:f.rulesetId==='original-character-v1'?f.stats.power:0,hp:Math.max(0,Math.min(b?.hp??f.maxHp,f.maxHp)),maxHp:f.maxHp,connected:m.connected===true,ready:g.preparation?.ready[m.character_id]===true,world:w,...publicOutfit(input.appearance,input.preferences,input.inventory?.equipment??null,input.cosmetics),attackPose,attackPoses:publicPartyAttackPoses(b,w,m.class_id),impacts:publicPartyImpacts(b,w),fruitVisual:publicFruitVisual(b,w),bariBarriers:publicBariBarriers(b,w),action:attackPose?'attack':'idle',instanceId:b?.chroniclesInstanceId??b?.partyInstanceId??null,fruitId:f.rulesetId==='original-character-v1'?f.fruitId:null,zoanTransformed:b?.fruit?.transformed===true,haki:b?.hakiRuntime?{active:b.hakiRuntime.active,eyeFX:b.hakiRuntime.eyeFX,dodgeFX:b.hakiRuntime.dodgeFX,kingFX:b.hakiRuntime.kingFX,kingOrigin:b.hakiRuntime.kingOrigin}:null});
  }
  const instance=await readPartyActivity(c,group);
  return {group:{id:g.id,leaderId:g.leader_id,preparation:g.preparation?.expires>Date.now()?g.preparation:null,members,activity:instance},invites};

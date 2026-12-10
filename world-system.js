@@ -63,6 +63,7 @@
   // Visual existence is independent of walking/physics. A '.' is absent only in
   // native terrain metadata; dark tiles, walls and water remain real content.
   if(globalThis.MareQuestDungeonWorld)maps['quest-dungeons']=MareQuestDungeonWorld.map;
+  if(globalThis.MareChroniclesWorld)maps[MareChroniclesWorld.MAP_ID]=MareChroniclesWorld.map;
   globalThis.MareMapExports?.install(maps);
   globalThis.MareLateArchipelago?.install(maps);
   if(globalThis.MareEniesLobby)for(const [id,w] of Object.entries(MareEniesLobby.worlds))maps[id]=w.map;

@@ -1,3 +1,4 @@
+import {chroniclesPayloadSchema,chroniclesReceiptSchema} from './chronicles.js';
 import {weeklyBossPayloadSchema,weeklyBossReceiptSchema} from './weekly-boss.js';
 import {godValleyPayloadSchema,godValleyReceiptSchema} from './god-valley.js';
 import {appearanceSchema,preferencePatchSchema} from './profile.js';
@@ -50,6 +51,7 @@ const warPayload=z.strictObject({
     ctx.addIssue({code:'custom',message:'Invalid kingdom war order'});
 });
 export const characterCommandSchema = z.discriminatedUnion("action", [
+ z.strictObject({...commandEnvelope,action:z.literal('chronicles.execute'),payload:chroniclesPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.start'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.finish'),payload:professionDailyFinishSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('dailyLogin.claim'),payload:z.strictObject({})}),
@@ -161,11 +163,12 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
 ]);
 export const characterCommandResultSchema = z.strictObject({
   requestId: z.uuid(),
-  action: z.enum([...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.change-class','profile.change-faction']),
+  action: z.enum(["chronicles.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.change-class','profile.change-faction']),
   professionDaily:professionDailySnapshotSchema.optional(),
   dailyLogin:dailyLoginSnapshotSchema.optional(),
   coliseu:coliseuReceiptSchema.optional(),
   weeklyBoss:weeklyBossReceiptSchema.optional(),
+  chronicles:chroniclesReceiptSchema.optional(),
   godValley:godValleyReceiptSchema.optional(),
   world:worldSnapshotSchema.optional(),
   attributes: attributeSnapshotSchema.optional(),

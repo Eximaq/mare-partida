@@ -112,7 +112,7 @@ async function roster(c:PoolClient,eventId:string){
    AND s.idle_expires_at>clock_timestamp() AND s.provider_valid_until>clock_timestamp()
    AND s.account_epoch=a.auth_epoch) AS connected,
   (w.map_id='lobby' AND b.simulation IS NOT NULL AND COALESCE((b.simulation->>'hp')::float8,0)>0
-   AND NOT (b.simulation ?| array['weeklyBossInstanceId','partyInstanceId','prison','dungeon','godValleyInstanceId'])) AS available
+   AND NOT (b.simulation ?| array['chroniclesInstanceId','weeklyBossInstanceId','partyInstanceId','prison','dungeon','godValleyInstanceId'])) AS available
   FROM mare_game.god_valley_members m JOIN mare_game.characters ch ON ch.id=m.character_id
   JOIN mare_game.accounts a ON a.id=ch.account_id JOIN mare_game.character_progression p ON p.character_id=ch.id
   LEFT JOIN mare_game.character_profile profile ON profile.character_id=ch.id
@@ -172,7 +172,7 @@ async function register(c:PoolClient,id:string,state:CharacterState,now:Date){
  const selected=await registrationRoom(c,times,who.faction_id),event=await edition(c,selected.id,true),room=event!.state;
  if(room.phase!=='registration')throw new AuthFault(409,'god_valley_registration_closed');
  const b=await readBattle(c,id),w=await readWorld(c,id,now);
- if(!b||!w||w.mapId!=='lobby'||b.hp<=0||b.weeklyBossInstanceId||b.partyInstanceId||b.prison||b.dungeon||b.godValleyInstanceId)throw new AuthFault(409,'god_valley_lobby_required');
+ if(!b||!w||w.mapId!=='lobby'||b.hp<=0||b.weeklyBossInstanceId||b.chroniclesInstanceId||b.partyInstanceId||b.prison||b.dungeon||b.godValleyInstanceId)throw new AuthFault(409,'god_valley_lobby_required');
  const count=(await c.query('SELECT count(*)::int n FROM mare_game.god_valley_members WHERE event_id=$1 AND faction_id=$2 AND left_at IS NULL',[room.id,who.faction_id])).rows[0].n;
  if(count>=R.policy.capacityPerFaction)throw new AuthFault(409,'god_valley_faction_full');
  await c.query('INSERT INTO mare_game.god_valley_members(event_id,edition_id,character_id,account_id,faction_id) VALUES($1,$2,$3,$4,$5)',[room.id,times.id,id,who.account_id,who.faction_id]);

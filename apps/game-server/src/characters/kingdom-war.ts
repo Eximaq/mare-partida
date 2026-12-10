@@ -33,7 +33,7 @@ async function people(c:PoolClient,edition:string,crews:string[],ids:string[],no
     cc.expires_at>$4 AS controls,s.id IS NOT NULL AND s.kind='play' AND s.revoked_at IS NULL
       AND s.expires_at>$4 AND s.idle_expires_at>$4 AND s.provider_valid_until>$4 AND s.account_epoch=acc.auth_epoch AS connected,
     w.map_id='lobby' AND b.simulation IS NOT NULL AND COALESCE((b.simulation->>'hp')::float8,0)>0
-      AND NOT (b.simulation ?| array['weeklyBossInstanceId','partyInstanceId','prison','dungeon']) AS available
+      AND NOT (b.simulation ?| array['chroniclesInstanceId','weeklyBossInstanceId','partyInstanceId','prison','dungeon']) AS available
     FROM mare_game.characters ch LEFT JOIN mare_game.crew_members m ON m.character_id=ch.id
     LEFT JOIN mare_game.crews g ON g.id=m.crew_id AND g.dissolved_at IS NULL
     JOIN mare_game.character_progression p ON p.character_id=ch.id
@@ -176,7 +176,7 @@ export async function executeKingdomWar(c:PoolClient,id:string,session:string,in
   const war=await current(c,now,true,times),p=input.payload;
   if(p.op==='presence'&&now<times.start){
     const battle=await readBattle(c,id),world=await readWorld(c,id,new Date(now));
-    if(!battle||!world||battle.hp<=0||battle.prison||battle.dungeon||battle.weeklyBossInstanceId||battle.partyInstanceId)throw new AuthFault(409,'war_leave_activity');
+    if(!battle||!world||battle.hp<=0||battle.prison||battle.dungeon||battle.weeklyBossInstanceId||battle.chroniclesInstanceId||battle.partyInstanceId)throw new AuthFault(409,'war_leave_activity');
     if(world.mapId!=='lobby')await mutateWorld(c,id,{...input,action:'world.return',payload:{}} as CharacterCommand,state);
   }
   await attendance(c,id,session,times.id);
@@ -193,7 +193,7 @@ export async function executeKingdomWar(c:PoolClient,id:string,session:string,in
 }
 export async function assertKingdomWarAllowed(c:PoolClient,id:string,action:string){
   const identity=['profile.change-faction','crew.transfer','crew.dissolve'].includes(action);
-  const activity=/^(coliseu\.|party\.|weeklyBoss\.|prison\.|dungeon\.|hunt\.|combat\.|haki\.)/.test(action)||
+  const activity=/^(chronicles\.|coliseu\.|party\.|weeklyBoss\.|prison\.|dungeon\.|hunt\.|combat\.|haki\.)/.test(action)||
     ['world.travel','world.return','battle.first','battle.auto','battle.target','battle.skill','fruit.cast','fruit.transform','fruit.move','profile.change-class'].includes(action);
   if(!(identity||activity)||!await kingdomWarAvailable(c))return;
   const now=await clock(c),times=await readEventWindow(c,'kingdom-war',now);

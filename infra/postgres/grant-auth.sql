@@ -324,3 +324,13 @@ DO $$ BEGIN
   GRANT INSERT(character_id,day_key,week_key,day_number,request_id,item_id,reward) ON mare_game.daily_login_claims TO mare_runtime;
  END IF;
 END $$;
+
+-- Private Chronicles use the same runtime and immutable inventory/command journals.
+DO $$ BEGIN
+ IF to_regclass('mare_game.chronicles_encounters') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.chronicles_encounters,mare_game.chronicles_members TO mare_runtime;
+  GRANT UPDATE(status,started_at,ended_at,tick_at,simulation) ON mare_game.chronicles_encounters TO mare_runtime;
+  GRANT UPDATE(ready,last_seen,control_epoch,consumed_at,consumed_item_id,return_world,departed_at,returned_at,rewarded_at,reward_request_id,result)
+   ON mare_game.chronicles_members TO mare_runtime;
+ END IF;
+END $$;

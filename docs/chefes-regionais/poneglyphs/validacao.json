@@ -1,0 +1,292 @@
+{
+  "browserVersion": "158.0.8127.0",
+  "offline": true,
+  "viewports": [
+    {
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "images": 14,
+      "states": [
+        {
+          "size": 128,
+          "kind": "poneglyph",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 128,
+          "kind": "material",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 128,
+          "kind": "all",
+          "visible": 14,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 256,
+          "kind": "poneglyph",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 256,
+          "kind": "material",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 256,
+          "kind": "all",
+          "visible": 14,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 512,
+          "kind": "poneglyph",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 512,
+          "kind": "material",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 512,
+          "kind": "all",
+          "visible": 14,
+          "horizontalOverflow": 0
+        }
+      ],
+      "backgrounds": [
+        "dark",
+        "light",
+        "checker"
+      ],
+      "download": "poneglyph-aurora-512.webp",
+      "modalCases": 4,
+      "pageErrors": [],
+      "failedRequests": [],
+      "externalRequests": []
+    },
+    {
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "images": 14,
+      "states": [
+        {
+          "size": 128,
+          "kind": "poneglyph",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 128,
+          "kind": "material",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 128,
+          "kind": "all",
+          "visible": 14,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 256,
+          "kind": "poneglyph",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 256,
+          "kind": "material",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 256,
+          "kind": "all",
+          "visible": 14,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 512,
+          "kind": "poneglyph",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 512,
+          "kind": "material",
+          "visible": 7,
+          "horizontalOverflow": 0
+        },
+        {
+          "size": 512,
+          "kind": "all",
+          "visible": 14,
+          "horizontalOverflow": 0
+        }
+      ],
+      "backgrounds": [
+        "dark",
+        "light",
+        "checker"
+      ],
+      "download": "poneglyph-aurora-512.webp",
+      "modalCases": 4,
+      "pageErrors": [],
+      "failedRequests": [],
+      "externalRequests": []
+    }
+  ],
+  "itemArtVisualReview": true,
+  "mapVisualReview": true,
+  "mapScaleReference": {
+    "guardian": "Benn Beckman",
+    "height": 112,
+    "players": 4,
+    "playerBodyHeight": 96,
+    "gameplayCaptured": false
+  },
+  "fullGameBuildRun": false,
+  "note": "Art-only package; full Pages build and live gameplay were not executed in this partial checkout.",
+  "repositoryPreview": {
+    "browserVersion": "158.0.8127.0",
+    "viewports": [
+      {
+        "name": "desktop",
+        "size": [
+          1440,
+          1000
+        ],
+        "images": 14,
+        "states": [
+          {
+            "size": 128,
+            "kind": "poneglyph",
+            "visible": 7
+          },
+          {
+            "size": 128,
+            "kind": "material",
+            "visible": 7
+          },
+          {
+            "size": 128,
+            "kind": "all",
+            "visible": 14
+          },
+          {
+            "size": 256,
+            "kind": "poneglyph",
+            "visible": 7
+          },
+          {
+            "size": 256,
+            "kind": "material",
+            "visible": 7
+          },
+          {
+            "size": 256,
+            "kind": "all",
+            "visible": 14
+          },
+          {
+            "size": 512,
+            "kind": "poneglyph",
+            "visible": 7
+          },
+          {
+            "size": 512,
+            "kind": "material",
+            "visible": 7
+          },
+          {
+            "size": 512,
+            "kind": "all",
+            "visible": 14
+          }
+        ],
+        "backgrounds": 3,
+        "modalChecks": 4,
+        "pageErrors": [],
+        "failedRequests": [],
+        "externalRequests": []
+      },
+      {
+        "name": "mobile",
+        "size": [
+          390,
+          844
+        ],
+        "images": 14,
+        "states": [
+          {
+            "size": 128,
+            "kind": "poneglyph",
+            "visible": 7
+          },
+          {
+            "size": 128,
+            "kind": "material",
+            "visible": 7
+          },
+          {
+            "size": 128,
+            "kind": "all",
+            "visible": 14
+          },
+          {
+            "size": 256,
+            "kind": "poneglyph",
+            "visible": 7
+          },
+          {
+            "size": 256,
+            "kind": "material",
+            "visible": 7
+          },
+          {
+            "size": 256,
+            "kind": "all",
+            "visible": 14
+          },
+          {
+            "size": 512,
+            "kind": "poneglyph",
+            "visible": 7
+          },
+          {
+            "size": 512,
+            "kind": "material",
+            "visible": 7
+          },
+          {
+            "size": 512,
+            "kind": "all",
+            "visible": 14
+          }
+        ],
+        "backgrounds": 3,
+        "modalChecks": 4,
+        "pageErrors": [],
+        "failedRequests": [],
+        "externalRequests": []
+      }
+    ]
+  },
+  "mapTextures": {
+    "count": 12,
+    "sourceTilePixels": 362,
+    "pixelIdenticalReconstruction": true
+  },
+  "sourceDistribution": "Original masters and full previews in delivery ZIP; compact assets and previews in PR."
+}
