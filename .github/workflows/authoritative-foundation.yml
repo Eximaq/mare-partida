@@ -36,6 +36,18 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Equilíbrio de classes, progressão e fronteiras PvE/PvP
+        run: >-
+          node --test --test-concurrency=1
+          tests/class-balance-runtime.test.cjs
+          tests/class-balance-client.test.cjs
+          tests/class-balance-benchmark.test.cjs
+          tests/elemental-progression.test.cjs
+          tests/pvp-context.test.cjs
+          tests/pvp-progression.test.cjs
+          tests/pvp-basic-cadence.test.cjs
+          tests/pvp-damage-scale.test.cjs
+          tests/god-valley-pvp-hooks.test.cjs
       - name: Transferência da forja, boosts não negociáveis e continuidade dos saves
         if: ${{ !cancelled() }}
         run: |

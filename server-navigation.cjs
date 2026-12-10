@@ -57,7 +57,10 @@ function indexedNavigation(Base,map,cell=24,radius=10,{terrainMask}={}){
     if(this.components){const destination=this.components[eid],source=this.components[sid];
      if(!destination)return [];
      if(source){if(source!==destination)return [];}
-     else if(![[sx-1,sy],[sx+1,sy],[sx,sy-1],[sx,sy+1]].some(([x,y])=>x>=0&&y>=0&&x<this.cols&&y<this.rows&&this.components[y*this.cols+x]===destination))return [];
+     else if(![[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].some(([dx,dy])=>{
+      const x=sx+dx,y=sy+dy;
+      return x>=0&&y>=0&&x<this.cols&&y<this.rows&&this.components[y*this.cols+x]===destination&&this.clear(start,{x:(x+.5)*this.cell,y:(y+.5)*this.cell});
+     }))return [];
     }
     // Every A* route must enter the final node from one of these eight edges.
     // A walkable point beside an obstacle can have no valid incoming edge.

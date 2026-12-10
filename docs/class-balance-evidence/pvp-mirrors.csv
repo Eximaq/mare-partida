@@ -1,0 +1,9 @@
+batch,class,n,challenger_wins,defender_wins,draws,timeouts,double_ko,draw_pct,mean_seconds,p90_seconds
+pvp40-canonical,sword,10,5,3,2,0,2,20,18.12,19.26
+pvp40-canonical,brawler,10,3,7,0,0,0,0,42.06,42.52
+pvp40-canonical,gunner,10,5,3,2,0,2,20,17.61,17.67
+pvp40-canonical,rogue,10,3,7,0,0,0,0,23.43,24.45
+pvp40-canonical,cyborg,10,3,7,0,0,0,0,52.39,54.59
+pvp40-canonical,strategist,10,3,7,0,0,0,0,18.16,19.06
+pvp40-canonical,healer,10,3,7,0,0,0,0,35.89,36.93
+cyborg20-mirrors,cyborg,20,9,10,1,0,1,5,76.455,80.8

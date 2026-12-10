@@ -71,9 +71,10 @@ async function rosterOutfits(c:PoolClient,ids:string[]){
 function arenaView(match:any,now:number){
   const serverNow=new Date(match.tick??now).toISOString();
   const actors=Object.values(match.actors).map((a:any)=>{
+    const stats=simulation.combatStats(a,match.tick??now);
     const world={area:match.arena,direction:a.hero.direction,serverNow} as WorldSnapshot;
     return {id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
-      hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:a.stats.maxHP,
+      hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:stats.maxHP,
       pose:publicAttackPose(a.battle,world,a.classId),attackPoses:publicRecentAttackPoses(a.battle,world,a.classId),
       fruitVisual:publicFruitVisual(a.battle,world)};
   });
