@@ -27,11 +27,12 @@
     ]}];
   }));
   function configFor(game,draft){
-    const T=root.MareTalents,tree=T.getTree(game.classId),config=TALENT_TREE_CONFIG[game.classId],p=layout(tree);
+    const T=root.MareTalents,tree=T.getTree(game.classId),config=TALENT_TREE_CONFIG[game.classId],p=layout(tree),saved=T.buildFor(game);
     const nodes=config.nodes.map(n=>{
       const currentLevel=n.kind==='common'?(draft.nodes[n.id]||0):Number(draft[n.kind==='mid'?'keystone':'ultimate']===n.id);
+      const savedLevel=n.kind==='common'?(saved.nodes[n.id]||0):Number(saved[n.kind==='mid'?'keystone':'ultimate']===n.id);
       const dependency=T.eligibility(game,draft,n.id),plan=T.invest(game,draft,n.id),max=currentLevel>=n.maxLevel;
-      return {...n,currentLevel,isUnlocked:dependency.ok||max,state:max?'max':dependency.ok?'available':'locked',canInvest:plan.ok,reason:plan.message||'',selected:false};
+      return {...n,currentLevel,savedLevel,previewLevel:Math.max(0,currentLevel-savedLevel),isUnlocked:dependency.ok||max,state:max?'max':dependency.ok?'available':'locked',canInvest:plan.ok,reason:plan.message||'',selected:false};
     });
     const edges=[],rank=id=>draft.nodes[id]||0,link=(from,to,active)=>edges.push({from,to,active,a:p[from],b:p[to]});
     for(const b of tree.branches){
@@ -78,7 +79,7 @@
     for(const n of config.nodes){
       drawIcon(n.icon,n.x,n.y,n.state==='locked');
       ctx.fillStyle='rgba(4,17,32,.92)';ctx.fillRect(n.x-29,n.y+50,58,20);ctx.strokeStyle=n.state==='locked'?'#365b72':n.state==='max'?'#f3ca40':'#bda15d';ctx.lineWidth=1;ctx.strokeRect(n.x-29,n.y+50,58,20);
-      ctx.fillStyle=n.state==='locked'?'#93afc1':n.state==='max'?'#f3ca40':'#fff3cc';ctx.font='bold '+Math.max(14,11/(config.visualScale||1))+'px Arial';ctx.textAlign='center';
+      ctx.fillStyle=n.previewLevel?'#9de7e1':n.state==='locked'?'#93afc1':n.state==='max'?'#f3ca40':'#fff3cc';ctx.font='bold '+Math.max(14,11/(config.visualScale||1))+'px Arial';ctx.textAlign='center';
       ctx.fillText(n.currentLevel+'/'+n.maxLevel,n.x,n.y+65);
     }
     ctx.restore();
@@ -99,6 +100,19 @@
   function bonusText(node,rank){
     const percentage=root.MareTalents.describeNode(node).includes('%');
     return '+'+numeric(node.value*rank*(percentage?100:1))+(percentage?'%':'')+' '+node.name.replace(/ [IVX]+$/,'');
+  }
+  function removePreviewPoint(game,build,id){
+    const T=root.MareTalents,next=JSON.parse(JSON.stringify(build)),saved=T.buildFor(game),node=T.nodes(game.classId).find(n=>n.id===id),tree=T.getTree(game.classId);
+    if(node){
+      if((next.nodes[id]||0)<=(saved.nodes[id]||0))return {ok:false,message:'Este talento não tem pontos para remover da prévia.'};
+      if(--next.nodes[id]===0)delete next.nodes[id];
+    }else{
+      const field=tree.keystones.some(n=>n.id===id)?'keystone':tree.ultimates.some(n=>n.id===id)?'ultimate':null;
+      if(!field||next[field]!==id||saved[field])return {ok:false,message:'Este talento não tem pontos para remover da prévia.'};
+      next[field]=null;
+    }
+    const message=T.validate(game.classId,next,T.totalEarned(game),saved);
+    return message?{ok:false,message:'Remova primeiro os pontos da prévia que dependem deste talento. '+message}:{ok:true,build:next};
   }
   function detailsFor(game,draft,selected){
     const T=root.MareTalents,tree=T.getTree(game.classId),saved=T.buildFor(game),config=configFor(game,draft);
@@ -121,7 +135,7 @@
       const chosen=draft[item.kind==='mid'?'keystone':'ultimate'];req('Somente um exclusivo '+(item.kind==='mid'?'intermediário.':'final.'),!chosen||chosen===item.id);
     }
     if(!max)req('Custo: '+(item.kind==='final'?T.ULTIMATE_COST:1)+' PT.',T.totalEarned(game)-T.spent(draft)>=(item.kind==='final'?T.ULTIMATE_COST:1));
-    return {item,rank,savedRank,max,plan,requirements,changed:rank!==savedRank,branch:common?tree.branches[item.branch].name:'Especialização '+(item.kind==='mid'?'intermediária':'final'),tier:common?'Tier '+(item.tier+1):item.kind==='mid'?'Intermediário':'Final',bonus:common?bonusText(item,rank):rank?'Passiva ativa':'Não adquirido',savedBonus:common?bonusText(item,savedRank):savedRank?'Passiva ativa':'Não adquirido',nextBonus:common?bonusText(item,Math.min(item.maxLevel,rank+1)):item.description,description:common?'Aprimora '+item.name.replace(/ [IVX]+$/,'').toLowerCase()+' no combate.':item.description};
+    return {item,rank,savedRank,max,plan,removal:removePreviewPoint(game,draft,item.id),requirements,changed:rank!==savedRank,branch:common?tree.branches[item.branch].name:'Especialização '+(item.kind==='mid'?'intermediária':'final'),tier:common?'Tier '+(item.tier+1):item.kind==='mid'?'Intermediário':'Final',bonus:common?bonusText(item,rank):rank?savedRank?'Passiva ativa':'Passiva na prévia':'Não adquirido',savedBonus:common?bonusText(item,savedRank):savedRank?'Passiva ativa':'Não adquirido',nextBonus:common?bonusText(item,Math.min(item.maxLevel,rank+1)):item.description,description:common?'Aprimora '+item.name.replace(/ [IVX]+$/,'').toLowerCase()+' no combate.':item.description};
   }
   function inspectorHTML(model,E,message,armed,busy){
     if(!model)return '<div class="talent-empty-detail"><img src="'+iconPath('anchor')+'" alt=""><h3>Selecione um talento</h3><p>Confira o bônus e os requisitos antes de investir.</p></div>';
@@ -131,19 +145,21 @@
       <section class="talent-total-bonus"><h4>${m.changed?'Bônus na prévia':'Bônus atual'}</h4><strong data-talent-bonus>${E(m.bonus)}</strong>${m.changed?`<small>Confirmado: ${E(m.savedBonus)}</small>`:''}</section>
       <div class="talent-detail-levels"><section><h4>Nível atual</h4><strong data-talent-current-rank>${m.savedRank}/${n.maxLevel}</strong><small>${m.changed?'Prévia: '+m.rank+'/'+n.maxLevel:m.max?'Máximo':'Confirmado'}</small></section><section><h4>Próximo nível</h4>${m.max?'<p>Nível máximo alcançado.</p>':`<strong>${Math.min(n.maxLevel,m.rank+1)}/${n.maxLevel}</strong>${n.kind==='common'?`<small>${E(m.nextBonus)}</small>`:''}`}</section></div>
       <section class="talent-requirements"><h4>Requisitos</h4><ul>${m.requirements.map(r=>`<li class="${r.met?'is-met':'is-missing'}"><span aria-label="${r.met?'Atendido':'Pendente'}">${r.met?'✓':'•'}</span><span>${E(r.text)}</span></li>`).join('')}</ul></section>
-      <button type="button" class="dialog-button talent-invest-button" data-talent-add="${n.id}" ${!m.plan.ok||busy?'disabled':''}>${busy?'Confirmando…':m.max?'Nível máximo':armed===n.id?'Confirmar '+cost+' PT':'Selecionar ponto'}</button>
+      <button type="button" class="dialog-button talent-invest-button" data-talent-add="${n.id}" ${!m.plan.ok||busy?'disabled':''}>${busy?'Aguarde…':m.max?'Nível máximo':armed===n.id?'Adicionar '+cost+' PT à prévia':'Selecionar ponto'}</button>
+      ${m.changed?`<button type="button" class="dialog-button talent-remove-button" data-talent-remove="${n.id}" ${!m.removal.ok||busy?'disabled':''}>Remover ${cost} PT da prévia</button>${!m.removal.ok?`<p class="talent-reason">${E(m.removal.message)}</p>`:''}`:''}
       ${!m.plan.ok&&!m.max&&m.plan.message!==message?`<p class="talent-reason">${E(m.plan.message)}</p>`:''}
       <div class="talent-effect-help"><span>Detalhes do efeito</span>${help('talentEffectHelp','Efeito do talento','<p>'+E(n.kind==='common'?root.MareTalents.describeNode(n):n.description)+'</p>')}</div>`;
   }
 
   let renderedConfig=null;
   function render({game,draft,selected,armed=null,busy=false,message,escapeHTML:E}){
-    const T=root.MareTalents,tree=T.getTree(game.classId),saved=T.buildFor(game),available=T.totalEarned(game)-T.spent(saved),all=T.nodes(game.classId),positions=layout(tree);
+    const T=root.MareTalents,tree=T.getTree(game.classId),saved=T.buildFor(game),available=T.totalEarned(game)-T.spent(draft),pending=T.spent(draft)-T.spent(saved),all=T.nodes(game.classId),positions=layout(tree);
     const node=all.find(n=>n.id===selected),exclusive=tree.keystones.find(k=>k.id===selected),ultimate=tree.ultimates.find(k=>k.id===selected),item=node||exclusive||ultimate;
     const plan=item?T.invest(game,draft,item.id):null,rank=node?(draft.nodes[node.id]||0):0;
     const trained=id=>id==='root'||(draft.nodes[id]||0)>0||draft.keystone===id||draft.ultimate===id;
     const config=configFor(game,draft);config.nodes.forEach(n=>n.selected=n.id===selected);renderedConfig=config;
-    const button=(n,kind)=>{const p=positions[n.id],active=trained(n.id),visual=config.nodes.find(v=>v.id===n.id),allowed=visual.isUnlocked,normal=kind==='common';return `<button type="button" style="left:${p.x}px;top:${p.y}px" data-node-x="${p.x}" data-node-y="${p.y}" data-talent-select="${n.id}" class="constellation-node ${normal?'talent-node':kind==='final'?'talent-ultimate':'talent-keystone'} ${active?'is-trained is-chosen':''} ${allowed?'is-available':'is-locked'} ${visual.state==='max'?'is-max':''} ${selected===n.id?'is-selected':''}" data-node-state="${visual.state}" aria-pressed="${selected===n.id}" ${busy?'disabled':''} aria-label="${E(n.name)}. ${normal?(draft.nodes[n.id]||0)+' de 10 pontos':active?'Escolhido':kind==='final'?'Final, 3 PT':'Intermediário, 1 PT'}. ${armed===n.id?'Clique novamente para confirmar.':'Selecione para ver os detalhes.'}"><span class="node-disc" aria-hidden="true"></span><strong class="node-label">${E(n.name)}</strong></button>`;};
+    const changes=config.nodes.filter(n=>n.previewLevel>0);
+    const button=(n,kind)=>{const p=positions[n.id],active=trained(n.id),visual=config.nodes.find(v=>v.id===n.id),allowed=visual.isUnlocked,normal=kind==='common';return `<button type="button" style="left:${p.x}px;top:${p.y}px" data-node-x="${p.x}" data-node-y="${p.y}" data-talent-select="${n.id}" class="constellation-node ${normal?'talent-node':kind==='final'?'talent-ultimate':'talent-keystone'} ${active?'is-trained is-chosen':''} ${allowed?'is-available':'is-locked'} ${visual.state==='max'?'is-max':''} ${selected===n.id?'is-selected':''} ${visual.previewLevel?'has-preview':''}" data-node-state="${visual.state}" aria-pressed="${selected===n.id}" ${busy?'disabled':''} aria-label="${E(n.name)}. ${normal?(draft.nodes[n.id]||0)+' de 10 pontos':active?'Escolhido':kind==='final'?'Final, 3 PT':'Intermediário, 1 PT'}. ${visual.previewLevel?visual.savedLevel+' aplicados, '+visual.previewLevel+' na prévia. ':''}${armed===n.id?'Clique novamente para adicionar à prévia.':'Selecione para ver os detalhes.'}"><span class="node-disc" aria-hidden="true"></span><strong class="node-label">${E(n.name)}${visual.previewLevel?'<small class="talent-node-preview">+'+visual.previewLevel+' na prévia</small>':''}</strong></button>`;};
 
     // Ornament and labels move with the existing tree. These panels group the three
     // global choices; they do not add prerequisites or intercept input.
@@ -156,12 +172,15 @@
     ].join('');
     const className=root.MareCharacterCatalog?.classNames[game.classId]||tree.name,identity=classPresentation[game.classId],model=detailsFor(game,draft,selected);
     return `<section class="talent-window constellation-window talent-hd-window ${selected?'has-selection':''}">
-      <header class="talent-heading"><div class="talent-class-panel"><canvas class="talent-class-medallion" data-talent-medallion="${classIconPath(game.classId)}" width="512" height="512" role="img" aria-label="Emblema de ${E(className)}"></canvas><h2>${E(className)}</h2>${help('talentCompactHelp','Árvore de talentos','<p>'+E(identity.description)+'</p><p>Distribua os pontos em até dois ramos. O primeiro clique mostra os detalhes. O segundo clique no mesmo talento confirma os pontos. Você também pode confirmar pelo botão do painel de detalhes. Cada investimento exige uma nova seleção e confirmação.</p><p>Arraste para percorrer a árvore. Use a roda, os botões ou a pinça para ampliar. O zoom mínimo é 58%.</p>')}</div><div class="talent-budget"><img src="assets/ui/contracts-hd/monthly.png" alt=""><div><strong data-talent-points>${available} PT</strong><span>${T.spent(saved)} aplicados</span></div></div></header>
+      <header class="talent-heading"><div class="talent-class-panel"><canvas class="talent-class-medallion" data-talent-medallion="${classIconPath(game.classId)}" width="512" height="512" role="img" aria-label="Emblema de ${E(className)}"></canvas><h2>${E(className)}</h2>${help('talentCompactHelp','Árvore de talentos','<p>'+E(identity.description)+'</p><p>Distribua os pontos em até dois ramos. O primeiro clique mostra os detalhes. O segundo clique no mesmo talento, ou o botão do painel de detalhes, adiciona pontos à prévia. Cada ponto exige uma nova seleção.</p><p>Revise os níveis e efeitos, remova os pontos da prévia ou descarte a distribuição. Só Confirmar prévia aplica os talentos. Fechar esta janela descarta a prévia.</p><p>Arraste para percorrer a árvore. Use a roda, os botões ou a pinça para ampliar. O zoom mínimo é 58%.</p>')}</div><div class="talent-budget"><img src="assets/ui/contracts-hd/monthly.png" alt=""><div><strong data-talent-points>${available} PT</strong><span>${pending?pending+' na prévia':T.spent(saved)+' aplicados'}</span></div></div></header>
       <div class="talent-workspace constellation-workspace">
       <section class="talent-tree-panel"><div class="constellation-toolbar"><span>Árvore da classe ${selected?'<button type="button" data-talent-details>Detalhes</button>':''}</span><div><button type="button" data-tree-zoom="out" aria-label="Diminuir zoom">−</button><output data-tree-scale>100%</output><button type="button" data-tree-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-tree-zoom="actual">96 px</button><button type="button" data-tree-zoom="fit">Visão geral</button><button type="button" data-tree-zoom="root">Tronco</button></div></div>
       <div class="constellation-viewport" data-tree-class="${game.classId}" tabindex="0" aria-label="Árvore interativa. Arraste, use zoom ou navegue nos talentos com Tab."><div class="talent-sea" aria-hidden="true"></div><div class="constellation-canvas" style="width:${WIDTH}px;height:${HEIGHT}px">${plaques}<canvas class="talent-tree-surface" width="${WIDTH}" height="${HEIGHT}" aria-hidden="true"></canvas><div class="constellation-root" style="left:${positions.root.x}px;top:${positions.root.y}px"><strong>Tronco central</strong><small>Fundação inata · Nível 1</small></div>${all.map(n=>button(n,'common')).join('')}${tree.keystones.map(n=>button(n,'mid')).join('')}${tree.ultimates.map(n=>button(n,'final')).join('')}</div></div></section>
       <aside class="talent-inspector">${selected?'<button type="button" data-talent-return>← Voltar à árvore</button>':''}${inspectorHTML(model,E,message,armed,busy)}<p class="talent-message" role="status">${E(message||'')}</p>${game.classId==='healer'?'<small class="talent-solo-note">Efeitos de grupo aguardam aliados reais.</small>':''}</aside></div>
-      <footer class="talent-actions"><span>Redefinir pontos</span>${help('talentResetHelp','Redefinição de Talentos','<p>Use o item Redefinição de Talentos no inventário para devolver os pontos aplicados nesta classe.</p>')}</footer></section>`;
+      <footer class="talent-actions"><div class="talent-preview-total"><strong data-talent-pending>${pending} PT na prévia</strong><small>${pending?'Só confirmar aplica os bônus.':'Selecione um talento para começar.'}</small></div>
+      <div class="talent-preview-buttons"><button type="button" data-talent-discard ${!pending||busy?'disabled':''}>Descartar</button><button type="button" data-talent-confirm ${!pending||busy?'disabled':''}>${busy?'Aguarde…':'Confirmar prévia'}</button></div>
+      ${pending?`<details class="talent-preview-changes"><summary>Revisar ${changes.length} ${changes.length===1?'talento':'talentos'} · ${available} PT restantes</summary><ul>${changes.map(n=>`<li><div><strong>${E(n.name)}</strong><span>${n.savedLevel} → ${n.currentLevel}/${n.maxLevel}</span></div><small>${E(n.kind==='common'?bonusText(n,n.savedLevel).split(' ')[0]+' → '+bonusText(n,n.currentLevel).split(' ')[0]:n.description)}</small></li>`).join('')}</ul></details>`:''}
+      <div class="talent-reset-note"><span>${T.spent(saved)} PT aplicados</span>${help('talentResetHelp','Redefinição de Talentos','<p>A prévia permite remover apenas os pontos que ainda não foram aplicados. Use o item Redefinição de Talentos no inventário para devolver os pontos aplicados nesta classe.</p>')}</div></footer></section>`;
   }
 
   function mount(body){
@@ -203,7 +222,7 @@
   const number=n=>Number(n).toLocaleString('pt-BR');
   function renderAchievements(options){return root.MareAchievementUI.render(options);}
   function refreshAchievements(body,game,message){root.MareAchievementUI.refresh(body,game,message);}
-  const api={WIDTH,HEIGHT,detailsFor,bonusText,ICON_SIZE,MIN_ZOOM,MAX_ZOOM,clampZoom,unmount:()=>detach(),render,mount,layout,TALENT_TREE_CONFIG,configFor,renderTalentTree,hitTest,renderAchievements,refreshAchievements};
+  const api={WIDTH,HEIGHT,detailsFor,bonusText,removePreviewPoint,ICON_SIZE,MIN_ZOOM,MAX_ZOOM,clampZoom,unmount:()=>detach(),render,mount,layout,TALENT_TREE_CONFIG,configFor,renderTalentTree,hitTest,renderAchievements,refreshAchievements};
   root.MareTalentUI=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 

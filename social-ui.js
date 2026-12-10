@@ -134,7 +134,7 @@
     let tradeTarget=null,tradeHistory=[],tradeOutcome=null,profile=null,slotEdit=null,inventorySearch='',inventoryCategory='all',inventoryRarity='all',inventorySort='recent',tradeName='';
     let openedTradeOwner=null,tradeObservationEpoch=0;
     const openedTradeIds=new Set();
-    let profileRequest=0,profilePhase='idle',profileTab='gear',profileTitlePage=0;
+    let profileRequest=0,profilePhase='idle',profileTab='gear',profileTitlePage=0,profileGearPage=0;
     const people=new Map(),tileItems=new Map(),dismissedTabs=new Set();
     const chat=o.chat,bar=chat.querySelector('.chat-tabs'),log=chat.querySelector('#gameLog'),input=chat.querySelector('#chatInput');
     const threadNode=document.createElement('section');threadNode.className='social-thread';threadNode.hidden=true;log.before(threadNode);
@@ -289,7 +289,8 @@
       const selectedTitle=titleOptions.find(item=>item.id===info?.titles?.selected);
       const banner=['ocean','ember','forest'].includes(info?.bannerId)?info.bannerId:'ocean';
       const badge=faction?'<span class="social-profile-faction"><img src="assets/ui/faction-emblems/'+esc(p.factionId)+'.png" alt="" width="18" height="18">'+(root.MareUI?.factionLabel(p.factionId)||'<span>'+esc(faction)+'</span>')+'</span>':'';
-      const activeTitle=info?.title?'<div class="social-profile-active-title"><small>Título em uso</small><strong class="social-profile-title'+(selectedTitle?.gold?' golden-display-title':'')+'">'+esc(info.title)+'</strong></div>':'';
+      const titleIcon=item=>root.MareDisplayTitleUI?.icon(item,p.factionId)||'';
+      const activeTitle=info?.title?'<div class="social-profile-active-title"><small>Título em uso</small><span class="profile-title-display">'+titleIcon(selectedTitle||p.displayTitle)+'<strong class="social-profile-title'+(selectedTitle?.gold?' golden-display-title':'')+'">'+esc(info.title)+'</strong></span></div>':'';
       const bounty=typeof info?.bounty==='string'&&/^\d+$/.test(info.bounty)?profileNumber.format(BigInt(info.bounty)):null;
       const metrics='<dl class="social-profile-metrics">'+
         (Number.isFinite(info?.power)?'<div class="social-profile-power"><dt>Poder</dt><dd>'+profileNumber.format(info.power)+'</dd></div>':'')+
@@ -301,17 +302,21 @@
         (classIcon?'<img src="'+esc(classIcon)+'" alt="">':'')+esc(o.className(p.classId))+' · Nv. '+esc(p.level)+'</span>'+
         badge+activeTitle+'<span class="social-profile-presence'+(p.online?' social-online':'')+'">'+esc(status(p))+'</span></div>'+metrics+'</header>';
       const gear=info?.equipmentHidden?[]:o.profileEquipment?.(p.equipment,info?.items,p.classId)||[];
+      const gearPageCount=Math.max(1,Math.ceil(gear.length/4));
+      profileGearPage=Math.min(profileGearPage,gearPageCount-1);
+      const gearPagination=gear.length>4?'<nav class="social-gear-pagination" aria-label="Páginas de equipamentos">'+button('Anterior','profile-gear-page',String(profileGearPage-1),{disabled:profileGearPage===0})+'<span role="status">'+(profileGearPage+1)+' / '+gearPageCount+'</span>'+button('Próxima','profile-gear-page',String(profileGearPage+1),{disabled:profileGearPage+1>=gearPageCount})+'</nav>':'';
       const gearSection=info?.equipmentHidden?'<p class="social-profile-gear-note">Equipamentos ocultos.</p>':
-        gear.length?'<section class="social-profile-gear" aria-label="Equipamentos visíveis"><ul>'+gear.map(item=>{
+        gear.length?'<section class="social-profile-gear" aria-label="Equipamentos visíveis"><ul>'+gear.map((item,index)=>{
+          const pageClass=Math.floor(index/4)===profileGearPage?' class="is-mobile-page-visible"':'';
           const content=(item.icon?'<img src="'+esc(item.icon)+'" alt="" width="36" height="36" decoding="async">':'')+'<span><small>'+esc(item.slot)+'</small><strong>'+esc(item.name)+'</strong></span>';
-          if(!item.detail)return '<li><div class="social-profile-item">'+content+'</div></li>';
+          if(!item.detail)return '<li'+pageClass+'><div class="social-profile-item">'+content+'</div></li>';
           const key='profile:'+item.key;
           tileItems.set(key,{profileDetail:item.detail});
-          return '<li><button type="button" class="social-profile-item" data-social-profile-item'+attr('data-social-item',key)+'>'+content+'</button></li>';
-        }).join('')+'</ul></section>':blank(profilePhase==='loading'?'Consultando equipamentos…':'Nenhum equipamento visível.');
+          return '<li'+pageClass+'><button type="button" class="social-profile-item" data-social-profile-item'+attr('data-social-item',key)+'>'+content+'</button></li>';
+        }).join('')+'</ul>'+gearPagination+'</section>':blank(profilePhase==='loading'?'Consultando equipamentos…':'Nenhum equipamento visível.');
       const pageCount=Math.max(1,Math.ceil(titleOptions.length/6));
       profileTitlePage=Math.min(profileTitlePage,pageCount-1);
-      const titleSection='<section class="social-profile-titles" aria-label="Títulos do personagem">'+(titleOptions.length?'<ul>'+titleOptions.slice(profileTitlePage*6,(profileTitlePage+1)*6).map(item=>'<li data-public-title="'+esc(item.id)+'"'+(item.id===info?.titles?.selected?' class="is-active"':'')+'><span class="social-title-mark" aria-hidden="true">'+(item.id===info?.titles?.selected?'✓':'◇')+'</span><strong'+(item.gold?' class="golden-display-title"':'')+'>'+esc(item.label)+'</strong><small>'+(item.id===info?.titles?.selected?'Em uso':'Desbloqueado')+'</small></li>').join('')+'</ul>':blank(profilePhase==='loading'?'Consultando títulos…':'Nenhum título público disponível.'))+(pageCount>1?'<nav class="social-title-pagination" aria-label="Páginas de títulos">'+button('Anterior','profile-titles-page',String(profileTitlePage-1),{disabled:profileTitlePage===0})+'<span role="status">'+(profileTitlePage+1)+' / '+pageCount+'</span>'+button('Próxima','profile-titles-page',String(profileTitlePage+1),{disabled:profileTitlePage+1>=pageCount})+'</nav>':'')+'</section>';
+      const titleSection='<section class="social-profile-titles" aria-label="Títulos do personagem">'+(titleOptions.length?'<ul>'+titleOptions.slice(profileTitlePage*6,(profileTitlePage+1)*6).map(item=>'<li data-public-title="'+esc(item.id)+'"'+(item.id===info?.titles?.selected?' class="is-active"':'')+'>'+titleIcon(item)+'<strong'+(item.gold?' class="golden-display-title"':'')+'>'+esc(item.label)+'</strong><small>'+(item.id===info?.titles?.selected?'Em uso':'Desbloqueado')+'</small></li>').join('')+'</ul>':blank(profilePhase==='loading'?'Consultando títulos…':'Nenhum título público disponível.'))+(pageCount>1?'<nav class="social-title-pagination" aria-label="Páginas de títulos">'+button('Anterior','profile-titles-page',String(profileTitlePage-1),{disabled:profileTitlePage===0})+'<span role="status">'+(profileTitlePage+1)+' / '+pageCount+'</span>'+button('Próxima','profile-titles-page',String(profileTitlePage+1),{disabled:profileTitlePage+1>=pageCount})+'</nav>':'')+'</section>';
       const tabs='<nav class="social-profile-tabs" aria-label="Seções do perfil">'+[['gear','Equipamentos'],['titles','Títulos']].map(([id,label])=>'<button type="button" class="social-button" data-social-action="profile-tab" data-social-id="'+id+'" aria-pressed="'+(profileTab===id)+'" aria-controls="social-profile-section">'+label+'</button>').join('')+'</nav>';
       const retry=profilePhase==='error'?'<div class="social-profile-retry" role="status">Não foi possível atualizar o perfil. '+button('Tentar novamente','profile-retry',p.id)+'</div>':'';
       return '<section class="social-public-profile" data-social-profile="'+esc(p.id)+'" aria-label="Perfil do personagem">'+
@@ -524,12 +529,12 @@
       ++profileRequest;
       profile=null;
       profilePhase='idle';
-      profileTab='gear';profileTitlePage=0;
+      profileTab='gear';profileTitlePage=0;profileGearPage=0;
     }
     function openPublicProfile(person){
       if(!person||!online())return false;
       if(view!=='friends')o.openPanel('friends');
-      if(profile?.id!==person.id){profileTab='gear';profileTitlePage=0;}
+      if(profile?.id!==person.id){profileTab='gear';profileTitlePage=0;profileGearPage=0;}
       profile=person;
       profilePhase='loading';
       const request=++profileRequest;
@@ -827,6 +832,7 @@
       if(key==='profile-retry'){openPublicProfile(profile);return;}
       if(key==='profile-tab'&&profile&&['gear','titles'].includes(id)){profileTab=id;paint();o.body.querySelector('[data-social-action="profile-tab"][data-social-id="'+id+'"]')?.focus({preventScroll:true});return;}
       if(key==='profile-titles-page'&&profile){const page=Number(id),count=profile.publicProfile?.titles?.options?.length||0;if(Number.isSafeInteger(page)&&page>=0&&page<Math.ceil(count/6)){profileTitlePage=page;paint();o.body.querySelector('.social-profile-tabs [data-social-id="titles"]')?.focus({preventScroll:true});}return;}
+      if(key==='profile-gear-page'&&profile){const page=Number(id),info=profile.publicProfile,count=info?.equipmentHidden?0:(o.profileEquipment?.(profile.equipment,info?.items,profile.classId)||[]).length;if(Number.isSafeInteger(page)&&page>=0&&page<Math.ceil(count/4)){profileGearPage=page;paint();o.body.querySelector('.social-profile-tabs [data-social-id="gear"]')?.focus({preventScroll:true});}return;}
       if(key==='trade-person'){o.openPanel('trade');open('trade',p);return;}
       if(key==='refresh'){void refreshPanel();return;}
       if(key==='mail-tab'){mailTab=id;mailPages=[];mailExpanded='';model=null;viewEpoch++;paint();void refreshPanel();return;}
