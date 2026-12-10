@@ -91,6 +91,7 @@ web_files += ['profession-daily-rules.js','profession-daily-ui.js','profession-d
 web_files += ['equipment-sets.js','equipment-sets-ui.js','equipment-sets.css','forge-transfer.css']
 web_files += ['event-notifications.js','event-notifications.css','hud-event-theme.css','hud-heading-theme.css','kaizoku-guide.js','kaizoku-guide.css','hud-scale.css']
 web_files += ['hud-context-help.js','hud-context-help.css']
+web_files += ['social-compact.css','trade-compact.css','expedition-compact.css','hud-clarity.css']
 web_files += ['thriller-monsters.js','thriller-sprites.js']
 web_files += ['enies-lobby-map-data.js','enies-lobby-world.js','enies-dungeon-art.js']
 web_files += ['late-archipelago-map-data.js','late-archipelago-world.js','sabaody-dungeon-art.js']

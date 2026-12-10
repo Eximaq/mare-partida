@@ -401,23 +401,18 @@
     action.append(document.getElementById('hakiQuickCast'));
     const controls=document.createElement('div');controls.className='journey-controls';
     controls.append(document.getElementById('autoToggle'));
-    const expedition=document.getElementById('floatingExpedition'),summary=journey.querySelector('.journey-content');
-    summary.classList.add('journey-summary');expedition.querySelector('.floating-title').after(summary);
+    const expedition=document.getElementById('floatingExpedition');
     expedition.setAttribute('role','dialog');expedition.setAttribute('aria-modal','false');
     const expeditionTitle=expedition.querySelector('.floating-title>span');expeditionTitle.id='expeditionWindowTitle';expeditionTitle.textContent='Expedição';expedition.setAttribute('aria-labelledby',expeditionTitle.id);
     journey.querySelector('.journey-heading').after(controls);
-    expedition.querySelector('.journey-footer').append(document.getElementById('huntRoute'));
+    expedition.querySelector('.expedition-actions').append(document.getElementById('huntRoute'));
     document.getElementById('journeyToggle').firstChild.textContent='';
     document.getElementById('journeyToggle').querySelector('span:not(.journey-chevron)').textContent='Expedição';
     const launcher=document.getElementById('journeyToggle');launcher.setAttribute('aria-keyshortcuts','O');launcher.setAttribute('aria-controls','floatingExpedition');launcher.setAttribute('aria-expanded','false');launcher.querySelector('.journey-chevron').textContent='O';
-    const reward=document.createElement('span');reward.className='journey-reward';reward.textContent='◆';reward.hidden=true;reward.setAttribute('aria-hidden','true');launcher.append(reward);
-    const rewardObserver=new MutationObserver(()=>{
-      const ready=document.getElementById('journeyAction').hasAttribute('data-claim')||document.getElementById('journeyProgress').textContent==='Baú disponível';
-      reward.hidden=!ready;launcher.setAttribute('aria-label',ready?'Expedição: recompensa disponível (O)':'Expedição (O)');
-    });
-    rewardObserver.observe(summary,{childList:true,subtree:true,attributes:true,attributeFilter:['data-claim']});
+    launcher.setAttribute('aria-label','Expedição (O)');
     const chat=document.getElementById('floatingChat'),log=document.getElementById('gameLog');
-    chat.querySelector('.floating-title>span').textContent='Canal do Porto';
+    chat.setAttribute('aria-label','Chat');
+    chat.querySelector('.floating-title>span').textContent='';
     const xpHeading=document.querySelector('#huntXpTracker .hunt-xp-top span');
     if(xpHeading){xpHeading.textContent='XP/h';xpHeading.title='Experiência por hora';}
     const tabBar=document.createElement('nav');tabBar.className='chat-tabs';tabBar.setAttribute('aria-label','Mensagens locais');
@@ -663,6 +658,10 @@
     const notices=document.getElementById('toastContainer')||noticeRoot,destination=top?.querySelector('.confirmation-card,.dialog,.ui-window')||fallback;
     if(notices)noticeRoot=notices;
     if(notices&&notices.parentElement!==destination)destination.append(notices);
+    const invites=app.querySelector('.incoming-activity-invites'),inviteHost=top?.id==='panelOverlay'?top:app;
+    // Invitations belong to the active HUD's focus scope. Keeping the tray as
+    // an app sibling made its visible Accept button inert behind every HUD.
+    if(invites&&invites.parentElement!==inviteHost){inviteHost.append(invites);invites.inert=false;}
     app.inert=document.getElementById('gameLoading')?.hidden===false||!!top&&(top.classList.contains('confirmation-overlay')||!app.contains(top));
     for(const child of app.children){
       const auxiliary=top?.id==='panelOverlay'&&child.id==='kaizokuGuide';
@@ -720,3 +719,4 @@
   if(typeof document!=='undefined')document.readyState==='loading'?document.addEventListener('DOMContentLoaded',boot,{once:true}):boot();
   if(typeof module!=='undefined')module.exports=root.MareUI;
 })(globalThis);
+

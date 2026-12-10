@@ -16,7 +16,7 @@ import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocia
 import {readSocialMail,readSocialMailCount} from '../characters/mail.js';
 import {readJournalUpdates} from '../characters/journal.js';
 import {marketAvailable,readMarket,readMarketBadge,sweepMarket,type MarketRead} from '../characters/market.js';
-import {reapExpiredTrades,readTrade,readSocialTradeCount} from '../characters/trade.js';
+import {reapExpiredTrades,readTrade,readSocialTradeBadge} from '../characters/trade.js';
 
 import {readCombatInputs} from '../characters/combat-inputs.js';
 import {readPartyMotion,touchPartyPresence} from '../characters/party.js';
@@ -444,7 +444,7 @@ export class AuthService {
       if(!await hasSocial(client))throw new AuthFault(503,'social_unavailable');
       if(query.view==='badge'){
         await heartbeatSocialPresence(client,id,row.id);
-        return {...await readSocialContactBadge(client,id),...await readSocialMailCount(client,id),tradeInvites:await readSocialTradeCount(client,id),incomingInvites:await readIncomingInvites(client,id),marketPending:await marketAvailable(client)?(await readMarketBadge(client,id)).pending:0};
+        return {...await readSocialContactBadge(client,id),...await readSocialMailCount(client,id),...await readSocialTradeBadge(client,id),incomingInvites:await readIncomingInvites(client,id),marketPending:await marketAvailable(client)?(await readMarketBadge(client,id)).pending:0};
       }
       if(query.view==='contacts')return readSocialContacts(client,id,{search:query.search??''});
       if(query.view==='profile')return readSocialProfile(client,id,query.targetId!);

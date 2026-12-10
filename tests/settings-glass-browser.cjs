@@ -1,5 +1,5 @@
 'use strict';
-// Settings share the inventory frame while every preference remains accessible.
+// Settings fit their content while every preference remains accessible.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -37,15 +37,14 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
     const state=()=>page.evaluate(()=>JSON.stringify({inventory:__characterGlassQA.game.inventory,equipment:__characterGlassQA.game.equipment,gold:__characterGlassQA.game.gold,attributes:__characterGlassQA.game.attributes}));
     const stable=await state();
     for(const [width,height] of sizes) {
-      await page.mouse.move(0,0);await page.setViewportSize({width,height});await open('inventory');
-      const box=await page.waitForFunction(()=>{const r=document.querySelector('.op-inventory-shell')?.getBoundingClientRect();return r?.width&&r?.height?r.toJSON():false;});
-      const inventory=await box.jsonValue();await box.dispose();await open('settings');
+      await page.mouse.move(0,0);await page.setViewportSize({width,height});await open('settings');
       for(const section of ['general','audio','graphics','interface','accessibility','discord']) {
         await page.locator(section==='discord'?'[data-settings-tab=discord]':'[data-settings-card='+section+']').click();
         const rect=await page.locator('#panelOverlay > .dialog').boundingBox();
-        assert(Math.abs(rect.width-inventory.width)<2&&Math.abs(rect.height-inventory.height)<2,'inventory frame '+width+' '+section+' '+JSON.stringify({rect,inventory}));
+        assert(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1,'settings fit the viewport '+width+' '+section);
+        if(width>=1024)assert(rect.width<=791&&rect.height<height-32,'compact settings frame '+width+' '+section);
         await noOverflow();
-        assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'scroll only inside options');
+        if(height>=700)assert(await page.locator('#dialogBody').evaluate(e=>e.scrollHeight<=e.clientHeight+1),'no unnecessary panel scroll');
         assert.equal(await page.locator('.settings-nav svg').count(),6,'six crisp category SVGs');
         assert.equal(await page.locator('.settings-nav [aria-pressed=true]').count(),1,'one active category');
         assert(await page.locator('#dialogBody button').evaluateAll(es=>es.every(e=>getComputedStyle(e).borderImageSource==='none')),'no legacy textures');
@@ -66,6 +65,6 @@ const sizes = [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]
       assert.equal(await page.getByRole('link',{name:'Entrar no Discord'}).getAttribute('href'),'https://discord.gg/uRnP79cp7h');
     }
     assert.equal(await state(),stable,'settings navigation leaves game state intact');
-    assert.deepEqual(errors,[]);console.log('PASS settings glass: all six categories, inventory parity, SVGs, keyboard volume and large text in eight viewports.');
+    assert.deepEqual(errors,[]);console.log('PASS compact settings: all six categories, content-sized frame, SVGs, keyboard volume and large text in eight viewports.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exit(1);});
