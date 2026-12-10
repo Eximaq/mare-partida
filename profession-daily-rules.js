@@ -6,6 +6,8 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
 
+  // Version 1 stays unchanged for attempts issued before the new rules.
+  var legacy=(function(){
   var rewardXP=50,maxActions=256;
   var professions=Object.freeze(['doctor','command','cook','carpenter','navigator']);
   var metadata={
@@ -298,4 +300,246 @@
   }
 
   return Object.freeze({rewardXP:rewardXP,maxActions:maxActions,professions:professions,metadata:metadata,createChallenge:createChallenge,createState:createState,applyAction:applyAction,verifySolution:verifySolution,rotateCells:rotateCells});
+  })();
+
+  var rewardXP=50,maxActions=256,maxPoints=900;
+  var professions=legacy.professions;
+  var directionVectors={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
+  var metadata={
+    doctor:{name:'Médico',title:'Enfermaria da Tripulação',mentor:'Chopper',objective:'Atenda três solicitações com o estoque limitado da enfermaria.',instructions:['Leia a solicitação e respeite a sequência de cuidados.','Escolha os materiais para os três compartimentos; editar o kit ainda não consome estoque.','Selar avalia e consome o kit definitivamente, mesmo quando ele está incorreto.','Cada parte correta rende desempenho. Um atendimento encerrado não pode ser refeito.'],accent:'#38d6b4'},
+    command:{name:'Oficial de Comando',title:'Manobra de Shanks',mentor:'Shanks',objective:'Coordene três manobras e preserve os recursos da tripulação.',instructions:['Compare inimigos + reforços com aliados + cobertura. Em desvantagem, recue.','Se a força permite resistir e há carga sob ameaça, proteja; nas demais situações, avance.','Proteções são limitadas e cada manobra informa seu custo. Uma proteção desperdiçada fará falta depois.','Revise as três ordens antes de executar. A manobra executada não pode ser refeita.'],accent:'#f06b6b'},
+    cook:{name:'Cozinheiro',title:'Serviço do Baratie',mentor:'Sanji',objective:'Sirva três pedidos respeitando sequência, estoque e ponto de preparo.',instructions:['Adicione os três ingredientes na sequência do pedido. Você pode reorganizar antes de preparar.','O centro da faixa de fogo dá o melhor ponto. Os pedidos seguintes exigem mais precisão.','Preparar consome os ingredientes e fixa a qualidade do prato. Não é possível cozinhar de novo.','Sirva até os pratos imperfeitos: a recompensa considera o trabalho correto de cada pedido.'],accent:'#f7bc4b'},
+    carpenter:{name:'Carpinteiro',title:'Reparos do Navio',mentor:'Franky',objective:'Escolha as peças corretas para três reparos de dificuldade crescente.',instructions:['Compare formato e orientação: peças espelhadas não são iguais.','Gire livremente antes de fixar. Há uma única aplicação de material por abertura.','Fixar consome a peça e encerra aquela abertura, mesmo se o encaixe estiver incorreto.','A parte do reparo que coincide com o casco rende desempenho parcial.'],accent:'#a58aff'},
+    navigator:{name:'Navegador',title:'Rota da Nami',mentor:'Nami',objective:'Visite os marcos na ordem indicada e alcance o destino com combustível limitado.',instructions:['Planeje o trajeto pelos marcos 1 e 2 antes de sair.','Cada deslocamento consome 1 de combustível; entrar contra a corrente consome 2.','Voltar também gasta combustível. Não existe desfazer com devolução.','Tempestades consomem combustível sem deslocar o navio. Esgotar o tanque encerra a tentativa.'],accent:'#55baff'}
+  };
+  Object.keys(metadata).forEach(function(id){Object.freeze(metadata[id].instructions);Object.freeze(metadata[id]);});
+  Object.freeze(metadata);
+  var medicalItems=[
+    {id:'bandage',label:'Bandagens',role:'Proteção',description:'Protege o atendimento e cobre escoriações.'},
+    {id:'vial',label:'Frasco de tônico',role:'Reposição',description:'Recompõe as provisões de cuidados.'},
+    {id:'manual',label:'Manual de cuidados',role:'Consulta',description:'Registra e orienta o procedimento.'},
+    {id:'herbs',label:'Ervas medicinais',role:'Preparo',description:'Prepara o material de cuidados.'},
+    {id:'splint',label:'Tala',role:'Estabilidade',description:'Dá estabilidade ao kit de apoio.'}
+  ];
+  var kitchenItems=[{id:'fish',label:'Peixe fresco'},{id:'vegetables',label:'Legumes'},{id:'spice',label:'Tempero'},{id:'broth',label:'Caldo'},{id:'meat',label:'Carne'},{id:'rice',label:'Arroz'}];
+  var medicalRequests=[
+    {title:'Apoio no convés',needs:['herbs','bandage','splint']},
+    {title:'Plantão da enfermaria',needs:['manual','vial','bandage']},
+    {title:'Preparação da viagem',needs:['vial','herbs','manual']},
+    {title:'Cuidados de emergência',needs:['splint','bandage','manual']},
+    {title:'Reposição do posto',needs:['herbs','manual','vial']},
+    {title:'Organização do resgate',needs:['manual','splint','herbs']}
+  ];
+  var recipes=[
+    {title:'Peixe grelhado',ingredients:['fish','vegetables','spice']},
+    {title:'Ensopado do mar',ingredients:['broth','fish','vegetables']},
+    {title:'Prato do capitão',ingredients:['rice','meat','spice']},
+    {title:'Caldo da tripulação',ingredients:['broth','vegetables','spice']},
+    {title:'Arroz do convés',ingredients:['rice','fish','vegetables']},
+    {title:'Carne ao molho',ingredients:['meat','broth','spice']}
+  ];
+  var hullPatterns=[
+    [[[0,0],[0,1],[0,2],[1,2]],[[1,0],[2,0],[0,1],[1,1]]],
+    [[[0,0],[1,0],[0,1],[1,1],[0,2]],[[1,0],[0,1],[1,1],[1,2],[2,2]]],
+    [[[0,0],[0,1],[1,1],[0,2],[0,3],[1,3]],[[0,0],[1,0],[1,1],[1,2],[2,2],[2,3]]]
+  ];
+  function copy(value){return JSON.parse(JSON.stringify(value));}
+  function integer(value,min,max){return Number.isSafeInteger(value)&&value>=min&&value<=max;}
+  function random(seed){var value=(seed^0x9e3779b9)>>>0;return function(limit){value=(Math.imul(value,1664525)+1013904223)>>>0;return Math.floor(value/4294967296*limit);};}
+  function shuffled(items,rng){var list=items.slice();for(var i=list.length-1;i>0;i--){var j=rng(i+1),swap=list[i];list[i]=list[j];list[j]=swap;}return list;}
+  function assertInputs(profession,seed,version){if(professions.indexOf(profession)<0||!integer(seed,0,0xffffffff)||!integer(version,1,2))throw new RangeError('Desafio profissional inválido.');}
+  function assertChallenge(c){if(!c)throw new TypeError('Desafio profissional ausente.');assertInputs(c.profession,c.seed,c.version);}
+  function exactKeys(action,keys){if(!action||typeof action!=='object'||Array.isArray(action))return false;var p=Object.getPrototypeOf(action);if(p!==Object.prototype&&p!==null)return false;var actual=Object.keys(action);return actual.length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(action,k);});}
+  function contains(items,id){return items.some(function(item){return item.id===id;});}
+  function feedback(s,kind,text){s.feedback={kind:kind,text:text};return s;}
+  function scoreState(s){s.points=Math.max(0,Math.min(maxPoints,s.points));s.score=Math.floor(s.points/9);s.awardedXp=Math.floor(s.score*rewardXP/100);return s;}
+  function invalidAction(s,text){s.validAction=false;return feedback(s,'error',text||'Esta decisão não está disponível nesta tentativa.');}
+  function stockFor(items,rounds,key){var stock={};items.forEach(function(item){stock[item.id]=0;});rounds.forEach(function(round){round[key].forEach(function(id){stock[id]++;});});return stock;}
+  function reserveAvailable(s,selected,id,replaceSlot){var used=selected.filter(function(value,index){return index!==replaceSlot&&value===id;}).length;return (s.stock[id]||0)>used;}
+  function consumeStock(s,items){return items.map(function(id){if(id&&(s.stock[id]||0)>0){s.stock[id]--;return true;}return false;});}
+  function nextRound(s,points,details){
+    s.points+=points;s.round++;if(points===300)s.progress++;
+    s.results.push(Object.assign({round:s.round,points:points,quality:Math.floor(points/3),correct:points===300},details||{}));
+    scoreState(s);
+    if(s.round>=3){s.phase=s.score===100?'complete':'failed';return feedback(s,s.phase==='complete'?'success':'info',s.phase==='complete'?'Atividade concluída com execução perfeita.':'Tentativa encerrada. Seu desempenho foi preservado.');}
+    return feedback(s,points===300?'success':'info',points===300?'Objetivo concluído. Prepare a próxima decisão.':'Decisão registrada. Continue com os recursos restantes.');
+  }
+  function travelCost(c,fromId,toId){var from=c.cells[fromId],to=c.cells[toId],flow=directionVectors[to.direction];return to.kind==='current'&&flow&&flow[0]===from.x-to.x&&flow[1]===from.y-to.y?2:1;}
+  function neighbors(c,id){var from=c.cells[id];return Object.values(directionVectors).map(function(d){return [from.x+d[0],from.y+d[1]];}).filter(function(p){return p[0]>=0&&p[0]<c.width&&p[1]>=0&&p[1]<c.height;}).map(function(p){return p[1]*c.width+p[0];});}
+  function minimumRouteCost(c){
+    var queue=[{at:c.start,next:0,cost:0}],seen=new Map();
+    while(queue.length){queue.sort(function(a,b){return a.cost-b.cost;});var item=queue.shift(),key=item.at+':'+item.next;
+      if(seen.has(key)&&seen.get(key)<=item.cost)continue;seen.set(key,item.cost);
+      if(item.at===c.goal&&item.next===c.checkpoints.length)return item.cost;
+      neighbors(c,item.at).forEach(function(id){if(c.cells[id].kind==='storm')return;var next=item.next+(id===c.checkpoints[item.next]?1:0);queue.push({at:id,next:next,cost:item.cost+travelCost(c,item.at,id)});});
+    }
+    throw new Error('Carta náutica sem rota possível.');
+  }
+  function navigationChallenge(seed,rng){
+    var c={width:7,height:5,start:28,goal:6,checkpoints:[],budget:0,cells:[]};
+    for(var id=0;id<35;id++)c.cells.push({id:id,x:id%7,y:Math.floor(id/7),kind:'water',direction:null});
+    if(seed&1){c.start=34;c.goal=0;}if(seed&2){var swap=c.start;c.start=c.goal;c.goal=swap;}
+    var visited=new Set([c.start]),path=[c.start];
+    function search(at){if(at===c.goal)return true;var candidates=shuffled(neighbors(c,at),rng);for(var i=0;i<candidates.length;i++){var next=candidates[i];if(visited.has(next))continue;visited.add(next);path.push(next);if(search(next))return true;path.pop();}return false;}
+    search(c.start);c.checkpoints=[path[Math.floor(path.length/3)],path[Math.floor(path.length*2/3)]];
+    var free=shuffled(c.cells.filter(function(cell){return path.indexOf(cell.id)<0;}).map(function(cell){return cell.id;}),rng);
+    free.slice(0,Math.min(free.length,8+rng(4))).forEach(function(id){c.cells[id].kind='storm';});
+    var flows=Object.keys(directionVectors);
+    c.cells.forEach(function(cell){if(cell.kind!=='storm'&&cell.id!==c.start&&cell.id!==c.goal&&rng(3)===0){cell.kind='current';cell.direction=flows[rng(4)];}});
+    c.minimumCost=minimumRouteCost(c);c.budget=c.minimumCost+1;return c;
+  }
+  function createChallenge(profession,seed,version){
+    if(version===undefined)version=2;assertInputs(profession,seed,version);if(version===1)return legacy.createChallenge(profession,seed);
+    var c={version:2,profession:profession,seed:seed},rng=random(seed);
+    if(profession==='doctor'){
+      c.items=shuffled(copy(medicalItems),rng);c.rounds=shuffled(copy(medicalRequests),rng).slice(0,3);
+      c.rounds.forEach(function(round,index){if(index>0)round.needs=shuffled(round.needs,rng);round.steps=round.needs.map(function(id,i){var item=medicalItems.find(function(it){return it.id===id;});return (i+1)+'. '+item.role;});round.brief='Organize o kit nesta sequência: '+round.steps.join(' → ')+'.';});
+      c.stock=stockFor(c.items,c.rounds,'needs');
+    }else if(profession==='command'){
+      c.orders=[{id:'advance',label:'Avançar'},{id:'protect',label:'Proteger'},{id:'retreat',label:'Recuar'}];c.rounds=[];c.protectionStock=4;
+      for(var round=0;round<3;round++){
+        var cases=shuffled(['advance','protect','retreat'],rng),lanes=[];
+        for(var lane=0;lane<3;lane++){
+          var allies=2+rng(4),cover=round===2?1+rng(2):0,reinforcements=round>0?rng(round+1):0,force=allies+cover;
+          var need=cases[lane],enemies=need==='retreat'?force+1+rng(3)-reinforcements:Math.max(0,force-rng(3)-reinforcements);
+          if(need==='protect'&&enemies+reinforcements===0)enemies=1;
+          var cargo=need==='protect'||need==='retreat'&&rng(2)===0;
+          lanes.push({id:lane,name:['Bombordo','Centro','Estibordo'][lane],allies:allies,enemies:enemies,cover:cover,reinforcements:reinforcements,cargo:cargo,threat:cargo?'incoming':enemies+reinforcements>force?'overrun':'open',label:cargo?'Carga a bordo':'Posição de combate',hint:'Aliados '+allies+' + cobertura '+cover+' · Inimigos '+enemies+' + reforços '+reinforcements+(cargo?' · Carga exposta.':'.')});
+        }
+        c.rounds.push({title:['Abrir passagem','Proteger a travessia','Manobra decisiva'][round],protectionCost:round===2?2:1,lanes:lanes});
+      }
+    }else if(profession==='cook'){
+      c.items=shuffled(copy(kitchenItems),rng);c.rounds=shuffled(copy(recipes),rng).slice(0,3);
+      c.rounds.forEach(function(recipe,index){recipe.ingredients=shuffled(recipe.ingredients,rng);recipe.perfectHeat=35+rng(41);var tolerance=4-index;recipe.heat={min:recipe.perfectHeat-tolerance,max:recipe.perfectHeat+tolerance};recipe.sequence=recipe.ingredients.map(function(id,i){return (i+1)+'. '+kitchenItems.find(function(item){return item.id===id;}).label;});});
+      c.stock=stockFor(c.items,c.rounds,'ingredients');
+    }else if(profession==='carpenter'){
+      c.pieces=[];c.slots=[];
+      for(var slot=0;slot<3;slot++){
+        var cells=copy(hullPatterns[slot][rng(2)]),pieceId=['elbow','tee','zigzag'][slot],mirror=legacy.rotateCells(cells.map(function(p){return [-p[0],p[1]];}),0);
+        c.pieces.push({id:pieceId,label:['Cantoneira','Travessa','Emenda'][slot],cells:cells},{id:pieceId+'-mirror',label:['Cantoneira inversa','Travessa inversa','Emenda inversa'][slot],cells:mirror});
+        c.slots.push({id:slot,label:['Proa','Bordo','Popa'][slot],cells:legacy.rotateCells(cells,rng(4))});
+      }
+      c.pieces=shuffled(c.pieces,rng);c.materialBudget=3;
+    }else Object.assign(c,navigationChallenge(seed,rng));
+    return c;
+  }
+  function createState(c){
+    assertChallenge(c);if(c.version===1)return legacy.createState(c);
+    var s={version:2,profession:c.profession,seed:c.seed,phase:'playing',round:0,progress:0,total:3,mistakes:0,actions:0,points:0,score:0,awardedXp:0,results:[],feedback:{kind:'info',text:metadata[c.profession].objective},validAction:true};
+    if(c.profession==='doctor'){s.placements=[null,null,null];s.stock=copy(c.stock);}
+    else if(c.profession==='command'){s.orders=[null,null,null];s.report=[null,null,null];s.protectionLeft=c.protectionStock;s.integrity=6;}
+    else if(c.profession==='cook'){s.ingredients=[];s.stock=copy(c.stock);s.cooked=false;s.heat=null;s.dishQuality=null;}
+    else if(c.profession==='carpenter'){s.placements=[null,null,null];s.usedPieces=[];s.materialsLeft=3;s.integrity=3;}
+    else{s.route=[c.start];s.position=c.start;s.energyUsed=0;s.visitedCheckpoints=[];s.nextCheckpoint=0;}
+    return s;
+  }
+  function allowed(c,a){
+    if(!a||typeof a.type!=='string')return false;
+    if(c.profession==='doctor')return a.type==='seal'?exactKeys(a,['type']):a.type==='place'&&exactKeys(a,['type','slot','item'])&&integer(a.slot,0,2)&&contains(c.items,a.item);
+    if(c.profession==='command')return a.type==='execute'?exactKeys(a,['type']):a.type==='order'&&exactKeys(a,['type','unit','order'])&&integer(a.unit,0,2)&&contains(c.orders,a.order);
+    if(c.profession==='cook')return a.type==='serve'?exactKeys(a,['type']):a.type==='cook'?exactKeys(a,['type','heat'])&&integer(a.heat,0,100):(a.type==='ingredient'||a.type==='remove')&&exactKeys(a,['type','item'])&&contains(c.items,a.item);
+    if(c.profession==='carpenter')return a.type==='fit'&&exactKeys(a,['type','slot','piece','rotation'])&&integer(a.slot,0,2)&&contains(c.pieces,a.piece)&&integer(a.rotation,0,3);
+    return a.type==='confirm'?exactKeys(a,['type']):a.type==='sail'&&exactKeys(a,['type','cell'])&&integer(a.cell,0,c.cells.length-1);
+  }
+  function doctor(c,s,a){
+    if(a.type==='place'){
+      if(!reserveAvailable(s,s.placements,a.item,a.slot))return feedback(s,'info','Esse material já está reservado ou acabou. Revise o kit antes de selar.');
+      s.placements[a.slot]=a.item;return feedback(s,'info','Material selecionado. A avaliação acontece ao selar o kit.');
+    }
+    var needs=c.rounds[s.round].needs,consumed=consumeStock(s,s.placements),report=needs.map(function(id,slot){return consumed[slot]&&s.placements[slot]===id;}),correct=report.filter(Boolean).length;
+    s.mistakes+=3-correct;nextRound(s,correct*100,{report:report,materials:s.placements.slice()});s.placements=[null,null,null];return s;
+  }
+  function command(c,s,a){
+    if(a.type==='order'){s.orders[a.unit]=a.order;return feedback(s,'info','Ordem selecionada. Revise os recursos antes de executar.');}
+    var round=c.rounds[s.round],report=round.lanes.map(function(lane){
+      var enemy=lane.enemies+lane.reinforcements,friendly=lane.allies+lane.cover,expected=enemy>friendly?'retreat':lane.cargo&&enemy>0?'protect':'advance',selected=s.orders[lane.id],funded=true;
+      if(selected==='protect'){funded=s.protectionLeft>=round.protectionCost;if(funded)s.protectionLeft-=round.protectionCost;}
+      return selected===expected&&funded;
+    });
+    var correct=report.filter(Boolean).length;s.mistakes+=3-correct;s.integrity=Math.max(0,s.integrity-(3-correct));s.report=report;
+    nextRound(s,correct*100,{report:report,orders:s.orders.slice()});s.orders=[null,null,null];
+    if(s.integrity===0&&s.phase==='playing'){s.phase='failed';feedback(s,'error','A formação perdeu a integridade. A tentativa terminou com o desempenho alcançado.');}
+    return s;
+  }
+  function cook(c,s,a){
+    var recipe=c.rounds[s.round];
+    if(a.type==='ingredient'){
+      if(s.cooked)return invalidAction(s,'O preparo já foi confirmado. Sirva o prato para continuar.');
+      if(s.ingredients.indexOf(a.item)>=0||s.ingredients.length===3)return feedback(s,'info','Retire um ingrediente antes de reorganizar a receita.');
+      if(!reserveAvailable(s,s.ingredients,a.item,-1))return feedback(s,'info','Esse ingrediente acabou. Use o estoque restante.');
+      s.ingredients.push(a.item);return feedback(s,'info','Ingrediente adicionado à sequência de preparo.');
+    }
+    if(a.type==='remove'){
+      if(s.cooked)return invalidAction(s,'Os ingredientes já foram consumidos nesse preparo.');
+      var index=s.ingredients.indexOf(a.item);if(index>=0)s.ingredients.splice(index,1);return feedback(s,'info','Ingrediente retirado. O preparo ainda pode ser revisado.');
+    }
+    if(a.type==='cook'){
+      if(s.cooked)return invalidAction(s,'Este pedido já foi preparado e não pode ser refeito.');
+      var consumed=consumeStock(s,s.ingredients),correct=recipe.ingredients.filter(function(id){var index=s.ingredients.indexOf(id);return index>=0&&consumed[index];}).length;
+      var sequence=correct===3&&recipe.ingredients.every(function(id,i){return s.ingredients[i]===id;}),distance=Math.abs(a.heat-recipe.perfectHeat),heatPoints=0;
+      if(correct===3)heatPoints=distance<=1?100:a.heat>=recipe.heat.min&&a.heat<=recipe.heat.max?75:distance<=8?40:0;
+      var quality={ingredients:correct*40,sequence:sequence?80:0,heat:heatPoints,points:correct*40+(sequence?80:0)+heatPoints};
+      s.cooked=true;s.heat=a.heat;s.dishQuality=quality;s.points+=Math.floor(quality.points*.9);if(quality.points<300)s.mistakes++;
+      scoreState(s);return feedback(s,quality.points===300?'success':'info','Preparo confirmado: '+Math.floor(quality.points/3)+'% de qualidade. Sirva para concluir o pedido.');
+    }
+    if(!s.cooked)return invalidAction(s,'Confirme o preparo antes de servir.');
+    var quality=s.dishQuality,already=Math.floor(quality.points*.9);s.points-=already;
+    nextRound(s,quality.points,{dishQuality:copy(quality)});s.ingredients=[];s.cooked=false;s.heat=null;s.dishQuality=null;return s;
+  }
+  function carpenter(c,s,a){
+    if(s.placements[a.slot]||s.usedPieces.indexOf(a.piece)>=0||s.materialsLeft<=0)return invalidAction(s,'A abertura ou a peça já foi utilizada nesta tentativa.');
+    var piece=c.pieces.find(function(p){return p.id===a.piece;}),cells=legacy.rotateCells(piece.cells,a.rotation),target=c.slots[a.slot].cells;
+    var keys=target.map(function(p){return p.join(',');}),overlap=cells.filter(function(p){return keys.indexOf(p.join(','))>=0;}).length,union=target.length+cells.length-overlap,points=Math.floor(300*overlap/union),correct=points===300;
+    s.placements[a.slot]={piece:a.piece,rotation:a.rotation,quality:Math.floor(points/3),correct:correct};s.usedPieces.push(a.piece);s.materialsLeft--;if(!correct){s.mistakes++;s.integrity--;}
+    return nextRound(s,points,{slot:a.slot,piece:a.piece,rotation:a.rotation});
+  }
+  function navigator(c,s,a){
+    if(a.type==='confirm'){
+      if(s.position!==c.goal||s.nextCheckpoint!==c.checkpoints.length)return invalidAction(s,'Visite os marcos na ordem indicada e alcance o destino.');
+      s.points+=300;s.progress=3;s.round=3;s.phase='complete';s.results.push({round:3,points:300,quality:100,correct:true});scoreState(s);return feedback(s,'success','Rota concluída. A tripulação alcançou os dois marcos e o destino.');
+    }
+    var from=c.cells[s.position],to=c.cells[a.cell];
+    if(Math.abs(from.x-to.x)+Math.abs(from.y-to.y)!==1)return invalidAction(s,'Navegue apenas para uma casa vizinha.');
+    var cost=to.kind==='storm'?2:travelCost(c,s.position,a.cell);
+    if(s.energyUsed+cost>c.budget){s.energyUsed=c.budget;s.phase='failed';s.mistakes++;return feedback(s,'error','Combustível insuficiente. Tentativa encerrada com o desempenho alcançado.');}
+    s.energyUsed+=cost;
+    if(to.kind==='storm'){s.mistakes++;feedback(s,'error','A tempestade consumiu combustível e impediu o avanço.');}
+    else{
+      s.position=a.cell;s.route.push(a.cell);
+      if(a.cell===c.checkpoints[s.nextCheckpoint]){s.visitedCheckpoints.push(a.cell);s.nextCheckpoint++;s.progress=s.nextCheckpoint;s.round=s.nextCheckpoint;s.points+=300;s.results.push({round:s.round,points:300,quality:100,correct:true});feedback(s,'success','Marco '+s.nextCheckpoint+' alcançado. Continue pela rota planejada.');}
+      else feedback(s,'info',c.checkpoints.indexOf(a.cell)>s.nextCheckpoint?'Este marco ainda não conta. Visite primeiro o marco '+(s.nextCheckpoint+1)+'.':s.position===c.goal&&s.nextCheckpoint===2?'Destino alcançado. Confirme a chegada.':'Combustível consumido. Observe a próxima corrente.');
+    }
+    if(s.energyUsed===c.budget&&!(s.position===c.goal&&s.nextCheckpoint===2)){s.phase='failed';feedback(s,'error','O combustível acabou. Os marcos alcançados mantêm seu desempenho.');}
+    return scoreState(s);
+  }
+  function applyAction(c,state,action){
+    assertChallenge(c);if(c.version===1)return legacy.applyAction(c,state,action);
+    var matches=state&&state.version===2&&state.profession===c.profession&&state.seed===c.seed,s=matches?copy(state):createState(c);s.validAction=true;
+    if(!matches||!integer(s.actions,0,maxActions)||s.phase!=='playing'||s.actions>=maxActions||!allowed(c,action))return invalidAction(s);
+    var handlers={doctor:doctor,command:command,cook:cook,carpenter:carpenter,navigator:navigator};
+    s=handlers[c.profession](c,s,action);if(!s.validAction)return s;s.actions++;scoreState(s);
+    if(s.actions===maxActions&&s.phase==='playing'){s.phase='failed';feedback(s,'info','Limite de decisões atingido. Tentativa encerrada com o desempenho alcançado.');}
+    return s;
+  }
+  function scoreOf(s){if(!s)return 0;return s.version===1?s.phase==='complete'?Math.max(0,100-s.mistakes*5):0:integer(s.score,0,100)?s.score:0;}
+  function finalizeState(c,state,reason){
+    assertChallenge(c);if(reason!=='abandoned'&&reason!=='expired')throw new RangeError('Motivo de encerramento inválido.');
+    if(!state||state.version!==c.version||state.seed!==c.seed||state.profession!==c.profession)throw new TypeError('A tentativa não corresponde ao desafio.');
+    var s=copy(state);if(s.phase!=='playing')return s;
+    s.phase=reason;if(c.version===1){s.score=0;s.awardedXp=0;}else scoreState(s);
+    return feedback(s,'info',reason==='expired'?'O prazo da atividade terminou. Seu desempenho foi preservado.':'Atividade encerrada. Seu desempenho foi preservado.');
+  }
+  function verifySolution(profession,seed,actions,version){
+    if(version===undefined)version=2;
+    if(version===1){var old=legacy.verifySolution(profession,seed,actions);old.finished=old.completed;old.awardedXp=old.completed?50:0;return old;}
+    var state=null;
+    function invalid(reason){return {valid:false,completed:false,finished:false,score:0,awardedXp:0,actions:state?state.actions:0,state:state,reason:reason};}
+    try{
+      assertInputs(profession,seed,version);if(!Array.isArray(actions)||actions.length>maxActions)return invalid('invalid-actions');
+      var c=createChallenge(profession,seed,version);state=createState(c);
+      for(var i=0;i<actions.length;i++){state=applyAction(c,state,actions[i]);if(!state.validAction)return invalid('invalid-action');}
+      return {valid:true,completed:state.phase==='complete',finished:state.phase!=='playing',score:state.score,awardedXp:state.awardedXp,actions:state.actions,state:state,reason:null};
+    }catch(error){return invalid('invalid-challenge');}
+  }
+  return Object.freeze({rewardXP:rewardXP,maxActions:maxActions,currentVersion:2,professions:professions,metadata:metadata,getMetadata:function(p,v){return (v===1?legacy.metadata:metadata)[p];},createChallenge:createChallenge,createState:createState,applyAction:applyAction,verifySolution:verifySolution,finalizeState:finalizeState,scoreOf:scoreOf,rotateCells:legacy.rotateCells});
 });

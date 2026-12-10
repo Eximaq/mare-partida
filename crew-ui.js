@@ -113,13 +113,15 @@
       const path=objective.id==='collection'&&material?.icon?.startsWith('assets/')?material.icon:objectiveArt[objective.id]||'assets/ui/crew/tabs/contracts.svg';
       return '<article class="crew-objective" data-completed="'+completed+'" data-selected="'+(objective===current)+'" data-page-active="'+(Math.floor(i/4)===Math.floor(index/4))+'"><button type="button" class="crew-contract-select" data-professional-contract="'+escape(objective.id)+'" aria-pressed="'+(objective===current)+'"><span class="crew-objective-icon">'+asset(path)+'</span><strong>'+escape(objective.title)+'</strong><span class="crew-objective-xp">'+(completed?'Concluído · Creditado':(objective.optional?'Até ':'+')+number(objective.xp)+' XP')+'</span><span class="crew-visually-hidden">Ver detalhes</span></button>'+progress(objective.progress,objective.target)+'</article>';
     }).join('');
-    const detail=current?'<section class="crew-contract-detail" data-professional-contract-detail="'+escape(current.id)+'" aria-live="polite"><strong>'+escape(current.title)+'</strong><p>'+escape(current.description)+'</p>'+
-      (current.optional?'<small>Opcional · Conta dentro do mesmo limite semanal de XP.</small>':'')+
+    const detail=current?'<section class="crew-contract-detail" data-professional-contract-detail="'+escape(current.id)+'" aria-label="'+escape(current.title)+'" aria-live="polite"><p>'+escape(current.description)+'</p>'+
+      (current.optional?'<small>Contrato opcional</small>':'')+
       (current.material?.quantity!=null?'<small>Na coleta: '+number(current.material.quantity)+' '+escape(current.material.name)+'</small>':'')+
       (current.available===false&&current.status!=='complete'?'<small class="crew-note">Requer tripulação.</small>':'')+
       (current.id==='donation'&&current.dailyRemaining!=null?'<small>Cota disponível hoje: '+number(current.dailyRemaining)+' Berry</small>':'')+'</section>':'';
     const pager=objectives.length>1?'<nav class="crew-contract-pager" aria-label="Navegar pelos contratos">'+button('contract-prev','Anterior',null,index===0)+'<span>'+number(index+1)+' / '+number(objectives.length)+'</span>'+button('contract-next','Próximo',null,index===objectives.length-1)+'</nav>':'';
-    const workspace='<section class="crew-card crew-profession-contracts"><header class="crew-workspace-heading"><h3>'+asset('assets/ui/crew/tabs/contracts.svg')+'Contratos da semana</h3>'+(week?'<span class="crew-week-xp">'+number(week.earnedXp)+' / '+number(week.limit)+' XP</span>':'')+'</header><div class="crew-contract-grid">'+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+'</div>'+detail+'<footer class="crew-contract-footer">'+(week?'<small>Renova em '+escape(date(week.endAt))+' · Limite de '+number(week.limit)+' XP por semana</small>':'')+pager+'</footer></section>';
+    const contractsHelp='<button type="button" class="hud-help-trigger" data-hud-help="crew-profession-contracts-help" data-hud-help-skin="crew" aria-label="Entender os contratos semanais" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button>'+
+      '<template id="crew-profession-contracts-help" data-hud-help-title="Contratos semanais"><section><h4>Progresso acumulado</h4><p>As ações válidas somam progresso durante a semana. Ao atingir a meta, o XP é creditado automaticamente. Os contratos não usam a tentativa do minigame diário.</p></section><section><h4>XP da semana</h4><p>O total creditado aparece no cabeçalho. Os contratos opcionais contam dentro do mesmo limite semanal; não aumentam esse limite.</p></section><section><h4>Renovação</h4><p>Na data indicada, começa uma nova semana com novas metas. O nível e o XP já conquistados na profissão permanecem.</p></section></template>';
+    const workspace='<section class="crew-card crew-profession-contracts"><header class="crew-workspace-heading"><h3>'+asset('assets/ui/crew/tabs/contracts.svg')+'Contratos da semana'+contractsHelp+'</h3>'+(week?'<span class="crew-week-xp">'+number(week.earnedXp)+' / '+number(week.limit)+' XP</span>':'')+'</header><div class="crew-contract-grid">'+(cards||empty('O próximo contrato aparecerá quando o ciclo for aberto.'))+'</div>'+detail+'<footer class="crew-contract-footer">'+(week?'<small>Renova em '+escape(date(week.endAt))+'</small>':'')+pager+'</footer></section>';
     if(!showSummary)return '<div class="crew-contracts">'+workspace+'</div>';
     const contextualHelp=benefitHelp&&!!group;
     const helpTrigger='<button type="button" class="hud-help-trigger" data-hud-help="crew-profession-help" data-hud-help-skin="crew" aria-label="Entender o benefício da tripulação e o progresso da profissão" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button>';
@@ -140,6 +142,7 @@
       host.innerHTML=contracts(state.options.data,{group:state.options.group,selection:state.selection,selectedId:state.selectedId,canWrite:writable(),panel:state.panel});
       if(key)Array.from(host.querySelectorAll('[data-professional-contract]')).find(node=>node.dataset.professionalContract===key)?.focus({preventScroll:true});
       else if(action)Array.from(host.querySelectorAll('[data-crew-action]')).find(node=>node.dataset.crewAction===action&&node.dataset.value===value)?.focus({preventScroll:true});
+      root.MareHudHelp?.refresh(host);
     };
     const click=event=>{
       const node=event.target.closest('[data-professional-contract],[data-crew-action]');
@@ -160,7 +163,7 @@
       }
     };
     host.addEventListener('click',click);
-    state.api={update:(data,group=state.options.group)=>{state.options={...state.options,data,group};state.paint();},close:()=>{host.removeEventListener('click',click);contractBindings.delete(host);}};
+    state.api={update:(data,group=state.options.group)=>{state.options={...state.options,data,group};state.paint();},close:()=>{root.MareHudHelp?.close(host);host.removeEventListener('click',click);contractBindings.delete(host);}};
     contractBindings.set(host,state);state.paint();return state.api;
   }
   function ranking(list){

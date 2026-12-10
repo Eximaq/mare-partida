@@ -312,6 +312,11 @@ DO $$ BEGIN
   GRANT SELECT ON mare_game.profession_daily_attempts,mare_game.profession_daily_claims TO mare_runtime;
   GRANT INSERT(character_id,day_key,id,profession,seed,version,request_id,started_at) ON mare_game.profession_daily_attempts TO mare_runtime;
   GRANT INSERT(character_id,day_key,attempt_id,profession,request_id,awarded_xp,score,actions,claimed_at) ON mare_game.profession_daily_claims TO mare_runtime;
+  IF to_regclass('mare_game.profession_daily_decisions') IS NOT NULL THEN
+   GRANT SELECT ON mare_game.profession_daily_decisions TO mare_runtime;
+   GRANT INSERT(character_id,day_key,attempt_id,profession,sequence,action,request_id,created_at) ON mare_game.profession_daily_decisions TO mare_runtime;
+   GRANT INSERT(outcome) ON mare_game.profession_daily_claims TO mare_runtime;
+  END IF;
  END IF;
 END $$;
 

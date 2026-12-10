@@ -1,0 +1,103 @@
+name: Profession daily challenges
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'profession-*.js'
+      - 'profession-*.css'
+      - 'crew-ui.js'
+      - 'hud-context-help.*'
+      - 'apps/account-client/game-session.js'
+      - 'apps/game-server/src/characters/profession-daily.ts'
+      - 'apps/game-server/src/characters/crew-profession*.ts'
+      - 'apps/game-server/src/characters/commands.ts'
+      - 'apps/game-server/migrations/*profession*.sql'
+      - 'packages/shared/src/**'
+      - 'infra/postgres/grant-auth.sql'
+      - 'tests/*profession*'
+      - 'tests/foundation/*profession*'
+      - 'tests/integration/server-*profession*'
+      - 'tests/helpers/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/game-server/package.json'
+      - 'packages/shared/package.json'
+      - '.node-version'
+      - '.github/workflows/profession-daily.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'profession-*.js'
+      - 'profession-*.css'
+      - 'crew-ui.js'
+      - 'hud-context-help.*'
+      - 'apps/account-client/game-session.js'
+      - 'apps/game-server/src/characters/profession-daily.ts'
+      - 'apps/game-server/src/characters/crew-profession*.ts'
+      - 'apps/game-server/src/characters/commands.ts'
+      - 'apps/game-server/migrations/*profession*.sql'
+      - 'packages/shared/src/**'
+      - 'infra/postgres/grant-auth.sql'
+      - 'tests/*profession*'
+      - 'tests/foundation/*profession*'
+      - 'tests/integration/server-*profession*'
+      - 'tests/helpers/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/game-server/package.json'
+      - 'packages/shared/package.json'
+      - '.node-version'
+      - '.github/workflows/profession-daily.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  profession-daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Build shared command contracts
+        run: npm run build -w @mare/shared
+      - name: Rules and online client payloads
+        run: |
+          node --check profession-daily-rules.js
+          node --check profession-daily-ui.js
+          node --check profession-panel.js
+          node --test tests/profession-daily-rules.test.cjs tests/profession-session-intent.test.cjs
+      - name: Daily schemas and weekly contracts
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/profession-daily-command.test.mts
+          tests/foundation/profession-weekly-rotation.test.mts
+          tests/foundation/crew-professions.test.mts
+      - name: Authoritative persistence and professional XP in PostgreSQL
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/integration/server-profession-daily.test.mts
+          tests/integration/server-crew-professions.test.mts

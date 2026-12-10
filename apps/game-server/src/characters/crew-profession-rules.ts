@@ -87,10 +87,14 @@ export function selectProfessionalTarget(id:string,weekKey:string,level:number,s
  const nearest=Math.min(...accessible.map(t=>Math.abs(t.level-level)));
  const options=compatible.length?compatible:accessible.filter(t=>Math.abs(t.level-level)===nearest);
  if(!options.length)return null;
- const seed=createHash('sha256').update(id+':'+weekKey+':professional-target-v1').digest().readUInt32BE(0);
- const levels=[...new Set(options.map(t=>t.level))],requiredLevel=levels[seed%levels.length];
- const candidates=options.filter(t=>t.level===requiredLevel);
- return candidates[Math.floor(seed/levels.length)%candidates.length]??null;
+ // Rotate the eligible pool instead of making an independent draw each week.
+ // Existing weekly specs remain stored; a new cycle varies the target whenever
+ // the character has more than one suitable, accessible species.
+ const cycle=Math.floor(Date.parse(weekKey+'T00:00:00Z')/(7*86_400_000));
+ if(!Number.isFinite(cycle))return null;
+ const seed=createHash('sha256').update(id+':professional-target-v2').digest().readUInt32BE(0);
+ const index=((seed+cycle)%options.length+options.length)%options.length;
+ return options[index]??null;
 }
 export type FloorEligibility={cleared:number;enabled:boolean;maxFloor?:number;repeats?:boolean;reachable?:(floor:number)=>boolean};
 export function professionalFloor(input:FloorEligibility){

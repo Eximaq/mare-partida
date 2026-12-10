@@ -113,7 +113,7 @@ export async function executeCharacterCommand(
   }
   if(isPartyAction(input.action))await mutateParty(client,characterId,input,state);
   switch(input.action){
-    case 'profession.daily.start': case 'profession.daily.finish':
+    case 'profession.daily.start': case 'profession.daily.step': case 'profession.daily.finish':
       professionDaily=await executeProfessionDaily(client,characterId,input,state);break;
     case 'referral.claim':
       await claimReferral(client,characterId,input.payload.milestone);break;

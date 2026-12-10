@@ -49,3 +49,20 @@ test('client and server reject invented rewards, owner selection and malformed a
   assert.equal(validIntent('profession.daily.start',payload),false);
  }
 });
+
+
+test('a persisted decision carries its sequence and finishing can settle the stored state',()=>{
+ const payload={attemptId,sequence:0,action:{type:'place',slot:0,item:'bandage'}};
+ assert.equal(accepts('profession.daily.step',payload),true);
+ assert.equal(validIntent('profession.daily.step',payload),true);
+ assert.equal(accepts('profession.daily.finish',{attemptId}),true);
+ assert.equal(validIntent('profession.daily.finish',{attemptId}),true);
+ for(const bad of [
+  {...payload,sequence:-1},{...payload,sequence:256},{...payload,sequence:1.5},
+  {...payload,xp:50},{...payload,characterId:randomUUID()},
+  {...payload,actions:[]},{...payload,action:{type:'seal',score:100}},
+ ]){
+  assert.equal(accepts('profession.daily.step',bad),false,JSON.stringify(bad));
+  assert.equal(validIntent('profession.daily.step',bad),false,JSON.stringify(bad));
+ }
+});
