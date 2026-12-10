@@ -339,3 +339,12 @@ DO $$ BEGIN
    ON mare_game.chronicles_members TO mare_runtime;
  END IF;
 END $$;
+
+-- Mascote collection and independent account VIP purchase evidence.
+GRANT SELECT ON mare_game.character_pets,mare_game.character_pet_state,mare_game.character_pet_equipment_events,
+ mare_game.account_pet_entitlement_sources,mare_game.account_pet_entitlement_revocations,mare_game.character_pet_rewards TO mare_runtime;
+GRANT INSERT(character_id,pet_id,source,request_id,version_before,evidence) ON mare_game.character_pets TO mare_runtime;
+GRANT INSERT(character_id,equipped_pet_id),UPDATE(equipped_pet_id,updated_at) ON mare_game.character_pet_state TO mare_runtime;
+GRANT INSERT(character_id,request_id,version_before,previous_pet_id,equipped_pet_id) ON mare_game.character_pet_equipment_events TO mare_runtime;
+GRANT EXECUTE ON FUNCTION mare_game.record_pet_vip_purchase(uuid,uuid,text) TO mare_runtime;
+GRANT INSERT(character_id,xp_remainder,berry_remainder),UPDATE(xp_remainder,berry_remainder) ON mare_game.character_pet_rewards TO mare_runtime;

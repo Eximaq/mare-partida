@@ -1300,6 +1300,15 @@
       description:material?`Material exclusivo de ${entry.guardian}, reservado para futuras receitas de fabricação.`
         :`Consumido ao iniciar um desafio contra ${entry.guardian} nas Crônicas do Século Perdido. Cada participante utiliza o seu próprio Poneglyph.`});
   } // Append only: Poneglyphs 262–268 and guardian materials 269–275.
+  const pets=root.MarePetRules||(typeof require==='function'?require('./pet-rules.js'):null);
+  if(pets)for(const petId of ['gonbe','karoo','kung_fu_dugong','salome','komachiyo','onimaru']){
+    const pet=pets.byId(petId);
+    itemDefs.push({id:pet.fragmentId,name:'Fragmento de '+pet.name,kind:'pet-fragment',slot:'material',
+      petSpecies:petId,materialId:pet.fragmentId,stackLimit:99999,binding:'character',tradable:false,marketable:false,dismantlable:false,
+      rarity:pet.rank==='S'?'supreme':pet.rank==='A'?'legendary':pet.rank==='B'?'epic':'rare',
+      attack:0,defense:0,hp:0,icon_path:pet.icon,
+      description:'Vinculado ao personagem. Reúna 20 fragmentos de '+pet.name+' para desbloquear esse mascote. Obtenção dos fragmentos: a definir.'});
+  } // Append only: pet fragments 276–281. No acquisition source is activated here.
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
  const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;

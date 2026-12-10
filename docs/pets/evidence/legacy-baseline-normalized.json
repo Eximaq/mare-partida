@@ -1,0 +1,404 @@
+{
+  "scope": "Selected legacy test comparison; not a claim that the complete suite passes",
+  "node": "v24.22.3",
+  "baselineSyntheticCommit": "820881e6cb38348fede2f77948ed63080ca28246",
+  "referencePullRequest": 518,
+  "referenceCommit": "0f0ba434c19891fdcff174c31e3eb7fbbe608437",
+  "normalization": "Only repository directory names and elapsed durations removed before equality comparison",
+  "processes": 30,
+  "identicalInitialOutputs": 14,
+  "filesCompared": 15,
+  "baselineIntegrity": {
+    "shaVerifiedOriginalCopies": 2486,
+    "trackedShaMismatches": []
+  },
+  "results": [
+    {
+      "file": "tests/alubarna-living-integration.test.cjs",
+      "sameNormalizedInitialOutput": false,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [
+          "both browser entries load the living renderer after its dependencies and publish its modules"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'ui-preview.html'"
+        ],
+        "testSha256": "6012b419f225973987412ba3e732e5e7dcb0bc0ea73c650072486b75d2efa06a"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [
+          "both browser entries load the living renderer after its dependencies and publish its modules",
+          "objects render on both sides of the hero and the hero silhouette uses the new scene"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'ui-preview.html'",
+          "petScene is not defined"
+        ],
+        "testSha256": "6012b419f225973987412ba3e732e5e7dcb0bc0ea73c650072486b75d2efa06a"
+      }
+    },
+    {
+      "file": "tests/captain-hd.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "e59389218fcc11e80e01d93ebe6b9ae48a7a5a027f9d8e2975100d5bee01ede3"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "e59389218fcc11e80e01d93ebe6b9ae48a7a5a027f9d8e2975100d5bee01ede3"
+      }
+    },
+    {
+      "file": "tests/inventory-rarity-slots.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/ui/inventory-slots/manifest.json'"
+        ],
+        "testSha256": "9c7e72523251cb8aa5619607935fd1a3ea488761acfab698efc2a2ef4e4b43a2"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/ui/inventory-slots/manifest.json'"
+        ],
+        "testSha256": "9c7e72523251cb8aa5619607935fd1a3ea488761acfab698efc2a2ef4e4b43a2"
+      }
+    },
+    {
+      "file": "tests/item-art.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [
+          "all 286 approved icons are complete RGBA PNGs with recorded source and output integrity",
+          "retired icon URLs always resolve to included approved files and never affect full-character cosmetics"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/ui/items-approved/item-2.png'",
+          "assets/ui/items-hd/2.png"
+        ],
+        "testSha256": "d55ee43eeefb7e24f0b7bb38ff125054e0c9f831cbc784bb3779ce2a354b3560"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [
+          "all 286 approved icons are complete RGBA PNGs with recorded source and output integrity",
+          "retired icon URLs always resolve to included approved files and never affect full-character cosmetics"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/ui/items-approved/item-2.png'",
+          "assets/ui/items-hd/2.png"
+        ],
+        "testSha256": "d55ee43eeefb7e24f0b7bb38ff125054e0c9f831cbc784bb3779ce2a354b3560"
+      }
+    },
+    {
+      "file": "tests/online-animation-routes.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "Cannot find module '../tools/audit-online-animation-routes.cjs'"
+        ],
+        "testSha256": "df452a81a6123c0de6573e98518d3c5756ee996c97cacb8eec0e6ca6d619b606"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "Cannot find module '../tools/audit-online-animation-routes.cjs'"
+        ],
+        "testSha256": "df452a81a6123c0de6573e98518d3c5756ee996c97cacb8eec0e6ca6d619b606"
+      }
+    },
+    {
+      "file": "tests/player-hub.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "135d322420e459e206583cad5a46922a86bc756467ef48be1f65812ed83d7fba"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "135d322420e459e206583cad5a46922a86bc756467ef48be1f65812ed83d7fba"
+      }
+    },
+    {
+      "file": "tests/point-reset-ui.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [
+          "both point reset consumables appear as distinct shop offers"
+        ],
+        "errorSummaries": [
+          "MareItemArt is not defined"
+        ],
+        "testSha256": "0d42aba73c7568180094dd508f83ed43f62edfe7858ead84622fdb0d31c185df"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [
+          "both point reset consumables appear as distinct shop offers"
+        ],
+        "errorSummaries": [
+          "MareItemArt is not defined"
+        ],
+        "testSha256": "0d42aba73c7568180094dd508f83ed43f62edfe7858ead84622fdb0d31c185df"
+      }
+    },
+    {
+      "file": "tests/potions-monster-dismantle.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [
+          "bulk dismantling enumerates eligible items beyond the first page and shows twenty-four results in two pages"
+        ],
+        "errorSummaries": [
+          "Expected values to be strictly deep-equal:"
+        ],
+        "testSha256": "8fa950c525cf3f2479db33c9b0564e72193b13450f7a53009bf1557b5124559b"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [
+          "bulk dismantling enumerates eligible items beyond the first page and shows twenty-four results in two pages"
+        ],
+        "errorSummaries": [
+          "Expected values to be strictly deep-equal:"
+        ],
+        "testSha256": "8fa950c525cf3f2479db33c9b0564e72193b13450f7a53009bf1557b5124559b"
+      }
+    },
+    {
+      "file": "tests/regional-boss-walk-dachshund.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [
+          "Dachshund replacement loads through the actual renderer and retains the logical hit clock"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/sprites-combat-v2/inu/idle-south.png'"
+        ],
+        "testSha256": "fe48d169c125d985b9c6f0552b8adb7a6e87ceae12ebccca9264c5bbc3d13740"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [
+          "Dachshund replacement loads through the actual renderer and retains the logical hit clock"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/sprites-combat-v2/inu/idle-south.png'"
+        ],
+        "testSha256": "fe48d169c125d985b9c6f0552b8adb7a6e87ceae12ebccca9264c5bbc3d13740"
+      }
+    },
+    {
+      "file": "tests/sea-king-draft.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "Cannot find module '../assets/monsters/sea-king/atlas.json'"
+        ],
+        "testSha256": "6aeb7d28a944d3469f54357226a7d082e91e17f6012422d258359b3696b089b5"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "Cannot find module '../assets/monsters/sea-king/atlas.json'"
+        ],
+        "testSha256": "6aeb7d28a944d3469f54357226a7d082e91e17f6012422d258359b3696b089b5"
+      }
+    },
+    {
+      "file": "tests/talent-canvas.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "68c3afab72c96a6ad33362e6a5c313c1a1a823270e10ae6ae357a1c6cb45eea1"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "68c3afab72c96a6ad33362e6a5c313c1a1a823270e10ae6ae357a1c6cb45eea1"
+      }
+    },
+    {
+      "file": "tests/talent-hd.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "3f793a6cc04cc9eba7ca36335b0f508bf2f08c9ee931d2a258bbfc80105cce74"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "The expression evaluated to a falsy value:"
+        ],
+        "testSha256": "3f793a6cc04cc9eba7ca36335b0f508bf2f08c9ee931d2a258bbfc80105cce74"
+      }
+    },
+    {
+      "file": "tests/ui-mobile-preview.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'ui-preview.html'"
+        ],
+        "testSha256": "fc4fd2a0103317c778494d1629806687c218cc2bdb14dd115fe93f0ce6da9816"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'ui-preview.html'"
+        ],
+        "testSha256": "fc4fd2a0103317c778494d1629806687c218cc2bdb14dd115fe93f0ce6da9816"
+      }
+    },
+    {
+      "file": "tests/weekly-boss-admirals.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [
+          "natively packed body and effect textures have the exact frame dimensions"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/weekly-boss/admirals/aokiji/north-idle.webp'"
+        ],
+        "testSha256": "20ddb7bbdbbf8decd2d2d58250a71d5da68ca353340d1ba3dcafed91805edd50"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [
+          "natively packed body and effect textures have the exact frame dimensions"
+        ],
+        "errorSummaries": [
+          "ENOENT: no such file or directory, open 'assets/weekly-boss/admirals/aokiji/north-idle.webp'"
+        ],
+        "testSha256": "20ddb7bbdbbf8decd2d2d58250a71d5da68ca353340d1ba3dcafed91805edd50"
+      }
+    },
+    {
+      "file": "tests/world-environment.test.cjs",
+      "sameNormalizedInitialOutput": true,
+      "baseline": {
+        "exitCode": 1,
+        "failedCases": [
+          "every current destination has an explicit environment and interiors exclude sunlight and weather"
+        ],
+        "errorSummaries": [
+          "santuario-poneglyphs"
+        ],
+        "testSha256": "bdddd904d9b89add7de7ec944ab84b729c7e32630580301e1c41f043889a5acc"
+      },
+      "current": {
+        "exitCode": 1,
+        "failedCases": [
+          "every current destination has an explicit environment and interiors exclude sunlight and weather"
+        ],
+        "errorSummaries": [
+          "santuario-poneglyphs"
+        ],
+        "testSha256": "bdddd904d9b89add7de7ec944ab84b729c7e32630580301e1c41f043889a5acc"
+      }
+    }
+  ],
+  "followup": {
+    "scope": "Historical follow-up observed before the preview entrypoint integration; the Alubarna fixture is corrected",
+    "alubarna": {
+      "baseline": {
+        "exit": 0,
+        "tests": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "current": {
+        "exit": 0,
+        "tests": 7,
+        "pass": 7,
+        "fail": 0
+      },
+      "currentTestSha256": "2d26f2e83b0d89e6276e616a8d228a683e76322bad774bfe8edba363cb1dc4b3"
+    },
+    "previewAfterHydration": {
+      "baselineExit": 1,
+      "currentExit": 1,
+      "preexistingMissingScripts": [
+        "chronicles-rules.js",
+        "chronicles-world.js",
+        "combat-balance.js",
+        "chronicles-art.js",
+        "chronicles-ui.js"
+      ],
+      "newMissingScriptsReportedToRoot": [
+        "pet-rules.js",
+        "pet-renderer.js",
+        "pet-ui.js"
+      ]
+    },
+    "originalPreviewBlob": "9142fc448bb47819e09169585655ab6098e42c5b"
+  },
+  "excluded": "Raw stdout/stderr, absolute local paths, saves, account/session snapshots and credentials are not included",
+  "finalPreviewCodeInspection": {
+    "kind": "Read-only source inspection; not a rerun of the legacy suite",
+    "petModulesPresentInBothEntrypoints": [
+      "pet-rules.js",
+      "pet-renderer.js",
+      "pet-ui.js",
+      "pet-hd.css"
+    ],
+    "remainingPreviewScriptMismatch": [
+      "chronicles-rules.js",
+      "chronicles-world.js",
+      "combat-balance.js",
+      "chronicles-art.js",
+      "chronicles-ui.js"
+    ],
+    "remainingMismatchMatchesBaseline": true
+  }
+}

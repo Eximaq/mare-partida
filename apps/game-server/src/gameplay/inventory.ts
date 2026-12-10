@@ -5,6 +5,7 @@ import {sendOfficialMail} from '../characters/mail.js';
 import {effectiveXp} from '../characters/contracts.js';
 import {rewardBoosts} from '../characters/kairoseki.js';
 import {crewMonsterBerry} from '../characters/crew-config.js';
+import {petRewardLedger} from '../characters/pet-rewards.js';
 import { createRequire } from "node:module";
 import { randomInt, randomUUID, createHash } from "node:crypto";
 import type { PoolClient } from "pg";
@@ -38,7 +39,7 @@ const random = () => randomInt(0, 0x100000000) / 0x100000000;
 const maxGold = 9223372036854775807n;
 export const isOriginalAction = (action: string) =>
   originalActionSchema.options.includes(action as any);
-export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
+export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;petId?:string|null;petNormalHunt?:boolean;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
  const roll=passives.rng??(()=>randomInt(0,0x100000000)/0x100000000),random=()=>{const r=roll();if(!Number.isFinite(r)||r<0||r>=1)throw new RangeError('Invalid loot RNG');return r;};
  const before=await readOriginalInventory(client,id);if(!before)throw new AuthFault(409,'original_inventory_required');
  const after=structuredClone(before),identity=(await client.query('SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1',[id])).rows[0];
@@ -51,6 +52,9 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  const automatedLoot:{spawnId:string;itemId:string;def:number;level:number;rarity:string;potential:number;action:'sell'|'dismantle';gold:number;materials:number}[]=[];
  const T=require('../../../../talent-system.js'),U=require('../../../../ultimate-system.js'),g={classId:identity.class_id,talentBuilds:{[identity.class_id]:passives.build||T.empty()}},underworld=U.selected(g)==='underworld',lootMultiplier=underworld?2:1,rareChance=Math.min(.5,(T.bonuses(g).rareChance||0)+(T.keystone(g)==='lightHands'?.2:0));
  const battle=require('../../../../world-battle.cjs'),xpBySpawn=new Map<string,bigint>();
+ const berryBySpawn=new Map<string,number>();
+ const petLedger=await petRewardLedger(client,id,passives.petId,passives.petNormalHunt===true&&!first&&!passives.action&&kills.length>0&&(passives.petId!=='chouchou'||passives.xpGrant===undefined));
+ const petEligible=(kill:any)=>kill.monster?.source==='world'&&!!battle.hunt.get(kill.area);
  const boosts=kills.length?await rewardBoosts(client,id):{xp:0,drop:false,vip:false};
  const territory=kills.length?(await territoryBenefits(client,[id])).get(id):undefined;
  const dropMultiplier=(boosts.drop?2:1)*(1+(territory?.drop??0));
@@ -65,14 +69,20 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   await client.query('INSERT INTO mare_game.battle_talent_steals(character_id,spawn_id,total) VALUES($1,$2,$3) ON CONFLICT(character_id,spawn_id) DO UPDATE SET total=mare_game.battle_talent_steals.total+EXCLUDED.total',[id,steal.spawnId,steal.amount]);gold+=BigInt(steal.amount);
  }
  // Reserve the whole batch's ordinary rewards before accepting optional sale proceeds.
- gold+=kills.reduce((total,k)=>total+BigInt(crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus)),0n);
+ for(const k of kills){
+  const normal=crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus);
+  const paid=petLedger.reward('berry',k.reward.gold,normal,petEligible(k));
+  berryBySpawn.set(k.id,paid.amount);gold+=BigInt(paid.amount);
+ }
  if(first){
   if(after.inventory.length>=catalog.capacity)throw new AuthFault(409,'inventory_full');
   const def=({sword:0,brawler:2,gunner:4,rogue:12,cyborg:14,strategist:16,healer:31} as Record<string,number>)[identity.class_id]!;
   after.inventory.unshift(make(def,first.level,first.rarity,'Primeira vitória · '+battle.hunt.get(first.area).name));
  }
  for(const k of kills){
-  const r=k.reward,earned=effectiveXp(BigInt(Math.round(r.xp*(1+(territory?.combatXp??0)))),boosts);xp+=earned;xpBySpawn.set(k.id,earned);
+  const r=k.reward,normalXp=effectiveXp(BigInt(Math.round(r.xp*(1+(territory?.combatXp??0)))),boosts);
+  const bonus=petLedger.reward('xp',k.petBaseXp??r.xp,Number(normalXp),petEligible(k));
+  const earned=normalXp+BigInt(bonus.bonus);xp+=earned;xpBySpawn.set(k.id,earned);
   if(after.inventory.length<catalog.capacity||automateLoot||passives.partyLootOverflow){
    const plan=forge.normalLoot(defs,state.level,battle.hunt.get(k.area),random,k.monster,dropMultiplier);
    if(plan){
@@ -117,10 +127,11 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  await writeInventory(client,id,after);
  if(manaPotionsUsed)await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,after.manaPotions]);
  await client.query('UPDATE mare_game.character_progression SET gold=gold+$2,experience=experience+$3 WHERE character_id=$1',[id,gold.toString(),xp.toString()]);
- await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,manaPotionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],underworld,rareChance,...(poneglyphDrops.length?{poneglyphDrops}:{}),...(automatedLoot.length?{lootAutomation:automatedLoot}:{})});
+ await petLedger.save();
+ await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,manaPotionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],petRewards:petLedger.summary(),underworld,rareChance,...(poneglyphDrops.length?{poneglyphDrops}:{}),...(automatedLoot.length?{lootAutomation:automatedLoot}:{})});
  const dismantled=automatedLoot.filter(item=>item.action==='dismantle').length;
  if(dismantled)await recordActivity(client,id,'dismantle',requestId,dismantled);
- return {xp,gold,xpBySpawn};
+ return {xp,gold,xpBySpawn,berryBySpawn};
 }
 export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(item.qty!==undefined&&!inventoryBatch.isStackable(defs[item.def])&&!['haki-fragment','sword-fragment'].includes(String(defs[item.def]?.kind)))throw new AuthFault(503,'original_inventory_unavailable');
@@ -128,6 +139,7 @@ export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(item.socketBindings&&(item.socketBindings.length!==(item.sockets?.length??0)||item.socketBindings.some((binding,index)=>binding&&(!item.sockets?.[index]||owner&&binding!==owner))))throw new AuthFault(503,'original_inventory_unavailable');
   const def=defs[item.def];
   if(inventoryBatch.isStackable(def)&&inventoryBatch.quantity(item)>inventoryBatch.stackLimitFor(def))throw new AuthFault(503,'original_inventory_unavailable');
+  if(def?.kind==='pet-fragment'&&(item.petSpecies!==def.petSpecies||item.materialId!==def.materialId||!item.qty||item.quantity!==undefined||item.binding!=='character'||!item.boundToCharacter||owner&&item.boundToCharacter!==owner))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');

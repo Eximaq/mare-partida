@@ -1,0 +1,71 @@
+{
+  "schema": "pet-shipped-page-replay-evidence-v1",
+  "source": "Authenticated local PostgreSQL integration fixture; no production accounts or credentials",
+  "method": "Shipped page with recorded authenticated local snapshots; two separate browser contexts; no live production or network latency claim",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "browserContexts": 2,
+  "cosmeticFixture": "Approved Coby skin (catalog 251); no pet identity/stat changes",
+  "entrypoint": "index.html with the real dev-gateway /online alias and game-session.js, game-ui.js and game.css boot",
+  "results": [
+    {
+      "observer": "observerA",
+      "equipped": "gonbe",
+      "peerPets": [
+        "komachiyo"
+      ],
+      "diagnostics": {
+        "owners": 2,
+        "visible": 2,
+        "drawn": 2,
+        "culled": 0,
+        "assets": {
+          "manifest": "ready",
+          "worldAtlases": "compact",
+          "assets": 4,
+          "ready": 4,
+          "decodedBytes": 4791744,
+          "failed": 0
+        }
+      },
+      "pageErrorCount": 0,
+      "visibleBrokenImageCount": 0,
+      "worldAtViewportCenter": true,
+      "connectedStylesheetLoaded": true
+    },
+    {
+      "observer": "observerB",
+      "equipped": "komachiyo",
+      "peerPets": [
+        "gonbe"
+      ],
+      "diagnostics": {
+        "owners": 2,
+        "visible": 2,
+        "drawn": 2,
+        "culled": 0,
+        "assets": {
+          "manifest": "ready",
+          "worldAtlases": "compact",
+          "assets": 4,
+          "ready": 4,
+          "decodedBytes": 4791744,
+          "failed": 0
+        }
+      },
+      "pageErrorCount": 0,
+      "visibleBrokenImageCount": 0,
+      "worldAtViewportCenter": true,
+      "connectedStylesheetLoaded": true
+    }
+  ],
+  "limitations": [
+    "Snapshots were recorded by the local authenticated PostgreSQL integration test and replayed; browser HTTP is a read-only fixture, not a live production session.",
+    "The approved Coby full-body skin replaces the native modular skin only for this presentation fixture because a large native transport index was not hydrated. Pet identity, ownership, positions and attributes are preserved.",
+    "The local HUD latency and FPS counters shown in screenshots are not the renderer benchmark and do not measure production performance.",
+    "Optional preloaded assets outside the shown scene were not all hydrated; no pet atlas or visible DOM image failed."
+  ],
+  "optionalAssetRequestsUnavailable": 62
+}

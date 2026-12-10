@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaizoku Idle · Pets animados</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#121b25;color:#eef3f2;--gold:#f0c37d;--muted:#aec0c9}*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1220px}header{margin:12px 0 21px}small,.eye{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:750}h1{margin:4px 0 2px;font-size:clamp(1.6rem,5vw,2.5rem)}p{margin:4px 0;color:var(--muted);line-height:1.55}fieldset{border:1px solid #41576a;border-radius:14px;flex:0 1 auto;min-width:0;margin:0;padding:5px 8px 8px}legend{color:#cad9df;padding:0 4px;font-size:.82rem}.bar{display:flex;flex-wrap:wrap;align-items:end;gap:8px;position:sticky;top:0;background:#121b25f5;padding:7px 0;z-index:1}button{font:inherit;font-size:.86rem;color:#e4ecf0;background:#273747;border:1px solid #43566a;border-radius:8px;padding:8px 11px;cursor:pointer;min-height:38px}button[aria-pressed="true"]{color:#191c20;background:#eec781;border-color:#eec781}button:focus-visible{outline:2px solid #f0c37d;outline-offset:2px}.cards{margin-top:17px;display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));gap:12px}.card{background:#1f2e3c;border:1px solid #364c60;border-radius:14px;overflow:hidden;min-width:0}.stage{position:relative;background:linear-gradient(165deg,#334956,#1f303e);border-bottom:1px solid #46596a;display:grid;place-items:center;overflow:hidden}.stage canvas{image-rendering:pixelated;width:208px;height:176px;max-width:100%;object-fit:contain}.desc{padding:11px 13px 13px}h2{font-size:1.03rem;margin:7px 0 3px}.desc p{font-size:.84rem;min-height:2.6em}.desc button{width:100%;margin-top:6px}footer{padding-top:18px;font-size:.82rem;color:var(--muted)}
+@media(max-width:570px){body{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}button{padding:6px}.card h2{font-size:.98rem}.desc{padding:8px}.stage canvas{height:auto}.bar{position:static}}
+</style>
+<header><div class="eye">Kaizoku Idle / catálogo de pets</div><h1>10 companheiros animados · revisão 3</h1><p>Compare as quatro direções, a passada e o gesto de cada pet. As passadas alternam o apoio; cada gesto tem desenho próprio. Prévia fora do jogo.</p></header>
+<div class="bar" aria-label="Controles da prévia">
+ <fieldset><legend>Direção</legend><button data-dir="0" aria-pressed="false">Sul</button> <button data-dir="1" aria-pressed="false">Norte</button> <button data-dir="2" aria-pressed="true">Leste</button> <button data-dir="3" aria-pressed="false">Oeste</button></fieldset>
+ <fieldset><legend>Animação</legend><button data-act="idle" aria-pressed="false">Repouso</button> <button data-act="move" aria-pressed="true">Deslocamento</button> <button data-act="gesture" aria-pressed="false">Gesto</button></fieldset>
+ <fieldset><legend>Reprodução</legend><button data-speed=".5" aria-pressed="false">½×</button> <button data-speed="1" aria-pressed="true">1×</button> <button id="pause" aria-pressed="false">Pausar</button> <button id="prev-frame" aria-label="Quadro anterior">← Quadro</button> <button id="next-frame" aria-label="Próximo quadro">Quadro →</button></fieldset>
+</div>
+<p id="status" role="status">Carregando a prévia…</p><main class="cards"></main><footer>Sprites sem efeitos de combate. Ponto de apoio fixo; a altura de cada pet é comparada usando a mesma régua.</footer>
+<script>
+const M={"fps":24,"cell":[208,176],"anchor":[104,150],"directions":["south","north","east","west"],"worldPixelScale":0.5,"license":"Arte de fã para revisão no Kaizoku Idle; personagens pertencem aos respectivos titulares.","status":"visual-only-no-game-integration","pets":[{"id":"chouchou","name":"Chouchou","rank":"D","nominalWorldHeight":36,"gestureLabel":"Senta e dá a patinha","clips":{"idle":{"file":"sprites/chouchou-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[17,17,44,44]},"move":{"file":"sprites/chouchou-move.webp","frames":24,"cols":8,"rowsPerDirection":3,"loop":true,"uniqueFramesByDirection":[24,23,4,24],"keyPoseFrames":{"2":[0,6,12,18]}},"gesture":{"file":"sprites/chouchou-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[27,26,4,29],"keyPoseFrames":{"2":[0,6,13,26,35]}}},"keyPoseContrast":[[0.129,0.156],[0.051,0.153],[0.164,0.357],[0.146,0.331]]},{"id":"den-den-mushi","name":"Den Den Mushi","rank":"D","nominalWorldHeight":34,"gestureLabel":"Tira o telefone do gancho","clips":{"idle":{"file":"sprites/den-den-mushi-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[27,27,29,29]},"move":{"file":"sprites/den-den-mushi-move.webp","frames":32,"cols":8,"rowsPerDirection":4,"loop":true,"uniqueFramesByDirection":[17,16,17,17]},"gesture":{"file":"sprites/den-den-mushi-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[38,37,39,39]}},"keyPoseContrast":[[0.229,0.274],[0.32,0.283],[0.228,0.367],[0.233,0.389]]},{"id":"gonbe","name":"Gonbe","rank":"C","nominalWorldHeight":43,"gestureLabel":"Dobra uma orelha e leva a pata ao rosto","clips":{"idle":{"file":"sprites/gonbe-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[32,32,32,30]},"move":{"file":"sprites/gonbe-move.webp","frames":22,"cols":8,"rowsPerDirection":3,"loop":true,"uniqueFramesByDirection":[21,21,21,21]},"gesture":{"file":"sprites/gonbe-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[27,27,27,26]}},"keyPoseContrast":[[0.229,0.234],[0.244,0.234],[0.318,0.249],[0.306,0.214]]},{"id":"hattori","name":"Hattori","rank":"C","nominalWorldHeight":32,"gestureLabel":"Abre uma asa e alisa as penas","clips":{"idle":{"file":"sprites/hattori-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[15,15,15,15]},"move":{"file":"sprites/hattori-move.webp","frames":18,"cols":8,"rowsPerDirection":3,"loop":true,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,4,9,14],"1":[0,4,9,14],"2":[0,4,9,14],"3":[0,4,9,14]}},"gesture":{"file":"sprites/hattori-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,6,13,26,35],"1":[0,6,13,26,35],"2":[0,6,13,26,35],"3":[0,6,13,26,35]}}},"keyPoseContrast":[[0.539,0.216],[0.559,0.203],[0.487,0.35],[0.486,0.366]]},{"id":"suu","name":"Suu","rank":"B","nominalWorldHeight":38,"gestureLabel":"Faz uma reverência brincalhona","clips":{"idle":{"file":"sprites/suu-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[15,15,44,44]},"move":{"file":"sprites/suu-move.webp","frames":20,"cols":8,"rowsPerDirection":3,"loop":true,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,5,10,15],"1":[0,5,10,15],"2":[0,5,10,15],"3":[0,5,10,15]}},"gesture":{"file":"sprites/suu-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,6,13,26,35],"1":[0,6,13,26,35],"2":[0,6,13,26,35],"3":[0,6,13,26,35]}}},"keyPoseContrast":[[0.335,0.407],[0.085,0.385],[0.476,0.514],[0.455,0.522]]},{"id":"karoo","name":"Karoo","rank":"B","nominalWorldHeight":48,"gestureLabel":"Firma os pés e abre as asas","clips":{"idle":{"file":"sprites/karoo-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[26,26,26,26]},"move":{"file":"sprites/karoo-move.webp","frames":18,"cols":8,"rowsPerDirection":3,"loop":true,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,4,9,14],"1":[0,4,9,14],"2":[0,4,9,14],"3":[0,4,9,14]}},"gesture":{"file":"sprites/karoo-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,6,13,26,35],"1":[0,6,13,26,35],"2":[0,6,13,26,35],"3":[0,6,13,26,35]}}},"keyPoseContrast":[[0.115,0.325],[0.08,0.362],[0.237,0.318],[0.235,0.307]]},{"id":"dugongo-kung-fu","name":"Dugongo Kung-Fu","rank":"A","nominalWorldHeight":45,"gestureLabel":"Treina uma investida de nadadeira","clips":{"idle":{"file":"sprites/dugongo-kung-fu-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[26,26,26,26]},"move":{"file":"sprites/dugongo-kung-fu-move.webp","frames":22,"cols":8,"rowsPerDirection":3,"loop":true,"uniqueFramesByDirection":[22,22,22,22]},"gesture":{"file":"sprites/dugongo-kung-fu-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[29,26,28,29]}},"keyPoseContrast":[[0.102,0.069],[0.097,0.12],[0.08,0.219],[0.086,0.233]]},{"id":"salome","name":"Salome","rank":"A","nominalWorldHeight":48,"gestureLabel":"Ergue a cabeça e mostra a língua","clips":{"idle":{"file":"sprites/salome-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[38,38,38,38]},"move":{"file":"sprites/salome-move.webp","frames":28,"cols":8,"rowsPerDirection":4,"loop":true,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,7,14,21],"1":[0,7,14,21],"2":[0,7,14,21],"3":[0,7,14,21]}},"gesture":{"file":"sprites/salome-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,6,13,26,35],"1":[0,6,13,26,35],"2":[0,6,13,26,35],"3":[0,6,13,26,35]}}},"keyPoseContrast":[[0.294,0.176],[0.273,0.16],[0.384,0.327],[0.418,0.263]]},{"id":"komachiyo","name":"Komachiyo","rank":"S","nominalWorldHeight":63,"gestureLabel":"Abaixa o tronco e firma a guarda","clips":{"idle":{"file":"sprites/komachiyo-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[27,27,44,44]},"move":{"file":"sprites/komachiyo-move.webp","frames":28,"cols":8,"rowsPerDirection":4,"loop":true,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,7,14,21],"1":[0,7,14,21],"2":[0,7,14,21],"3":[0,7,14,21]}},"gesture":{"file":"sprites/komachiyo-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,6,13,26,35],"1":[0,6,13,26,35],"2":[0,6,13,26,35],"3":[0,6,13,26,35]}}},"keyPoseContrast":[[0.178,0.218],[0.105,0.219],[0.171,0.182],[0.155,0.165]]},{"id":"onimaru","name":"Onimaru","rank":"S","nominalWorldHeight":60,"gestureLabel":"Fareja o chão e ergue a cauda","clips":{"idle":{"file":"sprites/onimaru-idle.webp","frames":48,"cols":8,"rowsPerDirection":6,"loop":true,"uniqueFramesByDirection":[27,27,44,44]},"move":{"file":"sprites/onimaru-move.webp","frames":25,"cols":8,"rowsPerDirection":4,"loop":true,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,6,12,19],"1":[0,6,12,19],"2":[0,6,12,19],"3":[0,6,12,19]}},"gesture":{"file":"sprites/onimaru-gesture.webp","frames":40,"cols":8,"rowsPerDirection":5,"loop":false,"uniqueFramesByDirection":[4,4,4,4],"keyPoseFrames":{"0":[0,6,13,26,35],"1":[0,6,13,26,35],"2":[0,6,13,26,35],"3":[0,6,13,26,35]}}},"keyPoseContrast":[[0.173,0.45],[0.327,0.416],[0.283,0.587],[0.303,0.592]]}],"namesById":{"chouchou":"Chouchou","den-den-mushi":"Den Den Mushi","gonbe":"Gonbe","hattori":"Hattori","suu":"Suu","karoo":"Karoo","dugongo-kung-fu":"Dugongo Kung-Fu","salome":"Salome","komachiyo":"Komachiyo","onimaru":"Onimaru"},"animationRevision":3,"revisionNotes":{"method":"Pivô único. Poses-chave integrais, sem deformação de faixa, interpolação ou dissolução nos clipes revisados.","scope":{"chouchou":["east"],"hattori":["south","north","east","west"],"suu":["south","north","east","west"],"karoo":["south","north","east","west"],"salome":["south","north","east","west"],"komachiyo":["south","north","east","west"],"onimaru":["south","north","east","west"]}}}, assets={}, cards=[];
+const pref=matchMedia('(prefers-reduced-motion: reduce)');
+let dir=2,action='move', speed=1,paused=pref.matches, epoch=performance.now(),last=epoch,elapsed=0;
+const [W,H]=M.cell,status=document.getElementById('status'),root=document.querySelector('main');
+const textures=new Map();
+function texture(path){
+  if(textures.has(path))return textures.get(path);
+  const pic=new Image(), state={pic,loaded:false,error:false};
+  state.promise=new Promise(resolve=>{pic.onload=()=>{state.loaded=true;resolve(true)};pic.onerror=()=>{state.error=true;resolve(false)};pic.src=assets[path]||path});
+  textures.set(path,state);return state;
+}
+for(const pet of M.pets){
+ const el=document.createElement('article');
+ el.className='card';
+ el.dataset.petId=pet.id;
+ const name=M.namesById?.[pet.id]||pet.name;
+ el.innerHTML='<div class="stage"><canvas width="208" height="176" aria-label="'+name+'"></canvas></div><div class="desc"><small>Rank '+pet.rank+'</small><h2>'+name+'</h2><p>'+pet.gestureLabel+'</p><button type="button">Ver gesto</button></div>';
+ root.append(el);
+ const ctx=el.querySelector('canvas').getContext('2d',{alpha:true});
+ ctx.imageSmoothingEnabled=false;
+ const card={pet,ctx,gest:null,key:''}; cards.push(card);
+ el.querySelector('button').addEventListener('click',()=>{card.gest=elapsed; texture(pet.clips.gesture.file); paused=false;syncPause();});
+ texture(pet.clips.idle.file);
+}
+function init(){if(pref.matches){action='idle';paused=true;setPressed('act','idle');syncPause();}select(action);}
+const pause=document.getElementById('pause');
+function syncPause(){pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Continuar':'Pausar';}
+function setPressed(key,v){for(const b of document.querySelectorAll('[data-'+key+']'))b.setAttribute('aria-pressed',String(b.dataset[key]===String(v)));}
+function select(a){
+ action=a; epoch=elapsed; cards.forEach(p=>p.gest=null); setPressed('act',a);
+ const pending=cards.map(p=>texture(p.pet.clips[a].file).promise);
+ Promise.all(pending).then(results=>{if(action!==a)return; status.textContent=results.every(Boolean)?(a==='gesture'?'Gesto uma vez por pet. Clique em “Ver gesto” para repetir.':'Use os controles para comparar as quatro direções.'):'Uma ou mais imagens não puderam ser carregadas.';document.body.dataset.ready=results.every(Boolean)?'yes':'error';});
+}
+for(const b of document.querySelectorAll('[data-dir]'))b.addEventListener('click',()=>{dir=+b.dataset.dir;setPressed('dir',dir)});
+for(const b of document.querySelectorAll('[data-act]'))b.addEventListener('click',()=>{if(b.dataset.act==='gesture'){paused=false;syncPause();} select(b.dataset.act)});
+for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{speed=+b.dataset.speed;setPressed('speed',b.dataset.speed)});
+pause.addEventListener('click',()=>{paused=!paused;syncPause();});
+function stepFrame(sign){
+  paused=true;
+  syncPause();
+  const ticks=Math.floor((elapsed-epoch)*M.fps/1000+1e-6);
+  elapsed=epoch+Math.max(0,ticks+sign)*1000/M.fps+.001;
+  // Per-pet one-shots are timed from their own start.
+  for(const card of cards)if(card.gest!==null&&card.gest>elapsed)card.gest=elapsed;
+}
+document.getElementById('prev-frame').addEventListener('click',()=>stepFrame(-1));
+document.getElementById('next-frame').addEventListener('click',()=>stepFrame(1));
+
+function render(now){
+ if(!paused)elapsed+=Math.min(now-last,100)*speed;last=now;
+ for(const card of cards){
+   const individual=card.gest!==null;
+   let a=individual?'gesture':action,e=Math.max(0,elapsed-(individual?card.gest:epoch));
+   if(a==='gesture'&&e>=card.pet.clips.gesture.frames/M.fps*1000){if(individual)card.gest=null;a='idle';e=0;}
+   let cl=card.pet.clips[a],tx=texture(cl.file);
+   if(!tx.loaded){cl=card.pet.clips.idle;tx=texture(cl.file);e=0;}
+   if(!tx.loaded)continue;
+   const i=Math.floor(e*M.fps/1000)%cl.frames;
+   const key=cl.file+'|'+dir+'|'+i;if(card.key===key)continue;card.key=key;
+   const x=(i%cl.cols)*W,y=(dir*cl.rowsPerDirection+Math.floor(i/cl.cols))*H;
+   const ctx=card.ctx;ctx.clearRect(0,0,W,H);
+   ctx.fillStyle='#a0b9bb40';ctx.fillRect(46,M.anchor[1],116,1);
+   ctx.drawImage(tx.pic,x,y,W,H,0,0,W,H);
+ }
+ requestAnimationFrame(render);
+}
+init();requestAnimationFrame(render);
+</script></html>

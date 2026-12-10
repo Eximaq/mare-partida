@@ -1,3 +1,4 @@
+import {mutatePet,readPets} from './pets.js';
 import {executeChronicles,assertChroniclesAllowed} from './chronicles.js';
 import {lockChronicles} from './chronicles-store.js';
 import {assertKingdomWarAllowed,executeKingdomWar} from './kingdom-war.js';
@@ -116,7 +117,7 @@ export async function executeCharacterCommand(
     case 'referral.claim':
       await claimReferral(client,characterId,input.payload.milestone);break;
     case 'kairoseki.buy':
-      await buyKairosekiProduct(client,characterId,input.payload.product);break;
+      await buyKairosekiProduct(client,characterId,input.payload.product,input.requestId);break;
     case 'crew.create': case 'crew.rename': case 'crew.flag': case 'crew.join': case 'crew.apply': case 'crew.invite': case 'crew.respond':
     case 'crew.recruitment': case 'crew.role': case 'crew.transfer': case 'crew.kick': case 'crew.leave':
     case 'crew.dissolve': case 'crew.donate': case 'crew.upgrade': case 'crew.appearance': case 'crew.claim-coins': case 'crew.buy-fragment':
@@ -127,6 +128,7 @@ export async function executeCharacterCommand(
   }
   state=await readCharacterState(client,characterId);
   const before=state,powerBefore=social||cosmetic||input.action==='state.sync'?0:await permanentAchievementPower(client,characterId,state);
+  if(input.action==='pet.unlock'||input.action==='pet.equip'||input.action==='pet.unequip'){await mutatePet(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='swords.activate'){await activateSword(client,characterId,state,input.requestId,input.payload.swordId);state=await readCharacterState(client,characterId);}
   if(cosmetic){
     await mutateCosmetics(client,characterId,input,state);state=await readCharacterState(client,characterId);
@@ -181,7 +183,8 @@ export async function executeCharacterCommand(
   // Exploration credit belongs to expedition islands. A neutral battlefield
   // has no hunt area and must not emit an unknown island achievement event.
   if(!coliseu&&!valleyHandled&&!godValley&&!weekly&&!chronicle&&input.action!=='chronicles.execute'&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(chronicles ? {chronicles} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  const pets=input.action.startsWith('pet.')||input.action==='kairoseki.buy'?await readPets(client,characterId,state):null;
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(pets?{pets}:{}), ...(chronicles ? {chronicles} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

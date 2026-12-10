@@ -1,5 +1,5 @@
 import {createRequire} from 'node:module';
-import {publicAttackPose} from './peer-appearance.js';
+import {publicAttackPose,publicPetVisibility} from './peer-appearance.js';
 
 const require=createRequire(import.meta.url);
 const N=require('../../../../neko-system.js'),U=require('../../../../ushi-system.js'),W=require('../../../../wolf-system.js'),Y=require('../../../../ryu-system.js');
@@ -129,5 +129,5 @@ export function projectColiseuActor(actor:any,at:number,start:number,previous?:P
  // Hie's cosmetic job outlives a freeze broken by damage. Preserve explicit
  // zero: the legacy renderer treats an absent target deadline as still frozen.
  const freeze=actor.control?.rankSFreezeUntil,rankSFreezeUntil=Number.isFinite(freeze)?Math.max(0,freeze-start/1000):0;
- return {pose:attackPose(actor,at,start,previous),rankSFreezeUntil,...(fruitVisual?{fruitVisual}:{})};
+ return {...publicPetVisibility(actor.battle),pose:attackPose(actor,at,start,previous),rankSFreezeUntil,...(fruitVisual?{fruitVisual}:{})};
 }

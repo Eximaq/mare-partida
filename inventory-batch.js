@@ -1,8 +1,8 @@
 'use strict';
 ((root)=>{
- const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','xp-boost','drop-boost','change-class','change-faction','commander-coin','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material']);
+ const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','xp-boost','drop-boost','change-class','change-faction','commander-coin','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material','pet-fragment']);
  const quantity=item=>item?.quantity??item?.qty??1;
- const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material']);
+ const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material','pet-fragment']);
  const stackLimit=99999;
  const maxSaleItems=50;
  const stackLimitFor=def=>Number.isSafeInteger(def?.stackLimit)&&def.stackLimit>0?Math.min(def.stackLimit,stackLimit):stackLimit;

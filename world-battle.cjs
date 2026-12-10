@@ -18,8 +18,9 @@ const {potionCooldownMs,potionRecovery,automaticPotion}=require('./item-catalog.
 // Every PvP adapter uses this outgoing boundary; PvE retains monsterDamage.
 const pvpDamageScale=.25;
 const classBalance=require('./combat-balance.js');
+const pets=require('./pet-rules.cjs');
 const classSkill=(classId,index,c)=>classBalance.classSkill(catalog.classes[classId]?.skills[index],c);
-const sources=['combat-balance.js','sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','equipment-sets.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','fruit-visuals.cjs','fruit-lower-visuals.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','projectile-visuals.cjs','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','chronicles-rules.cjs','chronicles-rules.js','chronicles-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
+const sources=['pet-rules.js','combat-balance.js','sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','equipment-sets.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','fruit-visuals.cjs','fruit-lower-visuals.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','projectile-visuals.cjs','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','chronicles-rules.cjs','chronicles-rules.js','chronicles-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
 const rulesHash=createHash('sha256').update(sources.map(f=>f+fs.readFileSync(path.join(__dirname,f),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
 const balanceVersion=characters.monsterBalance.version;
 const previousCombatBalanceHash='79757120bb8b9c5c757f42e41634892bc295a9f141924d6617135aded0a13f53';
@@ -254,7 +255,10 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
- // Daily prison progress and additive gunner talents preserve the live encounter.
+ // Preserve live encounters from either side of the pets / daily prison merge.
+ if(b.rulesHash==='3dc557cce5f8f5f995a4c49c0d7f6c015416ff1e00b5020321c2d5374dce8082'||
+    b.rulesHash==='b7a0ce17bf68a888e4aef65b5bedde4b14d2c37ccc4a6c6085d4f8945ff6205b'){b.rulesHash=rulesHash;return;}
+ // Common predecessor of the two releases.
  if(b.rulesHash==='53803e0fdfffe17cc64522ff6765fb8ceac5593dc341bc91e3f4e56d6a6511f4'){b.rulesHash=rulesHash;return;}
  // Party tactics and loot configuration keep the live encounter, equipment,
  // health and pending impacts from this exact predecessor intact.
@@ -439,7 +443,11 @@ function hakiGame(b){
  return {has_haki_unlocked:b.haki.unlocked,haki:b.haki};
 }
 function resetHaki(b){hakiGame(b);b.hakiRuntime=H.start();fruits.reset(b);}
-function combatStats(b,c,rt){const canonical=require('./attribute-rules.js').finalize(fruits.stats(b,c,H.stats(talents.stats(b,c,rt),hakiGame(b),b.hakiRuntime)),c.baseStats?.hierarchyTier);return classBalance.combatStats(canonical,c,b);}
+function combatStats(b,c,rt){
+ const canonical=attributes.finalize(fruits.stats(b,c,H.stats(talents.stats(b,c,rt),hakiGame(b),b.hakiRuntime)),c.baseStats?.hierarchyTier);
+ const active=c.baseStats?.petPassiveEnabled===false?null:c.baseStats?.equippedPetId;
+ return classBalance.combatStats(attributes.finalize(pets.applyStats(canonical,active,{pvp:classBalance.isPvp(c)})),c,b);
+}
 function hakiCast(b,c){return H.cast(hakiGame(b),b.hakiRuntime,c.hero,b.mobs,{alive:b.hp>0,inHunt:!!b.area,now:c.now,clear:(a,z)=>c.nav.projectileClear(a,z)});}
 function hakiToggle(b,id){return H.toggle(hakiGame(b),b.hakiRuntime,id,{alive:b.hp>0,inHunt:!!b.area});}
 function populate(b,now,rng,hero){
@@ -670,7 +678,10 @@ function step(b,c){
   let raw=pvpAmount===undefined?characters.incoming(defenseStats,attack*(m.kobuDebuffUntil>now?.8:1)*(m.hakiDebuff>0?.85:1)*(physical?1-(stats.impactResistancePercent||0):1),b.guard>0,.85+rng()*.25,{monster:m}):Math.max(0,pvpAmount*(1-(stats.mitigation||0))*(b.guard>0?1-(stats.protection||0):1)*(physical?1-(stats.impactResistancePercent||0):1));
   if(m.source==='chronicles')raw=Math.min(raw,Math.floor(m.profile.damageLimit*multiplier));
   const fruitReaction=fruits.incoming(b,{...c,stats,now},m,raw,attack,physical);if(!fruitReaction.damage)return;
-  const r=TC.receive(g,rt,{stats,amount:fruitReaction.damage,physical,melee:m.reach<=60,source:m,random:rng,now});
+  // Mitigate the enemy impact before shields, mana absorption and lethal-hit
+  // triggers inspect it. Voluntary life/resource costs never enter this hook.
+  const petDamage=pets.incomingDamage(fruitReaction.damage,c.baseStats?.petPassiveEnabled===false?null:c.baseStats?.equippedPetId,{pve:pvpAmount===undefined,pvp:classBalance.isPvp(c)});
+  const r=TC.receive(g,rt,{stats,amount:petDamage,physical,melee:m.reach<=60,source:m,random:rng,now});
   if(r.untargetable||r.invulnerable)return;
   b.energy=Math.max(0,b.energy-(r.energyUsed||0));
   if(r.parry){if(live(m)&&distance(hero,m)<=stats.range&&clear(hero,m))land(m,characters.damage(stats,m.defense*(1-stats.penetration)),now);return;}

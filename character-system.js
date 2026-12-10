@@ -34,13 +34,13 @@
     g.attributeVersion=2;g.attributePoints=normalized.attributePoints-cost;return true;
   }
   const roles={
-    sword:{role:'DPS físico',primary:'strength',secondary:'dexterity',physical:[1.6,.45,0],huntSpeed:126},
-    brawler:{role:'DPS corpo a corpo / resistência',primary:'strength',secondary:'vitality',physical:[1.55,.15,.25],huntSpeed:100},
-    gunner:{role:'DPS à distância',primary:'strength',secondary:'dexterity',physical:[.35,1.55,0],huntSpeed:116},
-    rogue:{role:'DPS ágil / evasão',primary:'dexterity',secondary:'vitality',physical:[.25,1.5,.1],huntSpeed:158},
-    cyborg:{role:'Tanque',primary:'vitality',secondary:'strength',physical:[.65,.15,.15],huntSpeed:104},
-    strategist:{role:'Mago elemental',primary:'intelligence',secondary:'spirit',physical:[.3,.15,0],huntSpeed:116,magic:true},
-    healer:{role:'Suporte / Curandeiro',primary:'spirit',secondary:'intelligence',physical:[.25,.15,0],huntSpeed:116,magic:true}
+    sword:{role:'DPS físico',primary:'strength',secondary:'dexterity',progressionAttributes:['strength','dexterity'],physical:[1.6,.45,0],huntSpeed:126},
+    brawler:{role:'DPS corpo a corpo / resistência',primary:'strength',secondary:'vitality',progressionAttributes:['strength','dexterity'],physical:[1.55,.15,.25],huntSpeed:100},
+    gunner:{role:'DPS à distância',primary:'strength',secondary:'dexterity',progressionAttributes:['dexterity','strength'],physical:[.35,1.55,0],huntSpeed:116},
+    rogue:{role:'DPS ágil / evasão',primary:'dexterity',secondary:'vitality',progressionAttributes:['dexterity'],physical:[.25,1.5,.1],huntSpeed:158},
+    cyborg:{role:'Tanque',primary:'vitality',secondary:'strength',progressionAttributes:['vitality'],physical:[.65,.15,.15],huntSpeed:104},
+    strategist:{role:'Mago elemental',primary:'intelligence',secondary:'spirit',progressionAttributes:['intelligence'],physical:[.3,.15,0],huntSpeed:116,magic:true},
+    healer:{role:'Suporte / Curandeiro',primary:'spirit',secondary:'intelligence',progressionAttributes:['intelligence','spirit'],progressionAttributeMode:'sum',physical:[.25,.15,0],huntSpeed:116,magic:true}
   };
   function configure(classes){
     classes.sword.skills=[
@@ -59,13 +59,17 @@
   }
   const swordCollection=()=>globalThis.MareSwordCompendium||(typeof module!=='undefined'?require('./sword-compendium.js'):null);
   const compendiumMultiplier=count=>1+Math.max(0,Number(count)||0)*.001;
-  function derive(g,c,f,gear,{legacyCadence=false,crewVitality=0}={}){
+  function derive(g,c,f,gear,{legacyCadence=false,crewVitality=0,petId=null,pvp=false}={}){
     const r=roles[g.classId],lvl=g.level-1;
     const compendiumBonus=compendiumMultiplier(gear.akumaRegistered);
     const preAttributes=Object.fromEntries(keys.map(k=>[k,((birth[g.classId]||birth.sword)[k]+integer(g.attributes?.[k]))*(k==='strength'?compendiumBonus:1)+Math.max(0,Number(gear.attributes?.[k])||0)]));
     const a=Object.fromEntries(keys.map(k=>[k,preAttributes[k]*(1+Math.max(0,Number(gear.pearlPercent?.[k])||0))*(k==='vitality'?1+crewVitality:1)]));
     const swordMultiplier=g.swords?swordCollection()?.multiplier(g.swords)??1:1;
     if(swordMultiplier!==1)for(const key of keys)a[key]*=swordMultiplier;
+    const pets=globalThis.MarePetRules||(typeof module!=='undefined'?require('./pet-rules.js'):null);
+    const pet=pets?.deriveEffects(petId,{pvp});
+    if(pet?.strengthPercent)a.strength*=1+pet.strengthPercent;
+    if(pet?.intelligencePercent)a.intelligence*=1+pet.intelligencePercent;
     const {strength:S,dexterity:D,vitality:V,intelligence:I,spirit:E}=a;
     const b=R.bonuses(a,g.classId);
     const physical=(c.attack+lvl*c.attackStep+gear.attack)*f.attack*(1+b.physical);

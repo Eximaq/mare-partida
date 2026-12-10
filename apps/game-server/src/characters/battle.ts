@@ -225,9 +225,10 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
    }else{
     const benefits=inputs.crewBenefits;
     const factionMultiplier=engine.catalog.factions[fighter.factionId].gold;
-    const kills=result.kills.map((k:any)=>({...k,reward:{...k.reward,xp:crewCombatXp(k.reward.xp,benefits.command)},
+    const kills=result.kills.map((k:any)=>({...k,petBaseXp:k.reward.xp,reward:{...k.reward,xp:crewCombatXp(k.reward.xp,benefits.command)},
       berry:crewMonsterBerry(k.reward.gold,factionMultiplier,benefits.navigator)}));
-    const awarded=await awardWorldLoot(client,id,requestId,state,kills,undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,build:inputs.talents.build,steals:result.talentSteals,monsterBerryBonus:benefits.navigator});
+    const awarded=await awardWorldLoot(client,id,requestId,state,kills,undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,build:inputs.talents.build,steals:result.talentSteals,monsterBerryBonus:benefits.navigator,petId:inputs.equippedPetId,petNormalHunt:isArchipelagoHunt(b)});
+    for(const kill of kills)kill.berry=awarded.berryBySpawn.get(kill.id)??kill.berry;
     recordExpeditionRewards(b,awarded,requestId);
     for(const k of kills)await client.query(`INSERT INTO mare_game.world_battle_rewards(character_id,spawn_id,request_id,area,monster,experience_delta,gold_delta,rules_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[id,k.id,requestId,k.area,k.monster.type,awarded.xpBySpawn.get(k.id)!.toString(),k.berry,engine.rulesHash]);
     if(kills.length){

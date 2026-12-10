@@ -29,6 +29,9 @@ test('the shipped modules can load the authoritative catalog and battle runtime 
   }
   const result=spawnSync(process.execPath,['-e',`
    const assert=require('node:assert/strict'),E=require('./world-battle.cjs');
+   const pets=require('./pet-rules.cjs');
+   assert.equal(pets.byId('gonbe').name,'Gonbe');
+   assert.equal(pets.incomingDamage(100,'onimaru',{pvp:true}),90);
    require('./akuma-system.js');require('./world-catalog.cjs').load();require('./fruit-runtime.cjs');
    const war=require('./kingdom-war.js'),arena=require('./kingdom-war-combat.cjs');
    arena.checkArena(war.rules.arena);arena.checkArena('impel-down');

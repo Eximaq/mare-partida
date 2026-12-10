@@ -8,7 +8,7 @@ import {sendOfficialMail} from './mail.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicOutfit} from './peer-appearance.js';
+import {publicPetVisibility,publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {readEventWindow} from './extra-event-window.js';
@@ -318,7 +318,7 @@ function publicActor(actor:any,room:any,now:Date){
  const stats=C.combatStats(actor,room.tick??now.getTime()),w=worldFor(actor,now,stats),poseWorld={...w,area:mapId},projectiles=projectileVisuals.view(actor.battle,now.getTime());
  const pose=publicAttackPose(actor.battle,poseWorld,actor.classId,projectiles);
  return {id:actor.id,name:actor.name,classId:actor.classId,factionId:actor.factionId,level:actor.level,
-  ...actor.outfit,displayTitle:actor.displayTitle,hierarchyTier:actor.hierarchyTier??null,
+  ...actor.outfit,...publicPetVisibility(actor.battle),displayTitle:actor.displayTitle,hierarchyTier:actor.hierarchyTier??null,
   hp:Math.max(0,actor.battle.hp),maxHp:stats.maxHP,
   energy:Math.max(0,actor.battle.energy),maxEnergy:stats.maxEnergy,connected:actor.connected!==false,
   world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId,projectiles),impacts:publicRecentImpacts(actor.battle,poseWorld,projectiles),action:pose?'attack':'idle',
@@ -390,12 +390,12 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  const fighters:Record<string,any>={};
  room.participants={};
  for(const m of ready){
-  const input=inputs.get(m.character_id),prior=battles.get(m.character_id)?.simulation,f=input?.fighter(prior);
+  const input=inputs.get(m.character_id),prior=battles.get(m.character_id)?.simulation,f=input?.fighter(prior,false,true);
   if(!input?.inventory||!prior||f?.rulesetId!=='original-character-v1'){room.phase='cancelled';room.cancelReason='god_valley_fighter_unavailable';return;}
   room.participants[m.character_id]={id:m.character_id,accountId:m.account_id,name:m.name,classId:m.class_id,factionId:m.faction_id,level:input.state.level,registeredAt:m.registered_at.getTime()};
   fighters[m.character_id]={name:m.name,classId:f.classId,factionId:f.factionId,level:input.state.level,stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build:input.talents.build,
-   haki:prior.haki,preferences:input.preferences,potions:input.inventory.potions,manaPotions:input.inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics),
-   outfitSource:publicOutfit(input.appearance,null,input.inventory.equipment,input.cosmetics),selectedTitleId:m.title_id,
+   haki:prior.haki,preferences:input.preferences,potions:input.inventory.potions,manaPotions:input.inventory.manaPotions??0,potionHealingBonus:input.crewBenefits.doctor,outfit:publicOutfit(input.appearance,input.preferences,input.inventory.equipment,input.cosmetics,input.equippedPetId),
+   outfitSource:publicOutfit(input.appearance,null,input.inventory.equipment,input.cosmetics,input.equippedPetId),selectedTitleId:m.title_id,
    displayTitle:titles.get(m.character_id),hierarchyTier:tiers.get(m.character_id)??null,returnBattle:structuredClone(prior)};
  }
  R.start(room,now.getTime());

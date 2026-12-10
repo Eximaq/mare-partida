@@ -16,6 +16,7 @@ import {advanceLevel} from './progression.js';
 import {foughtEncounter,recordActivity,recordContractKills,recordDailyProgress,boostXp} from './contracts.js';
 import {creditCrewActivities,crewHuntEvents,type CrewActivity} from './crew-activity.js';
 import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
+import {petRewardLedger} from './pet-rewards.js';
 import {creditProfessionKills} from './crew-professions.js';
 import {observeServerAchievements} from './achievements.js';
 import {digest} from '../auth/vault.js';
@@ -80,6 +81,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   const results=S.step(room,actors,{nav:maps().navigation(room.mapId),now,dt:elapsed>2?0:Math.min(1,elapsed),rng});
   for(const actor of actors)if(actor.inventory&&actor.wear.changed)await persistEquipmentWear(c,actor.id,actor.inventory,actor.b,actor.state.version,()=>inputs.get(actor.id)?.fighter(actor.b));
   const rewards=new Map<string,bigint>(),victories:any[]=[],loot=new Map<string,any[]>(),lootOwners=new Map<string,string>();
+  const petXpLedgers=new Map<string,Awaited<ReturnType<typeof petRewardLedger>>>();
   const crewActivities:CrewActivity[]=[];
   const activityTime=new Date(now);
   for(const result of results)for(const k of result.kills){
@@ -98,13 +100,18 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
       const base=E.hunt.referenceXp(k.area,k.monster),shares=P.shares(base,ids,room.seq%ids.length);
       for(const id of ids){const actor=actors.find(a=>a.id===id),factor=E.hunt.mapXpMultiplier(k.area,actor.state.level),grant=crewCombatXp(Math.round(shares[id]*factor),actor.crewBenefits.command);
        await recordActivity(c,id,'party',k.id);
-       const earned=await boostXp(c,id,BigInt(Math.round(grant*(1+(actor.territory.combatXp??0)))));
+       const normal=await boostXp(c,id,BigInt(Math.round(grant*(1+(actor.territory.combatXp??0)))));
+       let petLedger=petXpLedgers.get(id);
+       if(!petLedger){petLedger=await petRewardLedger(c,id,inputs.get(id)?.equippedPetId,room.kind==='hunt');petXpLedgers.set(id,petLedger);}
+       const petBonus=petLedger.reward('xp',Math.round(shares[id]*factor),Number(normal),k.monster?.source==='world');
+       const earned=normal+BigInt(petBonus.bonus);
        rewards.set(id,(rewards.get(id)??0n)+earned);
        await c.query('INSERT INTO mare_game.party_experience(instance_id,spawn_id,character_id,base_amount,amount,request_id) VALUES($1,$2,$3,$4,$5,$6)',[room.id,k.id,id,shares[id],earned.toString(),actor.requestId??=randomUUID()]);
       }
      }
    }
   }
+  for(const ledger of petXpLedgers.values())await ledger.save();
   for(const a of actors){
    const result=results.find((r:any)=>r.id===a.id),requestId=a.requestId??randomUUID(),kills=room.kind==='hunt'?result.kills:[],received=loot.get(a.id)??[];
    let activityAdvanced=false;
@@ -120,13 +127,13 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    }
    if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.manaPotionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
    if(kills.length||received.length||rewards.has(a.id)||victory||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
-    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,received.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,partyLootOverflow:!!settings.loot_member_id,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
+    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,received.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,petId:inputs.get(a.id)?.equippedPetId??null,petNormalHunt:room.kind==='hunt',build:a.build,steals:result.talentSteals,partyLootOverflow:!!settings.loot_member_id,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
     recordExpeditionRewards(a.b,awarded,requestId);
     if(kills.length){
      await recordContractKills(c,a.id,kills);
      await creditProfessionKills(c,a.id,kills,activityTime);
     }
-    const berry=(k:any)=>crewMonsterBerry(k.reward.gold,E.catalog.factions[a.factionId].gold,a.crewBenefits.navigator);
+    const berry=(k:any)=>awarded.berryBySpawn.get(k.id)??Math.min(1000,crewMonsterBerry(k.reward.gold,E.catalog.factions[a.factionId].gold,a.crewBenefits.navigator));
     await recordDailyProgress(c,a.id,[...kills.map((k:any)=>({...k,berry:lootOwners.get(k.id)===a.id?berry(k):0})),...received.filter((k:any)=>!kills.some((own:any)=>own.id===k.id)).map((k:any)=>({id:k.id,area:k.area,reward:k.reward,berry:berry(k)}))]);
     if(a.state.version>=Number.MAX_SAFE_INTEGER)throw Error('state_version_exhausted');
      await advanceLevel(c,a.id,requestId,a.state);await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);

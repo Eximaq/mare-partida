@@ -1,3 +1,4 @@
+import {readPets} from '../characters/pets.js';
 import {readChronicles} from '../characters/chronicles.js';
 import {lockChronicles,touchChroniclesPresence} from '../characters/chronicles-store.js';
 import {canManageEconomy,readOwnReferralPurchases,readAdministrativeCommissions,recordCreatorStatus,settleReferralCommission} from '../characters/referral-commissions.js';
@@ -526,6 +527,12 @@ export class AuthService {
       return readColiseuReplay(client,id,matchId);
     });
   }
+  async petsState(token:string,id:string){
+    return this.withSession(token,'play',async(client,row)=>{
+      await this.owned(client,row.account_id,id,true);
+      return {pets:await readPets(client,id)};
+    });
+  }
   async onlineState(token: string, id: string) {
     return this.withSession(token, "play", async (client, row) => {
       await this.owned(client, row.account_id, id,true);
@@ -557,7 +564,8 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, chronicles, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle:projectGodValleyBattle(battle,id,godValley), world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      const pets=await readPets(client,id,state,{inputs,bounty,battle});
+      return { ...(pets?{pets}:{}), sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, chronicles, weeklyBoss, godValley, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle:projectGodValleyBattle(battle,id,godValley), world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(

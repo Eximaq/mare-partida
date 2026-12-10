@@ -59,7 +59,7 @@ test('both browser entries load the living renderer after its dependencies and p
   }
   // Evaluate the build's literal module lists without running destructive dist setup.
   const python=spawnSync('python',['-c',
-    'import ast,json,sys\nt=ast.parse(open(sys.argv[1],encoding="utf-8").read()); out=[]\nfor n in t.body:\n if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=="web_files" for x in n.targets): out=ast.literal_eval(n.value)\n elif isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id=="web_files": out+=[v.value for v in n.value.elts if isinstance(v,ast.Constant)]\nprint(json.dumps(out))',
+    'import ast,json,sys\nt=ast.parse(open(sys.argv[1],encoding="utf-8").read()); out=[]\nfor n in t.body:\n if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=="web_files" for x in n.targets): out=ast.literal_eval(n.value)\n elif isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id=="web_files" and isinstance(n.value,ast.List): out+=[v.value for v in n.value.elts if isinstance(v,ast.Constant)]\nprint(json.dumps(out))',
     path.join(root,'tools/build_pages.py')],{encoding:'utf8'});
   assert.equal(python.status,0,python.stderr);
   const published=JSON.parse(python.stdout);for(const file of scripts)assert(published.includes(file),'Pages must copy '+file);
@@ -86,6 +86,8 @@ function fixture(id){
   const no=()=>{},off={has:()=>false};
   const scope={ctx,camera,W:1000,H:700,world:{time:12.5,hero:{x:50,y:200},mobs:[],food:[],projectiles:[],fx:[]},
     game:{level:100},session:{respawn:0},scene:'audit',activeMap:()=>({id}),mapKey:()=>id,ambientReduced:()=>true,
+    // Pet projection is covered by pet-game-integration; this scene has no equipped pets.
+    document:{hidden:false},petScene:{actors:()=>[],draw:no},worldPetOwners:()=>[],
     MareAlubarnaLiving:living,MareMapExports:{get:()=>({}),ground(){trace.push(['old-ground']);},prepare(){trace.push(['old-prepare']);return {complete:true,naturalWidth:1448};}},
     MareWorldDepth:{regions:()=>[],state:()=> 'ready',draw:no,silhouette(){trace.push(['old-silhouette']);}},
     MareAlubarnaCity:{state:()=> 'ready'},MareAlubarna:{worlds:{}},MareLateArchipelago:off,MareEniesLobby:off,MareSkypiea:off,MareChroniclesWorld:require('../chronicles-world.js'),

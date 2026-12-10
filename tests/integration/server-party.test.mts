@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {authDatabase,setFixtureVip} from './auth-support.mjs';
+import {authDatabase,setFixtureVip,seedKairoseki} from './auth-support.mjs';
 import {characterCommandSchema} from '@mare/shared';
 async function actor(f:any){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),name='Party '+randomUUID().slice(0,8),c=await f.service.createCharacter(login.token,{name,classId:'sword',factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id);
@@ -179,6 +179,34 @@ test('XP is shared before each recipients original overlevel modifier; offline m
  await f.pool.query('DELETE FROM mare_game.character_control WHERE character_id=$1',[b.c.id]);const offlineBefore=(await f.pool.query('SELECT experience FROM mare_game.character_progression WHERE character_id=$1',[b.c.id])).rows[0].experience;
  await sharedKill(f,[a]);assert.equal((await f.pool.query('SELECT experience FROM mare_game.character_progression WHERE character_id=$1',[b.c.id])).rows[0].experience,offlineBefore);
  await f.service.acquireControl(b.login.token,b.c.id);const returned=await b.read();assert.equal(returned.battle.partyInstanceId,instance);assert.equal(returned.party.group.members.length,2);
+}));
+test('real party worker credits Chouchou only on its owners base share before crew, VIP and XP boosts, once across concurrent ticks',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f);
+ await seedKairoseki(f.pool,a.c.id,20);await a.doit('kairoseki.buy',{product:'vip-7d'});await a.doit('pet.equip',{petId:'chouchou'});
+ await setFixtureVip(f.pool,b.c.id);
+ await a.doit('crew.create',{name:'Tripulacao Mascote',tag:'PET',flag:'1'+'0'.repeat(1023),policy:'open',minLevel:1});
+ const crewId=(await f.pool.query('SELECT crew_id FROM mare_game.crew_members WHERE character_id=$1',[a.c.id])).rows[0].crew_id;
+ await b.doit('crew.join',{crewId});await a.doit('crew.profession',{profession:'command'});
+ await f.pool.query('UPDATE mare_game.character_professions SET experience=10800 WHERE character_id=$1',[a.c.id]);
+ await f.pool.query("UPDATE mare_game.crews SET xp=22500,facilities=jsonb_set(facilities,'{command}','5') WHERE id=$1",[crewId]);
+ await f.pool.query("UPDATE mare_game.character_progression SET xp_boost_percent=50,xp_boost_until=clock_timestamp()+interval '1 hour' WHERE character_id=ANY($1::uuid[])",[[a.c.id,b.c.id]]);
+ await a.doit('party.create');await join(a,b);await activity(a,[a,b]);
+ const before=await Promise.all([a.read(),b.read()]),{instance,m}=await sharedKill(f,[a,b],undefined,2);
+ const grants=(await f.pool.query('SELECT character_id,base_amount,amount FROM mare_game.party_experience WHERE instance_id=$1 AND spawn_id=$2',[instance,m.id])).rows;
+ assert.equal(grants.length,2);
+ const own=grants.find((g:any)=>g.character_id===a.c.id),peer=grants.find((g:any)=>g.character_id===b.c.id);
+ const ownBase=Number(own.base_amount),peerBase=Number(peer.base_amount),ownCredit=ownBase*.05;
+ assert.equal(Number(own.amount),Math.floor(Math.round(ownBase*1.1)*1.8)+Math.floor(ownCredit));
+ assert.equal(Number(peer.amount),Math.floor(Math.round(peerBase*1.1)*1.8),'free VIP grants no Chouchou entitlement or passive');
+ const fraction=(await f.pool.query('SELECT xp_remainder FROM mare_game.character_pet_rewards WHERE character_id=$1',[a.c.id])).rows[0];
+ assert.equal(Number(fraction.xp_remainder),Math.round((ownCredit-Math.floor(ownCredit))*1e9)/1e9);
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.character_pet_rewards WHERE character_id=$1',[b.c.id])).rows[0].n,0);
+ const after=await Promise.all([a.read(),b.read()]);
+ for(const [index,grant] of [[0,own],[1,peer]] as const)assert.equal(BigInt(after[index].state.experience)-BigInt(before[index].state.experience),BigInt(grant.amount));
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.party_deaths WHERE instance_id=$1',[instance])).rows[0].n,1);
+ await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);await tickPartyBattles(f.pool);
+ for(const [index,who] of [a,b].entries())assert.equal((await who.read()).state.experience,after[index].state.experience);
+ assert.equal(Number((await f.pool.query('SELECT xp_remainder FROM mare_game.character_pet_rewards WHERE character_id=$1',[a.c.id])).rows[0].xp_remainder),Number(fraction.xp_remainder));
 }));
 test('failed XP ledger rolls back the shared death, rewards and every participant together',async()=>authDatabase(async f=>{
  const all:[Awaited<ReturnType<typeof actor>>,Awaited<ReturnType<typeof actor>>]=[await actor(f),await actor(f)],a=all[0];await a.doit('party.create');await join(a,all[1]);await activity(a,all);const before=await Promise.all(all.map(w=>w.read()));

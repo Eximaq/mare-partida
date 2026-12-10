@@ -1,0 +1,75 @@
+{
+  "schema": "pet-evidence-integrity-v1",
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 5754,
+      "sha256": "10dff1caef41bd624a32f5fe2aba7ef858d34fb6fdaf279281d432fdb107786f"
+    },
+    {
+      "file": "game-observer-a.png",
+      "bytes": 1599539,
+      "sha256": "f378942cd13f009eeff48f6abb859b1c68e6df3578bede7dbcc8fe8906722743"
+    },
+    {
+      "file": "game-observer-b.png",
+      "bytes": 1642632,
+      "sha256": "9f8a22612c3193f0512c85ed197133ff72d094dcdc11889675552132e937a046"
+    },
+    {
+      "file": "game-two-observers-verification.json",
+      "bytes": 2493,
+      "sha256": "07c89645071dc3527d0dae7f756bb28c51ad60cf9abc1fb42c7186347b9a999d"
+    },
+    {
+      "file": "hud-colecao.png",
+      "bytes": 188923,
+      "sha256": "e7c8b8a6809a05a69b85c18adbe676361cc3be05dcb3c59ad8ab95c1f2da0afc"
+    },
+    {
+      "file": "hud-den-requisitos.png",
+      "bytes": 192864,
+      "sha256": "37f550010a225516240b505e301bd310ee95315ea0f59aee43736c4d534b28cd"
+    },
+    {
+      "file": "hud-mobile-hattori.png",
+      "bytes": 44134,
+      "sha256": "b5131a40ede8b708f6d262a8d3c9e5c2a4043229c781f6f4b9ca358cf7d73752"
+    },
+    {
+      "file": "hud-onimaru-pvp.png",
+      "bytes": 188505,
+      "sha256": "8e17d411a2c410b2bc44235b7c337825b0cca9c8e39ef89120a26f06e25aef7b"
+    },
+    {
+      "file": "legacy-baseline-normalized.json",
+      "bytes": 13906,
+      "sha256": "b8b191322d2d9b0565a5b7171518c21ed71226b1223fb270c983dba4e68dadac"
+    },
+    {
+      "file": "publication-assets.json",
+      "bytes": 10651,
+      "sha256": "e191f3fa4ef54e44fc8bd5d981a43865cc46255cdb30998b53f46458b01606e7"
+    },
+    {
+      "file": "renderer-isolated-benchmark-before-packing.json",
+      "bytes": 2649,
+      "sha256": "a504a05f2cd28c751dfb4555ac909268e0035baf64f30c8aed2a8a61d293f8f5"
+    },
+    {
+      "file": "renderer-isolated-benchmark.json",
+      "bytes": 2799,
+      "sha256": "6ea85375c123905bb7aa91ee1110e4c17ddbee308a548b19d919b0aca6047db5"
+    },
+    {
+      "file": "renderer-two-observers-desktop.png",
+      "bytes": 174795,
+      "sha256": "c94ac9dfd6b0226f6a9c6280ad5c717171fcb52521e074081e9642bffdc8ecf3"
+    },
+    {
+      "file": "renderer-two-observers-mobile.png",
+      "bytes": 136784,
+      "sha256": "78770e0358e568e1d2c0fcc03211c84644320f7a9d5c4a4da51518a40bd9987b"
+    }
+  ]
+}

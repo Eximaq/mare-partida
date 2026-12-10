@@ -1,0 +1,1092 @@
+{
+  "fps": 24,
+  "cell": [
+    208,
+    176
+  ],
+  "anchor": [
+    104,
+    150
+  ],
+  "directions": [
+    "south",
+    "north",
+    "east",
+    "west"
+  ],
+  "worldPixelScale": 0.5,
+  "license": "Arte de fã para revisão no Kaizoku Idle; personagens pertencem aos respectivos titulares.",
+  "status": "visual-only-no-game-integration",
+  "pets": [
+    {
+      "id": "chouchou",
+      "name": "Chouchou",
+      "rank": "D",
+      "nominalWorldHeight": 36,
+      "gestureLabel": "Senta e dá a patinha",
+      "clips": {
+        "idle": {
+          "file": "sprites/chouchou-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            17,
+            17,
+            44,
+            44
+          ]
+        },
+        "move": {
+          "file": "sprites/chouchou-move.webp",
+          "frames": 24,
+          "cols": 8,
+          "rowsPerDirection": 3,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            24,
+            23,
+            4,
+            24
+          ],
+          "keyPoseFrames": {
+            "2": [
+              0,
+              6,
+              12,
+              18
+            ]
+          }
+        },
+        "gesture": {
+          "file": "sprites/chouchou-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            27,
+            26,
+            4,
+            29
+          ],
+          "keyPoseFrames": {
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.129,
+          0.156
+        ],
+        [
+          0.051,
+          0.153
+        ],
+        [
+          0.164,
+          0.357
+        ],
+        [
+          0.146,
+          0.331
+        ]
+      ]
+    },
+    {
+      "id": "den-den-mushi",
+      "name": "Den Den Mushi",
+      "rank": "D",
+      "nominalWorldHeight": 34,
+      "gestureLabel": "Tira o telefone do gancho",
+      "clips": {
+        "idle": {
+          "file": "sprites/den-den-mushi-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            27,
+            27,
+            29,
+            29
+          ]
+        },
+        "move": {
+          "file": "sprites/den-den-mushi-move.webp",
+          "frames": 32,
+          "cols": 8,
+          "rowsPerDirection": 4,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            17,
+            16,
+            17,
+            17
+          ]
+        },
+        "gesture": {
+          "file": "sprites/den-den-mushi-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            38,
+            37,
+            39,
+            39
+          ]
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.229,
+          0.274
+        ],
+        [
+          0.32,
+          0.283
+        ],
+        [
+          0.228,
+          0.367
+        ],
+        [
+          0.233,
+          0.389
+        ]
+      ]
+    },
+    {
+      "id": "gonbe",
+      "name": "Gonbe",
+      "rank": "C",
+      "nominalWorldHeight": 43,
+      "gestureLabel": "Dobra uma orelha e leva a pata ao rosto",
+      "clips": {
+        "idle": {
+          "file": "sprites/gonbe-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            32,
+            32,
+            32,
+            30
+          ]
+        },
+        "move": {
+          "file": "sprites/gonbe-move.webp",
+          "frames": 22,
+          "cols": 8,
+          "rowsPerDirection": 3,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            21,
+            21,
+            21,
+            21
+          ]
+        },
+        "gesture": {
+          "file": "sprites/gonbe-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            27,
+            27,
+            27,
+            26
+          ]
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.229,
+          0.234
+        ],
+        [
+          0.244,
+          0.234
+        ],
+        [
+          0.318,
+          0.249
+        ],
+        [
+          0.306,
+          0.214
+        ]
+      ]
+    },
+    {
+      "id": "hattori",
+      "name": "Hattori",
+      "rank": "C",
+      "nominalWorldHeight": 32,
+      "gestureLabel": "Abre uma asa e alisa as penas",
+      "clips": {
+        "idle": {
+          "file": "sprites/hattori-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            15,
+            15,
+            15,
+            15
+          ]
+        },
+        "move": {
+          "file": "sprites/hattori-move.webp",
+          "frames": 18,
+          "cols": 8,
+          "rowsPerDirection": 3,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "1": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "2": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "3": [
+              0,
+              4,
+              9,
+              14
+            ]
+          }
+        },
+        "gesture": {
+          "file": "sprites/hattori-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.539,
+          0.216
+        ],
+        [
+          0.559,
+          0.203
+        ],
+        [
+          0.487,
+          0.35
+        ],
+        [
+          0.486,
+          0.366
+        ]
+      ]
+    },
+    {
+      "id": "suu",
+      "name": "Suu",
+      "rank": "B",
+      "nominalWorldHeight": 38,
+      "gestureLabel": "Faz uma reverência brincalhona",
+      "clips": {
+        "idle": {
+          "file": "sprites/suu-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            15,
+            15,
+            44,
+            44
+          ]
+        },
+        "move": {
+          "file": "sprites/suu-move.webp",
+          "frames": 20,
+          "cols": 8,
+          "rowsPerDirection": 3,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              5,
+              10,
+              15
+            ],
+            "1": [
+              0,
+              5,
+              10,
+              15
+            ],
+            "2": [
+              0,
+              5,
+              10,
+              15
+            ],
+            "3": [
+              0,
+              5,
+              10,
+              15
+            ]
+          }
+        },
+        "gesture": {
+          "file": "sprites/suu-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.335,
+          0.407
+        ],
+        [
+          0.085,
+          0.385
+        ],
+        [
+          0.476,
+          0.514
+        ],
+        [
+          0.455,
+          0.522
+        ]
+      ]
+    },
+    {
+      "id": "karoo",
+      "name": "Karoo",
+      "rank": "B",
+      "nominalWorldHeight": 48,
+      "gestureLabel": "Firma os pés e abre as asas",
+      "clips": {
+        "idle": {
+          "file": "sprites/karoo-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            26,
+            26,
+            26,
+            26
+          ]
+        },
+        "move": {
+          "file": "sprites/karoo-move.webp",
+          "frames": 18,
+          "cols": 8,
+          "rowsPerDirection": 3,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "1": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "2": [
+              0,
+              4,
+              9,
+              14
+            ],
+            "3": [
+              0,
+              4,
+              9,
+              14
+            ]
+          }
+        },
+        "gesture": {
+          "file": "sprites/karoo-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.115,
+          0.325
+        ],
+        [
+          0.08,
+          0.362
+        ],
+        [
+          0.237,
+          0.318
+        ],
+        [
+          0.235,
+          0.307
+        ]
+      ]
+    },
+    {
+      "id": "dugongo-kung-fu",
+      "name": "Dugongo Kung-Fu",
+      "rank": "A",
+      "nominalWorldHeight": 45,
+      "gestureLabel": "Treina uma investida de nadadeira",
+      "clips": {
+        "idle": {
+          "file": "sprites/dugongo-kung-fu-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            26,
+            26,
+            26,
+            26
+          ]
+        },
+        "move": {
+          "file": "sprites/dugongo-kung-fu-move.webp",
+          "frames": 22,
+          "cols": 8,
+          "rowsPerDirection": 3,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            22,
+            22,
+            22,
+            22
+          ]
+        },
+        "gesture": {
+          "file": "sprites/dugongo-kung-fu-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            29,
+            26,
+            28,
+            29
+          ]
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.102,
+          0.069
+        ],
+        [
+          0.097,
+          0.12
+        ],
+        [
+          0.08,
+          0.219
+        ],
+        [
+          0.086,
+          0.233
+        ]
+      ]
+    },
+    {
+      "id": "salome",
+      "name": "Salome",
+      "rank": "A",
+      "nominalWorldHeight": 48,
+      "gestureLabel": "Ergue a cabeça e mostra a língua",
+      "clips": {
+        "idle": {
+          "file": "sprites/salome-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            38,
+            38,
+            38,
+            38
+          ]
+        },
+        "move": {
+          "file": "sprites/salome-move.webp",
+          "frames": 28,
+          "cols": 8,
+          "rowsPerDirection": 4,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "1": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "2": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "3": [
+              0,
+              7,
+              14,
+              21
+            ]
+          }
+        },
+        "gesture": {
+          "file": "sprites/salome-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.294,
+          0.176
+        ],
+        [
+          0.273,
+          0.16
+        ],
+        [
+          0.384,
+          0.327
+        ],
+        [
+          0.418,
+          0.263
+        ]
+      ]
+    },
+    {
+      "id": "komachiyo",
+      "name": "Komachiyo",
+      "rank": "S",
+      "nominalWorldHeight": 63,
+      "gestureLabel": "Abaixa o tronco e firma a guarda",
+      "clips": {
+        "idle": {
+          "file": "sprites/komachiyo-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            27,
+            27,
+            44,
+            44
+          ]
+        },
+        "move": {
+          "file": "sprites/komachiyo-move.webp",
+          "frames": 28,
+          "cols": 8,
+          "rowsPerDirection": 4,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "1": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "2": [
+              0,
+              7,
+              14,
+              21
+            ],
+            "3": [
+              0,
+              7,
+              14,
+              21
+            ]
+          }
+        },
+        "gesture": {
+          "file": "sprites/komachiyo-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.178,
+          0.218
+        ],
+        [
+          0.105,
+          0.219
+        ],
+        [
+          0.171,
+          0.182
+        ],
+        [
+          0.155,
+          0.165
+        ]
+      ]
+    },
+    {
+      "id": "onimaru",
+      "name": "Onimaru",
+      "rank": "S",
+      "nominalWorldHeight": 60,
+      "gestureLabel": "Fareja o chão e ergue a cauda",
+      "clips": {
+        "idle": {
+          "file": "sprites/onimaru-idle.webp",
+          "frames": 48,
+          "cols": 8,
+          "rowsPerDirection": 6,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            27,
+            27,
+            44,
+            44
+          ]
+        },
+        "move": {
+          "file": "sprites/onimaru-move.webp",
+          "frames": 25,
+          "cols": 8,
+          "rowsPerDirection": 4,
+          "loop": true,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              12,
+              19
+            ],
+            "1": [
+              0,
+              6,
+              12,
+              19
+            ],
+            "2": [
+              0,
+              6,
+              12,
+              19
+            ],
+            "3": [
+              0,
+              6,
+              12,
+              19
+            ]
+          }
+        },
+        "gesture": {
+          "file": "sprites/onimaru-gesture.webp",
+          "frames": 40,
+          "cols": 8,
+          "rowsPerDirection": 5,
+          "loop": false,
+          "uniqueFramesByDirection": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "keyPoseFrames": {
+            "0": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "1": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "2": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ],
+            "3": [
+              0,
+              6,
+              13,
+              26,
+              35
+            ]
+          }
+        }
+      },
+      "keyPoseContrast": [
+        [
+          0.173,
+          0.45
+        ],
+        [
+          0.327,
+          0.416
+        ],
+        [
+          0.283,
+          0.587
+        ],
+        [
+          0.303,
+          0.592
+        ]
+      ]
+    }
+  ],
+  "namesById": {
+    "chouchou": "Chouchou",
+    "den-den-mushi": "Den Den Mushi",
+    "gonbe": "Gonbe",
+    "hattori": "Hattori",
+    "suu": "Suu",
+    "karoo": "Karoo",
+    "dugongo-kung-fu": "Dugongo Kung-Fu",
+    "salome": "Salome",
+    "komachiyo": "Komachiyo",
+    "onimaru": "Onimaru"
+  },
+  "animationRevision": 3,
+  "revisionNotes": {
+    "method": "Pivô único. Poses-chave integrais, sem deformação de faixa, interpolação ou dissolução nos clipes revisados.",
+    "scope": {
+      "chouchou": [
+        "east"
+      ],
+      "hattori": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "suu": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "karoo": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "salome": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "komachiyo": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ],
+      "onimaru": [
+        "south",
+        "north",
+        "east",
+        "west"
+      ]
+    }
+  }
+}

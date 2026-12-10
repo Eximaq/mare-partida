@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js';
 const require=createRequire(import.meta.url),engine=require('../../world-battle.cjs');
-test('a migrated battle can pause without losing its monsters or HP',async()=>{
+test('a migrated battle pauses on controller change without losing its monsters or HP',async()=>{
  const b=engine.create('beach',{maxHP:200,maxEnergy:90},1000,()=>.5);b.auto=true;const before=structuredClone(b);let stored:any=null;const commands:string[]=[];
  const client={release(){},async query(sql:string,args:any[]=[]){commands.push(sql);
   if(sql.startsWith('SELECT id,account_id'))return {rows:[{id:'session',account_id:'account'}]};
   if(sql.startsWith('SELECT id FROM mare_game.accounts'))return {rowCount:1,rows:[{id:'account'}]};
   if(sql.includes('pg_try_advisory_xact_lock'))return {rows:[{locked:true}]};
-  // Short delays preserve auto for the same controller; this pause fixture
-  // must exceed the existing 120-second scheduling recovery window.
-  if(sql.startsWith('SELECT b.simulation'))return {rows:[{simulation:b,tick_at:new Date(1000),now:new Date(122000),control_epoch:1,epoch:1}]};
+  // The autonomous-hunt release preserves auto across scheduling gaps. A real
+  // controller change still pauses it, and is the condition exercised here.
+  if(sql.startsWith('SELECT b.simulation'))return {rows:[{simulation:b,tick_at:new Date(1000),now:new Date(122000),control_epoch:1,epoch:2}]};
   if(sql.startsWith('UPDATE mare_game.character_battles SET simulation=')){stored=JSON.parse(args[1]);return {rows:[]};}
   if(['BEGIN','COMMIT','ROLLBACK'].includes(sql)||sql.startsWith('SET LOCAL')||sql.startsWith('UPDATE mare_game.character_battles SET tick_at='))return {rows:[]};
   throw Error('Unexpected query: '+sql);
