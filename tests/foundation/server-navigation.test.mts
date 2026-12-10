@@ -88,3 +88,37 @@ test('a walkable start in a blocked grid-center cell can still join its neighbor
  assert.equal(fast.walkable(a.x,a.y),true);assert.equal(fast.grid[cell],0);
  const route=fast.path(a,b);assert.ok(route.length>1);assert.equal(JSON.stringify(route),JSON.stringify(original.path(a,b)));
 });
+
+// Real Alabasta patrol state: this healer reached a valid position whose cell
+// center and cardinal neighbors are blocked. The north-west node is reachable
+// from the actor's exact coordinates without crossing the corner.
+const alabastaCorner={x:546.035066485792,y:964.9987734729566};
+const alabastaLivingTarget={x:1373.211120993531,y:1013.1329075603685};
+for(const implementation of ['original','indexed'])test(`Alabasta ${implementation} navigation leaves the walkable corner through an exact clear segment`,()=>{
+ const nav=implementation==='original'?world.originalNavigation('alabasta'):world.navigation('alabasta');
+ const hero={...alabastaCorner,direction:'front'},goal={...alabastaLivingTarget};
+ assert.equal(nav.walkable(hero.x,hero.y),true);assert.equal(nav.walkable(goal.x,goal.y),true);
+ const origin=Math.floor(hero.y/nav.cell)*nav.cols+Math.floor(hero.x/nav.cell);
+ assert.equal(nav.grid[origin],0,'the actor is walkable even though its cell center is blocked');
+ assert.equal(nav.clear(hero,{x:536,y:952}),true,'a real collision-free exit exists');
+ const route=nav.path(hero,goal);assert.ok(route.length,'a living reachable target needs a route');
+ let previous={...hero};
+ for(const point of route){assert.equal(nav.clear(previous,point),true,'every segment must respect the full footprint');previous=point;}
+ for(let frame=0;route.length&&frame<2000;frame++){
+  const before={...hero};nav.follow(hero,route,160,.05);
+  assert.equal(nav.walkable(hero.x,hero.y),true);
+  assert.ok(Math.hypot(hero.x-before.x,hero.y-before.y)<=8+1e-7,'movement must use its normal speed budget');
+ }
+ assert.equal(route.length,0);assert.ok(Math.hypot(hero.x-goal.x,hero.y-goal.y)<.1);
+});
+
+test('automatic hunting keeps moving toward a living Alabasta target after the corner kill',()=>{
+ const stats=C.derive({classId:'healer',level:40,attributes:C.empty()},E.catalog.classes.healer,E.catalog.factions.pirate,{attack:0,defense:0,hp:0});
+ const b=E.create(null,stats,1000000,()=>.5),hero={...alabastaCorner,direction:'front'},nav=world.navigation('alabasta');
+ b.area='alabasta';b.auto=true;b.autoSkills=false;
+ b.mobs=[{id:'living-bananawani',spawnId:'alabasta-norte-1',type:'bananawani',source:'world',alive:true,returning:false,
+  ...alabastaLivingTarget,anchorX:alabastaLivingTarget.x,anchorY:alabastaLivingTarget.y,hp:6200,maxHP:6200,defense:0,evasion:0,reach:40,attack:0}];
+ for(let step=1;step<=24;step++)E.step(b,{stats,classId:'healer',factionId:'pirate',level:40,hero,nav,now:1000000+step*250,dt:.25,rng:()=>.5,shared:{actorId:'healer',owns:()=>false}});
+ assert.equal(b.auto,true);assert.equal(nav.walkable(hero.x,hero.y),true);
+ assert.ok(Math.hypot(hero.x-alabastaCorner.x,hero.y-alabastaCorner.y)>100,'auto hunt must not blacklist every target and remain still');
+});

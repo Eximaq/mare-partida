@@ -50,9 +50,11 @@ test('Every class yields finite usable combat attributes',()=>{
   assert.equal(Object.keys(classes).length,7);
   for(const id of Object.keys(classes))for(const value of Object.values(derived(make(id))))if(typeof value==='number')assert(Number.isFinite(value));
 });
-test('Elementalist INT 80 beats INT 20 in actual elemental damage formula',()=>{
-  const low=make('strategist'),high=make('strategist');low.attributes.intelligence=20;high.attributes.intelligence=80;
-  const a=derived(low),b=derived(high);assert.equal(b.elemental/a.elemental,(1+.004*(17+80)+.002*12)/(1+.004*(17+20)+.002*12));assert(model.damage(b,10,{type:'elemental',multiplier:2.4})>model.damage(a,10,{type:'elemental',multiplier:2.4}));
+test('Elementalist INT investments improve actual damage with diminishing returns',()=>{
+  const low=make('strategist',40),high=make('strategist',40),later=make('strategist',40);low.attributes.intelligence=20;high.attributes.intelligence=80;later.attributes.intelligence=140;
+  const a=derived(low),b=derived(high),c=derived(later);assert(b.elemental-a.elemental>c.elemental-b.elemental+1e-8);
+  assert(model.damage(b,10,{type:'elemental',multiplier:2.4})>model.damage(a,10,{type:'elemental',multiplier:2.4}));
+  assert(model.damage(c,10,{type:'elemental',multiplier:2.4})>model.damage(b,10,{type:'elemental',multiplier:2.4}));
 });
 test('Tank VIT improves HP and incoming damage without matching physical DPS scaling',()=>{
   const tank=make('cyborg'),high=make('cyborg'),sword=make('sword');high.attributes.vitality=50;sword.attributes.strength=50;

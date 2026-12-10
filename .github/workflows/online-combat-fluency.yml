@@ -58,6 +58,17 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Coerência de HP e energia de God Valley nas respostas autenticadas
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/god-valley-presentation.test.mts
+          tests/integration/server-god-valley-presentation.test.mts
+      - name: Migração de navegação preserva rotas, controle e retornos de boss
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/enies-lobby-migration.test.mts
+          tests/integration/server-navigation-origin-escape-migration.test.mts
+          tests/integration/server-good-valley-migration.test.mts
       - name: Contratos, poses e compatibilidade do combate
         run: >-
           node --import tsx --test --test-concurrency=1

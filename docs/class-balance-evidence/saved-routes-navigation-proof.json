@@ -1,0 +1,1406 @@
+{
+  "beforeWorldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+  "afterWorldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+  "mapsCompared": 45,
+  "savedRoutes": 93,
+  "allGeometryGridsCollisionAndMovementCodeIdentical": true,
+  "allSavedRouteReplaysExactlyPreserved": true,
+  "newRoutesUnchanged": 93,
+  "validations": [
+    {
+      "mapId": "lobby",
+      "start": {
+        "x": 1504,
+        "y": 1568
+      },
+      "requested": {
+        "x": 1504,
+        "y": 1568
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "lobby",
+      "start": {
+        "x": 1504,
+        "y": 1568
+      },
+      "requested": {
+        "x": 2520,
+        "y": 1496
+      },
+      "savedSegments": 3,
+      "frames": 66,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "hunt",
+      "start": {
+        "x": 1660,
+        "y": 1185
+      },
+      "requested": {
+        "x": 1660,
+        "y": 1185
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "hunt",
+      "start": {
+        "x": 1660,
+        "y": 1185
+      },
+      "requested": {
+        "x": 1649,
+        "y": 1320
+      },
+      "savedSegments": 1,
+      "frames": 9,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alabasta",
+      "start": {
+        "x": 1536,
+        "y": 1728
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1728
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alabasta",
+      "start": {
+        "x": 1536,
+        "y": 1728
+      },
+      "requested": {
+        "x": 1840,
+        "y": 1920
+      },
+      "savedSegments": 1,
+      "frames": 23,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-01",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 534,
+        "y": 2604
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-01",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 1068,
+        "y": 2190
+      },
+      "savedSegments": 4,
+      "frames": 43,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-02",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 534,
+        "y": 2604
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-02",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 1068,
+        "y": 2190
+      },
+      "savedSegments": 4,
+      "frames": 43,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-03",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 534,
+        "y": 2604
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-03",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 1068,
+        "y": 2190
+      },
+      "savedSegments": 4,
+      "frames": 43,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-04",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 534,
+        "y": 2604
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "skypiea-04",
+      "start": {
+        "x": 534,
+        "y": 2604
+      },
+      "requested": {
+        "x": 1068,
+        "y": 2190
+      },
+      "savedSegments": 4,
+      "frames": 43,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-01",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1536
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-01",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 36,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-02",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1536
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-02",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 36,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-03",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1536
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-03",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 36,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-04",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1536
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-04",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 36,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-05",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1536
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "alubarna-05",
+      "start": {
+        "x": 1536,
+        "y": 1536
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 36,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "impel-down",
+      "start": {
+        "x": 480,
+        "y": 736
+      },
+      "requested": {
+        "x": 480,
+        "y": 736
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "impel-down",
+      "start": {
+        "x": 480,
+        "y": 736
+      },
+      "requested": {
+        "x": 1744,
+        "y": 736
+      },
+      "savedSegments": 1,
+      "frames": 79,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "impel-down",
+      "start": {
+        "x": 480,
+        "y": 736
+      },
+      "requested": {
+        "x": 304,
+        "y": 736
+      },
+      "savedSegments": 1,
+      "frames": 11,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "good-valley",
+      "start": {
+        "x": 1920,
+        "y": 2672
+      },
+      "requested": {
+        "x": 1920,
+        "y": 2672
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "good-valley",
+      "start": {
+        "x": 1920,
+        "y": 2672
+      },
+      "requested": {
+        "x": 1920,
+        "y": 2784
+      },
+      "savedSegments": 1,
+      "frames": 7,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "embers",
+      "start": {
+        "x": 480,
+        "y": 1696
+      },
+      "requested": {
+        "x": 480,
+        "y": 1696
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "embers",
+      "start": {
+        "x": 480,
+        "y": 1696
+      },
+      "requested": {
+        "x": 288,
+        "y": 1696
+      },
+      "savedSegments": 1,
+      "frames": 12,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "orange",
+      "start": {
+        "x": 1536,
+        "y": 1712
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1712
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "orange",
+      "start": {
+        "x": 1536,
+        "y": 1712
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1984
+      },
+      "savedSegments": 1,
+      "frames": 17,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "conchas",
+      "start": {
+        "x": 1536,
+        "y": 1968
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1968
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "conchas",
+      "start": {
+        "x": 1536,
+        "y": 1968
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 9,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "dawn",
+      "start": {
+        "x": 1536,
+        "y": 1808
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1808
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "dawn",
+      "start": {
+        "x": 1536,
+        "y": 1808
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 19,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "rare",
+      "start": {
+        "x": 1504,
+        "y": 1952
+      },
+      "requested": {
+        "x": 1504,
+        "y": 1952
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "rare",
+      "start": {
+        "x": 1504,
+        "y": 1952
+      },
+      "requested": {
+        "x": 1504,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 10,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "syrup",
+      "start": {
+        "x": 1504,
+        "y": 1952
+      },
+      "requested": {
+        "x": 1504,
+        "y": 1952
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "syrup",
+      "start": {
+        "x": 1504,
+        "y": 1952
+      },
+      "requested": {
+        "x": 1504,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 10,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "baratie",
+      "start": {
+        "x": 1536,
+        "y": 1952
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1952
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "baratie",
+      "start": {
+        "x": 1536,
+        "y": 1952
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 10,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "arlong",
+      "start": {
+        "x": 1536,
+        "y": 2080
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2080
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "arlong",
+      "start": {
+        "x": 1536,
+        "y": 2080
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2208
+      },
+      "savedSegments": 1,
+      "frames": 8,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "loguetown",
+      "start": {
+        "x": 2048,
+        "y": 2736
+      },
+      "requested": {
+        "x": 2048,
+        "y": 2736
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "loguetown",
+      "start": {
+        "x": 2048,
+        "y": 2736
+      },
+      "requested": {
+        "x": 2048,
+        "y": 2856
+      },
+      "savedSegments": 1,
+      "frames": 8,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "quest-dungeons",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "quest-dungeons",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 640
+      },
+      "savedSegments": 1,
+      "frames": 74,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1280
+      },
+      "savedSegments": 1,
+      "frames": 34,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 848.62,
+        "y": 1145.64
+      },
+      "savedSegments": 1,
+      "frames": 61,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "arena-espadachins",
+      "start": {
+        "x": 1024,
+        "y": 1570
+      },
+      "requested": {
+        "x": 1024,
+        "y": 1570
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "arena-espadachins",
+      "start": {
+        "x": 1024,
+        "y": 1570
+      },
+      "requested": {
+        "x": 1024,
+        "y": 930
+      },
+      "savedSegments": 1,
+      "frames": 40,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "arena-espadachins",
+      "start": {
+        "x": 1024,
+        "y": 1570
+      },
+      "requested": {
+        "x": 1024,
+        "y": 630
+      },
+      "savedSegments": 1,
+      "frames": 59,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-01",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-01",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-02",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-02",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-03",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-03",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-04",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "thriller-bark-04",
+      "start": {
+        "x": 1896,
+        "y": 4822
+      },
+      "requested": {
+        "x": 1896,
+        "y": 4822
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-01",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-01",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-02",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-02",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-03",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-03",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-04",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "sabaody-04",
+      "start": {
+        "x": 2531,
+        "y": 2788
+      },
+      "requested": {
+        "x": 2531,
+        "y": 2788
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-01",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-01",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 18,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-02",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-02",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 18,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-03",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-03",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 18,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-04",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-04",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 18,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-05",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-05",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 18,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-06",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 1824
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "marineford-06",
+      "start": {
+        "x": 1536,
+        "y": 1824
+      },
+      "requested": {
+        "x": 1536,
+        "y": 2112
+      },
+      "savedSegments": 1,
+      "frames": 18,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-01",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-01",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-02",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-02",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-03",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-03",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-04",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-04",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-05",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    },
+    {
+      "mapId": "enies-lobby-05",
+      "start": {
+        "x": 1533,
+        "y": 4590
+      },
+      "requested": {
+        "x": 1533,
+        "y": 4590
+      },
+      "savedSegments": 1,
+      "frames": 1,
+      "exactReplayPreserved": true,
+      "newRouteUnchanged": true
+    }
+  ]
+}

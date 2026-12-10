@@ -17,7 +17,9 @@ const Policy=require('./combat-action-policy.js');
 const {potionCooldownMs,potionRecovery,automaticPotion}=require('./item-catalog.js');
 // Every PvP adapter uses this outgoing boundary; PvE retains monsterDamage.
 const pvpDamageScale=.25;
-const sources=['sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','equipment-sets.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','fruit-visuals.cjs','fruit-lower-visuals.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','projectile-visuals.cjs','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
+const classBalance=require('./combat-balance.js');
+const classSkill=(classId,index,c)=>classBalance.classSkill(catalog.classes[classId]?.skills[index],c);
+const sources=['combat-balance.js','sword-compendium.js','daily-sword-battle.cjs','daily-sword-boss-combat.js','daily-sword-boss-specials.json','attribute-rules.js','equipment-sets.js','forge-system.js','item-catalog.js','inventory-batch.js','combat-action-policy.js','zoan-art.js','akuma-system.js','akuma-passives.js','neko-system.js','ushi-system.js','ushi-rules.js','ushi-art-data.js','wolf-system.js','wolf-data.js','doru-system.js','doru-data.js','rank-c-system.js','rank-c-data.js','rank-c-expansion.js','rank-c-expansion-data.js','rank-b-system.js','rank-b-data.js','hoya-system.js','hoya-data.js','jiki-system.js','jiki-data.js','ryu-system.js','ryu-data.js','fruit-summon-runtime.cjs','fruit-lower-runtime.cjs','fruit-runtime.cjs','fruit-visuals.cjs','fruit-lower-visuals.cjs','rank-a-system.js','rank-a-data.js','rank-a-expansion.js','rank-s-system.js','rank-s-data.js','haki-system.js','haki-progression.js','dungeon-timing.cjs','dungeon-boss-art-data.js','cp9-monsters.js','thriller-monsters.js','cp9-sprites.js','thriller-sprites.js','enies-dungeon-art.js','sabaody-monsters.js','sabaody-sprites.js','sabaody-dungeon-art.js','marineford-monsters.js','prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','late-archipelago-map-data.js','late-archipelago-world.js','boss-dungeon-combat.js','prison-system.js','monster-game-catalog.js','boss-dungeon-system.js','hunt-system.js','archipelago.js','monster-behavior.js','monster-catalog.js','character-system.js','character-catalog.js','combat-vfx.js','combat-vfx-data.js','projectile-visuals.cjs','world-map-exports-data.js','loguetown-map-data.js','arlong-map-data.js','baratie-map-data.js','syrup-map-data.js','rare-animals-map-data.js','dawn-village-map-data.js','conchas-marine-map-data.js','orange-town-map-data.js','prototypes/maps/dawn/map-data.js','prototypes/maps/conchas/map-data.js','prototypes/maps/orange/map-data.js','prototypes/maps/rare/map-data.js','east-blue-modular-map-data.js','alabasta-desert-map-data.js','alubarna-city-map-data.js','boss-arena-map-data.js','marineford-map-data.js','skypiea-map-data.js','skypiea-world.js','world-battle.cjs','akainu-combat.js','weekly-admirals.js','weekly-boss-rules.cjs','weekly-boss-battle.cjs','party-battle.cjs','party-rules.cjs','talent-system.js','talent-combat.js','ultimate-system.js','talent-runtime.cjs'];
 const rulesHash=createHash('sha256').update(sources.map(f=>f+fs.readFileSync(path.join(__dirname,f),'utf8').replaceAll('\r\n','\n')).join('\0')).digest('hex');
 const balanceVersion=characters.monsterBalance.version;
 const previousCombatBalanceHash='79757120bb8b9c5c757f42e41634892bc295a9f141924d6617135aded0a13f53';
@@ -252,6 +254,8 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Class balance updates keep the live encounter, resources and cooldowns.
+ if(b.rulesHash==='e07bc3273bfb4b36015bf76d40a3b96bfaee8ead67fa4f29ae8aa2ea06d0a808'){b.rulesHash=rulesHash;return;}
  // The bounded God Valley visual history does not change this live ruleset.
  if(b.rulesHash==='8c1a00f0d5e307447845cd83ea6c2ff9c0a80826fe69426b6b9c49b54dc1e8d4'){b.rulesHash=rulesHash;return;}
  // The dungeon damage rule is applied at impact. Keep current encounters,
@@ -424,7 +428,7 @@ function hakiGame(b){
  return {has_haki_unlocked:b.haki.unlocked,haki:b.haki};
 }
 function resetHaki(b){hakiGame(b);b.hakiRuntime=H.start();fruits.reset(b);}
-function combatStats(b,c,rt){return require('./attribute-rules.js').finalize(fruits.stats(b,c,H.stats(talents.stats(b,c,rt),hakiGame(b),b.hakiRuntime)),c.baseStats?.hierarchyTier);}
+function combatStats(b,c,rt){const canonical=require('./attribute-rules.js').finalize(fruits.stats(b,c,H.stats(talents.stats(b,c,rt),hakiGame(b),b.hakiRuntime)),c.baseStats?.hierarchyTier);return classBalance.combatStats(canonical,c,b);}
 function hakiCast(b,c){return H.cast(hakiGame(b),b.hakiRuntime,c.hero,b.mobs,{alive:b.hp>0,inHunt:!!b.area,now:c.now,clear:(a,z)=>c.nav.projectileClear(a,z)});}
 function hakiToggle(b,id){return H.toggle(hakiGame(b),b.hakiRuntime,id,{alive:b.hp>0,inHunt:!!b.area});}
 function populate(b,now,rng,hero){
@@ -446,7 +450,15 @@ function event(b,type,data={}){const next={seq:++b.seq,type,...data};b.events.pu
 function face(a,p){const dx=p.x-a.x,dy=p.y-a.y;a.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';a.emberFacing={left:'west',right:'east',front:'south',back:'north'}[a.direction];}
 function move(a,goal,speed,dt,nav){const old={x:a.x,y:a.y},route=nav.path(a,goal);nav.follow(a,route,speed,dt);a.moving=distance(old,a)>.01?1:0;if(a.moving)face(a,{x:a.x+(a.x-old.x),y:a.y+(a.y-old.y)});}
 function target(b){return b.mobs.find(m=>m.id===b.targetId&&live(m));}
-function cancel(b){b.peerPoseFloor=b.seq;projectileVisuals.clear(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
+function resetBasicCadence(b){delete b.pvpBasicCadence;}
+function retainBasicCadence(b,c,stats,now){
+ const phase=b.pvpBasicCadence;if(!phase)return;
+ const m=target(b),f=b.fruit,e=f?.effects;
+ if(!classBalance.isPvp(c)||!b.auto||!b.area||b.hp<=0||b.skillJob||f?.job||e?.action||e?.dash||e?.jikiCharge||e?.genie||
+  c.manualPath?.length||c.hero.talentControl?.remaining>0||b.weeklyFrozenUntil>now||!m||m.id!==phase.targetId||
+  f?.id!==phase.fruitId||!!f?.transformed!==phase.transformed||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m))resetBasicCadence(b);
+}
+function cancel(b){resetBasicCadence(b);b.peerPoseFloor=b.seq;projectileVisuals.clear(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
 function changeArea(b,area,now,rng){cancel(b);resetHaki(b);delete b.prison;delete b.dungeon;b.talents=null;b.area=area;b.mobs=[];populate(b,now,rng);}
 function enterPrison(b,spec,stats,hero,{id=randomUUID(),stolen=0,missionRunId=b.prison?.missionRunId}={}){
  if(!prison.validFloor(spec.floor)||!Number.isFinite(spec.hp)||spec.hp<=0)throw Error('Invalid prison enemy');
@@ -490,14 +502,14 @@ function pendingWearIds(b){
  return new Set(activeWearActions(b).filter(action=>!confirmed.has(action.id)).flatMap(action=>action.ids));
 }
 function skill(b,index,c){
- const g=talents.game(b,c),stats=combatStats(b,c,c.runtime),s=catalog.classes[c.classId]?.skills[index],cost=U.selected(g)==='archmage'?0:(s?.cost||0)*(1-(stats.energyEfficiency||0)),m=target(b),self=['guard','heal','blessing'].includes(s?.type);
+ const g=talents.game(b,c),stats=combatStats(b,c,c.runtime),s=classSkill(c.classId,index,c),cost=U.selected(g)==='archmage'?0:(s?.cost||0)*(1-(stats.energyEfficiency||0)),m=target(b),self=['guard','heal','blessing'].includes(s?.type);
  if(b.pending||(b.actionLockUntil||0)>(c.now??0)||b.fruit?.effects.genie||b.fruit?.effects.jikiCharge||b.fruit?.transformed||!s||!b.area||b.hp<=0||c.hero.talentControl?.remaining>0||b.skillJob||b.cooldowns[index]>0||b.energy<cost)return false;
  const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(c.hero,a.hero)<=180&&c.nav.projectileClear(c.hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
  if(s.type==='heal'&&!ally&&b.hp>=stats.maxHP&&!(U.selected(g)==='eternalBlessing'&&(b.talents?.combatRemaining>0||m))||s.type==='blessing'&&b.blessing>0)return false;
  if(!self&&(!m||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m)))return false;
- b.energy-=cost;b.cooldowns[index]=attributes.classCooldown(s,stats,c.factionId);
+ resetBasicCadence(b);b.energy-=cost;b.cooldowns[index]=attributes.classCooldown(s,stats,c.factionId);
  const duration=Math.max(.2,1/stats.speed);if(m&&!self)face(c.hero,m);c.hero.moving=0;
- b.actionLockUntil=(c.now??0)+duration*1000;b.skillJob={index,targetId:m?.id??null,remaining:duration*.5,wear:self?null:startWear(c)};b.skillJob.attackSeq=event(b,'skill',{index,duration,id:m?.id,startedAt:c.now??0,direction:c.hero.direction});return true;
+ b.actionLockUntil=(c.now??0)+duration*1000;b.skillJob={index,targetId:m?.id??null,remaining:duration*.5,wear:self&&!(c.classId==='healer'&&!classBalance.isPvp(c)&&s.type==='heal'&&m)?null:startWear(c)};b.skillJob.attackSeq=event(b,'skill',{index,duration,id:m?.id,startedAt:c.now??0,direction:c.hero.direction});return true;
 }
 function autoSkill(b,c,g,m){
  const f=fruits.state(b,c),e=f.effects,rt=fruits.decode(f.advanced),time=c.now/1000,jobs=[...(rt?.jobs||[]),...(rt?.expansion?.jobs||[]),...(rt?.rankS?.jobs||[])],active={};
@@ -509,12 +521,12 @@ function autoSkill(b,c,g,m){
  const allies=(c.allies||[]).filter(a=>a.b.hp>0).map(a=>({x:a.hero.x,y:a.hero.y,hp:a.b.hp,maxHP:a.stats.maxHP,alive:true}));
  active.holyShield=(b.talents?.ultimate?.holyHP||0)>0;
  const state={hp:b.hp,maxHP:c.stats.maxHP,hero:c.hero,target:m,enemies:b.mobs,allies,active,controlled:c.hero.talentControl?.remaining>0,healThreshold:c.preferences?.healThreshold,foodAvailable:b.mobs.some(v=>!v.alive&&!v.fruitConsumed&&v.corpseUntil>c.now),clear:(a,z)=>c.nav.projectileClear(a,z)};
- const candidates=catalog.classes[c.classId].skills.map((s,index)=>({source:'class',index,meta:{shape:s.type==='area'?'circle':null,radius:125,minTargets:s.type==='area'?2:1,hybrid:s.type==='heal'&&U.selected(g)==='eternalBlessing',kind:s.type==='heal'?'heal':s.type==='guard'?'protection':s.type==='blessing'?'buff':'damage',range:c.stats.range,active:['guard','blessing'].includes(s.type)?'classProtection':null},ready:b.cooldowns[index]<=0&&b.energy>=(U.selected(g)==='archmage'?0:(s.cost||0)*(1-(c.stats.energyEfficiency||0)))}));
+ const candidates=catalog.classes[c.classId].skills.map((_,index)=>classSkill(c.classId,index,c)).map((s,index)=>({source:'class',index,meta:{shape:s.type==='area'?'circle':null,radius:125,minTargets:s.type==='area'&&!classBalance.isPvp(c)?2:1,hybrid:s.type==='heal'&&U.selected(g)==='eternalBlessing',kind:s.type==='heal'?'heal':s.type==='guard'?'protection':s.type==='blessing'?'buff':'damage',range:c.stats.range,active:['guard','blessing'].includes(s.type)?'classProtection':null},ready:b.cooldowns[index]<=0&&b.energy>=(U.selected(g)==='archmage'?0:(s.cost||0)*(1-(c.stats.energyEfficiency||0)))}));
  state.active.classProtection=b.guard>0||b.blessing>0;
  for(const s of fruits.A.activeSkills(f.id)){const cd=fruits.R.has(f.id)?fruits.R.cooldownKey(f.id,s.key,rt,time):fruits.A.cooldownKey(f.id,s.key),meta=Policy.fruitMeta(f.id,s.key);if(f.id==='akuma_ope_ope'&&s.key==='1'&&active.room)Object.assign(meta,{kind:'damage',active:null});const current=fruits.R.has(f.id)?fruits.R.skill(f.id,s.key,rt,time):s,free=f.id===globalThis.MareRankC.rules.mato.id&&s.key==='1'&&globalThis.MareRankC.marked(m,c.now)&&m?.matoCharges>0;candidates.push({source:'fruit',key:s.key,meta,ready:(free||(f.cooldowns[cd]||0)<=c.now)&&b.energy>=(free?0:current?.cost||0)});}
  for(const item of Policy.choose(candidates,state)){
   if(item.source==='class'){if(skill(b,item.index,{...c,automatic:true,beginActionWear:()=>startWear(c)}))return true;}
-  else if(fruits.cast(b,item.key,{...c,automatic:true,recordPose:pose=>event(b,'fruitPose',pose)}))return true;
+  else if(fruits.cast(b,item.key,{...c,automatic:true,recordPose:pose=>event(b,'fruitPose',pose)})){resetBasicCadence(b);return true;}
  }
  return false;
 }
@@ -534,7 +546,16 @@ function step(b,c){
  const {hero,nav,classId}=c,kills=[],talentSteals=[];let potionsUsed=0,manaPotionsUsed=0,rt=talents.load(b),stats=combatStats(b,c,rt),g=talents.game(b,c);
  b.metrics??={seconds:0,damage:0};b.metrics.seconds=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.seconds+c.dt);
  const enemies=()=>b.mobs.filter(live);
- function heal(amount,ignoreEfficiency=false,reason='skill'){if(b.hp<=0)return;const before=b.hp;b.hp=Math.min(stats.maxHP,b.hp+amount*(ignoreEfficiency?1:1+(stats.healingReceivedPercent||0)));if(b.hp>before)c.pvp?.healed?.(b.hp-before,{reason});if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount,effective:b.hp-before,stats,hero,enemies:enemies(),clear}));}
+ function heal(amount,ignoreEfficiency=false,reason='skill',options={}){
+  if(b.hp<=0)return;
+  const {nominalAmount=amount,...recoveryOptions}=options;
+  // Received-healing efficiency changes recovered HP, not the nominal budget
+  // consumed by overheal talents. Both amounts still obey the mode limits.
+  const nominal=classBalance.healingAmount(nominalAmount,c,stats,{kind:reason,...recoveryOptions,ignoreEfficiency:true});
+  const received=classBalance.healingAmount(amount,c,stats,{kind:reason,ignoreEfficiency,...recoveryOptions});
+  const before=b.hp;b.hp=Math.min(stats.maxHP,b.hp+received);if(b.hp>before)c.pvp?.healed?.(b.hp-before,{reason});
+  if(b.area&&(rt.combatRemaining>0||target(b)))actions(U.heal(g,rt.ultimate,{amount:nominal,effective:b.hp-before,stats,hero,enemies:enemies(),clear}));
+ }
  const rng=()=>{const n=c.rng();if(!Number.isFinite(n)||n<0||n>=1)throw new RangeError('Invalid RNG');return n;};
  const clear=(a,z)=>nav.projectileClear(a,z);
  const kill=(m,now)=>{
@@ -549,6 +570,7 @@ function step(b,c){
   kills.push({id:m.id,area:b.area,monster:structuredClone(m),reward:hunt.rewards(b.area,m,c.level||1,rng())});event(b,'kill',{id:m.id});
  };
  function land(m,raw,now,slow=0,wear=null,physical,visual){
+  if(classBalance.isPvp(c))slow=Math.min(slow,classBalance.rules.pvpSlowSeconds);
   if(!live(m)||m.hp<=0||m.isUntargetable||m.isInvulnerable||b.hp<=0||!Number.isFinite(raw)||raw<=0)return 0;H.touch(hakiGame(b),b.hakiRuntime);
   const reflectedDamage=c.pvp&&visual?.source==='reflection'?raw:0;
   if(m.rankSFreezeUntil>now/1000){raw+=m.rankSFreezePower||0;m.rankSFreezeUntil=0;m.rankAStunUntil=0;m.rankSIceSlowUntil=now/1000+3;m.rankSIceHeavyAttackUntil=now/1000+3;}
@@ -571,7 +593,7 @@ function step(b,c){
   if(stats.fruitLifesteal||b.fruit?.effects.wolfUntil>now/1000)b.hp=Math.min(stats.maxHP,b.hp+amount*((stats.fruitLifesteal||0)+(b.fruit.effects.wolfUntil>now/1000?globalThis.MareWolf.rules.lifesteal:0)));
   b.metrics.damage=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.damage+amount);event(b,'damage',{...impact,amount,hpBefore,hpAfter:m.hp});if(m.hp<=0)kill(m,now);return amount;
  }
- function contact(passive,m){if(passive.heal>0)heal(passive.heal);if(passive.gold>0)talentSteals.push({spawnId:m.id,amount:passive.gold});}
+ function contact(passive,m){if(passive.heal>0)heal(passive.heal,false,'lifesteal');if(passive.gold>0)talentSteals.push({spawnId:m.id,amount:passive.gold});}
  function actions(list){
   for(const action of list){
    if(action.delay>0){rt.ultimate.delayed.push(action);continue;}
@@ -593,19 +615,19 @@ function step(b,c){
   if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))b.projectiles.push(vfx.projectile('gunner',m,other.id,{damage:offensiveDamage*.5,secondary:true,origin:{x:m.x,y:m.y}}));
  }
  function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null,attackSeq,skillIndex){
-  if(!live(m)||b.hp<=0||distance(hero,m)>stats.range+(area?125:1)||!clear(hero,m))return;
+  if(!live(m)||b.hp<=0||distance(hero,m)>stats.range+(area?125:1+classBalance.impactTolerance(c))||!clear(hero,m))return;
   H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);if(b.hakiRuntime.active==='observation')b.hakiRuntime.eyeFX=.25;
-  const visual={attackSeq,skillIndex,source:basic?'basic':'class'};
-  if(damageType==='physical'&&!globalThis.MareRankC.marked(m,now)&&rng()>=characters.hitChance(stats.accuracy,m.evasion)){event(b,'miss',{id:m.id,at:now,...visual});return;}
-  const magic=damageType==='elemental',prepared=TC.beforeHit(g,rt,{target:m,hero,stats,basic,magic,area:area||(basic&&U.selected(g)==='titan'),critical:rng()<stats.crit});
+  const visual={attackSeq,skillIndex,source:basic?'basic':'class'},attackStats=classBalance.classAttackStats(stats,c,b);
+  if((damageType==='physical'||classBalance.isPvp(c))&&!globalThis.MareRankC.marked(m,now)&&rng()>=characters.hitChance(stats.accuracy,m.evasion)){event(b,'miss',{id:m.id,at:now,...visual});return;}
+  const magic=damageType==='elemental',prepared=TC.beforeHit(g,rt,{target:m,hero,stats:attackStats,basic,magic,area:area||(basic&&U.selected(g)==='titan'),critical:rng()<stats.crit});
   const normalArmor=(magic?(m.magicDefense??m.defense):m.defense)*(m.hakiDebuff>0?.85:1);if(normalArmor>0)prepared.armor*=fruits.armor(m,magic,now/1000)/normalArmor;const basicMultiplier=basic?fruits.basicMultiplier(b):1;
-  const amount=prepared.trueAmount==null?characters.damage(prepared.critMultiplier?{...stats,critMultiplier:prepared.critMultiplier}:stats,prepared.armor,{type:damageType,multiplier:multiplier*prepared.multiplier*basicMultiplier,variance:.9+rng()*.22,critical:prepared.critical}):prepared.trueAmount*basicMultiplier;
-  const finalAmount=basic?amount:amount*(1+(c.skillBonus||0));
+  const amount=prepared.trueAmount==null?characters.damage(prepared.critMultiplier?{...attackStats,critMultiplier:prepared.critMultiplier}:attackStats,prepared.armor,{type:damageType,multiplier:multiplier*prepared.multiplier*basicMultiplier,variance:.9+rng()*.22,critical:prepared.critical,armorCoefficient:classBalance.isPvp(c)?classBalance.rules.pvpArmorCoefficient:undefined}):prepared.trueAmount*basicMultiplier;
+  const finalAmount=classBalance.classDamage(basic?amount:amount*(1+(c.skillBonus||0)),c,visual.source,b);
   const projectile=!b.fruit?.transformed&&['gunner','cyborg','strategist','healer'].includes(classId),meta={stats,basic,magic,wear,critical:prepared.critical,visual:{...visual,critical:prepared.critical},projectile:projectile||U.selected(g)==='spatial'};
   if(projectile){const kind=classId==='strategist'?'mage':classId;b.projectiles.push(vfx.projectile(kind,hero,m.id,{damage:finalAmount,slow,contact:meta}));event(b,'projectile',{id:m.id,kind,x:hero.x,y:hero.y,at:now,...visual});}
   else landed(m,finalAmount,slow,meta);
  }
- function die(){b.peerPoseFloor=b.seq;b.autoRoute=null;resetHaki(b);b.hp=0;b.respawn=c.pvp?.respawnSeconds??4.1;b.actionLockUntil=0;fruits.reset(b);b.pending=null;b.projectiles=[];b.skillJob=null;rt=TC.create();if(c.manualPath)c.manualPath.length=0;if(!c.shared)for(const other of enemies())behavior.disengage(other);event(b,'death');}
+ function die(){resetBasicCadence(b);b.peerPoseFloor=b.seq;b.autoRoute=null;resetHaki(b);b.hp=0;b.respawn=c.pvp?.respawnSeconds??4.1;b.actionLockUntil=0;fruits.reset(b);b.pending=null;b.projectiles=[];b.skillJob=null;rt=TC.create();if(c.manualPath)c.manualPath.length=0;if(!c.shared)for(const other of enemies())behavior.disengage(other);event(b,'death');}
  function damage(m,multiplier=1,warning,pvpAmount){
   if(warning?.groundTrap&&b.fruit?.id==='akuma_tori_albatroz'&&b.fruit.transformed&&b.fruit.effects.altitudeUntil>now/1000||b.fruit?.id==='akuma_bomu_bomu'&&warning?.damageType==='explosion')return;const physical=warning?.physical??(m.type!=='spirit'&&warning?.damageType!=='magma'&&warning?.elemental!==true);
   if(b.hp<=0)return;
@@ -640,12 +662,13 @@ function step(b,c){
  let left=c.dt,now=c.now-c.dt*1000;
  for(const impact of c.pvp?.impacts||[])if(Number.isFinite(impact.amount)&&impact.amount>0)damage(impact.source,1,{physical:impact.physical},impact.amount);
  while(left>1e-9){const dt=Math.min(.05,left);left-=dt;now+=dt*1000;H.tick(hakiGame(b),b.hakiRuntime,dt,{alive:b.hp>0,inHunt:!!b.area});stats=combatStats(b,{...c,now},rt);b.hp=Math.min(b.hp,stats.maxHP);b.energy=Math.min(b.energy,stats.maxEnergy);
+  retainBasicCadence(b,c,stats,now);
   fruits.tick(b,{...c,stats,now},dt,{hit:(m,amount,wear)=>land(m,amount*(1+(c.skillBonus||0)),now,0,wear,undefined,{source:'fruit',fruitId:b.fruit?.id}),heal:(amount)=>heal(amount,true,'fruit'),passiveHeal:amount=>c.pvp?.healed?.(amount,{reason:'regen'}),effect:data=>event(b,'fruit',{at:now,...data})});
   actions(TC.tick(rt,dt,c.pvp?.talentTargets?c.pvp.talentTargets(enemies()):c.shared?enemies().filter(c.shared.owns):enemies()));
   if(b.hp>0)actions(U.tick(g,rt.ultimate,dt,{hero,stats,inCombat:!!b.area&&(rt.combatRemaining>0||!!target(b)),inHunt:!!b.area,enemies:enemies(),clear,move:(m,dx,dy)=>{const p={x:m.x+dx,y:m.y+dy},n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=1;i<=n;i++)if(!nav.walkable(m.x+dx*i/n,m.y+dy*i/n))return;if(clear(m,p))Object.assign(m,p);}}));
   b.cooldowns=b.cooldowns.map(n=>Math.max(0,n-dt));b.guard=Math.max(0,b.guard-dt);b.blessing=Math.max(0,b.blessing-dt);b.attackClock=Math.max(0,b.attackClock-dt);
   if(b.hp<=0){b.respawn=Math.max(0,b.respawn-dt);if(b.respawn<=1e-8){b.respawn=0;b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(c.shared){Object.assign(hero,nav.map.spawn);}else if(b.prison){const m=b.mobs[0],auto=b.auto;enterPrison(b,b.prison.spec,stats,hero,{id:m.id,stolen:m.talentStolen||0});b.auto=auto;rt=talents.load(b);}else if(b.dungeon){const m=b.mobs[0],auto=b.auto;enterDungeon(b,b.dungeon.id,b.dungeon.record,stats,hero,{stolen:m?.talentStolen||0});b.auto=auto;rt=talents.load(b);}else Object.assign(hero,nav.map.spawn);b.targetId=null;event(b,'respawn');}}
-  else{heal(dt*((stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0)),false,'regen');heal(dt*(stats.vitalityHealthRegen||0),true,'regen');b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);}
+  else{const flat=(stats.healthRegen||0)-(stats.vitalityHealthRegen||0)+(b.area?0:1.9)+(b.blessing>0?stats.regenBuff:0);const regeneration=dt*(flat*(1+(stats.healingReceivedPercent||0))+(stats.vitalityHealthRegen||0)),nominalAmount=dt*(flat+(stats.vitalityHealthRegen||0));heal(regeneration,true,'regen',{dt,nominalAmount});b.energy=Math.min(stats.maxEnergy,b.energy+dt*stats.energyRegen);}
   if(!c.shared)populate(b,now,rng,hero);
   if(!(b.weeklyFrozenUntil>now)&&!b.pending&&!b.skillJob&&(b.actionLockUntil||0)<=now&&!b.fruit?.job&&!b.fruit?.effects.genie&&!b.fruit?.effects.action&&!b.fruit?.effects.dash&&c.manualPath?.length&&b.hp>0&&now>=(c.manualStart||0))nav.follow(hero,c.manualPath,stats.moveSpeed,Math.min(dt,(now-(c.manualStart||0))/1000));
   const fruitBusy=!!(b.fruit?.job||b.fruit?.effects.action||b.fruit?.effects.dash||b.fruit?.effects.jikiCharge||b.fruit?.effects.genie);if(fruitBusy){b.pending=null;b.skillJob=null;}
@@ -679,22 +702,30 @@ function step(b,c){
     if(hero.moving)face(hero,{x:hero.x*2-previous.x,y:hero.y*2-previous.y});
     else{b.autoRoute=null;b.unreachableUntil??={};for(const id of Object.keys(b.unreachableUntil))if(b.unreachableUntil[id]<=now)delete b.unreachableUntil[id];b.unreachableUntil[m.id]=now+5000;b.targetId=null;m=null;}
    }
-   else if(m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<stats.range*.45){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
+   else if(m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<classBalance.kiteDistance(stats,m,c)){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
    if(m&&!actionLocked&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){
-    const duration=attributes.basicAttackInterval(stats.speed);b.nextBasicAt=now+1000/attributes.maxBasicAttacks;face(hero,m);const clip=b.fruit?.transformed?zoan.attackTiming(b.fruit.id,hero.direction):null,ratio=clip?(clip.hitFrameRatio??(clip.impact_frame??Math.floor(clip.frames*.45))/clip.frames):.5;b.pending={targetId:m.id,remaining:duration*ratio,wear:startWear(c)};b.actionLockUntil=now+duration*1000;hero.moving=0;b.attackClock=duration;b.pending.attackSeq=event(b,'attack',{id:m.id,duration,startedAt:now,direction:hero.direction,impactRatio:ratio});
+    const duration=attributes.basicAttackInterval(stats.speed),pvp=classBalance.isPvp(c),readyAt=b.pvpBasicCadence?.readyAt;
+    // Preserve at most the last substep's remainder for uninterrupted PvP
+    // basics. nextBasicAt still enforces 500 ms between actual starts.
+    const carry=pvp&&Number.isFinite(readyAt)?Math.min(dt*1000,Math.max(0,now-readyAt)):0,startedAt=now-carry;
+    if(pvp)b.pvpBasicCadence={readyAt:startedAt+duration*1000,targetId:m.id,fruitId:b.fruit?.id,transformed:!!b.fruit?.transformed};
+    b.nextBasicAt=now+1000/attributes.maxBasicAttacks;face(hero,m);const clip=b.fruit?.transformed?zoan.attackTiming(b.fruit.id,hero.direction):null,ratio=clip?(clip.hitFrameRatio??(clip.impact_frame??Math.floor(clip.frames*.45))/clip.frames):.5;b.pending={targetId:m.id,remaining:duration*ratio-carry/1000,wear:startWear(c)};b.actionLockUntil=startedAt+duration*1000;hero.moving=0;b.attackClock=duration-carry/1000;b.pending.attackSeq=event(b,'attack',{id:m.id,duration,startedAt,direction:hero.direction,impactRatio:ratio});
    }
   }
   if(b.pending){b.pending.remaining-=dt;if(b.pending.remaining<=0){const p=b.pending;b.pending=null;const t=b.mobs.find(m=>m.id===p.targetId);
-   if(live(t)&&b.hp>0&&distance(hero,t)<=stats.range+1&&clear(hero,t)){
+   if(live(t)&&b.hp>0&&distance(hero,t)<=stats.range+1+classBalance.impactTolerance(c)&&clear(hero,t)){
     hit(t,1,type,now,false,0,true,p.wear,p.attackSeq);
    }
   }}
   if(b.skillJob)b.skillJob.remaining=(b.skillJob.remaining||0)-dt;
-  if(b.skillJob&&b.skillJob.remaining<=0&&b.hp>0){const job=b.skillJob;b.skillJob=null;const s=catalog.classes[classId].skills[job.index],t=b.mobs.find(m=>m.id===job.targetId);
-   if(s.type==='guard'){b.guard=7;heal(Math.round(stats.maxHP*(classId==='cyborg'?.12:.18)+stats.healing*.25));}
+  if(b.skillJob&&b.skillJob.remaining<=0&&b.hp>0){const job=b.skillJob;b.skillJob=null;const s=classSkill(classId,job.index,c),t=b.mobs.find(m=>m.id===job.targetId);
+   if(s.type==='guard'){b.guard=7;heal(Math.round(stats.maxHP*(classId==='cyborg'?.12:.18)+stats.healing*.25),false,'skill',{kind:'guard'});}
    if(s.type==='heal'){
     const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(hero,a.hero)<=180&&clear(hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
-    if(ally&&ally.b.hp/ally.stats.maxHP<b.hp/stats.maxHP)ally.b.hp=Math.min(ally.stats.maxHP,ally.b.hp+stats.healing);else heal(stats.healing);
+    const amount=classBalance.restoration(stats,c);
+    if(ally&&ally.b.hp/ally.stats.maxHP<b.hp/stats.maxHP){const before=ally.b.hp;ally.b.hp=Math.min(ally.stats.maxHP,ally.b.hp+classBalance.healingAmount(amount,c,ally.stats,{kind:'class-heal'}));if(ally.b.hp>before)c.pvp?.healed?.(ally.b.hp-before,{reason:'skill',targetId:ally.id});}
+    else heal(amount,false,'skill',{kind:'class-heal'});
+    if(classId==='healer'&&!classBalance.isPvp(c)&&live(t))hit(t,classBalance.rules.healerPveStrike,'elemental',now,false,0,false,job.wear,job.attackSeq,job.index);
    }
    if(s.type==='blessing'){b.guard=8;b.blessing=8;}
    if(s.type==='strike')hit(t,s.multiplier,s.damageType||type,now,false,0,false,job.wear,job.attackSeq,job.index);
@@ -770,4 +801,5 @@ function step(b,c){
  }
  talents.save(b,rt);return {kills,hero,potionsUsed,manaPotionsUsed,talentSteals};
 }
-module.exports={applyBattlePotion,pendingWearIds,balanceVersion,previousBalanceHash,previousHuntProgressionHash,populate,fruitCast:(b,key,c)=>fruits.cast(b,key,{...c,stats:combatStats(b,c),beginActionWear:()=>startWear(c),recordPose:pose=>event(b,'fruitPose',pose)}),fruitTransform:fruits.transform,resetFruit:fruits.reset,hakiGame,resetHaki,hakiCast,hakiToggle,combatStats,enterDungeon,enterPrison,prisonCatalog,worldMonsterCatalog,create,step,skill,cancel,changeArea,upgradeBalance,upgradeHuntProfiles,reanchorSkypieaMobs,reanchorLoguetownMobs,reanchorArlongMobs,reanchorBaratieMobs,reanchorSyrupMobs,reanchorRareMobs,reanchorDawnMobs,reanchorConchasMobs,reanchorOrangeMobs,reanchorAlabastaMobs,reanchorAlubarnaMobs,reanchorMarinefordMobs,disengage:behavior.disengage,rulesHash,catalog,hunt,talentStats:talents.stats};
+function fruitCast(b,key,c){const accepted=fruits.cast(b,key,{...c,stats:combatStats(b,c),beginActionWear:()=>startWear(c),recordPose:pose=>event(b,'fruitPose',pose)});if(accepted)resetBasicCadence(b);return accepted;}
+module.exports={applyBattlePotion,pendingWearIds,balanceVersion,previousBalanceHash,previousHuntProgressionHash,populate,fruitCast,fruitTransform:fruits.transform,resetFruit:fruits.reset,hakiGame,resetHaki,hakiCast,hakiToggle,combatStats,enterDungeon,enterPrison,prisonCatalog,worldMonsterCatalog,create,step,skill,cancel,changeArea,upgradeBalance,upgradeHuntProfiles,reanchorSkypieaMobs,reanchorLoguetownMobs,reanchorArlongMobs,reanchorBaratieMobs,reanchorSyrupMobs,reanchorRareMobs,reanchorDawnMobs,reanchorConchasMobs,reanchorOrangeMobs,reanchorAlabastaMobs,reanchorAlubarnaMobs,reanchorMarinefordMobs,disengage:behavior.disengage,rulesHash,catalog,hunt,talentStats:talents.stats};

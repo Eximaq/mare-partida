@@ -1,0 +1,41 @@
+{
+  "beforeSourceSha": "35cf15f7a7474b8e676c963a35f9e8e5e4a4fca9f75bd4a2d5c13812c4647566",
+  "afterSourceSha": "c8546b2c354ead464b5f710398c8aa6976ee837e9b81263295b177146fddefc1",
+  "beforeRulesHash": "02d2af22e2a8ca570e3265371693a0a11bd8b3fe7656400514d8425af777bb33",
+  "afterRulesHash": "08bf124a8e04f95db93079cfce23605f5f723f8cd5400acd9e230b33973bb806",
+  "comparedRuns": 28,
+  "virtualSecondsPerSide": 16800,
+  "seeds": [
+    324700,
+    332619
+  ],
+  "level": 40,
+  "areas": [
+    "alabasta",
+    "loguetown"
+  ],
+  "fieldsPerRow": 37,
+  "allFieldsExactlyEqual": true,
+  "differenceCount": 0,
+  "differences": [],
+  "sortedRowsShaBefore": "ff88e5160407b639738e10ca8c0814941a4189abee1576d8e0557e0ff729a839",
+  "sortedRowsShaAfter": "ff88e5160407b639738e10ca8c0814941a4189abee1576d8e0557e0ff729a839",
+  "originalConfirmationRuns": 140,
+  "beforeExactlyMatchesOriginalSubset": true,
+  "pvePolicyUnchanged": true,
+  "changedFilesBetweenSides": [
+    {
+      "file": "character-system.js",
+      "before": "d35d5e969982a7e17c06f41d49429913df1abf9d3158f007a8b9d8119b8e30ef",
+      "after": "ed01920db1d13a919e8b00eefcbd5bbcf124aeefbdc8ab2e6c9dc366b0a4ec90"
+    },
+    {
+      "file": "world-battle.cjs",
+      "before": "35cf15f7a7474b8e676c963a35f9e8e5e4a4fca9f75bd4a2d5c13812c4647566",
+      "after": "c8546b2c354ead464b5f710398c8aa6976ee837e9b81263295b177146fddefc1"
+    }
+  ],
+  "changedDuringBefore": [],
+  "changedDuringAfter": [],
+  "scope": "Exact equality on all persisted PvE row fields in 28 paired real-engine simulations. This is a regression equivalence check, not a new 140-run balance estimate."
+}
