@@ -85,6 +85,7 @@
     else if(e.kind==='beta-burst')paint(root.MareRankB?.drawBurst(c,e,age));
     else if(e.kind==='bomu-impact')paint(root.MareRankCExpansion?.drawEffect(c,e.key==='1'?'breath':'bomb',e.x,e.y-24,age,{width:e.key==='1'?96:256,mode:'impact',mirror:e.key==='1'}));
     else if(e.kind==='jiki-impact')paint(root.MareJiki?.draw(c,e.projectile==='mass'?'blast':'rocket',e.x,e.y,age,{width:e.projectile==='mass'?320:96,phase:e.projectile==='mass'?'once':'impact',angle:e.projectile==='rocket'?(e.angle||0)+Math.PI/4:0}));
+    else if(e.kind==='neko-slash'){const hit=target(e)||e;paint(root.MareZoanArt?.drawRework(c,'leopard',hit.x,hit.y-32,age/1000,{index:Math.floor(e.started*6)}));}
    }
   }
   const genie=effects.genie;

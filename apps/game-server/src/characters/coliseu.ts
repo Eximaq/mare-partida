@@ -105,8 +105,8 @@ export async function chooseColiseuHall(self:any,loadPage:(offset:number,limit:n
 }
 async function loadCandidates(c:PoolClient,rows:any[]){
  const candidates:any[]=[];
- for(let n=0;n<rows.length;n+=4){
-  const group=rows.slice(n,n+4),loaded=await readPublicProfileInputsBatch(c,group.map(r=>r.id));
+ for(let n=0;n<rows.length;n+=32){
+  const group=rows.slice(n,n+32),loaded=await readPublicProfileInputsBatch(c,group.map(r=>r.id));
   for(const row of group){const fighter=frozenFighter(row,loaded.get(row.id),row.points);if(fighter)candidates.push({...fighter.public,accountId:row.account_id,fighter});}
  }
  return candidates;

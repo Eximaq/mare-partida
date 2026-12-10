@@ -2,21 +2,37 @@
 ((root)=>{
  const protectedKinds=new Set(['visual-completo','pearl-box','epic-equipment-box','haki-fragment','akuma-fragment','weapon-fragment','sword-collection','xp-boost','drop-boost','change-class','change-faction','commander-coin','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material']);
  const quantity=item=>item?.quantity??item?.qty??1;
- const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material']);
+ const consumableKinds=new Set(['pearl-box','xp-boost','drop-boost','change-class','change-faction','haki-book','commander-coin','reset-talents','reset-attributes','forge-booster','forge-transfer','berry-box','equipment-box','poneglyph','guardian-material','akuma-fragment']);
  const stackLimit=99999;
  const maxSaleItems=50;
- const stackLimitFor=def=>Number.isSafeInteger(def?.stackLimit)&&def.stackLimit>0?Math.min(def.stackLimit,stackLimit):stackLimit;
+ const isAkumaFragment=def=>def?.kind==='akuma-fragment';
+ const stackLimitFor=def=>isAkumaFragment(def)?9999:Number.isSafeInteger(def?.stackLimit)&&def.stackLimit>0?Math.min(def.stackLimit,stackLimit):stackLimit;
  const isStackable=def=>consumableKinds.has(def?.kind);
+ function withQuantity(item,count,fragment){
+  const {quantity:legacyQuantity,qty:oldQuantity,...traits}=item;
+  return {...traits,...(fragment?{quantity:count}:{qty:count})};
+ }
+ function mergeStack(keep,other,count,def){
+  const origin=keep.origin===other.origin?keep.origin:def.kind==='pearl-box'?'Impel Down':'Origens variadas';
+  const sources=isAkumaFragment(def)?[...new Set([...(keep.sources||[]),...(other.sources||[])])].slice(-9):null;
+  // Item metadata keeps a bounded source history; authoritative reward receipts remain in the ledger.
+  return {...withQuantity(keep,count,isAkumaFragment(def)),...(origin?{origin}:{}),...(sources?.length?{sources}:{})};
+ }
  function stackKey(item,defs){
   const def=defs[item.def];
   if(!isStackable(def))return null;
   const {id,origin,obtainedAt,qty,quantity,rarity,...traits}=item;
+  if(isAkumaFragment(def)){
+   if(item.locked||item.reserved||item.qty!==undefined||item.materialId!==def.materialId||item.rank!==def.rank||!Number.isSafeInteger(quantity)||quantity<1||quantity>stackLimitFor(def))return null;
+   delete traits.sources;
+  }
   return JSON.stringify({...Object.fromEntries(Object.entries(traits).sort(([a],[b])=>a.localeCompare(b))),rarity:rarity??def.rarity});
  }
  function canArrange(item,defs,reserved=new Set()){
+  const fragment=isAkumaFragment(defs[item?.def]);
   return !!item&&isStackable(defs[item.def])&&!item.locked&&!item.reserved&&!reserved.has(item.id)&&
-   !item.binding&&!item.boundToCharacter&&!item.receiptId&&!item.boundToAccount&&item.origin!=='Pacote de Apoiador'&&
-   item.quantity===undefined&&Number.isSafeInteger(quantity(item))&&quantity(item)>0&&quantity(item)<=stackLimitFor(defs[item.def]);
+   (fragment||!item.binding&&!item.boundToCharacter)&&!item.receiptId&&!item.boundToAccount&&(fragment||item.origin!=='Pacote de Apoiador')&&
+   (fragment?stackKey(item,defs)!==null:item.quantity===undefined)&&Number.isSafeInteger(quantity(item))&&quantity(item)>0&&quantity(item)<=stackLimitFor(defs[item.def]);
  }
  function restack(inventory,defs,id,count,newId,reserved,capacity,targetId){
   const source=inventory.find(i=>i.id===id);
@@ -24,15 +40,15 @@
   if(count){
    if(!Number.isSafeInteger(capacity)||inventory.length>=capacity||!newId?.startsWith('split:')||inventory.some(i=>i.id===newId))return null;
    const next=inventory.slice(),pos=next.indexOf(source);
-   next.splice(pos,1,{...source,qty:quantity(source)-count},{...source,id:newId,qty:count});
+   next.splice(pos,1,withQuantity(source,quantity(source)-count,isAkumaFragment(defs[source.def])),withQuantity({...source,id:newId},count,isAkumaFragment(defs[source.def])));
    return next;
   }
   const key=stackKey(source,defs);
   const target=inventory.find(i=>i.id!==id&&(!targetId||i.id===targetId)&&canArrange(i,defs,reserved)&&
-   i.origin===source.origin&&stackKey(i,defs)===key&&quantity(i)+quantity(source)<=stackLimitFor(defs[source.def]));
+   (isAkumaFragment(defs[source.def])||i.origin===source.origin)&&stackKey(i,defs)===key&&quantity(i)+quantity(source)<=stackLimitFor(defs[source.def]));
   if(!target)return null;
   const keep=target.id.startsWith('split:')?source:target;
-  return inventory.filter(i=>i!==source&&i!==target||i===keep).map(i=>i===keep?{...keep,qty:quantity(source)+quantity(target)}:i);
+  return inventory.filter(i=>i!==source&&i!==target||i===keep).map(i=>i===keep?mergeStack(keep,keep===source?target:source,quantity(source)+quantity(target),defs[source.def]):i);
  }
  function compact(inventory,defs,reserved=new Set()){
   const indices=new Map(),result=[];
@@ -40,14 +56,18 @@
    const key=reserved.has(item.id)||item.id?.startsWith('split:')?null:stackKey(item,defs);
    const index=key===null?undefined:indices.get(key);
    const previous=index===undefined?null:result[index];
-   if(previous&&quantity(previous)+quantity(item)<=stackLimitFor(defs[item.def])){
-    const origin=previous.origin===item.origin?previous.origin:defs[item.def].kind==='pearl-box'?'Impel Down':'Origens variadas';
-    const {quantity:legacyQuantity,...canonical}=previous;
-    result[index]={...canonical,qty:quantity(previous)+quantity(item),...(origin?{origin}:{})};
-   }else{
-    if(key!==null)indices.set(key,result.length);
-    result.push(item);
+   const def=defs[item.def],limit=stackLimitFor(def);
+   if(previous&&(isAkumaFragment(def)||quantity(previous)+quantity(item)<=limit)){
+    const moved=Math.min(quantity(item),limit-quantity(previous));
+    if(moved>0){
+     result[index]=mergeStack(previous,item,quantity(previous)+moved,def);
+     const left=quantity(item)-moved;
+     if(!left)continue;
+     indices.set(key,result.length);result.push(withQuantity(item,left,true));continue;
+    }
    }
+   if(key!==null)indices.set(key,result.length);
+   result.push(item);
   }
   return result;
  }
@@ -56,7 +76,7 @@
   const item=inventory[index],available=quantity(item);
   if(!item||!Number.isSafeInteger(count)||count<1||count>available)return null;
   const result=inventory.slice(),left=available-count;
-  if(left){const {quantity:legacyQuantity,...canonical}=item;result[index]={...canonical,qty:left};}
+  if(left)result[index]=withQuantity(item,left,/^akuma_fragment_[edcbas]$/.test(item.materialId));
   else result.splice(index,1);
   return result;
  }

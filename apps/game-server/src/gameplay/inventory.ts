@@ -91,7 +91,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   const fragmentRank=forge.rollMapFragment(k.monster,random,dropMultiplier);
   if(fragmentRank){
    const fragments=require('../../../../boss-dungeon-system.js'),origin='Caçada · '+battle.hunt.get(k.area).name;
-   const fragment=fragments.addTradeableFragment(after.inventory,defs,fragmentRank,origin,randomUUID);
+   const fragment=fragments.addTradeableFragment(after.inventory,defs,fragmentRank,origin,randomUUID,Date.now(),await reservedInventoryItems(client,id));
    if(!fragment)await sendOfficialMail(client,id,{
     source:'event',sourceId:k.id,rewardId:'map-akuma-fragment',title:'Fragmento de Akuma no Mi · Rank '+fragmentRank,
     message:'A mochila estava cheia. O fragmento da caçada foi enviado pelo Correio.',
@@ -132,9 +132,9 @@ export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-collection'&&(item.binding||item.boundToCharacter||item.materialId!==undefined||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
-  if(inventoryBatch.isStackable(def)&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
+  if(inventoryBatch.isStackable(def)&&def?.kind!=='akuma-fragment'&&item.quantity!==undefined)throw new AuthFault(503,'original_inventory_unavailable');
   if((item.binding==='character')!==!!item.boundToCharacter || (item.binding==='account'&&def?.id!=='kairoseki-drop-boost'))throw new AuthFault(503,'original_inventory_unavailable');
-  if(def?.kind==='akuma-fragment'&&(item.materialId!==def.materialId||item.rank!==def.rank||!item.quantity))throw new AuthFault(503,'original_inventory_unavailable');
+  if(def?.kind==='akuma-fragment'&&(item.materialId!==def.materialId||item.rank!==def.rank||!item.quantity||item.qty!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
 }
 function valid(input: unknown,owner?:string): OriginalInventory {
   const parsed = originalInventorySchema.safeParse(input);
@@ -230,7 +230,7 @@ export async function reservedInventoryItems(client:PoolClient,id:string){
 }
 export async function compactInventoryStacks(client:PoolClient,id:string,items:OriginalItemInstance[]){
   const packed=inventoryBatch.compact(items,defs);
-  return packed.length===items.length?items:inventoryBatch.compact(items,defs,await reservedInventoryItems(client,id));
+  return packed.length===items.length&&packed.every((item:OriginalItemInstance,index:number)=>item===items[index])?items:inventoryBatch.compact(items,defs,await reservedInventoryItems(client,id));
 }
 export async function writeInventory(
   client: PoolClient,
@@ -238,7 +238,10 @@ export async function writeInventory(
   i: OriginalInventory,
   options: {compact?:boolean} = {},
 ) {
-  if(options.compact!==false)i.inventory=await compactInventoryStacks(client,id,i.inventory);
+  if(options.compact!==false){
+    i.inventory=await compactInventoryStacks(client,id,i.inventory);
+    if(i.warehouse)i.warehouse=await compactInventoryStacks(client,id,i.warehouse);
+  }
   valid(i,id);
   try {
     await client.query(
@@ -505,15 +508,15 @@ export async function mutateOriginalInventory(
         }
         return item;
       });
-      if(destination.length+selected.length>(depositing?WAREHOUSE_CAPACITY:catalog.capacity))
+      const packed=await compactInventoryStacks(client,id,[...selected,...destination]);
+      if(packed.length>(depositing?WAREHOUSE_CAPACITY:catalog.capacity))
         throw new AuthFault(409,depositing?'warehouse_full':'inventory_full');
       await assertEquipmentTransferReady(client,id,ids);
       // Validate the complete selection before moving any instance or stack.
       // The existing database reservation guard protects items offered in trades.
       const chosen=new Set(ids);
-      if(depositing)i.inventory=source.filter(item=>!chosen.has(item.id));
-      else i.warehouse=source.filter(item=>!chosen.has(item.id));
-      destination.unshift(...selected);
+      if(depositing){i.inventory=source.filter(item=>!chosen.has(item.id));i.warehouse=packed;}
+      else{i.warehouse=source.filter(item=>!chosen.has(item.id));i.inventory=packed;}
       const moved=selected.map(item=>({itemId:item.id,quantity:inventoryBatch.quantity(item)}));
       outcome='itemIds' in input.payload?{items:moved}:moved[0];
     }else if(input.action==='items.split'||input.action==='items.merge'){

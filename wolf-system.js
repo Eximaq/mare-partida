@@ -1,5 +1,6 @@
 'use strict';
 ((root)=>{
+ const artCache=root.MareFruitArtCache||(typeof require==='function'?require('./fruit-art-cache.js'):null);
  if(typeof module!=='undefined')require('./wolf-data.js');
  const {rules,clips,effects}=root.MareWolfData,visuals=Object.freeze({worldScale:112/64,labelLift:32}),images=new Map(),directions={front:'south',back:'north',left:'west',right:'east'};
  function auraActive({equipped,transformed,hp,until},now=Date.now()){return equipped===rules.id&&transformed&&hp>0&&until>now;}
@@ -7,7 +8,7 @@
  const damage=(attack,armor,multiplier)=>Math.max(1,Math.floor(attack*multiplier-armor*.30));
  function dueTicks(bleed,now){const ticks=[];while(bleed.nextTick<=5&&now-bleed.started>=bleed.nextTick-1e-9)ticks.push(bleed.nextTick++);return ticks;}
  function frameIndex(action,time,duration=.75){const step=Math.max(0,Math.floor(time*12+1e-8));if(action==='charge')return step<3?step:3+(step-3)%6;if(action==='finish')return 9+Math.min(3,step);if(action==='walk')return step%8;if(action==='attack')return Math.min(8,Math.floor(Math.max(0,time)/duration*9));return 0;}
- function image(url){if(!images.has(url)){const im=new Image();im.addEventListener?.('load',()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));});im.src=url;images.set(url,im);}return images.get(url);}
+ function image(url){const cached=artCache?.image(url);if(cached){if(images.get(url)!==cached){images.set(url,cached);cached.addEventListener?.('load',()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));});}return cached;}if(!images.has(url)){const im=new Image();im.addEventListener?.('load',()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));});im.src=url;images.set(url,im);}return images.get(url);}
  function clipFor(action,direction){return clips[['charge','finish'].includes(action)?'charge':action]?.[directions[direction]||direction]||clips.idle.south;}
  function preload({actors=true}={}){if(actors)for(const dirs of Object.values(clips))for(const c of Object.values(dirs))image(c.image);for(const f of Object.values(effects))image(f.image);}
  function status(action='idle',direction='front'){const im=image(clipFor(action,direction).image);return !im.complete?'loading':im.naturalWidth?'ready':'failed';}

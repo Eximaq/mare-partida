@@ -681,7 +681,9 @@
       if(publish)worldRequest=entry;
       const limit=worldPrime?Math.max(12,worldPrime.planned.size+4):12;
       while(worldPoses.size>limit){
-        const oldest=[...worldPoses.values()].find(pose=>pose!==worldRequest&&pose!==worldDrawn?.entry&&!worldPrime?.planned.has(pose.key)&&!sameWorldIdentity(pose,worldPrime?.lookFallback));
+        // Concurrent replay preparation may finish newer clips first. Evict
+        // settled poses only; the new entry is not enqueued until below.
+        const oldest=[...worldPoses.values()].find(pose=>pose!==entry&&!pose.promise&&pose!==worldRequest&&pose!==worldDrawn?.entry&&!worldPrime?.planned.has(pose.key)&&!sameWorldIdentity(pose,worldPrime?.lookFallback));
         if(!oldest)break;
         releaseWorldPose(oldest,'pose-evicted');
       }

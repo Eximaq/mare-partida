@@ -32,9 +32,10 @@ export async function readPublicProfileInputs(c:PoolClient,id:string){
  return (await loadCombatInputs(c,[id],false,true)).get(id);
 }
 /** Bounded, read-only real-player snapshots selected by an authorized server
- * matchmaking query. Never lazily creates a defender's profile. */
+ * matchmaking query. Reuses the arena projection limit and transaction-local
+ * query plan; never lazily creates a defender's profile. */
 export async function readPublicProfileInputsBatch(c:PoolClient,ids:readonly string[]){
- return loadCombatInputs(c,ids,false,true);
+ return readCombatProjectionInputs(c,ids,true);
 }
 
 async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializeProfile:boolean,includeCosmetics:boolean,maxBatchSize=4){

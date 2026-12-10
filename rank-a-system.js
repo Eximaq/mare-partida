@@ -1,6 +1,7 @@
 'use strict';
 /* Rank A deterministic combat timeline. Runtime state is never serialized. */
 ((root)=>{
+ const artCache=root.MareFruitArtCache||(typeof require==='function'?require('./fruit-art-cache.js'):null);
  if(!root.MareRankAData&&typeof module!=='undefined')require('./rank-a-data.js');
  if(!root.MareRankAExpansion&&typeof module!=='undefined')require('./rank-a-expansion.js');
  if(!root.MareRankS&&typeof module!=='undefined')require('./rank-s-system.js');
@@ -79,11 +80,13 @@
  function preload(id){if(rankS?.has(id))return rankS.preload(id);if(typeof Image!=='function')return Promise.resolve(false);const keys=Object.values(rules).find(r=>r.id===id)?.effectKeys||(id===rules.ope.id?['room','tact','gamma']:['mellow','kiss','rain']);
   const entries=keys.map(key=>[key,effects[key].image]);const fruit=id==='akuma_ito_ito'?'ito':id==='akuma_ope_ope'?'ope':id==='akuma_doku_doku'?'doku':null;
   if(fruit&&reworks)for(const [key,fx]of Object.entries(reworks.art[fruit].effects))if(fruit==='ito'||fruit==='doku'||key==='shambles')entries.push([fruit+':'+key,fx.image]);
-  return Promise.all(entries.map(([key,url])=>{if(!loads.has(key)){const im=new Image();images.set(key,im);loads.set(key,new Promise(resolve=>{im.onload=()=>resolve(im.naturalWidth>0);im.onerror=()=>resolve(false);im.src=url;}));}return loads.get(key);})).then(values=>values.every(Boolean));}
+  return Promise.all(entries.map(([key,url])=>{if(artCache)return artCache.preload(url);if(!loads.has(key)){const im=new Image();images.set(key,im);loads.set(key,new Promise(resolve=>{im.onload=()=>resolve(im.naturalWidth>0);im.onerror=()=>resolve(false);im.src=url;}));}return loads.get(key);})).then(values=>values.every(Boolean));}
 
-
- function paint(ctx,key,index,x,y,w,h=w,rotation=0,flip=false,crop=null){const im=images.get(key),f=reworks.frame(effects[key],effects[key].frames[index],0,'loop',key);if(!im?.complete||!im.naturalWidth||!f)return false;if(effects[key].rework)crop=null;ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rotation);if(flip)ctx.scale(-1,1);ctx.drawImage(im,f.x+(crop?.x||0),f.y+(crop?.y||0),crop?.w||f.w,crop?.h||f.h,-w/2,-h/2,w,h);ctx.restore();return true;}
- function paintRework(ctx,fruit,key,index,x,y,w=null,h=null,rotation=0,anchor=null){const fx=reworks.art[fruit]?.effects[key],im=images.get(fruit+':'+key),f=fx?.frames[Math.max(0,Math.min(fx.frames.length-1,index))];if(!f||!im?.complete||!im.naturalWidth)return false;w=w??f.w;h=h??f.h;let a=anchor||fx.anchor||{x:f.w/2,y:f.h/2};if(a.x<=1&&a.y<=1)a={x:a.x*f.w,y:a.y*f.h};ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rotation);ctx.drawImage(im,f.x,f.y,f.w,f.h,-a.x*w/f.w,-a.y*h/f.h,w,h);ctx.restore();return true;}
+ // Four source cells contain opaque gray masks. Reuse an adjacent clean pose
+ // from the same approved barrier; logical frames and timing stay untouched.
+ const cleanBarrierFrames={5:4,10:9,14:13,18:17};
+ function paint(ctx,key,index,x,y,w,h=w,rotation=0,flip=false,crop=null){if(key==='bariPush')index=cleanBarrierFrames[index]??index;const im=artCache?.image(effects[key]?.image)||images.get(key),f=reworks.frame(effects[key],effects[key].frames[index],0,'loop',key);if(!im?.complete||!im.naturalWidth||!f)return false;if(effects[key].rework)crop=null;ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rotation);if(flip)ctx.scale(-1,1);ctx.drawImage(im,f.x+(crop?.x||0),f.y+(crop?.y||0),crop?.w||f.w,crop?.h||f.h,-w/2,-h/2,w,h);ctx.restore();return true;}
+ function paintRework(ctx,fruit,key,index,x,y,w=null,h=null,rotation=0,anchor=null){const fx=reworks.art[fruit]?.effects[key],im=artCache?.image(fx?.image)||images.get(fruit+':'+key),f=fx?.frames[Math.max(0,Math.min(fx.frames.length-1,index))];if(!f||!im?.complete||!im.naturalWidth)return false;w=w??f.w;h=h??f.h;let a=anchor||fx.anchor||{x:f.w/2,y:f.h/2};if(a.x<=1&&a.y<=1)a={x:a.x*f.w,y:a.y*f.h};ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rotation);ctx.drawImage(im,f.x,f.y,f.w,f.h,-a.x*w/f.w,-a.y*h/f.h,w,h);ctx.restore();return true;}
  function frame(key,ratio){return Math.min(effects[key].frames.length-1,Math.floor(Math.max(0,ratio)*effects[key].frames.length));}
  function layout(j,target,now){
   const progress=Math.min(1,Math.max(0,(now-j.started)/j.duration));

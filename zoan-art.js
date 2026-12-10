@@ -1,6 +1,7 @@
 'use strict';
 /* PixelLab sheets. Tori uses 64×64 frames; the other Zoans use 48×48. */
 ((root)=>{
+ const artCache=root.MareFruitArtCache||(typeof require==='function'?require('./fruit-art-cache.js'):null);
   const names={akuma_tori_albatroz:'tori',akuma_tori_phoenix:'phoenix',akuma_uma_uma:'uma',akuma_inu_dachshund:'inu',akuma_neko_leopard:'neko',akuma_ushi_giraffe:'ushi',akuma_inu_wolf:'wolf'};
   const directions={front:'south',back:'north',left:'west',right:'east'};
   // Bottommost opaque pixel in each original Inu frame, measured per direction.
@@ -18,6 +19,7 @@
   const cache=new Map();
   function asset(name,action,direction){
     const url=`assets/akuma/zoan/${name}-${action}-${direction}.png`;
+    if(artCache)return artCache.image(url);
     if(!cache.has(url)){const image=new Image(),notify=()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event('mare-zoan-sprite-ready'));};image.addEventListener?.('load',notify);image.addEventListener?.('error',notify);image.src=url;cache.set(url,image);}
     return cache.get(url);
   }
@@ -68,6 +70,7 @@
       akuma_ushi_giraffe:['giraffe-back','giraffe-front','giraffe-sweep'],akuma_ushi_bison:['bison-back','bison-front','bison-dust']}[fruitId]||[];
     return Promise.all(kinds.map(kind=>{
       const url=`assets/akuma/zoan/reworks/${reworks[kind].file}.png`;
+      if(artCache)return artCache.preload(url);
       if(!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}
       return cache.get(url).decode?.().catch(()=>false);
     }));
@@ -78,7 +81,7 @@
       for(let i=0;i<7;i++){const q=(age*3+i/7)%1;c.globalAlpha=(1-q)*.55;c.fillStyle=i%2?'#b89b67':'#729394';c.fillRect(Math.round(-24-q*62),Math.round(-2+(i%3-1)*6),Math.round(8+q*9),2);}c.restore();return true;
     }
     const f=reworks[kind];if(!f||!Number.isFinite(age)||age<0||age>=f.duration)return false;
-    const url=`assets/akuma/zoan/reworks/${f.file}.png`;if(!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}const im=cache.get(url);if(!im.complete||!im.naturalWidth)return false;
+    const url=`assets/akuma/zoan/reworks/${f.file}.png`;if(!artCache&&!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}const im=artCache?.image(url)||cache.get(url);if(!im.complete||!im.naturalWidth)return false;
     const frame=f.loop?Math.floor(age*f.fps)%f.frames:Math.min(f.frames-1,Math.floor(age*f.fps));
     c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));
     if(f.directional){const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;c.rotate(angle);}
@@ -97,8 +100,8 @@
     if(fruitId==='akuma_inu_dachshund')return drawRework(c,'bite',x,y,time,{scale});
     const name=names[fruitId];if(!name)return false;
     const url=`assets/akuma/zoan/${name}-skill-vfx.png`;
-    if(!cache.has(url)){const image=new Image();image.src=url;cache.set(url,image);}
-    const image=cache.get(url);if(!image.complete||image.naturalWidth<48)return false;
+    if(!artCache&&!cache.has(url)){const image=new Image();image.src=url;cache.set(url,image);}
+    const image=artCache?.image(url)||cache.get(url);if(!image.complete||image.naturalWidth<48)return false;
     const frames=Math.floor(image.naturalWidth/48),index=loop?Math.floor(time*12)%frames:Math.min(frames-1,Math.floor(time*12));
     const yOffset=name==='uma'?32:48;
     c.save();c.imageSmoothingEnabled=false;

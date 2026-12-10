@@ -1,0 +1,710 @@
+{
+  "fruitCount": 30,
+  "skillCount": 65,
+  "frameBounds": 2501,
+  "decodedEffectSheets": 73,
+  "cases": [
+    {
+      "id": "akuma_kuku_kuku",
+      "key": "1",
+      "skill": "Banquete Relâmpago",
+      "pixels": 499,
+      "atMs": 1000,
+      "sources": [
+        "/assets/akuma/kuku-skill-sheet.png"
+      ]
+    },
+    {
+      "id": "akuma_beri_beri",
+      "key": "2",
+      "skill": "Divisão Esférica",
+      "pixels": 11299,
+      "atMs": 600,
+      "sources": [
+        "/assets/akuma/beri-skill-sheet-v2.webp"
+      ]
+    },
+    {
+      "id": "akuma_tori_albatroz",
+      "key": "1",
+      "skill": "Plano de Alta Altitude",
+      "pixels": 959,
+      "atMs": 400,
+      "sources": []
+    },
+    {
+      "id": "akuma_uma_uma",
+      "key": "2",
+      "skill": "Arrancada Galopante",
+      "pixels": 316,
+      "atMs": 150,
+      "sources": [
+        "/assets/akuma/zoan/reworks/poeira.png"
+      ]
+    },
+    {
+      "id": "akuma_inu_dachshund",
+      "key": "3",
+      "skill": "Mordida de Calcanhar",
+      "pixels": 646,
+      "atMs": 50,
+      "sources": [
+        "/assets/akuma/zoan/reworks/mordida-focal.png"
+      ]
+    },
+    {
+      "id": "akuma_supa_supa",
+      "key": "1",
+      "skill": "Espiral Cortante",
+      "pixels": 7137,
+      "atMs": 450,
+      "sources": [
+        "/assets/akuma/reworks/supa/slash.png"
+      ]
+    },
+    {
+      "id": "akuma_supa_supa",
+      "key": "2",
+      "skill": "Retaliação Metálica",
+      "pixels": 2824,
+      "atMs": 300,
+      "sources": [
+        "/assets/akuma/reworks/supa/shield.png"
+      ]
+    },
+    {
+      "id": "akuma_neko_leopard",
+      "key": "1",
+      "skill": "Bote Feroz",
+      "pixels": 1281,
+      "atMs": 150,
+      "sources": [
+        "/assets/akuma/zoan/reworks/leopard.png"
+      ]
+    },
+    {
+      "id": "akuma_neko_leopard",
+      "key": "2",
+      "skill": "Fúria Felina",
+      "pixels": 1281,
+      "atMs": 100,
+      "sources": [
+        "/assets/akuma/zoan/reworks/leopard.png"
+      ]
+    },
+    {
+      "id": "akuma_ushi_giraffe",
+      "key": "1",
+      "skill": "Chicote de Marfim",
+      "pixels": 248,
+      "atMs": 150,
+      "sources": [
+        "/assets/akuma/zoan/reworks/chicote-arco.png"
+      ]
+    },
+    {
+      "id": "akuma_ushi_giraffe",
+      "key": "2",
+      "skill": "Fúria Selvagem",
+      "pixels": 427,
+      "atMs": 500,
+      "sources": [
+        "/assets/akuma/zoan/reworks/furia-atras.png",
+        "/assets/akuma/zoan/reworks/furia-frente.png"
+      ]
+    },
+    {
+      "id": "akuma_doru_doru",
+      "key": "1",
+      "skill": "Explosão de Cera",
+      "pixels": 2078,
+      "atMs": 650,
+      "sources": [
+        "/assets/akuma/reworks/doru/skill-1.png"
+      ]
+    },
+    {
+      "id": "akuma_doru_doru",
+      "key": "2",
+      "skill": "Grilhões de Cera",
+      "pixels": 1325,
+      "atMs": 250,
+      "sources": [
+        "/assets/akuma/reworks/doru/skill-2.png"
+      ]
+    },
+    {
+      "id": "akuma_inu_wolf",
+      "key": "1",
+      "skill": "Fome Incessante",
+      "pixels": 166,
+      "atMs": 50,
+      "sources": []
+    },
+    {
+      "id": "akuma_inu_wolf",
+      "key": "2",
+      "skill": "Aura Sanguinária",
+      "pixels": 2052,
+      "atMs": 50,
+      "sources": [
+        "/assets/akuma/wolf/aura-garras-v2.png"
+      ]
+    },
+    {
+      "id": "akuma_horu_horu",
+      "key": "1",
+      "skill": "Hormônio Masculino",
+      "pixels": 2199,
+      "atMs": 1300,
+      "sources": [
+        "/assets/akuma/reworks/horu/mutation.png"
+      ]
+    },
+    {
+      "id": "akuma_horu_horu",
+      "key": "2",
+      "skill": "Hormônio de Cura",
+      "pixels": 4752,
+      "atMs": 700,
+      "sources": [
+        "/assets/akuma/reworks/horu/heal.png"
+      ]
+    },
+    {
+      "id": "akuma_mato_mato",
+      "key": "1",
+      "skill": "Arremesso de Machado",
+      "pixels": 864,
+      "atMs": 350,
+      "sources": [
+        "/assets/akuma/reworks/mato/axe.png"
+      ]
+    },
+    {
+      "id": "akuma_mato_mato",
+      "key": "2",
+      "skill": "Arremesso Preciso",
+      "pixels": 1186,
+      "atMs": 250,
+      "sources": [
+        "/assets/akuma/reworks/mato/mark-lock.png"
+      ]
+    },
+    {
+      "id": "akuma_ushi_bison",
+      "key": "1",
+      "skill": "Investida Furiosa",
+      "pixels": 162,
+      "atMs": 150,
+      "sources": [
+        "/assets/akuma/zoan/reworks/investida-poeira.png"
+      ]
+    },
+    {
+      "id": "akuma_ushi_bison",
+      "key": "2",
+      "skill": "Casco Firme",
+      "pixels": 1509,
+      "atMs": 700,
+      "sources": [
+        "/assets/akuma/zoan/reworks/casco-atras.png",
+        "/assets/akuma/zoan/reworks/casco-frente.png"
+      ]
+    },
+    {
+      "id": "akuma_bomu_bomu",
+      "key": "1",
+      "skill": "Sopro Explosivo",
+      "pixels": 4806,
+      "atMs": 700,
+      "sources": [
+        "/assets/akuma/reworks/bomu/breath.png"
+      ]
+    },
+    {
+      "id": "akuma_bomu_bomu",
+      "key": "2",
+      "skill": "Duplo Bombeamento",
+      "pixels": 27877,
+      "atMs": 500,
+      "sources": [
+        "/assets/akuma/reworks/bomu/bomb.png"
+      ]
+    },
+    {
+      "id": "akuma_kobu_kobu",
+      "key": "1",
+      "skill": "Revolução",
+      "pixels": 13541,
+      "atMs": 1450,
+      "sources": [
+        "/assets/akuma/reworks/kobu/revolution.png"
+      ]
+    },
+    {
+      "id": "akuma_kobu_kobu",
+      "key": "2",
+      "skill": "Destituição Governamental",
+      "pixels": 13125,
+      "atMs": 1450,
+      "sources": [
+        "/assets/akuma/reworks/kobu/deposition.png"
+      ]
+    },
+    {
+      "id": "akuma_beta_beta",
+      "key": "1",
+      "skill": "Lançador Pegajoso",
+      "pixels": 36148,
+      "atMs": 350,
+      "sources": [
+        "/assets/akuma/reworks/beta/burst.png"
+      ]
+    },
+    {
+      "id": "akuma_beta_beta",
+      "key": "2",
+      "skill": "Vareta Pegajosa",
+      "pixels": 4028,
+      "atMs": 800,
+      "sources": [
+        "/assets/akuma/reworks/beta/tether.png",
+        "/assets/akuma/reworks/beta/slime.png"
+      ]
+    },
+    {
+      "id": "akuma_hana_hana",
+      "key": "1",
+      "skill": "Dos Fleur: Socos",
+      "pixels": 5659,
+      "atMs": 800,
+      "sources": [
+        "/assets/akuma/reworks/hana/punch.png"
+      ]
+    },
+    {
+      "id": "akuma_hana_hana",
+      "key": "2",
+      "skill": "Treinta Fleur: Estrangulamento",
+      "pixels": 5188,
+      "atMs": 400,
+      "sources": [
+        "/assets/akuma/reworks/hana/choke.png"
+      ]
+    },
+    {
+      "id": "akuma_hoya_hoya",
+      "key": "1",
+      "skill": "Invocação Majin",
+      "pixels": 18217,
+      "atMs": 500,
+      "sources": [
+        "/assets/akuma/reworks/hoya/summoner.png",
+        "/assets/sprites-combat-v2/hoya/attack-south.png"
+      ]
+    },
+    {
+      "id": "akuma_hoya_hoya",
+      "key": "2",
+      "skill": "Majin Saidan",
+      "pixels": 33309,
+      "atMs": 950,
+      "sources": [
+        "/assets/akuma/reworks/hoya/summoner.png",
+        "/assets/akuma/reworks/hoya/buff.png",
+        "/assets/sprites-combat-v2/hoya/attack-south.png"
+      ]
+    },
+    {
+      "id": "akuma_jiki_jiki",
+      "key": "1",
+      "skill": "Grande Devorador",
+      "pixels": 5038,
+      "atMs": 1300,
+      "sources": []
+    },
+    {
+      "id": "akuma_jiki_jiki",
+      "key": "2",
+      "skill": "Punho Foguete",
+      "pixels": 2707,
+      "atMs": 600,
+      "sources": [
+        "/assets/akuma/reworks/jiki/rocket.png"
+      ]
+    },
+    {
+      "id": "akuma_ryu_ryu",
+      "key": "1",
+      "skill": "Mordida com Haki",
+      "pixels": 1581,
+      "atMs": 300,
+      "sources": [
+        "/assets/sprites-combat-v2/ryu/special-east.png"
+      ]
+    },
+    {
+      "id": "akuma_ryu_ryu",
+      "key": "2",
+      "skill": "Impacto da Cauda",
+      "pixels": 1401,
+      "atMs": 50,
+      "sources": [
+        "/assets/sprites-combat-v2/ryu/special-2-east.png"
+      ]
+    },
+    {
+      "id": "akuma_ope_ope",
+      "key": "1",
+      "skill": "ROOM",
+      "pixels": 167372,
+      "atMs": 700,
+      "sources": [
+        "/assets/akuma/reworks/ope/room.png"
+      ]
+    },
+    {
+      "id": "akuma_ope_ope",
+      "key": "2",
+      "skill": "Tact",
+      "pixels": 42308,
+      "atMs": 800,
+      "sources": [
+        "/assets/akuma/reworks/ope/tact.png"
+      ]
+    },
+    {
+      "id": "akuma_ope_ope",
+      "key": "3",
+      "skill": "Gamma Knife",
+      "pixels": 2245,
+      "atMs": 1000,
+      "sources": [
+        "/assets/akuma/reworks/ope/gamma.png"
+      ]
+    },
+    {
+      "id": "akuma_mero_mero",
+      "key": "1",
+      "skill": "Mero Mero Mellow",
+      "pixels": 13997,
+      "atMs": 1000,
+      "sources": [
+        "/assets/akuma/reworks/mero/mellow.png"
+      ]
+    },
+    {
+      "id": "akuma_mero_mero",
+      "key": "2",
+      "skill": "Beijo Pistola",
+      "pixels": 5977,
+      "atMs": 900,
+      "sources": [
+        "/assets/akuma/reworks/mero/kiss.png"
+      ]
+    },
+    {
+      "id": "akuma_mero_mero",
+      "key": "3",
+      "skill": "Chuva de Amor",
+      "pixels": 174400,
+      "atMs": 250,
+      "sources": [
+        "/assets/akuma/reworks/mero/rain.png"
+      ]
+    },
+    {
+      "id": "akuma_bari_bari",
+      "key": "1",
+      "skill": "Impacto de Barreira",
+      "pixels": 7152,
+      "atMs": 350,
+      "sources": [
+        "/assets/akuma/bari/power-aura-take-2.png"
+      ]
+    },
+    {
+      "id": "akuma_bari_bari",
+      "key": "2",
+      "skill": "Domo Defensivo",
+      "pixels": 9876,
+      "atMs": 1200,
+      "sources": [
+        "/assets/akuma/bari/power-aura-take-1.png"
+      ]
+    },
+    {
+      "id": "akuma_bari_bari",
+      "key": "3",
+      "skill": "Investida da Barreira",
+      "pixels": 4365,
+      "atMs": 550,
+      "sources": [
+        "/assets/akuma/bari/impact-burst-take-1.png"
+      ]
+    },
+    {
+      "id": "akuma_doku_doku",
+      "key": "1",
+      "skill": "Hydra",
+      "pixels": 21158,
+      "atMs": 950,
+      "sources": [
+        "/assets/akuma/reworks/doku/hydra.png"
+      ]
+    },
+    {
+      "id": "akuma_doku_doku",
+      "key": "2",
+      "skill": "Bomba de Gás Venenoso",
+      "pixels": 15943,
+      "atMs": 700,
+      "sources": [
+        "/assets/akuma/reworks/doku/poison.png",
+        "/assets/akuma/reworks/doku/gasBomb.png"
+      ]
+    },
+    {
+      "id": "akuma_doku_doku",
+      "key": "3",
+      "skill": "Venom Demon — Kinjite",
+      "pixels": 95215,
+      "atMs": 1150,
+      "sources": [
+        "/assets/akuma/reworks/doku/redPoison.png",
+        "/assets/akuma/reworks/doku/poison.png"
+      ]
+    },
+    {
+      "id": "akuma_ito_ito",
+      "key": "1",
+      "skill": "Tamaito",
+      "pixels": 1392,
+      "atMs": 500,
+      "sources": [
+        "/assets/akuma/reworks/ito/tamaito-impact.png",
+        "/assets/akuma/reworks/ito/tamaito.png"
+      ]
+    },
+    {
+      "id": "akuma_ito_ito",
+      "key": "2",
+      "skill": "Parasite",
+      "pixels": 6552,
+      "atMs": 400,
+      "sources": [
+        "/assets/akuma/reworks/ito/parasite-back.png",
+        "/assets/akuma/reworks/ito/parasite-front.png"
+      ]
+    },
+    {
+      "id": "akuma_ito_ito",
+      "key": "3",
+      "skill": "Overheat",
+      "pixels": 6540,
+      "atMs": 450,
+      "sources": [
+        "/assets/akuma/reworks/ito/overheat.png"
+      ]
+    },
+    {
+      "id": "akuma_yami_yami",
+      "key": "1",
+      "skill": "Vórtice Negro",
+      "pixels": 56586,
+      "atMs": 450,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/vortex.png"
+      ]
+    },
+    {
+      "id": "akuma_yami_yami",
+      "key": "2",
+      "skill": "Black Hole",
+      "pixels": 26884,
+      "atMs": 1450,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/blackHole.png"
+      ]
+    },
+    {
+      "id": "akuma_yami_yami",
+      "key": "3",
+      "skill": "Liberation",
+      "pixels": 40580,
+      "atMs": 350,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/liberation.png"
+      ]
+    },
+    {
+      "id": "akuma_mera_mera",
+      "key": "1",
+      "skill": "Punho de Fogo",
+      "pixels": 9164,
+      "atMs": 550,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/fireFist.png",
+        "/assets/akuma/mera/your-sprite-take-6.png"
+      ]
+    },
+    {
+      "id": "akuma_mera_mera",
+      "key": "2",
+      "skill": "Chuva de Fogo",
+      "pixels": 5450,
+      "atMs": 850,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/fireRain.png",
+        "/assets/akuma/mera/your-sprite-take-6.png"
+      ]
+    },
+    {
+      "id": "akuma_mera_mera",
+      "key": "3",
+      "skill": "Hibashira",
+      "pixels": 27225,
+      "atMs": 850,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/pillar.png",
+        "/assets/akuma/mera/your-sprite-take-6.png"
+      ]
+    },
+    {
+      "id": "akuma_gura_gura",
+      "key": "1",
+      "skill": "Rachadura Espacial",
+      "pixels": 93964,
+      "atMs": 650,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/crack.png",
+        "/assets/akuma/reworks/rank-s/guraDust2.png",
+        "/assets/akuma/gura/dust2.png"
+      ]
+    },
+    {
+      "id": "akuma_gura_gura",
+      "key": "2",
+      "skill": "Quebra-Crânio",
+      "pixels": 109435,
+      "atMs": 600,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/skull.png",
+        "/assets/akuma/reworks/rank-s/guraDust1.png",
+        "/assets/akuma/gura/dust1.png"
+      ]
+    },
+    {
+      "id": "akuma_gura_gura",
+      "key": "3",
+      "skill": "Exército de um Homem Só",
+      "pixels": 33848,
+      "atMs": 850,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/aura.png"
+      ]
+    },
+    {
+      "id": "akuma_hie_hie",
+      "key": "1",
+      "skill": "Lanças de Gelo",
+      "pixels": 9835,
+      "atMs": 1100,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/hieSpears.png"
+      ]
+    },
+    {
+      "id": "akuma_hie_hie",
+      "key": "2",
+      "skill": "Pássaro Gélido",
+      "pixels": 8296,
+      "atMs": 950,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/hieBird.png"
+      ]
+    },
+    {
+      "id": "akuma_hie_hie",
+      "key": "3",
+      "skill": "Tempo Gélido",
+      "pixels": 13686,
+      "atMs": 1000,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/hieFreeze.png"
+      ]
+    },
+    {
+      "id": "akuma_tori_phoenix",
+      "key": "1",
+      "skill": "Phoenix Flame",
+      "pixels": 13144,
+      "atMs": 650,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/flame.png"
+      ]
+    },
+    {
+      "id": "akuma_tori_phoenix",
+      "key": "2",
+      "skill": "Chamas da Restauração",
+      "pixels": 195868,
+      "atMs": 1050,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/restoration.png"
+      ]
+    },
+    {
+      "id": "akuma_tori_phoenix",
+      "key": "3",
+      "skill": "Energia Flamejante",
+      "pixels": 5351,
+      "atMs": 300,
+      "sources": [
+        "/assets/akuma/reworks/rank-s/energy.png"
+      ]
+    }
+  ],
+  "nativeDiagnostics": [],
+  "browser": "158.0.8127.0",
+  "retry": {
+    "attempts": 2,
+    "recovered": true
+  },
+  "errors": [],
+  "expectedFailures": [
+    "503 /assets/akuma/reworks/ope/room.png"
+  ],
+  "base_revision": "2b64069a86d46f2535c0bbb08efa83d9d88b6177",
+  "native_actor_sheets_prepared": 201,
+  "scope": "Local Chromium renderer with real cast histories; not an authenticated full-game or production test.",
+  "source_sha256": {
+    "fruit-art-cache.js": "2befb721e6710b9e8758736fc584bfbfb1d3e967bf5d5060c104591c6b8e1a75",
+    "paramecia-rework-data.js": "c5f7558f0cc7178a46215e7fde6fb2a088d44bc5dfcb5d634ac7d5db50bfd92a",
+    "paramecia-rework-manifest.js": "01b0f8fbe32f9377b1e6bd0485592cd84a72e6a885e1978bc429365f659e4385",
+    "rank-a-system.js": "60bbada8c350eff7763198fe70d97fb72a42c8a9a16b6d04decb363a3d8a9fe8",
+    "rank-a-expansion.js": "ceb4dc0c0a37a0dab69a62cd5c238cdcbf8175fc2b4b33ce19f0d9e37a50c761",
+    "rank-s-system.js": "58807222714091b0322749a4e51d9f6b5917f83c05506a1db1d260205745c6fe",
+    "rank-s-rework.js": "7e648931763c7917317781f25005e76275edccbba30d8304dad6223292a6bc32",
+    "rank-s-rework-data.js": "8fab34be9d4862586eb4010d2b10f32c395741abf1b8ffd68b46185720870b75",
+    "rank-b-system.js": "153aa97e23c22b0ee7ac04c96f7f549f8a4303eebc4f2547985016f719b2dfe4",
+    "rank-c-system.js": "393760f4ee168fa87fafc5033f5e2d0647ca034c6725f791acc6d5b0a0c5f4b7",
+    "rank-c-expansion.js": "ab810ce6b4f3b4a9837e2d7244ca64e12a4939b945b2c010f6a0142e14a990f5",
+    "doru-system.js": "c6ba3b6313c3f38c6a7e4f7ee5040a189f6b513ce5a89aed0e1bdb7ea484631b",
+    "jiki-system.js": "f4b7dedfe687c841cb2e6dfdca296baf577838d1bb071fcc78b660ab288dc0bb",
+    "hoya-system.js": "5620a51ae66b858bda331ed88b26db46564b9d0e5982507533b243d51b83b35c",
+    "wolf-system.js": "70e08e41de9cbc18cfef5a3cb7b412f45b26b817515ef04532727d0d7c3458aa",
+    "zoan-art.js": "875cdc92e64aef326be77fec0bde79a07fed81ace5e0d608466c5d9901266a5a",
+    "sprite-combat-v2.js": "ff05bdee28562fd5b548e21d5044d0df9670ae3688edfabc18506ac68c5b7025",
+    "sprite-combat-v2-data.js": "319ad7a09392c030d49971b0570c9ad235f7ff6264be57d63c03b79ed825523e",
+    "peer-fruit-art.js": "6028b4fef4f68aea0cba4996588ff26563d7e8fafa3e42a90d8ded3c1c3103c3",
+    "apps/account-client/game-ui.js": "d52f7868d1c83f9e4698e14ec2a6433659fea8aa00019022c41705f2efc0ec69",
+    "fruit-visuals.cjs": "059172a03ccd8c47bacb10e4d2f0a0028be8681059d7f501b81e911371427dbb",
+    "fruit-lower-visuals.cjs": "e0f40c30f15b7abe599928562ad8d3d460c346e43365fe28d150e9278497a75f",
+    "fruit-runtime.cjs": "e928127dbe047131dbe3753a39d7aefa2c597be0c5d91f1acc0a4e6d6a061233",
+    "fruit-lower-runtime.cjs": "c8c77e2c7aa2dafa21751cb65b4021574dd589923d9c1967ede156a1badd6e52",
+    "world-battle.cjs": "fe462e6c3699120c4c6baad5fefd017b132e1c06d9da96681c45ae52b0e4a6a6",
+    "tests/fruit-visual-render-browser.cjs": "6ca499c09776eb21a0d645ff32bfd6a14d712d804ad2c4e4518b1bfd39c63b2c"
+  }
+}

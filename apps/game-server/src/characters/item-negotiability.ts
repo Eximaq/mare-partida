@@ -15,7 +15,8 @@ export function itemTradeRestriction(item:OriginalItemInstance):'locked'|'bound'
   return null;
 }
 export function itemTradeStackable(def:(typeof items)[number]|undefined):boolean{
-  return batch.isStackable(def)||['haki-fragment','sword-fragment'].includes(String(def?.kind));
+  // Legacy quantity-based Akuma fragments trade as complete lots; inventory split/merge keeps that protocol intact.
+  return def?.kind!=='akuma-fragment'&&(batch.isStackable(def)||['haki-fragment','sword-fragment'].includes(String(def?.kind)));
 }
 export function itemTradeQuantity(item:OriginalItemInstance){
   return itemTradeStackable(items[item.def])?item.qty??1:1;

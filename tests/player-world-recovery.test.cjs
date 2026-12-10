@@ -439,3 +439,51 @@ test('the startup scripts fetch in parallel and execute in their assigned order'
  for(const script of scripts)script.onload();
  assert.equal((await core.ready).state,'ready');
 });
+
+test('concurrent preparation keeps a slow pose alive while more than twelve clips complete out of order',async()=>{
+ const {core,player,jobs}=fixture();
+ await core.ready;
+ const clips=['idle','walk','attack','skill'].flatMap(action=>
+  ['north','east','south','west'].map(direction=>({action,direction,consumer:'world'})));
+ const completed=new Set(),prepared=[];
+ let next=0;
+ const workers=Array.from({length:4},async()=>{
+  while(next<clips.length){
+   const index=next++;
+   prepared[index]=await core.prepareVisual(player,clips[index]);
+  }
+ });
+ await settle();
+ assert.equal(jobs.length,4);
+ // Hold the oldest request while the other three lanes fill and evict the
+ // settled cache. Network/decode completion need not follow request order.
+ for(let round=0;round<clips.length;round++){
+  for(const job of jobs.slice(1).reverse())if(!completed.has(job)){
+   completed.add(job);job.resolve(visual('prepared '+completed.size));
+  }
+  await settle();
+ }
+ const oldestAborted=jobs[0].options.signal.aborted;
+ jobs[0].resolve(visual('slow first pose'));
+ await Promise.all(workers);
+ core.clearWorldVisual();
+ assert.equal(jobs.length,clips.length);
+ assert.equal(oldestAborted,false,'cache pressure must not cancel a pending pose');
+ assert.deepEqual(prepared,clips.map(()=>true));
+});
+
+test('clearing prepared poses aborts in-flight work and releases late decode results',async()=>{
+ const {core,player,jobs}=fixture();
+ await core.ready;
+ const pending=['north','east','south','west'].map(direction=>
+  core.prepareVisual(player,{action:'walk',direction,consumer:'world'}));
+ await settle();
+ assert.equal(jobs.length,4);
+ core.clearWorldVisual();
+ assert(jobs.every(job=>job.options.signal.aborted));
+ const late=jobs.map((job,index)=>{const bundle=visual('cancelled '+index);job.resolve(bundle);return bundle;});
+ assert.deepEqual(await Promise.all(pending),[false,false,false,false]);
+ assert(late.every(bundle=>bundle.released),'no late bundle survives its cancelled owner');
+ assert.equal(core.worldVisual(),null);
+ assert.equal(jobs.length,4);
+});

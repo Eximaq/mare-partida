@@ -254,6 +254,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Akuma recast/visual recovery and fragment stacking preserve every live
+ // encounter, resource, cooldown and receipt from the verified main snapshot.
+ if(b.rulesHash==='53803e0fdfffe17cc64522ff6765fb8ceac5593dc341bc91e3f4e56d6a6511f4'){b.rulesHash=rulesHash;return;}
  // Party tactics and loot configuration keep the live encounter, equipment,
  // health and pending impacts from this exact predecessor intact.
  if(b.rulesHash==='f714d6ebd9c37b9767839c0c98268559a611824e888501282342bd7ca9ac3518'){b.rulesHash=rulesHash;return;}

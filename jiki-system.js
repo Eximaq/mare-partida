@@ -1,11 +1,12 @@
 'use strict';
 ((root)=>{
+ const artCache=root.MareFruitArtCache||(typeof require==='function'?require('./fruit-art-cache.js'):null);
  if(typeof module!=='undefined')require('./jiki-data.js');
  const reworks=root.MareParameciaReworks||(typeof require==='function'?require('./paramecia-rework-data.js'):null);reworks?.apply('jiki',root.MareJikiData);
  const {rules,effects}=root.MareJikiData,images=new Map();
  const chargeValues=ms=>{const seconds=Math.min(6,Math.max(1,Math.floor(Math.max(0,ms)/1000+1e-6)));return {seconds,multiplier:2+(seconds-1)*.5,scale:Math.min(1.5,1+(seconds-1)*.3),progress:Math.min(1,Math.max(0,ms)/rules.chargeDuration)};};
  function frame(kind,elapsed=0,phase='once'){let list=effects[kind].frames,t=Math.max(0,elapsed);if(kind==='charge')return list.at(-1);if(phase==='flight')list=list.slice(0,rules.flightFrames);if(phase==='impact')list=list.slice(rules.flightFrames);const duration=list.reduce((n,f)=>n+f.duration,0);if(phase==='flight')t%=duration;else if(t+1e-6>=duration)return null;for(const f of list){if(t+1e-6<f.duration)return f;t-=f.duration;}return list[0];}
- function image(url){if(!images.has(url)){const im=new Image();im.src=url;images.set(url,im);}return images.get(url);}
+ function image(url){if(artCache)return artCache.image(url);if(!images.has(url)){const im=new Image();im.src=url;images.set(url,im);}return images.get(url);}
  function preload(){for(const fx of Object.values(effects))image(fx.image);}
  function draw(c,kind,x,y,elapsed,{width=96,height=width,phase='once',angle=0,assembling=false,freezeAge=6}={}){if(kind==='charge'){const assembly=root.MareJikiAssembly||(typeof require==='function'?require('./jiki-assembly-art.js'):null);if(assembly){assembly.drawAssembly(c,elapsed/1000,x,y,width,{flying:!assembling,freezeAge:assembling?elapsed/1000:freezeAge,spin:angle});return true;}}const legacy=frame(kind,elapsed,phase),f=legacy&&reworks.frame(effects[kind],legacy,elapsed,phase,kind),im=image(effects[kind].image);if(!f||!im.complete||!im.naturalWidth)return false;c.save();c.imageSmoothingEnabled=false;c.translate(x,y);c.rotate(angle);c.drawImage(im,f.x,f.y,f.w,f.h,-width/2,-height/2,width,height);c.restore();return true;}
  function projectile(kind,origin,point,targetId,values={}){return {kind,x:origin.x,y:origin.y,origin:{...origin},point:{...point},targetId,travel:0,elapsed:0,done:false,...values};}

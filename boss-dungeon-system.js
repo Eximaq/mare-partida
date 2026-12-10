@@ -152,11 +152,11 @@
   try{if(commit(s)!==true)return fail('Não foi possível salvar. A recompensa continua pendente.');}catch{return fail('Não foi possível salvar. A recompensa continua pendente.');}
   return {ok:true,state:s,reward:rewardData,returnToPort:true};
  }
- function addTradeableFragment(inventory,defs,rank,origin,makeId,now=Date.now()){
+ function addTradeableFragment(inventory,defs,rank,origin,makeId,now=Date.now(),reserved=new Set()){
   const model=fragments.find(f=>f.rank===rank),def=model?defs.findIndex(d=>d.materialId===model.materialId):-1;
   if(def<0)throw Error('Fragmento ausente do catálogo');
-  const stack=inventory.find(i=>i.def===def&&i.origin===origin&&!bound(i)&&!i.locked&&quantity(i)<MAX_STACK);
-  if(stack){stack.quantity=quantity(stack)+1;return stack;}
+  const stack=inventory.find(i=>i.def===def&&i.materialId===model.materialId&&i.rank===rank&&!i.binding&&!bound(i)&&!i.locked&&!i.reserved&&!reserved.has(i.id)&&!i.id?.startsWith('split:')&&quantity(i)<MAX_STACK);
+  if(stack){stack.quantity=quantity(stack)+1;if(stack.origin!==origin)stack.origin='Origens variadas';return stack;}
   if(inventory.length>=CAPACITY)return null;
   const item={id:makeId(),def,materialId:model.materialId,rank:model.rank,rarity:model.rarity,quantity:1,level:1,plus:0,locked:false,origin,obtainedAt:now};
   inventory.unshift(item);return item;

@@ -38,6 +38,34 @@ test('prison preparation and entry preserve the original encounter across reload
  await a.doit('world.return');await a.doit('prison.enter',{floor:1});o=await a.read();assert.equal(o.battle.mobs[0].id,p.encounter.spawnId);assert.equal(o.prison.cleared,0);
 }));
 
+test('a slow authoritative worker keeps Impel hunting without replaying missed combat or overriding a pause',async()=>authDatabase(async f=>{
+ const a=await actor(f.service);await a.doit('prison.enter',{floor:1});
+ const before=await a.read(),mob=before.battle.mobs[0];
+ await f.pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '3 seconds' WHERE character_id=$1",[a.c.id]);
+ assert.equal(await tickWorldBattles(f.pool),1);
+ const rebased=await a.read();
+ assert.equal(rebased.battle.auto,true);
+ assert.equal(rebased.battle.prison.floor,1);
+ assert.equal(rebased.battle.mobs[0].id,mob.id);
+ assert.equal(rebased.battle.mobs[0].hp,mob.hp);
+ assert.equal(rebased.battle.hp,before.battle.hp);
+ assert.equal(rebased.battle.energy,before.battle.energy);
+ assert.deepEqual(rebased.battle.cooldowns,before.battle.cooldowns);
+ assert.equal(rebased.prison.cleared,0);
+ assert.deepEqual(rebased.state,before.state);
+
+ await f.pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE character_id=$1",[a.c.id]);
+ assert.equal(await tickWorldBattles(f.pool),1);
+ const resumed=await a.read();
+ assert.equal(resumed.battle.auto,true);
+ assert.equal(resumed.battle.targetId,mob.id,'the next bounded tick resumes the floor’s pursuit');
+
+ await a.doit('battle.auto',{enabled:false});
+ await f.pool.query("UPDATE mare_game.character_battles SET tick_at=clock_timestamp()-interval '3 seconds' WHERE character_id=$1",[a.c.id]);
+ assert.equal(await tickWorldBattles(f.pool),1);
+ assert.equal((await a.read()).battle.auto,false);
+}));
+
 const require=createRequire(import.meta.url),P=require('../../prison-system.js');
 async function kill(f:any,a:any){
  const o=await a.read(),b=o.battle,m=b.mobs[0];

@@ -340,6 +340,7 @@
             doll??=root.MarePaperDoll96Lobby.create({onChange:()=>{if(ready&&!playing)draw();}});
             await doll.ready;
           }
+          const preparations=[];
           for(const actor of battle.actors){
             const initial=battle.frames[0].actors.find(a=>a.id===actor.id),player=actorPlayer({...actor,...initial,transformed:false});
             const clips=new Map();
@@ -355,15 +356,23 @@
               if(!clips.has(key))clips.set(key,options);
             }
             const fullVisual=root.MareVisualCompletoRenderer?.equipped(player);
-            for(const clip of clips.values()){
-              if(disposed||generation!==token){stage.dispose?.();return false;}
+            for(const clip of clips.values())preparations.push(async()=>{
               const prepared=fullVisual?await root.MareVisualCompletoRenderer.prepare(player,{...clip,consumer:'shared-lobby'}):
                 await doll.prepareVisual?.(player,{...clip,consumer:'world'});
               if(!prepared)throw Error('Não foi possível preparar a aparência de '+(actor.name||'um personagem')+'.');
-            }
+            });
             const hit=root.MareCombatVfx?.classify({source:'class',classId:actor.classId});
             if(hit)root.MareCombatVfx.ready(hit);
           }
+          // Poses have independent asset requests. Limit concurrency while
+          // keeping every required clip ready before the recorded fight starts.
+          let nextPreparation=0,preparationFailed=false;
+          await Promise.all(Array.from({length:Math.min(4,preparations.length)},async()=>{
+            while(nextPreparation<preparations.length&&!preparationFailed&&!disposed&&generation===token){
+              const prepare=preparations[nextPreparation++];
+              try{await prepare();}catch(failure){preparationFailed=true;throw failure;}
+            }
+          }));
         }
         if(disposed||generation!==token){stage.dispose?.();return false;}
         renderer=stage;layout=bundle.layout;environmentMap={...layout,id:MAP_ID};ready=true;loading=false;draw();notify();return true;

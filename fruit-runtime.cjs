@@ -71,7 +71,8 @@ function valid(b,c,key){
 }
 function cast(b,key,c){
  const f=state(b,c);key=String(key);if(!valid(b,c,key)||b.pending||b.skillJob||(b.actionLockUntil||0)>c.now)return false;
- const special=key==='1'&&(f.id===globalThis.MareJiki.rules.id&&f.effects.jikiCharge||f.id===globalThis.MareHoya.rules.id&&f.effects.genie);if(special){if(c.automatic)return false;queue(b,f,key,c);return true;}
+ const continuation=key==='1'?(f.id===globalThis.MareJiki.rules.id&&f.effects.jikiCharge?'jikiCharge':f.id===globalThis.MareHoya.rules.id&&f.effects.genie?'genie':null):null;
+ if(continuation){if(c.automatic)return false;queue(b,f,key,c,continuation);return true;}
  const advanced=decode(f.advanced||R.create()),skill=R.has(f.id)?R.skill(f.id,key,advanced,c.now/1000):A.activeSkill(f.id,key),cd=R.has(f.id)?R.cooldownKey(f.id,key,advanced,c.now/1000):A.cooldownKey(f.id,key);
  const target=b.mobs.find(m=>m.id===b.targetId),free=f.id===globalThis.MareRankC.rules.mato.id&&key==='1'&&globalThis.MareRankC.marked(target,c.now)&&target.matoCharges>0,cost=free?0:skill.cost||0;
  if(b.energy<cost||!free&&(f.cooldowns[cd]||0)>c.now)return false;
@@ -79,11 +80,11 @@ function cast(b,key,c){
  // Persist an intent. The worker owns effects, damage and the kill reward transaction.
  queue(b,f,key,c);return true;
 }
-function queue(b,f,key,c){
+function queue(b,f,key,c,continuation=null){
  const human=!A.isZoan(A.byId(f.id)),t=b.mobs.find(m=>m.id===b.targetId&&live(m));
  if(t){const dx=t.x-c.hero.x,dy=t.y-c.hero.y;c.hero.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';}
  const bariTargetId=globalThis.MareRankAExpansion.bariTargeted(f.id,key)?t?.id:null;
- f.job={id:f.id,key,wear:c.beginActionWear?.(),targetId:b.targetId,...(bariTargetId!=null?{bariTargetId}:{}),area:b.area,impactAt:c.now+(human?Policy.punch.impact*1000:0),...(c.point?{point:{...c.point}}:{})};
+ f.job={id:f.id,key,wear:c.beginActionWear?.(),targetId:b.targetId,...(bariTargetId!=null?{bariTargetId}:{}),area:b.area,impactAt:c.now+(human?Policy.punch.impact*1000:0),...(c.point?{point:{...c.point}}:{}),...(continuation?{continuation,continuationStarted:f.effects[continuation].started}:{})};
  if(human){
   const duration=Policy.punch.duration,direction=c.hero.direction;
   f.castVisual={id:f.id,key,area:b.area,started:c.now,until:c.now+duration*1000,direction};
@@ -100,7 +101,10 @@ function tick(b,c,dt,hooks){
  if(f.job&&c.now>=(f.job.impactAt??0)){const j=f.job;f.job=null;const original=b.targetId;b.targetId=j.targetId;const castContext=context(b,{...c,point:j.point,actionWear:j.wear},j.key,hooks);b.targetId=original;
   // The target was acquired at cast acceptance. It may move during the wind-up.
   if(j.bariTargetId!=null&&j.bariTargetId===j.targetId)castContext.bariTargetId=j.bariTargetId;
-  if(j.id===f.id&&(j.area??b.area)===b.area){
+  // A queued release/dismissal refers to the existing effect. It may expire
+  // or die during the wind-up, but must never turn into an unpaid new cast.
+  const continuing=!j.continuation||!!f.effects[j.continuation]&&f.effects[j.continuation].started===j.continuationStarted;
+  if(j.id===f.id&&(j.area??b.area)===b.area&&continuing){
    const clip=zoanCastPose(f.id,j.key,c.hero.direction);
    const pose=clip?{area:b.area,startedAt:c.now,direction:c.hero.direction,...clip}:{};
    hooks.effect?.({fruitId:f.id,key:j.key,x:c.hero.x,y:c.hero.y,...pose});
