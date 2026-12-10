@@ -431,7 +431,7 @@ export class AuthService {
       await sendChatMessage(client,id,chatSince(row.id,row.chat_login_at,ticket),input);
     });
   }
-  async readPortChatAttention(token:string,id:string,channel:Channel,messageId:string,ticket?:string){
+  async readPortChatAttention(token:string,id:string,channel:Channel|'journal',messageId:string,ticket?:string){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
       await readChatAttention(client,id,chatSince(row.id,row.chat_login_at,ticket),channel,messageId);

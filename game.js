@@ -4547,6 +4547,7 @@
     trigger.setAttribute('aria-expanded','false');
     if(restoreFocus)trigger.focus({preventScroll:true});
   }
+  window.addEventListener('mare-open-patch',()=>{if(ONLINE_GAME&&game)openMorganJournal('news');});
   function openMorganJournal(section){
     if(section)MarePlayerHub.selectJournalPage(section);
     MareUI.rememberFocus($('panelOverlay'));

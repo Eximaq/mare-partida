@@ -4,13 +4,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const ROOT=path.resolve(process.env.HD_PUBLISHED_ROOT||path.join(__dirname,'..'));
 const runtime=file=>require(path.join(ROOT,file));
 global.MareHDPosition=runtime('hd-position.js');
-const {make,cv}=runtime('tests/rework-integration-support.cjs');
+const {make,cv}=require('./rework-integration-support.cjs');
 for(const file of ['player-rework-hair-anatomy-hd.js','player-rework-skin-hd.js','player-rework-eye-styles-hd.js','player-rework-original-hair-helmets-hd.js',
  'player-rework-female-head-palette-data.js','player-rework-female-head-materials.js','player-rework-female-hair-parts-hd.js',
  'player-rework-female-shared-appearance-hd.js','player-rework-female-base-garment-hd.js','player-rework-female-body-skin-hd.js',
  'player-rework-female-atomic-north-hd.js','player-rework-female-atomic-weapon-hd.js','player-rework-female-signed-garment-hd.js','player-rework-female-shared-base-hd.js'])runtime(file);
 const json=file=>{const p=[path.join(ROOT,file),path.join(ROOT,'dist',file)].find(p=>fs.existsSync(p)||fs.existsSync(p+'.gz'));assert(p,'Missing fixture '+file);return JSON.parse(fs.existsSync(p)?fs.readFileSync(p):zlib.gunzipSync(fs.readFileSync(p+'.gz')));};
-const nativeLoad=runtime('tools/rework-hd-test-loader.cjs').create(ROOT);
+const nativeLoad=require('../tools/rework-hd-test-loader.cjs').create(ROOT);
 const loadImage=p=>fs.existsSync(path.join(ROOT,'dist',p))&&!fs.existsSync(path.join(ROOT,p))?cv.loadImage(path.join(ROOT,'dist',p)):nativeLoad(p);
 const items=runtime('item-catalog.js').create({forge:runtime('forge-system.js'),prison:runtime('prison-system.js'),haki:runtime('haki-system.js'),akuma:runtime('akuma-system.js'),hakiProgression:runtime('haki-progression.js')}).items;
 const api=make({fetchJSON:async f=>json(f),loadImage}),world=runtime('paper-doll-96-lobby.js');

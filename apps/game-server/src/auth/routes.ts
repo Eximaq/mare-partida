@@ -339,7 +339,7 @@ export function createAuthHandler(options: {
         const operation=parse(z.discriminatedUnion('kind',[
           z.strictObject({kind:z.literal('creator'),inviter:z.uuid(),enabled:z.boolean()}),
           z.strictObject({kind:z.literal('settle'),inviter:z.uuid(),invitee:z.uuid(),
-            amountMinor:z.string().regex(/^[1-9]\\d{0,18}$/).refine(v=>BigInt(v)<=9223372036854775807n)}),
+            amountMinor:z.string().regex(/^[1-9][0-9]{0,18}$/).pipe(z.string().refine(v=>BigInt(v)<=9223372036854775807n))}),
         ]),value);
         reply(200,await service.updateReferralCommission(session,operation));
         return;
@@ -397,7 +397,7 @@ export function createAuthHandler(options: {
         if(url.search)throw new AuthFault(400,'invalid_request');
         const id=parse(z.uuid(),chatSend[1]),ticket=String(request.headers["x-mare-chat-entry"]??"");
         if(chatSend[2]==='read'){
-          const input=parse(z.strictObject({channel:z.enum(['all','crew']),messageId:messageIdSchema}),value);
+          const input=parse(z.union([z.strictObject({channel:z.enum(['all','crew']),messageId:messageIdSchema}),z.strictObject({channel:z.literal('journal'),messageId:z.uuid()})]),value);
           await service.readPortChatAttention(session,id,input.channel,input.messageId,ticket);
         }else{
           const input=parse(z.strictObject({requestId:z.uuid(),channel:z.enum(['all','crew']).optional(),replyTo:messageIdSchema.optional(),mentions:z.array(z.uuid()).max(8).optional(),body:z.string().trim().min(1).max(140).regex(/^[^\u0000-\u001f\u007f]+$/u)}),value);

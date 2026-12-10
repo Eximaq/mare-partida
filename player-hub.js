@@ -72,7 +72,7 @@
   const published=x.publishedAt&&Date.parse(x.publishedAt);
   const dateText=Number.isFinite(published)?new Date(published).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):x.date||'';
   const status=x.readAt?'Lida':x.isNew?'Nova':'';
-  return '<article class="captain-news-item"><div class="captain-news-meta"><span class="captain-tag">'+E(({event:'EVENTO',update:'ATUALIZAÇÃO',notice:'AVISO'})[x.type])+'</span>'+
+  return '<article class="captain-news-item" data-patch-id="'+E(x.id||'')+'"><div class="captain-news-meta"><span class="captain-tag">'+E(({event:'EVENTO',update:'ATUALIZAÇÃO',notice:'AVISO'})[x.type])+'</span>'+
    (x.version?'<span>Versão '+E(x.version)+'</span>':'')+(status?'<span>'+status+'</span>':'')+
    '<time'+(Number.isFinite(published)?' datetime="'+new Date(published).toISOString()+'"':'')+'>'+E(dateText)+'</time></div>'+
    '<h3>'+E(x.title)+'</h3><p>'+E(x.summary||'').replace(/\r?\n/g,'<br>')+'</p></article>';
@@ -97,7 +97,29 @@
   try{return !!id&&localStorage.getItem(welcomeKey(id))==='1';}
   catch{return false;}
  }
- function selectJournalPage(page){journalPage=page==='welcome'?'welcome':'news';}
+ function invalidateJournal(){
+  journalRequest=null;journalRefreshAt=0;
+  if(ctx?.online&&journalPage==='news'&&document.querySelector('#dialogBody .captain-news'))getServerJournal();
+ }
+ let markingPatch=null;
+ async function acknowledgePatch(){
+  const top=serverJournal.find(x=>/^patch-[a-f0-9-]{36}$/.test(x.id)&&!x.readAt);
+  const session=root.MareGameSession,id=session?.data?.character?.id;
+  if(!top||journalOwner!==id||!id||markingPatch||document.hidden||journalPage!=='news'||!['all','update'].includes(selectedJournal))return;
+  const node=document.querySelector('#dialogBody [data-patch-id="'+top.id+'"]');
+  if(!node?.getClientRects().length)return;
+  const request=top.id.slice(6);
+  markingPatch=request;
+  try{
+   await session.api('/v1/characters/'+encodeURIComponent(id)+'/port-chat/read',{channel:'journal',messageId:request});
+   if(id!==session.data?.character?.id)return;
+   top.readAt=new Date().toISOString();top.isNew=false;
+   root.dispatchEvent(new CustomEvent('mare-patch-read',{detail:request}));
+   redrawJournal();
+  }catch{/* A failed receipt stays unread until the next visit. */}
+  finally{markingPatch=null;}
+ }
+ function selectJournalPage(page){if(page==='news'){selectedJournal='update';invalidateJournal();}journalPage=page==='welcome'?'welcome':'news';}
  function journalWindow(){
   const id=ctx.online&&root.MareGameSession?.data?.character?.id;
   if(!id)return journalHTML();
@@ -121,6 +143,7 @@
    '<label class="journal-optout"><input type="checkbox" data-journal-optout'+(welcomeHidden(id)?' checked':'')+'> Não mostrar novamente ao entrar</label></div>';
  }
  function journalHTML(){
+  if(serverJournal.length&&typeof queueMicrotask==='function')queueMicrotask(acknowledgePatch);
   getJournal();const tabs=[['all','Tudo','news'],['event','Eventos','calendar'],['update','Atualizações','gear'],['notice','Avisos','flag']];
   const onlineIds=new Set(serverJournal.map(x=>x.id));
   const items=[...serverJournal,...journal.filter(x=>!onlineIds.has(x.id))].filter(x=>selectedJournal==='all'||x.type===selectedJournal);
@@ -323,6 +346,6 @@
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
+ root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,invalidateJournal,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
 })(globalThis);
 
