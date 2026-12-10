@@ -16,6 +16,7 @@ import {lockPeer,presence} from './party.js';
 import {assertKingdomWarAllowed} from './kingdom-war.js';
 import {assertGodValleyAllowed} from './god-valley.js';
 import {assertColiseuAllowed} from './coliseu.js';
+import {crewExpeditionAvailable} from './crew-expedition.js';
 import {publicAttackPose,publicBariBarriers,publicFruitVisual,publicRecentAttackPoses,publicRecentImpacts,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
@@ -43,6 +44,8 @@ async function stone(c:PoolClient,id:string,guardianId:string){
 /** The ordinary command pipeline owns the row lock before dispatching any intent. */
 export function assertChroniclesAllowed(room:any,action:string){
  if(!room||/^(friend|contact|message|mail)\./.test(action))return;
+ // Expedition entry checks membership itself; legacy overlaps must retain advance/leave.
+ if(action==='crew.expedition')return;
  if(room.status==='preparing'){
   if(action.startsWith('party.')||['weeklyBoss.execute','godValley.execute','war.execute','coliseu.execute'].includes(action))throw new AuthFault(409,'chronicles_leave_required');
   return;
@@ -54,6 +57,9 @@ async function participant(c:PoolClient,m:any,guardian:any,encounterId?:string,a
  const id=m.character_id,state=await readCharacterState(c,id),b=await readBattle(c,id),w=await readWorld(c,id);
  const existing=await chroniclesMembership(c,id);
  if(!m.connected||!b||!w||b.hp<=0||b.partyInstanceId||b.weeklyBossInstanceId||b.godValleyInstanceId||b.prison||b.dungeon||w.mapId==='impel-down'||existing&&existing.encounter_id!==encounterId)
+  throw new AuthFault(409,'chronicles_member_unavailable');
+ // prepare/start call this while holding every peer lock, before consuming any key.
+ if(await crewExpeditionAvailable(c)&&(await c.query("SELECT 1 FROM mare_game.crew_expedition_runs WHERE character_id=$1 AND status='active'",[id])).rowCount)
   throw new AuthFault(409,'chronicles_member_unavailable');
  await assertKingdomWarAllowed(c,id,'chronicles.execute');await assertGodValleyAllowed(c,id,'chronicles.execute');await assertColiseuAllowed(c,id,'chronicles.execute');
  const owned=await stone(c,id,guardian.id);

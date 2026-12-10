@@ -38,5 +38,29 @@
    '<footer class="dungeon-entry-footer"><div class="dungeon-entry-summary dungeon-state"><span>'+labels[state]+'</span><span>Seu nível: '+e(game.level)+'</span></div>'+(stateMessage?'<p class="dungeon-state" role="status">'+stateMessage+'</p>':'')+'<button type="button" class="dungeon-enter" data-dungeon-enter="'+d.id+'" '+(disabled?'disabled':'')+'>'+(active===d.id?'VOLTAR À ARENA':state==='pending'?(reward?'RECUPERAR RECOMPENSA NO MAPA':'VOLTAR À ARENA'):state==='claimed'?'CONCLUÍDA':'ENTRAR NA MASMORRA')+'</button></footer></div></article></section>';
  }
  function reveal(record,fruit){return '<section class="dungeon-reveal"><small>AKUMA FORMADA</small><img src="'+e(root.MareItemArt?.path(null,{fruitId:fruit.id})||fruit.icon_path)+'" alt="'+e(fruit.name)+'"><h2>'+e(fruit.name)+'</h2><strong>Rank '+e(record.rank)+'</strong><p>'+(record.boundToCharacter?'Vinculada a este personagem':'Negociável')+'</p><p>A fruta foi adicionada à mochila.</p><button type="button" data-akuma-reveal-continue="'+e(record.itemId)+'">CONTINUAR</button></section>';}
- root.MareBossDungeonUI={render,reveal,illustrations};
+ // Pure presentation of a confirmed pending reward. Camera movement and
+ // reconnects do not create a second state that could outlive the chest.
+ function chestGuide({mapId,run,record,chest,hero,camera,width,height}={}){
+  if(mapId!=='quest-dungeons'||!run?.runId||run.unsaved||record?.phase!=='pending'||record.runId!==run.runId)return null;
+  const b=chest?.bounds;
+  if(!b||![b.x,b.y,b.w,b.h,hero?.x,hero?.y,camera?.x,camera?.y,width,height].every(Number.isFinite)||b.w<=0||b.h<=0||width<120||height<120)return null;
+  const cx=Math.round(camera.x),cy=Math.round(camera.y),target={x:b.x+b.w/2-cx,y:b.y-cy};
+  const margin=Math.min(72,width/5),top=64,bottom=height-72;
+  const onScreen=target.x>=margin&&target.x<=width-margin&&target.y>=top+72&&target.y<=bottom;
+  if(onScreen)return {x:target.x,y:target.y-34,angle:Math.PI/2,onScreen,label:'Baú da recompensa'};
+  const origin={x:hero.x-cx,y:hero.y-cy-32},dx=target.x-origin.x,dy=target.y-origin.y;
+  const angle=Math.atan2(dy,dx),reach=Math.min(116,width*.27,height*.24),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  return {x:clamp(origin.x+Math.cos(angle)*reach,margin,width-margin),y:clamp(origin.y+Math.sin(angle)*reach,top,bottom),angle,onScreen,label:'Baú'};
+ }
+ function drawChestGuide(ctx,options){
+  const guide=chestGuide(options);if(!guide)return null;
+  ctx.save();ctx.translate(Math.round(options.camera.x)+guide.x,Math.round(options.camera.y)+guide.y);
+  ctx.save();ctx.rotate(guide.angle);ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#281811';ctx.fillStyle='#f5cf72';
+  ctx.beginPath();ctx.moveTo(-16,-5);ctx.lineTo(3,-5);ctx.lineTo(3,-12);ctx.lineTo(19,0);ctx.lineTo(3,12);ctx.lineTo(3,5);ctx.lineTo(-16,5);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+  ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(guide.label).width+18,y=guide.onScreen?-47:32;
+  ctx.fillStyle='#171014ed';ctx.fillRect(-w/2,y-12,w,24);ctx.strokeStyle='#d3ab58';ctx.lineWidth=1;ctx.strokeRect(-w/2,y-12,w,24);
+  ctx.fillStyle='#ffe3a0';ctx.fillText(guide.label,0,y);ctx.restore();return guide;
+ }
+ root.MareBossDungeonUI={render,reveal,illustrations,chestGuide,drawChestGuide};
 })(globalThis);

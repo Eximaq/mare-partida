@@ -19,6 +19,13 @@ def state(page):
     return page.evaluate("__mareDiagnostics()")
 
 
+def dismiss_guide(page):
+    # Use the player's own opt-out before testing the map beneath the tutorial.
+    page.locator('[data-kaizoku-guide="skip"]').click()
+    page.locator("#kaizokuGuide").wait_for(state="hidden")
+    assert page.evaluate("MarePlayerHub.getPreferences().tutorialStatus") == "dismissed"
+
+
 def open_page(browser, seed=None, size=(1366, 768)):
     context = browser.new_context(viewport={"width": size[0], "height": size[1]})
     context.route("**/__dev_version", lambda route: route.fulfill(body="stable"))
@@ -37,6 +44,8 @@ def open_page(browser, seed=None, size=(1366, 768)):
     page.clock.install(time="2026-10-20T12:00:00Z")
     page.goto(URL)
     page.wait_for_function('typeof __mareDiagnostics==="function"')
+    if seed:
+        dismiss_guide(page)
     return context, page
 
 
@@ -93,6 +102,7 @@ with sync_playwright() as playwright:
     page.locator("#nextToClass").click()
     page.locator('#nextToAppearance').click();page.locator("#createCharacter").click();page.locator('[data-confirm-accept]').click()
     page.clock.run_for(100)
+    dismiss_guide(page)
     template = json.loads(page.evaluate("localStorage.getItem(" + json.dumps(KEY) + ")"))
     context.close()
 

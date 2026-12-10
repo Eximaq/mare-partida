@@ -5,7 +5,7 @@ export type CrewShipAppearance='classic'|'corsair'|'naval';
 export const rankCFragmentWarehouseLevel=3;
 export const crewCapacities = [12,16,20,25,30] as const;
 export const crewProfessionMaxBenefits = {doctor:.15,command:.10,cook:.10,carpenter:.25,navigator:.25} as const;
-export const crewDonationPolicy = {dailyLimit:1000, periodSeconds:86400} as const;
+export const crewDonationPolicy = {dailyLimit:2000, periodSeconds:86400} as const;
 export const crewIdentityCosts = {rename:5,flag:5} as const;
 
 const day = crewDonationPolicy.periodSeconds*1000;
@@ -70,3 +70,37 @@ export function crewMonsterBerry(base:number,factionMultiplier:number,bonus=0) {
 
 // Additional mission rewards must not silently increase the existing shop price.
 export const rankCFragmentPrice=100;
+
+export const crewMaterialProfessions=['doctor','command','cook','carpenter','navigator'] as const;
+export type CrewMaterialProfession=typeof crewMaterialProfessions[number];
+export const crewShipMaterials={
+  doctor:{name:'Suprimentos médicos',facility:'infirmary'},
+  command:{name:'Planos de combate',facility:'command'},
+  cook:{name:'Provisões',facility:'galley'},
+  carpenter:{name:'Madeira naval',facility:'workshop'},
+  navigator:{name:'Cartas náuticas',facility:'navigation'},
+} as const;
+export const crewExpeditionPolicy={durationMs:90000,maxCoins:8,materialBase:10,materialDailyLimit:12,crewXp:40} as const;
+
+/** Concave score curve: 1k / 10k / 100k damage earns 2 / 4 / 7 coins. */
+export function crewExpeditionCoins(damage:number){
+  if(!Number.isFinite(damage)||damage<=0)return 0;
+  return Math.min(crewExpeditionPolicy.maxCoins,Math.max(2,Math.floor(2.5*Math.log10(1+damage/150))));
+}
+export type CrewMaterialRequirement={profession:CrewMaterialProfession;name:string;required:number};
+// A profession supplies its facility, the hull and the warehouse: 750 units
+// for every level, or 75 daily base contributions before Berry/crew XP gates.
+const materialCosts=[20,50,80,100] as const;
+export function crewMaterialRequirements(facility:CrewFacility,level:number):CrewMaterialRequirement[]{
+  const required=materialCosts[level-1];
+  if(!required)return [];
+  return crewMaterialProfessions.filter(profession=>facility==='hull'||facility==='warehouse'||crewShipMaterials[profession].facility===facility)
+    .map(profession=>({profession,name:crewShipMaterials[profession].name,required}));
+}
+
+export const crewSupplyIds=['laugh-tale-star','kairoseki-anchor'] as const;
+export type CrewSupplyId=typeof crewSupplyIds[number];
+export const crewSupplies={
+  'laugh-tale-star':{name:'Estrela de Laugh Tale',price:50,weeklyLimit:1},
+  'kairoseki-anchor':{name:'Âncora de Kairoseki',price:50,weeklyLimit:1},
+} as const;

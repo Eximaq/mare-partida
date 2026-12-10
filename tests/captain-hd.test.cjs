@@ -13,10 +13,12 @@ async function main(){
  api.configure({redraw:()=>draws++,drawPortrait:()=>false,setReducedFX:()=>{}});
  assert.equal(api.getPreferences().quality,'high','invalid saved enums use valid defaults');
  assert.equal(api.getPreferences().density,'compact');
- const game={name:'Teste <&>',classId:'sword',factionId:'marine',hierarchyTier:2,level:42,created:1792500000000,totalPlay:42540,gold:999,stats:{goldEarned:98189},preferences:{hideItems:false},equipment:{weapon:{id:'one',def:0}}};
+ const game={name:'Teste <&>',classId:'sword',factionId:'marine',hierarchyTier:2,level:42,created:1792500000000,totalPlay:42540,gold:999,stats:{goldEarned:198189},preferences:{hideItems:false},equipment:{weapon:{id:'one',def:0}}};
  const equipment=[{key:'weapon',slot:'Arma principal',item:true,name:'Espada secreta',icon:'assets/ui/items-hd/0.png',rarity:'rare',rarityName:'Raro',level:4,plus:2}];
- const snapshot={game,stats:{power:12345},className:'Espadachim',equipment},initial=JSON.stringify(game);
- let html=api.render('myprofile',snapshot);assert(html.includes('Teste &lt;&amp;&gt;'));assert(html.includes('Marinheiro'));assert(html.includes('98.189'));assert(!html.includes('>999<'));assert(html.includes('Não registrado'));
+ // The adapter supplies the canonical Bounty; wallet and lifetime earnings are different metrics.
+ const snapshot={game,stats:{power:12345},bounty:98189,className:'Espadachim',equipment},initial=JSON.stringify(game);
+ let html=api.render('myprofile',snapshot);assert(html.includes('Teste &lt;&amp;&gt;'));assert(html.includes('Marinheiro'));assert(html.includes('data-profile-value="bounty">98.189 Berry'));assert(!html.includes('>999<'));assert(!html.includes('198.189'));
+ assert(api.render('myprofile',{...snapshot,game:{...game,created:null}}).includes('Não registrado'),'a missing creation date retains its explicit placeholder');
  assert.equal(JSON.stringify(game),initial,'rendering cannot mutate the game');
  const click=(selector,data)=>listeners.click({target:{closest:s=>s===selector?{dataset:data}:null}});
  click('[data-profile-tab]',{profileTab:'gear'});html=api.render('myprofile',snapshot);assert(html.includes('Espada secreta'));assert(html.includes('data-profile-slot="weapon"'));assert(html.includes('items-hd/0.png'));

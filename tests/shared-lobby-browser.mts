@@ -33,6 +33,23 @@ const installMotionProbe=(page:any)=>page.route('https://localhost:9445/game.js*
 const out=process.env.MARE_QA_DIR||'tmp/shared-lobby-browser';await mkdir(out,{recursive:true});
 const movementRequests:any[]=[];
 const movementInputs:any[]=[];
+const failureDiagnostics:object[]=[];
+const diagnosticUrl=(value:string)=>{try{const url=new URL(value);return {origin:url.origin,path:url.pathname};}catch{return {path:value.split(/[?#]/)[0]};}};
+const diagnosticMessage=(value:unknown)=>String(value)
+ .replace(/https?:\/\/[^\s"'<>]+/g,value=>{const url=diagnosticUrl(value);return (url.origin??'')+url.path;})
+ .replace(/\?[^\s"'<>)]*/g,'')
+ .replace(/\b(?:Bearer\s+\S+|(?:token|password|authorization|cookie|csrf)["'\s:=]+[^\s,;}]*)/gi,'[redacted]')
+ .slice(0,1200);
+function traceFailureDiagnostics(page:any){
+ const record=(entry:object)=>{if(failureDiagnostics.length<200)failureDiagnostics.push(entry);};
+ page.on('pageerror',(error:any)=>record({message:diagnosticMessage(error.message)}));
+ page.on('console',(message:any)=>{if(['error','warning'].includes(message.type()))record({message:diagnosticMessage(message.text())});});
+ page.on('requestfailed',(request:any)=>record({...diagnosticUrl(request.url()),method:request.method(),message:diagnosticMessage(request.failure()?.errorText)}));
+ page.on('response',(response:any)=>{
+  const location=diagnosticUrl(response.url());
+  if(response.status()>=400||location.path.startsWith('/v1/'))record({...location,status:response.status(),method:response.request().method()});
+ });
+}
 function traceMovementRequests(page:any,side:string){
  if(!pixelProbeOptions.tracePreparation)return;
  const pending=new WeakMap<any,any>();
@@ -63,11 +80,13 @@ await authDatabase(async f=>{
   const pin=process.env.MARE_QA_PIN_LOOPBACK_TLS?createHash('sha256').update(new X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64'):null;
   gateway.listen(9445,'127.0.0.1');await once(gateway,'listening');browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:pin?[`--ignore-certificate-errors-spki-list=${pin}`]:[]});context=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(context,pixelProbeOptions);const p=await context.newPage();p.on('dialog',async(d:any)=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/Este personagem está sob controle/);await d.accept();});p.on('pageerror',(e:any)=>errors.push(e.stack||e.message));await context.addInitScript(()=>localStorage.setItem('mare-partida-save-v1','preserve-demo-final-acceptance'));
   await p.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());
+  traceFailureDiagnostics(p);
   await installMotionProbe(p);
   traceMovementRequests(p,'first-account');
   await p.goto('https://localhost:9445/online/');await p.locator('#email').fill('acceptance@example.invalid');await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.locator('#characterName').fill('Navegante');await p.locator('#nextToClass').click();await p.locator('#classStep [data-class=sword]').click();await p.locator('#nextToAppearance').click();await p.locator('#createCharacter').click();await p.locator('[data-confirm-accept]').click();
   await p.waitForFunction(()=>globalThis.MareGameSession?.data?.online?.battle&&globalThis.__mareDiagnostics?.().map.navigation.ready);await p.waitForFunction(()=>globalThis.__mareDiagnostics().lobby96.visualState==='ready',null,{timeout:90000});
   const other=await browser.newContext({viewport:{width:1366,height:900}});await installPeerPixelProbe(other,pixelProbeOptions);const q=await other.newPage();
+  traceFailureDiagnostics(q);
   await q.route(/^https?:\/\/(?!localhost:9445\/)/,(r:any)=>r.abort());q.on('pageerror',(e:any)=>errors.push(e.stack||e.message));
   await installMotionProbe(q);
   traceMovementRequests(q,'second-account');
@@ -360,6 +379,7 @@ await authDatabase(async f=>{
   assert.equal(await p.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),'preserve-demo-final-acceptance');
   if(errors.length)console.log('browser errors',errors);assert.deepEqual(errors,[]);await other.close();console.log(JSON.stringify({result:'passed',transport:'trusted local HTTPS',backend:'real Node and isolated PostgreSQL',provider:'fixture without emails',flows:['two accounts','original map and dolls','server movement','travel and return','logout removes peer','demo save preserved']}));
  }catch(error){
+  await writeFile(resolve(out,'failure-diagnostics.json'),JSON.stringify(failureDiagnostics,null,2));
   // Keep the original Playwright call site even when a page has stopped painting.
   const pages=browser?.contexts().flatMap((c:any)=>c.pages())??[];
   await Promise.allSettled(pages.map(async(page:any,i:number)=>{

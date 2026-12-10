@@ -2,6 +2,10 @@
   'use strict';
 
   const flags=root.MareCrewFlag|| (typeof module==='object'?require('./crew-flag.js'):null);
+  const expeditionUI=root.MareCrewExpeditionUI||(typeof module==='object'?require('./crew-expedition-ui.js'):null)||{
+    render:()=>'<p class="crew-muted" role="status">Atualize o jogo para abrir a Expedição da Tripulação.</p>',
+    materialsReady:rows=>rows.length===0,requirements:()=>'',supplies:()=>'',
+  };
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const number=value=>{try{return BigInt(value??0).toLocaleString('pt-BR');}catch{return '0';}};
   const date=value=>value&&Number.isFinite(new Date(value).getTime())?new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(value)):'—';
@@ -25,7 +29,7 @@
   const emblem=(content,tone='nav')=>'<span class="crew-emblem" data-tone="'+escape(tone)+'" aria-hidden="true">'+content+'</span>';
   const tabs=[
     ['overview','Visão geral'],['members','Membros'],['profession','Profissão'],
-    ['missions','Missões coletivas','Missões'],['ship','Navio e instalações','Navio'],
+    ['missions','Missões coletivas','Missões'],['expedition','Expedição da Tripulação','Expedição'],['ship','Navio e instalações','Navio'],
     ['treasury','Tesouraria'],['store','Loja'],['recruitment','Recrutamento'],
   ];
   const policyText=policy=>policy==='open'?'Entrada livre':'Por aprovação';
@@ -219,9 +223,9 @@
     const controls='<nav class="crew-facilities" aria-label="Instalações do navio">'+Object.entries(facilities).map(([id,[name,,symbol]])=>'<button class="crew-facility" type="button" data-crew-facility="'+id+'" aria-label="'+escape(name)+' Nv. '+number(level(id))+'" aria-pressed="'+(id===activeFacility)+'"><span aria-hidden="true">'+symbol+'</span><strong>'+escape(facilityLabels[id])+'</strong><small>Nv. '+number(level(id))+'</small></button>').join('')+'</nav>';
     const [name,benefit,symbol,bonus]=facilities[activeFacility],project=(group.projects||[]).find(entry=>entry.facility===activeFacility&&entry.nextLevel);
     const preview=tools.shipPreview==='next'&&!!project,appearance=tools.shipAppearance||group.shipAppearance||'classic';
-    const allowed=tools.canWrite&&group.role==='captain'&&project&&group.level>=project.requiredCrewLevel&&Number(group.treasury)>=Number(project.cost);
+    const allowed=tools.canWrite&&group.role==='captain'&&project&&group.level>=project.requiredCrewLevel&&Number(group.treasury)>=Number(project.cost)&&expeditionUI.materialsReady(project.materials||[]);
     const requirement=project?'<dl class="crew-upgrade-requirements"><div><dt>Tripulação</dt><dd data-ready="'+(group.level>=project.requiredCrewLevel)+'">Nv. '+number(project.requiredCrewLevel)+' ou superior</dd></div><div><dt>Custo da obra</dt><dd>'+berryAmount(project.cost)+'</dd></div><div><dt>Tesouraria</dt><dd>'+berryAmount(group.treasury)+'</dd></div></dl>':'';
-    const detail='<section class="crew-card crew-ship-detail"><h3>'+symbol+' '+escape(name)+'</h3><strong class="crew-upgrade-level">Nv. '+number(level(activeFacility))+(project?' → Nv. '+number(project.nextLevel):' · Máximo')+'</strong><p>'+escape(benefit)+'</p>'+renderProjectBenefit(project?.nextBenefit)+requirement+
+    const detail='<section class="crew-card crew-ship-detail"><h3>'+symbol+' '+escape(name)+'</h3><strong class="crew-upgrade-level">Nv. '+number(level(activeFacility))+(project?' → Nv. '+number(project.nextLevel):' · Máximo')+'</strong><p>'+escape(benefit)+'</p>'+renderProjectBenefit(project?.nextBenefit)+requirement+expeditionUI.requirements(project?.materials||[])+
       (group.role==='captain'&&project?button('upgrade','Aprimorar',activeFacility,!allowed,'crew-primary'):group.role!=='captain'?'<small>O capitão pode iniciar melhorias.</small>':'')+'</section>';
     const previewButtons='<div class="crew-segmented" role="group" aria-label="Prévia da melhoria">'+[['current','Atual'],['next','Após a melhoria']].map(([id,label])=>'<button type="button" class="crew-button" data-crew-action="ship-preview" data-value="'+id+'" aria-pressed="'+(preview===(id==='next'))+'"'+disabled(id==='next'&&!project)+'>'+label+'</button>').join('')+'</div>';
     const appearances='<details class="crew-ship-appearances"><summary>Aparência: '+({classic:'Clássico',corsair:'Corsário',naval:'Naval'})[appearance]+'</summary><div class="crew-appearance-options" role="group" aria-label="Aparência do navio">'+Object.entries({classic:'Clássico',corsair:'Corsário',naval:'Naval'}).map(([id,label])=>'<button class="crew-button" type="button" data-crew-action="ship-appearance-preview" data-value="'+id+'" aria-pressed="'+(appearance===id)+'">'+label+'</button>').join('')+'<small>Visual cosmético. Mantém níveis, capacidade e benefícios.</small>'+(group.role==='captain'?button('ship-appearance-apply','Aplicar aparência',null,!tools.canWrite||appearance===(group.shipAppearance||'classic'),'crew-primary'):'<small>Somente o capitão pode aplicar.</small>')+'</div></details>';
@@ -312,7 +316,7 @@
   function contributionAmount(value,label='Moedas de Contribuição'){
     return '<span class="crew-contribution-amount">'+asset('assets/ui/crew/contribution-coin.svg',label)+'<b>'+number(value)+'</b></span>';
   }
-  function contributionShop(crew,canBuy,canWrite=true){
+  function contributionShop(crew,canBuy,canWrite=true,index=0){
     const coins=crew.coins;
     if(!coins)return '';
     const claims=coins.claims.map(m=>'<div class="crew-row crew-store-reward"><div><strong>'+escape(m.title)+rewardDot+'</strong>'+
@@ -324,14 +328,16 @@
     const recipe=root.MareBossDungeons?.recipes.C;
     const gate=crew.group?.shop?.rankC,warehouse=Number(gate?.warehouseLevel??crew.group?.facilities?.warehouse??1),required=Number(gate?.requiredWarehouseLevel)||3;
     const unlocked=gate?gate.unlocked===true:warehouse>=required;
-    const offer=fragment&&recipe?'<article class="crew-store-offer"><div class="crew-store-item-art">'+asset(root.MareItemArt?.path({id:105})||fragment.icon_path)+'</div>'+
+    const offer=fragment&&recipe?'<article class="crew-store-offer" data-store-offer="0"><div class="crew-store-item-art">'+asset(root.MareItemArt?.path({id:105})||fragment.icon_path)+'</div>'+
       '<strong class="crew-store-item-name">'+escape(fragment.name)+'</strong>'+
       '<p>1 unidade negociável. Junte '+number(recipe.quantity)+' para fabricar uma Akuma no Mi de Rank C.</p>'+
       '<div class="crew-store-price">'+contributionAmount(coins.price)+'</div>'+
       button('buy-fragment',unlocked?'Comprar':'Armazém Nv. '+required,null,!unlocked||coins.balance<coins.price,'crew-primary')+
       (!unlocked?'<small class="crew-shop-locked">Disponível no Armazém Comercial Nv. '+required+' (atual: Nv. '+warehouse+').</small>'+button('warehouse-view','Ver melhoria do Armazém'):coins.balance<coins.price?'<small>Saldo insuficiente</small>':'')+'</article>':empty('Oferta indisponível.');
-    return '<section class="crew-card crew-store"><header class="crew-store-header"><h3>Loja da Tripulação</h3>'+
-      '</header><div class="crew-store-layout">'+offer+rewards+'</div></section>';
+    const firstIndex=fragment&&recipe?1:0,count=firstIndex+(crew.group?.supplies?.length||0),at=Math.max(0,Math.min(count-1,index));
+    const pager=count>1?'<nav class="crew-store-pager" aria-label="Itens da loja">'+button('store-prev','Anterior',null,at===0)+'<span>'+number(at+1)+' / '+number(count)+'</span>'+button('store-next','Próximo',null,at>=count-1)+'</nav>':'';
+    return '<section class="crew-card crew-store" data-store-index="'+at+'"><header class="crew-store-header"><h3>Loja da Tripulação</h3>'+
+      '</header>'+pager+'<div class="crew-store-layout">'+offer+expeditionUI.supplies(crew.group?.supplies||[],{balance:coins.balance,canWrite,startIndex:firstIndex})+rewards+'</div></section>';
   }
   function creationRequirements(gate){
     if(!gate.cost)return empty('Criação de tripulação temporariamente indisponível.');
@@ -395,25 +401,26 @@
       case 'profession':content=renderProfession(profession,group.benefits,tools.canWrite,tools);break;
       case 'directory':content=crewDirectory(crew,query,[],false);break;
       case 'missions':content=renderMissions(group,{filter:tools.missionFilter,index:tools.missionIndex,coins:crew.coins,canWrite:tools.canWrite});break;
+      case 'expedition':content=expeditionUI.render({expedition:crew.expedition,materials:group.materials,profession:profession?.profession,canWrite:tools.canWrite,panel:tools.expeditionPanel});break;
       case 'ship':content=renderShip(group,activeFacility,art,tools);break;
       case 'treasury':content=treasury(crew,group);break;
-      case 'store':content=contributionShop(crew,true,tools.canWrite);break;
+      case 'store':content=contributionShop(crew,true,tools.canWrite,tools.storeIndex);break;
       case 'recruitment':content=recruitment(crew,group);break;
       default:content=renderOverview(crew,profession,art,tools);
     }
-    return header+'<div class="crew-layout" data-overview="'+(view==='overview')+'"><nav class="crew-nav" aria-label="Áreas da tripulação">'+tabs.map(([id,label,short])=>'<button type="button" data-crew-view="'+id+'" aria-label="'+escape(label+(['missions','store'].includes(id)&&crew.coins?.claims?.length?' · recompensas disponíveis':''))+'" aria-pressed="'+(view===id)+'">'+'<img class="crew-tab-art" src="assets/ui/crew/tabs/'+id+'.svg" width="26" height="26" alt="">'+escape(short||label)+(['missions','store'].includes(id)&&crew.coins?.claims?.length?rewardDot:'')+'</button>').join('')+'</nav><div class="crew-panel-inner">'+content+'</div></div>';
+    return header+'<div class="crew-layout" data-overview="'+(view==='overview')+'"><nav class="crew-nav" aria-label="Áreas da tripulação">'+tabs.map(([id,label,short])=>'<button type="button" data-crew-view="'+id+'" aria-label="'+escape(label+(['missions','store'].includes(id)&&crew.coins?.claims?.length?' · recompensas disponíveis':''))+'" aria-pressed="'+(view===id)+'">'+'<img class="crew-tab-art" src="assets/ui/crew/tabs/'+(id==='expedition'?'missions':id)+'.svg" width="26" height="26" alt="">'+escape(short||label)+(['missions','store'].includes(id)&&crew.coins?.claims?.length?rewardDot:'')+'</button>').join('')+'</nav><div class="crew-panel-inner">'+content+'</div></div>';
   }
 
-  function create({body,headerBalance,read,command,confirm,onData,onError,selfId=()=>null,available=()=>true,art={},classIcon=()=>null,drawPortrait,contact,canWrite=available,creation=()=>({allowed:false}),openPremium,premiumBalance=()=>null}){
+  function create({body,headerBalance,read,command,confirm,onData,onError,selfId=()=>null,available=()=>true,art={},classIcon=()=>null,drawPortrait,contact,canWrite=available,creation=()=>({allowed:false}),openPremium,premiumBalance=()=>null,prepareExpedition,onExpedition}){
     let active=false,phase='loading',data=null,query='',view='overview',facility='hull',busy=false;
     let timer=null,revision=0,pending=null,lastPaint='',error='',draft,editor;
     let filter='',sort='rank',memberWindow=null;
     let identityDraft=null,identityEditor=null,identityReturn='overview',identityPanel='edit',notice=null;
-    let professionSelection=null,contractId=null,missionFilter='active',missionIndex=0,shipPreview='current',shipAppearance=null,overviewPanel='ship',professionPanel='contracts',shipPanel='ship';
+    let professionSelection=null,contractId=null,missionFilter='active',missionIndex=0,shipPreview='current',shipAppearance=null,overviewPanel='ship',professionPanel='contracts',shipPanel='ship',expeditionPanel='challenge',storeIndex=0;
     const resetDraft=()=>{draft={name:'',tag:'',policy:'open',minLevel:1};editor=flags.create();};
     resetDraft();
     const block=()=>body.querySelector('.crew-window');
-    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite()&&!busy,group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel,identitySaved:notice?.kind});
+    const memberTools=()=>({filter,sort,classIcon,canWrite:canWrite()&&!busy,group:data?.crew.group,professionSelection,contractId,missionFilter,missionIndex,shipPreview,shipAppearance,overviewPanel,professionPanel,shipPanel,expeditionPanel,storeIndex,identitySaved:notice?.kind});
     function identityBalance(){
       const value=premiumBalance();
       const balance=typeof value==='bigint'?value:
@@ -562,6 +569,7 @@
           const fresh=await read(query,view==='directory');
           if(!active||request!==revision)return;
           if(!fresh?.crew||!Object.hasOwn(fresh.crew,'group'))throw new Error('crew_missing');
+          if(fresh.crewExpedition)fresh.crew.expedition=fresh.crewExpedition;
           if(data?.crew?.group?.id!==fresh.crew.group?.id){view='overview';facility='hull';shipPreview='current';shipAppearance=null;missionIndex=0;identityDraft=null;identityEditor=null;}
           data=fresh;
           phase='ready';
@@ -608,6 +616,27 @@
         block()?.setAttribute('aria-busy','false');
         if(active)paint(true);
       }
+    }
+    async function enterExpedition(){
+      const expedition=data?.crew.expedition;
+      if(busy||!active||!available()||!canWrite()||!expedition?.available||!(expedition.canEnter||expedition.status==='active'))return false;
+      const characterId=selfId(),crewId=data.crew.group?.id;
+      busy=true;error='';paint(true);
+      try{
+        if(typeof prepareExpedition!=='function'||typeof onExpedition!=='function')throw Error('A arena ainda não está disponível. Atualize o jogo.');
+        await prepareExpedition(expedition);
+        if(!active||characterId!==selfId()||crewId!==data?.crew.group?.id||!available()||!canWrite())return false;
+        const next=expedition.status==='active'?expedition:(await command('crew.expedition',{op:'begin'}))?.crewExpedition;
+        if(!next?.run?.snapshot)throw Error('Não foi possível abrir a tentativa. Atualize a tripulação para retomar.');
+        if(!active||characterId!==selfId())return false;
+        data.crew.expedition=next;
+        await onExpedition(next);
+        return true;
+      }catch(cause){
+        error=onError?.(cause)||cause.message||'Não foi possível preparar a arena. Tente novamente.';
+        if(active)paint(true);
+        return false;
+      }finally{busy=false;if(active)paint(true);}
     }
     async function claimAllCoins(){
       if(busy||!active||!available()||!canWrite())return;
@@ -698,6 +727,10 @@
         return;
       }
       if(action==='identity-cancel'){closeIdentityEditor();return;}
+      if(action==='expedition-enter'||action==='expedition-resume'){void enterExpedition();return;}
+      if(action==='expedition-panel'){expeditionPanel=value==='materials'?'materials':'challenge';paint(true);return;}
+      if(action==='store-prev'||action==='store-next'){const count=(root.MareBossDungeons?.fragments?.some(item=>item.rank==='C')?1:0)+(data?.crew.group?.supplies?.length||0);storeIndex=Math.max(0,Math.min(count-1,storeIndex+(action==='store-next'?1:-1)));paint(true);return;}
+      if(action==='material-facility'&&facilities[value]){facility=value;view='ship';shipPanel='details';shipPreview='current';paint(true);return;}
       if(action==='identity-panel'&&identityDraft){
         identityPanel=value==='ship'?'ship':'edit';
         body.querySelector('.crew-identity-workspace').dataset.identityPanel=identityPanel;
@@ -747,6 +780,7 @@
       if(action==='claim-coins'){if(canWrite())void send(action,{missionId:value});return;}
       if(action==='vip-store'){openPremium?.();return;}
       if(action==='buy-fragment'){if(!canWrite()||data?.crew.group?.shop?.rankC?.unlocked===false||Number(data?.crew.group?.facilities?.warehouse||1)<3)return;review('Comprar Fragmento de Akuma Rank C?',number(data.crew.coins.price)+' Moedas de Contribuição por 1 fragmento negociável.',action,{},'Comprar fragmento');return;}
+      if(action==='buy-supply'){const offer=data?.crew.group?.supplies?.find(row=>row.itemId===value);if(!canWrite()||!offer||offer.remaining<1||data.crew.coins.balance<offer.price)return;review('Comprar '+offer.name+'?',number(offer.price)+' Moedas de Contribuição. O item fica vinculado ao personagem.','buy-supply',{itemId:value},'Comprar');return;}
       if(action==='retry'){void refresh({showLoading:true});return;}
       if(['treasury-view','ship-view','missions-view','store-view','warehouse-view'].includes(action)){
         view={'treasury-view':'treasury','ship-view':'ship','missions-view':'missions','store-view':'store','warehouse-view':'ship'}[action];
@@ -767,7 +801,7 @@
         case 'kick':if(member)review('Expulsar membro?','Remover '+member.name+' da tripulação?','kick',{memberId:value},'Expulsar',true);break;
         case 'leave':review('Sair da tripulação?','Novos vínculos ficarão bloqueados por 12 horas.','leave',{},'Sair da tripulação',true);break;
         case 'dissolve':review('Dissolver tripulação?','Os membros perderão o vínculo. A tesouraria será encerrada e você só poderá entrar ou criar outra tripulação após 24 horas.','dissolve',{confirmed:true},'Dissolver tripulação',true);break;
-        case 'upgrade':if(project)review('Confirmar obra?','Melhore '+facilities[value][0]+' para o nível '+project.nextLevel+' por '+number(project.cost)+' Berry da tesouraria.','upgrade',{facility:value,expectedLevel:project.level},'Iniciar obra');break;
+        case 'upgrade':if(project&&expeditionUI.materialsReady(project.materials||[]))review('Confirmar obra?','Melhore '+facilities[value][0]+' para o nível '+project.nextLevel+' por '+number(project.cost)+' Berry da tesouraria.'+(project.materials?.length?' Os materiais indicados serão usados do estoque da tripulação.':''),'upgrade',{facility:value,expectedLevel:project.level},'Iniciar obra');break;
       }
     }
     body.addEventListener('click',onCrewClick);
@@ -791,7 +825,7 @@
       pending=null;
       data=null;
       query='';
-      filter='';sort='rank';professionSelection=null;contractId=null;missionFilter='active';missionIndex=0;shipPreview='current';shipAppearance=null;overviewPanel='ship';professionPanel='contracts';shipPanel='ship';
+      filter='';sort='rank';professionSelection=null;contractId=null;missionFilter='active';missionIndex=0;shipPreview='current';shipAppearance=null;overviewPanel='ship';professionPanel='contracts';shipPanel='ship';expeditionPanel='challenge';storeIndex=0;
       lastPaint='';
       identityDraft=null;identityEditor=null;identityReturn='overview';identityPanel='edit';notice=null;
       clearInterval(timer);

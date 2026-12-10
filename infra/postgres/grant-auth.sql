@@ -325,6 +325,19 @@ DO $$ BEGIN
  END IF;
 END $$;
 
+-- Expedition tables for runtime roles provisioned after migration 0132.
+DO $$ BEGIN
+  IF to_regclass('mare_game.crew_expedition_runs') IS NOT NULL THEN
+    GRANT SELECT ON mare_game.crew_ship_materials,mare_game.crew_expedition_runs,mare_game.crew_expedition_xp_ledger,mare_game.crew_ship_material_ledger,mare_game.crew_supply_purchases TO mare_runtime;
+    GRANT INSERT(crew_id,profession,amount),UPDATE(amount) ON mare_game.crew_ship_materials TO mare_runtime;
+    GRANT INSERT(id,character_id,crew_id,day_key,profession,started_at,ends_at,advanced_at,state,return_context),
+      UPDATE(advanced_at,status,state,damage,coins,crew_xp,material_amount,completed_at,settled_at) ON mare_game.crew_expedition_runs TO mare_runtime;
+    GRANT INSERT(crew_id,character_id,source_id,day_key,profession,amount) ON mare_game.crew_expedition_xp_ledger TO mare_runtime;
+    GRANT INSERT(crew_id,character_id,source_id,profession,kind,amount) ON mare_game.crew_ship_material_ledger TO mare_runtime;
+    GRANT INSERT(character_id,request_id,item_id,week_key,cost) ON mare_game.crew_supply_purchases TO mare_runtime;
+  END IF;
+END $$;
+
 -- Private Chronicles use the same runtime and immutable inventory/command journals.
 DO $$ BEGIN
  IF to_regclass('mare_game.chronicles_encounters') IS NOT NULL THEN

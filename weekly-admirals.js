@@ -3,9 +3,8 @@
  // Skill tile = 64 world units (four 16-unit navigation cells).
  const interval=(globalThis.MareCharacters||(typeof module==='object'&&module.exports?require('./character-system.js'):null))?.monsterAttackInterval||2/3;
  const tile=64,roster=Object.freeze({aokiji:Object.freeze({name:'Aokiji',height:154,line:5,width:.43,radius:5,element:'ice'}),akainu:Object.freeze({name:'Akainu',height:150,line:6,width:.47,radius:3.4,element:'magma'}),kizaru:Object.freeze({name:'Kizaru',height:156,radius:1.5,chain:4,element:'light'})});
- // Ace's dungeon has 304,088 HP, 4,527 physical and 1,674 magical defense.
- // Use a rounded comparable baseline for these 300,000 HP weekly variants.
- const balance=Object.freeze({hp:300000,defense:4500,magicDefense:1650,attackFraction:.05});
+ // Shared event health is fixed; defenses and damage retain their existing rules.
+ const balance=Object.freeze({hp:1000000,defense:4500,magicDefense:1650,attackFraction:.05});
  const attackAmount=maxHP=>Number.isFinite(maxHP)&&maxHP>0?maxHP*balance.attackFraction:0;
  const levels=Object.freeze({aokiji:170,akainu:180,kizaru:130});
  function balanceProfile(id,profile={}){if(!valid(id))throw Error('weekly_admiral_invalid');

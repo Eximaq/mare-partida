@@ -226,7 +226,7 @@ test('The additive migration follows main 0129, preserves data, and upgrades onl
    const progress=(await f.pool.query('SELECT * FROM mare_game.character_progression ORDER BY character_id')).rows;
    await f.pool.query("UPDATE mare_game.character_world SET rules_hash='297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a' WHERE character_id=$1",[a.id]);
    await f.pool.query("UPDATE mare_game.character_world SET rules_hash=repeat('f',64) WHERE character_id=$1",[other.id]);
-   assert.deepEqual(await applyMigrations(f.pool),['0130_chronicles.sql','0131_manual_stacks.sql']);
+   assert.deepEqual(await applyMigrations(f.pool),['0130_chronicles.sql','0131_manual_stacks.sql','0132_crew_expedition.sql']);
    const actionCheck=(await f.pool.query("SELECT pg_get_expr(conbin,conrelid) AS rule,convalidated FROM pg_constraint WHERE conrelid='mare_game.game_inventory_events'::regclass AND conname='game_inventory_events_action_check'")).rows[0];
    assert.equal(actionCheck.convalidated,true);
    for(const action of ['chronicles.consume','chronicles.victory','items.split','items.merge','items.sell-batch'])assert.ok(actionCheck.rule.includes("'"+action+"'"),action);

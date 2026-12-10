@@ -4,5 +4,5 @@
 - A mira trava na preparação e não persegue o inimigo depois. Impacto aos 450 ms, no quadro de índice 6; depois o pescoço recolhe. O verificador de linha livre pode excluir destinos bloqueados.
 - O alvo visual e a área que recebe dano usam a mesma coordenada de impacto. O renderizador reaproveita o atlas do repouso; não carrega um arquivo diferente para cada alcance.
 - Para revisar, sirva a raiz do repositório por HTTP e abra `docs/rei-dos-mares/preview.html`. O HTML independente não precisa de servidor.
-- Rascunho isolado, sem registro no catálogo, spawn, dano, recompensas ou ativação em mapa. Futuro integrador deve conectar a geometria ao motor.
+- A prévia de arte permanece isolada: por si só, não registra criaturas no catálogo, cria spawns, aplica dano ou concede recompensas. A integração no jogo reutiliza esta mesma sprite e geometria na [Expedição da Tripulação](../CREW-EXPEDITION.md), com chefe imortal, combate individual e recompensas confirmadas pelo servidor.
 - Validação: `node --test tests/sea-king-draft.test.cjs`.

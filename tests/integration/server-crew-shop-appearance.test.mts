@@ -41,6 +41,7 @@ test('Rank C unlocks only at warehouse 3 without spending on rejection, changing
   const {captain,member,crewId}=await crewFixture(service,pool);
   await pool.query("INSERT INTO mare_game.crew_contribution_coins(character_id,reference_id,amount,cycle,mission_kind) VALUES($1,$2,200,0,'kills')",[member.id,randomUUID()]);
   await pool.query('UPDATE mare_game.crews SET xp=3000,treasury=1000000 WHERE id=$1',[crewId]);
+  await pool.query("INSERT INTO mare_game.crew_ship_materials(crew_id,profession,amount) SELECT $1,unnest(ARRAY['doctor','command','cook','carpenter','navigator']),70",[crewId]);
   for(const warehouseLevel of [1,2]){
     const before={state:await member.state(),inventory:await member.inventory(),coins:(await member.crew()).coins};
     await assert.rejects(member.act('crew.buy-fragment'),{code:'crew_shop_level_required'});

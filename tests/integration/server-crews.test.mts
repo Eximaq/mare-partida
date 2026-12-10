@@ -116,12 +116,12 @@ test('last berth is atomic and treasury, donated Berry and weekly rewards are ea
   assert.equal(rejected?.reason.code,'crew_full');
   assert.equal((await captain.crew()).group?.memberCount,12);
   const member=candidates[index]!;
-  await pool.query('UPDATE mare_game.character_progression SET gold=2000 WHERE character_id=$1',[member.id]);
-  const donation=await member.input('crew.donate',{amount:1000});
+  await pool.query('UPDATE mare_game.character_progression SET gold=3000 WHERE character_id=$1',[member.id]);
+  const donation=await member.input('crew.donate',{amount:2000});
   const first=await member.send(donation);
   assert.deepEqual(await member.send(donation),first);
   assert.equal((await member.state()).gold,'1000');
-  assert.equal((await captain.crew()).group?.treasury,1000);
+  assert.equal((await captain.crew()).group?.treasury,2000);
   await assert.rejects(member.act('crew.donate',{amount:1}),{code:'crew_donation_limit'});
 
   const active=(await captain.crew()).group!.missions.find(m=>m.type==='kills')!;
@@ -145,6 +145,7 @@ test('last berth is atomic and treasury, donated Berry and weekly rewards are ea
   assert.equal((await pool.query("SELECT count(*)::int n FROM mare_game.crew_missions WHERE kind='sea-war'")).rows[0].n,0);
 
   await pool.query('UPDATE mare_game.crews SET treasury=100000 WHERE id=$1',[crewId]);
+  await pool.query("INSERT INTO mare_game.crew_ship_materials(crew_id,profession,amount) SELECT $1,unnest(ARRAY['doctor','command','cook','carpenter','navigator']),20",[crewId]);
   await captain.act('crew.upgrade',{facility:'hull',expectedLevel:1});
   await assert.rejects(captain.act('crew.upgrade',{facility:'hull',expectedLevel:1}),{code:'crew_project_conflict'});
   const expanded=(await captain.crew()).group!;

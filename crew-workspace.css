@@ -516,3 +516,97 @@
 @media(max-width:350px) {
  #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=missions] .crew-nav {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* Rei dos Mares: the existing nautical palette, with details kept in small help buttons. */
+.crew-window .crew-expedition-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:12px;min-width:0}
+.crew-window .crew-expedition-panels{display:none}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-entry{padding:0;gap:0;overflow:hidden;display:flex;flex-direction:column}
+.crew-expedition-seascape{position:relative;min-height:184px;overflow:hidden;background:linear-gradient(155deg,#254647,#112b35 70%);border-bottom:1px solid #79613d}
+.crew-sea-king-portrait{position:absolute;right:8px;top:0;width:266px;height:192px;background:url('assets/monsters/sea-king/idle.webp') 0 0/1062.4px 384px no-repeat;image-rendering:pixelated}
+.crew-expedition-sea-shade{position:absolute;inset:0;background:linear-gradient(0deg,#101b1af2,transparent 60%)}
+.crew-expedition-seascape header{position:absolute;left:16px;bottom:14px}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-seascape h3{font-size:24px;border:0;padding:0;color:#f7dfac}
+.crew-window .crew-expedition-seascape p{margin-top:4px;font-size:12px;color:#c3cdc5}
+.crew-expedition-duration{position:absolute;right:12px;top:12px;padding:5px 9px;border:1px solid #bca16c66;border-radius:5px;background:#11201ed9;color:#f3d79e;font-weight:700;font-variant-numeric:tabular-nums}
+.crew-expedition-entry-body{display:grid;gap:14px;padding:15px}
+.crew-expedition-status{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#ebe6d5}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-help{width:25px;min-width:25px;height:25px;min-height:25px;padding:0;border:0;background:transparent;color:#db8171;font-size:15px;font-weight:800;border-radius:50%;touch-action:manipulation}
+.crew-expedition-help:focus-visible{outline:2px solid #dfba75;outline-offset:2px}
+.crew-expedition-records{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.crew-expedition-records>div{display:grid;gap:5px;padding-left:12px;border-left:2px solid #8a734957}
+.crew-expedition-records dt{font-size:12px;color:#c9c2ae}.crew-expedition-records dd{margin:0;font-size:23px;color:#f3daa6;font-weight:650;font-variant-numeric:tabular-nums}
+.crew-expedition-entry-body footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #79613d66;padding-top:12px}
+.crew-expedition-entry-body footer>span{font-size:11px;color:#b8c3b5;max-width:165px;line-height:1.5}
+.crew-expedition-entry-body footer .crew-button{min-height:40px;flex:none}
+.crew-expedition-result{display:grid;gap:5px;padding:10px 12px;border:1px solid #77906e55;border-radius:5px;background:#536b4320;color:#b8d8ad;font-size:12px}
+.crew-expedition-result>span{display:flex;align-items:center;gap:6px}.crew-expedition-result .crew-expedition-xp{color:#d3ddad}
+.crew-expedition-reset{font-size:11px;color:#c6c1ae}
+.crew-window .crew-expedition-materials{display:flex;flex-direction:column;gap:8px}
+.crew-expedition-materials>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-materials h3{padding:0;border:0;font-size:17px}
+.crew-material-stock{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.crew-material-stock button{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 8px;border:1px solid #78613b66;background:#131b18;border-radius:5px;text-align:left;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.crew-material-stock button:hover{border-color:#ba9b5f;background:#1d2821}.crew-material-stock button:focus-visible{outline:2px solid #e3bd78;outline-offset:2px}
+.crew-material-stock img{width:34px;height:34px;object-fit:contain}.crew-material-stock button>span{min-width:0;display:grid;gap:3px}.crew-material-stock strong{font-size:12px;font-weight:650;line-height:1.25}.crew-window .crew-material-stock small{font-size:10px;color:#aaaF9f}
+.crew-material-stock-values{text-align:right;font-variant-numeric:tabular-nums}.crew-material-stock-values b{font-size:17px;color:#ecd395;min-width:30px}.crew-material-stock-values small{white-space:nowrap}
+.crew-window .crew-expedition-materials>p{font-size:10px;color:#babaaa;margin-top:auto}
+.crew-material-requirements{display:grid;gap:6px}.crew-material-requirements h4{font-size:12px}.crew-material-requirements ul{display:grid;gap:4px;list-style:none;margin:0;padding:0}
+.crew-material-requirements li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:12px;padding:4px 0}.crew-material-requirements img{width:24px;height:24px;object-fit:contain}.crew-material-requirements li>span{display:grid;gap:1px;min-width:0}.crew-material-requirements strong{font-size:11px;font-weight:500}.crew-window .crew-material-requirements small{font-size:10px;color:#d3ad8e}.crew-material-requirements b{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#e4b58e}.crew-material-requirements li[data-ready=true] b,.crew-window .crew-material-requirements li[data-ready=true] small{color:#a9c59c}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-store-layout:has(.crew-store-supply){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-store-layout:has(.crew-store-supply) .crew-store-offer{min-width:0;max-width:none;width:auto;padding:12px;gap:9px;box-sizing:border-box}
+.crew-store-supply .crew-store-item-art{height:115px}.crew-store-supply .crew-store-item-art img{width:96px;height:96px;object-fit:contain}.crew-store-supply .crew-store-price{display:flex;align-items:center;justify-content:center;gap:6px}.crew-store-supply .crew-store-price img{width:22px;height:22px}
+.crew-store-supply .crew-store-quota{font-size:11px}.crew-store-layout:has(.crew-store-supply) .crew-store-rewards{grid-column:1/-1}.crew-store-pager{display:none}
+@media(max-width:760px){
+ .crew-window .crew-expedition-workspace{grid-template-columns:minmax(0,1fr);gap:8px}
+ .crew-window .crew-expedition-panels{display:flex;gap:6px}.crew-expedition-panels button{flex:1}
+ .crew-expedition-workspace[data-expedition-panel=challenge]>.crew-expedition-materials,.crew-expedition-workspace[data-expedition-panel=materials]>.crew-expedition-entry{display:none!important}
+ .crew-expedition-seascape{min-height:154px}.crew-sea-king-portrait{top:-20px;right:-9px}.crew-expedition-seascape header{left:13px;bottom:11px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-seascape h3{font-size:22px}
+ .crew-expedition-entry-body{padding:12px;gap:11px}.crew-expedition-records dd{font-size:22px}.crew-expedition-entry-body footer{gap:8px;padding-top:10px}.crew-expedition-entry-body footer>span{font-size:10px;max-width:145px}.crew-expedition-entry-body footer .crew-button{min-height:38px}
+ .crew-material-stock button{min-height:54px;padding:8px}.crew-material-stock strong{font-size:12px}.crew-material-stock img{width:32px;height:32px}
+ .crew-material-requirements{grid-column:1/-1}.crew-material-requirements ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}.crew-material-requirements li{grid-template-columns:20px minmax(0,1fr)}.crew-material-requirements li>b{grid-column:2}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-store-layout:has(.crew-store-supply){grid-template-columns:minmax(0,1fr)}
+ .crew-store-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+ .crew-store[data-store-index] .crew-store-offer{display:none!important}
+ .crew-store[data-store-index="0"] .crew-store-offer[data-store-offer="0"],.crew-store[data-store-index="1"] .crew-store-offer[data-store-offer="1"],.crew-store[data-store-index="2"] .crew-store-offer[data-store-offer="2"]{display:grid!important}
+}
+@media(max-height:540px) and (min-width:761px){
+ .crew-expedition-seascape{min-height:108px}.crew-sea-king-portrait{top:-44px;right:25px}.crew-expedition-seascape header{bottom:10px}.crew-expedition-entry-body{padding:8px 12px;gap:8px}.crew-expedition-entry-body footer{padding-top:7px}.crew-expedition-records dd{font-size:19px}.crew-material-stock{gap:4px}.crew-material-stock button{padding:5px 7px;grid-template-columns:25px minmax(0,1fr) auto;gap:6px}.crew-material-stock img{width:25px;height:25px}.crew-material-stock strong{font-size:11px}.crew-material-stock button>span{gap:0}.crew-material-stock-values b{font-size:14px}
+}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-panels{display:none}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));overflow:visible}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav>button{min-width:0;white-space:normal;display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;padding:7px 3px}
+#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav .crew-tab-art{width:18px;height:18px}
+@media(max-width:760px){
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-panels{display:flex;grid-column:1/-1}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav>button{min-height:31px;padding:5px 3px;font-size:10px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav .crew-tab-art{display:none}
+}
+@media(max-height:540px) and (min-width:761px){
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-banner{padding:5px 8px;gap:8px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-banner .crew-progress,#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-banner-count{display:none}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-banner-identity h2{font-size:14px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav>button{min-height:27px;font-size:9px;padding:4px 2px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-nav .crew-tab-art{display:none}
+}
+@media(max-height:540px) and (min-width:761px){
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-entry{display:grid;grid-template-columns:132px minmax(0,1fr)}
+ .crew-expedition-seascape{min-height:176px;height:100%;border-bottom:0;border-right:1px solid #79613d}
+ .crew-sea-king-portrait{top:0;left:-85px;right:auto;transform:scale(.8);transform-origin:center bottom}
+ .crew-expedition-seascape header{left:10px;bottom:12px;right:8px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-expedition-seascape h3{font-size:19px}
+ .crew-expedition-seascape p{font-size:10px}.crew-expedition-duration{top:8px;right:8px;font-size:11px;padding:3px 5px}
+ .crew-expedition-entry-body{gap:6px;padding:10px}.crew-expedition-status{font-size:12px}.crew-expedition-records{gap:5px}.crew-expedition-records>div{padding-left:7px}.crew-expedition-records dt{font-size:10px}.crew-expedition-records dd{font-size:19px}.crew-expedition-entry-body footer{display:grid;gap:5px;padding-top:5px}.crew-expedition-entry-body footer>span{font-size:10px;max-width:none}.crew-expedition-entry-body footer .crew-button{min-height:31px;font-size:11px;padding:5px}
+ .crew-expedition-result{padding:5px;font-size:10px;gap:2px}.crew-expedition-result img{width:16px;height:16px}.crew-expedition-materials{gap:5px}.crew-material-stock button{padding:2px 5px;min-height:27px;grid-template-columns:21px minmax(0,1fr) auto}.crew-material-stock img{width:21px;height:21px}.crew-material-stock button>span:not(.crew-material-stock-values)>small{display:none}.crew-material-stock-values{display:flex!important;align-items:center;gap:5px!important}.crew-material-stock-values b{font-size:13px}.crew-window .crew-material-stock-values small{font-size:9px}.crew-window .crew-expedition-materials>p{font-size:9px}
+}
+@media(max-height:540px) and (min-width:761px){
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition]{padding:6px;max-height:calc(100dvh - 84px)}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-banner{padding:4px 7px;gap:8px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-identity-flag-edit{width:30px;height:30px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-banner-directory,#app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-elo-detail{display:none}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-banner-identity>small{font-size:10px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] :is(.crew-main,.crew-layout){gap:6px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-expedition-materials{padding:6px;gap:5px}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-expedition-materials>p{display:none}
+ #app #panelOverlay.hud-density.crew-mode[data-ui-panel=crew] #dialogBody .crew-window[data-crew-page=expedition] .crew-material-stock{gap:2px}
+}

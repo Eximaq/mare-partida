@@ -191,9 +191,9 @@ export async function executeKingdomWar(c:PoolClient,id:string,session:string,in
   await advance(c,war,now,persons);
   await persist(c,war,finished);
 }
-export async function assertKingdomWarAllowed(c:PoolClient,id:string,action:string){
+export async function assertKingdomWarAllowed(c:PoolClient,id:string,action:string,operation?:string){
   const identity=['profile.change-faction','crew.transfer','crew.dissolve'].includes(action);
-  const activity=/^(chronicles\.|coliseu\.|party\.|weeklyBoss\.|prison\.|dungeon\.|hunt\.|combat\.|haki\.)/.test(action)||
+  const activity=(action==='crew.expedition'&&operation==='begin')||/^(chronicles\.|coliseu\.|party\.|weeklyBoss\.|prison\.|dungeon\.|hunt\.|combat\.|haki\.)/.test(action)||
     ['world.travel','world.return','battle.first','battle.auto','battle.target','battle.skill','fruit.cast','fruit.transform','fruit.move','profile.change-class'].includes(action);
   if(!(identity||activity)||!await kingdomWarAvailable(c))return;
   const now=await clock(c),times=await readEventWindow(c,'kingdom-war',now);

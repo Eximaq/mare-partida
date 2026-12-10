@@ -7,11 +7,11 @@ const {monsterProfile}=require('./character-system.js');
 const reference=require('./sabaody-monsters.js').catalog.kuma.normalCombat;
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const policy=Object.freeze({maxPlayers:null,minLevel:100,assumedPlayers:6,assumedDps:185,seconds:300,specialMultiplier:1.45});
+const policy=Object.freeze({maxPlayers:null,minLevel:100,hp:1000000,seconds:300,specialMultiplier:1.45});
 function create({id,boss,x,y,now}){
  if(!Object.hasOwn(actors,boss))throw Error('daily_sword_unknown_boss');
  const base=monsterProfile(reference),level=reference.level;
- const profile={hp:policy.assumedPlayers*policy.assumedDps*policy.seconds,attack:Math.round(base.attack*1.15),
+ const profile={hp:policy.hp,attack:Math.round(base.attack*1.15),
   defense:base.defense,magicDefense:base.defense,speed:64,reach:60,attackSec:require('./character-system.js').monsterAttackInterval,aoeCooldown:9,
   aoeRadius:220,aoeWindup:1,aoeMultiplier:policy.specialMultiplier,level,leash:850};
  return {...spawn({id,x,y,profile,now}),type:boss,name:names[boss],dailySwordBossId:boss,nextAoeAt:now+3500};

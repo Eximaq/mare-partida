@@ -30,7 +30,7 @@ const commandEnvelope = {
   control: renewControlSchema,
 };
 import {partyActions} from './party.js';
-import {crewActions,crewAppearancePayload,crewCreatePayload,crewFacilities,crewFlagPayload,crewProfessions,crewRecruitmentPayload,crewRenamePayload} from './crew.js';
+import {crewActions,crewAppearancePayload,crewCreatePayload,crewExpeditionPayloadSchema,crewExpeditionReceiptSchema,crewFacilities,crewFlagPayload,crewProfessions,crewRecruitmentPayload,crewRenamePayload,crewSupplyPayload} from './crew.js';
 const inviteTarget = z.union([z.strictObject({targetId:z.uuid()}),z.strictObject({name:z.string().trim().min(1).max(40)})]);
 const socialActions = ['friend.request','friend.respond','friend.cancel','friend.remove','contact.block','message.send','message.read',
  'mail.read','mail.claim','mail.claim-all','mail.archive','mail.archive-claimed',
@@ -94,6 +94,8 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('crew.appearance'),payload:crewAppearancePayload}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.claim-coins'),payload:z.strictObject({missionId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.buy-fragment'),payload:z.strictObject({})}),
+ z.strictObject({...commandEnvelope,action:z.literal('crew.buy-supply'),payload:crewSupplyPayload}),
+ z.strictObject({...commandEnvelope,action:z.literal('crew.expedition'),payload:crewExpeditionPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.profession'),payload:z.strictObject({profession:z.enum(crewProfessions)})}),
  z.strictObject({...commandEnvelope,action:z.enum(['party.create','party.leave']),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.invite'),payload:inviteTarget}),
@@ -169,6 +171,7 @@ export const characterCommandResultSchema = z.strictObject({
   professionDaily:professionDailySnapshotSchema.optional(),
   dailyLogin:dailyLoginSnapshotSchema.optional(),
   coliseu:coliseuReceiptSchema.optional(),
+  crewExpedition:crewExpeditionReceiptSchema.optional(),
   weeklyBoss:weeklyBossReceiptSchema.optional(),
   chronicles:chroniclesReceiptSchema.optional(),
   godValley:godValleyReceiptSchema.optional(),

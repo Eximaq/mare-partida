@@ -1,0 +1,71 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8');
+(async()=>{
+ const executablePath=process.env.CHROME_PATH||process.env.CHROMIUM_PATH;
+ const browser=await chromium.launch({headless:true,args:process.env.CHROME_ARGS?JSON.parse(process.env.CHROME_ARGS):['--no-sandbox'],...(executablePath?{executablePath}:{})});
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:900}});page.setDefaultTimeout(5000);
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.setContent('<!doctype html><html lang="pt-BR"><head><style>body{background:#12171a;color:#eee;font-family:Arial,sans-serif;margin:0}*{box-sizing:border-box}</style></head><body><button id="entry">Desafiar</button></body></html>');
+  await page.addStyleTag({content:read('crew-expedition-arena.css')});
+  for(const file of ['crew-expedition-map.js','assets/monsters/sea-king/neck-rig.js','crew-expedition-renderer.js','crew-expedition-arena.js'])await page.addScriptTag({content:read(file)});
+  const imageData='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/monsters/sea-king/idle.webp')).toString('base64');
+  await page.evaluate(async imageData=>{
+   const image=new Image();image.src=imageData;await image.decode();
+   const player={id:'self',name:'Desafiante',classId:'sword',factionId:'pirate',hero:{x:470,y:350,direction:'left',moving:0},hp:2000,maxHP:2000,energy:500,maxEnergy:500,pose:null,auto:true,skills:[{name:'Corte da Maré',cost:20},{name:'Fenda do Horizonte',cost:30}],cooldowns:[0,0],fruitSkills:[{key:'1',name:'Labareda'},{key:'2',name:'Círculo de fogo'},{key:'3',name:'Explosão'}],canTransform:true,hakiBranches:['armament','observation','conqueror'],potions:50,manaPotions:30};
+   window.snapshot={status:'active',elapsedMs:1000,remainingMs:89000,serverNow:100000,player,boss:{anchor:{x:180,y:390},hitPoint:{x:382,y:330},immortal:true,attack:null},events:[]};
+   window.data={available:true,status:'active',canEnter:false,serverNow:100000,remainingMs:89000,rules:{durationMs:90000,maxCoins:8},run:{id:'11111111-1111-4111-8111-111111111111',status:'active',damage:5000,coins:0,materials:0,crewXp:0,profession:'doctor',snapshot}};
+   window.calls=[];window.closeCount=0;window.failNext=false;window.canWrite=true;
+   window.arena=MareCrewExpeditionArena.create({createRenderer:options=>MareCrewExpeditionRenderer.create({...options,loadBoss:async()=>image,drawActor:(ctx,p)=>{ctx.fillStyle='#d2ab63';ctx.fillRect(p.hero.x-6,p.hero.y-40,12,40);return true;}}),command:async(action,payload)=>{calls.push({at:performance.now(),action,payload});if(failNext){failNext=false;throw Object.assign(Error('Rede'),{code:'network_error'});}if(payload.op==='leave')data={...data,status:'finished',run:{...data.run,status:'abandoned',coins:0,materials:0}};else{if(payload.command?.type==='auto')data.run.snapshot.player.auto=payload.command.enabled;data.run.damage+=100;}return {crewExpedition:structuredClone(data)};},canWrite:()=>canWrite,onClose:()=>{closeCount++;}});
+   document.querySelector('#entry').focus();await arena.open(data);
+  },imageData);
+  await page.locator('[data-arena-loading]').waitFor({state:'hidden'});
+  await page.locator('canvas').focus();
+  await page.keyboard.press('4');await page.keyboard.press('5');await page.keyboard.press('1');await page.keyboard.press('2');
+  await page.waitForFunction(()=>calls.length>=2);
+  const stamps=await page.evaluate(()=>calls.map(c=>c.at));
+  assert.ok(stamps.every((at,i)=>!i||at-stamps[i-1]>=325),'os comandos precisam respeitar o orçamento de rede do encontro');
+  const out=path.join(root,'tmp/crew-expedition-arena');fs.mkdirSync(out,{recursive:true});
+  for(const viewport of [{width:1280,height:900},{width:390,height:844},{width:844,height:390},{width:360,height:640}]){
+   await page.setViewportSize(viewport);
+   const bounds=await page.evaluate(()=>{const d=document.querySelector('dialog'),r=d.getBoundingClientRect();return {dialog:r.toJSON(),overflow:d.scrollHeight>d.clientHeight+1,controls:[...d.querySelectorAll('[data-arena-controls] button')].map(b=>b.getBoundingClientRect().toJSON())};});
+   assert.ok(bounds.dialog.bottom<=viewport.height+1&&bounds.dialog.top>=0,JSON.stringify({viewport,bounds}));
+   assert.equal(bounds.overflow,false,JSON.stringify({viewport,bounds}));
+   assert.ok(bounds.controls.every(r=>r.bottom<=bounds.dialog.bottom+1&&r.right<=bounds.dialog.right+1),JSON.stringify({viewport,bounds}));
+   await page.screenshot({path:path.join(out,`${viewport.width}x${viewport.height}.png`)});
+  }
+  const beforeControlLoss=await page.evaluate(()=>{canWrite=false;return {calls:calls.length,runId:data.run.id};});
+  await page.locator('[data-arena-exit]').click();await page.getByRole('button',{name:'Abandonar',exact:true}).click();
+  assert.equal(await page.locator('[data-arena-dismiss]').count(),1,'a perda de controle precisa oferecer uma saída local');
+  assert.match(await page.locator('[data-arena-leave]').innerText(),/tempo continua no servidor/i);
+  const leaveBounds=await page.evaluate(()=>{const panel=document.querySelector('[data-arena-leave]'),box=panel.getBoundingClientRect();return {box:box.toJSON(),children:[...panel.querySelectorAll('h3,p,button')].map(el=>el.getBoundingClientRect().toJSON())};});
+  assert.ok(leaveBounds.children.every(r=>r.top>=leaveBounds.box.top&&r.bottom<=leaveBounds.box.bottom&&r.left>=leaveBounds.box.left&&r.right<=leaveBounds.box.right),JSON.stringify(leaveBounds));
+  await page.getByRole('button',{name:'Fechar e retomar',exact:true}).click();
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  await page.locator('#entry').click();
+  await page.waitForTimeout(900);
+  assert.equal(await page.evaluate(()=>calls.length),beforeControlLoss.calls,'fechar sem controle não envia abandono nem deixa o polling ativo');
+  await page.evaluate(async()=>{canWrite=true;data={...data,remainingMs:87000,serverNow:102000};await arena.open(data);});
+  await page.waitForFunction(count=>calls.length>count,beforeControlLoss.calls);
+  assert.equal(await page.evaluate(()=>calls.at(-1).payload.encounterId),beforeControlLoss.runId,'a retomada usa a mesma tentativa');
+  assert.equal(await page.evaluate(()=>calls.some(c=>c.payload.op==='begin'||c.payload.op==='leave')),false);
+  assert.ok(Number.parseInt(await page.locator('[data-arena-time]').innerText(),10)<=87,'a retomada respeita o tempo restante recebido do servidor');
+  await page.evaluate(()=>arena.update({...data,status:'finished',run:{...data.run,status:'completed',coins:8,materials:10,crewXp:40}}));
+  const resultBounds=await page.evaluate(()=>{const result=document.querySelector('[data-arena-result]'),box=result.getBoundingClientRect();return {box:box.toJSON(),children:[...result.children].map(el=>el.getBoundingClientRect().toJSON())};});
+  assert.ok(resultBounds.children.every(r=>r.top>=resultBounds.box.top&&r.bottom<=resultBounds.box.bottom),JSON.stringify(resultBounds));
+  assert.match(await page.locator('[data-arena-result]').innerText(),/Suprimentos médicos/);
+  await page.evaluate(async()=>{arena.close();await arena.open(data);});
+  await page.locator('[data-arena-exit]').click();await page.getByRole('button',{name:'Continuar',exact:true}).click();
+  assert.equal(await page.evaluate(()=>calls.some(c=>c.payload.op==='leave')),false);
+  await page.locator('[data-arena-exit]').click();await page.getByRole('button',{name:'Abandonar',exact:true}).click();
+  await page.getByRole('heading',{name:'Desafio abandonado'}).waitFor();
+  assert.equal(await page.evaluate(()=>calls.filter(c=>c.payload.op==='leave').length),1);
+  assert.match(await page.locator('[data-arena-result]').innerText(),/0 moedas/);
+  await page.getByRole('button',{name:'Voltar à tripulação',exact:true}).click();
+  assert.equal(await page.evaluate(()=>closeCount),3);assert.equal(await page.locator('dialog[open]').count(),0);
+  const count=await page.evaluate(()=>calls.length);await page.waitForTimeout(900);assert.equal(await page.evaluate(()=>calls.length),count);
+  assert.deepEqual(errors,[]);console.log('Arena: controles, orçamento, perda de controle, retomada, abandono, limpeza e quatro viewports aprovados.');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
