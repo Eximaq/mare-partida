@@ -8,7 +8,7 @@
   const help=(id,title,content)=>`<button type="button" class="hud-help-trigger" data-hud-help="${id}" aria-label="${title}" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="${id}" data-hud-help-title="${title}">${content}</template>`;
   function layout(tree){
     const positions={root:{x:360,y:1190},bridgeStart:{x:360,y:805},bridgeEnd:{x:360,y:625},finalGate:{x:360,y:150}};
-    tree.branches.forEach((b,i)=>b.nodes.forEach((n,t)=>positions[n.id]={x:[150,360,570][i]+(t%2?(i-1)*20:0),y:[1040,875,550,390,225][t]}));
+    tree.branches.forEach((b,i)=>b.nodes.forEach((n,t)=>positions[n.id]=n.optional?{x:570,y:1190}:{x:[150,360,570][i]+(t%2?(i-1)*20:0),y:[1040,875,550,390,225][t]}));
     tree.keystones.forEach((n,i)=>positions[n.id]={x:[150,360,570][i],y:715});
     tree.ultimates.forEach((n,i)=>positions[n.id]={x:[140,360,580][i],y:55});return positions;
   }
@@ -43,6 +43,7 @@
       link('bridgeEnd',b.nodes[2].id,!!draft.keystone&&rank(b.nodes[1].id)>=5);
       for(let i=2;i<4;i++)link(b.nodes[i].id,b.nodes[i+1].id,rank(b.nodes[i].id)>=5&&!!draft.keystone);
       link(b.nodes[4].id,'finalGate',rank(b.nodes[4].id)>=5&&T.commonSpent(draft)>=50&&!!draft.keystone);
+      for(const node of b.nodes.filter(n=>n.optional))link('root',node.id,true);
     }
     const finalReady=T.commonSpent(draft)>=50&&!!draft.keystone&&tree.branches.some(b=>rank(b.nodes[4].id)>=5);
     for(const u of tree.ultimates)link('finalGate',u.id,finalReady&&(!draft.ultimate||draft.ultimate===u.id));
@@ -130,7 +131,7 @@
       req('Requer '+(item.kind==='mid'?T.KEYSTONE_GATE:T.ULTIMATE_GATE)+' PT comuns.',T.commonSpent(draft)>=(item.kind==='mid'?T.KEYSTONE_GATE:T.ULTIMATE_GATE));
       if(item.kind==='final'){
         req('Exige um exclusivo intermediário.',!!draft.keystone);
-        req('Requer 5 pontos no último tier de um ramo.',tree.branches.some(b=>(draft.nodes[b.nodes.at(-1).id]||0)>=5));
+        req('Requer 5 pontos no tier V de um ramo.',tree.branches.some(b=>b.nodes.some(n=>n.tier===4&&(draft.nodes[n.id]||0)>=5)));
       }
       const chosen=draft[item.kind==='mid'?'keystone':'ultimate'];req('Somente um exclusivo '+(item.kind==='mid'?'intermediário.':'final.'),!chosen||chosen===item.id);
     }

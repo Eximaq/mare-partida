@@ -1,0 +1,239 @@
+name: Character services and daily progression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'game.js'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'notification-system.js'
+      - 'prison-system.js'
+      - 'voyage-ui.js'
+      - 'loot-automation*.js'
+      - 'inventory-batch.js'
+      - 'talent-*.js'
+      - 'talent-runtime.cjs'
+      - 'world-battle.cjs'
+      - 'hud-glass.css'
+      - 'hud-clarity.css'
+      - 'talents-hd.css'
+      - 'voyage-hd.css'
+      - 'ui-*.css'
+      - 'ui-system.js'
+      - 'rebrand-*.css'
+      - 'apps/account-client/game-session.js'
+      - 'apps/account-client/game-ui.js'
+      - 'apps/game-server/src/auth/**'
+      - 'apps/game-server/src/characters/**'
+      - 'apps/game-server/migrations/**'
+      - 'packages/shared/src/**'
+      - 'infra/postgres/grant-auth.sql'
+      - 'tests/*character*rename*'
+      - 'tests/*gunner*'
+      - 'tests/*pending*'
+      - 'tests/*prison*'
+      - 'tests/inventory-sale-limit.test.cjs'
+      - 'tests/inventory-bulk-selection.test.cjs'
+      - 'tests/loot-automation.test.cjs'
+      - 'tests/talent-two-clicks.test.cjs'
+      - 'tests/profile-banner-client.test.cjs'
+      - 'tests/foundation/character-rename.test.mts'
+      - 'tests/foundation/world-prison.test.mts'
+      - 'tests/foundation/world-talents.test.mts'
+      - 'tests/foundation/talents-client.test.mts'
+      - 'tests/foundation/world-battle.test.mts'
+      - 'tests/foundation/profile-banners.test.mts'
+      - 'tests/integration/server-character-rename.test.mts'
+      - 'tests/integration/server-gunner-talents.test.mts'
+      - 'tests/integration/server-focus-resume.test.mts'
+      - 'tests/integration/server-prison*.test.mts'
+      - 'tests/integration/server-profile-customization.test.mts'
+      - 'tests/integration/server-talent-preview.test.mts'
+      - 'tests/integration/auth-support.mts'
+      - 'tests/helpers/**'
+      - 'tests/fixtures/prison-reference.cjs'
+      - 'tools/build_pages.py'
+      - 'tools/player96_release.py'
+      - 'tools/materialize_native_indexes.py'
+      - 'tools/optimize_web_assets.cjs'
+      - 'tools/install_ci_chromium.sh'
+      - 'assets/ui/talents/**'
+      - 'assets/ui/talents-hd/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/game-server/package.json'
+      - 'packages/shared/package.json'
+      - 'tsconfig*.json'
+      - '.node-version'
+      - '.github/workflows/character-services-daily.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'game.js'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'notification-system.js'
+      - 'prison-system.js'
+      - 'voyage-ui.js'
+      - 'loot-automation*.js'
+      - 'inventory-batch.js'
+      - 'talent-*.js'
+      - 'talent-runtime.cjs'
+      - 'world-battle.cjs'
+      - 'hud-glass.css'
+      - 'hud-clarity.css'
+      - 'talents-hd.css'
+      - 'voyage-hd.css'
+      - 'ui-*.css'
+      - 'ui-system.js'
+      - 'rebrand-*.css'
+      - 'apps/account-client/game-session.js'
+      - 'apps/account-client/game-ui.js'
+      - 'apps/game-server/src/auth/**'
+      - 'apps/game-server/src/characters/**'
+      - 'apps/game-server/migrations/**'
+      - 'packages/shared/src/**'
+      - 'infra/postgres/grant-auth.sql'
+      - 'tests/*character*rename*'
+      - 'tests/*gunner*'
+      - 'tests/*pending*'
+      - 'tests/*prison*'
+      - 'tests/inventory-sale-limit.test.cjs'
+      - 'tests/inventory-bulk-selection.test.cjs'
+      - 'tests/loot-automation.test.cjs'
+      - 'tests/talent-two-clicks.test.cjs'
+      - 'tests/profile-banner-client.test.cjs'
+      - 'tests/foundation/character-rename.test.mts'
+      - 'tests/foundation/world-prison.test.mts'
+      - 'tests/foundation/world-talents.test.mts'
+      - 'tests/foundation/talents-client.test.mts'
+      - 'tests/foundation/world-battle.test.mts'
+      - 'tests/foundation/profile-banners.test.mts'
+      - 'tests/integration/server-character-rename.test.mts'
+      - 'tests/integration/server-gunner-talents.test.mts'
+      - 'tests/integration/server-focus-resume.test.mts'
+      - 'tests/integration/server-prison*.test.mts'
+      - 'tests/integration/server-profile-customization.test.mts'
+      - 'tests/integration/server-talent-preview.test.mts'
+      - 'tests/integration/auth-support.mts'
+      - 'tests/helpers/**'
+      - 'tests/fixtures/prison-reference.cjs'
+      - 'tools/build_pages.py'
+      - 'tools/player96_release.py'
+      - 'tools/materialize_native_indexes.py'
+      - 'tools/optimize_web_assets.cjs'
+      - 'tools/install_ci_chromium.sh'
+      - 'assets/ui/talents/**'
+      - 'assets/ui/talents-hd/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/game-server/package.json'
+      - 'packages/shared/package.json'
+      - 'tsconfig*.json'
+      - '.node-version'
+      - '.github/workflows/character-services-daily.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  character-services-daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install workspace dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build server and shared contracts
+        run: npm run build
+      - name: Check TypeScript contracts
+        run: npm run typecheck
+      - name: Nickname, talents, pending actions and daily progression
+        run: >-
+          node --test --test-concurrency=1
+          tests/character-rename-ui.test.cjs
+          tests/gunner-talents.test.cjs
+          tests/pending-notifications.test.cjs
+          tests/prison-daily.test.cjs
+          tests/prison-pending-rewards.test.cjs
+          tests/prison-claim-all.test.cjs
+          tests/prison-system.test.cjs
+          tests/inventory-sale-limit.test.cjs
+          tests/inventory-bulk-selection.test.cjs
+          tests/loot-automation.test.cjs
+          tests/talent-two-clicks.test.cjs
+          tests/profile-banner-client.test.cjs
+      - name: Command boundaries and authoritative combat consumers
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/character-rename.test.mts
+          tests/foundation/world-prison.test.mts
+          tests/foundation/world-talents.test.mts
+          tests/foundation/talents-client.test.mts
+          tests/foundation/world-battle.test.mts
+          tests/foundation/profile-banners.test.mts
+      - name: Atomic economy, daily receipts and persistence in PostgreSQL
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/integration/server-character-rename.test.mts
+          tests/integration/server-gunner-talents.test.mts
+          tests/integration/server-focus-resume.test.mts
+          tests/integration/server-prison-daily.test.mts
+          tests/integration/server-prison-pending.test.mts
+          tests/integration/server-prison.test.mts
+          tests/integration/server-profile-customization.test.mts
+          tests/integration/server-talent-preview.test.mts
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-playwright-1.63.0
+      - name: Prepare Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/character-services-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.63.0
+          bash tools/install_ci_chromium.sh "$RUNNER_TEMP/character-services-browser/node_modules/.bin/playwright"
+      - name: Exercise desktop and narrow layouts
+        env:
+          NODE_PATH: ${{ runner.temp }}/character-services-browser/node_modules
+          MARE_QA_ROOT: ${{ runner.temp }}/character-services-daily
+        run: |
+          MARE_QA_DIR="$MARE_QA_ROOT/nickname" node tests/character-rename-browser.cjs
+          MARE_QA_DIR="$MARE_QA_ROOT/gunner" node tests/gunner-talents-browser.cjs
+          MARE_QA_DIR="$MARE_QA_ROOT/notifications" node tests/pending-notifications-browser.cjs
+          MARE_QA_DIR="$MARE_QA_ROOT/controls" node tests/character-pending-controls-browser.cjs
+      - name: Build the complete public client
+        run: python tools/build_pages.py --optimize
+      - name: Preserve browser evidence
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        uses: actions/upload-artifact@v4
+        with:
+          name: character-services-daily
+          path: ${{ runner.temp }}/character-services-daily/
+          if-no-files-found: warn
+          retention-days: 3

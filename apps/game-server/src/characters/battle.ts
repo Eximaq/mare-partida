@@ -25,7 +25,7 @@ import {foughtEncounter,recordActivity,recordContractKills,recordDailyProgress} 
 import {creditCrewActivities,crewHuntEvents} from './crew-activity.js';
 import {crewCombatXp,crewMonsterBerry} from './crew-config.js';
 import {creditProfessionKills} from './crew-professions.js';
-const require=createRequire(import.meta.url),engine=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load,prison=require('../../../../prison-system.js');
+const require=createRequire(import.meta.url),engine=require('../../../../world-battle.cjs'),talentRuntime=require('../../../../talent-runtime.cjs'),maps=require('../../../../world-catalog.cjs').load,prison=require('../../../../prison-system.js');
 const rng=()=>randomInt(0,0x100000000)/0x100000000;
 export const isBattleAction=(action:string)=>(battleActions as readonly string[]).includes(action);
 export function isArchipelagoHunt(b:any){
@@ -75,10 +75,16 @@ export async function storeBattle(client:PoolClient,id:string,b:any,canonical=tr
  if(canonical&&b.partyInstanceId){const r=await partyRoom(client,b.partyInstanceId);if(r){r.simulation.mobs=b.mobs;await storeRoom(client,r.simulation);}}
  await client.query('UPDATE mare_game.character_battles SET simulation=$2::jsonb WHERE character_id=$1',[id,JSON.stringify(b)]);
 }
+function resetTransientTalents(b:any){
+ // Reconnecting cancels temporary effects, but it is not a new enemy life.
+ // The runtime serializer retains first-hit memory only for live encounter IDs.
+ const seen=b.talents?.seen;b.talents=null;
+ if(seen?.length){const runtime=talentRuntime.TC.create();runtime.seen=new Set(seen);talentRuntime.save(b,runtime);}
+}
 export async function pauseBattle(client:PoolClient,id:string,resumeEpoch:number|null=null){
  // Older migration fixtures acquire leases before the opt-in domain exists.
  if(!(await client.query("SELECT to_regclass('mare_game.character_battles') present")).rows[0].present)return;
- const b=await readBattle(client,id);if(!b)return;const auto=resumeEpoch!==null&&b.auto;engine.cancel(b);b.auto=auto;engine.resetHaki(b);if(!b.partyInstanceId&&!b.weeklyBossInstanceId&&!b.chroniclesInstanceId)for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b,false);
+ const b=await readBattle(client,id);if(!b)return;const auto=resumeEpoch!==null&&b.auto;engine.cancel(b);b.auto=auto;engine.resetHaki(b);if(!b.partyInstanceId&&!b.weeklyBossInstanceId&&!b.chroniclesInstanceId)for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);resetTransientTalents(b);await storeBattle(client,id,b,false);
  await client.query('UPDATE mare_game.character_battles SET tick_at=clock_timestamp(),control_epoch=COALESCE($2,control_epoch) WHERE character_id=$1',[id,resumeEpoch]);
 }
 export function resetBattleTiming(b:any,elapsed:number,sameControl:boolean,isHunt=true){
@@ -175,7 +181,7 @@ export async function tickWorldBattles(pool:Pool,assignment?:SimulationPartition
    if(elapsed<.1){await client.query('ROLLBACK');continue;}
   if(b.rulesHash!==engine.rulesHash)throw new AuthFault(503,'battle_rules_changed');
   const sameControl=row.control_epoch===row.epoch;
-   if(elapsed>2||!sameControl){resetBattleTiming(b,elapsed,sameControl);for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);b.talents=null;await storeBattle(client,id,b);
+   if(elapsed>2||!sameControl){resetBattleTiming(b,elapsed,sameControl);for(const m of b.mobs)if(m.engaged||m.returning||m.partyTargetId||m.telegraph)engine.disengage(m);resetTransientTalents(b);await storeBattle(client,id,b);
    await client.query('UPDATE mare_game.character_battles SET tick_at=$2,control_epoch=$3 WHERE character_id=$1',[id,now,row.epoch]);await client.query('COMMIT');budget.commit();continue;}
   const dt=Math.min(1,elapsed),start=new Date(now.getTime()-dt*1000),w=await readWorld(client,id,start);
   if(!w||w.area!==b.area)throw new AuthFault(503,'battle_world_mismatch');

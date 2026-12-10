@@ -27,7 +27,7 @@
   const noSharedPlayers=new Set();
   let socialUI=null,socialPortraitRenderer=null,marketUI=null;
   const kairosekiIcon='assets/ui/character-hud/hd/kairoseki.webp',vipIcon='assets/ui/character-hud/hd/vip-crown.webp';
-  let premiumClock=null,premiumClockAt=0,kairosekiPanelStamp=null;
+  let premiumClock=null,premiumClockAt=0,kairosekiPanelStamp=null,nicknameDraft=null,nicknameBusy=false;
   function kairosekiStatus(){
     const online=ONLINE_GAME?.data?.online,shop=online?.kairosekiShop;
     if(!shop)return null;
@@ -56,6 +56,7 @@
       'xp-1h':{name:xp.name,hint:'+50% de XP por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,xp)},
       'drop-1h':{name:drop.name,hint:'Chance de saque em dobro nas caçadas por 1h. Ative pela mochila. Não negociável.',icon:MareItemArt.path(null,drop)},
       ...Object.fromEntries(['change-class','change-faction','reset-talents','reset-attributes'].map(id=>{const item=boost(id);return [id,{name:item.name,hint:item.description,icon:MareItemArt.path(null,item)}];})),
+      'change-name':{name:'Mudança de nick',hint:'Escolha um novo nome para seu personagem. Custo de 5 Kairoseki, cobrado apenas quando a alteração for concluída.',icon:'assets/ui/nav-menu/character.png'},
       'vip-7d':{name:'VIP · 7 dias',hint:'+20% de XP por 7 dias. Ativação imediata e pessoal.',icon:vipIcon},
       'vip-30d':{name:'VIP · 30 dias',hint:'+20% de XP por 30 dias. Ativação imediata e pessoal.',icon:vipIcon},
     };
@@ -63,6 +64,7 @@
   function renderKairosekiStore(force=false){
     const overlay=$('panelOverlay'),body=$('dialogBody'),status=kairosekiStatus();
     const canBuy=ONLINE_GAME?.available&&ONLINE_GAME.controlled&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending;
+    if(nicknameDraft){renderNicknameChange(status,canBuy);return;}
     const stamp=[status?.balance,status?.active,status?.vipUntil,canBuy].join('|');
     if(!force&&stamp===kairosekiPanelStamp&&body.dataset.view==='kairoseki')return;
     kairosekiPanelStamp=stamp;
@@ -88,10 +90,64 @@
         <div class="kairoseki-store-wallet"><img src="${kairosekiIcon}" alt=""><div><small>Saldo de Kairoseki</small><strong title="${walletBalance}">${walletBalance}</strong></div></div>
         <div class="kairoseki-vip-status" data-active="${status.active}"><b>VIP ${status.active?'ativo':'inativo'}</b>${status.active?`<small>Até ${date.format(status.vipUntil)}</small>`:''}</div>
       </header>
+      ${status.prices['change-name']?`<article class="kairoseki-rename-offer"><img src="${offers['change-name'].icon}" alt="" width="32" height="32"><div><h3>Mudança de nick</h3><small>Escolha um novo nome</small></div>${currency(status.prices['change-name'])}<button type="button" class="dialog-button" data-kairoseki-buy="change-name" ${!canBuy||status.balance<BigInt(status.prices['change-name'])?'disabled':''}>Alterar</button></article>`:''}
       <div class="kairoseki-offers">${cards}</div>
       </section>`;
     globalThis.MareHudHelp?.refresh(body);
     if(focused)body.querySelector('[data-kairoseki-buy="'+focused+'"]')?.focus({preventScroll:true});
+  }
+  function renderNicknameChange(status,canBuy){
+    const body=$('dialogBody');$('dialogTitle').textContent='Mudança de nick';body.dataset.view='kairoseki';
+    let form=body.querySelector('[data-nickname-form]');
+    if(!form){
+      body.innerHTML=`<form class="kairoseki-store kairoseki-nickname" data-nickname-form><p>Nick atual: <strong>${escapeHTML(game.name)}</strong></p><label for="nicknameInput">Novo nick</label><input id="nicknameInput" name="name" type="text" autocomplete="off" spellcheck="false" maxlength="40" required aria-describedby="nicknameHint nicknameError" value="${escapeHTML(nicknameDraft.name)}"><p id="nicknameHint">Use de 1 a 12 caracteres. Letras, números, espaços, apóstrofo e hífen são aceitos.</p><p>Custo: <strong data-nickname-cost></strong> Kairoseki <span class="kairoseki-nickname-balance">· Saldo: <span data-nickname-balance></span></span></p><p id="nicknameError" role="alert"></p><footer><button type="button" class="dialog-button" data-nickname-cancel>Voltar à loja</button><button type="submit" class="dialog-button">Continuar</button></footer></form>`;
+      form=body.querySelector('[data-nickname-form]');
+      form.addEventListener('input',()=>{nicknameDraft.name=form.elements.name.value;nicknameDraft.error='';$('nicknameError').textContent='';});
+      form.addEventListener('submit',event=>{event.preventDefault();requestNicknameChange(form.elements.name.value);});
+      form.querySelector('[data-nickname-cancel]').addEventListener('click',()=>{if(nicknameBusy)return;nicknameDraft=null;renderKairosekiStore(true);$('dialogBody').querySelector('[data-kairoseki-buy="change-name"]')?.focus({preventScroll:true});});
+      form.elements.name.focus({preventScroll:true});
+    }
+    const price=status?.prices['change-name'];
+    form.querySelector('[data-nickname-cost]').textContent=price??'—';
+    form.querySelector('[data-nickname-balance]').textContent=status?.balance.toLocaleString('pt-BR')??'—';
+    form.querySelector('[type="submit"]').disabled=nicknameBusy||!canBuy||!price||status.balance<BigInt(price);
+    form.querySelector('[data-nickname-cancel]').disabled=nicknameBusy;
+    form.elements.name.disabled=nicknameBusy;
+    form.setAttribute('aria-busy',String(nicknameBusy));
+    $('nicknameError').textContent=nicknameDraft.error||'';
+  }
+  function requestNicknameChange(value){
+    if(!nicknameDraft||nicknameBusy)return;
+    const name=String(value??'').normalize('NFC').trim(),length=[...nameSegmenter.segment(name)].length;
+    nicknameDraft.name=name;
+    if(length<1||length>12||name.length>40||!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} '\-]*$/u.test(name))nicknameDraft.error='Use um nick válido de 1 a 12 caracteres.';
+    else if(name.toLocaleLowerCase('pt-BR')===game.name.normalize('NFC').trim().toLocaleLowerCase('pt-BR'))nicknameDraft.error='Escolha um nick diferente do atual.';
+    else nicknameDraft.error='';
+    if(nicknameDraft.error){renderKairosekiStore(true);return;}
+    const status=kairosekiStatus(),price=status?.prices['change-name'];
+    if(!price||status.balance<BigInt(price)){nicknameDraft.error='Saldo de Kairoseki insuficiente.';renderKairosekiStore(true);return;}
+    showConfirmation('Confirmar mudança de nick?','Seu nick será “'+name+'”. Serão descontados '+price+' Kairoseki do seu saldo.',()=>renameCharacter(name),'Alterar nick',false);
+  }
+  async function renameCharacter(name){
+    if(nicknameBusy||!nicknameDraft)return false;
+    nicknameBusy=true;nicknameDraft.error='';renderKairosekiStore(true);
+    try{
+      await ONLINE_GAME.command('profile.rename',{name});
+      nicknameDraft=null;syncOnlineGame();toast('Nick alterado para '+name+'.','good');
+    }catch(error){
+      if(nicknameDraft)nicknameDraft.error=({character_name_taken:'Este nick já está em uso. Escolha outro.',profile_identity_unchanged:'Escolha um nick diferente do atual.',kairoseki_insufficient:'Saldo de Kairoseki insuficiente.',invalid_request:'Use um nick válido de 1 a 12 caracteres.'})[error.code]||MareOnlineGameUI.message(error);
+    }finally{nicknameBusy=false;if(currentPanel==='kairoseki')renderKairosekiStore(true);}
+  }
+  function handleKairosekiStoreClick(event){
+    if(event.target.closest('[data-kairoseki-open]')){
+      $('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');openPanel('kairoseki');return;
+    }
+    if(currentPanel!=='kairoseki')return;
+    const button=event.target.closest('[data-kairoseki-buy]');if(!button||button.disabled)return;
+    const product=button.dataset.kairosekiBuy,offer=kairosekiOffers()[product],price=kairosekiStatus()?.prices[product];
+    if(!offer||!price)return;
+    if(product==='change-name'){nicknameDraft={name:'',error:''};renderKairosekiStore(true);return;}
+    showConfirmation('Comprar '+offer.name+'?','Serão descontados '+price+' Kairoseki do seu saldo.',()=>buyKairoseki(product),'Comprar',false);
   }
   async function buyKairoseki(product){
     const purchase=product,wasVip=kairosekiStatus()?.active;
@@ -1565,17 +1621,19 @@
   }
   async function claimAllImpelRewards(){
     if(impelRewardsClaiming||!game||!impelRewardsWritable())return;
-    const floors=MarePrison.milestones.filter(floor=>floor<=game.impelDown.cleared&&!game.impelDown.claimed.includes(floor));
-    if(!floors.length)return;
+    const rewards=MarePrison.pendingRewards(game);
+    if(!rewards.length)return;
     const characterId=ONLINE_GAME?.data?.character?.id||game.characterId;
     let received=0;impelRewardsClaiming=true;
     try{
       if(currentPanel==='prison')renderPanel();
-      for(const floor of floors){
-        if((ONLINE_GAME?.data?.character?.id||game.characterId)!==characterId||!impelRewardsWritable())break;
-        if(game.impelDown.claimed.includes(floor))continue;
-        if(!await claimImpelMilestone(floor,{batch:true}))break;
-        received++;
+      claimBatch:for(const {floor,quantity} of rewards){
+        for(let count=0;count<quantity;count++){
+          if((ONLINE_GAME?.data?.character?.id||game.characterId)!==characterId||!impelRewardsWritable())break claimBatch;
+          if(!MarePrison.pendingFloors(game).includes(floor))break;
+          if(!await claimImpelMilestone(floor,{batch:true}))break claimBatch;
+          received++;
+        }
       }
     }finally{impelRewardsClaiming=false;if(currentPanel==='prison')renderPanel();}
     if(received)toast(received===1?'1 recompensa de Impel Down resgatada.':received+' recompensas de Impel Down resgatadas.','good');
@@ -1955,22 +2013,25 @@
     s=MareCombatBalance.classAttackStats(s,balanceContext,balanceState);
     const type=skill?.damageType||(elemental?'elemental':'physical');
     if(type==='physical'&&!MareRankC.marked(m)&&Math.random()>=MareCharacters.hitChance(s.accuracy,m.evasion)){spawnVisual(m.x,m.y-40,'ERROU','#cec4a6',11);return true;}
-    const rt=session.talents,ultimate=MareUltimates.selected(game),passiveArea=area||(!skill&&ultimate==='titan'),prepared=MareTalentCombat.beforeHit(game,rt,{target:m,hero:world.hero,stats:s,basic:!skill,magic:type==='elemental',area:passiveArea,critical:Math.random()<s.crit});
+    const rt=session.talents,ultimate=MareUltimates.selected(game),passiveArea=area||(!skill&&ultimate==='titan'),prepared=MareTalentCombat.beforeHit(game,rt,{target:m,hero:world.hero,stats:s,basic:!skill,magic:type==='elemental',area:passiveArea,critical:Math.random()<s.crit,deferFocus:true});
     const basicMultiplier=skill?1:MareAkuma.zoanBasicMultiplier(equippedZoan(),zoan);
-    const crit=prepared.critical,amount=prepared.trueAmount==null?MareCharacters.damage(prepared.critMultiplier?{...s,critMultiplier:prepared.critMultiplier}:s,prepared.armor,{type,multiplier:mult*prepared.multiplier*basicMultiplier,variance:rand(.90,1.12),critical:crit}):prepared.trueAmount*basicMultiplier;
+    const crit=prepared.critical,damageStats=prepared.critMultiplier?{...s,critMultiplier:prepared.critMultiplier}:s,damageOptions={type,multiplier:mult*prepared.multiplier*basicMultiplier,variance:prepared.trueAmount==null?rand(.90,1.12):1,critical:crit};
+    const amount=prepared.trueAmount==null?MareCharacters.damage(damageStats,prepared.armor,damageOptions):prepared.trueAmount*basicMultiplier;
     const raw=MareCombatBalance.classDamage(amount,balanceContext,skill?'class':'basic',balanceState);
+    const focusRaw=MareTalents.keystone(game)==='focus'&&!crit&&prepared.trueAmount==null?MareCombatBalance.classDamage(MareCharacters.damage(damageStats,prepared.armor,{...damageOptions,critical:true}),balanceContext,skill?'class':'basic',balanceState):null;
     if(!commit)world.hero.attackAnim=zoan?.75:.22;
     const color=skill?.element==='fire'?'#ff995b':skill?.element==='lightning'?'#dac2ff':elemental?'#70d9f1':classes[game.classId].color;
     const land=()=>{
     if(!m.alive||m.isUntargetable||m.isInvulnerable)return 0;
     if(skill?.element==='lightning')m.slow=4.5;
-    const amount=isRyuForm()&&type==='physical'?MareRyu.mitigate(raw,m,MareHaki.eligibleOffensive(game,session.haki)):raw;
+    const focused=focusRaw!=null&&MareTalentCombat.focusReady(game,rt,m,getDerived()),impactRaw=focused?focusRaw:raw,impactCritical=crit||focused;
+    const amount=isRyuForm()&&type==='physical'?MareRyu.mitigate(impactRaw,m,MareHaki.eligibleOffensive(game,session.haki)):impactRaw;
     const offensiveDamage=Math.min(amount,m.hp/MareCharacters.monsterBalance.playerDamage);
-    const actual=outputDamage(m,amount,crit,{source:'class',classId:game.classId,category:!zoan&&skill&&['impactoAncora','pontoFraco','corteMare'].includes(classSkillEffect(skill))?classSkillEffect(skill):zoan?MareCombatVfx.classify({fruitId:equippedZoan()?.id}):null,exclusive:!zoan&&!!MareCombatVfx.data.flightEnds[MareCombatVfx.data.classHits[game.classId]]},wear);
+    const actual=outputDamage(m,amount,impactCritical,{source:'class',classId:game.classId,category:!zoan&&skill&&['impactoAncora','pontoFraco','corteMare'].includes(classSkillEffect(skill))?classSkillEffect(skill):zoan?MareCombatVfx.classify({fruitId:equippedZoan()?.id}):null,exclusive:!zoan&&!!MareCombatVfx.data.flightEnds[MareCombatVfx.data.classHits[game.classId]]},wear);
     if(actual>0&&!skill&&type==='physical')playOrangeSfx('espada-acerto');
-    const passive=MareTalentCombat.afterHit(game,rt,{target:m,stats:canonicalStats,basic:!skill,magic:type==='elemental',projectile:['gunner','cyborg','strategist','healer'].includes(game.classId),critical:crit,damage:actual,offensiveDamage});
+    const passive=MareTalentCombat.afterHit(game,rt,{target:m,stats:canonicalStats,basic:!skill,magic:type==='elemental',projectile:['gunner','cyborg','strategist','healer'].includes(game.classId),critical:impactCritical,damage:actual,offensiveDamage});
     applyTalentContact(passive,m);
-    applyUltimateActions(MareUltimates.after(game,rt.ultimate,{target:m,hero:world.hero,stats:canonicalStats,damage:offensiveDamage,basic:!skill,magic:type==='elemental',critical:crit,projectile:['gunner','cyborg','strategist','healer'].includes(game.classId)||ultimate==='spatial',enemies:livingMobs(),clear:(a,b)=>combatLine(a,b)}));
+    applyUltimateActions(MareUltimates.after(game,rt.ultimate,{target:m,hero:world.hero,stats:canonicalStats,damage:offensiveDamage,basic:!skill,magic:type==='elemental',critical:impactCritical,projectile:['gunner','cyborg','strategist','healer'].includes(game.classId)||ultimate==='spatial',enemies:livingMobs(),clear:(a,b)=>combatLine(a,b)}));
 
     if(passive.notice&&m.alive)spawnVisual(m.x,m.y-65,passive.notice,'#a7d5a4',10);
     if(passive.pierce)for(const other of MareTalentCombat.piercingTargets(world.hero,m,livingMobs(),s.range+125)){if(!combatLine(m,other))continue;const hit=()=>outputDamage(other,offensiveDamage*.5,false,{source:'class',classId:game.classId,exclusive:true});launchCombatProjectile(MareCombatVfx.data.classHits[game.classId] in MareCombatVfx.data.flightEnds?MareCombatVfx.data.classHits[game.classId]:'gunner',combatChest(m),other,hit);}
@@ -2987,10 +3048,11 @@
     trigger.setAttribute('aria-expanded',String(!$('characterQuickMenu').classList.contains('hidden')));
     let announcement=$('hudNotificationStatus');
     if(!announcement){announcement=document.createElement('span');announcement.id='hudNotificationStatus';announcement.className='hud-notification-status';announcement.setAttribute('role','status');announcement.setAttribute('aria-live','polite');announcement.setAttribute('aria-atomic','true');$('mainMenu').append(announcement);}
-    announcement.textContent=state.character>0?'Personagem: '+state.character+' pendências.':'';
+    announcement.textContent=[state.character>0?'Personagem: '+state.character+' pendências.':'',state.inventory>0?'Inventário: '+state.inventory+' pendências.':''].filter(Boolean).join(' ');
   });
   new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('[data-notification]')||n.querySelector('[data-notification]')))))renderNotificationBadges(notificationManager.state,$('dialogBody'));}).observe($('dialogBody'),{childList:true,subtree:true});
   let forgeNoticeKey='',forgeNotice=0;
+  const progressionNotifications=MareNotifications.createProgression();
   const readyMissionsSeen=new Set();
   function notifyCompletedMissions(){
     const snapshot=ONLINE_GAME?.data?.online.contracts,id=ONLINE_GAME?.data?.character?.id;
@@ -3025,10 +3087,11 @@
     const prison=game.impelDown, dungeons=game.bossDungeons?.records;
     const contracts=MareContractsBoard.notificationIds(contractsBoardData()).length;
     const first=game.hunts?.areas?.[game.area];
-    notificationManager.update({attributes:game.attributePoints,talents:MareTalents.available(game),canBePromoted:hierarchyPromotion().state==='ready',
+    const progression=progressionNotifications.update(game,itemDefs,{writable,online:!!ONLINE_GAME,fruits:!ONLINE_GAME||!!online?.fruits,haki:!ONLINE_GAME||!!online?.haki,dungeons:!ONLINE_GAME||!!online?.dungeons});
+    notificationManager.update({...progression,attributes:game.attributePoints,talents:MareTalents.available(game),canBePromoted:hierarchyPromotion().state==='ready',
       unclaimedAchievements:(game.onlineAchievements?.entries??MareAchievements.list(game)).filter(a=>a.enabled&&!a.claimed&&a.ready).map(a=>a.id),forge:forgeNotice,contracts,
       professionDaily:ONLINE_GAME?(professionPanel?professionPanel.daily:crewProfession?.daily):null,
-      prison:prison?MarePrison.milestones.filter(f=>f<=prison.cleared&&!prison.claimed.includes(f)).length:0,
+      prison:prison?MarePrison.pendingFloors(game).length:0,
       dungeons:Object.values(dungeons||{}).filter(r=>r.phase==='pending'&&r.reward).length,
       weeklyBoss:events?.weeklyBoss,swordEvent:events?.swordEvent,godValley:events?.godValley,kingdomWar:events?.kingdomWar,
       hunt:Number(!!first?.bosses&&!first.firstRewardClaimed)});
@@ -3611,7 +3674,7 @@
       '<div class="batch-heading"><span role="status" aria-live="polite">'+status+'</span><span class="batch-heading-actions">'+compactHudHelp('inventoryBatchHelp',ids.size&&plan.error?'Seleção e venda indisponível':'Seleção de itens',help)+batchButton('toggle','Sair')+'</span></div>'+
       '<div class="batch-tools">'+batchButton('page','Página',marked===page.length,'Adicionar os '+page.length+' itens desta página')+
       batchButton('all','Todos',!bag.length||bag.every(item=>ids.has(item.id)),'Selecionar todos os '+bag.length+' itens da mochila')+rarityPicker+
-      batchButton('clear','Limpar',!ids.size)+'</div>'+actions+'</section>';
+      batchButton('clear','Limpar',!ids.size)+'</div>'+actions+(ids.size>MareInventoryBatch.maxSaleItems?'<p class="batch-sale-limit" role="status">No máximo '+MareInventoryBatch.maxSaleItems+' itens por venda. Você selecionou '+ids.size+'. Reduza a seleção para vender.</p>':'')+'</section>';
   }
 
   function inventoryTopbar(visual=false){
@@ -4486,7 +4549,7 @@
     const existing=MarePrison.resolveEncounter(game.impelDown.encounter,monsterTypes);
     if(existing?.floor===floor)return existing;
     if(ONLINE_GAME)return null;
-    const result=prisonPreparedDraft?.enemy?.floor===floor&&floor===game.impelDown.cleared+1?prisonPreparedDraft:MarePrison.prepareEncounter(game,floor,monsterTypes);
+    const result=prisonPreparedDraft?.enemy?.floor===floor&&floor===MarePrison.progress(game.impelDown)+1?prisonPreparedDraft:MarePrison.prepareEncounter(game,floor,monsterTypes);
     if(!result.ok)return null;
     // Retry the same unsaved identity; never replace current inventory/progression with an old snapshot.
     prisonPreparedDraft=result;
@@ -4495,6 +4558,12 @@
     game=next;prisonPreparedDraft=null;return result.enemy;
   }
   function renderPrison(body){
+    if(!ONLINE_GAME){
+      const next=MarePrison.refreshDaily(game,Date.now(),{active:!!impelRun});
+      if(next.impelDown.day!==game.impelDown.day){
+        try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));game=next;prisonPreparedDraft=null;prisonFloor=Math.min(100,MarePrison.progress(game.impelDown)+1);}catch{toast('Não foi possível salvar o reinício diário. Tente novamente.','danger');}
+      }
+    }
     prisonFloor=Math.min(prisonFloor,MarePrison.unlockedThrough(game));
     const floor=prisonFloor;
     let enemy=impelRun?.currentFloor===floor?impelRun.enemy:null,preparationFailed=false;
@@ -4717,7 +4786,8 @@
     const haki=menu.querySelector('[data-character-section="haki"]');
     const locked=!game.has_haki_unlocked;
     haki.classList.toggle('is-locked',locked);
-    haki.setAttribute('aria-label',locked?'Haki · bloqueado':'Haki');
+    notificationLabels.set(haki,locked?'Haki · bloqueado':'Haki');
+    renderNotificationBadges(notificationManager.state,menu);
     if(opening){MareUI.positionQuickMenu(trigger);menu.querySelector('[role="menuitem"]')?.focus({preventScroll:true});}
     else trigger.focus({preventScroll:true});
   }
@@ -4752,7 +4822,7 @@
     if(navigation.includes(panel)&&!navigation.includes(currentPanel)){const active=document.activeElement;mapReturnFocus=active?.closest('#modesQuickMenu')?$('modesMenuTrigger'):(active?.matches('button,a[href],input,select,[tabindex]')?active:$('modesMenuTrigger'));}
     if(panel==='map'&&currentPanel!=='map')voyageUI={region:'east-blue',selected:null};
     if(['utilities','warehouse','shop','forge'].includes(panel))MareUI.rememberFocus($('panelOverlay'));
-    if(ONLINE_GAME){closeCharacterMenu();closeModesMenu();closeCaptainMenu();if(panel==='character'){attributeDraft=MareCharacters.empty();talentDraft=null;selectedTalent=null;talentMessage='';talentDraftSeq=game.talentSeq;}currentPanel=panel;characterTab=characterSection||(panel==='character'?'status':null);if(panel==='character'&&characterTab==='hierarchy'){resetHierarchyView();void loadHierarchyRanking();}if(panel==='prison')prisonFloor=Math.min(100,game.impelDown.cleared+1);$('panelOverlay').classList.remove('hidden');renderPanel();if(['utilities','warehouse'].includes(panel))$('dialogBody').querySelector('button:not(:disabled),input:not(:disabled)')?.focus({preventScroll:true});if(panel==='map')$('voyageRegionTabs')?.querySelector('[aria-selected=true]')?.focus({preventScroll:true});if(panel==='prison'&&!impelRun&&MarePrison.canEnter(game,prisonFloor)&&!game.impelDown.encounter&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending)void onlineItemCommand('prison.prepare',{floor:prisonFloor});return;}
+    if(ONLINE_GAME){closeCharacterMenu();closeModesMenu();closeCaptainMenu();if(panel==='character'){attributeDraft=MareCharacters.empty();talentDraft=null;selectedTalent=null;talentMessage='';talentDraftSeq=game.talentSeq;}currentPanel=panel;characterTab=characterSection||(panel==='character'?'status':null);if(panel==='character'&&characterTab==='hierarchy'){resetHierarchyView();void loadHierarchyRanking();}if(panel==='prison')prisonFloor=Math.min(100,MarePrison.progress(game.impelDown)+1);$('panelOverlay').classList.remove('hidden');renderPanel();if(['utilities','warehouse'].includes(panel))$('dialogBody').querySelector('button:not(:disabled),input:not(:disabled)')?.focus({preventScroll:true});if(panel==='map')$('voyageRegionTabs')?.querySelector('[aria-selected=true]')?.focus({preventScroll:true});if(panel==='prison'&&!impelRun&&MarePrison.canEnter(game,prisonFloor)&&!game.impelDown.encounter&&!ONLINE_GAME.busy&&!ONLINE_GAME.pending)void onlineItemCommand('prison.prepare',{floor:prisonFloor});return;}
     const returning=panel==='inventory'?inventoryForgeReturn:null;
     if(panel!=='inventory'&&panel!=='forge')inventoryForgeReturn=null;
     MareUI.rememberFocus($('panelOverlay'));
@@ -4760,7 +4830,7 @@
     closeModesMenu();
     closeCaptainMenu();
     if(currentPanel==='character'&&panel==='dev'){MareTalentUI.unmount();$('characterTabs')?.remove();}
-    if(panel==='prison'&&currentPanel!=='prison')prisonFloor=Math.min(100,game.impelDown.cleared+1);
+    if(panel==='prison'&&currentPanel!=='prison')prisonFloor=Math.min(100,MarePrison.progress(game.impelDown)+1);
     if(panel==='inventory'){if(returning){Object.assign(inventoryUI,returning.ui);selectedItem=returning.selected;inventoryForgeReturn=null;}else inventoryUI.page=0;}
     if(panel==='character'&&currentPanel!=='character'){attributeDraft=MareCharacters.empty();characterTab='status';talentDraft=null;selectedTalent=null;talentMessage='';talentDraftSeq=game.talentSeq;}
     if(panel==='character'&&['status','talents','achievements','haki','akuma','swords','hierarchy','profession','appearance'].includes(characterSection)){if(characterTab!==characterSection){attributeDraft=MareCharacters.empty();talentDraft=null;selectedTalent=null;talentMessage='';talentDraftSeq=game.talentSeq;}characterTab=characterSection;}
@@ -5969,19 +6039,7 @@ $('gameFrame').appendChild(targetHud);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-social-open],[data-market-open]');if(!b)return;
     $('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');openPanel(b.hasAttribute('data-market-open')?'market':b.dataset.socialOpen);
   });
-  document.addEventListener('click',event=>{
-    if(event.target.closest('[data-kairoseki-open]')){
-      $('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');
-      openPanel('kairoseki');return;
-    }
-    if(currentPanel!=='kairoseki')return;
-    const button=event.target.closest('[data-kairoseki-buy]');
-    if(!button||button.disabled)return;
-    const product=button.dataset.kairosekiBuy;
-    const offer=kairosekiOffers()[product],price=kairosekiStatus()?.prices[product];
-    if(!offer||!price)return;
-    showConfirmation('Comprar '+offer.name+'?','Serão descontados '+price+' Kairoseki do seu saldo.',()=>buyKairoseki(product),'Comprar',false);
-  });
+  document.addEventListener('click',handleKairosekiStoreClick);
   const compactParty=document.createElement('section');compactParty.id='partyCompact';compactParty.hidden=true;compactParty.setAttribute('aria-label','Membros do grupo');$('app').append(compactParty);
   $('socialMenuTrigger').addEventListener('click',e=>{e.stopPropagation();const open=$('socialQuickMenu').classList.contains('hidden');closeCharacterMenu();closeModesMenu();closeCaptainMenu();$('socialQuickMenu').classList.toggle('hidden',!open);e.currentTarget.setAttribute('aria-expanded',String(open));if(open){MareUI.positionQuickMenu(e.currentTarget);$('socialQuickMenu').querySelector('button').focus({preventScroll:true});}});
   document.addEventListener('click',e=>{if(!socialAnchor.contains(e.target)){$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');}if(e.target.closest('[data-party-open],[data-crew-open]')){$('socialQuickMenu').classList.add('hidden');$('socialMenuTrigger').setAttribute('aria-expanded','false');openPanel(e.target.closest('[data-crew-open]')?'crew':'party');}if(e.target.closest('[data-party-collapse]')){partyCollapsed=!partyCollapsed;partyCompactStamp=null;updatePartyUI();}const view=e.target.closest('[data-party-view]');if(view&&currentPanel==='party'&&['members','invites','adventure','management'].includes(view.dataset.partyView)){partyDestination.view=view.dataset.partyView;renderPartyPanel();$('dialogBody').querySelector('[data-party-view="'+partyDestination.view+'"]')?.focus({preventScroll:true});}const choice=e.target.closest('[data-party-kind],[data-party-region],[data-party-destination]');if(choice&&!choice.disabled&&currentPanel==='party'){if(choice.dataset.partyKind)partyDestination.kind=choice.dataset.partyKind;if(choice.dataset.partyRegion){partyDestination.region=choice.dataset.partyRegion;const first=MareArchipelago.islands.find(i=>i.region===partyDestination.region);if(first)partyDestination.huntId=first.id;}if(choice.dataset.partyDestination){partyDestination.kind=choice.dataset.kind;partyDestination[choice.dataset.kind==='hunt'?'huntId':'dungeonId']=choice.dataset.partyDestination;}const scroll=$('dialogBody').querySelector('.party-destination-grid')?.scrollTop||0;renderPartyPanel();const grid=$('dialogBody').querySelector('.party-destination-grid');if(grid)grid.scrollTop=scroll;const focus=$('dialogBody').querySelector('[data-party-destination="'+choice.dataset.partyDestination+'"], [data-party-kind="'+choice.dataset.partyKind+'"], [data-party-region="'+choice.dataset.partyRegion+'"]');focus?.focus({preventScroll:true});}const b=e.target.closest('[data-party-action],[data-party-respond]');if(b&&!b.disabled)void handlePartyAction(b);});
