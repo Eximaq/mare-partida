@@ -1,0 +1,137 @@
+/* Compact presentation for Amigos, Grupo and Talentos only.
+   The existing glass palette, artwork and authoritative interactions stay in use. */
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"]:has(.friends-clean) > .dialog {
+  width:min(560px,100%);height:auto;min-height:0;max-height:calc(100dvh - 32px);
+}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean {
+  gap:8px;flex:0 1 auto;
+}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-overview {
+  display:flex;align-items:center;gap:10px;min-height:30px;flex:none;
+  font:500 12px/1.35 var(--glass-type);
+}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-overview strong {color:#9de3c6;font-weight:650;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-overview>span {color:var(--glass-muted);}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .friends-search {
+  grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:0 0 8px;gap:7px;
+}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .friends-search>label {grid-column:auto;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-group {margin-bottom:8px;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-group>h3 {margin-bottom:5px;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-line {
+  flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:7px;margin-bottom:5px;
+}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-person {flex:1 1 145px;gap:7px;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-actions {flex:0 1 auto;gap:4px;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .contact-face {width:36px;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-field {
+  display:flex;align-items:center;gap:7px;margin-bottom:6px;
+}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-field input {margin:0;flex:1;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .friends-welcome {padding:7px 0;}
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .friends-welcome::before {width:90px;height:34px;margin-bottom:5px;}
+
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"]:has(.party-clean) > .dialog {
+  width:min(620px,100%);height:auto;min-height:0;max-height:calc(100dvh - 32px);
+}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"]:has(.party-clean) #dialogBody {flex:0 1 auto;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean {flex:0 1 auto;width:100%;gap:8px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-topbar {display:flex;align-items:center;gap:5px;flex:none;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-topbar .party-tabs {flex:1;min-width:0;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-pane {flex:0 1 auto;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-roster {overflow:auto;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-members {flex:none;overflow:visible;gap:5px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-member {min-height:60px;padding:5px 7px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary {gap:4px 12px;padding:7px 9px;margin-bottom:7px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary>div {display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary h3 {margin:0;font-size:15px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-summary>b {font-size:13px;white-space:nowrap;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-roster>.party-empty {padding:14px 10px;gap:4px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-roster>.party-empty::before {width:120px;height:44px;margin:0 auto 6px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-empty h3 {font-size:19px;margin:0 0 3px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-empty p {margin:0 0 6px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-invitations {margin-top:10px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-invitations>.party-muted::before {display:none;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-invite {padding:8px;margin-bottom:5px;gap:6px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-grid {max-height:none;overflow:visible;gap:6px;padding:2px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-card {
+  display:flex;align-items:stretch;min-height:62px;border-radius:7px;
+}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-card>img {flex:none;width:52px;height:auto;min-height:60px;object-fit:cover;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-copy {display:flex;flex:1;flex-direction:column;justify-content:center;min-width:0;padding:6px 7px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-copy strong {font-size:12px;overflow-wrap:anywhere;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-card-check {top:3px;right:3px;font-size:11px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-preview {height:68px;margin:7px 0;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-preview>div {padding:7px 10px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-preview h3 {margin:0 0 3px;font-size:15px;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-prepare-action p:empty {display:none;}
+#app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-preparation {padding:8px;margin-bottom:8px;}
+
+/* The class identity now sits in the header; the tree keeps all remaining space. */
+#app #panelOverlay.hud-density.talents-hd-mode .talent-heading {display:flex;align-items:center;gap:12px;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-class-panel {
+  display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;
+}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-class-medallion {width:32px;height:32px;flex:none;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-class-panel h2 {font-size:13px;white-space:nowrap;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-budget {padding:4px 7px;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-budget>img {display:none;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-budget span {font-size:11px;}
+#app #panelOverlay.hud-density.talents-hd-mode .constellation-workspace {grid-template-columns:minmax(0,1fr) minmax(255px,310px);grid-template-rows:minmax(0,1fr);}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-hd-window:not(.has-selection) .constellation-workspace {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-tree-panel {grid-area:1/1;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-inspector {grid-area:1/2;padding:9px;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-requirements li {grid-template-columns:14px minmax(0,1fr);padding:3px 0;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-requirements {padding:4px 0;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-total-bonus {padding:7px;margin:5px 0;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-total-bonus strong {font-size:20px;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-detail-levels {padding:5px 0;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-effect-help {display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--glass-muted);font-size:12px;margin-top:3px;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-actions {display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;padding:2px 0 0;gap:4px;}
+#app #panelOverlay.hud-density.talents-hd-mode .talent-actions>span {font-size:11px;}
+
+/* The same small red question mark as the approved contextual help. */
+#app #panelOverlay.hud-density:is(.social-mode,.party-mode,.talents-hd-mode) :is(#dialogBody,.dialog-header) :is(.friends-clean,.party-clean,.talent-hd-window,.talent-heading) button.hud-help-trigger[data-hud-help][aria-expanded] {
+  display:inline-grid;place-items:center;flex:none;position:relative;box-sizing:border-box;
+  width:32px;min-width:32px;height:32px;min-height:32px;margin:0;padding:0;
+  border:0;border-image:none;border-radius:0;background:none;box-shadow:none;text-shadow:none;
+  color:#ef615b;font:700 13px/1 var(--glass-type,Inter,system-ui,sans-serif);
+  cursor:pointer;touch-action:manipulation;text-transform:none;letter-spacing:normal;transform:none;
+}
+#app #panelOverlay.hud-density:is(.social-mode,.party-mode,.talents-hd-mode) :is(#dialogBody,.dialog-header) :is(.friends-clean,.party-clean,.talent-hd-window,.talent-heading) button.hud-help-trigger[data-hud-help][aria-expanded]>span {display:grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;}
+#app #panelOverlay.hud-density:is(.social-mode,.party-mode,.talents-hd-mode) :is(#dialogBody,.dialog-header) :is(.friends-clean,.party-clean,.talent-hd-window,.talent-heading) button.hud-help-trigger[data-hud-help][aria-expanded]:is(:hover,:focus-visible,[aria-expanded=true]) {background:none;border:0;border-image:none;box-shadow:none;filter:none;color:#ef615b;}
+#app #panelOverlay.hud-density:is(.social-mode,.party-mode,.talents-hd-mode) :is(#dialogBody,.dialog-header) :is(.friends-clean,.party-clean,.talent-hd-window,.talent-heading) button.hud-help-trigger[data-hud-help][aria-expanded]:focus-visible {outline:2px solid currentColor;outline-offset:1px;}
+
+#app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] #dialogBody .friends-clean .friends-overview button.hud-help-trigger[data-hud-help][aria-expanded] {margin-left:auto;}
+
+@media(min-width:761px) {
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(max-width:760px) {
+  #app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .friends-search {grid-template-columns:minmax(0,1fr) auto;}
+  #app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .friends-search>label {grid-column:1/-1;}
+  #app #panelOverlay.hud-density.social-mode[data-ui-panel="social-friends"] .friends-clean .social-actions {gap:4px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-card>img {width:38px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-destination-copy {padding:5px;}
+  #app #panelOverlay.hud-density.talents-hd-mode .dialog-header:has(.talent-heading) {flex-wrap:wrap;row-gap:3px;}
+  #app #panelOverlay.hud-density.talents-hd-mode .dialog-header>.talent-heading {order:3;flex:1 1 100%;min-width:0;max-width:100%;justify-content:space-between;gap:4px;}
+  #app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-budget {flex:0 1 auto;min-width:0;}
+  #app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-budget span {white-space:normal;}
+  #app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-class-panel {flex:1;justify-content:flex-start;}
+  #app #panelOverlay.hud-density.talents-hd-mode .constellation-workspace {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+  #app #panelOverlay.hud-density.talents-hd-mode .talent-hd-window.has-selection .talent-inspector {grid-area:1/1;}
+  #app #panelOverlay.hud-density.talents-hd-mode .talent-tree-panel {grid-area:1/1;}
+}
+@media(max-width:360px) {
+  #app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-class-medallion {display:none;}
+}
+@media(pointer:coarse),(max-width:760px) {
+  #app #panelOverlay.hud-density:is(.social-mode,.party-mode,.talents-hd-mode) :is(#dialogBody,.dialog-header) :is(.friends-clean,.party-clean,.talent-hd-window,.talent-heading) button.hud-help-trigger[data-hud-help][aria-expanded] {width:44px;min-width:44px;height:44px;min-height:44px;}
+}
+@media(max-height:500px) and (min-width:700px) {
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-members {grid-template-columns:repeat(2,minmax(0,1fr));}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-member {gap:4px;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-status {max-width:none;}
+  #app #panelOverlay.hud-density.party-mode[data-ui-panel="party"] .party-clean .party-roster>.party-empty::before {display:none;}
+  #app #panelOverlay.hud-density.talents-hd-mode .talent-heading .talent-class-medallion {display:none;}
+}

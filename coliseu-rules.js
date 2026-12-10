@@ -52,18 +52,33 @@
   const number=Math.max(1,Math.floor((now-anchor)/(days*86400000))+1),start=anchor+(number-1)*days*86400000;
   return {id:'coliseu-'+number,number,name:'Temporada '+number,startsAt:new Date(start).toISOString(),endsAt:new Date(start+days*86400000).toISOString(),open:now>=start};
  }
- function chooseOpponent(self,candidates,options={}){
-  if(!Number.isFinite(self.power)||self.power<=0)return null;
-  const recent=new Set(options.recentIds??[]);
-  let eligible=candidates.filter(p=>p.id!==self.id&&p.accountId!==self.accountId&&Number.isFinite(p.power)&&p.power>0&&
+ function eligibleOpponents(self,candidates){
+  if(!Number.isFinite(self.power)||self.power<=0)return [];
+  return candidates.filter(p=>p.id!==self.id&&p.accountId!==self.accountId&&Number.isFinite(p.power)&&p.power>0&&
    Math.abs(points(p.points)-points(self.points))<=policy.maxEloGap&&Math.max(p.power/self.power,self.power/p.power)<=policy.maxPowerRatio);
-  const preferred=eligible.filter(p=>Math.abs(points(p.points)-points(self.points))<=policy.preferredEloGap&&
-   Math.max(p.power/self.power,self.power/p.power)<=policy.preferredPowerRatio);
+ }
+ function preferredOpponent(self,p){
+  return Math.abs(points(p.points)-points(self.points))<=policy.preferredEloGap&&Math.max(p.power/self.power,self.power/p.power)<=policy.preferredPowerRatio;
+ }
+ function opponentQuality(self,p){return Math.abs(points(p.points)-points(self.points))+Math.abs(Math.log(p.power/self.power))*100;}
+ function opponentPool(self,candidates,options={}){
+  const recent=new Set(options.recentIds??[]);
+  let eligible=eligibleOpponents(self,candidates);
+  const preferred=eligible.filter(p=>preferredOpponent(self,p));
   if(preferred.length)eligible=preferred;
   const fresh=eligible.filter(p=>!recent.has(p.id));if(fresh.length)eligible=fresh;
+  eligible.sort((a,b)=>opponentQuality(self,a)-opponentQuality(self,b)||String(a.id).localeCompare(String(b.id)));
+  return eligible;
+ }
+ function opponentHall(self,candidates,options={}){
+  const recent=new Set(options.recentIds??[]);
+  return eligibleOpponents(self,candidates).sort((a,b)=>Number(preferredOpponent(self,b))-Number(preferredOpponent(self,a))||
+   Number(recent.has(a.id))-Number(recent.has(b.id))||opponentQuality(self,a)-opponentQuality(self,b)||String(a.id).localeCompare(String(b.id))).slice(0,5);
+ }
+ function chooseOpponent(self,candidates,options={}){
+  const eligible=opponentPool(self,candidates,options);
   if(!eligible.length)return null;
-  const quality=p=>Math.abs(points(p.points)-points(self.points))+Math.abs(Math.log(p.power/self.power))*100;
-  eligible.sort((a,b)=>quality(a)-quality(b)||String(a.id).localeCompare(String(b.id)));
+  const quality=p=>opponentQuality(self,p);
   // A small equivalent-quality pool avoids deterministic farming of one name;
   // elo remains the primary signal, and power is a bounded compatibility check.
   const nearest=quality(eligible[0]),pool=eligible.filter(p=>quality(p)<=nearest+20).slice(0,4);
@@ -77,5 +92,5 @@
   titleName:i<4?null:['Gladiador de Diamante','Mestre do Coliseu','Lenda do Coliseu'][i-4],
   skinPreview:null})));
  function reward(total){return rewards[elo(total).tierIndex];}
- return Object.freeze({policy,tiers,rewards,elo,score,applyScore,day,season,chooseOpponent,reward});
+ return Object.freeze({policy,tiers,rewards,elo,score,applyScore,day,season,chooseOpponent,opponentHall,reward});
 });

@@ -42,6 +42,6 @@ test('Phoenix passive recovery updates PvP wounds without granting active-healin
  E.combatStats(b,c);b.fruit.effects.phoenixElapsed=9.95;b.hp=10;
  E.step(b,{...c,dt:.05,now:1050,pvp:{hit(){},healed:(n,meta)=>heals.push([n,meta.reason])}});
  assert(b.hp>10);
- assert(heals.some(([n,reason])=>n>=10&&reason==='regen'));
+ assert(heals.some(([n,reason])=>n===2.5&&reason==='regen'),'the 10% passive pulse uses the shared 25% PvP recovery scale');
  assert.equal(heals.some(([,reason])=>reason==='fruit'),false);
 });

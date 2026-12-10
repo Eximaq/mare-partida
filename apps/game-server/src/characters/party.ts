@@ -123,7 +123,7 @@ export async function mutateParty(c:PoolClient,id:string,input:CharacterCommand,
       const own=b.dungeon.record;own.spawnId=room.mobs[0].id;
       await c.query("UPDATE mare_game.character_dungeons SET state=jsonb_set(state,ARRAY['records',$2],$3::jsonb) WHERE character_id=$1",[m.character_id,plan.destination,JSON.stringify(own)]);
      }
-     b.partyInstanceId=instance;b.partyXpReceived=0;b.partyStartedAt=room.startedAt;b.mobs=room.mobs;E.cancel(b);b.auto=true;await storeBattle(c,m.character_id,b);
+     b.partyInstanceId=instance;b.partyXpReceived=0;b.partyGoldReceived='0';b.partyStartedAt=room.startedAt;b.mobs=room.mobs;E.cancel(b);b.auto=true;await storeBattle(c,m.character_id,b);
     }
     await c.query('INSERT INTO mare_game.party_instances(id,party_id,simulation) VALUES($1,$2,$3)',[instance,party.id,JSON.stringify(room)]);await c.query('UPDATE mare_game.parties SET preparation=NULL WHERE id=$1',[party.id]);
    }

@@ -13,6 +13,7 @@ test('native control recovery keeps the pending intent for automatic replay',()=
   const element=()=>({dataset:{},classList:{toggle(){},add(){},remove(){}},remove(){},setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];},append(){},prepend(){},parentElement:{querySelector(){return null;}}});
   const dom=new Map(),session={data:{online:{originalInventory:{}}},available:true,controlled:false,busy:false,pending:{requestId:'retained'}};
   const box:any={ONLINE_GAME:session,onlineUI:{close(){}},professionPanel:null,game:{gold:50},currentPanel:'shop',renderMerchantShop(){},renderUtilitiesNavigation(){},marketAvailable(){return false;},characterTab:null,itemIcon:()=>'',fmt:String,$:(id:string)=>{if(!dom.has(id))dom.set(id,element());return dom.get(id);},document:{querySelectorAll:()=>[],createElement:()=>{const e=element();elements.push(e);return e;}}};
+  box.clearAchievementHelp=()=>{};
   for(const name of ['MareHakiUI','MarePlayerHub','MareVoyageUI','MareCompendium','MareTalentUI'])box[name]={unmount(){}};
   const a=source.indexOf('  function renderPanel('),b=source.indexOf('  function devApply(',a);
   runInNewContext(source.slice(a,b)+';globalThis.render=renderPanel;',box);

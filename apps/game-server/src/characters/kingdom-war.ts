@@ -13,6 +13,7 @@ import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit}
 import {creditCrewElo,crewEloAvailable,type CrewEloCredit} from './crew-elo.js';
 import {creditCrewWarParticipation} from './crew-activity.js';
 import {creditProfessionKingdomWar} from './crew-professions.js';
+import {crewFacilities} from './crew-config.js';
 
 const require=createRequire(import.meta.url);
 const W=require('../../../../kingdom-war.js'),simulation=require('../../../../kingdom-war-combat.cjs');
@@ -70,9 +71,10 @@ async function rosterOutfits(c:PoolClient,ids:string[]){
 function arenaView(match:any,now:number){
   const serverNow=new Date(match.tick??now).toISOString();
   const actors=Object.values(match.actors).map((a:any)=>{
+    const stats=simulation.combatStats(a,match.tick??now);
     const world={area:match.arena,direction:a.hero.direction,serverNow} as WorldSnapshot;
     return {id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
-      hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:a.stats.maxHP,
+      hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:stats.maxHP,
       pose:publicAttackPose(a.battle,world,a.classId),attackPoses:publicRecentAttackPoses(a.battle,world,a.classId),
       fruitVisual:publicFruitVisual(a.battle,world)};
   });
@@ -146,11 +148,19 @@ export async function readKingdomWar(c:PoolClient,id:string,session:string){
   // Resolve live identity at the read boundary. The persisted edition remains
   // the battle snapshot, and finished editions keep their historical identity.
   const crewIds=Object.keys(war?.crews??{});
-  if(war&&war.phase!=='finished'&&now<times.finish&&crewIds.length){
-    const identities=(await c.query('SELECT id,name,tag,flag FROM mare_game.crews WHERE id=ANY($1::uuid[])',[crewIds])).rows;
-    for(const {id:crewId,name,tag,flag} of identities)Object.assign(war.crews[crewId],{name,tag,flag});
+  const publicCrews=crewIds.length?(await c.query('SELECT id,name,tag,flag,facilities,ship_appearance FROM mare_game.crews WHERE id=ANY($1::uuid[])',[crewIds])).rows:[];
+  if(war&&war.phase!=='finished'&&now<times.finish){
+    for(const {id:crewId,name,tag,flag} of publicCrews)Object.assign(war.crews[crewId],{name,tag,flag});
   }
   const view=W.project(war,now,persons[id],persons,{view:(match:any)=>arenaView(match,now)});
+  if(view.crews?.length){
+    // Reuse the same batch for the shared vessel's public appearance contract.
+    const ships=new Map(publicCrews.map(row=>[row.id,{
+      facilities:Object.fromEntries(crewFacilities.map(key=>[key,Math.max(1,Math.min(5,Math.floor(Number(row.facilities?.[key]))||1))])),
+      shipAppearance:['classic','corsair','naval'].includes(row.ship_appearance)?row.ship_appearance:'classic',
+    }]));
+    for(const crew of view.crews)Object.assign(crew,ships.get(crew.id));
+  }
   const roster=(view.roster??[]).filter((p:any)=>p.present||view.me?.roster?.includes(p.id));
   const portraits=roster.concat((view.islands??[]).flatMap((island:any)=>island.garrison??[]));
   if(portraits.length){

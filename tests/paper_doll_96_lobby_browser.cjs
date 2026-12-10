@@ -24,12 +24,14 @@ const observeLobbyDraw=lobby96.draw;lobby96.draw=function(c,p,o){const result=ob
   await page.waitForFunction(()=>__lobby96QA.prepareMap(),null,{timeout:90000});
   const first=await page.evaluate(()=>__lobby96QA.pixels('idle','south',0));assert.equal(first.pose.state,'rendered');assert(first.pixels>100);await page.waitForFunction(()=>{__lobby96QA.draw();return window.__lobby96World?.pose?.state==='rendered';},null,{timeout:90000});assert(['native96','native-hd','rework-default-hd'].includes(await page.evaluate(()=>__lobby96World.renderer)));assert.equal(await page.evaluate(()=>__lobby96QA.runtime.worldVisual().state),'ready','World renders the current pose');
   const initial=await page.evaluate(()=>JSON.stringify(__lobby96QA.game)),saved=await page.evaluate(()=>localStorage.getItem('mare-partida-save-v1'));
-  // The editor is a draft; only explicit confirmation can replace saved appearance.
+  // Editing is VIP-gated. A free player sees the gate, not inactive edit controls.
   await page.evaluate(()=>__lobby96QA.panel());
-  assert(await page.locator('#profile-gender option[value=feminino]').isDisabled());await page.locator('#profile-skinColor').selectOption('ebony');
+  assert(await page.locator('#profileAppearanceBlocked').isVisible());
+  assert.match(await page.locator('#profileAppearanceBlocked').innerText(),/VIP ativo/);
+  assert.equal(await page.locator('#profile-gender').count(),0);
+  assert.equal(await page.locator('#profile-skinColor').count(),0);
   assert.equal(await page.evaluate(()=>JSON.stringify(__lobby96QA.game)),initial);
   assert.equal(await page.evaluate(()=>localStorage.getItem('mare-partida-save-v1')),saved);
-  await page.locator('[data-appearance-cancel]').click();assert.equal(await page.locator('#profile-gender').inputValue(),'masculino');
   await page.evaluate(()=>__lobby96QA.close());
   // Independent oracle: raw original packs, PNG archive loader and low-level compositor.
   // Unknown combinations must fail without publishing a replacement actor.
@@ -108,7 +110,7 @@ const observeLobbyDraw=lobby96.draw;lobby96.draw=function(c,p,o){const result=ob
     const actual=await page.evaluate(({action,dir,frame,count})=>__lobby96QA.pixels(action,dir,frame,count),{action,dir,frame,count:source.count});
     assert(actual.ok&&actual.pixels>100,`${body}/${kit}/${action}/${dir}/${frame}: visible HD source`);
     assert.equal(actual.pose.state,'rendered');assert(['native-hd','rework-default-hd'].includes(actual.renderer));assert.equal(actual.pose.sourceScale,1);assert.equal(actual.pose.physicalScale,105/374);assert(actual.pose.width>=512&&actual.pose.height>=512,'native source pixels preserved');
-    assert.equal(actual.pose.frame,frame,JSON.stringify({body,kit,action,dir,frame,count:source.count,pose:actual.pose.source,runtimeFrames:actual.pose.frames}));assert(source.base?actual.pose.source.startsWith(source.id):actual.pose.source===source.id||actual.pose.source.startsWith(source.id+':'),JSON.stringify({message:'runtime uses the expected original source',body,kit,action,dir,frame,actual:actual.pose.source,expected:source.id}));
+    assert.equal(actual.pose.frame,frame,JSON.stringify({body,kit,action,dir,frame,count:source.count,pose:actual.pose.source,runtimeFrames:actual.pose.frames}));const authoredSource=source.base?actual.pose.source.startsWith(source.id):actual.pose.source===source.id||actual.pose.source.startsWith(source.id+':');const documentedSharedFemaleIdle=body==='feminino'&&action==='idle'&&actual.pose.source.startsWith('female-shared:male-idle-');assert(authoredSource||documentedSharedFemaleIdle,JSON.stringify({message:'runtime uses the expected original source or explicit shared idle fallback',body,kit,action,dir,frame,actual:actual.pose.source,expected:source.id}));
     const expected=await page.evaluate(({body,action,dir,frame})=>__rawHD.pixels(body,action,dir,frame),{body,action,dir,frame});if(source.base&&dir!=='north'){
      const delta=await page.evaluate(()=>{
       const read=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data,a=read(__lobbyNativeFrame),b=read(__rawLobbyFrame);

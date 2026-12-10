@@ -46,7 +46,7 @@ test('the shipped HUD and session recover a committed Coliseu response through a
   await controller.read();
   assert.equal(controller.data.daily.remaining,10);
   loseCommittedResponse=true;
-  const matchId=await controller.challenge();
+  const matchId=await controller.challenge(controller.data.opponents[0].id);
   assert.ok(matchId,controller.error||'HUD must receive a usable match ID from the real command receipt');
   assert.equal(lost,true);assert.equal(posts,2,'recovery resubmits the same intent once');
   assert.equal(client.pending,null);

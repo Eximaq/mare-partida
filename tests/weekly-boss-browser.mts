@@ -15,6 +15,7 @@ const firearm=process.env.MARE_QA_FIREARM==='1',visualTimeout=Number(process.env
 assert(Number.isFinite(visualTimeout)&&visualTimeout>=60000&&visualTimeout<=300000);
 const {installPeerPixelProbe}=require('./helpers/peer-visual-pixels.cjs');
 const {captureWeeklyNorth}=require('./helpers/weekly-firearm-probe.cjs');
+const {preparePostOnboarding}=require('./helpers/post-onboarding-browser.cjs');
 const {closeInitialJournal}=require('./helpers/close-initial-journal.cjs');
 await authDatabase(async f=>{
  for(const [email,name,slot]of [['owner@example.invalid','AlmiranteTeste',1],['collaborator@example.invalid','ColaboradorTeste',2],['player@example.invalid','JogadorTeste',0]] as const){const l=await f.service.login(email,'fixture');await f.service.createCharacter(l.token,{name,classId:firearm&&slot===1?'gunner':'sword',factionId:'pirate'});if(slot)await f.pool.query('INSERT INTO mare_game.weekly_boss_operators(account_id,slot) VALUES($1,$2)',[(await f.service.me(l.token)).account.id,slot]);}
@@ -69,7 +70,8 @@ await authDatabase(async f=>{
     const status=Number(text.match(/status of ([45]\d{2})\b/)?.[1]);
     if(code||pathname?.startsWith('/v1/')||pathname==='/game.js'||pathname==='/online/game-session.js')recordDiagnostic({kind:'console',page,pathname,code:code||'console_error',...(Number.isFinite(status)?{status}: {})});
    });
-   await context.addInitScript(()=>{localStorage.setItem('mare-partida-player-ui-v1',JSON.stringify({tutorialStatus:'dismissed'}));localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&src.includes('/assets/weekly-boss/admirals/')&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
+   await preparePostOnboarding(context);
+   await context.addInitScript(()=>{localStorage.setItem('mare-partida-save-v1','sentinel-weekly-test');performance.setResourceTimingBufferSize(10000);globalThis.__weeklyTextureDraws=[];const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args:any[]){const src=args[0]?.src;if(typeof src==='string'&&src.includes('/assets/weekly-boss/admirals/')&&!globalThis.__weeklyTextureDraws.includes(src))globalThis.__weeklyTextureDraws.push(src);return (original as any).apply(this,args);};});
    await p.goto('https://localhost:9445/online/');await p.locator('#email').fill(email);await p.locator('#password').fill('Fixture password only 123');await p.locator('#login-submit').click();await p.waitForFunction(()=>globalThis.MareGameSession?.controlled&&globalThis.MareGameSession.data?.online?.battle,null,{timeout:60000});await p.waitForFunction(()=>globalThis.__mareDiagnostics?.().lobby96.worldVisual?.state==='ready',null,{timeout:visualTimeout});
    if(!await p.locator('#panelOverlay[data-ui-panel=journal]').isVisible()){
     await p.locator('#captainMenuTrigger').click();

@@ -21,6 +21,7 @@
 !bounty-system.js
 !character-catalog.js
 !attribute-rules.js
+!combat-balance.js
 !inventory-batch.js
 !loot-automation.js
 !character-system.js
@@ -148,6 +149,7 @@
 !fruit-runtime.cjs
 !fruit-visuals.cjs
 !fruit-lower-visuals.cjs
+!projectile-visuals.cjs
 !fruit-lower-runtime.cjs
 !fruit-summon-runtime.cjs
 

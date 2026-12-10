@@ -1,0 +1,319 @@
+{
+  "scope": "Paired final level-40 PvE run after navigation repair versus the preserved original implementation confirmation. The earlier PvP scheduler/wear changes were separately checked on 28 paired hunts; this file records the actual 140-run rerun, not inferred equivalence.",
+  "before": {
+    "rawJsonSha256": "a442065b0b9ad7fd52ae57ca862f8599aa65d97e69b5008b66198b922bb7ee57",
+    "source": {
+      "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+      "dirty": true,
+      "engineRulesHash": "02d2af22e2a8ca570e3265371693a0a11bd8b3fe7656400514d8425af777bb33",
+      "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+      "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+      "benchmarkHash": "5d6a1a8f676b23aa8f8a0b437d683aaf497976695db61ecbcd49548e3fcf854b"
+    },
+    "options": {
+      "mode": "pve",
+      "loadouts": [
+        {
+          "level": 40,
+          "equipmentLevel": 40
+        }
+      ],
+      "classes": [
+        "sword",
+        "brawler",
+        "gunner",
+        "rogue",
+        "cyborg",
+        "strategist",
+        "healer"
+      ],
+      "areas": [
+        "alabasta",
+        "loguetown"
+      ],
+      "seconds": 600,
+      "potential": 50,
+      "attributesMode": "profile",
+      "gearSeeds": [
+        "kaizoku-lv40-v1"
+      ],
+      "pvpGearSeeds": [
+        "kaizoku-lv40-v1"
+      ],
+      "potions": true,
+      "seeds": 10,
+      "repetitions": 1,
+      "mirrors": 0,
+      "seedBase": 324700,
+      "pvpSeedBase": 914700,
+      "output": "/tmp/implementation-pve-confirm-candidate.json"
+    },
+    "originalSourceIntegrity": {
+      "phase": "confirm",
+      "engineHashBefore": "02d2af22e2a8ca570e3265371693a0a11bd8b3fe7656400514d8425af777bb33",
+      "engineHashAfter": "02d2af22e2a8ca570e3265371693a0a11bd8b3fe7656400514d8425af777bb33",
+      "changedFiles": [],
+      "filesMonitored": 140,
+      "passed": true
+    }
+  },
+  "after": {
+    "rawJsonSha256": "5fa5ddd321ecefe4d955faf8fe26b995817f2fa95d2996fa4d7ecddc237e2b64",
+    "source": {
+      "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+      "dirty": true,
+      "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+      "worldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+      "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+      "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+    },
+    "options": {
+      "mode": "pve",
+      "loadouts": [
+        {
+          "level": 40,
+          "equipmentLevel": 40
+        }
+      ],
+      "classes": [
+        "sword",
+        "brawler",
+        "gunner",
+        "rogue",
+        "cyborg",
+        "strategist",
+        "healer"
+      ],
+      "areas": [
+        "alabasta",
+        "loguetown"
+      ],
+      "seconds": 600,
+      "potential": 50,
+      "plus": 0,
+      "attributesMode": "profile",
+      "gearSeeds": [
+        "kaizoku-lv40-v1"
+      ],
+      "pvpGearSeeds": [
+        "kaizoku-lv40-v1"
+      ],
+      "potions": true,
+      "seeds": 10,
+      "repetitions": 1,
+      "mirrors": 0,
+      "seedBase": 324700,
+      "pvpSeedBase": 914700,
+      "output": "/tmp/class-balance-pve-navigation-final.json"
+    },
+    "sourceAudit": {
+      "type": "source fingerprints reported by the direct benchmark invocation",
+      "separateBeforeAfterManifest": false,
+      "limitation": "No independent per-file start/end manifest was collected for this 140-run execution. Do not attribute the separate 168-run sensitivity manifest to it."
+    }
+  },
+  "pairedRuns": 140,
+  "fieldsComparedPerRow": 37,
+  "sameLoadoutsExactly": true,
+  "beforeCanonicalRowsSha256": "c2079fa8426b6a3223620b83b22a65721384bc111dc8ef1ee8f566e8af493047",
+  "afterCanonicalRowsSha256": "1655422e98f9ebfc5d4f5cb81c3e853e699649e4b974ee63d67d741313c4f43f",
+  "changedRowsAnyField": 62,
+  "changedRowsXp": 38,
+  "virtualSecondsPerVersion": 84000,
+  "totals": {
+    "before": {
+      "xp": 309910,
+      "kills": 6441,
+      "deaths": 0,
+      "deadSeconds": 0,
+      "healthPotions": 1920,
+      "manaPotions": 0
+    },
+    "after": {
+      "xp": 310960,
+      "kills": 6468,
+      "deaths": 0,
+      "deadSeconds": 0,
+      "healthPotions": 1958,
+      "manaPotions": 0
+    }
+  },
+  "aggregateDeltas": [
+    {
+      "area": "alabasta",
+      "classId": "sword",
+      "runs": 10,
+      "beforeXpPerMinute": 300.3,
+      "afterXpPerMinute": 300.3,
+      "xpPerMinuteDelta": 0.0,
+      "pairedXpDeltaCi95Halfwidth": 0.0,
+      "beforeHpPotionsPer10Minutes": 30.6,
+      "afterHpPotionsPer10Minutes": 30.6
+    },
+    {
+      "area": "alabasta",
+      "classId": "brawler",
+      "runs": 10,
+      "beforeXpPerMinute": 280.0,
+      "afterXpPerMinute": 279.3,
+      "xpPerMinuteDelta": -0.7,
+      "pairedXpDeltaCi95Halfwidth": 1.583510013918694,
+      "beforeHpPotionsPer10Minutes": 0.0,
+      "afterHpPotionsPer10Minutes": 0.0
+    },
+    {
+      "area": "alabasta",
+      "classId": "gunner",
+      "runs": 10,
+      "beforeXpPerMinute": 300.3,
+      "afterXpPerMinute": 304.5,
+      "xpPerMinuteDelta": 4.2,
+      "pairedXpDeltaCi95Halfwidth": 6.759607566893612,
+      "beforeHpPotionsPer10Minutes": 21.3,
+      "afterHpPotionsPer10Minutes": 21.8
+    },
+    {
+      "area": "alabasta",
+      "classId": "rogue",
+      "runs": 10,
+      "beforeXpPerMinute": 303.1,
+      "afterXpPerMinute": 303.1,
+      "xpPerMinuteDelta": 0.0,
+      "pairedXpDeltaCi95Halfwidth": 0.0,
+      "beforeHpPotionsPer10Minutes": 29.5,
+      "afterHpPotionsPer10Minutes": 29.5
+    },
+    {
+      "area": "alabasta",
+      "classId": "cyborg",
+      "runs": 10,
+      "beforeXpPerMinute": 281.4,
+      "afterXpPerMinute": 281.4,
+      "xpPerMinuteDelta": 0.0,
+      "pairedXpDeltaCi95Halfwidth": 0.0,
+      "beforeHpPotionsPer10Minutes": 0.0,
+      "afterHpPotionsPer10Minutes": 0.0
+    },
+    {
+      "area": "alabasta",
+      "classId": "strategist",
+      "runs": 10,
+      "beforeXpPerMinute": 296.8,
+      "afterXpPerMinute": 298.2,
+      "xpPerMinuteDelta": 1.4,
+      "pairedXpDeltaCi95Halfwidth": 3.949967960406258,
+      "beforeHpPotionsPer10Minutes": 25.2,
+      "afterHpPotionsPer10Minutes": 25.8
+    },
+    {
+      "area": "alabasta",
+      "classId": "healer",
+      "runs": 10,
+      "beforeXpPerMinute": 280.0,
+      "afterXpPerMinute": 279.3,
+      "xpPerMinuteDelta": -0.7,
+      "pairedXpDeltaCi95Halfwidth": 1.583510013918694,
+      "beforeHpPotionsPer10Minutes": 0.0,
+      "afterHpPotionsPer10Minutes": 0.0
+    },
+    {
+      "area": "loguetown",
+      "classId": "sword",
+      "runs": 10,
+      "beforeXpPerMinute": 152.7,
+      "afterXpPerMinute": 152.7,
+      "xpPerMinuteDelta": 0.0,
+      "pairedXpDeltaCi95Halfwidth": 0.0,
+      "beforeHpPotionsPer10Minutes": 23.7,
+      "afterHpPotionsPer10Minutes": 23.8
+    },
+    {
+      "area": "loguetown",
+      "classId": "brawler",
+      "runs": 10,
+      "beforeXpPerMinute": 143.1,
+      "afterXpPerMinute": 143.1,
+      "xpPerMinuteDelta": 0.0,
+      "pairedXpDeltaCi95Halfwidth": 0.0,
+      "beforeHpPotionsPer10Minutes": 0.0,
+      "afterHpPotionsPer10Minutes": 0.0
+    },
+    {
+      "area": "loguetown",
+      "classId": "gunner",
+      "runs": 10,
+      "beforeXpPerMinute": 159.9,
+      "afterXpPerMinute": 162.0,
+      "xpPerMinuteDelta": 2.1,
+      "pairedXpDeltaCi95Halfwidth": 10.269794893105756,
+      "beforeHpPotionsPer10Minutes": 18.6,
+      "afterHpPotionsPer10Minutes": 19.5
+    },
+    {
+      "area": "loguetown",
+      "classId": "rogue",
+      "runs": 10,
+      "beforeXpPerMinute": 153.6,
+      "afterXpPerMinute": 153.6,
+      "xpPerMinuteDelta": 0.0,
+      "pairedXpDeltaCi95Halfwidth": 0.0,
+      "beforeHpPotionsPer10Minutes": 22.6,
+      "afterHpPotionsPer10Minutes": 22.6
+    },
+    {
+      "area": "loguetown",
+      "classId": "cyborg",
+      "runs": 10,
+      "beforeXpPerMinute": 137.4,
+      "afterXpPerMinute": 137.1,
+      "xpPerMinuteDelta": -0.3,
+      "pairedXpDeltaCi95Halfwidth": 0.6786471488222974,
+      "beforeHpPotionsPer10Minutes": 0.0,
+      "afterHpPotionsPer10Minutes": 0.0
+    },
+    {
+      "area": "loguetown",
+      "classId": "strategist",
+      "runs": 10,
+      "beforeXpPerMinute": 162.0,
+      "afterXpPerMinute": 165.0,
+      "xpPerMinuteDelta": 3.0,
+      "pairedXpDeltaCi95Halfwidth": 3.355321305578472,
+      "beforeHpPotionsPer10Minutes": 20.5,
+      "afterHpPotionsPer10Minutes": 22.2
+    },
+    {
+      "area": "loguetown",
+      "classId": "healer",
+      "runs": 10,
+      "beforeXpPerMinute": 148.5,
+      "afterXpPerMinute": 150.0,
+      "xpPerMinuteDelta": 1.5,
+      "pairedXpDeltaCi95Halfwidth": 4.201770442306943,
+      "beforeHpPotionsPer10Minutes": 0.0,
+      "afterHpPotionsPer10Minutes": 0.0
+    }
+  ],
+  "spreadAfter": {
+    "alabasta": {
+      "maxMinRatio": 1.0902255639097744,
+      "minToMean": 0.9555251453985631,
+      "maxToMean": 1.0417379404721177
+    },
+    "loguetown": {
+      "maxMinRatio": 1.2035010940919038,
+      "minToMean": 0.9023977433004232,
+      "maxToMean": 1.0860366713681242
+    }
+  },
+  "preservedCsvSha256": {
+    "pve-level40-runs-before-navigation.csv": "fdce11301f5ff8a45e6f97aa8b277d16a361e18e3841dc62d040504bdc5b391f",
+    "pve-level40-summary-before-navigation.csv": "c70c0e96ec2a468b5c2f3cac15d70907b5cd5990d3adc1eda6d96bfbd85fbcc6"
+  },
+  "finalCsvSha256": {
+    "pve-level40-runs.csv": "9e423d270953760c247e4b51e52d06b9e5409992dff5261fe07e9ccb943e39f5",
+    "pve-level40-summary.csv": "fcec69325ad451f4bf6a68cd97b9904190368cc13a5adb7e32b94cf1a5813385",
+    "pve-navigation-deltas.csv": "8b11715856f7abefa3372c0409113242b9c2c41e203f268cb415ce3fe1b79c00"
+  },
+  "historicalEquivalenceFile": "pve-scheduler-equivalence.json"
+}

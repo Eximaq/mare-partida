@@ -7,11 +7,14 @@ const C=require('../character-system.js');
 // f7e658a (#470), calculated from its 100 signed sources, before the
 // presentation-only integration. Losing this predecessor blocks saved fights.
 const deployedRules='fe6754cb5f62e47b4942337244639b0c552de4036aad31824054df211f67464c';
+// f6fd284, after #499 and the consolidated presentation work, immediately
+// before adding bounded area-projectile history.
+const beforeBarrageHistory='8c1a00f0d5e307447845cd83ea6c2ff9c0a80826fe69426b6b9c49b54dc1e8d4';
 
-test('the deployed Coliseu-era fight survives presentation upgrade byte-for-byte except its signature',()=>{
+for(const [revision,hash]of [['Coliseu-era',deployedRules],['pre-barrage-history',beforeBarrageHistory]])test('the '+revision+' fight survives presentation upgrade byte-for-byte except its signature',()=>{
  const stats=C.derive({classId:'gunner',level:60,attributes:C.empty()},E.catalog.classes.gunner,E.catalog.factions.pirate,{attack:0,defense:0,hp:0});
  const b=E.create('beach',stats,1730000000000,()=>.5),target=b.mobs[0];
- Object.assign(b,{rulesHash:deployedRules,hp:137,energy:83,auto:false,autoSkills:false,
+ Object.assign(b,{rulesHash:hash,hp:137,energy:83,auto:false,autoSkills:false,
   attackClock:.413,cooldowns:[2.75,8.125],potionReadyAt:1730000003456,
   targetId:target.id,pending:{targetId:target.id,remaining:.217},
   contributions:{observer:{damage:0,healing:0},attacker:{damage:391,healing:21}},

@@ -1,0 +1,68 @@
+{
+  "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+  "worldBefore": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+  "worldAfter": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+  "before": {
+    "world-system.js": "4e7c11d76e4b87eced4bb039c37e85bc0e572e3fb58c5c7661f320dfb9b80aeb",
+    "server-navigation.cjs": "5c3f6aecad0f44d5ed568fa451403f1685ac2c55821e640719d4c87813496ae1",
+    "world-battle.cjs": "c8546b2c354ead464b5f710398c8aa6976ee837e9b81263295b177146fddefc1",
+    "combat-balance.js": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+    "coliseu-combat.cjs": "9ceb5a7ad661bf17f84427914d1ee2ca75976e0d7538acf4c5ed36cca2f4015e",
+    "kingdom-war-combat.cjs": "a5c4065e90f1f0023c6f871cc2f9b1b6b47f8209ac1b8f50ec373e28f69759ca"
+  },
+  "batches": [
+    {
+      "source": "/tmp/class-balance-final-confirm/pvp40-canonical.json",
+      "rows": 56,
+      "oldWorld": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+      "oldRowsHash": "f6185c0830b80d9f046d94f2137e2a860f5f591244037dd96b645bc8d65eaced",
+      "newRowsHash": "f6185c0830b80d9f046d94f2137e2a860f5f591244037dd96b645bc8d65eaced"
+    },
+    {
+      "source": "/tmp/class-balance-final-confirm/cyborg20-mirrors.json",
+      "rows": 20,
+      "oldWorld": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+      "oldRowsHash": "c7d2305e773e4bfa757138079239c3695fcb5b034dd40b81cc377c0b8c461d68",
+      "newRowsHash": "c7d2305e773e4bfa757138079239c3695fcb5b034dd40b81cc377c0b8c461d68"
+    },
+    {
+      "source": "/tmp/class-balance-final-progression/anchors.json",
+      "rows": 126,
+      "oldWorld": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+      "oldRowsHash": "b19562fb37ebbae19323513c17ca4003827e7177c75bf51a4f5539f680925d4a",
+      "newRowsHash": "b19562fb37ebbae19323513c17ca4003827e7177c75bf51a4f5539f680925d4a"
+    },
+    {
+      "source": "/tmp/class-balance-final-sensitivity/reference-pvp.json",
+      "rows": 42,
+      "oldWorld": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+      "oldRowsHash": "d4f8b207815bdab9549905a76d8e4e3e5e365a84fd09c7d2510817c4868f5c37",
+      "newRowsHash": "d4f8b207815bdab9549905a76d8e4e3e5e365a84fd09c7d2510817c4868f5c37"
+    },
+    {
+      "source": "/tmp/class-balance-final-sensitivity/potential80-pvp.json",
+      "rows": 42,
+      "oldWorld": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+      "oldRowsHash": "858835dbe675073ee5802ab7f759d14897aacbb0d99b1a43efe7f0063b4db26e",
+      "newRowsHash": "858835dbe675073ee5802ab7f759d14897aacbb0d99b1a43efe7f0063b4db26e"
+    },
+    {
+      "source": "/tmp/class-balance-final-sensitivity/refinement3-pvp.json",
+      "rows": 42,
+      "oldWorld": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+      "oldRowsHash": "211b12cc3b2e6011ba7e89b23d98884f7ac85892acaed335755f24e94f59d52d",
+      "newRowsHash": "211b12cc3b2e6011ba7e89b23d98884f7ac85892acaed335755f24e94f59d52d"
+    }
+  ],
+  "equal": 328,
+  "changed": [],
+  "after": {
+    "world-system.js": "4e7c11d76e4b87eced4bb039c37e85bc0e572e3fb58c5c7661f320dfb9b80aeb",
+    "server-navigation.cjs": "5c3f6aecad0f44d5ed568fa451403f1685ac2c55821e640719d4c87813496ae1",
+    "world-battle.cjs": "c8546b2c354ead464b5f710398c8aa6976ee837e9b81263295b177146fddefc1",
+    "combat-balance.js": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+    "coliseu-combat.cjs": "9ceb5a7ad661bf17f84427914d1ee2ca75976e0d7538acf4c5ed36cca2f4015e",
+    "kingdom-war-combat.cjs": "a5c4065e90f1f0023c6f871cc2f9b1b6b47f8209ac1b8f50ec373e28f69759ca"
+  },
+  "sourceStable": true
+}

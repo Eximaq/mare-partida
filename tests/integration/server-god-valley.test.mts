@@ -5,9 +5,9 @@ import pg from 'pg';
 import {authDatabase} from './auth-support.mjs';
 import {authHttpDatabase} from './online-http-support.mjs';
 
-async function actor(f:any,factionId='pirate'){
+async function actor(f:any,factionId='pirate',classId='sword'){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
- const c=await f.service.createCharacter(login.token,{name:'Valley '+randomUUID().slice(0,8),classId:'sword',factionId});
+ const c=await f.service.createCharacter(login.token,{name:'Valley '+randomUUID().slice(0,8),classId,factionId});
  const lease=await f.service.acquireControl(login.token,c.id);
  const read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
@@ -268,7 +268,7 @@ test('forty accounts form two isolated rooms with five per faction, partitioned 
  const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
  const when=R.calendar(Date.now()).startsAt-60000,players:any[]=[];
  for(let roomIndex=0;roomIndex<2;roomIndex++)for(const faction of ['pirate','marine','revolutionary','government']){
-  const group=await Promise.all(Array.from({length:5},()=>actor(f,faction)));players.push(...group);
+  const group=await Promise.all(Array.from({length:5},(_,index)=>actor(f,faction,index===1?'gunner':'sword')));players.push(...group);
   for(const a of group)await directRegister(f,a,when);
  }
  const rooms=(await f.pool.query('SELECT * FROM mare_game.god_valley_events ORDER BY room_index')).rows;
@@ -301,6 +301,21 @@ test('forty accounts form two isolated rooms with five per faction, partitioned 
   shared:{actorId:caster.id,owns:()=>false},pvp:{hit:()=>{}}};
  assert.ok(engine.fruitCast(caster.battle,'3',castContext));
  engine.step(caster.battle,{...castContext,now:castAt+300});
+ // Rajada de Estilhaços releases fifteen shots and their results between
+ // reads. Its own hit events must not evict the launches or the skill pose.
+ const shooter=visualRoom.actors[players[1].c.id],shotAt=Date.now()-1100;
+ engine.cancel(shooter.battle);shooter.battle.energy=1000;shooter.battle.autoSkills=false;
+ const targets=players.slice(5,20).map(player=>{const enemy=visualRoom.actors[player.c.id];return {
+  id:enemy.id,alive:true,hp:enemy.battle.hp,maxHP:enemy.stats.maxHP,x:shooter.hero.x,y:shooter.hero.y,defense:0,magicDefense:0,evasion:0,source:'god-valley'};});
+ const primaryTarget=targets[0];assert.ok(primaryTarget,'the registered enemy factions provide a primary target');
+ shooter.battle.mobs=targets;shooter.battle.targetId=primaryTarget.id;
+ const authorizedHits:string[]=[];
+ const shotContext={...shooter,baseStats:shooter.stats,nav:maps.navigation('good-valley'),now:shotAt,dt:.05,rng:()=>.5,
+  shared:{actorId:shooter.id,owns:()=>false},pvp:{hit:(target:any)=>authorizedHits.push(target.id)}};
+ assert.ok(engine.skill(shooter.battle,1,shotContext));
+ for(let step=1;step<=20;step++)engine.step(shooter.battle,{...shotContext,now:shotAt+step*50});
+ assert.equal(new Set(authorizedHits).size,15,'the real skill authorizes all fifteen enemy impacts');
+ assert.equal(shooter.battle.events.length,24,'the combat log retains its original bound');
  await f.pool.query('UPDATE mare_game.god_valley_events SET state=$2 WHERE id=$1',[rooms[0].id,JSON.stringify(visualRoom)]);
  const visible=(await f.service.onlineFrame(players[0].login.token,players[0].c.id)).godValley;
  const observer=(await f.service.onlineFrame(players[1].login.token,players[1].c.id)).godValley;
@@ -313,6 +328,17 @@ test('forty accounts form two isolated rooms with five per faction, partitioned 
  assert.equal(observedFruit.fruitId,fruit.fruitId);
  assert.deepEqual(observedFruit.advanced.expansion,fruit.advanced.expansion,'both authenticated HTTP clients see the same confirmed cast');
  assert.equal(fruit?.fruitId,'akuma_doku_doku');assert.ok(fruit.advanced.expansion.jobs.some((j:any)=>j.kind==='redPoison'));
+ const impacts=visible.peers.find((p:any)=>p.id===shooter.id).impacts;
+ const releases=impacts.filter((e:any)=>e.type==='projectile'),results=impacts.filter((e:any)=>e.type==='damage');
+ assert.equal(releases.length,15);assert.equal(results.length,15);
+ assert.deepEqual(new Set(releases.map((e:any)=>e.id)),new Set(targets.map(t=>t.id)));
+ for(const launch of releases){
+  assert.ok(results.some((hit:any)=>hit.id===launch.id&&hit.attackSeq===launch.attackSeq));
+  assert.equal(launch.source,'class');assert.equal(launch.skillIndex,1);assert.equal(launch.kind,'gunner');
+ }
+ assert.equal(visible.peers.find((p:any)=>p.id===shooter.id).attackPoses.filter((p:any)=>p.skillIndex===1).length,1);
+ assert.deepEqual(observer.peers.find((p:any)=>p.id===shooter.id).impacts,impacts,'both authenticated readers receive the same confirmed barrage');
+ assert.ok(foreign.peers.every((p:any)=>p.id!==shooter.id&&!p.impacts?.length),'projectile history never escapes its authenticated room');
  assert.ok(foreign.peers.every((p:any)=>p.id!==caster.id&&!p.fruitVisual),'fruit visuals stay inside their authenticated room');
  for(const key of ['token','wear','physical','elemental','power'])assert.ok(!JSON.stringify(fruit).includes('"'+key+'":'));
  await assert.rejects(players[0].send(await players[0].input('battle.target',{targetId:players[20].c.id})),{code:'battle_target_missing'});

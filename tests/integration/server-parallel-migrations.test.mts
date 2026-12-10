@@ -18,7 +18,7 @@ const mapNames = [
   '0076_alubarna_city_hd_map.sql', '0077_boss_arena_hd_map.sql', '0078_marineford_hd_map.sql',
 ];
 const mainWorld = '7a6056d9a7974974d6d1dc4bc811b4bf9a582901cf6f42d3378ad6fe5f973262';
-const currentWorld = '6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958';
+const currentWorld = '297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a';
 const immutableTables = ['character_level_ledger', 'character_commands', 'game_inventory', 'game_inventory_events', 'dungeon_victories', 'dungeon_claims'];
 
 async function migrationHistory(pool: pg.Pool) {

@@ -44,12 +44,13 @@ function simulate(challengerId,defenderId,inputs,options={}){
  function capture(){
   const events=[];
   const views=Object.values(actors).map(actor=>{
+   const stats=engine.combatStats(actor,match.tick);
    for(const event of actor.battle.events??[])if(event.seq>(lastSeq[actor.id]??0))events.push(eventView(event,actor.id,startedAt));
    lastSeq[actor.id]=actor.battle.seq??0;
    const projected=options.project?.(actor,match.tick,startedAt,previous.get(actor.id));
    if(projected?.pose)previous.set(actor.id,{pose:projected.pose,poseFloor:actor.battle.peerPoseFloor??0});
    else previous.delete(actor.id);
-   return {id:actor.id,hp:Math.max(0,actor.hp),maxHP:actor.stats.maxHP,energy:Math.max(0,actor.energy),maxEnergy:actor.stats.maxEnergy,
+   return {id:actor.id,hp:Math.max(0,actor.hp),maxHP:stats.maxHP,energy:Math.max(0,actor.energy),maxEnergy:stats.maxEnergy,
     hero:{x:actor.hero.x,y:actor.hero.y,direction:actor.hero.direction,moving:actor.hero.moving},
     fruitId:actor.fruitId??null,transformed:!!actor.battle.fruit?.transformed,...projected};
   });

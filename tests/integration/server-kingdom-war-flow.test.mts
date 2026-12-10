@@ -61,6 +61,24 @@ test('the public island projection includes opposing defender portraits and voya
   assert.ok(view.roster.every((p:any)=>p.id!==defender!.id),'opposing defenders must not enter the selectable own roster');
 }));
 
+test('the public fleet uses current crew ship appearance and facility levels without treasury or member data',async()=>authDatabase(async({pool,service})=>{
+  const f=await fixture(pool,service),[observer,sailor]=f.actors;
+  const facilities={hull:4,infirmary:1,galley:2,command:3,workshop:1,navigation:2,warehouse:1};
+  await pool.query("UPDATE mare_game.crews SET facilities=$2,ship_appearance='naval' WHERE id=$1",[sailor!.crew,JSON.stringify(facilities)]);
+  Object.assign(f.war.players[sailor!.id],{state:'travel',at:'dawn',journey:{from:'port',to:'dawn',startedAt:f.now,arrivesAt:f.now+5000,kind:'occupy'}});
+  await f.save();
+  const view=await service.kingdomWar(observer!.token,observer!.id);
+  const crew=view.crews.find((c:any)=>c.id===sailor!.crew);
+  assert.deepEqual(crew.facilities,facilities);
+  assert.equal(crew.shipAppearance,'naval');
+  assert.deepEqual(Object.keys(crew).sort(),['ally','facilities','faction','flag','id','name','shipAppearance','tag','valid']);
+  await pool.query("UPDATE mare_game.crews SET facilities=jsonb_set(facilities,'{hull}','5'),ship_appearance='corsair' WHERE id=$1",[sailor!.crew]);
+  const fresh=await service.kingdomWar(observer!.token,observer!.id);
+  const updated=fresh.crews.find((c:any)=>c.id===sailor!.crew);
+  assert.equal(updated.facilities.hull,5);
+  assert.equal(updated.shipAppearance,'corsair');
+}));
+
 test('the server hydrates both fighters when the five-second ready condition starts combat before timeout',async()=>authDatabase(async({pool,service})=>{
   const f=await fixture(pool,service),[attacker,defender]=f.actors;
   const now=Date.now(),startsAt=now-100;

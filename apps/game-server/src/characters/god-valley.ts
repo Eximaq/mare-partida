@@ -8,7 +8,7 @@ import {sendOfficialMail} from './mail.js';
 import {readBattle,readBattleRows,storeBattle} from './battle.js';
 import {readWorld,storeWorld} from './world.js';
 import {weeklyInputs} from './weekly-boss.js';
-import {publicAttackPose,publicPartyAttackPoses,publicFruitVisual,publicOutfit} from './peer-appearance.js';
+import {publicAttackPose,publicPartyAttackPoses,publicRecentImpacts,publicFruitVisual,publicOutfit} from './peer-appearance.js';
 import {displayTitles} from './display-titles.js';
 import {readHierarchyTiers} from './hierarchy.js';
 import {readEventWindow} from './extra-event-window.js';
@@ -19,6 +19,7 @@ const require=createRequire(import.meta.url);
 const R=require('../../../../god-valley-war-rules.cjs');
 const C=require('../../../../god-valley-war-combat.cjs');
 const E=require('../../../../world-battle.cjs');
+const projectileVisuals=require('../../../../projectile-visuals.cjs');
 const H=require('../../../../haki-system.js');
 const maps=require('../../../../world-catalog.cjs').load;
 const factions=['pirate','marine','revolutionary','government'];
@@ -206,9 +207,9 @@ async function buy(c:PoolClient,id:string,input:Intent,now:Date){
  await bump(c,id);
 }
 
-function worldFor(actor:any,now:Date):WorldSnapshot{
+function worldFor(actor:any,now:Date,stats:any):WorldSnapshot{
  const rule=maps();return {rulesetId:'original-world-v1',rulesHash:rule.rulesHash,mapId,area:null,
-  position:{x:actor.hero.x,y:actor.hero.y},path:actor.manualPath??[],speed:actor.battle.auto?actor.stats.huntSpeed:actor.stats.moveSpeed,
+  position:{x:actor.hero.x,y:actor.hero.y},path:actor.manualPath??[],speed:actor.battle.auto?stats.huntSpeed:stats.moveSpeed,
   direction:actor.hero.direction??'front',serverNow:now.toISOString(),motionUntil:now.toISOString()};
 }
 function projectedBattle(actor:any,room:any){
@@ -218,7 +219,10 @@ function projectedBattle(actor:any,room:any){
 async function projectActors(c:PoolClient,room:any,now:Date,onlyId?:string){
  const actors=Object.values(room.actors??{}).filter((a:any)=>!a.withdrawn&&(!onlyId||a.id===onlyId)) as any[];
  if(!actors.length)return;
- const rows=actors.map(a=>({id:a.id,battle:projectedBattle(a,room),world:worldFor(a,now)}));
+ const rows=actors.map(a=>{
+  const stats=C.combatStats(a,room.tick??now.getTime());
+  return {id:a.id,battle:projectedBattle(a,room),world:worldFor(a,now,stats)};
+ });
  // Projections are written in two batches; the room row is the canonical
  // combat lock and every participant command acquires it before character locks.
  await c.query(`UPDATE mare_game.character_battles b SET simulation=v.battle,tick_at=$2
@@ -270,10 +274,13 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
  const found=await myEdition(c,id);if(found?.state.phase!=='active')return false;
  const row=await edition(c,found.id,true),room=row!.state,actor=room.actors?.[id],now=await clock(c);
  if(!actor||actor.withdrawn||now.getTime()>=room.endsAt)throw new AuthFault(409,'god_valley_not_active');
- const b=actor.battle,nav=maps().navigation(mapId);
+ const b=actor.battle,nav=maps().navigation(mapId),stats=C.combatStats(actor,now.getTime());
  const allies=(Object.values(room.actors) as any[]).filter(a=>a.id!==id&&a.factionId===actor.factionId&&!a.withdrawn&&a.battle.hp>0)
-  .map(a=>({id:a.id,b:{hp:a.battle.hp},hero:{...a.hero},stats:a.stats}));
- const context={...actor,hero:actor.hero,nav,now:now.getTime(),stats:actor.stats,baseStats:actor.baseStats,allies};
+  .map(a=>{
+   const stats=C.combatStats(a,now.getTime());
+   return {id:a.id,b:{hp:a.battle.hp},hero:{...a.hero},stats};
+  });
+ const context={...actor,combatMode:'pvp',hero:actor.hero,nav,now:now.getTime(),stats:actor.stats,baseStats:actor.baseStats,allies};
  b.mobs=C.targets(room,actor,now.getTime());
  const beforeTargets=structuredClone(b.mobs);
  if(input.action==='battle.auto'){
@@ -301,19 +308,20 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
   if(b.hp<=0)throw new AuthFault(409,'battle_unavailable');
   const p=input.payload;if(!nav.walkable(p.x,p.y))throw new AuthFault(409,'world_destination_blocked');
   const path=nav.path(actor.hero,p);if(!path.length&&Math.hypot(actor.hero.x-p.x,actor.hero.y-p.y)>1)throw new AuthFault(409,'world_destination_blocked');
-  E.cancel(b);actor.autoEnabled=false;actor.manualPath=path;actor.manualSpeed=actor.stats.moveSpeed;actor.manualStart=now.getTime();
+  E.cancel(b);actor.autoEnabled=false;actor.manualPath=path;actor.manualSpeed=stats.moveSpeed;actor.manualStart=now.getTime();
  }else if(input.action==='world.stop'){actor.manualPath=[];b.auto=false;actor.autoEnabled=false;}
  C.persistTargetEffects(room,b.mobs,beforeTargets,now.getTime(),actor.id);C.breakProtectionForAction(actor);
  b.mobs=[];await projectActors(c,room,now,id);await save(c,room,now);await bump(c,id);return true;
 }
 
 function publicActor(actor:any,room:any,now:Date){
- const w=worldFor(actor,now),poseWorld={...w,area:mapId},pose=publicAttackPose(actor.battle,poseWorld,actor.classId);
+ const stats=C.combatStats(actor,room.tick??now.getTime()),w=worldFor(actor,now,stats),poseWorld={...w,area:mapId},projectiles=projectileVisuals.view(actor.battle,now.getTime());
+ const pose=publicAttackPose(actor.battle,poseWorld,actor.classId,projectiles);
  return {id:actor.id,name:actor.name,classId:actor.classId,factionId:actor.factionId,level:actor.level,
   ...actor.outfit,displayTitle:actor.displayTitle,hierarchyTier:actor.hierarchyTier??null,
-  hp:Math.max(0,actor.battle.hp),maxHp:actor.maxHp??actor.stats.maxHP,
-  energy:Math.max(0,actor.battle.energy),maxEnergy:actor.maxEnergy??actor.stats.maxEnergy,connected:actor.connected!==false,
-  world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId),action:pose?'attack':'idle',
+  hp:Math.max(0,actor.battle.hp),maxHp:stats.maxHP,
+  energy:Math.max(0,actor.battle.energy),maxEnergy:stats.maxEnergy,connected:actor.connected!==false,
+  world:w,instanceId:room.id,attackPose:pose,attackPoses:publicPartyAttackPoses(actor.battle,poseWorld,actor.classId,projectiles),impacts:publicRecentImpacts(actor.battle,poseWorld,projectiles),action:pose?'attack':'idle',
   fruitId:actor.fruitId??null,zoanTransformed:actor.battle.fruit?.transformed===true,fruitVisual:publicFruitVisual(actor.battle,poseWorld),
   haki:actor.battle.hakiRuntime?{active:actor.battle.hakiRuntime.active,eyeFX:actor.battle.hakiRuntime.eyeFX,dodgeFX:actor.battle.hakiRuntime.dodgeFX,kingFX:actor.battle.hakiRuntime.kingFX,kingOrigin:actor.battle.hakiRuntime.kingOrigin}:null,
   respawnAt:actor.diedAt==null?null:actor.diedAt+R.policy.respawnSeconds*1000,protectedUntil:actor.protectedUntil??null};

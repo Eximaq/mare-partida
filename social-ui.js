@@ -132,6 +132,8 @@
     let view='',viewEpoch=0,model=null,signature='',panelPending=false,badgePending=false,threadPending=false,mutating=false,badges={},statusText='',failed=false;
     let search='',friendsFilter='',mailTab='pending',mailPages=[],mailExpanded='',target=null,thread=null,privateOn=false,oldestAvailable=false,threadEpoch=0,readThrough=null,readWaitUntil=0;
     let tradeTarget=null,tradeHistory=[],tradeOutcome=null,profile=null,slotEdit=null,inventorySearch='',inventoryCategory='all',inventoryRarity='all',inventorySort='recent',tradeName='';
+    let openedTradeOwner=null,tradeObservationEpoch=0;
+    const openedTradeIds=new Set();
     let profileRequest=0,profilePhase='idle';
     const people=new Map(),tileItems=new Map(),dismissedTabs=new Set();
     const chat=o.chat,bar=chat.querySelector('.chat-tabs'),log=chat.querySelector('#gameLog'),input=chat.querySelector('#chatInput');
@@ -157,6 +159,18 @@
       crew:{label:'Convite de tripulação',icon:'assets/ui/crew/tabs/ship.svg',action:'crew.respond',key:'requestId'},
     };
     let invitations=[],inviteStamp='',inviteBusy=false;
+    function observeActiveTrade(id){
+      const owner=self();
+      if(!online()||!owner)return;
+      if(openedTradeOwner!==owner){openedTradeOwner=owner;openedTradeIds.clear();tradeObservationEpoch++;}
+      if(typeof id!=='string'||!id)return;
+      if(view!=='trade'&&(document.hidden||document.querySelector('.confirmation-overlay')))return;
+      // A server-confirmed session opens once. Closing the window never cancels
+      // the exchange, and subsequent badges respect that explicit dismissal.
+      if(openedTradeIds.has(id))return;
+      openedTradeIds.add(id);tradeObservationEpoch++;
+      if(view!=='trade')o.openPanel('trade');
+    }
     function paintInvites(){
       const valid=invitations.filter(i=>Object.hasOwn(inviteTypes,i.kind));
       const stamp=JSON.stringify([valid,inviteBusy,o.canWrite()]);
@@ -188,7 +202,7 @@
       try{
         await o.command(action,{[key]:invite.id,accept});
         invitations=invitations.filter(i=>i.id!==invite.id);
-        if(accept&&invite.kind==='trade')o.openPanel('trade');
+        if(accept&&invite.kind==='trade')observeActiveTrade(invite.id);
         else o.alert(accept?'Convite aceito.':'Convite recusado.');
       }catch(error){o.alert(errorMessage(error));}
       finally{inviteBusy=false;paintInvites();void pollBadge();}
@@ -196,6 +210,7 @@
     let inbox=[],inboxPending=false,inboxUnread=0,inboxUpdatedAt=0;
     function setBadges(next){
       badges=next;invitations=next.incomingInvites||[];paintInvites();
+      observeActiveTrade(next.activeTradeId);
       for(const [key,name] of Object.entries(badgeKey)){
         const b=document.querySelector('[data-social-badge="'+key+'"]'),n=Number(next[name])||0;
         if(b){b.hidden=n===0;b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' pendências');}
@@ -215,9 +230,16 @@
       if(unread!==inboxUnread||unread>0&&Date.now()-inboxUpdatedAt>=15000)void refreshInbox();
     }
     async function pollBadge(){
-      if(!online()||badgePending||document.hidden)return;
+      const owner=self(),observation=tradeObservationEpoch;
+      if(!online()||!owner||badgePending||document.hidden)return;
       badgePending=true;
-      try{setBadges(await o.read({view:'badge'}));}catch{}finally{badgePending=false;}
+      try{
+        const next=await o.read({view:'badge'});
+        // A trade panel can observe a newer session while this request is in
+        // flight. Its older badge must not undo a subsequent manual close.
+        if(!online()||self()!==owner||observation!==tradeObservationEpoch)return;
+        setBadges(next);
+      }catch{}finally{badgePending=false;}
     }
     async function refreshInbox(){
       if(!online()||inboxPending)return;
@@ -283,13 +305,14 @@
     const group=(title,content)=>'<section class="social-group"><h3>'+esc(title)+'</h3>'+content+'</section>';
     function friends(data){
       const f=data.friends.length>1?friendsFilter.toLocaleLowerCase('pt-BR'):'',list=data.friends.filter(p=>p.name.toLocaleLowerCase('pt-BR').includes(f));
+      const help='<button type="button" class="hud-help-trigger" data-hud-help="friendsCompactHelp" aria-label="Ajuda de Amigos" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="friendsCompactHelp" data-hud-help-title="Amigos"><p>Busque pelo nome público do personagem para enviar uma solicitação. A amizade começa quando o outro jogador aceitar.</p><p>Os botões de cada contato abrem o perfil, a mensagem ou os convites. O clique direito no retrato também abre o menu do jogador.</p><p>Use o filtro para encontrar quem já está na sua lista.</p></template>';
       const section=(id,title,content)=>'<section class="social-group" data-friends-section="'+id+'"><h3>'+esc(title)+'</h3>'+content+'</section>';
       const matches=search?section('search','Resultados da busca',data.matches.map(p=>line(p,p.friendState==='none'?button('Adicionar amigo','add',p.id,{disabled:!canWrite()}):'<small>'+esc({accepted:'Já é seu amigo',incoming:'Solicitação recebida',outgoing:'Solicitação enviada'}[p.friendState])+'</small>')).join('')||blank('Nenhum personagem encontrado.')):'';
       const incoming=data.incoming.map(r=>line(r.character,'<div class="social-actions">'+button('Aceitar','friend-accept',r.id,{primary:true,disabled:!canWrite()})+button('Recusar','friend-decline',r.id,{disabled:!canWrite()})+'</div>'));
       const outgoing=data.outgoing.map(r=>line(r.character,button('Cancelar','friend-cancel',r.id,{disabled:!canWrite()})));
-      return '<section class="friends-desk" aria-label="Contatos e solicitações"><form class="social-tools friends-search" data-social-form="friends"><label for="socialFriendSearch">Adicionar amigo</label><input id="socialFriendSearch" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Nome público do personagem…" maxlength="40" required value="'+esc(search)+'"><button class="social-button social-primary">Buscar</button></form><div class="friends-list" tabindex="0" role="region" aria-label="Lista de contatos">'+matches+
-        (incoming.length||outgoing.length?section('requests','Solicitações',incoming.concat(outgoing).join('')):'')+
-        section('contacts','Lista de amigos · '+data.onlineCount+' de '+data.friends.length+' online',(data.friends.length>1?'<label class="social-field">Filtrar amigos <input id="socialFriendsFilter" type="search" placeholder="Filtrar por nome…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
+      return '<section class="friends-desk friends-clean" aria-label="Contatos e solicitações"><header class="friends-overview"><strong>'+Number(data.onlineCount||0)+' online</strong><span>'+data.friends.length+' no total</span>'+help+'</header><form class="social-tools friends-search" data-social-form="friends"><label for="socialFriendSearch">Adicionar</label><input id="socialFriendSearch" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Nome público do personagem…" maxlength="40" required value="'+esc(search)+'"><button class="social-button social-primary">Buscar</button></form><div class="friends-list" tabindex="0" role="region" aria-label="Lista de contatos">'+matches+
+        (incoming.length||outgoing.length?section('requests','Solicitações · '+(incoming.length+outgoing.length),incoming.concat(outgoing).join('')):'')+
+        section('contacts','Seus amigos',(data.friends.length>1?'<label class="social-field">Filtrar <input id="socialFriendsFilter" type="search" placeholder="Nome do amigo…" autocomplete="off" data-social-filter="friends" maxlength="40" value="'+esc(friendsFilter)+'"></label>':'')+
           (list.map(p=>line(p,contactActions(p,{friend:true}))).join('')||(data.friends.length?blank('Nenhum amigo corresponde ao filtro.'):'<div class="friends-welcome">'+blank('Você ainda não adicionou amigos.')+'</div>')))+
         (data.blocked.length?section('blocked','Contatos bloqueados',data.blocked.map(p=>line(p,button('Desbloquear','block',p.id,{disabled:!canWrite()}))).join('')):'')+'</div></section>';
     }
@@ -355,10 +378,8 @@
         '<button class="social-button social-primary"'+(!canWrite()?' disabled':'')+'>Aplicar</button>'+button('Fechar','offer-close')+
         (t.ownItems.some(row=>row.item.id===slotEdit.item.id)?'<small>Use 0 para retirar o item.</small>':'')+'</form>':'';
       const selects=(id,label,options,value)=>'<label class="social-field">'+esc(label)+' <select id="'+id+'" data-social-filter="'+id+'">'+options.map(([k,label])=>'<option value="'+k+'"'+(k===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
-      const help='<details class="trade-help" data-trade-details="help"><summary>Como funciona</summary><ol class="social-help">'+
-        '<li>Aceite o convite e escolha os itens que deseja oferecer.</li><li>Revise os dois lados e trave a sua oferta.</li>'+
-        '<li>Os itens só mudam de dono depois que os dois jogadores confirmam. Destravar uma oferta invalida as confirmações.</li></ol></details>';
-      const receipts='<details class="trade-history" data-trade-details="history"><summary>Histórico de trocas</summary>'+
+      const help='<button type="button" class="hud-help-trigger" data-hud-help="tradeCompactHelp" aria-label="Como funciona a troca" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="tradeCompactHelp" data-hud-help-title="Troca de itens"><p>Convide pelo nome do personagem. Ao aceitar, a negociação abre para os dois jogadores.</p><p>Selecione os itens, revise os dois lados e trave sua oferta. A transferência só ocorre depois que os dois confirmam. Destravar invalida as confirmações anteriores.</p><p>Fechar a janela não cancela a negociação. Use Cancelar para encerrá-la. A janela permanece aberta ao concluir ou encerrar a troca.</p></template>';
+      const receipts='<details class="trade-history" data-trade-details="history"><summary>Histórico</summary>'+
         (history.map(r=>'<details class="social-receipt" data-trade-tone="confirmed"'+attr('data-trade-details','receipt-'+r.id)+'><summary>'+
           esc(r.partnerName)+' · '+esc(stamp(r.completedAt))+' '+pill('✓','Concluída')+'</summary><small>Comprovante '+esc(r.id)+'</small><p>Entregou: '+
           summary(r.sent)+'</p><p>Recebeu: '+summary(r.received)+'</p><div class="social-grid">'+
@@ -378,15 +399,15 @@
         }).join('');
         const outcome=tradeOutcome?'<div class="trade-outcome" role="status" data-trade-tone="'+tradeOutcome.tone+'">'+
           '<strong>'+tradeOutcome.title+'</strong><p>'+tradeOutcome.text+'</p></div>':'';
-        return '<div class="trade-desk">'+outcome+'<div class="trade-lobby"><div><h3>Mesa de negociação</h3>'+
-          '<p>Combine uma troca de itens com outro jogador do porto.</p></div>'+help+'</div>'+inviteForm+
-          '<section class="trade-invitations"><h3>Convites</h3>'+(invites||blank('Nenhum convite em aberto.'))+'</section>'+receipts+'</div>';
+        return '<div class="trade-desk trade-desk-idle">'+outcome+'<div class="trade-lobby"><span>'+
+          (invites?'Convites de troca':'Convide alguém para trocar itens.')+'</span>'+help+'</div>'+inviteForm+
+          (invites?'<section class="trade-invitations" aria-label="Convites de troca">'+invites+'</section>':'')+receipts+'</div>';
       }
 
       const review=t.ownLocked&&t.peerLocked;
       const hasItems=t.ownItems.length>0||t.peerItems.length>0;
       const current=review?2:t.ownLocked||t.peerLocked?1:0;
-      let guidance='Selecione os itens da mochila e trave sua oferta quando estiver pronta.';
+      let guidance='Selecione os itens e trave sua oferta.';
       if(t.ownConfirmed)guidance='Sua confirmação foi registrada. Aguardando a confirmação do outro jogador.';
       else if(review)guidance=hasItems?'Confira o que você entrega e recebe antes de confirmar.':'Destrave a oferta e inclua pelo menos um item.';
       else if(t.ownLocked)guidance='Aguardando o outro jogador travar a oferta.';
@@ -410,9 +431,9 @@
         offer('Sua oferta',o.selfName(),t.ownItems,t.ownLocked,t.ownConfirmed,true)+
         offer('Outra oferta',t.partnerName,t.peerItems,t.peerLocked,t.peerConfirmed,false)+'</div>'+
         (review?reviewPanel:inventory)+'</div><footer class="trade-actions">'+
-        button('Cancelar troca','trade-cancel',t.id,{disabled:!canWrite()})+
-        button(editable?'Travar minha oferta':'Destravar minha oferta','trade-lock',t.id,{disabled:!canWrite(),primary:editable})+
-        button('Confirmar troca','trade-confirm',t.id,{disabled:!canWrite()||!review||!hasItems||t.ownConfirmed,primary:review&&!t.ownConfirmed})+
+        button('Cancelar','trade-cancel',t.id,{label:'Cancelar troca',disabled:!canWrite()})+
+        button(editable?'Travar oferta':'Destravar','trade-lock',t.id,{label:editable?'Travar minha oferta':'Destravar minha oferta',disabled:!canWrite(),primary:editable})+
+        button('Confirmar','trade-confirm',t.id,{label:'Confirmar troca',disabled:!canWrite()||!review||!hasItems||t.ownConfirmed,primary:review&&!t.ownConfirmed})+
         '</footer><div class="trade-links">'+receipts+help+'</div></div>';
     }
     function refreshPortraits(rootNode){for(const c of rootNode.querySelectorAll('[data-social-portrait]')){const p=people.get(c.dataset.socialPortrait);if(p)o.draw(c,p);}}
@@ -437,6 +458,7 @@
       if(el&&focused){el.focus({preventScroll:true});if(edit&&el.id===edit.id){el.value=edit.value;if(edit.pos!=null)el.setSelectionRange(edit.pos,edit.end);}}
       [...node.querySelectorAll('.social-bag-grid, .social-content, .trade-workspace, .mail-list, .friends-list')].forEach((x,n)=>x.scrollTop=scrolls[n]||0);
       refreshPortraits(node);
+      root.MareHudHelp?.refresh(node);
     }
     function paint(){
       if(!view)return;
@@ -461,7 +483,7 @@
         if(selected==='trade'){
           const previous=model?.trade;
           if(data.trade?.ownLocked||previous?.id!==data.trade?.id||previous?.offerVersion!==data.trade?.offerVersion)slotEdit=null;
-          if(data.trade?.status==='active')tradeOutcome=null;
+          if(data.trade?.status==='active'){tradeOutcome=null;observeActiveTrade(data.trade.id);}
           else if(previous&&![data.trade,...(data.invites||[])].some(invite=>invite?.id===previous.id)){
             const completed=(data.history||[]).some(receipt=>receipt.id===previous.id);
             tradeOutcome=completed?{tone:'confirmed',title:'Troca concluída',text:'Abra o histórico para consultar o comprovante.'}:
@@ -767,6 +789,11 @@
     function start(){
       if(timer||!online())return;
       void pollBadge();let ticks=0;
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden)return;
+        void pollBadge();
+        if(view)void refreshPanel();
+      });
       timer=setInterval(()=>{
         if(!online()){inviteTray.hidden=true;inviteStamp='';return;}
         if(document.hidden)return;
@@ -789,3 +816,4 @@
   }
   root.MareSocialUI={menu,create,errorMessage,tabs,portrait,createPortraits};
 })(globalThis);
+

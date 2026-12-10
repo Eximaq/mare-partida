@@ -62,3 +62,19 @@ test('a full twelve-person flotilla keeps every name separate and inside desktop
     }
   }
 });
+
+test('nearby orders sharing a sea lane stay separate and within bounds without changing their server journey',()=>{
+  const one=trip({id:'alpha'}),two=trip({id:'bravo',journey:{...one.journey,startedAt:1100,arrivesAt:6100}});
+  for(const size of [{width:836,height:557},{width:342,height:228}])for(const now of [1200,3500,5900]){
+    const boats=sample(state([one,two]),now,size),[a,b]=boats;
+    assert.deepEqual(boats,sample(state([two,one]),now,size),'snapshot order cannot shuffle close ships');
+    assert.ok(Math.abs(a.screenY-b.screenY)>=(a.labelHeight+b.labelHeight)/2+4||Math.abs(a.screenX-b.screenX)>=(a.labelWidth+b.labelWidth)/2+4,
+      'different departures must not cover each other in the same corridor');
+    for(const boat of boats){
+      assert.ok(boat.screenY-boat.labelHeight/2>=0&&boat.screenY+boat.labelHeight/2<=size.height,'the entire ship stays inside the map, including at the port');
+      const alone=sample(state([boat.id==='alpha'?one:two]),now,size)[0];
+      assert.deepEqual([boat.x,boat.y,boat.progress,boat.remaining,boat.to],[alone.x,alone.y,alone.progress,alone.remaining,alone.to],
+        'only the visual marker may move; destination and server time remain authoritative');
+    }
+  }
+});

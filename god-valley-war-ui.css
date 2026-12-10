@@ -367,3 +367,131 @@
   .gv-hero::after { background: linear-gradient(0deg, #091417, #091417 28%, transparent 70%); }
   .gv-hero-copy h3 { font-size: clamp(20px, 5.55vw, 25px); }
 }
+
+/* The battle stays in view; secondary rules open beside the compact action. */
+#godValleyDialog.gv-compact {
+ width:min(880px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:12px;
+ border-radius:12px;translate:none;font-size:14px;
+}
+#godValleyDialog.gv-compact .gv-header {min-height:42px;padding:0 2px 9px;gap:12px;position:relative;}
+#godValleyDialog.gv-compact .gv-header::before,
+#godValleyDialog.gv-compact .gv-header::after {display:none;}
+#godValleyDialog.gv-compact .gv-header h2 {font-size:24px;line-height:1.2;}
+#godValleyDialog.gv-compact .gv-wallet {min-width:0;min-height:30px;padding:2px 9px;gap:5px;border-radius:7px;}
+#godValleyDialog.gv-compact .gv-wallet img {width:28px;height:28px;}
+#godValleyDialog.gv-compact .gv-wallet span {font-size:12px;margin:0;}
+#godValleyDialog.gv-compact .gv-wallet strong {font-size:20px;}
+#godValleyDialog.gv-compact .gv-close {width:34px;height:34px;font-size:27px;}
+#godValleyDialog.gv-compact .gv-tabs {min-height:38px;padding:0;gap:5px;}
+#godValleyDialog.gv-compact .gv-tabs button {min-width:0;flex:1;padding:8px 12px;font-size:15px;clip-path:none;}
+#godValleyDialog.gv-compact .gv-war {display:grid;gap:10px;}
+#godValleyDialog.gv-compact .gv-hero {height:122px;min-height:0;padding:10px;border-radius:8px;}
+#godValleyDialog.gv-compact .gv-hero>img {inset:0;width:100%;height:100%;object-fit:cover;}
+#godValleyDialog.gv-compact .gv-hero-copy {gap:4px;}
+#godValleyDialog.gv-compact .gv-hero-copy h3 {font-size:25px;}
+#godValleyDialog.gv-compact .gv-hero-copy p {font-size:14px;}
+#godValleyDialog.gv-compact .gv-stage {font-size:13px;padding:3px 12px;}
+#godValleyDialog.gv-compact .gv-stage::before,
+#godValleyDialog.gv-compact .gv-stage::after {display:none;}
+#godValleyDialog.gv-compact .gv-war-body {padding:0;gap:9px;}
+#godValleyDialog.gv-compact .gv-room-heading {min-height:35px;padding:6px 8px;gap:12px;flex-wrap:wrap;}
+#godValleyDialog.gv-compact .gv-room-heading strong {font-size:18px;}
+#godValleyDialog.gv-compact .gv-room-heading span {font-size:12px;margin:0;padding:0;border:0;}
+#godValleyDialog.gv-compact .gv-room-heading b {font-size:13px;}
+#godValleyDialog.gv-compact .gv-room-heading progress {height:12px;width:20%;}
+#godValleyDialog.gv-compact .gv-reason {font-size:13px;line-height:1.35;margin:0;}
+#godValleyDialog.gv-compact .gv-factions {gap:7px;}
+#godValleyDialog.gv-compact .gv-faction,
+#godValleyDialog.gv-compact .gv-faction[data-faction=revolutionary] {
+ min-height:100px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:5px 7px;padding:10px;border-width:1px;border-radius:7px;
+}
+#godValleyDialog.gv-compact .gv-faction img {width:40px;height:40px;grid-column:1;grid-row:1/3;}
+#godValleyDialog.gv-compact .gv-faction strong,
+#godValleyDialog.gv-compact .gv-faction[data-faction=revolutionary] strong {
+ font-size:12px;line-height:1.2;letter-spacing:0;overflow-wrap:anywhere;padding:0;border:0;grid-column:2;grid-row:1;
+}
+#godValleyDialog.gv-compact .gv-faction span {font-size:16px;text-align:left;grid-column:2;grid-row:2;}
+#godValleyDialog.gv-compact .gv-faction small {font-size:10px;margin:0;padding:0;border:0;}
+#godValleyDialog.gv-compact .gv-faction p,
+#godValleyDialog.gv-compact .gv-bonus {font-size:11px;margin:0;padding-top:5px;grid-column:1/-1;}
+#godValleyDialog.gv-compact .gv-average {font-size:12px;margin:0;}
+#godValleyDialog.gv-compact .gv-register {min-height:50px;padding:0;gap:12px;}
+#godValleyDialog.gv-compact .gv-register>div {border:0;flex:1;}
+#godValleyDialog.gv-compact .gv-register strong {font-size:13px;}
+#godValleyDialog.gv-compact .gv-register p {font-size:12px;margin:3px 0 0;}
+#godValleyDialog.gv-compact .gv-register .gv-button {min-height:46px;flex:0 0 230px;font-size:19px;line-height:1.15;}
+#godValleyDialog.gv-compact .gv-rules-row {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--gv-muted);}
+#godValleyDialog.gv-compact .gv-rewards {position:relative;min-height:0;padding:0;border:0;margin:0;}
+#godValleyDialog.gv-compact .gv-rewards summary {
+ min-height:28px;width:28px;padding:0;display:grid;place-items:center;font:700 16px/1 sans-serif;color:#ef8d89;border:1px solid #a8534f;border-radius:50%;
+}
+#godValleyDialog.gv-compact .gv-rewards summary::before,
+#godValleyDialog.gv-compact .gv-rewards summary::after {display:none;}
+#godValleyDialog.gv-compact .gv-help-content {
+ position:absolute;z-index:5;bottom:calc(100% + 8px);right:0;width:min(440px,calc(100vw - 56px));
+ max-height:min(480px,calc(100dvh - 160px));overflow:auto;padding:14px;border:1px solid #b89956;border-radius:8px;
+ background:#101516;box-shadow:0 8px 25px #000a;font:13px/1.4 "Source Sans 3","Segoe UI",sans-serif;color:#efe5ce;
+}
+#godValleyDialog.gv-compact .gv-help-content h4 {margin:0 0 8px;color:#ffebba;font-size:16px;}
+#godValleyDialog.gv-compact .gv-help-content p {margin:8px 0;max-width:none;}
+#godValleyDialog.gv-compact .gv-help-content dl {font-size:12px;gap:7px;}
+#godValleyDialog.gv-compact .gv-shop {padding:16px 0 0;gap:16px;}
+#godValleyDialog.gv-compact .gv-shop-intro h3 {font-size:23px;}
+#godValleyDialog.gv-compact .gv-shop-intro p {font-size:14px;}
+#godValleyDialog.gv-compact .gv-products {gap:12px;}
+#godValleyDialog.gv-compact .gv-product {min-height:0;padding:16px;border-radius:9px;}
+#godValleyDialog.gv-compact .gv-product-art {width:96px;height:96px;}
+#godValleyDialog.gv-compact .gv-product h4 {font-size:19px;margin:8px 0;}
+#godValleyDialog.gv-compact .gv-product p {font-size:12px;margin:5px 0 12px;}
+#godValleyDialog.gv-compact .gv-buy-row {gap:10px;}
+#godValleyDialog.gv-compact .gv-buy-row .gv-price,
+#godValleyDialog.gv-compact .gv-buy-row .gv-button {font-size:17px;min-height:40px;}
+#godValleyDialog.gv-compact .gv-buy-row .gv-price img {width:27px;}
+#godValleyDialog.gv-compact .gv-footnote {font-size:12px;}
+#godValleyDialog.gv-compact button:focus-visible,
+#godValleyDialog.gv-compact summary:focus-visible {outline:2px solid #f3dca6;outline-offset:3px;}
+@media(max-width:760px){
+ #godValleyDialog.gv-compact {width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:10px;}
+ #godValleyDialog.gv-compact .gv-header h2 {font-size:21px;}
+ #godValleyDialog.gv-compact .gv-wallet span {display:none;}
+ #godValleyDialog.gv-compact .gv-tabs button {font-size:13px;}
+ #godValleyDialog.gv-compact .gv-hero {height:110px;}
+ #godValleyDialog.gv-compact .gv-hero-copy h3 {font-size:21px;}
+ #godValleyDialog.gv-compact .gv-room-heading {gap:6px;}
+ #godValleyDialog.gv-compact .gv-room-heading progress {width:100%;height:9px;}
+ #godValleyDialog.gv-compact .gv-faction,
+ #godValleyDialog.gv-compact .gv-faction[data-faction=revolutionary] {min-height:82px;padding:7px;grid-template-columns:34px minmax(0,1fr);}
+ #godValleyDialog.gv-compact .gv-faction img {width:34px;height:34px;}
+ #godValleyDialog.gv-compact .gv-faction strong,
+ #godValleyDialog.gv-compact .gv-faction[data-faction=revolutionary] strong {font-size:11px;}
+ #godValleyDialog.gv-compact .gv-register {display:flex;flex-direction:column;gap:6px;align-items:stretch;}
+ #godValleyDialog.gv-compact .gv-register>div {display:none;}
+ #godValleyDialog.gv-compact .gv-register .gv-button {flex:auto;width:100%;min-height:45px;}
+ #godValleyDialog.gv-compact .gv-product {padding:10px;}
+ #godValleyDialog.gv-compact .gv-product h4 {font-size:16px;}
+ #godValleyDialog.gv-compact .gv-product-art {width:80px;height:80px;}
+ #godValleyDialog.gv-compact .gv-buy-row {flex-wrap:nowrap;gap:6px;}
+ #godValleyDialog.gv-compact .gv-buy-row .gv-price {width:42%;}
+}
+@media(max-height:560px) and (min-width:600px){
+ #godValleyDialog.gv-compact {padding:8px;}
+ #godValleyDialog.gv-compact .gv-war {gap:6px;}
+ #godValleyDialog.gv-compact .gv-hero {display:none;}
+ #godValleyDialog.gv-compact .gv-war-body {gap:6px;}
+ #godValleyDialog.gv-compact .gv-factions {grid-template-columns:repeat(4,minmax(0,1fr));}
+ #godValleyDialog.gv-compact .gv-faction,
+ #godValleyDialog.gv-compact .gv-faction[data-faction=revolutionary] {min-height:80px;padding:6px;}
+ #godValleyDialog.gv-compact .gv-header {min-height:34px;padding-bottom:5px;}
+ #godValleyDialog.gv-compact .gv-register {min-height:40px;flex-direction:row;}
+ #godValleyDialog.gv-compact .gv-register>div {display:block;}
+ #godValleyDialog.gv-compact .gv-register .gv-button {min-height:40px;flex:0 0 230px;}
+ #godValleyDialog.gv-compact .gv-shop {padding-top:8px;gap:8px;}
+ #godValleyDialog.gv-compact .gv-shop-intro {display:none;}
+ #godValleyDialog.gv-compact .gv-product {display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;padding:10px;}
+ #godValleyDialog.gv-compact .gv-product-art {width:64px;height:64px;}
+ #godValleyDialog.gv-compact .gv-product-art {grid-column:1;grid-row:1/3;}
+ #godValleyDialog.gv-compact .gv-product h4 {grid-column:2;min-height:0;margin:0;font-size:16px;text-align:left;}
+ #godValleyDialog.gv-compact .gv-product p {grid-column:2;margin:0;font-size:11px;text-align:left;}
+ #godValleyDialog.gv-compact .gv-buy-row,
+ #godValleyDialog.gv-compact .gv-product>small {grid-column:1/-1;}
+}

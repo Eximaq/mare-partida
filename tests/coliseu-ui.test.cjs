@@ -8,9 +8,10 @@ const R=require('../coliseu-rules.js');
 const {validIntent}=require('../apps/account-client/game-session.js');
 const ID='11111111-1111-4111-8111-111111111111';
 const MATCH='22222222-2222-4222-8222-222222222222';
+const HALL='44444444-4444-4444-8444-444444444444',RIVAL='33333333-3333-4333-8333-333333333333';
 const elo={id:'ouro',name:'Ouro',label:'Ouro II',division:'II',points:1160,pointsWithinDivision:60,pointsToNext:40,progress:.6,nextLabel:'Ouro I',max:false};
 const player={id:ID,name:'Coruja',factionId:'pirate',classId:'sword',level:120,hierarchy:'Shichibukai',power:128450,points:1160,wins:172,losses:60,draws:1,elo,position:14};
-function data(){return {serverNow:'2026-12-06T15:00:00.000Z',season:{id:'2026-12-01',name:'Temporada 1',startsAt:'2026-12-01T03:00:00Z',endsAt:'2026-12-29T03:00:00Z'},self:{...player},daily:{limit:10,used:2,remaining:8,resetsAt:'2026-12-07T03:00:00Z'},ranking:[{...player,id:'opponent',position:1,name:'Aurora',factionId:'marine',wins:351}],history:[{id:MATCH,createdAt:'2026-12-06T14:00:00Z',opponent:{...player,id:'rival',name:'Raven'},result:'win',pointDelta:5,pointsAfter:1160,durationMs:8500}],rewards:[{eloId:'ouro',berry:100000}],pendingRewards:[],activeMatch:null};}
+function data(){return {serverNow:'2026-12-06T15:00:00.000Z',season:{id:'2026-12-01',name:'Temporada 1',startsAt:'2026-12-01T03:00:00Z',endsAt:'2026-12-29T03:00:00Z'},self:{...player},hall:{id:HALL},opponents:[{...player,id:RIVAL,name:'Rival',points:100,elo:R.elo(100)}],daily:{limit:10,used:2,remaining:8,resetsAt:'2026-12-07T03:00:00Z'},ranking:[{...player,id:'opponent',position:1,name:'Aurora',factionId:'marine',wins:351}],history:[{id:MATCH,createdAt:'2026-12-06T14:00:00Z',opponent:{...player,id:'rival',name:'Raven'},result:'win',pointDelta:5,pointsAfter:1160,durationMs:8500}],rewards:[{eloId:'ouro',berry:100000}],pendingRewards:[],activeMatch:null};}
 const session={available:true,controlled:true,busy:false,pending:null,data:{character:{id:ID}}};
 
 test('arena shows server progression and remaining attempts; zero and pending attempts cannot start',()=>{
@@ -60,11 +61,11 @@ test('switching accounts releases stale command state without allowing its reply
   let firstReply,secondReply;
   let active={...session,api:async()=>data(),command:()=>new Promise(resolve=>firstReply=resolve)};
   const controller=UI.createController({session:()=>active});
-  await controller.read();const old=controller.challenge();
+  await controller.read();const old=controller.challenge(RIVAL);
   active={...session,data:{character:{id:'new-player'}},api:async()=>({...data(),self:{...player,id:'new-player'}}),command:()=>new Promise(resolve=>secondReply=resolve)};
   controller.reset();await controller.read();
   assert.equal(controller.sending,false,'the old account cannot keep the new account busy');
-  const next=controller.challenge();assert.equal(controller.sending,true);
+  const next=controller.challenge(RIVAL);assert.equal(controller.sending,true);
   firstReply({coliseu:{matchId:'old-match'}});assert.equal(await old,null);
   assert.equal(controller.sending,true,'a late finally must not release the current command');
   assert.equal(controller.data.self.id,'new-player');
@@ -179,11 +180,11 @@ test('server eligibility prevents a challenge outside the port',()=>{
 
 test('challenge deduplicates clicks, never accepts client outcomes and returns the server match',async()=>{
   let release,commands=0;
-  const active={...session,api:async()=>data(),command:async(action,payload)=>{commands++;assert.equal(action,'coliseu.execute');assert.deepEqual(payload,{op:'challenge'});await new Promise(resolve=>release=resolve);return {coliseu:{matchId:MATCH}};}};
+  const active={...session,api:async()=>data(),command:async(action,payload)=>{commands++;assert.equal(action,'coliseu.execute');assert.deepEqual(payload,{op:'challenge',hallId:HALL,opponentId:RIVAL});await new Promise(resolve=>release=resolve);return {coliseu:{matchId:MATCH}};}};
   const controller=UI.createController({session:()=>active});
   await controller.read();
-  const first=controller.challenge();
-  assert.equal(await controller.challenge(),null);assert.equal(commands,1);assert.equal(controller.sending,true);
+  const first=controller.challenge(RIVAL);
+  assert.equal(await controller.challenge(RIVAL),null);assert.equal(commands,1);assert.equal(controller.sending,true);
   release();assert.equal(await first,MATCH);assert.equal(controller.sending,false);
 });
 
@@ -199,7 +200,7 @@ test('late reads cannot replace data after character changes',async()=>{
 test('no opponent failure retains the server quota and exposes a recoverable message',async()=>{
   const active={...session,api:async()=>data(),command:async()=>{throw Object.assign(new Error('no match'),{code:'coliseu_no_opponent'});}};
   const controller=UI.createController({session:()=>active});await controller.read();
-  assert.equal(await controller.challenge(),null);
+  assert.equal(await controller.challenge(RIVAL),null);
   assert.equal(controller.data.daily.remaining,8);assert.match(controller.error,/adversário compatível/i);
 });
 
@@ -244,7 +245,7 @@ test('combat lock expires using elapsed server time even when the dialog is clos
 });
 
 test('client intent permits challenge and season claim but rejects injected simulation controls',()=>{
-  assert.equal(validIntent('coliseu.execute',{op:'challenge'}),true);
+  assert.equal(validIntent('coliseu.execute',{op:'challenge',hallId:HALL,opponentId:RIVAL}),true);
   assert.equal(validIntent('coliseu.execute',{op:'claim',seasonId:'coliseu-1'}),true);
   for(const p of [{op:'challenge',power:9e9},{op:'challenge',opponentId:ID},{op:'challenge',automatic:false},{op:'result',winner:ID},{op:'potion'},{op:'claim',seasonId:'../secret'},{op:'claim',seasonId:'coliseu-0'},{op:'claim',seasonId:'coliseu-12345678'},{op:'claim',seasonId:'coliseu-1',berry:99}])assert.equal(validIntent('coliseu.execute',p),false);
 });

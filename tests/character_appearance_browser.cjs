@@ -87,7 +87,7 @@ assert.deepEqual(await p.evaluate(()=>__appearanceQA.player.appearance96),saved.
 assert.deepEqual(await p.evaluate(()=>__appearanceQA.getDerived()),saved.stats);
 await p.evaluate(()=>__appearanceQA.closePanel());await p.evaluate(()=>__appearanceQA.openCreation(true));
 await p.locator('#characterName').fill('Nauta Novo');await p.locator('#nextToClass').click();await p.locator('#nextToAppearance').click();
-assert.equal(await p.locator('#creation-eyeColor').count(),0);
+assert(await p.locator('#creation-eyeColor').isEnabled(),'new characters can select their eye color');
 await p.locator('#createCharacter').click();
 await p.evaluate(()=>{window.__originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('simulated full')};});
 await p.locator('[data-confirm-accept]').click();

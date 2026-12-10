@@ -1,5 +1,6 @@
 'use strict';
 const E=require('./world-battle.cjs');
+const Balance=require('./combat-balance.js');
 const maps=require('./world-catalog.cjs');
 const geometry=require('./impel-down-world.js');
 const bastion=require('./kingdom-war-map-data.js');
@@ -28,6 +29,17 @@ function checkArena(id){
   const nav=navigation(id);
   if(!nav.path(point(nav,'attack',0),point(nav,'defend',0)).length)throw Error('Entradas sem conexão');
 }
+function combatStats(actor,now,initialize=false){
+  const context={...actor,combatMode:'pvp',now},stats=E.combatStats(actor.battle,context);
+  if(initialize){actor.battle.hp=stats.maxHP;actor.battle.energy=stats.maxEnergy;}
+  else if(actor.combatProfile!==Balance.version){
+    const prior=actor.combatProfile&&actor.maxHp>0?actor.maxHp:E.combatStats(actor.battle,{...actor,combatMode:'pve',now}).maxHP;
+    actor.battle.hp=Math.min(stats.maxHP,Math.max(0,actor.battle.hp)*stats.maxHP/prior);
+  }
+  actor.combatMode='pvp';actor.combatProfile=Balance.version;
+  actor.hp=actor.battle.hp;actor.energy=actor.battle.energy;actor.maxHp=stats.maxHP;actor.maxEnergy=stats.maxEnergy;
+  return stats;
+}
 function create(attackers,defenders,now,arena,inputs,options={}){
   const nav=options.navigation??navigation(arena),actors={};
   for(const [side,ids]of [['attack',attackers],['defend',defenders]])for(const [index,id]of ids.entries()){
@@ -39,12 +51,12 @@ function create(attackers,defenders,now,arena,inputs,options={}){
     const hero=(options.spawn??point)(nav,side,index);
     if(!nav.walkable(hero.x,hero.y))throw Error('Ponto de entrada indisponível');
     actors[id]={id,side,...input,hero,hp:stats.maxHP,energy:stats.maxEnergy,battle,control:{}};
+    combatStats(actors[id],now,true);
   }
   return actors;
 }
 const effectNames=/^(?:rank[A-Z]|mato|hakiDebuff|kobuDebuff|partyTaunt|talentControl|empRemaining|slow|stunRemaining|doro|awa|choki|noro)/;
-function target(actor,at){
-  const stats=E.combatStats(actor.battle,{...actor,now:at});
+function target(actor,stats){
   return {...actor.control,id:actor.id,...actor.hero,alive:actor.hp>0,hp:actor.hp,maxHP:stats.maxHP,
     defense:stats.defense,magicDefense:stats.magicDefense,evasion:stats.evasion,accuracy:stats.accuracy,
     source:'kingdom-war',type:['gunner','strategist','healer','cyborg'].includes(actor.classId)?'spirit':'fighter',reach:stats.range};
@@ -52,7 +64,10 @@ function target(actor,at){
 function step(match,end,disconnectAt,roll=rng,options={}){
   if(end-match.tick>5000)throw Error('Simulação interrompida por mais de 5 segundos');
   const nav=options.navigation??navigation(match.arena),actors=Object.values(match.actors),participation=(match.participation??={});
-  for(const actor of actors)if(actor.battle.rulesHash!==E.rulesHash)E.upgradeBalance(actor.battle);
+  for(const actor of actors){
+    if(actor.battle.rulesHash!==E.rulesHash)E.upgradeBalance(actor.battle);
+    combatStats(actor,match.tick);
+  }
   function record(id,action){
     const evidence=(participation[id]??=[]);
     if(!evidence.includes(action))evidence.push(action);
@@ -66,7 +81,8 @@ function step(match,end,disconnectAt,roll=rng,options={}){
     }
     const active=actors.filter(a=>a.hp>0);
     if(!active.some(a=>a.side==='attack')||!active.some(a=>a.side==='defend'))return;
-    const views=new Map(active.map(a=>[a.id,target(a,now)])), impacts=new Map(), heals=new Map(), pushes=new Map(), effects=[];
+    const contextualStats=new Map(active.map(a=>[a.id,combatStats(a,now)]));
+    const views=new Map(active.map(a=>[a.id,target(a,contextualStats.get(a.id))])), impacts=new Map(), heals=new Map(), pushes=new Map(), effects=[];
     for(const actor of active){
       const {battle,hero}=actor;
       hero.moving=0;hero.talentControl=actor.control.talentControl;
@@ -74,7 +90,7 @@ function step(match,end,disconnectAt,roll=rng,options={}){
       const provoked=actor.control.partyTaunt;
       if(provoked?.until>now&&battle.mobs.some(m=>m.id===provoked.targetId))battle.targetId=provoked.targetId;
       const teammates=active.filter(a=>a.side===actor.side&&a.id!==actor.id);
-      const allies=teammates.map(a=>({id:a.id,b:{hp:views.get(a.id).hp},hero:{...a.hero},stats:a.stats}));
+      const allies=teammates.map(a=>({id:a.id,b:{hp:views.get(a.id).hp},hero:{...a.hero},stats:{...contextualStats.get(a.id)}}));
       const hit=(m,amount,slow,physical)=>{
         if(!impacts.has(m.id))impacts.set(m.id,[]);
         impacts.get(m.id).push({amount,source:views.get(actor.id),physical:physical??views.get(actor.id).type!=='spirit'});
@@ -84,18 +100,18 @@ function step(match,end,disconnectAt,roll=rng,options={}){
         battle.warHakiAt=now+1000;
         if(battle.haki?.unlocked){
           if(battle.haki.auto&&battle.hakiRuntime?.active!==battle.haki.auto)E.hakiToggle(battle,battle.haki.auto);
-          E.hakiCast(battle,{hero,nav,now});
+          E.hakiCast(battle,{...actor,combatMode:'pvp',hero,nav,now});
         }
       }
       if(!battle.warFormReady){
         battle.warFormReady=true;
-        if(actor.fruitId)E.fruitTransform(battle,true,actor);
+        if(actor.fruitId)E.fruitTransform(battle,true,{...actor,combatMode:'pvp',now});
       }
       const slowed=actor.control.slow>0||actor.control.rankSIceSlowUntil>now/1000;
       const stats=slowed?{...actor.stats,huntSpeed:actor.stats.huntSpeed*.65}:actor.stats;
       const blocked=actor.control.talentControl?.remaining>0||actor.control.rankAStunUntil>now/1000;
       battle.auto=!blocked;
-      E.step(battle,{...actor,stats,now,dt:.05,nav,rng:roll,allies,shared:{actorId:actor.id,owns:()=>false},pvp:{hit}});
+      E.step(battle,{...actor,combatMode:'pvp',stats,now,dt:.05,nav,rng:roll,allies,shared:{actorId:actor.id,owns:()=>false},pvp:{hit}});
       for(const ally of allies){
         const prior=views.get(ally.id),saved=heals.get(ally.id)||0;
         const healed=Math.min(ally.b.hp-prior.hp,prior.maxHP-prior.hp-saved);
@@ -113,11 +129,11 @@ function step(match,end,disconnectAt,roll=rng,options={}){
     }
     const counters=new Map();
     function damage(actor,incoming,hit){
-      if(incoming?.length)E.step(actor.battle,{...actor,dt:0,now,nav,rng:roll,shared:{actorId:actor.id,owns:()=>false},pvp:{impacts:incoming,hit,onDamage:id=>record(id,'damage')}});
+      if(incoming?.length)E.step(actor.battle,{...actor,combatMode:'pvp',dt:0,now,nav,rng:roll,shared:{actorId:actor.id,owns:()=>false},pvp:{impacts:incoming,hit,onDamage:id=>record(id,'damage')}});
     }
     for(const actor of active){
       const battle=actor.battle;
-      battle.hp=Math.min(actor.stats.maxHP,battle.hp+(heals.get(actor.id)||0));
+      battle.hp=Math.min(combatStats(actor,now).maxHP,battle.hp+(heals.get(actor.id)||0));
       damage(actor,impacts.get(actor.id),(target,amount,slow,physical)=>{
         if(!counters.has(target.id))counters.set(target.id,[]);
         counters.get(target.id).push({amount,source:views.get(actor.id),physical:physical??true});
@@ -130,8 +146,8 @@ function step(match,end,disconnectAt,roll=rng,options={}){
         const x=actor.hero.x+push.x,y=actor.hero.y+push.y;
         if(nav.walkable(x,y)&&nav.projectileClear(actor.hero,{x,y}))Object.assign(actor.hero,{x,y});
       }
-      actor.hp=battle.hp;actor.energy=battle.energy;battle.mobs=[];
+      combatStats(actor,now);battle.mobs=[];
     }
   }
 }
-module.exports={checkArena,create,step};
+module.exports={checkArena,create,step,combatStats};

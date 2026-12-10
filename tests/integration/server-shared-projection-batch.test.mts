@@ -4,6 +4,50 @@ import {randomUUID} from 'node:crypto';
 import {authDatabase} from './auth-support.mjs';
 import {weeklyInputs} from '../../apps/game-server/src/characters/weekly-boss.js';
 import {readCombatInputs,readCombatProjectionInputs} from '../../apps/game-server/src/characters/combat-inputs.js';
+import {readLobby} from '../../apps/game-server/src/characters/lobby.js';
+import {readWorld} from '../../apps/game-server/src/characters/world.js';
+
+test('lobby positions are read together and a peer traveling after the roster cannot expose its hunt',async()=>authDatabase(async f=>{
+ const players=[];
+ for(let n=0;n<4;n++){
+  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
+  const character=await f.service.createCharacter(login.token,{name:'Lobby batch '+n,classId:'sword',factionId:'pirate'});
+  const lease=await f.service.acquireControl(login.token,character.id);
+  const send=async(action:string,payload={})=>f.service.command(login.token,character.id,{
+   requestId:randomUUID(),expectedVersion:(await f.service.onlineState(login.token,character.id)).state.version,
+   action,payload,control:{epoch:lease.epoch,token:lease.token}
+  } as any);
+  await send('items.initialize');await send('world.initialize');players.push({id:character.id,send});
+ }
+ const viewer=players[0]!,peers=players.slice(1),leaving=peers[0]!,client=await f.pool.connect();
+ const sampledAt=new Date();let positionReads=0,travelAfterRoster=false;
+ const observed=new Proxy(client,{get(target,key){
+  if(key==='query')return async(sql:any,values:any)=>{
+   const result=await target.query<Record<string,any>>(sql,values);
+   if(typeof sql==='string'&&sql.startsWith('SELECT w.*,clock_timestamp() sampled_at')){
+    positionReads++;for(const row of result.rows)row.sampled_at=sampledAt;
+   }
+   if(travelAfterRoster&&typeof sql==='string'&&sql.startsWith('SELECT c.id,c.name,c.class_id,c.faction_id')){
+    travelAfterRoster=false;await leaving.send('world.travel',{islandId:'dawn'});
+   }
+   return result;
+  };
+  const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;
+ }});
+ try{
+  const world=await readWorld(client,viewer.id,sampledAt),expected=new Map();
+  for(const peer of peers)expected.set(peer.id,await readWorld(client,peer.id,sampledAt));
+  const lobby=await readLobby(observed,viewer.id,world);
+  assert.deepEqual(lobby.players.map(p=>p.id),peers.map(p=>p.id).sort());
+  for(const peer of lobby.players)assert.deepEqual(peer.world,expected.get(peer.id),'batching preserves the authoritative position, path, clock and lease boundary');
+  assert.equal(positionReads,1,'one roster must not issue one position query for every visible peer');
+  positionReads=0;travelAfterRoster=true;
+  const traveled=await readLobby(observed,viewer.id,world);
+  assert.equal(positionReads,1);
+  assert.deepEqual(traveled.players.map(p=>p.id),peers.filter(p=>p.id!==leaving.id).map(p=>p.id).sort());
+  assert(traveled.players.every(p=>p.world.mapId==='lobby'));
+ }finally{client.release();}
+}));
 
 test('one shared snapshot reads seventeen authorized fighters together without writing their profiles',async()=>authDatabase(async f=>{
  const ids:string[]=[];

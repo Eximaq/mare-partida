@@ -13,6 +13,7 @@ on:
       - '.dockerignore'
       - '*battle*'
       - '*fruit*'
+      - 'projectile-visuals.cjs'
       - 'game.js'
       - 'kingdom-war*'
       - 'paper-doll-96-lobby.js'
@@ -57,6 +58,17 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Coerência de HP e energia de God Valley nas respostas autenticadas
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/god-valley-presentation.test.mts
+          tests/integration/server-god-valley-presentation.test.mts
+      - name: Migração de navegação preserva rotas, controle e retornos de boss
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/foundation/enies-lobby-migration.test.mts
+          tests/integration/server-navigation-origin-escape-migration.test.mts
+          tests/integration/server-good-valley-migration.test.mts
       - name: Contratos, poses e compatibilidade do combate
         run: >-
           node --import tsx --test --test-concurrency=1
@@ -67,6 +79,7 @@ jobs:
           tests/foundation/fruit-runtime.test.mts
           tests/foundation/fruit-client.test.mts
           tests/foundation/god-valley-peer-poses.test.mts
+          tests/foundation/god-valley-projectile-history.test.mts
           tests/foundation/world-battle.test.mts
           tests/foundation/weekly-boss-protocol.test.mts
           tests/foundation/weekly-boss-schedule.test.mts
@@ -89,6 +102,8 @@ jobs:
           tests/kingdom-war-online-animation.test.cjs
           tests/kingdom-war-presentation.test.cjs
           tests/god-valley-client-peers.test.cjs
+          tests/god-valley-visual-frame.test.cjs
+          tests/online-projectile-playback.test.cjs
           tests/daily-sword-capacity.test.cjs
           tests/online-presentation-compatibility.test.cjs
           tests/event-hud.test.cjs

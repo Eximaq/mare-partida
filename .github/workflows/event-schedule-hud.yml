@@ -96,8 +96,15 @@ jobs:
           key: chromium-${{ runner.os }}-playwright-1.63.0
       - name: Preparar navegador isolado
         run: |
-          npm install --prefix "$RUNNER_TEMP/mare-god-valley-browser" --ignore-scripts playwright@1.63.0
+          npm install --prefix "$RUNNER_TEMP/mare-god-valley-browser" --ignore-scripts playwright@1.63.0 jsdom@26.1.0
           bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-god-valley-browser/node_modules/.bin/playwright"
+      - name: HUDs estáveis e entrada visual de God Valley
+        env:
+          NODE_PATH: ${{ runner.temp }}/mare-god-valley-browser/node_modules
+        run: |
+          node --test tests/event-hud-updates.dom.cjs tests/god-valley-ui-flow.dom.cjs
+          node tests/event-hud-browser.cjs
+          node tests/god-valley-flow-browser.cjs
       - name: Inscrição e cancelamento visíveis ao passar o mouse
         env:
           MARE_QA_DIR: ${{ runner.temp }}/god-valley-hover-evidence
