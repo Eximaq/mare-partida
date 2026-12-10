@@ -1,6 +1,6 @@
 # Santuário dos Poneglyphs — arena das Crônicas
 
-Mapa solicitado como complemento às 14 artes do PR #505. Trata-se de uma **arena compartilhada de guardiões**, preparada para a avaliação visual, com sete Poneglyphs no terraço norte, grande piso central desimpedido e uma ponte de entrada pelo sul.
+Mapa solicitado como complemento às 14 artes do PR #505. Trata-se de uma **arena compartilhada de guardiões**, aprovada e integrada à branch do PR #505, com sete Poneglyphs no terraço norte, grande piso central desimpedido e uma ponte de entrada pelo sul.
 
 ![Prévia de escala com sprites existentes](poneglyphs/santuario-escala-thumb.webp)
 
@@ -23,21 +23,21 @@ O mapa usa água turquesa, pedra azul/jade, ruínas e musgo periférico. Não h�
 | Original final, PNG RGB, 1448 × 1086, no ZIP | `art-source/regional-guardians-arena/santuario-dos-poneglyphs-original.png` |
 | Imagem inteira WebP sem perdas, no ZIP | `art-source/regional-guardians-arena/santuario-dos-poneglyphs-lossless.webp` |
 | 12 blocos WebP sem perdas, no PR e no ZIP | `assets/regional-guardians-arena/floor-<linha>-<coluna>.webp` |
-| Manifesto, hashes e proposta de posicionamento | `assets/regional-guardians-arena/manifest.json` |
+| Manifesto, hashes e posicionamento de runtime | `assets/regional-guardians-arena/manifest.json` |
 | Prompts e referências | `art-source/regional-guardians-arena/art-direction.json` |
 | Prévia leve de escala, no PR | `docs/chefes-regionais/poneglyphs/santuario-escala-thumb.webp` |
 | Prévia de escala completa, no ZIP | `docs/chefes-regionais/poneglyphs/santuario-escala.png` |
 | Exportador reproduzível | `tools/export_regional_guardian_arena.py` |
 
-O WebP preserva exatamente os pixels RGB do original. Os 12 blocos de **362 × 362 px**, em quatro colunas e três linhas, recompõem a imagem inteira sem alterar nenhum pixel. Cada bloco ocupa **384 × 384 unidades** no mundo proposto; os alinhamentos coincidem com a navegação de 16 unidades. Não houve ampliação artificial da resolução dos arquivos. A resolução visual nativa e as dimensões propostas do mundo são campos separados.
+O WebP preserva exatamente os pixels RGB do original. Os 12 blocos de **362 × 362 px**, em quatro colunas e três linhas, recompõem a imagem inteira sem alterar nenhum pixel. Cada bloco ocupa **384 × 384 unidades** no mundo do evento; os alinhamentos coincidem com a navegação de 16 unidades. Não houve ampliação artificial da resolução dos arquivos. A resolução visual nativa e as dimensões do mundo são campos separados.
 
 Os originais e a imagem inteira estão no `kaizoku_poneglyphs_guardioes_e_arena.zip`, entregue ao proprietário na conversa. A divisão em blocos permite incluir a arte integral no PR e carregar texturas compactas. O envio direto dos arquivos maiores não concluiu; a imagem entregue permanece completa e sem redução de qualidade.
 
-## Proposta espacial
+## Geometria e navegação integradas
 
-**Mundo proposto: 1536 × 1152 unidades**, proporção 4:3, com navegação de 16 unidades, seguindo a granularidade das arenas atuais. A arte tem a mesma proporção e pode ser desenhada nessa área sem deformação.
+**Mundo: 1536 × 1152 unidades**, proporção 4:3, com navegação de 16 unidades, seguindo a granularidade das arenas atuais. A arte tem a mesma proporção e pode ser desenhada nessa área sem deformação.
 
-| Ponto | Coordenadas propostas |
+| Ponto | Coordenadas no mundo |
 |---|---|
 | Guardião | (768, 480) |
 | Jogador 1 | (640, 832) |
@@ -46,15 +46,17 @@ Os originais e a imagem inteira estão no `kaizoku_poneglyphs_guardioes_e_arena.
 | Jogador 4 | (928, 832) |
 | Retorno/saída sul | (768, 1072) |
 
-O manifesto inclui um polígono de piso central e um retângulo da ponte, medidos sobre a composição. **São dados de desenho para a integração futura**, não colisões já instaladas no cliente ou servidor. A máscara navegável final, o alcance das habilidades e o movimento precisam ser validados durante a implementação do evento.
+O módulo `chronicles-world.js` usa o polígono de piso central e o retângulo da ponte registrados no manifesto. A navegação de 16 unidades é compartilhada com `world-catalog.cjs`, `server-navigation.cjs` e o renderer existente. Entrada, quatro posições iniciais, conexão ao centro, limites e linha de visão foram verificados com a navegação real.
 
-## Integração posterior
+## Integração do evento
 
-O mapa permanece com `approved: false`, `productionEnabled: false` e `runtimeRegistered: false`. Não foi adicionado ao catálogo de viagens e não ativa encontros.
+O mapa está registrado como `santuario-poneglyphs`, com `approved: true`, `productionEnabled: true` e `runtimeRegistered: true`. O acesso ocorre pela instância autorizada das Crônicas; o mapa não é um destino de viagem comum e não mistura monstros ou jogadores de outros encontros.
 
-As arenas atuais têm renderização de piso, objetos ordenados pelos pés e primeiro plano. Este arquivo é a arte completa da arena; não é apresentado como um módulo de terreno já implementado. As estruturas periféricas estão fora da área proposta de movimento, facilitando a adaptação ao renderer existente. Caso a integração separe elementos de primeiro plano, manter os mesmos pontos de apoio e a área de piso.
+A arena é a mesma arte aprovada para os sete guardiões. As diferenças regionais são representadas pelos Poneglyphs, pelo guardião selecionado e pelas respectivas habilidades. As estruturas periféricas permanecem fora do piso navegável. Chefes, jogadores, avisos de área, dano e efeitos são desenhados pelo jogo, separados da imagem de fundo.
 
-Carregar os blocos necessários sob demanda ao entrar na instância e reutilizar suas texturas. Os originais são distribuídos no ZIP e ficam fora de `assets/`. Não incorporar chefes, jogadores, indicadores de dano ou efeitos de habilidade ao bitmap de fundo.
+Os 12 blocos somam **1.852.974 bytes** e são carregados durante a preparação. O cliente aguarda mapa e atlas do guardião antes de emitir o comando de início; falha no carregamento impede esse comando. O consumo efetivo da chave continua sendo uma operação atômica do servidor. Texturas preparadas são reutilizadas nas tentativas seguintes.
+
+O PR permanece em rascunho. A integração está pronta para revisão na branch; a atualização do backend e sua migração são descritas no [guia de implementação](CRONICAS-IMPLEMENTACAO.md).
 
 ## Verificação
 
@@ -63,9 +65,11 @@ Carregar os blocos necessários sob demanda ao entrar na instância e reutilizar
 - Canto superior esquerdo revisado, sem marca-d'água.
 - Original preservado e igualdade de pixels PNG/WebP e reconstrução dos 12 blocos verificadas pelo exportador.
 - Composição com sprites reais para conferir a escala visual.
-- Nenhuma afirmação de combate, navegação autoritativa ou carregamento online testado.
+- Navegação real, deslocamentos de habilidades e limites verificados por testes.
+- Renderização real no Chromium e HUD em desktop, celular retrato e paisagem.
+- Combate e transações verificados separadamente no motor e em PostgreSQL; as capturas do componente não representam uma sessão autenticada no servidor de produção.
 
 ```bash
-# Extrair primeiro o pacote de fontes HD na raiz do checkout.
+# Extrair apenas art-source/regional-guardians-arena/ do pacote HD.
 python tools/export_regional_guardian_arena.py
 ```

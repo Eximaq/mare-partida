@@ -10,6 +10,7 @@ RUN npm run build
 
 FROM node:24.15.0-bookworm-slim AS runtime
 WORKDIR /app
+COPY combat-balance.js ./
 ENV NODE_ENV=development
 COPY package.json package-lock.json ./
 COPY apps/game-server/package.json apps/game-server/package.json
@@ -25,6 +26,7 @@ COPY reward-items.js daily-login-system.js profession-daily-rules.js ./
 COPY equipment-sets.js ./
 COPY sword-compendium.js daily-sword-arena-data.js daily-sword-battle.cjs daily-sword-boss-combat.js daily-sword-boss-specials.json ./
 COPY akainu-combat.js weekly-admirals.js weekly-boss-rules.cjs weekly-boss-battle.cjs ./
+COPY chronicles-rules.cjs chronicles-rules.js chronicles-battle.cjs chronicles-world.js ./
 COPY east-blue-modular-map-data.js ./
 COPY kingdom-war.js kingdom-war-combat.cjs kingdom-war-map-data.js kingdom-war-navigation.cjs ./
 COPY coliseu-rules.js coliseu-combat.cjs dressrosa-colosseum-map-data.js ./

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare the review-stage Poneglyph sanctuary map without changing gameplay."""
+"""Re-export approved sanctuary textures without changing source pixels or runtime geometry."""
 from __future__ import annotations
 import hashlib
 import json
@@ -56,8 +56,10 @@ def main():
         'id': 'regional-guardians-sanctuary',
         'name': 'Santuário dos Poneglyphs',
         'event': 'Crônicas do Século Perdido',
-        'status': 'pending-art-approval', 'approved': False,
-        'productionEnabled': False, 'runtimeRegistered': False,
+        'status': 'approved-integrated', 'approved': True,
+        'productionEnabled': True, 'runtimeRegistered': True,
+        'runtimeMapId': 'santuario-poneglyphs',
+        'approval': {'date':'2026-12-10', 'source':'Explicit owner approval to integrate artwork and map in PR #505'},
         'original': record(SOURCE), 'optimized': record(path),
         'sourceAvailability': {'originalAndWholeMap':'delivery-archive',
                                'archive':'kaizoku_poneglyphs_guardioes_e_arena.zip',
@@ -70,9 +72,9 @@ def main():
         'art': {'camera': 'three-quarter overhead, no horizon',
                 'filtering': 'nearest-neighbor', 'bakedActors': False,
                 'bakedUI': False, 'bakedText': False,
-                'layer': 'complete static arena artwork; not a runtime terrain module'},
+                'layer': 'Approved static floor tiles; navigation supplied by chronicles-world.js'},
         'layoutProposal': {
-            'status': 'visual-layout-only',
+            'status': 'runtime-geometry',
             'worldWidth': 1536, 'worldHeight': 1152, 'navigationCell': 16,
             'actorRadiusReference': 14,
             'combatFloorPolygon': [[240,272],[1296,272],[1424,352],[1424,736],
@@ -82,7 +84,7 @@ def main():
             'partyFeet': [{'x':640,'y':832},{'x':736,'y':832},
                           {'x':832,'y':832},{'x':928,'y':832}],
             'returnPoint': {'x':768,'y':1072},
-            'integrationNote': 'Coordinates measured against the generated composition, proposed for future navigation. Not installed collision data or authoritative server rules.'
+            'integrationNote': 'Runtime navigation uses this polygon and bridge through chronicles-world.js, shared by authoritative server and client.'
         },
         'references': {'pullRequest':505, 'referenceCommit':'1ca2b7f3a09a51a9ce14e2b4751429134b0981b3',
                        'currentMaps':['arena-espadachins','dressrosa-colosseum'],

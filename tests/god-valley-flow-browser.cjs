@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const styles=[...html.matchAll(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/g)].map(m=>m[0]).join('\n');
 const pageHtml='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+
- '<script defer src="apps/account-client/game-ui.js"></script><script defer src="god-valley-war-ui.js"></script></head><body>'+
+ '<script defer src="apps/account-client/game-ui.js"></script><script defer src="hud-context-help.js"></script><script defer src="god-valley-war-ui.js"></script></head><body>'+
  '<button id="modesMenuTrigger">Modos</button><div id="modesQuickMenu"><button id="goodValleyMenu">God Valley</button></div></body></html>';
 const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.ttf':'font/ttf','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
@@ -63,10 +63,12 @@ function sharedPlayers(source){const start=source.indexOf('  function sharedLobb
    await page.locator('[data-god-valley-op="unregister"]').click();
    await page.locator('[data-god-valley-op="register"]:enabled').waitFor();
    await page.screenshot({path:path.join(out,viewport.name+'-war.png')});
-   const summary=page.locator('.gv-rewards summary');await summary.click();
-   assert.ok(await page.locator('.gv-help-content').isVisible());
-   const helpBounds=await page.locator('.gv-help-content').boundingBox();assert.ok(helpBounds.y>=0&&helpBounds.x>=0,'rules stay in the viewport');
-   await summary.click();assert.ok(await action.isEnabled());
+   await page.locator('[data-hud-help="god-valley-help"]').click();
+   const help=page.locator('#hudContextHelp');assert.ok(await help.isVisible());
+   assert.match(await help.innerText(),/10 moedas/);assert.equal(await help.locator('dl>div').count(),7);
+   await page.evaluate(()=>__gvNotify());assert.ok(await help.isVisible(),'polling preserves contextual help');
+   const helpBounds=await help.boundingBox();assert.ok(helpBounds.y>=0&&helpBounds.x>=0,'rules stay in the viewport');
+   await help.locator('[data-hud-help-close]').click();assert.ok(await help.isHidden());assert.ok(await action.isEnabled());
    await page.getByRole('tab',{name:'Loja da facção'}).click();
    assert.equal(await page.locator('[data-god-valley-buy]:enabled').count(),2);
    const shopDimensions=await dialog.evaluate(el=>({clientHeight:el.clientHeight,scrollHeight:el.scrollHeight}));

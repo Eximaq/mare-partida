@@ -4,7 +4,7 @@ test('Permanent contracts remain in Jornada and cannot inflate a daily total',()
 test('Progress counts completed contracts, not enemy totals, with received and ready distinct',()=>{const data={quests,period:"journey",progress:q=>({crab:3,bandit:5,boss:1}[q.id]),claimed:['boss']};const before=JSON.stringify(data);const v=B.snapshot(data);assert.deepEqual([v.completed,v.total,v.ratio],[2,3,2/3]);assert.deepEqual(v.rows.map(q=>q.status),['ongoing','ready','claimed']);assert.equal(v.rows[0].ratio,.5);assert.equal(JSON.stringify(data),before);assert.match(B.render(data),/data-claim="bandit"/);assert.doesNotMatch(B.render(data),/data-claim="boss"/)});
 test('Empty periods never become completed and do not share Daily progress',()=>{for(const period of ['weekly','monthly']){const v=B.snapshot({quests,period,progress:()=>999,claimed:['crab','boss']});assert.deepEqual([v.total,v.completed,v.ratio,v.complete],[0,0,0,false]);assert.doesNotMatch(B.render({quests,period}),/data-claim=/)}});
 test('Repeated ids are counted once and progress stays bounded without writing to inputs',()=>{const v=B.snapshot({period:"journey",quests:[...quests,quests[0]],progress:()=>1000,claimed:['boss','boss']});assert.equal(v.total,3);assert.equal(v.completed,3);assert.equal(v.complete,true);assert(v.rows.every(q=>q.ratio===1));const n=B.snapshot({quests,period:"journey",progress:()=>-5});assert(n.rows.every(q=>q.current===0));});
-test('Markup escapes catalog text and never invents a final reward claim',()=>{const html=B.render({period:"journey",quests:[{...quests[0],title:'<script>alert(1)</script>'}],progress:()=>6});assert(html.includes('&lt;script&gt;'));assert(!html.includes('<script>'));assert(html.includes('A DEFINIR'));assert(!html.includes('data-claim-final'));});
+test('Markup escapes catalog text and omits nonexistent final rewards',()=>{const html=B.render({period:"journey",quests:[{...quests[0],title:'<script>alert(1)</script>'}],progress:()=>6});assert(html.includes('&lt;script&gt;'));assert(!html.includes('<script>'));assert.doesNotMatch(html,/A DEFINIR/);assert.match(html,/class="contracts-final"[^>]*><\/div>/);assert(!html.includes('data-claim-final'));});
 
 test('Incomplete recurring rewards do not notify even when one daily or weekly objective is complete',()=>{
   require('../contract-system.js');
@@ -14,7 +14,8 @@ test('Incomplete recurring rewards do not notify even when one daily or weekly o
     const html=B.render(data),tab=key=>html.match(new RegExp('<button[^>]*data-contract-period="'+key+'"[^>]*>[\\s\\S]*?<\\/button>'))[0];
     const card=id=>html.match(new RegExp('<article[^>]*data-contract-id="'+id+'"[\\s\\S]*?<\\/article>'))[0];
     assert.doesNotMatch(tab(period),/class="reward-pending-dot"/,'the tab only notifies rewards the player can collect');
-    assert.match(card(period+'-combat'),/OBJETIVO CONCLUÍDO/);
+    assert.match(card(period+'-combat'),/data-state="ready"/);
+    assert.match(card(period+'-combat'),/>Concluído<\/span>/);
     assert.doesNotMatch(card(period+'-combat'),/class="reward-pending-dot"/);
     assert.doesNotMatch(card(period+'-berry'),/class="reward-pending-dot"/);
     assert.doesNotMatch(tab(period==='daily'?'weekly':'daily'),/class="reward-pending-dot"/);

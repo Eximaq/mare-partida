@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "collection": "Kaizoku Idle — Poneglyphs e materiais dos guardiões",
-  "status": "pending-art-approval",
-  "approved": false,
-  "productionEnabled": false,
+  "status": "approved-integrated",
+  "approved": true,
+  "productionEnabled": true,
   "reference": {
     "iconsPr": 498,
     "bossesPr": 505,
@@ -35,9 +35,9 @@
     "webp": "lossless RGBA, pixel-identical to PNG at the same size"
   },
   "integration": {
-    "catalogIdsAssigned": false,
-    "runtimeRegistered": false,
-    "note": "Art-only review package. Append catalogue IDs and connect MareItemArt after visual approval and gameplay implementation."
+    "catalogIdsAssigned": true,
+    "runtimeRegistered": true,
+    "note": "Approved for the Crônicas do Século Perdido event. Append-only definitions 262–275 resolve through MareItemArt; inventory controls Legendary rarity and frames."
   },
   "items": [
     {
@@ -49,8 +49,8 @@
       "guardianId": "benn-beckman",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         33,
         18,
@@ -90,7 +90,10 @@
         "height": 512,
         "bytes": 292354,
         "sha256": "6d2ae62e9ca32a0f507b5b4577d90a169425de7830db9f5e55357304f2014732"
-      }
+      },
+      "catalogId": 262,
+      "regionId": "east-blue",
+      "catalogKind": "poneglyph"
     },
     {
       "id": "poneglyph-pluton",
@@ -101,8 +104,8 @@
       "guardianId": "bon-clay",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         50,
         33,
@@ -142,7 +145,10 @@
         "height": 512,
         "bytes": 265714,
         "sha256": "e7830272dd09788c8d7091b4f5c4b65caf38e87005da223b8e80691c99aa1393"
-      }
+      },
+      "catalogId": 263,
+      "regionId": "alabasta",
+      "catalogKind": "poneglyph"
     },
     {
       "id": "poneglyph-poseidon",
@@ -153,8 +159,8 @@
       "guardianId": "enel",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         31,
         23,
@@ -194,7 +200,10 @@
         "height": 512,
         "bytes": 292926,
         "sha256": "933a810b06815eeda7ca471bb721b02fed67e2643d2a4e74e02b8330f1bbacca"
-      }
+      },
+      "catalogId": 264,
+      "regionId": "skypiea",
+      "catalogKind": "poneglyph"
     },
     {
       "id": "poneglyph-justica-silenciada",
@@ -205,8 +214,8 @@
       "guardianId": "franky",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         39,
         18,
@@ -246,7 +255,10 @@
         "height": 512,
         "bytes": 249624,
         "sha256": "ec5dc4a38e2e4c6408a5a0a03142f33c031ca0431e3f61d5f0fe8e6c520af722"
-      }
+      },
+      "catalogId": 265,
+      "regionId": "enies-lobby",
+      "catalogKind": "poneglyph"
     },
     {
       "id": "poneglyph-almas-perdidas",
@@ -257,8 +269,8 @@
       "guardianId": "brook",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         58,
         66,
@@ -298,7 +310,10 @@
         "height": 512,
         "bytes": 244138,
         "sha256": "db3777b204099b487582520f0eeeb7e0c5045016bae46d224acd68f4ac0ad4b2"
-      }
+      },
+      "catalogId": 266,
+      "regionId": "thriller-bark",
+      "catalogKind": "poneglyph"
     },
     {
       "id": "poneglyph-correntes-partidas",
@@ -309,8 +324,8 @@
       "guardianId": "eustass-kid",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         34,
         26,
@@ -350,7 +365,10 @@
         "height": 512,
         "bytes": 256420,
         "sha256": "4eb8b38b3a64b795865a73e244ed27907aa5888de09485794f91ccb40460b311"
-      }
+      },
+      "catalogId": 267,
+      "regionId": "sabaody",
+      "catalogKind": "poneglyph"
     },
     {
       "id": "poneglyph-vontade-herdada",
@@ -361,8 +379,8 @@
       "guardianId": "marco",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         38,
         16,
@@ -402,7 +420,10 @@
         "height": 512,
         "bytes": 244680,
         "sha256": "5ee97762c0e77216220fb18578b01e8079af9e534cb61a56e91bf26e3a850013"
-      }
+      },
+      "catalogId": 268,
+      "regionId": "marineford",
+      "catalogKind": "poneglyph"
     },
     {
       "id": "material-capsula-haki-ruivo",
@@ -413,8 +434,8 @@
       "guardianId": "benn-beckman",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         43,
         58,
@@ -454,7 +475,10 @@
         "height": 512,
         "bytes": 135972,
         "sha256": "d3adc1f63fff51706ea00075884d91fd312f5cc2e3215563f3c92ffff4d57e0b"
-      }
+      },
+      "catalogId": 269,
+      "regionId": "east-blue",
+      "catalogKind": "guardian-material"
     },
     {
       "id": "material-insignia-okama-kenpo",
@@ -465,8 +489,8 @@
       "guardianId": "bon-clay",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         46,
         16,
@@ -506,7 +530,10 @@
         "height": 512,
         "bytes": 213178,
         "sha256": "cc60c16378896c91f342e85c4d59470b9ae0700d2f23f86032b6343dbf2fb0eb"
-      }
+      },
+      "catalogId": 270,
+      "regionId": "alabasta",
+      "catalogKind": "guardian-material"
     },
     {
       "id": "material-fragmento-tambor-divino",
@@ -517,8 +544,8 @@
       "guardianId": "enel",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         73,
         64,
@@ -558,7 +585,10 @@
         "height": 512,
         "bytes": 206398,
         "sha256": "85370eca552f12cb8341dc408b23c6abe63869d990d8efa9a7961fb65452e5fc"
-      }
+      },
+      "catalogId": 271,
+      "regionId": "skypiea",
+      "catalogKind": "guardian-material"
     },
     {
       "id": "material-nucleo-energia-ciborgue",
@@ -569,8 +599,8 @@
       "guardianId": "franky",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         33,
         34,
@@ -610,7 +640,10 @@
         "height": 512,
         "bytes": 210852,
         "sha256": "742e814e949657cb28f98bebc28af3c1739d5dd938abb68f70803d535f3d8f68"
-      }
+      },
+      "catalogId": 272,
+      "regionId": "enies-lobby",
+      "catalogKind": "guardian-material"
     },
     {
       "id": "material-essencia-alma-errante",
@@ -621,8 +654,8 @@
       "guardianId": "brook",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         120,
         5,
@@ -662,7 +695,10 @@
         "height": 512,
         "bytes": 142438,
         "sha256": "7d65015ae56e801e9c1f6c62d363065469c349dd17056d63f18dabae087d2369"
-      }
+      },
+      "catalogId": 273,
+      "regionId": "thriller-bark",
+      "catalogKind": "guardian-material"
     },
     {
       "id": "material-nucleo-magnetico",
@@ -673,8 +709,8 @@
       "guardianId": "eustass-kid",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         41,
         18,
@@ -714,7 +750,10 @@
         "height": 512,
         "bytes": 233606,
         "sha256": "a11a2bda7922eccd54d53c847987742cba82ddc997a81a4b51b7f79459906339"
-      }
+      },
+      "catalogId": 274,
+      "regionId": "sabaody",
+      "catalogKind": "guardian-material"
     },
     {
       "id": "material-pena-fenix",
@@ -725,8 +764,8 @@
       "guardianId": "marco",
       "rarity": "legendary",
       "rarityLabel": "Lendária",
-      "approved": false,
-      "productionEnabled": false,
+      "approved": true,
+      "productionEnabled": true,
       "sourceVisibleBounds": [
         35,
         15,
@@ -766,7 +805,10 @@
         "height": 512,
         "bytes": 140512,
         "sha256": "d0b6c27b1b4ff4e4f09c2748590a03405e46c362ac4de1270df02ed3eafa46c6"
-      }
+      },
+      "catalogId": 275,
+      "regionId": "marineford",
+      "catalogKind": "guardian-material"
     }
   ],
   "totals": {

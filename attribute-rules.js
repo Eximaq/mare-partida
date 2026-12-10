@@ -1,7 +1,9 @@
 'use strict';
 ((root)=>{
  const keys=['strength','dexterity','vitality','intelligence','spirit'];
- const rules=Object.freeze({strengthHalf:500,strengthDamage:.0024,strengthMelee:.0028,strengthDefense:.24,speedHalf:500,evasionHalf:600,critHalf:400,cooldownHalf:500,vitalityHp:.003,cyborgHp:.0045,vitalityDefense:.002,vitalityRegen:.00002,cyborgRegen:.0002,regenCap:.02,intDamage:.0034,casterDamage:.004,intEnergy:.0025,casterEnergy:.0035,spiritDamage:.002,spiritEnergy:.005,spiritRegen:.0025,spiritHealing:.004,spiritProtection:.0025,protectionCap:.8,speedCap:1,rogueSpeedCap:1.5,swordSpeedCap:1.1,evasionCap:.25,rogueEvasionCap:.35,critCap:.45,rogueCritCap:.55,damageCooldownCap:.2});
+ // Global offensive calibration preserves the level40 Mage reference at INT212.8/ESP168.95.
+ // It is fixed for all characters; resource, healing and regeneration curves stay separate.
+ const rules=Object.freeze({strengthHalf:500,strengthDamage:.0024,strengthMelee:.0028,strengthDefense:.24,elementalHalf:250,elementalCalibration:1.5176954912734524,speedHalf:500,evasionHalf:600,critHalf:400,cooldownHalf:500,vitalityHp:.003,cyborgHp:.0045,vitalityDefense:.002,vitalityRegen:.00002,cyborgRegen:.0002,regenCap:.02,intDamage:.0034,casterDamage:.004,intEnergy:.0025,casterEnergy:.0035,spiritDamage:.002,spiritEnergy:.005,spiritRegen:.0025,spiritHealing:.004,spiritProtection:.0025,protectionCap:.8,speedCap:1,rogueSpeedCap:1.5,swordSpeedCap:1.1,evasionCap:.25,rogueEvasionCap:.35,critCap:.45,rogueCritCap:.55,damageCooldownCap:.2});
  const profiles=Object.freeze(Object.fromEntries(Object.entries({brawler:['Lutador — dano e resistência',[45,20,30,0,5]],sword:['Espadachim — dano físico',[45,30,20,0,5]],rogue:['Assassino — velocidade e esquiva',[30,45,20,0,5]],gunner:['Atirador — dano físico à distância',[40,35,20,0,5]],cyborg:['Ciborgue — resistência e combate físico',[30,15,40,0,15]],strategist:['Mago — dano elemental',[0,15,20,45,20]],healer:['Curandeiro — cura e suporte',[0,10,25,15,50]]}).map(([id,[name,weights]])=>[id,{id,name,weights:Object.fromEntries(keys.map((k,i)=>[k,weights[i]]))}])));
  const combatGrowth=.5,maxBasicAttacks=2,dexterityCadence=Object.freeze({rogue:.70,gunner:.65});
  const scaledCombatGrowth=(base,total)=>base+(total-base)*combatGrowth;
@@ -12,8 +14,10 @@
   const [S,D,V,I,E]=keys.map(k=>Math.max(0,Number(a[k])||0)),r=rules;
   const caster=['strategist','healer'].includes(classId),melee=['brawler','sword'].includes(classId),cyborg=classId==='cyborg',rogue=classId==='rogue';
   const adjusted=r.strengthHalf*Math.log1p(S/r.strengthHalf);
+  const elementalCoefficient=caster?r.casterDamage:r.intDamage,elementalPool=I+E*r.spiritDamage/elementalCoefficient;
+  const adjustedElemental=r.elementalHalf*Math.log1p(elementalPool/r.elementalHalf);
   return {physical:adjusted*(melee?r.strengthMelee:r.strengthDamage),strengthDefense:adjusted*r.strengthDefense,
-   elemental:I*(caster?r.casterDamage:r.intDamage)+E*r.spiritDamage,energy:I*(caster?r.casterEnergy:r.intEnergy)+E*r.spiritEnergy,
+   elemental:adjustedElemental*elementalCoefficient*r.elementalCalibration,energy:I*(caster?r.casterEnergy:r.intEnergy)+E*r.spiritEnergy,
    hp:V*(cyborg?r.cyborgHp:r.vitalityHp),defense:V*r.vitalityDefense,
    speed:(rogue?r.rogueSpeedCap:classId==='sword'?r.swordSpeedCap:r.speedCap)*D/(D+r.speedHalf*(dexterityCadence[classId]??1)),
    evasion:(rogue?r.rogueEvasionCap:r.evasionCap)*D/(D+r.evasionHalf),crit:(rogue?r.rogueCritCap:r.critCap)*D/(D+r.critHalf),

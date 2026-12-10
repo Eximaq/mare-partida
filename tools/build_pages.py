@@ -86,11 +86,13 @@ web_files += ['player-rework-female-head-palette-data.js', 'player-rework-female
 web_files += ['player-rework-female-signed-garment-hd.js']
 web_files += ['peer-fruit-art.js','kingdom-war.js','kingdom-war-map-data.js','kingdom-war-art-data.js','kingdom-war-terrain.js','kingdom-war-arena.js','kingdom-war-presentation.js','kingdom-war-voyages.js','kingdom-war-voyages.css','kingdom-war-ui.js','kingdom-war-ui.css']
 web_files += ['weekly-boss-ui.js','referral-report-ui.js','weekly-boss-ui.css','akainu-art-data.js','akainu-art.js','weekly-admirals.js','weekly-admiral-art.js']
+web_files += ['chronicles-rules.js','chronicles-world.js','chronicles-art.js','chronicles-ui.js','chronicles.css']
 web_files += ['daily-login-system.js','daily-login-ui.js','daily-login.css','reward-items.js']
 web_files += ['profession-daily-rules.js','profession-daily-ui.js','profession-daily.css','profession-panel.js','profession-panel.css']
 web_files += ['equipment-sets.js','equipment-sets-ui.js','equipment-sets.css','forge-transfer.css']
 web_files += ['event-notifications.js','event-notifications.css','hud-event-theme.css','hud-heading-theme.css','kaizoku-guide.js','kaizoku-guide.css','hud-scale.css']
 web_files += ['hud-context-help.js','hud-context-help.css']
+web_files += ['social-compact.css','trade-compact.css','expedition-compact.css','hud-clarity.css']
 web_files += ['thriller-monsters.js','thriller-sprites.js']
 web_files += ['enies-lobby-map-data.js','enies-lobby-world.js','enies-dungeon-art.js']
 web_files += ['late-archipelago-map-data.js','late-archipelago-world.js','sabaody-dungeon-art.js']
@@ -99,6 +101,7 @@ web_files += ['marineford-monsters.js','marineford-sprites.js']
 web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','prepared-dungeon-boss-fx.js']
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
 web_files += ['player-rework-frame-cache.js']
+web_files += ['combat-balance.js']
 review_scripts = ('player-rework-test.js', 'player-rework-weapons.js',
                   'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js')
 if include_reviews:

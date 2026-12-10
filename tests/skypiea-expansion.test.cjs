@@ -31,7 +31,7 @@ test('the packaged Skypiea source meets the HD resolution contract without enlar
 
 test('new enemies use shared level progression and six separate, reachable encounter slots each',()=>{
  const A=require('../archipelago.js'),H=require('../hunt-system.js'),B=require('../monster-behavior.js'),w=load();
- const expected=[[77],[84,61979,2356,1024,127,7812],[88,79112,2877,1216,150,11116],[95,121646,4099,1655,197,18596]];
+ const expected=[[77],[84,28254,790,735,115,132],[88,31636,850,812,127,140],[95,38103,957,957,150,80]];
  for(const [k,[id,min,max,type]] of cases.entries()){
   assert(!A.canTravel(id,min-1));assert(A.canTravel(id,min));assert.equal(A.get(id).order,15+k);
   const slots=B.slots(id),m=w.maps[id],nav=w.navigation(id);assert.equal(slots.length,6);

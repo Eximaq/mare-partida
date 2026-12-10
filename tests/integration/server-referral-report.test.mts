@@ -65,6 +65,14 @@ test('event staff see referral cohorts and confirmed orders from the official re
   assert.deepEqual((await own(buyer!.login.token)).body,{creator:true,commissionPercent:30,redeemableMinor:'0',firstPurchases:[]});
   assert.equal((await get('',buyer!.login.token)).status,403);
   const receipt={kind:'settle',inviter:owner!.id,invitee:buyer!.id,amountMinor:'150'};
+  for(const invalid of ['0','-1','0150','1.50','1e2','1\\d','9223372036854775808',150]){
+   const rejected=await update(owner!.login.token,{...receipt,amountMinor:invalid});
+   assert.equal(rejected.status,400);
+   assert.equal(rejected.body.error,'invalid_request');
+  }
+  const maxAmount=await update(owner!.login.token,{...receipt,amountMinor:'9223372036854775807'});
+  assert.equal(maxAmount.status,409);
+  assert.equal(maxAmount.body.error,'referral_commission_changed');
   assert.equal((await update(owner!.login.token,receipt)).status,200);
   assert.equal((await update(owner!.login.token,receipt)).status,409);
   assert.deepEqual((await own(owner!.login.token)).body,{...purchases,redeemableMinor:'0'});

@@ -11,6 +11,7 @@ import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js'
 
 const require=createRequire(import.meta.url),dungeons=require('../../boss-dungeon-system.js'),world=require('../../world-catalog.cjs').load(),engine=require('../../world-battle.cjs');
 const previousWorld='1d59b830667d4842300bf0a74d9a898cdb74a910bc5819877ddcb32827bac1cd';
+const marinefordWorld='a24fd0cc9dd735b8be11a4103dc358877599de95a45c8c0036b841c254e5f6c8';
 const previousBattle='5fa0fe9ceb9c07af9b4b3510e97b31edcb816034683ee0eb8f2af4da7b3f1810';
 
 async function actor(service:any){
@@ -120,11 +121,13 @@ async function persisted(pool:any){
  return saved;
 }
 
-test('migrations 0062–0078 preserve active saves and historical receipts, is idempotent and refuses unknown hashes',async()=>{
+test('Enies Lobby upgrades through the historical and current schemas preserve saves and reject unknown hashes',async()=>{
  const directory=await mkdtemp(join(tmpdir(),'mare-enies-migrations-'));
  const source=new URL('../../apps/game-server/migrations/',import.meta.url);
  try{
-  for(const name of await readdir(source))if(/^\d{4}_.+\.sql$/.test(name)&&name<'0062')await copyFile(new URL(name,source),join(directory,name));
+  const migrations=(await readdir(source)).filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
+  const cutoff='0079_character_cosmetics.sql';
+  for(const name of migrations.filter(name=>name<'0062'))await copyFile(new URL(name,source),join(directory,name));
   const swordSql=await readFile(new URL('0064_sword_compendium.sql',source),'utf8');
   const collectionTable=swordSql.match(/^CREATE TABLE mare_game\.sword_collections \([\s\S]*?^\);/m)?.[0];
   assert(collectionTable,'Locate the new collection table required by the current fixture runtime');
@@ -151,10 +154,13 @@ test('migrations 0062–0078 preserve active saves and historical receipts, is i
    await f.pool.query("UPDATE mare_game.character_battles SET simulation=jsonb_set(simulation,'{rulesHash}',to_jsonb($2::text)) WHERE character_id=$1",[unknown.c.id,'e'.repeat(64)]);
    await f.pool.query('DROP TABLE mare_game.sword_collections');
    const before=await persisted(f.pool),expected=structuredClone(before);
+   // The two historical XP curve migrations fence stale commands even for
+   // characters with no XP to rescale.
+   for(const character of expected.characters)character.state_version=(BigInt(character.state_version)+2n).toString();
    const migratedWorld=expected.character_world.find((r:any)=>r.character_id===a.c.id);
-   Object.assign(migratedWorld,{rules_hash:world.rulesHash,x:1536,y:1824,path:[],speed:0,motion_until:migratedWorld.started_at});
+   Object.assign(migratedWorld,{rules_hash:marinefordWorld,x:1536,y:1824,path:[],speed:0,motion_until:migratedWorld.started_at});
    expected.character_battles.find((r:any)=>r.character_id===a.c.id).simulation.rulesHash=lateBattle;
-   const pending=['0062_enies_lobby.sql','0063_late_archipelago.sql','0064_sword_compendium.sql','0065_skypiea_celestial_map.sql','0066_skypiea_hd_arrival.sql','0067_loguetown_hd_map.sql','0068_arlong_park_hd_map.sql','0069_baratie_hd_map.sql','0070_syrup_hd_map.sql','0071_rare_island_hd_map.sql','0072_dawn_village_hd_map.sql','0073_conchas_marine_hd_map.sql','0074_orange_town_hd_map.sql','0075_alabasta_desert_hd_map.sql','0076_alubarna_city_hd_map.sql','0077_boss_arena_hd_map.sql','0078_marineford_hd_map.sql','0079_character_cosmetics.sql'];
+   const pending=migrations.filter(name=>name>='0062'&&name<=cutoff);
    for(const name of pending)await copyFile(new URL(name,source),join(directory,name));
    assert.deepEqual(await applyMigrations(f.pool,directory),pending);
    assert.deepEqual(await persisted(f.pool),expected);
@@ -162,6 +168,16 @@ test('migrations 0062–0078 preserve active saves and historical receipts, is i
    await f.pool.query(await readFile(new URL('0062_enies_lobby.sql',source),'utf8'));
    await f.pool.query(await readFile(new URL('0063_late_archipelago.sql',source),'utf8'));
    assert.deepEqual(await persisted(f.pool),expected);
+   // The historical cutoff cannot be read by today's runtime until later migrations
+   // promote its known signatures. Keep both assertions independent.
+   const remaining=migrations.filter(name=>name>cutoff);
+   for(const name of remaining)await copyFile(new URL(name,source),join(directory,name));
+   assert.deepEqual(await applyMigrations(f.pool,directory),remaining);
+   assert.deepEqual(await applyMigrations(f.pool,directory),[]);
+   const upgraded=await persisted(f.pool);
+   for(const table of ['character_commands','world_battle_rewards','dungeon_victories','dungeon_claims']){
+    assert.deepEqual(upgraded[table],before[table],table+' receipts survive the full upgrade');
+   }
    const resumed=await a.read();
    assert.equal(resumed.world.rulesHash,world.rulesHash);assert.equal(resumed.battle.rulesHash,engine.rulesHash);
    for(const [i,mob] of resumed.battle.mobs.entries()){
@@ -172,7 +188,7 @@ test('migrations 0062–0078 preserve active saves and historical receipts, is i
    assert.deepEqual(resumed.battle.cooldowns,battle.cooldowns);assert.equal(resumed.battle.hp,battle.hp);
    for(const [id,ledger] of Object.entries(battle.hunts.areas))assert.deepEqual(resumed.battle.hunts.areas[id],ledger);
    for(let index=1;index<=5;index++)assert.deepEqual(resumed.battle.hunts.areas[`enies-lobby-0${index}`],{kills:0,bosses:0,firstRewardClaimed:false,bossReadyAt:0,respawns:{}});
-   assert.deepEqual(resumed.dungeons,active.dungeons);assert.deepEqual(resumed.originalInventory,active.originalInventory);
+   assert.deepEqual(resumed.dungeons,active.dungeons);assert.deepEqual(resumed.originalInventory,{...active.originalInventory,warehouse:[]});
    await assert.rejects(unknown.read(),{code:'world_rules_changed'});
    for(const island of ['skypiea-01','skypiea-02','skypiea-03','skypiea-04'])await f.pool.query('INSERT INTO mare_game.achievement_visits(character_id,island_id) VALUES($1,$2)',[a.c.id,island]);
    await assert.rejects(f.pool.query("INSERT INTO mare_game.achievement_visits(character_id,island_id) VALUES($1,'unregistered-island')",[a.c.id]),{code:'23514'});

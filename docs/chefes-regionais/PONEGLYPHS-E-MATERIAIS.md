@@ -1,8 +1,8 @@
-# Poneglyphs regionais e materiais dos guardiões — artes para aprovação
+# Poneglyphs regionais e materiais dos guardiões — artes aprovadas e integradas
 
-Este pacote acrescenta **14 artes individuais** ao PR #505: sete Poneglyphs e sete materiais exclusivos. Todas têm raridade prevista **Lendária**, fundo transparente e nenhuma moldura de inventário incorporada. A entrega é artística; o sistema de Crônicas do Século Perdido descrito no documento de planejamento ainda precisa de sua implementação própria.
+Este pacote acrescenta **14 artes individuais** ao PR #505: sete Poneglyphs e sete materiais exclusivos. Todas têm raridade **Lendária**, fundo transparente e nenhuma moldura de inventário incorporada. O proprietário aprovou explicitamente as 14 artes e o mapa em 10/12/2026 e autorizou sua integração no mesmo PR. O sistema está implementado na branch; o PR permanece em rascunho, sem merge nem ativação no servidor de produção. Consulte [a implementação e o procedimento de atualização do servidor](CRONICAS-IMPLEMENTACAO.md).
 
-O complemento solicitado inclui o mapa **Santuário dos Poneglyphs**, com original, WebP sem perdas e proposta espacial. Consulte [a documentação da arena](SANTUARIO-DOS-PONEGLYPHS.md).
+O complemento solicitado inclui o mapa **Santuário dos Poneglyphs**, com original, WebP sem perdas e navegação compartilhada entre cliente e servidor. Consulte [a documentação da arena](SANTUARIO-DOS-PONEGLYPHS.md).
 
 ## Prévia
 
@@ -37,7 +37,7 @@ A galeria do repositório usa arquivos locais relativos e permite filtrar as cat
 
 O conteúdo ocupa até **114 px** no maior eixo do ícone de 128 px, cerca de **89%**, com margem segura. O redimensionamento usa **nearest-neighbor**, como o catálogo do #498. A caixa de enquadramento considera alfa ≥ 8 para desconsiderar resíduos quase invisíveis do gerador. Essa regra determina somente o recorte; não reescreve o canal alfa do conteúdo, e os originais permanecem intactos.
 
-**Disponibilidade das fontes:** os originais HD e as pranchas completas estão no `kaizoku_poneglyphs_guardioes_e_arena.zip`, entregue ao proprietário na conversa. O PR contém os ícones de 128 px, as versões de 512 px, os prompts, os manifestos, os exportadores e prévias leves. Para reproduzir a exportação a partir dos originais, extrair esse ZIP na raiz do checkout. O envio direto dos arquivos grandes não concluiu; nenhuma fonte foi substituída por uma imagem de resolução inferior no pacote entregue.
+**Disponibilidade das fontes:** os originais HD e as pranchas completas estão no `kaizoku_poneglyphs_guardioes_e_arena.zip`, entregue ao proprietário na conversa. O PR contém os ícones de 128 px, as versões de 512 px, os prompts, os manifestos, os exportadores e prévias leves. Para reproduzir a exportação a partir dos originais, extrair somente `art-source/regional-relics/originals/` desse ZIP na raiz do checkout, preservando os exportadores e manifestos atuais da branch. O envio direto dos arquivos grandes não concluiu; nenhuma fonte foi substituída por uma imagem de resolução inferior no pacote entregue.
 
 WebP é uma exportação adicional. O resolvedor aprovado atual espera PNG; portanto, sua implementação não foi alterada para buscar WebP automaticamente.
 
@@ -53,27 +53,22 @@ A geração utilizou a ferramenta de imagens integrada, individualmente para cad
 
 ## Estado da integração
 
-O manifesto permanece com `approved: false`, `productionEnabled: false` e `status: pending-art-approval`, para a avaliação visual solicitada. As artes estão organizadas no mesmo PR #505, que continua em rascunho.
+O manifesto registra `approved: true`, `productionEnabled: true`, `runtimeRegistered: true` e `status: approved-integrated`. Esses campos permitem o uso dos recursos pelo código desta branch; não significam que o PR tenha sido mesclado ou que o servidor online já tenha sido atualizado.
 
-Este pacote não atribui índices de `itemDefs`, não modifica o manifesto dos 286 ícones já aprovados, não concede itens e não ativa drops ou encontros. O guia de caminhada e os sprites dos chefes e do Dachshund presentes no PR permanecem preservados.
+Os índices são aditivos: **262–268** para os Poneglyphs e **269–275** para os materiais, na ordem da tabela acima. As definições anteriores **0–261** permanecem intactas. O Fragmento de Arma Lendária continua usando a definição existente **229**.
 
-Depois da aprovação e durante a implementação das Crônicas:
+`MareItemArt` resolve diretamente os PNGs em `assets/ui/regional-relics/`. Não há uma segunda cópia dos ícones em `items-approved/`. O registro contém 300 identidades: os 286 ícones anteriores e as 14 artes aprovadas. Molduras, cores de raridade, quantidades e etiquetas continuam sob responsabilidade da interface.
 
-1. Usar os slugs e os vínculos deste manifesto como fonte de identidade visual.
-2. Acrescentar os índices dos novos itens ao catálogo compartilhado de maneira aditiva.
-3. Copiar os PNGs aprovados para o registro utilizado por `MareItemArt`, seguindo o exportador e o manifesto vigentes.
-4. Manter moldura, cor de raridade, quantidade e etiquetas sob responsabilidade da interface.
-5. Carregar apenas os ícones necessários ao fluxo em uso; não carregar os originais HD durante o jogo.
-6. Integrar e testar as regras de servidor em sua entrega própria, conforme o documento de Crônicas.
+Poneglyphs e materiais são negociáveis, aceitos no Mercado dos Mares e no armazém e empilháveis até 9.999. O classificador de equipamentos não os inclui em venda ou desmontagem automática. Os originais e as prévias de 512 px ficam fora do carregamento normal do jogo. Não foram criadas receitas para esses materiais.
 
-Os originais são distribuídos no ZIP. As prévias 512 ficam fora de `assets/` para não aumentar o pacote estático normal. Apenas os ícones compactos e seu manifesto estão nessa árvore.
+O exportador conserva a aprovação somente quando a identidade e o SHA-256 do original continuam iguais. Uma fonte modificada perde a aprovação visual automaticamente; os índices de catálogo já atribuídos não são renumerados.
 
 ## Reprodução e verificação
 
 ```bash
-# Extrair primeiro o pacote de fontes HD na raiz do checkout.
+# Extrair apenas art-source/regional-relics/originals/ do pacote HD.
 python tools/export_regional_relics.py
 python tools/preview_regional_relics.py
 ```
 
-O exportador verifica os 14 originais, o alfa real, as dimensões dos ícones, a margem da silhueta, a preservação dos originais e a igualdade de pixels entre PNG/WebP. O manifesto contém os tamanhos exatos e os hashes resultantes. A validação da prévia cobre desktop, viewport estreita, filtros e ampliação. Não há simulação de combate nesta entrega artística.
+O exportador verifica os 14 originais, o alfa real, as dimensões dos ícones, a margem da silhueta, a preservação dos originais e a igualdade de pixels entre PNG/WebP. O manifesto contém os tamanhos exatos e os hashes resultantes. A validação da prévia cobre desktop, viewport estreita, filtros e ampliação. As simulações do sistema integrado estão documentadas em [CHRONICLES-BALANCE.md](CHRONICLES-BALANCE.md); a validação de arte e o teste de combate são evidências distintas.

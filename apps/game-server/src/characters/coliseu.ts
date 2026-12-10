@@ -172,7 +172,7 @@ async function challenge(c:PoolClient,id:string,input:Command,_state:CharacterSt
  const daily=(await c.query('SELECT used FROM mare_game.coliseu_daily WHERE character_id=$1 AND day=$2',[id,day.key])).rows[0]?.used??0;
  if(daily>=R.policy.dailyChallenges)throw new AuthFault(409,'coliseu_daily_limit');
  const battle=await readBattle(c,id),world=await readWorld(c,id,now);
- if(!battle||!world||world.mapId!=='lobby'||battle.area!==null||battle.hp<=0||battle.partyInstanceId||battle.weeklyBossInstanceId||battle.godValleyInstanceId||battle.prison||battle.dungeon)
+ if(!battle||!world||world.mapId!=='lobby'||battle.area!==null||battle.hp<=0||battle.partyInstanceId||battle.weeklyBossInstanceId||battle.chroniclesInstanceId||battle.godValleyInstanceId||battle.prison||battle.dungeon)
   throw new AuthFault(409,'coliseu_return_to_port');
  const hall=await storedHall(c,id);
  if(!currentHall(hall,season.id,day.key,daily)||hall.id!==input.payload.hallId)throw new AuthFault(409,'coliseu_hall_changed');
@@ -247,7 +247,7 @@ export async function readColiseu(c:PoolClient,id:string,faction:Faction='all'){
  const rewardHistory=rewardRows.map(row=>({seasonId:row.season_id,seasonName:'Temporada '+row.number,elo:R.elo(row.points),...R.reward(row.points),
   claimed:!!row.claimed_at,claimedAt:row.claimed_at?.toISOString()??null,skinPending:row.skin_pending??false}));
  const activeMatch=await active(c,id,now),battle=await readBattle(c,id),world=await readWorld(c,id,now);
- const atPort=!!battle&&world?.mapId==='lobby'&&battle.area===null&&battle.hp>0&&!battle.partyInstanceId&&!battle.weeklyBossInstanceId&&!battle.godValleyInstanceId&&!battle.prison&&!battle.dungeon;
+ const atPort=!!battle&&world?.mapId==='lobby'&&battle.area===null&&battle.hp>0&&!battle.partyInstanceId&&!battle.weeklyBossInstanceId&&!battle.chroniclesInstanceId&&!battle.godValleyInstanceId&&!battle.prison&&!battle.dungeon;
  const offers=mine&&season.open?await readHall(c,id,mine,season.id,day.key,used,now):{hall:null,opponents:[]};
  const blockedReason=!season.open?'coliseu_season_not_started':activeMatch?'coliseu_match_in_progress':used>=10?'coliseu_daily_limit':!atPort?'coliseu_return_to_port':!mine?'coliseu_fighter_unavailable':!offers.opponents.some(p=>p.available)?'coliseu_no_opponent':null;
  return {serverNow:now.toISOString(),season,self:{...self,position,lastMatchId:history[0]?.id??null},daily:{limit:10,used,remaining:10-used,resetsAt:day.resetsAt},

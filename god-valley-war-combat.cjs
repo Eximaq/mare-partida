@@ -1,5 +1,6 @@
 'use strict';
 const E = require('./world-battle.cjs');
+const Balance = require('./combat-balance.js');
 const maps = require('./world-catalog.cjs');
 const geometry = require('./good-valley-map-data.js');
 const R = require('./god-valley-war-rules.cjs');
@@ -86,6 +87,25 @@ function point(nav, factionId, index) {
   if (!result || !nav.walkable(result.x, result.y)) throw new Error('God Valley spawn is not walkable');
   return {...result, direction: p.y < geometry.height / 2 ? 'front' : 'back', moving: 0};
 }
+function combatStats(actor, now, initialize = false) {
+  const stats = E.combatStats(actor.battle, {...actor, combatMode: 'pvp', now});
+  if (initialize) {
+    actor.battle.hp = stats.maxHP;
+    actor.battle.energy = stats.maxEnergy;
+  } else if (actor.combatProfile !== Balance.version) {
+    const prior = actor.combatProfile && actor.maxHp > 0 ? actor.maxHp : E.combatStats(actor.battle, {...actor, combatMode: 'pve', now}).maxHP;
+    const ratio = stats.maxHP / prior;
+    actor.battle.hp = Math.min(stats.maxHP, positive(actor.battle.hp) * ratio);
+    if (actor.metrics) actor.metrics.pvpWounds = Math.min(stats.maxHP, positive(actor.metrics.pvpWounds) * ratio);
+  }
+  actor.combatMode = 'pvp';
+  actor.combatProfile = Balance.version;
+  actor.hp = actor.battle.hp;
+  actor.energy = actor.battle.energy;
+  actor.maxHp = stats.maxHP;
+  actor.maxEnergy = stats.maxEnergy;
+  return stats;
+}
 function create(rows, now, inputs, options = {}) {
   const nav = navigation(options.nav), actors = {}, counts = {}, accounts = new Set();
   if (!Array.isArray(rows) || rows.length !== R.policy.capacityTotal) throw new Error('God Valley requires 20 participants');
@@ -106,14 +126,12 @@ function create(rows, now, inputs, options = {}) {
       hp: input.stats.maxHP, energy: input.stats.maxEnergy, maxHp: input.stats.maxHP, maxEnergy: input.stats.maxEnergy, control: {},
       connected: true, protectedUntil: now + R.policy.spawnProtectionSeconds * 1000,
       metrics: R.rewardStats(), consumedPotions: {health: 0, energy: 0}, potionsUsed: 0, manaPotionsUsed: 0};
+    combatStats(actors[p.id], now, true);
   }
   if (R.policy.factions.some(f => counts[f] !== R.policy.capacityPerFaction)) throw new Error('God Valley requires 5 participants per faction');
   return actors;
 }
-function view(actor, now) {
-  const stats = E.combatStats(actor.battle, {...actor, now});
-  actor.maxHp = stats.maxHP;
-  actor.maxEnergy = stats.maxEnergy;
+function view(actor, now, stats = combatStats(actor, now)) {
   return {...actor.control, id: actor.id, ...actor.hero, factionId: actor.factionId,
     alive: actor.battle.hp > 0, hp: actor.battle.hp, maxHP: stats.maxHP,
     defense: stats.defense, magicDefense: stats.magicDefense, evasion: stats.evasion, accuracy: stats.accuracy,
@@ -195,7 +213,7 @@ function recordDamage(room, victim, source, amount, now, maxHP) {
   room.scores[attacker.factionId] = positive(room.scores[attacker.factionId]) + 1;
 }
 function respawn(actor, nav, now) {
-  const stats = E.combatStats(actor.battle, {...actor, now});
+  const stats = combatStats(actor, now);
   actor.battle.hp = stats.maxHP;
   actor.battle.energy = stats.maxEnergy;
   actor.maxHp = stats.maxHP;
@@ -232,7 +250,8 @@ function tick(room, now, connected, nav, roll) {
     breakProtectionForAction(a);
   }
   const alive = actors.filter(a => a.battle.hp > 0 && !a.leftAt);
-  const views = new Map(alive.map(a => [a.id, view(a, now)]));
+  const contextualStats = new Map(alive.map(a => [a.id, combatStats(a, now)]));
+  const views = new Map(alive.map(a => [a.id, view(a, now, contextualStats.get(a.id))]));
   const nestedFields = new Map([...views].map(([id, value]) => [id, Object.keys(value).filter(key => value[key] && typeof value[key] === 'object')]));
   const copyView = id => {
     const copy = {...views.get(id)};
@@ -262,7 +281,12 @@ function tick(room, now, connected, nav, roll) {
       return enqueue(a, target, amount, physical, queue, meta);
     },
     received(source, amount) { recordDamage(room, a, source, amount, now, views.get(a.id)?.maxHP || a.stats.maxHP); },
-    healed(amount, details = {}) { healCredit(a, a, amount, views.get(a.id)?.maxHP || a.stats.maxHP, now, details.reason); },
+    // Allies are temporary views. Their actual restoration is credited only
+    // after the shared queue clamps all simultaneous healers to current HP.
+    healed(amount, details = {}) {
+      if (details.targetId && details.targetId !== a.id) return;
+      healCredit(a, a, amount, views.get(a.id)?.maxHP || a.maxHp, now, details.reason);
+    },
   });
   for (const a of alive) {
     const b = a.battle;
@@ -275,11 +299,11 @@ function tick(room, now, connected, nav, roll) {
     if (!a.connected) continue;
     const provoked = a.control.partyTaunt;
     if (provoked?.until > now && b.mobs.some(m => m.id === provoked.targetId)) b.targetId = provoked.targetId;
-    const allies = alive.filter(other => other.factionId === a.factionId && other.id !== a.id).map(other => ({id: other.id, b: {hp: views.get(other.id).hp}, hero: {...other.hero}, stats: {...other.stats, maxHP: views.get(other.id).maxHP}}));
+    const allies = alive.filter(other => other.factionId === a.factionId && other.id !== a.id).map(other => ({id: other.id, b: {hp: views.get(other.id).hp}, hero: {...other.hero}, stats: {...contextualStats.get(other.id)}}));
     const ownAuto = b.auto;
     if (a.control.talentControl?.remaining > 0 || a.control.rankAStunUntil > now / 1000) b.auto = false;
     const slowed = a.control.slow > 0 || a.control.rankSIceSlowUntil > now / 1000;
-    const context = {...a, stats: slowed ? {...a.stats, huntSpeed: a.stats.huntSpeed * 0.65} : a.stats,
+    const context = {...a, combatMode: 'pvp', stats: slowed ? {...a.stats, huntSpeed: a.stats.huntSpeed * 0.65} : a.stats,
       now, dt: stepMs / 1000, nav, rng: roll, allies,
       shared: {actorId: a.id, owns: () => false}, pvp: hooks(a, impacts)};
     if (now >= (b.warHakiAt || 0)) {
@@ -326,7 +350,7 @@ function tick(room, now, connected, nav, roll) {
   for (const heal of heals) {
     const target = room.actors[heal.targetId], source = room.actors[heal.sourceId];
     if (target.battle.hp <= 0 || target.factionId !== source.factionId) continue;
-    const maxHP = views.get(target.id).maxHP, amount = Math.min(heal.amount, Math.max(0, maxHP - target.battle.hp));
+    const maxHP = combatStats(target, now).maxHP, amount = Math.min(heal.amount, Math.max(0, maxHP - target.battle.hp));
     target.battle.hp += amount;
     healCredit(source, target, amount, maxHP, now, 'skill');
   }
@@ -344,15 +368,16 @@ function tick(room, now, connected, nav, roll) {
           recordDamage(room, a, source, amount, now, views.get(a.id)?.maxHP || a.stats.maxHP);
           const attacker = room.actors[source?.id];
           if (attacker?.battle.hp > 0 && impact.lifesteal > 0) {
-            const maxHP = views.get(attacker.id)?.maxHP || attacker.stats.maxHP;
-            const restored = Math.min(positive(amount) * impact.lifesteal, Math.max(0, maxHP - attacker.battle.hp));
+            const stats = combatStats(attacker, now), maxHP = stats.maxHP;
+            const nominal = Balance.healingAmount(positive(amount) * impact.lifesteal, {...attacker, combatMode: 'pvp'}, stats, {kind: 'lifesteal', ignoreEfficiency: true});
+            const restored = Math.min(nominal, Math.max(0, maxHP - attacker.battle.hp));
             attacker.battle.hp += restored;
             healCredit(attacker, attacker, restored, maxHP, now, 'fruit');
           }
         };
         if (pass) pvp.hit = () => 0;
         pvp.impacts = [impact];
-        E.step(a.battle, {...a, dt: 0, now, nav, rng: roll, shared: {actorId: a.id, owns: () => false}, pvp});
+        E.step(a.battle, {...a, combatMode: 'pvp', dt: 0, now, nav, rng: roll, shared: {actorId: a.id, owns: () => false}, pvp});
         if (a.battle.hp <= 0) markDeath(a, now);
       }
     }
@@ -364,8 +389,7 @@ function tick(room, now, connected, nav, roll) {
       const next = {x: a.hero.x + push.x, y: a.hero.y + push.y};
       if (nav.walkable(next.x, next.y) && nav.projectileClear(a.hero, next)) Object.assign(a.hero, next);
     }
-    a.hp = a.battle.hp;
-    a.energy = a.battle.energy;
+    combatStats(a, now);
     a.battle.mobs = [];
   }
 }
@@ -375,8 +399,11 @@ function step(room, end, connected = () => true, options = {}) {
   const until = Math.min(end, room.endsAt);
   if (until - room.tick > 5000) throw new Error('God Valley simulation delayed more than five seconds');
   const nav = navigation(options.nav), roll = options.rng || random;
-  for (const actor of Object.values(room.actors)) if (actor.battle.rulesHash !== E.rulesHash) E.upgradeBalance(actor.battle);
+  for (const actor of Object.values(room.actors)) {
+    if (actor.battle.rulesHash !== E.rulesHash) E.upgradeBalance(actor.battle);
+    combatStats(actor, room.tick);
+  }
   while (room.tick + stepMs <= until) { room.tick += stepMs; tick(room, room.tick, connected, nav, roll); }
   return room;
 }
-module.exports = {create, step, targets, persistTargetEffects, breakProtectionForAction};
+module.exports = {create, step, targets, persistTargetEffects, breakProtectionForAction, combatStats};

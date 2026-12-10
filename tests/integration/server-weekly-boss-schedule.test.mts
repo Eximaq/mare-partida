@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import pg from 'pg';
 import {characterCommandSchema,type CharacterCommand} from '@mare/shared';
 import {authDatabase} from './auth-support.mjs';
-import {weeklyClock} from './weekly-boss-schedule-support.mjs';
+import {openScheduledFixture,weeklyClock} from './weekly-boss-schedule-support.mjs';
 import {tickWeeklyBosses} from '../../apps/game-server/src/characters/weekly-boss-worker.js';
 
 const require=createRequire(import.meta.url),D=require('../../weekly-admirals.js');
@@ -124,7 +124,7 @@ test('legacy activation can only reconcile the current slot and cannot reopen or
  assert.equal((await rows(f.pool)).rowCount,1);
 }));
 
-test('three scheduled victories keep per-occurrence loot while retaining one weekly entitlement',async()=>authDatabase(async f=>{
+test('three scheduled victories keep per-occurrence loot with one entitlement per weekly cycle',async()=>authDatabase(async f=>{
  await configure(f.pool);
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
  const character=await f.service.createCharacter(login.token,{name:'Schedule '+randomUUID().slice(0,8),classId:'sword',factionId:'pirate'});
@@ -137,16 +137,13 @@ test('three scheduled victories keep per-occurrence loot while retaining one wee
  for(const action of ['items.initialize','world.initialize','battle.start'] as const)await command(action);
  const eventIds=[];
  for(const fixture of [
+  {bossId:'akainu',at:'2026-12-07T00:00:00Z'},
   {bossId:'aokiji',at:'2026-12-09T00:00:00Z'},
   {bossId:'kizaru',at:'2026-12-11T00:00:00Z'},
-  {bossId:'akainu',at:'2026-12-14T00:00:00Z'},
  ]){
-  await tickWeeklyBosses(weeklyClock(f.pool,Date.parse(fixture.at)));
-  const event=(await rows(f.pool)).rows.find((row:any)=>row.config.admiralId===fixture.bossId);
+  const eventId=await openScheduledFixture(f.pool,fixture.bossId);
+  const event=(await rows(f.pool)).rows.find((row:any)=>row.id===eventId);
   assert(event,'each approved admiral must use the scheduled official room');eventIds.push(event.id);
-  // Put this already-created occurrence under the live fixture clock so the
-  // ordinary join and combat worker exercise the real persisted reward path.
-  await f.pool.query("UPDATE mare_game.weekly_boss_events SET opened_at=clock_timestamp()-interval '1 minute',closes_at=clock_timestamp()+interval '1 hour',tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[event.id]);
   await command('weeklyBoss.execute',{op:'join',eventId:event.id});
   const room=event.simulation;
   room.mobs[0].hp=0;room.mobs[0].alive=false;
@@ -160,7 +157,7 @@ test('three scheduled victories keep per-occurrence loot while retaining one wee
  const awarded=(await receipt()).rows;
  assert.equal(awarded.length,3,'each official admiral has its own outcome, including an unsuccessful roll');
  assert.deepEqual(awarded.map(row=>row.event_id).sort(),eventIds.sort());
- assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_entitlements WHERE character_id=$1',[character.id])).rows[0].n,1,'weekly rights are not tripled with the three fragment rolls');
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.weekly_boss_entitlements WHERE character_id=$1',[character.id])).rows[0].n,2,'one weekly entitlement is retained for each cycle represented by these three occurrences');
  await tickWeeklyBosses(f.pool);
  assert.deepEqual((await receipt()).rows,awarded,'worker replay must not reroll a previous victory');
 }));

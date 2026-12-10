@@ -1,0 +1,8 @@
+class,sword,brawler,gunner,rogue,cyborg,strategist,healer
+sword,,23,61,44,76,65,52
+brawler,77,,30,52,40,40,72
+gunner,39,70,,38,48,78,44
+rogue,56,48,62,,46,40,46
+cyborg,24,60,52,54,,52,64
+strategist,35,60,22,60,48,,64
+healer,48,28,56,54,36,36,

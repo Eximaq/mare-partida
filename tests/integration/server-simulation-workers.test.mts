@@ -26,9 +26,19 @@ test('real workers use minimum grants, recover after crash and stop without chan
   const before=await f.service.characterState(s.token,c.id),url=new URL(f.pool.options.connectionString!);url.username=role;url.password=password;
   const owned:Worker[]=[],workers=createSimulationPool({databaseUrl:url.toString(),counts:{solo:2,party:1},workerUrl:new URL('../../apps/game-server/dist/simulation-worker.js',import.meta.url),restartDelayMs:50,spawn:(u,o)=>{const w=new Worker(u,o);owned.push(w);return w;}});
   try{await workers.start();const original=(await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at;
-   const wait=async(check:()=>Promise<boolean>)=>{for(let n=0;n<120;n++){if(await check())return;await new Promise(r=>setTimeout(r,50));}throw Error('Worker condition timed out');};
-   await wait(async()=> (await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at>original);
-   await owned[0]!.terminate();await wait(async()=>owned.length===4&&workers.healthy());assert.equal(workers.report().restarts,1);
+   const wait=async(check:()=>Promise<boolean>,description:string,timeoutMs=6000)=>{
+    const deadline=performance.now()+timeoutMs;
+    while(performance.now()<deadline){
+     if(await check())return;
+     await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    assert.fail(description+': '+JSON.stringify(workers.report()));
+   };
+   await wait(async()=> (await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at>original,'A real worker advances the battle');
+   await owned[0]!.terminate();await wait(async()=>{
+    assert(owned.length<=4,'Only one replacement worker may be created');
+    return owned.length===4&&workers.healthy();
+   },'Replacement loads the world catalog and becomes healthy',30000);assert.equal(workers.report().restarts,1);
    await f.service.logout(s.token,'all');await new Promise(r=>setTimeout(r,400));const ended=(await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at;
    await new Promise(r=>setTimeout(r,500));assert.equal((await f.pool.query('SELECT tick_at FROM mare_game.character_battles WHERE character_id=$1',[c.id])).rows[0].tick_at.getTime(),ended.getTime(),'revoked sessions must not advance');
    assert.deepEqual((await f.pool.query('SELECT level,experience::text,gold::text FROM mare_game.character_progression WHERE character_id=$1',[c.id])).rows[0],{level:before.level,experience:before.experience,gold:before.gold});

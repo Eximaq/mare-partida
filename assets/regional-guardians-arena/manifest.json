@@ -3,10 +3,10 @@
   "id": "regional-guardians-sanctuary",
   "name": "Santuário dos Poneglyphs",
   "event": "Crônicas do Século Perdido",
-  "status": "pending-art-approval",
-  "approved": false,
-  "productionEnabled": false,
-  "runtimeRegistered": false,
+  "status": "approved-integrated",
+  "approved": true,
+  "productionEnabled": true,
+  "runtimeRegistered": true,
   "original": {
     "path": "art-source/regional-guardians-arena/santuario-dos-poneglyphs-original.png",
     "width": 1448,
@@ -199,10 +199,10 @@
     "bakedActors": false,
     "bakedUI": false,
     "bakedText": false,
-    "layer": "complete static arena artwork; not a runtime terrain module"
+    "layer": "Approved static floor tiles; navigation supplied by chronicles-world.js"
   },
   "layoutProposal": {
-    "status": "visual-layout-only",
+    "status": "runtime-geometry",
     "worldWidth": 1536,
     "worldHeight": 1152,
     "navigationCell": 16,
@@ -273,7 +273,7 @@
       "x": 768,
       "y": 1072
     },
-    "integrationNote": "Coordinates measured against the generated composition, proposed for future navigation. Not installed collision data or authoritative server rules."
+    "integrationNote": "Runtime navigation uses this polygon and bridge through chronicles-world.js, shared by authoritative server and client."
   },
   "references": {
     "pullRequest": 505,
@@ -283,5 +283,10 @@
       "dressrosa-colosseum"
     ],
     "prompts": "art-source/regional-guardians-arena/art-direction.json"
+  },
+  "runtimeMapId": "santuario-poneglyphs",
+  "approval": {
+    "date": "2026-12-10",
+    "source": "Explicit owner approval to integrate artwork and map in PR #505"
   }
 }

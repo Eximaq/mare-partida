@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Export the 14 review-stage regional item icons; never modifies originals.
+"""Export the 14 regional item icons; never modifies originals.
 
 Run from any directory: python tools/export_regional_relics.py
 Requires Pillow. The generated PNG is the current catalogue-compatible format.
+Existing approvals and catalog registration survive reexports of the same source.
 """
 from __future__ import annotations
 
@@ -51,12 +52,20 @@ def main() -> None:
         raise ValueError('Expected exactly 14 distinct item definitions')
     if sum(entry['kind'] == 'poneglyph' for entry in entries) != 7:
         raise ValueError('Expected seven Poneglyphs')
+    manifest_path = OUTPUT / 'manifest.json'
+    previous = json.loads(manifest_path.read_text('utf-8')) if manifest_path.exists() else {}
+    previous_items = {entry['id']: entry for entry in previous.get('items', [])}
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (SOURCE / 'hd512').mkdir(parents=True, exist_ok=True)
     exported = []
     for entry in entries:
         original = SOURCE / 'originals' / (entry['id'] + '.png')
         original_hash = hashlib.sha256(original.read_bytes()).hexdigest()
+        previous_entry = previous_items.get(entry['id'], {})
+        same_source = previous_entry.get('original', {}).get('sha256') == original_hash
+        approved = same_source and previous_entry.get('approved') is True
+        registration = {field: previous_entry[field]
+                        for field in ('catalogId', 'regionId', 'catalogKind') if field in previous_entry}
         with Image.open(original) as opened:
             if opened.mode != 'RGBA':
                 raise ValueError(f'{original}: original must have RGBA alpha')
@@ -92,17 +101,30 @@ def main() -> None:
             'region': entry['region'], 'guardian': entry['guardian'],
             'guardianId': entry['guardianId'],
             'rarity': 'legendary', 'rarityLabel': 'Lendária',
-            'approved': False, 'productionEnabled': False,
+            'approved': approved,
+            'productionEnabled': approved and previous_entry.get('productionEnabled') is True,
+            **registration,
             'sourceVisibleBounds': list(bbox), 'iconVisibleBounds': list(visible),
             'original': file_record(original),
             'icon': file_record(png), 'losslessAlternative': file_record(webp),
             'detailPreview': file_record(hd),
         })
+    approved = previous.get('approved') is True and all(entry['approved'] for entry in exported)
+    production_enabled = (approved and previous.get('productionEnabled') is True
+                          and all(entry['productionEnabled'] for entry in exported))
+    integration = {
+        'catalogIdsAssigned': False, 'runtimeRegistered': False,
+        'note': 'Art-only review package. Append catalogue IDs and connect MareItemArt after visual approval and gameplay implementation.',
+        **previous.get('integration', {}),
+    }
+    integration['catalogIdsAssigned'] = all(type(entry.get('catalogId')) is int for entry in exported)
+    integration['runtimeRegistered'] = (integration.get('runtimeRegistered') is True
+                                        and integration['catalogIdsAssigned'] and production_enabled)
     manifest = {
         'schemaVersion': 1,
         'collection': 'Kaizoku Idle — Poneglyphs e materiais dos guardiões',
-        'status': 'pending-art-approval',
-        'approved': False, 'productionEnabled': False,
+        'status': previous.get('status', 'approved') if approved else 'pending-art-approval',
+        'approved': approved, 'productionEnabled': production_enabled,
         'reference': direction['reference'],
         'generation': {'method': 'built-in image_gen', 'individualImages': 14,
                        'originalsPreserved': True,
@@ -116,13 +138,12 @@ def main() -> None:
                    'originalAlphaUnchanged': True, 'embeddedFrame': False,
                    'rarityHandledByInventory': True,
                    'webp': 'lossless RGBA, pixel-identical to PNG at the same size'},
-        'integration': {'catalogIdsAssigned': False, 'runtimeRegistered': False,
-                        'note': 'Art-only review package. Append catalogue IDs and connect MareItemArt after visual approval and gameplay implementation.'},
+        'integration': integration,
         'items': exported,
         'totals': {key: sum(item[key]['bytes'] for item in exported)
                    for key in ('original', 'icon', 'losslessAlternative', 'detailPreview')},
     }
-    (OUTPUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', 'utf-8')
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', 'utf-8')
     print(json.dumps({'items': len(exported), 'poneglyphs': 7, 'materials': 7,
                       'originalsUnchanged': True, 'webpPixelParity': True,
                       'bytes': manifest['totals']}, ensure_ascii=False))
