@@ -1155,3 +1155,19 @@ test("repair quote is authoritative and concurrent replay charges the wallet onl
     assert.deepEqual(after.originalInventory.inventory[0],bag);
     assert.equal(after.originalInventory.materials,start.materials);
   }));
+
+test('manual stacks are server-owned, atomic and replay-safe',async()=>fixture(async f=>{
+ const setup=await f.send(f.body('items.initialize'));assert.equal(setup.status,200);
+ const item={id:randomUUID(),def:defs.findIndex((d:any)=>d.kind==='haki-book'),level:1,plus:0,locked:false,qty:9,obtainedAt:1};
+ assert.ok(item.def>=0);
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=inventory || $2::jsonb WHERE character_id=$1',[f.c.id,JSON.stringify([item])]);
+ const read=async()=> (await f.read()).originalInventory.inventory.filter((x:any)=>x.def===item.def);
+ const split=f.body('items.split',{itemId:item.id,quantity:4},(await f.read()).state.version);
+ for(let i=0;i<2;i++){const result=await f.send(split);assert.equal(result.status,200,JSON.stringify(result.body).slice(0,100));}
+ const parts=await read();assert.deepEqual(parts.map((x:any)=>x.qty),[5,4]);
+ const v=(await f.read()).state.version;
+ assert.equal((await f.send(f.body('items.split',{itemId:item.id,quantity:5},v))).status,409);
+ assert.deepEqual(await read(),parts);
+ assert.equal((await f.send(f.body('items.merge',{itemId:parts[1].id},v))).status,200);
+ assert.deepEqual((await read()).map((x:any)=>[x.id,x.qty]),[[item.id,9]]);
+}));

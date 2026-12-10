@@ -220,3 +220,12 @@ test("native forge dialog projects its shared UI fields into the strict operatio
     operation: { type: "upgrade", expectedSeq: 0, itemId: "server-instance" },
   });
 });
+
+test('only well-formed split and merge requests can leave the bag',()=>{
+  assert.ok(validIntent('items.split',{itemId:'item',quantity:4}));
+  assert.ok(validIntent('items.merge',{itemId:'split:one',targetId:'item'}));
+  assert.ok(validIntent('items.merge',{itemId:'split:one'}));
+  for(const quantity of [0,-1,0.5,99999,'1'])assert.equal(validIntent('items.split',{itemId:'item',quantity}),false);
+  assert.equal(validIntent('items.merge',{itemId:'item',quantity:0}),false);
+  assert.equal(validIntent('items.merge',{itemId:'item',targetId:'item'}),false);
+});

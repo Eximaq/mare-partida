@@ -502,6 +502,17 @@ export async function mutateOriginalInventory(
       destination.unshift(...selected);
       const moved=selected.map(item=>({itemId:item.id,quantity:inventoryBatch.quantity(item)}));
       outcome='itemIds' in input.payload?{items:moved}:moved[0];
+    }else if(input.action==='items.split'||input.action==='items.merge'){
+      const itemId=input.payload.itemId;
+      const count=input.action==='items.split'?input.payload.quantity:0;
+      const targetId=input.action==='items.merge'?input.payload.targetId:undefined;
+      const newId=count?'split:'+randomUUID():null;
+      const next:typeof i.inventory|null=inventoryBatch.restack(i.inventory,defs,itemId,count,newId,await reservedInventoryItems(client,id),catalog.capacity,targetId);
+      if(!next)throw new AuthFault(409,count&&i.inventory.length>=catalog.capacity?'inventory_full':'inventory_preview_changed');
+      const changed=i.inventory.filter(old=>!next.includes(old)).map(old=>old.id);
+      await assertEquipmentTransferReady(client,id,changed);
+      i.inventory=next;
+      outcome={itemId,quantity:count,changed,...(newId?{newId}:{})};
     }else if(input.action==='items.sell-batch'){
       const idsToSell=input.payload.items.map(row=>row.itemId);
       await assertEquipmentTransferReady(client,id,idsToSell);
@@ -690,7 +701,7 @@ export async function mutateOriginalInventory(
     i!.inventory.unshift({id:randomUUID(),def,level:1,plus:0,locked:false,rarity:'epic',binding:'account',origin:'Indicação de amigos',obtainedAt:Date.now()});
   }
   const gold = BigInt(state.gold);
-  await persistInventoryTransition(client,id,state,i!,delta,{compact:input.action!=='items.store'&&input.action!=='items.withdraw'});
+  await persistInventoryTransition(client,id,state,i!,delta,{compact:input.action!=='items.store'&&input.action!=='items.withdraw'&&input.action!=='items.split'&&input.action!=='items.merge'});
   if(i!.manaPotions!==before?.manaPotions)
     await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,i!.manaPotions]);
   await event(

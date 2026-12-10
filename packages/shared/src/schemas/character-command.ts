@@ -128,6 +128,8 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
   control: renewControlSchema,
   payload: z.strictObject({}),
 }), z.strictObject({...commandEnvelope,action:z.literal("attributes.allocate"),payload:z.strictObject({allocation:attributeAllocationSchema})}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.split'),payload:z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(99998)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('items.merge'),payload:z.strictObject({itemId:instanceIdSchema,targetId:instanceIdSchema.optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.sell-batch'),payload:z.strictObject({items:z.array(z.strictObject({itemId:instanceIdSchema,quantity:z.number().int().min(1).max(99999),unitPrice:z.number().int().min(0).max(1000000000)})).min(1).max(ORIGINAL_INVENTORY_CAPACITY)})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock-batch'),payload:z.strictObject({itemIds:z.array(instanceIdSchema).min(1).max(ORIGINAL_INVENTORY_CAPACITY),locked:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal("attributes.build"),payload:z.strictObject({profile:attributeBuildProfileSchema,automatic:z.boolean()})}),
