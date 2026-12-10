@@ -139,6 +139,23 @@ arquivos estáticos, isoladamente, não ativa a expedição online.
 Não há importação de saves, concessão retroativa de recursos nem alteração de
 credenciais, hospedagem ou DNS nesta entrega.
 
+### Disponibilidade das artes no pacote compacto
+
+O fluxo atual de Pages mantém parte do catálogo fora do pacote estático e
+resolve os arquivos em `raw.githubusercontent.com`, no commit da publicação.
+Esses downloads são anônimos. Antes de publicar, o teste de Pages deve confirmar
+que essa origem entrega as artes; um repositório privado não oferece seus
+arquivos por esse acesso público. Um build concluído não comprova que os
+downloads externos estejam disponíveis.
+
+Na verificação desta entrega, os mesmos arquivos de Luffy e da base modular
+retornaram HTTP 404 tanto no commit da PR quanto na `main`, embora estivessem
+presentes no Git com conteúdo idêntico. A distribuição precisa de uma origem
+acessível ao navegador pelo fluxo de hospedagem do projeto, mantendo o código
+privado. Não há alteração dessa infraestrutura neste PR. O teste de download
+permanece obrigatório; não basta recolocar apenas os arquivos usados pela
+verificação no pacote para contornar a falha.
+
 ## Verificação focada
 
 ```sh

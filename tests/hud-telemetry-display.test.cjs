@@ -5,11 +5,11 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 
 test('one compact HUD shows round-trip latency, FPS and the active lobby channel',()=>{
-  const timers=[],elements=new Map();
+  const timers=[],timeouts=new Map(),elements=new Map();let timeoutId=0;
   const element=()=>({children:[],attrs:{},dataset:{},textContent:'',append(...nodes){this.children.push(...nodes);for(const n of nodes)if(n.id)elements.set(n.id,n);},setAttribute(k,v){this.attrs[k]=v;}});
   const app=element();
   const client={available:true,data:{online:{}},network:{rttMs:92.7,ageMs:120,intervalMs:756.4},subscribe(){}};
-  const context={document:{createElement:element,body:app,getElementById:id=>id==='app'?app:null,addEventListener(){}},setInterval:fn=>timers.push(fn),clearInterval(){},addEventListener(){}};
+  const context={document:{hidden:false,createElement:element,body:app,getElementById:id=>id==='app'?app:null,addEventListener(){}},setInterval:fn=>timers.push(fn),clearInterval(){},setTimeout:(fn,delay)=>{const id=++timeoutId;timeouts.set(id,{fn,delay});return id;},clearTimeout:id=>timeouts.delete(id),addEventListener(){}};
   vm.runInNewContext(fs.readFileSync('apps/account-client/game-ui.js','utf8'),context);
   let opened=0;
   context.MareOnlineGameUI.mount(client,{sync(){},message(){},openLobbyChannels(){opened++;}});
@@ -20,8 +20,11 @@ test('one compact HUD shows round-trip latency, FPS and the active lobby channel
   assert.equal(meter.children.length,2);
   assert.equal(meter.attrs['aria-label'], '93 ms · — FPS');
   client.realtime={connected:true,rttMs:36.8,ageMs:80,intervalMs:756};
+  tick();assert.equal(meter.children[0].textContent,'93 ms','WebSocket echo does not replace the HTTP response sample');
+  client.network.rttMs=36.8;
   tick();assert.equal(meter.children[0].textContent,'37 ms');
-  client.realtime.rttMs=null; tick();assert.equal(meter.children[0].textContent,'— ms');
+  client.network.ageMs=6000; tick();assert.equal(meter.children[0].textContent,'— ms');
+  client.network.rttMs=92.7;client.network.ageMs=120;
   client.realtime.connected=false;tick();assert.equal(meter.children[0].textContent,'93 ms');
   client.data.online.lobby={channel:{id:2,occupancy:3,capacity:24}};
   tick();

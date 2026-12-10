@@ -15,7 +15,7 @@ const resetDefs=[
 ];
 test('both point reset consumables appear as distinct shop offers',()=>{
   const itemDefs=[...resetDefs,...['kairoseki-xp-boost','kairoseki-drop-boost','change-class','change-faction'].map(id=>({id,name:id,description:id,icon_path:id+'.png'}))];
-  const box={itemDefs,vipIcon:'vip.png'};
+  const box={itemDefs,vipIcon:'vip.png',MareItemArt:{path:(_key,definition)=>definition.icon_path}};
   vm.runInNewContext(extract('kairosekiOffers')+';globalThis.offers=kairosekiOffers();',box);
   for(const definition of resetDefs){assert.ok(box.offers[definition.id]);assert.equal(box.offers[definition.id].name,definition.name);assert.equal(box.offers[definition.id].icon,definition.icon_path);}
 });

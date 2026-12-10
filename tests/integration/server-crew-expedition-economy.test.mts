@@ -160,7 +160,7 @@ test('migration replay preserves progress and late runtime provisioning can sett
   const role='crew_exp_test_'+randomUUID().replaceAll('-','');
   await pool.query(`CREATE ROLE ${role} NOLOGIN`);
   try{
-    await pool.query((await readFile(new URL('../../infra/postgres/grant-auth.sql',import.meta.url),'utf8')).replaceAll('mare_runtime',role));
+    await pool.query((await readFile(new URL('../../infra/postgres/grant-auth.sql',import.meta.url),'utf8')).replaceAll('mare_runtime',`"${role}"`));
     const result=await tx(pool,a.id,async c=>{
       await c.query(`SET LOCAL ROLE ${role}`);
       return advanceCrewExpedition(c,a.id,{now:new Date(Date.parse(run.endsAt)+1)});

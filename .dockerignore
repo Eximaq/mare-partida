@@ -124,6 +124,8 @@
 !coliseu-rules.js
 !coliseu-combat.cjs
 !dressrosa-colosseum-map-data.js
+!crew-expedition-combat.cjs
+!crew-expedition-map.js
 !hunt-system.js
 !monster-behavior.js
 !monster-catalog.js
@@ -200,3 +202,12 @@
 
 !god-valley-war-rules.cjs
 !god-valley-war-combat.cjs
+
+# Keep only the server encounter rules from the Sea King asset directory.
+!assets/
+assets/**
+!assets/monsters/
+assets/monsters/**
+!assets/monsters/sea-king/
+assets/monsters/sea-king/**
+!assets/monsters/sea-king/encounter.cjs

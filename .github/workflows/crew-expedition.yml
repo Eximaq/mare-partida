@@ -19,6 +19,7 @@ on:
       - 'packages/shared/src/schemas/crew.ts'
       - 'packages/shared/src/schemas/character-command.ts'
       - 'infra/docker/game-server.Dockerfile'
+      - '.dockerignore'
       - 'infra/postgres/grant-auth.sql'
       - 'tools/build_pages.py'
       - 'world-battle.cjs'
@@ -27,6 +28,7 @@ on:
       - 'boss-dungeon-ui.js'
       - 'game.js'
       - 'index.html'
+      - 'ui-preview.html'
       - 'tests/crew-*'
       - 'tests/crew_expedition_build_test.py'
       - 'tests/dungeon-chest-*'
@@ -72,6 +74,7 @@ jobs:
           tests/sea-king-draft.test.cjs tests/event-boss-health.test.cjs
           tests/dungeon-chest-guide.test.cjs tests/weekly-boss-battle.test.cjs
           tests/weekly-boss-admirals.test.cjs tests/daily-sword-boss-combat.test.cjs
+          tests/ui-mobile-preview.test.cjs
       - name: PostgreSQL progression, unique rewards, daily reset and existing crew rules
         run: >-
           node --import tsx --test --test-concurrency=1
@@ -84,7 +87,7 @@ jobs:
           tests/integration/server-crew-elo.test.mts
       - run: git diff --check
   hud-and-arena:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
