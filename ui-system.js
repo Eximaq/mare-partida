@@ -238,9 +238,47 @@
       history=false;returnLatest.hidden=true;
     }
     returnLatest.onclick=()=>{resetHistory();void refresh();};
+    let noticeOwner=null,patchId=null,announced=new Set(),toastTimer=0,noticeRoot=null,patchButton=null,alertBox=null;
+    function clearBroadcasts(){
+      clearTimeout(toastTimer);noticeRoot?.remove();noticeRoot=patchButton=alertBox=null;
+      noticeOwner=null;patchId=null;announced.clear();
+      document.querySelector('[data-captain-section="journal"]')?.classList.remove('has-staff-patch');
+    }
+    function displayBroadcasts(id,items){
+      if(noticeOwner!==id){if(noticeOwner)clearBroadcasts();noticeOwner=id;}
+      if(!items.length&&!patchId)return;
+      if(!noticeRoot){
+        noticeRoot=make('aside','staff-news');
+        noticeRoot.setAttribute('aria-label','Comunicados da equipe');
+        alertBox=make('div','staff-news-alert');alertBox.hidden=true;
+        alertBox.setAttribute('role','status');
+        patchButton=make('button','staff-news-button','Novo patch · Ver no Jornal');
+        patchButton.type='button';patchButton.hidden=true;
+        patchButton.onclick=()=>window.dispatchEvent(new CustomEvent('mare-open-patch'));
+        noticeRoot.append(alertBox,patchButton);document.body.append(noticeRoot);
+      }
+      const patch=items.find(x=>x.kind==='patch');
+      if(patch?.id!==patchId&&patch)window.MarePlayerHub?.invalidateJournal?.();
+      patchId=patch?.id??null;
+      patchButton.hidden=!patchId;
+      document.querySelector('[data-captain-section="journal"]')?.classList.toggle('has-staff-patch',!!patchId);
+      const fresh=items.filter(x=>x.kind==='alert'&&!announced.has(x.id));
+      announced=new Set(items.map(x=>x.id));
+      if(fresh.length){
+        clearTimeout(toastTimer);
+        alertBox.replaceChildren(make('strong','','Aviso da equipe'),make('span','',fresh[0].body));
+        const close=make('button','','×');close.type='button';close.setAttribute('aria-label','Fechar aviso');
+        close.onclick=()=>{alertBox.hidden=true;};alertBox.append(close);alertBox.hidden=false;
+        toastTimer=setTimeout(()=>{alertBox.hidden=true;},14000);
+      }
+    }
+    window.addEventListener('mare-patch-read',e=>{
+      if(patchId===e.detail&&noticeOwner===actor())displayBroadcasts(noticeOwner,[...announced].map(id=>({id})));
+    });
     let nextPreviewRead=0;
     async function refresh(){
       const id=actor(),current=active(),channel=current||'all',open=chat.classList.contains('hud-open');
+      if(noticeOwner&&id!==noticeOwner)clearBroadcasts();
       if(id!==owner||(current&&current!==shownChannel)){
         clear();retry=null;member=false;owner=id;shownChannel=current;nextPreviewRead=0;resetHistory();
         if(current)setup(current);
@@ -251,8 +289,9 @@
       nextPreviewRead=now+7500;
       reading=true;
       try{
-        const {messages,available,notices=[]}=await session.api(url(id,channel));
+        const {messages,available,notices=[],broadcasts=[]}=await session.api(url(id,channel));
         if(id!==actor())return;
+        displayBroadcasts(id,broadcasts);
         publicNotices=notices;showNotices();
         if(!current||current!==active())return;
         if(channel==='crew'){member=available===true;setup(channel);}
@@ -334,9 +373,11 @@
         retry=null;
         if(input.value.trim()===body){input.value='';selectedMentions.clear();}
         if(draftReply?.id===replyTo||String(draftReply?.id)===replyTo)setReply(null);
-        closeSuggestions();resetHistory();notice('');void refresh();
+        closeSuggestions();resetHistory();notice(/^\/(aviso|patch)\s/i.test(body)?'Comunicado publicado.':'');void refresh();
       }catch(error){
         if(id!==actor()||channel!==active())return;
+        if(error.code==='staff_forbidden'){notice('Apenas ADM e DEV podem enviar avisos.');return;}
+        if(/^\/(aviso|patch)\b/i.test(body)&&error.code==='invalid_request'){notice('Use o Geral, sem resposta ou menções. Exemplo de uso: /aviso Evento em 5 minutos.');return;}
         if(error.code==='crew_chat_membership_required'){member=false;clear();setup(channel);notice('Entre em uma tripulação para conversar.');}
         else if(error.code==='chat_reply_unavailable')notice('A mensagem original não está mais disponível.');
         else if(error.code==='chat_mention_unavailable')notice('Uma menção ficou indisponível. Selecione o personagem novamente.');

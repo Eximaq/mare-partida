@@ -157,6 +157,11 @@ GRANT INSERT (character_id,week_start,objective,amount) ON mare_game.profession_
 GRANT SELECT ON mare_game.social_mail TO mare_runtime;
 GRANT INSERT (character_id,source,source_id,reward_id,title,message,attachments), UPDATE (read_at,claimed_at,claimed_request_id,archived_at) ON mare_game.social_mail TO mare_runtime;
 DO $$ BEGIN
+ IF to_regclass('mare_game.staff_broadcasts') IS NOT NULL THEN
+  GRANT EXECUTE ON FUNCTION mare_game.publish_staff_broadcast(uuid,uuid,text,text) TO mare_runtime;
+  GRANT SELECT ON mare_game.staff_broadcasts,mare_game.staff_patch_reads TO mare_runtime;
+  GRANT INSERT(character_id,broadcast_id) ON mare_game.staff_patch_reads TO mare_runtime;
+ END IF;
  IF to_regclass('mare_game.journal_updates') IS NOT NULL THEN
   GRANT SELECT ON mare_game.journal_updates TO mare_runtime;
  END IF;
