@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      MARE_QA_DIR: ${{ runner.temp }}/party-interface
+      MARE_QA_DIR: /tmp/mare-party-interface
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,6 +80,6 @@ jobs:
         if: always()
         with:
           name: party-interface-evidence
-          path: ${{ runner.temp }}/party-interface/
+          path: /tmp/mare-party-interface/
           retention-days: 7
           if-no-files-found: ignore
