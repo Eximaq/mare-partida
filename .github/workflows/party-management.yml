@@ -1,0 +1,85 @@
+name: Party management and portraits
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  party-server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: mare_test_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mare_test_admin -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Party protocol, targeting and real automatic roles
+        run: |
+          node --import tsx --test --test-concurrency=1 tests/foundation/party-protocol.test.mts tests/foundation/party-management.test.mts tests/foundation/pearl-negotiability.test.mts
+          node --test tests/party-rules.test.cjs tests/party-battle.test.cjs tests/party-tactics.test.cjs tests/forge-system.test.cjs tests/forge-boosters.test.cjs tests/prison-system.test.cjs
+      - name: Persistent membership, consent, dungeon return, loot and pearl transfers
+        run: >-
+          node --import tsx --test --test-concurrency=1
+          tests/integration/server-party.test.mts tests/integration/server-party-management.test.mts
+          tests/integration/server-chronicles.test.mts tests/integration/server-pearl-negotiability.test.mts
+
+  party-interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MARE_QA_DIR: /tmp/mare-party-interface
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Prepare isolated DOM and browser dependencies
+        run: npm install --prefix "$RUNNER_TEMP/mare-party-browser" --ignore-scripts --package-lock=false playwright@1.63.0 jsdom@26.1.0
+      - name: DOM permissions, commands and expedition telemetry
+        run: >-
+          NODE_PATH="$RUNNER_TEMP/mare-party-browser/node_modules" node --test
+          tests/party-ui.test.cjs tests/party-management.dom.cjs
+          tests/expedition-telemetry.test.cjs tests/hud-telemetry-display.test.cjs
+      - name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-playwright-1.63.0
+      - name: Install and probe Chromium
+        run: bash tools/install_ci_chromium.sh "$RUNNER_TEMP/mare-party-browser/node_modules/.bin/playwright"
+      - name: Party controls in four viewports and approved portrait pixels
+        run: |
+          NODE_PATH="$RUNNER_TEMP/mare-party-browser/node_modules" node tests/party-management-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-party-browser/node_modules" node tests/party-portraits-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: party-interface-evidence
+          path: /tmp/mare-party-interface/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -92,3 +92,17 @@ test('online rates include time in a hidden tab without advancing the combat clo
  session={start:710,elapsed:0,gold:0,xp:0};
  assert.equal(metrics(730).seconds,20,'the existing new-session reset also resets the display clock');
 });
+
+test('leaving the party map uses the solo expedition totals until the member rejoins that room',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'..','game.js'),'utf8');
+ const start=source.indexOf('    const partyBattle=',source.indexOf('  function updateUI()')),end=source.indexOf('    const tracker=',start);
+ const battle={partyStartedAt:0,partyXpReceived:800,partyGoldReceived:'90'};
+ const data={online:{battle,party:{group:{activity:{kind:'hunt',id:'room'}}}}};
+ const metrics=()=>vm.runInNewContext(source.slice(start,end)+'telemetry;',{
+  ONLINE_GAME:{data},session:{start:0,elapsed:60,gold:30,xp:120},scene:'hunt',game:{level:50,xp:0},xpNeeded:()=>100,
+  MareHudTelemetry:telemetry,performance:{now:()=>60000},Date:{now:()=>60000},
+ });
+ assert.equal(metrics().earned,120);assert.equal(metrics().gold,30);
+ battle.partyInstanceId='room';assert.equal(metrics().earned,800);assert.equal(metrics().gold,90);
+ battle.partyInstanceId='previous-room';assert.equal(metrics().earned,120);
+});

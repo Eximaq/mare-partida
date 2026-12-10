@@ -29,7 +29,7 @@ const commandEnvelope = {
   expectedVersion: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   control: renewControlSchema,
 };
-import {partyActions} from './party.js';
+import {partyActions,partyRoles,partyTargetPolicies} from './party.js';
 import {crewActions,crewAppearancePayload,crewCreatePayload,crewFacilities,crewFlagPayload,crewProfessions,crewRecruitmentPayload,crewRenamePayload} from './crew.js';
 const inviteTarget = z.union([z.strictObject({targetId:z.uuid()}),z.strictObject({name:z.string().trim().min(1).max(40)})]);
 const socialActions = ['friend.request','friend.respond','friend.cancel','friend.remove','contact.block','message.send','message.read',
@@ -96,13 +96,16 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('crew.claim-coins'),payload:z.strictObject({missionId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.buy-fragment'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('crew.profession'),payload:z.strictObject({profession:z.enum(crewProfessions)})}),
- z.strictObject({...commandEnvelope,action:z.enum(['party.create','party.leave']),payload:z.strictObject({})}),
+ z.strictObject({...commandEnvelope,action:z.enum(['party.create','party.leave','party.rejoin']),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.invite'),payload:inviteTarget}),
  z.strictObject({...commandEnvelope,action:z.literal('party.respond'),payload:z.strictObject({inviteId:z.uuid(),accept:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.enum(['party.kick','party.promote']),payload:z.strictObject({memberId:z.uuid()})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.prepare'),payload:z.strictObject({kind:z.enum(['hunt','dungeon']),destination:z.string().regex(/^[a-z0-9-]{1,40}$/)})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.ready'),payload:z.strictObject({nonce:z.uuid(),ready:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('party.start'),payload:z.strictObject({nonce:z.uuid()})}),
+ z.strictObject({...commandEnvelope,action:z.literal('party.configure'),payload:z.strictObject({targetPolicy:z.enum(partyTargetPolicies).optional(),lootMemberId:z.uuid().nullable().optional()}).refine(p=>Object.keys(p).length>0)}),
+ z.strictObject({...commandEnvelope,action:z.literal('party.member'),payload:z.strictObject({memberId:z.uuid(),role:z.enum(partyRoles)})}),
+ z.strictObject({...commandEnvelope,action:z.literal('party.preferences'),payload:z.strictObject({autoFollow:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('cosmetics.claim-demo'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('cosmetics.equip'),payload:z.strictObject({cosmeticId:cosmeticIdSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('cosmetics.unequip'),payload:z.strictObject({slot:cosmeticSlotSchema})}),

@@ -24,7 +24,7 @@ const rng=()=>randomInt(0,0x100000000)/0x100000000;
 /** One bounded transaction and one canonical monster timeline per instance. */
 export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition,maxBatchMs=Infinity){
  const shard=partition(assignment),budget=simulationBudget(maxBatchMs);
- const candidates=(await pool.query("SELECT id,party_id FROM mare_game.party_instances WHERE mod(hashtextextended(id::text,34001)&2147483647,$2::bigint)=$1::bigint AND ended_at IS NULL AND tick_at<clock_timestamp()-interval '100 milliseconds' ORDER BY tick_at LIMIT 16",[shard.index,shard.count])).rows;
+ const candidates=(await pool.query("SELECT id,party_id FROM mare_game.party_instances WHERE mod(hashtextextended(id::text,34001)&2147483647,$2::bigint)=$1::bigint AND ended_at IS NULL AND COALESCE(simulation->>'suspended','false')<>'true' AND tick_at<clock_timestamp()-interval '100 milliseconds' ORDER BY tick_at LIMIT 16",[shard.index,shard.count])).rows;
  let failed=0;
  for(const candidate of candidates){if(budget.exhausted())break;const c=await pool.connect();try{
   await c.query('BEGIN');await c.query("SET LOCAL statement_timeout='5000ms'; SET LOCAL lock_timeout='100ms'");
@@ -49,6 +49,8 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   if(/^alubarna-0[1-5]$/.test(room.area))E.reanchorAlubarnaMobs(room.area,room.mobs,maps().navigation(room.mapId));
   if(/^marineford-0[1-6]$/.test(room.area))E.reanchorMarinefordMobs(room.area,room.mobs,maps().navigation(room.mapId));
    await refreshPartyLeader(c,candidate.party_id,roster,now);
+  const settings=(await c.query('SELECT * FROM mare_game.parties WHERE id=$1',[candidate.party_id])).rows[0];
+  room.targetPolicy=settings.target_policy??'varied';room.leaderId=settings.leader_id;
   const ids=roster.map(m=>m.character_id),battles=await readBattleRows(c,ids);
   const connected=roster.filter(m=>m.connected&&battles.get(m.character_id)?.simulation.partyInstanceId===room.id).map(m=>m.character_id);
   const inputs=await readCombatInputs(c,connected),worlds=await readWorlds(c,connected,new Date(now-Math.min(elapsed,1)*1000));
@@ -62,9 +64,13 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    const epoch=personal!.control_epoch,sameControl=Number(epoch)===Number(m.epoch);
    if(elapsed>2||!sameControl)resetBattleTiming(b,elapsed,sameControl,room.kind==='hunt');
    const inventory=input.inventory,build=input.talents.build;
-   actors.push({id:m.character_id,connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,territory:input.territory,skillBonus:input.territory.skillDamage,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
+   actors.push({id:m.character_id,role:m.role??'dps',connected:true,lastSeen:Math.min(now,new Date(m.activity_seen).getTime()),instanceId:room.id,b,state,f,w,inventory,wear:equipmentWear(inventory,m.character_id),hero:{...w.position,direction:w.direction},stats:f.stats,baseStats:f.baseStats,fruitId:f.fruitId,build,classId:f.classId,factionId:f.factionId,level:state.level,preferences:input.preferences,potions:inventory?.potions??0,manaPotions:inventory?.manaPotions??0,crewBenefits:input.crewBenefits,territory:input.territory,skillBonus:input.territory.skillDamage,potionHealingBonus:input.crewBenefits.doctor,manualPath:b.auto?[]:w.path.map((p:any)=>({...p})),manualSpeed:w.speed,manualStart:personal!.started_at.getTime(),epoch:Number(m.epoch)});
   }
-  if(!attached){await c.query('UPDATE mare_game.party_instances SET ended_at=$2 WHERE id=$1',[room.id,row.now]);await c.query('COMMIT');budget.commit();continue;}
+  if(!attached){
+   if(roster.length&&(room.kind==='hunt'||room.kind==='dungeon'&&room.mobs.some((m:any)=>m.alive))){room.suspended=true;await storeRoom(c,room);await c.query('UPDATE mare_game.party_instances SET tick_at=$2 WHERE id=$1',[room.id,row.now]);}
+   else await c.query('UPDATE mare_game.party_instances SET ended_at=$2 WHERE id=$1',[room.id,row.now]);
+   await c.query('COMMIT');budget.commit();continue;
+  }
   // The room owns the wounded monsters and their attack clocks.
   if(room.mobs.some((m:any)=>m.balanceVersion!==E.balanceVersion))
    E.upgradeBalance({mobs:room.mobs,area:room.area,rulesHash:E.previousBalanceHash});
@@ -73,7 +79,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
   const beforeActions=new Map(actors.map(a=>[a.id,a.b.seq]));
   const results=S.step(room,actors,{nav:maps().navigation(room.mapId),now,dt:elapsed>2?0:Math.min(1,elapsed),rng});
   for(const actor of actors)if(actor.inventory&&actor.wear.changed)await persistEquipmentWear(c,actor.id,actor.inventory,actor.b,actor.state.version,()=>inputs.get(actor.id)?.fighter(actor.b));
-  const rewards=new Map<string,bigint>(),victories:any[]=[];
+  const rewards=new Map<string,bigint>(),victories:any[]=[],loot=new Map<string,any[]>(),lootOwners=new Map<string,string>();
   const crewActivities:CrewActivity[]=[];
   const activityTime=new Date(now);
   for(const result of results)for(const k of result.kills){
@@ -84,6 +90,10 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    else{
     crewActivities.push(...crewHuntEvents(result.id,[k],activityTime));
     const ids=P.eligible(actors.map(a=>({...a,hp:a.b.hp,x:a.hero.x,y:a.hero.y})),{instanceId:room.id,x:k.monster.x,y:k.monster.y},now).map((a:any)=>a.id);
+    // The recipient must be alive, connected and near this exact kill in this
+    // instance. An unavailable choice falls back to the actual killer.
+    const owner=settings.loot_member_id&&ids.includes(settings.loot_member_id)?settings.loot_member_id:result.id;
+    lootOwners.set(k.id,owner);const received=loot.get(owner)??[];received.push(k);loot.set(owner,received);
     if(ids.length){
       const base=E.hunt.referenceXp(k.area,k.monster),shares=P.shares(base,ids,room.seq%ids.length);
       for(const id of ids){const actor=actors.find(a=>a.id===id),factor=E.hunt.mapXpMultiplier(k.area,actor.state.level),grant=crewCombatXp(Math.round(shares[id]*factor),actor.crewBenefits.command);
@@ -96,7 +106,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    }
   }
   for(const a of actors){
-   const result=results.find((r:any)=>r.id===a.id),requestId=a.requestId??randomUUID(),kills=room.kind==='hunt'?result.kills:[];
+   const result=results.find((r:any)=>r.id===a.id),requestId=a.requestId??randomUUID(),kills=room.kind==='hunt'?result.kills:[],received=loot.get(a.id)??[];
    let activityAdvanced=false;
    if(room.kind==='dungeon'&&a.b.dungeon&&a.b.missionEncounterCounted!==a.b.dungeon.record.runId&&foughtEncounter(a.b,beforeActions.get(a.id))){
     activityAdvanced=await recordActivity(c,a.id,'dungeon',a.b.dungeon.record.runId);a.b.missionEncounterCounted=a.b.dungeon.record.runId;
@@ -109,14 +119,15 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     E.cancel(a.b);
    }
    if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.manaPotionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
-   if(kills.length||rewards.has(a.id)||victory||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
-    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,kills.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
+   if(kills.length||received.length||rewards.has(a.id)||victory||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
+    const awarded=await awardWorldLoot(c,a.id,requestId,a.state,received.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,partyLootOverflow:!!settings.loot_member_id,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
     recordExpeditionRewards(a.b,awarded,requestId);
     if(kills.length){
      await recordContractKills(c,a.id,kills);
      await creditProfessionKills(c,a.id,kills,activityTime);
-     await recordDailyProgress(c,a.id,kills.map((k:any)=>({...k,berry:crewMonsterBerry(k.reward.gold,E.catalog.factions[a.factionId].gold,a.crewBenefits.navigator)})));
     }
+    const berry=(k:any)=>crewMonsterBerry(k.reward.gold,E.catalog.factions[a.factionId].gold,a.crewBenefits.navigator);
+    await recordDailyProgress(c,a.id,[...kills.map((k:any)=>({...k,berry:lootOwners.get(k.id)===a.id?berry(k):0})),...received.filter((k:any)=>!kills.some((own:any)=>own.id===k.id)).map((k:any)=>({id:k.id,area:k.area,reward:k.reward,berry:berry(k)}))]);
     if(a.state.version>=Number.MAX_SAFE_INTEGER)throw Error('state_version_exhausted');
      await advanceLevel(c,a.id,requestId,a.state);await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
     const after=await readCharacterState(c,a.id);if(after.level>a.state.level){const next=(await readCombatInputs(c,[a.id])).get(a.id)!.fighter(a.b);a.b.hp=next.maxHp;if(next.rulesetId==='original-character-v1')a.b.energy=next.stats.maxEnergy;}await observeServerAchievements(c,a.id,a.state,after,{kills:kills.length});

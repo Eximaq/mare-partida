@@ -1,4 +1,5 @@
 import type {PoolClient} from 'pg';
+import {createRequire} from 'node:module';
 import {originalItemSchema,type CharacterCommand,type CharacterState,type OriginalInventory,type OriginalItemInstance} from '@mare/shared';
 import {AuthFault} from '../auth/errors.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
@@ -8,6 +9,7 @@ import {readSwordCollection,routeSwordItems,storeSwordCollection} from './sword-
 
 const pageSize=40;
 const inventoryCapacity=getGameCatalog().capacity;
+const forge=createRequire(import.meta.url)('../../../../forge-system.js');
 const inboxDelivery="archived_at IS NULL AND (journal_update_id IS NULL OR jsonb_array_length(attachments)>0)";
 type Source='dungeon'|'event'|'system'|'market';
 type OfficialReward={
@@ -27,8 +29,8 @@ type LetterRow={
 function parseAttachments(characterId:string,value:unknown):OriginalItemInstance[]{
  const parsed=originalItemSchema.array().min(1).max(24).safeParse(value);
  if(!parsed.success)throw new AuthFault(503,'mail_attachment_invalid');
- const items=parsed.data;
  const defs=getGameCatalog().items;
+ const items:OriginalItemInstance[]=parsed.data.map(item=>forge.releasePearlBindings(item,defs));
  if(new Set(items.map(item=>item.id)).size!==items.length||items.some(item=>
   !defs[item.def] ||
   (item.binding==='character')!==(item.boundToCharacter===characterId) ||

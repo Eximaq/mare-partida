@@ -2,6 +2,7 @@
 // Authoritative shared PvE simulation. The caller owns database transactions,
 // membership, item consumption and rewards. No client payload can issue hits.
 const E=require('./world-battle.cjs'),R=require('./chronicles-rules.cjs');
+const Party=require('./party-battle.cjs');
 const Fruit=require('./fruit-runtime.cjs');
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const point=p=>({x:p.x,y:p.y});
@@ -177,8 +178,10 @@ function step(room,actors,{nav,now,dt,rng}){
   if(!active.length){pause(room,now);return [];}
   if(room.lastStepAt!==undefined&&now-room.lastStepAt>2000){pause(room,now);return [...results.values()];}
   const merge=(a,r)=>{const out=results.get(a.id);out.kills.push(...r.kills);out.potionsUsed+=r.potionsUsed;out.manaPotionsUsed+=r.manaPotionsUsed;out.talentSteals.push(...(r.talentSteals||[]));};
+  const partyMode=!!room.leaderId&&['varied','same','lowest_hp'].includes(room.targetPolicy);
   let statusOwner=null;
   const context=(a,clock,slice,incoming=[])=>({...a,nav,now:clock,dt:slice,rng,
+    ...(partyMode?{partyTactics:Party.tactics(a,active,{nav,now:clock})}:{}),
     potions:Math.max(0,(a.potions||0)-results.get(a.id).potionsUsed),manaPotions:Math.max(0,(a.manaPotions||0)-results.get(a.id).manaPotionsUsed),
     allies:active.filter(o=>o.id!==a.id&&o.b.hp>0).map(o=>({...o,stats:E.combatStats(o.b,o)})),
     shared:{actorId:a.id,owns:()=>a.id===statusOwner,
@@ -187,6 +190,7 @@ function step(room,actors,{nav,now,dt,rng}){
   let left=dt,clock=now-dt*1000;
   while(left>1e-9&&boss.alive&&boss.hp>0){
     const slice=Math.min(.05,left);left-=slice;clock+=slice*1000;
+    if(partyMode)Party.coordinateTargets(room,active,clock);
     statusOwner=active.find(v=>v.b.hp>0)?.id??null;
     for(const a of active){
       if(a.b.hp<=0)continue;

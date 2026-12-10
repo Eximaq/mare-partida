@@ -254,6 +254,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Party tactics and loot configuration keep the live encounter, equipment,
+ // health and pending impacts from this exact predecessor intact.
+ if(b.rulesHash==='f714d6ebd9c37b9767839c0c98268559a611824e888501282342bd7ca9ac3518'){b.rulesHash=rulesHash;return;}
  // Inventory limits and level-gated gear are derived from current owned items.
  // Resume main #507 without resetting live health, hunts or pending actions.
  if(b.rulesHash==='018214cd6b065b8c5f1a03111b3ed7ee18821c441ea8a53e6734d7affc1795aa'){b.rulesHash=rulesHash;return;}
@@ -530,7 +533,8 @@ function autoSkill(b,c,g,m){
  const candidates=catalog.classes[c.classId].skills.map((_,index)=>classSkill(c.classId,index,c)).map((s,index)=>({source:'class',index,meta:{shape:s.type==='area'?'circle':null,radius:125,minTargets:s.type==='area'&&!classBalance.isPvp(c)?2:1,hybrid:s.type==='heal'&&U.selected(g)==='eternalBlessing',kind:s.type==='heal'?'heal':s.type==='guard'?'protection':s.type==='blessing'?'buff':'damage',range:c.stats.range,active:['guard','blessing'].includes(s.type)?'classProtection':null},ready:b.cooldowns[index]<=0&&b.energy>=(U.selected(g)==='archmage'?0:(s.cost||0)*(1-(c.stats.energyEfficiency||0)))}));
  state.active.classProtection=b.guard>0||b.blessing>0;
  for(const s of fruits.A.activeSkills(f.id)){const cd=fruits.R.has(f.id)?fruits.R.cooldownKey(f.id,s.key,rt,time):fruits.A.cooldownKey(f.id,s.key),meta=Policy.fruitMeta(f.id,s.key);if(f.id==='akuma_ope_ope'&&s.key==='1'&&active.room)Object.assign(meta,{kind:'damage',active:null});const current=fruits.R.has(f.id)?fruits.R.skill(f.id,s.key,rt,time):s,free=f.id===globalThis.MareRankC.rules.mato.id&&s.key==='1'&&globalThis.MareRankC.marked(m,c.now)&&m?.matoCharges>0;candidates.push({source:'fruit',key:s.key,meta,ready:(free||(f.cooldowns[cd]||0)<=c.now)&&b.energy>=(free?0:current?.cost||0)});}
- for(const item of Policy.choose(candidates,state)){
+ const choices=Policy.choose(candidates,state);
+ for(const item of c.partyTactics?.skills?c.partyTactics.skills(choices,candidates,state):choices){
   if(item.source==='class'){if(skill(b,item.index,{...c,automatic:true,beginActionWear:()=>startWear(c)}))return true;}
   else if(fruits.cast(b,item.key,{...c,automatic:true,recordPose:pose=>event(b,'fruitPose',pose)})){resetBasicCadence(b);return true;}
  }
@@ -708,12 +712,13 @@ function step(b,c){
    }
   }
   if(b.auto&&b.hp>0&&b.area&&!fruitBusy){
-   if(!m){m=b.mobs.filter(m=>live(m)&&!(b.unreachableUntil?.[m.id]>now)).sort((a,z)=>distance(hero,a)-distance(hero,z))[0];b.targetId=m?.id??null;}
+   if(!m&&!c.partyTactics?.managedTargets){m=b.mobs.filter(m=>live(m)&&!(b.unreachableUntil?.[m.id]>now)).sort((a,z)=>distance(hero,a)-distance(hero,z))[0];b.targetId=m?.id??null;}
    const actionLocked=!!(b.pending||b.skillJob||b.fruit?.job||(b.actionLockUntil||0)>now);
    const warningDanger=(w,p)=>Array.isArray(w.shapes)?w.shapes.some(shape=>require('./chronicles-battle.cjs').contains(shape,p)):hunt.danger(w,p);
    const warnings=b.mobs.filter(live).map(m=>m.telegraph).filter(Boolean),danger=warnings.some(w=>warningDanger(w,hero));
    if(!actionLocked&&danger){let goal;for(const r of [90,170,240]){for(let i=0;i<16;i++){const a=i*Math.PI/8,p={x:hero.x+Math.cos(a)*r,y:hero.y+Math.sin(a)*r};if(nav.walkable(p.x,p.y)&&!warnings.some(w=>warningDanger(w,p))){goal=p;break;}}if(goal)break;}if(goal)move(hero,goal,stats.huntSpeed,dt,nav);}
-   else if(m&&!actionLocked&&(distance(hero,m)>stats.range-8||!clear(hero,m))){
+   else if(!actionLocked&&c.partyTactics?.supportGoal&&!(b.weeklyFrozenUntil>now))move(hero,c.partyTactics.supportGoal,stats.huntSpeed,dt,nav);
+   else if(m&&!actionLocked&&(distance(hero,m)>(c.partyTactics?.approachDistance?.(stats,m)??stats.range-8)||!clear(hero,m))){
     if(b.autoRoute?.target!==m.id||distance(b.autoRoute.goal,m)>20||!b.autoRoute.path.length)b.autoRoute={target:m.id,goal:{x:m.x,y:m.y},path:nav.path(hero,m)};
     const {path}=b.autoRoute,previous={x:hero.x,y:hero.y};
     if(path.length&&!(b.weeklyFrozenUntil>now))nav.follow(hero,path,stats.huntSpeed,dt);
@@ -721,8 +726,8 @@ function step(b,c){
     if(hero.moving)face(hero,{x:hero.x*2-previous.x,y:hero.y*2-previous.y});
     else{b.autoRoute=null;b.unreachableUntil??={};for(const id of Object.keys(b.unreachableUntil))if(b.unreachableUntil[id]<=now)delete b.unreachableUntil[id];b.unreachableUntil[m.id]=now+5000;b.targetId=null;m=null;}
    }
-   else if(m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<classBalance.kiteDistance(stats,m,c)){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
-   if(m&&!actionLocked&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){
+   else if(m&&!actionLocked&&!b.fruit?.transformed&&['gunner','strategist','healer'].includes(classId)&&distance(hero,m)>0&&distance(hero,m)<(c.partyTactics?.kiteDistance?.(stats,m,classBalance.kiteDistance(stats,m,c))??classBalance.kiteDistance(stats,m,c))){const d=distance(hero,m),goal={x:hero.x+(hero.x-m.x)/d*stats.huntSpeed*dt,y:hero.y+(hero.y-m.y)/d*stats.huntSpeed*dt};if(nav.walkable(goal.x,goal.y)&&clear(goal,m))move(hero,goal,stats.huntSpeed,dt,nav);}
+   if(m&&!actionLocked&&!c.partyTactics?.holdDamage&&b.attackClock<=0&&now>=(b.nextBasicAt??0)&&distance(hero,m)<=stats.range&&clear(hero,m)){
     const duration=attributes.basicAttackInterval(stats.speed),pvp=classBalance.isPvp(c),readyAt=b.pvpBasicCadence?.readyAt;
     // Preserve at most the last substep's remainder for uninterrupted PvP
     // basics. nextBasicAt still enforces 500 ms between actual starts.

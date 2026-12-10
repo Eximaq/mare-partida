@@ -5,9 +5,11 @@ import {getGameCatalog} from '../gameplay/catalog.js';
 const {items}=getGameCatalog();
 const batch=createRequire(import.meta.url)('../../../../inventory-batch.js');
 const prison=createRequire(import.meta.url)('../../../../prison-system.js');
+const forge=createRequire(import.meta.url)('../../../../forge-system.js');
 
 export function itemTradeRestriction(item:OriginalItemInstance):'locked'|'bound'|null{
   if(item.locked)return 'locked';
+  item=forge.releasePearlBindings(item,items);
   const definition=items[item.def];
   if(!definition||definition.kind==='xp-boost'||definition.tradable===false||item.binding||item.boundToCharacter||item.socketBindings?.some(Boolean)||prison.isPrisonReward(item,items))return 'bound';
   return null;

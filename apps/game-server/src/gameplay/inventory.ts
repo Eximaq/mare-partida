@@ -38,7 +38,7 @@ const random = () => randomInt(0, 0x100000000) / 0x100000000;
 const maxGold = 9223372036854775807n;
 export const isOriginalAction = (action: string) =>
   originalActionSchema.options.includes(action as any);
-export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
+export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;partyLootOverflow?:boolean;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
  const roll=passives.rng??(()=>randomInt(0,0x100000000)/0x100000000),random=()=>{const r=roll();if(!Number.isFinite(r)||r<0||r>=1)throw new RangeError('Invalid loot RNG');return r;};
  const before=await readOriginalInventory(client,id);if(!before)throw new AuthFault(409,'original_inventory_required');
  const after=structuredClone(before),identity=(await client.query('SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1',[id])).rows[0];
@@ -73,7 +73,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  }
  for(const k of kills){
   const r=k.reward,earned=effectiveXp(BigInt(Math.round(r.xp*(1+(territory?.combatXp??0)))),boosts);xp+=earned;xpBySpawn.set(k.id,earned);
-  if(after.inventory.length<catalog.capacity||automateLoot){
+  if(after.inventory.length<catalog.capacity||automateLoot||passives.partyLootOverflow){
    const plan=forge.normalLoot(defs,state.level,battle.hunt.get(k.area),random,k.monster,dropMultiplier);
    if(plan){
     const item=make(plan.def,plan.level,plan.rarity,battle.hunt.get(k.area).name);item.generation.source='map:'+k.area;
@@ -85,6 +85,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
      automatedLoot.push({spawnId:k.id,itemId:item.id,def:item.def,level:item.level,rarity:item.rarity,potential:item.potential,
       action:sell?'sell':'dismantle',gold:decision.gold,materials:decision.materials});
     }else if(after.inventory.length<catalog.capacity)after.inventory.unshift(item);
+    else if(passives.partyLootOverflow)await sendOfficialMail(client,id,{source:'event',sourceId:k.id,rewardId:'party-equipment',title:'Equipamento da Party',message:'A mochila estava cheia. O equipamento recebido pelo loot da Party está no Correio.',makeAttachments:()=>[item]});
    }
   }
   const fragmentRank=forge.rollMapFragment(k.monster,random,dropMultiplier);
@@ -98,7 +99,7 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
    });
   }
   if(random()<Math.min(1,r.potionChance*lootMultiplier*dropMultiplier))after.potions=Math.min(1000000000,after.potions+r.potions);
-  if(require('../../../../haki-system.js').drop({...k.monster,source:k.monster.source??'world'},random,dropMultiplier)){const def=defs.findIndex(d=>d.kind==='haki-book');if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');const item=make(def,1,'epic',battle.hunt.get(k.area).name);const packed=await compactInventoryStacks(client,id,[...after.inventory,item]);if(packed.length<=catalog.capacity)after.inventory=packed;}
+  if(require('../../../../haki-system.js').drop({...k.monster,source:k.monster.source??'world'},random,dropMultiplier)){const def=defs.findIndex(d=>d.kind==='haki-book');if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');const item=make(def,1,'epic',battle.hunt.get(k.area).name);const packed=await compactInventoryStacks(client,id,[...after.inventory,item]);if(packed.length<=catalog.capacity)after.inventory=packed;else if(passives.partyLootOverflow)await sendOfficialMail(client,id,{source:'event',sourceId:k.id,rewardId:'party-haki-book',title:'Livro de Haki da Party',message:'A mochila estava cheia. O Livro de Haki recebido pelo loot da Party está no Correio.',makeAttachments:()=>[item]});}
   const poneglyphDef=require('../../../../chronicles-rules.cjs').rollPoneglyph({area:k.area,source:k.monster.source??'world',dropMultiplier},random);
   if(poneglyphDef!==null){
    const item:OriginalItemInstance={id:randomUUID(),def:poneglyphDef,level:1,plus:0,locked:false,rarity:'legendary',obtainedAt:Date.now(),qty:1,origin:'Caçada · '+battle.hunt.get(k.area).name};
