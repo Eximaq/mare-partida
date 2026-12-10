@@ -66,7 +66,7 @@ function fixture({present=true,state='ready',mapId='sabaody-01'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(present)box.MareSabaodyLiving=renderer;
-  vm.createContext(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
+  require('./helpers/game-render-context.cjs')(box);vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{
     MareLateArchipelago:{worlds:late,has:id=>Object.hasOwn(late,id),prepare:id=>requests.push('late-map:'+id)},
     MareSpriteCombatV2:{preload:type=>requests.push('monster:'+type)},
@@ -80,7 +80,7 @@ function fixture({present=true,state='ready',mapId='sabaody-01'}={}){
 }
 function foregroundFixture(f){
   const b=f.box;b.scene='lobby';
-  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
   b.sharedLobbyPlayers=()=>[];b.ambientWeather={draw(){}};
   b.camera.begin=c=>{c.save();c.translate(3,4);};
 }

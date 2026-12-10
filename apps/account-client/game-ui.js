@@ -35,7 +35,8 @@
   // Cosmetic correction only. Commands/collisions keep using worldPosition directly.
   // Manual correction is short; sampled combat spans its observed update cadence.
   // Neither mode extends the approved path or extrapolates unseen combat positions.
-  function createWorldPresentation({walk=false,route}={}) {
+  function createWorldPresentation({walk=false,route,predict=false}={}) {
+    if(walk&&predict&&typeof route==='function')return createPredictedWalkingPresentation(route);
     if(walk)return createWalkingPresentation(route);
     let snapshot=null,received=0,offset={x:0,y:0},duration=200;
     function sample(now){
@@ -94,6 +95,96 @@
         buffered:buffered&&!next.path.length,duration:Math.max(250,Math.min(1250,now-received+100))};
       snapshot=next;received=now;return snap;
     }};
+  }
+  // The local arena actor may display a short, collision-routed response while
+  // its input is in flight. This owns no game state and never posts a position.
+  // Peers and ordinary walking keep the confirmed-only presentation above.
+  function createPredictedWalkingPresentation(route){
+    let confirmed=createWalkingPresentation(route),snapshot=null,prediction=null,correction=null;
+    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),horizon=300;
+    function correct(from,now,speed){
+      const target=confirmed.sample(now);
+      correction=from&&target&&distance(from,target)>.05?{position:{...from},offset:{x:from.x-target.x,y:from.y-target.y},started:now,last:now,speed}:null;
+    }
+    function sample(now){
+      if(!snapshot)return null;
+      if(prediction){
+        confirmed.sample(now);
+        const pose=worldPosition(prediction.world,Math.max(0,Math.min(horizon,now-prediction.started)));
+        if(now<prediction.started+horizon)return pose;
+        const speed=prediction.speed;prediction=null;correct(pose,now,speed);
+      }
+      const target=confirmed.sample(now);if(!correction)return target;
+      const c=correction,dt=Math.max(0,Math.min(100,now-c.last));c.last=Math.max(c.last,now);
+      const weight=Math.max(0,1-(now-c.started)/120),goal={x:target.x+c.offset.x*weight,y:target.y+c.offset.y*weight};
+      const points=distance(c.position,goal)<1e-8?[]:route(c.position,goal);
+      // A correction cannot draw a straight shortcut across a wall. Route it
+      // through the same map and cap its cosmetic catch-up to twice walk speed.
+      let budget=Math.max(1,c.speed,snapshot.speed||0)*2*dt/1000,moved=0;
+      for(const point of points){
+        const dx=point.x-c.position.x,dy=point.y-c.position.y,d=Math.hypot(dx,dy);if(d<1e-8)continue;
+        const step=Math.min(d,budget);c.position.x+=dx/d*step;c.position.y+=dy/d*step;budget-=step;moved+=step;
+        if(step>0)c.position.direction=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'back':'front');
+        if(step<d||budget<=0)break;
+      }
+      if(weight===0&&(!points.length||distance(c.position,target)<.01)){correction=null;return target;}
+      return {...c.position,moving:moved>1e-8};
+    }
+    return {
+      sample,
+      update(next,now,options={}){
+        const previous=sample(now),reset=!snapshot||snapshot.mapId!==next.mapId||options.reset||options.blocked;
+        const accepted=prediction?.accepted,speed=prediction?.speed||correction?.speed||next.speed||1;
+        const effective=options.blocked?{...next,path:[],speed:0,motionUntil:next.serverNow}:next;
+        const changed=confirmed.update(effective,now,{...options,reset:!!reset});
+        const elapsed=snapshot?Math.max(0,Math.min(.5,(Date.parse(next.serverNow)-Date.parse(snapshot.serverNow))/1000)):0;
+        const relocated=previous&&snapshot&&(distance(snapshot.position,next.position)>Math.max(speed,snapshot.speed||0,next.speed||0)*elapsed+32||
+          distance(previous,next.position)>.01&&!route(previous,next.position).length);
+        snapshot=next;
+        // A same-room teleport/knockback owns the display immediately. Small
+        // stopped snapshots can still belong to an older unacknowledged input.
+        if(reset||relocated){if(relocated&&!reset)confirmed.update(effective,now,{...options,reset:true});prediction=null;correction=null;return true;}
+        if(accepted){
+          prediction=null;
+          // Use the new confirmed point as the reconciliation target, rather
+          // than the older walking bridge that existed before the command.
+          confirmed=createWalkingPresentation(route);confirmed.update(effective,now);
+          correct(previous,now,speed);
+        }else if(correction)correct(previous,now,speed);
+        return prediction||correction?false:changed;
+      },
+      predict(point,now,{token,speed,blocked=false,stopRange=0}={}){
+        if(blocked){prediction=null;correction=null;return false;}
+        if(!snapshot||token==null||!Number.isFinite(speed)||speed<=0||!Number.isFinite(now))return false;
+        const origin=sample(now);if(!origin)return false;
+        if(point&&(!Number.isFinite(point.x)||!Number.isFinite(point.y)))return false;
+        let points=point?route(origin,point):[];
+        if(point&&!points.length)return false;
+        if(Number.isFinite(stopRange)&&stopRange>0){
+          let from=origin,total=0;for(const next of points){total+=distance(from,next);from=next;}
+          let remaining=Math.max(0,total-stopRange);const clipped=[];from=origin;
+          for(const next of points){
+            const length=distance(from,next);if(remaining<=0)break;
+            if(length>remaining){clipped.push({x:from.x+(next.x-from.x)*remaining/length,y:from.y+(next.y-from.y)*remaining/length});break;}
+            clipped.push(next);remaining-=length;from=next;
+          }
+          points=clipped;
+        }
+        prediction={token,started:now,speed,accepted:false,world:{mapId:snapshot.mapId,position:{x:origin.x,y:origin.y},
+          path:points.map(p=>({x:p.x,y:p.y})),speed:point?speed:0,direction:origin.direction,
+          serverNow:'1970-01-01T00:00:00.000Z',motionUntil:'1970-01-01T00:00:00.300Z'}};
+        correction=null;return true;
+      },
+      settlePrediction(token,now,{accepted=false}={}){
+        if(!prediction||prediction.token!==token)return false;
+        if(accepted){prediction.accepted=true;return true;}
+        const pose=sample(now),speed=prediction?.speed||snapshot.speed||1;prediction=null;correct(pose,now,speed);return true;
+      },
+      cancelPrediction(now){
+        if(!prediction)return;
+        const pose=sample(now),speed=prediction?.speed||snapshot.speed||1;prediction=null;correct(pose,now,speed);
+      }
+    };
   }
   function attackVisualTiming(event,serverNow,fallbackDuration){
     const duration=Number.isFinite(event.duration)&&event.duration>0?event.duration:fallbackDuration;
@@ -449,6 +540,14 @@
     };
   }
   function derived(base, data) {
+    const duel=data.online.duel,valley=data.online.godValley,battle=data.online.battle;
+    if(battle?.duelInstanceId&&duel?.arena?.id===battle.duelInstanceId&&duel.self?.id===data.character.id&&duel.self.stats){
+      const stats=duel.self.stats;return {...base,...structuredClone(stats),magicDefense:stats.defense};
+    }
+    if(battle?.godValleyInstanceId&&valley?.arena?.id===battle.godValleyInstanceId&&valley.self?.id===data.character.id&&valley.self.stats){
+      // Arena frames include live buffs and the PvP scale exactly once.
+      const stats=valley.self.stats;return {...base,...structuredClone(stats),magicDefense:stats.defense};
+    }
     const f = !data.online.battle&&['active','won','lost'].includes(data.online.combat?.status)?data.online.combat.fighter??data.online.combatPreview:data.online.combatPreview;
     if(f.rulesetId==='original-character-v1'){
       const condition=data.online.battle?.equipmentCondition;
@@ -1051,6 +1150,11 @@
     let flight=null,visibilityPending=false,disposed=false;
     let lastRead=-Infinity,lastFull=-Infinity,lastRenew=now();
     const hunting=()=>Boolean(client.data?.online.battle?.area);
+    const realtime=()=>{
+      const online=client.data?.online,battle=online?.battle,duel=online?.duel?.arena,valley=online?.godValley;
+      return !!(client.controlled&&battle&&((battle.duelInstanceId&&duel?.id===battle.duelInstanceId&&duel.phase==='active')
+        ||(battle.godValleyInstanceId&&valley?.arena?.id===battle.godValleyInstanceId&&valley.event?.status==='active')));
+    };
     async function refresh(transition){
       const at=now(),background=hidden();
       if(background){
@@ -1072,16 +1176,19 @@
         lastRenew=at;
         await client.renew(false);
       }
-      const period=client.data?.online.battle&&client.controlled?750:3000;
+      const pvp=realtime(),period=pvp?100:client.data?.online.battle&&client.controlled?750:3000;
       if(at-lastRead<period)return;
       lastRead=at;
-      const full=at-lastFull>=(client.data?.online.sync?.protocol===2&&hunting()?10000:3000)||!client.readFrame;
+      // Active arenas use frames; their reader already escalates to full state
+      // when a server version/reset changes. Periodic inventory reads must not
+      // interrupt the short movement lease or contend with combat commands.
+      const full=!client.available||!client.readFrame||!pvp&&at-lastFull>=(client.data?.online.sync?.protocol===2&&hunting()?10000:3000);
       if(full)lastFull=at;
       await (full?client.read(true):client.readFrame());
     }
     function run(){
       if(disposed||flight)return flight;
-      if(client.busy&&!hidden())return;
+      if(client.busy&&!hidden()&&!realtime())return;
       flight=(async()=>{
         do{
           const transition=visibilityPending;
@@ -1091,7 +1198,7 @@
       })().finally(()=>{flight=null;});
       return flight;
     }
-    return {poll:run,visibilityChanged(){visibilityPending=true;return run();},dispose(){disposed=true;}};
+    return {poll:run,interval:()=>realtime()?50:250,visibilityChanged(){visibilityPending=true;return run();},dispose(){disposed=true;}};
   }
 
   function mount(client, hooks) {
@@ -1180,7 +1287,7 @@
       client.busy ||
       !!client.pending;
     const message = (e) => {
-      const next=errors[e.code]||(!client.available?"Conexão interrompida. Aguardando reconexão.":"Não foi possível concluir a ação. Tente novamente.");
+      const next=errors[e.code]||root.GameDuel?.errors?.[e.code]||(!client.available?"Conexão interrompida. Aguardando reconexão.":"Não foi possível concluir a ação. Tente novamente.");
       if(next!==error)hooks.message(next);
       error=next;
       render();
@@ -1400,7 +1507,7 @@
       poll=setTimeout(()=>{
         void refresh.poll();
         scheduleRefresh();
-      },document.hidden?30000:250);
+      },document.hidden?30000:refresh.interval());
     }
     scheduleRefresh();
     const resumePresence=()=>{

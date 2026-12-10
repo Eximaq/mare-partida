@@ -1,4 +1,5 @@
 'use strict';
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -55,7 +56,7 @@ function fixture({harbor=true,mapId='lobby'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(harbor)box.MareLobbyHarbor=renderer;
-  vm.createContext(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld'].map(name=>entry(name)).join('\n')+'\n'+entry('drawLobbyHarborSilhouette',true),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,props,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
@@ -108,7 +109,7 @@ test('an invisible or respawning local hero does not acquire a scenery silhouett
 
 test('harbor foreground uses world coordinates before camera restore and stays scoped to the lobby',()=>{
   const f=fixture(),b=f.box;
-  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
   b.sharedLobbyPlayers=()=>[];b.MareSkypiea={has:()=>false};b.ambientWeather={draw(){}};
   b.camera.begin=c=>{c.save();c.translate(3,4);};
   b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255]);

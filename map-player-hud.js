@@ -105,6 +105,18 @@
     const nameY=y-(hasLevel?14:0);
     const label=identity.crewTag?'['+identity.crewTag+'] '+name:name;
     context.save();
+    if(identity.targeted&&resources?.hp>0){
+      // One static Canvas path, above the entire label stack. No sprite, blur,
+      // timer, network resource or animated effect is needed for selection.
+      const targetY=nameY-(identity.title?43:26);
+      context.beginPath();context.arc(center,targetY,6,0,Math.PI*2);
+      context.moveTo(center-10,targetY);context.lineTo(center-4,targetY);
+      context.moveTo(center+4,targetY);context.lineTo(center+10,targetY);
+      context.moveTo(center,targetY-10);context.lineTo(center,targetY-4);
+      context.moveTo(center,targetY+4);context.lineTo(center,targetY+10);
+      context.lineWidth=4;context.strokeStyle='#081219';context.stroke();
+      context.lineWidth=2;context.strokeStyle='#ff4d5b';context.stroke();
+    }
     if(identity.title){
       context.save();
       if(identity.goldenTitle){context.shadowColor='#ffb329';context.shadowBlur=8;}

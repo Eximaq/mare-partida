@@ -7,7 +7,7 @@ const MareHierarchyUI=(()=>{
  const emblem=f=>`<img src="assets/ui/faction-emblems/${f}.png" alt="" class="hierarchy-official" width="32" height="32" loading="lazy">`;
  function insignia(f,t,extra=''){const a=MareHierarchy.art(f,t);return `<span class="rank-insignia ${extra}" data-rank-art="${f}:${t}" style="--rank-sheet:url('${a.sheet}');--rank-x:${a.x}%;--rank-y:${a.y}%" aria-hidden="true"></span>`;}
  function plate(f,t){const a=MareHierarchy.art(f,t);return `<div class="hierarchy-title-plate" data-faction="${f}" style="--rank-plaque:url('${a.plaque}')">${insignia(f,t)}<strong>${esc(MareHierarchy.title(f,t))}</strong></div>`;}
- function portrait(p){if(p.id&&p.appearance96)return globalThis.MareSocialUI?.portrait(p,'hierarchy')||'';const v=String(p.portrait||'');return /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.length<=50000?`<img src="${esc(v)}" alt="Retrato de ${esc(p.name)}" loading="lazy">`:`<span class="hierarchy-portrait-empty" title="Retrato ainda não sincronizado" aria-label="Retrato ainda não sincronizado">${emblem(Object.hasOwn(factions,p.faction)?p.faction:'pirate')}</span>`;}
+ function portrait(p){const player={...p,id:p.id||p.player_id},menu=globalThis.MareSocialUI?.playerMenuAttributes?.(player)||'';if(player.id&&p.appearance96)return globalThis.MareSocialUI?.portrait(player,'hierarchy')||'';const v=String(p.portrait||'');return /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.length<=50000?`<img src="${esc(v)}" alt="Retrato de ${esc(p.name)}" loading="lazy"${menu}>`:`<span class="hierarchy-portrait-empty"${menu} title="Retrato ainda não sincronizado">${emblem(Object.hasOwn(factions,p.faction)?p.faction:'pirate')}</span>`;}
  function row(player,index,self){
   const {name,crew,faction,tier,class_id,level,power}=player;
   const identity=globalThis.MareCrewUI?.identity(crew,name)??esc(name);
@@ -17,7 +17,7 @@ const MareHierarchyUI=(()=>{
    <div class="hierarchy-portrait">${portrait(player)}</div>
    <div class="hierarchy-row-copy">
     <div class="hierarchy-row-heading">
-     <strong class="hierarchy-row-name">${identity}</strong>
+     <strong class="hierarchy-row-name"${globalThis.MareSocialUI?.playerMenuAttributes?.(player)||''}>${identity}</strong>
      <b class="hierarchy-row-title">${esc(MareHierarchy.title(faction,tier))}</b>
     </div>
     <div class="hierarchy-row-details">

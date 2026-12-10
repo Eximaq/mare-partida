@@ -1,24 +1,39 @@
 name: Liga do Coliseu — regras, servidor e HUD
 on:
   pull_request:
-    branches: [main]
+    branches: [main, fix/pvp-base-pr488]
     types: [opened, synchronize, reopened, labeled]
     paths:
       - 'coliseu*'
+      - 'duel*'
+      - 'social-ui.js'
+      - 'hierarchy-ui.js'
+      - 'party-ui.js'
+      - 'paper-doll-96-lobby.js'
+      - 'map-player-hud.js'
       - 'dressrosa-colosseum*'
       - 'assets/dressrosa-colosseum/**'
       - 'assets/ui/coliseu/**'
       - 'assets/ui/pvp-results/**'
       - 'pvp-result*'
       - 'god-valley-war-ui.js'
+      - 'god-valley-war-combat.cjs'
+      - 'apps/game-server/src/characters/god-valley.ts'
       - 'kingdom-war-ui.js'
       - 'kingdom-war-combat.cjs'
       - 'world-battle.cjs'
       - 'apps/game-server/src/characters/coliseu*.ts'
+      - 'apps/game-server/src/characters/duel.ts'
+      - 'apps/game-server/src/characters/chronicles.ts'
+      - 'apps/game-server/src/db/migrations.ts'
+      - 'apps/game-server/src/simulation-worker.ts'
+      - 'apps/game-server/src/simulation-pool.ts'
+      - 'apps/game-server/src/tick-lane.ts'
       - 'apps/game-server/src/characters/battle.ts'
       - 'apps/game-server/src/characters/commands.ts'
       - 'apps/game-server/src/auth/**'
       - 'apps/game-server/migrations/*coliseu*.sql'
+      - 'apps/game-server/migrations/*duels*.sql'
       - 'packages/shared/src/**'
       - 'apps/account-client/game-session.js'
       - 'apps/account-client/game-ui.js'
@@ -26,6 +41,16 @@ on:
       - 'index.html'
       - 'ui-preview.html'
       - 'tests/*coliseu*'
+      - 'tests/*duel*'
+      - 'tests/*god-valley*'
+      - 'tests/pvp-runtime-continuity.test.cjs'
+      - 'tests/pvp-session-latency.test.cjs'
+      - 'tests/pvp-movement-prediction.test.cjs'
+      - 'tests/pvp-target*'
+      - 'tests/player-portrait*'
+      - 'tests/helpers/game-pvp-context.cjs'
+      - 'tests/helpers/game-render-context.cjs'
+      - 'tests/secondary-projectile-events.test.cjs'
       - 'tests/pvp-result*'
       - 'tests/pvp-damage-scale.test.cjs'
       - 'tests/published-module-order.test.cjs'
@@ -34,8 +59,16 @@ on:
       - 'tests/fixtures/*coliseu*'
       - 'tests/fixtures/*dressrosa*'
       - 'tests/foundation/coliseu*'
+      - 'tests/foundation/duel*'
+      - 'tests/foundation/god-valley-movement.test.mts'
+      - 'tests/foundation/pvp-command-budget.test.mts'
+      - 'tests/foundation/pvp-worker-latency.test.mts'
       - 'tests/foundation/docker-context.test.mts'
       - 'tests/integration/server-coliseu*'
+      - 'tests/integration/server-duel*'
+      - 'tests/integration/server-god-valley*'
+      - 'tests/integration/server-pvp-worker-latency.test.mts'
+      - 'tests/integration/server-chronicles*'
       - 'tools/build_pages.py'
       - 'tools/optimize_web_assets.cjs'
       - 'tools/game_loading_catalog.py'
@@ -68,6 +101,13 @@ jobs:
       TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - name: Conferir revisão dos recursos do personagem
+        run: |
+          python3 - <<'PY'
+          from tools.player96_release import expected_release, verify_release
+          print('Revisão esperada:', expected_release()['assetRevision'], flush=True)
+          verify_release()
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -78,12 +118,23 @@ jobs:
       - name: Pareamento, combate automático e contratos de publicação
         run: |
           node --test tests/coliseu-rules.test.cjs tests/coliseu-hall.test.cjs tests/coliseu-hall-ui.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
+          node --test tests/coliseu-tactics.test.cjs tests/pvp-runtime-continuity.test.cjs
+          node --test tests/duel-combat.test.cjs tests/duel-client.test.cjs tests/duel-peer-combat.test.cjs tests/duel-movement-client.test.cjs tests/duel-motion.test.cjs tests/secondary-projectile-events.test.cjs
+          node --test tests/god-valley-client-combat.test.cjs tests/god-valley-client-peers.test.cjs tests/god-valley-pvp-hooks.test.cjs tests/god-valley-visual-frame.test.cjs
           node --test tests/pvp-result-events.test.cjs tests/pvp-result-assets.test.cjs
           node --test tests/published-module-order.test.cjs
           node --test tests/dressrosa-colosseum-layout.test.cjs tests/dressrosa-colosseum-loader.test.cjs tests/dressrosa-colosseum-loading-catalog.test.cjs tests/dressrosa-colosseum-world.test.cjs tests/world-ambient-motion.test.cjs
           node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/docker-context.test.mts
+          node --import tsx --test tests/foundation/duel-protocol.test.mts tests/foundation/duel-migrations.test.mts tests/foundation/duel-chronicles-exclusion.test.mts
+          node --import tsx --test tests/foundation/god-valley-movement.test.mts
+          node --import tsx --test tests/foundation/pvp-command-budget.test.mts
+      - name: Resposta de comandos, movimento e workers PvP
+        run: |
+          node --test tests/pvp-session-latency.test.cjs tests/pvp-movement-prediction.test.cjs
+          node --test tests/pvp-target-hud.test.cjs
+          node --import tsx --test tests/foundation/pvp-worker-latency.test.mts
       - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
-        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-coliseu-hall.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-coliseu-hall.test.mts tests/integration/server-duel.test.mts tests/integration/server-god-valley.test.mts tests/integration/server-chronicles.test.mts tests/integration/server-pvp-worker-latency.test.mts
       - name: Pacote publicado e carregamento sob demanda
         run: |
           python3 tools/build_pages.py
@@ -106,6 +157,12 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/coliseu-ui-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node tests/coliseu-ui-browser.cjs
+      - name: Menu dos retratos e duelo manual na HUD real
+        run: |
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/duel-ui-evidence" node tests/player-portrait-menu-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/duel-controls-evidence" node tests/duel-direct-controls-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" MARE_QA_DIR="$RUNNER_TEMP/pvp-target-evidence" node tests/pvp-target-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" DUEL_DIST=1 MARE_QA_DIR="$RUNNER_TEMP/duel-game-evidence" node --import tsx tests/duel-game-browser.cjs
       - name: Resultados PvP, repetição e controle do modal
         run: |
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node --test tests/pvp-result.dom.cjs tests/pvp-result-hooks.dom.cjs
@@ -122,6 +179,9 @@ jobs:
             ${{ runner.temp }}/coliseu-fruit-evidence/
             ${{ runner.temp }}/coliseu-flow-evidence/
             ${{ runner.temp }}/coliseu-ui-evidence/
+            ${{ runner.temp }}/duel-ui-evidence/
+            ${{ runner.temp }}/duel-controls-evidence/
+            ${{ runner.temp }}/duel-game-evidence/
             ${{ runner.temp }}/pvp-result-evidence/
           if-no-files-found: warn
           retention-days: 3
