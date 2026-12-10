@@ -23,7 +23,7 @@ import {attributeAllocationSchema,attributeSnapshotSchema,attributeBuildProfileS
 
 import {coliseuPayloadSchema,coliseuReceiptSchema} from './coliseu.js';
 import {dailyLoginSnapshotSchema} from './daily-login.js';
-import {professionDailyActions,professionDailyFinishSchema,professionDailySnapshotSchema} from './profession-daily.js';
+import {professionDailyActions,professionDailyStepSchema,professionDailyFinishSchema,professionDailySnapshotSchema} from './profession-daily.js';
 const commandEnvelope = {
   requestId: z.uuid(),
   expectedVersion: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
@@ -53,6 +53,7 @@ const warPayload=z.strictObject({
 export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('chronicles.execute'),payload:chroniclesPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.start'),payload:z.strictObject({})}),
+ z.strictObject({...commandEnvelope,action:z.literal('profession.daily.step'),payload:professionDailyStepSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.finish'),payload:professionDailyFinishSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('dailyLogin.claim'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('coliseu.execute'),payload:coliseuPayloadSchema}),

@@ -69,8 +69,10 @@
       return ['leave','return'].includes(p.op)&&keys==='op';
     }
     if(action==='profession.daily.start')return keys==='';
-    if(action==='profession.daily.finish')return keys==='actions,attemptId'&&socialId(p.attemptId)
-      &&Array.isArray(p.actions)&&p.actions.length>=1&&p.actions.length<=256&&p.actions.every(validProfessionDailyAction);
+    if(action==='profession.daily.step')return keys==='action,attemptId,sequence'&&socialId(p.attemptId)
+      &&Number.isInteger(p.sequence)&&p.sequence>=0&&p.sequence<256&&validProfessionDailyAction(p.action);
+    if(action==='profession.daily.finish')return socialId(p.attemptId)&&(keys==='attemptId'||keys==='actions,attemptId'
+      &&Array.isArray(p.actions)&&p.actions.length>=1&&p.actions.length<=256&&p.actions.every(validProfessionDailyAction));
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
     if(action==='coliseu.execute'){
       if(p.op==='challenge')return keys==='hallId,op,opponentId'&&socialId(p.hallId)&&socialId(p.opponentId);
