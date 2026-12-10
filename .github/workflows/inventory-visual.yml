@@ -31,6 +31,7 @@ on:
       - 'market-online-ui.css'
       - 'market-secondary.css'
       - 'tests/market-operations-browser.cjs'
+      - 'tests/rebrand-social-layout-browser.cjs'
       - 'tests/helpers/market-operations-fixture.js'
       - 'rebrand-social.css'
       - 'hierarchy-ui.js'
@@ -156,6 +157,7 @@ jobs:
         run: |
           export CHROME_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/market-operations-browser.cjs
+          MARE_QA_DIR=/tmp/mare-inventory-visual/market-layout node tests/rebrand-social-layout-browser.cjs
       - name: Mercado, coleções, hierarquia e bônus de conjuntos
         env:
           NODE_PATH: /tmp/mare-inventory-node/node_modules
