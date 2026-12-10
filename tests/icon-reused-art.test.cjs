@@ -38,10 +38,10 @@ function publishedRankSEntries() {
     /<script\b[^>]*\bsrc=["'](?:[^"']*\/)?rank-s-system\.js(?:[?#][^"']*)?["']/i.test(source(entry))).sort();
 }
 
-const classFiles = ['character-catalog.js', 'ultimate-system.js', 'talent-system.js', 'talent-ui.js', 'item-art.js'];
+const classFiles = ['character-catalog.js', 'ultimate-system.js', 'talent-system.js', 'talent-ui.js', 'item-art-data.js', 'item-art.js'];
 const classes = loadBrowser(classFiles).context;
 const starterArt = {sword: '0', brawler: '2', gunner: '4', rogue: '12', cyborg: '14', strategist: '16', healer: '31'};
-const expectedClassArt = id => 'assets/ui/items-hd/' + starterArt[id] + '.png?v=20261031-refine';
+const expectedClassArt = id => 'assets/ui/items-approved/item-' + starterArt[id] + '.png';
 
 for (const id of Object.keys(starterArt)) {
   test('classe ' + id + ': o cabeçalho de talentos usa a arte própria da classe', () => {
@@ -106,6 +106,7 @@ const fruitFiles = [
   "akuma-system.js",
   "haki-progression.js",
   "haki-system.js",
+  "item-art-data.js",
   "item-art.js"
 ];
 let originalRankSkills;
@@ -118,7 +119,7 @@ const fruits = loadBrowser(fruitFiles, (file, context) => {
   }
 }).context;
 const previewFruits = loadBrowser(fruitFiles, undefined, 'ui-preview.html').context;
-const workbenchFruits = loadBrowser(fruitFiles.filter(name => name !== 'item-art.js'), undefined, 'bancada-hd.html').context;
+const workbenchFruits = loadBrowser(fruitFiles.filter(name => !['item-art-data.js','item-art.js'].includes(name)), undefined, 'bancada-hd.html').context;
 
 const rankFruits = {
   yami: 'akuma_yami_yami',
@@ -180,8 +181,8 @@ test('as doze artes Rank S são distintas e preservam os dados das habilidades',
 });
 
 test('o Livro da Vontade usa a arte HD em Haki e preserva os demais ícones', () => {
-  const context = loadBrowser(['haki-progression.js', 'haki-ui.js']).context;
-  assert.match(context.MareHakiUI.icon('book'), /assets\/ui\/items-hd\/book\.png(?:\?[^"]*)?/);
+  const context = loadBrowser(['haki-progression.js', 'haki-ui.js', 'item-art-data.js', 'item-art.js']).context;
+  assert.match(context.MareHakiUI.icon('book'), /assets\/ui\/items-approved\/item-61\.png/);
   for (const node of context.MareHakiProgression.nodes) {
     assert.ok(context.MareHakiUI.icon(node.icon).includes('assets/haki/mastery/' + node.icon + '.png'));
   }

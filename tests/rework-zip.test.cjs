@@ -43,3 +43,35 @@ test('HD renderers share one pending archive and isolate revisions of a reused U
  assert.deepEqual(await first.load(key),data);
  assert.equal(requests,2);
 });
+
+test('default HD stores share verified PNG decoding, retry failures and bound decoded memory',async t=>{
+ const {create}=require('../player-rework-hd-assets.js');
+ const oldFetch=globalThis.fetch,oldImage=globalThis.Image;
+ t.after(()=>{globalThis.fetch=oldFetch;if(oldImage===undefined)delete globalThis.Image;else globalThis.Image=oldImage;});
+ let decodes=0,failNext=false;
+ globalThis.Image=class{
+  constructor(){this.width=this.naturalWidth=1024;this.height=this.naturalHeight=1024;}
+  async decode(){decodes++;await Promise.resolve();if(failNext){failNext=false;throw Error('decode failed');}}
+ };
+ const bodies=new Map();
+ function sample(n,method=0){
+  const data=Buffer.from('decoded-cache-fixture-'+n),id=sha(data),name=id+'.png',bytes=zip(name,data,method).bytes;
+  const file='sample-'+n+'-'+method+'.zip';bodies.set(file,bytes);
+  return {key:'assets/'+name,index:{schema:'hd-source-archives-v1',sources:{[id]:{archive:file,path:name,bytes:data.length}},archives:[{file,sha256:sha(bytes),bytes:bytes.length}]}};
+ }
+ globalThis.fetch=async url=>({ok:true,arrayBuffer:async()=>bodies.get(new URL(url).pathname.split('/').pop())});
+ const options={baseURL:'https://decoded-cache.invalid/'},a=sample('a');
+ const first=create(a.index,options),second=create(a.index,options);
+ const [one,two]=await Promise.all([first.load(a.key),second.load(a.key)]);
+ assert.equal(decodes,1,'different stores must coalesce the image decode as well as the ZIP request');
+ assert.equal(one,two);
+ const revision=sample('a',8);await create(revision.index,options).load(revision.key);
+ assert.equal(decodes,2,'changed archive integrity metadata must use its own entry');
+ const broken=sample('retry');failNext=true;
+ await assert.rejects(create(broken.index,options).load(broken.key),/decode failed/);
+ await create(broken.index,options).load(broken.key);assert.equal(decodes,4);
+ for(let n=0;n<7;n++){const s=sample(n);await create(s.index,options).load(s.key);}
+ const before=decodes;await first.load(a.key);
+ assert.equal(decodes,before+1,'more than 24 MiB of decoded pixels must evict the oldest source');
+ assert.equal(one.naturalWidth,1024,'eviction must not invalidate an image retained by a renderer');
+});

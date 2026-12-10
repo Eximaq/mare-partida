@@ -5,6 +5,9 @@ on:
     types: [opened, synchronize, reopened, labeled]
     paths:
       - 'kingdom-war*'
+      - 'crew-flag.js'
+      - 'crew-vessel.js'
+      - 'crew-vessel.css'
       - 'world-ambient-motion.js'
       - 'apps/account-client/game-ui.js'
       - 'peer-fruit-art.js'
@@ -15,6 +18,10 @@ on:
       - 'player-rework-weapon-carry-hd.js'
       - 'player-rework-female-shared-base-hd.js'
       - 'assets/kingdom-war/**'
+      - 'assets/ui/kingdom-war/**'
+      - 'assets/ui/war-v4/**'
+      - 'assets/ui/crew/**'
+      - 'assets/ui/faction-emblems/**'
       - 'tests/kingdom-war*'
       - 'tests/helpers/kingdom-war-render-harness.cjs'
       - 'tests/rework-w0-source-over-browser.cjs'
@@ -54,14 +61,16 @@ jobs:
         run: |
           node --check kingdom-war-ui.js
           node --check kingdom-war-presentation.js
+          node --check kingdom-war-voyages.js
           node --check kingdom-war-arena.js
           node --check tests/kingdom-war-arena-browser.cjs
+          node --check tests/kingdom-war-strategy-browser.cjs
           node --check tests/rework-owned-contact-observers-browser.cjs
-          node --test --test-concurrency=1 tests/kingdom-war-arena.test.cjs tests/kingdom-war-presentation.test.cjs tests/kingdom-war-render.test.cjs tests/kingdom-war-render-assets.test.cjs tests/world-ambient-motion.test.cjs tests/kingdom-war-pages.test.cjs
+          node --test --test-concurrency=1 kingdom-war.test.cjs kingdom-war-elo.test.cjs tests/kingdom-war-flow.test.cjs tests/kingdom-war-voyages.test.cjs tests/kingdom-war-arena.test.cjs tests/kingdom-war-presentation.test.cjs tests/kingdom-war-render.test.cjs tests/kingdom-war-render-assets.test.cjs tests/world-ambient-motion.test.cjs tests/kingdom-war-pages.test.cjs
       - name: Ferramentas de QA isoladas
         run: npm install --prefix "$RUNNER_TEMP/mare-kingdom-war-browser" --ignore-scripts playwright@1.56.1 jsdom@31.0.1
       - name: Integração DOM, readiness e troca de sessão
-        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node --test tests/kingdom-war-ui-arena.dom.cjs
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node --test tests/kingdom-war-ui-arena.dom.cjs tests/kingdom-war-ui-strategy.dom.cjs tests/kingdom-war-voyages.dom.cjs
       - name: Cache Chromium
         uses: actions/cache@v4
         with:
@@ -73,6 +82,10 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-arena-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-arena-browser.cjs
+      - name: Mapa, tripulações e seleção sem scroll em desktop e celular
+        env:
+          MARE_QA_DIR: ${{ runner.temp }}/kingdom-war-strategy-evidence
+        run: NODE_PATH="$RUNNER_TEMP/mare-kingdom-war-browser/node_modules" node tests/kingdom-war-strategy-browser.cjs
       - name: Preparar índices e pacote real do compositor nativo
         id: native_bundle_build
         env:
@@ -99,6 +112,7 @@ jobs:
           name: kingdom-war-arena-capturas
           path: |
             ${{ runner.temp }}/kingdom-war-arena-evidence/
+            ${{ runner.temp }}/kingdom-war-strategy-evidence/
             ${{ runner.temp }}/kingdom-war-native-evidence/
             ${{ runner.temp }}/owned-contact-evidence/
           if-no-files-found: warn

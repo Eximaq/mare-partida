@@ -72,7 +72,7 @@
   const published=x.publishedAt&&Date.parse(x.publishedAt);
   const dateText=Number.isFinite(published)?new Date(published).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}):x.date||'';
   const status=x.readAt?'Lida':x.isNew?'Nova':'';
-  return '<article class="captain-news-item"><div class="captain-news-meta"><span class="captain-tag">'+E(({event:'EVENTO',update:'ATUALIZAÇÃO',notice:'AVISO'})[x.type])+'</span>'+
+  return '<article class="captain-news-item" data-patch-id="'+E(x.id||'')+'"><div class="captain-news-meta"><span class="captain-tag">'+E(({event:'EVENTO',update:'ATUALIZAÇÃO',notice:'AVISO'})[x.type])+'</span>'+
    (x.version?'<span>Versão '+E(x.version)+'</span>':'')+(status?'<span>'+status+'</span>':'')+
    '<time'+(Number.isFinite(published)?' datetime="'+new Date(published).toISOString()+'"':'')+'>'+E(dateText)+'</time></div>'+
    '<h3>'+E(x.title)+'</h3><p>'+E(x.summary||'').replace(/\r?\n/g,'<br>')+'</p></article>';
@@ -97,7 +97,29 @@
   try{return !!id&&localStorage.getItem(welcomeKey(id))==='1';}
   catch{return false;}
  }
- function selectJournalPage(page){journalPage=page==='welcome'?'welcome':'news';}
+ function invalidateJournal(){
+  journalRequest=null;journalRefreshAt=0;
+  if(ctx?.online&&journalPage==='news'&&document.querySelector('#dialogBody .captain-news'))getServerJournal();
+ }
+ let markingPatch=null;
+ async function acknowledgePatch(){
+  const top=serverJournal.find(x=>/^patch-[a-f0-9-]{36}$/.test(x.id)&&!x.readAt);
+  const session=root.MareGameSession,id=session?.data?.character?.id;
+  if(!top||journalOwner!==id||!id||markingPatch||document.hidden||journalPage!=='news'||!['all','update'].includes(selectedJournal))return;
+  const node=document.querySelector('#dialogBody [data-patch-id="'+top.id+'"]');
+  if(!node?.getClientRects().length)return;
+  const request=top.id.slice(6);
+  markingPatch=request;
+  try{
+   await session.api('/v1/characters/'+encodeURIComponent(id)+'/port-chat/read',{channel:'journal',messageId:request});
+   if(id!==session.data?.character?.id)return;
+   top.readAt=new Date().toISOString();top.isNew=false;
+   root.dispatchEvent(new CustomEvent('mare-patch-read',{detail:request}));
+   redrawJournal();
+  }catch{/* A failed receipt stays unread until the next visit. */}
+  finally{markingPatch=null;}
+ }
+ function selectJournalPage(page){if(page==='news'){selectedJournal='update';invalidateJournal();}journalPage=page==='welcome'?'welcome':'news';}
  function journalWindow(){
   const id=ctx.online&&root.MareGameSession?.data?.character?.id;
   if(!id)return journalHTML();
@@ -121,6 +143,7 @@
    '<label class="journal-optout"><input type="checkbox" data-journal-optout'+(welcomeHidden(id)?' checked':'')+'> Não mostrar novamente ao entrar</label></div>';
  }
  function journalHTML(){
+  if(serverJournal.length&&typeof queueMicrotask==='function')queueMicrotask(acknowledgePatch);
   getJournal();const tabs=[['all','Tudo','news'],['event','Eventos','calendar'],['update','Atualizações','gear'],['notice','Avisos','flag']];
   const onlineIds=new Set(serverJournal.map(x=>x.id));
   const items=[...serverJournal,...journal.filter(x=>!onlineIds.has(x.id))].filter(x=>selectedJournal==='all'||x.type===selectedJournal);
@@ -241,28 +264,39 @@
    if(output)output.textContent=audioPercent(a,c)+'%';
   }
  }
+ function settingHelp(id,title){
+  const copy={
+   general:ctx.online?'Seu personagem é salvo no servidor. As preferências de áudio e exibição valem para este navegador.':'Seu save é local. Use Exportar save para guardar uma cópia e Importar save para restaurá-la.',
+   audio:'Música e efeitos do jogo têm controles independentes. Seus volumes ficam salvos neste navegador.',
+   graphics:'Reduzir efeitos simplifica a apresentação ambiental e preserva as regras do jogo.',
+   interface:'Use a mesma tecla para abrir e fechar: I inventário, F utilidades, P personagem, M modos e C contratos. Organizar HUD permite reposicionar os painéis; Restaurar posições volta ao padrão. As preferências ficam salvas neste navegador.',
+   accessibility:'Animações reduzidas diminuem movimentos da interface. Textos maiores ampliam os painéis. As preferências ficam salvas neste navegador.',
+   discord:'A comunidade do Kaizoku Idle reúne jogadores, avisos e novidades. O link abre em outra aba.'
+  };
+  return '<button type="button" class="hud-help-trigger" data-hud-help="settings-help-'+id+'" aria-label="Sobre '+E(title)+'" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="settings-help-'+id+'" data-hud-help-title="'+E(title)+'"><p>'+E(copy[id]||'')+'</p></template>';
+ }
  function settingDetail(id,a){
-  if(id==='general')return '<div class="captain-settings-detail">'+settingFact('Idioma','Português (Brasil)','language')+settingFact('Conexão',ctx.online?'Online · sessão autenticada':'Jogo local · navegador','connection')+settingFact('Conta',ctx.online?'Autenticada':'Não disponível nesta versão','account')+(ctx.online?'<button type="button" data-online-action="logout">Sair da conta</button>':'<div class="captain-save-actions"><button type="button" data-export>Exportar save</button><button type="button" data-import>Importar save</button></div>')+'<p>'+(ctx.online?'Personagem persistido no servidor. Áudio e exibição são preferências deste navegador.':'Os saves continuam locais e independentes das preferências de interface.')+'</p></div>';
-  if(id==='audio')return '<div class="captain-settings-detail">'+audioControls.map(c=>'<section class="settings-audio-channel">'+audioMarkup(a,c)+'</section>').join('')+'<p>Ajuste a trilha sem mudar o volume de passos, golpes e habilidades.</p></div>';
-  if(id==='graphics')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Efeitos visuais</span>'+select('quality',[['high','Alta qualidade'],['low','Reduzidos']],prefs.quality)+'</label><p>Reduzir efeitos preserva a jogabilidade e simplifica efeitos ambientais.</p></div>';
-  if(id==='interface')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Densidade da HUD</span>'+select('density',[['standard','Completa'],['compact','Compacta']],prefs.density)+'</label><label class="captain-setting-line"><span>Mostrar HUD</span><input type="checkbox" data-captain-hud-visible '+(prefs.hudMinimized?'':'checked')+'></label><div class="hud-interface-actions"><button type="button" data-hud-organize>Organizar HUD</button><button type="button" data-hud-reset>Restaurar posição da HUD</button></div><p>Atalhos: I inventário · F forja · P personagem · M modos · C contratos.</p></div>';
+  if(id==='general')return '<div class="captain-settings-detail">'+settingFact('Idioma','Português (Brasil)','language')+settingFact('Sessão',ctx.online?'Online':'Neste navegador','connection')+(ctx.online?'<button type="button" data-online-action="logout">Sair da conta</button>':'<div class="captain-save-actions"><button type="button" data-export>Exportar save</button><button type="button" data-import>Importar save</button></div>')+'</div>';
+  if(id==='audio')return '<div class="captain-settings-detail">'+audioControls.map(c=>'<section class="settings-audio-channel">'+audioMarkup(a,c)+'</section>').join('')+'</div>';
+  if(id==='graphics')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Efeitos visuais</span>'+select('quality',[['high','Alta qualidade'],['low','Reduzidos']],prefs.quality)+'</label></div>';
+  if(id==='interface')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Densidade da HUD</span>'+select('density',[['standard','Completa'],['compact','Compacta']],prefs.density)+'</label><label class="captain-setting-line"><span>Mostrar HUD</span><input type="checkbox" data-captain-hud-visible '+(prefs.hudMinimized?'':'checked')+'></label><div class="hud-interface-actions"><button type="button" data-hud-organize>Organizar HUD</button><button type="button" data-hud-reset>Restaurar posições</button></div></div>';
   if(id==='accessibility')return '<div class="captain-settings-detail"><label class="captain-setting-line"><span>Animações de interface</span>'+select('motion',[['normal','Normais'],['reduced','Reduzidas']],prefs.motion)+'</label><label class="captain-setting-line"><span>Textos maiores nos painéis</span><input type="checkbox" data-captain-larger '+(prefs.largerText?'checked':'')+'></label></div>';
   return '';
  }
  function selectInterfaceSettings(){settingsTab='geral';settingsExpanded='interface';}
  function settingsHTML(){
   const a=audioState(),active=settingsTab==='discord'?'discord':settingsExpanded||'general';
-  const summaries={general:ctx.online?'Sessão online':'Neste navegador',audio:audioSummary(a),graphics:prefs.quality==='high'?'Qualidade alta':'Efeitos reduzidos',interface:prefs.density==='compact'?'HUD compacta':'HUD completa',accessibility:prefs.largerText?'Textos ampliados':'Visualização padrão'};
   const current=settingCards.find(([id])=>id===active)||['discord','Comunidade','Encontre outros capitães e acompanhe as novidades.'];
-  const nav=settingCards.map(([id,title])=>'<button type="button" class="settings-category" data-settings-card="'+id+'"'+(id==='general'?' data-settings-tab="geral"':'')+' aria-pressed="'+(active===id)+'" aria-expanded="'+(active===id)+'" aria-controls="settings-content">'+settingIcon(id)+'<span><strong>'+title+'</strong><em>'+E(summaries[id])+'</em></span></button>').join('')+
+  const nav=settingCards.map(([id,title])=>'<button type="button" class="settings-category" data-settings-card="'+id+'"'+(id==='general'?' data-settings-tab="geral"':'')+' aria-pressed="'+(active===id)+'" aria-expanded="'+(active===id)+'" aria-controls="settings-content">'+settingIcon(id)+'<span><strong>'+title+'</strong></span></button>').join('')+
    '<button type="button" class="settings-category" data-settings-tab="discord" aria-pressed="'+(active==='discord')+'" aria-controls="settings-content">'+settingIcon('discord')+'<span><strong>Discord</strong><em>Comunidade do jogo</em></span></button>';
-  return '<section class="captain-settings settings-glass"><nav class="settings-nav" aria-label="Categorias de configurações">'+nav+'</nav><section class="settings-content" id="settings-content" aria-labelledby="settings-category-title"><header class="settings-intro">'+settingIcon(active)+'<div><h3 id="settings-category-title">'+current[1]+'</h3><p>'+current[2]+'</p></div></header>'+
-   (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div><p class="settings-storage-note">Preferências de áudio e exibição salvas neste navegador.</p>')+'<div class="hud-interface-actions"><button type="button" data-guide-replay>Rever tutorial</button><button type="button" data-guide-open>Ajuda por área</button></div></section></section>';
+  return '<section class="captain-settings settings-glass"><nav class="settings-nav" aria-label="Categorias de configurações">'+nav+'</nav><section class="settings-content" id="settings-content" aria-labelledby="settings-category-title"><header class="settings-intro">'+settingIcon(active)+'<div><h3 id="settings-category-title">'+current[1]+'</h3></div>'+settingHelp(active,current[1])+'</header>'+
+   (active==='discord'?'<div class="captain-discord">'+settingIcon('discord')+'<div><h3>Comunidade Discord</h3><p>Converse com outros jogadores e fique por dentro do Kaizoku Idle.</p><a href="https://discord.gg/uRnP79cp7h" target="_blank" rel="noopener noreferrer">Entrar no Discord<span aria-hidden="true"> ↗</span></a></div></div>':'<div id="captain-detail-'+active+'">'+settingDetail(active,a)+'</div>')+'<div class="hud-interface-actions"><button type="button" data-guide-replay>Rever tutorial</button><button type="button" data-guide-open>Ajuda por área</button></div></section></section>';
  }
  function unmount(){if(portraitFrame&&root.cancelAnimationFrame)root.cancelAnimationFrame(portraitFrame);portraitFrame=0;}
  const profileStamp=game=>JSON.stringify([game.equipment,game.preferences?.hideItems,game.appearance96,game.paperDollLook,game.zoanTransformed,game.name,game.classId,game.factionId,game.hierarchyTier,game.displayTitle,game.displayTitles]);
  function render(panel,snapshot){unmount();ctx={...snapshot,stamp:profileStamp(snapshot.game)};if(panel==='journal')return journalWindow();if(panel==='myprofile')return profileHTML();if(panel==='settings')return settingsHTML();return '';}
  function hydrate(panel){
+  root.MareHudHelp?.refresh(document.getElementById('dialogBody'));
   if(panel!=='myprofile')return;
   void loadProfileRanking();
   const target=document.getElementById('captainProfilePortrait');if(!target)return;
@@ -312,5 +346,6 @@
   if(channel)root.MareAudio?.[channel.setVolume]?.(Number(e.target.value)/100);
  });
  document.addEventListener('mare-audio-change',e=>syncAudio(e.detail));
- root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
+ root.MarePlayerHub=Object.freeze({configure,render,hydrate,refresh,unmount,invalidateJournal,selectJournalPage,selectInterfaceSettings,welcomeHidden,getPreferences:()=>({...prefs}),readHudPositions:()=>({...prefs.hudPositions}),saveHudPositions:positions=>{prefs.hudPositions={...positions};store();},saveInterface:patch=>{for(const key of ['hudMinimized','chatExpanded','tutorialStatus'])if(Object.hasOwn(patch,key))prefs[key]=patch[key];store();}});
 })(globalThis);
+

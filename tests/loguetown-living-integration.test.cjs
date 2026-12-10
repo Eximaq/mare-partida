@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
@@ -8,7 +8,7 @@ const ROOT=path.resolve(__dirname,'..');
 const depthSource=fs.readFileSync(path.join(ROOT,'world-depth.js'),'utf8');
 const gameSource=fs.readFileSync(path.join(ROOT,'game.js'),'utf8');
 function gameFunction(name,scope){
-  installGamePvp(scope);
+  installGameRender(scope);
   const start=gameSource.indexOf('  function '+name+'(');
   assert(start>=0,name+' is available in the real game');
   const end=gameSource.indexOf('\n  }',start)+4;
@@ -120,7 +120,7 @@ test('both page entry points execute the Loguetown dependencies before creating 
 
 test('the Pages builder exports all live modules used by each game entry point',()=>{
   // Execute the actual builder list declarations without triggering its full release materialization.
-  const script=`import ast,json\np=ast.parse(open('tools/build_pages.py',encoding='utf8').read())\nnodes=[n for n in p.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(x,ast.Name) and x.id=='web_files' for x in (n.targets if isinstance(n,ast.Assign) else [n.target]))]\nscope={}\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'builder-exports','exec'),scope)\nprint(json.dumps(scope['web_files']))`;
+  const script=`import ast,json\np=ast.parse(open('tools/build_pages.py',encoding='utf8').read())\nnodes=[n for n in p.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(x,ast.Name) and x.id in {'web_files','living_world_modules'} for x in (n.targets if isinstance(n,ast.Assign) else [n.target]))]\nscope={}\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'builder-exports','exec'),scope)\nprint(json.dumps(scope['web_files']))`;
   const exports=JSON.parse(execFileSync('python',['-c',script],{cwd:ROOT,encoding:'utf8'}));
   const liveModules=['loguetown-living-data.js','loguetown-living-objects.js','loguetown-living-terrain.js','loguetown-living-world.js'];
   for(const name of liveModules){assert(exports.includes(name),name+' must be copied and versioned by the builder');assert(fs.statSync(path.join(ROOT,name)).isFile());}

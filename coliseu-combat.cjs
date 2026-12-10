@@ -4,6 +4,7 @@ const {randomInt}=require('node:crypto');
 const layout=require('./dressrosa-colosseum-map-data.js');
 const {indexedNavigation}=require('./server-navigation.cjs');
 const engine=require('./kingdom-war-combat.cjs');
+const tactics=require('./coliseu-ai.cjs');
 const {policy}=require('./coliseu-rules.js');
 let arena;
 function navigation(){
@@ -44,12 +45,13 @@ function simulate(challengerId,defenderId,inputs,options={}){
  function capture(){
   const events=[];
   const views=Object.values(actors).map(actor=>{
+   const stats=engine.combatStats(actor,match.tick);
    for(const event of actor.battle.events??[])if(event.seq>(lastSeq[actor.id]??0))events.push(eventView(event,actor.id,startedAt));
    lastSeq[actor.id]=actor.battle.seq??0;
    const projected=options.project?.(actor,match.tick,startedAt,previous.get(actor.id));
    if(projected?.pose)previous.set(actor.id,{pose:projected.pose,poseFloor:actor.battle.peerPoseFloor??0});
    else previous.delete(actor.id);
-   return {id:actor.id,hp:Math.max(0,actor.hp),maxHP:actor.stats.maxHP,energy:Math.max(0,actor.energy),maxEnergy:actor.stats.maxEnergy,
+   return {id:actor.id,hp:Math.max(0,actor.hp),maxHP:stats.maxHP,energy:Math.max(0,actor.energy),maxEnergy:stats.maxEnergy,
     hero:{x:actor.hero.x,y:actor.hero.y,direction:actor.hero.direction,moving:actor.hero.moving},
     fruitId:actor.fruitId??null,transformed:!!actor.battle.fruit?.transformed,...projected};
   });
@@ -57,7 +59,8 @@ function simulate(challengerId,defenderId,inputs,options={}){
  }
  capture();
  while(match.tick-startedAt<policy.durationMs&&actors[challengerId].hp>0&&actors[defenderId].hp>0){
-  engine.step(match,Math.min(startedAt+policy.durationMs,match.tick+policy.frameMs),()=>Infinity,roll,{navigation:nav});
+  engine.step(match,Math.min(startedAt+policy.durationMs,match.tick+policy.frameMs),()=>Infinity,roll,
+   {navigation:nav,position:tactics.position,afterStep:tactics.separate,controlEffect:tactics.controlEffect});
   capture();
  }
  const alive=Object.values(actors).filter(a=>a.hp>0),winnerId=alive.length===1?alive[0].id:null;

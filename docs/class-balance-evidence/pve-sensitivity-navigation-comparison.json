@@ -1,0 +1,335 @@
+{
+  "scope": "Only navigation changed; all original pre-fix sensitivity samples retained. No PvP rerun and no class coefficient adjustment. Class specializations are permitted; ratios describe the sample and are not universal acceptance thresholds.",
+  "plan": {
+    "purpose": "Post-navigation PvE replay of the complete sensitivity sample; all original observations retained",
+    "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+    "policySha256": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+    "approvedInstructionOverridesPreparedPlan": true,
+    "preparedPlan": "/tmp/class-balance-sensitivity-plan.json",
+    "level": 40,
+    "equipmentLevel": 40,
+    "pvp": {
+      "gearSeeds": [
+        "sensitivity-final-a",
+        "sensitivity-final-b",
+        "sensitivity-final-c"
+      ],
+      "repetitionsPerPairPerSide": 2,
+      "mirrors": 0,
+      "seedBase": 744700,
+      "perScenario": 252,
+      "total": 1008
+    },
+    "pve": {
+      "gearSeed": "kaizoku-lv40-v1",
+      "seeds": 3,
+      "seedBase": 744700,
+      "seconds": 300,
+      "areas": [
+        "alabasta",
+        "loguetown"
+      ],
+      "perScenario": 42,
+      "total": 168,
+      "virtualHours": 14
+    },
+    "scenarios": [
+      {
+        "id": "reference",
+        "potential": 50,
+        "plus": 0,
+        "attributesMode": "profile"
+      },
+      {
+        "id": "potential80",
+        "potential": 80,
+        "plus": 0,
+        "attributesMode": "profile"
+      },
+      {
+        "id": "refinement3",
+        "potential": 50,
+        "plus": 3,
+        "attributesMode": "profile"
+      },
+      {
+        "id": "uniform",
+        "potential": 50,
+        "plus": 0,
+        "attributesMode": "uniform"
+      }
+    ],
+    "interpretation": "Paired sensitivity: same gear and combat seeds within a mode across conditions. Uniform39 points per attribute is a different build, not expected to reproduce official class profiles.",
+    "forge": "Legal Forge.execute +3 conditioned successful rolls; no acquisition-cost estimate",
+    "heapMegabytes": 256,
+    "previousDirectory": "/tmp/class-balance-final-sensitivity",
+    "worldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+    "previousWorldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+    "rerunModes": [
+      "pve"
+    ]
+  },
+  "runs": 168,
+  "virtualHours": 14,
+  "allLoadoutsExactlyEqual": true,
+  "changedRuns": 56,
+  "changedXpRuns": 30,
+  "scenarios": [
+    {
+      "scenario": "reference",
+      "runs": 42,
+      "changedRuns": 11,
+      "changedXpRuns": 4,
+      "oldXp": 45200,
+      "newXp": 46220,
+      "oldDeaths": 0,
+      "newDeaths": 0,
+      "oldHpPotions": 265,
+      "newHpPotions": 267,
+      "newManaPotions": 0
+    },
+    {
+      "scenario": "potential80",
+      "runs": 42,
+      "changedRuns": 12,
+      "changedXpRuns": 6,
+      "oldXp": 53010,
+      "newXp": 53210,
+      "oldDeaths": 0,
+      "newDeaths": 0,
+      "oldHpPotions": 60,
+      "newHpPotions": 61,
+      "newManaPotions": 0
+    },
+    {
+      "scenario": "refinement3",
+      "runs": 42,
+      "changedRuns": 18,
+      "changedXpRuns": 12,
+      "oldXp": 66430,
+      "newXp": 66530,
+      "oldDeaths": 0,
+      "newDeaths": 0,
+      "oldHpPotions": 67,
+      "newHpPotions": 66,
+      "newManaPotions": 0
+    },
+    {
+      "scenario": "uniform",
+      "runs": 42,
+      "changedRuns": 15,
+      "changedXpRuns": 8,
+      "oldXp": 43690,
+      "newXp": 43560,
+      "oldDeaths": 0,
+      "newDeaths": 0,
+      "oldHpPotions": 287,
+      "newHpPotions": 285,
+      "newManaPotions": 0
+    }
+  ],
+  "spread": [
+    {
+      "scenario": "reference",
+      "area": "alabasta",
+      "slowestClass": "healer",
+      "fastestClass": "strategist",
+      "maxMinRatio": 1.1403508771929824,
+      "minToMean": 0.9257540603248259,
+      "maxToMean": 1.0556844547563804
+    },
+    {
+      "scenario": "reference",
+      "area": "loguetown",
+      "slowestClass": "brawler",
+      "fastestClass": "gunner",
+      "maxMinRatio": 1.1857142857142857,
+      "minToMean": 0.9158878504672897,
+      "maxToMean": 1.0859813084112149
+    },
+    {
+      "scenario": "potential80",
+      "area": "alabasta",
+      "slowestClass": "healer",
+      "fastestClass": "strategist",
+      "maxMinRatio": 1.1176470588235294,
+      "minToMean": 0.9407114624505927,
+      "maxToMean": 1.051383399209486
+    },
+    {
+      "scenario": "potential80",
+      "area": "loguetown",
+      "slowestClass": "brawler",
+      "fastestClass": "strategist",
+      "maxMinRatio": 1.4545454545454546,
+      "minToMean": 0.779089376053963,
+      "maxToMean": 1.1332209106239461
+    },
+    {
+      "scenario": "refinement3",
+      "area": "alabasta",
+      "slowestClass": "brawler",
+      "fastestClass": "gunner",
+      "maxMinRatio": 1.1294117647058823,
+      "minToMean": 0.9239130434782609,
+      "maxToMean": 1.0434782608695652
+    },
+    {
+      "scenario": "refinement3",
+      "area": "loguetown",
+      "slowestClass": "brawler",
+      "fastestClass": "gunner",
+      "maxMinRatio": 1.302325581395349,
+      "minToMean": 0.841958041958042,
+      "maxToMean": 1.0965034965034965
+    },
+    {
+      "scenario": "uniform",
+      "area": "alabasta",
+      "slowestClass": "sword",
+      "fastestClass": "rogue",
+      "maxMinRatio": 1.1090909090909091,
+      "minToMean": 0.9577114427860697,
+      "maxToMean": 1.0621890547263682
+    },
+    {
+      "scenario": "uniform",
+      "area": "loguetown",
+      "slowestClass": "sword",
+      "fastestClass": "gunner",
+      "maxMinRatio": 1.161764705882353,
+      "minToMean": 0.9260700389105058,
+      "maxToMean": 1.075875486381323
+    }
+  ],
+  "sourceAudit": {
+    "reference": {
+      "beforeInputSha256": "ded25b725fd59863c850a1c9a75b8519181a1c7376ebcedf07667c8c2573ee2c",
+      "afterInputSha256": "f731f3c5e64a6d8b923d7bffb1fcc5c4fcc8d7d1cdf2e5d58a2ba4965a3dea5e",
+      "beforeSource": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "afterSource": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "integrity": {
+        "worldHashBefore": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "worldHashAfter": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "engineHashBefore": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "engineHashAfter": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "policyHashBefore": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "policyHashAfter": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "filesMonitored": 158,
+        "changedFiles": [],
+        "passed": true
+      }
+    },
+    "potential80": {
+      "beforeInputSha256": "eb0a9ebe7a8e823479f90f2319e5a67ef24bc08008860a8bf3cb2396c8520622",
+      "afterInputSha256": "518f30662e03fb21556dd38f46277ec1038e04457b897d838f5dd0f98824f0df",
+      "beforeSource": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "afterSource": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "integrity": {
+        "worldHashBefore": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "worldHashAfter": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "engineHashBefore": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "engineHashAfter": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "policyHashBefore": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "policyHashAfter": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "filesMonitored": 158,
+        "changedFiles": [],
+        "passed": true
+      }
+    },
+    "refinement3": {
+      "beforeInputSha256": "9d952113e9c1a221a16eb7403e50243d64ba0ee2a3ad242ec25b188ebe45ba19",
+      "afterInputSha256": "7bb7d46abc3b7f76baeff7f99bb325db1e27f23536b6d712e54fa58f50a2cb2c",
+      "beforeSource": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "afterSource": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "integrity": {
+        "worldHashBefore": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "worldHashAfter": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "engineHashBefore": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "engineHashAfter": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "policyHashBefore": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "policyHashAfter": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "filesMonitored": 158,
+        "changedFiles": [],
+        "passed": true
+      }
+    },
+    "uniform": {
+      "beforeInputSha256": "8d5d4c297fcd76d698f0315aa8e8c6cd97340f633361e5f476d9444388daf183",
+      "afterInputSha256": "9e3f0734a41395b2d2f448bdcd80bb6258f84e6c97bb78d5140793f003977b5e",
+      "beforeSource": {
+        "commit": "0e9b392248d12b307ca9c8a11aca6a4d70f45638",
+        "dirty": true,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "afterSource": {
+        "commit": "172df8cd098983a0615ee2800b4f134ab2af310b",
+        "dirty": false,
+        "engineRulesHash": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "worldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "pvpAdapterHash": "dc784a2052c2a46d17a601517115a53cdb3f50e7e69005541575912f30a3ff7d",
+        "benchmarkHash": "bdb920d9d2d786824450a1bd013779152fa3beda3a0c902516df25b9e48a0243"
+      },
+      "integrity": {
+        "worldHashBefore": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "worldHashAfter": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+        "engineHashBefore": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "engineHashAfter": "778bb6aea40d37b9cd3740786fa3f64701ee1a757f676adbb04683486c1362eb",
+        "policyHashBefore": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "policyHashAfter": "dafca5302caf4bfde525ed89dd385bbff0217b6b4c398b4c4bde0b7e740507a8",
+        "filesMonitored": 158,
+        "changedFiles": [],
+        "passed": true
+      }
+    }
+  },
+  "csvSha256": {
+    "pve-sensitivity-runs.csv": "fe0a188a2a5586a2a851936bbbc439696d76e61f023b90722d236638ae7a518d",
+    "pve-sensitivity-summary.csv": "6400eda18a278cf196f2de5162d6ae0815a0031438dfff37ace485b1a5c3e3b8"
+  }
+}

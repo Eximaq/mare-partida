@@ -15,6 +15,89 @@ from game_loading_catalog import build_catalog, write_catalog
 
 
 class CatalogTest(unittest.TestCase):
+    def test_world_living_assets_stay_cacheable_without_joining_boot_packs(self):
+        # A boot icon must not download optional animation bytes through its pack.
+        boot = 'assets/ui/boot-icon.png'
+        optional = {
+            'assets/world-living/town-actions.webp': b'optional-worker-poses',
+            'assets/world-living/actions/fisher.png': b'optional-fishing-poses',
+            'assets/world-living/actions/frames.json': b'{"optional_frames":[0,1,2]}',
+        }
+        originals = {boot: b'boot-icon-pixels', **optional}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, payload in originals.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+            for external_roots in ((), ('assets/sprites-combat-v2/',)):
+                with self.subTest(compact=bool(external_roots)):
+                    catalog = build_catalog(root, external_roots=external_roots)
+                    self.assertEqual(set(catalog['files']), set(originals))
+                    boot_index = catalog['files'][boot][0]
+                    boot_bytes = (root / catalog['units'][boot_index][0]).read_bytes()
+                    self.assertIn(originals[boot], boot_bytes)
+                    for name, payload in optional.items():
+                        self.assertNotIn(payload, boot_bytes,
+                                         'Opening the boot icon fetched optional animation bytes')
+                        index, offset, size, mime = catalog['files'][name]
+                        expected_mime = ('application/json' if name.endswith('.json') else
+                                         'image/webp' if name.endswith('.webp') else 'image/png')
+                        self.assertEqual((offset, size, mime), (0, len(payload), expected_mime))
+                        self.assertEqual(catalog['units'][index],
+                                         [name, len(payload), hashlib.sha256(payload).hexdigest()])
+                        self.assertEqual((root / name).read_bytes(), payload)
+
+    def test_transfer_medal_keeps_native_art_in_the_versioned_pages_transport(self):
+        medal = 'assets/ui/items-hd/medalha-de-transferencia.png'
+        metadata = 'assets/ui/items-hd/medalha-de-transferencia.provenance.json'
+        ordinary = 'assets/ui/items-hd/ordinary.png'
+        existing = 'assets/sprites-combat-v2/existing.png'
+        source = Path(__file__).resolve().parents[1]
+        originals = {medal: (source / medal).read_bytes(),
+                     metadata: (source / metadata).read_bytes(),
+                     ordinary: b'keep-other-inventory-icons-local',
+                     existing: b'original' * 8192}
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for name, data in originals.items():
+                target = repo / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            subprocess.run(['git', 'init', '--quiet'], cwd=repo, check=True)
+            subprocess.run(['git', 'add', 'assets'], cwd=repo, check=True)
+            subprocess.run(['git', '-c', 'user.name=Catalogue test', '-c',
+                            'user.email=catalogue@example.invalid', '-c', 'commit.gpgsign=false',
+                            'commit', '--quiet', '-m', 'Native transfer medal'], cwd=repo, check=True)
+            revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo).decode().strip()
+
+            def publish(name, asset_ref=None):
+                site = repo / name
+                shutil.copytree(repo / 'assets', site / 'assets')
+                for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+                    (site / page).write_text('<html lang="pt-BR"><body>Game</body></html>')
+                write_catalog(site, None, (), pages_asset_ref=asset_ref)
+                return site, json.loads(next(site.glob('game-content-*.json')).read_text())
+
+            full_site, full = publish('full')
+            with patch('game_loading_catalog.PAGES_BUDGET', 100_000):
+                compact_site, compact = publish('compact', revision)
+            self.assertEqual((full_site / medal).read_bytes(), originals[medal])
+            self.assertEqual((repo / medal).read_bytes(), originals[medal])
+            self.assertFalse((compact_site / medal).exists())
+            self.assertEqual(compact['assetBase'],
+                             f'https://raw.githubusercontent.com/Eximaq/mare-partida/{revision}/')
+            index, offset, size, mime = compact['files'][medal]
+            self.assertEqual((offset, size, mime), (0, len(originals[medal]), 'image/png'))
+            self.assertEqual(compact['units'][index],
+                             [medal, size, hashlib.sha256(originals[medal]).hexdigest(), True])
+            self.assertEqual(set(compact['files']), set(full['files']))
+            for name in (metadata, ordinary):
+                self.assertEqual((compact_site / name).read_bytes(), originals[name])
+                self.assertEqual(len(compact['units'][compact['files'][name][0]]), 3)
+            self.assertLess(sum(f.stat().st_size for f in compact_site.rglob('*') if f.is_file()),
+                            100_000)
+
     def test_skypiea_pages_publication_keeps_art_versioned_and_metadata_local(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
@@ -175,6 +258,101 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(build_catalog(root), first)
             (root / 'assets/ui/slot.png').write_bytes(b'changed')
             self.assertNotEqual(first, build_catalog(root))
+
+
+class BossPortraitPagesTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.repo = Path(self.temporary.name)
+        self.prefix = 'assets/ui/boss-dungeons/portraits/'
+        self.images = {self.prefix + name: bytes([index + 1]) * 65536
+                       for index, name in enumerate(('krieg.png', 'buggy.jpg', 'akainu-hd.webp'))}
+        self.retained = {
+            self.prefix + 'late-bosses-provenance.json': b'{"source":"approved-originals"}',
+            'assets/ui/boss-dungeons/preview.png': b'keep-the-preview-local',
+            'tools/rework-base-hd/index.json': b'{"original":"fallback-index"}',
+            'boss-dungeon-ui.js': b'globalThis.bossUI = "original-direct-consumer";',
+        }
+        self.existing = 'assets/sprites-combat-v2/existing.png'
+        self.originals = {**self.images, **self.retained, self.existing: b'existing' * 8192}
+        for name, payload in self.originals.items():
+            target = self.repo / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(payload)
+        subprocess.run(['git', 'init', '--quiet'], cwd=self.repo, check=True)
+        subprocess.run(['git', 'add', 'assets', 'tools', 'boss-dungeon-ui.js'],
+                       cwd=self.repo, check=True)
+        self.revision = self.commit('Original boss portrait fixture')
+
+    def commit(self, message):
+        subprocess.run(['git', '-c', 'user.name=Catalogue test', '-c',
+                        'user.email=catalogue@example.invalid', '-c', 'commit.gpgsign=false',
+                        'commit', '--quiet', '-m', message], cwd=self.repo, check=True)
+        return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=self.repo).decode().strip()
+
+    def site(self, name):
+        site = self.repo / name
+        for relative in self.originals:
+            target = site / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.repo / relative, target)
+        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+            (site / page).write_text('<html lang="pt-BR"><script defer src="boss-dungeon-ui.js"></script></html>')
+        return site
+
+    def test_portraits_use_exact_revision_bytes_and_preserve_direct_consumers_under_budget(self):
+        full_site, compact_site = self.site('full'), self.site('compact')
+        write_catalog(full_site, None, ())
+        # The existing external family alone cannot fit these original portraits.
+        with patch('game_loading_catalog.PAGES_BUDGET', 100_000):
+            write_catalog(compact_site, None, (), pages_asset_ref=self.revision)
+        full = json.loads(next(full_site.glob('game-content-*.json')).read_text())
+        compact = json.loads(next(compact_site.glob('game-content-*.json')).read_text())
+        self.assertEqual(set(compact['files']), set(full['files']))
+        self.assertEqual(compact['assetBase'],
+                         f'https://raw.githubusercontent.com/Eximaq/mare-partida/{self.revision}/')
+        for name, payload in self.images.items():
+            index, offset, size, _ = compact['files'][name]
+            self.assertEqual((offset, size), (0, len(payload)))
+            self.assertEqual(compact['units'][index],
+                             [name, len(payload), hashlib.sha256(payload).hexdigest(), True])
+            self.assertFalse((compact_site / name).exists())
+        for name, payload in self.originals.items():
+            self.assertEqual((self.repo / name).read_bytes(), payload)
+            self.assertEqual((full_site / name).read_bytes(), payload)
+        for name, payload in self.retained.items():
+            self.assertEqual((compact_site / name).read_bytes(), payload)
+        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+            html = (compact_site / page).read_text()
+            self.assertIn('data-remote-game-assets', html)
+            self.assertIn('src="boss-dungeon-ui.js"', html)
+        self.assertLess(sum(p.stat().st_size for p in compact_site.rglob('*') if p.is_file()),
+                        100_000)
+
+    def test_modified_portrait_cannot_bind_an_older_revision(self):
+        name = self.prefix + 'krieg.png'
+        (self.repo / name).write_bytes(b'changed unpublished portrait')
+        site = self.site('modified')
+        with self.assertRaises(subprocess.CalledProcessError):
+            write_catalog(site, None, (), pages_asset_ref=self.revision)
+        self.assertTrue(all((site / name).exists() for name in self.images))
+
+    def test_untracked_portrait_cannot_point_at_an_absent_remote_file(self):
+        name = self.prefix + 'buggy.jpg'
+        subprocess.run(['git', 'rm', '--cached', '--quiet', name], cwd=self.repo, check=True)
+        revision = self.commit('Leave one portrait untracked')
+        site = self.site('untracked')
+        with self.assertRaisesRegex(ValueError, 'absent from the source revision'):
+            write_catalog(site, None, (), pages_asset_ref=revision)
+        self.assertTrue(all((site / name).exists() for name in self.images))
+
+    def test_portraits_do_not_bypass_the_remaining_pages_budget(self):
+        site = self.site('oversized')
+        with patch('game_loading_catalog.PAGES_BUDGET', 100):
+            with self.assertRaisesRegex(ValueError, 'Compact Pages site exceeds 100 bytes'):
+                write_catalog(site, None, (), pages_asset_ref=self.revision)
+        self.assertTrue(all((site / name).exists() for name in self.images))
 
 
 class PvpPagesTest(unittest.TestCase):

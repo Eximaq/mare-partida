@@ -21,6 +21,8 @@
   const titles={diamante:'Gladiador de Diamante',mestre:'Mestre do Coliseu',lenda:'Lenda do Coliseu'};
   const errors={
     coliseu_no_opponent:'Nenhum adversário compatível está disponível. Tente novamente mais tarde; seu desafio foi preservado.',
+    coliseu_hall_changed:'A lista de adversários foi atualizada. Escolha novamente; nenhum desafio foi gasto.',
+    coliseu_opponent_unavailable:'Este adversário não está mais disponível para a sua faixa de poder e elo. Escolha outro; nenhum desafio foi gasto.',
     coliseu_daily_limit:'Você já utilizou os dez desafios de hoje. Aguarde a renovação diária.',
     coliseu_active_match:'Seu combate ainda está em andamento. Acompanhe a luta antes do próximo desafio.',
     coliseu_activity_locked:'Aguarde o término do combate do Coliseu para alterar seu personagem.',
@@ -85,11 +87,16 @@
     const progress=Math.max(0,Math.min(100,Number(e.progress)*100||0)),limit=whole(d.limit)||10;
     const active=data.activeMatch;
     const classification=p.elo?badge(e,true)+eloText(e)+'<span class="coliseu-progress-caption">'+(e.max?fmt(p.points)+' pontos':fmt(e.pointsWithinDivision)+' / 100 pontos')+'</span><div class="coliseu-progress" role="progressbar" aria-label="Progresso para '+esc(e.nextLabel||'o próximo elo')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(e.max?100:progress)+'"><span style="width:'+(e.max?100:progress)+'%"></span></div><small>'+(e.max?'Elo máximo alcançado':esc(fmt(e.pointsToNext)+' pontos para '+(e.nextLabel||'o próximo elo')))+'</small>':'<strong class="coliseu-rating-pending">Classificação em atualização</strong><small>O resultado aparece ao término do combate.</small>';
-    return '<section class="coliseu-arena-overview" aria-label="Seu elo e desafios"><aside class="coliseu-profile"><h3>Seu gladiador</h3><div class="coliseu-profile-body">'+portrait(p)+'<div>'+playerText(p)+'<p>Poder <b>'+fmt(p.power)+'</b></p><small>'+(p.position?'Posição geral '+fmt(p.position)+'ª':p.wins==null?'Combate em andamento':fmt(p.wins)+' vitórias'+(p.resultPending?' antes do combate':''))+'</small></div></div></aside>'+
+    const opponents=(data.opponents||[]).slice(0,5),available=opponents.filter(p=>p.available!==false).length;
+    const hall='<section class="coliseu-opponent-hall" aria-label="Hall de adversários"><header><h3>Escolha seu adversário</h3><span>'+available+' disponíve'+(available===1?'l':'is')+'</span></header>'+
+      (opponents.length?'<div class="coliseu-hall-list">'+opponents.map(rival=>'<article class="coliseu-hall-row">'+playerIdentity({...rival,hierarchy:null},'opponent')+'<div class="coliseu-hall-stats"><div class="coliseu-hall-rating">'+eloText(rival.elo)+'<small>'+fmt(rival.points)+' pontos</small></div><p class="coliseu-hall-power"><span>Poder</span><strong>'+fmt(rival.power)+'</strong></p></div>'+op('challenge',options.sending?'Preparando…':rival.available===false?'Indisponível':'Lutar',' data-opponent="'+esc(rival.id)+'" class="coliseu-hall-fight" aria-label="Lutar contra '+esc(rival.name)+'"',state.disabled||!data.hall?.id||rival.available===false)+'</article>').join('')+'</div>':'<div class="coliseu-hall-empty"><p>Nenhum adversário compatível está disponível agora.</p>'+op('refresh','Atualizar','',options.sending)+'</div>')+
+      (state.reason?'<p class="coliseu-hall-status" role="status">'+esc(state.reason)+'</p>':'')+
+      (active?op('watch',viewed?'Rever combate':'Acompanhar combate',' data-match="'+esc(active.id)+'" class="coliseu-watch"'):'')+'</section>';
+    return '<section class="coliseu-arena-overview coliseu-hall-overview" aria-label="Seu elo e desafios"><aside class="coliseu-profile"><h3>Seu gladiador</h3><div class="coliseu-profile-body">'+portrait(p)+'<div>'+playerText(p)+'<p>Poder <b>'+fmt(p.power)+'</b></p><small>'+(p.position?'Posição geral '+fmt(p.position)+'ª':p.wins==null?'Combate em andamento':fmt(p.wins)+' vitórias'+(p.resultPending?' antes do combate':''))+'</small></div></div></aside>'+
       '<div class="coliseu-current-elo coliseu-framed" data-elo="'+tierId(e.id)+'"><h3 class="coliseu-kicker">Seu elo</h3>'+classification+(p.resultPending&&p.elo?'<span class="coliseu-result-pending">Combate em andamento · seu elo anterior</span>':'')+'</div>'+
       '<aside class="coliseu-daily"><h3>Desafios restantes</h3><span class="coliseu-duel-mark" aria-hidden="true">⚔</span><strong>'+fmt(Math.min(limit,whole(d.remaining)))+' / '+fmt(limit)+'</strong><small>Renovação diária às 00h</small></aside></section>'+
-      '<section class="coliseu-matchmaking" aria-label="Pareamento">'+op('challenge',options.sending?'Procurando adversário':'Buscar adversário',' class="coliseu-primary"',state.disabled)+(state.reason?'<p>'+esc(state.reason)+'</p>':'')+(active?op('watch',viewed?'Rever combate':'Acompanhar combate',' data-match="'+esc(active.id)+'" class="coliseu-watch"'):'')+'</section>'+scoreRules()+
-      '<details class="coliseu-how"><summary>Como funciona o Coliseu</summary><p>Cada desafio válido consome uma das dez tentativas diárias e altera apenas os seus pontos. Uma vitória contra um adversário com '+fmt(data.policy?.lowerEloGapPoints||root.MareColiseuRules?.policy?.lowerEloGapPoints||400)+' ou mais pontos abaixo de você rende 5 pontos; nas demais vitórias, 10 pontos. A derrota retira até 10 pontos. Empates mantêm a pontuação.</p><p>Equipamentos e habilidades ficam definidos no início da luta. Pausar a visualização ou fechar esta janela não interrompe o combate nem devolve o desafio.</p></details>';
+      hall+scoreRules()+
+      '<details class="coliseu-how"><summary>Como funciona o Coliseu</summary><p>Escolha entre até cinco jogadores de poder e elo próximos, online ou offline. A lista renova após cada desafio. Cada luta confirmada consome uma das dez tentativas diárias e altera apenas os seus pontos. Uma vitória contra um adversário com '+fmt(data.policy?.lowerEloGapPoints||root.MareColiseuRules?.policy?.lowerEloGapPoints||400)+' ou mais pontos abaixo de você rende 5 pontos; nas demais vitórias, 10 pontos. A derrota retira até 10 pontos. Empates mantêm a pontuação.</p><p>O combate é automático e sem poções. Equipamentos e habilidades ficam definidos no início da luta. Pausar a visualização ou fechar esta janela não interrompe o combate nem devolve o desafio.</p></details>';
   }
   function renderRanking(data,options){
     const rows=(data.ranking||[]).slice(0,30),page=Math.max(1,Math.min(Math.ceil(rows.length/10)||1,whole(options.page)||1)),self=data.self;
@@ -165,14 +172,24 @@
           if(batch&&!refreshed)return null;
         }
         return receipt?.coliseu||receipt?.result?.coliseu||null;
-      }catch(e){if(version===commandSerial&&current(s,id))error=message(e);return null;}
+      }catch(e){
+        if(version===commandSerial&&current(s,id)){
+          const detail=message(e);
+          if(['coliseu_hall_changed','coliseu_opponent_unavailable'].includes(e?.code))await read();
+          if(version===commandSerial&&current(s,id))error=detail;
+        }
+        return null;
+      }
       finally{if(version===commandSerial){sending=false;notify();}}
     }
     return {
       get data(){return data;},get error(){return error;},get reading(){return reading;},get sending(){return sending;},
       get serverTime(){const time=Date.parse(data?.serverNow);return Number.isFinite(time)?time+Math.max(0,now()-received):NaN;},
       get combatLocked(){return identity===session()?.data?.character?.id&&!!data?.activeMatch&&Date.parse(data.activeMatch.endsAt)>Date.parse(data.serverNow)+Math.max(0,now()-received);},
-      read,challenge:async()=>{const result=await execute({op:'challenge'});return result?.matchId||null;},
+      read,challenge:async opponentId=>{
+        if(!data?.hall?.id||!data.opponents?.some(p=>p.id===opponentId&&p.available!==false))return null;
+        const result=await execute({op:'challenge',hallId:data.hall.id,opponentId});return result?.matchId||null;
+      },
       claim:seasonId=>execute({op:'claim',seasonId}),
       claimAll:()=>execute([...new Set(pendingRewards(data).map(reward=>reward.seasonId))].map(seasonId=>({op:'claim',seasonId}))),
       async replay(id){const s=session(),owner=s?.data?.character?.id;if(!owner)return null;const replay=await s.api('/v1/characters/'+encodeURIComponent(owner)+'/coliseu/matches/'+encodeURIComponent(id));return current(s,owner)?replay:null;},
@@ -223,11 +240,11 @@
       get state(){return {...state};},get viewer(){return viewer;},get battle(){return battle;},
       get active(){return state.phase!=='idle';},get blocking(){return ['searching','loading','watching'].includes(state.phase);},
       close,watch:id=>load(id,begin('loading')),
-      async challenge(){
+      async challenge(opponentId){
         if(['searching','loading','watching'].includes(state.phase)||controller.sending)return null;
         const ticket=begin('searching');
         try{
-          const id=await controller.challenge();
+          const id=await controller.challenge(opponentId);
           if(!current(ticket))return null;
           if(!id){fail(ticket,controller.error||'Não foi possível iniciar o desafio. Volte à Liga para atualizar a Arena.');return null;}
           return load(id,ticket);
@@ -253,8 +270,8 @@
     const shield=doc.createElement('div');shield.className='coliseu-input-shield';shield.hidden=true;shield.setAttribute('aria-hidden','true');
     const viewerPanel=doc.createElement('section');viewerPanel.id='coliseuBattleStage';viewerPanel.className='coliseu-viewer coliseu-battle-stage';viewerPanel.hidden=true;viewerPanel.tabIndex=-1;viewerPanel.setAttribute('role','dialog');viewerPanel.setAttribute('aria-modal','true');viewerPanel.setAttribute('aria-label','Combate no Coliseu de Dressrosa');
     viewerPanel.innerHTML='<header class="coliseu-stage-header" aria-label="Coliseu de Dressrosa"><section class="coliseu-combatant" data-coliseu-fighter="0" aria-label="Seu personagem"></section><div class="coliseu-match-clock"><h3>Coliseu</h3><p data-coliseu-view-status role="timer" aria-live="off"></p></div><section class="coliseu-combatant is-rival" data-coliseu-fighter="1" aria-label="Adversário"></section>'+op('dismiss','×',' class="coliseu-stage-close" aria-label="Fechar visualização e voltar ao jogo"')+'</header><canvas width="1440" height="900" aria-label="Reprodução do combate do Coliseu">Acompanhe as barras de vida no topo e o resultado do combate abaixo.</canvas><footer><p data-coliseu-replay-result aria-live="polite"></p><div class="coliseu-view-controls">'+op('pause','Pausar',' aria-label="Pausar visualização"')+op('speed','1×',' aria-label="Alterar velocidade da visualização, atual 1 vez"')+op('restart','Rever',' aria-label="Rever combate do início"')+op('back','Voltar à Liga')+'</div></footer>';
-    const status=doc.createElement('section');status.className='coliseu-match-status';status.hidden=true;status.setAttribute('role','dialog');status.setAttribute('aria-modal','true');status.setAttribute('aria-label','Busca de adversário');
-    status.innerHTML=op('dismiss','×',' class="coliseu-status-close" aria-label="Fechar acompanhamento da busca"')+'<div role="status" aria-live="polite"><button type="button" class="coliseu-search-button" disabled tabindex="-1"><span class="coliseu-search-spinner" aria-hidden="true"></span><span data-coliseu-search-label>Procurando adversário</span></button><p data-coliseu-search-message></p></div>'+op('back','Voltar à Liga',' class="coliseu-status-return" hidden');
+    const status=doc.createElement('section');status.className='coliseu-match-status';status.hidden=true;status.setAttribute('role','dialog');status.setAttribute('aria-modal','true');status.setAttribute('aria-label','Preparação do combate');
+    status.innerHTML=op('dismiss','×',' class="coliseu-status-close" aria-label="Fechar acompanhamento do desafio"')+'<div role="status" aria-live="polite"><button type="button" class="coliseu-search-button" disabled tabindex="-1"><span class="coliseu-search-spinner" aria-hidden="true"></span><span data-coliseu-search-label>Preparando combate</span></button><p data-coliseu-search-message></p></div>'+op('back','Voltar à Liga',' class="coliseu-status-return" hidden');
     doc.body.append(dialog,shield,viewerPanel,status);
     const content=dialog.querySelector('.coliseu-content'),season=dialog.querySelector('[data-coliseu-season]'),message=dialog.querySelector('.coliseu-message'),canvas=viewerPanel.querySelector(':scope > canvas');
     let tab='arena',faction='all',page=1,observed=null,observedSession=null,subscription=null,unsubscribe=null,poll=null,clockTick=null,portraitRenderer=null,portraitPainter=null,portraitFrame=0,lastMarkup='',lastPhase='idle';
@@ -291,6 +308,7 @@
       entry.querySelector('.reward-pending-dot').hidden=!pendingRewards(controller.data).length;
       if(!dialog.open)return;
       dialog.setAttribute('aria-busy',String(controller.reading||controller.sending));
+      dialog.dataset.view=tab;
       message.hidden=!controller.error;message.textContent=controller.error;paintSeason();
       const html=render(tab,controller.data,{session:session(),sending:controller.sending,error:controller.error,faction,page,revealedMatches});
       if(html!==lastMarkup){lastMarkup=html;content.innerHTML=html;}
@@ -307,7 +325,7 @@
       const targets=[...(dialog.open?content.querySelectorAll('[data-coliseu-portrait]'):[]),...(!viewerPanel.hidden?viewerPanel.querySelectorAll('[data-coliseu-portrait]'):[])];
       for(const target of targets){
         const kind=target.dataset.portraitKind;
-        const p=kind==='battle'?presentation.battle?.actors?.find(actor=>actor.id===target.dataset.coliseuPortrait):kind==='history'?data?.history?.find(r=>r.id===target.dataset.portraitMatch)?.opponent:kind==='ranking'?data?.ranking?.find(r=>r.id===target.dataset.coliseuPortrait):data?.self;
+        const p=kind==='battle'?presentation.battle?.actors?.find(actor=>actor.id===target.dataset.coliseuPortrait):kind==='history'?data?.history?.find(r=>r.id===target.dataset.portraitMatch)?.opponent:kind==='ranking'?data?.ranking?.find(r=>r.id===target.dataset.coliseuPortrait):kind==='opponent'?data?.opponents?.find(r=>r.id===target.dataset.coliseuPortrait):data?.self;
         if(!p)continue;
         const actor=root.MarePaperDoll96Lobby.portraitPlayer({...p,preferences:{hideHeadgear:p.hideHeadgear}});
         const complete=root.MareVisualCompletoRenderer,key=JSON.stringify([actor.classId,actor.appearance96,actor.equipment,actor.cosmetics,actor.hideHeadgear]);
@@ -374,7 +392,7 @@
       viewerPanel.hidden=!watching;status.hidden=!floating;shield.hidden=!floating;status.classList.toggle('is-error',phase==='error');
       doc.body.classList.toggle('coliseu-in-battle',watching);
       doc.body.classList.toggle('coliseu-presentation-open',phase!=='idle');
-      status.querySelector('[data-coliseu-search-label]').textContent=phase==='searching'?'Procurando adversário':phase==='error'?'Desafio indisponível':'Entrando no Coliseu';
+      status.querySelector('[data-coliseu-search-label]').textContent=phase==='searching'?'Preparando combate':phase==='error'?'Desafio indisponível':'Entrando no Coliseu';
       status.querySelector('[data-coliseu-search-message]').textContent=next.error||'';
       status.querySelector('.coliseu-status-return').hidden=phase!=='error';
       paintViewer(next.viewer);
@@ -433,7 +451,7 @@
       const operation=b.dataset.coliseuOp,viewer=presentation.viewer,viewerState=presentation.state.viewer;
       if(operation==='refresh')void controller.read(faction);
       if(operation==='power-help')powerHelp(true,b);
-      if(operation==='challenge')void presentation.challenge();
+      if(operation==='challenge')void presentation.challenge(b.dataset.opponent);
       if(operation==='watch')void presentation.watch(b.dataset.match);
       if(operation==='claim')void controller.claim(b.dataset.season);
       if(operation==='claim-all')void controller.claimAll();

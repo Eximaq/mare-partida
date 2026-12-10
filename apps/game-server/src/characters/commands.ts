@@ -1,3 +1,5 @@
+import {executeChronicles,assertChroniclesAllowed} from './chronicles.js';
+import {lockChronicles} from './chronicles-store.js';
 import {assertKingdomWarAllowed,executeKingdomWar} from './kingdom-war.js';
 import {assertColiseuAllowed,executeColiseu} from './coliseu.js';
 import {assertDuelAllowed,executeDuel,mutateDuelCombat} from './duel.js';
@@ -44,6 +46,13 @@ import { mutateCombat } from "./combat.js";
 
 import {allocateAttributes,configureAttributeBuild,distributeAttributes,readAttributes,resetAttributes} from "./attributes.js";
 
+export function commandRatePolicy(action:string,social:boolean,duelRoom:string|null,godValleyRoom:string|null){
+  const duel=!!duelRoom||action==='duel.execute';
+  const godValley=!duel&&!social&&!!godValleyRoom&&['world.move','world.stop','battle.auto','battle.target','battle.skill',
+    'fruit.cast','fruit.transform','fruit.move','haki.toggle','haki.cast'].includes(action);
+  return {limit:duel||godValley?360:60,duel,godValley};
+}
+
 // Caller holds the account and character locks after authenticating and checking ownership.
 export async function executeCharacterCommand(
   client: PoolClient, characterId: string, sessionId: string, input: CharacterCommand,
@@ -71,29 +80,34 @@ export async function executeCharacterCommand(
   }
   const duelRoom=await assertDuelAllowed(client,characterId,input.action,input.payload);
   await assertKingdomWarAllowed(client,characterId,input.action);
-  await assertGodValleyAllowed(client,characterId,input.action);
+  const godValleyRoom=await assertGodValleyAllowed(client,characterId,input.action);
   await assertColiseuAllowed(client,characterId,input.action);
   const cosmetic=isCosmeticCommand(input);
   const party=social?null:await lockParty(client,characterId);
   const weekly=await lockWeeklyBoss(client,characterId);
+  const chronicle=await lockChronicles(client,characterId);assertChroniclesAllowed(chronicle,input.action);
   let state = await readCharacterState(client, characterId);
   if (!social && state.version !== input.expectedVersion) throw new AuthFault(409, "state_version_conflict");
   // Keep immutable receipts for replay; bound request rate, not a player's lifetime.
+  // Realtime walking/steering has its own bounded arena budget. Its receipts
+  // cannot exhaust ordinary actions after the player returns to exploration.
+  const rate=commandRatePolicy(input.action,social,duelRoom,godValleyRoom);
   const budget = (await client.query<{recent:number}>(
-    "SELECT count(*)::int AS recent FROM mare_game.character_commands WHERE character_id=$1 AND created_at>clock_timestamp()-interval '60 seconds' AND result->>'action' NOT IN ('battle.reward','war.reward') AND ((result->>'action') ~ '^(friend|contact|message|mail|trade|market)[.]')=$2 AND (result ? 'duel')=$3",[characterId,social,!!duelRoom||input.action==='duel.execute']
+    "SELECT count(*)::int AS recent FROM mare_game.character_commands WHERE character_id=$1 AND created_at>clock_timestamp()-interval '60 seconds' AND result->>'action' NOT IN ('battle.reward','war.reward') AND ((result->>'action') ~ '^(friend|contact|message|mail|trade|market)[.]')=$2 AND (result ? 'duel')=$3 AND (COALESCE(result#>>'{godValley,eventId}','')<>'' AND (result->>'action') ~ '^(world|battle|fruit|haki)[.]')=$4",[characterId,social,rate.duel,rate.godValley]
   )).rows[0]!;
-  if (budget.recent >= (duelRoom||input.action==='duel.execute'?360:60)) throw new AuthFault(429, "command_rate_limited");
+  if (budget.recent >= rate.limit) throw new AuthFault(429, "command_rate_limited");
   if(party&&['prison.prepare','prison.enter'].includes(input.action))throw new AuthFault(409,'party_prison_individual');
   if(party&&['world.travel','world.return','dungeon.enter'].includes(input.action)){
    const b=await readBattle(client,characterId);if(b?.partyInstanceId||input.action==='dungeon.enter')throw new AuthFault(409,'party_collective_navigation_required');
   }
-  let mail, market, weeklyBoss, godValley, coliseu, dailyLogin, professionDaily, duel;
+  let mail, market, weeklyBoss, godValley, coliseu, dailyLogin, professionDaily, chronicles, duel;
   if(input.action==='duel.execute'){duel=await executeDuel(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(duelRoom&&!duel)duel={matchId:duelRoom};
   if(input.action==='coliseu.execute'){coliseu=await executeColiseu(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='godValley.execute'){godValley=await executeGodValley(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   const duelHandled=await mutateDuelCombat(client,characterId,input,state);
   const valleyHandled=duelHandled||await mutateGodValleyCombat(client,characterId,input,state);
+  if(rate.godValley&&godValleyRoom&&valleyHandled)godValley={eventId:godValleyRoom};
   if(valleyHandled)state=await readCharacterState(client,characterId);
   if(weekly){
    const room=await weeklyRoom(client,weekly);
@@ -101,6 +115,7 @@ export async function executeCharacterCommand(
    if(/^(party[.]|prison[.]|dungeon[.])/.test(input.action)||['world.travel','world.return','battle.first','profile.change-class','profile.change-faction'].includes(input.action))throw new AuthFault(409,'weekly_boss_leave_required');
   }
   if(input.action==='war.execute'){await executeKingdomWar(client,characterId,sessionId,input,state);state=await readCharacterState(client,characterId);}
+  if(input.action==='chronicles.execute'){chronicles=await executeChronicles(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='weeklyBoss.execute'){weeklyBoss=await executeWeeklyBoss(client,characterId,input,state);state=await readCharacterState(client,characterId);}
 
   if(social){
@@ -120,7 +135,7 @@ export async function executeCharacterCommand(
       await claimReferral(client,characterId,input.payload.milestone);break;
     case 'kairoseki.buy':
       await buyKairosekiProduct(client,characterId,input.payload.product);break;
-    case 'crew.create': case 'crew.join': case 'crew.apply': case 'crew.invite': case 'crew.respond':
+    case 'crew.create': case 'crew.rename': case 'crew.flag': case 'crew.join': case 'crew.apply': case 'crew.invite': case 'crew.respond':
     case 'crew.recruitment': case 'crew.role': case 'crew.transfer': case 'crew.kick': case 'crew.leave':
     case 'crew.dissolve': case 'crew.donate': case 'crew.upgrade': case 'crew.appearance': case 'crew.claim-coins': case 'crew.buy-fragment':
       await executeCrew(client,characterId,input,state);break;
@@ -183,8 +198,8 @@ export async function executeCharacterCommand(
   if(input.action==="combat.claim") inventory=await readInventory(client,characterId);
   // Exploration credit belongs to expedition islands. A neutral battlefield
   // has no hunt area and must not emit an unknown island achievement event.
-  if(!duel&&!coliseu&&!valleyHandled&&!godValley&&!weekly&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
-  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
+  if(!duel&&!coliseu&&!valleyHandled&&!godValley&&!weekly&&!chronicle&&input.action!=='chronicles.execute'&&input.action!=='war.execute'&&input.action!=='weeklyBoss.execute'&&!social&&!cosmetic&&input.action!=='state.sync')await observeServerAchievements(client,characterId,before,state,{powerBefore,...(input.action==='world.travel'&&world?.area?{island:input.payload.islandId}:{}),...(input.action==='combat.claim'?{kills:1}:{})});
+  const result = characterCommandResultSchema.parse({ requestId: input.requestId, action: input.action, state, ...(chronicles ? {chronicles} : {}), ...(duel ? {duel} : {}), ...(professionDaily ? {professionDaily} : {}), ...(dailyLogin ? {dailyLogin} : {}), ...(coliseu ? {coliseu} : {}), ...(weeklyBoss ? {weeklyBoss} : {}), ...(godValley ? {godValley} : {}), ...(mail ? {mail} : {}), ...(market ? {market} : {}), ...(world ? {world} : {}), ...(combat ? {combat} : {}), ...(attributes ? {attributes} : {}), ...(inventory ? {inventory} : {}) });
   await client.query(
     "INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4::jsonb)",
     [characterId, input.requestId, hash, JSON.stringify(result)],

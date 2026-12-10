@@ -80,7 +80,7 @@ test('party frames publish fresh appearance, completed attacks and confirmed fru
  assert.ok(!JSON.stringify(short.fruitVisual).includes('not-public'));
  assert.deepEqual((await f.pool.query("SELECT simulation->'fruit' fruit FROM mare_game.character_battles WHERE character_id=$1",[b.c.id])).rows[0].fruit,battle.fruit,'frame projection does not write visual state');
 }));
-async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>){
+async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>,workers=1){
  const before=await all[0].read(),instance=before.battle.partyInstanceId,row=(await f.pool.query('SELECT simulation FROM mare_game.party_instances WHERE id=$1',[instance])).rows[0],room=row.simulation,m=room.mobs.find((m:any)=>m.alive);
  Object.assign(m,{hp:1,defense:0,attackClock:999,engaged:false});
  await f.pool.query("UPDATE mare_game.party_instances SET simulation=$2 WHERE id=$1",[instance,JSON.stringify(room)]);
@@ -88,19 +88,41 @@ async function sharedKill(f:any,all:any[],beforeTick?:()=>Promise<unknown>){
  await beforeTick?.();
  // Start the elapsed window after fixture setup; slow CI setup must not trigger reconnect cancellation.
  await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);
- await tickPartyBattles(f.pool);return {instance,m};
+ await Promise.all(Array.from({length:workers},()=>tickPartyBattles(f.pool)));return {instance,m};
 }
 test('real shared worker conserves XP for two, three and four; one death and one personal loot owner',async()=>authDatabase(async f=>{
  for(const size of [2,3,4]){
   const all:Awaited<ReturnType<typeof actor>>[]=[];for(let n=0;n<size;n++)all.push(await actor(f));const a=all[0]!;await a.doit('party.create');for(const w of all.slice(1))await join(a,w);await activity(a,all);
-  const before=await Promise.all(all.map(w=>w.read())),{instance,m}=await sharedKill(f,all),views=await Promise.all(all.map(w=>w.read()));
+  const before=await Promise.all(all.map(w=>w.read())),{instance,m}=await sharedKill(f,all,undefined,2),views=await Promise.all(all.map(w=>w.read()));
   const grants=(await f.pool.query('SELECT character_id,amount FROM mare_game.party_experience WHERE instance_id=$1 AND spawn_id=$2',[instance,m.id])).rows;
   assert.equal(grants.length,size);const values=grants.map((r:any)=>Number(r.amount));assert(Math.max(...values)-Math.min(...values)<=1);
   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.party_deaths WHERE instance_id=$1',[instance])).rows[0].n,1);
-  for(let n=0;n<size;n++){assert.equal(BigInt(views[n].state.experience)-BigInt(before[n].state.experience),BigInt(grants.find((g:any)=>g.character_id===all[n]!.c.id).amount));assert.equal(views[n].battle.mobs.find((x:any)=>x.id===m.id).alive,false);}
+  for(let n=0;n<size;n++){
+   const xp=BigInt(views[n].state.experience)-BigInt(before[n].state.experience),gold=BigInt(views[n].state.gold)-BigInt(before[n].state.gold);
+   assert.equal(xp,BigInt(grants.find((g:any)=>g.character_id===all[n]!.c.id).amount));assert.equal(views[n].battle.mobs.find((x:any)=>x.id===m.id).alive,false);
+   assert.equal(before[n].battle.partyGoldReceived,'0');assert.equal(before[n].battle.partyXpReceived,0);
+   assert.equal(views[n].battle.partyGoldReceived,gold.toString(),'each member sees only their own awarded BR');
+   assert.equal(views[n].battle.partyXpReceived,Number(xp));
+   assert.equal(views[n].battle.rewardTotals.gold,gold.toString());assert.equal(views[n].battle.rewardTotals.xp,xp.toString());
+   assert.deepEqual((await all[n]!.frame()).battle.rewardTotals,views[n].battle.rewardTotals);
+  }
   assert.equal(views.filter((v:any,n:number)=>BigInt(v.state.gold)>BigInt(before[n].state.gold)).length,1);
   await f.pool.query("UPDATE mare_game.party_instances SET tick_at=clock_timestamp()-interval '150 milliseconds' WHERE id=$1",[instance]);await tickPartyBattles(f.pool);
   assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.party_deaths WHERE instance_id=$1',[instance])).rows[0].n,1);
+  for(let n=0;n<size;n++){
+   const retried=await all[n]!.read();assert.deepEqual(retried.battle.rewardTotals,views[n].battle.rewardTotals);
+   assert.equal(retried.battle.partyGoldReceived,views[n].battle.partyGoldReceived);assert.equal(retried.battle.partyXpReceived,views[n].battle.partyXpReceived);
+  }
+  if(size===4){
+   for(const who of all)await who.doit('party.leave');
+   for(let n=0;n<size;n++)assert.deepEqual((await all[n]!.read()).battle.rewardTotals,views[n].battle.rewardTotals,'leaving preserves cumulative rewards');
+   await a.doit('party.create');for(const who of all.slice(1))await join(a,who);await activity(a,all);
+   for(let n=0;n<size;n++){
+    const restarted=await all[n]!.read();assert.notEqual(restarted.battle.partyInstanceId,instance);
+    assert.equal(restarted.battle.partyGoldReceived,'0');assert.equal(restarted.battle.partyXpReceived,0);
+    assert.deepEqual(restarted.battle.rewardTotals,views[n].battle.rewardTotals,'a new party resets its subtotal, not the cumulative cursor');
+   }
+  }
  }
 }));
 
@@ -162,7 +184,10 @@ test('failed XP ledger rolls back the shared death, rewards and every participan
  const all:[Awaited<ReturnType<typeof actor>>,Awaited<ReturnType<typeof actor>>]=[await actor(f),await actor(f)],a=all[0];await a.doit('party.create');await join(a,all[1]);await activity(a,all);const before=await Promise.all(all.map(w=>w.read()));
  await f.pool.query("CREATE FUNCTION mare_game.reject_party_xp() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture failure'; END $$; CREATE TRIGGER reject_party_xp BEFORE INSERT ON mare_game.party_experience FOR EACH ROW EXECUTE FUNCTION mare_game.reject_party_xp()");
  await assert.rejects(sharedKill(f,all),/party_tick_failed/);assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.party_deaths')).rows[0].n,0);assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.party_experience')).rows[0].n,0);
- for(let i=0;i<all.length;i++){const after=await all[i]!.read();assert.deepEqual(after.state,before[i].state);assert.deepEqual(after.originalInventory,before[i].originalInventory);}
+ for(let i=0;i<all.length;i++){
+  const after=await all[i]!.read();assert.deepEqual(after.state,before[i].state);assert.deepEqual(after.originalInventory,before[i].originalInventory);
+  assert.deepEqual(after.battle.rewardTotals,before[i].battle.rewardTotals);assert.equal(after.battle.partyGoldReceived,before[i].battle.partyGoldReceived);assert.equal(after.battle.partyXpReceived,before[i].battle.partyXpReceived);
+ }
 }));
 test('least-privilege runtime can run a Party but cannot rewrite its death or XP ledger',async()=>authDatabase(async f=>{
  const {readFile}=await import('node:fs/promises'),pg=(await import('pg')).default,{AuthService}=await import('../../apps/game-server/src/auth/service.js'),role='party_'+randomUUID().replaceAll('-',''),password=randomUUID();let pool:any;

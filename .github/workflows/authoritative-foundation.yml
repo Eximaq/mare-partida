@@ -36,6 +36,32 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Trocas persistentes e recompensas da expedição
+        run: |
+          node --test tests/expedition-rewards.test.cjs tests/expedition-telemetry.test.cjs
+          node --import tsx --test --test-concurrency=1 tests/integration/server-social-trade.test.mts tests/integration/server-world-battle.test.mts tests/integration/server-party.test.mts
+      - name: Equilíbrio de classes, progressão e fronteiras PvE/PvP
+        run: >-
+          node --test --test-concurrency=1
+          tests/class-balance-runtime.test.cjs
+          tests/class-balance-client.test.cjs
+          tests/class-balance-benchmark.test.cjs
+          tests/elemental-progression.test.cjs
+          tests/pvp-context.test.cjs
+          tests/pvp-progression.test.cjs
+          tests/pvp-basic-cadence.test.cjs
+          tests/pvp-damage-scale.test.cjs
+          tests/god-valley-pvp-hooks.test.cjs
+      - name: Transferência da forja, boosts não negociáveis e continuidade dos saves
+        if: ${{ !cancelled() }}
+        run: |
+          node --test tests/forge-transfer.test.cjs tests/forge-transfer-ui.test.cjs
+          node --import tsx --test tests/foundation/xp-boost-negotiability.test.mts tests/foundation/forge-transfer-compatibility.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-forge-transfer.test.mts tests/integration/server-xp-boost-nontrade.test.mts tests/integration/server-forge-transfer-compatibility.test.mts
+      - name: Contratos e integrações de caçada, armazém e poções
+        run: |
+          node --import tsx --test --test-concurrency=1 tests/foundation/loot-automation-contract.test.mts tests/foundation/warehouse-batch-schema.test.mts tests/foundation/potion-purchase-limit.test.mts tests/foundation/original-inventory-client.test.mts tests/foundation/profile-contract.test.mts tests/foundation/reward-sprint.test.mts
+          node --import tsx --test --test-concurrency=1 tests/integration/server-loot-automation.test.mts tests/integration/server-original-inventory.test.mts tests/integration/server-social-trade.test.mts tests/integration/server-profile.test.mts
       - name: Conjuntos e consumidores de atributos e combate
         run: |
           node --test tests/equipment-sets.test.cjs tests/character-system.test.cjs tests/forge-system.test.cjs
@@ -112,16 +138,17 @@ jobs:
           assert(world.navigation('orange').walkable(world.maps.orange.spawn.x,world.maps.orange.spawn.y));
           assert.equal(battle.create('alabasta',{maxHP:200,maxEnergy:90},0,()=>.5).mobs.length,10);
           assert(world.navigation('alabasta').walkable(world.maps.alabasta.spawn.x,world.maps.alabasta.spawn.y));
-          assert.equal(getGameCatalog().items.length, 261);
+          assert.equal(getGameCatalog().items.length, 262);
           assert.equal(getGameCatalog().items[246]?.id, 'visual_completo_luffy');
           assert.equal(getGameCatalog().items[251]?.id, 'visual_completo_coby');
           assert.equal(getGameCatalog().items[252]?.id, 'commander-coin');
           assert.equal(getGameCatalog().items[253]?.id, 'reset-talents');
           assert.equal(getGameCatalog().items[254]?.id, 'reset-attributes');
+          assert.equal(getGameCatalog().items[261]?.id, 'transfer-medal');
           assert.equal(getGameCatalog().slots.length, 13);
           assert(getGameCatalog().slots.includes('visual_completo'));
           assert.equal(getGameCatalog().capacity, 250);
-          assert.equal(getGameCatalog().rulesHash, '97725d94190137bb2d94f9eec7df4dea597d1880677654f3346eb1fea5974918');
+          assert.equal(getGameCatalog().rulesHash, 'fd54bb777e856052ec7882f99cfd69d46fa770fe8979201871ad6895fb7f6351');
           assert.notEqual(process.getuid(), 0);
           for (const path of ['/app/.env', '/app/.git', '/app/game.js', '/app/node_modules/typescript']) {
             assert.equal(existsSync(path), false, path);

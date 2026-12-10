@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
+const assetsRoot=path.resolve(process.env.MARE_ASSET_ROOT||path.join(root,'assets'));
 const out=process.env.MARE_QA_DIR||path.join(root,'tmp/rebrand-social-layout');
 const baseline=process.env.MARE_LAYOUT_BASELINE==='1';
 const baseRef=process.env.MARE_LAYOUT_BASE_REF||'f8f3ea9d8ae5b4a53b66d0d98bcc0f5c6569d9e2';
@@ -60,8 +61,9 @@ const server=http.createServer((req,res)=>{
   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(model));
  }
  if(u.pathname==='/'){res.setHeader('Content-Type','text/html');return res.end(html());}
- const file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
- if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end('Not found');}
+ const relative=decodeURIComponent(u.pathname).replace(/^\/+/,''),isAsset=relative.startsWith('assets/');
+ const directory=isAsset?assetsRoot:root,file=path.resolve(directory,isAsset?relative.slice(7):relative);
+ if(!file.startsWith(directory+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end('Not found');}
  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
  if(baseline&&u.pathname==='/rebrand-social.css')return res.end(baselineCSS);
  fs.createReadStream(file).pipe(res);
@@ -106,7 +108,7 @@ async function geometry(page){return page.evaluate(()=>{
   assert(await sort.getAttribute('aria-activedescendant'));
   await sort.press('Escape');
   await choices.waitFor({state:'hidden'});
-  if(width>=761){expect(g.filters.right<=g.results.x+2,'market '+width+': filters not left of offers');expect(Math.abs(g.filters.y-g.results.y)<2,'market '+width+': filters not aligned with offers');expect(g.results.w>g.filters.w,'market '+width+': offers narrower than filters');}
+  if(width>=761){expect(g.filters.bottom<=g.results.y+2,'market '+width+': search and filters must stay above offers');expect(g.filters.x<=g.results.x+2&&g.filters.right>=g.inspect.right-2,'market '+width+': search must span the workspace');expect(g.results.right<=g.inspect.x+2,'market '+width+': selected item must retain its own detail column');}
   if(width===1440)expect(g.results.w>g.inspect.w,'market 1440: detail wider than offers');
   await page.locator('.market-listing').nth(1).click();assert.equal(await page.locator('.market-listing[aria-pressed="true"]').getAttribute('data-market-id'),'listing-1');
   await page.locator('[data-market-form="filters"] input[name="q"]').fill('Mosquete');await page.locator('[data-market-form="filters"] button[type="submit"]').click();await page.waitForFunction(()=>document.querySelectorAll('.market-listing').length===2);assert.match(await page.locator('.market-listing').first().innerText(),/Mosquete/);

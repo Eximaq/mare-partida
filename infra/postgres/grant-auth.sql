@@ -157,6 +157,11 @@ GRANT INSERT (character_id,week_start,objective,amount) ON mare_game.profession_
 GRANT SELECT ON mare_game.social_mail TO mare_runtime;
 GRANT INSERT (character_id,source,source_id,reward_id,title,message,attachments), UPDATE (read_at,claimed_at,claimed_request_id,archived_at) ON mare_game.social_mail TO mare_runtime;
 DO $$ BEGIN
+ IF to_regclass('mare_game.staff_broadcasts') IS NOT NULL THEN
+  GRANT EXECUTE ON FUNCTION mare_game.publish_staff_broadcast(uuid,uuid,text,text) TO mare_runtime;
+  GRANT SELECT ON mare_game.staff_broadcasts,mare_game.staff_patch_reads TO mare_runtime;
+  GRANT INSERT(character_id,broadcast_id) ON mare_game.staff_patch_reads TO mare_runtime;
+ END IF;
  IF to_regclass('mare_game.journal_updates') IS NOT NULL THEN
   GRANT SELECT ON mare_game.journal_updates TO mare_runtime;
  END IF;
@@ -198,6 +203,12 @@ BEGIN
     GRANT SELECT ON mare_game.market_listings,mare_game.market_proposals,mare_game.market_notifications TO mare_runtime;
     GRANT EXECUTE ON FUNCTION mare_game.market_balance(uuid),mare_game.market_reward_wallet_offset(uuid),
       mare_game.market_expire(integer),mare_game.market_command(uuid,jsonb,integer,integer,integer) TO mare_runtime;
+  END IF;
+  -- Mirror the read-only wallet grants from 0109/0111 when the runtime role is
+  -- created after migrations. Automatic sales must respect reserved Berry.
+  IF to_regprocedure('mare_game.market_currency_wallet(uuid,text)') IS NOT NULL THEN
+    GRANT SELECT ON mare_game.market_exchange_offers TO mare_runtime;
+    GRANT EXECUTE ON FUNCTION mare_game.market_currency_wallet(uuid,text),mare_game.exchange_berry_reserved(uuid) TO mare_runtime;
   END IF;
   -- Mirror migration 0110 for runtime roles created after the migration ran.
   -- Confirmed payment credit and internal savings helpers remain owner-only.
@@ -276,6 +287,10 @@ DO $$ BEGIN
   GRANT UPDATE(used) ON mare_game.coliseu_daily TO mare_runtime;
   GRANT INSERT ON mare_game.character_special_titles TO mare_runtime;
  END IF;
+ IF to_regclass('mare_game.coliseu_opponent_halls') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.coliseu_opponent_halls TO mare_runtime;
+  GRANT UPDATE(id,season_id,day,attempt,opponent_ids,created_at) ON mare_game.coliseu_opponent_halls TO mare_runtime;
+ END IF;
  IF to_regclass('mare_game.duel_matches') IS NOT NULL THEN
   GRANT SELECT,INSERT ON mare_game.duel_matches,mare_game.duel_invites,mare_game.duel_members,mare_game.duel_consumptions TO mare_runtime;
   GRANT UPDATE(state,tick_at,updated_at,ended_at) ON mare_game.duel_matches TO mare_runtime;
@@ -313,5 +328,15 @@ DO $$ BEGIN
   GRANT INSERT(character_id,control_epoch,seen_at),UPDATE(control_epoch,seen_at) ON mare_game.daily_login_presence TO mare_runtime;
   GRANT INSERT(character_id,day_key,played_ms),UPDATE(played_ms) ON mare_game.daily_login_days TO mare_runtime;
   GRANT INSERT(character_id,day_key,week_key,day_number,request_id,item_id,reward) ON mare_game.daily_login_claims TO mare_runtime;
+ END IF;
+END $$;
+
+-- Private Chronicles use the same runtime and immutable inventory/command journals.
+DO $$ BEGIN
+ IF to_regclass('mare_game.chronicles_encounters') IS NOT NULL THEN
+  GRANT SELECT,INSERT ON mare_game.chronicles_encounters,mare_game.chronicles_members TO mare_runtime;
+  GRANT UPDATE(status,started_at,ended_at,tick_at,simulation) ON mare_game.chronicles_encounters TO mare_runtime;
+  GRANT UPDATE(ready,last_seen,control_epoch,consumed_at,consumed_item_id,return_world,departed_at,returned_at,rewarded_at,reward_request_id,result)
+   ON mare_game.chronicles_members TO mare_runtime;
  END IF;
 END $$;

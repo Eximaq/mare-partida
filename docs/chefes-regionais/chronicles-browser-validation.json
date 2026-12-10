@@ -1,0 +1,484 @@
+{
+  "scope": "Real Chromium component verification; command boundary uses fixture snapshots. No claim of a live server session.",
+  "browser": "158.0.8127.0",
+  "viewports": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "status": "preparing",
+      "box": {
+        "x": 330,
+        "y": 99.203125,
+        "width": 620,
+        "height": 601.59375
+      },
+      "widths": {
+        "scroll": 618,
+        "client": 618,
+        "scrollHeight": 600,
+        "clientHeight": 600
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "status": "active",
+      "box": {
+        "x": 330,
+        "y": 213.5,
+        "width": 620,
+        "height": 373
+      },
+      "widths": {
+        "scroll": 618,
+        "client": 618,
+        "scrollHeight": 371,
+        "clientHeight": 371
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "status": "won",
+      "box": {
+        "x": 330,
+        "y": 160.5,
+        "width": 620,
+        "height": 479
+      },
+      "widths": {
+        "scroll": 618,
+        "client": 618,
+        "scrollHeight": 477,
+        "clientHeight": 477
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "preparing",
+      "box": {
+        "x": 12,
+        "y": 118.109375,
+        "width": 366,
+        "height": 607.78125
+      },
+      "widths": {
+        "scroll": 364,
+        "client": 364,
+        "scrollHeight": 606,
+        "clientHeight": 606
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "active",
+      "box": {
+        "x": 12,
+        "y": 230.40625,
+        "width": 366,
+        "height": 383.1875
+      },
+      "widths": {
+        "scroll": 364,
+        "client": 364,
+        "scrollHeight": 381,
+        "clientHeight": 381
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "won",
+      "box": {
+        "x": 12,
+        "y": 151.453125,
+        "width": 366,
+        "height": 541.09375
+      },
+      "widths": {
+        "scroll": 364,
+        "client": 364,
+        "scrollHeight": 539,
+        "clientHeight": 539
+      }
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "status": "preparing",
+      "box": {
+        "x": 12,
+        "y": 37.609375,
+        "width": 336,
+        "height": 564.78125
+      },
+      "widths": {
+        "scroll": 334,
+        "client": 334,
+        "scrollHeight": 563,
+        "clientHeight": 563
+      }
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "status": "active",
+      "box": {
+        "x": 12,
+        "y": 146.40625,
+        "width": 336,
+        "height": 347.1875
+      },
+      "widths": {
+        "scroll": 334,
+        "client": 334,
+        "scrollHeight": 345,
+        "clientHeight": 345
+      }
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "status": "won",
+      "box": {
+        "x": 12,
+        "y": 79.453125,
+        "width": 336,
+        "height": 481.09375
+      },
+      "widths": {
+        "scroll": 334,
+        "client": 334,
+        "scrollHeight": 479,
+        "clientHeight": 479
+      }
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "status": "preparing",
+      "box": {
+        "x": 42,
+        "y": 28.046875,
+        "width": 760,
+        "height": 333.890625
+      },
+      "widths": {
+        "scroll": 758,
+        "client": 758,
+        "scrollHeight": 332,
+        "clientHeight": 332
+      }
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "status": "active",
+      "box": {
+        "x": 42,
+        "y": 84.5,
+        "width": 760,
+        "height": 221
+      },
+      "widths": {
+        "scroll": 758,
+        "client": 758,
+        "scrollHeight": 219,
+        "clientHeight": 219
+      }
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "status": "won",
+      "box": {
+        "x": 42,
+        "y": 43,
+        "width": 760,
+        "height": 304
+      },
+      "widths": {
+        "scroll": 758,
+        "client": 758,
+        "scrollHeight": 302,
+        "clientHeight": 302
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "benn-beckman",
+      "loadState": "already-cached",
+      "measuredSelectionMs": 1,
+      "cachedReadyMs": 0,
+      "cachedReadyDisplay": "below timer resolution",
+      "requests": [],
+      "metrics": {
+        "frames": 90,
+        "elapsedMs": 1499.8000000000002,
+        "fps": 60.0080010668089,
+        "maxFrameMs": 16.800000000000182,
+        "meanDrawMs": 0.06703296704422478
+      }
+    },
+    {
+      "id": "bon-clay",
+      "loadState": "first-selected-load",
+      "measuredSelectionMs": 12,
+      "cachedReadyMs": 0,
+      "cachedReadyDisplay": "below timer resolution",
+      "requests": [
+        {
+          "path": "/assets/regional-bosses-hd/bon-clay.json",
+          "bytes": 9067
+        },
+        {
+          "path": "/assets/regional-bosses-hd/bon-clay.webp",
+          "bytes": 1154936
+        },
+        {
+          "path": "/assets/regional-bosses-hd/bon-clay-walk.webp",
+          "bytes": 1161142
+        }
+      ],
+      "metrics": {
+        "frames": 90,
+        "elapsedMs": 1499.9000000000005,
+        "fps": 60.00400026668442,
+        "maxFrameMs": 16.80000000000109,
+        "meanDrawMs": 0.045054945055968486
+      }
+    },
+    {
+      "id": "enel",
+      "loadState": "first-selected-load",
+      "measuredSelectionMs": 26,
+      "cachedReadyMs": 0,
+      "cachedReadyDisplay": "below timer resolution",
+      "requests": [
+        {
+          "path": "/assets/regional-bosses-hd/enel.json",
+          "bytes": 9043
+        },
+        {
+          "path": "/assets/regional-bosses-hd/enel-walk.webp",
+          "bytes": 1097720
+        },
+        {
+          "path": "/assets/regional-bosses-hd/enel.webp",
+          "bytes": 1555526
+        }
+      ],
+      "metrics": {
+        "frames": 90,
+        "elapsedMs": 1499.8999999999996,
+        "fps": 60.00400026668446,
+        "maxFrameMs": 16.80000000000109,
+        "meanDrawMs": 0.027472527452058845
+      }
+    },
+    {
+      "id": "franky",
+      "loadState": "first-selected-load",
+      "measuredSelectionMs": 21,
+      "cachedReadyMs": 0,
+      "cachedReadyDisplay": "below timer resolution",
+      "requests": [
+        {
+          "path": "/assets/regional-bosses-hd/franky.json",
+          "bytes": 9043
+        },
+        {
+          "path": "/assets/regional-bosses-hd/franky-walk.webp",
+          "bytes": 1087256
+        },
+        {
+          "path": "/assets/regional-bosses-hd/franky.webp",
+          "bytes": 1336348
+        }
+      ],
+      "metrics": {
+        "frames": 90,
+        "elapsedMs": 1499.8999999999996,
+        "fps": 60.00400026668446,
+        "maxFrameMs": 16.80000000000109,
+        "meanDrawMs": 0.03846153848200709
+      }
+    },
+    {
+      "id": "brook",
+      "loadState": "first-selected-load",
+      "measuredSelectionMs": 45,
+      "cachedReadyMs": 0,
+      "cachedReadyDisplay": "below timer resolution",
+      "requests": [
+        {
+          "path": "/assets/regional-bosses-hd/brook.json",
+          "bytes": 9046
+        },
+        {
+          "path": "/assets/regional-bosses-hd/brook-walk.webp",
+          "bytes": 730746
+        },
+        {
+          "path": "/assets/regional-bosses-hd/brook.webp",
+          "bytes": 960914
+        }
+      ],
+      "metrics": {
+        "frames": 90,
+        "elapsedMs": 1500,
+        "fps": 60,
+        "maxFrameMs": 16.80000000000109,
+        "meanDrawMs": 0.05164835166063283
+      }
+    },
+    {
+      "id": "eustass-kid",
+      "loadState": "first-selected-load",
+      "measuredSelectionMs": 18,
+      "cachedReadyMs": 0.10000000009313226,
+      "cachedReadyDisplay": "0.10000000009313226ms",
+      "requests": [
+        {
+          "path": "/assets/regional-bosses-hd/eustass-kid.json",
+          "bytes": 9067
+        },
+        {
+          "path": "/assets/regional-bosses-hd/eustass-kid.webp",
+          "bytes": 1447932
+        },
+        {
+          "path": "/assets/regional-bosses-hd/eustass-kid-walk.webp",
+          "bytes": 1244262
+        }
+      ],
+      "metrics": {
+        "frames": 90,
+        "elapsedMs": 1516.5999999999985,
+        "fps": 59.34326783594889,
+        "maxFrameMs": 33.29999999999927,
+        "meanDrawMs": 0.03296703296191581
+      }
+    },
+    {
+      "id": "marco",
+      "loadState": "first-selected-load",
+      "measuredSelectionMs": 74,
+      "cachedReadyMs": 0,
+      "cachedReadyDisplay": "below timer resolution",
+      "requests": [
+        {
+          "path": "/assets/regional-bosses-hd/marco.json",
+          "bytes": 9052
+        },
+        {
+          "path": "/assets/regional-bosses-hd/marco-walk.webp",
+          "bytes": 971740
+        },
+        {
+          "path": "/assets/regional-bosses-hd/marco.webp",
+          "bytes": 1508746
+        }
+      ],
+      "metrics": {
+        "frames": 90,
+        "elapsedMs": 1499.8999999999978,
+        "fps": 60.004000266684535,
+        "maxFrameMs": 16.80000000000291,
+        "meanDrawMs": 0.04615384615077586
+      }
+    }
+  ],
+  "errors": [],
+  "voyage": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "before": {
+        "x": 760,
+        "y": 641.25,
+        "width": 496,
+        "height": 130.75
+      },
+      "after": {
+        "x": 760,
+        "y": 640.5,
+        "width": 496,
+        "height": 131.5
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "before": {
+        "x": 24,
+        "y": 685.25,
+        "width": 342,
+        "height": 130.75
+      },
+      "after": {
+        "x": 24,
+        "y": 684.5,
+        "width": 342,
+        "height": 131.5
+      }
+    }
+  ],
+  "totalAssetBytes": 18722191,
+  "commands": [
+    {
+      "action": "chronicles.execute",
+      "payload": {
+        "op": "prepare",
+        "guardianId": "benn-beckman"
+      }
+    },
+    {
+      "action": "chronicles.execute",
+      "payload": {
+        "op": "ready",
+        "ready": true,
+        "nonce": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "action": "chronicles.execute",
+      "payload": {
+        "op": "start",
+        "nonce": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  ],
+  "passed": true
+}

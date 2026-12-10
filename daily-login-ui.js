@@ -4,12 +4,12 @@
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  const weekday=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
  const details={
-  'laugh-tale-star':{name:'Estrela de Laugh Tale',detail:'100% de sucesso no aprimoramento.',icon:'laugh-tale-star',rarity:'legendary'},
-  'kairoseki-anchor':{name:'Âncora de Kairoseki',detail:'Protege o aprimoramento em caso de falha.',icon:'kairoseki-anchor',rarity:'epic'},
-  'berry-box-small':{name:'Caixa de Berry',detail:'1.000 a 25.000 Berry',icon:'berry-box-small',rarity:'uncommon'},
-  'berry-box-large':{name:'Caixa de Berry',detail:'2.000 a 35.000 Berry',icon:'berry-box-large',rarity:'rare'},
-  'daily-equipment-box':{name:'Caixa de Equipamento',detail:'Comum, Incomum ou Raro',rarity:'rare'},
-  'daily-epic-equipment-box':{name:'Caixa de Equipamento Épico',detail:'Um equipamento aleatório Épico',rarity:'epic'},
+  'laugh-tale-star':{catalogId:255,name:'Estrela de Laugh Tale',detail:'100% de sucesso no aprimoramento.',icon:'laugh-tale-star',rarity:'legendary'},
+  'kairoseki-anchor':{catalogId:256,name:'Âncora de Kairoseki',detail:'Protege o aprimoramento em caso de falha.',icon:'kairoseki-anchor',rarity:'epic'},
+  'berry-box-small':{catalogId:257,name:'Caixa de Berry',detail:'1.000 a 25.000 Berry',icon:'berry-box-small',rarity:'uncommon'},
+  'berry-box-large':{catalogId:258,name:'Caixa de Berry',detail:'2.000 a 35.000 Berry',icon:'berry-box-large',rarity:'rare'},
+  'daily-equipment-box':{catalogId:259,name:'Caixa de Equipamento',detail:'Comum, Incomum ou Raro',rarity:'rare'},
+  'daily-epic-equipment-box':{catalogId:260,name:'Caixa de Equipamento Épico',detail:'Um equipamento aleatório Épico',rarity:'epic'},
  };
  const time=seconds=>{
   const n=Math.max(0,Math.floor(Number(seconds)||0));
@@ -24,14 +24,20 @@
   trigger.innerHTML='<img src="assets/ui/contracts-hd/daily.png" width="22" height="22" alt="" draggable="false"><span class="referral-label">Login Diário</span><span class="hud-notification-badge referral-badge" aria-hidden="true" hidden></span>';
   const referral=dock.querySelector('#referralToggle');if(referral)referral.after(trigger);else dock.append(trigger);
   const dialog=document.createElement('dialog');dialog.id='dailyLoginDialog';dialog.setAttribute('aria-labelledby','dailyLoginTitle');
-  dialog.innerHTML='<header class="daily-login-heading"><div><h2 id="dailyLoginTitle">LOGIN DIÁRIO</h2><p>Uma semana de recompensas para sua jornada.</p></div><button type="button" class="referral-close" data-login-close aria-label="Fechar Login Diário">×</button></header>'+
-   '<div class="daily-login-scroll"><div class="daily-login-week"><span data-login-week>Recompensas semanais</span><span>Próximo dia em <b data-login-reset>—</b></span></div>'+
-   '<section class="daily-login-playtime" aria-label="Tempo de jogo de hoje"><div><strong>Jogue 3 horas hoje</strong><span data-login-played>00:00:00 / 03:00:00</span></div><progress max="10800" value="0" aria-label="Tempo de jogo confirmado hoje"></progress><p data-login-progress-copy>O tempo é acumulado ao longo do dia.</p></section>'+
+  const extra=reward=>reward.bound?'Vinculado ao personagem':details[reward.itemId].icon?'Valor aleatório ao abrir':'No seu nível ao abrir';
+  const helpRewards=[...new Map(rules.rewards.map(reward=>[reward.itemId,reward])).values()].map(reward=>{
+   const d=details[reward.itemId];return '<dt>'+escape(d.name)+'</dt><dd>'+escape(d.detail)+(d.detail.endsWith('.')?'':'.')+' '+escape(extra(reward))+'.</dd>';
+  }).join('');
+  dialog.innerHTML='<header class="daily-login-heading"><div><h2 id="dailyLoginTitle">LOGIN DIÁRIO<button type="button" class="hud-help-trigger" data-hud-help="daily-login-help" aria-label="Ajuda: Regras e recompensas" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button></h2></div><button type="button" class="referral-close" data-login-close aria-label="Fechar Login Diário">×</button></header>'+
+   '<div class="daily-login-scroll"><div class="daily-login-week"><span data-login-week>Recompensas semanais</span><span>Próximo dia em <b data-login-reset>—</b></span><span class="daily-login-expiry">Recompensas não resgatadas expiram à meia-noite de Brasília.</span></div>'+
+   '<section class="daily-login-playtime" aria-label="Tempo de jogo de hoje"><div><strong id="dailyLoginRequirement">Jogue 3 horas hoje</strong><span data-login-played>00:00:00 / 03:00:00</span></div><progress max="10800" value="0" aria-label="Tempo de jogo confirmado hoje"></progress></section>'+
    '<ol class="daily-login-rewards" aria-label="Recompensas de segunda a domingo">'+rules.rewards.map(reward=>{
-    const d=details[reward.itemId],equipment=!d.icon,icon=d.icon?'assets/ui/items-hd/'+d.icon+'.png':'assets/ui/boss-dungeons/reward-chest.png';
-    return '<li class="daily-login-card'+(reward.day===7?' daily-login-finale':'')+'" data-login-day="'+reward.day+'" data-state="locked"><header><strong>Dia '+reward.day+'</strong><span>'+weekday[reward.day-1]+'</span></header><div class="daily-login-item rarity-'+d.rarity+'"><img src="'+icon+'" width="96" height="96" alt="" draggable="false"><span class="daily-login-quantity">×1</span><span class="daily-login-check" aria-hidden="true">✓</span></div><h3>'+escape(d.name)+'</h3><p>'+escape(d.detail)+'</p>'+(reward.bound?'<small class="daily-login-binding">Vinculado ao personagem</small>':equipment?'<small>No seu nível ao abrir</small>':'<small>Valor aleatório ao abrir</small>')+'<span class="daily-login-state" data-login-card-state>Aguardando o dia</span></li>';
-   }).join('')+'</ol><p class="daily-login-rules">Semana de segunda a domingo. Cada recompensa exige 3 horas de jogo no próprio dia. O dia muda à meia-noite de Brasília; recompensas não resgatadas expiram.</p></div>'+
-   '<footer class="daily-login-footer"><p data-login-status role="status" aria-live="polite"></p><button type="button" class="dialog-button" data-login-claim disabled>Jogue 3 horas para resgatar</button></footer>';
+    const d=details[reward.itemId],equipment=!d.icon,icon=root.MareItemArt?.path({id:d.catalogId})||(d.icon?'assets/ui/items-hd/'+d.icon+'.png':'assets/ui/boss-dungeons/reward-chest.png');
+    const visibleDetail=reward.itemId.startsWith('berry-box-')||reward.itemId==='daily-equipment-box';
+    return '<li class="daily-login-card'+(reward.day===7?' daily-login-finale':'')+'" data-login-day="'+reward.day+'" data-state="locked"><header><strong>Dia '+reward.day+'</strong><span>'+weekday[reward.day-1]+'</span></header><div class="daily-login-item rarity-'+d.rarity+'"><img src="'+icon+'" width="96" height="96" alt="" draggable="false"><span class="daily-login-quantity">×1</span><span class="daily-login-check" aria-hidden="true">✓</span></div><h3>'+escape(d.name)+'</h3>'+(visibleDetail?'<p>'+escape(d.detail)+'</p>':'')+(reward.bound||equipment?'<small'+(reward.bound?' class="daily-login-binding"':'')+'>'+escape(extra(reward))+'</small>':'')+'<span class="daily-login-state" data-login-card-state>Aguardando o dia</span></li>';
+   }).join('')+'</ol></div>'+
+   '<footer class="daily-login-footer"><p id="dailyLoginStatus" data-login-status role="status" aria-live="polite"></p><button type="button" class="dialog-button" data-login-claim aria-describedby="dailyLoginRequirement dailyLoginStatus" disabled>Resgatar recompensa</button></footer>'+
+   '<template id="daily-login-help" data-hud-help-title="Regras e recompensas"><p>Semana de segunda a domingo. Cada recompensa exige 3 horas de jogo no próprio dia. O dia muda à meia-noite de Brasília; recompensas não resgatadas expiram.</p><p>O tempo é acumulado ao longo do dia, inclusive durante a caçada automática conectada.</p><dl>'+helpRewards+'</dl></template>';
   document.body.append(dialog);
   const badge=trigger.querySelector('.hud-notification-badge'),claim=dialog.querySelector('[data-login-claim]'),status=dialog.querySelector('[data-login-status]');
   const progress=dialog.querySelector('progress'),cards=[...dialog.querySelectorAll('[data-login-day]')];
@@ -52,15 +58,14 @@
    dialog.querySelector('[data-login-played]').textContent=time(valid?snapshot.playedSeconds:0)+' / 03:00:00';
    dialog.querySelector('[data-login-week]').textContent=valid?'Semana de '+date.format(new Date(snapshot.weekStart+'T03:00:00Z'))+' a '+date.format(snapshot.weekEndsAt-1):'Recompensas semanais';
    dialog.querySelector('[data-login-reset]').textContent=valid?time((snapshot.nextResetAt-now())/1000):'—';
-   dialog.querySelector('[data-login-progress-copy]').textContent=done?'Recompensa de hoje resgatada. Amanhã tem mais.':available?'Meta de hoje concluída. Sua recompensa está disponível.':'O tempo é acumulado ao longo do dia, inclusive durante a caçada automática conectada.';
    for(const card of cards){
     const day=Number(card.dataset.loginDay),state=claimed.includes(day)?'claimed':day===today&&!expired?available?'available':'today':day<today?'missed':'locked';
     card.dataset.state=state;card.toggleAttribute('aria-current',day===today);
     if(day===today)card.setAttribute('aria-current','date');
-    card.querySelector('[data-login-card-state]').textContent={claimed:'✓ Resgatado',available:'Disponível',today:'Hoje · complete 3 horas',missed:'Dia encerrado',locked:'Aguardando o dia'}[state];
+    card.querySelector('[data-login-card-state]').textContent={claimed:'✓ Resgatado',available:'Disponível',today:'Hoje',missed:'Dia encerrado',locked:'Aguardando o dia'}[state];
    }
    claim.disabled=!available||blocked;
-   claim.textContent=claiming?'Resgatando…':done?'Resgatado hoje':available?'Resgatar recompensa do dia '+today:'Jogue 3 horas para resgatar';
+   claim.textContent=claiming?'Resgatando…':done?'Resgatado hoje':available?'Resgatar recompensa do dia '+today:'Resgatar recompensa';
    status.textContent=message||(!client.available?'Conecte-se para acompanhar seu tempo de jogo.':!valid?'Login Diário indisponível neste momento.':expired?'Atualizando as recompensas do novo dia…':!client.controlled?'Assuma o controle do personagem para resgatar.':available?'A recompensa será entregue na sua mochila.':done?'Volte amanhã para a próxima recompensa.':'Faltam '+time(rules.requiredSeconds-snapshot.playedSeconds)+' de jogo hoje.');
    if(expired&&lastReset!==snapshot.dayKey){lastReset=snapshot.dayKey;void refresh();}
   }
@@ -90,10 +95,10 @@
   claim.addEventListener('click',()=>void collect());
   dialog.querySelector('[data-login-close]').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('keydown',event=>event.stopPropagation());
-  dialog.addEventListener('close',()=>{message='';trigger.focus({preventScroll:true});});
+  dialog.addEventListener('close',()=>{root.MareHudHelp?.close(dialog);message='';trigger.focus({preventScroll:true});});
   const unsubscribe=client.subscribe(render),timer=setInterval(()=>{if(dialog.open&&!document.hidden)render();},1000);
   render();
-  return {open,dispose(){disposed=true;unsubscribe?.();clearInterval(timer);dialog.remove();trigger.remove();}};
+  return {open,dispose(){disposed=true;unsubscribe?.();clearInterval(timer);root.MareHudHelp?.close(dialog);dialog.remove();trigger.remove();}};
  }
  const api={mount};root.MareDailyLoginUI=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

@@ -34,7 +34,7 @@
   else if(state.pending||state.busy)reason='Aguarde a confirmação da ação anterior.';
   else if(!own)reason='Sua facção ainda não está disponível.';
   else if(participated)reason='Sua participação nesta edição foi encerrada. Aguarde a próxima edição diária.';
-  else if(registered&&registration)reason='Sua vaga está reservada na '+roomLabel+'. Esteja online e no Porto das Correntes às 18h.';
+  else if(registered&&registration)reason='Sua vaga está reservada na '+roomLabel+'. Esteja online e no Porto das Correntes às '+(time(event.startsAt)||'18h')+'.';
   else if(dailyParticipationLocked&&!registered)reason='Esta conta já tem uma participação nesta edição diária. Aguarde a próxima edição para se inscrever novamente.';
   else if(registration&&!inLobby)reason='Volte ao Porto das Correntes com o personagem vivo para se inscrever.';
   else if(registration&&own.count>=limit)reason='As '+limit+' vagas da sua facção nesta sala foram preenchidas. Aguarde a sala completar '+capacity+' participantes para abrir a próxima.';
@@ -44,7 +44,7 @@
   else if(event?.status==='finished')reason='A edição de hoje foi encerrada.';
   else if(!registration)reason='Inscrições encerradas. Aguarde a próxima edição.';
   else if(!registered&&!serverAllowsRegistration)reason='Inscrição indisponível. Atualize a sala e tente novamente.';
-  const products=(data?.shop??[]).filter(p=>Object.hasOwn(assets,p?.branch)&&Number.isSafeInteger(p.price)&&p.price>0).map(p=>({...p,canBuy:allowed&&coins>=p.price,art:assets[p.branch]}));
+  const products=(data?.shop??[]).filter(p=>Object.hasOwn(assets,p?.branch)&&Number.isSafeInteger(p.price)&&p.price>0).map(p=>({...p,canBuy:allowed&&coins>=p.price,art:root.MareItemArt?.path({id:p.branch==='armament'?100:101})||assets[p.branch]}));
   return {available,event,roster,own,registered,coins,products,reason,limit,capacity,roomIndex,roomCount,roomLabel,total:roster.reduce((sum,f)=>sum+f.count,0),
    canRegister:allowed&&serverAllowsRegistration&&!dailyParticipationLocked&&registration&&!registered&&!participated&&!!own&&own.count<limit&&inLobby,
    canUnregister:allowed&&registration&&registered,
@@ -53,8 +53,8 @@
    stage:event?.status??'unavailable'};
  }
  function wallet(m,store){return '<div class="gv-wallet" title="Saldo de Moedas da Facção" aria-label="Saldo de Moedas da Facção: '+(m.available?number.format(m.coins):'indisponível')+'"><img src="'+coin+'" alt="">'+(store?'':'<span>Moedas da Facção</span>')+'<strong>'+(m.available?number.format(m.coins):'—')+'</strong></div>';}
- function rewards(){
-  return '<details class="gv-rewards"><summary><span>Como ganhar até 10 moedas por dia</span><small>Uma sala por conta em cada edição diária.</small></summary><p>Os feitos consideram apenas participação efetiva validada na sua sala. Cada conta participa de uma sala por edição diária.</p><dl>'+
+ function rewards(m){
+  return '<button type="button" class="hud-help-trigger" data-hud-help="god-valley-help" aria-label="Regras e recompensas de God Valley" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="god-valley-help" data-hud-help-title="God Valley"><div class="gv-help-copy"><p>Até 10 moedas por dia. Uma sala por conta em cada edição. A entrada é automática no início; permaneça vivo e online no Porto das Correntes. As médias de nível são definidas no início.</p><p>Combate entre facções com suas habilidades, Akuma no Mi, Haki e poções automáticas. Ao morrer, você renasce na sua base. Sair durante a guerra encerra sua participação sem recompensa.</p><dl>'+
    '<div><dt>Derrotar 5 inimigos diferentes</dt><dd>+1</dd></div>'+
    '<div><dt>Estar vivo ao final, com participação efetiva</dt><dd>+3</dd></div>'+
    '<div><dt>Vencer com sua facção</dt><dd>+2</dd></div>'+
@@ -63,7 +63,7 @@
    '<div><dt>Causar dano equivalente a 300% da vida máxima</dt><dd>+1</dd></div>'+
    '<div><dt>Receber mais dano e terminar vivo</dt><dd>+1</dd></div></dl>'+
    '<p>Cura própria e de aliados conta somente quando recupera vida perdida. Ações sem combate e permanência inativa não geram moedas.</p>'+
-   '<p>Facções abaixo da média da sala recebem +1 moeda; abaixo de 80% da média, +2. O bônus maior substitui o menor e o total diário permanece limitado a 10 moedas.</p></details>';
+   '<p>Facções abaixo da média da sala recebem +1 moeda; abaixo de 80% da média, +2. O bônus maior substitui o menor e o total diário permanece limitado a 10 moedas.</p>'+(m.globalAverage!=null?'<p>Média da sala: '+average.format(m.globalAverage)+'.</p>':'')+'<p>'+m.limit+' participantes por facção; '+m.capacity+' por sala.</p></div></template>';
  }
  function rewardReceipt(m){
   if(!m.reward)return '';
@@ -72,15 +72,14 @@
  }
  function war(m){
   const stage={registration:'Inscrições abertas',active:'Guerra em andamento',finished:'Guerra encerrada',cancelled:'Sala cancelada',scheduled:'Prepare sua facção',unavailable:'Conexão indisponível'}[m.stage]||'Aguardando próxima edição';
-  const action=m.active?'<button type="button" class="gv-button" data-god-valley-op="leave"'+(m.canLeave?'':' disabled')+'>Voltar ao porto</button>':m.registered?'<button type="button" class="gv-button gv-secondary" data-god-valley-op="unregister"'+(m.canUnregister?'':' disabled')+'>Cancelar inscrição</button>':'<button type="button" class="gv-button" data-god-valley-op="register"'+(m.canRegister?'':' disabled')+'>Inscrever-se para a guerra</button>';
+  const action=m.active?'<button type="button" class="gv-button" data-god-valley-op="leave"'+(m.canLeave?'':' disabled')+'>Voltar ao porto</button>':m.registered?'<button type="button" class="gv-button gv-secondary" data-god-valley-op="unregister"'+(m.canUnregister?'':' disabled')+'>Cancelar inscrição</button>':'<button type="button" class="gv-button" data-god-valley-op="register"'+(m.canRegister?'':' disabled')+'>Inscrever-se</button>';
   return '<section class="gv-war" id="godValleyWarPanel" role="tabpanel" aria-labelledby="godValleyWarTab">'+
-   '<div class="gv-hero"><img src="assets/good-valley/faction-war-banner.png" alt="Guerra entre as quatro facções de God Valley" draggable="false"><div class="gv-hero-copy"><span class="gv-stage" data-stage="'+escape(m.stage)+'">'+stage+'</span><h3>Quatro facções. Um campo de batalha.</h3><p>Todos os dias às '+(time(m.event?.startsAt)||'18h')+' de Brasília</p></div></div>'+
+   '<div class="gv-hero"><img src="assets/good-valley/faction-war-banner.png" alt="Guerra entre as quatro facções de God Valley" draggable="false"><div class="gv-hero-copy"><span class="gv-stage" data-stage="'+escape(m.stage)+'">'+stage+'</span><h3>Quatro facções. Um campo de batalha.</h3><p>Início às '+(time(m.event?.startsAt)||'18h')+' de Brasília</p></div></div>'+
    '<div class="gv-war-body"><div class="gv-room-heading"><strong>'+m.roomLabel+'</strong>'+(m.roomCount?'<span>'+number.format(m.roomCount)+(m.roomCount===1?' sala nesta edição':' salas nesta edição')+'</span>':'')+'<b>'+m.total+' / '+m.capacity+' participantes</b><progress aria-label="Ocupação da sala" value="'+m.total+'" max="'+m.capacity+'"></progress></div>'+
    '<p class="gv-reason" role="status">'+escape(m.reason)+'</p>'+
    (m.stage==='active'?'<p class="gv-clock" data-god-valley-countdown="'+escape(m.event?.endsAt)+'">Guerra em andamento</p>':'')+
-   '<div class="gv-factions" aria-label="Vagas por facção nesta sala">'+m.roster.map(f=>'<div class="gv-faction" data-faction="'+f.id+'"'+(f.own?' data-own="true"':'')+'><img src="assets/ui/faction-emblems/'+f.id+'.png" alt=""><div><strong>'+f.name+'</strong><span>'+f.count+' / '+m.limit+(f.own?' <small>Sua facção</small>':'')+'</span><p>'+(f.average==null?'Média definida no início':'Nível médio '+average.format(f.average))+'</p>'+(f.bonus?'<b class="gv-bonus">+'+f.bonus+' moeda'+(f.bonus===1?'':'s')+' por participação elegível</b>':'')+'</div></div>').join('')+'</div>'+
-   (m.globalAverage!=null?'<p class="gv-average">Média geral desta sala: <strong>'+average.format(m.globalAverage)+'</strong></p>':'')+
-   '<div class="gv-register"><div><strong>'+m.limit+' vagas por facção · '+m.capacity+' participantes por sala</strong><p>Uma nova sala abre ao completar '+m.capacity+' inscrições. Todas começam às '+(time(m.event?.startsAt)||'18h')+'. Chegada e renascimento na base da sua facção.</p></div>'+action+'</div>'+rewardReceipt(m)+rewards()+'</div></section>';
+   '<div class="gv-factions" aria-label="Vagas por facção nesta sala">'+m.roster.map(f=>'<div class="gv-faction" data-faction="'+f.id+'"'+(f.own?' data-own="true"':'')+'><img src="assets/ui/faction-emblems/'+f.id+'.png" alt=""><div><strong>'+f.name+'</strong><span>'+f.count+' / '+m.limit+(f.own?' <small>Sua facção</small>':'')+'</span>'+(f.bonus?'<b class="gv-bonus">+'+f.bonus+' moeda'+(f.bonus===1?'':'s')+' por participação elegível</b>':'')+'</div></div>').join('')+'</div>'+
+   '<div class="gv-register">'+action+'</div>'+rewardReceipt(m)+'</div></section>';
  }
  function shop(m){
   return '<section class="gv-shop" id="godValleyShopPanel" role="tabpanel" aria-labelledby="godValleyShopTab"><div class="gv-shop-intro"><h3>Loja da facção</h3><p>Troque suas moedas por fragmentos para desenvolver seu Haki.</p></div><div class="gv-products">'+m.products.map(p=>'<article class="gv-product"><div class="gv-product-art"><img src="'+p.art+'" alt="" draggable="false"></div><h4>'+escape(p.name)+'</h4><p>1 fragmento • Entrega pelo Correio</p><div class="gv-buy-row"><span class="gv-price"><img src="'+coin+'" alt="Moedas da Facção">'+number.format(p.price)+'</span><button type="button" class="gv-button" data-god-valley-buy="'+p.branch+'"'+(p.canBuy?'':' disabled')+'>Comprar</button></div>'+(!p.canBuy&&m.coins<p.price?'<small>Faltam '+number.format(p.price-m.coins)+' moedas.</small>':'')+'</article>').join('')+'</div>'+
@@ -88,7 +87,7 @@
  }
  function render(data,state={},tab='war',now=Date.now()){
   const m=model(data,state,now),store=tab==='shop';
-  return '<header class="gv-header"><h2 id="godValleyTitle">God Valley</h2>'+wallet(m,store)+'<button type="button" class="gv-close" data-god-valley-close aria-label="Fechar God Valley">×</button></header>'+
+  return '<header class="gv-header"><h2 id="godValleyTitle">God Valley</h2>'+rewards(m)+wallet(m,store)+'<button type="button" class="gv-close" data-god-valley-close aria-label="Fechar God Valley">×</button></header>'+
    '<div class="gv-tabs" role="tablist" aria-label="God Valley"><button type="button" id="godValleyWarTab" role="tab" data-god-valley-tab="war" aria-controls="godValleyWarPanel" aria-selected="'+!store+'" tabindex="'+(store?-1:0)+'">Guerra de facções</button><button type="button" id="godValleyShopTab" role="tab" data-god-valley-tab="shop" aria-controls="godValleyShopPanel" aria-selected="'+store+'" tabindex="'+(store?0:-1)+'">Loja da facção</button></div>'+
    '<p class="gv-message" data-god-valley-message role="status" aria-live="polite"></p>'+(store?shop(m):war(m));
  }
@@ -103,9 +102,9 @@
  function boot(){
   const doc=root.document,menu=doc.getElementById('modesQuickMenu'),trigger=doc.getElementById('modesMenuTrigger');
   if(!menu||!doc.getElementById('goodValleyMenu'))return;
-  const dialog=doc.createElement('dialog');dialog.id='godValleyDialog';dialog.className='gv-dialog';dialog.setAttribute('aria-labelledby','godValleyTitle');doc.body.append(dialog);
+  const dialog=doc.createElement('dialog');dialog.id='godValleyDialog';dialog.className='gv-dialog gv-compact';dialog.setAttribute('aria-labelledby','godValleyTitle');doc.body.append(dialog);
   const hud=doc.createElement('aside');hud.id='godValleyWarHUD';hud.hidden=true;hud.setAttribute('aria-label','Placar de God Valley');doc.body.append(hud);
-  let session=null,unsubscribe=null,tab='war',busy=false,message='',signature='',hudSignature='',timer=null,nextRead=0,serverAt=0,readAt=0,lastStamp=null,observedCharacter=null;
+  let session=null,unsubscribe=null,tab='war',busy=false,message='',signature='',hudSignature='',timer=null,nextRead=0,serverAt=0,readAt=0,lastStamp=null,observedCharacter=null,observedArena=null;
   const resultTracker=root.MarePvpResultEvents?.createGodValleyTracker();
   const data=()=>session?.data?.online?.godValley??null;
   const state=()=>{const online=session?.data?.online,b=online?.battle;return {available:session?.available===true,controlled:session?.controlled===true,busy:busy||session?.busy,pending:!!session?.pending,factionId:online?.profile?.factionId??session?.data?.character?.factionId,mapId:online?.world?.mapId,hp:b?.hp,inEncounter:!!(b?.weeklyBossInstanceId||b?.partyInstanceId||b?.prison||b?.dungeon)};};
@@ -113,10 +112,13 @@
   function countdowns(){for(const element of [dialog,hud].flatMap(parent=>[...parent.querySelectorAll('[data-god-valley-countdown]')])){const until=Date.parse(element.dataset.godValleyCountdown);if(!Number.isFinite(until))continue;const seconds=Math.max(0,Math.ceil((until-now())/1000));element.textContent='Encerra em '+Math.floor(seconds/60)+'min '+String(seconds%60).padStart(2,'0')+'s';}}
   function refresh(){
    const character=session?.data?.character?.id;
-   if(observedCharacter!==character){root.MarePvpResult?.dismiss({host:dialog});observedCharacter=character;}
+   if(observedCharacter!==character){root.MarePvpResult?.dismiss({host:dialog});observedCharacter=character;observedArena=null;}
    const d=data(),s=state();if(d?.serverNow!==lastStamp&&Number.isFinite(Date.parse(d?.serverNow))){lastStamp=d.serverNow;serverAt=Date.parse(lastStamp);readAt=performance.now();}
+   const arena=d?.arena?.mapId==='good-valley'&&s.mapId==='good-valley'?d.arena.id:null;
+   const entering=!!arena&&arena!==observedArena;observedArena=arena;
+   if(entering&&dialog.open)dialog.close();
    const hudHtml=combat(d,s);hud.hidden=!hudHtml;if(hudHtml!==hudSignature){hud.innerHTML=hudHtml;hudSignature=hudHtml;}
-   if(dialog.open){const html=render(d,s,tab,now());if(html!==signature){const focus=doc.activeElement?.dataset,details=dialog.querySelector('details')?.open,scroll=dialog.scrollTop;dialog.dataset.view=tab;dialog.innerHTML=html;signature=html;dialog.scrollTop=scroll;if(details)dialog.querySelector('details')?.setAttribute('open','');if(focus){const selector=focus.godValleyTab?'[data-god-valley-tab="'+focus.godValleyTab+'"]':focus.godValleyBuy?'[data-god-valley-buy="'+focus.godValleyBuy+'"]':focus.godValleyOp?'[data-god-valley-op="'+focus.godValleyOp+'"]':null;if(selector)dialog.querySelector(selector)?.focus({preventScroll:true});}}
+   if(dialog.open){const html=render(d,s,tab,now());if(html!==signature){const focus=doc.activeElement?.dataset,details=dialog.querySelector('details')?.open,scroll=dialog.scrollTop;dialog.dataset.view=tab;dialog.innerHTML=html;signature=html;root.MareHudHelp?.refresh(dialog);dialog.scrollTop=scroll;if(details)dialog.querySelector('details')?.setAttribute('open','');if(focus){const selector=focus.godValleyTab?'[data-god-valley-tab="'+focus.godValleyTab+'"]':focus.godValleyBuy?'[data-god-valley-buy="'+focus.godValleyBuy+'"]':focus.godValleyOp?'[data-god-valley-op="'+focus.godValleyOp+'"]':null;if(selector)dialog.querySelector(selector)?.focus({preventScroll:true});}}
     const notice=dialog.querySelector('[data-god-valley-message]');if(notice)notice.textContent=message;
    }
    countdowns();
@@ -135,7 +137,7 @@
    const m=model(data(),state(),now()),allowed=payload.op==='register'?m.canRegister:payload.op==='unregister'?m.canUnregister:payload.op==='leave'?m.canLeave:m.products.some(p=>p.branch===payload.branch&&p.canBuy);
    if(!allowed)return;
    const current=session;busy=true;message='';refresh();
-   try{await current.command('godValley.execute',payload);if(session!==current)return;message=payload.op==='register'?'Inscrição confirmada. Esteja online e no Porto das Correntes às 18h.':payload.op==='unregister'?'Inscrição cancelada.':payload.op==='buy'?'Fragmento enviado ao Correio.':'Você retornou ao porto.';if(payload.op==='leave')dialog.close();await read();}
+    try{await current.command('godValley.execute',payload);if(session!==current)return;message=payload.op==='register'?'Inscrição confirmada. Esteja online e no Porto das Correntes às '+(time(data()?.event?.startsAt)||'18h')+'.':payload.op==='unregister'?'Inscrição cancelada.':payload.op==='buy'?'Fragmento enviado ao Correio.':'Você retornou ao porto.';if(payload.op==='leave')dialog.close();await read();}
    catch(error){message=errors[error.code]||'Não foi possível concluir a ação. Atualize e tente novamente.';void read();}
    finally{busy=false;refresh();}
   }

@@ -94,3 +94,27 @@ test('the original opaque neck remains connected during feeding rotation',async(
     }
   }
 });
+
+// Removing the proximity branch would keep chewing in front of a nearby player.
+test('rare fauna notices a nearby player while its body, feet and collision ownership stay fixed',async()=>{
+  const w=instance({image:await image}),map=catalog.maps.rare;await w.prepare(map);
+  const resting=w.actors(map,4,false),target=resting.find(a=>a.species==='rabbitKangaroo');assert.ok(target);
+  const nearby=w.actors(map,4,false,{hero:{x:target.cx+40,y:target.base+20}}).find(a=>a.id===target.id);
+  assert.equal(nearby.pose.alert,true);
+  assert.equal(nearby.pose.chew,0);
+  assert.notEqual(nearby.pose.head,target.pose.head);
+  for(const field of ['x','y','cx','base','w','h','blocksMovement','blocksProjectiles'])assert.equal(nearby[field],target[field]);
+  const quiet=w.actors(map,4,true,{hero:{x:target.cx+40,y:target.base+20}}).find(a=>a.id===target.id);
+  assert.notEqual(quiet.pose.alert,true,'reduced motion must not trigger a new head reaction');
+});
+
+// Offscreen fauna must not allocate animated poses, and quality-zero suppresses it.
+test('rare fauna is budgeted by the supplied viewport without changing the cached placements',async()=>{
+  const w=instance({image:await image}),map=catalog.maps.rare;await w.prepare(map);
+  const all=w.actors(map,1),first=all[0];
+  assert.deepEqual(w.actors(map,2,false,{camera:{x:10000,y:10000},width:200,height:150}),[]);
+  assert.deepEqual(w.actors(map,2,false,{density:0}),[]);
+  const close=w.actors(map,2,false,{camera:{x:first.x-20,y:first.y-20},width:first.w+40,height:first.h+40,density:.4});
+  assert.equal(close.length,1);assert.equal(close[0].id,first.id);
+  assert.equal(w.actors(map,2).length,all.length,'the viewport must not delete fauna from its map');
+});

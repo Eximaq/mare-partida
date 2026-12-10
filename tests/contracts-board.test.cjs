@@ -4,22 +4,24 @@ test('Permanent contracts remain in Jornada and cannot inflate a daily total',()
 test('Progress counts completed contracts, not enemy totals, with received and ready distinct',()=>{const data={quests,period:"journey",progress:q=>({crab:3,bandit:5,boss:1}[q.id]),claimed:['boss']};const before=JSON.stringify(data);const v=B.snapshot(data);assert.deepEqual([v.completed,v.total,v.ratio],[2,3,2/3]);assert.deepEqual(v.rows.map(q=>q.status),['ongoing','ready','claimed']);assert.equal(v.rows[0].ratio,.5);assert.equal(JSON.stringify(data),before);assert.match(B.render(data),/data-claim="bandit"/);assert.doesNotMatch(B.render(data),/data-claim="boss"/)});
 test('Empty periods never become completed and do not share Daily progress',()=>{for(const period of ['weekly','monthly']){const v=B.snapshot({quests,period,progress:()=>999,claimed:['crab','boss']});assert.deepEqual([v.total,v.completed,v.ratio,v.complete],[0,0,0,false]);assert.doesNotMatch(B.render({quests,period}),/data-claim=/)}});
 test('Repeated ids are counted once and progress stays bounded without writing to inputs',()=>{const v=B.snapshot({period:"journey",quests:[...quests,quests[0]],progress:()=>1000,claimed:['boss','boss']});assert.equal(v.total,3);assert.equal(v.completed,3);assert.equal(v.complete,true);assert(v.rows.every(q=>q.ratio===1));const n=B.snapshot({quests,period:"journey",progress:()=>-5});assert(n.rows.every(q=>q.current===0));});
-test('Markup escapes catalog text and never invents a final reward claim',()=>{const html=B.render({period:"journey",quests:[{...quests[0],title:'<script>alert(1)</script>'}],progress:()=>6});assert(html.includes('&lt;script&gt;'));assert(!html.includes('<script>'));assert(html.includes('A DEFINIR'));assert(!html.includes('data-claim-final'));});
+test('Markup escapes catalog text and omits nonexistent final rewards',()=>{const html=B.render({period:"journey",quests:[{...quests[0],title:'<script>alert(1)</script>'}],progress:()=>6});assert(html.includes('&lt;script&gt;'));assert(!html.includes('<script>'));assert.doesNotMatch(html,/A DEFINIR/);assert.match(html,/class="contracts-final"[^>]*><\/div>/);assert(!html.includes('data-claim-final'));});
 
-test('A completed daily or weekly objective marks its own tab before the final reward is ready',()=>{
+test('Incomplete recurring rewards do not notify even when one daily or weekly objective is complete',()=>{
   require('../contract-system.js');
   for(const period of ['daily','weekly']){
     const objectives=[{id:period+'-combat',title:'Monstros derrotados',target:2,current:2},{id:period+'-berry',title:'Berry coletado',target:8,current:3}];
     const data={period,quests:objectives,progress:q=>q.current,[period]:{claimed:false,objectives}};
     const html=B.render(data),tab=key=>html.match(new RegExp('<button[^>]*data-contract-period="'+key+'"[^>]*>[\\s\\S]*?<\\/button>'))[0];
     const card=id=>html.match(new RegExp('<article[^>]*data-contract-id="'+id+'"[\\s\\S]*?<\\/article>'))[0];
-    assert.match(tab(period),/class="reward-pending-dot"/,'the completed objective must indicate its period');
-    assert.match(card(period+'-combat'),/aria-label="Objetivo concluído"/);
+    assert.doesNotMatch(tab(period),/class="reward-pending-dot"/,'the tab only notifies rewards the player can collect');
+    assert.match(card(period+'-combat'),/data-state="ready"/);
+    assert.match(card(period+'-combat'),/>Concluído<\/span>/);
+    assert.doesNotMatch(card(period+'-combat'),/class="reward-pending-dot"/);
     assert.doesNotMatch(card(period+'-berry'),/class="reward-pending-dot"/);
     assert.doesNotMatch(tab(period==='daily'?'weekly':'daily'),/class="reward-pending-dot"/);
     assert.deepEqual(B.claimable(data),[],'a completion marker must not unlock the cycle reward');
     assert.match(html,/data-contract-claim-all[^>]*disabled/);
-    assert.deepEqual(B.notificationIds(data),[period+'-combat']);
+    assert.deepEqual(B.notificationIds(data),[]);
     assert.deepEqual(B.notificationIds({...data,[period]:{...data[period],claimed:true}}),[]);
     assert.deepEqual(B.notificationIds({...data,progress:()=>0}),[],'a fresh cycle must not inherit the old notification');
   }
@@ -84,4 +86,21 @@ test('A partial failure leaves the rest pending and a retry cannot pay confirmed
   assert.deepEqual(retry.claimed,['bandit','boss']);assert.deepEqual(data.claimed,['crab','bandit','boss']);
   const unconfirmed=await B.claimAll({getData:()=>({quests,progress:()=>10,claimed:[]}),claim:async()=>true});
   assert.deepEqual(unconfirmed.claimed,[]);assert.equal(unconfirmed.failed,'crab');
+});
+
+
+test('Weekly notification clears after confirmed claims and does not survive a new cycle',()=>{
+  const data={period:'weekly',quests:[{id:'weekly-mission-upgrade',title:'Aprimorar',target:7,current:7,claimed:false}],progress:q=>q.current,
+    weekly:{cycle:30,claimed:false,objectives:[{id:'weekly-combat',target:2,current:2},{id:'weekly-berry',target:8,current:3}]}};
+  data.quests.push(...data.weekly.objectives);
+  assert.deepEqual(B.notificationIds(data,'weekly'),['weekly-mission-upgrade']);
+  data.quests[0].claimed=true;
+  assert.deepEqual(B.notificationIds(data,'weekly'),[]);
+  data.weekly.objectives[1].current=8;
+  assert.deepEqual(B.notificationIds(data,'weekly'),['weekly-reward']);
+  data.weekly.claimed=true;
+  assert.deepEqual(B.notificationIds(data,'weekly'),[]);
+  const fresh=JSON.parse(JSON.stringify(data));fresh.weekly.cycle++;fresh.weekly.claimed=false;
+  for(const q of [...fresh.quests,...fresh.weekly.objectives]){q.current=0;q.claimed=false;}
+  assert.deepEqual(B.notificationIds({...fresh,progress:q=>q.current},'weekly'),[]);
 });

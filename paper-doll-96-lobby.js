@@ -7,6 +7,16 @@
   const defaults=Object.freeze({body:'masculino',hair:'original',face:'original',skin:'original',hairColor:'brown',kit:'equipped'});
   const slots=Object.freeze({coat:'torso',legs:'pants',boots:'boots',gloves:'gloves',cloak:'cloak',head:'head'});
   const actions=['idle','walk','attack-sword','attack-unarmed','attack-firearm','attack-daggers','attack-focus','attack-tech'];
+  const sharedManifests=new Map(),sharedScripts=new Map();
+  function sharedLoad(cache,key,load){
+    if(!cache.has(key)){
+      const task=Promise.resolve().then(load);
+      cache.set(key,task);
+      void task.catch(()=>{if(cache.get(key)===task)cache.delete(key);});
+      while(cache.size>64)cache.delete(cache.keys().next().value);
+    }
+    return cache.get(key);
+  }
   function portraitPlayer(player){
     // The authored Zoro frames have the swords fused into the body.
     const fusedWeapon=root.MareVisualCompletoRenderer?.skinId?.(player)==='visual_completo_zoro';
@@ -208,8 +218,22 @@
     }
     function report(error,context={}){diagnose(error,context);message='Não foi possível carregar o visual atual. Recarregue a página; o diagnóstico registra o recurso com falha.';onChange();}
     function failure(message,context){const error=Error(message);error.spriteContext=context;return error;}
-    async function json(file){const url=new URL(file,base);if(assetRevision&&file!=='player-pack.json')url.searchParams.set('revision',assetRevision);const r=await fetch(url,{cache:file==='player-pack.json'?'no-cache':'default'});if(!r.ok)throw failure('Arquivo ausente: '+file,{component:'player-manifest',asset:file,resolved:url.href,code:'manifest-http'});try{return await r.json();}catch(cause){throw failure('Manifesto inválido: '+file,{component:'player-manifest',asset:file,resolved:url.href,code:'manifest-json'});}}
-    function script(file){return new Promise((resolve,reject)=>{const node=document.createElement('script');node.async=false;node.src=new URL(file+'?revision='+assetRevision,base).href;node.onload=resolve;node.onerror=()=>reject(failure('Compositor indisponível: '+file,{component:'player-compositor',asset:file,resolved:node.src,code:'module-load'}));document.head.append(node);});}
+    function json(file){
+      const url=new URL(file,base),path='tools/paper-doll-96-v3/'+file;
+      const revision=file==='player-pack.json'?null:assetRevision,cache=file==='player-pack.json'?'no-cache':'default';
+      if(revision)url.searchParams.set('revision',revision);
+      if(root.MareNativeIndexTransport?.[path]&&root.MareReworkNativeHD?.loadIndex){
+        return root.MareReworkNativeHD.loadIndex(path,baseURL,{revision,cache}).catch(cause=>{
+          throw failure('Falha no manifesto atual '+file+': '+cause.message,{component:'player-manifest',asset:file,resolved:url.href,code:'manifest-load'});
+        });
+      }
+      return sharedLoad(sharedManifests,url.href,async()=>{
+        const r=await fetch(url,{cache});
+        if(!r.ok)throw failure('Arquivo ausente: '+file,{component:'player-manifest',asset:file,resolved:url.href,code:'manifest-http'});
+        try{return await r.json();}catch(cause){throw failure('Manifesto inválido: '+file,{component:'player-manifest',asset:file,resolved:url.href,code:'manifest-json'});}
+      });
+    }
+    function script(file){const url=new URL(file+'?revision='+assetRevision,base).href;return sharedLoad(sharedScripts,url,()=>new Promise((resolve,reject)=>{const node=document.createElement('script');node.async=false;node.src=url;node.onload=resolve;node.onerror=()=>reject(failure('Compositor indisponível: '+file,{component:'player-compositor',asset:file,resolved:node.src,code:'module-load'}));document.head.append(node);}));}
     async function image(file,context={}){
       const size=release?.resources?.[file];
       if(!safeFile(file)||!size)throw failure('Camada fora do registro atual: '+file,{...context,asset:file,code:'unregistered-resource'});
@@ -231,9 +255,13 @@
       try{
         release=await json('player-pack.json');assetRevision=release.assetRevision;
         if(!rehearsal&&(!release||release.productionEnabled!==true||release.id!=='native-player96-v1'))throw Error('Liberação visual indisponível.');
-        [manifest,catalog,rigs,weaponCatalog]=await Promise.all(['manifest.json','appearance-catalog.json','appearance-rig.json','weapons.json'].map(json));
+        // These modules only define the compositor. Start them alongside its
+        // manifests, then validate before constructing or drawing any wardrobe.
+        [[manifest,catalog,rigs,weaponCatalog]]=await Promise.all([
+          Promise.all(['manifest.json','appearance-catalog.json','appearance-rig.json','weapons.json'].map(json)),
+          Promise.all(['rig','layers','motion','surface','torso','appearance','weapons','wardrobe'].map(name=>script(name+'.js')))
+        ]);
         validateRelease(release,manifest,catalog,rigs,weaponCatalog);
-        await Promise.all(['rig','layers','motion','surface','torso','appearance','weapons','wardrobe'].map(name=>script(name+'.js')));
         await nativeHD?.warmSwordCheckpoint?.();
         root.MareLayers96.validate(manifest);
         if(catalog.productionEnabled!==false||catalog.canonicalMirror?.allLayers!==true)throw Error('Contrato de revisão incompatível.');
@@ -576,7 +604,8 @@
           }
           else{
             bundle=await nativeHD.prepareConfiguration([pose],{signal,positions,bakePositions:true,
-              compactFrames:!!(plan||entry.peer),priority:entry===worldRequest,resolve:()=>({...pose,source})});
+              compactFrames:!!(plan||entry.peer),persistFrames:!!plan&&!sharedLobby,assetRevision,
+              priority:entry===worldRequest,resolve:()=>({...pose,source})});
             signal.throwIfAborted();
             if(physical&&bundle.byteSize>0&&bundle.byteSize<=worldRasterLimit&&!hasFailedSlot(bundle)&&
                 !bundle.coverage?.some(row=>row.omitted?.length||row.unsupported?.length)){

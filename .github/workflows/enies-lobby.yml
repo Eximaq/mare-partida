@@ -40,7 +40,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - name: Viagens, encontros, impactos e prévia
-        run: node --test tests/enies-lobby.test.cjs tests/enies-bosses.test.cjs tests/archipelago.test.cjs tests/voyage-ui.test.cjs tests/ui-mobile-preview.test.cjs
+        run: node --test --test-concurrency=1 tests/enies-lobby.test.cjs tests/enies-bosses.test.cjs tests/archipelago.test.cjs tests/voyage-ui.test.cjs tests/ui-mobile-preview.test.cjs
       - name: Compatibilidade dos contratos e do runtime
         run: node --import tsx --test tests/foundation/enies-lobby-schema.test.mts tests/foundation/enies-lobby-migration.test.mts
       - name: Viagens, vitórias e migração no PostgreSQL

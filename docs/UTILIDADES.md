@@ -15,6 +15,11 @@ itens e materiais continuam abrindo diretamente a operação da Forja.
 - Itens guardados ficam fora de equipagem, vendas, Forja e bônus de conjunto.
   É necessário retirá-los para usá-los nesses sistemas.
 - O destino cheio ou uma falha ao salvar preserva o item na origem.
+- No inventário do armazém, cliques marcam ou desmarcam vários itens. A seleção
+  continua ao buscar ou trocar de página; **Selecionar página** marca os itens
+  visíveis e **Limpar seleção** desmarca todos. **Guardar selecionados** deposita
+  o lote inteiro em uma operação. Se faltar espaço ou algum item estiver
+  indisponível, nenhum item do lote é movido. A retirada continua individual.
 - Poções continuam usando seus estoques e preços existentes. A loja é
   acessível diretamente pelo menu, sem exigir proximidade do NPC.
 
@@ -28,8 +33,9 @@ No modo local, `warehouse-system.js` movimenta as listas e confirma a
 persistência antes de substituir o estado em memória. Saves anteriores
 recebem uma lista vazia, preservando o inventário.
 
-Online, os comandos `items.store` e `items.withdraw` recebem apenas
-`{ itemId }`. O servidor verifica dono, controle, versão, capacidade e
+Online, `items.store` aceita `{ itemIds }` com até 250 IDs únicos ou o formato
+anterior `{ itemId }`; `items.withdraw` mantém `{ itemId }`.
+O servidor verifica todos os itens, dono, controle, versão, capacidade e
 reservas na transação existente e registra o recibo idempotente. O cliente
 projeta `originalInventory.warehouse` somente depois da confirmação.
 
@@ -51,4 +57,7 @@ aplicada por CSS ao ícone quadrado.
   e `tests/integration/server-social-trade.test.mts`.
 - `tests/utilities-browser.cjs`: navegação, compra, depósito, reload,
   retirada e layout desktop/mobile; incluído no workflow de inventário.
+- `tests/warehouse-batch-browser.cjs`: seleção, busca e paginação, capacidade,
+  depósito único, retirada e layout mobile. `warehouse-batch-schema.test.mts`
+  verifica limites, unicidade e rejeição de campos forjados no comando.
 - `python tools/build_pages.py`: distribuição dos módulos e do ícone.

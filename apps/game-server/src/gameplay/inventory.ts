@@ -23,13 +23,15 @@ import { AuthFault } from "../auth/errors.js";
 import {readBattle,storeBattle} from '../characters/battle.js';
 import {readFighter} from '../characters/fighter.js';
 import {readCharacterCrewBenefits} from '../characters/crew-benefits.js';
+import {readCharacterState} from '../characters/state.js';
 const require = createRequire(import.meta.url),
   forge = require("../../../../forge-system.js");
 const catalog = getGameCatalog(),
   defs = catalog.items;
 export const inventoryBatch=require('../../../../inventory-batch.js');
-const {potions,potionRules,potionRecovery}=require('../../../../item-catalog.js');
+const {potions,potionRules,potionCooldownMs,potionRecovery}=require('../../../../item-catalog.js');
 const prison=require('../../../../prison-system.js'),rewardItems=require('../../../../reward-items.js');
+const lootAutomation=require('../../../../loot-automation.js');
 const hash = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");
 const random = () => randomInt(0, 0x100000000) / 0x100000000;
@@ -39,7 +41,14 @@ export const isOriginalAction = (action: string) =>
 export async function awardWorldLoot(client:PoolClient,id:string,requestId:string,state:CharacterState,kills:any[],first?:{area:string;rarity:string;gold:number;level:number;classId:string},potionsUsed=0,passives:{manaPotionsUsed?:number;xpGrant?:bigint;monsterBerryBonus?:number;build?:TalentBuild|undefined;steals?:{spawnId:string;amount:number}[];rng?:()=>number;grant?:OriginalItemInstance|undefined;action?:'prison.reward'|'prison.claim'|'dungeon.battle'}={}){
  const roll=passives.rng??(()=>randomInt(0,0x100000000)/0x100000000),random=()=>{const r=roll();if(!Number.isFinite(r)||r<0||r>=1)throw new RangeError('Invalid loot RNG');return r;};
  const before=await readOriginalInventory(client,id);if(!before)throw new AuthFault(409,'original_inventory_required');
- const after=structuredClone(before),identity=(await client.query('SELECT class_id,faction_id FROM mare_game.characters WHERE id=$1',[id])).rows[0];
+ const after=structuredClone(before),identity=(await client.query('SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1',[id])).rows[0];
+ const lootSettings=lootAutomation.normalize(identity.preferences?.huntLoot);
+ const automateLoot=lootAutomation.active(lootSettings);
+ const saleLimit=automateLoot&&lootSettings.action==='sell'&&kills.length
+  ?9007199254740991n-BigInt((await client.query("SELECT reserved::text FROM mare_game.market_currency_wallet($1,'berry')",[id])).rows[0].reserved)
+  :maxGold;
+ const poneglyphDrops:{spawnId:string;def:number;mailbox:boolean}[]=[];
+ const automatedLoot:{spawnId:string;itemId:string;def:number;level:number;rarity:string;potential:number;action:'sell'|'dismantle';gold:number;materials:number}[]=[];
  const T=require('../../../../talent-system.js'),U=require('../../../../ultimate-system.js'),g={classId:identity.class_id,talentBuilds:{[identity.class_id]:passives.build||T.empty()}},underworld=U.selected(g)==='underworld',lootMultiplier=underworld?2:1,rareChance=Math.min(.5,(T.bonuses(g).rareChance||0)+(T.keystone(g)==='lightHands'?.2:0));
  const battle=require('../../../../world-battle.cjs'),xpBySpawn=new Map<string,bigint>();
  const boosts=kills.length?await rewardBoosts(client,id):{xp:0,drop:false,vip:false};
@@ -55,14 +64,29 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   if(T.keystone(g)!=='lightHands'||!Number.isInteger(steal.amount)||steal.amount<1||steal.amount>6)throw new AuthFault(503,'invalid_talent_reward');
   await client.query('INSERT INTO mare_game.battle_talent_steals(character_id,spawn_id,total) VALUES($1,$2,$3) ON CONFLICT(character_id,spawn_id) DO UPDATE SET total=mare_game.battle_talent_steals.total+EXCLUDED.total',[id,steal.spawnId,steal.amount]);gold+=BigInt(steal.amount);
  }
+ // Reserve the whole batch's ordinary rewards before accepting optional sale proceeds.
+ gold+=kills.reduce((total,k)=>total+BigInt(crewMonsterBerry(k.reward.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus)),0n);
  if(first){
   if(after.inventory.length>=catalog.capacity)throw new AuthFault(409,'inventory_full');
   const def=({sword:0,brawler:2,gunner:4,rogue:12,cyborg:14,strategist:16,healer:31} as Record<string,number>)[identity.class_id]!;
   after.inventory.unshift(make(def,first.level,first.rarity,'Primeira vitória · '+battle.hunt.get(first.area).name));
  }
  for(const k of kills){
-  const r=k.reward,earned=effectiveXp(BigInt(Math.round(r.xp*(1+(territory?.combatXp??0)))),boosts);xp+=earned;xpBySpawn.set(k.id,earned);gold+=BigInt(crewMonsterBerry(r.gold,battle.catalog.factions[identity.faction_id].gold,passives.monsterBerryBonus));
-  if(after.inventory.length<catalog.capacity){const plan=forge.normalLoot(defs,state.level,battle.hunt.get(k.area),random,k.monster,dropMultiplier);if(plan){const item=make(plan.def,plan.level,plan.rarity,battle.hunt.get(k.area).name);item.generation.source='map:'+k.area;after.inventory.unshift(item);}}
+  const r=k.reward,earned=effectiveXp(BigInt(Math.round(r.xp*(1+(territory?.combatXp??0)))),boosts);xp+=earned;xpBySpawn.set(k.id,earned);
+  if(after.inventory.length<catalog.capacity||automateLoot){
+   const plan=forge.normalLoot(defs,state.level,battle.hunt.get(k.area),random,k.monster,dropMultiplier);
+   if(plan){
+    const item=make(plan.def,plan.level,plan.rarity,battle.hunt.get(k.area).name);item.generation.source='map:'+k.area;
+    const decision=lootAutomation.decision(item,lootSettings,{...after,characterId:id,gold:BigInt(state.gold)+gold},defs);
+    const sell=decision.action==='sell'&&BigInt(state.gold)+gold+BigInt(decision.gold)<=saleLimit;
+    const dismantle=decision.action==='dismantle'&&after.materials+decision.materials<=1_000_000_000;
+    if(sell||dismantle){
+     gold+=BigInt(decision.gold);after.materials+=decision.materials;
+     automatedLoot.push({spawnId:k.id,itemId:item.id,def:item.def,level:item.level,rarity:item.rarity,potential:item.potential,
+      action:sell?'sell':'dismantle',gold:decision.gold,materials:decision.materials});
+    }else if(after.inventory.length<catalog.capacity)after.inventory.unshift(item);
+   }
+  }
   const fragmentRank=forge.rollMapFragment(k.monster,random,dropMultiplier);
   if(fragmentRank){
    const fragments=require('../../../../boss-dungeon-system.js'),origin='Caçada · '+battle.hunt.get(k.area).name;
@@ -75,6 +99,15 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
   }
   if(random()<Math.min(1,r.potionChance*lootMultiplier*dropMultiplier))after.potions=Math.min(1000000000,after.potions+r.potions);
   if(require('../../../../haki-system.js').drop({...k.monster,source:k.monster.source??'world'},random,dropMultiplier)){const def=defs.findIndex(d=>d.kind==='haki-book');if(def<0)throw new AuthFault(503,'loot_catalog_unavailable');const item=make(def,1,'epic',battle.hunt.get(k.area).name);const packed=await compactInventoryStacks(client,id,[...after.inventory,item]);if(packed.length<=catalog.capacity)after.inventory=packed;}
+  const poneglyphDef=require('../../../../chronicles-rules.cjs').rollPoneglyph({area:k.area,source:k.monster.source??'world',dropMultiplier},random);
+  if(poneglyphDef!==null){
+   const item:OriginalItemInstance={id:randomUUID(),def:poneglyphDef,level:1,plus:0,locked:false,rarity:'legendary',obtainedAt:Date.now(),qty:1,origin:'Caçada · '+battle.hunt.get(k.area).name};
+   const packed=await compactInventoryStacks(client,id,[...after.inventory,item]),mailbox=packed.length>catalog.capacity;
+   if(mailbox)await sendOfficialMail(client,id,{source:'event',sourceId:k.id,rewardId:'chronicles-poneglyph',
+    title:defs[poneglyphDef]!.name,message:'Sua mochila estava cheia. O Poneglyph da caçada aguarda no Correio.',makeAttachments:()=>[item]});
+   else after.inventory=packed;
+   poneglyphDrops.push({spawnId:k.id,def:poneglyphDef,mailbox});
+  }
 
  }
  if(passives.grant){after.inventory=await compactInventoryStacks(client,id,[...after.inventory,passives.grant]);if(after.inventory.length>catalog.capacity)throw new AuthFault(409,'inventory_full');}
@@ -83,7 +116,9 @@ export async function awardWorldLoot(client:PoolClient,id:string,requestId:strin
  await writeInventory(client,id,after);
  if(manaPotionsUsed)await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,after.manaPotions]);
  await client.query('UPDATE mare_game.character_progression SET gold=gold+$2,experience=experience+$3 WHERE character_id=$1',[id,gold.toString(),xp.toString()]);
- await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,manaPotionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],underworld,rareChance});
+ await event(client,id,requestId,state.version,passives.action??(first?'battle.first':'battle.reward'),before,after,BigInt(state.gold),gold,{experience:xp.toString(),spawns:kills.map(k=>k.id),potionsUsed,manaPotionsUsed,firstArea:first?.area??null,domainItem:passives.grant?.id??null,talentSteals:passives.steals??[],underworld,rareChance,...(poneglyphDrops.length?{poneglyphDrops}:{}),...(automatedLoot.length?{lootAutomation:automatedLoot}:{})});
+ const dismantled=automatedLoot.filter(item=>item.action==='dismantle').length;
+ if(dismantled)await recordActivity(client,id,'dismantle',requestId,dismantled);
  return {xp,gold,xpBySpawn};
 }
 export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
@@ -91,6 +126,7 @@ export function validateInventoryItem(item:OriginalItemInstance,owner?:string){
   if(owner&&item.boundToCharacter&&item.boundToCharacter!==owner)throw new AuthFault(503,'original_inventory_unavailable');
   if(item.socketBindings&&(item.socketBindings.length!==(item.sockets?.length??0)||item.socketBindings.some((binding,index)=>binding&&(!item.sockets?.[index]||owner&&binding!==owner))))throw new AuthFault(503,'original_inventory_unavailable');
   const def=defs[item.def];
+  if(inventoryBatch.isStackable(def)&&inventoryBatch.quantity(item)>inventoryBatch.stackLimitFor(def))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='sword-fragment'&&(!item.qty||item.binding||item.boundToCharacter||item.quantity!==undefined))throw new AuthFault(503,'original_inventory_unavailable');
   if((item.type==='akuma_no_mi'||item.fruitId!==undefined)&&(def?.type!=='akuma_no_mi'||item.fruitId!==def.fruitId))throw new AuthFault(503,'original_inventory_unavailable');
   if(def?.kind==='weapon-fragment'&&(item.materialId!==def.materialId||!item.quantity||(def.materialId==='epic_weapon_fragment'&&(!item.boundToCharacter||item.binding!=='character'))))throw new AuthFault(503,'original_inventory_unavailable');
@@ -149,7 +185,8 @@ export function originalInventoryView(row:any,id:string){
 export async function readOriginalGear(client: PoolClient, id: string) {
   const inventory = await readOriginalInventory(client, id);
   if (!inventory) return undefined;
-  const gear = forge.aggregate(inventory.equipment, defs);
+  const state = await readCharacterState(client,id);
+  const gear = forge.aggregate(inventory.equipment, defs, state.level);
   // The alpha encounter still has its own versioned combat formula. Its gear
   // inputs now come from the same owned instances; no second equipment wallet.
   return {
@@ -457,19 +494,40 @@ export async function mutateOriginalInventory(
       if(!i.warehouse)throw new AuthFault(503,'warehouse_unavailable');
       const depositing=input.action==='items.store';
       const source=depositing?i.inventory:i.warehouse,destination=depositing?i.warehouse:i.inventory;
-      const index=source.findIndex(item=>item.id===input.payload.itemId),item=source[index];
-      if(!item){
-        if(depositing&&Object.values(i.equipment).some(item=>item?.id===input.payload.itemId))throw new AuthFault(409,'item_equipped');
-        throw new AuthFault(404,'item_not_found');
-      }
-      if(destination.length>=(depositing?WAREHOUSE_CAPACITY:catalog.capacity))
+      const ids='itemIds' in input.payload?input.payload.itemIds:[input.payload.itemId];
+      const equipped=Object.values(i.equipment);
+      const selected=ids.map(itemId=>{
+        const item=source.find(item=>item.id===itemId);
+        if(!item){
+          if(depositing&&equipped.some(item=>item?.id===itemId))throw new AuthFault(409,'item_equipped');
+          throw new AuthFault(404,'item_not_found');
+        }
+        return item;
+      });
+      if(destination.length+selected.length>(depositing?WAREHOUSE_CAPACITY:catalog.capacity))
         throw new AuthFault(409,depositing?'warehouse_full':'inventory_full');
-      await assertEquipmentTransferReady(client,id,[item.id]);
-      // Move the complete instance, including bound sockets and stack quantity.
+      await assertEquipmentTransferReady(client,id,ids);
+      // Validate the complete selection before moving any instance or stack.
       // The existing database reservation guard protects items offered in trades.
-      source.splice(index,1);destination.unshift(item);
-      outcome={itemId:item.id,quantity:inventoryBatch.quantity(item)};
+      const chosen=new Set(ids);
+      if(depositing)i.inventory=source.filter(item=>!chosen.has(item.id));
+      else i.warehouse=source.filter(item=>!chosen.has(item.id));
+      destination.unshift(...selected);
+      const moved=selected.map(item=>({itemId:item.id,quantity:inventoryBatch.quantity(item)}));
+      outcome='itemIds' in input.payload?{items:moved}:moved[0];
+    }else if(input.action==='items.split'||input.action==='items.merge'){
+      const itemId=input.payload.itemId;
+      const count=input.action==='items.split'?input.payload.quantity:0;
+      const targetId=input.action==='items.merge'?input.payload.targetId:undefined;
+      const newId=count?'split:'+randomUUID():null;
+      const next:typeof i.inventory|null=inventoryBatch.restack(i.inventory,defs,itemId,count,newId,await reservedInventoryItems(client,id),catalog.capacity,targetId);
+      if(!next)throw new AuthFault(409,count&&i.inventory.length>=catalog.capacity?'inventory_full':'inventory_preview_changed');
+      const changed=i.inventory.filter(old=>!next.includes(old)).map(old=>old.id);
+      await assertEquipmentTransferReady(client,id,changed);
+      i.inventory=next;
+      outcome={itemId,quantity:count,changed,...(newId?{newId}:{})};
     }else if(input.action==='items.sell-batch'){
+      if(input.payload.items.length>inventoryBatch.maxSaleItems)throw new AuthFault(409,'inventory_sale_limit');
       const idsToSell=input.payload.items.map(row=>row.itemId);
       await assertEquipmentTransferReady(client,id,idsToSell);
       const rules=require('../../../../inventory-batch.js'),plan=rules.preview(i,idsToSell,defs);
@@ -505,6 +563,8 @@ export async function mutateOriginalInventory(
           throw new AuthFault(409, "item_already_equipped");
         if (!forge.isGear(item, defs)&&def.type!=='akuma_no_mi'&&def.kind!=='visual-completo')
           throw new AuthFault(409, "item_not_equippable");
+        if (!forge.meetsLevelRequirement(item,defs,state.level))
+          throw new AuthFault(409,"item_level_required");
         const cls = (
           await client.query(
             "SELECT class_id FROM mare_game.characters WHERE id=$1",
@@ -564,6 +624,13 @@ export async function mutateOriginalInventory(
       if (i.inventory.length >= catalog.capacity) throw new AuthFault(409, "inventory_full");
       i.equipment[slot] = null;
       i.inventory.unshift(item);
+    } else if (input.action === "items.buy-transfer-medal") {
+      if (BigInt(state.gold) > BigInt(Number.MAX_SAFE_INTEGER))throw new AuthFault(409,"original_currency_limit");
+      if (BigInt(state.gold) < BigInt(forge.transferMedal.price))throw new AuthFault(409,"gold_insufficient");
+      const result=forge.buyTransferMedal({...i,gold:Number(state.gold),reservedItemIds:[...await reservedInventoryItems(client,id)]},defs,{now:Date.now(),createId:randomUUID});
+      if(!result.ok)throw new AuthFault(409,"inventory_full");
+      const {gold,reservedItemIds,...next}=result.state;
+      i=valid(next,id);delta=BigInt(gold)-BigInt(state.gold);outcome=result.result;
     } else if (input.action === "potions.buy") {
       const {kind,quantity=1}=input.payload;
       const potion=potions[kind??'health'];
@@ -580,7 +647,7 @@ export async function mutateOriginalInventory(
       const now:Date=(await client.query('SELECT clock_timestamp() now')).rows[0].now;
       const recentUse=async()=>!!(await client.query(
         "SELECT 1 FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='potions.use' AND occurred_at>$2::timestamptz LIMIT 1",
-        [id,new Date(now.getTime()-potionRules.cooldownMs)],
+        [id,new Date(now.getTime()-(battle?.chroniclesInstanceId?15000:potionCooldownMs(battle?.dungeon?'boss-dungeon':null)))],
       )).rowCount;
       if(battle){
         const fighter=await readFighter(client,id,state);
@@ -613,11 +680,13 @@ export async function mutateOriginalInventory(
         throw new AuthFault(409, "original_currency_limit");
       const operation=input.payload.operation;
       if(operation.type==="dismantle"||operation.type==="fuseEquipment")await assertEquipmentTransferReady(client,id,operation.itemIds);
+      if(operation.type==="transfer")await assertEquipmentTransferReady(client,id,[operation.itemId,operation.targetItemId]);
       const result = forge.execute(
         {
           ...i,
           gold: Number(state.gold),
           characterId:id,level:state.level,
+          ...(operation.type==='transfer'?{reservedItemIds:[...await reservedInventoryItems(client,id)]}:{}),
           classId: (
             await client.query(
               "SELECT class_id FROM mare_game.characters WHERE id=$1",
@@ -631,7 +700,7 @@ export async function mutateOriginalInventory(
         Date.now(),
       );
       if (!result.ok) throw new AuthFault(409, result.reason??"forge_operation_rejected");
-      const { gold, classId, characterId, level, ...next } = result.state;
+      const { gold, classId, characterId, level, reservedItemIds, ...next } = result.state;
       i = valid(next,id);
       delta = BigInt(gold) - BigInt(state.gold);
       outcome = result.result;
@@ -648,7 +717,7 @@ export async function mutateOriginalInventory(
     i!.inventory.unshift({id:randomUUID(),def,level:1,plus:0,locked:false,rarity:'epic',binding:'account',origin:'Indicação de amigos',obtainedAt:Date.now()});
   }
   const gold = BigInt(state.gold);
-  await persistInventoryTransition(client,id,state,i!,delta,{compact:input.action!=='items.store'&&input.action!=='items.withdraw'});
+  await persistInventoryTransition(client,id,state,i!,delta,{compact:input.action!=='items.store'&&input.action!=='items.withdraw'&&input.action!=='items.split'&&input.action!=='items.merge'});
   if(i!.manaPotions!==before?.manaPotions)
     await client.query('UPDATE mare_game.game_inventory SET mana_potions=$2 WHERE character_id=$1',[id,i!.manaPotions]);
   await event(

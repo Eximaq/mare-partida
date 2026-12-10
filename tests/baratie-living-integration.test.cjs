@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -50,7 +50,8 @@ function fixture({harbor=true,mapId='baratie'}={}){
     drawPlayerSprite:(c,x,y)=>drawActor(c,{x,y},'#ff6600'),
     playerMapHudBox:()=>({nameY:0}),getDerived:()=>({maxHP:100,maxEnergy:50}),
     mapPlayerIdentity:()=>({}),crewIdentity:null,
-    MareMapPlayerHud:{draw(c){c.fillStyle='#00ffff';c.fillRect(0,0,1,1);}},
+    livingWorld:{conditions:()=>({density:1}),actors:()=>[],ground(){},lighting(){},foreground(){},presented(){},drawActor(){},drawNPC(){return false;},drawMonster(c,m,time,draw){return draw(m);}},
+    MareMapPlayerHud:{beginFrame(){},flush(){},draw(c){c.fillStyle='#00ffff';c.fillRect(0,0,1,1);}},
     MareBaratie:{state:()=> 'ready'},
     MareMapExports:{install(){},get:()=>({}),prepare:()=>{requested.push('legacy');return {complete:true,naturalWidth:1};},ground(c){c.fillStyle='#aa0000';c.fillRect(0,0,64,64);}},
     MareWorldDepth:{state:()=> 'ready',regions:()=>[{id:'legacy',x:0,y:0,w:64,h:64,base:40}],
@@ -60,7 +61,7 @@ function fixture({harbor=true,mapId='baratie'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(harbor)box.MareBaratieLiving=renderer;
-  installGamePvp(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{MareLateArchipelago:{has:()=>false},MareEniesLobby:{has:()=>false},MareSkypiea:{has:()=>false}});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','prepareRegion'].map(name=>entry(name)).join('\n')+'\n'+entry('drawLobbyHarborSilhouette',true),box,{filename:'game-render-entrypoints.js'});

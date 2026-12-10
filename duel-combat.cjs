@@ -74,11 +74,49 @@ function context(match,id,now){
  const stats=E.combatStats(actor.battle,{...actor,now}),used=actor.consumedPotions;
  actor.battle.mobs=targets(match,id,now);
  return {...actor,stats,nav:C.navigation(),now,allies:[],rng:random,
+  manualMovementDuringActions:true,
   manualPath:immobilized(actor,now)?[]:actor.manualPath,
   preferences:match.rules.allowPotions?actor.preferences:{...actor.preferences,autoHealthPotion:false,autoManaPotion:false},
   potions:match.rules.allowPotions?Math.max(0,positive(actor.potions)-used.health):0,
   manaPotions:match.rules.allowPotions?Math.max(0,positive(actor.manaPotions)-used.energy):0,
   shared:{actorId:id,owns:()=>false}};
+}
+
+function movementContext(c,actor,now){
+ const h=actor.hero,factor=R.slowFactor(h,now/1000)*(h.zoanSlowUntil>now/1000?.7:1)*
+  (h.slow>0?.55:1)*(h.talentSlow?.remaining>0?Math.max(0,1-h.talentSlow.percent):1);
+ if(!(factor<1))return c;
+ return {...c,stats:{...c.stats,moveSpeed:c.stats.moveSpeed*factor},
+  ...(c.baseStats?{baseStats:{...c.baseStats,moveSpeed:c.baseStats.moveSpeed*factor}}:{})};
+}
+// A short presentation lease for the accepted walking route. It never advances
+// combat, chooses a destination or renews itself when an old room is read.
+function motion(match,id){
+ const source=match?.actors?.[id],now=match?.tick,idle={path:[],speed:0,until:Number.isFinite(now)?now:0};
+ if(!source||!Number.isFinite(now)||match.phase!=='active'||now<match.startsAt||now>=match.endsAt||
+  source.battle.hp<=0||source.motionDiscontinuity||!Number.isFinite(source.manualStart)||source.manualStart>now)return idle;
+ const actor=structuredClone(source),b=actor.battle;
+ enforceRules(match,actor);synchronizeControl(actor);
+ if(immobilized(actor,now)||b.weeklyFrozenUntil>now||b.fruit?.effects.genie||b.fruit?.effects.action||b.fruit?.effects.dash)return idle;
+ const stats=E.combatStats(b,{...actor,now}),c=movementContext({...actor,stats,now},actor,now),speed=Math.min(500,positive(E.combatStats(b,c).moveSpeed));
+ if(!speed)return idle;
+ // Retain speed for a completed walk so the renderer can bridge only to the
+ // already observed endpoint. An explicit stop removes manualStart instead.
+ if(!actor.manualPath?.length)return {path:[],speed,until:now};
+ const path=[],nav=C.navigation();let from=actor.hero;
+ for(const p of actor.manualPath.slice(0,128)){
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!nav.clear(from,p))break;
+  path.push({x:p.x,y:p.y});from=p;
+ }
+ if(!path.length)return idle;
+ let until=Math.min(now+500,match.endsAt);
+ // A cast can relocate the actor; a known boost expiry or future control can
+ // change walking speed. Never extrapolate through those unsimulated changes.
+ if(b.fruit?.job){if(!(b.fruit.job.impactAt>now))return idle;until=Math.min(until,b.fruit.job.impactAt);}
+ for(const deadline of [b.fruit?.effects.horuSpeedUntil,b.fruit?.effects.altitudeUntil,
+  actor.hero.hanaStunUntil>actor.hero.hanaStunFrom?actor.hero.hanaStunFrom:null])
+  if(Number.isFinite(deadline)&&deadline*1000>now)until=Math.min(until,deadline*1000);
+ return {path,speed,until};
 }
 
 function act(match,id,command,now){
@@ -96,7 +134,7 @@ function act(match,id,command,now){
  else if(isAttack){
   const targetId=payload.targetId??b.targetId;
   if(!b.mobs.some(m=>m.id===targetId&&m.alive))error='battle_target_missing';
-  else {b.targetId=targetId;if(!E.attack(b,c))error='battle_attack_unavailable';else actor.manualPath=[];}
+  else {b.targetId=targetId;if(!E.attack(b,c))error='battle_attack_unavailable';}
  }else if(action==='battle.target'){
   if(payload.targetId&&!b.mobs.some(m=>m.id===payload.targetId&&m.alive))error='battle_target_missing';
   else b.targetId=payload.targetId??null;
@@ -117,7 +155,7 @@ function act(match,id,command,now){
   if(immobilized(actor,now)||!c.nav.walkable(payload.x,payload.y))error='world_destination_blocked';
   else {const route=c.nav.path(actor.hero,payload);if(!route.length&&Math.hypot(actor.hero.x-payload.x,actor.hero.y-payload.y)>1)error='world_destination_blocked';
    else {actor.manualPath=route;actor.manualStart=now;}}
- }else if(action==='world.stop'){actor.manualPath=[];actor.hero.moving=0;}
+ }else if(action==='world.stop'){actor.manualPath=[];delete actor.manualStart;actor.hero.moving=0;}
  else error='duel_action_unavailable';
  effects.persistTargetEffects(match,b.mobs,before,now,id);
  effects.persistTargetEffects(match,[{...actor.hero,id}],[{...priorHero,id}],now,id);
@@ -129,7 +167,7 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
  if(!Number.isFinite(end)||!Number.isFinite(match.tick)||end<match.tick)throw new RangeError('duel_invalid_clock');
  if(end-match.tick>5000)throw new Error('duel_simulation_delayed');
  const nav=C.navigation(),actors=Object.values(match.actors),until=Math.min(end,match.endsAt??Infinity);
- for(const a of actors){enforceRules(match,a);if(a.battle.rulesHash!==E.rulesHash)E.upgradeBalance(a.battle);}
+ for(const a of actors){enforceRules(match,a);if(a.battle.rulesHash!==E.rulesHash)E.upgradeBalance(a.battle);if(until>match.tick)a.motionDiscontinuity=false;}
  while(match.tick<until){
   // Commands catch the shared room up before applying their intent. Consume
   // the final partial tick too, so its time cannot shorten a new wind-up.
@@ -166,13 +204,16 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
     b.pending=null;b.skillJob=null;
     if(fruitJob){b.fruit.job=null;b.fruit.castVisual=null;}
    }
-   const h=a.hero,moveFactor=R.slowFactor(h,now/1000)*(h.zoanSlowUntil>now/1000?.7:1)*
-    (h.slow>0?.55:1)*(h.talentSlow?.remaining>0?Math.max(0,1-h.talentSlow.percent):1);
-   if(moveFactor<1){
-    c.stats={...c.stats,moveSpeed:c.stats.moveSpeed*moveFactor};
-    if(c.baseStats)c.baseStats={...c.baseStats,moveSpeed:c.baseStats.moveSpeed*moveFactor};
+   const movement=movementContext(c,a,now),ownedMotion=!!(b.fruit?.effects.genie||b.fruit?.effects.action||b.fruit?.effects.dash);
+   // Instant fruit relocations have no remaining dash/action object. Compare
+   // that resolving tick with its accepted normal walk, without mutating it.
+   let expectedWalk=null;
+   if(b.fruit?.job&&(b.fruit.job.impactAt??0)<=now){
+    expectedWalk={x:a.hero.x,y:a.hero.y};
+    if(!ownedMotion&&!(b.weeklyFrozenUntil>now)&&c.manualPath?.length&&now>=(c.manualStart||0))
+     nav.follow(expectedWalk,c.manualPath.map(p=>({...p})),E.combatStats(b,movement).moveSpeed,Math.min(dt,(now-(c.manualStart||0))/1000));
    }
-   const result=E.step(b,{...c,dt,rng:roll,pvp:hooks(a,impacts)});
+   const result=E.step(b,{...movement,dt,rng:roll,pvp:hooks(a,impacts)});
    a.consumedPotions.health+=result.potionsUsed||0;a.consumedPotions.energy+=result.manaPotionsUsed||0;
    effects.persistTargetEffects(match,[{...a.hero,id:a.id}],[{...priorHero,id:a.id}],now,a.id);
    for(const m of b.mobs){
@@ -182,6 +223,8 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
    effects.persistTargetEffects(match,b.mobs,before,now,a.id);
    const dx=a.hero.x-priorHero.x,dy=a.hero.y-priorHero.y;
    if(Math.hypot(dx,dy)>.01){
+    if(ownedMotion||b.fruit?.effects.action||b.fruit?.effects.dash||
+     expectedWalk&&Math.hypot(a.hero.x-expectedWalk.x,a.hero.y-expectedWalk.y)>.01)a.motionDiscontinuity=true;
     a.hero.moving=1;
     if(!b.pending&&!b.skillJob&&!b.fruit?.job&&!b.fruit?.effects.action&&!b.fruit?.effects.dash)
      a.hero.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';
@@ -211,11 +254,13 @@ function step(match,end,disconnectAt=()=>Infinity,roll=random){
   }
   for(const a of actors){
    const p=pushes.get(a.id);
-   if(p&&a.battle.hp>0){const next={x:a.hero.x+p.x,y:a.hero.y+p.y};if(nav.walkable(next.x,next.y)&&nav.projectileClear(a.hero,next))Object.assign(a.hero,next);}
+   if(p&&a.battle.hp>0){const next={x:a.hero.x+p.x,y:a.hero.y+p.y};if(nav.walkable(next.x,next.y)&&nav.projectileClear(a.hero,next)){
+    if(Math.hypot(p.x,p.y)>.01)a.motionDiscontinuity=true;Object.assign(a.hero,next);
+   }}
    a.hp=a.battle.hp;a.energy=a.battle.energy;a.battle.mobs=[];enforceRules(match,a);
   }
   if(actors.some(a=>a.battle.hp<=0))break;
  }
  return match;
 }
-module.exports={create,step,act,context,targets,navigation:C.navigation};
+module.exports={create,step,act,context,targets,motion,navigation:C.navigation};

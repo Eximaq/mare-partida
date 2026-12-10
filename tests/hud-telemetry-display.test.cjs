@@ -20,10 +20,12 @@ test('one compact HUD shows round-trip latency, FPS and the active lobby channel
   assert.match(meter.children[1].textContent,/FPS$/);
   assert.equal(meter.children.length,2);
   assert.equal(meter.attrs['aria-label'], '93 ms · — FPS');
-  client.network={rttMs:36.8,ageMs:80,intervalMs:756};
+  client.realtime={connected:true,rttMs:36.8};
+  tick();assert.equal(meter.children[0].textContent,'93 ms','the HUD reports the HTTP round trip');
+  client.network={rttMs:36.8,ageMs:80};
   tick();assert.equal(meter.children[0].textContent,'37 ms');
-  client.network.ageMs=6000; tick();assert.equal(meter.children[0].textContent,'— ms');
-  client.network={rttMs:92.7,ageMs:120,intervalMs:756.4};tick();assert.equal(meter.children[0].textContent,'93 ms');
+  client.network.ageMs=5001;tick();assert.equal(meter.children[0].textContent,'— ms');
+  client.network.ageMs=80;tick();assert.equal(meter.children[0].textContent,'37 ms');
   client.data.online.lobby={channel:{id:2,occupancy:3,capacity:24}};
   tick();
   const channel=meter.children[2];

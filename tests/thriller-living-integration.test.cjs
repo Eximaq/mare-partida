@@ -15,7 +15,7 @@ const supports=id=>id==='thriller-bark'||cases.some(([key])=>id===key);
 function gameFunction(name,scope){
   const start=gameSource.indexOf('  function '+name+'(');assert(start>=0,name+' must be available in the actual game');
   const end=gameSource.indexOf('\n  }',start)+4;
-  require('./helpers/game-pvp-context.cjs')(scope);
+  require('./helpers/game-render-context.cjs')(scope);
   return vm.runInContext('('+gameSource.slice(start,end)+')',scope);
 }
 function physics(){

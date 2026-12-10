@@ -1,3 +1,4 @@
+import {staffBroadcast,readBroadcasts,confirmPatch} from './staff-broadcast.js';
 import type {PoolClient} from 'pg';
 import {AuthFault} from '../auth/errors.js';
 import {chatWindow,rememberChat,chatText,chatDetails,markChatRead} from './live-chat.js';
@@ -57,7 +58,9 @@ export async function portMessages(client:PoolClient,id:string,since:string,chan
  const quotes=new Map((quoteIds.length?await rows(client,id,channel,window,{ids:quoteIds}):[]).map(m=>[m.id,m]));
  const notices=[...generalNotices.map(m=>({m,channel:'all' as const})),...crewNotices.map(m=>({m,channel:'crew' as const}))]
   .sort((a,b)=>+b.m.sentAt-+a.m.sentAt).map(({m,channel})=>({id:m.id,channel,name:m.name,kind:interaction(m,channel)?.replyTo?.authorId===id?'reply':'mention'}));
- return {
+ const broadcasts=focus?[]:await readBroadcasts(client,id);
+    return {
+      ...(broadcasts.length?{broadcasts}:{}),
   ...(channel==='crew'?{available:!!available}:{}),
   ...(notices.length?{notices}:{}),
   messages:recent.reverse().map(({interaction:_private,...m})=>{
@@ -95,7 +98,8 @@ export async function chatSuggestions(client:PoolClient,id:string,since:string,c
  if(!normalized(search))return {suggestions:[]};
  return {suggestions:await audience(client,id,channel,chatWindow(since),search)};
 }
-export async function readChatAttention(client:PoolClient,id:string,since:string,channel:Channel,messageId:string){
+export async function readChatAttention(client:PoolClient,id:string,since:string,channel:Channel|'journal',messageId:string){
+    if(channel==='journal')return confirmPatch(client,id,messageId);
  const [msg]=await rows(client,id,channel,chatWindow(since),{ids:[messageId]});
  if(!msg)return;
  const link=interaction(msg,channel);
@@ -105,6 +109,7 @@ export async function readChatAttention(client:PoolClient,id:string,since:string
 }
 
 export async function sendChatMessage(client:PoolClient,id:string,since:string,input:ChatSend){
+    if(await staffBroadcast(client,id,input))return;
  const channel=input.channel??'all',crew=channel==='crew',window=chatWindow(since);
  const member=crew?await crewMembership(client,id,true):null;
  if(crew&&!member)throw new AuthFault(403,'crew_chat_membership_required');

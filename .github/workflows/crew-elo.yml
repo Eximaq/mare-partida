@@ -37,10 +37,14 @@ on:
       - 'tests/crew-elo-*.cjs'
       - 'tests/crew-vessel.test.cjs'
       - 'tests/crew-workspace-browser.cjs'
+      - 'tests/crew-identity-browser.cjs'
+      - 'tests/crew-sails-browser.cjs'
       - 'tests/profession-*.cjs'
       - 'tests/notification-system.test.cjs'
       - 'tests/fixtures/crew-elo-preview.*'
       - 'tests/foundation/crew-elo.test.mts'
+      - 'tests/foundation/crew-identity-command.test.mts'
+      - 'tools/build-crew-sail-masks.cjs'
       - 'tests/foundation/profession-daily-command.test.mts'
       - 'tests/integration/server-profession-daily.test.mts'
       - 'tests/integration/server-crew-*.test.mts'
@@ -79,11 +83,14 @@ jobs:
           node --check crew-vessel.js
           node --check tests/crew-vessel.test.cjs
           node --check tests/crew-workspace-browser.cjs
+          node --check tests/crew-identity-browser.cjs
+          node --check tests/crew-sails-browser.cjs
           node --check tests/fixtures/crew-elo-preview.js
           node --check tests/crew-elo-browser.cjs
           node --test tests/crew-elo-ui.test.cjs tests/crew-vessel.test.cjs kingdom-war-elo.test.cjs
           node --test tests/profession-daily-rules.test.cjs tests/notification-system.test.cjs
           node --import tsx --test tests/foundation/crew-elo.test.mts
+          node --import tsx --test tests/foundation/crew-identity-command.test.mts
           node --import tsx --test tests/foundation/profession-daily-command.test.mts
       - name: Cache Chromium
         uses: actions/cache@v4
@@ -102,6 +109,12 @@ jobs:
         env:
           MARE_QA_DIR: ${{ runner.temp }}/crew-workspace-evidence
         run: NODE_PATH="$RUNNER_TEMP/mare-crew-elo-browser/node_modules" node tests/crew-workspace-browser.cjs
+      - name: Nome, bandeira e cobertura das velas
+        env:
+          NODE_PATH: ${{ runner.temp }}/mare-crew-elo-browser/node_modules
+        run: |
+          MARE_QA_DIR="$RUNNER_TEMP/crew-workspace-evidence/identity" node tests/crew-identity-browser.cjs
+          MARE_QA_DIR="$RUNNER_TEMP/crew-workspace-evidence/sails" node tests/crew-sails-browser.cjs
       - name: Cinco minigames, tarefa diária e avisos na HUD
         env:
           NODE_PATH: ${{ runner.temp }}/mare-crew-elo-browser/node_modules

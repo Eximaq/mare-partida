@@ -7,7 +7,29 @@
  function item(i,defs){const d=defs[i?.def]||{},p=F().pearlOf(i,defs);return {id:i?.id,name:p?.name||(i&&F().isGear(i,defs)?F().gearName(i,defs):d.name)||'Item indisponível',icon:root.MareItemArt?.path(i?.def,d)||d.icon_path,detail:p?'':(i?'Refinamento +'+(i.plus||0)+' · '+(F().rarity[i.rarity]?.name||'')+(i.boundToCharacter?' · Vinculado':''):''),quantity:1};}
  function finish(m,evidence){m.fingerprint=JSON.stringify(evidence);return m;}
  function forge(s,c,defs){
-  const api=F(),i=find(s,c.itemId),m={title:'Confirmar operação',costs:[],changes:[],result:'',error:'',acceptLabel:'CONFIRMAR'},cost=price=>{if(price.gold>0)m.costs.push({name:'Berry',icon:moneyIcon,needed:price.gold,available:s.gold,remaining:s.gold-price.gold});if(price.materials>0)m.costs.push({name:api.itemFragment.name,icon:api.itemFragment.iconPath,needed:price.materials,available:s.materials,remaining:s.materials-price.materials});},target=()=>{if(!api.isGear(i,defs)||i.locked)m.error='Selecione um equipamento existente e desbloqueado.';else m.subject=item(i,defs);};
+  const api=F(),i=find(s,c.itemId),m={title:'Confirmar operação',costs:[],changes:[],result:'',error:'',acceptLabel:'CONFIRMAR'},cost=price=>{if(price.gold>0)m.costs.push({name:'Berry',icon:moneyIcon,needed:price.gold,available:s.gold,remaining:s.gold-price.gold});if(price.materials>0)m.costs.push({name:api.itemFragment.name,icon:root.MareItemArt?.path('virtual-item-fragment')||api.itemFragment.iconPath,needed:price.materials,available:s.materials,remaining:s.materials-price.materials});},target=()=>{if(!api.isGear(i,defs)||i.locked)m.error='Selecione um equipamento existente e desbloqueado.';else m.subject=item(i,defs);};
+  if(c.type==='transfer'){
+   const plan=api.transferPlan(s,c.itemId,c.targetItemId,defs,c.medalItemId);
+   m.title='Transferir fortalecimento';m.acceptLabel='TRANSFERIR';
+   if(plan.source)m.subject=item(plan.source,defs);
+   if(plan.error)m.error=plan.error;
+   cost(plan.cost);
+   const medal=plan.medal,available=medal?api.boosterQuantity(medal):0;
+   m.costs.push({name:api.transferMedal.name,icon:root.MareItemArt?.path({id:261})||api.transferMedal.iconPath,needed:1,available,remaining:Math.max(0,available-1)});
+   if(plan.source&&plan.target){
+    m.changes=[{name:'Origem: '+api.gearName(plan.source,defs),before:'+'+plan.sourcePlus,after:'+0'},
+      {name:'Destino: '+api.gearName(plan.target,defs),before:'+'+plan.targetPlus,after:'+'+plan.sourcePlus}];
+    m.result='Fortalecimento +'+plan.sourcePlus+' no equipamento de destino.';
+    m.success='A origem volta a +0. O fortalecimento anterior do destino é substituído. As duas peças permanecem com suas pérolas, potencial e atributos extras.';
+   }
+   m.notice='Berry: soma dos aprimoramentos bem-sucedidos de +0 até o nível da origem. Falhas e tentativas repetidas não entram no custo.';
+   if(plan.source?.boundToCharacter||medal?.boundToCharacter)m.notice+=' O destino ficará vinculado a este personagem.';
+   if(c.expectedSeq!==s.forgeSeq)m.error='A Forja mudou. Reabra a operação para conferir a seleção.';
+   else if(s.gold<plan.cost.gold)m.error='Berry insuficientes para esta transferência.';
+   const terms=gear=>gear?[gear.id,gear.def,gear.level,gear.plus,gear.binding,gear.boundToCharacter]:null;
+   m.termsFingerprint=JSON.stringify([terms(plan.source),terms(plan.target),terms(medal),plan.cost]);
+   return finish(m,{command:c,seq:s.forgeSeq,source:plan.source,target:plan.target,medal,gold:s.gold,cost:plan.cost,error:m.error});
+  }
   if(c.type==='repair'||c.type==='repairAll'){
    const plan=api.repairPlan(s,c.type,c.itemId,defs);
    const format=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3});
@@ -33,9 +55,9 @@
     m.result='Você recebe '+plan.total+' × '+api.itemFragment.name+'. Os equipamentos serão destruídos.';
    }
   }else if(api.weaponRecipe(c.type)){
-    const recipe=api.weaponRecipe(c.type),d=recipe.material,available=api.weaponFragmentCount(s,recipe),pool=api.weaponPool(defs,recipe);
-    m.title='Formar arma '+recipe.label;m.acceptLabel=m.title.toLocaleUpperCase('pt-BR');m.subject={name:d.name,icon:d.icon_path};
-    m.costs=[{name:d.name,icon:d.icon_path,needed:recipe.quantity,available,remaining:available-recipe.quantity}];
+    const recipe=api.weaponRecipe(c.type),d=recipe.material,available=api.weaponFragmentCount(s,recipe),pool=api.weaponPool(defs,recipe),icon=root.MareItemArt?.path({id:d.id==='legendary_weapon_fragment'?229:185})||d.icon_path;
+    m.title='Formar arma '+recipe.label;m.acceptLabel=m.title.toLocaleUpperCase('pt-BR');m.subject={name:d.name,icon};
+    m.costs=[{name:d.name,icon,needed:recipe.quantity,available,remaining:available-recipe.quantity}];
     m.result='Uma arma '+recipe.label+' nativa aleatória · LV. '+Math.min(100,Math.max(1,s.level||1));m.success='Negociável, de qualquer classe. A arma recebida vai para a mochila.';
     let left=recipe.quantity,removed=0;for(const x of api.weaponFragments(s,recipe)){const n=Math.min(left,x.quantity);left-=n;if(n===x.quantity)removed++;if(!left)break;}
     if(!pool.length)m.error='Nenhuma arma elegível disponível.';else if(available<recipe.quantity)m.error='Fragmentos desbloqueados insuficientes.';else if(s.inventory.length-removed+1>api.CAPACITY)m.error='Libere espaço na mochila.';
@@ -81,9 +103,9 @@
   return finish(m,{command:c,seq:s.forgeSeq,classId:s.classId,target:i,materials:(c.itemIds||[]).map(id=>find(s,id)),pearl:find(s,c.pearlItemId),successItem:find(s,c.successItemId),protectionItem:find(s,c.protectionItemId),gold:s.gold,fragmentBalance:s.materials,capacity:s.inventory.length,fragments:api.weaponRecipe(c.type)?api.weaponFragments(s,api.weaponRecipe(c.type)):undefined,error:m.error});
  }
  function formation(s,seq,defs,catalog){
-  const api=root.MareBossDungeons,r=api.recipes.E,stacks=s.inventory.filter(i=>i.materialId==='akuma_fragment_e'&&i.boundToCharacter===s.characterId&&!i.locked),available=api.count(s,r.rank),def=defs.find(d=>d.materialId==='akuma_fragment_e');
+  const api=root.MareBossDungeons,r=api.recipes.E,stacks=s.inventory.filter(i=>i.materialId==='akuma_fragment_e'&&i.boundToCharacter===s.characterId&&!i.locked),available=api.count(s,r.rank),def=defs.find(d=>d.materialId==='akuma_fragment_e'),icon=root.MareItemArt?.path({id:103})||def?.icon_path;
   let remaining=r.quantity,removed=0;const used=stacks.filter(i=>{if(!remaining)return false;const n=Math.min(remaining,api.quantity(i));remaining-=n;if(n===api.quantity(i))removed++;return true;});
-  const m={title:'Formar Akuma · Rank '+r.rank,acceptLabel:'FORMAR AKUMA',subject:{name:'Fragmentos de Akuma no Mi · Rank '+r.rank,icon:def?.icon_path},costs:[{name:def?.name||'Fragmentos Rank E',icon:def?.icon_path,needed:r.quantity,available,remaining:available-r.quantity,detail:'Somente materiais desbloqueados deste personagem.'}],result:'Uma Akuma no Mi aleatória Rank '+r.resultRank,success:'Os fragmentos são consumidos permanentemente. A fruta formada permanece vinculada a este personagem.',notice:'Confira a fruta na revelação após a formação.',error:''};
+  const m={title:'Formar Akuma · Rank '+r.rank,acceptLabel:'FORMAR AKUMA',subject:{name:'Fragmentos de Akuma no Mi · Rank '+r.rank,icon},costs:[{name:def?.name||'Fragmentos Rank E',icon,needed:r.quantity,available,remaining:available-r.quantity,detail:'Somente materiais desbloqueados deste personagem.'}],result:'Uma Akuma no Mi aleatória Rank '+r.resultRank,success:'Os fragmentos são consumidos permanentemente. A fruta formada permanece vinculada a este personagem.',notice:'Confira a fruta na revelação após a formação.',error:''};
   if(seq!==s.bossDungeons.seq)m.error='A seleção mudou. Reabra a formação.';else if(s.bossDungeons.reveal)m.error='Confira primeiro a fruta já formada.';else if(available<r.quantity)m.error='Fragmentos desbloqueados insuficientes.';else if(!catalog.some(f=>f.rank===r.resultRank&&f.available!==false&&defs.some(d=>d.fruitId===f.id)))m.error='Nenhuma fruta elegível está disponível.';else if(s.inventory.length-removed+1>api.CAPACITY)m.error='Libere espaço para a fruta antes de formar.';
   return finish(m,{seq:s.bossDungeons.seq,owner:s.characterId,used,available,bag:s.inventory.length,reveal:s.bossDungeons.reveal,error:m.error});
  }
@@ -98,7 +120,7 @@
   else{const options=defs.filter(x=>x.kind==='pearl'&&Number(x.pearlId?.split('_').at(-1))===d?.boxLevel);if(options.length!==5)m.error='Catálogo de pérolas incompleto.';if(s.inventory.length>root.MareForge.CAPACITY)m.error='Inventário inválido.';m.result='Uma pérola aleatória Nv.'+(d?.boxLevel||'—');m.success='A caixa será substituída pela pérola na mochila. Os cinco atributos têm chances iguais.';}
   return finish(m,{item:i,level:s.level,unlocked:s.has_haki_unlocked,bag:s.inventory.length,error:m.error});
  }
- function haki(s,id,seq,defs){const a=root.MareHakiProgression,n=a.byId[id];if(!n)return {title:'Graduação de Haki',error:'Nó inválido.',fingerprint:'invalid'};const available=a.quantity(s,n.branch,defs),needed=a.cost(s,n),f=a.fragments.find(x=>x.branch===n.branch),rank=a.rank(s,id);return finish({title:'Graduação de Haki',acceptLabel:'INVESTIR',subject:{name:n.name,icon:'assets/haki/mastery/'+n.icon+'.png'},costs:[{name:f.name,icon:f.icon_path,needed,available,remaining:available-needed}],changes:[{name:n.name,before:rank+'/'+n.max,after:(rank+1)+'/'+n.max}],result:'Graduação de '+a.names[n.branch]+' atualizada',success:'Os fragmentos indicados são consumidos permanentemente.',error:seq!==s.haki.mastery.seq?'O progresso mudou. Reabra a graduação.':a.error(s,id,defs)||''},{seq:s.haki.mastery.seq,id,rank,needed,available,error:a.error(s,id,defs)});}
+ function haki(s,id,seq,defs){const a=root.MareHakiProgression,n=a.byId[id];if(!n)return {title:'Graduação de Haki',error:'Nó inválido.',fingerprint:'invalid'};const available=a.quantity(s,n.branch,defs),needed=a.cost(s,n),f=a.fragments.find(x=>x.branch===n.branch),rank=a.rank(s,id);return finish({title:'Graduação de Haki',acceptLabel:'INVESTIR',subject:{name:n.name,icon:'assets/haki/mastery/'+n.icon+'.png'},costs:[{name:f.name,icon:root.MareItemArt?.pathForLegacy(f.icon_path)||f.icon_path,needed,available,remaining:available-needed}],changes:[{name:n.name,before:rank+'/'+n.max,after:(rank+1)+'/'+n.max}],result:'Graduação de '+a.names[n.branch]+' atualizada',success:'Os fragmentos indicados são consumidos permanentemente.',error:seq!==s.haki.mastery.seq?'O progresso mudou. Reabra a graduação.':a.error(s,id,defs)||''},{seq:s.haki.mastery.seq,id,rank,needed,available,error:a.error(s,id,defs)});}
  function talentReset(s,c){const a=root.MareTalents,old=a.buildFor(s,c.classId),tree=a.getTree(c.classId),changes=[...a.nodes(c.classId),...tree.keystones,...tree.ultimates].map(n=>({name:n.name||n.id,before:old.nodes[n.id]||Number(old.keystone===n.id||old.ultimate===n.id),after:0})).filter(x=>x.before>0);return finish({title:'Redefinir talentos',acceptLabel:'REDEFINIR',subject:{name:tree.name},changes,result:a.spent(old)+' PT voltam a ficar disponíveis nesta classe',success:'Equipamentos, atributos e talentos das outras classes são preservados.',error:c.classId!==s.classId||c.expectedSeq!==s.talentSeq?'A árvore mudou. Reabra a redefinição.':''},{classId:s.classId,seq:s.talentSeq,old});}
  root.MareOperationSummary={forge,formation,talents,talentReset,consumable,haki,item};if(typeof module!=='undefined')module.exports=root.MareOperationSummary;
 })(globalThis);

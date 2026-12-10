@@ -18,7 +18,8 @@ export async function readJournalUpdates(client:PoolClient,characterId:string,be
    NOT u.imported_from_mail AND u.published_at > now() - interval '7 days' AND receipt.read_at IS NULL AS is_new
   FROM mare_game.journal_updates u
   LEFT JOIN LATERAL (
-   SELECT max(m.read_at) AS read_at FROM mare_game.social_mail m
+   SELECT greatest(max(m.read_at),(SELECT r.read_at FROM mare_game.staff_patch_reads r
+    WHERE r.character_id=$1 AND 'patch-'||r.broadcast_id::text=u.id)) AS read_at FROM mare_game.social_mail m
    WHERE m.character_id=$1 AND m.journal_update_id=u.id AND m.read_at IS NOT NULL
   ) receipt ON true
   WHERE u.published_at <= now()

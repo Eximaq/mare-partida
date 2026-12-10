@@ -94,6 +94,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
       const request=new URL(r.request().url()),p=request.pathname,q=request.searchParams;
       const reply=body=>r.fulfill({json:body});
       if(p==='/v1/me')return reply({character:actor});
+      if(p==='/v1/referrals')return r.fulfill({status:503,json:{error:{code:'fixture_unavailable'}}});
       if(p.endsWith('/auth/csrf'))return reply({csrfToken:'fixture'});
       if(p.endsWith('/online-state'))return reply(wire);
       if(p.endsWith('/control')||p.endsWith('/renew'))return reply({epoch:1,token:'x'.repeat(43)});
@@ -143,8 +144,8 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
       const s=getComputedStyle(el),r=el.getBoundingClientRect();
       return {width:r.width,height:r.height,border:s.borderTopWidth,image:s.borderImageSource,radius:s.borderTopLeftRadius,blur:s.backdropFilter,font:getComputedStyle(el.querySelector('.market-shell')).fontFamily};
     });
-    assert(Math.abs(glass.width-1180)<2&&Math.abs(glass.height-702)<2,'Market shares inventory dimensions: '+JSON.stringify(glass));
-    assert.equal(glass.border,'1px');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
+    assert(glass.width<=1440&&glass.height<=900&&glass.width>900,'Market keeps room for offers and inspection within the desktop viewport: '+JSON.stringify(glass));
+    assert(parseFloat(glass.border)>0&&parseFloat(glass.border)<=2,'Market keeps a thin border at the configured HUD scale');assert.equal(glass.image,'none');assert.equal(glass.radius,'12px');assert.match(glass.blur,/blur/);assert.match(glass.font,/Inter|system-ui/);
     const buyVisible=await page.getByRole('button',{name:'Comprar',exact:true}).evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.market-scroll').getBoundingClientRect().bottom);
     assert(buyVisible,'Desktop purchase action is visible without scrolling');
     await screenshot('02-mercado.png');
@@ -167,7 +168,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     }
     await page.setViewportSize({width:1440,height:900});
     const socialRows=await page.locator('.market-listing').allTextContents();
-    const socialWallet=await page.locator('.market-wallet').textContent();
+    const socialWallet=await page.locator('.market-wallet-bar').textContent();
     const socialQuery=queries.find(q=>q.view==='market');
     await page.locator('#closePanel').click();
     await page.evaluate(()=>window.__openTestMerchant());
@@ -179,8 +180,9 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.locator('.merchant-market-link [data-market-open]').click();
     await page.locator('.market-listing').first().waitFor();
     assert.deepEqual(await page.locator('.market-listing').allTextContents(),socialRows);
-    assert.equal(await page.locator('.market-wallet').textContent(),socialWallet);
+    assert.equal(await page.locator('.market-wallet-bar').textContent(),socialWallet);
     assert.deepEqual(queries.findLast(q=>q.view==='market'),socialQuery);
+    await page.locator('.market-filter-options>summary').click();
     await page.locator('.market-advanced summary').click();
     await page.locator('select[name=rank]').evaluate(el=>{el.value='S';el.dispatchEvent(new Event('change',{bubbles:true}));});
     await page.locator('select[name=rarity]').evaluate(el=>{el.value='supreme';el.dispatchEvent(new Event('change',{bubbles:true}));});
@@ -201,7 +203,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.getByRole('button',{name:'Revisar proposta'}).click();
     await submitAndWait('market_offer','Proposta enviada');
     assert.equal(cmd('market_offer').amount,2800);
-    await tab('Minha Proposta').click();
+    await tab('Propostas').click();
     await page.locator('.market-record').first().waitFor();
     assert.match(await page.locator('.market-record').textContent(),/2\.800 Berry/);
     await screenshot('03-minha-proposta.png');
@@ -221,7 +223,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert.match(await page.locator('.confirmation-result').textContent(),/taxa 10% \(1\.001 Berry\).*9\.018 Berry/);
     await submitAndWait('market_publish','Anúncio publicado');
     assert.equal(cmd('market_publish').itemId,'dev-sabre');
-    await tab('Minhas Vendas').click();
+    await tab('Vendas').click();
     await page.locator('.market-proposals summary').click();
     await screenshot('05-minhas-vendas.png');
     await page.locator('.market-notices summary').click();
@@ -233,7 +235,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await submitAndWait('market_accept','Venda concluída');
     assert.equal(cmd('market_accept').proposalVersion,1);
     await page.getByRole('button',{name:'Receber',exact:true}).click();
-    await submitAndWait('market_collect','Berry recebido');
+    await submitAndWait('market_collect','Valor da venda recebido');
     await tab('Mercado').click();
     await page.locator('.market-listing[data-market-id="'+listingId+'"]').click();
     await page.getByRole('button',{name:'Comprar',exact:true}).click();
@@ -246,7 +248,7 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     assert.equal(cmd('market_buy').amount,19000);
     assert.equal(cmd('market_buy').version,3);
     showAccepted=true;
-    await tab('Minha Proposta').click();
+    await tab('Propostas').click();
     await page.getByRole('button',{name:'Ver compra',exact:true}).click();
     await page.getByRole('button',{name:'Abrir Correio'}).waitFor();
     assert(queries.some(q=>q.view==='purchases'&&q.listingId===listingId));
@@ -256,10 +258,10 @@ const wire={marketAvailable:true,socialAvailable:true,combatPreview:{rulesetId:'
     await page.locator('#closePanel').click();
     async function marketViews() {
       const views=[];
-      for(const name of ['Mercado','Minha Proposta','Minhas Vendas','Minhas Compras']){
+      for(const name of ['Mercado','Propostas','Vendas','Compras']){
         await tab(name).click();
         await page.locator('.market-scroll[aria-busy="false"]').waitFor();
-        views.push([await page.locator('.market-scroll').textContent(),await page.locator('.market-wallet').textContent()]);
+        views.push([await page.locator('.market-scroll').textContent(),await page.locator('.market-wallet-bar').textContent()]);
       }
       await page.locator('#closePanel').click();
       return views;

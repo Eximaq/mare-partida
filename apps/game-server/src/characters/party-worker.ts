@@ -1,4 +1,5 @@
 import {partition,type SimulationPartition} from '../simulation-partition.js';
+import {recordExpeditionRewards} from './expedition-rewards.js';
 import {simulationBudget} from '../simulation-budget.js';
 import type {Pool} from 'pg';
 import {randomInt,randomUUID} from 'node:crypto';
@@ -110,6 +111,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
    if(activityAdvanced&&!victory&&!result.potionsUsed&&!result.manaPotionsUsed&&!result.talentSteals.length)await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[a.id]);
    if(kills.length||rewards.has(a.id)||victory||result.potionsUsed||result.manaPotionsUsed||result.talentSteals.length){
     const awarded=await awardWorldLoot(c,a.id,requestId,a.state,kills.map((k:any)=>({...k,reward:{...k.reward,xp:0}})),undefined,result.potionsUsed,{manaPotionsUsed:result.manaPotionsUsed,xpGrant:rewards.get(a.id)??0n,monsterBerryBonus:a.crewBenefits.navigator,build:a.build,steals:result.talentSteals,...(room.kind==='dungeon'?{action:'dungeon.battle' as const}:{})});
+    recordExpeditionRewards(a.b,awarded,requestId);
     if(kills.length){
      await recordContractKills(c,a.id,kills);
      await creditProfessionKills(c,a.id,kills,activityTime);
@@ -120,6 +122,7 @@ export async function tickPartyBattles(pool:Pool,assignment?:SimulationPartition
     const after=await readCharacterState(c,a.id);if(after.level>a.state.level){const next=(await readCombatInputs(c,[a.id])).get(a.id)!.fighter(a.b);a.b.hp=next.maxHp;if(next.rulesetId==='original-character-v1')a.b.energy=next.stats.maxEnergy;}await observeServerAchievements(c,a.id,a.state,after,{kills:kills.length});
     await c.query('INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$2,$3,$4)',[a.id,requestId,digest('server-party:'+requestId),JSON.stringify({requestId,action:'battle.reward',state:after})]);
     a.b.partyXpReceived=(a.b.partyXpReceived??0)+Number(awarded.xp);
+    a.b.partyGoldReceived=(BigInt(a.b.partyGoldReceived??'0')+awarded.gold).toString();
    }
    await storeWorld(c,a.id,{...a.w,position:{x:a.hero.x,y:a.hero.y},direction:a.hero.direction,path:a.b.hp>0&&!a.b.auto?a.manualPath:[],speed:E.combatStats(a.b,a)[a.b.auto?'huntSpeed':'moveSpeed'],serverNow:new Date(now).toISOString(),motionUntil:new Date(Math.max(now,Date.parse(a.w.motionUntil))).toISOString()});
    a.b.mobs=room.mobs;await storeBattle(c,a.id,a.b,false);await c.query('UPDATE mare_game.character_battles SET tick_at=$2,control_epoch=$3 WHERE character_id=$1',[a.id,row.now,a.epoch]);

@@ -70,6 +70,7 @@
   }
   function create(options={}){
     const getStage=options.getStage??resolve,pending=new Map(),errors=new Set(),clock=motion.createClock();
+    const visibleActors=[];let living=null,lastEnvironmentSeconds=null;
     function state(id){
       const s=getStage(id);
       return !s?'unsupported':errors.has(id)?'failed':s.state?.()??'loading';
@@ -90,27 +91,44 @@
       if(status!=='ready'||!s?.map){ctx.restore();return {ready:false,status};}
       const actors=(arena.actors??[]).filter(alive);
       const cam=camera(s.map,{width,height,cssWidth:view.cssWidth},{...view,actors});
-      const secondsAmbient=clock.sample(seconds,!!view.paused);
+      const reduced=view.reduced??!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const hidden=view.hidden??!!root.document?.hidden;
+      const secondsAmbient=clock.sample(seconds,!!view.paused||hidden||reduced);
+      const dt=lastEnvironmentSeconds===null?0:clamp(secondsAmbient-lastEnvironmentSeconds,0,.1);
+      lastEnvironmentSeconds=secondsAmbient;
+      living??=root.MareWorldDetailLoader?.createScene({audio:false,actors:false,wind:false});
+      living?.update(s.map,dt,{seconds:secondsAmbient,paused:!!view.paused,hidden,reduced,
+        combat:true,quality:'low',camera:cam,width:cam.width,height:cam.height,actorCount:actors.length});
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       s.ground(ctx,cam,cam.width,cam.height,secondsAmbient,!!view.paused);
+      living?.ground(ctx,s.map,cam,cam.width,cam.height);
       view.drawEffects?.(ctx,'back',actors);
       const props=typeof s.props==='function'?s.props():s.props??[];
       const entries=props.map(p=>({base:p.base??p.y+p.h,object:p}));
       for(const actor of actors)entries.push({base:actor.hero.y,actor});
       entries.sort((a,b)=>a.base-b.base);
-      const paint=view.drawActor??options.drawActor;
+      const paint=view.drawActor??options.drawActor,paintLabels=view.drawLabels??options.drawLabels;
+      visibleActors.length=0;
       for(const e of entries){
         if(e.object)(s.drawProp??s.prop)?.call(s,ctx,e.object,secondsAmbient,!!view.paused);
-        else if(paint){
+        else{
           const p=e.actor.hero;
-          if(p.x+160>=cam.x&&p.x-160<=cam.x+cam.width&&p.y+32>=cam.y&&p.y-260<=cam.y+cam.height)paint(ctx,e.actor,cam);
+          if(p.x+160>=cam.x&&p.x-160<=cam.x+cam.width&&p.y+32>=cam.y&&p.y-260<=cam.y+cam.height){
+            paint?.(ctx,e.actor,cam);if(paintLabels)visibleActors.push(e.actor);
+          }
         }
       }
-      view.drawEffects?.(ctx,'front',actors);
       s.foreground?.(ctx,cam,cam.width,cam.height,secondsAmbient,!!view.paused);
-      ctx.restore();return {ready:true,status,cam,actors:actors.length};
+      living?.lighting(ctx,s.map,cam,cam.width,cam.height);
+      living?.foreground(ctx,s.map,cam,cam.width,cam.height);
+      for(const actor of visibleActors)paintLabels(ctx,actor,cam);
+      view.drawEffects?.(ctx,'front',actors);
+      ctx.restore();living?.presented();return {ready:true,status,cam,actors:actors.length};
     }
-    return {prepare,state,name,draw,pause};
+    // The UI keeps this controller and its prepared stage when the dialog closes.
+    // Release only optional scene resources; the next ready draw can reopen it.
+    function dispose(){living?.dispose();living=null;lastEnvironmentSeconds=null;visibleActors.length=0;}
+    return {prepare,state,name,draw,pause,dispose};
   }
   return {create,camera,createActors};
 });

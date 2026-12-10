@@ -1,0 +1,144 @@
+name: Mundo vivo — ambiente, animações e carga
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world-environment*.js'
+      - 'world-ambient-*.js'
+      - 'world-surface-*.js'
+      - 'world-detail-loader.js'
+      - 'world-actor-expression.js'
+      - 'world-reactions.js'
+      - 'ui-preview.html'
+      - 'tools/game_loading_catalog.py'
+      - 'tests/loading_catalog_test.py'
+      - 'coliseu-arena.js'
+      - 'kingdom-war-presentation.js'
+      - 'kingdom-war-ui.js'
+      - 'tests/pvp-world-details.test.cjs'
+      - 'ambient-weather.js'
+      - 'map-player-hud.js'
+      - 'game.js'
+      - 'index.html'
+      - 'assets/world-living/**'
+      - 'prototypes/maps/dawn/**'
+      - 'prototypes/maps/conchas/**'
+      - 'prototypes/maps/orange/**'
+      - 'prototypes/maps/rare/**'
+      - 'baratie-*.js'
+      - 'assets/baratie/living-restaurant/**'
+      - 'tests/world-*'
+      - 'tests/environment-consumers.test.cjs'
+      - 'tests/ambient-weather.test.cjs'
+      - 'tests/map-player-hud-layers.test.cjs'
+      - 'tests/east-blue-cache-loading.test.cjs'
+      - 'tests/east-blue-shadow-bounds.test.cjs'
+      - 'tools/world-living-browser-smoke.cjs'
+      - 'tools/build_pages.py'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.node-version'
+      - '.github/workflows/world-living.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world-environment*.js'
+      - 'world-ambient-*.js'
+      - 'world-surface-*.js'
+      - 'world-detail-loader.js'
+      - 'world-actor-expression.js'
+      - 'world-reactions.js'
+      - 'ui-preview.html'
+      - 'tools/game_loading_catalog.py'
+      - 'tests/loading_catalog_test.py'
+      - 'coliseu-arena.js'
+      - 'kingdom-war-presentation.js'
+      - 'kingdom-war-ui.js'
+      - 'tests/pvp-world-details.test.cjs'
+      - 'ambient-weather.js'
+      - 'map-player-hud.js'
+      - 'game.js'
+      - 'index.html'
+      - 'assets/world-living/**'
+      - 'prototypes/maps/dawn/**'
+      - 'prototypes/maps/conchas/**'
+      - 'prototypes/maps/orange/**'
+      - 'prototypes/maps/rare/**'
+      - 'baratie-*.js'
+      - 'assets/baratie/living-restaurant/**'
+      - 'tests/world-*'
+      - 'tests/environment-consumers.test.cjs'
+      - 'tests/ambient-weather.test.cjs'
+      - 'tests/map-player-hud-layers.test.cjs'
+      - 'tests/east-blue-cache-loading.test.cjs'
+      - 'tests/east-blue-shadow-bounds.test.cjs'
+      - 'tools/world-living-browser-smoke.cjs'
+      - 'tools/build_pages.py'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.node-version'
+      - '.github/workflows/world-living.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  environment-browser:
+    name: Geometria, orçamento e mapas em computador e celular
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Preparar Canvas e navegador de teste
+        run: |
+          npm install --prefix "$RUNNER_TEMP/world-living-browser" --no-save --ignore-scripts --package-lock=false @napi-rs/canvas@0.1.100 playwright@1.56.1
+          "$RUNNER_TEMP/world-living-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Conferir camadas, ciclos, movimento e custos limitados
+        env:
+          NODE_PATH: ${{ runner.temp }}/world-living-browser/node_modules
+        run: >-
+          node --test --test-concurrency=1
+          tests/world-environment.test.cjs
+          tests/environment-consumers.test.cjs
+          tests/ambient-weather.test.cjs
+          tests/world-ambient-motion.test.cjs
+          tests/world-ambient-actions.test.cjs
+          tests/world-reactions.test.cjs
+          tests/world-ambient-actors.test.cjs
+          tests/world-ambient-audio.test.cjs
+          tests/world-detail-loader.test.cjs
+          tests/world-surface-cache.test.cjs
+          tests/world-surface-detail.test.cjs
+          tests/world-living-scene.test.cjs
+          tests/world-actor-expression.test.cjs
+          tests/world-wildlife.test.cjs
+          tests/pvp-world-details.test.cjs
+          tests/coliseu-arena.test.cjs
+          tests/kingdom-war-presentation.test.cjs
+          tests/map-player-hud-layers.test.cjs
+          tests/east-blue-cache-loading.test.cjs
+          tests/east-blue-shadow-bounds.test.cjs
+      - name: Conferir isolamento dos atlas opcionais
+        run: python3 tests/loading_catalog_test.py CatalogTest.test_world_living_assets_stay_cacheable_without_joining_boot_packs -v
+      - name: Conferir o pacote estático e seus recursos
+        run: python3 tools/build_pages.py --static-demo
+      - name: Renderizar mapas reais em computador e celular
+        env:
+          NODE_PATH: ${{ runner.temp }}/world-living-browser/node_modules
+        run: node tools/world-living-browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        with:
+          name: world-living-browser
+          path: artifacts/world-living/
+          if-no-files-found: warn
+          retention-days: 3

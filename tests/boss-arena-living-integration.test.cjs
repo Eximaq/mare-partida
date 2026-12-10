@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -58,7 +58,7 @@ function fixture({living=true,mapId='quest-dungeons'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(living)box.MareBossArenaLiving=renderer;
-  installGamePvp(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette','enterBossDungeon'].map(entry).join('\n'),box,{filename:'game-boss-arena-entrypoints.js'});
   return {box,ctx,renderer,props,requested,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),

@@ -10,8 +10,8 @@ const {execFileSync} = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const scripts = ['kingdom-war.js', 'kingdom-war-map-data.js', 'kingdom-war-art-data.js',
-  'kingdom-war-terrain.js', 'kingdom-war-arena.js', 'kingdom-war-presentation.js', 'kingdom-war-ui.js'];
-const runtime = [...scripts, 'kingdom-war-ui.css'];
+  'kingdom-war-terrain.js', 'kingdom-war-arena.js', 'kingdom-war-presentation.js', 'kingdom-war-voyages.js', 'kingdom-war-ui.js'];
+const runtime = [...scripts, 'kingdom-war-ui.css', 'kingdom-war-voyages.css'];
 const pages = ['index.html', 'ui-preview.html', 'bancada-hd.html'];
 const art = require('../kingdom-war-art-data.js');
 const sheets = Object.values(art.sheets).map(name => art.assetPath + name);
@@ -22,7 +22,7 @@ test('normal Pages packaging preserves the bastion modules, five PNGs and versio
   const source = path.join(temporary, 'source'), out = path.join(temporary, 'dist');
   try {
     assert.equal(sheets.length, 5);
-    for (const relative of [...runtime, ...pages, ...sheets]) {
+    for (const relative of [...runtime, ...pages, ...sheets, 'assets/ui/items-approved/manifest.json']) {
       const target = path.join(source, relative);
       fs.mkdirSync(path.dirname(target), {recursive: true});
       fs.copyFileSync(path.join(ROOT, relative), target);
@@ -43,7 +43,7 @@ from pathlib import Path
 from types import SimpleNamespace
 tree=ast.parse(Path(${JSON.stringify(path.join(ROOT, 'tools/build_pages.py'))}).read_text())
 scope={'ROOT':Path(${JSON.stringify(source)}),'OUT':Path(${JSON.stringify(out)}),
-       'Path':Path,'shutil':shutil,'hashlib':hashlib,'re':re,
+       'Path':Path,'shutil':shutil,'hashlib':hashlib,'re':re,'json':json,
        'include_reviews':False,'args':SimpleNamespace(static_demo=False)}
 def assigned(node,names):
     targets=node.targets if isinstance(node,ast.Assign) else [node.target] if isinstance(node,ast.AugAssign) else []
@@ -52,7 +52,7 @@ def extending(node):
     return isinstance(node,ast.Expr) and isinstance(node.value,ast.Call) and isinstance(node.value.func,ast.Attribute) and isinstance(node.value.func.value,ast.Name) and node.value.func.value.id=='web_files'
 def run(nodes):
     exec(compile(ast.Module(body=nodes,type_ignores=[]),'production-pages-fragment','exec'),scope)
-declarations=[node for node in tree.body if assigned(node,{'web_files','review_scripts'}) or extending(node) or
+declarations=[node for node in tree.body if assigned(node,{'web_files','review_scripts','living_world_modules'}) or extending(node) or
               isinstance(node,ast.If) and any(assigned(child,{'web_files'}) for child in ast.walk(node))]
 run(declarations)
 selected=set(${JSON.stringify([...runtime, ...pages])})
@@ -67,6 +67,7 @@ def loop(target,member):
     assert len(found)==1,'Production '+target+' loop changed'
     return found
 run(loop('page','index.html'))
+run([node for node in tree.body if assigned(node,{'approved_item_manifest','retired_item_inputs'})])
 run(loop('folder','assets'))
 sys.path.insert(0,${JSON.stringify(path.join(ROOT, 'tools'))})
 from game_loading_catalog import write_catalog

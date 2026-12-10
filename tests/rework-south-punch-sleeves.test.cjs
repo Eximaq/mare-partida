@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
 const ROOT=path.resolve(process.env.REWORK_REPO_ROOT||process.env.HD_PUBLISHED_ROOT||path.join(__dirname,'..')),runtime=file=>require(path.join(ROOT,file));
-global.MareHDPosition=runtime('hd-position.js');const {make,cv}=runtime('tests/rework-integration-support.cjs');
+global.MareHDPosition=runtime('hd-position.js');const {make,cv}=require('./rework-integration-support.cjs');
 for(const file of ['player-rework-hair-anatomy-hd.js','player-rework-skin-hd.js','player-rework-eye-styles-hd.js','player-rework-original-hair-helmets-hd.js',
  'player-rework-female-head-palette-data.js','player-rework-female-head-materials.js','player-rework-female-hair-parts-hd.js',
  'player-rework-female-shared-appearance-hd.js','player-rework-female-base-garment-hd.js','player-rework-female-body-skin-hd.js',
  'player-rework-female-atomic-north-hd.js','player-rework-female-atomic-weapon-hd.js','player-rework-female-signed-garment-hd.js','player-rework-female-shared-base-hd.js'])runtime(file);
 const read=file=>{const p=[path.join(ROOT,file),path.join(ROOT,'dist',file)].find(p=>fs.existsSync(p)||fs.existsSync(p+'.gz'));assert(p,'Missing fixture '+file);return JSON.parse(fs.existsSync(p)?fs.readFileSync(p):zlib.gunzipSync(fs.readFileSync(p+'.gz')));};
-const nativeLoad=runtime('tools/rework-hd-test-loader.cjs').create(ROOT),loadImage=p=>fs.existsSync(path.join(ROOT,'dist',p))&&!fs.existsSync(path.join(ROOT,p))?cv.loadImage(path.join(ROOT,'dist',p)):nativeLoad(p);
+const nativeLoad=require('../tools/rework-hd-test-loader.cjs').create(ROOT),loadImage=p=>fs.existsSync(path.join(ROOT,'dist',p))&&!fs.existsSync(path.join(ROOT,p))?cv.loadImage(path.join(ROOT,'dist',p)):nativeLoad(p);
 const world=runtime('paper-doll-96-lobby.js'),weapons=read('tools/paper-doll-96-v3/weapons.json'),positions=read('hd-position-approved.json');
 const elbows={1:[[254,276,270,296],[373,278,387,298]],2:[[240,272,256,290],[375,280,388,296]]};
 // These interior patches belong to the drawn fist, beyond the garment cuff.

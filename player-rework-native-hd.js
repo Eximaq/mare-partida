@@ -62,7 +62,38 @@ function ownedImage(ctx,slot,part,source,image,args,sign=1,ownerPart=part,paint=
  if(root.MareHDPosition?.active)return root.MareHDPosition.blit(ctx,slot,part,source,image,args,sign,null,null,ownerPart,args,paint);
  if(paint)paint();else ctx.drawImage(image,...args);
 }
-function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async path=>{const r=await fetch(new URL(path,baseURL));if(!r.ok)throw Error('HD index HTTP '+r.status);return r.json();},loadImage=null,makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})}={}){
+// The local actor, portraits and online peers use the same immutable indexes.
+// Share both the in-flight request and the parsed object, while each renderer
+// keeps its own selection, image and composition state. Failed reads may retry.
+const sharedIndexes=new Map();
+function fetchIndex(path,baseURL,{revision=null,cache='default'}={}){
+ const original=new URL(path,baseURL);
+ if(revision)original.searchParams.set('revision',revision);
+ const transport=root.MareNativeIndexTransport?.[path];
+ let packed=null;
+ if(transport?.encoding==='gzip'&&typeof transport.url==='string'&&typeof root.DecompressionStream==='function'){
+  try{const url=new URL(transport.url,baseURL);if(url.origin===original.origin)packed=url.href;}catch{/* Use the original same-origin index. */}
+ }
+ const key=packed||original.href;
+ if(!sharedIndexes.has(key)){
+  const plain=()=>Promise.resolve().then(()=>fetch(original.href,{cache})).then(response=>{
+   if(!response.ok)throw Error('HD index HTTP '+response.status);
+   return response.json();
+  });
+  const task=packed?Promise.resolve().then(async()=>{
+   const response=await fetch(packed,{cache});
+   if(!response.ok)throw Error('HD gzip index HTTP '+response.status);
+   // HTTP content coding is decoded by fetch itself; a .gz binary is not.
+   if(/\bgzip\b/i.test(response.headers?.get?.('Content-Encoding')||''))return response.json();
+   return new Response(response.body.pipeThrough(new root.DecompressionStream('gzip'))).json();
+  }).catch(plain):plain();
+  sharedIndexes.set(key,task);
+  void task.catch(()=>{if(sharedIndexes.get(key)===task)sharedIndexes.delete(key);});
+  while(sharedIndexes.size>64)sharedIndexes.delete(sharedIndexes.keys().next().value);
+ }
+ return sharedIndexes.get(key);
+}
+function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=path=>fetchIndex(path,baseURL),loadImage=null,makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})}={}){
  let combatWardrobe,swordWardrobe,daggerWardrobe,daggerP22,daggerP22Store,swordCheckpoint,northRig,profileStore,profileRig,baseIndex,outfitIndex,outfitById,swordSouth,registry,femaleNamedHairRegistry,femaleSharedRegistry,femaleSharedStore,femaleRegistry,weaponRegistry,headRegistry,headCompat,originalHairGearRegistry,assetStore,outfitRegistry,outfitStore,carryRegistry,combinedCarryRegistry,weaponStore,state='loading',last=null,error=null;const cache=new Map(),pending=new Map(),failures=new Map(),lastRendered=new Map();
  const imageLoader=loadImage||(async path=>{if(path.startsWith('tools/rework-female-shared-base/assets/'))return femaleSharedStore.load(path);if(path.startsWith('tools/rework-female-dagger-p22/assets/'))return daggerP22Store.load(path);if(path.startsWith('tools/rework-female-profile-rig/assets/'))return profileStore.load(path);if(path.startsWith('tools/rework-base-hd/assets/'))return assetStore.load(path);if(path.startsWith('tools/rework-modular-outfits-hd/assets/'))return outfitStore.load(path);if(path.startsWith('tools/rework-weapon-layers-hd/assets/'))return weaponStore.load(path);const im=new Image();im.src=new URL(path,baseURL);await im.decode();return im;});
  const imageRequests=new Map(),decodedImages=new Map(),imageQueue=[],extensionErrors={};
@@ -12214,7 +12245,7 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  }
  // A committed bundle owns rendered frame surfaces, outside the opportunistic
  // preview cache. Share decoded sources across all poses of one preparation.
- async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,positions=null,priority=false,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
+ async function prepareConfiguration(poses,{signal,inspectPositions=false,bakePositions=false,compactFrames=false,persistFrames=false,assetRevision=null,positions=null,priority=false,resolve=({player,options})=>({player,options,source:selectVisual(player,options)})}={}){
   await ready;
   if(state!=='ready')throw Error(error||'Índices HD indisponíveis');
   const sources=new Map(),routes=new Map(),decoded=new Map(),coverage=[],editors=new Map();
@@ -12238,6 +12269,24 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
     while(true){
      try{
       key=sourceKeyFor(r,player);
+      const completeSource=!unavailable.size&&!r.omitted?.length&&!resolved.omitted?.length&&!resolved.unsupported?.length;
+      const frameCache=persistFrames&&bake&&compactFrames&&completeSource?root.MareReworkFrameCache:null;
+      let persistentKey=null;
+      if(frameCache&&!sources.has(key)){
+       try{
+        const count=r.hdKind==='weapon'?r.timeline.length:r.pack.directions[r.direction].clip.frames;
+        if(Number.isSafeInteger(count)&&count>0&&count<=512){
+         persistentKey=await frameCache.key({baseURL,assetRevision,sourceKey:bakedSourceKeyFor(r,player,positions),
+          direction:options.direction,weaponless:!!options.weaponless,bake,compact:compactFrames});
+         if(persistentKey){
+          const expectedFrames=[...new Set(Array.from({length:count},(_,i)=>frameFor(r,{...options,progress:(i+.25)/count})))];
+          const restored=await frameCache.load(persistentKey,{makeCanvas,expectedFrames,signal});
+          if(restored){sources.set(key,restored.frames);editors.set(key,{diagnostics:restored.diagnostics});}
+          signal?.throwIfAborted();
+         }
+        }
+       }catch(cause){signal?.throwIfAborted();persistentKey=null;}
+      }
       if(!sources.has(key)){
        const frameCount=r.hdKind==='weapon'?r.timeline.length:r.pack.directions[r.direction].clip.frames;
        if(!Number.isSafeInteger(frameCount)||frameCount<1)throw Error('Clipe inválido: '+r.id);
@@ -12322,6 +12371,11 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
         }
        }
        if(bake&&compactFrames)await compactFramesForWorld(frames,signal,yieldWorld);
+       if(persistentKey&&completeSource){
+        // Encoding/storage starts after a paint opportunity. The complete pose
+        // is published immediately, even if browser storage is unavailable.
+        try{void frameCache.save(persistentKey,{frames,diagnostics:editors.get(key)?.diagnostics||[]}).catch(()=>{});}catch{}
+       }
       }
       break;
      }catch(e){
@@ -12467,5 +12521,5 @@ function create({baseURL=root.location?.href,onChange=()=>{},fetchJSON=async pat
  function failureFor(player,o={}){const r=selectVisual(player,o);return r?failures.get(cacheKeyFor(r,player)+':'+frameFor(r,o)):null;}
  return {ready,warmSwordCheckpoint,attackActionFor:item=>weaponRegistry?.attackAction(item),prepare:prepareForPlayer,prepareClip,prepareConfiguration,sourceKeyFor,bakedSourceKeyFor,prepareStablePose,prepareFamily,draw,drawFittedAvatar,drawStable,canDrawStable,height,select,selectLayered,selectVisual,selectIndependentWorld,resolveMaleGaitTorsoSource,resolveMaleGaitHeadSource,failureFor,snapshot:()=>({state,error,last,extensions:{combatWardrobe:!!combatWardrobe,daggerWardrobe:!!daggerWardrobe,swordCheckpoint:!!swordCheckpoint,femaleShared:!!femaleSharedRegistry,errors:{...extensionErrors}},northRigStatus:northRig?.loadError?{state:'unavailable',error:northRig.loadError}:{state:northRig?.schema==='female-north-author-layered-rig-v1'?'ready':'unavailable'},cachedSources:cache.size,families:[...familyStates.values()].map(({state,reason})=>({state,reason})),failures:[...failures]})};
 }
-const api={create,fitInventoryAvatar};root.MareReworkNativeHD=api;if(typeof module!=='undefined')module.exports=api;
+const api={create,fitInventoryAvatar,loadIndex:fetchIndex};root.MareReworkNativeHD=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

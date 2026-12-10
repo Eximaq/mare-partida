@@ -18,7 +18,7 @@ const mapNames = [
   '0076_alubarna_city_hd_map.sql', '0077_boss_arena_hd_map.sql', '0078_marineford_hd_map.sql',
 ];
 const mainWorld = '7a6056d9a7974974d6d1dc4bc811b4bf9a582901cf6f42d3378ad6fe5f973262';
-const shippedWorld = '98ff72670e18197a4cf309336da876b204b0c166bb59af56e1ba51e12a77f15e';
+const currentWorld = '297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a';
 const immutableTables = ['character_level_ledger', 'character_commands', 'game_inventory', 'game_inventory_events', 'dungeon_victories', 'dungeon_claims'];
 
 async function migrationHistory(pool: pg.Pool) {
@@ -69,6 +69,11 @@ for (const release of ['main', 'maps'] as const) {
         await pool.query(`INSERT INTO mare_game.character_world(character_id,rules_hash,map_id,area,x,y,path,speed,direction,started_at,motion_until)
           VALUES($1,$2,'marineford-01','marineford-01',3592,2792,'[]',0,'front','2026-11-01T12:00:00Z','2026-11-01T12:00:00Z')`, [character.id, mainWorld]);
         const originalReceipts = await receipts(pool);
+        const inventoryRows = originalReceipts.game_inventory as { data: Record<string, unknown> }[];
+        const upgradedReceipts = {
+          ...originalReceipts,
+          game_inventory: inventoryRows.map(({ data }) => ({ data: { ...data, warehouse: [] } })),
+        };
 
         const deployedNames = release === 'main' ? progressionNames : mapNames;
         for (const name of deployedNames) await copyFile(new URL(name, source), join(directory, name));
@@ -81,7 +86,8 @@ for (const release of ['main', 'maps'] as const) {
         assert.equal(await isDatabaseReady(pool), false);
 
         const executions = await Promise.all([applyMigrations(pool), applyMigrations(pool)]);
-        assert.deepEqual(executions.flat().sort(), [...(release === 'main' ? mapNames : progressionNames), '0079_character_cosmetics.sql', '0080_account_kairoseki.sql', '0081_kairoseki_shop.sql', '0082_impel_down_hd_map.sql', '0083_journal_updates.sql','0084_port_chat.sql','0085_display_titles.sql','0086_lobby_channels.sql','0087_crew_chat.sql','0088_beta_luffy_trade.sql','0089_profile_consumables.sql','0090_contract_activity_receipts.sql','0091_stack_pearl_boxes.sql','0092_stack_identical_consumables.sql','0093_chat_interactions.sql','0094_east_blue_modular_maps.sql']);
+        const previousNames = new Set(deployedHistory.map(row => row.name));
+        assert.deepEqual(executions.flat().sort(), allNames.filter(name => !previousNames.has(name)));
         assert.equal(executions.filter(names => names.length).length, 1);
         const after = await characterState(pool, character.id);
         assert.deepEqual(after, {
@@ -89,21 +95,19 @@ for (const release of ['main', 'maps'] as const) {
           dungeons: { version: 1, seq: 1, records: { wapol: { ...pending, reward: {
             xp: 0, berry: 0, items: [{ materialId: 'akuma_fragment_c', quantity: 10, boundToCharacter: character.id }],
           } } } },
-          rules_hash: shippedWorld, map_id: 'marineford-01', x: 1536, y: 1824, path: [], speed: 0,
+          rules_hash: currentWorld, map_id: 'marineford-01', x: 1536, y: 1824, path: [], speed: 0,
         });
-        assert.deepEqual(await receipts(pool), originalReceipts);
+        assert.deepEqual(await receipts(pool), upgradedReceipts);
         const completeHistory = await migrationHistory(pool);
-        const oldNames = new Set(deployedHistory.map(row => row.name));
-        assert.deepEqual(completeHistory.filter(row => oldNames.has(row.name)), deployedHistory, 'existing names, checksums and applied timestamps stay untouched');
+        assert.deepEqual(completeHistory.filter(row => previousNames.has(row.name)), deployedHistory, 'existing names, checksums and applied timestamps stay untouched');
         const expectedHistory = await Promise.all(allNames.map(async name => ({
           name, checksum: createHash('sha256').update((await readFile(new URL(name, source), 'utf8')).replaceAll('\r\n', '\n')).digest('hex'),
         })));
         assert.deepEqual(completeHistory.map(({ name, checksum }) => ({ name, checksum })), expectedHistory);
-        assert.equal(completeHistory.length, 97);
         assert.equal(await isDatabaseReady(pool), true);
         assert.deepEqual(await applyMigrations(pool), []);
         assert.deepEqual(await characterState(pool, character.id), after);
-        assert.deepEqual(await receipts(pool), originalReceipts);
+        assert.deepEqual(await receipts(pool), upgradedReceipts);
         assert.deepEqual(await migrationHistory(pool), completeHistory);
       }, directory);
     } finally { await rm(directory, { recursive: true, force: true }); }

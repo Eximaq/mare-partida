@@ -16,11 +16,15 @@ on:
       - 'assets/ui/pvp-results/**'
       - 'pvp-result*'
       - 'god-valley-war-ui.js'
+      - 'god-valley-war-combat.cjs'
+      - 'apps/game-server/src/characters/god-valley.ts'
       - 'kingdom-war-ui.js'
       - 'kingdom-war-combat.cjs'
       - 'world-battle.cjs'
       - 'apps/game-server/src/characters/coliseu*.ts'
       - 'apps/game-server/src/characters/duel.ts'
+      - 'apps/game-server/src/characters/chronicles.ts'
+      - 'apps/game-server/src/db/migrations.ts'
       - 'apps/game-server/src/simulation-worker.ts'
       - 'apps/game-server/src/characters/battle.ts'
       - 'apps/game-server/src/characters/commands.ts'
@@ -35,20 +39,30 @@ on:
       - 'ui-preview.html'
       - 'tests/*coliseu*'
       - 'tests/*duel*'
+      - 'tests/*god-valley*'
+      - 'tests/pvp-runtime-continuity.test.cjs'
       - 'tests/player-portrait*'
       - 'tests/helpers/game-pvp-context.cjs'
+      - 'tests/helpers/game-render-context.cjs'
       - 'tests/secondary-projectile-events.test.cjs'
       - 'tests/pvp-result*'
       - 'tests/pvp-damage-scale.test.cjs'
+      - 'tests/published-module-order.test.cjs'
+      - 'tests/helpers/published-module-order.cjs'
       - 'tests/*dressrosa*'
       - 'tests/fixtures/*coliseu*'
       - 'tests/fixtures/*dressrosa*'
       - 'tests/foundation/coliseu*'
       - 'tests/foundation/duel*'
+      - 'tests/foundation/god-valley-movement.test.mts'
+      - 'tests/foundation/pvp-command-budget.test.mts'
       - 'tests/foundation/docker-context.test.mts'
       - 'tests/integration/server-coliseu*'
       - 'tests/integration/server-duel*'
+      - 'tests/integration/server-god-valley*'
+      - 'tests/integration/server-chronicles*'
       - 'tools/build_pages.py'
+      - 'tools/optimize_web_assets.cjs'
       - 'tools/game_loading_catalog.py'
       - 'infra/docker/game-server.Dockerfile'
       - '.dockerignore'
@@ -79,6 +93,13 @@ jobs:
       TEST_DATABASE_URL: postgresql://mare_test_admin:disposable-ci-only@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - name: Conferir revisão dos recursos do personagem
+        run: |
+          python3 - <<'PY'
+          from tools.player96_release import expected_release, verify_release
+          print('Revisão esperada:', expected_release()['assetRevision'], flush=True)
+          verify_release()
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -88,14 +109,19 @@ jobs:
       - run: npm run typecheck
       - name: Pareamento, combate automático e contratos de publicação
         run: |
-          node --test tests/coliseu-rules.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
-          node --test tests/duel-combat.test.cjs tests/duel-client.test.cjs tests/duel-peer-combat.test.cjs tests/secondary-projectile-events.test.cjs
+          node --test tests/coliseu-rules.test.cjs tests/coliseu-hall.test.cjs tests/coliseu-hall-ui.test.cjs tests/coliseu-combat.test.cjs tests/coliseu-arena.test.cjs tests/coliseu-ui.test.cjs tests/coliseu-ui-presentation.test.cjs tests/pvp-damage-scale.test.cjs
+          node --test tests/coliseu-tactics.test.cjs tests/pvp-runtime-continuity.test.cjs
+          node --test tests/duel-combat.test.cjs tests/duel-client.test.cjs tests/duel-peer-combat.test.cjs tests/duel-movement-client.test.cjs tests/duel-motion.test.cjs tests/secondary-projectile-events.test.cjs
+          node --test tests/god-valley-client-combat.test.cjs tests/god-valley-client-peers.test.cjs tests/god-valley-pvp-hooks.test.cjs tests/god-valley-visual-frame.test.cjs
           node --test tests/pvp-result-events.test.cjs tests/pvp-result-assets.test.cjs
+          node --test tests/published-module-order.test.cjs
           node --test tests/dressrosa-colosseum-layout.test.cjs tests/dressrosa-colosseum-loader.test.cjs tests/dressrosa-colosseum-loading-catalog.test.cjs tests/dressrosa-colosseum-world.test.cjs tests/world-ambient-motion.test.cjs
           node --import tsx --test tests/foundation/coliseu-command.test.mts tests/foundation/coliseu-matching.test.mts tests/foundation/coliseu-replay.test.mts tests/foundation/coliseu-presentation.test.mts tests/foundation/docker-context.test.mts
-          node --import tsx --test tests/foundation/duel-protocol.test.mts
+          node --import tsx --test tests/foundation/duel-protocol.test.mts tests/foundation/duel-migrations.test.mts tests/foundation/duel-chronicles-exclusion.test.mts
+          node --import tsx --test tests/foundation/god-valley-movement.test.mts
+          node --import tsx --test tests/foundation/pvp-command-budget.test.mts
       - name: Cota diária, autorização, repetição e recompensas em PostgreSQL
-        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-duel.test.mts
+        run: node --import tsx --test --test-concurrency=1 tests/integration/server-coliseu.test.mts tests/integration/server-coliseu-http.test.mts tests/integration/server-coliseu-hall.test.mts tests/integration/server-duel.test.mts tests/integration/server-god-valley.test.mts tests/integration/server-chronicles.test.mts
       - name: Pacote publicado e carregamento sob demanda
         run: |
           python3 tools/build_pages.py
@@ -112,7 +138,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-combat-evidence" node --import tsx tests/coliseu-arena-browser.cjs
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 COLISEU_NATIVE=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-native-evidence" node --import tsx tests/coliseu-arena-browser.cjs
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 COLISEU_FRUIT=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-fruit-evidence" node --import tsx tests/coliseu-arena-browser.cjs
-      - name: Busca e arena real fora da janela da Liga
+      - name: Adversário selecionado e arena real fora da janela da Liga
         run: NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 MARE_COLISEU_REPLAY="$RUNNER_TEMP/coliseu-fruit-evidence/authoritative-replay.json" MARE_QA_DIR="$RUNNER_TEMP/coliseu-flow-evidence" node tests/coliseu-flow-browser.cjs
       - name: HUD de Arena, Ranking, Histórico e Recompensas
         env:

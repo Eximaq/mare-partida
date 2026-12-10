@@ -27,7 +27,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   world:{time:10,hero:{x:0,y:0,direction:'right',walking:0,attackAnim:0,combatSequence:0,combat:controller?clock:null},target:target?one:null,mobs:[one,two],fx:[]},
   ctx:{canvas:{id:'world'}},onlineBattleSnapshot:null,onlineBattleSeq:1,autoPlay:false,
   getDerived:()=>stats,classCombatController:()=>controller?clock:null,classCombat:{basicAction:()=> 'attack'},
-  MareCombatAnimation:Animation,MareAttributeRules:require('../attribute-rules.js'),MareForge:require('../forge-system.js'),MareCharacters:Characters,
+  MareCombatAnimation:Animation,MareAttributeRules:require('../attribute-rules.js'),MareCombatBalance:require('../combat-balance.js'),MareForge:require('../forge-system.js'),MareCharacters:Characters,
   MareCombatPolicy:require('../combat-action-policy.js'),MareCombatVfx:Vfx,
   MareAkuma:{itemData:item=>item?.fruitId?{id:item.fruitId}:null},MareAkumaPassives:{cooldown:v=>v},
   MareUltimates:{selected:()=>null,start:()=>({}),heal:()=>[]},MareTalentCombat:{create:()=>({}),chainHeal(){}},MareHaki:{start:()=>({})},

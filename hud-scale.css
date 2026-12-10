@@ -11,7 +11,7 @@
   #worldLoading > div,#worldRecovery > div,
   .overlay > .dialog,.overlay > .creation-dialog,.overlay > .ui-window,
   .confirmation-overlay > .confirmation-card,.forge-presentation,
-  body > dialog,#gameTooltip,.ui-select-list,.kaizoku-guide-card,
+  body > dialog,#gameTooltip,#hudContextHelp,.ui-select-list,.kaizoku-guide-card,
   #godValleyWarHUD,#weeklyBossHUD,#weeklyDamageHUD,#duelHud,#duelNotices,
   .coliseu-stage-header,.coliseu-viewer > footer,.coliseu-match-status,
   [data-hud-optional]

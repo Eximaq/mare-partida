@@ -22,7 +22,8 @@ assert.doesNotMatch(source,/insertAdjacentHTML\('afterend',`<nav class="characte
 assert.doesNotMatch(source,/body\.innerHTML=`<section class="character-choice"/,'intermediate hub removed');
 assert.match(source,/function openPanel\(panel,characterSection=null\)/);
 assert.match(source,/openPanel\('character',section\.dataset\.characterSection\)/);
-assert.match(source,/if\(k==='p'\)\{if\(!currentPanel\)toggleCharacterMenu\(\)/);
+// The real P dispatcher is covered by ui-shortcut-toggle.test.cjs: menu toggle,
+// closing the Character page, and opening the menu from another panel.
 assert.match(source,/\['ArrowUp','ArrowDown','Home','End'\]/);
 assert.match(source,/if\(!\$\('characterQuickMenu'\)\.classList\.contains\('hidden'\)\)/);
 assert.match(css,/#mainMenu \[data-panel\]/);

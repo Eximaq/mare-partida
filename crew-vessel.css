@@ -105,17 +105,34 @@
   object-fit: fill;
   image-rendering: pixelated;
 }
-.crew-ship-sail-emblem {
+.crew-ship-sails {
   position: absolute;
-  z-index: 1;
-  height: auto;
-  transform: translate(-50%, -50%) skewX(-5deg);
-  opacity: .82;
-  mix-blend-mode: multiply;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  display: block;
+  background: var(--sail-color);
+  -webkit-mask-image: var(--sail-mask);
+  mask-image: var(--sail-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+.crew-ship-sail-design,
+.crew-ship-sail-shading {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: fill;
   image-rendering: pixelated;
 }
-.crew-ship-scene[data-appearance="corsair"] .crew-ship-sail-emblem {
-  mix-blend-mode: normal;
-  opacity: .9;
+.crew-ship-sail-shading {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) brightness(1.28);
 }
 .crew-ship-scene-compact .crew-ship-water { opacity: .55; }

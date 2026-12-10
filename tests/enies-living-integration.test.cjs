@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -54,7 +54,8 @@ function fixture({living=true,mapId='enies-lobby-01'}={}){
     drawPlayerSprite:(c,x,y)=>drawActor(c,{x,y},'#ff6600'),
     playerMapHudBox:()=>({nameY:0}),getDerived:()=>({maxHP:100,maxEnergy:50}),
     mapPlayerIdentity:()=>({}),crewIdentity:null,
-    MareMapPlayerHud:{draw(c){c.fillStyle='#00ffff';c.fillRect(0,0,1,1);}},
+    livingWorld:{conditions:()=>({density:1}),actors:()=>[],ground(){},lighting(){},foreground(){},presented(){},drawActor(){},drawNPC(){return false;},drawMonster(c,m,time,draw){return draw(m);}},
+    MareMapPlayerHud:{beginFrame(){},flush(){},draw(c){c.fillStyle='#00ffff';c.fillRect(0,0,1,1);}},
     MareMapExports:{install(){},get:()=>({}),
       prepare(){requested.push('legacy-painting');return {complete:true,naturalWidth:1};},
       ground(c){c.fillStyle='#aa0000';c.fillRect(0,0,64,64);}},
@@ -66,7 +67,7 @@ function fixture({living=true,mapId='enies-lobby-01'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(living)box.MareEniesLiving=renderer;
-  installGamePvp(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{
     MareLateArchipelago:{has:()=>false},MareSkypiea:{has:()=>false},

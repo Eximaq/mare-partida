@@ -2,12 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import pg from 'pg';
+import {characterCommandResultSchema} from '@mare/shared';
+import {digest} from '../../apps/game-server/src/auth/vault.js';
 import {authDatabase} from './auth-support.mjs';
 import {authHttpDatabase} from './online-http-support.mjs';
 
-async function actor(f:any,factionId='pirate'){
+async function actor(f:any,factionId='pirate',classId='sword'){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
- const c=await f.service.createCharacter(login.token,{name:'Valley '+randomUUID().slice(0,8),classId:'sword',factionId});
+ const c=await f.service.createCharacter(login.token,{name:'Valley '+randomUUID().slice(0,8),classId,factionId});
  const lease=await f.service.acquireControl(login.token,c.id);
  const read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
@@ -222,6 +224,74 @@ async function transitionYieldsToCommand(f:any,player:any,eventId:string,tick:(p
  }
 }
 
+// Command A owns the room; command B already owns its real authorized session
+// and waits for that room. A catch-up that debits B's potion must not reacquire
+// B's session/account in the opposite order. B replays an existing receipt so
+// the potion's legitimate version increment cannot mask a locking regression.
+async function commandCatchupWithWaitingPeer(f:any,first:any,second:any,eventId:string,input:any,replay:any){
+ const prototype=pg.Client.prototype as any,query=prototype.query;
+ let enterRoom!:()=>void,releaseRoom!:()=>void,enterPeer!:()=>void,firstPid=0,secondPid=0;
+ const roomHeld=new Promise<void>(resolve=>{enterRoom=resolve;}),roomGate=new Promise<void>(resolve=>{releaseRoom=resolve;});
+ const peerEntered=new Promise<void>(resolve=>{enterPeer=resolve;});
+ prototype.query=function(...args:any[]){
+  const sql=typeof args[0]==='string'?args[0]:args[0]?.text,result=query.apply(this,args);
+  if(sql==='SELECT id FROM mare_game.god_valley_events WHERE id=$1 FOR UPDATE'&&args[1]?.[0]===eventId){
+   if(!firstPid){
+    firstPid=this.processID;
+    return Promise.resolve(result).then(async value=>{enterRoom();await roomGate;return value;});
+   }
+   secondPid=this.processID;enterPeer();
+  }
+  return result;
+ };
+ const outcome=(operation:Promise<any>)=>operation.then(value=>({status:'fulfilled' as const,value}),reason=>({status:'rejected' as const,reason}));
+ const moving=outcome(first.send(input));let waiting:ReturnType<typeof outcome>|undefined;
+ try{
+  await Promise.race([roomHeld,moving.then(result=>{throw new Error(`the movement must reach its room barrier (${result.status})`);})]);
+  waiting=outcome(second.send(replay));
+  await Promise.race([peerEntered,waiting.then(result=>{throw new Error(`the peer must request the held room (${result.status})`);})]);
+  const deadline=performance.now()+1000;let blocked:any;
+  do{
+   blocked=(await f.pool.query('SELECT wait_event_type,pg_blocking_pids(pid) blockers FROM pg_stat_activity WHERE pid=$1',[secondPid])).rows[0];
+   if(blocked?.wait_event_type==='Lock'&&blocked.blockers.includes(firstPid))break;
+   await new Promise(resolve=>setTimeout(resolve,10));
+  }while(performance.now()<deadline);
+  assert.equal(blocked?.wait_event_type,'Lock','the peer has acquired its authorization locks and is waiting in PostgreSQL');
+  assert.ok(blocked.blockers.includes(firstPid),'the room owner, rather than a test timer or mocked query, blocks the peer');
+  releaseRoom();
+  const [movement,receipt]=await Promise.all([moving,waiting]);
+  assert.equal(movement.status,'fulfilled',`the room owner cannot fail while debiting a waiting peer (${movement.status==='rejected'?movement.reason.code:'none'})`);
+  assert.equal(receipt.status,'fulfilled',`the waiting peer cannot become a deadlock victim (${receipt.status==='rejected'?receipt.reason.code:'none'})`);
+  return {movement:movement.value,receipt:receipt.value};
+ }finally{
+  releaseRoom();prototype.query=query;
+  await Promise.allSettled([moving,...(waiting?[waiting]:[])]);
+ }
+}
+
+// Seed only structurally valid no-op movement receipts, with the same request
+// hash and sequential versions as accepted commands. No rewards, inventory or
+// progression balances are written. Actual boundary requests still authenticate
+// and execute through AuthService.command and PostgreSQL's real budget query.
+async function seedMovementReceipts(f:any,player:any,input:any,template:any,count:number){
+ assert.ok(Number.isSafeInteger(count)&&count>=0);assert.ok(['world.move','world.stop'].includes(input.action));
+ assert.equal(template.action,input.action);if(!count)return;
+ const client=await f.pool.connect();
+ try{
+  await client.query('BEGIN');
+  const base=Number((await client.query('SELECT state_version FROM mare_game.characters WHERE id=$1 FOR UPDATE',[player.c.id])).rows[0].state_version);
+  const rows=Array.from({length:count},(_,index)=>{
+   const requestId=randomUUID(),version=base+index;
+   const result=characterCommandResultSchema.parse({...template,requestId,state:{...template.state,version:version+1}});
+   return {request_id:requestId,request_hash:digest(JSON.stringify([input.action,version,input.payload])),result};
+  });
+  await client.query(`INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result)
+   SELECT $1,v.request_id,v.request_hash,v.result FROM jsonb_to_recordset($2::jsonb) v(request_id uuid,request_hash text,result jsonb)`,[player.c.id,JSON.stringify(rows)]);
+  await client.query('UPDATE mare_game.characters SET state_version=$2 WHERE id=$1',[player.c.id,base+count]);
+  await client.query('COMMIT');
+ }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+}
+
 test('the fifth faction slot is atomic and a replay cannot occupy two slots',async()=>authDatabase(async f=>{
  const {createRequire}=await import('node:module'),R=createRequire(import.meta.url)('../../god-valley-war-rules.cjs');
  const when=R.calendar(Date.now()).startsAt-60000;
@@ -268,7 +338,7 @@ test('forty accounts form two isolated rooms with five per faction, partitioned 
  const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
  const when=R.calendar(Date.now()).startsAt-60000,players:any[]=[];
  for(let roomIndex=0;roomIndex<2;roomIndex++)for(const faction of ['pirate','marine','revolutionary','government']){
-  const group=await Promise.all(Array.from({length:5},()=>actor(f,faction)));players.push(...group);
+  const group=await Promise.all(Array.from({length:5},(_,index)=>actor(f,faction,index===1?'gunner':'sword')));players.push(...group);
   for(const a of group)await directRegister(f,a,when);
  }
  const rooms=(await f.pool.query('SELECT * FROM mare_game.god_valley_events ORDER BY room_index')).rows;
@@ -301,6 +371,21 @@ test('forty accounts form two isolated rooms with five per faction, partitioned 
   shared:{actorId:caster.id,owns:()=>false},pvp:{hit:()=>{}}};
  assert.ok(engine.fruitCast(caster.battle,'3',castContext));
  engine.step(caster.battle,{...castContext,now:castAt+300});
+ // Rajada de Estilhaços releases fifteen shots and their results between
+ // reads. Its own hit events must not evict the launches or the skill pose.
+ const shooter=visualRoom.actors[players[1].c.id],shotAt=Date.now()-1100;
+ engine.cancel(shooter.battle);shooter.battle.energy=1000;shooter.battle.autoSkills=false;
+ const targets=players.slice(5,20).map(player=>{const enemy=visualRoom.actors[player.c.id];return {
+  id:enemy.id,alive:true,hp:enemy.battle.hp,maxHP:enemy.stats.maxHP,x:shooter.hero.x,y:shooter.hero.y,defense:0,magicDefense:0,evasion:0,source:'god-valley'};});
+ const primaryTarget=targets[0];assert.ok(primaryTarget,'the registered enemy factions provide a primary target');
+ shooter.battle.mobs=targets;shooter.battle.targetId=primaryTarget.id;
+ const authorizedHits:string[]=[];
+ const shotContext={...shooter,baseStats:shooter.stats,nav:maps.navigation('good-valley'),now:shotAt,dt:.05,rng:()=>.5,
+  shared:{actorId:shooter.id,owns:()=>false},pvp:{hit:(target:any)=>authorizedHits.push(target.id)}};
+ assert.ok(engine.skill(shooter.battle,1,shotContext));
+ for(let step=1;step<=20;step++)engine.step(shooter.battle,{...shotContext,now:shotAt+step*50});
+ assert.equal(new Set(authorizedHits).size,15,'the real skill authorizes all fifteen enemy impacts');
+ assert.equal(shooter.battle.events.length,24,'the combat log retains its original bound');
  await f.pool.query('UPDATE mare_game.god_valley_events SET state=$2 WHERE id=$1',[rooms[0].id,JSON.stringify(visualRoom)]);
  const visible=(await f.service.onlineFrame(players[0].login.token,players[0].c.id)).godValley;
  const observer=(await f.service.onlineFrame(players[1].login.token,players[1].c.id)).godValley;
@@ -313,6 +398,17 @@ test('forty accounts form two isolated rooms with five per faction, partitioned 
  assert.equal(observedFruit.fruitId,fruit.fruitId);
  assert.deepEqual(observedFruit.advanced.expansion,fruit.advanced.expansion,'both authenticated HTTP clients see the same confirmed cast');
  assert.equal(fruit?.fruitId,'akuma_doku_doku');assert.ok(fruit.advanced.expansion.jobs.some((j:any)=>j.kind==='redPoison'));
+ const impacts=visible.peers.find((p:any)=>p.id===shooter.id).impacts;
+ const releases=impacts.filter((e:any)=>e.type==='projectile'),results=impacts.filter((e:any)=>e.type==='damage');
+ assert.equal(releases.length,15);assert.equal(results.length,15);
+ assert.deepEqual(new Set(releases.map((e:any)=>e.id)),new Set(targets.map(t=>t.id)));
+ for(const launch of releases){
+  assert.ok(results.some((hit:any)=>hit.id===launch.id&&hit.attackSeq===launch.attackSeq));
+  assert.equal(launch.source,'class');assert.equal(launch.skillIndex,1);assert.equal(launch.kind,'gunner');
+ }
+ assert.equal(visible.peers.find((p:any)=>p.id===shooter.id).attackPoses.filter((p:any)=>p.skillIndex===1).length,1);
+ assert.deepEqual(observer.peers.find((p:any)=>p.id===shooter.id).impacts,impacts,'both authenticated readers receive the same confirmed barrage');
+ assert.ok(foreign.peers.every((p:any)=>p.id!==shooter.id&&!p.impacts?.length),'projectile history never escapes its authenticated room');
  assert.ok(foreign.peers.every((p:any)=>p.id!==caster.id&&!p.fruitVisual),'fruit visuals stay inside their authenticated room');
  for(const key of ['token','wear','physical','elemental','power'])assert.ok(!JSON.stringify(fruit).includes('"'+key+'":'));
  await assert.rejects(players[0].send(await players[0].input('battle.target',{targetId:players[20].c.id})),{code:'battle_target_missing'});
@@ -461,4 +557,94 @@ test('a full reader beyond the transition lock bound causes rollback and the nex
   pause.release();prototype.query=query;pause.restore();
   try{await reading;}finally{await workerPool.end();}
  }
+}));
+
+test('command catch-up can debit a waiting peer potion without session-room deadlock or duplicate receipts',async()=>authDatabase(async f=>{
+ const {createRequire}=await import('node:module'),require=createRequire(import.meta.url),R=require('../../god-valley-war-rules.cjs');
+ const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
+ const when=R.calendar(Date.now()).startsAt-60000,players:any[]=[];
+ for(const faction of ['pirate','marine','revolutionary','government']){
+  const group=await Promise.all(Array.from({length:5},()=>actor(f,faction)));players.push(...group);
+  for(const player of group)await directRegister(f,player,when);
+ }
+ const first=players[0],second=players[1],eventId=(await f.pool.query('SELECT event_id FROM mare_game.god_valley_members WHERE character_id=$1',[first.c.id])).rows[0].event_id;
+ const room=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state;
+ room.startsAt=Date.now()-1000;room.endsAt=Date.now()+60000;
+ await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[eventId,room]);
+ await f.pool.query('UPDATE mare_game.god_valley_members SET last_seen=clock_timestamp()');
+ assert.equal(await tickGodValley(f.pool),1);
+ const replay=await second.input('state.sync'),originalReceipt=await second.send(replay);
+ const active=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state;
+ assert.equal(active.phase,'active');assert.equal(Object.keys(active.actors).length,20);
+ const wounded=active.actors[second.c.id];wounded.potions=5;wounded.manaPotions=0;wounded.battle.hp=wounded.stats.maxHP*.4;wounded.battle.potionReadyAt=0;
+ wounded.metrics.pvpWounds=wounded.stats.maxHP*.6;
+ for(const fighter of Object.values(active.actors) as any[])fighter.protectedUntil=Date.now()+60000;
+ active.tick=Date.now()-200;
+ await f.pool.query('UPDATE mare_game.game_inventory SET potions=5,mana_potions=0 WHERE character_id=$1',[second.c.id]);
+ await f.pool.query(`UPDATE mare_game.character_profile SET preferences=preferences||'{"autoHealthPotion":true,"healthPotionPercent":70}'::jsonb WHERE character_id=$1`,[second.c.id]);
+ await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[eventId,active]);
+ const nav=require('../../world-catalog.cjs').load().navigation('good-valley'),hero=active.actors[first.c.id].hero;
+ const destination=[{x:hero.x+60,y:hero.y},{x:hero.x-60,y:hero.y},{x:hero.x,y:hero.y+60},{x:hero.x,y:hero.y-60}]
+  .find(point=>nav.walkable(point.x,point.y)&&nav.path(hero,point).length);
+ assert.ok(destination,'the real faction spawn has a valid manual route');
+ const input=await first.input('world.move',destination);
+ const concurrent=await commandCatchupWithWaitingPeer(f,first,second,eventId,input,replay);
+ assert.deepEqual(concurrent.receipt,originalReceipt);
+ assert.deepEqual(await first.send(input),concurrent.movement);assert.deepEqual(await second.send(replay),originalReceipt);
+ assert.equal((await f.pool.query('SELECT potions FROM mare_game.game_inventory WHERE character_id=$1',[second.c.id])).rows[0].potions,4);
+ assert.equal(Number((await f.pool.query('SELECT sum(health) n FROM mare_game.god_valley_consumptions WHERE event_id=$1 AND character_id=$2',[eventId,second.c.id])).rows[0].n),1);
+ for(const [player,command] of [[first,input],[second,replay]]){
+  assert.equal(Number((await f.pool.query('SELECT count(*) n FROM mare_game.character_commands WHERE character_id=$1 AND request_id=$2',[player.c.id,command.requestId])).rows[0].n),1);
+ }
+ const after=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state;
+ assert.equal(after.actors[second.c.id].consumedPotions.health,1);assert.equal(after.actors[second.c.id].paidPotions.health,1);
+}));
+
+test('God Valley admits the 61st and 360th combat commands, rejects the 361st, and leaves the ordinary 60-command budget intact',async()=>authDatabase(async f=>{
+ const {createRequire}=await import('node:module'),require=createRequire(import.meta.url),R=require('../../god-valley-war-rules.cjs');
+ const {tickGodValley}=await import('../../apps/game-server/src/characters/god-valley.js');
+ const when=R.calendar(Date.now()).startsAt-60000,players:any[]=[];
+ for(const faction of ['pirate','marine','revolutionary','government']){
+  const group=await Promise.all(Array.from({length:5},()=>actor(f,faction)));players.push(...group);
+  for(const player of group)await directRegister(f,player,when);
+ }
+ const player=players[0],eventId=(await f.pool.query('SELECT event_id FROM mare_game.god_valley_members WHERE character_id=$1',[player.c.id])).rows[0].event_id;
+ const room=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state;
+ room.startsAt=Date.now()-1000;room.endsAt=Date.now()+60000;
+ await f.pool.query("UPDATE mare_game.god_valley_events SET state=$2,tick_at=clock_timestamp()-interval '1 second' WHERE id=$1",[eventId,room]);
+ await f.pool.query('UPDATE mare_game.god_valley_members SET last_seen=clock_timestamp()');
+ assert.equal(await tickGodValley(f.pool),1);
+ const active=(await f.pool.query('SELECT state FROM mare_game.god_valley_events WHERE id=$1',[eventId])).rows[0].state;
+ assert.equal(active.phase,'active');assert.equal(Object.keys(active.actors).length,20);
+ for(const fighter of Object.values(active.actors) as any[]){
+  fighter.autoEnabled=false;fighter.battle.auto=false;fighter.battle.autoSkills=false;fighter.protectedUntil=Date.now()+60000;
+ }
+ await f.pool.query('UPDATE mare_game.god_valley_events SET state=$2 WHERE id=$1',[eventId,active]);
+ const balances=(await f.pool.query('SELECT experience,gold FROM mare_game.character_progression WHERE character_id=$1',[player.c.id])).rows[0];
+ const hero=active.actors[player.c.id].hero,point={x:hero.x,y:hero.y};
+ const first=await player.input('world.move',point),firstReceipt=await player.send(first);
+ assert.deepEqual(firstReceipt.godValley,{eventId},'a real accepted combat receipt identifies its arena bucket');
+ await seedMovementReceipts(f,player,first,firstReceipt,59);
+ const sixtyFirst=await player.input('world.move',point),sixtyFirstReceipt=await player.send(sixtyFirst);
+ assert.deepEqual(sixtyFirstReceipt.godValley,{eventId});
+ await player.send(await player.input('state.sync'));
+ await seedMovementReceipts(f,player,first,firstReceipt,298);
+ const maximum=await player.input('world.move',point),maximumReceipt=await player.send(maximum);
+ assert.equal(Number((await f.pool.query("SELECT count(*) n FROM mare_game.character_commands WHERE character_id=$1 AND result#>>'{godValley,eventId}'=$2",[player.c.id,eventId])).rows[0].n),360);
+ const overMaximum=await player.input('world.move',point);
+ await assert.rejects(player.send(overMaximum),{code:'command_rate_limited'});
+ assert.deepEqual(await player.send(maximum),maximumReceipt,'a replay remains valid when its combat budget is full');
+ const leave=await player.input('godValley.execute',{op:'leave'});await player.send(leave);
+ const returned=await player.read();assert.equal(returned.world.mapId,'lobby');assert.equal(returned.godValley.arena,null);
+ const outside=await player.input('world.stop'),outsideReceipt=await player.send(outside);
+ assert.equal(outsideReceipt.godValley,undefined,'ordinary movement after leaving cannot retain the arena bucket');
+ const recent=Number((await f.pool.query("SELECT count(*) n FROM mare_game.character_commands WHERE character_id=$1 AND created_at>clock_timestamp()-interval '60 seconds'",[player.c.id])).rows[0].n);
+ const ordinary=recent-360;assert.ok(ordinary>0&&ordinary<60);
+ await seedMovementReceipts(f,player,outside,outsideReceipt,59-ordinary);
+ const ordinaryMaximum=await player.input('world.stop');await player.send(ordinaryMaximum);
+ const ordinaryExceeded=await player.input('world.stop');
+ await assert.rejects(player.send(ordinaryExceeded),{code:'command_rate_limited'});
+ const rejectedIds=[overMaximum.requestId,ordinaryExceeded.requestId];
+ assert.equal(Number((await f.pool.query('SELECT count(*) n FROM mare_game.character_commands WHERE character_id=$1 AND request_id=ANY($2::uuid[])',[player.c.id,rejectedIds])).rows[0].n),0);
+ assert.deepEqual((await f.pool.query('SELECT experience,gold FROM mare_game.character_progression WHERE character_id=$1',[player.c.id])).rows[0],balances);
 }));

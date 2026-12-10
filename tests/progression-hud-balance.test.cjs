@@ -77,15 +77,15 @@ test('César level five halves normal and amplified incoming hits once',()=>{
   for(const multiplier of [1,1.8,2.1]){
     const attack=220*multiplier;
     const before=C.incoming(stats,attack,false,1);
-    assert.equal(C.incoming(stats,attack,false,1,{monster:{type:'cesar',level:5}}),Math.ceil(before/2));
-    assert.equal(C.incoming(stats,attack,false,1,{monster:{type:'cesar',level:6}}),before);
+    assert.equal(C.incoming(stats,attack,false,1,{monster:{source:'world',type:'cesar',level:5}}),Math.ceil(before/2));
+    assert.equal(C.incoming(stats,attack,false,1,{monster:{source:'world',type:'cesar',level:6}}),before);
   }
 });
 test('world profiles use effective stats and persistent wounded enemies retain their proportion',()=>{
   const {hunt:H}=B;
   function p(area,type){return H.profile(area,H.get(area).sectors[0].id,type);}
   const {maxHP,attack,defense,attackSec}=p('beach','cesar');
-  assert.deepEqual([maxHP,attack,defense,attackSec],[222,23,20,1.45]);
+  assert.deepEqual([maxHP,attack,defense,attackSec],[100,11.5,20,C.monsterAttackInterval]);
   const base={classId:'sword',level:1,attributes:C.empty()},stats=C.derive(base,B.catalog.classes.sword,B.catalog.factions.pirate,{attack:6,defense:4,hp:17});
   const one={source:'world',type:'cesar',level:5};
   assert(C.incoming(stats,attack,false,1,{monster:one})<C.incoming(stats,33,false,1,{monster:one}));
@@ -99,7 +99,7 @@ test('world profiles use effective stats and persistent wounded enemies retain t
   B.upgradeBalance(battle);B.upgradeBalance(battle);
   assert.equal(battle.rulesHash,B.rulesHash);
   assert.deepEqual([mob.x,mob.y,mob.id,mob.attackClock],originalPosition);
-  assert.equal(mob.maxHP,222);assert.equal(mob.hp,Math.ceil(221*222/443));assert.equal(mob.attack,attack);
+  assert.equal(mob.maxHP,maxHP);assert.equal(mob.hp,Math.ceil(221*maxHP/443));assert.equal(mob.attack,attack);
 });
 test('high-level world damage preserves defense and does not change dungeon damage',()=>{
   const damage=(defense,level,source)=>C.incoming({defense,mitigation:0},250,false,1,{monster:{level,source}});

@@ -4,6 +4,18 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist'
 class ProductionPages(unittest.TestCase):
+    def test_occupational_actions_are_published_only_through_optional_loader(self):
+        modules=['world-ambient-actions-data.js','world-ambient-actions.js','world-reactions.js']
+        for name in modules:
+            self.assertTrue((OUT/name).is_file(),name)
+        asset=Path('assets/world-living/occupational-actions-v2.webp')
+        self.assertEqual((ROOT/asset).read_bytes(),(OUT/asset).read_bytes())
+        for name in ['index.html','ui-preview.html']:
+            html=(OUT/name).read_text(encoding='utf-8')
+            for module in modules:
+                self.assertNotRegex(html,r'<script[^>]+src="'+re.escape(module))
+            self.assertNotIn(str(asset),html)
+
     def test_inventory_rarity_frames_are_published_unchanged(self):
         for rarity in ['common','uncommon','rare','epic','legendary','supreme']:
             relative=Path('assets/ui/inventory-slots')/(rarity+'.png')

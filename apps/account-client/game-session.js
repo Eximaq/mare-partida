@@ -22,9 +22,17 @@
   const cosmeticSlots=['head','coat','legs','gloves','boots','weapon'];
   const originalSlots=['head','necklace','coat','legs','boots','weapon','cloak','gloves','ring','belt','charm','akuma_no_mi','visual_completo'];
   const instanceId=v=>typeof v==='string'&&/^[a-zA-Z0-9:-]{1,80}$/.test(v);
+  function validHuntLoot(value){
+    return !!value&&typeof value==='object'&&!Array.isArray(value)
+      &&Object.keys(value).sort().join()==='action,minPotential,rarities'
+      &&['off','dismantle','sell'].includes(value.action)
+      &&Number.isInteger(value.minPotential)&&value.minPotential>=0&&value.minPotential<=100
+      &&Array.isArray(value.rarities)&&value.rarities.length<=6&&new Set(value.rarities).size===value.rarities.length
+      &&value.rarities.every(r=>['common','uncommon','rare','epic','legendary','supreme'].includes(r));
+  }
   function validForge(op){
     if(!op||typeof op!=='object'||!Number.isSafeInteger(op.expectedSeq)||op.expectedSeq<0)return false;
-    const fields={repair:['itemId','quote'],repairAll:['quote'],formEpicWeapon:[],formLegendaryWeapon:[],dismantle:['itemIds'],upgrade:['itemId'],imbue:['itemId','pearlItemId','socket'],remove:['itemId','socket'],fuse:['itemIds'],fuseEquipment:['itemIds','slot'],reforge:['itemId'],reforgeLine:['itemId','line']}[op.type];
+    const fields={repair:['itemId','quote'],repairAll:['quote'],formEpicWeapon:[],formLegendaryWeapon:[],dismantle:['itemIds'],upgrade:['itemId'],imbue:['itemId','pearlItemId','socket'],remove:['itemId','socket'],fuse:['itemIds'],fuseEquipment:['itemIds','slot'],transfer:['itemId','targetItemId','medalItemId'],reforge:['itemId'],reforgeLine:['itemId','line']}[op.type];
     const optional=op.type==='upgrade'?['successItemId','protectionItemId'].filter(key=>Object.hasOwn(op,key)):[];
     if(!fields||Object.keys(op).sort().join()!==['type','expectedSeq',...fields,...optional].sort().join())return false;
     if(op.type==='repair'||op.type==='repairAll'){
@@ -54,6 +62,12 @@
     const keys = Object.keys(p).sort().join();
     if(action==='dailyLogin.claim')return keys==='';
     const socialId=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v);
+    if(action==='chronicles.execute'){
+      if(p.op==='prepare')return keys==='guardianId,op'&&['benn-beckman','bon-clay','enel','franky','brook','eustass-kid','marco'].includes(p.guardianId);
+      if(p.op==='ready')return keys==='nonce,op,ready'&&socialId(p.nonce)&&typeof p.ready==='boolean';
+      if(p.op==='start')return keys==='nonce,op'&&socialId(p.nonce);
+      return ['leave','return'].includes(p.op)&&keys==='op';
+    }
     if(action==='duel.execute'){
       if(p.op==='invite')return keys==='op,rules,targetId'&&socialId(p.targetId)&&!!p.rules&&typeof p.rules==='object'&&!Array.isArray(p.rules)&&Object.keys(p.rules).sort().join()==='allowAkuma,allowPotions'&&typeof p.rules.allowAkuma==='boolean'&&typeof p.rules.allowPotions==='boolean';
       if(p.op==='respond')return keys==='accept,inviteId,op'&&socialId(p.inviteId)&&typeof p.accept==='boolean';
@@ -66,7 +80,7 @@
       &&Array.isArray(p.actions)&&p.actions.length>=1&&p.actions.length<=256&&p.actions.every(validProfessionDailyAction);
     const namedInvite=(keys==='targetId'&&socialId(p.targetId))||(keys==='name'&&typeof p.name==='string'&&p.name.trim().length>0&&p.name.length<=40);
     if(action==='coliseu.execute'){
-      if(p.op==='challenge')return keys==='op';
+      if(p.op==='challenge')return keys==='hallId,op,opponentId'&&socialId(p.hallId)&&socialId(p.opponentId);
       return p.op==='claim'&&keys==='op,seasonId'&&typeof p.seasonId==='string'&&/^coliseu-[1-9][0-9]{0,6}$/.test(p.seasonId);
     }
     if(action==='godValley.execute'){
@@ -159,6 +173,8 @@
       const whole=(v,max)=>Number.isSafeInteger(v)&&v>=1&&v<=max;
       const policy=['open','approval'].includes(p.policy)&&whole(p.minLevel,1000);
       if(action==='crew.create')return keys==='flag,minLevel,name,policy,tag'&&policy&&typeof p.name==='string'&&p.name.trim().length>=3&&p.name.length<=96&&typeof p.tag==='string'&&/^[a-z0-9]{2,6}$/i.test(p.tag.trim())&&typeof p.flag==='string'&&/^[0-9a-f]{1024}$/.test(p.flag);
+      if(action==='crew.rename')return keys==='name'&&typeof p.name==='string'&&p.name.trim().length>=3&&p.name.length<=96;
+      if(action==='crew.flag')return keys==='flag'&&typeof p.flag==='string'&&/^[0-9a-f]{1024}$/.test(p.flag);
       if(action==='crew.join'||action==='crew.apply')return keys==='crewId'&&uuid(p.crewId);
       if(action==='crew.respond')return keys==='accept,requestId'&&uuid(p.requestId)&&typeof p.accept==='boolean';
       if(action==='crew.recruitment')return keys==='minLevel,policy'&&policy;
@@ -194,7 +210,7 @@
       const a=p.appearance,appearanceOK=a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).sort().join()==='eyeColor,eyeStyle,gender,hairColor,hairStyle,skinColor,skinStyle,version'&&a.version===1&&Object.entries(a).every(([k,v])=>k==='version'||typeof v==='string'&&/^[a-z-]{1,30}$/.test(v));
       return !!appearanceOK&&keys==='appearance';
     }
-    if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['healthPotionPercent','manaPotionPercent'].includes(k)?Number.isInteger(v)&&v>=1&&v<=100:['hideItems','hideHeadgear','autoHealthPotion','autoManaPotion'].includes(k)&&typeof v==='boolean');
+    if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='huntLoot'?validHuntLoot(v):k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['healthPotionPercent','manaPotionPercent'].includes(k)?Number.isInteger(v)&&v>=1&&v<=100:['hideItems','hideHeadgear','autoHealthPotion','autoManaPotion'].includes(k)&&typeof v==='boolean');
     if(action==='fruit.register')return keys==='itemId'&&typeof p.itemId==='string'&&p.itemId.length>0&&p.itemId.length<=80;
     if(action==='fruit.transform')return keys==='enabled'&&typeof p.enabled==='boolean';
     if(action==='fruit.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
@@ -230,17 +246,20 @@
     if(['world.initialize','world.stop','world.return'].includes(action))return keys==='';
     if(action==='world.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
     if(action==='world.travel')return keys==='islandId'&&typeof p.islandId==='string'&&/^[a-z0-9-]{1,40}$/.test(p.islandId);
-    if(['items.initialize','items.buy-coby'].includes(action))return keys==='';
+    if(['items.initialize','items.buy-coby','items.buy-transfer-medal'].includes(action))return keys==='';
     if(action==='attributes.build')return keys==='automatic,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&typeof p.automatic==='boolean';
     if(action==='attributes.distribute')return keys==='count,profile'&&['brawler','sword','gunner','rogue','cyborg','strategist','healer'].includes(p.profile)&&Number.isInteger(p.count)&&p.count>0&&p.count<=1000000;
+    if(action==='items.split')return keys==='itemId,quantity'&&instanceId(p.itemId)&&Number.isSafeInteger(p.quantity)&&p.quantity>0&&p.quantity<99999;
+    if(action==='items.merge')return instanceId(p.itemId)&&(keys==='itemId'||keys==='itemId,targetId'&&instanceId(p.targetId)&&p.targetId!==p.itemId);
     if(action==='items.lock-batch')return keys==='itemIds,locked'&&typeof p.locked==='boolean'&&Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
     if(action==='items.sell-batch')return keys==='items'&&Array.isArray(p.items)&&p.items.length>0&&p.items.length<=250&&new Set(p.items.map(i=>i?.itemId)).size===p.items.length&&p.items.every(i=>i&&Object.keys(i).sort().join()==='itemId,quantity,unitPrice'&&instanceId(i.itemId)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=99999&&Number.isInteger(i.unitPrice)&&i.unitPrice>=0&&i.unitPrice<=1000000000);
     const potionKind=()=>!Object.hasOwn(p,'kind')||['health','mana'].includes(p.kind);
-    if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=99);
+    if(action==='potions.buy')return ['', 'kind', 'quantity', 'kind,quantity'].includes(keys)&&potionKind()&&(!Object.hasOwn(p,'quantity')||Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=9999);
     if(action==='potions.use')return ['', 'kind'].includes(keys)&&potionKind();
     if(action==='referral.claim')return keys==='milestone'&&[5,10,20].includes(p.milestone);
     if(action==='kairoseki.buy')return keys==='product'&&['xp-1h','drop-1h','vip-7d','vip-30d','change-class','change-faction','reset-talents','reset-attributes'].includes(p.product);
     if(['items.open-box','items.use-xp-boost','items.use-drop-boost'].includes(action))return (keys==='itemId'||keys==='itemId,quantity'&&Number.isInteger(p.quantity)&&p.quantity>=1&&p.quantity<=250)&&instanceId(p.itemId);
+    if(action==='items.store'&&keys==='itemIds')return Array.isArray(p.itemIds)&&p.itemIds.length>0&&p.itemIds.length<=250&&new Set(p.itemIds).size===p.itemIds.length&&p.itemIds.every(instanceId);
  if(['items.equip','items.sell','items.store','items.withdraw'].includes(action))return keys==='itemId'&&instanceId(p.itemId);
     if(action==='items.lock')return keys==='itemId,locked'&&instanceId(p.itemId)&&typeof p.locked==='boolean';
     if(action==='items.unequip')return keys==='slot'&&originalSlots.includes(p.slot);
@@ -501,7 +520,7 @@
             }
             if(changed)originalInventory={...originalInventory,equipment};
           }
-          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,duel:f.duel??null,eventAnnouncements:f.eventAnnouncements??null}};
+          data={character:original.character,online:{...original.online,originalInventory,world:f.world,battle:f.battle,haki:f.haki??original.online.haki,lobby:f.lobby,party,chronicles:f.chronicles??null,weeklyBoss:f.weeklyBoss??null,godValley:f.godValley??null,duel:f.duel??null,eventAnnouncements:f.eventAnnouncements??null}};
           available=true;scheduleRecovery();notify();return data;
         }catch(error){if(revision===readVersion){available=false;notify();}throw error;}
       })().finally(()=>{if(frameFlight===flight)frameFlight=null;});

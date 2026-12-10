@@ -8,7 +8,7 @@ const stats=C.derive({classId:'sword',level:18,attributes:C.empty()},E.catalog.c
 const nav={map:{spawn:{x:0,y:0}},projectileClear:()=>true};
 const hero={x:0,y:0,direction:'front'};
 
-test('auto potions start off and share three seconds with manual life and mana use',()=>{
+test('auto potions start off and share nine seconds with manual life and mana use',()=>{
  const now=10000,b=E.create(null,stats,now);
  b.hp=stats.maxHP*.35;b.energy=stats.maxEnergy*.25;
  const settings={autoHealthPotion:true,healthPotionPercent:40,autoManaPotion:true,manaPotionPercent:30};
@@ -22,20 +22,20 @@ test('auto potions start off and share three seconds with manual life and mana u
  const health=step(settings,now);
  assert.equal(health.potionsUsed,1);
  assert.equal(health.manaPotionsUsed,0);
- assert.equal(b.potionReadyAt,now+3000);
- assert.equal(E.applyBattlePotion(b,'mana',stats.maxEnergy,now+2999).error,'potion_cooldown');
- assert.equal(step(settings,now+2999).manaPotionsUsed,0);
- const mana=step(settings,now+3000);
+ assert.equal(b.potionReadyAt,now+9000);
+ assert.equal(E.applyBattlePotion(b,'mana',stats.maxEnergy,now+8999).error,'potion_cooldown');
+ assert.equal(step(settings,now+8999).manaPotionsUsed,0);
+ const mana=step(settings,now+9000);
  assert.equal(mana.manaPotionsUsed,1);
  assert.equal(mana.potionsUsed,0);
- assert.equal(E.applyBattlePotion(b,'health',stats.maxHP,now+5999).error,'potion_cooldown');
- assert(E.applyBattlePotion(b,'health',stats.maxHP,now+6000).restored>0);
+ assert.equal(E.applyBattlePotion(b,'health',stats.maxHP,now+17999).error,'potion_cooldown');
+ assert(E.applyBattlePotion(b,'health',stats.maxHP,now+18000).restored>0);
  b.hp=0;b.respawn=.15;
- for(let tick=1;tick<=3;tick++)step(settings,now+6000+tick*50);
+ for(let tick=1;tick<=3;tick++)step(settings,now+18000+tick*50);
  assert.equal(b.respawn,0);
  assert.equal(b.hp,stats.maxHP);
  b.hp=stats.maxHP*.25;
- assert.equal(step(settings,now+9000).potionsUsed,1);
+ assert.equal(step(settings,now+27000).potionsUsed,1);
 });
 
 test('bulk dismantling enumerates eligible items beyond the first page and shows twenty-four results in two pages',()=>{
@@ -76,7 +76,7 @@ test('regular monster attacks execute on the new cadence and use one attack mult
  }
  assert.equal(p.attackSec,1/1.1);
  assert.equal(blows[0].amount,C.incoming(defender,p.attack*1.6,false,1,{monster:enemy}));
- assert.equal(C.monsterAttackPower(100,'boss-dungeon'),80);
+ assert.equal(C.monsterAttackPower(100,'boss-dungeon',50),560);
  assert.equal(C.monsterAttackPower(100,'weekly-boss'),80);
  assert(blows.length>=11);
  const interval=(blows.at(-1).t-blows[0].t)/(blows.length-1);

@@ -6,7 +6,8 @@
    health:Object.freeze({id:"potion",name:"Poção de Vida",resource:"Vida",stock:"potions",price:35,icon:"assets/ui/items-hd/potion.png",key:"Q"}),
    mana:Object.freeze({id:"mana-potion",name:"Porção de Energia",resource:"Energia",stock:"manaPotions",price:35,icon:"assets/ui/items-hd/mana-potion.svg",key:"E"}),
  });
- const potionRules=Object.freeze({restorePercent:25,cooldownMs:3000,maxPurchase:99,maxStock:1000000000,merchantReach:80});
+ const potionRules=Object.freeze({restorePercent:25,cooldownMs:9000,dungeonCooldownMs:15000,maxPurchase:9999,maxStock:1000000000,merchantReach:80});
+ const potionCooldownMs=mode=>mode==='boss-dungeon'?potionRules.dungeonCooldownMs:potionRules.cooldownMs;
  const potionRecovery=max=>Math.round(max*potionRules.restorePercent/100);
  const potionControls=Object.freeze({
    health:Object.freeze({enabled:'autoHealthPotion',percent:'healthPotionPercent',initial:40}),
@@ -1276,7 +1277,30 @@
     {id:'daily-equipment-box',name:'Caixa de Equipamento Aleatório',kind:'equipment-box',equipmentRarities:['common','uncommon','rare'],slot:'consumable',stackLimit:99999,rarity:'rare',attack:0,defense:0,hp:0,icon_path:'assets/ui/boss-dungeons/reward-chest.png',description:'Entrega um equipamento Comum, Incomum ou Raro no nível atual do personagem ao abrir.'},
     {id:'daily-epic-equipment-box',name:'Caixa de Equipamento Épico Aleatório',kind:'equipment-box',equipmentRarities:['epic'],slot:'consumable',stackLimit:99999,rarity:'epic',attack:0,defense:0,hp:0,icon_path:'assets/ui/boss-dungeons/reward-chest.png',description:'Entrega um equipamento Épico no nível atual do personagem ao abrir.'},
   ); // Append only: daily-login and forge consumables occupy indices 255–260.
+  itemDefs.push({id:MareForge.transferMedal.itemId,name:MareForge.transferMedal.name,kind:'forge-transfer',
+    slot:'consumable',stackLimit:99999,rarity:'rare',attack:0,defense:0,hp:0,
+    icon_path:MareForge.transferMedal.iconPath,
+    description:'Consumida para transferir o fortalecimento entre equipamentos da mesma família na Forja das Correntes. Uma medalha por transferência.'}); // Append only: index 261.
+  const regionalRelics=[
+    {guardianId:'benn-beckman',guardian:'Benn Beckman',regionId:'east-blue',poneglyph:'aurora',poneglyphName:'Poneglyph da Aurora',material:'capsula-haki-ruivo',materialName:'Cápsula do Haki do Ruivo'},
+    {guardianId:'bon-clay',guardian:'Bon Clay',regionId:'alabasta',poneglyph:'pluton',poneglyphName:'Poneglyph de Pluton',material:'insignia-okama-kenpo',materialName:'Insígnia do Okama Kenpo'},
+    {guardianId:'enel',guardian:'Enel',regionId:'skypiea',poneglyph:'poseidon',poneglyphName:'Poneglyph de Poseidon',material:'fragmento-tambor-divino',materialName:'Fragmento do Tambor Divino'},
+    {guardianId:'franky',guardian:'Franky',regionId:'enies-lobby',poneglyph:'justica-silenciada',poneglyphName:'Poneglyph da Justiça Silenciada',material:'nucleo-energia-ciborgue',materialName:'Núcleo de Energia Ciborgue'},
+    {guardianId:'brook',guardian:'Brook',regionId:'thriller-bark',poneglyph:'almas-perdidas',poneglyphName:'Poneglyph das Almas Perdidas',material:'essencia-alma-errante',materialName:'Essência da Alma Errante'},
+    {guardianId:'eustass-kid',guardian:'Eustass Kid',regionId:'sabaody',poneglyph:'correntes-partidas',poneglyphName:'Poneglyph das Correntes Partidas',material:'nucleo-magnetico',materialName:'Núcleo Magnético'},
+    {guardianId:'marco',guardian:'Marco',regionId:'marineford',poneglyph:'vontade-herdada',poneglyphName:'Poneglyph da Vontade Herdada',material:'pena-fenix',materialName:'Pena da Fênix'},
+  ];
+  for(const material of [false,true])for(const [index,entry] of regionalRelics.entries()){
+    const id=(material?'material-':'poneglyph-')+entry[material?'material':'poneglyph'];
+    itemDefs.push({id,catalogId:(material?269:262)+index,name:entry[material?'materialName':'poneglyphName'],
+      kind:material?'guardian-material':'poneglyph',slot:material?'material':'consumable',
+      guardianId:entry.guardianId,regionId:entry.regionId,rarity:'legendary',fixedRarity:true,
+      stackLimit:9999,tradable:true,marketable:true,dismantlable:false,craftingMaterial:material,
+      attack:0,defense:0,hp:0,icon_path:'assets/ui/regional-relics/'+id+'.png',
+      description:material?`Material exclusivo de ${entry.guardian}, reservado para futuras receitas de fabricação.`
+        :`Consumido ao iniciar um desafio contra ${entry.guardian} nas Crônicas do Século Perdido. Cada participante utiliza o seu próprio Poneglyph.`});
+  } // Append only: Poneglyphs 262–268 and guardian materials 269–275.
   return {items:itemDefs,slotNames,inventorySlotsLeft,inventorySlotsRight,capacity:BAG_CAPACITY,healerWeaponIndex};
  }
- const api={create,potions,potionRules,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
+ const api={create,potions,potionRules,potionCooldownMs,potionRecovery,potionControls,automaticPotion};root.MareItemCatalog=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

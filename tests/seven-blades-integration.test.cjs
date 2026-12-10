@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -66,7 +66,7 @@ function fixture({modular=true,mapId='arena-espadachins'}={}){
   };
   for(const name of ['drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawCombatVfx','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki'])box[name]=()=>{};
   if(modular)box.MareSevenBlades=renderer;
-  installGamePvp(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','mapArtState','presentWorld','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
   return {box,ctx,renderer,loading,pixel:(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data),
@@ -119,14 +119,16 @@ test('the arena silhouette follows actual object alpha and preserves its transpa
   assert.deepEqual(f.pixel(0,0),[0,255,255,255],'identity HUD remains on top');
 });
 
-test('arena ambience renders after combat effects and before travel markers in world coordinates',()=>{
+test('arena ambience stays between back and front combat layers before travel markers in world coordinates',()=>{
   const f=fixture(),b=f.box;
   for(const name of ['drawBackground','drawEntityLayer','drawForegroundLayer'])b[name]=()=>{};
   b.camera.begin=c=>{c.save();c.translate(3,4);};
-  b.drawCombatVfx=phase=>{if(!phase){f.ctx.fillStyle='#ff0000';f.ctx.fillRect(1,1,2,1);}};
+  b.drawCombatVfx=phase=>{if(phase==='back'){f.ctx.fillStyle='#ff0000';f.ctx.fillRect(1,1,2,1);}
+    else{f.ctx.fillStyle='#8800ff';f.ctx.fillRect(0,1,1,1);}};
   b.drawMapTravelMarkers=phase=>{if(phase==='front'){f.ctx.fillStyle='#00aa00';f.ctx.fillRect(2,1,1,1);}};
   b.drawWorld();
-  assert.deepEqual(f.pixel(4,5),[17,34,51,255],'ambient particles draw after the combat pass');
+  assert.deepEqual(f.pixel(4,5),[17,34,51,255],'ambient particles draw after the back combat pass');
+  assert.deepEqual(f.pixel(3,5),[136,0,255,255],'front combat effects remain readable above ambience');
   assert.deepEqual(f.pixel(5,5),[0,170,0,255],'return marker remains in front');
   f.ctx.fillStyle='#aabbcc';f.ctx.fillRect(0,0,1,1);
   assert.deepEqual(f.pixel(0,0),[170,187,204,255],'camera transform is restored');

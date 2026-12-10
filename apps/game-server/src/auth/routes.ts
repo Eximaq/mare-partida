@@ -134,7 +134,7 @@ export function createAuthHandler(options: {
         /^\/v1\/characters\/([0-9a-f-]{36})(?:\/(control)(?:\/(renew))?)?$/.exec(
           path,
         );
-      const stateMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/(state|online-state|game-catalog|frame|duel|kingdom-war|coliseu|crew|social|port-chat|market|lobby-channels)$/.exec(path);
+      const stateMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/(state|online-state|game-catalog|frame|chronicles|duel|kingdom-war|coliseu|crew|social|port-chat|market|lobby-channels)$/.exec(path);
       const coliseuMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/coliseu\/matches\/([0-9a-f-]{36})$/.exec(path);
       const chatSend = /^\/v1\/characters\/([0-9a-f-]{36})\/port-chat\/(send|read)$/.exec(path);
       const commandMatch = /^\/v1\/characters\/([0-9a-f-]{36})\/commands$/.exec(path);
@@ -313,7 +313,7 @@ export function createAuthHandler(options: {
           if (url.search || request.headers["transfer-encoding"] || Number(request.headers["content-length"] ?? 0) !== 0)
             throw new AuthFault(400, "invalid_request");
           const id = parse(z.uuid(), stateMatch[1]);
-          reply(200, stateMatch[2] === "duel" ? await service.duel(session,id) : stateMatch[2] === "kingdom-war" ? await service.kingdomWar(session,id) : stateMatch[2] === "game-catalog" ? await service.gameCatalog(session,id) : stateMatch[2] === "frame" ? await service.onlineFrame(session,id) : stateMatch[2] === "online-state" ? await service.onlineState(session, id) : await service.characterState(session, id));
+          reply(200, stateMatch[2] === "duel" ? await service.duel(session,id) : stateMatch[2] === "chronicles" ? await service.chronicles(session,id) : stateMatch[2] === "kingdom-war" ? await service.kingdomWar(session,id) : stateMatch[2] === "game-catalog" ? await service.gameCatalog(session,id) : stateMatch[2] === "frame" ? await service.onlineFrame(session,id) : stateMatch[2] === "online-state" ? await service.onlineState(session, id) : await service.characterState(session, id));
           return;
         }
         if (path === "/v1/me") {
@@ -339,7 +339,7 @@ export function createAuthHandler(options: {
         const operation=parse(z.discriminatedUnion('kind',[
           z.strictObject({kind:z.literal('creator'),inviter:z.uuid(),enabled:z.boolean()}),
           z.strictObject({kind:z.literal('settle'),inviter:z.uuid(),invitee:z.uuid(),
-            amountMinor:z.string().regex(/^[1-9]\\d{0,18}$/).refine(v=>BigInt(v)<=9223372036854775807n)}),
+            amountMinor:z.string().regex(/^[1-9][0-9]{0,18}$/).pipe(z.string().refine(v=>BigInt(v)<=9223372036854775807n))}),
         ]),value);
         reply(200,await service.updateReferralCommission(session,operation));
         return;
@@ -397,7 +397,7 @@ export function createAuthHandler(options: {
         if(url.search)throw new AuthFault(400,'invalid_request');
         const id=parse(z.uuid(),chatSend[1]),ticket=String(request.headers["x-mare-chat-entry"]??"");
         if(chatSend[2]==='read'){
-          const input=parse(z.strictObject({channel:z.enum(['all','crew']),messageId:messageIdSchema}),value);
+          const input=parse(z.union([z.strictObject({channel:z.enum(['all','crew']),messageId:messageIdSchema}),z.strictObject({channel:z.literal('journal'),messageId:z.uuid()})]),value);
           await service.readPortChatAttention(session,id,input.channel,input.messageId,ticket);
         }else{
           const input=parse(z.strictObject({requestId:z.uuid(),channel:z.enum(['all','crew']).optional(),replyTo:messageIdSchema.optional(),mentions:z.array(z.uuid()).max(8).optional(),body:z.string().trim().min(1).max(140).regex(/^[^\u0000-\u001f\u007f]+$/u)}),value);

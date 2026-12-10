@@ -13,6 +13,7 @@ test('native control recovery keeps the pending intent for automatic replay',()=
   const element=()=>({dataset:{},classList:{toggle(){},add(){},remove(){}},remove(){},setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];},append(){},prepend(){},parentElement:{querySelector(){return null;}}});
   const dom=new Map(),session={data:{online:{originalInventory:{}}},available:true,controlled:false,busy:false,pending:{requestId:'retained'}};
   const box:any={ONLINE_GAME:session,onlineUI:{close(){}},professionPanel:null,game:{gold:50},currentPanel:'shop',renderMerchantShop(){},renderUtilitiesNavigation(){},marketAvailable(){return false;},characterTab:null,itemIcon:()=>'',fmt:String,$:(id:string)=>{if(!dom.has(id))dom.set(id,element());return dom.get(id);},document:{querySelectorAll:()=>[],createElement:()=>{const e=element();elements.push(e);return e;}}};
+  box.clearAchievementHelp=()=>{};
   for(const name of ['MareHakiUI','MarePlayerHub','MareVoyageUI','MareCompendium','MareTalentUI'])box[name]={unmount(){}};
   const a=source.indexOf('  function renderPanel('),b=source.indexOf('  function devApply(',a);
   runInNewContext(source.slice(a,b)+';globalThis.render=renderPanel;',box);
@@ -84,6 +85,8 @@ test("native online inventory projects only server instances and never aliases s
 test("client economic intents allow original actions and reject client-supplied prices, stats and RNG", () => {
   for (const [action, payload] of [
     ["items.initialize", {}],
+    ["items.buy-transfer-medal", {}],
+    ["forge.execute", {operation:{type:"transfer",itemId:"source",targetItemId:"target",medalItemId:"medal",expectedSeq:0}}],
     ["items.equip", { itemId: "server-instance" }],
     ["items.unequip", { slot: "boots" }],
     ["items.lock", { itemId: "server-instance", locked: true }],
@@ -106,7 +109,11 @@ test("client economic intents allow original actions and reject client-supplied 
     assert.equal(validIntent(action, payload), true);
   for (const [action, payload] of [
     ["potions.buy", { price: 0 }],
-    ["potions.buy", { kind: "mana", quantity: 100 }],
+    ["items.buy-transfer-medal", {price:0}],
+    ["items.buy-transfer-medal", {quantity:2}],
+    ["forge.execute", {operation:{type:"transfer",itemId:"source",targetItemId:"target",expectedSeq:0}}],
+    ["forge.execute", {operation:{type:"transfer",itemId:"source",targetItemId:"target",medalItemId:"medal",expectedSeq:0,cost:0}}],
+    ["potions.buy", { kind: "mana", quantity: 10000 }],
     ["potions.use", { kind: "mana", quantity: 2 }],
     ["items.equip", { itemId: "x", attack: 999 }],
     ["items.sell", { itemId: "x", ownerId: "other" }],
@@ -121,7 +128,8 @@ test("client economic intents allow original actions and reject client-supplied 
 });
 test("original online buttons submit intentions without running offline gold, item or forge mutations", async () => {
   const calls: any[] = [],
-    game = { gold: 85, potions: 5, inventory: [], equipment: {}, forgeSeq: 0 };
+    game = { level: 1, gold: 85, potions: 5, inventory: [{id: "server-instance", def: 0, level: 1, plus: 0, locked: false}], equipment: {}, forgeSeq: 0 };
+  const before = structuredClone(game);
   const box: any = {
     toast() {},
     saveGame() {},
@@ -133,11 +141,13 @@ test("original online buttons submit intentions without running offline gold, it
     },
     ONLINE_GAME: { enabled: true },
     game,
+    itemDefs: [{name: "Botas", slot: "boots"}],
     onlineItemCommand: async (a: string, p: any) => {
       calls.push([a, JSON.parse(JSON.stringify(p))]);
       return false;
     },
     MareForge: {
+      ...require("../../forge-system.js"),
       execute() {
         throw Error("offline RNG must not run");
       },
@@ -174,13 +184,7 @@ test("original online buttons submit intentions without running offline gold, it
       "forge.execute",
     ],
   );
-  assert.deepEqual(game, {
-    gold: 85,
-    potions: 5,
-    inventory: [],
-    equipment: {},
-    forgeSeq: 0,
-  });
+  assert.deepEqual(game, before);
 });
 test("native forge dialog projects its shared UI fields into the strict operation contract", async () => {
   let sent: any;
@@ -212,4 +216,13 @@ test("native forge dialog projects its shared UI fields into the strict operatio
   assert.deepEqual(JSON.parse(JSON.stringify(sent)), {
     operation: { type: "upgrade", expectedSeq: 0, itemId: "server-instance" },
   });
+});
+
+test('only well-formed split and merge requests can leave the bag',()=>{
+  assert.ok(validIntent('items.split',{itemId:'item',quantity:4}));
+  assert.ok(validIntent('items.merge',{itemId:'split:one',targetId:'item'}));
+  assert.ok(validIntent('items.merge',{itemId:'split:one'}));
+  for(const quantity of [0,-1,0.5,99999,'1'])assert.equal(validIntent('items.split',{itemId:'item',quantity}),false);
+  assert.equal(validIntent('items.merge',{itemId:'item',quantity:0}),false);
+  assert.equal(validIntent('items.merge',{itemId:'item',targetId:'item'}),false);
 });

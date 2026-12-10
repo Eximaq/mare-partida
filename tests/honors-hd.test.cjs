@@ -28,7 +28,13 @@ test('faction consultation shows all 32 canonical titles without mutating the ch
   assert(html.includes(titles[i].replaceAll('&','&amp;')));
   assert(html.includes('data-rank-art="'+f+':'+(i+1)+'"'));
   assert(html.includes('value="'+(i+1)+'" selected'));
-  if(f!=='pirate')assert(html.includes('MODO DE CONSULTA'));
+  if(f!==g.factionId||i+1!==g.hierarchyTier){
+   assert.match(html,/<button\b(?=[^>]*\bdata-hierarchy-current\b)(?![^>]*\bdisabled\b)[^>]*>/,'Consultation offers an enabled return to the character rank');
+   assert.doesNotMatch(html,/\bdata-hierarchy-promote\b/,'Consultation cannot offer a promotion action');
+  }else{
+   assert.match(html,/<button\b[^>]*\bdata-hierarchy-promote\b/,'The current rank keeps its guarded promotion action');
+   assert.doesNotMatch(html,/\bdata-hierarchy-current\b/,'The current rank does not offer a redundant return action');
+  }
  }
  assert.equal(JSON.stringify(g),before);
 });

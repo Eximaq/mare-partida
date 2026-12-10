@@ -13,6 +13,7 @@ import {publicAttackPose,publicRecentAttackPoses,publicFruitVisual,publicOutfit}
 import {creditCrewElo,crewEloAvailable,type CrewEloCredit} from './crew-elo.js';
 import {creditCrewWarParticipation} from './crew-activity.js';
 import {creditProfessionKingdomWar} from './crew-professions.js';
+import {crewFacilities} from './crew-config.js';
 
 const require=createRequire(import.meta.url);
 const W=require('../../../../kingdom-war.js'),simulation=require('../../../../kingdom-war-combat.cjs');
@@ -32,7 +33,7 @@ async function people(c:PoolClient,edition:string,crews:string[],ids:string[],no
     cc.expires_at>$4 AS controls,s.id IS NOT NULL AND s.kind='play' AND s.revoked_at IS NULL
       AND s.expires_at>$4 AND s.idle_expires_at>$4 AND s.provider_valid_until>$4 AND s.account_epoch=acc.auth_epoch AS connected,
     w.map_id='lobby' AND b.simulation IS NOT NULL AND COALESCE((b.simulation->>'hp')::float8,0)>0
-      AND NOT (b.simulation ?| array['weeklyBossInstanceId','partyInstanceId','prison','dungeon']) AS available
+      AND NOT (b.simulation ?| array['chroniclesInstanceId','weeklyBossInstanceId','partyInstanceId','prison','dungeon']) AS available
     FROM mare_game.characters ch LEFT JOIN mare_game.crew_members m ON m.character_id=ch.id
     LEFT JOIN mare_game.crews g ON g.id=m.crew_id AND g.dissolved_at IS NULL
     JOIN mare_game.character_progression p ON p.character_id=ch.id
@@ -70,19 +71,23 @@ async function rosterOutfits(c:PoolClient,ids:string[]){
 function arenaView(match:any,now:number){
   const serverNow=new Date(match.tick??now).toISOString();
   const actors=Object.values(match.actors).map((a:any)=>{
+    const stats=simulation.combatStats(a,match.tick??now);
     const world={area:match.arena,direction:a.hero.direction,serverNow} as WorldSnapshot;
     return {id:a.id,name:a.name,classId:a.classId,factionId:a.factionId,side:a.side,...a.outfit,
-      hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:a.stats.maxHP,
+      hero:a.hero,fruitId:a.fruitId,transformed:!!a.battle.fruit?.transformed,hp:a.hp,maxHP:stats.maxHP,
       pose:publicAttackPose(a.battle,world,a.classId),attackPoses:publicRecentAttackPoses(a.battle,world,a.classId),
       fruitVisual:publicFruitVisual(a.battle,world)};
   });
-  return {id:match.id,mapId:match.arena,phase:match.phase,until:match.until,serverNow,actors,preview:match.preview};
+  return {id:match.id,mapId:match.arena,phase:match.phase,startsAt:match.startsAt,until:match.until,serverNow,actors,preview:match.preview};
 }
 async function advance(c:PoolClient,war:any,now:number,persons:People){
   const interested=new Set<string>();
   for(const t of Object.values(war.islands) as any[]){
     const b=t.battle;
-    if(b?.phase==='loading'&&now>=b.until&&now<=war.times.finish)for(const id of [...b.attackers,...b.defenders])if(b.ready[id]&&persons[id]?.online)interested.add(id);
+    // Use this read's presence: advance reconciles reconnects before deciding
+    // readiness, so a persisted offline flag must not omit a fighter here.
+    if(W.battleStartTime(war,b,now,(id:string)=>persons[id]?.online===true)!==null&&now<=war.times.finish)
+      for(const id of [...b.attackers,...b.defenders])if(b.ready[id]&&persons[id]?.online)interested.add(id);
   }
   const inputs:Record<string,unknown>={};
   if(interested.size){
@@ -137,12 +142,30 @@ export async function readKingdomWar(c:PoolClient,id:string,session:string){
   if(now<times.finish)await attendance(c,id,session,times.id);
   const war=await current(c,now,false,times);
   const mine=(await c.query('SELECT crew_id FROM mare_game.crew_members WHERE character_id=$1',[id])).rows[0]?.crew_id;
-  const persons=await people(c,times.id,mine?[mine]:[],[id],now);
+  const visibleIds=Object.values(war?.players??{}).filter((p:any)=>!p.withdrawn&&
+    (p.state==='garrison'||p.journey&&p.journey.arrivesAt+5000>=now)).map((p:any)=>p.id as string);
+  const persons=await people(c,times.id,mine?[mine]:[],[...new Set([id,...visibleIds])],now);
+  // Resolve live identity at the read boundary. The persisted edition remains
+  // the battle snapshot, and finished editions keep their historical identity.
+  const crewIds=Object.keys(war?.crews??{});
+  const publicCrews=crewIds.length?(await c.query('SELECT id,name,tag,flag,facilities,ship_appearance FROM mare_game.crews WHERE id=ANY($1::uuid[])',[crewIds])).rows:[];
+  if(war&&war.phase!=='finished'&&now<times.finish){
+    for(const {id:crewId,name,tag,flag} of publicCrews)Object.assign(war.crews[crewId],{name,tag,flag});
+  }
   const view=W.project(war,now,persons[id],persons,{view:(match:any)=>arenaView(match,now)});
+  if(view.crews?.length){
+    // Reuse the same batch for the shared vessel's public appearance contract.
+    const ships=new Map(publicCrews.map(row=>[row.id,{
+      facilities:Object.fromEntries(crewFacilities.map(key=>[key,Math.max(1,Math.min(5,Math.floor(Number(row.facilities?.[key]))||1))])),
+      shipAppearance:['classic','corsair','naval'].includes(row.ship_appearance)?row.ship_appearance:'classic',
+    }]));
+    for(const crew of view.crews)Object.assign(crew,ships.get(crew.id));
+  }
   const roster=(view.roster??[]).filter((p:any)=>p.present||view.me?.roster?.includes(p.id));
-  if(roster.length){
-    const outfits=await rosterOutfits(c,roster.map((p:any)=>p.id));
-    for(const p of roster)Object.assign(p,outfits.get(p.id),{factionId:persons[p.id]?.faction});
+  const portraits=roster.concat((view.islands??[]).flatMap((island:any)=>island.garrison??[]));
+  if(portraits.length){
+    const outfits=await rosterOutfits(c,[...new Set<string>(portraits.map((p:any)=>p.id))]);
+    for(const p of portraits)Object.assign(p,outfits.get(p.id),{factionId:persons[p.id]?.faction});
   }
   return view;
 }
@@ -153,7 +176,7 @@ export async function executeKingdomWar(c:PoolClient,id:string,session:string,in
   const war=await current(c,now,true,times),p=input.payload;
   if(p.op==='presence'&&now<times.start){
     const battle=await readBattle(c,id),world=await readWorld(c,id,new Date(now));
-    if(!battle||!world||battle.hp<=0||battle.prison||battle.dungeon||battle.weeklyBossInstanceId||battle.partyInstanceId)throw new AuthFault(409,'war_leave_activity');
+    if(!battle||!world||battle.hp<=0||battle.prison||battle.dungeon||battle.weeklyBossInstanceId||battle.chroniclesInstanceId||battle.partyInstanceId)throw new AuthFault(409,'war_leave_activity');
     if(world.mapId!=='lobby')await mutateWorld(c,id,{...input,action:'world.return',payload:{}} as CharacterCommand,state);
   }
   await attendance(c,id,session,times.id);
@@ -170,7 +193,7 @@ export async function executeKingdomWar(c:PoolClient,id:string,session:string,in
 }
 export async function assertKingdomWarAllowed(c:PoolClient,id:string,action:string){
   const identity=['profile.change-faction','crew.transfer','crew.dissolve'].includes(action);
-  const activity=/^(duel\.|coliseu\.|party\.|weeklyBoss\.|prison\.|dungeon\.|hunt\.|combat\.|haki\.)/.test(action)||
+  const activity=/^(duel\.|chronicles\.|coliseu\.|party\.|weeklyBoss\.|prison\.|dungeon\.|hunt\.|combat\.|haki\.)/.test(action)||
     ['world.travel','world.return','battle.first','battle.auto','battle.target','battle.skill','fruit.cast','fruit.transform','fruit.move','profile.change-class'].includes(action);
   if(!(identity||activity)||!await kingdomWarAvailable(c))return;
   const now=await clock(c),times=await readEventWindow(c,'kingdom-war',now);

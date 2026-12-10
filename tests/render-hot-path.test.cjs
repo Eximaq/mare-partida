@@ -2,16 +2,17 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../game.js'),'utf8');
 const fn=name=>source.match(new RegExp('  function '+name+'\\([^]*?\\n  }'))[0];
-test('offscreen portal drawing is culled while an edge-overlapping label remains visible',()=>{
+test('portals are left to the map layers and a movement marker is drawn only when set',()=>{
  let strokes=0;const ctx=new Proxy({}, {get:(_,key)=>key==='stroke'?()=>strokes++:()=>{},set:()=>true});
  const c=vm.createContext({ctx,world:{time:1},lobbyDestination:null,camera:{x:1000,y:1000},W:800,H:600,MareLobby:{portals:[{x:100,y:100}]}});
  vm.runInContext(fn('drawTownActors'),c);vm.runInContext('drawTownActors()',c);assert.equal(strokes,0);
- c.MareLobby.portals=[{x:950,y:1100}];vm.runInContext('drawTownActors()',c);assert.equal(strokes,1);
+ c.MareLobby.portals=[{x:950,y:1100}];vm.runInContext('drawTownActors()',c);assert.equal(strokes,0);
+ c.lobbyDestination={x:1030,y:1100};vm.runInContext('drawTownActors()',c);assert.equal(strokes,1);
 });
 test('unchanged map status does not rewrite DOM each frame; load/failure/recovery still update',()=>{
  let state='loading',writes=0,draws=0;
  const text={set textContent(v){writes++;}},loading={dataset:{},classList:{toggle(){}},querySelector:()=>text};
- const c=vm.createContext({game:{},lobby96:{worldVisual:()=>({state:'ready'}),worldPlayer:()=>({})},mapArtState:()=>state,$:()=>loading,ctx:{fillRect(){}},W:100,H:100,drawWorld:()=>draws++,drawPaperDollDiagnostics(){}});
+ const c=vm.createContext({game:{},livingWorld:{presented(){}},lobby96:{worldVisual:()=>({state:'ready'}),worldPlayer:()=>({})},mapArtState:()=>state,$:()=>loading,ctx:{fillRect(){}},W:100,H:100,drawWorld:()=>draws++,drawPaperDollDiagnostics(){}});
  let timerValue='',timerWrites=0;
  Object.assign(c,{scene:'hunt',session:{respawn:0},classCombatController:()=>true,
    recoveryNotice:{hidden:true,dataset:{}}, recoveryTitle:{},
@@ -33,7 +34,7 @@ test('visual preparation is absent from the world and HUD frame gates',()=>{
 test('NPCs outside the viewport skip sprite and label work without clipping edge labels',()=>{
  const calls=[],sprite={complete:true,naturalWidth:92};
  const ctx={save(){},restore(){},drawImage(...args){calls.push(args);}};
- const c=vm.createContext({ctx,npcArt:{ryuma:sprite},MareMapPlayerHud:{drawNPCName(...args){calls.push(args);}},camera:{x:1000,y:1000},W:800,H:600});
+ const c=vm.createContext({ctx,livingWorld:{drawNPC:()=>false},npcArt:{ryuma:sprite},MareMapPlayerHud:{drawNPCName(...args){calls.push(args);}},camera:{x:1000,y:1000},W:800,H:600});
  for(const name of ['npcSpriteBounds','drawNPC'])vm.runInContext(fn(name),c);
  c.n={x:100,y:100,art:'ryuma',name:'Shimotsuki Kozaburo',visualWidth:46,visualHeight:90};
  vm.runInContext('drawNPC(n)',c);assert.equal(calls.length,0);
@@ -42,7 +43,7 @@ test('NPCs outside the viewport skip sprite and label work without clipping edge
 
 test('NPCs draw only the supplied art and name, with mouse and touch bounds derived from the same sprite',()=>{
  const draws=[],labels=[],ctx={save(){},restore(){},drawImage(...args){draws.push(args);}};
- const c=vm.createContext({ctx,npcArt:{},MareMapPlayerHud:{drawNPCName(...args){labels.push(args);}},camera:{x:0,y:0},W:800,H:600});
+ const c=vm.createContext({ctx,livingWorld:{drawNPC:()=>false},npcArt:{},MareMapPlayerHud:{drawNPCName(...args){labels.push(args);}},camera:{x:0,y:0},W:800,H:600});
  for(const name of ['npcSpriteBounds','npcPointerHit','drawNPC'])vm.runInContext(fn(name),c);
  for(const [art,name,slug,w,h] of [
   ['luffy','Luffy','luffy',35,86],['nami','Nami','nami',33,86],
@@ -77,6 +78,7 @@ test('an interrupted online NPC approach replans once after the server stops and
   lobbyAction:npc,lobbyDestination:destination,activateNPC:a=>opened.push(a),
   onlineWorldCommand:(...args)=>moves.push(args),
  });
+ require('./helpers/game-pvp-context.cjs')(c,{movement:true});
  vm.runInContext(fn('tickOnlineWorld'),c);
  vm.runInContext('tickOnlineWorld()',c);
  assert.deepEqual(moves,[]);
@@ -97,9 +99,11 @@ test('HUD integer formatting reuses one formatter while preserving Portuguese ou
 });
 test('busy/control notifications retain status without reprojecting unchanged server data',()=>{
  let projections=0,updates=0;const nodes={};
- const c=vm.createContext({game:{hp:10},session:{},ONLINE_GAME:{data:{online:{state:{version:1,gold:'8'},battle:{},combat:{}}},available:true,controlled:true},onlineProjectionSnapshot:null,
+ const c=vm.createContext({game:{hp:10,equipment:{}},session:{},document:{hidden:false},world:{mobs:[],target:null},itemDefs:[],
+  MareHudTelemetry:{syncRewards(){}},MareCharacterAppearance:require('../character-appearance.js'),MareAkuma:{itemData:()=>null},notifyCompletedMissions(){},onlineEncounterId:null,ONLINE_GAME:{data:{online:{state:{version:1,gold:'8'},battle:{},combat:{}}},available:true,controlled:true},onlineProjectionSnapshot:null,
   MareOnlineGameUI:{project(g){projections++;return g;}},applyOnlineEquipment(){},syncOnlineWorld(){},syncOnlineBattle(){},updateUI(){updates++;},scene:'lobby',currentPanel:null,onlineInventoryStamp:null,
   $:id=>nodes[id]??=( {} )});
+ require('./helpers/game-pvp-context.cjs')(c,{movement:true});
  vm.runInContext(fn('syncOnlineGame'),c);for(let i=0;i<4;i++){c.ONLINE_GAME.busy=!!(i%2);vm.runInContext('syncOnlineGame()',c);}
  assert.equal(projections,1);assert.equal(updates,1);
  c.ONLINE_GAME.available=false;vm.runInContext('syncOnlineGame()',c);assert.equal(nodes.combatState.textContent,'CONEXÃO INTERROMPIDA');

@@ -17,7 +17,22 @@ const out=process.env.MARE_QA_DIR||'tmp/dungeons-glass';
   await p.evaluate(()=>{__dungeonsGlassQA.game.level=20;});
   const open=name=>p.evaluate(name=>__dungeonsGlassQA.open(name),name);
   const state=()=>p.evaluate(()=>JSON.stringify({gold:__dungeonsGlassQA.game.gold,xp:__dungeonsGlassQA.game.xp,items:__dungeonsGlassQA.game.inventory,dungeons:__dungeonsGlassQA.game.bossDungeons}));
+  const chooseBoss=async id=>{
+   if(await p.locator('.dungeon-picker').isVisible()){
+    const trigger=p.locator('.dungeon-picker [role="combobox"]');
+    assert.equal(await trigger.evaluate(e=>getComputedStyle(e).backgroundImage),'none','Visible boss picker uses the current glass surface');
+    const index=await p.locator('[data-dungeon-picker] option').evaluateAll((rows,value)=>rows.findIndex(row=>row.value===value),id);
+    await trigger.click();
+    assert.equal(await p.locator('.ui-select-list').evaluate(e=>getComputedStyle(e).backgroundImage),'none','Boss picker popover uses the current glass surface');
+    await p.locator('.ui-select-list [role="option"]').nth(index).click();
+    assert(await trigger.evaluate(e=>e===document.activeElement),'Boss selection keeps focus on the visible picker');
+   }else await p.locator('[data-dungeon-select='+id+']').click();
+  };
   await open('dungeons');const initial=await state();
+  await p.setViewportSize({width:390,height:844});await open('dungeons');
+  assert.equal(await p.locator('[data-dungeon-picker]').count(),1,'Mobile boss selection has an accessible picker');
+  await chooseBoss('morgan');
+  assert.equal(await p.locator('.dungeon-selected-portrait').getAttribute('data-dungeon-portrait'),'morgan','The real change handler selects the chosen boss');
   for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[844,390]]){
    await p.setViewportSize({width,height});await open('inventory');
    // Inventory may be replaced by its resize observer; read a visible rectangle atomically.
@@ -32,7 +47,7 @@ const out=process.env.MARE_QA_DIR||'tmp/dungeons-glass';
    assert(dialog.x>=0&&dialog.y>=0&&dialog.x+dialog.width<=width+1&&dialog.y+dialog.height<=height+1);
    assert.equal(await p.locator('[data-dungeon-select]').count(),18);
    for(const id of ['crocodile','morgan','alvida']){
-    await p.locator('[data-dungeon-select='+id+']').click();
+    await chooseBoss(id);
     assert.equal(await p.locator('.dungeon-selected-portrait').getAttribute('data-dungeon-portrait'),id);
     const enter=p.locator('[data-dungeon-enter='+id+']');
     assert.equal(await enter.isDisabled(),id==='crocodile');
@@ -47,6 +62,6 @@ const out=process.env.MARE_QA_DIR||'tmp/dungeons-glass';
   assert.equal(await state(),initial,'Browsing bosses does not mutate progress or rewards');
   await p.locator('#closePanel').click();assert(await p.locator('#panelOverlay').isHidden());
   assert.deepEqual(errors,[]);
-  console.log('PASS dungeons glass: inventory dimensions in eight viewports, eighteen selectable bosses, gated entry visible, no outer scroll, selection preserves rewards.');
+  console.log('PASS dungeons glass: inventory dimensions in eight viewports, eighteen selectable bosses, mobile picker with focus retention, gated entry visible, no outer scroll, selection preserves rewards.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

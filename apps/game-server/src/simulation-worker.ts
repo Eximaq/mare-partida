@@ -1,3 +1,4 @@
+import {tickChroniclesBattles} from './characters/chronicles-worker.js';
 import {tickKingdomWar} from './characters/kingdom-war.js';
 import {tickWeeklyBosses} from './characters/weekly-boss-worker.js';
 import {tickGodValley} from './characters/god-valley.js';
@@ -15,7 +16,7 @@ if(typeof databaseUrl!=='string'||!['solo','party'].includes(kind))throw Error('
 const shard=partition({index,count}),pool=createPool(databaseUrl,2);
 const lane=createTickLane(kind,async()=>{
  if(kind==='solo')return tickWorldBattles(pool,shard,200);
- return (await tickPartyBattles(pool,shard,150))+(await tickWeeklyBosses(pool,shard,150))
+ return (await tickChroniclesBattles(pool,shard,150))+(await tickPartyBattles(pool,shard,150))+(await tickWeeklyBosses(pool,shard,150))
    +(await tickGodValley(pool,shard,150))+(await tickDuels(pool,shard,150))+(index===0?await tickKingdomWar(pool):0);
 });
 let stopped=false,ready=false;

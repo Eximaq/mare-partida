@@ -22,12 +22,12 @@
     const armor=(target.empRemaining>0?0:(magic?(target.magicDefense??target.defense):target.defense)*(target.hakiDebuff>0?.85:1))*(1-(magic?stats.magicPen:stats.penetration))*(1-wear)*(basic&&U.selected(g)==='titan'?.8:1);
     return {multiplier,critical,armor,trueAmount,critMultiplier:final.critMultiplier};
   }
-  function afterHit(g,rt,{target,stats,basic,magic,projectile,critical,damage,offensiveDamage=damage,contactScale=1,fromClone=false,random=Math.random}){
+  function afterHit(g,rt,{target,stats,basic,magic,projectile,critical,damage,offensiveDamage=damage,contactScale=1,fromClone=false,random=Math.random,actorId=null}){
     const k=key(g),result={heal:damage*Math.max(0,(stats.lifesteal||0)-(stats.fruitLifesteal||0)),gold:0,pierce:false,notice:''};
     if(k==='fury'&&g.hp<stats.maxHP*.3)result.heal+=damage*.12;if(U.selected(g)==='immortal'&&rt.ultimate.immortal>0)result.heal+=damage*.6;
     if(basic&&k==='concussion'&&random()<.15){target.talentControl={type:'stun',remaining:1};result.notice='ATORDOADO';proc(rt,k);}
     if(basic&&k==='wear'){target.talentWear={stacks:Math.min(5,(target.talentWear?.remaining>0?target.talentWear.stacks:0)+1),remaining:5};proc(rt,k);}
-    if(k==='poison'){const prop=fromClone?'clonePoison':'talentPoison';target[prop]={power:stats.physical*.2*contactScale,remaining:4,clock:target[prop]?.clock||0};result.notice='VENENO';proc(rt,k);}
+    if(k==='poison'){const prop=fromClone?'clonePoison':'talentPoison';target[prop]={power:stats.physical*.2*contactScale,remaining:4,clock:target[prop]?.clock||0,...(target.source==='chronicles'?{ownerId:actorId}: {})};result.notice='VENENO';proc(rt,k);}
     if(magic&&k==='freeze'){target.talentSlow={percent:.25,remaining:3};proc(rt,k);}
     if(magic&&k==='echo'&&random()<.2){rt.queue.push({target,amount:offensiveDamage*.5,delay:.18,kind:'echo'});proc(rt,k);}
     if(projectile&&k==='pierce'&&random()<.3){result.pierce=true;proc(rt,k);}
@@ -53,7 +53,7 @@
     const actions=[];
     for(const m of enemies){
       for(const prop of ['talentWear','talentControl','talentSlow'])if(m[prop])m[prop].remaining=Math.max(0,m[prop].remaining-dt);
-      for(const prop of ['talentPoison','clonePoison']){const p=m[prop];if(p?.remaining>0){const active=Math.min(dt,p.remaining);p.remaining-=active;p.clock+=active;const ticks=Math.floor(p.clock+1e-9);if(ticks){p.clock-=ticks;actions.push({target:m,amount:p.power*ticks,kind:'poison'});}}}
+      for(const prop of ['talentPoison','clonePoison']){const p=m[prop];if(p?.remaining>0){const active=Math.min(dt,p.remaining);p.remaining-=active;p.clock+=active;const ticks=Math.floor(p.clock+1e-9);if(ticks){p.clock-=ticks;actions.push({target:m,amount:p.power*ticks,kind:'poison',...(m.source==='chronicles'?{ownerId:p.ownerId??null}: {})});}}}
     }
     for(const action of rt.queue)action.delay-=dt;
     actions.push(...rt.queue.filter(a=>a.delay<=0));rt.queue=rt.queue.filter(a=>a.delay>0);

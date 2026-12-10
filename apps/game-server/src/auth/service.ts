@@ -1,3 +1,5 @@
+import {readChronicles} from '../characters/chronicles.js';
+import {lockChronicles,touchChroniclesPresence} from '../characters/chronicles-store.js';
 import {canManageEconomy,readOwnReferralPurchases,readAdministrativeCommissions,recordCreatorStatus,settleReferralCommission} from '../characters/referral-commissions.js';
 import {parseReferralReport,readReferralReport} from '../characters/referral-report.js';
 import {readReferrals,registerReferral} from '../characters/referral-store.js';
@@ -9,6 +11,7 @@ import {readIncomingInvites} from '../characters/incoming-invites.js';
 import {chatEntry,chatSince} from '../characters/live-chat.js';
 import {lockWeeklyBoss} from '../characters/weekly-boss-store.js';
 import {lockGodValley,readGodValley,touchGodValleyPresence} from '../characters/god-valley.js';
+import {projectGodValleyBattle} from '../characters/god-valley-presentation.js';
 import {lockDuel,readDuel,touchDuelPresence} from '../characters/duel.js';
 import {readWeeklyBoss,touchWeeklyBossPresence} from '../characters/weekly-boss.js';
 import {readCachedEventAnnouncements} from '../characters/event-announcements.js';
@@ -16,7 +19,7 @@ import {heartbeatSocialPresence,readPrivateMessages,readSocialContacts,readSocia
 import {readSocialMail,readSocialMailCount} from '../characters/mail.js';
 import {readJournalUpdates} from '../characters/journal.js';
 import {marketAvailable,readMarket,readMarketBadge,sweepMarket,type MarketRead} from '../characters/market.js';
-import {reapExpiredTrades,readTrade,readSocialTradeCount} from '../characters/trade.js';
+import {reapExpiredTrades,readTrade,readSocialTradeBadge} from '../characters/trade.js';
 
 import {readCombatInputs} from '../characters/combat-inputs.js';
 import {readPartyMotion,touchPartyPresence} from '../characters/party.js';
@@ -432,7 +435,7 @@ export class AuthService {
       await sendChatMessage(client,id,chatSince(row.id,row.chat_login_at,ticket),input);
     });
   }
-  async readPortChatAttention(token:string,id:string,channel:Channel,messageId:string,ticket?:string){
+  async readPortChatAttention(token:string,id:string,channel:Channel|'journal',messageId:string,ticket?:string){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
       await readChatAttention(client,id,chatSince(row.id,row.chat_login_at,ticket),channel,messageId);
@@ -445,7 +448,7 @@ export class AuthService {
       if(!await hasSocial(client))throw new AuthFault(503,'social_unavailable');
       if(query.view==='badge'){
         await heartbeatSocialPresence(client,id,row.id);
-        return {...await readSocialContactBadge(client,id),...await readSocialMailCount(client,id),tradeInvites:await readSocialTradeCount(client,id),incomingInvites:await readIncomingInvites(client,id),marketPending:await marketAvailable(client)?(await readMarketBadge(client,id)).pending:0};
+        return {...await readSocialContactBadge(client,id),...await readSocialMailCount(client,id),...await readSocialTradeBadge(client,id),incomingInvites:await readIncomingInvites(client,id),marketPending:await marketAvailable(client)?(await readMarketBadge(client,id)).pending:0};
       }
       if(query.view==='contacts')return readSocialContacts(client,id,{search:query.search??''});
       if(query.view==='profile')return readSocialProfile(client,id,query.targetId!);
@@ -482,10 +485,12 @@ export class AuthService {
       await touchGodValleyPresence(client,id,row.id);
       await touchDuelPresence(client,id,row.id);
       await touchPartyPresence(client,id,row.id);
+      await touchChroniclesPresence(client,id,row.id);
       return {sessionId:row.id,accountId:row.account_id};
     });
     const frame=await this.tx(async client=>{
       await this.assertFrameAuthorization(client,token,id,authorization.sessionId,authorization.accountId);
+      const chronicles=await readChronicles(client,id,authorization.sessionId,{readOnly:true});
       const weeklyBoss=await readWeeklyBoss(client,id,authorization.sessionId,{readOnly:true});
       const godValley=await readGodValley(client,id,authorization.sessionId,{readOnly:true});
       const duel=await readDuel(client,id,authorization.sessionId,{readOnly:true});
@@ -493,7 +498,7 @@ export class AuthService {
       const world=await readWorld(client,id),battle=await readBattle(client,id),lobby=await readLobby(client,id,world);
       const timing=(await client.query("SELECT clock_timestamp() now,tick_at FROM mare_game.character_battles WHERE character_id=$1",[id])).rows[0];
       const eventAnnouncements=await readCachedEventAnnouncements(client,this.options.pool,timing?.now);
-      return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle,haki:battle?hakiView(battle):null,lobby,partyMotion,weeklyBoss,godValley,duel,eventAnnouncements};
+      return {protocol:2,characterId:id,version:state.version,serverNow:(timing?.now??new Date()).toISOString(),simulationAgeMs:timing?Math.max(0,timing.now.getTime()-timing.tick_at.getTime()):null,world,battle:projectGodValleyBattle(battle,id,godValley),haki:battle?hakiView(battle):null,lobby,partyMotion,chronicles,weeklyBoss,godValley,duel,eventAnnouncements};
     },true);
     // This query must be outside the repeatable-read transaction: logout or an
     // auth-epoch change during a slow projection invalidates its response.
@@ -505,6 +510,7 @@ export class AuthService {
     });
     return frame;
   }
+  async chronicles(token:string,id:string){return this.withSession(token,'play',async(client,row)=>{await this.owned(client,row.account_id,id);return readChronicles(client,id,row.id);});}
   async kingdomWar(token:string,id:string){
     return this.withSession(token,'play',async(client,row)=>{
       await this.owned(client,row.account_id,id);
@@ -533,7 +539,8 @@ export class AuthService {
       await this.owned(client, row.account_id, id,true);
       await settleTerritoryProduction(client,id);
       const state = await readCharacterState(client, id);
-      await lockParty(client,id);await lockWeeklyBoss(client,id);
+      await lockParty(client,id);await lockWeeklyBoss(client,id);await lockChronicles(client,id);
+      const chronicles=await readChronicles(client,id,row.id);
       const weeklyBoss=await readWeeklyBoss(client,id,row.id);
       const godValley=await readGodValley(client,id,row.id);
       const duel=await readDuel(client,id,row.id);
@@ -559,7 +566,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, weeklyBoss, godValley, duel, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle, world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, chronicles, weeklyBoss, godValley, duel, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle:projectGodValleyBattle(battle,id,godValley), world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(

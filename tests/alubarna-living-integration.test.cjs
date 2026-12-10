@@ -1,5 +1,5 @@
 'use strict';
-const installGamePvp=require('./helpers/game-pvp-context.cjs');
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
@@ -60,7 +60,7 @@ test('both browser entries load the living renderer after its dependencies and p
   }
   // Evaluate the build's literal module lists without running destructive dist setup.
   const python=spawnSync('python',['-c',
-    'import ast,json,sys\nt=ast.parse(open(sys.argv[1],encoding="utf-8").read()); out=[]\nfor n in t.body:\n if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=="web_files" for x in n.targets): out=ast.literal_eval(n.value)\n elif isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id=="web_files": out+=ast.literal_eval(n.value)\nprint(json.dumps(out))',
+    'import ast,json,sys\nt=ast.parse(open(sys.argv[1],encoding="utf-8").read()); out=[]\nfor n in t.body:\n if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=="web_files" for x in n.targets): out=ast.literal_eval(n.value)\n elif isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id=="web_files": out+=[v.value for v in n.value.elts if isinstance(v,ast.Constant)]\nprint(json.dumps(out))',
     path.join(root,'tools/build_pages.py')],{encoding:'utf8'});
   assert.equal(python.status,0,python.stderr);
   const published=JSON.parse(python.stdout);for(const file of scripts)assert(published.includes(file),'Pages must copy '+file);
@@ -75,7 +75,7 @@ function gameFunction(name){
   assert(end>=0,'game function '+name+' has a complete body');
   return tail.slice(0,end+4).trim();
 }
-function invoke(name,scope,args=[]){installGamePvp(scope);return vm.runInNewContext('('+gameFunction(name)+')',scope,{filename:'game.js:'+name})(...args);}
+function invoke(name,scope,args=[]){installGameRender(scope);return vm.runInNewContext('('+gameFunction(name)+')',scope,{filename:'game.js:'+name})(...args);}
 function fixture(id){
   require('../world-system.js');
   const trace=[],ctx={save(){},restore(){},fillRect(){},drawImage(){}},camera={x:50,y:60,begin(){}};
@@ -89,11 +89,11 @@ function fixture(id){
     game:{level:100},session:{respawn:0},scene:'audit',activeMap:()=>({id}),mapKey:()=>id,ambientReduced:()=>true,
     MareAlubarnaLiving:living,MareMapExports:{get:()=>({}),ground(){trace.push(['old-ground']);},prepare(){trace.push(['old-prepare']);return {complete:true,naturalWidth:1448};}},
     MareWorldDepth:{regions:()=>[],state:()=> 'ready',draw:no,silhouette(){trace.push(['old-silhouette']);}},
-    MareAlubarnaCity:{state:()=> 'ready'},MareAlubarna:{worlds:{}},MareLateArchipelago:off,MareEniesLobby:off,MareSkypiea:off,
+    MareAlubarnaCity:{state:()=> 'ready'},MareAlubarna:{worlds:{}},MareLateArchipelago:off,MareEniesLobby:off,MareSkypiea:off,MareChroniclesWorld:require('../chronicles-world.js'),
     zones:Object.fromEntries(specs.map(([key,min])=>[key,{min}])),MareWorld:{sortDepth:globalThis.MareWorld.sortDepth,occluded:()=>true},
     combatVisualHeight:()=>96,combatActorHeight:()=>96,hoyaActive:()=>false,dungeonRun:null,ONLINE_GAME:null,
     drawHeroLayer(){trace.push(['hero']);},drawLobbyHarborSilhouette(renderer,regions){trace.push(['silhouette',renderer===living,regions.length]);},
-    playerMapHudBox:()=>({nameY:0}),getDerived:()=>({maxHP:100,maxEnergy:100}),MareMapPlayerHud:{draw:no},mapPlayerIdentity:no,crewIdentity:null,
+    playerMapHudBox:()=>({nameY:0}),getDerived:()=>({maxHP:100,maxEnergy:100}),MareMapPlayerHud:{draw:no,beginFrame:no,flush:no},livingWorld:{conditions:()=>null,actors:()=>[],ground:no,lighting:no,foreground:no},mapPlayerIdentity:no,crewIdentity:null,
     sharedLobbyPlayers:()=>[],drawBackground:no,drawMapTravelMarkers:no,drawHuntWarnings:no,drawTalentFields:no,
     drawCombatVfx:no,drawEntityLayer:no,drawDungeonChestLabel:no,drawRankB:no,drawExpansion:no,drawJiki:no,drawForegroundLayer:no,
     ambientWeather:{draw:no},npcs:[]};

@@ -78,10 +78,22 @@ python tools/build_pages.py
 
 ## Rollout
 
-A numeração 0120 sucede as migrações publicadas 0117 (janelas extras), 0118 (armazém) e 0119 (minigames de profissão). Não renumerar nem reescrever essas migrações existentes.
+A migração `0120_manual_duels.sql` foi publicada na branch de Duelo antes da integração com a main. A main também publicou `0120_xp_boost_nontrade.sql`. O planejador de migrações reconhece exclusivamente esses dois arquivos e seus checksums originais: cada banco aplica somente o que ainda falta. Não renumerar, editar SQL histórico nem apagar recibos para resolver a colisão numérica. Os testes cobrem atualização nos dois sentidos, idempotência e rejeição de históricos adulterados ou incompletos.
 
-O pacote do servidor precisa incluir `duel-combat.cjs` e seus consumidores já existentes. Em uma atualização autorizada do servidor, aplicar as migrações pelo fluxo normal, conferir as permissões do usuário de runtime e iniciar a versão que executa `tickDuels`. A migração não reescreve saves nem concede saldo; o histórico aplicado torna a reaplicação do conjunto de migrações idempotente.
+O pacote do servidor precisa incluir `duel-combat.cjs`, `coliseu-ai.cjs` e seus consumidores já existentes. Em uma atualização autorizada do servidor, aplicar as migrações pelo fluxo normal, conferir as permissões do usuário de runtime e iniciar a versão que executa `tickDuels`. A migração não reescreve saves nem concede saldo; o histórico aplicado torna a reaplicação do conjunto de migrações idempotente. A integração preserva as reservas de Crônicas: convite, aceitação, entrada por party e preparação revalidam a exclusão mútua entre atividades.
 
 GitHub Pages publica apenas o cliente estático. Merge ou deploy de Pages não comprovam atualização do servidor remoto ou aplicação da migração. O cliente pode ser publicado antes do backend: com a API antiga, o convite permanece indisponível e o modal explica que o servidor ainda não disponibiliza duelos. Nesta tarefa, o backend e a migração são entregues no repositório e aguardam o pull e o rollout operacional do usuário. A publicação de Pages autorizada não exige acesso à VPS nem altera seu banco de produção.
 
 Para um rollback de runtime, encerrar ou drenar salas ativas com a versão que conhece duelo antes de retirar seu worker. Não remover as tabelas ou os recibos de consumo, nem restaurar estoques a partir dos snapshots privados.
+
+## Movimento livre e projeção limitada
+
+No Duelo manual, a locomoção aceita pelo servidor continua durante a preparação e a recuperação de ataques básicos, de classe e de fruta. Redirecionar o personagem preserva o ataque já autorizado, o alvo, os projéteis e as recargas. Não há ataque automático; alcance, colisões, custos e impactos continuam sendo resolvidos pelo motor. Atordoamento, raiz, congelamento e deslocamentos comandados por habilidades conservam suas regras.
+
+O cliente guarda somente a intenção mais recente de `world.move` ou `world.stop` enquanto aguarda outro comando. Ao receber a confirmação, a sessão cria um novo `requestId` com a versão confirmada. Ataques não entram nessa fila. A fila é vinculada ao modo, ao personagem e à sala; troca de contexto, fase inativa, morte, perda de controle, indisponibilidade ou aba oculta descartam a intenção. O mesmo mecanismo atende uma participação ativa em God Valley, preservando seus comandos de alvo e combate automático. As setas, cliques e toque usam os controles existentes; WASD permanece desativado.
+
+`duel-combat.motion` publica somente a polilinha aceita pela navegação e a velocidade efetiva, incluindo lentidões e bônus de fruta. A autorização visual dura no máximo 500 ms a partir do último tick da sala, limitada também pelo fim do duelo e por mudanças conhecidas de movimento. Ler novamente um estado antigo não renova esse prazo. `worldFor` amostra uma cópia da rota até o horário da leitura e entrega o restante; a persistência e `readWorld` não deslocam novamente a mesma fração nem alteram o ator autoritativo.
+
+A chegada normal permite ao renderizador caminhar até a última posição observada. Parada explícita, controle, morte e fase inativa não autorizam extrapolação. Dashes, empurrões aplicados e teletransportes recebem uma marca de descontinuidade visual que dura até o próximo avanço real da sala, inclusive quando a habilidade acaba dentro do mesmo lote de subpassos.
+
+As regressões estão em `tests/duel-movement-client.test.cjs` e `tests/duel-motion.test.cjs`: executam a sessão real, a projeção TypeScript, a leitura de mundo e o renderizador de caminhada. `tests/duel-game-browser.cjs` também verifica entrada de movimento durante um ataque pendente, caminhada renderizada e parada ao soltar a seta; sua execução requer Chromium.

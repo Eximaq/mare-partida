@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as temp:
         'files_unchanged': all((root / name).read_bytes() == data for name, data in assets.items()),
     }))
 `;
-    const result = spawnSync('python3', ['-c', program, forceExtraFiles ? 'extras' : 'normal'], {
+    const result = spawnSync(process.platform==='win32'?'python':'python3', ['-c', program, forceExtraFiles ? 'extras' : 'normal'], {
       cwd: path.join(__dirname, '..'), encoding: 'utf8',
     });
     assert.equal(result.status, 0, result.stderr);

@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),zlib=require('node:zlib');
 const ROOT=path.resolve(process.env.HD_PUBLISHED_ROOT||path.join(__dirname,'..')),from=f=>require(path.join(ROOT,f));
-global.MareHDPosition=from('hd-position.js');const{make,cv}=from('tests/rework-integration-support.cjs');
+global.MareHDPosition=from('hd-position.js');const{make,cv}=require('./rework-integration-support.cjs');
 for(const name of ['player-rework-hair-anatomy-hd.js','player-rework-skin-hd.js','player-rework-sword0-checkpoint.js','player-rework-female-head-palette-data.js','player-rework-female-head-materials.js','player-rework-female-hair-parts-hd.js','player-rework-female-shared-appearance-hd.js','player-rework-female-base-garment-hd.js','player-rework-female-body-skin-hd.js','player-rework-female-atomic-north-hd.js','player-rework-female-atomic-weapon-hd.js','player-rework-female-signed-garment-hd.js','player-rework-female-shared-base-hd.js'])from(name);
-const world=from('paper-doll-96-lobby.js'),weapons=from('tools/paper-doll-96-v3/weapons.json'),loader=from('tools/rework-hd-test-loader.cjs').create(ROOT);
+const world=from('paper-doll-96-lobby.js'),weapons=from('tools/paper-doll-96-v3/weapons.json'),loader=require('../tools/rework-hd-test-loader.cjs').create(ROOT);
 const read=f=>{const p=[path.join(ROOT,f),path.join(ROOT,'dist',f)].find(p=>fs.existsSync(p)||fs.existsSync(p+'.gz'));if(!p)throw Error('Missing '+f);return JSON.parse(fs.existsSync(p)?fs.readFileSync(p):zlib.gunzipSync(fs.readFileSync(p+'.gz')));};
 test('North boot148 encloses the drawn calf and heel while preserving the exposed shin and shared body',async()=>{
  const api=make({fetchJSON:async f=>read(f),loadImage:p=>fs.existsSync(path.join(ROOT,'dist',p))&&!fs.existsSync(path.join(ROOT,p))?cv.loadImage(path.join(ROOT,'dist',p)):loader(p)});

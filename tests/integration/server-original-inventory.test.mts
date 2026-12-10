@@ -164,6 +164,51 @@ test("warehouse round trips complete locked, bound and stacked instances across 
       [request.requestId])).rows[0].n, 1);
   }));
 
+test("warehouse batch deposit is atomic, preserves full instances and replays exactly once", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body("items.initialize"))).status, 200);
+    const first = {...gear(), locked:true, plus:6, potential:91, binding:"character", boundToCharacter:f.c.id};
+    const stack = {id:randomUUID(),def:defs.findIndex(d=>d.kind==='pearl-box'),level:1,plus:0,locked:false,qty:42,obtainedAt:1,binding:'character',boundToCharacter:f.c.id};
+    const left = gear();
+    await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[f.c.id,JSON.stringify([first,stack,left])]);
+    const before=await f.read();
+    const request=f.body('items.store',{itemIds:[first.id,stack.id]},1);
+    assert.equal((await f.send(request,f.b.token)).status,404);
+    for(const payload of [{itemIds:[first.id,first.id]},{itemIds:[]},{itemIds:[first.id],itemId:first.id},{itemIds:[first.id],quantity:1}])
+      assert.equal((await f.send(f.body('items.store',payload,1))).status,400);
+    assert.deepEqual(await f.send(f.body('items.store',{itemIds:[first.id,randomUUID()]},1)),{status:404,body:{error:'item_not_found'}});
+    assert.deepEqual((await f.read()).originalInventory,before.originalInventory);
+    const [accepted,replayed]=await Promise.all([f.send(request),f.send(request)]);
+    assert.equal(accepted.status,200,JSON.stringify(accepted.body));assert.deepEqual(replayed,accepted);
+    const view=await f.read();
+    assert.deepEqual(view.originalInventory.inventory,[left]);assert.deepEqual(view.originalInventory.warehouse,[first,stack]);
+    assert.equal(view.state.version,2);assert.equal(view.state.gold,before.state.gold);
+    const login=await f.service.login('original-inventory@example.invalid','fixture');
+    assert.deepEqual((await f.service.onlineState(login.token,f.c.id)).originalInventory.warehouse,[first,stack]);
+    assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.game_inventory_events WHERE request_id=$1',[request.requestId])).rows[0].n,1);
+  }));
+
+test("warehouse batch capacity and late persistence failure leave every source item untouched", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body('items.initialize'))).status,200);
+    const inventory=[gear(),gear()],warehouse=Array.from({length:299},()=>gear());
+    await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb,warehouse=$3::jsonb WHERE character_id=$1',[f.c.id,JSON.stringify(inventory),JSON.stringify(warehouse)]);
+    const request=f.body('items.store',{itemIds:inventory.map(item=>item.id)},1),before=await f.read();
+    assert.deepEqual(await f.send(request),{status:409,body:{error:'warehouse_full'}});
+    assert.deepEqual((await f.read()).originalInventory,before.originalInventory);
+    await f.pool.query("UPDATE mare_game.game_inventory SET warehouse='[]'::jsonb WHERE character_id=$1",[f.c.id]);
+    const empty=await f.read();
+    await f.pool.query(`CREATE FUNCTION mare_game.fail_warehouse_batch_fixture() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'isolated warehouse batch rollback'; END $$;
+      CREATE TRIGGER fail_warehouse_batch_fixture BEFORE INSERT ON mare_game.game_inventory_events
+      FOR EACH ROW EXECUTE FUNCTION mare_game.fail_warehouse_batch_fixture()`);
+    assert.equal((await f.send(request)).status,503);
+    const failed=await f.read();assert.deepEqual([failed.state,failed.originalInventory],[empty.state,empty.originalInventory]);
+    assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.character_commands WHERE request_id=$1',[request.requestId])).rows[0].n,0);
+    await f.pool.query('DROP TRIGGER fail_warehouse_batch_fixture ON mare_game.game_inventory_events');
+    assert.equal((await f.send(request)).status,200);assert.deepEqual((await f.read()).originalInventory.warehouse,inventory);
+  }));
+
 test("warehouse and backpack enforce their independent 300 and 250 slot boundaries without partial moves", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
@@ -334,7 +379,39 @@ test("fresh original starter kit is granted exactly once and purchase replay can
       );
   }));
 
-test("Utilities sells potions away from the merchant and Mana keeps the shared three-second cooldown", async () =>
+test("the merchant buys 9999 of each potion atomically and replays without a second debit or stock grant", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body("items.initialize"))).status, 200);
+    await f.pool.query("UPDATE mare_game.character_progression SET gold=700000 WHERE character_id=$1", [f.c.id]);
+    const health=f.body("potions.buy", {kind:"health",quantity:9999}, 1);
+    const responses=await Promise.all([f.send(health),f.send(health)]);
+    assert.equal(responses[0].status,200);
+    assert.deepEqual(responses[1],responses[0]);
+    let current=await f.read();
+    assert.equal(current.state.gold,"350035");
+    assert.equal(current.originalInventory.potions,10003);
+    assert.equal(current.originalInventory.manaPotions,0);
+    const mana=f.body("potions.buy",{kind:"mana",quantity:9999},2);
+    assert.equal((await f.send(mana)).status,200);
+    current=await f.read();
+    assert.equal(current.state.gold,"70");
+    assert.equal(current.originalInventory.manaPotions,9999);
+    assert.equal((await f.send(f.body("potions.buy",{kind:"health",quantity:10000},3))).status,400);
+    assert.deepEqual(await f.send(f.body("potions.buy",{kind:"mana",quantity:9999},3)),{
+      status:409,body:{error:"gold_insufficient"},
+    });
+    const unchanged=await f.read();
+    assert.equal(unchanged.state.gold,"70");
+    assert.equal(unchanged.originalInventory.potions,10003);
+    assert.equal(unchanged.originalInventory.manaPotions,9999);
+    const events=await f.pool.query("SELECT gold_delta,outcome FROM mare_game.game_inventory_events WHERE character_id=$1 AND action='potions.buy' ORDER BY version_before",[f.c.id]);
+    assert.equal(events.rowCount,2);
+    assert.deepEqual(events.rows.map((row:any)=>[String(row.gold_delta),row.outcome.quantity,row.outcome.unitPrice]),[
+      ["-349965",9999,35],["-349965",9999,35],
+    ]);
+  }));
+
+test("Utilities sells potions away from the merchant and Mana keeps the shared nine-second cooldown", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
     const purchase = f.body("potions.buy", {kind: "mana", quantity: 2}, 1);
@@ -459,7 +536,7 @@ test("automatic potions spend server stock once and share the manual cooldown", 
     assert.equal(view.originalInventory.manaPotions,2);
     const [row]=(await f.pool.query("SELECT tick_at,simulation FROM mare_game.character_battles WHERE character_id=$1",[f.c.id])).rows;
     const remaining=row.simulation.potionReadyAt-row.tick_at.getTime();
-    assert(remaining>=2000&&remaining<=3000,"elapsed worker substeps reduce the remaining cooldown");
+    assert(remaining>=8000&&remaining<=9000,"elapsed worker substeps reduce the remaining cooldown");
     assert.deepEqual(await f.send(f.body("potions.use",{kind:"mana"},view.state.version)),{status:409,body:{error:"potion_cooldown"}});
     view=await tick(true);
     assert.equal(view.originalInventory.potions,3);
@@ -868,6 +945,42 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
     );
   }));
 
+test("equipment level is checked against persisted progression and a rejected equip preserves the inventory", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body("items.initialize"))).status,200);
+    const higher={...gear(0),level:2},equal=gear(8);
+    await f.pool.query("UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1",[f.c.id,JSON.stringify([higher,equal])]);
+    const before=await f.read();
+    assert.deepEqual(await f.send(f.body('items.equip',{itemId:higher.id},1)),
+      {status:409,body:{error:'item_level_required'}});
+    const denied=await f.read();
+    assert.deepEqual([denied.state,denied.originalInventory],[before.state,before.originalInventory]);
+    assert.equal((await f.send(f.body('items.equip',{itemId:equal.id},1))).status,200);
+    await f.pool.query('UPDATE mare_game.character_progression SET level=2 WHERE character_id=$1',[f.c.id]);
+    assert.equal((await f.send(f.body('items.equip',{itemId:higher.id},2))).status,200);
+    const equipped=await f.read();
+    assert.equal(equipped.originalInventory.equipment.weapon.id,higher.id);
+    assert.equal(equipped.originalInventory.equipment.boots.id,equal.id);
+  }));
+
+test("batch sale accepts fifty records including whole stacks and rejects fifty-one atomically", async () =>
+  fixture(async (f) => {
+    assert.equal((await f.send(f.body('items.initialize'))).status,200);
+    const book={id:randomUUID(),def:defs.findIndex(d=>d.kind==='haki-book'),level:1,plus:0,locked:false,obtainedAt:1,qty:80};
+    const stock=[book,...Array.from({length:50},()=>gear())];
+    await f.pool.query('UPDATE mare_game.game_inventory SET inventory=$2::jsonb WHERE character_id=$1',[f.c.id,JSON.stringify(stock)]);
+    const before=await f.read(),items=stock.map(item=>({itemId:item.id,quantity:'qty' in item?item.qty:1,unitPrice:21}));
+    assert.deepEqual(await f.send(f.body('items.sell-batch',{items},1)),
+      {status:409,body:{error:'inventory_sale_limit'}});
+    const denied=await f.read();
+    assert.deepEqual([denied.state,denied.originalInventory],[before.state,before.originalInventory]);
+    assert.equal((await f.send(f.body('items.sell-batch',{items:items.slice(0,50)},1))).status,200);
+    const sold=await f.read();
+    assert.equal(sold.originalInventory.inventory.length,1);
+    assert.equal(sold.originalInventory.inventory[0].id,stock[50]!.id);
+    assert.equal(BigInt(sold.state.gold)-BigInt(before.state.gold),2709n);
+  }));
+
 test("a full original bag permits a swap, rejects unequip and enforces class compatibility", async () =>
   fixture(async (f) => {
     assert.equal((await f.send(f.body("items.initialize"))).status, 200);
@@ -1078,3 +1191,19 @@ test("repair quote is authoritative and concurrent replay charges the wallet onl
     assert.deepEqual(after.originalInventory.inventory[0],bag);
     assert.equal(after.originalInventory.materials,start.materials);
   }));
+
+test('manual stacks are server-owned, atomic and replay-safe',async()=>fixture(async f=>{
+ const setup=await f.send(f.body('items.initialize'));assert.equal(setup.status,200);
+ const item={id:randomUUID(),def:defs.findIndex((d:any)=>d.kind==='haki-book'),level:1,plus:0,locked:false,qty:9,obtainedAt:1};
+ assert.ok(item.def>=0);
+ await f.pool.query('UPDATE mare_game.game_inventory SET inventory=inventory || $2::jsonb WHERE character_id=$1',[f.c.id,JSON.stringify([item])]);
+ const read=async()=> (await f.read()).originalInventory.inventory.filter((x:any)=>x.def===item.def);
+ const split=f.body('items.split',{itemId:item.id,quantity:4},(await f.read()).state.version);
+ for(let i=0;i<2;i++){const result=await f.send(split);assert.equal(result.status,200,JSON.stringify(result.body).slice(0,100));}
+ const parts=await read();assert.deepEqual(parts.map((x:any)=>x.qty),[5,4]);
+ const v=(await f.read()).state.version;
+ assert.equal((await f.send(f.body('items.split',{itemId:item.id,quantity:5},v))).status,409);
+ assert.deepEqual(await read(),parts);
+ assert.equal((await f.send(f.body('items.merge',{itemId:parts[1].id},v))).status,200);
+ assert.deepEqual((await read()).map((x:any)=>[x.id,x.qty]),[[item.id,9]]);
+}));

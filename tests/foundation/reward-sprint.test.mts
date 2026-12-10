@@ -18,17 +18,31 @@ test('Zoan ranks and map fragment rolls use the official boundaries',()=>{
  assert.equal(A.zoanBasicMultiplier(zoan,false),1);
  const world=(level:number)=>({source:'world',level});
  const roll=(level:number,n:number)=>F.rollMapFragment(world(level),()=>n);
- assert.equal(F.rollMapFragment(world(39),()=>assert.fail('Monstro inelegível não rola')),null);
+ assert.equal(F.rollMapFragment(world(0),()=>assert.fail('Monstro inelegível não rola')),null);
  assert.equal(F.rollMapFragment({source:'boss-dungeon',level:180},()=>assert.fail('Masmorra não rola loot de caçada')),null);
  for(const level of [40,99,100]){
   assert.equal(roll(level,0),'D');
   assert.equal(roll(level,.003-Number.EPSILON),'D');
  }
- assert.equal(roll(40,.003),null);
- assert.equal(roll(99,.003),null);
+ assert.equal(roll(40,.003),'E');
+ assert.equal(roll(99,.003),'E');
  assert.equal(roll(100,.003),'C');
  assert.equal(roll(100,.0045-Number.EPSILON),'C');
- assert.equal(roll(100,.0045),null);
+ assert.equal(roll(100,.0045),'E');
+});
+
+test('Rank E fragments drop from the first world map while higher rank odds stay unchanged',()=>{
+ const roll=(level:number,n:number,multiplier=1)=>F.rollMapFragment({source:'world',level},()=>n,multiplier);
+ for(const level of [1,5,39]){
+  assert.equal(roll(level,0),'E');assert.equal(roll(level,.005-Number.EPSILON),'E');
+  assert.equal(roll(level,.005),null);assert.equal(roll(level,.01-Number.EPSILON,2),'E');
+  assert.equal(roll(level,.01,2),null);
+ }
+ for(const [level,boundary] of [[40,.008],[99,.008],[100,.0095],[180,.0095]] as const){
+  assert.equal(roll(level,boundary-Number.EPSILON),'E');assert.equal(roll(level,boundary),null);
+ }
+ for(const source of ['boss-dungeon','prison','weekly-boss','pvp',undefined])
+  assert.equal(F.rollMapFragment({source,level:180},()=>assert.fail('Non-world kills cannot roll map fragments')),null);
 });
 
 test('weekly boss retains separate B and Haki chances at their exact boundaries',()=>{
@@ -48,7 +62,10 @@ test('one tradable Rank C goes to the existing Correio with a full bag',async()=
  const equipment=Object.fromEntries(originalSlotSchema.options.map(slot=>[slot,null]));
  const client={query:async(sql:string,args:unknown[]=[]):Promise<{rows:unknown[];rowCount?:number}>=>{
   if(sql.includes('SELECT i.inventory'))return {rows:[{inventory:stock,equipment,materials:0,potions:0,forge_seq:0,forge_history:[]}]};
-  if(sql.includes('SELECT class_id,faction_id'))return {rows:[{class_id:'sword',faction_id:'pirate'}]};
+  if(sql==='SELECT c.class_id,c.faction_id,p.preferences FROM mare_game.characters c LEFT JOIN mare_game.character_profile p ON p.character_id=c.id WHERE c.id=$1'){
+   assert.deepEqual(args,[id]);
+   return {rows:[{class_id:'sword',faction_id:'pirate',preferences:{}}]};
+  }
   if(sql.includes('to_regprocedure'))return {rows:[{present:false}]};
   if(sql.includes("to_regclass('mare_game.kingdom_war_grants')"))return {rows:[{present:false}]};
   if(sql.includes('false drop, false vip'))return {rows:[{xp:0,drop:false,vip:false}]};

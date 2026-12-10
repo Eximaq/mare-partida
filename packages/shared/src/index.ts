@@ -35,3 +35,5 @@ export * from './schemas/coliseu.js';
 export * from './schemas/duel.js';
 export * from './schemas/daily-login.js';
 export * from './schemas/profession-daily.js';
+
+export * from './schemas/chronicles.js';

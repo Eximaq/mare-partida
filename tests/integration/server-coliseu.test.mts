@@ -15,7 +15,13 @@ async function actor(f:any,factionId='pirate'){
  const login=await f.service.login(randomUUID()+'@example.invalid','fixture');
  const character=await f.service.createCharacter(login.token,{name:'Coliseu '+randomUUID().slice(0,8),classId:'sword',factionId});
  const lease=await f.service.acquireControl(login.token,character.id);
- const command=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await f.service.characterState(login.token,character.id)).version,action,payload,control:{epoch:lease.epoch,token:lease.token}});
+ const command=async(action:string,payload:any={})=>{
+  if(action==='coliseu.execute'&&payload.op==='challenge'&&!payload.hallId){
+   const view=await f.service.coliseu(login.token,character.id);
+   payload={...payload,hallId:view.hall.id,opponentId:view.opponents[0]?.id??randomUUID()};
+  }
+  return {requestId:randomUUID(),expectedVersion:(await f.service.characterState(login.token,character.id)).version,action,payload,control:{epoch:lease.epoch,token:lease.token}};
+ };
  const send=(input:any)=>f.service.command(login.token,character.id,input);
  for(const action of ['items.initialize','world.initialize','battle.start'])await send(await command(action));
  return {id:character.id,token:login.token,command,send};

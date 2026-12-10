@@ -1,0 +1,45 @@
+{
+  "oldWorldRulesHash": "6101ad3f21b66e11a5240d321dbe23502fccf46375c0422d0e80c88477393958",
+  "newWorldRulesHash": "297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a",
+  "engineUnchanged": true,
+  "before": {
+    "kills": 7,
+    "xpPerMinute": 98,
+    "deaths": 0,
+    "healthPotions": 0,
+    "meanHpPercent": 87.67080891508532,
+    "basicAttempts": 121,
+    "skills": [
+      0,
+      10
+    ],
+    "travelDistance": 9447.141526553782,
+    "combatTtk": 12.72857142857143,
+    "final": {
+      "x": 546.035066485792,
+      "y": 964.9987734729566,
+      "auto": true,
+      "aliveMobs": 10
+    }
+  },
+  "after": {
+    "kills": 18,
+    "xpPerMinute": 252,
+    "deaths": 0,
+    "healthPotions": 0,
+    "meanHpPercent": 70.8091349865187,
+    "basicAttempts": 308,
+    "skills": [
+      11,
+      23
+    ],
+    "travelDistance": 21031.725350992656,
+    "combatTtk": 12.161111111111108,
+    "final": {
+      "x": 2231.595524797178,
+      "y": 1266.3508341135475,
+      "auto": true,
+      "aliveMobs": 9
+    }
+  }
+}

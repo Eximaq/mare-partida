@@ -10,6 +10,8 @@ on:
       - 'character-hud.js'
       - 'honors-hd.css'
       - 'hud-glass.css'
+      - 'hud-context-help.*'
+      - 'tests/hud-context-help-browser.cjs'
       - 'tests/progression-glass-browser.cjs'
       - 'tests/collection-glass-browser.cjs'
       - 'talent-ui.js'
@@ -23,6 +25,8 @@ on:
       - 'tools/build_pages.py'
       - 'tests/*honors*'
       - 'tests/*hierarchy*'
+      - 'tests/character-quick-menu.test.cjs'
+      - 'tests/ui-shortcut-toggle.test.cjs'
       - '.github/workflows/honors-hd.yml'
   workflow_dispatch:
 permissions:
@@ -58,11 +62,12 @@ jobs:
           mkdir -p "$MARE_QA_DIR"
       - name: Regras, componentes e pacote estático
         run: |
-          node --test tests/honors-hd.test.cjs tests/hierarchy.test.cjs tests/character-hud-hierarchy.test.cjs tests/achievements-ultimates.test.cjs tests/talent-system.test.cjs tests/notification-system.test.cjs tests/character-quick-menu.test.cjs tests/current-player-sprites.test.cjs tests/current-player-release.test.cjs
+          node --test tests/honors-hd.test.cjs tests/hierarchy.test.cjs tests/character-hud-hierarchy.test.cjs tests/achievements-ultimates.test.cjs tests/talent-system.test.cjs tests/notification-system.test.cjs tests/character-quick-menu.test.cjs tests/ui-shortcut-toggle.test.cjs tests/current-player-sprites.test.cjs tests/current-player-release.test.cjs
           python tests/test_hierarchy.py
           python tools/build_pages.py --renderer-fixture
       - name: Navegador e serviço temporário
         run: |
+          node tests/hud-context-help-browser.cjs
           python tests/run_honors_hd_browser.py tests/achievements-online-browser.cjs --offline
           python tests/run_honors_hd_browser.py tests/hierarchy-online-browser.cjs --dist --offline
           python tests/run_honors_hd_browser.py tests/fruit-online-browser.cjs --dist --offline

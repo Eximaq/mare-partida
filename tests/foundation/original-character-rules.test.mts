@@ -7,7 +7,8 @@ const characters=require('../../character-system.js');
 test('shared catalog keeps seven classes and four factions with the approved skill cooldowns',()=>{
   const rules=require('../../character-catalog.js');
   const catalog=rules.create({characters});
-  assert.equal(createHash('sha256').update(JSON.stringify(catalog)).digest('hex'),'629ad422dbd362e6451947bf1f17f5189a931637930f3b3fe539dfb33f9f4dcd');
+  // Skill descriptions expose the distinct PvE and PvP behavior of this balance.
+  assert.equal(createHash('sha256').update(JSON.stringify(catalog)).digest('hex'),'749f29ae3c610115a6b530cc3bd7b4ef1fe97ab504b104ab8e26756deebf8e9e');
   assert.equal(Object.keys(catalog.classes).length,7);assert.equal(Object.keys(catalog.factions).length,4);
   assert.deepEqual(catalog.classes.cyborg.skills.map((skill:{cd:number})=>skill.cd),[10,13]);
   assert.deepEqual(catalog.classes.strategist.skills.map((skill:{cd:number})=>skill.cd),[6,11]);

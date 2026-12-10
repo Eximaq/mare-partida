@@ -21,7 +21,9 @@
 !bounty-system.js
 !character-catalog.js
 !attribute-rules.js
+!combat-balance.js
 !inventory-batch.js
+!loot-automation.js
 !character-system.js
 !item-catalog.js
 !reward-items.js
@@ -122,6 +124,7 @@
 !kingdom-war-navigation.cjs
 !coliseu-rules.js
 !coliseu-combat.cjs
+!coliseu-ai.cjs
 !duel-combat.cjs
 !dressrosa-colosseum-map-data.js
 !hunt-system.js
@@ -148,6 +151,7 @@
 !fruit-runtime.cjs
 !fruit-visuals.cjs
 !fruit-lower-visuals.cjs
+!projectile-visuals.cjs
 !fruit-lower-runtime.cjs
 !fruit-summon-runtime.cjs
 
@@ -180,6 +184,10 @@
 !weekly-admirals.js
 !weekly-boss-rules.cjs
 !weekly-boss-battle.cjs
+!chronicles-rules.cjs
+!chronicles-rules.js
+!chronicles-battle.cjs
+!chronicles-world.js
 
 !paramecia-rework-data.js
 !paramecia-rework-manifest.js

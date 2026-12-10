@@ -131,6 +131,126 @@
     };
   }
 
+ function onlineKind(event,classId){
+  const {data}=root.MareCombatVfx;
+  const skill=data.classSkills?.[classId]?.[event.skillIndex??event.index];
+  if(skill&&data.effects[skill]?.flightOnly)return skill;
+  return data.flightEnds[event.kind]?event.kind:data.classHits[classId];
+ }
+ function onlineFlight(p,target){
+  const {data}=root.MareCombatVfx;
+  return p.mode==='beam'?data.cyborgBeamWarmup:
+   Math.max(.12,Math.min(.85,Math.hypot(target.x-p.origin.x,target.y-p.origin.y)/data.projectileSpeed));
+ }
+ function setOnlineFlight(p,target,elapsed,duration){
+  const dx=target.x-p.origin.x,dy=target.y-p.origin.y,ratio=p.mode==='beam'?1:Math.min(1,elapsed/duration);
+  p.x=p.origin.x+dx*ratio;p.y=p.origin.y+dy*ratio;p.angle=Math.atan2(dy,dx);
+  p.elapsed=elapsed*1000;
+ }
+ function stepOnlineProjectile(p,dt,target){
+  const {data,step,finishImpact}=root.MareCombatVfx;
+  if(p.phase==='impact'){step(p,dt);return;}
+  if(p.phase==='done')return;
+  p.age+=dt;
+  const duration=p.onlineFlight??=onlineFlight(p,target);
+  setOnlineFlight(p,target,p.age,duration);
+  if(p.age<duration)return;
+  if(p.onlineOutcome==='damage')finishImpact(p,target);
+  else if(p.onlineOutcome==='miss'||p.age>=data.maxFlight)p.phase='done';
+  else p.phase='waiting';
+ }
+ function sameOnlineStrike(launch,hit){
+  if(Number.isInteger(launch.attackSeq)&&Number.isInteger(hit.attackSeq))return launch.attackSeq===hit.attackSeq;
+  return (launch.source==='basic'||launch.source==='class')&&launch.source===hit.source&&
+   (launch.skillIndex??launch.index)===(hit.skillIndex??hit.index);
+ }
+ // Merge once per received snapshot, before sequence-based consumption. The
+ // separate bounded history recovers area releases evicted by their own hits.
+ function battlePresentationEvents(b,now){
+  const events=b.events||[],history=b.projectileVisuals;
+  if(b.area!=='good-valley'||!b.godValleyInstanceId||history?.instanceId!==b.godValleyInstanceId||
+   history.area!==b.area||!Number.isFinite(now)||!Array.isArray(history.shots))return events;
+  const retained=[],actions=new Set(),floor=b.peerPoseFloor??0;
+  for(const shot of history.shots.slice(-32)){
+   const launch=shot?.launch,hit=shot?.outcome;
+   if(launch?.type!=='projectile'||!Number.isInteger(launch.seq)||launch.seq<=floor||launch.seq>b.seq||
+    !Number.isFinite(launch.at)||launch.at<=now-3500||launch.at>now)continue;
+   retained.push(launch);actions.add(launch.attackSeq);
+   if(['damage','miss'].includes(hit?.type)&&hit.seq>launch.seq&&hit.seq<=b.seq&&hit.id===launch.id&&
+    sameOnlineStrike(launch,hit)&&hit.at>=launch.at&&hit.at<=now)retained.push(hit);
+  }
+  if(!retained.length)return events;
+  for(const pose of (history.poses||[]).slice(-4))if(actions.has(pose.seq)&&pose.seq>floor)retained.push(pose);
+  return [...new Map([...retained,...events].map(e=>[e.seq,e])).values()].sort((a,b)=>a.seq-b.seq);
+ }
+ function onlineProjectileEvents(events,timeKey,sourceId){
+  const {data}=root.MareCombatVfx,pending=[],outcomes=new Map();
+  const ordered=(events||[]).filter(e=>Number.isFinite(e[timeKey])).sort((a,b)=>a[timeKey]-b[timeKey]||a.seq-b.seq);
+  for(const e of ordered){
+   if(e.type==='projectile'){pending.push(e);continue;}
+   if(!['damage','miss','hit'].includes(e.type))continue;
+   const index=pending.findIndex(shot=>(shot.actorId??sourceId)===(e.actorId??sourceId)&&
+    (shot.targetId??shot.id)===(e.targetId??e.id)&&e[timeKey]-shot[timeKey]<=data.maxFlight*1000&&sameOnlineStrike(shot,e));
+   if(index>=0)outcomes.set(pending.splice(index,1)[0],e);
+  }
+  return {ordered,outcomes};
+ }
+ function onlineProjectileGeometry(e,actors,sourceId){
+  const {data,projectile}=root.MareCombatVfx;
+  const actorId=e.actorId??sourceId,source=actors.get(actorId),target=actors.get(e.targetId??e.id);
+  if(!source||!target)return null;
+  const from=source.hero??source,to=target.hero??target,kind=onlineKind(e,source.classId);
+  if(!data.flightEnds[kind])return null;
+  const origin={x:Number.isFinite(e.x)?e.x:from.x,y:(Number.isFinite(e.y)?e.y:from.y)-27},end={x:to.x,y:to.y-30};
+  if(![origin.x,origin.y,end.x,end.y].every(Number.isFinite))return null;
+  const p=projectile(kind,origin,target.id);
+  return {p,end,duration:onlineFlight(p,end)};
+ }
+ function createOnlineImpactClock(events,actors,{timeKey='at',sourceId=null}={}){
+  let times=null;
+  const key=e=>[e.seq,e.actorId??sourceId,e.targetId??e.id].join('|');
+  return event=>{
+   if(!actors||!['damage','miss','hit'].includes(event.type))return event[timeKey];
+   if(!times){
+    times=new Map();
+    for(const [launch,hit]of onlineProjectileEvents(events,timeKey,sourceId).outcomes){
+     const geometry=onlineProjectileGeometry(launch,actors,sourceId);
+     if(geometry)times.set(key(hit),Math.max(hit[timeKey],launch[timeKey]+geometry.duration*1000));
+    }
+   }
+   return times.get(key(event))??event[timeKey];
+  };
+ }
+ function onlineImpactTime(event,events,actors,options){
+  return createOnlineImpactClock(events,actors,options)(event);
+ }
+ function recordedProjectiles(events,actors,now,{timeKey='at',sourceId=null}={}){
+  if(!events?.length)return [];
+  const {data,finishImpact,impactDuration}=root.MareCombatVfx;
+  const results=[],{ordered,outcomes}=onlineProjectileEvents(events,timeKey,sourceId);
+  for(const e of ordered){
+   if(e.type!=='projectile')continue;
+   const at=e[timeKey],elapsed=(now-at)/1000;
+   if(!Number.isFinite(elapsed)||elapsed<0||elapsed>data.maxFlight)continue;
+   const geometry=onlineProjectileGeometry(e,actors,sourceId);if(!geometry)continue;
+   const {p,end,duration}=geometry,kind=p.kind;
+   const outcome=outcomes.get(e);
+   const outcomeAge=outcome&&Number.isFinite(outcome[timeKey])?Math.max(duration,(outcome[timeKey]-at)/1000):Infinity;
+   p.age=elapsed;
+   if(elapsed>=outcomeAge){
+    if(outcome.type==='miss'||data.effects[kind].flightOnly)continue;
+    finishImpact(p,end);p.elapsed=(elapsed-outcomeAge)*1000*data.impactPlaybackRate;
+    if(p.elapsed>=impactDuration(p))continue;
+   }else{
+    if(!outcome&&elapsed>=duration+.15)continue;
+    setOnlineFlight(p,end,elapsed,duration);
+    if(elapsed>=duration)p.phase='waiting';
+   }
+   results.push(p);
+  }
+  return results;
+ }
+
   // Keep one monotonic playback clock per peer. Party frames arrive less often
   // than some swings last, so present the recent timeline on a short buffer.
   function createPeerAttackPresentation(delay=850){
@@ -151,13 +271,15 @@
         poses=(next||[]).filter(p=>p.startedAt+p.duration*1000>joinedAt);
         for(const impact of impacts)if(impact.at>joinedAt&&impact.seq>shown)pending.set(impact.seq,impact);
       },
-      takeImpacts(at){
+      takeImpacts(at,readyAt=impact=>impact.at){
         if(origin===null||!pending.size)return [];
         const now=Math.max(lastSample,at+origin-delay);
         const ready=[];
-        for(const [seq,impact] of pending)if(impact.at<=now){
+        for(const [seq,impact] of pending)if(readyAt(impact)<=now){
           pending.delete(seq);
-          if(seq>shown&&impact.at>=now-1200)ready.push(impact);
+          // A later instant hit may precede a projectile still in flight.
+          // Pending entries were accepted once; shown only rejects replays.
+          if(impact.at>=now-1200)ready.push(impact);
           shown=Math.max(shown,seq);
         }
         return ready;
@@ -316,7 +438,10 @@
     if(f.rulesetId==='original-character-v1'){
       const condition=data.online.battle?.equipmentCondition;
       const stats=condition&&condition.version===data.online.state?.version&&condition.forgeSeq===data.online.originalInventory?.forgeSeq&&condition.stats?condition.stats:f.stats;
-      return {...base,...structuredClone(stats),magicDefense:stats.defense};
+      const balance=root.MareCombatBalance||(typeof require==='function'?require('../../combat-balance.js'):null);
+      const contextual=balance.combatStats(stats,{classId:f.classId,level:f.level,
+        combatMode:data.online.battle?.godValleyInstanceId?'pvp':'pve'},data.online.battle);
+      return {...base,...structuredClone(contextual),magicDefense:contextual.defense};
     }
     return {
       ...base,
@@ -433,13 +558,15 @@
     item_not_found: 'Este item não está disponível no seu inventário.',
     item_protected: 'Desbloqueie o item antes de vender ou modificar.',
     item_class_mismatch: 'Essa arma não pertence à sua classe.',
+    item_level_required: 'Seu nível é insuficiente para usar este equipamento.',
+    inventory_sale_limit: 'É possível vender até 50 itens por vez.',
     inventory_full: 'Libere um espaço na mochila.',
     warehouse_full: 'O armazém está cheio. Retire um item para liberar espaço.',
     warehouse_unavailable: 'O armazém está temporariamente indisponível. Tente novamente em instantes.',
     item_equipped: 'Retire o equipamento antes de guardá-lo.',
     warehouse_duplicate_item: 'Não foi possível validar este item. Atualize o jogo e tente novamente.',
     potion_not_needed: 'A poção exige um personagem vivo com Vida ou Energia abaixo do máximo.',
-    potion_cooldown: 'Aguarde a recarga de 5 segundos das poções.',
+    potion_cooldown: 'Aguarde a recarga indicada nas poções: 9 segundos, ou 15 na Masmorra de Chefes e nas Crônicas do Século Perdido.',
     merchant_out_of_range: 'Aproxime-se do Mercador Donquixote no porto.',
     merchant_stock_unavailable: 'A Porção de Energia ainda não está disponível neste servidor.',
     inventory_stock_full: 'A pilha de itens já atingiu seu limite.',
@@ -499,8 +626,8 @@
   function mountReferrals(dock, releaseKeys, client) {
     const rewards = [
       {milestone:5, name:'VIP por 7 dias', icon:'assets/ui/character-hud/hd/vip-crown.webp', details:'Os sete dias são acrescentados ao VIP ativo.'},
-      {milestone:10, name:'20× Fragmento de Arma Épica Aleatória', icon:'assets/ui/items-hd/epic-weapon-fragment.png', details:'Use os fragmentos na Forja para formar a arma.'},
-      {milestone:20, name:'20× Fragmento de Akuma no Mi — Rank C', icon:'assets/quest-dungeons/akuma-fragment.png', details:'Use os fragmentos para formar uma fruta Rank C.'},
+      {milestone:10, name:'20× Fragmento de Arma Épica Aleatória', icon:root.MareItemArt?.path({id:185})||'assets/ui/items-hd/epic-weapon-fragment.png', details:'Use os fragmentos na Forja para formar a arma.'},
+      {milestone:20, name:'20× Fragmento de Akuma no Mi — Rank C', icon:root.MareItemArt?.path({id:105})||'assets/quest-dungeons/akuma-fragment.png', details:'Use os fragmentos para formar uma fruta Rank C.'},
     ];
     const trigger = document.createElement('button');
     trigger.type = 'button';
@@ -961,6 +1088,7 @@
     const offers=profile&&mountOfferDock(profile,[$('mainMenu'), meter, $('targetHud'), $('huntXpTracker'), $('floatingChat'), $('hudUtilities'), $('chatCornerToggle'), $('floatingExpedition'), $('journeyToggle'), document.querySelector('.map-label'), document.querySelector('.action-panel')]);
     const disposeReferrals=offers&&mountReferrals(offers.dock,hooks.releaseKeys,client);
     const dailyLogin=offers&&root.MareDailyLoginUI?.mount(offers.dock,hooks.releaseKeys,client);
+    const chronicles=root.MareChroniclesUI?.mount(client,hooks);
     const attachBeta=()=>offers&&mountBetaAnnouncement(offers.dock,hooks.releaseKeys,client);
     let beta,disposed=false;
     if(betaMode==='eligible')client.api('/v1/beta-supporter').then(offer=>{if((offer?.enabled||offer?.order)&&!disposed)beta=attachBeta();}).catch(()=>{if(!disposed)beta=attachBeta();});
@@ -971,6 +1099,7 @@
       beta?.dispose();
       disposeReferrals?.();
       dailyLogin?.dispose();
+      chronicles?.dispose();
       offers?.dispose();
     });
     let channelLabel;
@@ -1131,7 +1260,7 @@
       if (panel === "help")
         return (
           head +
-          "<p>Use WASD ou clique no chão para caminhar. Use os NPCs e menus para abrir caçadas, inventário, mercador e personagem. As ações confirmadas permanecem salvas no servidor.</p><p>Presença de outros jogadores, habilidades, frutas e mapas adicionais ainda estão em desenvolvimento.</p>"
+          "<p>Use as setas ou clique no chão para caminhar. Use os NPCs e menus para abrir caçadas, inventário, mercador e personagem. As ações confirmadas permanecem salvas no servidor.</p><p>Presença de outros jogadores, habilidades, frutas e mapas adicionais ainda estão em desenvolvimento.</p>"
         );
       return (
         head + "<p>Este recurso ainda não está disponível no modo online.</p>"
@@ -1285,6 +1414,12 @@
       run,
     };
   }
+  function chroniclesPeers(online,selfId){
+    const snapshot=online?.chronicles,encounter=snapshot?.encounter,id=online?.battle?.chroniclesInstanceId;
+    if(!id||encounter?.id!==id)return [];
+    const members=new Set((encounter.members||[]).map(member=>member.id));
+    return (snapshot.players||snapshot.peers||[]).filter(peer=>peer.id!==selfId&&members.has(peer.id)&&peer.connected&&peer.instanceId===id&&peer.world?.mapId==='santuario-poneglyphs').slice(0,3);
+  }
   function godValleyPresentation(online,selfId,factionId){
     const arena=online?.godValley?.arena,id=online?.battle?.godValleyInstanceId;
     if(!arena||!id||arena.id!==id)return null;
@@ -1294,6 +1429,6 @@
     const targets=peers.filter(p=>p.factionId!==factionId&&p.hp>0&&!(p.protectedUntil>now)).map(p=>({id:p.id,name:p.name,level:p.level,classId:p.classId,factionId:p.factionId,source:'god-valley',type:'player',alive:true,hp:p.hp,maxHP:p.maxHp,x:p.world.position.x,y:p.world.position.y,visualHeight:96,visualWidth:48}));
     return {instanceId:id,limit:capacity,peers,targets};
   }
-  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
-  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, godValleyPresentation };
+  root.MareOnlineGameUI = { project, derived, mount, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation, message:e=>labels[e.code]||"Não foi possível concluir. Confira a sessão e tente novamente." };
+  if (typeof module !== "undefined") module.exports = { project, derived, worldPosition, createWorldPresentation, createPeerAttackPresentation, createPeerFruitPresentation, createImpactTimeline, onlineKind, stepOnlineProjectile, sameOnlineStrike, battlePresentationEvents, createOnlineImpactClock, onlineImpactTime, recordedProjectiles, attackVisualTiming, createGameRefresh, createFrameMeter, stepMonsterVisual, fruitView, fruitTimeline, fruitCastPose, fruitPoseGraceMs, chroniclesPeers, godValleyPresentation };
 })(globalThis);

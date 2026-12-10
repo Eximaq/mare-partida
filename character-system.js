@@ -47,14 +47,14 @@
       {name:'Corte de Maré',cost:17,cd:7,type:'strike',multiplier:2.5,desc:'Corte físico de 250%; escala com Força.'},
       {name:'Arco do Horizonte',cost:25,cd:13,type:'area',multiplier:1.65,desc:'Corte em arco de 165%; atinge inimigos próximos.'}];
     classes.cyborg={...classes.cyborg,name:'Ciborgue / Engenheiro de Combate',attack:10,attackStep:1.5,range:70,skills:[
-      {name:'Protocolo de Provocação',cost:20,cd:10,type:'taunt',multiplier:1.1,desc:'Pulso físico, atrai inimigos próximos por 5s e concede proteção por 4s.'},
-      {name:'Blindagem Ativa',cost:22,cd:13,type:'guard',desc:'Blindagem por 7s; recupera 12% da vida máxima mais 25% da potência de cura.'}]};
+      {name:'Protocolo de Provocação',cost:20,cd:10,type:'taunt',multiplier:1.1,desc:'Pulso físico de 220% no PvE e 110% no PvP; atrai inimigos por 5s e protege por 4s.'},
+      {name:'Blindagem Ativa',cost:22,cd:13,type:'guard',desc:'Protege por 7s; cura 12% da vida máxima + 25% da potência de cura. No PvP, recebe 25% dessa cura.'}]};
     classes.strategist={...classes.strategist,name:'Estrategista Elemental / Mago',skills:[
       {name:'Chama Concentrada',cost:18,cd:6,type:'strike',damageType:'elemental',element:'fire',multiplier:2.4,desc:'Fogo de 240% do dano elemental; escala com Inteligência.'},
-      {name:'Tempestade das Correntes',cost:28,cd:11,type:'area',damageType:'elemental',element:'lightning',multiplier:1.7,desc:'Eletricidade em área de 170% do dano elemental; lentidão por 4,5s.'}]};
+      {name:'Tempestade das Correntes',cost:28,cd:11,type:'area',damageType:'elemental',element:'lightning',multiplier:1.7,desc:'Eletricidade em área de 170% do dano elemental; lentidão por 4,5s no PvE e 1,5s no PvP.'}]};
     classes.healer={name:'Suporte / Curandeiro',baseHP:135,hpStep:11,attack:10,attackStep:1.8,defense:6,defenseStep:1.1,speed:1.05,range:180,energy:130,energyStep:7,crit:.10,color:'#8ce0b5',symbol:'✚',skills:[
-      {name:'Maré Restauradora',cost:24,cd:8,type:'heal',desc:'Restaura vida pela potência de cura; escala com Espírito.'},
-      {name:'Bênção do Farol',cost:27,cd:13,type:'blessing',desc:'Proteção e regeneração por 8s; potência aumenta com Espírito.'}]};
+      {name:'Maré Restauradora',cost:24,cd:8,type:'heal',desc:'PvE: cura 1,5% da própria vida máxima + 200% da potência de cura e atinge um inimigo ao alcance com 130% do ataque elemental. PvP: cura pela potência de cura.'},
+      {name:'Bênção do Farol',cost:27,cd:13,type:'blessing',desc:'Proteção e regeneração por 8s, com Espírito. No PvE, +12% ao ataque de básicos e habilidades de classe.'}]};
     return classes;
   }
   const swordCollection=()=>globalThis.MareSwordCompendium||(typeof module!=='undefined'?require('./sword-compendium.js'):null);
@@ -88,16 +88,21 @@
     return R.finalize(gear.setBonuses&&sets?sets.applyStats(stats,gear.setBonuses,{magic:!!r.magic}):stats);
   }
 
-  function damage(stats,armor,{type='physical',multiplier=1,variance=1,critical=false}={}){
-    const raw=(type==='elemental'?stats.elemental:stats.physical)*multiplier*variance-armor*(type==='elemental'?.15:.30);
+  function damage(stats,armor,{type='physical',multiplier=1,variance=1,critical=false,armorCoefficient}={}){
+    const defenseFactor=Number.isFinite(armorCoefficient)?Math.max(0,armorCoefficient):(type==='elemental'?.15:.30);
+    const raw=(type==='elemental'?stats.elemental:stats.physical)*multiplier*variance-armor*defenseFactor;
     return Math.max(1,Math.floor(Math.max(1,raw)*(critical?(stats.critMultiplier||1.65):1)));
   }
   const dexterityCadence=R?.dexterityCadence;
   const hitChance=(accuracy=1,evasion=0)=>cap(accuracy-evasion,.05,1);
   const pveDefenseEfficiency=1;
+  const dungeonDamageLimit=level=>{const n=Math.max(1,Number(level)||1);return Math.round(75+8*n+.045*n*n);};
   function incoming(stats,amount,guard=false,variance=1,{monster=false}={}){
     const defenseScale=monster?.source==='world'&&monster.level>=45?2:3;
     const dealt=Math.max(1,Math.floor(amount*100/(100+stats.defense*pveDefenseEfficiency*defenseScale)*(1-stats.mitigation)*(guard?1-stats.protection:1)*variance));
+    // A fixed boss-level ceiling protects entry gear from a one-shot without
+    // scaling with player HP or removing the benefit of stronger defenses.
+    if(monster?.source==='boss-dungeon')return Math.min(dealt,dungeonDamageLimit(monster.level));
     return monster?.source==='world'&&monster.type==='cesar'&&monster.level===5?Math.ceil(dealt/2):dealt;
   }
   // Real recipients only. An eventual party can pass actual allies through the same contract.
@@ -108,7 +113,10 @@
     });
   }
   const monsterAttackInterval=1/1.1;
-  const monsterAttackPower=(amount,source)=>amount*(source==='world'||source==='impel-down'?1.6:.8);
+  // Dungeon damage follows its fixed level, never the player's equipped stats.
+  // The quadratic growth keeps late bosses ahead of passive healing while
+  // preserving their existing HP, defense and authored attack intervals.
+  const monsterAttackPower=(amount,source,level=1)=>amount*(source==='boss-dungeon'?.8*(3+(Math.max(1,Number(level)||1)/25)**2):source==='world'||source==='impel-down'?1.6:.8);
   const monsterBalance=Object.freeze({version:4,attackSpeed:1.5*1.5,moveSpeed:2,hp:1.5,attack:1.3,defenseAdjustment:1.2,saltedIronChance:.1,worldXpGrowth:1.15,dungeonAttributes:7.5,accuracy:1,attributeBudget:3,defense:1.3,xp:.1,playerDamage:.5,gearChance:.06,respawnSpeed:1.5});
   function monsterProfile(base,{role='balanced',bossMultiplier=1,bossStats={},legacy=false}={}){
     const points=earned(base.level)*monsterBalance.attributeBudget;

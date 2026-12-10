@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="hierarchy.css" />
   <link rel="stylesheet" href="ui-art-direction.css" />
   <script defer src="ui-system.js"></script>
+  <script defer src="hud-context-help.js"></script>
   <script defer src="island-world.js"></script>
   <script defer src="lobby-map-data.js"></script>
   <script defer src="lobby-world.js"></script>
@@ -105,6 +106,8 @@
   <script defer src="world-system.js"></script>
   <script defer src="world-depth.js"></script>
   <script defer src="world-ambient-motion.js"></script>
+  <script defer src="world-surface-cache.js"></script>
+  <script defer src="world-detail-loader.js"></script>
   <script defer src="dressrosa-colosseum.js"></script>
   <script defer src="prototypes/maps/dawn/terrain.js"></script>
   <script defer src="prototypes/maps/dawn/wind.js"></script>
@@ -173,6 +176,7 @@
   <script defer src="sabaody-living-terrain.js"></script>
   <script defer src="sabaody-living.js"></script>
   <script defer src="inventory-batch.js"></script>
+  <script defer src="inventory-controls.js"></script>
   <script defer src="attribute-rules.js"></script>
   <script defer src="equipment-sets.js"></script>
   <script defer src="equipment-sets-ui.js"></script>
@@ -279,6 +283,7 @@
   <script defer src="player-rework-female-shared-base-hd.js"></script>
   <script defer src="player-rework-sword0-checkpoint.js"></script>
   <script defer src="hd-position.js"></script>
+  <script defer src="player-rework-frame-cache.js"></script>
   <script defer src="player-rework-native-hd.js"></script>
   <script defer src="player-rework-default-hd.js"></script>
   <script defer src="player-rework-accessory-pilot.js"></script>
@@ -287,6 +292,8 @@
   <script defer src="forge-system.js"></script>
   <script defer src="forge-ui.js"></script>
   <script defer src="warehouse-system.js"></script>
+  <script defer src="loot-automation.js"></script>
+  <script defer src="loot-automation-ui.js"></script>
   <script defer src="utilities-ui.js"></script>
   <script defer src="prison-system.js"></script>
   <script defer src="archipelago.js"></script>
@@ -317,6 +324,7 @@
   <script defer src="event-notifications.js"></script>
   <script defer src="bounty-system.js"></script>
   <script defer src="character-hud.js"></script>
+  <script defer src="item-art-data.js"></script>
   <script defer src="item-art.js"></script>
   <script defer src="compendium-ui.js"></script>
   <script defer src="contract-system.js"></script>
@@ -346,6 +354,7 @@
   <script defer src="pvp-result.js"></script>
   <script defer src="pvp-result-events.js"></script>
   <link rel="stylesheet" href="kingdom-war-ui.css">
+  <link rel="stylesheet" href="kingdom-war-voyages.css">
   <script defer src="peer-fruit-art.js"></script>
   <script defer src="kingdom-war.js"></script>
   <script defer src="kingdom-war-map-data.js"></script>
@@ -353,6 +362,7 @@
   <script defer src="kingdom-war-terrain.js"></script>
   <script defer src="kingdom-war-arena.js"></script>
   <script defer src="kingdom-war-presentation.js"></script>
+  <script defer src="kingdom-war-voyages.js"></script>
   <script defer src="kingdom-war-ui.js"></script>
   <link rel="stylesheet" href="coliseu.css">
   <script defer src="coliseu-rules.js"></script>
@@ -418,11 +428,17 @@
   <link rel="stylesheet" href="hud-heading-theme.css">
   <link rel="stylesheet" href="event-notifications.css">
   <link rel="stylesheet" href="hud-scale.css">
+  <link rel="stylesheet" href="hud-context-help.css">
   <link rel="stylesheet" href="daily-login.css">
   <link rel="stylesheet" href="utilities.css">
   <link rel="stylesheet" href="equipment-sets.css">
   <link rel="stylesheet" href="profession-daily.css">
   <link rel="stylesheet" href="profession-panel.css">
+  <link rel="stylesheet" href="forge-transfer.css">
+  <link rel="stylesheet" href="social-compact.css">
+  <link rel="stylesheet" href="trade-compact.css">
+  <link rel="stylesheet" href="expedition-compact.css">
+  <link rel="stylesheet" href="hud-clarity.css">
 </head>
 <body>
   <section id="gameLoading" aria-labelledby="loading-title" data-state="loading">
@@ -544,10 +560,10 @@
           </svg>
           <span>Berry</span><strong id="miniGold" title="Berry">0</strong>
         </div>
-        <div id="hudKairoseki" class="profile-kairoseki" hidden>
+        <button type="button" id="hudKairoseki" class="profile-kairoseki" data-kairoseki-open aria-label="Abrir Loja de Kairoseki" title="Abrir Loja de Kairoseki" hidden>
           <img src="assets/ui/character-hud/hd/kairoseki.webp" width="24" height="24" alt="">
           <span>Kairoseki</span><strong id="miniKairoseki">0</strong>
-        </div>
+        </button>
       <div id="miniWillpower" class="profile-resource haki-will hidden" role="meter" aria-label="Força de Vontade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span>Vontade</span><span class="mini-meter"><i id="willpowerFill"></i></span><b id="willpowerText">100 / 100</b></div>
       </div>
       <div id="miniTalentResource" class="profile-resource talent-resource hidden"><span id="miniTalentLabel">Vigor</span><span class="mini-meter"><i id="miniTalentFill"></i></span><b id="miniTalentText"></b></div>
@@ -559,8 +575,8 @@
       </div>
       <span id="crewHudIdentity" class="crew-hud-identity" hidden></span>
       <div id="hudActiveBoosts" class="hud-active-boosts" role="group" aria-label="Boosts ativos" hidden>
-        <div id="hudBoostXp" class="hud-boost" data-boost="xp" hidden><img src="assets/ui/contracts-hd/kairoseki-xp.webp" alt="XP" width="14" height="14"><b></b><time aria-label="Tempo restante do Boost de XP" role="timer"></time></div>
-        <div id="hudBoostDrop" class="hud-boost" data-boost="drop" hidden><img src="assets/ui/contracts-hd/kairoseki-drop.webp" alt="" width="14" height="14"><b></b><time aria-label="Tempo restante do Boost de Drop" role="timer"></time></div>
+        <div id="hudBoostXp" class="hud-boost" data-boost="xp" hidden><img src="assets/ui/items-approved/item-247.png" alt="XP" width="14" height="14"><b></b><time aria-label="Tempo restante do Boost de XP" role="timer"></time></div>
+        <div id="hudBoostDrop" class="hud-boost" data-boost="drop" hidden><img src="assets/ui/items-approved/item-248.png" alt="" width="14" height="14"><b></b><time aria-label="Tempo restante do Boost de Drop" role="timer"></time></div>
       </div>
       <section id="characterPoster" class="character-poster" hidden aria-label="Cartaz do personagem">
         <div class="wanted-sheet">
@@ -625,7 +641,7 @@
             Voltar ao porto
           </button><button id="huntRoute" type="button" class="hidden" data-panel="hunt" data-notification="hunt">ROTA & RECOMPENSAS</button></div><div class="npc-tooltip hidden" id="npcTooltip"></div>
         </div>
-        <nav id="mainMenu" class="bottom-nav" aria-label="Menu principal"><button type="button" data-panel="inventory" aria-label="Inventário" aria-keyshortcuts="I"><img src="assets/ui/nav-menu/inventory.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Inventário (I)</span></button><button type="button" data-panel="utilities" data-notification="forge" aria-label="Utilidades" aria-keyshortcuts="F"><img src="assets/ui/nav-menu/utilities.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Utilidades (F)</span></button><div class="character-menu-anchor"><button type="button" id="characterMenuTrigger" data-notification="character" data-panel="character" data-character-menu-trigger aria-label="Personagem" aria-keyshortcuts="P" aria-haspopup="menu" aria-expanded="false" aria-controls="characterQuickMenu"><img src="assets/ui/nav-menu/character.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Personagem (P)</span></button><div id="characterQuickMenu" class="character-quick-menu hidden" role="menu" aria-label="Seções do personagem"><button type="button" role="menuitem" data-character-section="status" data-notification="status"><img src="icones_menu_pirata/png/48/personagem.png" alt=""><span>Personagem</span></button><button type="button" role="menuitem" data-character-section="talents" data-notification="talents"><img src="assets/ui/character-menu/talents.png" alt="" draggable="false"><span>Talentos</span></button><button type="button" role="menuitem" data-character-section="achievements" data-notification="achievements"><img src="assets/ui/character-menu/achievements.png" alt="" draggable="false"><span>Conquistas</span></button><button type="button" role="menuitem" data-character-section="haki"><img src="assets/haki/mastery/armament.png" alt=""><span>Haki</span></button><button type="button" role="menuitem" data-character-section="akuma"><img src="assets/ui/character-menu/akuma.png" alt="" draggable="false"><span>Akuma no Mi</span></button><button type="button" role="menuitem" data-character-section="swords"><img src="assets/ui/sword-compendium/yoru-fragment.webp" alt="" draggable="false"><span>Compêndio de Espadas</span></button><button type="button" role="menuitem" data-character-section="hierarchy" data-notification="hierarchy"><img src="assets/ui/hierarchy/pirate-flag.png" alt="" draggable="false"><span>Hierarquia dos Mares</span></button><button type="button" role="menuitem" data-character-section="profession" data-notification="profession"><img src="assets/ui/crew/tabs/profession.svg" alt="" draggable="false"><span>Minha Profissão</span></button></div></div><div class="character-menu-anchor modes-menu-anchor"><button type="button" id="modesMenuTrigger" data-notification="modes" data-panel="modes" data-modes-menu-trigger aria-label="Abrir menu Modos de Jogo" aria-keyshortcuts="M" aria-haspopup="menu" aria-expanded="false" aria-controls="modesQuickMenu"><img src="assets/ui/nav-menu/modes.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Modos de jogo (M)</span></button><div id="modesQuickMenu" class="character-quick-menu modes-quick-menu hidden" role="menu" aria-label="Modos de Jogo">
+        <nav id="mainMenu" class="bottom-nav" aria-label="Menu principal"><button type="button" data-panel="inventory" aria-label="Inventário" aria-keyshortcuts="I"><img src="assets/ui/nav-menu/inventory.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Inventário (I)</span></button><button type="button" data-panel="utilities" data-notification="forge" aria-label="Utilidades" aria-keyshortcuts="F"><img src="assets/ui/nav-menu/utilities.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Utilidades (F)</span></button><div class="character-menu-anchor"><button type="button" id="characterMenuTrigger" data-notification="character" data-panel="character" data-character-menu-trigger aria-label="Personagem" aria-keyshortcuts="P" aria-haspopup="menu" aria-expanded="false" aria-controls="characterQuickMenu"><img src="assets/ui/nav-menu/character.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Personagem (P)</span></button><div id="characterQuickMenu" class="character-quick-menu hidden" role="menu" aria-label="Seções do personagem"><button type="button" role="menuitem" data-character-section="status" data-notification="status"><img src="icones_menu_pirata/png/48/personagem.png" alt=""><span>Personagem</span></button><button type="button" role="menuitem" data-character-section="talents" data-notification="talents"><img src="assets/ui/character-menu/talents.png" alt="" draggable="false"><span>Talentos</span></button><button type="button" role="menuitem" data-character-section="achievements" data-notification="achievements"><img src="assets/ui/character-menu/achievements.png" alt="" draggable="false"><span>Conquistas</span></button><button type="button" role="menuitem" data-character-section="haki"><img src="assets/haki/mastery/armament.png" alt=""><span>Haki</span></button><button type="button" role="menuitem" data-character-section="akuma"><img src="assets/ui/character-menu/akuma.png" alt="" draggable="false"><span>Akuma no Mi</span></button><button type="button" role="menuitem" data-character-section="swords"><img src="assets/ui/items-approved/item-189.png" alt="" draggable="false"><span>Compêndio de Espadas</span></button><button type="button" role="menuitem" data-character-section="hierarchy" data-notification="hierarchy"><img src="assets/ui/hierarchy/pirate-flag.png" alt="" draggable="false"><span>Hierarquia dos Mares</span></button><button type="button" role="menuitem" data-character-section="profession" data-notification="profession"><img src="assets/ui/crew/tabs/profession.svg" alt="" draggable="false"><span>Minha Profissão</span></button></div></div><div class="character-menu-anchor modes-menu-anchor"><button type="button" id="modesMenuTrigger" data-notification="modes" data-panel="modes" data-modes-menu-trigger aria-label="Abrir menu Modos de Jogo" aria-keyshortcuts="M" aria-haspopup="menu" aria-expanded="false" aria-controls="modesQuickMenu"><img src="assets/ui/nav-menu/modes.png" alt="" draggable="false"><span class="menu-tooltip" role="tooltip">Modos de jogo (M)</span></button><div id="modesQuickMenu" class="character-quick-menu modes-quick-menu hidden" role="menu" aria-label="Modos de Jogo">
 <button type="button" role="menuitem" data-quick-mode="map"><img src="icones_menu_pirata/png/48/mapa.png" alt=""><span>Mapa do Arquipélago</span></button>
 <button type="button" role="menuitem" data-quick-mode="prison" data-notification="prison"><img src="assets/ui/modes/impel-down.svg" alt=""><span>Impel Down</span></button>
 <button type="button" role="menuitem" data-quick-mode="dungeons" data-notification="dungeons"><img src="assets/ui/contracts-hd/boss.png" alt=""><span>Masmorra de Chefes</span></button>
@@ -649,12 +665,12 @@
              <button class="skill-button zoan-toggle hidden" id="zoanTransform" title="Transformar (T)" aria-keyshortcuts="T" aria-pressed="false"><span class="skill-icon" id="zoanTransformIcon"></span><span class="keycap">T</span></button>
             </div></div><div class="hotbar-divider"></div>
             <button type="button" class="skill-button potion-button" id="usePotion" title="Usar poção (Q)" aria-label="Usar poção de vida" aria-keyshortcuts="Q" aria-describedby="potionCount">
-              <span class="skill-icon"><img src="assets/ui/items-hd/potion.png" alt="" draggable="false"></span>
+              <span class="skill-icon"><img src="assets/ui/items-approved/virtual-potion.png" alt="" draggable="false"></span>
               <span class="keycap" aria-hidden="true">Q</span>
               <span class="potion-count" id="potionCount">3</span>
             </button>
             <button type="button" class="skill-button potion-button hidden" id="useManaPotion" title="Usar Porção de Energia (E)" aria-label="Usar Porção de Energia" aria-keyshortcuts="E" aria-describedby="manaPotionCount">
-              <span class="skill-icon"><img src="assets/ui/items-hd/mana-potion.svg" alt="" draggable="false"></span>
+              <span class="skill-icon"><img src="assets/ui/items-approved/virtual-mana-potion.png" alt="" draggable="false"></span>
               <span class="keycap" aria-hidden="true">E</span>
               <span class="potion-count" id="manaPotionCount">0</span>
             </button>
@@ -680,12 +696,16 @@
         </div>
       </section>
 
-      <aside class="right-panel side-panel" aria-label="Painel flutuante da expedição"><div class="floating-title"><span>Expedição &amp; Contratos</span><button type="button" data-close-window="expedition" aria-label="Fechar expedição">×</button></div>
-        <section class="panel-block expedition-card"><div class="section-heading"><span>Estatísticas</span></div><div class="expedition-badge"><span class="crossed-blades">⚔</span><div><small>STATUS DA EXPEDIÇÃO</small><strong id="expeditionState">CAÇANDO</strong></div><div class="expedition-since" id="sessionTimer">00:00</div></div><div class="expedition-grid"><div><small title="Inimigos derrotados no total do personagem">INIMIGOS</small><b id="killsCount">0</b></div><div><small title="Chefes derrotados no total do personagem">CHEFES</small><b id="bossCount">0</b></div><div><small title="Berry ganhos nesta sessão">BERRY GANHOS</small><b id="goldEarned">0</b></div><div><small title="Dano acumulado do personagem">DANO TOTAL</small><b id="damageTotal">0</b></div></div></section>
-        <section class="panel-block rates-card"><div class="section-heading"><span>EFICIÊNCIA DE CAÇA</span><span class="micro-light">● AO VIVO</span></div><div class="rate-line"><div><span>EXPERIÊNCIA / H</span><b id="xpPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-line"><div><span>Berry / H</span><b id="goldPerHour">—</b></div><div class="rate-glyph">↗</div></div><div class="rate-footnote">Projeção após 20 segundos de atividade.</div></section>
-        <section class="panel-block quest-card"><div class="section-heading"><span>JORNADA E CONTRATOS</span><span class="contract-mark">◈</span></div><div id="questList" class="quest-list"></div></section>
-        <section class="panel-block loot-card"><div class="section-heading"><span>ÚLTIMOS ESPÓLIOS</span><button class="text-button" data-panel="inventory">ABRIR BOLSA ↗</button></div><div id="lootList" class="loot-list"><div class="empty-note">Sua próxima descoberta aparecerá aqui.</div></div></section>
-        <div class="side-footer version-caption">VERSÃO 0.6 · DEMO LOCAL</div>
+      <aside class="right-panel side-panel" aria-label="Rota de Expedição">
+        <div class="floating-title"><span>Expedição</span><button type="button" class="hud-help-trigger" data-hud-help="expeditionHelp" aria-label="Entenda as estatísticas da expedição" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" data-close-window="expedition" aria-label="Fechar expedição">×</button></div>
+        <template id="expeditionHelp" data-hud-help-title="Estatísticas da expedição"><p>Berry ganhos e as médias por hora acompanham esta sessão de caçada. Em grupo, consideram o início da atividade. Recarregar o jogo inicia uma nova sessão individual.</p><p>Os ganhos online vêm das recompensas confirmadas pelo servidor, incluindo a venda automática dos espólios. Compras, trocas e vendas manuais não entram nessa conta. As médias aparecem após 20 segundos.</p><p>Inimigos, chefes e dano mostram os totais registrados do personagem. Os três espólios mais recentes aparecem aqui; os itens guardados ficam no Inventário.</p></template>
+        <section class="panel-block expedition-card">
+          <div class="expedition-badge"><strong id="expeditionState">CAÇANDO</strong><time class="expedition-since" id="sessionTimer" aria-label="Tempo de caçada">00:00</time></div>
+          <div class="expedition-grid"><div><small>Berry ganhos</small><b id="goldEarned">0</b></div><div><small>Dano total</small><b id="damageTotal">0</b></div><div><small>Inimigos</small><b id="killsCount">0</b></div><div><small>Chefes</small><b id="bossCount">0</b></div></div>
+        </section>
+        <section class="panel-block rates-card" aria-label="Rendimento da caçada"><div class="rate-line"><div><span>XP/h</span><b id="xpPerHour">—</b></div></div><div class="rate-line"><div><span>Berry/h</span><b id="goldPerHour">—</b></div></div></section>
+        <section class="panel-block loot-card"><div class="section-heading"><span>Espólios recentes</span><button type="button" class="text-button" data-panel="inventory">Inventário</button></div><div id="lootList" class="loot-list"><div class="empty-note">Nenhum item nesta caçada.</div></div></section>
+        <div class="expedition-actions"></div>
       </aside>
     </main>
     <button id="chatCornerToggle" class="chat-corner-toggle" type="button" aria-label="Abrir canal local (L)" title="Canal local (L)"><img src="assets/ui/port-chat/helm.png" width="22" height="22" alt=""> <span>Canal</span> <kbd>L</kbd></button>

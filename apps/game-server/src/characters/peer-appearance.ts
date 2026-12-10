@@ -3,8 +3,10 @@ import type {WorldSnapshot} from '@mare/shared';
 import {equippedCosmetics} from './cosmetics.js';
 
 const require=createRequire(import.meta.url);
+const projectileVisuals=require('../../../../projectile-visuals.cjs');
 const classes=require('../../../../character-catalog.js').create({characters:require('../../../../character-system.js')}).classes;
 const visibleSlots=['weapon','head','coat','cloak','gloves','legs','boots','visual_completo'] as const;
+type ProjectilePresentation={events:any[];poses:any[]};
 
 export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boolean;hideItems?:boolean}|null,items:Record<string,{def?:number}|null>|null,cosmetics:unknown){
  const equipment:Record<string,{def:number}>={};
@@ -15,7 +17,7 @@ export function publicOutfit(appearance:unknown,preferences:{hideHeadgear?:boole
 }
 
 /** Presentation only. The end of a swing is independent of its impact job. */
-export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:string){
+export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:string,projectiles?:ProjectilePresentation){
  if(!world||!battle||battle.hp<=0)return null;
  const now=Date.parse(world.serverNow),cast=battle.fruit?.castVisual;
  if(cast?.area===world.area&&cast.until>now&&cast.until>cast.started){
@@ -23,7 +25,7 @@ export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:str
  }
  const until=battle.actionLockUntil;
  if(!Number.isFinite(until)||now>=until||battle.weeklyFrozenUntil===until)return null;
- const action=battle.events?.findLast((e:{type:string})=>e.type==='attack'||e.type==='skill');
+ const action=[...(battle.events??[]),...(projectiles??projectileVisuals.view(battle,now)).poses].sort((a:any,b:any)=>a.seq-b.seq).findLast((e:{type:string})=>e.type==='attack'||e.type==='skill');
  if(!action||!Number.isFinite(action.duration)||action.duration<=0||action.duration>10)return null;
  const skill=action.type==='skill'?classes[classId]?.skills[action.index]:null;
  const self=!!skill&&['heal','guard','blessing'].includes(skill.type);
@@ -34,17 +36,18 @@ export function publicAttackPose(battle:any,world:WorldSnapshot|null,classId:str
 }
 
 /** Short presentation history for shared combat polling. Combat owns the hit and cooldown. */
-export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,classId:string){
+export function publicPartyAttackPoses(battle:any,world:WorldSnapshot|null,classId:string,projectiles?:ProjectilePresentation){
  if(!battle?.partyInstanceId&&!battle?.godValleyInstanceId)return [];
- return publicRecentAttackPoses(battle,world,classId);
+ return publicRecentAttackPoses(battle,world,classId,projectiles);
 }
 
 /** Reusable by isolated arenas and weekly rooms, including already persisted battles. */
-export function publicRecentAttackPoses(battle:any,world:WorldSnapshot|null,classId:string){
+export function publicRecentAttackPoses(battle:any,world:WorldSnapshot|null,classId:string,projectiles?:ProjectilePresentation){
  if(!world||!battle||battle.hp<=0)return [];
  const now=Date.parse(world.serverNow);
  const poses=[];
- for(const event of battle.events??[]){
+ const events=new Map([...(battle.events??[]),...(projectiles??projectileVisuals.view(battle,now)).poses].map((e:any)=>[e.seq,e]));
+ for(const event of ([...events.values()] as any[]).sort((a,b)=>a.seq-b.seq)){
   if(!['attack','skill','fruitPose','fruit'].includes(event.type)||event.seq<=(battle.peerPoseFloor??0)||
      !Number.isFinite(event.startedAt)||!Number.isFinite(event.duration)||event.duration<=0||event.duration>10||
      event.startedAt+event.duration*1000<=now-1800||event.startedAt>now)continue;
@@ -59,7 +62,7 @@ export function publicRecentAttackPoses(battle:any,world:WorldSnapshot|null,clas
   poses.push({...special,startedAt:event.startedAt,duration:event.duration,direction:event.direction,weaponless:event.type==='fruitPose',...(skill?{skillIndex:event.index,self}:{})});
  }
  if(!poses.length&&(battle.events?.at(-1)?.seq??0)>(battle.peerPoseFloor??0)){
-  const live=publicAttackPose(battle,world,classId);
+  const live=publicAttackPose(battle,world,classId,projectiles);
   if(live)poses.push(live);
  }
  return poses.slice(-6);
@@ -71,14 +74,21 @@ export function publicPartyImpacts(battle:any,world:WorldSnapshot|null){
  return publicRecentImpacts(battle,world);
 }
 
-export function publicRecentImpacts(battle:any,world:WorldSnapshot|null){
+export function publicRecentImpacts(battle:any,world:WorldSnapshot|null,projectiles?:ProjectilePresentation){
  if(!world||!battle)return [];
  const now=Date.parse(world.serverNow);
- return (battle.events??[]).filter((e:any)=>
-  (e.type==='damage'||e.type==='miss')&&typeof e.id==='string'&&
+ if(battle.godValleyInstanceId&&(world.area!==battle.area||battle.projectileVisuals&&!projectileVisuals.matches(battle,battle.projectileVisuals)))return [];
+ const legacy=(battle.events??[]).filter((e:any)=>
+  (e.type==='damage'||e.type==='miss'||
+   e.type==='projectile'&&['gunner','mage','cyborg','healer'].includes(e.kind)&&Number.isFinite(e.x)&&Number.isFinite(e.y))&&typeof e.id==='string'&&
   Number.isFinite(e.at)&&e.at>now-2000&&e.at<=now&&e.seq>(battle.peerPoseFloor??0)
- ).slice(-8).map((e:any)=>({
-  seq:e.seq,type:e.type,id:e.id,amount:e.amount,critical:e.critical===true,at:e.at,attackSeq:e.attackSeq
+ ).slice(-8);
+ const events=new Map([...legacy,...(projectiles??projectileVisuals.view(battle,now)).events].map((e:any)=>[e.seq,e]));
+ return ([...events.values()] as any[]).sort((a,b)=>a.seq-b.seq).map((e:any)=>({
+  seq:e.seq,type:e.type,id:e.id,amount:e.amount,critical:e.critical===true,at:e.at,attackSeq:e.attackSeq,
+  ...(['basic','class'].includes(e.source)?{source:e.source}:{}),
+  ...(Number.isInteger(e.skillIndex??e.index)?{skillIndex:e.skillIndex??e.index}:{}),
+  ...(e.type==='projectile'?{kind:e.kind,x:e.x,y:e.y}:{})
  }));
 }
 
