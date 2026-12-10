@@ -68,7 +68,8 @@ async function registrationRoom(c:PoolClient,times:any,factionId:string):Promise
  return (await c.query('INSERT INTO mare_game.god_valley_events(id,edition_id,room_index,state) VALUES($1,$2,$3,$4) RETURNING *',[room.id,times.id,index,JSON.stringify(room)])).rows[0];
 }
 async function save(c:PoolClient,room:any,now:Date){
- await c.query('UPDATE mare_game.god_valley_events SET state=$2,tick_at=$3,updated_at=$3 WHERE id=$1',[room.id,JSON.stringify(room),now]);
+ // Input cannot postpone a due combat tick without advancing the shared room.
+ await c.query('UPDATE mare_game.god_valley_events SET state=$2,tick_at=$3,updated_at=$4 WHERE id=$1',[room.id,JSON.stringify(room),new Date(room.tick??now.getTime()),now]);
 }
 
 /** Session/account authorization precedes this lock; acquire it before the
@@ -125,7 +126,7 @@ async function roster(c:PoolClient,eventId:string){
 /** Batch the session -> account -> character order. Bounded row-lock waiting
  * lets snapshot readers finish instead of requiring all participant accounts
  * to be idle simultaneously. Commands waiting for the room trigger retry. */
-async function lockMembers(c:PoolClient,members:any[],options:{transition?:boolean}={}){
+async function lockMembers(c:PoolClient,members:any[],options:{transition?:boolean;lockAuth?:boolean}={}){
  const sessions=[...new Set(members.map(m=>m.session_id).filter(Boolean))].sort();
  const accounts=[...new Set(members.map(m=>m.account_id))].sort();
  const ids=members.map(m=>m.character_id).sort();
@@ -134,8 +135,14 @@ async function lockMembers(c:PoolClient,members:any[],options:{transition?:boole
  // keep this below PostgreSQL's ordinary 1 s deadlock probe so the worker
  // yields to a command waiting on this room instead of extending the cycle.
  if(options.transition)await c.query("SET LOCAL lock_timeout='750ms'");
- if(sessions.length&&(await c.query('SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[sessions])).rowCount!==sessions.length)throw new AuthFault(409,'party_member_busy');
- if(accounts.length&&(await c.query('SELECT id FROM mare_game.accounts WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[accounts])).rowCount!==accounts.length)throw new AuthFault(409,'party_member_busy');
+ // Command catch-up already owns its caller's authorization and the room.
+ // A peer may own its session while awaiting that room: never wait backwards
+ // for peer authorization here. Roster validity and character locks still apply.
+ if(options.lockAuth!==false){
+  const wait=options.transition?'':' NOWAIT';
+  if(sessions.length&&(await c.query('SELECT id FROM mare_game.app_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE'+wait,[sessions])).rowCount!==sessions.length)throw new AuthFault(409,'party_member_busy');
+  if(accounts.length&&(await c.query('SELECT id FROM mare_game.accounts WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE'+wait,[accounts])).rowCount!==accounts.length)throw new AuthFault(409,'party_member_busy');
+ }
  if(ids.length){
   // A committing reader can release its authorization rows before PostgreSQL
   // finishes releasing its transaction advisory locks. Transitions must queue
@@ -149,13 +156,13 @@ async function lockMembers(c:PoolClient,members:any[],options:{transition?:boole
 }
 
 export async function assertGodValleyAllowed(c:PoolClient,id:string,action:string){
- if(!await godValleyAvailable(c))return;
- const row=await myEdition(c,id);if(!row)return;
+ if(!await godValleyAvailable(c))return null;
+ const row=await myEdition(c,id);if(!row)return null;
  if(['profile.change-faction','profile.change-class'].includes(action))throw new AuthFault(409,'god_valley_registration_locked');
- if(row.state.phase!=='active')return;
+ if(row.state.phase!=='active')return null;
  const allowed=new Set(['state.sync','godValley.execute','world.move','world.stop','battle.auto','battle.target','battle.skill',
   'fruit.cast','fruit.transform','fruit.move','haki.toggle','haki.cast','profile.title','profile.preferences']);
- if(allowed.has(action)||/^(friend|contact|message|mail)\./.test(action))return;
+ if(allowed.has(action)||/^(friend|contact|message|mail)\./.test(action))return row.id;
  throw new AuthFault(409,'god_valley_leave_required');
 }
 
@@ -207,10 +214,13 @@ async function buy(c:PoolClient,id:string,input:Intent,now:Date){
  await bump(c,id);
 }
 
-function worldFor(actor:any,now:Date,stats:any):WorldSnapshot{
- const rule=maps();return {rulesetId:'original-world-v1',rulesHash:rule.rulesHash,mapId,area:null,
-  position:{x:actor.hero.x,y:actor.hero.y},path:actor.manualPath??[],speed:actor.battle.auto?stats.huntSpeed:stats.moveSpeed,
-  direction:actor.hero.direction??'front',serverNow:now.toISOString(),motionUntil:now.toISOString()};
+function worldFor(actor:any,now:Date,_stats:any,room:any):WorldSnapshot{
+ const rule=maps(),motion=C.motion(room,actor.id),position={x:actor.hero.x,y:actor.hero.y,direction:actor.hero.direction??'front'},at=now.getTime();
+ rule.navigation(mapId).follow(position,motion.path,motion.speed,Math.max(0,Math.min(at,motion.until)-(room.tick??at))/1000);
+ if(at>=motion.until)motion.path.length=0;
+ return {rulesetId:'original-world-v1',rulesHash:rule.rulesHash,mapId,area:null,
+  position:{x:position.x,y:position.y},path:motion.path,speed:motion.speed,
+  direction:position.direction,serverNow:now.toISOString(),motionUntil:new Date(motion.until).toISOString()};
 }
 function projectedBattle(actor:any,room:any){
  const b=structuredClone(actor.battle);b.mobs=[];b.godValleyInstanceId=room.id;b.area=mapId;
@@ -221,7 +231,7 @@ async function projectActors(c:PoolClient,room:any,now:Date,onlyId?:string){
  if(!actors.length)return;
  const rows=actors.map(a=>{
   const stats=C.combatStats(a,room.tick??now.getTime());
-  return {id:a.id,battle:projectedBattle(a,room),world:worldFor(a,now,stats)};
+  return {id:a.id,battle:projectedBattle(a,room),world:worldFor(a,now,stats,room)};
  });
  // Projections are written in two batches; the room row is the canonical
  // combat lock and every participant command acquires it before character locks.
@@ -229,7 +239,7 @@ async function projectActors(c:PoolClient,room:any,now:Date,onlyId?:string){
   FROM jsonb_to_recordset($1::jsonb) AS v(id uuid,battle jsonb,world jsonb) WHERE b.character_id=v.id`,[JSON.stringify(rows),now]);
  await c.query(`UPDATE mare_game.character_world w SET rules_hash=v.world->>'rulesHash',map_id='good-valley',area=NULL,
   x=(v.world#>>'{position,x}')::float8,y=(v.world#>>'{position,y}')::float8,path=COALESCE(v.world->'path','[]'),
-  speed=COALESCE((v.world->>'speed')::float8,0),direction=v.world->>'direction',started_at=$2,motion_until=$2
+  speed=COALESCE((v.world->>'speed')::float8,0),direction=v.world->>'direction',started_at=$2,motion_until=(v.world->>'motionUntil')::timestamptz
   FROM jsonb_to_recordset($1::jsonb) AS v(id uuid,battle jsonb,world jsonb) WHERE w.character_id=v.id`,[JSON.stringify(rows),now]);
 }
 async function returnLobby(c:PoolClient,id:string,actor:any,now:Date){
@@ -274,6 +284,10 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
  const found=await myEdition(c,id);if(found?.state.phase!=='active')return false;
  const row=await edition(c,found.id,true),room=row!.state,actor=room.actors?.[id],now=await clock(c);
  if(!actor||actor.withdrawn||now.getTime()>=room.endsAt)throw new AuthFault(409,'god_valley_not_active');
+ // Every accepted intent starts after the same authoritative combat boundary.
+ if(now.getTime()>room.tick)await advanceRoom(c,row!,now,true);
+ if(room.phase!=='active'||actor.withdrawn||actor.leftAt!=null||actor.connected===false||actor.battle.hp<=0||actor.diedAt!=null||actor.battle.respawn>0)
+  throw new AuthFault(409,'god_valley_not_active');
  const b=actor.battle,nav=maps().navigation(mapId),stats=C.combatStats(actor,now.getTime());
  const allies=(Object.values(room.actors) as any[]).filter(a=>a.id!==id&&a.factionId===actor.factionId&&!a.withdrawn&&a.battle.hp>0)
   .map(a=>{
@@ -283,12 +297,20 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
  const context={...actor,combatMode:'pvp',hero:actor.hero,nav,now:now.getTime(),stats:actor.stats,baseStats:actor.baseStats,allies};
  b.mobs=C.targets(room,actor,now.getTime());
  const beforeTargets=structuredClone(b.mobs);
+ const cleanse=input.action==='fruit.cast'&&actor.fruitId==='akuma_horu_horu'&&input.payload.key==='2';
+ if((C.controlled(actor,now.getTime())||C.attackBlocked(actor,now.getTime()))&&!cleanse&&!['battle.target','battle.auto','world.stop'].includes(input.action))throw new AuthFault(409,'battle_controlled');
  if(input.action==='battle.auto'){
-  if(b.hp<=0)throw new AuthFault(409,'battle_unavailable');b.auto=input.payload.enabled;actor.autoEnabled=b.auto;if(b.auto)actor.manualPath=[];
+  if(b.hp<=0)throw new AuthFault(409,'battle_unavailable');b.auto=input.payload.enabled;actor.autoEnabled=b.auto;if(b.auto){actor.manualPath=[];delete actor.manualStart;}
  }else if(input.action==='battle.target'){
-  const target=b.mobs.find((m:any)=>m.id===input.payload.targetId&&m.alive);
+  const target=b.mobs.find((m:any)=>m.id===input.payload.targetId&&m.alive&&room.actors[m.id]?.connected!==false);
   if(input.payload.targetId&&!target)throw new AuthFault(404,'battle_target_missing');
-  b.targetId=target?.id??null;b.auto=!!target;actor.autoEnabled=b.auto;actor.manualPath=[];
+  b.targetId=target?.id??null;actor.targetLocked=true;b.auto=!!target;actor.autoEnabled=b.auto;b.autoRoute=null;
+  if(target&&b.unreachableUntil)delete b.unreachableUntil[target.id];
+  // Clicking an enemy replaces the previous destination. Publish its accepted
+  // pursuit route now so the next frame need not wait for a worker decision.
+  actor.manualPath=[];delete actor.manualStart;delete actor.walkedAt;
+  if(target&&(Math.hypot(actor.hero.x-target.x,actor.hero.y-target.y)>stats.range-8||!nav.projectileClear(actor.hero,target)))
+   b.autoRoute={target:target.id,goal:{x:target.x,y:target.y},path:nav.path(actor.hero,target)};
  }else if(input.action==='battle.skill'){
   if(!E.skill(b,input.payload.index,context))throw new AuthFault(409,'battle_skill_unavailable');
  }else if(input.action==='fruit.transform'){
@@ -306,16 +328,25 @@ export async function mutateGodValleyCombat(c:PoolClient,id:string,input:Intent,
   b.hakiRuntime.kingOrigin={x:actor.hero.x,y:actor.hero.y,radius:H.progression.effects(E.hakiGame(b),'conqueror').radius};
  }else if(input.action==='world.move'){
   if(b.hp<=0)throw new AuthFault(409,'battle_unavailable');
-  const p=input.payload;if(!nav.walkable(p.x,p.y))throw new AuthFault(409,'world_destination_blocked');
+  const p=input.payload;if(C.immobilized(actor,now.getTime())||!nav.walkable(p.x,p.y))throw new AuthFault(409,'world_destination_blocked');
   const path=nav.path(actor.hero,p);if(!path.length&&Math.hypot(actor.hero.x-p.x,actor.hero.y-p.y)>1)throw new AuthFault(409,'world_destination_blocked');
-  E.cancel(b);actor.autoEnabled=false;actor.manualPath=path;actor.manualSpeed=stats.moveSpeed;actor.manualStart=now.getTime();
- }else if(input.action==='world.stop'){actor.manualPath=[];b.auto=false;actor.autoEnabled=false;}
+  b.auto=false;b.autoRoute=null;actor.autoEnabled=false;actor.manualPath=path;actor.manualSpeed=stats.moveSpeed;actor.manualStart=now.getTime();
+ }else if(input.action==='world.stop'){actor.manualPath=[];delete actor.manualStart;delete actor.walkedAt;b.auto=false;b.autoRoute=null;actor.autoEnabled=false;}
+ if(['world.move','world.stop'].includes(input.action)){
+  // A vanished/invalid target must not reject a valid escape movement. Only a
+  // live hostile participant may replace the current selection; no damage or
+  // autonomous pursuit is attached to this optional field.
+  if(Object.hasOwn(input.payload,'targetId')&&(input.payload.targetId===null||b.mobs.some((m:any)=>m.id===input.payload.targetId&&m.alive&&room.actors[m.id]?.connected!==false))){
+   b.targetId=input.payload.targetId;actor.targetLocked=true;
+  }
+  if(b.targetId)actor.targetLocked=true;
+ }
  C.persistTargetEffects(room,b.mobs,beforeTargets,now.getTime(),actor.id);C.breakProtectionForAction(actor);
- b.mobs=[];await projectActors(c,room,now,id);await save(c,room,now);await bump(c,id);return true;
+ b.mobs=[];await projectActors(c,room,now);await save(c,room,now);await bump(c,id);return true;
 }
 
 function publicActor(actor:any,room:any,now:Date){
- const stats=C.combatStats(actor,room.tick??now.getTime()),w=worldFor(actor,now,stats),poseWorld={...w,area:mapId},projectiles=projectileVisuals.view(actor.battle,now.getTime());
+ const stats=C.combatStats(actor,room.tick??now.getTime()),w=worldFor(actor,now,stats,room),poseWorld={...w,area:mapId},projectiles=projectileVisuals.view(actor.battle,now.getTime());
  const pose=publicAttackPose(actor.battle,poseWorld,actor.classId,projectiles);
  return {id:actor.id,name:actor.name,classId:actor.classId,factionId:actor.factionId,level:actor.level,
   ...actor.outfit,displayTitle:actor.displayTitle,hierarchyTier:actor.hierarchyTier??null,
@@ -360,6 +391,9 @@ export async function readGodValley(c:PoolClient,id:string,sessionId?:string,opt
  const currentTimes=room??times,counts=Object.fromEntries(factions.map(f=>[f,Object.values(room?.participants??{}).filter((p:any)=>p.factionId===f&&!p.withdrawn).length]));
  const actor=room?.actors?.[id],inArena=room?.phase==='active'&&actor&&!actor.withdrawn;
  const peers=inArena?(Object.values(room.actors) as any[]).filter(a=>!a.withdrawn).map(a=>publicActor(a,room,now)):[];
+ // Frames already own this read-only room snapshot. Publish only the owner's
+ // current PvP stats so transforms, buffs and Haki need no full inventory read.
+ const self=inArena&&member&&!member.left_at?{id,stats:C.combatStats(actor,room.tick??now.getTime())}:null;
  const prior=context.prior??null;
  const status=room?.phase??(now.getTime()<times.registrationOpensAt?'scheduled':now.getTime()<times.startsAt?'registration':now.getTime()<times.endsAt?'cancelled':'finished');
  const roomIndex=room?.roomIndex??1,editionId=room?.editionId??times.id;
@@ -372,7 +406,7 @@ export async function readGodValley(c:PoolClient,id:string,sessionId?:string,opt
   registered:!!member&&!member.left_at&&['registration','active'].includes(status),
   dailyParticipationLocked,canRegister:!dailyParticipationLocked&&!inArena&&status==='registration'&&now.getTime()<times.startsAt&&(counts[who.faction_id]??R.policy.capacityPerFaction)<R.policy.capacityPerFaction,
   registration:member?{factionId:member.faction_id,status:member.left_at?'left':status==='active'?'active':'registered'}:null,
-  reward:room?.rewards?.[id]??prior,arena:inArena?{id:room.id,editionId:room.editionId,mapId,endsAt:new Date(room.endsAt).toISOString()}:null,peers,
+  reward:room?.rewards?.[id]??prior,arena:inArena?{id:room.id,editionId:room.editionId,mapId,endsAt:new Date(room.endsAt).toISOString()}:null,self,peers,
   shop:[{branch:'observation',price:30,name:'Fragmento de Haki da Observação'},{branch:'armament',price:30,name:'Fragmento de Haki do Armamento'}]};
 }
 
@@ -405,7 +439,7 @@ async function start(c:PoolClient,room:any,now:Date,rows:any[]){
  await projectActors(c,room,now);
  await c.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=ANY($1::uuid[]) AND state_version<9007199254740991',[ids]);
 }
-async function consumePotions(c:PoolClient,room:any,members:any[],now:Date){
+async function consumePotions(c:PoolClient,room:any,members:any[],now:Date,lockAuth=true){
  const changes=(Object.values(room.actors??{}) as any[]).flatMap(a=>{
   const total=a.consumedPotions??{health:0,energy:0},paid=a.paidPotions??{health:0,energy:0};
   const health=total.health-paid.health,energy=total.energy-paid.energy;
@@ -413,7 +447,7 @@ async function consumePotions(c:PoolClient,room:any,members:any[],now:Date){
   return health||energy?[{id:a.id,health,energy}]:[];
  });
  if(!changes.length)return;
- const ids=new Set(changes.map(a=>a.id));await lockMembers(c,members.filter(m=>ids.has(m.character_id)));
+ const ids=new Set(changes.map(a=>a.id));await lockMembers(c,members.filter(m=>ids.has(m.character_id)),{lockAuth});
  const receipts=(await c.query(`INSERT INTO mare_game.god_valley_consumptions(event_id,character_id,step,health,energy)
   SELECT $1,v.id,$2,v.health,v.energy FROM jsonb_to_recordset($3::jsonb) v(id uuid,health integer,energy integer)
   ON CONFLICT DO NOTHING RETURNING character_id AS id,health,energy`,[room.id,Math.floor(room.tick),JSON.stringify(changes)])).rows;
@@ -438,7 +472,7 @@ async function settle(c:PoolClient,room:any,now:Date){
  for(const actor of Object.values(room.actors??{}) as any[])if(!actor.withdrawn)await returnLobby(c,actor.id,actor,now);
 }
 
-async function advanceRoom(c:PoolClient,row:EventRow,now:Date){
+async function advanceRoom(c:PoolClient,row:EventRow,now:Date,command=false){
   const room=row.state;
   if(room.phase==='registration'){
    if(now.getTime()<room.startsAt)return;
@@ -462,11 +496,11 @@ async function advanceRoom(c:PoolClient,row:EventRow,now:Date){
    const end=Math.min(now.getTime(),room.endsAt);
    if(end-room.tick>1000){room.tick=end-200;for(const a of Object.values(room.actors) as any[]){const auto=a.battle.auto;E.cancel(a.battle);a.battle.auto=auto;}}
    C.step(room,end,(id:string)=>connected.get(id)===true,{nav:maps().navigation(mapId)});
-   await consumePotions(c,room,members,now);
+   await consumePotions(c,room,members,now,!command);
    if(now.getTime()>=room.endsAt){await lockMembers(c,members.filter(m=>!m.left_at),{transition:true});await settle(c,room,now);}
-   else await projectActors(c,room,now);
+   else if(!command)await projectActors(c,room,now);
   }
-  await save(c,room,now);
+  if(!command||room.phase!=='active')await save(c,room,now);
 }
 
 /** Each room owns its simulation; independent rooms are hash-partitioned over
@@ -480,7 +514,7 @@ export async function tickGodValley(pool:Pool,assignment?:SimulationPartition,bu
    try{
     await c.query('BEGIN');await c.query("SET LOCAL statement_timeout='5000ms'; SET LOCAL lock_timeout='100ms'");
     const row=(await c.query(`SELECT id,edition_id,room_index,state,tick_at FROM mare_game.god_valley_events
-     WHERE state->>'phase' IN ('registration','active') AND tick_at<clock_timestamp()-interval '200 milliseconds'
+     WHERE state->>'phase' IN ('registration','active') AND tick_at<clock_timestamp()-interval '40 milliseconds'
      AND (state->>'phase'='active' OR (state->>'startsAt')::float8<=extract(epoch FROM clock_timestamp())*1000)
      AND mod(hashtextextended(id,438099)&2147483647,$2::bigint)=$1::bigint AND NOT(id=ANY($3::text[]))
      ORDER BY tick_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`,[shard.index,shard.count,visited])).rows[0] as EventRow|undefined;

@@ -51,7 +51,7 @@
   const badge=(elo,large=false)=>'<img class="coliseu-elo-badge'+(large?' is-large':'')+'" src="assets/ui/crew/elos/'+tierId(elo?.id)+'.png" alt="" width="'+(large?156:44)+'" height="'+(large?156:44)+'">';
   const eloText=elo=>'<strong class="coliseu-elo" data-elo="'+tierId(elo?.id)+'">'+esc(title(elo))+'</strong>';
   const playerText=p=>'<strong class="coliseu-player-name" data-faction="'+factionId(p?.factionId)+'">'+esc(p?.name||'Navegante')+'</strong><small class="coliseu-player-details"><span data-class="'+esc(p?.classId)+'">'+esc(classes[p?.classId]||p?.classId||'')+'</span> · Nv. '+fmt(p?.level)+(p?.hierarchy?' · <span data-faction="'+factionId(p.factionId)+'">'+esc(p.hierarchy)+'</span>':'')+'</small>';
-  const portrait=(p,kind='self',match='')=>'<span class="coliseu-profile-face" aria-hidden="true"><span>'+esc(Array.from(p?.name||'?')[0])+'</span><canvas data-coliseu-portrait="'+esc(p?.id||'')+'" data-portrait-kind="'+kind+'"'+(match?' data-portrait-match="'+esc(match)+'"':'')+' width="96" height="104"></canvas></span>';
+  const portrait=(p,kind='self',match='')=>'<span class="coliseu-profile-face"'+(root.MareSocialUI?.playerMenuAttributes?.(p)||'')+'><span aria-hidden="true">'+esc(Array.from(p?.name||'?')[0])+'</span><canvas aria-hidden="true" data-coliseu-portrait="'+esc(p?.id||'')+'" data-portrait-kind="'+kind+'"'+(match?' data-portrait-match="'+esc(match)+'"':'')+' width="96" height="104"></canvas></span>';
   const playerIdentity=(p,kind,match)=>'<div class="coliseu-player-identity">'+portrait(p,kind,match)+'<div>'+playerText(p)+'</div></div>';
   const op=(name,label,extra='',disabled=false)=>'<button type="button" data-coliseu-op="'+name+'"'+(disabled?' disabled':'')+extra+'>'+label+'</button>';
   const rewardDot='<span class="reward-pending-dot" role="img" aria-label="Recompensa disponível" title="Recompensa disponível"></span>';
@@ -301,7 +301,7 @@
     function paintSeason(){
       const current=controller.data?.season;season.hidden=!current;
       if(!current)return;
-      season.querySelector('[data-season-name]').textContent=current.name;
+      season.querySelector('[data-season-name]').textContent=current.number===1||current.id==='coliseu-1'||current.name==='Temporada 1'?'Temporada 1 - NOVA ERA - BETA TESTERS.':current.name;
       season.querySelector('[data-season-deadline]').textContent='Até '+stamp(current.endsAt);
       const target=season.querySelector('[data-season-countdown]'),value=countdown(current.endsAt,controller.serverTime);
       target.textContent=value;target.dateTime=current.endsAt;

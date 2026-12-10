@@ -13,5 +13,5 @@ export function autonomousHuntSql(battle:'b', control:'c'|'cc') {
   return `(${battle}.control_epoch=${control}.epoch
     AND ${battle}.simulation->'auto'='true'::jsonb
     AND ${battle}.simulation->>'area' IS NOT NULL
-    AND NOT (${battle}.simulation ?| ARRAY['dungeon','prison','weeklyBossInstanceId','godValleyInstanceId','chroniclesInstanceId']))`;
+    AND NOT (${battle}.simulation ?| ARRAY['dungeon','prison','weeklyBossInstanceId','godValleyInstanceId','chroniclesInstanceId','duelInstanceId']))`;
 }

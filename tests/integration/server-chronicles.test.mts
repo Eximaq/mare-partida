@@ -90,6 +90,38 @@ test('Chronicles gates solo at guardian+20 and consumes only on an idempotent su
  assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.chronicles_members WHERE consumed_at IS NOT NULL')).rows[0].n,1);
 }));
 
+test('Chronicles reservations reject duel invitations and recheck invitations accepted after preparing',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f),rules={allowPotions:true,allowAkuma:true};
+ const invite=await a.doit('duel.execute',{op:'invite',targetId:b.id,rules}),room=await prepare(a);
+ await assert.rejects(a.doit('duel.execute',{op:'invite',targetId:b.id,rules}),{code:'chronicles_leave_required'});
+ await assert.rejects(b.doit('duel.execute',{op:'invite',targetId:a.id,rules}),{code:'duel_player_unavailable'});
+ await assert.rejects(b.doit('duel.execute',{op:'respond',inviteId:invite.duel.inviteId,accept:true}),{code:'duel_player_unavailable'});
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.duel_matches')).rows[0].n,0);
+ assert.equal((await a.read()).chronicles.encounter.id,room.id);assert.equal(quantity(await a.read()),2);
+ await a.event({op:'ready',nonce:room.nonce,ready:true});await a.event({op:'start',nonce:room.nonce});
+ await assert.rejects(b.doit('duel.execute',{op:'invite',targetId:a.id,rules}),{code:'duel_player_unavailable'});
+ assert.equal((await a.read()).battle.chroniclesInstanceId,room.id);assert.equal(quantity(await a.read()),1);
+ await a.event({op:'leave'});
+ const accepted=await b.doit('duel.execute',{op:'respond',inviteId:invite.duel.inviteId,accept:true});
+ assert.ok(accepted.duel.matchId);assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.duel_members')).rows[0].n,2);
+}));
+
+test('a Party cannot take a peer out of a reserved or projected duel into Chronicles',async()=>authDatabase(async f=>{
+ const a=await actor(f),b=await actor(f),opponent=await actor(f);await party(a,b);
+ const invite=await b.doit('duel.execute',{op:'invite',targetId:opponent.id,rules:{allowPotions:true,allowAkuma:true}});
+ const accepted=await opponent.doit('duel.execute',{op:'respond',inviteId:invite.duel.inviteId,accept:true});
+ assert.equal((await b.read()).battle.duelInstanceId,undefined);
+ await assert.rejects(prepare(a),{code:'chronicles_member_unavailable'});
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.chronicles_encounters')).rows[0].n,0);
+ const {tickDuels}=await import('../../apps/game-server/src/characters/duel.js');await tickDuels(f.pool);
+ assert.equal((await b.read()).battle.duelInstanceId,accepted.duel.matchId);
+ await assert.rejects(prepare(a),{code:'chronicles_member_unavailable'});
+ for(const player of [a,b])assert.equal(quantity(await player.read()),2);
+ assert.equal((await f.pool.query('SELECT count(*)::int n FROM mare_game.chronicles_members WHERE consumed_at IS NOT NULL')).rows[0].n,0);
+ await b.doit('duel.execute',{op:'leave'});
+ assert.equal((await prepare(a)).status,'preparing');
+}));
+
 test('Party start validates every inventory again and rolls back all consumption when a participant is missing a Poneglyph',async()=>authDatabase(async f=>{
  const a=await actor(f,40),b=await actor(f,40,'healer');await party(a,b);const p=await prepare(a);
  for(const who of [a,b])await who.event({op:'ready',nonce:p.nonce,ready:true});

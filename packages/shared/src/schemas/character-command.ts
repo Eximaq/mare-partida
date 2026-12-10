@@ -22,6 +22,7 @@ import { combatSnapshotSchema } from "./combat.js";
 import {attributeAllocationSchema,attributeSnapshotSchema,attributeBuildProfileSchema} from "./attributes.js";
 
 import {coliseuPayloadSchema,coliseuReceiptSchema} from './coliseu.js';
+import {duelPayloadSchema,duelReceiptSchema} from './duel.js';
 import {dailyLoginSnapshotSchema} from './daily-login.js';
 import {professionDailyActions,professionDailyStepSchema,professionDailyFinishSchema,professionDailySnapshotSchema} from './profession-daily.js';
 const commandEnvelope = {
@@ -53,6 +54,7 @@ const warPayload=z.strictObject({
 export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('profile.rename'),payload:z.strictObject({name:characterCreateSchema.shape.name})}),
  z.strictObject({...commandEnvelope,action:z.literal('chronicles.execute'),payload:chroniclesPayloadSchema}),
+ z.strictObject({...commandEnvelope,action:z.literal('duel.execute'),payload:duelPayloadSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.start'),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.step'),payload:professionDailyStepSchema}),
  z.strictObject({...commandEnvelope,action:z.literal('profession.daily.finish'),payload:professionDailyFinishSchema}),
@@ -158,8 +160,9 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
  z.strictObject({...commandEnvelope,action:z.literal('items.unequip'),payload:z.strictObject({slot:originalSlotSchema})}),
  z.strictObject({...commandEnvelope,action:z.literal('items.lock'),payload:z.strictObject({itemId:instanceIdSchema,locked:z.boolean()})}),
  z.strictObject({...commandEnvelope,action:z.literal('forge.execute'),payload:z.strictObject({operation:forgeOperationSchema})}),
- z.strictObject({...commandEnvelope,action:z.enum(['world.initialize','world.stop','world.return']),payload:z.strictObject({})}),
- z.strictObject({...commandEnvelope,action:z.literal('world.move'),payload:worldPointSchema}),
+ z.strictObject({...commandEnvelope,action:z.enum(['world.initialize','world.return']),payload:z.strictObject({})}),
+ z.strictObject({...commandEnvelope,action:z.literal('world.stop'),payload:z.strictObject({targetId:z.uuid().nullable().optional()})}),
+ z.strictObject({...commandEnvelope,action:z.literal('world.move'),payload:worldPointSchema.extend({targetId:z.uuid().nullable().optional()})}),
  z.strictObject({...commandEnvelope,action:z.literal('world.travel'),payload:z.strictObject({islandId:z.string().regex(/^[a-z0-9-]{1,40}$/)})}),
  z.strictObject({...commandEnvelope,action:z.enum(['battle.start','battle.first']),payload:z.strictObject({})}),
  z.strictObject({...commandEnvelope,action:z.literal('battle.auto'),payload:z.strictObject({enabled:z.boolean()})}),
@@ -170,7 +173,11 @@ export const characterCommandSchema = z.discriminatedUnion("action", [
 ]);
 export const characterCommandResultSchema = z.strictObject({
   requestId: z.uuid(),
-  action: z.enum(["chronicles.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.rename','profile.change-class','profile.change-faction']),
+  action: z.enum(["chronicles.execute","duel.execute",...professionDailyActions,"dailyLogin.claim", "coliseu.execute", "profile.title", "lobby.channel", "kairoseki.buy", "referral.claim", "items.buy-coby", "weeklyBoss.execute", "godValley.execute", "war.execute", "war.reward", "swords.activate", "state.sync", "journey.begin", "hunt.begin", "hunt.claim", "combat.begin", "combat.attack", "combat.claim", "attributes.allocate", "attributes.build", "attributes.distribute", "attributes.reset", "inventory.buy", "inventory.sell", "equipment.equip", "equipment.unequip",...originalActionSchema.options,...partyActions,...crewActions,...socialActions,...cosmeticActions,'market.execute',...worldActions,...battleActions,...prisonActions,...dungeonActions,...hakiActions,'battle.reward','contract.claim','talents.commit','talents.reset','achievement.claim','hierarchy.promote','fruit.register','fruit.cast','fruit.transform','fruit.move','profile.appearance','profile.preferences','profile.identity','profile.rename','profile.change-class','profile.change-faction']),
+  duel:duelReceiptSchema.optional(),
+  // Server acknowledgement of one active arena input. Older immutable receipts
+  // omit it and continue through full reconciliation.
+  realtime:z.strictObject({mode:z.enum(['duel','god-valley']),roomId:z.string().min(1).max(40)}).optional(),
   professionDaily:professionDailySnapshotSchema.optional(),
   dailyLogin:dailyLoginSnapshotSchema.optional(),
   coliseu:coliseuReceiptSchema.optional(),

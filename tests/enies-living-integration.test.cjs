@@ -1,4 +1,5 @@
 'use strict';
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -66,7 +67,7 @@ function fixture({living=true,mapId='enies-lobby-01'}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(living)box.MareEniesLiving=renderer;
-  vm.createContext(box);
+  installGameRender(box);
   vm.runInContext(worldSource,box,{filename:'world-system.js'});
   Object.assign(box,{
     MareLateArchipelago:{has:()=>false},MareSkypiea:{has:()=>false},
@@ -148,7 +149,7 @@ test('Enies scenery does not add a silhouette to an invisible or respawning hero
 test('Enies foreground uses world coordinates before camera restore on every destination',()=>{
   for(const id of maps){
     const f=fixture({mapId:id}),b=f.box;
-    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+    for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
     b.sharedLobbyPlayers=()=>[];b.ambientWeather={draw(){}};b.camera.begin=c=>{c.save();c.translate(3,4);};
     b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255],id);
     f.ctx.fillStyle='#aabbcc';f.ctx.fillRect(0,0,1,1);

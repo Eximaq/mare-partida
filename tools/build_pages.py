@@ -55,6 +55,7 @@ web_files += ['dressrosa-colosseum.js', 'dressrosa-colosseum-map-data.js',
               'dressrosa-colosseum-data.js', 'dressrosa-colosseum-terrain.js',
               'dressrosa-colosseum-world.js']
 web_files += ['coliseu-rules.js', 'coliseu-arena.js', 'coliseu-ui.js', 'coliseu.css']
+web_files += ['duel-arena.js', 'duel-peer-combat.js', 'duel-ui.js', 'duel.css']
 web_files += ['pvp-result.js', 'pvp-result-events.js', 'pvp-result.css']
 web_files += ['impel-down-living-data.js', 'impel-down-living-terrain.js', 'impel-down-living.js']
 web_files += ['baratie-living-data.js', 'baratie-living.js']

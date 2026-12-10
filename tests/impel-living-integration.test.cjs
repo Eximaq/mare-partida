@@ -1,4 +1,5 @@
 'use strict';
+const installGameRender=require('./helpers/game-render-context.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -52,7 +53,7 @@ function fixture({living=true}={}){
     lobbySilhouetteMask:null,lobbySilhouetteCover:null
   };
   if(living)box.MareImpelLiving=renderer;
-  vm.createContext(box);
+  installGameRender(box);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../world-system.js'),'utf8'),box,{filename:'world-system.js'});
   Object.assign(box,{MareSkypiea:{has:()=>false},MareAlubarna:{worlds:{}},MareNewIslands:{},MarePixelWorldMaps:{}});
   vm.runInContext(['drawBackground','drawEntityLayer','drawForegroundLayer','mapImageState','drawSharedFruitEffects','drawWorld','drawLobbyHarborSilhouette'].map(entry).join('\n'),box,{filename:'game-render-entrypoints.js'});
@@ -102,7 +103,7 @@ test('prison silhouettes cover only the occluded part and preserve the player HU
 
 test('Impel particles use the world camera and never leak into a fallback scene or another map',()=>{
   const f=fixture(),b=f.box;
-  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','isGodValleyCombat','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
+  for(const name of ['drawBackground','drawMapTravelMarkers','drawHuntWarnings','drawTalentFields','drawTownActors','drawCombatVfx','drawEntityLayer','drawDungeonChestLabel','drawRankB','drawExpansion','drawJiki','drawForegroundLayer'])b[name]=()=>{};
   b.sharedLobbyPlayers=()=>[];b.ambientWeather={draw(){}};b.camera.begin=c=>{c.save();c.translate(3,4);};
   b.drawWorld();assert.deepEqual(f.pixel(4,5),[0,0,0,0]);
   f.state('ready');b.drawWorld();assert.deepEqual(f.pixel(4,5),[17,34,51,255]);

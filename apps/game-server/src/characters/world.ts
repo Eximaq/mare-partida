@@ -11,7 +11,7 @@ export const isWorldAction=(action:string)=>(worldActions as readonly string[]).
 async function clock(client:PoolClient):Promise<Date>{return (await client.query('SELECT clock_timestamp() now')).rows[0].now;}
 function snapshot(row:Row,now:Date):WorldSnapshot {
  const rules=catalog();if(row.rules_hash!==rules.rulesHash)throw new AuthFault(503,'world_rules_changed');
- const nav=rules.navigation(row.map_id),actor={x:row.x,y:row.y,direction:row.direction},path=row.path.map(p=>({...p}));
+ const nav=row.map_id==='dressrosa-colosseum'?require('../../../../coliseu-combat.cjs').navigation():rules.navigation(row.map_id),actor={x:row.x,y:row.y,direction:row.direction},path=row.path.map(p=>({...p}));
  nav.follow(actor,path,row.speed,Math.max(0,Math.min(now.getTime(),row.motion_until.getTime())-row.started_at.getTime())/1000);
  if(now>=row.motion_until)path.length=0;
  return worldSnapshotSchema.parse({rulesetId:'original-world-v1',rulesHash:rules.rulesHash,mapId:row.map_id,area:row.area,position:{x:actor.x,y:actor.y},path,speed:row.speed,direction:actor.direction,serverNow:now.toISOString(),motionUntil:row.motion_until.toISOString()});
@@ -37,6 +37,8 @@ export async function stopWorld(client:PoolClient,id:string){
  const now=await clock(client),w=await readWorld(client,id,now);if(w){w.path=[];w.motionUntil=w.serverNow;await store(client,id,w);}return w;}
 import {ensureLobbyChannel} from './lobby-channels.js';
 export async function mutateWorld(client:PoolClient,id:string,input:CharacterCommand,state:CharacterState){
+ if((await client.query("SELECT to_regclass('mare_game.duel_members') present")).rows[0].present&&
+  (await client.query('SELECT 1 FROM mare_game.duel_members WHERE character_id=$1',[id])).rowCount)throw new AuthFault(409,'duel_leave_required');
  const now=await clock(client),rules=catalog();let w=await readWorld(client,id,now);
  if(input.action==='world.initialize'&&w)return w;
  if(input.action!=='world.initialize'&&!w)throw new AuthFault(409,'world_not_started');

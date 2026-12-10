@@ -41,8 +41,10 @@ export async function lockPeer(c:PoolClient,m:any){
  if(!(await c.query('SELECT id FROM mare_game.accounts WHERE id=$1 FOR UPDATE SKIP LOCKED',[m.account_id])).rowCount||!(await c.query('SELECT pg_try_advisory_xact_lock(hashtextextended($1,1296126533)) locked',[m.character_id])).rows[0].locked)throw new AuthFault(409,'party_member_busy');
 }
 async function assertDestination(c:PoolClient,m:any,p:any){
+ if((await c.query("SELECT to_regclass('mare_game.duel_members') present")).rows[0].present&&
+  (await c.query('SELECT 1 FROM mare_game.duel_members WHERE character_id=$1',[m.character_id])).rowCount)throw new AuthFault(409,'party_member_unavailable');
  const s=await readCharacterState(c,m.character_id),b=await readBattle(c,m.character_id),w=await readWorld(c,m.character_id);
- if(!m.connected||!b||!w||b.hp<=0||b.weeklyBossInstanceId||b.godValleyInstanceId||b.chroniclesInstanceId||b.prison||w.mapId==='impel-down')throw new AuthFault(409,'party_member_unavailable');
+ if(!m.connected||!b||!w||b.hp<=0||b.weeklyBossInstanceId||b.godValleyInstanceId||b.chroniclesInstanceId||b.duelInstanceId||b.prison||w.mapId==='impel-down')throw new AuthFault(409,'party_member_unavailable');
  // The captain's command cannot bypass a follower's own exclusive activity.
  try{await assertColiseuAllowed(c,m.character_id,'party.start');await assertKingdomWarAllowed(c,m.character_id,'party.start');await assertGodValleyAllowed(c,m.character_id,'party.start');}
  catch(error){if(error instanceof AuthFault&&['coliseu_combat_locked','war_activity_locked','god_valley_leave_required'].includes(error.code))throw new AuthFault(409,'party_member_unavailable');throw error;}

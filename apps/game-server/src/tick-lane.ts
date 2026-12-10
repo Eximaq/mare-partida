@@ -1,5 +1,5 @@
 /** Independent, bounded single-flight lane. No catch-up queue after overload. */
-export function createTickLane(name:'solo'|'party',work:()=>Promise<unknown>){
+export function createTickLane(name:'solo'|'party'|'pvp',work:()=>Promise<unknown>){
  let stopped=false,flight:Promise<void>|undefined,runs=0,failed=0,skipped=0,total=0,max=0;
  return {tick(){
   if(stopped)return;if(flight){skipped++;return;}
