@@ -89,7 +89,8 @@
     const board=body.querySelector('[data-contract-board]');if(!board)return;
     const view=snapshot(data),list=board.querySelector('.contracts-list');
     const reward=finalReward(view,data),footer=board.querySelector('.contracts-final');
-    if(footer.innerHTML!==reward)footer.innerHTML=reward;footer.hidden=!reward;
+    if(footer.innerHTML!==reward)footer.innerHTML=reward;
+    if(footer.hidden!==!reward)footer.hidden=!reward;
     const layoutKey=JSON.stringify([view.period,view.rows.map(q=>[q.id,q.title,q.desc,q.target,q.gold,q.xp,q.icon])]);
     let state=cached.get(board);
     if(!state||state.key!==layoutKey){const sameInitial=!state&&board.dataset.contractPeriodView===view.period;
