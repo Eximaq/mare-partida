@@ -1,0 +1,705 @@
+{
+  "version": 2,
+  "id": "combat_cyborg_beam32",
+  "sequenceId": "seq-5356fb3bfdb3",
+  "canonicalAbilityIds": [
+    "shared:cyborgBeam"
+  ],
+  "image": "combat-cyborg-beam32.png",
+  "width": 1774,
+  "height": 887,
+  "bytes": 1112790,
+  "sha256": "3377ef47016d66a1022170a0bc1cb8a7f37c611a9d9f4c02f52786f9fe58b7f1",
+  "grid": {
+    "columns": 8,
+    "rows": 4,
+    "xBounds": [
+      0,
+      222,
+      444,
+      665,
+      887,
+      1109,
+      1330,
+      1552,
+      1774
+    ],
+    "yBounds": [
+      0,
+      222,
+      444,
+      665,
+      887
+    ],
+    "sourceRects": "explicit; no inferred cuts"
+  },
+  "frameCount": 32,
+  "generatedFrames": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 51,
+        "y": 98,
+        "w": 127,
+        "h": 28
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 1,
+      "x": 222,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 97,
+        "w": 129,
+        "h": 29
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 2,
+      "x": 444,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 48,
+        "y": 96,
+        "w": 131,
+        "h": 32
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 3,
+      "x": 665,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 46,
+        "y": 93,
+        "w": 135,
+        "h": 38
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 4,
+      "x": 887,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 43,
+        "y": 90,
+        "w": 139,
+        "h": 43
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 5,
+      "x": 1109,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 41,
+        "y": 89,
+        "w": 142,
+        "h": 47
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 6,
+      "x": 1330,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 41,
+        "y": 84,
+        "w": 145,
+        "h": 55
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 7,
+      "x": 1552,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 38,
+        "y": 83,
+        "w": 151,
+        "h": 60
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 35,
+        "y": 80,
+        "w": 156,
+        "h": 64
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 9,
+      "x": 222,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 78,
+        "w": 158,
+        "h": 64
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 10,
+      "x": 444,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 77,
+        "w": 158,
+        "h": 65
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 11,
+      "x": 665,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 77,
+        "w": 156,
+        "h": 65
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 12,
+      "x": 887,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 76,
+        "w": 159,
+        "h": 67
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 13,
+      "x": 1109,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 74,
+        "w": 159,
+        "h": 71
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 14,
+      "x": 1330,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 76,
+        "w": 159,
+        "h": 69
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 15,
+      "x": 1552,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 74,
+        "w": 158,
+        "h": 71
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 74,
+        "w": 159,
+        "h": 72
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 17,
+      "x": 222,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 74,
+        "w": 160,
+        "h": 71
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 18,
+      "x": 444,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 110.5,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 75,
+        "w": 158,
+        "h": 68
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 19,
+      "x": 665,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 77,
+        "w": 157,
+        "h": 63
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 20,
+      "x": 887,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 35,
+        "y": 77,
+        "w": 156,
+        "h": 62
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 21,
+      "x": 1109,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 110.5,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 36,
+        "y": 79,
+        "w": 153,
+        "h": 59
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 22,
+      "x": 1330,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 35,
+        "y": 82,
+        "w": 156,
+        "h": 56
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 23,
+      "x": 1552,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 36,
+        "y": 82,
+        "w": 155,
+        "h": 56
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -65.5
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 37,
+        "y": 82,
+        "w": 153,
+        "h": 57
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 25,
+      "x": 222,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 40,
+        "y": 85,
+        "w": 146,
+        "h": 50
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 26,
+      "x": 444,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 42,
+        "y": 87,
+        "w": 143,
+        "h": 46
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 27,
+      "x": 665,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 45,
+        "y": 89,
+        "w": 139,
+        "h": 42
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 28,
+      "x": 887,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 48,
+        "y": 91,
+        "w": 134,
+        "h": 38
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 29,
+      "x": 1109,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 52,
+        "y": 95,
+        "w": 127,
+        "h": 30
+      },
+      "logicalOffsetX": -23.5,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 30,
+      "x": 1330,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 54,
+        "y": 96,
+        "w": 125,
+        "h": 28
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    },
+    {
+      "index": 31,
+      "x": 1552,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 53,
+        "y": 96,
+        "w": 126,
+        "h": 27
+      },
+      "logicalOffsetX": -24.0,
+      "logicalOffsetY": -66.0
+    }
+  ],
+  "logicalCanvas": {
+    "width": 177,
+    "height": 89,
+    "pivotX": 87,
+    "pivotY": 45,
+    "padding": 8,
+    "basis": "fixed union of alpha>16 bounds relative to fixed source pivot; no pixel edits"
+  },
+  "authoringDurationMs": 1120,
+  "phases": {
+    "intro": {
+      "start": 0,
+      "endExclusive": 8
+    },
+    "sustain": {
+      "start": 8,
+      "endExclusive": 24
+    },
+    "outro": {
+      "start": 24,
+      "endExclusive": 32
+    }
+  },
+  "loop": false,
+  "fit": "stretch",
+  "constraints": {
+    "id": "continuous_cyborg_beam",
+    "material": "technology",
+    "description": "Feixe alinhado origem→alvo com aquecimento e impacto autoritativos, sem área circular inventada."
+  },
+  "origin": {
+    "tool": "image_gen.imagegen",
+    "newArtwork": true,
+    "promptFile": "combat-cyborg-beam32-prompts.json",
+    "recovery": {
+      "method": "visual identification against the saved batch5 request; source PNG preserved byte-for-byte",
+      "sourceImage": "exec-e08d0cd4-f8ed-4e03-a62e-f66bcbc458f3.png",
+      "savedRequestFile": "root-art-batch5.json",
+      "rawToolReceiptRecovered": false
+    }
+  },
+  "validation": {
+    "maxBoundaryAlpha": 2,
+    "coreCutByFrameBoundary": false,
+    "badBoundaries": [],
+    "visibleHashesDistinct": true,
+    "playbackInGameTested": false
+  },
+  "combatTiming": "authoring preview only; runtime uses authoritative original combat clocks",
+  "runtimeImage": "assets/skills-remake-v4/combat-cyborg-beam32.webp",
+  "runtimeBytes": 652498,
+  "runtimeSha256": "7cbb18d2ded96d4d4dc9b78e80f83fa80eeb09823890c9fe7ff4916f83aac4c2",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

@@ -1,0 +1,5 @@
+{
+  "id": "doku-hydra32",
+  "prompt": "Correct the attached production poison Hydra animation atlas while preserving its purple poisonous serpent identity and exact32poses in8columns4rows. Every frame must be completely separated with at least20% empty alpha0 transparent padding on each cell edge. Shrink and redraw the serpent within each fixed equal square cell; absolutely no head, tail, venom or glow touches/crosses a cell boundary, including frames14–18 and the lastrow. Same fixed bottomcenter pivot, scale and camera. Sequence rises from venom puddle, coils/bites right, then collapses into puddle; premium detailed HD pixel art, bright purple wet highlights, nearblack purple shadows, green eyes. Do not add background, checkerboard, gridlines, labels or character. Preserve true transparency; no solid black background.",
+  "generatedPath": "/workspace/scratch/606d0490a713/generated_images/exec-7a0318cb-ea0e-444a-8dad-4969401114c2.png"
+}

@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "NEW final game VFX spritesheet for Gura-Gura no Mi earthquake power, Kaizoku Idle. Exactly48 NEW distinct chronological poses,8columns x6rows,row-major,4:3canvas approximately1536x1152,equal squarecells. Crisp polished HDpixelart, strong white/silver main edges with subtle desaturated cyan reflections and steelgray dark undersides. Transparent void between cracks, actualalpha0 backdrop; no white/black/coloredmatte,no paintedcheckerboard,no floor/environment,no grid/text/numbers. Every effect andtinyfragment within inner68%ofcellwidth andheight, at least16%clear alphamargins allfour sides. Same opticalorigin atcell50%,52% throughout. Actual48unique animation poses, notrepeatedholds,not duplicates. ABILITY: Rachadura Espacial / primary AIR FRACTURE layer. The reference shows an oblique fracture in air. Reimagine as an elongated JAGGED DIAGONAL TEAR from lower-left to upper-right with one thick irregular white fissure backbone and several branching smaller angular whitecracks around it, tiny offset transparent glasslike planes but NO SOLID ICECHUNK. It must read as space/air breaking under pressure,not lightning bolts,not electricity,not a flamingexplosion. No dust,no brownrocks,no crater in this layer. Row1 frames0-7 starts as a tiny sharpstressline and growsbranchbybranch. Row2frames8-15 crack rapidly splinters into broad diagonal branching fissure. Row3frames16-23 pressurepeak with secondarycracks traveling outward and offsetfragmentedges. Row4frames24-31 maintear flexes and crackbranches jitter visibly with seismicpressure, different silhouettes. Row5frames32-39 separated small glasslike slivers lose theirwhiteenergy. Row6frames40-47 crack contracts into dim brokenlines andfades almostaway. Subtle glows onlytight alongcrackedges,no broad haze. Keep diagonalcharacter andwhitecore, not genericradialburst.",
+      "reference": "references/gura-crack-original.png"
+    }
+  ]
+}

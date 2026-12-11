@@ -1,0 +1,5 @@
+{
+  "id": "weekly-magma-meteor-32-v2",
+  "prompt": "Create EXACTLY32 tiny falling magma meteor animation frames on a TRUE TRANSPARENT alpha-zero sprite sheet. REGULAR 8 columns x4 rows, 2:1 landscape, identical SQUARE cells. Each meteor, including every flame tip, must fit in a centered rectangle only 25% of cell width and 45% of cell height. Leave at least27% empty transparent margin above and below. The meteor MUST stay SMALL inside its cell; do not expand in middle frames. Reference: small solid black basalt rock with orange lava fissures, a short slender flame tail going UP and pointed flight facing DOWN. NO impact explosion. Animate only rock cracks, changing flame tongues and tiny embers,32 different successive poses. Fixed center and scale. Rich HD pixel art, no text, no borders, no lines, no floor, no painted backdrop, no white mist. The entire atlas has only32 small separated meteors and transparent empty space. No sprite touches a cell border.",
+  "generatedPath": "/workspace/scratch/f77e139ca218/generated_images/exec-c6fc23f4-767b-4649-801f-81ee449a2b05.png"
+}

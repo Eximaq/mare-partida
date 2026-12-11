@@ -1,0 +1,823 @@
+{
+  "version": 2,
+  "id": "jiki_metal_rocket_fist32",
+  "sequenceId": "seq-9b4a7f56b87c",
+  "canonicalAbilityId": "akuma_jiki_jiki:2",
+  "canonicalAbilityIds": [
+    "akuma_jiki_jiki:2"
+  ],
+  "name": "Punho Foguete",
+  "owner": "Jiki Jiki no Mi",
+  "image": "jiki-metal-rocket-fist32.png",
+  "width": 1774,
+  "height": 887,
+  "bytes": 1418998,
+  "sha256": "3e4940bf4af5750b36f6d6484fa8a3da91e7ad293f5c94ebb636c92d08a07cdb",
+  "format": "PNG RGBA source only; runtime WebP lossless conversion required",
+  "grid": {
+    "columns": 8,
+    "rows": 4,
+    "sourceRects": "explicit integer rectangles; never assume uniform cell dimensions",
+    "xBounds": [
+      0,
+      222,
+      444,
+      665,
+      887,
+      1109,
+      1330,
+      1552,
+      1774
+    ],
+    "yBounds": [
+      0,
+      222,
+      444,
+      665,
+      887
+    ]
+  },
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "generatedFrames": 32,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "loop": false,
+  "authoringDurationMs": 1280,
+  "combatTiming": "Authoring preview only; preserve authoritative combat durations/contact events.",
+  "phases": {
+    "flight": {
+      "start": 0,
+      "endExclusive": 20
+    },
+    "impact": {
+      "start": 20,
+      "endExclusive": 24
+    },
+    "break": {
+      "start": 24,
+      "endExclusive": 32
+    }
+  },
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 52,
+        "y": 42,
+        "w": 156,
+        "h": 147
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11736,
+      "visibleCoreSha256": "09aa4358f86651d0e271cb1f8ce8f459c12aa1602c0397521fa349499c8c1f12",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 1,
+      "x": 222,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 52,
+        "y": 41,
+        "w": 157,
+        "h": 150
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 11589,
+      "visibleCoreSha256": "ad7b7952b5be0f50310a58b0ff48e30fee0d46f1b2a1ffe34e856ab9e9dafa35",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 2,
+      "x": 444,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 49,
+        "y": 42,
+        "w": 159,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 11720,
+      "visibleCoreSha256": "1a1a60de816daa0c9f481298b25745945f4ad77dd7e4cd04a7e18949908c7b8c",
+      "pivotX": 110.5,
+      "pivotY": 116.0,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 3,
+      "x": 665,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 42,
+        "w": 159,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11703,
+      "visibleCoreSha256": "755e7b4bf3ef0def11cac733d4a5d34f8a8968f78fadcbd72938f56afc040156",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 4,
+      "x": 887,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 49,
+        "y": 41,
+        "w": 160,
+        "h": 150
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 11711,
+      "visibleCoreSha256": "f663fec12dd13b7579b75dd72a1eaa56feeeab61742bc08af2709f126e981672",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 5,
+      "x": 1109,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 42,
+        "w": 159,
+        "h": 148
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 11577,
+      "visibleCoreSha256": "9cea88af383bd5999f1e7c0899bf3a36579b759f732e08ed2a893ec269639377",
+      "pivotX": 110.5,
+      "pivotY": 116.0,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 6,
+      "x": 1330,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 42,
+        "w": 159,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11627,
+      "visibleCoreSha256": "fff634f1395ca9109476701344d422cff9a43a8be049c5e0d510fe2fedde124c",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 7,
+      "x": 1552,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 55,
+        "y": 41,
+        "w": 154,
+        "h": 148
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11664,
+      "visibleCoreSha256": "7a20a28b9368e9db5316c43da460612d7d650fcebe23938a070c8535f7aeff40",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 52,
+        "y": 42,
+        "w": 156,
+        "h": 148
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11646,
+      "visibleCoreSha256": "8bb078c953628610e1b67364ccb52daef40b72039a92e4182e6d6ce3eaf8eee9",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 9,
+      "x": 222,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 49,
+        "y": 42,
+        "w": 160,
+        "h": 148
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11657,
+      "visibleCoreSha256": "4445461c068b20d1db1b0001616c73df7470097661524d535917243a708b1953",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 10,
+      "x": 444,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 48,
+        "y": 41,
+        "w": 160,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11697,
+      "visibleCoreSha256": "6af28361d399ce13a6283b1f1293a0521dd0673ae534613fa18296e704602a6c",
+      "pivotX": 110.5,
+      "pivotY": 116.0,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 11,
+      "x": 665,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 54,
+        "y": 42,
+        "w": 155,
+        "h": 147
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11563,
+      "visibleCoreSha256": "d73b076578cb19fa8bc082bf1c1accbeb3ba577222432427078f93d027b264c4",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 12,
+      "x": 887,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 42,
+        "w": 159,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11750,
+      "visibleCoreSha256": "72ff5fa49780f8bd2184ed3cb8cdfb1c376dfa734df9f5bab106f3bce7ef24fa",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 13,
+      "x": 1109,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 41,
+        "w": 159,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 11628,
+      "visibleCoreSha256": "07678c274d2c8dbe29957f62a68c4c8670c9e89e3d98115ecc31c82413996c4d",
+      "pivotX": 110.5,
+      "pivotY": 116.0,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 14,
+      "x": 1330,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 53,
+        "y": 41,
+        "w": 156,
+        "h": 150
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11634,
+      "visibleCoreSha256": "73a509188162a623d64480e5e252fdcd6642f1b896d64d3ee5be8b0d9e9aa6a6",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 15,
+      "x": 1552,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 51,
+        "y": 41,
+        "w": 158,
+        "h": 150
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11580,
+      "visibleCoreSha256": "881a1624a57f72e0b0b65f86e3e1cbeedd54a6033364af41741b563aff514edd",
+      "pivotX": 111.0,
+      "pivotY": 116.0,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -25.0
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 52,
+        "y": 41,
+        "w": 156,
+        "h": 148
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11719,
+      "visibleCoreSha256": "c5113ff021bdeeef151d6b58a42df63146eb68a47898d813d7fe40950bf27799",
+      "pivotX": 111.0,
+      "pivotY": 114.75,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 17,
+      "x": 222,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 51,
+        "y": 41,
+        "w": 157,
+        "h": 148
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11571,
+      "visibleCoreSha256": "813c4c75d70aaa4ae123d8751d8d96f1c8db00f7266224ce99b2ede582346d93",
+      "pivotX": 111.0,
+      "pivotY": 114.75,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 18,
+      "x": 444,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 49,
+        "y": 41,
+        "w": 159,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11634,
+      "visibleCoreSha256": "4c966a8aab0ef1c130c0e3fb1215d74b7b49fea9036f0978253df91ed0ab87d8",
+      "pivotX": 110.5,
+      "pivotY": 114.75,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 19,
+      "x": 665,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 49,
+        "y": 41,
+        "w": 160,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11668,
+      "visibleCoreSha256": "16ba586c5b16de31e7a79b3b1abd401cea1dabfd6fab07b3430f003775c35c77",
+      "pivotX": 111.0,
+      "pivotY": 114.75,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 20,
+      "x": 887,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "impact",
+      "visibleCoreBounds": {
+        "x": 53,
+        "y": 40,
+        "w": 160,
+        "h": 149
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11904,
+      "visibleCoreSha256": "51a1eef29e964b16f052decd2aa72a9899075a93941e10c780b4453703bf2514",
+      "pivotX": 111.0,
+      "pivotY": 114.75,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 21,
+      "x": 1109,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "impact",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 32,
+        "w": 167,
+        "h": 158
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 12172,
+      "visibleCoreSha256": "19da3e306715a8ce28bd725971825c89fc39b8ffc5009225304279da15b4ef7c",
+      "pivotX": 110.5,
+      "pivotY": 114.75,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 22,
+      "x": 1330,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "impact",
+      "visibleCoreBounds": {
+        "x": 50,
+        "y": 35,
+        "w": 166,
+        "h": 154
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 11938,
+      "visibleCoreSha256": "ee06f28b81e33d6f1707157a3f313e4fb55436042076b2a881a53a5462901576",
+      "pivotX": 111.0,
+      "pivotY": 114.75,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 23,
+      "x": 1552,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "durationMs": 40,
+      "phase": "impact",
+      "visibleCoreBounds": {
+        "x": 55,
+        "y": 36,
+        "w": 158,
+        "h": 153
+      },
+      "boundaryMaxAlpha": 4,
+      "visiblePixelsAbove16": 11859,
+      "visibleCoreSha256": "d18420c0ce17fc738e2bdcd9fa64fda4925b132d492c55937e28dadaecf6972e",
+      "pivotX": 111.0,
+      "pivotY": 114.75,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -23.75
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 45,
+        "y": 41,
+        "w": 169,
+        "h": 147
+      },
+      "boundaryMaxAlpha": 2,
+      "visiblePixelsAbove16": 13094,
+      "visibleCoreSha256": "247edee58bfebceda0783279bf8e91637ba1a4f2bd5761b3a13b8f7b57a90d0e",
+      "pivotX": 111.0,
+      "pivotY": 112.25,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -21.25
+    },
+    {
+      "index": 25,
+      "x": 222,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 49,
+        "y": 40,
+        "w": 166,
+        "h": 146
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 12183,
+      "visibleCoreSha256": "508f229436a8f95b9213fa2c95e4a373ffa84e91550f5a40ec3ee0e3ef3f5cef",
+      "pivotX": 111.0,
+      "pivotY": 112.25,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -21.25
+    },
+    {
+      "index": 26,
+      "x": 444,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 46,
+        "y": 40,
+        "w": 168,
+        "h": 146
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 9341,
+      "visibleCoreSha256": "11be4639aad455c1301d3fb6309b1140e5ebe6eb733ec3685662dd1a1edb8793",
+      "pivotX": 110.5,
+      "pivotY": 112.25,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -21.25
+    },
+    {
+      "index": 27,
+      "x": 665,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 46,
+        "y": 40,
+        "w": 163,
+        "h": 144
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 6949,
+      "visibleCoreSha256": "b7ba00c0f5d52d54314e80b86ab6e11f3e4acfac2e3292e90020de4e1b7525fc",
+      "pivotX": 111.0,
+      "pivotY": 112.25,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -21.25
+    },
+    {
+      "index": 28,
+      "x": 887,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 45,
+        "y": 45,
+        "w": 158,
+        "h": 135
+      },
+      "boundaryMaxAlpha": 1,
+      "visiblePixelsAbove16": 4884,
+      "visibleCoreSha256": "e5d031672919c60c96c2f1084fa7aad6ac74fe57e3e4de04daaf5b0bbab335cf",
+      "pivotX": 111.0,
+      "pivotY": 112.25,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -21.25
+    },
+    {
+      "index": 29,
+      "x": 1109,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 46,
+        "y": 46,
+        "w": 155,
+        "h": 128
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 3253,
+      "visibleCoreSha256": "20dc3b3ccf27a17eea271db2f349606e82a3980516b4f70d1b67192f9cbcdf60",
+      "pivotX": 110.5,
+      "pivotY": 112.25,
+      "logicalOffsetX": -36.5,
+      "logicalOffsetY": -21.25
+    },
+    {
+      "index": 30,
+      "x": 1330,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 48,
+        "y": 48,
+        "w": 151,
+        "h": 125
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 1715,
+      "visibleCoreSha256": "785e821967ffc29a1344b5b138e019e38f7278a2cd94d4967b8a89e5ddb188d4",
+      "pivotX": 111.0,
+      "pivotY": 112.25,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -21.25
+    },
+    {
+      "index": 31,
+      "x": 1552,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "durationMs": 40,
+      "phase": "break",
+      "visibleCoreBounds": {
+        "x": 54,
+        "y": 48,
+        "w": 142,
+        "h": 121
+      },
+      "boundaryMaxAlpha": 0,
+      "visiblePixelsAbove16": 563,
+      "visibleCoreSha256": "4941e49a2198a49232dfaac553e709afff09699650ac54f176f1babc00dc9cd6",
+      "pivotX": 111.0,
+      "pivotY": 112.25,
+      "logicalOffsetX": -37.0,
+      "logicalOffsetY": -21.25
+    }
+  ],
+  "origin": {
+    "method": "built-in image_gen",
+    "prompts": "jiki-metal-rocket-fist32-prompts.json",
+    "newArtwork": true,
+    "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/jiki/rocket.png",
+    "artStatus": "new generated source; measured extraction pass; live gameplay review pending"
+  },
+  "constraints": {
+    "requiredForm": {
+      "id": "metal_rocket_fist",
+      "material": "scrap",
+      "description": "Punho mecânico reconhecível, juntas/chapa e propulsão; voo perseguidor seguido de desmonte no contato."
+    },
+    "pixelResampling": "nearest-neighbor",
+    "scalePolicy": "uniform scale; preserve aspect",
+    "lightLayer": "separate environment light; alpha artwork preserves local shading",
+    "preserveGameplay": true
+  },
+  "sourceKind": "imagegen-atlas",
+  "bindingIds": [
+    "jiki:rocket:flight",
+    "jiki:rocket:impact"
+  ],
+  "logicalCanvas": {
+    "width": 189,
+    "height": 175,
+    "pivotX": 74,
+    "pivotY": 91,
+    "padding": 8,
+    "unionRelativeToPivot": [
+      -74,
+      -91,
+      115,
+      84
+    ],
+    "basis": "union of all alpha>16 content relative to row-aligned semantic anchors; source pixels remain unmodified"
+  },
+  "anchorMethod": "row-aligned foot baseline for ground effects; stable center for contacts; explicit flower/pole anchor for asymmetric objects",
+  "validation": {
+    "status": "pass",
+    "failures": [],
+    "frameCount": 32,
+    "visibleFramesAboveAlpha16": 32,
+    "uniqueVisibleFrameHashes": 32,
+    "maximumSourceBoundaryAlpha": 4,
+    "framesWithCoreOnBoundary": [],
+    "blankFrames": [],
+    "pixelEdits": false,
+    "runtimePlayback": "not yet validated in live game; source extraction and anchor contract only"
+  },
+  "runtimeImage": "assets/skills-remake-v4/jiki-metal-rocket-fist32.webp",
+  "runtimeBytes": 1014390,
+  "runtimeSha256": "2047e11aa9088ada318b85c78eaebc10022986865332d449876fc97412c4d9d2",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true
+}

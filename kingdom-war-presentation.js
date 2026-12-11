@@ -102,6 +102,8 @@
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       s.ground(ctx,cam,cam.width,cam.height,secondsAmbient,!!view.paused);
       living?.ground(ctx,s.map,cam,cam.width,cam.height);
+      const skillLight=root.MareSkillRemakeScene;
+      if(skillLight){skillLight.begin({frameId:seconds,dtMs:dt*1000,viewport:cam,quality:reduced?'economico':(view.cssWidth||width)<720?'mobile':'desktop'});skillLight.actors(actors,seconds,'war:'+arena.id);view.collectLights?.(actors,seconds);skillLight.draw(ctx,actors.map(a=>({...a.hero,id:a.id,hp:a.hp})),cam);}
       view.drawEffects?.(ctx,'back',actors);
       const props=typeof s.props==='function'?s.props():s.props??[];
       const entries=props.map(p=>({base:p.base??p.y+p.h,object:p}));

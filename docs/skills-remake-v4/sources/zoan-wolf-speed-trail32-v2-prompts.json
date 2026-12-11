@@ -1,0 +1,5 @@
+{
+  "id": "zoan-wolf-speed-trail32-v2",
+  "prompt": "Edit this exact 32-frame speed-dust atlas. Preserve all 32 distinct tan/gray trailing poses and the 8 columns by 4 rows layout. Fix only frame padding: make EVERY individual dust trail 65% of its present size relative to its own fixed cell center, using the same uniform size change for all 32 cells. No pose may touch or cross any cell boundary; leave broad transparent margins. Keep the same horizontal direction, pixel-art style, palette, internal shape sequence, temporal order and true transparent background. Do not add any character, object, ground, gradient, haze, checkerboard, text or grid. Every cell edge and gutter must be exactly alpha ZERO; remove any colored residual isolated pixels outside the dust contour. Keep 32 frames, never rearrange or remove frames.",
+  "generatedPath": "/workspace/scratch/f77e139ca218/generated_images/exec-04e6ab9e-fea1-4d24-afaa-4b7b80e35810.png"
+}

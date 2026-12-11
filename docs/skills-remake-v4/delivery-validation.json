@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "validation": "declared bindings, delivered WebP bytes, provenance, rectangles and phase bounds; browser and online combat are separate checks",
+  "atlases": 171,
+  "requiredBindings": 190,
+  "coveredBindings": 190,
+  "authoredFrames": 6072,
+  "preservedStaticFrames": 3,
+  "runtimeFrames": 6075,
+  "webpBytes": 137380616,
+  "pngSourceBytes": 215962605,
+  "reductionPercent": 36.39,
+  "missingBindings": [],
+  "errors": []
+}

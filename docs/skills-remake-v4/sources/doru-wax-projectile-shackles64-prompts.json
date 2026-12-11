@@ -1,0 +1,22 @@
+{
+  "sequenceId": "seq-6349abd0fad3",
+  "slug": "doru-wax-projectile-shackles64",
+  "frameCount": 64,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-41cf58d9-4cd2-4df9-b8f5-f27c31a3ffe6.png",
+  "prompt": "Use case: stylized-concept. Production sprite atlas for a 2D RPG, crisp premium pixel art, transparent RGBA background only. Precise regular grid, row-major temporal order, one frame in every cell, ample transparent safety gutters, no content crosses cells. No background, checkerboard, labels, numbers, gridlines, border, person, watermark. Fixed camera, fixed pivot, excellent silhouette at128px. Rich local shading and controlled specular light with minimal blurry bloom. Reference establishes subject/material; remake smoothly with all distinct authored frames. EXACTLY64 frames in8columns ×8rows. Subject: cream candle-wax projectile that becomes TWO wax ankle shackles linked by a short wax bridge. Frames1–32 show ONE elongated ivory wax droplet flying diagonally upper-right, viscous trailing end lower-left, slightly deforming, matching reference. Frames33–40 projectile material melts onto ground and forms two hollow ankle cuffs side by side, each cuff has clearly open dark center for the actor's foot. Frames41–56 those TWO linked cream wax cuffs hold firmly with subtle glossy surface movement. Frames57–64 the cuffs separate and fracture into small soft wax pieces. No actor feet or body; this atlas overlays runtime feet. No metal chains, no magic beam, no fire, no extra cuffs. Keep floor anchor identical for all cuff frames.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/doru/skill-2.png",
+  "phases": {
+    "travel": {
+      "start": 0,
+      "endExclusive": 28
+    },
+    "hold": {
+      "start": 28,
+      "endExclusive": 56
+    },
+    "release": {
+      "start": 56,
+      "endExclusive": 64
+    }
+  }
+}

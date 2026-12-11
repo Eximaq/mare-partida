@@ -1,0 +1,5 @@
+{
+  "id": "combat-gunner32",
+  "prompt": "Create a production-ready HD pixel-art game VFX sprite atlas, TRUE alpha-0 TRANSPARENT background. EXACTLY32 separately drawn frames in an EIGHT-column FOUR-row regular grid of equal SQUARE cells, read left-to-right top-to-bottom. No text, no frame outlines, no character, no floor painted behind. Fixed pivot camera scale. Keep every sprite entirely within central60% of its cell with20% completely transparent clearance at all four edges. Crisp shaped pixel clusters with highlights and dark material shadows, restrained soft alpha edges. Clearly evolving temporal poses, no repeated frames. Basic BALLISTIC bullet and contact. Native direction RIGHT. First16 frames tiny brass bullet at fixed cell center with straight short pale-gold trailing line LEFT, subtle rotation glint and faint smoke. Next16frames small metallic impact star, a few copper chips and gray smoke fading. No rocket or wide beam.",
+  "generatedPath": "/workspace/scratch/606d0490a713/generated_images/exec-4ce3b3c2-253f-46ee-ace7-107f7f36bdbd.png"
+}

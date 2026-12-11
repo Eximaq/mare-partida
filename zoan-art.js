@@ -67,21 +67,23 @@
   function preloadVfx(fruitId){
     if(typeof Image!=='function')return Promise.resolve(false);
     const kinds={akuma_uma_uma:['dust'],akuma_inu_dachshund:['bite'],akuma_neko_leopard:['leopard'],
-      akuma_ushi_giraffe:['giraffe-back','giraffe-front','giraffe-sweep'],akuma_ushi_bison:['bison-back','bison-front','bison-dust']}[fruitId]||[];
+      akuma_ushi_giraffe:['giraffe-back','giraffe-front','giraffe-sweep'],akuma_ushi_bison:['bison-back','bison-front','bison-dust'],akuma_tori_albatroz:['wind'],akuma_inu_wolf:['wolf-trail']}[fruitId]||[];
     return Promise.all(kinds.map(kind=>{
-      const url=`assets/akuma/zoan/reworks/${reworks[kind].file}.png`;
-      if(artCache)return artCache.preload(url);
-      if(!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}
-      return cache.get(url).decode?.().catch(()=>false);
+      if(!reworks[kind])return root.MareSkillRemake?.preload(['zoan:'+kind])??false;
+      const url=`assets/akuma/zoan/reworks/${reworks[kind].file}.png`,legacy=()=>{if(artCache)return artCache.preload(url);if(!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}return cache.get(url).decode?.().catch(()=>false);};
+      return root.MareSkillRemake?.preloadFallback('zoan:'+kind,legacy)??legacy();
     }));
   }
   function drawRework(c,kind,x,y,age,{direction='right',scale=1,index=0}={}){
     if(kind==='wolf-trail'){
-      if(!Number.isFinite(age)||age<0)return false;c.save();c.translate(x,y);const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;c.rotate(angle);
+      if(!Number.isFinite(age)||age<0)return false;
+      const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;
+      if(root.MareSkillRemake?.draw(c,'zoan:wolf-trail',{x,y,elapsedMs:age*1000,mode:'loop',width:128,height:64,angle})||root.MareSkillRemake?.shouldFallback('zoan:wolf-trail')===false)return true;
+      c.save();c.translate(x,y);c.rotate(angle);
       for(let i=0;i<7;i++){const q=(age*3+i/7)%1;c.globalAlpha=(1-q)*.55;c.fillStyle=i%2?'#b89b67':'#729394';c.fillRect(Math.round(-24-q*62),Math.round(-2+(i%3-1)*6),Math.round(8+q*9),2);}c.restore();return true;
     }
     const f=reworks[kind];if(!f||!Number.isFinite(age)||age<0||age>=f.duration)return false;
-    const url=`assets/akuma/zoan/reworks/${f.file}.png`;if(!artCache&&!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}const im=artCache?.image(url)||cache.get(url);if(!im.complete||!im.naturalWidth)return false;
+    const rotation=f.directional?({front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0):0;if(root.MareSkillRemake?.draw(c,'zoan:'+kind,{x,y,elapsedMs:age*1000,durationMs:f.duration*1000,mode:f.loop?'loop':'once',phase:kind==='leopard'?(index%2?'variant-b':'variant-a'):undefined,width:f.w*scale,height:f.h*scale,angle:rotation})||root.MareSkillRemake?.shouldFallback('zoan:'+kind)===false)return true;const url=`assets/akuma/zoan/reworks/${f.file}.png`;if(!artCache&&!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}const im=artCache?.image(url)||cache.get(url);if(!im.complete||!im.naturalWidth)return false;
     const frame=f.loop?Math.floor(age*f.fps)%f.frames:Math.min(f.frames-1,Math.floor(age*f.fps));
     c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));
     if(f.directional){const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;c.rotate(angle);}
@@ -90,8 +92,10 @@
     c.drawImage(im,(frame%f.cols)*f.w,(Math.floor(frame/f.cols)+(kind==='leopard'?index%2:0))*f.h,f.w,f.h,-f.anchor[0]*scale,-f.anchor[1]*scale,f.w*scale,f.h*scale);c.restore();return true;
   }
   function drawWind(c,x,y,age,direction='right'){
-    if(!Number.isFinite(age)||age<0||age>=5)return false;c.save();c.translate(x,y);
-    const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;c.rotate(angle);
+    if(!Number.isFinite(age)||age<0||age>=5)return false;
+    const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;
+    if(root.MareSkillRemake?.draw(c,'zoan:wind',{x,y,elapsedMs:age*1000,durationMs:5000,mode:'loop',width:128,height:96,angle})||root.MareSkillRemake?.shouldFallback('zoan:wind')===false)return true;
+    c.save();c.translate(x,y);c.rotate(angle);
     const fade=Math.min(1,age/.15,(5-age)/.2);for(let i=0;i<6;i++){const p=(age*1.6+i/6)%1;c.globalAlpha=fade*Math.sin(p*Math.PI)*.7;c.strokeStyle=i%2?'#b8e5e9':'#67bdcb';c.lineWidth=i%3===0?2:1;c.beginPath();const yy=-15-i*11;c.moveTo(-22-55*p,yy+4);c.bezierCurveTo(-40-55*p,yy+8,-65-55*p,yy-5,-90-55*p,yy);c.stroke();}c.restore();return true;
   }
   function drawVfx(c,fruitId,x,y,{time=0,scale=1,loop=false,direction='right'}={}){

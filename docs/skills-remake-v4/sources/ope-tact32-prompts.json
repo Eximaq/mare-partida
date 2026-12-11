@@ -1,0 +1,5 @@
+{
+  "id": "ope-tact32",
+  "prompt": "Edit this sprite sheet to REMOVE THE ENTIRE WHITE/GRAY BACKGROUND across every pixel and replace it by genuine alpha0 transparency. Keep the32 stone telekinesis drawings and their exact 8column4row positions, changing no pose, colors or shading. Remove the gray surface/background plane and any global white veil behind all frames. Leave isolated opaque shaded brown rocks, cyan energy rings, and a few small white dust puffs only. All space BETWEEN sprites and around them must be perfectly invisible alpha0. Transparent background, no new backdrop, no checkerboard, no labels. Preserve crisp pixels and full sequence.",
+  "generatedPath": "/workspace/scratch/d87354ad3fd1/generated_images/exec-4a5fb64c-50af-4a58-a21e-957028a6123d.png"
+}

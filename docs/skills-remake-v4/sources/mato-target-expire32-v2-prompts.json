@@ -1,0 +1,19 @@
+{
+  "sequenceId": "seq-901096422329",
+  "slug": "mato-target-expire32-v2",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-dc021417-e529-4bae-b410-d59735adfdc7.png",
+  "prompt": "Use case: background-extraction. Edit this existing32-frame sprite atlas. CRITICAL: remove the ENTIRE gray/white paper-like background, all shadows/haze outside the small reticles, and all background inside the reticle circles. Output real transparent RGBA alpha0. Preserve all32 red/steel-blue target-reticle sprites exactly: same8columns×4rows, same frame centers, same shrinking/dissipation progression, tiny ivory center points preserved. Thin reticles and individual marks only against complete transparency. No opaque white or gray pixels away from reticles, no checkerboard, no replacement colored background. Do not redraw layout, do not add text, don't change count or reticle style.",
+  "reference": "/workspace/scratch/d87354ad3fd1/work/remake-art/mato-target-expire32.png",
+  "phases": {
+    "expire": {
+      "start": 0,
+      "endExclusive": 32
+    }
+  },
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "loop": false
+}

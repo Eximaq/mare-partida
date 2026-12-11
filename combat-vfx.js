@@ -34,14 +34,28 @@
   if(typeof root.requestIdleCallback==='function')root.requestIdleCallback(pump,{timeout:150});
   else setTimeout(pump,0);
  }
+ function tideBindings(direction='south'){
+  const facing=({front:'south',back:'north',left:'west',right:'west',east:'west'})[direction]||direction;
+  return ['back','front'].map(layer=>'tide:'+(['south','north','west'].includes(facing)?facing:'south')+'-'+layer);
+ }
+ function hasTide(direction){return tideBindings(direction).every(id=>root.MareSkillRemake?.has(id)&&!root.MareSkillRemake.shouldFallback(id));}
+ function drawTide(c,actor,elapsedMs,{height=107,layer='all'}={}){
+  if(!actor||!hasTide(actor.direction))return false;
+  const size=128*Math.max(.55,Math.min(2.5,height/107)),bindings=tideBindings(actor.direction);
+  for(const [index,binding]of bindings.entries())if(layer==='all'||layer===(index?'front':'back'))
+   root.MareSkillRemake.draw(c,binding,{x:actor.x,y:actor.y,width:size,height:size,elapsedMs,durationMs:800,mode:'once',flipX:['east','right'].includes(actor.direction)});
+  return true;
+ }
  // Replace queued work when the loadout or the visible peers change. In-flight
  // files can still be reused by later draws of the same atlas.
- function preload(kinds=Object.keys(data.effects)){
-  if(typeof Image==='undefined')return;
-  warmQueue=[...new Set(kinds)].filter(kind=>data.effects[kind]&&!images.has(data.effects[kind].image));
-  scheduleWarm();
+ function preload(kinds=Object.keys(data.effects),direction='south'){
+  warmQueue=[];
+  return Promise.all([...new Set(kinds)].filter(kind=>data.effects[kind]).map(kind=>{
+   const legacy=()=>{if(typeof Image!=='undefined'&&!images.has(data.effects[kind].image)){warmQueue.push(kind);scheduleWarm();}return false;};
+   return root.MareSkillRemake?.preloadFallback(kind==='mareRestauradora'?tideBindings(direction):'combat:'+kind,legacy)??legacy();
+  }));
  }
- function ready(kind){const im=image(kind);return !!(im?.complete&&im.naturalWidth);}
+ function ready(kind,direction='south'){const tide=tideBindings(direction);if(kind==='mareRestauradora'&&tide.every(id=>root.MareSkillRemake?.has(id)&&!root.MareSkillRemake.shouldFallback(id))){void root.MareSkillRemake.preload(tide);return tide.every(root.MareSkillRemake.ready);}const binding='combat:'+kind;if(root.MareSkillRemake?.has(binding)&&!root.MareSkillRemake.shouldFallback(binding)){void root.MareSkillRemake.preload([binding]);return root.MareSkillRemake.ready(binding);}const im=image(kind);return !!(im?.complete&&im.naturalWidth);}
  function duration(kind,start=0,end=null){
   const times=ends[kind];
   if(!times)return 0;
@@ -59,7 +73,13 @@
   while(low<high){const mid=(low+high)>>1;if(time<times[mid+1])high=mid;else low=mid+1;}
   return low;
  }
- function draw(c,kind,x,y,elapsed,{width=64,height=null,angle=0,...options}={}){const index=frame(kind,elapsed,options),im=image(kind);if(index===null||!im?.complete||!im.naturalWidth)return false;const f=data.effects[kind].frames[index],drawHeight=height??width*f.h/f.w;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);c.drawImage(im,f.x,f.y,f.w,f.h,-width/2,-drawHeight/2,width,drawHeight);c.restore();return true;}
+ function draw(c,kind,x,y,elapsed,{width=64,height=null,angle=0,...options}={}){
+  if(kind==='mareRestauradora'&&options.actor&&drawTide(c,options.actor,elapsed/(data.effects[kind].playbackRate||1),{height:options.actorHeight,layer:options.layer}))return true;
+  const phase=data.flightEnds[kind]?(options.start>=impactStart(kind)?'impact':'flight'):Number.isInteger(data.effects[kind]?.loopFrames)&&options.start===data.effects[kind].loopFrames?'outro':undefined;
+  const frozen=options.staticFrame!=null?frame(kind,0,options):null;
+  const shown=frozen!==null?Math.max(0,(ends[kind]?.[frozen]||0)-(ends[kind]?.[options.start||0]||0)):elapsed;
+  if(root.MareSkillRemake?.draw(c,'combat:'+kind,{x,y,elapsedMs:shown,durationMs:options.loop&&!phase?undefined:duration(kind,options.start||0,options.end),mode:options.loop?'loop':options.staticFrame!=null?'hold':'once',phase,width,height:height??undefined,angle})||root.MareSkillRemake?.shouldFallback('combat:'+kind)===false)return true;
+  const index=frame(kind,elapsed,options),im=image(kind);if(index===null||!im?.complete||!im.naturalWidth)return false;const f=data.effects[kind].frames[index],drawHeight=height??width*f.h/f.w;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);c.drawImage(im,f.x,f.y,f.w,f.h,-width/2,-drawHeight/2,width,drawHeight);c.restore();return true;}
  function classify({classId,fruitId,skillKey,category,exclusive=false,source='fruit',name='',damageType}={}){
   if(exclusive||source==='fruit'&&data.exclusiveFruitImpacts.includes(fruitId))return null;
   const alias={cutting:'sword',slashing:'sword',blunt:'punch',magical:'mage',piercing:'dagger',explosive:'explosion'};category=alias[category]||category;
@@ -116,5 +136,5 @@
   const icons=[];if(entity.talentWear?.remaining>0||entity.zoanDefense?.remaining>0||entity.hakiDebuff>0||entity.empRemaining>0||entity.kobuDebuffUntil>epoch||extra.armorDown)icons.push('armorDown');if(extra.armorUp)icons.push('armorUp');if(extra.buff||entity.kobuBuffUntil>epoch||entity.horuSpeedUntil>epoch)icons.push('buff');return {cc:[...new Set(cc)],icons:[...new Set(icons)]};
  }
  function drawStatuses(c,box,status,now){status.icons.forEach((kind,i)=>draw(c,kind,box.iconX+i*21,box.iconY,0,{width:data.statusSize,staticFrame:0}));status.cc.forEach((kind,i)=>draw(c,kind,box.x+(i-(status.cc.length-1)/2)*28,box.ccY,now*1000,{width:data.ccSize,loop:true}));}
- const api={data,frame,draw,preload,ready,duration,classify,projectile,impactStart,impactDuration,finishImpact,beamGeometry,step,drawProjectile,layout,statuses,drawStatuses};root.MareCombatVfx=api;if(typeof module!=='undefined')module.exports=api;
+ const api={data,frame,draw,preload,ready,duration,classify,projectile,impactStart,impactDuration,finishImpact,beamGeometry,step,drawProjectile,layout,statuses,drawStatuses,tideBindings,hasTide,drawTide};root.MareCombatVfx=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -1,0 +1,22 @@
+{
+  "sequenceId": "seq-cfa4c859eb8d",
+  "slug": "neko-claw-two-variants64",
+  "frameCount": 64,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-2fa43015-d1ea-45b1-8c77-cb96ba9d92f7.png",
+  "prompt": "Use case: stylized-concept. High-quality2D RPG combat effect sprite sheet, crisp clean pixel art, actual transparent RGBA background. Equal regular grid, row-major frames, one animation frame per cell with ample safety gutters, no overlap or clipping. No visible grid/labels/numbers/text/watermark/environment/actor. Fixed perspective and anchor. Strong compact silhouettes, authentic materials, local shading and narrow highlights; no broad noisy blurry glow. Exactly64frames in8columns ×8rows. TWO separate32-frame claw-contact variants sharing one atlas. TOP FOUR ROWS=variantA: three parallel warm golden-tan CLAW gashes sweeping diagonal lower-left to upper-right. BOTTOM FOUR ROWS=variantB: the same three parallel claw gashes sweeping upper-left to lower-right. In EACH32frame variant: first6frames short tips appear;next10frames the three tapered claw streaks extend into a long clean diagonal;next8frames sharp contact shimmer;last8frames streaks thin and vanish into tiny ochre flecks. Actual THREE claw marks per developed frame, tapered tips with dark brown undersides and pale gold edges. No physical animal paw, no sword, no red blood, no elemental aura. Keep both variants' centers stable and clearly separate; don't change orientation within a variant.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/zoan/reworks/leopard.png",
+  "phases": {
+    "variant-a": {
+      "start": 0,
+      "endExclusive": 32
+    },
+    "variant-b": {
+      "start": 32,
+      "endExclusive": 64
+    }
+  },
+  "pivot": [
+    0.5,
+    0.5
+  ]
+}

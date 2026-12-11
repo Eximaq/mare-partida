@@ -1,0 +1,8 @@
+{
+  "sequenceId": "seq-c0c02bd3a52c",
+  "slug": "kobu-support-flag32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-e8cc9958-614f-4902-ad25-485dec2b56e2.png",
+  "prompt": "Use case: stylized-concept. Asset type: production 2D RPG VFX transparent sprite atlas, premium clean pixel-art style with strong silhouettes, detailed local shading and controlled highlights. One strict regular grid of EIGHT columns and FOUR rows, exactly32 distinct sequential frames, row-major. Transparent RGBA background, no checkerboard, no border or grid lines, no lettering/numbers, no watermark, no character or environment. Every cell has generous transparent safety gutters, all animation remains inside its cell. Camera and pivot fixed, no unintended size drift. Clean edges and limited color palette readable when downscaled to128px. New authored animation, no copied duplicate frames. Subject: ONE revolutionary support banner: tall slender bronze pole with gold finial and rich crimson fabric waving to the RIGHT. Preserve reference banner silhouette. Full pole visible in every cell, bottom-center fixed ground pivot. Exactly one continuous smooth cloth-flutter cycle across32frames; fabric folds travel from pole to free torn edge, wind volume rises then settles. Warm golden rim highlights on cloth and subtle golden glints at the base convey ally support, no solid glowing aura. Drapery has dark wine-red shadows and bright crimson folds. No text, emblems, lettering, people, fire or magic circle. This is an actual cloth flag on a pole, not a energy cone.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/kobu/revolution.png"
+}

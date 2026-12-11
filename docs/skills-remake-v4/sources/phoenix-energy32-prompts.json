@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW32-frame game sprite animation atlas for Energia Flamejante, Tori-Tori no Mi: Phoenix. Use oldreference only for identity: RIGHT-FACING energy projectile, ROUND CYAN-WHITE HOT CORE at RIGHT, rotating darkroyalblue outer crescent shell, THREE LONG FEATHER-SHAPED BLUEFLAME STREAMERS trailing LEFT, tinygold sparks. Not an icebird,not a fist,not a tornado,not a circularfloorvortex. Exactly32 DIFFERENT consecutive FLIGHT animation poses in8columns x4rows,landscape2:1canvas about1536x768,squarecells. All32 are a seamless sustained-flight cycle: core veins rotate, shell crescents roll aroundfront, tailfeathers curl and separate smoothly thenjoin, shadows advance, every physicalshape changes. Keep corecenter fixed atcell(67%,52%)and mainradius17%cell. Overall projectile width68%cell,height48%cell, tailtoleft staysinside x15%,corefrontinside x85%; everyglowandparticle insideinner72%cellwidth/height with14%fullyemptyalphamargin. Crisp beautiful HDpixelart game VFX, cyanwhite illumination, luminousbluevolumes with deepblue shadows, subtlewarmgold accents. Do not reduce palette to flatblue blob. Actual RGBA transparent background alpha0, no white/black/bluepaper,no checkerboard,no broadfog between cells,no floor,notext/numbers/grid/labels.32actualunique poses,not16duplicated. No impactflash included; game owns five contacteffects separately.",
+      "reference": "references/phoenix-energy-original.png"
+    }
+  ]
+}

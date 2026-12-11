@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "scope": "real-browser-renderer-and-consumer-fixture",
+  "manifestSha256": "927e833374448c8d80f9007338fa2735466ba92432730a5e573e1b8b8140739a",
+  "nodeFocused": {
+    "passed": 93,
+    "failed": 0,
+    "command": "node --test tests/skill-remake-*.test.cjs tests/combat-vfx.test.cjs"
+  },
+  "viewports": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "clipCount": 143,
+      "runtimeFrames": 5179,
+      "generatedFrames": 5176,
+      "preservedFrames": 3,
+      "unclassifiedFrames": 0,
+      "failures": [],
+      "browserErrors": [],
+      "pngRequests": [],
+      "memory": {
+        "quality": "desktop",
+        "proposedBudgets": true,
+        "maxDecodedBytes": 67108864,
+        "decodedBytes": 63080896,
+        "reservedBytes": 0,
+        "activeDecodes": 0,
+        "queued": 0,
+        "cachedImages": 11,
+        "failedImages": 0,
+        "clips": 143,
+        "bindings": 162,
+        "invalidClips": 0,
+        "draws": 1,
+        "misses": 0,
+        "evictions": 193,
+        "disposed": false,
+        "lighting": {
+          "submitted": 0,
+          "selected": 0,
+          "budget": 8,
+          "cachedTextures": 0,
+          "textureBuilds": 0,
+          "textureBytes": 0
+        }
+      },
+      "consumers": 49
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "clipCount": 143,
+      "runtimeFrames": 5179,
+      "generatedFrames": 5176,
+      "preservedFrames": 3,
+      "unclassifiedFrames": 0,
+      "failures": [],
+      "browserErrors": [],
+      "pngRequests": [],
+      "memory": {
+        "quality": "mobile",
+        "proposedBudgets": true,
+        "maxDecodedBytes": 33554432,
+        "decodedBytes": 31618216,
+        "reservedBytes": 0,
+        "activeDecodes": 0,
+        "queued": 0,
+        "cachedImages": 6,
+        "failedImages": 0,
+        "clips": 143,
+        "bindings": 162,
+        "invalidClips": 0,
+        "draws": 1,
+        "misses": 0,
+        "evictions": 210,
+        "disposed": false,
+        "lighting": {
+          "submitted": 0,
+          "selected": 0,
+          "budget": 4,
+          "cachedTextures": 0,
+          "textureBuilds": 0,
+          "textureBytes": 0
+        }
+      },
+      "consumers": 49
+    }
+  ],
+  "liveOnlineCombatVerified": false,
+  "fullBuildVerified": false
+}

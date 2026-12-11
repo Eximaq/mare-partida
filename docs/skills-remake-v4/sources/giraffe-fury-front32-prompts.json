@@ -1,0 +1,14 @@
+{
+  "sequenceId": "seq-09e86bab1a23",
+  "slug": "giraffe-fury-front32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-477cfed6-ab96-457e-a78c-12363a438ca0.png",
+  "prompt": "Use case: stylized-concept. Production 2D RPG VFX sprite atlas, premium crisp pixel art. Exactly32different progressive frames in a strict8columns ×4rows equal grid. Read left-to-right then nextrow. True transparent RGBA background, no checkerboard, background, grid, labels, digits, watermark or environment. Fixed camera/pivot with generous transparent gutters around every cell. Small precisely shaded sprite accents with clear shapes, no excessive blur. Do NOT draw any actor, animal body or replacement transformation; effect-only layer composited with actual game sprite. Subject: FRONT companion layer of giraffe fury: only a few tiny restrained gold/ivory sparkle flecks near lowerleft and lowerright of empty body space. Render THREE OR FOUR small asymmetrical diamond/star glints each frame, drifting upward by a tiny amount and twinkling in a smooth32frame loop. Keep almost the entire middle and top area transparent so actual giraffe body/head remain unobscured. Sparse, small, bright, minimal weight, subtle amber rim shading. No background halo, ring, arc, flame, shield, opaque cloud or body. Glints coherent and visible but never fill the sprite cell.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/zoan/reworks/furia-frente.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.88
+  ],
+  "loop": true
+}

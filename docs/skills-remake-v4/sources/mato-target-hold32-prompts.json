@@ -1,0 +1,19 @@
+{
+  "sequenceId": "seq-3000b62a42ae",
+  "slug": "mato-target-hold32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-7fec2917-8469-4da1-8c8d-ec4e5818bc9f.png",
+  "prompt": "Use case: stylized-concept. Transparent RGBA2D RPG sprite atlas, crisp detailed pixel art with careful local shadow/highlights. EXACT32 unique animation frames, EIGHTcolumns by FOURrows, evenly spaced regular grid, one visible frame per cell even in lastcell. Row-major. Identical camera, center and intended size; generous clear gutters no clipping. No checkerboard, background, gridline, text, numbers, captions, watermark or scene. Subject: steady TARGET LOCK RETICLE matching reference: thin dark steel-blue outer circle with red inset edge, EXACTLY FOUR short inward cardinal ticks at12,3,6,9o'clock, tiny ivory center ring. Smooth32-frame subtle hold loop: faint warm highlight moves around ring, ring breathes barely1–2percent, sharp ticks stay fixed and identical. Do not rotate ticks off axes. Center remains transparent; no large opaque fill. All32 frames visibly slightly distinct but geometry stable. No symbols/text/numbers, no gems, no weapon, no character, no magic circle. Four charge diamonds are separate runtime UI and must NOT be drawn.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/mato/mark-hold.png",
+  "phases": {
+    "hold": {
+      "start": 0,
+      "endExclusive": 32
+    }
+  },
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "loop": true
+}

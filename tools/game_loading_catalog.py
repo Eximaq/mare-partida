@@ -74,7 +74,9 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
         size = f.stat().st_size
         if size > 48 * 1024 or size > budget:
             break
-        if size:
+        # Remade abilities are decoded on demand, including very small atlases.
+        # Do not transfer them incidentally when the installer opens a UI icon.
+        if size and not relative.startswith('assets/skills-remake-v4/'):
             small.add(f)
             budget -= size
     for f in paths:

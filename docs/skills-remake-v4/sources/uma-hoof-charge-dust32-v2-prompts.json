@@ -1,0 +1,14 @@
+{
+  "sequenceId": "seq-30aec7d2440d",
+  "slug": "uma-hoof-charge-dust32-v2",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-baf858f9-da3c-4c14-8240-f7abd9aaa757.png",
+  "prompt": "Use case: precise-object-edit. Repair ONLY the last row of this8×4 dust animation atlas. Keep first24 frames and their exactpositions/style completely unchanged. Last8frames must show eight DIFFERENT visibly rendered tan/brown hoof-dust residual shapes, decaying gradually but never entirely empty: each last-row cell must have a low small beige dust wisp and at least3small clearly visible brown particles. LASTframe still visible, slightly smaller than previous. All32frames must contain true artwork with alpha greater than64, not hidden noise. Preserve completely transparent background everywhere else, no halo/no floor/no new body. Same8columns×4rows with fixed low dust groundanchor, no overlap across cells, row-major.",
+  "reference": "/workspace/scratch/d87354ad3fd1/work/remake-art/uma-hoof-charge-dust32.png",
+  "phases": {},
+  "pivot": [
+    0.8,
+    0.85
+  ],
+  "loop": false
+}

@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW32-frame game sprite animation atlas for Chamas da Restauração, Tori-Tori no Mi: Phoenix. Use the old reference solely for its elegant totem identity: an upright suspended GOLDEN PHOENIX FEATHER held inside two curling BLUE/TURQUOISE FLAME ARMS, with a small luminous curl at fixed bottom root. It is a stationary totem MADE OF FIRE, not a physical stone statue,not an icecrystal,not a flyingbird,not a floor healingcircle.32 unique animation poses,8columns x4rows,2:1canvas approximately1536x768,equal squarecells. All32 form a graceful steady flame cycle: golden feather floats with tiny breathing motion, blue fire ribbons rise and curl inward/outward, tips sway progressively, inner cyan filaments flow upward, shadowblue planes keep depth, few tiny floatinggold embers. Never change into a genericfireball. Same apparent height and root atcell50%,80%. Totem approximatewidth40%cell,height63%cell; leave minimum15%transparent gutters on all4edges, even sparksandglow. Refined crisp HD pixelart VFX with whites at hotveins, luminous turquoise and royalblue body, gold accent feather legible. Each frame physically different, not duplicated/repeatedrows. True RGBA alpha0 transparentemptyspace, no blue/white/blackmatte,no checkerboard,no scenery,floor,broadhaze,no text/grid/labels/numbers. Exactly8x4=32isolatedsprites. This atlas is totem ONLY; the large healing radius circle is separately rendered by the game, do not draw it.",
+      "reference": "references/phoenix-totem-original.png"
+    }
+  ]
+}
