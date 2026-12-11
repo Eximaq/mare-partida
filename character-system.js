@@ -62,6 +62,7 @@
   function derive(g,c,f,gear,{legacyCadence=false,crewVitality=0}={}){
     const r=roles[g.classId],lvl=g.level-1;
     const compendiumBonus=compendiumMultiplier(gear.akumaRegistered);
+    const compendiumHP=compendiumBonus+(Number.isFinite(gear.akumaAwakeningHp)?cap(gear.akumaAwakeningHp,0,.2):0);
     const preAttributes=Object.fromEntries(keys.map(k=>[k,((birth[g.classId]||birth.sword)[k]+integer(g.attributes?.[k]))*(k==='strength'?compendiumBonus:1)+Math.max(0,Number(gear.attributes?.[k])||0)]));
     const a=Object.fromEntries(keys.map(k=>[k,preAttributes[k]*(1+Math.max(0,Number(gear.pearlPercent?.[k])||0))*(k==='vitality'?1+crewVitality:1)]));
     const swordMultiplier=g.swords?swordCollection()?.multiplier(g.swords)??1:1;
@@ -72,7 +73,7 @@
     const elemental=(c.attack+lvl*c.attackStep+gear.attack*.8)*f.attack*(1+b.elemental);
     const baseDefense=c.defense*f.defense;
     const defense=R.scaledCombatGrowth(baseDefense,(c.defense+lvl*c.defenseStep+gear.defense+b.strengthDefense)*(1+b.defense)*f.defense*(1+(gear.physicalDefensePercent||0)));
-    const maxHP=((c.baseHP+lvl*c.hpStep)*compendiumBonus+gear.hp)*(1+b.hp)*f.hp*(1+(gear.maxHpPercent||0));
+    const maxHP=((c.baseHP+lvl*c.hpStep)*compendiumHP+gear.hp)*(1+b.hp)*f.hp*(1+(gear.maxHpPercent||0));
     const maxEnergy=(c.energy+lvl*c.energyStep+(gear.energy||0))*(1+b.energy)*f.energy;
     const baseSpeed=c.speed*f.speed,baseCrit=c.crit+f.crit,baseEvasion=g.classId==='rogue'?.12:0;
     const speed=R.scaledCombatGrowth(baseSpeed,(c.speed+Math.min(.5,lvl*.009))*f.speed*(1+b.speed)*(1+(gear.attackSpeedPercent||0)));

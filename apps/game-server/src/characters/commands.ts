@@ -21,6 +21,7 @@ import {selectDisplayTitle} from './display-titles.js';
 import {mutateProfile} from './profile.js';
 import {isCosmeticCommand,mutateCosmetics} from './cosmetics.js';
 import {registerFruit,mutateFruit} from './fruits.js';
+import {awakenFruit} from './fruit-awakening.js';
 import {promoteHierarchy} from './hierarchy.js';
 import {isHakiAction,mutateHaki} from './haki.js';
 import {isDungeonAction,mutateDungeon} from './dungeons.js';
@@ -156,6 +157,7 @@ export async function executeCharacterCommand(
   else if(input.action.startsWith('profile.')){await mutateProfile(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(!valleyHandled&&['fruit.cast','fruit.transform','fruit.move'].includes(input.action)){await mutateFruit(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   if(input.action==='fruit.register'){await registerFruit(client,characterId,input.requestId,state,input.payload.itemId);state=await readCharacterState(client,characterId);}
+  if(input.action==='fruit.awaken'){await awakenFruit(client,characterId,input.requestId,state,input.payload.fruitId,input.payload.expectedTier);state=await readCharacterState(client,characterId);}
   if(input.action==='hierarchy.promote'){await promoteHierarchy(client,characterId,input.requestId,state,input.payload.expectedTier);state=await readCharacterState(client,characterId);}
   if(!valleyHandled&&isHakiAction(input.action)){await mutateHaki(client,characterId,input,state);state=await readCharacterState(client,characterId);}
   else if(isDungeonAction(input.action)){await mutateDungeon(client,characterId,input,state);state=await readCharacterState(client,characterId);}

@@ -36,6 +36,30 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run typecheck
+      - name: Despertar de Akuma, requisitos e preservação de combate
+        run: >-
+          node --test --test-concurrency=1
+          tests/awakening-system.test.cjs
+          tests/awakening-essence.test.cjs
+          tests/awakening-game-session.test.cjs
+          tests/awakening-integration-client.test.cjs
+          tests/awakening-collection.test.cjs
+          tests/fruit-awakening-combat.test.cjs
+          tests/fruit-awakening-offline.test.cjs
+          tests/fruit-awakening-pvp.test.cjs
+          tests/fruit-awakening-migration.test.cjs
+          tests/fruit-level-display.test.cjs
+          tests/compendium-awakening.test.cjs
+          tests/compendium-notification.test.cjs
+          tests/compendium-offline-registration.test.cjs
+          tests/compendium-tier-projection.test.cjs
+          tests/compendium-tier-ui.test.cjs
+          tests/inventory-stacking.test.cjs
+          tests/forge-pearl-stacks.test.cjs
+          tests/pearl-box-stacks.test.cjs
+          tests/stack-receipts.test.cjs
+          tests/stack-save-migration.test.cjs
+          tests/stack-ui-consumers.test.cjs
       - name: Continuidade das mensagens privadas e personalização dos perfis
         env:
           NODE_PATH: ${{ runner.temp }}/profile-dom/node_modules
@@ -322,6 +346,16 @@ jobs:
           certutil -A -d "sql:$HOME/.pki/nssdb" -n mare-local-test -t 'C,,' -i "$RUNNER_TEMP/mare-ca.crt"
       - name: Two isolated accounts in original port, real HTTPS API and PostgreSQL
         run: NODE_PATH="$RUNNER_TEMP/mare-browser/node_modules" node --import tsx tests/shared-lobby-browser.mts
+      - name: Despertar na coleção, confirmação e leitura em desktop e celular
+        env:
+          NODE_PATH: ${{ runner.temp }}/mare-browser/node_modules
+          AWAKENING_SCREENSHOT_DIR: ${{ runner.temp }}
+        run: |
+          node tests/awakening-ui-browser.cjs
+          node tests/fruit-level-display-browser.cjs
+          node tests/stack-ui-browser.cjs
+          node tests/patch-notification-browser.cjs
+          node tests/compendium-tier-ui-browser.cjs
       - name: Distant mouse routes and chase stay within server speed
         run: NODE_PATH="$RUNNER_TEMP/mare-browser/node_modules" node --import tsx tests/online-walking-browser.mts
       - name: Human fruit casting, independent skill slots and stationary ranged attack

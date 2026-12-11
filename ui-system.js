@@ -238,9 +238,9 @@
       history=false;returnLatest.hidden=true;
     }
     returnLatest.onclick=()=>{resetHistory();void refresh();};
-    let noticeOwner=null,patchId=null,announced=new Set(),toastTimer=0,noticeRoot=null,patchButton=null,alertBox=null;
+    let noticeOwner=null,patchId=null,announced=new Set(),toastTimer=0,patchTimer=0,noticeRoot=null,patchButton=null,alertBox=null;
     function clearBroadcasts(){
-      clearTimeout(toastTimer);noticeRoot?.remove();noticeRoot=patchButton=alertBox=null;
+      clearTimeout(toastTimer);clearTimeout(patchTimer);noticeRoot?.remove();noticeRoot=patchButton=alertBox=null;
       noticeOwner=null;patchId=null;announced.clear();
       document.querySelector('[data-captain-section="journal"]')?.classList.remove('has-staff-patch');
     }
@@ -258,9 +258,15 @@
         noticeRoot.append(alertBox,patchButton);document.body.append(noticeRoot);
       }
       const patch=items.find(x=>x.kind==='patch');
-      if(patch?.id!==patchId&&patch)window.MarePlayerHub?.invalidateJournal?.();
-      patchId=patch?.id??null;
-      patchButton.hidden=!patchId;
+      const nextPatchId=patch?.id??null;
+      if(nextPatchId!==patchId){
+        clearTimeout(patchTimer);patchId=nextPatchId;patchButton.hidden=!patchId;
+        if(patchId){
+          window.MarePlayerHub?.invalidateJournal?.();
+          // Polling the same unread patch must not restart its 30-second notice.
+          patchTimer=setTimeout(()=>{if(patchButton)patchButton.hidden=true;},30000);
+        }
+      }
       document.querySelector('[data-captain-section="journal"]')?.classList.toggle('has-staff-patch',!!patchId);
       const fresh=items.filter(x=>x.kind==='alert'&&!announced.has(x.id));
       announced=new Set(items.map(x=>x.id));

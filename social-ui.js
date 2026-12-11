@@ -356,7 +356,8 @@
       const item=entry.item||entry, qty=entry.quantity??item.qty??item.quantity??1, detail=o.item(item);
       if(!detail)return '';
       const key=scope+':'+item.id;tileItems.set(key,{item,qty});
-      const title=detail.name+' · LV '+(detail.level||1)+(qty>1?' ×'+qty:'');
+      const fruit=detail.slot==='akuma_no_mi'||detail.type==='akuma_no_mi'||item.type==='akuma_no_mi';
+      const title=detail.name+(fruit?'':' · LV '+(detail.level||1))+(qty>1?' ×'+qty:'');
       return '<button type="button" class="social-tile rarity-'+esc(detail.rarity||'common')+'"'+attr('data-social-item',key)+(action?attr('data-social-action',action)+attr('data-social-id',item.id)+(action==='offer-add'?(selectingOffers?attr('aria-pressed',String(tradeSelection.has(item.id))):' draggable="true"'):''):'')+attr('aria-label',title)+attr('title',title)+'>'+
         (detail.icon?'<img'+attr('src',detail.icon)+' alt="" draggable="false" loading="lazy">':'<span aria-hidden="true">✦</span>')+(qty>1?'<small>×'+qty+'</small>':'')+(detail.binding?'<i aria-label="Vinculado">◆</i>':'')+'</button>';
     }

@@ -895,13 +895,15 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
     assert.equal(output.rarity, "uncommon");
     assert.equal(output.def, 0);
     assert.equal(output.level, 1);
-    assert.equal(o.originalInventory.inventory.length, 6);
+    assert.equal(o.originalInventory.inventory.length, 2);
+    const pearlStack=o.originalInventory.inventory.find((x:any)=>x.pearlId==='pearl_for_1');
+    assert.equal(pearlStack.qty,5);
     const fusePearls = f.body(
       "forge.execute",
       {
         operation: {
           type: "fuse",
-          itemIds: pearls.map((x) => x.id),
+          itemIds: Array(5).fill(pearlStack.id),
           expectedSeq: 1,
         },
       },
@@ -914,6 +916,7 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
     const success = o.originalInventory.forgeHistory.at(-1).success;
     assert.equal(typeof success, "boolean");
     assert.equal(o.originalInventory.inventory.length, success ? 2 : 1);
+    const beforeRejected=o;
     assert.equal(
       o.originalInventory.inventory.some((x: any) =>
         pearls.some((p) => p.id === x.id),
@@ -941,8 +944,11 @@ test("equipment fusion consumes six owned pieces and pearl fusion consumes five 
           ),
         )
       ).status,
-      400,
+      409,
     );
+    const rejected=await f.read();
+    assert.deepEqual(rejected.state,beforeRejected.state);
+    assert.deepEqual(rejected.originalInventory,beforeRejected.originalInventory);
   }));
 
 test("equipment level is checked against persisted progression and a rejected equip preserves the inventory", async () =>

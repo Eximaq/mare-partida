@@ -42,7 +42,7 @@
         && new Set(q.map(r=>r.id)).size===q.length;
     }
     const batchSize=op.type==='dismantle'?[1,250]:op.type==='fuseEquipment'?[6,6]:[5,5];
-    return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&new Set(op[k]).size===op[k].length&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
+    return [...fields,...optional].every(k=>k==='itemIds'?Array.isArray(op[k])&&op[k].length>=batchSize[0]&&op[k].length<=batchSize[1]&&(op.type==='fuse'||new Set(op[k]).size===op[k].length)&&op[k].every(instanceId):k==='slot'?originalSlots.includes(op[k]):k==='socket'||k==='line'?Number.isInteger(op[k])&&op[k]>=0&&op[k]<=(k==='socket'?4:7):instanceId(op[k]));
   }
   function validProfessionDailyAction(action){
     if(!action||typeof action!=='object'||Array.isArray(action))return false;
@@ -222,6 +222,7 @@
     }
     if(action==='profile.preferences')return Object.keys(p).length>0&&Object.entries(p).every(([k,v])=>k==='profileBanner'?['ocean','ember','forest'].includes(v):k==='huntLoot'?validHuntLoot(v):k==='healThreshold'?Number.isFinite(v)&&v>=.25&&v<=.9:['healthPotionPercent','manaPotionPercent'].includes(k)?Number.isInteger(v)&&v>=1&&v<=100:['hideItems','hideHeadgear','autoHealthPotion','autoManaPotion'].includes(k)&&typeof v==='boolean');
     if(action==='fruit.register')return keys==='itemId'&&typeof p.itemId==='string'&&p.itemId.length>0&&p.itemId.length<=80;
+    if(action==='fruit.awaken')return keys==='expectedTier,fruitId'&&typeof p.fruitId==='string'&&/^akuma_[a-z_]{1,50}$/.test(p.fruitId)&&Number.isInteger(p.expectedTier)&&p.expectedTier>=1&&p.expectedTier<=4;
     if(action==='fruit.transform')return keys==='enabled'&&typeof p.enabled==='boolean';
     if(action==='fruit.move')return keys==='x,y'&&['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100000);
     if(action==='fruit.cast')return (keys==='key'||keys==='key,point')&&['1','2','3'].includes(p.key)&&(!p.point||Object.keys(p.point).sort().join(',')==='x,y'&&['x','y'].every(k=>Number.isFinite(p.point[k])&&p.point[k]>=0&&p.point[k]<=100000));

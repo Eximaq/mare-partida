@@ -1,6 +1,7 @@
 'use strict';
 /* Akuma no Mi catalog and permanent compendium rules. Entries are append-only. */
 ((root) => {
+  const awakening=root.MareAwakening||(typeof module!=='undefined'?require('./awakening-system.js'):null);
   if(!root.MareNeko&&typeof module!=='undefined')require('./neko-system.js');
   if(!root.MareUshi&&typeof module!=='undefined')require('./ushi-system.js');
   if(!root.MareDoru&&typeof module!=='undefined')require('./doru-system.js');
@@ -63,6 +64,16 @@
     return [...new Set(ids)].filter(id=>!!byId(id,entries));
   }
   const passiveCount=(game,entries=catalog)=>registered(game,entries).length;
+  function registeredTiers(game,entries=catalog){
+    const raw=game?.akumaCompendiumTiers,base=new Set(registered(game,entries));
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+    return Object.fromEntries(Object.entries(raw).filter(([id,tier])=>base.has(id)&&awakening.supported(id)&&Number.isInteger(tier)&&tier>=2&&tier<=5));
+  }
+  const registeredTier=(game,id)=>registeredTiers(game)[id]??1;
+  function compendiumAwakeningBonus(game){
+    const milestones=[0,0,1,3,6,10];
+    return Math.min(200,Object.values(registeredTiers(game)).reduce((total,tier)=>total+milestones[tier],0))/1000;
+  }
   function slotsForRank(game,rank,entries=catalog){
     if(!ranks.includes(rank))return [];
     const owned=new Set(registered(game,entries));
@@ -74,21 +85,25 @@
   }
   function register(game,id,entries=catalog){
     if(!byId(id,entries))return {ok:false,state:game};
-    return {ok:true,state:{...game,akumaCompendium:[...new Set([...registered(game,entries),id])]}};
+    const tiers=registeredTiers(game,entries),current=awakening.tier(game,id);
+    if(current>1)tiers[id]=Math.max(tiers[id]??1,current);
+    const state={...game,akumaCompendium:[...new Set([...registered(game,entries),id])]};
+    if(Object.hasOwn(game??{},'akumaCompendiumTiers')||Object.keys(tiers).length)state.akumaCompendiumTiers=tiers;
+    return {ok:true,state};
   }
-  function migrate(game){return {...game,akumaCompendium:[...new Set((Array.isArray(game?.akumaCompendium)?game.akumaCompendium:[]).filter(id=>typeof id==='string'))],zoanTransformed:!!game?.zoanTransformed&&isZoan(byId(game?.equipment?.akuma_no_mi?.fruitId))};}
+  function migrate(game){return {...game,akumaCompendium:[...new Set((Array.isArray(game?.akumaCompendium)?game.akumaCompendium:[]).filter(id=>typeof id==='string'))],...(Object.hasOwn(game??{},'akumaCompendiumTiers')?{akumaCompendiumTiers:registeredTiers(game)}:{}),zoanTransformed:!!game?.zoanTransformed&&isZoan(byId(game?.equipment?.akuma_no_mi?.fruitId))};}
   function itemData(item,defs,entries=catalog){return isFruit(item,defs)?byId(item.fruitId||defs?.[item.def]?.fruitId,entries):null;}
-  function bonusStats(item,defs,entries=catalog){
+  function bonusStats(item,defs,entries=catalog,tier=1){
     if(!isFruit(item,defs))return {};
     const data=itemData(item,defs,entries);
-    if(data?.passiveStats)return {...data.passiveStats};
+    if(data?.passiveStats)return root.MareAkumaPassives.forTier(data.id,tier);
     const raw=data?.bonus_stats||item.bonus_stats||defs?.[item.def]?.bonus_stats||{};
-    return Object.fromEntries(Object.entries(raw).filter(([key,value])=>/^(bonus_[a-z_]+|healing_received_percent|max_hp_percent|impact_resistance_percent|move_speed_percent|evasion_percent|physical_defense_percent)$/.test(key)&&Number.isFinite(value)).map(([key,value])=>[key,value]));
+    return Object.fromEntries(Object.entries(raw).filter(([key,value])=>/^(bonus_[a-z_]+|healing_received_percent|max_hp_percent|impact_resistance_percent|move_speed_percent|evasion_percent|physical_defense_percent)$/.test(key)&&Number.isFinite(value)).map(([key,value])=>[key,value*awakening.utilityMultiplier(tier,data?.id)]));
   }
-  function applyGear(gear,item,defs,entries=catalog){
+  function applyGear(gear,item,defs,entries=catalog,tier=1){
     if(!isFruit(item,defs))return gear;
     if(itemData(item,defs,entries)?.passiveStats)return gear;
-    const stats=bonusStats(item,defs,entries),out={...gear,attributes:{...gear.attributes}};
+    const stats=bonusStats(item,defs,entries,tier),out={...gear,attributes:{...gear.attributes}};
     for(const [key,target] of Object.entries({bonus_attack:'attack',bonus_defense:'defense',bonus_hp:'hp',bonus_max_hp:'hp',bonus_energy:'energy',bonus_crit:'crit'}))out[target]=(out[target]||0)+(stats[key]||0);
     for(const key of ['strength','dexterity','vitality','intelligence','spirit'])out.attributes[key]=(out.attributes[key]||0)+(stats['bonus_'+key]||0);
     out.healingReceivedPercent=(out.healingReceivedPercent||0)+(stats.healing_received_percent||0);
@@ -104,9 +119,10 @@
   const activeSkill=(id,key)=>activeSkills(id).find(skill=>key==null||skill.key===String(key))||null;
   const cooldownKey=(id,key)=>activeSkills(id).length>1?id+':'+key:id;
   function supaTargets(center,enemies){return enemies.filter(enemy=>enemy.alive!==false&&Number.isFinite(enemy.x)&&Number.isFinite(enemy.y)&&Math.hypot(enemy.x-center.x,enemy.y-center.y)<=supaRules.radius);}
-  function retaliate(original,received,{active=false,physical=true,direct=false}={}){
+  function retaliate(original,received,{active=false,physical=true,direct=false,tier=1}={}){
     const enabled=active&&physical&&!direct&&original>0&&received>0;
-    return {damage:enabled?received*(1-supaRules.mitigation):received,reflected:enabled?original*supaRules.reflect:0};
+    const factor=awakening.utilityMultiplier(tier,'akuma_supa_supa');
+    return {damage:enabled?received*(1-supaRules.mitigation*factor):received,reflected:enabled?original*supaRules.reflect*factor:0};
   }
   const offenseRules=Object.freeze({version:1,secondaryContribution:.35,minimumCastMargin:.10});
   // attack is an alias of the class's normal attack, not a third independent base.
@@ -119,8 +135,17 @@
     return {...stats,attack:base,physical:base,elemental:base,fruitOffenseVersion:offenseRules.version};
   }
   const castCoefficient=id=>id==='akuma_inu_dachshund'?.85:id==='akuma_uma_uma'?.55:1;
+  // Scale the skill's offense before armor, once. Hoya owns a final damage
+  // factor instead: its 150% inheritance and 2x buff must remain unchanged.
+  function castStats(stats,id,tier=1){
+    const out=offensiveStats(stats,castCoefficient(id));
+    const factor=id==='akuma_hoya_hoya'?1:awakening.damageMultiplier(tier,id),prior=out.fruitDamageFactor||1;
+    if(factor===prior)return out;
+    const ratio=factor/prior;
+    return {...out,attack:out.attack*ratio,physical:out.physical*ratio,elemental:out.elemental*ratio,fruitSpecialAttack:(out.fruitSpecialAttack||0)*ratio,fruitDamageFactor:factor};
+  }
   if(typeof module!=='undefined')require('./paramecia-rework-data.js');
   root.MareParameciaReworks?.applyCatalog?.(catalog,supaRules);
-  root.MareAkuma={offenseRules,offensiveStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,slotsForRank,passiveCount,register,migrate,itemData,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
+  root.MareAkuma={offenseRules,offensiveStats,castStats,castCoefficient,ranks,rankRarities,rarityFor,familyFor,slotsPerRank,AkumaNoMiData,catalog,byId,isZoan,zoanBasicByRank,zoanBasicMultiplier,isFruit,registered,registeredTiers,registeredTier,compendiumAwakeningBonus,slotsForRank,passiveCount,register,migrate,itemData,bonusStats,applyGear,activeSkill,activeSkills,cooldownKey,supaRules,supaTargets,retaliate};
   if(typeof module!=='undefined')module.exports=root.MareAkuma;
 })(globalThis);

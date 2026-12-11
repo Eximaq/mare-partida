@@ -8,8 +8,10 @@ import {readTalents} from './talents.js';
 import {AuthFault} from '../auth/errors.js';
 import {readOriginalInventory,equipmentWear} from '../gameplay/inventory.js';
 import {getGameCatalog} from '../gameplay/catalog.js';
+import {readFruitAwakening,fruitAwakeningView,type FruitAwakening} from './fruit-awakening.js';
 const A=createRequire(import.meta.url)('../../../../akuma-system.js');
 const require=createRequire(import.meta.url),E=require('../../../../world-battle.cjs'),maps=require('../../../../world-catalog.cjs').load;
+const W=require('../../../../awakening-system.js');
 export async function mutateFruit(client:PoolClient,id:string,input:CharacterCommand,state:CharacterState){
  const b=await readBattle(client,id),w=await readWorld(client,id);if(!b||!w)throw new AuthFault(409,'battle_not_started');
  if(b.rulesHash!==E.rulesHash)throw new AuthFault(503,'battle_rules_changed');
@@ -28,11 +30,16 @@ export async function mutateFruit(client:PoolClient,id:string,input:CharacterCom
 export async function readFruits(client:PoolClient,id:string){
  if(!(await client.query("SELECT to_regclass('mare_game.fruit_registrations') present")).rows[0].present)return null;
  const registered=(await client.query('SELECT fruit_id FROM mare_game.fruit_registrations WHERE character_id=$1 ORDER BY fruit_id',[id])).rows.map(r=>r.fruit_id);
- return fruitView(registered);
+ const available=await fruitCompendiumTiersAvailable(client),tiers=available?Object.fromEntries((await client.query('SELECT fruit_id,tier FROM mare_game.fruit_compendium_tiers WHERE character_id=$1',[id])).rows.map(r=>[r.fruit_id,r.tier])):{};
+ return fruitView(registered,await readFruitAwakening(client,id),tiers,available);
 }
-export function fruitView(registered:string[]){
+export async function fruitCompendiumTiersAvailable(client:PoolClient){
+ return !!(await client.query("SELECT to_regclass('mare_game.fruit_compendium_tiers') present")).rows[0].present;
+}
+export function fruitView(registered:string[],awakening:FruitAwakening=fruitAwakeningView(),registeredTiers:Record<string,number>={},compendiumTiersAvailable=false){
  if(registered.length>30||registered.some(v=>!A.byId(v)))throw new AuthFault(503,'fruit_state_unavailable');
- return {rulesetId:'original-fruits-v1',registered};
+ if(!registeredTiers||typeof registeredTiers!=='object'||Array.isArray(registeredTiers)||Object.entries(registeredTiers).some(([fruitId,tier])=>!registered.includes(fruitId)||!['E','D','C','B'].includes(A.byId(fruitId)?.rank)||!Number.isInteger(tier)||tier<2||tier>5))throw new AuthFault(503,'fruit_state_unavailable');
+ return {rulesetId:'original-fruits-v1',registered,registeredTiers:{...registeredTiers},compendiumTiersAvailable,awakening};
 }
 export async function registerFruit(client:PoolClient,id:string,requestId:string,state:CharacterState,itemId:string){
  const fruits=await readFruits(client,id);if(!fruits)throw new AuthFault(503,'fruit_state_unavailable');
@@ -40,8 +47,17 @@ export async function registerFruit(client:PoolClient,id:string,requestId:string
  const item=[...inventory.inventory,...Object.values(inventory.equipment)].find(i=>i?.id===itemId);
  if(!item)throw new AuthFault(404,'item_not_found');
  const fruit=A.itemData(item,getGameCatalog().items);if(!fruit)throw new AuthFault(409,'fruit_required');
- if(fruits.registered.includes(fruit.id))throw new AuthFault(409,'fruit_already_registered');
+ const registered=fruits.registered.includes(fruit.id),tier=['E','D','C','B'].includes(fruit.rank)?W.tier(fruits.awakening,fruit.id):1;
+ if(registered&&tier<=(fruits.registeredTiers[fruit.id]??1))throw new AuthFault(409,'fruit_already_registered');
+ if(tier>1&&!fruits.compendiumTiersAvailable)throw new AuthFault(503,'fruit_compendium_unavailable');
  if(state.version>=Number.MAX_SAFE_INTEGER)throw new AuthFault(503,'state_version_exhausted');
- await client.query('INSERT INTO mare_game.fruit_registrations(character_id,fruit_id,item_id,request_id,version_before) VALUES($1,$2,$3,$4,$5)',[id,fruit.id,item.id,requestId,state.version]);
+ if(!registered)await client.query('INSERT INTO mare_game.fruit_registrations(character_id,fruit_id,item_id,request_id,version_before) VALUES($1,$2,$3,$4,$5)',[id,fruit.id,item.id,requestId,state.version]);
+ if(tier>1){
+  const advanced=await client.query(`INSERT INTO mare_game.fruit_compendium_tiers(character_id,fruit_id,tier,last_request_id,last_version_before)
+   VALUES($1,$2,$3,$4,$5) ON CONFLICT(character_id,fruit_id) DO UPDATE
+   SET tier=EXCLUDED.tier,last_request_id=EXCLUDED.last_request_id,last_version_before=EXCLUDED.last_version_before,updated_at=clock_timestamp()
+   WHERE mare_game.fruit_compendium_tiers.tier<EXCLUDED.tier RETURNING tier`,[id,fruit.id,tier,requestId,state.version]);
+  if(!advanced.rowCount)throw new AuthFault(409,'fruit_already_registered');
+ }
  await client.query('UPDATE mare_game.characters SET state_version=state_version+1 WHERE id=$1',[id]);
 }

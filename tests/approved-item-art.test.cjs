@@ -22,6 +22,7 @@ const visualIcons = {
   246:'assets/skins/visual-completo/luffy/icon.png',
   251:'assets/skins/visual-completo/coby/icon.png',
 };
+const awakeningIcons = {276:'assets/ui/awakening/essence.webp'};
 function gameRenderer(registry) {
   const game = fs.readFileSync(require.resolve('../game.js'),'utf8');
   const start = game.indexOf('  function itemIcon(');
@@ -47,12 +48,12 @@ test('every non-cosmetic catalog item resolves to its own approved icon without 
       return [];
     }
     const path = art.path(index, def);
-    assert.equal(path, regionalIcons[index] || approved(`item-${index}`), `${index}: ${def.name}`);
+    assert.equal(path, awakeningIcons[index] || regionalIcons[index] || approved(`item-${index}`), `${index}: ${def.name}`);
     assert.equal(art.path({def: index, id: 'saved-instance'}), path);
     return [path];
   });
-  assert.equal(paths.length, 273);
-  assert.equal(new Set(paths).size, 273);
+  assert.equal(paths.length, 274);
+  assert.equal(new Set(paths).size, 274);
   assert.equal(JSON.stringify(catalog.items), before);
 });
 
@@ -106,7 +107,7 @@ test('the actual game renderer uses the same approved art in every panel, includ
     context.currentPanel=panel;
     for (const index of [...catalog.items.keys(),...Object.keys(virtual)]) {
       const markup=context.renderItem(index,'Item',true);
-      const expected=visualIcons[index]||regionalIcons[index]||approved(virtual[index]||'item-'+index);
+      const expected=visualIcons[index]||awakeningIcons[index]||regionalIcons[index]||approved(virtual[index]||'item-'+index);
       assert.equal(markup.match(/\bsrc="([^"]+)"/)?.[1],expected,`${panel}/${index}`);
       assert.ok(!markup.includes('slot-item-animation'),`${panel}/${index}`);
     }

@@ -2,9 +2,10 @@
 // Shared, deterministic event definitions. Combat profiles are evaluated only
 // by the worker; the browser reads the same identities and telegraph metadata.
 (function(root){
+  const awakening=root.MareAwakeningCatalog||(typeof require==='function'?require('./awakening-catalog.js'):null);
   const policy={maxPlayers:4,minParty:2,potionCooldownMs:15000,
     preparationMs:60000,reconnectMs:60000,poneglyphDropChance:.001,
-    materialDropChance:.005,weaponFragmentDropChance:.05,maxStack:9999};
+    materialDropChance:.005,weaponFragmentDropChance:.05,awakeningEssenceDropChance:awakening?.dropChance??0,maxStack:9999};
   const skill=(id,name,shape,cooldownMs,windupMs,multiplier,extra={})=>({id,name,shape,cooldownMs,windupMs,multiplier,damageType:'physical',recoveryMs:300,...extra});
   const entries=[
     {id:'benn-beckman',name:'Benn Beckman',title:'O Braço Direito do Ruivo',regionId:'east-blue',level:40,
@@ -51,7 +52,8 @@
       tuning:{hp:24.11,attack:447.976,damageLimit:69600,defense:1.1,speed:1.15,range:95,pressureAfterMs:70000,pressureWarningMs:5000,pressureMultiplier:15}}
   ];
   const freeze=value=>{if(value&&typeof value==='object'){for(const v of Object.values(value))freeze(v);Object.freeze(value);}return value;};
-  const guardians=entries.map((g,i)=>({...g,difficulty:'Alta',poneglyphDef:262+i,materialDef:269+i,fragmentDef:229}));
+  const guardians=entries.map((g,i)=>({...g,difficulty:'Alta',poneglyphDef:262+i,materialDef:269+i,fragmentDef:229,
+    awakeningEssenceDef:276,awakeningEssenceQty:awakening?.essenceDrops.find(d=>d.id===g.id)?.quantity??0}));
   const byId=Object.fromEntries(guardians.map(g=>[g.id,g]));
   const getGuardian=id=>Object.hasOwn(byId,id)?byId[id]:null;
   const guardianForRegion=id=>guardians.find(g=>g.regionId===id)||null;
@@ -81,6 +83,7 @@
     const g=checked(id),drops=[];
     if(random(rng)<policy.materialDropChance)drops.push({def:g.materialDef,qty:1});
     if(random(rng)<policy.weaponFragmentDropChance)drops.push({def:g.fragmentDef,quantity:1});
+    if(g.awakeningEssenceQty>0&&random(rng)<policy.awakeningEssenceDropChance)drops.push({def:g.awakeningEssenceDef,qty:g.awakeningEssenceQty});
     return drops;
   }
   const eligibleContribution=c=>!!c&&[c.damage,c.healing,c.support].some(n=>Number.isFinite(n)&&n>0);

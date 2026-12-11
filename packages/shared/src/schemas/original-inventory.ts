@@ -26,7 +26,7 @@ const stat = z.number().finite().min(0).max(1000000);
 export const akumaRankSchema=z.enum(['E','D','C','B','A','S']);
 export const originalItemSchema = z.strictObject({
   id: instanceIdSchema,
-  def: z.number().int().min(0).max(275),
+  def: z.number().int().min(0).max(276),
   level: z.number().int().min(1).max(1000),
   plus: z.number().int().min(0).max(20),
   locked: z.boolean(),
@@ -79,7 +79,7 @@ export const originalItemSchema = z.strictObject({
   fruitId: z.string().regex(/^[a-z0-9_]{1,60}$/).optional(),
   origin: z.string().max(120).optional(),
 }).superRefine((item,ctx)=>{
-  if(item.def>=262&&item.def<=275&&(item.rarity!=='legendary'||item.quantity!==undefined||!item.qty||item.qty>9999||item.binding||item.boundToCharacter))
+  if(item.def>=262&&item.def<=276&&(item.rarity!=='legendary'||item.quantity!==undefined||!item.qty||item.qty>9999||item.binding||item.boundToCharacter))
     ctx.addIssue({code:'custom',message:'Invalid Chronicles item stack'});
 });
 const equipment = z.strictObject(
@@ -109,8 +109,7 @@ const revision = {
 const item = { ...revision, itemId: instanceIdSchema };
 const five = z
   .array(instanceIdSchema)
-  .length(5)
-  .refine((a) => new Set(a).size === 5);
+  .length(5);
 const repairQuote = z.array(z.strictObject({id:instanceIdSchema,cost:z.number().int().min(1).max(1_000_000_000)}))
   .min(1).max(11).refine(rows=>new Set(rows.map(row=>row.id)).size===rows.length);
 export const forgeOperationSchema = z.discriminatedUnion("type", [
