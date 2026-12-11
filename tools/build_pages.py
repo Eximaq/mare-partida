@@ -16,7 +16,7 @@ parser.add_argument('--static-demo', action='store_true', help='Build the standa
 parser.add_argument('--renderer-fixture', action='store_true', help='Use a small install catalog for isolated renderer tests that intercept asset requests')
 parser.add_argument('--pages-asset-ref', help='Publish a compact Pages demo with exact HD assets read from this Git revision')
 parser.add_argument('--lossless-images', action='store_true',
-                    help='Generate pixel-verified WebP delivery for standalone PNGs (requires Pillow with WebP)')
+                    help='Generate verified WebP creature atlases and PNG delivery variants (requires Pillow with WebP)')
 optimization = parser.add_mutually_exclusive_group()
 optimization.add_argument('--optimize', action='store_true', help='Require minified runtime bundles (run npm ci first)')
 optimization.add_argument('--unoptimized', action='store_true', help='Keep individual readable scripts for profiling the baseline')
@@ -392,6 +392,12 @@ shutil.copy2(ROOT / 'apps/account-client/art/kaizoku-idle.webp', logo)
 for name in ['index.html', 'ui-preview.html']:
     entry = OUT / name
     entry.write_text(entry.read_text(encoding='utf-8').replace('apps/account-client/art/kaizoku-idle.webp', 'assets/ui/loading/kaizoku-idle.webp'), encoding='utf-8')
+if args.lossless_images and not args.renderer_fixture:
+    # A single mapping covers every current creature/Zoan catalogue, including
+    # runtime-injected clips. Generate before bundling and cache indexing.
+    from build_creature_atlases import install_atlases
+    creatures = install_atlases(ROOT, OUT)
+    print('Creature WebP atlases: ' + json.dumps(creatures['summary']))
 if not args.unoptimized and (args.optimize or not args.renderer_fixture):
     # Production npm installations have the pinned build tools. Preserve the
     # dependency-free renderer fixtures; --optimize is the publication gate.
