@@ -19,7 +19,9 @@ margens transparentes e armazena uma única cópia de quadros idênticos.
 
 A redução dos arquivos é de 33,72%; a redução dos pixels das texturas é de
 65,46%. A tabela não representa RAM total, memória da GPU ou FPS medidos.
-O manifesto e o relatório de fontes são produzidos pelo gerador junto dos atlas.
+O manifesto de 504.845 bytes leva atlas e mapeamento a 64.623.227 bytes,
+uma redução de 33,20% em relação às imagens originais. O manifesto e o relatório
+de fontes são produzidos pelo gerador junto dos atlas.
 Os desenhos, tamanhos dos personagens, direções e âncoras permanecem os mesmos.
 
 ## Renderização e memória
@@ -92,3 +94,46 @@ detectou 19.556 desenhos divergentes antes da correção da decodificação/esca
 
 Commit publicado, testes focados, build integral, CI, merge e deploy são etapas
 distintas. O estado dos gates integrais e da publicação é registrado no PR.
+O relatório `docs/validation/creature-webp-validation.json` contém as contagens,
+os limites da execução geral em checkout parcial e a lista das falhas observadas.
+
+## Estado do build completo em 11/12/2026
+
+O build integral foi executado com `python tools/build_pages.py --optimize
+--lossless-images`, o mesmo comando do script `npm run build:client`. A execução
+avançou pelos exportadores iniciais e parou em `export_combat_wardrobe` →
+`export_male_dagger_coats`: o checkout recuperado não contém
+`tools/rework-weapon-layers-hd/index.json`, nem a alternativa `.json.gz`.
+O arquivo versionado é o JSON de 13.916.660 bytes, cujo blob é
+`ec36d058f16d778dab82d3800b8b6a8f0a3c04bf`.
+
+Foram identificadas 105 fontes obrigatórias ainda ausentes, somando
+111.424.709 bytes, **incluindo esse índice**. Os outros arquivos são os pacotes
+originais de adagas e espadas masculinas e quatro arquivos de cajados laterais.
+O relatório registra seus caminhos, tamanhos e blobs no commit de referência.
+Essa é a próxima dependência conhecida, sem afirmar que esgota todas as fontes
+necessárias ao build. As fontes já recuperadas foram conferidas por hash;
+nenhum exportador ou verificação foi desativado para contornar a ausência.
+
+Portanto, o build completo ainda não está validado. A execução geral de testes
+também não ficou verde no checkout parcial: 583/583 testes de fundação passaram,
+e 348/630 arquivos da suíte legada passaram. O diagnóstico registra as 282
+falhas observadas, sem atribuir todas a problemas anteriores à alteração.
+Nos workflows de CI inspecionados, as falhas ocorreram antes de qualquer etapa
+registrada; a causa não foi determinada. O PR permanece em rascunho, sem merge
+ou deploy. A validação integral deve ser retomada em um checkout completo antes
+da integração.
+
+## Compatibilidade com entregas paralelas
+
+Os commits auditados do #527 (`356a9aa`) e dos personagens V6/#529 (`f36842a`)
+mesclam automaticamente os três arquivos compartilhados de build/catálogo;
+os 15 testes do catálogo combinado passaram. A geração de criaturas continua
+antes da minificação, e as raízes do V6 permanecem no catálogo. Não há ordem
+obrigatória entre os dois PRs. A ativação do cliente completo continua em
+`npm run build:client`; o fluxo separado de demonstração mantém suas opções.
+
+O #528 de habilidades (`7c0e0d1`) não modifica arquivos do #527. No rascunho
+auditado, sua publicação ainda precisa incluir `skill-remake-manifest.js` e
+`skill-remake-runtime.js` em `web_files` antes da cópia: o HTML referencia ambos,
+mas o builder não os copia. Essa pendência pertence à entrega de habilidades.

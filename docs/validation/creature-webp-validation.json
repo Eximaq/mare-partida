@@ -1,0 +1,993 @@
+{
+  "schema": "creature-webp-validation-v1",
+  "date": "2026-12-11",
+  "pullRequest": 527,
+  "validatedRuntimeCommit": "356a9aab8f1aed38d25d388640d8053c2d91da47",
+  "sourceBaseCommit": "0603c31254dbf5bace9635706a8b0269584abe3a",
+  "focused": {
+    "nodeRuntimeAndConsumers": {
+      "passed": 50,
+      "failed": 0
+    },
+    "pythonDeliveryCatalogPublication": {
+      "passed": 21,
+      "failed": 0
+    },
+    "nodeLoadingConsumers": {
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "chromium": {
+    "sourceSheets": 1401,
+    "authoredFrames": 11878,
+    "rasterComparisons": 47512,
+    "differingSamples": 0,
+    "differentRGBABytes": 0,
+    "originalPNGRequestsByPackedRenderer": 0,
+    "viewports": [
+      [
+        1280,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "includesMirroring": true,
+    "includesFractionalAnchors": true
+  },
+  "sourceIntegrity": {
+    "sourceSHA256Verified": 1401,
+    "atlasSHA256Verified": 82,
+    "mismatches": 0
+  },
+  "generalSuite": {
+    "command": "npm test",
+    "scope": "Diagnostic during implementation in a partially materialized checkout; not a passing release gate or a verified baseline comparison.",
+    "foundation": {
+      "tests": 583,
+      "pass": 583,
+      "fail": 0
+    },
+    "legacyFilesPassed": 348,
+    "legacyFilesTotal": 630,
+    "legacyFilesFailed": 282,
+    "failedFiles": [
+      "alabasta-living-package.test.cjs",
+      "alubarna-living.test.cjs",
+      "ame-no-habakiri-slot-animation.test.cjs",
+      "approved-item-art.test.cjs",
+      "arlong-park-layout.test.cjs",
+      "arlong-park-living.test.cjs",
+      "baratie-layout.test.cjs",
+      "baratie-living.test.cjs",
+      "bento_directions.test.cjs",
+      "boss-arena-living-preview.test.cjs",
+      "boss-dungeons.test.cjs",
+      "captain-hd.test.cjs",
+      "character-appearance.test.cjs",
+      "character-quick-menu.test.cjs",
+      "character-status-avatar.test.cjs",
+      "class-balance-benchmark.test.cjs",
+      "class-weapons-batch-1.test.cjs",
+      "class-weapons-batch-2.test.cjs",
+      "class-weapons-remaining.test.cjs",
+      "coby-assets.test.cjs",
+      "coby-visual-completo.test.cjs",
+      "compendium-hd.test.cjs",
+      "conchas-fort-collision.test.cjs",
+      "conchas-marine-layout.test.cjs",
+      "conchas-pixellab.test.cjs",
+      "conchas-world.test.cjs",
+      "contracts-art.test.cjs",
+      "creation-selection.test.cjs",
+      "crew-vessel.test.cjs",
+      "dachshund-proportions.test.cjs",
+      "dawn-village-layout.test.cjs",
+      "dawn-world.test.cjs",
+      "east-blue-modular-pages.test.cjs",
+      "east-blue-modular-render.test.cjs",
+      "ember-world.test.cjs",
+      "enies-living.test.cjs",
+      "epic-weapon-fragments.test.cjs",
+      "equipment-56.test.cjs",
+      "female-native-headgear.test.cjs",
+      "female-shared-appearance.test.cjs",
+      "female-shared-base.test.cjs",
+      "four-sword-weapons.test.cjs",
+      "gatuno-weapons.test.cjs",
+      "good-valley-render.test.cjs",
+      "haki-system.test.cjs",
+      "hd-position-native-walk-boots.test.cjs",
+      "hd-position-registered-leg-art.test.cjs",
+      "hd-position-shared-rig.test.cjs",
+      "hd-position.test.cjs",
+      "headgear-adjustments.test.cjs",
+      "headgear-visibility.test.cjs",
+      "hoya-system.test.cjs",
+      "icon-identity.test.cjs",
+      "impel-down-map.test.cjs",
+      "impel-down-renderer.test.cjs",
+      "impel-living.test.cjs",
+      "inventory-components.test.cjs",
+      "inventory-rarity-slots.test.cjs",
+      "item-art.test.cjs",
+      "katana-maelstrom-slot-animation.test.cjs",
+      "late-archipelago.test.cjs",
+      "late-dungeon-bosses.test.cjs",
+      "lobby-map.test.cjs",
+      "loguetown-layout.test.cjs",
+      "loguetown-living-objects.test.cjs",
+      "luffy-visual-completo.test.cjs",
+      "male-eye-material.test.cjs",
+      "map-physics-audit.test.cjs",
+      "marineford-living.test.cjs",
+      "marineford-preview.test.cjs",
+      "movement-samples.test.cjs",
+      "native-loading-requests.test.cjs",
+      "native-persistent-frames.test.cjs",
+      "new-islands.test.cjs",
+      "nodachi-de-fogo-slot-animation.test.cjs",
+      "notification-system.test.cjs",
+      "oceanic-sleeves.test.cjs",
+      "online-female-native-material.test.cjs",
+      "online-weaponless-boots.test.cjs",
+      "orange-art.test.cjs",
+      "orange-terrain.test.cjs",
+      "orange-town-layout.test.cjs",
+      "pants22-candidate.test.cjs",
+      "paper-doll-96-appearance.test.cjs",
+      "paper-doll-96-assembly.test.cjs",
+      "paper-doll-96-attacks.test.cjs",
+      "paper-doll-96-fit-template.test.cjs",
+      "paper-doll-96-other-weapons.test.cjs",
+      "paper-doll-96-torso.test.cjs",
+      "paper-doll-96-weapons.test.cjs",
+      "paper-doll-catalog-loading.test.cjs",
+      "paper-doll-combat-fixture.test.cjs",
+      "paper-doll-complete.test.cjs",
+      "paper-doll-coverage.test.cjs",
+      "paper-doll-directions.test.cjs",
+      "paper-doll-east-fit.test.cjs",
+      "paper-doll-equipment-layers.test.cjs",
+      "paper-doll-equipment.test.cjs",
+      "paper-doll-exact-retouch.test.cjs",
+      "paper-doll-gunner.test.cjs",
+      "paper-doll-look-catalog.test.cjs",
+      "paper-doll-look.test.cjs",
+      "paper-doll-motion-repair.test.cjs",
+      "paper-doll-motion-study.test.cjs",
+      "paper-doll-motion.test.cjs",
+      "paper-doll-player.test.cjs",
+      "paper-doll-review.test.cjs",
+      "paper-doll-rogue.test.cjs",
+      "paper-doll-trousers-review.test.cjs",
+      "paper-doll-unarmed.test.cjs",
+      "paper-doll-wardrobe-review.test.cjs",
+      "performance-map-loading.test.cjs",
+      "phoenix-hurt.test.cjs",
+      "pixellab-world-maps.test.cjs",
+      "player-hub.test.cjs",
+      "player-rework-runtime.test.cjs",
+      "player-rework-test.test.cjs",
+      "potions-monster-dismantle.test.cjs",
+      "pvp-result-assets.test.cjs",
+      "rank-c-art.test.cjs",
+      "rare-island-layout.test.cjs",
+      "rare-world.test.cjs",
+      "regional-boss-walk-dachshund.test.cjs",
+      "rework-accessory-hook.test.cjs",
+      "rework-accessory-import.test.cjs",
+      "rework-accessory-pilot.test.cjs",
+      "rework-approved-cannon15.test.cjs",
+      "rework-approved-coat151-idle.test.cjs",
+      "rework-approved-cyborg119.test.cjs",
+      "rework-approved-female-coat.test.cjs",
+      "rework-approved-gauntlet111.test.cjs",
+      "rework-approved-lateral-attacks.test.cjs",
+      "rework-approved-male-coat.test.cjs",
+      "rework-approved-mosquete5.test.cjs",
+      "rework-approved-nodachi69.test.cjs",
+      "rework-approved-north-daggers.test.cjs",
+      "rework-approved-orb17-carry.test.cjs",
+      "rework-approved-outfit-idle.test.cjs",
+      "rework-approved-rifles.test.cjs",
+      "rework-approved-south-mosquete.test.cjs",
+      "rework-approved-staff128.test.cjs",
+      "rework-approved-sword0.test.cjs",
+      "rework-approved-swords-south.test.cjs",
+      "rework-approved-torso130-walk.test.cjs",
+      "rework-attack-boot-masks.test.cjs",
+      "rework-attack-glove-fit.test.cjs",
+      "rework-authored-ordered-attacks.test.cjs",
+      "rework-c172-armed-shared-rig.test.cjs",
+      "rework-cannon15-carry-boundary.test.cjs",
+      "rework-catalog.test.cjs",
+      "rework-cyborg118-sleeves.test.cjs",
+      "rework-cyborg119120-preservation.test.cjs",
+      "rework-cyborg119120-sleeves.test.cjs",
+      "rework-cyborg119120-south-coats.test.cjs",
+      "rework-direction-retention.test.cjs",
+      "rework-eighth-clock.test.cjs",
+      "rework-eighth-focus-staves.test.cjs",
+      "rework-eighth-world-bundle.test.cjs",
+      "rework-eleventh-clock.test.cjs",
+      "rework-eleventh-contracts.test.cjs",
+      "rework-eleventh-preservation.test.cjs",
+      "rework-eleventh-production.test.cjs",
+      "rework-eleventh-raster.test.cjs",
+      "rework-eleventh-sn-variants.test.cjs",
+      "rework-eleventh-world.test.cjs",
+      "rework-exact-boots-gloves.test.cjs",
+      "rework-eye-materials.test.cjs",
+      "rework-f182-sn.test.cjs",
+      "rework-f182-world.test.cjs",
+      "rework-female-authored-adjustments.test.cjs",
+      "rework-female-direction-holds.test.cjs",
+      "rework-female-direction-neck.test.cjs",
+      "rework-female-focus-uncovered-head.test.cjs",
+      "rework-female-north-layered.test.cjs",
+      "rework-female-p21-side-approved-cloth.test.cjs",
+      "rework-female-profile-rig.test.cjs",
+      "rework-female-south-carry-world.test.cjs",
+      "rework-female-south-carry.test.cjs",
+      "rework-female-south-neck-guards.test.cjs",
+      "rework-female-south-neck-world.test.cjs",
+      "rework-female-staff-head.test.cjs",
+      "rework-female-w119-lateral.test.cjs",
+      "rework-female-walk-directions-world.test.cjs",
+      "rework-focus-glove-coverage.test.cjs",
+      "rework-idle-weapon-foreground.test.cjs",
+      "rework-independent-female-pants-fifth.test.cjs",
+      "rework-independent-female-pants-fourth.test.cjs",
+      "rework-independent-female-pants.test.cjs",
+      "rework-independent-lateral-appearance.test.cjs",
+      "rework-independent-world-composition.test.cjs",
+      "rework-integration.test.cjs",
+      "rework-lateral-boot-backing.test.cjs",
+      "rework-lateral-boot-fit.test.cjs",
+      "rework-lateral-punch-glove-fit.test.cjs",
+      "rework-lateral-punch-sleeves.test.cjs",
+      "rework-ninth-clock.test.cjs",
+      "rework-ninth-swords.test.cjs",
+      "rework-ninth-world-bundle.test.cjs",
+      "rework-north-boot148-fit.test.cjs",
+      "rework-north-focus-elbow-fit.test.cjs",
+      "rework-north-original-sleeves.test.cjs",
+      "rework-north-sleeve-contracts.test.cjs",
+      "rework-north-sleeve-track.test.cjs",
+      "rework-north-staff-original-sleeves.test.cjs",
+      "rework-ordered-world-bundle.test.cjs",
+      "rework-original-crown-occlusion.test.cjs",
+      "rework-pistol114-sleeve-fit.test.cjs",
+      "rework-pistol114-south-core.test.cjs",
+      "rework-punch-coat172-elbow.test.cjs",
+      "rework-punch-coat172-north.test.cjs",
+      "rework-punch-coat172-sleeves.test.cjs",
+      "rework-separable-109117.test.cjs",
+      "rework-separable-111112.test.cjs",
+      "rework-separable-attack.test.cjs",
+      "rework-separable-cuff118.test.cjs",
+      "rework-separable-focus32.test.cjs",
+      "rework-seventh-world-bundle.test.cjs",
+      "rework-six-daggers-ordered.test.cjs",
+      "rework-sixth-gauntlet-coats.test.cjs",
+      "rework-sixth-world-bundle.test.cjs",
+      "rework-skin-walk.test.cjs",
+      "rework-slot151-contract.test.cjs",
+      "rework-slot151-expanded-raster.test.cjs",
+      "rework-slot151-expanded-world.test.cjs",
+      "rework-slot151-expanded.test.cjs",
+      "rework-slot151-raster.test.cjs",
+      "rework-slot151-world.test.cjs",
+      "rework-sn4-approved-preview.test.cjs",
+      "rework-sn4-coat-bridge.test.cjs",
+      "rework-sn4-coat-frozen.test.cjs",
+      "rework-sn4-coat-ownership.test.cjs",
+      "rework-sn4-slot-contract.test.cjs",
+      "rework-sn4-world.test.cjs",
+      "rework-sn7-coat130.test.cjs",
+      "rework-sn7-extension.test.cjs",
+      "rework-sn7-neck.test.cjs",
+      "rework-sn7-world.test.cjs",
+      "rework-south-punch-glove-fit.test.cjs",
+      "rework-south-punch-sleeves.test.cjs",
+      "rework-starter-coat.test.cjs",
+      "rework-tech-action-alias.test.cjs",
+      "rework-technology-south-gloves.test.cjs",
+      "rework-tenth-clock.test.cjs",
+      "rework-tenth-fallback.test.cjs",
+      "rework-tenth-orb-contract.test.cjs",
+      "rework-tenth-raster.test.cjs",
+      "rework-tenth-selector.test.cjs",
+      "rework-tenth-world-bundle.test.cjs",
+      "rework-tricorne-crown.test.cjs",
+      "rework-v5-binding.test.cjs",
+      "rework-visual-readiness.test.cjs",
+      "rework-walk-coat158-registration.test.cjs",
+      "rework-walk-trousers-registration.test.cjs",
+      "rework-wardrobe-map-action.test.cjs",
+      "rework-west-carry-sleeves.test.cjs",
+      "rework-world-submitted-head-fits.test.cjs",
+      "rework10917.test.cjs",
+      "sabaody-living.test.cjs",
+      "seven-blades-world.test.cjs",
+      "skypiea-expansion.test.cjs",
+      "skypiea-living.test.cjs",
+      "sprite-south-hurt.test.cjs",
+      "syrup-modular.test.cjs",
+      "syrup-village-layout.test.cjs",
+      "talent-canvas.test.cjs",
+      "talent-hd.test.cjs",
+      "talent-system.test.cjs",
+      "thriller-living-integration.test.cjs",
+      "thriller-living-objects.test.cjs",
+      "ui-mobile-preview.test.cjs",
+      "ui-system.test.cjs",
+      "visual-completo-luffy-assets.test.cjs",
+      "visual-completo-luffy-game.test.cjs",
+      "visual-completo.test.cjs",
+      "voyage-ui.test.cjs",
+      "weekly-journal-close-harness.test.cjs",
+      "wolf-system.test.cjs",
+      "world-depth.test.cjs",
+      "world-environment.test.cjs",
+      "world-polish-integration.test.cjs",
+      "world-surface-detail.test.cjs",
+      "world-wildlife.test.cjs"
+    ],
+    "missingPathsObserved": [
+      "assets/alubarna-city/modular-hd/atlas.json",
+      "assets/arlong-park/living-park/atlas.json",
+      "assets/arlong-park/shark-palace/scene-hd.png",
+      "assets/baratie/floating-restaurant/scene-hd.png",
+      "assets/baratie/living-restaurant/atlas.json",
+      "assets/enies-lobby/living-justice/atlas.json",
+      "assets/good-valley/atlas.json",
+      "assets/impel-down/infinite-prison/scene-hd.png",
+      "assets/lobby-map-provenance.json",
+      "assets/loguetown/harbor-city/scene-hd.png",
+      "assets/map-depth/provenance.json",
+      "assets/marineford/living-headquarters/atlas.json",
+      "assets/new-islands/arlong-map.png",
+      "assets/new-islands/baratie-map.png",
+      "assets/new-islands/pixel-lab-manifest.json",
+      "assets/new-islands/syrup-map.png",
+      "assets/rare-animals/gaimon-island/scene-hd.png",
+      "assets/rare-animals/grass.png",
+      "assets/ruinas-brasas/manifest.json",
+      "assets/sabaody/living-groves/atlas.json",
+      "assets/seven-blades-hd/atlas.json",
+      "assets/skins/visual-completo/coby/atlases/idle_gunner_rifle/south.png",
+      "assets/skins/visual-completo/luffy/atlases/idle_sword_sabre/north.png",
+      "assets/skins/visual-completo/zoro/sources/combo_de_espadachim_verde_em_pixel_art.png",
+      "assets/skypiea/celestial-island/scene-4k.webp",
+      "assets/syrup-village/coastal-village/scene-hd.png",
+      "assets/syrup-village/modular-hd/atlas.json",
+      "assets/thriller-bark/living-island/atlas.json",
+      "assets/ui/boss-dungeons/portraits/rob-lucci-hd.webp",
+      "assets/ui/inventory-slots/manifest.json",
+      "assets/ui/items-approved/item-7.png",
+      "assets/ui/items-pixellab/0.png",
+      "assets/ui/items-pixellab/2.png",
+      "assets/ui/pvp-results/defeat.png",
+      "assets/ui/pvp-results/victory.gif",
+      "assets/ui/voyage-hd/banners/cesar.webp",
+      "assets/ui/voyage-hd/enies-lobby-hd.webp",
+      "assets/world-maps/loguetown.png",
+      "assets/world-maps/orange.png",
+      "pixellab-pip-generations/bento-combat-production-20261018/visual-review.json",
+      "pixellab-pip-generations/paper-doll-bento-directions-20261021/review-pack.json",
+      "pixellab-pip-generations/paper-doll-bento-motion-20261021/review-pack.json",
+      "pixellab-pip-generations/paper-doll-bento-repair-20261022/review-pack.json",
+      "pixellab-pip-generations/paper-doll-east-fit-20261022/review-pack.json",
+      "pixellab-pip-generations/paper-doll-exact-retouch-20261022/review-pack.json",
+      "pixellab-pip-generations/paper-doll-trousers-20261028/review-pack.json",
+      "prototypes/maps/marineford/demo.js",
+      "tools/paper-doll-96-v3/gallery-items.json",
+      "tools/rework-accessories/manifest.json",
+      "tools/rework-outfits/catalog.json",
+      "tools/rework-weapons/catalog.json"
+    ],
+    "note": "Some missing sources were subsequently restored. Do not label every failure as pre-existing or treat focused results as a passing general suite."
+  },
+  "githubActions": {
+    "testedCommit": "356a9aab8f1aed38d25d388640d8053c2d91da47",
+    "workflow": "Testes essenciais",
+    "run": "https://github.com/Eximaq/mare-partida/actions/runs/48709337031",
+    "conclusion": "failure",
+    "executedSteps": 0,
+    "logs": "Unavailable; the first checkpoint log request returned BlobNotFound. The workflow failed before any recorded step; the root cause has not been established."
+  },
+  "publication": {
+    "merged": false,
+    "deployed": false,
+    "pullRequestDraft": true
+  },
+  "pets": {
+    "pullRequest": 518,
+    "commit": "d828a88bb7bb810884f98222b0faf7e985516058",
+    "focusedPassed": 30,
+    "nativeFrameComparisons": 4468,
+    "scaledComparisons": 360,
+    "gameplayRulesChanged": false
+  },
+  "parallelCompatibility": {
+    "baseCommit": "0603c31254dbf5bace9635706a8b0269584abe3a",
+    "playerV6": {
+      "pullRequest": 529,
+      "head": "f36842ab769d4b3de99cf777af63cb18c1b481f2",
+      "overlappingFiles": [
+        "tools/build_pages.py",
+        "tools/game_loading_catalog.py",
+        "tests/loading_catalog_test.py"
+      ],
+      "threeWayMergeClean": true,
+      "mergedCatalogTestsPassed": 15
+    },
+    "skillRemake": {
+      "pullRequest": 528,
+      "head": "7c0e0d199ef4e863bcd13bd75d85ea667bb9dd4e",
+      "overlappingFiles": [],
+      "draftPublicationNote": "At the audited head, skill-remake-manifest.js and skill-remake-runtime.js are referenced by index.html but are not included in build_pages.py web_files. This belongs to the skill-remake draft, not this PR."
+    }
+  },
+  "measurements": {
+    "sourceImageBytes": 96739438,
+    "atlasImageBytes": 64118382,
+    "atlasMappingBytes": 504845,
+    "atlasAndMappingBytes": 64623227,
+    "sourceSingleRGBABytes": 1117418496,
+    "atlasSingleRGBABytes": 385932664,
+    "scope": "Texture pixel storage estimate, not measured browser RSS, GPU memory or FPS."
+  },
+  "fullClientBuild": {
+    "command": "python tools/build_pages.py --optimize --lossless-images",
+    "equivalentPackageScript": "npm run build:client",
+    "sourceBaseCommit": "0603c31254dbf5bace9635706a8b0269584abe3a",
+    "status": "blocked_by_missing_original_source",
+    "exitCode": 1,
+    "observedPhase": "export_combat_wardrobe -> export_male_dagger_coats",
+    "trackedMissingFile": {
+      "path": "tools/rework-weapon-layers-hd/index.json",
+      "size": 13916660,
+      "sha": "ec36d058f16d778dab82d3800b8b6a8f0a3c04bf"
+    },
+    "fallbackInObservedTraceback": "tools/rework-weapon-layers-hd/index.json.gz",
+    "nextKnownRequiredSourceFiles": 105,
+    "nextKnownRequiredSourceBytes": 111424709,
+    "indexIncludedInTotal": true,
+    "knownRequiredSources": [
+      {
+        "path": "tools/rework-weapon-layers-hd/index.json",
+        "size": 13916660,
+        "sha": "ec36d058f16d778dab82d3800b8b6a8f0a3c04bf"
+      },
+      {
+        "path": "art-approved/weapons/clothing-batch-20261112/121_EW_M/Cetro121_Masculino_EAST_WEST_4Trajes_Editavel.zip.part001",
+        "size": 7864320,
+        "sha": "2a0aff381656f272b61b0f82b0fc4c205191952e"
+      },
+      {
+        "path": "art-approved/weapons/clothing-batch-20261112/121_EW_M/Cetro121_Masculino_EAST_WEST_4Trajes_Editavel.zip.part002",
+        "size": 3181234,
+        "sha": "c6c1cd308f79989f7af481c1a02081d75bb472fd"
+      },
+      {
+        "path": "art-approved/weapons/clothing-batch-20261112/124_EW_M/Cajado124_Masculino_EW_QuatroTrajes_Editavel.zip",
+        "size": 6812556,
+        "sha": "978437d7dea85051d9e7a9bc616f8e8533fb880c"
+      },
+      {
+        "path": "art-approved/weapons/clothing-batch-20261112/128_EW_M/Cajado128_Masculino_EW_QuatroTrajes_Editavel.zip",
+        "size": 6713334,
+        "sha": "8af33f79eef085fbd79b7d04f8591eb7bdb58a87"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/MANIFEST.json",
+        "size": 11146,
+        "sha": "fe61cf279e825d946b3b53717e35d629185a5c6f"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part000",
+        "size": 750000,
+        "sha": "172c9a95ef9cf9f181a6bc9c9f969f85ea966648"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part001",
+        "size": 750000,
+        "sha": "121ce8f1f45e5a43db900610cefa1de32e7b630c"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part002",
+        "size": 750000,
+        "sha": "efd0c422ced8d99ac038d616d8702ffcdbea73e5"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part003",
+        "size": 750000,
+        "sha": "ff6b6e4e94a7044a0b5358288d34d6df0bd60499"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part004",
+        "size": 750000,
+        "sha": "6f2c728b84026840b3b6bfc3758393297e1242c0"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part005",
+        "size": 750000,
+        "sha": "72d6f7c61a80d528bdb7f89bdcb70a0bbec548ab"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part006",
+        "size": 750000,
+        "sha": "b8bee747191efd0e5a1a931a382902f771a39045"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part007",
+        "size": 750000,
+        "sha": "e1143cb736f650cf02eb69c61d629f7fbecb7c20"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part008",
+        "size": 750000,
+        "sha": "6a318c6edeb85670e64af93ed9b7ec0d9e2ac6a3"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part009",
+        "size": 750000,
+        "sha": "14c05f1b6d17ec34422240d1b45987021d55724e"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part010",
+        "size": 750000,
+        "sha": "e7a298c99a8e19f30bf2758921d6c0a97f500e8a"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part011",
+        "size": 750000,
+        "sha": "710f5f5a5d944eeaee71e835b66a0126a39d6438"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part012",
+        "size": 750000,
+        "sha": "32957c7b270eebfb445d4be67f6d49ac11b74414"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part013",
+        "size": 750000,
+        "sha": "e6c830061aaa214e1cc3c3a30452dece36393fc8"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part014",
+        "size": 750000,
+        "sha": "cab472c69f66bb1078a855f8838309e6c035b1f9"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part015",
+        "size": 750000,
+        "sha": "981946584c6ba3f0f23c549f1a2bf3d350fc55b2"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part016",
+        "size": 750000,
+        "sha": "3a65aa72b2eec8307989235435de6fcd6ce7eb86"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part017",
+        "size": 750000,
+        "sha": "616102ce7e38cd491ba15e8d568f7d9c0093da20"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part018",
+        "size": 750000,
+        "sha": "ad2afe4245f356ae093d1160874e70d07de53081"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part019",
+        "size": 750000,
+        "sha": "2300df1a4636abd344efc4c39dd8644452a970fc"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part020",
+        "size": 750000,
+        "sha": "c845cfe05bd70a80b2cc887a205cd5fa86647559"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part021",
+        "size": 750000,
+        "sha": "e12f5bfa40c588ef14f79b7ffed805a0e8ff06f9"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part022",
+        "size": 750000,
+        "sha": "a8c12fef570e21c3b565bfc74b15920665a3a91a"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part023",
+        "size": 750000,
+        "sha": "046143cf410738bda613f92e78671a51d4c6a507"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part024",
+        "size": 750000,
+        "sha": "9f0190be4a2b1a4dd09704897f8e70f6a6f8d25c"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part025",
+        "size": 750000,
+        "sha": "edb5ebaf405b5fe3d833a0ecf73375134ae53781"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part026",
+        "size": 750000,
+        "sha": "a58c8397ec130869551dfed4933c0865edfef3a0"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part027",
+        "size": 750000,
+        "sha": "65972ca9a347597679f3debb588c898e1d1397f4"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part028",
+        "size": 750000,
+        "sha": "4409bac2504410ae39f49a6a7371aad3c50b33d3"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part029",
+        "size": 750000,
+        "sha": "65dd2f63b676aed33e2d60a7d4df84384c1e1002"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part030",
+        "size": 750000,
+        "sha": "d44208dae1576857fa8b4e0991811b5ffbd377ca"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part031",
+        "size": 750000,
+        "sha": "3c4f7a09fd9ad063f901ae67f2459de0884690d1"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part032",
+        "size": 750000,
+        "sha": "bad7699df8e6ea8c77c9d0e24f1e9cbd0214d95a"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part033",
+        "size": 750000,
+        "sha": "a93397f7b4128765a80bc65b2d17ad2dfefb23aa"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part034",
+        "size": 750000,
+        "sha": "c37d8fe6d800cea09aecba09a8b5383fd91b5016"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part035",
+        "size": 750000,
+        "sha": "d848cfd02117bb86e4607e9f2163ddf330c11c7f"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part036",
+        "size": 750000,
+        "sha": "5a98785a3ed47816e1361e5ff9833fc71ce75ba8"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part037",
+        "size": 750000,
+        "sha": "a08741c44aec0725c156ae0b08b1fc32c214f1d7"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part038",
+        "size": 750000,
+        "sha": "16e42cdc54a0d59bd74c03210a0afe9c68dd3691"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part039",
+        "size": 750000,
+        "sha": "5c0db66fd32ae5cce727578668b3e5a0be79c332"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part040",
+        "size": 750000,
+        "sha": "0683e269a9c83728e4b9d42833830d38eecc8ebb"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part041",
+        "size": 750000,
+        "sha": "1936f5c9e9f6c7895e0aa51337bd58f80ff99cda"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part042",
+        "size": 750000,
+        "sha": "20619fa883f4c88905f972e6c859c8d7abaa69af"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part043",
+        "size": 750000,
+        "sha": "c9c93134c1d7194b8312f8c3581dcfd2eae6c8c6"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part044",
+        "size": 750000,
+        "sha": "2afa6b1e7eecfc4a7afc29fd322b6d5f9bb6e98e"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part045",
+        "size": 750000,
+        "sha": "3f1fe7e77f49d6a4de837420df80dd8771bd709b"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part046",
+        "size": 750000,
+        "sha": "86114ea4df2c06cd265c60de3f800cbe3a58683b"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part047",
+        "size": 750000,
+        "sha": "49b81a7e58694cbf535d29f78920acf43198fad2"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part048",
+        "size": 750000,
+        "sha": "81f165d97204dec5715a0f0744eb2ce86ed4f6ee"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part049",
+        "size": 750000,
+        "sha": "e986b43d1e230a3943d4e8473713ead79c8022c6"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part050",
+        "size": 750000,
+        "sha": "4a1ff13ce7f95b73760e515763344d5775318808"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part051",
+        "size": 750000,
+        "sha": "eec7973e8dbfd225b30f6ecc8e5628f05eb73373"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part052",
+        "size": 750000,
+        "sha": "9bda16f1f4ebaf4df85443791e6281911a54b276"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part053",
+        "size": 750000,
+        "sha": "ee578c4f93ab80f37c4ae965f6f1525696f85bb9"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part054",
+        "size": 750000,
+        "sha": "7e443d83f2fa09d88600e84b9a74ff29213facc5"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part055",
+        "size": 750000,
+        "sha": "f7f2e97fa6b9f7b6cf7e20948a8fb157e7506bb9"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part056",
+        "size": 750000,
+        "sha": "991ee55a1225c39eb6773f54caa280e70917f6b1"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part057",
+        "size": 750000,
+        "sha": "645b97b512755c68651fe15523fb3a791458f4b1"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part058",
+        "size": 750000,
+        "sha": "2e1d072638cc5817abfddef6cf442b6757fdd3f5"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part059",
+        "size": 750000,
+        "sha": "add4de641bb67e998d714724839693f325a54c62"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part060",
+        "size": 750000,
+        "sha": "649b1bb6dc5f0871c7788bb011c1a502ae93bb06"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part061",
+        "size": 750000,
+        "sha": "62f2bc9a6dc5a2e0483e18b9e156761ad4b5ce9a"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part062",
+        "size": 750000,
+        "sha": "3064bda24b0958c51b4009a9b3f8b2a172b9cbaa"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part063",
+        "size": 750000,
+        "sha": "83cb07be83e075515d6f96c95d7976bf1896a2ba"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part064",
+        "size": 750000,
+        "sha": "fe47201d980e9fa87b6c989ae853069530c1e6af"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part065",
+        "size": 750000,
+        "sha": "03c7d9b3d325892b031ddbf9813f88844975ae85"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part066",
+        "size": 750000,
+        "sha": "ab7aa9e2dde1f26dbecbb344078aacd626ed4a2e"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part067",
+        "size": 750000,
+        "sha": "28687ae6d28b1aacad3b6b764bf3d5f17afa610d"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part068",
+        "size": 750000,
+        "sha": "9aff40985883c25b91fb85c93457b08fea46a55d"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part069",
+        "size": 750000,
+        "sha": "c2849316607db087383261b649d56e52c86817a1"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part070",
+        "size": 750000,
+        "sha": "bdc4e762725d9378edcd85594b7174933301a5f3"
+      },
+      {
+        "path": "art-approved/weapons/male-daggers12-13-71-74-four-torsos-ew-v2/parts/archive.part071",
+        "size": 718967,
+        "sha": "76e98ba26176ca1b590401edced3e455bf0e8a86"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/MANIFEST.json",
+        "size": 4148,
+        "sha": "8cf1ebaaa4555453cd81cd3152fc5fd902c11fd8"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part000",
+        "size": 750000,
+        "sha": "97d472a63b136098d33b09033461fbe507923100"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part001",
+        "size": 750000,
+        "sha": "786206118baf2216a4d99675a5c7f5a8968573d0"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part002",
+        "size": 750000,
+        "sha": "86f90ef1c70de1501121a1a8997f16d24986f515"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part003",
+        "size": 750000,
+        "sha": "cb5f543740d80111c48318a449886b2c2895f9cc"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part004",
+        "size": 750000,
+        "sha": "0052696d9dd4063b0316d92cb2e1b7f8f6f471bf"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part005",
+        "size": 750000,
+        "sha": "6ffb389b7fa48c67eb1d10226333dfb715c199b2"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part006",
+        "size": 750000,
+        "sha": "6c6d32fa3eba51cc085107e5300e880e68048d97"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part007",
+        "size": 750000,
+        "sha": "6e66ac9ab3408456ab958801d9a9ee5b632962cb"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part008",
+        "size": 750000,
+        "sha": "ec5b5998b81ee6d0643df9c7e42e8a97bdc9153a"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part009",
+        "size": 750000,
+        "sha": "bfeefb46c42c8c7c26a37353d631e3593b7abe6d"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part010",
+        "size": 750000,
+        "sha": "a0626307f48be9947f29a4d1085c6c8ae93523f8"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part011",
+        "size": 750000,
+        "sha": "5c78dae4f1ea4179fd7e87c1b8bafe9bff8001d6"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part012",
+        "size": 750000,
+        "sha": "48a2c580424044047342dd7678d6fdbf622bbb6d"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part013",
+        "size": 750000,
+        "sha": "e28c0a4e9c9885d1be430e854c481faafd033a30"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part014",
+        "size": 750000,
+        "sha": "b24b10c9726cfefb6c559fd9475235289dc25d58"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part015",
+        "size": 750000,
+        "sha": "c2073d4e32267c50bb809afa19c1ea5959e1d2d6"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part016",
+        "size": 750000,
+        "sha": "e054ca1f2ca3ff3c9342f497ca4bdca0d35ebce2"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part017",
+        "size": 750000,
+        "sha": "610c6a425e089781bc1eca80c3d2f986e869555a"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part018",
+        "size": 750000,
+        "sha": "9ae79cc644cd0facc61594b2ca1327f81b55ddb3"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part019",
+        "size": 750000,
+        "sha": "322c989f6f0351dfbabbf36420ee5a047896d071"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part020",
+        "size": 750000,
+        "sha": "e2d588c4f70b2915eee153496d68711458ef3444"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part021",
+        "size": 750000,
+        "sha": "738d3a1ec040ea51b630be50ca61f7ca5ce6f24a"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part022",
+        "size": 750000,
+        "sha": "e7d45dcaadad15adfaa5c753b0d347c1fb780fd5"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part023",
+        "size": 750000,
+        "sha": "b66432345e9f76543ca791f6025ad729bc3b67b1"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part024",
+        "size": 750000,
+        "sha": "b1a7420cc9fcdbed045c0eefcf80089f7aa8f914"
+      },
+      {
+        "path": "art-approved/weapons/male1-68-four-torsos-ew/parts/archive.part025",
+        "size": 202344,
+        "sha": "27ec87debef258cbfbd1b6033ca410ac33784016"
+      }
+    ],
+    "verificationBypassed": false,
+    "scope": "The partially materialized checkout lacks original mandatory exporter sources. The listed 105 files include the weapon-layer index and are the next known required packages, not a guarantee that all later build inputs are present. This run does not validate the complete client build or establish a code regression.",
+    "nextAction": "Restore original sources from the referenced commit in a complete checkout, then run npm test and npm run build:client without weakening checks. Resolve CI failures before integration."
+  }
+}
