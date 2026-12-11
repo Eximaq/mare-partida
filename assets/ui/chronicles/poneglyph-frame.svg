@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="640" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d5bb83" stop-opacity=".7"/>
+      <stop offset=".5" stop-color="#8e7445" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#c4a36a" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#efe6d3" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#efe6d3" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="638" height="638" rx="12" stroke="url(#rim)" vector-effect="non-scaling-stroke"/>
+  <rect x="5" y="5" width="630" height="630" rx="9" stroke="#efe6d3" stroke-opacity=".04" vector-effect="non-scaling-stroke"/>
+  <path d="M14 2H626" stroke="url(#light)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  <path d="M18 31V18H38M602 18H622V31M18 609V622H38M602 622H622V609" stroke="#c4a36a" stroke-opacity=".3" vector-effect="non-scaling-stroke"/>
+</svg>

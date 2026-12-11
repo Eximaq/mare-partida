@@ -254,6 +254,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Secondary class targeting keeps the verified main's live resources,
+ // pending actions, encounter identities and reward receipts intact.
+ if(b.rulesHash==='60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b'){b.rulesHash=rulesHash;return;}
  // Persistent PvP selection preserves the already published live simulation.
  if(b.rulesHash==='0e82b0547b4581f8b582a3b708b724643bca8ed544f927877df19a14f377e3ce'){b.rulesHash=rulesHash;return;}
  // Exact current main and the published manual-duel branch keep their live
@@ -549,10 +552,13 @@ function skill(b,index,c){
  if(b.pending||(b.actionLockUntil||0)>(c.now??0)||b.fruit?.effects.genie||b.fruit?.effects.jikiCharge||b.fruit?.transformed||!s||!b.area||b.hp<=0||c.hero.talentControl?.remaining>0||b.skillJob||b.cooldowns[index]>0||b.energy<cost)return false;
  const ally=(c.allies||[]).filter(a=>a.b.hp>0&&a.b.hp<a.stats.maxHP&&distance(c.hero,a.hero)<=180&&c.nav.projectileClear(c.hero,a.hero)).sort((a,z)=>a.b.hp/a.stats.maxHP-z.b.hp/z.stats.maxHP)[0];
  if(s.type==='heal'&&!ally&&b.hp>=stats.maxHP&&!(U.selected(g)==='eternalBlessing'&&(b.talents?.combatRemaining>0||m))||s.type==='blessing'&&b.blessing>0)return false;
- if(!self&&(!m||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m)))return false;
+ const freeArea=!c.automatic&&index===1&&s.type==='area'&&!m;
+ if(freeArea&&(!Number.isFinite(c.hero.x)||!Number.isFinite(c.hero.y)))return false;
+ if(!self&&!freeArea&&(!m||distance(c.hero,m)>Policy.classSkillRange(s,index,stats.range)||!c.nav.projectileClear(c.hero,m)))return false;
+ const areaOrigin=freeArea?{x:c.hero.x,y:c.hero.y}:null;
  resetBasicCadence(b);b.energy-=cost;b.cooldowns[index]=attributes.classCooldown(s,stats,c.factionId);
  const duration=Math.max(.2,1/stats.speed);if(m&&!self)face(c.hero,m);c.hero.moving=0;
- b.actionLockUntil=(c.now??0)+duration*1000;b.skillJob={index,targetId:m?.id??null,remaining:duration*.5,wear:self&&!(c.classId==='healer'&&!classBalance.isPvp(c)&&s.type==='heal'&&m)?null:startWear(c)};b.skillJob.attackSeq=event(b,'skill',{index,duration,id:m?.id,startedAt:c.now??0,direction:c.hero.direction});return true;
+ b.actionLockUntil=(c.now??0)+duration*1000;b.skillJob={index,targetId:m?.id??null,...(areaOrigin?{areaOrigin}:{}),remaining:duration*.5,wear:self&&!(c.classId==='healer'&&!classBalance.isPvp(c)&&s.type==='heal'&&m)?null:startWear(c)};b.skillJob.attackSeq=event(b,'skill',{index,duration,id:m?.id,...(areaOrigin?areaOrigin:{}),startedAt:c.now??0,direction:c.hero.direction});return true;
 }
 function autoSkill(b,c,g,m){
  const f=fruits.state(b,c),e=f.effects,rt=fruits.decode(f.advanced),time=c.now/1000,jobs=[...(rt?.jobs||[]),...(rt?.expansion?.jobs||[]),...(rt?.rankS?.jobs||[])],active={};
@@ -564,7 +570,7 @@ function autoSkill(b,c,g,m){
  const allies=(c.allies||[]).filter(a=>a.b.hp>0).map(a=>({x:a.hero.x,y:a.hero.y,hp:a.b.hp,maxHP:a.stats.maxHP,alive:true}));
  active.holyShield=(b.talents?.ultimate?.holyHP||0)>0;
  const state={hp:b.hp,maxHP:c.stats.maxHP,hero:c.hero,target:m,enemies:b.mobs,allies,active,controlled:c.hero.talentControl?.remaining>0,healThreshold:c.preferences?.healThreshold,foodAvailable:b.mobs.some(v=>!v.alive&&!v.fruitConsumed&&v.corpseUntil>c.now),clear:(a,z)=>c.nav.projectileClear(a,z)};
- const candidates=catalog.classes[c.classId].skills.map((_,index)=>classSkill(c.classId,index,c)).map((s,index)=>({source:'class',index,meta:{shape:s.type==='area'?'circle':null,radius:125,minTargets:s.type==='area'&&!classBalance.isPvp(c)?2:1,hybrid:s.type==='heal'&&U.selected(g)==='eternalBlessing',kind:s.type==='heal'?'heal':s.type==='guard'?'protection':s.type==='blessing'?'buff':'damage',range:c.stats.range,active:['guard','blessing'].includes(s.type)?'classProtection':null},ready:b.cooldowns[index]<=0&&b.energy>=(U.selected(g)==='archmage'?0:(s.cost||0)*(1-(c.stats.energyEfficiency||0)))}));
+ const candidates=catalog.classes[c.classId].skills.map((_,index)=>classSkill(c.classId,index,c)).map((s,index)=>({source:'class',index,meta:Policy.classMeta(s,index,c.stats.range,{pvp:classBalance.isPvp(c),hybrid:s.type==='heal'&&U.selected(g)==='eternalBlessing'}),ready:b.cooldowns[index]<=0&&b.energy>=(U.selected(g)==='archmage'?0:(s.cost||0)*(1-(c.stats.energyEfficiency||0)))}));
  state.active.classProtection=b.guard>0||b.blessing>0;
  for(const s of fruits.A.activeSkills(f.id)){const cd=fruits.R.has(f.id)?fruits.R.cooldownKey(f.id,s.key,rt,time):fruits.A.cooldownKey(f.id,s.key),meta=Policy.fruitMeta(f.id,s.key);if(f.id==='akuma_ope_ope'&&s.key==='1'&&active.room)Object.assign(meta,{kind:'damage',active:null});const current=fruits.R.has(f.id)?fruits.R.skill(f.id,s.key,rt,time):s,free=f.id===globalThis.MareRankC.rules.mato.id&&s.key==='1'&&globalThis.MareRankC.marked(m,c.now)&&m?.matoCharges>0;candidates.push({source:'fruit',key:s.key,meta,ready:(free||(f.cooldowns[cd]||0)<=c.now)&&b.energy>=(free?0:current?.cost||0)});}
  const choices=Policy.choose(candidates,state);
@@ -676,7 +682,8 @@ function step(b,c){
   if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))secondaryProjectile(m,other,offensiveDamage*.5);
  }
  function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null,attackSeq,skillIndex){
-  if(!live(m)||b.hp<=0||distance(hero,m)>stats.range+(area?125:1+classBalance.impactTolerance(c))||!clear(hero,m))return;
+  const range=basic?stats.range:Policy.classSkillRange(classSkill(classId,skillIndex,c),skillIndex,stats.range);
+  if(!live(m)||b.hp<=0||distance(hero,m)>range+(area?125:1+classBalance.impactTolerance(c))||!clear(hero,m))return;
   H.touch(hakiGame(b),b.hakiRuntime);stats=combatStats(b,c,rt);if(b.hakiRuntime.active==='observation')b.hakiRuntime.eyeFX=.25;
   const visual={attackSeq,skillIndex,source:basic?'basic':'class'},attackStats=classBalance.classAttackStats(stats,c,b);
   if((damageType==='physical'||classBalance.isPvp(c))&&!globalThis.MareRankC.marked(m,now)&&rng()>=characters.hitChance(stats.accuracy,m.evasion)){event(b,'miss',{id:m.id,at:now,...visual});return;}
@@ -811,7 +818,10 @@ function step(b,c){
    // wind-up: interrupted healing/shielding must not display a false effect.
    if(selfEffect&&typeof c.shared?.actorId==='string')event(b,'skillEffect',{at:now,id:c.shared.actorId,attackSeq:job.attackSeq,skillIndex:job.index,source:'class'});
    if(s.type==='strike')hit(t,s.multiplier,s.damageType||type,now,false,0,false,job.wear,job.attackSeq,job.index);
-   if(s.type==='area'&&live(t))for(const other of b.mobs.filter(live))if(distance(t,other)<125)hit(other,s.multiplier||1.55,s.damageType||type,now,true,s.element==='lightning'?4.5:0,false,job.wear,job.attackSeq,job.index);
+   const areaCenter=live(t)?t:job.areaOrigin;
+   if(s.type==='area'&&job.index===1&&job.areaOrigin&&Number.isFinite(job.areaOrigin.x)&&Number.isFinite(job.areaOrigin.y))
+    event(b,'skillEffect',{at:now,id:c.shared?.actorId||'hero',attackSeq:job.attackSeq,skillIndex:job.index,source:'class',x:job.areaOrigin.x,y:job.areaOrigin.y});
+   if(s.type==='area'&&areaCenter)for(const other of b.mobs.filter(live))if(distance(areaCenter,other)<125)hit(other,s.multiplier||1.55,s.damageType||type,now,true,s.element==='lightning'?4.5:0,false,job.wear,job.attackSeq,job.index);
    if(s.type==='taunt'){b.guard=Math.max(b.guard,4);for(const other of b.mobs.filter(live))if(distance(hero,other)<=stats.range+125&&clear(hero,other)){
     if(c.shared){
      other.partyTaunt={targetId:c.shared.actorId,priorId:other.partyTaunt?.priorId??other.partyTargetId,until:now+5000};

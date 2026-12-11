@@ -2075,7 +2075,8 @@
     if(ryuSkillActive()||wolfSkillActive()||ushiSkillActive()||nekoSkillActive()||!commit&&basicAttackPose())return false;
     if(isNekoForm()||isUshiForm()||isWolfForm()||isRyuForm())faceCombatTarget(m||world.hero);
     let s=getDerived();
-    if(scene!=='hunt'||!m||!m.alive||world.hero.talentControl?.remaining>0||session.respawn>0||distance(world.hero,m)>s.range+(area?125:1)||!combatLine(world.hero,m))return false;
+    const range=MareCombatPolicy.classSkillRange(skill,classes[game.classId].skills.indexOf(skill),s.range);
+    if(scene!=='hunt'||!m||!m.alive||world.hero.talentControl?.remaining>0||session.respawn>0||distance(world.hero,m)>range+(area?125:1)||!combatLine(world.hero,m))return false;
     const controller=classCombatController();
     if(controller&&!commit){
       if(controller.locked()||!skill&&world.time<(session.nextBasicAt??0))return false;
@@ -2157,12 +2158,13 @@
     const controller=classCombatController();if(controller?.locked()||game.classId==='brawler'&&i===0&&basicAttackPose())return false;
     const skill=classes[game.classId].skills[i];if(!skill)return false;
     const balanceContext={classId:game.classId,level:game.level,combatMode:'pve'},tunedSkill=MareCombatBalance.classSkill(skill,balanceContext);
-    const m=world.target?.alive?world.target:chooseTarget(),d=getDerived();
+    const freeArea=manual&&i===1&&skill.type==='area',m=world.target?.alive?world.target:freeArea?null:chooseTarget(),d=getDerived();
     const self=['guard','heal','blessing'].includes(skill.type);
     const energyCost=MareUltimates.selected(game)==='archmage'?0:skill.cost*(1-d.energyEfficiency);
     if(session.cooldowns[i]>0||game.energy<energyCost){if(manual)toast('Habilidade indisponível: cooldown ou energia.');return false;}
     if((skill.type==='heal'&&game.hp>=d.maxHP&&!(MareUltimates.selected(game)==='eternalBlessing'&&(session.talents.combatRemaining>0||world.target?.alive)))||(skill.type==='blessing'&&session.blessing>0)){if(manual)toast('Você já está com vida cheia ou proteção ativa.');return false;}
-    if(!self&&(!m||distance(world.hero,m)>d.range||!combatLine(world.hero,m))){if(manual)toast('Não há alvo ao alcance.');return false;}
+    if(!self&&!(freeArea&&!m)&&(!m||distance(world.hero,m)>MareCombatPolicy.classSkillRange(skill,i,d.range)||!combatLine(world.hero,m))){if(manual)toast('Não há alvo ao alcance.');return false;}
+    const areaOrigin=freeArea&&!m?{x:world.hero.x,y:world.hero.y}:null;
     const restorativeStrike=game.classId==='healer'&&skill.type==='heal'&&m;
     const wear=!self||restorativeStrike?captureWear():null;
     const impact=()=>{
@@ -2180,18 +2182,19 @@
         const effect=classSkillEffect(skill);if(effect)emitCombatVfx(effect,world.hero);
       }
       if(skill.type==='area'){
-        for(const other of livingMobs().filter(other=>distance(m,other)<125))heroAttack(other,tunedSkill.multiplier||1.55,skill,true,true,wear);
-        const effect=classSkillEffect(skill);if(effect)emitCombatVfx(effect,game.classId==='rogue'?world.hero:m);
+        const center=m||areaOrigin;
+        for(const other of livingMobs().filter(other=>distance(center,other)<125))heroAttack(other,tunedSkill.multiplier||1.55,skill,true,true,wear);
+        const effect=classSkillEffect(skill);if(effect)emitCombatVfx(effect,game.classId==='rogue'?world.hero:center);
       }
     };
     let visualClock=controller;
     if(controller){
       const action=classCombat.basicAction(game,world.hero);
-      if(!self)faceCombatTarget(m);
+      if(!self&&m)faceCombatTarget(m);
       if(!controller.play(action,{direction:world.hero.direction,onImpact:impact}))return false;
       world.hero.walking=0;
     }else if(!self||skill.type==='heal'){
-      if(!self)faceCombatTarget(m);
+      if(!self&&m)faceCombatTarget(m);
       const clock=MareCombatAnimation.create({attack:{frames:4,fps:8,impact_frame:2,loop:false}});
       clock.play('attack',{direction:skill.element==='lightning'?'south':world.hero.direction,onImpact:impact});
       session.basicAttack={clock,identity:basicAttackIdentity(),area:game.area};
@@ -2222,7 +2225,7 @@
     active.revolution=session.kobuFlags?.some(f=>f.kind==='revolution'&&f.until>Date.now());active.deposition=session.kobuFlags?.some(f=>f.kind==='deposition'&&f.until>Date.now());
     const state={hero:world.hero,target:world.target,enemies:livingMobs(),hp:game.hp,maxHP:stats.maxHP,active,allies:[],controlled:MareRankC.controlled(world.hero,now),healThreshold:game.preferences?.healThreshold,foodAvailable:world.corpses.some(c=>c.instance===game.area),clear:combatLine};
     const blocked=MareCombatPolicy.classBlocked({transformed:!!game.zoanTransformed,genie:hoyaActive(),charging:!!session.jikiCharge,controlled:world.hero.talentControl?.remaining>0});
-    const candidates=classes[game.classId].skills.map((s,index)=>({source:'class',index,meta:{shape:s.type==='area'?'circle':null,radius:125,minTargets:s.type==='area'?2:1,hybrid:s.type==='heal'&&MareUltimates.selected(game)==='eternalBlessing',kind:s.type==='heal'?'heal':s.type==='guard'?'protection':s.type==='blessing'?'buff':'damage',range:stats.range,active:['guard','blessing'].includes(s.type)?'classProtection':null},ready:!blocked&&session.cooldowns[index]<=0&&game.energy>=(MareUltimates.selected(game)==='archmage'?0:(s.cost||0)*(1-(stats.energyEfficiency||0)))}));
+    const candidates=classes[game.classId].skills.map((s,index)=>({source:'class',index,meta:MareCombatPolicy.classMeta(s,index,stats.range,{hybrid:s.type==='heal'&&MareUltimates.selected(game)==='eternalBlessing'}),ready:!blocked&&session.cooldowns[index]<=0&&game.energy>=(MareUltimates.selected(game)==='archmage'?0:(s.cost||0)*(1-(stats.energyEfficiency||0)))}));
     for(const s of MareAkuma.activeSkills(id)){if(MareAkuma.isZoan(MareAkuma.byId(id))&&!game.zoanTransformed)continue;const meta=MareCombatPolicy.fruitMeta(id,s.key),cd=MareRankA.has(id)?MareRankA.cooldownKey(id,s.key,rt,now):MareAkuma.cooldownKey(id,s.key);if(id==='akuma_ope_ope'&&s.key==='1'&&active.room)Object.assign(meta,{kind:'damage',active:null});const current=MareRankA.has(id)?MareRankA.skill(id,s.key,rt,now):s,free=id===MareRankC.rules.mato.id&&s.key==='1'&&MareRankC.marked(world.target,Date.now())&&world.target?.matoCharges>0;candidates.push({source:'fruit',key:s.key,meta,ready:world.time>=(session.autoSkillRejected?.[id+':'+s.key]||0)&&(free||Date.now()>=(game.fruitCooldowns?.[cd]||0))&&game.energy>=(free?0:current?.cost||0)});}
     for(const candidate of MareCombatPolicy.choose(candidates,state)){
       if(candidate.source==='class'){if(useSkill(candidate.index))return true;}
@@ -2822,6 +2825,7 @@
       if(active)presentOnlineSwing(active,world.mobs.find(m=>m.id===active.id),epoch,
         active.type==='skill'?classes[game.classId].skills[active.index]:null);
       session.onlineImpacts=null;
+      session.freeClassAreaCasts=null;
       onlineBattleSeq=b.seq;
     }
     const events=presentationEvents.filter(e=>e.seq>onlineBattleSeq);
@@ -2834,7 +2838,7 @@
       if(e.type==='kill'&&b.dungeon)toast('Vitória! Aproxime-se do baú para receber.','good');
       if(e.type==='kill'&&b.prison)toast('Andar Concluído · '+b.prison.floor,'good');
       if(e.type==='dodge'){session.haki.eyeFX=.35;session.haki.dodgeFX=.35;spawnVisual(world.hero.x,world.hero.y-46,'ESQUIVA','#b8a8ef',13);}
-      if(['damage','miss','projectile'].includes(e.type)&&m){
+      if(['damage','miss','projectile'].includes(e.type)&&m||isFreeClassAreaEffect(e)){
         if(!session.onlineImpacts?.schedule(e,world.time))presentOnlineImpact(e,m);
       }
       if(e.type==='talent'){world.fx.push({x:m?.x??world.hero.x,y:m?.y??world.hero.y,ring:1,life:.5,max:.5,color:'#e5c47f'});}
@@ -2863,7 +2867,17 @@
     if(!presentOnlineSwing(event,target,visualEpoch,skill))return;
     (session.onlineImpacts??=MareOnlineGameUI.createImpactTimeline()).remember(event.seq,visualEpoch,world.time);
   }
+  function isFreeClassAreaEffect(event){
+    return event.type==='skillEffect'&&event.source==='class'&&event.skillIndex===1&&classes[game.classId].skills[1]?.type==='area'&&
+      Number.isInteger(event.attackSeq)&&Number.isFinite(event.x)&&Number.isFinite(event.y);
+  }
   function presentOnlineImpact(event,target){
+    if(event.type==='skillEffect'){
+      if(!isFreeClassAreaEffect(event))return;
+      const casts=session.freeClassAreaCasts??=new Set();if(casts.has(event.attackSeq))return;
+      casts.add(event.attackSeq);if(casts.size>32)casts.delete(casts.values().next().value);
+      emitCombatVfx(classSkillEffect(classes[game.classId].skills[1]),{...world.hero,x:event.x,y:event.y},{source:'class'});return;
+    }
     if(event.type==='projectile'){
       const kind=MareOnlineGameUI.onlineKind(event,game.classId);
       if(!MareCombatVfx.data.flightEnds[kind])return;
@@ -2884,6 +2898,7 @@
       projectile.onlineOutcome='damage';projectile.outcomeEvent=event;return;
     }
     showOnlineDamage(event,target);
+    if(event.source==='class'&&session.freeClassAreaCasts?.has(event.attackSeq))return;
     if(event.source==='basic'&&!game.zoanTransformed){
       const kind=MareCombatVfx.classify({source:'class',classId:game.classId});
       if(!MareCombatVfx.data.flightEnds[kind])emitCombatVfx(kind,target,{source:'class'});
@@ -2970,7 +2985,7 @@
     const impacts=session.onlineImpacts?.take(world.time)||[];
     for(const event of impacts){
       const target=world.mobs.find(m=>m.id===event.id);
-      if(target)presentOnlineImpact(event,target);
+      if(target||isFreeClassAreaEffect(event))presentOnlineImpact(event,target);
     }
     if(impacts.length)updateTargetHealth(world.target);
     stepCombatVfx(dt);
@@ -3800,7 +3815,7 @@
     const def=itemDefs[key],cosmetic=def?.kind==='visual-completo',label=name||potion?.name||def?.name||'Item';
     const hd=cosmetic?def.icon_path:window.MareItemArt?.path?.(key,potion||def);
     // Missing or stale registries must never restore retired item images or slot animations.
-    if(typeof hd==='string'&&(cosmetic||hd.startsWith('assets/ui/items-approved/')))return `<img class="item-icon item-icon-hd" src="${escapeHTML(hd)}" alt="${escapeHTML(label)}" draggable="false" decoding="async"${animatedSlot?' loading="lazy"':''}>`;
+    if(typeof hd==='string'&&(cosmetic||window.MareItemArt?.isApprovedPath?.(hd)))return `<img class="item-icon item-icon-hd" src="${escapeHTML(hd)}" alt="${escapeHTML(label)}" draggable="false" decoding="async"${animatedSlot?' loading="lazy"':''}>`;
     return `<svg class="item-icon" viewBox="0 0 64 64" role="img" aria-label="${escapeHTML(label+' · Imagem indisponível')}"><path d="M32 12 52 32 32 52 12 32Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
   }
   function drawCharacterStatusPreview(){
@@ -5891,8 +5906,8 @@
         const previousPlayer=previous.get(p.id),old=previousPlayer&&(previousPlayer.hp>0)===(p.hp>0)?previousPlayer:null,gait=old?.gait||{};
         const attackTimeline=instance&&Array.isArray(p.attackPoses)?old?.attackTimeline||MareOnlineGameUI.createPeerAttackPresentation():null;
         attackTimeline?.update(p.attackPoses,p.world.serverNow,received,p.impacts);
-        const duelShots=snapshot===duel?old?.duelShots||globalThis.MareDuelPeerCombat?.create():null;
-        duelShots?.update(p,received);
+        const duelShots=instance?old?.duelShots||globalThis.MareDuelPeerCombat?.create():null;
+        duelShots?.update(snapshot===duel?p:{...p,combatEvents:(p.impacts||[]).filter(e=>e.type==='skillEffect'),projectiles:[]},received);
         const fruitPresentation=instance?old?.fruitPresentation||MareOnlineGameUI.createPeerFruitPresentation():null;
         fruitPresentation?.update(p.hp>0?p.fruitVisual:null,p.world.serverNow,received);
         const presentation=old?.presentation||MareOnlineGameUI.createWorldPresentation({walk:true,route:(from,to)=>navigator().path(from,to)});presentation.update(p.world,received);
@@ -5972,7 +5987,7 @@
     targets.set(ONLINE_GAME.data.character.id,world.hero);return targets;
   }
   function drawDuelPeerEffects(peers,layer){
-    if(!isDuelCombat())return;
+    if(!peers.some(p=>p.duelShots))return;
     const targets=duelPeerTargets(peers);
     for(const peer of peers)peer.duelShots?.drawEffects(ctx,peer,peer.attackTimeline?.serverTime(performance.now()),targets,{
       layer,drawClassSkillArt,targetPoint:combatChest,actorHeight:combatVisualHeight,

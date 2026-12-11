@@ -7,9 +7,7 @@
   const rules=()=>root.MareChroniclesRules||{};
   const terminal=new Set(['won','lost','abandoned']);
   const errors={
-    chronicles_party_required:'Este nível exige uma Party de 2 a 4 participantes.',
-    chronicles_party_size:'A Party precisa ter de 2 a 4 participantes.',
-    chronicles_level_required:'Seu nível ainda não permite este desafio solo.',
+    chronicles_party_size:'O desafio aceita de 1 a 4 participantes.',
     chronicles_poneglyph_required:'Cada participante precisa de 1 Poneglyph desbloqueado desta região.',
     chronicles_member_unavailable:'Todos os participantes devem estar conectados, vivos e disponíveis para o desafio.',
     chronicles_leader_required:'O líder da Party deve preparar e iniciar o desafio.',
@@ -49,9 +47,8 @@
       if(members.length>policy.maxPlayers)reason='A Party pode ter até '+policy.maxPlayers+' participantes.';
       else if(members.some(m=>!m.connected))reason='Aguardando a conexão de todos os participantes.';
       else if(members.some(m=>!m.hasPoneglyph))reason='Sem Poneglyph desta região: '+members.filter(m=>!m.hasPoneglyph).map(m=>m.name).join(', ')+'.';
-      else if(members.length===1&&Number(members[0].level)<Number(guardian.level)+policy.soloLevelAdvantage)reason='Solo requer Nv. '+(Number(guardian.level)+policy.soloLevelAdvantage)+'. Reúna uma Party de 2 a '+policy.maxPlayers+'.';
       else if(!members.length)reason='Aguardando os participantes.';
-      else if(members.some(m=>!m.ready))reason='Aguardando a prontidão da Party.';
+      else if(members.some(m=>!m.ready))reason=members.length===1?'Confirme sua prontidão para iniciar.':'Aguardando a prontidão da Party.';
     }
     const canStart=!!(connected&&status==='preparing'&&!reason&&encounter?.leaderId===state.id&&encounter?.nonce);
     const canReady=!!(connected&&status==='preparing'&&self&&self.connected&&(self.hasPoneglyph||self.ready)&&encounter?.nonce);
@@ -62,7 +59,7 @@
   }
   function icon(def,name,size=32){const path=root.MareItemArt?.path(def);return path?`<img src="${E(path)}" alt="" width="${size}" height="${size}" decoding="async">`:`<span class="chronicles-item-placeholder" aria-hidden="true"></span>`;}
   function help(id='chroniclesHelp'){
-    return `<button type="button" class="hud-help-trigger" data-hud-help="${id}" aria-label="Regras das Crônicas" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="${id}" data-hud-help-title="Crônicas do Século Perdido"><p>1 Poneglyph por participante é consumido quando a arena começa. Abrir o desafio e confirmar prontidão não consome itens.</p><p>Derrota ou abandono após o início não devolve o Poneglyph. Reconectar retoma a mesma instância.</p><p>Poções têm recarga de 15s neste evento. Recompensas individuais exigem participação em combate; cura e suporte também contam.</p><p>Com o tempo, o guardião intensifica os ataques; acompanhe o aviso na arena.</p></template>`;
+    return `<button type="button" class="hud-help-trigger" data-hud-help="${id}" aria-label="Regras das Crônicas" aria-haspopup="dialog" aria-controls="hudContextHelp" aria-expanded="false"><span aria-hidden="true">?</span></button><template id="${id}" data-hud-help-title="Crônicas do Século Perdido"><p>Entre solo ou em uma Party de até 4 participantes. O nível do guardião indica a dificuldade do desafio.</p><p>1 Poneglyph por participante é consumido quando a arena começa. Abrir o desafio e confirmar prontidão não consome itens.</p><p>Derrota ou abandono após o início não devolve o Poneglyph. Reconectar retoma a mesma instância.</p><p>Poções têm recarga de 15s neste evento. Recompensas individuais exigem participação em combate; cura e suporte também contam.</p><p>Com o tempo, o guardião intensifica os ataques; acompanhe o aviso na arena.</p></template>`;
   }
   function partyList(m){
     const preparing=m.status==='preparing';
@@ -79,7 +76,7 @@
     const header=`<header class="event-header"><div><small>${ended?'CRÔNICAS DO SÉCULO PERDIDO':'SANTUÁRIO DOS PONEGLYPHS'}</small><h2 id="chroniclesTitle">${title}</h2></div><div class="event-header-tools">${help()}${close}</div></header>`;
     if(!m.guardian)return header+`<p class="chronicles-message" role="status">${E(message||m.reason||'Carregando desafio…')}</p>`;
     const face=`<canvas class="chronicles-portrait" width="144" height="164" data-chronicles-portrait="${E(g.id)}" role="img" aria-label="${E(g.name)}"></canvas>`;
-    const heading=`<section class="chronicles-guardian">${face}<div><span class="chronicles-level">NV. ${Number(g.level)}${g.difficulty?' · DIFICULDADE '+E(g.difficulty.toLocaleUpperCase('pt-BR')):''}</span><h3>${E(g.name)}</h3><p>${ended?'Santuário dos Poneglyphs':active?'Encontro em andamento':'Desafio de Party · Até '+m.policy.maxPlayers+' participantes'}</p>${!ended&&!active?`<small>Solo a partir do Nv. ${Number(g.level)+m.policy.soloLevelAdvantage}</small>`:''}</div>${ended?`<time class="chronicles-duration" aria-label="Duração">${duration(m.elapsed)}</time>`:''}</section>`;
+    const heading=`<section class="chronicles-guardian">${face}<div><span class="chronicles-level">NV. ${Number(g.level)}${g.difficulty?' · DIFICULDADE '+E(g.difficulty.toLocaleUpperCase('pt-BR')):''}</span><h3>${E(g.name)}</h3><p>${ended?'Santuário dos Poneglyphs':active?'Encontro em andamento':m.members.length===1?'Desafio solo':'Party · '+m.members.length+' participantes'}</p></div>${ended?`<time class="chronicles-duration" aria-label="Duração">${duration(m.elapsed)}</time>`:''}</section>`;
     let content='';
     if(ended){
       const r=m.rewards||{},drops=Array.isArray(r.drops)?r.drops:[];
@@ -88,13 +85,13 @@
     }else if(active){
       content=partyList(m)+`<p class="chronicles-consumption">Instância em andamento · Poções: 15s</p>${confirmLeave?'<p class="chronicles-message" role="alert">Abandonar encerra sua participação e não devolve o Poneglyph.</p>':''}<footer class="chronicles-actions"><button type="button" class="op-action secondary" data-chronicles-close>Continuar batalha</button><button type="button" class="op-action danger" ${confirmLeave?'data-chronicles-op="leave"':'data-chronicles-confirm-leave'} ${m.canLeave?'':'disabled'}>${confirmLeave?'Confirmar abandono':'Abandonar'}</button></footer>`;
     }else{
-      content=rewardPreview(m)+partyList(m)+`<p class="chronicles-consumption">${icon(g.poneglyphDef,'Poneglyph',24)}<span><b>1 Poneglyph por participante</b><small>Consumido apenas ao iniciar a arena.</small></span></p><p class="chronicles-message" role="status">${E(message||m.reason||(m.isLeader?'Todos prontos. O líder pode iniciar.':'Aguardando o líder iniciar.'))}</p><footer class="chronicles-actions"><button type="button" class="op-action secondary" data-chronicles-op="ready" data-ready="${!m.self?.ready}" ${m.canReady?'':'disabled'}>${m.self?.ready?'Cancelar prontidão':'Estou pronto'}</button>${m.isLeader?`<button type="button" class="op-action primary" data-chronicles-op="start" ${m.canStart?'':'disabled'}>Iniciar desafio</button>`:''}<button type="button" class="chronicles-cancel" data-chronicles-op="leave" ${m.canLeave?'':'disabled'}>Sair da preparação</button></footer>`;
+      content=rewardPreview(m)+partyList(m)+`<p class="chronicles-consumption">${icon(g.poneglyphDef,'Poneglyph',24)}<span><b>1 Poneglyph por participante</b><small>Consumido apenas ao iniciar a arena.</small></span></p><p class="chronicles-message" role="status">${E(message||m.reason||(m.isLeader?(m.members.length===1?'Tudo pronto. Você pode iniciar.':'Todos prontos. Você pode iniciar.'):'Aguardando o líder iniciar.'))}</p><footer class="chronicles-actions"><button type="button" class="op-action secondary" data-chronicles-op="ready" data-ready="${!m.self?.ready}" ${m.canReady?'':'disabled'}>${m.self?.ready?'Cancelar prontidão':'Estou pronto'}</button>${m.isLeader?`<button type="button" class="op-action primary" data-chronicles-op="start" ${m.canStart?'':'disabled'}>Iniciar desafio</button>`:''}<button type="button" class="chronicles-cancel" data-chronicles-op="leave" ${m.canLeave?'':'disabled'}>Sair da preparação</button></footer>`;
     }
     return header+heading+content+(message&&ended?`<p class="chronicles-message" role="status">${E(message)}</p>`:'');
   }
   function itemDetail({item,def,icon:providedIcon='',available=false}){
     const guardian=rules().getGuardian?.(def.guardianId),stone=def.kind==='poneglyph';
-    return `<div class="op-detail-wrap chronicles-item-detail"><div class="op-detail-head"><div class="op-detail-icon rarity-legendary">${providedIcon||icon(item.def??def.id,def.name,64)}</div><div><h3>${E(def.name)}</h3><small>Lendário · ${stone?'Consumível':'Material exclusivo'} · Quantidade: ${Number(item.qty)||1}</small></div></div><div class="op-detail-box"><p>${E(def.description||(stone?'Abre um desafio no Santuário dos Poneglyphs.':'Material exclusivo do guardião regional.'))}</p>${guardian?`<p>${E(guardian.name)} · Nv. ${guardian.level}</p>${stone?`<small>Solo: Nv. ${guardian.level+rules().policy.soloLevelAdvantage} · Party: ${rules().policy.minParty}–${rules().policy.maxPlayers} participantes</small>`:''}`:''}</div><p class="chronicles-item-meta">Negociável · Empilhável até 9.999</p>${stone?`<button type="button" class="op-action primary" data-chronicles-challenge="${E(def.guardianId)}" ${available&&!item.locked?'':'disabled'}>Desafiar Guardião</button>${!available?'<small>Conecte-se ao modo online para desafiar o guardião.</small>':''}<small>1 Poneglyph por participante, consumido ao iniciar.</small>`:''}<button type="button" class="op-action secondary" data-inv-lock="${E(item.id)}">${item.locked?'Desbloquear':'Bloquear'}</button></div>`;
+    return `<div class="op-detail-wrap chronicles-item-detail"><div class="op-detail-head"><div class="op-detail-icon rarity-legendary">${providedIcon||icon(item.def??def.id,def.name,64)}</div><div><h3>${E(def.name)}</h3><small>Lendário · ${stone?'Consumível':'Material exclusivo'} · Quantidade: ${Number(item.qty)||1}</small></div></div><div class="op-detail-box"><p>${E(def.description||(stone?'Abre um desafio no Santuário dos Poneglyphs.':'Material exclusivo do guardião regional.'))}</p>${guardian?`<p>${E(guardian.name)} · Nv. ${guardian.level}</p>${stone?`<small>Solo ou Party de até ${rules().policy.maxPlayers} participantes</small>`:''}`:''}</div><p class="chronicles-item-meta">Negociável · Empilhável até 9.999</p>${stone?`<button type="button" class="op-action primary" data-chronicles-challenge="${E(def.guardianId)}" ${available&&!item.locked?'':'disabled'}>Desafiar Guardião</button>${!available?'<small>Conecte-se ao modo online para desafiar o guardião.</small>':''}<small>1 Poneglyph por participante, consumido ao iniciar.</small>`:''}<button type="button" class="op-action secondary" data-inv-lock="${E(item.id)}">${item.locked?'Desbloquear':'Bloquear'}</button></div>`;
   }
   function dropHTML({guardian,definition,chance,inline=false}){
     if(!guardian||!definition)return '';

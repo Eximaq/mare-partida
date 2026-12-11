@@ -3,6 +3,14 @@
 ((root)=>{
  const live=m=>!!m&&m.alive!==false&&m.hp>0&&!m.returning,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const punch={duration:.5,impact:.25};
+ // Secondary class areas can be aimed from four 64px tiles away. Basic
+ // attacks, first skills and the authored area radius keep their own reach.
+ function classSkillRange(skill,index,range){return index===1&&skill?.type==='area'?Math.max(range,256):range;}
+ function classMeta(skill,index,range,{pvp=false,hybrid=false}={}){
+  return {shape:skill.type==='area'?'circle':null,radius:125,minTargets:skill.type==='area'&&index!==1&&!pvp?2:1,hybrid,
+   kind:skill.type==='heal'?'heal':skill.type==='guard'?'protection':skill.type==='blessing'?'buff':'damage',
+   range:classSkillRange(skill,index,range),active:['guard','blessing'].includes(skill.type)?'classProtection':null};
+ }
  const cleansesControl=(id,key)=>id==='akuma_horu_horu'&&String(key)==='2';
  const fruitRules={
   akuma_kuku_kuku:{1:['food',0,0]},akuma_beri_beri:{2:['protection',130]},
@@ -46,5 +54,5 @@
  }
  function choose(candidates,c){return candidates.map((v,i)=>({...v,order:i,priority:priority(v.meta,c)})).filter(v=>v.priority!==null&&v.ready&&(!c.controlled||v.meta.cleansesControl)&&useful(v.meta,c)).sort((a,b)=>a.priority-b.priority||a.order-b.order);}
  function classBlocked({transformed,genie,charging,controlled}){return controlled?'Aguarde o fim do controle.':transformed?'Indisponível nesta transformação.':genie?'Aguarde o término da invocação.':charging?'Conclua a habilidade em preparação.':'';}
- const api={cleansesControl,punch,live,dist,fruitMeta,priority,useful,choose,classBlocked};root.MareCombatPolicy=api;if(typeof module!=='undefined')module.exports=api;
+ const api={cleansesControl,punch,live,dist,classSkillRange,classMeta,fruitMeta,priority,useful,choose,classBlocked};root.MareCombatPolicy=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

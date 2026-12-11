@@ -2,7 +2,7 @@
 // Shared, deterministic event definitions. Combat profiles are evaluated only
 // by the worker; the browser reads the same identities and telegraph metadata.
 (function(root){
-  const policy={maxPlayers:4,minParty:2,soloLevelAdvantage:20,potionCooldownMs:15000,
+  const policy={maxPlayers:4,minParty:2,potionCooldownMs:15000,
     preparationMs:60000,reconnectMs:60000,poneglyphDropChance:.001,
     materialDropChance:.005,weaponFragmentDropChance:.05,maxStack:9999};
   const skill=(id,name,shape,cooldownMs,windupMs,multiplier,extra={})=>({id,name,shape,cooldownMs,windupMs,multiplier,damageType:'physical',recoveryMs:300,...extra});
