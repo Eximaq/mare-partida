@@ -2,6 +2,15 @@
 
 PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
+## Checkpoint 7 — posição e duração das Crônicas
+
+- Efeitos circulares e anéis usam o centro confirmado da área e permanecem verticais; projéteis seguem a linha confirmada e os golpes ocupam o cone dianteiro. A apresentação não escreve nos dados de combate.
+- Cada pulso acomoda sua animação no tempo restante da ação, inclusive a recuperação final de 300 ms, evitando cortar os últimos quadros. Amaru mantém uma única aura, com sustentação e encerramento no prazo da fase.
+- A entrada do guardião aquece somente os quatro atlas correspondentes. Onze regressões adicionais aprovadas, totalizando 113 testes Node focados.
+- O fixture visual ganhou oito verificações dos pés de Hoya/Kobu em 1× e 2×. Com os 143 atlas reais, o mesmo callback foi executado em Canvas nativo: 57 consumidores, oito ancoragens e nenhuma falha nas duas configurações de orçamento (desktop/móvel). A remoção das correções somente na VM de teste reproduziu 16 falhas.
+- Esta retomada não executou Chromium: o binário não está instalado, o download foi recusado por HTTP 403 e o navegador remoto não alcançou o servidor local. Canvas nativo confirma os pixels e o orçamento do renderer, mas não comprova layout, rede, FPS nem combate online.
+- Os 28 atlas das Crônicas continuam em geração e validação de transparência, bordas e poses distintas. Ainda não são contados como entregues neste checkpoint.
+
 ## Checkpoint 6 — retomada, ancoragem e integração com main
 
 - Integra `main` em `0603c31254dbf5bace9635706a8b0269584abe3a`, preservando entrega lossless e os três módulos do remake no build. Os atlas opcionais continuam fora dos pacotes de ícones iniciais.
@@ -53,9 +62,8 @@ PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
 ## Em andamento
 
-- Empacotamento dos demais ranks A/S, classes, Haki e Maré.
-- Produção dos contatos básicos, status, transformações e chefes.
-- Ajustes de pivôs, direção, transição entre fases e revisão em cena.
-- Finalizar inventário completo e remover fontes legadas somente quando seus consumidores estiverem substituídos.
+- Entregar e vincular os 28 atlas das Crônicas que não estavam preservados no checkpoint remoto.
+- Conferir cobertura e renderização com todos os arquivos reais e finalizar o build integral com as fontes originais do repositório.
+- Validar o resultado em navegador e combate online; remover fontes legadas somente quando seus consumidores estiverem substituídos.
 
 O código preserva alcance, geometria, dano, cooldown, duração de status e autoridade dos eventos de combate. A taxa de quadros das artes não modifica essas regras.

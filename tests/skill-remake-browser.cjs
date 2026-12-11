@@ -10,7 +10,9 @@ const sourceCounts=Object.fromEntries(Object.entries(sourceScope.MARE_SKILL_REMA
  const source=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
  return [id,{generatedFrames:source.generatedFrames||0,preservedFrames:source.preservedFrames||0,unclassifiedFrames:clip.frames.length-(source.generatedFrames||0)-(source.preservedFrames||0)}];
 }));
-const modules=['skill-remake-manifest.js','skill-remake-runtime.js','skill-remake-scene.js','fruit-art-cache.js','combat-animation.js','doru-data.js','doru-system.js','wolf-data.js','wolf-system.js','rank-c-data.js','rank-c-system.js','rank-c-expansion-data.js','rank-c-expansion.js','rank-b-data.js','rank-b-system.js','hoya-data.js','hoya-system.js','jiki-data.js','jiki-assembly-art.js','jiki-system.js','rank-s-data.js','rank-s-rework-data.js','rank-s-rework.js','rank-s-system.js','rank-a-data.js','rank-a-expansion.js','paramecia-rework-manifest.js','paramecia-rework-data.js','rank-a-system.js','supa-art.js','zoan-art.js','combat-vfx-data.js','combat-vfx.js'];
+// These two synchronous scripts precede the deferred consumers in index.html.
+// Match that execution order so the real flag feedback and adapters are active.
+const modules=['skill-remake-manifest.js','skill-remake-runtime.js','skill-remake-scene.js','fruit-art-cache.js','combat-animation.js','paramecia-rework-manifest.js','paramecia-rework-data.js','doru-data.js','doru-system.js','wolf-data.js','wolf-system.js','rank-c-data.js','rank-c-system.js','rank-c-expansion-data.js','rank-c-expansion.js','rank-b-data.js','rank-b-system.js','hoya-data.js','hoya-system.js','jiki-data.js','jiki-assembly-art.js','jiki-system.js','rank-s-data.js','rank-s-rework-data.js','rank-s-rework.js','rank-s-system.js','rank-a-data.js','rank-a-expansion.js','rank-a-system.js','supa-art.js','zoan-art.js','combat-vfx-data.js','combat-vfx.js'];
 modules.push('haki-art.js','zoan-transition-data.js','zoan-transition.js','daily-sword-boss-art-data.js','daily-sword-boss-combat.js','sword-event-art.js','weekly-admirals.js','weekly-admiral-art.js','chronicles-art.js');
 const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaizoku Idle · conferência VFX</title><style>body{margin:0;background:#111820;color:#e7edf4;font:15px system-ui}header{padding:20px 24px;border-bottom:1px solid #344554}h1{font-size:22px;margin:0 0 6px}p{margin:0;color:#9fafbf}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:16px}article{background:#182630;border:1px solid #344554;border-radius:8px;overflow:hidden}h2{font-size:12px;padding:10px;margin:0;color:#e2c38a;overflow-wrap:anywhere}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}#probe{display:none}</style></head><body><header><h1>Kaizoku Idle · habilidades</h1><p>Conferência do renderer com WebP real · amostras no mesmo instante</p></header><canvas id="probe" width="360" height="300"></canvas><main></main>'+modules.map(s=>'<script src="/'+s+'"></script>').join('')+'</body></html>';
 const served=[],server=http.createServer(async(req,res)=>{try{
@@ -70,6 +72,40 @@ const served=[],server=http.createServer(async(req,res)=>{try{
     function checkBounds(label,painted,box){
      const b=painted?.coreBounds;if(!b)return;
      if(b.minX<box[0]-2||b.minY<box[1]-2||b.maxX>box[2]+2||b.maxY>box[3]+2)failures.push(label+': escaped its anchored visual bounds');
+    }
+    // Literal alpha>16 extents measured from the approved WebP cells, relative
+    // to their foot pivots at native display size. They are independent of the
+    // adapter and runtime; a missing +38/+height/2 shift must fail this check.
+    // Hoya uses frame 6 at 240 ms. Kobu uses frame 2 at 80 ms, before the
+    // procedural shockwave starts, so the flag pole itself proves its footing.
+    const anchorCases=[
+     {binding:'hoya:summoner',kind:'summoner',title:'Hoya · invocador',width:128,elapsed:240,bounds:[-56.22,-96.90,54.43,-.60]},
+     {binding:'hoya:buff',kind:'buff',title:'Hoya · fortalecimento',width:128,elapsed:240,bounds:[-50.88,-115.84,51.52,-1.28]},
+     {binding:'rank-c-expansion:revolution',kind:'revolution',title:'Kobu · revolução',width:64,elapsed:80,bounds:[-2.59,-59.15,39.43,-.65]},
+     {binding:'rank-c-expansion:deposition',kind:'deposition',title:'Kobu · deposição',width:64,elapsed:80,bounds:[-2.43,-53.08,37.31,-.61]}
+    ];
+    const anchors=[],anchorSection=document.createElement('section');anchorSection.id='anchor-section';
+    const anchorTitle=document.createElement('h2');anchorTitle.textContent='Hoya e Kobu · posição dos pés';anchorTitle.style.cssText='font-size:18px;padding:20px 24px 4px';
+    const anchorNote=document.createElement('p');anchorNote.textContent='Cruz verde = pés confirmados · linha tracejada = chão · animações nas escalas 1× e 2×';anchorNote.style.cssText='padding:0 24px 8px';
+    const anchorGallery=document.createElement('main');anchorGallery.id='anchor-gallery';anchorSection.append(anchorTitle,anchorNote,anchorGallery);document.body.insertBefore(anchorSection,document.querySelector('main'));
+    for(const sample of anchorCases)for(const scale of [1,2]){
+     const foot={x:180,y:260,scale},width=sample.width*scale,label=sample.binding+':scale-'+scale;
+     const draw=()=>sample.binding.startsWith('hoya:')
+      ?MareHoya.drawEffect(ctx,sample.kind,foot.x,foot.y-(sample.kind==='summoner'?38:width/2),sample.elapsed,{width,height:width})
+      :MareRankCExpansion.drawEffect(ctx,sample.kind,foot.x,foot.y-width/2,sample.elapsed,{width,height:width,mode:sample.kind==='deposition'?'hold':'loop'});
+     const painted=await consume(label,[sample.binding],draw,foot),bounds=painted?.coreBounds;
+     const expected=sample.bounds.map((value,index)=>(index%2?foot.y:foot.x)+value*scale);
+     if(!bounds)failures.push(label+': missing anchored core');
+     else{
+      const actual=[bounds.minX,bounds.minY,bounds.maxX,bounds.maxY];
+      if(actual.some((value,index)=>Math.abs(value-expected[index])>3))failures.push(label+': core moved away from approved foot bounds '+JSON.stringify({actual,expected}));
+      if(bounds.maxY<foot.y-5||bounds.maxY>foot.y+2)failures.push(label+': aura or pole is detached from the ground');
+     }
+     anchors.push({binding:sample.binding,scale,elapsedMs:sample.elapsed,confirmedFeet:{x:foot.x,y:foot.y},expectedCoreBounds:expected,coreBounds:bounds});
+     const article=document.createElement('article'),title=document.createElement('h2'),canvas=document.createElement('canvas');title.textContent=sample.title+' · '+scale+'×';canvas.width=360;canvas.height=300;const c=canvas.getContext('2d');
+     c.fillStyle='#1c2c31';c.fillRect(0,0,360,300);c.fillStyle='#ab986d';c.fillRect(180,0,180,300);c.drawImage(ctx.canvas,0,0);
+     c.strokeStyle='#67edb7';c.lineWidth=1;c.setLineDash([5,5]);c.beginPath();c.moveTo(0,foot.y+.5);c.lineTo(360,foot.y+.5);c.stroke();c.setLineDash([]);c.lineWidth=2;c.beginPath();c.moveTo(foot.x-8,foot.y);c.lineTo(foot.x+8,foot.y);c.moveTo(foot.x,foot.y-8);c.lineTo(foot.x,foot.y+8);c.stroke();
+     article.append(title,canvas);anchorGallery.append(article);
     }
     function rotatedBounds(rect,direction){
      const angle={south:Math.PI/2,north:-Math.PI/2,west:Math.PI,east:0}[direction],cos=Math.cos(angle),sin=Math.sin(angle),points=[[rect[0],rect[1]],[rect[2],rect[1]],[rect[2],rect[3]],[rect[0],rect[3]]].map(([x,y])=>[180+x*cos-y*sin,150+x*sin+y*cos]);
@@ -134,12 +170,12 @@ const served=[],server=http.createServer(async(req,res)=>{try{
      c.strokeStyle='#ffffff0b';for(let x=0;x<320;x+=32){c.beginPath();c.moveTo(x,0);c.lineTo(x,260);c.stroke();}for(let y=0;y<260;y+=32){c.beginPath();c.moveTo(0,y);c.lineTo(320,y);c.stroke();}
      const clip=manifest.clips[manifest.bindings[binding]],frames=clip.frames.filter(f=>!f.transparent),ref=clip.referenceCanvas||clip.canvas;
      const left=Math.min(...frames.map(f=>f.offsetX||0)),top=Math.min(...frames.map(f=>f.offsetY||0)),right=Math.max(...frames.map(f=>(f.offsetX||0)+(f.drawW||f.w))),bottom=Math.max(...frames.map(f=>(f.offsetY||0)+(f.drawH||f.h))),scale=Math.min(280/(right-left),220/(bottom-top));
-     api.draw(c,binding,{x:160-((left+right)/2-clip.anchor[0])*scale,y:130-((top+bottom)/2-clip.anchor[1])*scale,width:ref[0]*scale,height:ref[1]*scale,fit:'stretch',elapsedMs:400,mode:'loop'});article.append(title,canvas);document.querySelector('main').append(article);
+     api.draw(c,binding,{x:160-((left+right)/2-clip.anchor[0])*scale,y:130-((top+bottom)/2-clip.anchor[1])*scale,width:ref[0]*scale,height:ref[1]*scale,fit:'stretch',elapsedMs:400,mode:'loop'});article.append(title,canvas);document.querySelector('body > main').append(article);
     }
-    const memory=api.stats(),counts=Object.fromEntries(['runtimeFrames','generatedFrames','preservedFrames','unclassifiedFrames'].map(key=>[key,samples.reduce((n,s)=>n+s[key],0)]));return {quality,clipCount:samples.length,...counts,samples,consumers,failures,memory,overflow:document.documentElement.scrollWidth>innerWidth};
+    const memory=api.stats(),counts=Object.fromEntries(['runtimeFrames','generatedFrames','preservedFrames','unclassifiedFrames'].map(key=>[key,samples.reduce((n,s)=>n+s[key],0)]));return {quality,clipCount:samples.length,...counts,samples,consumers,anchors,failures,memory,overflow:document.documentElement.scrollWidth>innerWidth};
    },sourceCounts);
    result.viewport=viewport;result.browserErrors=errors;result.pngRequests=requests.filter(p=>/\.png(?:[?#]|$)/i.test(p));
-   await page.screenshot({path:path.join(output,'skills-'+viewport.width+'.png'),fullPage:true});report.viewports.push(result);
+   await page.screenshot({path:path.join(output,'skills-'+viewport.width+'.png'),fullPage:true});await page.locator('#anchor-section').screenshot({path:path.join(output,'anchors-hoya-kobu-'+viewport.width+'.png')});report.viewports.push(result);
    assert.deepEqual(result.failures,[]);assert.deepEqual(errors,[]);assert.deepEqual(result.pngRequests,[]);assert.equal(result.overflow,false);await page.close();
   }
   report.status='passed';await fsp.writeFile(path.join(output,'browser-validation.json'),JSON.stringify(report,null,2));
