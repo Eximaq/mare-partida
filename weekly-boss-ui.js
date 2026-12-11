@@ -24,8 +24,8 @@
  const swordPortrait=id=>'assets/ui/sword-event/'+id+'.webp';
  const art={
   akuma:'assets/quest-dungeons/akuma-fragment.png',
-  armament:'assets/haki/mastery/fragment-armament.png',
-  observation:'assets/haki/mastery/fragment-observation.png',
+  armament:'assets/haki/mastery/fragment-armament.webp',
+  observation:'assets/haki/mastery/fragment-observation.webp',
   fragment:'assets/ui/sword-compendium/yoru-fragment.webp'
  };
  const knownAdmiral=e=>admirals.find(b=>b.name===e?.boss?.name)?.id

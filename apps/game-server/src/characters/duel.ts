@@ -198,6 +198,7 @@ async function finish(c:PoolClient,room:any,now:Date,reason:string,winnerId:stri
  if(room.phase==='finished')return;
  await consume(c,room);
  for(const actor of Object.values(room.actors??{}) as any[]){
+  E.flushRecovery(actor.battle,now.getTime(),{force:true});
   const saved=room.returns[actor.id],b=structuredClone(saved.battle),w=structuredClone(saved.world);
   E.cancel(b);E.resetHaki(b);b.auto=false;delete b.duelInstanceId;
   b.potionReadyAt=Math.max(b.potionReadyAt??0,actor.battle.potionReadyAt??0);

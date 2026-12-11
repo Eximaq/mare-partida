@@ -80,7 +80,7 @@
 #app #panelOverlay .profile-title-display { display:contents; }
 :is(#app #panelOverlay,#titlePicker) .profile-title-icon > :is(.rank-insignia,.captain-gold-icon,img) { display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated; }
 :is(#app #panelOverlay,#titlePicker) .profile-title-icon > .rank-insignia { background-image:var(--rank-sheet);background-repeat:no-repeat;background-size:400% 200%;background-position:var(--rank-x) var(--rank-y); }
-:is(#app #panelOverlay,#titlePicker) .profile-title-icon > .captain-gold-icon { background-image:url('assets/ui/captain-hd/icons.png');background-repeat:no-repeat;background-size:400% 200%;background-position:calc(var(--ci-x)*100%/3) calc(var(--ci-y)*100%); }
+:is(#app #panelOverlay,#titlePicker) .profile-title-icon > .captain-gold-icon { background-image:url('assets/ui/captain-hd/icons.webp');background-repeat:no-repeat;background-size:400% 200%;background-position:calc(var(--ci-x)*100%/3) calc(var(--ci-y)*100%); }
 #app #panelOverlay.hud-density.captain-hd-mode .captain-profile-title { grid-template-columns:48px minmax(0,1fr);column-gap:10px;row-gap:5px;align-content:center; }
 #app #panelOverlay.hud-density.captain-hd-mode .captain-profile-title .profile-title-icon { grid-column:1;grid-row:1 / span 2;width:48px;height:48px; }
 #app #panelOverlay.hud-density.captain-hd-mode .captain-profile-title > :is(small,strong,button) { grid-column:2; }

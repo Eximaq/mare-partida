@@ -5,7 +5,9 @@
  const available=new Set(data.keys);
  const base='assets/ui/items-approved/';
  const normalize=value=>typeof value==='string'?value.split(/[?#]/)[0].replace(/^\.\//,''):'';
- const file=key=>key?(data.paths?.[key]||base+key+'.png'):null;
+ const file=key=>key?(data.paths?.[key]||base+key+'.webp'):null;
+ const approvedPaths=new Set(data.keys.map(file));
+ const isApprovedPath=value=>approvedPaths.has(normalize(value));
  function canonical(value){
    if(value===undefined||value===null)return null;
    const key=String(value);
@@ -36,6 +38,6 @@
  }
  const classes=Object.freeze({sword:0,brawler:2,gunner:4,rogue:12,cyborg:14,strategist:16,healer:31});
  const classPath=id=>Object.hasOwn(classes,id)?path(classes[id]):null;
- const api=Object.freeze({keys:data.keys,path,pathForLegacy,classPath});
+ const api=Object.freeze({keys:data.keys,path,pathForLegacy,classPath,isApprovedPath});
  root.MareItemArt=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
