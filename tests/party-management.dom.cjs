@@ -105,7 +105,7 @@ test('party portrait adapter reuses cached social crops and skips collapsed or c
  dom.window.drawContactPortrait=(canvas,member)=>{draws.push([canvas,member.id]);return true;};
  dom.window.HTMLCanvasElement.prototype.getContext=()=>({clearRect(){}});
  dom.window.partyPortraitRenderer=null;dom.window.world={time:0};
- dom.window.MarePaperDoll96Lobby={create:()=>({draw(){}}),portraitPlayer:player=>player};
+ dom.window.MarePlayerVisual={create:()=>({draw(){}}),portraitPlayer:player=>player};
  dom.window.eval(code.slice(start,end)+'\nwindow.paintParty=drawPartyPortraits;');
  dom.window.paintParty();assert.equal(draws.length,4);
  dom.window.document.querySelector('.party-compact-members').hidden=true;

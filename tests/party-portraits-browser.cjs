@@ -23,8 +23,8 @@ const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="
    return route.fulfill({status:204,body:''});
   });
   await page.goto('https://kaizoku.test/');
-  // Only the complete-skin branch is loaded here; its renderer, authored image and crop are production code.
-  for(const script of ['character-catalog.js','headgear-visibility.js','character-appearance.js','luffy-animation.js','visual-completo-luffy.js','visual-completo-renderer.js','paper-doll-96-lobby.js','social-ui.js','party-ui.js'])await page.addScriptTag({path:path.join(root,script)});
+  // Load the production V6 boundary and the complete-skin renderer used by portraits.
+  for(const script of ['character-catalog.js',...require('./helpers/player-v6-scripts.cjs')(root),'social-ui.js','party-ui.js'])await page.addScriptTag({path:path.join(root,script)});
   await page.evaluate(()=>{
    const members=['Aurora','Maré Clara','Brisa','Guardião'].map((name,index)=>({id:'member-'+index,name,classId:'brawler',factionId:'pirate',level:50+index,power:12800+index*1000,hp:850,maxHp:1400,role:['tank','mage','support','dps'][index],connected:true,inActivity:true,appearance96:MareCharacterAppearance.defaults,equipment:{weapon:{def:2},visual_completo:{def:246}}}));
    window.fixtureGroup={leaderId:members[0].id,members,targetPolicy:'varied',lootMemberId:null,activity:{id:'room',kind:'hunt',destination:'dawn'}};
@@ -37,7 +37,7 @@ const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="
   const party=game.slice(game.indexOf('  function drawPartyPortraits(){'),game.indexOf('  function updatePartyUI(){'));
   assert.ok(contact.includes('MareSocialUI.createPortraits')&&party.includes('drawContactPortrait(canvas,member)'),'Use both actual game adapters');
   await page.addScriptTag({content:contact+'\n'+party});
-  assert.equal(await page.evaluate(()=>MareLuffyVisual.prepare(MarePaperDoll96Lobby.portraitPlayer(fixtureGroup.members[0]),{consumer:'social-portrait',action:'idle',direction:'south'})),true,'Decode the actual approved idle atlas');
+  assert.equal(await page.evaluate(()=>MareLuffyVisual.prepare(MarePlayerVisual.portraitPlayer(fixtureGroup.members[0]),{consumer:'social-portrait',action:'idle',direction:'south'})),true,'Decode the actual approved idle atlas');
   await page.evaluate(async()=>{drawPartyPortraits();await socialPortraitRenderer.ready;drawPartyPortraits();});
   await page.waitForFunction(()=>document.querySelectorAll('#party-pane-members canvas[data-ready="true"]').length===4);
   const pixelReport=async selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(canvas=>{

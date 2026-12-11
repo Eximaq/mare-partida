@@ -45,7 +45,7 @@ async function main(){
  const paint=[],canvas={dataset:{}},env={game:hero,location:{search:''},drawPortrait:null,socialPortraitRenderer:null,
    MareCharacterAppearance:{read:p=>p.appearance96},
    MareSocialUI:{createPortraits:draw=>(c,p)=>{c.dataset.ready=String(draw(c,p,{x:50,y:60}));}},
-   MarePaperDoll96Lobby:{portraitPlayer:p=>p,create:()=>({draw:(c,p,opts)=>{paint.push({p,opts});return true;}})}};
+   MarePlayerVisual:{portraitPlayer:p=>p,create:()=>({draw:(c,p,opts)=>{paint.push({p,opts});return true;}})}};
  vm.runInNewContext(extract('drawContactPortrait')+';'+extract('drawProfilePortrait'),env);
  assert(env.drawProfilePortrait(canvas,false));assert.equal(paint[0].p.appearance96,hero.appearance96);
  assert.equal(paint[0].p.equipment,hero.equipment);assert.equal(paint[0].opts.direction,'south');

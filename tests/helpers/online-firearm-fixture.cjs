@@ -9,39 +9,40 @@ function installFirearmFixture(role) {
     for (const task of list.getEntries()) qa.longTasks.push({at: task.startTime, duration: task.duration});
   }).observe({type: 'longtask'});
   performance.setResourceTimingBufferSize(4000);
-  const createNative = MareReworkNativeHD.create;
-  MareReworkNativeHD.create = options => {
-    const native = createNative(options), prepare = native.prepareConfiguration;
-    native.prepareConfiguration = async (...args) => {
-      const poses = args[0].map(({player, options: pose}) => ({weapon: player.equipment.weapon?.def,
-        coat: player.equipment.coat?.def, gender: player.appearance96.gender, action: pose.action, direction: pose.direction}));
+  let runtime;
+  const createRuntime = MarePlayerV6Runtime.create;
+  MarePlayerV6Runtime.create = options => {
+    const actual = createRuntime(options), prepare = actual.prepare;
+    runtime = actual;
+    actual.prepare = async (player, pose = {}) => {
+      const poses = [{weapon: player.equipment.weapon?.def, coat: player.equipment.coat?.def,
+        gender: player.appearance96.gender, action: pose.action, direction: pose.direction}];
       const start = performance.now();
       event('prepare-start', {poses});
       try {
-        const bundle = await prepare.apply(native, args);
-        const gate = qa.gate;
-        if (gate && !gate.hit && poses.some(p => p.weapon === gate.weapon && p.direction === gate.direction && p.action === 'attack')) {
+        const ready = await prepare.call(actual, player, pose), gate = qa.gate;
+        if (ready && gate && !gate.hit && poses.some(p => p.weapon === gate.weapon && p.direction === gate.direction && p.action === 'attack')) {
           gate.hit = true;
-          event('held-real-bundle', {poses});
+          event('held-real-preparation', {poses});
           await gate.promise;
-          event('released-real-bundle', {poses});
+          event('released-real-preparation', {poses});
         }
-        event('prepare-end', {poses, duration: performance.now() - start, coverage: bundle.coverage});
-        return bundle;
+        event('prepare-end', {poses, duration: performance.now() - start, ready, renderer: 'player-v6'});
+        return ready;
       } catch (error) {
         event('prepare-error', {poses, duration: performance.now() - start, message: error.message});
         throw error;
       }
     };
-    return native;
+    return actual;
   };
   let core;
   const makeCore = async () => {
     core?.retainPeers(new Set());
     core?.clearWorldVisual();
-    core = MarePaperDoll96Lobby.create({baseURL: location.href, sharedLobby: role === 'observer'});
+    core = MarePlayerVisual.create({baseURL: location.href, sharedLobby: role === 'observer'});
     await core.ready;
-    if (core.snapshot().state !== 'ready') throw Error('Native release failed: ' + JSON.stringify(core.snapshot().errors));
+    if (core.snapshot().state !== 'ready') throw Error('V6 release failed: ' + JSON.stringify(core.snapshot().errors));
     return core;
   };
   qa.ready = makeCore();
@@ -62,23 +63,17 @@ function installFirearmFixture(role) {
     // game.js registers the local player's directional plan before drawing.
     // This also owns the class-skin warmup and its pending-action indicator.
     if (role === 'owner') core.primeWorldVisual(actor, {direction: pose.direction, actions: [{action: pose.action, weaponless: pose.weaponless}]});
-    if (spec.skin) {
-      await bounded((async () => {
-        const canvas = document.createElement('canvas'); canvas.width = canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-        for (;;) {
-          const loaded = await MareVisualCompletoRenderer.prepare(actor, pose);
-          if (role === 'owner') core.draw(ctx, actor, {...pose, action: 'idle', x: 128, y: 194});
-          if (loaded && (role !== 'owner' || (spec.skin === 187 || MareVisualCompletoRenderer.worldReady(actor)) && MareVisualCompletoRenderer.combatReady(actor, pose))) break;
-          await new Promise(requestAnimationFrame);
-        }
-      })());
-      return {state: 'ready', duration: performance.now() - started, skin: spec.skin, skinState: MareVisualCompletoRenderer.snapshot()};
-    }
     const entry = core.requestWorldVisual(actor, pose, {publish: role === 'owner', peer: role === 'observer'});
     await bounded(entry.promise);
-    const result = {state: entry.state, error: entry.error, reason: entry.reason,
-      duration: performance.now() - started, coverage: entry.bundle?.coverage || []};
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    const drawn = role === 'owner' ? core.draw(ctx, actor, {...pose, x: 128, y: 194, time: .42, progress: .42})
+      : core.drawPeer(ctx, actor, {...pose, x: 128, y: 194, time: .42, progress: .42});
+    const bytes = ctx.getImageData(0, 0, 256, 256).data;
+    const pixelCount = bytes.filter((value, index) => index % 4 === 3 && value > 0).length;
+    const result = {state: entry.state, error: entry.error, duration: performance.now() - started, drawn, pixelCount,
+      release: MarePlayerV6Release.revision, visual: spec.skin ? MareVisualCompletoRenderer.snapshot().last : runtime.snapshot().last,
+      meta: spec.skin ? null : runtime.getActionMeta(actor, pose), skin: spec.skin};
     event('pose-ready', {spec, action, ...result});
     return result;
   };
@@ -224,7 +219,7 @@ function installFirearmFixture(role) {
       longTasks: qa.longTasks.filter(task => task.at >= start)};
   };
   qa.summary = () => ({role, trace: qa.trace, longTasks: qa.longTasks, captures: qa.captures,
-    core: {state: core.snapshot().state, assetRevision: core.snapshot().assetRevision, errors: core.snapshot().errors, world: core.worldVisual(), peers: core.peerVisual()},
+    core: {state: core.snapshot().state, assetRevision: MarePlayerV6Release.revision, errors: core.snapshot().errors, world: core.worldVisual(), peers: core.peerVisual()},
     resources: performance.getEntriesByType('resource').filter(r => /\.(zip|png|webp|json)(?:\?|$)/.test(r.name))
       .map(r => ({path: new URL(r.name).pathname, start: r.startTime, duration: r.duration, bytes: r.transferSize}))});
 }

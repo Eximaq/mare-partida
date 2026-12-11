@@ -34,13 +34,15 @@ test('Pages exports the four modular environments with original bytes and no pre
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'east-blue-pages-'));
   try {
     // Exercise the production copy loops, as the existing Alabasta package test does.
-    // The rest of the two-gigabyte player export is independent of this regression.
-    const script = `import ast,json,pathlib,shutil
+    // The character export is independent of this map regression.
+    const script = `import ast,json,pathlib,shutil,sys
 ROOT=pathlib.Path(${JSON.stringify(ROOT)})
 OUT=pathlib.Path(${JSON.stringify(out)})
+sys.path.insert(0,str(ROOT/'tools'))
+from player_v6_release import MODULES as PLAYER_V6_MODULES
 tree=ast.parse((ROOT/'tools/build_pages.py').read_text())
 names={'web_files','art_paths','living_world_modules'}
-scope={'ROOT':ROOT,'OUT':OUT,'shutil':shutil}
+scope={'ROOT':ROOT,'OUT':OUT,'shutil':shutil,'PLAYER_V6_MODULES':PLAYER_V6_MODULES}
 assigns=[n for n in tree.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(t,ast.Name) and t.id in names for t in (n.targets if isinstance(n,ast.Assign) else [n.target]))]
 exec(compile(ast.Module(body=assigns,type_ignores=[]),'pages-lists','exec'),scope)
 prefixes=tuple('prototypes/maps/'+name+'/' for name in ('dawn','conchas','orange','rare'))

@@ -323,23 +323,23 @@
       for(const button of dialog.querySelectorAll('[data-coliseu-faction]'))button.disabled=controller.sending;
     }
     function paintPortraits(){
-      if((!dialog.open&&viewerPanel.hidden)||!root.MareSocialUI?.createPortraits||!root.MarePaperDoll96Lobby)return;
+      if((!dialog.open&&viewerPanel.hidden)||!root.MareSocialUI?.createPortraits||!root.MarePlayerVisual)return;
       const data=controller.data;
+      portraitRenderer??=root.MarePlayerVisual.create({sharedLobby:true,onChange:()=>{if(!portraitFrame&&(dialog.open||!viewerPanel.hidden))portraitFrame=root.requestAnimationFrame(()=>{portraitFrame=0;paintPortraits();});}});
       portraitPainter??=root.MareSocialUI.createPortraits((ctx,player,{x,y})=>{
-        portraitRenderer??=root.MarePaperDoll96Lobby.create({sharedLobby:true,onChange:()=>{if(!portraitFrame&&(dialog.open||!viewerPanel.hidden))portraitFrame=root.requestAnimationFrame(()=>{portraitFrame=0;paintPortraits();});}});
-        return portraitRenderer.draw(ctx,root.MarePaperDoll96Lobby.portraitPlayer({...player,preferences:{hideHeadgear:player.hideHeadgear}}),{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
+        return portraitRenderer.draw(ctx,root.MarePlayerVisual.portraitPlayer({...player,preferences:{hideHeadgear:player.hideHeadgear}}),{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
       });
       const targets=[...(dialog.open?content.querySelectorAll('[data-coliseu-portrait]'):[]),...(!viewerPanel.hidden?viewerPanel.querySelectorAll('[data-coliseu-portrait]'):[])];
       for(const target of targets){
         const kind=target.dataset.portraitKind;
         const p=kind==='battle'?presentation.battle?.actors?.find(actor=>actor.id===target.dataset.coliseuPortrait):kind==='history'?data?.history?.find(r=>r.id===target.dataset.portraitMatch)?.opponent:kind==='ranking'?data?.ranking?.find(r=>r.id===target.dataset.coliseuPortrait):kind==='opponent'?data?.opponents?.find(r=>r.id===target.dataset.coliseuPortrait):data?.self;
         if(!p)continue;
-        const actor=root.MarePaperDoll96Lobby.portraitPlayer({...p,preferences:{hideHeadgear:p.hideHeadgear}});
+        const actor=root.MarePlayerVisual.portraitPlayer({...p,preferences:{hideHeadgear:p.hideHeadgear}});
         const complete=root.MareVisualCompletoRenderer,key=JSON.stringify([actor.classId,actor.appearance96,actor.equipment,actor.cosmetics,actor.hideHeadgear]);
         if(complete?.equipped(actor)&&!portraitReady.has(key)){
           if(!portraitPending.has(key)){
             portraitPending.add(key);
-            Promise.resolve(complete.prepare(actor,{action:'idle',direction:'south',consumer:'social-portrait'})).then(ready=>{
+            portraitRenderer.prepareVisual(actor,{action:'idle',direction:'south',consumer:'social-portrait'}).then(ready=>{
               portraitPending.delete(key);if(ready){portraitReady.add(key);paintPortraits();}
             }).catch(()=>portraitPending.delete(key));
           }

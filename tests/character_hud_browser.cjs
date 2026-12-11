@@ -1,7 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{chromium}=require('playwright');
 const base=process.env.MARE_TEST_URL||'http://127.0.0.1:8165/',out=process.env.MARE_QA_DIR||require('node:os').tmpdir();
-const hook="  window.__hudQA={get game(){return game},get world(){return world},updateUI,stats:getDerived,refresh(){updateUI();renderPortrait();drawWorld();presentWorld()},mapPortraitMatches(){const target=$('wantedPortrait'),worldBefore=lobby96.worldVisual()?.key;renderPortrait();const worldAfter=lobby96.worldVisual()?.key;const canvas=Object.assign(document.createElement('canvas'),{width:target.width,height:target.height});const drawn=lobby96.drawWorldPortrait(canvas.getContext('2d'),game,{consumer:'wantedPortrait',scale:192/46});return {drawn,identical:canvas.toDataURL()===target.toDataURL(),worldUnchanged:worldBefore===worldAfter}},portraitState(){renderPortrait();const s=lobby96.snapshot();return {last:[s.defaultHD?.last,s.nativeHD?.last].find(p=>p?.consumer==='wantedPortrait'&&p.state==='rendered')}},save:saveGame,enterHunt,returnLobby,openPanel,promote:promoteHierarchy,equipHead(){game.equipment.head=newItem(itemDefs[129]);updateUI();renderPortrait()}};\n  window.__mareDiagnostics=";
+const portraitOnly=process.env.MARE_QA_PORTRAIT_ONLY==='1';
+const hook="  window.__hudQA={get game(){return game},get world(){return world},updateUI,stats:getDerived,refresh(){updateUI();renderPortrait();drawWorld();presentWorld()},mapPortraitMatches(){const target=$('wantedPortrait'),worldBefore=lobby96.worldVisual()?.key;renderPortrait();const worldAfter=lobby96.worldVisual()?.key;const canvas=Object.assign(document.createElement('canvas'),{width:target.width,height:target.height});const drawn=lobby96.drawWorldPortrait(canvas.getContext('2d'),game,{consumer:'wantedPortrait',fit:true});return {drawn,identical:canvas.toDataURL()===target.toDataURL(),worldUnchanged:worldBefore===worldAfter}},portraitState(){renderPortrait();const s=lobby96.snapshot();const c=$('wantedPortrait'),data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let minX=c.width,minY=c.height,maxX=-1,maxY=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(data[(y*c.width+x)*4+3]){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}return {renderer:s.lastPose?.renderer,last:s.runtime?.last,fit:{width:c.width,height:c.height,bounds:[minX,minY,maxX,maxY],inside:maxX>=minX&&minX>=7&&minY>=7&&maxX<=c.width-8&&maxY<=c.height-8}}},save:saveGame,enterHunt,returnLobby,openPanel,promote:promoteHierarchy,equipHead(){game.equipment.head=newItem(itemDefs[129]);updateUI();renderPortrait()}};\n  window.__mareDiagnostics=";
 (async()=>{await fs.mkdir(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});try{
  const ctx=await browser.newContext({viewport:{width:1366,height:768}}),p=await ctx.newPage(),errors=[],missing=[];
  await require('./helpers/post-onboarding-browser.cjs').preparePostOnboarding(ctx);
@@ -46,6 +47,7 @@ const hook="  window.__hudQA={get game(){return game},get world(){return world},
  }
  assert.equal(await p.locator('.berry-coin').evaluate(e=>getComputedStyle(e).animationName),'none');
  assert(!await p.locator('.topbar').innerText().then(t=>/dobrões/i.test(t)));
+ if(!portraitOnly){
  const canonical=require('../hierarchy-system.js');
  for(const [faction,titles]of Object.entries(canonical.titles))for(let i=0;i<titles.length;i++){
   await p.evaluate(({faction,tier})=>{__hudQA.game.factionId=faction;__hudQA.game.hierarchyTier=tier;__hudQA.game.hierarchyFaction=faction;__hudQA.refresh()},{faction,tier:i+1});
@@ -59,6 +61,7 @@ const hook="  window.__hudQA={get game(){return game},get world(){return world},
  await p.evaluate(async()=>{__hudQA.game.factionId='pirate';__hudQA.game.hierarchyFaction='pirate';__hudQA.game.hierarchyTier=3;__hudQA.game.level=75;await __hudQA.promote();__hudQA.refresh()});
  assert.equal(await p.locator('#hudHierarchyTitle').textContent(),'Supernova','existing promotion immediately updates HUD');
  assert.equal(await p.locator('#miniPortrait').count(),0);assert.equal(await p.locator('#miniName').count(),0);
+ }
 
 
  await p.locator('#characterPosterToggle').click();
@@ -66,7 +69,7 @@ const hook="  window.__hudQA={get game(){return game},get world(){return world},
  const portraits=[];const headBefore=await p.evaluate(()=>JSON.stringify(__hudQA.game.equipment.head));const appearanceStats=await p.evaluate(()=>__hudQA.stats());
  for(const gender of ['masculino','feminino'])for(const hide of [false,true]){
   await p.evaluate(({gender,hide})=>{__hudQA.game.appearance96=MareCharacterAppearance.normalize({...__hudQA.game.appearance96,gender,hairStyle:'hair-swept',hairColor:'violet',skinColor:'brown'});__hudQA.game.preferences={...__hudQA.game.preferences,hideHeadgear:hide};__hudQA.refresh()},{gender,hide});
-  await p.waitForFunction(()=>{const v=__hudQA.portraitState();return v.last?.state==='rendered'&&v.last.consumer==='wantedPortrait'&&v.last.direction==='south'&&v.last.physicalScale===105/374;},null,{timeout:120000});
+  await p.waitForFunction(()=>{const v=__hudQA.portraitState();return v.last?.state==='rendered'&&v.last.consumer==='wantedPortrait'&&v.last.direction==='south'&&v.last.renderer==='v6'&&v.fit.inside;},null,{timeout:120000});
   await p.waitForFunction(()=>{const comparison=__hudQA.mapPortraitMatches();return comparison.drawn&&comparison.identical;},null,{timeout:120000});
   const rendered=await p.evaluate(()=>__hudQA.portraitState());
   const portrait=await p.locator('#wantedPortrait').evaluate(c=>c.toDataURL());portraits.push({gender,hide,portrait,...rendered});
@@ -78,14 +81,18 @@ const hook="  window.__hudQA={get game(){return game},get world(){return world},
  }
  for(const gender of ['masculino','feminino']){
   const [visible,hidden]=portraits.filter(p=>p.gender===gender);
-  if(hidden.renderer==='rework-default-hd')assert(!hidden.last.unrepresentedSlots.includes('head'),'an intentionally hidden helmet is not an unsupported slot');
-  if(visible.renderer==='rework-default-hd'&&visible.last.unrepresentedSlots.includes('head')){
-   assert.equal(visible.portrait,hidden.portrait,'no invisible helmet is invented on the authorized bare base');
-  }else assert.notEqual(visible.portrait,hidden.portrait,'supported headgear visibility alters the actual portrait');
+  assert.equal(visible.renderer,'player-v6');assert.equal(hidden.renderer,'player-v6');
+  assert(visible.fit.inside&&hidden.fit.inside,'the current portrait fits its canvas without cutting the character');
+  assert.notEqual(visible.portrait,hidden.portrait,'supported headgear visibility alters the actual portrait');
  }
  for(const hide of [false,true]){const pair=portraits.filter(p=>p.hide===hide);assert.notEqual(pair[0].portrait,pair[1].portrait,'male and female rework bodies stay distinct');}
  await fs.writeFile(path.join(out,'hud-portrait-renderers.json'),JSON.stringify(portraits.map(({portrait,...p})=>p),null,2));
  await p.keyboard.press('Escape');
+ if(portraitOnly){
+  assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
+  const result={scope:'V6 character portrait: both bodies, shown/hidden equipped helmet, canonical pixels and real canvas fitting; hierarchy/map assets and full HUD layout remain separate',portraitVariants:portraits.length,equipmentPreserved:true,statsPreserved:true,errors,missing};
+  await fs.writeFile(path.join(out,'results.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));return;
+ }
 
  const layouts=[];
  for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[1024,768],[393,852],[412,915],[768,1024],[844,390]]){

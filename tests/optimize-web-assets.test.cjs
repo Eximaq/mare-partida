@@ -61,40 +61,47 @@ test('blocking scripts, mobile media rules and content revisions remain separate
   }finally{await fs.rm(root,{recursive:true,force:true});}
 });
 
-test('native metadata travels compressed with exact source bytes and a content-addressed URL',async()=>{
+test('optimized V6 draws approved source pixels without restoring the retired native pipeline',async()=>{
   const {optimize}=require('../tools/optimize_web_assets.cjs');
-  const {gunzipSync}=require('node:zlib');
-  const root=await fs.mkdtemp(path.join(os.tmpdir(),'kaizoku-native-transfer-'));
+  const {createCanvas,loadImage}=require('@napi-rs/canvas');
+  const {pathToFileURL,fileURLToPath}=require('node:url');
+  const repository=path.resolve(__dirname,'..');
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'kaizoku-v6-publish-'));
   try{
-    const name='tools/rework-weapon-layers-hd/index.json';
-    const source=JSON.stringify({records:Array.from({length:50},(_,i)=>({id:i,pivot:{x:80,y:128},url:'assets/'+('a'.repeat(64))+'.png'}))},null,2)+'\n';
-    await fs.mkdir(path.dirname(path.join(root,name)),{recursive:true});
-    await fs.writeFile(path.join(root,name),source);
-    await fs.writeFile(path.join(root,'game.js'),'(function(root){root.gameReady=true;})(globalThis);');
-    await fs.writeFile(path.join(root,'index.html'),'<html><head><script defer src="game.js"></script></head></html>');
+    const html=await fs.readFile(path.join(repository,'index.html'),'utf8');
+    const modules=[...html.matchAll(/<script\b[^>]*\bsrc="([^"?]+)(?:\?[^\"]*)?"[^>]*>/g)]
+      .map(match=>match[1]).filter(name=>name.startsWith('player-v6/')||
+        ['player-v6-runtime.js','player-visual.js','player-v6-release.js'].includes(name));
+    for(const name of modules){
+      const target=path.join(root,name);await fs.mkdir(path.dirname(target),{recursive:true});
+      await fs.copyFile(path.join(repository,name),target);
+    }
+    // Stray historical source files must never insert a second renderer's
+    // transport into the published entry point.
+    const historical=path.join(root,'tools/rework-weapon-layers-hd/index.json');
+    await fs.mkdir(path.dirname(historical),{recursive:true});
+    await fs.writeFile(historical,JSON.stringify({unused:'historical metadata'}));
+    await fs.writeFile(path.join(root,'index.html'),'<html><head>'+modules.map(name=>`<script defer src="${name}"></script>`).join('\n')+'</head></html>');
     const report=await optimize(root,{pages:['index.html']});
-    const html=await fs.readFile(path.join(root,'index.html'),'utf8');
-    const script=html.match(/src="(native-index-delivery[^"?]+)(?:\?[^"]*)?"/)?.[1];
-    assert.ok(script,'metadata transport must be known before the character starts loading');
-    const context=vm.createContext({});vm.runInContext(await fs.readFile(path.join(root,script),'utf8'),context);
-    const entry=context.MareNativeIndexTransport[name];
-    const packed=await fs.readFile(path.join(root,entry.url));
-    assert.equal(entry.encoding,'gzip');
-    assert.ok(packed.length<Buffer.byteLength(source)/4);
-    assert.equal(gunzipSync(packed).toString('utf8'),source);
-    assert.equal(await fs.readFile(path.join(root,name),'utf8'),source);
-    assert.equal(report.metadata[0].after,packed.length);
-    assert.match(entry.url,/\.[a-f0-9]{16}\.json\.gz$/);
-    assert.match(context.MareNativeRuntimeRevision,/^native-runtime-[a-f0-9]{16}$/);
-    const before=context.MareNativeRuntimeRevision;
-    await fs.writeFile(path.join(root,'game.js'),'(function(root){root.gameReady="updated renderer";})(globalThis);');
-    await fs.writeFile(path.join(root,'index.html'),'<html><head><script defer src="game.js"></script></head></html>');
-    await optimize(root,{pages:['index.html']});
-    const changed=await fs.readFile(path.join(root,'index.html'),'utf8');
-    const newScript=changed.match(/src="(native-index-delivery[^"?]+)(?:\?[^"]*)?"/)[1];
-    vm.runInContext(await fs.readFile(path.join(root,newScript),'utf8'),context);
-    assert.notEqual(context.MareNativeRuntimeRevision,before,'changing code must invalidate persisted frames even when metadata is unchanged');
-    assert.equal(context.MareNativeIndexTransport[name].url,entry.url,'unchanged metadata keeps its own immutable address');
+    const published=await fs.readFile(path.join(root,'index.html'),'utf8');
+    const context=vm.createContext({URL,console,setTimeout,clearTimeout});
+    for(const match of published.matchAll(/<script[^>]+src="([^"?]+)/g)){
+      vm.runInContext(await fs.readFile(path.join(root,match[1]),'utf8'),context,{filename:match[1]});
+    }
+    assert.equal(context.MareNativeIndexTransport,undefined,'historical sources must not revive the retired renderer transport');
+    assert.deepEqual(report.metadata,[]);
+    const manifest=JSON.parse(await fs.readFile(path.join(repository,'assets/player-v6/manifest.json'),'utf8'));
+    const runtime=context.MarePlayerV6Runtime.create({manifest,profile:'economy',createCanvas,
+      baseURL:pathToFileURL(repository+path.sep).href,loadImage:url=>loadImage(fileURLToPath(url))});
+    assert.equal(await runtime.ready,true);
+    const player={classId:'sword',appearance96:{gender:'feminino',hairStyle:'hair-bob'},equipment:{weapon:{def:0}}};
+    const frame={direction:'south',action:'attack',progress:.45,time:0,x:130,y:205};
+    assert.equal(await runtime.prepare(player,frame),true);
+    const canvas=createCanvas(260,240),ctx=canvas.getContext('2d');
+    assert.equal(runtime.draw(ctx,player,frame),true);
+    assert.ok(ctx.getImageData(0,0,260,240).data.some((value,index)=>index%4===3&&value>0),
+      'the optimized runtime must draw the existing WebP art');
+    assert.ok(report.pages[0].scriptBytesAfter<report.pages[0].scriptBytesBefore);
   }finally{await fs.rm(root,{recursive:true,force:true});}
 });
 

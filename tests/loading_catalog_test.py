@@ -4,7 +4,6 @@ import random
 import shutil
 import subprocess
 import sys
-import zipfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -74,7 +73,7 @@ class CatalogTest(unittest.TestCase):
             def publish(name, asset_ref=None):
                 site = repo / name
                 shutil.copytree(repo / 'assets', site / 'assets')
-                for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+                for page in ('index.html', 'ui-preview.html'):
                     (site / page).write_text('<html lang="pt-BR"><body>Game</body></html>')
                 write_catalog(site, None, (), pages_asset_ref=asset_ref)
                 return site, json.loads(next(site.glob('game-content-*.json')).read_text())
@@ -129,7 +128,7 @@ class CatalogTest(unittest.TestCase):
             def publish(name, asset_ref=None):
                 site = repo / name
                 shutil.copytree(repo / 'assets', site / 'assets')
-                for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+                for page in ('index.html', 'ui-preview.html'):
                     (site / page).write_text('<html lang="pt-BR"><body>Game</body></html>')
                 write_catalog(site, None, (), pages_asset_ref=asset_ref)
                 manifest = next(site.glob('game-content-*.json'))
@@ -171,51 +170,31 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual((repo / path).read_bytes(), payload)
             self.assertLess(sum(f.stat().st_size for f in compact_site.rglob('*') if f.is_file()),
                             100_000)
-            for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+            for page in ('index.html', 'ui-preview.html'):
                 self.assertIn('data-remote-game-assets', (compact_site / page).read_text())
                 self.assertNotIn('data-remote-game-assets', (full_site / page).read_text())
 
-    def test_hd_transport_restores_the_exact_archives(self):
+    def test_v6_transport_preserves_exact_standalone_atlas_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            target = root / 'tools/rework-base-hd'
-            target.mkdir(parents=True)
-            shared = random.Random(42).randbytes(100_000)
-            for idx in range(3):
-                with zipfile.ZipFile(target / f'{idx}.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
-                    archive.writestr(f'{idx}-frame.png', shared)
-                    archive.writestr('another.png', shared)
-                    archive.writestr('unique.png', bytes([idx]) * 100)
+            originals = {
+                f'assets/player-v6/{profile}/body.fixture.webp':
+                    random.Random(seed).randbytes(100_000)
+                for seed, profile in enumerate(('desktop', 'mobile', 'economy'))
+            }
+            for name, payload in originals.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
             catalog = build_catalog(root)
-            units = catalog['units']
-            patches = catalog['patches']
-            self.assertTrue(patches)
+            self.assertEqual(set(catalog['files']), set(originals))
             self.assertEqual(build_catalog(root), catalog)
-            saved = 0
-            for index, (path, size, digest) in enumerate(units):
-                if digest not in patches:
-                    continue
-                patch_path, patch_size, spans = patches[digest]
-                literal = (root / patch_path).read_bytes()
-                self.assertEqual(len(literal), patch_size)
-                saved += size - patch_size
-                rebuilt = bytearray()
-                consumed = 0
-                for offset, provider, start, count in spans:
-                    gap = offset - len(rebuilt)
-                    rebuilt.extend(literal[consumed:consumed + gap])
-                    consumed += gap
-                    if provider == index:
-                        self.assertLessEqual(start + count, len(rebuilt))
-                        source = rebuilt
-                    else:
-                        self.assertNotIn(units[provider][2], patches)
-                        source = (root / units[provider][0]).read_bytes()
-                    rebuilt.extend(source[start:start + count])
-                rebuilt.extend(literal[consumed:])
-                self.assertEqual(rebuilt, (root / path).read_bytes())
-                self.assertEqual(hashlib.sha256(rebuilt).hexdigest(), digest)
-            self.assertGreater(saved, len(shared) * 2)
+            for name, payload in originals.items():
+                index, offset, size, mime = catalog['files'][name]
+                self.assertEqual((offset, size, mime), (0, len(payload), 'image/webp'))
+                self.assertEqual(catalog['units'][index],
+                                 [name, len(payload), hashlib.sha256(payload).hexdigest()])
+                self.assertEqual((root / name).read_bytes(), payload)
 
     def test_compact_pages_caps_only_the_duplicated_small_file_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -240,23 +219,23 @@ class CatalogTest(unittest.TestCase):
     def test_release_bytes_are_complete_and_versioned(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for path in ['assets/ui/slot.png', 'tools/rework-base-hd/base.zip',
+            for path in ['assets/ui/slot.png', 'assets/player-v6/manifest.json',
+                         'assets/player-v6/desktop/body.fixture.webp',
+                         'player-v6/rig-engine.js', 'tools/rework-base-hd/base.zip',
                          'tools/rework-female-shared-base/index.json',
-                         'tools/rework-female-shared-base/archives/shared-base-000.zip',
                          'portal/test.png', 'docs/review.png']:
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(path.encode())
             first = build_catalog(root)
             self.assertEqual(set(first['files']), {
-                'assets/ui/slot.png', 'tools/rework-base-hd/base.zip',
-                'tools/rework-female-shared-base/index.json',
-                'tools/rework-female-shared-base/archives/shared-base-000.zip'})
+                'assets/ui/slot.png', 'assets/player-v6/manifest.json',
+                'assets/player-v6/desktop/body.fixture.webp', 'player-v6/rig-engine.js'})
             for path, (unit, offset, size, _) in first['files'].items():
                 data = (root / first['units'][unit][0]).read_bytes()
                 self.assertEqual(data[offset:offset + size], (root / path).read_bytes())
             self.assertEqual(build_catalog(root), first)
-            (root / 'assets/ui/slot.png').write_bytes(b'changed')
+            (root / 'assets/player-v6/desktop/body.fixture.webp').write_bytes(b'changed')
             self.assertNotEqual(first, build_catalog(root))
 
 
@@ -271,7 +250,7 @@ class BossPortraitPagesTest(unittest.TestCase):
         self.retained = {
             self.prefix + 'late-bosses-provenance.json': b'{"source":"approved-originals"}',
             'assets/ui/boss-dungeons/preview.png': b'keep-the-preview-local',
-            'tools/rework-base-hd/index.json': b'{"original":"fallback-index"}',
+            'assets/player-v6/manifest.json': b'{"version":6}',
             'boss-dungeon-ui.js': b'globalThis.bossUI = "original-direct-consumer";',
         }
         self.existing = 'assets/sprites-combat-v2/existing.png'
@@ -281,7 +260,7 @@ class BossPortraitPagesTest(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(payload)
         subprocess.run(['git', 'init', '--quiet'], cwd=self.repo, check=True)
-        subprocess.run(['git', 'add', 'assets', 'tools', 'boss-dungeon-ui.js'],
+        subprocess.run(['git', 'add', 'assets', 'boss-dungeon-ui.js'],
                        cwd=self.repo, check=True)
         self.revision = self.commit('Original boss portrait fixture')
 
@@ -297,7 +276,7 @@ class BossPortraitPagesTest(unittest.TestCase):
             target = site / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(self.repo / relative, target)
-        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+        for page in ('index.html', 'ui-preview.html'):
             (site / page).write_text('<html lang="pt-BR"><script defer src="boss-dungeon-ui.js"></script></html>')
         return site
 
@@ -323,7 +302,7 @@ class BossPortraitPagesTest(unittest.TestCase):
             self.assertEqual((full_site / name).read_bytes(), payload)
         for name, payload in self.retained.items():
             self.assertEqual((compact_site / name).read_bytes(), payload)
-        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+        for page in ('index.html', 'ui-preview.html'):
             html = (compact_site / page).read_text()
             self.assertIn('data-remote-game-assets', html)
             self.assertIn('src="boss-dungeon-ui.js"', html)
@@ -387,7 +366,7 @@ class PvpPagesTest(unittest.TestCase):
     def site(self, name):
         site = self.repo / name
         shutil.copytree(self.repo / 'assets', site / 'assets')
-        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+        for page in ('index.html', 'ui-preview.html'):
             (site / page).write_text('<html lang="pt-BR"><body>Game</body></html>')
         return site
 
@@ -414,7 +393,7 @@ class PvpPagesTest(unittest.TestCase):
                          [self.existing])
         expected = ('data-pvp-result-assets="https://raw.githubusercontent.com/'
                     f'Eximaq/mare-partida/{self.revision}/{self.prefix}"')
-        for page in ('index.html', 'ui-preview.html', 'bancada-hd.html'):
+        for page in ('index.html', 'ui-preview.html'):
             self.assertIn(expected, (compact_site / page).read_text())
             self.assertNotIn('data-pvp-result-assets', (full_site / page).read_text())
         self.assertLess(sum(f.stat().st_size for f in compact_site.rglob('*') if f.is_file()),
@@ -449,3 +428,4 @@ class PvpPagesTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

@@ -1,10 +1,7 @@
 """Index the public game payload and coalesce small objects for first installation."""
-from collections import Counter, defaultdict
 import hashlib
 import json
-import struct
 import subprocess
-import zipfile
 from pathlib import Path
 
 TYPES = {'.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg',
@@ -13,13 +10,7 @@ TYPES = {'.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg',
          '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
          '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf'}
 # Only production roots emitted by build_pages, never editor trees from --include-reviews.
-ROOTS = ('assets', 'icones_menu_pirata', 'tools/paper-doll-96-v3', 'tools/rework-accessories',
-         'tools/rework-weapons', 'tools/rework-outfits', 'tools/rework-base-hd',
-         'tools/rework-weapon-layers-hd', 'tools/rework-modular-outfits-hd',
-         'tools/rework-female-north-rig', 'tools/rework-female-profile-rig',
-         'tools/rework-female-dagger-p22', 'tools/rework-firearm113-coat', 'tools/rework-sword0-checkpoint',
-         'tools/rework-combat-wardrobe', 'tools/rework-female-dagger-wardrobe',
-         'tools/rework-female-shared-base')
+ROOTS = ('assets', 'icones_menu_pirata', 'player-v6')
 
 
 PAGES_EXTERNAL_ROOTS = (
@@ -32,9 +23,6 @@ PAGES_EXTERNAL_ROOTS = (
     'assets/sprites-combat-v2/', 'assets/akuma/reworks/', 'assets/weekly-boss/admirals/',
     'assets/skypiea/living-sky/',
     'assets/kingdom-war/bastion/',
-    'tools/rework-accessories/assets/',
-    'tools/rework-base-hd/archives/', 'tools/rework-weapon-layers-hd/archives/',
-    'tools/rework-modular-outfits-hd/archives/', 'tools/rework-female-shared-base/archives/',
 )
 # These result images are requested only after combat, outside the installation
 # catalogue. Keep metadata and any future files local unless explicitly listed.
@@ -48,68 +36,6 @@ EXTERNAL_TYPES = ('.png', '.webp', '.jpg', '.jpeg', '.gif', '.zip')
 
 def external_asset(path, roots):
     return path.startswith(roots) and path.lower().endswith(EXTERNAL_TYPES)
-
-
-HD_ROOTS = {'tools/rework-base-hd', 'tools/rework-weapon-layers-hd', 'tools/rework-modular-outfits-hd'}
-
-
-def hd_patches(root, units):
-    """Ship only missing bytes when another installed archive contains identical ZIP payloads."""
-    sources = defaultdict(list)
-    blocks = {}
-    for index, (path, _, _) in enumerate(units):
-        if not path.endswith('.zip') or '/'.join(path.split('/')[:2]) not in HD_ROOTS:
-            continue
-        entries = blocks[index] = []
-        with (root / path).open('rb') as stream, zipfile.ZipFile(stream) as archive:
-            for info in sorted(archive.infolist(), key=lambda entry: entry.header_offset):
-                if info.compress_size < 1024:
-                    continue
-                stream.seek(info.header_offset + 26)
-                name, extra = struct.unpack('<HH', stream.read(4))
-                offset = info.header_offset + 30 + name + extra
-                stream.seek(offset)
-                key = hashlib.sha256(stream.read(info.compress_size)).digest()
-                entries.append((offset, info.compress_size, key))
-                sources[key].append((index, offset))
-
-    # Keep original ZIP URLs for direct consumers. Limit additional Pages storage,
-    # spending it on archives with the largest proportion of reusable bytes first.
-    budget = 5 * 1024 * 1024
-    patches, pinned = {}, set()
-    def reuse_ratio(index):
-        return sum(size for _, size, key in blocks[index] if len(sources[key]) > 1) / units[index][1]
-
-    digest_counts = Counter(unit[2] for unit in units)
-    for index in sorted(blocks, key=reuse_ratio, reverse=True):
-        path, size, digest = units[index]
-        if index in pinned or digest_counts[digest] > 1:
-            continue
-        spans = []
-        for offset, count, key in blocks[index]:
-            choices = [(i, start) for i, start in sources[key]
-                       if (i == index and start < offset) or (i != index and units[i][2] not in patches
-                                                              and units[i][2] != digest)]
-            if choices:
-                provider, start = min(choices, key=lambda ref: (ref[0] != index, ref[0] not in pinned, ref))
-                spans.append([offset, provider, start, count])
-        saved = sum(span[3] for span in spans)
-        if saved < 64 * 1024 or size - saved > budget:
-            continue
-        data = (root / path).read_bytes()
-        literal = bytearray()
-        cursor = 0
-        for offset, provider, _, count in spans:
-            literal.extend(data[cursor:offset])
-            cursor = offset + count
-            if provider != index:
-                pinned.add(provider)
-        literal.extend(data[cursor:])
-        patch = 'loading-packs/' + hashlib.sha256(literal).hexdigest()[:24] + '.delta'
-        (root / patch).write_bytes(literal)
-        patches[digest] = [patch, len(literal), spans]
-        budget -= len(literal)
-    return patches
 
 
 def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, external_roots=()):
@@ -155,9 +81,6 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
             budget -= size
     for f in paths:
         path = f.relative_to(root).as_posix()
-        if compatibility_files is not None and path.startswith('tools/paper-doll-96-v3/'):
-            if path.split('/', 2)[2] not in compatibility_files:
-                continue
         data = f.read_bytes()
         size = len(data)
         mime = TYPES[f.suffix.lower()]
@@ -174,7 +97,7 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
         if entry[0] is None:
             entry[0] = len(units)
             units.append([path, entry[2], entry.pop()])
-    return {'units': units, 'files': files, 'patches': hd_patches(root, units)}
+    return {'units': units, 'files': files, 'patches': {}}
 
 
 def split_pages_assets(root, manifest, revision):
@@ -238,8 +161,6 @@ def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False
     result_attribute = (f' data-pvp-result-assets="{manifest["assetBase"]}{PAGES_ON_DEMAND_ROOTS[0]}"'
                         if pages_asset_ref else '')
     pages = ['index.html', 'ui-preview.html']
-    if pages_asset_ref:
-        pages.append('bancada-hd.html')
     for name in pages:
         html = root / name
         html.write_text(html.read_text(encoding='utf-8').replace(

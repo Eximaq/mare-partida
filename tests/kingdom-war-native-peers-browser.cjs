@@ -1,14 +1,14 @@
 'use strict';
-// Real native compositor + approved Zoan sheets in the shipped arena renderer.
+// Real V6 compositor + approved Zoan sheets in the shipped arena renderer.
 // Only transport/state is a fixture. No body-drawing substitute is installed.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
 const {createServer}=require('node:http'),{fixtureHTML}=require('./kingdom-war-arena-browser.cjs');
 const repo=path.resolve(__dirname,'..'),published=path.join(repo,'dist');
-const output=path.resolve(process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-war-native-peers'));
+const output=path.resolve(process.env.MARE_QA_DIR||path.join(os.tmpdir(),'mare-war-v6-peers'));
 const mime={'.js':'text/javascript','.html':'text/html','.json':'application/json','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp'};
 async function html(){
  const index=await fs.readFile(path.join(repo,'index.html'),'utf8');
- const native=[...index.matchAll(/<script[^>]* src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/^(?:player-rework-|paper-doll-96-lobby|character-appearance|headgear-visibility|native-head-compat|hd-position\.js|tools\/rework-accessories\/vendor)/.test(f));
+ const native=[...index.matchAll(/<script[^>]* src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/^(?:player-v6[\/.-]|player-visual\.js|character-appearance\.js|headgear-visibility\.js|cosmetics?(-art)?\.js)/.test(f));
  const fruitScripts=[...index.matchAll(/<script[^>]* src="([^"]+)"/g)].map(m=>m[1]).filter(f=>/^(?:neko-system|ushi-(?:rules|art-data|system)|doru-(?:data|system)|wolf-(?:data|system)|akuma-passives|rank-c-(?:data|system|expansion-data|expansion)|rank-b-(?:data|system)|hoya-(?:data|system)|jiki-(?:data|assembly-art|system)|ryu-(?:data|system)|akuma-system|supa-art|zoan-art|sprite-combat-v2(?:-data)?|combat-animation|peer-fruit-art)\.js$/.test(f));
  const modules=[...fruitScripts,...native];
  const setup=`
@@ -20,25 +20,25 @@ async function html(){
  kingdomWarQA.native=[];kingdomWarQA.forms=[];kingdomWarQA.dolls=[];kingdomWarQA.lowerImages=new Set();kingdomWarQA.splitFrames=0;kingdomWarQA.trace=[];kingdomWarQA.longTasks=[];
  performance.setResourceTimingBufferSize(1024);
  new PerformanceObserver(list=>{for(const entry of list.getEntries())if(kingdomWarQA.longTasks.length<128)kingdomWarQA.longTasks.push({start:entry.startTime,duration:entry.duration});}).observe({type:'longtask'});
- kingdomWarQA.resources=()=>performance.getEntriesByType('resource').filter(e=>e.name.endsWith('.zip')).slice(0,48).map(e=>({path:new URL(e.name).pathname,start:e.startTime,duration:e.duration,bytes:e.transferSize}));
+ kingdomWarQA.resources=()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/assets/player-v6/')).slice(0,48).map(e=>({path:new URL(e.name).pathname,start:e.startTime,duration:e.duration,bytes:e.transferSize}));
  const trace=(event,value={})=>{if(kingdomWarQA.trace.length<256)kingdomWarQA.trace.push({at:performance.now(),event,...value});};
- const createHD=MareReworkNativeHD.create;
- MareReworkNativeHD.create=options=>{const hd=createHD(options),prepare=hd.prepareConfiguration;hd.prepareConfiguration=(poses,...args)=>{
-   const identity=poses.map(({player,options})=>({id:player.id,skin:player.appearance96?.skinColor,action:options.action,direction:options.direction})),started=performance.now();
-   trace('prepare-start',{poses:identity});const task=prepare.call(hd,poses,...args);
-   void task.then(bundle=>trace('prepare-end',{poses:identity,duration:performance.now()-started,coverage:bundle.coverage}),error=>trace('prepare-error',{poses:identity,duration:performance.now()-started,error:error.message}));return task;
- };return hd;};
+ const createV6=MarePlayerV6Runtime.create;
+ MarePlayerV6Runtime.create=options=>{const runtime=createV6(options),prepare=runtime.prepare;runtime.prepare=(player,pose,...args)=>{
+   const identity=[{id:player.id,skin:player.appearance96?.skinColor,action:pose.action,direction:pose.direction}],started=performance.now();
+   trace('prepare-start',{poses:identity});const task=prepare.call(runtime,player,pose,...args);
+   void task.then(ready=>trace('prepare-end',{poses:identity,duration:performance.now()-started,ready,renderer:'player-v6'}),error=>trace('prepare-error',{poses:identity,duration:performance.now()-started,error:error.message}));return task;
+ };return runtime;};
  const createActors=MareKingdomWarPresentation.createActors;
  MareKingdomWarPresentation.createActors=options=>{const presenter=createActors(options);if(!presenter)return presenter;const update=presenter.update;let previous;
    presenter.update=(next,received,...args)=>{if(next!==previous){previous=next;trace('snapshot',{received,actors:next?.actors?.map(a=>({id:a.id,x:a.hero.x,y:a.hero.y}))});}return update.call(presenter,next,received,...args);};return presenter;
  };
  const nativeImage=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const result=nativeImage.call(this,im,...args);if(im?.src?.includes('/assets/'))kingdomWarQA.lowerImages.add(new URL(im.src).pathname);return result;};
- const createNative=MarePaperDoll96Lobby.create;
- MarePaperDoll96Lobby.create=options=>{const doll=createNative(options),draw=doll.drawPeer,previous=new Map();let walkSamples=0;kingdomWarQA.dolls.push(doll);doll.drawPeer=(ctx,player,pose)=>{
+ const createNative=MarePlayerVisual.create;
+ MarePlayerVisual.create=options=>{const doll=createNative(options),draw=doll.drawPeer,previous=new Map();let walkSamples=0;kingdomWarQA.dolls.push(doll);doll.drawPeer=(ctx,player,pose)=>{
    const shown=draw(ctx,player,pose),visual=doll.peerVisual().displayed.find(v=>v.id===player.id);
-   if(pose.x>=0){const key=JSON.stringify([pose.action,pose.direction,shown,visual?.state,visual?.exact,visual?.coverage]);
+   if(pose.x>=0){const key=JSON.stringify([pose.action,pose.direction,shown,visual?.state,visual?.exact,visual?.renderer]);
      if(previous.get(player.id)!==key||pose.action==='walk'&&walkSamples++<80){previous.set(player.id,key);trace('draw',{id:player.id,action:pose.action,direction:pose.direction,x:pose.x,y:pose.y,shown,...visual});}
-     if(shown){kingdomWarQA.native.push({id:player.id,action:pose.action,progress:pose.progress,x:pose.x,y:pose.y,...visual});if(kingdomWarQA.native.length>600)kingdomWarQA.native.shift();}
+     if(shown){kingdomWarQA.native.push({id:player.id,action:pose.action,progress:pose.progress,x:pose.x,y:pose.y,selection:doll.snapshot().runtime?.last?.selection,...visual});if(kingdomWarQA.native.length>600)kingdomWarQA.native.shift();}
    }return shown;
  };return doll;};
  const drawZoan=MareZoanArt.draw;MareZoanArt.draw=(ctx,id,x,y,pose)=>{const shown=drawZoan(ctx,id,x,y,pose);if(shown){kingdomWarQA.forms.push({id,action:pose.action,progress:pose.progress});if(kingdomWarQA.forms.length>300)kingdomWarQA.forms.shift();}return shown;};
@@ -49,7 +49,7 @@ async function html(){
  kingdomWarQA.shootNorth=()=>{const startedAt=Date.parse('2026-12-05T17:10:00Z')+performance.now();for(const actor of fixture.actors.slice(0,2))actor.attackPoses=[{startedAt,duration:2,direction:'back'}];fixture.actors[2].attackPoses=[{startedAt,duration:.7,direction:'back',special:true,fruitKey:'1',action:'dash'}];return startedAt;};
  `;
  return fixtureHTML().replace('<script>\nconst fixture =',modules.map(f=>'<script src="/'+f+'"></script>').join('')+'<script>\nconst fixture =')
-  .replace(/window\.MarePaperDoll96Lobby = \{create:.*?\n/,'')
+  .replace(/window\.MarePlayerVisual = \{create:.*?\n/,'')
   .replace('</script><script src="/kingdom-war-ui.js">',setup+'</script><script src="/kingdom-war-ui.js">');
 }
 async function main(){
@@ -58,8 +58,7 @@ async function main(){
   const fixture=await html();
   server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(pathname==='/__native'){res.setHeader('content-type',mime['.html']);res.end(fixture);return;}
    const relative=pathname.slice(1);if(relative.split('/').includes('..'))throw Error('outside fixture');
-   // Generated indexes from the actual Pages build; code and original archive
-   // bytes from this worktree, all same-origin and subject to runtime integrity.
+   // Published V6 images and code are served with their original bytes and integrity metadata.
    let data;try{data=await fs.readFile(path.join(relative.startsWith('tools/')?published:repo,relative));}catch{data=await fs.readFile(path.join(repo,relative));}
    res.setHeader('content-type',mime[path.extname(relative)]||'application/octet-stream');res.end(data);
   }catch{res.statusCode=404;res.end('not found');}});
@@ -70,14 +69,13 @@ async function main(){
   page.on('response',r=>{if(r.status()>=400)requests.push({url:r.url(),status:r.status()});else if(r.url().endsWith('.zip'))archives.add(new URL(r.url()).pathname);});
   await page.route('**/*',route=>route.request().url().startsWith(origin+'/')||route.request().url().startsWith('data:')?route.continue():route.abort());
   await page.goto(origin+'/__native');await page.locator('#modesQuickMenu .war-entry').click();
-  await page.waitForFunction(()=>kingdomWarQA.native.filter(v=>v.action==='idle'&&v.exact&&v.coverage?.some(c=>!c.source.startsWith('native96/'))).length>4&&kingdomWarQA.forms.some(v=>v.action==='idle'));
+  await page.waitForFunction(()=>kingdomWarQA.native.filter(v=>v.action==='idle'&&v.exact&&v.renderer==='player-v6').length>4&&kingdomWarQA.forms.some(v=>v.action==='idle'));
   const idle=await page.evaluate(()=>kingdomWarQA.native.filter(v=>v.action==='idle'&&v.exact).slice(-2));
   await page.screenshot({path:path.join(output,'native-idle.png'),fullPage:true});
-  // drawPeer already queued these six poses. Observe their real completion;
-  // an idle frame alone does not mean the full directional walk is prepared.
-  await page.waitForFunction(()=>fixture.actors.slice(0,2).every(actor=>['idle','walk','attack'].every(action=>
+  // V6 prepares the directional layered image once; procedural idle, walk and attack share those decoded sources.
+  await page.waitForFunction(()=>fixture.actors.slice(0,2).every(actor=>['idle'].every(action=>
     kingdomWarQA.trace.some(event=>event.event==='prepare-end'&&event.poses.some(pose=>pose.id===fixture.state.arena.id+':'+actor.id&&pose.action===action&&pose.direction==='north')&&
-      event.coverage?.length&&event.coverage.every(pose=>pose.frames>0&&!pose.omitted?.length&&!pose.unsupported?.length)))));
+      event.ready===true&&event.renderer==='player-v6'))));
   const prewarm=await page.evaluate(()=>({readyAt:performance.now(),completed:kingdomWarQA.trace.filter(event=>event.event==='prepare-end')}));
   await page.evaluate(()=>kingdomWarQA.moveNorth());
   await page.waitForFunction(()=>fixture.actors.slice(0,2).every(actor=>kingdomWarQA.native.some(v=>v.id===fixture.state.arena.id+':'+actor.id&&v.action==='walk'&&v.exact&&v.y>786&&v.y<850)));
@@ -87,7 +85,7 @@ async function main(){
   await page.waitForFunction(()=>new Set(kingdomWarQA.native.filter(v=>v.action==='attack'&&v.exact&&v.progress>0&&v.progress<1).map(v=>v.id)).size===2&&kingdomWarQA.forms.some(v=>v.action==='dash'&&v.progress>0));
   await page.screenshot({path:path.join(output,'native-attack-phoenix.png'),fullPage:true});
   const clips=await page.evaluate(()=>kingdomWarQA.native.filter(v=>v.action==='attack'&&v.exact));
-  assert(clips.every(v=>v.coverage.some(c=>c.source==='mosquete4-north-native-layers')),'the native Mosquete clip actually drew for both peers');
+  assert(clips.every(v=>v.renderer==='player-v6'&&v.selection.weapon==='4'),'the selected Mosquete actually drew through V6 for both peers');
   await page.waitForFunction(()=>kingdomWarQA.native.at(-1)?.action==='idle'&&kingdomWarQA.forms.at(-1)?.action==='idle');
   const waitLowerAssets=page.waitForResponse(r=>r.url().includes('/assets/akuma/')&&r.url().includes('beri')&&r.status()===200);
   await page.evaluate(()=>kingdomWarQA.prepareLower());await waitLowerAssets;
@@ -99,8 +97,8 @@ async function main(){
   await page.evaluate(()=>{kingdomWarQA.native=[];});
   await page.waitForFunction(()=>kingdomWarQA.native.some(v=>v.id==='qa-native:fighter-1'&&v.action==='idle'&&v.exact));
   const snapshots=await page.evaluate(()=>kingdomWarQA.dolls.map(d=>({state:d.snapshot().state,errors:d.snapshot().errors,peers:d.peerVisual()})));
-  assert.deepEqual(errors,[],'no native browser exceptions or sprite errors');assert.deepEqual(requests,[],'all real native dependencies loaded');
-  await fs.writeFile(path.join(output,'report.json'),JSON.stringify({status:'passed',scope:'shipped War UI and native compositor; confirmed fixture transport; two male native appearances idle/walk/attack north, Phoenix idle/dash, Doru/Beri/Hoya with native bodies',idle,prewarm,attackFrames:clips.length,lower,archives:[...archives],snapshots,errors,requests,...await page.evaluate(()=>({trace:kingdomWarQA.trace,longTasks:kingdomWarQA.longTasks,resources:kingdomWarQA.resources()}))},null,2));
+  assert.deepEqual(errors,[],'no V6 browser exceptions or sprite errors');assert.deepEqual(requests,[],'all real V6 dependencies loaded');
+  await fs.writeFile(path.join(output,'report.json'),JSON.stringify({status:'passed',scope:'shipped War UI and V6 compositor; confirmed fixture transport; two male V6 appearances idle/walk/attack north, Phoenix idle/dash, Doru/Beri/Hoya with V6 bodies',idle,prewarm,attackFrames:clips.length,lower,archives:[...archives],snapshots,errors,requests,...await page.evaluate(()=>({trace:kingdomWarQA.trace,longTasks:kingdomWarQA.longTasks,resources:kingdomWarQA.resources()}))},null,2));
   console.log(JSON.stringify({status:'passed',attackFrames:clips.length,archives:[...archives],output}));
  }catch(error){if(page){await page.screenshot({path:path.join(output,'failure.png'),fullPage:true}).catch(()=>{});await fs.writeFile(path.join(output,'failure.json'),JSON.stringify({error:error.stack,errors,requests,diagnostics:await page.evaluate(()=>({dolls:window.kingdomWarQA?.dolls?.map(d=>({snapshot:d.snapshot(),peers:d.peerVisual()})),native:window.kingdomWarQA?.native?.slice(-5),forms:window.kingdomWarQA?.forms?.slice(-5),trace:window.kingdomWarQA?.trace,longTasks:window.kingdomWarQA?.longTasks,resources:window.kingdomWarQA?.resources?.()})).catch(()=>null)},null,2));}throw error;}
  finally{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));}
