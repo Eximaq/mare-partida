@@ -1,0 +1,162 @@
+{
+  "id": "marinheiro",
+  "status": "visual-candidate",
+  "level": 40,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    832,
+    464
+  ],
+  "anchor": [
+    416,
+    426
+  ],
+  "worldHeight": 105,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.27202072538860106,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "fps": 12,
+      "authoredFrames": 1,
+      "timeline": [
+        0
+      ],
+      "loop": true,
+      "sha256": "c8e3b76cb8c9ac6c8879a92923743df6606c821e143ac3dd0a628d7a326645da"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "fps": 8,
+      "authoredFrames": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "loop": true,
+      "sha256": "ba47417e82d813b8d84e3d45ede5831ac956e08c7a5a128c360a8b1b1a43460c"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "fps": 24,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": true,
+      "sha256": "09ba7993c6dce6b31804af7344720ec7c57f6f3ef9527e7fb322a5e1098c6ffb"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "fps": 24,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "e522dfc2d6c218b6059fcbcf7d8cb766ceef73d9ddb21f173905710a76319b38",
+      "impactFrame": 14
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "fps": 24,
+      "authoredFrames": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": false,
+      "sha256": "1d3251f3d3f0f4400bc12692b8e9d5dfecda481d1842fc40bef95e7cd426f41f"
+    }
+  },
+  "notes": "Only visual candidate. Original hit timing, damage, effects and specials unchanged."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "helmeppo",
+  "status": "referencia-visual-revisada-sem-ciclos",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    464,
+    464
+  ],
+  "anchor": [
+    232,
+    426
+  ],
+  "sourceVisibleHeights": [
+    615,
+    614,
+    620,
+    620
+  ],
+  "normalizedVisibleHeight": 386,
+  "worldVisibleHeight": 108.16,
+  "file": "repouso.webp"
+}

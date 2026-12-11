@@ -1,0 +1,182 @@
+{
+  "id": "hawkins",
+  "level": 141,
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    1088,
+    576
+  ],
+  "anchor": [
+    544,
+    516
+  ],
+  "worldHeight": 114,
+  "normalizedVisibleHeight": 386,
+  "scale": 0.29533678756476683,
+  "status": "visual-candidate",
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        1088,
+        2304
+      ],
+      "framesPerDirection": 1,
+      "authoredFrames": 1,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0
+      ],
+      "sha256": "9fb8b86fdf3a701f7310f2e115d6d4921299a54d1c18405f7ef72b89cb9e0bd7"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 4,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "7e44d32fbbd62d8232b5093b30127522edc68a8eb3e53e9a27f5d9e459a74a01"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 8,
+      "loop": true,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "388af98595429d56bdb61319f65794565001d05f9e054c926ea0371c5a0bd3e6"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 10,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "6c696d8740e892f39d9f42ddff0cb2555f48c21e4d98ed9baa980b7e6c5eacd7",
+      "impactFrame": 2,
+      "impactFrameByDirection": {
+        "south": 2,
+        "north": 2,
+        "west": 2,
+        "east": 2
+      },
+      "originalVisualEffect": {
+        "file": "tarot-original.webp",
+        "size": [
+          768,
+          768
+        ],
+        "cell": [
+          192,
+          192
+        ],
+        "fps": 10,
+        "timeline": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "activeSlotsByDirection": {
+          "south": [
+            1,
+            2
+          ],
+          "north": [
+            1,
+            2
+          ],
+          "west": [
+            1,
+            2
+          ],
+          "east": [
+            1,
+            2
+          ]
+        },
+        "referenceHeightByDirection": {
+          "south": 104,
+          "north": 105,
+          "west": 105,
+          "east": 105
+        },
+        "sourceAnchorByDirection": {
+          "south": [
+            96,
+            166
+          ],
+          "north": [
+            96,
+            166
+          ],
+          "west": [
+            96,
+            166
+          ],
+          "east": [
+            96,
+            166
+          ]
+        },
+        "sha256": "1d8e0f03479c34ed1ab451695367301eb40c0ce7e2a59e8d1d2f8335e494abd2",
+        "layer": "front",
+        "notes": "Camada de apresenta\u00e7\u00e3o isolada da anima\u00e7\u00e3o original: sem alterar os quadros de combate."
+      }
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        4352,
+        2304
+      ],
+      "framesPerDirection": 4,
+      "authoredFrames": 4,
+      "fps": 22.22222222222222,
+      "loop": false,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "b763278a73835b9857dd7dc87218564f088d41ec6e2b2750d0a76cc275cfdf38"
+    }
+  }
+}

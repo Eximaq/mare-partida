@@ -1,0 +1,190 @@
+{
+  "id": "cabaji",
+  "level": 13,
+  "status": "visual-candidate-hd-revisao-2",
+  "directions": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "cell": [
+    464,
+    464
+  ],
+  "anchor": [
+    232,
+    426
+  ],
+  "worldHeight": 112.5,
+  "scale": 0.2914507772020725,
+  "baseGameCommit": "cf2f187a1ba49cbcd12bbbcdf20bfc3eff21adec",
+  "notes": {
+    "attack": "Sabre sem arco incorporado. Momento de contato lógico 14 preservado; efeitos existentes seguem no jogo atual nesta etapa.",
+    "hurt": "Somente o sul tinha reação orientada no original. As outras três direções foram preparadas em cima das vistas de repouso.",
+    "walk": "Lados desenhados separadamente para manter a franja e o lado raspado. Oeste em oito chaves; demais direções em quatro chaves no mesmo relógio do jogo.",
+    "breathe": "Deformação visual suave do tórax e ombros, com base da perna e pés idênticos aos do repouso.",
+    "status": "Prévia isolada; não altera o renderizador do jogo nem a validação autenticada."
+  },
+  "baseArt": {
+    "idle": {
+      "south": "assets/sprites-combat-v2/cabaji/idle-south.png",
+      "east": "assets/sprites-combat-v2/cabaji/idle-east.png",
+      "north": "assets/sprites-combat-v2/cabaji/idle-north.png",
+      "west": "assets/sprites-combat-v2/cabaji/idle-west.png"
+    },
+    "attack": {
+      "north": "assets/sprites-combat-v2/cabaji/attack-north.png",
+      "west": "assets/sprites-combat-v2/cabaji/attack-west.png",
+      "east": "assets/sprites-combat-v2/cabaji/attack-east.png",
+      "south": "assets/sprites-combat-v2/cabaji/attack-south.png"
+    },
+    "walk": {
+      "east": "assets/sprites-combat-v2/cabaji/walk-east.png",
+      "north": "assets/sprites-combat-v2/cabaji/walk-north.png",
+      "west": "assets/sprites-combat-v2/cabaji/walk-west.png",
+      "south": "assets/sprites-combat-v2/cabaji/walk-south.png"
+    },
+    "hurt": {
+      "south": "assets/sprites-combat-v2/cabaji/hurt-south.png"
+    }
+  },
+  "clips": {
+    "idle": {
+      "file": "idle.webp",
+      "size": [
+        464,
+        1856
+      ],
+      "framesPerDirection": 1,
+      "timeline": [
+        0
+      ],
+      "fps": 0,
+      "loop": false,
+      "sha256": "32e2c35b771351f10d4b7205cb703af7b89deb2bd9bb490690bf47d6c508301b"
+    },
+    "breathe": {
+      "file": "breathe.webp",
+      "size": [
+        2784,
+        1856
+      ],
+      "framesPerDirection": 6,
+      "timeline": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 5,
+      "loop": true,
+      "sha256": "133759b9706a273f14fbbbd16798b9be6d8a9e431e5ce12e6f6df85c8d51ede8"
+    },
+    "walk": {
+      "file": "walk.webp",
+      "size": [
+        3712,
+        1856
+      ],
+      "framesPerDirection": 8,
+      "timeline": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7
+      ],
+      "fps": 24,
+      "loop": true,
+      "sha256": "3c9e0ff6c8be256f093aa66fd7b23452a1ba158783e6cfc5550817c0c88e206c"
+    },
+    "attack": {
+      "file": "attack.webp",
+      "size": [
+        1856,
+        1856
+      ],
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "fps": 24,
+      "loop": false,
+      "sha256": "2dadd18e45b38f3fe4a37d4d0bda51c3120243d6c5df26827afc6e9f80284573",
+      "impactFrame": 14
+    },
+    "hurt": {
+      "file": "hurt.webp",
+      "size": [
+        1856,
+        1856
+      ],
+      "framesPerDirection": 4,
+      "timeline": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 22.22222222222222,
+      "loop": false,
+      "sha256": "ffc8c8598a2a28fa2d425d6c216128eed7f2b4049f341c90b3982f36caec29a2"
+    }
+  },
+  "normalizedVisibleHeight": 386
+}
