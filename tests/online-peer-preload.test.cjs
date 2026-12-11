@@ -1,37 +1,22 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const lobbySource=fs.readFileSync(require.resolve('../paper-doll-96-lobby.js'),'utf8');
+const {fixture,canvas}=require('./helpers/player-v6-fixture.cjs');
 const gameSource=fs.readFileSync(require.resolve('../game.js'),'utf8');
-const settle=()=>new Promise(resolve=>setImmediate(resolve));
 
-async function fixture(){
- const requested=[];
- const native={ready:Promise.resolve(),selectVisual:()=>({}),snapshot:()=>({}),height:()=>96,
-  async prepareConfiguration([pose]){requested.push({...pose.options});return {coverage:[pose.options],release(){},draw:()=>true};}};
- const root={MareHeadgear:{hidden:()=>false},MareReworkNativeHD:{create:()=>native}};
- const run=new Function('globalThis','URL','fetch','performance','AbortController','console',lobbySource+';return globalThis.MarePaperDoll96Lobby;');
- const lobby=run(root,class URL{},async()=>({ok:false}),performance,AbortController,{error(){}}).create({baseURL:'https://fixture.invalid/'});
- await lobby.ready;
- const peer={id:'marine-gunner',classId:'gunner',equipment:{weapon:{def:4}}};
- const draw=scene=>lobby.drawPeer({},peer,{scene,action:'idle',direction:'north',time:0});
- return {lobby,requested,draw};
-}
-
-test('a God Valley peer prepares its north attack before the first shot',async()=>{
- const f=await fixture();f.draw('battlefield');await settle();
- assert(f.requested.some(p=>p.action==='attack'&&p.direction==='north'),
-  'the active battlefield must warm the class attack while the peer is idle');
- const count=f.requested.length;
- for(let i=0;i<5;i++)f.draw('battlefield');
- await settle();assert.equal(f.requested.length,count,'render frames reuse the prepared clips');
-});
-
-test('entering combat warms attacks even when the same direction was ready in the port',async()=>{
- const f=await fixture();f.draw('lobby');await settle();
- assert.equal(f.requested.some(p=>p.action==='attack'),false);
- f.draw('battlefield');await settle();
- assert(f.requested.some(p=>p.action==='attack'&&p.direction==='north'),
-  'the port warmup must not suppress the combat warmup');
+for(const scene of ['battlefield','lobby'])test('a '+scene+' peer can walk and fire north from the already decoded V6 appearance',async()=>{
+ const f=fixture(),core=f.createCore();await core.ready;
+ const peer={id:'marine-gunner',classId:'gunner',equipment:{weapon:{def:4}},appearance96:{gender:'masculino',skinColor:'ebony'}};
+ const saved=JSON.stringify(peer),surface=canvas.createCanvas(300,240),ctx=surface.getContext('2d');
+ core.drawPeer(ctx,peer,{scene,action:'idle',direction:'north',time:0,x:150,y:200});
+ assert.equal(await core.prepareVisual(peer,{consumer:'shared-lobby',action:'idle',direction:'north'}),true);
+ const count=f.loads.length;
+ for(const action of ['idle','walk','attack']){
+  assert.equal(core.drawPeer(ctx,peer,{scene:'battlefield',action,direction:'north',time:.4,progress:.4,x:150,y:200}),true);
+  assert.equal(core.peerVisual().displayed[0].renderer,'player-v6');
+  assert.equal(core.peerVisual().displayed[0].exact,true);
+ }
+ assert.equal(f.loads.length,count,'the first shot does not request a replacement sprite');
+ assert.equal(JSON.stringify(peer),saved);
 });
 
 test('remote Zoan forms are requested with the roster before their first rendered attack',()=>{

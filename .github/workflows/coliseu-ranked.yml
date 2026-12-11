@@ -9,7 +9,7 @@ on:
       - 'social-ui.js'
       - 'hierarchy-ui.js'
       - 'party-ui.js'
-      - 'paper-doll-96-lobby.js'
+      - 'player-visual.js'
       - 'map-player-hud.js'
       - 'dressrosa-colosseum*'
       - 'assets/dressrosa-colosseum/**'
@@ -102,12 +102,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Conferir revisão dos recursos do personagem
-        run: |
-          python3 - <<'PY'
-          from tools.player96_release import expected_release, verify_release
-          print('Revisão esperada:', expected_release()['assetRevision'], flush=True)
-          verify_release()
-          PY
+        run: python3 tools/player_v6_release.py --check
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -149,7 +144,7 @@ jobs:
         run: |
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" node tests/dressrosa-colosseum-browser.cjs
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-combat-evidence" node --import tsx tests/coliseu-arena-browser.cjs
-          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 COLISEU_NATIVE=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-native-evidence" node --import tsx tests/coliseu-arena-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 COLISEU_V6=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-v6-evidence" node --import tsx tests/coliseu-arena-browser.cjs
           NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 COLISEU_FRUIT=1 MARE_QA_DIR="$RUNNER_TEMP/coliseu-fruit-evidence" node --import tsx tests/coliseu-arena-browser.cjs
       - name: Adversário selecionado e arena real fora da janela da Liga
         run: NODE_PATH="$RUNNER_TEMP/mare-coliseu-browser/node_modules" COLISEU_DIST=1 MARE_COLISEU_REPLAY="$RUNNER_TEMP/coliseu-fruit-evidence/authoritative-replay.json" MARE_QA_DIR="$RUNNER_TEMP/coliseu-flow-evidence" node tests/coliseu-flow-browser.cjs
@@ -175,7 +170,7 @@ jobs:
           path: |
             ${{ runner.temp }}/coliseu-map-evidence/
             ${{ runner.temp }}/coliseu-combat-evidence/
-            ${{ runner.temp }}/coliseu-native-evidence/
+            ${{ runner.temp }}/coliseu-v6-evidence/
             ${{ runner.temp }}/coliseu-fruit-evidence/
             ${{ runner.temp }}/coliseu-flow-evidence/
             ${{ runner.temp }}/coliseu-ui-evidence/

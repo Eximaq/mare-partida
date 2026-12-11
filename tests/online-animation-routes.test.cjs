@@ -4,7 +4,8 @@ const {classifyRoute,coveringLoadouts,visibleEquipmentFor}=require('../tools/aud
 test('expected visible slots obey the actual headgear policy while retaining the equipped identity',()=>{
  const male={appearance96:{gender:'masculino'},equipment:{weapon:{def:4},head:{def:18},boots:{def:8}}};
  const saved=JSON.stringify(male);
- assert.deepEqual(visibleEquipmentFor(male,{weaponless:true}),{boots:8});
+ assert.deepEqual(visibleEquipmentFor(male,{weaponless:true}),{head:18,boots:8});
+ assert.deepEqual(visibleEquipmentFor({...male,preferences:{hideHeadgear:true}},{weaponless:true}),{boots:8});
  const female={...male,appearance96:{gender:'feminino'}};
  assert.deepEqual(visibleEquipmentFor(female,{weaponless:true}),{head:18,boots:8});
  assert.deepEqual(visibleEquipmentFor({...female,preferences:{hideHeadgear:true}},{weaponless:false}),{weapon:4,boots:8});

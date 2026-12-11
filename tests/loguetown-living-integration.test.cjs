@@ -120,7 +120,7 @@ test('both page entry points execute the Loguetown dependencies before creating 
 
 test('the Pages builder exports all live modules used by each game entry point',()=>{
   // Execute the actual builder list declarations without triggering its full release materialization.
-  const script=`import ast,json\np=ast.parse(open('tools/build_pages.py',encoding='utf8').read())\nnodes=[n for n in p.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(x,ast.Name) and x.id in {'web_files','living_world_modules'} for x in (n.targets if isinstance(n,ast.Assign) else [n.target]))]\nscope={}\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'builder-exports','exec'),scope)\nprint(json.dumps(scope['web_files']))`;
+  const script=`import ast,json,sys\nsys.path.insert(0,'tools')\nfrom player_v6_release import MODULES as PLAYER_V6_MODULES\np=ast.parse(open('tools/build_pages.py',encoding='utf8').read())\nnodes=[n for n in p.body if isinstance(n,(ast.Assign,ast.AugAssign)) and any(isinstance(x,ast.Name) and x.id in {'web_files','living_world_modules'} for x in (n.targets if isinstance(n,ast.Assign) else [n.target]))]\nscope={'PLAYER_V6_MODULES':PLAYER_V6_MODULES}\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'builder-exports','exec'),scope)\nprint(json.dumps(scope['web_files']))`;
   const exports=JSON.parse(execFileSync('python',['-c',script],{cwd:ROOT,encoding:'utf8'}));
   const liveModules=['loguetown-living-data.js','loguetown-living-objects.js','loguetown-living-terrain.js','loguetown-living-world.js'];
   for(const name of liveModules){assert(exports.includes(name),name+' must be copied and versioned by the builder');assert(fs.statSync(path.join(ROOT,name)).isFile());}

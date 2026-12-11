@@ -115,8 +115,8 @@ jobs:
           bash tools/install_ci_chromium.sh python -m playwright
           npm install --prefix /tmp/mare-inventory-node playwright@1.63.0
           /tmp/mare-inventory-node/node_modules/.bin/playwright install chromium
-      - name: Restaurar índices HD do transporte íntegro
-        run: python tools/materialize_native_indexes.py
+      - name: Verificar recursos íntegros do personagem V6
+        run: python tools/player_v6_release.py --check
       - name: Forja compacta e pérolas sem sobreposições
         if: ${{ !cancelled() }}
         env:

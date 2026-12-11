@@ -32,9 +32,8 @@ async function markup(){
   const scripts=[...source.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1].split('?')[0]);
   const start=scripts.indexOf('attribute-rules.js'),end=scripts.indexOf('sprite-combat-v2.js');
   assert(start>=0&&end>start,'the gate uses the current production fruit stack');
-  const modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js','headgear-visibility.js','character-appearance.js',
-    'luffy-animation.js','visual-completo-luffy.js','coby-animation.js','visual-completo-coby.js','visual-completo-renderer.js',
-    'combat-vfx-data.js','combat-vfx.js','paper-doll-96-lobby.js','social-ui.js',...scripts.slice(start,end+1),
+  const modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js',...require('./helpers/player-v6-scripts.cjs')(sourceRoot),
+    'combat-vfx-data.js','combat-vfx.js','social-ui.js',...scripts.slice(start,end+1),
     'fruit-body-aura.js','coliseu-arena.js','pvp-result.js','coliseu-ui.js'];
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Coliseu — integração local</title><link rel="icon" href="data:,">'+

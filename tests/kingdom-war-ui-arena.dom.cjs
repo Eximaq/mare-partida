@@ -117,7 +117,7 @@ async function boot({ mapId = BASTION, phase = 'loading', width = 1366, ready = 
   legacyImage.getContext('2d').fillRect(0, 0, 4, 4);
   Object.assign(legacyImage, { complete: legacyImageReady, naturalWidth: legacyImageReady ? 4 : 0 });
   window.MareImpel = { map: { width: 1088, height: 672 }, image: legacyImage };
-  window.MarePaperDoll96Lobby = { create: () => ({ drawPeer(peerContext, peer, position) { peers.push({ id: peer.id, x: position.x, y: position.y }); return true; }, retainPeers() {} }) };
+  window.MarePlayerVisual = { create: () => ({ drawPeer(peerContext, peer, position) { peers.push({ id: peer.id, x: position.x, y: position.y }); return true; }, retainPeers() {} }) };
   window.MareKingdomWar = W;
   window.MareKingdomWarPresentation = { create: () => presentation };
   if (realPresentation) {

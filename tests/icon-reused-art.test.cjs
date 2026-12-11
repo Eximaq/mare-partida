@@ -119,7 +119,6 @@ const fruits = loadBrowser(fruitFiles, (file, context) => {
   }
 }).context;
 const previewFruits = loadBrowser(fruitFiles, undefined, 'ui-preview.html').context;
-const workbenchFruits = loadBrowser(fruitFiles.filter(name => !['item-art-data.js','item-art.js'].includes(name)), undefined, 'bancada-hd.html').context;
 
 const rankFruits = {
   yami: 'akuma_yami_yami',
@@ -138,15 +137,13 @@ for (const [fruit, id] of Object.entries(rankFruits)) {
       assert.equal(skill.icon_path, expected);
       assert.equal(previewFruits.MareAkuma.activeSkill(id, key).icon_path, expected,
         'The published UI preview uses the same presentation overlay');
-      assert.equal(workbenchFruits.MareAkuma.activeSkill(id, key).icon_path, expected,
-        'The published HD workbench uses the same presentation overlay');
       assert.ok(fs.existsSync(assetFile(expected)), 'The selected skill artwork exists');
     });
   }
 }
 
 test('as doze artes Rank S são distintas e preservam os dados das habilidades', () => {
-  assert.deepEqual(publishedRankSEntries(), ['bancada-hd.html', 'index.html', 'ui-preview.html'],
+  assert.deepEqual(publishedRankSEntries(), ['index.html', 'ui-preview.html'],
     'Every published Rank S entrypoint must have runtime icon coverage');
   assert.equal(new Set(rankPaths.map(assetBytes)).size, 12);
   for (const fruit of Object.keys(rankFruits)) {

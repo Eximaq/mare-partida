@@ -3,7 +3,6 @@
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
-const {gzipSync}=require('node:zlib');
 const esbuild=require('esbuild');
 const {parse}=require('acorn');
 
@@ -11,20 +10,6 @@ const digest=value=>createHash('sha256').update(value).digest('hex').slice(0,16)
 const localURL=url=>!url.startsWith('/')&&!/^(?:[a-z]+:|\/\/)/i.test(url)&&!url.split('/').includes('..');
 const attr=(tag,name)=>tag.match(new RegExp('\\b'+name+'="([^"]*)"','i'))?.[1];
 const quietBetween=value=>!value.replace(/<!--[\s\S]*?-->/g,'').trim();
-const nativeMetadata=[
-  'rework-base-hd/index.json','rework-base-hd/archives/archive-index.json',
-  'rework-weapon-layers-hd/index.json','rework-weapon-layers-hd/carry-binding-plan.json',
-  'rework-weapon-layers-hd/archives/archive-index.json',
-  'rework-weapon-layers-hd/north-glove-visible-support.json','rework-weapon-layers-hd/south-glove-visible-support.json',
-  'rework-modular-outfits-hd/index.json','rework-modular-outfits-hd/archives/archive-index.json',
-  'rework-accessories/head-layer-index.json','rework-accessories/female-original-face-ownership.json',
-  'rework-female-shared-base/index.json','rework-female-shared-base/hair-parts-index.json',
-  'rework-female-shared-base/archives/archive-index.json','rework-female-profile-rig/index.json',
-  'rework-female-north-rig/index.json','rework-female-dagger-p22/index.json',
-  'rework-combat-wardrobe/index.json','rework-female-dagger-wardrobe/index.json',
-  'rework-sword0-checkpoint/sword-catalog.json',
-  ...['player-pack','manifest','appearance-catalog','appearance-rig','weapons'].map(name=>'paper-doll-96-v3/'+name+'.json'),
-].map(name=>'tools/'+name);
 function isolated(source){
   const tree=parse(source,{ecmaVersion:'latest',sourceType:'script'});
   return tree.body.length>0&&tree.body.every(statement=>{
@@ -38,7 +23,7 @@ function isolated(source){
 }
 
 async function optimize(directory,{pages=['index.html','ui-preview.html']}={}){
-  const root=path.resolve(directory),cache=new Map(),written=new Map(),report={pages:[],metadata:[]};
+  const root=path.resolve(directory),cache=new Map(),report={pages:[],metadata:[]};
   async function load(url,kind){
     const name=url.split(/[?#]/)[0];
     if(!localURL(name)||path.extname(name)!=='.'+kind)return null;
@@ -73,7 +58,6 @@ async function optimize(directory,{pages=['index.html','ui-preview.html']}={}){
       name=path.posix.join(path.posix.dirname(first.item.name),'runtime-'+digest(code)+'.'+kind);
     }
     await fs.writeFile(path.join(root,name),code);
-    written.set(name,digest(code));
     // Retain the old asset version in the cache key too: some scripts forward
     // their own revision to dependent PNGs and on-demand modules.
     const revision=digest(code+'\0'+group.map(entry=>entry.url).join('\0'));
@@ -122,34 +106,6 @@ async function optimize(directory,{pages=['index.html','ui-preview.html']}={}){
     }
     for(const edit of edits.sort((a,b)=>b.start-a.start))html=html.slice(0,edit.start)+edit.html+html.slice(edit.end);
     await fs.writeFile(file,html);report.pages.push(stats);
-  }
-  // Precompressed metadata also works on static hosts without HTTP compression.
-  // The original JSON bytes remain intact for integrity checks and old browsers.
-  const transport={};
-  for(const name of nativeMetadata){
-    const file=path.join(root,name);
-    let source;try{source=await fs.readFile(file);}catch(error){if(error.code==='ENOENT')continue;throw error;}
-    JSON.parse(source.toString('utf8'));
-    const packed=gzipSync(source,{level:9}),url=name.replace(/\.json$/,'.'+digest(source)+'.json.gz');
-    await fs.writeFile(path.join(root,url),packed);
-    transport[name]={url,encoding:'gzip'};
-    report.metadata.push({path:name,packed:url,before:source.length,after:packed.length});
-  }
-  if(Object.keys(transport).length){
-    // A rendered-frame cache must change when any published renderer/provider
-    // changes, even when its input PNGs and JSONs are unchanged.
-    const scripts=[...written].filter(([name])=>name.endsWith('.js')).sort(([a],[b])=>a.localeCompare(b));
-    const revision='native-runtime-'+digest(JSON.stringify([scripts,transport]));
-    const code='globalThis.MareNativeRuntimeRevision='+JSON.stringify(revision)+';\n'+
-      'globalThis.MareNativeIndexTransport=Object.freeze('+JSON.stringify(transport)+');\n';
-    const name='native-index-delivery.'+digest(code)+'.js';
-    await fs.writeFile(path.join(root,name),code);
-    for(const stats of report.pages){
-      const {page}=stats;
-      const file=path.join(root,page),html=await fs.readFile(file,'utf8');
-      await fs.writeFile(file,html.replace(/<script\b/,'<script defer src="'+name+'"></script>\n<script'));
-      stats.scriptsAfter++;stats.scriptBytesAfter+=Buffer.byteLength(code);
-    }
   }
   await fs.writeFile(path.join(root,'web-optimization.json'),JSON.stringify(report,null,2)+'\n');
   return report;

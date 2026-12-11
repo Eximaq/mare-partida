@@ -51,10 +51,6 @@ test('healthy healer automatically heals a real injured party recipient but not 
  const healIndex=E.catalog.classes.healer.skills.findIndex(s=>s.type==='heal');assert(f.b.cooldowns[healIndex]>0);assert(a.b.hp>before+f.stats.healing*.5);assert.equal(f.b.hp,f.stats.maxHP);
  const blocked=fixture(null,'healer');blocked.nav.projectileClear=()=>false;blocked.b.auto=true;blocked.b.autoSkills=true;blocked.step(.5,{allies:[{b:a.b,hero:a.hero,stats:a.stats}]});assert.equal(blocked.b.cooldowns[healIndex],0);
 });
-test('Nodachi keeps its grip and authored depth while the cutting edge points outward',()=>{
- const weapons=require('../tools/paper-doll-96-v3/weapons.json');const w=weapons.items.find(w=>w.id==='weapon-68');assert(w);assert.equal(w.edgeSide,1);assert.deepEqual(w.grip,{x:44,y:87});
-});
-
 test('human casting preserves cleanse skills and manual charge release exceptions',()=>{
  const h=fixture('akuma_horu_horu');h.hero.talentControl={remaining:3};h.b.hp=h.stats.maxHP*.4;assert(h.cast('2'));h.step(.3);assert(h.b.hp>h.stats.maxHP*.4);assert(!(h.hero.talentControl?.remaining>0));
  const j=fixture('akuma_jiki_jiki');assert(j.cast('1'));j.step(.5);assert(j.b.fruit.effects.jikiCharge);assert(j.cast('1'));j.step(.5);assert(!j.b.fruit.effects.jikiCharge);

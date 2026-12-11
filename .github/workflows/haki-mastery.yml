@@ -38,7 +38,7 @@ jobs:
           node tests/haki-progression.test.cjs
           node tests/haki-system.test.cjs
           node tests/dev-tools.test.cjs
-          node tests/paper-doll-96-other-weapons.test.cjs
+          node --test tests/player-v6-consumers.test.cjs
           python3 tests/haki_mastery_art_test.py
           python3 tools/build_pages.py --renderer-fixture
       - name: Navegador no pacote estático

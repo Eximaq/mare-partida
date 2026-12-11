@@ -3,14 +3,14 @@ const installGamePvp=require('./helpers/game-pvp-context.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const gameSource=fs.readFileSync(require.resolve('../game.js'),'utf8');
 const renderer=require('../visual-completo-renderer.js'),visuals=require('../visual-completo.js');
-const atlas=require('./fixtures/coby-atlas.cjs');
+const atlas=require('../assets/skins/visual-completo/coby/atlas.json');
 function declaration(name){const start=gameSource.indexOf('  function '+name+'('),rest=gameSource.slice(start+3),next=rest.search(/\n  (?:async )?function /);return next<0?gameSource.slice(start):gameSource.slice(start,start+3+next);}
 const actor=()=>({id:'coby-peer',characterId:'coby-owner',classId:'healer',area:'beach',hp:42.25,energy:17.5,appearance96:{gender:'masculino'},equipment:{weapon:{def:32,id:'staff'},visual_completo:{def:251,id:'coby'}}});
 
 test('local Coby self skills keep the real class index, direction, clock and inventory label',()=>{
  const player=actor(),box={game:player,world:{time:10,hero:{direction:'north'}},session:{},
   scene:'hunt',ONLINE_GAME:null,MareVisualCompletoRenderer:renderer,MareVisualCompleto:visuals,MareSpriteCombatV2:{hurtProgress:()=>null},fruitPunchPose:()=>null,
-  classCombat:{basicAction:()=> 'attack'},combatDirection:()=> 'east',lobby96:{draw(_ctx,_player,options){return options;}},
+  classCombat:{basicAction:()=> 'attack'},combatDirection:()=> 'east',lobby96:{walkPose:()=>({moving:false,time:0}),draw(_ctx,_player,options){return options;}},
   itemBase:item=>item.definition,hasEquipped:()=>false,escapeHTML:String,itemIcon:()=>'',BAG_CAPACITY:120};
  installGamePvp(box);vm.runInContext(['presentClassSkill','drawPaperDoll','visualItemDetail'].map(declaration).join('\n'),box);
  box.presentClassSkill(1,{type:'blessing'},null,.7);box.world.time=10.2;
@@ -38,40 +38,12 @@ test('remote Coby self casts use the replicated skill index instead of falling b
  assert.equal(renderer.pose(atlas,peer,draws[0])?.action,'bless_healer_staff');
 });
 
-function nativeFallbackFixture(){
- const nativeDraws=[],asset='assets/test-body.png',clip={modular:true,frames:1,fps:1,layers:{body:asset}};
- const directions=Object.fromEntries(['south','north','east','west'].map(d=>[d,clip]));
- const body={clips:Object.fromEntries(['idle','walk','attack-sword','attack-unarmed','attack-firearm','attack-daggers','attack-focus','attack-tech'].map(action=>[action,directions]))};
- const files={
-  'player-pack.json':{id:'native-player96-v1',productionEnabled:true,renderer:'native96',assetRevision:'native96-1111111111111111',manifestRevision:'fixture',weaponRevision:'fixture',resources:{[asset]:[128,128]}},
-  'manifest.json':{referenceHeight:96,frame:{width:128,height:128},visualRevision:'fixture',bodies:{masculino:body,feminino:body}},
-  'appearance-catalog.json':{styles:[],productionEnabled:false,canonicalMirror:{allLayers:true}},'appearance-rig.json':{},'weapons.json':{revision:'fixture',classes:{healer:'focus'},items:[]}
- };
- const native={ready:Promise.resolve(),snapshot:()=>({last:{source:'native-fixture'}}),
-  selectVisual(player,opts){return player.equipment?.visual_completo?null:{id:'native/'+opts.action+'/'+opts.direction,action:opts.action};},sourceKeyFor:source=>source.id,
-  async prepareConfiguration([requested],options){const resolved=options.resolve(requested);return {coverage:[{source:resolved.source.id,omitted:[],unsupported:[]}],release(){},
-   draw(ctx,player,opts){if(!native.selectVisual(player,opts))return false;nativeDraws.push({player,opts});return true;}};},
-  drawStable(ctx,player,opts){if(!native.selectVisual(player,opts))return false;nativeDraws.push({player,opts});return true;},height:()=>96
- };
- const box={URL,AbortController,setTimeout,Date,performance:{now:()=>1000},console:{error(){}},
-  fetch:async input=>{const url=new URL(input,'https://fixture.test/');return {ok:!url.pathname.includes('/coby/'),status:404,json:async()=>files[url.pathname.split('/').pop()]};},
-  document:{createElement:()=>({}),head:{append(node){node.onload();}}},MareHeadgear:{hidden:()=>false},MareReworkNativeHD:{create:()=>native},MareLayers96:{validate(){}},MareWardrobe96:{create(){}},MareAppearance96:{skins:{},hairs:{}}
- };
- for(const name of ['luffy-animation.js','visual-completo-luffy.js','coby-animation.js','visual-completo-coby.js','visual-completo-renderer.js','paper-doll-96-lobby.js']){
-  const file=path.join(__dirname,'..',name);if(fs.existsSync(file))vm.runInNewContext(fs.readFileSync(file,'utf8'),box,{filename:name});
- }
- return {box,core:box.MarePaperDoll96Lobby.create({baseURL:'https://fixture.test/',sharedLobby:true}),nativeDraws};
-}
-
-test('missing Coby assets preserve the native body in world, silhouette, portrait and peer consumers',async()=>{
- const {box,core,nativeDraws}=nativeFallbackFixture(),player=actor(),before=structuredClone(player),ctx={canvas:{width:300,height:320},save(){},restore(){},drawImage(){}};
- await core.ready;await box.MareVisualCompletoRenderer.prepare(player);
- core.primeWorldVisual(player);await new Promise(resolve=>setImmediate(resolve));
- for(const consumer of ['world','world-silhouette','preview','shared-lobby']){
-  assert.equal(core.draw(ctx,player,{consumer,action:'idle',direction:'south'}),true,consumer);
-  assert.equal(nativeDraws.at(-1).player.equipment.visual_completo,undefined);
-  assert.equal(nativeDraws.at(-1).player.equipment.weapon.def,32);
- }
- assert.equal(core.drawPeer(ctx,player,{action:'idle',direction:'south'}),true);
- assert.deepEqual(player,before);core.clearWorldVisual();
+test('missing Coby sources retain the owned skin identity across V6 consumers',async()=>{
+ const {fixture}=require('./helpers/full-skin-v6-fixture.cjs');
+ const {core,ctx,loads}=fixture({assetState:'failed'}),player=actor(),saved=JSON.stringify(player);
+ await core.ready;assert.equal(await core.prepareVisual(player,{action:'idle',direction:'south'}),false);
+ for(const consumer of ['world','world-silhouette','preview','shared-lobby'])assert.equal(core.draw(ctx,player,{consumer,action:'idle',direction:'south'}),false);
+ assert.equal(core.drawPeer(ctx,player,{action:'idle',direction:'south'}),false);
+ assert.equal(ctx.skinDraws.length,0);assert.equal(loads.length,0);
+ assert.equal(JSON.stringify(player),saved);core.clearWorldVisual();
 });

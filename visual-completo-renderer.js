@@ -97,7 +97,7 @@
   }finally{ctx.restore();}
  }
  function fitPreview(ctx,im,pose){
-  const fit=root.MareReworkNativeHD?.fitInventoryAvatar;
+  const fit=root.MarePlayerVisual?.fitInventoryAvatar;
   if(!fit)return null;
   let raster=previewFrames.get(pose.frame);
   if(!raster){

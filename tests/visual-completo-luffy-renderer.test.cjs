@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const renderer=require('../visual-completo-renderer.js');
-const {portraitPlayer}=require('../paper-doll-96-lobby.js');
+const {portraitPlayer}=require('../player-visual.js');
 const atlas=require('../assets/skins/visual-completo/luffy/atlas.json');
 const actor=(classId,weaponId)=>({classId,hp:42.25,energy:17.5,appearance96:{gender:'feminino',hairColor:'blue'},cosmetics:{equipped:{head:'east-blue-hat'}},equipment:{visual_completo:{def:246,id:'owned-luffy'},...(weaponId==null?{}:{weapon:{def:weaponId,id:'owned-weapon'}})}});
 
@@ -29,15 +29,15 @@ test('Luffy follows the actual equipped weapon family and eight-frame contact cl
  }
 });
 
-test('UI portraits omit weapons from the visual actor only',()=>{
+test('complete-skin portraits preserve their authored weapon and owned identity',()=>{
  const player=actor('sword',0),before=structuredClone(player),preview=portraitPlayer(player);
- assert.equal(preview.equipment.weapon,undefined);
- assert.equal(renderer.pose(atlas,preview,{action:'idle'}).action,'idle_brawler_bare');
+ assert.equal(preview.equipment.weapon,player.equipment.weapon);
+ assert.equal(renderer.pose(atlas,preview,{action:'idle'}).action,'idle_sword_sabre');
  assert.equal(renderer.pose(atlas,player,{action:'idle'}).action,'idle_sword_sabre');
  assert.equal(preview.appearance96,player.appearance96);
  assert.deepEqual(player,before);
  const zoro={...player,equipment:{...player.equipment,coat:{def:6},visual_completo:{def:187}}};
- assert.deepEqual(portraitPlayer(zoro).equipment,{coat:{def:6}});
+ assert.equal(portraitPlayer(zoro),zoro);
  assert.equal(renderer.equipped(zoro),true);
 });
 

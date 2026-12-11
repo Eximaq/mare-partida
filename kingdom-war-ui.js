@@ -292,12 +292,12 @@
         '<canvas aria-hidden="true" width="48" height="52" data-war-portrait="'+esc(p.id)+'"></canvas></span>';
     }
     function refreshPortraits(){
-      if(!dialog.open||doc.hidden||view!=='map'||!root.MareSocialUI||!root.MarePaperDoll96Lobby)return;
+      if(!dialog.open||doc.hidden||view!=='map'||!root.MareSocialUI||!root.MarePlayerVisual)return;
       portraitPainter??=root.MareSocialUI.createPortraits((ctx,p,{x,y})=>{
-        portraitRenderer??=root.MarePaperDoll96Lobby.create({sharedLobby:true,onChange:()=>{
+        portraitRenderer??=root.MarePlayerVisual.create({sharedLobby:true,onChange:()=>{
           if(!portraitFrame)portraitFrame=requestAnimationFrame(()=>{portraitFrame=0;refreshPortraits();});
         }});
-        const actor=root.MarePaperDoll96Lobby.portraitPlayer({...p,preferences:{hideHeadgear:p.hideHeadgear}});
+        const actor=root.MarePlayerVisual.portraitPlayer({...p,preferences:{hideHeadgear:p.hideHeadgear}});
         return portraitRenderer.draw(ctx,actor,{scene:'lobby',action:'idle',direction:'south',time:0,x,y,scale:.77,consumer:'social-portrait'});
       });
       const people=new Map([...(data?.roster??[]),...(data?.islands??[]).flatMap(islandGuards),...(data?.arena?.preview??[]),...(data?.arena?.actors??[])].map(p=>[p.id,p]));
@@ -387,7 +387,7 @@
       const active=data?.arena;
       if(!dialog.open||view!=='map'||!active||doc.hidden)return;
       const now=performance.now(),seconds=elapsed()/1000;
-      doll??=root.MarePaperDoll96Lobby?.create({sharedLobby:true,onChange:()=>{}});
+      doll??=root.MarePlayerVisual?.create({sharedLobby:true,onChange:()=>{}});
       actorPresentation??=root.MareKingdomWarPresentation?.createActors?.();
       actorPresentation?.update(active,received,data.now);
       const shown=actorPresentation?{...active,actors:actorPresentation.sample(now)}:active;

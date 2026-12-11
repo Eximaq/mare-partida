@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const scripts = ['kingdom-war.js', 'kingdom-war-map-data.js', 'kingdom-war-art-data.js',
   'kingdom-war-terrain.js', 'kingdom-war-arena.js', 'kingdom-war-presentation.js', 'kingdom-war-voyages.js', 'kingdom-war-ui.js'];
 const runtime = [...scripts, 'kingdom-war-ui.css', 'kingdom-war-voyages.css'];
-const pages = ['index.html', 'ui-preview.html', 'bancada-hd.html'];
+const pages = ['index.html', 'ui-preview.html'];
 const art = require('../kingdom-war-art-data.js');
 const sheets = Object.values(art.sheets).map(name => art.assetPath + name);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -41,9 +41,11 @@ test('normal Pages packaging preserves the bastion modules, five PNGs and versio
     const python = `import ast,hashlib,json,re,shutil,sys
 from pathlib import Path
 from types import SimpleNamespace
+sys.path.insert(0,${JSON.stringify(path.join(ROOT, 'tools'))})
+from player_v6_release import MODULES as PLAYER_V6_MODULES
 tree=ast.parse(Path(${JSON.stringify(path.join(ROOT, 'tools/build_pages.py'))}).read_text())
 scope={'ROOT':Path(${JSON.stringify(source)}),'OUT':Path(${JSON.stringify(out)}),
-       'Path':Path,'shutil':shutil,'hashlib':hashlib,'re':re,'json':json,
+       'Path':Path,'shutil':shutil,'hashlib':hashlib,'re':re,'json':json,'PLAYER_V6_MODULES':PLAYER_V6_MODULES,
        'include_reviews':False,'args':SimpleNamespace(static_demo=False)}
 def assigned(node,names):
     targets=node.targets if isinstance(node,ast.Assign) else [node.target] if isinstance(node,ast.AugAssign) else []
@@ -116,11 +118,22 @@ print(json.dumps(sorted(p.relative_to(scope['OUT']).as_posix() for p in scope['O
 });
 
 test('compact Pages keeps the five bastion PNGs at immutable URLs and the worker serves their verified bytes', async () => {
-  // The real split policy checks the actual committed asset paths and bytes.
-  // Its output must be a direct child of the repository for that Git check.
-  const out = fs.mkdtempSync(path.join(ROOT, 'tmp-kingdom-pages-'));
+  // Keep the real Git policy and approved PNG bytes, while making the fixture
+  // independent of whether this checkout was fully cloned or materialized.
+  const repository = fs.mkdtempSync(path.join(os.tmpdir(), 'kingdom-pages-git-'));
+  const out = path.join(repository, 'dist');
   try {
-    const revision = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: ROOT, encoding: 'utf8'}).trim();
+    fs.mkdirSync(out);
+    for (const relative of sheets) {
+      const target = path.join(repository, relative);
+      fs.mkdirSync(path.dirname(target), {recursive: true});
+      fs.copyFileSync(path.join(ROOT, relative), target);
+    }
+    execFileSync('git', ['init', '--quiet'], {cwd: repository});
+    execFileSync('git', ['add', '--', ...sheets], {cwd: repository});
+    execFileSync('git', ['-c', 'user.name=Asset fixture', '-c', 'user.email=asset-fixture@example.test',
+      'commit', '--quiet', '-m', 'Pin approved bastion fixture'], {cwd: repository});
+    const revision = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: repository, encoding: 'utf8'}).trim();
     const metadata = art.assetPath + 'atlas.json';
     for (const relative of [...runtime, ...pages, ...sheets, metadata]) {
       const target = path.join(out, relative);
@@ -208,6 +221,6 @@ write_catalog(Path(${JSON.stringify(out)}),set(),[],pages_asset_ref=${JSON.strin
     await imageResponse(sheets[0]);
     assert.equal(requests.length, 6, 'verified pixels are subsequently served from their content hash cache');
   } finally {
-    fs.rmSync(out, {recursive: true, force: true});
+    fs.rmSync(repository, {recursive: true, force: true});
   }
 });

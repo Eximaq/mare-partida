@@ -64,8 +64,8 @@ function replay(){
 }
 
 test('Coliseu prepares independent character poses concurrently with a bounded queue before playback',async()=>{
-  const old=globalThis.MarePaperDoll96Lobby,pending=[],prepared=[];let active=0,maximum=0;
-  globalThis.MarePaperDoll96Lobby={create:()=>({ready:Promise.resolve(),retainPeers(){},dispose(){},
+  const old=globalThis.MarePlayerVisual,pending=[],prepared=[];let active=0,maximum=0;
+  globalThis.MarePlayerVisual={create:()=>({ready:Promise.resolve(),retainPeers(){},dispose(){},
     prepareVisual(player,clip){active++;maximum=Math.max(maximum,active);return new Promise(resolve=>pending.push(()=>{active--;prepared.push([player.id,clip.action,clip.direction]);resolve(true);}));},
     drawPeer(ctx,_player,{x,y}){ctx.fillStyle='#e5a532';ctx.fillRect(x-16,y-60,32,60);return true;}})};
   const stage={prepare:async()=>{},ground(){},props:()=>[],foreground(){},dispose(){},snapshot:()=>({state:'ready'})};
@@ -78,13 +78,13 @@ test('Coliseu prepares independent character poses concurrently with a bounded q
     for(let round=0;round<20&&!viewer.snapshot().ready;round++){pending.splice(0).forEach(done=>done());await turn();}
     assert.equal(await loading,true);assert.ok(prepared.length>=6);assert.ok(maximum<=4,'preparation must not create an unbounded asset burst');
     assert.equal(viewer.snapshot().paintedActors,2);
-  }finally{viewer.dispose();pending.splice(0).forEach(done=>done());await loading;globalThis.MarePaperDoll96Lobby=old;}
+  }finally{viewer.dispose();pending.splice(0).forEach(done=>done());await loading;globalThis.MarePlayerVisual=old;}
 });
 
 test('disposing the Coliseu during preparation cancels owned poses and never starts queued clips',async()=>{
-  const old=globalThis.MarePaperDoll96Lobby,pending=[];
+  const old=globalThis.MarePlayerVisual,pending=[];
   let started=0,cleared=0,painted=0,stageDisposed=0;
-  globalThis.MarePaperDoll96Lobby={create:()=>({ready:Promise.resolve(),retainPeers(){},
+  globalThis.MarePlayerVisual={create:()=>({ready:Promise.resolve(),retainPeers(){},
     prepareVisual(){started++;return new Promise(resolve=>pending.push(resolve));},
     clearWorldVisual(){cleared++;pending.splice(0).forEach(resolve=>resolve(false));},
     drawPeer(){painted++;return true;}})};
@@ -104,5 +104,5 @@ test('disposing the Coliseu during preparation cancels owned poses and never sta
     assert.equal(stageDisposed,1);
     assert.equal(viewer.snapshot().ready,false);
     assert.equal(viewer.snapshot().loading,false);
-  }finally{viewer.dispose();pending.splice(0).forEach(resolve=>resolve(false));await loading;globalThis.MarePaperDoll96Lobby=old;}
+  }finally{viewer.dispose();pending.splice(0).forEach(resolve=>resolve(false));await loading;globalThis.MarePlayerVisual=old;}
 });

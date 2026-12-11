@@ -10,7 +10,7 @@ function installAuthenticatedWeeklyVisual(role, getSnapshot, {ownerId, pollMs = 
     snapshots: 0, draws: 0, running: false, clockDelayMs: role === 'owner' ? 0 : delayMs};
   const trace = (kind, detail = {}) => {if (qa.trace.length < 400) qa.trace.push({at: performance.now(), kind, ...detail});};
   const clock = MareOnlineGameUI.createPeerAttackPresentation(delayMs);
-  const core = MarePaperDoll96Lobby.create({baseURL: location.href, sharedLobby: role === 'observer'});
+  const core = MarePlayerVisual.create({baseURL: location.href, sharedLobby: role === 'observer'});
   let latest = null, pollTimer = null, frameId = null;
   let canvas = document.querySelector('#worldCanvas');
   if (!canvas) {canvas = document.createElement('canvas'); canvas.id = 'worldCanvas'; document.body.append(canvas);}
@@ -46,11 +46,17 @@ function installAuthenticatedWeeklyVisual(role, getSnapshot, {ownerId, pollMs = 
     const pose = {action: 'attack', direction: 'north', weaponless: false, consumer: 'world'};
     const entry = core.requestWorldVisual(current.player, pose, {publish: role === 'owner', peer: role === 'observer'});
     await entry.promise;
-    if (entry.state !== 'ready' || !entry.bundle?.coverage?.length || entry.bundle.coverage.some(row => row.omitted?.length || row.unsupported?.length)) {
-      throw Error('The authenticated owner has no complete prepared north attack: ' + JSON.stringify({state: entry.state, error: entry.error, coverage: entry.bundle?.coverage}));
+    pixels.clearRect(0, 0, 256, 256);
+    const shown = role === 'owner' ? core.draw(pixels, current.player, {...pose, x: 128, y: 194, progress: .42, time: .42})
+      : core.drawPeer(pixels, current.player, {...pose, x: 128, y: 194, progress: .42, time: .42});
+    const visual = core.snapshot().runtime?.last;
+    const count = pixels.getImageData(0, 0, 256, 256).data.filter((value, index) => index % 4 === 3 && value > 0).length;
+    if (entry.state !== 'ready' || !shown || count <= 100 || visual?.renderer !== 'v6' || visual.action !== 'attack' ||
+      visual.direction !== 'north' || visual.selection?.weapon !== String(current.player.equipment.weapon.def)) {
+      throw Error('The authenticated owner has no complete V6 north attack: ' + JSON.stringify({state: entry.state, error: entry.error, shown, count, visual}));
     }
-    trace('native-prepared', {coverage: entry.bundle.coverage});
-    return {player: current.player, coverage: entry.bundle.coverage};
+    trace('v6-prepared', {visual, pixelCount: count, release: MarePlayerV6Release.revision});
+    return {player: current.player, visual, pixelCount: count};
   };
   const draw = (target, player, pose) => role === 'owner' ? core.draw(target, player, pose) : core.drawPeer(target, player, pose);
   const displayed = () => role === 'owner' ? core.worldVisual()?.displayed : core.peerVisual().displayed.find(row => row.id === ownerId);
@@ -72,7 +78,7 @@ function installAuthenticatedWeeklyVisual(role, getSnapshot, {ownerId, pollMs = 
         const shown = draw(ctx, current.player, options);
         if (shown) qa.draws++;
         const exact = displayed()?.exact;
-        if (event && timing && shown && exact && MarePaperDoll96Lobby.directionOf(direction) === 'north' && !qa.captures[event.startedAt]) {
+        if (event && timing && shown && exact && MarePlayerVisual.directionOf(direction) === 'north' && !qa.captures[event.startedAt]) {
           pixels.clearRect(0, 0, 256, 256);
           // Compare the confirmed shot at a common phase/anchor only after the
           // real playback requested and drew that same shot in this client.
@@ -107,7 +113,7 @@ function installAuthenticatedWeeklyVisual(role, getSnapshot, {ownerId, pollMs = 
   qa.stop = () => {qa.running = false; clearTimeout(pollTimer); cancelAnimationFrame(frameId);};
   qa.summary = () => ({role, ownerId, snapshots: qa.snapshots, draws: qa.draws, clockDelayMs: qa.clockDelayMs,
     captures: qa.captures, errors: qa.errors, trace: qa.trace, world: core.worldVisual(), peers: core.peerVisual(),
-    renderer: {state: core.snapshot().state, assetRevision: core.snapshot().assetRevision, errors: core.snapshot().errors}});
+    renderer: {state: core.snapshot().state, assetRevision: MarePlayerV6Release.revision, errors: core.snapshot().errors}});
   return qa;
 }
 

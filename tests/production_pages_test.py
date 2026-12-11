@@ -1,5 +1,5 @@
-"""Validate the current release closure separately from optional historical workbenches."""
-import hashlib, json, re, sys, unittest
+"""Validate the published V6 player and the unchanged surrounding game assets."""
+import hashlib, json, re, subprocess, sys, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist'
@@ -21,24 +21,29 @@ class ProductionPages(unittest.TestCase):
             relative=Path('assets/ui/inventory-slots')/(rarity+'.png')
             self.assertEqual((ROOT/relative).read_bytes(),(OUT/relative).read_bytes())
     def test_current_html_dependencies(self):
-        for name in ['index.html','ui-preview.html','bancada-hd.html']:
+        for name in ['index.html','ui-preview.html']:
             text=(OUT/name).read_text(encoding='utf-8')
             for url in re.findall(r'(?:src|href)="([^"?#]+)',text):
                 if url.endswith(('.js','.css','.ttf')) and not url.startswith(('http:','https:')):
                     self.assertTrue((OUT/url).is_file(),f'{name}: {url}')
-    def test_workbench_loads_the_dungeon_catalog_dependencies_in_order(self):
-        html = (OUT/'bancada-hd.html').read_text(encoding='utf-8')
-        scripts = re.findall(r'<script defer src="([^"?]+)', html)
-        dungeon = scripts.index('boss-dungeon-system.js')
-        for name in ['cp9-monsters.js', 'thriller-monsters.js', 'sabaody-monsters.js', 'prepared-dungeon-bosses.js']:
-            self.assertLess(scripts.index(name), dungeon, name)
-        self.assertLess(dungeon, scripts.index('item-catalog.js'))
+    def test_every_v6_release_resource_is_present_unchanged(self):
+        base=Path('assets/player-v6')
+        manifest=json.loads((ROOT/base/'manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual((ROOT/base/'manifest.json').read_bytes(),(OUT/base/'manifest.json').read_bytes())
+        self.assertEqual(set(manifest['lods']), {'desktop','mobile','economy'})
+        for profile in manifest['lods'].values():
+            for source in profile['sources'].values():
+                name=source['url']
+                self.assertEqual((OUT/base/name).read_bytes(),(ROOT/base/name).read_bytes(),name)
+                self.assertEqual(hashlib.sha256((OUT/base/name).read_bytes()).hexdigest(),source['sha256'],name)
 
-    def test_every_native96_release_resource_is_present_unchanged(self):
-        base=Path('tools/paper-doll-96-v3')
-        release=json.loads((ROOT/base/'player-pack.json').read_text(encoding='utf-8'))
-        for name in release['resources']:
-            self.assertEqual((OUT/base/name).read_bytes(),(ROOT/base/name).read_bytes(),name)
+    def test_published_v6_release_preserves_its_pinned_identity(self):
+        program='require(process.argv[1]);console.log(JSON.stringify(globalThis.MarePlayerV6Release))'
+        def release(folder):
+            return json.loads(subprocess.check_output(['node','-e',program,str(folder/'player-v6-release.js')],text=True))
+        self.assertEqual(release(ROOT),release(OUT))
+        self.assertEqual(release(OUT)['classes'],7)
+        self.assertEqual(release(OUT)['weaponItems'],42)
     def test_current_character_hud_and_font(self):
         for name in ['Alabasta_Pirate.ttf','hd/status.png','hd/poster.png','hd/wood.png','hd/parchment.png']:
             self.assertTrue((OUT/'assets/ui/character-hud'/name).is_file(),name)
@@ -65,22 +70,27 @@ class ProductionPages(unittest.TestCase):
             'tools/rework-weapons/catalog.json', 'tools/rework-weapons/generated',
             'tools/rework-outfits',
         ]:
-            self.assertTrue((ROOT/name).exists(), name)
             self.assertFalse((OUT/name).exists(), name)
+        for name in ['daily-sword-boss-preview.html','daily-sword-boss-preview.js',
+                     'daily-sword-boss-preview.css','daily-sword-boss-specials.json']:
+            self.assertTrue((ROOT/name).exists(), name)
         for page in ['index.html', 'ui-preview.html']:
             html = (OUT/page).read_text(encoding='utf-8')
             self.assertNotIn('player-rework-accessory-pilot.js', html)
             self.assertNotIn('player-rework-accessory-test.js', html)
-        self.assertTrue((OUT/'bancada-hd.html').is_file())
+        self.assertFalse((OUT/'bancada-hd.html').exists())
         self.assertTrue((OUT/'daily-sword-boss-art-data.js').is_file())
         self.assertTrue((OUT/'daily-sword-boss-combat.js').is_file())
 
-    def test_live_weapon_grip_corrections_are_published_unchanged(self):
-        folder = Path('tools/rework-weapons/grip-corrections')
-        corrections = sorted((ROOT/folder).glob('*.png'))
-        self.assertTrue(corrections, 'No grip corrections found in the source')
-        for name in corrections:
-            self.assertEqual(name.read_bytes(), (OUT/folder/name.name).read_bytes(), name.name)
+    def test_retired_player_resources_are_not_installed(self):
+        html=(OUT/'index.html').read_text(encoding='utf-8')
+        name=re.search(r'data-game-content="([^"]+)"',html).group(1)
+        catalog=json.loads((OUT/name).read_bytes())
+        for name in catalog['files']:
+            self.assertFalse(name.startswith(('tools/rework-','tools/paper-doll-')),name)
+        for name in ['tools/rework-weapons','tools/paper-doll-96-v3','tools/rework-base-hd',
+                     'player-rework-native-hd.js','paper-doll-96-lobby.js']:
+            self.assertFalse((OUT/name).exists(),name)
 
     def test_compact_demo_preserves_hashes_and_keeps_modular_map_art_local(self):
         html = (OUT/'index.html').read_text(encoding='utf-8')
@@ -109,11 +119,10 @@ class ProductionPages(unittest.TestCase):
             for path in paths:
                 self.assertEqual((OUT/path).read_bytes(), (ROOT/path).read_bytes(), path)
                 self.assertEqual(len(catalog['units'][catalog['files'][path][0]]), 3, path)
-        self.assertIn(f'data-game-content="{name}"', (OUT/'bancada-hd.html').read_text(encoding='utf-8'))
+        self.assertIn(f'data-game-content="{name}"', (OUT/'ui-preview.html').read_text(encoding='utf-8'))
 
     def test_default_is_current_game_only(self):
         for name in ['paper-doll-review.js','paper-doll-assets.js','tools/paper-doll-inspector/index.html','pixellab-pip-generations/paper-doll-basic-sword-20261021/preview.html']:
             self.assertFalse((OUT/name).exists(),name)
         self.assertTrue((OUT/'.nojekyll').is_file())
-        self.assertTrue((ROOT/'pixellab-pip-generations/paper-doll-basic-sword-20261021/preview.html').is_file())
 if __name__=='__main__': unittest.main()

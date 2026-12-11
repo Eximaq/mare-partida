@@ -1,0 +1,88 @@
+name: Personagem V6 — aparência completa e regressão visual
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'player-v6/**'
+      - 'player-v6*.js'
+      - 'player-v6-runtime.test.cjs'
+      - 'player-visual*'
+      - 'character-appearance*'
+      - 'headgear-visibility.js'
+      - 'cosmetic*.js'
+      - 'visual-completo*.js'
+      - '*-animation.js'
+      - 'assets/player-v6/**'
+      - 'assets/player-cosmetics/**'
+      - 'assets/skins/visual-completo/**'
+      - 'game.js'
+      - 'apps/account-client/lobby.js'
+      - 'coliseu-*.js'
+      - 'kingdom-war-ui.js'
+      - 'item-catalog.js'
+      - 'index.html'
+      - 'ui-preview.html'
+      - 'tests/player-v6*'
+      - 'tests/current-player*'
+      - 'tests/character-*'
+      - 'tests/visual-completo*'
+      - 'tests/coby-game-consumers.test.cjs'
+      - 'tests/helpers/player-v6-fixture.cjs'
+      - 'tests/helpers/full-skin-v6-fixture.cjs'
+      - 'tests/foundation/profile-v6-hair.test.mts'
+      - 'packages/shared/src/schemas/profile.ts'
+      - 'tools/player_v6_release.py'
+      - 'tools/build_pages.py'
+      - 'tools/game_loading_catalog.py'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.node-version'
+      - '.github/workflows/player-v6-visual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: player-v6-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  player-v6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - name: Matriz real de classes, equipamentos, cores, direções, skins e consumidores
+        run: npm run test:player-v6
+      - name: Identidade persistida e fechamento íntegro dos três perfis de imagem
+        run: |
+          node --import tsx --test tests/foundation/profile-v6-hair.test.mts
+          python3 tests/player_v6_pages_test.py
+      - name: Publicar o pacote otimizado usado pelo navegador
+        run: python3 tools/build_pages.py --renderer-fixture --optimize
+      - name: Ferramentas de navegador isoladas
+        run: npm install --prefix "$RUNNER_TEMP/player-v6-browser" --ignore-scripts playwright@1.62.1
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-playwright-1.62.1
+      - name: Preparar Chromium
+        run: bash tools/install_ci_chromium.sh "$RUNNER_TEMP/player-v6-browser/node_modules/.bin/playwright"
+      - name: Consumidores visuais em desktop e celular
+        env:
+          MARE_WEB_ROOT: dist
+          MARE_QA_DIR: artifacts/player-v6-browser
+        run: NODE_PATH="$RUNNER_TEMP/player-v6-browser/node_modules" node tests/player-v6-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'preserve-evidence')
+        with:
+          name: player-v6-real-browser
+          path: artifacts/player-v6-browser/
+          if-no-files-found: warn
+          retention-days: 3
