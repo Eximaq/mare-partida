@@ -72,14 +72,15 @@ test('an interrupted online NPC approach replans once after the server stops and
  const c=vm.createContext({
   onlineWorldFrame:{snapshot:{path:[]},received:0,presentation:{sample:()=>stopped}},
   MareOnlineGameUI:{worldPosition:()=>stopped},performance:{now:()=>10},
-  world:{hero:{}},ONLINE_GAME:{controlled:true,busy:false,pending:false},
+  world:{hero:{}},ONLINE_GAME:{controlled:true,available:true,busy:false,pending:false},
+  game:{hp:100},session:{},document:{hidden:false},autoPlay:false,queuedOnlineWalk:null,
   keys:new Set(),currentPanel:null,actionLocked:()=>false,onlineMoveKeys:'0,0',onlineNextMove:0,
   distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),onlineMoveWorking:true,
   lobbyAction:npc,lobbyDestination:destination,activateNPC:a=>opened.push(a),
   onlineWorldCommand:(...args)=>moves.push(args),
  });
  require('./helpers/game-pvp-context.cjs')(c,{movement:true});
- vm.runInContext(fn('tickOnlineWorld'),c);
+ vm.runInContext(fn('flushOnlineWalk')+'\n'+fn('tickOnlineWorld'),c);
  vm.runInContext('tickOnlineWorld()',c);
  assert.deepEqual(moves,[]);
  c.onlineMoveWorking=false;vm.runInContext('tickOnlineWorld()',c);
