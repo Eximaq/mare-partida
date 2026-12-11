@@ -150,13 +150,13 @@
     border:5px solid transparent; border-image:var(--slot-rim) 12 / 7px stretch; box-shadow:none;
   }
   & .op-equip-slot:not(.filled) .empty-slot-mark {display:inline-block; width:24px; height:24px; font-size:0; background:var(--slot-symbol) center/contain no-repeat}
-  & [data-inv-slot=head] {--slot-symbol:url('assets/ui/inventory-reference/head.png')}
-  & [data-inv-slot=necklace] {--slot-symbol:url('assets/ui/inventory-reference/necklace.png')}
-  & [data-inv-slot=coat] {--slot-symbol:url('assets/ui/inventory-reference/coat.png')}
-  & [data-inv-slot=legs] {--slot-symbol:url('assets/ui/inventory-reference/legs.png')}
-  & [data-inv-slot=boots] {--slot-symbol:url('assets/ui/inventory-reference/boots.png')}
-  & [data-inv-slot=weapon] {--slot-symbol:url('assets/ui/inventory-reference/weapon.png')}
-  & [data-inv-slot=ring] {--slot-symbol:url('assets/ui/inventory-reference/ring.png')}
+  & [data-inv-slot=head] {--slot-symbol:url('assets/ui/inventory-reference/head.webp')}
+  & [data-inv-slot=necklace] {--slot-symbol:url('assets/ui/inventory-reference/necklace.webp')}
+  & [data-inv-slot=coat] {--slot-symbol:url('assets/ui/inventory-reference/coat.webp')}
+  & [data-inv-slot=legs] {--slot-symbol:url('assets/ui/inventory-reference/legs.webp')}
+  & [data-inv-slot=boots] {--slot-symbol:url('assets/ui/inventory-reference/boots.webp')}
+  & [data-inv-slot=weapon] {--slot-symbol:url('assets/ui/inventory-reference/weapon.webp')}
+  & [data-inv-slot=ring] {--slot-symbol:url('assets/ui/inventory-reference/ring.webp')}
   & .op-bag-capacity {margin:0}
   & .op-pagination {column-gap:5px; row-gap:3px}
   & .op-page-count {font-size:13px}

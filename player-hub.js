@@ -17,11 +17,11 @@
  const date=n=>Number(n)>0&&Number.isFinite(new Date(Number(n)).getTime())?new Date(Number(n)).toLocaleDateString('pt-BR'):'Não registrado';
  const clock=s=>s!==null&&s!==undefined&&Number.isFinite(Number(s))?Math.floor(Math.max(0,s)/3600)+' h '+Math.floor(Math.max(0,s)%3600/60)+' min':'Não registrado';
  const art={
-  compass:'assets/ui/contracts-hd/monthly.png',calendar:'assets/ui/contracts-hd/weekly.png',
-  gear:'assets/ui/inventory-final/icons/equipment.png',eye:'assets/ui/character-studio/controls/eyeStyle.png?v=alpha-native-v1',
-  power:'assets/ui/inventory-final/icons/power.png',attack:'assets/ui/inventory-final/icons/attack.png',
-  shirt:'assets/ui/inventory-final/icons/shirt.png',anchor:'assets/ui/inventory-final/icons/anchor.png',
-  bag:'assets/ui/inventory-final/icons/bag.png',strength:'assets/ui/character-studio/attributes/strength.png'
+  compass:'assets/ui/contracts-hd/monthly.webp',calendar:'assets/ui/contracts-hd/weekly.webp',
+  gear:'assets/ui/interface-icons/equipment.svg',eye:'assets/ui/character-studio/controls/eyeStyle.webp?v=alpha-native-v1',
+  power:'assets/ui/inventory-final/icons/power.webp',attack:'assets/ui/inventory-final/icons/attack.webp',
+  shirt:'assets/ui/interface-icons/shirt.svg',anchor:'assets/ui/interface-icons/anchor.svg',
+  bag:'assets/ui/interface-icons/inventory.svg',strength:'assets/ui/character-studio/attributes/strength.webp'
  };
  const cell={flag:0,music:1,star:2,swords:3,news:4,hourglass:5,crown:6,bubble:7};
  function icon(name){return art[name]?'<img class="captain-icon" src="'+art[name]+'" alt="" draggable="false">':'<span class="captain-icon captain-gold-icon" style="--ci-x:'+((cell[name]||0)%4)+';--ci-y:'+Math.floor((cell[name]||0)/4)+'" aria-hidden="true"></span>';}
