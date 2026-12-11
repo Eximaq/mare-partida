@@ -105,7 +105,7 @@ web_files += ['combat-balance.js']
 if include_reviews:
     web_files += ['daily-sword-boss-preview.html', 'daily-sword-boss-preview.js',
                   'daily-sword-boss-preview.css', 'daily-sword-boss-specials.json']
-web_files += ['game-loading.js', 'game-loading.css', 'game-content-worker.js']
+web_files += ['game-loading.js', 'game-loading.css', 'game-content-worker.js', 'combat-feedback.js']
 
 for f in web_files:
     if not (ROOT / f).is_file():
@@ -164,6 +164,14 @@ if not (ROOT / dressrosa_colosseum_assets).is_dir():
 # audits. They are not runtime item art and must not enter the installation pack.
 approved_item_manifest = json.loads((ROOT/'assets/ui/items-approved/manifest.json').read_text(encoding='utf-8'))
 retired_item_inputs = set(approved_item_manifest['retiredRuntimePaths'])
+ui_icon_manifest = json.loads((ROOT/'assets/ui/icon-formats/manifest.json').read_text(encoding='utf-8'))
+retired_ui_icon_inputs = set()
+for icon in ui_icon_manifest['entries']:
+    delivered = ROOT / icon['runtime']
+    if not delivered.is_file() or hashlib.sha256(delivered.read_bytes()).hexdigest() != icon['runtimeSha256']:
+        raise SystemExit(f"Ícone de interface ausente ou desatualizado: {icon['runtime']}")
+    if icon['runtime'] != icon['source']:
+        retired_ui_icon_inputs.add(icon['source'])
 for folder in ['assets', 'icones_menu_pirata']:
     if not (ROOT/folder).is_dir():
         raise SystemExit(f'Pasta necessária ausente: {folder}')
@@ -185,7 +193,7 @@ for folder in ['assets', 'icones_menu_pirata']:
     # Cocox now draws from the directional V2 sheets. The import inputs remain in source.
     retired_monster_inputs = {f'assets/rare-animals/cocox/{pose}.png' for pose in ('idle', 'run', 'attack')}
     def ignore_generation_inputs(directory, names):
-        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs | retired_item_inputs
+        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs | retired_item_inputs | retired_ui_icon_inputs
         return [name for name in names if (Path(directory)/name).relative_to(ROOT).as_posix() in excluded]
     ignored = None if include_reviews or folder != 'assets' else ignore_generation_inputs
     shutil.copytree(ROOT/folder, OUT/folder, ignore=ignored)

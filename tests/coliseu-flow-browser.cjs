@@ -34,10 +34,10 @@ async function markup(){
   assert(start>=0&&end>start,'the gate uses the current production fruit stack');
   const modules=['world-ambient-motion.js','dressrosa-colosseum.js','coliseu-rules.js',...require('./helpers/player-v6-scripts.cjs')(sourceRoot),
     'combat-vfx-data.js','combat-vfx.js','social-ui.js',...scripts.slice(start,end+1),
-    'fruit-body-aura.js','coliseu-arena.js','pvp-result.js','coliseu-ui.js'];
+    'fruit-body-aura.js','combat-feedback.js','coliseu-arena.js','pvp-result.js','coliseu-ui.js'];
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Coliseu — integração local</title><link rel="icon" href="data:,">'+
-    ['ui-tokens.css','hud-event-theme.css','god-valley-war-ui.css','coliseu.css','pvp-result.css'].map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')+
+    ['ui-tokens.css','hud-event-theme.css','god-valley-war-ui.css','coliseu.css','hud-heading-theme.css','hud-scale.css','pvp-result.css'].map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')+
     '<style>body{margin:0;background:#152125;color:#eadbb5;font:16px system-ui,sans-serif}#modesQuickMenu{padding:20px}button{cursor:pointer}</style>'+
     [...new Set(modules)].map(file=>'<script defer src="/'+file+'"></script>').join('')+
     '</head><body><button id="modesMenuTrigger">Modos</button><nav id="modesQuickMenu"></nav></body></html>';
@@ -63,7 +63,7 @@ async function main(){
   const url='http://127.0.0.1:'+server.address().port;let browser;
   try{
     browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,args:['--no-sandbox','--disable-dev-shm-usage']});
-    for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+    for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:320,height:740}]){
       const context=await browser.newContext({viewport,deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage();
       page.on('pageerror',error=>errors.push(error.message));
       page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
@@ -71,7 +71,16 @@ async function main(){
       page.on('request',request=>assert.equal(request.method(),'GET','the isolated gate never submits an account command'));
       await context.route('**/*',route=>route.request().url().startsWith(url+'/')?route.continue():route.abort());
       await page.addInitScript(({battle,state})=>{
-        window.__qa={battle,state,commands:[],reads:[],creates:0};
+        window.__qa={battle,state,commands:[],reads:[],creates:0,feedback:[]};
+        const fillText=CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText=function(text,x,y,maxWidth){
+          if(this.canvas.matches('.coliseu-viewer > canvas')&&/^[−+]/.test(text)){
+            const transform=this.getTransform(),metrics=this.measureText(text),width=Math.min(metrics.width,maxWidth??Infinity);
+            __qa.feedback.push({text,color:this.fillStyle,left:x*transform.a+transform.e,
+              right:(x+width)*transform.a+transform.e,top:(y-metrics.actualBoundingBoxAscent)*transform.d+transform.f});
+          }
+          return fillText.apply(this,arguments);
+        };
         window.MareGameSession={available:true,controlled:true,busy:false,pending:null,data:{character:{id:state.self.id}},
           subscribe(){return ()=>{};},
           async api(route){__qa.reads.push(route);return structuredClone(route.includes('/matches/')?battle:__qa.state);},
@@ -97,7 +106,7 @@ async function main(){
       assert.equal(await page.locator('[data-coliseu-search-label]').innerText(),'Preparando combate');
       const search=await page.locator('.coliseu-match-status').boundingBox();
       assert(Math.abs(search.x+search.width/2-viewport.width/2)<2&&Math.abs(search.y+search.height/2-viewport.height/2)<2,'search is centered before the server responds');
-      const suffix=viewport.width<500?'mobile':'desktop';
+      const suffix=viewport.width<500?'mobile-'+viewport.width:'desktop';
       await page.screenshot({path:path.join(output,'search-'+suffix+'.png')});
       await page.evaluate(()=>__qa.releaseChallenge());
       await page.locator('.coliseu-viewer:not([hidden])').waitFor({timeout:60000});
@@ -118,15 +127,36 @@ async function main(){
       const paused=await page.evaluate(()=>__qa.viewer.snapshot().elapsedMs);
       await page.waitForTimeout(180);assert.equal(await page.evaluate(()=>__qa.viewer.snapshot().elapsedMs),paused);
       const special=await page.evaluate(()=>{
-        const frame=__qa.battle.frames.find(frame=>frame.actors.some(actor=>actor.pose?.special||actor.pose?.skillIndex!=null));
-        __qa.viewer.seek(Math.min(__qa.battle.durationMs-1,(frame?.atMs||0)+200));
-        return __qa.viewer.snapshot();
+        const frame=__qa.battle.frames.find(frame=>{
+          if(!frame.actors.some(actor=>actor.pose?.special||actor.pose?.skillIndex!=null))return false;
+          const sample=MareColiseuArena.sampleReplay(__qa.battle,Math.min(__qa.battle.durationMs-1,frame.atMs+200));
+          return ['damage','heal','energy'].every(type=>sample.events.some(event=>event.type===type&&event.ageMs<1000));
+        });
+        if(!frame)throw Error('The authoritative replay must contain a skill with confirmed damage and recovery receipts.');
+        __qa.feedback.length=0;
+        __qa.viewer.seek(Math.min(__qa.battle.durationMs-1,frame.atMs+200));
+        return {...__qa.viewer.snapshot(),feedback:__qa.feedback,colors:{heal:MareCombatFeedback.style('heal').color,energy:MareCombatFeedback.style('energy').color}};
       });
       assert.equal(special.paintedActors,2);
+      assert(special.feedback.some(label=>label.text.startsWith('−')),'the authoritative replay paints confirmed damage');
+      for(const type of ['heal','energy'])assert(special.feedback.some(label=>label.color===special.colors[type]),'the authoritative replay paints confirmed '+type);
+      for(const label of special.feedback){
+        assert(!/^[+]0$/.test(label.text),'fractional recovery must never appear as zero');
+        assert(label.left>=0&&label.right<=viewport.width&&label.top>=0,'feedback remains inside the arena: '+JSON.stringify(label));
+      }
       await page.screenshot({path:path.join(output,'battle-'+suffix+'.png')});
       assert.equal(await page.locator('[data-coliseu-op="camera"]').count(),0);
       const fighterHealth=await page.locator('.coliseu-combatant-life').evaluateAll(elements=>elements.map(element=>Number(element.getAttribute('aria-valuenow'))));
       assert.deepEqual(fighterHealth,special.fighters.map(fighter=>fighter.hp),'HUD health follows the displayed frame');
+      const healthLayout=await page.locator('.coliseu-stage-header').evaluate(header=>{
+        const r=header.getBoundingClientRect();return [...header.querySelectorAll('[data-coliseu-fighter]')].map(fighter=>{
+          const value=fighter.querySelector('[data-fighter-health]'),meter=fighter.querySelector('[role=meter]'),v=value.getBoundingClientRect(),m=meter.getBoundingClientRect();
+          return {font:parseFloat(getComputedStyle(value).fontSize),text:value.textContent,accessible:meter.getAttribute('aria-valuetext'),
+            width:m.width,overflow:value.scrollWidth>value.clientWidth+1,inside:v.left>=r.left&&v.right<=r.right&&v.bottom<=r.bottom};
+        });
+      });
+      assert.equal(healthLayout.length,2,'one authoritative health meter per fighter');
+      for(const health of healthLayout){assert(health.font>=12&&health.width>=80&&health.inside&&!health.overflow,'HP remains readable and inside its own panel: '+JSON.stringify(health));assert.equal(health.accessible,health.text);}
       await page.locator('[data-coliseu-op="speed"]:visible').click();
       assert.equal(await page.evaluate(()=>__qa.viewer.snapshot().speed),2);
       await page.locator('[data-coliseu-op="restart"]:visible').click();
@@ -152,7 +182,7 @@ async function main(){
       await page.keyboard.press('Escape');
       assert.equal(await page.evaluate(()=>MareColiseuUI.isOpen()),false);
       assert.equal(await page.evaluate(()=>__qa.viewer.snapshot().ready),false);
-      views.push({viewport,geometry,hiddenCanvasResize:true,paintedActors:2,pause:true,seek:true,camera:true,speed:true,restart:true,result:true,history:true,dispose:true});
+      views.push({viewport,geometry,healthLayout,feedback:special.feedback,hiddenCanvasResize:true,paintedActors:2,pause:true,seek:true,camera:true,speed:true,restart:true,result:true,history:true,dispose:true});
       await context.close();
     }
     assert.deepEqual(failures,[]);assert.deepEqual(errors,[]);

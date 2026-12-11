@@ -19,7 +19,7 @@ test('all 286 approved icons are complete RGBA PNGs with recorded source and out
   assert.equal(bytes[25],6,`${entry.key}: transparent RGBA`);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256,entry.key);
   assert.equal(bytes.length,entry.bytes,entry.key);
-  assert.equal(art.path(entry.key),`assets/ui/items-approved/${entry.file}`);
+  assert.equal(art.path(entry.key),`assets/ui/items-approved/${entry.file.replace(/\.png$/,'.webp')}`);
   assert.match(entry.source.new_atlas,/^artes\/[^/]+\.png$/);
   assert.match(entry.sourceSha256,/^[a-f0-9]{64}$/);
   assert.ok(entry.source.pdf_page>=5&&entry.source.pdf_page<=49,entry.key);

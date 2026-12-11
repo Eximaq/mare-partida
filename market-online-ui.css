@@ -44,7 +44,7 @@
   width: 1em;
   height: 1em;
   flex: none;
-  background: url('assets/ui/boss-dungeons/berry-reward.png') center / contain no-repeat;
+  background: url('assets/ui/boss-dungeons/berry-reward.webp') center / contain no-repeat;
 }
 #app #panelOverlay.market-mode #dialogBody {
   display: flex;
