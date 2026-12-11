@@ -3791,7 +3791,7 @@
     if(element.dataset.socialItem){
       const row=socialUI?.findItem(element.dataset.socialItem);
       if(row?.profileDetail)return {kind:'item',item:row.profileDetail};
-      const detail=row&&tooltipItem(row.item);
+      const detail=row&&tooltipItem(row.item,element.dataset.socialItem.startsWith('peer:')&&MareAkuma.isFruit(row.item,itemDefs)?{}:null);
       if(!detail)return null;
       const equipped=game.equipment?.[detail.slot];
       return {kind:'item',item:{...detail,quantity:row.qty,level:row.item.level,plus:row.item.plus,sockets:row.item.sockets},equipped:equipped&&equipped.id!==row.item.id?tooltipItem(equipped):null};
