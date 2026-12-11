@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "postprocessing": "No raster frame creation, interpolation, recoloring or alpha masking was performed outside the generator.",
+  "id": "mera-fire-rain48",
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW final48-frame animation sprite atlas for Kaizoku Idle Mera-Mera no Mi / Chuva de Fogo. Reference is only the visual identity of one downward flaming droplet/comet. Draw48 individually different consecutive animation poses, exactly8 columns and6 rows, row-major sequence,4:3 canvas approximately1536x1152, each cell square. Each cell contains ONE narrow fire drop flying VERTICALLY DOWN: a brilliant white/yellow teardrop HEAD AT BOTTOM, elongated red-orange flame tail streaming UPWARD, molten golden inner filaments, darker red flame volume and tiny confined embers. It is not an upright torch: travel direction DOWN, heavy rounded hot leading head below, tapering tail above. Never draw a person, fist, meteor rock, multiple droplets in a cell or an impact explosion. All48 frames are a continuous FLIGHT LOOP with fluid wavy/twisting tail motion and moving bright glints, same droplet size and downward orientation; first and last poses adjacent in cyclic phase but not identical. Keep hot head anchor fixed at cell(50%,76%), flame totalheight60%cell and totalwidth30%cell. Sprite must stay inside x30%-70%,y17%-82%; leave a generous fully transparent alpha gutter on every side. ALL sparks/glow contained with at least14%transparent margin, no sprite touching grid boundaries. Crisp beautiful HD pixel-art game VFX with recognizable orange/yellow fire and rich shadows. 48 real unique poses, NO duplication of32frames or copiedrows. Background strictly true RGBA alpha0 transparency, no white/black/backdrop/checkerboard, no fullcanvas fog or ambient color. No grid lines, numbers, text or labels. Layout8x6 with squarecells. Strong silhouette reads at52x130worlddisplay, use directionaltail only.",
+      "reference": "mera-fire-rain32.png"
+    }
+  ]
+}

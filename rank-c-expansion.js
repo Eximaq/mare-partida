@@ -19,7 +19,9 @@
   const duration=list.reduce((s,f)=>s+f.duration,0);if(mode==='hold'&&t>=duration)return list.at(-1);if(mode==='impact'&&t>=duration)return null;t%=duration;for(const f of list){if(t<f.duration)return f;t-=f.duration;}return list[0];
  }
  function drawEffect(c,kind,x,y,elapsed,{width=64,height=width,mode='loop',mirror=false}={}){
-  const remade=()=>root.MareSkillRemake?.draw(c,'rank-c-expansion:'+kind,{x:0,y:0,elapsedMs:elapsed,mode:mode==='hold'?'hold':mode==='once'||mode==='impact'?'once':'loop',phase:mode,width,height});
+  const nativeFrames=effects[kind]?.frames||[],split=kind==='breath'?7:15,phase=['flight','impact'].includes(mode)?mode:undefined;
+  const durationMs=mode==='loop'?undefined:(mode==='flight'?nativeFrames.slice(0,split):mode==='impact'?nativeFrames.slice(split):nativeFrames).reduce((sum,f)=>sum+f.duration,0);
+  const remade=()=>root.MareSkillRemake?.draw(c,'rank-c-expansion:'+kind,{x:0,y:0,elapsedMs:elapsed,durationMs,mode:mode==='hold'?'hold':mode==='once'||mode==='impact'?'once':'loop',phase,width,height});
   c.save();c.translate(x,y);const replaced=remade();if(replaced&&mirror){c.scale(-1,1);remade();}c.restore();
   if(replaced){if(reworks&&['revolution','deposition'].includes(kind))reworks.flagFeedback(c,kind,elapsed,x,y+height/2,width/64);return true;}
   if(root.MareSkillRemake?.shouldFallback('rank-c-expansion:'+kind)===false)return true;

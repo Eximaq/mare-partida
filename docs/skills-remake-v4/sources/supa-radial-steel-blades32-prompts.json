@@ -1,0 +1,22 @@
+{
+  "sequenceId": "seq-be16c97b8a6a",
+  "slug": "supa-radial-steel-blades32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-fe62337a-2dfd-4f99-a813-54e374604a10.png",
+  "prompt": "Use case: stylized-concept. Production sprite atlas for a 2D RPG, crisp premium pixel art, transparent RGBA background only. Precise regular grid, row-major temporal order, one frame in every cell, ample transparent safety gutters, no content crosses cells. No background, checkerboard, labels, numbers, gridlines, border, person, watermark. Fixed camera, fixed pivot, excellent silhouette at128px. Rich local shading and controlled specular light with minimal blurry bloom. Reference establishes subject/material; remake smoothly with all distinct authored frames. EXACTLY32 frames,8columns ×4rows. Subject: curved sharp STEEL blade crescents making a radial clockwise slashing sweep around an empty body center. Preserve reference open circular silhouette but improve beveled metal highlights and blue-gray shadows. Frames1–6 small metal arcs form;7–26 three distinct knife-like curved steel blades rotate in one continuous circle, pale razor edges glint and leave short silvery stroke trails;27–32 blades fade to tiny silver fragments. The ring center stays fully transparent for the real actor. This is a metallic cutting effect, NOT wind, ice, fire, magical runes or a solid saw disc. No user character or weapons held by a hand.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/supa/slash.png",
+  "phases": {
+    "entry": {
+      "start": 0,
+      "endExclusive": 6
+    },
+    "sweep": {
+      "start": 6,
+      "endExclusive": 26
+    },
+    "decay": {
+      "start": 26,
+      "endExclusive": 32
+    }
+  }
+}

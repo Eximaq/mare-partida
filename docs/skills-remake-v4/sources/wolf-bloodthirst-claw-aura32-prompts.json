@@ -1,0 +1,14 @@
+{
+  "sequenceId": "seq-d52b8895a556",
+  "slug": "wolf-bloodthirst-claw-aura32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-087c8d0b-c205-4670-bf20-89a244817a2a.png",
+  "prompt": "Use case: stylized-concept. Premium clean pixel-art effect atlas for2D RPG. Exactly32distinct sequential frames in EIGHT columns and FOUR rows, strict equal grid, row-major; every cell must contain a visible unique frame including the last. True transparent RGBA background, no checkerboard, gridlines, text, numbers, watermark, environment or actor. Fixed camera and ground/body pivot; generous transparent gutters all around every frame; shapes never cross cells. Crisp silhouettes with local shadow and precise highlight, no huge blurry bloom. Subject: bloodthirsty wolf BACK aura made of THREE PAIRS of long curved crimson CLAW-like energy accents, mirroring left/right around EMPTY body space. Preserve reference distinctive pointed claw frame silhouette. Dark burgundy bases, narrow hot-red outer edges, minimal pink glints. Smooth32-frame restrained breathing loop: curved claw tips rise and relax, intensity pulses, no major silhouette change. Actual wolf body must never be drawn and center stays transparent, head remains readable. No orange flame, no wings, magic circle, shield orb or giant red cloud. All32frames retain readable claw arcs.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/wolf/aura-garras-v2.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.88
+  ],
+  "loop": true
+}

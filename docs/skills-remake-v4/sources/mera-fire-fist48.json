@@ -1019,9 +1019,10 @@
     "The source retains original RGBA pixels. Alpha<=16 background residue may reach gutters; no visible core crosses a cut.",
     "Runtime packer may trim/pack source rectangles and preserve logical offsets; do not synthesize additional animation frames."
   ],
+  "sequenceId": "seq-ec4352ea7e60",
   "runtimeImage": "assets/skills-remake-v4/mera-fire-fist48.webp",
   "runtimeBytes": 1374230,
   "runtimeSha256": "551d9c6488abcad3877138aa27387bb0988dac7e7456c5d0bcd19a1ef0ab7172",
   "encoding": "WebP lossless exact RGBA",
-  "sequenceId": "seq-ec4352ea7e60"
+  "rgbaRoundtripExact": true
 }

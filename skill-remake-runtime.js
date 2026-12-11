@@ -19,17 +19,17 @@
  }
  function compileClip(id,value){
   if(!value||typeof value.image!=='string'||!/^([^?#]+)\.webp(?:[?#].*)?$/i.test(value.image)||value.image.length>2048)return null;
-  const sheet=pair(value.sheet,null),logical=pair(value.canvas,null);
-  if(!sheet||!logical||[...sheet,...logical].some(n=>n<=0||n>16384)||!Array.isArray(value.frames)||!value.frames.length)return null;
+  const sheet=pair(value.sheet,null),logical=pair(value.canvas,null),reference=pair(value.referenceCanvas,logical);
+  if(!sheet||!logical||!reference||[...sheet,...logical,...reference].some(n=>n<=0||n>16384)||!Array.isArray(value.frames)||!value.frames.length)return null;
   const anchor=pair(value.anchor,[logical[0]/2,logical[1]/2]),frames=[],ends=[0];
   for(const raw of value.frames){
    const durationMs=Number(raw?.durationMs??raw?.duration??value.frameMs??1000/60);
    if(!finite(durationMs)||durationMs<=0)return null;
    const f=raw==null||raw.transparent?{transparent:true,durationMs}:{
     x:Number(raw.x),y:Number(raw.y),w:Number(raw.w),h:Number(raw.h),
-    offsetX:Number(raw.offsetX??0),offsetY:Number(raw.offsetY??0),durationMs,
+    offsetX:Number(raw.offsetX??0),offsetY:Number(raw.offsetY??0),drawW:Number(raw.drawW??raw.w),drawH:Number(raw.drawH??raw.h),durationMs,
    };
-   if(!f.transparent&&(![f.x,f.y,f.w,f.h,f.offsetX,f.offsetY].every(finite)||f.x<0||f.y<0||f.w<=0||f.h<=0||f.x+f.w>sheet[0]||f.y+f.h>sheet[1]))return null;
+   if(!f.transparent&&(![f.x,f.y,f.w,f.h,f.offsetX,f.offsetY,f.drawW,f.drawH].every(finite)||f.x<0||f.y<0||f.w<=0||f.h<=0||f.drawW<=0||f.drawH<=0||f.x+f.w>sheet[0]||f.y+f.h>sheet[1]))return null;
    frames.push(f);ends.push(ends.at(-1)+durationMs);
   }
   const phases={};
@@ -37,7 +37,7 @@
    const start=range.start,end=range.end;
    if(Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&end>start&&end<=frames.length)phases[name]={start,end};
   }
-  return {id,image:value.image,sheet,canvas:logical,anchor,referenceCanvas:pair(value.referenceCanvas,logical),frames,ends,phases,bytes:sheet[0]*sheet[1]*4,light:value.light,fit:value.fit};
+  return {id,image:value.image,sheet,canvas:logical,anchor,referenceCanvas:reference,frames,ends,phases,bytes:sheet[0]*sheet[1]*4,light:value.light,fit:value.fit};
  }
  function sample(clip,options){
   const all={start:0,end:clip.frames.length},mode=options.mode||'once',phases=clip.phases;
@@ -166,16 +166,29 @@
   function draw(ctx,id,pose={}){
    if(disposed||!ctx||![pose.x,pose.y,pose.elapsedMs,pose.width].every(finite)||pose.width<=0||pose.height!==undefined&&(!finite(pose.height)||pose.height<=0)||pose.angle!==undefined&&!finite(pose.angle))return false;
    const clip=resolve(id);if(!clip){misses++;return false;}
-   const record=request(clip);if(record.state!=='ready'){misses++;return false;}
-   record.used=++serial;record.pinned=frame;
    const f=sample(clip,pose);if(!f||f.transparent)return true;
    const anchor=pair(pose.anchor,clip.anchor),fit=pose.fit||clip.fit||'contain';
    let sx=pose.width/clip.referenceCanvas[0],sy=pose.height===undefined?sx:pose.height/clip.referenceCanvas[1];
    if(fit==='height')sx=sy;else if(fit==='width')sy=sx;else if(fit!=='stretch'){sx=sy=Math.min(sx,sy);}
+   // Test the actual packed rectangle after caller transforms. Local painters
+   // may already be translated or rotated; world-space x/y alone are unsafe.
+   const m=ctx.getTransform?.(),screen=ctx.canvas;
+   if(m&&screen?.width>0&&screen.height>0){
+    const left=(f.offsetX-anchor[0])*sx,top=(f.offsetY-anchor[1])*sy,right=left+f.drawW*sx,bottom=top+f.drawH*sy;
+    const cosine=Math.cos(pose.angle||0),sine=Math.sin(pose.angle||0),flip=pose.flipX?-1:1;
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for(const [px,py]of [[left,top],[right,top],[right,bottom],[left,bottom]]){
+     const x=pose.x+px*flip*cosine-py*sine,y=pose.y+px*flip*sine+py*cosine,tx=m.a*x+m.c*y+m.e,ty=m.b*x+m.d*y+m.f;
+     minX=Math.min(minX,tx);maxX=Math.max(maxX,tx);minY=Math.min(minY,ty);maxY=Math.max(maxY,ty);
+    }
+    if(maxX<0||maxY<0||minX>screen.width||minY>screen.height)return true;
+   }
+   const record=request(clip);if(record.state!=='ready'){misses++;return false;}
+   record.used=++serial;record.pinned=frame;
    ctx.save();try{
     ctx.imageSmoothingEnabled=false;ctx.translate(pose.x,pose.y);if(pose.angle)ctx.rotate(pose.angle);if(pose.flipX)ctx.scale(-1,1);
     if(finite(pose.opacity))ctx.globalAlpha*=clamp(pose.opacity,0,1);
-    ctx.drawImage(record.image,f.x,f.y,f.w,f.h,(f.offsetX-anchor[0])*sx,(f.offsetY-anchor[1])*sy,f.w*sx,f.h*sy);draws++;
+    ctx.drawImage(record.image,f.x,f.y,f.w,f.h,(f.offsetX-anchor[0])*sx,(f.offsetY-anchor[1])*sy,f.drawW*sx,f.drawH*sy);draws++;
    }catch{return false;}finally{ctx.restore();}return true;
   }
   function submitLight(value){return !disposed&&lighting.submit(value);}

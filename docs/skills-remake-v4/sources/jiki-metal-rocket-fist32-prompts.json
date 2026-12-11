@@ -1,0 +1,8 @@
+{
+  "sequenceId": "seq-9b4a7f56b87c",
+  "slug": "jiki-metal-rocket-fist32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-a6b57246-0108-4cb0-ae9d-f94018b69ff9.png",
+  "prompt": "Use case: stylized-concept. Asset type: production 2D RPG VFX transparent sprite atlas, premium clean pixel-art style with strong silhouettes, detailed local shading and controlled highlights. One strict regular grid of EIGHT columns and FOUR rows, exactly32 distinct sequential frames, row-major. Transparent RGBA background, no checkerboard, no border or grid lines, no lettering/numbers, no watermark, no character or environment. Every cell has generous transparent safety gutters, all animation remains inside its cell. Camera and pivot fixed, no unintended size drift. Clean edges and limited color palette readable when downscaled to128px. New authored animation, no copied duplicate frames. Subject: ONE mechanical scrap-metal fist with segmented iron fingers, riveted bronze wrist engine and short orange rocket exhaust. Match reference identity. Orient to upper-right at45degrees throughout, fixed anchor center, recognizable clenched fist not humanoid. Frames1–20 rocket-powered flight: small piston vibration, metal specular flicker and evolving compact exhaust to lower-left, fist never deforms. Frames21–24 compact impact flash at the knuckles. Frames25–32 fist dismantles into physical plates, nuts and gears that move outward and fade. Subtle violet magnetic arcs only around metal; no generic violet sphere substitution. No oversized background explosion. Exact same metal fist shape in flight cells.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/jiki/rocket.png"
+}

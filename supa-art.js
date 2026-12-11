@@ -178,7 +178,7 @@
   function legacyImage(kind){const url=animations[kind]?.image;if(!url)return null;if(root.MareFruitArtCache)return root.MareFruitArtCache.image(url);if(!fallbackImages.has(url)&&typeof root.Image==='function'){const image=new root.Image();fallbackImages.set(url,image);image.src=url;}return fallbackImages.get(url);}
   function preload(){return Promise.all(Object.keys(animations).map(kind=>root.MareSkillRemake?.preloadFallback('supa:'+kind,()=>legacyImage(kind))??legacyImage(kind)));}
   function draw(ctx,image,kind,x,y,elapsedMs,{loop=false,scale=1}={}){
-    const animation=animations[kind];if(root.MareSkillRemake?.draw(ctx,'supa:'+kind,{x,y,elapsedMs,durationMs:animation?.duration,mode:loop?'loop':'once',width:(animation?.frames[0].w||128)*scale})||root.MareSkillRemake?.shouldFallback('supa:'+kind)===false)return true;const frame=frameAt(kind,elapsedMs,loop);
+    const animation=animations[kind];if(root.MareSkillRemake?.draw(ctx,'supa:'+kind,{x,y,elapsedMs,durationMs:loop?undefined:animation?.duration,mode:loop?'loop':'once',width:(animation?.frames[0].w||128)*scale})||root.MareSkillRemake?.shouldFallback('supa:'+kind)===false)return true;const frame=frameAt(kind,elapsedMs,loop);
     image??=legacyImage(kind);
     if(!frame||!image?.complete||!image.naturalWidth)return false;
     ctx.save();ctx.imageSmoothingEnabled=false;

@@ -1,0 +1,15 @@
+{
+  "sequenceId": "seq-6310b19a6b6e",
+  "slug": "beta-elastic-slime-tether32",
+  "frameCount": 32,
+  "columns": 8,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-5b89010e-d134-4e88-88f6-3e0e018a6eda.png",
+  "prompt": "Use case: stylized-concept. Production2D RPG transparent RGBA sprite atlas, premium crisp pixel-art rendering. Each frame is separately centered in an equal regular cell with generous transparent safety gutters; row-major order. Background completely transparent alpha0, no paper, checkerboard, haze or background shadow. No gridlines, labels, text, digits, logo, environment or actor. Fixed camera and stable pivot. Clear subject silhouette, rich local shadows and controlled sharp highlights, no blurry bloom. Exactly32 distinct VISIBLE frames, no blank ending frames. Strict EIGHTcolumns ×FOURrows=32frames. Subject: a horizontally stretched narrow emerald/turquoise SLIME TETHER, a glossy viscous elastic band connecting left edge to right edge. Preserve reference bent slimy strip with a slight central sag. Smooth32frame loop: a small elastic wave travels from left to right along the goo band, band thins and thickens subtly, wet highlight travels, tiny attached droplets wobble but ends stay at identical coordinates. Dark teal underside, bright turquoise wet reflection. No knots, hooks, ropes, lightning or beam. Empty area above/below, the band remains very thin and long; runtime repeats/stretches it between source and target.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/beta/tether.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "loop": true
+}

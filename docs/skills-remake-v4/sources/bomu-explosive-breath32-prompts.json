@@ -1,0 +1,8 @@
+{
+  "sequenceId": "seq-02fb854db5e6",
+  "slug": "bomu-explosive-breath32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-f838c959-a330-490a-bb5d-b541dc301a93.png",
+  "prompt": "Use case: stylized-concept. Asset type: high-quality 2D RPG transparent RGBA sprite atlas. Exactly32 progressive animation frames in strict8columns ×4rows, row-major, one frame per cell, even spacing, fixed center/pivot. Premium crisp pixel art, readable silhouette at128px, clean deliberate pixels and strong local light/shadow. Background completely transparent, no grid/labels/numbers/watermark/environment/characters. Keep generous clear gutters around each cell; no effect crosses cell edges. Art must show actual physical subject and material; don't substitute colored generic circles. Subject: ONE small black explosive pellet with warm orange-yellow short exhaust pointing LEFT and pellet traveling RIGHT, then its compact detonation. The game emits six copies, so only ONE pellet per cell, never six. Frames1–16 steady small round black pellet with evolving short flame tail and white specular dot;17–20 compact sharp ignition flash;21–26 round orange explosion with dense charcoal smoke lobes and hot yellow inner cracks;27–32 smoke cools, expands slightly and disperses. Preserve distinct compact small-pellet scale; don't draw large cannon or bomb fuse or character. Center of pellet/impact remains stable.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/bomu/breath.png"
+}

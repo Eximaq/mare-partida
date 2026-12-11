@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW48-frame game animation sprite atlas for the Mera-Mera no Mi BURN STATUS effect on a target. The tiny old reference is only for upright flickering fire identity; remake at beautiful crisp HD pixel-art quality with orange/gold/white-hot flame volume and deep ember-red shadow troughs. Exactly48 individually DIFFERENT consecutive poses,8 columns x6 rows,4:3 canvas approximately1536x1152,squarecells. Each cell shows one small upright cluster of3-5 irregular licking flames, rounded warm base, curling tips and 2-4 tiny upward embers. It should read as burning on the target, not a thrown fireball,not a comet,not a fist,not a tornado,not a fire ring. The base stays anchored at cell(50%,78%) and flame silhouette stays approximately40%cellwidth by55%cellheight. All48 are a looping flame cycle: smoothly changing tongue bends, curl separation/reconnection, pulsing whiteyellow core, embers rising and fading, none duplicated; size stays steady enough for a body-attached status icon. Reference flame palette can be made richer and dimensional but preserve classic orange fire. Fully alpha-transparent canvas with alpha0 between sprites and around corners; no background, no shadowfloor, no smoke blanket, no black/white/checkerboard matte. Keep ALL flames,glow,embers within inner70%cellwidth and70%height; huge15%emptyalpha safe margins. No grid,numbers,labels,text. Clear compact game-readable fire,48realframes,not32duplicates.",
+      "reference": "references/burn-original.png"
+    }
+  ]
+}

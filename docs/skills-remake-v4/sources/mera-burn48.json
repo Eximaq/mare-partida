@@ -1010,9 +1010,10 @@
     "akuma_mera_mera:3"
   ],
   "effectRole": "secondary target burn status; not a fourth player skill",
+  "sequenceId": "seq-aa32bb3b34a5",
   "runtimeImage": "assets/skills-remake-v4/mera-burn48.webp",
   "runtimeBytes": 1210372,
   "runtimeSha256": "b035539c1ebd13a9663064b7492b5a95a45823193f0ef246bb8cff4f880470a6",
   "encoding": "WebP lossless exact RGBA",
-  "sequenceId": "seq-aa32bb3b34a5"
+  "rgbaRoundtripExact": true
 }

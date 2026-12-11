@@ -162,3 +162,128 @@ for(const [binding,draw]of [
  for(let i=0;i<pixels.length;i+=4)if(pixels[i+1]===80&&pixels[i+2]===140&&pixels[i+3]){found=true;break;}
  assert.equal(found,true);renderer.dispose();
 });
+
+test('world prepass lights the active fire position before body painting without sampling combat again',()=>{
+ const Scene=require('../skill-remake-scene.js'),clip={image:'fire.webp',sheet:[2,2],canvas:[2,2],anchor:[1,1],frames:[{x:0,y:0,w:2,h:2,durationMs:100}],light:{color:'#ff6600',radius:28,intensity:.8,priority:10}};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{'rank-s:pillar':'clip'}},createCanvas}),collector=Scene.createCollector(renderer);
+ const c=createCanvas(300,200).getContext('2d');c.fillStyle='#101010';c.fillRect(0,0,300,200);
+ const state={rankS:{jobs:[{id:1,kind:'pillar',started:0,duration:7,x:210,y:120,origin:{x:40,y:120}}],burns:[]}},world={time:1,hero:{x:40,y:120},mobs:[]},session={combatHits:[],combatProjectiles:[]};
+ const before=JSON.stringify({state,world,session}),scope={MareSkillRemakeScene:collector,MareSkillRemake:renderer,ctx:c,canvas:{clientWidth:300},W:300,H:200,camera:{x:0,y:0},reducedFX:false,world,session,game:{hp:100},ONLINE_GAME:null,presentHaki:()=>null,livingMobs:()=>[],isDuelCombat:()=>false};
+ const draw=gameFunction('drawSkillRemakeLighting',scope);draw([],state,1,null,1000);
+ assert.ok(c.getImageData(210,120,1,1).data[0]>16);assert.equal(JSON.stringify({state,world,session}),before);renderer.dispose();
+});
+
+for(const [binding,call]of [
+ ['jiki:rocket:impact',c=>require('../jiki-system.js').draw(c,'rocket',128,128,354,{phase:'impact',width:32})],
+ ['rank-c-expansion:bomb',c=>require('../rank-c-expansion.js').drawEffect(c,'bomb',128,128,141,{mode:'impact',width:32})]
+])test(binding+' reaches its final authored pose at the unchanged original impact end',async()=>{
+ const renderer=await paintedRenderer([binding]);global.MareSkillRemake=renderer;const c=createCanvas(256,256).getContext('2d');call(c);
+ assert.equal(c.getImageData(128,128,1,1).data[0],218);renderer.dispose();
+});
+
+for(const [binding,call]of [
+ ['supa:shield',c=>require('../supa-art.js').draw(c,null,'shield',128,128,2500,{loop:true})],
+ ['rank-b:slime',c=>require('../rank-b-system.js').draw(c,'slime',128,128,3500,{loop:true,width:32})],
+ ['rank-c:mutation',c=>require('../rank-c-system.js').draw(c,'mutation',128,128,3500,{loop:true,width:32})],
+ ['combat:bencaoFarol',c=>require('../combat-vfx.js').draw(c,'bencaoFarol',128,128,4500,{loop:true,end:33,width:32})]
+])test(binding+' continues its sustain after the old animation cycle ends',async()=>{
+ const image=createCanvas(8,2),paint=image.getContext('2d');for(let i=0;i<4;i++){paint.fillStyle=`rgb(${i*40+50},80,140)`;paint.fillRect(i*2,0,2,2);}
+ const clip={image:'hold.webp',sheet:[8,2],canvas:[2,2],anchor:[1,1],frames:Array.from({length:4},(_,i)=>({x:i*2,y:0,w:2,h:2,durationMs:100})),phases:{intro:{start:0,end:1},sustain:{start:1,end:3},outro:{start:3,end:4}}};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{[binding]:'clip'}},loadImage:async()=>image});global.MareSkillRemake=renderer;await renderer.preload([binding]);
+ const c=createCanvas(256,256).getContext('2d');call(c);const pixel=[...c.getImageData(128,128,1,1).data];assert.ok(pixel[3]>0);assert.ok([90,130].includes(pixel[0]),'Only held poses may loop.');renderer.dispose();
+});
+
+test('an omitted legacy loop boundary cannot accidentally select only the new outro',async()=>{
+ const image=createCanvas(8,2),p=image.getContext('2d');for(let i=0;i<4;i++){p.fillStyle=`rgb(${50+i*40},80,140)`;p.fillRect(i*2,0,2,2);}
+ const clip={image:'phases.webp',sheet:[8,2],canvas:[2,2],anchor:[1,1],frames:Array.from({length:4},(_,i)=>({x:i*2,y:0,w:2,h:2,durationMs:100})),phases:{intro:{start:0,end:1},sustain:{start:1,end:3},outro:{start:3,end:4}}};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{'combat:punch':'clip','class:corteMare':'clip'}},loadImage:async()=>image});global.MareSkillRemake=renderer;await renderer.preload(['combat:punch','class:corteMare']);
+ const c=createCanvas(256,256).getContext('2d'),V=require('../combat-vfx.js');V.draw(c,'punch',128,128,0,{width:32});assert.equal(c.getImageData(128,128,1,1).data[0],50);
+ c.clearRect(0,0,256,256);gameFunction('drawClassSkillArt',{MareSkillRemake:renderer,MareCombatVfx:V})(c,'corteMare',128,128,0,8.4,{width:32});assert.equal(c.getImageData(128,128,1,1).data[0],50);renderer.dispose();
+});
+
+for(const [binding,state,layer,point]of [
+ ['rank-a:room',{room:{x:400,y:600,started:0,until:30},jobs:[],trails:[]},'front',{x:400,y:600}],
+ ['rank-a:tact',{room:null,jobs:[{kind:'tact',targetId:'target',started:0,duration:1}],trails:[]},'front',{x:400,y:600}],
+ ['rank-a:gamma',{room:null,jobs:[{kind:'gamma',targetId:'target',started:0,duration:1}],trails:[]},'back',{x:400,y:564}],
+ ['paramecia:ope:shambles',{room:null,jobs:[],trails:[{x:200,y:600,to:{x:400,y:600},started:.4}]},'front',{x:200,y:600}],
+ ['rank-s:hieFreeze',{room:null,jobs:[],trails:[],rankS:{jobs:[{kind:'hieFreeze',id:1,targetId:'target',started:0,duration:2,origin:{x:400,y:600},direction:[1,0]}],burns:[]}},'front',{x:400,y:600}]
+])test(binding+' keeps its new anatomical pivot on the confirmed floor or torso point',async()=>{
+ const image=createCanvas(2,2),paint=image.getContext('2d');paint.fillStyle='#32508c';paint.fillRect(0,0,2,2);
+ const clip={image:'grounded.webp',sheet:[2,2],canvas:[2,2],anchor:[1,2],frames:[{x:0,y:0,w:2,h:2,durationMs:1000}]};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{[binding]:'clip'}},loadImage:async()=>image});global.MareSkillRemake=renderer;await renderer.preload([binding]);
+ const art=require('../rank-a-system.js'),ctx=createCanvas(800,800).getContext('2d'),target={id:'target',x:400,y:600,hp:100,alive:true};const before=JSON.stringify({state,target});
+ art.draw(ctx,state,.5,[target],layer,{x:100,y:600});assert.ok(ctx.getImageData(point.x,point.y-1,1,1).data[3]>0);assert.equal(ctx.getImageData(point.x,point.y,1,1).data[3],0);assert.equal(JSON.stringify({state,target}),before);renderer.dispose();
+});
+
+test('Leopard preserves both authored slash variants and samples each complete new subclip',async()=>{
+ const image=createCanvas(128,2),p=image.getContext('2d');p.fillStyle='#32508c';p.fillRect(0,0,64,2);p.fillStyle='#b4508c';p.fillRect(64,0,64,2);
+ const clip={image:'claws.webp',sheet:[128,2],canvas:[2,2],anchor:[1,1],frames:Array.from({length:64},(_,i)=>({x:i*2,y:0,w:2,h:2,durationMs:20})),phases:{'variant-a':{start:0,end:32},'variant-b':{start:32,end:64}}};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{'zoan:leopard':'clip'}},loadImage:async()=>image});global.MareSkillRemake=renderer;await renderer.preload(['zoan:leopard']);
+ const art=require('../zoan-art.js'),c=createCanvas(256,256).getContext('2d');art.drawRework(c,'leopard',128,128,.05,{index:0});assert.equal(c.getImageData(128,128,1,1).data[0],50);
+ c.clearRect(0,0,256,256);art.drawRework(c,'leopard',128,128,.05,{index:1});assert.equal(c.getImageData(128,128,1,1).data[0],180);renderer.dispose();
+});
+
+test('Doru cuffs root at the target feet rather than inheriting the airborne projectile lift',async()=>{
+ const image=createCanvas(2,2);image.getContext('2d').fillRect(0,0,2,2);const clip={image:'cuffs.webp',sheet:[2,2],canvas:[2,2],anchor:[1,2],frames:[{x:0,y:0,w:2,h:2,durationMs:100}]};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{'doru:2:root':'clip'}},loadImage:async()=>image});global.MareSkillRemake=renderer;await renderer.preload(['doru:2:root']);
+ const c=createCanvas(256,256).getContext('2d'),p={key:'2',phase:'root',elapsed:200,x:128,y:180,dx:1,dy:0},before=JSON.stringify(p);require('../doru-system.js').draw(c,p);
+ assert.equal(c.getImageData(128,179,1,1).data[3],255);assert.equal(c.getImageData(128,180,1,1).data[3],0);assert.equal(JSON.stringify(p),before);renderer.dispose();
+});
+
+test('Giraffe preparation avoids an unused old VFX PNG when the replacement body layers exist',async()=>{
+ const renderer=await paintedRenderer(['zoan:giraffe-back','zoan:giraffe-front']);global.MareSkillRemake=renderer;const paths=[];global.Image=class{set src(path){paths.push(path);}};
+ require('../ushi-system.js');await global.MareUshi.preload({actors:false});assert.deepEqual(paths,[]);renderer.dispose();
+});
+
+test('each Tamaito shot and its impact keep their own continuous presentation clocks',async()=>{
+ const renderer=await paintedRenderer(['paramecia:ito:tamaito','paramecia:ito:tamaito-impact']);global.MareSkillRemake=renderer;
+ const state={room:null,jobs:[],trails:[],expansion:{jobs:[{kind:'tamaito',started:0,duration:.7,targetId:'target',direction:[1,0],origin:{x:100,y:180},shots:[{released:0,hit:true},{released:.12,hit:false}]}],fields:[],dots:[],dome:null}},target={id:'target',x:300,y:180,hp:100,alive:true};
+ const before=JSON.stringify({state,target}),c=createCanvas(500,300).getContext('2d');require('../rank-a-system.js').draw(c,state,.251,[target],'front',{x:100,y:180});
+ assert.equal(c.getImageData(230,148,1,1).data[0],141,'The second travelling shot starts 120 ms after the first.');
+ assert.equal(c.getImageData(300,148,1,1).data[0],71,'The first impact samples 51 ms of its existing 160 ms duration.');
+ assert.equal(JSON.stringify({state,target}),before);renderer.dispose();
+});
+
+test('Parasite pulses reach their own final poses during the existing 180 ms pulse',async()=>{
+ const renderer=await paintedRenderer(['paramecia:ito:parasite-pulse']);global.MareSkillRemake=renderer;
+ const state={room:null,jobs:[],trails:[],expansion:{jobs:[{kind:'parasite',started:0,duration:5.332,targetId:'target',direction:[1,0]}],fields:[],dots:[],dome:null}},target={id:'target',x:250,y:180,hp:100,alive:true};
+ const c=createCanvas(500,300).getContext('2d');require('../rank-a-system.js').draw(c,state,1.679,[target],'front',{x:100,y:180});
+ assert.equal(c.getImageData(250,180,1,1).data[0],218);renderer.dispose();
+});
+
+for(const [binding,kind,expansion]of [['rank-a:kiss','kiss',false],['paramecia:doku:gasBomb','gasBomb',true]])test(binding+' restarts only its impact clip at the confirmed hit time',async()=>{
+ const image=createCanvas(8,2),p=image.getContext('2d');for(let i=0;i<4;i++){p.fillStyle=`rgb(${50+i*40},80,140)`;p.fillRect(i*2,0,2,2);}
+ const clip={image:'split.webp',sheet:[8,2],canvas:[2,2],anchor:[1,1],frames:Array.from({length:4},(_,i)=>({x:i*2,y:0,w:2,h:2,durationMs:100})),phases:{flight:{start:0,end:2},impact:{start:2,end:4}}};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{[binding]:'clip'}},loadImage:async()=>image});global.MareSkillRemake=renderer;await renderer.preload([binding]);
+ const job={kind,started:0,duration:.2,impact:.2,hit:true,x:250,y:180,origin:{x:100,y:180},point:{x:250,y:180},targetId:'target',direction:[1,0]},state={room:null,jobs:expansion?[]:[job],trails:[],...(expansion?{expansion:{jobs:[job],fields:[],dots:[],dome:null}}:{})};
+ const c=createCanvas(500,300).getContext('2d');require('../rank-a-system.js').draw(c,state,.999,[{id:'target',x:250,y:180,hp:100,alive:true}],'front',{x:100,y:180});
+ assert.equal(c.getImageData(250,148,1,1).data[0],170,'The effect must remain visible through its unchanged 800 ms impact.');renderer.dispose();
+});
+
+test('Fire Fist includes its birth poses before flight and does not restart them during travel',async()=>{
+ const image=createCanvas(8,2),p=image.getContext('2d');for(let i=0;i<4;i++){p.fillStyle=`rgb(${50+i*40},80,140)`;p.fillRect(i*2,0,2,2);}
+ const clip={image:'launch.webp',sheet:[8,2],canvas:[2,2],anchor:[1,1],frames:Array.from({length:4},(_,i)=>({x:i*2,y:0,w:2,h:2,durationMs:100})),phases:{birth:{start:0,end:1},launch:{start:0,end:3},flight:{start:1,end:3},impact:{start:3,end:4}}};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{'rank-s:fireFist':'clip'}},loadImage:async()=>image});global.MareSkillRemake=renderer;await renderer.preload(['rank-s:fireFist']);
+ const state={room:null,jobs:[],trails:[],rankS:{jobs:[{kind:'fireFist',id:1,started:0,duration:.806,x:200,y:200,direction:[1,0]}],burns:[]}},c=createCanvas(400,300).getContext('2d'),art=require('../rank-a-system.js');
+ art.draw(c,state,.02,[],'front',{x:100,y:200});assert.equal(c.getImageData(200,168,1,1).data[0],50);
+ c.clearRect(0,0,400,300);art.draw(c,state,.35,[],'front',{x:100,y:200});assert.equal(c.getImageData(200,168,1,1).data[0],130);renderer.dispose();
+});
+
+test('Gura debris starts on its original delayed clock and finishes within its existing job',async()=>{
+ const renderer=await paintedRenderer(['rank-s:guraDust2']);global.MareSkillRemake=renderer;
+ const state={room:null,jobs:[],trails:[],rankS:{jobs:[{kind:'guraCrack',id:1,started:0,duration:.8,origin:{x:200,y:220},direction:[1,0]}],burns:[]}},c=createCanvas(600,400).getContext('2d'),art=require('../rank-a-system.js');
+ art.draw(c,state,.1,[],'front',{x:200,y:220});assert.equal(c.getImageData(264,204,1,1).data[0],1);
+ c.clearRect(0,0,600,400);art.draw(c,state,.799,[],'front',{x:200,y:220});assert.equal(c.getImageData(264,204,1,1).data[0],218);renderer.dispose();
+});
+
+test('remote healing tide uses both body layers and never opens the old generic PNG',async()=>{
+ const back=createCanvas(2,2),front=createCanvas(2,2);back.getContext('2d').fillStyle='#32508c';back.getContext('2d').fillRect(0,0,2,2);front.getContext('2d').fillStyle='#b4508c';front.getContext('2d').fillRect(0,0,2,2);
+ const clip=image=>({image,sheet:[2,2],canvas:[128,128],referenceCanvas:[128,128],anchor:[64,112],frames:[{x:0,y:0,w:2,h:2,offsetX:60,offsetY:108,drawW:8,drawH:4,durationMs:1000}]}),bindings={};
+ for(const direction of ['south','north','west'])for(const layer of ['back','front'])bindings['tide:'+direction+'-'+layer]=layer;
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{back:clip('back.webp'),front:clip('front.webp')},bindings},loadImage:async path=>path==='back.webp'?back:front});global.MareSkillRemake=renderer;
+ const paths=[];global.Image=class{set src(path){paths.push(path);}};const V=require('../combat-vfx.js');await V.preload(['mareRestauradora']);assert.deepEqual(paths,[]);assert.equal(renderer.stats().cachedImages,2);
+ const p=require('../duel-peer-combat.js').create(),peer={id:'healer',instanceId:'one',classId:'healer',x:180,y:240,direction:'right',hp:100,world:{serverNow:new Date(1400).toISOString()},combatEvents:[{seq:1,type:'skillEffect',at:1000,attackSeq:1,id:'healer',source:'class',skillIndex:0}]};p.update(peer,100);
+ const c=createCanvas(400,300).getContext('2d');assert.equal(p.drawEffects(c,peer,1200,()=>peer,{layer:'back',actorHeight:()=>107}),1);assert.equal(c.getImageData(180,239,1,1).data[0],50);assert.equal(c.getImageData(180,240,1,1).data[3],0);
+ c.clearRect(0,0,400,300);assert.equal(p.drawEffects(c,peer,1200,()=>peer,{layer:'front',actorHeight:()=>107}),1);assert.equal(c.getImageData(180,239,1,1).data[0],180);
+ c.clearRect(0,0,400,300);p.drawEffects(c,peer,1801,()=>peer,{layer:'front',actorHeight:()=>107});assert.equal(pixelCount(c),0);assert.deepEqual(paths,[]);renderer.dispose();
+});

@@ -158,6 +158,18 @@ test('body overlays retain a shared reference canvas when their packed content i
  assert.equal(pixel(c,28,26)[3],255);assert.equal(pixel(c,27,26)[3],0);assert.equal(pixel(c,36,26)[3],0);assert.equal(pixel(c,28,30)[3],0);r.dispose();
 });
 
+test('high resolution body overlays use their logical draw rectangle without magnifying cropped details',async()=>{
+ const image=createCanvas(16,8);image.getContext('2d').fillRect(0,0,16,8);
+ const clip={image:'eyes-large.webp',sheet:[16,8],canvas:[16,16],referenceCanvas:[16,16],anchor:[8,14],frames:[{x:0,y:0,w:16,h:8,offsetX:6,offsetY:3,drawW:4,drawH:2,durationMs:100}]};
+ const r=create({manifest:manifest({eyes:clip}),loadImage:async()=>image});await r.preload(['test:eyes']);
+ const c=createCanvas(64,64).getContext('2d');r.draw(c,'test:eyes',{x:32,y:50,width:32,height:32,elapsedMs:0});
+ assert.equal(pixel(c,28,28)[3],255);assert.equal(pixel(c,27,28)[3],0);
+ assert.equal(pixel(c,35,31)[3],255);assert.equal(pixel(c,36,28)[3],0,'Source resolution must not enlarge the eye overlay.');
+ assert.equal(pixel(c,28,32)[3],0);r.dispose();
+ const invalid=create({manifest:manifest({zero:{...clip,referenceCanvas:[0,16]},negative:{...clip,frames:[{...clip.frames[0],drawW:-4}]}})});
+ assert.equal(invalid.stats().invalidClips,2);invalid.dispose();
+});
+
 test('manifest light submission follows the existing lifetime without starting an atlas decode',()=>{
  const a=atlas(1);a.clip.light={color:'#ff6600',radius:24,intensity:.7,priority:8};let loads=0;
  const r=create({manifest:manifest({fire:a.clip}),loadImage:async()=>{loads++;return a.image;},createCanvas});
@@ -175,4 +187,13 @@ test('a new frame releases old atlas pins and radial texture storage stays bound
  assert.deepEqual(await r.preload(['test:b']),[false]);r.beginFrame();assert.deepEqual(await r.preload(['test:b']),[true]);assert.equal(r.ready('test:a'),false);
  for(let i=0;i<45;i++){r.beginFrame();r.submitLight({id:'l',x:40,y:40,radius:12,intensity:.5,color:'#'+(0x100000+i*256).toString(16)});r.drawGround(c,{x:0,y:0,width:80,height:80});}
  assert.equal(r.stats().lighting.cachedTextures,32);assert.equal(r.stats().lighting.textureBytes,32*96*96*4);r.dispose();assert.equal(r.stats().lighting.cachedTextures,0);
+});
+
+test('offscreen and transparent poses skip decoding, including under a translated camera',async()=>{
+ const a=atlas(2);a.clip.frames[1]={transparent:true,durationMs:20};let loads=0;
+ const r=create({manifest:manifest({one:a.clip}),loadImage:async()=>{loads++;return a.image;}}),c=createCanvas(80,80).getContext('2d');
+ assert.equal(r.draw(c,'test:one',{x:-1000,y:40,width:20,elapsedMs:0}),true);assert.equal(r.stats().activeDecodes,0);
+ assert.equal(r.draw(c,'test:one',{x:40,y:40,width:20,elapsedMs:21}),true);assert.equal(r.stats().activeDecodes,0);
+ c.translate(1000,0);assert.equal(r.draw(c,'test:one',{x:-960,y:40,width:20,elapsedMs:0}),false);await r.preload(['test:one']);assert.equal(loads,1);
+ assert.equal(r.draw(c,'test:one',{x:-960,y:40,width:20,elapsedMs:0}),true);assert.ok(pixel(c,40,30)[3]>0);r.dispose();
 });

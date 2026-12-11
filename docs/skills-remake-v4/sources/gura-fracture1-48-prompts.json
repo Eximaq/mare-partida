@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW separate SUPPORT FRACTURE LAYER animation for a2D game earthquake skill. Exactly48 DIFFERENT consecutive poses in8columns x6rows,4:3canvas approx1536x1152,squarecells. This is ONLY a thin network of jagged fracture lines and minute chipped-edge slivers; it must have large transparent gaps and NEVER become an opaque stone/glass slab, solid plate, dustburst or explosion. Fine brilliant white crack-rims, darkcharcoal inner hairline seams, subdued silver/cyan edgeglints, restrained tightlight,no colorfog. Crisp HDpixelart linework, recognizably seismic NOT electricity. Allfractureart within inner68%cell,16%emptyalpha padding on every edge. Fixedcenter atcell50%,52%. Actual RGBA alpha0 all around and between cracks, no backdrop/paper/checkerboard/groundtile,no scene, no text/numbers/grid.48newphysicalshapes, not reusedimages. Sequence0-7 fine centralhairline forms;8-23 lines propagatebranchbybranch and spread;24-31 traveling aftershock opens/offsets finefissures;32-39 network splits into shortinterruptedlinepieces;40-47 fading isolatedhairlineglints, finalalmostempty. For Gura-Gura Quebra-Crânio SUPPORT FRACTURE1: RADIAL fissure network spreading around origin in an uneven circular footprint,6mainfaultarms and numerous angularsmallbranches. Topdown/ground-aligned thinfractureoverlay, no opaque floorplane. Less massive andmuch thinner than primaryairfracture from the oldreference. Primaryshock and brown debris will be rendered fromOTHERatlases, neverdraw them here. No rubblechunks, no cloud, no large lightdisc. Use asymmetry anddirectionalpressureoutward for physicallydifferentframes.",
+      "reference": "references/gura-fracture1-original.png"
+    }
+  ]
+}

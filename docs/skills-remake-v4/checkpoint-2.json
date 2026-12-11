@@ -1,0 +1,10 @@
+{
+  "checkpoint": 2,
+  "atlases": 55,
+  "authoredFrames": 2064,
+  "bindings": 60,
+  "pngSourceBytes": 78736918,
+  "webpBytes": 52692892,
+  "rgbaRoundtripExact": true,
+  "status": "partial_checkpoint_in_progress"
+}

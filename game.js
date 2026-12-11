@@ -1934,8 +1934,8 @@
   }
   function drawClassSkillArt(c,kind,x,y,elapsed,rate,options){
     const binding='class:'+kind,authoredDuration={corteMare:250,arcoHorizonte:350}[kind],effect=MareCombatVfx.data.effects[kind];
-    const age=authoredDuration?elapsed/(rate||1):elapsed,phase=options.start===effect?.loopFrames?'outro':undefined;
-    if(globalThis.MareSkillRemake?.draw(c,binding,{x,y,elapsedMs:age,durationMs:authoredDuration||MareCombatVfx.duration(kind,options.start||0,options.end),width:options.width,mode:options.loop?'loop':'once',phase})||globalThis.MareSkillRemake?.shouldFallback(binding)===false)return true;
+    const age=authoredDuration?elapsed/(rate||1):elapsed,phase=Number.isInteger(effect?.loopFrames)&&options.start===effect.loopFrames?'outro':undefined;
+    if(globalThis.MareSkillRemake?.draw(c,binding,{x,y,elapsedMs:age,durationMs:options.loop&&!phase?undefined:authoredDuration||MareCombatVfx.duration(kind,options.start||0,options.end),width:options.width,mode:options.loop?'loop':'once',phase})||globalThis.MareSkillRemake?.shouldFallback(binding)===false)return true;
     preloadLegacyClassSkill(kind);
     const clip=classSkillArtClips.get(kind),image=classSkillArtImages.get(kind);
     if(!clip||!image?.naturalWidth)return false;
@@ -6156,7 +6156,31 @@
     if(state!=='ready'){ctx.fillStyle='#151217';ctx.fillRect(0,0,W,H);return;}
     drawWorld();drawPaperDollDiagnostics();if(game)livingWorld.presented();
   }
-  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}const peers=sharedLobbyPlayers(),fruitVisual=ONLINE_GAME&&session.onlineAdvancedFruit?.sample(performance.now()),fruitState=fruitVisual?.advanced||session.rankA,fruitTime=fruitVisual?.now??world.time;camera.begin(ctx,activeMap());MareMapPlayerHud.beginFrame(ctx);drawBackground();globalThis.MareWorldSurface?.draw(ctx,activeMap(),camera,W,H);livingWorld.ground(ctx,activeMap(),camera,W,H);drawMapTravelMarkers('back');if(scene==='lobby')drawTownActors();if(fruitState)MareRankA.draw(ctx,fruitState,fruitTime,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'||isOnlinePvpCombat()){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawSharedFruitEffects(peers,'back');drawDuelPeerEffects(peers,'back');drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);
+  function drawSkillRemakeLighting(peers,fruitState,fruitTime,lowerVisual,presentationNow){
+    const light=globalThis.MareSkillRemakeScene;if(!light)return;
+    const view={x:camera.x,y:camera.y,width:W,height:H},self={...world.hero,id:'self',hp:game.hp},targets=[...world.mobs,...peers,self];
+    light.begin({frameId:presentationNow,viewport:view,quality:reducedFX?'economico':(canvas.clientWidth||W)<720?'mobile':'desktop'});
+    light.advanced(fruitState,fruitTime,self,targets,'self');
+    if(lowerVisual)light.peer(lowerVisual,self,targets,'self:lower');
+    else if(game.hp>0)light.local(world,session,Date.now(),'self:local');
+    light.combat(session.combatHits||[],session.combatProjectiles||[],world.time,'self');
+    light.haki(presentHaki(),self,world.time,'self:haki');
+    for(const peer of peers){
+      if(peer.sampledFruit)light.peer(peer.sampledFruit,peer,targets,'peer:'+peer.id);
+      light.haki(globalThis.MareHakiArt?.presentation(peer.haki,peer.hakiVisualAge),peer,world.time,'peer:'+peer.id+':haki');
+    }
+    if(isDuelCombat()){
+      const lookup=duelPeerTargets(peers);
+      for(const peer of peers)peer.duelShots?.collectLights?.(peer,peer.attackTimeline?.serverTime(presentationNow),lookup,{targetPoint:combatChest,actorHeight:combatVisualHeight});
+    }
+    for(const actor of livingMobs()){
+      if(actor.source==='chronicles')globalThis.MareChroniclesArt?.collectLights?.(actor,undefined,'chronicles:'+actor.id);
+      else if(actor.type?.startsWith('daily-'))globalThis.MareSwordEventArt?.collectLights?.(actor,undefined,'daily:'+actor.id);
+      else globalThis.MareWeeklyAdmiralArt?.collectLights?.(actor,undefined,'weekly:'+actor.id);
+    }
+    light.draw(ctx,targets,view);
+  }
+  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}const peers=sharedLobbyPlayers(),presentationNow=performance.now(),fruitVisual=ONLINE_GAME&&session.onlineAdvancedFruit?.sample(presentationNow),lowerVisual=session.onlineFruitShots?.sample(presentationNow),fruitState=fruitVisual?.advanced||session.rankA,fruitTime=fruitVisual?.now??world.time;camera.begin(ctx,activeMap());MareMapPlayerHud.beginFrame(ctx);drawBackground();globalThis.MareWorldSurface?.draw(ctx,activeMap(),camera,W,H);livingWorld.ground(ctx,activeMap(),camera,W,H);drawSkillRemakeLighting(peers,fruitState,fruitTime,lowerVisual,presentationNow);drawMapTravelMarkers('back');if(scene==='lobby')drawTownActors();if(fruitState)MareRankA.draw(ctx,fruitState,fruitTime,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'||isOnlinePvpCombat()){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawSharedFruitEffects(peers,'back');drawDuelPeerEffects(peers,'back');drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);
     if(fruitState)MareRankA.draw(ctx,fruitState,fruitTime,world.mobs,'front',world.hero,combatLine);
     drawSharedFruitEffects(peers,'front');drawDuelPeerEffects(peers,'front');
     if(ONLINE_GAME?.data?.online.battle?.chroniclesInstanceId)for(const m of livingMobs())MareChroniclesArt.vfx(ctx,m,'front',reducedFX);
@@ -6164,8 +6188,7 @@
     drawExpansion();
     drawJiki();
     if(session.onlineFruitShots){
-      const visual=session.onlineFruitShots.sample(performance.now());
-      if(visual)globalThis.MarePeerFruitArt?.draw(ctx,visual,world.hero,world.mobs,'front');
+      if(lowerVisual)globalThis.MarePeerFruitArt?.draw(ctx,lowerVisual,world.hero,world.mobs,'front');
     }else{
       for(const shot of session.doruProjectiles||[])MareDoru.draw(ctx,shot);
       for(const shot of session.rankCProjectiles||[])MareRankC.draw(ctx,'axe',shot.x,shot.y-32,shot.elapsed*1000,{width:56});

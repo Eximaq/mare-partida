@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "postprocessing": "No raster frame creation, interpolation, recoloring or alpha masking was performed outside the generator.",
+  "id": "mera-fire-fist48",
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Create a NEW final48-frame sprite animation atlas for Kaizoku Idle, Mera-Mera no Mi, Punho de Fogo. Use supplied32-frame image solely as visual identity reference for the glowing flaming fist and hot orange/yellow HD pixel-art treatment. NEW ANIMATION: exactly48 DIFFERENT hand-drawn animation poses,8 columns x6 rows on a4:3 landscape canvas, approximately1536x1152. No duplicated sprites, no repeats from the32 sheet; create48 consecutive phases. Each cell is square, one isolated effect centered consistently. The effect is a RIGHTWARD flying fist made of flame: four unmistakable white-hot knuckles at RIGHT, thumb curled under, tapered flowing red-orange flame tail trails LEFT, rich red shadow cores, golden filaments and tiny confined embers. Clear fist identity, not a generic fireball. Sequence row1 eight frames form the glowing clenched fist from small curling flame. Rows2-4 twenty-four frames sustained flight with progressively traveling/flaring tongues of flame and moving light/shadow bands; RIGHT-facing knuckles stay fixed at cell(71%,54%), tail moves but no body translation. Row5 first four frames fist intensifies and compresses on impact, next four frames breaks into curled flame ribbons. Row6 eight frames progressively dissipates into small ember wisps, final nearly gone. Phase boundaries:birth0-7,flight8-31,impact32-39,decay40-47. Bright high-quality stylized HD pixel-art, precise small pixel clusters, dramatic warm volume, no blurry fullcanvas haze. CRITICAL: true RGBA TRANSPARENT background alpha0, no paper, white/black background, floor or fog blanket. Every sprite, spark and glow MUST fit within middle72% of its cell width and72%height leaving14% completely transparent safe margin on all sides. No overlap between neighboring cells, no clipping at borders, no grid/text/numbers/labels. Keep 8x6layout with equal square cells; preserve clear separate48 silhouettes. Source PNG with alpha.",
+      "reference": "mera-fire-fist32.png"
+    }
+  ]
+}

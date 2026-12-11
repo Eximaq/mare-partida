@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "postprocessing": "No raster frame creation, interpolation, recoloring or alpha masking was performed outside the generator.",
+  "id": "hie-spears32",
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "Produce a WIDE LANDSCAPE original HD pixel-art game sprite sheet, ideally1536×768 (width exactly twice height), with true transparent RGBA background. EXACTLY32 distinct sequential frames in8columns by4rows, each row has8separate sprites. No duplicate frames, copied rows, grid lines, labels, text, characters, floor or scenery. Keep each effect compact, inside the central65% of its cell, with safe empty alpha gutters. All32 sprites isolated, no particles cross a neighbor. Crisp stepped pixel clusters and rich shading, no broad blur or glow: runtime adds lighting separately.\nEffect: HIE HIE NO MI LANÇAS DE GELO. Reference is the existing single ice spear projectile. Rebuild it with32new animation poses. Draw ONE slender long crystalline ICE LANCE pointing RIGHT in every cell, horizontal axis, tip toward local x78%, y50%, tail to the LEFT. The engine duplicates this individual spear into a five-spear formation; DO NOT draw a group in a frame. A sharp elongated diamond-like blade point, jagged ice facets along its shaft, white highlights, deep cobalt facets and cyan edge light. No metal, hands, staff or bird.\nFrames1–6: a thin frozen streak solidifies into the spear. Frames7–24: stable mature rightward lance with a distinct traveling glint and tiny close-to-shaft ice shards/frost tail changes in every pose, fixed tip and scale. Frames25–32: the lance breaks from its RIGHT tip backward into angular ice fragments; last frame a few small shards. Preserve the direction, crisp tip and thin long silhouette in all intact phases. No top-down circle, ground crystal crown or generic explosion. Keep clean completely transparent gutters, including fine frost.",
+      "reference": "original hieSpears.png"
+    }
+  ]
+}

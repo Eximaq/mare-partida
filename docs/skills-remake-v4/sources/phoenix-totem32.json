@@ -699,9 +699,10 @@
     "Runtime packer may trim/pack source rectangles and preserve logical offsets; do not synthesize additional animation frames.",
     "Only replace the stationary flame totem; preserve the separately rendered healing radius, tick pulse and feathers."
   ],
+  "sequenceId": "seq-4bf04053d4b5",
   "runtimeImage": "assets/skills-remake-v4/phoenix-totem32.webp",
   "runtimeBytes": 1427078,
   "runtimeSha256": "bdb8b54cfe6b4447d0648ee973fa431209cae8a9107ecc5b9e2b634bfeb84d88",
   "encoding": "WebP lossless exact RGBA",
-  "sequenceId": "seq-4bf04053d4b5"
+  "rgbaRoundtripExact": true
 }

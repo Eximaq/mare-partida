@@ -699,9 +699,10 @@
     "Runtime packer may trim/pack source rectangles and preserve logical offsets; do not synthesize additional animation frames.",
     "Only replace projectile flight art; preserve the five authoritative contact events and separate contact arcs/feathers."
   ],
+  "sequenceId": "seq-dd5bf3390a20",
   "runtimeImage": "assets/skills-remake-v4/phoenix-energy32.webp",
   "runtimeBytes": 1240186,
   "runtimeSha256": "0e831ad25df23e7b358abe46593f9dfe7e11c0d34b7e2044bf4acbe5e4602ef5",
   "encoding": "WebP lossless exact RGBA",
-  "sequenceId": "seq-dd5bf3390a20"
+  "rgbaRoundtripExact": true
 }

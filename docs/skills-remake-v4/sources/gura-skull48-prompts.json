@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparentBackground": true,
+  "entries": [
+    {
+      "kind": "generation",
+      "prompt": "NEW final game VFX spritesheet for Gura-Gura no Mi earthquake power, Kaizoku Idle. Exactly48 NEW distinct chronological poses,8columns x6rows,row-major,4:3canvas approximately1536x1152,equal squarecells. Crisp polished HDpixelart, strong white/silver main edges with subtle desaturated cyan reflections and steelgray dark undersides. Transparent void between cracks, actualalpha0 backdrop; no white/black/coloredmatte,no paintedcheckerboard,no floor/environment,no grid/text/numbers. Every effect andtinyfragment within inner68%ofcellwidth andheight, at least16%clear alphamargins allfour sides. Same opticalorigin atcell50%,52% throughout. Actual48unique animation poses, notrepeatedholds,not duplicates. ABILITY: Quebra-Crânio / primary HEAVY RADIAL AIR FRACTURE layer. Use reference only for cross/radial broken-space identity. ONE compact shock-origin and6-8 uneven ANGULAR WHITE FRACTURE ARMS radiating in all directions like violently broken transparentglass, thick chipped silveredges and charcoalgray recessed seams, asymmetric branchpatterns and tiny suspended fragments. NOT an actualskull,not bones,not a fireexplosion,noticecrystals,notlightning. NO brownrocks,dust,floorcrater inthislayer. Row1frames0-7 small pressurepinpoint opens into cross-shapedstressfracture. Row2frames8-15 radialarms rapidly branchand thicken. Row3frames16-23 heavyimpact reachesmaxspreading web with displaced translucentshardcontours. Row4frames24-31 aftershockwaves visiblybend andsplit fissures,with each successiveframe structurallydifferent. Row5frames32-39 branches break into isolatedslivers,centeropens intoemptyalpha. Row6frames40-47 fragments shrinkandfade toalmostnothing. Keep radialwebcenterfixed, luminouswhitefracture identity, shadowsbelowedgesforvolume but no opaqueglassdisk.",
+      "reference": "references/gura-skull-original.png"
+    }
+  ]
+}

@@ -708,9 +708,10 @@
     "The source retains original RGBA pixels. Alpha<=16 background residue may reach gutters; no visible core crosses a cut.",
     "Runtime packer may trim/pack source rectangles and preserve logical offsets; do not synthesize additional animation frames."
   ],
+  "sequenceId": "seq-756887ef9715",
   "runtimeImage": "assets/skills-remake-v4/hie-bird-south32.webp",
   "runtimeBytes": 1567680,
   "runtimeSha256": "f507804ede118b9e723104f3da677b404f6ab22f5d3818bd1930aab69cddc975",
   "encoding": "WebP lossless exact RGBA",
-  "sequenceId": "seq-756887ef9715"
+  "rgbaRoundtripExact": true
 }

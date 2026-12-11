@@ -1019,9 +1019,10 @@
     "The source retains original RGBA pixels. Alpha<=16 background residue may reach gutters; no visible core crosses a cut.",
     "Runtime packer may trim/pack source rectangles and preserve logical offsets; do not synthesize additional animation frames."
   ],
+  "sequenceId": "seq-2e4a9140449e",
   "runtimeImage": "assets/skills-remake-v4/mera-hibashira-tornado48.webp",
   "runtimeBytes": 1408634,
   "runtimeSha256": "7aad77c3d5abe6c9e906e865822af0a7a09764d9968203b52c3c9a3226cfdac5",
   "encoding": "WebP lossless exact RGBA",
-  "sequenceId": "seq-2e4a9140449e"
+  "rgbaRoundtripExact": true
 }

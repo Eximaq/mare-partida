@@ -1,0 +1,14 @@
+{
+  "sequenceId": "seq-40f5dd2994ae",
+  "slug": "giraffe-fury-back32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-12649be5-14cb-419a-9e4f-0f681cdfe558.png",
+  "prompt": "Use case: stylized-concept. Production 2D RPG VFX sprite atlas, premium crisp pixel art. Exactly32different progressive frames in a strict8columns ×4rows equal grid. Read left-to-right then nextrow. True transparent RGBA background, no checkerboard, background, grid, labels, digits, watermark or environment. Fixed camera/pivot with generous transparent gutters around every cell. Small precisely shaded sprite accents with clear shapes, no excessive blur. Do NOT draw any actor, animal body or replacement transformation; effect-only layer composited with actual game sprite. Subject: BACK layer of a giraffe combat-fury aura: two narrow vertical chains of small golden-ochre rising chevrons/brackets on the far left and far right of an empty body space. Reference identity is subtle paired golden marks. Smooth32frame loop, each short curved bracket rises slightly and is replaced from below, tiny pale-gold star specks twinkle outside. Nothing fills the central body silhouette, no giant solid shield or magic circle. Upperhead area open, lowerground pivot fixed. Warm earthy ochre edges and a few cream highlights. This is a sparse physical fury accent, not fire, lightning, beams or wings.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/zoan/reworks/furia-atras.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.88
+  ],
+  "loop": true
+}

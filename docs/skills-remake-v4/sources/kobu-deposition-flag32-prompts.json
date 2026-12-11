@@ -1,0 +1,8 @@
+{
+  "sequenceId": "seq-bb37df487fef",
+  "slug": "kobu-deposition-flag32",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-76be69ee-ed2b-4da9-bef2-0eb7e3f2713f.png",
+  "prompt": "Use case: stylized-concept. Asset type: high-quality 2D RPG transparent RGBA sprite atlas. Exactly32 progressive animation frames in strict8columns ×4rows, row-major, one frame per cell, even spacing, fixed center/pivot. Premium crisp pixel art, readable silhouette at128px, clean deliberate pixels and strong local light/shadow. Background completely transparent, no grid/labels/numbers/watermark/environment/characters. Keep generous clear gutters around each cell; no effect crosses cell edges. Art must show actual physical subject and material; don't substitute colored generic circles. Subject: ONE green cloth banner on a bronze pole being deposed: it loses color to ash gray and physically falls over onto the ground. Preserve exact reference concept. Frame1 upright green flag;2–8 cloth turns desaturated dark gray while the pole starts tilting to RIGHT from a fixed foot;9–18 pole progressively falls clockwise until horizontal;19–26 flag collapses/wrinkles on the floor beside the bronze pole;27–32 remains fallen with tiny dust flecks dissipating. Pole base is constant ground pivot at lower-left within each cell; frame cells reserve enough horizontal room for full fallen pole. Dark cloth folds, gold metal accents. Not a standing support flag, no crimson cloth, no magical circle, no person.",
+  "reference": "/workspace/scratch/d87354ad3fd1/remake-repo/assets/akuma/reworks/kobu/deposition.png"
+}

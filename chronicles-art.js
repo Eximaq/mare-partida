@@ -58,8 +58,11 @@
     return true;
   }
   // Same authored colors and shapes as efeitos-preview.js, positioned by server telegraphs.
-  function effect(ctx,id,x,y,direction,t,reduced=false,angle=null){
+  function effect(ctx,id,x,y,direction,t,reduced=false,angle=null,binding=null,presentation=null){
     if(t<=0||t>=1)return;
+    if(binding){const column=columns[direction]??0,rotation=Number.isFinite(angle)?angle:column===0?Math.PI/2:column===1?-Math.PI/2:0;
+      if(root.MareSkillRemake?.draw(ctx,binding,{x,y,width:140,height:140,angle:rotation,flipX:!Number.isFinite(angle)&&column===3,elapsedMs:t*450,durationMs:450,mode:'once',...presentation})||root.MareSkillRemake?.shouldFallback(binding)===false)return;
+    }
     ctx.save();ctx.translate(x,y);const column=columns[direction]??0;
     if(Number.isFinite(angle))ctx.rotate(angle);
     else{if(column===0)ctx.rotate(Math.PI/2);if(column===1)ctx.rotate(-Math.PI/2);if(column===3)ctx.scale(-1,1);}
@@ -83,15 +86,27 @@
     const pulses=m.action?.pulses||[{at:action.impactAt??action.startedAt,impacted:true}];
     return pulses.filter(p=>p.impacted&&at>=p.at&&at<p.at+450).flatMap(p=>(p.shapes?.length?p.shapes:[null]).map(shape=>({shape,t:(at-p.at)/450})));
   }
+  const basicSkills={'benn-beckman':'rifle','bon-clay':'kicks',enel:'electric-discharge',franky:'mechanical-strike',brook:'sword-cut','eustass-kid':'metal-arm',marco:'blue-flame-strike'};
+  const skillBinding=(id,action)=>{const skill=action?.skillId||(action?.kind==='basic'?basicSkills[id]:null);return skill?'chronicles:'+id+':'+skill:null;};
   function vfx(ctx,m,layer='front',reduced=false){
     if(layer!=='front')return;
     const id=m.guardianId||m.type,a=m.chroniclesAction,clock=now();
-    if(m.chronicles?.phaseUntil>clock)effect(ctx,id,m.x,m.y-36,m.emberFacing||m.direction,.1+(clock%1200)/1500,reduced);
+    if(m.chronicles?.phaseUntil>clock)effect(ctx,id,m.x,m.y-36,m.emberFacing||m.direction,.1+(clock%1200)/1500,reduced,null,id==='enel'?'chronicles:enel:amaru':null,{elapsedMs:Math.max(0,10000-(m.chronicles.phaseUntil-clock)),durationMs:10000,mode:'loop'});
     if(!a||a.phase!=='impact')return;
     for(const emission of emissions(m,clock)){
       const shape=emission.shape,point=shape?.center||shape?.origin||{x:a.x??m.x,y:a.y??m.y};
-      effect(ctx,id,point.x,point.y-36,a.direction||m.emberFacing||m.direction,emission.t,reduced,shape?.angle);
+      effect(ctx,id,point.x,point.y-36,a.direction||m.emberFacing||m.direction,emission.t,reduced,shape?.angle,skillBinding(id,a));
     }
+  }
+  function collectLights(m,at=now(),namespace='chronicles'){
+    const id=m?.guardianId||m?.type,a=m?.chroniclesAction,binding=skillBinding(id,a);let count=0;
+    if(id==='enel'&&m.chronicles?.phaseUntil>at&&root.MareSkillRemake?.submitEffectLight('chronicles:enel:amaru',{id:namespace+':'+(m.id||id)+':phase',x:m.x,y:m.y,elapsedMs:Math.max(0,10000-(m.chronicles.phaseUntil-at)),durationMs:10000,mode:'loop'}))count++;
+    if(!binding)return count;
+    for(const [i,emission]of emissions(m,at).entries()){
+      const s=emission.shape,p=s?.center||s?.origin||{x:a.x??m.x,y:a.y??m.y};
+      if(root.MareSkillRemake?.submitEffectLight(binding,{id:namespace+':'+(m.id||id)+':'+(a.id||a.startedAt)+':'+i,x:p.x,y:p.y,elapsedMs:emission.t*450,durationMs:450,mode:'once'}))count++;
+    }
+    return count;
   }
   function warningShapes(warning){
     if(!warning)return [];
@@ -143,6 +158,6 @@
     ctx.fillStyle=m.chroniclesPressure.phase==='active'?'#f5b58c':'#e2ca83';ctx.fillText(text,Math.round(m.x),Math.round(y));ctx.restore();return true;
   }
   const height=m=>loader.get(m.guardianId||m.type)?.meta.height||112;
-  const API={...loader,createLoader,frame,draw,portrait,sync,now,vfx,effect,emissions,ground,warningShapes,warningPath,pressureLabel,pressure,height};
+  const API={...loader,createLoader,frame,draw,portrait,sync,now,vfx,effect,emissions,collectLights,ground,warningShapes,warningPath,pressureLabel,pressure,height};
   root.MareChroniclesArt=API;if(typeof module==='object')module.exports=API;
 })(globalThis);

@@ -1,0 +1,14 @@
+{
+  "sequenceId": "seq-d49ed5acd9b7",
+  "slug": "giraffe-neck-swing-arc32-v2",
+  "frameCount": 32,
+  "source": "/workspace/scratch/d87354ad3fd1/generated_images/exec-33c65af9-9a7e-4a90-ab25-493d21c74d4c.png",
+  "prompt": "Use case: precise-object-edit. Repair ONLY the fourth/last row of this8×4 physical golden neck-motion arc atlas; preserve first24frames, exactlayout and pixel-art style. The current finalrow has blank cells. Make ALL8 final-row cells contain DIFFERENT progressively fading small golden-tan arc fragments with2–3visible ivory/tan flecks. Keep every fragment VISIBLE alpha>64 including lastframe; no entirely empty or nearly invisible frames. Maintain32totalframes,8columns×4rows, exactsamecamera, generous transparent gutters and fixed pivot. Fully transparent background. No animal body, no blade, no magic or new effect. The lastrow should finish the same curved blunt physical swing, not introduce new attack.",
+  "reference": "/workspace/scratch/d87354ad3fd1/work/remake-art/giraffe-neck-swing-arc32.png",
+  "phases": {},
+  "pivot": [
+    0.5,
+    0.65
+  ],
+  "loop": false
+}

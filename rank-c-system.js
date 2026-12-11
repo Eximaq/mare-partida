@@ -43,7 +43,7 @@
   if(kind==='mark'&&!mark)return false;
   const key=mark?'paramecia:mato:'+mark.key:'rank-c:'+kind;
   const age=elapsed-(mark?.key==='mark-hold'?315:mark?.key==='mark-expire'?9820:0);
-  const replaced=root.MareSkillRemake?.draw(c,key,{x,y,elapsedMs:age,durationMs:mark?.effect.duration??effects[kind]?.duration,mode:mark?(mark.key==='mark-hold'?'loop':'once'):loop?'loop':'once',width,height});
+  const replaced=root.MareSkillRemake?.draw(c,key,{x,y,elapsedMs:age,durationMs:mark?(mark.key==='mark-hold'?undefined:mark.effect.duration):loop?undefined:effects[kind]?.duration,mode:mark?(mark.key==='mark-hold'?'loop':'once'):loop?'loop':'once',width,height});
   if(!replaced&&root.MareSkillRemake?.shouldFallback(key)===false)return true;
   if(replaced&&!(kind==='mark'&&charges!==null))return true;
   const legacy=frame(kind,elapsed,loop),f=kind==='mark'?mark?.frame:legacy&&reworks.frame(effects[kind],legacy,elapsed,loop?'loop':'once',kind);

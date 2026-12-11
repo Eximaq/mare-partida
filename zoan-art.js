@@ -67,8 +67,9 @@
   function preloadVfx(fruitId){
     if(typeof Image!=='function')return Promise.resolve(false);
     const kinds={akuma_uma_uma:['dust'],akuma_inu_dachshund:['bite'],akuma_neko_leopard:['leopard'],
-      akuma_ushi_giraffe:['giraffe-back','giraffe-front','giraffe-sweep'],akuma_ushi_bison:['bison-back','bison-front','bison-dust']}[fruitId]||[];
+      akuma_ushi_giraffe:['giraffe-back','giraffe-front','giraffe-sweep'],akuma_ushi_bison:['bison-back','bison-front','bison-dust'],akuma_tori_albatroz:['wind'],akuma_inu_wolf:['wolf-trail']}[fruitId]||[];
     return Promise.all(kinds.map(kind=>{
+      if(!reworks[kind])return root.MareSkillRemake?.preload(['zoan:'+kind])??false;
       const url=`assets/akuma/zoan/reworks/${reworks[kind].file}.png`,legacy=()=>{if(artCache)return artCache.preload(url);if(!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}return cache.get(url).decode?.().catch(()=>false);};
       return root.MareSkillRemake?.preloadFallback('zoan:'+kind,legacy)??legacy();
     }));
@@ -82,7 +83,7 @@
       for(let i=0;i<7;i++){const q=(age*3+i/7)%1;c.globalAlpha=(1-q)*.55;c.fillStyle=i%2?'#b89b67':'#729394';c.fillRect(Math.round(-24-q*62),Math.round(-2+(i%3-1)*6),Math.round(8+q*9),2);}c.restore();return true;
     }
     const f=reworks[kind];if(!f||!Number.isFinite(age)||age<0||age>=f.duration)return false;
-    const rotation=f.directional?({front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0):0;if(root.MareSkillRemake?.draw(c,'zoan:'+kind,{x,y,elapsedMs:age*1000,durationMs:f.duration*1000,mode:f.loop?'loop':'once',width:f.w*scale,height:f.h*scale,angle:rotation})||root.MareSkillRemake?.shouldFallback('zoan:'+kind)===false)return true;const url=`assets/akuma/zoan/reworks/${f.file}.png`;if(!artCache&&!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}const im=artCache?.image(url)||cache.get(url);if(!im.complete||!im.naturalWidth)return false;
+    const rotation=f.directional?({front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0):0;if(root.MareSkillRemake?.draw(c,'zoan:'+kind,{x,y,elapsedMs:age*1000,durationMs:f.duration*1000,mode:f.loop?'loop':'once',phase:kind==='leopard'?(index%2?'variant-b':'variant-a'):undefined,width:f.w*scale,height:f.h*scale,angle:rotation})||root.MareSkillRemake?.shouldFallback('zoan:'+kind)===false)return true;const url=`assets/akuma/zoan/reworks/${f.file}.png`;if(!artCache&&!cache.has(url)){const im=new Image();im.src=url;cache.set(url,im);}const im=artCache?.image(url)||cache.get(url);if(!im.complete||!im.naturalWidth)return false;
     const frame=f.loop?Math.floor(age*f.fps)%f.frames:Math.min(f.frames-1,Math.floor(age*f.fps));
     c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));
     if(f.directional){const angle={front:Math.PI/2,south:Math.PI/2,back:-Math.PI/2,north:-Math.PI/2,left:Math.PI,west:Math.PI}[direction]||0;c.rotate(angle);}
