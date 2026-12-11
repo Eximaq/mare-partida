@@ -35,8 +35,9 @@
   // Cosmetic correction only. Commands/collisions keep using worldPosition directly.
   // Manual correction is short; sampled combat spans its observed update cadence.
   // Neither mode extends the approved path or extrapolates unseen combat positions.
-  function createWorldPresentation({walk=false,route,predict=false}={}) {
+  function createWorldPresentation({walk=false,route,predict=false,predictRoute}={}) {
     if(walk&&predict&&typeof route==='function')return createPredictedWalkingPresentation(route);
+    if(walk&&predictRoute)return createLocalWalkingPresentation(route,predictRoute);
     if(walk)return createWalkingPresentation(route);
     let snapshot=null,received=0,offset={x:0,y:0},duration=200;
     function sample(now){
@@ -96,9 +97,166 @@
       snapshot=next;received=now;return snap;
     }};
   }
+  // Manual prediction is opt-in for the local player only. Peers and arena
+  // reconciliation continue using the confirmed walking sampler above.
+  function createLocalWalkingPresentation(route,predictRoute) {
+    let snapshot=null,received=0,observed=0,state=null;
+    const sameCombatPoint=(a,b)=>a&&a.mapId===b.mapId&&!a.path.length&&!b.path.length&&
+      a.position.x===b.position.x&&a.position.y===b.position.y;
+    const combatBlendDuration=gap=>Math.max(250,Math.min(1250,gap+100));
+    let confirmed=null,confirmedOptions={},prediction=null,intentGoal=null,serial=0,settledSerial=0,windowUntil=null,latestTicket=null;
+    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const length=(from,points)=>{let n=0;for(const p of points){n+=distance(from,p);from=p;}return n;};
+    function sample(now){
+      if(!state)return null;
+      if(prediction&&now>=prediction.until){
+        // Stop predicting after 750 ms. While the command is still awaiting
+        // its ACK, do not walk back along a superseded server path. Fall back
+        // to the latest authority at the 2500 ms transport timeout.
+        if(now<prediction.until+1750){
+          state.last=Math.max(state.last,now);state.moving=false;
+          return {x:state.x,y:state.y,direction:state.direction,moving:false};
+        }
+        cancel(now,true);
+      }
+      const elapsed=Math.max(0,now-received),dt=Math.max(0,Math.min(100,now-state.last));state.last=Math.max(state.last,now);
+      const lease=Math.max(0,Date.parse(snapshot.motionUntil)-Date.parse(snapshot.serverNow));
+      const bridge=state.buffered?state.bridge*Math.min(1,elapsed/state.duration):state.bridge;
+      const allowed=bridge+Math.min(state.pathLength,snapshot.speed*Math.min(elapsed,lease)/1000);
+      let budget=Math.max(0,Math.min(snapshot.speed*dt/1000,allowed-state.travel)),moved=0;
+      while(budget>1e-9&&state.points.length){
+        const p=state.points[0],dx=p.x-state.x,dy=p.y-state.y,d=Math.hypot(dx,dy);
+        if(d<1e-8){state.points.shift();continue;}
+        const step=Math.min(d,budget);state.x+=dx/d*step;state.y+=dy/d*step;state.travel+=step;budget-=step;moved+=step;
+        if(!state.stationaryCorrection)state.direction=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'back':'front');
+        if(step>=d-1e-8){state.x=p.x;state.y=p.y;state.points.shift();}
+      }
+      if(dt>0)state.moving=!state.stationaryCorrection&&moved>1e-8;
+      return {x:state.x,y:state.y,direction:state.direction,moving:state.moving};
+    }
+    function update(next,now,{buffered=false,reset=false,quickHunt=false,realtime=false,preview=false,force=false}={}){
+      if(!preview){
+        confirmed=next;confirmedOptions={buffered,reset,quickHunt,realtime};
+        if(prediction&&snapshot.mapId===next.mapId&&!reset)return false;
+        if(reset||snapshot&&snapshot.mapId!==next.mapId){windowUntil=null;latestTicket=null;settledSerial=serial;intentGoal=null;}
+        prediction=null;
+      }
+      if(next===snapshot&&!reset&&!force)return false;
+      const gap=now-observed;
+      if(!reset&&buffered&&state?.buffered&&sameCombatPoint(snapshot,next)&&snapshot.speed===next.speed){
+        snapshot=next;
+        if(!state.points.length){
+          state.direction=next.direction;
+          if(now-received>Math.max(750,2*state.duration))observed=now;
+        }
+        return false;
+      }
+      observed=now;
+      const previous=sample(now),snap=!previous||snapshot.mapId!==next.mapId||reset;
+      const origin=snap?next.position:previous;
+      const connect=point=>{
+        if(distance(origin,point)<1e-8)return [];
+        const points=route(origin,point);
+        return points.length&&distance(points.at(-1),point)<1e-6?points:null;
+      };
+      let join=next.position,bridge=null;
+      const goal=next.path.at(-1);
+      if(!preview&&intentGoal&&(intentGoal.mapId!==next.mapId||!goal||distance(intentGoal,goal)>1e-6))intentGoal=null;
+      // A move receipt carries the heading at the start of its route. If the
+      // accepted local walk already finished at this exact goal, do not replay
+      // its waypoints or display that old heading while waiting for the idle pose.
+      if(!preview&&!snap&&intentGoal&&goal&&!state.points.length&&distance(origin,goal)<1e-6){
+        state.moving=false;
+        snapshot=next;received=now;
+        return false;
+      }
+      // A confirmed local turn can start from a different point than the
+      // predicted turn. Do not insert an old lateral segment if navigation
+      // proves a straight, unobstructed continuation to the next waypoint.
+      // Only skip a prefix if the local path is the exact remaining suffix
+      // of this accepted route. A delayed frame may still contain a corner
+      // already walked past. Keep all new turns, stops and server reroutes.
+      let remaining=next.path;
+      if(!preview&&!snap&&intentGoal&&state.points.length&&state.points.length<remaining.length){
+        const offset=remaining.length-state.points.length;
+        if(state.points.every((point,i)=>distance(point,remaining[offset+i])<1e-6))
+          remaining=remaining.slice(offset);
+      }
+      const first=remaining[0];
+      const continuation=!preview&&!snap&&intentGoal&&first?connect(first):null;
+      const directIntent=continuation?.length===1;
+      if(!directIntent&&!snap&&first){
+        const dx=first.x-join.x,dy=first.y-join.y;
+        const along=((origin.x-join.x)*dx+(origin.y-join.y)*dy)/(dx*dx+dy*dy);
+        // Join the confirmed segment ahead instead of continuing in the old direction.
+        if(along>0&&along<=1){
+          const point={x:join.x+dx*along,y:join.y+dy*along};
+          const shortcut=connect(point);
+          if(shortcut&&length(origin,shortcut)<=distance(origin,join)){
+            join=point;
+            bridge=shortcut;
+          }
+        }
+      }
+      if(!directIntent)bridge??=connect(join);
+      // Restore the authoritative relocation only if walking there is impossible.
+      // Delayed but reachable positions still use the normal speed-limited bridge.
+      if(!preview&&!snap&&!directIntent&&distance(origin,next.position)>1e-8&&
+         (bridge===null||next.speed===0)){
+        return update(next,now,{buffered,reset:true,quickHunt,realtime});
+      }
+      const points=(directIntent?[...continuation,...remaining.slice(1)]:bridge?[...bridge,...next.path]:[]).map(p=>({x:p.x,y:p.y}));
+      state={x:origin.x,y:origin.y,direction:directIntent?origin.direction:next.direction,moving:Boolean((preview||directIntent)&&origin.moving&&points.length),last:now,points,travel:0,
+        bridge:directIntent?0:bridge?length(origin,bridge):0,pathLength:directIntent?length(origin,points):bridge?length(join,next.path):0,
+        // An idle authoritative pose may need positional reconciliation, but
+        // that correction is not an instruction to turn and walk backwards.
+        stationaryCorrection:!buffered&&!next.path.length,
+        buffered:buffered&&!next.path.length,duration:combatBlendDuration(gap,quickHunt,realtime)};
+      snapshot=next;received=now;return snap;
+    }
+    function cancel(now,expired=false,acceptedIntent=false){
+      intentGoal=acceptedIntent&&confirmed?.path.length?{...confirmed.path.at(-1),mapId:confirmed.mapId}:null;
+      if(!expired){windowUntil=null;latestTicket=null;settledSerial=serial;}
+      if(!prediction)return;
+      prediction=null;
+      update(confirmed,now,{...confirmedOptions,force:true});
+    }
+    return {sample,update,cancel,
+      predict(target,now,{speed=confirmed?.speed,stop=false}={}){
+        if(!confirmed||!state||!Number.isFinite(speed)||speed<=0||(!stop&&(!Number.isFinite(target?.x)||!Number.isFinite(target?.y))))return null;
+        // A click during the hold gets its own ticket, not the one due to
+        // settle. It inherits the expired window and cannot restart motion.
+        if(windowUntil!==null&&now>=windowUntil+1750){sample(now);return latestTicket;}
+        // Stop at this sample, not at a position sampled by the caller earlier.
+        // Even a subpixel backward route flips the walk animation for one frame.
+        const origin=sample(now),points=stop||distance(origin,target)<1e-8?[]:predictRoute(origin,target);
+        if(!stop&&distance(origin,target)>=1e-8&&!points.length)return null;
+        // Local presentation only. Never send this pose or mutate the confirmed
+        // snapshot. Repeated clicks cannot extend an unacknowledged window.
+        const until=windowUntil??now+750,id=++serial;
+        const first=points.find(p=>distance(origin,p)>1e-8),dx=first?first.x-origin.x:0,dy=first?first.y-origin.y:0;
+        const direction=first?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'back':'front')):origin.direction;
+        const next={...confirmed,position:{x:origin.x,y:origin.y},path:points.map(p=>({x:p.x,y:p.y})),speed,direction,
+          motionUntil:new Date(Date.parse(confirmed.serverNow)+Math.max(0,until-now)).toISOString()};
+        update(next,now,{preview:true,force:true});
+        prediction={id,until};windowUntil=until;latestTicket=id;return id;
+      },
+      settle(id,now,{accepted=true}={}){
+        if(latestTicket===null||id<=settledSerial||id>latestTicket)return;
+        settledSerial=id;
+        if(!accepted||latestTicket===id){cancel(now,false,accepted);return;}
+        // An earlier acknowledged command proves the connection is progressing.
+        // Keep the newer queued intent, without letting clicks alone renew it.
+        if(prediction&&now>=prediction.until)state.last=Math.max(state.last,now);
+        windowUntil=now+750;
+        if(prediction){prediction.until=windowUntil;snapshot={...snapshot,
+          motionUntil:new Date(Date.parse(snapshot.serverNow)+windowUntil-received).toISOString()};}
+      }
+    };
+  }
   // The local arena actor may display a short, collision-routed response while
   // its input is in flight. This owns no game state and never posts a position.
-  // Peers and ordinary walking keep the confirmed-only presentation above.
+  // Peers keep the confirmed-only presentation above.
   function createPredictedWalkingPresentation(route){
     let confirmed=createWalkingPresentation(route),snapshot=null,prediction=null,correction=null;
     const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),horizon=300;
