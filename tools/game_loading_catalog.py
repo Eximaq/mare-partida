@@ -47,6 +47,10 @@ EXTERNAL_TYPES = ('.png', '.webp', '.jpg', '.jpeg', '.gif', '.zip')
 
 
 def external_asset(path, roots):
+    # These hash-named pages are produced during the build. They do not exist
+    # in the pinned source commit and must remain on the publication host.
+    if path.startswith('assets/sprites-combat-v2/packed/'):
+        return False
     return path.startswith(roots) and path.lower().endswith(EXTERNAL_TYPES)
 
 
@@ -141,9 +145,11 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     small = set()
     for f in sorted(paths, key=lambda item: (item.stat().st_size, item)):
         relative = f.relative_to(root).as_posix()
-        # Keep optional scenery in the versioned cache, but as independent units:
-        # a boot icon sharing its pack must not download animation bytes early.
-        if relative.startswith(('assets/world-living/', 'assets/ui/items-approved/')) or external_asset(relative, external_roots):
+        # Optional scenes and creature textures remain independent units. A boot
+        # icon or a packed atlas must not pull cold legacy creature sheets into
+        # its transfer simply because both files are small.
+        if relative.startswith(('assets/world-living/', 'assets/ui/items-approved/',
+                                'assets/sprites-combat-v2/')) or external_asset(relative, external_roots):
             continue
         size = f.stat().st_size
         if size > 48 * 1024 or size > budget:
@@ -214,15 +220,15 @@ def write_catalog(root, compatibility_files, extra_files, renderer_fixture=False
     if pages_asset_ref:
         split_pages_assets(root, manifest, pages_asset_ref)
     if lossless_images:
-        from lossless_image_delivery import build_image_variants
+        from lossless_image_delivery import build_path_image_variants
         budget = None
         if pages_asset_ref:
             local_bytes = sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
             index_bytes = len(json.dumps(manifest, separators=(',', ':')).encode())
             budget = max(0, PAGES_BUDGET - local_bytes - index_bytes - 4096)
-        variants = build_image_variants(root, root, manifest, byte_budget=budget)
+        variants = build_path_image_variants(root, root, manifest, byte_budget=budget)
         if variants:
-            manifest['imageVariants'] = variants
+            manifest['imageVariantsByPath'] = variants
         print(f'{len(variants)} lossless WebP variants for on-demand image requests')
     data = json.dumps(manifest, separators=(',', ':'), ensure_ascii=True).encode()
     if pages_asset_ref and lossless_images:
