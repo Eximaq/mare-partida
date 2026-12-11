@@ -126,43 +126,46 @@
 @media(max-width:1024px){#app #panelOverlay.compendium-hd-mode .comp-type-tabs .comp-type-glyph{width:25px;height:25px}}
 @media(max-width:760px){#app #panelOverlay.compendium-hd-mode .comp-type-tabs .comp-type-glyph{width:18px;height:18px}}
 
+/* Both fruit actions use the existing compendium glass action treatment. */
+#app #panelOverlay.hud-density.compendium-hd-mode #dialogBody :is(.comp-register-action button,.awakening-primary){min-height:40px;font-size:13px}
+#app #panelOverlay.hud-density.compendium-hd-mode #dialogBody :is(.comp-register-action button,.awakening-primary):not(:disabled){border-image:none;background:#d4af3720;color:var(--glass-gold)}
+@media(max-width:760px){#app #panelOverlay.hud-density.compendium-hd-mode #dialogBody :is(.comp-register-action button,.awakening-primary){min-height:44px}}
+
 /* Permanent Códice milestones share the approved collection panel. */
 #app #panelOverlay.hud-density.compendium-hd-mode #dialogBody .compendium-hd {
   & .comp-codex-bars{display:flex;gap:3px;margin-top:5px;height:4px}
   & .comp-codex-bars i{display:block;flex:1;min-width:0;border-radius:2px;background:#66717b40}
   & .comp-codex-bars .is-recorded{background:#71d6b0}
-  & .comp-codex-bars .is-ready{background:#79bfff}
+  & .comp-codex-bars .is-ready{background:var(--glass-gold)}
   & .comp-card-family{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  & .comp-registered-mark{flex:none;white-space:nowrap;font-size:10px;color:#bed0c6}
-  & .comp-registered-mark.has-record-ready{color:#9ed4ff}
+  & .comp-registered-mark{flex:none;white-space:nowrap;font-size:10px;color:var(--glass-muted)}
+  & .comp-registered-mark.has-record-ready{color:var(--glass-gold)}
   & .comp-codex{margin:10px 0 12px}
   & .comp-codex-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
-  & .comp-codex-heading h3{margin:0;font:650 11px/1.4 var(--glass-type,var(--comp-body));color:#dec4fc}
-  & .comp-codex-heading>span{font:500 10px/1.3 var(--glass-type,var(--comp-body));color:#b6a8ce;white-space:nowrap}
+  & .comp-codex-heading h3{margin:0}
+  & .comp-codex-heading>span{font-size:11px;color:var(--glass-muted);white-space:nowrap}
   & .comp-codex-milestones{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;list-style:none;margin:0;padding:0}
-  & .comp-codex-milestones li{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 3px;border:1px solid #7e749448;border-radius:5px;background:#1a1b2399;color:#a0a7b4;text-align:center}
-  & .comp-codex-tier{display:flex;justify-content:center;align-items:center;gap:3px;font:650 11px/1.2 var(--glass-type,var(--comp-body))}
+  & .comp-codex-milestones li{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 3px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff03;color:var(--glass-muted);text-align:center}
+  & .comp-codex-tier{display:flex;justify-content:center;align-items:center;gap:3px;font:600 12px/1.3 var(--glass-type)}
   & .comp-codex-tier b{font-size:10px;font-weight:700}
-  & .comp-codex-milestones strong{font:700 12px/1.2 var(--glass-type,var(--comp-body));font-variant-numeric:tabular-nums}
-  & .comp-codex-milestones small{font:400 8px/1.2 var(--glass-type,var(--comp-body));white-space:nowrap}
-  & .comp-codex-milestones .is-recorded{border-color:#559e8070;color:#a0ebcc;background:#183c304d}
-  & .comp-codex-milestones .is-ready{border-color:#659ccd;color:#aad9ff;background:#15375580}
-  & .comp-codex>p{margin:6px 0 0;font:400 10px/1.45 var(--glass-type,var(--comp-body));color:#b0a9bd}
-  & .comp-bonus{border-top:1px solid #b79a5b40;padding-top:2px}
-  & .comp-bonus h3{font-size:11px}
-  & .comp-bonus-comparison{margin:0 0 3px;text-align:right;font:400 10px/1.4 var(--glass-type,var(--comp-body));color:#a3b5c7}
+  & .comp-codex-milestones strong{font:700 12px/1.3 var(--glass-type);font-variant-numeric:tabular-nums}
+  & .comp-codex-milestones small{font:400 10px/1.2 var(--glass-type);min-height:2.4em}
+  & .comp-codex-milestones .is-recorded{border-color:#559e8070;color:#a0ebcc}
+  & .comp-codex-milestones .is-ready{border-color:#d8c18a90;color:var(--glass-gold);background:#d4af371a}
+  & .comp-codex>p{margin:6px 0 0;font-size:11px;color:var(--glass-muted)}
+  & .comp-bonus{border-top:1px solid #ffffff18;padding-top:2px}
+  & .comp-bonus-comparison{margin:0 0 3px;text-align:right;font-size:11px;color:var(--glass-muted)}
   & .comp-bonus dd{display:flex;align-items:center;justify-content:flex-end;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
   & .comp-bonus dd strong{color:#8be3bb;font-weight:700}
-  & .comp-bonus-arrow{color:#8a9ca9}
-  & .comp-bonus-life dt{color:#e9b2b5}
-  & .comp-bonus>small{font-size:10px;line-height:1.45;margin-bottom:9px}
+  & .comp-bonus-arrow{color:var(--glass-muted)}
+  & .comp-bonus>small{margin-bottom:9px}
   & .comp-register-action .is-error{color:#ffb4b4}
   & .comp-result-line>[data-compendium-results]{min-width:0}
   @media(max-width:760px),(max-height:600px){
     & .comp-details{display:flex;flex-direction:column}
     & .comp-detail-scroll{display:contents}
     & .comp-codex-primary{order:0}
-    & .comp-register-action{order:1;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid #b79a5b40}
+    & .comp-register-action{order:1;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid #ffffff18}
     & .comp-fruit-reference{order:2}
   }
 }
