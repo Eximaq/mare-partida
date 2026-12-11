@@ -15367,6 +15367,60 @@
       "current_asset_sha256": null,
       "production_status": "specified_not_generated",
       "reuse_contract": "Reutilizar este conteúdo somente com a mesma forma, material e fase. Empacotar texturas juntas não autoriza reutilizar a animação entre formas diferentes."
+    },
+    {
+      "id": "seq-remake-albatross-wind",
+      "current_image": null,
+      "current_effect_key": "zoan:wind",
+      "required_form": {
+        "id": "albatross_flight_wind",
+        "material": "air",
+        "description": "Rastros de vento azul claro atrás da ave, à esquerda e acima do pivô antes da rotação; seis linhas curvas, sem pássaro embutido."
+      },
+      "role": "procedural_effect_replacement",
+      "current_frames": 0,
+      "target_frames": 32,
+      "users": [
+        "akuma_tori_albatroz:1"
+      ],
+      "production_status": "specified_not_generated",
+      "reuse_contract": "Somente a mesma forma, material e fase; direção resolvida pelo consumidor atual."
+    },
+    {
+      "id": "seq-remake-wolf-speed-trail",
+      "current_image": null,
+      "current_effect_key": "zoan:wolf-trail",
+      "required_form": {
+        "id": "wolf_speed_dust_trail",
+        "material": "dust",
+        "description": "Rastro curto de velocidade atrás do lobo, linhas de areia e azul acinzentado na altura dos pés; sem animal embutido."
+      },
+      "role": "procedural_effect_replacement",
+      "current_frames": 0,
+      "target_frames": 32,
+      "users": [
+        "akuma_inu_wolf:1"
+      ],
+      "production_status": "specified_not_generated",
+      "reuse_contract": "Somente a mesma forma, material e fase; direção resolvida pelo consumidor atual."
+    },
+    {
+      "id": "seq-remake-conqueror-pressure",
+      "current_image": null,
+      "current_effect_key": "haki:conqueror",
+      "required_form": {
+        "id": "conqueror_pressure_lightning",
+        "material": "haki",
+        "description": "Onda circular de pressão com relâmpagos negros e bordas vermelho-vinho, centro nos pés, mesma máscara de visibilidade do runtime."
+      },
+      "role": "procedural_effect_replacement",
+      "current_frames": 0,
+      "target_frames": 32,
+      "users": [
+        "haki:conqueror"
+      ],
+      "production_status": "specified_not_generated",
+      "reuse_contract": "Somente a mesma forma, material e fase; direção resolvida pelo consumidor atual."
     }
   ],
   "bindings": [

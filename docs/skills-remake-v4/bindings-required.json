@@ -2054,7 +2054,7 @@
     },
     {
       "binding": "zoan:wind",
-      "sequence_id": null,
+      "sequence_id": "seq-remake-albatross-wind",
       "current_image": null,
       "current_effect_key": "zoan:wind",
       "ability_ids": [
@@ -2065,7 +2065,7 @@
     },
     {
       "binding": "zoan:wolf-trail",
-      "sequence_id": null,
+      "sequence_id": "seq-remake-wolf-speed-trail",
       "current_image": null,
       "current_effect_key": "zoan:wolf-trail",
       "ability_ids": [
@@ -2076,7 +2076,7 @@
     },
     {
       "binding": "haki:conqueror",
-      "sequence_id": null,
+      "sequence_id": "seq-remake-conqueror-pressure",
       "current_image": null,
       "current_effect_key": "haki:conqueror",
       "ability_ids": [

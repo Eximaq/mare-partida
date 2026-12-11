@@ -104,6 +104,7 @@ web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
 web_files += ['player-rework-frame-cache.js']
 web_files += ['combat-balance.js']
+web_files += ['skill-remake-manifest.js', 'skill-remake-runtime.js', 'skill-remake-scene.js']
 review_scripts = ('player-rework-test.js', 'player-rework-weapons.js',
                   'player-rework-accessory-pilot.js', 'player-rework-accessory-test.js')
 if include_reviews:
@@ -404,4 +405,5 @@ if not args.unoptimized and (args.optimize or not args.renderer_fixture):
         print('Runtime kept readable: run npm ci, then rebuild with --optimize for publication.')
 write_catalog(OUT, {'player-pack.json', *PLAYER96_DATA, *PLAYER96_MODULES, *player96_release['resources']},
               art_paths, args.renderer_fixture, args.pages_asset_ref)
+
 

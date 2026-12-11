@@ -246,3 +246,17 @@ test('disposal settles outstanding preloads before a stalled decoder responds',a
  for(let i=0;i<8;i++)await Promise.resolve();await pending;
  assert.equal(closed,1);assert.equal(r.stats().decodedBytes,0);assert.equal(r.stats().reservedBytes,0);assert.equal(r.stats().activeDecodes,0);
 });
+
+test('an atlas decoded after switching to economy cannot remain above the new memory budget',async()=>{
+ const clip={image:'large.webp',sheet:[4096,2048],canvas:[64,64],anchor:[32,64],frames:[{x:0,y:0,w:64,h:64,durationMs:100}]};
+ let finish,closed=0;
+ const r=create({manifest:manifest({large:clip}),loadImage:()=>new Promise(resolve=>{finish=resolve;})});
+ const pending=r.preload(['test:large']);await Promise.resolve();
+ assert.equal(r.stats().reservedBytes,32*1024*1024);
+ r.beginFrame({quality:'economico'});
+ finish({width:4096,height:2048,close(){closed++;}});
+ assert.deepEqual(await pending,[false],'An already-started decode must not retain a resource that no longer fits.');
+ assert.equal(closed,1);assert.equal(r.ready('test:large'),false);assert.equal(r.shouldFallback('test:large'),true);
+ assert.equal(r.stats().decodedBytes,0);assert.equal(r.stats().reservedBytes,0);
+ assert.equal(r.stats().maxDecodedBytes,16*1024*1024);r.dispose();
+});

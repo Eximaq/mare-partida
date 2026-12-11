@@ -77,7 +77,8 @@
  function draw(c,kind,x,y,elapsed,{width=64,height=null,angle=0,...options}={}){
   if(kind==='mareRestauradora'&&options.actor&&drawTide(c,options.actor,elapsed/(data.effects[kind].playbackRate||1),{height:options.actorHeight,layer:options.layer}))return true;
   const phase=data.flightEnds[kind]?(options.start>=impactStart(kind)?'impact':'flight'):Number.isInteger(data.effects[kind]?.loopFrames)&&options.start===data.effects[kind].loopFrames?'outro':undefined;
-  const shown=options.staticFrame!=null?duration(kind,options.start||0,options.end)-.001:elapsed;
+  const frozen=options.staticFrame!=null?frame(kind,0,options):null;
+  const shown=frozen!==null?Math.max(0,(ends[kind]?.[frozen]||0)-(ends[kind]?.[options.start||0]||0)):elapsed;
   if(root.MareSkillRemake?.draw(c,'combat:'+kind,{x,y,elapsedMs:shown,durationMs:options.loop&&!phase?undefined:duration(kind,options.start||0,options.end),mode:options.loop?'loop':options.staticFrame!=null?'hold':'once',phase,width,height:height??undefined,angle})||root.MareSkillRemake?.shouldFallback('combat:'+kind)===false)return true;
   const index=frame(kind,elapsed,options),im=image(kind);if(index===null||!im?.complete||!im.naturalWidth)return false;const f=data.effects[kind].frames[index],drawHeight=height??width*f.h/f.w;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);c.drawImage(im,f.x,f.y,f.w,f.h,-width/2,-drawHeight/2,width,drawHeight);c.restore();return true;}
  function classify({classId,fruitId,skillKey,category,exclusive=false,source='fruit',name='',damageType}={}){

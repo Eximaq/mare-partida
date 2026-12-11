@@ -2,6 +2,17 @@
 
 PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
+## Checkpoint 4 — continuação após o limite
+
+- 121 atlas WebP lossless, 4.256 quadros animados e três ícones estáticos preservados, com 139 vínculos.
+- Entram explosão de contato, nuvem da transformação Zoan, vento do Albatroz, pressão do Conquistador e cinco fases das Sete Lâminas (Mihawk, Shanks, Ryuma e Oden).
+- Fontes PNG: 149.602.216 bytes; arquivos WebP: 96.634.080 bytes; igualdade RGBA exata no empacotamento. Os ícones de defesa/buff mantêm o quadro estático aprovado conforme o contrato.
+- Calibração mantém o vento atrás da ave e a nuvem acima dos pés; âncoras conferidas em quatro direções no navegador.
+- Corrigido descarte de atlas que não cabem quando a qualidade muda durante a decodificação; a seleção de quadros estáticos respeita o índice solicitado.
+- Build inclui os três módulos do remake e separa atlas de habilidades dos pacotes de ícones carregados no início.
+- Validação: 88/88 testes Node focados; 2/2 contratos de publicação e 2/2 de entrega lossless. Chromium: todos os 121 clips e 26 consumidores em 1280×900 e 390×844; sem erro, PNG duplicado ou overflow.
+- Limite: fixture real do renderer/consumidores, sem login ou combate online completo. O checkout parcial não contém build_portal.py nem todas as dependências dos testes globais; build integral e integração na main atual seguem pendentes.
+
 ## Checkpoint 3 — retomada
 
 - 109 atlas WebP lossless, 3.968 poses desenhadas e 127 vínculos de apresentação.

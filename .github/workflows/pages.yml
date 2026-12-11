@@ -33,6 +33,7 @@ jobs:
         run: |
           python3 tests/production_pages_test.py
           python3 tests/loading_catalog_test.py
+          python3 tests/skill_remake_delivery_test.py
       - name: Preparar Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/pages-browser" playwright@1.56.1 --no-save --package-lock=false
@@ -98,4 +99,5 @@ jobs:
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
+
 

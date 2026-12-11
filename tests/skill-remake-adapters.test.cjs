@@ -118,6 +118,24 @@ test('generic combat readiness and preload request WebP without warming a parall
  assert.equal(api.ready('punch'),false);await api.preload(['punch']);assert.equal(api.ready('punch'),true);assert.deepEqual(paths,[]);renderer.dispose();
 });
 
+test('a frozen combat pose preserves the requested frame instead of jumping to the final dissolve',async()=>{
+ const api=require('../combat-vfx.js'),oldFrames=api.data.effects.punch.frames,count=oldFrames.length*2;
+ const image=createCanvas(count*2,2),paint=image.getContext('2d');
+ const frames=Array.from({length:count},(_,i)=>{
+  paint.fillStyle=`rgb(${i+1},80,140)`;paint.fillRect(i*2,0,2,2);
+  return {x:i*2,y:0,w:2,h:2,durationMs:oldFrames[Math.floor(i/2)].duration/2};
+ });
+ const clip={image:'frozen.webp',sheet:[count*2,2],canvas:[2,2],anchor:[1,1],frames};
+ const renderer=remake.createRenderer({manifest:{version:1,clips:{clip},bindings:{'combat:punch':'clip'}},loadImage:async()=>image});
+ global.MareSkillRemake=renderer;await renderer.preload(['combat:punch']);const c=createCanvas(32,32).getContext('2d');
+ try{
+  for(const index of [0,3,oldFrames.length-1])for(const elapsed of [0,10000]){
+   c.clearRect(0,0,32,32);api.draw(c,'punch',16,16,elapsed,{width:8,staticFrame:index});
+   assert.equal(c.getImageData(16,16,1,1).data[0],index*2+1,'The caller chooses the frozen pose on its existing timeline.');
+  }
+ }finally{renderer.dispose();}
+});
+
 function gameFunction(name,scope){
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('../game.js'),'utf8');
  const start=source.indexOf('  function '+name+'('),end=source.indexOf('\n  }',start)+4;assert.ok(start>=0&&end>start);vm.runInNewContext(source.slice(start,end),scope);return scope[name];

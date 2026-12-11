@@ -132,6 +132,9 @@
      if(disposed||cache.get(r.path)!==r){image?.close?.();return false;}
      const w=image?.naturalWidth||image?.width,h=image?.naturalHeight||image?.height;
      if(w!==r.sheet[0]||h!==r.sheet[1]){image?.close?.();throw Error('Skill atlas dimensions do not match its manifest');}
+     // The quality budget may have shrunk while the browser was decoding.
+     // That transport cannot always be cancelled, but its result must not be retained.
+     if(!room(r.bytes)){image?.close?.();r.state='blocked';r.blockedFrame=frame;return false;}
      r.image=image;r.state='ready';r.used=++serial;decoded+=r.bytes;return true;
     }).catch(()=>{releaseReservation();if(cache.get(r.path)===r)r.state='failed';return false;}).then(ok=>{
      active--;r.resolve(ok);pump();

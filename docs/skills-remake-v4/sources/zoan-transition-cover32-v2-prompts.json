@@ -1,0 +1,5 @@
+{
+  "id": "zoan-transition-cover32-v2",
+  "prompt": "Use case: background-extraction / precise-object-edit. Correct ONLY transparency and safety padding of this 8-column 4-row animation sprite atlas. Preserve all 32 authored individual purple-white transformation-cloud poses and gold stars, in exactly the same row-major positions, fixed central pivot, colors, outlines and style. Delete ALL of the gray/lilac smoky image-wide BACKGROUND and residual haze between individual sprites. Every pixel outside the 32 individual cloud silhouettes and their small attached stars must have alpha exactly ZERO. Do NOT paint white, gray or checkerboard. Reduce ALL 32 sprites uniformly just enough that EACH has at least 20% of its own cell width/height of completely alpha-zero gap at its edges. Keep the white interiors of each cloud opaque. Retain 32 separate clouds, never merge cells, no new content, no text/grid/labels.",
+  "generatedPath": "/workspace/scratch/f77e139ca218/generated_images/exec-3cf406f6-a31c-4be5-8fa9-1aec7691373f.png"
+}
