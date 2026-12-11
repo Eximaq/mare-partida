@@ -1,6 +1,17 @@
 # Remake das habilidades — progresso
 
-PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
+PR incremental solicitado pelo usuário. A cobertura das artes está completa. A integração final depende do build completo, do navegador e do combate online descritos em `BUILD_VALIDATION.md`.
+
+## Checkpoint 10 — cobertura completa e relógios finais
+
+- **171 atlas WebP / 6.072 quadros animados + três ícones estáticos / 190 de 190 vínculos.** O verificador de entrega terminou com `status: passed`, sem vínculos ausentes ou erros de integridade, recortes ou fases. Evidência: `delivery-validation.json`.
+- As 28 artes das Crônicas agora estão entregues, com 896 poses novas. As últimas sete concluem Brook, Atração Magnética de Kid e Marco. Cada atlas novo tem 32 poses distintas; 28 comparações PNG↔WebP confirmaram RGBA idêntico, inclusive sob alpha zero. As 35 chamadas de geração e sete fontes substituídas estão em `chronicles-generation-provenance.json`.
+- Total entregue: **215.962.605 bytes das fontes PNG → 137.380.616 bytes WebP**, redução de **36,39%**. O lote de Crônicas isolado passou de 36.861.003 para 22.859.058 bytes (37,99% menores). Isso mede arquivos, não FPS ou memória global do jogo.
+- Corrigidos os relógios de Hydra, Red Poison, Parasite, Overheat e das duas barreiras de Bari. Os jobs locais não expunham `duration`, e o painter recebia um valor inválido. Agora usa os prazos existentes; a Hydra permanece até o fim e os efeitos persistentes atingem a saída antes de o controller removê-los.
+- Seis regressões reproduziram as falhas com `cast` e `step` reais antes da correção. As nove suítes focadas somam **123 testes aprovados**; os testes verificam a pose final, desenho repetível e estado confirmado imutável. Também passaram três testes do empacotador e quatro contratos Python de publicação/lossless.
+- O diagnóstico reprodutível `tests/skill-remake-native-canvas.cjs` executou o mesmo callback visual do fixture Chromium com **171 atlas, 85 consumidores e oito ancoragens**, sem falhas em dois orçamentos: desktop 63.080.896/67.108.864 bytes e móvel 31.618.216/33.554.432. Os JSON `native-canvas-1280.json` e `native-canvas-390.json` identificam expressamente que layout e rede não foram validados.
+- Integração V6 conferida: o gate original validou sete classes, 42 itens de arma e 204 WebP; três suítes de aparência/runtime somam **31 testes aprovados**, além das suítes do remake.
+- O build integral foi tentado e parou em `prototypes/maps/alabasta/map-data.js` ausente. O checkout local ainda não contém cerca de 1,23 GB de fontes gerais. Chromium e combate online continuam pendentes. Os comandos exatos para validação em checkout completo/VPS estão em `BUILD_VALIDATION.md`; nenhuma evidência parcial é apresentada como liberação do jogo.
 
 ## Checkpoint 9 — Amaru, Kid, Brook e cache do Bisão
 
@@ -84,8 +95,8 @@ PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
 ## Em andamento
 
-- Entregar e vincular os 28 atlas das Crônicas que não estavam preservados no checkpoint remoto.
-- Conferir cobertura e renderização com todos os arquivos reais e finalizar o build integral com as fontes originais do repositório.
-- Validar o resultado em navegador e combate online; remover fontes legadas somente quando seus consumidores estiverem substituídos.
+- Executar o build integral em um checkout completo, conforme `BUILD_VALIDATION.md`.
+- Executar o fixture Chromium e validar os consumidores no combate online com o corpo V6.
+- Observar tempo de quadro, rede e memória do jogo nos dispositivos reais antes da integração final.
 
 O código preserva alcance, geometria, dano, cooldown, duração de status e autoridade dos eventos de combate. A taxa de quadros das artes não modifica essas regras.

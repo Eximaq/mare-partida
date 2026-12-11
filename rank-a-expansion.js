@@ -138,12 +138,19 @@
   e.dots=e.dots.filter(d=>{const target=c.enemies.find(m=>m.id===d.targetId);if(!live(target))return false;while(d.left>0&&d.next<=c.now+EPS&&d.next<=d.until+EPS){emit(c,d,target,d.power,1,true,true,'dot:'+d.kind+':'+(++d.tick),true);d.left--;d.next++;}return d.left>0;});
  }
  function clear(s,enemies){if(!s.expansion)return;s.expansion={jobs:[],dots:[],fields:[],dome:null,seq:0};for(const m of enemies)for(const key of ['rankASilenceUntil','rankADragUntil','rankABlindUntil','rankAPoisonSlowUntil'])delete m[key];}
+ // Local casts reuse the deadlines in step and fruit-visuals.lifetime; online
+ // records carry until. Sampling these clocks never changes a job's lifetime.
+ const localDurations={hydra:1.427,redPoison:3.6,parasite:5.332,overheat:1.8};
+ function presentationDurationMs(j){
+  if(Number.isFinite(j.until)&&Number.isFinite(j.started)&&j.until>j.started)return (j.until-j.started)*1000;
+  return (Number.isFinite(j.duration)&&j.duration>0?j.duration:localDurations[j.kind])*1000;
+ }
  function draw(ctx,s,now,enemies,layer,paint,effects,hero,visual=null,clear=null){
   const e=s.expansion;if(!e)return;const originalPaint=paint,originalVisual=visual;
   const clocked=(fn,time)=>(...args)=>{while(args.length<10)args.push(undefined);args[10]={...time,...args[10]};return fn(...args);};
   const f=(key,age,rate=1)=>Math.floor(Math.max(0,age)*1000*rate/83)%effects[key].frames.length;
   if(layer!=='back'&&domeActive(s,now)&&hero){ctx.save();ctx.globalAlpha=.38;paint(ctx,'bariDome',f('bariDome',now-e.dome.started),hero.x,hero.y-48,150,150,0,false,null,{elapsedMs:(now-e.dome.started)*1000,durationMs:(e.dome.until-e.dome.started)*1000,mode:'loop'});ctx.restore();}
-  for(const j of e.jobs){const age=now-j.started,m=enemies.find(m=>m.id===j.targetId),[dx,dy]=j.direction,time={elapsedMs:age*1000,durationMs:j.duration*1000,mode:['redPoison','overheat','parasite'].includes(j.kind)?'loop':'once'},paint=clocked(originalPaint,time),visual=originalVisual&&clocked(originalVisual,time);if(layer==='back'&&!['redPoison','overheat','parasite','hydra'].includes(j.kind))continue;if(layer==='front'&&['redPoison','overheat'].includes(j.kind))continue;
+  for(const j of e.jobs){const age=now-j.started,m=enemies.find(m=>m.id===j.targetId),[dx,dy]=j.direction,time={elapsedMs:age*1000,durationMs:presentationDurationMs(j),mode:['redPoison','overheat','parasite'].includes(j.kind)?'loop':'once'},paint=clocked(originalPaint,time),visual=originalVisual&&clocked(originalVisual,time);if(layer==='back'&&!['redPoison','overheat','parasite','hydra'].includes(j.kind))continue;if(layer==='front'&&['redPoison','overheat'].includes(j.kind))continue;
    if(visual&&['hydra','gasBomb','redPoison'].includes(j.kind)){
     if(j.kind==='hydra'&&m&&layer!=='front'){const boundaries=[.1,.22,.36,.55,.7,.8,.91,1.02,1.13,1.24,1.34,1.427],index=boundaries.findIndex(v=>age<v);ctx.save();if(dx<0){ctx.translate(m.x,m.y);ctx.scale(-1,1);visual(ctx,'doku','hydra',index<0?11:index,-60,-64,164,156);}else visual(ctx,'doku','hydra',index<0?11:index,m.x-60,m.y-64,164,156);ctx.restore();}
     if(j.kind==='redPoison'&&layer!=='front'){const size=384*Math.min(1,age/.6),q=[4,5,6,7,8,9,8,7,6,5],index=age<.6?Math.min(2,Math.floor(age/.2)):age<.8?3:age>=3.35?(age<3.48?10:11):q[Math.floor((age-.8)*10)%q.length];ctx.save();ctx.globalAlpha=.65;visual(ctx,'doku','redPoison',index,j.point.x,j.point.y-55,size,size);ctx.restore();}
