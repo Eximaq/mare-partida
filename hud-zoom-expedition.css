@@ -46,3 +46,47 @@
 
 /* Finite map readiness shares the HUD surface; blocks interaction with unseen art. */
 .world-loading{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#151217;color:#f6dfab;font:600 16px Georgia,serif;pointer-events:auto}.world-loading div{display:grid;justify-items:center;gap:12px}.world-loading span{max-width:360px;padding:16px;border:1px solid #9b773d;background:var(--rpg-surface,#211a17);text-align:center}
+
+/* Local hunt readout. Its position is relative to the actual skill bar, including HUD zoom. */
+#app #hudActionBlock {translate:var(--hunt-skill-offset,none)}
+#app #hudActionBlock > #huntXpTracker.hunt-xp-tracker {
+  position:absolute;
+  inset:auto auto 0 calc(100% + 7px) !important;
+  --hunt-meter-width:144px;
+  width:var(--hunt-meter-width);
+  max-width:none;
+  box-sizing:border-box;
+  margin:0;
+  padding:5px 8px;
+  gap:3px;
+  transform:none;
+  pointer-events:none;
+  visibility:inherit;
+}
+#app #hudActionBlock #huntXpTracker .hunt-xp-top {flex-wrap:nowrap;gap:4px}
+#app #hudActionBlock #huntXpTracker .hunt-xp-top span {white-space:nowrap;font-size:12px}
+#app #hudActionBlock #huntXpRate {font-size:14px;line-height:1.15}
+#app #hudActionBlock #huntXpTracker .hunt-xp-metrics {font-size:11px;gap:2px 5px}
+#app #hudActionBlock #huntXpTracker .hunt-xp-track {height:3px}
+#app #hudActionBlock #huntXpTracker .hunt-xp-level {font-size:10px;line-height:1.2;text-align:right;overflow-wrap:anywhere}
+@media(max-width:480px){
+  #app #hudActionBlock > #huntXpTracker.hunt-xp-tracker {--hunt-meter-width:121px;padding:4px 6px}
+}
+@media(max-width:360px){
+  #app #hudActionBlock > #huntXpTracker.hunt-xp-tracker {--hunt-meter-width:84px;padding:4px}
+  #app #hudActionBlock #huntXpTracker .hunt-xp-top {display:grid;gap:0}
+  #app #hudActionBlock #huntXpRate {font-size:12px;margin:0;text-align:left}
+}
+/* When the entire row will not fit, reserve room inside the toolbar. Its
+   measured height then also keeps the expedition and chat controls clear. */
+#app #hudActionBlock:has(> #huntXpTracker[data-above]:not([hidden])) {padding-top:32px}
+#app #hudActionBlock > #huntXpTracker.hunt-xp-tracker[data-above] {
+  inset:2px 4px auto auto !important;
+  width:calc(100% - 8px);max-width:210px;
+  grid-template-columns:auto 1fr;align-items:center;
+  gap:2px 8px;padding:2px 5px 3px;
+}
+#app #hudActionBlock #huntXpTracker[data-above] .hunt-xp-top,
+#app #hudActionBlock #huntXpTracker[data-above] .hunt-xp-metrics {display:flex;flex-wrap:nowrap;gap:4px}
+#app #hudActionBlock #huntXpTracker[data-above] .hunt-xp-track {grid-column:1/-1}
+#app #hudActionBlock #huntXpTracker[data-above] .hunt-xp-level {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

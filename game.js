@@ -318,7 +318,6 @@
     if(partyCompactStamp!==summary){partyCompactStamp=summary;node.innerHTML=MarePartyUI.compact(g,partyCollapsed);}
     if(g)for(const m of g.members){const row=node.querySelector('[data-party-member="'+m.id+'"]');if(row){row.querySelector('.party-life i').style.width=Math.max(0,Math.min(100,m.hp/m.maxHp*100))+'%';row.querySelector('[data-party-hp]').textContent=fmt(m.hp)+' / '+fmt(m.maxHp)+' HP';row.querySelector('.party-life').setAttribute('aria-valuenow',Math.max(0,Math.min(m.hp,m.maxHp)));}}
     const badge=$('socialMenuTrigger')?.querySelector('.party-invite-badge'),pending=data?.invites.filter(i=>i.target_id===ONLINE_GAME.data.character.id&&i.status==='pending').length||0;if(badge){badge.hidden=!pending;badge.textContent=pending;}
-    const tracker=$('huntXpTracker');document.documentElement.style.setProperty('--party-tracker-height',tracker&&!tracker.hidden?Math.ceil(tracker.getBoundingClientRect().height)+'px':'0px');
     const panelStamp=JSON.stringify([summary,data?.invites,ONLINE_GAME?.available,ONLINE_GAME?.busy,!!ONLINE_GAME?.pending,ONLINE_GAME?.controlled]);
     if(currentPanel==='party'&&partyPanelStamp!==panelStamp&&!document.activeElement?.matches('#dialogBody input,#dialogBody select')){partyPanelStamp=panelStamp;renderPartyPanel();}
     if(currentPanel==='party'&&g)for(const m of g.members){const row=$('dialogBody').querySelector('[data-party-member="'+m.id+'"]');if(row){row.querySelector('.party-life i').style.width=Math.max(0,Math.min(100,m.hp/m.maxHp*100))+'%';row.querySelector('[data-party-hp]').textContent=fmt(m.hp)+' / '+fmt(m.maxHp)+' HP';}}
@@ -3327,6 +3326,7 @@
       hunt:Number(!!first?.bosses&&!first.firstRewardClaimed)});
   }
   function updateTargetHealth(target){
+    if($('targetHud').classList.contains('hidden'))return;
     const hp=target?(session.onlineImpacts?.hp(target.id,target.hp)??target.hp):0;
     const ratio=target?clamp(hp/target.maxHP,0,1):0;
     const text=target?fmt(hp)+' / '+fmt(target.maxHP):'—';
@@ -3348,13 +3348,13 @@
         $('huntXpRate').textContent=telemetry.rate===null?'Calculando…':fmt(telemetry.rate)+(partyHunt?' · Party':'');
         $('huntXpEarned').textContent=fmt(telemetry.earned)+' XP';
         $('huntXpProgress').style.width=(telemetry.progress*100).toFixed(1)+'%';
-        $('huntXpLevel').textContent='Próximo nível: '+fmt(game.xp)+' / '+fmt(xpNeeded(game.level))+' XP';
+        $('huntXpLevel').textContent=fmt(game.xp)+' / '+fmt(xpNeeded(game.level))+' XP';
         tracker.setAttribute('aria-label','XP por hora '+(telemetry.rate===null?'calculando':fmt(telemetry.rate))+'; tempo de caçada '+telemetry.duration+'; XP obtido '+fmt(telemetry.earned));
       }
     }
     updateHuntHUD();updateHakiHUD();if(!ONLINE_GAME&&currentPanel==='contracts')refreshContractsBoard();if(!ONLINE_GAME&&currentPanel==='inventory')refreshInventoryComparison();if(currentPanel==='haki')MareHakiUI.refresh($('dialogBody'),game,session.haki,{inHunt:scene==='hunt',alive:game.hp>0&&session.respawn<=0,defs:itemDefs});game=observeAchievements();updateNotifications();if(!ONLINE_GAME&&characterTab==='achievements'&&currentPanel==='character')MareTalentUI.refreshAchievements($('dialogBody'),game);updateTalentResource();if(currentPanel==='forge'&&forgeUI.tab==='fusion'&&forgeFusionStamp!==fusionInventoryStamp())renderPanel();let derived=getDerived(),c=classes[game.classId];$('heroLevel').textContent=game.level;$('heroClass').textContent=c.name.toUpperCase();configureFactionVisual();$('heroName').textContent=game.name;$('heroPower').textContent=fmt(derived.power);$('hpText').textContent=fmt(game.hp)+' / '+fmt(derived.maxHP);$('energyText').textContent=fmt(game.energy)+' / '+fmt(derived.maxEnergy);$('xpText').textContent=fmt(game.xp)+' / '+fmt(xpNeeded(game.level));bar('hpFill',game.hp,derived.maxHP);bar('energyFill',game.energy,derived.maxEnergy);bar('xpFill',game.xp,xpNeeded(game.level));$('goldAmount').textContent=fmt(game.gold);$('statAttack').textContent=fmt(derived.attack);$('statDefense').textContent=fmt(derived.defense);$('statCrit').textContent=Math.round(derived.crit*100)+'%';$('statSpeed').textContent=derived.speed.toFixed(2)+'/s';$('sessionTimer').textContent=telemetry.duration;$('killsCount').textContent=fmt(game.stats.kills);$('bossCount').textContent=fmt(game.stats.boss);$('goldEarned').textContent=fmt(telemetry.gold);$('damageTotal').textContent=fmt(game.stats.damage);$('expeditionState').textContent=scene==='lobby'?'NO PORTO':scene==='battlefield'?(isDuelCombat()?'DUELO MANUAL':isGodValleyCombat()?'PVP DE FACÇÕES':'EXPLORANDO'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇANDO':'EM PAUSA';$('potionCount').textContent=game.potions;const manaStock=game.manaPotions||0;$('manaPotionCount').textContent=manaStock;syncPotionHUD();$('autoLabel').textContent=autoPlay?'ATIVADA':'PAUSADA';$('autoToggle').classList.toggle('active',autoPlay);$('autoToggle').disabled=scene!=='hunt';$('autoToggle').classList.toggle('hidden',scene!=='hunt');$('combatState').innerHTML='<i class="pulse-dot '+(autoPlay?'':'paused')+'"></i>'+(scene==='lobby'?'PORTO SEGURO':scene==='battlefield'?(isDuelCombat()?'DUELO MANUAL':'GOD VALLEY'):session.respawn>0?'RENASCENDO':autoPlay?'CAÇADA AUTOMÁTICA':'CAÇADA PAUSADA');$('targetHint').textContent=scene==='lobby'?'NPCS · MISSÕES · FORJA · EXPEDIÇÕES':scene==='battlefield'?(isDuelCombat()?'DUELO · ATAQUES MANUAIS':isGodValleyCombat()?'PVP DE FACÇÕES · SELECIONE UM INIMIGO':'QUATRO BASES · PRAÇA CENTRAL · ROTAS LATERAIS'):world.target?.alive?'ALVO: '+monsterName(world.target).toUpperCase():'PROCURANDO ALVO...';
     const hasTarget=(scene==='hunt'||isOnlinePvpCombat())&&world.target?.alive;
-    $('targetHud').classList.toggle('hidden',!hasTarget);
+    $('targetHud').classList.toggle('hidden',!hasTarget||isArchipelagoHunt());
     if(scene==='hunt'||isOnlinePvpCombat()){
       if(['orange','loguetown','rare','syrup','baratie','alabasta',...MareAlubarna.specs.map(s=>s.id),...MareEniesLobby.specs.map(s=>s.id),...MareLateArchipelago.specs.map(s=>s.id)].includes(activeMap().id))$('overlayArea').textContent=MareHunt.sectorAt(game.area,world.hero,huntAnchors()).name.toUpperCase();
       if(activeMap().id==='dawn')$('overlayArea').textContent=MareDawn.nearestDistrict(world.hero).name.toUpperCase();
@@ -6255,12 +6255,32 @@ $('gameFrame').appendChild(targetHud);
   const journey=document.createElement('section');journey.id='journeyHud';journey.className='journey-hud';
   journey.innerHTML='<button class="journey-heading" id="journeyToggle" aria-expanded="false">⌖ <span>Expedição</span><span class="journey-chevron">O</span></button>';
   document.querySelector('.dashboard').appendChild(journey);
-  // XP/h stays visually anchored immediately above the expedition widget.
+  // The hunt meter follows the skill bar, without moving the controls.
   const tracker=document.createElement('section');
   tracker.id='huntXpTracker';tracker.className='hunt-xp-tracker';tracker.hidden=true;
   tracker.setAttribute('role','status');tracker.setAttribute('aria-live','off');
-  tracker.innerHTML='<div class="hunt-xp-top"><span>✦ XP POR HORA</span><strong id="huntXpRate">Calculando…</strong></div><div class="hunt-xp-metrics"><span>Tempo <b id="huntXpTime">00:00</b></span><span id="huntXpEarned">0 XP</span></div><div class="hunt-xp-track" role="presentation"><i id="huntXpProgress"></i></div><span class="hunt-xp-level" id="huntXpLevel">Próximo nível</span>';
-  document.querySelector('.dashboard').appendChild(tracker);
+  tracker.innerHTML='<div class="hunt-xp-top"><span>✦ XP POR HORA</span><strong id="huntXpRate">Calculando…</strong></div><div class="hunt-xp-metrics"><span>Tempo <b id="huntXpTime">00:00</b></span><span id="huntXpEarned">0 XP</span></div><div class="hunt-xp-track" role="presentation"><i id="huntXpProgress"></i></div><span class="hunt-xp-level" title="Progresso para o próximo nível" id="huntXpLevel">Próximo nível</span>';
+  const skillBar=$('hudActionBlock');
+  skillBar.appendChild(tracker);
+  // Measure only on HUD/viewport resize. No pointer handling or game-loop reads.
+  let shift=0;
+  function dockHuntMeter(){
+    if(tracker.hidden){if(shift){shift=0;skillBar.style.removeProperty('--hunt-skill-offset');}return;}
+    const bar=skillBar.getBoundingClientRect(),meter=tracker.getBoundingClientRect(),scale=Number(getComputedStyle(skillBar).zoom)||1;
+    const left=bar.left+shift*scale,right=bar.right+shift*scale;
+    const gap=7*scale,edge=8,exp=journey.getBoundingClientRect();
+    const limit=exp.width&&exp.left>=right&&exp.top<bar.bottom&&exp.bottom>bar.bottom-meter.height
+      ?Math.min(innerWidth-edge,exp.left-gap):innerWidth-edge;
+    const sideWidth=parseFloat(getComputedStyle(tracker).getPropertyValue('--hunt-meter-width'))*scale||meter.width;
+    const needed=Math.max(0,Math.ceil((right+gap+sideWidth-limit)/scale));
+    const above=needed>0&&left-needed*scale<edge;
+    const next=above?0:needed;
+    if(next!==shift){shift=next;skillBar.style.setProperty('--hunt-skill-offset',-next+'px');}
+    tracker.toggleAttribute('data-above',above);
+  }
+  const huntDockResize=new ResizeObserver(dockHuntMeter);
+  for(const surface of [skillBar,tracker,journey])huntDockResize.observe(surface);
+  window.addEventListener('resize',dockHuntMeter,{passive:true});
   let wheelDelta=0;
   canvas.addEventListener('wheel',event=>{
     // Never let Ctrl/Meta+wheel zoom the browser while playing.
