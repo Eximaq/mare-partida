@@ -77,9 +77,9 @@ test('Chronicles worker reads the Party support assignment and heals through rea
  for(const who of [leader,support])assert.equal(quantity(await who.read()),1,'tactics must not consume another entrance item');
 }));
 
-test('Chronicles gates solo at guardian+20 and consumes only on an idempotent successful start',async()=>authDatabase(async f=>{
- const tooLow=await actor(f,59);await assert.rejects(prepare(tooLow),{code:'chronicles_party_required'});assert.equal(quantity(await tooLow.read()),2);
- const a=await actor(f),p=await prepare(a);assert.equal(quantity(await a.read()),2);
+test('Chronicles admits solo below the guardian level and consumes only on an idempotent successful start',async()=>authDatabase(async f=>{
+ const a=await actor(f,1),p=await prepare(a);assert.equal(quantity(await a.read()),2);
+ assert.equal(p.members.length,1);assert.equal(p.members[0].level,1);assert.equal(p.leaderId,a.id);
  await assert.rejects(a.event({op:'start',nonce:p.nonce}),{code:'chronicles_members_not_ready'});
  await a.event({op:'ready',nonce:p.nonce,ready:true});assert.equal(quantity(await a.read()),2);
  const command=await a.input('chronicles.execute',{op:'start',nonce:p.nonce});const first=await a.send(command);await a.send(command);
@@ -296,7 +296,22 @@ test('The additive migration follows main 0129, preserves data, and upgrades onl
   }
   await authDatabase(async f=>{
    assert.deepEqual((await f.pool.query('SELECT name FROM mare_meta.schema_migrations ORDER BY name DESC LIMIT 2')).rows.map(r=>r.name),['0129_staff_broadcasts.sql','0128_market_wallet_legacy_writers.sql']);
-   const a=await actor(f),other=await actor(f),before=(await f.pool.query('SELECT character_id,inventory,equipment FROM mare_game.game_inventory ORDER BY character_id')).rows;
+   // This fixture deliberately stops before 0130. Current onlineState readers
+   // require later schemas (for example prison.cycle_day from 0136), so seed
+   // the historical tables directly instead of starting today's game service.
+   const historicalActor=async()=>{
+    const id=randomUUID(),item={id:randomUUID(),def:0,level:7,plus:4,locked:true,rarity:'rare',obtainedAt:1};
+    await f.pool.query("INSERT INTO mare_game.accounts(id,provider,subject) VALUES($1::uuid,'migration-fixture',$1::uuid::text)",[id]);
+    await f.pool.query("INSERT INTO mare_game.characters(id,account_id,name,class_id,faction_id,state_version) VALUES($1,$1,$2,'sword','pirate',3)",[id,'Historical '+id.slice(0,8)]);
+    await f.pool.query('INSERT INTO mare_game.character_progression(character_id,level,experience,gold) VALUES($1,7,85,90)',[id]);
+    await f.pool.query("INSERT INTO mare_game.character_commands(character_id,request_id,request_hash,result) VALUES($1,$1,repeat('a',64),'{}')",[id]);
+    await f.pool.query(`INSERT INTO mare_game.game_inventory(character_id,inventory,equipment,materials,potions,forge_seq,forge_history,alpha_snapshot,initialized_request_id)
+     VALUES($1,$2::jsonb,$3::jsonb,12,7,5,'[]','{}',$1)`,[id,JSON.stringify([item]),JSON.stringify({weapon:item.id})]);
+    await f.pool.query(`INSERT INTO mare_game.character_world(character_id,rules_hash,map_id,area,x,y,path,speed,direction,started_at,motion_until)
+     VALUES($1,repeat('a',64),'lobby',NULL,300,300,'[]',0,'front',statement_timestamp(),statement_timestamp())`,[id]);
+    return {id};
+   };
+   const a=await historicalActor(),other=await historicalActor(),before=(await f.pool.query('SELECT character_id,inventory,equipment FROM mare_game.game_inventory ORDER BY character_id')).rows;
    const progress=(await f.pool.query('SELECT * FROM mare_game.character_progression ORDER BY character_id')).rows;
    await f.pool.query("UPDATE mare_game.character_world SET rules_hash='297a22af6b9ac7cb1295798d9f8a590a4c228f5016bf4cc35a1408010984022a' WHERE character_id=$1",[a.id]);
    await f.pool.query("UPDATE mare_game.character_world SET rules_hash=repeat('f',64) WHERE character_id=$1",[other.id]);

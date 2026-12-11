@@ -30,7 +30,7 @@ function fixture(classId){
   const box={game,session,world:{hero:{x:100,y:100,direction:'right',facing:1},mobs:[mob],target:mob,time:1,fx:[],corpses:[]},
     scene:'hunt',ONLINE_GAME:null,classes:catalog.classes,factions:catalog.factions,itemDefs,
     MareCharacters:C,MareAttributeRules:R,MareForge:Forge,MareAkuma:A,MareHaki:H,MareTalents:T,MareTalentCombat:TC,MareUltimates:U,
-    MareCombatBalance:require('../combat-balance.js'),MareAkumaPassives:require('../akuma-passives.js'),
+    MareCombatBalance:require('../combat-balance.js'),MareCombatPolicy:require('../combat-action-policy.js'),MareAkumaPassives:require('../akuma-passives.js'),
     MareRankA:require('../rank-a-system.js'),MareRankB:require('../rank-b-system.js'),MareRankC:require('../rank-c-system.js'),MareRankCExpansion:require('../rank-c-expansion.js'),
     MareUshi:require('../ushi-system.js'),MareWolf:require('../wolf-system.js'),MareRyu:require('../ryu-system.js'),
     MareCombatAnimation:require('../combat-animation.js'),MareCombatVfx:require('../combat-vfx.js'),
@@ -182,4 +182,25 @@ test('received-healing bonuses restore HP but do not increase the nominal Eterna
   f.session.talents=TC.create();f.game.hp=stats.maxHP/2;
   near(f.box.restoreHero(nominal),nominal*(1+stats.healingReceivedPercent));
   near(f.session.talents.ultimate.holyHP,0);
+});
+
+test('offline second area skills land at four tiles while basic attacks and first skills retain their reach',()=>{
+ for(const classId of ['sword','gunner','rogue','strategist']){
+  const f=fixture(classId);f.mob.x=f.box.world.hero.x+256;
+  assert.equal(f.box.heroAttack(f.mob,1,null,false,true),false,classId);
+  assert.equal(f.box.useSkill(0,true),false,classId);
+  assert(f.box.useSkill(1,true),classId);f.session.basicAttack.clock.step(.3);
+  assert(f.mob.hp<1000000,classId);
+ }
+});
+
+test('offline manual second area skills work without a target and stay centered on the hero',()=>{
+ for(const classId of ['sword','gunner','rogue','strategist']){
+  const f=fixture(classId);f.box.world.target=null;
+  const remote={...f.mob,id:'remote',x:700};f.box.world.mobs.push(remote);
+  assert(f.box.useSkill(1,true),classId);f.session.basicAttack.clock.step(.3);
+  assert(f.mob.hp<1000000,classId);assert.equal(remote.hp,1000000,classId);
+ }
+ const automatic=fixture('sword');automatic.box.world.target=null;
+ assert.equal(automatic.box.useSkill(1),false);
 });

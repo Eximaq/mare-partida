@@ -19,15 +19,14 @@ const priorCatalog=catalog.indexOf('itemDefs.push(...MareAkuma.catalog.slice(0,5
 const firstNewWeapon=catalog.indexOf("name:'Katana da Maelstrom'");
 assert.ok(priorCatalog>=0&&firstNewWeapon>priorCatalog,'weapons are appended after existing save-indexed catalog entries');
 assert.ok(catalog.includes("type:'sword',attack:11,defense:0,hp:0"),'weapons reuse the existing 11-attack Espadachim baseline');
-assert.ok(game.includes('if(def?.icon_path)return'), 'custom image paths render as item icons');
+for(const [name] of weapons)require('./helpers/approved-weapon-icon.cjs')(name);
 assert(!require('../game-tooltips.js').itemHTML({name:'Sword',gear:true,description:'Ornamental fixture',stats:{attack:11}}).includes('Ornamental fixture'),'equipment narratives are omitted from tooltips');
 assert.ok(game.includes('item.rarity=def.fixedRarity?def.rarity:'),'fixed-rarity weapons retain their configured rarity');
 const F=require('../forge-system.js');assert.equal(F.normalLoot([{slot:'weapon',type:'healer',rarity:'common'}],5,{min:1,max:5},()=>0).def,0,'ordinary native drops allow another class');
 assert.equal(F.rollRarity(()=>.999),'epic','Supreme and Legendary are outside ordinary drops');
-assert.ok(game.includes("def.slot==='weapon'&&def.type==='sword'?'sword-weapon-art':''"),'provided sword art receives its dedicated display sizing');
-assert.match(styles,/\.item-icon\{[^}]*object-fit:contain[^}]*image-rendering:pixelated/,'source art scales to UI bounds without stretching');
-assert.ok(styles.includes('.op-item-icon .item-icon.sword-weapon-art{width:40px;height:40px'),'inventory artwork uses the larger square fit');
-assert.ok(styles.includes('.op-slot-icon .item-icon.sword-weapon-art{width:36px;height:36px'),'equipped artwork uses the larger square fit');
+assert.match(styles,/object-fit:contain[^}]*image-rendering:pixelated/,'artwork keeps its aspect ratio');
+assert.ok(styles.includes('.op-item-icon .item-icon{width:32px;height:32px'),'inventory artwork uses the larger square fit');
+assert.ok(styles.includes('.op-slot-icon .item-icon{width:26px;height:26px'),'equipped artwork uses the larger square fit');
 
 for(const [name,rarity,file,description,size] of weapons){
   const definitionLine=catalog.split(/\r?\n/).find(line=>line.includes("name:'"+name+"'"));

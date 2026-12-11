@@ -4,7 +4,7 @@ const T=require('../talent-system.js'),UI=require('../talent-ui.js');
 const game=classId=>T.migrate({classId,level:100,achievements:{},talentVersion:2,talentBuilds:{}});
 for(const id of Object.keys(T.trees)){
  const g=game(id),tree=T.getTree(id),draft=T.empty(),before=JSON.stringify(g),all=UI.configFor(g,draft);
- assert.equal(all.nodes.length,21);assert(UI.WIDTH<1000);assert(UI.HEIGHT<1380);
+ assert.equal(all.nodes.length,id==='gunner'?22:21);assert(UI.WIDTH<1000);assert(UI.HEIGHT<1380);
  for(const n of all.nodes){assert(n.x-95>=0&&n.x+95<=UI.WIDTH,n.id);assert(n.y-48>=0&&n.y+116<UI.HEIGHT,n.id);assert(fs.existsSync(n.icon));const m=UI.detailsFor(g,draft,n.id);assert.equal(m.rank,0);assert.equal(m.savedRank,0);assert.equal(m.changed,false);assert.equal(m.plan.ok,T.invest(g,draft,n.id).ok);assert(m.requirements.length>0);}
  for(const branch of tree.branches)for(const n of branch.nodes){
   draft.nodes[n.id]=5;const m=UI.detailsFor(g,draft,n.id);

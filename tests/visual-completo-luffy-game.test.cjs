@@ -14,7 +14,7 @@ function declaration(name){
  const rest=source.slice(start+3),next=rest.search(/\n  (?:async )?function /);
  return next<0?source.slice(start):source.slice(start,start+3+next);
 }
-const consumers=['combatDirection','combatArtReady','presentReceivedSwing','presentOnlineSwing','faceCombatTarget','captureWear','basicAttackIdentity','basicAttackPose','cancelBasicAttack','retimeAttack','syncBasicAttackVisual','stepBasicAttack','beginBasicAttack','restoreHero','useSkill','presentClassSkill','drawPaperDoll','drawPlayerSpriteBase','syncOnlineBattle','fruitPunchPose','actionLocked','classSkillReason','classSkillEffect','visualItemDetail'];
+const consumers=['combatDirection','combatArtReady','presentReceivedSwing','presentOnlineSwing','faceCombatTarget','captureWear','basicAttackIdentity','basicAttackPose','cancelBasicAttack','retimeAttack','syncBasicAttackVisual','stepBasicAttack','beginBasicAttack','restoreHero','useSkill','presentClassSkill','drawPaperDoll','drawPlayerSpriteBase','syncOnlineBattle','fruitPunchPose','actionLocked','classSkillReason','classSkillEffect','isFreeClassAreaEffect','visualItemDetail'];
 function harness(classId='sword',{controller=true,skin='visual_completo_luffy',target=true}={}){
  const impacts=[],effects=[],draws=[],clock=Animation.create({attack:{frames:4,fps:8,impact_frame:2,loop:false},hurt:{frames:4,fps:8,impact_frame:1,loop:false}});
  const presentation={update(){},sample(){return {x:20,y:0};}};
@@ -33,7 +33,7 @@ function harness(classId='sword',{controller=true,skin='visual_completo_luffy',t
   MareUltimates:{selected:()=>null,start:()=>({}),heal:()=>[]},MareTalentCombat:{create:()=>({}),chainHeal(){}},MareHaki:{start:()=>({})},
   MareVisualCompletoRenderer:{skinId:player=>player.zoanTransformed?null:skin,equipped:player=>!player.zoanTransformed&&!!skin},
   MareSpriteCombatV2:{hurtProgress:()=>box.reaction??null,hurt(){}},
-  MareOnlineGameUI:{createWorldPresentation:()=>presentation,fruitTimeline:m=>m,attackVisualTiming,godValleyPresentation,createImpactTimeline},
+  MareOnlineGameUI:{...require('../apps/account-client/game-ui.js'),createWorldPresentation:()=>presentation,fruitTimeline:m=>m,attackVisualTiming,godValleyPresentation,createImpactTimeline},
   lobby96:{combatVisualState:()=>box.artReady===false?'loading':'ready',walkPose:hero=>({moving:hero.walking>0,time:box.world.time}),draw(_ctx,_player,options){draws.push(options);return options;}},
   heroAttack(...args){impacts.push({target:args[0].id,multiplier:args[1],skill:args[2]?.name,commit:args[4]});return true;},
   livingMobs:()=>box.world.mobs.filter(m=>m.alive),chooseTarget:()=>target?one:null,combatLine:()=>true,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),
@@ -62,7 +62,7 @@ const skills=[
  ['rogue',0,82,7,1,100,'attack_rogue_dual_daggers'],['rogue',1,74,13,2,100,'dance_rogue_dual_daggers'],
  ['cyborg',0,80,10,2,100,'taunt_cyborg_cannon'],['cyborg',1,78,13,0,134,'guard_cyborg_cannon'],
  ['strategist',0,82,6,1,100,'attack_strategist_staff'],['strategist',1,72,11,2,100,'attack_strategist_staff'],
- ['healer',0,76,8,0,140,'attack_healer_reliquary'],['healer',1,73,13,0,100,'blessing_healer_reliquary']
+ ['healer',0,76,8,1,183,'attack_healer_reliquary'],['healer',1,73,13,0,100,'blessing_healer_reliquary']
 ];
 const classWeapons={sword:0,brawler:2,gunner:114,rogue:12,cyborg:15,strategist:123,healer:32};
 for(const controller of [true,false])test('all fourteen accepted skills reach the Luffy draw with their real class/index using '+(controller?'the class clock':'the fallback clock'),()=>{

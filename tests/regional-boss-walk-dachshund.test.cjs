@@ -62,7 +62,8 @@ test('Dachshund replacement loads through the actual renderer and retains the lo
       for (let t=0;t<28;t++) {
         assert.equal(draw(c,dogId,300,300,{action,direction:d,scale:74/48,time:t/24,progress:action==='attack'?4/9:null,hitRatio:action==='attack'?4/9:null}),true);
         const result=draws.at(-1);
-        assert.ok(result[0].name.endsWith(`-${d}.png`));
+        const suffix = action==='attack' && d==='north' ? '-north-rev2.png' : `-${d}.png`;
+        assert.ok(result[0].name.endsWith(suffix),result[0].name);
         if (action==='attack') assert.equal(result[1],19*192,'hit uses the authored contact pose');
       }
     }

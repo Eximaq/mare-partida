@@ -14,7 +14,7 @@ assert.ok(def.includes("spriteSheet:'assets/ui/items-pixellab/ame-no-habakiri-an
 assert.ok(def.includes("frameWidth:64,frameHeight:64,columns:4,rows:4,frames:16,duration:.5,className:'ame-habakiri-slot-animation'"),'16 64px frames use the 0.5 second slot timeline');
 assert.match(game,/function invSymbol\(entry\)\{[^\n]*itemIcon\(entry.kind==='gear'\?entry.item.def:[^,]+,entry.name,true\)/,'the backpack requests animated slot icons for gear');
 assert.ok(game.includes('item?itemIcon(item.def,itemBase(item).name,true)'),'equipped slots request animated slot icons');
-assert.ok(game.includes('if(def?.icon_path)return'),'non-slot views retain the static icon');
+require('./helpers/approved-weapon-icon.cjs')('Meito: Ame no Habakiri');
 
 const css=fs.readFileSync(path.join(root,'inventory-compact.css'),'utf8');
 assert.ok(css.includes('background-size:var(--slot-sprite-size)'),'sprite sheet uses the item slot renderer');

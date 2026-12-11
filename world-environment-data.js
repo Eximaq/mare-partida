@@ -21,7 +21,7 @@
     dungeon:define('dungeon',{outdoor:false,daylight:.75,night:.75,cycle:0,cloud:0,rain:0,wind:0,sun:0}),
     unknown:define('unknown',{outdoor:false,daylight:1,night:1,cycle:0,cloud:0,rain:0,wind:0,sun:0})
   };
-  const names={lobby:'port',hunt:'forest',dawn:'village',beach:'village',conchas:'port',swamp:'port',orange:'port','orange-town':'port',rare:'forest','animais-raros':'forest',syrup:'forest',baratie:'coast',arlong:'coast',loguetown:'stormPort',alabasta:'desert','alabasta-desert':'desert',embers:'ruins','impel-down':'prison','quest-dungeons':'dungeon','arena-espadachins':'arena','dressrosa-colosseum':'arena','kingdom-war-bastion':'coast','good-valley':'coast'};
+  const names={lobby:'port',hunt:'forest',dawn:'village',beach:'village',conchas:'port',swamp:'port',orange:'port','orange-town':'port',rare:'forest','animais-raros':'forest',syrup:'forest',baratie:'coast',arlong:'coast',loguetown:'stormPort',alabasta:'desert','alabasta-desert':'desert',embers:'ruins','impel-down':'prison','quest-dungeons':'dungeon','santuario-poneglyphs':'dungeon','arena-espadachins':'arena','dressrosa-colosseum':'arena','kingdom-war-bastion':'coast','good-valley':'coast'};
   function profile(id){
     id=typeof id==='string'?id:'';
     if(names[id])return profiles[names[id]];

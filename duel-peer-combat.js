@@ -8,6 +8,7 @@
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  const selfKinds=new Set(['folegoFerro','blindagemAtiva','mareRestauradora','bencaoFarol']);
  const casterKinds=new Set(['dancaAdagas','protocoloProvocacao']);
+ const areaKinds=new Set(['arcoHorizonte','dancaAdagas','rajadaEstilhacos','tempestadeCorrentes']);
  function create(){
   const peers=new Map();
   const key=peer=>String(peer.id)+':'+String(peer.instanceId??peer.world?.mapId??'');
@@ -17,7 +18,7 @@
    const identity=key(peer);let state=peers.get(identity);
    if(!state){
     for(const [id,s] of peers)if(s.id===peer.id)peers.delete(id);
-    state={id:peer.id,received:-Infinity,lastTime:-Infinity,seen:new Map(),shots:new Map(),impacts:new Map(),projectileKeys:new Map(),effects:new Map()};
+    state={id:peer.id,received:-Infinity,lastTime:-Infinity,seen:new Map(),shots:new Map(),impacts:new Map(),projectileKeys:new Map(),effects:new Map(),freeAreas:new Map()};
     peers.set(identity,state);while(peers.size>4)peers.delete(peers.keys().next().value);
    }
    if(received<state.received)return;state.received=received;
@@ -41,12 +42,14 @@
     }
     const skill=Number.isInteger(e.skillIndex)?V.data.classSkills[peer.classId]?.[e.skillIndex]:null;
     const self=e.type==='skillEffect'&&e.id===peer.id&&e.source==='class'&&selfKinds.has(skill);
-    const kind=self?skill:e.type==='damage'&&e.amount>0&&e.source==='class'?skill:
+    const freeArea=e.type==='skillEffect'&&e.id===peer.id&&e.source==='class'&&e.skillIndex===1&&areaKinds.has(skill)&&point(e)&&Number.isInteger(e.attackSeq);
+    if(freeArea)state.freeAreas.set(e.attackSeq,e.at);
+    const kind=self||freeArea?skill:e.type==='damage'&&e.amount>0&&e.source==='class'&&!state.freeAreas.has(e.attackSeq)?skill:
      e.type==='damage'&&e.amount>0&&e.source==='basic'&&!peer.zoanTransformed?V.data.classHits[peer.classId]:null;
     if(kind&&V.data.effects[kind]&&!V.data.effects[kind].flightOnly&&!V.data.flightEnds[kind]&&
      (self||!correlation||!state.projectileKeys.has(correlation))){
-     const effectKey=(self||casterKinds.has(kind))&&Number.isInteger(e.attackSeq)?'cast:'+e.attackSeq+':'+kind:'hit:'+e.seq;
-     if(!state.effects.has(effectKey))state.effects.set(effectKey,{seq:e.seq,at:e.at,id:e.id,attackSeq:e.attackSeq,kind,self:self||casterKinds.has(kind),correlation,started:null});
+     const effectKey=(self||freeArea||casterKinds.has(kind))&&Number.isInteger(e.attackSeq)?'cast:'+e.attackSeq+':'+kind:'hit:'+e.seq;
+     if(!state.effects.has(effectKey))state.effects.set(effectKey,{seq:e.seq,at:e.at,id:e.id,attackSeq:e.attackSeq,kind,self:self||!!freeArea||casterKinds.has(kind),origin:freeArea?point(e):null,correlation,started:null});
      warming.add(kind);
     }
    }
@@ -68,6 +71,8 @@
    for(const [id,e] of state.effects)if(e.at<epoch-12000||e.correlation&&state.projectileKeys.has(e.correlation))state.effects.delete(id);
    while(state.shots.size>32)state.shots.delete(state.shots.keys().next().value);
    while(state.effects.size>32)state.effects.delete(state.effects.keys().next().value);
+   for(const [id,at] of state.freeAreas)if(at<epoch-12000)state.freeAreas.delete(id);
+   while(state.freeAreas.size>32)state.freeAreas.delete(state.freeAreas.keys().next().value);
    while(state.seen.size>128)state.seen.delete(state.seen.keys().next().value);
    while(state.impacts.size>64)state.impacts.delete(state.impacts.keys().next().value);
    while(state.projectileKeys.size>64)state.projectileKeys.delete(state.projectileKeys.keys().next().value);
@@ -125,7 +130,7 @@
    const now=state.lastTime=Math.max(state.lastTime,serverNow),result=[];
    for(const [id,e] of state.effects){
     if(now<e.at)continue;
-    const actor=e.self?peer:typeof targetLookup==='function'?targetLookup(e.id):targetLookup?.get?.(e.id);
+    const actor=e.origin?{...peer,...e.origin}:e.self?peer:typeof targetLookup==='function'?targetLookup(e.id):targetLookup?.get?.(e.id);
     if(!actor||e.self&&peer.hp<=0)continue;
     const effect=V.data.effects[e.kind],start=V.impactStart(e.kind),rate=effect.playbackRate??V.data.impactPlaybackRate;
     const clipMs=V.duration(e.kind,start),lifeMs=(effect.activeSeconds?effect.activeSeconds*1000+V.duration(e.kind,effect.loopFrames):clipMs/rate)+(effect.impactTailMs??83);

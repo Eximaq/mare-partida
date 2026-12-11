@@ -9,6 +9,14 @@ const catalog = require('../item-catalog.js').create({
   hakiProgression: require('../haki-progression.js'),
 });
 const approved = key => `assets/ui/items-approved/${key}.png`;
+const regionalIcons = Object.fromEntries([
+  'poneglyph-aurora','poneglyph-pluton','poneglyph-poseidon',
+  'poneglyph-justica-silenciada','poneglyph-almas-perdidas',
+  'poneglyph-correntes-partidas','poneglyph-vontade-herdada',
+  'material-capsula-haki-ruivo','material-insignia-okama-kenpo',
+  'material-fragmento-tambor-divino','material-nucleo-energia-ciborgue',
+  'material-essencia-alma-errante','material-nucleo-magnetico','material-pena-fenix',
+].map((name, index) => [262 + index, `assets/ui/regional-relics/${name}.webp`]));
 const visualIcons = {
   187:'assets/skins/visual-completo/zoro/icon-96.png',
   246:'assets/skins/visual-completo/luffy/icon.png',
@@ -39,12 +47,12 @@ test('every non-cosmetic catalog item resolves to its own approved icon without 
       return [];
     }
     const path = art.path(index, def);
-    assert.equal(path, approved(`item-${index}`), `${index}: ${def.name}`);
+    assert.equal(path, regionalIcons[index] || approved(`item-${index}`), `${index}: ${def.name}`);
     assert.equal(art.path({def: index, id: 'saved-instance'}), path);
     return [path];
   });
-  assert.equal(paths.length, 259);
-  assert.equal(new Set(paths).size, 259);
+  assert.equal(paths.length, 273);
+  assert.equal(new Set(paths).size, 273);
   assert.equal(JSON.stringify(catalog.items), before);
 });
 
@@ -98,7 +106,7 @@ test('the actual game renderer uses the same approved art in every panel, includ
     context.currentPanel=panel;
     for (const index of [...catalog.items.keys(),...Object.keys(virtual)]) {
       const markup=context.renderItem(index,'Item',true);
-      const expected=visualIcons[index]||approved(virtual[index]||'item-'+index);
+      const expected=visualIcons[index]||regionalIcons[index]||approved(virtual[index]||'item-'+index);
       assert.equal(markup.match(/\bsrc="([^"]+)"/)?.[1],expected,`${panel}/${index}`);
       assert.ok(!markup.includes('slot-item-animation'),`${panel}/${index}`);
     }
