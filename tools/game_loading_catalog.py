@@ -3,8 +3,9 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
+from runtime_image_delivery import load_runtime_images, retired_runtime_sources
 
-TYPES = {'.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg',
+TYPES = {'.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg',
          '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.gif': 'image/gif',
          '.json': 'application/json', '.zip': 'application/zip', '.js': 'text/javascript',
          '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
@@ -29,9 +30,10 @@ PAGES_EXTERNAL_ROOTS = (
 PAGES_ON_DEMAND_ROOTS = ('assets/ui/pvp-results/',)
 PAGES_ON_DEMAND_FILES = tuple(PAGES_ON_DEMAND_ROOTS[0] + name for name in (
     'victory.gif', 'victory.png', 'defeat.gif', 'defeat.png',
+    'victory.webp', 'defeat.webp',
 ))
 PAGES_BUDGET = 950_000_000  # Leave room below the 1 GB limit for tar headers.
-EXTERNAL_TYPES = ('.png', '.webp', '.jpg', '.jpeg', '.gif', '.zip')
+EXTERNAL_TYPES = ('.png', '.webp', '.avif', '.jpg', '.jpeg', '.gif', '.zip')
 
 
 def external_asset(path, roots):
@@ -44,6 +46,11 @@ def external_asset(path, roots):
 
 def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, external_roots=()):
     units, files, batch = [], {}, bytearray()
+    runtime_images = load_runtime_images(root)
+    retired = retired_runtime_sources(runtime_images)
+    # A failed preferred download must not also take its fallback out of service.
+    independent_images = {entry[path] for entry in runtime_images if 'preferred' in entry
+                          for path in ('runtime', 'preferred')}
     pack_dir = root / 'loading-packs'
     pack_dir.mkdir(exist_ok=True)
     # Both builds retain the original files. Reserve Pages headroom for the
@@ -65,7 +72,8 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     # Arena and league-only frames stay available by URL, outside the first
     # installation payload. Apply after extra_files in every build variant.
     coliseu_on_demand = ('assets/dressrosa-colosseum/', 'assets/ui/coliseu/', 'assets/ui/pvp-results/')
-    paths = [f for f in paths if not f.relative_to(root).as_posix().startswith(coliseu_on_demand)]
+    paths = [f for f in paths if f.relative_to(root).as_posix() not in retired and
+             not f.relative_to(root).as_posix().startswith(coliseu_on_demand)]
     # Spend the small-file budget on the smallest files first to avoid thousands
     # of HTTP requests without duplicating large archives in the Pages export.
     small = set()
@@ -75,7 +83,7 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
         # icon or a packed atlas must not pull cold legacy creature sheets into
         # its transfer simply because both files are small.
         if relative.startswith(('assets/world-living/', 'assets/ui/items-approved/',
-                                'assets/sprites-combat-v2/')) or external_asset(relative, external_roots):
+                                'assets/sprites-combat-v2/')) or relative in independent_images or external_asset(relative, external_roots):
             continue
         size = f.stat().st_size
         if size > 48 * 1024 or size > budget:
@@ -103,7 +111,19 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
         if entry[0] is None:
             entry[0] = len(units)
             units.append([path, entry[2], entry.pop()])
-    return {'units': units, 'files': files, 'patches': {}}
+    fallbacks = {}
+    for entry in runtime_images:
+        runtime = entry['runtime']
+        if runtime not in files:
+            continue  # Renderer fixtures and result art remain outside installation.
+        if entry.get('alias'):
+            files[entry['source']] = files[runtime].copy()
+        if entry.get('preferred') in files:
+            fallbacks[entry['preferred']] = runtime
+    manifest = {'units': units, 'files': files, 'patches': {}}
+    if fallbacks:
+        manifest['imageFallbacks'] = fallbacks
+    return manifest
 
 
 def split_pages_assets(root, manifest, revision):

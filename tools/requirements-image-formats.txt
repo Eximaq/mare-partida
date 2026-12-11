@@ -1,0 +1,2 @@
+# Encoder versions used for the audited runtime derivatives.
+Pillow==13.0.0

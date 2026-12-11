@@ -192,6 +192,9 @@
 #app #panelOverlay.voyage-hd-mode .voyage-region-icon[data-icon=alabasta]{background-position:-38px 0}
 #app #panelOverlay.voyage-hd-mode .voyage-region-icon[data-icon=skypiea]{background-position:-76px 0}
 #app #panelOverlay.voyage-hd-mode [data-region=skypiea] .voyage-map{background:url('assets/skypiea/celestial-island/scene-4k.webp') center/cover no-repeat}
+@supports(background-image:image-set(url('') type('image/avif'),url('') type('image/webp'))){
+ #app #panelOverlay.voyage-hd-mode [data-region=skypiea] .voyage-map{background-image:image-set(url('assets/skypiea/celestial-island/scene-4k.avif') type('image/avif'),url('assets/skypiea/celestial-island/scene-4k.webp') type('image/webp'))}
+}
 @media(max-width:700px){#app #panelOverlay.voyage-hd-mode .voyage-region-icon{width:26px;height:26px;background-size:78px 26px}#app #panelOverlay.voyage-hd-mode .voyage-region-icon[data-icon=alabasta]{background-position:-26px 0}#app #panelOverlay.voyage-hd-mode .voyage-region-icon[data-icon=skypiea]{background-position:-52px 0}}
 
 #app #panelOverlay.voyage-hd-mode .voyage-map{display:block;container-type:size}

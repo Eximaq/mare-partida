@@ -151,7 +151,7 @@
         <div class="forge2-refinement">
           <strong>+${item.plus} → ${max?'Máximo':`+${item.plus+1}`}</strong>${upgradePreview}
           <div class="forge-anvil-stage" aria-hidden="true">
-            <img class="forge-bench-art" src="assets/ui/forge-reference/forge-bench.png" alt="" draggable="false">
+            <img class="forge-bench-art" src="assets/ui/forge-reference/forge-bench.webp" alt="" draggable="false">
             <div class="forge-fire forge-fire-coals"></div>
             <div class="forge-bench-item">${icon(item.def,'')}</div>
             <div class="forge-embers">

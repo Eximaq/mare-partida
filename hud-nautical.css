@@ -313,7 +313,7 @@
 }
 #app.hud-nautical #floatingChat .chat-compose input::placeholder {color:#bfcece; opacity:1}
 #app.hud-nautical #floatingChat .chat-compose button {
-  background:url('assets/ui/port-chat/send.png') center / 38px auto no-repeat;
+  background:url('assets/ui/port-chat/send.webp') center / 38px auto no-repeat;
 }
 @media (hover:hover) {
   #app.hud-nautical #floatingChat button:hover {filter:brightness(1.16)}
@@ -331,7 +331,7 @@ body.scene-lobby #app.hud-nautical :is(.world-command,.journey-controls) {displa
 }
 #app.hud-nautical #journeyHud .journey-heading:is(:hover,:focus-visible,[aria-expanded=true]) {background-image:url('assets/ui/hud-expedition/plaque-lit.png')}
 #app.hud-nautical #journeyHud .journey-heading::before,
-#app.hud-nautical #expeditionWindowTitle::before {content:''; flex:none; width:20px; height:24px; background:url('assets/ui/hud-expedition/contract.png') center/contain no-repeat}
+#app.hud-nautical #expeditionWindowTitle::before {content:''; flex:none; width:20px; height:24px; background:url('assets/ui/hud-expedition/contract.webp') center/contain no-repeat}
 #app.hud-nautical #journeyHud .journey-heading>span:first-child {font:inherit}
 #app.hud-nautical #journeyHud .journey-chevron {padding:2px 4px; border:1px solid #ad8f59; border-radius:3px; font:600 12px/1 var(--hud-body); color:#eddbac}
 #app.hud-nautical #journeyHud .journey-reward {color:var(--brass-400); font-size:12px}

@@ -7,7 +7,7 @@
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const describe=value=>(root.MareTooltips||(typeof module!=='undefined'?require('./game-tooltips.js'):null))?.describe(value)??value;
   const types=Object.freeze({all:'Todas',paramecia:'Paramecia',zoan:'Zoan',logia:'Logia'});
-  const typeIcons={all:'assets/ui/character-menu/akuma.png'};
+  const typeIcons={all:'assets/ui/character-menu/akuma.webp'};
   const typeGlyph=id=>id==='all'?'<img src="'+typeIcons.all+'" alt="">':'<span class="comp-type-glyph comp-type-'+id+'" aria-hidden="true"></span>';
   const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
   const createState=()=>({type:'all',rank:'all',rarity:'all',query:'',sort:'rank',selected:null,info:false});

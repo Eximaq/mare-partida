@@ -2,7 +2,7 @@
 #app #panelOverlay.compendium-hd-mode{padding:8px;--comp-title:'Inventory Alegreya SC',Georgia,serif;--comp-body:'Alegreya Sans','Segoe UI',sans-serif}
 #app #panelOverlay.compendium-hd-mode>.dialog{display:flex;flex-direction:column;width:min(1840px,calc(100vw - 16px));height:calc(100dvh - 16px);max-width:none;max-height:none;border:20px solid transparent;border-image:var(--rpg-hd-panel) 105 / 30px / 0 stretch;border-radius:0;background:var(--rpg-hd-wood) center/512px 256px;overflow:hidden;box-shadow:0 15px 60px #000a}
 #app #panelOverlay.compendium-hd-mode .dialog-header{display:flex;align-items:center;gap:16px;position:relative;min-height:154px;flex:none;padding:15px 22px 17px 99px;border:0;border-bottom:1px solid #b48d48;background:linear-gradient(90deg,#0a080700 30%,#0a080700),url('assets/ui/compendium-hd/header.png') right center/auto 256px no-repeat,var(--rpg-hd-wood) center/512px 256px}
-#app #panelOverlay.compendium-hd-mode .dialog-header:before{content:'';position:absolute;left:12px;top:30px;width:75px;height:80px;background:url('assets/ui/character-menu/akuma.png') center/contain no-repeat}
+#app #panelOverlay.compendium-hd-mode .dialog-header:before{content:'';position:absolute;left:12px;top:30px;width:75px;height:80px;background:url('assets/ui/character-menu/akuma.webp') center/contain no-repeat}
 #app #panelOverlay.compendium-hd-mode .dialog-header>div:first-child{flex:1;min-width:0;text-shadow:0 2px 4px #000,1px 0 3px #000}
 #app #panelOverlay.compendium-hd-mode .dialog-header small{font:700 14px/1.1 var(--comp-body);color:#e7bd70;letter-spacing:.7px}
 #app #panelOverlay.compendium-hd-mode #dialogTitle{font:700 clamp(30px,2.7vw,46px)/1.1 var(--comp-title);text-transform:uppercase;margin:2px 0 4px;color:#ffe3ab}

@@ -368,8 +368,8 @@ class PvpPagesTest(unittest.TestCase):
         self.repo = Path(self.temporary.name)
         self.prefix = 'assets/ui/pvp-results/'
         self.images = {self.prefix + name: bytes([index + 1]) * 65536
-                       for index, name in enumerate(('victory.gif', 'victory.png',
-                                                     'defeat.gif', 'defeat.png'))}
+                       for index, name in enumerate(('victory.gif', 'victory.webp',
+                                                     'defeat.gif', 'defeat.webp'))}
         self.retained = {self.prefix + 'manifest.json': b'{"source":"original-art"}',
                          self.prefix + 'extra.png': b'keep-unregistered-images-local',
                          'assets/ui/loading/common.png': b'common' * 100}
@@ -436,7 +436,7 @@ class PvpPagesTest(unittest.TestCase):
         self.assertNotIn('data-pvp-result-assets', (site / 'index.html').read_text())
 
     def test_untracked_result_art_cannot_be_published_at_an_absent_remote_url(self):
-        name = self.prefix + 'defeat.png'
+        name = self.prefix + 'defeat.webp'
         subprocess.run(['git', 'rm', '--cached', '--quiet', name], cwd=self.repo, check=True)
         revision = self.commit('Leave one result image untracked')
         site = self.site('untracked')

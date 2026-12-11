@@ -8,6 +8,7 @@ import argparse
 import subprocess
 from build_portal import version_portal_assets
 from player_v6_release import MODULES as PLAYER_V6_MODULES, verify_release
+from runtime_image_delivery import load_runtime_images, retired_runtime_sources, publish_runtime_images
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--include-reviews", action="store_true", help="Also export optional boss previews and generation references")
@@ -27,6 +28,8 @@ if args.renderer_fixture and args.static_demo:
     parser.error('The public Pages demo requires the complete installation catalog.')
 include_reviews = args.include_reviews
 ROOT = Path(__file__).resolve().parent.parent
+runtime_images = load_runtime_images(ROOT, verify_sources=True)
+retired_runtime_inputs = retired_runtime_sources(runtime_images)
 player_v6_release = verify_release(ROOT)
 OUT = ROOT / 'dist'
 if OUT.exists():
@@ -129,7 +132,8 @@ def version_asset(match):
         digest = hashlib.sha256(source.read_bytes())
         if relative == 'pvp-result.js':
             for image in sorted((ROOT / 'assets/ui/pvp-results').glob('*')):
-                if image.suffix in ('.gif', '.png'):
+                if (image.suffix in ('.gif', '.png', '.webp', '.avif') and
+                        image.relative_to(ROOT).as_posix() not in retired_runtime_inputs):
                     digest.update(image.name.encode() + b'\0' + image.read_bytes())
         if relative == 'sprite-combat-v2.js':
             digest.update((ROOT / 'sprite-combat-v2-data.js').read_bytes())
@@ -145,8 +149,10 @@ def version_asset(match):
             # The on-demand loader forwards its version to lazy modules and art.
             for name in ['world-ambient-motion.js', *dressrosa_colosseum_modules[1:]]:
                 digest.update(name.encode() + b'\0' + (ROOT / name).read_bytes())
-            for image in sorted((ROOT / dressrosa_colosseum_assets).rglob('*.png')):
-                digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
+            for image in sorted((ROOT / dressrosa_colosseum_assets).rglob('*')):
+                if (image.suffix in ('.png', '.webp', '.avif') and
+                        image.relative_to(ROOT).as_posix() not in retired_runtime_inputs):
+                    digest.update(image.relative_to(ROOT).as_posix().encode() + b'\0' + image.read_bytes())
         asset_versions[relative] = digest.hexdigest()[:16]
     version = asset_versions[relative]
     return f'{match.group(1)}{relative}?v={version}{match.group(3)}'
@@ -194,10 +200,11 @@ for folder in ['assets', 'icones_menu_pirata']:
     # Cocox now draws from the directional V2 sheets. The import inputs remain in source.
     retired_monster_inputs = {f'assets/rare-animals/cocox/{pose}.png' for pose in ('idle', 'run', 'attack')}
     def ignore_generation_inputs(directory, names):
-        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs | retired_item_inputs | retired_ui_icon_inputs
+        excluded = generation_inputs | retired_player_paths | retired_loading_paths | retired_monster_inputs | retired_item_inputs | retired_ui_icon_inputs | retired_runtime_inputs
         return [name for name in names if (Path(directory)/name).relative_to(ROOT).as_posix() in excluded]
-    ignored = None if include_reviews or folder != 'assets' else ignore_generation_inputs
+    ignored = None if include_reviews else ignore_generation_inputs
     shutil.copytree(ROOT/folder, OUT/folder, ignore=ignored)
+publish_runtime_images(ROOT, OUT, runtime_images)
 # Apenas artes dos atlas realmente referenciadas no runtime.
 art_paths = [
     'prototypes/maps/rare/assets/rare-fauna-v1.png',

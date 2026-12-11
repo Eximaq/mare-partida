@@ -12,7 +12,7 @@
     const n=regions.findIndex(([idx])=>W.islands[idx].id===id);
     if(n<0)return '';
     const [x,y,r,b]=coastBoxes[n];
-    return '<span class="war-coast" aria-hidden="true" style="left:'+x/1536*100+'%;top:'+y/1024*100+'%;width:'+(r-x)/1536*100+'%;height:'+(b-y)/1024*100+'%;--coast:url(assets/ui/war-v4/coast-'+n+'.png)"></span>';
+    return '<span class="war-coast" aria-hidden="true" style="left:'+x/1536*100+'%;top:'+y/1024*100+'%;width:'+(r-x)/1536*100+'%;height:'+(b-y)/1024*100+'%;--coast:url(assets/ui/war-v4/coast-'+n+'.webp)"></span>';
   }
   const shortNames={conomi:'Arlong Park','rare-animals':'Ilha dos Animais Raros'};
   const perkNames={defense:'defesa',hp:'vida máx.',drop:'mult. drop',attack:'ataque',energy:'energia máx.',combatXp:'XP de combate',skillDamage:'dano de habilidades'};

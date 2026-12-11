@@ -8,7 +8,7 @@
     body.innerHTML=`<div class="utilities-shell">
       <div class="utilities-services" role="group" aria-label="Serviços disponíveis">
         <button type="button" class="utilities-service" data-utility-open="forge">
-          <span class="utilities-service-art"><img class="utilities-strip" src="assets/ui/nav-menu/forge.png" width="52" height="52" alt="" draggable="false"></span>
+          <span class="utilities-service-art"><img class="utilities-strip" src="assets/ui/nav-menu/forge.webp" width="52" height="52" alt="" draggable="false"></span>
           <span class="utilities-service-copy"><strong>Forja das Correntes</strong><span>Aprimore, repare e personalize equipamentos.</span><small>Shimotsuki Kozaburo</small></span>
         </button>
         <button type="button" class="utilities-service" data-utility-open="shop">

@@ -33,7 +33,7 @@ with sync_playwright() as p:
     for rarity in RARITIES:
         slot=page.locator(f'.op-item.rarity-{rarity}')
         style=slot.evaluate('(el)=>getComputedStyle(el)')
-        assert f'/assets/ui/inventory-slots/{rarity}.png' in style['backgroundImage'],rarity
+        assert f'/assets/ui/inventory-slots/{rarity}.webp' in style['backgroundImage'],rarity
         assert style['backgroundSize']=='contain',rarity
         assert style['backgroundOrigin']=='border-box',rarity
         assert slot.locator('.op-item-icon .item-icon').count()==1,rarity

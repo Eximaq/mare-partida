@@ -3,7 +3,7 @@
   'use strict';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tabs = {friends:'Amigos',messages:'Mensagens',mail:'Correio',trade:'Trocas'};
-  const icons = {friends:'assets/ui/social/party.webp',messages:'assets/ui/port-chat/send.png',mail:'assets/ui/hud-expedition/contract.png',trade:'assets/ui/interface-icons/equipment.svg'};
+  const icons = {friends:'assets/ui/social/party.webp',messages:'assets/ui/port-chat/send.webp',mail:'assets/ui/hud-expedition/contract.webp',trade:'assets/ui/interface-icons/equipment.svg'};
   const badgeKey = {friends:'friendRequests',mail:'pending',trade:'tradeInvites'};
   const reasons = {
     social_unavailable:'O servidor ainda não disponibiliza o Social.', social_contact_blocked:'Contato bloqueado.',
