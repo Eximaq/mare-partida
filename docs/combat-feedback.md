@@ -9,16 +9,45 @@ requests. `game.js` and the Coliseu renderer share this implementation.
 
 Supported types are `normal`, `critical`, `incoming`, `heal`, `energy`, `dodge`,
 `miss`, `block`, `shield` and `status`. Numbers are real Canvas text using the
-local `Kaizoku Inter` font, a short dark contour and geometric Canvas ornaments.
+local `Kaizoku Inter` font, a short dark contour and curved Canvas ink marks.
 Damage uses a minus sign, recovery a plus sign. Critical incoming damage retains
 the incoming color and uses the larger critical ornament. Positive fractions
 below one keep up to two decimal places; amounts below 0.01 display `<0,01`.
 
 `enqueue` keeps at most three vertical slots per target and 48 labels globally.
 Overflow of the same numeric kind is summed. Other VFX remain in their existing
-array. Reduced motion disables label drift. Text measurements use one bounded
-cache entry per live effect; `maxWidth` includes the contour. The renderer accepts
+array. Reduced motion disables drift, scale changes, symbol rotation and transient
+accents; the new shapes stay visible and the final opacity fade remains. Text
+measurements use one bounded cache entry per live effect; `maxWidth` includes
+the contour and the full entrance animation. The renderer accepts
 an inverse scene scale so font size and slot spacing stay consistent on screen.
+
+## Motion and ink treatment
+
+The combat-only refinement uses manga-like brush shapes instead of square badges:
+curved cuts for damage (mirrored for incoming), an irregular impact for criticals,
+wind curls for dodge, a rounded cross for healing and a curved energy spark.
+Parry has its own deflection mark; shield keeps a rounded protective outline.
+Every symbol has a dark ink contour for contrast against bright arena floors.
+
+Numbers enter with a small scale anticipation, impact and settle in 170–200 ms.
+Criticals range from 0.86 to at most 1.045 scale; continuous regeneration is quieter
+(0.96 to 1.01) and has no transient accents. Numbers never rotate or shake.
+At most two small accent strokes fade within 280–360 ms, confined to the symbol's
+18 px slot (20 px for criticals). There are no persistent halos, emitted particles,
+image downloads, textures, blurs, timers or additional animation loops.
+
+Position, scale and accents depend only on `life / max`, so pausing, replay seeking
+and changing playback speed preserve the exact frame. Horizontal centers remain
+fixed. The width budget reserves the entrance scale before measuring text; bounds
+returned by `draw` cover the entire animated label. Existing 38 px vertical slots,
+three labels per target, 48 global labels and aggregation rules stay unchanged.
+
+`tests/combat-feedback-motion.test.cjs` checks the visible short pop, actual pixel
+bounds at narrow widths and several scales, still reduced-motion frames,
+deterministic replay, queue limits and the real Coliseu renderer at 320 px with
+both device pixel ratios. The authority and recovery tests remain separate from
+this presentation-only tuning.
 
 ## Confirmed resource receipts
 

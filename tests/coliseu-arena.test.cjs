@@ -6,6 +6,16 @@ const path = require('node:path');
 const file = path.join(__dirname, '../coliseu-arena.js');
 const V = fs.existsSync(file) ? require(file) : {};
 const textCenter=(ctx,x,width)=>['left','start'].includes(ctx.textAlign)?x+width/2:['right','end'].includes(ctx.textAlign)?x-width/2:x;
+function screenTextBox(ctx,text,x,y,maxWidth=Infinity){
+  const width=Math.min(ctx.measureText(text).width,maxWidth),height=Number(ctx.font.match(/([\d.]+)px/)[1]);
+  const center=textCenter(ctx,x,width),matrix=ctx.getTransform();
+  // Canvas text coordinates are local; camera and entry animation both transform them.
+  const points=[[center-width/2,y-height],[center+width/2,y-height],[center-width/2,y],[center+width/2,y]]
+    .map(([px,py])=>({x:matrix.a*px+matrix.c*py+matrix.e,y:matrix.b*px+matrix.d*py+matrix.f}));
+  const left=Math.min(...points.map(point=>point.x)),right=Math.max(...points.map(point=>point.x));
+  const top=Math.min(...points.map(point=>point.y)),bottom=Math.max(...points.map(point=>point.y));
+  return {text,x:(left+right)/2,y:bottom,left,right,width:right-left,height:bottom-top};
+}
 
 function replay() {
   return {id:'duel-1',mapId:'dressrosa-colosseum',durationMs:1000,challengerId:'a',winnerId:'a',result:'win',pointDelta:10,
@@ -175,7 +185,7 @@ test('confirmed fruit visual events receive the replay age and facing through th
 
 test('simultaneous damage labels remain separate when the two fighters meet in melee',async()=>{
   const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
-  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−')){const width=Math.min(ctx.measureText(text).width,rest[0]??Infinity);labels.push({x:textCenter(ctx,x,width),width});}stroke(text,x,y,...rest);};
+  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push(screenTextBox(ctx,text,x,y,rest[0]));stroke(text,x,y,...rest);};
   const battle=replay();battle.frames[1].actors[0].hero.x=1500;battle.frames[1].actors[1].hero.x=1520;
   battle.frames[1].events=[{type:'damage',actorId:'a',id:'b',amount:2000,atMs:500},
     {type:'damage',actorId:'b',id:'a',amount:1800,atMs:500}];
@@ -225,8 +235,7 @@ test('mobile replay feedback stays on screen for simultaneous damage, recovery a
   const ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
   ctx.strokeText=(text,x,y,...rest)=>{
     if(/^[−+]/.test(text)){
-      const t=ctx.getTransform(),localWidth=Math.min(ctx.measureText(text).width,rest[0]??Infinity),width=localWidth*t.a,center=textCenter(ctx,x,localWidth)*t.a+t.e;
-      labels.push({text,left:center-width/2,right:center+width/2,y:y*t.d+t.f});
+      labels.push(screenTextBox(ctx,text,x,y,rest[0]));
     }
     stroke(text,x,y,...rest);
   };
@@ -364,7 +373,7 @@ test('the recorded Zoan special uses the approved larger form and its facing whi
 
 test('several impacts on one opponent are stacked without hiding another damage number',async()=>{
   const h=controllerHarness(),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
-  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push({x,y});stroke(text,x,y,...rest);};
+  ctx.strokeText=(text,x,y,...rest)=>{if(text.startsWith('−'))labels.push(screenTextBox(ctx,text,x,y,rest[0]));stroke(text,x,y,...rest);};
   const battle=replay();battle.frames[1].events=[1,2,3].map(seq=>({seq,type:'damage',actorId:'a',targetId:'b',amount:100*seq,atMs:500}));
   const viewer=V.create(h.options);
   try{await viewer.load(battle);viewer.seek(500);
@@ -376,7 +385,7 @@ test('several impacts on one opponent are stacked without hiding another damage 
 test('stacked melee damage remains outside the fighters nameplates as it rises',async()=>{
   const h=controllerHarness({drawActor:null}),ctx=h.canvas.getContext('2d'),stroke=ctx.strokeText.bind(ctx),labels=[];
   ctx.strokeText=(text,x,y,...rest)=>{if(['Coruja','Aurora'].includes(text)||text.startsWith('−'))
-    {const width=Math.min(ctx.measureText(text).width,rest[0]??Infinity);labels.push({text,x:textCenter(ctx,x,width),y,width,height:Number(ctx.font.match(/([\d.]+)px/)[1])});}stroke(text,x,y,...rest);};
+    labels.push(screenTextBox(ctx,text,x,y,rest[0]));stroke(text,x,y,...rest);};
   const battle=replay();battle.frames[1].events=[1,2,3].map(seq=>({seq,type:'damage',actorId:'a',targetId:'b',amount:100*seq,atMs:500}));
   await withPresentation({MarePlayerVisual:{create:()=>({ready:Promise.resolve(),prepareVisual:async()=>true,drawPeer:()=>true})}},async()=>{
     const viewer=V.create(h.options);
