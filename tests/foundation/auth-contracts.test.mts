@@ -5,6 +5,8 @@ import { parseEnv } from "node:util";
 import {
   characterCreateSchema,
   loginSchema,
+  signupSchema,
+  resetSchema,
   controlSchema,
 } from "../../packages/shared/src/schemas/auth.js";
 import { Vault, equal } from "../../apps/game-server/src/auth/vault.js";
@@ -69,6 +71,22 @@ test("identity/economy overposting and unsafe character names cannot cross the o
     false,
   );
 });
+test("signup and reset accept eight characters with an uppercase letter and digit", () => {
+  const email = "captain@example.invalid";
+  for (const password of ["Abcdefg1", "ABCDEFG1", "Ábcdefg1"]) {
+    assert.equal(signupSchema.safeParse({ email, password }).success, true, password);
+    assert.equal(resetSchema.safeParse({ password }).success, true, password);
+  }
+  for (const password of ["Abcdef1", "abcdefgh1", "Abcdefghi", "A1" + "x".repeat(127)]) {
+    assert.equal(signupSchema.safeParse({ email, password }).success, false, password);
+    assert.equal(resetSchema.safeParse({ password }).success, false, password);
+  }
+  for (const password of ["Abcdefg1", "old password", "old1"]) {
+    assert.equal(loginSchema.safeParse({ email, password }).success, true, password);
+  }
+  assert.equal(loginSchema.safeParse({ email, password: "" }).success, false);
+});
+
 test("encrypted provider credentials are bound to their record and tampering fails closed", () => {
   assert.equal(equal("é", "a"), false);
   const vault = new Vault(Buffer.alloc(32, 7));
