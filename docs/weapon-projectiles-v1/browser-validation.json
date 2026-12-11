@@ -1,0 +1,2945 @@
+{
+  "kind": "real-chromium-weapon-and-extra-consumer-regression",
+  "generatedAt": "2026-12-11T11:52:50.452Z",
+  "authenticatedCombatVerified": false,
+  "gameplaySimulationVerified": false,
+  "deviceFpsVerified": false,
+  "independentOfRemake528": true,
+  "sourceSha256": {
+    "skill-remake-runtime.js": "8001ff84bfc1c18f94677361fdc7285372e09c81fbcbaf59e417f50a3f3f7f59",
+    "weapon-projectile-data.js": "b4d917e560329bc2faa17254c122f8e3f028e98fdb853ef87d26b6a6715c39c0",
+    "weapon-projectile-art.js": "f4c8ab21f1a3000264f015db3d1fab6ea8d8e77ae5ce836159f8a88eeb24cce8",
+    "extra-combat-vfx-data.js": "c8cba574e853493df21ba925c6364c135b497d700b0544e8e0f99a685e7e1330",
+    "extra-combat-vfx.js": "adc915d9ea926df69e9c4f84504dd59e98bf88231f00cff05e10ca58958c72cd",
+    "combat-vfx-data.js": "81d1c6082d7494e3326b8761d0262ec5362444b63564d271e0cfaf50d45ac5ac",
+    "combat-vfx.js": "81642565a8c258e7292da6596fdfb77300daa04e8aea102b962c47de5e8097a4",
+    "class-weapon-vfx.js": "a684f075647920eda01571ff6e091d08a69e1c7cc0a437b50213d80e494c3bb2",
+    "weekly-admirals.js": "d4caecdfc5045be640849d4503875e264ef59fe5e89acddd1908c5a54a4e8740",
+    "weekly-admiral-art.js": "3754804c894cef40e5c9ebad0570c8871fb0297b24646c84f52c3010fe525c1d",
+    "tests/fixtures/weapon-extra-vfx-browser.js": "9c3aa5bfbc49857962c498995c51138f579caffd81cd4a6842f309c3524919c9"
+  },
+  "viewports": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "initialImageRequests": 0,
+      "onDemand": {
+        "requestedStyles": [
+          "wind-shot"
+        ],
+        "repeatedFrames": 30,
+        "duplicateImageRequests": 0
+      },
+      "weapons": {
+        "failures": [],
+        "samples": [
+          {
+            "style": "wind-shot",
+            "frames": [
+              2249216648,
+              2922003879
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 175,
+                  "minY": 202,
+                  "maxX": 217,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 175,
+                  "maxX": 217,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 203,
+                  "maxX": 244,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 202,
+                  "maxX": 216,
+                  "maxY": 244
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "corsair-shot",
+            "frames": [
+              159239260,
+              518364656
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 176,
+                  "minY": 206,
+                  "maxX": 215,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 176,
+                  "maxX": 213,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 203,
+                  "maxX": 243,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 204,
+                  "maxX": 216,
+                  "maxY": 243
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "horizon-shot",
+            "frames": [
+              4159784841,
+              3607484391
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 177,
+                  "minY": 206,
+                  "maxX": 213,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 177,
+                  "maxX": 213,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 206,
+                  "maxX": 242,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 206,
+                  "maxX": 213,
+                  "maxY": 242
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "celestial-shot",
+            "frames": [
+              3165083839,
+              2799722247
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 179,
+                  "minY": 202,
+                  "maxX": 212,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 179,
+                  "maxX": 217,
+                  "maxY": 212
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 207,
+                  "minY": 203,
+                  "maxX": 240,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 207,
+                  "maxX": 216,
+                  "maxY": 240
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "iron-impact",
+            "frames": [
+              3074532008,
+              3872851400
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 74,
+                  "minY": 205,
+                  "maxX": 204,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 74,
+                  "maxX": 214,
+                  "maxY": 204
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 215,
+                  "minY": 205,
+                  "maxX": 345,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 215,
+                  "maxX": 214,
+                  "maxY": 345
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "pacifista-shot",
+            "frames": [
+              3615155767,
+              4081542873
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 75,
+                  "minY": 204,
+                  "maxX": 205,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 75,
+                  "maxX": 215,
+                  "maxY": 205
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 214,
+                  "minY": 205,
+                  "maxX": 344,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 214,
+                  "maxX": 214,
+                  "maxY": 344
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "hydraulic-impact",
+            "frames": [
+              1108995288,
+              3446511810
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 74,
+                  "minY": 205,
+                  "maxX": 204,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 74,
+                  "maxX": 214,
+                  "maxY": 204
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 215,
+                  "minY": 205,
+                  "maxX": 345,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 215,
+                  "maxX": 214,
+                  "maxY": 345
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "seraphim-shot",
+            "frames": [
+              174212432,
+              2370685312
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 74,
+                  "minY": 205,
+                  "maxX": 204,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 74,
+                  "maxX": 214,
+                  "maxY": 204
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 215,
+                  "minY": 205,
+                  "maxX": 345,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 215,
+                  "maxX": 214,
+                  "maxY": 345
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "monsoon-shot",
+            "frames": [
+              3131564269,
+              3241880868
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 191,
+                  "minY": 205,
+                  "maxX": 214,
+                  "maxY": 218
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 201,
+                  "minY": 191,
+                  "maxX": 214,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 201,
+                  "maxX": 228,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 205,
+                  "maxX": 218,
+                  "maxY": 228
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "thunder-shot",
+            "frames": [
+              3194253154,
+              1268344304
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 191,
+                  "minY": 202,
+                  "maxX": 217,
+                  "maxY": 220
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 199,
+                  "minY": 191,
+                  "maxX": 217,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 199,
+                  "maxX": 228,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 202,
+                  "maxX": 220,
+                  "maxY": 228
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "crimson-shot",
+            "frames": [
+              4007654148,
+              2901842248
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 187,
+                  "minY": 202,
+                  "maxX": 216,
+                  "maxY": 219
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 200,
+                  "minY": 187,
+                  "maxX": 217,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 200,
+                  "maxX": 232,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 203,
+                  "maxX": 219,
+                  "maxY": 232
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "calamity-shot",
+            "frames": [
+              706621979,
+              817087166
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 185,
+                  "minY": 199,
+                  "maxX": 215,
+                  "maxY": 221
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 198,
+                  "minY": 185,
+                  "maxX": 220,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 198,
+                  "maxX": 234,
+                  "maxY": 220
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 199,
+                  "minY": 204,
+                  "maxX": 221,
+                  "maxY": 234
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "drum-shot",
+            "frames": [
+              1346909429,
+              35788155
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 190,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 190,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 202,
+                  "maxX": 229,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 217,
+                  "maxY": 229
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "sakura-shot",
+            "frames": [
+              4146426133,
+              2330673336
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 189,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 189,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 204,
+                  "maxX": 230,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 215,
+                  "maxY": 230
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "tides-shot",
+            "frames": [
+              1272224817,
+              4030943126
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 189,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 218
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 201,
+                  "minY": 189,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 201,
+                  "maxX": 230,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 218,
+                  "maxY": 230
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "miracle-shot",
+            "frames": [
+              3135264671,
+              210029652
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 184,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 218
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 201,
+                  "minY": 184,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 201,
+                  "maxX": 235,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 218,
+                  "maxY": 235
+                }
+              }
+            ],
+            "statePreserved": true
+          }
+        ]
+      },
+      "extras": {
+        "failures": [],
+        "samples": [
+          {
+            "binding": "talent:meteor",
+            "label": "Cataclismo · meteoro",
+            "frames": [
+              3040257738,
+              3333758076
+            ],
+            "bounds": {
+              "minX": 177,
+              "minY": 120,
+              "maxX": 248,
+              "maxY": 275
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:lightning",
+            "label": "Cataclismo · relâmpago",
+            "frames": [
+              1267578935,
+              2833759682
+            ],
+            "bounds": {
+              "minX": 170,
+              "minY": 155,
+              "maxX": 253,
+              "maxY": 284
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:ice",
+            "label": "Cataclismo · gelo",
+            "frames": [
+              685689342,
+              728014422
+            ],
+            "bounds": {
+              "minX": 154,
+              "minY": 234,
+              "maxX": 266,
+              "maxY": 345
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:emp",
+            "label": "Pulso EMP",
+            "frames": [
+              589925536,
+              1064769621
+            ],
+            "bounds": {
+              "minX": 152,
+              "minY": 237,
+              "maxX": 270,
+              "maxY": 353
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:guardianAngel",
+            "label": "Anjo Guardião",
+            "frames": [
+              2293754149,
+              3111869303
+            ],
+            "bounds": {
+              "minX": 150,
+              "minY": 186,
+              "maxX": 270,
+              "maxY": 288
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:immortal",
+            "label": "Imortal",
+            "frames": [
+              1169543523,
+              666278561
+            ],
+            "bounds": {
+              "minX": 159,
+              "minY": 210,
+              "maxX": 249,
+              "maxY": 289
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:energyShield",
+            "label": "Escudo de Energia",
+            "frames": [
+              2076783133,
+              2093211187
+            ],
+            "bounds": {
+              "minX": 160,
+              "minY": 206,
+              "maxX": 259,
+              "maxY": 283
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:gravity",
+            "label": "Singularidade · campo",
+            "frames": [
+              3954828011,
+              957194917
+            ],
+            "bounds": {
+              "minX": 161,
+              "minY": 248,
+              "maxX": 258,
+              "maxY": 294
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:burnLine",
+            "label": "Canhão Orbital · fogo residual",
+            "frames": [
+              3332898660,
+              2898561667
+            ],
+            "bounds": {
+              "minX": 56,
+              "minY": 237,
+              "maxX": 355,
+              "maxY": 280
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "weekly:kizaru:light-flight",
+            "label": "Kizaru · chuva de luz",
+            "frames": [
+              1951371316,
+              3014857162
+            ],
+            "bounds": {
+              "minX": 145,
+              "minY": 63,
+              "maxX": 241,
+              "maxY": 221
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "weekly:kizaru:chain-light",
+            "label": "Kizaru · salto luminoso",
+            "frames": [
+              178446684,
+              3991526632
+            ],
+            "bounds": {
+              "minX": 87,
+              "minY": 228,
+              "maxX": 295,
+              "maxY": 234
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "weekly:aokiji:frozen-shell",
+            "label": "Aokiji · congelamento",
+            "frames": [
+              1940147232,
+              1213137928
+            ],
+            "bounds": {
+              "minX": 178,
+              "minY": 191,
+              "maxX": 241,
+              "maxY": 286
+            },
+            "statePreserved": true
+          }
+        ]
+      },
+      "budget": {
+        "failures": [],
+        "swaps": [
+          {
+            "style": "wind-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 26
+          },
+          {
+            "style": "corsair-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 27
+          },
+          {
+            "style": "horizon-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 28
+          },
+          {
+            "style": "celestial-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 29
+          },
+          {
+            "style": "iron-impact",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 30
+          },
+          {
+            "style": "pacifista-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 31
+          },
+          {
+            "style": "hydraulic-impact",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 32
+          },
+          {
+            "style": "seraphim-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 33
+          },
+          {
+            "style": "monsoon-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 34
+          },
+          {
+            "style": "thunder-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 35
+          },
+          {
+            "style": "crimson-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 36
+          },
+          {
+            "style": "calamity-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 37
+          },
+          {
+            "style": "drum-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 38
+          },
+          {
+            "style": "sakura-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 39
+          },
+          {
+            "style": "tides-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 40
+          },
+          {
+            "style": "miracle-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 41
+          }
+        ],
+        "final": {
+          "quality": "economico",
+          "proposedBudgets": true,
+          "maxDecodedBytes": 16777216,
+          "decodedBytes": 12584264,
+          "reservedBytes": 0,
+          "activeDecodes": 0,
+          "queued": 0,
+          "cachedImages": 2,
+          "failedImages": 0,
+          "clips": 27,
+          "bindings": 28,
+          "invalidClips": 0,
+          "draws": 5,
+          "misses": 0,
+          "evictions": 42,
+          "disposed": false,
+          "lighting": {
+            "submitted": 0,
+            "selected": 0,
+            "budget": 2,
+            "cachedTextures": 0,
+            "textureBuilds": 0,
+            "textureBytes": 0
+          }
+        }
+      },
+      "gallery": {
+        "horizontalOverflow": false,
+        "cards": 28
+      },
+      "imageRequests": [
+        "/assets/effects/weapon-projectiles-v1/wind-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/corsair-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/horizon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/celestial-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/iron-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/pacifista-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/hydraulic-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/seraphim-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/thunder-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/crimson-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/calamity-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/drum-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/sakura-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/tides-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/miracle-shot.webp",
+        "/assets/skills-remake-v4/weekly-magma-meteor-32-v2.webp",
+        "/assets/skills-remake-v4/chronicles-enel-el-thor-32.webp",
+        "/assets/skills-remake-v4/weekly-frost-32.webp",
+        "/assets/skills-remake-v4/class-protocolo-provocacao32.webp",
+        "/assets/skills-remake-v4/chronicles-marco-resurrection-flames-32.webp",
+        "/assets/skills-remake-v4/class-folego-ferro48.webp",
+        "/assets/skills-remake-v4/class-blindagem-ativa32.webp",
+        "/assets/skills-remake-v4/yami-blackhole48.webp",
+        "/assets/skills-remake-v4/mera-burn48.webp",
+        "/assets/effects/extra-combat-vfx-v1/kizaru-light-flight32.webp",
+        "/assets/weekly-boss/admirals/vfx/light_rain.webp",
+        "/assets/effects/extra-combat-vfx-v1/aokiji-frozen-shell32.webp",
+        "/assets/effects/weapon-projectiles-v1/wind-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/corsair-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/horizon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/celestial-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/iron-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/pacifista-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/hydraulic-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/seraphim-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/thunder-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/crimson-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/calamity-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/drum-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/sakura-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/tides-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/miracle-shot.webp",
+        "/assets/skills-remake-v4/weekly-magma-meteor-32-v2.webp"
+      ],
+      "legacyPngRequests": [],
+      "errors": [],
+      "failures": [],
+      "screenshot": "weapon-extra-1280.png",
+      "pendingTransport": {
+        "status": "passed",
+        "pending": {
+          "weapon": {
+            "accepted": true,
+            "visible": 132,
+            "core": 132,
+            "hash": 2677734305,
+            "bounds": {
+              "minX": 202,
+              "minY": 205,
+              "maxX": 217,
+              "maxY": 214
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 0,
+              "reservedBytes": 6294152,
+              "activeDecodes": 1,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 640,
+            "core": 638,
+            "hash": 3653087862,
+            "bounds": {
+              "minX": 182,
+              "minY": 270,
+              "maxX": 237,
+              "maxY": 301
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 0,
+              "reservedBytes": 12588304,
+              "activeDecodes": 2,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "settled": {
+          "weapon": {
+            "accepted": true,
+            "visible": 560,
+            "core": 270,
+            "hash": 490679343,
+            "bounds": {
+              "minX": 190,
+              "minY": 204,
+              "maxX": 214,
+              "maxY": 218
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 12588304,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 2,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 20,
+              "misses": 0,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 17424,
+            "core": 16812,
+            "hash": 1706119572,
+            "bounds": {
+              "minX": 144,
+              "minY": 224,
+              "maxX": 275,
+              "maxY": 355
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 12588304,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 2,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 20,
+              "misses": 0,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "imageRequests": [
+          "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+          "/assets/skills-remake-v4/weekly-frost-32.webp"
+        ],
+        "expectedHttpFailures": 0,
+        "errors": []
+      },
+      "failedTransport": {
+        "status": "passed",
+        "pending": {
+          "weapon": {
+            "accepted": true,
+            "visible": 132,
+            "core": 132,
+            "hash": 2677734305,
+            "bounds": {
+              "minX": 202,
+              "minY": 205,
+              "maxX": 217,
+              "maxY": 214
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 0,
+              "reservedBytes": 6294152,
+              "activeDecodes": 1,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 640,
+            "core": 638,
+            "hash": 3653087862,
+            "bounds": {
+              "minX": 182,
+              "minY": 270,
+              "maxX": 237,
+              "maxY": 301
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 0,
+              "reservedBytes": 12588304,
+              "activeDecodes": 2,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "settled": {
+          "weapon": {
+            "accepted": true,
+            "visible": 132,
+            "core": 132,
+            "hash": 2677734305,
+            "bounds": {
+              "minX": 202,
+              "minY": 205,
+              "maxX": 217,
+              "maxY": 214
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 0,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 2,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 640,
+            "core": 638,
+            "hash": 3653087862,
+            "bounds": {
+              "minX": 182,
+              "minY": 270,
+              "maxX": 237,
+              "maxY": 301
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "desktop",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 67108864,
+              "decodedBytes": 0,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 2,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 8,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "imageRequests": [
+          "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+          "/assets/skills-remake-v4/weekly-frost-32.webp",
+          "/assets/effects/class-weapons/projectile-121.png"
+        ],
+        "expectedHttpFailures": 2,
+        "errors": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initialImageRequests": 0,
+      "onDemand": {
+        "requestedStyles": [
+          "wind-shot"
+        ],
+        "repeatedFrames": 30,
+        "duplicateImageRequests": 0
+      },
+      "weapons": {
+        "failures": [],
+        "samples": [
+          {
+            "style": "wind-shot",
+            "frames": [
+              2249216648,
+              2922003879
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 175,
+                  "minY": 202,
+                  "maxX": 217,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 175,
+                  "maxX": 217,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 203,
+                  "maxX": 244,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 202,
+                  "maxX": 216,
+                  "maxY": 244
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "corsair-shot",
+            "frames": [
+              159239260,
+              518364656
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 176,
+                  "minY": 206,
+                  "maxX": 215,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 176,
+                  "maxX": 213,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 203,
+                  "maxX": 243,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 204,
+                  "maxX": 216,
+                  "maxY": 243
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "horizon-shot",
+            "frames": [
+              4159784841,
+              3607484391
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 177,
+                  "minY": 206,
+                  "maxX": 213,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 177,
+                  "maxX": 213,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 206,
+                  "maxX": 242,
+                  "maxY": 213
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 206,
+                  "minY": 206,
+                  "maxX": 213,
+                  "maxY": 242
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "celestial-shot",
+            "frames": [
+              3165083839,
+              2799722247
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 179,
+                  "minY": 202,
+                  "maxX": 212,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 179,
+                  "maxX": 217,
+                  "maxY": 212
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 207,
+                  "minY": 203,
+                  "maxX": 240,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 207,
+                  "maxX": 216,
+                  "maxY": 240
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "iron-impact",
+            "frames": [
+              3074532008,
+              3872851400
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 74,
+                  "minY": 205,
+                  "maxX": 204,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 74,
+                  "maxX": 214,
+                  "maxY": 204
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 215,
+                  "minY": 205,
+                  "maxX": 345,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 215,
+                  "maxX": 214,
+                  "maxY": 345
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "pacifista-shot",
+            "frames": [
+              3615155767,
+              4081542873
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 75,
+                  "minY": 204,
+                  "maxX": 205,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 75,
+                  "maxX": 215,
+                  "maxY": 205
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 214,
+                  "minY": 205,
+                  "maxX": 344,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 214,
+                  "maxX": 214,
+                  "maxY": 344
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "hydraulic-impact",
+            "frames": [
+              1108995288,
+              3446511810
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 74,
+                  "minY": 205,
+                  "maxX": 204,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 74,
+                  "maxX": 214,
+                  "maxY": 204
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 215,
+                  "minY": 205,
+                  "maxX": 345,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 215,
+                  "maxX": 214,
+                  "maxY": 345
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "seraphim-shot",
+            "frames": [
+              174212432,
+              2370685312
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 74,
+                  "minY": 205,
+                  "maxX": 204,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 74,
+                  "maxX": 214,
+                  "maxY": 204
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 215,
+                  "minY": 205,
+                  "maxX": 345,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 215,
+                  "maxX": 214,
+                  "maxY": 345
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "monsoon-shot",
+            "frames": [
+              3131564269,
+              3241880868
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 191,
+                  "minY": 205,
+                  "maxX": 214,
+                  "maxY": 218
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 201,
+                  "minY": 191,
+                  "maxX": 214,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 201,
+                  "maxX": 228,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 205,
+                  "maxX": 218,
+                  "maxY": 228
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "thunder-shot",
+            "frames": [
+              3194253154,
+              1268344304
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 191,
+                  "minY": 202,
+                  "maxX": 217,
+                  "maxY": 220
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 199,
+                  "minY": 191,
+                  "maxX": 217,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 199,
+                  "maxX": 228,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 202,
+                  "maxX": 220,
+                  "maxY": 228
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "crimson-shot",
+            "frames": [
+              4007654148,
+              2901842248
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 187,
+                  "minY": 202,
+                  "maxX": 216,
+                  "maxY": 219
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 200,
+                  "minY": 187,
+                  "maxX": 217,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 200,
+                  "maxX": 232,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 203,
+                  "maxX": 219,
+                  "maxY": 232
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "calamity-shot",
+            "frames": [
+              706621979,
+              817087166
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 185,
+                  "minY": 199,
+                  "maxX": 215,
+                  "maxY": 221
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 198,
+                  "minY": 185,
+                  "maxX": 220,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 198,
+                  "maxX": 234,
+                  "maxY": 220
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 199,
+                  "minY": 204,
+                  "maxX": 221,
+                  "maxY": 234
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "drum-shot",
+            "frames": [
+              1346909429,
+              35788155
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 190,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 217
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 202,
+                  "minY": 190,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 202,
+                  "maxX": 229,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 217,
+                  "maxY": 229
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "sakura-shot",
+            "frames": [
+              4146426133,
+              2330673336
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 189,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 215
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 204,
+                  "minY": 189,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 204,
+                  "maxX": 230,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 215,
+                  "maxY": 230
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "tides-shot",
+            "frames": [
+              1272224817,
+              4030943126
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 189,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 218
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 201,
+                  "minY": 189,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 201,
+                  "maxX": 230,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 218,
+                  "maxY": 230
+                }
+              }
+            ],
+            "statePreserved": true
+          },
+          {
+            "style": "miracle-shot",
+            "frames": [
+              3135264671,
+              210029652
+            ],
+            "rotations": [
+              {
+                "angle": 0,
+                "bounds": {
+                  "minX": 184,
+                  "minY": 203,
+                  "maxX": 214,
+                  "maxY": 218
+                }
+              },
+              {
+                "angle": 1.5707963267948966,
+                "bounds": {
+                  "minX": 201,
+                  "minY": 184,
+                  "maxX": 216,
+                  "maxY": 214
+                }
+              },
+              {
+                "angle": 3.141592653589793,
+                "bounds": {
+                  "minX": 205,
+                  "minY": 201,
+                  "maxX": 235,
+                  "maxY": 216
+                }
+              },
+              {
+                "angle": -1.5707963267948966,
+                "bounds": {
+                  "minX": 203,
+                  "minY": 205,
+                  "maxX": 218,
+                  "maxY": 235
+                }
+              }
+            ],
+            "statePreserved": true
+          }
+        ]
+      },
+      "extras": {
+        "failures": [],
+        "samples": [
+          {
+            "binding": "talent:meteor",
+            "label": "Cataclismo · meteoro",
+            "frames": [
+              3040257738,
+              3333758076
+            ],
+            "bounds": {
+              "minX": 177,
+              "minY": 120,
+              "maxX": 248,
+              "maxY": 275
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:lightning",
+            "label": "Cataclismo · relâmpago",
+            "frames": [
+              1267578935,
+              2833759682
+            ],
+            "bounds": {
+              "minX": 170,
+              "minY": 155,
+              "maxX": 253,
+              "maxY": 284
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:ice",
+            "label": "Cataclismo · gelo",
+            "frames": [
+              685689342,
+              728014422
+            ],
+            "bounds": {
+              "minX": 154,
+              "minY": 234,
+              "maxX": 266,
+              "maxY": 345
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:emp",
+            "label": "Pulso EMP",
+            "frames": [
+              589925536,
+              1064769621
+            ],
+            "bounds": {
+              "minX": 152,
+              "minY": 237,
+              "maxX": 270,
+              "maxY": 353
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:guardianAngel",
+            "label": "Anjo Guardião",
+            "frames": [
+              2293754149,
+              3111869303
+            ],
+            "bounds": {
+              "minX": 150,
+              "minY": 186,
+              "maxX": 270,
+              "maxY": 288
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:immortal",
+            "label": "Imortal",
+            "frames": [
+              1169543523,
+              666278561
+            ],
+            "bounds": {
+              "minX": 159,
+              "minY": 210,
+              "maxX": 249,
+              "maxY": 289
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:energyShield",
+            "label": "Escudo de Energia",
+            "frames": [
+              2076783133,
+              2093211187
+            ],
+            "bounds": {
+              "minX": 160,
+              "minY": 206,
+              "maxX": 259,
+              "maxY": 283
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:gravity",
+            "label": "Singularidade · campo",
+            "frames": [
+              3954828011,
+              957194917
+            ],
+            "bounds": {
+              "minX": 161,
+              "minY": 248,
+              "maxX": 258,
+              "maxY": 294
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "talent:burnLine",
+            "label": "Canhão Orbital · fogo residual",
+            "frames": [
+              3332898660,
+              2898561667
+            ],
+            "bounds": {
+              "minX": 56,
+              "minY": 237,
+              "maxX": 355,
+              "maxY": 280
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "weekly:kizaru:light-flight",
+            "label": "Kizaru · chuva de luz",
+            "frames": [
+              1951371316,
+              3014857162
+            ],
+            "bounds": {
+              "minX": 145,
+              "minY": 63,
+              "maxX": 241,
+              "maxY": 221
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "weekly:kizaru:chain-light",
+            "label": "Kizaru · salto luminoso",
+            "frames": [
+              178446684,
+              3991526632
+            ],
+            "bounds": {
+              "minX": 87,
+              "minY": 228,
+              "maxX": 295,
+              "maxY": 234
+            },
+            "statePreserved": true
+          },
+          {
+            "binding": "weekly:aokiji:frozen-shell",
+            "label": "Aokiji · congelamento",
+            "frames": [
+              1940147232,
+              1213137928
+            ],
+            "bounds": {
+              "minX": 178,
+              "minY": 191,
+              "maxX": 241,
+              "maxY": 286
+            },
+            "statePreserved": true
+          }
+        ]
+      },
+      "budget": {
+        "failures": [],
+        "swaps": [
+          {
+            "style": "wind-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 26
+          },
+          {
+            "style": "corsair-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 27
+          },
+          {
+            "style": "horizon-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 28
+          },
+          {
+            "style": "celestial-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 29
+          },
+          {
+            "style": "iron-impact",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 30
+          },
+          {
+            "style": "pacifista-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 31
+          },
+          {
+            "style": "hydraulic-impact",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 32
+          },
+          {
+            "style": "seraphim-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 33
+          },
+          {
+            "style": "monsoon-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 34
+          },
+          {
+            "style": "thunder-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 35
+          },
+          {
+            "style": "crimson-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 36
+          },
+          {
+            "style": "calamity-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 37
+          },
+          {
+            "style": "drum-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 38
+          },
+          {
+            "style": "sakura-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 39
+          },
+          {
+            "style": "tides-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 40
+          },
+          {
+            "style": "miracle-shot",
+            "decodedBytes": 12588304,
+            "maxDecodedBytes": 16777216,
+            "evictions": 41
+          }
+        ],
+        "final": {
+          "quality": "economico",
+          "proposedBudgets": true,
+          "maxDecodedBytes": 16777216,
+          "decodedBytes": 12584264,
+          "reservedBytes": 0,
+          "activeDecodes": 0,
+          "queued": 0,
+          "cachedImages": 2,
+          "failedImages": 0,
+          "clips": 27,
+          "bindings": 28,
+          "invalidClips": 0,
+          "draws": 5,
+          "misses": 0,
+          "evictions": 42,
+          "disposed": false,
+          "lighting": {
+            "submitted": 0,
+            "selected": 0,
+            "budget": 2,
+            "cachedTextures": 0,
+            "textureBuilds": 0,
+            "textureBytes": 0
+          }
+        }
+      },
+      "gallery": {
+        "horizontalOverflow": false,
+        "cards": 28
+      },
+      "imageRequests": [
+        "/assets/effects/weapon-projectiles-v1/wind-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/corsair-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/horizon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/celestial-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/iron-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/pacifista-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/hydraulic-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/seraphim-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/thunder-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/crimson-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/calamity-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/drum-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/sakura-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/tides-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/miracle-shot.webp",
+        "/assets/skills-remake-v4/weekly-magma-meteor-32-v2.webp",
+        "/assets/skills-remake-v4/chronicles-enel-el-thor-32.webp",
+        "/assets/skills-remake-v4/weekly-frost-32.webp",
+        "/assets/skills-remake-v4/class-protocolo-provocacao32.webp",
+        "/assets/skills-remake-v4/chronicles-marco-resurrection-flames-32.webp",
+        "/assets/skills-remake-v4/class-folego-ferro48.webp",
+        "/assets/skills-remake-v4/class-blindagem-ativa32.webp",
+        "/assets/skills-remake-v4/yami-blackhole48.webp",
+        "/assets/skills-remake-v4/mera-burn48.webp",
+        "/assets/effects/extra-combat-vfx-v1/kizaru-light-flight32.webp",
+        "/assets/weekly-boss/admirals/vfx/light_rain.webp",
+        "/assets/effects/extra-combat-vfx-v1/aokiji-frozen-shell32.webp",
+        "/assets/effects/weapon-projectiles-v1/wind-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/corsair-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/horizon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/celestial-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/iron-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/pacifista-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/hydraulic-impact.webp",
+        "/assets/effects/weapon-projectiles-v1/seraphim-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/thunder-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/crimson-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/calamity-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/drum-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/sakura-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/tides-shot.webp",
+        "/assets/effects/weapon-projectiles-v1/miracle-shot.webp",
+        "/assets/skills-remake-v4/weekly-magma-meteor-32-v2.webp",
+        "/assets/skills-remake-v4/chronicles-enel-el-thor-32.webp",
+        "/assets/skills-remake-v4/weekly-frost-32.webp",
+        "/assets/skills-remake-v4/class-protocolo-provocacao32.webp",
+        "/assets/skills-remake-v4/chronicles-marco-resurrection-flames-32.webp",
+        "/assets/skills-remake-v4/class-folego-ferro48.webp"
+      ],
+      "legacyPngRequests": [],
+      "errors": [],
+      "failures": [],
+      "screenshot": "weapon-extra-390.png",
+      "pendingTransport": {
+        "status": "passed",
+        "pending": {
+          "weapon": {
+            "accepted": true,
+            "visible": 132,
+            "core": 132,
+            "hash": 2677734305,
+            "bounds": {
+              "minX": 202,
+              "minY": 205,
+              "maxX": 217,
+              "maxY": 214
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 0,
+              "reservedBytes": 6294152,
+              "activeDecodes": 1,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 640,
+            "core": 638,
+            "hash": 3653087862,
+            "bounds": {
+              "minX": 182,
+              "minY": 270,
+              "maxX": 237,
+              "maxY": 301
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 0,
+              "reservedBytes": 12588304,
+              "activeDecodes": 2,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "settled": {
+          "weapon": {
+            "accepted": true,
+            "visible": 560,
+            "core": 270,
+            "hash": 490679343,
+            "bounds": {
+              "minX": 190,
+              "minY": 204,
+              "maxX": 214,
+              "maxY": 218
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 12588304,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 2,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 20,
+              "misses": 0,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 17424,
+            "core": 16812,
+            "hash": 1706119572,
+            "bounds": {
+              "minX": 144,
+              "minY": 224,
+              "maxX": 275,
+              "maxY": 355
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 12588304,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 2,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 20,
+              "misses": 0,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "imageRequests": [
+          "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+          "/assets/skills-remake-v4/weekly-frost-32.webp"
+        ],
+        "expectedHttpFailures": 0,
+        "errors": []
+      },
+      "failedTransport": {
+        "status": "passed",
+        "pending": {
+          "weapon": {
+            "accepted": true,
+            "visible": 132,
+            "core": 132,
+            "hash": 2677734305,
+            "bounds": {
+              "minX": 202,
+              "minY": 205,
+              "maxX": 217,
+              "maxY": 214
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 0,
+              "reservedBytes": 6294152,
+              "activeDecodes": 1,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 640,
+            "core": 638,
+            "hash": 3653087862,
+            "bounds": {
+              "minX": 182,
+              "minY": 270,
+              "maxX": 237,
+              "maxY": 301
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 0,
+              "reservedBytes": 12588304,
+              "activeDecodes": 2,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 0,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "settled": {
+          "weapon": {
+            "accepted": true,
+            "visible": 132,
+            "core": 132,
+            "hash": 2677734305,
+            "bounds": {
+              "minX": 202,
+              "minY": 205,
+              "maxX": 217,
+              "maxY": 214
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 0,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 2,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          },
+          "extra": {
+            "visible": 640,
+            "core": 638,
+            "hash": 3653087862,
+            "bounds": {
+              "minX": 182,
+              "minY": 270,
+              "maxX": 237,
+              "maxY": 301
+            },
+            "statePreserved": true,
+            "stats": {
+              "quality": "mobile",
+              "proposedBudgets": true,
+              "maxDecodedBytes": 33554432,
+              "decodedBytes": 0,
+              "reservedBytes": 0,
+              "activeDecodes": 0,
+              "queued": 0,
+              "cachedImages": 0,
+              "failedImages": 2,
+              "clips": 27,
+              "bindings": 28,
+              "invalidClips": 0,
+              "draws": 0,
+              "misses": 20,
+              "evictions": 0,
+              "disposed": false,
+              "lighting": {
+                "submitted": 0,
+                "selected": 0,
+                "budget": 4,
+                "cachedTextures": 0,
+                "textureBuilds": 0,
+                "textureBytes": 0
+              }
+            }
+          }
+        },
+        "imageRequests": [
+          "/assets/effects/weapon-projectiles-v1/monsoon-shot.webp",
+          "/assets/skills-remake-v4/weekly-frost-32.webp",
+          "/assets/effects/class-weapons/projectile-121.png"
+        ],
+        "expectedHttpFailures": 2,
+        "errors": []
+      }
+    }
+  ],
+  "failures": [],
+  "browserVersion": "158.0.8127.0",
+  "status": "passed"
+}

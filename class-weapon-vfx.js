@@ -25,7 +25,13 @@
   'miracle-shot':{color:'#f9e5ad',shape:'rings',asset:128}
  });
  const cache=new Map(),missiles=new Map();
- if(typeof Image!=='undefined')for(const theme of Object.values(themes))if(theme.asset){const image=new Image();image.src='assets/effects/class-weapons/projectile-'+theme.asset+'.png';missiles.set(theme.asset,image);}
+ function legacyMissile(asset){
+  if(!missiles.has(asset)&&typeof Image!=='undefined'){
+   const image=new Image();image.decoding='async';missiles.set(asset,image);
+   image.src='assets/effects/class-weapons/projectile-'+asset+'.png';
+  }
+  return missiles.get(asset);
+ }
  const style=definition=>Object.hasOwn(themes,definition?.weaponVisual)?definition.weaponVisual:null;
  function hit(ctx,key,kind,x,y,elapsed,options={}){
   const theme=themes[key],vfx=root.MareCombatVfx,index=vfx.frame(kind,elapsed,options);
@@ -50,15 +56,26 @@
   ctx.restore();return true;
  }
  function projectile(ctx,p,options={}){
-  const theme=themes[p.weaponStyle],beam=p.kind==='cyborg'&&['iron-impact','pacifista-shot','hydraulic-impact','seraphim-shot'].includes(p.weaponStyle),bullet=p.kind==='gunner'&&['wind-shot','corsair-shot','horizon-shot','celestial-shot'].includes(p.weaponStyle),magic=theme?.asset&&['mage','healer'].includes(p.kind);
+  const theme=themes[p.weaponStyle],beam=p.kind==='cyborg'&&['iron-impact','pacifista-shot','hydraulic-impact','seraphim-shot'].includes(p.weaponStyle),bullet=p.kind==='gunner'&&['wind-shot','corsair-shot','horizon-shot','celestial-shot'].includes(p.weaponStyle),magic=theme?.asset&&p.kind===(theme.asset<=124?'mage':'healer');
   if(!theme||!beam&&!bullet&&!magic)return false;
-  if(magic&&p.phase!=='impact'&&p.phase!=='done'){
-   const image=missiles.get(theme.asset);if(!image?.complete||!image.naturalWidth)return false;
-   // Generated material follows the existing projectile, not a second entity.
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(p.x,p.y);ctx.rotate(p.angle);const size=p.weaponStyle==='calamity-shot'||p.weaponStyle==='miracle-shot'?40:34;ctx.drawImage(image,-size/2,-size/2,size,size);ctx.restore();return true;
-  }
+  if(root.MareCombatVfx?.data?.effects[p.kind]?.fixedPalette)return false;
   if(p.phase==='impact')return hit(ctx,p.weaponStyle,p.kind,p.x,p.y,p.elapsed,{start:root.MareCombatVfx.impactStart(p.kind),width:64});
   if(p.phase==='done')return true;
+  if(root.MareWeaponProjectileArt?.draw(ctx,p,options))return true;
+  if(magic&&p.phase!=='impact'&&p.phase!=='done'){
+   const state=root.MareWeaponProjectileArt?.status(p.weaponStyle);
+   const image=!state||state==='missing'||state==='fallback'?legacyMissile(theme.asset):null;
+   // Generated material follows the existing projectile, not a second entity.
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(p.x,p.y);ctx.rotate(p.angle);const size=p.weaponStyle==='calamity-shot'||p.weaponStyle==='miracle-shot'?40:34;
+   if(image?.complete&&image.naturalWidth)ctx.drawImage(image,-size/2,-size/2,size,size);
+   else{
+    // An immediate small marker keeps the first shot visible while decoding,
+    // or if both formats fail. It uses only the existing position and palette.
+    ctx.globalAlpha*=.8;ctx.fillStyle=theme.color;ctx.beginPath();ctx.ellipse(0,0,size*.22,size*.14,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f8ffff';ctx.fillRect(-2,-1,5,2);
+   }
+   ctx.restore();return true;
+  }
   if(beam){
    const origin=options.origin||p.origin;ctx.save();ctx.lineCap='round';
    for(const [width,color,alpha]of [[8,theme.color,.3],[4,theme.color,.8],[1.5,'#f3fdff',1]]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.lineTo(p.x,p.y);ctx.stroke();}
