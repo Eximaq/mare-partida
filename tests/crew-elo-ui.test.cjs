@@ -32,7 +32,7 @@ async function renderCrew(crew,view='overview',missionFilter='active'){
 
 test('the existing crew ranking shows the server elo beside each crew without reordering positions',()=>{
   const html=ui.ranking([{...group,rank:1,elo:gold},{...group,name:'Tripulação seguinte',rank:2,elo:legend}]);
-  assert.match(html,/assets\/ui\/crew\/elos\/ouro\.png/);
+  assert.match(html,/assets\/ui\/crew\/elos\/ouro\.webp/);
   assert.match(html,/Ouro/);
   assert.match(html,/4\.250 pontos/);
   assert.match(html,/30\.125 pontos/);
@@ -42,7 +42,7 @@ test('the existing crew ranking shows the server elo beside each crew without re
 
 test('crews without elo data start visually at Bronze zero, never at their combat power',()=>{
   const html=ui.ranking([{...group,rank:1,power:999999}]);
-  assert.match(html,/assets\/ui\/crew\/elos\/bronze\.png/);
+  assert.match(html,/assets\/ui\/crew\/elos\/bronze\.webp/);
   assert.match(html,/Bronze/);
   assert.match(html,/>0 pontos</);
   assert.doesNotMatch(html,/999\.999 pontos|undefined|NaN/);
@@ -50,7 +50,7 @@ test('crews without elo data start visually at Bronze zero, never at their comba
 
 test('unrecognized elo identifiers cannot become image URLs or injected markup',()=>{
   const html=ui.ranking([{...group,rank:1,name:'<img src=x onerror=alert(1)>',elo:{...gold,id:'../../other" onerror="alert(1)',name:'<script>bad</script>'}}]);
-  assert.match(html,/assets\/ui\/crew\/elos\/bronze\.png/);
+  assert.match(html,/assets\/ui\/crew\/elos\/bronze\.webp/);
   assert.match(html,/&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(html,/<script>|src="\.\.\//);
 });
@@ -59,7 +59,7 @@ test('the crew HUD presents collective elo and an accessible progress detail for
   const html=await renderCrew({group:{...group,elo:gold}});
   const header=html.match(/<header class="crew-banner">([\s\S]*?)<\/header>/)?.[1]||'';
   assert.match(header,/Marés do Norte/);
-  assert.match(header,/assets\/ui\/crew\/elos\/ouro\.png/);
+  assert.match(header,/assets\/ui\/crew\/elos\/ouro\.webp/);
   assert.match(header,/4\.250 pontos/);
   assert.match(header,/<details[^>]*data-crew-elo-details/);
   assert.match(header,/<summary[^>]*>Progresso do elo<\/summary>/);
@@ -79,7 +79,7 @@ test('the maximum crew elo continues to show accumulated points without a fictit
 test('the recruitment listing shows the crew elo while retaining the existing join action',async()=>{
   const html=await renderCrew({group:null,listing:[{...group,elo:gold}]});
   const card=html.match(/<article class="crew-directory-card">([\s\S]*?)<\/article>/)?.[1]||'';
-  assert.match(card,/assets\/ui\/crew\/elos\/ouro\.png/);
+  assert.match(card,/assets\/ui\/crew\/elos\/ouro\.webp/);
   assert.match(card,/4\.250 pontos/);
   assert.match(card,/data-crew-action="join" data-value="crew-test"/);
   assert.doesNotMatch(card,/Progresso do elo/,'compact listings do not repeat the full progress detail');

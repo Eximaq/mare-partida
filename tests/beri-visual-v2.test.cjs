@@ -7,7 +7,7 @@ const { test } = require('node:test');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
 const section = source.slice(source.indexOf('  function drawFruitFrame('), source.indexOf('  function captureBeriSprite('));
-const separation = source.slice(source.indexOf('  function drawBeriSeparation('), source.indexOf('  const pendingFruitRegistrations='));
+const separation = source.slice(source.indexOf('  function drawBeriSeparation('), source.indexOf('\n  }',source.indexOf('  function drawBeriSeparation('))+4);
 function harness() {
   const meta = {
     kuku: { skill_sprite_sheet: 'kuku', skill_columns: 3, skill_frames: 9 },

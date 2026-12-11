@@ -15,7 +15,7 @@ test('Coby appends after every current saved definition and remains purely cosme
  assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,251).map(d=>[d.id??d.name,d.kind??d.slot??null]))).digest('hex'),'a66a4b9baee4ac0da7157fbc9ebeef1844e85775a4beaa507ffa7a054a9c9154');
  assert.equal(defs.filter(d=>d.id==='visual_completo_coby').length,1);
  assert.equal(visuals.isVisual({def:251},defs),true);
- assert.equal(defs[251].icon_path,'assets/skins/visual-completo/coby/icon.png');
+ assert.equal(defs[251].icon_path,'assets/skins/visual-completo/coby/icon.webp');
  for(const key of ['attack','defense','hp','energy','rarity','price','equipmentSet','collectionId'])assert.equal(defs[251][key],undefined,key);
  const p=actor();
  assert.equal(forge.isGear(p.equipment.visual_completo,defs),false);

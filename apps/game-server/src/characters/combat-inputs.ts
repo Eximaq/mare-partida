@@ -5,7 +5,8 @@ import {characterStateSchema,appearanceSchema,preferencesSchema,type OriginalInv
 import {AuthFault} from '../auth/errors.js';
 import {attributeView,hasAttributeResets} from './attributes.js';
 import {talentView} from './talents.js';
-import {fruitView} from './fruits.js';
+import {fruitView,fruitCompendiumTiersAvailable} from './fruits.js';
+import {fruitAwakeningAvailable,fruitAwakeningView} from './fruit-awakening.js';
 import {hakiView} from './haki.js';
 import {readProfile} from './profile.js';
 import {equippedCosmetics,type CosmeticEquipment} from './cosmetics.js';
@@ -45,7 +46,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
  // their many joins when stale estimates enable JIT. Keep that cost out of the
  // current snapshot only; COMMIT/ROLLBACK restores the pool connection setting.
  if(!initializeProfile&&unique.length>4)await c.query('SET LOCAL jit=off');
- const hasResets=await hasAttributeResets(c);
+ const hasResets=await hasAttributeResets(c),hasAwakening=await fruitAwakeningAvailable(c),hasCompendiumTiers=await fruitCompendiumTiersAvailable(c);
  const rows=(await c.query(`SELECT ch.id,ch.class_id,ch.faction_id,ch.state_version::float8 version,
  to_regclass('mare_game.kingdom_war_grants') IS NOT NULL territory_available,
  to_regclass('mare_game.character_professions') IS NOT NULL crew_benefits_available,
@@ -59,7 +60,9 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
  FROM mare_game.character_attribute_ledger WHERE character_id=ch.id${hasResets?' AND version_before>COALESCE(ar.version_before,-1)':''}) allocated,
  ${hasResets?'COALESCE(':''}(SELECT request_id FROM mare_game.character_attribute_ledger WHERE character_id=ch.id${hasResets?' AND version_before>COALESCE(ar.version_before,-1)':''} ORDER BY version_before DESC LIMIT 1)${hasResets?',ar.request_id)':''} last_request_id,
  (SELECT coalesce(sum(points),0)::int FROM mare_game.achievement_claims WHERE character_id=ch.id) bonus,
- ARRAY(SELECT fruit_id FROM mare_game.fruit_registrations WHERE character_id=ch.id ORDER BY fruit_id) registered
+ ARRAY(SELECT fruit_id FROM mare_game.fruit_registrations WHERE character_id=ch.id ORDER BY fruit_id) registered,
+ ${hasAwakening?"(SELECT coalesce(jsonb_object_agg(fruit_id,tier),'{}'::jsonb) FROM mare_game.fruit_awakenings WHERE character_id=ch.id)":"'{}'::jsonb"} awakening_tiers,
+ ${hasCompendiumTiers?"(SELECT coalesce(jsonb_object_agg(fruit_id,tier),'{}'::jsonb) FROM mare_game.fruit_compendium_tiers WHERE character_id=ch.id)":"'{}'::jsonb"} registered_tiers
  FROM mare_game.characters ch JOIN mare_game.character_progression p ON p.character_id=ch.id
  LEFT JOIN mare_game.character_hierarchy h ON h.character_id=ch.id
  LEFT JOIN mare_game.sword_collections s ON s.character_id=ch.id
@@ -75,7 +78,7 @@ async function loadCombatInputs(c:PoolClient,ids:readonly string[],initializePro
   if(!row.preferences&&!initializeProfile)continue;
   const state=characterStateSchema.parse({characterId:row.id,version:row.version,level:row.level,experience:row.experience,gold:row.gold,...(row.swords==null?{}:{swords:row.swords})});
   const attributes=attributeView(row.allocated,row.last_request_id,state),inventory=originalInventoryView(row.inventory,row.id);
-  const talents=talentView(row,state,row.bonus),fruits=fruitView(row.registered);
+  const talents=talentView(row,state,row.bonus),fruits=fruitView(row.registered,fruitAwakeningView(row.awakening_tiers,hasAwakening),row.registered_tiers,hasCompendiumTiers);
   // Preserve lazy initialization only for historical rows without a profile.
   const fallback=row.preferences?null:(await readProfile(c,row.id))?.profile;
   const preferences=preferencesSchema.parse(row.preferences??fallback?.preferences),appearance=appearanceSchema.parse(row.appearance??fallback?.appearance);

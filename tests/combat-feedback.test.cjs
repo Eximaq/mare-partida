@@ -93,16 +93,16 @@ test('the real online receipt consumer ignores zero damage without a hurt animat
 test('the real incoming damage consumer renders the applied loss after defenses',()=>{
  const scope=damageContext();Object.assign(scope.game,{hp:100,energy:50,talentCooldowns:{}});
  Object.assign(scope.session,{respawn:0,guard:0,talents:{}});
- Object.assign(scope,{DEV_ACTIVE:false,monsterTypes:{fighter:{reach:60}},hoyaActive:()=>false,supaShieldActive:()=>false,ushiBuffActive:()=>false,
+ Object.assign(scope,{MareAwakening:require('../awakening-system.js'),DEV_ACTIVE:false,monsterTypes:{fighter:{reach:60}},hoyaActive:()=>false,supaShieldActive:()=>false,ushiBuffActive:()=>false,
   ryuSkillActive:()=>false,wolfSkillActive:()=>false,ushiSkillActive:()=>false,nekoSkillActive:()=>false,bisonSkillActive:()=>false,
   classCombatController:()=>null,getDerived:()=>({maxHP:100,maxEnergy:50,range:100}),
   MareRankA:{domeActive:()=>false,attackTags:()=>({projectile:false,melee:true})},
   MareRankCExpansion:{explosionImmune:()=>false},MareRankB:{reduction:n=>n},
-  MareUshi:{receive:n=>n},MareHakiProgression:{limits:{bossReduction:.1}},
+  MareUshi:{rules:require('../ushi-system.js').rules,receive:n=>n},MareHakiProgression:{limits:{bossReduction:.1}},
   MareTalentCombat:{receive:(_game,_talents,{amount})=>({damage:amount})},
   MareAkumaPassives:{reflection:()=>0}});
  scope.MareCharacters.incoming=()=>23;scope.MareAkuma.retaliate=(_amount,damage)=>({damage});
- install(scope,['takeDamage']);
+ install(scope,['fruitUtilityMultiplier','takeDamage']);
  scope.takeDamage(500,{id:'enemy',source:'world',alive:false,type:'fighter'},true,false,false,null,false,false);
  assert.equal(scope.game.hp,77);assert.equal(scope.world.fx.length,1);
  assert.equal(scope.world.fx[0].type,'incoming');assert.equal(scope.world.fx[0].amount,23);

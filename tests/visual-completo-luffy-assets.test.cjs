@@ -44,5 +44,5 @@ test('every shipped RGBA atlas has the reviewed dimensions and exact checksum',(
 test('the item uses the exact portrait supplied by the user',()=>{
  const expected='dacdb2dda30e5b395579f6a1d293b0173df2411f7f82b313f8f2d602e174f4df';
  assert.equal(hash(fs.readFileSync(path.join(base,'icon.png'))),expected);
- assert.equal(require('../visual-completo.js').luffyDefinition.icon_path,'assets/skins/visual-completo/luffy/icon.png');
+ assert.equal(require('../visual-completo.js').luffyDefinition.icon_path,'assets/skins/visual-completo/luffy/icon.webp');
 });

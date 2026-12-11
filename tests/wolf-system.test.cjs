@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),A=require('../akuma-system.js');
 assert.ok(A.byId('akuma_inu_wolf'),'Wolf must append to the playable catalog');
 const W=require('../wolf-system.js');
-assert.deepEqual(W.rules,require('../assets/akuma/wolf/rules.json'));
+assert.deepEqual(W.rules,require('./helpers/runtime-icon-rules.cjs')(require('../assets/akuma/wolf/rules.json')));
 assert.equal(A.slotsForRank({akumaCompendium:['akuma_inu_wolf']},'D')[4].fruit.id,'akuma_inu_wolf');
 for(const [time,want]of [[0,0],[.25,3],[.75,3],[1,6]])assert.equal(W.frameIndex('charge',time),want);
 for(const [time,want]of [[0,0],[1/12,1],[7/12,7],[8/12,0]])assert.equal(W.frameIndex('walk',time),want);

@@ -11,8 +11,8 @@ function extract(name){
   return source.slice(start.index,start.index+start[0].length+next);
 }
 const resetDefs=[
-  {id:'reset-talents',kind:'reset-talents',slot:'consumable',name:'Redefinição de Talentos',description:'Devolve pontos de talentos.',icon_path:'assets/ui/items-approved/item-253.png'},
-  {id:'reset-attributes',kind:'reset-attributes',slot:'consumable',name:'Redistribuição de Atributos',description:'Devolve pontos de atributos.',icon_path:'assets/ui/items-approved/item-254.png'},
+  {id:'reset-talents',kind:'reset-talents',slot:'consumable',name:'Redefinição de Talentos',description:'Devolve pontos de talentos.',icon_path:'assets/ui/items-approved/item-253.webp'},
+  {id:'reset-attributes',kind:'reset-attributes',slot:'consumable',name:'Redistribuição de Atributos',description:'Devolve pontos de atributos.',icon_path:'assets/ui/items-approved/item-254.webp'},
 ];
 test('both point reset consumables appear as distinct shop offers',()=>{
   const itemDefs=[...resetDefs,...['kairoseki-xp-boost','kairoseki-drop-boost','change-class','change-faction'].map(id=>({id,name:id,description:id,icon_path:id+'.png'}))];

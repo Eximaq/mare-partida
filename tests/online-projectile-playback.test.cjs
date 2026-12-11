@@ -11,7 +11,7 @@ test('online projectile remains visible when launch and damage arrive in the sam
  const session={combatProjectiles:[]};
  const target={id:'target',x:34,y:27,alive:false};
  const root={game,world,session,classes:{gunner:{skills:['disparoPreciso']}},classSkillEffect:s=>s,
-  combatChest:t=>({x:t.x,y:t.y-27}),spawnVisual(){},fmt:String,emitCombatVfx(){},
+  combatChest:t=>({x:t.x,y:t.y-27}),spawnVisual(){},spawnCombatFeedback(){},fmt:String,emitCombatVfx(){},
   launchCombatProjectile(kind,origin,target){
    const shot=V.projectile(kind,origin,target.id,{target});session.combatProjectiles.push(shot);return shot;
   },
@@ -82,7 +82,7 @@ function liveProjectile(outcome){
  session.combatProjectiles.push(shot);
  const scope={game,world,session,scene:'battlefield',ONLINE_GAME:{data:{online:{battle}}},MareCombatVfx:V,MareOnlineGameUI:UI,
   mapKey:()=>game.area,basicAttackIdentity:()=> 'weapon',combatChest:t=>({x:t.x,y:t.y-27}),showOnlineDamage:e=>shown.push(e.type)};
- installGamePvp(scope);vm.runInContext(source.slice(start,end)+';globalThis.step=stepCombatVfx;',scope);
+ installGamePvp(scope);vm.runInContext(installGamePvp.declaration('confirmedDamageAmount'),scope);vm.runInContext(source.slice(start,end)+';globalThis.step=stepCombatVfx;',scope);
  return {game,session,battle,shot,shown,scope,step:dt=>scope.step(dt)};
 }
 
@@ -131,8 +131,8 @@ test('remote damage numbers wait for the projectile flight and survive another i
  timeline.update([],new Date(at).toISOString(),at,peer.impacts);
  const shown=[],scope={world:{time:0,hero:{x:0,y:30},mobs:[target],target},game:{classId:'gunner',hp:100},session:{},lastTime:at,
   ONLINE_GAME:{data:{character:{id:'self'},online:{battle:{godValleyInstanceId:'fixture-gv'}}}},scene:'battlefield',mapKey:()=> 'good-valley',MareOnlineGameUI:UI,performance:{now:()=>at},presentOnlineFruitPose(){},stepBasicAttack(){},stepCombatVfx(){},
-  sharedLobbyPlayers:()=>[peer],updateTargetHealth(){},spawnVisual:(_x,_y,text)=>shown.push(text),fmt:String};
- installGamePvp(scope);vm.runInContext(source.slice(start,end)+';globalThis.step=tickOnlineBattle;',scope);
+  sharedLobbyPlayers:()=>[peer],updateTargetHealth(){},spawnCombatFeedback:(_target,_type,amount)=>shown.push('-'+amount),fmt:String};
+ installGamePvp(scope);vm.runInContext(installGamePvp.declaration('confirmedDamageAmount'),scope);vm.runInContext(source.slice(start,end)+';globalThis.step=tickOnlineBattle;',scope);
  scope.step(.01);assert.equal(UI.recordedProjectiles(peer.impacts,new Map([[peer.id,peer],[target.id,target]]),at,{sourceId:peer.id})[0].phase,'flight');
  assert.deepEqual(shown,[],'the number cannot precede the still-flying projectile');
  at=1060;scope.lastTime=at;peer.impacts.push({seq:3,type:'damage',id:target.id,at:1050,attackSeq:8,source:'basic',amount:5});

@@ -28,7 +28,7 @@
     return {inventory:{search:'',page:0,selected:[]},warehouse:{search:'',page:0,selected:null}};
   }
   function renderWarehouse(body,context){
-    const {game,ui,icon,name,rarity,inventoryCapacity=250,warehouseCapacity=300,busy=false,available=true,canTransfer=true,transferNotice='Aguarde a sincronização para movimentar seus itens.',onTransfer}=context;
+    const {game,ui,icon,name,rarity,defs,inventoryCapacity=250,warehouseCapacity=300,busy=false,available=true,canTransfer=true,transferNotice='Aguarde a sincronização para movimentar seus itens.',onTransfer}=context;
     const active=body.contains(document.activeElement)?document.activeElement:null;
     const focus=active?.dataset.warehouseSearch?{search:active.dataset.warehouseSearch,start:active.selectionStart,end:active.selectionEnd}:
       active?.dataset.warehouseItem?{item:active.dataset.warehouseItem,side:active.dataset.warehouseSide}:
@@ -49,7 +49,10 @@
       const selectedIds=multiple?state.selected:state.selected?[state.selected]:[],count=selectedIds.length;
       const verb=multiple?(count?'Guardar '+count+' '+(count===1?'item':'itens'):'Guardar selecionados'):'Retirar';
       const shown=filtered.slice(state.page*pageSize,(state.page+1)*pageSize),selected=count===1?items.find(item=>item.id===selectedIds[0]):null;
-      const free=Math.max(0,destinationCapacity-destination.length),full=free===0,tooMany=count>free;
+      const free=Math.max(0,destinationCapacity-destination.length);
+      const incoming=items.filter(item=>selectedIds.includes(item.id));
+      const projected=defs&&root.MareInventoryBatch?root.MareInventoryBatch.compact([...incoming,...destination],defs,new Set(game.reservedItemIds||[])).length:destination.length+count;
+      const tooMany=count>0&&projected>destinationCapacity,full=free===0&&tooMany;
       const pageSelected=shown.length>0&&shown.every(item=>selectedIds.includes(item.id));
       const selectionScope=pages>1?'página':state.search?'resultados':'todos';
       const cells=shown.map(item=>{

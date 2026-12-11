@@ -154,3 +154,6 @@
  .chronicles-consumption{margin-top:5px;min-height:38px}
  .chronicles-consumption img{width:34px;height:34px}
 }
+
+.chronicles-reward-preview .chronicles-awakening{color:#c4a0ff;border-color:rgba(180,133,255,.45)}
+.chronicles-reward-preview .chronicles-awakening small{display:block;font-size:.78rem;color:#cbbbdc;line-height:1.4}

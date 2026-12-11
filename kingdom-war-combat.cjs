@@ -55,7 +55,7 @@ function create(attackers,defenders,now,arena,inputs,options={}){
   }
   return actors;
 }
-const effectNames=/^(?:rank[A-Z]|mato|hakiDebuff|kobuDebuff|partyTaunt|talentControl|empRemaining|slow|stunRemaining|doro|awa|choki|noro)/;
+const effectNames=/^(?:rank[A-Z]|mato|hakiDebuff|kobuDebuff|zoanDefense|partyTaunt|talentControl|empRemaining|slow|stunRemaining|doro|awa|choki|noro)/;
 function target(actor,stats){
   return {...actor.control,id:actor.id,...actor.hero,alive:actor.hp>0,hp:actor.hp,maxHP:stats.maxHP,
     defense:stats.defense,magicDefense:stats.magicDefense,evasion:stats.evasion,accuracy:stats.accuracy,

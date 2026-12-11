@@ -41,7 +41,7 @@ function publishedRankSEntries() {
 const classFiles = ['character-catalog.js', 'ultimate-system.js', 'talent-system.js', 'talent-ui.js', 'item-art-data.js', 'item-art.js'];
 const classes = loadBrowser(classFiles).context;
 const starterArt = {sword: '0', brawler: '2', gunner: '4', rogue: '12', cyborg: '14', strategist: '16', healer: '31'};
-const expectedClassArt = id => 'assets/ui/items-approved/item-' + starterArt[id] + '.png';
+const expectedClassArt = id => 'assets/ui/items-approved/item-' + starterArt[id] + '.webp';
 
 for (const id of Object.keys(starterArt)) {
   test('classe ' + id + ': o cabeçalho de talentos usa a arte própria da classe', () => {
@@ -129,7 +129,7 @@ const rankFruits = {
 const rankPaths = [];
 for (const [fruit, id] of Object.entries(rankFruits)) {
   for (const key of ['1', '2', '3']) {
-    const expected = 'assets/akuma/reworks/rank-s/icons/' + fruit + '-' + key + '.png';
+    const expected = 'assets/akuma/reworks/rank-s/icons/' + fruit + '-' + key + '.webp';
     rankPaths.push(expected);
     test('Rank S ' + fruit + ' / ' + key + ': usa a arte revisada pertinente à habilidade', () => {
       const skill = fruits.MareAkuma.activeSkill(id, key);
@@ -160,7 +160,7 @@ test('as doze artes Rank S são distintas e preservam os dados das habilidades',
   for (const [fruit, id] of Object.entries(rankFruits)) {
     for (const key of ['1', '2', '3']) {
       assert.equal(serverRankS.skill(id, key).icon_path,
-        'assets/akuma/' + fruit + '/skill-' + key + '.png',
+        'assets/akuma/' + fruit + '/skill-' + key + '.webp',
         'Server combat data keeps its original artwork path: ' + fruit + '/' + key);
     }
   }
@@ -168,19 +168,19 @@ test('as doze artes Rank S são distintas e preservam os dados das habilidades',
   assert.equal(allSkills.length, 65);
   for (const key of ['1', '2']) {
     assert.equal(fruits.MareAkuma.activeSkill('akuma_doru_doru', key).icon_path,
-      'assets/akuma/doru/skill-' + key + '.png',
+      'assets/akuma/doru/skill-' + key + '.webp',
       'Doru animation sheets must not replace UI icons');
   }
   for (const key of ['1', '2', '3']) {
     assert.equal(fruits.MareAkuma.activeSkill('akuma_tori_phoenix', key).icon_path,
-      'assets/akuma/phoenix/skill-' + key + '.png');
+      'assets/akuma/phoenix/skill-' + key + '.webp');
   }
 });
 
 test('o Livro da Vontade usa a arte HD em Haki e preserva os demais ícones', () => {
   const context = loadBrowser(['haki-progression.js', 'haki-ui.js', 'item-art-data.js', 'item-art.js']).context;
-  assert.match(context.MareHakiUI.icon('book'), /assets\/ui\/items-approved\/item-61\.png/);
+  assert.match(context.MareHakiUI.icon('book'), /assets\/ui\/items-approved\/item-61\.webp/);
   for (const node of context.MareHakiProgression.nodes) {
-    assert.ok(context.MareHakiUI.icon(node.icon).includes('assets/haki/mastery/' + node.icon + '.png'));
+    assert.ok(context.MareHakiUI.icon(node.icon).includes('assets/haki/mastery/' + node.icon + '.webp'));
   }
 });

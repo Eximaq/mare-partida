@@ -21,7 +21,7 @@ module.exports = function checkWeapon(name) {
   assert.ok(index >= 0, name);
   for (const slot of [false, true]) {
     const icon = scope.itemIcon(index, name, slot);
-    assert.ok(icon.includes('src="assets/ui/items-approved/item-' + index + '.png"'), name);
+    assert.ok(icon.includes('src="assets/ui/items-approved/item-' + index + '.webp"'), name);
     assert.equal(icon.includes('loading="lazy"'), slot);
     assert.doesNotMatch(icon, /slot-item-animation|items-pixellab/);
   }

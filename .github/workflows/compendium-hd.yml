@@ -5,6 +5,10 @@ on:
     paths:
       - 'compendium-ui.js'
       - 'compendium-hd.css'
+      - 'awakening-*.js'
+      - 'awakening-ui.css'
+      - 'assets/ui/awakening/**'
+      - 'tests/awakening-*'
       - 'hud-glass.css'
       - 'assets/ui/compendium-hd/**'
       - 'akuma-system.js'

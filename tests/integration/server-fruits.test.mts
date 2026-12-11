@@ -17,7 +17,7 @@ import {tickWorldBattles} from '../../apps/game-server/src/characters/battle.js'
 const require=createRequire(import.meta.url),A=require('../../akuma-system.js'),P=require('../../akuma-passives.js'),F=require('../../forge-system.js'),C=require('../../character-system.js'),birth=require('../../character-catalog.js').create({characters:C});
 const defs=require('../../item-catalog.js').create({forge:F,prison:require('../../prison-system.js'),haki:require('../../haki-system.js'),akuma:A,hakiProgression:require('../../haki-progression.js')}).items;
 async function actor(f:any,classId='sword'){
- const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Navegante',classId,factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
+ const login=await f.service.login(randomUUID()+'@example.invalid','fixture'),c=await f.service.createCharacter(login.token,{name:'Nau'+randomUUID().replaceAll('-','').slice(0,9),classId,factionId:'pirate'}),lease=await f.service.acquireControl(login.token,c.id),read=()=>f.service.onlineState(login.token,c.id);
  const input=async(action:string,payload:any={})=>({requestId:randomUUID(),expectedVersion:(await read()).state.version,action,payload,control:{epoch:lease.epoch,token:lease.token}}),send=(v:any)=>f.service.command(login.token,c.id,v),doit=async(action:string,payload:any={})=>send(await input(action,payload));
  await doit('items.initialize');return{login,c,read,input,send,doit};
 }

@@ -44,7 +44,7 @@ import {readWorld,stopWorld} from '../characters/world.js';
 import {readContracts} from '../characters/contracts.js';
 import {heartbeatDailyLogin,readDailyLogin,startDailyLoginPresence} from '../characters/daily-login.js';
 import {readBattle,pauseBattle} from '../characters/battle.js';
-import {readOriginalInventory} from '../gameplay/inventory.js';
+import {readOriginalInventory,reservedInventoryItems} from '../gameplay/inventory.js';
 import {getGameCatalog} from "../gameplay/catalog.js";
 import {readInventory,readItemCatalog} from "../characters/inventory.js";
 import {readFighter} from "../characters/fighter.js";
@@ -556,6 +556,7 @@ export class AuthService {
       // retain the ordinary readers; the live schema batches only under its locks.
       const inputs=profile?(await readCombatInputs(client,[id])).get(id):undefined;
       const originalInventory=inputs?inputs.inventory:await readOriginalInventory(client,id);
+      const reservedItemIds=[...await reservedInventoryItems(client,id)];
       const dungeons=await readDungeons(client,id);
       const world=await readWorld(client,id),lobby=await readLobby(client,id,world);
       const battle=await readBattle(client,id),haki=battle?hakiView(battle):null,prison=await readPrison(client,id);
@@ -567,7 +568,7 @@ export class AuthService {
         power:hierarchy.power,factionId:combatPreview.factionId,crewAvailable:!!inputs?.crewAvailable,
         hierarchy,achievements,prison,haki
       }):null;
-      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, party, chronicles, weeklyBoss, godValley, duel, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle:projectGodValleyBattle(battle,id,godValley), world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
+      return { sync:{protocol:2,backgroundPresence:true,autonomousHunt:true}, dailyLogin:await readDailyLogin(client,id), ...premium, bounty, ...(cosmetics?{cosmetics}:{}), ...(inputs?.crewAvailable?{crewAvailable:true}:{}), ...((inputs?.socialAvailable??await hasSocial(client))?{socialAvailable:true}:{}), ...((inputs?.marketAvailable??await marketAvailable(client))?{marketAvailable:true}:{}), state, reservedItemIds, party, chronicles, weeklyBoss, godValley, duel, eventAnnouncements, profile, fruits, hierarchy, haki,dungeons, dungeonGoldEarned:dungeons?await lifetimeGold(client,id,state.gold,true):null,prison, achievements, talents, contracts:await readContracts(client,id,{state,...(inputs?.inventory?{legacyFighter:()=>inputs.fighter(battle,true)}:{})}), battle:projectGodValleyBattle(battle,id,godValley), world,lobby, ...(originalInventory?{originalInventory}:{}), inventory: await readInventory(client,id), itemCatalog: await readItemCatalog(client), combatPreview, attributes: {...(inputs?.attributes??await readAttributes(client,id,state)),build:await readAttributeBuild(client,id)}, progression: await readLevelProgression(client,state,!!originalInventory), journey, hunt: await readHunt(client, id), combat: await readCombat(client, id) };
     });
   }
   private async owned(

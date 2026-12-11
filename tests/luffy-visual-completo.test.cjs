@@ -102,7 +102,7 @@ test('unowned, foreign-bound and full-inventory requests preserve ownership and 
 test('Luffy uses the exact supplied icon bytes through the catalog path',()=>{
  const def=catalog().items[246];
  assert.ok(def,'the cosmetic definition exists');
- assert.equal(def.icon_path,'assets/skins/visual-completo/luffy/icon.png');
+ assert.equal(def.icon_path,'assets/skins/visual-completo/luffy/icon.webp');
  const icon=path.join(__dirname,'..',def.icon_path);
  assert.ok(fs.existsSync(icon),'provided icon is copied into the asset path');
  assert.equal(createHash('sha256').update(fs.readFileSync(icon)).digest('hex'),'dacdb2dda30e5b395579f6a1d293b0173df2411f7f82b313f8f2d602e174f4df');

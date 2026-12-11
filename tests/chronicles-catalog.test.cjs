@@ -17,9 +17,16 @@ const ids=['poneglyph-aurora','poneglyph-pluton','poneglyph-poseidon','poneglyph
 const instance=def=>({id:'relic-'+def,def,level:1,plus:0,rarity:'legendary',locked:false,obtainedAt:1,qty:1});
 
 test('the fourteen regional identities append after 261 without rewriting any earlier definition',()=>{
-  assert.equal(createHash('sha256').update(JSON.stringify(defs.slice(0,262))).digest('hex'),'8de5a78addcc681fce1ae99b18061b0a1ca73eb1a9dc7c86b21c78017c4c4266');
-  assert.equal(defs.length,276);
-  assert.deepEqual(defs.slice(262).map(def=>def.id),ids);
+  const converted={62:'assets/akuma/kuku-icon',63:'assets/akuma/beri-icon',187:'assets/skins/visual-completo/zoro/icon-96',246:'assets/skins/visual-completo/luffy/icon',251:'assets/skins/visual-completo/coby/icon'};
+  const historical=defs.slice(0,262).map((item,index)=>{
+    if(!converted[index])return item;
+    assert.equal(item.icon_path,converted[index]+'.webp');
+    return {...item,icon_path:converted[index]+'.png'};
+  });
+  assert.equal(createHash('sha256').update(JSON.stringify(historical)).digest('hex'),'8de5a78addcc681fce1ae99b18061b0a1ca73eb1a9dc7c86b21c78017c4c4266');
+  assert.equal(defs.length,283);
+  assert.deepEqual(defs.slice(262,276).map(def=>def.id),ids);
+  assert.equal(defs[282].id,'awakening-essence');
   assert.equal(defs[229].id,'legendary_weapon_fragment','the existing legendary weapon fragment is reused');
 });
 
@@ -45,7 +52,7 @@ test('each event item is a negotiable legendary stack with its region and guardi
 });
 
 test('load migration preserves event stacks without equipment extras or sockets',()=>{
-  assert.equal(defs.length,276);
+  assert.equal(defs.length,283);
   for(let index=262;index<276;index++){
     const item=instance(index);
     assert.deepEqual(forge.normalizeItem(item,defs),item);
@@ -54,7 +61,7 @@ test('load migration preserves event stacks without equipment extras or sockets'
 });
 
 test('even enabled legendary loot automation retains every regional item',()=>{
-  assert.equal(defs.length,276);
+  assert.equal(defs.length,283);
   for(let index=262;index<276;index++){
     const item={...instance(index),generation:{version:1,source:'map:beach'},potential:0};
     for(const action of ['sell','dismantle'])assert.deepEqual(automation.decision(item,{action,minPotential:100,rarities:['legendary']},{gold:1000,materials:0,equipment:{}},defs),{action:'keep',gold:0,materials:0});
@@ -85,11 +92,13 @@ test('all fourteen numeric and named identities resolve to their approved transp
 
 test('the 286 previous approved identities and legacy fallbacks keep their original paths',()=>{
   assert.deepEqual(art.keys.slice(0,286),oldArt.entries.map(entry=>entry.key));
-  assert.equal(art.keys.length,300);
-  for(const entry of oldArt.entries)assert.equal(art.path(entry.key),'assets/ui/items-approved/'+entry.file);
+  assert.equal(art.keys.length,307);
+  assert.equal(art.path(282),'assets/ui/awakening/essence.webp');
+  const runtime=new Map(require('../assets/ui/icon-formats/manifest.json').entries.map(e=>[e.source,e.runtime]));
+  for(const entry of oldArt.entries)assert.equal(art.path(entry.key),runtime.get('assets/ui/items-approved/'+entry.file));
   const legacy=new Map();
   for(const entry of oldArt.entries)for(const retired of entry.legacyPaths)if(!legacy.has(retired))legacy.set(retired,'assets/ui/items-approved/'+entry.file);
   assert.equal(legacy.size,376);
-  for(const [retired,current] of legacy)assert.equal(art.pathForLegacy(retired),current);
+  for(const [retired,current] of legacy)assert.equal(art.pathForLegacy(retired),runtime.get(current));
   assert.equal(art.path({id:'visual_completo_zoro',kind:'visual-completo',icon_path:'character.png'}),'character.png');
 });

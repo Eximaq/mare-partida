@@ -47,7 +47,7 @@ test('Box levels 1–3 draw all five matching pearl attributes and replace one i
   const g=seed();g.inventory=[{id:'box',def:boxDef(level),locked:false},{id:'kept',def:0}];const before=snap(g);
   const result=P.openBox(g,'box',defs,()=>n/5,123);assert(result.ok);assert.equal(snap(g),before);
   assert.equal(F.pearlOf(result.item,defs).level,level);assert.equal(F.pearlOf(result.item,defs).attribute,F.keys[n]);
-  assert.equal(result.state.inventory.length,2);assert.deepEqual(result.state.inventory[1],g.inventory[1]);
+  assert.equal(result.state.inventory.length,2);assert.deepEqual(result.state.inventory.find(i=>i.id==='kept'),g.inventory[1]);
   for(const k of ['gold','materials','stats','equipment'])assert.deepEqual(result.state[k],g[k]);
   assert.equal(P.openBox(result.state,'box',defs).ok,false);
  }

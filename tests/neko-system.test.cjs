@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const crypto=require('node:crypto');
 const N=require('../neko-system.js'),A=require('../akuma-system.js');
-assert.deepEqual(N.rules,require('../assets/akuma/neko/rules.json'));
+assert.deepEqual(N.rules,require('./helpers/runtime-icon-rules.cjs')(require('../assets/akuma/neko/rules.json')));
 assert.deepEqual(N.clips,require('../assets/akuma/neko/clips.json'));
 for(const asset of require('../assets/akuma/neko/manifest.json').assets){
  const bytes=fs.readFileSync(require.resolve('../assets/akuma/neko/'+asset.asset));
