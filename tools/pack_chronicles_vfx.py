@@ -22,6 +22,12 @@ def pack(receipt, repo):
     ident = receipt['id']
     if not ident.startswith('chronicles-') or Path(ident).name != ident:
         raise ValueError('only chronicles-* assets may be packed')
+    catalog_path = repo / 'docs/skills-remake-v4/bindings-required.json'
+    if catalog_path.exists():
+        catalog = json.loads(catalog_path.read_text())
+        allowed = {entry['binding'] for entry in catalog['bindings']}
+        if receipt['binding'] not in allowed:
+            raise ValueError('unknown binding: ' + receipt['binding'])
     source = Path(receipt['sourcePath'])
     original = source.read_bytes()
     rgba = Image.open(source).convert('RGBA')

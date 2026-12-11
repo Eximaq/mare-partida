@@ -1,0 +1,1042 @@
+{
+  "version": 2,
+  "id": "chronicles_bon_clay_kicks_32",
+  "sequenceId": "seq-04fb0fb0a4d1",
+  "canonicalAbilityIds": [
+    "chronicles:bon-clay:kicks"
+  ],
+  "image": "exec-6f4c09ae-0b3e-4b80-b9ac-3dd0dabc8cfe.png",
+  "width": 1774,
+  "height": 887,
+  "bytes": 1365086,
+  "bytesPNG": 1365086,
+  "sha256": "04fb0fb0a4d179a6e3738db32ef8fb9942486168226e7690bfef26a17f4d35a0",
+  "grid": {
+    "columns": 8,
+    "rows": 4,
+    "xBounds": [
+      0,
+      222,
+      444,
+      665,
+      887,
+      1109,
+      1330,
+      1552,
+      1774
+    ],
+    "yBounds": [
+      0,
+      222,
+      444,
+      665,
+      887
+    ],
+    "sourceRects": "explicit; original pixels unchanged"
+  },
+  "frameCount": 32,
+  "generatedFrames": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "visibleFrameHashes": [
+    "4f014ae6e433925f1e80366ff7faa2afc61132ca0cc20a5f5a63734e967a1ef6",
+    "1c0bebd3a5ce216e928d5921bab5c67c60f2ab8f4075988c20992b6fbb12a600",
+    "38f3fed5849f1dc518e1669626c3bec6fcf13a4d29536d17c7bba73e279f645c",
+    "d0866528382f5ab98599be6d5ea9e0af3ba2f33667694045e193b1af6c9cfa67",
+    "be624e8d8c508f819051986b011183261ff68520e58678b7054378d4daed7bd6",
+    "a2b3e5afe33436618b27cd88763966e581bf9faefdbcdfd34d1fc77607b4250c",
+    "1c7aa5571725d076597d043f1745b3ff786a60aadcc6c8518561b2ab343662f7",
+    "37055c0ff6547be808c0113201d2c2ac8172585493e98e198b269ed78e1132e6",
+    "2e3083a124ee772cfdddc71ed589ddc0bf516c37cee2b085b9d2ae55ea73d9e7",
+    "903d48da800da9968838c5b1c74b4fa936d09579b28ec2c0a2ce751e2cbaf9eb",
+    "b747e6d0a76708672b482a8fe0be32fd798ad23cbdb7b959145725b15fbe5491",
+    "bdbb0ed0a0755012a2ec369344e0a70f7cb0eaed996cd9a2963436903da9d8f5",
+    "c13cb0dfeb45cd97f2389775e3d8d386f0fc34766b6d6bded54e24528f5eb88a",
+    "bd9a742fbeb5073568bcc338a546eb7be1f2661df71860c1fcbbb7a9e5b13c06",
+    "23af62b211f54dd9800f76ee90268c943d907e8fcf177d8a56da9819ae395081",
+    "e8cc4c7a87c2534674e6556d1d95eb37681962f90b19c8353a35f65fd4f7c2e9",
+    "491f4339442546b4ed2ddb046bb8d9a745aa61b53a6678bcaa1a21367f9351af",
+    "24e1c3f2afa989671249692e5046cfc2c57de47cf37eecf2253f40f5d865dd9e",
+    "581f9f6e5ce1e1207aeb0ea6b6b89c5b30f7dc320ce2f8cd9a0a623c70e8e12d",
+    "cd8ee84f1af42e436153af024c165da0a6a9eb40129b2cc3b2d4a9507f3db42d",
+    "ab4f3ff9cb7a25e83ea7009df40d8f2bb852acff85dc159a8e0c373a39750332",
+    "10d9e80dc4e8d82800f34c0b8c6d889ffe8bed3895dd5f06328d372d539d53cc",
+    "5525868bd384f5945527b2effcbfb26c85acc4cec57d4b9bc5bee857ad653372",
+    "13f8aa674f24c984a7e86e420c947238e3c2afaa6ac3a2bfcb455c647288aeda",
+    "5343a1fddb1d095241b72c3cdcaa24c3fc6437a6b265f877abd9eb0f79e4f914",
+    "c72d2345ee8c44885d25f009e3bf50d8214e9ae39eb26b0573e97e3163b500e3",
+    "638afbb8163abe2a5b7c3423430d9b008e8298b7ef4af5221591910ff641fa10",
+    "f1f51eff50011dc58c5a52da5cff9e52e526b0cccaf569a40f27ac0e4d5c5adb",
+    "df193b3f1d367905b94eb9f817881cd3fbe049610256101f744c8d48c1d0c570",
+    "8a18f4c9bd775aa0fc53239d4a0dceb8819d224729b4d5e4fadaffca574595c4",
+    "ee3bbecfb99ab7d55a923444d826b5549ca96d76a7cb64ae468587ecfc118a25",
+    "71ee060da00381f5c22f93916760623ce4ba36502cd6f93021f95e604b848696"
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 97,
+        "y": 105,
+        "w": 31,
+        "h": 31
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 1,
+      "x": 222,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 89,
+        "y": 98,
+        "w": 50,
+        "h": 62
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 2,
+      "x": 444,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 80,
+        "y": 89,
+        "w": 69,
+        "h": 73
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 3,
+      "x": 665,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 72,
+        "y": 88,
+        "w": 81,
+        "h": 73
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 4,
+      "x": 887,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 53,
+        "y": 88,
+        "w": 104,
+        "h": 72
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 5,
+      "x": 1109,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 43,
+        "y": 84,
+        "w": 120,
+        "h": 76
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 6,
+      "x": 1330,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 47,
+        "y": 80,
+        "w": 121,
+        "h": 88
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 7,
+      "x": 1552,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 54,
+        "y": 74,
+        "w": 125,
+        "h": 99
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 44,
+        "y": 71,
+        "w": 144,
+        "h": 105
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 9,
+      "x": 222,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 34,
+        "y": 67,
+        "w": 157,
+        "h": 109
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 10,
+      "x": 444,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 29,
+        "y": 62,
+        "w": 163,
+        "h": 114
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 11,
+      "x": 665,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 57,
+        "w": 161,
+        "h": 120
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 12,
+      "x": 887,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 32,
+        "y": 54,
+        "w": 160,
+        "h": 125
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 13,
+      "x": 1109,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 27,
+        "y": 47,
+        "w": 167,
+        "h": 133
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 14,
+      "x": 1330,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 49,
+        "w": 168,
+        "h": 133
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 15,
+      "x": 1552,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 14,
+        "y": 43,
+        "w": 182,
+        "h": 148
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 10,
+        "y": 36,
+        "w": 191,
+        "h": 154
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 17,
+      "x": 222,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 7,
+        "y": 34,
+        "w": 195,
+        "h": 155
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 18,
+      "x": 444,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 110.5,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 7,
+        "y": 34,
+        "w": 194,
+        "h": 153
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 19,
+      "x": 665,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 27,
+        "y": 34,
+        "w": 175,
+        "h": 152
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 20,
+      "x": 887,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 26,
+        "y": 40,
+        "w": 172,
+        "h": 145
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 21,
+      "x": 1109,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 110.5,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 23,
+        "y": 44,
+        "w": 173,
+        "h": 140
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 22,
+      "x": 1330,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 18,
+        "y": 52,
+        "w": 175,
+        "h": 129
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 23,
+      "x": 1552,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 110.5,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 18,
+        "y": 55,
+        "w": 169,
+        "h": 125
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.0
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 60,
+        "w": 153,
+        "h": 118
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 25,
+      "x": 222,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 63,
+        "w": 143,
+        "h": 108
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 26,
+      "x": 444,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 40,
+        "y": 68,
+        "w": 131,
+        "h": 96
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 27,
+      "x": 665,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 47,
+        "y": 69,
+        "w": 123,
+        "h": 94
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 28,
+      "x": 887,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 36,
+        "y": 69,
+        "w": 121,
+        "h": 90
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 29,
+      "x": 1109,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 110.5,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 44,
+        "y": 76,
+        "w": 96,
+        "h": 80
+      },
+      "logicalOffsetX": 1.5,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 30,
+      "x": 1330,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 75,
+        "y": 83,
+        "w": 54,
+        "h": 59
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    },
+    {
+      "index": 31,
+      "x": 1552,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 111.0,
+      "durationMs": 35,
+      "phase": "sequence",
+      "visibleCoreBounds": {
+        "x": 85,
+        "y": 101,
+        "w": 22,
+        "h": 25
+      },
+      "logicalOffsetX": 1.0,
+      "logicalOffsetY": -26.5
+    }
+  ],
+  "logicalCanvas": {
+    "width": 211.0,
+    "height": 172.5,
+    "pivotX": 112.0,
+    "pivotY": 84.5,
+    "padding": 8,
+    "basis": "fixed union of alpha>16 bounds relative to cell center; no pixel edits"
+  },
+  "attachment": "center",
+  "nativeFacing": "east",
+  "anchorBasis": "fixed geometric cell center",
+  "authoringDurationMs": 1120,
+  "phases": {},
+  "loop": false,
+  "fit": "contain",
+  "constraints": {
+    "id": "chronicles:bon-clay:kicks",
+    "description": "Bon Clay's basic two-kick combo: compact two pink-white curved crescent kick swishes opening in a short cone to EAST, crisp silver inner edges and a few rose-pink petal sparks; no body, feet or person. First sharp swish grows, second separate swish overlaps, both trails break into small pink sparks. Fixed centered effect scale and anchor. Elegant physical kick momentum, no magical fire."
+  },
+  "origin": {
+    "tool": "image_gen.imagegen",
+    "newArtwork": true,
+    "originalFilename": "exec-6f4c09ae-0b3e-4b80-b9ac-3dd0dabc8cfe.png",
+    "prompt": "Use case: stylized-concept. Asset type: production 2D combat VFX sprite sheet for Kaizoku Idle. Generate a BRAND NEW image, one single precisely aligned sprite sheet, EXACTLY 8 columns and 4 rows = 32 distinct sequential animation frames in row-major order, no missing cells. Landscape 2:1 image, ideally 2048x1024. Every cell has the same dimensions. Each effect stays completely within the central 50 percent of its cell with wide transparent margins on every edge. True alpha transparency throughout background, no background color, no checkerboard, no floor, no contact shadow, no grid, no borders, no text, no labels or numbers. HD pixel art, crisp individually placed pixel clusters and controlled luminous colored edge pixels, detailed anime pirate RPG combat style, readable at small gameplay size; no soft painterly blur, no photographic textures. Same camera and scale in all 32 cells. The complete effect is isolated with no person, no hand/body/face, no scenery or interface. Animate smoothly: frames 1-6 compact anticipation/spark, frames 7-14 clear emission, frames 15-24 evolving core and trailing shapes, frames 25-32 dissipate into a few residual sparks. Each frame is a genuinely new drawn pose, never copy-paste or numbered duplicates.  Bon Clay's basic two-kick combo: compact two pink-white curved crescent kick swishes opening in a short cone to EAST, crisp silver inner edges and a few rose-pink petal sparks; no body, feet or person. First sharp swish grows, second separate swish overlaps, both trails break into small pink sparks. Fixed centered effect scale and anchor. Elegant physical kick momentum, no magical fire.",
+    "revision": "v1",
+    "sourceReferences": [],
+    "requestedFrames": 32,
+    "requestedGrid": [
+      8,
+      4
+    ],
+    "transparentBackground": true
+  },
+  "validation": {
+    "maxBoundaryAlpha": 4,
+    "boundaryWidthPixels": 2,
+    "visibleCoreThreshold": 16,
+    "coreCutByFrameBoundary": false,
+    "badBoundaries": [],
+    "visibleHashesDistinct": true,
+    "playbackInGameTested": false,
+    "zeroAlphaPixelRatio": 0.40263152208589814
+  },
+  "combatTiming": "authoring preview only; runtime uses authoritative original combat clocks",
+  "runtimeImage": "assets/skills-remake-v4/chronicles-bon-clay-kicks-32.webp",
+  "runtimeBytes": 796038,
+  "runtimeSha256": "d55231cec6aa35e7649373d8c4c1613751c71f41433581c3b7be8e11bbfabd45",
+  "encoding": "WebP lossless exact RGBA",
+  "rgbaRoundtripExact": true,
+  "runtimeClip": {
+    "image": "assets/skills-remake-v4/chronicles-bon-clay-kicks-32.webp",
+    "sheet": [
+      1774,
+      887
+    ],
+    "canvas": [
+      211.0,
+      172.5
+    ],
+    "anchor": [
+      112.0,
+      84.5
+    ],
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 222,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 444,
+        "y": 0,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.5
+      },
+      {
+        "x": 665,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 887,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1109,
+        "y": 0,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1330,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1552,
+        "y": 0,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 0,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 222,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 444,
+        "y": 222,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.5
+      },
+      {
+        "x": 665,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 887,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1109,
+        "y": 222,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1330,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1552,
+        "y": 222,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 0,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.0
+      },
+      {
+        "x": 222,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.0
+      },
+      {
+        "x": 444,
+        "y": 444,
+        "w": 221,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.0
+      },
+      {
+        "x": 665,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.0
+      },
+      {
+        "x": 887,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.0
+      },
+      {
+        "x": 1109,
+        "y": 444,
+        "w": 221,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.0
+      },
+      {
+        "x": 1330,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.0
+      },
+      {
+        "x": 1552,
+        "y": 444,
+        "w": 222,
+        "h": 221,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.0
+      },
+      {
+        "x": 0,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 222,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 444,
+        "y": 665,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.5
+      },
+      {
+        "x": 665,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 887,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1109,
+        "y": 665,
+        "w": 221,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.5,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1330,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      },
+      {
+        "x": 1552,
+        "y": 665,
+        "w": 222,
+        "h": 222,
+        "durationMs": 35,
+        "offsetX": 1.0,
+        "offsetY": -26.5
+      }
+    ],
+    "phases": {},
+    "fit": "contain"
+  }
+}

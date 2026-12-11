@@ -2,6 +2,18 @@
 
 PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
+## Checkpoint 9 — Amaru, Kid, Brook e cache do Bisão
+
+- Cobertura entregue: 164 atlas / 5.848 quadros animados + três ícones estáticos / 183 de 190 vínculos. Entram oito sequências: Chutes e Okama Dance, Amaru, dois cortes de Brook e três efeitos de Kid. O catálogo ainda informa sete vínculos pendentes, sem erros nos arquivos entregues.
+- Amaru usa fases de introdução (0–6), sustentação (6–26) e encerramento (26–32). Punho Magnético mantém o impacto junto ao chão e não recebe rotação do chefe; os demais efeitos radiais preservam o centro da área.
+- Total: 207.621.378 bytes PNG → 131.866.578 bytes WebP, redução de 36,49%. Oito novos arquivos têm igualdade RGBA exata e 32 poses distintas cada.
+- Corrigido o pré-carregamento do Bisão que solicitava um PNG antigo apesar das duas camadas novas estarem disponíveis. Agora carrega `zoan:bison-back` e `zoan:bison-front`, reutiliza o cache e mantém o recurso anterior se faltar uma camada ou a decodificação falhar. Quatro regressões novas reproduzem o problema e os fallbacks.
+- O empacotador passa a rejeitar vínculos desconhecidos antes de gravar arquivos. A conferência detectou e corrigiu o identificador de Kid para `eustass-kid`; os bytes das imagens permaneceram iguais.
+- Validação deste checkpoint: 117 testes Node focados e três testes do empacotador aprovados.
+- Integração da main V6 em `c3f470c`, com a árvore reconstruída a partir de `b406c609`; todas as remoções do compositor antigo foram preservadas. GitHub confirmou o PR sem conflitos com essa main.
+- A validação visual em Canvas nativo com o lote anterior completo passou: 156 atlas / 70 consumidores / oito ancoragens, sem falhas em desktop e móvel. Esta evidência não é Chromium nem combate online.
+- Os checks remotos do merge encerraram com falha; os jobs foundation e rankA retornam zero etapas e o log foundation está indisponível (404). A causa específica não foi confirmada e esses checks não são apresentados como testes executados.
+
 ## Checkpoint 8 — primeiro lote recuperado das Crônicas
 
 - Acrescenta 13 atlas originais das Crônicas: quatro de Benn Beckman, duas sequências de Bon Clay, três de Enel e quatro de Franky. São 416 novos quadros desenhados, com 32 poses distintas por sequência.

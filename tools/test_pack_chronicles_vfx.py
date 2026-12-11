@@ -11,10 +11,10 @@ PACKER = Path(__file__).with_name('pack_chronicles_vfx.py')
 
 
 class PackingContract(unittest.TestCase):
-    def run_pack(self, root, source):
+    def run_pack(self, root, source, binding='chronicles:test:effect'):
         receipt = root / 'receipt.json'
         receipt.write_text(json.dumps([{'id': 'chronicles-test-32',
-            'binding': 'chronicles:test:effect', 'sourcePath': str(source),
+            'binding': binding, 'sourcePath': str(source),
             'attachment': 'ground', 'nativeFacing': 'upright',
             'subject': 'test fixture', 'prompt': 'test fixture, never publish'}]))
         return subprocess.run([sys.executable, str(PACKER), '--repo', str(root),
@@ -56,6 +56,22 @@ class PackingContract(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('boundary', result.stdout + result.stderr)
             self.assertFalse((root / 'assets/skills-remake-v4/chronicles-test-32.webp').exists())
+
+    def test_unknown_kid_binding_is_rejected_before_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            catalog = root / 'docs/skills-remake-v4/bindings-required.json'
+            catalog.parent.mkdir(parents=True)
+            catalog.write_text(json.dumps({'bindings': [
+                {'binding': 'chronicles:eustass-kid:metal-arm'}]}))
+            source = self.fixture(root)
+            rejected = self.run_pack(root, source, 'chronicles:kid:metal-arm')
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn('unknown binding', rejected.stdout + rejected.stderr)
+            self.assertFalse((root / 'assets/skills-remake-v4/chronicles-test-32.webp').exists())
+            self.assertFalse((root / 'docs/skills-remake-v4/sources/chronicles-test-32.json').exists())
+            accepted = self.run_pack(root, source, 'chronicles:eustass-kid:metal-arm')
+            self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
 
 
 if __name__ == '__main__':
