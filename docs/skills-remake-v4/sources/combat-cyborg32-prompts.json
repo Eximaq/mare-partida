@@ -1,0 +1,5 @@
+{
+  "id": "combat-cyborg32",
+  "prompt": "Create a production-ready HD pixel-art game VFX sprite atlas, TRUE alpha-0 TRANSPARENT background. EXACTLY32 separately drawn frames in an EIGHT-column FOUR-row regular grid of equal SQUARE cells, read left-to-right top-to-bottom. No text, no frame outlines, no character, no floor painted behind. Fixed pivot camera scale. Keep every sprite entirely within central60% of its cell with20% completely transparent clearance at all four edges. Crisp shaped pixel clusters with highlights and dark material shadows, restrained soft alpha edges. Clearly evolving temporal poses, no repeated frames. Compact mechanical CYBORG HIT: blue-white electricity sparks mixed with small silver jagged metal fragments and focused amber contact star. Frames1–6 quick charge,7–12 abrupt mechanical impact,13–22 short straight electrical forks and two tiny gears/chips,23–32 sparks and smoke fade. No large explosion or beam.",
+  "generatedPath": "/workspace/scratch/606d0490a713/generated_images/exec-76709b80-6278-4225-81b6-8b81bab62d8b.png"
+}

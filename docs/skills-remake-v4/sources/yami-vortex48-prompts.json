@@ -1,0 +1,5 @@
+{
+  "id": "yami-vortex48",
+  "prompt": "Edit this48-frame darkness-vortex animation atlas: preserve all48 distinct poses and exact8columns6rows arrangement, with identical visual style. Fix sprite padding: make each vortex slightly smaller inside its OWN cell, so every cell has at least16% of cell width of truly transparent margin on each side and16% top/bottom. ALL48 must have the SAME scale correction. No crossing grid boundaries. Preserve center of each individual spiral. Transparent alpha0 background. Do not merge, delete, repeat or rearrange any frame, no text or grid. Keep original violet black inward spiral motion exactly, and opaque deep-black centers.",
+  "generatedPath": "/workspace/scratch/d87354ad3fd1/generated_images/exec-934e8c68-0db6-4a3b-9790-6cada833d993.png"
+}

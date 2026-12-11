@@ -1,0 +1,5 @@
+{
+  "id": "combat-punch32",
+  "prompt": "Create a production-ready HD pixel-art game VFX sprite atlas, TRUE alpha-0 TRANSPARENT background. EXACTLY32 separately drawn frames in an EIGHT-column FOUR-row regular grid of equal SQUARE cells, read left-to-right top-to-bottom. No text, no frame outlines, no character, no floor painted behind. Fixed pivot camera scale. Keep every sprite entirely within central60% of its cell with20% completely transparent clearance at all four edges. Crisp shaped pixel clusters with highlights and dark material shadows, restrained soft alpha edges. Clearly evolving temporal poses, no repeated frames. Basic PHYSICAL PUNCH CONTACT: dense ivory-white impact star, thick short force strokes, beige dust and graphite dark pressure outline. Frames1–5 compression,6–12 sudden blunt heavy contact,13–22 low pressure ripple and very few gravel motes,23–32 dust fade. No fist or character, no magic electric aura.",
+  "generatedPath": "/workspace/scratch/606d0490a713/generated_images/exec-b7841a73-3065-4fbb-a5ac-c1a64d181f12.png"
+}

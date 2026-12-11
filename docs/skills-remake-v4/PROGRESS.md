@@ -2,6 +2,15 @@
 
 PR incremental solicitado pelo usuário. Não integrar este checkpoint parcial.
 
+## Checkpoint 3 — retomada
+
+- 109 atlas WebP lossless, 3.968 poses desenhadas e 127 vínculos de apresentação.
+- Acrescentadas 54 fontes já geradas: frutas A/S restantes deste lote, 13 habilidades de classe, sete sequências de Observação e 12 fontes recuperadas do lote interrompido, incluindo a Hydra corrigida.
+- Arquivos WebP: 89.841.120 bytes (fontes PNG: 138.295.597 bytes). A comparação direta de todos os 109 pares PNG/WebP confirmou igualdade RGBA; retângulos e dimensões também foram conferidos.
+- Os 12 arquivos recuperados foram identificados visualmente pelas formas e fases dos pedidos salvos. Seus pixels foram preservados e essa recuperação está registrada na proveniência; os recibos individuais das chamadas não estavam disponíveis.
+- 81 testes passaram nas quatro suítes de runtime, cena, adaptadores e chefes, sem falhas. As 54 adições também passaram por inspeção visual amostral.
+- Maré, Armamento, ícones de status, explosão básica, cobertura Zoan e artes próprias dos chefes ainda estão em produção. Validação completa de reprodução no jogo e transições continua pendente.
+
 ## Checkpoint 2
 
 - 55 atlas WebP lossless, 2.064 poses desenhadas e 60 vínculos de apresentação.

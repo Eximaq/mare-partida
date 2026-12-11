@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparent_background": true,
+  "prompts": [
+    {
+      "stage": "initial",
+      "prompt": "Create a NEW32-frame HDpixelart Observation Haki DODGE-WEST-FRONT EYE OVERLAY atlas,8columns x4rows,2:1canvas1536x768approx,squarecells. Oldpackedreference supplies bluewhiteglintstyle only. Eachcell ONE tiny ivorywhite starpoint onleftend ofa verythin paleiceblue horizontalray, singlePROFILEEYE facingLEFT/WEST. Tail extends toRIGHT. No second eye,no face/body/anatomy/eyeglasses/head/mask/reticle/ring. A transientdodge flash ratherthan sustainedfocus: frames0-5 glint buildsfast;6-12 sharpflashwith longverythin bluewhiteray;13-23 splitting afterimagefilaments peelRIGHT behindfixedeyepoint;24-31 rayscollapse into dimtinystarpoint. Whitepointexactlyatcell42%,50% throughout; groupmaxwidth68%cell,height10%cell, allpixelsinside x15%-85%,y43%-57%. Fixedposition,no bodytranslation.32differentphysicalray andsparkleposes,no duplicatedholds. Crisppixelclusters,subtleblue-shadowunderedge, fewtinyindividualdiamonds; no broadglow. TrueRGBA alpha0 transparentemptyspace,noblack/white/bluebackdrop,checkerboard,scene,floor,fog,labels,numbers,textorgrid. This smallstripwillbeplacedatrealactor eyeheightbyreferenceCanvas128metadata; neverdraw theactor.",
+      "output_hint": "Generated images are saved to /workspace/scratch/d87354ad3fd1/generated_images as /workspace/scratch/d87354ad3fd1/generated_images/exec-97487d65-0dbc-491e-b7f7-8dd4d0fbe304.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+    }
+  ]
+}

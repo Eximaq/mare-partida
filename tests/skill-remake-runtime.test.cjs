@@ -197,3 +197,52 @@ test('offscreen and transparent poses skip decoding, including under a translate
  c.translate(1000,0);assert.equal(r.draw(c,'test:one',{x:-960,y:40,width:20,elapsedMs:0}),false);await r.preload(['test:one']);assert.equal(loads,1);
  assert.equal(r.draw(c,'test:one',{x:-960,y:40,width:20,elapsedMs:0}),true);assert.ok(pixel(c,40,30)[3]>0);r.dispose();
 });
+
+test('simultaneous decode completions transfer reservations without evicting extra atlases',async()=>{
+ const a=atlas(1),clips={},waiting=[];
+ for(const id of ['a','b','c','d'])clips[id]={...a.clip,image:id+'.webp'};
+ const r=create({manifest:manifest(clips),maxDecodedBytes:48,loadImage:path=>new Promise(resolve=>waiting.push({path,resolve}))});
+ const pending=r.preload(['test:a','test:b','test:c','test:d']);await Promise.resolve();
+ for(const job of waiting.slice())job.resolve(a.image);
+ for(let i=0;i<12;i++)await Promise.resolve();
+ for(const job of waiting.slice(3))job.resolve(a.image);
+ assert.deepEqual(await pending,[true,true,true,true]);
+ assert.equal(r.stats().cachedImages,3,'A budget for three atlases must retain three after loading a fourth.');
+ assert.equal(r.stats().evictions,1,'Completed images must not also count as pending reservations.');
+ assert.equal(r.stats().decodedBytes,48);assert.equal(r.stats().reservedBytes,0);r.dispose();
+});
+
+test('a visible draw pins its pending atlas before background preloads finish',async()=>{
+ const a=atlas(1),clips={},waiting=[];
+ for(const id of ['a','b','c','d'])clips[id]={...a.clip,image:id+'.webp'};
+ const r=create({manifest:manifest(clips),maxDecodedBytes:48,loadImage:path=>new Promise(resolve=>waiting.push({path,resolve}))});
+ const ctx=createCanvas(20,20).getContext('2d');r.beginFrame();
+ assert.equal(r.draw(ctx,'test:a',{x:10,y:10,width:2,elapsedMs:0}),false);
+ const pending=r.preload(['test:b','test:c','test:d']);await Promise.resolve();
+ for(const job of waiting.slice())job.resolve(a.image);
+ for(let i=0;i<12;i++)await Promise.resolve();
+ for(const job of waiting.slice(3))job.resolve(a.image);
+ await pending;
+ assert.equal(r.draw(ctx,'test:a',{x:10,y:10,width:2,elapsedMs:0}),true,'The visible pending image must survive preload pressure in the same frame.');
+ assert.equal(pixel(ctx)[0],1);assert.equal(waiting.filter(job=>job.path==='a.webp').length,1);r.dispose();
+});
+
+test('a decoded image with mismatched dimensions is released and permits fallback',async()=>{
+ const a=atlas(1);let closed=0;
+ const image={width:4,height:2,close(){closed++;}};
+ const r=create({manifest:manifest({a:a.clip}),loadImage:async()=>image});
+ assert.deepEqual(await r.preload(['test:a']),[false]);
+ assert.equal(r.shouldFallback('test:a'),true);assert.equal(r.stats().decodedBytes,0);assert.equal(r.stats().reservedBytes,0);
+ assert.equal(closed,1,'Rejected decoded resources must be closed even though they never enter the cache.');r.dispose();
+});
+
+test('disposal settles outstanding preloads before a stalled decoder responds',async()=>{
+ const a=atlas(1);let release,settled=false,result;
+ const r=create({manifest:manifest({a:a.clip}),loadImage:()=>new Promise(resolve=>{release=resolve;})});
+ const pending=r.preload(['test:a']).then(value=>{settled=true;result=value;});await Promise.resolve();
+ r.dispose();for(let i=0;i<4;i++)await Promise.resolve();
+ assert.equal(settled,true,'Disposal must not wait for the network or decoder to finish.');assert.deepEqual(result,[false]);
+ let closed=0;release({width:2,height:2,close(){closed++;}});
+ for(let i=0;i<8;i++)await Promise.resolve();await pending;
+ assert.equal(closed,1);assert.equal(r.stats().decodedBytes,0);assert.equal(r.stats().reservedBytes,0);assert.equal(r.stats().activeDecodes,0);
+});

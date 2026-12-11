@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen.imagegen",
+  "transparent_background": true,
+  "prompts": [
+    {
+      "stage": "initial",
+      "prompt": "Create a NEW32-frame HDpixelart VFX atlas for Observation Haki FOCUS SOUTH/FRONT eye highlight. Suppliedoldpackedtexture is onlyidentityreference forbluewhiteeye glints; create anew regular8COLUMN x4ROW atlas,32squarecells,2:1canvas approx1536x768. Everycell contains ONLY a verythin HORIZONTAL PAIR OF EYE GLINTS: two small brilliant ivory-white starpoints about20%cellwidth apart, short paleiceblue rays sweepingoutwardleft/right alongoneflat eyeline, veryfew tinyblue-white diamonds. No eyes/anatomy,pupils,eyelids,face,head,body,actor,mask,eyeglasses,reticle,ring. This is a tiny overlaytobealigned to realcharacter eyes bymetadata, notaneffectcoveringthewholebody. Glintgroup centered atcell50%,50%, maximumwidth66%cell but HEIGHT ONLY10%CELL. Extremelyflatprofile, thinrays andpixelshadowsundereachray, no hugeverticalstarspikes. Sequence0-5 quiettinyglintsbuild;6-11 rapidcleanfocusflash with slightlylongerhorizontalrays;12-23 sustainedpreciseeyesparkleswithtinytravelingdiamonds, eachframephysicallydifferent;24-31 raysshrink anddim tosmallfaintwhitepoints. Bothstarorigins remainfixedthroughall32. Crisp refined bluewhitepixelart,rich light withoutblobbyglow. TrueRGBA alphatransparency withalloutsidepixelsalpha0, no matte,checkerboard,fog,scene,grid,numbers,textorlabels. Allartwithin x15%-85%,y43%-57%, generousemptygutters.32uniqueactualposes,no duplicatedframes.",
+      "output_hint": "Generated images are saved to /workspace/scratch/d87354ad3fd1/generated_images as /workspace/scratch/d87354ad3fd1/generated_images/exec-c88ac880-da98-4652-b45b-a6d57ee9ed99.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "id": "combat-mage32",
+  "prompt": "Create a production-ready HD pixel-art game VFX sprite atlas, TRUE alpha-0 TRANSPARENT background. EXACTLY32 separately drawn frames in an EIGHT-column FOUR-row regular grid of equal SQUARE cells, read left-to-right top-to-bottom. No text, no frame outlines, no character, no floor painted behind. Fixed pivot camera scale. Keep every sprite entirely within central60% of its cell with20% completely transparent clearance at all four edges. Crisp shaped pixel clusters with highlights and dark material shadows, restrained soft alpha edges. Clearly evolving temporal poses, no repeated frames. Basic MAGIC PROJECTILE flying RIGHT. First16frames small violet-blue spherical pearl with bright cool-white nucleus, two short electric purple trails LEFT; energetic stable shape changing glints. Next16frames a focused purple contact flash and eight small angular blue-violet particles spreading then disappearing. No fire, no fruit symbol.",
+  "generatedPath": "/workspace/scratch/606d0490a713/generated_images/exec-f42f2bf8-20a7-4dbe-8eb8-2b9f9449c594.png"
+}

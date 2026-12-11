@@ -123,14 +123,18 @@
    while(!disposed&&active<MAX_DECODES&&queue.length){
     const r=queue.shift();if(cache.get(r.path)!==r)continue;
     if(!room(r.bytes)){r.state='blocked';r.blockedFrame=frame;r.resolve(false);continue;}
-    r.state='loading';active++;reserved+=r.bytes;
+    r.state='loading';active++;reserved+=r.bytes;let hasReservation=true;
+    const releaseReservation=()=>{if(hasReservation){reserved=Math.max(0,reserved-r.bytes);hasReservation=false;}};
     Promise.resolve().then(()=>loadImage(r.path)).then(image=>{
+     // Pixels move from reserved to decoded exactly once before another
+     // completion can drain the queue and check the shared memory budget.
+     releaseReservation();
      if(disposed||cache.get(r.path)!==r){image?.close?.();return false;}
      const w=image?.naturalWidth||image?.width,h=image?.naturalHeight||image?.height;
-     if(w!==r.sheet[0]||h!==r.sheet[1])throw Error('Skill atlas dimensions do not match its manifest');
+     if(w!==r.sheet[0]||h!==r.sheet[1]){image?.close?.();throw Error('Skill atlas dimensions do not match its manifest');}
      r.image=image;r.state='ready';r.used=++serial;decoded+=r.bytes;return true;
-    }).catch(()=>{if(cache.get(r.path)===r)r.state='failed';return false;}).then(ok=>{
-     reserved=Math.max(0,reserved-r.bytes);active--;r.resolve(ok);pump();
+    }).catch(()=>{releaseReservation();if(cache.get(r.path)===r)r.state='failed';return false;}).then(ok=>{
+     active--;r.resolve(ok);pump();
     });
    }
   }
@@ -183,8 +187,8 @@
     }
     if(maxX<0||maxY<0||minX>screen.width||minY>screen.height)return true;
    }
-   const record=request(clip);if(record.state!=='ready'){misses++;return false;}
-   record.used=++serial;record.pinned=frame;
+   const record=request(clip);record.used=++serial;record.pinned=frame;
+   if(record.state!=='ready'){misses++;return false;}
    ctx.save();try{
     ctx.imageSmoothingEnabled=false;ctx.translate(pose.x,pose.y);if(pose.angle)ctx.rotate(pose.angle);if(pose.flipX)ctx.scale(-1,1);
     if(finite(pose.opacity))ctx.globalAlpha*=clamp(pose.opacity,0,1);
@@ -204,7 +208,7 @@
   function drawContactShadows(ctx,actors,view){return disposed?0:lighting.shadows(ctx,actors,view);}
   function stats(){return {quality,proposedBudgets:true,maxDecodedBytes:budget,decodedBytes:decoded,reservedBytes:reserved,activeDecodes:active,queued:queue.length,cachedImages:[...cache.values()].filter(r=>r.state==='ready').length,failedImages:[...cache.values()].filter(r=>r.state==='failed').length,clips:clips.size,bindings:bindings.size,invalidClips,draws,misses,evictions,disposed,lighting:lighting.stats()};}
   function dispose(){
-   if(disposed)return;disposed=true;for(const r of cache.values()){r.image?.close?.();r.image=null;if(r.state!=='loading')r.resolve(false);}cache.clear();queue.length=0;decoded=0;lighting.dispose();clips.clear();bindings.clear();
+   if(disposed)return;disposed=true;for(const r of cache.values()){r.image?.close?.();r.image=null;r.resolve(false);}cache.clear();queue.length=0;decoded=0;lighting.dispose();clips.clear();bindings.clear();
   }
   if(options.manifest)registerManifest(options.manifest);
   return Object.freeze({registerManifest,preload,preloadFallback,beginFrame,draw,has,ready,shouldFallback,submitLight,submitEffectLight,drawGround,drawContactShadows,stats,dispose});
