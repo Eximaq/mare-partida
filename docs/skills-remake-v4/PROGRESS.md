@@ -1,3 +1,11 @@
+# Retomada de 11/12/2026 — checkpoint 11
+
+O complemento do **PR #531** (`15eb6bf6b8f7cb5ec34e060f9044cce2136023ef`) foi combinado com o head `d47e88b` deste PR, preservando ambos os históricos. O conjunto tem **189 atlas WebP, 218 vínculos e 6.648 quadros animados**, além dos três ícones estáticos. O runtime é carregado uma única vez, com cache compartilhado.
+
+Validação atual: **164/164 testes**, Chromium real do remake (**171 atlas / 85 consumidores / 8 ancoragens**) e do complemento (**16 armas / 12 efeitos**), em desktop e móvel, sem falhas. O bloqueio de Chromium da retomada anterior foi resolvido. Build integral e combate autenticado continuam pendentes. Consulte [CONTINUATION-2026-12-11.md](CONTINUATION-2026-12-11.md) para resultados e limites atuais.
+
+---
+
 # Remake das habilidades — progresso
 
 PR incremental solicitado pelo usuário. A cobertura das artes está completa. A integração final depende do build completo, do navegador e do combate online descritos em `BUILD_VALIDATION.md`.

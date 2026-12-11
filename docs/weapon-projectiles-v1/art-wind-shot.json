@@ -1,0 +1,25 @@
+{
+  "style": "wind-shot",
+  "weaponId": 113,
+  "weaponName": "Mosquete do Vento Cortante",
+  "mode": "projectile",
+  "generator": "image_gen.imagegen built-in",
+  "generationSource": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-40d619e1-95c6-4a72-b0bb-076f3bae1546.png",
+  "source": "docs/weapon-projectiles-v1/art-sources/wind-shot.png",
+  "sourceSha256": "0b911a1c2ba43e47d5f126eb83bfcbe7b51fdeb9804ac42f2e2668765cde39e3",
+  "sourceBytes": 1130869,
+  "runtime": "assets/effects/weapon-projectiles-v1/wind-shot.webp",
+  "runtimeSha256": "48d9c0c6481402c4b0f32d06146e8258d214f80c33d389e1fc0a874ad23a53f9",
+  "runtimeBytes": 684798,
+  "sheet": [
+    1774,
+    887
+  ],
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "rgbaIdentical": true,
+  "edgeAlphaMax": 2,
+  "visiblePaddingThreshold": 5,
+  "status": "reviewed-by-parent",
+  "prompt": "Use case: stylized-concept. Production asset for a 2D HD pixel-art RPG, Kaizoku Idle. Create ONE complete transparent sprite animation sheet for the flight of the Wind-Cutting Musket projectile (wind-shot). Exactly 32 distinct consecutive hand-drawn animation frames, arranged in exactly 8 equal columns and 4 equal rows, read left to right then top to bottom. Entire sheet aspect ratio 2:1, ideally 1536 by 768; all cells equal square size. Every cell contains the SAME small narrow silvery-white bullet pointing horizontally RIGHT, with THREE separate thin flowing cyan-white air filaments trailing to the LEFT. Palette pale cyan #bbf0ff, blue-cyan #91dbea, icy near-white #edfcff; restrained dark blue edge pixels. A compact recognizable projectile with a narrow bright head, delicate wind trails, no fire. HD pixel art with crisp pixel clusters, sophisticated luminous material and clean silhouette, designed to remain readable around 40 pixels wide in the game. Animate the three air filaments curling and flowing smoothly around the same stable bullet, internal ripples moving backwards along the trails throughout a seamless loop. 32 genuinely different incremental drawings, not repeated cells, not rotation or scale copies. Stable position, stable scale and horizontal orientation in every frame; bullet head fixed around 70 percent of cell width and 50 percent of cell height, tail confined inside left margin. Keep at least 16 pixels transparent padding inside every cell on every side, including every faint glow; absolutely no element crosses its cell. The bullet remains in flight in all 32 frames: NO impact, NO explosion, NO disappearance. Transparent RGBA background throughout, no checkerboard baked in. No labels, no text, no numbers, no grid lines, no borders, no shadow, no ground, no character, no gun, no UI."
+}

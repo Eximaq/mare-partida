@@ -102,7 +102,7 @@ web_files += ['marineford-monsters.js','marineford-sprites.js']
 web_files += ['prepared-dungeon-bosses.js','prepared-dungeon-boss-art-data.js','prepared-dungeon-boss-fx.js']
 web_files += ['daily-sword-boss-art-data.js', 'daily-sword-boss-combat.js']
 web_files += ['combat-balance.js']
-web_files += ['skill-remake-manifest.js', 'skill-remake-runtime.js', 'skill-remake-scene.js']
+web_files += ['skill-remake-manifest.js', 'skill-remake-runtime.js', 'skill-remake-scene.js', 'weapon-projectile-data.js', 'weapon-projectile-art.js', 'extra-combat-vfx-data.js', 'extra-combat-vfx.js']
 if include_reviews:
     web_files += ['daily-sword-boss-preview.html', 'daily-sword-boss-preview.js',
                   'daily-sword-boss-preview.css', 'daily-sword-boss-specials.json']

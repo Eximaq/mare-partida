@@ -1,0 +1,617 @@
+{
+  "style": "miracle-shot",
+  "weaponId": 128,
+  "weaponName": "B\u00e1culo do Milagre dos Mil Mares",
+  "mode": "projectile",
+  "generator": "image_gen.imagegen built-in",
+  "generationSource": "/workspace/scratch/c11e9c06eaa9/generated_images/exec-9fe434e3-1b4d-4dfe-a5cd-1595bdcd3555.png",
+  "source": "docs/weapon-projectiles-v1/art-sources/miracle-shot.png",
+  "sourceSha256": "0d04c280228ce1880ccb977e13941aa5cdd3fe98c5d51b34d842988c57caa5be",
+  "sourceBytes": 1210567,
+  "runtime": "assets/effects/weapon-projectiles-v1/miracle-shot.webp",
+  "runtimeSha256": "e71d55355a13f348883a26326a8db1ed99526fc8e826435194160f98056bb5d5",
+  "runtimeBytes": 837760,
+  "sheet": [
+    1774,
+    887
+  ],
+  "canvas": [
+    222,
+    222
+  ],
+  "anchor": [
+    166,
+    111.0
+  ],
+  "frameCount": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "rgbaIdentical": true,
+  "edgeAlphaMax": 1,
+  "minimumVisiblePadding": 19,
+  "visiblePaddingThreshold": 5,
+  "cellCrop": null,
+  "checks": [
+    {
+      "frame": 0,
+      "bboxAlphaAbove5": [
+        36,
+        73,
+        192,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        36,
+        73,
+        30,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 7764
+    },
+    {
+      "frame": 1,
+      "bboxAlphaAbove5": [
+        37,
+        73,
+        195,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        37,
+        73,
+        27,
+        58
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 7809
+    },
+    {
+      "frame": 2,
+      "bboxAlphaAbove5": [
+        34,
+        71,
+        193,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        71,
+        28,
+        58
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8121
+    },
+    {
+      "frame": 3,
+      "bboxAlphaAbove5": [
+        32,
+        73,
+        194,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        32,
+        73,
+        28,
+        58
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8747
+    },
+    {
+      "frame": 4,
+      "bboxAlphaAbove5": [
+        33,
+        71,
+        196,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        33,
+        71,
+        26,
+        58
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8934
+    },
+    {
+      "frame": 5,
+      "bboxAlphaAbove5": [
+        28,
+        72,
+        196,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        72,
+        25,
+        58
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9249
+    },
+    {
+      "frame": 6,
+      "bboxAlphaAbove5": [
+        28,
+        70,
+        198,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        28,
+        70,
+        24,
+        58
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9323
+    },
+    {
+      "frame": 7,
+      "bboxAlphaAbove5": [
+        27,
+        72,
+        196,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        27,
+        72,
+        26,
+        58
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9070
+    },
+    {
+      "frame": 8,
+      "bboxAlphaAbove5": [
+        22,
+        71,
+        196,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        22,
+        71,
+        26,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9001
+    },
+    {
+      "frame": 9,
+      "bboxAlphaAbove5": [
+        22,
+        71,
+        195,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        22,
+        71,
+        27,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8854
+    },
+    {
+      "frame": 10,
+      "bboxAlphaAbove5": [
+        19,
+        71,
+        195,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        19,
+        71,
+        26,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9156
+    },
+    {
+      "frame": 11,
+      "bboxAlphaAbove5": [
+        21,
+        70,
+        195,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        21,
+        70,
+        27,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9062
+    },
+    {
+      "frame": 12,
+      "bboxAlphaAbove5": [
+        20,
+        71,
+        194,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        20,
+        71,
+        28,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9174
+    },
+    {
+      "frame": 13,
+      "bboxAlphaAbove5": [
+        21,
+        71,
+        194,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        21,
+        71,
+        27,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8990
+    },
+    {
+      "frame": 14,
+      "bboxAlphaAbove5": [
+        21,
+        71,
+        197,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        21,
+        71,
+        25,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 9276
+    },
+    {
+      "frame": 15,
+      "bboxAlphaAbove5": [
+        21,
+        71,
+        195,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        21,
+        71,
+        27,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8837
+    },
+    {
+      "frame": 16,
+      "bboxAlphaAbove5": [
+        29,
+        73,
+        193,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        29,
+        73,
+        29,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8382
+    },
+    {
+      "frame": 17,
+      "bboxAlphaAbove5": [
+        30,
+        73,
+        194,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        30,
+        73,
+        28,
+        56
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8343
+    },
+    {
+      "frame": 18,
+      "bboxAlphaAbove5": [
+        31,
+        73,
+        192,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        31,
+        73,
+        29,
+        56
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8309
+    },
+    {
+      "frame": 19,
+      "bboxAlphaAbove5": [
+        32,
+        74,
+        193,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        32,
+        74,
+        29,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8220
+    },
+    {
+      "frame": 20,
+      "bboxAlphaAbove5": [
+        33,
+        73,
+        194,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        33,
+        73,
+        28,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8174
+    },
+    {
+      "frame": 21,
+      "bboxAlphaAbove5": [
+        34,
+        73,
+        194,
+        164
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        73,
+        27,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8217
+    },
+    {
+      "frame": 22,
+      "bboxAlphaAbove5": [
+        35,
+        73,
+        195,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        35,
+        73,
+        27,
+        56
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8148
+    },
+    {
+      "frame": 23,
+      "bboxAlphaAbove5": [
+        37,
+        73,
+        195,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        37,
+        73,
+        27,
+        56
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8082
+    },
+    {
+      "frame": 24,
+      "bboxAlphaAbove5": [
+        34,
+        74,
+        192,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        74,
+        30,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 7883
+    },
+    {
+      "frame": 25,
+      "bboxAlphaAbove5": [
+        34,
+        74,
+        195,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        74,
+        27,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 7819
+    },
+    {
+      "frame": 26,
+      "bboxAlphaAbove5": [
+        35,
+        74,
+        194,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        35,
+        74,
+        27,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 7765
+    },
+    {
+      "frame": 27,
+      "bboxAlphaAbove5": [
+        34,
+        74,
+        196,
+        163
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        74,
+        26,
+        59
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 7965
+    },
+    {
+      "frame": 28,
+      "bboxAlphaAbove5": [
+        34,
+        74,
+        195,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        74,
+        27,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 7980
+    },
+    {
+      "frame": 29,
+      "bboxAlphaAbove5": [
+        35,
+        73,
+        194,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        35,
+        73,
+        27,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8213
+    },
+    {
+      "frame": 30,
+      "bboxAlphaAbove5": [
+        36,
+        74,
+        196,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        36,
+        74,
+        26,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8194
+    },
+    {
+      "frame": 31,
+      "bboxAlphaAbove5": [
+        34,
+        74,
+        195,
+        165
+      ],
+      "paddingAlphaAbove5": [
+        34,
+        74,
+        27,
+        57
+      ],
+      "edgeAlphaMax": 1,
+      "visiblePixels": 8070
+    }
+  ],
+  "frameHashes": [
+    "7e465e9300db37b70f3efea537e96f0bb02640bf24e2ea8bef83387f94c5317e",
+    "dd0ce6bf1a93b13f79f888282594828ae82c4a178ca59e85c62d01dbb3e2d228",
+    "2b37e7966940a06c9a643ac79385ae3e6f7cc97b0db34fd6afa3ea51503cac40",
+    "f566975b9f351ddd0eaa088a12e8b4c65b2643cad2c0d9fbbf438f4462e5027b",
+    "e66e37d3efc12d4e17db521d22c3a49fd1202e589c2f0a36eee096026db88d32",
+    "cbe817b1812331294196e1ae7412f2628963febd04a2014ca3bc11a0dbbb06df",
+    "e9ce54fcfc8574fb1e0df7ed1c23393070898d6e2c70e29cc8aca2dae0b9526f",
+    "e794ff6537b0f7d344d08701a800bb9e55f40215fcc44d6d0d7f5cc7f9f85daa",
+    "0dae2d07de4883358c70879dca9a045cd33113d8cc71483fc9f3a4538d319d7b",
+    "0b7cdc22f2ab4a6485b3033e4f6c69abb15175e385d0863c7a7f944e51deaa86",
+    "97948501eececd37345e39eac0c21f4e9272096390962da94ebaf312072cbc81",
+    "e1e43f675593657ec91e15797640ee93aee137f98645bcc4e6f615659bc21b2f",
+    "16b4856673c6860fa9565499ba1bf485c5a3abce1dbf945592648f0e55507fd4",
+    "79ddb9e66a8c02f6414be13414fe18b258abe232b85cd70850106ae287b7e95c",
+    "5db6bd24a12397116e73a2e68a81cc6fb22fa366da4a08b528ebd5942cdd4427",
+    "f4c28381c9dfbc3da43177cbdb5444e1a2fa357cfa1cd2fabe890c4017fdf852",
+    "00ac2d8ca1297fe7fcb80ceaa5ecc136764d95d922c55065fbf6a9cbde0c02a3",
+    "365f8e755974ad86fd623fb7cc14439b325a2b96fc171c52fac88238fb87da6c",
+    "3308ecdcb726b765a336ffad4b5e80831bf4c3edcbe816f1ce794d8c74f7f7c0",
+    "e82914972c549cd181517b1f19d26bd09c8193557d3a2d74c3e96f2226b42416",
+    "6439475923eff9fd856fff5184a7a621180f0d670718cf31a2a152212ea49e30",
+    "8420fb5dc99f0709f35fe556130a102b185c45544fabdb7d14cdcc0a1c105256",
+    "c582f4e8277ff43489f1900f8ec07f01579aa4907dba8af05f6021fdf0aeee22",
+    "5334ea398ec1215a3d12fa65f9a50c72f13682349fc19dd2db6769004a7f6a99",
+    "d776354f6449494dbc626f7559a4fa9b2733332cca7f64df83532e9f9566e214",
+    "059c4df3fd422af0756d9ad347c52eda95184a353a6be1254ab75dcf244fbb3c",
+    "ba0e03f2912ceed514b237af9ca1908923069c837beba878c9e1d5ea0224df72",
+    "9fc32bb241da53d0534144ef9ace86b3688389e901e60a95ed89b0f0c5777d69",
+    "8bc13442d625bf8bd118afe15e30f6a00da65be19851fa2e9af567127eba8258",
+    "3a4b4dc8d667314098332f95ab63bdcdc2b960b86eba5202ff8c4e2933c31b05",
+    "2f772d9a226d8c300f049392ba7d8d6e1c242690605d82bd27bb8b866373cd08",
+    "0907ebdd0b1db9e76bca4b5052ce488eb2e26490cc044a466bca04777281619d"
+  ],
+  "status": "generated-packaged",
+  "reference": "assets/effects/class-weapons/projectile-128.png",
+  "prompt": "Use case: stylized-concept with visual identity reference. The attached original Kaizoku Idle projectile defines the identity to preserve: the B\u00e1culo do Milagre dos Mil Mares casts a small luminous IVORY-WHITE orb with elegant thin overlapping GOLD oval rings, a fine warm ivory-gold streaming tail to the LEFT and tiny warm white sparkles. Palette #f9e5ad, ivory, pale gold, gentle ochre outlines; luminous pearl-like white core. Preserve the same orb-with-gold-ring identity and side view, no new symbols, wings or other entities. Create a NEW HD pixel-art animated spritesheet of the projectile in continuous flight, exactly32 distinct sequential drawings in exactly8 equal columns and4 equal rows, left-to-right then top-to-bottom. Entire sheet2:1 aspect ratio, ideally1536x768, equal square cells. All32 frames keep the orb body at the same scale, orientation and location around62% cell width and50% height. Animate thin ivory-gold strands flowing backward and overlapping gold ring glints evolving smoothly; subtly change the internal pearl highlights, sparkle positions and trail curves in32 real hand-drawn phases of a seamless loop. No duplicated cells, no whole-sprite rotation or zoom. VERY IMPORTANT SPACING: every complete projectile including particles and glow fits ONLY within the CENTRAL65% of its cell width and60% of cell height. Generous minimum24px transparent padding on every edge of every cell. Shorten the tail to obey these boundaries. Crisp deliberate luminous pixel clusters, refined HD pixel-art material, clean readable silhouette at40px. TRUE transparent RGBA background with alpha ZERO empty space, absolutely no white/gray cloud matte and no background haze. No text, numbering, grid, borders, ground, shadow, character, weapon, impact, explosion or disappearance. All32 frames are flight.",
+  "processing": "Source PNG byte-for-byte copied. Whole source RGBA serialized as exact lossless WebP. No alpha cleanup, resizing, or redrawing. Grid frame rectangles and optional shared integer beam crop are metadata only."
+}

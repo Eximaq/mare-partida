@@ -1,3 +1,5 @@
+> **Atualização de 11/12/2026:** o Chromium foi recuperado e os dois fixtures passaram no conjunto #528 + #531. O bloqueio de navegador descrito abaixo é histórico. O build integral permanece pendente; veja [CONTINUATION-2026-12-11.md](CONTINUATION-2026-12-11.md).
+
 # Validação do build e integração com o personagem V6
 
 Registro de 11 de dezembro de 2026, após a integração da main V6 no PR #528. O build completo do cliente permanece **bloqueado pela materialização parcial do repositório neste ambiente**. O gate de integridade do personagem V6 e as três suítes V6 menores foram executados com sucesso. Esse resultado não comprova publicação, navegador ou combate online.
