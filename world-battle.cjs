@@ -10,6 +10,7 @@ const worldMonsterCatalog=require('./monster-game-catalog.js').create({monsters:
 const prisonCatalog=Object.fromEntries(Object.entries(worldMonsterCatalog).filter(([,monster])=>!monster.worldOnly));
 const H=require('./haki-system.js'),fruits=require('./fruit-runtime.cjs'),zoan=require('./zoan-art.js');
 const talents=require('./talent-runtime.cjs'),{T,U,TC}=talents;
+const talentVisuals=require('./talent-visuals.cjs');
 const catalog=require('./character-catalog.js').create({characters});
 require('./combat-vfx-data.js');const vfx=require('./combat-vfx.js');
 const projectileVisuals=require('./projectile-visuals.cjs');
@@ -254,6 +255,9 @@ function applyCurrentEncounterBalance(b){
 const previousModularMapsHash='0c6eed19d6c5218066779d482f7027c8a39a5b2be664faeca1c369c044969f5d';
 function upgradeBalance(b){
  if(!b)return;
+ // Confirmed talent visuals preserve the exact standalone and combined visual
+ // predecessors, including live resources, cooldowns, jobs and reward state.
+ if(['60bd96741fe72740d18a420a3a6beaa7331270f4bc6c31675dc40258a6a6605b','f5da8bd27b283725bcdb3bf1a4f7fe7df6af459ee05bdb70a60914ed85a1479e','a6eabdef3f934bc7cbca12a8517a25c4d245cfe1a5f9bf078d0a1b550094611c'].includes(b.rulesHash)){b.rulesHash=rulesHash;return;}
  // Persistent PvP selection preserves the already published live simulation.
  if(b.rulesHash==='0e82b0547b4581f8b582a3b708b724643bca8ed544f927877df19a14f377e3ce'){b.rulesHash=rulesHash;return;}
  // Exact current main and the published manual-duel branch keep their live
@@ -469,7 +473,7 @@ function create(area,stats,now,rng=Math.random){
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const live=m=>m?.alive&&m.hp>0&&!m.returning;
-function event(b,type,data={}){const next={seq:++b.seq,type,...data};b.events.push(next);projectileVisuals.record(b,next);b.events=b.events.slice(-24);return b.seq;}
+function event(b,type,data={}){const next={seq:++b.seq,type,...data};b.events.push(next);projectileVisuals.record(b,next);talentVisuals.record(b,next);b.events=b.events.slice(-24);return b.seq;}
 function face(a,p){const dx=p.x-a.x,dy=p.y-a.y;a.direction=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'back':'front';a.emberFacing={left:'west',right:'east',front:'south',back:'north'}[a.direction];}
 function move(a,goal,speed,dt,nav){const old={x:a.x,y:a.y},route=nav.path(a,goal);nav.follow(a,route,speed,dt);a.moving=distance(old,a)>.01?1:0;if(a.moving)face(a,{x:a.x+(a.x-old.x),y:a.y+(a.y-old.y)});}
 function target(b){return b.mobs.find(m=>m.id===b.targetId&&live(m));}
@@ -481,7 +485,7 @@ function retainBasicCadence(b,c,stats,now){
   c.manualPath?.length||c.hero.talentControl?.remaining>0||b.weeklyFrozenUntil>now||!m||m.id!==phase.targetId||
   f?.id!==phase.fruitId||!!f?.transformed!==phase.transformed||distance(c.hero,m)>stats.range||!c.nav.projectileClear(c.hero,m))resetBasicCadence(b);
 }
-function cancel(b){resetBasicCadence(b);b.peerPoseFloor=b.seq;projectileVisuals.clear(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
+function cancel(b){resetBasicCadence(b);b.peerPoseFloor=b.seq;projectileVisuals.clear(b);talentVisuals.cancel(b);b.actionLockUntil=0;fruits.reset(b);b.auto=false;b.targetId=null;b.unreachableUntil={};b.autoRoute=null;b.pending=null;b.skillJob=null;b.projectiles=[];}
 function changeArea(b,area,now,rng){cancel(b);resetHaki(b);delete b.prison;delete b.dungeon;b.talents=null;b.area=area;b.mobs=[];populate(b,now,rng);}
 function enterPrison(b,spec,stats,hero,{id=randomUUID(),stolen=0,missionRunId=b.prison?.missionRunId}={}){
  if(!prison.validFloor(spec.floor)||!Number.isFinite(spec.hp)||spec.hp<=0)throw Error('Invalid prison enemy');
@@ -587,6 +591,7 @@ function step(b,c){
  if(!Number.isFinite(c.dt)||c.dt<0||c.dt>1)throw new RangeError('Invalid battle step');
  if(b.rulesHash!==rulesHash)throw new Error('battle_rules_changed');
  projectileVisuals.prune(b,c.now);
+ talentVisuals.prune(b,c.now);
  const {hero,nav,classId}=c,kills=[],talentSteals=[];let potionsUsed=0,manaPotionsUsed=0,rt=talents.load(b),stats=combatStats(b,c,rt),g=talents.game(b,c);
  const chroniclesActorId=b.chroniclesInstanceId?c.shared?.actorId:undefined;
  b.metrics??={seconds:0,damage:0};b.metrics.seconds=Math.min(Number.MAX_SAFE_INTEGER,b.metrics.seconds+c.dt);
@@ -656,7 +661,7 @@ function step(b,c){
   for(const action of list){
    if(action.delay>0){rt.ultimate.delayed.push(action);continue;}
    if(action.selfBurn){b.hp=Math.max(0,b.hp-action.selfBurn);if(!b.hp)die();continue;}
-   if(action.visualOnly){event(b,'talent',{id:action.target.id,kind:action.kind});continue;}
+   if(action.visualOnly){event(b,'talent',{id:action.target.id,kind:action.kind,at:now,x:action.target.x,y:action.target.y});continue;}
    if(!live(action.target)||b.hp<=0)continue;
    if(!clear(action.from||hero,action.target))continue;
    const amount=['artillery','empathy'].includes(action.kind)?characters.damage({...stats,elemental:action.amount},action.target.empRemaining>0?0:(action.target.magicDefense??action.target.defense),{type:'elemental'}):action.amount;
@@ -672,7 +677,10 @@ function step(b,c){
   const offensiveDamage=m?(c.pvp?amount:Math.min(amount,m.hp/characters.monsterBalance.playerDamage)):0;
   const actual=land(m,amount,now,slow,meta?.wear,meta? !meta.magic:undefined,meta?.visual);if(!actual||!meta)return;
   const hitStats=meta.stats,passive=TC.afterHit(g,rt,{target:m,...meta,damage:actual,offensiveDamage,random:rng,actorId:chroniclesActorId});contact(passive,m);
-  actions(U.after(g,rt.ultimate,{target:m,hero,...meta,damage:offensiveDamage,enemies:enemies(),clear,random:rng,actorId:chroniclesActorId}));
+  const fieldCount=rt.ultimate.fields.length;
+  const ultimateActions=U.after(g,rt.ultimate,{target:m,hero,...meta,damage:offensiveDamage,enemies:enemies(),clear,random:rng,actorId:chroniclesActorId});
+  talentVisuals.recordFields(b,rt.ultimate.fields.slice(fieldCount),now);
+  actions(ultimateActions);
   if(passive.pierce)for(const other of TC.piercingTargets(hero,m,enemies(),hitStats.range+125))if(clear(m,other))secondaryProjectile(m,other,offensiveDamage*.5);
  }
  function hit(m,multiplier,damageType,at,area=false,slow=0,basic=false,wear=null,attackSeq,skillIndex){
@@ -722,7 +730,7 @@ function step(b,c){
   if(r.trigger==='immortal')b.talentCooldowns.immortalUntil=now+600000;
   if(r.trigger==='guardianAngel'){b.talentCooldowns.guardianUntil=now+600000;const restored=Math.max(0,stats.maxHP-b.hp);b.hp=stats.maxHP;b.energy=stats.maxEnergy;if(restored)c.pvp?.healed?.(restored,{reason:'regen'});for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.talentControl={type:'stun',remaining:2};}
   if(r.trigger==='emp'){b.talentCooldowns.empUntil=now+45000;for(const m of enemies().filter(m=>talents.visible(hero,nav.map,m)))m.empRemaining=10;}
-  if(r.trigger||r.shieldTriggered)event(b,'talent',{kind:r.trigger||'energyShield'});
+  if(r.trigger||r.shieldTriggered)event(b,'talent',{kind:r.trigger||'energyShield',at:now,x:hero.x,y:hero.y});
   if(r.explode&&b.hp>0)for(const other of enemies())if(distance(hero,other)<=120&&clear(hero,other))land(other,characters.damage({...stats,elemental:stats.attack},(other.empRemaining>0?0:(other.magicDefense??other.defense))*(1-stats.magicPen),{type:'elemental',multiplier:.6}),now);
   if(b.hp<=0)die();
  }

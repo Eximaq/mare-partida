@@ -150,6 +150,37 @@ test('online talent events keep sequence dedupe and dispatch their kind into the
  }finally{f.renderer.dispose();}
 });
 
+for(const [name,id,withTarget]of [
+ ['a target that moved after the hit','target',true],
+ ['a target absent from the current and previous frame','departed',false],
+ ['a defensive activation after the owner moved',null,false],
+])test('the owner talent painter preserves confirmed contact coordinates for '+name,async()=>{
+ const f=fixture();try{
+  await f.renderer.preload(['talent:lightning']);const ctx=context();
+  const event=freeze({type:'talent',kind:'lightning',id,seq:41,x:460,y:180,at:1000});
+  const env=gameHarness({ctx,MareExtraCombatVfx:f.api,previous:new Map(),epoch:1200,onlineBattleSeq:40,presentationEvents:freeze([event]),b:{seq:41}});
+  if(!withTarget)env.world.mobs=[];
+  const source=gameFunction('syncOnlineBattle'),start=source.indexOf('    const events=presentationEvents.filter'),end=source.indexOf('    onlineBattleSeq=b.seq;',start)+'    onlineBattleSeq=b.seq;'.length;
+  const body=source.slice(start,end);vm.runInContext('{'+body+'}',env);vm.runInContext('{'+body+'}',env);
+  assert.equal(env.world.fx.length,1);const effect=env.world.fx[0];
+  assert.deepEqual({x:effect.x,y:effect.y},{x:460,y:180},'The confirmed contact must win over the actor current position.');
+  assert.equal(effect.max,.5);assert.ok(Math.abs(effect.life-.3)<1e-9,'The first received frame must already be 200 ms into the event.');
+  paintGameFx(env);assert.ok(colors(ctx).has('40,80,120'),'The owner must use the same authored phase as peers at this server time.');
+ }finally{f.renderer.dispose();}
+});
+
+for(const [name,epoch]of [['at its exact expiry',1500],['after delayed delivery',1800],['before its confirmed start',999]])
+test('the owner cannot restart a talent effect '+name,async()=>{
+ const f=fixture();try{
+  const ctx=context(),env=gameHarness({ctx,MareExtraCombatVfx:f.api,previous:new Map(),epoch,onlineBattleSeq:40,
+   presentationEvents:freeze([{type:'talent',kind:'lightning',id:'target',seq:41,x:460,y:180,at:1000}]),b:{seq:41}});
+  const source=gameFunction('syncOnlineBattle'),start=source.indexOf('    const events=presentationEvents.filter'),end=source.indexOf('    onlineBattleSeq=b.seq;',start)+'    onlineBattleSeq=b.seq;'.length;
+  vm.runInContext('{'+source.slice(start,end)+'}',env);assert.equal(env.world.fx.length,0);
+  assert.equal(env.onlineBattleSeq,41,'The server sequence must still be consumed once.');
+  paintGameFx(env);await Promise.resolve();assert.equal(coloredPixels(ctx),0);assert.deepEqual(f.requests,[]);
+ }finally{f.renderer.dispose();}
+});
+
 for(const [name,event,previous,expected]of [
  ['retains the last known target position',{type:'talent',kind:'lightning',id:'departed',seq:41},[['departed',{id:'departed',x:420,y:180}]],{x:420,y:180}],
  ['skips a target with no known position',{type:'talent',kind:'lightning',id:'unknown',seq:41},[],null],

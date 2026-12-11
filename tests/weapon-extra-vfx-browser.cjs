@@ -18,7 +18,7 @@ const modules = [
 ];
 const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaizoku Idle · projéteis e efeitos</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101923;color:#ecf2f6;font:15px system-ui,sans-serif}header{padding:28px 24px;border-bottom:1px solid #40515d;background:#17232f}h1{font-size:25px;margin:0 0 8px;color:#ead399}header p{max-width:960px;margin:0;line-height:1.5;color:#b8c9d7}main{padding:18px 24px 32px;max-width:1600px;margin:auto}h2{font-size:20px;margin:20px 0 14px;color:#ead399}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}article{background:#1b2b38;border:1px solid #40515d;border-radius:8px;min-width:0;overflow:hidden}h3{font-size:14px;line-height:1.35;min-height:52px;margin:0;padding:14px 14px 0}article p{color:#b3c5d2;font-size:12px;margin:0;padding:5px 14px 0}article canvas{width:100%;height:auto;display:block;image-rendering:pixelated}#probe{display:none}@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){header{padding:22px 18px}main{padding:10px 18px 24px}.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:22px}}
-</style></head><body><header><h1>Kaizoku Idle · projéteis e efeitos adicionais</h1><p>16 armas e 12 efeitos adicionais. Amostras dos consumidores reais, com atlas WebP. Os projéteis são ampliados 2× nesta revisão; posição, dano e recarga continuam sob controle do combate.</p></header><canvas id="probe" width="420" height="420"></canvas><main><h2>Projéteis por arma</h2><section id="weapons" class="grid"></section><h2>Talentos, campos e chefes</h2><section id="extras" class="grid"></section></main>${modules.map(file => '<script src="/' + file + '"></script>').join('')}</body></html>`;
+</style></head><body><header><h1>Kaizoku Idle · projéteis e efeitos adicionais</h1><p>16 armas e 12 efeitos adicionais. Amostras dos consumidores reais, com atlas WebP. Os projéteis são ampliados 2× nesta revisão; posição, dano e recarga continuam sob controle do combate.</p></header><canvas id="probe" width="420" height="420"></canvas><main><h2>Projéteis por arma</h2><section id="weapons" class="grid"></section><h2>Talentos, campos e chefes</h2><section id="extras" class="grid"></section><h2>Talentos vistos por outros jogadores e no replay</h2><section id="public-talents" class="grid"></section></main>${modules.map(file => '<script src="/' + file + '"></script>').join('')}</body></html>`;
 const report = {
   kind: 'real-chromium-weapon-and-extra-consumer-regression',
   generatedAt: new Date().toISOString(),
@@ -123,14 +123,15 @@ async function transportCase(browser, url, viewport, failed) {
         if (process.env.MARE_VFX_QA_MUTATION === 'disable-weapon-painter') await page.evaluate(() => { MareWeaponProjectileArt = { ...MareWeaponProjectileArt, draw: () => false }; });
         result.weapons = await page.evaluate(() => VfxBrowserQA.runWeapons());
         result.extras = await page.evaluate(() => VfxBrowserQA.runExtras());
+        result.publicTalents = await page.evaluate(() => VfxBrowserQA.runPublicTalents());
         result.budget = await page.evaluate(() => VfxBrowserQA.runBudget());
         result.gallery = await page.evaluate(() => VfxBrowserQA.gallery());
         result.imageRequests = assetRequests(observed.requests).map(path => new URL(path).pathname);
         result.legacyPngRequests = legacyPngs(observed.requests).map(path => new URL(path).pathname);
         result.errors = observed.errors;
-        result.failures = [...result.weapons.failures, ...result.extras.failures, ...result.budget.failures, ...observed.errors];
+        result.failures = [...result.weapons.failures, ...result.extras.failures, ...result.publicTalents.failures, ...result.budget.failures, ...observed.errors];
         if (result.gallery.horizontalOverflow) result.failures.push('Gallery overflows the viewport horizontally');
-        if (result.gallery.cards !== 28) result.failures.push('Gallery must contain 16 weapons and 12 extra consumers');
+        if (result.gallery.cards !== 37) result.failures.push('Gallery must contain 16 weapons, 12 extra consumers and 9 public talent projections');
         if (result.legacyPngRequests.length) result.failures.push('Ready authored atlas unexpectedly requested legacy PNG');
         result.screenshot = 'weapon-extra-' + viewport.width + '.png';
         await page.screenshot({ path: path.join(output, result.screenshot), fullPage: true, animations: 'disabled' });
@@ -142,7 +143,7 @@ async function transportCase(browser, url, viewport, failed) {
     }
     report.status = report.failures.length ? 'failed' : 'passed';
     await fsp.writeFile(path.join(output, 'browser-validation.json'), JSON.stringify(report, null, 2) + '\n');
-    console.log(JSON.stringify({ status: report.status, browserVersion: report.browserVersion, viewports: report.viewports.map(value => ({ width: value.viewport.width, weapons: value.weapons.samples.length, extras: value.extras.samples.length, failures: value.failures.length })), failureCount: report.failures.length, failures: report.failures.slice(0, 20), output }, null, 2));
+    console.log(JSON.stringify({ status: report.status, browserVersion: report.browserVersion, viewports: report.viewports.map(value => ({ width: value.viewport.width, weapons: value.weapons.samples.length, extras: value.extras.samples.length, publicTalents: value.publicTalents.samples.length, failures: value.failures.length })), failureCount: report.failures.length, failures: report.failures.slice(0, 20), output }, null, 2));
     assert.equal(report.failures.length, 0, 'Real browser VFX regressions failed');
   } catch (error) {
     report.status = 'failed'; report.fatalError = error.stack || String(error);

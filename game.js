@@ -2154,8 +2154,9 @@
     if(passive.heal>0)restoreHero(passive.heal);
     if(passive.gold){game.gold+=passive.gold;game.stats.goldEarned+=passive.gold;session.gold+=passive.gold;spawnVisual(target.x,target.y-60,'+'+passive.gold+' Berry','#edcf83',11);}
   }
-  function presentTalentEffect(kind,position=world.hero,duration=.5,color='#e5c47f'){
-    world.fx.push({x:position.x,y:position.y,talentVfx:kind,ring:1,life:duration,max:duration,color});
+  function presentTalentEffect(kind,position=world.hero,duration=.5,color='#e5c47f',elapsed=0){
+    if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=duration)return;
+    world.fx.push({x:position.x,y:position.y,talentVfx:kind,ring:1,life:duration-elapsed,max:duration,color});
   }
   function applyUltimateActions(actions){
     for(const action of actions){
@@ -2867,8 +2868,9 @@
         if(!session.onlineImpacts?.schedule(e,world.time))presentOnlineImpact(e,m);
       }
       if(e.type==='talent'){
-        const position=e.id==null?world.hero:m||previous.get(e.id);
-        if(position)presentTalentEffect(e.kind,position);
+        const position=Number.isFinite(e.x)&&Number.isFinite(e.y)?e:e.id==null?world.hero:m||previous.get(e.id);
+        const elapsed=Number.isFinite(e.at)?(epoch-e.at)/1000:0;
+        if(position)presentTalentEffect(e.kind,position,.5,'#e5c47f',elapsed);
       }
       if(e.type==='hurt'){if(MareVisualCompletoRenderer.equipped(game))MareSpriteCombatV2.hurt(world.hero,e.amount,world.time,{protected:game.hp<=0});spawnVisual(world.hero.x,world.hero.y-70,'-'+Math.round(e.amount),'#ff9b94',15);world.hero.hit=.2;}
       if(e.type==='skill'){
@@ -5950,7 +5952,7 @@
     const frameId=typeof lastTime==='number'&&lastTime>0?lastTime:at;
     if(sharedLobbyFrame.sampledFrame===frameId)return sharedLobbyFrame.players;
     sharedLobbyFrame.sampledFrame=frameId;
-    for(const peer of sharedLobbyFrame.players)Object.assign(peer,peer.presentation.sample(at),{visualHeight:96,visualWidth:96,hakiVisualAge:elapsed/1000,sampledAttack:peer.attackTimeline?.sample(at),nextAttack:peer.attackTimeline?.upcoming(at),sampledFruit:peer.fruitPresentation?.sample(at)});
+    for(const peer of sharedLobbyFrame.players)Object.assign(peer,peer.presentation.sample(at),{visualHeight:96,visualWidth:96,hakiVisualAge:elapsed/1000,sampledAttack:peer.attackTimeline?.sample(at),nextAttack:peer.attackTimeline?.upcoming(at),sampledFruit:peer.fruitPresentation?.sample(at),talentVisualTime:peer.attackTimeline?.serverTime(at)??peer.visualServerNow+Math.max(0,elapsed)});
     return sharedLobbyFrame.players;
   }
   function drawSharedLobbyPlayer(peer){
@@ -6012,6 +6014,11 @@
       layer,drawClassSkillArt,targetPoint:combatChest,actorHeight:combatVisualHeight,
       weaponStyle:actor=>MareClassWeaponVfx.style(itemDefs[actor.equipment?.weapon?.def])
     });
+  }
+  function drawSharedTalentEffects(peers,layer){
+    if(!session||scene==='lobby'||(scene!=='hunt'&&!isOnlinePvpCombat()))return;
+    const selfId=ONLINE_GAME?.data?.character?.id,quality=reducedFX?'economico':W<720?'mobile':'desktop';
+    for(const peer of peers)if(peer.id!==selfId)globalThis.MareExtraCombatVfx?.drawPresentation?.(ctx,peer.talentVisual,peer.talentVisualTime,{layer,quality});
   }
   function drawDuelPeerProjectiles(peers){
     if(!isDuelCombat())return;
@@ -6205,9 +6212,9 @@
     }
     light.draw(ctx,targets,view);
   }
-  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}beginSkillVfxFrame();const peers=sharedLobbyPlayers(),presentationNow=(globalThis.performance?.now()??Date.now()),fruitVisual=ONLINE_GAME&&session.onlineAdvancedFruit?.sample(presentationNow),lowerVisual=session.onlineFruitShots?.sample(presentationNow),fruitState=fruitVisual?.advanced||session.rankA,fruitTime=fruitVisual?.now??world.time;camera.begin(ctx,activeMap());MareMapPlayerHud.beginFrame(ctx);drawBackground();globalThis.MareWorldSurface?.draw(ctx,activeMap(),camera,W,H);livingWorld.ground(ctx,activeMap(),camera,W,H);if(globalThis.MareSkillRemakeScene)drawSkillRemakeLighting(peers,fruitState,fruitTime,lowerVisual,presentationNow);drawMapTravelMarkers('back');if(scene==='lobby')drawTownActors();if(fruitState)MareRankA.draw(ctx,fruitState,fruitTime,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'||isOnlinePvpCombat()){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawSharedFruitEffects(peers,'back');drawDuelPeerEffects(peers,'back');drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);
+  function drawWorld(){if(!game){ctx.fillStyle='#123740';ctx.fillRect(0,0,W,H);return;}beginSkillVfxFrame();const peers=sharedLobbyPlayers(),presentationNow=(globalThis.performance?.now()??Date.now()),fruitVisual=ONLINE_GAME&&session.onlineAdvancedFruit?.sample(presentationNow),lowerVisual=session.onlineFruitShots?.sample(presentationNow),fruitState=fruitVisual?.advanced||session.rankA,fruitTime=fruitVisual?.now??world.time;camera.begin(ctx,activeMap());MareMapPlayerHud.beginFrame(ctx);drawBackground();globalThis.MareWorldSurface?.draw(ctx,activeMap(),camera,W,H);livingWorld.ground(ctx,activeMap(),camera,W,H);if(globalThis.MareSkillRemakeScene)drawSkillRemakeLighting(peers,fruitState,fruitTime,lowerVisual,presentationNow);drawMapTravelMarkers('back');if(scene==='lobby')drawTownActors();if(fruitState)MareRankA.draw(ctx,fruitState,fruitTime,world.mobs,'back',world.hero);drawCombatVfx('back');if(scene==='hunt'||isOnlinePvpCombat()){const nav=navigator();MareHakiArt.drawKing(ctx,presentHaki(),nav,combatLine,reducedFX);for(const peer of peers)if(peer.haki?.kingFX>0)MareHakiArt.drawKing(ctx,MareHakiArt.presentation(peer.haki,peer.hakiVisualAge),nav,combatLine,reducedFX);}drawSharedFruitEffects(peers,'back');drawDuelPeerEffects(peers,'back');drawSharedTalentEffects(peers,'back');drawEntityLayer(peers);if(scene==='hunt'&&ONLINE_GAME?.data?.online.battle?.weeklyBossInstanceId)for(const m of livingMobs())globalThis.MareWeeklyAdmiralArt?.vfx(ctx,m,'front',undefined,reducedFX);
     if(fruitState)MareRankA.draw(ctx,fruitState,fruitTime,world.mobs,'front',world.hero,combatLine);
-    drawSharedFruitEffects(peers,'front');drawDuelPeerEffects(peers,'front');
+    drawSharedFruitEffects(peers,'front');drawDuelPeerEffects(peers,'front');drawSharedTalentEffects(peers,'front');
     if(ONLINE_GAME?.data?.online.battle?.chroniclesInstanceId)for(const m of livingMobs())MareChroniclesArt.vfx(ctx,m,'front',reducedFX);
     drawRankB();
     drawExpansion();

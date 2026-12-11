@@ -1,0 +1,52 @@
+{
+  "kind": "skills-remake-checkpoint-12",
+  "date": "2026-12-11",
+  "coverage": {
+    "atlas": 189,
+    "bindings": 218,
+    "animatedFrames": 6648,
+    "preservedStaticIcons": 3,
+    "newSupplementAtlas": 18,
+    "newSupplementFrames": 576
+  },
+  "preservedEquippedAuras": [
+    "Yami",
+    "Mera",
+    "Hie",
+    "Beta",
+    "Gura",
+    "Phoenix"
+  ],
+  "publicTalentsValidation": "../weapon-projectiles-v1/public-talents-validation.json",
+  "publicTalentsValidationSha256": "d81164177401e28e965d678894d30741203eb991a6a1219bedc10ceca24ddac7",
+  "buildAudit": {
+    "kind": "static-build-reference-audit",
+    "publishedFiles": 1992,
+    "publishedBytes": 361306985,
+    "staticUnresolvedReferencePairs": 4384,
+    "knownMainFilesReferencedButMissing": 2308,
+    "knownMainReferencedMissingBytes": 348921987,
+    "caseCollisions": [],
+    "vfxAssets": {
+      "count": 189,
+      "missing": [],
+      "changed": []
+    },
+    "publicDeployReady": false,
+    "note": "The build command passed. General source assets remain absent in this partial checkout; static references include legacy and fallback paths. All 189 task VFX assets are checked separately against source bytes.",
+    "missingMainReferencesPresentInLocalSource": 27,
+    "missingMainReferencesAlsoMissingInLocalSource": 2281
+  },
+  "restoredAuthenticMainFiles": {
+    "count": 485,
+    "bytes": 126864755,
+    "gitBlobVerificationFailures": 0
+  },
+  "limits": {
+    "fullCheckoutVerified": false,
+    "authenticatedTwoAccountCombatVerified": false,
+    "deviceFpsVerified": false,
+    "publicDeploymentPerformed": false,
+    "globalTestSuitePassed": false
+  }
+}
