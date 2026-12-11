@@ -37,7 +37,8 @@
         if(!snapshot||at-received>5000)return [];
         return [...states.values()].map(({actor,movement,attack,fruit})=>({...actor,
           hero:{...actor.hero,...movement.sample(at)},pose:actor.hp>0?attack.sample(at):null,
-          nextAttack:actor.hp>0?attack.upcoming(at):null,sampledFruit:actor.hp>0?fruit?.sample(at)??null:null}));
+          nextAttack:actor.hp>0?attack.upcoming(at):null,sampledFruit:actor.hp>0?fruit?.sample(at)??null:null,
+          talentVisualTime:attack.serverTime?.(at)}));
       }
     };
   }
@@ -102,7 +103,10 @@
       ctx.setTransform(cam.scale,0,0,cam.scale,cam.tx,cam.ty);
       s.ground(ctx,cam,cam.width,cam.height,secondsAmbient,!!view.paused);
       living?.ground(ctx,s.map,cam,cam.width,cam.height);
+      const effectQuality=reduced?'economico':(view.cssWidth||width)<720?'mobile':'desktop';
+      root.MareSkillRemake?.beginFrame({quality:effectQuality});
       view.drawEffects?.(ctx,'back',actors);
+      for(const actor of arena.actors??[])root.MareExtraCombatVfx?.drawPresentation?.(ctx,actor.talentVisual,Number.isFinite(actor.talentVisualTime)?actor.talentVisualTime:seconds*1000,{layer:'back',quality:effectQuality});
       const props=typeof s.props==='function'?s.props():s.props??[];
       const entries=props.map(p=>({base:p.base??p.y+p.h,object:p}));
       for(const actor of actors)entries.push({base:actor.hero.y,actor});
@@ -123,6 +127,7 @@
       living?.foreground(ctx,s.map,cam,cam.width,cam.height);
       for(const actor of visibleActors)paintLabels(ctx,actor,cam);
       view.drawEffects?.(ctx,'front',actors);
+      for(const actor of arena.actors??[])root.MareExtraCombatVfx?.drawPresentation?.(ctx,actor.talentVisual,Number.isFinite(actor.talentVisualTime)?actor.talentVisualTime:seconds*1000,{layer:'front',quality:effectQuality});
       ctx.restore();living?.presented();return {ready:true,status,cam,actors:actors.length};
     }
     // The UI keeps this controller and its prepared stage when the dialog closes.

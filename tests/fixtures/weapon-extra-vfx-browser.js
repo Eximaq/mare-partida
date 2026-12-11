@@ -191,6 +191,41 @@
     if (!measure().visible || MareSkillRemake.stats().draws > 5) failures.push('economic burn trail must remain visible with at most five instances');
     return { failures, swaps, final: MareSkillRemake.stats() };
   }
+  function publicState(binding, offset = 0) {
+    const kind = binding.split(':')[1], startedAt = offset + 1000;
+    const state = { version: 1, at: offset + 1200, events: [], fields: [] };
+    if (kind === 'gravity') state.fields.push({ id: 'gravity:17', kind, x: 210, y: 270, startedAt, until: startedAt + 2000 });
+    else if (kind === 'burnLine') state.fields.push({ id: 'burnLine:17', kind, from: { x: 75, y: 280 }, to: { x: 345, y: 280 }, startedAt, until: startedAt + 4000 });
+    else state.events.push({ seq: 17, kind, x: 210, y: 290, at: startedAt, durationMs: 500 });
+    return freeze(state);
+  }
+  function paintPublic(binding, age, offset = 0, layer) {
+    const state = publicState(binding, offset), before = JSON.stringify(state);
+    const field = binding === 'talent:gravity' || binding === 'talent:burnLine';
+    begin(); clear();
+    const drawn = MareExtraCombatVfx.drawPresentation(ctx, state, offset + 1000 + age, { layer: layer || (field ? 'back' : 'front'), quality });
+    return { drawn, ...measure(), statePreserved: before === JSON.stringify(state), stats: MareSkillRemake.stats() };
+  }
+  async function runPublicTalents() {
+    const failures = [], samples = [], epoch = Date.parse('2026-12-11T12:00:00Z');
+    for (const [binding, label] of extraCases.filter(([id]) => id.startsWith('talent:'))) {
+      begin(); await MareSkillRemake.preload([binding]);
+      const field = binding.endsWith(':gravity') || binding.endsWith(':burnLine'), age = field ? 700 : 325;
+      const first = paintPublic(binding, 150, epoch), live = paintPublic(binding, age, epoch), replay = paintPublic(binding, age);
+      guard(first, binding + ': public birth', failures); guard(live, binding + ': public live clock', failures); guard(replay, binding + ': recorded replay clock', failures);
+      if (live.hash !== replay.hash) failures.push(binding + ': epoch and relative clocks disagree');
+      if (first.hash === live.hash) failures.push(binding + ': public effect stopped animating');
+      if (paintPublic(binding, age).hash !== replay.hash) failures.push(binding + ': paused replay advanced');
+      if (paintPublic(binding, 150).hash !== first.hash) failures.push(binding + ': rewind restarted at another phase');
+      const expired = paintPublic(binding, binding.endsWith(':gravity') ? 2000 : binding.endsWith(':burnLine') ? 4000 : 500);
+      const future = paintPublic(binding, -1), wrongLayer = paintPublic(binding, age, 0, field ? 'front' : 'back');
+      for (const [name, result] of [['expired', expired], ['future', future], ['wrong layer', wrongLayer]])
+        if (result.visible || result.stats.draws || result.drawn) failures.push(binding + ': ' + name + ' painted');
+      samples.push({ binding, label, liveHash: live.hash, replayHash: replay.hash, birthHash: first.hash, statePreserved: true,
+        pausedAndRewound: true, expired: !expired.visible, bounds: live.bounds });
+    }
+    return { failures, samples, liveEpochMs: epoch, authenticatedCombatVerified: false };
+  }
   function card(section, title, subtitle) {
     const article = document.createElement('article'), heading = document.createElement('h3'), detail = document.createElement('p'), canvas = document.createElement('canvas');
     heading.textContent = title; detail.textContent = subtitle; canvas.width = 420; canvas.height = 320;
@@ -198,7 +233,7 @@
     return canvas.getContext('2d');
   }
   async function gallery() {
-    document.querySelector('#weapons').replaceChildren(); document.querySelector('#extras').replaceChildren();
+    document.querySelector('#weapons').replaceChildren(); document.querySelector('#extras').replaceChildren(); document.querySelector('#public-talents').replaceChildren();
     for (const style of weaponStyles) {
       begin(); await MareWeaponProjectileArt.preload([style]);
       const d = MareWeaponProjectileData.styles[style], c = card('#weapons', d.name, 'Item ' + d.itemId + ' · 32 quadros · ampliação 2×');
@@ -213,7 +248,14 @@
       c.save(); c.translate(0, -60);
       drawCase(c, binding, caseState(binding), t); c.restore();
     }
+    for (const [binding, label] of extraCases.filter(([id]) => id.startsWith('talent:'))) {
+      begin(); await MareSkillRemake.preload([binding]);
+      const field = binding.endsWith(':gravity') || binding.endsWith(':burnLine'), c = card('#public-talents', label, 'Projeção pública · clocks de peers e replay');
+      c.save(); c.translate(0, -60);
+      MareExtraCombatVfx.drawPresentation(c, publicState(binding), field ? 1700 : 1325, { layer: field ? 'back' : 'front', quality });
+      c.restore();
+    }
     return { horizontalOverflow: document.documentElement.scrollWidth > innerWidth, cards: document.querySelectorAll('article').length };
   }
-  window.VfxBrowserQA = { weaponStyles, extraCases, paintWeapon, paintExtra, runWeapons, runExtras, runBudget, gallery };
+  window.VfxBrowserQA = { weaponStyles, extraCases, paintWeapon, paintExtra, paintPublic, runWeapons, runExtras, runBudget, runPublicTalents, gallery };
 })();

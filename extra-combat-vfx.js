@@ -58,6 +58,33 @@
    drawn++;
   }}finally{ctx.restore();}return drawn;
  }
- const api=Object.freeze({drawTrigger,drawFields});root.MareExtraCombatVfx=api;
+ // Peers use the buffered server clock; replays supply their recorded relative
+ // clock. Sampling is stateless so pause, seek and repeated snapshots cannot
+ // restart an effect, consume an event or move a confirmed contact point.
+ function drawPresentation(ctx,visual,clockMs,{layer='front',quality='desktop'}={}){
+  if(!ctx||visual?.version!==1||!finite(clockMs))return 0;
+  let drawn=0;const seen=new Set();
+  if(layer==='front'&&Array.isArray(visual.events)){
+   for(const event of visual.events.slice(-16)){
+    if(!Number.isSafeInteger(event?.seq)||event.seq<0||seen.has(event.seq)||!point(event)||
+     !Object.hasOwn(triggers,event.kind)||!finite(event.at)||!finite(event.durationMs)||event.durationMs<=0||
+     clockMs<event.at||clockMs>=event.at+event.durationMs)continue;
+    seen.add(event.seq);
+    if(drawTrigger(ctx,event,{elapsedMs:clockMs-event.at,durationMs:event.durationMs}))drawn++;
+   }
+  }else if(layer==='back'&&Array.isArray(visual.fields)){
+   const fields=[];
+   for(const field of visual.fields.slice(-16)){
+    if(typeof field?.id!=='string'||!field.id||seen.has(field.id)||
+     !finite(field.startedAt)||!finite(field.until)||field.until<=field.startedAt||
+     clockMs<field.startedAt||clockMs>=field.until)continue;
+    if(field.kind==='gravity'?!point(field):field.kind!=='burnLine'||!point(field.from)||!point(field.to))continue;
+    seen.add(field.id);fields.push({...field,remaining:(field.until-clockMs)/1000});
+   }
+   drawn=drawFields(ctx,{fields},{quality});
+  }
+  return drawn;
+ }
+ const api=Object.freeze({drawTrigger,drawFields,drawPresentation});root.MareExtraCombatVfx=api;
  if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
