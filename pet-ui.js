@@ -96,7 +96,8 @@
         if(gestureStarted!=null&&seconds>=gestureDuration){gestureStarted=null;details.querySelector('[data-pet-interact]')?.removeAttribute('disabled');}
         if(!reduced&&!state.previewPaused||gestureStarted!=null)frame=root.requestAnimationFrame(paint);
       };
-      renderer.prepare(pet.id).then(()=>{
+      renderer.prepare(pet.id).then(ready=>{
+        if(!ready)throw Error('pet_preview_unavailable');
         if(!alive||epoch!==previewEpoch||!target.isConnected)return;
         const interact=details.querySelector('[data-pet-interact]');
         if(renderer.hasGesture(pet.id)){interact.hidden=false;interact.disabled=false;interact.title=renderer.metadata(pet.id)?.gestureLabel||'Ver animação';}
@@ -106,7 +107,7 @@
       }).catch(()=>{if(alive&&epoch===previewEpoch)target.setAttribute('aria-label','Prévia indisponível: '+pet.name);});
       target.playGesture=async()=>{
         const button=details.querySelector('[data-pet-interact]');if(!button||button.disabled)return;button.disabled=true;
-        try{await renderer.prepare(pet.id,{gesture:true});if(!alive||epoch!==previewEpoch)return;gestureDuration=renderer.metadata(pet.id)?.gestureDuration||2;gestureStarted=root.performance.now();if(frame)root.cancelAnimationFrame(frame);paint(gestureStarted);config.onInteract?.(pet.id);}catch{if(alive&&epoch===previewEpoch){button.disabled=false;message='A animação não carregou. Tente novamente.';showMessage();}}
+        try{if(!await renderer.prepare(pet.id,{gesture:true}))throw Error('pet_gesture_unavailable');if(!alive||epoch!==previewEpoch)return;message='';showMessage();gestureDuration=renderer.metadata(pet.id)?.gestureDuration||2;gestureStarted=root.performance.now();if(frame)root.cancelAnimationFrame(frame);paint(gestureStarted);config.onInteract?.(pet.id);}catch{if(alive&&epoch===previewEpoch){button.disabled=false;message='A animação não carregou. Tente novamente.';showMessage();}}
       };
     }
     function showMessage(){const target=body.querySelector('[data-pet-message]');target.textContent=pending?'Confirmando…':message;target.hidden=!target.textContent;}

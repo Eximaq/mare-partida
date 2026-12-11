@@ -169,7 +169,8 @@ def version_asset(match):
             # atlases. Artwork-only updates must invalidate those URLs too.
             pet_sources = [ROOT / 'prototypes/pets-hd/manifest.json',
                            *sorted((ROOT / 'prototypes/pets-hd/sprites').glob('*.webp')),
-                           *sorted((ROOT / 'assets/pets/world').glob('*'))]
+                           *sorted((ROOT / 'assets/pets/world').glob('*')),
+                           *sorted((ROOT / 'assets/pets/hud').glob('*'))]
             for source in pet_sources:
                 digest.update(source.relative_to(ROOT).as_posix().encode() + b'\0' + source.read_bytes())
         if relative == 'dressrosa-colosseum.js':

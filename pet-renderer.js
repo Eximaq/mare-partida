@@ -17,6 +17,7 @@
  function create(options={}){
   let manifest=options.manifest??null,manifestPromise=null,manifestError=false,touch=0;
   let worldManifest=options.worldManifest??null,worldPromise=null;
+  let hudManifest=options.hudManifest??null,hudPromise=null,hudFailed=false;
   const records=new Map(),meta=new Map();
   const url=path=>{
    const base=options.baseUrl??scriptBase;if(!base)return path;
@@ -66,10 +67,38 @@
   }
   function assetFor(pet,action,world){
    const clip=pet.clips[action];if(!clip)return null;
-   const packed=world?worldManifest?.pets?.[pet.id]?.[action]:null,ratio=world?finite(manifest.worldPixelScale,.5):1;
+   const packed=(world?worldManifest:hudManifest)?.pets?.[pet.id]?.[action],ratio=world?finite(manifest.worldPixelScale,.5):1;
    return {clip,packed,key:(packed?.file??clip.file)+':'+ratio,file:packed?.file??ART_ROOT+clip.file,
     width:packed?.size[0]??Math.round(clip.cols*manifest.cell[0]*ratio),
     height:packed?.size[1]??Math.round(clip.rowsPerDirection*manifest.directions.length*manifest.cell[1]*ratio),ratio};
+  }
+  function loadHudManifest(){
+   if(hudManifest)return Promise.resolve(hudManifest);
+   if(hudPromise)return hudPromise;
+   hudFailed=false;
+   const fetcher=options.fetch??root.fetch?.bind(root);if(!fetcher){hudFailed=true;return Promise.resolve(null);}
+   hudPromise=fetcher(url('assets/pets/hud/manifest.json')).then(async response=>{
+    // Older published builds may not have the compact HUD manifest. Only an
+    // explicit absence permits the native source; errors must stay observable.
+    if(response.status===404||response.status===410)return null;
+    if(!response.ok)throw Error('pet_hud_manifest_unavailable');
+    const value=await response.json();
+    if(value.version!==1||value.pixelRatio!==1||value.sourceAnimationRevision!==manifest.animationRevision)throw Error('pet_hud_manifest_mismatch');
+    for(const [id,pet]of meta)for(const [action,clip]of Object.entries(pet.clips)){
+     const packed=value.pets?.[id]?.[action];
+     if(!packed||packed.file!=='assets/pets/hud/'+id+'-'+action+'.webp'||
+        !Array.isArray(packed.size)||packed.size.length!==2||!packed.size.every(n=>Number.isInteger(n)&&n>0&&n<=4096)||
+        !Array.isArray(packed.rects)||!Array.isArray(packed.frames)||packed.frames.length!==4||
+        packed.frames.some(row=>!Array.isArray(row)||row.length!==clip.frames||row.some(f=>!Array.isArray(f)||f.length!==3||!f.every(Number.isInteger)||!packed.rects[f[0]])))
+      throw Error('pet_hud_clip_mismatch');
+     for(const rect of packed.rects)if(!Array.isArray(rect)||rect.length!==4||!rect.every(Number.isInteger)||rect[0]<0||rect[1]<0||rect[2]<1||rect[3]<1||rect[0]+rect[2]>packed.size[0]||rect[1]+rect[3]>packed.size[1])throw Error('pet_hud_rect_mismatch');
+     for(const row of packed.frames)for(const frame of row){
+      const rect=packed.rects[frame[0]];
+      if(frame[1]<0||frame[2]<0||frame[1]+rect[2]>manifest.cell[0]||frame[2]+rect[3]>manifest.cell[1])throw Error('pet_hud_offset_mismatch');
+     }
+    }
+    hudManifest=value;return value;
+   }).catch(()=>{hudFailed=true;hudPromise=null;return null;});return hudPromise;
   }
   async function decodeImage(src,width,height){
    if(options.loadImage)return options.loadImage(src,{width,height});
@@ -93,16 +122,20 @@
    if(!manifest)await loadManifest();
    const pet=meta.get(id);if(!pet)return false;
    if(settings.world&&!worldManifest&&!options.manifest)await loadWorldManifest();
+   if(!settings.world&&!hudManifest&&!options.manifest)await loadHudManifest();
+   if(!settings.world&&hudFailed)return false;
    const actions=['idle',...(settings.move?['move']:[]),...(settings.gesture?['gesture']:[])];
    const world=settings.world===true;
    const results=await Promise.all(actions.map(action=>{
     const art=assetFor(pet,action,world);if(!art)return false;
     const {key,ratio,clip,packed}=art;
     let entry=records.get(key);
-    if(entry){entry.touch=++touch;return entry.promise;}
-    entry={world,ratio,packed,image:null,state:'loading',touch:++touch,promise:null};records.set(key,entry);
+    if(entry&&entry.state!=='failed'){entry.touch=++touch;return entry.promise;}
+    entry={world,ratio,packed,pixelRatio:ratio,image:null,state:'loading',touch:++touch,promise:null};records.set(key,entry);
     entry.promise=decodeImage(url(art.file),art.width,art.height).then(image=>{
-     entry.image=image;entry.state='ready';entry.ratio=image.width/(packed?packed.size[0]:clip.cols*manifest.cell[0]);entry.touch=++touch;
+     entry.image=image;entry.state='ready';entry.ratio=image.width/(packed?packed.size[0]:clip.cols*manifest.cell[0]);
+     // Selection and drawing determine recency. A slow response for a pet the
+     // user already left must not evict the current preview when it completes.
      if(!world)trimPreviews();return true;
     }).catch(()=>{entry.state='failed';return false;});
     return entry.promise;
@@ -131,7 +164,7 @@
    ctx.save();ctx.imageSmoothingEnabled=false;
    if(settings.alpha!==undefined)ctx.globalAlpha=finite(ctx.globalAlpha,1)*clamp(settings.alpha,0,1);
    if(entry.packed){
-    const frame=entry.packed.frames[Math.max(0,row)][index],rect=entry.packed.rects[frame[0]],pixelRatio=worldManifest.pixelRatio;
+    const frame=entry.packed.frames[Math.max(0,row)][index],rect=entry.packed.rects[frame[0]],pixelRatio=entry.pixelRatio;
     const factor=scale/pixelRatio;
     ctx.drawImage(entry.image,rect[0]*entry.ratio,rect[1]*entry.ratio,rect[2]*entry.ratio,rect[3]*entry.ratio,
      x+(frame[1]-ax*pixelRatio)*factor,y+(frame[2]-ay*pixelRatio)*factor,rect[2]*factor,rect[3]*factor);
@@ -201,7 +234,7 @@
    }
    return {actors,draw,interact,clear,snapshot:()=>({owners:followers.size,visible:entries.length,drawn,culled})};
   }
-  function snapshot(){return {manifest:manifest?'ready':manifestError?'failed':'loading',worldAtlases:worldManifest?'compact':'original',assets:records.size,
+  function snapshot(){return {manifest:manifest?'ready':manifestError?'failed':'loading',worldAtlases:worldManifest?'compact':'original',hudAtlases:hudManifest?'compact':hudFailed?'failed':'original',assets:records.size,
    ready:[...records.values()].filter(r=>r.image).length,decodedBytes:[...records.values()].reduce((n,r)=>n+(r.image?r.image.width*r.image.height*4:0),0),
    failed:[...records.values()].filter(r=>r.state==='failed').length};}
   return {prepare,metadata,hasGesture,drawPreview,createScene,snapshot};

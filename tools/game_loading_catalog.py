@@ -137,7 +137,7 @@ def build_catalog(root, compatibility_files=None, extra_files=(), roots=ROOTS, e
     # installation packs. Loading an icon must not transfer unselected pets or
     # gestures. Apply after extra_files in every build variant.
     runtime_on_demand = ('assets/dressrosa-colosseum/', 'assets/ui/coliseu/', 'assets/ui/pvp-results/',
-                         'assets/pets/world/', 'prototypes/pets-hd/')
+                         'assets/pets/world/', 'assets/pets/hud/', 'prototypes/pets-hd/')
     paths = [f for f in paths if not f.relative_to(root).as_posix().startswith(runtime_on_demand)]
     # Spend the small-file budget on the smallest files first to avoid thousands
     # of HTTP requests without duplicating large archives in the Pages export.

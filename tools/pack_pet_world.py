@@ -1,8 +1,9 @@
-"""Pack approved pet pixels for world rendering; original atlases are never changed.
+"""Pack approved pet pixels for world or HUD; original atlases are never changed.
 
 The world sampling stays at the authored 0.5 nearest-neighbor scale. Only empty
 padding and byte-identical rasters are shared. Frame order and per-frame anchors
-remain explicit. --verify reconstructs every output frame against the source.
+remain explicit. The HUD profile keeps native resolution (1:1), with no resize.
+--verify reconstructs every output frame against the corresponding source.
 """
 from pathlib import Path
 from PIL import Image, ImageChops
@@ -13,23 +14,26 @@ import math
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / 'prototypes/pets-hd'
-OUT = ROOT / 'assets/pets/world'
 ALIASES = {'den-den-mushi': 'den_den_mushi', 'dugongo-kung-fu': 'kung_fu_dugong'}
 
 
-def source_frame(sheet, manifest, clip, direction, index):
+def source_frame(sheet, manifest, clip, direction, index, pixel_ratio=0.5):
     width, height = manifest['cell']
     x = index % clip['cols'] * width
     y = (direction * clip['rowsPerDirection'] + index // clip['cols']) * height
-    return sheet.crop((x, y, x + width, y + height)).resize(
-        (width // 2, height // 2), Image.Resampling.NEAREST)
+    frame = sheet.crop((x, y, x + width, y + height))
+    if pixel_ratio == 1:
+        return frame
+    return frame.resize((width // 2, height // 2), Image.Resampling.NEAREST)
 
 
-def pack(manifest):
-    OUT.mkdir(parents=True, exist_ok=True)
+def pack(manifest, profile='world'):
+    pixel_ratio = 1 if profile == 'hud' else 0.5
+    output = ROOT / 'assets/pets' / profile
+    output.mkdir(parents=True, exist_ok=True)
     result = {'version': 1, 'sourceAnimationRevision': manifest['animationRevision'],
               'sourceManifestSha256': hashlib.sha256((ART / 'manifest.json').read_bytes()).hexdigest(),
-              'pixelRatio': 0.5, 'pets': {}}
+              'pixelRatio': pixel_ratio, 'pets': {}}
     for pet in manifest['pets']:
         pet_id = ALIASES.get(pet['id'], pet['id'])
         result['pets'][pet_id] = {}
@@ -40,7 +44,7 @@ def pack(manifest):
                 for direction in range(4):
                     row = []
                     for index in range(clip['frames']):
-                        frame = source_frame(sheet, manifest, clip, direction, index)
+                        frame = source_frame(sheet, manifest, clip, direction, index, pixel_ratio)
                         box = frame.getchannel('A').getbbox()
                         if box is None:
                             raise ValueError(f'Empty approved frame: {pet_id}/{action}/{direction}/{index}')
@@ -61,15 +65,16 @@ def pack(manifest):
                 sheet.alpha_composite(image, (x, y))
                 rectangles.append([x, y, image.width, image.height])
             filename = pet_id + '-' + action + '.webp'
-            sheet.save(OUT / filename, lossless=True, method=4, exact=True)
-            result['pets'][pet_id][action] = {'file': 'assets/pets/world/' + filename,
+            sheet.save(output / filename, lossless=True, method=4, exact=True)
+            result['pets'][pet_id][action] = {'file': 'assets/pets/' + profile + '/' + filename,
                 'size': list(sheet.size), 'rects': rectangles, 'frames': frames}
-    (OUT / 'manifest.json').write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf8')
+    (output / 'manifest.json').write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf8')
     return result
 
 
 def verify(manifest, packed):
     count = 0
+    pixel_ratio = packed['pixelRatio']
     for pet in manifest['pets']:
         pet_id = ALIASES.get(pet['id'], pet['id'])
         for action, clip in pet['clips'].items():
@@ -80,7 +85,7 @@ def verify(manifest, packed):
                     raise ValueError('Packed atlas dimensions mismatch')
                 for direction in range(4):
                     for index in range(clip['frames']):
-                        expected = source_frame(source, manifest, clip, direction, index)
+                        expected = source_frame(source, manifest, clip, direction, index, pixel_ratio)
                         raster, left, top = entry['frames'][direction][index]
                         x, y, width, height = entry['rects'][raster]
                         reconstructed = Image.new('RGBA', expected.size)
@@ -93,14 +98,20 @@ def verify(manifest, packed):
                         count += 1
     decoded = sum(c['size'][0] * c['size'][1] * 4 for p in packed['pets'].values()
                   for action, c in p.items() if action != 'gesture')
-    print(json.dumps({'verifiedFrames': count, 'worldIdleMoveDecodedBytes': decoded,
+    print(json.dumps({'verifiedFrames': count, 'pixelRatio': pixel_ratio,
+                      'worldIdleMoveDecodedBytes': decoded,
+                      'allDecodedBytes': sum(c['size'][0] * c['size'][1] * 4
+                          for p in packed['pets'].values() for c in p.values()),
                       'worldAtlasCount': sum(len(p) for p in packed['pets'].values())}))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', choices=('world', 'hud'), default='world',
+                        help='World at authored 0.5 scale, or HUD at native resolution')
     parser.add_argument('--verify', action='store_true', help='Verify checked-in world atlases without replacing them')
     args = parser.parse_args()
     manifest = json.loads((ART / 'manifest.json').read_text())
-    packed = json.loads((OUT / 'manifest.json').read_text()) if args.verify else pack(manifest)
+    output = ROOT / 'assets/pets' / args.profile
+    packed = json.loads((output / 'manifest.json').read_text()) if args.verify else pack(manifest, args.profile)
     verify(manifest, packed)
