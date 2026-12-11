@@ -1,16 +1,25 @@
 'use strict';
 /* Haki presentation: approved 4x cropped sprite frames and a map-aware ground burst. */
 ((root)=>{
-  const base='assets/haki/rebrand/',images={armament:new Image(),observation:new Image()};
-  let clips={};
-  fetch(base+'clips.json').then(r=>r.ok?r.json():{}).then(v=>{clips=v;}).catch(()=>{});
-  for(const [id,img] of Object.entries(images))img.src=base+id+'.png';
+  const base='assets/haki/rebrand/',images={};
+  let clips={},clipsRequested=false;
+  function legacy(group){
+    if(!clipsRequested){clipsRequested=true;fetch(base+'clips.json').then(r=>r.ok?r.json():{}).then(v=>{clips=v;}).catch(()=>{});}
+    if(!images[group]&&typeof Image==='function'){const img=new Image();images[group]=img;img.src=base+group+'.png';}
+    return images[group];
+  }
+  const ids={armament:['armament-south','armament-west','armament-north'],observation:['focus-south','focus-west','dodge-north-back','dodge-south-back','dodge-south-front','dodge-west-back','dodge-west-front'],conqueror:['conqueror']};
+  function preload(active){return Promise.all((ids[active]||[]).map(id=>root.MareSkillRemake?.preloadFallback('haki:'+id,()=>active==='conqueror'?true:legacy(active))??(active==='conqueror'?true:legacy(active))));}
+  if(!root.MareSkillRemake){legacy('armament');legacy('observation');}
 
   const clamp=v=>Math.max(0,Math.min(1,v)),tau=Math.PI*2;
   const facing=hero=>({front:'south',back:'north',left:'west',right:'east'})[hero.direction]||hero.direction||'south';
   const clipDir=direction=>direction==='east'?'west':direction;
   function frame(ctx,id,hero,elapsed,bodyScale,flip,still){
-    const clip=clips[id],img=images[clip?.group];if(!img?.naturalWidth)return;
+    const armament=id.startsWith('armament-'),duration=id.startsWith('dodge-')?350:250;
+    const binding='haki:'+id,shown=still===undefined?Math.max(0,elapsed)*1000:still/60*1000;
+    if(root.MareSkillRemake?.draw(ctx,binding,{x:hero.x,y:hero.y,elapsedMs:shown,durationMs:armament?undefined:duration,mode:armament?'loop':still===undefined?'once':'hold',width:128*bodyScale,height:128*bodyScale,flipX:flip})||root.MareSkillRemake?.shouldFallback(binding)===false)return;
+    const group=armament?'armament':'observation',img=legacy(group),clip=clips[id];if(!clip||!img?.naturalWidth)return;
     const index=still??(id.startsWith('armament-')?Math.floor(Math.max(0,elapsed)*60)%clip.frames.length:Math.min(clip.frames.length-1,Math.floor(Math.max(0,elapsed)*60)));
     const f=clip.frames[index];if(!f)return;
     const [x,y,w,h,dx,dy]=f,k=bodyScale/4;
@@ -110,6 +119,7 @@
     ctx.globalAlpha*=fade;
     // Deep red pressure on the entire valid area; the impact front expands through it.
     ctx.fillStyle='rgba(125,29,55,.135)';ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fill();
+    if(root.MareSkillRemake?.draw(ctx,'haki:conqueror',{x:0,y:0,width:r*2,height:r*2,elapsedMs:(.8-rt.kingFX)*1000,durationMs:800,mode:'once',opacity:reduced?.5:1})||root.MareSkillRemake?.shouldFallback('haki:conqueror')===false){ctx.restore();return;}
     ctx.lineJoin='bevel';ctx.lineCap='round';
     if(t>.12){
       for(const {points:part,branch,fork,phase} of bolts){
@@ -141,7 +151,7 @@
     if(!rt||!(age>0)||!(rt.kingFX>0||rt.eyeFX>0||rt.dodgeFX>0))return rt;
     return {...rt,kingFX:Math.max(0,(rt.kingFX||0)-age),eyeFX:Math.max(0,(rt.eyeFX||0)-age),dodgeFX:Math.max(0,(rt.dodgeFX||0)-age)};
   }
-  root.MareHakiArt={draw,drawBack,drawKing,presentation,iconsReady:true,stats:()=>({
+  root.MareHakiArt={draw,drawBack,drawKing,presentation,preload,iconsReady:true,stats:()=>({
     ...Object.fromEntries(Object.entries(images).map(([id,img])=>[id,{loaded:!!img.naturalWidth&&Object.keys(clips).length>0,width:img.naturalWidth,height:img.naturalHeight}])),
     conqueror:{loaded:true,procedural:true}
   })};

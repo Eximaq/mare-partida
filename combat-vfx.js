@@ -37,11 +37,13 @@
  // Replace queued work when the loadout or the visible peers change. In-flight
  // files can still be reused by later draws of the same atlas.
  function preload(kinds=Object.keys(data.effects)){
-  if(typeof Image==='undefined')return;
-  warmQueue=[...new Set(kinds)].filter(kind=>data.effects[kind]&&!images.has(data.effects[kind].image));
-  scheduleWarm();
+  warmQueue=[];
+  return Promise.all([...new Set(kinds)].filter(kind=>data.effects[kind]).map(kind=>{
+   const legacy=()=>{if(typeof Image!=='undefined'&&!images.has(data.effects[kind].image)){warmQueue.push(kind);scheduleWarm();}return false;};
+   return root.MareSkillRemake?.preloadFallback('combat:'+kind,legacy)??legacy();
+  }));
  }
- function ready(kind){const im=image(kind);return !!(im?.complete&&im.naturalWidth);}
+ function ready(kind){const binding='combat:'+kind;if(root.MareSkillRemake?.has(binding)&&!root.MareSkillRemake.shouldFallback(binding)){void root.MareSkillRemake.preload([binding]);return root.MareSkillRemake.ready(binding);}const im=image(kind);return !!(im?.complete&&im.naturalWidth);}
  function duration(kind,start=0,end=null){
   const times=ends[kind];
   if(!times)return 0;
@@ -59,7 +61,11 @@
   while(low<high){const mid=(low+high)>>1;if(time<times[mid+1])high=mid;else low=mid+1;}
   return low;
  }
- function draw(c,kind,x,y,elapsed,{width=64,height=null,angle=0,...options}={}){const index=frame(kind,elapsed,options),im=image(kind);if(index===null||!im?.complete||!im.naturalWidth)return false;const f=data.effects[kind].frames[index],drawHeight=height??width*f.h/f.w;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);c.drawImage(im,f.x,f.y,f.w,f.h,-width/2,-drawHeight/2,width,drawHeight);c.restore();return true;}
+ function draw(c,kind,x,y,elapsed,{width=64,height=null,angle=0,...options}={}){
+  const phase=data.flightEnds[kind]?(options.start>=impactStart(kind)?'impact':'flight'):options.start===data.effects[kind]?.loopFrames?'outro':undefined;
+  const shown=options.staticFrame!=null?duration(kind,options.start||0,options.end)-.001:elapsed;
+  if(root.MareSkillRemake?.draw(c,'combat:'+kind,{x,y,elapsedMs:shown,durationMs:duration(kind,options.start||0,options.end),mode:options.loop?'loop':options.staticFrame!=null?'hold':'once',phase,width,height:height??undefined,angle})||root.MareSkillRemake?.shouldFallback('combat:'+kind)===false)return true;
+  const index=frame(kind,elapsed,options),im=image(kind);if(index===null||!im?.complete||!im.naturalWidth)return false;const f=data.effects[kind].frames[index],drawHeight=height??width*f.h/f.w;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);c.drawImage(im,f.x,f.y,f.w,f.h,-width/2,-drawHeight/2,width,drawHeight);c.restore();return true;}
  function classify({classId,fruitId,skillKey,category,exclusive=false,source='fruit',name='',damageType}={}){
   if(exclusive||source==='fruit'&&data.exclusiveFruitImpacts.includes(fruitId))return null;
   const alias={cutting:'sword',slashing:'sword',blunt:'punch',magical:'mage',piercing:'dagger',explosive:'explosion'};category=alias[category]||category;

@@ -1,0 +1,2118 @@
+{
+  "version": 1,
+  "reference_commit": "b219c56103f9aa1ff1369edcd20bd37da4336d6d",
+  "runtime_global": "MareSkillRemake",
+  "manifest_global": "MARE_SKILL_REMAKE_MANIFEST",
+  "notes": [
+    "Todos os novos arquivos de imagem devem ser WebP.",
+    "Cada binding aponta para o clip correspondente e conserva identidade/forma.",
+    "Phases usam start inclusivo e end exclusivo; recortes são explícitos, sem grade presumida.",
+    "Maré e Haki preservam direções/camadas e não regridem os clips existentes de48/60frames.",
+    "Jiki charge preserva montagem procedural de44peças; corpos nativos Zoan pertencem às sequências corporais."
+  ],
+  "bindings": [
+    {
+      "binding": "fruit:akuma_kuku_kuku",
+      "sequence_id": "seq-42047f232f68",
+      "current_image": "assets/akuma/kuku-skill-sheet.png",
+      "current_effect_key": "legacy-sheet",
+      "ability_ids": [
+        "akuma_kuku_kuku:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "fruit:akuma_beri_beri",
+      "sequence_id": "seq-67a49afef4af",
+      "current_image": "assets/akuma/beri-skill-sheet-v2.webp",
+      "current_effect_key": "legacy-sheet",
+      "ability_ids": [
+        "akuma_beri_beri:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:dust",
+      "sequence_id": "seq-30aec7d2440d",
+      "current_image": "assets/akuma/zoan/reworks/poeira.png",
+      "current_effect_key": "dust",
+      "ability_ids": [
+        "akuma_uma_uma:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:bite",
+      "sequence_id": "seq-ca5f74050ae2",
+      "current_image": "assets/akuma/zoan/reworks/mordida-focal.png",
+      "current_effect_key": "bite",
+      "ability_ids": [
+        "akuma_inu_dachshund:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "supa:slash",
+      "sequence_id": "seq-be16c97b8a6a",
+      "current_image": "assets/akuma/reworks/supa/slash.png",
+      "current_effect_key": "slash",
+      "ability_ids": [
+        "akuma_supa_supa:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "supa:shield",
+      "sequence_id": "seq-18960323740f",
+      "current_image": "assets/akuma/reworks/supa/shield.png",
+      "current_effect_key": "shield",
+      "ability_ids": [
+        "akuma_supa_supa:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:leopard",
+      "sequence_id": "seq-cfa4c859eb8d",
+      "current_image": "assets/akuma/zoan/reworks/leopard.png",
+      "current_effect_key": "leopard",
+      "ability_ids": [
+        "akuma_neko_leopard:1",
+        "akuma_neko_leopard:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:giraffe-sweep",
+      "sequence_id": "seq-d49ed5acd9b7",
+      "current_image": "assets/akuma/zoan/reworks/chicote-arco.png",
+      "current_effect_key": "giraffe-sweep",
+      "ability_ids": [
+        "akuma_ushi_giraffe:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:giraffe-back",
+      "sequence_id": "seq-40f5dd2994ae",
+      "current_image": "assets/akuma/zoan/reworks/furia-atras.png",
+      "current_effect_key": "giraffe-back",
+      "ability_ids": [
+        "akuma_ushi_giraffe:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:giraffe-front",
+      "sequence_id": "seq-09e86bab1a23",
+      "current_image": "assets/akuma/zoan/reworks/furia-frente.png",
+      "current_effect_key": "giraffe-front",
+      "ability_ids": [
+        "akuma_ushi_giraffe:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "doru:1:flight",
+      "sequence_id": "seq-d7259a6f4d93",
+      "current_image": "assets/akuma/reworks/doru/skill-1.png",
+      "current_effect_key": "1",
+      "ability_ids": [
+        "akuma_doru_doru:1"
+      ],
+      "phase": "flight",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "doru:1:burst",
+      "sequence_id": "seq-d7259a6f4d93",
+      "current_image": "assets/akuma/reworks/doru/skill-1.png",
+      "current_effect_key": "1",
+      "ability_ids": [
+        "akuma_doru_doru:1"
+      ],
+      "phase": "burst",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "doru:2:flight",
+      "sequence_id": "seq-6349abd0fad3",
+      "current_image": "assets/akuma/reworks/doru/skill-2.png",
+      "current_effect_key": "2",
+      "ability_ids": [
+        "akuma_doru_doru:2"
+      ],
+      "phase": "flight",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "doru:2:root",
+      "sequence_id": "seq-6349abd0fad3",
+      "current_image": "assets/akuma/reworks/doru/skill-2.png",
+      "current_effect_key": "2",
+      "ability_ids": [
+        "akuma_doru_doru:2"
+      ],
+      "phase": "root",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "doru:2:release",
+      "sequence_id": "seq-6349abd0fad3",
+      "current_image": "assets/akuma/reworks/doru/skill-2.png",
+      "current_effect_key": "2",
+      "ability_ids": [
+        "akuma_doru_doru:2"
+      ],
+      "phase": "release",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "wolf:bleed",
+      "sequence_id": "seq-7e171af6540a",
+      "current_image": "assets/akuma/wolf/firelight-take-4.png",
+      "current_effect_key": "bleed",
+      "ability_ids": [
+        "akuma_inu_wolf:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "wolf:aura",
+      "sequence_id": "seq-d52b8895a556",
+      "current_image": "assets/akuma/wolf/aura-garras-v2.png",
+      "current_effect_key": "aura",
+      "ability_ids": [
+        "akuma_inu_wolf:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-c:mutation",
+      "sequence_id": "seq-0da0966ae4bd",
+      "current_image": "assets/akuma/reworks/horu/mutation.png",
+      "current_effect_key": "mutation",
+      "ability_ids": [
+        "akuma_horu_horu:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-c:heal",
+      "sequence_id": "seq-e7af9d74e6ec",
+      "current_image": "assets/akuma/reworks/horu/heal.png",
+      "current_effect_key": "heal",
+      "ability_ids": [
+        "akuma_horu_horu:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-c:axe",
+      "sequence_id": "seq-86c311c3a251",
+      "current_image": "assets/akuma/reworks/mato/axe.png",
+      "current_effect_key": "axe",
+      "ability_ids": [
+        "akuma_mato_mato:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:mato:mark-lock",
+      "sequence_id": "seq-248a8c542d96",
+      "current_image": "assets/akuma/reworks/mato/mark-lock.png",
+      "current_effect_key": "mark-lock",
+      "ability_ids": [
+        "akuma_mato_mato:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:mato:mark-hold",
+      "sequence_id": "seq-3000b62a42ae",
+      "current_image": "assets/akuma/reworks/mato/mark-hold.png",
+      "current_effect_key": "mark-hold",
+      "ability_ids": [
+        "akuma_mato_mato:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:mato:mark-expire",
+      "sequence_id": "seq-901096422329",
+      "current_image": "assets/akuma/reworks/mato/mark-expire.png",
+      "current_effect_key": "mark-expire",
+      "ability_ids": [
+        "akuma_mato_mato:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:bison-dust",
+      "sequence_id": "seq-b04d146a7b8c",
+      "current_image": "assets/akuma/zoan/reworks/investida-poeira.png",
+      "current_effect_key": "bison-dust",
+      "ability_ids": [
+        "akuma_ushi_bison:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:bison-back",
+      "sequence_id": "seq-596dbeb89136",
+      "current_image": "assets/akuma/zoan/reworks/casco-atras.png",
+      "current_effect_key": "bison-back",
+      "ability_ids": [
+        "akuma_ushi_bison:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:bison-front",
+      "sequence_id": "seq-6d787506e1d4",
+      "current_image": "assets/akuma/zoan/reworks/casco-frente.png",
+      "current_effect_key": "bison-front",
+      "ability_ids": [
+        "akuma_ushi_bison:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-c-expansion:breath",
+      "sequence_id": "seq-02fb854db5e6",
+      "current_image": "assets/akuma/reworks/bomu/breath.png",
+      "current_effect_key": "breath",
+      "ability_ids": [
+        "akuma_bomu_bomu:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-c-expansion:bomb",
+      "sequence_id": "seq-ce3e97583b26",
+      "current_image": "assets/akuma/reworks/bomu/bomb.png",
+      "current_effect_key": "bomb",
+      "ability_ids": [
+        "akuma_bomu_bomu:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-c-expansion:revolution",
+      "sequence_id": "seq-c0c02bd3a52c",
+      "current_image": "assets/akuma/reworks/kobu/revolution.png",
+      "current_effect_key": "revolution",
+      "ability_ids": [
+        "akuma_kobu_kobu:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-c-expansion:deposition",
+      "sequence_id": "seq-bb37df487fef",
+      "current_image": "assets/akuma/reworks/kobu/deposition.png",
+      "current_effect_key": "deposition",
+      "ability_ids": [
+        "akuma_kobu_kobu:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-b:burst",
+      "sequence_id": "seq-f578c3e20f48",
+      "current_image": "assets/akuma/reworks/beta/burst.png",
+      "current_effect_key": "burst",
+      "ability_ids": [
+        "akuma_beta_beta:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-b:slime",
+      "sequence_id": "seq-b4e8471a69d2",
+      "current_image": "assets/akuma/reworks/beta/slime.png",
+      "current_effect_key": "slime",
+      "ability_ids": [
+        "akuma_beta_beta:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-b:tether",
+      "sequence_id": "seq-6310b19a6b6e",
+      "current_image": "assets/akuma/reworks/beta/tether.png",
+      "current_effect_key": "tether",
+      "ability_ids": [
+        "akuma_beta_beta:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-b:punch",
+      "sequence_id": "seq-16988f423994",
+      "current_image": "assets/akuma/reworks/hana/punch.png",
+      "current_effect_key": "punch",
+      "ability_ids": [
+        "akuma_hana_hana:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-b:choke",
+      "sequence_id": "seq-a206f77357ef",
+      "current_image": "assets/akuma/reworks/hana/choke.png",
+      "current_effect_key": "choke",
+      "ability_ids": [
+        "akuma_hana_hana:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "hoya:summoner",
+      "sequence_id": "seq-e70468bf9f29",
+      "current_image": "assets/akuma/reworks/hoya/summoner.png",
+      "current_effect_key": "summoner",
+      "ability_ids": [
+        "akuma_hoya_hoya:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "hoya:buff",
+      "sequence_id": "seq-a20ba917eec5",
+      "current_image": "assets/akuma/reworks/hoya/buff.png",
+      "current_effect_key": "buff",
+      "ability_ids": [
+        "akuma_hoya_hoya:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "jiki:blast:once",
+      "sequence_id": "seq-8b4c83e03a7a",
+      "current_image": "assets/akuma/reworks/jiki/blast.png",
+      "current_effect_key": "blast",
+      "ability_ids": [
+        "akuma_jiki_jiki:1"
+      ],
+      "phase": "once",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "jiki:rocket:flight",
+      "sequence_id": "seq-9b4a7f56b87c",
+      "current_image": "assets/akuma/reworks/jiki/rocket.png",
+      "current_effect_key": "rocket",
+      "ability_ids": [
+        "akuma_jiki_jiki:2"
+      ],
+      "phase": "flight",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "jiki:rocket:impact",
+      "sequence_id": "seq-9b4a7f56b87c",
+      "current_image": "assets/akuma/reworks/jiki/rocket.png",
+      "current_effect_key": "rocket",
+      "ability_ids": [
+        "akuma_jiki_jiki:2"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:room",
+      "sequence_id": "seq-3c5111035b3b",
+      "current_image": "assets/akuma/reworks/ope/room.png",
+      "current_effect_key": "room",
+      "ability_ids": [
+        "akuma_ope_ope:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:tact",
+      "sequence_id": "seq-68173aa8d3a3",
+      "current_image": "assets/akuma/reworks/ope/tact.png",
+      "current_effect_key": "tact",
+      "ability_ids": [
+        "akuma_ope_ope:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:gamma",
+      "sequence_id": "seq-dac7b2ce5726",
+      "current_image": "assets/akuma/reworks/ope/gamma.png",
+      "current_effect_key": "gamma",
+      "ability_ids": [
+        "akuma_ope_ope:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:mellow",
+      "sequence_id": "seq-e4dfb97c1353",
+      "current_image": "assets/akuma/reworks/mero/mellow.png",
+      "current_effect_key": "mellow",
+      "ability_ids": [
+        "akuma_mero_mero:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:kiss",
+      "sequence_id": "seq-29e1c19830d6",
+      "current_image": "assets/akuma/reworks/mero/kiss.png",
+      "current_effect_key": "kiss",
+      "ability_ids": [
+        "akuma_mero_mero:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:rain",
+      "sequence_id": "seq-31c471152a25",
+      "current_image": "assets/akuma/reworks/mero/rain.png",
+      "current_effect_key": "rain",
+      "ability_ids": [
+        "akuma_mero_mero:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:bariPush",
+      "sequence_id": "seq-fcc3e64ba1ea",
+      "current_image": "assets/akuma/bari/power-aura-take-2.png",
+      "current_effect_key": "bariPush",
+      "ability_ids": [
+        "akuma_bari_bari:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:bariDome",
+      "sequence_id": "seq-34c3c16d82c1",
+      "current_image": "assets/akuma/bari/power-aura-take-1.png",
+      "current_effect_key": "bariDome",
+      "ability_ids": [
+        "akuma_bari_bari:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-a:bariCharge",
+      "sequence_id": "seq-2b449a79b635",
+      "current_image": "assets/akuma/bari/impact-burst-take-1.png",
+      "current_effect_key": "bariCharge",
+      "ability_ids": [
+        "akuma_bari_bari:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:doku:hydra",
+      "sequence_id": "seq-f28a7e2a99cb",
+      "current_image": "assets/akuma/reworks/doku/hydra.png",
+      "current_effect_key": "hydra",
+      "ability_ids": [
+        "akuma_doku_doku:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:doku:poison",
+      "sequence_id": "seq-80ee6f7dedc4",
+      "current_image": "assets/akuma/reworks/doku/poison.png",
+      "current_effect_key": "poison",
+      "ability_ids": [
+        "akuma_doku_doku:1",
+        "akuma_doku_doku:2",
+        "akuma_doku_doku:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:doku:gasBomb",
+      "sequence_id": "seq-798b6decb1fc",
+      "current_image": "assets/akuma/reworks/doku/gasBomb.png",
+      "current_effect_key": "gasBomb",
+      "ability_ids": [
+        "akuma_doku_doku:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:doku:redPoison",
+      "sequence_id": "seq-028b05b899b4",
+      "current_image": "assets/akuma/reworks/doku/redPoison.png",
+      "current_effect_key": "redPoison",
+      "ability_ids": [
+        "akuma_doku_doku:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:ito:tamaito",
+      "sequence_id": "seq-7c93e292c893",
+      "current_image": "assets/akuma/reworks/ito/tamaito.png",
+      "current_effect_key": "tamaito",
+      "ability_ids": [
+        "akuma_ito_ito:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:ito:tamaito-impact",
+      "sequence_id": "seq-23906634226e",
+      "current_image": "assets/akuma/reworks/ito/tamaito-impact.png",
+      "current_effect_key": "tamaito-impact",
+      "ability_ids": [
+        "akuma_ito_ito:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:ito:parasite-back",
+      "sequence_id": "seq-64744ed7536a",
+      "current_image": "assets/akuma/reworks/ito/parasite-back.png",
+      "current_effect_key": "parasite-back",
+      "ability_ids": [
+        "akuma_ito_ito:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:ito:parasite-front",
+      "sequence_id": "seq-16c1ca8a9bd1",
+      "current_image": "assets/akuma/reworks/ito/parasite-front.png",
+      "current_effect_key": "parasite-front",
+      "ability_ids": [
+        "akuma_ito_ito:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:ito:parasite-pulse",
+      "sequence_id": "seq-70e889b79c91",
+      "current_image": "assets/akuma/reworks/ito/parasite-pulse.png",
+      "current_effect_key": "parasite-pulse",
+      "ability_ids": [
+        "akuma_ito_ito:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:ito:overheat",
+      "sequence_id": "seq-3ad23bf31f55",
+      "current_image": "assets/akuma/reworks/ito/overheat.png",
+      "current_effect_key": "overheat",
+      "ability_ids": [
+        "akuma_ito_ito:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:vortex",
+      "sequence_id": "seq-a628cd263259",
+      "current_image": "assets/akuma/reworks/rank-s/vortex.png",
+      "current_effect_key": "vortex",
+      "ability_ids": [
+        "akuma_yami_yami:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:blackHole",
+      "sequence_id": "seq-c50818b71471",
+      "current_image": "assets/akuma/reworks/rank-s/blackHole.png",
+      "current_effect_key": "blackHole",
+      "ability_ids": [
+        "akuma_yami_yami:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:liberation",
+      "sequence_id": "seq-f3be0f55d661",
+      "current_image": "assets/akuma/reworks/rank-s/liberation.png",
+      "current_effect_key": "liberation",
+      "ability_ids": [
+        "akuma_yami_yami:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:fireFist",
+      "sequence_id": "seq-ec4352ea7e60",
+      "current_image": "assets/akuma/reworks/rank-s/fireFist.png",
+      "current_effect_key": "fireFist",
+      "ability_ids": [
+        "akuma_mera_mera:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:burn",
+      "sequence_id": "seq-aa32bb3b34a5",
+      "current_image": "assets/akuma/mera/your-sprite-take-6.png",
+      "current_effect_key": "burn",
+      "ability_ids": [
+        "akuma_mera_mera:1",
+        "akuma_mera_mera:2",
+        "akuma_mera_mera:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:fireRain",
+      "sequence_id": "seq-f1d280b70d73",
+      "current_image": "assets/akuma/reworks/rank-s/fireRain.png",
+      "current_effect_key": "fireRain",
+      "ability_ids": [
+        "akuma_mera_mera:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:pillar",
+      "sequence_id": "seq-2e4a9140449e",
+      "current_image": "assets/akuma/reworks/rank-s/pillar.png",
+      "current_effect_key": "pillar",
+      "ability_ids": [
+        "akuma_mera_mera:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:guraCrack",
+      "sequence_id": "seq-d8dcbb6acfce",
+      "current_image": "assets/akuma/reworks/rank-s/crack.png",
+      "current_effect_key": "guraCrack",
+      "ability_ids": [
+        "akuma_gura_gura:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:guraFracture2",
+      "sequence_id": "seq-3fb296b17a5c",
+      "current_image": "assets/akuma/reworks/rank-s/guraDust2.png",
+      "current_effect_key": "guraFracture2",
+      "ability_ids": [
+        "akuma_gura_gura:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:guraDust2",
+      "sequence_id": "seq-c9503bcd81b4",
+      "current_image": "assets/akuma/gura/dust2.png",
+      "current_effect_key": "guraDust2",
+      "ability_ids": [
+        "akuma_gura_gura:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:guraSkull",
+      "sequence_id": "seq-1baa4197e74f",
+      "current_image": "assets/akuma/reworks/rank-s/skull.png",
+      "current_effect_key": "guraSkull",
+      "ability_ids": [
+        "akuma_gura_gura:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:guraFracture1",
+      "sequence_id": "seq-dd243de224be",
+      "current_image": "assets/akuma/reworks/rank-s/guraDust1.png",
+      "current_effect_key": "guraFracture1",
+      "ability_ids": [
+        "akuma_gura_gura:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:guraDust1",
+      "sequence_id": "seq-c5795bab6bed",
+      "current_image": "assets/akuma/gura/dust1.png",
+      "current_effect_key": "guraDust1",
+      "ability_ids": [
+        "akuma_gura_gura:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:guraAura",
+      "sequence_id": "seq-2e9c1cd981c5",
+      "current_image": "assets/akuma/reworks/rank-s/aura.png",
+      "current_effect_key": "guraAura",
+      "ability_ids": [
+        "akuma_gura_gura:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:hieSpears",
+      "sequence_id": "seq-f933dfc8d37f",
+      "current_image": "assets/akuma/reworks/rank-s/hieSpears.png",
+      "current_effect_key": "hieSpears",
+      "ability_ids": [
+        "akuma_hie_hie:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:hieBirdDirections:north",
+      "sequence_id": "seq-756887ef9715",
+      "current_image": "assets/akuma/reworks/rank-s/bird-directions.png",
+      "current_effect_key": "hieBirdDirections",
+      "ability_ids": [
+        "akuma_hie_hie:2"
+      ],
+      "phase": "north",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:hieBirdDirections:south",
+      "sequence_id": "seq-756887ef9715",
+      "current_image": "assets/akuma/reworks/rank-s/bird-directions.png",
+      "current_effect_key": "hieBirdDirections",
+      "ability_ids": [
+        "akuma_hie_hie:2"
+      ],
+      "phase": "south",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:hieBird",
+      "sequence_id": "seq-f6ca605578de",
+      "current_image": "assets/akuma/reworks/rank-s/hieBird.png",
+      "current_effect_key": "hieBird",
+      "ability_ids": [
+        "akuma_hie_hie:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:hieFreeze",
+      "sequence_id": "seq-741644d0b761",
+      "current_image": "assets/akuma/reworks/rank-s/hieFreeze.png",
+      "current_effect_key": "hieFreeze",
+      "ability_ids": [
+        "akuma_hie_hie:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:phoenixFlame",
+      "sequence_id": "seq-ff8e3dce1797",
+      "current_image": "assets/akuma/reworks/rank-s/flame.png",
+      "current_effect_key": "phoenixFlame",
+      "ability_ids": [
+        "akuma_tori_phoenix:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:phoenixTotem",
+      "sequence_id": "seq-4bf04053d4b5",
+      "current_image": "assets/akuma/reworks/rank-s/restoration.png",
+      "current_effect_key": "phoenixTotem",
+      "ability_ids": [
+        "akuma_tori_phoenix:2"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "rank-s:phoenixEnergy",
+      "sequence_id": "seq-dd5bf3390a20",
+      "current_image": "assets/akuma/reworks/rank-s/energy.png",
+      "current_effect_key": "phoenixEnergy",
+      "ability_ids": [
+        "akuma_tori_phoenix:3"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "paramecia:ope:shambles",
+      "sequence_id": "seq-31e5922b968e",
+      "current_image": "assets/akuma/reworks/ope/shambles.png",
+      "current_effect_key": "shambles",
+      "ability_ids": [
+        "akuma_ope_ope:shambles"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:corteMare",
+      "sequence_id": "seq-ae7b437210fb",
+      "current_image": "assets/combat-vfx/sword-rebrand/corteMare.png",
+      "current_effect_key": "corteMare",
+      "ability_ids": [
+        "class:sword:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:corteMare",
+      "sequence_id": "seq-ae7b437210fb",
+      "current_image": "assets/combat-vfx/sword-rebrand/corteMare.png",
+      "current_effect_key": "corteMare",
+      "ability_ids": [
+        "class:sword:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:arcoHorizonte",
+      "sequence_id": "seq-87ef7ed43168",
+      "current_image": "assets/combat-vfx/sword-rebrand/arcoHorizonte.png",
+      "current_effect_key": "arcoHorizonte",
+      "ability_ids": [
+        "class:sword:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:arcoHorizonte",
+      "sequence_id": "seq-87ef7ed43168",
+      "current_image": "assets/combat-vfx/sword-rebrand/arcoHorizonte.png",
+      "current_effect_key": "arcoHorizonte",
+      "ability_ids": [
+        "class:sword:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:impactoAncora",
+      "sequence_id": "seq-b45a34c9bc03",
+      "current_image": "assets/combat-vfx/impacto-ancora.png",
+      "current_effect_key": "impactoAncora",
+      "ability_ids": [
+        "class:brawler:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:impactoAncora",
+      "sequence_id": "seq-b45a34c9bc03",
+      "current_image": "assets/combat-vfx/impacto-ancora.png",
+      "current_effect_key": "impactoAncora",
+      "ability_ids": [
+        "class:brawler:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:folegoFerro",
+      "sequence_id": "seq-ca888d8195df",
+      "current_image": "assets/combat-vfx/folego-ferro.png",
+      "current_effect_key": "folegoFerro",
+      "ability_ids": [
+        "class:brawler:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:folegoFerro",
+      "sequence_id": "seq-ca888d8195df",
+      "current_image": "assets/combat-vfx/folego-ferro.png",
+      "current_effect_key": "folegoFerro",
+      "ability_ids": [
+        "class:brawler:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:disparoPreciso",
+      "sequence_id": "seq-f19001ae535a",
+      "current_image": "assets/combat-vfx/disparoPreciso.png",
+      "current_effect_key": "disparoPreciso",
+      "ability_ids": [
+        "class:gunner:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:disparoPreciso",
+      "sequence_id": "seq-f19001ae535a",
+      "current_image": "assets/combat-vfx/disparoPreciso.png",
+      "current_effect_key": "disparoPreciso",
+      "ability_ids": [
+        "class:gunner:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:rajadaEstilhacos",
+      "sequence_id": "seq-690f4fbd8129",
+      "current_image": "assets/combat-vfx/rajadaEstilhacos.png",
+      "current_effect_key": "rajadaEstilhacos",
+      "ability_ids": [
+        "class:gunner:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:rajadaEstilhacos",
+      "sequence_id": "seq-690f4fbd8129",
+      "current_image": "assets/combat-vfx/rajadaEstilhacos.png",
+      "current_effect_key": "rajadaEstilhacos",
+      "ability_ids": [
+        "class:gunner:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:pontoFraco",
+      "sequence_id": "seq-b8a6012e973c",
+      "current_image": "assets/combat-vfx/class-rebrand/pontoFraco.png",
+      "current_effect_key": "pontoFraco",
+      "ability_ids": [
+        "class:rogue:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:pontoFraco",
+      "sequence_id": "seq-b8a6012e973c",
+      "current_image": "assets/combat-vfx/class-rebrand/pontoFraco.png",
+      "current_effect_key": "pontoFraco",
+      "ability_ids": [
+        "class:rogue:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:dancaAdagas",
+      "sequence_id": "seq-73264317ebf1",
+      "current_image": "assets/combat-vfx/class-rebrand/dancaAdagas.png",
+      "current_effect_key": "dancaAdagas",
+      "ability_ids": [
+        "class:rogue:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:dancaAdagas",
+      "sequence_id": "seq-73264317ebf1",
+      "current_image": "assets/combat-vfx/class-rebrand/dancaAdagas.png",
+      "current_effect_key": "dancaAdagas",
+      "ability_ids": [
+        "class:rogue:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:protocoloProvocacao",
+      "sequence_id": "seq-40167a766520",
+      "current_image": "assets/combat-vfx/protocoloProvocacao.png",
+      "current_effect_key": "protocoloProvocacao",
+      "ability_ids": [
+        "class:cyborg:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:protocoloProvocacao",
+      "sequence_id": "seq-40167a766520",
+      "current_image": "assets/combat-vfx/protocoloProvocacao.png",
+      "current_effect_key": "protocoloProvocacao",
+      "ability_ids": [
+        "class:cyborg:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:blindagemAtiva",
+      "sequence_id": "seq-8cc7bdd7df86",
+      "current_image": "assets/combat-vfx/class-rebrand/blindagemAtiva.png",
+      "current_effect_key": "blindagemAtiva",
+      "ability_ids": [
+        "class:cyborg:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:blindagemAtiva",
+      "sequence_id": "seq-8cc7bdd7df86",
+      "current_image": "assets/combat-vfx/class-rebrand/blindagemAtiva.png",
+      "current_effect_key": "blindagemAtiva",
+      "ability_ids": [
+        "class:cyborg:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:chamaConcentrada",
+      "sequence_id": "seq-e3ed43186432",
+      "current_image": "assets/combat-vfx/chamaConcentrada.png",
+      "current_effect_key": "chamaConcentrada",
+      "ability_ids": [
+        "class:strategist:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:chamaConcentrada",
+      "sequence_id": "seq-e3ed43186432",
+      "current_image": "assets/combat-vfx/chamaConcentrada.png",
+      "current_effect_key": "chamaConcentrada",
+      "ability_ids": [
+        "class:strategist:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:tempestadeCorrentes",
+      "sequence_id": "seq-6699d632c941",
+      "current_image": "assets/combat-vfx/tempestadeCorrentes.png",
+      "current_effect_key": "tempestadeCorrentes",
+      "ability_ids": [
+        "class:strategist:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:tempestadeCorrentes",
+      "sequence_id": "seq-6699d632c941",
+      "current_image": "assets/combat-vfx/tempestadeCorrentes.png",
+      "current_effect_key": "tempestadeCorrentes",
+      "ability_ids": [
+        "class:strategist:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "tide:south-back",
+      "sequence_id": "seq-e993cf51f5c4",
+      "current_image": "assets/combat-vfx/tide-v3/south-back.webp",
+      "current_effect_key": "south-back",
+      "ability_ids": [
+        "class:healer:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "tide:south-front",
+      "sequence_id": "seq-6302bfa0f376",
+      "current_image": "assets/combat-vfx/tide-v3/south-front.webp",
+      "current_effect_key": "south-front",
+      "ability_ids": [
+        "class:healer:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "tide:west-back",
+      "sequence_id": "seq-af89fda2264e",
+      "current_image": "assets/combat-vfx/tide-v3/west-back.webp",
+      "current_effect_key": "west-back",
+      "ability_ids": [
+        "class:healer:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "tide:west-front",
+      "sequence_id": "seq-cd21818d031f",
+      "current_image": "assets/combat-vfx/tide-v3/west-front.webp",
+      "current_effect_key": "west-front",
+      "ability_ids": [
+        "class:healer:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "tide:north-back",
+      "sequence_id": "seq-8feef0ae19eb",
+      "current_image": "assets/combat-vfx/tide-v3/south-back.webp",
+      "current_effect_key": "north-back",
+      "ability_ids": [
+        "class:healer:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "tide:north-front",
+      "sequence_id": "seq-abdd40e4f38b",
+      "current_image": "assets/combat-vfx/tide-v3/south-front.webp",
+      "current_effect_key": "north-front",
+      "ability_ids": [
+        "class:healer:0"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "class:bencaoFarol",
+      "sequence_id": "seq-06fcef3883ad",
+      "current_image": "assets/combat-vfx/class-rebrand/bencaoFarol.png",
+      "current_effect_key": "bencaoFarol",
+      "ability_ids": [
+        "class:healer:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:bencaoFarol",
+      "sequence_id": "seq-06fcef3883ad",
+      "current_image": "assets/combat-vfx/class-rebrand/bencaoFarol.png",
+      "current_effect_key": "bencaoFarol",
+      "ability_ids": [
+        "class:healer:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:armament-south",
+      "sequence_id": "seq-82d12041966b",
+      "current_image": "assets/haki/rebrand/armament.png",
+      "current_effect_key": "armament-south",
+      "ability_ids": [
+        "haki:armament"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:armament-west",
+      "sequence_id": "seq-37e579fe212d",
+      "current_image": "assets/haki/rebrand/armament.png",
+      "current_effect_key": "armament-west",
+      "ability_ids": [
+        "haki:armament"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:armament-north",
+      "sequence_id": "seq-805641ccac20",
+      "current_image": "assets/haki/rebrand/armament.png",
+      "current_effect_key": "armament-north",
+      "ability_ids": [
+        "haki:armament"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:focus-south",
+      "sequence_id": "seq-5244a0d2c07b",
+      "current_image": "assets/haki/rebrand/observation.png",
+      "current_effect_key": "focus-south",
+      "ability_ids": [
+        "haki:observation"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:focus-west",
+      "sequence_id": "seq-c16cab0292e8",
+      "current_image": "assets/haki/rebrand/observation.png",
+      "current_effect_key": "focus-west",
+      "ability_ids": [
+        "haki:observation"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:dodge-north-back",
+      "sequence_id": "seq-3b0784d8841f",
+      "current_image": "assets/haki/rebrand/observation.png",
+      "current_effect_key": "dodge-north-back",
+      "ability_ids": [
+        "haki:observation"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:dodge-south-back",
+      "sequence_id": "seq-be58d002cc36",
+      "current_image": "assets/haki/rebrand/observation.png",
+      "current_effect_key": "dodge-south-back",
+      "ability_ids": [
+        "haki:observation"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:dodge-south-front",
+      "sequence_id": "seq-52c448f92078",
+      "current_image": "assets/haki/rebrand/observation.png",
+      "current_effect_key": "dodge-south-front",
+      "ability_ids": [
+        "haki:observation"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:dodge-west-back",
+      "sequence_id": "seq-ea80ef2a17a4",
+      "current_image": "assets/haki/rebrand/observation.png",
+      "current_effect_key": "dodge-west-back",
+      "ability_ids": [
+        "haki:observation"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:dodge-west-front",
+      "sequence_id": "seq-e8d62e45dbec",
+      "current_image": "assets/haki/rebrand/observation.png",
+      "current_effect_key": "dodge-west-front",
+      "ability_ids": [
+        "haki:observation"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:dagger",
+      "sequence_id": "seq-bd7e1d2ce116",
+      "current_image": "assets/combat-vfx/dagger.png",
+      "current_effect_key": "dagger",
+      "ability_ids": [
+        "shared:dagger"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:gunner",
+      "sequence_id": "seq-4e0dfb32f633",
+      "current_image": "assets/combat-vfx/gunner.png",
+      "current_effect_key": "gunner",
+      "ability_ids": [
+        "shared:gunner"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:stun",
+      "sequence_id": "seq-978158dc0446",
+      "current_image": "assets/combat-vfx/stun.png",
+      "current_effect_key": "stun",
+      "ability_ids": [
+        "shared:stun"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:armorUp",
+      "sequence_id": "seq-2df6b521fe43",
+      "current_image": "assets/combat-vfx/armorUp.png",
+      "current_effect_key": "armorUp",
+      "ability_ids": [
+        "shared:armorUp"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:buff",
+      "sequence_id": "seq-524c100ab03e",
+      "current_image": "assets/combat-vfx/buff.png",
+      "current_effect_key": "buff",
+      "ability_ids": [
+        "shared:buff"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:cyborg",
+      "sequence_id": "seq-4193f1f4af93",
+      "current_image": "assets/combat-vfx/cyborg.png",
+      "current_effect_key": "cyborg",
+      "ability_ids": [
+        "shared:cyborg"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:sword",
+      "sequence_id": "seq-b32bbee1b07d",
+      "current_image": "assets/combat-vfx/sword.png",
+      "current_effect_key": "sword",
+      "ability_ids": [
+        "shared:sword"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:heal",
+      "sequence_id": "seq-77c4106c14a9",
+      "current_image": "assets/combat-vfx/heal.png",
+      "current_effect_key": "heal",
+      "ability_ids": [
+        "shared:heal"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:healer",
+      "sequence_id": "seq-b21b20ef354a",
+      "current_image": "assets/combat-vfx/healer.png",
+      "current_effect_key": "healer",
+      "ability_ids": [
+        "shared:healer"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:punch",
+      "sequence_id": "seq-dcdb30c75d09",
+      "current_image": "assets/combat-vfx/punch.png",
+      "current_effect_key": "punch",
+      "ability_ids": [
+        "shared:punch"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:explosion",
+      "sequence_id": "seq-08303b503440",
+      "current_image": "assets/combat-vfx/explosion.png",
+      "current_effect_key": "explosion",
+      "ability_ids": [
+        "shared:explosion"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:mage",
+      "sequence_id": "seq-cc75b2211766",
+      "current_image": "assets/combat-vfx/mage.png",
+      "current_effect_key": "mage",
+      "ability_ids": [
+        "shared:mage"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:bind",
+      "sequence_id": "seq-f058a46a14bc",
+      "current_image": "assets/combat-vfx/bind.png",
+      "current_effect_key": "bind",
+      "ability_ids": [
+        "shared:bind"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:armorDown",
+      "sequence_id": "seq-0d7ea019a9c8",
+      "current_image": "assets/combat-vfx/armorDown.png",
+      "current_effect_key": "armorDown",
+      "ability_ids": [
+        "shared:armorDown"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "combat:cyborgBeam",
+      "sequence_id": "seq-5356fb3bfdb3",
+      "current_image": "assets/combat-vfx/cyborgBeam.png",
+      "current_effect_key": "cyborgBeam",
+      "ability_ids": [
+        "shared:cyborgBeam"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-mihawk:travel",
+      "sequence_id": "seq-1d1f3c0e50e4",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-mihawk/travel.png",
+      "current_effect_key": "travel",
+      "ability_ids": [
+        "daily:daily-mihawk:special"
+      ],
+      "phase": "travel",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-mihawk:impact",
+      "sequence_id": "seq-dba93d0d86b8",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-mihawk/impact.png",
+      "current_effect_key": "impact",
+      "ability_ids": [
+        "daily:daily-mihawk:special"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-shanks:travel",
+      "sequence_id": "seq-4580f2e5ce22",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-shanks/travel.png",
+      "current_effect_key": "travel",
+      "ability_ids": [
+        "daily:daily-shanks:special"
+      ],
+      "phase": "travel",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-shanks:impact",
+      "sequence_id": "seq-6b5a2dfc5bc2",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-shanks/impact.png",
+      "current_effect_key": "impact",
+      "ability_ids": [
+        "daily:daily-shanks:special"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-ryuma-alive:impact",
+      "sequence_id": "seq-9b0c170fad3f",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-ryuma-alive/impact.png",
+      "current_effect_key": "impact",
+      "ability_ids": [
+        "daily:daily-ryuma-alive:special"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-oden:impact",
+      "sequence_id": "seq-f7f3dc0bc016",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-oden/impact.png",
+      "current_effect_key": "impact",
+      "ability_ids": [
+        "daily:daily-oden:special"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-rayleigh:impact",
+      "sequence_id": "seq-bca132014a7d",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-rayleigh/impact.png",
+      "current_effect_key": "impact",
+      "ability_ids": [
+        "daily:daily-rayleigh:special"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-zoro:impact",
+      "sequence_id": "seq-c7c9030f68e6",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-zoro/impact.png",
+      "current_effect_key": "impact",
+      "ability_ids": [
+        "daily:daily-zoro:special"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-shiki:travel",
+      "sequence_id": "seq-c43244a8f932",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-shiki/travel.png",
+      "current_effect_key": "travel",
+      "ability_ids": [
+        "daily:daily-shiki:special"
+      ],
+      "phase": "travel",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "daily:daily-shiki:impact",
+      "sequence_id": "seq-50cdbcf80f57",
+      "current_image": "assets/vfx/daily-sword-bosses/daily-shiki/impact.png",
+      "current_effect_key": "impact",
+      "ability_ids": [
+        "daily:daily-shiki:special"
+      ],
+      "phase": "impact",
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:aokiji:ice_lance",
+      "sequence_id": "seq-28bb421307b7",
+      "current_image": "assets/weekly-boss/admirals/vfx/ice_lance.webp",
+      "current_effect_key": "ice_lance",
+      "ability_ids": [
+        "weekly:aokiji:special"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:aokiji:frost",
+      "sequence_id": "seq-3d80ad8c1e99",
+      "current_image": "assets/weekly-boss/admirals/vfx/frost.webp",
+      "current_effect_key": "frost",
+      "ability_ids": [
+        "weekly:aokiji:aoe"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:aokiji:steam",
+      "sequence_id": "seq-7b949fac587a",
+      "current_image": "assets/weekly-boss/admirals/vfx/steam.webp",
+      "current_effect_key": "steam",
+      "ability_ids": [
+        "weekly:aokiji:aoe"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:akainu:fist",
+      "sequence_id": "seq-162d2238f306",
+      "current_image": "assets/weekly-boss/admirals/vfx/fist.webp",
+      "current_effect_key": "fist",
+      "ability_ids": [
+        "weekly:akainu:special"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:akainu:steam",
+      "sequence_id": "seq-7b949fac587a",
+      "current_image": "assets/weekly-boss/admirals/vfx/steam.webp",
+      "current_effect_key": "steam",
+      "ability_ids": [
+        "weekly:akainu:special"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:akainu:magma_eruption",
+      "sequence_id": "seq-d08531cbc1c9",
+      "current_image": "assets/weekly-boss/admirals/vfx/magma_eruption.webp",
+      "current_effect_key": "magma_eruption",
+      "ability_ids": [
+        "weekly:akainu:special",
+        "weekly:akainu:aoe"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:akainu:meteor",
+      "sequence_id": "seq-6b9a637d3168",
+      "current_image": "assets/weekly-boss/admirals/vfx/meteor.webp",
+      "current_effect_key": "meteor",
+      "ability_ids": [
+        "weekly:akainu:aoe"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "weekly:kizaru:light_rain",
+      "sequence_id": "seq-96ce479efacb",
+      "current_image": "assets/weekly-boss/admirals/vfx/light_rain.webp",
+      "current_effect_key": "light_rain",
+      "ability_ids": [
+        "weekly:kizaru:aoe"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:benn-beckman:haki-shot",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "haki-shot",
+      "ability_ids": [
+        "chronicles:benn-beckman:haki-shot"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:benn-beckman:precision-burst",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "precision-burst",
+      "ability_ids": [
+        "chronicles:benn-beckman:precision-burst"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:benn-beckman:vice-captain-aim",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "vice-captain-aim",
+      "ability_ids": [
+        "chronicles:benn-beckman:vice-captain-aim"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:bon-clay:bombardier-arabesque",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "bombardier-arabesque",
+      "ability_ids": [
+        "chronicles:bon-clay:bombardier-arabesque"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:bon-clay:okama-dance",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "okama-dance",
+      "ability_ids": [
+        "chronicles:bon-clay:okama-dance"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:bon-clay:acrobatic-counter",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "acrobatic-counter",
+      "ability_ids": [
+        "chronicles:bon-clay:acrobatic-counter"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:enel:el-thor",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "el-thor",
+      "ability_ids": [
+        "chronicles:enel:el-thor"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:enel:divine-discharge",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "divine-discharge",
+      "ability_ids": [
+        "chronicles:enel:divine-discharge"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:enel:amaru",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "amaru",
+      "ability_ids": [
+        "chronicles:enel:amaru"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:franky:strong-right",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "strong-right",
+      "ability_ids": [
+        "chronicles:franky:strong-right"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:franky:weapons-left",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "weapons-left",
+      "ability_ids": [
+        "chronicles:franky:weapons-left"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:franky:coup-de-vent",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "coup-de-vent",
+      "ability_ids": [
+        "chronicles:franky:coup-de-vent"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:brook:yahazu-giri",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "yahazu-giri",
+      "ability_ids": [
+        "chronicles:brook:yahazu-giri"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:brook:blade-dance",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "blade-dance",
+      "ability_ids": [
+        "chronicles:brook:blade-dance"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:brook:spectral-step",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "spectral-step",
+      "ability_ids": [
+        "chronicles:brook:spectral-step"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:eustass-kid:magnetic-pull",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "magnetic-pull",
+      "ability_ids": [
+        "chronicles:eustass-kid:magnetic-pull"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:eustass-kid:magnetic-fist",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "magnetic-fist",
+      "ability_ids": [
+        "chronicles:eustass-kid:magnetic-fist"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:eustass-kid:repel",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "repel",
+      "ability_ids": [
+        "chronicles:eustass-kid:repel"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:marco:phoenix-dive",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "phoenix-dive",
+      "ability_ids": [
+        "chronicles:marco:phoenix-dive"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:marco:blue-flames",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "blue-flames",
+      "ability_ids": [
+        "chronicles:marco:blue-flames"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:marco:resurrection-flames",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "resurrection-flames",
+      "ability_ids": [
+        "chronicles:marco:resurrection-flames"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:benn-beckman:rifle",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "rifle",
+      "ability_ids": [
+        "chronicles:benn-beckman:rifle"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:bon-clay:kicks",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "kicks",
+      "ability_ids": [
+        "chronicles:bon-clay:kicks"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:enel:electric-discharge",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "electric-discharge",
+      "ability_ids": [
+        "chronicles:enel:electric-discharge"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:franky:mechanical-strike",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "mechanical-strike",
+      "ability_ids": [
+        "chronicles:franky:mechanical-strike"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:brook:sword-cut",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "sword-cut",
+      "ability_ids": [
+        "chronicles:brook:sword-cut"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:eustass-kid:metal-arm",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "metal-arm",
+      "ability_ids": [
+        "chronicles:eustass-kid:metal-arm"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "chronicles:marco:blue-flame-strike",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "blue-flame-strike",
+      "ability_ids": [
+        "chronicles:marco:blue-flame-strike"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:wind",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "zoan:wind",
+      "ability_ids": [
+        "akuma_tori_albatroz:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan:wolf-trail",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "zoan:wolf-trail",
+      "ability_ids": [
+        "akuma_inu_wolf:1"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "haki:conqueror",
+      "sequence_id": null,
+      "current_image": null,
+      "current_effect_key": "haki:conqueror",
+      "ability_ids": [
+        "haki:conqueror"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan-transition:cover",
+      "sequence_id": "seq-cd92b579eea7",
+      "current_image": "assets/akuma/zoan-transition/explosion-take-2.png",
+      "current_effect_key": "zoan-transition-cover",
+      "ability_ids": [
+        "transform:akuma_tori_albatroz",
+        "transform:akuma_uma_uma",
+        "transform:akuma_inu_dachshund",
+        "transform:akuma_neko_leopard",
+        "transform:akuma_ushi_giraffe",
+        "transform:akuma_inu_wolf",
+        "transform:akuma_ushi_bison",
+        "transform:akuma_ryu_ryu"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    },
+    {
+      "binding": "zoan-transition:phoenix",
+      "sequence_id": "seq-bd243eff478f",
+      "current_image": "assets/akuma/reworks/rank-s/flame.png",
+      "current_effect_key": "zoan-transition-phoenix",
+      "ability_ids": [
+        "transform:akuma_tori_phoenix"
+      ],
+      "phase": null,
+      "status": "adapter_in_progress"
+    }
+  ]
+}

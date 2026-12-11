@@ -627,14 +627,17 @@
     const data=MareCombatVfx.data;
     const kinds=new Set(['heal','stun','bind','armorDown','armorUp','buff']);
     const forms=new Set();
-    for(const fighter of [{classId:game?.classId,fruitId:fruit?.id},...peers]){
+    for(const fighter of [{classId:game?.classId,fruitId:fruit?.id,haki:session?.haki},...peers]){
       const form=MareSpriteCombatV2.fruits[fighter.fruitId];
       if(form)forms.add(form);
       if(fighter.fruitId&&MareRankA.has(fighter.fruitId))void MareRankA.preload(fighter.fruitId);
       if(fighter.fruitId)void globalThis.MarePeerFruitArt?.preload(fighter.fruitId);
       const kind=data.classHits[fighter.classId];
       kinds.add(kind);kinds.add(data.beamEffects?.[kind]);
-      for(const skill of data.classSkills[fighter.classId]||[])kinds.add(skill);
+      for(const skill of data.classSkills[fighter.classId]||[]){kinds.add(skill);if(skill!=='mareRestauradora')void globalThis.MareSkillRemake?.preloadFallback('class:'+skill,()=>preloadLegacyClassSkill(skill));}
+      if(fighter.classId==='healer')void globalThis.MareSkillRemake?.preloadFallback(['tide:south-back','tide:south-front','tide:west-back','tide:west-front'],preloadLegacyTide);
+      if(fighter.fruitId&&MareAkuma.isZoan(MareAkuma.byId(fighter.fruitId)))void MareZoanTransition.preload(fighter.fruitId);
+      if(fighter.haki?.active)void MareHakiArt.preload?.(fighter.haki.active);
       if(fighter.fruitId)for(const skill of MareAkuma.activeSkills(fighter.fruitId)){
         kinds.add(MareCombatVfx.classify({fruitId:fighter.fruitId,skillKey:skill.key,name:skill.name}));
       }
@@ -666,8 +669,8 @@
     syncZoanTransition();
     current_fruit_vfx=fruit?.passive_aura_sheet||fruit?.vfx_sprite_sheet||null;
     fruitAuraImage(fruit);
-    fruitEffectImage(fruit?.skill_sprite_sheet);
-    if(fruit?.id==='akuma_supa_supa')for(const animation of Object.values(MareSupaArt.animations))fruitEffectImage(animation.image);
+    if(fruit?.id&&['akuma_kuku_kuku','akuma_beri_beri'].includes(fruit.id))void globalThis.MareSkillRemake?.preloadFallback('fruit:'+fruit.id,()=>fruitEffectImage(fruit.skill_sprite_sheet));
+    if(fruit?.id==='akuma_supa_supa')void MareSupaArt.preload();
   }
   const vfx_aura={draw(c,x,y,time,scale=1,fruitOverride=undefined,layer='back',transformed=!!game?.zoanTransformed){
     const fruit=fruitOverride===undefined?MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs):fruitOverride;if(!fruit||(MareAkuma.isZoan(fruit)&&fruit.id!==MareRankS.rules.phoenix.id)||['akuma_supa_supa','akuma_kuku_kuku','akuma_beri_beri'].includes(fruit.id))return;
@@ -684,9 +687,12 @@
   function clearSupaProtection(){if(!session?.supaShieldUntil)return;session.supaShieldUntil=0;if(akumaBackend)void akumaRequest('end-protection',{}).catch(error=>console.warn('Proteção não sincronizada:',error));}
   function supaShieldActive(){return game?.hp>0&&session?.respawn<=0&&MareAkuma.itemData(game?.equipment?.akuma_no_mi,itemDefs)?.id==='akuma_supa_supa'&&Date.now()<(session.supaShieldUntil||0);}
   const FRUIT_VFX_FPS=12;
-  function drawFruitFrame(c,x,y,fruitId,frame,scale=1){
-    const fruit=MareAkuma.byId(fruitId),image=fruitEffectImage(fruit?.skill_sprite_sheet);
-    const columns=fruit?.skill_columns||1,frames=fruit?.skill_frames||1;
+  function drawFruitFrame(c,x,y,fruitId,frame,scale=1,presentation=null){
+    const fruit=MareAkuma.byId(fruitId),frames=fruit?.skill_frames||1,durationMs=frames/(fruit?.skill_fps||12)*1000,sizeNew=(fruit?.skill_render_size||fruit?.skill_frame_size||48)*scale,binding='fruit:'+fruitId;
+    const elapsedMs=presentation?.elapsedMs??durationMs,mode=presentation?'once':'hold';
+    if(globalThis.MareSkillRemake?.draw(c,binding,{x,y,elapsedMs,durationMs,mode,width:sizeNew,height:sizeNew}))return true;
+    if(globalThis.MareSkillRemake?.shouldFallback(binding)===false)return fruitId!=='akuma_beri_beri';
+    const image=fruitEffectImage(fruit?.skill_sprite_sheet),columns=fruit?.skill_columns||1;
     // Optional per-skill layout; existing 48px sheets retain their exact layout.
     const cell=fruit?.skill_frame_size||48,size=fruit?.skill_render_size||cell;
     const anchorX=fruit?.skill_anchor_x??.5,anchorY=fruit?.skill_anchor_y??1;
@@ -698,7 +704,7 @@
   }
   function drawFruitBurst(c,x,y,fruitId,elapsed,scale=1){
     const fps=MareAkuma.byId(fruitId)?.skill_fps||FRUIT_VFX_FPS;
-    return drawFruitFrame(c,x,y,fruitId,Math.floor(Math.max(0,elapsed)*fps),scale);
+    return drawFruitFrame(c,x,y,fruitId,Math.floor(Math.max(0,elapsed)*fps),scale,{elapsedMs:Math.max(0,elapsed)*1000});
   }
   function captureBeriSprite(){
     const canvas=document.createElement('canvas');canvas.width=48;canvas.height=48;
@@ -1917,17 +1923,20 @@
   }
   // Presentation only: reuse the authoritative impact clock, anchor and dimensions.
   const classSkillArtImages=new Map(),classSkillArtClips=new Map();
-  for(const [group,kinds] of [
-    ['sword-rebrand',['corteMare','arcoHorizonte']],
-    ['class-rebrand',['pontoFraco','dancaAdagas','blindagemAtiva','bencaoFarol']]
-  ]){
+  const classSkillLegacyGroups={corteMare:'sword-rebrand',arcoHorizonte:'sword-rebrand',pontoFraco:'class-rebrand',dancaAdagas:'class-rebrand',blindagemAtiva:'class-rebrand',bencaoFarol:'class-rebrand'},classSkillLegacyRequested=new Set();
+  function preloadLegacyClassSkill(kind){
+    const group=classSkillLegacyGroups[kind];if(!group)return;
     const base='assets/combat-vfx/'+group+'/';
-    for(const kind of kinds){const image=new Image();image.src=base+kind+'.png';classSkillArtImages.set(kind,image);}
-    fetch(base+'clips.json'+(group==='class-rebrand'?'?v=farol-v2':'')).then(response=>response.ok?response.json():{}).then(clips=>{
-      for(const kind of kinds)if(clips[kind])classSkillArtClips.set(kind,clips[kind]);
-    }).catch(()=>{});
+    if(!classSkillArtImages.has(kind)){const image=new Image();classSkillArtImages.set(kind,image);image.src=base+kind+'.png';}
+    if(!classSkillLegacyRequested.has(group)){classSkillLegacyRequested.add(group);fetch(base+'clips.json'+(group==='class-rebrand'?'?v=farol-v2':'')).then(response=>response.ok?response.json():{}).then(clips=>{
+      for(const [id,clip]of Object.entries(clips))classSkillArtClips.set(id,clip);
+    }).catch(()=>{});}
   }
   function drawClassSkillArt(c,kind,x,y,elapsed,rate,options){
+    const binding='class:'+kind,authoredDuration={corteMare:250,arcoHorizonte:350}[kind],effect=MareCombatVfx.data.effects[kind];
+    const age=authoredDuration?elapsed/(rate||1):elapsed,phase=options.start===effect?.loopFrames?'outro':undefined;
+    if(globalThis.MareSkillRemake?.draw(c,binding,{x,y,elapsedMs:age,durationMs:authoredDuration||MareCombatVfx.duration(kind,options.start||0,options.end),width:options.width,mode:options.loop?'loop':'once',phase})||globalThis.MareSkillRemake?.shouldFallback(binding)===false)return true;
+    preloadLegacyClassSkill(kind);
     const clip=classSkillArtClips.get(kind),image=classSkillArtImages.get(kind);
     if(!clip||!image?.naturalWidth)return false;
     let index;
@@ -1949,24 +1958,29 @@
   // cast, buff or health update. Its two layers bracket the actual body.
   const healingTideArt={manifest:null,images:new Map()};
   const healingTideBase='assets/combat-vfx/tide-v3/';
-  fetch(healingTideBase+'clips.json').then(response=>response.ok?response.json():null).then(manifest=>{
-    if(!manifest)return;
-    for(const {file} of Object.values(manifest.clips))if(!healingTideArt.images.has(file)){
-      const image=new Image();image.src=healingTideBase+file;healingTideArt.images.set(file,image);
-    }
-    healingTideArt.manifest=manifest;
-  }).catch(()=>{});
+  function preloadLegacyTide(){
+    if(healingTideArt.requested)return;healingTideArt.requested=true;
+    fetch(healingTideBase+'clips.json').then(response=>response.ok?response.json():null).then(manifest=>{
+      if(!manifest)return;
+      for(const {file} of Object.values(manifest.clips))if(!healingTideArt.images.has(file)){const image=new Image();image.src=healingTideBase+file;healingTideArt.images.set(file,image);}
+      healingTideArt.manifest=manifest;
+    }).catch(()=>{});
+  }
   function healingTideState(){
-    const {manifest,images}=healingTideArt;
-    if(!manifest||world.hero.visible===false)return null;
+    if(world.hero.visible===false)return null;
     const direction=({front:'south',back:'north',left:'west',right:'east'})[world.hero.direction]||world.hero.direction||'south';
-    const flip=direction==='east',key=flip?'west':direction;
+    const flip=direction==='east',key=flip?'west':direction,bindings=['back','front'].map(layer=>'tide:'+key+'-'+layer),remake=globalThis.MareSkillRemake;
+    if(bindings.every(id=>remake?.has(id)&&!remake.shouldFallback(id))){void remake.preload(bindings);return {remake:true,bindings,flip,durationMs:800};}
+    preloadLegacyTide();const {manifest,images}=healingTideArt;if(!manifest)return null;
     const clips=['back','front'].map(layer=>manifest.clips[key+'-'+layer]);
     if(!clips.every(clip=>clip&&images.get(clip.file)?.naturalWidth))return null;
     return {manifest,clips,flip};
   }
   function drawHealingTide(c,state,layer,x,y,height){
     if(!state)return;
+    if(state.remake){
+      for(const fx of session.combatHits||[]){if(fx.started===null||fx.kind!=='mareRestauradora'||fx.actor!==world.hero)continue;const elapsedMs=(world.time-fx.started)*1000;if(elapsedMs<0||elapsedMs>=state.durationMs)continue;const size=128*Math.max(.55,Math.min(2.5,(height||107)/107));globalThis.MareSkillRemake.draw(c,state.bindings[layer],{x,y,elapsedMs,durationMs:state.durationMs,mode:'once',width:size,height:size,flipX:state.flip});}return;
+    }
     const {manifest,clips,flip}=state,clip=clips[layer];
     const scale=Math.max(.55,Math.min(2.5,(height||107)/107))/manifest.sourceDensity;
     for(const fx of session.combatHits||[]){
@@ -5618,7 +5632,7 @@
     if(session.bisonAction)MareZoanArt.drawRework(ctx,'bison-dust',x,y,world.time-session.bisonAction.started,{direction:world.hero.direction});
     for(const f of world.fx)if(['akuma_tori_albatroz','akuma_uma_uma'].includes(f.zoanVfx))MareZoanArt.drawVfx(ctx,f.zoanVfx,f.followHero?x:f.x,f.followHero?y:f.y,{time:f.max-f.life,direction:world.hero.direction});
     if(wolfAuraActive())MareWolf.drawEffect(ctx,'aura',x,y,Date.now()-session.wolfAuraStartedAt);
-    if(supaShieldActive())MareSupaArt.draw(ctx,fruitEffectImage(MareSupaArt.animations.shield.image),'shield',x,y-32,Date.now()-session.supaShieldStartedAt,{loop:true,scale:120/MareSupaArt.animations.shield.frames[0].w});
+    if(supaShieldActive())MareSupaArt.draw(ctx,null,'shield',x,y-32,Date.now()-session.supaShieldStartedAt,{loop:true,scale:120/MareSupaArt.animations.shield.frames[0].w});
     const u=MareUltimates.selected(game),rt=session.talents.ultimate;
     if(u==='shadowClone'){ctx.save();ctx.globalAlpha=.3;drawPlayerSprite(ctx,x-38,y+16);ctx.restore();}
     drawHoruHealFx(false);
@@ -6186,7 +6200,7 @@
     drawHuntWarnings();drawTalentFields();drawDungeonChestLabel();
     for(let p of world.projectiles){let x=p.x+(p.tx-p.x)*p.progress,y=p.y+(p.ty-p.y)*p.progress;ctx.fillStyle=p.color;ctx.fillRect(x-3,y-3,11,6);ctx.fillStyle='#fff7db';ctx.fillRect(x+1,y-2,4,3);}
     // Neko skill impacts use the approved claws at each actual damage event.
-    for(let f of world.fx){if(['akuma_tori_albatroz','akuma_uma_uma'].includes(f.zoanVfx))continue;ctx.globalAlpha=f.fruit||f.zoanVfx||f.supaVfx?1:clamp(f.life/f.max,0,1);if(f.wolfImpact){MareWolf.drawEffect(ctx,'bleed',f.x,f.y,(world.time-f.started)*1000);}else if(f.supaVfx){MareSupaArt.draw(ctx,fruitEffectImage(MareSupaArt.animations[f.supaVfx]?.image),f.supaVfx,f.x,f.y,Date.now()-f.startedAt,{scale:MareAkuma.supaRules.radius*2/MareSupaArt.animations.slash.frames[0].w});}else if(f.zoanVfx){MareZoanArt.drawVfx(ctx,f.zoanVfx,f.followHero?world.hero.x:f.x,f.followHero?world.hero.y:f.y,{time:f.max-f.life,scale:74/48,loop:!!f.loop});}else if(f.fruit){drawFruitBurst(ctx,f.x,f.y,f.fruit,f.max-f.life);}else if(f.slash){ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y-17,29,-2.35,.2);ctx.stroke();}else if(f.ring){ctx.strokeStyle=f.color;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(f.x,f.y-4,(1-f.life/f.max)*61+6,(1-f.life/f.max)*26+5,0,0,Math.PI*2);ctx.stroke();}else {ctx.textAlign='center';ctx.font='bold '+f.size+'px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#0b2323';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}}ctx.globalAlpha=1;
+    for(let f of world.fx){if(['akuma_tori_albatroz','akuma_uma_uma'].includes(f.zoanVfx))continue;ctx.globalAlpha=f.fruit||f.zoanVfx||f.supaVfx?1:clamp(f.life/f.max,0,1);if(f.wolfImpact){MareWolf.drawEffect(ctx,'bleed',f.x,f.y,(world.time-f.started)*1000);}else if(f.supaVfx){MareSupaArt.draw(ctx,null,f.supaVfx,f.x,f.y,Date.now()-f.startedAt,{scale:MareAkuma.supaRules.radius*2/MareSupaArt.animations.slash.frames[0].w});}else if(f.zoanVfx){MareZoanArt.drawVfx(ctx,f.zoanVfx,f.followHero?world.hero.x:f.x,f.followHero?world.hero.y:f.y,{time:f.max-f.life,scale:74/48,loop:!!f.loop});}else if(f.fruit){drawFruitBurst(ctx,f.x,f.y,f.fruit,f.max-f.life);}else if(f.slash){ctx.strokeStyle=f.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y-17,29,-2.35,.2);ctx.stroke();}else if(f.ring){ctx.strokeStyle=f.color;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(f.x,f.y-4,(1-f.life/f.max)*61+6,(1-f.life/f.max)*26+5,0,0,Math.PI*2);ctx.stroke();}else {ctx.textAlign='center';ctx.font='bold '+f.size+'px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#0b2323';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}}ctx.globalAlpha=1;
     drawCombatVfx();
     if(peers.some(p=>p.impacts?.some(e=>e.type==='projectile'))){
       const self={...world.hero,id:ONLINE_GAME.data.character.id,classId:game.classId};

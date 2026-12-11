@@ -1,0 +1,1012 @@
+{
+  "version": 2,
+  "id": "mera_fire_rain48",
+  "canonicalAbilityId": "akuma_mera_mera:2",
+  "name": "Chuva de Fogo — gota descendente",
+  "owner": "Mera-Mera no Mi",
+  "sourceKind": "fireRain",
+  "image": "mera-fire-rain48.png",
+  "width": 1448,
+  "height": 1086,
+  "bytes": 1858375,
+  "sha256": "8e73cd5a0bdd43ba4e757c23c0aff2cf3a0bb6b57a4d178aa6132d68599408ba",
+  "format": "PNG RGBA source; runtime delivery will be lossless WebP",
+  "grid": {
+    "columns": 8,
+    "rows": 6,
+    "sourceRects": "explicit integer rectangles; do not infer from width/height",
+    "xBounds": [
+      0,
+      181,
+      362,
+      543,
+      724,
+      905,
+      1086,
+      1267,
+      1448
+    ],
+    "yBounds": [
+      0,
+      181,
+      362,
+      543,
+      724,
+      905,
+      1086
+    ]
+  },
+  "frameCount": 48,
+  "generatedFrames": 48,
+  "uniqueVisibleFrameHashes": 48,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "loop": true,
+  "direction": "south/down",
+  "authoringDurationMs": 1200,
+  "combatTiming": "Map phases to the authoritative skill clocks/events. Authoring durations are for preview only; do not lengthen cast/projectile/freeze gameplay.",
+  "phases": {
+    "flight": {
+      "start": 0,
+      "endExclusive": 48,
+      "durationPerFrameMs": 25
+    }
+  },
+  "suggestedSustainLoop": {
+    "start": 0,
+    "endExclusive": 48,
+    "requiresRuntimeSeamReview": true
+  },
+  "logicalCanvas": {
+    "width": 102,
+    "height": 163,
+    "pivotX": 44,
+    "pivotY": 152,
+    "padding": 8,
+    "unionRelativeToPivot": [
+      -44,
+      -152,
+      58,
+      11
+    ],
+    "basis": "union of all alpha>16 content bounds, relative to one row-aligned anatomical anchor; source pixels remain unmodified"
+  },
+  "anchorMethod": "bottom; same source anchor within each sheet row, then common logical pivot for all poses",
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 37,
+        "w": 63,
+        "h": 129
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 1,
+      "x": 181,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 37,
+        "w": 64,
+        "h": 129
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 2,
+      "x": 362,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 36,
+        "w": 65,
+        "h": 130
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 3,
+      "x": 543,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 36,
+        "w": 64,
+        "h": 130
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 4,
+      "x": 724,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 59,
+        "y": 35,
+        "w": 68,
+        "h": 131
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 5,
+      "x": 905,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 31,
+        "w": 67,
+        "h": 135
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 6,
+      "x": 1086,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 29,
+        "w": 69,
+        "h": 137
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 7,
+      "x": 1267,
+      "y": 0,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.75,
+      "pivotY": 164.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 28,
+        "w": 71,
+        "h": 138
+      },
+      "logicalOffsetX": -46.75,
+      "logicalOffsetY": -12.0
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 29,
+        "w": 71,
+        "h": 136
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 9,
+      "x": 181,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 29,
+        "w": 73,
+        "h": 136
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 10,
+      "x": 362,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 59,
+        "y": 26,
+        "w": 75,
+        "h": 139
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 11,
+      "x": 543,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 24,
+        "w": 77,
+        "h": 141
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 12,
+      "x": 724,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 59,
+        "y": 23,
+        "w": 77,
+        "h": 142
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 13,
+      "x": 905,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 58,
+        "y": 23,
+        "w": 81,
+        "h": 142
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 14,
+      "x": 1086,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 59,
+        "y": 22,
+        "w": 80,
+        "h": 143
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 15,
+      "x": 1267,
+      "y": 181,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.59,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 21,
+        "w": 79,
+        "h": 144
+      },
+      "logicalOffsetX": -46.59,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 22,
+        "w": 79,
+        "h": 143
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 17,
+      "x": 181,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 64,
+        "y": 22,
+        "w": 75,
+        "h": 143
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 18,
+      "x": 362,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 64,
+        "y": 21,
+        "w": 75,
+        "h": 144
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 19,
+      "x": 543,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 64,
+        "y": 19,
+        "w": 72,
+        "h": 146
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 20,
+      "x": 724,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 19,
+        "w": 73,
+        "h": 146
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 21,
+      "x": 905,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 20,
+        "w": 73,
+        "h": 145
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 22,
+      "x": 1086,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 63,
+        "y": 20,
+        "w": 73,
+        "h": 145
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 23,
+      "x": 1267,
+      "y": 362,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.67,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 22,
+        "w": 73,
+        "h": 143
+      },
+      "logicalOffsetX": -46.67,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 25,
+        "w": 77,
+        "h": 140
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 25,
+      "x": 181,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 26,
+        "w": 79,
+        "h": 139
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 26,
+      "x": 362,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 58,
+        "y": 28,
+        "w": 81,
+        "h": 137
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 27,
+      "x": 543,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 57,
+        "y": 32,
+        "w": 79,
+        "h": 133
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 28,
+      "x": 724,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 56,
+        "y": 33,
+        "w": 80,
+        "h": 133
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 29,
+      "x": 905,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 55,
+        "y": 33,
+        "w": 80,
+        "h": 132
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 30,
+      "x": 1086,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 56,
+        "y": 30,
+        "w": 79,
+        "h": 135
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 31,
+      "x": 1267,
+      "y": 543,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.73,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 58,
+        "y": 29,
+        "w": 75,
+        "h": 136
+      },
+      "logicalOffsetX": -46.73,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 32,
+      "x": 0,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 55,
+        "y": 30,
+        "w": 77,
+        "h": 135
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 33,
+      "x": 181,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 56,
+        "y": 28,
+        "w": 76,
+        "h": 137
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 34,
+      "x": 362,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 57,
+        "y": 25,
+        "w": 76,
+        "h": 140
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 35,
+      "x": 543,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 59,
+        "y": 26,
+        "w": 73,
+        "h": 140
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 36,
+      "x": 724,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 59,
+        "y": 23,
+        "w": 73,
+        "h": 142
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 37,
+      "x": 905,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 22,
+        "w": 71,
+        "h": 143
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 38,
+      "x": 1086,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 22,
+        "w": 70,
+        "h": 143
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 39,
+      "x": 1267,
+      "y": 724,
+      "w": 181,
+      "h": 181,
+      "pivotX": 90.9,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 22,
+        "w": 70,
+        "h": 143
+      },
+      "logicalOffsetX": -46.9,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 40,
+      "x": 0,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 61,
+        "y": 23,
+        "w": 68,
+        "h": 142
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 41,
+      "x": 181,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 63,
+        "y": 25,
+        "w": 65,
+        "h": 140
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 42,
+      "x": 362,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 63,
+        "y": 25,
+        "w": 63,
+        "h": 140
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 43,
+      "x": 543,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 63,
+        "y": 25,
+        "w": 62,
+        "h": 140
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 44,
+      "x": 724,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 63,
+        "y": 27,
+        "w": 62,
+        "h": 138
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 45,
+      "x": 905,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 62,
+        "y": 27,
+        "w": 64,
+        "h": 138
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 46,
+      "x": 1086,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 60,
+        "y": 31,
+        "w": 63,
+        "h": 134
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    },
+    {
+      "index": 47,
+      "x": 1267,
+      "y": 905,
+      "w": 181,
+      "h": 181,
+      "pivotX": 91.15,
+      "pivotY": 163.0,
+      "durationMs": 25,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 59,
+        "y": 31,
+        "w": 66,
+        "h": 134
+      },
+      "logicalOffsetX": -47.15,
+      "logicalOffsetY": -11.0
+    }
+  ],
+  "origin": {
+    "tool": "image_gen.imagegen",
+    "promptFile": "mera-fire-rain48-prompts.json",
+    "catalogReferenceCommit": "98d587d0b76e2ce72002315d56e14a92c5db5ca5"
+  },
+  "validation": {
+    "inspectionFile": "mera-fire-rain48-inspection.json",
+    "uniqueVisibleHashes": 48,
+    "maxBoundaryAlpha": 3,
+    "coreCutByFrameBoundary": false,
+    "playbackInGameTested": false
+  },
+  "integrationNotes": [
+    "Use logicalCanvas and per-frame logicalOffset to prevent stretching a padded square cell into the old narrow projectile rectangle.",
+    "Keep body/ground/contact pivot fixed in the logical canvas; row anchor correction compensates export placement only.",
+    "The source retains original RGBA pixels. Alpha<=16 background residue may reach gutters; no visible core crosses a cut.",
+    "Runtime packer may trim/pack source rectangles and preserve logical offsets; do not synthesize additional animation frames."
+  ],
+  "runtimeImage": "assets/skills-remake-v4/mera-fire-rain48.webp",
+  "runtimeBytes": 1180586,
+  "runtimeSha256": "cccbe325fc937a0cc1153d88a42c8d9bd9b073b8c1a89ed335b8a49c19846d0e",
+  "encoding": "WebP lossless exact RGBA",
+  "sequenceId": "seq-f1d280b70d73"
+}

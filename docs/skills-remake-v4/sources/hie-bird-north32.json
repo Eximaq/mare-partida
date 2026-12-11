@@ -1,0 +1,716 @@
+{
+  "version": 2,
+  "id": "hie_bird_north32",
+  "canonicalAbilityId": "akuma_hie_hie:2",
+  "name": "Pássaro Gélido — norte",
+  "owner": "Hie-Hie no Mi",
+  "sourceKind": "hieBirdDirections",
+  "image": "hie-bird-north32.png",
+  "width": 1774,
+  "height": 887,
+  "bytes": 2098348,
+  "sha256": "60fc6654491d88febe75b0efb9d05980c25cb379bcbffa4438d0022d1ff9a61c",
+  "format": "PNG RGBA source; runtime delivery will be lossless WebP",
+  "grid": {
+    "columns": 8,
+    "rows": 4,
+    "sourceRects": "explicit integer rectangles; do not infer from width/height",
+    "xBounds": [
+      0,
+      222,
+      444,
+      665,
+      887,
+      1109,
+      1330,
+      1552,
+      1774
+    ],
+    "yBounds": [
+      0,
+      222,
+      444,
+      665,
+      887
+    ]
+  },
+  "frameCount": 32,
+  "generatedFrames": 32,
+  "uniqueVisibleFrameHashes": 32,
+  "duplicatedFrames": 0,
+  "syntheticTweenFrames": 0,
+  "loop": false,
+  "direction": "north/away/back view",
+  "authoringDurationMs": 1160,
+  "combatTiming": "Map phases to the authoritative skill clocks/events. Authoring durations are for preview only; do not lengthen cast/projectile/freeze gameplay.",
+  "phases": {
+    "formation": {
+      "start": 0,
+      "endExclusive": 8,
+      "durationPerFrameMs": 35
+    },
+    "flight": {
+      "start": 8,
+      "endExclusive": 24,
+      "durationPerFrameMs": 35
+    },
+    "shatter": {
+      "start": 24,
+      "endExclusive": 32,
+      "durationPerFrameMs": 40
+    }
+  },
+  "suggestedSustainLoop": {
+    "start": 8,
+    "endExclusive": 24,
+    "requiresRuntimeSeamReview": true
+  },
+  "logicalCanvas": {
+    "width": 224,
+    "height": 202,
+    "pivotX": 109,
+    "pivotY": 112,
+    "padding": 8,
+    "unionRelativeToPivot": [
+      -109,
+      -112,
+      115,
+      90
+    ],
+    "basis": "union of all alpha>16 content bounds, relative to one row-aligned anatomical anchor; source pixels remain unmodified"
+  },
+  "anchorMethod": "bird-vertical; same source anchor within each sheet row, then common logical pivot for all poses",
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 45,
+        "y": 49,
+        "w": 149,
+        "h": 145
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 1,
+      "x": 222,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 39,
+        "y": 44,
+        "w": 147,
+        "h": 154
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 2,
+      "x": 444,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 44,
+        "w": 172,
+        "h": 154
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 3,
+      "x": 665,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 15,
+        "y": 42,
+        "w": 199,
+        "h": 156
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 4,
+      "x": 887,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 11,
+        "y": 41,
+        "w": 205,
+        "h": 157
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 5,
+      "x": 1109,
+      "y": 0,
+      "w": 221,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 12,
+        "y": 40,
+        "w": 202,
+        "h": 158
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 6,
+      "x": 1330,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 38,
+        "w": 194,
+        "h": 160
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 7,
+      "x": 1552,
+      "y": 0,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 119.75,
+      "durationMs": 35,
+      "phase": "formation",
+      "visibleCoreBounds": {
+        "x": 29,
+        "y": 19,
+        "w": 167,
+        "h": 179
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -7.75
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 30,
+        "y": 13,
+        "w": 165,
+        "h": 184
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 9,
+      "x": 222,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 33,
+        "y": 13,
+        "w": 161,
+        "h": 184
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 10,
+      "x": 444,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 18,
+        "w": 172,
+        "h": 179
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 11,
+      "x": 665,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 17,
+        "y": 33,
+        "w": 195,
+        "h": 164
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 12,
+      "x": 887,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 12,
+        "y": 37,
+        "w": 204,
+        "h": 160
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 13,
+      "x": 1109,
+      "y": 222,
+      "w": 221,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 11,
+        "y": 37,
+        "w": 204,
+        "h": 160
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 14,
+      "x": 1330,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 37,
+        "w": 198,
+        "h": 158
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 15,
+      "x": 1552,
+      "y": 222,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 116.5,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 25,
+        "y": 37,
+        "w": 178,
+        "h": 160
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -4.5
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 38,
+        "w": 172,
+        "h": 158
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 17,
+      "x": 222,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 28,
+        "y": 37,
+        "w": 170,
+        "h": 160
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 18,
+      "x": 444,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 23,
+        "y": 37,
+        "w": 181,
+        "h": 159
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 19,
+      "x": 665,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 12,
+        "y": 38,
+        "w": 205,
+        "h": 158
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 20,
+      "x": 887,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 10,
+        "y": 38,
+        "w": 208,
+        "h": 158
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 21,
+      "x": 1109,
+      "y": 444,
+      "w": 221,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 11,
+        "y": 37,
+        "w": 203,
+        "h": 160
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 22,
+      "x": 1330,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 15,
+        "y": 38,
+        "w": 198,
+        "h": 158
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 23,
+      "x": 1552,
+      "y": 444,
+      "w": 222,
+      "h": 221,
+      "pivotX": 111.0,
+      "pivotY": 117.0,
+      "durationMs": 35,
+      "phase": "flight",
+      "visibleCoreBounds": {
+        "x": 22,
+        "y": 26,
+        "w": 183,
+        "h": 171
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -5.0
+    },
+    {
+      "index": 24,
+      "x": 0,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 16,
+        "y": 31,
+        "w": 195,
+        "h": 166
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    },
+    {
+      "index": 25,
+      "x": 222,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 18,
+        "y": 33,
+        "w": 191,
+        "h": 164
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    },
+    {
+      "index": 26,
+      "x": 444,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 23,
+        "y": 33,
+        "w": 182,
+        "h": 162
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    },
+    {
+      "index": 27,
+      "x": 665,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 21,
+        "y": 33,
+        "w": 185,
+        "h": 162
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    },
+    {
+      "index": 28,
+      "x": 887,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 22,
+        "y": 38,
+        "w": 179,
+        "h": 157
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    },
+    {
+      "index": 29,
+      "x": 1109,
+      "y": 665,
+      "w": 221,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 26,
+        "y": 42,
+        "w": 167,
+        "h": 145
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    },
+    {
+      "index": 30,
+      "x": 1330,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 45,
+        "y": 47,
+        "w": 141,
+        "h": 139
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    },
+    {
+      "index": 31,
+      "x": 1552,
+      "y": 665,
+      "w": 222,
+      "h": 222,
+      "pivotX": 111.0,
+      "pivotY": 115.25,
+      "durationMs": 40,
+      "phase": "shatter",
+      "visibleCoreBounds": {
+        "x": 57,
+        "y": 61,
+        "w": 113,
+        "h": 108
+      },
+      "logicalOffsetX": -2.0,
+      "logicalOffsetY": -3.25
+    }
+  ],
+  "origin": {
+    "tool": "image_gen.imagegen",
+    "promptFile": "hie-bird-north32-prompts.json",
+    "catalogReferenceCommit": "98d587d0b76e2ce72002315d56e14a92c5db5ca5"
+  },
+  "validation": {
+    "inspectionFile": "hie-bird-north32-inspection.json",
+    "uniqueVisibleHashes": 32,
+    "maxBoundaryAlpha": 5,
+    "coreCutByFrameBoundary": false,
+    "playbackInGameTested": false
+  },
+  "integrationNotes": [
+    "Use logicalCanvas and per-frame logicalOffset to prevent stretching a padded square cell into the old narrow projectile rectangle.",
+    "Keep body/ground/contact pivot fixed in the logical canvas; row anchor correction compensates export placement only.",
+    "The source retains original RGBA pixels. Alpha<=16 background residue may reach gutters; no visible core crosses a cut.",
+    "Runtime packer may trim/pack source rectangles and preserve logical offsets; do not synthesize additional animation frames."
+  ],
+  "runtimeImage": "assets/skills-remake-v4/hie-bird-north32.webp",
+  "runtimeBytes": 1406042,
+  "runtimeSha256": "3f92e12edbac7a751eccd752b7b6f37362b8e705468e57e35552d1855b074f70",
+  "encoding": "WebP lossless exact RGBA",
+  "sequenceId": "seq-756887ef9715"
+}
